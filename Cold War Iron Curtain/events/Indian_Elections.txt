@@ -735,7 +735,6 @@ country_event = {
 	}
 }country_event = {
 	id = India_Elections.6 
- immediate = { }
 	title = India_Elections.6.t
 	desc = India_Elections.6.d
 	picture = GFX_report_event_brazil_election_1955
@@ -744,6 +743,7 @@ country_event = {
 	is_triggered_only = yes
 
 	immediate = {
+		set_country_flag = RAJ_70s_election_pending
 		complete_national_focus = IND_70s_Indian_General_Elections
 	}
 
@@ -751,17 +751,33 @@ country_event = {
 		tag = RAJ
 		date > 1977.1.1
 		date < 1978.1.31
+		NOT = { has_country_flag = RAJ_70s_election_pending }
+		NOT = { has_country_flag = RAJ_70s_election_resolved }
+		NOT = { has_completed_focus = IND_70s_Gandhi_And_Congress_Win }
+		NOT = { has_completed_focus = IND_70s_Desai_And_Janata_Alliance_Triump }
 	}
 
 	option = {
 		name = India_Elections.6.a
-		set_politics = {
-			ruling_party = Social_Democratic
-
-			election_frequency = 36
-			elections_allowed = yes
+		if = {
+			limit = {
+				NOT = { has_country_flag = RAJ_70s_election_resolved }
+				NOT = { has_completed_focus = IND_70s_Gandhi_And_Congress_Win }
+				NOT = { has_completed_focus = IND_70s_Desai_And_Janata_Alliance_Triump }
+			}
+			set_country_flag = RAJ_70s_election_resolved
+			clr_country_flag = RAJ_70s_election_pending
+			set_politics = {
+				ruling_party = Social_Democratic
+				election_frequency = 36
+				elections_allowed = yes
+			}
+			complete_national_focus = IND_70s_Gandhi_And_Congress_Win
+			if = {
+				limit = { has_dynamic_modifier = { modifier = India_Emergency } }
+				remove_dynamic_modifier = { modifier = India_Emergency }
+			}
 		}
-		complete_national_focus = IND_70s_Gandhi_And_Congress_Win
 		ai_chance = {
 			factor = 70
 			modifier = {
@@ -776,13 +792,25 @@ country_event = {
 	option = {
 		name = India_Elections.6.b
 
-		set_politics = {
-			ruling_party = centrist
-
-			election_frequency = 36
-			elections_allowed = yes
+		if = {
+			limit = {
+				NOT = { has_country_flag = RAJ_70s_election_resolved }
+				NOT = { has_completed_focus = IND_70s_Gandhi_And_Congress_Win }
+				NOT = { has_completed_focus = IND_70s_Desai_And_Janata_Alliance_Triump }
+			}
+			set_country_flag = RAJ_70s_election_resolved
+			clr_country_flag = RAJ_70s_election_pending
+			set_politics = {
+				ruling_party = centrist
+				election_frequency = 36
+				elections_allowed = yes
+			}
+			complete_national_focus = IND_70s_Desai_And_Janata_Alliance_Triump
+			if = {
+				limit = { has_dynamic_modifier = { modifier = India_Emergency } }
+				remove_dynamic_modifier = { modifier = India_Emergency }
+			}
 		}
-		complete_national_focus = IND_70s_Desai_And_Janata_Alliance_Triump
 		ai_chance = {
 			factor = 15
 			modifier = {
