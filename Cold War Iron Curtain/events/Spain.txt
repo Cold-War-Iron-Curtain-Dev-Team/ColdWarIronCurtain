@@ -386,14 +386,36 @@ country_event = {
 
 	fire_only_once = yes
 
+	trigger = {
+		tag = SPR
+		has_elections = no
+		OR = { has_government = fascism has_government = nationalist }
+		has_country_leader = { character = SPR_francisco_franco ruling_only = yes }
+	}
+
 	option = {
 		name = Spa_end_franco.1.a2
-		create_country_leader = {
-			name = "Luis Carrero Blanco"
-			#desc = ""
-			picture = "Luis_Carrero_Blanco_70s.dds"
-			ideology = falangism
-			traits = {
+		if = {
+			limit = {
+				tag = SPR
+				has_elections = no
+				OR = { has_government = fascism has_government = nationalist }
+				has_country_leader = { character = SPR_francisco_franco ruling_only = yes }
+			}
+			if = {
+				limit = { has_government = fascism }
+				create_country_leader = {
+					name = "Luis Carrero Blanco"
+					picture = "Luis_Carrero_Blanco_70s.dds"
+					ideology = falangism
+				}
+			}
+			else = {
+				create_country_leader = {
+					name = "Luis Carrero Blanco"
+					picture = "Luis_Carrero_Blanco_70s.dds"
+					ideology = nationalist_ideology
+				}
 			}
 		}
 	}
@@ -410,19 +432,40 @@ country_event = {
 
 	fire_only_once = yes
 
+	trigger = {
+		tag = SPR
+		has_elections = no
+		OR = { has_government = fascism has_government = nationalist }
+		has_country_leader = { name = "Luis Carrero Blanco" ruling_only = yes }
+	}
+
 	option = {
 		name = Spa_end_franco.2.a2
-		news_event = Spa_end_franco_news.2
-		SPR = {
-			kill_country_leader = yes
-		}
-		create_country_leader = {
-			name = "Carlos Arias Navarro"
-			#desc = ""
-			picture = "Carlos_Arias_Navarro_70s.dds"
-			ideology = falangism
-			traits = {
+		if = {
+			limit = {
+				tag = SPR
+				has_elections = no
+				OR = { has_government = fascism has_government = nationalist }
+				has_country_leader = { name = "Luis Carrero Blanco" ruling_only = yes }
 			}
+			if = {
+				limit = { has_government = fascism }
+				kill_country_leader = yes
+				create_country_leader = {
+					name = "Carlos Arias Navarro"
+					picture = "Carlos_Arias_Navarro_70s.dds"
+					ideology = falangism
+				}
+			}
+			else = {
+				kill_country_leader = yes
+				create_country_leader = {
+					name = "Carlos Arias Navarro"
+					picture = "Carlos_Arias_Navarro_70s.dds"
+					ideology = nationalist_ideology
+				}
+			}
+			news_event = Spa_end_franco_news.2
 		}
 	}
 }
@@ -430,7 +473,6 @@ country_event = {
 
 country_event = {
 	id = Spa_end_franco.3
- immediate = { }
 	title = Spa_end_franco.3.t2
 	desc = spr.end.franco.3.d #NOT AVAILABLE!!! NO 1970S CONTENT FOR SPAIN AS OF NOW#
 	picture = GFX_spain_madrid #needs events PIC#
@@ -438,6 +480,49 @@ country_event = {
 	is_triggered_only = yes
 
 	fire_only_once = yes
+
+	trigger = {
+		tag = SPR
+		has_elections = no
+		OR = { has_government = fascism has_government = nationalist }
+		OR = {
+			has_country_leader = { character = SPR_francisco_franco ruling_only = yes }
+			has_country_leader = { name = "Carlos Arias Navarro" ruling_only = yes }
+		}
+	}
+
+	immediate = {
+		hidden_effect = {
+			if = {
+				limit = { has_country_leader = { character = SPR_francisco_franco ruling_only = yes } }
+				if = {
+					limit = { has_government = fascism }
+					create_country_leader = {
+						name = "Carlos Arias Navarro"
+						picture = "Carlos_Arias_Navarro_70s.dds"
+						ideology = falangism
+					}
+				}
+				else = {
+					create_country_leader = {
+						name = "Carlos Arias Navarro"
+						picture = "Carlos_Arias_Navarro_70s.dds"
+						ideology = nationalist_ideology
+					}
+				}
+			}
+			if = {
+				limit = { has_character = SPR_francisco_franco }
+				retire_character = SPR_francisco_franco
+			}
+			if = {
+				limit = { has_character = SPR_francisco_caudillo_franco }
+				retire_character = SPR_francisco_caudillo_franco
+			}
+			set_country_flag = CWIC_HOG_UI_ENABLED
+			set_country_flag = SPR_Juan_Carlos_I
+		}
+	}
 
 	option = {
 		name = Spa_end_franco.3.a2
@@ -454,12 +539,25 @@ country_event = {
 	
 	is_triggered_only = yes
 	fire_only_once = yes
-	
+
+	trigger = {
+		tag = SPR
+		has_elections = no
+		OR = { has_government = fascism has_government = nationalist }
+		has_country_leader = { name = "Carlos Arias Navarro" ruling_only = yes }
+	}
+
 	option = {
 		name = Spa_end_franco.4.a2
-		set_cosmetic_tag = SPR_trans
-		news_event = Spa_end_franco_news.3
-		SPR = {
+		if = {
+			limit = {
+				tag = SPR
+				has_elections = no
+				OR = { has_government = fascism has_government = nationalist }
+				has_country_leader = { name = "Carlos Arias Navarro" ruling_only = yes }
+			}
+			set_cosmetic_tag = SPR_trans
+			news_event = Spa_end_franco_news.3
 			retire_country_leader = yes
 			set_politics = {
 				ruling_party = Christian_Democratic
@@ -509,11 +607,38 @@ country_event = {
 
 	fire_only_once = yes
 
+	trigger = {
+		tag = SPR
+		has_cosmetic_tag = SPR_trans
+		has_government = Christian_Democratic
+		has_country_leader = { name = "Adolfo Suárez" ruling_only = yes }
+	}
+
 	option = {
 		name = spa_1981_coup.1.a
-		drop_cosmetic_tag = yes
-		set_cosmetic_tag = SPR_dem
-		news_event = spa_1981_coup.2
+		if = {
+			limit = {
+				tag = SPR
+				has_cosmetic_tag = SPR_trans
+				has_government = Christian_Democratic
+				has_country_leader = { name = "Adolfo Suárez" ruling_only = yes }
+			}
+			drop_cosmetic_tag = yes
+			set_cosmetic_tag = SPR_dem
+			hidden_effect = {
+				set_politics = {
+					ruling_party = Christian_Democratic
+					elections_allowed = yes
+				}
+				create_country_leader = {
+					name = "Leopoldo Calvo-Sotelo"
+					picture = "Leopoldo_Calvo-Sotelo_80s.dds"
+					ideology = christian_democracy
+				}
+				add_popularity = { ideology = Christian_Democratic popularity = -0.1 }
+			}
+			news_event = spa_1981_coup.2
+		}
 	}
 }
 
@@ -533,18 +658,6 @@ news_event = {
 
 	option = {
 		name = spa_1981_coup.2.a
-		hidden_effect = {
-			set_politics = {
-				ruling_party = Christian_Democratic
-				elections_allowed = yes
-			}
-			create_country_leader = {
-				name = "Leopoldo Calvo-Sotelo"
-				picture = "Leopoldo_Calvo-Sotelo_80s.dds"
-				ideology = christian_democracy
-			}
-			add_popularity = { ideology = Christian_Democratic popularity = -0.1 }
-		}
 	}
 }
 
