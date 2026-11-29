@@ -29,12 +29,16 @@ country_event = {
 #Israeli prompt to launch (trigger in common/scripted_effects/IC_scripted_effects.txt)
 country_event = {
 	id = SIX_DAYS_WAR.0
- immediate = { }
 	title = SIX_DAYS_WAR.0.t
 	desc = SIX_DAYS_WAR.0.d
 	#picture =
 	is_triggered_only = yes
-	#fire_only_once = yes
+
+	trigger = {
+		tag = ISR
+		country_exists = EGY
+		NOT = { has_country_flag = six_days_war_started }
+	}
 
 	immediate= { set_country_flag = six_days_war_started }
 
@@ -76,23 +80,32 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.1.a
-		EGY = { complete_national_focus = UAR_The_Six_Days_War }
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 1296
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.28 #Israel Seizes the Sinai and Gaza (Israel Perspective) - ends event chain
-				on_lose = SIX_DAYS_WAR.27 #Failed initial Israeli Offensive in the Sinai (Israel Perspective) - ends event chain
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				1296 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				805 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				NOT = { has_war_with = EGY }
+				NOT = { is_in_faction_with = EGY }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 1296
+					num_provinces = 4
+					modifier = 0.30
+					on_win = SIX_DAYS_WAR.28
+					on_lose = SIX_DAYS_WAR.27
+					on_cancel = SIX_DAYS_WAR.201
+				}
 
-			defender = {
-				state = 805
-				num_provinces = 4
-				on_win = Indochina_War.4
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 805
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.201
+				}
 			}
 		}
 		set_border_war_data = {
@@ -118,25 +131,29 @@ country_event = {
 		name = SIX_DAYS_WAR.2.a
 		if = {
 			limit = {
-				EGY = { owns_state = 759 } #golan heights
-				ISR = { owns_state = 994 }
+				tag = EGY
+				759 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 759
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.35
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					modifier = -0.30
+					on_win = SIX_DAYS_WAR.205
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 
 				defender = {
 					state = 994
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.4 #Israeli Perspective Counter-Attacking Syria
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.4
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 			}
 			set_border_war_data = {
@@ -147,25 +164,29 @@ country_event = {
 		}
 		if = {
 			limit = {
-				EGY = { owns_state = 781 } #west bank
-				ISR = { owns_state = 921 }
+				tag = EGY
+				781 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 781
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.5 #Arab victory - Jordan annexes Jezreel - event chain ends
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					modifier = -0.30
+					on_win = SIX_DAYS_WAR.5
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 
 				defender = {
 					state = 921
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.41 #Israeli Perspective Counter-Attacking Jordan
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.41
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 			}
 			set_border_war_data = {
@@ -174,42 +195,50 @@ country_event = {
 				attacker_modifier = -0.30
 			}
 		}
-		JOR = {
-			country_event = SIX_DAYS_WAR.3 #Syria and Jordan counterattack after Egypt lies
+		if = {
+			limit = { JOR = { owns_state = 781 controls_state = 781 } }
+			JOR = { country_event = SIX_DAYS_WAR.3 }
 		}
-		SYR = {
-			country_event = SIX_DAYS_WAR.3
+		if = {
+			limit = { SYR = { owns_state = 759 controls_state = 759 } }
+			SYR = { country_event = SIX_DAYS_WAR.3 }
 		}
 	}
 	option = {
 		name = SIX_DAYS_WAR.2.b
-		JOR = {
-			country_event = SIX_DAYS_WAR.8 #Syria and Jordan have the choice to counterattack or end their participation
+		if = {
+			limit = { JOR = { owns_state = 781 controls_state = 781 } }
+			JOR = { country_event = SIX_DAYS_WAR.8 }
 		}
-		SYR = {
-			country_event = SIX_DAYS_WAR.8
+		if = {
+			limit = { SYR = { owns_state = 759 controls_state = 759 } }
+			SYR = { country_event = SIX_DAYS_WAR.8 }
 		}
 		if = {
 			limit = {
-				EGY = { owns_state = 759 } #golan heights
-				ISR = { owns_state = 994 }
+				tag = EGY
+				759 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 759
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.35
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					modifier = -0.30
+					on_win = SIX_DAYS_WAR.205
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 
 				defender = {
 					state = 994
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.4 #Israeli Perspective Counter-Attacking Syria
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.4
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 			}
 			set_border_war_data = {
@@ -220,25 +249,29 @@ country_event = {
 		}
 		if = {
 			limit = {
-				EGY = { owns_state = 781 } #west bank
-				ISR = { owns_state = 921 }
+				tag = EGY
+				781 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 781
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.5 #Arab victory - Jordan annexes Jezreel - event chain ends
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					modifier = -0.30
+					on_win = SIX_DAYS_WAR.5
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 
 				defender = {
 					state = 921
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.41 #Israeli Perspective Counter-Attacking Jordan
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.41
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 			}
 			set_border_war_data = {
@@ -266,24 +299,28 @@ country_event = {
 		if = {
 			limit = {
 				tag = SYR
-				SYR = { owns_state = 759 }
+				759 = { is_owned_by = SYR is_controlled_by = SYR has_border_war = no }
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 759
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.35 #Arab victory - Jordan annexes Jezreel - event chain ends
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					modifier = -0.30
+					on_win = SIX_DAYS_WAR.205
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 
 				defender = {
 					state = 994
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.4 #Israeli Perspective Counter-Attacking Syria
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.4
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 			}
 			set_border_war_data = {
@@ -295,23 +332,28 @@ country_event = {
 		if = {
 			limit = {
 				tag = JOR
+				781 = { is_owned_by = JOR is_controlled_by = JOR has_border_war = no }
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 781
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.5 #Arab victory - Jordan annexes Jezreel - event chain ends
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					modifier = -0.30
+					on_win = SIX_DAYS_WAR.5
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 
 				defender = {
 					state = 921
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.41 #Israeli Perspective Counter-Attacking Jordan
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.41
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 			}
 			set_border_war_data = {
@@ -335,28 +377,39 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.4.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 994
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.151 #Israeli Perspective Seizes Golan Heights - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				759 = {
+					is_owned_by = CONTROLLER
+					has_border_war = no
+					controller = {
+						OR = { tag = SYR tag = EGY }
+						NOT = { has_war_with = ISR }
+						NOT = { is_in_faction_with = ISR }
+					}
+				}
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 994
+					num_provinces = 4
+					modifier = 0.30
+					on_win = SIX_DAYS_WAR.151
+					on_lose = SIX_DAYS_WAR.6
+					on_cancel = SIX_DAYS_WAR.203
+				}
 
-			defender = {
-				state = 759
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.6 #Failed Counter-Attack (Israeli Perspective) - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 759
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
+				}
 			}
-		}
-		set_border_war_data = {
-			attacker = 994
-			defender = 759
-			attacker_modifier = 0.30
 		}
 	}
 }
@@ -373,28 +426,39 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.41.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 921
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.15 #Israeli Perspective Seizes the West Bank - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				781 = {
+					is_owned_by = CONTROLLER
+					has_border_war = no
+					controller = {
+						OR = { tag = JOR tag = EGY }
+						NOT = { has_war_with = ISR }
+						NOT = { is_in_faction_with = ISR }
+					}
+				}
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 921
+					num_provinces = 4
+					modifier = 0.30
+					on_win = SIX_DAYS_WAR.15
+					on_lose = SIX_DAYS_WAR.6
+					on_cancel = SIX_DAYS_WAR.204
+				}
 
-			defender = {
-				state = 781
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.6 #Failed Counter-Attack (Israeli Perspective) - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 781
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
+				}
 			}
-		}
-		set_border_war_data = {
-			attacker = 921
-			defender = 781
-			attacker_modifier = 0.30
 		}
 	}
 }
@@ -449,47 +513,71 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.7.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 921
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.15 #Israeli Perspective Seizes the West Bank - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				781 = { is_owned_by = JOR is_controlled_by = JOR has_border_war = no }
+				NOT = { has_war_with = JOR }
+				NOT = { is_in_faction_with = JOR }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 921
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.15
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
+				}
 
-			defender = {
-				state = 781
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.14 #Syria and Jordan counterattack
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 781
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.14
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
+				}
 			}
 		}
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 994
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.151 #Israeli Perspective Seizes Golan Heights - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				759 = { is_owned_by = SYR is_controlled_by = SYR has_border_war = no }
+				NOT = { has_war_with = SYR }
+				NOT = { is_in_faction_with = SYR }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 994
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.151
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
+				}
 
-			defender = {
-				state = 759
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.14 #Syria and Jordan counterattack
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 759
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.14
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
+				}
 			}
 		}
 	}
 	option = {
 		name = SIX_DAYS_WAR.7.b
-		SYR = { country_event = SIX_DAYS_WAR.8 } #Syria and Jordan have the choice to counterattack or end their participation
-		JOR = { country_event = SIX_DAYS_WAR.8 }
+		if = {
+			limit = { SYR = { owns_state = 759 controls_state = 759 } }
+			SYR = { country_event = SIX_DAYS_WAR.8 }
+		}
+		if = {
+			limit = { JOR = { owns_state = 781 controls_state = 781 } }
+			JOR = { country_event = SIX_DAYS_WAR.8 }
+		}
 	}
 }
 #Syria and Jordan have the choice to counterattack or end their participation
@@ -509,22 +597,30 @@ country_event = {
 			tag = JOR
 			owns_state = 781
 		}
+		if = {
+			limit = {
+				tag = JOR
+				781 = { is_owned_by = JOR is_controlled_by = JOR has_border_war = no }
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
+			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 781
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.5 #Arab victory - Jordan annexes Jezreel - event chain ends
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.5
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 
 				defender = {
 					state = 921
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.111 #Israeli Perspective Counter-Attacking Jordan
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.111
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 			}
 	}
@@ -540,22 +636,30 @@ country_event = {
 			tag = SYR
 			owns_state = 759
 		}
+		if = {
+			limit = {
+				tag = SYR
+				759 = { is_owned_by = SYR is_controlled_by = SYR has_border_war = no }
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
+			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 759
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.35 #Arab victory
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.205
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 
 				defender = {
 					state = 994
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.11 #Israeli Perspective Counter-Attacking Syria
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.11
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 			}
 	}
@@ -595,22 +699,31 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.11.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 994
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.151 #Israeli Perspective Seizes Golan Heights - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				759 = { is_owned_by = SYR is_controlled_by = SYR has_border_war = no }
+				NOT = { has_war_with = SYR }
+				NOT = { is_in_faction_with = SYR }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 994
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.151
+					on_lose = SIX_DAYS_WAR.6
+					on_cancel = SIX_DAYS_WAR.203
+				}
 
-			defender = {
-				state = 759
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.6 #Failed Counter-Attack (Israeli Perspective) - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 759
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
+				}
 			}
 		}
 
@@ -629,22 +742,31 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.111.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 921
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.15 #Israeli Perspective Seizes the West Bank - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				781 = { is_owned_by = JOR is_controlled_by = JOR has_border_war = no }
+				NOT = { has_war_with = JOR }
+				NOT = { is_in_faction_with = JOR }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 921
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.15
+					on_lose = SIX_DAYS_WAR.6
+					on_cancel = SIX_DAYS_WAR.204
+				}
 
-			defender = {
-				state = 781
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.6 #Failed Counter-Attack (Israeli Perspective) - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 781
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
+				}
 			}
 		}
 
@@ -666,24 +788,27 @@ country_event = {
 		if = {
 			limit = {
 				tag = SYR
-				owns_state = 759
+				759 = { is_owned_by = SYR is_controlled_by = SYR has_border_war = no }
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 759
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.35 #Arab victory
-					on_lose = SIX_DAYS_WAR.9 #Failed Counter-Attack (Syrian/Jordanian Perspective) - ends event chain
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.205
+					on_lose = SIX_DAYS_WAR.206
+					on_cancel = SIX_DAYS_WAR.203
 				}
 
 				defender = {
-					state = 805
+					state = 994
 					num_provinces = 4
-					on_win = Indochina_War.4
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
 				}
 			}
 
@@ -691,24 +816,27 @@ country_event = {
 		if = {
 			limit = {
 				tag = JOR
-				owns_state = 781
+				781 = { is_owned_by = JOR is_controlled_by = JOR has_border_war = no }
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 781
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.5 #Arab victory - Jordan annexes Jezreel - event chain ends
-					on_lose = SIX_DAYS_WAR.9 #Failed Counter-Attack (Syrian/Jordanian Perspective) - ends event chain
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.5
+					on_lose = SIX_DAYS_WAR.206
+					on_cancel = SIX_DAYS_WAR.204
 				}
 
 				defender = {
 					state = 921
 					num_provinces = 4
-					on_win = Indochina_War.4
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
 				}
 			}
 
@@ -767,82 +895,92 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.17.a
-		EGY = { complete_national_focus = UAR_The_Six_Days_War }
-		SYR = {
-			country_event = SIX_DAYS_WAR.18 #Jordan and Syria counterattack
+		if = {
+			limit = { SYR = { owns_state = 759 controls_state = 759 } }
+			SYR = { country_event = SIX_DAYS_WAR.18 }
 		}
-		JOR =  {
-			country_event = SIX_DAYS_WAR.18
+		if = {
+			limit = { JOR = { owns_state = 781 controls_state = 781 } }
+			JOR = { country_event = SIX_DAYS_WAR.18 }
 		}
 		if = {
 			limit = {
-				EGY = { owns_state = 805 }
-				ISR = { owns_state = 1296 }
+				tag = EGY
+				805 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				1296 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 805
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.21 #Egypt seizes Eilat
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.21
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.201
 				}
 
 				defender = {
 					state = 1296
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.19 #Israeli Perspective Counter-Attacking Syria (OP Focus Failed)
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.192
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.201
 				}
 			}
 		}
 		if = {
 			limit = {
-				EGY = { owns_state = 781 }
-				ISR = { owns_state = 921 }
+				tag = EGY
+				781 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 781
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.5 #Arab victory - Jordan annexes Jezreel - event chain ends
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.5
+					on_lose = SIX_DAYS_WAR.206
+					on_cancel = SIX_DAYS_WAR.204
 				}
 
 				defender = {
 					state = 921
 					num_provinces = 4
-					on_win = Indochina_War.4
-					on_lose = SIX_DAYS_WAR.191 #Israeli Perspective Counter-Attacking Jordan (OP Focus Failed)
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.191
+					on_cancel = SIX_DAYS_WAR.204
 				}
 			}
 		}
 		if = {
 			limit = {
-				EGY = { owns_state = 759 }
-				ISR = { owns_state = 994 }
+				tag = EGY
+				759 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 759
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.35
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.205
+					on_lose = SIX_DAYS_WAR.206
+					on_cancel = SIX_DAYS_WAR.203
 				}
 
 				defender = {
 					state = 994
 					num_provinces = 4
-					on_win = Indochina_War.4
-					on_lose = SIX_DAYS_WAR.19 #Israeli Perspective Counter-Attacking Syria (OP Focus Failed)
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.19
+					on_cancel = SIX_DAYS_WAR.203
 				}
 			}
 		}
@@ -866,25 +1004,28 @@ country_event = {
 		}
 		if = {
 			limit = {
-				JOR = { owns_state = 781 }
-				ISR = { owns_state = 921 }
+				tag = JOR
+				781 = { is_owned_by = JOR is_controlled_by = JOR has_border_war = no }
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 781
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.5 #Arab victory - Jordan annexes Jezreel - event chain ends
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.5
+					on_lose = SIX_DAYS_WAR.206
+					on_cancel = SIX_DAYS_WAR.204
 				}
 
 				defender = {
 					state = 921
 					num_provinces = 4
-					on_win = Indochina_War.4
-					on_lose = SIX_DAYS_WAR.191 #Israeli Perspective Counter-Attacking Jordan (OP Focus Failed)
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.191
+					on_cancel = SIX_DAYS_WAR.204
 				}
 			}
 		}
@@ -903,25 +1044,28 @@ country_event = {
 		}
 		if = {
 			limit = {
-				SYR = { owns_state = 759 }
-				ISR = { owns_state = 994 }
+				tag = SYR
+				759 = { is_owned_by = SYR is_controlled_by = SYR has_border_war = no }
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
 					state = 759
 					num_provinces = 4
-					on_win = SIX_DAYS_WAR.35 #Arab victory
-					on_lose = Indochina_War.4
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.205
+					on_lose = SIX_DAYS_WAR.206
+					on_cancel = SIX_DAYS_WAR.203
 				}
 
 				defender = {
 					state = 994
 					num_provinces = 4
-					on_win = Indochina_War.4
-					on_lose = SIX_DAYS_WAR.19 #Israeli Perspective Counter-Attacking Syria (OP Focus Failed)
-					on_cancel = Indochina_War.4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.19
+					on_cancel = SIX_DAYS_WAR.203
 				}
 			}
 		}
@@ -945,28 +1089,39 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.19.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 994
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.151 #Israeli Perspective Seizes Golan Heights - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				994 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				759 = {
+					is_owned_by = CONTROLLER
+					has_border_war = no
+					controller = {
+						OR = { tag = SYR tag = EGY }
+						NOT = { has_war_with = ISR }
+						NOT = { is_in_faction_with = ISR }
+					}
+				}
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 994
+					num_provinces = 4
+					modifier = -0.15
+					on_win = SIX_DAYS_WAR.151
+					on_lose = SIX_DAYS_WAR.6
+					on_cancel = SIX_DAYS_WAR.203
+				}
 
-			defender = {
-				state = 759
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.6 #Failed Counter-Attack (Israeli Perspective) - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 759
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.203
+				}
 			}
-		}
-		set_border_war_data = {
-			attacker = 994
-			defender = 759
-			attacker_modifier = -0.15
 		}
 	}
 }
@@ -983,32 +1138,42 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.191.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 921
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.15 #Israeli Perspective Seizes the West Bank - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				921 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				781 = {
+					is_owned_by = CONTROLLER
+					has_border_war = no
+					controller = {
+						OR = { tag = JOR tag = EGY }
+						NOT = { has_war_with = ISR }
+						NOT = { is_in_faction_with = ISR }
+					}
+				}
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 921
+					num_provinces = 4
+					modifier = -0.15
+					on_win = SIX_DAYS_WAR.15
+					on_lose = SIX_DAYS_WAR.6
+					on_cancel = SIX_DAYS_WAR.204
+				}
 
-			defender = {
-				state = 781
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.6 #Failed Counter-Attack (Israeli Perspective) - ends event chain
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 781
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.204
+				}
 			}
-		}
-		set_border_war_data = {
-			attacker = 921
-			defender = 781
-			attacker_modifier = -0.15
 		}
 	}
 }
-#Israeli Perspective Counter-Attack into Sinai #How is this triggered???
 country_event = {
 	id = SIX_DAYS_WAR.192
  immediate = { }
@@ -1021,22 +1186,32 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.192.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 1296
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.28 #Israel Seizes the Sinai and Gaza (Israel Perspective) - ends event chain
-				on_lose = SIX_DAYS_WAR.27 #Failed initial Israeli Offensive in the Sinai (Israel Perspective) - ends event chain
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				1296 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				805 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				NOT = { has_war_with = EGY }
+				NOT = { is_in_faction_with = EGY }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 1296
+					num_provinces = 4
+					modifier = -0.15
+					on_win = SIX_DAYS_WAR.28
+					on_lose = SIX_DAYS_WAR.27
+					on_cancel = SIX_DAYS_WAR.201
+				}
 
-			defender = {
-				state = 805
-				num_provinces = 4
-				on_win = Indochina_War.4
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 805
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.201
+				}
 			}
 		}
 		set_border_war_data = {
@@ -1080,28 +1255,34 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.22.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 803
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.23 # Eilat Retaken (Israeli Perspective) - ends event chain
-				on_lose = SIX_DAYS_WAR.24 # Eilat Counter-Offensive Fails - ends event chain
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				803 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				1296 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				NOT = { has_war_with = EGY }
+				NOT = { is_in_faction_with = EGY }
+				755 = { is_owned_by = EGY is_controlled_by = EGY }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 803
+					num_provinces = 4
+					modifier = -0.15
+					on_win = SIX_DAYS_WAR.23
+					on_lose = SIX_DAYS_WAR.24
+					on_cancel = SIX_DAYS_WAR.202
+				}
 
-			defender = {
-				state = 755
-				num_provinces = 4
-				on_win = Indochina_War.4
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 1296
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.202
+				}
 			}
-		}
-		set_border_war_data = {
-			attacker = 803
-			defender = 755
-			attacker_modifier = -0.15
 		}
 
 	}
@@ -1156,22 +1337,31 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.25.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 805
-				num_provinces = 4
-				on_win = Indochina_War.4
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = EGY
+				805 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				1296 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				NOT = { has_war_with = ISR }
+				NOT = { is_in_faction_with = ISR }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 805
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.21
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.201
+				}
 
-			defender = {
-				state = 1296
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.26 #Israeli Counter-Offensive into the Sinai after initial Israeli victory (Israel Perspective)
-				on_lose = SIX_DAYS_WAR.21 #Egypt seizes Eilat
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 1296
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.26
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.201
+				}
 			}
 		}
 	}
@@ -1189,22 +1379,31 @@ country_event = {
 
 	option = {
 		name = SIX_DAYS_WAR.26.a
-		start_border_war = {
-			change_state_after_war = no
-			attacker = {
-				state = 1296
-				num_provinces = 4
-				on_win = SIX_DAYS_WAR.28 #Israel Seizes the Sinai and Gaza (Israel Perspective) - ends event chain
-				on_lose = SIX_DAYS_WAR.27 #Failed initial Israeli Offensive in the Sinai (Israel Perspective) - ends event chain
-				on_cancel = Indochina_War.4
+		if = {
+			limit = {
+				tag = ISR
+				1296 = { is_owned_by = ISR is_controlled_by = ISR has_border_war = no }
+				805 = { is_owned_by = EGY is_controlled_by = EGY has_border_war = no }
+				NOT = { has_war_with = EGY }
+				NOT = { is_in_faction_with = EGY }
 			}
+			start_border_war = {
+				change_state_after_war = no
+				attacker = {
+					state = 1296
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.28
+					on_lose = SIX_DAYS_WAR.27
+					on_cancel = SIX_DAYS_WAR.201
+				}
 
-			defender = {
-				state = 805
-				num_provinces = 4
-				on_win = Indochina_War.4
-				on_lose = Indochina_War.4
-				on_cancel = Indochina_War.4
+				defender = {
+					state = 805
+					num_provinces = 4
+					on_win = SIX_DAYS_WAR.200
+					on_lose = SIX_DAYS_WAR.200
+					on_cancel = SIX_DAYS_WAR.201
+				}
 			}
 		}
 	}
