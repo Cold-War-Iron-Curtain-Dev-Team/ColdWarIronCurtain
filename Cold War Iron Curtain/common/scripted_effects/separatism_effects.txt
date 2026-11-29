@@ -52,14 +52,16 @@ calculate_separatism = {
     # NOT base-1-plus-bonus as the original formula assumed. The old '1 - factor' produced a permanent
     # +0.8/month upward push on every state worldwide -> global governance crises ~10 months in.
     # Correct per original intent: Mmedia = -defence - corruption (always downward pressure).
-    set_temp_variable = { Mmedia = FROM.modifier@drift_defence_factor }
-    multiply_temp_variable = { Mmedia = -1 }
-    subtract_from_temp_variable = { Mmedia = CorruptionLevel }
+    owner = {
+        set_temp_variable = { Mmedia = modifier@drift_defence_factor }
+        multiply_temp_variable = { Mmedia = -1 }
+        subtract_from_temp_variable = { Mmedia = CorruptionLevel }
 
-    #log = "[?THIS.GetID.GetName] CorruptionLevel=[?CorruptionLevel] drift_defence_factor=[?FROM.modifier@drift_defence_factor] Mmedia=[?Mmedia]"
+        #log = "[?PREV.GetID.GetName] CorruptionLevel=[?CorruptionLevel] drift_defence_factor=[?modifier@drift_defence_factor] Mmedia=[?Mmedia]"
 
-    # OPTIONAL: helps catch scope issues for the modifier read
-    # #log = "[?THIS.GetID.GetName] DEBUG scope check drift_defence_factor raw=[?FROM.modifier@drift_defence_factor]"
+        # OPTIONAL: helps catch scope issues for the modifier read
+        # #log = "[?PREV.GetID.GetName] DEBUG scope check drift_defence_factor raw=[?modifier@drift_defence_factor]"
+    }
 
     # =========================
     # CURRENT VALUE
@@ -82,7 +84,7 @@ calculate_separatism = {
     # HDI GAP TERM
     # =========================
     # hdi_delta = (National_HDI - State_HDI) * 100 * kHDI
-    set_temp_variable = { hdi_n = FROM.National_HDI }
+    set_temp_variable = { hdi_n = cwic_sep_prev_national_hdi }
     set_temp_variable = { hdi_s = State_HDI }
     #log = "[?THIS.GetID.GetName] HDI inputs National=[?hdi_n] State=[?hdi_s]"
 
@@ -120,7 +122,7 @@ calculate_separatism = {
     # monthly delta is clamped to <= 0, so separatism can decay but never rise.
     # =========================
     if = {
-        limit = { NOT = { FROM = { has_idea = CWIC_separatism_growth_enabled } } }
+        limit = { NOT = { owner = { has_idea = CWIC_separatism_growth_enabled } } }
         clamp_temp_variable = { var = delta_core min = -1000 max = 0 }
     }
 
@@ -129,9 +131,11 @@ calculate_separatism = {
     # =========================
     # Dpop = country_max_manpower / Kpop_MP
     # pop_scale = clamp(1 + (state_population / Dpop) * kpop, Pmin, Pmax)
-    set_temp_variable = { Dpop = FROM.max_manpower }
-    divide_temp_variable = { Dpop = Kpop_MP }
-    #log = "[?THIS.GetID.GetName] country_max_manpower=[?FROM.max_manpower] computed Dpop=[?Dpop] Kpop_MP=[?Kpop_MP]"
+    owner = {
+        set_temp_variable = { Dpop = max_manpower }
+        divide_temp_variable = { Dpop = Kpop_MP }
+        #log = "[?PREV.GetID.GetName] country_max_manpower=[?max_manpower] computed Dpop=[?Dpop] Kpop_MP=[?Kpop_MP]"
+    }
 
     set_temp_variable = { pop_raw = state_population }
     #log = "[?THIS.GetID.GetName] pop_raw=[?pop_raw]"
@@ -192,12 +196,14 @@ calculate_separatism = {
 	set_temp_variable = { weighted = separatism }
 	multiply_temp_variable = { weighted = w }
 
-	# Add to country accumulators (FROM = country)
-	add_to_variable = { FROM.CWIC_sep_roll_sum_weight = w }
-	add_to_variable = { FROM.CWIC_sep_roll_sum_weighted = weighted }
+	# Add to country accumulators
+	owner = {
+		add_to_variable = { CWIC_sep_roll_sum_weight = w }
+		add_to_variable = { CWIC_sep_roll_sum_weighted = weighted }
 
-	# Optional debug
-	add_to_variable = { FROM.CWIC_sep_roll_state_count = 1 }
+		# Optional debug
+		add_to_variable = { CWIC_sep_roll_state_count = 1 }
+	}
 }
 cwic_begin_separatism_rollup = {
 
