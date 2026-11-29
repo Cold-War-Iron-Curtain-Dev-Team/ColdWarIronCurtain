@@ -35,7 +35,45 @@ DIPLOMACY_GUARANTEE_ENABLE_TRIGGER_OVERRIDES_GAME = {
 		always = no
 	}
 }
+cwic_afghan_war_local = {
+	OR = { tag = AFG tag = AGN tag = SEE tag = TAL tag = LOP }
+}
+
+cwic_afghan_war_opposition_at_war = {
+	OR = { has_war_with = AGN has_war_with = SEE has_war_with = TAL has_war_with = LOP }
+}
+
+cwic_afghan_war_call_restricted = {
+	has_global_flag = AFGHANISTAN_SOV_WAR
+	OR = {
+		AND = {
+			cwic_afghan_war_local = yes
+			OR = { has_war_with = AFG cwic_afghan_war_opposition_at_war = yes }
+		}
+		AND = {
+			tag = SOV
+			cwic_afghan_war_opposition_at_war = yes
+		}
+	}
+}
+
 DIPLOMACY_JOIN_ALLY_ENABLE_TRIGGER = {
+	custom_trigger_tooltip = {
+		tooltip = CWIC_AFGHAN_WAR_ISOLATED_TT
+		NOT = {
+			OR = {
+				AND = {
+					FROM = { cwic_afghan_war_call_restricted = yes }
+					NOT = { cwic_afghan_war_local = yes }
+				}
+				AND = {
+					cwic_afghan_war_local = yes
+					cwic_afghan_war_call_restricted = yes
+					FROM = { NOT = { cwic_afghan_war_local = yes } }
+				}
+			}
+		}
+	}
 	OR = {
 		custom_trigger_tooltip = {
 			tooltip = NATO_ARTICLE_5_NO_TT
@@ -70,6 +108,21 @@ DIPLOMACY_JOIN_ALLY_ENABLE_TRIGGER = {
 	}
 }
 DIPLOMACY_CALL_ALLY_ENABLE_TRIGGER = {
+	custom_trigger_tooltip = {
+		tooltip = CWIC_AFGHAN_WAR_ISOLATED_TT
+		NOT = {
+			OR = {
+				AND = {
+					cwic_afghan_war_call_restricted = yes
+					FROM = { NOT = { cwic_afghan_war_local = yes } }
+				}
+				AND = {
+					NOT = { cwic_afghan_war_local = yes }
+					FROM = { cwic_afghan_war_local = yes cwic_afghan_war_call_restricted = yes }
+				}
+			}
+		}
+	}
 	NOT = {
 		AND = {
 			tag = WPA
