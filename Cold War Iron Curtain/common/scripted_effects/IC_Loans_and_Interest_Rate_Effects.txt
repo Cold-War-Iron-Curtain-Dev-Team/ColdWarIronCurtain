@@ -2270,5 +2270,77 @@ cwic_transfer_state_debt = {
 			clamp_variable = { var = CWIC_gdp_current min = 0 }
 			set_variable = { CWIC_gdp_previous = CWIC_gdp_current }
 		}
+		# A former owner that no longer exists never runs the monthly debt pass, so shed its emptied loans here.
+		if = {
+			limit = { exists = no }
+			cwic_compact_debt_arrays = yes
+		}
 	}
+}
+
+# Keeps the five parallel debt arrays from growing without bound. COUNTRY scope.
+# Walks the loans from last to first (so a removal never shifts an index still to be visited) and
+#  - drops settled loans: nothing left to repay (incl. sub-0.001 rounding residue) or lender cleared to 0
+#  - folds a loan into an earlier one with the same lender, lender type and interest rate
+# The same index is removed from all five arrays so they stay aligned.
+cwic_compact_debt_arrays = {
+	set_temp_variable = { cwic_debt_n = debtTotalsArray^num }
+	for_loop_effect = {
+		end = cwic_debt_n
+		value = cwic_debt_step
+		set_temp_variable = { cwic_debt_i = cwic_debt_n }
+		subtract_from_temp_variable = { cwic_debt_i = cwic_debt_step }
+		subtract_from_temp_variable = { cwic_debt_i = 1 }
+		set_temp_variable = { cwic_debt_drop = 0 }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { debtTotalsArray^cwic_debt_i < 0.001 }
+					check_variable = { debtOwnerArray^cwic_debt_i = 0 }
+				}
+			}
+			set_temp_variable = { cwic_debt_drop = 1 }
+		}
+		else = {
+			for_loop_effect = {
+				end = cwic_debt_i
+				value = cwic_debt_j
+				break = cwic_debt_drop
+				if = {
+					limit = {
+						check_variable = { debtOwnerArray^cwic_debt_j = debtOwnerArray^cwic_debt_i }
+						check_variable = { debtOwnerDomesticStatusArray^cwic_debt_j = debtOwnerDomesticStatusArray^cwic_debt_i }
+						check_variable = { debtInterestArray^cwic_debt_j = debtInterestArray^cwic_debt_i }
+					}
+					add_to_variable = { debtTotalsArray^cwic_debt_j = debtTotalsArray^cwic_debt_i }
+					add_to_variable = { debtPaymentArray^cwic_debt_j = debtPaymentArray^cwic_debt_i }
+					set_temp_variable = { cwic_debt_drop = 1 }
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_debt_drop = 1 } }
+			remove_from_array = { array = debtTotalsArray index = cwic_debt_i }
+			remove_from_array = { array = debtPaymentArray index = cwic_debt_i }
+			remove_from_array = { array = debtOwnerArray index = cwic_debt_i }
+			remove_from_array = { array = debtOwnerDomesticStatusArray index = cwic_debt_i }
+			remove_from_array = { array = debtInterestArray index = cwic_debt_i }
+		}
+	}
+}
+
+# COUNTRY scope, called from on_annexed. The debt arrays are deliberately left alone here: the
+# annexed country's debt follows its states on the next monthly GDP pass (cwic_transfer_state_debt),
+# which also empties the arrays once the last state has moved.
+cwic_clear_dead_country_arrays = {
+	clear_array = currentDebtTotalsArray
+	clear_array = currentDebtPaymentArray
+	clear_array = currentDebtOwnerArray
+	clear_array = currentDebtInterestArray
+	clear_array = cwic_emb_block
+	clear_array = income_array
+	clear_array = food_array
+	clear_array = debt_array
+	clear_array = electricity_array
+	clear_array = milexp_array
 }
