@@ -222,13 +222,12 @@ country_event = {
 	picture = GFX_Operation_Searchlight_10
 
 	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { tag = PAK }
 
 	option = {
 		name = Operation_Searchlight.10.a
 		set_country_flag = Mukti_Bahini_Insurgency
-		PAK = {
-			complete_national_focus = PAK_Rise_Of_Mukhti_Bahini
-		}
 		add_to_variable = {
 			PAK.victory_points = 25
 		}
@@ -257,6 +256,16 @@ country_event = {
 			load_oob = BAN_1970
 			set_politics = { ruling_party = neutrality elections_allowed = no }
 			set_country_flag = Mukti_Bahini_Insurgency
+		}
+		PAK = {
+			complete_national_focus = PAK_Rise_Of_Mukhti_Bahini
+			complete_national_focus = PAK_Aftermath_Of_Initial_Crackdown
+		}
+		RAJ = {
+			country_event = {
+				id = IND_BENGAL.1
+				days = 15
+			}
 		}
 	}
 }country_event = {
@@ -479,6 +488,7 @@ country_event = {
 
 	option = {
 		name = Operation_Searchlight.20.a
+		ai_chance = { base = 1 }
 		RAJ = {
 			country_event = {
 				id = Operation_Searchlight.21
@@ -488,6 +498,13 @@ country_event = {
 	}
 	option = {
 		name = Operation_Searchlight.20.b
+		ai_chance = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		set_country_flag = PAK_Not_Starting_71_War
 	}
 }country_event = {
@@ -498,31 +515,18 @@ country_event = {
 	picture = GFX_Operation_Searchlight_21
 
 	is_triggered_only = yes
+	trigger = {
+		tag = RAJ
+		NOT = { has_global_flag = Bangladesh_War_Ceasefire }
+		PAK = {
+			has_country_flag = Mukti_Bahini_Insurgency
+			NOT = { has_country_flag = Bangladesh_War_Active }
+		}
+	}
 
 	option = {
 		name = Operation_Searchlight.21.a
-		PAK = {
-			country_event = Operation_Searchlight.22
-			declare_war_on = {
-				target = RAJ
-				type = annex_everything
-			}
-			declare_war_on = {
-				target = BAN
-				type = annex_everything
-			}
-		}
-		if = {
-			limit = { is_in_faction = no }
-			create_faction_from_template = { template = faction_template_wartime_coalition name = "Bangladesh Liberation Front" }
-			set_temp_variable = { coalition_new_objective = 1 }
-			set_temp_variable = { coalition_new_target = PAK.id }
-			set_temp_variable = { coalition_new_protected = BAN.id }
-			coalition_init = yes
-			set_temp_variable = { coalition_new_member = BAN.id }
-			coalition_add_member = yes
-		}
-		country_event = BAN_Liberation_War.1
+		RAJ = { country_event = BAN_Liberation_War.1 }
 	}
 }country_event = {
 	id = Operation_Searchlight.22
@@ -535,7 +539,6 @@ country_event = {
 
 	option = {
 		name = Operation_Searchlight.22.a
-		complete_national_focus = PAK_New_Indo_Pak_War
 		news_event = Operation_Searchlight.23
 	}
 }
@@ -557,7 +560,6 @@ news_event = {
 add_namespace = BAN_Liberation_War
 country_event = {
 	id = BAN_Liberation_War.1
-	immediate = { }
 	title = BAN_Liberation_War.1.t
 	desc = BAN_Liberation_War.1.d
 	picture = GFX_BAN_Liberation_War_1
@@ -565,29 +567,101 @@ country_event = {
 	is_triggered_only = yes
 
 	trigger = {
-		NOT = { has_completed_focus = IND_60s_Liberation_War }	#Scheduled by both IND_BENGAL.5.a2 (ultimatum) and Operation_Searchlight.21; only the first may fire
+		tag = RAJ
+		has_focus_tree = INDIA_60s
+		country_exists = PAK
+		country_exists = BAN
+		is_subject = no
+		has_capitulated = no
+		NOT = { has_global_flag = Bangladesh_War_Ceasefire }
+		NOT = { is_in_faction_with = PAK }
+		NOT = { has_non_aggression_pact_with = PAK }
+		NOT = { has_war_with = PAK }
+		NOT = { has_war_with = BAN }
+		PAK = {
+			has_focus_tree = 60s_PAK_Yahya_Khan
+			has_country_flag = Mukti_Bahini_Insurgency
+			is_subject = no
+			has_capitulated = no
+			NOT = { has_country_flag = Bangladesh_War_Active }
+			NOT = { has_war_with = BAN }
+		}
+		BAN = {
+			has_country_flag = Mukti_Bahini_Insurgency
+			is_subject = no
+			has_capitulated = no
+			NOT = { is_in_faction_with = PAK }
+			NOT = { has_non_aggression_pact_with = PAK }
+		}
 	}
 
 	immediate = {
 		hidden_effect = {
-			complete_national_focus = IND_60s_Liberation_War
 			if = {
-				limit = {
-					country_exists = PAK
-					NOT = { has_war_with = PAK }
+				limit = { FROM = { tag = RAJ } }
+				PAK = {
+					declare_war_on = { target = RAJ type = annex_everything }
 				}
-				PAK = { country_event = Bangladesh_War.1 }	#Ultimatum path: India intervenes, Bangladesh_War.1 declares the war
+			}
+			else = {
+				declare_war_on = { target = PAK type = annex_everything }
+			}
+			if = {
+				limit = { has_war_with = PAK }
+				BAN = {
+					add_to_war = {
+						targeted_alliance = RAJ
+						enemy = PAK
+						hostility_reason = asked_to_join
+						single_target_only = yes
+					}
+				}
+				if = {
+					limit = { PAK = { has_war_with = BAN } }
+					PAK = {
+						set_country_flag = Bangladesh_War_Active
+						complete_national_focus = PAK_New_Indo_Pak_War
+					}
+					complete_national_focus = IND_60s_Liberation_War
+					if = {
+						limit = {
+							is_in_faction = no
+							BAN = { is_in_faction = no }
+						}
+						create_faction_from_template = { template = faction_template_wartime_coalition name = "Bangladesh Liberation Front" }
+						set_temp_variable = { coalition_new_objective = 1 }
+						set_temp_variable = { coalition_new_target = PAK.id }
+						set_temp_variable = { coalition_new_protected = BAN.id }
+						coalition_init = yes
+						set_variable = { bangladesh_war_coalition = 1 }
+						set_temp_variable = { coalition_new_member = BAN.id }
+						coalition_add_member = yes
+					}
+					if = {
+						limit = { FROM = { tag = RAJ } }
+						PAK = { country_event = Operation_Searchlight.22 }
+					}
+					else = {
+						PAK = { country_event = Bangladesh_War.1 }
+					}
+				}
 			}
 		}
 	}
 
 	option = {
 		name = BAN_Liberation_War.1.a
-		country_event = BAN_Liberation_War.2
+		if = {
+			limit = { PAK = { has_country_flag = Bangladesh_War_Active } }
+			RAJ = { country_event = BAN_Liberation_War.2 }
+		}
 	}
 	option = {
 		name = BAN_Liberation_War.1.b
-		complete_national_focus = IND_60s_This_Is_A_Liberation_War
+		if = {
+			limit = { PAK = { has_country_flag = Bangladesh_War_Active } }
+			complete_national_focus = IND_60s_This_Is_A_Liberation_War
+		}
 	}
 }country_event = {
 	id = BAN_Liberation_War.2
@@ -702,21 +776,30 @@ country_event = {
 	picture = GFX_UN_RESOLUTION_9
 
 	is_triggered_only = yes
+	trigger = {
+		tag = PAK
+		has_country_flag = Bangladesh_War_Active
+		NOT = { has_global_flag = Bangladesh_War_Ceasefire }
+		has_war_with = RAJ
+		has_war_with = BAN
+	}
 	option = {
 		name = BAN_Liberation_War.7.a
 		ai_chance = {
 			base = 85
 		}
-		news_event = Bangladesh_War.14
+		PAK = { country_event = Bangladesh_War.14 }
 	}
 	option = {
 		name = BAN_Liberation_War.7.b
 		ai_chance = {
 			base = 15
 		}
-		news_event = {
-			id = Bangladesh_War.14
-			days = 10
+		PAK = {
+			country_event = {
+				id = Bangladesh_War.14
+				days = 10
+			}
 		}
 	}
 }country_event = {
@@ -788,35 +871,59 @@ country_event = {
 	picture = GFX_BAN_Liberation_War_10
 
 	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = BAN
+		country_exists = RAJ
+		has_global_flag = Bangladesh_War_Ceasefire
+		is_subject_of = RAJ
+		has_cosmetic_tag = INDIAN_OCCUPIED_BANGLADESH
+		OR = {
+			FROM = { tag = RAJ }
+			RAJ = { is_ai = yes is_historical_focus_on = yes }
+		}
+	}
 	option = {
 		name = BAN_Liberation_War.10.a
-		release = BAN
-		BAN = {
+		if = {
+			limit = {
+				is_subject_of = RAJ
+				has_cosmetic_tag = INDIAN_OCCUPIED_BANGLADESH
+			}
+			RAJ = {
+				set_autonomy = {
+					target = BAN
+					autonomy_state = autonomy_free
+					end_wars = no
+					end_civil_wars = no
+				}
+			}
+			drop_cosmetic_tag = yes
 			set_politics = {
 				ruling_party = socialist
 				elections_allowed = no
 			}
 			load_focus_tree = BAN_70s_First_General_Election
-		}
-		news_event = {
-			id = BAN_Liberation_War.11
-			days = 120
-		}
-		if = {
-			limit = {
-				PAK = {
-					has_idea = POWs_In_India
+			news_event = {
+				id = BAN_Liberation_War.11
+				days = 120
+			}
+			if = {
+				limit = {
+					PAK = {
+						has_idea = POWs_In_India
+					}
+				}
+				country_event = {
+					id = BAN_Liberation_War.12
+					days = 125
 				}
 			}
-			country_event = {
-				id = BAN_Liberation_War.12
-				days = 125
-			}
-		}
-		else = {
-			country_event = {
-				id = BAN_Liberation_War.15
-				days = 125
+			else = {
+				country_event = {
+					id = BAN_Liberation_War.15
+					days = 125
+				}
 			}
 		}
 	}
@@ -987,7 +1094,6 @@ news_event = {
 	is_triggered_only = yes
 	option = {
 		name = BAN_Liberation_War.20.a
-		complete_national_focus = IND_60s_Offensive_Stalls
 		add_timed_idea = {
 			idea = Failed_Liberation_War
 			days = 1825
@@ -1341,29 +1447,6 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = Bangladesh_War.1.a
-		complete_national_focus = PAK_New_Indo_Pak_War
-		RAJ = {
-			declare_war_on = {
-				target = PAK
-				type = annex_everything
-			}
-			if = {
-				limit = { is_in_faction = no }
-				create_faction_from_template = { template = faction_template_wartime_coalition name = "Bangladesh Liberation Front" }
-				set_temp_variable = { coalition_new_objective = 1 }
-				set_temp_variable = { coalition_new_target = PAK.id }
-				set_temp_variable = { coalition_new_protected = BAN.id }
-				coalition_init = yes
-				set_temp_variable = { coalition_new_member = BAN.id }
-				coalition_add_member = yes
-			}
-		}
-		BAN = {
-			declare_war_on = {
-				target = PAK
-				type = annex_everything
-			}
-		}
 	}
 }country_event = {
 	id = Bangladesh_War.2
@@ -1723,56 +1806,163 @@ country_event = {
 	picture = GFX_UN_RESOLUTION_9
 
 	is_triggered_only = yes
+	trigger = {
+		tag = PAK
+		has_country_flag = Bangladesh_War_Active
+		NOT = { has_global_flag = Bangladesh_War_Ceasefire }
+		has_war_with = RAJ
+		has_war_with = BAN
+	}
 	option = {
 		name = Bangladesh_War.13.a
-		news_event = Bangladesh_War.14
+		PAK = { country_event = Bangladesh_War.14 }
 	}
 	option = {
 		name = Bangladesh_War.13.b
-		news_event = {
-			id = Bangladesh_War.14
-			days = 10
+		PAK = {
+			country_event = {
+				id = Bangladesh_War.14
+				days = 10
+			}
 		}
 	}
 }country_event = {
 	id = Bangladesh_War.14
-	immediate = { }
 	title = Bangladesh_War.14.t
 	desc = Bangladesh_War.14.d
 	picture = GFX_Bangladesh_War_14
 
 	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = PAK
+		has_country_flag = Bangladesh_War_Active
+		NOT = { has_global_flag = Bangladesh_War_Ceasefire }
+		has_war_with = RAJ
+		has_war_with = BAN
+	}
 	immediate = {
 		hidden_effect = {
+			set_global_flag = Bangladesh_War_Ceasefire
+			clr_country_flag = Bangladesh_War_Active
+			set_temp_variable = { pakistan_controls_war_objectives = 0 }
 			if = {
 				limit = {
-					tag = PAK
-					PAK = {
-						controls_state = 919
-						controls_state = 430
+					controls_state = 919
+					controls_state = 430
+					controls_province = 3456
+					controls_province = 12822
+					controls_province = 8022
+				}
+				set_temp_variable = { pakistan_controls_war_objectives = 1 }
+			}
+			if = {
+				limit = { has_war_with = RAJ }
+				white_peace = RAJ
+			}
+			if = {
+				limit = { has_war_with = BAN }
+				white_peace = BAN
+			}
+			RAJ = {
+				if = {
+					limit = {
+						check_variable = { bangladesh_war_coalition = 1 }
+						is_faction_leader = yes
+						has_faction_template = faction_template_wartime_coalition
+						has_country_flag = coalition_leader
+						check_variable = { coalition_target = PAK.id }
+						check_variable = { coalition_protected = BAN.id }
 					}
-					check_variable = {
-						global.province_controllers^3456 = PAK.id
+					coalition_dissolve = yes
+				}
+				clear_variable = bangladesh_war_coalition
+			}
+			if = {
+				limit = { check_variable = { pakistan_controls_war_objectives = 1 } }
+				complete_national_focus = PAK_India_Thwarted
+				RAJ = { complete_national_focus = IND_60s_Offensive_Stalls }
+				if = {
+					limit = {
+						country_exists = BAN
+						BAN = { has_war = no is_subject = no }
 					}
-					check_variable = {
-						global.province_controllers^12822 = PAK.id
-					}
-					check_variable = {
-						global.province_controllers^8022 = PAK.id
-					}
+					annex_country = { target = BAN transfer_troops = no }
 				}
 				news_event = Bangladesh_War.18
-				PAK = {
-					annex_country = {
-						target = BAN
-						transfer_troops = no
-					}
-				}
 			}
 			else = {
+				complete_national_focus = PAK_Surrender_Of_Dhaka
+				RAJ = { complete_national_focus = IND_60s_Surrender_Of_Dhaka }
+				BAN = {
+					if = {
+						limit = { 430 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 430
+					}
+					if = {
+						limit = { 919 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 919
+					}
+					if = {
+						limit = { 918 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 918
+					}
+					if = {
+						limit = { 917 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 917
+					}
+					if = {
+						limit = { 1555 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 1555
+					}
+					if = {
+						limit = { 1107 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 1107
+					}
+					if = {
+						limit = { 1108 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 1108
+					}
+					if = {
+						limit = { 1073 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 1073
+					}
+					if = {
+						limit = { 1072 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 1072
+					}
+					if = {
+						limit = { 1067 = { OR = { is_owned_by = PAK is_owned_by = RAJ } OR = { is_controlled_by = PAK is_controlled_by = RAJ is_controlled_by = BAN } } }
+						transfer_state = 1067
+					}
+				}
+				if = {
+					limit = {
+						country_exists = RAJ
+						country_exists = BAN
+						BAN = { is_subject = no }
+					}
+					RAJ = {
+						puppet = { target = BAN end_wars = no end_civil_wars = no }
+					}
+				}
+				if = {
+					limit = { BAN = { is_subject_of = RAJ } }
+					BAN = { set_cosmetic_tag = INDIAN_OCCUPIED_BANGLADESH }
+					if = {
+						limit = { RAJ = { is_ai = yes is_historical_focus_on = yes } }
+						BAN = {
+							country_event = {
+								id = BAN_Liberation_War.10
+								days = 245
+							}
+						}
+					}
+				}
+				add_ideas = POWs_In_India
+				PAK = { country_event = Bangladesh_War.17 }
 				news_event = Bangladesh_War.16
 			}
-			white_peace = RAJ
 		}
 	}
 	option = {
@@ -1784,7 +1974,6 @@ country_event = {
 #-Delay for ten days (after 10 days, "UN Ceasefire Comes into Effect" event fires)
 news_event = {
 	id = Bangladesh_War.16
-	immediate = { }
 	title = Bangladesh_War.16.t
 	desc = Bangladesh_War.16.d
 	picture = GFX_Bangladesh_War_16
@@ -1792,37 +1981,6 @@ news_event = {
 	is_triggered_only = yes
 	major = yes
 	show_major = { CWIC_news_regional = yes }
-	immediate = {
-		hidden_effect = {
-			if = {
-				limit = {
-					tag = RAJ
-				}
-				PAK = {
-					country_event = Bangladesh_War.17
-					add_ideas = POWs_In_India
-				}
-				RAJ = {
-					complete_national_focus = IND_60s_Surrender_Of_Dhaka
-					puppet = BAN
-					coalition_dissolve = yes
-				}
-				BAN = {
-					transfer_state = 919
-					transfer_state = 918
-					transfer_state = 917
-					transfer_state = 430
-					transfer_state = 1555
-					transfer_state = 1107
-					transfer_state = 1108
-					transfer_state = 1073
-					transfer_state = 1072
-					transfer_state = 1067
-					set_cosmetic_tag = INDIAN_OCCUPIED_BANGLADESH
-				}
-			}
-		}
-	}
 	option = {
 		name = Bangladesh_War.16.a
 	}
@@ -1923,8 +2081,14 @@ country_event = {
 	option = {
 		name = Bangladesh_War.21.a
 		remove_ideas = East_Pakistan_in_Disarray2
-		release = BAN
-		puppet = BAN
+		if = {
+			limit = { NOT = { country_exists = BAN } }
+			release = BAN
+		}
+		if = {
+			limit = { BAN = { is_subject = no } }
+			puppet = { target = BAN end_wars = no end_civil_wars = no }
+		}
 		country_event = {
 			id = Bangladesh_War.22
 			days = 10
@@ -2191,12 +2355,20 @@ country_event = {
 
 	option = {
 		name = Mukti_Bahini.13.a
+		ai_chance = { base = 1 }
 		set_country_flag = Militaristic_Approach
 		custom_effect_tooltip = increase_mukti_bahini_strength_TT
 		add_to_variable = { BAN.victory_points = 15 }
 	}
 	option = {
 		name = Mukti_Bahini.13.b
+		ai_chance = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		set_country_flag = Diplomatic_Approach
 		add_stability = 0.02
 	}
