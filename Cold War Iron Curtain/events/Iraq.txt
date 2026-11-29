@@ -7,6 +7,8 @@ add_namespace = Iranian_Iraq
 add_namespace = irq
 add_namespace = IRQ
 add_namespace = iraqi_intifada
+add_namespace = IRQ_succession
+
 country_event = {
 	id = irq.1953
  immediate = { }
@@ -256,34 +258,60 @@ country_event = {
 
 country_event = {
 	id = swfs.2
- immediate = { }
 	title = swfs.2.t2
 	desc = swfs.2.d2
 
 	is_triggered_only = yes
+	fire_only_once = yes
 
 	option = {
 		name = swfs.2.a2
-		july_14th_super_event = yes
-		news_event = free_officer.2
 		if = {
 			limit = {
-				has_subject = JOR
+				tag = IRQ
+				is_subject = no
+				NOT = { date < 1958.7.14 }
+				has_country_flag = IRAQ_REV_1
+				has_government = monarchism
+				has_character = IRQ_Faisal_II
+				OR = {
+					has_country_leader = { character = IRQ_Faisal_II ruling_only = yes }
+					AND = {
+						has_country_flag = flag_IRQ_Regency
+						has_country_leader = { character = IRQ_Abd_al-Ilah ruling_only = yes }
+					}
+				}
+				NOT = { has_country_flag = fall_of_the_monarchy }
+				has_character = IRQ_Abd_al-Karim_Qasim
 			}
-			end_puppet = JOR
-			JOR = { drop_cosmetic_tag = yes }
-			news_event = { id = free_officer.4 days = 10 }
+			july_14th_super_event = yes
+			news_event = free_officer.2
+			if = {
+				limit = { has_subject = JOR }
+				end_puppet = JOR
+				JOR = { drop_cosmetic_tag = yes }
+				news_event = { id = free_officer.4 days = 10 }
+			}
+			drop_cosmetic_tag = yes
+			retire_character = IRQ_Faisal_II
+			if = {
+				limit = { has_character = IRQ_Abd_al-Ilah }
+				retire_character = IRQ_Abd_al-Ilah
+			}
+			set_politics = { ruling_party = neutrality elections_allowed = no }
+			promote_character = IRQ_Abd_al-Karim_Qasim
+			load_focus_tree = IRQ_Qasim
+			add_timed_idea = { idea = IRQ_free_officer_era_drift days = 365 }
+			hidden_effect = {
+				clr_country_flag = CWIC_HOG_UI_ENABLED
+				clr_country_flag = flag_IRQ_Regency
+				set_country_flag = fall_of_the_monarchy
+				set_country_flag = focus_tree_60_reset
+				add_popularity = { ideology = neutrality popularity = 1 }
+				set_variable = { THIS.idea_len_@token:IRQ_free_officer_era_drift = 365 }
+				set_variable = { THIS.idea_date_@token:IRQ_free_officer_era_drift = global.num_days }
+			}
 		}
-		drop_cosmetic_tag = yes
-		clr_country_flag = CWIC_HOG_UI_ENABLED
-		set_country_flag = fall_of_the_monarchy
-		load_focus_tree = IRQ_Qasim
-		set_country_flag = focus_tree_60_reset
-		set_politics = { ruling_party = neutrality elections_allowed = no }
-		set_popularities = { neutrality = 100 }
-		add_timed_idea = { idea = IRQ_free_officer_era_drift days = 365 }
-		set_variable = { THIS.idea_len_@token:IRQ_free_officer_era_drift = 365 }
-		set_variable = { THIS.idea_date_@token:IRQ_free_officer_era_drift = global.num_days }
 		ai_chance = {
 			factor = 80
 			modifier = {
@@ -301,15 +329,145 @@ country_event = {
 	}
 
 	option = {
+		name = swfs.2.b2
 		trigger = {
-			has_completed_focus = IRQ_social_stability
+			OR = {
+				has_completed_focus = IRQ_social_stability
+				AND = {
+					is_ai = yes
+					has_game_rule = {
+						rule = IRQ_kurdish_question
+						option = IRQ_SUPPORT_KURDS
+					}
+				}
+			}
 		}
 		ai_chance = {
 			factor = 20
-			
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				has_game_rule = {
+					rule = IRQ_kurdish_question
+					option = DEFAULT
+				}
+			}
 		}
-		name = swfs.2.b2
-		news_event = free_officer.3
+		if = {
+			limit = {
+				tag = IRQ
+				is_subject = no
+				NOT = { date < 1958.7.14 }
+				has_country_flag = IRAQ_REV_1
+				has_government = monarchism
+				has_character = IRQ_Faisal_II
+				OR = {
+					has_country_leader = { character = IRQ_Faisal_II ruling_only = yes }
+					AND = {
+						has_country_flag = flag_IRQ_Regency
+						has_country_leader = { character = IRQ_Abd_al-Ilah ruling_only = yes }
+					}
+				}
+				NOT = { has_country_flag = fall_of_the_monarchy }
+			}
+			news_event = free_officer.3
+		}
+	}
+}
+
+country_event = {
+	id = IRQ_succession.1
+	title = IRQ_succession.1.t
+	desc = IRQ_succession.1.d
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = IRQ_succession.1.a
+		if = {
+			limit = {
+				tag = IRQ
+				is_subject = no
+				NOT = { date < 1966.4.16 }
+				has_government = nationalist
+				has_country_leader = { character = IRQ_Abdul_Salam_Arif ruling_only = yes }
+			}
+			retire_character = IRQ_Abdul_Salam_Arif
+			add_country_leader_role = {
+				character = IRQ_Abdul_Rahman_Arif
+				promote_leader = yes
+				country_leader = { ideology = islamic_nationalism }
+			}
+		}
+	}
+}
+
+country_event = {
+	id = IRQ_succession.2
+	title = IRQ_succession.2.t
+	desc = IRQ_succession.2.d
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = IRQ_succession.2.a
+		if = {
+			limit = {
+				tag = IRQ
+				is_subject = no
+				NOT = { date < 1968.7.17 }
+				has_government = nationalist
+				has_country_leader = { character = IRQ_Abdul_Rahman_Arif ruling_only = yes }
+				has_character = IRQ_Ahmed_Hassan_al-Bakr
+			}
+			retire_character = IRQ_Abdul_Rahman_Arif
+			set_politics = {
+				ruling_party = neutrality
+				last_election = "1968.7.17"
+				election_frequency = 48
+				elections_allowed = no
+			}
+			add_country_leader_role = {
+				character = IRQ_Ahmed_Hassan_al-Bakr
+				promote_leader = yes
+				country_leader = { ideology = military_junta }
+			}
+			hidden_effect = { add_popularity = { ideology = neutrality popularity = 1 } }
+		}
+	}
+}
+
+country_event = {
+	id = IRQ_succession.3
+	title = IRQ_succession.3.t
+	desc = IRQ_succession.3.d
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = IRQ_succession.3.a
+		if = {
+			limit = {
+				tag = IRQ
+				is_subject = no
+				NOT = { date < 1979.7.16 }
+				has_government = neutrality
+				has_country_leader = { character = IRQ_Ahmed_Hassan_al-Bakr ruling_only = yes }
+				has_character = IRQ_Saddam_Hussein
+			}
+			retire_character = IRQ_Ahmed_Hassan_al-Bakr
+			set_politics = {
+				ruling_party = fascism
+				last_election = "1979.7.16"
+				election_frequency = 48
+				elections_allowed = no
+			}
+			promote_character = IRQ_Saddam_Hussein
+			hidden_effect = { add_popularity = { ideology = fascism popularity = 1 } }
+		}
 	}
 }
 
