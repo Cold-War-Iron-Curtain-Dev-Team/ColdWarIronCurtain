@@ -4723,9 +4723,9 @@ indochina_failsafe_enforce_state_allow_list = {
 # But a router call that matched no rung at all is not evidence of a broken war.
 # It is usually evidence that the caller was over-eager, and terminating there
 # would end a perfectly live campaign. So the terminator only fires when the
-# theatre is genuinely past saving: a principal is out, nobody is fighting, or
-# the Geneva track had to be cut. Otherwise the router backs out quietly and the
-# war carries on.
+# theatre is genuinely past saving: a principal is out, an armistice was
+# abandoned, or the Geneva track had to be cut. Otherwise the router backs out
+# quietly and the war carries on.
 indochina_failsafe_force_cleanup_if_needed = {
 	if = {
 		limit = {
@@ -4739,7 +4739,7 @@ indochina_failsafe_force_cleanup_if_needed = {
 			NOT = { has_global_flag = Indochina_War_Over }
 			OR = {
 				ic_failsafe_militarily_decided_trigger = yes
-				ic_failsafe_no_theatre_war_trigger = yes
+				ic_failsafe_abandoned_armistice_trigger = yes
 				AND = {
 					has_global_flag = ic_failsafe_geneva_aborted
 					NOT = { ic_failsafe_vin_escalation_live_trigger = yes }
@@ -4757,8 +4757,7 @@ indochina_failsafe_force_cleanup_if_needed = {
 
 # Only ever run behind indochina_failsafe_postflight_if_settled: white_peace_
 # theatre ends every theatre war it can see, so running this on a war that is
-# still live both wrecks the campaign and makes ic_failsafe_no_theatre_war_
-# trigger true, which would then hand the terminator a war it just stopped.
+# still live wrecks the campaign.
 indochina_failsafe_postflight = {
 	indochina_failsafe_white_peace_theatre = yes
 	indochina_failsafe_normalize_subjects = yes
@@ -4790,7 +4789,7 @@ indochina_failsafe_postflight_if_settled = {
 		limit = {
 			OR = {
 				ic_failsafe_militarily_decided_trigger = yes
-				ic_failsafe_no_theatre_war_trigger = yes
+				ic_failsafe_abandoned_armistice_trigger = yes
 				AND = {
 					has_global_flag = ic_failsafe_geneva_aborted
 					NOT = { ic_failsafe_vin_escalation_live_trigger = yes }
@@ -4838,7 +4837,7 @@ indochina_failsafe_route_decisive_result = {
 		indochina_failsafe_mirror_scores = yes
 		if = {
 			limit = { ic_failsafe_route_may_mutate_trigger = yes }
-			log = "[GetDateText]: Indochina failsafe - decisive evidence found, entering the mutating route"
+			log = "[GetDateText]: Indochina failsafe - settlement guard allows the mutating route"
 			indochina_failsafe_preflight = yes
 
 			if = {	# R0
@@ -4987,7 +4986,7 @@ indochina_failsafe_route_decisive_result = {
 			indochina_failsafe_postflight_if_settled = yes
 		}
 		else = {
-			log = "[GetDateText]: Indochina failsafe - scripted content is pending and no decisive condition exists, skipping mutating preflight"
+			log = "[GetDateText]: Indochina failsafe - settlement guard does not allow mutating preflight"
 		}
 		clr_global_flag = ic_failsafe_routing
 	}
@@ -4998,8 +4997,7 @@ indochina_failsafe_route_decisive_result = {
 # ----------------------------------------------------------------------------
 # Tier 1 catches the structural breaks the moment they happen. This catches the
 # soft stalls - a war that is decided but that nobody can or will close out.
-# Every threshold is a day count, never a date, so it patches an edge case
-# wherever in the campaign it turns up.
+# The no-war counter waits until the normal 1957 fallback window.
 #
 # The caller sets ic_tick_days before calling, so the same thresholds mean the
 # same thing whether the carrier is daily, weekly or monthly. Counters reset the
@@ -5126,16 +5124,17 @@ indochina_failsafe_watchdog_tick = {
 
 		if = {	# the shooting stopped without anything settling it
 			limit = {
+				NOT = { date < 1957.1.1 }
 				has_global_flag = ic_theatre_war_seen
 				NOT = { ic_failsafe_theatre_unfinished_trigger = yes }
 				ic_failsafe_no_theatre_war_trigger = yes
 			}
 			add_to_variable = { global.ic_stall_nowar_days = ic_tick_days }
 			if = {
-				limit = { check_variable = { global.ic_stall_nowar_days > 89 } }
+				limit = { ic_failsafe_abandoned_armistice_trigger = yes }
 				log = "[GetDateText]: Indochina failsafe - nobody has been at war in Indochina for 90 days"
-				set_variable = { global.ic_stall_nowar_days = 0 }
 				indochina_failsafe_route_decisive_result = yes
+				set_variable = { global.ic_stall_nowar_days = 0 }
 			}
 		}
 		else = {

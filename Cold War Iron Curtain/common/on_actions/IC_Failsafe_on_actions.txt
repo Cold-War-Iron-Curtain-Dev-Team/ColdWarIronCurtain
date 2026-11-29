@@ -68,6 +68,10 @@ on_actions = {
 						ROOT = { ic_failsafe_theatre_tag_trigger = yes }
 						FROM = { ic_failsafe_theatre_tag_trigger = yes }
 					}
+					OR = {
+						ic_failsafe_route_may_mutate_trigger = yes
+						FROM = { ic_failsafe_theatre_tag_trigger = yes has_capitulated = yes }
+					}
 				}
 				indochina_failsafe_set_receiver = yes
 				indochina_failsafe_repatriate_theatre_states = yes
@@ -78,7 +82,7 @@ on_actions = {
 	}
 
 	# Fires once per winner/loser pair, so a three-winner conference calls this
-	# six times. Latched on ROOT so the repair only runs once.
+	# six times. Latched for one day on ROOT to skip repeated callbacks.
 	on_peaceconference_ended = {
 		effect = {
 			if = {
@@ -88,18 +92,21 @@ on_actions = {
 						ROOT = { ic_failsafe_theatre_tag_trigger = yes }
 						FROM = { ic_failsafe_theatre_tag_trigger = yes }
 					}
+					OR = {
+						ic_failsafe_active_trigger = yes
+						AND = {
+							has_global_flag = { flag = Indochina_War_Over days < 2 }
+							NOT = { has_global_flag = ic_failsafe_routing }
+						}
+					}
 				}
-				ROOT = { set_country_flag = ic_failsafe_pc_handled }
+				ROOT = { set_country_flag = { flag = ic_failsafe_pc_handled value = 1 days = 1 } }
 				if = {
 					limit = { ic_failsafe_active_trigger = yes }
 					indochina_failsafe_route_decisive_result = yes
 				}
-				else_if = {
-					limit = {
-						has_global_flag = Indochina_War_Over
-						NOT = { has_global_flag = ic_failsafe_routing }
-					}
-					indochina_failsafe_set_receiver = yes	# the war was already settled and a later conference redrew it anyway
+				else = {
+					indochina_failsafe_set_receiver = yes
 					indochina_failsafe_break_bad_subjects = yes
 					indochina_failsafe_enforce_state_allow_list = yes
 				}

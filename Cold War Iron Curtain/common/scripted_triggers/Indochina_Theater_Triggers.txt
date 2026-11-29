@@ -1432,6 +1432,12 @@ ic_failsafe_no_theatre_war_trigger = {
 	NOT = { AND = { country_exists = FRE  FRE = { has_war = yes } } }
 }
 
+ic_failsafe_abandoned_armistice_trigger = {
+	NOT = { date < 1957.1.1 }
+	ic_failsafe_no_theatre_war_trigger = yes
+	check_variable = { global.ic_stall_nowar_days > 89 }
+}
+
 ic_failsafe_vin_arc_unfinished_trigger = {
 	country_exists = VIN
 	NOT = { VIN = { has_capitulated = yes } }
@@ -1470,7 +1476,13 @@ ic_failsafe_theatre_unfinished_trigger = {
 # the scripted arc's date guard expires.
 ic_failsafe_route_may_mutate_trigger = {
 	OR = {
-		NOT = { ic_failsafe_theatre_unfinished_trigger = yes }
+		AND = {
+			NOT = { ic_failsafe_theatre_unfinished_trigger = yes }
+			OR = {
+				NOT = { ic_failsafe_no_theatre_war_trigger = yes }
+				ic_failsafe_abandoned_armistice_trigger = yes
+			}
+		}
 		ic_failsafe_militarily_decided_trigger = yes
 		ic_failsafe_carrier_lost_trigger = yes
 		ic_failsafe_ending_unclicked_trigger = yes
