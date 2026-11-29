@@ -1759,3 +1759,145 @@ indochina_raid_front_state_trigger = {
 		has_war = yes
 	}
 }
+
+indochina_vietnam_war_window_trigger = {
+	has_global_flag = Indochina_War_Over
+	has_global_flag = Geneva_Conference
+	NOT = { has_global_flag = geneva_unified_settlement }
+	NOT = { has_global_flag = ic_failsafe_routing }
+	NOT = { has_global_flag = indochina_vietnam_reunified }
+}
+
+indochina_vietnam_war_winner_trigger = {
+	OR = {
+		AND = { tag = VIN original_tag = VIN }
+		AND = { tag = NLF original_tag = NLF }
+	}
+}
+
+indochina_vietnam_war_partition_trigger = {
+	country_exists = VIN
+	country_exists = VIE
+	VIN = {
+		original_tag = VIN
+		owns_state = 1760
+		controls_state = 1760
+		has_capitulated = no
+	}
+	VIE = {
+		original_tag = VIE
+		owns_state = 286
+	}
+}
+
+indochina_vietnam_war_hostilities_trigger = {
+	VIE = {
+		OR = {
+			has_war_with = VIN
+			AND = {
+				country_exists = NLF
+				NLF = { original_tag = NLF }
+				has_war_with = NLF
+			}
+		}
+	}
+}
+
+indochina_vietnam_war_saigon_trigger = {
+	OR = {
+		VIN = { controls_province = 4401 }
+		AND = {
+			country_exists = NLF
+			NLF = {
+				original_tag = NLF
+				controls_province = 4401
+			}
+		}
+	}
+}
+
+indochina_vietnam_war_trp_trigger = {
+	country_exists = VIE
+	country_exists = TRP
+	VIE = { has_country_flag = VIE_Trung_Phan_Commissariat }
+	TRP = {
+		original_tag = TRP
+		is_subject_of = VIE
+		any_owned_state = { ic_failsafe_vietnam_state_trigger = yes }
+	}
+}
+
+indochina_vietnam_war_mergeable_land_trigger = {
+	all_owned_state = {
+		OR = {
+			AND = {
+				ic_failsafe_vietnam_state_trigger = yes
+				OR = {
+					is_core_of = VIN
+					is_claimed_by = VIN
+					is_core_of = VIE
+					is_claimed_by = VIE
+					is_core_of = NLF
+					is_claimed_by = NLF
+				}
+			}
+			AND = {
+				OR = { state = 997 state = 1855 }
+				OR = { is_owned_by = VIE is_owned_by = NLF }
+			}
+		}
+		OR = {
+			is_controlled_by = PREV
+			is_controlled_by = VIN
+			is_controlled_by = NLF
+			is_controlled_by = VIE
+			AND = {
+				is_controlled_by = TRP
+				indochina_vietnam_war_trp_trigger = yes
+			}
+		}
+	}
+}
+
+indochina_vietnam_war_can_reunify_trigger = {
+	country_exists = VIN
+	VIN = {
+		original_tag = VIN
+		owns_state = 1760
+		controls_state = 1760
+		has_capitulated = no
+		is_subject = no
+	}
+	286 = {
+		OR = { is_owned_by = VIE is_owned_by = VIN is_owned_by = NLF }
+		OR = { is_controlled_by = VIE is_controlled_by = VIN is_controlled_by = NLF }
+	}
+	OR = {
+		NOT = { country_exists = VIE }
+		VIE = {
+			original_tag = VIE
+			indochina_vietnam_war_mergeable_land_trigger = yes
+		}
+	}
+	OR = {
+		NOT = { country_exists = NLF }
+		NLF = {
+			original_tag = NLF
+			NOT = { has_war_with = VIN }
+			OR = { is_subject = no is_subject_of = VIN }
+			OR = {
+				is_subject_of = VIN
+				is_in_faction_with = VIN
+				AND = {
+					is_in_faction = no
+					has_country_flag = NLF_Hanoi_Coordination
+				}
+			}
+			indochina_vietnam_war_mergeable_land_trigger = yes
+		}
+	}
+	OR = {
+		NOT = { indochina_vietnam_war_trp_trigger = yes }
+		TRP = { indochina_vietnam_war_mergeable_land_trigger = yes }
+	}
+}

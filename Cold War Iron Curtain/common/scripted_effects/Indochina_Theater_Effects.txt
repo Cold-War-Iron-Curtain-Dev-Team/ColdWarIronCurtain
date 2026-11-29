@@ -5277,6 +5277,115 @@ indochina_nlf_insurgency_start_war = {
 	}
 }
 
+indochina_vietnam_war_record = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = indochina_vietnam_war_recorded }
+			indochina_vietnam_war_partition_trigger = yes
+			indochina_vietnam_war_hostilities_trigger = yes
+		}
+		set_global_flag = indochina_vietnam_war_recorded
+	}
+}
+
+indochina_vietnam_war_tick = {
+	if = {
+		limit = {
+			has_capitulated = yes
+			has_country_flag = indochina_vietnam_war_vie_defeated
+		}
+		indochina_vietnam_war_reunify = yes
+	}
+	else_if = {
+		limit = { has_capitulated = no }
+		if = {
+			limit = { has_country_flag = indochina_vietnam_war_vie_defeated }
+			clr_country_flag = indochina_vietnam_war_vie_defeated
+		}
+		if = {
+			limit = { NOT = { has_global_flag = indochina_vietnam_war_recorded } }
+			indochina_vietnam_war_record = yes
+		}
+		else_if = {
+			limit = { NOT = { indochina_vietnam_war_hostilities_trigger = yes } }
+			clr_global_flag = indochina_vietnam_war_recorded
+		}
+	}
+}
+
+indochina_vietnam_war_vie_capitulation = {
+	if = {
+		limit = { FROM = { indochina_vietnam_war_winner_trigger = yes } }
+		indochina_vietnam_war_record = yes
+		if = {
+			limit = { has_global_flag = indochina_vietnam_war_recorded }
+			ROOT = { set_country_flag = indochina_vietnam_war_vie_defeated }
+			indochina_vietnam_war_reunify = yes
+		}
+	}
+	else = {
+		clr_global_flag = indochina_vietnam_war_recorded
+		ROOT = { clr_country_flag = indochina_vietnam_war_vie_defeated }
+	}
+}
+
+indochina_vietnam_war_core_held_states = {
+	every_owned_state = {
+		limit = {
+			ic_failsafe_vietnam_state_trigger = yes
+			NOT = { is_core_of = VIN }
+		}
+		add_core_of = VIN
+	}
+}
+
+indochina_vietnam_war_reunify = {
+	if = {
+		limit = {
+			indochina_vietnam_war_saigon_trigger = yes
+			indochina_vietnam_war_can_reunify_trigger = yes
+		}
+		set_global_flag = indochina_vietnam_reunified
+		VIN = {
+			if = {
+				limit = { NOT = { 1760 = { is_capital = yes } } }
+				set_capital = { state = 1760 }
+			}
+			if = {
+				limit = { indochina_vietnam_war_trp_trigger = yes }
+				TRP = { indochina_vietnam_war_core_held_states = yes }
+				annex_country = { target = TRP transfer_troops = no }
+			}
+			if = {
+				limit = {
+					country_exists = VIE
+					VIE = { any_owned_state = { always = yes } }
+				}
+				VIE = {
+					clr_country_flag = indochina_vietnam_war_vie_defeated
+					indochina_vietnam_war_core_held_states = yes
+				}
+				annex_country = { target = VIE transfer_troops = no }
+			}
+			if = {
+				limit = { country_exists = NLF }
+				nlf_evacuate_le_duan_north = yes
+				NLF = { indochina_vietnam_war_core_held_states = yes }
+				annex_country = { target = NLF transfer_troops = no }
+			}
+			if = {
+				limit = { 286 = { is_owned_by = VIN NOT = { is_core_of = VIN } } }
+				286 = { add_core_of = VIN }
+			}
+			if = {
+				limit = { has_idea = The_Vietnam_War_VIN }
+				remove_ideas = The_Vietnam_War_VIN
+			}
+		}
+		clr_global_flag = Vietnam_War
+	}
+}
+
 # ============================================================================
 # Chemical raids (common/raids/Indochina_Raids.txt victim_effects)
 
