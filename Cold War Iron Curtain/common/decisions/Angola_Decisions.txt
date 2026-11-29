@@ -545,7 +545,7 @@ biafra_war_categorty = {
 Angolan_War_Decisions_category = {
 	Operation_Savannah_DOC = {
 		allowed = {
-			tag = SAF
+			tag = DOC
 		}
 		available = {
 			always = no
@@ -553,39 +553,71 @@ Angolan_War_Decisions_category = {
 		activation = {
 			always = no
 		}
+		cancel_trigger = {
+			OR = { has_global_flag = PARTITION_ANGOLA has_global_flag = ANGOLAN_WAR_END }
+		}
 		selectable_mission = no
 		days_mission_timeout = 90 
 		fire_only_once = yes
 		timeout_effect = {
 			if = {
 				limit = {
-					OR = { 
-						controls_state = 540
-						FNL = { controls_state = 540 }
+					NOT = { has_global_flag = PARTITION_ANGOLA }
+					NOT = { has_global_flag = ANGOLAN_WAR_END }
+				}
+				set_temp_variable = { angola_settlement_preflight = 0 }
+				if = {
+					limit = {
+						country_exists = FNL
+						country_exists = UNT
+						OR = { controls_state = 540 FNL = { controls_state = 540 } }
+						540 = { OR = { is_owned_by = POR is_owned_by = ANG is_owned_by = UNT is_owned_by = FNL is_owned_by = DOC } }
+						979 = { OR = { is_owned_by = POR is_owned_by = ANG is_owned_by = UNT is_owned_by = FNL is_owned_by = DOC } }
+						1316 = { OR = { is_owned_by = POR is_owned_by = ANG is_owned_by = UNT is_owned_by = FNL is_owned_by = DOC } }
+						1039 = { OR = { is_owned_by = POR is_owned_by = ANG is_owned_by = UNT is_owned_by = FNL is_owned_by = DOC } }
+						1034 = { OR = { is_owned_by = POR is_owned_by = ANG is_owned_by = UNT is_owned_by = FNL is_owned_by = DOC } }
+						1138 = { OR = { is_owned_by = POR is_owned_by = ANG is_owned_by = UNT is_owned_by = FNL is_owned_by = DOC } }
+						902 = { OR = { is_owned_by = POR is_owned_by = ANG is_owned_by = UNT is_owned_by = FNL is_owned_by = DOC } }
 					}
-				}	
-				transfer_state = 902
-				set_autonomy = { target = FNL autonomy_state = autonomy_free }
-				FNL = {
-					transfer_state = 979
-					transfer_state = 540
-					transfer_state = 1316
-					transfer_state = 1039
-					transfer_state = 1034
-					transfer_state = 1138
-					news_event = { id = Angola_Civil_War.10 days = 10 }
+					set_temp_variable = { angola_settlement_preflight = 1 }
+					set_autonomy = { target = FNL autonomy_state = autonomy_free }
+					FNL = {
+						transfer_state = 979
+						transfer_state = 540
+						transfer_state = 1316
+						transfer_state = 1039
+						transfer_state = 1034
+						transfer_state = 1138
+					}
+					transfer_state = 902
+					if = {
+						limit = { country_exists = ANG }
+						UNT = { annex_country = { target = ANG transfer_troops = no } }
+					}
 				}
-				UNT = {
-					annex_country = { target = ANG transfer_troops = no }	
+				if = {
+					limit = {
+						check_variable = { angola_settlement_preflight > 0 }
+						country_exists = FNL
+						country_exists = UNT
+						NOT = { country_exists = ANG }
+						FNL = { owns_state = 979 owns_state = 540 owns_state = 1316 owns_state = 1039 owns_state = 1034 owns_state = 1138 }
+						owns_state = 902
+					}
+					FNL = {
+						set_cosmetic_tag = FNL_KONGO_RESTORED
+						news_event = { id = Angola_Civil_War.10 days = 10 }
+					}
+					news_event = Angola_Civil_War.4
+					news_event = { id = Angola_Civil_War.9 days = 1 }
+					set_global_flag = PARTITION_ANGOLA
+					SAF = { remove_mission = Operation_Savannah_SAF }
 				}
-				news_event = Angola_Civil_War.4	
-				news_event = { id = Angola_Civil_War.9 days = 1 }
-				set_global_flag = PARTITION_ANGOLA
-			}
-			else = {
-				news_event = Angola_Civil_War.3
-				set_global_flag = OP_SAVANNAH_FAIL_DOC
-				white_peace = ANG
+				else = {
+					news_event = Angola_Civil_War.3
+					set_global_flag = OP_SAVANNAH_FAIL_DOC
+					if = { limit = { country_exists = ANG has_war_with = ANG } white_peace = ANG }
+				}
 			}
 		}
 	}
@@ -600,24 +632,50 @@ Angolan_War_Decisions_category = {
 		activation = {
 			always = no
 		}
+		cancel_trigger = {
+			OR = { has_global_flag = PARTITION_ANGOLA has_global_flag = ANGOLAN_WAR_END }
+		}
 		selectable_mission = no
 		days_mission_timeout = 100
 		fire_only_once = yes
 		timeout_effect = {
 			if = {
-				limit = { controls_state = 540 }
-				UNT = {
-					annex_country = { target = FNL transfer_troops = yes }	
-					annex_country = { target = ANG transfer_troops = no }	
+				limit = {
+					NOT = { has_global_flag = PARTITION_ANGOLA }
+					NOT = { has_global_flag = ANGOLAN_WAR_END }
 				}
-				news_event = Angola_Civil_War.6	
-				set_global_flag = UNITA_ANGOLA
-				news_event = { id = Angola_Civil_War.11 days = 1 }
-			}
-			else = {
-				news_event = Angola_Civil_War.7
-				set_global_flag = OP_SAVANNAH_FAIL
-				white_peace = ANG
+				set_temp_variable = { angola_settlement_preflight = 0 }
+				if = {
+					limit = {
+						country_exists = UNT
+						controls_state = 540
+						540 = { OR = { is_owned_by = ANG is_owned_by = FNL is_owned_by = UNT } }
+					}
+					set_temp_variable = { angola_settlement_preflight = 1 }
+					UNT = {
+						if = { limit = { country_exists = FNL } annex_country = { target = FNL transfer_troops = yes } }
+						if = { limit = { country_exists = ANG } annex_country = { target = ANG transfer_troops = no } }
+					}
+				}
+				if = {
+					limit = {
+						check_variable = { angola_settlement_preflight > 0 }
+						country_exists = UNT
+						UNT = { owns_state = 540 }
+						NOT = { country_exists = FNL }
+						NOT = { country_exists = ANG }
+					}
+					news_event = Angola_Civil_War.6
+					set_global_flag = UNITA_ANGOLA
+					set_global_flag = ANGOLAN_WAR_END
+					DOC = { remove_mission = Operation_Savannah_DOC }
+					news_event = { id = Angola_Civil_War.11 days = 1 }
+				}
+				else = {
+					news_event = Angola_Civil_War.7
+					set_global_flag = OP_SAVANNAH_FAIL
+					if = { limit = { country_exists = ANG has_war_with = ANG } white_peace = ANG }
+				}
 			}
 		}
 	}
@@ -634,7 +692,10 @@ Angolan_War_Decisions_category = {
 			tag = POR
 		}
 		cancel_trigger = {
-			has_global_flag = ANGOLAN_WAR_END
+			AND = {
+				has_global_flag = ANGOLAN_WAR_END
+				NOT = { has_country_flag = ANGOLA_PORTUGAL_WITHDRAWN }
+			}
 		}
 		selectable_mission = no
 		days_mission_timeout = 4862 
@@ -643,6 +704,7 @@ Angolan_War_Decisions_category = {
 			if = {
 				limit = {
 					OR = {
+						has_country_flag = ANGOLA_PORTUGAL_WITHDRAWN
 						AND = {
 							is_ai = yes
 							is_historical_focus_on = yes
@@ -662,23 +724,29 @@ Angolan_War_Decisions_category = {
 					transfer_state = 296
 					country_event = gbn_colonial_war.301
 				}
-				ANG = {
-					transfer_state = 1313
-					transfer_state = 1314
-					transfer_state = 1317
-					transfer_state = 1138
-					transfer_state = 1316
-					transfer_state = 540
-				}
-				UNT = {
-					transfer_state = 1311
-					transfer_state = 1315
+				if = {
+					limit = { NOT = { has_country_flag = ANGOLA_PORTUGAL_WITHDRAWN } }
+					if = {
+						limit = { country_exists = ANG }
+						ANG = {
+							transfer_state = 1313
+							transfer_state = 1314
+							transfer_state = 1317
+							transfer_state = 1138
+							transfer_state = 1316
+							transfer_state = 540
+						}
+					}
+					if = {
+						limit = { country_exists = UNT }
+						UNT = {
+							transfer_state = 1311
+							transfer_state = 1315
+						}
+					}
 				}
 				release = MZB
 				white_peace = MZB
-				if = { limit = { has_war_with = ANG } white_peace = ANG }
-				if = { limit = { has_war_with = UNT } white_peace = UNT }
-				if = { limit = { has_war_with = FNL } white_peace = FNL }
 				news_event = Carnation_Revolution.1
 				set_country_flag = CARNATION_REV_SUCCESS
 				set_politics = {
@@ -691,23 +759,40 @@ Angolan_War_Decisions_category = {
 					picture = "Antonio_de_Spinola.dds"
 					ideology = military_junta
 				}
-				news_event = { id = Angola_Civil_War.0 days = 1 }
-				news_event = { id = Angola_Civil_War.1 days = 2 }
-				news_event = { id = Angola_Civil_War.5 days = 3 }
-				DOC = { activate_mission = Operation_Savannah_DOC }
-				SAF = { activate_mission = Operation_Savannah_SAF }
-				SAF = {
-					declare_war_on = {
-						target = ANG
-						type = annex_everything
+				if = {
+					limit = { NOT = { has_country_flag = ANGOLA_PORTUGAL_WITHDRAWN } }
+					set_country_flag = ANGOLA_PORTUGAL_WITHDRAWN
+					if = { limit = { has_war_with = ANG } white_peace = ANG }
+					if = { limit = { has_war_with = UNT } white_peace = UNT }
+					if = { limit = { has_war_with = FNL } white_peace = FNL }
+					news_event = { id = Angola_Civil_War.0 days = 1 }
+					news_event = { id = Angola_Civil_War.1 days = 2 }
+					news_event = { id = Angola_Civil_War.5 days = 3 }
+					if = {
+						limit = { country_exists = SAF country_exists = ANG }
+						SAF = {
+							declare_war_on = { target = ANG type = annex_everything }
+							activate_mission = Operation_Savannah_SAF
+						}
 					}
-				}
-				DOC = {
-					puppet = FNL
-					declare_war_on = {
-						target = ANG
-						type = annex_everything
-					}					
+					if = {
+						limit = {
+							country_exists = UNT
+							country_exists = SAF
+							country_exists = ANG
+							SAF = { has_war_with = ANG }
+							UNT = { NOT = { has_war_with = ANG } }
+						}
+						UNT = { add_to_war = { targeted_alliance = SAF enemy = ANG hostility_reason = asked_to_join single_target_only = yes } }
+					}
+					if = {
+						limit = { country_exists = DOC country_exists = FNL country_exists = ANG }
+						DOC = {
+							puppet = FNL
+							declare_war_on = { target = ANG type = annex_everything }
+							activate_mission = Operation_Savannah_DOC
+						}
+					}
 				}
 			}
 			else = {
@@ -2107,6 +2192,7 @@ Angolan_War_Decisions_category = {
 		visible = {
 			has_war_with = POR
 			POR = { has_country_flag = Angolan_Bush_War }
+			POR = { NOT = { has_country_flag = ANGOLA_PORTUGAL_WITHDRAWN } }
 		}
 		available = {
 			controls_state = 540
@@ -2139,6 +2225,7 @@ Angolan_War_Decisions_category = {
 				}
 			}
 			POR = {
+				set_country_flag = ANGOLA_PORTUGAL_WITHDRAWN
 				if = { limit = { has_war_with = ANG } white_peace = ANG }
 				if = { limit = { has_war_with = UNT } white_peace = UNT }
 				if = { limit = { has_war_with = FNL } white_peace = FNL }
@@ -2147,20 +2234,30 @@ Angolan_War_Decisions_category = {
 			news_event = { id = Angola_Civil_War.0 days = 1 }
 			news_event = { id = Angola_Civil_War.1 days = 2 }
 			news_event = { id = Angola_Civil_War.5 days = 3 }
-			DOC = { activate_mission = Operation_Savannah_DOC }
-			SAF = { activate_mission = Operation_Savannah_SAF }
-			SAF = {
-				declare_war_on = {
-					target = ANG
-					type = annex_everything
-				}	
+			if = {
+				limit = { country_exists = SAF country_exists = ANG }
+				SAF = {
+					declare_war_on = { target = ANG type = annex_everything }
+					activate_mission = Operation_Savannah_SAF
+				}
 			}
-			DOC = {
-				puppet = FNL
-				declare_war_on = {
-					target = ANG
-					type = annex_everything
-				}					
+			if = {
+				limit = {
+					country_exists = UNT
+					country_exists = SAF
+					country_exists = ANG
+					SAF = { has_war_with = ANG }
+					UNT = { NOT = { has_war_with = ANG } }
+				}
+				UNT = { add_to_war = { targeted_alliance = SAF enemy = ANG hostility_reason = asked_to_join single_target_only = yes } }
+			}
+			if = {
+				limit = { country_exists = DOC country_exists = FNL country_exists = ANG }
+				DOC = {
+					puppet = FNL
+					declare_war_on = { target = ANG type = annex_everything }
+					activate_mission = Operation_Savannah_DOC
+				}
 			}
 		}
 	}
@@ -2273,6 +2370,7 @@ Angolan_War_Decisions_category = {
 			transfer_state = 1039
 			transfer_state = 1034
 			transfer_state = 1138
+			set_cosmetic_tag = FNL_KONGO_RESTORED
 			set_global_flag = KONGO_RESTORED
 			news_event = Angola_Civil_War.10
 		}
