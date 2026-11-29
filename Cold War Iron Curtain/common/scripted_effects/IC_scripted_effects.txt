@@ -19918,3 +19918,130 @@ cwic_update_cold_war_counters = {
 		}
 	}
 }
+
+cwic_kuwait_1990_record_invasion = {
+	if = {
+		limit = { NOT = { has_global_flag = Iraq_Invaded_Kuwait } }
+		set_global_flag = Iraq_Invaded_Kuwait
+		IRQ = { news_event = kuwait_iraq.4 }
+	}
+}
+
+cwic_kuwait_1990_offer_us_response = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = Kuwait_1990_US_Response_Offered }
+			cwic_kuwait_1990_us_can_intervene = yes
+		}
+		hidden_effect = {
+			set_global_flag = Kuwait_1990_US_Response_Offered
+			USA = { country_event = gulf_war.1 }
+		}
+	}
+}
+
+cwic_kuwait_1990_restore_monarchy = {
+	drop_cosmetic_tag = yes
+	set_politics = { ruling_party = monarchism elections_allowed = no }
+	if = {
+		limit = { NOT = { has_country_leader = { name = "Jaber Al-Ahmad Al-Sabah" } } }
+		create_country_leader = {
+			name = "Jaber Al-Ahmad Al-Sabah"
+			picture = "Jaber_Al-Ahmad_Al-Sabah_80s.dds"
+			ideology = islamic_monarchy
+		}
+	}
+	656 = { reset_state_name = yes }
+	1472 = { reset_state_name = yes }
+}
+
+cwic_kuwait_1990_restore = {
+	if = {
+		limit = { NOT = { country_exists = KUW } }
+		656 = {
+			OWNER = {
+				release_autonomy = {
+					target = KUW
+					autonomy_state = autonomy_free
+					force_change_controller_for_non_ally_controlled = yes
+				}
+			}
+		}
+		KUW = {
+			if = {
+				limit = { is_subject = no }
+				cwic_kuwait_1990_restore_monarchy = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { KUW = { is_subject_of = IRQ } }
+		IRQ = {
+			set_autonomy = {
+				target = KUW
+				autonomy_state = autonomy_free
+				end_wars = no
+				end_civil_wars = no
+				keep_subjects = yes
+			}
+		}
+		KUW = {
+			if = {
+				limit = { is_subject = no }
+				cwic_kuwait_1990_restore_monarchy = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { KUW = { has_cosmetic_tag = IRQ_KUW } }
+		KUW = { cwic_kuwait_1990_restore_monarchy = yes }
+	}
+	if = {
+		limit = { country_exists = KUW KUW = { is_subject = no } }
+		656 = {
+			if = { limit = { NOT = { is_owned_by = KUW } } transfer_state_to = KUW }
+			if = { limit = { NOT = { is_fully_controlled_by = KUW } } set_state_controller_to = KUW }
+		}
+		1472 = {
+			if = { limit = { NOT = { is_owned_by = KUW } } transfer_state_to = KUW }
+			if = { limit = { NOT = { is_fully_controlled_by = KUW } } set_state_controller_to = KUW }
+		}
+		if = {
+			limit = { cwic_kuwait_1990_intact = yes }
+			set_global_flag = Kuwait_1990_Crisis_Closed
+		}
+	}
+}
+
+cwic_kuwait_1990_resolve_liberation = {
+	if = {
+		limit = { cwic_kuwait_1990_liberated = yes }
+		hidden_effect = { cwic_kuwait_1990_restore = yes }
+	}
+}
+
+cwic_kuwait_1990_negotiate_withdrawal = {
+	cwic_kuwait_1990_restore = yes
+	if = {
+		limit = { has_global_flag = Kuwait_1990_Crisis_Closed }
+		if = {
+			limit = {
+				has_war_with = KUW
+				NOT = {
+					any_country = {
+						NOT = { OR = { tag = IRQ tag = KUW } }
+						OR = {
+							AND = { has_war_together_with = IRQ has_war_with = KUW }
+							AND = { has_war_together_with = KUW has_war_with = IRQ }
+						}
+					}
+				}
+			}
+			white_peace = KUW
+		}
+		USA = {
+			news_event = USA_IRQ88b.17
+			country_event = USA_IRQ88b.14
+		}
+	}
+}

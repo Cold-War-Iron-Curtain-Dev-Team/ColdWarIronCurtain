@@ -1,9 +1,125 @@
 on_actions = {
+	on_daily_IRQ = {
+		effect = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = Kuwait_1990_Invasion_Offered }
+					cwic_kuwait_1990_can_invade = yes
+					OR = { is_ai = no is_historical_focus_on = yes }
+				}
+				set_global_flag = Kuwait_1990_Invasion_Offered
+				IRQ = { country_event = kuwait_iraq.1 }
+			}
+		}
+	}
+	on_daily_USA = {
+		effect = {
+			if = {
+				limit = {
+					cwic_kuwait_1990_active = yes
+					NOT = { has_global_flag = Kuwait_1990_US_Response_Offered }
+					NOT = { date < 1991.1.16 }
+					NOT = {
+						OR = {
+							has_completed_focus = USA_FP88_Declare_Neutrality_Iraq
+							has_completed_focus = USA_FP88_Sanction_Iraq
+						}
+					}
+					OR = {
+						AND = { is_ai = yes is_historical_focus_on = yes }
+						AND = { is_ai = no cwic_kuwait_1990_us_has_focus_path = no }
+					}
+				}
+				cwic_kuwait_1990_offer_us_response = yes
+			}
+		}
+	}
+	on_daily = {
+		effect = {
+			if = {
+				limit = {
+					cwic_kuwait_1990_active = yes
+					controls_state = 656
+				}
+				if = {
+					limit = {
+						NOT = { has_global_flag = Kuwait_1990_Occupation_Recorded }
+						cwic_kuwait_1990_occupied = yes
+					}
+					set_global_flag = Kuwait_1990_Occupation_Recorded
+				}
+				cwic_kuwait_1990_resolve_liberation = yes
+			}
+		}
+	}
+	on_declare_war = {
+		effect = {
+			if = {
+				limit = {
+					tag = IRQ
+					FROM = { tag = KUW }
+					cwic_kuwait_1990_invasion_era = yes
+					OR = { KUW = { owns_state = 656 } KUW = { owns_state = 1472 } }
+				}
+				cwic_kuwait_1990_record_invasion = yes
+			}
+		}
+	}
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = {
+					cwic_kuwait_1990_invasion_era = yes
+					NOT = { has_global_flag = Iraq_Invaded_Kuwait }
+					OR = {
+						AND = { tag = IRQ FROM = { tag = KUW } }
+						AND = { tag = KUW FROM = { tag = IRQ } }
+					}
+					KUW = {
+						is_subject = no
+						OR = { owns_state = 656 owns_state = 1472 }
+					}
+				}
+				cwic_kuwait_1990_record_invasion = yes
+			}
+			if = {
+				limit = {
+					cwic_kuwait_1990_active = yes
+					tag = IRQ
+					FROM = { cwic_kuwait_1990_coalition_tag = yes }
+				}
+				FROM = { set_country_flag = Kuwait_1990_Coalition_Participant }
+			}
+			else_if = {
+				limit = {
+					cwic_kuwait_1990_active = yes
+					cwic_kuwait_1990_coalition_tag = yes
+					FROM = { tag = IRQ }
+				}
+				set_country_flag = Kuwait_1990_Coalition_Participant
+			}
+		}
+	}
 	on_state_control_changed = {
 		#ROOT = new controller country
 		#FROM = old controller country
 		#FROM.FROM is state ID
 		effect = {
+			if = {
+				limit = {
+					tag = IRQ
+					FROM = { tag = KUW NOT = { is_subject_of = IRQ } }
+					cwic_kuwait_1990_invasion_era = yes
+					NOT = { has_global_flag = Kuwait_1990_Crisis_Closed }
+					FROM.FROM = { OR = { state = 656 state = 1472 } }
+					OR = {
+						has_war_with = KUW
+						FROM.FROM = { is_owned_by = IRQ }
+					}
+				}
+				set_global_flag = Kuwait_1990_Occupation_Recorded
+				cwic_kuwait_1990_record_invasion = yes
+			}
 			if = {
 				limit = {
 					NOT = {
