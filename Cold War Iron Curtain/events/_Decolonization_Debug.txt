@@ -917,28 +917,71 @@ country_event = {
 	title = decolonization.20.t
 	desc = decolonization.20.d
 	is_triggered_only = yes
-	fire_only_once = yes
 	hidden = yes
-	immediate = {
-		if = {
-			limit = { country_exists = CYP }
-			CYP = {
-				transfer_state = 183
-				transfer_state = 912
+	trigger = {
+		tag = ENG
+		NOT = { has_country_flag = cwic_cyprus_independence_done }
+		OR = {
+			has_game_rule = { rule = CYP_future_of_cyprus_50s option = INDEPENDENCE }
+			AND = {
+				is_historical_focus_on = yes
+				has_game_rule = { rule = CYP_future_of_cyprus_50s option = DEFAULT }
 			}
 		}
+		OR = {
+			NOT = { country_exists = CYP }
+			CYP = { is_subject_of = ENG }
+		}
+		183 = {
+			OR = { is_owned_by = ENG is_owned_by = CYP }
+			OR = { is_controlled_by = ENG is_controlled_by = CYP }
+		}
+		912 = {
+			OR = { is_owned_by = ENG is_owned_by = CYP }
+			OR = { is_controlled_by = ENG is_controlled_by = CYP }
+		}
+		915 = { is_owned_and_controlled_by = ENG }
+	}
+	immediate = {
 		915 = {
 			remove_core_of = CYP
 			remove_core_of = NCY
+			remove_claim_by = CYP
+			remove_claim_by = NCY
 		}
-		set_autonomy = {
-			target = CYP
-			autonomy_state = autonomy_free
+		if = {
+			limit = { NOT = { country_exists = CYP } }
+			release = CYP
 		}
-		CYP = {
-			leave_faction = yes
-			convert_to_rentier = yes
-			add_ideas = un_member
+		if = {
+			limit = { CYP = { is_subject_of = ENG } }
+			set_autonomy = {
+				target = CYP
+				autonomy_state = autonomy_free
+				end_wars = no
+				end_civil_wars = no
+				keep_subjects = yes
+			}
+		}
+		if = {
+			limit = {
+				country_exists = CYP
+				CYP = { is_subject = no }
+			}
+			CYP = {
+				if = {
+					limit = { 183 = { NOT = { is_owned_and_controlled_by = CYP } } }
+					transfer_state = 183
+				}
+				if = {
+					limit = { 912 = { NOT = { is_owned_and_controlled_by = CYP } } }
+					transfer_state = 912
+				}
+				leave_faction = yes
+				convert_to_rentier = yes
+				add_ideas = un_member
+			}
+			set_country_flag = cwic_cyprus_independence_done
 		}
 	}
 	option = {
