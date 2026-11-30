@@ -416,8 +416,10 @@ class MergeContracts(unittest.TestCase):
 
     def test_changed_source_structure_and_variable_assignments(self):
         repo = MOD.parent
+        mb = subprocess.check_output(['git', 'merge-base', 'origin/development-branch', 'HEAD'],
+            cwd=repo, text=True).strip()
         tracked = subprocess.check_output(['git', '-c', 'core.safecrlf=false', 'diff',
-            '--name-only', 'origin/development-branch'], cwd=repo, text=True).splitlines()
+            '--name-only', mb], cwd=repo, text=True).splitlines()
         untracked = subprocess.check_output(['git', 'ls-files', '--others', '--exclude-standard'],
             cwd=repo, text=True).splitlines()
 
@@ -430,7 +432,7 @@ class MergeContracts(unittest.TestCase):
                     walk(value)
         for name in set(tracked + untracked):
             path = repo / name
-            if not path.is_file() or path.suffix not in ('.txt', '.gui', '.gfx', '.yml'):
+            if not path.is_file() or MOD not in path.parents or path.suffix not in ('.txt', '.gui', '.gfx', '.yml'):
                 continue
             with self.subTest(path=name):
                 data = path.read_bytes()

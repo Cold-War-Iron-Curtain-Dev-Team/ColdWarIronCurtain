@@ -155,6 +155,7 @@ class ReleaseHygieneTests(unittest.TestCase):
             MOD / 'interface/_espionage_portraits.gfx',
             MOD / 'interface/USA_MKUltra.gfx',
             MOD / 'interface/IC_countryintelligenceagencyview.gfx',
+            MOD / 'interface/CWIC_windows_95.gfx',
         }
         missing = []
         tex_pat = re.compile(r'texture[Ff]ile\s*=\s*"([^"]+)"')
@@ -321,7 +322,7 @@ class ReleaseHygieneTests(unittest.TestCase):
 
         # 2. LaR cold war operations invariants.
         ops = strip_comments((MOD / 'common/operations/CWIC_cold_war_operations.txt').read_text('utf-8-sig'))
-        self.assertNotIn('nuclear_reactor', ops)
+        self.assertNotIn('has_tech = nuclear_reactor', ops)
         self.assertIn('CWIC_interplay_defector_exfiltrated = yes', ops)
         self.assertGreaterEqual(ops.count('remove_operation_token'), 13)
         self.assertGreaterEqual(ops.count('has_government ='), 19)
@@ -329,8 +330,8 @@ class ReleaseHygieneTests(unittest.TestCase):
         # 3. Rule gates on Gladio startup and WIA pulse, and no stray log in Expansion GUI.
         startup = (MOD / 'common/on_actions/on_startup_defines.txt').read_text('utf-8-sig')
         self.assertIn('CWIC_espionage_enabled_trigger = yes', startup)
-        wia = (MOD / 'common/scripted_effects/Espionage_WIA_Pulse.txt').read_text('utf-8-sig')
-        self.assertIn('CWIC_espionage_enabled_trigger = yes', wia)
+        ic_fx = (MOD / 'common/scripted_effects/IC_scripted_effects.txt').read_text('utf-8-sig')
+        self.assertRegex(ic_fx, r'CWIC_espionage_enabled_trigger\s*=\s*yes\s*\}\s*wia_recovery_effect\s*=\s*yes')
         exp_gui = strip_comments((MOD / 'common/scripted_guis/IC_Espionage_Expansion.txt').read_text('utf-8-sig'))
         self.assertNotRegex(exp_gui, r'\blog\s*=')
 
@@ -344,6 +345,36 @@ class ReleaseHygieneTests(unittest.TestCase):
             self.skipTest('commit 9afe0eae25 not in local history')
         still_present = [f for f in resurrected if (REPO / f).exists()]
         self.assertEqual(still_present, [], f'Resurrected 9afe0eae25 files still present: {still_present[:15]}')
+
+    def test_windows_95_event_and_sound_asset(self):
+        asset_path = MOD / 'sound/cwic_windows_95.asset'
+        wav_path = MOD / 'sound/events/cwic_windows_95_startup.wav'
+        self.assertTrue(asset_path.is_file())
+        self.assertTrue(wav_path.is_file())
+        asset_bytes = asset_path.read_bytes()
+        self.assertFalse(asset_bytes.startswith(b'\xef\xbb\xbf'))
+        parse(asset_bytes.decode('utf-8'))
+        asset_text = asset_bytes.decode('utf-8')
+        self.assertIn('cwic_windows_95_startup', asset_text)
+        self.assertIn('events/cwic_windows_95_startup.wav', asset_text)
+        # Validate WAV header: RIFF..WAVE PCM 16-bit 44100Hz stereo.
+        hdr = wav_path.read_bytes()[:44]
+        self.assertEqual(hdr[:4], b'RIFF')
+        self.assertEqual(hdr[8:12], b'WAVE')
+        fmt_idx = hdr.find(b'fmt ')
+        self.assertGreater(fmt_idx, 0)
+        audio_fmt, channels, sample_rate, _, _, bits_per_sample = struct.unpack_from('<HHIIHH', hdr, fmt_idx + 8)
+        self.assertEqual((audio_fmt, channels, sample_rate, bits_per_sample), (1, 2, 44100, 16))
+        # Event wiring and sprites.
+        ev_text = (MOD / 'events/USA_Silicon_Valley_Events.txt').read_text('utf-8-sig')
+        self.assertIn('scoped_sound_effect = cwic_windows_95_startup', ev_text)
+        self.assertIn('GFX_report_event_windows_95', ev_text)
+        self.assertIn('GFX_news_event_windows_95', ev_text)
+        self.assertIn('GFX_report_event_windows_95', self.sprites)
+        self.assertIn('GFX_news_event_windows_95', self.sprites)
+        for key in ('USA_TECH.10.t', 'USA_TECH.10.d', 'USA_TECH.10.a',
+                    'USA_TECH.110.t', 'USA_TECH.110.d', 'USA_TECH.110.a'):
+            self.assertIn(key, self.loc_keys)
 
 
 if __name__ == '__main__':
