@@ -217,7 +217,11 @@ class Data:
                     for kind, _, blk in top:
                         if kind and kind.lower() == 'bitmapfont' and isinstance(blk, list) and get(blk, 'name') == name and not get(blk, 'languages'):
                             files = get(blk, 'fontfiles', [])
-                            base = files[0][0] if files else None
+                            # a font is declared with "fontfiles = { ... }" or with "path = ..."
+                            base = files[0][0] if files else get(blk, 'path')
+                            if not base:
+                                continue
+                            base = str(base).strip().strip('"')
                             color = get(blk, 'color', '0xffffffff')
                             cols = {}
                             tc = get(blk, 'textcolors')
@@ -605,6 +609,8 @@ class Eval:
             return float(lst[i]) if 0 <= i < len(lst) else 0.0
         if name.startswith('global.'):
             return float(self.st.gvars.get(name[7:], 0))
+        if name.upper().startswith(('ROOT.', 'THIS.')):
+            return self.var(name[5:], ctx)
         m = re.match(r'([A-Z]{3})\.(.+)$', name)
         if m:
             other = self.st.countries.get(m.group(1))

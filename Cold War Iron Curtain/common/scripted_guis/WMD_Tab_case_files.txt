@@ -1,0 +1,54 @@
+scripted_gui = {
+	# The folder tabs that stand out of the right-hand edge of the WMD window and
+	# open the case files: MKULTRA's for the United States, the Psychotronics
+	# Directorate's for its members. Each is a child of WMD_tab_menu.
+	#
+	# THIS FILE MUST SORT AFTER WMD_Tab.txt. The engine reads these files in name
+	# order and a child must come after its parent; read first, it logs "Parent
+	# window for ... is not found" and draws the tab on the top bar instead.
+	# The check on show_wmd (the WMD window's own "open" variable) is a second
+	# guard: even unparented, a tab never shows while that window is shut.
+	#
+	# Windows: interface/USA_MKUltra_GUI.gui and interface/WP_Psychotronics_gui.gui.
+	# No refresh variable: one button each, nothing to recompute.
+
+	USA_MKUltra_wmd_tab_gui = {
+		context_type = player_context
+		window_name = "USA_MKUltra_wmd_tab_window"
+		parent_scripted_gui = "WMD_tab_menu"
+
+		visible = {
+			check_variable = { show_wmd = 1 }
+			tag = USA
+			is_ai = no
+			USA_mkultra_enabled_trigger = yes
+			has_country_flag = USA_mkultra_initialized
+		}
+		ai_enabled = { always = no }
+
+		effects = {
+			USA_mkultra_wmd_tab_button_click = {
+				USA_mkultra_toggle_dashboard_effect = yes
+			}
+		}
+	}
+
+	WP_Psychotronics_wmd_tab_gui = {
+		context_type = player_context
+		window_name = "WP_Psychotronics_wmd_tab_window"
+		parent_scripted_gui = "WMD_tab_menu"
+
+		visible = {
+			check_variable = { show_wmd = 1 }
+			is_ai = no
+			WP_psych_has_archive_access_trigger = yes
+		}
+		ai_enabled = { always = no }
+
+		effects = {
+			WP_psych_wmd_tab_button_click = {
+				WP_psych_toggle_dashboard_effect = yes
+			}
+		}
+	}
+}

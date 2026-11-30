@@ -1,7 +1,13 @@
 scripted_gui = {
+	# MKULTRA has three pieces of interface, each of which only displays:
+	#   - the case files (an open folder with a register and a file sheet),
+	#   - a folder tab on the WMD window that opens them (WMD_Tab_case_files.txt),
+	#   - a header with three bars on the decision category.
+	# Everything the player does to the program is a decision in the
+	# Classified Research Programs category, so the AI needs none of this.
+
+	# The folder and its register of files.
 	USA_MKUltra_dashboard_gui = {
-		# Standalone records-room surface, following CWIC's country-mechanic GUI
-		# pattern rather than embedding the dashboard in the decision category.
 		context_type = player_context
 		window_name = "USA_MKUltra_dashboard_window"
 		dirty = USA_mkultra_gui_dirty
@@ -24,20 +30,14 @@ scripted_gui = {
 			}
 		}
 
-		properties = {
-			USA_mkultra_progress_bar = { frame = USA_mkultra_progress }
-			USA_mkultra_exposure_bar = { frame = USA_mkultra_exposure }
-			USA_mkultra_harm_bar = { frame = USA_mkultra_harm }
-		}
-
 		triggers = {
-			# Keys need the _visible suffix; without it the engine ignores them and
-			# both warnings show permanently.
-			USA_mkultra_exposure_warning_visible = {
-				check_variable = { USA_mkultra_exposure > 74 }
+			# The cover sheet's typed lines belong to the cover; a file's sheet lies
+			# over them. Keys need the _visible suffix or the engine ignores them.
+			USA_mkultra_cover_line_1_visible = {
+				check_variable = { USA_mkultra_record_file_open = 0 }
 			}
-			USA_mkultra_inquiry_warning_visible = {
-				check_variable = { USA_mkultra_inquiry_state = 1 }
+			USA_mkultra_cover_line_2_visible = {
+				check_variable = { USA_mkultra_record_file_open = 0 }
 			}
 		}
 
@@ -56,6 +56,7 @@ scripted_gui = {
 		}
 	}
 
+	# The sheet of the file taken out of the register.
 	USA_MKUltra_record_file_gui = {
 		context_type = player_context
 		window_name = "USA_MKUltra_record_file_window"
@@ -128,6 +129,21 @@ scripted_gui = {
 				USA_mkultra_gui_reconcile = yes
 				USA_mkultra_mark_gui_dirty = yes
 			}
+		}
+	}
+
+	# Header of the USA_MKULTRA_RESEARCH decision category (the same pattern as
+	# SOV_andropov_gui and TUR_dp_50s_gui): three bars and four status lines.
+	USA_MKUltra_header_gui = {
+		context_type = decision_category
+		window_name = "USA_MKUltra_header_window"
+
+		ai_enabled = { always = no }
+
+		properties = {
+			USA_mkultra_progress_bar = { frame = ROOT.USA_mkultra_progress }
+			USA_mkultra_exposure_bar = { frame = ROOT.USA_mkultra_exposure }
+			USA_mkultra_harm_bar = { frame = ROOT.USA_mkultra_harm }
 		}
 	}
 }

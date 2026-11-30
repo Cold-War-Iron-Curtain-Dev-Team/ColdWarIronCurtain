@@ -1230,7 +1230,8 @@ SOV_project_x_terminate = {
 	WP_psych_mark_gui_dirty = yes
 }
 
-# Presentation-only GUI state. Material actions remain in decisions/missions.
+# State of the Directorate's case-file windows: presentation only. Material
+# actions remain in decisions and missions.
 WP_psych_mark_gui_dirty = {
 	if = { limit = { NOT = { has_variable = WP_psych_gui_dirty } } set_variable = { WP_psych_gui_dirty = 0 } }
 	add_to_variable = { WP_psych_gui_dirty = 1 }
@@ -1254,16 +1255,9 @@ WP_psych_gui_reconcile = {
 	if = { limit = { NOT = { has_variable = WP_psych_dashboard_open } } set_variable = { WP_psych_dashboard_open = 0 } }
 	if = { limit = { NOT = { has_variable = WP_psych_selected_record } } set_variable = { WP_psych_selected_record = 0 } }
 	if = { limit = { NOT = { has_variable = WP_psych_record_file_open } } set_variable = { WP_psych_record_file_open = 0 } }
-	if = { limit = { NOT = { has_variable = WP_psych_gui_anomaly_display } } set_variable = { WP_psych_gui_anomaly_display = 0 } }
-	if = {
-		limit = { SOV_project_x_enabled_trigger = yes has_variable = global.WP_psych_anomaly_record }
-		set_variable = { WP_psych_gui_anomaly_display = global.WP_psych_anomaly_record }
-	}
-	else = { set_variable = { WP_psych_gui_anomaly_display = 0 } }
 	clamp_variable = { var = WP_psych_dashboard_open min = 0 max = 1 }
 	clamp_variable = { var = WP_psych_selected_record min = 0 max = 9 }
 	clamp_variable = { var = WP_psych_record_file_open min = 0 max = 1 }
-	clamp_variable = { var = WP_psych_gui_anomaly_display min = 0 max = 100 }
 	if = { limit = { check_variable = { WP_psych_dashboard_open = 0 } } set_variable = { WP_psych_selected_record = 0 } set_variable = { WP_psych_record_file_open = 0 } }
 	if = { limit = { check_variable = { WP_psych_selected_record = 0 } } set_variable = { WP_psych_record_file_open = 0 } }
 	if = { limit = { check_variable = { WP_psych_selected_record = 9 } NOT = { SOV_project_x_enabled_trigger = yes } } set_variable = { WP_psych_selected_record = 0 } set_variable = { WP_psych_record_file_open = 0 } }
@@ -1294,6 +1288,16 @@ WP_psych_close_dashboard_effect = {
 	set_variable = { WP_psych_selected_record = 0 }
 	set_variable = { WP_psych_record_file_open = 0 }
 	WP_psych_mark_gui_dirty = yes
+}
+
+# The folder tab on the WMD window: one click opens the Directorate's files,
+# the next closes them.
+WP_psych_toggle_dashboard_effect = {
+	if = {
+		limit = { check_variable = { WP_psych_dashboard_open = 1 } }
+		WP_psych_close_dashboard_effect = yes
+	}
+	else = { WP_psych_open_dashboard_effect = yes }
 }
 
 WP_psych_seed_1980_global = {
