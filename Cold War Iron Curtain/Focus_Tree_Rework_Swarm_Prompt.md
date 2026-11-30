@@ -28,7 +28,8 @@ Read these files before judging anything else.
 - **Vietnam** (`VIN_50s.txt`): very fun, somewhat overdesigned. The model for wiring: focuses feed the Indochina struggle, open and close on explained flags, fire events. Copy the wiring, not the size.
 - **Stalin** (`SOV_Stalin_tree.txt`): dated but did the job. Small, clear and working is acceptable.
 - **Kaganovich and Khrushchev** (`SOV_Kaganovich.txt`, `SOV_Khruschev.txt`): a good standard that would be the best with more diplomacy. Thin foreign policy is the mod's most common weakness.
-- **The target** is the USA content (short per-president term trees such as `USA_Eisenhower_1952.txt` over shared `USA_FP_50s.txt`, `USA_50s_MIL.txt`, `USA_CIA_50s.txt`) and the depth of The New Order, built with our mechanics: a short tree telling the current government's story over long-lived shared branches, where focuses are story beats with an event or a real choice.
+- **The target** is the structure of the USA content (short per-president term trees such as `USA_Eisenhower_1952.txt` over long-lived shared branches) and the depth of The New Order, built with our mechanics: a short tree telling the current government's story, where focuses are story beats with a real choice.
+- **Not a template: the US foreign policy tree** (`USA_FP_50s.txt` and its later equivalents). It is full of reaction focuses that exist only to answer an event and either autocomplete or have to be clicked through. Do not copy that pattern, and remove it there.
 
 Depth means every focus matters, not that every tree is large. Grow a tree only when it lacks a whole dimension, usually diplomacy.
 
@@ -52,11 +53,12 @@ Rough baseline (crude parser; re-measure per unit): 7,000 focuses with empty or 
 ## 4. Design principles
 
 - **A focus is a decision or a story beat.** No tradeoff, no event, and a reward nobody would miss means filler: merge it or give it something to say. Chains of stability, political power and one factory are the main thing to remove.
+- **No reaction focuses, no autocompletes.** A focus is something the country chooses to do. If a focus only acknowledges an event (a war started, a crisis fired, an election happened), cut it: let the event do the reacting, put the condition in the `available` of the focus that came after it, and rewire prerequisites. Do not use `bypass`. Where an old `bypass` covered a situation already resolved, gate the branch with `allow_branch` or `available`, or give the focus an alternate reward.
 - **Rewards move systems the player watches.** "Expand rural clinics" raises the healthcare spending level, not stability. Vanilla rewards are fine when they are the honest effect, wrong as the default.
 - **Money is a budget, not a price tag.** Focuses do not charge or hand out lump sums. A policy costs what it costs because it raises a spending level, changes a tax bracket, raises development spending, or takes on debt, and the player lives with that every month. Other prices: a spirit with a real malus, a sphere commitment, a rival's opinion, a closed branch.
 - **Conservative, still fun.** Small numbers, few of them. Political power, stability, war support and opinion are the easiest rewards to overdo: use them sparingly and never as the main payoff. One or two meaningful effects per focus beats six; a tree's total bonuses should not make the country a different size by the end. The fun comes from choices and consequences, not from stacking.
 - **No surprises.** Anything player-visible shows in the tooltip. Meaningful `hidden_effect` gets a `custom_effect_tooltip`; non-obvious `available` conditions get a plain-language `custom_trigger_tooltip`; exclusive choices show where each leads.
-- **Survive an off-history game.** Gate on world state (who exists, who rules, which flag), with dates only as a floor. Give outward-looking focuses a `bypass` or alternate reward. A focus that can never unlock or bypass is a softlock.
+- **Survive an off-history game.** Gate on world state (who exists, who rules, which flag), with dates only as a floor. Give outward-looking focuses an alternate reward for when the situation is already settled. A focus that can never unlock, with nothing hiding its branch, is a softlock.
 - **Pace to the tree's lifespan.** Sum the days (cost × 7) against the years before the next swap; the core should finish somewhat early. Narrative focuses suit cost 3 to 5, big industrial or reform focuses 8 to 10.
 - **Layout is information.** Politics left, then economy, military, foreign policy right. Use `relative_position_id`, no overlaps, exclusive focuses adjacent. Leave a coherent layout alone.
 - **Diplomacy has two ends.** The focus sends an event, the other country answers, and the answer changes sphere membership, a treaty, aid, or a flag both trees read.
@@ -72,7 +74,7 @@ Scripted effects take no arguments: set temp variables, then call `effect = yes`
 ### Budget and economy
 
 - **No flat money.** Do not call `cwic_change_money` or `add_money_with_tooltip_effect`, write `currentMoney`, or gate on a cash balance. About 126 files do; convert each one you touch to a lever below, and report what you could not convert.
-- **Spending levels** (`CWIC_spending_policies.txt`; one variable 0 to 20 and one dynamic modifier `cwic_policy_<name>` each): steps `increase_` / `decrease_military_policy`, `_navy_policy`, `_air_policy`, `_strategic_forces_policy`, `_space_policy`, `_service_policy`, `_cpi_policy` (policing), `_education_rate`; `increase_healthcare_rate` / `lower_healthcare_rate`; `increase_welfare_rate` / `reduce_welfare_rate`. Absolute: `policy_level_target_temp` then `cwic_set_{army,navy,air,strategic_forces,space,healthcare,welfare,education,services,policing}_level`. Prefer steps; absolute can lower what the player raised. A step at the cap pays 50 political power instead, so gate or bypass on the level variable (`healthcare_level_value` etc.).
+- **Spending levels** (`CWIC_spending_policies.txt`; one variable 0 to 20 and one dynamic modifier `cwic_policy_<name>` each): steps `increase_` / `decrease_military_policy`, `_navy_policy`, `_air_policy`, `_strategic_forces_policy`, `_space_policy`, `_service_policy`, `_cpi_policy` (policing), `_education_rate`; `increase_healthcare_rate` / `lower_healthcare_rate`; `increase_welfare_rate` / `reduce_welfare_rate`. Absolute: `policy_level_target_temp` then `cwic_set_{army,navy,air,strategic_forces,space,healthcare,welfare,education,services,policing}_level`. Prefer steps; absolute can lower what the player raised. A step at the cap pays 50 political power instead, so gate on the level variable (`healthcare_level_value` etc.).
 - **Tax law**: four brackets, level 1 to 19 is a 5N% rate, in `upper_tax_level_value`, `corporate_tax_level_value`, `lower_middle_tax_level_value`, `lower_tax_level_value`, each with a side-effect modifier `cwic_tax_<bracket>`. Steps: `increase_tax_rate` / `lower_tax_rate` (upper), `increase_` / `decrease_corporate_tax_rate`, `_lower_middle_tax_rate`, `_lower_tax_rate`. Absolute for the upper bracket only: `cwic_set_tax_level`. The old `policy_*_temp_N` ideas are gone; remove references.
 - **Budget modifiers for spirits**: `tax_rate_{corporate,upper_class,middle_class,lower_class}`, `{education,healthcare,welfare,policing,public_services,army,navy,air,strategic_forces,space}_spending_modifier`, `productivity_factor`, `wage_factor`, `workforce_ratio`, `education_gain_rate`, `modifier_tax_efficiacy`, `*_income_bonus`, `unit_limit_bonus` / `unit_limit_factor`.
 - **State development** (`CWIC_state_development.txt`): a state has a size (category `pastoral`, `rural`, `town`, `large_town`, `city`, `large_city`, `metropolis`, `megalopolis`, set from population; never set it by hand) and `state_development` 0 to 5 (Pre-Industrial to Smart: +50% building slots per level, smaller resource penalty). `development_progress` (0 to 100) fills monthly while `state_development_requirements_met` holds, paid for by the development spending policy `development_level_value` (0 to 4, a share of GDP). Country: `policy_level_target_temp` then `cwic_set_development_policy`. State scope: `cwic_development_level_up` / `cwic_development_level_down` for an instant level, to be used rarely and on named states; flag `development_paused`; triggers `development_level_{zero,one,two,three,four,five}_check`. The old `pop*dev*` categories, `Upgrade_*_State_effect` and investment budgets are gone; remove references.
@@ -83,7 +85,7 @@ Scripted effects take no arguments: set temp variables, then call `effect = yes`
 - **Corruption, inflation, education**: `cwic_change_corruption` (`corruption_change_temp`, scale 0 to 1); `cwic_modify_inflation_rate_effect` (`inflation_rate_change_temp`); `nep_ed_increase_{literate,primary,secondary,college}`.
 - **Consumer goods**: `cwic_add_consumer_industry` (`ci_light`, `ci_precision`, `ci_auto`, `ci_elec`, `ci_mgmt`; `ci_*_out`), `cwic_cg_grant_aid_shipment`, `cwic_import_consumer_vehicles`; modifiers `cg_{basic,durable,vehicles,electronics}_output_factor`, `cg_demand_factor`.
 - **Buildings**: `office_park`, `state_infrastructure`, `agri_industrial_complex`, `steel_factory`, `tungsten_factory`, `fossil_fuel_powerplant`, `renewable_powerplant`, `nuclear_powerplant`, `commercial_nuclear_reactor`, `space_facility`, `nuclear_bunker`. Slot check and fallback state always.
-- **Read-only gates**: crisis triggers (`CWIC_is_fiscal_crisis`, `CWIC_is_stagflation`, `CWIC_is_debt_trap`, `CWIC_is_famine_spiral`) and `CWIC_IMF_PROGRAM_ACTIVE`, to unlock or bypass. Never add crisis ideas by hand.
+- **Read-only gates**: crisis triggers (`CWIC_is_fiscal_crisis`, `CWIC_is_stagflation`, `CWIC_is_debt_trap`, `CWIC_is_famine_spiral`) and `CWIC_IMF_PROGRAM_ACTIVE`, to unlock focuses or change their reward. Never add crisis ideas by hand.
 
 ### Modifier breadth
 
@@ -120,7 +122,7 @@ DEFCON has no content effect. Dual Faction GUI is disabled. Espionage is under `
 Check five links per unit.
 
 1. **Readers.** About 115 files outside `national_focus` test `has_completed_focus` on about 360 ids. Grep the mod before touching an id.
-2. **Events.** A focus matching a scripted historical event fires it, is bypassed by it, or is gated behind it, never duplicates it.
+2. **Events.** A focus matching a scripted historical event fires it or is gated behind it, never duplicates it and never exists just to react to it.
 3. **Other trees.** For each focus naming another country, find the other end and connect them with a shared flag or event. If it is missing, log the hook (section 7); do not edit the other family.
 4. **Neighbours in time.** The next tree reads the flags, spirits and situations the old one left.
 5. **The world.** Existence-check every foreign scope and decide what happens if that country is gone or hostile.
@@ -148,7 +150,7 @@ Check five links per unit.
 
 **Commits:** workers do not commit. You commit one family at a time after review. No pull request unless asked.
 
-**Review:** a second agent sees only the diff and this document, and looks for nonexistent identifiers, broken references, softlocks, unexplained effects, mismatched rewards, inflated bonuses, flat money, influence or intelligence calls, historical errors and unjustified removals.
+**Review:** a second agent sees only the diff and this document, and looks for nonexistent identifiers, broken references, softlocks, unexplained effects, mismatched rewards, reaction focuses, autocompletes, inflated bonuses, flat money, influence or intelligence calls, historical errors and unjustified removals.
 
 **Ask the human** before deleting or replacing a tree, changing a referenced id, restructuring a Tier 1 family beyond its audit, or when two families' designs conflict.
 
@@ -161,14 +163,14 @@ You are reworking one focus tree family in CWIC; your files and tier are below. 
 - what the tree is: conditions, lifespan, branches, focus count, total days, exclusive paths;
 - where the story has holes;
 - a 0 to 3 score with one line of evidence each for: tradeoffs, CWIC mechanics, modifier range, clarity, diplomacy, integration, AI, localisation and icons, layout, off-history robustness;
-- defects: empty rewards, stub or missing effects, flat money, influence calls, missing loc, undefined icons, softlocks, duplicate blocks;
+- defects: reaction focuses, `bypass` blocks, empty rewards, stub or missing effects, flat money, influence calls, missing loc, undefined icons, softlocks, duplicate blocks;
 - a branch-by-branch plan with reasons.
 
 Wait for approval if the plan adds or removes more than a quarter of the tree or restructures it.
 
 **Pass 2: rework, in priority order.**
 
-1. Fix what is broken.
+1. Fix what is broken. Cut reaction focuses and remove `bypass` blocks, moving their conditions onto the next focus.
 2. Replace generic rewards, flat money and influence calls with the fitting mechanic from section 5, setting every input.
 3. Give spirits modifiers that describe the policy, drawn from the full documented range (not intelligence), at modest values.
 4. Add tradeoffs through the budget, spirits and closed branches.
@@ -218,7 +220,7 @@ Fails on:
 - duplicate loc keys; loc files missing the BOM or header;
 - focuses referenced by `has_completed_focus` or AI plans that no longer exist.
 
-Warns on forks with no `ai_will_do`, overlapping positions, and bare variable or flag checks in `available` without a tooltip. Prints the per-tree counts used in reports.
+Warns on any `bypass` block, focuses whose only reward is an event or flag, forks with no `ai_will_do`, overlapping positions, and bare variable or flag checks in `available` without a tooltip. Prints the per-tree counts used in reports.
 
 ## 10. Done
 
