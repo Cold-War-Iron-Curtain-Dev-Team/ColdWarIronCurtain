@@ -1,6 +1,7 @@
 wmd_stockpile_loc = {
 	#Column 1
 	set_variable = { NukeTotal = num_of_nukes  }
+	if = { limit = { check_variable = { cwic_withheld_nukes > 0 } } add_to_variable = { NukeTotal = cwic_withheld_nukes } }
 	set_variable = { ICBMTotal = num_equipment@icbm_equipment }
 	set_variable = { IRBMTotal = num_equipment@irbm_equipment }
 	set_variable = { SLBMTotal = num_equipment@slbm_equipment }
@@ -49,7 +50,7 @@ wmd_reset = {
 	set_variable = { wmd_num_targets_selected = 0 }
 	clear_array = nuclear_power_custom_array
 	every_country = {
-		limit = { check_variable = { num_of_nukes > 0 } }
+		limit = { cwic_has_nuclear_arsenal = yes }
 		add_to_array = { ROOT.nuclear_power_custom_array = THIS.id }
 	}
 	wmd_stockpile_loc = yes
@@ -110,7 +111,20 @@ wmd_pay_missile_cost = {
 	}
 }
 
+# Entry point for every scripted strike (WMD tab, AI nuclear_war decision,
+# Cuban Missile Crisis events). Respects the CWIC_nuclear_weapons game rule.
 wmd_nuke_launch = {
+	if = {
+		limit = { cwic_nuclear_use_allowed = yes }
+		wmd_nuke_launch_execute = yes
+	}
+	else = {
+		custom_effect_tooltip = cwic_nuclear_launch_blocked_TT
+		wmd_reset = yes
+	}
+}
+
+wmd_nuke_launch_execute = {
 	# Pay before strike events or wmd_reset can clear missile_cost.
 	wmd_pay_missile_cost = yes
 

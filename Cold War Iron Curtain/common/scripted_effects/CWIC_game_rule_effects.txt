@@ -1,0 +1,33 @@
+############################################################
+# CWIC game rule effects
+# Rules are defined in common/game_rules/00_game_rules.txt,
+# triggers in common/scripted_triggers/CWIC_game_rule_triggers.txt.
+############################################################
+
+# Country scope. Rule CWIC_nuclear_weapons.
+# A country that may not launch nuclear weapons cannot hold usable warheads,
+# because the engine's own nuke mission only needs a stockpile. Its warheads
+# are set aside in cwic_withheld_nukes instead: they still count for
+# influence, upkeep and the WMD tab, and are handed back if the country
+# becomes allowed again (e.g. a human player takes over an AI country under
+# "Players Only").
+cwic_nuclear_rule_stockpile_update = {
+	if = {
+		limit = {
+			NOT = { cwic_nuclear_use_allowed = yes }
+			num_of_nukes > 0
+		}
+		set_temp_variable = { cwic_nukes_to_withhold = num_of_nukes }
+		add_to_variable = { cwic_withheld_nukes = cwic_nukes_to_withhold }
+		multiply_temp_variable = { cwic_nukes_to_withhold = -1 }
+		add_nuclear_bombs = var:cwic_nukes_to_withhold
+	}
+	else_if = {
+		limit = {
+			cwic_nuclear_use_allowed = yes
+			check_variable = { cwic_withheld_nukes > 0 }
+		}
+		add_nuclear_bombs = var:cwic_withheld_nukes
+		set_variable = { cwic_withheld_nukes = 0 }
+	}
+}

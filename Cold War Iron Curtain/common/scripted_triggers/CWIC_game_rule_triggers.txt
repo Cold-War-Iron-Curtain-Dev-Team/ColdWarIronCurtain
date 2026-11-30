@@ -1,0 +1,80 @@
+############################################################
+# CWIC game rule triggers
+# Rules are defined in common/game_rules/00_game_rules.txt.
+############################################################
+
+# --- Nuclear weapons (rule CWIC_nuclear_weapons) ----------
+# Country scope. Can THIS country launch nuclear weapons (WMD tab, nuclear
+# strike raids, scripted strikes)? Nuclear tests on the country's own soil
+# are not covered by this rule.
+cwic_nuclear_use_allowed = {
+	NOT = { has_game_rule = { rule = CWIC_nuclear_weapons option = DISABLED } }
+	OR = {
+		NOT = { has_game_rule = { rule = CWIC_nuclear_weapons option = PLAYERS_ONLY } }
+		is_ai = no
+	}
+}
+
+# Same check with a tooltip, for decisions, buttons and focuses.
+cwic_nuclear_use_allowed_tt = {
+	custom_trigger_tooltip = {
+		tooltip = cwic_nuclear_use_allowed_TT
+		cwic_nuclear_use_allowed = yes
+	}
+}
+
+# Global scope (no country needed). Nuclear weapons are switched off for everyone.
+cwic_nuclear_weapons_disabled = {
+	has_game_rule = { rule = CWIC_nuclear_weapons option = DISABLED }
+}
+
+# Country scope. The country owns a nuclear arsenal, counting warheads the
+# rule has set aside (cwic_withheld_nukes). Use this instead of
+# num_of_nukes > 0 where the check is about owning nukes rather than
+# launching them, e.g. DEFCON posture or nuclear tests.
+cwic_has_nuclear_arsenal = {
+	OR = {
+		num_of_nukes > 0
+		check_variable = { cwic_withheld_nukes > 0 }
+	}
+}
+
+# --- Chemical weapons (rule CWIC_chemical_weapons) --------
+# Country scope. Can THIS country use chemical weapons (Authorise Chemical
+# Release, gas and defoliant raids)?
+cwic_chemical_use_allowed = {
+	NOT = { has_game_rule = { rule = CWIC_chemical_weapons option = DISABLED } }
+	OR = {
+		NOT = { has_game_rule = { rule = CWIC_chemical_weapons option = PLAYERS_ONLY } }
+		is_ai = no
+	}
+}
+
+cwic_chemical_use_allowed_tt = {
+	custom_trigger_tooltip = {
+		tooltip = cwic_chemical_use_allowed_TT
+		cwic_chemical_use_allowed = yes
+	}
+}
+
+cwic_chemical_weapons_disabled = {
+	has_game_rule = { rule = CWIC_chemical_weapons option = DISABLED }
+}
+
+# --- UN resolutions (rule CWIC_un_resolutions) ------------
+# Any scope. The UN votes on resolutions at all.
+cwic_un_votes_enabled = {
+	NOT = { has_game_rule = { rule = CWIC_un_resolutions option = DISABLED } }
+}
+
+cwic_un_votes_enabled_tt = {
+	custom_trigger_tooltip = {
+		tooltip = cwic_un_votes_enabled_TT
+		cwic_un_votes_enabled = yes
+	}
+}
+
+# Any scope. Dated historical resolutions are put to the vote on their dates.
+cwic_un_historical_schedule_enabled = {
+	has_game_rule = { rule = CWIC_un_resolutions option = HISTORICAL }
+}
