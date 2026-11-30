@@ -1,5 +1,23 @@
 # Instructions for Claude
 
+## Remote / cloud sessions: code only
+
+The repo is very large (~7.6 GB, mostly `.dds`/`.png`/`.tga`/audio/mesh assets). When working remotely, pull only the code — do **not** clone or check out the binary assets.
+
+- New clone: use a blobless, sparse clone.
+  ```bash
+  git clone --filter=blob:none --no-checkout https://github.com/Cold-War-Iron-Curtain-Dev-Team/ColdWarIronCurtain
+  ```
+- Existing (full) clone: switch it to code only before checking out.
+  ```bash
+  git config remote.origin.promisor true
+  git config remote.origin.partialclonefilter blob:none
+  git sparse-checkout set --no-cone '/*' '!*.dds' '!*.png' '!*.tga' '!*.mesh' '!*.wav' '!*.ogg' '!*.jpg' '!*.pdn' '!*.psd' '!*.cur' '!*.DDS' '!*.PNG' '!*.TGA' '!*.JPG'
+  ```
+- Fetch with `--filter=blob:none` (e.g. `git fetch --filter=blob:none origin development-branch`).
+- Don't run commands that read every blob (`git sparse-checkout disable`, `git grep` over history, `git log -p` on asset paths) unless asked.
+- Asset edits aren't possible in this mode; tell the user if a task needs them.
+
 ## Git branches
 
 - Work directly on `development-branch`. Do **not** create new branches — including per-session `claude/...` branches — unless the user explicitly asks for one.
