@@ -1,4 +1,9 @@
-# Focus tree rework: swarm prompt
+---
+name: cwic-focus-tree-rework
+description: Rework Cold War Iron Curtain national focus trees to one design standard using the mod's own mechanics (budget, state development, spheres, UN, struggles). Use when auditing, reworking or reviewing any file in common/national_focus, or when coordinating agents doing so.
+---
+
+# Focus tree rework
 
 You are coordinating a rework of every national focus tree in **Cold War: Iron Curtain** (CWIC), a Hearts of Iron IV mod covering 1949 onward. You split the work into units, hand each to a worker agent (Opus, medium effort), review what comes back, and keep workers from colliding. Section 8 is the worker brief; workers also need sections 2 to 6.
 
@@ -40,7 +45,7 @@ Depth means every focus matters, not that every tree is large. Grow a tree only 
 - Never hand-edit outputs of `_tools/build_all.py` (super events, MNCs, religions, cultures, news tiers) or the Presidium inlay. `python _tools/check_generated_content.py` must pass at the end.
 - Localisation: `localisation/english/*_l_english.yml`, UTF-8 with BOM, first line `l_english:`. English only.
 - About 20 files gate content behind `cwic_wip_content_enabled`, whose flag nothing appears to set. Leave the gate and report it.
-- Engine reference: **https://hoi4doc.dev** (effects, modifiers, triggers, dynamic variables, by scope). Check it before assuming a token exists.
+- Engine reference for vanilla effects, triggers and modifiers: **https://hoi4doc.dev**.
 
 Rough baseline (crude parser; re-measure per unit): 7,000 focuses with empty or missing rewards, 4,000 without a title, 14,000 without a description, 2,500 with undefined icons, 450 of 510 files with no `ai_will_do`.
 
@@ -62,7 +67,7 @@ Rough baseline (crude parser; re-measure per unit): 7,000 focuses with empty or 
 
 **Invent no mechanics.** No new systems, GUIs, variable families or balance-of-power definitions. New content inside existing systems (focuses, events, spirits, opinion modifiers, decisions in an existing category) is fine, as are the Phase 0 wrappers (section 7). Missing mechanics go in the report as suggestions.
 
-Scripted effects take no arguments: set temp variables, then call `effect = yes`. **Grep and read every identifier's definition before using it.** Spending, tax and state development below were read from `development-branch` on 30 November 2026; they were rewritten that week, so an older checkout will not match. Trust the files over this list.
+Scripted effects take no arguments: set temp variables, then call `effect = yes`. Every identifier below is defined on `development-branch` and behaves as described; use them as written. For a country's own systems, read that country's files.
 
 ### Budget and economy
 
@@ -70,11 +75,11 @@ Scripted effects take no arguments: set temp variables, then call `effect = yes`
 - **Spending levels** (`CWIC_spending_policies.txt`; one variable 0 to 20 and one dynamic modifier `cwic_policy_<name>` each): steps `increase_` / `decrease_military_policy`, `_navy_policy`, `_air_policy`, `_strategic_forces_policy`, `_space_policy`, `_service_policy`, `_cpi_policy` (policing), `_education_rate`; `increase_healthcare_rate` / `lower_healthcare_rate`; `increase_welfare_rate` / `reduce_welfare_rate`. Absolute: `policy_level_target_temp` then `cwic_set_{army,navy,air,strategic_forces,space,healthcare,welfare,education,services,policing}_level`. Prefer steps; absolute can lower what the player raised. A step at the cap pays 50 political power instead, so gate or bypass on the level variable (`healthcare_level_value` etc.).
 - **Tax law**: four brackets, level 1 to 19 is a 5N% rate, in `upper_tax_level_value`, `corporate_tax_level_value`, `lower_middle_tax_level_value`, `lower_tax_level_value`, each with a side-effect modifier `cwic_tax_<bracket>`. Steps: `increase_tax_rate` / `lower_tax_rate` (upper), `increase_` / `decrease_corporate_tax_rate`, `_lower_middle_tax_rate`, `_lower_tax_rate`. Absolute for the upper bracket only: `cwic_set_tax_level`. The old `policy_*_temp_N` ideas are gone; remove references.
 - **Budget modifiers for spirits**: `tax_rate_{corporate,upper_class,middle_class,lower_class}`, `{education,healthcare,welfare,policing,public_services,army,navy,air,strategic_forces,space}_spending_modifier`, `productivity_factor`, `wage_factor`, `workforce_ratio`, `education_gain_rate`, `modifier_tax_efficiacy`, `*_income_bonus`, `unit_limit_bonus` / `unit_limit_factor`.
-- **State development** (`CWIC_state_development.txt`): a state has a size (category `pastoral`, `rural`, `town`, `large_town`, `city`, `large_city`, `metropolis`, `megalopolis`, set from population; never set it by hand) and `state_development` 0 to 5 (Pre-Industrial to Smart: +50% building slots per level, smaller resource penalty). `development_progress` (0 to 100) fills monthly while `state_development_requirements_met` holds, paid for by the development spending policy `development_level_value` (0 to 4, a share of GDP). Country: `policy_level_target_temp` then `cwic_set_development_policy`. State scope: `cwic_development_level_up` / `cwic_development_level_down` for an instant level, to be used rarely and on named states; flag `development_paused`. The old `pop*dev*` categories, `Upgrade_*_State_effect` and investment budgets are gone; remove references.
-- **Water and farmland**: state flags `basic`, `lakes`, `river`, `riverlarge`, `freshwatersea` multiply farm output by 1 to 2, and `water_infrastructure` levels add farm technology (none halves output). Khrushchev builds `water_infrastructure` with dams; Kaganovich raises the water tier through `terraforming_or_something_idk` (state scope). Use both for irrigation, canal, dam and land-reclamation focuses in any country.
-- **Debt and credit**: `cwic_take_loan` (`purchase_amount_temp`, `lender_temp`; lender 11 is custom), `cwic_forgive_debt` (`debt_forgive_share_temp` 0 to 1, `debt_forgive_lender_temp`, `debt_forgive_payer_temp`), `increase_credit_rating_progress` (`Credit_Progress_Adjuster`). For aid, reparations and debt relief.
-- **Economic model**: `cwic_set_economic_axes` (`economic_x_target_temp`, `economic_y_target_temp`); `step_towards_{planned,market,public,private}`; `convert_to_{planned,normal_axis,rentier,petrostate,war_economy}`. Gate economic branches on the unused read triggers (`has_keynesian_economy`, `has_central_state_planning_economy`, `has_market_socialist_economy`, `has_rentier_economy`...).
-- **Social laws**: `increase_union_policy`, `decrease_union_policy`, `increase_media_rights`, `reduce_media_rights`, `increase_minority_rights`, `increase_women_policy`, `increase_saga_rights`, `increase_religion_policy`, `decrease_religion_policy`; `swap_{minorities,media,workers,womens,religious}_ideas` (`policy_target_temp`).
+- **State development** (`CWIC_state_development.txt`): a state has a size (category `pastoral`, `rural`, `town`, `large_town`, `city`, `large_city`, `metropolis`, `megalopolis`, set from population; never set it by hand) and `state_development` 0 to 5 (Pre-Industrial to Smart: +50% building slots per level, smaller resource penalty). `development_progress` (0 to 100) fills monthly while `state_development_requirements_met` holds, paid for by the development spending policy `development_level_value` (0 to 4, a share of GDP). Country: `policy_level_target_temp` then `cwic_set_development_policy`. State scope: `cwic_development_level_up` / `cwic_development_level_down` for an instant level, to be used rarely and on named states; flag `development_paused`; triggers `development_level_{zero,one,two,three,four,five}_check`. The old `pop*dev*` categories, `Upgrade_*_State_effect` and investment budgets are gone; remove references.
+- **Water and farmland**: a state's water flag multiplies farm output: `basic` ×0.75, `lakes` ×1.25, `river` ×1.5, `riverlarge` ×1.75, `freshwatersea` ×2. `terraforming_or_something_idk` (state scope) raises the flag one tier, or adds 2 building slots at the top. `water_infrastructure` level 0 halves farm output; levels 2, 3 and 4+ add 0.25, 0.5 and 0.75 to farm technology. Khrushchev builds `water_infrastructure` with dams; Kaganovich raises tiers with canals. Use both for irrigation, canal, dam and land-reclamation focuses in any country.
+- **Debt and credit**: `cwic_take_loan` (`purchase_amount_temp` in billions, `lender_temp`: 1 reserve, 2 domestic bonds, 3 to 8 foreign banks, 9 IMF, 10 World Bank, 11 another country, which also needs `loan_interest_temp`, `loan_years_temp` and `save_global_event_target_as = cwic_loan_lender`); `cwic_forgive_debt` (`debt_forgive_share_temp` 0 to 1, `debt_forgive_lender_temp`, 0 for all, `debt_forgive_payer_temp`); `increase_credit_rating_progress` (`Credit_Progress_Adjuster`). For aid, reparations and debt relief only.
+- **Economic model**: `step_towards_planned` / `_market` / `_public` / `_private` move one step on a 0 to 18 axis and do nothing at the edge. Whole-system switches: `convert_to_planned`, `_normal_axis`, `_rentier`, `_petrostate`, `_palace`, `_feudal_1` to `_3`, `_colonial`, `_drug_cartel`, `_war_economy`. Exact position: `economic_x_target_temp` and `economic_y_target_temp` then `cwic_set_economic_axes`. Gate economic branches on `has_keynesian_economy`, `has_central_state_planning_economy`, `has_market_socialist_economy`, `has_rentier_economy` and their siblings in `IC_Economic_System_Triggers.txt`.
+- **Social laws**: set a level with `policy_target_temp` then `swap_workers_ideas` (1 to 8), `swap_womens_ideas` (1 to 6), `swap_lgbt_ideas` (1 to 6), `swap_religious_ideas` (1 to 6), `swap_minorities_ideas` (1 to 5), `swap_media_ideas` (1 to 5). Do not use the older `increase_` / `decrease_` step effects for these (`increase_union_policy`, `increase_media_rights`, `increase_women_policy`, `increase_saga_rights`, `increase_Free_Market_Economy`, `increase_State_Directed_Economy`...): several stop short of the top, pay 100 political power at the cap, and desync from the swap system. Replace them where you touch them.
 - **Corruption, inflation, education**: `cwic_change_corruption` (`corruption_change_temp`, scale 0 to 1); `cwic_modify_inflation_rate_effect` (`inflation_rate_change_temp`); `nep_ed_increase_{literate,primary,secondary,college}`.
 - **Consumer goods**: `cwic_add_consumer_industry` (`ci_light`, `ci_precision`, `ci_auto`, `ci_elec`, `ci_mgmt`; `ci_*_out`), `cwic_cg_grant_aid_shipment`, `cwic_import_consumer_vehicles`; modifiers `cg_{basic,durable,vehicles,electronics}_output_factor`, `cg_demand_factor`.
 - **Buildings**: `office_park`, `state_infrastructure`, `agri_industrial_complex`, `steel_factory`, `tungsten_factory`, `fossil_fuel_powerplant`, `renewable_powerplant`, `nuclear_powerplant`, `commercial_nuclear_reactor`, `space_facility`, `nuclear_bunker`. Slot check and fallback state always.
@@ -98,7 +103,7 @@ Leave intelligence alone: no operative, operation, agency, decryption or intel-n
 - **Sphere API today**: `add_to_sphere` (temp `New_sphere_leader`; leaves any old sphere first), `remove_from_sphere`; state is variable `Sphere_Leader`, flag `Is_In_Sphere`, leader array `sphere_tag_list`. Replace hand-copied versions with the effect. There are no sphere triggers yet; Phase 0 adds them. Alignment focuses move a country into, out of, or between spheres through a two-ended exchange, and later content gates on membership.
 - **UN**: `UN_QUEUE_SCRIPTED_RESOLUTION` with `un_q_target`, `un_q_action` (0 to 19), `un_q_state`, `un_q_id`; see the comment above it in `UN_Scripted_Effects.txt`. Any focus about taking something to the UN should queue a real resolution.
 - **Organisations**: `NATO_join`, `NATO_leave`, `NATO_motion_to_join`; `COMECON_member_join`, `COMECON_member_leave`. Fix trees that add `nato_member` directly. SEATO, CENTO, Arab League, ECSC and Warsaw Pact: copy how the nearest tree joins.
-- **Struggles**: Indochina `indochina_struggle_add_<faction>_{military|diplomatic}_points`, `indochina_struggle_grant_<faction>` (`ic_award`), `indochina_struggle_escalate` / `_deescalate` (`indochina_phase_amount`); Burma `BUR_apply_group_delta`. Every country with a stake feeds them.
+- **Struggles**: Indochina factions are `communist`, `pro_france`, `pro_independence`, `pro_ethnic`, `kuomintang`. `indochina_struggle_add_<faction>_military_points` / `_diplomatic_points` take no input (15 score, plus 50 escalation or de-escalation); `indochina_struggle_grant_<faction>` takes `ic_award`; `indochina_struggle_escalate` / `_deescalate` take `indochina_phase_amount`. All stop once `Indochina_War_Over` is set. Burma: `BUR_apply_group_delta` (`BUR_idx`, `BUR_d_str`, `BUR_d_burm`, `BUR_d_friend`). Every country with a stake feeds them.
 - **Opinion**: `small_`, `medium_`, `large_`, `huge_` + `increase` / `decrease` (10/25/50/100). `large_increase` is used 1,700 times: default to `small_`, reserve `large_` and `huge_` for treaties and ruptures, and do not hand out opinion on every diplomatic focus.
 - **Equipment**: `send_equipment`, `add_equipment_to_stockpile`, `PRODUCER = { cwic_supply_<type>_equipment_<n> = yes }`.
 - **Space**: `add_breakthrough_points = { specialization = specialization_space value = N }`; replace leftover `add_tech_bonus` for the deleted category.
@@ -126,9 +131,8 @@ Check five links per unit.
 
 - Build the manifest: live files grouped into families, each with a tier, owned files, and what loads it.
 - Write the lint (section 9) into `_tools/focus_rework/` and take a baseline.
-- Re-verify section 5 against the files, especially state development and tax law, and save it as the workers' reference card.
 - Add the wrapper API in one shared file, with tooltips: sphere triggers and effects (in a named sphere, leads a sphere, same sphere as; join, leave, switch); a step effect for development spending and a capped `development_progress` boost for a named state; a properly named water-tier effect that `terraforming_or_something_idk` forwards to. Wrappers only call existing code.
-- Fix shared conventions on the card: search filters (nearly everything uses `IC_FILTER` today; check what the interface defines), cost bands, spending and tax step sizes by tier, loc file naming.
+- Fix shared conventions and append them to this document: search filters (nearly everything uses `IC_FILTER` today; check what the interface defines), cost bands, spending and tax step sizes by tier, loc file naming.
 
 **Tiers:**
 
@@ -144,7 +148,7 @@ Check five links per unit.
 
 **Commits:** workers do not commit. You commit one family at a time after review. No pull request unless asked.
 
-**Review:** a second agent sees only the diff, this document and the card, and looks for nonexistent identifiers, broken references, softlocks, unexplained effects, mismatched rewards, inflated bonuses, flat money, influence or intelligence calls, historical errors and unjustified removals.
+**Review:** a second agent sees only the diff and this document, and looks for nonexistent identifiers, broken references, softlocks, unexplained effects, mismatched rewards, inflated bonuses, flat money, influence or intelligence calls, historical errors and unjustified removals.
 
 **Ask the human** before deleting or replacing a tree, changing a referenced id, restructuring a Tier 1 family beyond its audit, or when two families' designs conflict.
 
@@ -172,7 +176,7 @@ Wait for approval if the plan adds or removes more than a quarter of the tree or
 6. Connect per section 6.
 7. Make every lock and effect explain itself.
 8. Add `ai_will_do` to every fork; the AI follows history on historical mode.
-9. Fix costs against lifespan, and layout and filters to the card.
+9. Fix costs against lifespan, and layout and filters to the shared conventions.
 10. Write titles and descriptions for every focus you own and everything you add.
 
 Rules:
@@ -209,7 +213,7 @@ Fails on:
 - `name = yes` calls not defined in `scripted_effects` or `scripted_triggers`, and calls to known stubs;
 - undefined ideas, opinion modifiers, dynamic modifiers, characters, technologies, decisions, buildings, tree ids;
 - modifier tokens that are neither in the hoi4doc list nor in `common/modifier_definitions`;
-- known effects called without their temp variables (table from the card);
+- known effects called without their temp variables (per section 5);
 - flat-money or influence calls, hand-set `set_state_category`, and removed identifiers (`policy_*_temp_N`, `pop*dev*`, `Upgrade_*_State_effect`, `*_budget`) in files a worker touched;
 - duplicate loc keys; loc files missing the BOM or header;
 - focuses referenced by `has_completed_focus` or AI plans that no longer exist.
