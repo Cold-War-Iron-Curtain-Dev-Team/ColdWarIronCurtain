@@ -1478,10 +1478,32 @@ cwic_compute_tax_revenue = {
 	}
 }
 
+# Country scope. Rule CWIC_economy = DISABLED: insurgency funding levels are
+# paid for in political power instead of from the budget, 0.05 per level per day.
+cwic_insurgency_funding_political_power_upkeep = {
+	cwic_update_insurgency_funding = yes
+	set_variable = { cwic_ed_insurgency_upkeep = total_insurgency_funding }
+	multiply_variable = { cwic_ed_insurgency_upkeep = -0.05 }
+	if = {
+		limit = {
+			check_variable = { cwic_ed_insurgency_upkeep < 0 }
+			NOT = { has_dynamic_modifier = { modifier = cwic_economy_disabled_insurgency_upkeep } }
+		}
+		add_dynamic_modifier = { modifier = cwic_economy_disabled_insurgency_upkeep }
+	}
+	else_if = {
+		limit = {
+			check_variable = { cwic_ed_insurgency_upkeep = 0 }
+			has_dynamic_modifier = { modifier = cwic_economy_disabled_insurgency_upkeep }
+		}
+		remove_dynamic_modifier = { modifier = cwic_economy_disabled_insurgency_upkeep }
+	}
+}
+
 cwic_update_insurgency_funding = {
 	set_temp_variable = { cwic_funding_drawdown = 0 }
-	if = {
-		limit = { is_ai = yes check_variable = { display_balance < 0 } }
+	if = {	# an AI sponsor that cannot pay scales its programmes down
+		limit = { is_ai = yes NOT = { cwic_can_afford_upkeep = yes } }
 		set_temp_variable = { cwic_funding_drawdown = 1 }
 	}
 	set_variable = { total_insurgency_funding = 0 }

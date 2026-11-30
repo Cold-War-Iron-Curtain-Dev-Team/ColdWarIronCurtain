@@ -73,6 +73,29 @@ cwic_development_level_up = {
 	set_variable = { development_progress = 0 }
 	cwic_state_development_refresh = yes
 }
+# State scope. Content API: set the development level.
+#	set_temp_variable = { development_level_target = 2 } cwic_set_development_level = yes
+cwic_set_development_level = {
+	set_variable = { state_development = development_level_target }
+	set_variable = { development_progress = 0 }
+	cwic_state_development_refresh = yes
+}
+
+# State scope. Content API: add development progress (0-100 per level); a full bar
+# levels the state up. Works with the economy simulation disabled too, since only
+# the monthly funded progress is part of the simulation.
+#	set_temp_variable = { development_progress_change = 10 } cwic_add_development_progress = yes
+cwic_add_development_progress = {
+	if = {
+		limit = { check_variable = { state_development < 5 } }
+		add_to_variable = { development_progress = development_progress_change }
+		if = {
+			limit = { check_variable = { development_progress > 99.99 } }
+			cwic_development_level_up = yes
+		}
+	}
+}
+
 cwic_development_level_down = {
 	if = {
 		limit = { check_variable = { state_development > 0 } }

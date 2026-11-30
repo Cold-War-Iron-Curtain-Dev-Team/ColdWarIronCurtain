@@ -1040,6 +1040,41 @@ cwic_fx_regime_monthly = {
 	}
 }
 
+# ------------------------------------------------------------------
+# Content API. Focuses, decisions and events change the economy only
+# through these helpers (and cwic_change_money below), never by writing
+# simulation variables directly. Each helper honours the CWIC_economy
+# game rule: with the simulation disabled it shows
+# cwic_economy_inactive_tooltip instead.
+# ------------------------------------------------------------------
+
+# State scope. Add tourism infrastructure, which earns tourism income.
+#	set_temp_variable = { tourism_infrastructure_change = 1 } cwic_add_tourism_infrastructure = yes
+cwic_add_tourism_infrastructure = {
+	if = {
+		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
+		cwic_economy_inactive_tooltip = yes
+	}
+	else = {
+		add_to_variable = { tourism_infrastructure = tourism_infrastructure_change }
+		clamp_variable = { var = tourism_infrastructure min = 0 }
+	}
+}
+
+# Country scope. Permanently change food production from farms by a share
+# (0.05 = +5%). Read by the food calculation in IC_Industrial_Pulse.txt.
+#	set_temp_variable = { food_production_factor_change = 0.05 } cwic_add_food_production_factor = yes
+cwic_add_food_production_factor = {
+	if = {
+		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
+		cwic_economy_inactive_tooltip = yes
+	}
+	else = {
+		add_to_variable = { cwic_food_production_factor = food_production_factor_change }
+		custom_effect_tooltip = cwic_add_food_production_factor_TT
+	}
+}
+
 cwic_change_money = {
 	if = {
 		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
