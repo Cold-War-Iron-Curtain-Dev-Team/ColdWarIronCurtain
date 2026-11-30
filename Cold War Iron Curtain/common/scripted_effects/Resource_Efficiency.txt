@@ -1,5 +1,5 @@
 # Country scope. Resource extraction efficiency from flags, ideas, policies and tech.
-# Cached on the country so states read it instead of re-running ~40 checks each.
+# Feeds the cwic_resource_efficiency dynamic modifier (national resource output factors).
 cwic_calc_resource_efficiency_country = {
 	set_variable = { cwic_oil_efficiency_gain = 0 }
 	if = { limit = { has_country_flag = Oil_Expansion } add_to_variable = { cwic_oil_efficiency_gain = 0.10 } }
@@ -49,33 +49,6 @@ cwic_calc_resource_efficiency_country = {
 	if = { limit = { has_tech = excavation_IV } add_to_variable = { cwic_resource_efficiency_gain = 0.10 } }
 	if = { limit = { has_tech = excavation_V } add_to_variable = { cwic_resource_efficiency_gain = 0.10 } }
 	if = { limit = { has_tech = excavation_VI } add_to_variable = { cwic_resource_efficiency_gain = 0.10 } }
-}
-
-# State scope. Standalone version: always resolves the controller's efficiency.
-resource_idea_effect = {
-	CONTROLLER = {
-		cwic_calc_resource_efficiency_country = yes
-		set_variable = { PREV.oilEfficiencyGain = cwic_oil_efficiency_gain }
-		set_variable = { PREV.resourceEfficiencyGain = cwic_resource_efficiency_gain }
-	}
-}
-
-# State scope, PREV = owner, which must have run cwic_calc_resource_efficiency_country first.
-resource_modifier_set_startup = {
-	set_variable = { state_infrastructure_quantity = building_level@state_infrastructure }
-	set_variable = { resourceEfficiencyInfra = state_infrastructure_quantity }
-	if = {
-		limit = { check_variable = { resourceEfficiencyInfra > 9 } }
-		set_variable = { resourceEfficiencyInfra = 9 }
-	}
-	multiply_variable = { resourceEfficiencyInfra = 0.07 }
-	if = {
-		limit = { is_controlled_by = PREV }
-		set_variable = { oilEfficiencyGain = PREV.cwic_oil_efficiency_gain }
-		set_variable = { resourceEfficiencyGain = PREV.cwic_resource_efficiency_gain }
-	}
-	else = {	# occupied: the controller's bonuses apply
-		resource_idea_effect = yes
-	}
-	add_to_variable = { resourceEfficiencyInfra = resourceEfficiencyGain }
+	set_variable = { cwic_oil_resource_factor = cwic_resource_efficiency_gain }
+	add_to_variable = { cwic_oil_resource_factor = cwic_oil_efficiency_gain }
 }
