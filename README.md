@@ -76,4 +76,6 @@ OBh RB33, SkelSa, Arvidus, Master Splinter, Border Outline by Algerian General, 
 
 License
 ---------------------
-Cold War: Iron Curtain is licensed under the [Apache License 2.0](LICENSE).
+Copyright 2018–2026 Cold War: Iron Curtain Dev Team.
+
+The original work of the Cold War: Iron Curtain team is licensed under the [Apache License 2.0](LICENSE). Files derived from Hearts of Iron IV remain the property of Paradox Interactive, and third-party assets credited above remain under their original authors' terms.
