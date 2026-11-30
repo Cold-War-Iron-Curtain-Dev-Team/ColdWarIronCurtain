@@ -102,9 +102,17 @@ cwic_update_market_refunds = {
 	set_temp_variable = { cwic_mr_keep = 1 }
 	subtract_from_temp_variable = { cwic_mr_keep = cwic_mr_share }
 
-	set_variable = { cwic_mr_gross = 0 }
-	every_controlled_state = { add_to_variable = { PREV.cwic_mr_gross = resource@coal } }
-	set_temp_variable = { cwic_mr_base = cwic_mr_gross }
+	# Gross output of the three refunded resources, one pass over controlled states
+	set_temp_variable = { cwic_mr_gross_coal = 0 }
+	set_temp_variable = { cwic_mr_gross_rubber = 0 }
+	set_temp_variable = { cwic_mr_gross_chromium = 0 }
+	every_controlled_state = {
+		add_to_temp_variable = { cwic_mr_gross_coal = resource@coal }
+		add_to_temp_variable = { cwic_mr_gross_rubber = resource@rubber }
+		add_to_temp_variable = { cwic_mr_gross_chromium = resource@chromium }
+	}
+
+	set_temp_variable = { cwic_mr_base = cwic_mr_gross_coal }
 	add_to_temp_variable = { cwic_mr_base = modifier@country_resource_coal }
 	subtract_from_temp_variable = { cwic_mr_base = cwic_coal_market_refund }
 	subtract_from_temp_variable = { cwic_mr_base = modifier@country_resource_cost_coal }
@@ -113,9 +121,7 @@ cwic_update_market_refunds = {
 	multiply_variable = { cwic_coal_market_refund = cwic_mr_share }
 	divide_variable = { cwic_coal_market_refund = cwic_mr_keep }
 
-	set_variable = { cwic_mr_gross = 0 }
-	every_controlled_state = { add_to_variable = { PREV.cwic_mr_gross = resource@rubber } }
-	set_temp_variable = { cwic_mr_base = cwic_mr_gross }
+	set_temp_variable = { cwic_mr_base = cwic_mr_gross_rubber }
 	add_to_temp_variable = { cwic_mr_base = modifier@country_resource_rubber }
 	subtract_from_temp_variable = { cwic_mr_base = cwic_rubber_market_refund }
 	subtract_from_temp_variable = { cwic_mr_base = modifier@country_resource_cost_rubber }
@@ -132,9 +138,7 @@ cwic_update_market_refunds = {
 	clamp_variable = { var = cwic_rubber_market_refund min = 0 }
 	divide_variable = { cwic_rubber_market_refund = cwic_mr_keep }
 
-	set_variable = { cwic_mr_gross = 0 }
-	every_controlled_state = { add_to_variable = { PREV.cwic_mr_gross = resource@chromium } }
-	set_temp_variable = { cwic_mr_base = cwic_mr_gross }
+	set_temp_variable = { cwic_mr_base = cwic_mr_gross_chromium }
 	add_to_temp_variable = { cwic_mr_base = modifier@country_resource_chromium }
 	subtract_from_temp_variable = { cwic_mr_base = cwic_chromium_market_refund }
 	subtract_from_temp_variable = { cwic_mr_base = modifier@country_resource_cost_chromium }

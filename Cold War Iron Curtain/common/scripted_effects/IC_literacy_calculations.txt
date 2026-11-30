@@ -37,6 +37,8 @@ literacy_calculation = {
 
 		#log = "Func value: [?THIS.func_value]"
 
+		multiply_variable = { THIS.func_value = cwic_edu_months }
+
 		add_to_variable = { THIS.literate_educated = THIS.func_value }
 
 		clamp_variable = {
@@ -85,6 +87,8 @@ primary_calculation = {
 		#should modifier fall too high, make the decrease larger, particularily so that people dont just decrease education spending
 
 		#log = "Func value: [?THIS.func_value]"
+
+		multiply_variable = { THIS.func_value = cwic_edu_months }
 
 		add_to_variable = { THIS.primary_educated = THIS.func_value }
 
@@ -137,6 +141,8 @@ secondary_calculation = {
 
 		#log = "Func value: [?THIS.func_value]"
 
+		multiply_variable = { THIS.func_value = cwic_edu_months }
+
 		add_to_variable = { THIS.high_school_educated = THIS.func_value }
 
 		clamp_variable = {
@@ -186,6 +192,8 @@ college_calculation = {
 
 		#log = "Func value: [?THIS.func_value]"
 
+		multiply_variable = { THIS.func_value = cwic_edu_months }
+
 		add_to_variable = { THIS.college_educated = THIS.func_value }
 
 		clamp_variable = {
@@ -195,7 +203,13 @@ college_calculation = {
 		}
 	
 }
+# Country scope. Education and religion drift for every owned state.
+# Players run this monthly. AI countries run it on their full economy pass only (every third month,
+# see the AI throttle in gdp_calculation_effect) and apply three months of change at once.
 monthly_education_pulse = {
+	set_temp_variable = { cwic_edu_months = cwic_econ_steps }
+	clamp_temp_variable = { var = cwic_edu_months min = 1 }
+
 	#Literate
 	#log = "[?THIS.modifier@education_gain_rate]"
 
@@ -250,6 +264,14 @@ monthly_education_pulse = {
 		secondary_calculation = yes
 		college_calculation = yes
 		religous_drift_every_state_call = yes
+		if = {	# mission timers count months: replay the two months an AI full pass stands in for
+			limit = {
+				check_variable = { cwic_edu_months = 3 }
+				check_variable = { religion_any_mission_count > 0 }
+			}
+			religous_drift_every_state_call = yes
+			religous_drift_every_state_call = yes
+		}
 		add_to_variable = { sd_view_dirty = 1 }
 	}
 }

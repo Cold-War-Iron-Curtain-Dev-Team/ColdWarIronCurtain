@@ -1,184 +1,3 @@
-check_buildings = {
-		clear_array = THIS.buildings
-
-		set_temp_variable = {
-			total_building_sum = 0
-		}
-		set_temp_variable = {
-			powerplants_sum = 0
-		}
-
-		#Add Civs to Array
-		set_variable = { THIS.buildings^0 = building_level@industrial_complex }
-		add_to_temp_variable = {
-			total_building_sum = building_level@industrial_complex
-		}
-
-		#Add Mils to Array
-		set_variable = { THIS.buildings^1 = building_level@arms_factory }
-		add_to_temp_variable = {
-			total_building_sum = building_level@arms_factory
-		}		
-
-		#Add Docks to Array
-		set_variable = { THIS.buildings^2 = building_level@dockyard }
-		add_to_temp_variable = {
-			total_building_sum = building_level@dockyard
-		}			
-
-		#Add Offices to Array
-		set_variable = { THIS.buildings^3 = building_level@office_park }
-		add_to_temp_variable = {
-			total_building_sum = building_level@office_park
-		}			
-		add_to_variable = {
-			PREV.total_office_parks = building_level@office_park
-		}
-
-		#Add Agri to Array
-		set_variable = { THIS.buildings^4 = building_level@agri_industrial_complex }
-		add_to_temp_variable = {
-			total_building_sum = building_level@agri_industrial_complex
-		}			
-
-		#Add Steel to Array
-		set_variable = { THIS.buildings^5 = building_level@steel_factory }
-		add_to_temp_variable = {
-			total_building_sum = building_level@steel_factory
-		}		
-
-		#Add Tungsten to Array
-		set_variable = { THIS.buildings^6 = building_level@tungsten_factory }
-		add_to_temp_variable = {
-			total_building_sum = building_level@tungsten_factory
-		}		
-
-		#Add Powerplants + Reactor to Array
-		add_to_temp_variable = {
-			powerplants_sum = building_level@fossil_fuel_powerplant
-		}
-		add_to_temp_variable = {
-			powerplants_sum = building_level@renewable_powerplant
-		}
-		add_to_temp_variable = {
-			powerplants_sum = building_level@nuclear_powerplant
-		}
-		add_to_temp_variable = {
-			powerplants_sum = building_level@nuclear_reactor
-		}	
-		add_to_temp_variable = {
-			powerplants_sum = building_level@refinery
-		}					
-		set_variable = { THIS.buildings^7 = powerplants_sum }
-		add_to_temp_variable = {
-			total_building_sum = powerplants_sum
-		}	
-
-		#Add Everything together to Array
-		set_variable = { THIS.buildings^8 = total_building_sum }
-
-		#Debugging
-   		#log = "Civs: [?THIS.buildings^0] at [THIS.GetID]"
-   		#log = "Mils: [?THIS.buildings^1] at [THIS.GetID]"
-   		#log = "Dock: [?THIS.buildings^2] at [THIS.GetID]"
-   		#log = "OfPa: [?THIS.buildings^3] at [THIS.GetID]"
-   		#log = "Agri: [?THIS.buildings^4] at [THIS.GetID]"
-   		#log = "Stel: [?THIS.buildings^5] at [THIS.GetID]"
-   		#log = "Tung: [?THIS.buildings^6] at [THIS.GetID]"
-   		#log = "Powr: [?THIS.buildings^7] at [THIS.GetID]"   		
-   		#log = "Total: [?THIS.buildings^8] at [THIS.GetID]"
-	
-}
-
-calculate_free_building_slots = {
-			set_variable = { THIS.building_slots_var = modifier@local_building_slots }
-			add_to_variable = { THIS.building_slots_var = owner:modifier@global_building_slots }
-			add_to_variable = { THIS.building_slots_var = extra_building_slots }
-			#log = "[?THIS.building_slots_var] compared to [?THIS.buildings^8]"
-
-			subtract_from_variable = { THIS.building_slots_var = THIS.buildings^8}
-
-		    set_temp_variable = { slot_factor = 1 }
-		    add_to_temp_variable = {
-		        slot_factor = modifier@local_building_slots_factor
-		    }
-		    add_to_temp_variable = {
-		        slot_factor = owner:modifier@global_building_slots_factor
-		    }
-		    multiply_variable = {
-		        THIS.building_slots_var = slot_factor
-		    }			
-
-		    #Always will round the variable down, if it is an int, it stays at the value
-
-		    add_to_variable = {
-		    	THIS.building_slots_var = -0.5
-		    }
-		    round_variable = THIS.building_slots_var
-
-   		#log = "Slot factor [?slot_factor] at [THIS.GetID]"
-   		#log = "Free building slots: [?THIS.building_slots_var] at [THIS.GetID]"
-
-		
-}
-
-check_resources = {
-		clear_array = THIS.resources
-
-		set_temp_variable = {
-			tempresource = 0
-		}
-
-		set_variable = { THIS.resources^0 = resource@oil }
-		add_to_temp_variable = {
-			tempresource = resource@oil
-		}
-
-		set_variable = { THIS.resources^1 = resource@aluminium }
-		add_to_temp_variable = {
-			tempresource = resource@aluminium
-		}
-
-		#Food
-		set_variable = { THIS.resources^2 = resource@rubber }
-		add_to_temp_variable = {
-			tempresource = resource@rubber
-		}
-
-		set_variable = { THIS.resources^3 = resource@tungsten }
-		add_to_temp_variable = {
-			tempresource = resource@tungsten
-		}			
-
-		set_variable = { THIS.resources^4 = resource@steel }
-		add_to_temp_variable = {
-			tempresource = resource@steel
-		}
-
-		set_variable = { THIS.resources^5 = resource@chromium }
-		add_to_temp_variable = {
-			tempresource = resource@chromium
-		}			
-
-		set_variable = { THIS.resources^6 = resource@coal }
-		add_to_temp_variable = {
-			tempresource = resource@coal
-		}		
-   		#log = "Tempresource: [?tempresource] at [THIS.GetID]"
-
-		set_variable = { THIS.resources^7 = tempresource }
-
-   		#log = "Oil: [?THIS.resources^0] at [THIS.GetID]"
-   		#log = "Light: [?THIS.resources^1] at [THIS.GetID]"
-   		#log = "Food: [?THIS.resources^2] at [THIS.GetID]"
-   		#log = "Rare: [?THIS.resources^3] at [THIS.GetID]"
-   		#log = "Cons: [?THIS.resources^4] at [THIS.GetID]"
-   		#log = "Nucl: [?THIS.resources^5] at [THIS.GetID]"
-   		#log = "Elec: [?THIS.resources^6] at [THIS.GetID]"
-   		#log = "Total: [?THIS.resources^7] at [THIS.GetID]"			
-	
-}
-
 cwic_calc_state_output = {
 	set_variable = { cwic_ru = { value = resource@oil add = resource@aluminium add = resource@tungsten add = resource@steel add = resource@chromium add = resource@coal } }
 	set_variable = { cwic_wf = { value = state_population_k multiply = 0.7275 } }
@@ -238,7 +57,6 @@ gdp_calculation_effect = {
 		set_temp_variable = { cwic_sep_prev_national_hdi = 0 }
 	}
 	set_variable = { National_HDI = 0 }
-	get_average_development = yes
 	set_variable = { cwic_mciv = 1.75 }
 	set_variable = { cwic_mofp = 1.9 }
 	if = {
@@ -261,6 +79,16 @@ gdp_calculation_effect = {
 	set_variable = { IncomeTotal = 0 }
 	set_variable = { IncomeCheck = 0 }
 	cwic_update_display_millions = yes
+	# AI economy throttle. After the opening months an AI country only does the full economy pass
+	# every third month, staggered by country id. On the two skip months (cwic_econ_skip = 1) it
+	# reuses its cached state outputs and leaves the slow-moving parts alone: separatism,
+	# resources/food, interest and commercial rates, industrial-base credit data, the
+	# nationalisation/governance indices and the MNC idea sync. Everything that accumulates month
+	# by month (budget, debt, credit progress, inflation, consumer goods, crises) still runs monthly.
+	# cwic_econ_steps = 3 on the full pass lets gated per-month increments catch up.
+	# A country never skips until it has completed one full income_effect
+	# (cwic_econ_full_pass_done), so nothing gated is read before it has been computed.
+	# Players always run the full pass.
 	set_temp_variable = { cwic_econ_skip = 0 }
 	set_temp_variable = { cwic_econ_steps = 1 }
 	if = {
@@ -275,10 +103,14 @@ gdp_calculation_effect = {
 		}
 		add_to_variable = { cwic_econ_tick = 1 }
 		if = {
-			limit = { check_variable = { cwic_econ_tick < 3 } }
+			limit = {
+				check_variable = { cwic_econ_tick < 3 }
+				has_country_flag = cwic_econ_full_pass_done
+			}
 			set_temp_variable = { cwic_econ_skip = 1 }
 		}
-		else = {
+		else_if = {
+			limit = { check_variable = { cwic_econ_tick > 2 } }
 			set_variable = { cwic_econ_tick = 0 }
 			set_temp_variable = { cwic_econ_steps = 3 }
 		}
@@ -289,9 +121,20 @@ gdp_calculation_effect = {
 	}
 	CWIC_econ_drift_vars = yes
 	cwic_begin_gdp_growth_pass = yes
+	# Country totals refilled by income_effect_every_owned_scope in the single state pass below.
+	set_temp_variable = { cwic_development_sum = 0 }
+	set_variable = { Total_Nuclear_Reactors = 0 }
+	set_variable = { industrial_complex_total = 0 }
+	set_variable = { farm_total = 0 }
+	set_variable = { dockyard_total = 0 }
+	set_variable = { oil_refinery_total = 0 }
+	set_variable = { steel_works_total = 0 }
+	set_variable = { tungsten_factory_total = 0 }
+	set_variable = { office_park_total = 0 }
+	set_variable = { tourism_infrastructure_count = 0 }
+	set_variable = { cg_pop_k_sum = 0 }
 	every_owned_state = {
 		income_effect_every_owned_scope = yes
-		get_total_infrastructure = yes
 		if = {
 			limit = {
 				check_variable = { cwic_econ_skip = 1 }
@@ -309,12 +152,17 @@ gdp_calculation_effect = {
 		}
 		cwic_track_state_gdp_for_growth = yes
 	}
+	set_variable = { average_development = cwic_development_sum }
+	divide_variable = { average_development = num_owned_states }
 	cwic_development_country_tick = yes
 	divide_variable = { grossdomesticproduct = 10 }
 	calculate_gdp_per_capita = yes
 	GDP_Extra_Calcs = yes
-	credit_calculation_work = yes
-	set_interest_rates = yes
+	if = {
+		limit = { check_variable = { cwic_econ_skip = 0 } }
+		credit_calculation_work = yes
+		set_interest_rates = yes
+	}
 	divide_variable = { National_HDI = 1000 }
 	cwic_store_gdp_and_monthly_growth = yes
 	set_variable = { cwic_gdp_monthly = grossdomesticproduct }
@@ -366,26 +214,6 @@ gdp_calculation_effect = {
 	set_variable = { cwic_corruption_tax_loss = 1 }
 	subtract_from_variable = { cwic_corruption_tax_loss = effective_tax_rate }
 	clamp_variable = { var = cwic_corruption_tax_loss min = 0 max = 1 }
-}
-get_average_development = {
-	check_buildings = yes
-	set_variable = { total_factory_amount = 0 }
-	set_variable = { average_development = 0 }
-	set_variable = { Total_Nuclear_Reactors = 0 }
-	every_owned_state = {
-		add_to_variable = { PREV.average_development = THIS.state_development}
-		add_to_variable = { PREV.total_factory_amount = THIS.buildings^8 }
-		add_to_variable = { PREV.Total_Nuclear_Reactors = building_level@nuclear_reactor }
-	}
-	divide_variable = { average_development = num_owned_states }
-}
-
-get_total_infrastructure = {
-	set_variable = { total_infrastructure = 1 }
-	add_to_variable = { PREV.total_infrastructure = building_level@state_infrastructure }
-	add_to_variable = { PREV.total_infrastructure = building_level@infrastructure }
-	add_to_variable = { PREV.total_infrastructure = building_level@water_infrastructure }		
-	
 }
 cwic_calc_wage_price_factor = {
 	set_variable = { cwic_wage_price_factor = grossdomesticproductcapita }
