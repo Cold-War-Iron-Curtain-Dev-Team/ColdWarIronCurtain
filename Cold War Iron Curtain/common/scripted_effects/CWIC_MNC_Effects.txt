@@ -179,6 +179,10 @@ cwic_mnc_apply_state_backlash_effects_country = {
 	set_temp_variable = { MAX_RES_ADD = 2.0 }          # clamp per-state monthly resistance add
 	set_temp_variable = { MAX_SEP_ADD = 3.0 }          # clamp per-state monthly separatism add
 
+	# Months this call stands for: 3 on an AI full pass, otherwise 1 (cwic_econ_steps, gdp_calculation_effect)
+	set_temp_variable = { backlash_months = cwic_econ_steps }
+	clamp_temp_variable = { var = backlash_months min = 1 }
+
 	# -------------------------
 	# Build extractive_pressure (0..6)
 	# -------------------------
@@ -212,6 +216,9 @@ cwic_mnc_apply_state_backlash_effects_country = {
 			set_temp_variable = { sep_add = extractive_pressure }
 			multiply_temp_variable = { sep_add = SEP_ADD_PER_POINT }
 			clamp_temp_variable = { var = sep_add min = 0 max = MAX_SEP_ADD }
+
+			multiply_temp_variable = { res_add = backlash_months }
+			multiply_temp_variable = { sep_add = backlash_months }
 
 			# Apply resistance bump (add_resistance only works on states that already have a resistance instance)
 			if = {

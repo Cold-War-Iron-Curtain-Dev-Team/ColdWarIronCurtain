@@ -2,9 +2,9 @@
 
 <img src = https://i.imgur.com/HtdCckH.png />
 
-![Steam Downloads](https://img.shields.io/steam/downloads/1458561226) ![Steam Favorites](https://img.shields.io/steam/favorites/1458561226) ![Steam Update Date](https://img.shields.io/steam/update-date/1458561226?label=Last%20updated)
+[![Steam Downloads](https://img.shields.io/steam/downloads/1458561226?logo=steam&label=Downloads)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Favorites](https://img.shields.io/steam/favorites/1458561226?logo=steam&label=Favorites)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Update Date](https://img.shields.io/steam/update-date/1458561226?logo=steam&label=Last%20updated)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Views](https://img.shields.io/steam/views/1458561226?logo=steam&label=Views)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
 
-[![Download on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226)]
+[![Download on Steam](https://img.shields.io/badge/Download%20on-Steam%20Workshop-1b2838?style=for-the-badge&logo=steam&logoColor=white)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226)
 
 The Year is 1949, a shattered planet begins to fall back into the arms of tyranny and conflict, as new rivalries emerge.  
 
@@ -18,13 +18,9 @@ Will you spread your ideas across the globe peacefully, or will you tighten your
 
 ![Workshop_Banner_Socials](https://github.com/swf541/ColdWarIronCurtain/assets/19220580/baf80609-08bc-4361-bab4-88cd854bfbc8)
 
-![Discord](https://img.shields.io/discord/459126880998522882?label=Discord) 
-![YouTube Channel Subscribers](https://img.shields.io/youtube/channel/subscribers/UCJDC4dMr_bzf23EOgZEmFMA)
-![Subreddit subscribers](https://img.shields.io/reddit/subreddit-subscribers/cwic)
-
-[![Discord](https://discord.com/invite/AKKmh4x)]
-[![Youtube](https://www.youtube.com/@ironcurtainaworlddivided596/featured)]
-[![Reddit](https://www.reddit.com/r/CWIC/)]
+[![Discord](https://img.shields.io/discord/459126880998522882?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.com/invite/AKKmh4x)
+[![YouTube](https://img.shields.io/badge/YouTube-Subscribe-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@ironcurtainaworlddivided596/featured)
+[![Reddit](https://img.shields.io/badge/Reddit-r%2FCWIC-FF4500?style=for-the-badge&logo=reddit&logoColor=white)](https://www.reddit.com/r/CWIC/)
 
 ---------------------
 
@@ -55,8 +51,8 @@ If you have the passion and are willing to help, there are many ways you can do 
 
 Support Development:
 ---------------------
-[![Patreon](https://www.patreon.com/cwic)]
-[![Discord Shop](https://discord.com/channels/459126880998522882/shop)]
+[![Patreon](https://img.shields.io/badge/Patreon-Support%20us-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/cwic)
+[![Discord Shop](https://img.shields.io/badge/Discord-Shop-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/channels/459126880998522882/shop)
 
 ---------------------
 
@@ -77,3 +73,9 @@ ChosunOne, stalker20299, Who Built The Pyrimids, PunishedYehudah, Polindus, Nico
 
 **Notable Mentions and External Credits**  
 OBh RB33, SkelSa, Arvidus, Master Splinter, Border Outline by Algerian General, Black Ice Dev Team, Ape Spirit, Modern Day 4 Dev Team, CaptainGen, MrBlazzartm, Colonial Rebel, Indyclone, Spicy, Calm Before the Storm, Algerian General, Modding Co-op Shared Asset GitLab, Spartakus, TNO, MtM, Kaiserreich Team, Stuffi3000, LimonenZitrone, Grestin, Strategy Gamer, Cherios, Yard1, Electronic Old Man for Ace Combat Font.
+
+License
+---------------------
+Copyright 2018–2026 Cold War: Iron Curtain Dev Team.
+
+The original work of the Cold War: Iron Curtain team is licensed under the [Apache License 2.0](LICENSE). Files derived from Hearts of Iron IV remain the property of Paradox Interactive, and third-party assets credited above remain under their original authors' terms.

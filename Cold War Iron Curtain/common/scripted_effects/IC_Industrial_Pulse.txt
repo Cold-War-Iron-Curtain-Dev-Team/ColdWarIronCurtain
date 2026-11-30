@@ -1,6 +1,15 @@
+# Monthly resource + industry/food update for one country.
+# Runs the resource extraction bonuses (Resource_Efficiency_Bonus.txt) inside industrial_pulse's
+# pass over the owned states instead of a separate pass. Use this wherever both are wanted;
+# industrial_pulse on its own leaves the resource bonuses untouched.
+cwic_resource_and_industrial_pulse = {
+	set_temp_variable = { cwic_pulse_with_resource_bonus = 1 }
+	industrial_pulse = yes
+	set_temp_variable = { cwic_pulse_with_resource_bonus = 0 }
+}
 
-industrial_pulse = {	
-	
+industrial_pulse = {
+
 	set_variable = { oil_consumption = 1 }
 	set_variable = { steel_consumption = 1 }
 	set_variable = { aluminium_consumption = 1 }
@@ -46,7 +55,6 @@ industrial_pulse = {
 	set_variable = { agri_industrial_complex_quantity = 0 }
 
 	# food variables
-	set_variable = { previousFoodBalance = FoodBalance } # stores food balance (minus exports/imports) from previous pulse
 	set_variable = { foodProduction = 0} # stores base production from agri-complexes
 	set_variable = { food_bonus = 0 } # stores food bonus from modifiers/techs etc
 	set_variable = { food_consumption = 0 } # stores food consumption from states
@@ -54,12 +62,8 @@ industrial_pulse = {
 	set_variable = { FoodProdTotal = 0 } # base + bonus + imports 
 	set_variable = { ConsumptionTotal = 0 } # consumption + exports
 	set_variable = { FoodBalance = 0 } # food_bonus - food_consumption
-	set_variable = { FoodBalanceTotal = 0 } # FoodProdTotal - ConsumptionTotal +/- FoodFromPuppets
 	set_variable = { FoodExported = 0 } # used just for correct topbar tooltip display (rounding issues)
 	set_variable = { FoodImported = 0 } # used just for correct topbar tooltip display (rounding issues)
-	
-	set_variable = { ecology_factor = global.eco_output_factor }
-	
 
     #general moddifers
 	#Tech Modifiers
@@ -143,14 +147,7 @@ industrial_pulse = {
 	if = { limit = { has_idea = sov_sensible_meat }
 		multiply_variable = { farm_output_modif = 0.975 }
 	}
-	set_variable = {
-		farm_output_modif_test = farm_output_modif
-	}
-	#multiply_variable = { farm_output_modif = ecology_factor }
 
-	#WIP TEST THING
-	set_variable = { steel_test = resource_consumed@steel }
-	
 	industrial_pulse_food_script = yes
 	
 	#Tech stuff
@@ -316,8 +313,6 @@ industrial_pulse = {
 	round_variable = food_consumption
 	subtract_from_variable = { FoodBalance = food_consumption }
 
-	set_variable = { modFoodBalance = FoodBalance } # used for dynamic modifier
-
 	if = {
 		limit = {
 			NOT = {
@@ -332,11 +327,8 @@ industrial_pulse = {
 	add_to_variable = { FoodExported = resource_exported@rubber }
 	round_variable = FoodExported
 	add_to_variable = { FoodProdTotal = FoodImported }
-	add_to_variable = { FoodBalanceTotal = FoodProdTotal }
-	round_variable = food_consumption
 	add_to_variable = { ConsumptionTotal = food_consumption }
 	add_to_variable = { ConsumptionTotal = FoodExported }
-	subtract_from_variable = { FoodBalanceTotal = ConsumptionTotal }
 
 	set_variable = { FoodProdTotalBonus = FoodProdTotal }
 	add_to_variable = { FoodProdTotal = agri_industrial_complex_quantity }	#requires double counting for non bonus
@@ -350,7 +342,7 @@ industrial_pulse = {
 	add_to_variable = { food_consumption_dispaly = resource_exported@rubber }
 
 
-	set_variable = { FoodBalanceTotal = resource@rubber }
+	set_variable = { FoodBalanceTotal = resource@rubber }	# the delivered food stockpile is authoritative
 	round_variable = FoodBalanceTotal
 	
 	#puppets (this also accounts for unexpected discrepancies)
@@ -448,9 +440,16 @@ industrial_pulse = {
 }
 
 industrial_pulse_food_script = {
-	set_variable = { industrial_pulse_food_script_check = 1 }
 	calc_pollution_country_factors = yes
+	if = {
+		limit = { check_variable = { cwic_pulse_with_resource_bonus = 1 } }
+		cwic_begin_resource_bonus = yes
+	}
 	every_owned_state = {
+		if = {	# refreshes resourceEfficiencyInfra, used by the farm output below
+			limit = { check_variable = { cwic_pulse_with_resource_bonus = 1 } }
+			cwic_resource_bonus_state = yes
+		}
 		calc_state_pollution_effect = yes
 		add_to_variable = { PREV.food_consumption = food_consumption_base }
 		add_to_variable = { PREV.fossil_fuel_plant_quantity = non_damaged_building_level@fossil_fuel_powerplant }
@@ -543,12 +542,9 @@ industrial_pulse_food_script = {
 		set_variable = { land_pollution_penalty = statelandpollution }
 		set_variable = { water_pollution_penalty = statewaterpollution }
 
-		set_variable = { land_pollution_penalty_test = land_pollution_penalty }
 		# Scale penalties
 		divide_variable = { land_pollution_penalty = 600 }
 		divide_variable = { water_pollution_penalty = 600 }
-
-		set_variable = { land_pollution_penalty_test2 = land_pollution_penalty }
 
 		# Max 40% land penalty, 20% water penalty
 		multiply_variable = { land_pollution_penalty = 0.4 }

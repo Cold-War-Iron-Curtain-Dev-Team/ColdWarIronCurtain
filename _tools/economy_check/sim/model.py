@@ -70,7 +70,7 @@ def rnd(v):
 
 
 def startup_tax_levels(tag, x):
-    """on_startup_defines.txt: (lower, middle, corporate, upper) start tax levels, then startup_tax_loops clamps each to >= 1.
+    """on_startup_defines.txt: (lower, middle, corporate, upper) start tax levels, then startup_tax_loops clamps each to 1-19.
     Colony discounts for x > 18 (is_subject) are not read, so subjects of that band are slightly high."""
     if tag in TAX_EXPLICIT:
         lv = TAX_EXPLICIT[tag]
@@ -80,7 +80,7 @@ def startup_tax_levels(tag, x):
         a = rnd((18 - x) / 2.0)
         b = rnd(a / 2.0)
         lv = (2 + b, 4 + b, 8 + a, 6 + a)
-    return tuple(max(1, v) for v in lv)
+    return tuple(min(19, max(1, v)) for v in lv)
 
 
 def startup_base(pc):

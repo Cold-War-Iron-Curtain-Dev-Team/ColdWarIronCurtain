@@ -1,8 +1,46 @@
+# State scope, PREV = owner. Called once per owned state per month from gdp_calculation_effect.
 income_effect_every_owned_scope = {
 	if = {
 		limit = { check_variable = { cwic_econ_skip = 0 } }
 		calculate_separatism = yes
 	}
+	if = {
+		limit = {
+			OR = {
+				has_state_flag = napalm_attacked
+				has_state_flag = agent_orange_attacked
+				has_state_flag = mustard_gas_attacked
+				has_state_flag = white_phosphorus_attacked
+				has_state_flag = sarin_attacked
+				has_state_flag = vx_attacked
+			}
+		}
+		cwic_chemical_weapon_decay_state = yes
+	}
+
+	# Country totals; reset in gdp_calculation_effect before the state pass.
+	add_to_variable = { PREV.Total_Nuclear_Reactors = building_level@nuclear_reactor }
+	add_to_variable = { PREV.industrial_complex_total = building_level@industrial_complex }
+	add_to_variable = { PREV.farm_total = building_level@agri_industrial_complex }
+	add_to_variable = { PREV.dockyard_total = building_level@dockyard }
+	add_to_variable = { PREV.oil_refinery_total = building_level@synthetic_refinery }
+	add_to_variable = { PREV.steel_works_total = building_level@steel_factory }
+	add_to_variable = { PREV.tungsten_factory_total = building_level@tungsten_factory }
+	add_to_variable = { PREV.office_park_total = building_level@office_park }
+	add_to_variable = { PREV.tourism_infrastructure_count = tourism_infrastructure }
+	if = {	# Consumer goods workforce base (cwic_calculate_consumer_goods_monthly_demand)
+		limit = {
+			is_core_of = PREV
+			state_population > 10000
+		}
+		add_to_variable = { PREV.cg_pop_k_sum = state_population_k }
+	}
+	cwic_development_state_tick = yes
+	add_to_temp_variable = { cwic_development_sum = state_development }	# after the tick, so level-ups count
+}
+
+# State scope. Counts down chemical attack timers and lifts the province modifiers when they expire.
+cwic_chemical_weapon_decay_state = {
 	if = {
 		limit = {
 			has_state_flag = napalm_attacked
@@ -117,51 +155,6 @@ income_effect_every_owned_scope = {
 			}
 		}
 	}
-
-	add_to_variable = {
-		ROOT.outcrowding_limit = building_level@office_park
-	}
-
-	add_to_variable = {
-		ROOT.social_cost_base = state_population_k
-	}
-	add_to_variable = {
-		ROOT.strategic_forces_expend = building_level@nuclear_reactor
-	}
-	add_to_variable = {
-		ROOT.industrial_complex_total = building_level@industrial_complex
-	}
-	add_to_variable = {
-		ROOT.farm_total = building_level@agri_industrial_complex
-	}
-	add_to_variable = {
-		ROOT.dockyard_total = building_level@dockyard
-	}
-	add_to_variable = {
-		ROOT.oil_refinery_total = building_level@synthetic_refinery
-	}
-	add_to_variable = {
-		ROOT.steel_works_total = building_level@steel_factory
-	}
-	add_to_variable = {
-		ROOT.tungsten_factory_total = building_level@tungsten_factory
-	}
-	add_to_variable = {
-		ROOT.fossil_fuel_powerplant_total = building_level@fossil_fuel_powerplant
-	}
-	add_to_variable = {
-		ROOT.renewable_powerplant_total = building_level@renewable_powerplant
-	}
-	add_to_variable = {
-		ROOT.nuclear_powerplant_total = building_level@nuclear_powerplant
-	}
-	add_to_variable = {
-		ROOT.tourism_infrastructure_total = tourism_infrastructure
-	}
-	add_to_variable = {
-		ROOT.office_park_total = building_level@office_park
-	}		#+2
-	cwic_development_state_tick = yes
 }
 
 income_effect = {
@@ -212,13 +205,8 @@ income_effect = {
 	multiply_variable = {
 		CorruptPolicyExcess = 0.2
 	}
-	####
-	set_variable = {
-		strategic_forces_expend = 0
-	}
 
-	#Social Policy Expensesand
-	get_average_development = yes #Required for init expenditure
+	#Social Policy Expenses
 	calc_education_expenditure = yes
 	calc_public_services_expenditure = yes
 	calc_welfare_expenditure = yes
@@ -241,6 +229,7 @@ income_effect = {
 
 
 	#Tourism Infrastructure#
+	set_variable = { tourism_infrastructure_total = tourism_infrastructure_count }	# raw state sum from gdp_calculation_effect
 	multiply_variable = {
 		tourism_infrastructure_total = global.GlobalCredit
 	}	#DIVIDER
@@ -402,9 +391,6 @@ income_effect = {
 	}
 	cwic_update_display_millions = yes
 	set_variable = {
-		IncomePlannerCheck = IncomeCheck
-	}
-	set_variable = {
 		currentDebtPayments = 0
 	}
 	set_variable = { cwic_interest_payments = 0 }
@@ -527,14 +513,6 @@ income_effect = {
 			value = IncomeCheck subtract = currentDebtPayments
 		}
 	}
-	set_variable = {
-		domesticTotalDebtK = domesticTotalDebt
-	}
-	#divide_variable = { domesticTotalDebtK = 1000 }
-	set_variable = {
-		TotalDebtk = currentDebt
-	}
-	#divide_variable = { TotalDebtk = 1000 }
 	set_variable = {
 		gdpDomesticDebtLimit = 0.4
 	}
@@ -662,361 +640,134 @@ income_effect = {
 			}
 		}
 
-		#New
-		if = {
-			limit = {
-				check_variable = {
-					CurrentReserveMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 1
-			}
+		# Pick the lender: first source that can cover the deficit. Each branch sets the lender
+		# (bank_name_prompt + this_loan_country) and the loan terms on offer (purchase_length years,
+		# currentInterestRateCalc, max_index); automatic_loan_setting takes the term at current_index.
+		set_temp_variable = { cwic_single_term_bank = 0 }
+		if = {	# Reserve currency issuer
+			limit = { check_variable = { CurrentReserveMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 1 }
 			save_global_event_target_as = this_loan_country
 			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			add_to_array = {
-				purchase_length = 7
-			}
-			add_to_array = {
-				purchase_length = 10
-			}
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 7 }
+			add_to_array = { purchase_length = 10 }
 			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = ReserveCurrentInterestRate
-			}
-			add_to_array = {
-				currentInterestRateCalc = ReserveCurrentInterestRate
-			}
-			add_to_array = {
-				currentInterestRateCalc = ReserveCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 2
-			}
-			set_variable = {
-				current_index = 0
-			}
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			set_variable = { max_index = 2 }
+			set_variable = { current_index = 0 }
 		}
-		else_if = {
-			limit = {
-				check_variable = {
-					available_liquidity > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 2
-			}			#Not Eligible
+		else_if = {	# Domestic lenders
+			limit = { check_variable = { available_liquidity > pulse_deficit } }
+			set_variable = { bank_name_prompt = 2 }
 			save_global_event_target_as = this_loan_country
 			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			add_to_array = {
-				purchase_length = 10
-			}
-			add_to_array = {
-				purchase_length = 15
-			}
-			add_to_array = {
-				purchase_length = 20
-			}
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 10 }
+			add_to_array = { purchase_length = 15 }
+			add_to_array = { purchase_length = 20 }
 			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = Interest_Rate
-			}
-			add_to_array = {
-				currentInterestRateCalc = Interest_Rate
-			}
-			set_variable = {
-				Interest_Rate_Adjusted = Interest_Rate
-			}
-			multiply_variable = {
-				Interest_Rate_Adjusted = 1.2
-			}
-			add_to_array = {
-				currentInterestRateCalc = Interest_Rate_Adjusted
-			}
-			multiply_variable = {
-				Interest_Rate_Adjusted = 1.2
-			}
-			add_to_array = {
-				currentInterestRateCalc = Interest_Rate_Adjusted
-			}
-			set_variable = {
-				max_index = 3
-			}
-			set_variable = {
-				current_index = 0
-			}
+			add_to_array = { currentInterestRateCalc = Interest_Rate }
+			add_to_array = { currentInterestRateCalc = Interest_Rate }
+			set_variable = { Interest_Rate_Adjusted = Interest_Rate }
+			multiply_variable = { Interest_Rate_Adjusted = 1.2 }
+			add_to_array = { currentInterestRateCalc = Interest_Rate_Adjusted }
+			multiply_variable = { Interest_Rate_Adjusted = 1.2 }
+			add_to_array = { currentInterestRateCalc = Interest_Rate_Adjusted }
+			set_variable = { max_index = 3 }
+			set_variable = { current_index = 0 }
 		}
-		#World Bank                  5Y
-		else_if = {
-			limit = {
-				check_variable = {
-					CurrentWorldMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 10
-			}
-			WBK = {
-				save_global_event_target_as = this_loan_country
-			}
+		else_if = {	# World Bank
+			limit = { check_variable = { CurrentWorldMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 10 }
+			WBK = { save_global_event_target_as = this_loan_country }
 			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			add_to_array = {
-				purchase_length = 10
-			}
-			add_to_array = {
-				purchase_length = 15
-			}
-			add_to_array = {
-				purchase_length = 20
-			}
-			add_to_array = {
-				purchase_length = 25
-			}
-			add_to_array = {
-				purchase_length = 30
-			}
-			add_to_array = {
-				purchase_length = 35
-			}
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 10 }
+			add_to_array = { purchase_length = 15 }
+			add_to_array = { purchase_length = 20 }
+			add_to_array = { purchase_length = 25 }
+			add_to_array = { purchase_length = 30 }
+			add_to_array = { purchase_length = 35 }
 			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = 1.35
-			}
-			add_to_array = {
-				currentInterestRateCalc = 1.35
-			}
-			add_to_array = {
-				currentInterestRateCalc = 1.62
-			}
-			add_to_array = {
-				currentInterestRateCalc = 1.95
-			}
-			add_to_array = {
-				currentInterestRateCalc = 2.34
-			}
-			add_to_array = {
-				currentInterestRateCalc = 2.81
-			}
-			add_to_array = {
-				currentInterestRateCalc = 3.37
-			}
-			set_variable = {
-				max_index = 6
-			}
-			set_variable = {
-				current_index = 0
-			}
+			add_to_array = { currentInterestRateCalc = 1.35 }
+			add_to_array = { currentInterestRateCalc = 1.35 }
+			add_to_array = { currentInterestRateCalc = 1.62 }
+			add_to_array = { currentInterestRateCalc = 1.95 }
+			add_to_array = { currentInterestRateCalc = 2.34 }
+			add_to_array = { currentInterestRateCalc = 2.81 }
+			add_to_array = { currentInterestRateCalc = 3.37 }
+			set_variable = { max_index = 6 }
+			set_variable = { current_index = 0 }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentMorganMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 8
-			}
-			JPM = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = MorganCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentMorganMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 8 }
+			JPM = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = MorganCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentParisMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 3
-			}
-			BNP = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = ParisCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentParisMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 3 }
+			BNP = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = ParisCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentBarclaysMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 4
-			}
-			BRC = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = BarclaysCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentBarclaysMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 4 }
+			BRC = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = BarclaysCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentMitsubishiMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 5
-			}
-			CHY = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = MitsubishiCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentMitsubishiMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 5 }
+			CHY = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = MitsubishiCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentDeutscheMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 7
-			}
-			DBA = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = DeutscheCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentDeutscheMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 7 }
+			DBA = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = DeutscheCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentSuisseMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 6
-			}
-			SKA = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = SuisseCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentSuisseMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 6 }
+			SKA = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = SuisseCurrentInterestRate }
 		}
-		else = {
-			GER = {
-				save_global_event_target_as = this_loan_country
-			}
-			set_variable = {
-				bank_name_prompt = 9
-			}
+		else = {	# Lender of last resort
+			GER = { save_global_event_target_as = this_loan_country }
+			set_variable = { bank_name_prompt = 9 }
 			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 1
-			}
-			add_to_array = {
-				purchase_length = 2
-			}
-			add_to_array = {
-				purchase_length = 3
-			}
-			add_to_array = {
-				purchase_length = 4
-			}
+			add_to_array = { purchase_length = 1 }
+			add_to_array = { purchase_length = 2 }
+			add_to_array = { purchase_length = 3 }
+			add_to_array = { purchase_length = 4 }
 			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = 7
-			}
-			add_to_array = {
-				currentInterestRateCalc = 9
-			}
-			add_to_array = {
-				currentInterestRateCalc = 12
-			}
-			add_to_array = {
-				currentInterestRateCalc = 15
-			}
-			set_variable = {
-				max_index = 3
-			}
-			set_variable = {
-				current_index = 1
-			}
+			add_to_array = { currentInterestRateCalc = 7 }
+			add_to_array = { currentInterestRateCalc = 9 }
+			add_to_array = { currentInterestRateCalc = 12 }
+			add_to_array = { currentInterestRateCalc = 15 }
+			set_variable = { max_index = 3 }
+			set_variable = { current_index = 1 }
+		}
+		if = {	# Commercial banks offer one 5-year term at their own rate
+			limit = { check_variable = { cwic_single_term_bank = 1 } }
+			clear_array = purchase_length
+			add_to_array = { purchase_length = 5 }
+			clear_array = currentInterestRateCalc
+			add_to_array = { currentInterestRateCalc = cwic_single_term_rate }
+			set_variable = { max_index = 0 }
+			set_variable = { current_index = 0 }
 		}
 		automatic_loan_setting = yes
 	}
@@ -1024,63 +775,12 @@ income_effect = {
 		limit = { is_ai = no }
 		create_pie_chart = yes
 	}
-	#Stuff for AI Building Priorities
-	set_variable = {
-		refinery_total = 0
-	}
-	add_to_variable = {
-		refinery_total = tungsten_factory_total
-	}
-	add_to_variable = {
-		refinery_total = steel_works_total
-	}
-	add_to_variable = {
-		refinery_total = oil_refinery_total
-	}
-	set_variable = {
-		oilincome = 0
-	}
-	set_variable = {
-		steelincome = 0
-	}
-	set_variable = {
-		tungstenincome = 0
-	}
-	add_to_variable = {
-		oilincome = oil_refinery_total
-	}
-	add_to_variable = {
-		steelincome = steel_works_total
-	}
-	add_to_variable = {
-		tungstenincome = tungsten_factory_total
-	}
+	# Mineral processing total (finance tab)
+	set_variable = { refinery_total = tungsten_factory_total }
+	add_to_variable = { refinery_total = steel_works_total }
+	add_to_variable = { refinery_total = oil_refinery_total }
 	ai_economic_planning = yes
-	set_variable = {
-		IncomeTotal = 0
-	}
-	set_variable = {
-		ROOT.industrial_complex_total = 0
-	}
-	set_variable = {
-		ROOT.farm_total = 0
-	}
-	set_variable = {
-		ROOT.dockyard_total = 0
-	}
-	set_variable = {
-		ROOT.oil_refinery_total = 0
-	}
-	set_variable = {
-		ROOT.steel_works_total = 0
-	}
-	set_variable = {
-		ROOT.tungsten_factory_total = 0
-	}
-	set_variable = {
-		ROOT.office_park_total = 0
-	}
-
+	set_variable = { IncomeTotal = 0 }
 
 	cwic_capital_controls_monthly_effects = yes
 	cwic_black_market_monthly_update = yes
@@ -1099,9 +799,12 @@ income_effect = {
 		cwic_finalize_separatism_rollup = yes
 	}
 
-	cwic_calc_nationalization_pressure_index = yes
-	cwic_calc_governance_stress_index_fast = yes
-	cwic_apply_governance_stress_modifiers_country = yes
+	if = {	# slow-moving indices: full passes only (AI throttle, see gdp_calculation_effect)
+		limit = { check_variable = { cwic_econ_skip = 0 } }
+		cwic_calc_nationalization_pressure_index = yes
+		cwic_calc_governance_stress_index_fast = yes
+		cwic_apply_governance_stress_modifiers_country = yes
+	}
 
 	cwic_calc_corporate_risk_index = yes
 	cwic_calc_global_budget_risk_factor = yes
@@ -1116,9 +819,12 @@ income_effect = {
 	# TODO(MNC): cwic_mnc_set_auto_invest_pool_flags_country is not defined anywhere yet.
 	# Re-enable once the effect is written in the MNC scripted effects.
 	# cwic_mnc_set_auto_invest_pool_flags_country = yes
-	cwic_mnc_apply_sector_presence_effects_country = yes
-	cwic_mnc_apply_elite_capture_effects_country = yes
-	cwic_mnc_apply_state_backlash_effects_country = yes
+	if = {	# MNC idea/modifier resync and backlash: full passes only; MNC events resync on change anyway
+		limit = { check_variable = { cwic_econ_skip = 0 } }
+		cwic_mnc_apply_sector_presence_effects_country = yes
+		cwic_mnc_apply_elite_capture_effects_country = yes
+		cwic_mnc_apply_state_backlash_effects_country = yes
+	}
 	if = {
 		limit = {
 			tag = VIN
@@ -1132,6 +838,13 @@ income_effect = {
 			has_global_flag = Crisis_Check_Evaluation_1
 		}
 		CWIC_evaluate_national_crises = yes
+	}
+	if = {	# from now on the AI throttle in gdp_calculation_effect may skip this country
+		limit = {
+			check_variable = { cwic_econ_skip = 0 }
+			NOT = { has_country_flag = cwic_econ_full_pass_done }
+		}
+		set_country_flag = cwic_econ_full_pass_done
 	}
 }
 

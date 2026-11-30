@@ -441,14 +441,8 @@ cwic_calculate_consumer_goods_monthly_demand = {
 	if = { limit = { check_variable = { cg_hdi > 1 } } set_temp_variable = { cg_hdi = 1 } }
 
 	# Workforce (thousands)
-	set_variable = { cg_pop_k_sum = 0 }
-	every_owned_state = {
-		limit = {
-			is_core_of = PREV
-			state_population > 10000
-		}
-		add_to_variable = { PREV.cg_pop_k_sum = state_population_k }
-	}
+	# cg_pop_k_sum (core states over 10k people) is summed in gdp_calculation_effect's state pass,
+	# which always runs before this tick.
 	set_temp_variable = { cg_pop_k = cg_pop_k_sum }
 	multiply_temp_variable = { cg_pop_k = 0.078 }
 	if = { limit = { check_variable = { cg_pop_k < 0 } } set_temp_variable = { cg_pop_k = 0 } }
@@ -761,10 +755,7 @@ cwic_cg_monthly_production_and_allotment = {
 	# - Electronics: >= 2 parks, full at 10
 	# - Vehicles:    >= 1 park, full at 6
 	# ============================================================
-	set_temp_variable = { office_parks = 0 }
-	every_owned_state = {
-		add_to_temp_variable = { office_parks = building_level@office_park }
-	}
+	set_temp_variable = { office_parks = office_park_total }	# summed in gdp_calculation_effect's state pass
 	if = { limit = { check_variable = { office_parks < 0 } } set_temp_variable = { office_parks = 0 } }
 
 	# Electronics office gate threshold (>= 2)
