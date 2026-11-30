@@ -11,28 +11,10 @@ cwic_resource_and_industrial_pulse = {
 industrial_pulse = {
 	if = {
 		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
-		set_variable = { oil_consumption = 1 }
-		set_variable = { steel_consumption = 1 }
-		set_variable = { aluminium_consumption = 1 }
-		set_variable = { rare_earth_consumption = 1 }
-		set_variable = { nuclear_reactor_chromium_consumption = 2 }
-		set_variable = { nuclear_power_consumption = 1 }
-		set_variable = { steel_factory_oil_consumption = 1 }
-
-
-
-
-
-
-	
+		# Building resource upkeep is on the buildings themselves (country_modifiers).
 		set_variable = { industrial_complex_quantity = 0 }
 		set_variable = { office_park_quantity = 0 }
-		set_variable = { dockyard_quantity = 0 }
-		set_variable = { nuclear_reactor_quantity = 0 }
-		set_variable = { nuclear_powerplant_quantity = 0 }
 		set_variable = { synthetic_refinery_quantity = 0 }
-		set_variable = { tungsten_factory_quantity = 0 }
-		set_variable = { steel_factory_quantity = 0 }
 		set_variable = { agri_industrial_complex_quantity = 0 }
 
 		# food variables
@@ -131,77 +113,14 @@ industrial_pulse = {
 
 		industrial_pulse_food_script = yes
 	
-		#Tech stuff
-		if = { limit = { has_tech = materials_IV } 
-			add_to_variable = { steel_factory_oil_consumption = -0.1 } 
+		# East German antiquated industry: flat extra oil upkeep (cwic_antiquated_industry)
+		if = {
+			limit = {
+				check_variable = { antiquated_industry_oil > 0 }
+				NOT = { has_dynamic_modifier = { modifier = cwic_antiquated_industry } }
+			}
+			add_dynamic_modifier = { modifier = cwic_antiquated_industry }
 		}
-		if = { limit = { has_tech = materials_VII } 
-			add_to_variable = { steel_factory_oil_consumption = -0.5 } 
-		}
-		if = { limit = { tag = DDR } 
-			add_to_variable = { steel_factory_oil_consumption = antiquated_industry_oil } 
-		}
-
-		if = { limit = { has_tech = management_IX } 
-			add_to_variable = { steel_consumption = -0.1 } 
-		}
-		if = { limit = { has_tech = plastics_III } 
-			add_to_variable = { steel_consumption = -0.1 } 
-		}
-		if = { limit = { has_tech = plastics_VI } 
-			add_to_variable = { oil_consumption = -0.1 } 
-		}
-		if = { limit = { has_tech = electriccars } 
-			add_to_variable = { oil_consumption = -0.25 } 
-		}
-		if = { limit = { tag = DDR } 
-			add_to_variable = { oil_consumption = antiquated_industry_oil } 
-		}		
-		#Tech/National Spirit modifiers to this building
-		set_variable = { office_park_oil_consumption = office_park_quantity }
-		set_variable = { office_park_aluminium_consumption = office_park_quantity }
-	
-
-		set_variable = { industrial_complex_oil_consumption = industrial_complex_quantity }
-		set_variable = { industrial_complex_steel_consumption = industrial_complex_quantity }
-
-		multiply_variable = { industrial_complex_oil_consumption = oil_consumption }
-		multiply_variable = { industrial_complex_steel_consumption = steel_consumption }
-
-		#Adjustment for Consumer Goods to Factor
-		multiply_variable = { industrial_complex_oil_consumption = 0.75 }
-		multiply_variable = { industrial_complex_steel_consumption = 0.75 }
-	
-		multiply_variable = { office_park_oil_consumption = oil_consumption }
-		multiply_variable = { office_park_aluminium_consumption = aluminium_consumption }
-	
-
-		multiply_variable = { nuclear_reactor_chromium_consumption = nuclear_reactor_quantity }
-	
-		multiply_variable = { nuclear_power_consumption = nuclear_powerplant_quantity }
-	
-		multiply_variable = { steel_factory_oil_consumption = steel_factory_quantity }
-	
-	
-		#Actual Tabulated Consumption
-		set_variable = { oil_consumption = 0 }
-		set_variable = { steel_consumption = 0 }
-		set_variable = { aluminium_consumption = 0 }
-		set_variable = { rare_earth_consumption = 0 }
-		set_variable = { nuclear_consumption = 0 }
-	
-		add_to_variable = { oil_consumption = industrial_complex_oil_consumption }
-		add_to_variable = { oil_consumption = office_park_oil_consumption }
-		add_to_variable = { oil_consumption = steel_factory_oil_consumption }
-
-		add_to_variable = { steel_consumption = industrial_complex_steel_consumption }
-	
-		add_to_variable = { aluminium_consumption = office_park_aluminium_consumption }
-	
-		add_to_variable = { nuclear_consumption = nuclear_reactor_chromium_consumption }
-		add_to_variable = { nuclear_consumption = nuclear_power_consumption }
-	
-	
 
 		# initial calculations - production, bonus and consumption
 		add_to_variable = { FoodProdTotal = agri_industrial_complex_quantity }
@@ -370,12 +289,7 @@ industrial_pulse_food_script = {
 		add_to_variable = { PREV.food_consumption = food_consumption_base }
 		add_to_variable = { PREV.industrial_complex_quantity = non_damaged_building_level@industrial_complex }
 		add_to_variable = { PREV.office_park_quantity = non_damaged_building_level@office_park }
-		add_to_variable = { PREV.dockyard_quantity = non_damaged_building_level@dockyard }
-		add_to_variable = { PREV.nuclear_reactor_quantity = non_damaged_building_level@nuclear_reactor }
-		add_to_variable = { PREV.nuclear_powerplant_quantity = non_damaged_building_level@nuclear_powerplant }
-		add_to_variable = { PREV.steel_factory_quantity = non_damaged_building_level@steel_factory }
 		add_to_variable = { PREV.synthetic_refinery_quantity = non_damaged_building_level@synthetic_refinery }
-		add_to_variable = { PREV.tungsten_factory_quantity = non_damaged_building_level@tungsten_factory }
 
 		if = { limit = { has_resources_amount = { resource = rubber amount > 0 delivered = yes } } # counts number of Agri-Complexes that actually deliver
 			add_to_variable = { PREV.agri_industrial_complex_quantity = non_damaged_building_level@agri_industrial_complex }
