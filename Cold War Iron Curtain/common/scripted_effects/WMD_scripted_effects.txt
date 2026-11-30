@@ -137,6 +137,7 @@ wmd_pay_missile_cost = {
 wmd_nuke_launch = {
 	# Pay before strike events or wmd_reset can clear missile_cost.
 	wmd_pay_missile_cost = yes
+	set_country_flag = { flag = wmd_recently_launched days = 30 value = 1 }
 
 	# set News Events target country
 	clr_country_flag = found
@@ -504,6 +505,7 @@ wmd_damage_loop_effect = {
 
 nuke_launch_plane = {
 	ROOT = { add_named_threat = { threat = 5 name = "Nuclear Attack on 1 state" } }
+	set_country_flag = { flag = wmd_recently_launched days = 30 value = 1 }
 	if = {
 		limit = {
 			tag = ISR
@@ -516,4 +518,49 @@ nuke_launch_plane = {
 	set_variable = { wmd_strike_ongoing = 1 }
 	country_event = wmd_nuke.5
 	wmd_reset = yes
+}
+
+# Strike every enemy at once (AI first strike and retaliation).
+# Temp var wmd_tier: 0 = capitals only, 3 = full strike.
+wmd_strike_all_enemies = {
+	wmd_reset = yes
+	wmd_select_all_enemies = yes
+	if = { limit = { check_variable = { wmd_tier = 3 } }
+		set_variable = { strike_level_tier3_selected = 1 }
+	}
+	wmd_build_target_list = yes
+	if = { limit = { check_variable = { WMD_target_states_array^num > 0 } }
+		wmd_nuke_launch = yes
+	}
+	else = {
+		wmd_reset = yes
+	}
+}
+
+# on_nuke_drop, country scope = side that was hit, ROOT = launcher.
+# A nuclear power at war with the launcher gets a retaliation prompt the next day.
+wmd_queue_retaliation = {
+	if = {
+		limit = {
+			has_war_with = ROOT
+			wmd_can_launch_missiles = yes
+			NOT = { has_country_flag = wmd_recently_launched }
+			NOT = { has_country_flag = wmd_retaliation_pending }
+			ROOT = { NOT = { check_variable = { wmd_strike_cuban_crisis = 1 } } }
+		}
+		set_country_flag = wmd_retaliation_pending
+		country_event = { id = WMD.8 days = 1 }
+	}
+}
+
+# Retaliation event option: go to DEFCON 1 and strike every enemy.
+wmd_launch_retaliation = {
+	if = { limit = { NOT = { has_idea = defcon_system_1 } }
+		remove_ideas = { defcon_system_2 defcon_system_3 defcon_system_4 defcon_system_5 }
+		add_ideas = defcon_system_1
+	}
+	set_temp_variable = { wmd_tier = 3 }
+	wmd_strike_all_enemies = yes
+	if = { limit = { has_country_flag = wmd_recently_launched tag = SOV } every_country = { news_event = WMD.6 } }
+	else_if = { limit = { has_country_flag = wmd_recently_launched tag = USA } every_country = { news_event = WMD.7 } }
 }
