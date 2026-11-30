@@ -4291,6 +4291,14 @@ def run_tank_negative_fixtures() -> None:
     if not rejected_twenty_first_position:
         raise AssertionError("tank designer GUI accepted a twenty-first slot position")
     chassis_text = text(CHASSIS_FILE)
+    light_chassis = dict(top_level_blocks(chassis_text, "equipments"))["light_tank_chassis"]
+    fixture_chassis = re.sub(
+        r"(?m)^(\s*)type\s*=\s*(?:\{[^}]*\}|[^\s#]+)",
+        r"\1type = { armor light_armor }",
+        light_chassis,
+        count=1,
+    )
+    chassis_text = chassis_text.replace(light_chassis, fixture_chassis, 1)
     mutated_chassis = chassis_text.replace(
         "\t\ttype = { armor light_armor }\n",
         "\t\ttype = armor\n",
@@ -5457,6 +5465,8 @@ def carrier_module_errors(
             errors.append(f"{technology} must unlock {module}")
         if "enable_equipments" in tech_block:
             errors.append(f"{technology} still enables retired carrier equipment")
+        if tier == 0 and keyed_blocks(tech_block, "allow"):
+            errors.append(f"{technology} must not require hidden legacy carrier technologies")
     return errors
 
 
@@ -5933,6 +5943,15 @@ def run_carrier_negative_fixtures() -> None:
     empty = carrier_module_errors("apc", 0, row, good + '\t\tmultiply_stats = {\n\t\t}\n', tech, None)
     if empty != carrier_module_errors("apc", 0, row, good, tech, None):
         raise AssertionError("carrier module contract reacted to an empty multiply_stats block")
+    for family, ladder in CARRIER_LADDERS.items():
+        row = ladder[0]
+        module, technology = row[:2]
+        for legacy in ("mechanized_infantry", "mechanized_heavy_infantry"):
+            gated = f"enable_equipment_modules = {{ {module} }}\nallow = {{ has_tech = {legacy} }}"
+            messages = carrier_module_errors(family, 0, row, good, gated, None)
+            if not any(f"{technology} must not require hidden legacy" in message for message in messages):
+                raise AssertionError(f"carrier research contract accepted {technology} gated by {legacy}")
+
 
     # The inversion this cap exists for: the shipped 2005 IFV carried 80 armour
     # against a 2000 medium hull's 70, and nothing reported it.
