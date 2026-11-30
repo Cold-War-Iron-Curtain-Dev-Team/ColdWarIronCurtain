@@ -49,6 +49,7 @@ Rough baseline (crude parser; re-measure per unit): 7,000 focuses with empty or 
 - **A focus is a decision or a story beat.** No tradeoff, no event, and a reward nobody would miss means filler: merge it or give it something to say. Chains of stability, political power and one factory are the main thing to remove.
 - **Rewards move systems the player watches.** "Expand rural clinics" raises the healthcare spending level, not stability. Vanilla rewards are fine when they are the honest effect, wrong as the default.
 - **Money is a budget, not a price tag.** Focuses do not charge or hand out lump sums. A policy costs what it costs because it raises a spending level, changes a tax bracket, commits an investment budget, or takes on debt, and the player lives with that every month. Other prices: a spirit with a real malus, a sphere commitment, a rival's opinion, a closed branch.
+- **Conservative, still fun.** Small numbers, few of them. Political power, stability, war support and opinion are the easiest rewards to overdo: use them sparingly and never as the main payoff. One or two meaningful effects per focus beats six; a tree's total bonuses should not make the country a different size by the end. The fun comes from choices and consequences, not from stacking.
 - **No surprises.** Anything player-visible shows in the tooltip. Meaningful `hidden_effect` gets a `custom_effect_tooltip`; non-obvious `available` conditions get a plain-language `custom_trigger_tooltip`; exclusive choices show where each leads.
 - **Survive an off-history game.** Gate on world state (who exists, who rules, which flag), with dates only as a floor. Give outward-looking focuses a `bypass` or alternate reward. A focus that can never unlock or bypass is a softlock.
 - **Pace to the tree's lifespan.** Sum the days (cost × 7) against the years before the next swap; the core should finish somewhat early. Narrative focuses suit cost 3 to 5, big industrial or reform focuses 8 to 10.
@@ -89,9 +90,8 @@ The mod's spirits lean on a few tokens: `stability_factor` 1,888 uses, `consumer
 - **Trade and licences**: `license_{infantry,armor,air,naval}_purchase_cost`, `license_<type>_eq_production_speed_factor`, `research_sharing_per_country_bonus`, `resource_trade_cost_bonus_per_factory`, and `targeted_modifier` blocks for one-country effects.
 - **Industry**: `production_speed_<building>_factor`, `production_cost_<equipment>_factor`, `repair_speed_<building>_factor`, `equipment_conversion_speed`, `country_resource_<resource>`, `special_project_speed_factor`, `nuclear_production`.
 - **State scope** (dynamic modifiers on named states): `state_resource_<resource>`, `temporary_state_resource_<resource>`, `state_production_speed_<building>_factor`, `local_building_slots_factor`, `local_non_core_manpower`, `compliance_growth`, `resistance_target`.
-- **Intelligence**: `<operation>_cost` / `_outcome` / `_risk`, `intelligence_operation_speed`, `boost_ideology_mission_factor`, `propaganda_mission_factor`, `decryption_power_factor`.
 
-Prefer timed or dynamic modifiers over permanent flat ones. Confirm scope on the site, and that the mod has not disabled the feature.
+Leave intelligence alone: no operative, operation, agency, decryption or intel-network modifiers or effects. Prefer timed or dynamic modifiers over permanent flat ones. Confirm scope on the site, and that the mod has not disabled the feature.
 
 ### Diplomacy and the world
 
@@ -100,7 +100,7 @@ Prefer timed or dynamic modifiers over permanent flat ones. Confirm scope on the
 - **UN**: `UN_QUEUE_SCRIPTED_RESOLUTION` with `un_q_target`, `un_q_action` (0 to 19), `un_q_state`, `un_q_id`; see the comment above it in `UN_Scripted_Effects.txt`. Any focus about taking something to the UN should queue a real resolution.
 - **Organisations**: `NATO_join`, `NATO_leave`, `NATO_motion_to_join`; `COMECON_member_join`, `COMECON_member_leave`. Fix trees that add `nato_member` directly. SEATO, CENTO, Arab League, ECSC and Warsaw Pact: copy how the nearest tree joins.
 - **Struggles**: Indochina `indochina_struggle_add_<faction>_{military|diplomatic}_points`, `indochina_struggle_grant_<faction>` (`ic_award`), `indochina_struggle_escalate` / `_deescalate` (`indochina_phase_amount`); Burma `BUR_apply_group_delta`. Every country with a stake feeds them.
-- **Opinion**: `small_`, `medium_`, `large_`, `huge_` + `increase` / `decrease` (10/25/50/100). `large_increase` is used 1,700 times; pick the size that fits.
+- **Opinion**: `small_`, `medium_`, `large_`, `huge_` + `increase` / `decrease` (10/25/50/100). `large_increase` is used 1,700 times: default to `small_`, reserve `large_` and `huge_` for treaties and ruptures, and do not hand out opinion on every diplomatic focus.
 - **Equipment**: `send_equipment`, `add_equipment_to_stockpile`, `PRODUCER = { cwic_supply_<type>_equipment_<n> = yes }`.
 - **Space**: `add_breakthrough_points = { specialization = specialization_space value = N }`; replace leftover `add_tech_bonus` for the deleted category.
 - **News and super events**: plain `news_event`; a new `major = yes` one needs a row in `_tools/news_tiers/news_tiers.csv` (shared). Fire existing super events only.
@@ -145,7 +145,7 @@ Check five links per unit.
 
 **Commits:** workers do not commit. You commit one family at a time after review. No pull request unless asked.
 
-**Review:** a second agent sees only the diff, this document and the card, and looks for nonexistent identifiers, broken references, softlocks, unexplained effects, mismatched rewards, flat money, influence calls, historical errors and unjustified removals.
+**Review:** a second agent sees only the diff, this document and the card, and looks for nonexistent identifiers, broken references, softlocks, unexplained effects, mismatched rewards, inflated bonuses, flat money, influence or intelligence calls, historical errors and unjustified removals.
 
 **Ask the human** before deleting or replacing a tree, changing a referenced id, restructuring a Tier 1 family beyond its audit, or when two families' designs conflict.
 
@@ -167,7 +167,7 @@ Wait for approval if the plan adds or removes more than a quarter of the tree or
 
 1. Fix what is broken.
 2. Replace generic rewards, flat money and influence calls with the fitting mechanic from section 5, setting every input.
-3. Give spirits modifiers that describe the policy, drawn from the full documented range.
+3. Give spirits modifiers that describe the policy, drawn from the full documented range (not intelligence), at modest values.
 4. Add tradeoffs through the budget, spirits and closed branches.
 5. Build diplomacy: patrons and spheres, aid, borders and claims, blocs, neighbours, the UN. Two-ended, not opinion alone.
 6. Connect per section 6.
