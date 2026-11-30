@@ -161,118 +161,7 @@ income_effect_every_owned_scope = {
 	add_to_variable = {
 		ROOT.office_park_total = building_level@office_park
 	}		#+2
-	if = {
-		#Add to upgrade progress
-		limit = {
-			check_variable = {
-				upgrade_progress > 0
-			}
-			OR = {
-				has_state_category = pop1
-				has_state_category = pop2
-				has_state_category = pop1dev1
-				has_state_category = pop2dev1
-				has_state_category = pop1dev2
-				has_state_category = pop2dev2
-				has_state_category = pop1dev3
-				has_state_category = pop2dev3
-				has_state_category = pop1dev4
-				has_state_category = pop2dev4
-			}
-		}
-		add_to_variable = {
-			upgrade_progress = global.upgrade_per_month_fast
-		}
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				upgrade_progress > 0
-			}
-			OR = {
-				has_state_category = pop3
-				has_state_category = pop4
-				has_state_category = pop5
-				has_state_category = pop7
-				has_state_category = pop3dev1
-				has_state_category = pop4dev1
-				has_state_category = pop5dev1
-				has_state_category = pop7dev1
-				has_state_category = pop3dev2
-				has_state_category = pop4dev2
-				has_state_category = pop5dev2
-				has_state_category = pop7dev2
-				has_state_category = pop3dev3
-				has_state_category = pop4dev3
-				has_state_category = pop5dev3
-				has_state_category = pop7dev3
-				has_state_category = pop3dev4
-				has_state_category = pop4dev4
-				has_state_category = pop5dev4
-				has_state_category = pop7dev4
-			}
-		}
-		add_to_variable = {
-			upgrade_progress = global.upgrade_per_month_nominal
-		}
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				upgrade_progress > 0
-			}
-			OR = {
-				has_state_category = pop10
-				has_state_category = pop15
-				has_state_category = pop10dev1
-				has_state_category = pop15dev1
-				has_state_category = pop10dev2
-				has_state_category = pop15dev2
-				has_state_category = pop10dev3
-				has_state_category = pop15dev3
-				has_state_category = pop10dev4
-				has_state_category = pop15dev4
-			}
-		}
-		add_to_variable = {
-			upgrade_progress = global.upgrade_per_month_slow
-		}
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				upgrade_progress > 0
-			}
-			OR = {
-				has_state_category = pop20
-				has_state_category = pop20dev1
-				has_state_category = pop20dev2
-				has_state_category = pop20dev3
-				has_state_category = pop20dev4
-			}
-		}
-		add_to_variable = {
-			upgrade_progress = global.upgrade_per_month_marathon
-		}
-	}
-	if = {
-		limit = {
-			check_variable = {
-				upgrade_progress > 99
-			}
-		}			#Upgrade state if reached full progress
-		Upgrade_State_effect = yes
-	}
-	auto_start_state_upgrade_effect = yes
-	#Measure cost of state upgrades for tooltip
-	if = {
-		limit = {
-			PREV = {
-				is_ai = no
-			}
-		}			#AI has no use for this data and would only waste processing power. Less AI means less AI lag so it balances as players control more of the world, effectively not creating lag at all.
-		full_upgrade_estimate = yes
-	}
+	cwic_development_state_tick = yes
 }
 
 income_effect = {
@@ -313,7 +202,6 @@ income_effect = {
 	}
 	#DEBUG#
 	military_expenditure = yes
-	flag_building_macro = yes
 	interest_rate_calc = yes
 	domestic_bond_calc = yes
 	mercenary_calc = yes
@@ -324,47 +212,6 @@ income_effect = {
 	multiply_variable = {
 		CorruptPolicyExcess = 0.2
 	}
-	#reset upgradeable states
-	set_variable = {
-		upgrade_estimate_preindustrial = 0
-	}
-	set_variable = {
-		num_of_preindustrial_states = 0
-	}
-	clear_array = upgrade_estimate_preindustrial_states_array
-	clear_array = upgrade_estimate_preindustrial_states_cost_array
-	set_variable = {
-		upgrade_estimate_industrial = 0
-	}
-	set_variable = {
-		num_of_industrial_states = 0
-	}
-	clear_array = upgrade_estimate_industrial_states_array
-	clear_array = upgrade_estimate_industrial_states_cost_array
-	set_variable = {
-		upgrade_estimate_developed = 0
-	}
-	set_variable = {
-		num_of_developed_states = 0
-	}
-	clear_array = upgrade_estimate_developed_states_array
-	clear_array = upgrade_estimate_developed_states_cost_array
-	set_variable = {
-		upgrade_estimate_modern = 0
-	}
-	set_variable = {
-		num_of_modern_states = 0
-	}
-	clear_array = upgrade_estimate_modern_states_array
-	clear_array = upgrade_estimate_modern_states_cost_array
-	set_variable = {
-		upgrade_estimate_automated = 0
-	}
-	set_variable = {
-		num_of_automated_states = 0
-	}
-	clear_array = upgrade_estimate_automated_states_array
-	clear_array = upgrade_estimate_automated_states_cost_array
 	####
 	set_variable = {
 		strategic_forces_expend = 0
@@ -464,6 +311,7 @@ income_effect = {
 	add_to_variable = { total_expenses = education_expenditure }
 	add_to_variable = { total_expenses = healthcare_expenditure }
 	add_to_variable = { total_expenses = public_services_expenditure }
+	add_to_variable = { total_expenses = development_expenditure }
 
 	subtract_from_variable = { IncomeTotal = total_expenses }
 	#Domestic Cost (already accounted in total, just for display)

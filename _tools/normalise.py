@@ -20,6 +20,7 @@ for f in glob.glob(f'{MOD}/common/state_category/*.txt'):
         b,_=bb(t,m.end())
         lr=re.search(r'local_resources_factor\s*=\s*(-?[\d.]+)',b)
         if lr: cats[m.group(1)]=1.0+float(lr.group(1))
+DEV_RES=[-0.60,-0.50,-0.35,-0.20,-0.10,0.00]
 st=[]
 for f in glob.glob(f'{MOD}/history/states/*.txt'):
     raw=open(f,encoding='utf-8',errors='replace').read(); t=re.sub(r'#[^\n]*','',raw)
@@ -28,7 +29,11 @@ for f in glob.glob(f'{MOD}/history/states/*.txt'):
     if not o or not m: continue
     inner,e=bb(raw,m.end())
     vals={k:float(v) for k,v in re.findall(r'(\w+)\s*=\s*([\d.]+)',inner)}
-    st.append([f,o.group(1),cats.get(c.group(1)) if c else None,vals])
+    # Extraction rate: special categories carry their own penalty; everything else uses the
+    # development level's penalty (cwic_state_development_refresh in CWIC_state_development.txt)
+    dv=re.search(r'state_development\s*=\s*(\d)',t)
+    rate=cats.get(c.group(1)) if c and c.group(1) in cats else 1.0+DEV_RES[int(dv.group(1)) if dv else 0]
+    st.append([f,o.group(1),rate,vals])
 COLS=['oil','steel','aluminium','tungsten','chromium']
 for it in range(6):
     out=collections.Counter(); byc=collections.defaultdict(collections.Counter)
