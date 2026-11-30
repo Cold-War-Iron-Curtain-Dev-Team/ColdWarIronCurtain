@@ -1,0 +1,48 @@
+# Company (MNC) eligibility triggers, one set per company.
+# This is the single definition of where a company may invest: the Finance tab buttons,
+# the invite event and automatic investment (cwic_mnc_auto_invest_global) all use it.
+# Shared rules live in common/scripted_triggers/cwic_mnc_triggers.txt.
+# Edit here, then run: python _tools/companies/build_companies.py
+
+#@each all
+# <Name> (<sector>)
+cwic_mnc_<corp>_<sector>_can_grow = {
+	NOT = { check_variable = { CWIC_nationalization_pressure_index > 4.5 } }
+	OR = {
+		NOT = { has_variable = corp_<corp>_presence_<sector> }
+		check_variable = { corp_<corp>_presence_<sector> < 5 }
+	}
+}
+
+cwic_mnc_<corp>_<sector>_host_ok = {
+	<date_check>
+	cwic_mnc_host_accepts_companies = yes
+	cwic_mnc_country_risk_ok = yes
+	<bloc_check>
+	cwic_mnc_<corp>_<sector>_can_grow = yes
+}
+
+cwic_mnc_pick_invite_<corp>_<sector>_ok = {
+	cwic_mnc_host_open_market = yes
+	cwic_mnc_<corp>_<sector>_host_ok = yes
+	NOT = { has_country_flag = cwic_invite_cd_<corp>_<sector> }
+	NOT = { has_variable = cwic_invite_<corp>_<sector> }
+}
+
+cwic_mnc_pick_concession_<corp>_<sector>_ok = {
+	NOT = { cwic_mnc_host_open_market = yes }
+	cwic_mnc_<corp>_<sector>_host_ok = yes
+	NOT = { has_country_flag = cwic_invite_cd_<corp>_<sector> }
+	NOT = { has_variable = cwic_invite_<corp>_<sector> }
+}
+
+#@end
+# True while any foreign investment invite (cwic_invite_<corp>_<sector>) is open.
+# Keeps cwic_has_pending_mnc_invite set so every open invite gets its event.
+cwic_mnc_has_any_invite = {
+	OR = {
+#@each all
+		has_variable = cwic_invite_<corp>_<sector>
+#@end
+	}
+}
