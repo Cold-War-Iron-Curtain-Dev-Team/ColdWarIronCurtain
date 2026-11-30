@@ -372,17 +372,29 @@ CWIC_espionage_dispatch_operation_outcome = {
             }
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
             var:history_target = {
-                #Pro NATO Popularity Gain TODO
+                add_popularity = { ideology = Christian_Democratic popularity = 0.03 }
+                add_popularity = { ideology = conservative popularity = 0.03 }
+                add_popularity = { ideology = communism popularity = -0.03 }
+                add_popularity = { ideology = socialist popularity = -0.02 }
+                add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_gladio_aligned }
+            }
+            if = {
+                limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
                 randomize_variable = {
                     var = GLADIO_INFILITRATION_STRENGTH_GAIN
                     distribution = uniform
                     min = 3
                     max = 5
                 }
-                multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = ROOT.slot_one_outcome_strength }
+                multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = slot_one_outcome_strength }
                 round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
                 add_to_variable = {
-                    GLADIO_INFILITRATION_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+                    GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+                }
+                clamp_variable = {
+                    var = GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+                    min = 0
+                    max = 100
                 }
             }
         }
@@ -569,24 +581,30 @@ CWIC_espionage_dispatch_operation_outcome = {
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
             var:history_target = {
                 add_stability = ROOT.slot_one_stability_hit
-				random_list = {
-					50 = {
-						randomize_variable = {
-							var = GLADIO_INFILITRATION_STRENGTH_GAIN
-							distribution = uniform
-							min = 4
-							max = 8
-						}
-						multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = ROOT.slot_one_outcome_strength }
-						round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
-						add_to_variable = {
-							GLADIO_INFILITRATION_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
-						}
-					}
-					50 = {
-
-					}
-				}
+            }
+            if = {
+                limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
+                random_list = {
+                    50 = {
+                        randomize_variable = {
+                            var = GLADIO_INFILITRATION_STRENGTH_GAIN
+                            distribution = uniform
+                            min = 4
+                            max = 8
+                        }
+                        multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = slot_one_outcome_strength }
+                        round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
+                        add_to_variable = {
+                            GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+                        }
+                        clamp_variable = {
+                            var = GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+                            min = 0
+                            max = 100
+                        }
+                    }
+                    50 = { }
+                }
             }
         }
         else = {	#Failure
@@ -989,6 +1007,9 @@ CWIC_espionage_dispatch_operation_outcome = {
 					ideology = communism
 					popularity = -0.03
 				}
+			}
+			if = {
+				limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
 				random_list = {
 					50 = {
 						randomize_variable = {
@@ -997,15 +1018,18 @@ CWIC_espionage_dispatch_operation_outcome = {
 							min = 4
 							max = 8
 						}
-						multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = ROOT.slot_one_outcome_strength }
+						multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = slot_one_outcome_strength }
 						round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
 						add_to_variable = {
-							GLADIO_INFILITRATION_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+							GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+						}
+						clamp_variable = {
+							var = GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+							min = 0
+							max = 100
 						}
 					}
-					50 = {
-
-					}
+					50 = { }
 				}
 			}
 		}
@@ -1088,6 +1112,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -1274,6 +1299,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -1454,6 +1480,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -1633,6 +1660,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -1732,8 +1760,33 @@ CWIC_espionage_dispatch_operation_outcome = {
 				paramilitary_slot_one_bulletin = 1
 			}
 			#Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
-
-			#PLACEHOLDER NATIONAL UPRISING MODIFIER STATE LEVEL
+			var:history_target = {
+				every_core_state = {
+					limit = { NOT = { is_controlled_by = PREV } }
+					if = {
+						limit = { has_resistance = yes }
+						add_resistance = 25
+					}
+					damage_building = {
+						type = infrastructure
+						damage = 2
+					}
+				}
+				if = {
+					limit = { exists = yes }
+					add_war_support = 0.05
+					add_equipment_to_stockpile = {
+						type = infantry_equipment
+						amount = 1000
+						producer = ROOT
+					}
+				}
+			}
+			if = {
+				limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
+				add_to_variable = { GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = 10 }
+				clamp_variable = { var = GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY min = 0 max = 100 }
+			}
 		}
 		else = {	#Failure
 			set_variable = {
@@ -1814,6 +1867,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -1913,15 +1967,23 @@ CWIC_espionage_dispatch_operation_outcome = {
 				paramilitary_slot_one_bulletin = 1
 			}
 			#Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
-			randomize_variable = {
-				var = GLADIO_STAY_BEHIND_STRENGTH_GAIN
-				distribution = uniform
-				min = 2
-				max = 5
-			}
-			round_variable = GLADIO_STAY_BEHIND_STRENGTH_GAIN
-			add_to_variable = {
-				GLADIO_STAY_BEHIND_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+			if = {
+				limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
+				randomize_variable = {
+					var = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+					distribution = uniform
+					min = 2
+					max = 5
+				}
+				round_variable = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+				add_to_variable = {
+					GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+				}
+				clamp_variable = {
+					var = GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+					min = 0
+					max = 100
+				}
 			}
 		}
 		else = {	#Failure
@@ -2003,6 +2065,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -2103,14 +2166,15 @@ CWIC_espionage_dispatch_operation_outcome = {
             set_variable = {
                 paramilitary_slot_one_bulletin = 1
             }
-            set_variable = {
-                paramilitary_slot_one_bulletion_choices = 2
-            }
+            clear_array = paramilitary_slot_one_bulletion_option_choices
             if = {
                 limit = {
                     var:history_target = {
                         tag = ITA
                     }
+                }
+                set_variable = {
+                    paramilitary_slot_one_bulletion_choices = 2
                 }
                 add_to_array = {
                     paramilitary_slot_one_bulletion_option_choices = 1  #Giovanni de Lorenzo (Junta)
@@ -2119,10 +2183,18 @@ CWIC_espionage_dispatch_operation_outcome = {
                     paramilitary_slot_one_bulletion_option_choices = 2  #Junio Valerio Borghese (Nat-Soc)
                 }
             }
+            else = {
+                set_variable = {
+                    paramilitary_slot_one_bulletion_choices = 0
+                }
+                set_variable = {
+                    Coup_Leader_Selection = 1
+                }
+            }
 
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
             var:history_target = {
-				set_country_flag = Gladio_Coup_Preperations_Done
+				set_country_flag = Gladio_Coup_Leadership_Selected
             }
         }
         else = {	#Failure
@@ -2222,7 +2294,6 @@ CWIC_espionage_dispatch_operation_outcome = {
 
         if = {	#Success
             limit = {
-				always = no
                 check_variable = { slot_one_successful = 1 }
             }
             set_variable = {
@@ -2308,7 +2379,7 @@ CWIC_espionage_dispatch_operation_outcome = {
             }
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
             var:history_target = {
-				#run_gladio_coup_script_effect = yes    #Needs Coded
+                run_gladio_coup_script_effect = yes
             }
         }
         else = {	#Failure
@@ -2395,6 +2466,11 @@ CWIC_espionage_dispatch_operation_outcome = {
 			}
             set_variable = {
                 paramilitary_slot_one_bulletin = 1
+            }
+            add_political_power = -50
+            var:history_target = {
+                add_stability = -0.05
+                add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_gladio_coup_exposed }
             }
         }
     }
@@ -2492,11 +2568,16 @@ CWIC_espionage_dispatch_operation_outcome = {
             }
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
             var:history_target = {
-				add_to_variable = {
-					gladio_coup_success_chance = 0.10
-				}
-				add_to_variable = {
+                add_to_variable = {
+                    gladio_coup_success_chance = 0.10
+                }
+                add_to_variable = {
                     Gladio_Blackmail_Tokens = -1
+                }
+                clamp_variable = { var = Gladio_Blackmail_Tokens min = 0 max = 99 }
+                if = {
+                    limit = { ROOT = { check_variable = { gladio_operations_selected_target = PREV.id } } }
+                    set_variable = { ROOT.Gladio_Blackmail_Tokens = Gladio_Blackmail_Tokens }
                 }
             }
         }
@@ -2679,13 +2760,10 @@ CWIC_espionage_dispatch_operation_outcome = {
             set_variable = {
                 paramilitary_slot_one_bulletin = 1
             }
-            set_variable = {
-                paramilitary_slot_one_bulletion_choices = 2
-            }
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
             var:history_target = {
                 add_stability = -0.05
-				add_to_variable = { gladio_success_chance = 0.05 }
+                add_to_variable = { gladio_coup_success_chance = 0.05 }
             }
         }
         else = {	#Failure
@@ -3055,17 +3133,29 @@ CWIC_espionage_dispatch_operation_outcome = {
             }
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
             var:history_target = {
-                #Pro NATO Popularity Gain TODO
+                add_popularity = { ideology = Christian_Democratic popularity = 0.03 }
+                add_popularity = { ideology = conservative popularity = 0.03 }
+                add_popularity = { ideology = communism popularity = -0.03 }
+                add_popularity = { ideology = socialist popularity = -0.02 }
+                add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_gladio_aligned }
+            }
+            if = {
+                limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
                 randomize_variable = {
                     var = GLADIO_INFILITRATION_STRENGTH_GAIN
                     distribution = uniform
                     min = 4
                     max = 8
                 }
-                multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = ROOT.slot_one_outcome_strength }
+                multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = slot_one_outcome_strength }
                 round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
                 add_to_variable = {
-                    GLADIO_INFILITRATION_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+                    GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+                }
+                clamp_variable = {
+                    var = GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+                    min = 0
+                    max = 100
                 }
             }
         }
@@ -3250,8 +3340,13 @@ CWIC_espionage_dispatch_operation_outcome = {
             }
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
             var:history_target = {
-				add_to_variable = {
+                add_to_variable = {
                     Gladio_Blackmail_Tokens = 1
+                }
+                clamp_variable = { var = Gladio_Blackmail_Tokens min = 0 max = 99 }
+                if = {
+                    limit = { ROOT = { check_variable = { gladio_operations_selected_target = PREV.id } } }
+                    set_variable = { ROOT.Gladio_Blackmail_Tokens = Gladio_Blackmail_Tokens }
                 }
             }
         }
@@ -3435,27 +3530,31 @@ CWIC_espionage_dispatch_operation_outcome = {
                 paramilitary_slot_one_bulletin = 1
             }
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
-            var:history_target = {
-				random_list = {
-					75 = {
-						randomize_variable = {
-							var = GLADIO_INFILITRATION_STRENGTH_GAIN
-							distribution = uniform
-							min = 4
-							max = 8
-						}
-						multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = ROOT.slot_one_outcome_strength }
-						round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
-						add_to_variable = {
-							GLADIO_INFILITRATION_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
-						}
-					}
-					25 = {
-
-					}
-				}
-				random_list = {
-					75 = {
+            if = {
+                limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
+                random_list = {
+                    75 = {
+                        randomize_variable = {
+                            var = GLADIO_INFILITRATION_STRENGTH_GAIN
+                            distribution = uniform
+                            min = 4
+                            max = 8
+                        }
+                        multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = slot_one_outcome_strength }
+                        round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
+                        add_to_variable = {
+                            GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+                        }
+                        clamp_variable = {
+                            var = GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+                            min = 0
+                            max = 100
+                        }
+                    }
+                    25 = { }
+                }
+                random_list = {
+                    75 = {
                         randomize_variable = {
                             var = GLADIO_STAY_BEHIND_STRENGTH_GAIN
                             distribution = uniform
@@ -3464,13 +3563,16 @@ CWIC_espionage_dispatch_operation_outcome = {
                         }
                         round_variable = GLADIO_STAY_BEHIND_STRENGTH_GAIN
                         add_to_variable = {
-                            GLADIO_STAY_BEHIND_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+                            GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_STAY_BEHIND_STRENGTH_GAIN
                         }
-					}
-					25 = {
-
-					}
-				}
+                        clamp_variable = {
+                            var = GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+                            min = 0
+                            max = 100
+                        }
+                    }
+                    25 = { }
+                }
             }
         }
         else = {	#Failure
@@ -3653,27 +3755,43 @@ CWIC_espionage_dispatch_operation_outcome = {
 				paramilitary_slot_one_bulletin = 1
 			}
 			#Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
-			randomize_variable = {
-				var = GLADIO_STAY_BEHIND_STRENGTH_GAIN
-				distribution = uniform
-				min = 2
-				max = 5
-			}
-			round_variable = GLADIO_STAY_BEHIND_STRENGTH_GAIN
-			add_to_variable = {
-				GLADIO_STAY_BEHIND_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+			if = {
+				limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
+				randomize_variable = {
+					var = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+					distribution = uniform
+					min = 2
+					max = 5
+				}
+				round_variable = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+				add_to_variable = {
+					GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_STAY_BEHIND_STRENGTH_GAIN
+				}
+				clamp_variable = {
+					var = GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+					min = 0
+					max = 100
+				}
 			}
 
-			randomize_variable = {
-				var = GLADIO_INFILITRATION_STRENGTH_GAIN
-				distribution = uniform
-				min = 4
-				max = 8
-			}
-			multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = ROOT.slot_one_outcome_strength }
-			round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
-			add_to_variable = {
-				GLADIO_INFILITRATION_STRENGTH^ROOT.GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+			if = {
+				limit = { check_variable = { GLADIO_MEMBER_POSITION_HISTORY > -1 } }
+				randomize_variable = {
+					var = GLADIO_INFILITRATION_STRENGTH_GAIN
+					distribution = uniform
+					min = 4
+					max = 8
+				}
+				multiply_variable = { GLADIO_INFILITRATION_STRENGTH_GAIN = slot_one_outcome_strength }
+				round_variable = GLADIO_INFILITRATION_STRENGTH_GAIN
+				add_to_variable = {
+					GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY = GLADIO_INFILITRATION_STRENGTH_GAIN
+				}
+				clamp_variable = {
+					var = GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_HISTORY
+					min = 0
+					max = 100
+				}
 			}
 		}
 		else = {	#Failure
@@ -3755,6 +3873,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -3857,19 +3976,28 @@ CWIC_espionage_dispatch_operation_outcome = {
 
 			set_variable = { espionage_network_status^history_target = 1 }
 			set_variable = { network_strength^history_target = 0.15 }
-			remove_from_array = { local_generic_possible_operations_operation_type = 100 }
-			add_to_array = { local_generic_possible_operations_operation_type = 12 }
+			if = {
+				limit = {
+					check_variable = { show_generic_operations = 1 }
+					check_variable = { generic_operations_selected_target = history_target }
+				}
+				remove_from_array = { local_generic_possible_operations_operation_type = 100 }
+				if = {
+					limit = { NOT = { is_in_array = { local_generic_possible_operations_operation_type = 12 } } }
+					add_to_array = { local_generic_possible_operations_operation_type = 12 }
+				}
 
-			add_to_array = { ROOT.local_possible_operations = 2 }
-			add_to_array = { ROOT.local_possible_operations_risk_level = 2 }
-			add_to_array = { ROOT.local_possible_operations_operation_type = 19 }
-			add_to_array = { ROOT.local_possible_operations_money_cost = 25 }
-			add_to_array = { ROOT.local_possible_operations_repeatable_condition = 2 }
-			add_to_array = { ROOT.local_possible_operations_id_token = 2 }
-			add_to_array = { ROOT.local_possible_operations_target = history_target }
-			add_to_array = { ROOT.local_possible_operations_personnel_target = 1 }  #Void
+				add_to_array = { ROOT.local_possible_operations = 2 }
+				add_to_array = { ROOT.local_possible_operations_risk_level = 2 }
+				add_to_array = { ROOT.local_possible_operations_operation_type = 19 }
+				add_to_array = { ROOT.local_possible_operations_money_cost = 25 }
+				add_to_array = { ROOT.local_possible_operations_repeatable_condition = 2 }
+				add_to_array = { ROOT.local_possible_operations_id_token = 2 }
+				add_to_array = { ROOT.local_possible_operations_target = history_target }
+				add_to_array = { ROOT.local_possible_operations_personnel_target = 1 }  #Void
 
-			generate_espionage_toggles = yes
+				generate_espionage_toggles = yes
+			}
 		}
 		else = {	#Failure
 			set_variable = {
@@ -3950,6 +4078,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -4054,7 +4183,13 @@ CWIC_espionage_dispatch_operation_outcome = {
 				max = 0.10
 			}
 			add_to_variable = { network_strength^history_target = network_expansion_rate }
-			generate_espionage_toggles = yes
+			if = {
+				limit = {
+					check_variable = { show_generic_operations = 1 }
+					check_variable = { generic_operations_selected_target = history_target }
+				}
+				generate_espionage_toggles = yes
+			}
 		}
 		else = {	#Failure
 			set_variable = {
@@ -4135,6 +4270,7 @@ CWIC_espionage_dispatch_operation_outcome = {
 			add_to_variable = {
 				operative_5_current_experience^selected_squad_slot_1_Current_Page_Ref = slot_1_operative_5_experience_gain
 			}
+			set_variable = { slot_one_current_failure_status = 1 }
 			set_variable = {
 				paramilitary_slot_one_bulletin = 1
 			}
@@ -4854,6 +4990,8 @@ CWIC_espionage_dispatch_operation_outcome = {
             slot_1_operation_success_shared_effect = yes
         }
         else = { slot_1_operation_failure_effect = yes }
+        CWIC_espionage_bop_recount = yes
+        CWIC_espionage_refresh_operation_status = yes
     }
     # Tokens 101-116 (Cuban Regime Change) and 500-506 (Western Ukraine).
     CWIC_espionage_dispatch_project_outcome = yes
@@ -5294,102 +5432,84 @@ check_active_insurgency_list = {
 	if = {
 		limit = {
 			has_country_flag = crusader_insurgency
+			NOT = { is_in_array = { Active_Insurgencies = CRO } }
 		}
-		add_to_array = {
-			Active_Insurgencies = CRO
-		}
+		add_to_array = { Active_Insurgencies = CRO }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = CRO }
-			NOT = {
-				has_country_flag = crusader_insurgency
-			}
+			NOT = { has_country_flag = crusader_insurgency }
 		}
 		remove_from_array = { Active_Insurgencies = CRO }
 	}
 	if = {
 		limit = {
 			has_country_flag = ukranian_seccessionism
+			NOT = { is_in_array = { Active_Insurgencies = UIA } }
 		}
-		add_to_array = {
-			Active_Insurgencies = UIA
-		}
+		add_to_array = { Active_Insurgencies = UIA }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = UIA }
-			NOT = {
-				has_country_flag = ukranian_seccessionism
-			}
+			NOT = { has_country_flag = ukranian_seccessionism }
 		}
 		remove_from_array = { Active_Insurgencies = UIA }
 	}
 	if = {
 		limit = {
 			has_country_flag = fbk_target
+			NOT = { is_in_array = { Active_Insurgencies = FBK } }
 		}
-		add_to_array = {
-			Active_Insurgencies = FBK
-		}
+		add_to_array = { Active_Insurgencies = FBK }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = FBK }
-			NOT = {
-				has_country_flag = fbk_target
-			}
+			NOT = { has_country_flag = fbk_target }
 		}
 		remove_from_array = { Active_Insurgencies = FBK }
 	}
 	if = {
 		limit = {
 			has_country_flag = CUB_uprising
+			NOT = { is_in_array = { Active_Insurgencies = EBM } }
 		}
-		add_to_array = {
-			Active_Insurgencies = EBM
-		}
+		add_to_array = { Active_Insurgencies = EBM }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = EBM }
-			NOT = {
-				has_country_flag = CUB_uprising
-			}
+			NOT = { has_country_flag = CUB_uprising }
 		}
 		remove_from_array = { Active_Insurgencies = EBM }
 	}
 	if = {
 		limit = {
 			has_country_flag = KLFA_uprising
+			NOT = { is_in_array = { Active_Insurgencies = KIK } }
 		}
-		add_to_array = {
-			Active_Insurgencies = KIK
-		}
+		add_to_array = { Active_Insurgencies = KIK }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = KIK }
-			NOT = {
-				has_country_flag = KLFA_uprising
-			}
+			NOT = { has_country_flag = KLFA_uprising }
 		}
 		remove_from_array = { Active_Insurgencies = KIK }
 	}
 	if = {
 		limit = {
 			has_country_flag = North_Yemen_Civil_War
+			NOT = { is_in_array = { Active_Insurgencies = CSA } }
 		}
-		add_to_array = {
-			Active_Insurgencies = CSA
-		}
+		add_to_array = { Active_Insurgencies = CSA }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = CSA }
-			NOT = {
-				has_country_flag = North_Yemen_Civil_War
-			}
+			NOT = { has_country_flag = North_Yemen_Civil_War }
 		}
 		remove_from_array = { Active_Insurgencies = CSA }
 	}
@@ -5402,129 +5522,102 @@ check_active_insurgency_list = {
 				has_country_flag = Kurdish_Insurgency_Generic
 			}
 			tag = IRQ
+			NOT = { is_in_array = { Active_Insurgencies = KUR } }
 		}
-		add_to_array = {
-			Active_Insurgencies = KUR
-		}
+		add_to_array = { Active_Insurgencies = KUR }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = KUR }
 			tag = IRQ
-			NOT = {
-				has_country_flag = First_Iraqi_Kurdish_War
-			}
-			NOT = {
-				has_country_flag = Second_Iraqi_Kurdish_War
-			}
-			NOT = {
-				has_country_flag = Third_Iraqi_Kurdish_War
-			}
-			NOT = {
-				has_country_flag = Kurdish_Insurgency_Generic
-			}
+			NOT = { has_country_flag = First_Iraqi_Kurdish_War }
+			NOT = { has_country_flag = Second_Iraqi_Kurdish_War }
+			NOT = { has_country_flag = Third_Iraqi_Kurdish_War }
+			NOT = { has_country_flag = Kurdish_Insurgency_Generic }
 		}
 		remove_from_array = { Active_Insurgencies = KUR }
 	}
 	if = {
 		limit = {
 			has_country_flag = Eritrean_War
+			NOT = { is_in_array = { Active_Insurgencies = ERI } }
 		}
-		add_to_array = {
-			Active_Insurgencies = ERI
-		}
+		add_to_array = { Active_Insurgencies = ERI }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = ERI }
-			NOT = {
-				has_country_flag = Eritrean_War
-			}
+			NOT = { has_country_flag = Eritrean_War }
 		}
 		remove_from_array = { Active_Insurgencies = ERI }
 	}
 	if = {
 		limit = {
 			has_country_flag = eoka_insurgency
+			NOT = { is_in_array = { Active_Insurgencies = CYP } }
 		}
-		add_to_array = {
-			Active_Insurgencies = CYP
-		}
+		add_to_array = { Active_Insurgencies = CYP }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = CYP }
-			NOT = {
-				has_country_flag = eoka_insurgency
-			}
+			NOT = { has_country_flag = eoka_insurgency }
 		}
 		remove_from_array = { Active_Insurgencies = CYP }
 	}
 	if = {
 		limit = {
 			has_country_flag = tmt_insurgency
+			NOT = { is_in_array = { Active_Insurgencies = NCY } }
 		}
-		add_to_array = {
-			Active_Insurgencies = NCY
-		}
+		add_to_array = { Active_Insurgencies = NCY }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = NCY }
-			NOT = {
-				has_country_flag = tmt_insurgency
-			}
+			NOT = { has_country_flag = tmt_insurgency }
 		}
 		remove_from_array = { Active_Insurgencies = NCY }
 	}
 	if = {
 		limit = {
 			has_country_flag = Jebel_Adkhar_War
+			NOT = { is_in_array = { Active_Insurgencies = SMI } }
 		}
-		add_to_array = {
-			Active_Insurgencies = SMI
-		}
+		add_to_array = { Active_Insurgencies = SMI }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = SMI }
-			NOT = {
-				has_country_flag = Jebel_Adkhar_War
-			}
+			NOT = { has_country_flag = Jebel_Adkhar_War }
 		}
 		remove_from_array = { Active_Insurgencies = SMI }
 	}
 	if = {
 		limit = {
 			has_country_flag = cambodian_civil_war_check
+			NOT = { is_in_array = { Active_Insurgencies = KMP } }
 		}
-		add_to_array = {
-			Active_Insurgencies = KMP
-		}
+		add_to_array = { Active_Insurgencies = KMP }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = KMP }
-			NOT = {
-				has_country_flag = cambodian_civil_war_check
-			}
+			NOT = { has_country_flag = cambodian_civil_war_check }
 		}
 		remove_from_array = { Active_Insurgencies = KMP }
 	}
 	if = {
 		limit = {
 			has_country_flag = FLN_uprising
+			NOT = { is_in_array = { Active_Insurgencies = FLN } }
 		}
-		add_to_array = {
-			Active_Insurgencies = FLN
-		}
+		add_to_array = { Active_Insurgencies = FLN }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = FLN }
-			NOT = {
-				has_country_flag = FLN_uprising
-			}
+			NOT = { has_country_flag = FLN_uprising }
 		}
 		remove_from_array = { Active_Insurgencies = FLN }
 	}
@@ -5532,28 +5625,25 @@ check_active_insurgency_list = {
 		limit = {
 			has_country_flag = indochina_french_war
 		}
-		add_to_array = {
-			Active_Insurgencies = NLF
+		if = {
+			limit = { NOT = { is_in_array = { Active_Insurgencies = NLF } } }
+			add_to_array = { Active_Insurgencies = NLF }
 		}
-		add_to_array = {
-			Active_Insurgencies = VIN
+		if = {
+			limit = { NOT = { is_in_array = { Active_Insurgencies = VIN } } }
+			add_to_array = { Active_Insurgencies = VIN }
 		}
 	}
 	if = {
 		limit = {
-			is_in_array = { Active_Insurgencies = FLN }
-			NOT = {
-				has_country_flag = indochina_french_war
+			OR = {
+				is_in_array = { Active_Insurgencies = VIN }
+				is_in_array = { Active_Insurgencies = NLF }
 			}
-			NOT = {
-				has_country_flag = USA_vietnam_war
-			}
-			NOT = {
-				has_country_flag = second_indochina_war
-			}
-			NOT = {
-				has_country_flag = third_indochina_war
-			}
+			NOT = { has_country_flag = indochina_french_war }
+			NOT = { has_country_flag = USA_vietnam_war }
+			NOT = { has_country_flag = second_indochina_war }
+			NOT = { has_country_flag = third_indochina_war }
 		}
 		remove_from_array = { Active_Insurgencies = VIN }
 		remove_from_array = { Active_Insurgencies = NLF }
@@ -5562,68 +5652,56 @@ check_active_insurgency_list = {
 	if = {
 		limit = {
 			has_country_flag = UPC_uprising
+			NOT = { is_in_array = { Active_Insurgencies = UPC } }
 		}
-		add_to_array = {
-			Active_Insurgencies = UPC
-		}
+		add_to_array = { Active_Insurgencies = UPC }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = UPC }
-			NOT = {
-				has_country_flag = UPC_uprising
-			}
+			NOT = { has_country_flag = UPC_uprising }
 		}
 		remove_from_array = { Active_Insurgencies = UPC }
 	}
 	if = {
 		limit = {
 			has_country_flag = contra_insurgency
+			NOT = { is_in_array = { Active_Insurgencies = CIS } }
 		}
-		add_to_array = {
-			Active_Insurgencies = CIS
-		}
+		add_to_array = { Active_Insurgencies = CIS }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = CIS }
-			NOT = {
-				has_country_flag = contra_insurgency
-			}
+			NOT = { has_country_flag = contra_insurgency }
 		}
 		remove_from_array = { Active_Insurgencies = CIS }
 	}
 	if = {
 		limit = {
 			has_country_flag = huks_insurgency
+			NOT = { is_in_array = { Active_Insurgencies = HUK } }
 		}
-		add_to_array = {
-			Active_Insurgencies = HUK
-		}
+		add_to_array = { Active_Insurgencies = HUK }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = HUK }
-			NOT = {
-				has_country_flag = huks_insurgency
-			}
+			NOT = { has_country_flag = huks_insurgency }
 		}
 		remove_from_array = { Active_Insurgencies = HUK }
 	}
 	if = {
 		limit = {
 			has_country_flag = ssnp_insurgency
+			NOT = { is_in_array = { Active_Insurgencies = SNP } }
 		}
-		add_to_array = {
-			Active_Insurgencies = SNP
-		}
+		add_to_array = { Active_Insurgencies = SNP }
 	}
 	if = {
 		limit = {
 			is_in_array = { Active_Insurgencies = SNP }
-			NOT = {
-				has_country_flag = ssnp_insurgency
-			}
+			NOT = { has_country_flag = ssnp_insurgency }
 		}
 		remove_from_array = { Active_Insurgencies = SNP }
 	}
@@ -6132,12 +6210,19 @@ add_gladio_national_uprising_operations = {
     add_to_array = { ROOT.local_possible_operations_target = THIS.id }
 }
 add_gladio_assassinate_generals_operations = {
-	for_each_loop = {   #Assasinate Generals
-		array = army_leaders
-        if = {
-            limit = {
-                has_trait = leftist_officer
+    if = {
+        limit = {
+            OR = {
+                has_government = communism
+                has_government = socialist
+                has_government = maoism
+                has_government = trotskyism
+                check_variable = { party_popularity@communism > 0.15 }
+                check_variable = { party_popularity@socialist > 0.15 }
             }
+        }
+        for_each_loop = {   #Assasinate Generals
+            array = army_leaders
             add_to_array = { ROOT.local_possible_operations = 354 }
             add_to_array = { ROOT.local_possible_operations_risk_level = 5 }
             add_to_array = { ROOT.local_possible_operations_operation_type = 7 }
@@ -6148,15 +6233,22 @@ add_gladio_assassinate_generals_operations = {
             add_to_array = { ROOT.local_possible_operations_personnel_target = v }
             add_to_array = { ROOT.local_possible_operations_target = THIS.id }
         }
-	}
+    }
 }
 add_gladio_assassinate_admirals_operations = {
-	for_each_loop = {
-		array = navy_leaders
-        if = {
-            limit = {
-                has_trait = leftist_officer
+    if = {
+        limit = {
+            OR = {
+                has_government = communism
+                has_government = socialist
+                has_government = maoism
+                has_government = trotskyism
+                check_variable = { party_popularity@communism > 0.15 }
+                check_variable = { party_popularity@socialist > 0.15 }
             }
+        }
+        for_each_loop = {
+            array = navy_leaders
             add_to_array = { ROOT.local_possible_operations = 355 }
             add_to_array = { ROOT.local_possible_operations_risk_level = 5 }
             add_to_array = { ROOT.local_possible_operations_operation_type = 7 }
@@ -6167,7 +6259,7 @@ add_gladio_assassinate_admirals_operations = {
             add_to_array = { ROOT.local_possible_operations_personnel_target = v }
             add_to_array = { ROOT.local_possible_operations_target = THIS.id }
         }
-	}
+    }
 }
 add_gladio_assassinate_activist_operations = {
     add_to_array = { ROOT.local_possible_operations = 356 }

@@ -306,6 +306,9 @@ scripted_gui = {
             agency_specific_bg = {
                 image = "[GetCountryBG]"
             }
+            agency_logo_generic = {
+                image = "[GetBlackOpsAgencyLogo]"
+            }
         }
         triggers = {
 
@@ -317,6 +320,14 @@ scripted_gui = {
             }
             agency_logo_INO_visible = {
                 tag = INO
+            }
+            agency_logo_generic_visible = {
+                NOT = { tag = SOV }
+                NOT = { tag = USA }
+                NOT = { tag = INO }
+            }
+            embeded_ongoing_tab_visible = {
+                always = no
             }
         }
 		visible = {
@@ -2580,8 +2591,6 @@ scripted_gui = {
                 CWIC_espionage_refresh_preview = yes
             }
             create_group_click = {
-                # Stage 0 trace (removed in Stage 10): shows in logs/game.log whether the click ran.
-                log = "CWIC esp: create_group_click start, squads [?num_espionage_paramilitary_squads|0], step [?operative_number_step|0]"
                 CWIC_espionage_ensure_group_name = yes
                 CWIC_espionage_pay_group_creation = yes
                 add_to_variable = { num_espionage_paramilitary_squads = 1 }
@@ -2950,7 +2959,6 @@ scripted_gui = {
                     }
                 }
                 CWIC_espionage_init_new_squad_state = yes
-                log = "CWIC esp: create_group_click end, squads [?num_espionage_paramilitary_squads|0], operatives [?operative_number|0]"
 
                 CWIC_espionage_refresh_preview = yes
             }
@@ -3673,9 +3681,7 @@ scripted_gui = {
                 add_to_array = { ROOT.local_gladio_possible_operations_operation_type = 3 }
                 add_to_array = { ROOT.local_gladio_possible_operations_operation_type = 4 }
                 add_to_array = { ROOT.local_gladio_possible_operations_operation_type = 5 }
-                add_to_array = { ROOT.local_gladio_possible_operations_operation_type = 6 }
                 clear_array = ROOT.gladio_toggle_enabled
-                add_to_array = { ROOT.gladio_toggle_enabled = 0 }
                 add_to_array = { ROOT.gladio_toggle_enabled = 0 }
                 add_to_array = { ROOT.gladio_toggle_enabled = 0 }
                 add_to_array = { ROOT.gladio_toggle_enabled = 0 }
@@ -3683,6 +3689,9 @@ scripted_gui = {
                 add_to_array = { ROOT.gladio_toggle_enabled = 0 }
                 set_variable = {
                     ROOT.GLADIO_MEMBER_POSITION_CURRENT = i
+                }
+                set_variable = {
+                    ROOT.Gladio_Blackmail_Tokens = THIS.Gladio_Blackmail_Tokens
                 }
                 set_variable = {
                     ci_strength_temp = THIS.modifier@drift_defence_factor
@@ -3861,7 +3870,8 @@ scripted_gui = {
                 set_variable = {
                     show_tibet = 1
                 }
-                add_anti_PRC_tibetan_operations = yes
+                CWIC_espionage_build_tibet_operations = yes
+                CWIC_espionage_refresh_operation_status = yes
             }
             if = {                  #Operation Valuable
                 limit = {
@@ -3876,6 +3886,8 @@ scripted_gui = {
                 set_variable = {
                     show_albania = 1
                 }
+                CWIC_espionage_build_valuable_operations = yes
+                CWIC_espionage_refresh_operation_status = yes
             }
             if = {
                 limit = {
@@ -3925,6 +3937,27 @@ scripted_gui = {
                 set_variable = {
                     show_fbk = 1
                 }
+                CWIC_espionage_build_fbk_operations = yes
+                clear_array = local_possible_operations
+                clear_array = local_possible_operations_risk_level
+                clear_array = local_possible_operations_operation_type
+                clear_array = local_possible_operations_money_cost
+                clear_array = local_possible_operations_repeatable_condition
+                clear_array = local_possible_operations_target
+                clear_array = local_possible_operations_id_token
+                clear_array = local_possible_operations_personnel_target
+                for_each_loop = {
+                    array = SOV.fbk_operation
+                    add_to_array = { local_possible_operations = SOV.fbk_operation^i }
+                    add_to_array = { local_possible_operations_risk_level = SOV.fbk_operation_risk_level^i }
+                    add_to_array = { local_possible_operations_operation_type = SOV.fbk_operation_type^i }
+                    add_to_array = { local_possible_operations_money_cost = SOV.fbk_operation_cost^i }
+                    add_to_array = { local_possible_operations_repeatable_condition = SOV.fbk_operation_repeatable_condition^i }
+                    add_to_array = { local_possible_operations_target = SOV.fbk_operation_target^i }
+                    add_to_array = { local_possible_operations_id_token = SOV.fbk_operation_id_tokens^i }
+                    add_to_array = { local_possible_operations_personnel_target = SOV.fbk_personnel_target^i }
+                }
+                CWIC_espionage_refresh_operation_status = yes
             }
 
                 CWIC_espionage_refresh_preview = yes

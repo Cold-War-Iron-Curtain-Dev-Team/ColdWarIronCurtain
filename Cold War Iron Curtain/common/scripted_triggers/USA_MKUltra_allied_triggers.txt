@@ -1,0 +1,119 @@
+# Allied programs (card 20, "The Tripartite File").
+#   USA events        cwic_mkultra 710-722
+#   Canada, Britain   cwic_tripartite .1-.4 (CAN), .10-.11 (ENG)
+# Everything is driven from the USA pulse, so the Canadian and British events
+# exist only in games where the USA has started MKUltra and the rule is on.
+# Country flags on the USA are prefixed USA_mkultra_tripartite_; the shared
+# state is in global flags prefixed cwic_tripartite_.
+
+USA_mkultra_tripartite_live_trigger = {
+	USA_mkultra_enabled_trigger = yes
+	has_country_flag = USA_mkultra_initialized
+	NOT = { has_country_flag = USA_mkultra_feature_cutoff }
+}
+
+###########################################################################
+# Windows. A game that reaches a window's end without the event (a late
+# start) gets the historical outcome recorded silently; see
+# USA_mkultra_tripartite_catch_up.
+###########################################################################
+
+# 710: the meeting in Montreal, 1 June 1951.
+USA_mkultra_tripartite_710_due_trigger = {
+	date > 1951.5.31
+	date < 1952.6.1
+	NOT = { has_country_flag = USA_mkultra_tripartite_710_fired }
+}
+
+# CAN .1: the Defence Research Board contract, three months after the meeting.
+USA_mkultra_tripartite_can_1_due_trigger = {
+	has_global_flag = cwic_tripartite_montreal_held
+	date > 1951.8.31
+	date < 1953.1.1
+	country_exists = CAN
+	NOT = { has_global_flag = cwic_tripartite_1_fired }
+}
+
+# 712: the reports reach Washington.
+USA_mkultra_tripartite_712_due_trigger = {
+	has_country_flag = USA_mkultra_tripartite_montreal_attended
+	has_global_flag = cwic_tripartite_x38_funded
+	date > 1952.12.31
+	date < 1954.1.1
+	NOT = { has_country_flag = USA_mkultra_tripartite_712_fired }
+}
+
+# ENG .10: the Porton Down trials of 1953-54.
+USA_mkultra_tripartite_eng_10_due_trigger = {
+	date > 1953.6.30
+	date < 1955.1.1
+	country_exists = ENG
+	NOT = { has_global_flag = cwic_tripartite_10_fired }
+}
+
+# CAN .2: the contract becomes public, January 1954. Not if it was open already.
+USA_mkultra_tripartite_can_2_due_trigger = {
+	has_global_flag = cwic_tripartite_x38_funded
+	NOT = { has_global_flag = cwic_tripartite_x38_open }
+	date > 1954.1.10
+	date < 1955.1.1
+	country_exists = CAN
+	NOT = { has_global_flag = cwic_tripartite_2_fired }
+}
+
+# 714: after Ottawa cancels.
+USA_mkultra_tripartite_714_due_trigger = {
+	has_country_flag = USA_mkultra_tripartite_montreal_attended
+	has_global_flag = cwic_tripartite_x38_cancelled
+	date > 1954.8.31
+	date < 1956.1.1
+	NOT = { has_country_flag = USA_mkultra_tripartite_714_fired }
+}
+
+# 718: LSD for Porton Down, December 1965.
+USA_mkultra_tripartite_718_due_trigger = {
+	date > 1965.11.30
+	date < 1967.1.1
+	country_exists = ENG
+	NOT = { has_country_flag = USA_mkultra_tripartite_718_fired }
+}
+
+# CAN .3: the opinion commissioned by the Canadian Justice Department, May 1986.
+USA_mkultra_tripartite_can_3_due_trigger = {
+	date > 1986.4.30
+	date < 1987.1.1
+	country_exists = CAN
+	NOT = { has_global_flag = cwic_tripartite_3_fired }
+}
+
+# CAN .4: the ex gratia payments order, 16 November 1992.
+USA_mkultra_tripartite_can_4_due_trigger = {
+	date > 1992.11.15
+	date < 1994.1.1
+	country_exists = CAN
+	NOT = { has_global_flag = cwic_tripartite_4_fired }
+}
+
+# ENG .11: the parliamentary questions of November 1994.
+USA_mkultra_tripartite_eng_11_due_trigger = {
+	date > 1994.11.20
+	date < 1996.1.1
+	country_exists = ENG
+	OR = {
+		has_global_flag = cwic_tripartite_porton_trials_run
+		has_country_flag = USA_mkultra_tripartite_porton_supplied
+	}
+	NOT = { has_global_flag = cwic_tripartite_11_fired }
+}
+
+# 722.b: only while the Montreal claims are still open.
+USA_mkultra_tripartite_can_settle_1986_trigger = {
+	has_political_power > 24
+	NOT = { has_country_flag = USA_mkultra_orlikow_settled_early }
+	NOT = { has_country_flag = USA_mkultra_orlikow_settled }
+}
+
+# Records-room card 20, the Tripartite File.
+USA_mkultra_card_20_revealed_trigger = {
+	has_country_flag = USA_mkultra_tripartite_file_opened
+}

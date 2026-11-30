@@ -104,6 +104,8 @@ CWIC_espionage_calculate_selected_operation = {
         set_variable = { squad_combined_urban_stealth_bonus = 0 }
         set_variable = { squad_combined_urban_warfare_bonus = 0 }
         set_variable = { squad_combined_winter_survival_efficiency = 0 }
+        set_variable = { squad_combined_urban_surveillance_density = 0 }
+        set_variable = { squad_combined_insurgency_resilience = 0 }
     }
     generic_espionage_calculation_base = yes
     set_variable = { selected_operation_success_bonus = 0 }
@@ -364,22 +366,70 @@ CWIC_espionage_calculate_selected_operation = {
     multiply_variable = { CWIC_espionage_network_bonus = 0.15 }
     multiply_variable = { CWIC_espionage_network_stealth = 0.10 }
     add_to_variable = { selected_operation_success = CWIC_espionage_network_bonus }
+    # Operation Gladio blackmail tokens (+3% each, up to +15%) and coup preparation odds (token 3518).
+    if = {
+        limit = {
+            OR = {
+                AND = {
+                    check_variable = { selected_operation_index_id_token > 350 }
+                    check_variable = { selected_operation_index_id_token < 360 }
+                }
+                AND = {
+                    check_variable = { selected_operation_index_id_token > 3509 }
+                    check_variable = { selected_operation_index_id_token < 3519 }
+                }
+            }
+            var:selected_operation_index_target = { exists = yes }
+        }
+        var:selected_operation_index_target = {
+            set_temp_variable = { CWIC_esp_gladio_bm = Gladio_Blackmail_Tokens }
+            set_temp_variable = { CWIC_esp_gladio_coup_bonus = gladio_coup_success_chance }
+        }
+        multiply_temp_variable = { CWIC_esp_gladio_bm = 0.03 }
+        clamp_temp_variable = { var = CWIC_esp_gladio_bm min = 0 max = 0.15 }
+        add_to_variable = { selected_operation_success = CWIC_esp_gladio_bm }
+        if = {
+            limit = { check_variable = { selected_operation_index_id_token = 3518 } }
+            clamp_temp_variable = { var = CWIC_esp_gladio_coup_bonus min = 0 max = 0.40 }
+            add_to_variable = { selected_operation_success = CWIC_esp_gladio_coup_bonus }
+            if = {
+                limit = {
+                    check_variable = { GLADIO_MEMBER_POSITION_CURRENT > -1 }
+                    check_variable = { GLADIO_MEMBER_POSITION_CURRENT < GLADIO_INFILITRATION_STRENGTH^num }
+                }
+                set_temp_variable = { CWIC_esp_gladio_net = GLADIO_INFILITRATION_STRENGTH^GLADIO_MEMBER_POSITION_CURRENT }
+                add_to_temp_variable = { CWIC_esp_gladio_net = GLADIO_STAY_BEHIND_STRENGTH^GLADIO_MEMBER_POSITION_CURRENT }
+                multiply_temp_variable = { CWIC_esp_gladio_net = 0.002 }
+                clamp_temp_variable = { var = CWIC_esp_gladio_net min = 0 max = 0.25 }
+                add_to_variable = { selected_operation_success = CWIC_esp_gladio_net }
+            }
+        }
+    }
     subtract_from_variable = { selected_operation_detection = CWIC_espionage_network_stealth }
+    subtract_from_variable = { selected_operation_detection = squad_combined_urban_surveillance_density }
     clamp_variable = { var = selected_operation_success min = 0.05 max = 0.95 }
     clamp_variable = { var = selected_operation_detection min = 0.05 max = 0.95 }
     set_variable = { CWIC_espionage_casualty_factor = 1 }
     subtract_from_variable = { CWIC_espionage_casualty_factor = squad_combined_covert_combat_damage_reduction }
     subtract_from_variable = { CWIC_espionage_casualty_factor = squad_combined_stay_behind_cell_survivability }
+    subtract_from_variable = { CWIC_espionage_casualty_factor = squad_combined_insurgency_resilience }
     clamp_variable = { var = CWIC_espionage_casualty_factor min = 0 max = 1 }
     multiply_variable = { selected_operation_casualty = CWIC_espionage_casualty_factor }
     clamp_variable = { var = selected_operation_casualty min = 0 max = 1 }
-    # Preserve the catalogue's monetary prices and duration table.
-    set_variable = { selected_operation_index_cost = selected_operation_base_cost }
+    # Catalogue prices are stored in millions ($1M-$125M); currentMoney is in billions.
+    # Convert to billions for affordability/payment while keeping selected_operation_cost_millions for UI display.
     set_variable = { CWIC_espionage_cost_factor = 1 }
     subtract_from_variable = { CWIC_espionage_cost_factor = squad_combined_covert_logistics_bonus }
     subtract_from_variable = { CWIC_espionage_cost_factor = squad_combined_support_staff_efficiency }
-    clamp_variable = { var = CWIC_espionage_cost_factor min = 0 max = 1 }
-    multiply_variable = { selected_operation_index_cost = CWIC_espionage_cost_factor }
+    if = {
+        limit = { has_country_flag = CWIC_esp_black_market_boost }
+        subtract_from_variable = { CWIC_espionage_cost_factor = 0.10 }
+    }
+    clamp_variable = { var = CWIC_espionage_cost_factor min = 0.10 max = 1 }
+    set_variable = { selected_operation_cost_millions = selected_operation_base_cost }
+    multiply_variable = { selected_operation_cost_millions = CWIC_espionage_cost_factor }
+    set_variable = { selected_operation_index_cost = selected_operation_cost_millions }
+    multiply_variable = { selected_operation_index_cost = 0.001 }
     set_variable = { selected_operation_index_mission_duration = selected_operation_base_duration }
     set_variable = { CWIC_espionage_duration_factor = 1 }
     subtract_from_variable = { CWIC_espionage_duration_factor = selected_operation_speed_bonus }
@@ -392,10 +442,10 @@ CWIC_espionage_calculate_selected_operation = {
     else_if = { limit = { check_variable = { selected_operation_index_mission_duration < 51 } } set_variable = { selected_operation_index_duration_color = 3 } }
     else_if = { limit = { check_variable = { selected_operation_index_mission_duration < 76 } } set_variable = { selected_operation_index_duration_color = 4 } }
     else = { set_variable = { selected_operation_index_duration_color = 5 } }
-    if = { limit = { check_variable = { selected_operation_index_cost < 0.00001 } } set_variable = { selected_operation_index_cost_color = 1 } }
-    else_if = { limit = { check_variable = { selected_operation_index_cost < 6 } } set_variable = { selected_operation_index_cost_color = 2 } }
-    else_if = { limit = { check_variable = { selected_operation_index_cost < 11 } } set_variable = { selected_operation_index_cost_color = 3 } }
-    else_if = { limit = { check_variable = { selected_operation_index_cost < 25 } } set_variable = { selected_operation_index_cost_color = 4 } }
+    if = { limit = { check_variable = { selected_operation_cost_millions < 0.01 } } set_variable = { selected_operation_index_cost_color = 1 } }
+    else_if = { limit = { check_variable = { selected_operation_cost_millions < 6 } } set_variable = { selected_operation_index_cost_color = 2 } }
+    else_if = { limit = { check_variable = { selected_operation_cost_millions < 11 } } set_variable = { selected_operation_index_cost_color = 3 } }
+    else_if = { limit = { check_variable = { selected_operation_cost_millions < 25 } } set_variable = { selected_operation_index_cost_color = 4 } }
     else = { set_variable = { selected_operation_index_cost_color = 5 } }
     set_variable = { selected_operation_strength = 1 }
     add_to_variable = { selected_operation_strength = selected_operation_strength_bonus }
@@ -509,9 +559,14 @@ operation_closeout_effect = {
         }
         if = {
             limit = { var:history_target = { exists = yes } }
+            CWIC_espionage_resolve_gladio_index = yes
             CWIC_espionage_dispatch_operation_outcome = yes
         }
         else = { slot_1_operation_failure_effect = yes }
+        if = {
+            limit = { check_variable = { show_gladio = 2 } }
+            CWIC_espionage_refresh_operation_status = yes
+        }
         CWIC_espionage_level_up_checks = yes
         CWIC_espionage_resolve_casualties = yes
         subtract_from_variable = { current_operations = 1 }
@@ -710,51 +765,100 @@ CWIC_espionage_reconcile_operation = {
     if = {
         limit = {
             has_active_mission = Espionage_Operation_Slot_1
-            NOT = { check_variable = { slot_one_snapshot_version = 1 } }
-        }
-        set_variable = { CWIC_espionage_saved_page = current_page }
-        set_variable = { CWIC_espionage_saved_index_id_token = selected_operation_index_id_token }
-        set_variable = { CWIC_espionage_saved_index_mission_type = selected_operation_index_mission_type }
-        set_variable = { CWIC_espionage_saved_index_risk = selected_operation_index_risk }
-        set_variable = { CWIC_espionage_saved_index_cost = selected_operation_index_cost }
-        set_variable = { CWIC_espionage_saved_index_mission_duration = selected_operation_index_mission_duration }
-        set_variable = { CWIC_espionage_saved_base_cost = selected_operation_base_cost }
-        set_variable = { CWIC_espionage_saved_base_duration = selected_operation_base_duration }
-        set_variable = { current_page = selected_squad_slot_1_Current_Page_Ref }
-        set_variable = { selected_operation_index_id_token = slot_one_mission_token }
-        set_variable = { selected_operation_index_risk = slot_one_risk }
-        set_variable = { selected_operation_index_mission_type = 0 }
-        set_variable = { selected_operation_base_cost = 0 }
-        set_variable = { selected_operation_base_duration = slot_one_time_duration }
-        for_each_loop = {
-            array = local_possible_operations_id_token
-            index = CWIC_espionage_catalog_index
-            if = {
-                limit = { check_variable = { local_possible_operations_id_token^CWIC_espionage_catalog_index = slot_one_mission_token } }
-                set_variable = { selected_operation_index_mission_type = local_possible_operations_operation_type^CWIC_espionage_catalog_index }
-            }
+            check_variable = { esp_s1_active = 0 }
         }
         if = {
-            limit = { CWIC_espionage_selected_operation_supported_trigger = yes }
-            CWIC_espionage_calculate_selected_operation = yes
-            CWIC_espionage_snapshot_operation = yes
-            set_variable = { slot_one_operation_active = 1 }
+            limit = { check_variable = { slot_one_snapshot_version = 1 } }
+            CWIC_espionage_store_slot_1 = yes
         }
         else = {
-            set_variable = { slot_one_operation_active = 0 }
-            set_variable = { current_operations = 0 }
-            set_variable = { paramilitary_squad_id_status^selected_squad_slot_1 = 1 }
-            remove_from_array = { current_operation_list = slot_one_mission_token }
-            remove_mission = Espionage_Operation_Slot_1
+            set_variable = { CWIC_espionage_saved_page = current_page }
+            set_variable = { CWIC_espionage_saved_index_id_token = selected_operation_index_id_token }
+            set_variable = { CWIC_espionage_saved_index_mission_type = selected_operation_index_mission_type }
+            set_variable = { CWIC_espionage_saved_index_risk = selected_operation_index_risk }
+            set_variable = { CWIC_espionage_saved_index_cost = selected_operation_index_cost }
+            set_variable = { CWIC_espionage_saved_cost_millions = selected_operation_cost_millions }
+            set_variable = { CWIC_espionage_saved_index_mission_duration = selected_operation_index_mission_duration }
+            set_variable = { CWIC_espionage_saved_base_cost = selected_operation_base_cost }
+            set_variable = { CWIC_espionage_saved_base_duration = selected_operation_base_duration }
+            set_variable = { current_page = selected_squad_slot_1_Current_Page_Ref }
+            set_variable = { selected_operation_index_id_token = slot_one_mission_token }
+            set_variable = { selected_operation_index_risk = slot_one_risk }
+            set_variable = { selected_operation_index_mission_type = 0 }
+            set_variable = { selected_operation_base_cost = 0 }
+            set_variable = { selected_operation_base_duration = slot_one_time_duration }
+            for_each_loop = {
+                array = local_possible_operations_id_token
+                index = CWIC_espionage_catalog_index
+                if = {
+                    limit = { check_variable = { local_possible_operations_id_token^CWIC_espionage_catalog_index = slot_one_mission_token } }
+                    set_variable = { selected_operation_index_mission_type = local_possible_operations_operation_type^CWIC_espionage_catalog_index }
+                }
+            }
+            if = {
+                limit = { CWIC_espionage_selected_operation_supported_trigger = yes }
+                CWIC_espionage_calculate_selected_operation = yes
+                CWIC_espionage_snapshot_operation = yes
+                set_variable = { slot_one_operation_active = 1 }
+                CWIC_espionage_store_slot_1 = yes
+            }
+            else = {
+                set_variable = { slot_one_operation_active = 0 }
+                set_variable = { paramilitary_squad_id_status^selected_squad_slot_1 = 1 }
+                remove_from_array = { current_operation_list = slot_one_mission_token }
+                remove_mission = Espionage_Operation_Slot_1
+            }
+            set_variable = { current_page = CWIC_espionage_saved_page }
+            set_variable = { selected_operation_index_id_token = CWIC_espionage_saved_index_id_token }
+            set_variable = { selected_operation_index_mission_type = CWIC_espionage_saved_index_mission_type }
+            set_variable = { selected_operation_index_risk = CWIC_espionage_saved_index_risk }
+            set_variable = { selected_operation_index_cost = CWIC_espionage_saved_index_cost }
+            set_variable = { selected_operation_cost_millions = CWIC_espionage_saved_cost_millions }
+            set_variable = { selected_operation_index_mission_duration = CWIC_espionage_saved_index_mission_duration }
+            set_variable = { selected_operation_base_cost = CWIC_espionage_saved_base_cost }
+            set_variable = { selected_operation_base_duration = CWIC_espionage_saved_base_duration }
         }
-        set_variable = { current_page = CWIC_espionage_saved_page }
-        set_variable = { selected_operation_index_id_token = CWIC_espionage_saved_index_id_token }
-        set_variable = { selected_operation_index_mission_type = CWIC_espionage_saved_index_mission_type }
-        set_variable = { selected_operation_index_risk = CWIC_espionage_saved_index_risk }
-        set_variable = { selected_operation_index_cost = CWIC_espionage_saved_index_cost }
-        set_variable = { selected_operation_index_mission_duration = CWIC_espionage_saved_index_mission_duration }
-        set_variable = { selected_operation_base_cost = CWIC_espionage_saved_base_cost }
-        set_variable = { selected_operation_base_duration = CWIC_espionage_saved_base_duration }
+        CWIC_espionage_mark_gui_dirty = yes
+    }
+    # Release any slot whose snapshot flag is stuck active without a live mission.
+    if = {
+        limit = {
+            check_variable = { esp_s1_active = 1 }
+            NOT = { has_active_mission = Espionage_Operation_Slot_1 }
+        }
+        set_variable = { esp_s1_active = 0 }
+        set_variable = { paramilitary_squad_id_status^esp_s1_selected_squad_slot_1 = 1 }
+        remove_from_array = { current_operation_list = esp_s1_slot_one_mission_token }
+        CWIC_espionage_mark_gui_dirty = yes
+    }
+    if = {
+        limit = {
+            check_variable = { esp_s2_active = 1 }
+            NOT = { has_active_mission = Espionage_Operation_Slot_2 }
+        }
+        set_variable = { esp_s2_active = 0 }
+        set_variable = { paramilitary_squad_id_status^esp_s2_selected_squad_slot_1 = 1 }
+        remove_from_array = { current_operation_list = esp_s2_slot_one_mission_token }
+        CWIC_espionage_mark_gui_dirty = yes
+    }
+    if = {
+        limit = {
+            check_variable = { esp_s3_active = 1 }
+            NOT = { has_active_mission = Espionage_Operation_Slot_3 }
+        }
+        set_variable = { esp_s3_active = 0 }
+        set_variable = { paramilitary_squad_id_status^esp_s3_selected_squad_slot_1 = 1 }
+        remove_from_array = { current_operation_list = esp_s3_slot_one_mission_token }
+        CWIC_espionage_mark_gui_dirty = yes
+    }
+    # Recompute current_operations from the actual active slot missions (never clobber Slots 2/3).
+    set_temp_variable = { CWIC_esp_reconcile_ops = 0 }
+    if = { limit = { has_active_mission = Espionage_Operation_Slot_1 } add_to_temp_variable = { CWIC_esp_reconcile_ops = 1 } }
+    if = { limit = { has_active_mission = Espionage_Operation_Slot_2 } add_to_temp_variable = { CWIC_esp_reconcile_ops = 1 } }
+    if = { limit = { has_active_mission = Espionage_Operation_Slot_3 } add_to_temp_variable = { CWIC_esp_reconcile_ops = 1 } }
+    if = {
+        limit = { NOT = { check_variable = { current_operations = CWIC_esp_reconcile_ops } } }
+        set_variable = { current_operations = CWIC_esp_reconcile_ops }
         CWIC_espionage_mark_gui_dirty = yes
     }
 }

@@ -1,0 +1,184 @@
+add_namespace = cwic_psych_debug
+
+# Console-only helpers for looking at the MKUltra and Warsaw Pact windows. Nothing
+# in the mod fires these events. They overwrite program state, so use them on a
+# throwaway game.
+#
+#   As the United States:
+#     event cwic_psych_debug.1     records room open, every new card revealed, sample values
+#     event cwic_psych_debug.2     open the Litigation Docket (card 19)
+#     event cwic_psych_debug.3     open the Tripartite File (card 20)
+#     event cwic_psych_debug.4     open the Personnel File (card 21)
+#     event cwic_psych_debug.5     close the records room
+#   As the Soviet Union (console: tag SOV):
+#     event cwic_psych_debug.10    Warsaw Pact window open, sample values
+#     event cwic_psych_debug.11    open the Czechoslovak file (card 2)
+#     event cwic_psych_debug.12    open the Western Threat Assessment (card 8)
+#     event cwic_psych_debug.15    close the Warsaw Pact window
+
+country_event = {
+	id = cwic_psych_debug.1
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { tag = USA }
+			USA_mkultra_initialize = yes
+			set_variable = { USA_mkultra_progress = 62 }
+			set_variable = { USA_mkultra_exposure = 48 }
+			set_variable = { USA_mkultra_harm = 44 }
+
+			# card 16, the Olson file
+			set_country_flag = USA_mkultra_olson_incident_recorded
+			set_country_flag = USA_mkultra_olson_compensated
+
+			# card 19, the Litigation Docket
+			set_country_flag = USA_mkultra_litigation_docket_opened
+			set_country_flag = USA_mkultra_orlikow_contested
+			set_country_flag = USA_mkultra_orlikow_settled
+			set_country_flag = USA_mkultra_notification_limited
+			set_country_flag = USA_mkultra_stanley_no_remedy
+			set_country_flag = USA_mkultra_sims_withheld
+			set_variable = { USA_mkultra_litigation_contested = 3 }
+			set_variable = { USA_mkultra_litigation_settled = 2 }
+			set_variable = { USA_mkultra_foia_reach = 2 }
+
+			# card 20, the Tripartite File
+			set_country_flag = USA_mkultra_tripartite_file_opened
+			set_country_flag = USA_mkultra_tripartite_montreal_attended
+			set_country_flag = USA_mkultra_tripartite_hebb_visits
+			set_country_flag = USA_mkultra_tripartite_mcgill_contact_kept
+			set_country_flag = USA_mkultra_tripartite_porton_supplied
+			set_global_flag = cwic_tripartite_porton_trials_run
+			set_global_flag = cwic_tripartite_cooper_accepted
+			USA_mkultra_tripartite_reconcile = yes
+
+			# card 21, the Personnel File
+			set_country_flag = USA_mkultra_careers_630_fired
+			set_country_flag = USA_mkultra_paper_trail
+			set_country_flag = USA_mkultra_gottlieb_served
+			set_country_flag = USA_mkultra_helms_served
+			set_country_flag = USA_mkultra_lumumba_kit_sent
+			set_variable = { USA_mkultra_gottlieb_liability = 7 }
+			set_variable = { USA_mkultra_helms_liability = 5 }
+			set_variable = { USA_mkultra_gottlieb_months = 242 }
+
+			USA_mkultra_open_dashboard_effect = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_psych_debug.2
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { tag = USA has_country_flag = USA_mkultra_initialized }
+			set_variable = { USA_mkultra_dashboard_open = 1 }
+			set_variable = { USA_mkultra_selected_record = 19 }
+			set_variable = { USA_mkultra_record_file_open = 1 }
+			USA_mkultra_gui_reconcile = yes
+			USA_mkultra_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_psych_debug.3
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { tag = USA has_country_flag = USA_mkultra_initialized }
+			set_variable = { USA_mkultra_dashboard_open = 1 }
+			set_variable = { USA_mkultra_selected_record = 20 }
+			set_variable = { USA_mkultra_record_file_open = 1 }
+			USA_mkultra_gui_reconcile = yes
+			USA_mkultra_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_psych_debug.4
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { tag = USA has_country_flag = USA_mkultra_initialized }
+			set_variable = { USA_mkultra_dashboard_open = 1 }
+			set_variable = { USA_mkultra_selected_record = 21 }
+			set_variable = { USA_mkultra_record_file_open = 1 }
+			USA_mkultra_gui_reconcile = yes
+			USA_mkultra_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_psych_debug.5
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		USA_mkultra_close_dashboard_effect = yes
+	}
+}
+
+country_event = {
+	id = cwic_psych_debug.10
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { original_tag = SOV }
+			WP_psych_global_initialize = yes
+			set_variable = { global.WP_psych_directorate_state = 2 }
+			set_variable = { global.WP_psych_record = 46 }
+			set_variable = { global.WP_psych_scrutiny = 22 }
+			set_variable = { global.WP_psych_coordination = 55 }
+			set_country_flag = WP_psych_directorate_participant
+			set_country_flag = WP_psych_archive_access
+			WP_psych_open_dashboard_effect = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_psych_debug.11
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { WP_psych_has_archive_access_trigger = yes }
+			set_variable = { WP_psych_dashboard_open = 1 }
+			set_variable = { WP_psych_selected_record = 2 }
+			set_variable = { WP_psych_record_file_open = 1 }
+			WP_psych_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_psych_debug.12
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { WP_psych_has_archive_access_trigger = yes }
+			set_variable = { WP_psych_dashboard_open = 1 }
+			set_variable = { WP_psych_selected_record = 8 }
+			set_variable = { WP_psych_record_file_open = 1 }
+			WP_psych_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_psych_debug.15
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		WP_psych_close_dashboard_effect = yes
+	}
+}

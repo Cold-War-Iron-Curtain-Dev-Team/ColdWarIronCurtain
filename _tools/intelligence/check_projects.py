@@ -1,5 +1,7 @@
-"""Stage 9a checks: Cuban Regime Change (tokens 100-116) and Pacifying Western
-Ukraine (500-506).
+"""Project campaign checks: Cuban Regime Change (100-116), Western Ukraine
+(500-506), Baltics / Forest Brothers (510-516), CIA Tibetan Program (20000-20009),
+Operation Valuable / Albania (20050-20054, 20056-20061), and Operation Gladio
+(351-3518).
 
 Run from the repository root:
     python -I "_tools/intelligence/check_projects.py"
@@ -34,9 +36,11 @@ DEFS = load(PROJECTS,
             'common/scripted_triggers/CWIC_Espionage_projects_triggers.txt',
             'common/scripted_triggers/CWIC_Espionage_lifecycle_triggers.txt')
 
-SCOPE = re.compile(r'^(?:[A-Z]{3}|ROOT|THIS|PREV|FROM|var:.+|every_owned_state)$')
-VAR_OPS = ('set_variable', 'set_temp_variable', 'add_to_variable', 'subtract_from_variable',
-           'multiply_variable', 'divide_variable')
+SCOPE = re.compile(r'^(?:[A-Z]{3}|ROOT|THIS|PREV|FROM|var:.+|every_owned_state|every_core_state)$')
+VAR_OPS = ('set_variable', 'set_temp_variable', 'add_to_variable', 'add_to_temp_variable',
+           'subtract_from_variable', 'subtract_from_temp_variable',
+           'multiply_variable', 'multiply_temp_variable',
+           'divide_variable', 'divide_temp_variable')
 
 
 class Game:
@@ -49,6 +53,7 @@ class Game:
         self.flags = set()
         self.global_flags = set()
         self.engine_effects = []      # (scope chain, effect name)
+        self.events = []              # (effect name, event id)
         self.calls = []
         self.random = 0.5
         self.cuba_communist = True
@@ -120,9 +125,13 @@ class Game:
             return self.value(item) in self.arrays.get(self.strip(array), [])
         if key == 'has_government':
             return self.cuba_communist
-        if key in ('exists', 'has_resistance', 'has_active_resistance', 'has_state_flag', 'state',
+        if key == 'exists':
+            return value == 'yes'
+        if key in ('is_in_faction_with', 'is_subject_of'):
+            return False
+        if key in ('has_resistance', 'has_active_resistance', 'has_state_flag', 'state',
                    'is_core_of', 'always'):
-            return True
+            return value == 'yes' if value in ('yes', 'no') else True
         if SCOPE.match(key):
             return self.test(value)
         if key in DEFS:
@@ -151,10 +160,14 @@ class Game:
             if key in VAR_OPS:
                 for target, _, source in value:
                     a, b = self.value(target), self.value(source)
-                    self.assign(target, {'set_variable': b, 'set_temp_variable': b,
-                                         'add_to_variable': a + b, 'subtract_from_variable': a - b,
-                                         'multiply_variable': a * b,
-                                         'divide_variable': a / b if b else 0}[key])
+                    self.assign(target, {
+                        'set_variable': b, 'set_temp_variable': b,
+                        'add_to_variable': a + b, 'add_to_temp_variable': a + b,
+                        'subtract_from_variable': a - b, 'subtract_from_temp_variable': a - b,
+                        'multiply_variable': a * b, 'multiply_temp_variable': a * b,
+                        'divide_variable': a / b if b else 0,
+                        'divide_temp_variable': a / b if b else 0,
+                    }[key])
             elif key == 'clamp_variable':
                 data = {k: v for k, _, v in value}
                 self.assign(data['var'], min(self.value(data['max']),
@@ -171,12 +184,37 @@ class Game:
             elif key == 'add_to_array':
                 for array, _, source in value:
                     self.arrays.setdefault(self.strip(array), []).append(self.value(source))
+            elif key == 'remove_from_array':
+                data = {k: v for k, _, v in value}
+                if 'array' in data and 'index' in data:
+                    items = self.arrays.setdefault(self.strip(data['array']), [])
+                    idx = int(self.value(data['index']))
+                    if 0 <= idx < len(items):
+                        items.pop(idx)
+                elif 'array' in data and 'value' in data:
+                    items = self.arrays.setdefault(self.strip(data['array']), [])
+                    item = self.value(data['value'])
+                    if item in items:
+                        items.remove(item)
+                else:
+                    for array, _, source in value:
+                        items = self.arrays.setdefault(self.strip(array), [])
+                        item = self.value(source)
+                        if item in items:
+                            items.remove(item)
             elif key == 'for_each_loop':
                 data = {k: v for k, _, v in value}
-                body = [x for x in value if x[0] not in ('array', 'index')]
-                for index in range(len(self.arrays.get(self.strip(data['array']), []))):
+                body = [x for x in value if x[0] not in ('array', 'index', 'value')]
+                items = self.arrays.get(self.strip(data['array']), [])
+                for index, elem in enumerate(items):
                     self.vars[data.get('index', 'i')] = index
+                    if 'value' in data:
+                        self.vars[data['value']] = elem
                     self.execute(body, scope)
+            elif key in ('news_event', 'country_event'):
+                ev_id = value if isinstance(value, str) else {k: v for k, _, v in value}.get('id')
+                self.events.append((key, ev_id))
+                self.engine_effects.append((scope, key))
             elif key == 'set_country_flag':
                 if scope:
                     self.engine_effects.append((scope, key))
@@ -232,8 +270,9 @@ def names_in(body, effects, triggers, in_trigger=False):
         elif key not in DEFS:
             (triggers if here else effects).add(key)
         if isinstance(value, list) and key not in VAR_OPS + ('check_variable', 'clamp_variable',
-                'add_to_array', 'resize_array', 'add_opinion_modifier', 'add_dynamic_modifier',
-                'add_equipment_to_stockpile', 'set_politics', 'start_civil_war', 'set_country_flag',
+                'add_to_array', 'remove_from_array', 'resize_array', 'add_opinion_modifier',
+                'add_dynamic_modifier', 'add_equipment_to_stockpile', 'add_popularity',
+                'damage_building', 'set_politics', 'start_civil_war', 'set_country_flag',
                 'is_in_array', 'for_each_loop'):
             names_in(value, effects, triggers, here)
 
@@ -255,8 +294,11 @@ class ProjectContracts(unittest.TestCase):
 
     def test_every_offered_token_can_launch_and_has_an_outcome(self):
         text = (MOD / PROJECTS).read_text(encoding='utf-8-sig')
-        offered = {int(x) for x in re.findall(r'_id_tokens = (\d+)', text)}
-        self.assertEqual(offered, set(range(100, 117)) | set(range(500, 507)))
+        offered = {int(x) for x in re.findall(r'(?:_id_tokens|local_possible_operations_id_token) = (\d+)', text)}
+        expected = (set(range(100, 117)) | set(range(500, 507)) | set(range(510, 517))
+                    | set(range(20000, 20010))
+                    | {20050, 20051, 20052, 20053, 20054, 20056, 20057, 20058, 20059, 20060, 20061})
+        self.assertEqual(offered, expected)
         for token in sorted(offered):
             with self.subTest(token=token):
                 g = Game('USA')
@@ -265,7 +307,7 @@ class ProjectContracts(unittest.TestCase):
                 self.assertTrue(g.test(DEFS['CWIC_espionage_selected_operation_supported_trigger']))
                 if token != 100:
                     for success in (True, False):
-                        g = Game('USA' if token < 500 else 'SOV')
+                        g = Game('USA' if token < 500 or token >= 20000 else 'SOV')
                         g.random = 0.0 if success else 0.99     # 116 rolls its own odds
                         g.resolve(token, success)
                         self.assertIn('slot_1_operation_success_shared_effect' if success
@@ -381,6 +423,120 @@ class ProjectContracts(unittest.TestCase):
         self.assertIn('CWIC_esp_uia_pacified', g.flags)
         g.resolve(501)
         self.assertNotIn(501, g.visible_tokens())      # raids pause after one
+
+    def test_baltics_chain_ends_the_project(self):
+        g = Game('SOV')
+        g.flags.add('fbk_target')
+        g.arrays['black_ops_project_list'] = [100, 500, 501]
+        g.open_project('CWIC_espionage_build_fbk_operations', 'fbk_', 'show_fbk')
+        self.assertEqual(sorted(set(g.arrays['fbk_operation_id_tokens'])), list(range(510, 517)))
+        self.assertEqual(set(g.arrays['fbk_operation_target']), {g.value('ROOT.id')})
+        visible = g.visible_tokens()
+        self.assertIn(513, visible)
+        self.assertNotIn(514, visible)
+        self.assertNotIn(515, visible)
+        g.resolve(513)
+        self.assertTrue({514, 515} <= set(g.visible_tokens()))
+        for token in (510, 514, 515):
+            self.assertNotIn('CWIC_esp_fbk_pacified', g.flags)
+            g.resolve(token)
+        self.assertIn('CWIC_esp_fbk_pacified', g.flags)
+        self.assertNotIn('fbk_target', g.flags)
+        self.assertNotIn(501, g.arrays['black_ops_project_list'])
+        g.resolve(511)
+        self.assertNotIn(511, g.visible_tokens())
+
+    def test_tibet_chain_reaches_uprising(self):
+        g = Game('USA')
+        g.arrays['black_ops_project_list'] = [100, 20000]
+        g.run('CWIC_espionage_build_tibet_operations')
+        g.vars['show_tibet'] = 1
+        self.assertEqual(g.visible_tokens(), [20000])
+        g.resolve(20000)
+        self.assertEqual(set(g.visible_tokens()), {20001, 20002, 20006, 20007})
+        g.resolve(20001)
+        self.assertIn(20005, g.visible_tokens())
+        self.assertNotIn(20009, g.visible_tokens())
+        g.resolve(20002)
+        self.assertIn(20003, g.visible_tokens())
+        g.resolve(20003)
+        self.assertIn(20004, g.visible_tokens())
+        g.resolve(20004)
+        self.assertTrue({20008, 20009} <= set(g.visible_tokens()))
+        g.resolve(20007)
+        self.assertIn('dalai_lama_in_exile', g.global_flags)
+        g.resolve(20009)
+        self.assertIn('CIA_Tibet_Uprising_Done', g.flags)
+        self.assertIn('cia_tibet_uprising_succeeded', g.global_flags)
+        self.assertNotIn(20000, g.arrays['black_ops_project_list'])
+        self.assertNotIn(20009, g.visible_tokens())
+
+    def test_valuable_chain_branching_and_uprising(self):
+        for branch_token, other_token, flag in (
+            (20056, 20057, 'Op_Valuable_Faction_Monarchist'),
+            (20057, 20056, 'Op_Valuable_Faction_Republican'),
+        ):
+            with self.subTest(branch=branch_token):
+                g = Game('USA')
+                g.arrays['black_ops_project_list'] = [100, 20050]
+                g.run('CWIC_espionage_build_valuable_operations')
+                g.vars['show_albania'] = 1
+                self.assertEqual(g.visible_tokens(), [20050])
+                g.resolve(20050)
+                self.assertEqual(set(g.visible_tokens()), {20051, 20052, 20053})
+                g.resolve(20051)
+                g.resolve(20052)
+                g.resolve(20053)
+                self.assertTrue({20054, 20058, 20059} <= set(g.visible_tokens()))
+                self.assertNotIn(20056, g.visible_tokens())
+                g.resolve(20054)
+                self.assertTrue({20056, 20057, 20060} <= set(g.visible_tokens()))
+                self.assertNotIn(20061, g.visible_tokens())
+                g.resolve(branch_token)
+                self.assertIn(flag, g.flags)
+                self.assertNotIn(other_token, g.visible_tokens())
+                self.assertIn(20061, g.visible_tokens())
+                g.resolve(20061)
+                self.assertIn('Op_Valuable_Uprising_Done', g.flags)
+                self.assertIn('op_valuable_uprising_succeeded', g.global_flags)
+                self.assertNotIn(20050, g.arrays['black_ops_project_list'])
+                self.assertNotIn(20061, g.visible_tokens())
+
+    def test_gladio_alignment_index_and_coup_3518(self):
+        startup = (MOD / 'common/on_actions/on_startup_defines.txt').read_text(encoding='utf-8-sig')
+        members = re.findall(r'add_to_array\s*=\s*\{\s*GLADIO_MEMBER\s*=\s*(\w+\.id)\s*\}', startup)
+        self.assertEqual(len(members), 15)
+        self.assertEqual(members[9], 'LUX.id')
+        for arr in ('GLADIO_INFILITRATION_STRENGTH', 'GLADIO_STAY_BEHIND_STRENGTH'):
+            entries = re.findall(rf'add_to_array\s*=\s*\{{\s*{arr}\s*=', startup)
+            self.assertEqual(len(entries), 15, arr)
+        # Index resolver finds LUX (index 9) from history_target.
+        g = Game('USA')
+        g.arrays['GLADIO_MEMBER'] = list(range(10, 25))
+        g.vars['history_target'] = 19
+        g.run('CWIC_espionage_resolve_gladio_index')
+        self.assertEqual(g.vars['GLADIO_MEMBER_POSITION_HISTORY'], 9)
+        # Token 3518 is supported.
+        g.vars.update(selected_operation_index_id_token=3518,
+                      selected_operation_index_mission_type=8, selected_operation_index_risk=6)
+        self.assertTrue(g.test(DEFS['CWIC_espionage_selected_operation_supported_trigger']))
+        # Italian coups fire Italy_Gladio_Coup.1 / .2; non-ITA sets Gladio_Coup_Succeeded cleanly.
+        for tag, leader, expected_event in (
+            ('ITA', 1, 'Italy_Gladio_Coup.1'),
+            ('ITA', 2, 'Italy_Gladio_Coup.2'),
+            ('FRA', 1, None),
+        ):
+            with self.subTest(tag=tag, leader=leader):
+                target = Game(tag)
+                target.vars['Coup_Leader_Selection'] = leader
+                target.flags.add('Gladio_Coup_Preperations_Done')
+                target.run('run_gladio_coup_script_effect')
+                self.assertIn('Gladio_Coup_Succeeded', target.flags)
+                self.assertNotIn('Gladio_Coup_Preperations_Done', target.flags)
+                if expected_event:
+                    self.assertIn(('news_event', expected_event), target.events)
+                else:
+                    self.assertEqual(target.events, [])
 
 
 if __name__ == '__main__':

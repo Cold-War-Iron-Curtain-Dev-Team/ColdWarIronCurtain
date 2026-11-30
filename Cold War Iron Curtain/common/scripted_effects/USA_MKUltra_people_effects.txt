@@ -66,6 +66,18 @@ USA_mkultra_people_maintain = {
 		remove_ideas = USA_mkultra_tss_gottlieb
 		set_country_flag = USA_mkultra_gottlieb_served
 	}
+	# The same man after his promotion (USA_MKUltra_careers_ideas.txt).
+	if = {
+		limit = {
+			has_idea = USA_mkultra_tsd_gottlieb
+			OR = {
+				NOT = { USA_mkultra_gottlieb_window_trigger = yes }
+				NOT = { USA_mkultra_charter_active_trigger = yes }
+			}
+		}
+		remove_ideas = USA_mkultra_tsd_gottlieb
+		set_country_flag = USA_mkultra_gottlieb_served
+	}
 }
 
 # CIA charter closure: the TSS program chief goes with it.
@@ -82,6 +94,17 @@ USA_mkultra_people_settle = {
 ###########################################################################
 
 USA_mkultra_people_incidents = {
+	# A charter that begins after 1954 inherits the death as it was recorded
+	# at the time: an accident. No event, no cost; 1975 still follows.
+	if = {
+		limit = {
+			date > 1954.12.31
+			USA_mkultra_charter_active_trigger = yes
+			NOT = { has_country_flag = USA_mkultra_olson_incident_recorded }
+		}
+		set_country_flag = USA_mkultra_olson_incident_recorded
+		set_country_flag = USA_mkultra_olson_concealed
+	}
 	if = {
 		limit = { USA_mkultra_olson_incident_due_trigger = yes }
 		set_country_flag = USA_mkultra_olson_incident_recorded
@@ -140,7 +163,10 @@ USA_mkultra_resolve_rockefeller_olson_contest = {
 # Event 320 option a: overruling a Director who has already ordered the burn.
 USA_mkultra_helms_overrule_cost = {
 	if = {
-		limit = { USA_mkultra_helms_in_office_trigger = yes }
+		limit = {
+			USA_mkultra_helms_in_office_trigger = yes
+			NOT = { has_country_flag = USA_mkultra_paper_trail }
+		}
 		custom_effect_tooltip = USA_mkultra_helms_overrule_tt
 		add_political_power = -10
 	}

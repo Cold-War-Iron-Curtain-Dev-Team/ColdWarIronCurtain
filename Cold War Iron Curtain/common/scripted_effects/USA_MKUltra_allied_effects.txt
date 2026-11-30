@@ -1,0 +1,489 @@
+# Allied programs (card 20, "The Tripartite File").
+#
+# State on the USA:
+#   USA_mkultra_tripartite_file_opened   flag; reveals card 20
+#   USA_mkultra_tripartite_ties          0-6, recomputed from flags on every
+#       reconcile: Montreal attended, visitors sent to McGill, McGill contact
+#       kept, Subproject 68 paid, Subproject 68 renewed, Porton supplied.
+#       Higher ties make the 1988 settlement dearer (litigation, event 830).
+#   USA_mkultra_tripartite_*             one flag per choice (see the resolves)
+# Shared state (global flags, prefix cwic_tripartite_):
+#   montreal_held, x38_funded, x38_open, x38_declined, x38_cancelled, x38_kept,
+#   porton_trials_run, cooper_accepted, cooper_rejected, can_order_made,
+#   can_order_declined, eng_answer_partial, eng_answer_full, and N_fired /
+#   N_resolved for the Canadian and British events.
+#
+# The Allan Memorial Institute grant is NOT handled here: it is Subproject 68
+# (card 14). This layer only reads its flags.
+# The base rule holds: nothing here moves Research Record or dossier progress.
+
+###########################################################################
+# Plumbing
+###########################################################################
+
+USA_mkultra_tripartite_after_change = {
+	USA_mkultra_tripartite_reconcile = yes
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+# Idempotent. Called from the reconcile hook, the pulse and every resolve.
+USA_mkultra_tripartite_reconcile = {
+	set_variable = { USA_mkultra_tripartite_ties = 0 }
+	if = {
+		limit = { has_country_flag = USA_mkultra_tripartite_montreal_attended }
+		add_to_variable = { USA_mkultra_tripartite_ties = 1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_tripartite_hebb_visits }
+		add_to_variable = { USA_mkultra_tripartite_ties = 1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_tripartite_mcgill_contact_kept }
+		add_to_variable = { USA_mkultra_tripartite_ties = 1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_subproject68_paid }
+		add_to_variable = { USA_mkultra_tripartite_ties = 1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_subproject68_renewed }
+		add_to_variable = { USA_mkultra_tripartite_ties = 1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_tripartite_porton_supplied }
+		add_to_variable = { USA_mkultra_tripartite_ties = 1 }
+	}
+	if = {
+		limit = {
+			NOT = { has_country_flag = USA_mkultra_tripartite_file_opened }
+			OR = {
+				has_country_flag = USA_mkultra_tripartite_710_fired
+				has_country_flag = USA_mkultra_tripartite_718_fired
+				has_country_flag = USA_mkultra_subproject68_paid
+			}
+		}
+		set_country_flag = USA_mkultra_tripartite_file_opened
+		USA_mkultra_gui_reconcile = yes
+	}
+}
+
+# A game that starts the program late missed these windows. Record what
+# happened historically, without events, costs or gains.
+# INTERIM: events 710, 712, 714 and cwic_tripartite .1 and .2 are not in the
+# events files yet (their text waits on the Cooper opinion), so their five
+# blocks below act at the start of each window. When the events come back
+# (refs/recovery/release-m5-all-eleven-events), restore the end-of-window dates
+# and the firing branches in USA_mkultra_tripartite_incidents.
+USA_mkultra_tripartite_catch_up = {
+	if = {
+		limit = {
+			date > 1951.5.31
+			NOT = { has_country_flag = USA_mkultra_tripartite_710_fired }
+		}
+		set_country_flag = USA_mkultra_tripartite_710_fired
+		set_country_flag = USA_mkultra_tripartite_montreal_attended
+		set_global_flag = cwic_tripartite_montreal_held
+	}
+	if = {
+		limit = {
+			date > 1951.8.31
+			has_global_flag = cwic_tripartite_montreal_held
+			NOT = { has_global_flag = cwic_tripartite_1_fired }
+		}
+		set_global_flag = cwic_tripartite_1_fired
+		set_global_flag = cwic_tripartite_1_resolved
+		set_global_flag = cwic_tripartite_x38_funded
+	}
+	if = {
+		limit = {
+			date > 1952.12.31
+			has_country_flag = USA_mkultra_tripartite_montreal_attended
+			has_global_flag = cwic_tripartite_x38_funded
+			NOT = { has_country_flag = USA_mkultra_tripartite_712_fired }
+		}
+		set_country_flag = USA_mkultra_tripartite_712_fired
+		set_country_flag = USA_mkultra_tripartite_hebb_visits
+	}
+	if = {
+		limit = {
+			date > 1954.12.31
+			NOT = { has_global_flag = cwic_tripartite_10_fired }
+		}
+		set_global_flag = cwic_tripartite_10_fired
+		set_global_flag = cwic_tripartite_10_resolved
+		set_global_flag = cwic_tripartite_porton_trials_run
+	}
+	if = {
+		limit = {
+			date > 1954.1.10
+			has_global_flag = cwic_tripartite_x38_funded
+			NOT = { has_global_flag = cwic_tripartite_x38_open }
+			NOT = { has_global_flag = cwic_tripartite_2_fired }
+		}
+		set_global_flag = cwic_tripartite_2_fired
+		set_global_flag = cwic_tripartite_2_resolved
+		set_global_flag = cwic_tripartite_x38_cancelled
+	}
+	if = {
+		limit = {
+			date > 1954.8.31
+			has_country_flag = USA_mkultra_tripartite_montreal_attended
+			has_global_flag = cwic_tripartite_x38_cancelled
+			NOT = { has_country_flag = USA_mkultra_tripartite_714_fired }
+		}
+		set_country_flag = USA_mkultra_tripartite_714_fired
+		set_country_flag = USA_mkultra_tripartite_mcgill_contact_kept
+	}
+	if = {
+		limit = {
+			date > 1966.12.31
+			NOT = { has_country_flag = USA_mkultra_tripartite_718_fired }
+		}
+		set_country_flag = USA_mkultra_tripartite_718_fired
+		set_country_flag = USA_mkultra_tripartite_porton_supplied
+	}
+	if = {
+		limit = {
+			date > 1986.12.31
+			NOT = { has_global_flag = cwic_tripartite_3_fired }
+		}
+		set_global_flag = cwic_tripartite_3_fired
+		set_global_flag = cwic_tripartite_3_resolved
+		set_global_flag = cwic_tripartite_cooper_accepted
+	}
+	if = {
+		limit = {
+			date > 1993.12.31
+			NOT = { has_global_flag = cwic_tripartite_4_fired }
+		}
+		set_global_flag = cwic_tripartite_4_fired
+		set_global_flag = cwic_tripartite_4_resolved
+		set_global_flag = cwic_tripartite_can_order_made
+	}
+}
+
+# USA scope, monthly. USA events one a month at most; the Canadian and British
+# events go to their own countries a day later.
+USA_mkultra_tripartite_incidents = {
+	if = {
+		limit = { USA_mkultra_tripartite_718_due_trigger = yes }
+		set_country_flag = USA_mkultra_tripartite_718_fired
+		country_event = { id = cwic_mkultra.718 }
+	}
+	if = {
+		limit = { USA_mkultra_tripartite_can_3_due_trigger = yes }
+		set_global_flag = cwic_tripartite_3_fired
+		CAN = { country_event = { id = cwic_tripartite.3 days = 1 } }
+	}
+	if = {
+		limit = { USA_mkultra_tripartite_can_4_due_trigger = yes }
+		set_global_flag = cwic_tripartite_4_fired
+		CAN = { country_event = { id = cwic_tripartite.4 days = 1 } }
+	}
+	if = {
+		limit = { USA_mkultra_tripartite_eng_10_due_trigger = yes }
+		set_global_flag = cwic_tripartite_10_fired
+		ENG = { country_event = { id = cwic_tripartite.10 days = 1 } }
+	}
+	if = {
+		limit = { USA_mkultra_tripartite_eng_11_due_trigger = yes }
+		set_global_flag = cwic_tripartite_11_fired
+		ENG = { country_event = { id = cwic_tripartite.11 days = 1 } }
+	}
+}
+
+USA_mkultra_tripartite_monthly = {
+	USA_mkultra_tripartite_catch_up = yes
+	USA_mkultra_tripartite_incidents = yes
+	USA_mkultra_tripartite_reconcile = yes
+}
+
+###########################################################################
+# USA events
+###########################################################################
+
+# 710: the meeting is held whether or not Washington is in the room.
+USA_mkultra_resolve_710_attend = {
+	set_country_flag = USA_mkultra_tripartite_montreal_attended
+	set_global_flag = cwic_tripartite_montreal_held
+	add_political_power = 5
+	if = {
+		limit = { country_exists = CAN }
+		CAN = { add_opinion_modifier = { target = ROOT modifier = USA_mkultra_tripartite_liaison } }
+	}
+	if = {
+		limit = { country_exists = ENG }
+		ENG = { add_opinion_modifier = { target = ROOT modifier = USA_mkultra_tripartite_liaison } }
+	}
+	USA_mkultra_tripartite_after_change = yes
+}
+
+USA_mkultra_resolve_710_stay_away = {
+	set_country_flag = USA_mkultra_tripartite_montreal_declined
+	set_global_flag = cwic_tripartite_montreal_held
+	USA_mkultra_tripartite_after_change = yes
+}
+
+USA_mkultra_resolve_712_visitors = {
+	set_country_flag = USA_mkultra_tripartite_hebb_visits
+	add_political_power = 10
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_tripartite_after_change = yes
+}
+
+USA_mkultra_resolve_712_arm_length = {
+	set_country_flag = USA_mkultra_tripartite_hebb_arm_length
+	add_political_power = 5
+	USA_mkultra_tripartite_after_change = yes
+}
+
+USA_mkultra_resolve_714_keep_contact = {
+	set_country_flag = USA_mkultra_tripartite_mcgill_contact_kept
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_tripartite_after_change = yes
+}
+
+USA_mkultra_resolve_714_lapse = {
+	set_country_flag = USA_mkultra_tripartite_mcgill_lapsed
+	add_to_variable = { USA_mkultra_exposure = -1 }
+	USA_mkultra_tripartite_after_change = yes
+}
+
+USA_mkultra_resolve_718_ship = {
+	set_country_flag = USA_mkultra_tripartite_porton_supplied
+	add_to_variable = { USA_mkultra_harm = 1 }
+	if = {
+		limit = { country_exists = ENG }
+		ENG = { add_opinion_modifier = { target = ROOT modifier = USA_mkultra_tripartite_liaison } }
+	}
+	USA_mkultra_tripartite_after_change = yes
+}
+
+USA_mkultra_resolve_718_decline = {
+	set_country_flag = USA_mkultra_tripartite_porton_declined
+	if = {
+		limit = { country_exists = ENG }
+		ENG = { add_opinion_modifier = { target = ROOT modifier = USA_mkultra_tripartite_refused } }
+	}
+	USA_mkultra_tripartite_after_change = yes
+}
+
+# 722: Washington's answer to the Canadian opinion (cwic_tripartite.3).
+USA_mkultra_resolve_722_litigate_on = {
+	if = {
+		limit = { has_global_flag = cwic_tripartite_cooper_rejected }
+		add_to_variable = { USA_mkultra_exposure = 2 }
+		add_political_power = -5
+	}
+	else = {
+		add_to_variable = { USA_mkultra_exposure = -1 }
+	}
+	USA_mkultra_tripartite_after_change = yes
+}
+
+# Read by the litigation layer: event 830 then never fires.
+USA_mkultra_resolve_722_settle = {
+	set_country_flag = USA_mkultra_orlikow_settled_1986
+	add_political_power = -25
+	if = {
+		limit = { country_exists = CAN }
+		CAN = { add_opinion_modifier = { target = ROOT modifier = USA_mkultra_montreal_settled } }
+	}
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_tripartite_after_change = yes
+}
+
+###########################################################################
+# Canada (cwic_tripartite .1-.4). CAN scope.
+###########################################################################
+
+# Shared: something Canada did has reached the American file.
+CWIC_tripartite_touch_usa = {
+	if = {
+		limit = { country_exists = USA }
+		USA = {
+			if = {
+				limit = { USA_mkultra_tripartite_live_trigger = yes }
+				USA_mkultra_tripartite_after_change = yes
+			}
+		}
+	}
+}
+
+CWIC_tripartite_add_usa_exposure_1 = {
+	if = {
+		limit = { country_exists = USA }
+		USA = {
+			if = {
+				limit = { has_variable = USA_mkultra_exposure }
+				add_to_variable = { USA_mkultra_exposure = 1 }
+			}
+		}
+	}
+}
+
+CWIC_tripartite_resolve_1_secret = {
+	set_global_flag = cwic_tripartite_1_resolved
+	set_global_flag = cwic_tripartite_x38_funded
+	add_political_power = -10
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_1_open = {
+	set_global_flag = cwic_tripartite_1_resolved
+	set_global_flag = cwic_tripartite_x38_funded
+	set_global_flag = cwic_tripartite_x38_open
+	add_political_power = -10
+	CWIC_tripartite_add_usa_exposure_1 = yes
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_1_decline = {
+	set_global_flag = cwic_tripartite_1_resolved
+	set_global_flag = cwic_tripartite_x38_declined
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_2_cover_story = {
+	set_global_flag = cwic_tripartite_2_resolved
+	set_global_flag = cwic_tripartite_x38_cancelled
+	add_political_power = -5
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_2_candid = {
+	set_global_flag = cwic_tripartite_2_resolved
+	set_global_flag = cwic_tripartite_x38_cancelled
+	set_global_flag = cwic_tripartite_x38_explained
+	add_political_power = -15
+	CWIC_tripartite_add_usa_exposure_1 = yes
+	CWIC_tripartite_add_usa_exposure_1 = yes
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_2_keep = {
+	set_global_flag = cwic_tripartite_2_resolved
+	set_global_flag = cwic_tripartite_x38_kept
+	add_political_power = -10
+	add_stability = -0.01
+	CWIC_tripartite_touch_usa = yes
+}
+
+# The American answer follows a month later, if there is a grant to answer for.
+CWIC_tripartite_queue_722 = {
+	if = {
+		limit = { country_exists = USA }
+		USA = {
+			if = {
+				limit = {
+					USA_mkultra_tripartite_live_trigger = yes
+					has_country_flag = USA_mkultra_subproject68_paid
+					NOT = { has_country_flag = USA_mkultra_tripartite_722_fired }
+				}
+				set_country_flag = USA_mkultra_tripartite_722_fired
+				country_event = { id = cwic_mkultra.722 days = 30 }
+			}
+		}
+	}
+}
+
+CWIC_tripartite_resolve_3_accept = {
+	set_global_flag = cwic_tripartite_3_resolved
+	set_global_flag = cwic_tripartite_cooper_accepted
+	add_political_power = -15
+	CWIC_tripartite_queue_722 = yes
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_3_reject = {
+	set_global_flag = cwic_tripartite_3_resolved
+	set_global_flag = cwic_tripartite_cooper_rejected
+	add_political_power = -25
+	if = {
+		limit = { country_exists = USA }
+		add_opinion_modifier = { target = USA modifier = USA_mkultra_tripartite_embarrassed }
+	}
+	CWIC_tripartite_queue_722 = yes
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_4_order = {
+	set_global_flag = cwic_tripartite_4_resolved
+	set_global_flag = cwic_tripartite_can_order_made
+	add_political_power = -25
+	add_stability = 0.01
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_4_decline = {
+	set_global_flag = cwic_tripartite_4_resolved
+	set_global_flag = cwic_tripartite_can_order_declined
+	add_stability = -0.01
+	CWIC_tripartite_touch_usa = yes
+}
+
+###########################################################################
+# Britain (cwic_tripartite .10-.11). ENG scope.
+###########################################################################
+
+CWIC_tripartite_resolve_10_trials = {
+	set_global_flag = cwic_tripartite_10_resolved
+	set_global_flag = cwic_tripartite_porton_trials_run
+	add_political_power = 5
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_10_refuse = {
+	set_global_flag = cwic_tripartite_10_resolved
+	set_global_flag = cwic_tripartite_porton_trials_refused
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_11_partial = {
+	set_global_flag = cwic_tripartite_11_resolved
+	set_global_flag = cwic_tripartite_eng_answer_partial
+	add_political_power = -5
+	CWIC_tripartite_touch_usa = yes
+}
+
+CWIC_tripartite_resolve_11_full = {
+	set_global_flag = cwic_tripartite_11_resolved
+	set_global_flag = cwic_tripartite_eng_answer_full
+	add_political_power = -15
+	add_stability = 0.01
+	CWIC_tripartite_touch_usa = yes
+}
+
+###########################################################################
+# Hooks
+###########################################################################
+
+# 1980 start: the 1951-66 history as it happened; the 1986, 1992 and 1994
+# events stay live.
+USA_mkultra_tripartite_seed_late_start = {
+	set_country_flag = USA_mkultra_tripartite_file_opened
+	set_country_flag = USA_mkultra_tripartite_710_fired
+	set_country_flag = USA_mkultra_tripartite_712_fired
+	set_country_flag = USA_mkultra_tripartite_714_fired
+	set_country_flag = USA_mkultra_tripartite_718_fired
+	set_country_flag = USA_mkultra_tripartite_montreal_attended
+	set_country_flag = USA_mkultra_tripartite_hebb_visits
+	set_country_flag = USA_mkultra_tripartite_mcgill_contact_kept
+	set_country_flag = USA_mkultra_tripartite_porton_supplied
+	set_global_flag = cwic_tripartite_montreal_held
+	set_global_flag = cwic_tripartite_x38_funded
+	set_global_flag = cwic_tripartite_x38_cancelled
+	set_global_flag = cwic_tripartite_porton_trials_run
+	set_global_flag = cwic_tripartite_1_fired
+	set_global_flag = cwic_tripartite_1_resolved
+	set_global_flag = cwic_tripartite_2_fired
+	set_global_flag = cwic_tripartite_2_resolved
+	set_global_flag = cwic_tripartite_10_fired
+	set_global_flag = cwic_tripartite_10_resolved
+	USA_mkultra_tripartite_reconcile = yes
+}
+
+USA_mkultra_tripartite_final_ledger = {
+	USA_mkultra_tripartite_reconcile = yes
+}

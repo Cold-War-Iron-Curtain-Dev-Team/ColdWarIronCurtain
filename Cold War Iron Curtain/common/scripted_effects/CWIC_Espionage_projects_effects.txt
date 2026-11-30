@@ -52,6 +52,55 @@ CWIC_espionage_dispatch_project_outcome = {
         CWIC_espionage_uia_check_end = yes
         CWIC_espionage_refresh_operation_status = yes
     }
+    if = {
+        limit = {
+            check_variable = { current_token > 509 }
+            check_variable = { current_token < 517 }
+        }
+        if = {
+            limit = { check_variable = { slot_one_successful = 1 } }
+            CWIC_espionage_fbk_success = yes
+            slot_1_operation_success_shared_effect = yes
+        }
+        else = {
+            CWIC_espionage_fbk_failure = yes
+            slot_1_operation_failure_effect = yes
+        }
+        CWIC_espionage_fbk_check_end = yes
+        CWIC_espionage_refresh_operation_status = yes
+    }
+    if = {
+        limit = {
+            check_variable = { current_token > 19999 }
+            check_variable = { current_token < 20010 }
+        }
+        if = {
+            limit = { check_variable = { slot_one_successful = 1 } }
+            CWIC_espionage_tibet_success = yes
+            slot_1_operation_success_shared_effect = yes
+        }
+        else = {
+            CWIC_espionage_tibet_failure = yes
+            slot_1_operation_failure_effect = yes
+        }
+        CWIC_espionage_refresh_operation_status = yes
+    }
+    if = {
+        limit = {
+            check_variable = { current_token > 20049 }
+            check_variable = { current_token < 20062 }
+        }
+        if = {
+            limit = { check_variable = { slot_one_successful = 1 } }
+            CWIC_espionage_valuable_success = yes
+            slot_1_operation_success_shared_effect = yes
+        }
+        else = {
+            CWIC_espionage_valuable_failure = yes
+            slot_1_operation_failure_effect = yes
+        }
+        CWIC_espionage_refresh_operation_status = yes
+    }
 }
 
 ###########################################################################
@@ -74,6 +123,8 @@ CWIC_espionage_bop_success = {
         set_country_flag = Acquired_Aircraft_for_Cuban_Project_Token
         add_to_variable = { Bay_of_Pigs_B26s = 8 }
         add_to_variable = { Bay_of_Pigs_C46s = 4 }
+        add_to_variable = { Bay_of_Pigs_AD5s = 2 }
+        add_to_variable = { Bay_of_Pigs_C54s = 2 }
     }
     else_if = {
         limit = { check_variable = { current_token = 104 } }    # Cuban Liberation Air Force
@@ -160,6 +211,7 @@ CWIC_espionage_bop_success = {
         set_country_flag = Bay_of_Pigs_Start_Token
         set_variable = { CWIC_esp_bop_outcome = 2 }
         set_global_flag = bay_of_pigs_successful
+        remove_from_array = { black_ops_project_list = 1 }
         if = {
             limit = { CUB = { exists = yes } }
             CUB = {
@@ -243,6 +295,7 @@ CWIC_espionage_bop_failure = {
         set_country_flag = Bay_of_Pigs_Start_Token
         set_variable = { CWIC_esp_bop_outcome = 1 }
         set_global_flag = bay_of_pigs_disaster
+        remove_from_array = { black_ops_project_list = 1 }
         add_political_power = -100
         if = {
             limit = { CUB = { exists = yes } }
@@ -646,6 +699,7 @@ CWIC_espionage_uia_check_end = {
         }
         clr_country_flag = ukranian_seccessionism
         set_country_flag = CWIC_esp_uia_pacified
+        remove_from_array = { black_ops_project_list = 500 }
         every_owned_state = {
             limit = { has_state_flag = uia_target }
             clr_state_flag = uia_target
@@ -758,6 +812,10 @@ CWIC_espionage_refresh_operation_status = {
             OR = {
                 check_variable = { show_bay_of_pigs = 1 }
                 check_variable = { show_uia = 1 }
+                check_variable = { show_fbk = 1 }
+                check_variable = { show_gladio = 2 }
+                check_variable = { show_tibet = 1 }
+                check_variable = { show_albania = 1 }
             }
         }
         for_each_loop = {
@@ -768,8 +826,9 @@ CWIC_espionage_refresh_operation_status = {
             if = {
                 limit = {
                     is_in_array = { array = current_operation_list value = CWIC_esp_status_token }
-                    # Raids share token 501 across oblasts; do not mark every row.
+                    # Raids share tokens 501/511 across states; do not mark every row.
                     NOT = { check_variable = { CWIC_esp_status_token = 501 } }
+                    NOT = { check_variable = { CWIC_esp_status_token = 511 } }
                 }
                 set_temp_variable = { CWIC_esp_status = 1 }
             }
@@ -778,6 +837,835 @@ CWIC_espionage_refresh_operation_status = {
                 set_temp_variable = { CWIC_esp_status = 2 }
             }
             add_to_array = { local_possible_operations_completed_status = CWIC_esp_status }
+        }
+    }
+}
+
+###########################################################################
+# Operation Gladio helpers (project 1000, tokens 351-3518)
+###########################################################################
+
+# Resolves history_target to its 0..14 index in GLADIO_MEMBER before Gladio
+# outcomes mutate ROOT's stay-behind or infiltration arrays.
+CWIC_espionage_resolve_gladio_index = {
+    set_variable = { GLADIO_MEMBER_POSITION_HISTORY = -1 }
+    for_each_loop = {
+        array = GLADIO_MEMBER
+        index = CWIC_esp_gladio_idx
+        value = CWIC_esp_gladio_tag
+        if = {
+            limit = { check_variable = { CWIC_esp_gladio_tag = history_target } }
+            set_variable = { GLADIO_MEMBER_POSITION_HISTORY = CWIC_esp_gladio_idx }
+        }
+    }
+}
+
+# Executed in target country scope (var:history_target) when Gladio token 3518 succeeds.
+# ROOT is the launching country (USA).
+run_gladio_coup_script_effect = {
+    clr_country_flag = Gladio_Coup_Preperations_Done
+    set_country_flag = Gladio_Coup_Succeeded
+    set_variable = { gladio_coup_success_chance = 0 }
+    if = {
+        limit = { is_in_faction_with = SOV }
+        leave_faction = yes
+    }
+    if = {
+        limit = { is_subject_of = SOV }
+        SOV = { end_puppet = PREV }
+    }
+    if = {
+        limit = { tag = ITA }
+        if = {
+            limit = { ROOT = { check_variable = { Coup_Leader_Selection = 2 } } }
+            set_politics = {
+                ruling_party = fascism
+                elections_allowed = no
+            }
+            add_popularity = { ideology = fascism popularity = 0.25 }
+            add_popularity = { ideology = communism popularity = -0.15 }
+            add_popularity = { ideology = socialist popularity = -0.10 }
+            add_stability = -0.15
+            news_event = Italy_Gladio_Coup.2
+        }
+        else = {
+            set_politics = {
+                ruling_party = neutrality
+                elections_allowed = no
+            }
+            add_popularity = { ideology = neutrality popularity = 0.25 }
+            add_popularity = { ideology = communism popularity = -0.15 }
+            add_popularity = { ideology = socialist popularity = -0.10 }
+            add_stability = -0.10
+            news_event = Italy_Gladio_Coup.1
+        }
+    }
+    else = {
+        set_politics = {
+            ruling_party = neutrality
+            elections_allowed = no
+        }
+        add_popularity = { ideology = neutrality popularity = 0.20 }
+        add_popularity = { ideology = conservative popularity = 0.10 }
+        add_popularity = { ideology = communism popularity = -0.15 }
+        add_popularity = { ideology = socialist popularity = -0.10 }
+        add_stability = -0.10
+    }
+    add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_gladio_aligned }
+}
+
+
+###########################################################################
+# Stage 9b: Restoring Order to the Baltics (project 501, tokens 510-516)
+###########################################################################
+
+CWIC_espionage_fbk_success = {
+    if = {
+        limit = { check_variable = { current_token = 510 } }    # Jonas Zemaitis
+        set_country_flag = Zemaitis_Eliminated_Token
+        every_owned_state = {
+            limit = {
+                OR = { has_state_flag = fbk_target is_core_of = FBK }
+                has_resistance = yes
+            }
+            add_resistance = -10
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 511 } }    # MGB sweep in one Baltic state
+        set_country_flag = { flag = Recent_Anti_FBK_Raid days = 60 value = 1 }
+        if = {
+            limit = { var:history_personnel_target = { has_resistance = yes } }
+            var:history_personnel_target = {
+                add_resistance = -15
+                add_compliance = 5
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 512 } }    # Operation Priboi
+        set_country_flag = { flag = Recent_Anti_FBK_Deportation days = 180 value = 1 }
+        add_stability = -0.02
+        every_owned_state = {
+            limit = {
+                OR = { has_state_flag = fbk_target is_core_of = FBK }
+                has_resistance = yes
+            }
+            add_resistance = -25
+            add_compliance = 10
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 513 } }    # Operation Lursen-S radio game
+        set_country_flag = Established_False_FBK_Network
+        every_owned_state = {
+            limit = {
+                OR = { has_state_flag = fbk_target is_core_of = FBK }
+                has_resistance = yes
+            }
+            add_resistance = -5
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 514 } }    # Lithuanian LLKS cells
+        set_country_flag = Arrested_FBK_Cell_1
+        every_owned_state = {
+            limit = {
+                OR = { state = 11 state = 96 state = 189 state = 1022 }
+                has_resistance = yes
+            }
+            add_resistance = -30
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 515 } }    # Latvian and Estonian cells
+        set_country_flag = Arrested_FBK_Cell_2
+        every_owned_state = {
+            limit = {
+                OR = {
+                    state = 12 state = 13 state = 190 state = 191
+                    state = 1041 state = 1042 state = 1049 state = 1052
+                    state = 2078 state = 2079
+                }
+                has_resistance = yes
+            }
+            add_resistance = -30
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 516 } }    # Baltic emigre couriers
+        set_country_flag = FBK_Emigres_Neutralized
+        every_owned_state = {
+            limit = {
+                OR = { has_state_flag = fbk_target is_core_of = FBK }
+                has_resistance = yes
+            }
+            add_resistance = -15
+        }
+    }
+}
+
+CWIC_espionage_fbk_failure = {
+    if = {
+        limit = { check_variable = { current_token = 511 } }
+        set_country_flag = { flag = Recent_Anti_FBK_Raid days = 30 value = 1 }
+        if = {
+            limit = { var:history_personnel_target = { has_resistance = yes } }
+            var:history_personnel_target = { add_resistance = 5 }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 512 } }
+        set_country_flag = { flag = Recent_Anti_FBK_Deportation days = 180 value = 1 }
+        every_owned_state = {
+            limit = {
+                OR = { has_state_flag = fbk_target is_core_of = FBK }
+                has_resistance = yes
+            }
+            add_resistance = 10
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 514 } }
+        every_owned_state = {
+            limit = {
+                OR = { state = 11 state = 96 state = 189 state = 1022 }
+                has_resistance = yes
+            }
+            add_resistance = 10
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 515 } }
+        every_owned_state = {
+            limit = {
+                OR = {
+                    state = 12 state = 13 state = 190 state = 191
+                    state = 1041 state = 1042 state = 1049 state = 1052
+                    state = 2078 state = 2079
+                }
+                has_resistance = yes
+            }
+            add_resistance = 10
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 516 } }
+        add_political_power = -25
+        if = {
+            limit = { SWE = { exists = yes } }
+            SWE = { add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_fbk_courier_incident } }
+        }
+    }
+}
+
+CWIC_espionage_fbk_check_end = {
+    if = {
+        limit = {
+            NOT = { has_country_flag = CWIC_esp_fbk_pacified }
+            has_country_flag = Zemaitis_Eliminated_Token
+            has_country_flag = Arrested_FBK_Cell_1
+            has_country_flag = Arrested_FBK_Cell_2
+        }
+        clr_country_flag = fbk_target
+        set_country_flag = CWIC_esp_fbk_pacified
+        remove_from_array = { black_ops_project_list = 501 }
+        every_owned_state = {
+            limit = {
+                OR = { has_state_flag = fbk_target is_core_of = FBK }
+            }
+            clr_state_flag = fbk_target
+            clr_state_flag = insurg_lvl1
+            clr_state_flag = insurg_lvl2
+            clr_state_flag = insurg_lvl3
+            clr_state_flag = actively_resisting_state
+            remove_core_of = FBK
+        }
+    }
+}
+
+CWIC_espionage_build_fbk_operations = {
+    set_country_flag = Anti_FBK_Project_Setup
+    clear_array = fbk_operation
+    clear_array = fbk_operation_id_tokens
+    clear_array = fbk_operation_risk_level
+    clear_array = fbk_operation_type
+    clear_array = fbk_personnel_target
+    clear_array = fbk_operation_target
+    clear_array = fbk_operation_repeatable_condition
+    clear_array = fbk_operation_cost
+    every_owned_state = {
+        limit = {
+            OR = {
+                has_state_flag = fbk_target
+                is_core_of = FBK
+            }
+        }
+        add_to_array = { ROOT.fbk_operation = 2 }
+        add_to_array = { ROOT.fbk_operation_id_tokens = 511 }
+        add_to_array = { ROOT.fbk_operation_risk_level = 3 }
+        add_to_array = { ROOT.fbk_operation_type = 25 }
+        add_to_array = { ROOT.fbk_personnel_target = THIS.id }
+        add_to_array = { ROOT.fbk_operation_target = ROOT.id }
+        add_to_array = { ROOT.fbk_operation_repeatable_condition = 2 }
+        add_to_array = { ROOT.fbk_operation_cost = 2 }
+    }
+    # 1 Jonas Zemaitis
+    add_to_array = { fbk_operation = 1 }
+    add_to_array = { fbk_operation_id_tokens = 510 }
+    add_to_array = { fbk_operation_risk_level = 4 }
+    add_to_array = { fbk_operation_type = 7 }
+    add_to_array = { fbk_personnel_target = 1 }
+    add_to_array = { fbk_operation_target = ROOT.id }
+    add_to_array = { fbk_operation_repeatable_condition = 1 }
+    add_to_array = { fbk_operation_cost = 3 }
+    # 3 Operation Priboi
+    add_to_array = { fbk_operation = 3 }
+    add_to_array = { fbk_operation_id_tokens = 512 }
+    add_to_array = { fbk_operation_risk_level = 3 }
+    add_to_array = { fbk_operation_type = 25 }
+    add_to_array = { fbk_personnel_target = 1 }
+    add_to_array = { fbk_operation_target = ROOT.id }
+    add_to_array = { fbk_operation_repeatable_condition = 2 }
+    add_to_array = { fbk_operation_cost = 1 }
+    # 4 Operation Lursen-S
+    add_to_array = { fbk_operation = 4 }
+    add_to_array = { fbk_operation_id_tokens = 513 }
+    add_to_array = { fbk_operation_risk_level = 3 }
+    add_to_array = { fbk_operation_type = 15 }
+    add_to_array = { fbk_personnel_target = 1 }
+    add_to_array = { fbk_operation_target = ROOT.id }
+    add_to_array = { fbk_operation_repeatable_condition = 1 }
+    add_to_array = { fbk_operation_cost = 5 }
+    # 5 Lithuanian LLKS cells
+    add_to_array = { fbk_operation = 5 }
+    add_to_array = { fbk_operation_id_tokens = 514 }
+    add_to_array = { fbk_operation_risk_level = 2 }
+    add_to_array = { fbk_operation_type = 25 }
+    add_to_array = { fbk_personnel_target = 1 }
+    add_to_array = { fbk_operation_target = ROOT.id }
+    add_to_array = { fbk_operation_repeatable_condition = 1 }
+    add_to_array = { fbk_operation_cost = 1 }
+    # 6 Latvian and Estonian cells
+    add_to_array = { fbk_operation = 6 }
+    add_to_array = { fbk_operation_id_tokens = 515 }
+    add_to_array = { fbk_operation_risk_level = 2 }
+    add_to_array = { fbk_operation_type = 25 }
+    add_to_array = { fbk_personnel_target = 1 }
+    add_to_array = { fbk_operation_target = ROOT.id }
+    add_to_array = { fbk_operation_repeatable_condition = 1 }
+    add_to_array = { fbk_operation_cost = 1 }
+    # 7 Neutralize Baltic emigre couriers
+    add_to_array = { fbk_operation = 7 }
+    add_to_array = { fbk_operation_id_tokens = 516 }
+    add_to_array = { fbk_operation_risk_level = 5 }
+    add_to_array = { fbk_operation_type = 7 }
+    add_to_array = { fbk_personnel_target = 1 }
+    add_to_array = { fbk_operation_target = ROOT.id }
+    add_to_array = { fbk_operation_repeatable_condition = 1 }
+    add_to_array = { fbk_operation_cost = 4 }
+}
+
+###########################################################################
+# Stage 9b: CIA Tibetan Program / ST CIRCUS (project 20000, tokens 20000-20009)
+###########################################################################
+
+CWIC_espionage_build_tibet_operations = {
+    clear_array = local_possible_operations
+    clear_array = local_possible_operations_risk_level
+    clear_array = local_possible_operations_operation_type
+    clear_array = local_possible_operations_money_cost
+    clear_array = local_possible_operations_repeatable_condition
+    clear_array = local_possible_operations_target
+    clear_array = local_possible_operations_id_token
+    clear_array = local_possible_operations_personnel_target
+    set_temp_variable = { CWIC_esp_tibet_target = PRC.id }
+    if = {
+        limit = { PRC = { exists = no } TIB = { exists = yes } }
+        set_temp_variable = { CWIC_esp_tibet_target = TIB.id }
+    }
+    # 20000 Echoes in the Snow (Contact Insurgents)
+    add_to_array = { local_possible_operations = 20000 }
+    add_to_array = { local_possible_operations_id_token = 20000 }
+    add_to_array = { local_possible_operations_risk_level = 2 }
+    add_to_array = { local_possible_operations_operation_type = 22 }
+    add_to_array = { local_possible_operations_money_cost = 5 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20001 ST BARNUM (Weapon Smuggling)
+    add_to_array = { local_possible_operations = 20001 }
+    add_to_array = { local_possible_operations_id_token = 20001 }
+    add_to_array = { local_possible_operations_risk_level = 3 }
+    add_to_array = { local_possible_operations_operation_type = 4 }
+    add_to_array = { local_possible_operations_money_cost = 15 }
+    add_to_array = { local_possible_operations_repeatable_condition = 2 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20002 ST CIRCUS: Ghosts on the Border (Exfiltration to Camp Hale)
+    add_to_array = { local_possible_operations = 20002 }
+    add_to_array = { local_possible_operations_id_token = 20002 }
+    add_to_array = { local_possible_operations_risk_level = 3 }
+    add_to_array = { local_possible_operations_operation_type = 19 }
+    add_to_array = { local_possible_operations_money_cost = 10 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20003 ST CIRCUS: Camp Hale Initiative (Training)
+    add_to_array = { local_possible_operations = 20003 }
+    add_to_array = { local_possible_operations_id_token = 20003 }
+    add_to_array = { local_possible_operations_risk_level = 1 }
+    add_to_array = { local_possible_operations_operation_type = 18 }
+    add_to_array = { local_possible_operations_money_cost = 12 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20004 ST CIRCUS: Return of the Thunder Spirits (Insertion into Tibet)
+    add_to_array = { local_possible_operations = 20004 }
+    add_to_array = { local_possible_operations_id_token = 20004 }
+    add_to_array = { local_possible_operations_risk_level = 4 }
+    add_to_array = { local_possible_operations_operation_type = 14 }
+    add_to_array = { local_possible_operations_money_cost = 15 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20005 Operation Windstorm (Sabotage Railway)
+    add_to_array = { local_possible_operations = 20005 }
+    add_to_array = { local_possible_operations_id_token = 20005 }
+    add_to_array = { local_possible_operations_risk_level = 4 }
+    add_to_array = { local_possible_operations_operation_type = 10 }
+    add_to_array = { local_possible_operations_money_cost = 12 }
+    add_to_array = { local_possible_operations_repeatable_condition = 2 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20006 ST BAILEY (Psychological Warfare)
+    add_to_array = { local_possible_operations = 20006 }
+    add_to_array = { local_possible_operations_id_token = 20006 }
+    add_to_array = { local_possible_operations_risk_level = 2 }
+    add_to_array = { local_possible_operations_operation_type = 20 }
+    add_to_array = { local_possible_operations_money_cost = 8 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20007 Escape of the Bodhisattva (Dalai Lama Exfiltration)
+    add_to_array = { local_possible_operations = 20007 }
+    add_to_array = { local_possible_operations_id_token = 20007 }
+    add_to_array = { local_possible_operations_risk_level = 5 }
+    add_to_array = { local_possible_operations_operation_type = 22 }
+    add_to_array = { local_possible_operations_money_cost = 20 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20008 Crimson Silence (Assassinate PLA Commanders)
+    add_to_array = { local_possible_operations = 20008 }
+    add_to_array = { local_possible_operations_id_token = 20008 }
+    add_to_array = { local_possible_operations_risk_level = 5 }
+    add_to_array = { local_possible_operations_operation_type = 7 }
+    add_to_array = { local_possible_operations_money_cost = 18 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20009 Thunder Over the Plateau (Tibetan Uprising)
+    add_to_array = { local_possible_operations = 20009 }
+    add_to_array = { local_possible_operations_id_token = 20009 }
+    add_to_array = { local_possible_operations_risk_level = 6 }
+    add_to_array = { local_possible_operations_operation_type = 8 }
+    add_to_array = { local_possible_operations_money_cost = 35 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+}
+
+CWIC_espionage_tibet_success = {
+    if = {
+        limit = { check_variable = { current_token = 20000 } }
+        set_country_flag = CIA_Tibet_Contact_Done
+        var:history_target = {
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = 10
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20001 } }
+        set_country_flag = CIA_Tibet_Arms_Done
+        add_to_variable = { CIA_Tibet_Arms_Drops = 1 }
+        var:history_target = {
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = 15
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20002 } }
+        set_country_flag = CIA_Tibet_Exfil_Done
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20003 } }
+        set_country_flag = CIA_Tibet_Train_Done
+        add_to_variable = { CIA_Tibet_Cadres_Trained = 1 }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20004 } }
+        set_country_flag = CIA_Tibet_Insert_Done
+        var:history_target = {
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = 20
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20005 } }
+        set_country_flag = CIA_Tibet_Sabotage_Done
+        var:history_target = {
+            add_war_support = -0.02
+            every_owned_state = {
+                limit = { is_core_of = TIB }
+                damage_building = { type = infrastructure damage = 2 }
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20006 } }
+        set_country_flag = CIA_Tibet_Psyops_Done
+        var:history_target = {
+            add_stability = -0.04
+            add_war_support = -0.03
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = 10
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20007 } }
+        set_country_flag = CIA_Tibet_Dalai_Lama_Escaped
+        set_global_flag = dalai_lama_in_exile
+        add_political_power = 25
+        if = {
+            limit = { RAJ = { exists = yes } }
+            RAJ = { add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_tibet_dalai_exile } }
+        }
+        var:history_target = {
+            add_stability = -0.05
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = 15
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20008 } }
+        set_country_flag = CIA_Tibet_Assassinate_Done
+        var:history_target = {
+            add_war_support = -0.05
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = 15
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20009 } }
+        set_country_flag = CIA_Tibet_Uprising_Done
+        set_global_flag = cia_tibet_uprising_succeeded
+        remove_from_array = { black_ops_project_list = 20000 }
+        add_political_power = 50
+        var:history_target = {
+            add_stability = -0.10
+            add_war_support = -0.10
+            every_owned_state = {
+                limit = { is_core_of = TIB }
+                if = {
+                    limit = { has_resistance = yes }
+                    add_resistance = 40
+                    add_compliance = -20
+                }
+                damage_building = { type = infrastructure damage = 2 }
+            }
+        }
+    }
+}
+
+CWIC_espionage_tibet_failure = {
+    if = {
+        limit = { check_variable = { current_token = 20001 } }
+        var:history_target = {
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = -5
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20007 } }
+        add_political_power = -25
+        var:history_target = {
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = -10
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20008 } }
+        add_political_power = -20
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20009 } }
+        set_country_flag = CIA_Tibet_Uprising_Done
+        set_global_flag = cia_tibet_uprising_failed
+        remove_from_array = { black_ops_project_list = 20000 }
+        add_political_power = -50
+        var:history_target = {
+            add_stability = 0.05
+            every_owned_state = {
+                limit = { is_core_of = TIB has_resistance = yes }
+                add_resistance = -20
+            }
+        }
+    }
+}
+
+###########################################################################
+# Stage 9b: Operation Valuable / Albania BGFIEND (project 20050, tokens 20050-20061)
+###########################################################################
+
+CWIC_espionage_build_valuable_operations = {
+    clear_array = local_possible_operations
+    clear_array = local_possible_operations_risk_level
+    clear_array = local_possible_operations_operation_type
+    clear_array = local_possible_operations_money_cost
+    clear_array = local_possible_operations_repeatable_condition
+    clear_array = local_possible_operations_target
+    clear_array = local_possible_operations_id_token
+    clear_array = local_possible_operations_personnel_target
+    # 20050 Whispers in Rome (Exile Network)
+    add_to_array = { local_possible_operations = 20050 }
+    add_to_array = { local_possible_operations_id_token = 20050 }
+    add_to_array = { local_possible_operations_risk_level = 2 }
+    add_to_array = { local_possible_operations_operation_type = 22 }
+    add_to_array = { local_possible_operations_money_cost = 5 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20051 The Iron Channels (Coastal Weapons Smuggling)
+    add_to_array = { local_possible_operations = 20051 }
+    add_to_array = { local_possible_operations_id_token = 20051 }
+    add_to_array = { local_possible_operations_risk_level = 3 }
+    add_to_array = { local_possible_operations_operation_type = 4 }
+    add_to_array = { local_possible_operations_money_cost = 10 }
+    add_to_array = { local_possible_operations_repeatable_condition = 2 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20052 Crosses at Midnight (Contact Northern Clans)
+    add_to_array = { local_possible_operations = 20052 }
+    add_to_array = { local_possible_operations_id_token = 20052 }
+    add_to_array = { local_possible_operations_risk_level = 3 }
+    add_to_array = { local_possible_operations_operation_type = 22 }
+    add_to_array = { local_possible_operations_money_cost = 8 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20053 Operation Fiend (Paramilitary Training)
+    add_to_array = { local_possible_operations = 20053 }
+    add_to_array = { local_possible_operations_id_token = 20053 }
+    add_to_array = { local_possible_operations_risk_level = 2 }
+    add_to_array = { local_possible_operations_operation_type = 18 }
+    add_to_array = { local_possible_operations_money_cost = 12 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20054 Silent Airfields (Coastal Insertion)
+    add_to_array = { local_possible_operations = 20054 }
+    add_to_array = { local_possible_operations_id_token = 20054 }
+    add_to_array = { local_possible_operations_risk_level = 4 }
+    add_to_array = { local_possible_operations_operation_type = 14 }
+    add_to_array = { local_possible_operations_money_cost = 15 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20056 Crown and Blood (Monarchist Leadership)
+    add_to_array = { local_possible_operations = 20056 }
+    add_to_array = { local_possible_operations_id_token = 20056 }
+    add_to_array = { local_possible_operations_risk_level = 3 }
+    add_to_array = { local_possible_operations_operation_type = 19 }
+    add_to_array = { local_possible_operations_money_cost = 12 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20057 People's Dawn (Republican Leadership)
+    add_to_array = { local_possible_operations = 20057 }
+    add_to_array = { local_possible_operations_id_token = 20057 }
+    add_to_array = { local_possible_operations_risk_level = 3 }
+    add_to_array = { local_possible_operations_operation_type = 19 }
+    add_to_array = { local_possible_operations_money_cost = 12 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20058 Kin Over Country (Northern Clan Cells)
+    add_to_array = { local_possible_operations = 20058 }
+    add_to_array = { local_possible_operations_id_token = 20058 }
+    add_to_array = { local_possible_operations_risk_level = 3 }
+    add_to_array = { local_possible_operations_operation_type = 24 }
+    add_to_array = { local_possible_operations_money_cost = 10 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20059 Mosque and Memory (Religious Psy-Ops)
+    add_to_array = { local_possible_operations = 20059 }
+    add_to_array = { local_possible_operations_id_token = 20059 }
+    add_to_array = { local_possible_operations_risk_level = 2 }
+    add_to_array = { local_possible_operations_operation_type = 20 }
+    add_to_array = { local_possible_operations_money_cost = 8 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20060 Fire from the North (Northern Railway Sabotage)
+    add_to_array = { local_possible_operations = 20060 }
+    add_to_array = { local_possible_operations_id_token = 20060 }
+    add_to_array = { local_possible_operations_risk_level = 4 }
+    add_to_array = { local_possible_operations_operation_type = 10 }
+    add_to_array = { local_possible_operations_money_cost = 12 }
+    add_to_array = { local_possible_operations_repeatable_condition = 2 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+    # 20061 Uprising at Dusk (General Albanian Uprising)
+    add_to_array = { local_possible_operations = 20061 }
+    add_to_array = { local_possible_operations_id_token = 20061 }
+    add_to_array = { local_possible_operations_risk_level = 6 }
+    add_to_array = { local_possible_operations_operation_type = 8 }
+    add_to_array = { local_possible_operations_money_cost = 30 }
+    add_to_array = { local_possible_operations_repeatable_condition = 1 }
+    add_to_array = { local_possible_operations_target = ALB.id }
+    add_to_array = { local_possible_operations_personnel_target = 1 }
+}
+
+CWIC_espionage_valuable_success = {
+    if = {
+        limit = { check_variable = { current_token = 20050 } }
+        set_country_flag = Op_Valuable_Network_Done
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20051 } }
+        set_country_flag = Op_Valuable_Smuggle_Done
+        add_to_variable = { Op_Valuable_Arms_Caches = 1 }
+        var:history_target = { add_stability = -0.02 }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20052 } }
+        set_country_flag = Op_Valuable_Contact_Done
+        var:history_target = {
+            add_stability = -0.03
+            add_popularity = { ideology = nationalist popularity = 0.05 }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20053 } }
+        set_country_flag = Op_Valuable_Paramil_Done
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20054 } }
+        set_country_flag = Op_Valuable_Insertion_Done
+        var:history_target = { add_stability = -0.04 }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20056 } }
+        set_country_flag = Op_Valuable_Faction_Monarchist
+        var:history_target = {
+            add_popularity = { ideology = monarchism popularity = 0.10 }
+            add_popularity = { ideology = communism popularity = -0.05 }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20057 } }
+        set_country_flag = Op_Valuable_Faction_Republican
+        var:history_target = {
+            add_popularity = { ideology = democratic popularity = 0.10 }
+            add_popularity = { ideology = communism popularity = -0.05 }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20058 } }
+        set_country_flag = Op_Valuable_Clans_Done
+        var:history_target = {
+            add_stability = -0.04
+            add_popularity = { ideology = monarchism popularity = 0.05 }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20059 } }
+        set_country_flag = Op_Valuable_Psyops_Done
+        var:history_target = {
+            add_stability = -0.05
+            add_popularity = { ideology = communism popularity = -0.05 }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20060 } }
+        set_country_flag = Op_Valuable_Sabotage_Done
+        var:history_target = {
+            add_war_support = -0.03
+            every_owned_state = {
+                damage_building = { type = infrastructure damage = 2 }
+            }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20061 } }
+        set_country_flag = Op_Valuable_Uprising_Done
+        set_global_flag = op_valuable_uprising_succeeded
+        remove_from_array = { black_ops_project_list = 20050 }
+        add_political_power = 50
+        var:history_target = {
+            if = {
+                limit = { is_in_faction_with = SOV }
+                leave_faction = yes
+            }
+            if = {
+                limit = { is_subject_of = SOV }
+                SOV = { end_puppet = PREV }
+            }
+            if = {
+                limit = { ROOT = { has_country_flag = Op_Valuable_Faction_Monarchist } }
+                set_politics = { ruling_party = monarchism elections_allowed = no }
+                add_popularity = { ideology = monarchism popularity = 0.25 }
+            }
+            else = {
+                set_politics = { ruling_party = democratic elections_allowed = yes }
+                add_popularity = { ideology = democratic popularity = 0.25 }
+            }
+            if = {
+                limit = { has_government = communism }
+                add_stability = -0.20
+            }
+            else = {
+                start_civil_war = { ideology = communism size = 0.45 }
+            }
+        }
+    }
+}
+
+CWIC_espionage_valuable_failure = {
+    if = {
+        limit = { check_variable = { current_token = 20054 } }
+        var:history_target = {
+            add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_valuable_subversion }
+        }
+    }
+    else_if = {
+        limit = { check_variable = { current_token = 20061 } }
+        set_country_flag = Op_Valuable_Uprising_Done
+        set_global_flag = op_valuable_uprising_failed
+        remove_from_array = { black_ops_project_list = 20050 }
+        add_political_power = -50
+        var:history_target = {
+            add_stability = 0.10
+            add_popularity = { ideology = communism popularity = 0.10 }
+            add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_valuable_subversion }
         }
     }
 }

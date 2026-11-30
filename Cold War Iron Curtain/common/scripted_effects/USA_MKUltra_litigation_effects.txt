@@ -1,0 +1,465 @@
+# Aftermath and litigation, 1977-1995 (events cwic_mkultra 820-840, card 19).
+#
+# State:
+#   USA_mkultra_litigation_docket_opened   flag; reveals card 19
+#   USA_mkultra_foia_reach                 1-3, set once when the docket opens:
+#       how much of the record survived 1973 for a requester or a court to reach
+#   USA_mkultra_litigation_contested       claims fought (0-6)
+#   USA_mkultra_litigation_settled         claims paid (0-6)
+#
+# The base rule holds: nothing here moves Research Record or dossier progress.
+# Exposure does little after 1977, so every choice also carries political
+# power or stability.
+#
+# Outcome flags (all prefixed USA_mkultra_):
+#   notification_limited / _full / _declined            820, decision, 834
+#   orlikow_contested / _settled_early                  822
+#   sims_withheld / sims_released                       826
+#   stanley_no_remedy / _relief_early / _relief_1994    828, 834
+#   orlikow_settled / orlikow_tried                     830
+#   overview_minimal / overview_cooperated              834
+#   stargate_published / stargate_withheld / air_seal_lifted   840
+# Read from other layers, never written here:
+#   olson_compensated / olson_contested (people, event 605)
+#   kronisch_defended / kronisch_settled (careers, event 670)
+#   orlikow_settled_1986 (allied, event 722)
+#   records_*, financial_records_burned, subproject68_*, eo11905_strict,
+#   1994_transfer_*, air_sealed, gateway_summary_released,
+#   gateway_archive_transferred
+
+###########################################################################
+# Plumbing
+###########################################################################
+
+USA_mkultra_litigation_initialize = {
+	if = {
+		limit = { NOT = { has_variable = USA_mkultra_litigation_contested } }
+		set_variable = { USA_mkultra_litigation_contested = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = USA_mkultra_litigation_settled } }
+		set_variable = { USA_mkultra_litigation_settled = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = USA_mkultra_foia_reach } }
+		set_variable = { USA_mkultra_foia_reach = 2 }
+	}
+}
+
+USA_mkultra_litigation_after_change = {
+	USA_mkultra_litigation_initialize = yes
+	clamp_variable = { var = USA_mkultra_litigation_contested min = 0 max = 6 }
+	clamp_variable = { var = USA_mkultra_litigation_settled min = 0 max = 6 }
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+# What survived 1973 decides how far a request or a subpoena can reach.
+USA_mkultra_litigation_set_reach = {
+	set_variable = { USA_mkultra_foia_reach = 2 }
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = USA_mkultra_records_preserved
+				has_country_flag = USA_mkultra_records_retained_current
+			}
+		}
+		set_variable = { USA_mkultra_foia_reach = 3 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_financial_records_burned }
+		set_variable = { USA_mkultra_foia_reach = 1 }
+	}
+}
+
+# Called from the reconcile hook and monthly. Idempotent: the docket opens once
+# and each foreign outcome is counted once.
+USA_mkultra_litigation_reconcile = {
+	if = {
+		limit = { USA_mkultra_litigation_docket_due_trigger = yes }
+		set_country_flag = USA_mkultra_litigation_docket_opened
+		USA_mkultra_litigation_initialize = yes
+		USA_mkultra_litigation_set_reach = yes
+		USA_mkultra_gui_reconcile = yes
+		USA_mkultra_mark_gui_dirty = yes
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_litigation_docket_opened }
+		USA_mkultra_litigation_initialize = yes
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_olson_compensated
+				NOT = { has_country_flag = USA_mkultra_litigation_olson_counted }
+			}
+			set_country_flag = USA_mkultra_litigation_olson_counted
+			add_to_variable = { USA_mkultra_litigation_settled = 1 }
+		}
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_olson_contested
+				NOT = { has_country_flag = USA_mkultra_litigation_olson_counted }
+			}
+			set_country_flag = USA_mkultra_litigation_olson_counted
+			add_to_variable = { USA_mkultra_litigation_contested = 1 }
+		}
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_kronisch_settled
+				NOT = { has_country_flag = USA_mkultra_litigation_kronisch_counted }
+			}
+			set_country_flag = USA_mkultra_litigation_kronisch_counted
+			add_to_variable = { USA_mkultra_litigation_settled = 1 }
+		}
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_kronisch_defended
+				NOT = { has_country_flag = USA_mkultra_litigation_kronisch_counted }
+			}
+			set_country_flag = USA_mkultra_litigation_kronisch_counted
+			add_to_variable = { USA_mkultra_litigation_contested = 1 }
+		}
+		if = {
+			limit = {
+				has_country_flag = USA_mkultra_orlikow_settled_1986
+				NOT = { has_country_flag = USA_mkultra_litigation_orlikow_1986_counted }
+			}
+			set_country_flag = USA_mkultra_litigation_orlikow_1986_counted
+			add_to_variable = { USA_mkultra_litigation_settled = 1 }
+		}
+		clamp_variable = { var = USA_mkultra_litigation_contested min = 0 max = 6 }
+		clamp_variable = { var = USA_mkultra_litigation_settled min = 0 max = 6 }
+	}
+}
+
+# One litigation event a month at most, in date order, so a docket that opens
+# late does not stack several reports on one day.
+USA_mkultra_litigation_incidents = {
+	if = {
+		limit = { USA_mkultra_litigation_820_due_trigger = yes }
+		set_country_flag = USA_mkultra_litigation_820_fired
+		country_event = { id = cwic_mkultra.820 }
+	}
+	else_if = {
+		limit = { USA_mkultra_litigation_822_due_trigger = yes }
+		set_country_flag = USA_mkultra_litigation_822_fired
+		country_event = { id = cwic_mkultra.822 }
+	}
+	else_if = {
+		limit = { USA_mkultra_litigation_826_due_trigger = yes }
+		set_country_flag = USA_mkultra_litigation_826_fired
+		country_event = { id = cwic_mkultra.826 }
+	}
+	else_if = {
+		limit = { USA_mkultra_litigation_828_due_trigger = yes }
+		set_country_flag = USA_mkultra_litigation_828_fired
+		country_event = { id = cwic_mkultra.828 }
+	}
+	else_if = {
+		limit = { USA_mkultra_litigation_830_due_trigger = yes }
+		set_country_flag = USA_mkultra_litigation_830_fired
+		country_event = { id = cwic_mkultra.830 }
+	}
+	else_if = {
+		limit = { USA_mkultra_litigation_834_due_trigger = yes }
+		set_country_flag = USA_mkultra_litigation_834_fired
+		country_event = { id = cwic_mkultra.834 }
+	}
+	else_if = {
+		limit = { USA_mkultra_litigation_840_due_trigger = yes }
+		set_country_flag = USA_mkultra_litigation_840_fired
+		country_event = { id = cwic_mkultra.840 }
+	}
+}
+
+USA_mkultra_litigation_monthly = {
+	USA_mkultra_litigation_reconcile = yes
+	USA_mkultra_litigation_incidents = yes
+}
+
+###########################################################################
+# 820: notifying the subjects
+###########################################################################
+
+USA_mkultra_resolve_820_limited = {
+	set_country_flag = USA_mkultra_litigation_820_resolved
+	set_country_flag = USA_mkultra_notification_limited
+	add_political_power = -10
+	USA_mkultra_litigation_after_change = yes
+}
+
+USA_mkultra_resolve_820_full = {
+	set_country_flag = USA_mkultra_litigation_820_resolved
+	set_country_flag = USA_mkultra_notification_full
+	if = {
+		limit = { USA_mkultra_litigation_full_search_cheaper_trigger = yes }
+		add_political_power = -20
+	}
+	else = {
+		add_political_power = -30
+	}
+	add_to_variable = { USA_mkultra_exposure = 3 }
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+USA_mkultra_resolve_820_declined = {
+	set_country_flag = USA_mkultra_litigation_820_resolved
+	set_country_flag = USA_mkultra_notification_declined
+	USA_mkultra_litigation_after_change = yes
+}
+
+# Decision: a second, complete search, any time before the 1994 review.
+USA_mkultra_reopen_notification_search = {
+	if = {
+		limit = { USA_mkultra_can_reopen_notification_trigger = yes }
+		clr_country_flag = USA_mkultra_notification_limited
+		clr_country_flag = USA_mkultra_notification_declined
+		set_country_flag = USA_mkultra_notification_full
+		set_country_flag = USA_mkultra_notification_reopened
+		add_to_variable = { USA_mkultra_exposure = 2 }
+		USA_mkultra_litigation_after_change = yes
+	}
+}
+
+###########################################################################
+# 822 and 830: the Montreal patients
+###########################################################################
+
+USA_mkultra_litigation_canada_settled_opinion = {
+	if = {
+		limit = { country_exists = CAN }
+		CAN = { add_opinion_modifier = { target = ROOT modifier = USA_mkultra_montreal_settled } }
+	}
+}
+
+USA_mkultra_resolve_822_contest = {
+	set_country_flag = USA_mkultra_orlikow_contested
+	add_political_power = -10
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	add_to_variable = { USA_mkultra_litigation_contested = 1 }
+	USA_mkultra_litigation_after_change = yes
+}
+
+USA_mkultra_resolve_822_settle = {
+	set_country_flag = USA_mkultra_orlikow_settled_early
+	add_political_power = -30
+	add_to_variable = { USA_mkultra_litigation_settled = 1 }
+	USA_mkultra_litigation_canada_settled_opinion = yes
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+# Closer allied ties (allied layer) make the settlement dearer.
+USA_mkultra_resolve_830_settle = {
+	set_country_flag = USA_mkultra_orlikow_settled
+	if = {
+		limit = {
+			has_variable = USA_mkultra_tripartite_ties
+			check_variable = { USA_mkultra_tripartite_ties > 3 }
+		}
+		add_political_power = -25
+	}
+	else = {
+		add_political_power = -20
+	}
+	add_to_variable = { USA_mkultra_litigation_settled = 1 }
+	USA_mkultra_litigation_canada_settled_opinion = yes
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+# A trial puts on the record whatever survived, and whoever is still liable.
+USA_mkultra_resolve_830_trial = {
+	set_country_flag = USA_mkultra_orlikow_tried
+	if = {
+		limit = { check_variable = { USA_mkultra_foia_reach = 3 } }
+		add_to_variable = { USA_mkultra_exposure = 8 }
+	}
+	else_if = {
+		limit = { check_variable = { USA_mkultra_foia_reach = 1 } }
+		add_to_variable = { USA_mkultra_exposure = 3 }
+	}
+	else = {
+		add_to_variable = { USA_mkultra_exposure = 6 }
+	}
+	add_stability = -0.01
+	if = {
+		limit = {
+			has_variable = USA_mkultra_gottlieb_liability
+			check_variable = { USA_mkultra_gottlieb_liability > 4 }
+		}
+		add_political_power = -10
+	}
+	add_to_variable = { USA_mkultra_litigation_contested = 1 }
+	USA_mkultra_inquiry_365 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+###########################################################################
+# 826: names of researchers and institutions
+###########################################################################
+
+USA_mkultra_resolve_826_withhold = {
+	set_country_flag = USA_mkultra_sims_withheld
+	add_political_power = 10
+	add_to_variable = { USA_mkultra_litigation_contested = 1 }
+	USA_mkultra_litigation_after_change = yes
+}
+
+USA_mkultra_resolve_826_release = {
+	set_country_flag = USA_mkultra_sims_released
+	if = {
+		limit = { check_variable = { USA_mkultra_foia_reach = 3 } }
+		add_political_power = -5
+	}
+	else = {
+		add_political_power = -15
+	}
+	add_to_variable = { USA_mkultra_exposure = 3 }
+	add_to_variable = { USA_mkultra_litigation_settled = 1 }
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+###########################################################################
+# 828: the Army volunteer
+###########################################################################
+
+USA_mkultra_resolve_828_no_remedy = {
+	set_country_flag = USA_mkultra_stanley_no_remedy
+	add_to_variable = { USA_mkultra_exposure = 3 }
+	add_to_variable = { USA_mkultra_litigation_contested = 1 }
+	USA_mkultra_inquiry_180 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+USA_mkultra_resolve_828_relief = {
+	set_country_flag = USA_mkultra_stanley_relief_early
+	add_political_power = -20
+	add_to_variable = { USA_mkultra_litigation_settled = 1 }
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+###########################################################################
+# 834: the 1994 review bills the earlier choices when it opens
+###########################################################################
+
+USA_mkultra_litigation_bill_overview = {
+	if = {
+		limit = { NOT = { has_country_flag = USA_mkultra_litigation_834_billed } }
+		set_country_flag = USA_mkultra_litigation_834_billed
+		if = {
+			limit = { has_country_flag = USA_mkultra_notification_declined }
+			add_to_variable = { USA_mkultra_exposure = 4 }
+			add_political_power = -10
+			USA_mkultra_inquiry_365 = yes
+		}
+		else_if = {
+			limit = { has_country_flag = USA_mkultra_notification_full }
+			add_political_power = 5
+		}
+		else = {
+			add_to_variable = { USA_mkultra_exposure = 2 }
+		}
+		if = {
+			limit = { has_country_flag = USA_mkultra_sims_withheld }
+			add_to_variable = { USA_mkultra_exposure = 1 }
+		}
+		if = {
+			limit = { has_country_flag = USA_mkultra_stanley_no_remedy }
+			set_country_flag = USA_mkultra_stanley_relief_1994
+			add_political_power = -10
+			add_to_variable = { USA_mkultra_litigation_settled = 1 }
+		}
+		USA_mkultra_litigation_after_change = yes
+	}
+}
+
+USA_mkultra_resolve_834_minimal = {
+	set_country_flag = USA_mkultra_overview_minimal
+	USA_mkultra_litigation_after_change = yes
+}
+
+USA_mkultra_resolve_834_cooperate = {
+	set_country_flag = USA_mkultra_overview_cooperated
+	clr_country_flag = USA_mkultra_notification_limited
+	clr_country_flag = USA_mkultra_notification_declined
+	set_country_flag = USA_mkultra_notification_full
+	add_political_power = -15
+	add_to_variable = { USA_mkultra_exposure = -3 }
+	USA_mkultra_house_in_order_365 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+###########################################################################
+# 840: the remote-viewing program becomes public. This is where three flags
+# from the Gateway and 1995 review chain finally do something.
+###########################################################################
+
+USA_mkultra_resolve_840_publish = {
+	set_country_flag = USA_mkultra_stargate_published
+	add_political_power = -10
+	add_to_variable = { USA_mkultra_exposure = -3 }
+	if = {
+		limit = { has_country_flag = USA_mkultra_air_sealed }
+		set_country_flag = USA_mkultra_air_seal_lifted
+		add_political_power = -15
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_gateway_summary_released }
+		add_to_variable = { USA_mkultra_exposure = -1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_gateway_archive_transferred }
+		add_to_variable = { USA_mkultra_exposure = 2 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_1994_transfer_indexed }
+		add_political_power = 5
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_1994_transfer_raw }
+		add_to_variable = { USA_mkultra_exposure = 1 }
+	}
+	USA_mkultra_house_in_order_730 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+USA_mkultra_resolve_840_withhold = {
+	set_country_flag = USA_mkultra_stargate_withheld
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	if = {
+		limit = { has_country_flag = USA_mkultra_air_sealed }
+		add_to_variable = { USA_mkultra_exposure = 3 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_gateway_summary_released }
+		add_to_variable = { USA_mkultra_exposure = 3 }
+		add_stability = -0.01
+	}
+	USA_mkultra_inquiry_180 = yes
+	USA_mkultra_litigation_after_change = yes
+}
+
+###########################################################################
+# Hooks
+###########################################################################
+
+# 1980 start: the docket as it stood, so 822 (December 1980) is the first
+# event a 1980 game sees.
+USA_mkultra_litigation_seed_late_start = {
+	set_country_flag = USA_mkultra_litigation_docket_opened
+	set_variable = { USA_mkultra_foia_reach = 2 }
+	set_variable = { USA_mkultra_litigation_contested = 0 }
+	set_variable = { USA_mkultra_litigation_settled = 1 }
+	set_country_flag = USA_mkultra_litigation_olson_counted
+	set_country_flag = USA_mkultra_litigation_820_fired
+	set_country_flag = USA_mkultra_litigation_820_resolved
+	set_country_flag = USA_mkultra_notification_limited
+}
+
+# Before the final ledger is queued: make sure every outcome is counted.
+USA_mkultra_litigation_final_ledger = {
+	USA_mkultra_litigation_reconcile = yes
+}

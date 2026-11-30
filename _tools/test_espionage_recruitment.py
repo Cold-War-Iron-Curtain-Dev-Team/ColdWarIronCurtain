@@ -299,6 +299,37 @@ class RecruitmentTests(unittest.TestCase):
         self.assertFalse([n for n in walk(choices) if n.key == 'trigger'])
         self.assertEqual(sum(bool(n.children('modifier')) for n in choices.children()), 4)
 
+    def test_replacement_submenu_resets_confirmation_and_member_status(self):
+        text = (MOD / 'common/scripted_guis/IC_Espionage_Replacement_Agent_Sub_Menu.txt').read_text('utf-8-sig')
+        self.assertIn('next_button_click_enabled', text)
+        self.assertRegex(text, r'set_variable\s*=\s*\{\s*confirmation_check\s*=\s*0\s*\}')
+        self.assertIn('paramilitary_operative_squad_leader_first_name^current_page', text)
+        self.assertIn('paramilitary_operative_squad_leader_surname^current_page', text)
+        for member in range(1, 6):
+            for kind in ('kia', 'wia', 'mia'):
+                self.assertIn(f'operative_{member}_{kind}^current_page = 0', text)
+
+    def test_polish_name_pool_and_universal_fallback(self):
+        name_fx = (MOD / 'common/scripted_effects/IC_Espionage_Name_Effects.txt').read_text('utf-8-sig')
+        self.assertIn('polish_first_name_number = 40', name_fx)
+        self.assertIn('polish_surname_number = 40', name_fx)
+        gen = (MOD / 'common/scripted_effects/Espionage_Name_Generation.txt').read_text('utf-8-sig')
+        self.assertIn('POL.id', gen)
+        self.assertIn('CWIC_esp_name_before', gen)
+        pol_sloc = (MOD / 'common/scripted_localisation/CWIC_Espionage_polish_names_scripted_localisation.txt').read_text('utf-8-sig')
+        loc = (MOD / 'localisation/english/CWIC_Espionage_recruitment_l_english.yml').read_text('utf-8-sig')
+        self.assertIn(' POLISH_NAME:0 ', loc)
+        for idx in range(1, 41):
+            self.assertIn(f'first_name^i = {idx}', pol_sloc)
+            self.assertIn(f'surname^i = {idx}', pol_sloc)
+        for member in range(1, 6):
+            self.assertIn(f' POLISH_NAME_{member}:0 ', loc)
+        for sloc_path in ('common/scripted_localisation/IC_espionage.txt',
+                          'common/scripted_localisation/IC_Espionage_Cloned_Entries.txt'):
+            txt = (MOD / sloc_path).read_text('utf-8-sig')
+            self.assertIn('POLISH_NAME', txt, sloc_path)
+            self.assertIn('always = yes', txt, sloc_path)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

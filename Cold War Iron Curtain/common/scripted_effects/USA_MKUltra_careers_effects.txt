@@ -1,0 +1,497 @@
+# Gottlieb and Helms careers (cwic_mkultra 610-645 and 660-695).
+#
+# State:
+#   USA_mkultra_gottlieb_liability, USA_mkultra_helms_liability   0-10. Moved by
+#       the choices below; read by the reckoning events, the inquiry hooks and
+#       the final ledger. Not shown as meters.
+#   USA_mkultra_gottlieb_months     months a Gottlieb spirit has been held
+#   USA_mkultra_gottlieb_pulse      0-5 counter for the half-yearly pulse
+#   CWIC_esp_people_tss, CWIC_esp_people_ci   plain numbers for the espionage
+#       formulas, which cannot test for an idea
+#
+# The base rule holds: these events move political power, exposure, harm,
+# stability and liability. They do not move Research Record or dossier
+# progress. The one exception is the half-yearly pulse below, which is what
+# makes "moves fast" in Gottlieb's description true.
+#
+# Outcome flags (all prefixed USA_mkultra_):
+#   no_paper_trail / paper_trail                 630
+#   white_unsupervised                           611
+#   lumumba_kit_sent                             612
+#   castro_devices_issued / castro_devices_refused   613
+#   unwitting_defended / unwitting_frozen        615
+#   ig_1967_restricted                           633
+#   helms_refused / helms_complied               635
+#   helms_denied_chile                           636
+#   financial_records_missed / financial_records_burned   640
+#   order_verbal / order_helms                 641
+#   gottlieb_personal_seized / gottlieb_personal_burned   642
+#   gottlieb_medal                               643
+
+###########################################################################
+# Plumbing
+###########################################################################
+
+USA_mkultra_careers_initialize = {
+	if = {
+		limit = { NOT = { has_variable = USA_mkultra_gottlieb_liability } }
+		set_variable = { USA_mkultra_gottlieb_liability = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = USA_mkultra_helms_liability } }
+		set_variable = { USA_mkultra_helms_liability = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = USA_mkultra_gottlieb_months } }
+		set_variable = { USA_mkultra_gottlieb_months = 0 }
+	}
+	if = {
+		limit = { NOT = { has_variable = USA_mkultra_gottlieb_pulse } }
+		set_variable = { USA_mkultra_gottlieb_pulse = 0 }
+	}
+}
+
+# Every resolve effect ends here.
+USA_mkultra_careers_after_change = {
+	USA_mkultra_careers_initialize = yes
+	clamp_variable = { var = USA_mkultra_gottlieb_liability min = 0 max = 10 }
+	clamp_variable = { var = USA_mkultra_helms_liability min = 0 max = 10 }
+	USA_mkultra_clamp_variables = yes
+	USA_mkultra_evaluate_basic_inquiry = yes
+	USA_mkultra_mark_gui_dirty = yes
+}
+
+###########################################################################
+# Tenures. Idempotent: called monthly and from the reconcile hook.
+###########################################################################
+
+USA_mkultra_careers_maintain = {
+	USA_mkultra_careers_initialize = yes
+
+	# Helms leaves the clandestine service for the Director's office in mid-1966.
+	if = {
+		limit = {
+			has_idea = USA_mkultra_ddp_helms
+			NOT = { USA_mkultra_ddp_helms_window_trigger = yes }
+		}
+		remove_ideas = USA_mkultra_ddp_helms
+		set_country_flag = USA_mkultra_helms_ddp_served
+	}
+
+	# Event 635, option b: he is kept on past 2 February 1973. The people layer
+	# has already ended the historical tenure and set _helms_served.
+	if = {
+		limit = {
+			has_country_flag = USA_mkultra_helms_complied
+			has_country_flag = USA_mkultra_helms_served
+			NOT = { has_country_flag = USA_mkultra_helms_retained_started }
+			date < 1974.8.9
+		}
+		set_country_flag = USA_mkultra_helms_retained_started
+		add_ideas = USA_mkultra_dci_helms_retained
+	}
+	if = {
+		limit = {
+			has_idea = USA_mkultra_dci_helms_retained
+			date > 1974.8.8
+		}
+		remove_ideas = USA_mkultra_dci_helms_retained
+		set_country_flag = USA_mkultra_helms_retained_ended
+		add_to_variable = { USA_mkultra_exposure = 8 }
+		add_stability = -0.03
+		USA_mkultra_careers_after_change = yes
+	}
+
+	# "Keeps almost no paperwork": after ten years of Gottlieb, destroying the
+	# files in 1973 (event 320) removes a little more than the base 10.
+	if = {
+		limit = {
+			has_country_flag = USA_mkultra_records_destroyed
+			NOT = { has_country_flag = USA_mkultra_gottlieb_paperwork_checked }
+		}
+		set_country_flag = USA_mkultra_gottlieb_paperwork_checked
+		if = {
+			limit = { check_variable = { USA_mkultra_gottlieb_months > 119 } }
+			add_to_variable = { USA_mkultra_exposure = -2 }
+			USA_mkultra_clamp_variables = yes
+		}
+	}
+
+	# Numbers the espionage formulas read (they cannot test for an idea).
+	set_variable = { CWIC_esp_people_tss = 0 }
+	if = {
+		limit = { has_idea = USA_mkultra_tss_gottlieb }
+		set_variable = { CWIC_esp_people_tss = 0.02 }
+	}
+	if = {
+		limit = { has_idea = USA_mkultra_tsd_gottlieb }
+		set_variable = { CWIC_esp_people_tss = 0.03 }
+	}
+	set_variable = { CWIC_esp_people_ci = 0 }
+	if = {
+		limit = { USA_mkultra_helms_any_held_trigger = yes }
+		set_variable = { CWIC_esp_people_ci = 0.03 }
+	}
+}
+
+# Once a month only (on_monthly_USA), never from the reconcile hook: these count.
+USA_mkultra_careers_monthly = {
+	USA_mkultra_careers_initialize = yes
+	if = {
+		limit = { USA_mkultra_gottlieb_held_trigger = yes }
+		add_to_variable = { USA_mkultra_gottlieb_months = 1 }
+		add_to_variable = { USA_mkultra_gottlieb_pulse = 1 }
+		if = {
+			limit = { date > 1973.5.31 }
+			set_country_flag = USA_mkultra_gottlieb_in_post_1973
+		}
+		if = {
+			limit = { check_variable = { USA_mkultra_gottlieb_pulse > 5 } }
+			set_variable = { USA_mkultra_gottlieb_pulse = 0 }
+			if = {
+				limit = {
+					USA_mkultra_charter_active_trigger = yes
+					USA_mkultra_careers_slot_in_research_trigger = yes
+				}
+				add_to_variable = { USA_mkultra_progress = 1 }
+				add_to_variable = { USA_mkultra_harm = 1 }
+				USA_mkultra_clamp_variables = yes
+				USA_mkultra_mark_gui_dirty = yes
+			}
+		}
+	}
+	USA_mkultra_careers_maintain = yes
+	USA_mkultra_careers_incidents = yes
+	USA_mkultra_reckoning_incidents = yes
+}
+
+# CIA charter closure: the program's chief goes with it (see people_settle).
+USA_mkultra_careers_settle = {
+	if = {
+		limit = { has_idea = USA_mkultra_tsd_gottlieb }
+		remove_ideas = USA_mkultra_tsd_gottlieb
+		set_country_flag = USA_mkultra_gottlieb_served
+	}
+}
+
+USA_mkultra_appoint_ddp_helms = {
+	if = {
+		limit = { USA_mkultra_can_appoint_ddp_helms_trigger = yes }
+		add_ideas = USA_mkultra_ddp_helms
+		USA_mkultra_mark_gui_dirty = yes
+	}
+}
+
+###########################################################################
+# Firing. Each event sets its _fired flag first, so a second pulse in the same
+# month cannot queue it twice.
+###########################################################################
+
+USA_mkultra_careers_incidents = {
+	if = {
+		limit = { USA_mkultra_careers_630_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_630_fired
+		country_event = { id = cwic_mkultra.630 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_611_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_611_fired
+		country_event = { id = cwic_mkultra.611 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_612_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_612_fired
+		country_event = { id = cwic_mkultra.612 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_613_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_613_fired
+		country_event = { id = cwic_mkultra.613 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_631_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_631_fired
+		country_event = { id = cwic_mkultra.631 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_615_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_615_fired
+		country_event = { id = cwic_mkultra.615 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_632_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_632_fired
+		country_event = { id = cwic_mkultra.632 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_616_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_616_fired
+		country_event = { id = cwic_mkultra.616 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_633_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_633_fired
+		country_event = { id = cwic_mkultra.633 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_635_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_635_fired
+		country_event = { id = cwic_mkultra.635 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_636_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_636_fired
+		country_event = { id = cwic_mkultra.636 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_640_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_640_fired
+		country_event = { id = cwic_mkultra.640 }
+	}
+	else_if = {
+		# A month after 640 at the earliest: one pulse, one of the two.
+		limit = { USA_mkultra_careers_641_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_641_fired
+		country_event = { id = cwic_mkultra.641 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_642_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_642_fired
+		country_event = { id = cwic_mkultra.642 }
+	}
+	if = {
+		limit = { USA_mkultra_careers_643_due_trigger = yes }
+		set_country_flag = USA_mkultra_careers_643_fired
+		country_event = { id = cwic_mkultra.643 }
+	}
+}
+
+###########################################################################
+# Gottlieb's operations (611-616)
+###########################################################################
+
+USA_mkultra_resolve_611_unsupervised = {
+	set_country_flag = USA_mkultra_white_unsupervised
+	add_to_variable = { USA_mkultra_harm = 3 }
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	add_to_variable = { USA_mkultra_gottlieb_liability = 1 }
+	USA_mkultra_field_results_730 = yes
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_611_observers = {
+	add_political_power = -15
+	add_to_variable = { USA_mkultra_harm = 1 }
+	USA_mkultra_careers_after_change = yes
+}
+
+# The Congo is deliberately untouched either way (see the sources note on 612).
+USA_mkultra_resolve_612_send = {
+	set_country_flag = USA_mkultra_lumumba_kit_sent
+	add_to_variable = { USA_mkultra_harm = 2 }
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	add_to_variable = { USA_mkultra_gottlieb_liability = 2 }
+	USA_mkultra_executive_action_1095 = yes
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_612_decline = {
+	add_political_power = -15
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_613_issue = {
+	set_country_flag = USA_mkultra_castro_devices_issued
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	add_to_variable = { USA_mkultra_gottlieb_liability = 2 }
+	add_to_variable = { USA_mkultra_helms_liability = 1 }
+	USA_mkultra_executive_action_1095 = yes
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_613_refuse = {
+	add_political_power = -20
+	set_country_flag = USA_mkultra_castro_devices_refused
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_615_continue = {
+	set_country_flag = USA_mkultra_unwitting_defended
+	add_to_variable = { USA_mkultra_harm = 3 }
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	add_to_variable = { USA_mkultra_gottlieb_liability = 1 }
+	add_to_variable = { USA_mkultra_helms_liability = 1 }
+	USA_mkultra_field_results_730 = yes
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_615_abeyance = {
+	set_country_flag = USA_mkultra_unwitting_frozen
+	add_political_power = -25
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_616_promote = {
+	if = {
+		limit = { has_idea = USA_mkultra_tss_gottlieb }
+		swap_ideas = {
+			remove_idea = USA_mkultra_tss_gottlieb
+			add_idea = USA_mkultra_tsd_gottlieb
+		}
+	}
+	add_to_variable = { USA_mkultra_gottlieb_liability = 1 }
+	USA_mkultra_careers_maintain = yes
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_616_pass_over = {
+	USA_mkultra_careers_after_change = yes
+}
+
+###########################################################################
+# Helms's career (630-636)
+###########################################################################
+
+USA_mkultra_resolve_630_no_paper = {
+	set_country_flag = USA_mkultra_no_paper_trail
+	add_to_variable = { USA_mkultra_exposure = -2 }
+	add_to_variable = { USA_mkultra_helms_liability = 1 }
+	USA_mkultra_appoint_ddp_helms = yes
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_630_written = {
+	set_country_flag = USA_mkultra_paper_trail
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_631_appoint = {
+	add_political_power = -25
+	USA_mkultra_appoint_ddp_helms = yes
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_631_decline = {
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_632_appoint = {
+	add_political_power = -50
+	USA_mkultra_appoint_helms = yes
+	USA_mkultra_careers_maintain = yes
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_632_pass = {
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_633_single_copy = {
+	set_country_flag = USA_mkultra_ig_1967_restricted
+	add_to_variable = { USA_mkultra_exposure = -2 }
+	add_to_variable = { USA_mkultra_helms_liability = 2 }
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_633_keep_whole = {
+	add_to_variable = { USA_mkultra_helms_liability = -1 }
+	add_to_variable = { USA_mkultra_exposure = 1 }
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_635_refuse = {
+	set_country_flag = USA_mkultra_helms_refused
+	USA_mkultra_careers_after_change = yes
+}
+
+# The cost arrives when the retained tenure ends (USA_mkultra_careers_maintain).
+USA_mkultra_resolve_635_comply = {
+	set_country_flag = USA_mkultra_helms_complied
+	add_to_variable = { USA_mkultra_helms_liability = 3 }
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_636_deny = {
+	set_country_flag = USA_mkultra_helms_denied_chile
+	add_to_variable = { USA_mkultra_helms_liability = 2 }
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_636_closed_session = {
+	add_political_power = -15
+	add_to_variable = { USA_mkultra_exposure = 2 }
+	USA_mkultra_careers_after_change = yes
+}
+
+###########################################################################
+# The 1973 cover-up (640-643). Event 320 stays the entry point.
+###########################################################################
+
+USA_mkultra_resolve_640_subproject_files = {
+	set_country_flag = USA_mkultra_careers_640_resolved
+	set_country_flag = USA_mkultra_financial_records_missed
+	USA_mkultra_careers_after_change = yes
+}
+
+# Finding the vouchers too takes a wider search; at high exposure it is noticed.
+USA_mkultra_resolve_640_everything = {
+	set_country_flag = USA_mkultra_careers_640_resolved
+	set_country_flag = USA_mkultra_financial_records_burned
+	add_political_power = -20
+	if = {
+		limit = { check_variable = { USA_mkultra_exposure > 49 } }
+		add_to_variable = { USA_mkultra_exposure = 5 }
+	}
+	USA_mkultra_careers_after_change = yes
+}
+
+# Historical: verbal at both levels (Book I p. 389).
+USA_mkultra_resolve_641_verbal = {
+	set_country_flag = USA_mkultra_order_verbal
+	add_to_variable = { USA_mkultra_gottlieb_liability = 2 }
+	add_to_variable = { USA_mkultra_helms_liability = 1 }
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_641_helms_signs = {
+	set_country_flag = USA_mkultra_order_helms
+	add_to_variable = { USA_mkultra_helms_liability = 2 }
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_642_seize = {
+	set_country_flag = USA_mkultra_gottlieb_personal_seized
+	add_political_power = -15
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_642_burn = {
+	set_country_flag = USA_mkultra_gottlieb_personal_burned
+	add_to_variable = { USA_mkultra_gottlieb_liability = 1 }
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_643_medal = {
+	set_country_flag = USA_mkultra_gottlieb_medal
+	USA_mkultra_careers_after_change = yes
+}
+
+USA_mkultra_resolve_643_quiet = {
+	USA_mkultra_careers_after_change = yes
+}
+
+###########################################################################
+# Inquiry adjustments (called from the expansion hooks)
+###########################################################################
+
+# Adds to the temp USA_mkultra_severity_score before the Church tier is mapped.
+USA_mkultra_careers_church_score_adjust = {
+	if = {
+		limit = { has_country_flag = USA_mkultra_unwitting_frozen }
+		subtract_from_temp_variable = { USA_mkultra_severity_score = 1 }
+	}
+	if = {
+		limit = { has_country_flag = USA_mkultra_paper_trail }
+		subtract_from_temp_variable = { USA_mkultra_severity_score = 1 }
+	}
+}

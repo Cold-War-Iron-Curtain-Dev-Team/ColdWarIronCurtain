@@ -116,6 +116,13 @@ class ScriptState:
                 return value in self.flags
             if key == 'has_active_mission':
                 return value in self.missions
+            if key == 'is_in_array':
+                data = {k: v for k, _, v in value}
+                if set(data) == {'array', 'value'}:
+                    array, item = data['array'], data['value']
+                else:
+                    (array, item), = data.items()
+                return self.value(item) in self.arrays.get(array, [])
             if key == 'always':
                 return value == 'yes'
             if key in ('exists', 'CWIC_espionage_enabled_trigger'):
@@ -145,16 +152,26 @@ class ScriptState:
                     previous_if = True
                 continue
             if key in ('set_variable', 'set_temp_variable', 'add_to_variable',
-                       'subtract_from_variable', 'multiply_variable', 'divide_variable'):
+                       'add_to_temp_variable', 'subtract_from_variable',
+                       'subtract_from_temp_variable', 'multiply_variable',
+                       'multiply_temp_variable', 'divide_variable',
+                       'divide_temp_variable'):
                 for target, _, source in value:
                     target = self.key(target)
                     a, b = self.variables.get(target, 0), self.value(source)
-                    self.variables[target] = {'set_variable': lambda: b,
-                        'set_temp_variable': lambda: b, 'add_to_variable': lambda: a+b,
-                        'subtract_from_variable': lambda: a-b,
-                        'multiply_variable': lambda: a*b,
-                        'divide_variable': lambda: a/b}[key]()
-            elif key == 'clamp_variable':
+                    self.variables[target] = {
+                        'set_variable': lambda: b,
+                        'set_temp_variable': lambda: b,
+                        'add_to_variable': lambda: a + b,
+                        'add_to_temp_variable': lambda: a + b,
+                        'subtract_from_variable': lambda: a - b,
+                        'subtract_from_temp_variable': lambda: a - b,
+                        'multiply_variable': lambda: a * b,
+                        'multiply_temp_variable': lambda: a * b,
+                        'divide_variable': lambda: a / b,
+                        'divide_temp_variable': lambda: a / b,
+                    }[key]()
+            elif key in ('clamp_variable', 'clamp_temp_variable'):
                 data = {k: v for k, _, v in value}
                 target = self.key(data['var'])
                 self.variables[target] = min(self.value(data['max']), max(self.value(data['min']), self.value(data['var'])))
@@ -171,19 +188,35 @@ class ScriptState:
                         result = min(high-1, math.floor(result))
                 self.variables[self.key(target)] = result
             elif key == 'set_country_flag':
-                self.flags.add(value)
+                self.flags.add(value if isinstance(value, str) else dict((k, v) for k, _, v in value)['flag'])
+            elif key == 'clr_country_flag':
+                self.flags.discard(value)
             elif key == 'activate_mission':
                 self.missions.add(value)
             elif key == 'remove_mission':
                 self.missions.discard(value)
+            elif key == 'clear_array':
+                self.arrays[value] = []
             elif key in ('add_to_array', 'remove_from_array'):
-                for array, _, source in value:
-                    items = self.arrays.setdefault(array, [])
-                    item = self.value(source)
-                    if key == 'add_to_array':
-                        items.append(item)
-                    elif item in items:
+                data = {k: v for k, _, v in value}
+                if key == 'remove_from_array' and 'array' in data and 'index' in data:
+                    items = self.arrays.setdefault(data['array'], [])
+                    idx = int(self.value(data['index']))
+                    if 0 <= idx < len(items):
+                        items.pop(idx)
+                elif key == 'remove_from_array' and 'array' in data and 'value' in data:
+                    items = self.arrays.setdefault(data['array'], [])
+                    item = self.value(data['value'])
+                    if item in items:
                         items.remove(item)
+                else:
+                    for array, _, source in value:
+                        items = self.arrays.setdefault(array, [])
+                        item = self.value(source)
+                        if key == 'add_to_array':
+                            items.append(item)
+                        elif item in items:
+                            items.remove(item)
             elif key == 'for_each_loop':
                 data = dict((k, v) for k, _, v in value)
                 for index in range(len(self.arrays.get(data['array'], []))):
@@ -191,8 +224,8 @@ class ScriptState:
                     self.execute([x for x in value if x[0] not in ('array', 'index')])
             elif key.startswith('var:'):
                 self.execute(value)
-            elif key == 'add_opinion_modifier':
-                self.calls.append('add_opinion_modifier')
+            elif key in ('add_opinion_modifier', 'add_political_power', 'country_event'):
+                self.calls.append(key)
             elif key in self.defs or key in self.stubs:
                 self.run(key)
             else:
@@ -278,7 +311,8 @@ class MergeContracts(unittest.TestCase):
         improved.run('CWIC_espionage_calculate_selected_operation')
         self.assertGreater(improved.value('selected_operation_success'), base.value('selected_operation_success'))
         self.assertLess(improved.value('selected_operation_detection'), base.value('selected_operation_detection'))
-        self.assertEqual(improved.value('selected_operation_index_cost'), 90)
+        self.assertAlmostEqual(improved.value('selected_operation_cost_millions'), 90)
+        self.assertAlmostEqual(improved.value('selected_operation_index_cost'), 0.09)
         self.assertEqual(improved.value('selected_operation_index_mission_duration'), 39)
         self.assertGreater(improved.value('selected_operation_strength'), base.value('selected_operation_strength'))
 
@@ -309,14 +343,14 @@ class MergeContracts(unittest.TestCase):
     def test_launch_snapshots_survive_selection_changes_and_double_callbacks(self):
         s = self.state()
         s.run('launch_operation_effect')
-        self.assertEqual(s.value('currentMoney'), 900)
+        self.assertAlmostEqual(s.value('currentMoney'), 999.9)
         self.assertIn('Espionage_Operation_Slot_1', s.missions)
         snapshots = {k: v for k, v in s.variables.items() if k.startswith('slot_one_')}
         s.variables.update(current_page=2, selected_squad_origin=2,
             selected_operation_index_target=99, selected_operation_index_id_token=3,
             selected_operation_base_cost=10000, selected_operation_index_risk=6)
         s.run('launch_operation_effect')
-        self.assertEqual(s.value('currentMoney'), 900)
+        self.assertAlmostEqual(s.value('currentMoney'), 999.9)
         self.assertEqual(snapshots, {k: v for k, v in s.variables.items() if k.startswith('slot_one_')})
         s.stubs.update(('CWIC_espionage_dispatch_operation_outcome', 'CWIC_espionage_resolve_casualties'))
         s.run('operation_closeout_effect')
@@ -324,12 +358,12 @@ class MergeContracts(unittest.TestCase):
         self.assertEqual(s.calls.count('CWIC_espionage_dispatch_operation_outcome'), 1)
         self.assertEqual(s.calls.count('CWIC_espionage_resolve_casualties'), 1)
         self.assertEqual(s.value('history_target'), 2)
-        self.assertEqual(s.value('currentMoney'), 900)
+        self.assertAlmostEqual(s.value('currentMoney'), 999.9)
         self.assertEqual(s.value('current_operations'), 0)
         self.assertEqual(s.value('paramilitary_squad_id_status^0'), 1)
 
     def test_unready_operations_do_not_charge_or_launch(self):
-        cases = [dict(selected_operation_index_id_token=token) for token in (3518, *range(20000, 20010))]
+        cases = [dict(selected_operation_index_id_token=token) for token in (0, 9999, 20055)]
         cases += [dict(currentMoney=0), dict(selected_squad_origin=3),
                   {'operative_1_wia^1': 1}, {'paramilitary_squad_id_status^0': 2}]
         for values in cases:
@@ -416,6 +450,148 @@ class MergeContracts(unittest.TestCase):
         text = (MOD / 'common/scripted_effects/IC_Espionage_effects.txt').read_text(encoding='utf-8-sig')
         self.assertFalse('damage = ROOT.slot_one_damage' in text,
                          'damage_building requires a literal damage amount')
+
+    def test_multi_slot_reconcile_preserves_slots_2_and_3(self):
+        s = self.state(
+            esp_s1_active=1, esp_s1_selected_squad_slot_1=0, esp_s1_slot_one_mission_token=7,
+            esp_s2_active=1, esp_s2_selected_squad_slot_1=1, esp_s2_slot_one_mission_token=8,
+            esp_s3_active=1, esp_s3_selected_squad_slot_1=2, esp_s3_slot_one_mission_token=9,
+            current_operations=1,
+            **{'paramilitary_squad_id_status^0': 2,
+               'paramilitary_squad_id_status^1': 2,
+               'paramilitary_squad_id_status^2': 2},
+        )
+        s.missions.update(('Espionage_Operation_Slot_1', 'Espionage_Operation_Slot_2', 'Espionage_Operation_Slot_3'))
+        s.arrays['current_operation_list'] = [7, 8, 9]
+        s.run('CWIC_espionage_reconcile_operation')
+        self.assertEqual(s.value('current_operations'), 3)
+        self.assertEqual(s.value('esp_s2_active'), 1)
+        self.assertEqual(s.value('esp_s3_active'), 1)
+        before = copy.deepcopy(s.variables)
+        s.run('CWIC_espionage_reconcile_operation')
+        self.assertEqual(before, s.variables)
+        # Dropping Slot 2's mission releases only Slot 2 and its squad.
+        s.missions.remove('Espionage_Operation_Slot_2')
+        s.run('CWIC_espionage_reconcile_operation')
+        self.assertEqual(s.value('esp_s2_active'), 0)
+        self.assertEqual(s.value('paramilitary_squad_id_status^1'), 1)
+        self.assertEqual(s.value('current_operations'), 2)
+        self.assertEqual(s.value('esp_s1_active'), 1)
+        self.assertEqual(s.value('esp_s3_active'), 1)
+        self.assertNotIn(8, s.arrays['current_operation_list'])
+
+    def test_abort_slots_release_mission_and_squad_without_refund(self):
+        s = self.state(
+            esp_s1_active=1, esp_s1_selected_squad_slot_1=0, esp_s1_slot_one_mission_token=7,
+            esp_s2_active=1, esp_s2_selected_squad_slot_1=1, esp_s2_slot_one_mission_token=8,
+            esp_s3_active=1, esp_s3_selected_squad_slot_1=2, esp_s3_slot_one_mission_token=9,
+            current_operations=3, currentMoney=999.5,
+            **{'paramilitary_squad_id_status^0': 2,
+               'paramilitary_squad_id_status^1': 2,
+               'paramilitary_squad_id_status^2': 2},
+        )
+        s.missions.update(('Espionage_Operation_Slot_1', 'Espionage_Operation_Slot_2', 'Espionage_Operation_Slot_3'))
+        s.arrays['current_operation_list'] = [7, 8, 9]
+        s.run('CWIC_espionage_abort_slot_2')
+        self.assertNotIn('Espionage_Operation_Slot_2', s.missions)
+        self.assertEqual(s.value('esp_s2_active'), 0)
+        self.assertEqual(s.value('paramilitary_squad_id_status^1'), 1)
+        self.assertEqual(s.value('current_operations'), 2)
+        self.assertNotIn(8, s.arrays['current_operation_list'])
+        self.assertAlmostEqual(s.value('currentMoney'), 999.5)
+        s.run('CWIC_espionage_abort_slot_1')
+        s.run('CWIC_espionage_abort_slot_3')
+        self.assertEqual(s.value('current_operations'), 0)
+        self.assertEqual(s.value('paramilitary_squad_id_status^0'), 1)
+        self.assertEqual(s.value('paramilitary_squad_id_status^2'), 1)
+        self.assertEqual(s.arrays['current_operation_list'], [])
+        self.assertAlmostEqual(s.value('currentMoney'), 999.5)
+
+    def test_mia_fifo_queue_preserves_captures_across_squads(self):
+        s = self.state(
+            CWIC_espionage_aar_pending=1,
+            selected_squad_slot_1_Current_Page_Ref=1,
+            history_target=2,
+            slot_one_successful=1,
+            **{'operative_1_mia^1': 1, 'operative_1_mia^2': 1},
+        )
+        s.run('CWIC_espionage_after_action')
+        self.assertEqual(s.value('CWIC_esp_mia_pending_1'), 1)
+        self.assertEqual(s.value('CWIC_esp_mia_page_1'), 1)
+        self.assertEqual(s.value('CWIC_esp_mia_target_1'), 2)
+        self.assertEqual(s.calls.count('country_event'), 1)
+        # Second capture on the same seat in squad 2 queues instead of overwriting.
+        s.variables.update(
+            CWIC_espionage_aar_pending=1,
+            selected_squad_slot_1_Current_Page_Ref=2,
+            history_target=3,
+        )
+        s.run('CWIC_espionage_after_action')
+        self.assertEqual(s.value('CWIC_esp_mia_page_1'), 1)
+        self.assertEqual(s.value('CWIC_esp_mia_target_1'), 2)
+        self.assertEqual(s.arrays['CWIC_esp_mia_q_page_1'], [2])
+        self.assertEqual(s.arrays['CWIC_esp_mia_q_target_1'], [3])
+        self.assertEqual(s.calls.count('country_event'), 1)
+        # Exchanging the first promotes the second and notifies.
+        s.variables['CWIC_esp_seat'] = 1
+        s.run('CWIC_espionage_exchange_operative')
+        self.assertEqual(s.value('operative_1_mia^1'), 0)
+        self.assertEqual(s.value('CWIC_esp_mia_pending_1'), 1)
+        self.assertEqual(s.value('CWIC_esp_mia_page_1'), 2)
+        self.assertEqual(s.value('CWIC_esp_mia_target_1'), 3)
+        self.assertEqual(s.calls.count('country_event'), 2)
+        s.variables['CWIC_esp_seat'] = 1
+        s.run('CWIC_espionage_exchange_operative')
+        self.assertEqual(s.value('operative_1_mia^2'), 0)
+        self.assertEqual(s.value('CWIC_esp_mia_pending_1'), 0)
+        self.assertEqual(s.arrays['CWIC_esp_mia_q_page_1'], [])
+
+    def test_mknaomi_1970_order_guards_and_terminal_preservation(self):
+        stubs = (
+            'USA_mkultra_clamp_variables', 'USA_mkultra_recompute_slot_states',
+            'USA_mkultra_gui_reconcile', 'USA_mkultra_mark_gui_dirty',
+            'USA_mkultra_evaluate_basic_inquiry',
+        )
+        # Uncommissioned (state 1) forecloses to 10 and never sets cache_retained.
+        for fn in ('USA_mkultra_resolve_1970_cbrn_comply', 'USA_mkultra_resolve_1970_cbrn_conceal'):
+            s = self.state(USA_mkultra_mknaomi_state=1)
+            s.stubs.update(stubs)
+            s.run(fn)
+            self.assertEqual(s.value('USA_mkultra_mknaomi_state'), 10, fn)
+            self.assertNotIn('USA_mkultra_mknaomi_cache_retained', s.flags, fn)
+        # Review states (3, 7) archive cleanly, free the slot, and remove review missions.
+        for start in (3, 7):
+            s = self.state(USA_mkultra_mknaomi_state=start, USA_mkultra_mknaomi_slot=1)
+            s.missions.update(('USA_mkultra_mknaomi_review', 'USA_mkultra_mknaomi_final_review'))
+            s.stubs.update(stubs)
+            s.run('USA_mkultra_resolve_1970_cbrn_comply')
+            self.assertEqual(s.value('USA_mkultra_mknaomi_state'), 4)
+            self.assertEqual(s.value('USA_mkultra_mknaomi_slot'), 0)
+            self.assertFalse(s.missions)
+            s2 = self.state(USA_mkultra_mknaomi_state=start, USA_mkultra_mknaomi_slot=2)
+            s2.missions.update(('USA_mkultra_mknaomi_review', 'USA_mkultra_mknaomi_final_review'))
+            s2.stubs.update(stubs)
+            s2.run('USA_mkultra_resolve_1970_cbrn_conceal')
+            self.assertEqual(s2.value('USA_mkultra_mknaomi_state'), 5)
+            self.assertEqual(s2.value('USA_mkultra_mknaomi_slot'), 0)
+            self.assertIn('USA_mkultra_mknaomi_cache_retained', s2.flags)
+            self.assertFalse(s2.missions)
+        # Terminal states 8, 9, 10 are never overwritten.
+        for terminal in (8, 9, 10):
+            for fn in ('USA_mkultra_resolve_1970_cbrn_comply', 'USA_mkultra_resolve_1970_cbrn_conceal'):
+                s = self.state(USA_mkultra_mknaomi_state=terminal)
+                s.stubs.update(stubs)
+                s.run(fn)
+                self.assertEqual(s.value('USA_mkultra_mknaomi_state'), terminal, (terminal, fn))
+        # Artichoke apply trigger & Grill Flame timeout/cancel invariants.
+        mk_trig = (MOD / 'common/scripted_triggers/USA_MKUltra_mknaomi_triggers.txt').read_text('utf-8-sig')
+        self.assertRegex(mk_trig, r'USA_mkultra_can_apply_artichoke_finding_trigger\s*=\s*\{[^}]*USA_mkultra_charter_active_trigger\s*=\s*yes')
+        self.assertRegex(mk_trig, r'USA_mkultra_can_apply_artichoke_finding_trigger\s*=\s*\{[^}]*USA_mkultra_artichoke_stage\s*=\s*3')
+        mk_dec = (MOD / 'common/decisions/USA_MKUltra_mknaomi_decisions.txt').read_text('utf-8-sig')
+        self.assertIn('USA_mkultra_resolve_grill_flame_skeptical = yes', mk_dec)
+        self.assertNotIn('timeout_effect = {\n\t\t\talways = no', mk_dec)
+        mk_oa = (MOD / 'common/on_actions/USA_MKUltra_on_actions.txt').read_text('utf-8-sig')
+        self.assertIn('set_variable = { USA_mkultra_mknaomi_state = 10 }', mk_oa)
 
 
 if __name__ == '__main__':

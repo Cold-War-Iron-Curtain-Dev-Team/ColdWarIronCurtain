@@ -1,0 +1,220 @@
+# Gottlieb and Helms careers (events cwic_mkultra 610-645 and 660-695).
+# Spirits, by tenure:
+#   USA_mkultra_ddp_helms            1953.4.12 - 1966.6.29  (clandestine service)
+#   USA_mkultra_dci_helms            1966.6.30 - 1973.2.2   (people layer)
+#   USA_mkultra_dci_helms_retained   1973.2.2  - 1974.8.9   (only after event 635, option b)
+#   USA_mkultra_tss_gottlieb         1953.4.12 - promotion  (people layer)
+#   USA_mkultra_tsd_gottlieb         promotion - 1973.6.30  (event 616)
+
+USA_mkultra_gottlieb_held_trigger = {
+	OR = {
+		has_idea = USA_mkultra_tss_gottlieb
+		has_idea = USA_mkultra_tsd_gottlieb
+	}
+}
+
+USA_mkultra_gottlieb_served_or_held_trigger = {
+	OR = {
+		USA_mkultra_gottlieb_held_trigger = yes
+		has_country_flag = USA_mkultra_gottlieb_served
+	}
+}
+
+USA_mkultra_helms_dci_held_trigger = {
+	OR = {
+		has_idea = USA_mkultra_dci_helms
+		has_idea = USA_mkultra_dci_helms_retained
+	}
+}
+
+USA_mkultra_helms_any_held_trigger = {
+	OR = {
+		has_idea = USA_mkultra_ddp_helms
+		USA_mkultra_helms_dci_held_trigger = yes
+	}
+}
+
+USA_mkultra_helms_served_or_held_trigger = {
+	OR = {
+		USA_mkultra_helms_any_held_trigger = yes
+		has_country_flag = USA_mkultra_helms_served
+		has_country_flag = USA_mkultra_helms_ddp_served
+	}
+}
+
+USA_mkultra_ddp_helms_window_trigger = {
+	date > 1953.4.12
+	date < 1966.6.30
+}
+
+USA_mkultra_can_appoint_ddp_helms_trigger = {
+	USA_mkultra_enabled_trigger = yes
+	USA_mkultra_ddp_helms_window_trigger = yes
+	NOT = { USA_mkultra_helms_any_held_trigger = yes }
+	NOT = { has_country_flag = USA_mkultra_helms_ddp_served }
+	NOT = { has_country_flag = USA_mkultra_helms_served }
+}
+
+USA_mkultra_careers_slot_in_research_trigger = {
+	OR = {
+		check_variable = { USA_mkultra_slot_1_state = 1 }
+		AND = {
+			has_variable = USA_mkultra_slot_2_state
+			check_variable = { USA_mkultra_slot_2_state = 1 }
+		}
+	}
+}
+
+###########################################################################
+# Event gates. Each is a window: outside it the event never fires, so a
+# charter that starts late, or the 1980 bookmark, replays nothing.
+###########################################################################
+
+# 630: the founding memorandum, with the charter.
+USA_mkultra_careers_630_due_trigger = {
+	USA_mkultra_charter_active_trigger = yes
+	date > 1953.4.12
+	date < 1954.1.1
+	NOT = { has_country_flag = USA_mkultra_careers_630_fired }
+}
+
+# 611: the safehouses, once the Midnight Climax file is past its first stage.
+USA_mkultra_careers_611_due_trigger = {
+	USA_mkultra_gottlieb_held_trigger = yes
+	has_variable = USA_mkultra_midnight_climax_stage
+	check_variable = { USA_mkultra_midnight_climax_stage > 1 }
+	date < 1966.1.1
+	NOT = { has_country_flag = USA_mkultra_careers_611_fired }
+}
+
+# 612: Leopoldville, autumn 1960.
+USA_mkultra_careers_612_due_trigger = {
+	USA_mkultra_gottlieb_held_trigger = yes
+	date > 1960.9.18
+	date < 1961.1.1
+	country_exists = COG
+	NOT = { has_country_flag = USA_mkultra_careers_612_fired }
+}
+
+# 613: devices for use against Castro.
+USA_mkultra_careers_613_due_trigger = {
+	USA_mkultra_gottlieb_held_trigger = yes
+	date < 1964.1.1
+	OR = {
+		has_completed_focus = USA_Attempt_to_Assasinate_Castro
+		has_completed_focus = USA_Deal_with_the_Underworld
+		AND = {
+			date > 1960.7.31
+			country_exists = CUB
+			CUB = { has_government = communism }
+		}
+	}
+	NOT = { has_country_flag = USA_mkultra_careers_613_fired }
+}
+
+# 615: the meeting after the Inspector General's 1963 report (event 300).
+USA_mkultra_careers_615_due_trigger = {
+	USA_mkultra_gottlieb_held_trigger = yes
+	has_country_flag = USA_mkultra_ig_review_resolved
+	date > 1963.11.28
+	date < 1964.7.1
+	NOT = { has_country_flag = USA_mkultra_careers_615_fired }
+}
+
+# 616: promotion to chief of the Technical Services Division, 1966 (the month is
+# not on record, so the event comes with the new year).
+USA_mkultra_careers_616_due_trigger = {
+	has_idea = USA_mkultra_tss_gottlieb
+	date > 1965.12.31
+	date < 1967.7.1
+	NOT = { has_country_flag = USA_mkultra_careers_616_fired }
+}
+
+# 631: Helms becomes Deputy Director for Plans, 17 February 1962.
+USA_mkultra_careers_631_due_trigger = {
+	USA_mkultra_enabled_trigger = yes
+	has_country_flag = USA_mkultra_initialized
+	date > 1962.2.16
+	date < 1963.1.1
+	NOT = { has_country_flag = USA_mkultra_helms_served }
+	NOT = { has_country_flag = USA_mkultra_careers_631_fired }
+}
+
+# 632: Director of Central Intelligence, 30 June 1966. Only for a Helms who
+# held the clandestine service; otherwise the 125 PP decision still stands.
+USA_mkultra_careers_632_due_trigger = {
+	has_country_flag = USA_mkultra_helms_ddp_served
+	USA_mkultra_can_appoint_helms_trigger = yes
+	date < 1967.1.1
+	NOT = { has_country_flag = USA_mkultra_careers_632_fired }
+}
+
+# 633: the Inspector General's report on the Castro plots, 23 May 1967.
+USA_mkultra_careers_633_due_trigger = {
+	has_idea = USA_mkultra_dci_helms
+	has_country_flag = USA_mkultra_castro_devices_issued
+	date > 1967.5.22
+	date < 1968.6.1
+	NOT = { has_country_flag = USA_mkultra_careers_633_fired }
+}
+
+# 635: 23 June 1972. Needs the President the meeting was held for.
+USA_mkultra_careers_635_due_trigger = {
+	has_idea = USA_mkultra_dci_helms
+	date > 1972.6.22
+	date < 1972.11.1
+	has_country_leader = {
+		name = "Richard Nixon"
+		ruling_only = yes
+	}
+	NOT = { has_country_flag = USA_mkultra_careers_635_fired }
+}
+
+# 636: the confirmation hearing of February 1973.
+USA_mkultra_careers_636_due_trigger = {
+	USA_mkultra_helms_served_or_held_trigger = yes
+	OR = {
+		has_country_flag = USA_mkultra_helms_served
+		USA_mkultra_helms_dci_held_trigger = yes
+	}
+	date > 1973.2.6
+	date < 1974.1.1
+	NOT = { has_country_flag = USA_mkultra_careers_636_fired }
+}
+
+# 640-641: only if event 320 ended with the files destroyed.
+USA_mkultra_careers_640_due_trigger = {
+	has_country_flag = USA_mkultra_records_destroyed
+	date < 1974.1.1
+	NOT = { has_country_flag = USA_mkultra_careers_640_fired }
+}
+
+USA_mkultra_careers_641_due_trigger = {
+	has_country_flag = USA_mkultra_careers_640_resolved
+	date < 1974.7.1
+	NOT = { has_country_flag = USA_mkultra_careers_641_fired }
+}
+
+# 642-643: Gottlieb's last month and his retirement on 30 June 1973.
+USA_mkultra_careers_642_due_trigger = {
+	USA_mkultra_gottlieb_held_trigger = yes
+	date > 1973.5.31
+	date < 1973.6.30
+	NOT = { has_country_flag = USA_mkultra_careers_642_fired }
+}
+
+USA_mkultra_careers_643_due_trigger = {
+	has_country_flag = USA_mkultra_gottlieb_in_post_1973
+	date > 1973.6.29
+	date < 1974.1.1
+	NOT = { has_country_flag = USA_mkultra_careers_643_fired }
+}
+
+# Records-room card 21, the Personnel File.
+USA_mkultra_card_21_revealed_trigger = {
+	OR = {
+		has_country_flag = USA_mkultra_careers_630_fired
+		USA_mkultra_gottlieb_served_or_held_trigger = yes
+		USA_mkultra_helms_served_or_held_trigger = yes
+	}
+}
