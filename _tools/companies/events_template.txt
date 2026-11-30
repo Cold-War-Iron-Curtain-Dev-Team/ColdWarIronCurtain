@@ -1,0 +1,112 @@
+add_namespace = CWIC_MNC
+
+# Company (MNC) invite events CWIC_MNC.1000+ are generated, one per company.
+# Edit _tools/companies/events_template.txt, then run: python _tools/companies/build_companies.py
+
+#@each all
+country_event = {
+	id = <invite_event>
+	is_triggered_only = yes
+
+	title = <invite_event>.t
+	desc = <invite_event>.d
+
+	option = {
+		name = <invite_event>.a
+
+		trigger = { cwic_mnc_<corp>_<sector>_can_grow = yes }
+
+		custom_effect_tooltip = cwic_mnc_invite_accept_tt
+		hidden_effect = {
+			set_temp_variable = { cwic_mnc_before = 0 }
+			if = {
+				limit = { has_variable = corp_<corp>_presence_<sector> }
+				set_temp_variable = { cwic_mnc_before = corp_<corp>_presence_<sector> }
+			}
+			cwic_corp_<corp>_invest_presence_<sector> = yes
+			set_variable = { cwic_mnc_last_corp = <idx> }
+			set_variable = { cwic_mnc_last_sector = <sector_id> }
+			if = {
+				limit = {
+					has_variable = corp_<corp>_presence_<sector>
+					check_variable = { corp_<corp>_presence_<sector> > cwic_mnc_before }
+				}
+				# The invitation is fulfilled: one invite buys one presence level.
+				clear_variable = cwic_invite_<corp>_<sector>
+				set_variable = { cwic_mnc_last_presence = corp_<corp>_presence_<sector> }
+				cwic_mnc_apply_sector_presence_effects_country = yes
+				set_variable = { cwic_mnc_last_tier = CWIC_mnc_presence_tier_<sector> }
+				country_event = { id = CWIC_MNC.1100 }
+			}
+			else = {
+				# Corporation lacked the capital this month; the invite stays open
+				# but loses time, so a broke corporation cannot hold it forever.
+				subtract_from_variable = { cwic_invite_<corp>_<sector> = 12 }
+				if = {
+					limit = { check_variable = { cwic_invite_<corp>_<sector> < 1 } }
+					clear_variable = cwic_invite_<corp>_<sector>
+					set_temp_variable = { cwic_mnc_lapsed = 1 }
+				}
+				else = {
+					set_temp_variable = { cwic_mnc_lapsed = 0 }
+					set_country_flag = cwic_has_pending_mnc_invite
+				}
+				set_variable = { cwic_mnc_last_lapsed = cwic_mnc_lapsed }
+				country_event = { id = CWIC_MNC.1101 }
+			}
+		}
+	}
+
+	option = {
+		name = <invite_event>.b
+		hidden_effect = {
+
+			# Longer cooldown on refusal
+			set_country_flag = { flag = cwic_invite_cd_<corp>_<sector> days = 180 }
+
+			# Corp perceives uncertainty (small shock timer bump)
+			add_to_variable = { global.CWIC_CORP_<corp>_shock_timer = 2 }
+			clamp_variable = { var = global.CWIC_CORP_<corp>_shock_timer min = 0 max = 120 }
+
+			# Declining ends the invitation
+			clear_variable = cwic_invite_<corp>_<sector>
+		}
+	}
+}
+
+#@end
+
+# Outcome of accepting a foreign investment invite (CWIC_MNC.1000-1066).
+# cwic_mnc_last_corp / _sector / _presence / _tier / _lapsed are set by the
+# accepting option; names come from CWIC_mnc_last_corp_name and
+# CWIC_mnc_last_sector_name.
+country_event = {
+	id = CWIC_MNC.1100
+	is_triggered_only = yes
+	title = CWIC_MNC.1100.t
+	desc = CWIC_MNC.1100.d
+	picture = GFX_report_event_generic_factory
+
+	option = {
+		name = CWIC_MNC.1100.a
+	}
+}
+
+country_event = {
+	id = CWIC_MNC.1101
+	is_triggered_only = yes
+	title = CWIC_MNC.1101.t
+	desc = {
+		text = CWIC_MNC.1101.d_open
+		trigger = { check_variable = { cwic_mnc_last_lapsed = 0 } }
+	}
+	desc = {
+		text = CWIC_MNC.1101.d_lapsed
+		trigger = { check_variable = { cwic_mnc_last_lapsed = 1 } }
+	}
+	picture = GFX_report_event_generic_factory
+
+	option = {
+		name = CWIC_MNC.1101.a
+	}
+}
