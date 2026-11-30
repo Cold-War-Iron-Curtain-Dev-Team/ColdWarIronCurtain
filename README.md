@@ -2,7 +2,7 @@
 
 <img src = https://i.imgur.com/HtdCckH.png />
 
-[![Steam Downloads](https://img.shields.io/steam/downloads/1458561226?logo=steam&label=Downloads)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Favorites](https://img.shields.io/steam/favorites/1458561226?logo=steam&label=Favorites)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Update Date](https://img.shields.io/steam/update-date/1458561226?logo=steam&label=Last%20updated)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226)
+[![Steam Downloads](https://img.shields.io/steam/downloads/1458561226?logo=steam&label=Downloads)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Favorites](https://img.shields.io/steam/favorites/1458561226?logo=steam&label=Favorites)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Update Date](https://img.shields.io/steam/update-date/1458561226?logo=steam&label=Last%20updated)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Views](https://img.shields.io/steam/views/1458561226?logo=steam&label=Views)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
 
 [![Download on Steam](https://img.shields.io/badge/Download%20on-Steam%20Workshop-1b2838?style=for-the-badge&logo=steam&logoColor=white)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226)
 
@@ -73,3 +73,7 @@ ChosunOne, stalker20299, Who Built The Pyrimids, PunishedYehudah, Polindus, Nico
 
 **Notable Mentions and External Credits**  
 OBh RB33, SkelSa, Arvidus, Master Splinter, Border Outline by Algerian General, Black Ice Dev Team, Ape Spirit, Modern Day 4 Dev Team, CaptainGen, MrBlazzartm, Colonial Rebel, Indyclone, Spicy, Calm Before the Storm, Algerian General, Modding Co-op Shared Asset GitLab, Spartakus, TNO, MtM, Kaiserreich Team, Stuffi3000, LimonenZitrone, Grestin, Strategy Gamer, Cherios, Yard1, Electronic Old Man for Ace Combat Font.
+
+License
+---------------------
+Cold War: Iron Curtain is licensed under the [Apache License 2.0](LICENSE).
