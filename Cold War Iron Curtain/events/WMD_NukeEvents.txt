@@ -16,28 +16,28 @@ country_event = {
 		var:temp_nuke_target^tempIx = {
 			owner = {
 				set_temp_variable = { PREV.PREV.failed_nuking = THIS.antinuke } ##FAILURE
-				set_temp_variable = { PREV.PREV.successful_nuking = 1 } ##SUCCESS
-				subtract_from_temp_variable = { PREV.PREV.successful_nuking = THIS.antinuke }
 			}
 			set_temp_variable = { PREV.AALevelCoverage = modifier@anti_balistic_coverage_modifier }
 		}
-		
+
+		# Interception chance (0-100): target's antinuke + state AA/radar coverage
 		multiply_temp_variable = { failed_nuking = 100 }
-		multiply_temp_variable = { successful_nuking = 100 }
-		round_temp_variable = successful_nuking
-		round_temp_variable = failed_nuking
 		add_to_temp_variable = { failed_nuking = AALevelCoverage }
-		subtract_from_temp_variable = { successful_nuking = AALevelCoverage }
+		# Interception difficulty: FOBS, MaRV, AMaRV and HGV each cut it by 20%
+		set_temp_variable = { wmd_interception_mult = 1 }
+		if = { limit = { has_tech = atomic_weapons_delivery_Ia } subtract_from_temp_variable = { wmd_interception_mult = 0.2 } }
+		if = { limit = { has_tech = atomic_weapons_delivery_III } subtract_from_temp_variable = { wmd_interception_mult = 0.2 } }
+		if = { limit = { has_tech = atomic_weapons_delivery_IV } subtract_from_temp_variable = { wmd_interception_mult = 0.2 } }
+		if = { limit = { has_tech = atomic_weapons_delivery_V } subtract_from_temp_variable = { wmd_interception_mult = 0.2 } }
+		multiply_temp_variable = { failed_nuking = wmd_interception_mult }
 		clamp_temp_variable = {
 			var = failed_nuking
 			min = 0
 			max = 100
 		}
-		clamp_temp_variable = {
-			var = successful_nuking
-			min = 0
-			max = 100
-		}
+		round_temp_variable = failed_nuking
+		set_temp_variable = { successful_nuking = 100 }
+		subtract_from_temp_variable = { successful_nuking = failed_nuking }
 		random_list = {
 			successful_nuking = {
 				if = {

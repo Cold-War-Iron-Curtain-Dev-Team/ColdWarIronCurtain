@@ -215,8 +215,7 @@ wmd_damage_loop_effect = {
 	}
 
 	#####ARMAMENT/DELIVERY POPULATION AND RADS#####
-	# Apply Rads to state based on atomic_weapons_armament tech lvl
-	# and set manpower reduction factor based on atomic_weapons_armament tech lvl
+	# Strength = armament tier only: rads and manpower loss (x1 / x2 / x4)
 	set_temp_variable = { tempManpowerReductionFactor = 0 }
 	if = { limit = { ROOT = { has_tech = atomic_weapons_armament_0 NOT = { has_tech = atomic_weapons_armament_I } } }
 		add_to_temp_variable = { tempManpowerReductionFactor = 1 }
@@ -228,20 +227,12 @@ wmd_damage_loop_effect = {
 		PREV.FROM = { every_neighbor_state = { add_to_variable = { var = radiation value = 36 } } }
 	}
 	else_if = { limit = { ROOT = { has_tech = atomic_weapons_armament_II } }
-		add_to_temp_variable = { tempManpowerReductionFactor = 6 }
+		add_to_temp_variable = { tempManpowerReductionFactor = 4 }
 		add_to_variable = { var = PREV.FROM.radiation value = 80 }
 		PREV.FROM = { every_neighbor_state = { add_to_variable = { var = radiation value = 64 } } }
 	}
-	# add to manpower reduction factor based on atomic_weapons_delivery tech lvl
-	if = { limit = { ROOT = { has_tech = atomic_weapons_delivery_I NOT = { has_tech = atomic_weapons_delivery_III } } }
-		add_to_temp_variable = { tempManpowerReductionFactor = 1 }
-	}
-	else_if = { limit = { ROOT = { has_tech = atomic_weapons_delivery_III NOT = { has_tech = atomic_weapons_delivery_V } } }
-		add_to_temp_variable = { tempManpowerReductionFactor = 2 }
-	}
-	else_if = { limit = { ROOT = { has_tech = atomic_weapons_delivery_V } }
-		add_to_temp_variable = { tempManpowerReductionFactor = 6 }
-	}
+	# Delivery techs do not change damage: they only change warhead cost
+	# (WMD_targeting) and interception chance (wmd_nuke.1).
 	multiply_temp_variable = { tempManpowerReductionFactor = -1 }
 	
 	# Reduce manpower on state based on state pop and reduction factor from atomic_weapons_armament
