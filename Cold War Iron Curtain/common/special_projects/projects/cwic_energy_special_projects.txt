@@ -1,0 +1,242 @@
+# ============================================================
+# CWIC Energy Special Projects
+# sp_cwic_fusion_power: ~40 year nuclear-facility project unlocked by
+# atomic_reactor_fusion_0 (1980). Completion grants atomic_reactor_fusion_I,
+# which enables the fusion_powerplant building (-75% state energy use, 1 per state).
+# Four one-off choices fire along the way (design, collaboration, magnets,
+# energy extraction). Without Gotterdammerung atomic_reactor_fusion_I is
+# ordinary research and this project is never instantiated.
+# Base length: 22 phases (establish + research + 20 prototype iterations) x 660 days.
+# ============================================================
+
+sp_cwic_fusion_power = {
+	specialization = specialization_nuclear
+	icon = GFX_sp_commercial_nuclear_reactor
+
+	prototype_time = 660
+	complexity = 5
+
+	breakthrough_cost = {
+		specialization_nuclear = 2
+	}
+
+	allowed = {
+		has_dlc = "Gotterdammerung"
+	}
+
+	available = {
+		FROM = {
+			has_tech = atomic_reactor_fusion_0
+		}
+	}
+
+	visible = {
+		FROM = {
+			NOT = { has_tech = atomic_reactor_fusion_I }
+		}
+	}
+
+	resource_cost = {
+		resources = {
+			steel = 4
+			tungsten = 2
+			chromium = 2
+		}
+	}
+
+	# keep random generic rewards rare so the choices and the ~40 year pace dominate
+	empty_reward_weight = {
+		base = 4
+	}
+
+	ai_will_do = {
+		base = 1
+		modifier = {
+			factor = 3
+			FROM = { is_major = yes }
+		}
+	}
+
+	project_output = {
+		country_effects = {
+			hidden_effect = {
+				set_country_flag = cwic_sp_completed_sp_cwic_fusion_power
+				clr_country_flag = cwic_fusion_stellarator
+			}
+			set_technology = { atomic_reactor_fusion_I = 1 popup = no }
+			custom_effect_tooltip = {
+				localization_key = SP_UNLOCK_BUILDING
+				BUILDING = fusion_powerplant
+			}
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_global_flag = fusion_first } }
+					news_event = { id = fusion.0 }
+				}
+				else = {
+					country_event = { id = fusion.1 }
+				}
+			}
+		}
+	}
+
+	generic_prototype_rewards = {
+		sp_cwic_nuclear_scientist_xp_generic_reward
+		sp_cwic_nuclear_political_interference_generic_reward
+		sp_cwic_nuclear_generic_major_breakthrough_reward
+	}
+
+	unique_prototype_rewards = {
+		# 1. Late 1980s: which confinement concept to back
+		sp_cwic_fusion_design_reward = {
+			fire_only_once = yes
+			threshold = { min = 5 max = 30 }
+			weight = { base = 1000 }
+
+			option = {
+				token = sp_cwic_fusion_design_reward_tokamak
+				default = yes
+				iteration_output = {
+					country_effects = {
+						FROM = { add_project_progress_ratio = 0.05 }
+					}
+				}
+			}
+
+			option = {
+				token = sp_cwic_fusion_design_reward_stellarator
+				iteration_output = {
+					country_effects = {
+						FROM = { add_project_progress_ratio = -0.05 }
+						custom_effect_tooltip = sp_cwic_fusion_stellarator_tt
+						hidden_effect = { set_country_flag = cwic_fusion_stellarator }
+					}
+				}
+			}
+
+			option = {
+				token = sp_cwic_fusion_design_reward_laser
+				iteration_output = {
+					country_effects = {
+						add_breakthrough_points = {
+							specialization = specialization_nuclear
+							value = 1
+						}
+						add_tech_bonus = {
+							name = sp_cwic_fusion_design_reward_laser
+							bonus = 0.5
+							uses = 2
+							category = nuclear_weapons
+						}
+					}
+				}
+			}
+		}
+
+		# 2. Late 1990s: international consortium or a national programme
+		sp_cwic_fusion_collaboration_reward = {
+			fire_only_once = yes
+			threshold = { min = 30 max = 55 }
+			weight = { base = 1000 }
+
+			option = {
+				token = sp_cwic_fusion_collaboration_reward_international
+				default = yes
+				iteration_output = {
+					country_effects = {
+						add_political_power = -100
+						FROM = { add_project_progress_ratio = 0.1 }
+						every_other_country = {
+							limit = { is_in_faction_with = ROOT }
+							add_opinion_modifier = { target = ROOT modifier = sp_cwic_fusion_partners }
+						}
+					}
+				}
+			}
+
+			option = {
+				token = sp_cwic_fusion_collaboration_reward_alone
+				iteration_output = {
+					country_effects = {
+						add_political_power = 100
+						add_stability = 0.05
+					}
+				}
+			}
+		}
+
+		# 3. 2000s: superconducting or conventional magnets
+		sp_cwic_fusion_magnets_reward = {
+			fire_only_once = yes
+			threshold = { min = 55 max = 80 }
+			weight = { base = 1000 }
+
+			option = {
+				token = sp_cwic_fusion_magnets_reward_superconducting
+				iteration_output = {
+					country_effects = {
+						FROM = { add_project_progress_ratio = 0.1 }
+						add_dynamic_modifier = { modifier = sp_cwic_fusion_superconductor_costs days = 3650 }
+						if = {
+							limit = { has_country_flag = cwic_fusion_stellarator }
+							FROM = { add_project_progress_ratio = 0.15 }
+							clr_country_flag = cwic_fusion_stellarator
+						}
+					}
+				}
+			}
+
+			option = {
+				token = sp_cwic_fusion_magnets_reward_conventional
+				default = yes
+				iteration_output = {
+					country_effects = {
+						if = {
+							limit = { has_country_flag = cwic_fusion_stellarator }
+							FROM = { add_project_progress_ratio = 0.15 }
+							clr_country_flag = cwic_fusion_stellarator
+						}
+					}
+				}
+			}
+		}
+
+		# 4. 2010s: how the reactor's energy is turned into electricity
+		sp_cwic_fusion_extraction_reward = {
+			fire_only_once = yes
+			threshold = { min = 80 max = 100 }
+			weight = { base = 1000 }
+
+			option = {
+				token = sp_cwic_fusion_extraction_reward_steam
+				default = yes
+				iteration_output = {
+					country_effects = {
+						custom_effect_tooltip = sp_cwic_fusion_extraction_reward_steam_tt
+					}
+				}
+			}
+
+			option = {
+				token = sp_cwic_fusion_extraction_reward_direct
+				iteration_output = {
+					country_effects = {
+						FROM = { add_project_progress_ratio = -0.1 }
+						add_dynamic_modifier = { modifier = sp_cwic_fusion_direct_conversion }
+					}
+				}
+			}
+
+			option = {
+				token = sp_cwic_fusion_extraction_reward_hybrid
+				iteration_output = {
+					country_effects = {
+						FROM = { add_project_progress_ratio = 0.1 }
+						add_stability = -0.05
+						add_dynamic_modifier = { modifier = sp_cwic_fusion_hybrid }
+					}
+				}
+			}
+		}
+	}
+}
