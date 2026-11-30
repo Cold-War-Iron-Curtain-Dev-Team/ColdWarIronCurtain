@@ -1,0 +1,89 @@
+# Fill ROOT.WMD_target_states_array for the selected strike tier and price it.
+# Targets: states controlled by ROOT.wmd_selected_enemies (or the Cuban Missile Crisis
+# opponents) that are within reach (see wmd_state_in_reach).
+# Warheads: 1 per state plus 1 per million people, cheaper with delivery tech.
+# Missiles: the undiscounted total.
+wmd_build_target_list = {
+	clear_array = WMD_target_states_array
+	set_variable = { warhead_cost = 0 }
+	every_state = {
+		limit = {
+			controller = {
+				OR = {
+					AND = {
+						ROOT = { check_variable = { strike_level_sov_cubamc_selected = 1 } }
+						OR = {
+							tag = TUR
+							has_idea = nato_member
+							is_in_faction_with = USA
+						}
+					}
+					AND = {
+						ROOT = { check_variable = { strike_level_usa_cubamc_selected = 1 } }
+						OR = {
+							tag = SOV
+							tag = CUB
+							is_in_faction_with = SOV
+						}
+					}
+					AND = {
+						has_war_with = ROOT
+						is_in_array = { array = ROOT.wmd_selected_enemies value = THIS.id }
+					}
+				}
+			}
+			OR = {
+				ROOT = { wmd_cuban_crisis_strike_selected = yes }
+				wmd_state_in_reach = yes
+			}
+			OR = {
+				# every strike level
+				is_capital = yes
+				# tier 2
+				AND = {
+					ROOT = { check_variable = { strike_level_tier2_selected = 1 } }
+					OR = {
+						state_population_k > 5000
+						nuclear_reactor > 0
+						controller = { divisions_in_state = { size > 6 state = PREV } }
+					}
+				}
+				# tier 3 and both Cuban Missile Crisis strikes
+				AND = {
+					ROOT = {
+						OR = {
+							check_variable = { strike_level_tier3_selected = 1 }
+							wmd_cuban_crisis_strike_selected = yes
+						}
+					}
+					OR = {
+						state_population_k > 1000
+						nuclear_reactor > 0
+						controller = { divisions_in_state = { size > 2 state = PREV } }
+					}
+				}
+			}
+		}
+		add_to_array = { ROOT.WMD_target_states_array = THIS.id }
+		add_to_variable = { ROOT.warhead_cost = 1 }
+		if = { limit = { state_population_k > 1000 }
+			set_temp_variable = { pop_millions = state_population_k }
+			divide_temp_variable = { pop_millions = 1000 }
+			round_temp_variable = pop_millions
+			add_to_variable = { ROOT.warhead_cost = pop_millions }
+		}
+	}
+
+	set_variable = { missile_cost = warhead_cost }
+	if = { limit = { OR = { has_tech = atomic_weapons_delivery_Ia has_tech = atomic_weapons_delivery_II } }
+		divide_variable = { warhead_cost = 8 }
+	}
+	else_if = { limit = { has_tech = atomic_weapons_delivery_I }
+		divide_variable = { warhead_cost = 4 }
+	}
+	round_variable = warhead_cost
+	if = { limit = { check_variable = { missile_cost > 0 } check_variable = { warhead_cost < 1 } }
+		set_variable = { warhead_cost = 1 }
+	}
+	add_to_variable = { refresh_wmd_menu = 1 }
+}

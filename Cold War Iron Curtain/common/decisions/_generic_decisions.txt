@@ -3618,40 +3618,29 @@ foreign_politics = {
 	}
 
  
+	# AI superpower first strike on every enemy capital in reach
 	nuclear_war = {
 		icon = generic_industry
-		allowed = {
-		}
-
+		visible = { is_ai = yes }
 		available = {
 			is_ai = yes
 			cwic_nuclear_use_allowed = yes
-			has_war = yes
-			has_idea = defcon_system_1
-			check_variable = { num_of_nukes > 0 }
-			check_variable = { wmd_strike_ongoing < 1 }
-			check_variable = { wmd_strike_cooldown_var < 1 }
-			check_variable = { var = wmd_missiles_total value = var:missile_cost compare = greater_than_or_equals }
 			OR = {
 				original_tag = USA
 				original_tag = SOV
 			}
-		}
-		visible = {
-			is_ai = yes
+			has_war = yes
+			has_idea = defcon_system_1
+			wmd_can_launch_missiles = yes
+			check_variable = { wmd_strike_ongoing < 1 }
+			check_variable = { wmd_strike_cooldown_var < 1 }
 		}
 		cost = 0
-		ai_will_do = {
-			factor = 1000
-		}
+		days_re_enable = 30
+		ai_will_do = { factor = 1000 }
 		complete_effect = {
-			wmd_select_all_enemies = yes
-			wmd_distance_calculator = yes
-			wmd_check_strike_missiles = yes
-			if = {
-				limit = { check_variable = { WMD_target_states_array^num > 0 } }
-				wmd_nuke_launch = yes
-			}
+			set_temp_variable = { wmd_full_strike = 0 }
+			wmd_strike_all_enemies = yes
 		}
 	}
     COMECON_DOCKYARD_Investment = {
