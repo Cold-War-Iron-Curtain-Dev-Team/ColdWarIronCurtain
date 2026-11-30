@@ -7,22 +7,47 @@ wmd_stockpile_loc = {
 	set_variable = { SRBMTotal = num_equipment@srbm_equipment }
 }
 
+# missile_selected = 1 when there are warheads and missiles to launch.
 wmd_check_strike_missiles = {
+	wmd_stockpile_loc = yes
 	set_variable = { wmd_missiles_total = ICBMTotal }
 	add_to_variable = { wmd_missiles_total = IRBMTotal }
 	add_to_variable = { wmd_missiles_total = SLBMTotal }
 	add_to_variable = { wmd_missiles_total = SRBMTotal }
-
-	if = {
-		limit = {
-			check_variable = { wmd_missiles_total > 0 }
-			check_variable = { NukeTotal > 0 }
-		}
+	set_variable = { missile_selected = 0 }
+	if = { limit = { wmd_can_launch_missiles = yes }
 		set_variable = { missile_selected = 1 }
 	}
-	else = {
-		set_variable = { missile_selected = 0}
+}
+
+# Rebuild the target list after the tier or enemy selection changed.
+wmd_refresh_strike = {
+	wmd_build_target_list = yes
+	if = { limit = { check_variable = { wmd_target_selected = 1 } }
+		wmd_check_strike_missiles = yes
 	}
+	else = {
+		set_variable = { missile_selected = 0 }
+	}
+}
+
+# Strike tier buttons: select tier wmd_tier (temp var, 1-3), or clear it if it is already selected.
+wmd_toggle_strike_tier = {
+	set_temp_variable = { wmd_selected_tier = 0 }
+	if = { limit = { check_variable = { strike_level_tier1_selected = 1 } } set_temp_variable = { wmd_selected_tier = 1 } }
+	else_if = { limit = { check_variable = { strike_level_tier2_selected = 1 } } set_temp_variable = { wmd_selected_tier = 2 } }
+	else_if = { limit = { check_variable = { strike_level_tier3_selected = 1 } } set_temp_variable = { wmd_selected_tier = 3 } }
+	set_variable = { strike_level_tier1_selected = 0 }
+	set_variable = { strike_level_tier2_selected = 0 }
+	set_variable = { strike_level_tier3_selected = 0 }
+	set_variable = { wmd_target_selected = 0 }
+	if = { limit = { NOT = { check_variable = { wmd_selected_tier = wmd_tier } } }
+		set_variable = { wmd_target_selected = 1 }
+		if = { limit = { check_variable = { wmd_tier = 1 } } set_variable = { strike_level_tier1_selected = 1 } }
+		else_if = { limit = { check_variable = { wmd_tier = 2 } } set_variable = { strike_level_tier2_selected = 1 } }
+		else = { set_variable = { strike_level_tier3_selected = 1 } }
+	}
+	wmd_refresh_strike = yes
 }
 
 wmd_reset = {
@@ -42,7 +67,6 @@ wmd_reset = {
 	set_variable = { wmd_ready_status = 0 }
 	set_variable = { wmd_authorize = 0 }
 	set_variable = { wmd_discard_confirmation = 0 }
-	set_variable = { activation_code = 0 }
 	set_variable = { missile_selected = 0 }
 	wmd_deselect_all_enemies = yes
 	clear_array = WMD_target_states_array
