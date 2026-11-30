@@ -31,7 +31,7 @@ wmd_refresh_strike = {
 	}
 }
 
-# Strike tier buttons: select tier wmd_tier (temp var, 1-3), or clear it if it is already selected.
+# Strike tier buttons: select tier wmd_gui_tier (temp var, 1-3), or clear it if it is already selected.
 wmd_toggle_strike_tier = {
 	set_temp_variable = { wmd_selected_tier = 0 }
 	if = { limit = { check_variable = { strike_level_tier1_selected = 1 } } set_temp_variable = { wmd_selected_tier = 1 } }
@@ -41,10 +41,10 @@ wmd_toggle_strike_tier = {
 	set_variable = { strike_level_tier2_selected = 0 }
 	set_variable = { strike_level_tier3_selected = 0 }
 	set_variable = { wmd_target_selected = 0 }
-	if = { limit = { NOT = { check_variable = { wmd_selected_tier = wmd_tier } } }
+	if = { limit = { NOT = { check_variable = { wmd_selected_tier = wmd_gui_tier } } }
 		set_variable = { wmd_target_selected = 1 }
-		if = { limit = { check_variable = { wmd_tier = 1 } } set_variable = { strike_level_tier1_selected = 1 } }
-		else_if = { limit = { check_variable = { wmd_tier = 2 } } set_variable = { strike_level_tier2_selected = 1 } }
+		if = { limit = { check_variable = { wmd_gui_tier = 1 } } set_variable = { strike_level_tier1_selected = 1 } }
+		else_if = { limit = { check_variable = { wmd_gui_tier = 2 } } set_variable = { strike_level_tier2_selected = 1 } }
 		else = { set_variable = { strike_level_tier3_selected = 1 } }
 	}
 	wmd_refresh_strike = yes
@@ -67,9 +67,8 @@ wmd_reset = {
 	set_variable = { wmd_authorize = 0 }
 	set_variable = { wmd_discard_confirmation = 0 }
 	set_variable = { missile_selected = 0 }
-	wmd_deselect_all_enemies = yes
+	clear_array = wmd_selected_enemies
 	clear_array = WMD_target_states_array
-	set_variable = { wmd_num_targets_selected = 0 }
 	clear_array = nuclear_power_custom_array
 	every_country = {
 		limit = { check_variable = { num_of_nukes > 0 } }
@@ -79,17 +78,12 @@ wmd_reset = {
 	add_to_variable = { refresh_wmd_menu = 1 }
 }
 
+# Target selection lives on the launcher: ROOT.wmd_selected_enemies holds country ids.
 wmd_select_all_enemies = {
+	clear_array = wmd_selected_enemies
 	for_each_scope_loop = {
 		array = enemies
-		set_variable = { THIS.checkmark = 1 }
-	}
-}
-
-wmd_deselect_all_enemies = {
-	for_each_scope_loop = {
-		array = enemies
-		set_variable = { THIS.checkmark = 0 }
+		add_to_array = { ROOT.wmd_selected_enemies = THIS.id }
 	}
 }
 
@@ -136,15 +130,13 @@ wmd_pay_missile_cost = {
 wmd_nuke_launch = {
 	# Pay before strike events or wmd_reset can clear missile_cost.
 	wmd_pay_missile_cost = yes
-	set_country_flag = { flag = wmd_recently_launched days = 30 value = 1 }
 
 	# set News Events target country
 	clr_country_flag = found
 	for_each_scope_loop = {
-		array = enemies
+		array = wmd_selected_enemies
 		if = {
 			limit = {
-				check_variable = { THIS.checkmark = 1 }
 				ROOT = { NOT = { has_country_flag = found } }
 			}
 			set_variable = { ROOT.wmd_target_country = THIS.id } # pick a country in enemies array
@@ -394,7 +386,6 @@ wmd_damage_loop_effect = {
 
 nuke_launch_plane = {
 	ROOT = { add_named_threat = { threat = 5 name = "Nuclear Attack on 1 state" } }
-	set_country_flag = { flag = wmd_recently_launched days = 30 value = 1 }
 	if = {
 		limit = {
 			tag = ISR
@@ -409,48 +400,71 @@ nuke_launch_plane = {
 }
 
 # Strike every enemy at once (AI first strike and retaliation).
-# Temp var wmd_tier: 0 = capitals only, 3 = full strike.
+# In:  temp var wmd_full_strike = 1 for a tier 3 strike, 0 for capitals only.
+#      A full strike the stockpile cannot pay for falls back to capitals.
+# Out: temp var wmd_launched = 1 if a strike went out.
 wmd_strike_all_enemies = {
-	wmd_reset = yes
-	wmd_select_all_enemies = yes
-	if = { limit = { check_variable = { wmd_tier = 3 } }
-		set_variable = { strike_level_tier3_selected = 1 }
-	}
-	wmd_build_target_list = yes
-	if = { limit = { check_variable = { WMD_target_states_array^num > 0 } }
-		wmd_nuke_launch = yes
-	}
-	else = {
+	set_temp_variable = { wmd_launched = 0 }
+	if = { limit = { check_variable = { wmd_strike_ongoing < 1 } }
 		wmd_reset = yes
+		wmd_select_all_enemies = yes
+		wmd_check_strike_missiles = yes
+		if = { limit = { check_variable = { wmd_full_strike = 1 } }
+			set_variable = { strike_level_tier3_selected = 1 }
+			wmd_build_target_list = yes
+			if = { limit = { NOT = { wmd_strike_affordable = yes } }
+				set_variable = { strike_level_tier3_selected = 0 }
+			}
+		}
+		if = { limit = { check_variable = { strike_level_tier3_selected = 0 } }
+			wmd_build_target_list = yes
+		}
+		if = { limit = { wmd_strike_affordable = yes }
+			set_temp_variable = { wmd_launched = 1 }
+			wmd_nuke_launch = yes
+		}
+		else = {
+			wmd_reset = yes
+		}
 	}
 }
 
 # on_nuke_drop, country scope = side that was hit, ROOT = launcher.
-# A nuclear power at war with the launcher gets a retaliation prompt the next day.
+# A nuclear power at war with the launcher gets a retaliation prompt the next
+# day (WMD.8 checks reach). Retaliation strikes do not provoke retaliation, so
+# a first strike leads to exactly one exchange.
 wmd_queue_retaliation = {
 	if = {
 		limit = {
 			has_war_with = ROOT
 			wmd_can_launch_missiles = yes
-			NOT = { has_country_flag = wmd_recently_launched }
 			NOT = { has_country_flag = wmd_retaliation_pending }
-			ROOT = { NOT = { check_variable = { wmd_strike_cuban_crisis = 1 } } }
+			ROOT = {
+				NOT = { has_country_flag = wmd_retaliating }
+				NOT = { check_variable = { wmd_strike_cuban_crisis = 1 } }
+			}
 		}
-		set_country_flag = wmd_retaliation_pending
+		set_country_flag = { flag = wmd_retaliation_pending days = 2 value = 1 }
 		country_event = { id = WMD.8 days = 1 }
 	}
 }
 
-# Retaliation event option: go to DEFCON 1 and strike every enemy.
+# Retaliation event option: strike every enemy and go to DEFCON 1.
 wmd_launch_retaliation = {
-	if = { limit = { NOT = { has_idea = defcon_system_1 } }
-		remove_ideas = { defcon_system_2 defcon_system_3 defcon_system_4 defcon_system_5 }
-		add_ideas = defcon_system_1
-	}
-	set_temp_variable = { wmd_tier = 3 }
+	set_country_flag = { flag = wmd_retaliating days = 30 value = 1 }
+	set_temp_variable = { wmd_full_strike = 1 }
 	wmd_strike_all_enemies = yes
-	if = { limit = { has_country_flag = wmd_recently_launched tag = SOV } every_country = { news_event = WMD.6 } }
-	else_if = { limit = { has_country_flag = wmd_recently_launched tag = USA } every_country = { news_event = WMD.7 } }
+	if = { limit = { check_variable = { wmd_launched = 1 } }
+		if = { limit = { NOT = { has_idea = defcon_system_1 } }
+			remove_ideas = { defcon_system_2 defcon_system_3 defcon_system_4 defcon_system_5 }
+			add_ideas = defcon_system_1
+		}
+		if = { limit = { tag = SOV } every_country = { news_event = WMD.6 } }
+		else_if = { limit = { tag = USA } every_country = { news_event = WMD.7 } }
+	}
+	else = {
+		clr_country_flag = wmd_retaliating
+	}
 }
 
 # Launch key clicks: each key cycles 0 -> 1 -> 2 -> 0. Each turn adds 0.125

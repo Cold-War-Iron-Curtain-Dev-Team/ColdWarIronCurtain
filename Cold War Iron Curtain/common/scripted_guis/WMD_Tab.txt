@@ -374,15 +374,15 @@ scripted_gui = {
 
 		effects = {
 			strike_level_tier1_click = {
-				set_temp_variable = { wmd_tier = 1 }
+				set_temp_variable = { wmd_gui_tier = 1 }
 				wmd_toggle_strike_tier = yes
 			}
 			strike_level_tier2_click = {
-				set_temp_variable = { wmd_tier = 2 }
+				set_temp_variable = { wmd_gui_tier = 2 }
 				wmd_toggle_strike_tier = yes
 			}
 			strike_level_tier3_click = {
-				set_temp_variable = { wmd_tier = 3 }
+				set_temp_variable = { wmd_gui_tier = 3 }
 				wmd_toggle_strike_tier = yes
 			}
 			wmd_button_launch_click = { wmd_nuke_launch = yes }
@@ -403,11 +403,11 @@ scripted_gui = {
 		triggers = {
 			WMD_no_targets_in_range_visible = {
 				check_variable = { WMD_target_states_array^num = 0 }
-				check_variable = { wmd_num_targets_selected > 0 }
+				check_variable = { wmd_selected_enemies^num > 0 }
 				check_variable = { enemies^num > 0 }
 			}
 			WMD_no_targets_selected_visible = {
-				check_variable = { wmd_num_targets_selected = 0 }
+				check_variable = { wmd_selected_enemies^num = 0 }
 				check_variable = { enemies^num > 0 }
 			}
 		}
@@ -429,19 +429,15 @@ scripted_gui = {
 		effects = {
 			## select enemy button
 			enemy_box_checked_click = {
-				set_variable = { THIS.checkmark = 1 }
-				ROOT = {
-					add_to_variable = { wmd_num_targets_selected = 1 }
-					wmd_refresh_strike = yes
-				}
+				add_to_array = { ROOT.wmd_selected_enemies = THIS.id }
+				ROOT = { wmd_refresh_strike = yes }
 			}
 
 			## deselect enemy button
 			enemy_box_unchecked_click = {
-				set_variable = { THIS.checkmark = 0 }
+				remove_from_array = { ROOT.wmd_selected_enemies = THIS.id }
 				ROOT = {
-					subtract_from_variable = { wmd_num_targets_selected = 1 }
-					if = { limit = { check_variable = { wmd_num_targets_selected < 1 } }
+					if = { limit = { check_variable = { wmd_selected_enemies^num < 1 } }
 						set_variable = { right_key_turned = 0 }
 						set_variable = { left_key_turned = 0 }
 						set_variable = { wmd_ready_status = 0 }
@@ -454,14 +450,14 @@ scripted_gui = {
 		}
 
 		triggers = {
-			enemy_box_checked_visible = { check_variable = { THIS.checkmark = 0 } }
+			enemy_box_checked_visible = { NOT = { is_in_array = { array = ROOT.wmd_selected_enemies value = THIS.id } } }
 			enemy_box_checked_click_enabled = {
 				custom_trigger_tooltip = {
 					tooltip = enemy_box_enabled_TT
 					check_variable = { ROOT.wmd_target_selected = 1 }
 				}
 			}
-			enemy_box_unchecked_visible = { check_variable = { THIS.checkmark = 1 } }
+			enemy_box_unchecked_visible = { is_in_array = { array = ROOT.wmd_selected_enemies value = THIS.id } }
 			enemy_box_unchecked_click_enabled = {
 				custom_trigger_tooltip = {
 					tooltip = enemy_box_enabled_TT
