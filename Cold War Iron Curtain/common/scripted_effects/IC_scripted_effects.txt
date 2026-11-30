@@ -621,7 +621,16 @@ ic_pulse = {
 
 	if = {
 			limit = {
-				check_variable = { var = kmt_50s_native_taiwan_var value = -0.3 compare = less_than}
+				OR = {
+					check_variable = { var = kmt_50s_native_taiwan_var value = -0.3 compare = less_than}
+					# Game rule CHI_aftermath_of_defeat = ABANDON_HOPE: an AI Taiwan falls to the Formosan revolution
+					AND = {
+						has_game_rule = { rule = CHI_aftermath_of_defeat option = ABANDON_HOPE }
+						has_global_flag = ROC_taiwan
+						date > 1950.6.1
+						CHI = { is_ai = yes NOT = { has_country_flag = Formosa_Revolution } }
+					}
+				}
 			}
 			CHI = {country_event = KMT_Taiwan50s.55}
 	}
@@ -629,10 +638,33 @@ ic_pulse = {
 	if = {
 			limit = {
 				AND = {
-					CHI = {
-						check_variable = { var = influence_array_val^0 value = 80 compare = greater_than_or_equals}
-					}
 					has_global_flag = ROC_taiwan
+					CHI = { NOT = { has_country_flag = Formosa_Revolution } }
+					OR = {
+						AND = {
+							CHI = {
+								check_variable = { var = influence_array_val^0 value = 80 compare = greater_than_or_equals}
+							}
+							# Game rule CHI_sun_liren_coup: an AI Taiwan only falls to the coup when the rule allows it
+							NOT = {
+								AND = {
+									CHI = { is_ai = yes }
+									OR = {
+										has_game_rule = { rule = CHI_sun_liren_coup option = SUN_LIREN_FAILS }
+										AND = {
+											has_game_rule = { rule = CHI_sun_liren_coup option = DEFAULT }
+											is_historical_focus_on = yes
+										}
+									}
+								}
+							}
+						}
+						AND = {
+							has_game_rule = { rule = CHI_sun_liren_coup option = SUN_LIREN_SUCCEEDS }
+							date > 1955.1.1
+							CHI = { is_ai = yes }
+						}
+					}
 				}
 
 			}

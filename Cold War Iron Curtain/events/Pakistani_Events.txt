@@ -234,8 +234,19 @@ country_event = {
 		ai_chance = {
 			factor = 75
 			modifier = {
+				NOT = { has_game_rule = { rule = PAK_rawalpindi_conspiracy option = HISTORICAL } }
 				is_historical_focus_on = yes
 				factor = 100
+			}
+			modifier = { # game rule PAK_rawalpindi_conspiracy
+				factor = 0
+				OR = {
+					has_game_rule = { rule = PAK_rawalpindi_conspiracy option = RAWALPINDI_REVOLUTION }
+				}
+			}
+			modifier = { # game rule PAK_rawalpindi_conspiracy
+				factor = 1000
+				has_game_rule = { rule = PAK_rawalpindi_conspiracy option = HISTORICAL }
 			}
 		}
 		name = Rawalpindi.1.a2
@@ -245,8 +256,19 @@ country_event = {
 		ai_chance = {
 			factor = 25
 			modifier = {
+				NOT = { has_game_rule = { rule = PAK_rawalpindi_conspiracy option = RAWALPINDI_REVOLUTION } }
 				is_historical_focus_on = yes
 				factor = 0
+			}
+			modifier = { # game rule PAK_rawalpindi_conspiracy
+				factor = 0
+				OR = {
+					has_game_rule = { rule = PAK_rawalpindi_conspiracy option = HISTORICAL }
+				}
+			}
+			modifier = { # game rule PAK_rawalpindi_conspiracy
+				factor = 1000
+				has_game_rule = { rule = PAK_rawalpindi_conspiracy option = RAWALPINDI_REVOLUTION }
 			}
 		}
 		name = Rawalpindi.1.b2
@@ -1081,7 +1103,20 @@ country_event = {
 		load_focus_tree = 60s_PAK_1965_Alt_Elections
 		complete_national_focus = PAK_Democratic_1965_Elections
 		complete_national_focus = PAK_Ayub_Khan_Centrist_Coalition
-    }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule PAK_democratic_1965_election
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = PAK_democratic_1965_election option = SHEIKH_MUJIB }
+        		}
+        	}
+        	modifier = { # game rule PAK_democratic_1965_election
+        		factor = 1000
+        		has_game_rule = { rule = PAK_democratic_1965_election option = AYUB_KHAN }
+        	}
+        }
+       }
     option = {
         name = Dem_Ayub65.1.b2
 		load_focus_tree = 60s_PAK_1965_Alt_Elections
@@ -1091,7 +1126,20 @@ country_event = {
 			ruling_party = socialist
 			elections_allowed = no
 		}
-    }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule PAK_democratic_1965_election
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = PAK_democratic_1965_election option = AYUB_KHAN }
+        		}
+        	}
+        	modifier = { # game rule PAK_democratic_1965_election
+        		factor = 1000
+        		has_game_rule = { rule = PAK_democratic_1965_election option = SHEIKH_MUJIB }
+        	}
+        }
+       }
 }
 country_event = {
 	id = Dem_Ayub65.2
@@ -1305,46 +1353,53 @@ country_event = {
 
     option = {
         name = DemRahman1970.0.a2
-		trigger = {
-			count_triggers = {
-				amount = 20
-				10 = {
-					check_variable = { 472.PPP_Support > 472.Independent_Support }
-					check_variable = { 472.PPP_Support > 472.PML_Support }
-					check_variable = { 472.PPP_Support > 472.PNA_Support }
-					check_variable = { 472.PPP_Support > 472.Awami_League_Support }
-					check_variable = { 472.PPP_Support > 472.Tehreek_e_Istiqlal_Support }
-				}
-				10 = {
-					check_variable = { 440.PPP_Support > 440.Independent_Support }
-					check_variable = { 440.PPP_Support > 440.PML_Support }
-					check_variable = { 440.PPP_Support > 440.PNA_Support }
-					check_variable = { 440.PPP_Support > 440.Awami_League_Support }
-					check_variable = { 440.PPP_Support > 440.Tehreek_e_Istiqlal_Support }
-				}
-				10 = {
-					check_variable = { 443.PPP_Support > 443.Independent_Support }
-					check_variable = { 443.PPP_Support > 443.PML_Support }
-					check_variable = { 443.PPP_Support > 443.PNA_Support }
-					check_variable = { 443.PPP_Support > 443.Awami_League_Support }
-					check_variable = { 443.PPP_Support > 443.Tehreek_e_Istiqlal_Support }
-				}
-				10 = {
-					check_variable = { 444.PPP_Support > 444.Independent_Support }
-					check_variable = { 444.PPP_Support > 444.PML_Support }
-					check_variable = { 444.PPP_Support > 444.PNA_Support }
-					check_variable = { 444.PPP_Support > 444.Awami_League_Support }
-					check_variable = { 444.PPP_Support > 444.Tehreek_e_Istiqlal_Support }
-				}
-				20 = {
-					check_variable = { 430.PPP_Support > 430.Independent_Support }
-					check_variable = { 430.PPP_Support > 430.PML_Support }
-					check_variable = { 430.PPP_Support > 430.PNA_Support }
-					check_variable = { 430.PPP_Support > 430.Awami_League_Support }
-					check_variable = { 430.PPP_Support > 430.Tehreek_e_Istiqlal_Support }
-				}
-			}			
-		}
+		trigger = { # game rule PAK_democratic_1970_election
+        	OR = {
+        		AND = { is_ai = yes has_game_rule = { rule = PAK_democratic_1970_election option = BHUTTO } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = PAK_democratic_1970_election option = SHEIKH_MUJIB } } } }
+					count_triggers = {
+						amount = 20
+						10 = {
+							check_variable = { 472.PPP_Support > 472.Independent_Support }
+							check_variable = { 472.PPP_Support > 472.PML_Support }
+							check_variable = { 472.PPP_Support > 472.PNA_Support }
+							check_variable = { 472.PPP_Support > 472.Awami_League_Support }
+							check_variable = { 472.PPP_Support > 472.Tehreek_e_Istiqlal_Support }
+						}
+						10 = {
+							check_variable = { 440.PPP_Support > 440.Independent_Support }
+							check_variable = { 440.PPP_Support > 440.PML_Support }
+							check_variable = { 440.PPP_Support > 440.PNA_Support }
+							check_variable = { 440.PPP_Support > 440.Awami_League_Support }
+							check_variable = { 440.PPP_Support > 440.Tehreek_e_Istiqlal_Support }
+						}
+						10 = {
+							check_variable = { 443.PPP_Support > 443.Independent_Support }
+							check_variable = { 443.PPP_Support > 443.PML_Support }
+							check_variable = { 443.PPP_Support > 443.PNA_Support }
+							check_variable = { 443.PPP_Support > 443.Awami_League_Support }
+							check_variable = { 443.PPP_Support > 443.Tehreek_e_Istiqlal_Support }
+						}
+						10 = {
+							check_variable = { 444.PPP_Support > 444.Independent_Support }
+							check_variable = { 444.PPP_Support > 444.PML_Support }
+							check_variable = { 444.PPP_Support > 444.PNA_Support }
+							check_variable = { 444.PPP_Support > 444.Awami_League_Support }
+							check_variable = { 444.PPP_Support > 444.Tehreek_e_Istiqlal_Support }
+						}
+						20 = {
+							check_variable = { 430.PPP_Support > 430.Independent_Support }
+							check_variable = { 430.PPP_Support > 430.PML_Support }
+							check_variable = { 430.PPP_Support > 430.PNA_Support }
+							check_variable = { 430.PPP_Support > 430.Awami_League_Support }
+							check_variable = { 430.PPP_Support > 430.Tehreek_e_Istiqlal_Support }
+						}
+					}			
+				
+        		}
+        	}
+        }
 		load_focus_tree = 60s_PAK_1970_Alt_Elections
 		complete_national_focus = PAK_Democratic_1970_Elections
 		complete_national_focus = PAK_Bhutto_Triumphs
@@ -1358,49 +1413,69 @@ country_event = {
         clr_country_flag = PAK_1977_Campaign
         clr_country_flag = PAK_1975_Campaign
         clr_country_flag = PAK_1970_Campaign
-    }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule PAK_democratic_1970_election
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = PAK_democratic_1970_election option = SHEIKH_MUJIB }
+        		}
+        	}
+        	modifier = { # game rule PAK_democratic_1970_election
+        		factor = 1000
+        		has_game_rule = { rule = PAK_democratic_1970_election option = BHUTTO }
+        	}
+        }
+       }
     option = {
         name = DemRahman1970.0.b2
-		trigger = {
-			count_triggers = {
-				amount = 20
-				10 = {
-					check_variable = { 472.Awami_League_Support > 472.Independent_Support }
-					check_variable = { 472.Awami_League_Support > 472.PML_Support }
-					check_variable = { 472.Awami_League_Support > 472.PNA_Support }
-					check_variable = { 472.Awami_League_Support > 472.PPP_Support }
-					check_variable = { 472.Awami_League_Support > 472.Tehreek_e_Istiqlal_Support }
-				}
-				10 = {
-					check_variable = { 440.Awami_League_Support > 440.Independent_Support }
-					check_variable = { 440.Awami_League_Support > 440.PML_Support }
-					check_variable = { 440.Awami_League_Support > 440.PNA_Support }
-					check_variable = { 440.Awami_League_Support > 440.PPP_Support }
-					check_variable = { 440.Awami_League_Support > 440.Tehreek_e_Istiqlal_Support }
-				}
-				10 = {
-					check_variable = { 443.Awami_League_Support > 443.Independent_Support }
-					check_variable = { 443.Awami_League_Support > 443.PML_Support }
-					check_variable = { 443.Awami_League_Support > 443.PNA_Support }
-					check_variable = { 443.Awami_League_Support > 443.PPP_Support }
-					check_variable = { 443.Awami_League_Support > 443.Tehreek_e_Istiqlal_Support }
-				}
-				10 = {
-					check_variable = { 444.Awami_League_Support > 444.Independent_Support }
-					check_variable = { 444.Awami_League_Support > 444.PML_Support }
-					check_variable = { 444.Awami_League_Support > 444.PNA_Support }
-					check_variable = { 444.Awami_League_Support > 444.PPP_Support }
-					check_variable = { 444.Awami_League_Support > 444.Tehreek_e_Istiqlal_Support }
-				}
-				20 = {
-					check_variable = { 430.Awami_League_Support > 430.Independent_Support }
-					check_variable = { 430.Awami_League_Support > 430.PML_Support }
-					check_variable = { 430.Awami_League_Support > 430.PNA_Support }
-					check_variable = { 430.Awami_League_Support > 430.PPP_Support }
-					check_variable = { 430.Awami_League_Support > 430.Tehreek_e_Istiqlal_Support }
-				}
-			}			
-		}
+		trigger = { # game rule PAK_democratic_1970_election
+        	OR = {
+        		AND = { is_ai = yes has_game_rule = { rule = PAK_democratic_1970_election option = SHEIKH_MUJIB } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = PAK_democratic_1970_election option = BHUTTO } } } }
+					count_triggers = {
+						amount = 20
+						10 = {
+							check_variable = { 472.Awami_League_Support > 472.Independent_Support }
+							check_variable = { 472.Awami_League_Support > 472.PML_Support }
+							check_variable = { 472.Awami_League_Support > 472.PNA_Support }
+							check_variable = { 472.Awami_League_Support > 472.PPP_Support }
+							check_variable = { 472.Awami_League_Support > 472.Tehreek_e_Istiqlal_Support }
+						}
+						10 = {
+							check_variable = { 440.Awami_League_Support > 440.Independent_Support }
+							check_variable = { 440.Awami_League_Support > 440.PML_Support }
+							check_variable = { 440.Awami_League_Support > 440.PNA_Support }
+							check_variable = { 440.Awami_League_Support > 440.PPP_Support }
+							check_variable = { 440.Awami_League_Support > 440.Tehreek_e_Istiqlal_Support }
+						}
+						10 = {
+							check_variable = { 443.Awami_League_Support > 443.Independent_Support }
+							check_variable = { 443.Awami_League_Support > 443.PML_Support }
+							check_variable = { 443.Awami_League_Support > 443.PNA_Support }
+							check_variable = { 443.Awami_League_Support > 443.PPP_Support }
+							check_variable = { 443.Awami_League_Support > 443.Tehreek_e_Istiqlal_Support }
+						}
+						10 = {
+							check_variable = { 444.Awami_League_Support > 444.Independent_Support }
+							check_variable = { 444.Awami_League_Support > 444.PML_Support }
+							check_variable = { 444.Awami_League_Support > 444.PNA_Support }
+							check_variable = { 444.Awami_League_Support > 444.PPP_Support }
+							check_variable = { 444.Awami_League_Support > 444.Tehreek_e_Istiqlal_Support }
+						}
+						20 = {
+							check_variable = { 430.Awami_League_Support > 430.Independent_Support }
+							check_variable = { 430.Awami_League_Support > 430.PML_Support }
+							check_variable = { 430.Awami_League_Support > 430.PNA_Support }
+							check_variable = { 430.Awami_League_Support > 430.PPP_Support }
+							check_variable = { 430.Awami_League_Support > 430.Tehreek_e_Istiqlal_Support }
+						}
+					}			
+				
+        		}
+        	}
+        }
 		load_focus_tree = 60s_PAK_1970_Alt_Elections
 		complete_national_focus = PAK_Democratic_1970_Elections
 		complete_national_focus = PAK_Sheikh_Mujibur_Rahman_Victorious
@@ -1469,7 +1544,20 @@ country_event = {
 			ruling_party = socialist
 			elections_allowed = no
 		}
-    }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule PAK_democratic_1970_election
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = PAK_democratic_1970_election option = BHUTTO }
+        		}
+        	}
+        	modifier = { # game rule PAK_democratic_1970_election
+        		factor = 1000
+        		has_game_rule = { rule = PAK_democratic_1970_election option = SHEIKH_MUJIB }
+        	}
+        }
+       }
 }
 country_event = {
 	id = DemRahman1970.1

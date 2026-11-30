@@ -400,13 +400,45 @@ immediate = { }
 
     option = {
         name = WGRElection.2.a2
+		if = { # game rule WGR_19xx_elections can force a CDU win for an AI West Germany
+			limit = { NOT = { has_government = Christian_Democratic } }
+			set_politics = { ruling_party = Christian_Democratic elections_allowed = yes }
+		}
 		load_focus_tree = WGR_Adenauer_53
-		trigger = {has_government = Christian_Democratic}	
+		trigger = { # game rule WGR_1953_elections
+        	OR = {
+        		AND = { is_ai = yes has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1953_elections option = WGR_OLLENHAUER_1953 } } } }
+		has_government = Christian_Democratic
+        		}
+        	}
+        }	
 		complete_national_focus = WGR_Adenauer_53_A_Second_Adenauer_Government
-	
-    }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule WGR_1953_elections
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = WGR_1953_elections option = WGR_OLLENHAUER_1953 }
+        		}
+        	}
+        	modifier = { # game rule WGR_1953_elections
+        		factor = 1000
+        		has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 }
+        	}
+        }
+       }
 	option = {
         name = WGRElection.2.b2
+		if = { # game rule WGR_19xx_elections can force an SPD win for an AI West Germany
+			limit = { has_government = Christian_Democratic }
+			set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
+		}
+		if = {
+			limit = { NOT = { has_country_flag = SPD_Ollenhauer } NOT = { has_country_flag = SPD_Franke } }
+			set_country_flag = SPD_Ollenhauer
+		}
         if = {
             limit = {
                 has_country_flag = SPD_Ollenhauer
@@ -419,14 +451,34 @@ immediate = { }
             }
             load_focus_tree = WGR_Franke_53
         }
-		trigger = {
-			AND = {
-				has_completed_focus = WGR_Schumacher_49_Prepare_For_the_1953_Federal_Election
-				NOT = {has_government = Christian_Democratic}
-			}
-			
-		}
-    }
+		trigger = { # game rule WGR_1953_elections
+        	OR = {
+        		AND = { is_ai = yes has_game_rule = { rule = WGR_1953_elections option = WGR_OLLENHAUER_1953 } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 } } } }
+					AND = {
+						has_completed_focus = WGR_Schumacher_49_Prepare_For_the_1953_Federal_Election
+						NOT = {has_government = Christian_Democratic}
+					}
+					
+				
+        		}
+        	}
+        }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule WGR_1953_elections
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 }
+        		}
+        	}
+        	modifier = { # game rule WGR_1953_elections
+        		factor = 1000
+        		has_game_rule = { rule = WGR_1953_elections option = WGR_OLLENHAUER_1953 }
+        	}
+        }
+       }
 }
 
 country_event = {
@@ -452,13 +504,45 @@ country_event = {
 
     option = {
         name = WGRElection.3.a2
-		trigger = {has_government = Christian_Democratic}
+		if = { # game rule WGR_19xx_elections can force a CDU win for an AI West Germany
+			limit = { NOT = { has_government = Christian_Democratic } }
+			set_politics = { ruling_party = Christian_Democratic elections_allowed = yes }
+		}
+		trigger = { # game rule WGR_1957_elections
+        	OR = {
+        		AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS } has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS } } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_OLLENHAUER_1957 } } } }
+		has_government = Christian_Democratic
+        		}
+        	}
+        }
 		load_focus_tree = WGR_Adenauer_57
 		complete_national_focus = WGR_Adenauer_57_A_Third_Adenauer_Government
-		
-    }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule WGR_1957_elections
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = WGR_1957_elections option = WGR_OLLENHAUER_1957 }
+        		}
+        	}
+        	modifier = { # game rule WGR_1957_elections
+        		factor = 1000
+        		OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS } has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS } }
+        	}
+        }
+       }
 	option = {
         name = WGRElection.3.b2
+		if = { # game rule WGR_19xx_elections can force an SPD win for an AI West Germany
+			limit = { has_government = Christian_Democratic }
+			set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
+		}
+		if = {
+			limit = { NOT = { has_country_flag = SPD_Ollenhauer } NOT = { has_country_flag = SPD_Franke } }
+			set_country_flag = SPD_Ollenhauer
+		}
         if = {
             limit = {
                 has_country_flag = SPD_Ollenhauer
@@ -471,17 +555,38 @@ country_event = {
             }
             load_focus_tree = WGR_Franke_57
         }
-		trigger = {
-			AND = {
-				OR = {
-				has_completed_focus = WGR_Ollenhauer_53_Prepare_For_the_1957_Federal_Election
-				has_completed_focus = WGR_Franke_53_Prepare_For_the_1957_Federal_Election
-				}
-				NOT = {has_government = Christian_Democratic}
-			}
-			
-		}
-    }
+		trigger = { # game rule WGR_1957_elections
+        	OR = {
+        		AND = { is_ai = yes has_game_rule = { rule = WGR_1957_elections option = WGR_OLLENHAUER_1957 } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS } has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS } } } }
+					AND = {
+						OR = {
+						has_completed_focus = WGR_Ollenhauer_53_Prepare_For_the_1957_Federal_Election
+						has_completed_focus = WGR_Franke_53_Prepare_For_the_1957_Federal_Election
+						}
+						NOT = {has_government = Christian_Democratic}
+					}
+					
+				
+        		}
+        	}
+        }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule WGR_1957_elections
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS }
+        			has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS }
+        		}
+        	}
+        	modifier = { # game rule WGR_1957_elections
+        		factor = 1000
+        		has_game_rule = { rule = WGR_1957_elections option = WGR_OLLENHAUER_1957 }
+        	}
+        }
+       }
 }
 
 country_event = {
