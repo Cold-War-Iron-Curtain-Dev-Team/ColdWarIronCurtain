@@ -31,3 +31,51 @@ cwic_nuclear_rule_stockpile_update = {
 		set_variable = { cwic_withheld_nukes = 0 }
 	}
 }
+
+# --- Economy simulation (rule CWIC_economy) ---------------
+# Economy helpers that only feed the simulation call this instead of their body
+# when the economy is disabled, so content says what it skipped:
+#	if = { limit = { cwic_economy_disabled = yes } cwic_economy_inactive_tooltip = yes }
+#	else = { ...helper body... }
+cwic_economy_inactive_tooltip = {
+	custom_effect_tooltip = cwic_economy_inactive_TT
+}
+
+# Country scope. Run once at the end of the economy seed
+# (cwic_seed_conventional_economy) when the economy is disabled. The seeded
+# values (GDP, corruption, literacy, policy levels...) stay as a frozen
+# baseline that triggers can still read.
+cwic_economy_freeze_country = {
+	# Money is not simulated: pin the treasury high enough that every money
+	# requirement passes. cwic_change_money leaves it untouched from now on.
+	set_variable = { currentMoney = 1000000 }
+	set_variable = { currentDebt = 0 }
+	set_variable = { currentDebtPayments = 0 }
+	# Outputs of the resource, food, trade and consumer-industry simulation.
+	# Frozen, they would apply stale values forever; vanilla rules take over.
+	remove_dynamic_modifier = { modifier = resource_consumption }
+	remove_dynamic_modifier = { modifier = cwic_market_refunds }
+	remove_dynamic_modifier = { modifier = cwic_trade_civ_neutrality }
+	remove_dynamic_modifier = { modifier = food_negative_in_capital }
+	remove_dynamic_modifier = { modifier = cwic_ai_trade_austerity }
+	remove_dynamic_modifier = { modifier = cwic_consumer_industry }
+	# Macro-economic crises (inflation, debt, contraction...) are judged from
+	# simulated values; with those frozen, no crisis may start or persist.
+	CWIC_clear_macro_crisis_flags = yes
+	CWIC_clear_compound_crisis_flags = yes
+	CWIC_clear_macro_crisis_ideas = yes
+	CWIC_clear_compound_crisis_ideas = yes
+	CWIC_update_active_crisis_arrays = yes
+}
+
+# Country scope. Stand-in for cwic_add_consumer_industry while the economy is
+# disabled: each call lowers consumer goods by 1%, down to -10% in total.
+cwic_economy_disabled_add_consumer_industry = {
+	add_to_variable = { cwic_ed_consumer_goods_factor = -0.01 }
+	clamp_variable = { var = cwic_ed_consumer_goods_factor min = -0.10 max = 0 }
+	custom_effect_tooltip = cwic_economy_disabled_consumer_industry_TT
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = cwic_economy_disabled_consumer_industry } } }
+		add_dynamic_modifier = { modifier = cwic_economy_disabled_consumer_industry }
+	}
+}

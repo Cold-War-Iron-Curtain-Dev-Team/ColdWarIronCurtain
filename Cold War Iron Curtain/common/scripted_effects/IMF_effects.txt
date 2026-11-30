@@ -549,31 +549,36 @@ cwic_imf_eligibility_update = {
 }
 
 cwic_imf_start_program = {
+	if = {
+		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
+		cwic_economy_inactive_tooltip = yes
+	}
+	else = {
+		# Begin a 3-tranche SBA (tunable)
+		set_country_flag = CWIC_IMF_PROGRAM_ACTIVE
+		set_variable = { CWIC_imf_tranche_remaining = 3 }
 
-	# Begin a 3-tranche SBA (tunable)
-	set_country_flag = CWIC_IMF_PROGRAM_ACTIVE
-	set_variable = { CWIC_imf_tranche_remaining = 3 }
+		# Cash injection (billions; tune later)
+		set_temp_variable = { money_change_temp = 8 } cwic_change_money = yes
 
-	# Cash injection (billions; tune later)
-	set_temp_variable = { money_change_temp = 8 } cwic_change_money = yes
+		# Credibility improvement: reduce chronic inflation pressure
+		if = { limit = { NOT = { has_variable = CWIC_inflation_bias_mom } } set_variable = { CWIC_inflation_bias_mom = 0 } }
+		subtract_from_variable = { CWIC_inflation_bias_mom = 0.001 }
+		if = { limit = { check_variable = { CWIC_inflation_bias_mom < -0.005 } } set_variable = { CWIC_inflation_bias_mom = -0.005 } }
 
-	# Credibility improvement: reduce chronic inflation pressure
-	if = { limit = { NOT = { has_variable = CWIC_inflation_bias_mom } } set_variable = { CWIC_inflation_bias_mom = 0 } }
-	subtract_from_variable = { CWIC_inflation_bias_mom = 0.001 }
-	if = { limit = { check_variable = { CWIC_inflation_bias_mom < -0.005 } } set_variable = { CWIC_inflation_bias_mom = -0.005 } }
+		# Conditionality flags (hook into spending / policy later)
+		set_country_flag = CWIC_IMF_COND_AUSTERITY
+		set_country_flag = CWIC_IMF_COND_TIGHTENING
 
-	# Conditionality flags (hook into spending / policy later)
-	set_country_flag = CWIC_IMF_COND_AUSTERITY
-	set_country_flag = CWIC_IMF_COND_TIGHTENING
+		# Stabilization reduces informalization somewhat
+		if = { limit = { NOT = { has_variable = CWIC_black_market_pressure } } set_variable = { CWIC_black_market_pressure = 0 } }
+		subtract_from_variable = { CWIC_black_market_pressure = 0.08 }
+		if = { limit = { check_variable = { CWIC_black_market_pressure < 0 } } set_variable = { CWIC_black_market_pressure = 0 } }
 
-	# Stabilization reduces informalization somewhat
-	if = { limit = { NOT = { has_variable = CWIC_black_market_pressure } } set_variable = { CWIC_black_market_pressure = 0 } }
-	subtract_from_variable = { CWIC_black_market_pressure = 0.08 }
-	if = { limit = { check_variable = { CWIC_black_market_pressure < 0 } } set_variable = { CWIC_black_market_pressure = 0 } }
-
-	# Re-entry from default
-	if = { limit = { has_country_flag = CWIC_DEFAULTED } clr_country_flag = CWIC_DEFAULTED }
-	clr_country_flag = CWIC_MARKET_LOCKOUT
+		# Re-entry from default
+		if = { limit = { has_country_flag = CWIC_DEFAULTED } clr_country_flag = CWIC_DEFAULTED }
+		clr_country_flag = CWIC_MARKET_LOCKOUT
+	}
 }
 
 cwic_imf_tranche_payout = {
