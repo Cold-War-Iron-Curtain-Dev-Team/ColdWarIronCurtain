@@ -1730,9 +1730,9 @@
 
 ## common/national_focus/RUS_90s_Yeltsin_1991.txt
 
-- [ ] `common/national_focus/RUS_90s_Yeltsin_1991.txt:136` (dead-end) RUS_Massacre_in_Sukhumi needs the global flag Sukhumi_Massacre, which is never set. RUS_The_Oslo_I_Accord requires that focus AND RUS_War_in_Abkhazia (separate prerequisite blocks), so it can never be taken.  
+- [ ] `common/national_focus/RUS_90s_Yeltsin_1991.txt:136` (dead-end) RUS_Massacre_in_Sukhumi needs the global flag Sukhumi_Massacre, which is never set. RUS_The_Oslo_I_Accord requires that focus AND RUS_War_in_Abkhazia (separate prerequisite blocks), so it can never be taken. **Deferred:** The Oslo Accord now accepts either Abkhazia predecessor. The Sukhumi Massacre focus still needs a producer for its global flag; its only named event is the focus reward itself.  
   Fix: `Set the flag from the relevant Abkhazia event, or merge Oslo's prerequisites into one OR block.`
-- [ ] `common/national_focus/RUS_90s_Yeltsin_1991.txt:164` (copy-paste) RUS_The_Oslo_I_Accord makes Israel and Palestine like SOV instead of the Russian tag RUS that owns this tree.  
+- [x] `common/national_focus/RUS_90s_Yeltsin_1991.txt:164` (copy-paste) RUS_The_Oslo_I_Accord makes Israel and Palestine like SOV instead of the Russian tag RUS that owns this tree. **Fixed:** Israel and Palestine now direct the Oslo Accord opinion bonuses to the country that completes the focus.  
   Fix: `target = ROOT (or RUS) at lines 164 and 170.`
 
 ## common/national_focus/SAF_1950s.txt
