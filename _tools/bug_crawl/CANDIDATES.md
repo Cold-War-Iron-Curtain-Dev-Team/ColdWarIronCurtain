@@ -3571,7 +3571,7 @@
 
 ## events/Pakistan_1960s_General_Events.txt
 
-- [ ] `events/Pakistan_1960s_General_Events.txt:100` (dead-end) PAK_MAAG.4 option fires PAK_MAAG.4 itself with no delay and no fire_only_once, creating an endless event loop.  
+- [x] `events/Pakistan_1960s_General_Events.txt:100` (dead-end) PAK_MAAG.4 option fires PAK_MAAG.4 itself with no delay and no fire_only_once, creating an endless event loop. **Fixed:** Remove the immediate MAAG self-call while preserving the existing delayed sequel.  
   Fix: `Remove 'country_event = PAK_MAAG.4' (the real follow-up is PAK_MAAG.5 in 365 days)`
 
 ## events/Pakistan_1975_Democratic_Events.txt
