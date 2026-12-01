@@ -3954,7 +3954,7 @@
 
 ## events/grenada.txt
 
-- [ ] `events/grenada.txt:84` (copy-paste) grenada.3 (the 1983 crisis) fires news grenada.2, the fire_only_once Bishop-revolution news already fired by grenada.1, so no news appears for the crisis.
+- [x] `events/grenada.txt:84` (copy-paste) grenada.3 (the 1983 crisis) fires news grenada.2, the fire_only_once Bishop-revolution news already fired by grenada.1, so no news appears for the crisis. **Fixed:** Report General Austin’s takeover with a separate 1983 news event and use his existing portrait for the new leader.
 
 ## events/prc.txt
 
