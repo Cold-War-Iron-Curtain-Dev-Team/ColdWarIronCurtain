@@ -56,7 +56,7 @@
 
 ## common/characters/USA_Naval_Leaders.txt
 
-- [ ] `common/characters/USA_Naval_Leaders.txt:17` (typo) Undefined naval traits 'sea_wolf' (vanilla 'seawolf') and 'cold_water_expert'; lines 17,25,62,68,104,112.  
+- [x] `common/characters/USA_Naval_Leaders.txt:17` (typo) Undefined naval traits 'sea_wolf' (vanilla 'seawolf') and 'cold_water_expert'; lines 17,25,62,68,104,112. **Fixed:** Use the existing seawolf and arctic_water_expert traits on the three American admirals.  
   Fix: `sea_wolf -> seawolf; cold_water_expert has no equivalent - remove or define`
 
 ## common/characters/VIN.txt
