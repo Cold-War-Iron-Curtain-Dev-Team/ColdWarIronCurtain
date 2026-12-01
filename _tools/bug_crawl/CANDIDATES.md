@@ -2455,7 +2455,7 @@
 
 ## common/scripted_effects/CWIC_Demography_State_Display_Effects.txt
 
-- [ ] `common/scripted_effects/CWIC_Demography_State_Display_Effects.txt:1284` (always-false) Bahai branch requires culture^0 to equal 191, 518, 517 and 516 all at once, so it can never be true.  
+- [x] `common/scripted_effects/CWIC_Demography_State_Display_Effects.txt:1284` (always-false) Bahai branch requires culture^0 to equal 191, 518, 517 and 516 all at once, so it can never be true. **Fixed:** Recognized each eligible culture as a distinct alternative in both Baha’i minority display cases.  
   Fix: `Wrap the four culture^0 checks in OR = { }.`
 
 ## common/scripted_effects/CWIC_Enviroment.txt
