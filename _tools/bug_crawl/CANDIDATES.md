@@ -844,9 +844,9 @@
 
 ## common/national_focus/60s_ETH.txt
 
-- [ ] `common/national_focus/60s_ETH.txt:2236` (always-true) ETH_60s_Germame_Neway_solidifes_control requires NOT has_country_flag negus_amha_selassie, but that flag is never set anywhere in the mod.  
+- [x] `common/national_focus/60s_ETH.txt:2236` (always-true) ETH_60s_Germame_Neway_solidifes_control requires NOT has_country_flag negus_amha_selassie, but that flag is never set anywhere in the mod. **Refuted:** The Ethiopian crown_asfaw_wossen decision sets negus_amha_selassie when it actually crowns Amha Selassie. The earlier invitation focus only makes that decision visible.  
   Fix: `Set the flag where Amha Selassie is crowned (e.g. eth60.14 fired by ETH_60s_emperor_asfaw_wossen, or that focus's completion_reward): set_country_flag = negus_amha_selassie`
-- [ ] `common/national_focus/60s_ETH.txt:3087` (always-false) ETH_60s_Negusa_Nagast_ina_Seyoume_Igziabeher can never be taken because its available flag negus_amha_selassie is never set, dead-ending the monarchist branch (wossen_university, elect_of_god, rule_by_decree, federal_state, ...).  
+- [x] `common/national_focus/60s_ETH.txt:3087` (always-false) ETH_60s_Negusa_Nagast_ina_Seyoume_Igziabeher can never be taken because its available flag negus_amha_selassie is never set, dead-ending the monarchist branch (wossen_university, elect_of_god, rule_by_decree, federal_state, ...). **Refuted:** The Ethiopian crown_asfaw_wossen decision sets negus_amha_selassie when it actually crowns Amha Selassie. The earlier invitation focus only makes that decision visible.  
   Fix: `Add set_country_flag = negus_amha_selassie to eth60.14 or to ETH_60s_emperor_asfaw_wossen completion_reward`
 
 ## common/national_focus/60s_FIN.txt
