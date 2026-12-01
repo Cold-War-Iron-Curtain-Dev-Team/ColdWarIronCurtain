@@ -3818,7 +3818,7 @@
 
 ## events/USA_watergate_nixon.txt
 
-- [ ] `events/USA_watergate_nixon.txt:156` (typo) Watergate events use the ideology 'social_liberalism', which does not exist; the defined ideology is case-sensitive 'Social_Liberalism', so these popularity changes do nothing.  
+- [x] `events/USA_watergate_nixon.txt:156` (typo) Watergate events use the ideology 'social_liberalism', which does not exist; the defined ideology is case-sensitive 'Social_Liberalism', so these popularity changes do nothing. **Fixed:** Use the defined Social Liberalism ideology group for all three affected Watergate popularity changes.  
   Fix: `ideology = Social_Liberalism`
 
 ## events/Uganda.txt
