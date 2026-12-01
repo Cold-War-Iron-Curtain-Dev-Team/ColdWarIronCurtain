@@ -3250,7 +3250,7 @@
 
 ## events/Ethiopia 60s.txt
 
-- [ ] `events/Ethiopia 60s.txt:651` (copy-paste) eth60.16 option b (MEISON victory) makes maoism the ruling party but adds 32% popularity to democratic instead.  
+- [x] `events/Ethiopia 60s.txt:651` (copy-paste) eth60.16 option b (MEISON victory) makes maoism the ruling party but adds 32% popularity to democratic instead. **Fixed:** Give the MEISON victory popularity to MEISON’s ruling ideology.  
   Fix: `add_popularity = { ideology = maoism popularity = 0.32 }`
 
 ## events/Ethiopia 70s.txt
