@@ -657,7 +657,7 @@
 
 ## common/ideas/israel_ideas.txt
 
-- [ ] `common/ideas/israel_ideas.txt:227` (typo) idea_ISR_The_Rabbinates sets consumer_goods_factor = 4 (+400%), almost certainly a missing decimal.  
+- [x] `common/ideas/israel_ideas.txt:227` (typo) idea_ISR_The_Rabbinates sets consumer_goods_factor = 4 (+400%), almost certainly a missing decimal. **Fixed:** Correct the Rabbinate consumer goods modifier to 4%.  
   Fix: `consumer_goods_factor = 0.04`
 
 ## common/ideas/italy.txt
