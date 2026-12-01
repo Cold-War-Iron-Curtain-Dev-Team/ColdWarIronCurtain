@@ -3595,9 +3595,9 @@
 
 ## events/Pakistani_Events.txt
 
-- [ ] `events/Pakistani_Events.txt:1224` (dead-end) Dem_Ayub65.5 option makes PAK fire Dem_Ayub65.5 again with no delay or fire_only_once, so the event loops forever (and stacks opinion modifiers).  
+- [x] `events/Pakistani_Events.txt:1224` (dead-end) Dem_Ayub65.5 option makes PAK fire Dem_Ayub65.5 again with no delay or fire_only_once, so the event loops forever (and stacks opinion modifiers). **Fixed:** Send Pakistan the existing deployment follow-up instead of refiring the acceptance event.  
   Fix: `Remove the self-referencing country_event (or point it to the intended follow-up, e.g. Dem_Ayub65.6)`
-- [ ] `events/Pakistani_Events.txt:1356` (dead-end) DemRahman1970.0 options require PPP or Awami League to reach a 20-weight plurality; if neither does (non-forced case), no option is valid.  
+- [x] `events/Pakistani_Events.txt:1356` (dead-end) DemRahman1970.0 options require PPP or Awami League to reach a 20-weight plurality; if neither does (non-forced case), no option is valid. **Fixed:** Offer the established 1970 election outcomes when neither plurality condition is met, preserving forced AI results.  
   Fix: `Add a fallback option or make option b the else-case of option a`
 
 ## events/Persia.txt
