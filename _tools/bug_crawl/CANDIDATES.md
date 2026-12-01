@@ -2858,7 +2858,7 @@
 
 ## common/scripted_effects/parliament_sample_scripted_effects.txt
 
-- [ ] `common/scripted_effects/parliament_sample_scripted_effects.txt:36` (copy-paste) The partial sums are wrong: t2 starts from party1 (giving 2*P1) and t3 from party3, so the seat array is filled incorrectly.  
+- [x] `common/scripted_effects/parliament_sample_scripted_effects.txt:36` (copy-paste) The partial sums are wrong: t2 starts from party1 (giving 2*P1) and t3 from party3, so the seat array is filled incorrectly. **Fixed:** Include the second party’s own seats in the cumulative array boundary.  
   Fix: `set_temp_variable = { t2 = SAMPLE_party2_seats } (keep t3 = SAMPLE_party3_seats)`
 
 ## common/scripted_effects/pie_chart_scripted_effects.txt
