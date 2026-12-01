@@ -3241,7 +3241,7 @@
 
 ## events/Eritrean_War.txt
 
-- [ ] `events/Eritrean_War.txt:33` (copy-paste) ETH_Eritrean_War.2 modifies ETH.ERITREA_insurgency, but every other ETH-side event modifies ERI.ERITREA_insurgency.  
+- [x] `events/Eritrean_War.txt:33` (copy-paste) ETH_Eritrean_War.2 modifies ETH.ERITREA_insurgency, but every other ETH-side event modifies ERI.ERITREA_insurgency. **Fixed:** Update the stored Eritrean insurgency score instead of an Ethiopian copy.  
   Fix: `add_to_variable = { ERI.ERITREA_insurgency = 5 }`
 
 ## events/Ethiopia 50s.txt
