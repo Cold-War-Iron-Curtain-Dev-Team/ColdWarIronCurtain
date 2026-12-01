@@ -1720,12 +1720,12 @@
 
 ## common/national_focus/ROC_50s.txt
 
-- [ ] `common/national_focus/ROC_50s.txt:351` (always-true) CHI_listen_to_Sun_li_jen checks the flag sun_lijen_arrested, which nothing sets, so the check always passes.
-- [ ] `common/national_focus/ROC_50s.txt:1376` (copy-paste) CHI_the_Korean_War grants volunteer allowance for Singapore (SGP) instead of Korea.  
+- [x] `common/national_focus/ROC_50s.txt:351` (always-true) CHI_listen_to_Sun_li_jen checks the flag sun_lijen_arrested, which nothing sets, so the check always passes. **Fixed:** Checks completion of the real Sun Li-jen arrest focus, including in older saves.
+- [x] `common/national_focus/ROC_50s.txt:1376` (copy-paste) CHI_the_Korean_War grants volunteer allowance for Singapore (SGP) instead of Korea. **Fixed:** Allows volunteer support for South Korea instead of Singapore.  
   Fix: `Volunteer_Allowance^KOR = 1`
-- [ ] `common/national_focus/ROC_50s.txt:4127` (typo) add_country_leader_role uses the character id CHI_sun_fo, but the defined character is CHI_Sun_Fo.  
+- [x] `common/national_focus/ROC_50s.txt:4127` (typo) add_country_leader_role uses the character id CHI_sun_fo, but the defined character is CHI_Sun_Fo. **Fixed:** Promotes Sun Fo using his defined character token.  
   Fix: `character = CHI_Sun_Fo`
-- [ ] `common/national_focus/ROC_50s.txt:6349` (other) On the chen_cheng_removed path the light-industry idea only reaches CHI_growing_light_industry2, but CHI_50s_manufacturing_hub_of_the_east swaps out CHI_growing_light_industry3, so the old idea stays alongside CHI_growing_tiger.  
+- [x] `common/national_focus/ROC_50s.txt:6349` (other) On the chen_cheng_removed path the light-industry idea only reaches CHI_growing_light_industry2, but CHI_50s_manufacturing_hub_of_the_east swaps out CHI_growing_light_industry3, so the old idea stays alongside CHI_growing_tiger. **Fixed:** The manufacturing hub replaces any preceding light-industry tier with Growing Tiger exactly once.  
   Fix: `Remove all of CHI_growing_light_industry/2/3 before adding CHI_growing_tiger, or make the removed branch reach level 3.`
 
 ## common/national_focus/RUS_90s_Yeltsin_1991.txt
