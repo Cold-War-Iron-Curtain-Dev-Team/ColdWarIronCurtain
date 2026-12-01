@@ -1023,11 +1023,11 @@
 
 ## common/national_focus/BEL_50s.txt
 
-- [ ] `common/national_focus/BEL_50s.txt:865` (scope) Build_the_Atomium adds tourism to state 516, but 516 is the Brussels province id, not a Belgian state.  
+- [x] `common/national_focus/BEL_50s.txt:865` (scope) Build_the_Atomium adds tourism to state 516, but 516 is the Brussels province id, not a Belgian state. **Fixed:** Place the Atomium’s tourism benefit in the Brussels state containing the cited Brussels province.  
   Fix: `Change `516 = {` to `6 = {`.`
-- [ ] `common/national_focus/BEL_50s.txt:3187` (typo) Bunker construction for province 6598 has no level, so it builds nothing or errors.  
+- [x] `common/national_focus/BEL_50s.txt:3187` (typo) Bunker construction for province 6598 has no level, so it builds nothing or errors. **Fixed:** Construct a level-one bunker in province 6598 alongside South Brabant’s other bunkers.  
   Fix: `Add `level = 1`.`
-- [ ] `common/national_focus/BEL_50s.txt:4543` (scope) Hydroelectric focus uses province IDs as state scopes.  
+- [x] `common/national_focus/BEL_50s.txt:4543` (scope) Hydroelectric focus uses province IDs as state scopes. **Fixed:** Build in the actual Belgian states for the five target provinces. Combine the three Wallonie orders without changing the total construction.  
   Fix: `Use Belgian state ids such as 6, 34, 57, 958 and 1507.`
 
 ## common/national_focus/BHU_1950s.txt
