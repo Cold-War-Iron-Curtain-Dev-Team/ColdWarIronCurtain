@@ -353,7 +353,7 @@
 
 ## common/decisions/SOV.txt
 
-- [ ] `common/decisions/SOV.txt:907` (dead-end) Khrushchev Ukraine mission fires Khrushchev_Ukraine.2 (line 907) and Khrushchev_Ukraine.1 (line 966), but neither event nor the namespace exists anywhere in the mod.
+- [x] `common/decisions/SOV.txt:907` (dead-end) Khrushchev Ukraine mission fires Khrushchev_Ukraine.2 (line 907) and Khrushchev_Ukraine.1 (line 966), but neither event nor the namespace exists anywhere in the mod. **Fixed:** Remove the two undefined Khrushchev in Ukraine event calls while retaining the reconstruction milestones and Khrushchev replacement flag.
 
 ## common/decisions/SSNP_Insurgency.txt
 
