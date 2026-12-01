@@ -1147,7 +1147,7 @@
 
 ## common/national_focus/EGY_50s.txt
 
-- [ ] `common/national_focus/EGY_50s.txt:2590` (cancel-out) EGY_improve_worker_rights adds policy_union_temp_3 and then the hidden_effect immediately removes all union policy ideas including temp_3.  
+- [x] `common/national_focus/EGY_50s.txt:2590` (cancel-out) EGY_improve_worker_rights adds policy_union_temp_3 and then the hidden_effect immediately removes all union policy ideas including temp_3. **Fixed:** Apply Egypt’s new union policy after clearing the previous levels.  
   Fix: `Move add_ideas = policy_union_temp_3 after the hidden_effect block.`
 
 ## common/national_focus/ETR_1950s_soviet.txt
