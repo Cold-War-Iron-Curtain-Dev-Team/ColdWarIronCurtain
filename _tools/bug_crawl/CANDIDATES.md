@@ -3119,7 +3119,7 @@
 
 ## events/Britain.txt
 
-- [ ] `events/Britain.txt:567` (copy-paste) CWelect.9 option a (Labour/Wilson wins 1966) adds conservative popularity instead of Social_Democratic.  
+- [x] `events/Britain.txt:567` (copy-paste) CWelect.9 option a (Labour/Wilson wins 1966) adds conservative popularity instead of Social_Democratic. **Fixed:** Increase Labour’s popularity when Harold Wilson wins the 1966 election.  
   Fix: `add_popularity = { ideology = Social_Democratic popularity = 0.05 }`
 
 ## events/Brunei.txt
