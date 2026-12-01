@@ -3885,15 +3885,15 @@
 
 ## events/Yugoslavia.txt
 
-- [ ] `events/Yugoslavia.txt:468` (other) Option a of yug.7 (Appoint Vice President) wraps create_country_leader in effect_tooltip, so no leader is created, unlike options b/c.  
+- [x] `events/Yugoslavia.txt:468` (other) Option a of yug.7 (Appoint Vice President) wraps create_country_leader in effect_tooltip, so no leader is created, unlike options b/c. **Fixed:** Create Lazar Koliševski as selected instead of only showing a preview.  
   Fix: `Remove the effect_tooltip wrapper.`
-- [ ] `events/Yugoslavia.txt:1198` (copy-paste) yug.33 subtracts from yug_bosnian_opinion but clamps yug_croatian_opinion.  
+- [x] `events/Yugoslavia.txt:1198` (copy-paste) yug.33 subtracts from yug_bosnian_opinion but clamps yug_croatian_opinion. **Fixed:** Clamp Bosnian opinion after reducing it.  
   Fix: `var = yug_bosnian_opinion`
-- [ ] `events/Yugoslavia.txt:1429` (copy-paste) YUG_1950s.3 and YUG_1950s.4 add the 'drought' timed idea but write the idea-duration variables for DDR_idea_first_five_year_plan.  
+- [x] `events/Yugoslavia.txt:1429` (copy-paste) YUG_1950s.3 and YUG_1950s.4 add the 'drought' timed idea but write the idea-duration variables for DDR_idea_first_five_year_plan. **Fixed:** Track the actual drought spirit’s duration for both events.  
   Fix: `Use @token:drought in both set_variable lines (both events).`
-- [ ] `events/Yugoslavia.txt:1659` (typo) YUG_1950s.12 uses lowercase ideology keys that do not exist; the mod defines Social_Democratic and Liberal_Conservatism.  
+- [x] `events/Yugoslavia.txt:1659` (typo) YUG_1950s.12 uses lowercase ideology keys that do not exist; the mod defines Social_Democratic and Liberal_Conservatism. **Fixed:** Use the registered Social Democratic and Liberal Conservative groups for the popularity effects.  
   Fix: `ideology = Social_Democratic / ideology = Liberal_Conservatism`
-- [ ] `events/Yugoslavia.txt:2533` (typo) YUG.65 checks has_idea YUG_croatian_spring_1, but the idea is YUG_idea_croatian_spring_1. The swap never runs, so the else branch adds stage 2 while stage 1 stays.  
+- [x] `events/Yugoslavia.txt:2533` (typo) YUG.65 checks has_idea YUG_croatian_spring_1, but the idea is YUG_idea_croatian_spring_1. The swap never runs, so the else branch adds stage 2 while stage 1 stays. **Fixed:** Detect the existing Croatian Spring spirit so it is swapped for stage two instead of duplicated.  
   Fix: `has_idea = YUG_idea_croatian_spring_1`
 
 ## events/_Decolonization.txt
