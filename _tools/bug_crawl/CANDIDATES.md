@@ -214,7 +214,7 @@
 
 ## common/decisions/Indochina_War.txt
 
-- [ ] `common/decisions/Indochina_War.txt:762` (other) Indochina_Struggle_Border_Conflict_Anti_Commie target_root_trigger leaves out ProFrance nations, so its ProFrance branches (.5/.6, .13/.14) are dead and ProFrance has no border-war decision.  
+- [x] `common/decisions/Indochina_War.txt:762` (other) Indochina_Struggle_Border_Conflict_Anti_Commie target_root_trigger leaves out ProFrance nations, so its ProFrance branches (.5/.6, .13/.14) are dead and ProFrance has no border-war decision. **Fixed:** Include pro-France countries in the anti-communist Indochina border conflict decision so the existing pro-France outcome branches can run.  
   Fix: `Add `is_in_array = { FRA.StruggleInvolvedNationsIndochinaProFrance = ROOT.id }` to the OR at line 762.`
 
 ## common/decisions/Indonesia.txt
