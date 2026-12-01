@@ -1299,10 +1299,10 @@
 
 ## common/national_focus/INDIA_60s.txt
 
-- [ ] `common/national_focus/INDIA_60s.txt:1847` (always-false) Bypass checks PAK flag Requsted_UN_Ceasefire, which is never set anywhere, so the bypass never fires.
-- [ ] `common/national_focus/INDIA_60s.txt:4603` (copy-paste) Hold Talks With Western Leaders (comment: improve relations with US/UK/Fra) gives a large opinion increase with PRC instead of ENG.  
+- [x] `common/national_focus/INDIA_60s.txt:1847` (always-false) Bypass checks PAK flag Requsted_UN_Ceasefire, which is never set anywhere, so the bypass never fires. **Fixed:** Bypasses India's duplicate ceasefire request once Pakistan completes its own existing UN request focus.
+- [x] `common/national_focus/INDIA_60s.txt:4603` (copy-paste) Hold Talks With Western Leaders (comment: improve relations with US/UK/Fra) gives a large opinion increase with PRC instead of ENG. **Fixed:** Western talks improve India's relations with Britain in both directions.  
   Fix: `Replace PRC with ENG in the two blocks at lines 4601-4612.`
-- [ ] `common/national_focus/INDIA_60s.txt:5248` (copy-paste) Indira Doctrine gives BHU an opinion modifier toward itself instead of toward RAJ.  
+- [x] `common/national_focus/INDIA_60s.txt:5248` (copy-paste) Indira Doctrine gives BHU an opinion modifier toward itself instead of toward RAJ. **Fixed:** Bhutan's Indira Doctrine opinion modifier targets India.  
   Fix: `Change target = BHU to target = RAJ at line 5248.`
 
 ## common/national_focus/INDIA_70s.txt
