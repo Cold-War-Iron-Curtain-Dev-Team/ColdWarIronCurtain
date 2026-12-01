@@ -2,7 +2,7 @@
 
 Every design draws its art ONCE in a local 60x26 box (x 0..59, y 0..25) and is
 rendered twice:
-  * module icon  76x42  -> art at (8,1),  label rows 31-39   (equipment designer)
+  * module icon  76x42  -> art at (8,1),  label rows 31-39, x 5..70 (inside the designer slot frame)
   * tech icon    64x64  -> art at (2,12), label rows 42-50   (same layout as the
     NSB armour tech icons, which are the 56x42 module icon pasted at (4,11))
 
@@ -1425,6 +1425,21 @@ ICONS = TORP + GUNS + ASHM + RADAR + AIRDEF + SONAR + ASW + ECM + AVIATION + LAU
 # Modules that used to borrow a sprite we now redraw: keep their current art under their own name.
 LEGACY = []
 
+# Module category icons (GFX_SMI_<category>, the category list in the designer): the art of the
+# category's newest design, no label. carrier_deck / A2A_navalradar are left out: a module has that same name.
+CATEGORIES = {
+    'countermeasures': 'CM_6', 'maritime_sonar': 'SN_4', 'maritime_ta_fcs': 'FC_6', 'ship_subkiller': 'SK_6',
+    'ship_armament_light': 'L_4', 'ship_armament_medium': 'M_4', 'ship_armament_heavy': 'H_3', 'ship_armament_super_heavy': 'S_1',
+    'ship_armament_asm': 'A_4', 'ship_armament_heavyasm': 'AH_4',
+    'ship_AA_gun': 'AG_1', 'ciws': 'CW_2', 'ship_SAM_mid_range': 'SR_2', 'ship_SAM_long_range': 'LR_4',
+    'VLS_module': 'VL_1', 'sub_slbm_tube': 'SB_4', 'ship_screen_aviation': 'HE_4',
+    'ship_torpedo_small': 'T_4', 'sub_torpedo_small': 'T_4', 'ship_torpedo_large': 'TL_2', 'sub_torpedo_large': 'TL_2',
+    'screen_engine_light': 'EL_4', 'screen_engine': 'ES_4', 'capital_engine': 'EC_4', 'superheavy_engine': 'EH_4',
+    'capital_nuclear_engine': 'NC_4', 'superheavy_nuclear_engine': 'NC_4',
+    'sub_engine_alpha': 'SD_4', 'sub_engine_beta': 'NS_4', 'sub_engine_mega': 'SM_4', 'sub_engine_mega_nuclear': 'NS_4',
+}
+CAT_DIR = MOD_DIR + '/Categories'
+
 # ======================================================================
 def label_at(c, x0, x1, y, left, year):
     x = x0
@@ -1434,7 +1449,10 @@ def label_at(c, x0, x1, y, left, year):
 
 def render_module(art, left, year):
     c = Canvas(76, 42); c.ox, c.oy = 8, 1; art(c); c.ox = c.oy = 0
-    label_at(c, 1, 74, 31, left, year); return c.render()
+    label_at(c, 5, 70, 31, left, year); return c.render()   # designer slot frame border sits at x=2 / x=73
+
+def render_category(art):                                   # art centred vertically, no label
+    c = Canvas(76, 42); c.ox, c.oy = 8, 8; art(c); return c.render()
 
 def render_tech(art, left, year):
     c = Canvas(64, 64); c.ox, c.oy = 2, 12; art(c); c.ox = c.oy = 0
@@ -1463,6 +1481,12 @@ def build(sheet=None):
         f.writelines(mods)
         f.write('\n### Legacy art for modules that used to borrow a redrawn sprite\n\n')
         f.writelines(sprite(n, p) for n, p in LEGACY)
+        f.write('\n### Module category icons (no label)\n\n')
+        arts = {r[0]: r[5] for r in ICONS}
+        os.makedirs(CAT_DIR, exist_ok=True)
+        for cat, key in CATEGORIES.items():
+            cp = '%s/%s.png' % (CAT_DIR, cat); ci = render_category(arts[key]); ci.save(cp)
+            f.write(sprite('GFX_SMI_' + cat, cp)); out.append(('CAT_' + cat, ci, ci.crop((6, -11, 70, 53))))
         f.write('\n### CWIC Naval Rework Tech Icons\n\n')
         f.writelines(techs)
         f.write('}\n')

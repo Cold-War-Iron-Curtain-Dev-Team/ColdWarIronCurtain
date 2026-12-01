@@ -31,7 +31,9 @@ REAL SYSTEM: <named system for that era, e.g. RIM-7M Sea Sparrow> (if blank, pic
 - 5x9 pixel font, 1-px letter spacing, green, from the tank icons (glyphs in draw.py FONT; add new ones in the same 5x9 style).
 - Left: role code, with a count where relevant: `1x 76MM`, `1x CIWS`, `ASHM`, `TORP`, `SR-SAM`, `LR-SAM`.
   2-px gap after the count.
-- Right-aligned 2 px from the edge: apostrophe + 2-digit tech year, e.g. `'85`.
+- Module icons: label runs x 5..70 (left text starts at x=5, year right-aligned to x=70). The designer slot frame
+  (vanilla equipment_module_bg, 76x47) draws its border at x=2 and x=73, so anything outside x 3..72 is covered.
+- Year: apostrophe + 2-digit tech year, e.g. `'85`.
 
 ## Workflow
 1. Add the design to _tools/naval_icons.py: an art function drawing in a LOCAL 60x26 box (x 0..59, y 0..25), plus a registry

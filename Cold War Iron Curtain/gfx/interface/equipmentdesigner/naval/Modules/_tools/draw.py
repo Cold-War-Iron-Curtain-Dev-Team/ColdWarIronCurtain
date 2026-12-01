@@ -1,7 +1,7 @@
 import sys
 from PIL import Image
-BRIGHT={'G':(140,255,197),'R':(254,136,136),'B':(140,182,255),'Y':(197,162,33),'W':(255,255,255)}
-DARK={'G':(80,161,129),'R':(161,79,79),'B':(87,114,161),'Y':(124,103,19),'W':(177,177,177)}
+BRIGHT={'G':(140,255,197),'R':(254,136,136),'B':(140,182,255),'Y':(197,162,33),'W':(255,255,255),'A':(128,136,132)}
+DARK={'G':(80,161,129),'R':(161,79,79),'B':(87,114,161),'Y':(124,103,19),'W':(177,177,177),'A':(62,68,65)}
 FONT={
 'S':[".###.","#...#","#....","#....",".###.","....#","....#","#...#",".###."],
 'A':[".###.","#...#","#...#","#...#","#####","#...#","#...#","#...#","#...#"],
@@ -121,3 +121,19 @@ def naval_waves(c,style='sine',period=12,phase=0):
         for x0 in range(1-phase,W-2,period):
             for dx,y in shape:
                 if 1<=x0+dx<=W-3: c.p(x0+dx,y,'B')
+
+
+def ellipse_pts(rx, ry):
+    """integer outline points of an ellipse centred on 0,0 (all four quadrants)"""
+    pts = set(); x, y = 0, ry; rx2, ry2 = rx * rx, ry * ry
+    d1 = ry2 - rx2 * ry + rx2 / 4; dx, dy = 0, 2 * rx2 * y
+    while dx < dy:
+        pts.add((x, y)); x += 1; dx += 2 * ry2
+        if d1 < 0: d1 += dx + ry2
+        else: y -= 1; dy -= 2 * rx2; d1 += dx - dy + ry2
+    d2 = ry2 * (x + 0.5) ** 2 + rx2 * (y - 1) ** 2 - rx2 * ry2
+    while y >= 0:
+        pts.add((x, y)); y -= 1; dy -= 2 * rx2
+        if d2 > 0: d2 += rx2 - dy
+        else: x += 1; dx += 2 * ry2; d2 += dx - dy + rx2
+    return {(sx * a, sy * b) for a, b in pts for sx in (1, -1) for sy in (1, -1)}
