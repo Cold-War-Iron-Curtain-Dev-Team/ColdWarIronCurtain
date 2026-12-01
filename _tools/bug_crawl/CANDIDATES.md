@@ -945,7 +945,7 @@
 
 ## common/national_focus/60s_PAK_Democratic_Ayub.txt
 
-- [ ] `common/national_focus/60s_PAK_Democratic_Ayub.txt:154` (copy-paste) PAK_Federal_Quotas fires non-existent event Dem_s.2; sibling foci use Dem_Ayub.1/.3 and Dem_Ayub.2 exists unused here.  
+- [x] `common/national_focus/60s_PAK_Democratic_Ayub.txt:154` (copy-paste) PAK_Federal_Quotas fires non-existent event Dem_s.2; sibling foci use Dem_Ayub.1/.3 and Dem_Ayub.2 exists unused here. **Fixed:** Fire the existing Democratic Ayub Federal Quotas event.  
   Fix: `country_event = Dem_Ayub.2`
 
 ## common/national_focus/60s_PAK_Shared.txt
