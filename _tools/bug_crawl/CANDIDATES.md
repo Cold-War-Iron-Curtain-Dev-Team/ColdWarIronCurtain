@@ -2686,9 +2686,9 @@
 
 ## common/scripted_effects/PRC_70s_scripted_effects.txt
 
-- [ ] `common/scripted_effects/PRC_70s_scripted_effects.txt:345` (copy-paste) xinan_contribute checks whether PRC owns state 1132 but then applies the modifier to 434 instead of 1132.  
+- [x] `common/scripted_effects/PRC_70s_scripted_effects.txt:345` (copy-paste) xinan_contribute checks whether PRC owns state 1132 but then applies the modifier to 434 instead of 1132. **Fixed:** Applied the Xinan contribution to state 1132, matching the ownership condition.  
   Fix: `Change 434 = { to 1132 = { at line 345.`
-- [ ] `common/scripted_effects/PRC_70s_scripted_effects.txt:542` (var-unset) chinese_five_year_plan_finish overwrites its computed remainder with FYP_progress_full, which is never set anywhere, then subtracts that unset variable, so SPC_workcapacity is never reduced.  
+- [x] `common/scripted_effects/PRC_70s_scripted_effects.txt:542` (var-unset) chinese_five_year_plan_finish overwrites its computed remainder with FYP_progress_full, which is never set anywhere, then subtracts that unset variable, so SPC_workcapacity is never reduced. **Fixed:** Reduced PRC work capacity by the computed unfinished portion of the Five-Year Plan.  
   Fix: `Delete line 542 and subtract FYP_progress_full_temp: subtract_from_variable = { SPC_workcapacity = FYP_progress_full_temp }.`
 
 ## common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt
