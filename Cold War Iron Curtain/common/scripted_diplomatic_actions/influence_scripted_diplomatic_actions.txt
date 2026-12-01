@@ -379,6 +379,16 @@ scripted_diplomatic_actions = {
 		on_sent_effect = {}
 		# runs when the action is properly sent and accepted
 		complete_effect = {
+			if = {
+				limit = { NOT = { is_in_array = { array = cwic_mutual_defense_partners value = ROOT.id } } }
+				add_to_array = { cwic_mutual_defense_partners = ROOT.id }
+			}
+			ROOT = {
+				if = {
+					limit = { NOT = { is_in_array = { array = cwic_mutual_defense_partners value = PREV.id } } }
+					add_to_array = { cwic_mutual_defense_partners = PREV.id }
+				}
+			}
 			ROOT = { set_country_flag = { flag = diplomatic_action_cooldown value = 1 days = 1 } }
 			ROOT = {
 				give_guarantee = PREV
@@ -474,6 +484,8 @@ scripted_diplomatic_actions = {
 		on_sent_effect = {}
 		# runs when the action is properly sent and accepted
 		complete_effect = {
+			remove_from_array = { cwic_mutual_defense_partners = ROOT.id }
+			ROOT = { remove_from_array = { cwic_mutual_defense_partners = PREV.id } }
 			ROOT = { set_country_flag = { flag = diplomatic_action_cooldown value = 1 days = 1 } }
 			ROOT = {
 				diplomatic_relation = {

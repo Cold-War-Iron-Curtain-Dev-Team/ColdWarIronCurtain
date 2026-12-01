@@ -1232,7 +1232,7 @@ country_event = {
 		}
     }
 	option = {
-        name = Adenauer49.110.d
+        name = Adenauer49.110.d_option
 		trigger = {
 			AND = {
 				has_country_flag = WGR_Amnesty_Law_Illegals_Not_Allowed
@@ -1274,6 +1274,25 @@ country_event = {
 		}
     }
 	
+
+	option = {
+		name = Adenauer49.110.g
+		trigger = {
+			has_country_flag = WGR_Amnesty_Law_Illegals_Allowed
+			has_country_flag = WGR_Amnesty_Law_Wider_Range
+			has_country_flag = WGR_Amnesty_Law_Stacking_Penalties_Not_Allowed
+		}
+		add_timed_idea = { idea = WGR_Straffreiheitsgesetz_1 days = 180 }
+	}
+	option = {
+		name = Adenauer49.110.h
+		trigger = {
+			has_country_flag = WGR_Amnesty_Law_Illegals_Allowed
+			has_country_flag = WGR_Amnesty_Law_Regular_Range
+			has_country_flag = WGR_Amnesty_Law_Stacking_Penalties_Not_Allowed
+		}
+		add_timed_idea = { idea = WGR_Straffreiheitsgesetz_5 days = 180 }
+	}
 }
 
 country_event = {
@@ -2777,7 +2796,6 @@ country_event = {
     desc = Adenauer53.43.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
     option = {
         name = Adenauer53.43.a
@@ -4623,7 +4641,6 @@ country_event = {
     desc = Schumacher49.70.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
     option = {
         name = Schumacher49.70.a
@@ -5024,7 +5041,6 @@ country_event = {
     desc = Schumacher49.160.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
    
 
@@ -5728,7 +5744,7 @@ country_event = {
         name = SchuDeath.4.b
         trigger = {
             check_variable = {
-                Ollenhauer_Influence > Franke_Influence
+                Ollenhauer_Influence >= Franke_Influence
             }
         }
 		create_country_leader = {
@@ -7987,7 +8003,6 @@ country_event = {
                 modifier = medium_increase
             }
         }
-        WGR_Decrease_KPD_Approval = yes
         WGR_Increase_KPD_State_Control = yes
 		WGR_Increase_KPD_Approval = yes
         custom_effect_tooltip = WGR_Increase_KPD_Approval_tt
@@ -8155,15 +8170,18 @@ country_event = {
     desc = Reimann.152.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
     option = {
         name = Reimann.152.a
 		add_political_power = -100
 		WGR = {
-			add_popularity = {
-                ideology = nationalist
-                popularity = 0.05
+			if = {
+				limit = { NOT = { has_country_flag = cwic_reimann_152_wgr_reaction } }
+				set_country_flag = cwic_reimann_152_wgr_reaction
+				add_popularity = {
+	                ideology = nationalist
+	                popularity = 0.05
+				}
 			}
 		}
     }
@@ -8182,13 +8200,13 @@ country_event = {
     option = {
 		trigger = {tag = WGR}
         name = Reimann.171.a
+		DDR = { change_tag_from = WGR }
 		DDR = {
 			annex_country = {
 					target = WGR
 					transfer_troops = yes
 			}
 		}
-		DDR = { change_tag_from = WGR }
 		news_event = Reimann.172
 			
 		
@@ -8839,7 +8857,6 @@ country_event = {
     desc = Gehlen.121.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
     option = {
         name = Gehlen.121.a
@@ -9495,7 +9512,7 @@ country_event = {
 			factor = 0
 			modifier = {
 				check_variable = {
-					Nato_Trust > 70
+					WGR.Nato_Trust > 70
 				}
 				add = 100
 			}
@@ -9739,7 +9756,7 @@ country_event = {
 			factor = 0
 			modifier = {
 				check_variable = {
-					Nato_Trust > 60
+					WGR.Nato_Trust > 60
 				}
 				add = 100
 			}
@@ -9794,6 +9811,10 @@ country_event = {
         name = Gehlen.40.a
 		set_country_flag = WGR_Bielefeld_Conference_Harsh_Demands_Accepted
 		set_country_flag = WGR_Bielefeld_Conference_Successful
+		add_days_mission_timeout = {
+			mission = WGR_NATO_Bielefeld_Conference
+			days = -40
+		}
 		country_event = {
 				id = Gehlen.41
 				days = 2
@@ -10906,7 +10927,10 @@ news_event = {
 
     option = {
         name = Manstein.10.a
-		country_event = Speidel.0
+		if = {
+			limit = { tag = WGR }
+			country_event = Speidel.0
+		}
     }
 }
 
@@ -11108,7 +11132,7 @@ country_event = {
         }
         FRA = {
                 add_opinion_modifier = {
-                target = USA
+                target = WGR
                 modifier = small_increase
             }
         }
@@ -11150,7 +11174,7 @@ country_event = {
         }
         FRA = {
                 add_opinion_modifier = {
-                target = USA
+                target = WGR
                 modifier = small_increase
             }
         }

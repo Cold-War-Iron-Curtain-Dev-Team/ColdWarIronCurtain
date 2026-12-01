@@ -113,7 +113,7 @@ update_operation_ai = {
 			
 			# air infiltration
 			set_temp_variable = { score = 50 }
-			add_to_temp_variable = { t = num_deployed_planes }
+			set_temp_variable = { t = num_deployed_planes }
 			divide_temp_variable = { t = 10 }
 			add_to_temp_variable = { score = t }
 			clamp_temp_variable = { var = score max = 180 }
@@ -210,22 +210,19 @@ update_operation_ai = {
 							operation = var:v
 							value > 0
 						}
-						
-						# lower score if we have a finished operation
-						multiply_temp_variable = { operation_types_scores^i = 0.5 }
-								
-						# cancel if more than 1 is executed
-						if = {
-							limit = {
-								num_finished_operations = {
-									target = var:generic_operation_target
-									operation = var:v
-									value > 1
-								}
-								
-								set_temp_variable = { operation_types_scores^i = -1 }
+					}
+					# Lower the score after one completed operation.
+					multiply_temp_variable = { operation_types_scores^i = 0.5 }
+					# Skip operations already completed more than once.
+					if = {
+						limit = {
+							num_finished_operations = {
+								target = var:generic_operation_target
+								operation = var:v
+								value > 1
 							}
 						}
+						set_temp_variable = { operation_types_scores^i = -1 }
 					}
 				}
 			}
@@ -237,6 +234,9 @@ update_operation_ai = {
 			if = {
 				limit = { check_variable = { v > 0 } }
 				set_variable = { generic_operation_type_to_run = operation_types^i } # used in ai strat generic_operation_ai
+			}
+			else = {
+				set_variable = { generic_operation_type_to_run = 0 }
 			}
 		}
 		else =
