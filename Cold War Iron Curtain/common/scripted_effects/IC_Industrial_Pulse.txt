@@ -1,5 +1,5 @@
 # Monthly industry/food update for one country. Building resource upkeep and resource
-# extraction bonuses are vanilla modifiers (buildings, cwic_resource_efficiency).
+# extraction bonuses are vanilla modifiers on buildings, ideas, techs and policies.
 industrial_pulse = {
 	if = {
 		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
@@ -268,7 +268,6 @@ industrial_pulse = {
 
 industrial_pulse_food_script = {
 	calc_pollution_country_factors = yes
-	cwic_calc_resource_efficiency_country = yes	# national extraction bonus, also used by farms below
 	every_owned_state = {
 		calc_state_pollution_effect = yes
 		add_to_variable = { PREV.food_consumption = food_consumption_base }
@@ -344,7 +343,7 @@ industrial_pulse_food_script = {
 		set_temp_variable = { farm_infra_eff = building_level@state_infrastructure }
 		clamp_temp_variable = { var = farm_infra_eff min = 0 max = 9 }
 		multiply_temp_variable = { farm_infra_eff = 0.07 }
-		add_to_temp_variable = { farm_infra_eff = PREV.cwic_resource_efficiency_gain }
+		add_to_temp_variable = { farm_infra_eff = PREV.modifier@local_resources_tungsten_factor }	# national mining bonus (ideas, techs, policies)
 		set_variable = { farm_output_efficiency = farm_output }
 		multiply_variable = { farm_output_efficiency = farm_infra_eff }
 		add_to_variable = { farm_output = farm_output_efficiency }
