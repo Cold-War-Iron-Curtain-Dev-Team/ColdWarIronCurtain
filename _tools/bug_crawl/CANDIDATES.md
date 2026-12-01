@@ -1890,7 +1890,7 @@
 
 ## common/national_focus/Simba_60s.txt
 
-- [ ] `common/national_focus/Simba_60s.txt:989` (copy-paste) SIM_Solidfy_Soviet_Relations adds opinion with PRC (China) instead of the Soviet Union, duplicating SIM_Solidfy_Relations_with_Mao.  
+- [x] `common/national_focus/Simba_60s.txt:989` (copy-paste) SIM_Solidfy_Soviet_Relations adds opinion with PRC (China) instead of the Soviet Union, duplicating SIM_Solidfy_Relations_with_Mao. **Fixed:** Improve bilateral relations with the Soviet Union in the Soviet diplomacy focus.  
   Fix: `Replace PRC with the Soviet tag (SOV, or CUM as used for Soviet producer elsewhere in this file) at lines 989 and 993.`
 
 ## common/national_focus/Sov_Five_Year_Plan_Nine.txt
