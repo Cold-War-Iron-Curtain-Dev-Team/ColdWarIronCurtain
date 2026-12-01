@@ -3947,9 +3947,9 @@
 
 ## events/chile.txt
 
-- [ ] `events/chile.txt:17` (typo) The chl events use the ideology key 'social_liberalism', but the ideology is defined as 'Social_Liberalism', so that share is likely ignored and popularities do not add up as intended.  
+- [x] `events/chile.txt:17` (typo) The chl events use the ideology key 'social_liberalism', but the ideology is defined as 'Social_Liberalism', so that share is likely ignored and popularities do not add up as intended. **Fixed:** Use the registered Social Liberalism ideology group in all Chilean popularity distributions in this file.  
   Fix: `Rename to Social_Liberalism.`
-- [ ] `events/chile.txt:116` (other) chl.3 and chl.4 create leaders whose expire date is a month before the event's own date, so they are already expired when created.  
+- [x] `events/chile.txt:116` (other) chl.3 and chl.4 create leaders whose expire date is a month before the event's own date, so they are already expired when created. **Fixed:** Remove already-past expiration dates so the two scripted election winners remain eligible until replaced by their later events.  
   Fix: `Remove the expire lines or set them to the end of term (1970 / 1973).`
 
 ## events/grenada.txt
