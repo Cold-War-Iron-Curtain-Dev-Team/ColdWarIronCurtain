@@ -3448,7 +3448,7 @@
 
 ## events/Korean_War.txt
 
-- [ ] `events/Korean_War.txt:1139` (copy-paste) UN-initiative armistice path: korea.22 (North Korean response) sends KOR the China-path response korea.19 instead of the UN-path response korea.23, leaving korea.23 unreachable.  
+- [x] `events/Korean_War.txt:1139` (copy-paste) UN-initiative armistice path: korea.22 (North Korean response) sends KOR the China-path response korea.19 instead of the UN-path response korea.23, leaving korea.23 unreachable. **Fixed:** Route North Korea’s UN-sponsored armistice reply to the South Korean UN-path event.  
   Fix: `Change korea.22 to fire korea.23 if the UN path is meant to use its own response; otherwise delete korea.23.`
 
 ## events/Later_Stalin_Events.txt
