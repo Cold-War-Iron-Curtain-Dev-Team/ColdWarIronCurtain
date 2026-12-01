@@ -3368,8 +3368,8 @@
 
 ## events/Indonesian_Independence_War.txt
 
-- [ ] `events/Indonesian_Independence_War.txt:47` (dead-end) Indonesia_A_Route / Indonesia_B_Route are never set (the only setter is commented out in .1), so every branch of Indonesian_National_Revolution.2 is dead and .3/.16/.22 never fire from it.
-- [ ] `events/Indonesian_Independence_War.txt:537` (copy-paste) The Dutch-victory check in Indonesian_National_Revolution.100 tests province 10382, while the Indonesian branch and the comment use Bukittinggi = 10354.  
+- [ ] `events/Indonesian_Independence_War.txt:47` (dead-end) Indonesia_A_Route / Indonesia_B_Route are never set (the only setter is commented out in .1), so every branch of Indonesian_National_Revolution.2 is dead and .3/.16/.22 never fire from it. **Deferred:** The Indonesian opener has a single live guerrilla choice with no military route effect. The planned offensive choice and Dutch response are intentionally commented out, with no independent route activation.
+- [x] `events/Indonesian_Independence_War.txt:537` (copy-paste) The Dutch-victory check in Indonesian_National_Revolution.100 tests province 10382, while the Indonesian branch and the comment use Bukittinggi = 10354. **Fixed:** Use the same Bukittinggi province in the Dutch victory condition as in the Indonesian condition.  
   Fix: `global.province_controllers^10354 = HOL.id`
 
 ## events/Iranian_Revolution.txt
