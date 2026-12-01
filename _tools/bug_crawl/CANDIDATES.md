@@ -3616,7 +3616,7 @@
 
 ## events/Project_FUBELT.txt
 
-- [ ] `events/Project_FUBELT.txt:103` (copy-paste) FUBELT.4.a, the positive stability reaction to the successful Chilean coup, includes communist Cuba alongside NATO members.  
+- [x] `events/Project_FUBELT.txt:103` (copy-paste) FUBELT.4.a, the positive stability reaction to the successful Chilean coup, includes communist Cuba alongside NATO members. **Fixed:** Give the positive coup reaction only to NATO members; Cuba can use the Soviet-aligned or neutral reaction as appropriate.  
   Fix: `Remove tag = CUB from .a (Cuba gets .b through is_in_faction_with = SOV)`
 
 ## events/Red_Scare_USA.txt
