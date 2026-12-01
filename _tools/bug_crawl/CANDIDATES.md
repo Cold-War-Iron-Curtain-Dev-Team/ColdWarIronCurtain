@@ -1395,17 +1395,17 @@
 
 ## common/national_focus/KMT_1950s_Victory.txt
 
-- [ ] `common/national_focus/KMT_1950s_Victory.txt:1530` (other) Focus KMT_establish_embassies_in_indochina defines two available blocks; one silently overrides the other.  
+- [x] `common/national_focus/KMT_1950s_Victory.txt:1530` (other) Focus KMT_establish_embassies_in_indochina defines two available blocks; one silently overrides the other. **Fixed:** Keeps both Indochina embassy requirements in one availability block.  
   Fix: `Merge both conditions into one available block.`
-- [ ] `common/national_focus/KMT_1950s_Victory.txt:2640` (other) Focus KMT_recognise_saigon_authority_in_vietnam defines two available blocks; one silently overrides the other.  
+- [x] `common/national_focus/KMT_1950s_Victory.txt:2640` (other) Focus KMT_recognise_saigon_authority_in_vietnam defines two available blocks; one silently overrides the other. **Fixed:** Keeps both Saigon recognition conditions in one availability block.  
   Fix: `Merge into one available block.`
-- [ ] `common/national_focus/KMT_1950s_Victory.txt:2733` (always-false) Condition appears inverted: the preceding every_possible_country moves PQC_Vu_Hong_Khanh to CHI, so NOT has_character is false and the leader/commander roles are never added.  
+- [x] `common/national_focus/KMT_1950s_Victory.txt:2733` (always-false) Condition appears inverted: the preceding every_possible_country moves PQC_Vu_Hong_Khanh to CHI, so NOT has_character is false and the leader/commander roles are never added. **Fixed:** Adds the leader and commander roles when China has received VÃ…Â© HÃ¡Â»â€œng Khanh.  
   Fix: `limit = { has_character = PQC_Vu_Hong_Khanh }`
-- [ ] `common/national_focus/KMT_1950s_Victory.txt:5011` (scope) else nested inside if; without MtG the legacy IJN OOB never loads.  
+- [x] `common/national_focus/KMT_1950s_Victory.txt:5011` (scope) else nested inside if; without MtG the legacy IJN OOB never loads. **Fixed:** Loads the existing legacy naval OOB in the non-Man the Guns branch.  
   Fix: `Move else block after the if's closing brace.`
-- [ ] `common/national_focus/KMT_1950s_Victory.txt:5039` (scope) else nested inside if; without MtG the legacy US-ship OOB never loads.  
+- [x] `common/national_focus/KMT_1950s_Victory.txt:5039` (scope) else nested inside if; without MtG the legacy US-ship OOB never loads. **Fixed:** Loads the existing legacy naval OOB in the non-Man the Guns branch.  
   Fix: `Move else block after the if's closing brace.`
-- [ ] `common/national_focus/KMT_1950s_Victory.txt:5369` (copy-paste) Branch checking has_idea KMT_land_reform_backlash_1 removes backlash_2 instead, so backlash_1 is never cleared here.  
+- [x] `common/national_focus/KMT_1950s_Victory.txt:5369` (copy-paste) Branch checking has_idea KMT_land_reform_backlash_1 removes backlash_2 instead, so backlash_1 is never cleared here. **Fixed:** Removes the low backlash tier when that tier is present.  
   Fix: `remove_ideas = KMT_land_reform_backlash_1`
 
 ## common/national_focus/KMT_Burma_50s.txt
