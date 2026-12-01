@@ -3299,7 +3299,7 @@
 
 ## events/Ghanaian Skeleton Events.txt
 
-- [ ] `events/Ghanaian Skeleton Events.txt:223` (copy-paste) gha_skeleton.6 (Kufuor, 2001) names the Liberal_Conservatism party 'National Democratic Congress' / NDC, which is Rawlings' party copied from gha_skeleton.5.  
+- [x] `events/Ghanaian Skeleton Events.txt:223` (copy-paste) gha_skeleton.6 (Kufuor, 2001) names the Liberal_Conservatism party 'National Democratic Congress' / NDC, which is Rawlings' party copied from gha_skeleton.5. **Fixed:** Give Kufuor’s government its New Patriotic Party name.  
   Fix: `long_name = "New Patriotic Party" name = "NPP"`
 
 ## events/Goa_War.txt
