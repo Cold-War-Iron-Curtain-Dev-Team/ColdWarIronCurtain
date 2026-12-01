@@ -1285,17 +1285,17 @@
 
 ## common/national_focus/HUN_60s_Kadar.txt
 
-- [ ] `common/national_focus/HUN_60s_Kadar.txt:336` (dead-end) Reinvigorate_Soviet_Trade fires event HUN_60s_Kadar.5 which is not defined.
-- [ ] `common/national_focus/HUN_60s_Kadar.txt:2145` (other) add_ideas = Childrens_Railway references an idea that is not defined (only localisation exists).  
+- [x] `common/national_focus/HUN_60s_Kadar.txt:336` (dead-end) Reinvigorate_Soviet_Trade fires event HUN_60s_Kadar.5 which is not defined. **Fixed:** Replaces the missing Soviet trade event with the mod's bilateral trade-opinion modifier.
+- [ ] `common/national_focus/HUN_60s_Kadar.txt:2145` (other) add_ideas = Childrens_Railway references an idea that is not defined (only localisation exists). **Deferred:** The sole reward references an undefined idea with only a name in localisation. Its effects and duration are not specified.  
   Fix: `Define the Childrens_Railway idea or replace with an existing one.`
-- [ ] `common/national_focus/HUN_60s_Kadar.txt:2284` (other) add_ideas = HUN_Expanding_our_Infrasutructure references an undefined idea (only localisation exists).  
+- [ ] `common/national_focus/HUN_60s_Kadar.txt:2284` (other) add_ideas = HUN_Expanding_our_Infrasutructure references an undefined idea (only localisation exists). **Deferred:** The sole reward references an undefined idea with only a name in localisation. Its effects and duration are not specified.  
   Fix: `Define the idea in common/ideas.`
-- [ ] `common/national_focus/HUN_60s_Kadar.txt:2730` (dead-end) Denounce_Capitalist_Consumerism fires HUN_KADAR_ECON.5, which is commented out in events.  
+- [x] `common/national_focus/HUN_60s_Kadar.txt:2730` (dead-end) Denounce_Capitalist_Consumerism fires HUN_KADAR_ECON.5, which is commented out in events. **Fixed:** Removes the call to the commented-out event while retaining the denunciation's existing effects.  
   Fix: `Remove the call or restore the event definition.`
-- [ ] `common/national_focus/HUN_60s_Kadar.txt:3008` (dead-end) activate_mission HUN_Agrarian_Decisions_ATL_Mission references an undefined mission, so the agrarian decision path (and hun_agri_decisions_complete checked at line 3534) never progresses.
-- [ ] `common/national_focus/HUN_60s_Kadar.txt:3370` (typo) custom_effect_tooltip is placed inside add_to_variable, where it is not a valid key; the tooltip is ignored.  
+- [x] `common/national_focus/HUN_60s_Kadar.txt:3008` (dead-end) activate_mission HUN_Agrarian_Decisions_ATL_Mission references an undefined mission, so the agrarian decision path (and hun_agri_decisions_complete checked at line 3534) never progresses. **Fixed:** Removes invocation of the undefined ATL mission. The category already opens on the focus flag, and its existing decisions count their own completions.
+- [x] `common/national_focus/HUN_60s_Kadar.txt:3370` (typo) custom_effect_tooltip is placed inside add_to_variable, where it is not a valid key; the tooltip is ignored. **Fixed:** Moves the office-park income tooltip to effect scope.  
   Fix: `Move custom_effect_tooltip = Office_Park_Income_Increase_TT outside the add_to_variable block (or use tooltip = ...).`
-- [ ] `common/national_focus/HUN_60s_Kadar.txt:3411` (dead-end) activate_mission HUN_Agrarian_Decisions_OTL_Mission references an undefined mission.
+- [x] `common/national_focus/HUN_60s_Kadar.txt:3411` (dead-end) activate_mission HUN_Agrarian_Decisions_OTL_Mission references an undefined mission. **Fixed:** Removes invocation of the undefined OTL mission. The category already opens on the focus flag and its decisions count completions.
 
 ## common/national_focus/INDIA_60s.txt
 
