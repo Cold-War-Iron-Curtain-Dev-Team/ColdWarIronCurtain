@@ -3246,7 +3246,7 @@
 
 ## events/Ethiopia 50s.txt
 
-- [ ] `events/Ethiopia 50s.txt:483` (always-false) eth50.15 option b requires has_prepared_famine_relief, a flag that is never set anywhere, so the option can never be shown.
+- [ ] `events/Ethiopia 50s.txt:483` (always-false) eth50.15 option b requires has_prepared_famine_relief, a flag that is never set anywhere, so the option can never be shown. **Deferred:** No Ethiopian famine-relief preparation sets the required flag, and both options currently grant the same famine penalty. The intended relief unlock and gameplay effect are missing.
 
 ## events/Ethiopia 60s.txt
 
