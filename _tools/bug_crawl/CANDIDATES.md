@@ -682,7 +682,7 @@
 
 ## common/ideas/uk_focus_tree.txt
 
-- [ ] `common/ideas/uk_focus_tree.txt:56` (copy-paste) lowmilitarism has the same +1% conscription as HighMilitarism; the 'low' version was likely meant to reduce it.
+- [ ] `common/ideas/uk_focus_tree.txt:56` (copy-paste) lowmilitarism has the same +1% conscription as HighMilitarism; the 'low' version was likely meant to reduce it. **Deferred:** The two spirits share a conscription bonus even though their names suggest different policies. Neither spirit has an active scripted grant, and the localization does not establish the balance values.
 
 ## common/ideas/usa.txt
 
