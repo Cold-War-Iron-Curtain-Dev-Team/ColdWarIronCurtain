@@ -357,7 +357,7 @@
 
 ## common/decisions/SSNP_Insurgency.txt
 
-- [ ] `common/decisions/SSNP_Insurgency.txt:28` (always-false) The SSNP_Coup mission puts all of its effects (the coup news event, LEB turning fascist, state cleanup) in complete_effect, but available = { always = no } means it can never complete. There is also no timeout_effect, so the coup never happens.  
+- [x] `common/decisions/SSNP_Insurgency.txt:28` (always-false) The SSNP_Coup mission puts all of its effects (the coup news event, LEB turning fascist, state cleanup) in complete_effect, but available = { always = no } means it can never complete. There is also no timeout_effect, so the coup never happens. **Fixed:** Resolve the SSNP coup when the mission timer expires and cancel it if the insurgency ends first.  
   Fix: `Rename complete_effect to timeout_effect`
 
 ## common/decisions/Somalia.txt
