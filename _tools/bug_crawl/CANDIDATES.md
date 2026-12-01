@@ -1837,10 +1837,10 @@
 
 ## common/national_focus/SOV_Ustinov.txt
 
-- [ ] `common/national_focus/SOV_Ustinov.txt:1158` (copy-paste) SOV_doublepurpose_computer_production grants the Computerized Logistics Monitoring idea, which is the reward of its child focus SOV_computerized_logistics_monitoring (line 1220), so the child re-adds an idea already held.
-- [ ] `common/national_focus/SOV_Ustinov.txt:1839` (other) Five-year-plan evaluation uses exact equality on Networks_Completed (=9, =6), so completing 7 or 8 networks (or more than 9) yields SOV_UST_Failure.  
+- [x] `common/national_focus/SOV_Ustinov.txt:1158` (copy-paste) SOV_doublepurpose_computer_production grants the Computerized Logistics Monitoring idea, which is the reward of its child focus SOV_computerized_logistics_monitoring (line 1220), so the child re-adds an idea already held. **Fixed:** Grant logistics monitoring at its dedicated child focus and leave the parent’s electronics and cybernetics bonuses intact.
+- [x] `common/national_focus/SOV_Ustinov.txt:1839` (other) Five-year-plan evaluation uses exact equality on Networks_Completed (=9, =6), so completing 7 or 8 networks (or more than 9) yields SOV_UST_Failure. **Fixed:** Use minimum network totals for both Eighth Plan evaluation tiers.  
   Fix: `Use check_variable = { Networks_Completed > 8 } and check_variable = { Networks_Completed > 5 }.`
-- [ ] `common/national_focus/SOV_Ustinov.txt:2655` (always-false) SOV_study_western_consumer_oriented_personal_computer_products requires foci from both mutually exclusive EGSVT branches, so it and SOV_begins_experimental_applications_of_neural_networks_in_planning / SOV_analyse_the_ninth_five_year_plan can never be taken.  
+- [x] `common/national_focus/SOV_Ustinov.txt:2655` (always-false) SOV_study_western_consumer_oriented_personal_computer_products requires foci from both mutually exclusive EGSVT branches, so it and SOV_begins_experimental_applications_of_neural_networks_in_planning / SOV_analyse_the_ninth_five_year_plan can never be taken. **Fixed:** Allow the western consumer computer study after either mutually exclusive EGSVT predecessor.  
   Fix: `Merge into one OR prerequisite: prerequisite = { focus = SOV_redirect_logistics_ressources_toward_army_benefits focus = SOV_first_soviet_general_purpose_home_automation_networks }.`
 
 ## common/national_focus/SOV_WW3_1950s.txt
