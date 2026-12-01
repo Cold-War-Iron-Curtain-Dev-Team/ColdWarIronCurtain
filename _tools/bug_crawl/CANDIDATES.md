@@ -3549,7 +3549,7 @@
 
 ## events/POR_1950.txt
 
-- [ ] `events/POR_1950.txt:752` (copy-paste) Salazar58.8 ('Salazar Denounces International Calls for Reform', fired from a POR focus) is a copy of Salazar58.5 (South Africa trade ties): same option text and it grants infrastructure_boost_general.
+- [x] `events/POR_1950.txt:752` (copy-paste) Salazar58.8 ('Salazar Denounces International Calls for Reform', fired from a POR focus) is a copy of Salazar58.5 (South Africa trade ties): same option text and it grants infrastructure_boost_general. **Fixed:** Remove the South Africa trade bonus copied into the Salazar reform announcement and give its confirmation text the correct subject.
 
 ## events/PRC_50s_Rework_Events.txt
 
