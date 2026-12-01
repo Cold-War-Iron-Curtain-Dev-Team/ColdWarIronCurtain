@@ -1456,7 +1456,7 @@
 
 ## common/national_focus/KOR_Lee_Beom-seok_1956.txt
 
-- [ ] `common/national_focus/KOR_Lee_Beom-seok_1956.txt:63` (other) Focus adds undefined idea 'ilminism'.
+- [x] `common/national_focus/KOR_Lee_Beom-seok_1956.txt:63` (other) Focus adds undefined idea 'ilminism'. **Fixed:** Awards the existing national spirit KOR_ilminism.
 
 ## common/national_focus/KOR_Syngman_Rhee_1952.txt
 
