@@ -1221,7 +1221,7 @@
 
 ## common/national_focus/GDR_1955_Oelsner.txt
 
-- [ ] `common/national_focus/GDR_1955_Oelsner.txt:349` (copy-paste) GDR_The_Financing_Question fires Oelsner.6 on DDR. That event is the Poland-targeted 'East Germany Requests Revised Trade Deal', already fired at POL by GDR_Seek_Revised_Polish_Trade_Treaty.
+- [x] `common/national_focus/GDR_1955_Oelsner.txt:349` (copy-paste) GDR_The_Financing_Question fires Oelsner.6 on DDR. That event is the Poland-targeted 'East Germany Requests Revised Trade Deal', already fired at POL by GDR_Seek_Revised_Polish_Trade_Treaty. **Fixed:** The financing focus calls the existing financing event and leaves the Polish trade request on its own focus.
 
 ## common/national_focus/GDR_1957_Neumann.txt
 
