@@ -2754,7 +2754,7 @@
 
 ## common/scripted_effects/UN_Scripted_Effects.txt
 
-- [ ] `common/scripted_effects/UN_Scripted_Effects.txt:528` (dead-end) Membership resolution (action 17) fires news_event UN_RESOLUTION.50, which is not defined, when the WIP content rule is on.
+- [x] `common/scripted_effects/UN_Scripted_Effects.txt:528` (dead-end) Membership resolution (action 17) fires news_event UN_RESOLUTION.50, which is not defined, when the WIP content rule is on. **Fixed:** Defined and localized the membership vote news event that fires when WIP UN content is enabled.
 
 ## common/scripted_effects/UN_Voting.txt
 
