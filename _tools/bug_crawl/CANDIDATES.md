@@ -25,7 +25,7 @@
 
 ## common/ai_strategy/INO.txt
 
-- [ ] `common/ai_strategy/INO.txt:40` (copy-paste) HOL_support_WPA is allowed only for WPA, so WPA lend-leases to itself; HOL never gets the strategy.  
+- [x] `common/ai_strategy/INO.txt:40` (copy-paste) HOL_support_WPA is allowed only for WPA, so WPA lend-leases to itself; HOL never gets the strategy. **Fixed:** Apply the WPA lend-lease strategy to the Netherlands while preserving WPA as the recipient.  
   Fix: `allowed = { original_tag = HOL }`
 
 ## common/characters/GHA.txt
