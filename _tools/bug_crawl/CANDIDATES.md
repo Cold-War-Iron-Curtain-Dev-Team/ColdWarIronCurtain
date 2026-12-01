@@ -1038,15 +1038,15 @@
 
 ## common/national_focus/BRA_50s.txt
 
-- [ ] `common/national_focus/BRA_50s.txt:1913` (copy-paste) Gomes_Navy creates a 'President-class' variant for VTC but spawns ships with the 'River-class' variant from CAN.
-- [ ] `common/national_focus/BRA_50s.txt:1962` (other) Gomes_Education sets the literacy_campaign_underway flag and the literacy_campaign_duration variable, but nothing in the mod reads either, so the focus does nothing.
-- [ ] `common/national_focus/BRA_50s.txt:2019` (always-true) BRA_Gomes_Support_ROK has identical available and bypass conditions, so it is always bypassed and its rewards never fire.  
+- [x] `common/national_focus/BRA_50s.txt:1913` (copy-paste) Gomes_Navy creates a 'President-class' variant for VTC but spawns ships with the 'River-class' variant from CAN. **Fixed:** Create the President-class design in Brazil and use that design for both ships. Keep the legacy Canadian-supplied ships unchanged.
+- [x] `common/national_focus/BRA_50s.txt:1962` (other) Gomes_Education sets the literacy_campaign_underway flag and the literacy_campaign_duration variable, but nothing in the mod reads either, so the focus does nothing. **Fixed:** Run the existing literacy campaign idea for the originally scripted 60 days and record its timer.
+- [x] `common/national_focus/BRA_50s.txt:2019` (always-true) BRA_Gomes_Support_ROK has identical available and bypass conditions, so it is always bypassed and its rewards never fire. **Fixed:** Award Brazilian support during the Korean War and bypass the focus only after a scripted war outcome, preserving the follow-up focuses.  
   Fix: `Change bypass to `NOT = { KOR = { has_war_with = KPA } }` (or remove it), with a date or war-ended condition if needed.`
-- [ ] `common/national_focus/BRA_50s.txt:2376` (typo) Anti_Getulism adds -40.0 popularity (a fraction is expected) to a lowercase ideology name that differs from the mod's 'Social_Liberalism'.  
+- [x] `common/national_focus/BRA_50s.txt:2376` (typo) Anti_Getulism adds -40.0 popularity (a fraction is expected) to a lowercase ideology name that differs from the mod's 'Social_Liberalism'. **Fixed:** Apply the Anti-Getulism popularity penalty to the defined Social Liberalism ideology using a valid 40-point fraction.  
   Fix: `ideology = Social_Liberalism popularity = -0.40 (or -0.04)`
-- [ ] `common/national_focus/BRA_50s.txt:3447` (scope) Machado_Independent's diplomatic_relation uses THIS inside every_country, so each country targets itself instead of Brazil.  
+- [x] `common/national_focus/BRA_50s.txt:3447` (scope) Machado_Independent's diplomatic_relation uses THIS inside every_country, so each country targets itself instead of Brazil. **Fixed:** Apply the two diplomatic relations with Brazil and skip Brazil’s own country scope.  
   Fix: `Change `country = THIS` to `country = ROOT` in both blocks.`
-- [ ] `common/national_focus/BRA_50s.txt:3936` (typo) The Minas Gerais carrier variant name has a trailing tab, so the variant lookup fails.  
+- [x] `common/national_focus/BRA_50s.txt:3936` (typo) The Minas Gerais carrier variant name has a trailing tab, so the variant lookup fails. **Fixed:** Load the Minas Gerais ship design using its exact variant name.  
   Fix: `equipment_variant = "Colossus-class"`
 
 ## common/national_focus/BRU_60s.txt
