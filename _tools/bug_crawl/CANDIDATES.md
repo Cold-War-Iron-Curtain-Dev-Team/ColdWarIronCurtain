@@ -3260,7 +3260,7 @@
 
 ## events/Eurovision.txt
 
-- [ ] `events/Eurovision.txt:236` (copy-paste) eurovision.7 fallback option excludes ENG instead of MOC: Monaco sees two options and the UK sees none.  
+- [x] `events/Eurovision.txt:236` (copy-paste) eurovision.7 fallback option excludes ENG instead of MOC: Monaco sees two options and the UK sees none. **Fixed:** Exclude Monaco from the default option when it already has its own Eurovision response.  
   Fix: `NOT = { original_tag = MOC }`
 
 ## events/First_Iraqi_Kurdish_War.txt
