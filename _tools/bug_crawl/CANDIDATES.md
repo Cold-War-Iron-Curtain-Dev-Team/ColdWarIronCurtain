@@ -1111,13 +1111,13 @@
 
 ## common/national_focus/DOM_49.txt
 
-- [ ] `common/national_focus/DOM_49.txt:633` (copy-paste) DOM_Enforce_Fishing_Rights adds a resource to state 1130 (Gorontalo, Indonesia) instead of the DOM state 1160 (Cibao).  
+- [x] `common/national_focus/DOM_49.txt:633` (copy-paste) DOM_Enforce_Fishing_Rights adds a resource to state 1130 (Gorontalo, Indonesia) instead of the DOM state 1160 (Cibao). **Fixed:** Place the fishing rights resource grant in the Dominican Cibao state.  
   Fix: `state = 1160`
-- [ ] `common/national_focus/DOM_49.txt:1635` (copy-paste) MEX opinion modifier targets MEX itself instead of DOM in DOM_Attempt_Rappoachment_with_the_OAS.  
+- [x] `common/national_focus/DOM_49.txt:1635` (copy-paste) MEX opinion modifier targets MEX itself instead of DOM in DOM_Attempt_Rappoachment_with_the_OAS. **Fixed:** Make Mexico’s OAS opinion reward target the Dominican Republic.  
   Fix: `target = DOM`
-- [ ] `common/national_focus/DOM_49.txt:2448` (copy-paste) DOM_Consolidate_Rural_Exports repeats the same wrong state 1130 (Indonesian Gorontalo) instead of 1160.  
+- [x] `common/national_focus/DOM_49.txt:2448` (copy-paste) DOM_Consolidate_Rural_Exports repeats the same wrong state 1130 (Indonesian Gorontalo) instead of 1160. **Fixed:** Place the rural export resource grant in the Dominican Cibao state.  
   Fix: `state = 1160`
-- [ ] `common/national_focus/DOM_49.txt:2505` (cancel-out) DOM_Curtail_Foriegn_Subversive_Projects swaps International_Pariah for itself, so the focus does nothing.  
+- [x] `common/national_focus/DOM_49.txt:2505` (cancel-out) DOM_Curtail_Foriegn_Subversive_Projects swaps International_Pariah for itself, so the focus does nothing. **Fixed:** Remove the International Pariah penalty when the Dominican Republic curtails foreign subversion.  
   Fix: `remove_ideas = International_Pariah (or swap to the intended milder idea)`
 
 ## common/national_focus/DOM_60s_Democratic.txt
