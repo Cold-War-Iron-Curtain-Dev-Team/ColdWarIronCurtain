@@ -131,9 +131,9 @@
 
 ## common/decisions/DMC_Insurgency.txt
 
-- [ ] `common/decisions/DMC_Insurgency.txt:13` (copy-paste) caamano_insurgency activation uses pro_bosch_insurgency < 99 (inverted vs the sibling pattern > 99), so the Bosch victory mission activates while the insurgency is low; cancel_trigger only = 100.  
+- [x] `common/decisions/DMC_Insurgency.txt:13` (copy-paste) caamano_insurgency activation uses pro_bosch_insurgency < 99 (inverted vs the sibling pattern > 99), so the Bosch victory mission activates while the insurgency is low; cancel_trigger only = 100. **Fixed:** Start the Bosch victory countdown only at high insurgency strength, cancel it below the threshold, and apply its outcome on timeout.  
   Fix: `activation: check_variable = { pro_bosch_insurgency > 99 }; cancel_trigger: check_variable = { pro_bosch_insurgency < 100 }.`
-- [ ] `common/decisions/DMC_Insurgency.txt:72` (copy-paste) crush_caamano_rebels clears variable/flag caamano_insurgency (the decision name) instead of pro_bosch_insurgency, so the insurgency is never ended.  
+- [x] `common/decisions/DMC_Insurgency.txt:72` (copy-paste) crush_caamano_rebels clears variable/flag caamano_insurgency (the decision name) instead of pro_bosch_insurgency, so the insurgency is never ended. **Fixed:** Clear the actual pro-Bosch variable and country flag, and clear the insurgency target state flag on either outcome.  
   Fix: `clear_variable = pro_bosch_insurgency; clr_country_flag = pro_bosch_insurgency.`
 
 ## common/decisions/ECSC.txt
