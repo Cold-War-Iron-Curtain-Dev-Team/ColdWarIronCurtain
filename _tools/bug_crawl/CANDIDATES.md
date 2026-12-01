@@ -3295,7 +3295,7 @@
 
 ## events/Ghana_Events.txt
 
-- [ ] `events/Ghana_Events.txt:258` (dead-end) Ghana.3.c2 completes focus GHA_60s_Muslim_Association_Party, which does not exist.
+- [x] `events/Ghana_Events.txt:258` (dead-end) Ghana.3.c2 completes focus GHA_60s_Muslim_Association_Party, which does not exist. **Fixed:** Remove the undefined Muslim Association focus call while retaining the party’s election outcome and popularity gain.
 
 ## events/Ghanaian Skeleton Events.txt
 
