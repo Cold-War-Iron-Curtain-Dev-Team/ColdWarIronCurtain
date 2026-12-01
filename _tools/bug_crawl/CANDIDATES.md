@@ -3517,7 +3517,7 @@
 
 ## events/Netherlands.txt
 
-- [ ] `events/Netherlands.txt:17` (dead-end) hol.17 and hol.18 are fired from on_startup but every option only completes focuses that do not exist, so the election events do nothing.
+- [x] `events/Netherlands.txt:17` (dead-end) hol.17 and hol.18 are fired from on_startup but every option only completes focuses that do not exist, so the election events do nothing. **Fixed:** Set the winning coalition’s governing party directly in the 1952 and 1956 votes, and preserve the established PvdA election shares from the inactive focus tree.
 
 ## events/NewsEvents.txt
 
