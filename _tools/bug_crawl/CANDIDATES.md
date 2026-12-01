@@ -1170,7 +1170,7 @@
 
 ## common/national_focus/FRA_1960s.txt
 
-- [ ] `common/national_focus/FRA_1960s.txt:2669` (other) FRA_60s_Stabilization_Plan adds idea VGE_Econ_minister, which is not defined anywhere in common/ (only localisation exists), so the reward does nothing.
+- [ ] `common/national_focus/FRA_1960s.txt:2669` (other) FRA_60s_Stabilization_Plan adds idea VGE_Econ_minister, which is not defined anywhere in common/ (only localisation exists), so the reward does nothing. **Deferred:** The named Giscard minister spirit has English localization but no advisor role or modifier definition. The existing 100 political power reward is functional, and the intended minister effects are not established.
 
 ## common/national_focus/FRA_1960s_Maoist.txt
 
