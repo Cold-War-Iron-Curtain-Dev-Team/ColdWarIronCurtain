@@ -449,8 +449,8 @@
 
 ## common/decisions/Yugosslavia_Influence_Decisions.txt
 
-- [ ] `common/decisions/Yugosslavia_Influence_Decisions.txt:699` (dead-end) informbiro_the_Crusaders complete_effect activates a mission The_Crusaders that does not exist.
-- [ ] `common/decisions/Yugosslavia_Influence_Decisions.txt:783` (copy-paste) Two else_if branches both test yug_cominformistplot = 6, so the YUG_brand_rankovic_a_traitor branch can never run.  
+- [x] `common/decisions/Yugosslavia_Influence_Decisions.txt:699` (dead-end) informbiro_the_Crusaders complete_effect activates a mission The_Crusaders that does not exist. **Fixed:** Remove the call to an undefined Crusaders mission when Informbiro meets the garrison requirement. The separate Croatian uprising category is disabled.
+- [x] `common/decisions/Yugosslavia_Influence_Decisions.txt:783` (copy-paste) Two else_if branches both test yug_cominformistplot = 6, so the YUG_brand_rankovic_a_traitor branch can never run. **Fixed:** Route stage seven of the Cominformist plot to the focus that brands Rankovic a traitor.  
   Fix: `line 783: check_variable = { yug_cominformistplot = 7 }`
 
 ## common/decisions/_generic_decisions.txt
