@@ -3576,7 +3576,7 @@
 
 ## events/Pakistan_1975_Democratic_Events.txt
 
-- [ ] `events/Pakistan_1975_Democratic_Events.txt:29` (dead-end) PAK_1975_Election.2 options require AL, PPP or PNA to reach a 20-weight plurality; for a player (or AI without a forcing game rule) where none does, the event has no valid option.  
+- [x] `events/Pakistan_1975_Democratic_Events.txt:29` (dead-end) PAK_1975_Election.2 options require AL, PPP or PNA to reach a 20-weight plurality; for a player (or AI without a forcing game rule) where none does, the event has no valid option. **Fixed:** Preserve all regular eligibility and configured outcomes, and allow the existing results when no party meets the vote threshold.  
   Fix: `Add a fallback option or make the last option the else-case`
 
 ## events/Pakistan_1977_Elections.txt
