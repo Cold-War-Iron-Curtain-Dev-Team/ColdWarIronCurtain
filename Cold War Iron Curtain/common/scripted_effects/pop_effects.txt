@@ -97,6 +97,8 @@ mission_drift = {
 	prepare_religion_mission_drift_checks = yes
 	if = {
 		limit = { check_variable = { religion_any_mission_count > 0 } }
+		set_temp_variable = { religion_non_secular_drift = 0 }
+		set_temp_variable = { religion_secular_drift = 0 }
 		set_temp_variable = {
 			religion_base_mission_drift = {
 				value = global.MissionStrength
@@ -209,6 +211,9 @@ mission_drift = {
 		if = { limit = { check_variable = { ReligionIrreligiousMission > 0 } } add_to_variable = { ReligionIrreligious = religion_secular_drift } subtract_from_variable = { ReligionIrreligiousMission = 1 } }
 		if = { limit = { check_variable = { ReligionAtheistMission > 0 } } add_to_variable = { ReligionAtheist = religion_secular_drift } subtract_from_variable = { ReligionAtheistMission = 1 } }
 		if = { limit = { check_variable = { ReligionStatistMission > 0 } } add_to_variable = { ReligionStatist = religion_secular_drift } subtract_from_variable = { ReligionStatistMission = 1 } }
+		# Stored for RELIGION_CAMPAIGN_ACTIVE_TT (last month's shift)
+		set_variable = { religion_campaign_shift_k = { value = religion_non_secular_drift add = religion_secular_drift } }
+		set_variable = { religion_campaign_shift_pct = { value = religion_campaign_shift_k multiply = 100 divide = { value = state_population_k max = 0.001 } } }
 	}
 }
 
