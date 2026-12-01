@@ -372,7 +372,7 @@
 
 ## common/decisions/UN_Kashmir_Refferendum.txt
 
-- [ ] `common/decisions/UN_Kashmir_Refferendum.txt:130` (always-false) PAK_Kashmir_Refferendum_AI and RAJ_Kashmir_Refferendum_AI re-arm themselves in complete_effect (lines 130-132 and 186-188), but available is always = no. The loop therefore never repeats, and AI support rises only once per activation instead of every 15 days.  
+- [x] `common/decisions/UN_Kashmir_Refferendum.txt:130` (always-false) PAK_Kashmir_Refferendum_AI and RAJ_Kashmir_Refferendum_AI re-arm themselves in complete_effect (lines 130-132 and 186-188), but available is always = no. The loop therefore never repeats, and AI support rises only once per activation instead of every 15 days. **Fixed:** Rearm both AI Kashmir campaigns from their 15-day timeout callbacks until the referendum ends.  
   Fix: `Move activate_mission = <self> into timeout_effect in both missions; cancel_trigger already stops them when the referendum ends`
 
 ## common/decisions/US_HOUSE.txt
