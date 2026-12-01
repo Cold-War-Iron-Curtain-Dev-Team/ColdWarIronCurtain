@@ -332,7 +332,7 @@
 
 ## common/decisions/SGP.txt
 
-- [ ] `common/decisions/SGP.txt:4` (dead-end) SGP_Modernize_Port_dec activates on SGP_Modernize_Port_flag and swaps out idea SGP_Modernizing_Port, but nothing in the mod sets the flag or adds that idea.
+- [x] `common/decisions/SGP.txt:4` (dead-end) SGP_Modernize_Port_dec activates on SGP_Modernize_Port_flag and swaps out idea SGP_Modernizing_Port, but nothing in the mod sets the flag or adds that idea. **Fixed:** Start Singapore's 725-day port modernization when the Economic Development Board is established. Complete the project for existing saves with the EDB flag and use the defined idea and decision names.
 
 ## common/decisions/SIA.txt
 
