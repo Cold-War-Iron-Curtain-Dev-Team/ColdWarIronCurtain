@@ -47,11 +47,11 @@
 
 ## common/characters/USA.txt
 
-- [ ] `common/characters/USA.txt:16` (typo) Undefined traits armor_leader/armor_expert (vanilla ids are panzer_leader/panzer_expert); lines 16,17,73,74,102.  
+- [x] `common/characters/USA.txt:16` (typo) Undefined traits armor_leader/armor_expert (vanilla ids are panzer_leader/panzer_expert); lines 16,17,73,74,102. **Fixed:** Use panzer_leader and panzer_expert for American commanders with armor traits.  
   Fix: `armor_leader -> panzer_leader, armor_expert -> panzer_expert`
-- [ ] `common/characters/USA.txt:123` (typo) Undefined trait 'mountaineer' (vanilla is trait_mountaineer).  
+- [x] `common/characters/USA.txt:123` (typo) Undefined trait 'mountaineer' (vanilla is trait_mountaineer). **Fixed:** Use trait_mountaineer for the American commander’s mountain trait.  
   Fix: `mountaineer -> trait_mountaineer`
-- [ ] `common/characters/USA.txt:395` (typo) Undefined trait 'cautious' (should be trait_cautious); same in VIE.txt:307 and VIE.txt:925.  
+- [x] `common/characters/USA.txt:395` (typo) Undefined trait 'cautious' (should be trait_cautious); same in VIE.txt:307 and VIE.txt:925. **Fixed:** Use trait_cautious for the affected American and South Vietnamese commanders.  
   Fix: `cautious -> trait_cautious (USA.txt:395, VIE.txt:307, VIE.txt:925)`
 
 ## common/characters/USA_Naval_Leaders.txt
