@@ -1774,7 +1774,7 @@
 
 ## common/national_focus/SMK_50s.txt
 
-- [ ] `common/national_focus/SMK_50s.txt:38` (typo) Scripted effects increase_welfare_rate / increase_service_policy are wrapped in add_to_variable, so they never run (also lines 106 and 143).  
+- [x] `common/national_focus/SMK_50s.txt:38` (typo) Scripted effects increase_welfare_rate / increase_service_policy are wrapped in add_to_variable, so they never run (also lines 106 and 143). **Fixed:** Run the welfare and service spending effects in their three intended rewards and show the existing policy tooltips.  
   Fix: `Replace each block with increase_welfare_rate = yes (resp. increase_service_policy = yes), optionally in custom_effect_tooltip for the tooltip.`
 
 ## common/national_focus/SOV_Andropov.txt
