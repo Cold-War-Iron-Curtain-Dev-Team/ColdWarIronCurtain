@@ -1032,8 +1032,8 @@
 
 ## common/national_focus/BHU_1950s.txt
 
-- [ ] `common/national_focus/BHU_1950s.txt:934` (other) BHU_Abolish_Slavery removes an Ethiopian idea that Bhutan never has, so the focus does nothing.
-- [ ] `common/national_focus/BHU_1950s.txt:1088` (copy-paste) Granting Nepalis citizenship gives NEP/BHU the same medium_decrease opinion as rejecting it.  
+- [ ] `common/national_focus/BHU_1950s.txt:934` (other) BHU_Abolish_Slavery removes an Ethiopian idea that Bhutan never has, so the focus does nothing. **Deferred:** Bhutan has no domestic slavery spirit or effect to remove. The Ethiopian reference is the only reward, and the intended replacement for this policy focus is unspecified.
+- [x] `common/national_focus/BHU_1950s.txt:1088` (copy-paste) Granting Nepalis citizenship gives NEP/BHU the same medium_decrease opinion as rejecting it. **Fixed:** Improve Bhutanese and Nepalese relations in both directions when Bhutan grants citizenship.  
   Fix: `Change both modifiers in BHU_Grant_Nepalis_Citizenship to medium_increase.`
 
 ## common/national_focus/BRA_50s.txt
