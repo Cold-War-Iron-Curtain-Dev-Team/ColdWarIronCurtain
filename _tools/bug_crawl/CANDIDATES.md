@@ -3544,7 +3544,7 @@
 
 ## events/PAIGC_Events.txt
 
-- [ ] `events/PAIGC_Events.txt:337` (copy-paste) gbn_colonial_war.701 (Senegal expulsion, acts on SEN state 272) uses the Guinea description key.  
+- [x] `events/PAIGC_Events.txt:337` (copy-paste) gbn_colonial_war.701 (Senegal expulsion, acts on SEN state 272) uses the Guinea description key. **Fixed:** Give the Senegalese expulsion its own description about Senegal and the affected PAIGC camps.  
   Fix: `desc = expulsion_of_paigc_sen_desc (add loc)`
 
 ## events/POR_1950.txt
