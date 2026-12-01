@@ -636,11 +636,11 @@
 
 ## common/ideas/east_germany_ideas.txt
 
-- [ ] `common/ideas/east_germany_ideas.txt:243` (copy-paste) DDR_The_Defense_Law is allowed only for POL but is added by the GDR focus tree.  
+- [x] `common/ideas/east_germany_ideas.txt:243` (copy-paste) DDR_The_Defense_Law is allowed only for POL but is added by the GDR focus tree. **Fixed:** Allow the Defense Law spirit for East Germany.  
   Fix: `allowed = { original_tag = DDR }`
-- [ ] `common/ideas/east_germany_ideas.txt:261` (copy-paste) DDR_idea_first_two_year_plan is allowed only for POL but is granted by the GDR economy focus tree.  
+- [x] `common/ideas/east_germany_ideas.txt:261` (copy-paste) DDR_idea_first_two_year_plan is allowed only for POL but is granted by the GDR economy focus tree. **Fixed:** Allow the First Two-Year Plan spirit for East Germany.  
   Fix: `allowed = { original_tag = DDR }`
-- [ ] `common/ideas/east_germany_ideas.txt:1148` (other) Economic_Isolation1/2/3 national spirits are defined inside the materiel_manufacturer category, so they occupy the DDR materiel designer slot instead of acting as national spirits.  
+- [x] `common/ideas/east_germany_ideas.txt:1148` (other) Economic_Isolation1/2/3 national spirits are defined inside the materiel_manufacturer category, so they occupy the DDR materiel designer slot instead of acting as national spirits. **Fixed:** Move the three East German economic isolation levels into the country spirit category.  
   Fix: `Move the three Economic_Isolation ideas into the country = { } block.`
 
 ## common/ideas/engine_list_space_project_unlocks.txt
