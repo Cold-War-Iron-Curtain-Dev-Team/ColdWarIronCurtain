@@ -3685,7 +3685,7 @@
 
 ## events/Syria.txt
 
-- [ ] `events/Syria.txt:642` (copy-paste) syria.57 'LEB agrees to puppet' annexes Lebanon outright instead of puppeting it, then gives the annexed LEB an AI strategy.  
+- [x] `events/Syria.txt:642` (copy-paste) syria.57 'LEB agrees to puppet' annexes Lebanon outright instead of puppeting it, then gives the annexed LEB an AI strategy. **Fixed:** Make Lebanon a Syrian puppet as the acceptance text promises, retaining its alliance AI strategy.  
   Fix: `puppet = LEB instead of annex_country = { target = LEB }.`
 
 ## events/Third_Balkan_War.txt
