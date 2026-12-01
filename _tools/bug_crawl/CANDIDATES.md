@@ -754,7 +754,7 @@
 
 ## common/national_focus/50s_Formosa.txt
 
-- [ ] `common/national_focus/50s_Formosa.txt:303` (other) CHI_Abandon_Hope has two separate `available` blocks, so one condition may override the other instead of both being required.  
+- [x] `common/national_focus/50s_Formosa.txt:303` (other) CHI_Abandon_Hope has two separate `available` blocks, so one condition may override the other instead of both being required. **Fixed:** Require both availability conditions in a single focus trigger.  
   Fix: `Merge into one block: available = { has_global_flag = ROC_taiwan is_ai = no }`
 
 ## common/national_focus/50s_GRE.txt
