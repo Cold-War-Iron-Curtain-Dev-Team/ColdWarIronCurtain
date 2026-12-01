@@ -727,7 +727,7 @@
 
 ## common/national_focus/1950s_ROM.txt
 
-- [ ] `common/national_focus/1950s_ROM.txt:1774` (cancel-out) Sequential ifs: after first removes banditry, second (NOT has_idea banditry) always also fires, so both branches apply.  
+- [x] `common/national_focus/1950s_ROM.txt:1774` (cancel-out) Sequential ifs: after first removes banditry, second (NOT has_idea banditry) always also fires, so both branches apply. **Fixed:** Grant the alternate reward only if Romania had already eliminated banditry.  
   Fix: `Change second if to else.`
 
 ## common/national_focus/1960s_BUL.txt
