@@ -2679,9 +2679,9 @@
 
 ## common/scripted_effects/PRC_49_66_scripted_effects.txt
 
-- [ ] `common/scripted_effects/PRC_49_66_scripted_effects.txt:142` (always-true) The NAND NOT block means that at PRC_50s_Administration_Integration_5 the fallback adds Integration_1 alongside _5. The same bug is at 1081 (eastern_bloc_integration_7 gets _1 added) and 1161 (Economic_cooperation_8 gets the base idea added).  
+- [x] `common/scripted_effects/PRC_49_66_scripted_effects.txt:142` (always-true) The NAND NOT block means that at PRC_50s_Administration_Integration_5 the fallback adds Integration_1 alongside _5. The same bug is at 1081 (eastern_bloc_integration_7 gets _1 added) and 1161 (Economic_cooperation_8 gets the base idea added). **Refuted:** In Hearts of Iron IV a multi-trigger NOT is NOR. Each fallback already requires the absence of all prior integration ideas.  
   Fix: `Use NOT = { OR = { has_idea = ..._1 ... has_idea = ..._5 } } (and the same at 1081 and 1161).`
-- [ ] `common/scripted_effects/PRC_49_66_scripted_effects.txt:848` (always-false) PRC_transitional_period_policy_preference is clamped to 0..100 but the level checks expect -100..100, so levels 1-3 can never be reached and focus subtractions (Shared_Focuses 1422) are wiped out.  
+- [x] `common/scripted_effects/PRC_49_66_scripted_effects.txt:848` (always-false) PRC_transitional_period_policy_preference is clamped to 0..100 but the level checks expect -100..100, so levels 1-3 can never be reached and focus subtractions (Shared_Focuses 1422) are wiped out. **Fixed:** Allowed negative PRC transition scores to reach the three negative preference tiers.  
   Fix: `Change min = 0 to min = -100.`
 
 ## common/scripted_effects/PRC_70s_scripted_effects.txt
