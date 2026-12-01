@@ -1920,9 +1920,9 @@
 
 ## common/national_focus/USA_1950s_WW3.txt
 
-- [ ] `common/national_focus/USA_1950s_WW3.txt:1079` (other) Round Up Suspected Soviet Agents is meant to reduce Soviet spy network strength in the USA, but it adds +0.75 instead.  
+- [x] `common/national_focus/USA_1950s_WW3.txt:1079` (other) Round Up Suspected Soviet Agents is meant to reduce Soviet spy network strength in the USA, but it adds +0.75 instead. **Fixed:** Reduce the Soviet espionage network in the US and keep the existing minimum clamp.  
   Fix: `SOV.network_strength^USA = -0.75`
-- [ ] `common/national_focus/USA_1950s_WW3.txt:1349` (copy-paste) Compel Franco fires USAww.7, the same news event fired by Withdraw from Korea (line 1323), instead of an event in its own chain.
+- [x] `common/national_focus/USA_1950s_WW3.txt:1349` (copy-paste) Compel Franco fires USAww.7, the same news event fired by Withdraw from Korea (line 1323), instead of an event in its own chain. **Fixed:** Remove the unrelated Korean withdrawal announcement from Compel Franco and retain Spain’s existing event call.
 
 ## common/national_focus/USA_1980_Term_FP.txt
 
