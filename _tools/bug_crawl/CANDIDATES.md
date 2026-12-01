@@ -2143,7 +2143,7 @@
 
 ## common/national_focus/USA_Nixon_1968.txt
 
-- [ ] `common/national_focus/USA_Nixon_1968.txt:39` (typo) Tax_Reform_Act_Vote flag case differs from the checked Tax_Reform_Act_vote, so the Tax Reform Act vote likely never queues (same in Reagen_1968:39, Rockefeller_1968:39).  
+- [x] `common/national_focus/USA_Nixon_1968.txt:39` (typo) Tax_Reform_Act_Vote flag case differs from the checked Tax_Reform_Act_vote, so the Tax Reform Act vote likely never queues (same in Reagen_1968:39, Rockefeller_1968:39). **Already fixed:** Candidate 682 adds both Tax Reform Act flag spellings to Congress, covering Nixon, Reagan, and Rockefeller.  
   Fix: `set_country_flag = Tax_Reform_Act_vote (in Nixon_1968:39, Reagen_1968:39, Rockefeller_1968:39), or add the _Vote casing to the queue/decision checks`
 
 ## common/national_focus/USA_Robertson_1988.txt
