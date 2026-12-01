@@ -714,11 +714,11 @@
 
 ## common/national_focus/1950s_CAN.txt
 
-- [ ] `common/national_focus/1950s_CAN.txt:1738` (copy-paste) CAN_Preserve_our_Naval_Heritage has two identical if blocks; the second should be the 'existing dockyard' branch (as in CAN_expand_the_sea_ways), so it can build twice or never in the dockyard>0 case.  
+- [x] `common/national_focus/1950s_CAN.txt:1738` (copy-paste) CAN_Preserve_our_Naval_Heritage has two identical if blocks; the second should be the 'existing dockyard' branch (as in CAN_expand_the_sea_ways), so it can build twice or never in the dockyard>0 case. **Fixed:** Add two dockyards once, prioritizing a controlled state with an existing yard and falling back to any eligible controlled coast.  
   Fix: `Make second if limit/scope use dockyard > 0 as in lines 2053-2081.`
-- [ ] `common/national_focus/1950s_CAN.txt:3101` (typo) Stray backtick after cost value.  
+- [x] `common/national_focus/1950s_CAN.txt:3101` (typo) Stray backtick after cost value. **Fixed:** Remove the stray character from the economic independence focus cost.  
   Fix: `cost = 10`
-- [ ] `common/national_focus/1950s_CAN.txt:3134` (other) add_ideas Central_Planning is a no-op: prerequisite CAN_Create_A_National_Investment_Board already adds Central_Planning as a 2250-day timed idea.
+- [x] `common/national_focus/1950s_CAN.txt:3134` (other) add_ideas Central_Planning is a no-op: prerequisite CAN_Create_A_National_Investment_Board already adds Central_Planning as a 2250-day timed idea. **Fixed:** Convert the temporary Central Planning spirit to the permanent version and clear its timed-idea tracking.
 
 ## common/national_focus/1950s_CZE.txt
 
