@@ -250,9 +250,9 @@
 
 ## common/decisions/JSD_Insurgency.txt
 
-- [ ] `common/decisions/JSD_Insurgency.txt:57` (copy-paste) Crush_the_JSD sets ssnp_crushed (copied from SSNP_Insurgency) instead of JSD_crushed, so The_JSD mission is never cancelled and keeps re-activating.  
+- [x] `common/decisions/JSD_Insurgency.txt:57` (copy-paste) Crush_the_JSD sets ssnp_crushed (copied from SSNP_Insurgency) instead of JSD_crushed, so The_JSD mission is never cancelled and keeps re-activating. **Fixed:** Set JSD_crushed when the insurgency is defeated.  
   Fix: `set_country_flag = JSD_crushed`
-- [ ] `common/decisions/JSD_Insurgency.txt:270` (copy-paste) In The_JSD timeout all four random_list branches lower JSD_Strength, although two of them show the positive tooltips 1_ins_tt/2_ins_tt (the KLFA version adds +1/+2).  
+- [x] `common/decisions/JSD_Insurgency.txt:270` (copy-paste) In The_JSD timeout all four random_list branches lower JSD_Strength, although two of them show the positive tooltips 1_ins_tt/2_ins_tt (the KLFA version adds +1/+2). **Fixed:** Made both positive JSD strength rolls increase strength by the tooltip amount.  
   Fix: `Use JSD_Strength = 1 and = 2 in the first two branches.`
 
 ## common/decisions/Jebel_Adkhar_War.txt
