@@ -600,7 +600,7 @@
 
 ## common/ideas/PRC_50s.txt
 
-- [ ] `common/ideas/PRC_50s.txt:74` (typo) PRC_50s_People_s_War_of_Liberation_1 uses army_attack_factor/army_defence_factor inside targeted_modifier, which only accepts targeted modifiers, so the bonus vs CHI does nothing.  
+- [x] `common/ideas/PRC_50s.txt:74` (typo) PRC_50s_People_s_War_of_Liberation_1 uses army_attack_factor/army_defence_factor inside targeted_modifier, which only accepts targeted modifiers, so the bonus vs CHI does nothing. **Fixed:** Use supported targeted attack and defense bonus modifiers for the downgraded People’s War of Liberation spirit against CHI.  
   Fix: `Replace with attack_bonus_against = 0.35 and defense_bonus_against = 0.1`
 - [ ] `common/ideas/PRC_50s.txt:525` (typo) PRC_50s_attack_kmt (and _2, _2_t, _3 at lines 541, 557-558, 574-575) put army_attack_factor / intel_network_gain_factor inside targeted_modifier, where they are not valid targeted modifiers and are ignored.  
   Fix: `Use attack_bonus_against = 0.2 in each targeted_modifier; move intel_network_gain_factor to the regular modifier block (or drop it)`
