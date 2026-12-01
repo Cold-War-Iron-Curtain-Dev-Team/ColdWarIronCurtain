@@ -2934,11 +2934,11 @@
 
 ## common/scripted_guis/CWIC_Russia.txt
 
-- [ ] `common/scripted_guis/CWIC_Russia.txt:268` (typo) Fundraise/campaign enable triggers and campaign click use RUS_Activity_Points, but the points are set/decremented as Rus_Activity_Points (election effects, line 415), so buttons are always disabled.  
+- [x] `common/scripted_guis/CWIC_Russia.txt:268` (typo) Fundraise/campaign enable triggers and campaign click use RUS_Activity_Points, but the points are set/decremented as Rus_Activity_Points (election effects, line 415), so buttons are always disabled. **Fixed:** Use the same activity-point array as the Russian election effects for checks and spending.  
   Fix: `rename RUS_Activity_Points to Rus_Activity_Points at lines 268, 273, 432`
-- [ ] `common/scripted_guis/CWIC_Russia.txt:1310` (var-unset) PURCHASE_AD_click stores RUS_election_MEDIA_DETAILS as the ad state, but the ad buttons set RUS_MEDIA_DETAILS; the stored state is always unset/0 and the ad-cycle decision then scopes var:RUS_election_ad_cycle_state^i to nothing.  
+- [x] `common/scripted_guis/CWIC_Russia.txt:1310` (var-unset) PURCHASE_AD_click stores RUS_election_MEDIA_DETAILS as the ad state, but the ad buttons set RUS_MEDIA_DETAILS; the stored state is always unset/0 and the ad-cycle decision then scopes var:RUS_election_ad_cycle_state^i to nothing. **Fixed:** Store and reset the same state selection variable as the Russian media buttons.  
   Fix: `add_to_array = { RUS_election_ad_cycle_state = RUS_MEDIA_DETAILS } (and reset RUS_MEDIA_DETAILS at 1320)`
-- [ ] `common/scripted_guis/CWIC_Russia.txt:1398` (typo) Negative-ad target list loops array RUS_Canidates, which is never built (the candidate array is Rus_Canidates), so no negative-ad targets appear.  
+- [x] `common/scripted_guis/CWIC_Russia.txt:1398` (typo) Negative-ad target list loops array RUS_Canidates, which is never built (the candidate array is Rus_Canidates), so no negative-ad targets appear. **Fixed:** Read the initialized Russian candidate array when building negative advertising targets.  
   Fix: `use Rus_Canidates at lines 1398, 1403, 1408, 1413`
 
 ## common/scripted_guis/CWIC_politics_gui.txt
