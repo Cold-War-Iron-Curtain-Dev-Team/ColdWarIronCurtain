@@ -3968,7 +3968,7 @@
 
 ## events/researchboost.txt
 
-- [ ] `events/researchboost.txt:97` (copy-paste) researchboost.3 (the air boost) gives a land doctrine cost reduction. The naval event's matching entry gives naval_doctrine.  
+- [x] `events/researchboost.txt:97` (copy-paste) researchboost.3 (the air boost) gives a land doctrine cost reduction. The naval event's matching entry gives naval_doctrine. **Fixed:** Award the air doctrine discount in the air research event and use the matching bonus name.  
   Fix: `category = air_doctrine`
 
 ## events/saf.txt
