@@ -2822,9 +2822,9 @@
 
 ## common/scripted_effects/Yugoslavia_Regional_Economic_Funding.txt
 
-- [ ] `common/scripted_effects/Yugoslavia_Regional_Economic_Funding.txt:144` (copy-paste) agriculture_I and logistics_XII are each counted twice in every regional GDP block, which double-applies their bonus.  
+- [x] `common/scripted_effects/Yugoslavia_Regional_Economic_Funding.txt:144` (copy-paste) agriculture_I and logistics_XII are each counted twice in every regional GDP block, which double-applies their bonus. **Fixed:** Counted duplicated farm and logistics technologies only once in each affected Yugoslav regional GDP calculation.  
   Fix: `Remove the duplicate agriculture_I check (lines 142-147) and the duplicate logistics_XII check (213-218 or 273-278) in each block; replace them with the intended next tiers if those exist.`
-- [ ] `common/scripted_effects/Yugoslavia_Regional_Economic_Funding.txt:1408` (copy-paste) gdp_calculation_montenegro reads state 106 (Skopje), the same state as gdp_calculation_macedonia, instead of a Montenegrin state.  
+- [x] `common/scripted_effects/Yugoslavia_Regional_Economic_Funding.txt:1408` (copy-paste) gdp_calculation_montenegro reads state 106 (Skopje), the same state as gdp_calculation_macedonia, instead of a Montenegrin state. **Fixed:** Calculated Montenegrin regional GDP from Boka Kotorska and Zeta instead of Skopje.  
   Fix: `Replace state 106 with the Montenegrin state(s), e.g. 105 and/or 1485.`
 
 ## common/scripted_effects/arab_league_voting_scripted_effects.txt
