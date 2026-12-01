@@ -1487,11 +1487,11 @@
 
 ## common/national_focus/KPA_60s.txt
 
-- [ ] `common/national_focus/KPA_60s.txt:1106` (typo) add_tech_bonus has two bonus keys (0.15 and 1); also in KPA_1960s_NAV_effort.  
+- [x] `common/national_focus/KPA_60s.txt:1106` (typo) add_tech_bonus has two bonus keys (0.15 and 1); also in KPA_1960s_NAV_effort. **Fixed:** Keeps the existing final 100% research bonus for both aviation focuses and removes the duplicate keys.  
   Fix: `Remove one of the duplicate bonus lines.`
-- [ ] `common/national_focus/KPA_60s.txt:2377` (dead-end) Anti-Juche Coup fires undefined event KPA_Coup.2.
-- [ ] `common/national_focus/KPA_60s.txt:3123` (copy-paste) Restore Ties to the Eastern Bloc applies the POL opinion pair twice; another bloc member was likely intended.
-- [ ] `common/national_focus/KPA_60s.txt:3584` (dead-end) Blue House Raid fires undefined events KOR_RAID.1/.2, so the focus does nothing.
+- [x] `common/national_focus/KPA_60s.txt:2377` (dead-end) Anti-Juche Coup fires undefined event KPA_Coup.2. **Fixed:** Defines the already localized Anti-Juche Coup news event while leaving the existing focus succession effects intact.
+- [x] `common/national_focus/KPA_60s.txt:3123` (copy-paste) Restore Ties to the Eastern Bloc applies the POL opinion pair twice; another bloc member was likely intended. **Fixed:** Applies each existing Eastern Bloc relationship pair once, removing the duplicate Polish pair.
+- [x] `common/national_focus/KPA_60s.txt:3584` (dead-end) Blue House Raid fires undefined events KOR_RAID.1/.2, so the focus does nothing. **Fixed:** The attack now calls the two Blue House response events restored in the KOR_60s heading (459).
 
 ## common/national_focus/KRD_60s.txt
 
