@@ -1157,15 +1157,15 @@
 
 ## common/national_focus/FRA_1950s.txt
 
-- [ ] `common/national_focus/FRA_1950s.txt:2630` (cancel-out) FRA_Freedom_of_French_Algeria adds ALG's FLN_insurgency to FRA.FLN_insurgency and then immediately clears FRA's FLN_insurgency, so the transfer is lost and ALE never gets the value.  
+- [x] `common/national_focus/FRA_1950s.txt:2630` (cancel-out) FRA_Freedom_of_French_Algeria adds ALG's FLN_insurgency to FRA.FLN_insurgency and then immediately clears FRA's FLN_insurgency, so the transfer is lost and ALE never gets the value. **Fixed:** Transfer the Algerian and French FLN insurgency values to newly independent French Algeria before clearing the French variable.  
   Fix: `add_to_variable = { FLN_insurgency = FRA.FLN_insurgency } (inside ALE scope) before FRA clears it`
-- [ ] `common/national_focus/FRA_1950s.txt:4096` (copy-paste) FRA_new_national_loan takes the same 50bn loan twice (the tooltip and loan block are duplicated verbatim), doubling the debt versus the shown tooltip.  
+- [x] `common/national_focus/FRA_1950s.txt:4096` (copy-paste) FRA_new_national_loan takes the same 50bn loan twice (the tooltip and loan block are duplicated verbatim), doubling the debt versus the shown tooltip. **Fixed:** Take the 50-billion national loan once.  
   Fix: `Delete the duplicate block at lines 4096-4101.`
-- [ ] `common/national_focus/FRA_1950s.txt:4696` (copy-paste) FRA_ask_for_american_financial_help runs the USA influence +5% block twice, giving 10% instead of 5%.  
+- [x] `common/national_focus/FRA_1950s.txt:4696` (copy-paste) FRA_ask_for_american_financial_help runs the USA influence +5% block twice, giving 10% instead of 5%. **Fixed:** Apply the five-point American influence change once while keeping the financial aid reward.  
   Fix: `Delete the duplicate block at lines 4696-4699.`
-- [ ] `common/national_focus/FRA_1950s.txt:5255` (scope) FRA_less_ambitious_plan has its else block nested inside the if block, so without Man the Guns no legacy OOB is loaded.  
+- [x] `common/national_focus/FRA_1950s.txt:5255` (scope) FRA_less_ambitious_plan has its else block nested inside the if block, so without Man the Guns no legacy OOB is loaded. **Fixed:** Load the legacy naval order of battle when Man the Guns is inactive.  
   Fix: `Close the if before else: if = { limit = {...} load_oob = "FRA_barjot_2_naval_mtg" } else = { load_oob = "FRA_barjot_2_naval_legacy" }`
-- [ ] `common/national_focus/FRA_1950s.txt:5297` (scope) FRA_Build_New_Destroyers has the same else-inside-if nesting, so the legacy destroyer OOB never loads without Man the Guns.  
+- [x] `common/national_focus/FRA_1950s.txt:5297` (scope) FRA_Build_New_Destroyers has the same else-inside-if nesting, so the legacy destroyer OOB never loads without Man the Guns. **Fixed:** Load the legacy naval order of battle when Man the Guns is inactive.  
   Fix: `Move else = { load_oob = "FRA_barjot_3_naval_legacy" } out of the if block to follow it.`
 
 ## common/national_focus/FRA_1960s.txt
