@@ -3581,7 +3581,7 @@
 
 ## events/Pakistan_1977_Elections.txt
 
-- [ ] `events/Pakistan_1977_Elections.txt:15` (dead-end) PAK_1977_Elections.1 has only two options, each gated on PPP or PNA reaching a 20-weight plurality; if another party leads or the vote splits, no option is valid and the election chain stalls.  
+- [x] `events/Pakistan_1977_Elections.txt:15` (dead-end) PAK_1977_Elections.1 has only two options, each gated on PPP or PNA reaching a 20-weight plurality; if another party leads or the vote splits, no option is valid and the election chain stalls. **Fixed:** Allow the existing PPP and PNA outcomes when the plurality rules yield no eligible winner.  
   Fix: `Add a fallback option (or make one option's trigger the negation of the other)`
 
 ## events/Pakistan_60s_Foriegn_Event_Chains.txt
