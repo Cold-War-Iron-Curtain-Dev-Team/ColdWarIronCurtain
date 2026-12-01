@@ -1243,8 +1243,8 @@
 
 ## common/national_focus/GDR_Initial_Political.txt
 
-- [ ] `common/national_focus/GDR_Initial_Political.txt:1220` (copy-paste) GDR_Silence_Coalition_Member_Voices fires Ulbricht_Starting.3 ('Establishing a New Penal Code'), the same event GDR_Delegate_Penal_Code_Drafting_to_Hilde_Benjamin fires.
-- [ ] `common/national_focus/GDR_Initial_Political.txt:1979` (dead-end) GDR_The_National_Front_of_Democratic_Germany_Program is gated behind the WIP flag but is a hard prerequisite of both GDR_Ratify_the_Treaty_of_Zgorzelec and GDR_Seek_Concessions. Without the WIP flag, GDR_Join_COMECON and GDR_The_Issue_of_Unrest (which loads the 1953 trees) can never be reached.  
+- [x] `common/national_focus/GDR_Initial_Political.txt:1220` (copy-paste) GDR_Silence_Coalition_Member_Voices fires Ulbricht_Starting.3 ('Establishing a New Penal Code'), the same event GDR_Delegate_Penal_Code_Drafting_to_Hilde_Benjamin fires. **Fixed:** Removed the unrelated penal-code event while retaining the coalition focus's SED and discontent changes.
+- [x] `common/national_focus/GDR_Initial_Political.txt:1979` (dead-end) GDR_The_National_Front_of_Democratic_Germany_Program is gated behind the WIP flag but is a hard prerequisite of both GDR_Ratify_the_Treaty_of_Zgorzelec and GDR_Seek_Concessions. Without the WIP flag, GDR_Join_COMECON and GDR_The_Issue_of_Unrest (which loads the 1953 trees) can never be reached. **Fixed:** Keeps the optional Bloc List reward gated while making Germany's progression focus available.  
   Fix: `remove the WIP gate, or wrap only add_ideas = Bloc_List in if = { limit = { cwic_wip_content_enabled = yes } }`
 
 ## common/national_focus/GPLA_1950s.txt
