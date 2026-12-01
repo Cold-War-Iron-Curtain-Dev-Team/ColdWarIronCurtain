@@ -1417,7 +1417,7 @@
 
 ## common/national_focus/KMT_Chinese_Civil_War.txt
 
-- [ ] `common/national_focus/KMT_Chinese_Civil_War.txt:1036` (other) CHI_CIVILWAR_seize_bund_concessions defines two available blocks; the controls_state = 613 requirement may be dropped.  
+- [x] `common/national_focus/KMT_Chinese_Civil_War.txt:1036` (other) CHI_CIVILWAR_seize_bund_concessions defines two available blocks; the controls_state = 613 requirement may be dropped. **Fixed:** Requires Shanghai control along with the ongoing civil-war condition.  
   Fix: `Merge into one available block with both conditions.`
 
 ## common/national_focus/KOR_50s_Economy.txt
