@@ -2789,9 +2789,9 @@
 
 ## common/scripted_effects/VIN_Effects.txt
 
-- [ ] `common/scripted_effects/VIN_Effects.txt:410` (other) VIN_release_ho_chi_minh_party_role never removes Ho's ho_chi_minh_thought_socdem leader role, though VIN_party_role_ho_chi_minh grants it under a Social_Democratic government.  
+- [x] `common/scripted_effects/VIN_Effects.txt:410` (other) VIN_release_ho_chi_minh_party_role never removes Ho's ho_chi_minh_thought_socdem leader role, though VIN_party_role_ho_chi_minh grants it under a Social_Democratic government. **Fixed:** Removed Ho Chi Minh’s Social Democratic leader role alongside his other roles when replacing him.  
   Fix: `Add `if = { limit = { has_ideology = ho_chi_minh_thought_socdem } remove_country_leader_role = { ideology = ho_chi_minh_thought_socdem } }` inside VIN_Ho_Chi_Minh = { } in VIN_release_ho_chi_minh_party_role.`
-- [ ] `common/scripted_effects/VIN_Effects.txt:1289` (other) Xiangqi horse 'leg' (blocking) square is computed and assigned to the check vars, then immediately overwritten by the target square, so horse moves are never blocked (same in all 8 directions, government and reformist).  
+- [x] `common/scripted_effects/VIN_Effects.txt:1289` (other) Xiangqi horse 'leg' (blocking) square is computed and assigned to the check vars, then immediately overwritten by the target square, so horse moves are never blocked (same in all 8 directions, government and reformist). **Fixed:** Checked every government and reformist Xiangqi horse’s leg square before evaluating its destination.  
   Fix: `Wrap each direction like the elephant: after setting check vars to the leg square, `if = { limit = { NOT = { xiangqi_is_square_occupied = yes } } <set check vars to target; existing bounds/friendly check; add_legal_move> }`.`
 
 ## common/scripted_effects/WAR_on_actions_scripted_effects.txt
