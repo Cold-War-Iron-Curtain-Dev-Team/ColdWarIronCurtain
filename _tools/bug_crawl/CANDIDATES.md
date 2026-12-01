@@ -1441,9 +1441,9 @@
 
 ## common/national_focus/KOR_60s.txt
 
-- [ ] `common/national_focus/KOR_60s.txt:35` (dead-end) April Revolution fires undefined news event kor.47.
-- [ ] `common/national_focus/KOR_60s.txt:2213` (dead-end) KOR_60s_Failure_of_the_Raid has available = { always = no } and nothing completes it, so it and its children Diplomatic_Protests / Execute_a_Counter_Raid are unreachable.
-- [ ] `common/national_focus/KOR_60s.txt:2468` (dead-end) Counter-raid fires undefined events KPA_RAID.1 / KPA_RAID.2 (only localisation exists), so both random outcomes do nothing for KPA.
+- [x] `common/national_focus/KOR_60s.txt:35` (dead-end) April Revolution fires undefined news event kor.47. **Fixed:** Uses the defined April Revolution news event.
+- [x] `common/national_focus/KOR_60s.txt:2213` (dead-end) KOR_60s_Failure_of_the_Raid has available = { always = no } and nothing completes it, so it and its children Diplomatic_Protests / Execute_a_Counter_Raid are unreachable. **Fixed:** Defines both existing Blue House raid event calls and makes each exclusive focus available only on its corresponding outcome.
+- [x] `common/national_focus/KOR_60s.txt:2468` (dead-end) Counter-raid fires undefined events KPA_RAID.1 / KPA_RAID.2 (only localisation exists), so both random outcomes do nothing for KPA. **Fixed:** Defines both counter-raid outcomes and ties Kim Il Sung's succession effect to the success outcome while he remains in office.
 
 ## common/national_focus/KOR_Chang_Myon_1952.txt
 
