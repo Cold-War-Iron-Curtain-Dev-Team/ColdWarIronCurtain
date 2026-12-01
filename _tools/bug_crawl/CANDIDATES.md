@@ -1966,7 +1966,7 @@
 
 ## common/national_focus/USA_1990s_Shared.txt
 
-- [ ] `common/national_focus/USA_1990s_Shared.txt:588` (other) Peacekeeping Readiness adds USA90_peacekeeping_force, which Smaller Expeditionary Force (line 533) has already added on that path, so the reward does nothing there.
+- [x] `common/national_focus/USA_1990s_Shared.txt:588` (other) Peacekeeping Readiness adds USA90_peacekeeping_force, which Smaller Expeditionary Force (line 533) has already added on that path, so the reward does nothing there. **Refuted:** Peacekeeping Readiness already grants 75 political power even when the earlier focus has already enabled the peacekeeping spirit.
 
 ## common/national_focus/USA_60s_Diplomatic.txt
 
