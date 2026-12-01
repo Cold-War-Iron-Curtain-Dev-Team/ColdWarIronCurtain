@@ -2829,7 +2829,7 @@
 
 ## common/scripted_effects/arab_league_voting_scripted_effects.txt
 
-- [ ] `common/scripted_effects/arab_league_voting_scripted_effects.txt:99` (other) Monthly infamy calc subtracts a negative number, so it adds 0.25 badboy every month instead of decaying it.  
+- [x] `common/scripted_effects/arab_league_voting_scripted_effects.txt:99` (other) Monthly infamy calc subtracts a negative number, so it adds 0.25 badboy every month instead of decaying it. **Fixed:** Decayed Arab League infamy rather than increasing it and kept the score nonnegative.  
   Fix: `Change to `subtract_from_variable = { badboy = 0.25 }` (or `add_to_variable = { badboy = -0.25 }`).`
 
 ## common/scripted_effects/czecho.txt
