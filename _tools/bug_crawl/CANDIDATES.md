@@ -2631,7 +2631,7 @@
 
 ## common/scripted_effects/JAP_GetJapanesePercentages.txt
 
-- [ ] `common/scripted_effects/JAP_GetJapanesePercentages.txt:189` (typo) add_to_variable has a bare '-' as its value, a malformed statement in GetJapaneseApprovalPercentages.  
+- [x] `common/scripted_effects/JAP_GetJapanesePercentages.txt:189` (typo) add_to_variable has a bare '-' as its value, a malformed statement in GetJapaneseApprovalPercentages. **Fixed:** Removed the malformed no-op add in the Japanese approval total.  
   Fix: `Delete the line (or replace '-' with 0 like its neighbours).`
 
 ## common/scripted_effects/JAP_scripted_effects.txt
