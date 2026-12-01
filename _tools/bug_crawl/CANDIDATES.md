@@ -3612,7 +3612,7 @@
 
 ## events/President_Robertson.txt
 
-- [ ] `events/President_Robertson.txt:86` (dead-end) Robertson88.2 (fired from the USA_Robertson_1988 focus tree) activates a mission that does not exist.
+- [x] `events/President_Robertson.txt:86` (dead-end) Robertson88.2 (fired from the USA_Robertson_1988 focus tree) activates a mission that does not exist. **Fixed:** Offer the existing Right to Life Constitutional Amendment through the same Congress queue flag as Robertson’s proposal focus.
 
 ## events/Project_FUBELT.txt
 
