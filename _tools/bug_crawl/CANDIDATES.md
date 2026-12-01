@@ -1460,7 +1460,7 @@
 
 ## common/national_focus/KOR_Syngman_Rhee_1952.txt
 
-- [ ] `common/national_focus/KOR_Syngman_Rhee_1952.txt:271` (other) Focus adds undefined idea 'KOR_free_market_economy'.
+- [x] `common/national_focus/KOR_Syngman_Rhee_1952.txt:271` (other) Focus adds undefined idea 'KOR_free_market_economy'. **Fixed:** Awards the existing national spirit Free_Market_Economy.
 
 ## common/national_focus/KOR_Syngman_Rhee_1956.txt
 
