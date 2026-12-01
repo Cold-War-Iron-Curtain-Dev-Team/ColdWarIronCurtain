@@ -2055,10 +2055,10 @@
 
 ## common/national_focus/USA_Dole_1980.txt
 
-- [ ] `common/national_focus/USA_Dole_1980.txt:251` (copy-paste) COS listed twice in the Latin America aid list (also at line 379 in the trade-barriers focus), so Costa Rica gets double influence and the intended country gets nothing.
-- [ ] `common/national_focus/USA_Dole_1980.txt:266` (copy-paste) BOL in the foreign-aid focus gets Reduced_Barriers_to_American_Market instead of moderate_foreign_economic_aid like every sibling.  
+- [x] `common/national_focus/USA_Dole_1980.txt:251` (copy-paste) COS listed twice in the Latin America aid list (also at line 379 in the trade-barriers focus), so Costa Rica gets double influence and the intended country gets nothing. **Fixed:** Apply Costa Rica’s aid and trade rewards once in each focus.
+- [x] `common/national_focus/USA_Dole_1980.txt:266` (copy-paste) BOL in the foreign-aid focus gets Reduced_Barriers_to_American_Market instead of moderate_foreign_economic_aid like every sibling. **Fixed:** Grant Bolivia the same aid spirit as the other recipients of this foreign-aid focus.  
   Fix: `add_ideas = moderate_foreign_economic_aid`
-- [ ] `common/national_focus/USA_Dole_1980.txt:454` (copy-paste) Vietnam Veterans Benefits bill can never be queued: the bill queue checks the Gramm-Rudman flag instead of this focus's flag.  
+- [x] `common/national_focus/USA_Dole_1980.txt:454` (copy-paste) Vietnam Veterans Benefits bill can never be queued: the bill queue checks the Gramm-Rudman flag instead of this focus's flag. **Fixed:** Queue and show the Vietnam Veterans Benefits bill under its own focus flag.  
   Fix: `In USA_congress_bill_queue.txt:336 change has_country_flag = Gramm_Rudman_Hollings_Balanced_Budget_Act_Vote to has_country_flag = Vietnam_Veterans_Benefits_Act_Vote`
 
 ## common/national_focus/USA_Dole_1988.txt
