@@ -1213,7 +1213,7 @@
 
 ## common/national_focus/GDR_1955_Adam.txt
 
-- [ ] `common/national_focus/GDR_1955_Adam.txt:204` (dead-end) GDR_The_Polish_Opportunity requires global flag COMECON_Poland_1956_Crisis, which is never set. This locks it and its children (the Seydlitz chain and GDR_For_the_Preservation_of_Germany).
+- [x] `common/national_focus/GDR_1955_Adam.txt:204` (dead-end) GDR_The_Polish_Opportunity requires global flag COMECON_Poland_1956_Crisis, which is never set. This locks it and its children (the Seydlitz chain and GDR_For_the_Preservation_of_Germany). **Fixed:** The existing Polish Thaw news event records the 1956 crisis for Adam's Polish Opportunity branch.
 
 ## common/national_focus/GDR_1955_Nuschke.txt
 
