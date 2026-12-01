@@ -2851,9 +2851,9 @@
 
 ## common/scripted_effects/operation_strat_effects.txt
 
-- [ ] `common/scripted_effects/operation_strat_effects.txt:116` (var-unset) The air infiltration score adds to temp var t without resetting it, so it inherits t = min_needed_operative_for_operations - 2 from line 70.  
+- [x] `common/scripted_effects/operation_strat_effects.txt:116` (var-unset) The air infiltration score adds to temp var t without resetting it, so it inherits t = min_needed_operative_for_operations - 2 from line 70. **Fixed:** Initialize the temporary air-infiltration score from deployed aircraft before dividing it by ten.  
   Fix: `set_temp_variable = { t = num_deployed_planes }`
-- [ ] `common/scripted_effects/operation_strat_effects.txt:215` (scope) The score-lowering effects (multiply/set temp var) are placed inside limit blocks, where effects do not run, so finished operations are never penalised or cancelled.  
+- [x] `common/scripted_effects/operation_strat_effects.txt:215` (scope) The score-lowering effects (multiply/set temp var) are placed inside limit blocks, where effects do not run, so finished operations are never penalised or cancelled. **Fixed:** Execute the score penalties after the completed-operation checks, and clear the selected operation when no positive score remains.  
   Fix: `Close each limit after num_finished_operations and move the multiply/set effects into the if body.`
 
 ## common/scripted_effects/parliament_sample_scripted_effects.txt
