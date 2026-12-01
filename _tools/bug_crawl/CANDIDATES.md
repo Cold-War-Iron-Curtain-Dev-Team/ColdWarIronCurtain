@@ -1318,9 +1318,9 @@
 
 ## common/national_focus/INO_Hatta_50s.txt
 
-- [ ] `common/national_focus/INO_Hatta_50s.txt:93` (typo) Scripted effects wrapped inside set_temp_variable are never executed (service/welfare policy changes silently dropped).  
+- [x] `common/national_focus/INO_Hatta_50s.txt:93` (typo) Scripted effects wrapped inside set_temp_variable are never executed (service/welfare policy changes silently dropped). **Fixed:** Invokes Hatta's public service and welfare policy effects directly and shows their tooltips.  
   Fix: `Replace each block with a plain `increase_service_policy = yes` / `increase_welfare_rate = yes` call.`
-- [ ] `common/national_focus/INO_Hatta_50s.txt:348` (var-unset) Party-support changes use set_temp_variable in state scope, so they vanish and never change INO_Party_SUPPORT_LOCAL (other INO trees use add_to_variable).  
+- [x] `common/national_focus/INO_Hatta_50s.txt:348` (var-unset) Party-support changes use set_temp_variable in state scope, so they vanish and never change INO_Party_SUPPORT_LOCAL (other INO trees use add_to_variable). **Fixed:** Applies all eight Hatta support changes to persistent state party support on the established percentage-point scale.  
   Fix: `Use add_to_variable (with the same scale as INO_50s, e.g. 5) instead of set_temp_variable.`
 
 ## common/national_focus/INO_LIB_50s.txt
