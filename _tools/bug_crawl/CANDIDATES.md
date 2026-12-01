@@ -3113,9 +3113,9 @@
 
 ## events/Brazil.txt
 
-- [ ] `events/Brazil.txt:50` (typo) add_popularity uses whole-number percentages (30, 30, 25) where the engine expects a 0-1 fraction; sibling options use 0.49.  
+- [x] `events/Brazil.txt:50` (typo) add_popularity uses whole-number percentages (30, 30, 25) where the engine expects a 0-1 fraction; sibling options use 0.49. **Fixed:** Apply the intended 30, 30 and 25 percentage-point popularity gains on the engine’s fractional scale.  
   Fix: `popularity = 0.30 / 0.30 / 0.25`
-- [ ] `events/Brazil.txt:238` (dead-end) brazil.4 option c completes BRA_1955_Elections_Adhemar, a focus that is commented out, so the Adhemar path completes no branch focus.
+- [x] `events/Brazil.txt:238` (dead-end) brazil.4 option c completes BRA_1955_Elections_Adhemar, a focus that is commented out, so the Adhemar path completes no branch focus. **Fixed:** Remove the stale call to Adhemar’s excluded focus. His election still promotes the leader and sets his election flag.
 
 ## events/Britain.txt
 
