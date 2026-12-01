@@ -3124,13 +3124,13 @@
 
 ## events/Brunei.txt
 
-- [ ] `events/Brunei.txt:125` (dead-end) BRU_sultan.4 is fired 20 times (sultan.6, sultan.7 a/b/c, MacBryan.3) but never defined anywhere in events/.  
+- [x] `events/Brunei.txt:125` (dead-end) BRU_sultan.4 is fired 20 times (sultan.6, sultan.7 a/b/c, MacBryan.3) but never defined anywhere in events/. **Fixed:** Implement the missing Brunei succession notification with existing coronation text when Omar rules and neutral text for alternate outcomes.  
   Fix: `Define country_event BRU_sultan.4 (succession announcement) or remove the calls.`
-- [ ] `events/Brunei.txt:298` (typo) add_country_leader_role uses 'promote_character = yes' instead of 'promote_leader = yes', so MacBryan is not promoted to leader.  
+- [x] `events/Brunei.txt:298` (typo) add_country_leader_role uses 'promote_character = yes' instead of 'promote_leader = yes', so MacBryan is not promoted to leader. **Fixed:** Promote MacBryan with the supported add_country_leader_role parameter.  
   Fix: `promote_leader = yes`
-- [ ] `events/Brunei.txt:721` (scope) Inside BRU = { }, reverse_add_opinion_modifier targets BRU itself, so BRU gets an opinion modifier toward itself instead of toward ENG.  
+- [x] `events/Brunei.txt:721` (scope) Inside BRU = { }, reverse_add_opinion_modifier targets BRU itself, so BRU gets an opinion modifier toward itself instead of toward ENG. **Fixed:** Direct both oil-deal opinion changes toward Britain from Brunei.  
   Fix: `Move both reverse_add_opinion_modifier blocks out of BRU = { } (ROOT=ENG, target = BRU), or change target to ENG.`
-- [ ] `events/Brunei.txt:792` (copy-paste) BRU_Econ.4 option a (accept salary) fires the reject event BRU_Econ.6, same as option b; the accept event BRU_Econ.5 is never fired.  
+- [x] `events/Brunei.txt:792` (copy-paste) BRU_Econ.4 option a (accept salary) fires the reject event BRU_Econ.6, same as option b; the accept event BRU_Econ.5 is never fired. **Fixed:** Send Brunei the acceptance event when Britain approves the salary deal.  
   Fix: `Line 792: id = BRU_Econ.5`
 
 ## events/CIA_1980s.txt
