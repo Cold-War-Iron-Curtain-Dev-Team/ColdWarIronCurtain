@@ -686,7 +686,7 @@
 
 ## common/ideas/usa.txt
 
-- [ ] `common/ideas/usa.txt:1401` (typo) In brooklyn_naval_yard, a trailing comment swallows 'instant = yes', so the screen_hull_heavy bonus never applies to existing designs.  
+- [x] `common/ideas/usa.txt:1401` (typo) In brooklyn_naval_yard, a trailing comment swallows 'instant = yes', so the screen_hull_heavy bonus never applies to existing designs. **Fixed:** Restore Brooklyn Naval Yard’s instant heavy screen production bonus.  
   Fix: `Move 'instant = yes' onto its own line after the '{'.`
 
 ## common/ideas/zim_ideas.txt
