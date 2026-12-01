@@ -3711,13 +3711,13 @@
 
 ## events/Turkey_1950s.txt
 
-- [ ] `events/Turkey_1950s.txt:379` (copy-paste) The 1954 election event TUR_1950_ELECTIONS.3 completes the 1950 election focus instead of TUR_1954_General_Elections (both options).  
+- [x] `events/Turkey_1950s.txt:379` (copy-paste) The 1954 election event TUR_1950_ELECTIONS.3 completes the 1950 election focus instead of TUR_1954_General_Elections (both options). **Fixed:** Complete the 1954 election focus for both 1954 winners.  
   Fix: `Use `complete_national_focus = TUR_1954_General_Elections` at lines 379 and 398.`
-- [ ] `events/Turkey_1950s.txt:561` (copy-paste) DP-triumphs-1954 event removes the CHP-victory ideas only if the DP won in 1950, which is when those ideas are absent; should check the CHP victory focus.  
+- [x] `events/Turkey_1950s.txt:561` (copy-paste) DP-triumphs-1954 event removes the CHP-victory ideas only if the DP won in 1950, which is when those ideas are absent; should check the CHP victory focus. **Fixed:** Clear the old National Assembly ideas if the CHP, rather than the DP, won the previous election.  
   Fix: `Change the limit to `has_completed_focus = TUR_CHP_Victory`.`
-- [ ] `events/Turkey_1950s.txt:1268` (copy-paste) TUR_FOR.15 sends the event to PDG when GRE exists (and to PDG again if PDG exists), so non-communist Greece never receives it.  
+- [x] `events/Turkey_1950s.txt:1268` (copy-paste) TUR_FOR.15 sends the event to PDG when GRE exists (and to PDG again if PDG exists), so non-communist Greece never receives it. **Fixed:** Send the engagement to Greece rather than to the communist Greek tag when Greece is the existing recipient.  
   Fix: `Change line 1268 to `GRE = {`.`
-- [ ] `events/Turkey_1950s.txt:1388` (copy-paste) TUR_CYPRUS.3 sends THIRD_BALKAN_WAR.1 to GRE inside the `country_exists = PDG` branch, so communist Greece never receives it.  
+- [x] `events/Turkey_1950s.txt:1388` (copy-paste) TUR_CYPRUS.3 sends THIRD_BALKAN_WAR.1 to GRE inside the `country_exists = PDG` branch, so communist Greece never receives it. **Fixed:** Send the Cyprus chain opening to communist Greece when PDG is the existing country.  
   Fix: `Change line 1388 to `PDG = {`.`
 
 ## events/Turkey_new.txt
