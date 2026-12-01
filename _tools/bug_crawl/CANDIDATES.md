@@ -3801,9 +3801,9 @@
 
 ## events/USA_1980s_General_Political.txt
 
-- [ ] `events/USA_1980s_General_Political.txt:968` (copy-paste) The Savings & Loan collapse option records its timed-idea tracking variables under Savings_and_Loan_Bailout instead of Savings_and_Loan_Collapse.  
+- [x] `events/USA_1980s_General_Political.txt:968` (copy-paste) The Savings & Loan collapse option records its timed-idea tracking variables under Savings_and_Loan_Bailout instead of Savings_and_Loan_Collapse. **Fixed:** Write the expiry metadata to the marker for the collapse spirit that the option actually grants.  
   Fix: `Use @token:Savings_and_Loan_Collapse in both set_variable lines (968-969).`
-- [ ] `events/USA_1980s_General_Political.txt:1229` (copy-paste) In every AEFTA invitation event, the reject option also increases USA.AEFTA_Support_International, so a rejection counts as support.  
+- [x] `events/USA_1980s_General_Political.txt:1229` (copy-paste) In every AEFTA invitation event, the reject option also increases USA.AEFTA_Support_International, so a rejection counts as support. **Fixed:** Count only acceptance toward AEFTA’s international support total in all six invitations.  
   Fix: `Remove the add_to_variable line from each AEFTA .b option.`
 
 ## events/USA_60s_Extra.txt
