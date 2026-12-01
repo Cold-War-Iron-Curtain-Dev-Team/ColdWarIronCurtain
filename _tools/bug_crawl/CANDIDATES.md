@@ -1804,7 +1804,7 @@
 
 ## common/national_focus/SOV_Kaganovich.txt
 
-- [ ] `common/national_focus/SOV_Kaganovich.txt:853` (var-unset) Strengthen_High_Level_Party_Disciplines lowers variable sov_corruption, which nothing in the mod reads, so the anti-corruption reward has no effect.  
+- [x] `common/national_focus/SOV_Kaganovich.txt:853` (var-unset) Strengthen_High_Level_Party_Disciplines lowers variable sov_corruption, which nothing in the mod reads, so the anti-corruption reward has no effect. **Fixed:** Apply the anti-corruption focus reward through the active corruption system and refresh its spirit.  
   Fix: `Replace with `set_temp_variable = { corruption_change_temp = -0.1 } cwic_change_corruption = yes corruption_idea_calc = yes` (scale to intent).`
 
 ## common/national_focus/SOV_Khruschev.txt
