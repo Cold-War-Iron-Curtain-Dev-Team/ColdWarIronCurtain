@@ -72,6 +72,8 @@ trees[vote_loc_file]=parse(read(vote_loc_file))
 trees[vote_effect_file]=parse(read(vote_effect_file))
 queue_effect_file='common/scripted_effects/USA_congress_bill_queue.txt'
 trees[queue_effect_file]=parse(read(queue_effect_file))
+usa90_effect_file='common/scripted_effects/CWIC_1990s_effects.txt'
+trees[usa90_effect_file]=parse(read(usa90_effect_file))
 trees['interface/US_Congress_Controls.gfx']=parse(read('interface/US_Congress_Controls.gfx'))
 trees['interface/countrypoliticsview.gui']=parse(read('interface/countrypoliticsview.gui'))
 print('PASS: syntax parsed for',len(trees),'Congress files.')
@@ -128,7 +130,7 @@ triggers={k:v for block,op,body in overview if block=='triggers' for k,op,v in b
 custom={k:v for k,o,v in trees['common/scripted_triggers/USA_congress_gui_triggers.txt']}
 custom.update({k:v for k,o,v in parse(read('common/scripted_triggers/IC_state_decision_triggers.txt'))})
 effects={k:v for k,o,v in trees['common/scripted_effects/Initialization.txt']}
-effects.update({k:v for f in (vote_effect_file,queue_effect_file) for k,o,v in trees[f]})
+effects.update({k:v for f in (vote_effect_file,queue_effect_file,usa90_effect_file) for k,o,v in trees[f]})
 
 # Congress is docked to the right edge of the politics view and opens there by default for the player.
 def _xy(node):
@@ -185,6 +187,7 @@ def test(node,env):
   if k=='has_decision':return v in env.get('decision_timers',{})
   if k=='is_in_array':return resolve(get(v,'value'),env) in env.get('arrays',{}).get(get(v,'array'),[])
   if k=='always':return v=='yes'
+  if k=='custom_trigger_tooltip':return test([item for item in v if item[0]!='tooltip'],env)
   if k=='tag':return v==env.get('tag','USA')
   if k=='is_ai':return (v=='yes')==env.get('ai',False)
   if k=='has_political_power':return compare(env['pp'],o,float(v))
@@ -223,6 +226,8 @@ def run(node,env):
   elif k=='clr_country_flag':env['flags'].discard(v)
   elif k=='clear_variable':env['vars'].pop(v,None)
   elif k=='add_political_power':env['pp']+=float(v)
+  elif k=='add_ideas':env.setdefault('ideas',set()).add(v)
+  elif k=='remove_ideas':env.setdefault('ideas',set()).discard(v)
   elif k=='add_to_array':
    for key,op,value in v:env.setdefault('arrays',{}).setdefault(key,[]).append(resolve(value,env))
   elif k=='clear_array':env.setdefault('arrays',{}).pop(v,None)
@@ -388,6 +393,7 @@ for key,node in decision_by_key.items():
 queue_branches=get(effects['USA_start_next_congress_bill'],'if')
 queue=[(get(v,'activate_decision'),[item for item in get(v,'limit') if item[0]!='NOT']) for k,o,v in queue_branches if k in ('if','else_if')]
 unlock={key:limit for key,limit in queue}
+queue_eligibility={get(v,'activate_decision'):get(v,'limit') for k,o,v in queue_branches if k in ('if','else_if')}
 properties={k:v for kind,o,body in overview if kind=='properties' for k,o,v in body}
 for mode,selected,label in [(0,0,'overview'),(0,378,'state'),(1,378,'general'),(2,378,'primary'),(0,0,'democratic_states'),(0,0,'republican_states'),(0,0,'lobby_result'),(0,378,'lobby_result_state'),(0,0,'votes_needed'),(0,0,'last_vote_failed'),(0,0,'unavailable'),(0,0,'no_bill'),(0,0,'veto_vote')]:
  variables={'show_usa_congress_alt':mode,'USA_SEN_POL_DETAILS':selected,'dem_house_caucus':263,'gop_house_caucus':172,'senate_dem_caucus':55,'senate_gop_caucus':41,'supseat':218,'US_HOUSE_SIZE':435,'supseat_sen':55,'US_SENATE':96,'moderate_dem':30,'progressive_dem':7,'dixiecrat_dem':18,'moderate_gop':16,'conservative_gop':9,'liberal_gop':16,'Dem_Canidates^num':3,'usa_current_legislation':'The_Price_Anderson_Nuclear_Industries_Indemnity_Act'}
@@ -472,14 +478,16 @@ hint=find_named(window,'congress_bills_hint')
 hint_text=re.sub('§.','',loc[get(hint,'text')])
 assert len(wrapped(get(hint,'font'),hint_text,float(get(hint,'maxWidth'))))*font_data(get(hint,'font'))[1]<=float(get(hint,'maxHeight')),('Bills hint overflow',hint_text)
 assert 'USA_CONGRESS_DECISION_VOTE_TT' in loc
-scheduler=repr(effects['USA_start_next_congress_bill'])
+assert get(get(custom['USA_congress_can_start_bill_manually'],'custom_trigger_tooltip'),'tooltip') in loc
 for bill in vote_bills:
- node=get(decision_nodes,bill['key'])
- # Bills start themselves when unlocked; the decision only shows the running vote.
- assert repr(get(node,'visible'))==repr([('has_decision','=',bill['key'])]),('Bill decision visible outside its vote',bill['key'])
- assert repr(get(node,'available'))==repr([('always','=','no')]) and get(node,'cost') is None,('Bill decision can be taken by hand',bill['key'])
+ key=bill['key']
+ node=decision_by_key[key]
+ assert get(node,'visible')==[('OR','=',[
+  ('has_decision','=',key),
+  ('AND','=',queue_eligibility[key]),
+ ])],('Pending decision visibility has different unlock conditions than the automatic queue',key)
+ assert not test(get(node,'available'),env()) and get(node,'cost') is None,('Bill decision can be taken by hand',key)
  assert get(get(node,'remove_effect'),'custom_effect_tooltip')=='USA_CONGRESS_DECISION_VOTE_TT'
- assert f"'activate_decision', '=', '{bill['key']}'" in scheduler,('Bill never auto-starts',bill['key'])
  assert get(node,'fire_only_once')=='yes' and int(get(node,'days_remove'))==bill['duration'],('Countdown and decision timer disagree',bill['key'])
  setup=get(get(node,'complete_effect'),'hidden_effect');outcome=get(get(node,'remove_effect'),'hidden_effect')
  assert setup[-1]==('USA_begin_congress_vote','=','yes'),('Bill setup must end by starting the vote',bill['key'])
@@ -489,7 +497,7 @@ assert len(queue)==len(vote_bills)==len(unlock),('Every bill needs exactly one q
 tokens=set(re.findall(r'\b\w+\b',read('common/synchronized_dynamic_tokens/CWIC_US_Congress.txt')))
 missing_tokens=[t for b in vote_bills for t in (b['key'],b['short_key'],'USA_CONGRESS_EFFECTS_'+b['key']) if t not in tokens]
 assert not missing_tokens,('Missing synchronized tokens',missing_tokens[:5])
-print(f'PASS: {len(vote_bills)} bills auto-start when unlocked and show only as running votes; the Bills dialog is gone.')
+print(f'PASS: {len(vote_bills)} bills use the same pending conditions for visibility and automatic introduction.')
 
 
 # Each state setup must write to the same representative IDs used by the map.
@@ -567,7 +575,7 @@ for name,node in by_name.items():
 print('PASS: nine native Speaker cards, every VP portrait, nameplate layering and checkbox hit areas.')
 
 # Lobbying purchases happen through the overview buttons.
-from generate_us_congress_lobbying import FACTIONS, generate as generate_lobbying, LOCALISATION as LOBBY_LOC, SCRIPTED_LOC as LOBBY_SCRIPT
+from generate_us_congress_lobbying import FACTIONS, generate as generate_lobbying, SCRIPTED_LOC as LOBBY_SCRIPT
 lobby_clicks=get(overview,'effects')
 for _,_,_,faction,button,_ in FACTIONS:
  e=env(vars={faction:13,'supseat_sen':5},flags={'law_passing'})
@@ -643,11 +651,19 @@ for senators,expected in [({},None),({'senator^0':1,'senator^1':1},'DEM'),({'sen
 print('PASS: Texas matches its history and delegation colours are exclusive.')
 
 # Verify the actual map widgets and historical delegations, including all insets.
-from generate_us_congress_tooltips import STATES, generate as generate_tooltips, LOCALISATION, SCRIPTED_LOC
+from generate_us_congress_tooltips import STATES, generate as generate_tooltips, SCRIPTED_LOC
 import json
 expected_loc,expected_scripted=generate_tooltips()
-assert LOCALISATION.read_text(encoding='utf-8-sig')==expected_loc
-assert LOCALISATION.read_bytes().startswith(b'\xef\xbb\xbf'), 'Localisation YAML needs its UTF-8 BOM.'
+congress_loc=R/'localisation/english/USA_misc_l_english.yml'
+assert congress_loc.read_bytes().startswith(b'\xef\xbb\xbf'), 'Localisation YAML needs its UTF-8 BOM.'
+
+def check_generated_strings(source):
+ for line in source.splitlines():
+  if ':0 ' in line:
+   key, value=line.strip().split(':0 ',1)
+   assert loc[key]==value[1:-1],('Generated localisation differs',key)
+
+check_generated_strings(expected_loc)
 assert not SCRIPTED_LOC.read_bytes().startswith(b'\xef\xbb\xbf'), 'A BOM prevents the game loading the scripted tooltip functions.'
 assert SCRIPTED_LOC.read_text(encoding='utf-8')==expected_scripted
 map_functions={get(v,'name'):v for k,o,v in trees[map_loc_file] if k=='defined_text'}
@@ -727,16 +743,13 @@ def officeholder_template(value):
  for token in ('Vice President of the United States','Speaker of the House of Representatives'):value=value.replace(token,'{office}')
  return value
 assert officeholder_template(loc['USA_CONGRESS_VP_TT'])==officeholder_template(loc['USA_CONGRESS_SPEAKER_TT'])
-officer_loc=R/'localisation/english/US_Congress_Officeholders_l_english.yml'
-assert officer_loc.read_bytes().startswith(b'\xef\xbb\xbf')
 assert not (R/'common/scripted_localisation/USA_congress_gui_localisation.txt').read_bytes().startswith(b'\xef\xbb\xbf')
 print('PASS: VP and Speaker tooltips share one layout with a matching name and biography for every officeholder.')
 
 # Lobbying must explain the same guards used by the transaction, and report only success.
 expected_loc,expected_script=generate_lobbying()
-assert LOBBY_LOC.read_text(encoding='utf-8-sig')==expected_loc
+check_generated_strings(expected_loc)
 assert LOBBY_SCRIPT.read_text(encoding='utf-8')==expected_script
-assert LOBBY_LOC.read_bytes().startswith(b'\xef\xbb\xbf')
 assert not LOBBY_SCRIPT.read_bytes().startswith(b'\xef\xbb\xbf')
 for choice,code,label,faction,button,caption in FACTIONS:
  key='USA_CONGRESS_LOBBY_'+code+'_TT'
@@ -829,14 +842,42 @@ start_pp=e['pp']
 run(daily,e)
 assert e['pp']==start_pp and e['decision_timers']=={first:50} and e['vars']['usa_current_legislation']==first
 assert e['arrays']['usa_introduced_congress_bills']==[first] and 'law_passing' in e['flags']
+assert test(get(decision_by_key[first],'visible'),e)
+assert test(get(decision_by_key[second],'visible'),e)
+assert not test(get(decision_by_key[second],'available'),e)
 run(daily,e)
 assert e['decision_timers']=={first:50},'Queued bill must wait for the running vote'
 end_bill(first,e)
+del e['decision_timers'][first]
 assert len(e['events'])==1 and 'law_passing' not in e['flags']
+assert not test(get(decision_by_key[first],'visible'),e)
+assert test(get(decision_by_key[second],'visible'),e)
 run(daily,e)
-assert set(e['decision_timers'])=={first,second} and e['vars']['usa_current_legislation']==second
-end_bill(second,e);run(daily,e)
+assert set(e['decision_timers'])=={second} and e['vars']['usa_current_legislation']==second
+end_bill(second,e)
+del e['decision_timers'][second]
+run(daily,e)
 assert e['arrays']['usa_introduced_congress_bills']==[first,second] and 'law_passing' not in e['flags'],'A finished bill must never restart'
+
+# A 1990s result affects only the resolved bill, and another unlocked bill still enters the queue.
+first='Crime_Control_Act_Vote'
+second='Budget_Deficit_Reduction_Act_Vote'
+for passed in (True,False):
+ e=env(vars={'US_HOUSE_SIZE':435,'USA_90S_PUBLIC_MANDATE':50},flags={'USA90_initialized',first,second},
+       game_day=500,decisions=decision_by_key,stub_unknown=True,stub_effects=setup_stubs)
+ run(daily,e)
+ assert e['vars']['usa_current_legislation']==first
+ if passed:
+  e['vars'].update(supseat=435,supseat_sen=100)
+ end_bill(first,e)
+ del e['decision_timers'][first]
+ assert e['vars']['USA_90S_PUBLIC_MANDATE']==(54 if passed else 46)
+ assert ('USA90_crime_bill' in e.get('ideas',set()))==passed
+ assert 'USA90_deficit_reduction' not in e.get('ideas',set())
+ assert loc[first] in expand('us_congress.100.d2',e)
+ assert test(get(decision_by_key[second],'visible'),e)
+ run(daily,e)
+ assert e['vars']['usa_current_legislation']==second
 
 # Exactly one outcome; a simple Senate majority follows statehood.
 key='The_Admission_of_Alaska_and_Hawaii'
@@ -902,6 +943,6 @@ for name,node in by_name.items():
  if not name.endswith('_poli_details'):continue
  image=load_sprite(get(node,'spriteType'));x,y,w,h=rect(node,image)
  assert image.getchannel('A').crop((int(710-x),int(223-y),int(804-x),int(343-y))).getbbox() is None,('Legend covers an interactive state mask',name)
-assert 'if available' not in LOBBY_LOC.read_text(encoding='utf-8-sig').lower()
-assert 'Checked: supporting' not in LOBBY_LOC.read_text(encoding='utf-8-sig')
+assert 'if available' not in expected_loc.lower()
+assert 'Checked: supporting' not in expected_loc
 print(f'PASS: {len(vote_bills)} vote thresholds, one outcome per decision, ordered queue, single-clock countdowns, chamber bars, bill tooltips and offshore legend clearance.')

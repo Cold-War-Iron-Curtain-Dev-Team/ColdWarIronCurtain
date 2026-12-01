@@ -30,7 +30,7 @@ def text_function(name, entries):
 def generate():
     loc = {
         "USA_CONGRESS_LOBBY_HELP_TT": "§YLobbying Congress§!\n-------------------------------------\nCost: §Y50 PP§! per action.\n\nSenate support is secured once per faction per bill. House lobbying adds §G22 supporters§! until the required support is reached.",
-        "USA_CONGRESS_LOBBY_NO_BILL": "§RNo active bill. Introduce a bill from the Congress Bills list.§!",
+        "USA_CONGRESS_LOBBY_NO_BILL": "§RNo active bill. Congress introduces unlocked bills automatically.§!",
         "USA_CONGRESS_LOBBY_ALREADY": "§GSupport secured.§!",
         "USA_CONGRESS_LOBBY_EMPTY": "§gThis faction has no senators to lobby.§!",
         "USA_CONGRESS_LOBBY_POOR": "§RRequires 50 political power.§!",
