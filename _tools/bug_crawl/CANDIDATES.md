@@ -695,9 +695,9 @@
 
 ## common/ideas/zz_econ_laws.txt
 
-- [ ] `common/ideas/zz_econ_laws.txt:323` (copy-paste) volunteers_law_0 (default) has level = 5, same as volunteers_law_1; every sibling law group gives the default level 6.  
+- [x] `common/ideas/zz_econ_laws.txt:323` (copy-paste) volunteers_law_0 (default) has level = 5, same as volunteers_law_1; every sibling law group gives the default level 6. **Fixed:** Set the default volunteer law’s progression level to 6.  
   Fix: `volunteers_law_0: level = 6`
-- [ ] `common/ideas/zz_econ_laws.txt:347` (copy-paste) volunteers_law_1 send_volunteer_divisions_required = -0.5 breaks the -0.05/-0.10/-0.15/-0.20/-0.25 progression (tier 1 stronger than tier 5).  
+- [x] `common/ideas/zz_econ_laws.txt:347` (copy-paste) volunteers_law_1 send_volunteer_divisions_required = -0.5 breaks the -0.05/-0.10/-0.15/-0.20/-0.25 progression (tier 1 stronger than tier 5). **Fixed:** Restore the first volunteer law’s five-point reduction in required divisions.  
   Fix: `send_volunteer_divisions_required = -0.05`
 
 ## common/national_focus/1950s_Afghanistan.txt
