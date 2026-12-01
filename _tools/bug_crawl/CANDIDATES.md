@@ -300,7 +300,7 @@
 
 ## common/decisions/PRC_50s.txt
 
-- [ ] `common/decisions/PRC_50s.txt:894` (typo) Six land-reform decisions call undefined scripted effect PRC_socialist_transformation_update (lowercase s/t); only PRC_Socialist_Transformation_update exists, so the call is silently ignored.
+- [x] `common/decisions/PRC_50s.txt:894` (typo) Six land-reform decisions call undefined scripted effect PRC_socialist_transformation_update (lowercase s/t); only PRC_Socialist_Transformation_update exists, so the call is silently ignored. **Fixed:** Called the defined socialist transformation update effect in all six land reform decisions.
 
 ## common/decisions/PRC_Cultural_Revolution.txt
 
