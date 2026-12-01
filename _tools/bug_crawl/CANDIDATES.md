@@ -3532,7 +3532,7 @@
 
 ## events/Nicaragua.txt
 
-- [ ] `events/Nicaragua.txt:839` (copy-paste) nic.11 uses nic.12's description.  
+- [x] `events/Nicaragua.txt:839` (copy-paste) nic.11 uses nic.12's description. **Fixed:** Show the description of the Calderón plan for the event about that plan.  
   Fix: `desc = nic.11.d`
 
 ## events/Nigeria 60s.txt
