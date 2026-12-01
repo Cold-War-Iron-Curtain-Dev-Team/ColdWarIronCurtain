@@ -3236,7 +3236,7 @@
 
 ## events/Egypt_50s_Flavor.txt
 
-- [ ] `events/Egypt_50s_Flavor.txt:659` (always-true) egy_elect.1 option a has two unconditional ai_chance modifiers (factor 1000 and factor -1000) whose conditions are commented out, so both always apply and the AI weight goes negative.  
+- [x] `events/Egypt_50s_Flavor.txt:659` (always-true) egy_elect.1 option a has two unconditional ai_chance modifiers (factor 1000 and factor -1000) whose conditions are commented out, so both always apply and the AI weight goes negative. **Fixed:** Keep Naguib’s base election weight by removing the two unconditional modifiers with disabled conditions.  
   Fix: `Delete both empty modifiers (lines 659-672), or restore real triggers.`
 
 ## events/Eritrean_War.txt
