@@ -3315,7 +3315,7 @@
 
 ## events/Hungarian_Events.txt
 
-- [ ] `events/Hungarian_Events.txt:138` (typo) Rakosi.0's set_autonomy uses `autonomous_state` instead of `autonomy_state`, so HUN is not set to autonomy_easternbloc.  
+- [x] `events/Hungarian_Events.txt:138` (typo) Rakosi.0's set_autonomy uses `autonomous_state` instead of `autonomy_state`, so HUN is not set to autonomy_easternbloc. **Refuted:** The installed vanilla scripts use autonomous_state as a supported set_autonomy parameter, including timed autonomy changes.  
   Fix: `autonomy_state = autonomy_easternbloc`
 
 ## events/IC_Food_Pulse.txt
