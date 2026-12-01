@@ -3978,7 +3978,7 @@
 
 ## events/shanghai_communique.txt
 
-- [ ] `events/shanghai_communique.txt:274` (always-false) Option a trigger ANDs three different has_government checks, so it can never be true. This affects Shanghai_Communique.13 and .14 (line 309).  
+- [x] `events/shanghai_communique.txt:274` (always-false) Option a trigger ANDs three different has_government checks, so it can never be true. This affects Shanghai_Communique.13 and .14 (line 309). **Fixed:** Allow communist, Maoist, and Trotskyist recipients to choose their response in both communiqués.  
   Fix: `wrap the three checks in OR = { } at lines 274 and 309`
 
 ## events/south_africa.txt
