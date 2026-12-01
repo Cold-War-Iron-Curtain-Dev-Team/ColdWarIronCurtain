@@ -921,7 +921,7 @@
 
 ## common/national_focus/60s_NGR.txt
 
-- [ ] `common/national_focus/60s_NGR.txt:1192` (copy-paste) NGR_Strengthen_ties_to_America adds opinion between USA and FRA instead of between NGR and USA.  
+- [x] `common/national_focus/60s_NGR.txt:1192` (copy-paste) NGR_Strengthen_ties_to_America adds opinion between USA and FRA instead of between NGR and USA. **Fixed:** Improve relations between Niger and the United States in both directions.  
   Fix: `NGR = { add_opinion_modifier = { target = USA modifier = large_increase } } USA = { add_opinion_modifier = { target = NGR modifier = large_increase } }`
 
 ## common/national_focus/60s_NIC_COM.txt
