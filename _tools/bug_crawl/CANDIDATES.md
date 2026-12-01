@@ -1787,10 +1787,10 @@
 
 ## common/national_focus/SOV_Beria_Malenkov.txt
 
-- [ ] `common/national_focus/SOV_Beria_Malenkov.txt:1167` (copy-paste) BERMAL_Encourage_Synthetic_Fabric_Innovations builds in state 232 twice; the second block was presumably meant for another state.
-- [ ] `common/national_focus/SOV_Beria_Malenkov.txt:2914` (scope) BERMAL_Transform_Reparations_Into_FDI uses FROM inside a focus completion_reward, where FROM is not a valid country; the first reparations block never fires (the HUN/DDR siblings use explicit tags, likely ROM was meant).  
+- [ ] `common/national_focus/SOV_Beria_Malenkov.txt:1167` (copy-paste) BERMAL_Encourage_Synthetic_Fabric_Innovations builds in state 232 twice; the second block was presumably meant for another state. **Deferred:** The duplicate target is confirmed. The focus and localisation do not specify another state, and removing the second block would change its construction reward.
+- [x] `common/national_focus/SOV_Beria_Malenkov.txt:2914` (scope) BERMAL_Transform_Reparations_Into_FDI uses FROM inside a focus completion_reward, where FROM is not a valid country; the first reparations block never fires (the HUN/DDR siblings use explicit tags, likely ROM was meant). **Fixed:** Apply the Galați reparations and investment branch to Romania, recognizing current and legacy reparations.  
   Fix: `Replace FROM with the intended tag (likely ROM) and the matching reparations idea.`
-- [ ] `common/national_focus/SOV_Beria_Malenkov.txt:3017` (always-false) every_country limit requires tag = FRA AND tag = ITA at once, so it never matches and global.EU_acceptance_factor is never increased.  
+- [x] `common/national_focus/SOV_Beria_Malenkov.txt:3017` (always-false) every_country limit requires tag = FRA AND tag = ITA at once, so it never matches and global.EU_acceptance_factor is never increased. **Fixed:** Apply the Mediterranean port acceptance bonus for France or Italy.  
   Fix: `Wrap the tags in OR = { tag = FRA tag = ITA }.`
 
 ## common/national_focus/SOV_Brezhnev.txt
