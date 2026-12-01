@@ -1142,7 +1142,7 @@
 
 ## common/national_focus/EBM_1950s.txt
 
-- [ ] `common/national_focus/EBM_1950s.txt:316` (dead-end) EBM_Fidels_Return_to_Mexico_City is only available/bypassed with country flag Castro_Returned, which is never set anywhere in the mod, so the whole EBM tree below y=7 is unreachable.  
+- [x] `common/national_focus/EBM_1950s.txt:316` (dead-end) EBM_Fidels_Return_to_Mexico_City is only available/bypassed with country flag Castro_Returned, which is never set anywhere in the mod, so the whole EBM tree below y=7 is unreachable. **Fixed:** Let Castro return to Mexico City after the three existing fundraising trip prerequisites.  
   Fix: `Set Castro_Returned in the EBM_Exile chain event (once it exists) or remove the available/bypass gate.`
 
 ## common/national_focus/EGY_50s.txt
