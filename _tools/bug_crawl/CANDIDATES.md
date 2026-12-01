@@ -995,11 +995,11 @@
 
 ## common/national_focus/ADR_50s.txt
 
-- [ ] `common/national_focus/ADR_50s.txt:1178` (copy-paste) ADR_Economic_cooperation_with_our_former_allies pairs DDR->ADR opinion with ADR->PRC instead of ADR->DDR.  
+- [x] `common/national_focus/ADR_50s.txt:1178` (copy-paste) ADR_Economic_cooperation_with_our_former_allies pairs DDR->ADR opinion with ADR->PRC instead of ADR->DDR. **Fixed:** Make Austria’s opinion reward reciprocal with East Germany.  
   Fix: `target = DDR`
-- [ ] `common/national_focus/ADR_50s.txt:1301` (typo) Timed-idea tracking token is lowercase 'wiretapping' while the idea added is 'Wiretapping', so the duration tracking variables do not match the idea.  
+- [x] `common/national_focus/ADR_50s.txt:1301` (typo) Timed-idea tracking token is lowercase 'wiretapping' while the idea added is 'Wiretapping', so the duration tracking variables do not match the idea. **Fixed:** Track the Wiretapping timer using the capitalized idea token.  
   Fix: `Use @token:Wiretapping in both set_variable lines.`
-- [ ] `common/national_focus/ADR_50s.txt:1440` (other) ADR_Make_Dissidents_disappear has two completion_reward blocks; the engine only uses one, so either the deathsquads/cpsu effects or the gulag_factor effects are lost.  
+- [x] `common/national_focus/ADR_50s.txt:1440` (other) ADR_Make_Dissidents_disappear has two completion_reward blocks; the engine only uses one, so either the deathsquads/cpsu effects or the gulag_factor effects are lost. **Fixed:** Combine the two nonempty reward blocks in the Austrian dissidents focus.  
   Fix: `Merge the second block's contents into the first completion_reward and delete the duplicate key.`
 
 ## common/national_focus/BAH_1950s.txt
