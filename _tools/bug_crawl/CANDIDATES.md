@@ -2148,7 +2148,7 @@
 
 ## common/national_focus/USA_Robertson_1988.txt
 
-- [ ] `common/national_focus/USA_Robertson_1988.txt:102` (other) Purge Liberal Bureaucrats adds a timed idea that is not defined anywhere (WIP-gated focus).
+- [ ] `common/national_focus/USA_Robertson_1988.txt:102` (other) Purge Liberal Bureaucrats adds a timed idea that is not defined anywhere (WIP-gated focus). **Deferred:** The WIP focus’s purged bureaucrats timed idea has no definition or matching existing reward.
 
 ## common/national_focus/USA_Rockefeller_1976.txt
 
