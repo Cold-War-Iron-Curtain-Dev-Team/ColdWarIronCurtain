@@ -968,7 +968,7 @@
 
 ## common/national_focus/60s_SRT.txt
 
-- [ ] `common/national_focus/60s_SRT.txt:1192` (dead-end) SRT_60s_The_September_6th_Coup requires country flag September_6th_Coup, which is never set, so the coup focus and both branches after it (Sovietification and Kaypakkaya, plus their subtrees) can never be reached.  
+- [ ] `common/national_focus/60s_SRT.txt:1192` (dead-end) SRT_60s_The_September_6th_Coup requires country flag September_6th_Coup, which is never set, so the coup focus and both branches after it (Sovietification and Kaypakkaya, plus their subtrees) can never be reached. **Deferred:** No event represents the fictional September 6 coup and the reward block is empty. The year and alternate-history conditions for the coup are unspecified.  
   Fix: `Add set_country_flag = September_6th_Coup to the event or effect that represents the coup, or replace the trigger with a date check.`
 
 ## common/national_focus/60s_VIE.txt
