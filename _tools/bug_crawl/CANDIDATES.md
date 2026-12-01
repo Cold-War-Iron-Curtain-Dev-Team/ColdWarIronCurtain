@@ -497,11 +497,11 @@
 
 ## common/decisions/cuba_uprising.txt
 
-- [ ] `common/decisions/cuba_uprising.txt:6` (dead-end) Uprising mission has available = always no and only a complete_effect (no timeout_effect), so its effects never run.  
+- [x] `common/decisions/cuba_uprising.txt:6` (dead-end) Uprising mission has available = always no and only a complete_effect (no timeout_effect), so its effects never run. **Fixed:** Run the Cuban uprising on timeout after insurgency reaches 100, avoiding forced activation and a retry of the event that starts the insurgency.  
   Fix: `Move the complete_effect body into timeout_effect`
-- [ ] `common/decisions/cuba_uprising.txt:98` (copy-paste) Cuban decisions check Kenyan states 966/1061/1292 instead of Cuban states 1111-1113.  
+- [x] `common/decisions/cuba_uprising.txt:98` (copy-paste) Cuban decisions check Kenyan states 966/1061/1292 instead of Cuban states 1111-1113. **Fixed:** Check Cuban states 1111–1113 for garrisons in the liquidation decision and the recurring uprising mission.  
   Fix: `Replace 966/1061/1292 with 1111/1112/1113`
-- [ ] `common/decisions/cuba_uprising.txt:110` (always-true) Liquidate availability OR includes is_subject = no, so it is available to any independent Cuba regardless of insurgency/garrisons.  
+- [x] `common/decisions/cuba_uprising.txt:110` (always-true) Liquidate availability OR includes is_subject = no, so it is available to any independent Cuba regardless of insurgency/garrisons. **Fixed:** Require Cuban independence, low insurgency, and all three garrisons for liquidation. Clear the actual insurgency state markers on success.  
   Fix: `Move is_subject = no out of the OR`
 
 ## common/decisions/debug_decisions.txt
