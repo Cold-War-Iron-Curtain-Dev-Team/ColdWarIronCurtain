@@ -1941,15 +1941,15 @@
 
 ## common/national_focus/USA_1984_Term_FP.txt
 
-- [ ] `common/national_focus/USA_1984_Term_FP.txt:19` (other) Push for Democratic Reforms has no prerequisite, so it can be taken from the start of the tree. Its siblings Cut Off Pinochet and Continue Uncompromising Support both require USA_FP84_Pinochets_Regime.  
+- [x] `common/national_focus/USA_1984_Term_FP.txt:19` (other) Push for Democratic Reforms has no prerequisite, so it can be taken from the start of the tree. Its siblings Cut Off Pinochet and Continue Uncompromising Support both require USA_FP84_Pinochets_Regime. **Fixed:** Require Pinochet’s regime focus before choosing democratic reforms.  
   Fix: `Add prerequisite = { focus = USA_FP84_Pinochets_Regime }`
-- [ ] `common/national_focus/USA_1984_Term_FP.txt:783` (copy-paste) Establish Relations with the PLO gives the USA a small opinion increase toward Israel while Israel's opinion of the USA decreases. The sign is likely copied from the Ignore branch.  
+- [x] `common/national_focus/USA_1984_Term_FP.txt:783` (copy-paste) Establish Relations with the PLO gives the USA a small opinion increase toward Israel while Israel's opinion of the USA decreases. The sign is likely copied from the Ignore branch. **Fixed:** Make relations with Israel decline in both directions after US recognition of the PLO.  
   Fix: `modifier = small_decrease`
-- [ ] `common/national_focus/USA_1984_Term_FP.txt:1795` (other) Cut Off Pinochet and Continue Uncompromising Support are not mutually exclusive with each other, so both opposing choices can be taken.  
+- [x] `common/national_focus/USA_1984_Term_FP.txt:1795` (other) Cut Off Pinochet and Continue Uncompromising Support are not mutually exclusive with each other, so both opposing choices can be taken. **Fixed:** Make ending and unconditionally continuing US support for Pinochet mutually exclusive.  
   Fix: `Add each to the other's mutually_exclusive block`
-- [ ] `common/national_focus/USA_1984_Term_FP.txt:4067` (scope) A Coalition of the Willing fires the Libya event and the news event inside every_country, so each coalition member triggers them again.  
+- [x] `common/national_focus/USA_1984_Term_FP.txt:4067` (scope) A Coalition of the Willing fires the Libya event and the news event inside every_country, so each coalition member triggers them again. **Fixed:** Notify coalition partners individually and notify Libya and issue the coalition news only once, when at least one partner participates.  
   Fix: `Move the LBA = {...} and news_event lines outside the every_country block`
-- [ ] `common/national_focus/USA_1984_Term_FP.txt:4180` (copy-paste) Launch an Intervention fires news_event Mobutu84.21, which is the DOC country event used by Hide Our Involvement (line 3229).
+- [ ] `common/national_focus/USA_1984_Term_FP.txt:4180` (copy-paste) Launch an Intervention fires news_event Mobutu84.21, which is the DOC country event used by Hide Our Involvement (line 3229). **Deferred:** Mobutu84.21 is a country event for the covert-involvement branch. The overt intervention already fires Mobutu84.19 and .20, and no matching news event has been defined.
 
 ## common/national_focus/USA_1988_Term_FP.txt
 
