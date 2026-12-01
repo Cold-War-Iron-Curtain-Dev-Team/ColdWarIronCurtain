@@ -3828,15 +3828,15 @@
 
 ## events/VIE_Events.txt
 
-- [ ] `events/VIE_Events.txt:1491` (dead-end) BaoDai.4 is fire_only_once but is sent to both VIE (1186, 3-5 days) and VIN (1187, 5 days), so only the first recipient ever gets it; if VIN fires first on day 5, VIE loses the Looming Diem / mission setup.  
+- [x] `events/VIE_Events.txt:1491` (dead-end) BaoDai.4 is fire_only_once but is sent to both VIE (1186, 3-5 days) and VIN (1187, 5 days), so only the first recipient ever gets it; if VIN fires first on day 5, VIE loses the Looming Diem / mission setup. **Fixed:** Allow both the South and North Vietnamese event deliveries so South Vietnam can set up the intended Diem mission.  
   Fix: `Remove fire_only_once = yes from BaoDai.4 (or split the VIN copy into its own event id).`
-- [ ] `events/VIE_Events.txt:5505` (dead-end) Initial_CuongDe.2 is fire_only_once but sent via every_country to both USA and FRA, so only one of them receives it.  
+- [x] `events/VIE_Events.txt:5505` (dead-end) Initial_CuongDe.2 is fire_only_once but sent via every_country to both USA and FRA, so only one of them receives it. **Fixed:** Let both the United States and France receive the diplomatic notification.  
   Fix: `Remove fire_only_once = yes from Initial_CuongDe.2.`
-- [ ] `events/VIE_Events.txt:5543` (dead-end) Initial_CuongDe.4 is fire_only_once but fired to VIE (day 8) and VIN (day 9); the VIN copy never fires.  
+- [x] `events/VIE_Events.txt:5543` (dead-end) Initial_CuongDe.4 is fire_only_once but fired to VIE (day 8) and VIN (day 9); the VIN copy never fires. **Fixed:** Allow delivery to South and North Vietnam while retaining the South-only focus completion.  
   Fix: `Remove fire_only_once = yes from Initial_CuongDe.4.`
-- [ ] `events/VIE_Events.txt:6188` (other) CuongDe.15 always grants both the US package (500 inf, 50 motorized) and the Japanese package (2000 inf) regardless of which country accepted in CuongDe.3.b.  
+- [x] `events/VIE_Events.txt:6188` (other) CuongDe.15 always grants both the US package (500 inf, 50 motorized) and the Japanese package (2000 inf) regardless of which country accepted in CuongDe.3.b. **Fixed:** Use the accepting country in FROM to grant its matching equipment shipment, and let both distinct donors notify South Vietnam.  
   Fix: `In CuongDe.3.b, set a flag on VIE (e.g. CuongDe_Donor_USA / _JAP) and wrap each add_equipment_to_stockpile in CuongDe.15 in an if on that flag (or use FROM = { original_tag = USA }).`
-- [ ] `events/VIE_Events.txt:8652` (dead-end) Brevert_Lines.6 (border war cancelled) is fire_only_once but is the on_cancel for both attacker (VIE) and defender (CAM); the second side never gets it.  
+- [x] `events/VIE_Events.txt:8652` (dead-end) Brevert_Lines.6 (border war cancelled) is fire_only_once but is the on_cancel for both attacker (VIE) and defender (CAM); the second side never gets it. **Fixed:** Allow both participants to receive their own border-war cancellation result.  
   Fix: `Remove fire_only_once = yes from Brevert_Lines.6.`
 
 ## events/VIN_Events.txt
