@@ -2192,7 +2192,7 @@
 
 ## common/national_focus/VIE_50s_Bao_Dai.txt
 
-- [ ] `common/national_focus/VIE_50s_Bao_Dai.txt:2890` (typo) VIE_Vinh_Push_CuongDe_Repatriation puts `else` inside the `if` body instead of after it, so the after-1951.04.05 branch (VIE_Vinh.11) never fires and the focus does nothing after that date.  
+- [x] `common/national_focus/VIE_50s_Bao_Dai.txt:2890` (typo) VIE_Vinh_Push_CuongDe_Repatriation puts `else` inside the `if` body instead of after it, so the after-1951.04.05 branch (VIE_Vinh.11) never fires and the focus does nothing after that date. **Fixed:** Fire the post-April 1951 repatriation event from the properly paired alternative branch.  
   Fix: `Close the if before the else: if = { limit = { date < 1951.04.05 } JAP = { country_event = { id = VIE_Vinh.8 hours = 12 } } } else = { JAP = { country_event = { id = VIE_Vinh.11 hours = 12 } } }`
 
 ## common/national_focus/VIE_50s_CuongDe.txt
