@@ -691,7 +691,7 @@
 
 ## common/ideas/zim_ideas.txt
 
-- [ ] `common/ideas/zim_ideas.txt:369` (dead-end) zim_democratic/fascist/communist_influence on_add fire political.13 / political.7 / political.1, which do not exist (political namespace only defines 29+).
+- [x] `common/ideas/zim_ideas.txt:369` (dead-end) zim_democratic/fascist/communist_influence on_add fire political.13 / political.7 / political.1, which do not exist (political namespace only defines 29+). **Fixed:** Drop the three undefined event hooks while keeping the Zimbabwe influence modifiers.
 
 ## common/ideas/zz_econ_laws.txt
 
