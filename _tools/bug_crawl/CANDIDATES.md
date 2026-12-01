@@ -2019,7 +2019,7 @@
 
 ## common/national_focus/USA_Brown_1980_First_Term.txt
 
-- [ ] `common/national_focus/USA_Brown_1980_First_Term.txt:283` (dead-end) Propose Second Constitutional Convention activates a mission that is not defined anywhere.
+- [ ] `common/national_focus/USA_Brown_1980_First_Term.txt:283` (dead-end) Propose Second Constitutional Convention activates a mission that is not defined anywhere. **Deferred:** The constitutional convention mission referenced here has no definition. Its requirements and outcome logic need to be designed together with the second-term focus.
 
 ## common/national_focus/USA_Brown_1984_Second_Term.txt
 
