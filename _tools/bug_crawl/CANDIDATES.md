@@ -3433,7 +3433,7 @@
 
 ## events/KPA_Focus_Events.txt
 
-- [ ] `events/KPA_Focus_Events.txt:64` (other) Korean_UN.1 is a world news event whose only option is restricted to USA or its faction members, leaving every other recipient with no valid option.  
+- [x] `events/KPA_Focus_Events.txt:64` (other) Korean_UN.1 is a world news event whose only option is restricted to USA or its faction members, leaving every other recipient with no valid option. **Fixed:** Add a localized reaction for countries outside the US faction so every newspaper recipient can dismiss the story.  
   Fix: `Add a second option with the inverse trigger (or no trigger) for non-US-aligned recipients.`
 
 ## events/Kenya.txt
