@@ -982,8 +982,8 @@
 
 ## common/national_focus/60sgeneric.txt
 
-- [ ] `common/national_focus/60sgeneric.txt:2387` (copy-paste) gen60_natreporters fires news event icgensixty.17, the same event as its mutually-exclusive-path predecessor gen60_realnews, so its own news event is never shown.
-- [ ] `common/national_focus/60sgeneric.txt:3193` (other) gen60_civilian_industrialize checks for a free civilian-factory slot with an if inside random_owned_controlled_state instead of a limit, so a state with no free slot can be picked and the focus then builds nothing.  
+- [x] `common/national_focus/60sgeneric.txt:2387` (copy-paste) gen60_natreporters fires news event icgensixty.17, the same event as its mutually-exclusive-path predecessor gen60_realnews, so its own news event is never shown. **Fixed:** Give the foreign reporting ban a dedicated news notification instead of repeating the launch of the Military News Network.
+- [x] `common/national_focus/60sgeneric.txt:3193` (other) gen60_civilian_industrialize checks for a free civilian-factory slot with an if inside random_owned_controlled_state instead of a limit, so a state with no free slot can be picked and the focus then builds nothing. **Fixed:** Select a controlled state with room for a civilian factory before applying the construction reward.  
   Fix: `Replace the inner if with limit = { free_building_slots = { building = industrial_complex size > 0 include_locked = yes } } and put the effects directly in the scope.`
 
 ## common/national_focus/ADR.60s.txt
