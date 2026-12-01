@@ -2067,7 +2067,7 @@
 
 ## common/national_focus/USA_Du_Pont_1988.txt
 
-- [ ] `common/national_focus/USA_Du_Pont_1988.txt:246` (dead-end) Focus fires undefined event SDI88.1 (WIP-gated).
+- [ ] `common/national_focus/USA_Du_Pont_1988.txt:246` (dead-end) Focus fires undefined event SDI88.1 (WIP-gated). **Deferred:** The WIP Strategic Defense Initiative focus only calls SDI88.1, which has no defined event or gameplay outcome.
 
 ## common/national_focus/USA_FP_50s.txt
 
