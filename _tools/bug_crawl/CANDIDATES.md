@@ -2212,7 +2212,7 @@
 
 ## common/national_focus/VIE_50s_Economy.txt
 
-- [ ] `common/national_focus/VIE_50s_Economy.txt:450` (copy-paste) VIE_TongTruong_CongChanh_GiaoThong adds VIE_Poor_Infrastructure for 350 days but records its length as 180, so the duration display is wrong.  
+- [x] `common/national_focus/VIE_50s_Economy.txt:450` (copy-paste) VIE_TongTruong_CongChanh_GiaoThong adds VIE_Poor_Infrastructure for 350 days but records its length as 180, so the duration display is wrong. **Fixed:** Show the actual 350-day infrastructure idea duration.  
   Fix: `set_variable = { THIS.idea_len_@token:VIE_Poor_Infrastructure = 350 }`
 
 ## common/national_focus/VIE_50s_Economy_CD.txt
