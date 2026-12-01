@@ -1621,13 +1621,13 @@
 
 ## common/national_focus/POR_1950s.txt
 
-- [ ] `common/national_focus/POR_1950s.txt:253` (dead-end) activate_mission targets POR_Raising_10_Divisions, which is not defined in common/decisions.  
+- [x] `common/national_focus/POR_1950s.txt:253` (dead-end) activate_mission targets POR_Raising_10_Divisions, which is not defined in common/decisions. **Fixed:** Removed the reference to a nonexistent mission while keeping the existing ten-division focus event.  
   Fix: `Create the POR_Raising_10_Divisions mission or remove the activate_mission line.`
-- [ ] `common/national_focus/POR_1950s.txt:406` (dead-end) POR_Integrate_the_European_Fleet_with_NATO_Command fires POR_MIL.3 on NAT, but no such event exists.  
+- [x] `common/national_focus/POR_1950s.txt:406` (dead-end) POR_Integrate_the_European_Fleet_with_NATO_Command fires POR_MIL.3 on NAT, but no such event exists. **Fixed:** Drops the undefined NATO notification while retaining the focus's existing NATO integration rewards.  
   Fix: `Define POR_MIL.3 or remove the NAT event call.`
-- [ ] `common/national_focus/POR_1950s.txt:1153` (dead-end) POR_Cooperate_with_Spanish_Border_Security fires POR_Emmigration.5 on SPR, but the event is undefined, so the focus's only effect does nothing.  
+- [x] `common/national_focus/POR_1950s.txt:1153` (dead-end) POR_Cooperate_with_Spanish_Border_Security fires POR_Emmigration.5 on SPR, but the event is undefined, so the focus's only effect does nothing. **Fixed:** Replaces the unimplemented border-cooperation event chain with the existing bilateral diplomatic effect.  
   Fix: `Define POR_Emmigration.5 (and the commented .6/.7 follow-ups) or replace with a direct effect.`
-- [ ] `common/national_focus/POR_1950s.txt:1482` (copy-paste) POR_Coffee_Exports sits in the Angola branch but builds farms in Guinea-Bissau (GNB) states, duplicating the Cashew focus block.  
+- [x] `common/national_focus/POR_1950s.txt:1482` (copy-paste) POR_Coffee_Exports sits in the Angola branch but builds farms in Guinea-Bissau (GNB) states, duplicating the Cashew focus block. **Fixed:** Both coffee investments select Angolan rather than Guinea-Bissau states.  
   Fix: `Change both `is_core_of = GNB` in POR_Coffee_Exports to `is_core_of = ANG`.`
 
 ## common/national_focus/PQC_1950s.txt
