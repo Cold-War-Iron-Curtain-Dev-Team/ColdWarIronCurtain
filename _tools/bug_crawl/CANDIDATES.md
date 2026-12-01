@@ -488,7 +488,7 @@
 
 ## common/decisions/categories/KMT_decision_categories.txt
 
-- [ ] `common/decisions/categories/KMT_decision_categories.txt:13` (always-true) OR of NOT ROC_Victory / NOT PRC_Victory is true unless both are set, so the civil war category never hides after one side wins.  
+- [x] `common/decisions/categories/KMT_decision_categories.txt:13` (always-true) OR of NOT ROC_Victory / NOT PRC_Victory is true unless both are set, so the civil war category never hides after one side wins. **Fixed:** Hide the Chinese Civil War missions category after either side's victory flag is set.  
   Fix: `NOT = { OR = { has_global_flag = ROC_Victory has_global_flag = PRC_Victory } }`
 
 ## common/decisions/categories/PRC_decision_categories.txt
