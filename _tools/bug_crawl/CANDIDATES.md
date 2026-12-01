@@ -1564,7 +1564,7 @@
 
 ## common/national_focus/NBO_50s.txt
 
-- [ ] `common/national_focus/NBO_50s.txt:1281` (always-false) NBO_50s_Sabah_Maju_Jaya requires one focus from the SPP/Sulu branch AND one from the Islamization branch, but those branches come from mutually exclusive foci, so it can never be taken.  
+- [x] `common/national_focus/NBO_50s.txt:1281` (always-false) NBO_50s_Sabah_Maju_Jaya requires one focus from the SPP/Sulu branch AND one from the Islamization branch, but those branches come from mutually exclusive foci, so it can never be taken. **Fixed:** Merges the two opposing branch groups so Sabah Maju Jaya opens from either branch after Parliament.  
   Fix: `Merge the two OR prerequisite blocks into one: prerequisite = { focus = NBO_50s_Expanding_the_SPP focus = NBO_50s_Solving_Sulu_Disputes focus = NBO_50s_Support_Filipino_Muslim focus = NBO_50s_Emulate_UMNO_Polciies }`
 
 ## common/national_focus/NGR_Marxist_60s_70s.txt
