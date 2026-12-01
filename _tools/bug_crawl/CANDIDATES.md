@@ -1056,11 +1056,11 @@
 
 ## common/national_focus/Brunei.txt
 
-- [ ] `common/national_focus/Brunei.txt:737` (scope) BRU_Beg_Brittish every_country limit uses an `if` with no inner limit, and the opinion targets FROM, which is unset in a focus.  
+- [x] `common/national_focus/Brunei.txt:737` (scope) BRU_Beg_Brittish every_country limit uses an `if` with no inner limit, and the opinion targets FROM, which is unset in a focus. **Fixed:** Limit the Brunei appeal to Britain and North Borneo and apply the opinion changes toward Brunei.  
   Fix: `limit = { OR = { tag = NBO tag = ENG } } and target = ROOT in both opinion effects`
-- [ ] `common/national_focus/Brunei.txt:1054` (typo) add_popularity uses lowercase ideology `salafism`; the ideology is defined as `Salafism`.  
+- [x] `common/national_focus/Brunei.txt:1054` (typo) add_popularity uses lowercase ideology `salafism`; the ideology is defined as `Salafism`. **Fixed:** Use the defined Salafism ideology for the popularity gain.  
   Fix: `ideology = Salafism`
-- [ ] `common/national_focus/Brunei.txt:1537` (copy-paste) BRU_Get_Rid_MacBryan makes SWK add an opinion modifier toward itself instead of toward Brunei.  
+- [x] `common/national_focus/Brunei.txt:1537` (copy-paste) BRU_Get_Rid_MacBryan makes SWK add an opinion modifier toward itself instead of toward Brunei. **Fixed:** Make Sarawak and Brunei receive the reciprocal MacBryan opinion modifiers.  
   Fix: `target = ROOT (or BRU) in both effects`
 
 ## common/national_focus/CAM_50s.txt
