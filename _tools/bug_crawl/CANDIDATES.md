@@ -2589,7 +2589,7 @@
 
 ## common/scripted_effects/IMF_effects.txt
 
-- [ ] `common/scripted_effects/IMF_effects.txt:280` (copy-paste) IMF union pulse: policy_union_temp_3 branch removes and re-adds temp_3 (no-op), and the next branch with the identical limit (line 290) is unreachable, so unions never step down from level 3.  
+- [x] `common/scripted_effects/IMF_effects.txt:280` (copy-paste) IMF union pulse: policy_union_temp_3 branch removes and re-adds temp_3 (no-op), and the next branch with the identical limit (line 290) is unreachable, so unions never step down from level 3. **Already fixed:** The branch now has a single tier-three union downgrade that correctly applies tier two.  
   Fix: `Delete the 280-289 else_if block so the temp_3 -> temp_2 branch at 290 is reached.`
 
 ## common/scripted_effects/INO_Parliament.txt
