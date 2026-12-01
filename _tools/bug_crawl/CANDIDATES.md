@@ -828,8 +828,8 @@
 
 ## common/national_focus/50s_ZIM.txt
 
-- [ ] `common/national_focus/50s_ZIM.txt:381` (copy-paste) ZIM_Encourage_British_Immigration_srho adds manpower to state 545 twice; the sixth block likely meant a different state.
-- [ ] `common/national_focus/50s_ZIM.txt:960` (dead-end) ZIM_Push_for_Dominion_Status fires SRHO.1 on ENG, but no event SRHO.1 exists.
+- [x] `common/national_focus/50s_ZIM.txt:381` (copy-paste) ZIM_Encourage_British_Immigration_srho adds manpower to state 545 twice; the sixth block likely meant a different state. **Fixed:** Distribute the same six immigration grants across Southern Rhodesian states. Replace the duplicate Mashonaland East grant and the Aru Islands and Galmudug targets.
+- [ ] `common/national_focus/50s_ZIM.txt:960` (dead-end) ZIM_Push_for_Dominion_Status fires SRHO.1 on ENG, but no event SRHO.1 exists. **Deferred:** SRHO.1 is absent. The following focuses model both closer Commonwealth ties and deteriorating British relations, so forcing a generic grant or refusal would resolve an undefined diplomatic choice.
 
 ## common/national_focus/60s_BUL.txt
 
