@@ -2407,20 +2407,20 @@
 
 ## common/scripted_effects/00_influence_scripted_effects.txt
 
-- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:163` (copy-paste) check_uar_influence compares egypt_id against influence_array_val (the percentage array) for indices 3-7 instead of influence_array (tag ids); repeated in every tag block (ALG..YEM) and in the IMF section (1274-1349).  
+- [x] `common/scripted_effects/00_influence_scripted_effects.txt:163` (copy-paste) check_uar_influence compares egypt_id against influence_array_val (the percentage array) for indices 3-7 instead of influence_array (tag ids); repeated in every tag block (ALG..YEM) and in the IMF section (1274-1349). **Fixed:** Compared Egypt and IMF influence slots against the influencer-ID array at all affected indices.  
   Fix: `Replace influence_array_val^N with influence_array^N in all egypt_id and IMF_id checks.`
-- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:1543` (copy-paste) radical_shiaism branch checks has_government = democratic, so it is unreachable (democratic is caught at 1475) and radical_shiaism influence is never counted.  
+- [x] `common/scripted_effects/00_influence_scripted_effects.txt:1543` (copy-paste) radical_shiaism branch checks has_government = democratic, so it is unreachable (democratic is caught at 1475) and radical_shiaism influence is never counted. **Fixed:** Counted Radical Shiaism in its own government branch.  
   Fix: `has_government = radical_shiaism`
-- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:1625` (dead-end) economic_exploitation_action adds [TAG]_tribute_idea and make_puppet_action (1603) removes it, but no *_tribute_idea idea exists anywhere in the mod.
-- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:1939` (other) Country flag `found` set on the target at 1939 is only cleared in the else branch (2076); when the `influence_array_val^6 > 0` branch is taken it persists, so later calls never add a new influencer.  
+- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:1625` (dead-end) economic_exploitation_action adds [TAG]_tribute_idea and make_puppet_action (1603) removes it, but no *_tribute_idea idea exists anywhere in the mod. **Deferred:** The tribute idea family has no definitions, and economic_exploitation_action has no active call site. The intended tribute rate and recipient bookkeeping are unspecified.
+- [x] `common/scripted_effects/00_influence_scripted_effects.txt:1939` (other) Country flag `found` set on the target at 1939 is only cleared in the else branch (2076); when the `influence_array_val^6 > 0` branch is taken it persists, so later calls never add a new influencer. **Fixed:** Cleared the found marker at the end of every target update, including the full-influence-array path.  
   Fix: `Move clr_country_flag = found to the end of the var:influence_target block (after line 2107).`
-- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:1981` (copy-paste) Duplicate-influencer guard skips index 4: list checks ^0,^1,^2,^3,^5,^6 but not ^4.  
+- [x] `common/scripted_effects/00_influence_scripted_effects.txt:1981` (copy-paste) Duplicate-influencer guard skips index 4: list checks ^0,^1,^2,^3,^5,^6 but not ^4. **Fixed:** Included influence slot four in the full-array duplicate guard.  
   Fix: `Add NOT = { check_variable = { influence_array^4 = var:tag_index } }`
-- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:2101` (other) Rescaling loop excludes index 0 instead of the influencer just changed, so the changed influencer's new value is rescaled and the top influencer is not; same at 1912 and 2013.  
+- [x] `common/scripted_effects/00_influence_scripted_effects.txt:2101` (other) Rescaling loop excludes index 0 instead of the influencer just changed, so the changed influencer's new value is rescaled and the top influencer is not; same at 1912 and 2013. **Fixed:** Preserved the updated influencer’s new share in all three scaling loops by excluding its actual index.  
   Fix: `NOT = { check_variable = { i = influencer_index } }`
-- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:2629` (var-unset) coup_influence_change_success/failure (2629-2711) multiply influencer1_amount..influencer7_amount, which the array-based influence system never sets, so coups do not change influence.  
+- [x] `common/scripted_effects/00_influence_scripted_effects.txt:2629` (var-unset) coup_influence_change_success/failure (2629-2711) multiply influencer1_amount..influencer7_amount, which the array-based influence system never sets, so coups do not change influence. **Fixed:** Applied the existing coup influence multipliers to the live influence array and kept the existing recalculation.  
   Fix: `Rewrite to scale influence_array_val entries (e.g. via change_influence_percentage).`
-- [ ] `common/scripted_effects/00_influence_scripted_effects.txt:2729` (copy-paste) Compares influence_array entries (country ids) to the bare tag AND instead of AND.id, unlike line 2737 which stores AND.id.  
+- [x] `common/scripted_effects/00_influence_scripted_effects.txt:2729` (copy-paste) Compares influence_array entries (country ids) to the bare tag AND instead of AND.id, unlike line 2737 which stores AND.id. **Fixed:** Compared Andorra’s country ID against influencer IDs.  
   Fix: `check_variable = { influence_array^v = AND.id }`
 
 ## common/scripted_effects/Algerian_war_Scripted_Effects.txt
