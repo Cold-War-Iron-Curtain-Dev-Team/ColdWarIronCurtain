@@ -366,14 +366,14 @@ class ReleaseHygieneTests(unittest.TestCase):
         audio_fmt, channels, sample_rate, _, _, bits_per_sample = struct.unpack_from('<HHIIHH', hdr, fmt_idx + 8)
         self.assertEqual((audio_fmt, channels, sample_rate, bits_per_sample), (1, 2, 44100, 16))
         # Event wiring and sprites.
-        ev_text = (MOD / 'events/USA_Silicon_Valley_Events.txt').read_text('utf-8-sig')
+        ev_text = (MOD / 'events/CWIC_Museum_events.txt').read_text('utf-8-sig')
         self.assertIn('scoped_sound_effect = cwic_windows_95_startup', ev_text)
         self.assertIn('GFX_report_event_windows_95', ev_text)
         self.assertIn('GFX_news_event_windows_95', ev_text)
         self.assertIn('GFX_report_event_windows_95', self.sprites)
         self.assertIn('GFX_news_event_windows_95', self.sprites)
-        for key in ('USA_TECH.10.t', 'USA_TECH.10.d', 'USA_TECH.10.a',
-                    'USA_TECH.110.t', 'USA_TECH.110.d', 'USA_TECH.110.a'):
+        for key in ('cwic_museum.52.t', 'cwic_museum.52.d', 'cwic_museum.52.a',
+                    'cwic_museum.152.t', 'cwic_museum.152.d', 'cwic_museum.152.a'):
             self.assertIn(key, self.loc_keys)
 
 
@@ -482,9 +482,9 @@ class ReleaseHygieneTests(unittest.TestCase):
         self.assertEqual(missing, [], '\n'.join(missing[:60]))
 
     def test_macintosh_and_windows_98_events_and_sounds(self):
-        events = (MOD / 'events/USA_Silicon_Valley_Events.txt').read_text(encoding='utf-8-sig', errors='replace')
-        for ident in ('USA_TECH.11', 'USA_TECH.12', 'USA_TECH.13', 'USA_TECH.111', 'USA_TECH.112', 'USA_TECH.113',
-                      'USA_TECH.1010', 'USA_TECH.1011', 'USA_TECH.1012', 'USA_TECH.1013'):
+        events = (MOD / 'events/CWIC_Museum_events.txt').read_text(encoding='utf-8-sig', errors='replace')
+        for ident in ('cwic_museum.50', 'cwic_museum.53', 'cwic_museum.51', 'cwic_museum.150', 'cwic_museum.153', 'cwic_museum.151',
+                      'cwic_museum.1052', 'cwic_museum.1050', 'cwic_museum.1053', 'cwic_museum.1051'):
             defined = re.findall(r'(?m)^(?:country_event|news_event)\s*=\s*\{\s*\n\s*id\s*=\s*%s\s*$' % re.escape(ident), events)
             self.assertEqual(len(defined), 1, ident)
         asset = (MOD / 'sound/cwic_startup_sounds.asset').read_text(encoding='utf-8-sig')
@@ -496,9 +496,9 @@ class ReleaseHygieneTests(unittest.TestCase):
             header = wav.read_bytes()[:36]
             self.assertEqual(header[:4], b'RIFF')
             self.assertEqual(struct.unpack('<H', header[34:36])[0], 16, 'the game plays 16-bit PCM')
-        for key in ('USA_TECH.11.t', 'USA_TECH.11.d', 'USA_TECH.11.a', 'USA_TECH.12.t', 'USA_TECH.12.d', 'USA_TECH.12.a',
-                    'USA_TECH.13.t', 'USA_TECH.13.d', 'USA_TECH.13.a',
-                    'USA_TECH.111.t', 'USA_TECH.111.d', 'USA_TECH.112.t', 'USA_TECH.112.d', 'USA_TECH.113.t', 'USA_TECH.113.d'):
+        for key in ('cwic_museum.50.t', 'cwic_museum.50.d', 'cwic_museum.50.a', 'cwic_museum.53.t', 'cwic_museum.53.d', 'cwic_museum.53.a',
+                    'cwic_museum.51.t', 'cwic_museum.51.d', 'cwic_museum.51.a',
+                    'cwic_museum.150.t', 'cwic_museum.150.d', 'cwic_museum.153.t', 'cwic_museum.153.d', 'cwic_museum.151.t', 'cwic_museum.151.d'):
             self.assertIn(key, self.loc_keys)
 
 

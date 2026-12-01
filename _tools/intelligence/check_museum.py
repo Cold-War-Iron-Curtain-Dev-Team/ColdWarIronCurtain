@@ -27,6 +27,8 @@ MUSEUM_SCRIPT_FILES = [
     MOD / 'common/scripted_effects/CWIC_Museum_effects.txt',
     MOD / 'common/ideas/CWIC_Museum_ideas.txt',
     MOD / 'events/CWIC_Museum_events.txt',
+    MOD / 'interface/music_station_cwic_museum.gfx',
+    MOD / 'interface/music_station_cwic_museum.gui',
     MOD / 'music/cwic_museum_music.asset',
     MOD / 'music/cwic_museum_songs.txt',
     MOD / 'sound/cwic_museum_sounds.asset',
@@ -38,6 +40,9 @@ MUSEUM_IDEAS = MOD / 'common/ideas/CWIC_Museum_ideas.txt'
 MUSEUM_MUSIC_ASSET = MOD / 'music/cwic_museum_music.asset'
 MUSEUM_SONGS = MOD / 'music/cwic_museum_songs.txt'
 MUSEUM_SOUNDS_ASSET = MOD / 'sound/cwic_museum_sounds.asset'
+MUSEUM_STATION_GUI = MOD / 'interface/music_station_cwic_museum.gui'
+MUSEUM_STATION_GFX = MOD / 'interface/music_station_cwic_museum.gfx'
+MUSEUM_STATION_ART = MOD / 'gfx/interface/topbar/musicplayer/cwic_museum_radio_album_art.png'
 
 EXPECTED_EXHIBITS = [
     1, 2, 3, 4, 5, 6,
@@ -45,8 +50,9 @@ EXPECTED_EXHIBITS = [
     20, 21, 22, 23, 24,
     30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
     40, 41, 42, 43, 44, 45, 46, 47, 48,
+    50, 51, 52, 53,
 ]
-EXPECTED_NEWS = [103, 104, 111, 114, 115, 117, 124, 134, 136, 137, 138, 139, 141, 145]
+EXPECTED_NEWS = [103, 104, 111, 114, 115, 117, 124, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153]
 
 GAMEPLAY_EFFECT_KEYS = {
     'add_ideas', 'add_timed_idea', 'remove_ideas', 'swap_ideas',
@@ -199,7 +205,12 @@ class MuseumVerificationTests(unittest.TestCase):
         self.assertEqual(wrong_aspect, [], f'News-banner sprite used on country_event: {wrong_aspect}')
 
     def test_04_localization_completeness_color_balance_and_uniqueness(self):
-        required_keys = {'cwic_ozar_midrashim'}
+        required_keys = {
+            'cwic_museum_radio_TITLE',
+            'cwic_ozar_midrashim',
+            'cwic_silent_hill_theme',
+            'cwic_baldurs_gate_theme',
+        }
         for ikey in self.defined_ideas:
             required_keys.add(ikey)
             required_keys.add(f'{ikey}_desc')
@@ -315,28 +326,59 @@ class MuseumVerificationTests(unittest.TestCase):
             self.assertIn('satir', val.lower(), key)
 
     def test_06_audio_music_assets_and_harrison_silence(self):
-        # Music asset & song registration
+        # Dedicated Museum Radio station (cwic_museum_radio) UI, album art, assets & tracks
+        station_name = find_first(self.songs_ast, 'music_station')
+        self.assertEqual(station_name.strip('"'), 'cwic_museum_radio')
+
+        gui_ast = parse(MUSEUM_STATION_GUI.read_text(encoding='utf-8'))
+        gui_containers = {
+            find_first(val, 'name').strip('"')
+            for k, _op, val in walk_nodes(gui_ast)
+            if k == 'containerWindowType' and isinstance(val, list) and find_first(val, 'name')
+        }
+        self.assertIn('cwic_museum_radio_faceplate', gui_containers)
+        self.assertIn('cwic_museum_radio_stations_entry', gui_containers)
+        self.assertIn('GFX_cwic_museum_radio_album_art', self.sprites)
+        self.assertTrue(MUSEUM_STATION_ART.is_file(), f'Missing station art: {MUSEUM_STATION_ART}')
+        art_hdr = MUSEUM_STATION_ART.read_bytes()
+        self.assertTrue(art_hdr.startswith(b'\x89PNG\r\n\x1a\n'), 'Station art must be valid PNG')
+        self.assertEqual(art_hdr[24], 8, 'Station art PNG must be 8-bit depth')
+
         music_entries = {}
         for key, _op, val in self.music_asset_ast:
             if key == 'music' and isinstance(val, list):
-                music_entries[find_first(val, 'name')] = find_first(val, 'file')
-        self.assertIn('cwic_ozar_midrashim', music_entries)
-        ogg_path = MOD / 'music' / music_entries['cwic_ozar_midrashim'].strip('"')
-        self.assertTrue(ogg_path.is_file(), f'Missing OGG: {ogg_path}')
-        self.assertTrue(ogg_path.read_bytes().startswith(b'OggS'), 'Invalid OGG header')
-        self.assertGreater(ogg_path.stat().st_size, 1_000_000)
+                music_entries[find_first(val, 'name').strip('"')] = find_first(val, 'file').strip('"')
 
-        song_names = {
-            find_first(val, 'song').strip('"')
+        song_entries = {
+            find_first(val, 'song').strip('"'): val
             for key, _op, val in walk_nodes(self.songs_ast)
             if key == 'music' and isinstance(val, list) and find_first(val, 'song')
         }
-        self.assertIn('cwic_ozar_midrashim', song_names)
+        for track in ('cwic_ozar_midrashim', 'cwic_silent_hill_theme', 'cwic_baldurs_gate_theme'):
+            self.assertIn(track, music_entries)
+            self.assertIn(track, song_entries)
+            ogg_path = MOD / 'music' / music_entries[track]
+            self.assertTrue(ogg_path.is_file(), f'Missing OGG: {ogg_path}')
+            self.assertTrue(ogg_path.read_bytes().startswith(b'OggS'), f'Invalid OGG header: {track}')
+            self.assertGreater(ogg_path.stat().st_size, 500_000)
+
+            chance = find_first(song_entries[track], 'chance')
+            self.assertIsNotNone(chance, f'{track} missing radio chance block')
+            self.assertGreater(float(find_first(chance, 'factor') or 0), 0.0, f'{track} radio factor must be > 0')
+            mods = find_all(chance, 'modifier')
+            self.assertGreaterEqual(len(mods), 3, f'{track} should have era/mood radio modifiers')
+            for m in mods:
+                self.assertIsNone(find_first(m, 'add'), f'{track}: HOI4 music chance uses multiplicative factor, not add')
+                self.assertIsNotNone(find_first(m, 'factor'), f'{track}: music chance modifier missing factor')
 
         # Resolve sound = { name = ... file = ... } and soundeffect = { name = ... sounds = { sound = ... } }
         raw_sounds = {}
         sound_effects = {}
-        for key, _op, val in self.sounds_asset_ast:
+        # The Macintosh and Windows exhibits (50-53) keep their startup sounds in their own assets.
+        startup_nodes = []
+        for asset_name in ('cwic_startup_sounds.asset', 'cwic_windows_95.asset'):
+            startup_nodes += list(parse((MOD / 'sound' / asset_name).read_text(encoding='utf-8')))
+        for key, _op, val in list(self.sounds_asset_ast) + startup_nodes:
             if key == 'sound' and isinstance(val, list):
                 raw_sounds[find_first(val, 'name').strip('"')] = find_first(val, 'file').strip('"')
             elif key == 'soundeffect' and isinstance(val, list):
@@ -358,6 +400,26 @@ class MuseumVerificationTests(unittest.TestCase):
                     self.assertEqual(wf.getframerate(), 44100, f'{wav_path.name} must be 44.1 kHz')
                     dur = wf.getnframes() / wf.getframerate()
                     self.assertTrue(5.0 <= dur <= 35.0, f'Unexpected cue duration for {wav_path.name}: {dur:.2f}s')
+
+        # Startup sounds of the Macintosh and Windows exhibits: short, but the same format.
+        startup_cues = {
+            'cwic_museum.50': 'cwic_macintosh_startup', 'cwic_museum.150': 'cwic_macintosh_startup',
+            'cwic_museum.51': 'cwic_macintosh_quadra_startup', 'cwic_museum.151': 'cwic_macintosh_quadra_startup',
+            'cwic_museum.52': 'cwic_windows_95_startup', 'cwic_museum.152': 'cwic_windows_95_startup',
+            'cwic_museum.53': 'cwic_windows_98_startup', 'cwic_museum.153': 'cwic_windows_98_startup',
+        }
+        for eid, cue in startup_cues.items():
+            self.assertIn(cue, sound_effects, f'{cue} is not defined in a sound asset')
+            for ref in sound_effects[cue]:
+                self.assertIn(ref, raw_sounds, f'Missing sound definition for {ref}')
+                wav_path = MOD / 'sound' / raw_sounds[ref]
+                self.assertTrue(wav_path.is_file(), f'Missing WAV: {wav_path}')
+                with wave.open(str(wav_path), 'rb') as wf:
+                    self.assertEqual((wf.getnchannels(), wf.getsampwidth(), wf.getframerate()), (2, 2, 44100),
+                                     f'{wav_path.name} must be 44.1 kHz 16-bit stereo PCM')
+            body = self.country_events.get(eid) or self.news_events.get(eid)
+            sfxs = [v.strip('"') for k, _op, v in walk_nodes(body) if k == 'scoped_sound_effect']
+            self.assertIn(cue, sfxs, f'{eid} does not play {cue}')
 
         # Every referenced sound effect and song in Museum events must be registered
         for eid, body in list(self.country_events.items()) + list(self.news_events.items()):
