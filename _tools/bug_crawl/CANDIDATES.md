@@ -21,7 +21,7 @@
 
 ## common/ai_strategy/GRE.txt
 
-- [ ] `common/ai_strategy/GRE.txt:44` (copy-paste) Greece_avoid_korea_war applies 'support' to GRE itself (self-target, no effect); name implies KOR volunteers.
+- [x] `common/ai_strategy/GRE.txt:44` (copy-paste) Greece_avoid_korea_war applies 'support' to GRE itself (self-target, no effect); name implies KOR volunteers. **Fixed:** Reduce Greek AI volunteer interest in South Korea while Greece fights the PDG, following other Korean War volunteer strategies.
 
 ## common/ai_strategy/INO.txt
 
