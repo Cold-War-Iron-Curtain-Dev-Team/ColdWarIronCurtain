@@ -1878,9 +1878,9 @@
 
 ## common/national_focus/Shared_MLA_MQJ.txt
 
-- [ ] `common/national_focus/Shared_MLA_MQJ.txt:352` (other) MLA_The_Cambodian_Civil_War has a second empty available = { } that overrides the real available block (KMP exists + money > 25), removing the requirement.  
+- [x] `common/national_focus/Shared_MLA_MQJ.txt:352` (other) MLA_The_Cambodian_Civil_War has a second empty available = { } that overrides the real available block (KMP exists + money > 25), removing the requirement. **Fixed:** Keep the Cambodian intervention’s substantive availability requirements in a single block.  
   Fix: `Delete the empty available = { } at line 352.`
-- [ ] `common/national_focus/Shared_MLA_MQJ.txt:1527` (copy-paste) MLA_Send_Portable_Anti-Aircraft_Equipment gives MLA +100 AA guns and sends LAO 100, in the North Vietnam branch; every sibling transfer subtracts from MLA and the branch targets VIN.  
+- [x] `common/national_focus/Shared_MLA_MQJ.txt:1527` (copy-paste) MLA_Send_Portable_Anti-Aircraft_Equipment gives MLA +100 AA guns and sends LAO 100, in the North Vietnam branch; every sibling transfer subtracts from MLA and the branch targets VIN. **Fixed:** Send 100 anti-aircraft guns from Malaya to North Vietnam.  
   Fix: `amount = -100 for MLA and change LAO = { to VIN = {.`
 
 ## common/national_focus/Shared_PRC_Military.txt
