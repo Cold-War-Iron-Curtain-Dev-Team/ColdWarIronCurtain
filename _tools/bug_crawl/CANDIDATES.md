@@ -2131,7 +2131,7 @@
 
 ## common/national_focus/USA_Nixon_1960.txt
 
-- [ ] `common/national_focus/USA_Nixon_1960.txt:397` (copy-paste) Abolish the Electoral College focus sets Revenue_Act_of_1964_Vote (duplicate of line 439) so no electoral-college vote happens.  
+- [x] `common/national_focus/USA_Nixon_1960.txt:397` (copy-paste) Abolish the Electoral College focus sets Revenue_Act_of_1964_Vote (duplicate of line 439) so no electoral-college vote happens. **Fixed:** Queue the existing Electoral College amendment instead of duplicating the revenue vote.  
   Fix: `set_country_flag = Electoral_College_Abolition_Constitutional_Amendment_Vote`
 
 ## common/national_focus/USA_Nixon_1964.txt
