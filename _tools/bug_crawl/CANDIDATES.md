@@ -2258,9 +2258,9 @@
 
 ## common/national_focus/WGR_Franke_53.txt
 
-- [ ] `common/national_focus/WGR_Franke_53.txt:952` (other) Debate_Response_to_Suez has two separate `available` blocks; the duplicate key means one condition (date > 1956.11.5 or the ENG/FRA-at-war-with-EGY check) is likely ignored.  
+- [x] `common/national_focus/WGR_Franke_53.txt:952` (other) Debate_Response_to_Suez has two separate `available` blocks; the duplicate key means one condition (date > 1956.11.5 or the ENG/FRA-at-war-with-EGY check) is likely ignored. **Fixed:** Keep the historical date and active Suez war requirements in one availability block.  
   Fix: `Merge into one available = { date > 1956.11.5 OR = { ... } }`
-- [ ] `common/national_focus/WGR_Franke_53.txt:1061` (other) Allow_Limited_NATO_Exercises_in_Germany sets USA/ENG/FRA military_access with active = no, which revokes access instead of allowing exercises.  
+- [x] `common/national_focus/WGR_Franke_53.txt:1061` (other) Allow_Limited_NATO_Exercises_in_Germany sets USA/ENG/FRA military_access with active = no, which revokes access instead of allowing exercises. **Fixed:** Grant the three allies access from West Germany’s country scope so they can conduct exercises there.  
   Fix: `WGR = { diplomatic_relation = { country = USA/ENG/FRA relation = military_access active = yes } } if granting access is intended`
 
 ## common/national_focus/WGR_Junta_Gehlen.txt
