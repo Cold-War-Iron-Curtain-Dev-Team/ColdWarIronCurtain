@@ -3501,9 +3501,9 @@
 
 ## events/NATO_Events.txt
 
-- [ ] `events/NATO_Events.txt:959` (copy-paste) twrta.1012 combined-arms rewards are inverted: engagement > 2 gives 0.1 doctrine reductions while the lower engagement > 1 tier gives 0.5.  
+- [x] `events/NATO_Events.txt:959` (copy-paste) twrta.1012 combined-arms rewards are inverted: engagement > 2 gives 0.1 doctrine reductions while the lower engagement > 1 tier gives 0.5. **Fixed:** Give the higher-participation branch the larger combined-arms doctrine discount.  
   Fix: `Swap the values: 0.5 (or 0.2) in the >2 branch (lines 931/937/943) and 0.1 in the >1 branch (lines 959/965/971).`
-- [ ] `events/NATO_Events.txt:1022` (other) Low-participation penalty is applied once by twrta.1011 and again by every member in twrta.1013, so cooperation drops by 2 + 2*N.  
+- [x] `events/NATO_Events.txt:1022` (other) Low-participation penalty is applied once by twrta.1011 and again by every member in twrta.1013, so cooperation drops by 2 + 2*N. **Fixed:** Show the cooperation loss without applying it again for each alliance member notified.  
   Fix: `Wrap twrta.1013's add_to_variable and NATO_clamp_bars in effect_tooltip = { }.`
 
 ## events/Nagaland_Unrest.txt
