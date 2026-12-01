@@ -2373,9 +2373,9 @@
 
 ## common/on_actions/on_startup_defines.txt
 
-- [ ] `common/on_actions/on_startup_defines.txt:810` (copy-paste) State 561 gets Local_Region_Leader = 16, which duplicates state 232's leader (Magomedali Magomedov); the sequence and loc show it should be 5.  
+- [x] `common/on_actions/on_startup_defines.txt:810` (copy-paste) State 561 gets Local_Region_Leader = 16, which duplicates state 232's leader (Magomedali Magomedov); the sequence and loc show it should be 5. **Fixed:** Restored state 561’s region leader identifier 5 instead of duplicating identifier 16.  
   Fix: `set_variable = { 561.Local_Region_Leader = 5 }`
-- [ ] `common/on_actions/on_startup_defines.txt:1851` (copy-paste) The GLADIO strength arrays include a LUX entry, but GLADIO_MEMBER has no LUX (14 members, 15 strengths), so from index 9 every strength belongs to the wrong country.  
+- [x] `common/on_actions/on_startup_defines.txt:1851` (copy-paste) The GLADIO strength arrays include a LUX entry, but GLADIO_MEMBER has no LUX (14 members, 15 strengths), so from index 9 every strength belongs to the wrong country. **Fixed:** Added Luxembourg to the Gladio country array at its existing strength-table position.  
   Fix: `Add add_to_array = { GLADIO_MEMBER = LUX.id } after HOL (line 1818)`
 
 ## common/on_actions/wars_end_on_actions.txt
