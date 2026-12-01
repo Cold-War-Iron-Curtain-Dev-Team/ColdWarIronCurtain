@@ -2004,7 +2004,7 @@
 
 ## common/national_focus/USA_Agnew_1980.txt
 
-- [ ] `common/national_focus/USA_Agnew_1980.txt:55` (other) Stabilize Oil Prices adds 50 stability (5000%) - stability is a 0-1 fraction everywhere else in these trees.  
+- [x] `common/national_focus/USA_Agnew_1980.txt:55` (other) Stabilize Oil Prices adds 50 stability (5000%) - stability is a 0-1 fraction everywhere else in these trees. **Fixed:** Express the Stabilize Oil Prices reward as 50 percentage points on the game’s fractional stability scale.  
   Fix: `Use `add_stability = 0.05`.`
 
 ## common/national_focus/USA_Askew_1984_First_Term.txt
