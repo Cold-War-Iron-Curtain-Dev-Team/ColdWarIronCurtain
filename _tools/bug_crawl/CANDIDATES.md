@@ -3662,9 +3662,9 @@
 
 ## events/SovietUnion_Focus_Events.txt
 
-- [ ] `events/SovietUnion_Focus_Events.txt:77` (scope) austria.10.a puts else inside the if body instead of after it, so the non-TfV puppet fallback never runs.  
+- [x] `events/SovietUnion_Focus_Events.txt:77` (scope) austria.10.a puts else inside the if body instead of after it, so the non-TfV puppet fallback never runs. **Fixed:** Place the ordinary East Austrian puppet fallback after the DLC autonomy branch.  
   Fix: `Move else = { puppet = ADR } out of the if block so it follows the if's closing brace.`
-- [ ] `events/SovietUnion_Focus_Events.txt:2228` (copy-paste) In sov.1001, state 91 is missing start_resistance = yes, which every sibling state has, so set_resistance and add_resistance_target do nothing there.  
+- [x] `events/SovietUnion_Focus_Events.txt:2228` (copy-paste) In sov.1001, state 91 is missing start_resistance = yes, which every sibling state has, so set_resistance and add_resistance_target do nothing there. **Fixed:** Start resistance in state 91 before setting its strength and target, matching nearby uprising states.  
   Fix: `Add start_resistance = yes to the 91 = { } block.`
 
 ## events/Stalin_Notes.txt
