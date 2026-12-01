@@ -1249,22 +1249,22 @@
 
 ## common/national_focus/GPLA_1950s.txt
 
-- [ ] `common/national_focus/GPLA_1950s.txt:1356` (other) The resistance step-down chains fall through to add_ideas = Resistance_Level_Regional_Civil_War when the country has no resistance idea or already has Regional_Civil_War. A pacification focus can therefore create or keep the worst level.  
+- [x] `common/national_focus/GPLA_1950s.txt:1356` (other) The resistance step-down chains fall through to add_ideas = Resistance_Level_Regional_Civil_War when the country has no resistance idea or already has Regional_Civil_War. A pacification focus can therefore create or keep the worst level. **Fixed:** All five pacification chains lower the civil-war tier and leave countries with no resistance spirit unchanged.  
   Fix: `replace the else with else_if = { limit = { has_idea = Resistance_Level_Regional_Civil_War } remove_ideas = Resistance_Level_Regional_Civil_War add_ideas = Resistance_Level_Well_Organized_Insurrection }`
-- [ ] `common/national_focus/GPLA_1950s.txt:2008` (typo) PDG_Backstab_the_EOKA uses autonomy_state instead of autonomous_state in set_autonomy, so Cyprus is not made a subject.  
+- [x] `common/national_focus/GPLA_1950s.txt:2008` (typo) PDG_Backstab_the_EOKA uses autonomy_state instead of autonomous_state in set_autonomy, so Cyprus is not made a subject. **Refuted:** The installed engine's set_autonomy documentation explicitly uses autonomy_state, so the stated spelling is valid.  
   Fix: `autonomous_state = autonomy_easternbloc`
-- [ ] `common/national_focus/GPLA_1950s.txt:2029` (scope) PDG_Achieve_Enosis checks eoka_insurgency on PDG, but the variable is stored on ENG, so the focus is never available.  
+- [x] `common/national_focus/GPLA_1950s.txt:2029` (scope) PDG_Achieve_Enosis checks eoka_insurgency on PDG, but the variable is stored on ENG, so the focus is never available. **Fixed:** Reads the Cyprus Emergency insurgency counter owned by England.  
   Fix: `check_variable = { var = ENG.eoka_insurgency value = 1000 compare = greater_than_or_equals }`
-- [ ] `common/national_focus/GPLA_1950s.txt:2806` (copy-paste) PDG_Stability_in_Greece subtracts cpsu_strength_pp while showing cpsu_strength_increase_TT.  
+- [x] `common/national_focus/GPLA_1950s.txt:2806` (copy-paste) PDG_Stability_in_Greece subtracts cpsu_strength_pp while showing cpsu_strength_increase_TT. **Fixed:** The CPSU stability bonus now increases political-power strength as shown in the tooltip.  
   Fix: `cpsu_strength_pp = 0.05`
-- [ ] `common/national_focus/GPLA_1950s.txt:3055` (other) PDG_Force_Markos_Vafeiadis_to_Leave_the_Part removes unit leader 123456 before that leader exists. The leader is only created later by PDG_KKE_Reformist_Takeover (after the XX Congress), so the removal does nothing.
-- [ ] `common/national_focus/GPLA_1950s.txt:3288` (copy-paste) The Romanian-model church foci raise clergy_persecution_factor while showing the decrease tooltip.  
+- [x] `common/national_focus/GPLA_1950s.txt:3055` (other) PDG_Force_Markos_Vafeiadis_to_Leave_the_Part removes unit leader 123456 before that leader exists. The leader is only created later by PDG_KKE_Reformist_Takeover (after the XX Congress), so the removal does nothing. **Refuted:** PDG recruits Markos in country history with field-marshal legacy_id 123456. The documented remove_unit_leader effect accepts the ID.
+- [x] `common/national_focus/GPLA_1950s.txt:3288` (copy-paste) The Romanian-model church foci raise clergy_persecution_factor while showing the decrease tooltip. **Fixed:** The four Romanian-model clergy focuses reduce persecution to match their tooltips.  
   Fix: `clergy_persecution_factor = -0.05 in those four foci`
-- [ ] `common/national_focus/GPLA_1950s.txt:4012` (copy-paste) PDG_The_Second_Five_Year_Plan adds the first five-year plan idea again.  
+- [x] `common/national_focus/GPLA_1950s.txt:4012` (copy-paste) PDG_The_Second_Five_Year_Plan adds the first five-year plan idea again. **Fixed:** Awards the existing Second Five-Year Plan idea.  
   Fix: `idea = DDR_idea_second_five_year_plan`
-- [ ] `common/national_focus/GPLA_1950s.txt:4143` (typo) PDG_Increase_Wages adds to CG_Efficiency, but the mod's variable is CG_Effiency, so the bonus goes to an unused variable.  
+- [x] `common/national_focus/GPLA_1950s.txt:4143` (typo) PDG_Increase_Wages adds to CG_Efficiency, but the mod's variable is CG_Effiency, so the bonus goes to an unused variable. **Fixed:** Writes the consumer efficiency variable read by the existing economic dynamic modifier.  
   Fix: `CG_Effiency = 0.05`
-- [ ] `common/national_focus/GPLA_1950s.txt:4293` (typo) PDG_Distance_Ourselves_from_Moscow uses autonomy_state instead of autonomous_state, so independence is not granted.  
+- [x] `common/national_focus/GPLA_1950s.txt:4293` (typo) PDG_Distance_Ourselves_from_Moscow uses autonomy_state instead of autonomous_state, so independence is not granted. **Refuted:** The installed engine's set_autonomy documentation explicitly uses autonomy_state, so the stated spelling is valid.  
   Fix: `autonomous_state = autonomy_free`
 
 ## common/national_focus/GPLA_60s.txt
