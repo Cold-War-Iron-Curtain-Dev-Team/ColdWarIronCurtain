@@ -3014,7 +3014,7 @@
 
 ## common/scripted_triggers/MLA_scripted_triggers.txt
 
-- [ ] `common/scripted_triggers/MLA_scripted_triggers.txt:594` (always-false) Decision 1701 requires Sunni AND Shia AND Ibadi presence in a Malayan state at once; Ibadi/Shia are effectively absent, so it is never available (same at 1708, lines 658-660).  
+- [x] `common/scripted_triggers/MLA_scripted_triggers.txt:594` (always-false) Decision 1701 requires Sunni AND Shia AND Ibadi presence in a Malayan state at once; Ibadi/Shia are effectively absent, so it is never available (same at 1708, lines 658-660). **Fixed:** Allow the two Malayan Islamic-school decisions when the total Muslim population meets the threshold, regardless of sect mix.  
   Fix: `Replace the three checks with check_variable = { StateMuslimTotal > 1 } (or wrap Shia/Ibadi in OR with Sunni)`
 
 ## common/scripted_triggers/NATO_scripted_triggers.txt
