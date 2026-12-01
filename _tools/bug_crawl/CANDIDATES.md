@@ -2506,9 +2506,9 @@
 
 ## common/scripted_effects/French_Scripted_Effects.txt
 
-- [ ] `common/scripted_effects/French_Scripted_Effects.txt:88` (copy-paste) eu_gdp_goal_calc assigns eu_gdp_goal to itself instead of to the freshly summed eu_gdp, so the goal is never derived from GDP (stays 0 / stale) and ECSC.txt's `eu_gdp > eu_gdp_goal` checks are effectively always true.  
+- [x] `common/scripted_effects/French_Scripted_Effects.txt:88` (copy-paste) eu_gdp_goal_calc assigns eu_gdp_goal to itself instead of to the freshly summed eu_gdp, so the goal is never derived from GDP (stays 0 / stale) and ECSC.txt's `eu_gdp > eu_gdp_goal` checks are effectively always true. **Fixed:** Set Europe’s GDP growth goal from the fresh GDP sum before multiplying by the target growth factor.  
   Fix: `set_variable = { eu_gdp_goal = eu_gdp }`
-- [ ] `common/scripted_effects/French_Scripted_Effects.txt:145` (always-false) refresh_french_gui branches on country flags Gaullist_Coalition (line 145) and Communist_Coalition (line 154), but no file in the mod ever sets these flags, so those parliamentary_support branches never run.
+- [ ] `common/scripted_effects/French_Scripted_Effects.txt:145` (always-false) refresh_french_gui branches on country flags Gaullist_Coalition (line 145) and Communist_Coalition (line 154), but no file in the mod ever sets these flags, so those parliamentary_support branches never run. **Deferred:** No coalition flag setters exist in the French election and Parliament chains. Governing ideologies and coalitions are distinct, so substituting party ideology would change the coalition rules.
 
 ## common/scripted_effects/IC_Consumer_Goods.txt
 
