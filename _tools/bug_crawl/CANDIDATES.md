@@ -3206,11 +3206,11 @@
 
 ## events/DOM_Democratic.txt
 
-- [ ] `events/DOM_Democratic.txt:735` (typo) DOM_Quota_Loss.1 adds an idea that does not exist.  
+- [x] `events/DOM_Democratic.txt:735` (typo) DOM_Quota_Loss.1 adds an idea that does not exist. **Fixed:** Grant the defined Dominican sugar quota penalty idea.  
   Fix: `add_ideas = idea_DOM_Sugar_Quota_Loss`
-- [ ] `events/DOM_Democratic.txt:986` (typo) complete_national_focus points to focus ids that do not exist (misspelled).  
+- [x] `events/DOM_Democratic.txt:986` (typo) complete_national_focus points to focus ids that do not exist (misspelled). **Fixed:** Complete the real Gómez 1966 and Balaguer 1970 focuses. The 1968 Balaguer branch has no matching focus, so its event retains the main election completion and leadership change.  
   Fix: `986 -> DOM_60s_Francisco_Gomez_1966; 1123 -> DOM_60s_Balaguer_1970; 1041 -> decide which focus is intended.`
-- [ ] `events/DOM_Democratic.txt:1139` (typo) DOM_Election_1970.1 option c uses the ideology `Conservative` (capital C); the ideology id is `conservative`.  
+- [x] `events/DOM_Democratic.txt:1139` (typo) DOM_Election_1970.1 option c uses the ideology `Conservative` (capital C); the ideology id is `conservative`. **Fixed:** Use the defined conservative ideology for both government and popularity in the 1970 Wessin option.  
   Fix: `ruling_party = conservative / ideology = conservative`
 
 ## events/Denmark.txt
