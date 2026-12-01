@@ -732,13 +732,13 @@
 
 ## common/national_focus/1960s_BUL.txt
 
-- [ ] `common/national_focus/1960s_BUL.txt:194` (copy-paste) Gulag increase blocks omit gulag_factor += 0.01 though they adjust the other three gulag vars and show the increase tooltip (also 1505, 2076, 2204, 2564).  
+- [x] `common/national_focus/1960s_BUL.txt:194` (copy-paste) Gulag increase blocks omit gulag_factor += 0.01 though they adjust the other three gulag vars and show the increase tooltip (also 1505, 2076, 2204, 2564). **Fixed:** Increase the primary gulag variable with the three companion variables in all five matching focuses.  
   Fix: `Add add_to_variable = { gulag_factor = 0.01 } to each block.`
-- [ ] `common/national_focus/1960s_BUL.txt:306` (cancel-out) policy_religion_temp_2 is added then immediately removed by the hidden_effect below it.  
+- [x] `common/national_focus/1960s_BUL.txt:306` (cancel-out) policy_religion_temp_2 is added then immediately removed by the hidden_effect below it. **Fixed:** Clear Bulgaria’s prior religion policies before granting the new clergy policy.  
   Fix: `Move add_ideas = policy_religion_temp_2 after the hidden_effect.`
-- [ ] `common/national_focus/1960s_BUL.txt:1763` (copy-paste) country_event Zhivkov.1 fired twice in BUL_60s_Prime_Minister_Zhivkov.  
+- [x] `common/national_focus/1960s_BUL.txt:1763` (copy-paste) country_event Zhivkov.1 fired twice in BUL_60s_Prime_Minister_Zhivkov. **Fixed:** Fire Zhivkov’s appointment event once.  
   Fix: `Remove one of the two calls.`
-- [ ] `common/national_focus/1960s_BUL.txt:3527` (copy-paste) BTR-60 and BMP foci give swapped equipment: Import_Soviet_BTR-60s gives BMP-1 IFV, Purchase_Soviet_BMPs gives BTR-60PB APC.  
+- [x] `common/national_focus/1960s_BUL.txt:3527` (copy-paste) BTR-60 and BMP foci give swapped equipment: Import_Soviet_BTR-60s gives BMP-1 IFV, Purchase_Soviet_BMPs gives BTR-60PB APC. **Fixed:** Award the BTR-60 and BMP-1 to their corresponding focuses with or without the DLC.  
   Fix: `Swap the completion_reward blocks of the two foci.`
 
 ## common/national_focus/50s_ETH.txt
