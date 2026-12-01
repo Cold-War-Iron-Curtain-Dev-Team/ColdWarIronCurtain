@@ -3291,7 +3291,7 @@
 
 ## events/Germany.txt
 
-- [ ] `events/Germany.txt:128` (copy-paste) ger.3 adds a corps commander role to WGR_alfred_zerbel twice with different stats; the second one was meant to be a different general.
+- [x] `events/Germany.txt:128` (copy-paste) ger.3 adds a corps commander role to WGR_alfred_zerbel twice with different stats; the second one was meant to be a different general. **Fixed:** Keep the same Alfred Zerbel commander role used by the sibling German recruitment paths and remove the second conflicting assignment.
 
 ## events/Ghana_Events.txt
 
