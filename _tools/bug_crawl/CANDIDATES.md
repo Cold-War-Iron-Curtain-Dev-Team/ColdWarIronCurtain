@@ -3109,7 +3109,7 @@
 
 ## events/Black_September.txt
 
-- [ ] `events/Black_September.txt:457` (copy-paste) The Black September border war's defender on_win/on_lose point to Ifni War events instead of Black September events.
+- [x] `events/Black_September.txt:457` (copy-paste) The Black September border war's defender on_win/on_lose point to Ifni War events instead of Black September events. **Fixed:** Remove unrelated Ifni War callbacks from the Jordanian defender. The attacker callbacks already implement both outcomes.
 
 ## events/Brazil.txt
 
