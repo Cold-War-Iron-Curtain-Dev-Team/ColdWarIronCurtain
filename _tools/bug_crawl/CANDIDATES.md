@@ -3169,9 +3169,9 @@
 
 ## events/Colombia.txt
 
-- [ ] `events/Colombia.txt:62` (typo) add_stability = -20 uses a whole-number value on a 0-1 scale and wipes stability to 0.  
+- [x] `events/Colombia.txt:62` (typo) add_stability = -20 uses a whole-number value on a 0-1 scale and wipes stability to 0. **Fixed:** Apply a 20-percentage-point stability penalty using the engine’s fractional scale.  
   Fix: `add_stability = -0.2`
-- [ ] `events/Colombia.txt:85` (scope) set_state_owner is used in country scope with a state id, which is invalid; the states are not transferred.  
+- [x] `events/Colombia.txt:85` (scope) set_state_owner is used in country scope with a state id, which is invalid; the states are not transferred. **Fixed:** Transfer the three uprising states to the militia tags using the country-scope transfer effect.  
   Fix: `Use transfer_state = 486 / 1834 / 1533 in the country scopes`
 
 ## events/Congo.txt
