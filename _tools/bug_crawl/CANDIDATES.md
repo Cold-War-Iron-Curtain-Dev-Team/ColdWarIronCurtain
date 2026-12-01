@@ -3059,7 +3059,7 @@
 
 ## events/America_1950s_Expansion.txt
 
-- [ ] `events/America_1950s_Expansion.txt:1013` (always-false) CWC_Police_Action.6 bonus checks USA flag supporting_KMT_CCW, which is only set by USA_CWC.2, an event nothing fires.
+- [ ] `events/America_1950s_Expansion.txt:1013` (always-false) CWC_Police_Action.6 bonus checks USA flag supporting_KMT_CCW, which is only set by USA_CWC.2, an event nothing fires. **Deferred:** Both the volunteer support choice and its police-action announcement are disconnected, and the United Nations integration still has explicit implementation placeholders.
 
 ## events/American_Civil_Rights.txt
 
