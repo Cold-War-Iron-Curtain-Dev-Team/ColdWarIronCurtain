@@ -1339,11 +1339,11 @@
 
 ## common/national_focus/INO_Natsir_50s.txt
 
-- [ ] `common/national_focus/INO_Natsir_50s.txt:57` (var-unset) Party-support changes use set_temp_variable in state scope and therefore have no effect.  
+- [x] `common/national_focus/INO_Natsir_50s.txt:57` (var-unset) Party-support changes use set_temp_variable in state scope and therefore have no effect. **Fixed:** Applies all seven Natsir support changes to persistent state party support on the established percentage-point scale.  
   Fix: `Use add_to_variable on INO_Party_SUPPORT_LOCAL^N with the scale used in INO_50s.`
-- [ ] `common/national_focus/INO_Natsir_50s.txt:482` (always-false) else_if (war with SMK and casualties > 10k) is unreachable because the preceding if already matches has_war_with = SMK; the approval penalty never applies.  
+- [x] `common/national_focus/INO_Natsir_50s.txt:482` (always-false) else_if (war with SMK and casualties > 10k) is unreachable because the preceding if already matches has_war_with = SMK; the approval penalty never applies. **Fixed:** The Maluku resolution applies the approval penalty above 10,000 casualties and always fires the existing resolution event.  
   Fix: `Swap the order: test the casualties_k branch first.`
-- [ ] `common/national_focus/INO_Natsir_50s.txt:611` (typo) step_towards_market scripted effect wrapped in set_temp_variable is never executed.  
+- [x] `common/national_focus/INO_Natsir_50s.txt:611` (typo) step_towards_market scripted effect wrapped in set_temp_variable is never executed. **Fixed:** Calls the market shifts directly and shows the intended tooltips.  
   Fix: `Replace with `step_towards_market = yes`.`
 
 ## common/national_focus/INO_Soekiman_50s.txt
