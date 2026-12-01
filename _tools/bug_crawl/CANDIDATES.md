@@ -3644,7 +3644,7 @@
 
 ## events/SWK_events.txt
 
-- [ ] `events/SWK_events.txt:549` (copy-paste) SWK_USB.11 annexes Malaya (MAL) but cores state 783 (Brunei), copied from SWK_USB.8.
+- [x] `events/SWK_events.txt:549` (copy-paste) SWK_USB.11 annexes Malaya (MAL) but cores state 783 (Brunei), copied from SWK_USB.8. **Fixed:** Core the integrating Malayan government’s own territory before annexing it, rather than adding a core to Brunei again.
 
 ## events/Sino_Indian_War.txt
 
