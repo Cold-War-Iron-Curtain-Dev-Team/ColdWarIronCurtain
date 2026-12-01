@@ -176,7 +176,7 @@
 
 ## common/decisions/GRE.txt
 
-- [ ] `common/decisions/GRE.txt:274` (always-false) GRE_Kill_Communists is allowed only for PDG but requires has_war_with = PDG (itself), so it is never visible or available.  
+- [ ] `common/decisions/GRE.txt:274` (always-false) GRE_Kill_Communists is allowed only for PDG but requires has_war_with = PDG (itself), so it is never visible or available. **Deferred:** The Greece-only category contains a PDG-only decision with an empty outcome. Choosing a war-side gate would expose an unfinished decision, and the intended gameplay effect is unspecified.  
   Fix: `Use has_war_with = GRE (or allow tag GRE).`
 
 ## common/decisions/Huks_Insurgency.txt
