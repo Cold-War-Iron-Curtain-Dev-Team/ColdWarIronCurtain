@@ -2177,7 +2177,7 @@
 
 ## common/national_focus/USA_Wallace_1976.txt
 
-- [ ] `common/national_focus/USA_Wallace_1976.txt:427` (cancel-out) Strengthen_Unions adds policy_union_temp_4 and then the hidden_effect immediately removes temp_0..temp_4, including the idea just added, so the focus nets no union policy.  
+- [x] `common/national_focus/USA_Wallace_1976.txt:427` (cancel-out) Strengthen_Unions adds policy_union_temp_4 and then the hidden_effect immediately removes temp_0..temp_4, including the idea just added, so the focus nets no union policy. **Fixed:** Install the strongest union policy after clearing the old policy ideas.  
   Fix: `Move add_ideas = policy_union_temp_4 below the hidden_effect block.`
 
 ## common/national_focus/USA_Wilson_1980_First_Term.txt
