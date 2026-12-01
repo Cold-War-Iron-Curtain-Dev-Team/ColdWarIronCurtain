@@ -3304,7 +3304,7 @@
 
 ## events/Goa_War.txt
 
-- [ ] `events/Goa_War.txt:72` (copy-paste) The Goa border war's on_cancel (attacker line 72, defender line 79) fires Indochina_War.4, an unrelated event.
+- [x] `events/Goa_War.txt:72` (copy-paste) The Goa border war's on_cancel (attacker line 72, defender line 79) fires Indochina_War.4, an unrelated event. **Fixed:** Remove Indochina’s cancellation callback from both sides of the Goa conflict.
 
 ## events/HUN_60s.txt
 
