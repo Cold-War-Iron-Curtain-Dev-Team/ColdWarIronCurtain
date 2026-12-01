@@ -295,7 +295,7 @@
 
 ## common/decisions/PHI_Decisions.txt
 
-- [ ] `common/decisions/PHI_Decisions.txt:500` (scope) PHI_Invest_in_Manila_Bay_Fisheries checks that a neighbouring state of 327 is PHI-owned and has free slots, but the effect picks any random neighbour with no limit, so the factories can go to a state that is not owned or has no slots. Lines 536 and 582 have the same gap.  
+- [x] `common/decisions/PHI_Decisions.txt:500` (scope) PHI_Invest_in_Manila_Bay_Fisheries checks that a neighbouring state of 327 is PHI-owned and has free slots, but the effect picks any random neighbour with no limit, so the factories can go to a state that is not owned or has no slots. Lines 536 and 582 have the same gap. **Fixed:** Limited Manila Bay projects to eligible Philippine neighbors and placed the Cebu dockyard in the state checked by its decision.  
   Fix: `Add limit = { is_owned_by = PHI free_building_slots = { building = industrial_complex size > 1 } } to random_neighbor_state (and similar limits at 536/582).`
 
 ## common/decisions/PRC_50s.txt
