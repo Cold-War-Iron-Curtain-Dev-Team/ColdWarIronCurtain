@@ -1098,7 +1098,7 @@
 
 ## common/national_focus/Colombia_1949_1953_National_Focus.txt
 
-- [ ] `common/national_focus/Colombia_1949_1953_National_Focus.txt:150` (other) remove_ideas targets COL_Coffee_Crisis, which is not defined anywhere, so the removal does nothing.
+- [x] `common/national_focus/Colombia_1949_1953_National_Focus.txt:150` (other) remove_ideas targets COL_Coffee_Crisis, which is not defined anywhere, so the removal does nothing. **Fixed:** Remove the undefined Coffee Crisis reference while keeping Colombia’s existing financial and agricultural rewards.
 
 ## common/national_focus/Congo_50s.txt
 
