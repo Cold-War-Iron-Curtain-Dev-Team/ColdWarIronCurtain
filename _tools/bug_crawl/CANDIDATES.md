@@ -1914,8 +1914,8 @@
 
 ## common/national_focus/UK_50.txt
 
-- [ ] `common/national_focus/UK_50.txt:3426` (dead-end) UK50_Inaugurate_Premium_Bonds promises to unlock Premium Bonds but the flag Premium_Bonds is never checked anywhere, so the focus does nothing.
-- [ ] `common/national_focus/UK_50.txt:4205` (copy-paste) UK50_Foudn_Bagdad_Pact gives CENTO_member to ENG twice and never to Iraq, a founding member of the Baghdad Pact.  
+- [ ] `common/national_focus/UK_50.txt:3426` (dead-end) UK50_Inaugurate_Premium_Bonds promises to unlock Premium Bonds but the flag Premium_Bonds is never checked anywhere, so the focus does nothing. **Deferred:** The focus has no Premium Bonds consumer. Its description mentions 100 billion per year but the mechanics of the lottery, borrowing and repayment are unspecified.
+- [x] `common/national_focus/UK_50.txt:4205` (copy-paste) UK50_Foudn_Bagdad_Pact gives CENTO_member to ENG twice and never to Iraq, a founding member of the Baghdad Pact. **Fixed:** Give Iraq the Baghdad Pact membership spirit while Britain retains its own reward.  
   Fix: `Replace the ENG = { add_ideas = CENTO_member } block with IRQ = { add_ideas = CENTO_member }.`
 
 ## common/national_focus/USA_1950s_WW3.txt
