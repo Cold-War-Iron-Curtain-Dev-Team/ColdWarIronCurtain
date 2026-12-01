@@ -3867,7 +3867,7 @@
 
 ## events/WMD_NukeEvents.txt
 
-- [ ] `events/WMD_NukeEvents.txt:94` (scope) wmd_nuke.2/3/4 test owns_state = FROM.FROM ('the state nuked'), but they are fired by news_event from hidden country events wmd_nuke.1/.5, which have no state FROM.
+- [x] `events/WMD_NukeEvents.txt:94` (scope) wmd_nuke.2/3/4 test owns_state = FROM.FROM ('the state nuked'), but they are fired by news_event from hidden country events wmd_nuke.1/.5, which have no state FROM. **Fixed:** Save the country targeted by the strike or raid in its event chain, then use it to select the recipient’s news response and populate the newspaper text.
 
 ## events/WarJustification.txt
 
