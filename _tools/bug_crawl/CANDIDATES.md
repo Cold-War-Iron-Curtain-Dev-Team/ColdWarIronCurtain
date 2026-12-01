@@ -3735,14 +3735,14 @@
 
 ## events/USA_1980s_Admin_Specific_Events.txt
 
-- [ ] `events/USA_1980s_Admin_Specific_Events.txt:260` (other) RUMSFELD84.3 adds ideas that are not defined anywhere (USA_Anglo_Canadian_Trade_Deal, CAN_Anglo_Canadian_Trade_Deal), so the trade-deal reward does nothing.
-- [ ] `events/USA_1980s_Admin_Specific_Events.txt:439` (copy-paste) Kerry_NAFTA.1 'Not Sign' option fires Jackson88.3 ('President Jackson Announces Change in Beliefs'), copied from Jackson88.2.b.  
+- [x] `events/USA_1980s_Admin_Specific_Events.txt:260` (other) RUMSFELD84.3 adds ideas that are not defined anywhere (USA_Anglo_Canadian_Trade_Deal, CAN_Anglo_Canadian_Trade_Deal), so the trade-deal reward does nothing. **Fixed:** Use the registered reciprocal US and Canadian trade-treaty spirits for the agreement.
+- [x] `events/USA_1980s_Admin_Specific_Events.txt:439` (copy-paste) Kerry_NAFTA.1 'Not Sign' option fires Jackson88.3 ('President Jackson Announces Change in Beliefs'), copied from Jackson88.2.b. **Fixed:** Remove an unrelated Jackson news report from Kerry’s NAFTA rejection path.  
   Fix: `Remove news_event = Jackson88.3 from Kerry_NAFTA.1.b (Kerry_NAFTA.3 already covers the outcome).`
-- [ ] `events/USA_1980s_Admin_Specific_Events.txt:496` (dead-end) Reagan_VRA.5 activates a mission that does not exist, so the VRA reauthorization vote never starts.
-- [ ] `events/USA_1980s_Admin_Specific_Events.txt:540` (other) Wilson_JAP.1 options add undefined ideas (JAP_Remilitarization, Japanese_Economic_Concessions, JAP_Japanese_Economic_Concessions), so each choice has no mechanical effect.
-- [ ] `events/USA_1980s_Admin_Specific_Events.txt:668` (scope) Stevenson88 TPFTA acceptance options add PREV.id to the global array at top-level option scope, where PREV is not set, so the accepting country is never recorded.  
+- [ ] `events/USA_1980s_Admin_Specific_Events.txt:496` (dead-end) Reagan_VRA.5 activates a mission that does not exist, so the VRA reauthorization vote never starts. **Deferred:** No live caller or equivalent reauthorization bill exists. The only count definition is an explicit no-op placeholder, and the old veto-override outcomes have no defined rules in the current Congress queue.
+- [x] `events/USA_1980s_Admin_Specific_Events.txt:540` (other) Wilson_JAP.1 options add undefined ideas (JAP_Remilitarization, Japanese_Economic_Concessions, JAP_Japanese_Economic_Concessions), so each choice has no mechanical effect. **Fixed:** Use the established Japanese rearmament debate and export restraint spirits, and give the United States the defined agreement with Japan when concessions are accepted.
+- [x] `events/USA_1980s_Admin_Specific_Events.txt:668` (scope) Stevenson88 TPFTA acceptance options add PREV.id to the global array at top-level option scope, where PREV is not set, so the accepting country is never recorded. **Fixed:** Record each accepting country’s own ID in the TPFTA array.  
   Fix: `Use THIS.id (or ROOT.id) instead of PREV.id on all seven lines.`
-- [ ] `events/USA_1980s_Admin_Specific_Events.txt:1890` (typo) Event id Mondale88.1 uses namespace 'Mondale88', but the file only declares 'MONDALE88'.  
+- [x] `events/USA_1980s_Admin_Specific_Events.txt:1890` (typo) Event id Mondale88.1 uses namespace 'Mondale88', but the file only declares 'MONDALE88'. **Fixed:** Use the registered MONDALE88 namespace consistently in the news definition and its calling focus.  
   Fix: `Add add_namespace = Mondale88 (or rename the event and its caller to MONDALE88.1).`
 
 ## events/USA_1980s_CIA.txt
