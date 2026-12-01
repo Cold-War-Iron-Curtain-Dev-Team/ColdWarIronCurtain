@@ -2348,7 +2348,7 @@
 
 ## common/on_actions/IC_Failsafe_on_actions.txt
 
-- [ ] `common/on_actions/IC_Failsafe_on_actions.txt:119` (scope) on_annex is written as if ROOT were the annexed country, but in vanilla ROOT is the winner and FROM is the one annexed, so the VIN/VIE/FRE check and FRE cleanup test the annexer.  
+- [x] `common/on_actions/IC_Failsafe_on_actions.txt:119` (scope) on_annex is written as if ROOT were the annexed country, but in vanilla ROOT is the winner and FROM is the one annexed, so the VIN/VIE/FRE check and FRE cleanup test the annexer. **Fixed:** Checked the annexed country in FROM for Indochina cleanup, as defined by vanilla on_annex.  
   Fix: `Use FROM in place of ROOT in the on_annex limits (lines 123-133)`
 
 ## common/on_actions/INO_on_actions.txt
