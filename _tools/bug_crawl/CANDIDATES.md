@@ -2497,7 +2497,7 @@
 
 ## common/scripted_effects/CWIC_focus_tree_transitions.txt
 
-- [ ] `common/scripted_effects/CWIC_focus_tree_transitions.txt:209` (always-true) MOR 1960s tree swap is gated on global flag krim_won, which is never set anywhere in the mod, so the NOT check is always true.
+- [ ] `common/scripted_effects/CWIC_focus_tree_transitions.txt:209` (always-true) MOR 1960s tree swap is gated on global flag krim_won, which is never set anywhere in the mod, so the NOT check is always true. **Deferred:** The two existing reads of krim_won imply a distinct Moroccan outcome. No setter or outcome identifying which victory should activate it was found.
 
 ## common/scripted_effects/DDR_Map_Effects.txt
 
