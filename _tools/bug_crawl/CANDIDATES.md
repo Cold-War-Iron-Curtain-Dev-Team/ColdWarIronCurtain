@@ -950,12 +950,12 @@
 
 ## common/national_focus/60s_PAK_Shared.txt
 
-- [ ] `common/national_focus/60s_PAK_Shared.txt:547` (always-false) PAK_Distribute_Land_To_Cultivators requires flag PAK_Land_Reform_2, which is never set (PAK_Land_Reform.1 does not set it), so the focus is unreachable.  
+- [x] `common/national_focus/60s_PAK_Shared.txt:547` (always-false) PAK_Distribute_Land_To_Cultivators requires flag PAK_Land_Reform_2, which is never set (PAK_Land_Reform.1 does not set it), so the focus is unreachable. **Fixed:** Record the land reform choice before completing the cultivators focus.  
   Fix: `Set PAK_Land_Reform_2 / PAK_Land_Reform_3 in the options of event PAK_Land_Reform.1, mirroring PAK_Financial.1`
-- [ ] `common/national_focus/60s_PAK_Shared.txt:897` (always-false) PAK_Distribute_Land_To_Officers requires flag PAK_Land_Reform_3, which is never set, so both branches after PAK_Land_Reform are dead.  
+- [x] `common/national_focus/60s_PAK_Shared.txt:897` (always-false) PAK_Distribute_Land_To_Officers requires flag PAK_Land_Reform_3, which is never set, so both branches after PAK_Land_Reform are dead. **Fixed:** Record the land reform choice before completing the officers focus.  
   Fix: `Set PAK_Land_Reform_3 in the corresponding option of PAK_Land_Reform.1`
-- [ ] `common/national_focus/60s_PAK_Shared.txt:1480` (always-false) PAK_South_Asian_Unity requires global flag India_Lost_PRC, which is never set anywhere, so it and PAK_American_Security_Offer are unreachable.
-- [ ] `common/national_focus/60s_PAK_Shared.txt:1756` (dead-end) PAK_East_Pakistan_Discontent fires undefined event Treaty_of_Delhi.3.
+- [x] `common/national_focus/60s_PAK_Shared.txt:1480` (always-false) PAK_South_Asian_Unity requires global flag India_Lost_PRC, which is never set anywhere, so it and PAK_American_Security_Offer are unreachable. **Fixed:** Record India’s defeat in the existing China victory option to unlock Pakistan’s South Asian Unity branch.
+- [ ] `common/national_focus/60s_PAK_Shared.txt:1756` (dead-end) PAK_East_Pakistan_Discontent fires undefined event Treaty_of_Delhi.3. **Deferred:** Treaty_of_Delhi.3 is undefined and has no localization or associated effect. The intended East Pakistan response beyond the focus title is unspecified.
 
 ## common/national_focus/60s_SOM.txt
 
