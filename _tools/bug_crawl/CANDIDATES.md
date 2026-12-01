@@ -622,11 +622,11 @@
 
 ## common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt
 
-- [ ] `common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt:170` (copy-paste) DDR_trade_penalties_idea_2 targets SOV twice; idea_1 targets SOV and POL, so POL penalty is missing (and SOV is doubled).  
+- [x] `common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt:170` (copy-paste) DDR_trade_penalties_idea_2 targets SOV twice; idea_1 targets SOV and POL, so POL penalty is missing (and SOV is doubled). **Fixed:** Target Poland with the second DDR trade penalty.  
   Fix: `Change second targeted_modifier at line 171 to tag = POL`
-- [ ] `common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt:181` (copy-paste) DDR_trade_penalties_idea_3 also targets SOV twice instead of SOV and POL.  
+- [x] `common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt:181` (copy-paste) DDR_trade_penalties_idea_3 also targets SOV twice instead of SOV and POL. **Fixed:** Target Poland with the second DDR trade penalty.  
   Fix: `Change second targeted_modifier at line 182 to tag = POL`
-- [ ] `common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt:631` (copy-paste) CAP_exploit_idea targets SEE instead of CAP; every other <TAG>_exploit_idea targets its own tag (and trade_treaty_CAP/trade_treaty_SEE are separate).  
+- [x] `common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt:631` (copy-paste) CAP_exploit_idea targets SEE instead of CAP; every other <TAG>_exploit_idea targets its own tag (and trade_treaty_CAP/trade_treaty_SEE are separate). **Fixed:** Target CAP with its own exploitation modifier.  
   Fix: `tag = CAP`
 
 ## common/ideas/british_focus.txt
