@@ -2116,7 +2116,7 @@
 
 ## common/national_focus/USA_Landgrebe_1980_First_Term.txt
 
-- [ ] `common/national_focus/USA_Landgrebe_1980_First_Term.txt:94` (dead-end) Propose Abolishing the Estate Tax sets a flag no decision/queue reads, so the focus does nothing.
+- [ ] `common/national_focus/USA_Landgrebe_1980_First_Term.txt:94` (dead-end) Propose Abolishing the Estate Tax sets a flag no decision/queue reads, so the focus does nothing. **Deferred:** Neither the Landgrebe focus flag nor tooltip has a scripted estate-tax bill. The bill’s gameplay effects are unspecified.
 
 ## common/national_focus/USA_Martin_1960.txt
 
