@@ -1975,7 +1975,7 @@
 
 ## common/national_focus/USA_70s_Diplomacy.txt
 
-- [ ] `common/national_focus/USA_70s_Diplomacy.txt:1588` (always-false) SOV joining the Iranian War is gated on global flag soviet_intervention_iran, which is never set anywhere.
+- [ ] `common/national_focus/USA_70s_Diplomacy.txt:1588` (always-false) SOV joining the Iranian War is gated on global flag soviet_intervention_iran, which is never set anywhere. **Deferred:** No event or focus produces the Iranian intervention flag. The Soviet decision to enter a US-led war needs a defined diplomatic condition.
 
 ## common/national_focus/USA_80s_CIA.txt
 
