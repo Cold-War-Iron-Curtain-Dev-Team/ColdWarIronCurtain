@@ -164,16 +164,6 @@ industrial_pulse = {
 		set_variable = { FoodBalanceTotal = resource@rubber }	# the delivered food stockpile is authoritative
 		round_variable = FoodBalanceTotal
 	
-		#puppets (this also accounts for unexpected discrepancies)
-		if = {
-			limit = { NOT = { has_dynamic_modifier = { modifier = food_negative_in_capital } } } # if negative on capital, this won't work - WIP
-			add_to_variable = { FoodFromPuppets = resource@rubber }
-			round_variable = FoodFromPuppets
-			#subtract_from_variable = { FoodFromPuppets = FoodBalanceTotal } ### error
-			subtract_from_variable = { FoodFromPuppets = agri_industrial_complex_quantity }
-			add_to_variable = { FoodBalanceTotal = FoodFromPuppets }
-		}
-
 		# Final check for negative balance
 		if = {
 			limit = { check_variable = { FoodBalanceTotal < 0 } }
@@ -196,7 +186,7 @@ industrial_pulse = {
 			}
 
 			set_temp_variable = { food_deficit = resource@rubber }
-			multiply_variable = { food_deficit = -1 }
+			multiply_temp_variable = { food_deficit = -1 }
 
 			set_variable = { food_penalty = food_deficit }
 			divide_variable = { food_penalty = food_consumption }
@@ -295,9 +285,9 @@ industrial_pulse_food_script = {
 		# Biome-Based Modifiers
 		if = { limit = { has_state_flag = desert } add_to_variable = { farm_output = -0.5 } }
 		else_if = { limit = { has_state_flag = desertlush } add_to_variable = { farm_output = 1.0 } }
-		else_if = { limit = { has_state_flag = tundra } add_to_variable = { farm_output = -0.5 } }
+		else_if = { limit = { has_state_flag = cold } add_to_variable = { farm_output = -0.5 } }
+		else_if = { limit = { has_state_flag = mountainshot } add_to_variable = { farm_output = -0.75 } }
 		else_if = { limit = { has_state_flag = mountains } add_to_variable = { farm_output = -0.25 } }
-		else_if = { limit = { has_state_flag = arid_mountains } add_to_variable = { farm_output = -0.75 } }
 		else_if = { limit = { has_state_flag = boreal } add_to_variable = { farm_output = 1.5 } }
 		else_if = { limit = { has_state_flag = temperate } add_to_variable = { farm_output = 2.5 } }
 		else_if = { limit = { has_state_flag = tropical } add_to_variable = { farm_output = 3.0 } }
@@ -374,8 +364,8 @@ industrial_pulse_food_script = {
 		if = {  #Colonial or Rentier Adjustment to Food v Cash Crop
 			limit = { 
 				OR = {
-					check_variable = { economic_x_axis = 26 } 
-					check_variable = { economic_x_axis = 24 } 
+					check_variable = { PREV.economic_x_axis = 26 }
+					check_variable = { PREV.economic_x_axis = 24 }
 				}
 			} 
 			multiply_variable = { farm_output = 0.5 }
