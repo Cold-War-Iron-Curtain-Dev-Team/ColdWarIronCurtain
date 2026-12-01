@@ -2111,7 +2111,7 @@
 
 ## common/national_focus/USA_Johnson_1964.txt
 
-- [ ] `common/national_focus/USA_Johnson_1964.txt:338` (typo) Flag case mismatch: Gun_Control_Act_Vote set, Gun_Control_Act_vote checked.  
+- [x] `common/national_focus/USA_Johnson_1964.txt:338` (typo) Flag case mismatch: Gun_Control_Act_Vote set, Gun_Control_Act_vote checked. **Fixed:** Accept both focus-flag spellings for Gun Control Act in the Congress queue and decision, including existing saves.  
   Fix: `Set `Gun_Control_Act_vote` or check both cases.`
 
 ## common/national_focus/USA_Landgrebe_1980_First_Term.txt
