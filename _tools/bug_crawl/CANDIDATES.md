@@ -1122,13 +1122,13 @@
 
 ## common/national_focus/DOM_60s_Democratic.txt
 
-- [ ] `common/national_focus/DOM_60s_Democratic.txt:1616` (typo) Unit leader trait misspelled `beaer_of_artillery`; the defined trait is bearer_of_artillery.  
+- [x] `common/national_focus/DOM_60s_Democratic.txt:1616` (typo) Unit leader trait misspelled `beaer_of_artillery`; the defined trait is bearer_of_artillery. **Fixed:** Drop the invalid reference to the Wojtek-only artillery trait from Fernández Domínguez’s corps commander role.  
   Fix: `traits = { bearer_of_artillery } (note it is reserved for Wojtek; a different trait may be intended)`
-- [ ] `common/national_focus/DOM_60s_Democratic.txt:1977` (typo) DOM_60s_Start_Militization grants 21 extra building slots to build a single level-1 arms factory; every sibling uses 1-2.  
+- [x] `common/national_focus/DOM_60s_Democratic.txt:1977` (typo) DOM_60s_Start_Militization grants 21 extra building slots to build a single level-1 arms factory; every sibling uses 1-2. **Fixed:** Provide one extra slot for the single arms factory in the Dominican mobilization focus.  
   Fix: `add_extra_state_shared_building_slots = 1`
-- [ ] `common/national_focus/DOM_60s_Democratic.txt:2738` (copy-paste) Same MEX self-target copy-paste in DOM_60s_Support_OAS.  
+- [x] `common/national_focus/DOM_60s_Democratic.txt:2738` (copy-paste) Same MEX self-target copy-paste in DOM_60s_Support_OAS. **Fixed:** Make Mexico’s OAS opinion reward target the Dominican Republic.  
   Fix: `target = DOM`
-- [ ] `common/national_focus/DOM_60s_Democratic.txt:3121` (other) set_political_party sets communist popularity to an absolute -0.10, which is invalid; the intent is a reduction.  
+- [x] `common/national_focus/DOM_60s_Democratic.txt:3121` (other) set_political_party sets communist popularity to an absolute -0.10, which is invalid; the intent is a reduction. **Fixed:** Reduce communist popularity by ten points instead of setting it to a negative absolute value.  
   Fix: `add_popularity = { ideology = communism popularity = -0.10 }`
 
 ## common/national_focus/DOM_Balaguer.txt
