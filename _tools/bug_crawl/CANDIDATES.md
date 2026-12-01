@@ -811,15 +811,15 @@
 
 ## common/national_focus/50s_SRT.txt
 
-- [ ] `common/national_focus/50s_SRT.txt:1526` (other) SRT_Formally_Establish_the_Socialist_Republic_of_Turkey has five separate available blocks; duplicate keys mean only one is honored instead of all five requirements.  
+- [x] `common/national_focus/50s_SRT.txt:1526` (other) SRT_Formally_Establish_the_Socialist_Republic_of_Turkey has five separate available blocks; duplicate keys mean only one is honored instead of all five requirements. **Fixed:** Require all five Socialist Republic founding conditions in a single availability block.  
   Fix: `Merge into a single available = { ... } block containing all five has_completed_focus checks.`
-- [ ] `common/national_focus/50s_SRT.txt:3143` (dead-end) SRT_General_Secritary_Husnu_Steps_Down requires country flag SRT_Resign1, which is never set anywhere in the mod, locking the entire late SRT tree.  
+- [x] `common/national_focus/50s_SRT.txt:3143` (dead-end) SRT_General_Secritary_Husnu_Steps_Down requires country flag SRT_Resign1, which is never set anywhere in the mod, locking the entire late SRT tree. **Refuted:** The historical monthly country pulse already sets SRT_Resign1 in March 1957 and completes the resignation focus.  
   Fix: `Set SRT_Resign1 in the intended event/focus (e.g. SRT_Build_the_Suphi_Hydroelectric_Dam) or replace the condition with has_completed_focus = SRT_Build_the_Suphi_Hydroelectric_Dam.`
-- [ ] `common/national_focus/50s_SRT.txt:3612` (copy-paste) SRT_Join_the_Non_Aligned_Movement raises PDG<->YUG opinion instead of SRT<->YUG.  
+- [x] `common/national_focus/50s_SRT.txt:3612` (copy-paste) SRT_Join_the_Non_Aligned_Movement raises PDG<->YUG opinion instead of SRT<->YUG. **Fixed:** Improve relations between socialist Turkey and Yugoslavia when Turkey joins the Non-Aligned Movement.  
   Fix: `Replace PDG with SRT in both blocks.`
-- [ ] `common/national_focus/50s_SRT.txt:3682` (typo) add_popularity uses ideology = Maoism; the ideology is defined as lowercase maoism, so the effect is invalid.  
+- [x] `common/national_focus/50s_SRT.txt:3682` (typo) add_popularity uses ideology = Maoism; the ideology is defined as lowercase maoism, so the effect is invalid. **Fixed:** Use the defined maoism ideology for the popularity reduction.  
   Fix: `ideology = maoism`
-- [ ] `common/national_focus/50s_SRT.txt:3797` (copy-paste) SRT_Condemn_the_Anti_Revisionist_Movement gives large opinion INCREASES with PRC and ALB (the anti-revisionists), copied from SRT_Open_Talks_With_Mao_and_Hoxha.  
+- [x] `common/national_focus/50s_SRT.txt:3797` (copy-paste) SRT_Condemn_the_Anti_Revisionist_Movement gives large opinion INCREASES with PRC and ALB (the anti-revisionists), copied from SRT_Open_Talks_With_Mao_and_Hoxha. **Fixed:** Apply four diplomatic penalties for condemning the Anti-Revisionist Movement.  
   Fix: `Change modifier to large_decrease in all four blocks (3797-3820).`
 
 ## common/national_focus/50s_TUR.txt
