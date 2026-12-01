@@ -95,7 +95,7 @@
 
 ## common/decisions/CAM.txt
 
-- [ ] `common/decisions/CAM.txt:217` (copy-paste) The Recruit Lon Nol decision gives the commander role to Lon Non instead of Lon Nol.  
+- [x] `common/decisions/CAM.txt:217` (copy-paste) The Recruit Lon Nol decision gives the commander role to Lon Non instead of Lon Nol. **Fixed:** Grant the corps commander role to Lon Nol when his recruitment decision finishes.  
   Fix: `CAM_lon_nol = { ... }`
 
 ## common/decisions/CWIC_Capital_Controls.txt
