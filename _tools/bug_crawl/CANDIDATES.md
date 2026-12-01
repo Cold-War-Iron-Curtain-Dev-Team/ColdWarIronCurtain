@@ -2227,7 +2227,7 @@
 
 ## common/national_focus/VIN_50s.txt
 
-- [ ] `common/national_focus/VIN_50s.txt:3955` (other) VIN_Expand_Bo_Ho_Electricity_Plant unconditionally adds 2 more power plant levels to state 1760 after the owner-guarded block already built one there.  
+- [x] `common/national_focus/VIN_50s.txt:3955` (other) VIN_Expand_Bo_Ho_Electricity_Plant unconditionally adds 2 more power plant levels to state 1760 after the owner-guarded block already built one there. **Fixed:** Keep the owner-guarded construction in each eligible state and remove the unguarded duplicate in Hanoi.  
   Fix: `Remove line 3955, or fold its level into the guarded block at 3935.`
 
 ## common/national_focus/WGR_60s.txt
