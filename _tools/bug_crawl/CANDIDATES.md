@@ -796,10 +796,10 @@
 
 ## common/national_focus/50s_PAR.txt
 
-- [ ] `common/national_focus/50s_PAR.txt:3003` (other) PAR_purge_remaining_stroessnerists adds idea PAR_civilian_supremacy_secured, which is not defined anywhere (confirms Phase 1).
-- [ ] `common/national_focus/50s_PAR.txt:3308` (copy-paste) PAR_oas_cooperation applies the PRU opinion modifier twice; the second block was probably meant for another OAS member.  
+- [ ] `common/national_focus/50s_PAR.txt:3003` (other) PAR_purge_remaining_stroessnerists adds idea PAR_civilian_supremacy_secured, which is not defined anywhere (confirms Phase 1). **Deferred:** No civilian supremacy spirit or equivalent reward is defined. The focus already charges political power and stability, and the intended balance for its reward is unspecified.
+- [x] `common/national_focus/50s_PAR.txt:3308` (copy-paste) PAR_oas_cooperation applies the PRU opinion modifier twice; the second block was probably meant for another OAS member. **Fixed:** Apply the Paraguay–Peru cooperation opinion modifier only once.  
   Fix: `Change the second PRU to the intended tag (e.g. URG or VEN), or remove it.`
-- [ ] `common/national_focus/50s_PAR.txt:3408` (typo) PAR_ynsfarn puts long_name/name inside set_politics, which does not accept those keys, so the junta name is ignored.  
+- [x] `common/national_focus/50s_PAR.txt:3408` (typo) PAR_ynsfarn puts long_name/name inside set_politics, which does not accept those keys, so the junta name is ignored. **Fixed:** Set the junta’s short and long party names with the party-name effect.  
   Fix: `Move long_name/name into a separate set_party_name = { ideology = fascism long_name = ... name = ... } block.`
 
 ## common/national_focus/50s_PER.txt
