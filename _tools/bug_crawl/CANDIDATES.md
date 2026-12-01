@@ -2636,28 +2636,28 @@
 
 ## common/scripted_effects/JAP_scripted_effects.txt
 
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:302` (copy-paste) JAP_Infrastructure_Development's tech-bonus tier checks the Agricultural variable instead of the Infrastructure one.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:302` (copy-paste) JAP_Infrastructure_Development's tech-bonus tier checks the Agricultural variable instead of the Infrastructure one. **Fixed:** Used the infrastructure development score for the infrastructure research bonus.  
   Fix: `check_variable = { JAP_Infrastructure_Development > 0.7 }`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:311` (typo) Political power reward is written as a variable add, so it creates a variable named add_political_power and gives no PP.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:311` (typo) Political power reward is written as a variable add, so it creates a variable named add_political_power and gives no PP. **Fixed:** Granted the infrastructure reward as political power rather than writing an unrelated variable.  
   Fix: `add_political_power = 50`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:618` (other) In the top four JAP_Economic_Development tiers (=1, >0.9, >0.8, >0.7), money_to_gain is set but add_money_with_tooltip_effect is never called, so the best tiers pay nothing while the lower tiers do pay.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:618` (other) In the top four JAP_Economic_Development tiers (=1, >0.9, >0.8, >0.7), money_to_gain is set but add_money_with_tooltip_effect is never called, so the best tiers pay nothing while the lower tiers do pay. **Fixed:** Paid the existing cash amounts for all four top Japanese economic development tiers.  
   Fix: `Add add_money_with_tooltip_effect = yes to the branches at lines 618, 622, 626 and 630.`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:968` (var-unset) LDP_fac_balancer_for_BOP_var is only ever added to and never reset, so the balance-of-power value grows on every call.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:968` (var-unset) LDP_fac_balancer_for_BOP_var is only ever added to and never reset, so the balance-of-power value grows on every call. **Fixed:** Recomputed the LDP balance-of-power value from its first faction each time.  
   Fix: `Change line 968 to set_variable = { LDP_fac_balancer_for_BOP_var = LDP_fac_support_Tokakai_var }`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:992` (copy-paste) Add_LDP_fac_support_Kochikai/Shuzankai/Bancho/Shunjukai_var all set target = 1, so LDP_fac_var_balancer always runs the Tokakai branch and rebalances using the wrong (zero) temp variable.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:992` (copy-paste) Add_LDP_fac_support_Kochikai/Shuzankai/Bancho/Shunjukai_var all set target = 1, so LDP_fac_var_balancer always runs the Tokakai branch and rebalances using the wrong (zero) temp variable. **Fixed:** Sent each LDP faction update to its own balance target.  
   Fix: `Set target = 2 (Kochikai, l.992), 3 (Shuzankai, l.1003), 4 (Bancho, l.1014), 5 (Shunjukai, l.1025).`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:1586` (dead-end) JAP_LDP_faction_swap_effect needs JAP_HONRYU_NEW_LEADER or JAP_BORYU_NEW_LEADER, but no file sets either flag, so neither branch can ever run.
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:9555` (other) In JAP_cabinet_approval_increase_0/_1, the raw 1.5-5 roll is passed into add_popularity without the 0.1 scaling that the decrease effects use, so popularity jumps by 150-500%.  
+- [ ] `common/scripted_effects/JAP_scripted_effects.txt:1586` (dead-end) JAP_LDP_faction_swap_effect needs JAP_HONRYU_NEW_LEADER or JAP_BORYU_NEW_LEADER, but no file sets either flag, so neither branch can ever run. **Deferred:** The Honryū and Boryū new-leader flags have no active setter, and no Japanese leadership transition identifies which event should set either flag.
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:9555` (other) In JAP_cabinet_approval_increase_0/_1, the raw 1.5-5 roll is passed into add_popularity without the 0.1 scaling that the decrease effects use, so popularity jumps by 150-500%. **Fixed:** Scaled both Japanese approval-derived popularity increases to match the existing decrease effects.  
   Fix: `Add multiply_variable = { JAP_Party_Popularity_Balance_var = 0.1 } after lines 9561 and 9581.`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:9662` (typo) Misspelled variable name in the nationalist branch, so a nationalist government gets 0 popularity change.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:9662` (typo) Misspelled variable name in the nationalist branch, so a nationalist government gets 0 popularity change. **Fixed:** Used the valid popularity variable in the Japanese nationalist branch.  
   Fix: `popularity = JAP_Party_Popularity_Balance_var`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:10191` (scope) The percent values are divided with divide_temp_variable on names that are permanent variables, so the permanent value is never divided. The line graph then gets 0-100 instead of 0-1, and y_position (x80+10) goes off the chart.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:10191` (scope) The percent values are divided with divide_temp_variable on names that are permanent variables, so the permanent value is never divided. The line graph then gets 0-100 instead of 0-1, and y_position (x80+10) goes off the chart. **Fixed:** Converted persistent Japanese election chart series to fractions before drawing them.  
   Fix: `Use divide_variable instead of divide_temp_variable for all 30 JAP_line_graph_N_percent_var lines.`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:11548` (copy-paste) JAP_Rightist_Unrest_01_increase clamps the Leftist unrest level instead of the Rightist one, so Rightist unrest can go above 5.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:11548` (copy-paste) JAP_Rightist_Unrest_01_increase clamps the Leftist unrest level instead of the Rightist one, so Rightist unrest can go above 5. **Fixed:** Clamped the rightist unrest variable after increasing rightist unrest.  
   Fix: `var = JAP_Rightist_Unrest_Level`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:11889` (copy-paste) Add_JAP_Peace_Deal_Mission_support_SOV_var and _JAP_var both set target = 1, so the calculator always runs the USA branch and the SOV/JAP rebalancing branches never run.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:11889` (copy-paste) Add_JAP_Peace_Deal_Mission_support_SOV_var and _JAP_var both set target = 1, so the calculator always runs the USA branch and the SOV/JAP rebalancing branches never run. **Fixed:** Selected the Soviet and Japanese balance targets for their own peace mission updates.  
   Fix: `target = 2 at line 11889 (SOV), target = 3 at line 11900 (JAP).`
-- [ ] `common/scripted_effects/JAP_scripted_effects.txt:12025` (typo) The ideology is capitalised 'Socialist', but the ideology is 'socialist' everywhere else (e.g. set_party_name ideology = socialist at line 12040), so these lines miss the socialist party.  
+- [x] `common/scripted_effects/JAP_scripted_effects.txt:12025` (typo) The ideology is capitalised 'Socialist', but the ideology is 'socialist' everywhere else (e.g. set_party_name ideology = socialist at line 12040), so these lines miss the socialist party. **Fixed:** Used the defined lowercase socialist ideology key when consolidating Japan’s socialist parties.  
   Fix: `Replace 'Socialist' with 'socialist' on lines 12025, 12031 and 12032.`
 
 ## common/scripted_effects/KMT_China_scripted_effects.txt
