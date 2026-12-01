@@ -1809,11 +1809,11 @@
 
 ## common/national_focus/SOV_Khruschev.txt
 
-- [ ] `common/national_focus/SOV_Khruschev.txt:105` (cancel-out) Replace Molotov as Foreign Minister adds liberalism +0.05 and then liberalism -0.05, so the net effect is zero; the second block was meant to lower stalinism (its tooltip is stalinism_influence_tt).  
+- [x] `common/national_focus/SOV_Khruschev.txt:105` (cancel-out) Replace Molotov as Foreign Minister adds liberalism +0.05 and then liberalism -0.05, so the net effect is zero; the second block was meant to lower stalinism (its tooltip is stalinism_influence_tt). **Fixed:** Reduce Stalinist influence by five points, as the focus tooltip promises.  
   Fix: `Line 105: `liberalism = -0.05` -> `stalinism = -0.05`.`
-- [ ] `common/national_focus/SOV_Khruschev.txt:140` (copy-paste) Cancel Criminal Registration lowers liberalism although its tooltip (and the tree's de-Stalinisation theme) say it lowers stalinism.  
+- [x] `common/national_focus/SOV_Khruschev.txt:140` (copy-paste) Cancel Criminal Registration lowers liberalism although its tooltip (and the tree's de-Stalinisation theme) say it lowers stalinism. **Fixed:** Reduce Stalinist influence by five points, as the focus tooltip promises.  
   Fix: ``liberalism = -0.05` -> `stalinism = -0.05`.`
-- [ ] `common/national_focus/SOV_Khruschev.txt:974` (other) Seventh Five Year Plan calls modify_timed_idea on five_year_plan, but this tree's Sixth plan starts the plan with the SOV_sotu flag system (SOV_sotu_add_five_year_plan, line 156) and never adds a five_year_plan timed idea, so the reward does nothing.  
+- [x] `common/national_focus/SOV_Khruschev.txt:974` (other) Seventh Five Year Plan calls modify_timed_idea on five_year_plan, but this tree's Sixth plan starts the plan with the SOV_sotu flag system (SOV_sotu_add_five_year_plan, line 156) and never adds a five_year_plan timed idea, so the reward does nothing. **Fixed:** Start the seventh plan through the existing State of the Union plan system and schedule its expiration.  
   Fix: `Replace with `SOV_sotu_add_five_year_plan = yes`, `set_variable = { SOV_sotu_end_five_year_plan = global.num_days }`, `add_to_variable = { SOV_sotu_end_five_year_plan = 1825 }`, `country_event = { id = SOV_sotu.14 days = 1825 }`.`
 
 ## common/national_focus/SOV_Mid_Foriegn_Policy.txt
