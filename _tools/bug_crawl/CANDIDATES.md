@@ -199,7 +199,7 @@
 
 ## common/decisions/IC_Insurgency_Decisions.txt
 
-- [ ] `common/decisions/IC_Insurgency_Decisions.txt:9` (always-false) suppress_insurgents checks a state flag active_insurgency that is never set (it exists only as a country flag), so the decision never shows and its effect never applies. **Deferred:** No state sets active_insurgency or initializes insurgency_strength. Country-level insurgencies use separate counters, so this decision has no implemented state-level source.
+- [ ] `common/decisions/IC_Insurgency_Decisions.txt:9` (always-false) suppress_insurgents checks a state flag active_insurgency that is never set (it exists only as a country flag), so the decision never shows and its effect never applies. **Deferred:** The state-level strength has no setter. Malaya and Laos use separate country-level systems with incompatible counters.
 
 ## common/decisions/IMF_Decisions.txt
 
