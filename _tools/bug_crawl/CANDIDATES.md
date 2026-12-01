@@ -2917,15 +2917,15 @@
 
 ## common/scripted_guis/COMECON.txt
 
-- [ ] `common/scripted_guis/COMECON.txt:69` (copy-paste) Dockyard decrease_rental multiplies cost by 1.2 while increase uses 1, so price display diverges after +/- clicks (factory uses 1/1, arms 1.2/1.2).  
+- [x] `common/scripted_guis/COMECON.txt:69` (copy-paste) Dockyard decrease_rental multiplies cost by 1.2 while increase uses 1, so price display diverges after +/- clicks (factory uses 1/1, arms 1.2/1.2). **Fixed:** Use the same dockyard rental price multiplier in both quantity controls.  
   Fix: `make both multipliers the same`
-- [ ] `common/scripted_guis/COMECON.txt:429` (typo) Build_Farm enabled check uses Soviet_building_Farms but the flag set is Soviet_Building_Farms, so the farm investment can be spammed.  
+- [x] `common/scripted_guis/COMECON.txt:429` (typo) Build_Farm enabled check uses Soviet_building_Farms but the flag set is Soviet_Building_Farms, so the farm investment can be spammed. **Fixed:** Check the exact cooldown flag set by the farm investment.  
   Fix: `has_country_flag = Soviet_Building_Farms`
-- [ ] `common/scripted_guis/COMECON.txt:448` (always-true) Emphasis buttons use NOT = { has_idea A has_idea B has_idea C has_idea D } (NAND), true unless the target has all four ideas, so emphases can be stacked; same at 494, 540, 586.  
+- [x] `common/scripted_guis/COMECON.txt:448` (always-true) Emphasis buttons use NOT = { has_idea A has_idea B has_idea C has_idea D } (NAND), true unless the target has all four ideas, so emphases can be stacked; same at 494, 540, 586. **Fixed:** Disable each emphasis button when the target already has any of the four development emphases.  
   Fix: `wrap the has_idea lines in OR = { ... } inside the NOT (lines 448, 494, 540, 586)`
-- [ ] `common/scripted_guis/COMECON.txt:531` (copy-paste) Seize_Factory enabled check tests Seized_Arms_Factory instead of Seized_Factory (copied from Seize_Arms), so the factory seize cooldown is ignored.  
+- [x] `common/scripted_guis/COMECON.txt:531` (copy-paste) Seize_Factory enabled check tests Seized_Arms_Factory instead of Seized_Factory (copied from Seize_Arms), so the factory seize cooldown is ignored. **Fixed:** Use the civilian-factory seizure cooldown for the civilian-factory button.  
   Fix: `NOT = { has_country_flag = Seized_Factory }`
-- [ ] `common/scripted_guis/COMECON.txt:1233` (var-unset) In comecon_nation_target_list_entry_button2_click, var:ROOT.COMECON1 is used to compute totalexp before ROOT.COMECON1 is set to THIS.id (sibling button sets it first), so the stale/previous target is updated.  
+- [x] `common/scripted_guis/COMECON.txt:1233` (var-unset) In comecon_nation_target_list_entry_button2_click, var:ROOT.COMECON1 is used to compute totalexp before ROOT.COMECON1 is set to THIS.id (sibling button sets it first), so the stale/previous target is updated. **Fixed:** Set the selected COMECON member before computing its expenditure.  
   Fix: `move the set_variable ROOT.COMECON1 = THIS.id block above the var:ROOT.COMECON1 block`
 
 ## common/scripted_guis/CWIC_Insurgency.txt
