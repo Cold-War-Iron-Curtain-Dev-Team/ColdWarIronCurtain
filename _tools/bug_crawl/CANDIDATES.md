@@ -2027,12 +2027,12 @@
 
 ## common/national_focus/USA_CIA_50s.txt
 
-- [ ] `common/national_focus/USA_CIA_50s.txt:291` (dead-end) Exposure branch of Discreet Civilian Bombing never completes USA_50s_Exposed (available = always = no), so Exposed/Back_Away are unreachable.  
+- [x] `common/national_focus/USA_CIA_50s.txt:291` (dead-end) Exposure branch of Discreet Civilian Bombing never completes USA_50s_Exposed (available = always = no), so Exposed/Back_Away are unreachable. **Fixed:** Complete the exposed outcome when the CIA bombing campaign is discovered.  
   Fix: `Add `complete_national_focus = USA_50s_Exposed` inside the else block at line 291.`
-- [ ] `common/national_focus/USA_CIA_50s.txt:1780` (copy-paste) Invade Guatemala sets PBSUCCESS_Invasion_Outcome on EGY instead of GUA, so the war-end handler never fires.  
+- [x] `common/national_focus/USA_CIA_50s.txt:1780` (copy-paste) Invade Guatemala sets PBSUCCESS_Invasion_Outcome on EGY instead of GUA, so the war-end handler never fires. **Fixed:** Set the invasion-resolution flag on Guatemala so the existing capitulation handler can find it.  
   Fix: `Change `EGY = {` to `GUA = {` at line 1779.`
-- [ ] `common/national_focus/USA_CIA_50s.txt:2790` (dead-end) Invade Egypt fires news_event FF.10 which does not exist.
-- [ ] `common/national_focus/USA_CIA_50s.txt:3086` (dead-end) USA_50s_Establish_A_Pro_Western_Regime is available = always = no and never completed; Syria_Invasion_Outcome (line 3057) is never checked, so the Invade Syria path has no resolution.
+- [x] `common/national_focus/USA_CIA_50s.txt:2790` (dead-end) Invade Egypt fires news_event FF.10 which does not exist. **Fixed:** Remove the undefined Egyptian invasion news call while retaining the war and its existing outcome flag.
+- [x] `common/national_focus/USA_CIA_50s.txt:3086` (dead-end) USA_50s_Establish_A_Pro_Western_Regime is available = always = no and never completed; Syria_Invasion_Outcome (line 3057) is never checked, so the Invade Syria path has no resolution. **Fixed:** Complete the pro-Western Syrian government focus on the existing US invasion’s successful capitulation, and remove a mismatched covert bribery event.
 
 ## common/national_focus/USA_CIA_Shared_60s.txt
 
