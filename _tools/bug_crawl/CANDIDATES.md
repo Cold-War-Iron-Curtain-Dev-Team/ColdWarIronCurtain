@@ -2172,7 +2172,7 @@
 
 ## common/national_focus/USA_Udall_1988_Second_Term.txt
 
-- [ ] `common/national_focus/USA_Udall_1988_Second_Term.txt:360` (typo) Clean_Energy_Promotion_Act uses the tooltip key Clean_Energy_Promotion_Act_TT, which does not exist. Its sibling foci use the _Vote_TT form, which does exist.  
+- [x] `common/national_focus/USA_Udall_1988_Second_Term.txt:360` (typo) Clean_Energy_Promotion_Act uses the tooltip key Clean_Energy_Promotion_Act_TT, which does not exist. Its sibling foci use the _Vote_TT form, which does exist. **Fixed:** Display the existing Clean Energy Promotion Act vote tooltip.  
   Fix: `custom_effect_tooltip = Clean_Energy_Promotion_Act_Vote_TT`
 
 ## common/national_focus/USA_Wallace_1976.txt
