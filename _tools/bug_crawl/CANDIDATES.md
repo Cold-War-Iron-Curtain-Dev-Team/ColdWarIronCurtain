@@ -3983,9 +3983,9 @@
 
 ## events/south_africa.txt
 
-- [ ] `events/south_africa.txt:338` (typo) cw_saf.2 clears saf_malan, but the flag actually set by cw_saf.1 is malan.  
+- [x] `events/south_africa.txt:338` (typo) cw_saf.2 clears saf_malan, but the flag actually set by cw_saf.1 is malan. **Fixed:** Clear Malan’s actual leadership flag when Strijdom succeeds him.  
   Fix: `clr_country_flag = malan`
-- [ ] `events/south_africa.txt:426` (always-false) saf_news.2 trigger requires the flag that only its own option sets, while the caller fires it only when that flag is absent, so the event never shows.  
+- [x] `events/south_africa.txt:426` (always-false) saf_news.2 trigger requires the flag that only its own option sets, while the caller fires it only when that flag is absent, so the event never shows. **Fixed:** Permit the Winds of Change story until the recipient has acknowledged it.  
   Fix: `trigger = { NOT = { has_country_flag = saf_news_2 } } (matching siblings saf_news.1/3/4...)`
 
 ## events/zimbabwe.txt
