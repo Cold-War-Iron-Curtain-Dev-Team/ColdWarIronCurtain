@@ -167,11 +167,11 @@
 
 ## common/decisions/First_Iraqi_Kurdish_War.txt
 
-- [ ] `common/decisions/First_Iraqi_Kurdish_War.txt:15` (always-false) All three Kurdish war end missions require tag = KUR AND tag = IRQ in activation, which can never hold.  
+- [x] `common/decisions/First_Iraqi_Kurdish_War.txt:15` (always-false) All three Kurdish war end missions require tag = KUR AND tag = IRQ in activation, which can never hold. **Fixed:** Assign each Iraqi–Kurdish War mission to its allowed country, resolve it on timeout, and cancel a victory countdown when its conditions cease or the war ends.  
   Fix: `Use the single tag from allowed (IRQ, IRQ, KUR respectively).`
-- [ ] `common/decisions/First_Iraqi_Kurdish_War.txt:19` (copy-paste) Kurdish_Autonomy_Treaty checks YEM.YEMEN_insurgency vs CSA.YEMEN_insurgency, copied from the Yemen war.
-- [ ] `common/decisions/First_Iraqi_Kurdish_War.txt:206` (always-false) Strike_Al_Hasasakh requires global flag Six_Days_War_Ongoing, which is never set.
-- [ ] `common/decisions/First_Iraqi_Kurdish_War.txt:299` (scope) Bomb_The_Iraqis (KUR only) requires kurd_funding > 0 on KUR, but kurd_funding is only added by third-party funders (Increase_KUR_Funding excludes KUR), so it is effectively always false.  
+- [x] `common/decisions/First_Iraqi_Kurdish_War.txt:19` (copy-paste) Kurdish_Autonomy_Treaty checks YEM.YEMEN_insurgency vs CSA.YEMEN_insurgency, copied from the Yemen war. **Fixed:** Start the long Iraqi autonomy-treaty countdown with the Kurdish war flag so the treaty can end a stalemate if neither side wins.
+- [x] `common/decisions/First_Iraqi_Kurdish_War.txt:206` (always-false) Strike_Al_Hasasakh requires global flag Six_Days_War_Ongoing, which is never set. **Fixed:** Gate the Kurdish decision on the active Syrian–Israeli Six-Day War border conflict and verify both target states remain in the correct hands.
+- [x] `common/decisions/First_Iraqi_Kurdish_War.txt:299` (scope) Bomb_The_Iraqis (KUR only) requires kurd_funding > 0 on KUR, but kurd_funding is only added by third-party funders (Increase_KUR_Funding excludes KUR), so it is effectively always false. **Fixed:** Check Kurdistan’s summed foreign funding, which is updated by its external support mission.  
   Fix: `Check check_variable = { global_kurd_funding > 0 } or remove the condition.`
 
 ## common/decisions/GRE.txt
