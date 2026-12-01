@@ -104,11 +104,11 @@
 
 ## common/decisions/Cambodian_Civil_War.txt
 
-- [ ] `common/decisions/Cambodian_Civil_War.txt:67` (copy-paste) KMP_External_Support reads VIN.kmp_funding for manpower and XP instead of KMP's own camp or funding value.  
+- [x] `common/decisions/Cambodian_Civil_War.txt:67` (copy-paste) KMP_External_Support reads VIN.kmp_funding for manpower and XP instead of KMP's own camp or funding value. **Fixed:** Use the aggregated Khmer Rouge funding total for the Khmer Rouge mission’s manpower and army experience.  
   Fix: `use global_kmp_funding (computed below) or KMP's own variable`
-- [ ] `common/decisions/Cambodian_Civil_War.txt:134` (always-true) The Increase/Decrease_CAM_Funding visible block uses OR of NOT government checks, which is always true, so communist countries see the anti-communist funding decisions too.  
+- [x] `common/decisions/Cambodian_Civil_War.txt:134` (always-true) The Increase/Decrease_CAM_Funding visible block uses OR of NOT government checks, which is always true, so communist countries see the anti-communist funding decisions too. **Fixed:** Hide anti-communist Cambodian funding decisions from communist, Maoist and Trotskyist donors.  
   Fix: `NOT = { OR = { has_government = communism has_government = maoism has_government = trotskyism } }`
-- [ ] `common/decisions/Cambodian_Civil_War.txt:193` (var-unset) CAM_External_Support never resets global_cam_funding before summing, so the total grows every 30-day cycle.  
+- [x] `common/decisions/Cambodian_Civil_War.txt:193` (var-unset) CAM_External_Support never resets global_cam_funding before summing, so the total grows every 30-day cycle. **Fixed:** Reset the Cambodian external support total before each monthly funding aggregation.  
   Fix: `add set_variable = { global_cam_funding = 0 } before every_country`
 
 ## common/decisions/Contra_Insurgency.txt
