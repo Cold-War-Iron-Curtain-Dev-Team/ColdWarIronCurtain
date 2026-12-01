@@ -2528,7 +2528,7 @@
 
 ## common/scripted_effects/IC_Indonesia_Effects.txt
 
-- [ ] `common/scripted_effects/IC_Indonesia_Effects.txt:358` (copy-paste) StateChristianTotal omits Catholics, so Catholic-majority states never map as Christian.  
+- [x] `common/scripted_effects/IC_Indonesia_Effects.txt:358` (copy-paste) StateChristianTotal omits Catholics, so Catholic-majority states never map as Christian. **Fixed:** Included Catholic population when totaling Christianity in Indonesian state statistics.  
   Fix: `add_to_variable = { StateChristianTotal = StateChristianityCatholic }`
 
 ## common/scripted_effects/IC_Industrial_Pulse.txt
