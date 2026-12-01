@@ -2293,8 +2293,8 @@
 
 ## common/national_focus/YAN_50s_Victory.txt
 
-- [ ] `common/national_focus/YAN_50s_Victory.txt:869` (copy-paste) Mutually exclusive foci YAN_Sun_Du_Coup and YAN_Arrest_Sun_Du both require the same flag Sun_Du_Coup_Yes (which is never set), so neither branch is ever available.
-- [ ] `common/national_focus/YAN_50s_Victory.txt:1177` (copy-paste) YAN_Meet_American_Diplomats fires YANSAb.2, the same event as YAN_The_Manpower_Issue (line 629); likewise YANSAb.7 is fired by both YAN_Li_Mi_Republic (789) and Announce_the_Burmese_Wing (821). None of the YANSA* events exist (Phase 1).
+- [ ] `common/national_focus/YAN_50s_Victory.txt:869` (copy-paste) Mutually exclusive foci YAN_Sun_Du_Coup and YAN_Arrest_Sun_Du both require the same flag Sun_Du_Coup_Yes (which is never set), so neither branch is ever available. **Deferred:** The two WIP branches have no Sun Du coup producer and their outcome events are also undefined. The scripted circumstances for coup success and arrest need a design decision.
+- [ ] `common/national_focus/YAN_50s_Victory.txt:1177` (copy-paste) YAN_Meet_American_Diplomats fires YANSAb.2, the same event as YAN_The_Manpower_Issue (line 629); likewise YANSAb.7 is fired by both YAN_Li_Mi_Republic (789) and Announce_the_Burmese_Wing (821). None of the YANSA* events exist (Phase 1). **Deferred:** No YANSAb namespace or replacement event exists for these WIP decisions. The intended diplomacy and Burmese-wing event outcomes are unspecified.
 
 ## common/national_focus/YEM_50s.txt
 
