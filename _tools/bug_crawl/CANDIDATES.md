@@ -1190,7 +1190,7 @@
 
 ## common/national_focus/GDR_1953_Dahlem.txt
 
-- [ ] `common/national_focus/GDR_1953_Dahlem.txt:499` (dead-end) GDR_The_New_International_Brigades fires news_event Dahlem.25, which is not defined (Dahlem events stop at .23).
+- [x] `common/national_focus/GDR_1953_Dahlem.txt:499` (dead-end) GDR_The_New_International_Brigades fires news_event Dahlem.25, which is not defined (Dahlem events stop at .23). **Fixed:** Use the existing International Brigades event and remove the undefined duplicate news hook.
 
 ## common/national_focus/GDR_1953_Niekisch.txt
 
