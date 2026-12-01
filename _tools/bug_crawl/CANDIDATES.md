@@ -1706,9 +1706,9 @@
 
 ## common/national_focus/PRC_SOV_60s.txt
 
-- [ ] `common/national_focus/PRC_SOV_60s.txt:440` (always-false) Comecon integration loops limit to countries that are both is_subject_of = SOV and tag = SOV, which is impossible, so no country's non_prc_eastern_bloc idea is upgraded.  
+- [x] `common/national_focus/PRC_SOV_60s.txt:440` (always-false) Comecon integration loops limit to countries that are both is_subject_of = SOV and tag = SOV, which is impossible, so no country's non_prc_eastern_bloc idea is upgraded. **Fixed:** All seven integration loops upgrade Soviet and Soviet-subject spirits without requiring an impossible simultaneous tag and subject status.  
   Fix: `Wrap the first two conditions in OR = { is_subject_of = SOV tag = SOV }.`
-- [ ] `common/national_focus/PRC_SOV_60s.txt:3275` (copy-paste) PRC_SOV_Heavily_Support_North_Vietnam gives equipment and opinion to INO (Indonesia) instead of North Vietnam.  
+- [x] `common/national_focus/PRC_SOV_60s.txt:3275` (copy-paste) PRC_SOV_Heavily_Support_North_Vietnam gives equipment and opinion to INO (Indonesia) instead of North Vietnam. **Fixed:** Military aid and opinion go to North Vietnam rather than Indonesia.  
   Fix: `Replace INO with VIN.`
 
 ## common/national_focus/QAT_1950s.txt
