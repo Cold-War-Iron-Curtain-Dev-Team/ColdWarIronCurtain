@@ -3201,7 +3201,7 @@
 
 ## events/Cyprus.txt
 
-- [ ] `events/Cyprus.txt:489` (copy-paste) CYP_INSURGENCY.1 turns state 163 (Osijek, Croatia) into an EOKA insurgency state instead of a Cypriot state.  
+- [x] `events/Cyprus.txt:489` (copy-paste) CYP_INSURGENCY.1 turns state 163 (Osijek, Croatia) into an EOKA insurgency state instead of a Cypriot state. **Already fixed:** The published first batch already applies the EOKA state flag in Cypriot state 183.  
   Fix: `Replace 163 with the intended Cypriot state (likely 183 or 915).`
 
 ## events/DOM_Democratic.txt
