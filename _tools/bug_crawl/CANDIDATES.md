@@ -2901,7 +2901,7 @@
 
 ## common/scripted_effects/pvi_rework.txt
 
-- [ ] `common/scripted_effects/pvi_rework.txt:63` (typo) The averaging divides nonexistent variables (current_pvi_dem etc.) instead of the current_pvi_*_share vars it just summed.  
+- [x] `common/scripted_effects/pvi_rework.txt:63` (typo) The averaging divides nonexistent variables (current_pvi_dem etc.) instead of the current_pvi_*_share vars it just summed. **Fixed:** Average the four accumulated PVI share variables rather than similarly named unused variables.  
   Fix: `divide_variable = { 371.current_pvi_dem_share = 2 } (and likewise for gop/aip/pro)`
 
 ## common/scripted_effects/yard_casualty_script.txt
