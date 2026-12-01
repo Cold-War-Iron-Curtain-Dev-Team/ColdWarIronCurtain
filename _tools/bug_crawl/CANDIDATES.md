@@ -1447,7 +1447,7 @@
 
 ## common/national_focus/KOR_Chang_Myon_1952.txt
 
-- [ ] `common/national_focus/KOR_Chang_Myon_1952.txt:157` (typo) add_trait targets character Chang_Myon, which is not defined in common/characters, so the trait is never added.
+- [x] `common/national_focus/KOR_Chang_Myon_1952.txt:157` (typo) add_trait targets character Chang_Myon, which is not defined in common/characters, so the trait is never added. **Fixed:** Adds the defined Christian Democratic reformer trait to Chang Myon while he is the active legacy leader.
 
 ## common/national_focus/KOR_Kim_Seong-su_1952.txt
 
