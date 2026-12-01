@@ -1199,7 +1199,7 @@
 
 ## common/national_focus/GDR_1953_Reimann.txt
 
-- [ ] `common/national_focus/GDR_1953_Reimann.txt:318` (copy-paste) GDR_Offer_Weapon_Exchange_to_Soviets fires GDR_Reimann53.12 on SOV, the same event GDR_The_End_of_Republikflucht fires on DDR.
+- [x] `common/national_focus/GDR_1953_Reimann.txt:318` (copy-paste) GDR_Offer_Weapon_Exchange_to_Soviets fires GDR_Reimann53.12 on SOV, the same event GDR_The_End_of_Republikflucht fires on DDR. **Fixed:** Removed the duplicate Soviet exchange event from the DDR refugee-crisis finale. The exchange focus retains the Soviet recipient.
 
 ## common/national_focus/GDR_1953_Schirdewan.txt
 
