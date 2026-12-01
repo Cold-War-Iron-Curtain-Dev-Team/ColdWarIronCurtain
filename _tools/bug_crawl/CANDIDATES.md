@@ -1615,8 +1615,8 @@
 
 ## common/national_focus/POL_60s.txt
 
-- [ ] `common/national_focus/POL_60s.txt:825` (copy-paste) POL_60s_Temporarily_Allow_Limited_Private_Activity adds the permanent idea PDG_Mixed_Economy but sets the timed-idea tracking variables for a different idea token (mixed_economy).
-- [ ] `common/national_focus/POL_60s.txt:1067` (always-false) POL_60s_The_Polish_Great_Leap_Forward needs BOTH Begin_Elementary_Collectivization (Mijal branch under Attempt_to_Quell_Chaos_in_the_PZPR) AND Moczar_Consolidates_Poland (under The_Failure_of_Jaros); those two branches are mutually exclusive, so the focus can never be taken. The one-child OR suggests an OR of both was intended.  
+- [x] `common/national_focus/POL_60s.txt:825` (copy-paste) POL_60s_Temporarily_Allow_Limited_Private_Activity adds the permanent idea PDG_Mixed_Economy but sets the timed-idea tracking variables for a different idea token (mixed_economy). **Fixed:** The existing private-activity spirit lasts 2,000 days, and the tracking variables identify the actual spirit.
+- [x] `common/national_focus/POL_60s.txt:1067` (always-false) POL_60s_The_Polish_Great_Leap_Forward needs BOTH Begin_Elementary_Collectivization (Mijal branch under Attempt_to_Quell_Chaos_in_the_PZPR) AND Moczar_Consolidates_Poland (under The_Failure_of_Jaros); those two branches are mutually exclusive, so the focus can never be taken. The one-child OR suggests an OR of both was intended. **Fixed:** The Polish Great Leap Forward works through either exclusive leadership branch.  
   Fix: `available = { OR = { has_completed_focus = POL_60s_Begin_Elementary_Collectivization has_completed_focus = POL_60s_Moczar_Consolidates_Poland } }`
 
 ## common/national_focus/POR_1950s.txt
