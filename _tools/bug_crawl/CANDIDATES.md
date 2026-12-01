@@ -3921,7 +3921,7 @@
 
 ## events/_NATO.txt
 
-- [ ] `events/_NATO.txt:58` (copy-paste) nato.9 'Disband NATO' sends ENG the hidden NATO.10 join event instead of nato.100 ('America Leaves NATO, sent to England'), so the US-leaves chain never runs.  
+- [x] `events/_NATO.txt:58` (copy-paste) nato.9 'Disband NATO' sends ENG the hidden NATO.10 join event instead of nato.100 ('America Leaves NATO, sent to England'), so the US-leaves chain never runs. **Fixed:** Start the NATO disbanding chain with Britain’s America Leaves NATO event.  
   Fix: `ENG = { country_event = { id = nato.100 hours = 2 } }`
 
 ## events/_SOV_WW3.txt
