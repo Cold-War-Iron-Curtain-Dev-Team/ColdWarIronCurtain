@@ -3359,11 +3359,11 @@
 
 ## events/Indonesia.txt
 
-- [ ] `events/Indonesia.txt:131` (copy-paste) smk.4 adds an opinion modifier from a country toward itself (INO -> INO, SMK -> SMK), which does nothing.
-- [ ] `events/Indonesia.txt:1035` (dead-end) indonesia_serikat.2 (historical option) fires indonesia_serikat.6, which is not defined anywhere.
-- [ ] `events/Indonesia.txt:2403` (always-true) INO_Approval_factor_var is on a 0-1 scale (set to 0.34, decisions check > 0.20), but indonesia.41/.43 compare it to 40/50. '< 40' is always true and '> 40'/'> 50' are always false, so ACH is always exiled, option a is never available, and the .43 penalty never fires.  
+- [x] `events/Indonesia.txt:131` (copy-paste) smk.4 adds an opinion modifier from a country toward itself (INO -> INO, SMK -> SMK), which does nothing. **Fixed:** Remove both self-directed opinion effects while preserving the reactions toward the Dutch and West Papua.
+- [x] `events/Indonesia.txt:1035` (dead-end) indonesia_serikat.2 (historical option) fires indonesia_serikat.6, which is not defined anywhere. **Fixed:** Remove the undefined follow-up while retaining the two existing historical Indonesia Serikat events.
+- [x] `events/Indonesia.txt:2403` (always-true) INO_Approval_factor_var is on a 0-1 scale (set to 0.34, decisions check > 0.20), but indonesia.41/.43 compare it to 40/50. '< 40' is always true and '> 40'/'> 50' are always false, so ACH is always exiled, option a is never available, and the .43 penalty never fires. **Fixed:** Check Indonesian approval on its fractional scale, with the positive Aceh option available at exactly 40 percent.  
   Fix: `Use 0.40 / 0.50`
-- [ ] `events/Indonesia.txt:2914` (var-unset) indonesia.54/.55/.56 set INO_Approval_factor_var_temp but never call Add_INO_Approval_factor_var, so the approval change is silently dropped.  
+- [x] `events/Indonesia.txt:2914` (var-unset) indonesia.54/.55/.56 set INO_Approval_factor_var_temp but never call Add_INO_Approval_factor_var, so the approval change is silently dropped. **Fixed:** Apply each prepared popular-approval change in the three army reform events.  
   Fix: `Add Add_INO_Approval_factor_var = yes after each set_temp_variable.`
 
 ## events/Indonesian_Independence_War.txt
