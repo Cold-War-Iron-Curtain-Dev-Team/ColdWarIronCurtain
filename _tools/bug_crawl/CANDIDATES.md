@@ -3220,7 +3220,7 @@
 
 ## events/EU.txt
 
-- [ ] `events/EU.txt:24` (copy-paste) EU.3 has no option for FRA, but EU.1 sends EU.2 and then EU.3 to FRA, so France gets an event with no valid option.  
+- [x] `events/EU.txt:24` (copy-paste) EU.3 has no option for FRA, but EU.1 sends EU.2 and then EU.3 to FRA, so France gets an event with no valid option. **Fixed:** Give France an available acknowledgment when it receives the same ECSC confirmation as the other participants.  
   Fix: `Add an option with trigger = { tag = FRA }.`
 
 ## events/EastGermany.txt
