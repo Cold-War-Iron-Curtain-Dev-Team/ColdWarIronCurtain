@@ -667,7 +667,7 @@
 
 ## common/ideas/penutbrittle.txt
 
-- [ ] `common/ideas/penutbrittle.txt:218` (copy-paste) unions_negative gives +5% war support, the same sign as unions_positive.  
+- [x] `common/ideas/penutbrittle.txt:218` (copy-paste) unions_negative gives +5% war support, the same sign as unions_positive. **Fixed:** Apply the same negative sign to the negative unions spirit’s war support as its other penalties.  
   Fix: `war_support_factor = -0.05`
 
 ## common/ideas/soviet.txt
