@@ -3047,7 +3047,7 @@
 
 ## common/scripted_triggers/cwic_mnc_triggers.txt
 
-- [ ] `common/scripted_triggers/cwic_mnc_triggers.txt:40` (always-true) cwic_mnc_host_bloc_ok uses NOT = { A B C } (NOT of an AND) over three mutually exclusive governments, so it is always true and communist hosts are never blocked.  
+- [x] `common/scripted_triggers/cwic_mnc_triggers.txt:40` (always-true) cwic_mnc_host_bloc_ok uses NOT = { A B C } (NOT of an AND) over three mutually exclusive governments, so it is always true and communist hosts are never blocked. **Refuted:** The flat NOT block already rejects every listed government individually. The explicit concessions flag provides the alternative path.  
   Fix: `NOT = { OR = { has_government = communism has_government = maoism has_government = trotskyism } }`
 
 ## events/Afghanistan_War.txt
