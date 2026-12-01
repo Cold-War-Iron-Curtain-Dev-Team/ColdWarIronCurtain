@@ -1152,7 +1152,7 @@
 
 ## common/national_focus/ETR_1950s_soviet.txt
 
-- [ ] `common/national_focus/ETR_1950s_soviet.txt:1655` (always-true) ETR_Prepare_for_Integration_into_the_PRC cancel trigger is an if-block with a limit but no body, which evaluates true, so the focus cancels itself while in progress.  
+- [x] `common/national_focus/ETR_1950s_soviet.txt:1655` (always-true) ETR_Prepare_for_Integration_into_the_PRC cancel trigger is an if-block with a limit but no body, which evaluates true, so the focus cancels itself while in progress. **Fixed:** Cancel integration only when the PRC has the stated Soviet-alignment flag.  
   Fix: `cancel = { PRC = { has_country_flag = PRC_Soviet_Aligned } }`
 
 ## common/national_focus/FRA_1950s.txt
