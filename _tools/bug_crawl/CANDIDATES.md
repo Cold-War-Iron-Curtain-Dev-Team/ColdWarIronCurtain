@@ -1495,10 +1495,10 @@
 
 ## common/national_focus/KRD_60s.txt
 
-- [ ] `common/national_focus/KRD_60s.txt:2450` (other) KGB Advisors adds undefined idea SPR_soviet_military_advisors.
-- [ ] `common/national_focus/KRD_60s.txt:2894` (copy-paste) 'Improve Relations with Romania and Albania' gives large_decrease opinion with Romania.  
+- [x] `common/national_focus/KRD_60s.txt:2450` (other) KGB Advisors adds undefined idea SPR_soviet_military_advisors. **Fixed:** Uses the existing Soviet advisors national spirit for the KGB-advisor focus.
+- [x] `common/national_focus/KRD_60s.txt:2894` (copy-paste) 'Improve Relations with Romania and Albania' gives large_decrease opinion with Romania. **Fixed:** Improves Romanian relations in both directions alongside the existing Albanian bonuses.  
   Fix: `Change both ROM modifiers to large_increase.`
-- [ ] `common/national_focus/KRD_60s.txt:3089` (copy-paste) Creates a Yak-18 variant of CAS_equipment_3 but stockpiles CAS_equipment_4 from POL (copied from KPA Yak-18 focus).
+- [x] `common/national_focus/KRD_60s.txt:3089` (copy-paste) Creates a Yak-18 variant of CAS_equipment_3 but stockpiles CAS_equipment_4 from POL (copied from KPA Yak-18 focus). **Fixed:** Stockpiles the Yak-18's equipment tier from the Soviet producer rather than a Polish aircraft from the next tier.
 
 ## common/national_focus/LIB_50s.txt
 
