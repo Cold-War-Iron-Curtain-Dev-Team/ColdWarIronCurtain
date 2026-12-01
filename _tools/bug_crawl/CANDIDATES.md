@@ -1862,9 +1862,9 @@
 
 ## common/national_focus/SWK_RAJ_50s.txt
 
-- [ ] `common/national_focus/SWK_RAJ_50s.txt:58` (copy-paste) Influence change sets influence_target to the influencer (ENG.id; NBO.id at line 82) instead of SWK, so Britain/Borneo Company gains influence over itself rather than over Sarawak.  
+- [x] `common/national_focus/SWK_RAJ_50s.txt:58` (copy-paste) Influence change sets influence_target to the influencer (ENG.id; NBO.id at line 82) instead of SWK, so Britain/Borneo Company gains influence over itself rather than over Sarawak. **Fixed:** Send influence from each lender to Sarawak when it takes a British or North Borneo Company loan.  
   Fix: `Use influence_target = THIS.id at lines 58 and 82.`
-- [ ] `common/national_focus/SWK_RAJ_50s.txt:2146` (other) SWK_Send_DaiHan_Expeditionary_Force wraps its whole reward in effect_tooltip, so the volunteer rule, experience, command power and stability change are only displayed, never applied.  
+- [x] `common/national_focus/SWK_RAJ_50s.txt:2146` (other) SWK_Send_DaiHan_Expeditionary_Force wraps its whole reward in effect_tooltip, so the volunteer rule, experience, command power and stability change are only displayed, never applied. **Fixed:** Apply the Dai Han expeditionary force’s volunteer rule and resource changes when completed.  
   Fix: `Remove the effect_tooltip wrapper (as in SWK_VIE_Send_Expeditionary_Forces).`
 
 ## common/national_focus/Saudi_60s.txt
