@@ -722,7 +722,7 @@
 
 ## common/national_focus/1950s_CZE.txt
 
-- [ ] `common/national_focus/1950s_CZE.txt:1829` (copy-paste) CZE_Prevent_Student_Protests changes SOV<->HUN opinions instead of involving CZE.  
+- [x] `common/national_focus/1950s_CZE.txt:1829` (copy-paste) CZE_Prevent_Student_Protests changes SOV<->HUN opinions instead of involving CZE. **Fixed:** Apply the protest crackdown opinion changes between Czechoslovakia and the Soviet Union.  
   Fix: `Replace HUN with CZE in both blocks.`
 
 ## common/national_focus/1950s_ROM.txt
