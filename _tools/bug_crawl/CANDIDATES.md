@@ -3374,9 +3374,9 @@
 
 ## events/Iranian_Revolution.txt
 
-- [ ] `events/Iranian_Revolution.txt:246` (copy-paste) Repression option (13.b) sets REPRESSION_ROUTE but fires the Mediation-route event .44 instead of the Repression-route start .46, which is never fired anywhere.  
+- [x] `events/Iranian_Revolution.txt:246` (copy-paste) Repression option (13.b) sets REPRESSION_ROUTE but fires the Mediation-route event .44 instead of the Repression-route start .46, which is never fired anywhere. **Fixed:** Start the authored repression chain when Iran chooses repression.  
   Fix: `country_event = { id = Iranian_Revolution.46 days = 160 }`
-- [ ] `events/Iranian_Revolution.txt:853` (dead-end) Option fires an event with an empty id (Iranian_Revolution.) so the follow-up never happens.
+- [x] `events/Iranian_Revolution.txt:853` (dead-end) Option fires an event with an empty id (Iranian_Revolution.) so the follow-up never happens. **Fixed:** Remove the invalid blank-ID event call. The hardliner arrest still announces the outcome through the existing Abdication event.
 
 ## events/Italy.txt
 
