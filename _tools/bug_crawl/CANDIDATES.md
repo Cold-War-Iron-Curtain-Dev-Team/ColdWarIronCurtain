@@ -3566,7 +3566,7 @@
 
 ## events/PRC_provisional_events.txt
 
-- [ ] `events/PRC_provisional_events.txt:218` (typo) Character id written as PRC_mao_zedong (lowercase) but the character is defined as PRC_Mao_Zedong, so promote/add_trait/set_portraits target a non-existent character.  
+- [x] `events/PRC_provisional_events.txt:218` (typo) Character id written as PRC_mao_zedong (lowercase) but the character is defined as PRC_Mao_Zedong, so promote/add_trait/set_portraits target a non-existent character. **Fixed:** Use the registered Mao Zedong character for promotion, traits and portraits.  
   Fix: `Replace PRC_mao_zedong with PRC_Mao_Zedong (3 places)`
 
 ## events/Pakistan_1960s_General_Events.txt
