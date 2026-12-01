@@ -436,15 +436,15 @@
 
 ## common/decisions/VIE.txt
 
-- [ ] `common/decisions/VIE.txt:1439` (copy-paste) VIE_Huu_Weapon_Shipment_FRA sets influence_target = FRA.id, so France gains influence in France instead of in Vietnam.  
+- [x] `common/decisions/VIE.txt:1439` (copy-paste) VIE_Huu_Weapon_Shipment_FRA sets influence_target = FRA.id, so France gains influence in France instead of in Vietnam. **Fixed:** Apply the French arms shipment's French influence gain to Vietnam.  
   Fix: `influence_target = THIS.id`
-- [ ] `common/decisions/VIE.txt:1512` (copy-paste) VIE_Huu_Weapon_Shipment_ENG is copied from the FRA version: it raises French influence in France rather than British influence in Vietnam.  
+- [x] `common/decisions/VIE.txt:1512` (copy-paste) VIE_Huu_Weapon_Shipment_ENG is copied from the FRA version: it raises French influence in France rather than British influence in Vietnam. **Fixed:** Apply the British arms shipment's influence gain to Vietnam and attribute it to Britain.  
   Fix: `tag_index = ENG.id and influence_target = THIS.id`
-- [ ] `common/decisions/VIE.txt:1591` (copy-paste) VIE_Huu_Weapon_Shipment_ROC sets influence_target = CHI.id, so China gains influence in China instead of in Vietnam.  
+- [x] `common/decisions/VIE.txt:1591` (copy-paste) VIE_Huu_Weapon_Shipment_ROC sets influence_target = CHI.id, so China gains influence in China instead of in Vietnam. **Fixed:** Apply the Chinese arms shipment's Chinese influence gain to Vietnam.  
   Fix: `influence_target = THIS.id`
-- [ ] `common/decisions/VIE.txt:2997` (copy-paste) VIE_Cadre_1768 checks and modifies state 881 instead of 1768, so it duplicates VIE_Cadre_881 and state 1768 never gets cadres.  
+- [x] `common/decisions/VIE.txt:2997` (copy-paste) VIE_Cadre_1768 checks and modifies state 881 instead of 1768, so it duplicates VIE_Cadre_881 and state 1768 never gets cadres. **Fixed:** Check ownership and add the civil action cadres modifier in state 1768.  
   Fix: `Replace 881 with 1768 at lines 2997 and 3010`
-- [ ] `common/decisions/VIE.txt:4475` (copy-paste) VIE_VinhHao_Soda_Factory needs state 1759, but its remove_effect builds in state 1289 (Phan Rang/Phan Ri) instead.  
+- [x] `common/decisions/VIE.txt:4475` (copy-paste) VIE_VinhHao_Soda_Factory needs state 1759, but its remove_effect builds in state 1289 (Phan Rang/Phan Ri) instead. **Fixed:** Require the player to own state 1289, which contains Phanri-Port near the Vinh Hao factory and receives the construction.  
   Fix: `1759 = { ... } in remove_effect`
 
 ## common/decisions/Yugosslavia_Influence_Decisions.txt
