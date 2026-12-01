@@ -3973,7 +3973,7 @@
 
 ## events/saf.txt
 
-- [ ] `events/saf.txt:1011` (copy-paste) Venda bantustan event saf_skeleton.12 releases Ciskei (CSK) instead of Venda (VND).  
+- [x] `events/saf.txt:1011` (copy-paste) Venda bantustan event saf_skeleton.12 releases Ciskei (CSK) instead of Venda (VND). **Fixed:** Release Venda after adding its core, instead of releasing Ciskei.  
   Fix: `release_puppet = VND`
 
 ## events/shanghai_communique.txt
