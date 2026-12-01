@@ -879,12 +879,12 @@
 
 ## common/national_focus/60s_KEN.txt
 
-- [ ] `common/national_focus/60s_KEN.txt:1807` (always-false) Uhuru War available check requires ZIM to have two governments at once inside NOT, so the ZIM part never matches and only the SAF check applies.  
+- [x] `common/national_focus/60s_KEN.txt:1807` (always-false) Uhuru War available check requires ZIM to have two governments at once inside NOT, so the ZIM part never matches and only the SAF check applies. **Fixed:** Enforce the Uhuru War exclusions for either Zimbabwean government and use the defined social-liberal ideology key.  
   Fix: `Wrap the ZIM checks in OR = { ... } inside ZIM scope.`
-- [ ] `common/national_focus/60s_KEN.txt:1842` (scope) Kenya's Uhuru War focus makes Ghana add Zambia to Ghana's faction, which has nothing to do with Kenya's war on ZIM/SAF; it looks like a wrong-scope or copy-paste effect.
-- [ ] `common/national_focus/60s_KEN.txt:2048` (always-false) KEN_60s_denounce_african_right_wingers requires CAR to have both neutrality and monarchism governments, which can never be true, so the focus is never available.  
+- [x] `common/national_focus/60s_KEN.txt:1842` (scope) Kenya's Uhuru War focus makes Ghana add Zambia to Ghana's faction, which has nothing to do with Kenya's war on ZIM/SAF; it looks like a wrong-scope or copy-paste effect. **Fixed:** Remove the unrelated forced Ghana–Zambia faction change from Kenya’s declaration of war.
+- [x] `common/national_focus/60s_KEN.txt:2048` (always-false) KEN_60s_denounce_african_right_wingers requires CAR to have both neutrality and monarchism governments, which can never be true, so the focus is never available. **Fixed:** Allow a non-subject Central African Republic to qualify under either government condition.  
   Fix: `CAR = { OR = { has_government = neutrality has_government = monarchism } is_subject = no }`
-- [ ] `common/national_focus/60s_KEN.txt:4238` (copy-paste) KEN_60s_kikuyu_youth lists the same prerequisite twice; the second one was probably meant to be kikuyu_death_squads, like its siblings.  
+- [x] `common/national_focus/60s_KEN.txt:4238` (copy-paste) KEN_60s_kikuyu_youth lists the same prerequisite twice; the second one was probably meant to be kikuyu_death_squads, like its siblings. **Fixed:** Require the neighboring Kikuyu death squads focus as well as the state religion focus before forming the youth organization.  
   Fix: `Change the second prerequisite to KEN_60s_kikuyu_death_squads.`
 
 ## common/national_focus/60s_LBA.txt
