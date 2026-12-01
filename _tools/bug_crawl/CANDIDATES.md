@@ -483,7 +483,7 @@
 
 ## common/decisions/categories/ITA_decision_categories.txt
 
-- [ ] `common/decisions/categories/ITA_decision_categories.txt:13` (always-false) allowed requires both alternative socialism flags (visible uses OR), and allowed is evaluated at game start before either exists.  
+- [x] `common/decisions/categories/ITA_decision_categories.txt:13` (always-false) allowed requires both alternative socialism flags (visible uses OR), and allowed is evaluated at game start before either exists. **Fixed:** Allow original Italy to see the socialism category once either existing path flag is set.  
   Fix: `allowed = { original_tag = ITA }`
 
 ## common/decisions/categories/KMT_decision_categories.txt
