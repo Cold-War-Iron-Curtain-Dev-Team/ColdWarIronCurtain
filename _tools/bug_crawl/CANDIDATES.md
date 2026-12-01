@@ -2338,7 +2338,7 @@
 
 ## common/on_actions/CWIC_Struggle_on_actions.txt
 
-- [ ] `common/on_actions/CWIC_Struggle_on_actions.txt:340` (var-unset) The startup every_country loop filters on the StruggleInvolvedNations arrays before they are filled (lines 529-567), so indochina_struggle_update_phase_transitions runs for no country.  
+- [x] `common/on_actions/CWIC_Struggle_on_actions.txt:340` (var-unset) The startup every_country loop filters on the StruggleInvolvedNations arrays before they are filled (lines 529-567), so indochina_struggle_update_phase_transitions runs for no country. **Fixed:** Updated starting Indochina phase transitions after France populated its participation arrays, using the same FRA scope for the membership checks.  
   Fix: `Move the every_country loop after the FRA block and prefix the arrays with FRA.`
 
 ## common/on_actions/DOM_on_actions.txt
