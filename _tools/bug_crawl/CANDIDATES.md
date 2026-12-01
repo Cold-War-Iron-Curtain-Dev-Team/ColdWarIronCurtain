@@ -3075,7 +3075,7 @@
 
 ## events/Arab_League.txt
 
-- [ ] `events/Arab_League.txt:134` (var-unset) Reads UNS.ARAB_LEAGUE_nation_target / ARAB_LEAGUE_state_target (upper case) but every setter uses UNS.arab_league_nation_target / arab_league_state_target; same at lines 408-409, 520, 949.  
+- [x] `events/Arab_League.txt:134` (var-unset) Reads UNS.ARAB_LEAGUE_nation_target / ARAB_LEAGUE_state_target (upper case) but every setter uses UNS.arab_league_nation_target / arab_league_state_target; same at lines 408-409, 520, 949. **Fixed:** Use the stored lower-case Arab League country and state target variables throughout the event chains.  
   Fix: `Rename to UNS.arab_league_nation_target / UNS.arab_league_state_target.`
 
 ## events/AustraliaSkeleton.txt
