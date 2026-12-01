@@ -1410,9 +1410,9 @@
 
 ## common/national_focus/KMT_Burma_50s.txt
 
-- [ ] `common/national_focus/KMT_Burma_50s.txt:1613` (copy-paste) YAN_American_Recognition adds opinion with SIA instead of USA.  
+- [x] `common/national_focus/KMT_Burma_50s.txt:1613` (copy-paste) YAN_American_Recognition adds opinion with SIA instead of USA. **Fixed:** Applies both opinion changes to United States, the named diplomatic partner.  
   Fix: `Replace SIA with USA in both opinion blocks.`
-- [ ] `common/national_focus/KMT_Burma_50s.txt:2179` (copy-paste) YAN_Laotian_Cooperation adds opinion with SIA instead of LOS (copied from Thai foci).  
+- [x] `common/national_focus/KMT_Burma_50s.txt:2179` (copy-paste) YAN_Laotian_Cooperation adds opinion with SIA instead of LOS (copied from Thai foci). **Fixed:** Applies both opinion changes to Laos, the named diplomatic partner.  
   Fix: `Replace SIA with LOS in both opinion blocks.`
 
 ## common/national_focus/KMT_Chinese_Civil_War.txt
