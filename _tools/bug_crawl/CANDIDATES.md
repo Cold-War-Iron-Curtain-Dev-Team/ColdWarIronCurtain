@@ -3621,7 +3621,7 @@
 
 ## events/Red_Scare_USA.txt
 
-- [ ] `events/Red_Scare_USA.txt:470` (always-false) Red_Scare_Cul.3.b lists 16 TAG = checks with no OR, so the implicit AND can never be true and the option never shows.  
+- [x] `events/Red_Scare_USA.txt:470` (always-false) Red_Scare_Cul.3.b lists 16 TAG = checks with no OR, so the implicit AND can never be true and the option never shows. **Fixed:** Use a tag disjunction so each of the sixteen intended countries can select its reaction.  
   Fix: `Wrap the tag list in OR = { ... }`
 
 ## events/Romania.txt
