@@ -759,7 +759,7 @@
 
 ## common/national_focus/50s_GRE.txt
 
-- [ ] `common/national_focus/50s_GRE.txt:1549` (other) GRE_Degrade_Drachma has two separate `available` blocks, so one condition may override the other.  
+- [x] `common/national_focus/50s_GRE.txt:1549` (other) GRE_Degrade_Drachma has two separate `available` blocks, so one condition may override the other. **Fixed:** Require both availability conditions in a single focus trigger.  
   Fix: `Merge into one block: available = { has_completed_focus = GRE_Papagos_1952 date > 1953.4.1 }`
 
 ## common/national_focus/50s_IRQ.txt
