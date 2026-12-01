@@ -3024,7 +3024,7 @@
 
 ## common/scripted_triggers/PRC_system.txt
 
-- [ ] `common/scripted_triggers/PRC_system.txt:14` (var-unset) allowance_more/less/normal use check_variable = { PRC_pop_gdp = PRC_temp_gdp } as if it were an assignment; PRC_pop_gdp is never set, so the following comparisons against it are meaningless.  
+- [x] `common/scripted_triggers/PRC_system.txt:14` (var-unset) allowance_more/less/normal use check_variable = { PRC_pop_gdp = PRC_temp_gdp } as if it were an assignment; PRC_pop_gdp is never set, so the following comparisons against it are meaningless. **Fixed:** Compare allowances directly against each calculated GDP-per-population threshold.  
   Fix: `Compare directly: check_variable = { PRCallowance > PRC_temp_gdp } (and < for the less_than cases), dropping the PRC_pop_gdp lines`
 
 ## common/scripted_triggers/Region_Triggers.txt
