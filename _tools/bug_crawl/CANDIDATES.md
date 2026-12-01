@@ -2977,9 +2977,9 @@
 
 ## common/scripted_guis/Secret_Swf_Project.txt
 
-- [ ] `common/scripted_guis/Secret_Swf_Project.txt:793` (scope) Andorra's tag AND is parsed as the AND logical operator, so these lines check the viewing player's country instead of Andorra.  
+- [x] `common/scripted_guis/Secret_Swf_Project.txt:793` (scope) Andorra's tag AND is parsed as the AND logical operator, so these lines check the viewing player's country instead of Andorra. **Fixed:** Select Andorra with an original-tag trigger instead of using its tag as the reserved AND key.  
   Fix: `Use a scope that is not ambiguous, e.g. ANR/actual Andorra tag via var or remove the AND entries`
-- [ ] `common/scripted_guis/Secret_Swf_Project.txt:1668` (copy-paste) East Africa insurgency-only and war-only triggers require every country to be at war or in insurgency (yes) instead of none (no), so they are effectively never true.  
+- [x] `common/scripted_guis/Secret_Swf_Project.txt:1668` (copy-paste) East Africa insurgency-only and war-only triggers require every country to be at war or in insurgency (yes) instead of none (no), so they are effectively never true. **Fixed:** Show the East Africa single-status indicators when no conflict of the other kind is present.  
   Fix: `Change those 28 lines to war_check = no / insurgency_check = no`
 
 ## common/scripted_guis/UN_Tab.txt
