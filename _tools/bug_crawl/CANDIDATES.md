@@ -2217,7 +2217,7 @@
 
 ## common/national_focus/VIE_50s_Economy_CD.txt
 
-- [ ] `common/national_focus/VIE_50s_Economy_CD.txt:549` (copy-paste) VIE_CD_Mimic_Northerns_Economic_Reforms does not set VIE_Mimic_Northern_Land_Reforms, unlike its Bao-Dai twin, so the ~28 land-reform decisions in common/decisions/VIE.txt that require that flag never unlock on the Cuong-De tree.  
+- [x] `common/national_focus/VIE_50s_Economy_CD.txt:549` (copy-paste) VIE_CD_Mimic_Northerns_Economic_Reforms does not set VIE_Mimic_Northern_Land_Reforms, unlike its Bao-Dai twin, so the ~28 land-reform decisions in common/decisions/VIE.txt that require that flag never unlock on the Cuong-De tree. **Fixed:** Unlock the existing northern land reform decisions on the Cuong De economy path.  
   Fix: `Add `custom_effect_tooltip = VIE_Mimic_Northern_Land_Reforms_tt` and `set_country_flag = VIE_Mimic_Northern_Land_Reforms` to the completion_reward of VIE_CD_Mimic_Northerns_Economic_Reforms.`
 
 ## common/national_focus/VIE_French_Hinh.txt
