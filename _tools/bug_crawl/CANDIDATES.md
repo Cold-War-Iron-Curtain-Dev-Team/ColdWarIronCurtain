@@ -5,8 +5,8 @@
 
 ## common/achievements/IC_achievements.txt
 
-- [ ] `common/achievements/IC_achievements.txt:12` (always-false) Several achievements check flags that are never set anywhere, so they are unobtainable: CWIC_Achievement_USA_Won_WW3 (12), PRC_Win_CCW (36), Soviet_Moon_Landing (49), Yeltisn_Shell_Supreme_Soviet (62), Kennedy_Trio (75), PMR_Restore_SOV (88), country flags Liberal_Indonesia (127,155) and Pax_Americana (197).
-- [ ] `common/achievements/IC_achievements.txt:129` (other) dream_of_liberal_indonesia requires NOT = { country_exists = DAR ... BUT } which is NOT(all exist), so it passes as soon as any one of the four is gone instead of requiring all to be gone.  
+- [ ] `common/achievements/IC_achievements.txt:12` (always-false) Several achievements check flags that are never set anywhere, so they are unobtainable: CWIC_Achievement_USA_Won_WW3 (12), PRC_Win_CCW (36), Soviet_Moon_Landing (49), Yeltisn_Shell_Supreme_Soviet (62), Kennedy_Trio (75), PMR_Restore_SOV (88), country flags Liberal_Indonesia (127,155) and Pax_Americana (197). **Deferred:** Connected the PRC victory, Soviet crewed lunar landing, Yeltsin Black October, three Kennedy election, and Pax Americana achievements to existing milestones. The US WW3 and PMR achievements lack defined victory outcomes, and Indonesia’s liberal route is deliberately commented out.
+- [x] `common/achievements/IC_achievements.txt:129` (other) dream_of_liberal_indonesia requires NOT = { country_exists = DAR ... BUT } which is NOT(all exist), so it passes as soon as any one of the four is gone instead of requiring all to be gone. **Refuted:** HOI4 NOT negates each child. The four country_exists checks already require all four countries to be absent.  
   Fix: `Wrap in NOT = { OR = { ... } } or list four separate NOT blocks.`
 
 ## common/ai_strategy/Africa.txt
