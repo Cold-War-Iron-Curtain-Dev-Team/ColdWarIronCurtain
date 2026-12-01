@@ -1013,7 +1013,7 @@
 
 ## common/national_focus/BAN_East_Pakistan_Cofederation.txt
 
-- [ ] `common/national_focus/BAN_East_Pakistan_Cofederation.txt:246` (scope) load_focus_tree = BAN_70s_First_General_Election is placed inside the PAK = { } scope, so it loads the Bangladesh tree onto Pakistan instead of BAN.  
+- [x] `common/national_focus/BAN_East_Pakistan_Cofederation.txt:246` (scope) load_focus_tree = BAN_70s_First_General_Election is placed inside the PAK = { } scope, so it loads the Bangladesh tree onto Pakistan instead of BAN. **Fixed:** Load the Bangladesh election focus tree for Bangladesh after forming the defense pact.  
   Fix: `Move load_focus_tree = BAN_70s_First_General_Election out of the PAK block to BAN (ROOT) scope, next to drop_cosmetic_tag = yes.`
 
 ## common/national_focus/BCP_60s.txt
