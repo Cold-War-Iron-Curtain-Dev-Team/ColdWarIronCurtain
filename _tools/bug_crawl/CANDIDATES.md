@@ -3823,7 +3823,7 @@
 
 ## events/Uganda.txt
 
-- [ ] `events/Uganda.txt:1009` (copy-paste) ZAM block (a TZN supporter) spawns two divisions owned by UGA in a Zambian state, arming the enemy side.  
+- [x] `events/Uganda.txt:1009` (copy-paste) ZAM block (a TZN supporter) spawns two divisions owned by UGA in a Zambian state, arming the enemy side. **Fixed:** Build the template and give both new divisions to Zambia, which supports Tanzania in this branch.  
   Fix: `Inside ZAM's random_owned_state use ZAM = { ...template... } and owner = ZAM (or delete the create_unit lines).`
 
 ## events/VIE_Events.txt
