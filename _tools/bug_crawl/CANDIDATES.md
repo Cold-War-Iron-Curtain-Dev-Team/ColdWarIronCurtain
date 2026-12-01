@@ -3158,13 +3158,13 @@
 
 ## events/ColdWarUprisings.txt
 
-- [ ] `events/ColdWarUprisings.txt:86` (scope) News-event desc triggers check has_country_flag on the recipient (ROOT) but the flag is set on the sender, so recipients other than the sender get no matching desc.  
+- [x] `events/ColdWarUprisings.txt:86` (scope) News-event desc triggers check has_country_flag on the recipient (ROOT) but the flag is set on the sender, so recipients other than the sender get no matching desc. **Fixed:** Read the source uprising outcome from Poland for every recipient of the news item.  
   Fix: `Wrap the checks in FROM = { has_country_flag = ... }`
-- [ ] `events/ColdWarUprisings.txt:418` (copy-paste) Slovene Spring event cwu.22 applies its OOB, leader and politics to KOS instead of SLV (copied from the Kosovo event).  
+- [x] `events/ColdWarUprisings.txt:418` (copy-paste) Slovene Spring event cwu.22 applies its OOB, leader and politics to KOS instead of SLV (copied from the Kosovo event). **Fixed:** Apply the Slovenian uprising’s OOB, politics and leader effects to Slovenia.  
   Fix: `Replace KOS with SLV at lines 418, 436 and 446`
-- [ ] `events/ColdWarUprisings.txt:623` (scope) cwu.100 option c (shown to every non-SOV recipient of the news event) runs white_peace = CZE, so every bystander country makes peace with CZE.  
+- [x] `events/ColdWarUprisings.txt:623` (scope) cwu.100 option c (shown to every non-SOV recipient of the news event) runs white_peace = CZE, so every bystander country makes peace with CZE. **Fixed:** Keep the bystander response to the Soviet ultimatum from forcing peace with Czechoslovakia.  
   Fix: `Remove `white_peace = CZE` from option c (line 623)`
-- [ ] `events/ColdWarUprisings.txt:718` (copy-paste) ULT_SOV.2 option a fires news event cwu.312 twice.  
+- [x] `events/ColdWarUprisings.txt:718` (copy-paste) ULT_SOV.2 option a fires news event cwu.312 twice. **Fixed:** Show the outcome announcement once when the Soviet Union accepts the ultimatum.  
   Fix: `Delete line 718`
 
 ## events/Colombia.txt
