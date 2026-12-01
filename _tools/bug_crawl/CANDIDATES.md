@@ -1194,7 +1194,7 @@
 
 ## common/national_focus/GDR_1953_Niekisch.txt
 
-- [ ] `common/national_focus/GDR_1953_Niekisch.txt:674` (copy-paste) GDR_The_Eurasian_Revolutionary_Line gives SOV an opinion boost toward SRT (Communist Turkey) instead of DDR.  
+- [x] `common/national_focus/GDR_1953_Niekisch.txt:674` (copy-paste) GDR_The_Eurasian_Revolutionary_Line gives SOV an opinion boost toward SRT (Communist Turkey) instead of DDR. **Fixed:** Direct the Soviet opinion reward toward East Germany.  
   Fix: `target = DDR`
 
 ## common/national_focus/GDR_1953_Reimann.txt
