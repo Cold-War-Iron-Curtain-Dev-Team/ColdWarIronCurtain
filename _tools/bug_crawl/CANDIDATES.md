@@ -161,8 +161,8 @@
 
 ## common/decisions/Ethiopia_60s.txt
 
-- [ ] `common/decisions/Ethiopia_60s.txt:103` (always-false) crown_asfaw_wossen is visible only with country flag negus_amha_selassie, which is never set anywhere.
-- [ ] `common/decisions/Ethiopia_60s.txt:205` (always-false) provide_famine_relief_1 is only visible with the famine idea but its available needs NOT has_idea famine, so it can never be taken.  
+- [x] `common/decisions/Ethiopia_60s.txt:103` (always-false) crown_asfaw_wossen is visible only with country flag negus_amha_selassie, which is never set anywhere. **Fixed:** Unlock the Asfaw Wossen coronation decision from his existing focus and set the coronation flag when the decision installs him.
+- [x] `common/decisions/Ethiopia_60s.txt:205` (always-false) provide_famine_relief_1 is only visible with the famine idea but its available needs NOT has_idea famine, so it can never be taken. **Fixed:** Allow prepared famine relief while the famine idea is active.  
   Fix: `Remove the NOT = { has_idea = famine } block from available.`
 
 ## common/decisions/First_Iraqi_Kurdish_War.txt
