@@ -1464,7 +1464,7 @@
 
 ## common/national_focus/KOR_Syngman_Rhee_1956.txt
 
-- [ ] `common/national_focus/KOR_Syngman_Rhee_1956.txt:73` (other) Focus adds undefined idea 'enlarged_police_force'.
+- [x] `common/national_focus/KOR_Syngman_Rhee_1956.txt:73` (other) Focus adds undefined idea 'enlarged_police_force'. **Fixed:** Awards the existing national spirit KOR_enlarged_police_force.
 
 ## common/national_focus/KPA_50s_Domestic.txt
 
