@@ -1365,7 +1365,7 @@
 
 ## common/national_focus/IRQ_Qasim.txt
 
-- [ ] `common/national_focus/IRQ_Qasim.txt:103` (copy-paste) IRQ_Nationalize_the_Iraq_Petroleum_Company removes ENG resource rights on state 291 twice, so some other state is likely missed.
+- [x] `common/national_focus/IRQ_Qasim.txt:103` (copy-paste) IRQ_Nationalize_the_Iraq_Petroleum_Company removes ENG resource rights on state 291 twice, so some other state is likely missed. **Fixed:** Revokes the existing Iraqi resource concessions once each, removing the duplicate state 291 operation.
 
 ## common/national_focus/ITALY_1950s.txt
 
