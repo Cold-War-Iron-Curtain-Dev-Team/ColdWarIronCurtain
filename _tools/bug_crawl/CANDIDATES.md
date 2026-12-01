@@ -2550,9 +2550,9 @@
 
 ## common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt
 
-- [ ] `common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt:570` (always-false) Credit-recovery bonus for tier-3 countries requires Credit_Rating to be 2 or 3 AND greater than 5 at the same time, so it can never fire.  
+- [x] `common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt:570` (always-false) Credit-recovery bonus for tier-3 countries requires Credit_Rating to be 2 or 3 AND greater than 5 at the same time, so it can never fire. **Fixed:** Removed the contradictory above-five credit threshold from the low-rated tier-three recovery branch.  
   Fix: `Remove the `check_variable = { Credit_Rating > 5 }` at lines 578-580 so low-rated tier-3 countries get the +1 progress.`
-- [ ] `common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt:1293` (copy-paste) Soviet oil-pricing interest discount checks global flag CWIC_oil_pricing_SOV, but the flag actually set is CWIC_oil_pricing_USSR, so the SOV discount never applies.  
+- [x] `common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt:1293` (copy-paste) Soviet oil-pricing interest discount checks global flag CWIC_oil_pricing_SOV, but the flag actually set is CWIC_oil_pricing_USSR, so the SOV discount never applies. **Fixed:** Used the Soviet oil pricing flag set by the capital-control decision.  
   Fix: `Change line 1293 to `limit = { has_global_flag = CWIC_oil_pricing_USSR }`.`
 
 ## common/scripted_effects/IC_scripted_effects.txt
