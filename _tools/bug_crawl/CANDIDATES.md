@@ -309,7 +309,7 @@
 
 ## common/decisions/PRC_GLF_decisions.txt
 
-- [ ] `common/decisions/PRC_GLF_decisions.txt:1439` (always-false) PRC_GLF_Train_the_Militia_decision is visible only with flag PRC_50s_People_s_Commune_Movement_flag, which is never set anywhere. **Deferred:** The militia decision has an empty outcome and would repeatedly charge political power if made visible. The intended reward is unspecified.  
+- [x] `common/decisions/PRC_GLF_decisions.txt:1439` (always-false) PRC_GLF_Train_the_Militia_decision is visible only with flag PRC_50s_People_s_Commune_Movement_flag, which is never set anywhere. **Fixed:** Unlock militia training after the People's Commune Movement focus and grant five army experience on completion. This also works in saves that already completed the focus.  
   Fix: `Add set_country_flag = PRC_50s_People_s_Commune_Movement_flag to the PRC_50s_People_s_Commune_Movement focus reward.`
 - [x] `common/decisions/PRC_GLF_decisions.txt:1879` (always-false) PRC_GLF_Return_to_the_Production_Team_System_decision is gated on a country flag that is never set (the name is a focus id), so the decision can never be visible. **Fixed:** Unlocked the one-time production team decision directly from its prerequisite focus, including for existing saves.  
   Fix: `Set the flag in the focus completion_reward, or use has_completed_focus = PRC_50s_Half_Wage_And_Half_Supply_System (and drop the clr_country_flag).`
