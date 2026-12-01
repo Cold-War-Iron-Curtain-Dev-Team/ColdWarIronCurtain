@@ -2844,9 +2844,9 @@
 
 ## common/scripted_effects/ic_senate_scripted_effects.txt
 
-- [ ] `common/scripted_effects/ic_senate_scripted_effects.txt:263` (copy-paste) The parliament_election_fptp meta_effect weights do not match their seat blocks, so several parties win seats weighted by another party's popularity.  
+- [x] `common/scripted_effects/ic_senate_scripted_effects.txt:263` (copy-paste) The parliament_election_fptp meta_effect weights do not match their seat blocks, so several parties win seats weighted by another party's popularity. **Fixed:** Weighted every FPTP seat outcome by the party that actually receives its seat.  
   Fix: `Set ADD_SEAT_3 = Social_Democratic_pop, ADD_SEAT_4 = democratic_pop, ADD_SEAT_8 = islamism_pop, ADD_SEAT_10 = neutrality_pop, ADD_SEAT_11 = nationalism_pop, ADD_SEAT_12 = fascism_pop.`
-- [ ] `common/scripted_effects/ic_senate_scripted_effects.txt:446` (other) set_parliament_graphics appends to parliament_array but nothing ever clears it, so seats from every earlier election pile up.  
+- [x] `common/scripted_effects/ic_senate_scripted_effects.txt:446` (other) set_parliament_graphics appends to parliament_array but nothing ever clears it, so seats from every earlier election pile up. **Fixed:** Rebuilt the parliament graphics seat array from empty after each election.  
   Fix: `Add `clear_array = parliament_array` before the for_each_loop at line 440.`
 
 ## common/scripted_effects/operation_strat_effects.txt
