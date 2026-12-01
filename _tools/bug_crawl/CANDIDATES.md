@@ -3019,7 +3019,7 @@
 
 ## common/scripted_triggers/NATO_scripted_triggers.txt
 
-- [ ] `common/scripted_triggers/NATO_scripted_triggers.txt:135` (scope) NATO_calculate_positive/negative_whip_cost read NATO_vote_intention from the whipper (ROOT) scope, but vote intention belongs to the whippee (cf. line 78 NATO_whippee:NATO_vote_intention).  
+- [x] `common/scripted_triggers/NATO_scripted_triggers.txt:135` (scope) NATO_calculate_positive/negative_whip_cost read NATO_vote_intention from the whipper (ROOT) scope, but vote intention belongs to the whippee (cf. line 78 NATO_whippee:NATO_vote_intention). **Fixed:** Calculate vote-whipping costs using the contacted member’s vote intention.  
   Fix: `Use NATO_whippee:NATO_vote_intention in lines 135, 138, 158, 161`
 
 ## common/scripted_triggers/PRC_system.txt
