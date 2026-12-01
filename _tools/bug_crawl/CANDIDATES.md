@@ -988,9 +988,9 @@
 
 ## common/national_focus/ADR.60s.txt
 
-- [ ] `common/national_focus/ADR.60s.txt:1186` (copy-paste) Allow_Private_Plots adds permanent idea PDG_Mixed_Economy but writes timed-idea tracking variables for a different token (Mixed_Economy).  
+- [x] `common/national_focus/ADR.60s.txt:1186` (copy-paste) Allow_Private_Plots adds permanent idea PDG_Mixed_Economy but writes timed-idea tracking variables for a different token (Mixed_Economy). **Fixed:** Keep Private Plots as a permanent idea and remove the stray timer for an unrelated spirit.  
   Fix: `Either add_timed_idea = { idea = PDG_Mixed_Economy days = 2250 } with @token:PDG_Mixed_Economy, or drop the two set_variable lines.`
-- [ ] `common/national_focus/ADR.60s.txt:3711` (copy-paste) ADR_60s_Allow_Deployment_of_R-12_Dvinas is gated on is_subject_of = var:Soviet_Agriculture_Export, a numeric food-export rate (e.g. 0.1), not a country.  
+- [x] `common/national_focus/ADR.60s.txt:3711` (copy-paste) ADR_60s_Allow_Deployment_of_R-12_Dvinas is gated on is_subject_of = var:Soviet_Agriculture_Export, a numeric food-export rate (e.g. 0.1), not a country. **Fixed:** Check Soviet subject status through the Soviet country tag in the Dvina deployment focus.  
   Fix: `is_subject_of = SOV`
 
 ## common/national_focus/ADR_50s.txt
