@@ -154,9 +154,9 @@
 
 ## common/decisions/Eritrean_War.txt
 
-- [ ] `common/decisions/Eritrean_War.txt:13` (always-false) The_End_of_the_ELF and The_Liberation_of_Eritrea activation require tag = ERI AND tag = ETH, so they can never activate.  
+- [x] `common/decisions/Eritrean_War.txt:13` (always-false) The_End_of_the_ELF and The_Liberation_of_Eritrea activation require tag = ERI AND tag = ETH, so they can never activate. **Fixed:** Run each Eritrean War countdown for the side that would lose, and apply the outcome when that mission times out.  
   Fix: `Use OR = { tag = ERI tag = ETH } (or the single owning tag).`
-- [ ] `common/decisions/Eritrean_War.txt:532` (copy-paste) ETH_External_Support timeout re-activates ERI_External_Support instead of itself, so the Ethiopian support loop stops after one cycle.  
+- [x] `common/decisions/Eritrean_War.txt:532` (copy-paste) ETH_External_Support timeout re-activates ERI_External_Support instead of itself, so the Ethiopian support loop stops after one cycle. **Fixed:** Re-arm the Ethiopian external support mission from its own timeout effect.  
   Fix: `activate_mission = ETH_External_Support.`
 
 ## common/decisions/Ethiopia_60s.txt
