@@ -3626,7 +3626,7 @@
 
 ## events/Romania.txt
 
-- [ ] `events/Romania.txt:128` (copy-paste) swfs.3.a transfers state 78 twice and never transfers 911, even though it cores 911 and renames it Basarabia de Nord.  
+- [x] `events/Romania.txt:128` (copy-paste) swfs.3.a transfers state 78 twice and never transfers 911, even though it cores 911 and renames it Basarabia de Nord. **Fixed:** Transfer northern Bessarabia to Romania before applying the existing core and naming effects.  
   Fix: `Change line 128 to ROM = { transfer_state = 911 }`
 
 ## events/Russia_1990s.txt
