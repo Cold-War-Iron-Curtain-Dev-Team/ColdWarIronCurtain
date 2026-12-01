@@ -3038,11 +3038,11 @@
 
 ## common/scripted_triggers/VIE_Triggers.txt
 
-- [ ] `common/scripted_triggers/VIE_Triggers.txt:20` (always-false) vietnam_sect_pseudo_decision_enabled first OR only admits list ids 100-599, so all Lien-Minh decisions (600-614, lines 252-362) can never be enabled.  
+- [x] `common/scripted_triggers/VIE_Triggers.txt:20` (always-false) vietnam_sect_pseudo_decision_enabled first OR only admits list ids 100-599, so all Lien-Minh decisions (600-614, lines 252-362) can never be enabled. **Fixed:** Admit the Lien-Minh decision ID range to the shared gate until the faction is crushed or integrated.  
   Fix: `Add AND = { check_variable = { vietnam_factionalism_decisions_list^i > 599 } check_variable = { vietnam_factionalism_decisions_list^i < 700 } NOT = { OR = { has_country_flag = crushed_lien_minh has_country_flag = integrated_lien_minh } } } to the first OR`
-- [ ] `common/scripted_triggers/VIE_Triggers.txt:26` (always-true) NOT = { has_country_flag = crushed_X has_country_flag = integrated_X } is NOT of an AND; crushed and integrated are mutually exclusive, so the sect-gone exclusion never applies.  
+- [x] `common/scripted_triggers/VIE_Triggers.txt:26` (always-true) NOT = { has_country_flag = crushed_X has_country_flag = integrated_X } is NOT of an AND; crushed and integrated are mutually exclusive, so the sect-gone exclusion never applies. **Refuted:** The multi-entry NOT blocks already require both the crushed flag and the integrated flag to be absent.  
   Fix: `Wrap the flags in OR inside each NOT: NOT = { OR = { has_country_flag = crushed_X has_country_flag = integrated_X } }`
-- [ ] `common/scripted_triggers/VIE_Triggers.txt:1362` (copy-paste) VIE_Can_Send_Army_trigger display 36 requires divisions in state 841 (display 35's state) while checking state 1794.  
+- [x] `common/scripted_triggers/VIE_Triggers.txt:1362` (copy-paste) VIE_Can_Send_Army_trigger display 36 requires divisions in state 841 (display 35's state) while checking state 1794. **Fixed:** Check for divisions in the same state as the selected deployment target.  
   Fix: `state = 1794`
 
 ## common/scripted_triggers/cwic_mnc_triggers.txt
