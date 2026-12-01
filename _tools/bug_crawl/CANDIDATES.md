@@ -1422,9 +1422,9 @@
 
 ## common/national_focus/KOR_50s_Economy.txt
 
-- [ ] `common/national_focus/KOR_50s_Economy.txt:189` (typo) add_ideas references undefined idea korean_stock_market; the defined idea is KOR_korean_stock_market.  
+- [x] `common/national_focus/KOR_50s_Economy.txt:189` (typo) add_ideas references undefined idea korean_stock_market; the defined idea is KOR_korean_stock_market. **Fixed:** Awards the existing Korean Stock Market national spirit.  
   Fix: `add_ideas = KOR_korean_stock_market`
-- [ ] `common/national_focus/KOR_50s_Economy.txt:282` (other) Focus reward adds idea expand_cultural_facilities which is not defined anywhere, so the focus does nothing.
+- [ ] `common/national_focus/KOR_50s_Economy.txt:282` (other) Focus reward adds idea expand_cultural_facilities which is not defined anywhere, so the focus does nothing. **Deferred:** The only effect refers to an undefined spirit, and the focus supplies no description or modifiers for the intended cultural-exchange reward.
 
 ## common/national_focus/KOR_50s_Korean_War.txt
 
