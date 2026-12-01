@@ -607,7 +607,7 @@
 
 ## common/ideas/SMK.txt
 
-- [ ] `common/ideas/SMK.txt:15` (typo) SMK_APRMS puts compliance_growth, ai_focus_aggressive_factor and ai_focus_naval_factor inside a targeted_modifier, where they are ignored.  
+- [x] `common/ideas/SMK.txt:15` (typo) SMK_APRMS puts compliance_growth, ai_focus_aggressive_factor and ai_focus_naval_factor inside a targeted_modifier, where they are ignored. **Fixed:** Apply compliance growth and the two AI priorities through the national spirit’s country modifier.  
   Fix: `Move compliance_growth / ai_focus_* into the modifier block`
 
 ## common/ideas/SWK_ideas.txt
