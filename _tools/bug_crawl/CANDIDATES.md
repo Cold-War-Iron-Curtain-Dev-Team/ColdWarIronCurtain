@@ -3487,7 +3487,7 @@
 
 ## events/Mongolia50s.txt
 
-- [ ] `events/Mongolia50s.txt:296` (scope) inner_mongol.10 is received by PRC, but option b fires inner_mongol.12 on PRC itself, so PRC (not MON) completes MON_Chinese_Rejection.  
+- [x] `events/Mongolia50s.txt:296` (scope) inner_mongol.10 is received by PRC, but option b fires inner_mongol.12 on PRC itself, so PRC (not MON) completes MON_Chinese_Rejection. **Fixed:** Notify Mongolia of China’s rejection so Mongolia completes the intended rejection focus.  
   Fix: `MON = { country_event = inner_mongol.12 }`
 
 ## events/Morocco.txt
