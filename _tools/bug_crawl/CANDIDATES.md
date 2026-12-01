@@ -1576,9 +1576,9 @@
 
 ## common/national_focus/PAK_70s_Shared.txt
 
-- [ ] `common/national_focus/PAK_70s_Shared.txt:192` (always-false) Simla_Agreement is never set as a country or global flag, so PAK_70s_Post_Simla_Agreement (and its Delhi/LOC/UN children) is never available, while Revamp_Kashmir_Office's NOT check at 1651 is always true.  
+- [x] `common/national_focus/PAK_70s_Shared.txt:192` (always-false) Simla_Agreement is never set as a country or global flag, so PAK_70s_Post_Simla_Agreement (and its Delhi/LOC/UN children) is never available, while Revamp_Kashmir_Office's NOT check at 1651 is always true. **Fixed:** Uses the global agreement set by the existing signing event to choose the correct Pakistani Kashmir branch.  
   Fix: `Set the flag where the Simla Agreement fires (e.g. set_global_flag = Simla_Agreement in the Bangladesh war outcome) and switch both checks to has_global_flag.`
-- [ ] `common/national_focus/PAK_70s_Shared.txt:618` (dead-end) PAK_70s_Iraqi_Embassy_Sting fires Baluchistan_Uprising.7, which is not defined anywhere in events/ (only in the FOR HOTFIX reference notes).
+- [x] `common/national_focus/PAK_70s_Shared.txt:618` (dead-end) PAK_70s_Iraqi_Embassy_Sting fires Baluchistan_Uprising.7, which is not defined anywhere in events/ (only in the FOR HOTFIX reference notes). **Fixed:** Calls the defined Iraqi Embassy Sting news event, including its existing Iraqi response.
 
 ## common/national_focus/PER_70s_oil_crisis.txt
 
