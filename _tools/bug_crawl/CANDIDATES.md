@@ -377,61 +377,61 @@
 
 ## common/decisions/US_HOUSE.txt
 
-- [ ] `common/decisions/US_HOUSE.txt:2632` (other) Food_Stamp_Act idea applied in complete_effect when the vote starts, so it is granted even if the bill fails.  
+- [x] `common/decisions/US_HOUSE.txt:2632` (other) Food_Stamp_Act idea applied in complete_effect when the vote starts, so it is granted even if the bill fails. **Fixed:** Grant the food stamp program only after the Food Stamp Act passes.  
   Fix: `Move add_ideas = food_stamp_program into the usa_last_bill_result = 1 branch`
-- [ ] `common/decisions/US_HOUSE.txt:2749` (other) Fair_Tax_Act tax_increase timed idea applied in complete_effect when the vote starts, so it is granted even if the bill fails.  
+- [x] `common/decisions/US_HOUSE.txt:2749` (other) Fair_Tax_Act tax_increase timed idea applied in complete_effect when the vote starts, so it is granted even if the bill fails. **Fixed:** Apply the Fair Tax Act's timed tax increase and record its duration only after passage.  
   Fix: `Move lines 2749-2751 into the success branch`
-- [ ] `common/decisions/US_HOUSE.txt:2790` (copy-paste) Coal_Act grants Drug_Efficacy_Amendment at vote start (copied from The_Drug_Efficacy_Amendment).  
+- [x] `common/decisions/US_HOUSE.txt:2790` (copy-paste) Coal_Act grants Drug_Efficacy_Amendment at vote start (copied from The_Drug_Efficacy_Amendment). **Fixed:** Remove the copied Drug Efficacy Amendment from the Coal Act.  
   Fix: `Remove line 2790`
-- [ ] `common/decisions/US_HOUSE.txt:2911` (copy-paste) Crime_Control_and_Safe_Streets_Act grants Drug_Efficacy_Amendment at vote start (copy-paste).  
+- [x] `common/decisions/US_HOUSE.txt:2911` (copy-paste) Crime_Control_and_Safe_Streets_Act grants Drug_Efficacy_Amendment at vote start (copy-paste). **Fixed:** Remove the copied Drug Efficacy Amendment from the Crime Control and Safe Streets Act.  
   Fix: `Remove line 2911`
-- [ ] `common/decisions/US_HOUSE.txt:4043` (other) Occupational_Safety_and_Health_Act adds safety_regulations at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4043` (other) Occupational_Safety_and_Health_Act adds safety_regulations at vote start and again on success. **Fixed:** Grant safety regulations only after the Occupational Safety and Health Act passes.  
   Fix: `Remove line 4043`
-- [ ] `common/decisions/US_HOUSE.txt:4084` (copy-paste) Consumer_Product_Safety_Act applies consumer-protection ideas at vote start and its success branch grants equal_pay_act/foreign power projection copied from another bill.  
+- [x] `common/decisions/US_HOUSE.txt:4084` (copy-paste) Consumer_Product_Safety_Act applies consumer-protection ideas at vote start and its success branch grants equal_pay_act/foreign power projection copied from another bill. **Fixed:** Enact or strengthen consumer protections on passage, with mutually exclusive upgrades and without the unrelated equal-pay and foreign-power rewards.  
   Fix: `Move lines 4084-4085 into the success branch and remove the equal_pay_act/foreign power lines`
-- [ ] `common/decisions/US_HOUSE.txt:4126` (other) Foreign_Assistance_Act adds foriegn_assistance_act at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4126` (other) Foreign_Assistance_Act adds foriegn_assistance_act at vote start and again on success. **Fixed:** Grant the foreign assistance spirit only after the Foreign Assistance Act passes.  
   Fix: `Remove line 4126`
-- [ ] `common/decisions/US_HOUSE.txt:4166` (other) Equal_Pay_Act adds equal_pay_act at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4166` (other) Equal_Pay_Act adds equal_pay_act at vote start and again on success. **Fixed:** Grant the Equal Pay Act spirit only after passage.  
   Fix: `Remove line 4166`
-- [ ] `common/decisions/US_HOUSE.txt:4204` (copy-paste) Public_Broadcasting_Act grants war_on_poverty (both at vote start and on success), copied from the War on Poverty bill.
-- [ ] `common/decisions/US_HOUSE.txt:4249` (other) Revenue_and_Expenditure_Control_Act adds war_taxes at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4204` (copy-paste) Public_Broadcasting_Act grants war_on_poverty (both at vote start and on success), copied from the War on Poverty bill. **Fixed:** Grant the existing public media spirit for the existing 2250-day duration on passage of the Public Broadcasting Act.
+- [x] `common/decisions/US_HOUSE.txt:4249` (other) Revenue_and_Expenditure_Control_Act adds war_taxes at vote start and again on success. **Fixed:** Apply war taxes and track their duration only after the Revenue and Expenditure Control Act passes.  
   Fix: `Remove lines 4249-4251`
-- [ ] `common/decisions/US_HOUSE.txt:4292` (other) Economic_Stabilization_Act adds economic_gradualism at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4292` (other) Economic_Stabilization_Act adds economic_gradualism at vote start and again on success. **Fixed:** Apply economic gradualism and track its duration only after the Economic Stabilization Act passes.  
   Fix: `Remove lines 4292-4294`
-- [ ] `common/decisions/US_HOUSE.txt:4352` (dead-end) Metric_Conversion_Act fires undefined event US_METRIC.1.  
+- [x] `common/decisions/US_HOUSE.txt:4352` (dead-end) Metric_Conversion_Act fires undefined event US_METRIC.1. **Fixed:** Remove the undefined Metric Conversion event call. The bill retains its spirit, political power and existing Congress notification.  
   Fix: `Define the event or remove the call`
-- [ ] `common/decisions/US_HOUSE.txt:7565` (other) add_ideas = State_Education_Autonomy_Act references an idea not defined anywhere, so the bill has no effect.  
+- [ ] `common/decisions/US_HOUSE.txt:7565` (other) add_ideas = State_Education_Autonomy_Act references an idea not defined anywhere, so the bill has no effect. **Deferred:** State Education Autonomy has no defined matching spirit or focus reward specifying its intended modifiers.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:8338` (other) add_ideas = Student_Freedom_of_Choice_Act references an idea not defined anywhere, so the bill has no effect.  
+- [ ] `common/decisions/US_HOUSE.txt:8338` (other) add_ideas = Student_Freedom_of_Choice_Act references an idea not defined anywhere, so the bill has no effect. **Deferred:** Student Freedom of Choice has no defined matching spirit or focus reward specifying its intended modifiers.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:8977` (other) add_ideas = Balanced_Budget_Amendment_Act references an idea not defined anywhere, so the bill has no effect.  
+- [x] `common/decisions/US_HOUSE.txt:8977` (other) add_ideas = Balanced_Budget_Amendment_Act references an idea not defined anywhere, so the bill has no effect. **Fixed:** Grant the existing balanced_budget_amendment spirit used by the US balanced-budget focus.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:9454` (other) add_ideas = Abolished_Agricultural_Subsidies references an idea not defined anywhere, so the bill has no effect.  
+- [x] `common/decisions/US_HOUSE.txt:9454` (other) add_ideas = Abolished_Agricultural_Subsidies references an idea not defined anywhere, so the bill has no effect. **Fixed:** Remove agricultural price controls on passage, as the existing Cut Farm Subsidies bill does.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:12616` (other) add_ideas = Universal_Childcare_Benefits_Act references an idea not defined anywhere, so the bill has no effect.  
+- [x] `common/decisions/US_HOUSE.txt:12616` (other) add_ideas = Universal_Childcare_Benefits_Act references an idea not defined anywhere, so the bill has no effect. **Fixed:** Grant the existing Universal Child Care spirit on passage of Universal Childcare Benefits.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:16202` (copy-paste) Enviromental_Protection_Act84_Vote tooltip promises Strengthened_EPA but the pass branch adds EPA_Expanded.  
+- [x] `common/decisions/US_HOUSE.txt:16202` (copy-paste) Enviromental_Protection_Act84_Vote tooltip promises Strengthened_EPA but the pass branch adds EPA_Expanded. **Fixed:** Align the 1984 Environmental Protection Act preview with its enacted EPA Expanded spirit and Congress summary.  
   Fix: `Make tooltip and effect use the same idea`
-- [ ] `common/decisions/US_HOUSE.txt:16246` (copy-paste) Enviromental_Protection_Act88_Vote has the same Strengthened_EPA (tooltip) vs EPA_Expanded (effect) mismatch.
-- [ ] `common/decisions/US_HOUSE.txt:17428` (copy-paste) Drug_Addiction_Treatment_Act_Vote tooltip shows decrease_war_on_drugs x2 but the pass branch runs increase_war_on_drugs x2 (opposite effect).  
+- [x] `common/decisions/US_HOUSE.txt:16246` (copy-paste) Enviromental_Protection_Act88_Vote has the same Strengthened_EPA (tooltip) vs EPA_Expanded (effect) mismatch. **Fixed:** Align the 1988 Environmental Protection Act preview with its enacted EPA Expanded spirit and Congress summary.
+- [x] `common/decisions/US_HOUSE.txt:17428` (copy-paste) Drug_Addiction_Treatment_Act_Vote tooltip shows decrease_war_on_drugs x2 but the pass branch runs increase_war_on_drugs x2 (opposite effect). **Fixed:** Make the Drug Addiction Treatment Act ease the war on drugs twice, matching the bill preview.  
   Fix: `Change hidden lines to decrease_war_on_drugs = yes`
-- [ ] `common/decisions/US_HOUSE.txt:18554` (copy-paste) Chaffee_Gephardt_Tax_Reform_Act_Vote tooltip shows increase_tax_rate x2 + decrease_corporate_tax_rate, but effect applies increase_tax_rate x1 + increase_corporate_tax_rate.
-- [ ] `common/decisions/US_HOUSE.txt:18882` (other) Phase 1 confirmed: undefined ideas added on bill pass in this range (Fostercare_and_Adoption_Reform_Act 18882/18891, Abolished_FEC 18927/18935, American_Manufacturing_Modernization_Act 19141/19149, Federal_Energy_Reorganization_Act 19673/19684, Alternative_Energy_Development_Fund_Act 20220/20231, Government_Guaranteed_Jobs_Program 21142/21154, Peace_Corps_Expansion_Act 21320/21328, Consumer_Protection_Act 21640); the bill's main effect silently does nothing.  
+- [x] `common/decisions/US_HOUSE.txt:18554` (copy-paste) Chaffee_Gephardt_Tax_Reform_Act_Vote tooltip shows increase_tax_rate x2 + decrease_corporate_tax_rate, but effect applies increase_tax_rate x1 + increase_corporate_tax_rate. **Fixed:** Make Chaffee–Gephardt tax reform raise the general tax rate twice and lower the corporate tax rate, matching the preview.
+- [ ] `common/decisions/US_HOUSE.txt:18882` (other) Phase 1 confirmed: undefined ideas added on bill pass in this range (Fostercare_and_Adoption_Reform_Act 18882/18891, Abolished_FEC 18927/18935, American_Manufacturing_Modernization_Act 19141/19149, Federal_Energy_Reorganization_Act 19673/19684, Alternative_Energy_Development_Fund_Act 20220/20231, Government_Guaranteed_Jobs_Program 21142/21154, Peace_Corps_Expansion_Act 21320/21328, Consumer_Protection_Act 21640); the bill's main effect silently does nothing. **Deferred:** Corrected Consumer Protection Act of 1984 under candidate 141. The other named spirits lack defined effects for their particular bills, and the manufacturing placeholder is empty.  
   Fix: `Define the ideas or point to existing ones`
-- [ ] `common/decisions/US_HOUSE.txt:19962` (copy-paste) National_Oil_Import_Authority_Act_Vote pass branch adds add_political_power = 30 twice while tooltip shows once.  
+- [x] `common/decisions/US_HOUSE.txt:19962` (copy-paste) National_Oil_Import_Authority_Act_Vote pass branch adds add_political_power = 30 twice while tooltip shows once. **Fixed:** Award political power once when the National Oil Import Authority Act passes.  
   Fix: `Remove duplicated add_political_power line`
-- [ ] `common/decisions/US_HOUSE.txt:20051` (copy-paste) Federal_Energy_Corporation_Act_Vote pass branch is copied from National_Oil_Import_Authority: double PP and hidden Clear_USA_Oil_Prices_Controls not in tooltip.  
+- [x] `common/decisions/US_HOUSE.txt:20051` (copy-paste) Federal_Energy_Corporation_Act_Vote pass branch is copied from National_Oil_Import_Authority: double PP and hidden Clear_USA_Oil_Prices_Controls not in tooltip. **Fixed:** Award political power once and remove the copied oil-price-control effect from the Federal Energy Corporation Act.  
   Fix: `Remove duplicate PP line and Clear_USA_Oil_Prices_Controls (or add to tooltip)`
-- [ ] `common/decisions/US_HOUSE.txt:20230` (copy-paste) Alternative_Energy_Development_Fund_Act_Vote pass branch adds step_towards_private alongside step_towards_planned; not in tooltip and contradicts the bill.  
+- [x] `common/decisions/US_HOUSE.txt:20230` (copy-paste) Alternative_Energy_Development_Fund_Act_Vote pass branch adds step_towards_private alongside step_towards_planned; not in tooltip and contradicts the bill. **Fixed:** Remove the unadvertised private-ownership shift from the Alternative Energy Development Fund Act.  
   Fix: `Remove step_towards_private = yes`
-- [ ] `common/decisions/US_HOUSE.txt:21640` (copy-paste) Consumer_Protection_Act84_Vote tooltip adds Consumer_Protection_Act_of_1984 and removes two ideas, but the effect adds undefined idea Consumer_Protection_Act and removes nothing.  
+- [x] `common/decisions/US_HOUSE.txt:21640` (copy-paste) Consumer_Protection_Act84_Vote tooltip adds Consumer_Protection_Act_of_1984 and removes two ideas, but the effect adds undefined idea Consumer_Protection_Act and removes nothing. **Fixed:** Grant the defined 1984 Consumer Protection Act spirit and remove both earlier consumer protection spirits on passage.  
   Fix: `Copy the tooltip effects into the hidden pass branch`
-- [ ] `common/decisions/US_HOUSE.txt:21767` (copy-paste) Energy_Modernization_Act_Vote tooltip adds Energy_Modernization_Act but effect adds Future_Energy_Research_Act.  
+- [x] `common/decisions/US_HOUSE.txt:21767` (copy-paste) Energy_Modernization_Act_Vote tooltip adds Energy_Modernization_Act but effect adds Future_Energy_Research_Act. **Fixed:** Grant Energy Modernization when its bill passes and identify it correctly in the Congress summary.  
   Fix: `Use add_ideas = Energy_Modernization_Act`
-- [ ] `common/decisions/US_HOUSE.txt:22524` (copy-paste) Civil_and_Voting_Rights_Restoration_and_Enforcement_Act_Vote applies focus_adjustment_USA +0.01 while tooltip says +0.005.
-- [ ] `common/decisions/US_HOUSE.txt:22673` (other) Civil_Rights_Act91_Vote tooltip promises usa_civil_rights_1991 idea and +30 PP but pass branch only runs decrease_later_day_racial_modifier.  
+- [x] `common/decisions/US_HOUSE.txt:22524` (copy-paste) Civil_and_Voting_Rights_Restoration_and_Enforcement_Act_Vote applies focus_adjustment_USA +0.01 while tooltip says +0.005. **Fixed:** Match the voting-rights restoration preview to the enacted national election adjustment of 0.01 and the existing political power reward.
+- [x] `common/decisions/US_HOUSE.txt:22673` (other) Civil_Rights_Act91_Vote tooltip promises usa_civil_rights_1991 idea and +30 PP but pass branch only runs decrease_later_day_racial_modifier. **Fixed:** Grant the Civil Rights Act of 1991 spirit and 30 political power on passage, matching the bill preview.  
   Fix: `Add add_ideas = usa_civil_rights_1991 and add_political_power = 30 to the pass branch`
-- [ ] `common/decisions/US_HOUSE.txt:23710` (dead-end) McCarran_Walter_Act_Override fires news events McCarran_Walter_Act.1/.2 which are not defined anywhere (Phase 1 confirmed).  
+- [x] `common/decisions/US_HOUSE.txt:23710` (dead-end) McCarran_Walter_Act_Override fires news events McCarran_Walter_Act.1/.2 which are not defined anywhere (Phase 1 confirmed). **Fixed:** Use defined Congress outcome notifications for the McCarran–Walter override vote.  
   Fix: `Define the events or remove the calls`
 
 ## common/decisions/VIE.txt
