@@ -66,7 +66,7 @@
 
 ## common/characters/YUG.txt
 
-- [ ] `common/characters/YUG.txt:306` (typo) Undefined country leader trait 'HOS_only_in_name'.
+- [x] `common/characters/YUG.txt:306` (typo) Undefined country leader trait 'HOS_only_in_name'. **Fixed:** Define Ivan Ribar’s localized ceremonial head-of-state trait without adding gameplay modifiers.
 
 ## common/decisions/Angola_Decisions.txt
 
