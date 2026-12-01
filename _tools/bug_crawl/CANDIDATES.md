@@ -2204,11 +2204,11 @@
 
 ## common/national_focus/VIE_50s_Diplo.txt
 
-- [ ] `common/national_focus/VIE_50s_Diplo.txt:1043` (other) VIE_Korea_Send_Advisory_Mission wraps its entire completion_reward in effect_tooltip, and nothing else fires an event, so completing the focus by hand applies no effects.  
+- [x] `common/national_focus/VIE_50s_Diplo.txt:1043` (other) VIE_Korea_Send_Advisory_Mission wraps its entire completion_reward in effect_tooltip, and nothing else fires an event, so completing the focus by hand applies no effects. **Fixed:** Apply the Korean advisory mission’s scripted equipment, experience, command power, and domestic influence rewards.  
   Fix: `Move the effects out of effect_tooltip, or fire an event (e.g. KOR = { country_event = ... }) that applies them.`
-- [ ] `common/national_focus/VIE_50s_Diplo.txt:1186` (always-false) VIE_Korean_Intervention is meant to open after a UN ceasefire or a southern victory, but it requires VIE_Congratulate_SK_Reunification, whose branch only shows on korean_war_south_victory, so it can never be taken after a ceasefire.  
+- [x] `common/national_focus/VIE_50s_Diplo.txt:1186` (always-false) VIE_Korean_Intervention is meant to open after a UN ceasefire or a southern victory, but it requires VIE_Congratulate_SK_Reunification, whose branch only shows on korean_war_south_victory, so it can never be taken after a ceasefire. **Fixed:** Open Korean intervention on a UN ceasefire or after Vietnam congratulates a victorious South Korea.  
   Fix: `Accept the ceasefire without the congratulation focus, e.g. OR = { has_completed_focus = VIE_Congratulate_SK_Reunification has_global_flag = KOREA_CEASEFIRE_UN }, or drop the KOREA_CEASEFIRE_UN alternatives.`
-- [ ] `common/national_focus/VIE_50s_Diplo.txt:1338` (dead-end) VIE_Recognize_Jeju_Republic and VIE_Recognize_Samoa_Republic are gated on global flags SK_Jeju and SK_Samoa, which nothing in the mod sets, so both foci are permanently hidden.
+- [ ] `common/national_focus/VIE_50s_Diplo.txt:1338` (dead-end) VIE_Recognize_Jeju_Republic and VIE_Recognize_Samoa_Republic are gated on global flags SK_Jeju and SK_Samoa, which nothing in the mod sets, so both foci are permanently hidden. **Deferred:** No event establishes either Jeju or Samoa government-in-exile flag or sets up the corresponding post-war republic. The alternate Korean outcomes need such a producer.
 
 ## common/national_focus/VIE_50s_Economy.txt
 
