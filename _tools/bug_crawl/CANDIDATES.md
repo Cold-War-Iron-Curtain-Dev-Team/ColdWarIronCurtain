@@ -186,15 +186,15 @@
 
 ## common/decisions/IC_Influence.txt
 
-- [ ] `common/decisions/IC_Influence.txt:2599` (copy-paste) FACTORY_Investment_Slot_2..10 build office_park instead of industrial_complex.  
+- [x] `common/decisions/IC_Influence.txt:2599` (copy-paste) FACTORY_Investment_Slot_2..10 build office_park instead of industrial_complex. **Fixed:** Build civilian factories in foreign factory investment slots 2–10.  
   Fix: `Change `type = office_park` to `type = industrial_complex` in FACTORY_Investment_Slot_2 through _10.`
-- [ ] `common/decisions/IC_Influence.txt:4376` (other) Renewable investment tech/qualifier ladder is inconsistent: tech III-VII branches use `= N` while tech II uses `< 2`, and tech VI is skipped.  
+- [x] `common/decisions/IC_Influence.txt:4376` (other) Renewable investment tech/qualifier ladder is inconsistent: tech III-VII branches use `= N` while tech II uses `< 2`, and tech VI is skipped. **Fixed:** Check renewable investment capacity against each technology’s unlocked building level. Renewables VI grants no additional level, and VII grants level six.  
   Fix: `Likely `< 3`, `< 4`, `< 5`, `< 6` (and check renewables_VI vs VII); confirm intent.`
-- [ ] `common/decisions/IC_Influence.txt:4423` (var-unset) Foreign investment slot flags (RENEWABLE/FOSSIL/OFFICE/FACTORY/ARMS/AIR/ANTI_AIR/DOCK/AGRI/SI/WI/INFRA_Investment_N) are checked and cleared but never set, so every investment always picks slot 1 and the 10-slot system collapses to one.  
+- [x] `common/decisions/IC_Influence.txt:4423` (var-unset) Foreign investment slot flags (RENEWABLE/FOSSIL/OFFICE/FACTORY/ARMS/AIR/ANTI_AIR/DOCK/AGRI/SI/WI/INFRA_Investment_N) are checked and cleared but never set, so every investment always picks slot 1 and the 10-slot system collapses to one. **Fixed:** Use active missions to track occupied slots across all 12 investment types so the decisions can find the next free slot and recognize active investments in existing saves.  
   Fix: `Add `set_country_flag = <TYPE>_Investment_N` next to each `activate_mission = <TYPE>_Investment_Slot_N` in all 12 Invest_in_* decisions (lines ~4419-5990).`
-- [ ] `common/decisions/IC_Influence.txt:5995` (dead-end) join_the_naval_treaty costs 100 PP but has no complete_effect, so it never adds the idea/flag that leave_the_naval_treaty checks.  
+- [x] `common/decisions/IC_Influence.txt:5995` (dead-end) join_the_naval_treaty costs 100 PP but has no complete_effect, so it never adds the idea/flag that leave_the_naval_treaty checks. **Fixed:** Grant both the naval treaty idea and the signatory flag when a country joins.  
   Fix: `Add `complete_effect = { add_ideas = pacific_naval_treaty_adherent set_country_flag = pacific_naval_treaty_adherent }`.`
-- [ ] `common/decisions/IC_Influence.txt:6125` (copy-paste) target_influencer_3 clamps influence_array_val^2 instead of ^3.  
+- [x] `common/decisions/IC_Influence.txt:6125` (copy-paste) target_influencer_3 clamps influence_array_val^2 instead of ^3. **Fixed:** Clamp the fourth influencer’s value after subtracting from it.  
   Fix: `Change `var = influence_array_val^2` to `var = influence_array_val^3` at line 6125.`
 
 ## common/decisions/IC_Insurgency_Decisions.txt
