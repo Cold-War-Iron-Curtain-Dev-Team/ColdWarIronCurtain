@@ -3936,9 +3936,9 @@
 
 ## events/aplwun.txt
 
-- [ ] `events/aplwun.txt:70` (other) aplwun.8 fires itself again after 1 day, so once started it repeats every day forever.  
+- [x] `events/aplwun.txt:70` (other) aplwun.8 fires itself again after 1 day, so once started it repeats every day forever. **Fixed:** Remove the recurring overnight self-call from the news event.  
   Fix: `Remove the self-fire, or add fire_only_once = yes.`
-- [ ] `events/aplwun.txt:910` (copy-paste) aplwun.2 option b makes VIN declare war on itself.
+- [x] `events/aplwun.txt:910` (copy-paste) aplwun.2 option b makes VIN declare war on itself. **Fixed:** Direct the North Vietnamese war at South Vietnam if the United States declines to intervene.
 
 ## events/build_building.txt
 
