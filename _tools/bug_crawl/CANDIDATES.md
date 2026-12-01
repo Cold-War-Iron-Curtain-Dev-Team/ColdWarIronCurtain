@@ -2106,7 +2106,7 @@
 
 ## common/national_focus/USA_Humphrey_1964.txt
 
-- [ ] `common/national_focus/USA_Humphrey_1964.txt:93` (typo) Flag case mismatch: Voting_Rights_Act_Vote set, voting_rights_act_vote checked.  
+- [x] `common/national_focus/USA_Humphrey_1964.txt:93` (typo) Flag case mismatch: Voting_Rights_Act_Vote set, voting_rights_act_vote checked. **Fixed:** Accept both focus-flag spellings for Voting Rights Act in the Congress queue and decision, including existing saves.  
   Fix: `Add `has_country_flag = Voting_Rights_Act_Vote` to the OR in queue line 65 and US_HOUSE.txt:3132.`
 
 ## common/national_focus/USA_Johnson_1964.txt
