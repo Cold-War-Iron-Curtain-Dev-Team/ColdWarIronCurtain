@@ -3898,9 +3898,9 @@
 
 ## events/_Decolonization.txt
 
-- [ ] `events/_Decolonization.txt:449` (scope) decolonization.3 calls set_autonomy on TOG from inside the TOG scope, so Togo tries to change its own autonomy and France never frees it.  
+- [x] `events/_Decolonization.txt:449` (scope) decolonization.3 calls set_autonomy on TOG from inside the TOG scope, so Togo tries to change its own autonomy and France never frees it. **Fixed:** Free Togo from the French event’s scope before applying Togo’s domestic setup.  
   Fix: `Move the set_autonomy block out of TOG = { } to the option level (ROOT = FRA).`
-- [ ] `events/_Decolonization.txt:2500` (scope) decolonization.43 gives state 1105 a core for PREV, which is the event country (ENG), not CMR.  
+- [x] `events/_Decolonization.txt:2500` (scope) decolonization.43 gives state 1105 a core for PREV, which is the event country (ENG), not CMR. **Fixed:** Add the receiving Cameroonian core to the transferred state instead of a British core.  
   Fix: `add_core_of = CMR`
 
 ## events/_Decolonization_Debug.txt
