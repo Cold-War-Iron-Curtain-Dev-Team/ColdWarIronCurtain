@@ -2608,7 +2608,7 @@
 
 ## common/scripted_effects/IncomeGenerator_ideas_and_flags.txt
 
-- [ ] `common/scripted_effects/IncomeGenerator_ideas_and_flags.txt:192` (typo) Efficiency caps put `else` inside the `if` body instead of after it, so the 0.2 cap branch never runs (six occurrences).  
+- [x] `common/scripted_effects/IncomeGenerator_ideas_and_flags.txt:192` (typo) Efficiency caps put `else` inside the `if` body instead of after it, so the 0.2 cap branch never runs (six occurrences). **Fixed:** Made all six spending-efficiency cap alternatives siblings of the primary checks.  
   Fix: `Move each `else = { ... }` block outside the closing brace of its preceding `if`.`
 
 ## common/scripted_effects/Indochina_Test_Effects.txt
