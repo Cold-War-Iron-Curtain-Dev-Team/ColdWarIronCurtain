@@ -2749,7 +2749,7 @@
 
 ## common/scripted_effects/Space_Equipment_Effects.txt
 
-- [ ] `common/scripted_effects/Space_Equipment_Effects.txt:230` (copy-paste) Solid Core Nuclear propulsion reuses propulsion_id 23, which Nuclear Pulse Sail already uses (line 222); id 22 is never used and Inertial Confinement Fusion Pulse jumps to 33.  
+- [x] `common/scripted_effects/Space_Equipment_Effects.txt:230` (copy-paste) Solid Core Nuclear propulsion reuses propulsion_id 23, which Nuclear Pulse Sail already uses (line 222); id 22 is never used and Inertial Confinement Fusion Pulse jumps to 33. **Fixed:** Assigned the unused option ID 22 to Solid Core propulsion and kept the existing pulse sail ID.  
   Fix: `line 216 propulsion_id = 22; line 222 propulsion_id = 23 (unchanged); renumber the nuclear-thermal block so it has no duplicates, or ICF = 22 and Pulse Sail = 23 with Solid Core given a free id such as 33`
 
 ## common/scripted_effects/UN_Scripted_Effects.txt
