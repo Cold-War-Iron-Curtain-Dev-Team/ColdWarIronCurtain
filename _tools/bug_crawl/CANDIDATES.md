@@ -2063,7 +2063,7 @@
 
 ## common/national_focus/USA_Dole_1988.txt
 
-- [ ] `common/national_focus/USA_Dole_1988.txt:198` (dead-end) Focus fires undefined event SDI88.0 (WIP-gated).
+- [ ] `common/national_focus/USA_Dole_1988.txt:198` (dead-end) Focus fires undefined event SDI88.0 (WIP-gated). **Deferred:** The WIP Strategic Defense Initiative focus only calls SDI88.0, which has no defined event or gameplay outcome.
 
 ## common/national_focus/USA_Du_Pont_1988.txt
 
