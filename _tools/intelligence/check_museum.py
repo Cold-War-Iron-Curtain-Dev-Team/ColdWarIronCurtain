@@ -48,7 +48,7 @@ MUSEUM_STATION_GFX = MOD / 'interface/music_station_cwic_museum.gfx'
 MUSEUM_STATION_ART = MOD / 'gfx/interface/topbar/musicplayer/cwic_museum_radio_album_art.png'
 
 EXPECTED_EXHIBITS = [
-    1, 2, 3, 4, 5, 6,
+    1, 2, 3, 4, 5, 6, 7,
     10, 11, 12, 13, 14, 15, 16, 17,
     20, 21, 22, 23, 24,
     30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
@@ -57,7 +57,7 @@ EXPECTED_EXHIBITS = [
     60, 61, 62, 63, 64, 65, 66, 67, 70, 71, 72, 73,
     80,
 ]
-EXPECTED_NEWS = [103, 104, 111, 114, 115, 117, 124, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 160, 161, 162, 163, 164, 165, 166, 167]
+EXPECTED_NEWS = [103, 104, 107, 111, 114, 115, 117, 124, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 160, 161, 162, 163, 164, 165, 166, 167]
 
 GAMEPLAY_EFFECT_KEYS = {
     'add_ideas', 'add_timed_idea', 'remove_ideas', 'swap_ideas',

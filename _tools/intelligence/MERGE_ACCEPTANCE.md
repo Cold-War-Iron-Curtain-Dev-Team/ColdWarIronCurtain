@@ -448,16 +448,85 @@ in every run described here.
   were restored after the last run and compared byte for byte; nothing was added to
   the saves folder.
 
+## Native evidence collected on December 1, 2026: the espionage runs (evening)
+
+HOI4 1.19.5.0, CWIC alone in the playset plus, from the second launch, a one-file overlay
+kept outside the repository with console-only events that write variables to `game.log`.
+Seven launches. The first ended before the menu when the graphics driver removed the
+device (`DXGI_ERROR_DRIVER_INTERNAL_ERROR`, nothing to do with the mod; the system
+reported one of its three display adapters in an error state), the third stopped when the
+session driving it was interrupted, and the other five were clean.
+
+- **Load (gate 1).** There are two bookmarks, 23 May 1949 and 1 January 1980; the 1960 and
+  1970 bookmarks this record named do not exist. Both were started as the United States on
+  the working tree of that evening (`db73b84c75`, the loop fix below, and the Google
+  exhibit another tool was adding to the museum). No line in `error.log` names MKUltra,
+  psychotronics, espionage, the case files, Gladio, the interplay or the museum on either.
+  One did on the way: the museum's text file had lost its byte-order mark with the Google
+  exhibit, the game refused it ("should be in utf-8-bom encoding"), and the mark was put
+  back.
+- **Black operations, seen working on the 1980 bookmark (gate 2, in part).** The window
+  opens with Shift+W and draws its agency, its three tabs and its operations sheet. Five
+  recruits were chosen one by one (each stamped ACTIVE, the header counting 1/5 to 5/5,
+  every name with a first name and a surname) and Create Group took 25 political power
+  and showed one unit at $2M a month. An operation's overview shows its target, risk,
+  duration, cost, the success, detection and casualty estimates, three phase pictures
+  with their texts and the reward; a squad has to be assigned before Commence does
+  anything. Ended through `cwic_esp_debug.1`, it produced the bulletin with its picture,
+  text and an after-action line for each of the five operatives, and the campaign status
+  moved on.
+- **Generic operations.** The country sheet (network status and strength,
+  counter-intelligence, insurgents, budget) and the one operation open without a network,
+  Establish Black Site, were seen against the Soviet Union; completing it set the network
+  to Active at 15% and offered Expand Intelligence Network and the Resistance Operations
+  box.
+- **Found by playing and fixed: every project row carried the first row's status.** With
+  one Tibet step running, every row was marked in progress; once it was done, every row
+  was stamped completed and none could be opened. The variables, written to the log,
+  read `1 1 1 1 1` and then `2 2 2 2 2`. Cause, isolated with test loops: **a
+  `for_each_loop` whose `index =` or `value =` name has an upper-case letter reads that
+  variable as 0 on every pass**; a lower-case name and the defaults `i` and `v` work.
+  Four loops had such names. Besides the row status, Operation Gladio never found which
+  member an outcome belonged to, the generic list's category boxes all acted on the first
+  box, and an operation restored from a save got its mission type back only if it was the
+  first row. All four now use `v` and `i`. Seen after the fix: `1 0 0 0 0` while the step runs and `2 0 0 0 0`
+  when it is done, the finished row stamped, the two steps it unlocks open and the rest
+  greyed; the Gladio lookup returning 6 for Italy, 14 for Turkey and 0 for Austria; the
+  Resistance Operations box adding its two operations. The test interpreters had
+  simulated a named index the way the documentation reads, so they passed throughout;
+  they now give `v` its default too, and `check_release_hygiene.py` (17 tests) refuses an
+  upper-case loop variable anywhere in the mod.
+- **Also seen:** the close-out refreshes the rows at once (the fix of that morning); the
+  Tibet project targets the People's Republic; the Fallout exhibit (`cwic_museum.13`)
+  opens as a newspaper and the game is audible for 4.2 s against 2.1 s for an event with
+  no cue.
+- **Log lines that are not ours to fix:** ten lines `Token USA_Operative_N is a dynamic
+  token, this can cause OOS` when a squad is created (a multiplayer warning about the
+  operative tokens), and `MLA_scripted_effects.txt:435` uses an upper-case name for a
+  loop's `break`, which was not tested.
+- **Not done in these runs:** replacing a recruit, three slots at once, Abort, the
+  missing-in-action queue, the Gladio coup itself, the Soviet projects, Cuba and
+  Operation Valuable, the MKUltra and psychotronics chains, and the career ties.
+- **Left as it was found:** the mod list (28 mods) and `settings.txt` were restored and
+  compared byte for byte, the autosave was never touched, and nothing was added to the
+  saves folder.
+
 ## Remaining native sign-off gates
 
-1. Launch HOI4 on the final `mkultra-dev` head (1949, 1960, 1970, 1980 bookmarks) and
-   verify `error.log` reports zero feature-owned parser, sprite, sound, or loc errors.
+1. Launch HOI4 on the final `mkultra-dev` head on both bookmarks (1949 and 1980; there
+   are no others) and verify `error.log` reports zero feature-owned parser, sprite,
+   sound, or loc errors. (Met on December 1 for the head of that evening; to be repeated
+   after `development-branch` is merged in.)
 2. In-game USA & SOV smoke tests: recruit/replace a 5-man squad (including `POL`),
    verify `$M`/`$B` costs, launch parallel Slots 1–3, abort a slot, verify MIA
    exchange/disavow event & decision queue, and inspect Black Ops tooltips and logos.
+   (December 1: recruiting, creating a squad, launching, the close-out, the bulletin and
+   the row marks were seen as the United States. Still open: replacement, a Polish
+   recruit, three slots, Abort, the MIA queue, tooltips, and everything as the USSR.)
 3. Verify Operation Gladio (`LUX` index 9, blackmail tokens, Coup `3518` on `ITA` and
    a non-`ITA` NATO target) and Stage 9a/9b project chains (`1`, `500`, `501`, `20000`,
-   `20050`) in the Black Ops panel.
+   `20050`) in the Black Ops panel. (December 1: the member lookup and the first Tibet
+   step were seen. Still open: the coup and the other chains.)
 4. Exercise MKUltra (case-file folder UI, 1970 MKNAOMI EO, Artichoke, Grill Flame) and
    WP/SOV Psychotronics (multi-country archive notices, Project X, Directorate stages).
 5. Console-test `event cwic_museum.52` and `event cwic_museum.152` to confirm the Windows 95

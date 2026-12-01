@@ -8,13 +8,13 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 215. Source entries: 501. Prose notes: 60. Marked as invention: 2.
+Events with a sources comment: 217. Source entries: 506. Prose notes: 60. Marked as invention: 2.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 81.
+Events with a sources comment: 83.
 
 - Advanced Micro Devices, Inc., Annual Report on Form 10-K405 for fiscal 1999, filed with the US Securities and Exchange Commission 21 March 2000, Items 1 and 2. https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-001494.txt
   - cited by: cwic_museum.6
@@ -46,6 +46,8 @@ Events with a sources comment: 81.
   - cited by: cwic_museum.103
 - As for cwic_museum.4.d: Hsu, IEEE Micro 1999 (11 May 1997 resignation, 3.5 to 2.5, RS/6000 SP with 480 chess chips, 200 million positions per second sustained, one refutation per bad move); AP via The Spokesman-Review, 5 May 1997 (Equitable Center in Manhattan, 700,000 dollars of a 1.1 million dollar purse, 200 million positions per second, game 1 and 2 results, 1996 Philadelphia match); IBM History "Deep Blue" (game results, 4 to 2 in 1996)
   - cited by: cwic_museum.104
+- As for cwic_museum.7.d: Brin and Page, WWW7 / Computer Networks and ISDN Systems 30 (April 1998, Stanford copy: BackRub predecessor, googol name, at least 24 million indexed pages, PageRank link-based ranking); Google Form S-1 (29 April 2004: incorporated in California in September 1998, Stanford PageRank origins); About Google "Our story" (August 1998 100,000 dollar check from Sun co-founder Andy Bechtolsheim, Menlo Park garage); Encyclopaedia Britannica "Google" (4 September 1998 incorporation date)
+  - cited by: cwic_museum.107
 - Associated Press, "Former Beatle George Harrison hospitalized after stabbing / Paul McCartney shocked by the attack", London, 30 December 1999, as printed in the Deseret News. https://www.deseret.com/1999/12/30/19483080/former-beatle-george-harrison-hospitalized-after-stabbing-br-paul-mccartney-shocked-by-the-attack
   - cited by: cwic_museum.24
 - Associated Press, London, 30 December 1999, as printed in the Deseret News. https://www.deseret.com/1999/12/30/19483080/former-beatle-george-harrison-hospitalized-after-stabbing-br-paul-mccartney-shocked-by-the-attack
@@ -146,6 +148,8 @@ Events with a sources comment: 81.
   - cited by: cwic_museum.117
 - Emily Yoshida, "Looking back at the game Myst on its 20th anniversary", Grantland, 24 September 2013. https://www.grantland.com/story/_/id/9713372/looking-back-game-myst-20th-anniversary
   - cited by: cwic_museum.17
+- Encyclopaedia Britannica, "Google". https://www.britannica.com/money/Google-Inc
+  - cited by: cwic_museum.7
 - Eric Chahi, Another World official site, "Genesis". https://www.anotherworld.fr/anotherworld_uk/page_genese.htm
   - cited by: cwic_museum.67
 - Eric Chahi, Another World official site, "Realisation". https://www.anotherworld.fr/anotherworld_uk/page_realisation.htm
@@ -222,6 +226,10 @@ Events with a sources comment: 81.
   - cited by: cwic_museum.21
 - Google Groups, comp.os.minix thread "What would you like to see most in minix?". https://groups.google.com/g/comp.os.minix/c/dlNtH7RRrGA
   - cited by: cwic_museum.64
+- Google Inc., Registration Statement on Form S-1, filed with the US Securities and Exchange Commission 29 April 2004. https://www.sec.gov/Archives/edgar/data/1288776/000119312504073639/ds1.htm
+  - cited by: cwic_museum.7
+- Google, "Our story: From the garage to the Googleplex", About Google. https://about.google/company-info/our-story/
+  - cited by: cwic_museum.7
 - Graham Kidd, editorial, CRASH, no. 28, May 1986, p. 7. http://www.crashonline.org.uk/28/editrl.htm
   - cited by: cwic_museum.61, cwic_museum.161
 - Gregg Williams, "The Apple Macintosh Computer", BYTE, February 1984, p. 30. https://archive.org/stream/byte-magazine-1984-02/1984_02_BYTE_09-02_Benchmarks_djvu.txt
@@ -496,6 +504,8 @@ Events with a sources comment: 81.
   - cited by: cwic_museum.145
 - See cwic_museum.46.d for Beta 1 in January 2001
   - cited by: cwic_museum.48
+- Sergey Brin and Lawrence Page, "The Anatomy of a Large-Scale Hypertextual Web Search Engine", Computer Networks and ISDN Systems, Vol. 30, Nos. 1-7, April 1998, pp. 107-117 (Seventh International World-Wide Web Conference, Brisbane), via Stanford University SNAP. https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf
+  - cited by: cwic_museum.7
 - Sheldon Leemon, Creative Computing, November 1985, p. 92. https://www.atarimagazines.com/creative/v11n11/92_More_on_Amiga_software_.php
   - cited by: cwic_museum.160
 - Sheldon Leemon, "More on Amiga software", Creative Computing, vol. 11 no. 11, November 1985, p. 92. https://www.atarimagazines.com/creative/v11n11/92_More_on_Amiga_software_.php

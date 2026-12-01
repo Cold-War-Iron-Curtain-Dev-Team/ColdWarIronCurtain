@@ -219,9 +219,11 @@ class ScriptState:
                             items.remove(item)
             elif key == 'for_each_loop':
                 data = dict((k, v) for k, _, v in value)
-                for index in range(len(self.arrays.get(data['array'], []))):
+                # the engine's defaults: the value is "v" and the index "i" unless named
+                for index, elem in enumerate(list(self.arrays.get(data['array'], []))):
                     self.variables[data.get('index', 'i')] = index
-                    self.execute([x for x in value if x[0] not in ('array', 'index')])
+                    self.variables[data.get('value', 'v')] = elem
+                    self.execute([x for x in value if x[0] not in ('array', 'index', 'value')])
             elif key.startswith('var:'):
                 self.execute(value)
             elif key in ('add_opinion_modifier', 'add_political_power', 'country_event'):

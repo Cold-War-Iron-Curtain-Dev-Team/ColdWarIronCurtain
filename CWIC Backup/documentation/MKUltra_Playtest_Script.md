@@ -19,7 +19,7 @@ run in the game unless that record says so.
 
 | Step | Expected |
 | --- | --- |
-| Start a new game on each bookmark in turn (1949, 1960, 1970, 1980) as the United States | Reaches the map paused. No hit in `error.log` for the words above |
+| Start a new game on each bookmark in turn (1949 and 1980; there are no others) as the United States | Reaches the map paused. No hit in `error.log` for the words above. (Seen on both on 1 December 2026) |
 | After `development-branch` has been merged in (see "Merging `development-branch`" in the acceptance record), do the row above again on the merged head | The same. The merge was rehearsed with the test suites only; the merged game has never been loaded |
 | Open the decisions screen | The MKUltra category, where the bookmark has it open, shows its picture, text and status bars |
 
@@ -134,6 +134,21 @@ The smoke tests of gates 2 and 3 in the acceptance record are unchanged: recruit
 replace a five-man squad, check costs, run three slots at once, abort one, work the
 missing-in-action queue, then Gladio and the project chains.
 
+How the window is driven (learned in the game on 1 December 2026): Shift+W opens Black
+Operations. Unit Builder: tick a candidate, Confirm Selection, five times, then Create
+Group. Special Projects lists the projects and Generic Operations; a project or a target
+country fills the Operations sheet; Details opens an operation; click the empty portrait
+to assign a squad (tick it, Confirm Selection) before Commence, which otherwise does
+nothing. `event cwic_esp_debug.5` gives the money and political power for all of it.
+
+Seen that day as the United States on the 1980 bookmark: recruiting, creating a squad,
+the Tibet panel, launching its first step, ending it with `cwic_esp_debug.1`, the
+bulletin and after-action report, and the row marks; against the Soviet Union the generic
+sheet, Establish Black Site and the Resistance Operations box. Row marks to look for: the
+running step alone says "In progress...", a finished step alone carries the completed
+stamp, and only steps whose prerequisite is done are lit. Before that day's fix every row
+copied the first one.
+
 Three things changed on 30 November 2026 and want a look:
 
 | Check | Expected |
@@ -205,6 +220,7 @@ host and let the day come (see below).
 | As | Console | Look for |
 | --- | --- | --- |
 | United States | `event cwic_museum.50`, `.51`, `.52`, `.53` | The four computer exhibits of section 5 |
+| United States | `event cwic_museum.7` then `.107` | Google incorporated in California (4 September 1998); PageRank spirit & tech bonuses |
 | United States | `event cwic_museum.11` then `.111` | DOOM. Text fits its window; the news text reads as an agency report |
 | United States | `event cwic_museum.17` | Myst: its cue plays once |
 | United States | `event cwic_museum.13` | Fallout: the first two lines of the opening narration play once, about three seconds (added 1 December 2026, not yet heard in the game) |

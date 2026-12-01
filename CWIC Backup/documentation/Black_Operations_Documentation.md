@@ -306,6 +306,11 @@ All four passed on the tree of 2026-11-30.
   BOM.
 - ASCII text: the mod's fonts lack en and em dashes, and many lack curly quotes and accented
   letters. The espionage text files hold none of them as of 1 December 2026.
+- Loops: in a `for_each_loop` use the engine's own `v` and `i`. A name given to `index =` or
+  `value =` that has an upper-case letter reads as 0 on every pass (shown in game on
+  1 December 2026 with logging test events; lower-case names work). Four loops here had
+  such names. If a helper needs a named variable, copy it: `set_temp_variable = { Name = v }`.
+  The release test `test_loop_variables_are_lower_case` holds this for the whole mod.
 - Inputs from outside the system: the operation calculation reads three things the MKUltra
   careers layer keeps for the United States, and nothing else from MKUltra.
   `CWIC_esp_people_tss` joins the success pool of mission type 7, `CWIC_esp_people_ci` joins
@@ -404,6 +409,10 @@ the espionage rule gates all four.
 - With no People's Republic, the Tibet project targeted Tibet itself. It now targets
   whoever holds Lhasa against Tibet, and offers nothing when Tibet holds it.
 - A finished project row kept its in-progress mark until the panel was reopened.
+- Found by playing, not by the audit: every project row showed the first row's status (all
+  in progress while one step ran, all completed once it was done), Operation Gladio never
+  found the member an outcome belonged to, and the category boxes of the generic list all
+  acted on the first box. One cause, four loops: see "Loops" under Conventions.
 - Rows that stayed launchable after a finale (Tibet 20006-20008, Valuable 20052, 20058,
   20059) and the two Gladio rows labelled one-time (3514, 3515) are gated.
 - Bulletin text: the 351 failure title showed a raw sprite name; two failure texts read

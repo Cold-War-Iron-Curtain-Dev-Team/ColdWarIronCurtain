@@ -206,10 +206,10 @@ class Game:
                 data = {k: v for k, _, v in value}
                 body = [x for x in value if x[0] not in ('array', 'index', 'value')]
                 items = self.arrays.get(self.strip(data['array']), [])
-                for index, elem in enumerate(items):
+                for index, elem in enumerate(list(items)):
+                    # the engine's defaults: the value is "v" and the index "i" unless named
                     self.vars[data.get('index', 'i')] = index
-                    if 'value' in data:
-                        self.vars[data['value']] = elem
+                    self.vars[data.get('value', 'v')] = elem
                     self.execute(body, scope)
             elif key in ('news_event', 'country_event'):
                 ev_id = value if isinstance(value, str) else {k: v for k, _, v in value}.get('id')

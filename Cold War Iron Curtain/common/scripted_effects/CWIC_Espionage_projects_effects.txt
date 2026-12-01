@@ -818,10 +818,13 @@ CWIC_espionage_refresh_operation_status = {
                 check_variable = { show_albania = 1 }
             }
         }
+        # The loop's own value "v" is used on purpose. With a named index
+        # (index = CWIC_esp_status_index, then ...id_token^CWIC_esp_status_index) every pass
+        # read the first row's token in game, so all rows took the first row's status
+        # (seen 1 December 2026: 1 1 1 1 1 while 20000 ran, 2 2 2 2 2 once it was done).
         for_each_loop = {
             array = local_possible_operations_id_token
-            index = CWIC_esp_status_index
-            set_temp_variable = { CWIC_esp_status_token = local_possible_operations_id_token^CWIC_esp_status_index }
+            set_temp_variable = { CWIC_esp_status_token = v }
             set_temp_variable = { CWIC_esp_status = 0 }
             if = {
                 limit = {
@@ -849,13 +852,14 @@ CWIC_espionage_refresh_operation_status = {
 # outcomes mutate ROOT's stay-behind or infiltration arrays.
 CWIC_espionage_resolve_gladio_index = {
     set_variable = { GLADIO_MEMBER_POSITION_HISTORY = -1 }
+    # The loop's own "v" and "i": named "CWIC_esp_gladio_tag" and "CWIC_esp_gladio_idx" they
+    # read as 0 on every pass (upper-case letters in a loop variable's name; shown in game
+    # on 1 December 2026), so the member was never found and the position stayed stale.
     for_each_loop = {
         array = GLADIO_MEMBER
-        index = CWIC_esp_gladio_idx
-        value = CWIC_esp_gladio_tag
         if = {
-            limit = { check_variable = { CWIC_esp_gladio_tag = history_target } }
-            set_variable = { GLADIO_MEMBER_POSITION_HISTORY = CWIC_esp_gladio_idx }
+            limit = { check_variable = { v = history_target } }
+            set_variable = { GLADIO_MEMBER_POSITION_HISTORY = i }
         }
     }
 }

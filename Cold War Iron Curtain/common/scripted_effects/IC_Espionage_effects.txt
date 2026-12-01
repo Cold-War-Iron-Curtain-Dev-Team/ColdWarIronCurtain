@@ -5926,12 +5926,15 @@ refresh_possible_generic_missions = {
 
 	# The toggle grid lists the categories this target unlocks; the enabled map
 	# is parallel to it, so dispatch on the stored id rather than the row.
+	# The loop's own "v" and "i" are used on purpose. A for_each_loop index or value given a
+	# name with an upper-case letter reads as 0 on every pass (shown in game, 1 December
+	# 2026), so with "index = CWIC_espionage_toggle_row" and "value = CWIC_espionage_toggle_id"
+	# every pass tested row 0 and handed id 0 to the helper.
 	for_each_loop = {
 		array = current_operations_potential_toggle
-		index = CWIC_espionage_toggle_row
-		value = CWIC_espionage_toggle_id
+		set_temp_variable = { CWIC_espionage_toggle_id = v }
 		if = {
-			limit = { check_variable = { current_operations_potential_toggle_enabled^CWIC_espionage_toggle_row = 1 } }
+			limit = { check_variable = { current_operations_potential_toggle_enabled^i = 1 } }
 			CWIC_espionage_add_generic_category = yes
 		}
 	}

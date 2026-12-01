@@ -553,6 +553,40 @@ class ReleaseHygieneTests(unittest.TestCase):
                 missing.append(m.group(1))
         self.assertEqual(missing, [], f'carrier air units with no size on submarine carriers ({sub_carriers[0]} and others have them): {missing}')
 
+    def test_loop_variables_are_lower_case(self):
+        # Shown in game on 1 December 2026 (HOI4 1.19.5): a for_each_loop whose "index =" or
+        # "value =" name has an upper-case letter reads that variable as 0 on every pass, while
+        # a lower-case name and the defaults i and v work. Four espionage loops had such
+        # names: every project row took the first row's status, the Gladio member was never
+        # found, and the generic category toggles all tested row 0.
+        head = re.compile(r'\bfor_each_loop\s*=\s*\{')
+        named = re.compile(r'\b(index|value)\s*=\s*([A-Za-z_][A-Za-z0-9_.:@^]*)')
+        bad = []
+        for folder in ('common', 'events'):
+            for path in sorted((MOD / folder).rglob('*.txt')):
+                text = path.read_text(encoding='utf-8-sig', errors='replace')
+                if 'for_each_loop' not in text:
+                    continue
+                clean = re.sub(r'#[^\n]*', lambda m: ' ' * len(m.group(0)), text)
+                for m in head.finditer(clean):
+                    depth, i, start, own = 1, m.end(), m.end(), []
+                    while i < len(clean) and depth:
+                        if clean[i] == '{':
+                            if depth == 1:
+                                own.append(clean[start:i])
+                            depth += 1
+                        elif clean[i] == '}':
+                            depth -= 1
+                            if depth == 1:
+                                start = i + 1
+                        i += 1
+                    own.append(clean[start:i - 1])
+                    for key, name in named.findall(' '.join(own)):
+                        if any(ch.isupper() for ch in name):
+                            line = clean.count('\n', 0, m.start()) + 1
+                            bad.append(f'{path.relative_to(MOD).as_posix()}:{line} {key} = {name}')
+        self.assertEqual(bad, [], 'for_each_loop names with an upper-case letter read as 0:\n' + '\n'.join(bad[:20]))
+
     def test_bibliography_matches_the_sources_comments(self):
         import sources_index
         text, totals = sources_index.build()

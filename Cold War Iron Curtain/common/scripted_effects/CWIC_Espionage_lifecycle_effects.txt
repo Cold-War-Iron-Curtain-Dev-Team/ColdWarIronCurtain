@@ -811,12 +811,13 @@ CWIC_espionage_reconcile_operation = {
             set_variable = { selected_operation_index_mission_type = 0 }
             set_variable = { selected_operation_base_cost = 0 }
             set_variable = { selected_operation_base_duration = slot_one_time_duration }
+            # The loop's own "v" and "i": a named index read as 0 on every pass in game
+            # (see CWIC_espionage_refresh_operation_status).
             for_each_loop = {
                 array = local_possible_operations_id_token
-                index = CWIC_espionage_catalog_index
                 if = {
-                    limit = { check_variable = { local_possible_operations_id_token^CWIC_espionage_catalog_index = slot_one_mission_token } }
-                    set_variable = { selected_operation_index_mission_type = local_possible_operations_operation_type^CWIC_espionage_catalog_index }
+                    limit = { check_variable = { v = slot_one_mission_token } }
+                    set_variable = { selected_operation_index_mission_type = local_possible_operations_operation_type^i }
                 }
             }
             if = {

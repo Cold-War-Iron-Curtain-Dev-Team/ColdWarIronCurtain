@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (57)
+## Freely licensed (58)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -21,6 +21,7 @@ the licence name to travel with the picture.
 | `cwic_news_m04_deep_blue_1997.png` | Garry Kasparov at the chessboard in 1985 | Rob Bogaerts / Anefo (Nationaal Archief, Fotocollectie Anefo) | CC0 | https://commons.wikimedia.org/wiki/File:KRO_schaaktweekamp_Timman_tegen_Kasparov_Garri_Kasparov,_Bestanddeelnr_933-5171.jpg |
 | `cwic_news_m05_geforce_256.png` | NVIDIA's GeForce 256 graphics card | Hyins | Public domain | https://commons.wikimedia.org/wiki/File:VisionTek_GeForce_256.jpg |
 | `cwic_news_m06_athlon_1ghz.png` | AMD's Athlon processor | Schwarzkaiser | Public domain | https://commons.wikimedia.org/wiki/File:Athlon_model_2.jpg |
+| `cwic_news_m07_google_1998.png` | One of Google's first production server racks | James Fry | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:GoogleRack_ComputerHistoryMuseum.jpg |
 | `cwic_news_m10_wrestlemania_iv.png` | Randy Savage in 1986 | Rob DiCaterino | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Randy_Savage_1986.jpg |
 | `cwic_news_m11_doom.png` | The two DOOM shareware floppy disks | Pelle Wessman from Malmö, Sweden (via Flickr) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Doom_Disks_(2954946319).jpg |
 | `cwic_news_m20_amstrad_cpc464.png` | The Amstrad CPC 464 with its monitor | Rama | CC BY-SA 2.0 fr | https://commons.wikimedia.org/wiki/File:Amstrad_CPC_464-IMG_4849.JPG |
