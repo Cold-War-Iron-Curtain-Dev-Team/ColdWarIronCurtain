@@ -3722,7 +3722,7 @@
 
 ## events/Turkey_new.txt
 
-- [ ] `events/Turkey_new.txt:109` (always-false) Option TUR_Elections.1.a requires flags TUR_lightened_secular_laws and TUR_electoral_reform that are never set anywhere, so the CHP-victory option can never be chosen.
+- [x] `events/Turkey_new.txt:109` (always-false) Option TUR_Elections.1.a requires flags TUR_lightened_secular_laws and TUR_electoral_reform that are never set anywhere, so the CHP-victory option can never be chosen. **Fixed:** Use the two choices available in the active 1950 election chain for CHP eligibility. The other flags belong to a focus tree in Need Finished.
 
 ## events/USA.txt
 
