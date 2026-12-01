@@ -3329,17 +3329,17 @@
 
 ## events/India.txt
 
-- [ ] `events/India.txt:1185` (copy-paste) Naxalbari.5 swaps Peasant_Unrest1 -> Peasant_Unrest, but the Naxalbari chain leaves the country holding Peasant_Unrest2, so the swap's remove fails and the de-escalation never happens.  
+- [x] `events/India.txt:1185` (copy-paste) Naxalbari.5 swaps Peasant_Unrest1 -> Peasant_Unrest, but the Naxalbari chain leaves the country holding Peasant_Unrest2, so the swap's remove fails and the de-escalation never happens. **Fixed:** Replace the actual level-two unrest idea during the Naxalbari de-escalation.  
   Fix: `remove_idea = Peasant_Unrest2 (or remove_idea = Peasant_Unrest2 add_idea = Peasant_Unrest1)`
-- [ ] `events/India.txt:1717` (typo) set_country_flag placed inside start_border_war is not a valid key there and is ignored, so Operation_Grand_Slam is never set by Pak_India_War_65.11.  
+- [x] `events/India.txt:1717` (typo) set_country_flag placed inside start_border_war is not a valid key there and is ignored, so Operation_Grand_Slam is never set by Pak_India_War_65.11. **Fixed:** Record Operation Grand Slam in the event option before starting the border war.  
   Fix: `Move set_country_flag = Operation_Grand_Slam out of the start_border_war block into the option body.`
-- [ ] `events/India.txt:3544` (always-false) CPI_FP.3 option a requires tag = PAK AND tag = PRC AND tag = USA (impossible), and option c (line 3562) requires tag = RAJ AND tag = SOV; those five countries get no valid option.  
+- [x] `events/India.txt:3544` (always-false) CPI_FP.3 option a requires tag = PAK AND tag = PRC AND tag = USA (impossible), and option c (line 3562) requires tag = RAJ AND tag = SOV; those five countries get no valid option. **Fixed:** Enable the separate news responses for all five intended governments by testing alternative tags.  
   Fix: `Wrap each tag list in OR = { ... }.`
-- [ ] `events/India.txt:4123` (copy-paste) Opinion modifiers that should point at India (RAJ) point at Bhutan (BHU) instead: NEP->BHU, SRL->BHU, USA->BHU, mirroring RAJ->X modifiers on the adjacent lines.  
+- [x] `events/India.txt:4123` (copy-paste) Opinion modifiers that should point at India (RAJ) point at Bhutan (BHU) instead: NEP->BHU, SRL->BHU, USA->BHU, mirroring RAJ->X modifiers on the adjacent lines. **Fixed:** Direct the affected Nepalese, Sri Lankan and American opinion changes at India, their counterpart in the event chains.  
   Fix: `Change target = BHU to target = RAJ at 4123, 4605, 4852, 4873, 4961.`
-- [ ] `events/India.txt:4170` (copy-paste) INDIA_COM_NEP.2/.3/.4 (the Nepal chain) act on Sri Lanka (SRL): opinion, influence, guarantee and docking. This looks copied from the CPI_71 Sri Lanka chain, while INDIA_COM_NEP.5 targets NEP.  
+- [x] `events/India.txt:4170` (copy-paste) INDIA_COM_NEP.2/.3/.4 (the Nepal chain) act on Sri Lanka (SRL): opinion, influence, guarantee and docking. This looks copied from the CPI_71 Sri Lanka chain, while INDIA_COM_NEP.5 targets NEP. **Fixed:** Apply the Nepal agreements to Nepal, dispatch its request for Chinese aid to China, and remove the unrelated Sri Lankan docking notifications to Britain.  
   Fix: `Replace SRL with NEP in INDIA_COM_NEP.2-.4 (the INDIA_COM_NEP.2 SRL opinion block likely should be NEP -> RAJ).`
-- [ ] `events/India.txt:4258` (copy-paste) INDIA_COM_NEP.4, the PRC-backing option, raises USA influence instead of PRC influence (copied from .3).  
+- [x] `events/India.txt:4258` (copy-paste) INDIA_COM_NEP.4, the PRC-backing option, raises USA influence instead of PRC influence (copied from .3). **Fixed:** Credit China with the influence from accepting Nepal’s request for Chinese backing.  
   Fix: `tag_index = PRC.id`
 
 ## events/India_1970s.txt
