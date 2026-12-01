@@ -124,9 +124,9 @@
 
 ## common/decisions/Cyprus_Emergency.txt
 
-- [ ] `common/decisions/Cyprus_Emergency.txt:103` (copy-paste) EOKA cleanup scopes state 163 (Osijek, Croatia) instead of a Cyprus state (183 Greek Cyprus); same in Liquidate_The_EOKA at line 178.  
+- [x] `common/decisions/Cyprus_Emergency.txt:103` (copy-paste) EOKA cleanup scopes state 163 (Osijek, Croatia) instead of a Cyprus state (183 Greek Cyprus); same in Liquidate_The_EOKA at line 178. **Fixed:** Move the EOKA event setup and both cleanup effects from Osijek to Greek Cyprus and resolve British withdrawal on mission timeout.  
   Fix: `Change 163 to 183 at lines 103 and 178.`
-- [ ] `common/decisions/Cyprus_Emergency.txt:128` (copy-paste) Liquidate_The_EOKA requires >4 divisions in Ukrainian states 89, 243, 73, 80, 91 (copied from a UPA decision) instead of Cyprus states.  
+- [x] `common/decisions/Cyprus_Emergency.txt:128` (copy-paste) Liquidate_The_EOKA requires >4 divisions in Ukrainian states 89, 243, 73, 80, 91 (copied from a UPA decision) instead of Cyprus states. **Fixed:** Use the three Cypriot states for the EOKA liquidation garrison requirements.  
   Fix: `Use Cyprus states 183, 912, 915 (as in The_EOKA).`
 
 ## common/decisions/DMC_Insurgency.txt
