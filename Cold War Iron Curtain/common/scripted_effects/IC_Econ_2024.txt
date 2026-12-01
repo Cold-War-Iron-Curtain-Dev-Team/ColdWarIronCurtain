@@ -653,20 +653,21 @@ increase_global_oil_insecurity = {
 
 calculate_state_hdi = {
 	#Life Expectancy (Preston fit, MODEL.md 2)
+	# Each term is stored so STATE_LIFE_EXPECTANCY_TOOLTIP can show the breakdown.
+	set_variable = { le_from_income = { value = cwic_state_gdp_pc multiply = 228 max = 1 log = 2.718281828 multiply = 5.1 add = -0.68 } }
+	set_variable = { le_from_literacy = { value = literate_educated multiply = 0.21 } }
+	set_variable = { le_from_year = { value = ROOT.cwic_year_offset multiply = 0.18 } }
+	set_variable = { le_from_healthcare = { value = ROOT.healthcare_level_value subtract = 10 multiply = 0.3 } }
 	set_variable = {
 		state_life_expectancy = {
-			value = cwic_state_gdp_pc
-			multiply = 228
-			max = 1
-			log = 2.718281828
-			multiply = 5.1
-			add = -0.68
-			add = { value = literate_educated multiply = 0.21 }
-			add = { value = ROOT.cwic_year_offset multiply = 0.18 }
-			add = { value = ROOT.healthcare_level_value subtract = 10 multiply = 0.3 }
+			value = le_from_income
+			add = le_from_literacy
+			add = le_from_year
+			add = le_from_healthcare
 		}
 	}
 	biome_life_expectancy_adjustment = yes
+	water_access_life_expectancy = yes
 	set_variable = { HDI_LEI = { value = state_life_expectancy subtract = 20 divide = 65 max = 0 min = 1 } }
 
 	#Education
@@ -790,6 +791,17 @@ biome_life_expectancy_adjustment = {
 	# Final application
 	add_to_variable = { state_life_expectancy = life_expectancy_biome_pollution_mod }
 
+}
+
+# Clean water access: water_infrastructure levels vs population.
+# Needed = 1 level per 2 million people (min 1, max 12 = building cap).
+# Full coverage = +6 years life expectancy (~+0.03 HDI). Bonus only, so 1950 calibration is unchanged.
+water_access_life_expectancy = {
+	set_variable = { water_levels_needed = { value = state_population_k divide = 2000 round = yes max = 1 min = 12 } }
+	set_variable = { water_levels_built = building_level@water_infrastructure }
+	set_variable = { water_coverage = { value = water_levels_built divide = water_levels_needed min = 1 } }
+	set_variable = { le_from_water = { value = water_coverage multiply = 6 } }
+	add_to_variable = { state_life_expectancy = le_from_water }
 }
 
 
