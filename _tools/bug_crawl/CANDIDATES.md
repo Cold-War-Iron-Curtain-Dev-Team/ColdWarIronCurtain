@@ -35,10 +35,10 @@
 
 ## common/characters/SIA.txt
 
-- [ ] `common/characters/SIA.txt:14` (typo) Undefined trait 'artillery_specialist'.
-- [ ] `common/characters/SIA.txt:35` (typo) Trait 'infantry_officer' split into two undefined tokens 'infantry officer'.  
+- [x] `common/characters/SIA.txt:14` (typo) Undefined trait 'artillery_specialist'. **Fixed:** Remove the undefined artillery_specialist token from the Thai commander, which has no existing unit-leader equivalent.
+- [x] `common/characters/SIA.txt:35` (typo) Trait 'infantry_officer' split into two undefined tokens 'infantry officer'. **Fixed:** Restore the infantry_officer trait on the Thai commander by using its single identifier.  
   Fix: `replace 'infantry officer' with 'infantry_officer'`
-- [ ] `common/characters/SIA.txt:157` (typo) Undefined trait 'reckless' (vanilla id is trait_reckless); also at line 234.  
+- [x] `common/characters/SIA.txt:157` (typo) Undefined trait 'reckless' (vanilla id is trait_reckless); also at line 234. **Fixed:** Use trait_reckless for the two Thai commanders who had the undefined reckless token.  
   Fix: `reckless -> trait_reckless (lines 157, 234)`
 
 ## common/characters/SLU.txt
