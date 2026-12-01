@@ -1675,7 +1675,7 @@
 
 ## common/national_focus/PRC_60s_Shared_Focuses.txt
 
-- [ ] `common/national_focus/PRC_60s_Shared_Focuses.txt:1827` (always-true) Zhenbao follow-up focuses (Settle_the_Issue, Escalate_to_Global_Conflict, Issue_a_Ceasefire) check has_war_with = PRC inside PRC's own tree, so the bypass never fires and NOT has_war_with = PRC is always true.  
+- [x] `common/national_focus/PRC_60s_Shared_Focuses.txt:1827` (always-true) Zhenbao follow-up focuses (Settle_the_Issue, Escalate_to_Global_Conflict, Issue_a_Ceasefire) check has_war_with = PRC inside PRC's own tree, so the bypass never fires and NOT has_war_with = PRC is always true. **Fixed:** All three border-crisis responses recognize a conflict with the Soviet Union.  
   Fix: `Replace has_war_with = PRC with has_war_with = SOV in the three focuses.`
 
 ## common/national_focus/PRC_70s.txt
