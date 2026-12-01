@@ -3350,7 +3350,7 @@
 
 ## events/Indochina_Flavor_Events.txt
 
-- [ ] `events/Indochina_Flavor_Events.txt:36` (always-true) North_Vietnam.1 option a uses OR of NOT tag = X, which is always true, so the listed countries see both options.  
+- [x] `events/Indochina_Flavor_Events.txt:36` (always-true) North_Vietnam.1 option a uses OR of NOT tag = X, which is always true, so the listed countries see both options. **Fixed:** Reserve the default Ho Chi Minh news response for countries outside the dedicated recipient list.  
   Fix: `Replace OR with AND (or NOT = { OR = { tag = USA ... } }).`
 
 ## events/Indochina_War_Rework.txt
