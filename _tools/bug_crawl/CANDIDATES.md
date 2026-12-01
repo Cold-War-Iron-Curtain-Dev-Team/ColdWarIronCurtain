@@ -2136,9 +2136,9 @@
 
 ## common/national_focus/USA_Nixon_1964.txt
 
-- [ ] `common/national_focus/USA_Nixon_1964.txt:178` (typo) Voting_Rights_Act_Vote flag case differs from the checked voting_rights_act_vote (same in Rockefeller_1964:178).  
+- [x] `common/national_focus/USA_Nixon_1964.txt:178` (typo) Voting_Rights_Act_Vote flag case differs from the checked voting_rights_act_vote (same in Rockefeller_1964:178). **Already fixed:** Candidate 686 adds both Voting Rights Act flag spellings to Congress, covering Nixon and Rockefeller.  
   Fix: `set_country_flag = voting_rights_act_vote`
-- [ ] `common/national_focus/USA_Nixon_1964.txt:410` (typo) Gun_Control_Act_Vote flag case differs from the checked Gun_Control_Act_vote (same in Rockefeller_1964:408).  
+- [x] `common/national_focus/USA_Nixon_1964.txt:410` (typo) Gun_Control_Act_Vote flag case differs from the checked Gun_Control_Act_vote (same in Rockefeller_1964:408). **Already fixed:** Candidate 687 adds both Gun Control Act flag spellings to Congress, covering Nixon and Rockefeller.  
   Fix: `set_country_flag = Gun_Control_Act_vote`
 
 ## common/national_focus/USA_Nixon_1968.txt
