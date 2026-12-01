@@ -824,7 +824,7 @@
 
 ## common/national_focus/50s_TUR.txt
 
-- [ ] `common/national_focus/50s_TUR.txt:1085` (copy-paste) TUR_Rebuild_Ottoman_Sites applies the same tourism boost to state 341 twice; second block likely meant another state.
+- [x] `common/national_focus/50s_TUR.txt:1085` (copy-paste) TUR_Rebuild_Ottoman_Sites applies the same tourism boost to state 341 twice; second block likely meant another state. **Fixed:** Apply the Ottoman sites tourism boost once to Istanbul.
 
 ## common/national_focus/50s_ZIM.txt
 
