@@ -2930,7 +2930,7 @@
 
 ## common/scripted_guis/CWIC_Insurgency.txt
 
-- [ ] `common/scripted_guis/CWIC_Insurgency.txt:104` (dead-end) Algeria start prompt goto_state branches check Oran_Operation/Constatine_Operation/Bouira_Operation, which are only cleared, never set anywhere.
+- [ ] `common/scripted_guis/CWIC_Insurgency.txt:104` (dead-end) Algeria start prompt goto_state branches check Oran_Operation/Constatine_Operation/Bouira_Operation, which are only cleared, never set anywhere. **Deferred:** The Algeria start prompt has no producer for algeria_check_alt or for any of its three operation flags. Its intended activation is missing.
 
 ## common/scripted_guis/CWIC_Russia.txt
 
