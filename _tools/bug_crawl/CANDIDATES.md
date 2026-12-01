@@ -3068,9 +3068,9 @@
 
 ## events/Arab-Israeli_War_1973.txt
 
-- [ ] `events/Arab-Israeli_War_1973.txt:847` (copy-paste) ISR_1973.15 checks controls_state = 758 (Steiermark, Austria) as 'Golan'; Golan is 759 everywhere else, so the event can never trigger.  
+- [x] `events/Arab-Israeli_War_1973.txt:847` (copy-paste) ISR_1973.15 checks controls_state = 758 (Steiermark, Austria) as 'Golan'; Golan is 759 everywhere else, so the event can never trigger. **Fixed:** Check Israeli control of the Golan instead of an unrelated Austrian state.  
   Fix: `controls_state = 759 #Golan`
-- [ ] `events/Arab-Israeli_War_1973.txt:1193` (copy-paste) SYR_1973.4 'Offer cease-fire to Israel' sends ISR_1973.14 (Israel defends Golan, a triggered/conditional event) instead of Syria's ceasefire offer ISR_1973.19.  
+- [x] `events/Arab-Israeli_War_1973.txt:1193` (copy-paste) SYR_1973.4 'Offer cease-fire to Israel' sends ISR_1973.14 (Israel defends Golan, a triggered/conditional event) instead of Syria's ceasefire offer ISR_1973.19. **Fixed:** Send Israel the Syrian ceasefire offer from the ceasefire option.  
   Fix: `ISR = { country_event = ISR_1973.19 }`
 
 ## events/Arab_League.txt
