@@ -662,7 +662,7 @@
 
 ## common/ideas/italy.txt
 
-- [ ] `common/ideas/italy.txt:344` (typo) Italcementi gives +500% state infrastructure build speed: 05 instead of 0.05.  
+- [x] `common/ideas/italy.txt:344` (typo) Italcementi gives +500% state infrastructure build speed: 05 instead of 0.05. **Fixed:** Match the Italcementi state infrastructure speed bonus to its other 5% bonuses.  
   Fix: `production_speed_state_infrastructure_factor = 0.05`
 
 ## common/ideas/penutbrittle.txt
