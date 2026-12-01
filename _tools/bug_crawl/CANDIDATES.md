@@ -3255,7 +3255,7 @@
 
 ## events/Ethiopia 70s.txt
 
-- [ ] `events/Ethiopia 70s.txt:90` (typo) add_corps_commander_role uses the character id 'ETH_Legesse_Asfaw.dds', with a file extension appended, so no character matches.  
+- [x] `events/Ethiopia 70s.txt:90` (typo) add_corps_commander_role uses the character id 'ETH_Legesse_Asfaw.dds', with a file extension appended, so no character matches. **Fixed:** Use the defined Legesse Asfaw character ID in both the commander appointment event and matching country history.  
   Fix: `Character = ETH_Legesse_Asfaw`
 
 ## events/Eurovision.txt
