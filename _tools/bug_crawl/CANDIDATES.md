@@ -2425,12 +2425,12 @@
 
 ## common/scripted_effects/Algerian_war_Scripted_Effects.txt
 
-- [ ] `common/scripted_effects/Algerian_war_Scripted_Effects.txt:59` (always-false) Oran_Operation and Constatine_Operation flags are checked (59, 67) but never set anywhere, so state_target_algeria is always 1587.
-- [ ] `common/scripted_effects/Algerian_war_Scripted_Effects.txt:123` (other) When ALE exists, FRA's casualties-inflicted value is overwritten by ALE's instead of combined, discarding FRA's contribution for the comparisons below.  
+- [ ] `common/scripted_effects/Algerian_war_Scripted_Effects.txt:59` (always-false) Oran_Operation and Constatine_Operation flags are checked (59, 67) but never set anywhere, so state_target_algeria is always 1587. **Deferred:** The Oran and Constantine flags appear only in checks and clears. No decision or event specifies when either regional operation should start.
+- [x] `common/scripted_effects/Algerian_war_Scripted_Effects.txt:123` (other) When ALE exists, FRA's casualties-inflicted value is overwritten by ALE's instead of combined, discarding FRA's contribution for the comparisons below. **Fixed:** Used the existing combined French and pied-noir casualty count for outcome comparisons, Algerian experience loss, and the display amount.  
   Fix: `add_to_variable instead of set_variable`
-- [ ] `common/scripted_effects/Algerian_war_Scripted_Effects.txt:147` (always-true) Clamp is inverted: deployed manpower is reset to 0 whenever it is still positive; same at 169 for FRA_deployed_manpower.  
+- [x] `common/scripted_effects/Algerian_war_Scripted_Effects.txt:147` (always-true) Clamp is inverted: deployed manpower is reset to 0 whenever it is still positive; same at 169 for FRA_deployed_manpower. **Fixed:** Clamped negative, rather than positive, Algerian and French deployed manpower to zero.  
   Fix: `Use `< 0` in both checks (lines 147 and 169).`
-- [ ] `common/scripted_effects/Algerian_war_Scripted_Effects.txt:220` (copy-paste) FRA manpower loss uses the raw casualty value instead of the x1000 display variable used in the first branch (164); same at 254.  
+- [x] `common/scripted_effects/Algerian_war_Scripted_Effects.txt:220` (copy-paste) FRA manpower loss uses the raw casualty value instead of the x1000 display variable used in the first branch (164); same at 254. **Fixed:** Subtracted Algerian casualties from French deployed manpower in display units consistently across outcomes.  
   Fix: `ALG.Algerian_Casualties_Algerian_Strength_Display`
 
 ## common/scripted_effects/American_Primary_Effects.txt
