@@ -3344,9 +3344,9 @@
 
 ## events/India_1970s.txt
 
-- [ ] `events/India_1970s.txt:391` (copy-paste) KashmirIND70.27, the negative outcome ('compliance decreases'), gives the same positive Kashmir_Calm idea as KashmirIND70.26, so the 50/50 random_list in .25 has no bad branch.  
+- [x] `events/India_1970s.txt:391` (copy-paste) KashmirIND70.27, the negative outcome ('compliance decreases'), gives the same positive Kashmir_Calm idea as KashmirIND70.26, so the 50/50 random_list in .25 has no bad branch. **Fixed:** Apply the existing negative compliance idea in the unrest result.  
   Fix: `Use a negative idea, e.g. idea = Small_Kashmiri_Protests`
-- [ ] `events/India_1970s.txt:486` (copy-paste) The Kashmir border wars in KashmirIND70.51 use on_cancel = Indochina_War.4, an unrelated hidden Indochina event.
+- [x] `events/India_1970s.txt:486` (copy-paste) The Kashmir border wars in KashmirIND70.51 use on_cancel = Indochina_War.4, an unrelated hidden Indochina event. **Fixed:** Remove the unrelated Indochina cancellation calls from the five Kashmir border engagements.
 
 ## events/Indochina_Flavor_Events.txt
 
