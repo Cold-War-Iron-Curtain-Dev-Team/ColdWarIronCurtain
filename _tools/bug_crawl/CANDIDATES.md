@@ -1107,7 +1107,7 @@
 
 ## common/national_focus/Cuba_50s.txt
 
-- [ ] `common/national_focus/Cuba_50s.txt:810` (copy-paste) CUB_50s_degrading_nationalism lists the same prerequisite twice; the second probably should be a sibling focus.
+- [x] `common/national_focus/Cuba_50s.txt:810` (copy-paste) CUB_50s_degrading_nationalism lists the same prerequisite twice; the second probably should be a sibling focus. **Fixed:** Remove the repeated Cuban police state prerequisite.
 
 ## common/national_focus/DOM_49.txt
 
