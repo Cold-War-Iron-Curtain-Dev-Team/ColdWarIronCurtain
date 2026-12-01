@@ -2460,11 +2460,11 @@
 
 ## common/scripted_effects/CWIC_Enviroment.txt
 
-- [ ] `common/scripted_effects/CWIC_Enviroment.txt:26` (copy-paste) renewables_IV is checked twice (-0.20 and -0.25), so renewables_II is probably missing. The same duplicate is in the startup version.  
+- [x] `common/scripted_effects/CWIC_Enviroment.txt:26` (copy-paste) renewables_IV is checked twice (-0.20 and -0.25), so renewables_II is probably missing. The same duplicate is in the startup version. **Fixed:** Gave Renewables II the missing pollution reduction in both calculations, using the neighboring reduction tier and preserving Renewables IV’s stronger bonus.  
   Fix: `Change the second renewables_IV (lines 26 and 377) to renewables_II.`
-- [ ] `common/scripted_effects/CWIC_Enviroment.txt:253` (always-false) Recovery campaign checks has_country_flag in state scope, and the flags global_enviro_treaty and green_funding_program are never set, so the 1.5x multipliers never apply.  
+- [ ] `common/scripted_effects/CWIC_Enviroment.txt:253` (always-false) Recovery campaign checks has_country_flag in state scope, and the flags global_enviro_treaty and green_funding_program are never set, so the 1.5x multipliers never apply. **Deferred:** The recovery effects check country flags from state scope, but neither flag has any producer. The environmental treaty and funding campaign rules are absent.  
   Fix: `Wrap the checks in owner = { has_country_flag = ... } and add the code that sets these flags, or remove the checks.`
-- [ ] `common/scripted_effects/CWIC_Enviroment.txt:381` (typo) clamp_variable is used on the temp variable tech_factor, so it acts on a different, permanent variable and the temp value is never clamped.  
+- [x] `common/scripted_effects/CWIC_Enviroment.txt:381` (typo) clamp_variable is used on the temp variable tech_factor, so it acts on a different, permanent variable and the temp value is never clamped. **Fixed:** Used temporary-variable effects for the state technology clamp and microstate land and water pollution divisors.  
   Fix: `Use clamp_temp_variable at line 381 and divide_temp_variable at lines 149 and 226.`
 
 ## common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt
