@@ -3387,16 +3387,16 @@
 
 ## events/JAP_Event.txt
 
-- [ ] `events/JAP_Event.txt:734` (var-unset) jap_yoshida.4 option a calls Add_JAP_Peace_Deal_Mission_support_JAP_var before setting the temp variable it reads, so it adds 0.  
+- [x] `events/JAP_Event.txt:734` (var-unset) jap_yoshida.4 option a calls Add_JAP_Peace_Deal_Mission_support_JAP_var before setting the temp variable it reads, so it adds 0. **Fixed:** Set the support increase before the peace-deal effect reads it.  
   Fix: `Move set_temp_variable above the Add_JAP_Peace_Deal_Mission_support_JAP_var call.`
-- [ ] `events/JAP_Event.txt:875` (copy-paste) jap_yoshida.8 option b shows a cabinet-approval decrease tooltip but runs JAP_cabinet_approval_increase_1.  
+- [x] `events/JAP_Event.txt:875` (copy-paste) jap_yoshida.8 option b shows a cabinet-approval decrease tooltip but runs JAP_cabinet_approval_increase_1. **Fixed:** Reduce cabinet approval in the option that promises a decrease.  
   Fix: `JAP_cabinet_approval_decrease_1 = yes`
-- [ ] `events/JAP_Event.txt:1143` (cancel-out) jap_yoshida.21 adds -7 to Ronoto_Seats then immediately sets it to 0, so the transfer of 7 seats to Jiyuto_H is not balanced.
-- [ ] `events/JAP_Event.txt:2432` (other) jap_hatoyama.1 runs JAP_Big_Event_Hatoyama_Effect twice via two identical if blocks.  
+- [x] `events/JAP_Event.txt:1143` (cancel-out) jap_yoshida.21 adds -7 to Ronoto_Seats then immediately sets it to 0, so the transfer of 7 seats to Jiyuto_H is not balanced. **Fixed:** Transfer up to seven existing Rono-to seats and retain any remainder instead of deleting it.
+- [x] `events/JAP_Event.txt:2432` (other) jap_hatoyama.1 runs JAP_Big_Event_Hatoyama_Effect twice via two identical if blocks. **Fixed:** Play Hatoyama’s accession effect once.  
   Fix: `Delete the second if block (lines 2432-2437).`
-- [ ] `events/JAP_Event.txt:2880` (always-false) Japan-Soviet chain events require tag = JAP AND tag = SOV, which can never both be true, so the chain (jap_hatoyama.32/.33/.35/.37, jap_treaty.6) never fires.  
+- [x] `events/JAP_Event.txt:2880` (always-false) Japan-Soviet chain events require tag = JAP AND tag = SOV, which can never both be true, so the chain (jap_hatoyama.32/.33/.35/.37, jap_treaty.6) never fires. **Fixed:** Allow either Japan or the Soviet Union to receive each of the five bilateral events.  
   Fix: `trigger = { OR = { tag = JAP tag = SOV } } in each of these events.`
-- [ ] `events/JAP_Event.txt:3516` (always-false) jap_kishi.12 is also sent to USA and has a USA option, but its trigger is tag = JAP, so the USA copy never fires; same for jap_kishi.38 sent to USA at line 4419.  
+- [x] `events/JAP_Event.txt:3516` (always-false) jap_kishi.12 is also sent to USA and has a USA option, but its trigger is tag = JAP, so the USA copy never fires; same for jap_kishi.38 sent to USA at line 4419. **Fixed:** Deliver both US–Japan treaty notices to both parties, including the existing American options.  
   Fix: `trigger = { OR = { tag = JAP tag = USA } } on jap_kishi.12 and jap_kishi.38.`
 
 ## events/KMT_China_Events.txt
