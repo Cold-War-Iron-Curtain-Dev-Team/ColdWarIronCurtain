@@ -2557,34 +2557,34 @@
 
 ## common/scripted_effects/IC_scripted_effects.txt
 
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:827` (copy-paste) Decree 745 OR lists SOV_Campaign_on_Strengthening_Labour_Discipline_Improved twice and omits _Improved_again, unlike the sibling block at 846-850.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:827` (copy-paste) Decree 745 OR lists SOV_Campaign_on_Strengthening_Labour_Discipline_Improved twice and omits _Improved_again, unlike the sibling block at 846-850. **Fixed:** Recognized the second upgraded labor-discipline idea when applying Decree 745.  
   Fix: `has_idea = SOV_Campaign_on_Strengthening_Labour_Discipline_Improved_again`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:851` (always-false) Decree_No_744 is checked (851, 869) but the SOV_Decree_No_744 decision (common/decisions/SOV.txt:2990) never sets it, unlike Decree_No_745, so both labour-discipline bonuses never apply.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:851` (always-false) Decree_No_744 is checked (851, 869) but the SOV_Decree_No_744 decision (common/decisions/SOV.txt:2990) never sets it, unlike Decree_No_745, so both labour-discipline bonuses never apply. **Fixed:** Set Decree 744’s completion flag so both existing labor-discipline checks can recognize it.  
   Fix: `Add complete_effect = { set_country_flag = Decree_No_744 } to SOV_Decree_No_744`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:1740` (copy-paste) 2002 Winter Olympics guard checks wintergames02 but winterolympics.14 sets wintergames52 (events/Winter_Olympics.txt:293), so the news event refires every pulse in the window.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:1740` (copy-paste) 2002 Winter Olympics guard checks wintergames02 but winterolympics.14 sets wintergames52 (events/Winter_Olympics.txt:293), so the news event refires every pulse in the window. **Fixed:** Set the 2002 Winter Olympics recurrence guard from its own news event.  
   Fix: `In events/Winter_Olympics.txt:293 use flag = wintergames02`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:2565` (copy-paste) Radiation manpower tier uses NOT < 5000 instead of NOT > 5000: states 2000k-5000k lose nothing and every state >=5000k takes the -20000 tier, making the 5000-10000 tier (2566) unreachable.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:2565` (copy-paste) Radiation manpower tier uses NOT < 5000 instead of NOT > 5000: states 2000k-5000k lose nothing and every state >=5000k takes the -20000 tier, making the 5000-10000 tier (2566) unreachable. **Fixed:** Restored the radiation manpower tier for 2,001–5,000 thousand residents, leaving higher tiers reachable.  
   Fix: `NOT = { state_population_k > 5000 }`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:4855` (scope) Austria skeleton events aus.1-aus.9 (4855-4917) have no original_tag/tag = AUS gate, so whichever country pulses first in each window gets the event; aus.1 (fire_only_once, no trigger) retires that country's leader and installs Alfons Gorbach.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:4855` (scope) Austria skeleton events aus.1-aus.9 (4855-4917) have no original_tag/tag = AUS gate, so whichever country pulses first in each window gets the event; aus.1 (fire_only_once, no trigger) retires that country's leader and installs Alfons Gorbach. **Fixed:** Restricted all nine Austria skeleton events to Austria’s own country pulse.  
   Fix: `Wrap 4855-4917 in if = { limit = { original_tag = AUS tag = AUS } ... }`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:5856` (always-true) NOT has_global_flag = truman_assasinated is always true; events/USA.txt:8549 sets it as a country flag (truman_assasination_attempt at 5855 is never set at all).  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:5856` (always-true) NOT has_global_flag = truman_assasinated is always true; events/USA.txt:8549 sets it as a country flag (truman_assasination_attempt at 5855 is never set at all). **Fixed:** Read Truman’s assassination marker from the United States’ country flag.  
   Fix: `NOT = { has_country_flag = truman_assasinated } (scope tag = USA)`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:7285` (dead-end) ISR Mapai leader chains (7258-7412) start from LavonLeadsMapai/EshkolLeadsMapai/GoldaLeadsMapai/SharettLeadsMapai which are never set anywhere in the mod, so no chain can start.
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:8270` (copy-paste) Stalin Notes window uses date > twice, so it has no upper bound and fires any time after 1952.3.30 while Stalin rules.  
+- [ ] `common/scripted_effects/IC_scripted_effects.txt:7285` (dead-end) ISR Mapai leader chains (7258-7412) start from LavonLeadsMapai/EshkolLeadsMapai/GoldaLeadsMapai/SharettLeadsMapai which are never set anywhere in the mod, so no chain can start. **Deferred:** The four Mapai flags have no active setter and are checked by different leader chains. Their assignment dates and required election or party outcomes are unspecified.
+- [x] `common/scripted_effects/IC_scripted_effects.txt:8270` (copy-paste) Stalin Notes window uses date > twice, so it has no upper bound and fires any time after 1952.3.30 while Stalin rules. **Fixed:** Restored the March 1952 upper bound of the Stalin Note offer.  
   Fix: `date < 1952.3.30`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:12833` (always-false) Congo name-change limits require original_tag = DOC AND original_tag = COG (and KAG at 12845) simultaneously, which is impossible, so congo_name_change.1/.2 never fire.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:12833` (always-false) Congo name-change limits require original_tag = DOC AND original_tag = COG (and KAG at 12845) simultaneously, which is impossible, so congo_name_change.1/.2 never fire. **Fixed:** Accepted the eligible Congo country tags as alternatives in both name-change events.  
   Fix: `Wrap tag checks in OR = { original_tag = DOC original_tag = COG } (plus KAG for .2)`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:13181` (copy-paste) Guard flag IRAN_REV_59 is checked but IRAN_REV_51 is set, so news_event Iranian_Revolution.59 fires every tick in the date window.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:13181` (copy-paste) Guard flag IRAN_REV_59 is checked but IRAN_REV_51 is set, so news_event Iranian_Revolution.59 fires every tick in the date window. **Fixed:** Recorded the Iranian Revolution.59 guard when firing that news event.  
   Fix: `set_country_flag = IRAN_REV_59`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:14848` (copy-paste) Pakistan election setup writes the Sindh values to state 444 (Balochistan) instead of 443, so Balochistan's block overwrites them and Sindh is never initialised; repeated at 14895, 14966 and 15012.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:14848` (copy-paste) Pakistan election setup writes the Sindh values to state 444 (Balochistan) instead of 443, so Balochistan's block overwrites them and Sindh is never initialised; repeated at 14895, 14966 and 15012. **Fixed:** Wrote Sindh election support to its own state in all four initialization paths.  
   Fix: `Use 443. in each '#443 #Sindh' block`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:15515` (copy-paste) Asian liberation revolt guards check XSM_Revolt/GXC_Revolt/YUN_Revolt but set XSM_revolt/GXC_revolt/YUN_revolt (15523, 15750, 15909); if flag names are case-sensitive each revolt re-spawns units and re-declares war every pulse.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:15515` (copy-paste) Asian liberation revolt guards check XSM_Revolt/GXC_Revolt/YUN_Revolt but set XSM_revolt/GXC_revolt/YUN_revolt (15523, 15750, 15909); if flag names are case-sensitive each revolt re-spawns units and re-declares war every pulse. **Fixed:** Matched the three Asian liberation revolt flags to the casing already used by their guards.  
   Fix: `Make the set flag match the checked flag (XSM_Revolt, GXC_Revolt, YUN_Revolt)`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:17568` (always-false) has_global_flag = no_joh / joh_for_pm (17568, 17577) but events/AustraliaSkeleton.txt:2327/2338 set them as country flags, so ASTElection.19/.20 never fire.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:17568` (always-false) has_global_flag = no_joh / joh_for_pm (17568, 17577) but events/AustraliaSkeleton.txt:2327/2338 set them as country flags, so ASTElection.19/.20 never fire. **Fixed:** Read both Joh election decision flags in Australia’s country scope.  
   Fix: `use has_country_flag (scope is tag = AST)`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:19270` (copy-paste) Verwoerd portrait guard checks SAF_Verwoerd_Portrait_60s but sets SAF__Portrait_60s, so the block reruns every pulse and clobbers the 70s portrait.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:19270` (copy-paste) Verwoerd portrait guard checks SAF_Verwoerd_Portrait_60s but sets SAF__Portrait_60s, so the block reruns every pulse and clobbers the 70s portrait. **Fixed:** Recorded the correct one-time flag after applying Verwoerd’s 1960s portrait.  
   Fix: `set_country_flag = SAF_Verwoerd_Portrait_60s`
-- [ ] `common/scripted_effects/IC_scripted_effects.txt:19499` (copy-paste) Malan 90s portrait uses date > 1980.1.1 (same as 80s), so the 90s portrait applies in 1980 immediately after the 80s one.  
+- [x] `common/scripted_effects/IC_scripted_effects.txt:19499` (copy-paste) Malan 90s portrait uses date > 1980.1.1 (same as 80s), so the 90s portrait applies in 1980 immediately after the 80s one. **Fixed:** Applied Malan’s 1990s portrait from 1990 rather than in the 1980s.  
   Fix: `date > 1990.1.1`
 
 ## common/scripted_effects/IMF_effects.txt
