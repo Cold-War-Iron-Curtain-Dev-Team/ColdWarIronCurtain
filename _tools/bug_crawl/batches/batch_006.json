@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 111,
+  "category": "other",
+  "summary": "Indonesia_War_3 charges 25 political power twice: once through `cost = 25` and again in complete_effect.",
+  "evidence": "`cost = 25` (line 94) plus `complete_effect = { ... add_political_power = -25 army_experience = -5 }`; custom_cost_text only describes the army XP cost.",
+  "suggested_fix": "Remove `add_political_power = -25` from complete_effect (or set cost = 0).",
+  "shard": "shard_059",
+  "id": "C0534"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 296,
+  "category": "typo",
+  "summary": "Indonesia_3/5/6 deduct -0.50 money for a 5-unit cost (10x), unlike siblings, which use -0.100 for 10 and -0.150 for 15.",
+  "evidence": "`set_temp_variable = { money_change_temp = -0.50 }` at lines 296, 429 and 491, with `check_variable = { var = currentMoney value = 5 ... }` and `custom_cost_text = decision_cost_money_5`.",
+  "suggested_fix": "Use `money_change_temp = -0.050` at lines 296, 429 and 491.",
+  "shard": "shard_059",
+  "id": "C0533"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 547,
+  "category": "always-false",
+  "summary": "darul_islam_0 cancel_trigger ANDs both conditions, so the mission only cancels when DAR has collapsed and di_tii is gone at the same time.",
+  "evidence": "`cancel_trigger = { DAR = { has_legitimacy < 1 } 844 = { NOT = { OR = { has_dynamic_modifier = { modifier = di_tii } ... } } } }` - with no OR, the timeout can still give 844 to a near-dead DAR, or keep running after di_tii is removed.",
+  "suggested_fix": "Wrap the two children in `OR = { ... }`.",
+  "shard": "shard_059",
+  "id": "C0537"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 632,
+  "category": "typo",
+  "summary": "Malformed number `0.0.5` in darul_islam_0 timeout else branch, so the stability gain is broken.",
+  "evidence": "`add_stability = 0.0.5`",
+  "suggested_fix": "`add_stability = 0.05`",
+  "shard": "shard_059",
+  "id": "C0535"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 753,
+  "category": "scope",
+  "summary": "darul_islam_2: the `else` sits inside the `if` body instead of after it, so the low-legitimacy branch (remove di_tii, set DAR_Fucked_in_Ass) never runs as an else.",
+  "evidence": "`if = { limit = { DAR = { has_legitimacy > 30 } } ... DAR = { set_country_flag = DAR_Fucked } else = { 844 = { ... remove_dynamic_modifier = { modifier = di_tii } } set_country_flag = DAR_Fucked_in_Ass } }` - the else is a child of the if block.",
+  "suggested_fix": "Close the `if` block before `else = {` (move one `}` from line 759 to before line 753).",
+  "shard": "shard_059",
+  "id": "C0536"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 982,
+  "category": "dead-end",
+  "summary": "Flags gating Indonesian content are never set anywhere: INO_Aceh_Rebellion (aceh_rebellion_0), INO_Army_Reform (Indonesia_Reform_Army, line 2539, which also has an empty remove_effect), INO_Soekarno_Decree (Indonesia_Politics_7, line 1521), and Liberal_Indonesia (Indonesia_Politics_2 visible, line 1322; its only setter at events/Indonesia.txt:624 is commented out).",
+  "evidence": "A mod-wide grep finds only has_country_flag checks for these four flags and no set_country_flag (except the commented `#set_country_flag = Liberal_Indonesia`).",
+  "suggested_fix": null,
+  "shard": "shard_059",
+  "id": "C0542"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 1165,
+  "category": "always-false",
+  "summary": "south_maluku_0: the `casualties_k > 25` branch is unreachable because `> 10` is checked first.",
+  "evidence": "`if = { limit = { casualties_k > 10 } ... indonesia.28 } else_if = { limit = { casualties_k > 25 } ... -0.50 stability ... indonesia.29 }`",
+  "suggested_fix": "Swap the order: check `casualties_k > 25` before `> 10`.",
+  "shard": "shard_059",
+  "id": "C0538"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 1662,
+  "category": "always-false",
+  "summary": "Indonesia_Politics_8: the Ali Sastroamidjojo + INO_Second_Sostroamidjojo_Cabinet branch (Kabinet Djuanda) is unreachable because the plain Ali branch at line 1620 matches first (and the flag is never set anyway).",
+  "evidence": "`else_if = { limit = { has_country_leader = { character = INO_Ali_Sastroamidjojo ruling_only = yes } } ...` precedes `else_if = { limit = { AND = { has_country_leader = { character = INO_Ali_Sastroamidjojo ... } has_country_flag = INO_Second_Sostroamidjojo_Cabinet } } ...`.",
+  "suggested_fix": "Move the AND branch above the plain Ali branch.",
+  "shard": "shard_059",
+  "id": "C0539"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 1862,
+  "category": "always-false",
+  "summary": "Indonesia_Politics_12 cancel_trigger ANDs approval > 0.70 with Natsir no longer leading, so the mission is not cancelled when Natsir leaves at low approval and still fires the Natsir event indonesia.8.",
+  "evidence": "`cancel_trigger = { custom_trigger_tooltip = { tooltip = INO_PM_TT_TRIGGER } check_variable = { INO_Approval_factor_var > 0.70 } NOT = { has_country_leader = { character = INO_Mohammad_Natsir ... } } }`; the custom_trigger_tooltip is also empty.",
+  "suggested_fix": "`cancel_trigger = { NOT = { has_country_leader = { character = INO_Mohammad_Natsir ruling_only = yes } } }` (approval > 0.70 already completes the mission through available).",
+  "shard": "shard_059",
+  "id": "C0541"
+ },
+ {
+  "file": "common/decisions/Indonesia.txt",
+  "line": 2230,
+  "category": "other",
+  "summary": "Indonesia_Politics_17 remove_effect and Indonesia_Politics_18 complete_effect (line 2295) set INO_Approval_factor_var_temp but never call Add_INO_Approval_factor_var, so the approval change does nothing.",
+  "evidence": "`set_temp_variable = { var = INO_Approval_factor_var_temp value = -0.10 } set_country_flag = INO_DPR_Raid ...` with no following `Add_INO_Approval_factor_var = yes`; the same happens at line 2295 (value = -0.05). Every other block calls the effect.",
+  "suggested_fix": "Add `Add_INO_Approval_factor_var = yes` after lines 2233 and 2298.",
+  "shard": "shard_059",
+  "id": "C0540"
+ },
+ {
+  "file": "common/decisions/JAP_decisions.txt",
+  "line": 910,
+  "category": "copy-paste",
+  "summary": "JAP_Reintegrate_MHI_Decision shows a 25 money cost and checks currentMoney > 25, but only takes 20.",
+  "evidence": "custom_effect_tooltip = JAP_25_minus_money_tt / set_temp_variable = { money_change_temp = -20 }",
+  "suggested_fix": "money_change_temp = -25",
+  "shard": "shard_060",
+  "id": "C0544"
+ },
+ {
+  "file": "common/decisions/JAP_decisions.txt",
+  "line": 1356,
+  "category": "dead-end",
+  "summary": "JAP_Encourage_Farmers_Buying_Machines_From_Shosha keeps its whole effect in remove_effect, but days_remove is commented out, so the effect never runs.",
+  "evidence": "#days_remove = 24 ... complete_effect = { } remove_effect = { ... Add_JAP_Agricultural_Development = yes }. Its available block also checks JAP_Infrastructure_Development (line 1346), which looks copied from the infrastructure decisions.",
+  "suggested_fix": "Uncomment days_remove = 24 (or move the effect into complete_effect).",
+  "shard": "shard_060",
+  "id": "C0545"
+ },
+ {
+  "file": "common/decisions/JAP_decisions.txt",
+  "line": 2258,
+  "category": "always-false",
+  "summary": "All four Maeo LDP post decisions need country flag LDP_Kishi_Retires, but nothing in the mod sets that flag, so these decisions can never be seen.",
+  "evidence": "has_country_flag = LDP_Kishi_Retires at lines 2258, 2641, 3021 and 3403. A grep of the whole mod finds no set_country_flag = LDP_Kishi_Retires, only these checks and the NOT checks at 2004/2379/2759/3141.",
+  "suggested_fix": "Set LDP_Kishi_Retires when Kishi retires (e.g. in the relevant jap_kishi event), or drop the requirement.",
+  "shard": "shard_060",
+  "id": "C0543"
+ },
+ {
+  "file": "common/decisions/JSD_Insurgency.txt",
+  "line": 57,
+  "category": "copy-paste",
+  "summary": "Crush_the_JSD sets ssnp_crushed (copied from SSNP_Insurgency) instead of JSD_crushed, so The_JSD mission is never cancelled and keeps re-activating.",
+  "evidence": "set_country_flag = ssnp_crushed, while The_JSD cancel_trigger/activation check has_country_flag = JSD_crushed (lines 240, 245).",
+  "suggested_fix": "set_country_flag = JSD_crushed",
+  "shard": "shard_060",
+  "id": "C0546"
+ },
+ {
+  "file": "common/decisions/JSD_Insurgency.txt",
+  "line": 270,
+  "category": "copy-paste",
+  "summary": "In The_JSD timeout all four random_list branches lower JSD_Strength, although two of them show the positive tooltips 1_ins_tt/2_ins_tt (the KLFA version adds +1/+2).",
+  "evidence": "25 = { add_to_variable = { JSD_Strength = -1 } custom_effect_tooltip = 1_ins_tt } 25 = { add_to_variable = { JSD_Strength = -2 } custom_effect_tooltip = 2_ins_tt }",
+  "suggested_fix": "Use JSD_Strength = 1 and = 2 in the first two branches.",
+  "shard": "shard_060",
+  "id": "C0547"
+ }
+]

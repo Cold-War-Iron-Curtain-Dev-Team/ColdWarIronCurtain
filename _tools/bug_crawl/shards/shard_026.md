@@ -1,0 +1,84 @@
+# shard_026
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/scripted_effects/USA_congress_bill_queue.txt` lines 1-545
+- `common/scripted_effects/USA_congress_gui_effects.txt` lines 1-47
+- `common/scripted_effects/USA_congress_vote_effects.txt` lines 1-106
+- `common/scripted_effects/USA_scripted_effects.txt` lines 1-213
+
+## Phase 1 findings touching these files
+
+- [country flags checked but never set] `Amend_the_Welfare_and_Pension_Plans_Disclosure_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:83`
+- [country flags checked but never set] `American_Values_Restoration_Act` checked at `common/scripted_effects/USA_congress_bill_queue.txt:357`
+- [country flags checked but never set] `American_Values_Restoration_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:540`
+- [country flags checked but never set] `Childcare_Funding_Act_Vote_TT` checked at `common/scripted_effects/USA_congress_bill_queue.txt:527`
+- [country flags checked but never set] `Childcare_Funding_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:527`
+- [country flags checked but never set] `Civil_Rights_Act_of_1964_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:63`, `common/scripted_effects/USA_congress_bill_queue.txt:65`
+- [country flags checked but never set] `Civil_Rights_Act_of_1968_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:66`
+- [country flags checked but never set] `Coal_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:68`
+- [country flags checked but never set] `Consumer_Product_Safety_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:100`
+- [country flags checked but never set] `Controlled_Substances_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:75`
+- [country flags checked but never set] `Crime_Control_and_Safe_Streets_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:71`
+- [country flags checked but never set] `Cuban_Adjustment_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:58`
+- [country flags checked but never set] `Defense_Modernization_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:532`
+- [country flags checked but never set] `Deficit_Reduction_Act_of_1984_Vote_` checked at `common/scripted_effects/USA_congress_bill_queue.txt:332`
+- [country flags checked but never set] `Department_of_Transport_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:81`
+- [country flags checked but never set] `Economic_Stabilization_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:105`
+- [country flags checked but never set] `Education_Corps_Authorization_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:529`
+- [country flags checked but never set] `Electoral_College_Abolition_Constitutional_Amendment_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:541`
+- [country flags checked but never set] `Elementary_and_Seconday_Education_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:92`
+- [country flags checked but never set] `Energy_Development_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:528`
+- [country flags checked but never set] `Equal_Employmeny_Opportunity_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:62`
+- [country flags checked but never set] `Equal_Pay_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:102`
+- [country flags checked but never set] `Fair_Tax_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:67`
+- [country flags checked but never set] `Federal_Transit_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:79`
+- [country flags checked but never set] `Financial_Institution_Deregulation_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:533`
+- [country flags checked but never set] `Food_Stamp_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:64`
+- [country flags checked but never set] `Food_for_Peace_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:82`
+- [country flags checked but never set] `Foreign_Assistance_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:101`
+- [country flags checked but never set] `Foriegn_Military_Sales_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:98`
+- [country flags checked but never set] `Freedom_of_Information_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:59`
+- [country flags checked but never set] `Gun_Control_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:97`
+- [country flags checked but never set] `Higher_Education_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:57`
+- [country flags checked but never set] `Higher_Education_Funding_Reform_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:526`
+- [country flags checked but never set] `Housing_and_Urban_Development_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:90`
+- [country flags checked but never set] `Immigration_and_Nationality_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:89`
+- [country flags checked but never set] `Late_Term_Abortion_Ban_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:530`
+- [country flags checked but never set] `Manpower_Development_and_Training_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:78`
+- [country flags checked but never set] `Medicare_For_All_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:87`
+- [country flags checked but never set] `Migration_and_Refugee_Assistance_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:91`
+- [country flags checked but never set] `National_Environmental_Policy_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:69`
+- [country flags checked but never set] `National_Historic_Preservation_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:55`
+- [country flags checked but never set] `National_Park_Foundation_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:60`
+- [country flags checked but never set] `Occupational_Safety_and_Health_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:99`
+- [country flags checked but never set] `Peace_Corp_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:77`
+- [country flags checked but never set] `Postal_Reorganization_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:76`
+- [country flags checked but never set] `Privitize_the_TVA_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:61`
+- [country flags checked but never set] `Privitzation_of_Social_Security_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:56`
+- [country flags checked but never set] `Public_Broadcasting_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:103`
+- [country flags checked but never set] `Public_Education_Service_Act_Vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:84`
+- [country flags checked but never set] `Public_Education_Service_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:84`
+- [country flags checked but never set] `Public_Health_Service_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:85`
+- [country flags checked but never set] `Public_Works_Investment_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:525`
+- [country flags checked but never set] `Public_Works_and_Economic_Development_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:93`
+- [country flags checked but never set] `Repeal_the_Selective_Service_Actt_Vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:531`
+- [country flags checked but never set] `Restoring_American_Free_Enterprise_Act` checked at `common/scripted_effects/USA_congress_bill_queue.txt:317`
+- [country flags checked but never set] `Restoring_American_Free_Enterprise_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:534`
+- [country flags checked but never set] `Restoring_American_Innovation_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:535`
+- [country flags checked but never set] `Revenue_Act_of_1964_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:96`
+- [country flags checked but never set] `Revenue_and_Expenditure_Control_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:104`
+- [country flags checked but never set] `Rural_Health_Services_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:73`
+- [country flags checked but never set] `Safeguarding_Social_Security_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:536`
+- [country flags checked but never set] `Skilled_Enlisted_Reserve_Military_Training_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:537`
+- [country flags checked but never set] `Slavery_and_Native_Reperations_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:538`
+- [country flags checked but never set] `Social_Security_Act_of_1964_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:86`
+- [country flags checked but never set] `Social_Security_Act_of_1965_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:94`
+- [country flags checked but never set] `Socialist_Workers_Party_Control_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:539`
+- [country flags checked but never set] `Speed_Limit_Freedom_Act_Vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:229`
+- [country flags checked but never set] `Tax_Reform_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:72`
+- [country flags checked but never set] `Title_IX_Amendment_of_the_Higher_Education_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:95`
+- [country flags checked but never set] `Tourism_Development_Incentive_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:524`
+- [country flags checked but never set] `Urban_Mass_Transit_Act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:80`
+- [country flags checked but never set] `voting_rights_act_vote` checked at `common/scripted_effects/USA_congress_bill_queue.txt:65`
+- [global flags set but never checked] `UNCOM_closed` set at `common/scripted_effects/USA_scripted_effects.txt:192`

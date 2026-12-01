@@ -1,0 +1,122 @@
+[
+ {
+  "file": "common/national_focus/USA_1980_Term_FP.txt",
+  "line": 141,
+  "category": "other",
+  "summary": "Bear Spares Program and Share Intelligence Reports (line 166) set the influence temp variables but never call change_influence_percentage, so they give no influence.",
+  "evidence": "set_temp_variable = { percent_change = 5 } ... { influence_target = IRQ.id } } with no change_influence_percentage = yes afterwards. Every other focus in the file follows these lines with that call.",
+  "suggested_fix": "Add change_influence_percentage = yes after line 143 and after line 168",
+  "shard": "shard_111",
+  "id": "C1119"
+ },
+ {
+  "file": "common/national_focus/USA_1980_Term_FP.txt",
+  "line": 1123,
+  "category": "copy-paste",
+  "summary": "Support Israeli UN Arms Sanctions gives the USA a large opinion increase toward Israel and +10 influence there, while Israel's opinion of the USA gets a large decrease. The signs contradict each other.",
+  "evidence": "add_opinion_modifier = { target = ISR modifier = large_increase }, percent_change = 10 on ISR, ISR = { add_opinion_modifier = { target = USA modifier = large_decrease } }",
+  "suggested_fix": null,
+  "shard": "shard_111",
+  "id": "C1124"
+ },
+ {
+  "file": "common/national_focus/USA_1980_Term_FP.txt",
+  "line": 1730,
+  "category": "copy-paste",
+  "summary": "Stick to Diplomatic and Propaganda Support fires USA_SOL_CRACKDOWN.3 as a country event. That id is the news event of the mutually exclusive Announce Sanctions on Poland (line 1703).",
+  "evidence": "Announce_Sanctions_on_Poland: news_event = USA_SOL_CRACKDOWN.3; Stick_to_Diplomatic...: country_event = USA_SOL_CRACKDOWN.3",
+  "suggested_fix": null,
+  "shard": "shard_111",
+  "id": "C1125"
+ },
+ {
+  "file": "common/national_focus/USA_1980_Term_FP.txt",
+  "line": 1755,
+  "category": "copy-paste",
+  "summary": "Ramp Up Aid for El Salvador sends the financing idea and weapons to CHI (Taiwan) instead of ELS.",
+  "evidence": "influence_target = ELS.id ... then CHI = { add_ideas = American_Financing ... add_equipment_to_stockpile ... }. This block is copied from Increase Taiwanese Support.",
+  "suggested_fix": "CHI = { -> ELS = {",
+  "shard": "shard_111",
+  "id": "C1120"
+ },
+ {
+  "file": "common/national_focus/USA_1980_Term_FP.txt",
+  "line": 2619,
+  "category": "copy-paste",
+  "summary": "The Grenada rescue outcomes have their domestic-support effects swapped: Mission Succeeds gives a major decrease and Mission Failure (line 2758) gives a major increase.",
+  "evidence": "USA_FP80_Mission_Suceeds: major_decrease_domestic_support = yes; USA_FP80_Mission_Failure: major_increase_domestic_support = yes",
+  "suggested_fix": "Swap the two effects",
+  "shard": "shard_111",
+  "id": "C1122"
+ },
+ {
+  "file": "common/national_focus/USA_1980_Term_FP.txt",
+  "line": 2924,
+  "category": "scope",
+  "summary": "A State Visit to Beijing gives the PRC an opinion modifier toward itself instead of toward the USA.",
+  "evidence": "PRC = { country_event = USA_PRC80.4 add_opinion_modifier = { target = PRC modifier = medium_increase } }",
+  "suggested_fix": "target = USA inside the PRC scope",
+  "shard": "shard_111",
+  "id": "C1121"
+ },
+ {
+  "file": "common/national_focus/USA_1980_Term_FP.txt",
+  "line": 4146,
+  "category": "always-false",
+  "summary": "The Fate of Grenada checks country flag Grenada_Mission_Succeeds, which nothing in the mod sets, so the success event Grenada_Rescue.5 can never fire.",
+  "evidence": "has_country_flag = Grenada_Mission_Succeeds. A grep finds it nowhere else. The outcome is the focus USA_FP80_Mission_Suceeds.",
+  "suggested_fix": "has_completed_focus = USA_FP80_Mission_Suceeds",
+  "shard": "shard_111",
+  "id": "C1123"
+ },
+ {
+  "file": "common/national_focus/USA_1984_Term_FP.txt",
+  "line": 19,
+  "category": "other",
+  "summary": "Push for Democratic Reforms has no prerequisite, so it can be taken from the start of the tree. Its siblings Cut Off Pinochet and Continue Uncompromising Support both require USA_FP84_Pinochets_Regime.",
+  "evidence": "shared_focus USA_FP84_Push_for_Democratic_Reforms has only mutually_exclusive, no prerequisite block. Siblings at 1792/1827 have prerequisite = { focus = USA_FP84_Pinochets_Regime }.",
+  "suggested_fix": "Add prerequisite = { focus = USA_FP84_Pinochets_Regime }",
+  "shard": "shard_111",
+  "id": "C1126"
+ },
+ {
+  "file": "common/national_focus/USA_1984_Term_FP.txt",
+  "line": 783,
+  "category": "copy-paste",
+  "summary": "Establish Relations with the PLO gives the USA a small opinion increase toward Israel while Israel's opinion of the USA decreases. The sign is likely copied from the Ignore branch.",
+  "evidence": "ISR = { add_opinion_modifier = { target = USA modifier = small_decrease } } add_opinion_modifier = { target = ISR modifier = small_increase }",
+  "suggested_fix": "modifier = small_decrease",
+  "shard": "shard_111",
+  "id": "C1129"
+ },
+ {
+  "file": "common/national_focus/USA_1984_Term_FP.txt",
+  "line": 1795,
+  "category": "other",
+  "summary": "Cut Off Pinochet and Continue Uncompromising Support are not mutually exclusive with each other, so both opposing choices can be taken.",
+  "evidence": "Cut_OfF_Pinochet mutually_exclusive only lists Push_for_Democratic_Reforms; Continue_Uncompromising_Support (1830) also lists only Push_for_Democratic_Reforms.",
+  "suggested_fix": "Add each to the other's mutually_exclusive block",
+  "shard": "shard_111",
+  "id": "C1127"
+ },
+ {
+  "file": "common/national_focus/USA_1984_Term_FP.txt",
+  "line": 4067,
+  "category": "scope",
+  "summary": "A Coalition of the Willing fires the Libya event and the news event inside every_country, so each coalition member triggers them again.",
+  "evidence": "every_country = { limit = { has_country_flag = Libya_Coalition_Yes ... } country_event = Toyota_War_USA.39 LBA = { country_event = Toyota_War_USA.40 } news_event = Toyota_War_USA.41 }",
+  "suggested_fix": "Move the LBA = {...} and news_event lines outside the every_country block",
+  "shard": "shard_111",
+  "id": "C1128"
+ },
+ {
+  "file": "common/national_focus/USA_1984_Term_FP.txt",
+  "line": 4180,
+  "category": "copy-paste",
+  "summary": "Launch an Intervention fires news_event Mobutu84.21, which is the DOC country event used by Hide Our Involvement (line 3229).",
+  "evidence": "Hide_Our_Involvement: DOC = { country_event = Mobutu84.21 }; Launch_an_Intervention: news_event = Mobutu84.21",
+  "suggested_fix": null,
+  "shard": "shard_111",
+  "id": "C1130"
+ }
+]

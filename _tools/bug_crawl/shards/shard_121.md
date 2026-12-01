@@ -1,0 +1,75 @@
+# shard_121
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/national_focus/WGR_Junta_Speidel.txt` lines 1-2427
+- `common/national_focus/WGR_Ollenhauer_53.txt` lines 1-2110
+- `common/national_focus/WGR_Ollenhauer_57.txt` lines 1-1089
+- `common/national_focus/WGR_Reimann_49.txt` lines 1-1631
+- `common/national_focus/WGR_Schumacher_49.txt` lines 1-2218
+- `common/national_focus/WGR_Starting_Tree.txt` lines 1-122
+- `common/national_focus/WPA_50s.txt` lines 1-121
+- `common/national_focus/YAN_50s_Victory.txt` lines 1-1491
+- `common/national_focus/YEM_50s.txt` lines 1-1948
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `YANSA_OPIUM.0` fired at `common/national_focus/YAN_50s_Victory.txt:38`
+- [Events fired but undefined] `YANSA_OPIUM.1` fired at `common/national_focus/YAN_50s_Victory.txt:115`
+- [Events fired but undefined] `YANSA_OPIUM.2` fired at `common/national_focus/YAN_50s_Victory.txt:131`
+- [Events fired but undefined] `YANSA_OPIUM.3` fired at `common/national_focus/YAN_50s_Victory.txt:153`
+- [Events fired but undefined] `YANSA_OPIUM.6` fired at `common/national_focus/YAN_50s_Victory.txt:358`
+- [Events fired but undefined] `YANSA_OPIUM.9` fired at `common/national_focus/YAN_50s_Victory.txt:1124`
+- [Events fired but undefined] `YANSAb.0` fired at `common/national_focus/YAN_50s_Victory.txt:54`
+- [Events fired but undefined] `YANSAb.1` fired at `common/national_focus/YAN_50s_Victory.txt:556`
+- [Events fired but undefined] `YANSAb.10` fired at `common/national_focus/YAN_50s_Victory.txt:976`
+- [Events fired but undefined] `YANSAb.11` fired at `common/national_focus/YAN_50s_Victory.txt:848`
+- [Events fired but undefined] `YANSAb.12` fired at `common/national_focus/YAN_50s_Victory.txt:997`
+- [Events fired but undefined] `YANSAb.13` fired at `common/national_focus/YAN_50s_Victory.txt:1147`
+- [Events fired but undefined] `YANSAb.14` fired at `common/national_focus/YAN_50s_Victory.txt:1149`
+- [Events fired but undefined] `YANSAb.15` fired at `common/national_focus/YAN_50s_Victory.txt:1152`
+- [Events fired but undefined] `YANSAb.16` fired at `common/national_focus/YAN_50s_Victory.txt:1472`
+- [Events fired but undefined] `YANSAb.17` fired at `common/national_focus/YAN_50s_Victory.txt:1474`, `common/national_focus/YAN_50s_Victory.txt:1477`
+- [Events fired but undefined] `YANSAb.18` fired at `common/national_focus/YAN_50s_Victory.txt:1479`
+- [Events fired but undefined] `YANSAb.19` fired at `common/national_focus/YAN_50s_Victory.txt:1300`
+- [Events fired but undefined] `YANSAb.2` fired at `common/national_focus/YAN_50s_Victory.txt:629`, `common/national_focus/YAN_50s_Victory.txt:1177`
+- [Events fired but undefined] `YANSAb.20` fired at `common/national_focus/YAN_50s_Victory.txt:1302`
+- [Events fired but undefined] `YANSAb.23` fired at `common/national_focus/YAN_50s_Victory.txt:1307`
+- [Events fired but undefined] `YANSAb.26` fired at `common/national_focus/YAN_50s_Victory.txt:1320`
+- [Events fired but undefined] `YANSAb.27` fired at `common/national_focus/YAN_50s_Victory.txt:1324`
+- [Events fired but undefined] `YANSAb.28` fired at `common/national_focus/YAN_50s_Victory.txt:1367`
+- [Events fired but undefined] `YANSAb.29` fired at `common/national_focus/YAN_50s_Victory.txt:1368`
+- [Events fired but undefined] `YANSAb.3` fired at `common/national_focus/YAN_50s_Victory.txt:1223`
+- [Events fired but undefined] `YANSAb.31` fired at `common/national_focus/YAN_50s_Victory.txt:75`
+- [Events fired but undefined] `YANSAb.32` fired at `common/national_focus/YAN_50s_Victory.txt:722`
+- [Events fired but undefined] `YANSAb.33` fired at `common/national_focus/YAN_50s_Victory.txt:1384`
+- [Events fired but undefined] `YANSAb.34` fired at `common/national_focus/YAN_50s_Victory.txt:743`, `common/national_focus/YAN_50s_Victory.txt:746`, `common/national_focus/YAN_50s_Victory.txt:749`
+- [Events fired but undefined] `YANSAb.37` fired at `common/national_focus/YAN_50s_Victory.txt:769`
+- [Events fired but undefined] `YANSAb.6` fired at `common/national_focus/YAN_50s_Victory.txt:1197`
+- [Events fired but undefined] `YANSAb.7` fired at `common/national_focus/YAN_50s_Victory.txt:789`, `common/national_focus/YAN_50s_Victory.txt:821`
+- [Events fired but undefined] `YANSAb.8` fired at `common/national_focus/YAN_50s_Victory.txt:823`
+- [Events fired but undefined] `YANSAb.9` fired at `common/national_focus/YAN_50s_Victory.txt:805`
+- [Events fired but undefined] `YANSAc.0` fired at `common/national_focus/YAN_50s_Victory.txt:80`
+- [Events fired but undefined] `YANSAc.1` fired at `common/national_focus/YAN_50s_Victory.txt:384`
+- [Events fired but undefined] `YANSAc.10` fired at `common/national_focus/YAN_50s_Victory.txt:873`
+- [Events fired but undefined] `YANSAc.11` fired at `common/national_focus/YAN_50s_Victory.txt:889`
+- [Events fired but undefined] `YANSAc.12` fired at `common/national_focus/YAN_50s_Victory.txt:1014`
+- [Events fired but undefined] `YANSAc.13` fired at `common/national_focus/YAN_50s_Victory.txt:906`
+- [Events fired but undefined] `YANSAc.14` fired at `common/national_focus/YAN_50s_Victory.txt:908`
+- [Events fired but undefined] `YANSAc.15` fired at `common/national_focus/YAN_50s_Victory.txt:910`
+- [Events fired but undefined] `YANSAc.16` fired at `common/national_focus/YAN_50s_Victory.txt:930`
+- [Events fired but undefined] `YANSAc.2` fired at `common/national_focus/YAN_50s_Victory.txt:413`
+- [Events fired but undefined] `YANSAc.3` fired at `common/national_focus/YAN_50s_Victory.txt:415`
+- [Events fired but undefined] `YANSAc.4` fired at `common/national_focus/YAN_50s_Victory.txt:437`
+- [Events fired but undefined] `YANSAc.5` fired at `common/national_focus/YAN_50s_Victory.txt:453`
+- [Events fired but undefined] `YANSAc.6` fired at `common/national_focus/YAN_50s_Victory.txt:473`
+- [Events fired but undefined] `YANSAc.7` fired at `common/national_focus/YAN_50s_Victory.txt:475`
+- [Events fired but undefined] `YANSAc.8` fired at `common/national_focus/YAN_50s_Victory.txt:477`
+- [Events fired but undefined] `YANSAc.9` fired at `common/national_focus/YAN_50s_Victory.txt:497`
+- [Events fired but undefined] `YANSAm.0` fired at `common/national_focus/YAN_50s_Victory.txt:25`
+- [Events fired but undefined] `YANSAm.1` fired at `common/national_focus/YAN_50s_Victory.txt:236`
+- [country flags checked but never set] `Sun_Du_Coup_Yes` checked at `common/national_focus/YAN_50s_Victory.txt:380`, `common/national_focus/YAN_50s_Victory.txt:869`
+- [country flags set but never checked] `Enable_Operation_National_Glory_Espionage` set at `common/national_focus/YAN_50s_Victory.txt:1062`
+- [country flags set but never checked] `Enable_Opium_Drug_Running_Special_Project` set at `common/national_focus/YAN_50s_Victory.txt:57`
+- [country flags set but never checked] `Unlock_Famine_Decisions` set at `common/national_focus/YAN_50s_Victory.txt:725`
+- [Idea references to undefined ideas] `Aggressive_Campaign` (add_ideas) at `common/national_focus/YAN_50s_Victory.txt:1341`

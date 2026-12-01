@@ -1,0 +1,187 @@
+# shard_049
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/SWF_Indochina_War_events.txt` lines 1-827
+- `events/SWK_events.txt` lines 1-704
+- `events/Saarland.txt` lines 1-43
+- `events/Saudi_Arabia.txt` lines 1-684
+- `events/Scripted_War_Events.txt` lines 1-61
+- `events/Senegal.txt` lines 1-164
+- `events/Seychelles.txt` lines 1-174
+- `events/Sino_Indian_War.txt` lines 1-1327
+- `events/Six_Day_War_Buildup.txt` lines 1-234
+- `events/Six_Days_War.txt` lines 1-1649
+- `events/South_Yemen.txt` lines 1-46
+- `events/SovietUnion_Focus_Events.txt` lines 1-2399
+- `events/SovietUnion_Historical_Events.txt` lines 1-1257
+- `events/SovietUnion_Stalin_Notes.txt` lines 1-6
+- `events/Spain.txt` lines 1-734
+- `events/Stalin_Events.txt` lines 1-719
+- `events/Stalin_Notes.txt` lines 1-2252
+- `events/Sudan.txt` lines 1-325
+- `events/Suez_rework.txt` lines 1-1144
+- `events/Summer_Olympics.txt` lines 1-362
+- `events/Suriname.txt` lines 1-379
+- `events/Swaziland.txt` lines 1-61
+- `events/Sweden_Events.txt` lines 1-865
+- `events/Switzerland.txt` lines 1-415
+- `events/Syria.txt` lines 1-903
+- `events/Syrian_Crisis_Events.txt` lines 1-152
+- `events/São Tomé and Príncipe.txt` lines 1-256
+- `events/THO_50s_events.txt` lines 1-42
+- `events/TIB_SIK_MEN_Events.txt` lines 1-1175
+- `events/Tanzania.txt` lines 1-342
+- `events/TestEvents.txt` lines 1-75
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `SWF_Indochina_War.0` (country_event) defined `events/SWF_Indochina_War_events.txt:12` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.1` (country_event) defined `events/SWF_Indochina_War_events.txt:29` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.10` (country_event) defined `events/SWF_Indochina_War_events.txt:689` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.11` (country_event) defined `events/SWF_Indochina_War_events.txt:370` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.12` (country_event) defined `events/SWF_Indochina_War_events.txt:383` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.13` (country_event) defined `events/SWF_Indochina_War_events.txt:396` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.15` (country_event) defined `events/SWF_Indochina_War_events.txt:536` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.16` (country_event) defined `events/SWF_Indochina_War_events.txt:583` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.2` (country_event) defined `events/SWF_Indochina_War_events.txt:78` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.3` (country_event) defined `events/SWF_Indochina_War_events.txt:156` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.4` (country_event) defined `events/SWF_Indochina_War_events.txt:169` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.6` (country_event) defined `events/SWF_Indochina_War_events.txt:280` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.7` (country_event) defined `events/SWF_Indochina_War_events.txt:650` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.8` (country_event) defined `events/SWF_Indochina_War_events.txt:663` — is_triggered_only
+- [Events defined but never fired] `SWF_Indochina_War.9` (country_event) defined `events/SWF_Indochina_War_events.txt:676` — is_triggered_only
+- [Events defined but never fired] `arabia.10` (country_event) defined `events/Saudi_Arabia.txt:424` — is_triggered_only
+- [Events defined but never fired] `arabia.11` (country_event) defined `events/Saudi_Arabia.txt:469` — is_triggered_only
+- [Events defined but never fired] `arabia.4` (news_event) defined `events/Saudi_Arabia.txt:294` — is_triggered_only
+- [Events defined but never fired] `arabia.6` (country_event) defined `events/Saudi_Arabia.txt:318` — is_triggered_only
+- [Events defined but never fired] `arabia.9` (country_event) defined `events/Saudi_Arabia.txt:400` — is_triggered_only
+- [Events defined but never fired] `grand_mosque_seizure.1` (country_event) defined `events/Saudi_Arabia.txt:610` — is_triggered_only
+- [Events defined but never fired] `TUR_SOV_WAR.1` (news_event) defined `events/Scripted_War_Events.txt:3` — is_triggered_only
+- [Events defined but never fired] `YUG_SOV_WAR.1` (news_event) defined `events/Scripted_War_Events.txt:32` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR.0` (country_event) defined `events/Sino_Indian_War.txt:7` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR.17` (country_event) defined `events/Sino_Indian_War.txt:379` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR.190` (country_event) defined `events/Sino_Indian_War.txt:391` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR.191` (country_event) defined `events/Sino_Indian_War.txt:400` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR.27` (news_event) defined `events/Sino_Indian_War.txt:759` — is_triggered_only
+- [Events defined but never fired] `Sino_Indian_War_Redux.151` (news_event) defined `events/Sino_Indian_War.txt:1146` — is_triggered_only
+- [country flags set but never checked] `Kashmir_Pak_Agreement_1962` set at `events/Sino_Indian_War.txt:1228`
+- [country flags set but never checked] `kashmir_front_not_open` set at `events/Sino_Indian_War.txt:315`, `events/Sino_Indian_War.txt:318`
+- [Events defined but never fired] `SYR_1967.1` (country_event) defined `events/Six_Day_War_Buildup.txt:26` — is_triggered_only
+- [Events defined but never fired] `SYR_1967.2` (country_event) defined `events/Six_Day_War_Buildup.txt:55` — is_triggered_only
+- [Events defined but never fired] `SYR_1967.3` (country_event) defined `events/Six_Day_War_Buildup.txt:92` — is_triggered_only
+- [Events defined but never fired] `SYR_1967.4` (country_event) defined `events/Six_Day_War_Buildup.txt:121` — is_triggered_only
+- [Events defined but never fired] `SYR_1967.5` (country_event) defined `events/Six_Day_War_Buildup.txt:150` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.11` (country_event) defined `events/Six_Days_War.txt:660` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.111` (country_event) defined `events/Six_Days_War.txt:703` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.14` (country_event) defined `events/Six_Days_War.txt:746` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.15` (country_event) defined `events/Six_Days_War.txt:817` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.151` (country_event) defined `events/Six_Days_War.txt:837` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.19` (country_event) defined `events/Six_Days_War.txt:1053` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.191` (country_event) defined `events/Six_Days_War.txt:1102` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.192` (country_event) defined `events/Six_Days_War.txt:1150` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.200` (country_event) defined `events/Six_Days_War.txt:1573` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.201` (country_event) defined `events/Six_Days_War.txt:1579` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.202` (country_event) defined `events/Six_Days_War.txt:1585` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.203` (country_event) defined `events/Six_Days_War.txt:1591` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.204` (country_event) defined `events/Six_Days_War.txt:1597` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.205` (country_event) defined `events/Six_Days_War.txt:1603` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.206` (country_event) defined `events/Six_Days_War.txt:1612` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.21` (country_event) defined `events/Six_Days_War.txt:1197` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.23` (country_event) defined `events/Six_Days_War.txt:1262` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.24` (country_event) defined `events/Six_Days_War.txt:1282` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.26` (country_event) defined `events/Six_Days_War.txt:1344` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.27` (country_event) defined `events/Six_Days_War.txt:1389` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.28` (country_event) defined `events/Six_Days_War.txt:1406` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.4` (country_event) defined `events/Six_Days_War.txt:336` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.41` (country_event) defined `events/Six_Days_War.txt:385` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.5` (country_event) defined `events/Six_Days_War.txt:434` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.6` (country_event) defined `events/Six_Days_War.txt:456` — is_triggered_only
+- [Events defined but never fired] `SIX_DAYS_WAR.7` (country_event) defined `events/Six_Days_War.txt:472` — is_triggered_only
+- [Events defined but never fired] `Beria_Arriest.3` (news_event) defined `events/SovietUnion_Focus_Events.txt:2155` — is_triggered_only
+- [Events defined but never fired] `COMECON.100` (country_event) defined `events/SovietUnion_Focus_Events.txt:1773` — is_triggered_only
+- [Events defined but never fired] `COMECON.101` (country_event) defined `events/SovietUnion_Focus_Events.txt:1800` — is_triggered_only
+- [Events defined but never fired] `COMECON.102` (country_event) defined `events/SovietUnion_Focus_Events.txt:1825` — is_triggered_only
+- [Events defined but never fired] `COMECON.103` (country_event) defined `events/SovietUnion_Focus_Events.txt:1850` — is_triggered_only
+- [Events defined but never fired] `COMECON.300` (country_event) defined `events/SovietUnion_Focus_Events.txt:1875` — is_triggered_only
+- [Events defined but never fired] `COMECON.301` (country_event) defined `events/SovietUnion_Focus_Events.txt:1899` — is_triggered_only
+- [Events defined but never fired] `COMECON.302` (country_event) defined `events/SovietUnion_Focus_Events.txt:1923` — is_triggered_only
+- [Events defined but never fired] `COMECON.303` (country_event) defined `events/SovietUnion_Focus_Events.txt:1947` — is_triggered_only
+- [Events defined but never fired] `COMECON.304` (country_event) defined `events/SovietUnion_Focus_Events.txt:1971` — is_triggered_only
+- [Events defined but never fired] `COMECON.305` (country_event) defined `events/SovietUnion_Focus_Events.txt:1995` — is_triggered_only
+- [Events defined but never fired] `Khruschev_SU.1` (country_event) defined `events/SovietUnion_Focus_Events.txt:1749` — is_triggered_only
+- [Events defined but never fired] `SOV_STL.7` (news_event) defined `events/SovietUnion_Focus_Events.txt:601` — is_triggered_only
+- [Events defined but never fired] `SOV_STL.8` (news_event) defined `events/SovietUnion_Focus_Events.txt:649` — is_triggered_only
+- [Events defined but never fired] `SOV_STL.9` (news_event) defined `events/SovietUnion_Focus_Events.txt:661` — is_triggered_only
+- [Events defined but never fired] `SOV_VIN.4` (country_event) defined `events/SovietUnion_Focus_Events.txt:178` — is_triggered_only
+- [Events defined but never fired] `SOV_VIN.5` (country_event) defined `events/SovietUnion_Focus_Events.txt:191` — is_triggered_only
+- [Events defined but never fired] `Sov_Missle.1` (country_event) defined `events/SovietUnion_Focus_Events.txt:1735` — is_triggered_only
+- [Events defined but never fired] `Soviet_WW3_Debug.1` (country_event) defined `events/SovietUnion_Focus_Events.txt:205` — is_triggered_only
+- [Events defined but never fired] `malenkov_resign.1` (country_event) defined `events/SovietUnion_Focus_Events.txt:1710` — is_triggered_only
+- [Events defined but never fired] `sov.1` (country_event) defined `events/SovietUnion_Focus_Events.txt:2020` — is_triggered_only
+- [Events defined but never fired] `sov.2` (country_event) defined `events/SovietUnion_Focus_Events.txt:2056` — is_triggered_only
+- [Events defined but never fired] `sov.4` (country_event) defined `events/SovietUnion_Focus_Events.txt:2089` — is_triggered_only
+- [Events defined but never fired] `sov_guide.2` (country_event) defined `events/SovietUnion_Focus_Events.txt:484` — is_triggered_only
+- [Events defined but never fired] `soviet_help.1` (country_event) defined `events/SovietUnion_Focus_Events.txt:1308` — is_triggered_only
+- [Events defined but never fired] `soviet_industry.3` (country_event) defined `events/SovietUnion_Focus_Events.txt:1159` — is_triggered_only
+- [country flags set but never checked] `BERIA_Dead` set at `events/SovietUnion_Focus_Events.txt:2126`
+- [global flags set but never checked] `austria_question_resolved` set at `events/SovietUnion_Focus_Events.txt:63`, `events/SovietUnion_Focus_Events.txt:110`
+- [state flags set but never checked] `fbk_target` set at `events/SovietUnion_Focus_Events.txt:2273`
+- [global flags checked but never set] `cwic_history_afk_enabled` checked at `common/decisions/WGR.txt:3011`, `common/decisions/WGR.txt:3016`, `events/SovietUnion_Historical_Events.txt:213` (+1 more)
+- [global flags set but never checked] `CWIC_90S_POST_SOVIET_ORDER` set at `common/scripted_effects/CWIC_1990s_effects.txt:4`, `events/RUS_Yeltsin_Events.txt:133`, `events/SovietUnion_Historical_Events.txt:843` (cleared too)
+- [Events defined but never fired] `SPA_MOR.2` (news_event) defined `events/Spain.txt:61` — is_triggered_only
+- [Events defined but never fired] `spr.10` (country_event) defined `events/Spain.txt:660` — is_triggered_only
+- [Events defined but never fired] `spr.2` (news_event) defined `events/Spain.txt:146` — is_triggered_only
+- [Events defined but never fired] `spr.8` (country_event) defined `events/Spain.txt:249` — is_triggered_only
+- [Events defined but never fired] `Berlin_Blockade.1` (country_event) defined `events/Stalin_Events.txt:270` — is_triggered_only
+- [Events defined but never fired] `Korean_War_Sov.1` (news_event) defined `events/Stalin_Events.txt:361` — is_triggered_only
+- [Events defined but never fired] `SOV_Troika.1` (country_event) defined `events/Stalin_Events.txt:466` — is_triggered_only
+- [Events defined but never fired] `SOV_Troika.2` (country_event) defined `events/Stalin_Events.txt:479` — is_triggered_only
+- [Events defined but never fired] `SOV_Troika.3` (country_event) defined `events/Stalin_Events.txt:492` — is_triggered_only
+- [Events defined but never fired] `TUR_SOV.103` (country_event) defined `events/Stalin_Events.txt:214` — is_triggered_only
+- [Events defined but never fired] `TUR_SOV.13` (country_event) defined `events/Stalin_Events.txt:440` — is_triggered_only
+- [country flags set but never checked] `SOV_WGR49_hands_off` set at `events/Stalin_Events.txt:672`
+- [Events defined but never fired] `StalinNotes.4` (country_event) defined `events/Stalin_Notes.txt:261` — is_triggered_only
+- [Events defined but never fired] `StalinNotes.46` (country_event) defined `events/Stalin_Notes.txt:1946` — is_triggered_only
+- [Events defined but never fired] `StalinNotes.57` (country_event) defined `events/Stalin_Notes.txt:2018` — is_triggered_only
+- [Events defined but never fired] `StalinNotes.6` (country_event) defined `events/Stalin_Notes.txt:425` — is_triggered_only
+- [Events defined but never fired] `suez.31` (country_event) defined `events/Suez_rework.txt:799` — is_triggered_only
+- [country flags set but never checked] `going_it_alone` set at `events/Suez_rework.txt:367`
+- [country flags set but never checked] `suez_crisis_ended_bad` set at `events/Suez_rework.txt:788`, `events/Suez_rework.txt:841`
+- [Decision references to undefined decisions] `defend_sinai` (activate_mission) at `events/Suez_rework.txt:943`
+- [Event ids without add_namespace] `SWE_Nukes.100` at `events/Sweden_Events.txt:689` — namespace `SWE_Nukes` never declared
+- [Event ids without add_namespace] `SWE_Nukes.200` at `events/Sweden_Events.txt:705` — namespace `SWE_Nukes` never declared
+- [Event ids without add_namespace] `SWE_Nukes.201` at `events/Sweden_Events.txt:641` — namespace `SWE_Nukes` never declared
+- [Events defined but never fired] `syria.1` (country_event) defined `events/Syria.txt:11` — is_triggered_only
+- [Events defined but never fired] `syria.10` (country_event) defined `events/Syria.txt:202` — is_triggered_only
+- [Events defined but never fired] `syria.11` (country_event) defined `events/Syria.txt:218` — is_triggered_only
+- [Events defined but never fired] `syria.12` (news_event) defined `events/Syria.txt:163` — is_triggered_only
+- [Events defined but never fired] `syria.2` (country_event) defined `events/Syria.txt:28` — is_triggered_only
+- [Events defined but never fired] `syria.3` (news_event) defined `events/Syria.txt:45` — is_triggered_only
+- [Events defined but never fired] `syria.4` (news_event) defined `events/Syria.txt:60` — is_triggered_only
+- [Events defined but never fired] `syria.40` (country_event) defined `events/Syria.txt:328` — is_triggered_only
+- [Events defined but never fired] `syria.43` (country_event) defined `events/Syria.txt:393` — is_triggered_only
+- [Events defined but never fired] `syria.5` (country_event) defined `events/Syria.txt:75` — is_triggered_only
+- [Events defined but never fired] `syria.50` (country_event) defined `events/Syria.txt:483` — is_triggered_only
+- [Events defined but never fired] `syria.53` (country_event) defined `events/Syria.txt:546` — is_triggered_only
+- [Events defined but never fired] `syria.56` (country_event) defined `events/Syria.txt:609` — is_triggered_only
+- [Events defined but never fired] `syria.59` (country_event) defined `events/Syria.txt:681` — is_triggered_only
+- [Events defined but never fired] `syria.6` (news_event) defined `events/Syria.txt:92` — is_triggered_only
+- [Events defined but never fired] `syria.63` (country_event) defined `events/Syria.txt:774` — is_triggered_only
+- [Events defined but never fired] `syria.66` (country_event) defined `events/Syria.txt:852` — is_triggered_only
+- [Events defined but never fired] `syria.7` (news_event) defined `events/Syria.txt:113` — is_triggered_only
+- [Events defined but never fired] `syria.8` (news_event) defined `events/Syria.txt:140` — is_triggered_only
+- [Events defined but never fired] `syria.9` (news_event) defined `events/Syria.txt:180` — is_triggered_only
+- [Events defined but never fired] `syrian_crisis.1` (country_event) defined `events/Syrian_Crisis_Events.txt:3` — is_triggered_only
+- [Events defined but never fired] `syrian_crisis.3` (country_event) defined `events/Syrian_Crisis_Events.txt:72` — is_triggered_only
+- [Events defined but never fired] `syrian_crisis.4` (country_event) defined `events/Syrian_Crisis_Events.txt:91` — is_triggered_only
+- [Events defined but never fired] `syrian_crisis.6` (news_event) defined `events/Syrian_Crisis_Events.txt:126` — is_triggered_only
+- [Events defined but never fired] `syrian_crisis.7` (news_event) defined `events/Syrian_Crisis_Events.txt:140` — is_triggered_only
+- [country flags set but never checked] `VIN_viet_bac_zone_granted` set at `events/THO_50s_events.txt:17` (cleared too)
+- [Events defined but never fired] `Tibet_Kuomintang.21` (country_event) defined `events/TIB_SIK_MEN_Events.txt:820` — is_triggered_only
+- [Events defined but never fired] `Tibet_Kuomintang.5` (country_event) defined `events/TIB_SIK_MEN_Events.txt:277` — is_triggered_only
+- [Events defined but never fired] `test.1` (country_event) defined `events/TestEvents.txt:3` — is_triggered_only
+- [Events defined but never fired] `test.2` (country_event) defined `events/TestEvents.txt:17` — is_triggered_only
+- [Events defined but never fired] `test.3` (country_event) defined `events/TestEvents.txt:31` — is_triggered_only
+- [Events defined but never fired] `test.4` (country_event) defined `events/TestEvents.txt:46` — is_triggered_only
+- [Events defined but never fired] `test.5` (country_event) defined `events/TestEvents.txt:60` — is_triggered_only

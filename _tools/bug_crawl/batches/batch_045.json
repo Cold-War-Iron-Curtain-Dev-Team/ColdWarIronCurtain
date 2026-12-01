@@ -1,0 +1,145 @@
+[
+ {
+  "file": "common/national_focus/SOV_Ustinov.txt",
+  "line": 1158,
+  "category": "copy-paste",
+  "summary": "SOV_doublepurpose_computer_production grants the Computerized Logistics Monitoring idea, which is the reward of its child focus SOV_computerized_logistics_monitoring (line 1220), so the child re-adds an idea already held.",
+  "evidence": "1158: SOV_sotu_add_SOV_Computerized_Logistics_Monitoring_idea = yes (with 1825-day timer) ; 1220 (SOV_computerized_logistics_monitoring): SOV_sotu_add_SOV_Computerized_Logistics_Monitoring_idea = yes",
+  "suggested_fix": null,
+  "shard": "shard_108",
+  "id": "C1094"
+ },
+ {
+  "file": "common/national_focus/SOV_Ustinov.txt",
+  "line": 1839,
+  "category": "other",
+  "summary": "Five-year-plan evaluation uses exact equality on Networks_Completed (=9, =6), so completing 7 or 8 networks (or more than 9) yields SOV_UST_Failure.",
+  "evidence": "check_variable = { Networks_Completed = 9 } ... else_if check_variable = { Networks_Completed = 6 } ... else = { set_country_flag = SOV_UST_Failure } -- decisions in common/decisions/SOV.txt increment it up to 9.",
+  "suggested_fix": "Use check_variable = { Networks_Completed > 8 } and check_variable = { Networks_Completed > 5 }.",
+  "shard": "shard_108",
+  "id": "C1093"
+ },
+ {
+  "file": "common/national_focus/SOV_Ustinov.txt",
+  "line": 2655,
+  "category": "always-false",
+  "summary": "SOV_study_western_consumer_oriented_personal_computer_products requires foci from both mutually exclusive EGSVT branches, so it and SOV_begins_experimental_applications_of_neural_networks_in_planning / SOV_analyse_the_ninth_five_year_plan can never be taken.",
+  "evidence": "prerequisite = { focus = SOV_redirect_logistics_ressources_toward_army_benefits } (military branch, after SOV_further_integrate_egsvt_into_military_network) and prerequisite = { focus = SOV_first_soviet_general_purpose_home_automation_networks } (after SOV_open_akademset_division_of_egsvt); lines 2464/2567 make those two mutually exclusive.",
+  "suggested_fix": "Merge into one OR prerequisite: prerequisite = { focus = SOV_redirect_logistics_ressources_toward_army_benefits focus = SOV_first_soviet_general_purpose_home_automation_networks }.",
+  "shard": "shard_108",
+  "id": "C1092"
+ },
+ {
+  "file": "common/national_focus/SOV_WW3_1950s.txt",
+  "line": 56,
+  "category": "scope",
+  "summary": "send_equipment uses target = FROM inside a focus completion_reward, where FROM is undefined; each faction member is told to send equipment to nothing.",
+  "evidence": "every_country = { limit = { is_in_faction_with = SOV } send_equipment = { equipment = infantry_equipment amount = 5000 target = FROM } }",
+  "suggested_fix": "If SOV should send aid: replace with every_country { limit {...} PREV = { send_equipment = { ... target = PREV } } } or use target = ROOT-reversed equivalent so SOV sends to THIS.",
+  "shard": "shard_108",
+  "id": "C1095"
+ },
+ {
+  "file": "common/national_focus/SOV_WW3_1950s.txt",
+  "line": 343,
+  "category": "always-false",
+  "summary": "SOVw_Launch_the_Korean_Offensive requires country flag DPRK_Letter_Join_War, which is never set anywhere, so the focus is never available.",
+  "evidence": "available = { has_country_flag = DPRK_Letter_Join_War ... } -- flag only appears in localisation.",
+  "suggested_fix": "Set the flag in the KPA letter event option, or remove the check.",
+  "shard": "shard_108",
+  "id": "C1096"
+ },
+ {
+  "file": "common/national_focus/SOV_WW3_1950s.txt",
+  "line": 623,
+  "category": "always-false",
+  "summary": "SOVw_Force_Western_Communist_Parties_to_Revolt requires LUX_Capped, which is never set (BEL_Capped/HOL_Capped are set in WW3_Europe_Scripted_Effects), blocking this focus and the chain down to SOVw_The_Union_Marches_West.",
+  "evidence": "available = { AND = { has_country_flag = BEL_Capped has_country_flag = HOL_Capped has_country_flag = LUX_Capped } } -- no set_country_flag = LUX_Capped exists.",
+  "suggested_fix": "Set LUX_Capped on SOV in the Luxembourg capitulation effect, or drop the LUX check.",
+  "shard": "shard_108",
+  "id": "C1097"
+ },
+ {
+  "file": "common/national_focus/SOV_WW3_1950s.txt",
+  "line": 649,
+  "category": "always-false",
+  "summary": "else_if branch requires HOL/BEL/LUX in faction plus FRA, but the preceding if already fires whenever HOL/BEL/LUX are in faction, so the FRA branch (event .9 to France, larger exhaustion reduction) is unreachable.",
+  "evidence": "if = { limit = { HOL in faction BEL in faction LUX in faction } ... } else_if = { limit = { HOL ... BEL ... LUX ... FRA = { is_in_faction_with = SOV } } ... }",
+  "suggested_fix": "Swap the order so the FRA-inclusive condition is checked first.",
+  "shard": "shard_108",
+  "id": "C1098"
+ },
+ {
+  "file": "common/national_focus/SWE_50s.txt",
+  "line": 724,
+  "category": "other",
+  "summary": "add_ideas = nordic_union (also has_idea/add_ideas at 1397/1400) references an idea that is not defined anywhere in the mod, so the reward silently does nothing.",
+  "evidence": "add_ideas = nordic_union -- no idea definition 'nordic_union =' under common/.",
+  "suggested_fix": "Define nordic_union in common/ideas or point to the existing intended idea.",
+  "shard": "shard_108",
+  "id": "C1099"
+ },
+ {
+  "file": "common/national_focus/SWE_50s.txt",
+  "line": 920,
+  "category": "copy-paste",
+  "summary": "SWE_Subsidize_Vocational_Schools adds more_escuelas, but its prerequisite chain (Combat_Communist_Influence <- Increase_Child_Care_Funding, line 801) already granted that same idea, so the reward is a no-op.",
+  "evidence": "801: add_ideas = more_escuelas (SWE_Increase_Child_Care_Funding); 920: add_ideas = more_escuelas (SWE_Subsidize_Vocational_Schools, requires SWE_Combat_Communist_Influence_in_the_Labor_Unions which requires Child Care).",
+  "suggested_fix": null,
+  "shard": "shard_108",
+  "id": "C1100"
+ },
+ {
+  "file": "common/national_focus/SWK_RAJ_50s.txt",
+  "line": 58,
+  "category": "copy-paste",
+  "summary": "Influence change sets influence_target to the influencer (ENG.id; NBO.id at line 82) instead of SWK, so Britain/Borneo Company gains influence over itself rather than over Sarawak.",
+  "evidence": "set_temp_variable = { tag_index = ENG.id } set_temp_variable = { influence_target = ENG.id } -- other trees (e.g. SWE_50s.txt:205) use influence_target = THIS.id.",
+  "suggested_fix": "Use influence_target = THIS.id at lines 58 and 82.",
+  "shard": "shard_108",
+  "id": "C1101"
+ },
+ {
+  "file": "common/national_focus/SWK_RAJ_50s.txt",
+  "line": 2146,
+  "category": "other",
+  "summary": "SWK_Send_DaiHan_Expeditionary_Force wraps its whole reward in effect_tooltip, so the volunteer rule, experience, command power and stability change are only displayed, never applied.",
+  "evidence": "completion_reward = { ##Acually add volunteers  effect_tooltip = { set_rule = { can_send_volunteers = yes } army_experience = 15 air_experience = 15 add_command_power = 50 add_stability = -0.05 } } -- compare the Vietnam equivalent at 2202 which applies them directly.",
+  "suggested_fix": "Remove the effect_tooltip wrapper (as in SWK_VIE_Send_Expeditionary_Forces).",
+  "shard": "shard_108",
+  "id": "C1102"
+ },
+ {
+  "file": "common/national_focus/Saudi_60s.txt",
+  "line": 410,
+  "category": "other",
+  "summary": "SAU_combat_desertification adds idea SAU_desertification which is not defined anywhere in common/ideas, so the focus has no effect.",
+  "evidence": "add_ideas = SAU_desertification -- grep of common/ideas finds no SAU_desertification definition (Phase 1 confirmed).",
+  "suggested_fix": "Define SAU_desertification in common/ideas/saudi_arabia.txt or point to an existing idea.",
+  "shard": "shard_109",
+  "id": "C1103"
+ },
+ {
+  "file": "common/national_focus/Saudi_60s.txt",
+  "line": 475,
+  "category": "copy-paste",
+  "summary": "KUW gets SAU_KUW_trade, whose targeted_modifier targets KUW itself; KUW should get SAU_KUW_SAU, which targets SAU (see the Jordan pattern at line 2442).",
+  "evidence": "SAU gets add_ideas = SAU_KUW_trade (line 457), and inside KUW = { ... add_ideas = SAU_KUW_trade } (line 475). In saudi_arabia.txt:437-454, SAU_KUW_trade targets KUW and SAU_KUW_SAU targets SAU; SAU_KUW_SAU is never used.",
+  "suggested_fix": "Line 475: add_ideas = SAU_KUW_SAU",
+  "shard": "shard_072",
+  "dups": [
+   "Kuwait is given SAU_KUW_trade, whose targeted_modifier targets KUW itself, so Kuwait gets a trade bonus toward itself instead of toward Saudi Arabia."
+  ],
+  "id": "C0689"
+ },
+ {
+  "file": "common/national_focus/Saudi_60s.txt",
+  "line": 2332,
+  "category": "typo",
+  "summary": "modify_building_resources uses resource = steel_factory, which is a building, not a resource, so the effect is invalid.",
+  "evidence": "modify_building_resources = { building = synthetic_refinery resource = steel_factory amount = 1 }",
+  "suggested_fix": "Use a real resource key (e.g. resource = steel) or remove the block.",
+  "shard": "shard_109",
+  "id": "C1104"
+ }
+]

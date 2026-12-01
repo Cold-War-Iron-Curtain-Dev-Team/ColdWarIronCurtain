@@ -1,0 +1,180 @@
+# shard_038
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/CWIC_Space.txt` lines 1-8899
+- `events/CWIC_Taiwan_Flavor.txt` lines 1-65
+- `events/CWIC_chemical_warfare_events.txt` lines 1-54
+- `events/CWIC_division_limit_debug.txt` lines 1-33
+- `events/CWIC_division_limit_events.txt` lines 1-107
+- `events/CWIC_space_news_events.txt` lines 1-931
+- `events/Cambodia.txt` lines 1-253
+- `events/Cambodia_1950s.txt` lines 1-277
+- `events/Cambodia_Civil_War.txt` lines 1-710
+- `events/Cambodian_Elections.txt` lines 1-261
+- `events/Cameroon.txt` lines 1-362
+- `events/Canadian_Elections.txt` lines 1-505
+- `events/Canadian_Events.txt` lines 1-137
+- `events/Cape Verde.txt` lines 1-71
+- `events/CapitulationEvents.txt` lines 1-148
+- `events/Central_Africa.txt` lines 1-407
+- `events/Chamdo.txt` lines 1-225
+- `events/ChineseRework.txt` lines 1-32
+- `events/Christmas_Flavor_Events.txt` lines 1-72
+- `events/ColdWarUprisings.txt` lines 1-791
+- `events/Colombia.txt` lines 1-387
+- `events/Com_Malaysia.txt` lines 1-45
+- `events/CommunistBurma.txt` lines 1-224
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `CWIC_SPACE_RACE.1001` (country_event) defined `events/CWIC_Space.txt:10` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1002` (country_event) defined `events/CWIC_Space.txt:33` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1003` (country_event) defined `events/CWIC_Space.txt:58` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1010` (country_event) defined `events/CWIC_Space.txt:8828` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1011` (country_event) defined `events/CWIC_Space.txt:8840` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1012` (country_event) defined `events/CWIC_Space.txt:8852` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1013` (country_event) defined `events/CWIC_Space.txt:8864` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1014` (country_event) defined `events/CWIC_Space.txt:8876` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1015` (country_event) defined `events/CWIC_Space.txt:8888` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1021` (country_event) defined `events/CWIC_Space.txt:82` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1022` (country_event) defined `events/CWIC_Space.txt:104` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1023` (country_event) defined `events/CWIC_Space.txt:126` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1041` (country_event) defined `events/CWIC_Space.txt:149` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1042` (country_event) defined `events/CWIC_Space.txt:172` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1043` (country_event) defined `events/CWIC_Space.txt:195` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1101` (country_event) defined `events/CWIC_Space.txt:220` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1102` (country_event) defined `events/CWIC_Space.txt:242` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1103` (country_event) defined `events/CWIC_Space.txt:264` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1121` (country_event) defined `events/CWIC_Space.txt:286` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1122` (country_event) defined `events/CWIC_Space.txt:308` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1123` (country_event) defined `events/CWIC_Space.txt:330` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1141` (country_event) defined `events/CWIC_Space.txt:353` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1142` (country_event) defined `events/CWIC_Space.txt:375` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1143` (country_event) defined `events/CWIC_Space.txt:397` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1201` (country_event) defined `events/CWIC_Space.txt:420` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1202` (country_event) defined `events/CWIC_Space.txt:442` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1203` (country_event) defined `events/CWIC_Space.txt:464` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1221` (country_event) defined `events/CWIC_Space.txt:486` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1222` (country_event) defined `events/CWIC_Space.txt:508` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1223` (country_event) defined `events/CWIC_Space.txt:531` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1241` (country_event) defined `events/CWIC_Space.txt:553` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1242` (country_event) defined `events/CWIC_Space.txt:576` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1243` (country_event) defined `events/CWIC_Space.txt:599` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1301` (country_event) defined `events/CWIC_Space.txt:622` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1302` (country_event) defined `events/CWIC_Space.txt:644` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1303` (country_event) defined `events/CWIC_Space.txt:666` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1321` (country_event) defined `events/CWIC_Space.txt:688` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1322` (country_event) defined `events/CWIC_Space.txt:710` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1323` (country_event) defined `events/CWIC_Space.txt:732` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1341` (country_event) defined `events/CWIC_Space.txt:754` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1342` (country_event) defined `events/CWIC_Space.txt:776` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1343` (country_event) defined `events/CWIC_Space.txt:799` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1401` (country_event) defined `events/CWIC_Space.txt:822` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1402` (country_event) defined `events/CWIC_Space.txt:844` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1403` (country_event) defined `events/CWIC_Space.txt:866` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1421` (country_event) defined `events/CWIC_Space.txt:888` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1422` (country_event) defined `events/CWIC_Space.txt:910` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1423` (country_event) defined `events/CWIC_Space.txt:932` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1441` (country_event) defined `events/CWIC_Space.txt:954` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1442` (country_event) defined `events/CWIC_Space.txt:976` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1443` (country_event) defined `events/CWIC_Space.txt:998` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1501` (country_event) defined `events/CWIC_Space.txt:1021` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1502` (country_event) defined `events/CWIC_Space.txt:1043` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1503` (country_event) defined `events/CWIC_Space.txt:1065` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1521` (country_event) defined `events/CWIC_Space.txt:1087` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1522` (country_event) defined `events/CWIC_Space.txt:1109` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1523` (country_event) defined `events/CWIC_Space.txt:1131` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1541` (country_event) defined `events/CWIC_Space.txt:1153` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1542` (country_event) defined `events/CWIC_Space.txt:1175` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1543` (country_event) defined `events/CWIC_Space.txt:1197` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1601` (country_event) defined `events/CWIC_Space.txt:1220` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1602` (country_event) defined `events/CWIC_Space.txt:1242` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1603` (country_event) defined `events/CWIC_Space.txt:1265` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1621` (country_event) defined `events/CWIC_Space.txt:1288` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1622` (country_event) defined `events/CWIC_Space.txt:1310` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1623` (country_event) defined `events/CWIC_Space.txt:1332` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1641` (country_event) defined `events/CWIC_Space.txt:1354` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1642` (country_event) defined `events/CWIC_Space.txt:1376` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1643` (country_event) defined `events/CWIC_Space.txt:1398` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1701` (country_event) defined `events/CWIC_Space.txt:7600` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1702` (country_event) defined `events/CWIC_Space.txt:7622` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1703` (country_event) defined `events/CWIC_Space.txt:7644` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1721` (country_event) defined `events/CWIC_Space.txt:7666` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1722` (country_event) defined `events/CWIC_Space.txt:7688` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1723` (country_event) defined `events/CWIC_Space.txt:7710` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1741` (country_event) defined `events/CWIC_Space.txt:7732` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1742` (country_event) defined `events/CWIC_Space.txt:7754` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1743` (country_event) defined `events/CWIC_Space.txt:7776` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1801` (country_event) defined `events/CWIC_Space.txt:1421` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1802` (country_event) defined `events/CWIC_Space.txt:1443` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1803` (country_event) defined `events/CWIC_Space.txt:1465` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1821` (country_event) defined `events/CWIC_Space.txt:1487` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1822` (country_event) defined `events/CWIC_Space.txt:1509` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1823` (country_event) defined `events/CWIC_Space.txt:1531` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1841` (country_event) defined `events/CWIC_Space.txt:1553` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1842` (country_event) defined `events/CWIC_Space.txt:1575` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1843` (country_event) defined `events/CWIC_Space.txt:1597` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1901` (country_event) defined `events/CWIC_Space.txt:1620` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1902` (country_event) defined `events/CWIC_Space.txt:1642` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1903` (country_event) defined `events/CWIC_Space.txt:1664` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1921` (country_event) defined `events/CWIC_Space.txt:1686` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1922` (country_event) defined `events/CWIC_Space.txt:1708` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1923` (country_event) defined `events/CWIC_Space.txt:1730` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1941` (country_event) defined `events/CWIC_Space.txt:1752` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1942` (country_event) defined `events/CWIC_Space.txt:1774` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.1943` (country_event) defined `events/CWIC_Space.txt:1796` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2001` (country_event) defined `events/CWIC_Space.txt:1820` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2002` (country_event) defined `events/CWIC_Space.txt:1842` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2003` (country_event) defined `events/CWIC_Space.txt:1864` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2021` (country_event) defined `events/CWIC_Space.txt:1886` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2022` (country_event) defined `events/CWIC_Space.txt:1908` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2023` (country_event) defined `events/CWIC_Space.txt:1930` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2041` (country_event) defined `events/CWIC_Space.txt:1952` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2042` (country_event) defined `events/CWIC_Space.txt:1974` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2043` (country_event) defined `events/CWIC_Space.txt:1996` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2101` (country_event) defined `events/CWIC_Space.txt:2019` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2102` (country_event) defined `events/CWIC_Space.txt:2041` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2103` (country_event) defined `events/CWIC_Space.txt:2063` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2121` (country_event) defined `events/CWIC_Space.txt:2085` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2122` (country_event) defined `events/CWIC_Space.txt:2107` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2123` (country_event) defined `events/CWIC_Space.txt:2129` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2141` (country_event) defined `events/CWIC_Space.txt:2151` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2142` (country_event) defined `events/CWIC_Space.txt:2173` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2143` (country_event) defined `events/CWIC_Space.txt:2195` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2201` (country_event) defined `events/CWIC_Space.txt:2218` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2202` (country_event) defined `events/CWIC_Space.txt:2240` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2203` (country_event) defined `events/CWIC_Space.txt:2262` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2221` (country_event) defined `events/CWIC_Space.txt:2284` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2222` (country_event) defined `events/CWIC_Space.txt:2306` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2223` (country_event) defined `events/CWIC_Space.txt:2328` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2241` (country_event) defined `events/CWIC_Space.txt:2350` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2242` (country_event) defined `events/CWIC_Space.txt:2372` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2243` (country_event) defined `events/CWIC_Space.txt:2394` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2301` (country_event) defined `events/CWIC_Space.txt:2417` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2302` (country_event) defined `events/CWIC_Space.txt:2439` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2303` (country_event) defined `events/CWIC_Space.txt:2461` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2321` (country_event) defined `events/CWIC_Space.txt:2483` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2322` (country_event) defined `events/CWIC_Space.txt:2505` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2323` (country_event) defined `events/CWIC_Space.txt:2527` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2341` (country_event) defined `events/CWIC_Space.txt:2549` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2342` (country_event) defined `events/CWIC_Space.txt:2571` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2343` (country_event) defined `events/CWIC_Space.txt:2593` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2401` (country_event) defined `events/CWIC_Space.txt:2615` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2402` (country_event) defined `events/CWIC_Space.txt:2637` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2403` (country_event) defined `events/CWIC_Space.txt:2659` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2421` (country_event) defined `events/CWIC_Space.txt:2681` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2422` (country_event) defined `events/CWIC_Space.txt:2703` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2423` (country_event) defined `events/CWIC_Space.txt:2725` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2441` (country_event) defined `events/CWIC_Space.txt:2747` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2442` (country_event) defined `events/CWIC_Space.txt:2769` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2443` (country_event) defined `events/CWIC_Space.txt:2791` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2501` (country_event) defined `events/CWIC_Space.txt:2814` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2502` (country_event) defined `events/CWIC_Space.txt:2836` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2503` (country_event) defined `events/CWIC_Space.txt:2858` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2521` (country_event) defined `events/CWIC_Space.txt:2880` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2522` (country_event) defined `events/CWIC_Space.txt:2902` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2523` (country_event) defined `events/CWIC_Space.txt:2924` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2541` (country_event) defined `events/CWIC_Space.txt:2946` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2542` (country_event) defined `events/CWIC_Space.txt:2968` — is_triggered_only
+- [Events defined but never fired] `CWIC_SPACE_RACE.2543` (country_event) defined `events/CWIC_Space.txt:2990` — is_triggered_only

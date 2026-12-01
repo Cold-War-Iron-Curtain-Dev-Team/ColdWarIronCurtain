@@ -1,0 +1,101 @@
+# shard_112
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/national_focus/USA_50s_MIL.txt` lines 1-971
+- `common/national_focus/USA_60s_Diplomatic.txt` lines 1-2461
+- `common/national_focus/USA_60s_Mil.txt` lines 1-1025
+- `common/national_focus/USA_70s_CIA.txt` lines 1-1071
+- `common/national_focus/USA_70s_Diplomacy.txt` lines 1-1655
+- `common/national_focus/USA_70s_Military.txt` lines 1-1103
+- `common/national_focus/USA_80s_CIA.txt` lines 1-11313
+- `common/national_focus/USA_Agnew_1974.txt` lines 1-328
+- `common/national_focus/USA_Agnew_1976.txt` lines 1-516
+
+## Phase 1 findings touching these files
+
+- [global flags set but never checked] `US_Pro_PRC` set at `common/national_focus/USA_60s_Diplomatic.txt:1832`
+- [global flags set but never checked] `second_korean_war` set at `common/national_focus/USA_60s_Diplomatic.txt:1072`
+- [global flags set but never checked] `vietnam_war_usa_out` set at `common/national_focus/USA_60s_Diplomatic.txt:373`
+- [country flags set but never checked] `UPRISING_LOWER` set at `common/national_focus/USA_70s_CIA.txt:286`
+- [global flags set but never checked] `NIC_MARINES` set at `common/national_focus/USA_70s_CIA.txt:439`
+- [country flags set but never checked] `Intervention_Disabled_VIE` set at `common/national_focus/USA_70s_Diplomacy.txt:397`
+- [country flags set but never checked] `Regime_Legitimized` set at `common/national_focus/USA_70s_Diplomacy.txt:1622`, `common/national_focus/USA_70s_Diplomacy.txt:1650`
+- [global flags checked but never set] `soviet_intervention_iran` checked at `common/national_focus/USA_70s_Diplomacy.txt:1588`
+- [global flags set but never checked] `Khomenei_Dead` set at `common/national_focus/USA_70s_Diplomacy.txt:1050`
+- [global flags set but never checked] `Paris_Peace_Accord` set at `common/national_focus/USA_70s_Diplomacy.txt:20`
+- [global flags set but never checked] `vietnam_war_restart` set at `common/national_focus/USA_70s_Diplomacy.txt:278`
+- [Events fired but undefined] `CIA_ANG.38` fired at `common/national_focus/USA_80s_CIA.txt:7869`, `common/national_focus/USA_80s_CIA.txt:8491`
+- [Events fired but undefined] `CIA_KUR.29` fired at `common/national_focus/USA_80s_CIA.txt:3081`
+- [Events fired but undefined] `CIA_KUR80.20` fired at `common/national_focus/USA_80s_CIA.txt:2791`
+- [country flags checked but never set] `Boland_Amendment` checked at `common/national_focus/USA_80s_CIA.txt:224`
+- [country flags checked but never set] `Operation_Prep_Work_Completed` checked at `common/national_focus/USA_80s_CIA.txt:2305`
+- [country flags checked but never set] `SRLCivilWar` checked at `common/national_focus/USA_80s_CIA.txt:3584`
+- [country flags set but never checked] `ANC_Communists_Sideline_Begin` set at `common/national_focus/USA_80s_CIA.txt:7011`
+- [country flags set but never checked] `Cartel_Collaboration_Token` set at `common/national_focus/USA_80s_CIA.txt:10382`
+- [country flags set but never checked] `Enable_Abashidze_Assasinate_Operation` set at `common/national_focus/USA_80s_CIA.txt:4793`
+- [country flags set but never checked] `Enable_Angolan_Operations` set at `common/national_focus/USA_80s_CIA.txt:6027`
+- [country flags set but never checked] `Enable_CIA_RAF_Operations` set at `common/national_focus/USA_80s_CIA.txt:4093`
+- [country flags set but never checked] `Enable_Chiapas_Operations` set at `common/national_focus/USA_80s_CIA.txt:11156`
+- [country flags set but never checked] `Enable_Contra_Operations` set at `common/national_focus/USA_80s_CIA.txt:296`, `common/national_focus/USA_80s_CIA.txt:9867`
+- [country flags set but never checked] `Enable_Contra_Sabotage_Campaign` set at `common/national_focus/USA_80s_CIA.txt:145`
+- [country flags set but never checked] `Enable_Drug_War_Operations_Colombia` set at `common/national_focus/USA_80s_CIA.txt:406`
+- [country flags set but never checked] `Enable_Drug_War_Operations_Colombia_Coca_Field_Raids` set at `common/national_focus/USA_80s_CIA.txt:518`
+- [country flags set but never checked] `Enable_Drug_War_Operations_Hunt_Escobar` set at `common/national_focus/USA_80s_CIA.txt:10330`
+- [country flags set but never checked] `Enable_Drug_War_Operations_Mexico` set at `common/national_focus/USA_80s_CIA.txt:1016`, `common/national_focus/USA_80s_CIA.txt:10105`
+- [country flags set but never checked] `Enable_Drug_War_Operations_Mexico_Raids` set at `common/national_focus/USA_80s_CIA.txt:1041`, `common/national_focus/USA_80s_CIA.txt:10149`, `common/national_focus/USA_80s_CIA.txt:10356`
+- [country flags set but never checked] `Enable_ETH_Somali_Operations` set at `common/national_focus/USA_80s_CIA.txt:5432`
+- [country flags set but never checked] `Enable_Ethiopian_Contra_Operations` set at `common/national_focus/USA_80s_CIA.txt:5034`
+- [country flags set but never checked] `Enable_Final_Iraqi_Coup_Operations` set at `common/national_focus/USA_80s_CIA.txt:2310`
+- [country flags set but never checked] `Enable_Iraqi_Coup_Operations` set at `common/national_focus/USA_80s_CIA.txt:2218` (cleared too)
+- [country flags set but never checked] `Enable_Iraqi_Rebellion_Operations` set at `common/national_focus/USA_80s_CIA.txt:3151`
+- [country flags set but never checked] `Enable_Islamist_Rus_Operations` set at `common/national_focus/USA_80s_CIA.txt:4892`
+- [country flags set but never checked] `Enable_Islamist_Support_Operations` set at `common/national_focus/USA_80s_CIA.txt:8754`
+- [country flags set but never checked] `Enable_Kalmykia_Operations` set at `common/national_focus/USA_80s_CIA.txt:9183`
+- [country flags set but never checked] `Enable_Kurdish_1980s_Operations_Iraq_Only` set at `common/national_focus/USA_80s_CIA.txt:2593`
+- [country flags set but never checked] `Enable_Kurdish_1980s_Operations_Iraq_and_Syria` set at `common/national_focus/USA_80s_CIA.txt:2617`
+- [country flags set but never checked] `Enable_Olaf_Palme_Assasination_Operation` set at `common/national_focus/USA_80s_CIA.txt:6727`
+- [country flags set but never checked] `Enable_Oromo_Operations` set at `common/national_focus/USA_80s_CIA.txt:5456`
+- [country flags set but never checked] `Enable_RUS_Seccessionist_Support_Operations` set at `common/national_focus/USA_80s_CIA.txt:8949`
+- [country flags set but never checked] `Enable_SAF_Anti_Apartheid_Militant_Operations` set at `common/national_focus/USA_80s_CIA.txt:6966`
+- [country flags set but never checked] `Enable_Solidarity_CIA_Operations` set at `common/national_focus/USA_80s_CIA.txt:4480`
+- [country flags set but never checked] `Enable_Soviet_Islamist_Operations` set at `common/national_focus/USA_80s_CIA.txt:9534`
+- [country flags set but never checked] `Enable_Tamil_Nadu_Insurgency_Operations` set at `common/national_focus/USA_80s_CIA.txt:7693`
+- [country flags set but never checked] `Enabled_Mozambiquan_RENAMO_Operations` set at `common/national_focus/USA_80s_CIA.txt:7112`
+- [country flags set but never checked] `Expanded_Intelligence_Network_ANG` set at `common/national_focus/USA_80s_CIA.txt:6390`
+- [country flags set but never checked] `Illegal_Angola_Operations_Route` set at `common/national_focus/USA_80s_CIA.txt:6026`
+- [country flags set but never checked] `Mexican_Anti_Cartel_Operations_Local_Collaboration` set at `common/national_focus/USA_80s_CIA.txt:11282`
+- [country flags set but never checked] `Mexican_Anti_Cartel_Operations_Solitary` set at `common/national_focus/USA_80s_CIA.txt:11258`
+- [country flags set but never checked] `Right_Wing_Collaboration_Gladio_Intensified_Token` set at `common/national_focus/USA_80s_CIA.txt:4214`
+- [global flags checked but never set] `Afghan_Civil_War_Began` checked at `common/national_focus/USA_80s_CIA.txt:9313`
+- [global flags checked but never set] `Georgian_Civil_War` checked at `common/national_focus/USA_80s_CIA.txt:4631`
+- [global flags checked but never set] `Iraqi_Uprising` checked at `common/national_focus/USA_80s_CIA.txt:3001`
+- [global flags checked but never set] `Karabach_War_Active` checked at `common/national_focus/USA_80s_CIA.txt:8706`
+- [global flags checked but never set] `Mozambiquan_Civil_War_Ongoing` checked at `common/national_focus/USA_80s_CIA.txt:7085`
+- [global flags checked but never set] `Russia_Victory_First_Georgian_War` checked at `common/national_focus/USA_80s_CIA.txt:9210`
+- [global flags checked but never set] `Shining_Path_Victorious` checked at `common/national_focus/USA_80s_CIA.txt:10737`
+- [global flags checked but never set] `Spanich_1980s_Crisis` checked at `common/national_focus/USA_80s_CIA.txt:4815`
+- [global flags set but never checked] `AFG_Taliban_Education_Prelude` set at `common/national_focus/USA_80s_CIA.txt:1310`
+- [global flags set but never checked] `AFG_Taliban_Education_Prelude_False` set at `common/national_focus/USA_80s_CIA.txt:1284`
+- [global flags set but never checked] `American_Endorsed_Ethiopia_Balkanization` set at `common/national_focus/USA_80s_CIA.txt:5489`
+- [global flags set but never checked] `Expanded_Gladio_Caches` set at `common/national_focus/USA_80s_CIA.txt:4187`
+- [global flags set but never checked] `Fullscale_American_Support_Khmer_Rouge` set at `common/national_focus/USA_80s_CIA.txt:872`
+- [global flags set but never checked] `Limited_American_Support_Khmer_Rouge` set at `common/national_focus/USA_80s_CIA.txt:7423`
+- [global flags set but never checked] `Operation_Angolan_Freedom_Launched` set at `common/national_focus/USA_80s_CIA.txt:8375`
+- [global flags set but never checked] `Operation_Cabindan_Freedom` set at `common/national_focus/USA_80s_CIA.txt:7972`, `events/USA_1980s_CIA.txt:4973`
+- [global flags set but never checked] `Operation_Cyclone_Suspended` set at `common/national_focus/USA_80s_CIA.txt:1578`
+- [global flags set but never checked] `SYR_American_1980s_War` set at `common/national_focus/USA_80s_CIA.txt:2891`
+- [global flags set but never checked] `USA_AESAN_Cambodian_Civil_War` set at `common/national_focus/USA_80s_CIA.txt:643`
+- [global flags set but never checked] `USA_Neutrality_Cambodian_Civil_War` set at `common/national_focus/USA_80s_CIA.txt:963`
+- [global flags set but never checked] `US_Somalian_Intervention` set at `common/national_focus/USA_80s_CIA.txt:5736`
+- [Idea references to undefined ideas] `Counter_Insurgency_Training_Program` (add_ideas) at `common/national_focus/USA_80s_CIA.txt:3282`
+- [Idea references to undefined ideas] `Mobilized_Clergy` (add_ideas) at `common/national_focus/USA_80s_CIA.txt:5131`
+- [Idea references to undefined ideas] `American_Humanitarian_Aid` (add_ideas) at `common/national_focus/USA_80s_CIA.txt:5228`
+- [Idea references to undefined ideas] `American_Oil_Support` (add_ideas) at `common/national_focus/USA_80s_CIA.txt:6635`
+- [Idea references to undefined ideas] `American_Equipment_Maintenance_Aid` (add_ideas) at `common/national_focus/USA_80s_CIA.txt:7517`
+- [Idea references to undefined ideas] `Counter_Terrorist_Bonus` (add_ideas) at `common/national_focus/USA_80s_CIA.txt:8778`
+- [Idea references to undefined ideas] `Enhanced_SIGINT` (add_ideas) at `common/national_focus/USA_80s_CIA.txt:9051`
+- [Idea references to undefined ideas] `Expanded_DEA_Funding` (add_ideas) at `common/national_focus/USA_80s_CIA.txt:10232`
+- [Decision references to undefined decisions] `USA80s_Regime_Change_Syria` (activate_mission) at `common/national_focus/USA_80s_CIA.txt:2890`
+- [Decision references to undefined decisions] `US_Intervention_in_Somalia` (activate_mission) at `common/national_focus/USA_80s_CIA.txt:5737`
+- [Decision references to undefined decisions] `USA_Operation_Cabindan_Freedom` (activate_mission) at `common/national_focus/USA_80s_CIA.txt:7973`

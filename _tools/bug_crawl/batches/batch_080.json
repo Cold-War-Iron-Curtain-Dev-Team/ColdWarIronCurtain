@@ -1,0 +1,122 @@
+[
+ {
+  "file": "events/IC_Influence_events.txt",
+  "line": 95,
+  "category": "always-true",
+  "summary": "influence.10's exploitation clean-up blocks (lines 95, 124) and mutual-defence block (line 182) use `always = yes`, so is_being_exploited is cleared on both belligerents whenever war is declared, even if a third country is the exploiter.",
+  "evidence": "limit = { #meta_trigger ... always = yes } clr_country_flag = is_being_exploited (ROOT) and FROM = { clr_country_flag = is_being_exploited } - the original per-tag check was commented out and not replaced, so an unrelated exploiter loses its link.",
+  "suggested_fix": null,
+  "shard": "shard_041",
+  "id": "C0275"
+ },
+ {
+  "file": "events/IC_Influence_events.txt",
+  "line": 151,
+  "category": "other",
+  "summary": "influence.10 removes foreign_economic_growth from either belligerent whenever it has the idea, even if a third country gave the aid.",
+  "evidence": "if = { limit = { FROM = { has_idea = foreign_economic_growth } } FROM = { remove_ideas = foreign_economic_growth ... } } (and the ROOT mirror at 161) - nothing checks that the war partner is the aid giver.",
+  "suggested_fix": null,
+  "shard": "shard_041",
+  "id": "C0276"
+ },
+ {
+  "file": "events/India.txt",
+  "line": 1185,
+  "category": "copy-paste",
+  "summary": "Naxalbari.5 swaps Peasant_Unrest1 -> Peasant_Unrest, but the Naxalbari chain leaves the country holding Peasant_Unrest2, so the swap's remove fails and the de-escalation never happens.",
+  "evidence": "Naxalbari.1 add_ideas = Peasant_Unrest2; .2 swaps 2->3; .3 swaps 3->2 then fires .5; .5: swap_ideas = { remove_idea = Peasant_Unrest1 add_idea = Peasant_Unrest }",
+  "suggested_fix": "remove_idea = Peasant_Unrest2 (or remove_idea = Peasant_Unrest2 add_idea = Peasant_Unrest1)",
+  "shard": "shard_042",
+  "id": "C0277"
+ },
+ {
+  "file": "events/India.txt",
+  "line": 1717,
+  "category": "typo",
+  "summary": "set_country_flag placed inside start_border_war is not a valid key there and is ignored, so Operation_Grand_Slam is never set by Pak_India_War_65.11.",
+  "evidence": "start_border_war = { set_country_flag = Operation_Grand_Slam change_state_after_war = no attacker = {...} ...}",
+  "suggested_fix": "Move set_country_flag = Operation_Grand_Slam out of the start_border_war block into the option body.",
+  "shard": "shard_042",
+  "id": "C0278"
+ },
+ {
+  "file": "events/India.txt",
+  "line": 3544,
+  "category": "always-false",
+  "summary": "CPI_FP.3 option a requires tag = PAK AND tag = PRC AND tag = USA (impossible), and option c (line 3562) requires tag = RAJ AND tag = SOV; those five countries get no valid option.",
+  "evidence": "trigger = { tag = PAK tag = PRC tag = USA } ... trigger = { tag = RAJ tag = SOV }",
+  "suggested_fix": "Wrap each tag list in OR = { ... }.",
+  "shard": "shard_042",
+  "id": "C0279"
+ },
+ {
+  "file": "events/India.txt",
+  "line": 4123,
+  "category": "copy-paste",
+  "summary": "Opinion modifiers that should point at India (RAJ) point at Bhutan (BHU) instead: NEP->BHU, SRL->BHU, USA->BHU, mirroring RAJ->X modifiers on the adjacent lines.",
+  "evidence": "INDIA_COM_NEP.1 NEP target = BHU (4123); CPI_71.2 SRL target = BHU (4605); INC_71.2 SRL target = BHU (4852, 4873); NCO_71.1 USA target = BHU (4961), each paired with RAJ = { add_opinion_modifier = { target = <X> } }",
+  "suggested_fix": "Change target = BHU to target = RAJ at 4123, 4605, 4852, 4873, 4961.",
+  "shard": "shard_042",
+  "id": "C0280"
+ },
+ {
+  "file": "events/India.txt",
+  "line": 4170,
+  "category": "copy-paste",
+  "summary": "INDIA_COM_NEP.2/.3/.4 (the Nepal chain) act on Sri Lanka (SRL): opinion, influence, guarantee and docking. This looks copied from the CPI_71 Sri Lanka chain, while INDIA_COM_NEP.5 targets NEP.",
+  "evidence": "INDIA_COM_NEP.2: SRL = { add_opinion_modifier = { target = NEP } ... influence }; .3/.4: give_guarantee = SRL, SRL = { ... } (4205-4221, 4245-4261); .5: create_wargoal target = NEP",
+  "suggested_fix": "Replace SRL with NEP in INDIA_COM_NEP.2-.4 (the INDIA_COM_NEP.2 SRL opinion block likely should be NEP -> RAJ).",
+  "shard": "shard_042",
+  "id": "C0281"
+ },
+ {
+  "file": "events/India.txt",
+  "line": 4258,
+  "category": "copy-paste",
+  "summary": "INDIA_COM_NEP.4, the PRC-backing option, raises USA influence instead of PRC influence (copied from .3).",
+  "evidence": "PRC = { add_opinion_modifier target = SRL } SRL = { ... set_temp_variable = { tag_index = USA.id } change_influence_percentage = yes }",
+  "suggested_fix": "tag_index = PRC.id",
+  "shard": "shard_042",
+  "id": "C0282"
+ },
+ {
+  "file": "events/India_1970s.txt",
+  "line": 391,
+  "category": "copy-paste",
+  "summary": "KashmirIND70.27, the negative outcome ('compliance decreases'), gives the same positive Kashmir_Calm idea as KashmirIND70.26, so the 50/50 random_list in .25 has no bad branch.",
+  "evidence": "idea = Kashmir_Calm # compliance decreases",
+  "suggested_fix": "Use a negative idea, e.g. idea = Small_Kashmiri_Protests",
+  "shard": "shard_042",
+  "id": "C0284"
+ },
+ {
+  "file": "events/India_1970s.txt",
+  "line": 486,
+  "category": "copy-paste",
+  "summary": "The Kashmir border wars in KashmirIND70.51 use on_cancel = Indochina_War.4, an unrelated hidden Indochina event.",
+  "evidence": "on_cancel = Indochina_War.4 (lines 486, 494, 512, 520, 535, 543, 560, 568, 586, 594)",
+  "suggested_fix": null,
+  "shard": "shard_042",
+  "id": "C0283"
+ },
+ {
+  "file": "events/Indochina_Flavor_Events.txt",
+  "line": 36,
+  "category": "always-true",
+  "summary": "North_Vietnam.1 option a uses OR of NOT tag = X, which is always true, so the listed countries see both options.",
+  "evidence": "trigger = { OR = { NOT = { tag = USA } NOT = { tag = SIA } ... } }",
+  "suggested_fix": "Replace OR with AND (or NOT = { OR = { tag = USA ... } }).",
+  "shard": "shard_042",
+  "id": "C0285"
+ },
+ {
+  "file": "events/Indochina_War_Rework.txt",
+  "line": 118,
+  "category": "copy-paste",
+  "summary": "Indochina_Border_War.7 adds ProIndependenceScore twice (+100). Its siblings add ProIndependence plus a second, different faction score.",
+  "evidence": "add_to_variable = { FRA.StruggleInvolvedNationsIndochinaProIndependenceScore = 50 } twice (114-120)",
+  "suggested_fix": null,
+  "shard": "shard_042",
+  "id": "C0286"
+ }
+]

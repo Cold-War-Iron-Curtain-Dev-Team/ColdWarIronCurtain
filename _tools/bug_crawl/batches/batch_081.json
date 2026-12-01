@@ -1,0 +1,102 @@
+[
+ {
+  "file": "events/Indonesia.txt",
+  "line": 131,
+  "category": "copy-paste",
+  "summary": "smk.4 adds an opinion modifier from a country toward itself (INO -> INO, SMK -> SMK), which does nothing.",
+  "evidence": "INO = { add_opinion_modifier = { target = INO modifier = dutch_indo_betrayed } }; SMK = { add_opinion_modifier = { target = SMK ... } } (175)",
+  "suggested_fix": null,
+  "shard": "shard_042",
+  "id": "C0288"
+ },
+ {
+  "file": "events/Indonesia.txt",
+  "line": 1035,
+  "category": "dead-end",
+  "summary": "indonesia_serikat.2 (historical option) fires indonesia_serikat.6, which is not defined anywhere.",
+  "evidence": "country_event = { id = indonesia_serikat.6 days = 133 }",
+  "suggested_fix": null,
+  "shard": "shard_042",
+  "id": "C0287"
+ },
+ {
+  "file": "events/Indonesia.txt",
+  "line": 2403,
+  "category": "always-true",
+  "summary": "INO_Approval_factor_var is on a 0-1 scale (set to 0.34, decisions check > 0.20), but indonesia.41/.43 compare it to 40/50. '< 40' is always true and '> 40'/'> 50' are always false, so ACH is always exiled, option a is never available, and the .43 penalty never fires.",
+  "evidence": "INO_Approval_factor_var < 40 (2403, 2447); > 40 (2422); > 50 (2499)",
+  "suggested_fix": "Use 0.40 / 0.50",
+  "shard": "shard_042",
+  "id": "C0289"
+ },
+ {
+  "file": "events/Indonesia.txt",
+  "line": 2914,
+  "category": "var-unset",
+  "summary": "indonesia.54/.55/.56 set INO_Approval_factor_var_temp but never call Add_INO_Approval_factor_var, so the approval change is silently dropped.",
+  "evidence": "set_temp_variable = { var = INO_Approval_factor_var_temp value = ... } with no Add_INO_Approval_factor_var = yes (2914, 2944, 2967)",
+  "suggested_fix": "Add Add_INO_Approval_factor_var = yes after each set_temp_variable.",
+  "shard": "shard_042",
+  "id": "C0290"
+ },
+ {
+  "file": "events/Indonesian_Independence_War.txt",
+  "line": 47,
+  "category": "dead-end",
+  "summary": "Indonesia_A_Route / Indonesia_B_Route are never set (the only setter is commented out in .1), so every branch of Indonesian_National_Revolution.2 is dead and .3/.16/.22 never fire from it.",
+  "evidence": "INO = { has_country_flag = Indonesia_B_Route } (47, 86); Indonesia_A_Route (64, 103); setter commented at line 19",
+  "suggested_fix": null,
+  "shard": "shard_042",
+  "id": "C0291"
+ },
+ {
+  "file": "events/Indonesian_Independence_War.txt",
+  "line": 537,
+  "category": "copy-paste",
+  "summary": "The Dutch-victory check in Indonesian_National_Revolution.100 tests province 10382, while the Indonesian branch and the comment use Bukittinggi = 10354.",
+  "evidence": "global.province_controllers^10382 = HOL.id vs ^10354 = INO.id (508); comment '#10354 Bukittinggi'",
+  "suggested_fix": "global.province_controllers^10354 = HOL.id",
+  "shard": "shard_042",
+  "id": "C0292"
+ },
+ {
+  "file": "events/Iranian_Revolution.txt",
+  "line": 246,
+  "category": "copy-paste",
+  "summary": "Repression option (13.b) sets REPRESSION_ROUTE but fires the Mediation-route event .44 instead of the Repression-route start .46, which is never fired anywhere.",
+  "evidence": "option 13.b: country_event = { id = Iranian_Revolution.44 days = 160 } ... set_country_flag = REPRESSION_ROUTE; '#REPRESSION ROUTE' block starts at Iranian_Revolution.46 (line 811), which Phase 1 reports as never fired.",
+  "suggested_fix": "country_event = { id = Iranian_Revolution.46 days = 160 }",
+  "shard": "shard_043",
+  "id": "C0294"
+ },
+ {
+  "file": "events/Iranian_Revolution.txt",
+  "line": 853,
+  "category": "dead-end",
+  "summary": "Option fires an event with an empty id (Iranian_Revolution.) so the follow-up never happens.",
+  "evidence": "news_event = { id = Iranian_Revolution. days = 60 } # check this please swf  -- no event number; engine cannot resolve it.",
+  "suggested_fix": null,
+  "shard": "shard_043",
+  "id": "C0293"
+ },
+ {
+  "file": "events/Italy.txt",
+  "line": 685,
+  "category": "typo",
+  "summary": "ITA_spread.1-9 use namespace ITA_spread but the file declares ita_spread (different case), so the ids have no declared namespace.",
+  "evidence": "add_namespace = ita_spread (line 13) vs id = ITA_spread.1 ... ITA_spread.9 (lines 685-806).",
+  "suggested_fix": "add_namespace = ITA_spread",
+  "shard": "shard_043",
+  "id": "C0296"
+ },
+ {
+  "file": "events/Italy.txt",
+  "line": 1043,
+  "category": "other",
+  "summary": "ita_death_of_leader.2 kills the country leader twice (immediate and option), removing an extra leader before Longo is created.",
+  "evidence": "immediate = { kill_country_leader = yes } ... option = { kill_country_leader = yes create_country_leader = { name = \"Luigi Longo\" ... } }",
+  "suggested_fix": "Remove kill_country_leader = yes from the option at line 1051.",
+  "shard": "shard_043",
+  "id": "C0295"
+ }
+]

@@ -1,0 +1,142 @@
+[
+ {
+  "file": "common/national_focus/FRA_1950s.txt",
+  "line": 2630,
+  "category": "cancel-out",
+  "summary": "FRA_Freedom_of_French_Algeria adds ALG's FLN_insurgency to FRA.FLN_insurgency and then immediately clears FRA's FLN_insurgency, so the transfer is lost and ALE never gets the value.",
+  "evidence": "ALE = { add_to_variable = { FRA.FLN_insurgency = ALG.FLN_insurgency } FRA = { clear_variable = FLN_insurgency } ... } -- write target is FRA, not ALE (THIS), then the same var is cleared.",
+  "suggested_fix": "add_to_variable = { FLN_insurgency = FRA.FLN_insurgency } (inside ALE scope) before FRA clears it",
+  "shard": "shard_091",
+  "id": "C0864"
+ },
+ {
+  "file": "common/national_focus/FRA_1950s.txt",
+  "line": 4096,
+  "category": "copy-paste",
+  "summary": "FRA_new_national_loan takes the same 50bn loan twice (the tooltip and loan block are duplicated verbatim), doubling the debt versus the shown tooltip.",
+  "evidence": "Lines 4089-4094 and 4096-4101 are identical: custom_effect_tooltip = sov_plus_50_bil_tooltip ... purchase_amount_temp = 50 ... cwic_take_loan = yes",
+  "suggested_fix": "Delete the duplicate block at lines 4096-4101.",
+  "shard": "shard_091",
+  "id": "C0868"
+ },
+ {
+  "file": "common/national_focus/FRA_1950s.txt",
+  "line": 4696,
+  "category": "copy-paste",
+  "summary": "FRA_ask_for_american_financial_help runs the USA influence +5% block twice, giving 10% instead of 5%.",
+  "evidence": "Lines 4691-4694 and 4696-4699 both: set_temp_variable = { percent_change = 5 } tag_index = USA.id ... change_influence_percentage = yes",
+  "suggested_fix": "Delete the duplicate block at lines 4696-4699.",
+  "shard": "shard_091",
+  "id": "C0869"
+ },
+ {
+  "file": "common/national_focus/FRA_1950s.txt",
+  "line": 5255,
+  "category": "scope",
+  "summary": "FRA_less_ambitious_plan has its else block nested inside the if block, so without Man the Guns no legacy OOB is loaded.",
+  "evidence": "if = { limit = { has_dlc = \"Man the Guns\" } load_oob = \"FRA_barjot_2_naval_mtg\" else = { load_oob = \"FRA_barjot_2_naval_legacy\" } } -- sibling FRA_Continue_Barjot_plan (5206-5214) places else after the if.",
+  "suggested_fix": "Close the if before else: if = { limit = {...} load_oob = \"FRA_barjot_2_naval_mtg\" } else = { load_oob = \"FRA_barjot_2_naval_legacy\" }",
+  "shard": "shard_091",
+  "id": "C0865"
+ },
+ {
+  "file": "common/national_focus/FRA_1950s.txt",
+  "line": 5297,
+  "category": "scope",
+  "summary": "FRA_Build_New_Destroyers has the same else-inside-if nesting, so the legacy destroyer OOB never loads without Man the Guns.",
+  "evidence": "if = { limit = { has_dlc = \"Man the Guns\" } load_oob = \"FRA_barjot_3_naval_mtg\" else = { load_oob = \"FRA_barjot_3_naval_legacy\" } }",
+  "suggested_fix": "Move else = { load_oob = \"FRA_barjot_3_naval_legacy\" } out of the if block to follow it.",
+  "shard": "shard_091",
+  "id": "C0866"
+ },
+ {
+  "file": "common/national_focus/FRA_1960s.txt",
+  "line": 2669,
+  "category": "other",
+  "summary": "FRA_60s_Stabilization_Plan adds idea VGE_Econ_minister, which is not defined anywhere in common/ (only localisation exists), so the reward does nothing.",
+  "evidence": "add_ideas = VGE_Econ_minister -- grep of common/ finds only this line; no idea or character idea_token defines it.",
+  "suggested_fix": null,
+  "shard": "shard_091",
+  "id": "C0867"
+ },
+ {
+  "file": "common/national_focus/FRA_1960s_Maoist.txt",
+  "line": 3922,
+  "category": "copy-paste",
+  "summary": "Expel_Sartre_From_the_PCF lowers Trotskyist popularity in ENG instead of France.",
+  "evidence": "ENG = { add_popularity = { ideology = trotskyism popularity = -0.1 } } \u2014 expelling Sartre from the French PCF; Sartre foci elsewhere change trotskyism on ROOT.",
+  "suggested_fix": "Replace ENG = { add_popularity ... } with add_popularity at ROOT scope",
+  "shard": "shard_092",
+  "id": "C0874"
+ },
+ {
+  "file": "common/national_focus/FRA_1970s.txt",
+  "line": 1687,
+  "category": "always-false",
+  "summary": "FRA_70s_Pompidou_death requires country flag Pompidou_Death, which is never set anywhere in the mod, so the focus can never be taken.",
+  "evidence": "available = { has_country_flag = Pompidou_Death } \u2014 grep finds no set_country_flag = Pompidou_Death.",
+  "suggested_fix": null,
+  "shard": "shard_092",
+  "id": "C0872"
+ },
+ {
+  "file": "common/national_focus/FRA_SOV_50s.txt",
+  "line": 3305,
+  "category": "scope",
+  "summary": "Empower_the_PCA scopes into ALG (set_politics, on_independence_run, resource.1250) before ALG is released by the follow-up focus, so the effects hit a non-existent tag.",
+  "evidence": "ALG = { set_politics ... on_independence_run = yes country_event = resource.1250 } while release = ALG only happens at line 3341 in the next focus.",
+  "suggested_fix": "Move the ALG politics/popularity block to after release = ALG in FRA_SOV_50s_Organize_a_Friendly_Independend_Algerian_Government and drop on_independence_run/resource.1250 here",
+  "shard": "shard_092",
+  "id": "C0871"
+ },
+ {
+  "file": "common/national_focus/FRA_SOV_50s.txt",
+  "line": 3342,
+  "category": "scope",
+  "summary": "Organize_a_Friendly_Independend_Algerian_Government runs on_independence_run and resource.1250 on FRA instead of the released ALG.",
+  "evidence": "release = ALG / on_independence_run = yes / country_event = resource.1250 at country (FRA) scope; sibling Madagascar foci (lines 3605-3608, 3651-3654) wrap these in MAD = { ... }.",
+  "suggested_fix": "Wrap lines 3342-3343 in ALG = { ... }",
+  "shard": "shard_092",
+  "id": "C0870"
+ },
+ {
+  "file": "common/national_focus/GDR_1953_Dahlem.txt",
+  "line": 499,
+  "category": "dead-end",
+  "summary": "GDR_The_New_International_Brigades fires news_event Dahlem.25, which is not defined (Dahlem events stop at .23).",
+  "evidence": "news_event = Dahlem.25; events/GDR_1950s_Events.txt defines Dahlem.20-23 only.",
+  "suggested_fix": null,
+  "shard": "shard_092",
+  "id": "C0873"
+ },
+ {
+  "file": "common/national_focus/GDR_1953_Niekisch.txt",
+  "line": 674,
+  "category": "copy-paste",
+  "summary": "GDR_The_Eurasian_Revolutionary_Line gives SOV an opinion boost toward SRT (Communist Turkey) instead of DDR.",
+  "evidence": "SOV = { add_opinion_modifier = { target = SRT modifier = medium_increase } } \u2014 SRT = countries/TurkeyCommunist.txt; the preceding block is DDR->SOV, so the reciprocal should target DDR.",
+  "suggested_fix": "target = DDR",
+  "shard": "shard_093",
+  "id": "C0875"
+ },
+ {
+  "file": "common/national_focus/GDR_1953_Reimann.txt",
+  "line": 318,
+  "category": "copy-paste",
+  "summary": "GDR_Offer_Weapon_Exchange_to_Soviets fires GDR_Reimann53.12 on SOV, the same event GDR_The_End_of_Republikflucht fires on DDR.",
+  "evidence": "line 213: country_event = GDR_Reimann53.12 (End of Republikflucht); line 318: SOV = { country_event = GDR_Reimann53.12 }. The event is fire_only_once, so whichever fires first blocks the other, and a Republikflucht event does not fit a weapons offer.",
+  "suggested_fix": null,
+  "shard": "shard_093",
+  "id": "C0876"
+ },
+ {
+  "file": "common/national_focus/GDR_1953_Schirdewan.txt",
+  "line": 199,
+  "category": "copy-paste",
+  "summary": "GDR_Reform_the_Stasi fires Schirdewan.1 ('Ending the New Inquisition'), already fired by GDR_Ending_the_New_Inquisition.",
+  "evidence": "line 49 and line 199 both: country_event = Schirdewan.1; loc Schirdewan.1.t = \"Ending the New Inquisition\".",
+  "suggested_fix": null,
+  "shard": "shard_093",
+  "id": "C0877"
+ }
+]

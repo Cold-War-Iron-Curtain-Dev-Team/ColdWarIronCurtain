@@ -1,0 +1,130 @@
+# shard_036
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/AustraliaSkeleton.txt` lines 1-2691
+- `events/Austria.txt` lines 1-461
+- `events/Austrian_Democratic_Republic.txt` lines 1-64
+- `events/Ayub_Khan_1965_Events.txt` lines 1-512
+- `events/Bahraini_Events.txt` lines 1-250
+- `events/Baluchistan_Uprising.txt` lines 1-1040
+- `events/Bamileke_War.txt` lines 1-194
+- `events/Bangladesh.txt` lines 1-5177
+- `events/Bangladesh_War.txt` lines 1-2412
+- `events/Belarus.txt` lines 1-121
+- `events/Belgium.txt` lines 1-1328
+- `events/BerlinCrisis.txt` lines 1-910
+- `events/Bhutan.txt` lines 1-485
+- `events/Biafra.txt` lines 1-229
+- `events/Black_September.txt` lines 1-756
+- `events/Bolivia.txt` lines 1-1160
+- `events/Book_Releases.txt` lines 1-43
+- `events/Botswana.txt` lines 1-217
+- `events/Brazil.txt` lines 1-599
+- `events/Breznev_Events.txt` lines 1-595
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `WorldAST.3` (news_event) defined `events/AustraliaSkeleton.txt:45` — is_triggered_only
+- [Events defined but never fired] `WorldAST.36` (news_event) defined `events/AustraliaSkeleton.txt:574` — is_triggered_only
+- [global flags checked but never set] `joh_for_pm` checked at `common/scripted_effects/IC_scripted_effects.txt:17577`, `events/AustraliaSkeleton.txt:2379`, `events/AustraliaSkeleton.txt:2494` (+1 more) — set as country flag instead
+- [global flags checked but never set] `no_joh` checked at `common/scripted_effects/IC_scripted_effects.txt:17568`, `events/AustraliaSkeleton.txt:2358`, `events/AustraliaSkeleton.txt:2459` (+1 more) — set as country flag instead
+- [Events defined but never fired] `austria.5` (news_event) defined `events/Austria.txt:129` — is_triggered_only
+- [Events defined but never fired] `austria.6` (country_event) defined `events/Austria.txt:153` — is_triggered_only
+- [global flags set but never checked] `aus_questions_over` set at `events/Austria.txt:44`
+- [global flags set but never checked] `neutral_austria_rejected` set at `events/Austria.txt:56`
+- [Events defined but never fired] `ADR_sell_tech.0` (country_event) defined `events/Austrian_Democratic_Republic.txt:3` — is_triggered_only
+- [Events defined but never fired] `Bengal_Issue_Ayub.1` (country_event) defined `events/Ayub_Khan_1965_Events.txt:3` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.17` (country_event) defined `events/Baluchistan_Uprising.txt:395` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.18` (country_event) defined `events/Baluchistan_Uprising.txt:410` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.20` (country_event) defined `events/Baluchistan_Uprising.txt:447` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.22` (country_event) defined `events/Baluchistan_Uprising.txt:515` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.23` (country_event) defined `events/Baluchistan_Uprising.txt:549` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.24` (country_event) defined `events/Baluchistan_Uprising.txt:571` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.25` (country_event) defined `events/Baluchistan_Uprising.txt:592` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.26` (country_event) defined `events/Baluchistan_Uprising.txt:626` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.27` (country_event) defined `events/Baluchistan_Uprising.txt:648` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.28` (country_event) defined `events/Baluchistan_Uprising.txt:669` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.29` (country_event) defined `events/Baluchistan_Uprising.txt:703` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.30` (country_event) defined `events/Baluchistan_Uprising.txt:725` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.31` (country_event) defined `events/Baluchistan_Uprising.txt:746` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.32` (country_event) defined `events/Baluchistan_Uprising.txt:780` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.33` (country_event) defined `events/Baluchistan_Uprising.txt:802` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.34` (country_event) defined `events/Baluchistan_Uprising.txt:823` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.35` (country_event) defined `events/Baluchistan_Uprising.txt:881` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.36` (country_event) defined `events/Baluchistan_Uprising.txt:857` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.38` (country_event) defined `events/Baluchistan_Uprising.txt:916` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.39` (country_event) defined `events/Baluchistan_Uprising.txt:950` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.40` (country_event) defined `events/Baluchistan_Uprising.txt:990` — is_triggered_only
+- [Events defined but never fired] `Baluchistan_Uprising.5` (news_event) defined `events/Baluchistan_Uprising.txt:163` — is_triggered_only
+- [country flags set but never checked] `Baluchistan_Blockade` set at `events/Baluchistan_Uprising.txt:149`
+- [country flags set but never checked] `Halt_Baluchistan_Aid` set at `events/Baluchistan_Uprising.txt:180`
+- [global flags set but never checked] `Balochi_Uprising` set at `events/Baluchistan_Uprising.txt:64`
+- [global flags set but never checked] `Baluchistan_Conflict_End` set at `events/Baluchistan_Uprising.txt:873`
+- [state flags set but never checked] `UPC_target` set at `events/Bamileke_War.txt:25` (cleared too)
+- [state flags set but never checked] `insurg_lvl2` set at `events/Bamileke_War.txt:26`, `events/Cuba.txt:1100`, `events/Cuba.txt:1111` (+10 more) (cleared too)
+- [Events defined but never fired] `BAN_2AL.0` (country_event) defined `events/Bangladesh.txt:4250` — is_triggered_only
+- [Events defined but never fired] `JAF_472.1` (news_event) defined `events/Bangladesh.txt:2325` — is_triggered_only
+- [Events defined but never fired] `JSD_Insurgency.100` (country_event) defined `events/Bangladesh.txt:4963` — is_triggered_only
+- [Events defined but never fired] `JSD_Insurgency.101` (country_event) defined `events/Bangladesh.txt:4978` — is_triggered_only
+- [Events defined but never fired] `JSD_Insurgency.102` (country_event) defined `events/Bangladesh.txt:5000` — is_triggered_only
+- [Events defined but never fired] `ZR_Regime.8` (country_event) defined `events/Bangladesh.txt:1905` — is_triggered_only
+- [Events defined but never fired] `Ziaur_Rahman_Assasination.1` (country_event) defined `events/Bangladesh.txt:2583` — is_triggered_only
+- [Unknown `key = yes/no` (undefined scripted effect/trigger or silently ignored typo)] `Promote_leader = yes/no` at `common/national_focus/60s_LBA.txt:287`, `common/national_focus/USA_FP_50s.txt:6871`, `events/Bangladesh.txt:902` (+19 more)
+- [Block keys that look like typos of a known effect/trigger] `Country_leader = {…}` at `common/national_focus/60s_LBA.txt:288`, `common/national_focus/USA_FP_50s.txt:6872`, `events/Bangladesh.txt:903` (+10 more) — did you mean `country_leader`?
+- [country flags set but never checked] `BaKSAL` set at `events/Bangladesh.txt:3001`
+- [country flags set but never checked] `BaKSAL_late_70s` set at `events/Bangladesh.txt:4358`
+- [country flags set but never checked] `Famine_Response_Trigger` set at `events/Bangladesh.txt:2902`
+- [country flags set but never checked] `Second_General_Election_Trigger` set at `events/Bangladesh.txt:2947`, `events/Bangladesh.txt:3433`
+- [country flags set but never checked] `Third_General_Election_Trigger` set at `events/Bangladesh.txt:4304`
+- [Events defined but never fired] `Mukti_Bahini.1` (country_event) defined `events/Bangladesh_War.txt:2188` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.10` (country_event) defined `events/Bangladesh_War.txt:2328` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.11` (country_event) defined `events/Bangladesh_War.txt:2248` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.12` (country_event) defined `events/Bangladesh_War.txt:2266` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.2` (country_event) defined `events/Bangladesh_War.txt:2204` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.3` (country_event) defined `events/Bangladesh_War.txt:2219` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.4` (country_event) defined `events/Bangladesh_War.txt:2234` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.5` (country_event) defined `events/Bangladesh_War.txt:2155` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.6` (country_event) defined `events/Bangladesh_War.txt:2173` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.7` (country_event) defined `events/Bangladesh_War.txt:2281` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.8` (country_event) defined `events/Bangladesh_War.txt:2297` — is_triggered_only
+- [Events defined but never fired] `Mukti_Bahini.9` (country_event) defined `events/Bangladesh_War.txt:2312` — is_triggered_only
+- [Events defined but never fired] `Operation_Searchlight.15` (country_event) defined `events/Bangladesh_War.txt:393` — is_triggered_only
+- [Events defined but never fired] `Operation_Searchlight.6` (country_event) defined `events/Bangladesh_War.txt:152` — is_triggered_only
+- [country flags set but never checked] `PAK_Not_Starting_71_War` set at `events/Bangladesh_War.txt:508`
+- [Events defined but never fired] `BEL49.7` (country_event) defined `events/Belgium.txt:201` — is_triggered_only
+- [Events defined but never fired] `BEL50.11` (country_event) defined `events/Belgium.txt:456` — is_triggered_only
+- [Events defined but never fired] `BEL54.9` (country_event) defined `events/Belgium.txt:743` — is_triggered_only
+- [Events defined but never fired] `BEL58.4` (country_event) defined `events/Belgium.txt:900` — is_triggered_only
+- [Events defined but never fired] `BELColonial.1` (country_event) defined `events/Belgium.txt:1040` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.1` (country_event) defined `events/Belgium.txt:1194` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.2` (country_event) defined `events/Belgium.txt:1209` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.3` (country_event) defined `events/Belgium.txt:1224` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.4` (country_event) defined `events/Belgium.txt:1239` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.5` (country_event) defined `events/Belgium.txt:1254` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.6` (country_event) defined `events/Belgium.txt:1269` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.7` (country_event) defined `events/Belgium.txt:1284` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.8` (country_event) defined `events/Belgium.txt:1299` — is_triggered_only
+- [Events defined but never fired] `BELFlavor.9` (country_event) defined `events/Belgium.txt:1314` — is_triggered_only
+- [Events defined but never fired] `BELReconstruction.5` (country_event) defined `events/Belgium.txt:1180` — is_triggered_only
+- [Events defined but never fired] `BHU_Glacial_Flood.0` (country_event) defined `events/Bhutan.txt:11` — is_triggered_only
+- [Events defined but never fired] `BHU_PRC.10` (news_event) defined `events/Bhutan.txt:473` — is_triggered_only
+- [Events defined but never fired] `BHU_PRC.101` (country_event) defined `events/Bhutan.txt:287` — is_triggered_only
+- [Events defined but never fired] `BHU_PRC.102` (country_event) defined `events/Bhutan.txt:300` — is_triggered_only
+- [Events defined but never fired] `BHU_PRC.4` (country_event) defined `events/Bhutan.txt:328` — is_triggered_only
+- [Events defined but never fired] `BHU_PRC.5` (country_event) defined `events/Bhutan.txt:341` — is_triggered_only
+- [Events defined but never fired] `BHU_PRC.6` (news_event) defined `events/Bhutan.txt:460` — is_triggered_only
+- [Events defined but never fired] `black_september.100` (country_event) defined `events/Black_September.txt:409` — is_triggered_only
+- [Events defined but never fired] `black_september.101` (country_event) defined `events/Black_September.txt:425` — is_triggered_only
+- [Events defined but never fired] `black_september.19` (country_event) defined `events/Black_September.txt:672` — is_triggered_only
+- [Events defined but never fired] `black_september.20` (news_event) defined `events/Black_September.txt:724` — is_triggered_only
+- [Events defined but never fired] `black_september_prelude.1` (news_event) defined `events/Black_September.txt:5` — is_triggered_only
+- [Events defined but never fired] `brazil.18` (news_event) defined `events/Brazil.txt:558` — is_triggered_only
+- [country flags set but never checked] `Gomes_50` set at `events/Brazil.txt:61`
+- [country flags set but never checked] `Goulart_60` set at `events/Brazil.txt:589`
+- [country flags set but never checked] `Lott_60` set at `events/Brazil.txt:536`
+- [country flags set but never checked] `brazil_elections_1950` set at `events/Brazil.txt:25`
+- [country flags set but never checked] `brazil_elections_1955` set at `events/Brazil.txt:168`
+- [global flags set but never checked] `Barros_55` set at `events/Brazil.txt:247`
+- [global flags set but never checked] `Tavora_55` set at `events/Brazil.txt:213`
+- [Focus references to undefined focuses] `BRA_1955_Elections_Adhemar` (complete_national_focus) at `events/Brazil.txt:238`

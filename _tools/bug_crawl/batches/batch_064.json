@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 302,
+  "category": "copy-paste",
+  "summary": "JAP_Infrastructure_Development's tech-bonus tier checks the Agricultural variable instead of the Infrastructure one.",
+  "evidence": "limit = { check_variable = { JAP_Agricultural_Development > 0.7 } } inside JAP_Infrastructure_Development; every sibling effect checks its own variable.",
+  "suggested_fix": "check_variable = { JAP_Infrastructure_Development > 0.7 }",
+  "shard": "shard_022",
+  "id": "C0076"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 311,
+  "category": "typo",
+  "summary": "Political power reward is written as a variable add, so it creates a variable named add_political_power and gives no PP.",
+  "evidence": "add_to_variable = { add_political_power = 50 }",
+  "suggested_fix": "add_political_power = 50",
+  "shard": "shard_022",
+  "id": "C0077"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 618,
+  "category": "other",
+  "summary": "In the top four JAP_Economic_Development tiers (=1, >0.9, >0.8, >0.7), money_to_gain is set but add_money_with_tooltip_effect is never called, so the best tiers pay nothing while the lower tiers do pay.",
+  "evidence": "Lines 618-632 only set_temp_variable = { money_to_gain = 10/9/8/7 }; branches from line 633 onward also call add_money_with_tooltip_effect = yes.",
+  "suggested_fix": "Add add_money_with_tooltip_effect = yes to the branches at lines 618, 622, 626 and 630.",
+  "shard": "shard_022",
+  "id": "C0078"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 968,
+  "category": "var-unset",
+  "summary": "LDP_fac_balancer_for_BOP_var is only ever added to and never reset, so the balance-of-power value grows on every call.",
+  "evidence": "add_to_variable = { LDP_fac_balancer_for_BOP_var = LDP_fac_support_Tokakai_var } (+Shunjukai, +Bancho) then set_power_balance set_value = LDP_fac_balancer_for_BOP_var; no set_variable for it exists anywhere in the mod.",
+  "suggested_fix": "Change line 968 to set_variable = { LDP_fac_balancer_for_BOP_var = LDP_fac_support_Tokakai_var }",
+  "shard": "shard_022",
+  "id": "C0079"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 992,
+  "category": "copy-paste",
+  "summary": "Add_LDP_fac_support_Kochikai/Shuzankai/Bancho/Shunjukai_var all set target = 1, so LDP_fac_var_balancer always runs the Tokakai branch and rebalances using the wrong (zero) temp variable.",
+  "evidence": "set_temp_variable = { target = 1 } at lines 981, 992, 1003, 1014, 1025; the balancer has branches for target 2-5 that can never run.",
+  "suggested_fix": "Set target = 2 (Kochikai, l.992), 3 (Shuzankai, l.1003), 4 (Bancho, l.1014), 5 (Shunjukai, l.1025).",
+  "shard": "shard_022",
+  "id": "C0080"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 1586,
+  "category": "dead-end",
+  "summary": "JAP_LDP_faction_swap_effect needs JAP_HONRYU_NEW_LEADER or JAP_BORYU_NEW_LEADER, but no file sets either flag, so neither branch can ever run.",
+  "evidence": "has_country_flag = JAP_HONRYU_NEW_LEADER (1591) / JAP_BORYU_NEW_LEADER (1611); a grep of the mod finds no set_country_flag for either flag.",
+  "suggested_fix": null,
+  "shard": "shard_022",
+  "id": "C0081"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 9555,
+  "category": "other",
+  "summary": "In JAP_cabinet_approval_increase_0/_1, the raw 1.5-5 roll is passed into add_popularity without the 0.1 scaling that the decrease effects use, so popularity jumps by 150-500%.",
+  "evidence": "increase: set_variable = { JAP_Party_Popularity_Balance_var = cabinet_approval_increase } then JAP_Party_Popularity_Balance (lines 9561, 9581); decrease: the same plus multiply_variable = { JAP_Party_Popularity_Balance_var = -0.1 } (9602).",
+  "suggested_fix": "Add multiply_variable = { JAP_Party_Popularity_Balance_var = 0.1 } after lines 9561 and 9581.",
+  "shard": "shard_022",
+  "id": "C0082"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 9662,
+  "category": "typo",
+  "summary": "Misspelled variable name in the nationalist branch, so a nationalist government gets 0 popularity change.",
+  "evidence": "popularity = JAP_Party_Popularity_Balance_varr",
+  "suggested_fix": "popularity = JAP_Party_Popularity_Balance_var",
+  "shard": "shard_022",
+  "id": "C0083"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 10191,
+  "category": "scope",
+  "summary": "The percent values are divided with divide_temp_variable on names that are permanent variables, so the permanent value is never divided. The line graph then gets 0-100 instead of 0-1, and y_position (x80+10) goes off the chart.",
+  "evidence": "set_variable = { JAP_line_graph_1_percent_var = JAP_pie_1_percent } then divide_temp_variable = { JAP_line_graph_1_percent_var = 100 }; the same pattern repeats for all 30 entries (10191-10411).",
+  "suggested_fix": "Use divide_variable instead of divide_temp_variable for all 30 JAP_line_graph_N_percent_var lines.",
+  "shard": "shard_022",
+  "id": "C0084"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 11548,
+  "category": "copy-paste",
+  "summary": "JAP_Rightist_Unrest_01_increase clamps the Leftist unrest level instead of the Rightist one, so Rightist unrest can go above 5.",
+  "evidence": "add_to_variable = { JAP_Rightist_Unrest_Level = 0.1 } followed by clamp_variable = { var = JAP_Leftist_Unrest_Level ... }",
+  "suggested_fix": "var = JAP_Rightist_Unrest_Level",
+  "shard": "shard_022",
+  "id": "C0085"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 11889,
+  "category": "copy-paste",
+  "summary": "Add_JAP_Peace_Deal_Mission_support_SOV_var and _JAP_var both set target = 1, so the calculator always runs the USA branch and the SOV/JAP rebalancing branches never run.",
+  "evidence": "set_temp_variable = { target = 1 } at lines 11878, 11889, 11900; the calculator has branches for target = 2 and target = 3.",
+  "suggested_fix": "target = 2 at line 11889 (SOV), target = 3 at line 11900 (JAP).",
+  "shard": "shard_022",
+  "id": "C0086"
+ },
+ {
+  "file": "common/scripted_effects/JAP_scripted_effects.txt",
+  "line": 12025,
+  "category": "typo",
+  "summary": "The ideology is capitalised 'Socialist', but the ideology is 'socialist' everywhere else (e.g. set_party_name ideology = socialist at line 12040), so these lines miss the socialist party.",
+  "evidence": "set_political_party = {ideology = Socialist popularity = 0.01 } (12025, 12031); add_popularity = { ideology = Socialist ... } (12032)",
+  "suggested_fix": "Replace 'Socialist' with 'socialist' on lines 12025, 12031 and 12032.",
+  "shard": "shard_022",
+  "id": "C0087"
+ },
+ {
+  "file": "common/scripted_effects/KMT_China_scripted_effects.txt",
+  "line": 64,
+  "category": "other",
+  "summary": "In CHI_new_major_defense the else_if chain sits inside the first if's body instead of after it, so only the CHI_disorganized_military tier ever changes. The same mistake appears in CHI_new_minor_defense (140), CHI_new_minor_loss (216), CHI_new_major_loss (292), minor_CCW_KMT_defense (366) and major_CCW_KMT_defense (420).",
+  "evidence": "if = { limit = { has_idea = CHI_disorganized_military } swap_ideas = {...} else_if = { limit = { has_idea = CHI_disorganized_military9 } ... } ... } - the closing brace of the if comes after all the else_ifs (line 127). An else_if inside the if body has no preceding if at that level, so it can't run when the first limit fails.",
+  "suggested_fix": "Close the if right after its swap_ideas block (move the '}' at 127/203/279/355/408/459 up to just after the first swap_ideas) so the else_ifs are siblings of the if.",
+  "shard": "shard_023",
+  "id": "C0088"
+ },
+ {
+  "file": "common/scripted_effects/MLA_scripted_effects.txt",
+  "line": 50,
+  "category": "other",
+  "summary": "The else for loading the legacy naval OOB is nested inside the if body, so SWK gets no naval OOB without Man the Guns.",
+  "evidence": "if = { limit = { has_dlc = \"Man the Guns\" } load_oob = \"SWK_1949_naval_mtg\" else = { load_oob = \"SWK_1949_naval_legacy\" } }",
+  "suggested_fix": "Move else = { load_oob = \"SWK_1949_naval_legacy\" } outside the closing brace of the if.",
+  "shard": "shard_023",
+  "id": "C0089"
+ },
+ {
+  "file": "common/scripted_effects/MLA_scripted_effects.txt",
+  "line": 761,
+  "category": "other",
+  "summary": "Fall_Of_Malaya makes MLA annex MAL first, then scopes into MAL (796) and every_country original_tag = MAL (815) after MAL no longer exists.",
+  "evidence": "MLA = { annex_country = { target = MAL } ... } then MAL = { MAL_Gerald_Templer = { set_nationality = SGP ... } every_character = {...} } and every_country = { limit = { OR = { original_tag = MAL ... } } country_event = MLA_Victory.2 }. Baling_Peace_Treaty (860) shows the authors already know cleanup has to run before an annex.",
+  "suggested_fix": "Move the MAL = { ... } block and the MLA_Victory.2 every_country loop before the MLA annex_country.",
+  "shard": "shard_023",
+  "id": "C0090"
+ }
+]

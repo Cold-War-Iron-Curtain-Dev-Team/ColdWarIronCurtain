@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/ideas/CHI_Ideas.txt",
+  "line": 1941,
+  "category": "always-false",
+  "summary": "CSBC_Corporation available requires BOTH KMT_Republic_of_China_Navy and CHI_Develop_Taiwanese_Shipyards because they sit inside one CHI = { } scope under the OR; these focuses are in different trees (KMT_1950s_Victory vs ROC_50s), so it can never be available.",
+  "evidence": "OR = { CHI = { has_completed_focus = KMT_Republic_of_China_Navy  has_completed_focus = CHI_Develop_Taiwanese_Shipyards } } -- the country scope block ANDs its children; the OR has only one child.",
+  "suggested_fix": "OR = { has_completed_focus = KMT_Republic_of_China_Navy has_completed_focus = CHI_Develop_Taiwanese_Shipyards }",
+  "shard": "shard_067",
+  "id": "C0652"
+ },
+ {
+  "file": "common/ideas/CHI_Ideas.txt",
+  "line": 1988,
+  "category": "always-false",
+  "summary": "gongxian_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Reform_the_Kiangnan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available.",
+  "evidence": "OR = { CHI = { has_completed_focus = CHI_American_Arms  has_completed_focus = KMT_Reform_the_Kiangnan_Arsenal } }",
+  "suggested_fix": "OR = { has_completed_focus = CHI_American_Arms has_completed_focus = KMT_Reform_the_Kiangnan_Arsenal }",
+  "shard": "shard_067",
+  "id": "C0653"
+ },
+ {
+  "file": "common/ideas/CHI_Ideas.txt",
+  "line": 2005,
+  "category": "always-false",
+  "summary": "taiyuan_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Restore_the_Taiyuan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available.",
+  "evidence": "OR = { CHI = { has_completed_focus = CHI_American_Arms  has_completed_focus = KMT_Restore_the_Taiyuan_Arsenal } }",
+  "suggested_fix": "OR = { has_completed_focus = CHI_American_Arms has_completed_focus = KMT_Restore_the_Taiyuan_Arsenal }",
+  "shard": "shard_067",
+  "id": "C0654"
+ },
+ {
+  "file": "common/ideas/IC_Manufactorers.txt",
+  "line": 580,
+  "category": "always-false",
+  "summary": "Minsk_Tractors_Works puts has_completed_focus = BERMAL_Ramp_Up_Tractors in allowed, which is only evaluated at game start, so the designer is never allowed.",
+  "evidence": "allowed = { original_tag = SOV  has_completed_focus = BERMAL_Ramp_Up_Tractors } -- focus cannot be complete at start; allowed is not re-evaluated.",
+  "suggested_fix": "Move has_completed_focus = BERMAL_Ramp_Up_Tractors into an available = { } block, leaving allowed = { original_tag = SOV }",
+  "shard": "shard_067",
+  "id": "C0655"
+ },
+ {
+  "file": "common/ideas/IC_Manufactorers.txt",
+  "line": 1253,
+  "category": "always-false",
+  "summary": "Eni puts date > 1960.1.1 / has_country_flag = founded_eni in allowed (start-only check), so in a 1950 start it is never allowed.",
+  "evidence": "allowed = { original_tag = ITA OR = { date > 1960.1.1 has_country_flag = founded_eni } }",
+  "suggested_fix": "Move the OR block into available = { }, leaving allowed = { original_tag = ITA }",
+  "shard": "shard_067",
+  "id": "C0656"
+ },
+ {
+  "file": "common/ideas/Indonesia.txt",
+  "line": 283,
+  "category": "other",
+  "summary": "INO_Indonesian_Economic_Boom on_add sets temp variable money_to_gain but never calls the money effect, so it does nothing.",
+  "evidence": "on_add = { set_temp_variable = { money_to_gain = 5 } } -- elsewhere (e.g. JAP_debug_decisions.txt:14-15) this is followed by add_money_with_tooltip_effect = yes.",
+  "suggested_fix": "Add add_money_with_tooltip_effect = yes after the set_temp_variable line",
+  "shard": "shard_067",
+  "id": "C0657"
+ },
+ {
+  "file": "common/ideas/KOR.txt",
+  "line": 21,
+  "category": "other",
+  "summary": "KOR_national_security_act occupied-state modifiers have inverted signs, making the security act help resistance in occupied territory.",
+  "evidence": "compliance_growth_on_our_occupied_states = -0.1; resistance_damage_to_garrison_on_our_occupied_states = 0.1; resistance_growth_on_our_occupied_states = 0.1; resistance_target_on_our_occupied_states = 0.1 (lines 21-25) while the same idea has resistance_growth = -0.1 / resistance_target = -0.1, and the sibling KOR_national_security_act_revision_of_1957 (KOR_bills.txt:485-489) uses compliance +0.1 and the three resistance-on-occupied values at -0.15.",
+  "suggested_fix": "Flip signs: compliance_growth_on_our_occupied_states = 0.1, and resistance_damage_to_garrison/resistance_growth/resistance_target _on_our_occupied_states = -0.1",
+  "shard": "shard_068",
+  "id": "C0659"
+ },
+ {
+  "file": "common/ideas/MNC_Effects.txt",
+  "line": 299,
+  "category": "copy-paste",
+  "summary": "cwic_mnc_elite_capture_t5 consumer_goods_factor breaks the tier progression (t3 0.06, t4 0.08, t5 0.01).",
+  "evidence": "t3: consumer_goods_factor = 0.06; t4: consumer_goods_factor = 0.08; t5: consumer_goods_factor = 0.01 -- top tier is weaker than t3/t4, clearly a dropped digit.",
+  "suggested_fix": "consumer_goods_factor = 0.10",
+  "shard": "shard_068",
+  "id": "C0658"
+ },
+ {
+  "file": "common/ideas/New_Ideologies_Ideas.txt",
+  "line": 658,
+  "category": "copy-paste",
+  "summary": "Turkish_Reperations targets HOL, copied from Dutch_Corporations (934).",
+  "evidence": "Turkish_Reperations targeted_modifier `tag = HOL` with trade_cost_for_target_factor/cic_to_target_factor identical to Dutch_Corporations; Netherlands has no link to Turkish reparations.",
+  "suggested_fix": null,
+  "shard": "shard_069",
+  "id": "C0661"
+ },
+ {
+  "file": "common/ideas/New_Ideologies_Ideas.txt",
+  "line": 3319,
+  "category": "copy-paste",
+  "summary": "TUR_Peripheral_Pact targets TUR (itself) instead of ISR; copied from ISR_Peripheral_Pact.",
+  "evidence": "ISR_Peripheral_Pact (3304) targets `tag = TUR`; TUR_Peripheral_Pact (3315) also has `tag = TUR` at 3319, so Turkey's trade discount applies to itself.",
+  "suggested_fix": "Change line 3319 to `tag = ISR`.",
+  "shard": "shard_069",
+  "id": "C0660"
+ },
+ {
+  "file": "common/ideas/New_Ideologies_Ideas.txt",
+  "line": 7450,
+  "category": "other",
+  "summary": "cultural_rev_anarchy4 is 10x off the series (stability_weekly -0.08 / war_support_weekly 0.08) between tier 3 (-0.006) and tier 5 (-0.01).",
+  "evidence": "Tiers 1-3, 5: -0.002, -0.004, -0.006, -0.01; tier 4: `stability_weekly = -0.08`, `war_support_weekly = 0.08` (lines 7450-7451). Looks like a typo for 0.008.",
+  "suggested_fix": "Set lines 7450-7451 to -0.008 / 0.008.",
+  "shard": "shard_069",
+  "id": "C0666"
+ },
+ {
+  "file": "common/ideas/New_Ideologies_Ideas.txt",
+  "line": 11676,
+  "category": "copy-paste",
+  "summary": "US ideas Office_of_Minority_Business_Enterprise, ERA_Amendment and War_Powers_Resolution keep `allowed_civil_war = { has_government = communism }`, copied from Expert_Guerilla_Fighters.",
+  "evidence": "Lines 11675-11677, 11688-11690, 11703-11705: in a US civil war these ideas carry over only to a communist breakaway side, and the non-communist side loses them.",
+  "suggested_fix": "Empty the allowed_civil_war blocks (`allowed_civil_war = { }`) as the neighbouring US ideas do.",
+  "shard": "shard_069",
+  "id": "C0665"
+ },
+ {
+  "file": "common/ideas/New_Ideologies_Ideas.txt",
+  "line": 12870,
+  "category": "copy-paste",
+  "summary": "french_advisors cancels on war with YUG instead of FRA.",
+  "evidence": "french_advisors `cancel = { ROOT = { has_war_with = YUG } }` copied from yugoslavian_advisors; siblings cancel on war with the advisor's own country (Korean_Advisors -> KOR, viet_minh_advisors -> VIN).",
+  "suggested_fix": "Change `has_war_with = YUG` to `has_war_with = FRA` at 12870.",
+  "shard": "shard_069",
+  "id": "C0662"
+ },
+ {
+  "file": "common/ideas/New_Ideologies_Ideas.txt",
+  "line": 12910,
+  "category": "copy-paste",
+  "summary": "cuban_advisors cancels on war with YUG instead of CUB.",
+  "evidence": "cuban_advisors `cancel = { ROOT = { has_war_with = YUG } }` copied from yugoslavian_advisors.",
+  "suggested_fix": "Change `has_war_with = YUG` to `has_war_with = CUB` at 12910.",
+  "shard": "shard_069",
+  "id": "C0663"
+ },
+ {
+  "file": "common/ideas/New_Ideologies_Ideas.txt",
+  "line": 12995,
+  "category": "copy-paste",
+  "summary": "thai_advisors cancels on war with BRD (Burundi) instead of SIA (Siam).",
+  "evidence": "`has_war_with = BRD`; country_tags: BRD = Burundi, SIA = Siam.",
+  "suggested_fix": "Change `BRD` to `SIA` at 12995.",
+  "shard": "shard_069",
+  "id": "C0664"
+ }
+]

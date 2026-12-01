@@ -1,0 +1,134 @@
+# shard_090
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/national_focus/Cuba_60s.txt` lines 1-3882
+- `common/national_focus/DOM_49.txt` lines 1-2646
+- `common/national_focus/DOM_60s_Democratic.txt` lines 1-3716
+- `common/national_focus/DOM_Balaguer.txt` lines 1-1278
+- `common/national_focus/EBM_1950s.txt` lines 1-2120
+- `common/national_focus/EGY_50s.txt` lines 1-3178
+- `common/national_focus/EGY_50s_foreign.txt` lines 1-217
+- `common/national_focus/EGY_50s_military.txt` lines 1-429
+- `common/national_focus/ENG_1960s.txt` lines 1-2748
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `DOM_Individual_Economy.1` fired at `common/national_focus/DOM_60s_Democratic.txt:3311`
+- [Idea references to undefined ideas] `Anti-communism_propaganda` (add_ideas) at `common/national_focus/DOM_60s_Democratic.txt:1779`
+- [Idea references to undefined ideas] `Efficient_Bureacracy` (add_ideas) at `common/national_focus/DOM_60s_Democratic.txt:3477`
+- [Events fired but undefined] `Cuban_Revolution_War.0` fired at `common/national_focus/EBM_1950s.txt:870`
+- [Events fired but undefined] `Cuban_Revolution_War.1` fired at `common/national_focus/EBM_1950s.txt:887`
+- [Events fired but undefined] `Cuban_Revolution_War.2` fired at `common/national_focus/EBM_1950s.txt:906`
+- [Events fired but undefined] `Cuban_Revolution_War.3` fired at `common/national_focus/EBM_1950s.txt:920`
+- [Events fired but undefined] `Cuban_Revolution_War.4` fired at `common/national_focus/EBM_1950s.txt:1052`
+- [Events fired but undefined] `Cuban_Revolution_War.5` fired at `common/national_focus/EBM_1950s.txt:1070`
+- [Events fired but undefined] `Cuban_Revolution_War.6` fired at `common/national_focus/EBM_1950s.txt:1115`
+- [Events fired but undefined] `Cuban_Revolution_War.7` fired at `common/national_focus/EBM_1950s.txt:1238`
+- [Events fired but undefined] `EBM_Alto_Del_Mompie.0` fired at `common/national_focus/EBM_1950s.txt:1738`
+- [Events fired but undefined] `EBM_Alto_Del_Mompie.1` fired at `common/national_focus/EBM_1950s.txt:1754`
+- [Events fired but undefined] `EBM_Alto_Del_Mompie.2` fired at `common/national_focus/EBM_1950s.txt:1771`
+- [Events fired but undefined] `EBM_Alto_Del_Mompie.3` fired at `common/national_focus/EBM_1950s.txt:1814`
+- [Events fired but undefined] `EBM_Exile.0` fired at `common/national_focus/EBM_1950s.txt:18`
+- [Events fired but undefined] `EBM_Exile.1` fired at `common/national_focus/EBM_1950s.txt:69`
+- [Events fired but undefined] `EBM_Exile.10` fired at `common/national_focus/EBM_1950s.txt:278`
+- [Events fired but undefined] `EBM_Exile.11` fired at `common/national_focus/EBM_1950s.txt:180`
+- [Events fired but undefined] `EBM_Exile.12` fired at `common/national_focus/EBM_1950s.txt:212`
+- [Events fired but undefined] `EBM_Exile.13` fired at `common/national_focus/EBM_1950s.txt:2115`
+- [Events fired but undefined] `EBM_Exile.14` fired at `common/national_focus/EBM_1950s.txt:336`
+- [Events fired but undefined] `EBM_Exile.15` fired at `common/national_focus/EBM_1950s.txt:354`
+- [Events fired but undefined] `EBM_Exile.16` fired at `common/national_focus/EBM_1950s.txt:367`
+- [Events fired but undefined] `EBM_Exile.17` fired at `common/national_focus/EBM_1950s.txt:386`
+- [Events fired but undefined] `EBM_Exile.18` fired at `common/national_focus/EBM_1950s.txt:407`
+- [Events fired but undefined] `EBM_Exile.19` fired at `common/national_focus/EBM_1950s.txt:406`
+- [Events fired but undefined] `EBM_Exile.2` fired at `common/national_focus/EBM_1950s.txt:84`
+- [Events fired but undefined] `EBM_Exile.20` fired at `common/national_focus/EBM_1950s.txt:443`
+- [Events fired but undefined] `EBM_Exile.21` fired at `common/national_focus/EBM_1950s.txt:442`
+- [Events fired but undefined] `EBM_Exile.22` fired at `common/national_focus/EBM_1950s.txt:426`
+- [Events fired but undefined] `EBM_Exile.23` fired at `common/national_focus/EBM_1950s.txt:425`
+- [Events fired but undefined] `EBM_Exile.24` fired at `common/national_focus/EBM_1950s.txt:457`
+- [Events fired but undefined] `EBM_Exile.25` fired at `common/national_focus/EBM_1950s.txt:483`
+- [Events fired but undefined] `EBM_Exile.26` fired at `common/national_focus/EBM_1950s.txt:470`
+- [Events fired but undefined] `EBM_Exile.27` fired at `common/national_focus/EBM_1950s.txt:496`
+- [Events fired but undefined] `EBM_Exile.28` fired at `common/national_focus/EBM_1950s.txt:512`
+- [Events fired but undefined] `EBM_Exile.29` fired at `common/national_focus/EBM_1950s.txt:539`
+- [Events fired but undefined] `EBM_Exile.3` fired at `common/national_focus/EBM_1950s.txt:99`
+- [Events fired but undefined] `EBM_Exile.30` fired at `common/national_focus/EBM_1950s.txt:555`
+- [Events fired but undefined] `EBM_Exile.31` fired at `common/national_focus/EBM_1950s.txt:572`
+- [Events fired but undefined] `EBM_Exile.33` fired at `common/national_focus/EBM_1950s.txt:590`
+- [Events fired but undefined] `EBM_Exile.35` fired at `common/national_focus/EBM_1950s.txt:604`
+- [Events fired but undefined] `EBM_Exile.36` fired at `common/national_focus/EBM_1950s.txt:617`
+- [Events fired but undefined] `EBM_Exile.37` fired at `common/national_focus/EBM_1950s.txt:631`
+- [Events fired but undefined] `EBM_Exile.39` fired at `common/national_focus/EBM_1950s.txt:32`
+- [Events fired but undefined] `EBM_Exile.4` fired at `common/national_focus/EBM_1950s.txt:127`
+- [Events fired but undefined] `EBM_Exile.5` fired at `common/national_focus/EBM_1950s.txt:129`
+- [Events fired but undefined] `EBM_Exile.6` fired at `common/national_focus/EBM_1950s.txt:133`
+- [Events fired but undefined] `EBM_Exile.7` fired at `common/national_focus/EBM_1950s.txt:154`
+- [Events fired but undefined] `EBM_Exile.8` fired at `common/national_focus/EBM_1950s.txt:193`
+- [Events fired but undefined] `EBM_Exile.9` fired at `common/national_focus/EBM_1950s.txt:167`
+- [Events fired but undefined] `EBM_Finale.0` fired at `common/national_focus/EBM_1950s.txt:1866`
+- [Events fired but undefined] `EBM_General_Strike.0` fired at `common/national_focus/EBM_1950s.txt:1615`
+- [Events fired but undefined] `EBM_General_Strike.4` fired at `common/national_focus/EBM_1950s.txt:1636`
+- [Events fired but undefined] `EBM_General_Strike.5` fired at `common/national_focus/EBM_1950s.txt:1653`
+- [Events fired but undefined] `EBM_Hostage_Crisis.0` fired at `common/national_focus/EBM_1950s.txt:1785`
+- [Events fired but undefined] `EBM_Landingb.0` fired at `common/national_focus/EBM_1950s.txt:228`
+- [Events fired but undefined] `EBM_Landingb.2` fired at `common/national_focus/EBM_1950s.txt:245`
+- [Events fired but undefined] `EBM_Landingb.3` fired at `common/national_focus/EBM_1950s.txt:1965`
+- [Events fired but undefined] `EBM_Landingb.4` fired at `common/national_focus/EBM_1950s.txt:1982`
+- [Events fired but undefined] `EBM_Landingb.5` fired at `common/national_focus/EBM_1950s.txt:2002`
+- [Events fired but undefined] `EBM_Landingb.6` fired at `common/national_focus/EBM_1950s.txt:2048`
+- [Events fired but undefined] `EBM_Landingb.7` fired at `common/national_focus/EBM_1950s.txt:2021`
+- [Events fired but undefined] `EBM_Landingb.8` fired at `common/national_focus/EBM_1950s.txt:2061`
+- [Events fired but undefined] `EBM_Landingc.0` fired at `common/national_focus/EBM_1950s.txt:48`
+- [Events fired but undefined] `EBM_Landings.0` fired at `common/national_focus/EBM_1950s.txt:2095`
+- [Events fired but undefined] `EBM_Landings.11` fired at `common/national_focus/EBM_1950s.txt:835`
+- [Events fired but undefined] `EBM_Landings.2` fired at `common/national_focus/EBM_1950s.txt:662`
+- [Events fired but undefined] `EBM_Landings.3` fired at `common/national_focus/EBM_1950s.txt:664`
+- [Events fired but undefined] `EBM_Landings.4` fired at `common/national_focus/EBM_1950s.txt:681`
+- [Events fired but undefined] `EBM_Landings.5` fired at `common/national_focus/EBM_1950s.txt:726`
+- [Events fired but undefined] `EBM_Landings.8` fired at `common/national_focus/EBM_1950s.txt:849`
+- [Events fired but undefined] `EBM_Mutiny.0` fired at `common/national_focus/EBM_1950s.txt:1330`
+- [Events fired but undefined] `EBM_Mutiny.1` fired at `common/national_focus/EBM_1950s.txt:1437`
+- [Events fired but undefined] `EBM_Mutiny.10` fired at `common/national_focus/EBM_1950s.txt:1520`
+- [Events fired but undefined] `EBM_Mutiny.11` fired at `common/national_focus/EBM_1950s.txt:1521`
+- [Events fired but undefined] `EBM_Mutiny.12` fired at `common/national_focus/EBM_1950s.txt:1534`
+- [Events fired but undefined] `EBM_Mutiny.2` fired at `common/national_focus/EBM_1950s.txt:1365`
+- [Events fired but undefined] `EBM_Mutiny.3` fired at `common/national_focus/EBM_1950s.txt:1394`
+- [Events fired but undefined] `EBM_Mutiny.4` fired at `common/national_focus/EBM_1950s.txt:1417`
+- [Events fired but undefined] `EBM_Mutiny.5` fired at `common/national_focus/EBM_1950s.txt:1484`
+- [Events fired but undefined] `EBM_Mutiny.6` fired at `common/national_focus/EBM_1950s.txt:1486`
+- [Events fired but undefined] `EBM_Mutiny.7` fired at `common/national_focus/EBM_1950s.txt:1488`
+- [Events fired but undefined] `EBM_Mutiny.8` fired at `common/national_focus/EBM_1950s.txt:1457`
+- [Events fired but undefined] `EBM_Mutiny.9` fired at `common/national_focus/EBM_1950s.txt:1552`
+- [Events fired but undefined] `EMB_Landings.1` fired at `common/national_focus/EBM_1950s.txt:2096`
+- [Events fired but undefined] `EMB_Landingsb.1` fired at `common/national_focus/EBM_1950s.txt:229`
+- [Events fired but undefined] `EMB_Landingsc.1` fired at `common/national_focus/EBM_1950s.txt:49`
+- [Events fired but undefined] `Frank_Pais_Letter.0` fired at `common/national_focus/EBM_1950s.txt:1085`
+- [Events fired but undefined] `Frank_Pais_Letter.1` fired at `common/national_focus/EBM_1950s.txt:1179`
+- [Events fired but undefined] `Frank_Pais_Letter.2` fired at `common/national_focus/EBM_1950s.txt:1139`
+- [Events fired but undefined] `Frank_Pais_Letter.3` fired at `common/national_focus/EBM_1950s.txt:1156`
+- [Events fired but undefined] `La_Plata_Raid.1` fired at `common/national_focus/EBM_1950s.txt:788`
+- [Events fired but undefined] `Miami_Meeting.0` fired at `common/national_focus/EBM_1950s.txt:1566`
+- [Events fired but undefined] `Miami_Meeting.1` fired at `common/national_focus/EBM_1950s.txt:1582`
+- [Events fired but undefined] `Miami_Meeting.2` fired at `common/national_focus/EBM_1950s.txt:1599`
+- [Events fired but undefined] `Miret_Mission.0` fired at `common/national_focus/EBM_1950s.txt:113`
+- [Events fired but undefined] `Uvero_Attack.0` fired at `common/national_focus/EBM_1950s.txt:1036`
+- [country flags checked but never set] `Castro_Returned` checked at `common/national_focus/EBM_1950s.txt:316`, `common/national_focus/EBM_1950s.txt:319`
+- [country flags set but never checked] `EBM_Supply_Line_Decisions_Enabled` set at `common/national_focus/EBM_1950s.txt:1003`
+- [country flags set but never checked] `Enable_Civil_Intelligence_Decisions_EBM` set at `common/national_focus/EBM_1950s.txt:98`
+- [country flags set but never checked] `Enable_Fundraising_Decisions_EBM` set at `common/national_focus/EBM_1950s.txt:153`
+- [country flags set but never checked] `Enable_Manifesto_Decisions_EBM` set at `common/national_focus/EBM_1950s.txt:83`
+- [country flags set but never checked] `Felipe_Lopez_Provisional_President_Lock` set at `common/national_focus/EBM_1950s.txt:1772`
+- [country flags set but never checked] `Guerila_Training_EBM_Enabled` set at `common/national_focus/EBM_1950s.txt:368` (cleared too)
+- [country flags set but never checked] `Junta_De_Liberation_Route` set at `common/national_focus/EBM_1950s.txt:1600`
+- [country flags set but never checked] `Weapon_Purchasing_EBM_Enabled` set at `common/national_focus/EBM_1950s.txt:369` (cleared too)
+- [Idea references to undefined ideas] `Strict_Command_Structure` (add_ideas) at `common/national_focus/EBM_1950s.txt:761`
+- [Idea references to undefined ideas] `Batista_Bombing_Campaign` (remove_ideas) at `common/national_focus/EBM_1950s.txt:774`
+- [Idea references to undefined ideas] `Batista_Bombing_Campaign` (add_ideas) at `common/national_focus/EBM_1950s.txt:1071`
+- [Idea references to undefined ideas] `Medical_Training` (add_ideas) at `common/national_focus/EBM_1950s.txt:1251`
+- [Idea references to undefined ideas] `Medical_Training` (add_ideas) at `common/national_focus/EBM_1950s.txt:1298`
+- [Idea references to undefined ideas] `Batista_Bombing_Campaign` (add_ideas) at `common/national_focus/EBM_1950s.txt:2094`
+- [Decision references to undefined decisions] `Pedro_Miret_Mission` (activate_mission) at `common/national_focus/EBM_1950s.txt:112`
+- [Decision references to undefined decisions] `Cuban_General_Strike` (activate_mission) at `common/national_focus/EBM_1950s.txt:1616`
+- [Decision references to undefined decisions] `Bayamo_March_EBM` (activate_mission) at `common/national_focus/EBM_1950s.txt:1983`
+- [Decision references to undefined decisions] `EBM_General_Strike_Alt` (activate_mission) at `common/national_focus/EBM_1950s.txt:2062`

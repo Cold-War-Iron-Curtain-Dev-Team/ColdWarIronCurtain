@@ -1,0 +1,77 @@
+# shard_014
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/scripted_effects/CWIC_research_armour_naming.txt` lines 4939-5518
+- `common/scripted_effects/CWIC_spending_policies.txt` lines 1-295
+- `common/scripted_effects/CWIC_state_development.txt` lines 1-212
+- `common/scripted_effects/CWIC_tank_bookmark_research.txt` lines 1-156
+- `common/scripted_effects/CWIC_tank_designer_effects.txt` lines 1-52
+- `common/scripted_effects/Colonial_Meta_Effect.txt` lines 1-237
+- `common/scripted_effects/Corruption_Effect.txt` lines 1-112
+- `common/scripted_effects/DDR_Map_Effects.txt` lines 1-978
+- `common/scripted_effects/EGY_scripted_effects.txt` lines 1-16
+- `common/scripted_effects/ENG_scripted_effects.txt` lines 1-140
+- `common/scripted_effects/FRA_scripted_effects.txt` lines 1-509
+- `common/scripted_effects/FRE_Indochina_Effects.txt` lines 1-5628
+- `common/scripted_effects/French_Scripted_Effects.txt` lines 1-170
+- `common/scripted_effects/GDP_Calculator.txt` lines 1-1
+- `common/scripted_effects/GDP_Growth_Build_Effects.txt` lines 1-549
+
+## Phase 1 findings touching these files
+
+- [Block keys that look like typos of a known effect/trigger] `pol_air_air_ace_generation_chance_factor = {…}` at `common/scripted_effects/CWIC_spending_policies.txt:50` — did you mean `air_ace_generation_chance_factor`?
+- [Block keys that look like typos of a known effect/trigger] `pol_policing_resistance_damage_to_garrison_on_our_occupied_states = {…}` at `common/scripted_effects/CWIC_spending_policies.txt:193` — did you mean `resistance_damage_to_garrison_on_our_occupied_states`?
+- [Idea references to undefined ideas] `FRA_Influence_Overlord[ADD_INF_IDEA]` (add_ideas) at `common/scripted_effects/Colonial_Meta_Effect.txt:230`
+- [country flags set but never checked] `FRE_Atlante_Strategy_Vietnamese_Lead` set at `common/scripted_effects/FRE_Indochina_Effects.txt:228` (cleared too)
+- [country flags set but never checked] `FRE_Cao_Bac_Posture_Hold` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5360` (cleared too)
+- [country flags set but never checked] `FRE_Cao_Bac_Posture_Reinforce` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5376` (cleared too)
+- [country flags set but never checked] `FRE_Cao_Bac_Response_Active` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5348` (cleared too)
+- [country flags set but never checked] `FRE_DBP_Condor_Result_Failed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:1599` (cleared too)
+- [country flags set but never checked] `FRE_DBP_Garrison_Preserved` set at `common/scripted_effects/FRE_Indochina_Effects.txt:1539` (cleared too)
+- [country flags set but never checked] `FRE_DBP_Vulture_Result_Refused` set at `common/scripted_effects/FRE_Indochina_Effects.txt:1606` (cleared too)
+- [country flags set but never checked] `FRE_Day_River_Result_Clean` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5262` (cleared too)
+- [country flags set but never checked] `FRE_Day_River_Result_Costly` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5263` (cleared too)
+- [country flags set but never checked] `FRE_Day_River_Result_Failure` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5265` (cleared too)
+- [country flags set but never checked] `FRE_Day_River_Result_Superseded` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5264` (cleared too)
+- [country flags set but never checked] `FRE_Hoa_Binh_Phase_Counteroffensive` set at `common/scripted_effects/FRE_Indochina_Effects.txt:2796` (cleared too)
+- [country flags set but never checked] `FRE_Hoa_Binh_Phase_Salient_Established` set at `common/scripted_effects/FRE_Indochina_Effects.txt:2795` (cleared too)
+- [country flags set but never checked] `FRE_Lai_Chau_Airborne_Relief` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5147`
+- [country flags set but never checked] `FRE_Lai_Chau_Defensive_Success` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5299`, `common/scripted_effects/FRE_Indochina_Effects.txt:5300` (cleared too)
+- [country flags set but never checked] `FRE_Lai_Chau_Result_Clean` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5299` (cleared too)
+- [country flags set but never checked] `FRE_Lai_Chau_Result_Costly` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5300` (cleared too)
+- [country flags set but never checked] `FRE_Lai_Chau_Result_Failure` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5302` (cleared too)
+- [country flags set but never checked] `FRE_Lai_Chau_Result_Superseded` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5301` (cleared too)
+- [country flags set but never checked] `FRE_Mao_Khe_Result_Clean` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5251` (cleared too)
+- [country flags set but never checked] `FRE_Mao_Khe_Result_Costly` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5252` (cleared too)
+- [country flags set but never checked] `FRE_Mao_Khe_Result_Failure` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5254` (cleared too)
+- [country flags set but never checked] `FRE_Mao_Khe_Result_Superseded` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5253` (cleared too)
+- [country flags set but never checked] `FRE_Mission_Operation_Atlante_Completed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:251`, `common/scripted_effects/FRE_Indochina_Effects.txt:360`, `common/scripted_effects/FRE_Indochina_Effects.txt:398` (cleared too)
+- [country flags set but never checked] `FRE_Mission_Operation_Atlante_Failed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:272`, `common/scripted_effects/FRE_Indochina_Effects.txt:447` (cleared too)
+- [country flags set but never checked] `FRE_Mission_Operation_Castor_Completed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:831`, `common/scripted_effects/FRE_Indochina_Effects.txt:1061` (cleared too)
+- [country flags set but never checked] `FRE_Mission_Operation_Castor_Failed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:992`, `common/scripted_effects/FRE_Indochina_Effects.txt:1003`, `common/scripted_effects/FRE_Indochina_Effects.txt:1104` (cleared too)
+- [country flags set but never checked] `FRE_Mission_Operation_Lorraine_Completed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:3657`, `common/scripted_effects/FRE_Indochina_Effects.txt:3676`, `common/scripted_effects/FRE_Indochina_Effects.txt:3711` (cleared too)
+- [country flags set but never checked] `FRE_Mission_Operation_Lorraine_Failed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:3692` (cleared too)
+- [country flags set but never checked] `FRE_Mission_Operation_Pollux_Completed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:4787` (cleared too)
+- [country flags set but never checked] `FRE_Mission_Operation_Pollux_Failed` set at `common/scripted_effects/FRE_Indochina_Effects.txt:4859` (cleared too)
+- [country flags set but never checked] `FRE_Na_San_Failure` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5278` (cleared too)
+- [country flags set but never checked] `FRE_Na_San_Result_Superseded` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5277` (cleared too)
+- [country flags set but never checked] `FRE_Nghia_Lo_Airborne_Relief` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5165`
+- [country flags set but never checked] `FRE_Nghia_Lo_Result_Clean` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5287` (cleared too)
+- [country flags set but never checked] `FRE_Nghia_Lo_Result_Costly` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5288` (cleared too)
+- [country flags set but never checked] `FRE_Nghia_Lo_Result_Failure` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5290` (cleared too)
+- [country flags set but never checked] `FRE_Nghia_Lo_Result_Superseded` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5289` (cleared too)
+- [country flags set but never checked] `FRE_Operation_Castor_Failure` set at `common/scripted_effects/FRE_Indochina_Effects.txt:991`, `common/scripted_effects/FRE_Indochina_Effects.txt:1002`, `common/scripted_effects/FRE_Indochina_Effects.txt:1103` (cleared too)
+- [country flags set but never checked] `FRE_Operation_Castor_Result_Failure_Full` set at `common/scripted_effects/FRE_Indochina_Effects.txt:1108` (cleared too)
+- [country flags set but never checked] `FRE_Operation_Castor_Result_Failure_Limited` set at `common/scripted_effects/FRE_Indochina_Effects.txt:1114` (cleared too)
+- [country flags set but never checked] `FRE_Operation_Castor_Success` set at `common/scripted_effects/FRE_Indochina_Effects.txt:830`, `common/scripted_effects/FRE_Indochina_Effects.txt:1060` (cleared too)
+- [country flags set but never checked] `FRE_Operation_Cooldown_Pollux` set at `common/scripted_effects/FRE_Indochina_Effects.txt:4788`, `common/scripted_effects/FRE_Indochina_Effects.txt:4860` (cleared too)
+- [country flags set but never checked] `FRE_Operation_Lorraine_Failure` set at `common/scripted_effects/FRE_Indochina_Effects.txt:3691` (cleared too)
+- [country flags set but never checked] `FRE_Operation_Lorraine_Success` set at `common/scripted_effects/FRE_Indochina_Effects.txt:3656` (cleared too)
+- [country flags set but never checked] `FRE_Pollux_Garrison_Reinforced` set at `common/scripted_effects/FRE_Indochina_Effects.txt:4789` (cleared too)
+- [country flags set but never checked] `FRE_Vinh_Yen_Result_Clean` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5239` (cleared too)
+- [country flags set but never checked] `FRE_Vinh_Yen_Result_Costly` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5240` (cleared too)
+- [country flags set but never checked] `FRE_Vinh_Yen_Result_Failure` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5242` (cleared too)
+- [country flags set but never checked] `FRE_Vinh_Yen_Result_Superseded` set at `common/scripted_effects/FRE_Indochina_Effects.txt:5241` (cleared too)
+- [country flags checked but never set] `Communist_Coalition` checked at `common/scripted_effects/French_Scripted_Effects.txt:154`, `common/scripted_guis/Parliament.txt:251`, `events/France.txt:1317` (+2 more)
+- [country flags checked but never set] `Gaullist_Coalition` checked at `common/scripted_effects/French_Scripted_Effects.txt:145`, `common/scripted_guis/Parliament.txt:242`, `events/France.txt:1342` (+2 more)

@@ -1,0 +1,132 @@
+[
+ {
+  "file": "common/scripted_guis/JAP_National_Diet.txt",
+  "line": 48,
+  "category": "copy-paste",
+  "summary": "Chiba prefecture support/neutral/against icons read ehime_approval instead of chiba_approval.",
+  "evidence": "48: chiba_support_visible = { check_variable = { ehime_approval > 50 } }; same at 104 (= 50) and 160 (< 50). chiba_approval is set/used in JAP_scripted_effects.txt (e.g. 4650).",
+  "suggested_fix": "Replace ehime_approval with chiba_approval on lines 48, 104 and 160.",
+  "shard": "shard_076",
+  "id": "C0705"
+ },
+ {
+  "file": "common/scripted_guis/JAP_National_Diet.txt",
+  "line": 314,
+  "category": "copy-paste",
+  "summary": "Overstate-accomplishments cooldown shade checks the revise-budget cooldown flag.",
+  "evidence": "312-317: JAP_National_Diet_overstate_accomplishments_cooldownshade_visible = { ... has_country_flag = JAP_National_Diet_revise_budget_cooldown ... } \u2014 every sibling shade checks its own <action>_cooldown flag.",
+  "suggested_fix": null,
+  "shard": "shard_076",
+  "id": "C0706"
+ },
+ {
+  "file": "common/scripted_guis/Korea_gui.txt",
+  "line": 63,
+  "category": "copy-paste",
+  "summary": "Campaign_Action_2 enable condition requires KOR_Region_Selected > 49 and has_political_power > PLACEHOLDER, so the button is effectively never enabled.",
+  "evidence": "63: KOR_Region_Selected > 49 (regions are 1-10; siblings use > 0); 65: has_political_power > PLACEHOLDER (invalid value). Action costs 50 PP (line 235).",
+  "suggested_fix": "Use check_variable = { KOR_Region_Selected > 0 } and has_political_power > 49.",
+  "shard": "shard_076",
+  "id": "C0707"
+ },
+ {
+  "file": "common/scripted_guis/Korea_gui.txt",
+  "line": 648,
+  "category": "copy-paste",
+  "summary": "Selecting Region 5 shows Region 4's vote shares.",
+  "evidence": "646: KOR_Region_Selected = 5; 648-650: Candidate_N_Support = Region_4_Candidate_N_Vote_Share",
+  "suggested_fix": "Change Region_4_ to Region_5_ on lines 648-650.",
+  "shard": "shard_076",
+  "id": "C0708"
+ },
+ {
+  "file": "common/scripted_guis/PRC_Generic_GUI.txt",
+  "line": 104,
+  "category": "copy-paste",
+  "summary": "Influence pie slices 1 and 2 test array index 0 instead of 1 and 2.",
+  "evidence": "104: pie_1_visible = { check_variable = { temp_v = PRC_CCCPC_leaders_influence_gui_array^0 } }; 105: pie_2 also ^0; all others use their own index.",
+  "suggested_fix": "Use ^1 on line 104 and ^2 on line 105.",
+  "shard": "shard_076",
+  "id": "C0709"
+ },
+ {
+  "file": "common/scripted_guis/PRC_Generic_GUI.txt",
+  "line": 369,
+  "category": "copy-paste",
+  "summary": "General and marginal class next-page buttons count PRC_major_class_array instead of their own arrays.",
+  "evidence": "369: general_class_next_page_click_enabled any_of array = PRC_major_class_array; 383: marginal_class_next_page likewise.",
+  "suggested_fix": "Use PRC_general_class_array at 369 and PRC_marginal_class_array at 383.",
+  "shard": "shard_076",
+  "id": "C0710"
+ },
+ {
+  "file": "common/scripted_guis/PRC_Generic_GUI.txt",
+  "line": 394,
+  "category": "typo",
+  "summary": "Major/general class page-button effects are named *_click_enabled, so clicking them never changes the page.",
+  "evidence": "394/397/400/403: effects keys major_class_previous_page_click_enabled, major_class_next_page_click_enabled, general_class_..._click_enabled; marginal versions (406/409) correctly use *_click.",
+  "suggested_fix": "Rename the four effect keys to major_class_previous_page_click, major_class_next_page_click, general_class_previous_page_click, general_class_next_page_click.",
+  "shard": "shard_076",
+  "id": "C0711"
+ },
+ {
+  "file": "common/scripted_guis/ROC_50s_Warlord_scripted_gui.txt",
+  "line": 2107,
+  "category": "copy-paste",
+  "summary": "Xibei (Ma clique) integration clears XIK_PRESENT on state 1928 instead of QMC_PRESENT.",
+  "evidence": "1928 = { clr_state_flag = XIK_PRESENT ... } inside integrate_button_xibei_click; every sibling state clears QMC_PRESENT and PRC_scripted_effects.txt:452-453 sets QMC_PRESENT on 1928, so the flag is never removed.",
+  "suggested_fix": "Change line 2107 to clr_state_flag = QMC_PRESENT",
+  "shard": "shard_077",
+  "id": "C0712"
+ },
+ {
+  "file": "common/scripted_guis/ROC_50s_Warlord_scripted_gui.txt",
+  "line": 3760,
+  "category": "other",
+  "summary": "NOT = { A B } is NAND, so the 'soviet' Inner Mongolia status/alignment text still shows when only one MEN focus is done, overlapping the mongolian/chinese variants.",
+  "evidence": "OR = { NOT = { has_completed_focus = MEN_50s_The_Path_to_Ulaanbaatar has_completed_focus = MEN_50s_Bow_to_the_CCP } } (also line 3779). The siblings at 3797/3825 each show when one focus is done; intent is 'neither done'.",
+  "suggested_fix": "Replace with NOT = { OR = { has_completed_focus = MEN_50s_The_Path_to_Ulaanbaatar has_completed_focus = MEN_50s_Bow_to_the_CCP } } at 3760 and 3779",
+  "shard": "shard_077",
+  "id": "C0713"
+ },
+ {
+  "file": "common/scripted_guis/Secret_Swf_Project.txt",
+  "line": 793,
+  "category": "scope",
+  "summary": "Andorra's tag AND is parsed as the AND logical operator, so these lines check the viewing player's country instead of Andorra.",
+  "evidence": "AND = { insurgency_check = yes } / AND = { war_check = no } at 793, 827, 863, 897, 933, 968 in the west_europe triggers. The player's own war or insurgency state changes the West Europe overlay.",
+  "suggested_fix": "Use a scope that is not ambiguous, e.g. ANR/actual Andorra tag via var or remove the AND entries",
+  "shard": "shard_077",
+  "id": "C0714"
+ },
+ {
+  "file": "common/scripted_guis/Secret_Swf_Project.txt",
+  "line": 1668,
+  "category": "copy-paste",
+  "summary": "East Africa insurgency-only and war-only triggers require every country to be at war or in insurgency (yes) instead of none (no), so they are effectively never true.",
+  "evidence": "wt_region_east_africa_insurgency_visible: KIK = { war_check = yes } ... KEN = { war_check = yes } (1668-1681); wt_region_east_africa_war_visible: KIK = { insurgency_check = yes } ... (1700-1713). Every other region uses = no here.",
+  "suggested_fix": "Change those 28 lines to war_check = no / insurgency_check = no",
+  "shard": "shard_077",
+  "id": "C0715"
+ },
+ {
+  "file": "common/scripted_guis/UN_Tab.txt",
+  "line": 21,
+  "category": "typo",
+  "summary": "The veto click adds to a misspelled array UNS.un_vote_, and the every_country loop re-adds the voter that was already added on line 20, so it appears twice in the veto list.",
+  "evidence": "add_to_array = { UNS.un_vote_veto_list = THIS.id } (20); add_to_array = { UNS.un_vote_ = THIS.id } (21); every_country = { limit = { has_country_flag = UN_VETO_ONGOING } add_to_array = { UNS.un_vote_veto_list = THIS.id } } (23-28), where the flag was set at 17. The same code is at 1320-1332.",
+  "suggested_fix": "Delete line 20 and line 21 (and 1324-1325)",
+  "shard": "shard_077",
+  "id": "C0716"
+ },
+ {
+  "file": "common/scripted_guis/UN_Tab.txt",
+  "line": 101,
+  "category": "always-false",
+  "summary": "Global flag un_sec_reform is never set anywhere in the mod, so the vote indicators for temporary seats 1, 2, 14 and 15 never show.",
+  "evidence": "has_global_flag = un_sec_reform at 101, 115, 124, 138, 152, 161, 546, 560, 569, 583, 597, 606; a grep of the mod finds no set_global_flag for it.",
+  "suggested_fix": null,
+  "shard": "shard_077",
+  "id": "C0717"
+ }
+]

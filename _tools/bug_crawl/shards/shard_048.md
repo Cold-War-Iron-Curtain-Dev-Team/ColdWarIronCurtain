@@ -1,0 +1,201 @@
+# shard_048
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/Paraguay.txt` lines 1-1130
+- `events/Persia.txt` lines 1-1181
+- `events/Peru.txt` lines 1-738
+- `events/Philippines.txt` lines 1-1973
+- `events/Phu Dai Army.txt` lines 1-170
+- `events/Poland_1950s_Events.txt` lines 1-270
+- `events/Polish_Events.txt` lines 1-348
+- `events/Portugal.txt` lines 1-615
+- `events/President_Gingrich.txt` lines 1-58
+- `events/President_Robertson.txt` lines 1-116
+- `events/Project_COLDFEET.txt` lines 1-67
+- `events/Project_FUBELT.txt` lines 1-130
+- `events/Qasim_Iraq_Events.txt` lines 1-218
+- `events/Qatari_Events.txt` lines 1-268
+- `events/RCO_alert.txt` lines 1-2
+- `events/RCO_events.txt` lines 1-105
+- `events/RHO_events_1950s.txt` lines 1-15
+- `events/RUS_FSB_1990s.txt` lines 1-142
+- `events/RUS_Yeltsin_Events.txt` lines 1-752
+- `events/Recommission_the_Fleets.txt` lines 1-59
+- `events/Red_Scare_USA.txt` lines 1-999
+- `events/Romania.txt` lines 1-213
+- `events/Russia_1990s.txt` lines 1-729
+- `events/SAF_1960s.txt` lines 1-2244
+- `events/SGP.txt` lines 1-14
+- `events/SIA.txt` lines 1-1950
+- `events/SKnews.txt` lines 1-114
+- `events/SOV_Andropov_Events.txt` lines 1-665
+- `events/SOV_Beria_Events.txt` lines 1-151
+- `events/SOV_Bulganin_events.txt` lines 1-386
+- `events/SOV_German_Question.txt` lines 1-51
+- `events/SOV_Interventions_Molotov.txt` lines 1-75
+- `events/SOV_Kaganovich_Events.txt` lines 1-253
+- `events/SOV_Khrushchev_Events.txt` lines 1-887
+- `events/SOV_Molotov_events.txt` lines 1-277
+- `events/SOV_October_Revolution.txt` lines 1-44
+- `events/SOV_Sherbitskiy.txt` lines 1-18
+- `events/SOV_Stalin.txt` lines 1-627
+- `events/SOV_Unit_Leader_Event.txt` lines 1-58
+- `events/SOV_Ustinov_events.txt` lines 1-276
+- `events/SOV_Zhukov_Events.txt` lines 1-161
+- `events/SOV_state_of_the_union.txt` lines 1-455
+- `events/SRT.txt` lines 1-496
+- `events/SSNP_Insurgency.txt` lines 1-132
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `par.16` (country_event) defined `events/Paraguay.txt:295` — is_triggered_only
+- [Events defined but never fired] `par.24` (country_event) defined `events/Paraguay.txt:469` — is_triggered_only
+- [Events fired but undefined] `news.506` fired at `events/Persia.txt:251`
+- [Events fired but undefined] `news.507` fired at `events/Persia.txt:268`
+- [Events fired but undefined] `news.508` fired at `events/Persia.txt:313`
+- [Events defined but never fired] `news.503` (news_event) defined `events/Persia.txt:554` — is_triggered_only
+- [Events defined but never fired] `persia.1` (country_event) defined `events/Persia.txt:11` — is_triggered_only
+- [Events defined but never fired] `persia.10` (news_event) defined `events/Persia.txt:82` — is_triggered_only
+- [Events defined but never fired] `persia.1000` (country_event) defined `events/Persia.txt:587` — is_triggered_only
+- [Events defined but never fired] `persia.11` (country_event) defined `events/Persia.txt:236` — is_triggered_only
+- [Events defined but never fired] `persia.12` (country_event) defined `events/Persia.txt:274` — is_triggered_only
+- [Events defined but never fired] `persia.13` (country_event) defined `events/Persia.txt:319` — is_triggered_only
+- [Events defined but never fired] `persia.14` (country_event) defined `events/Persia.txt:349` — is_triggered_only
+- [Events defined but never fired] `persia.17` (country_event) defined `events/Persia.txt:369` — is_triggered_only
+- [Events defined but never fired] `persia.18` (country_event) defined `events/Persia.txt:387` — is_triggered_only
+- [Events defined but never fired] `persia.19` (country_event) defined `events/Persia.txt:408` — is_triggered_only
+- [Events defined but never fired] `persia.3` (country_event) defined `events/Persia.txt:99` — is_triggered_only
+- [Events defined but never fired] `persia.4000` (country_event) defined `events/Persia.txt:621` — is_triggered_only
+- [Events defined but never fired] `persia.6` (country_event) defined `events/Persia.txt:185` — is_triggered_only
+- [Events defined but never fired] `persia.8750` (news_event) defined `events/Persia.txt:743` — is_triggered_only
+- [Events defined but never fired] `persia.9000` (news_event) defined `events/Persia.txt:692` — is_triggered_only
+- [Events defined but never fired] `six_day_war.150` (news_event) defined `events/Persia.txt:709` — is_triggered_only
+- [Events defined but never fired] `six_day_war.160` (news_event) defined `events/Persia.txt:726` — is_triggered_only
+- [country flags set but never checked] `PER_night_of_purification` set at `events/Persia.txt:201`
+- [country flags set but never checked] `iranian_civil_war` set at `events/Persia.txt:178` (cleared too)
+- [country flags set but never checked] `reformist_victory` set at `events/Persia.txt:569`
+- [Events defined but never fired] `HUK_insurgency.1` (country_event) defined `events/Philippines.txt:13` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.11` (country_event) defined `events/Philippines.txt:248` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.12` (country_event) defined `events/Philippines.txt:264` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.13` (country_event) defined `events/Philippines.txt:281` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.14` (country_event) defined `events/Philippines.txt:322` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.15` (country_event) defined `events/Philippines.txt:356` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.16` (country_event) defined `events/Philippines.txt:371` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.17` (country_event) defined `events/Philippines.txt:385` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.2` (country_event) defined `events/Philippines.txt:30` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.3` (country_event) defined `events/Philippines.txt:50` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.4` (country_event) defined `events/Philippines.txt:69` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.5` (country_event) defined `events/Philippines.txt:86` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency.9` (country_event) defined `events/Philippines.txt:217` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency_options.1` (country_event) defined `events/Philippines.txt:1227` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency_options.11` (news_event) defined `events/Philippines.txt:1342` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency_options.2` (country_event) defined `events/Philippines.txt:1245` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency_options.3` (country_event) defined `events/Philippines.txt:1260` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency_options.4` (country_event) defined `events/Philippines.txt:1276` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency_options.5` (country_event) defined `events/Philippines.txt:1291` — is_triggered_only
+- [Events defined but never fired] `HUK_insurgency_options.6` (country_event) defined `events/Philippines.txt:1307` — is_triggered_only
+- [Events defined but never fired] `HUK_prp.6` (country_event) defined `events/Philippines.txt:1162` — is_triggered_only
+- [Events defined but never fired] `PHI_Econ.100` (news_event) defined `events/Philippines.txt:1852` — is_triggered_only
+- [Events defined but never fired] `PHI_Econ.3` (country_event) defined `events/Philippines.txt:1644` — is_triggered_only
+- [Events defined but never fired] `PHI_Flavor.2` (country_event) defined `events/Philippines.txt:1043` — is_triggered_only
+- [Events defined but never fired] `PHI_Quirino.100` (news_event) defined `events/Philippines.txt:1597` — is_triggered_only
+- [Events defined but never fired] `PHI_Timed.1` (country_event) defined `events/Philippines.txt:1411` — is_triggered_only
+- [Events defined but never fired] `PHI_Timed.2` (country_event) defined `events/Philippines.txt:1424` — is_triggered_only
+- [Events defined but never fired] `PHI_Timed.3` (country_event) defined `events/Philippines.txt:1437` — is_triggered_only
+- [Events defined but never fired] `PHI_Timed.4` (country_event) defined `events/Philippines.txt:1450` — is_triggered_only
+- [Events defined but never fired] `PHI_Timed.5` (country_event) defined `events/Philippines.txt:1463` — is_triggered_only
+- [Events defined but never fired] `PHI_Timed.6` (country_event) defined `events/Philippines.txt:1476` — is_triggered_only
+- [Events defined but never fired] `philippines.2` (news_event) defined `events/Philippines.txt:617` — is_triggered_only
+- [Events defined but never fired] `philippines.3` (news_event) defined `events/Philippines.txt:646` — is_triggered_only
+- [country flags set but never checked] `Enable_PQC_Decisions` set at `events/Phu Dai Army.txt:80`
+- [country flags set but never checked] `PQC_Unification_War_Declared` set at `events/Phu Dai Army.txt:168`
+- [Events defined but never fired] `POL.27` (country_event) defined `events/Polish_Events.txt:310` — is_triggered_only
+- [Events defined but never fired] `POL.7` (country_event) defined `events/Polish_Events.txt:5` — is_triggered_only
+- [Events defined but never fired] `Carnation_Revolution.10000` (country_event) defined `events/Portugal.txt:499` — is_triggered_only
+- [Events defined but never fired] `POR.850` (country_event) defined `events/Portugal.txt:172` — is_triggered_only
+- [Events defined but never fired] `POR.851` (country_event) defined `events/Portugal.txt:220` — is_triggered_only
+- [Events defined but never fired] `POR.855` (country_event) defined `events/Portugal.txt:252` — is_triggered_only
+- [Events defined but never fired] `POR.856` (country_event) defined `events/Portugal.txt:278` — is_triggered_only
+- [Events defined but never fired] `POR.900` (country_event) defined `events/Portugal.txt:304` — is_triggered_only
+- [Events defined but never fired] `POR.901` (country_event) defined `events/Portugal.txt:338` — is_triggered_only
+- [Events defined but never fired] `por.3` (country_event) defined `events/Portugal.txt:127` — is_triggered_only
+- [Events defined but never fired] `por.5` (country_event) defined `events/Portugal.txt:544` — is_triggered_only
+- [Events defined but never fired] `por.6` (country_event) defined `events/Portugal.txt:568` — is_triggered_only
+- [Events defined but never fired] `por_decolonial.1` (country_event) defined `events/Portugal.txt:440` — is_triggered_only
+- [Events defined but never fired] `por_decolonial.10` (country_event) defined `events/Portugal.txt:476` — is_triggered_only
+- [Events defined but never fired] `por_decolonial.2` (country_event) defined `events/Portugal.txt:461` — is_triggered_only
+- [Events defined but never fired] `swfs.16` (country_event) defined `events/Portugal.txt:414` — is_triggered_only
+- [country flags set but never checked] `suppress_carnation_revolution` set at `events/Portugal.txt:523`
+- [Events defined but never fired] `Robertson88.6` (news_event) defined `events/President_Robertson.txt:46` — is_triggered_only
+- [Events defined but never fired] `Robertson88.7` (news_event) defined `events/President_Robertson.txt:60` — is_triggered_only
+- [Events defined but never fired] `Robertson88.8` (country_event) defined `events/President_Robertson.txt:101` — is_triggered_only
+- [Decision references to undefined decisions] `Right_to_Life_Amendment_Passage` (activate_mission) at `events/President_Robertson.txt:86`
+- [Events defined but never fired] `Project_COLDFEET.1` (country_event) defined `events/Project_COLDFEET.txt:4` — is_triggered_only
+- [Events defined but never fired] `Project_COLDFEET.2` (country_event) defined `events/Project_COLDFEET.txt:21` — is_triggered_only
+- [Events defined but never fired] `Project_COLDFEET.3` (country_event) defined `events/Project_COLDFEET.txt:37` — is_triggered_only
+- [Events defined but never fired] `Project_COLDFEET.4` (country_event) defined `events/Project_COLDFEET.txt:53` — is_triggered_only
+- [Events defined but never fired] `FUBELT.1` (country_event) defined `events/Project_FUBELT.txt:8` — is_triggered_only
+- [global flags set but never checked] `FUBELT_successful` set at `events/Project_FUBELT.txt:33`
+- [Events defined but never fired] `RamadanRevolution.2` (country_event) defined `events/Qasim_Iraq_Events.txt:43` — is_triggered_only
+- [Events defined but never fired] `RamadanRevolution.3` (country_event) defined `events/Qasim_Iraq_Events.txt:56` — is_triggered_only
+- [Events defined but never fired] `rhodesia.1` (country_event) defined `events/RHO_events_1950s.txt:3` — is_triggered_only
+- [country flags set but never checked] `RUS_fsb_traditional_leadership` set at `events/RUS_FSB_1990s.txt:115`
+- [country flags set but never checked] `RUS_mbrf_preserved` set at `events/RUS_FSB_1990s.txt:61`
+- [country flags set but never checked] `RUS_mbrf_weakened` set at `events/RUS_FSB_1990s.txt:31`
+- [country flags set but never checked] `RUS_patrushev_fsb` set at `events/RUS_FSB_1990s.txt:137`
+- [country flags set but never checked] `RUS_siloviki_ascendant` set at `events/RUS_FSB_1990s.txt:138`
+- [country flags set but never checked] `BLR_agreed_belovezha` set at `events/RUS_Yeltsin_Events.txt:43`
+- [country flags set but never checked] `BLR_ratified_belovezha` set at `events/RUS_Yeltsin_Events.txt:96`
+- [country flags set but never checked] `Belovezh_Talks_Initiated` set at `events/RUS_Yeltsin_Events.txt:27`
+- [country flags set but never checked] `Chernomyrdin_Appointed_PM` set at `events/RUS_Yeltsin_Events.txt:215`
+- [country flags set but never checked] `EuroFaculty_Established` set at `events/RUS_Yeltsin_Events.txt:406`
+- [country flags set but never checked] `Federation_Treaty_Signed` set at `events/RUS_Yeltsin_Events.txt:464`
+- [country flags set but never checked] `First_Chechen_War_Active` set at `events/RUS_Yeltsin_Events.txt:316`
+- [country flags set but never checked] `Gaidar_Appointed_PM` set at `events/RUS_Yeltsin_Events.txt:204`
+- [country flags set but never checked] `Kozyrev_Diplomacy_Active` set at `events/RUS_Yeltsin_Events.txt:358`
+- [country flags set but never checked] `Loans_for_Shares_Rejected` set at `events/RUS_Yeltsin_Events.txt:692`
+- [country flags set but never checked] `Oligarchs_Empowered` set at `events/RUS_Yeltsin_Events.txt:684`
+- [country flags set but never checked] `PfP_Program_Active` set at `events/RUS_Yeltsin_Events.txt:432`
+- [country flags set but never checked] `Price_Liberalization_Enacted` set at `events/RUS_Yeltsin_Events.txt:644`
+- [country flags set but never checked] `Primakov_Stabilization_Complete` set at `events/RUS_Yeltsin_Events.txt:748`
+- [country flags set but never checked] `Regiment_366th_Withdrawn` set at `events/RUS_Yeltsin_Events.txt:615`
+- [country flags set but never checked] `Ruble_Corridor_Established` set at `events/RUS_Yeltsin_Events.txt:710`
+- [country flags set but never checked] `Russia_CBSS_Member` set at `events/RUS_Yeltsin_Events.txt:390`
+- [country flags set but never checked] `Russian_1998_Default_Occurred` set at `events/RUS_Yeltsin_Events.txt:729`
+- [country flags set but never checked] `Russian_Armed_Forces_Officially_Formed` set at `events/RUS_Yeltsin_Events.txt:586`
+- [country flags set but never checked] `Russian_Federation_Established` set at `events/RUS_Yeltsin_Events.txt:61`
+- [country flags set but never checked] `Russian_Troops_In_Tajikistan` set at `events/RUS_Yeltsin_Events.txt:298`
+- [country flags set but never checked] `Rutskoy_Vice_President` set at `events/RUS_Yeltsin_Events.txt:184`
+- [country flags set but never checked] `Sukhumi_Massacre_Handled` set at `events/RUS_Yeltsin_Events.txt:487`
+- [country flags set but never checked] `UKR_ratified_belovezha` set at `events/RUS_Yeltsin_Events.txt:79`
+- [country flags set but never checked] `Voucher_Privatization_Complete` set at `events/RUS_Yeltsin_Events.txt:663`
+- [country flags set but never checked] `Yeltsin_Crowds_Mobilized` set at `events/RUS_Yeltsin_Events.txt:337`
+- [global flags set but never checked] `Belovezh_Accords_Signed` set at `events/RUS_Yeltsin_Events.txt:60`
+- [global flags set but never checked] `CWIC_90S_POST_SOVIET_ORDER` set at `common/scripted_effects/CWIC_1990s_effects.txt:4`, `events/RUS_Yeltsin_Events.txt:133`, `events/SovietUnion_Historical_Events.txt:843` (cleared too)
+- [Events defined but never fired] `eng_mobilization.2` (news_event) defined `events/Recommission_the_Fleets.txt:42` — is_triggered_only
+- [Events defined but never fired] `Red_Scare_Cul.9` (news_event) defined `events/Red_Scare_USA.txt:581` — is_triggered_only
+- [country flags set but never checked] `Supreme_Court_Resignation` set at `events/Red_Scare_USA.txt:915`
+- [Events defined but never fired] `swfs.3` (country_event) defined `events/Romania.txt:110` — is_triggered_only
+- [Events defined but never fired] `swfs.4` (country_event) defined `events/Romania.txt:154` — is_triggered_only
+- [Events defined but never fired] `CPS_CW.1` (country_event) defined `events/Russia_1990s.txt:569` — is_triggered_only
+- [Events defined but never fired] `CPS_CW.2` (country_event) defined `events/Russia_1990s.txt:584` — is_triggered_only
+- [Events defined but never fired] `CPS_CW.3` (country_event) defined `events/Russia_1990s.txt:599` — is_triggered_only
+- [Events defined but never fired] `CSTO.3` (news_event) defined `events/Russia_1990s.txt:87` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.1` (news_event) defined `events/Russia_1990s.txt:123` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.10` (country_event) defined `events/Russia_1990s.txt:258` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.11` (country_event) defined `events/Russia_1990s.txt:278` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.12` (news_event) defined `events/Russia_1990s.txt:292` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.13` (news_event) defined `events/Russia_1990s.txt:307` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.2` (news_event) defined `events/Russia_1990s.txt:138` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.3` (news_event) defined `events/Russia_1990s.txt:153` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.4` (news_event) defined `events/Russia_1990s.txt:168` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.5` (news_event) defined `events/Russia_1990s.txt:183` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.6` (news_event) defined `events/Russia_1990s.txt:198` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.7` (news_event) defined `events/Russia_1990s.txt:213` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.8` (news_event) defined `events/Russia_1990s.txt:228` — is_triggered_only
+- [Events defined but never fired] `RUS_90s.9` (news_event) defined `events/Russia_1990s.txt:243` — is_triggered_only
+- [Events defined but never fired] `RUS_CW.100` (news_event) defined `events/Russia_1990s.txt:463` — is_triggered_only
+- [Events defined but never fired] `RUS_DPRK.1` (news_event) defined `events/Russia_1990s.txt:662` — is_triggered_only
+- [Events defined but never fired] `RUS_DPRK.2` (country_event) defined `events/Russia_1990s.txt:680` — is_triggered_only
+- [Events defined but never fired] `RUS_DPRK.3` (country_event) defined `events/Russia_1990s.txt:704` — is_triggered_only

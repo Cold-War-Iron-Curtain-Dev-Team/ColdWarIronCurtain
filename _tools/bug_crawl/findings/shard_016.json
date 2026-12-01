@@ -1,0 +1,18 @@
+[
+  {
+    "file": "common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt",
+    "line": 1293,
+    "category": "copy-paste",
+    "summary": "Soviet oil-pricing interest discount checks global flag CWIC_oil_pricing_SOV, but the flag actually set is CWIC_oil_pricing_USSR, so the SOV discount never applies.",
+    "evidence": "Line 1293: `limit = { has_global_flag = CWIC_oil_pricing_SOV }`. The only setter is common/decisions/CWIC_Capital_Controls.txt:478 `set_global_flag = CWIC_oil_pricing_USSR`, and the sibling cwic_oil_pricing_monthly (line 2160) checks CWIC_oil_pricing_USSR. CWIC_oil_pricing_SOV is never set anywhere.",
+    "suggested_fix": "Change line 1293 to `limit = { has_global_flag = CWIC_oil_pricing_USSR }`."
+  },
+  {
+    "file": "common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt",
+    "line": 570,
+    "category": "always-false",
+    "summary": "Credit-recovery bonus for tier-3 countries requires Credit_Rating to be 2 or 3 AND greater than 5 at the same time, so it can never fire.",
+    "evidence": "Lines 570-580: `OR = { check_variable = { Credit_Rating = 2 } check_variable = { Credit_Rating = 3 } }` followed by `check_variable = { Credit_Rating > 5 }` in the same limit. Looks copy-pasted from the block above (lines 549-564), which uses `> 5`.",
+    "suggested_fix": "Remove the `check_variable = { Credit_Rating > 5 }` at lines 578-580 so low-rated tier-3 countries get the +1 progress."
+  }
+]

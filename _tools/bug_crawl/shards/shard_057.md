@@ -1,0 +1,96 @@
+# shard_057
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/resourceboost.txt` lines 1-273
+- `events/rwanda.txt` lines 1-553
+- `events/saf.txt` lines 1-1087
+- `events/shanghai_communique.txt` lines 1-378
+- `events/sierra leone.txt` lines 1-316
+- `events/somalia.txt` lines 1-531
+- `events/south_africa.txt` lines 1-788
+- `events/soviets_ww3.txt` lines 1-113
+- `events/tajik_civil_war.txt` lines 1-20
+- `events/the_gambia.txt` lines 1-178
+- `events/trieste_crisis.txt` lines 1-328
+- `events/tutorial.txt` lines 1-627
+- `events/zimbabwe.txt` lines 1-1472
+- `common/decisions/AFG_decisions.txt` lines 1-41
+- `common/decisions/Agriculture.txt` lines 1-115
+- `common/decisions/Angola_Decisions.txt` lines 1-2631
+- `common/decisions/Arakan_Insurgency.txt` lines 1-339
+- `common/decisions/Bamileke_War.txt` lines 1-419
+- `common/decisions/Beijing_pact_decisions.txt` lines 1-636
+- `common/decisions/Burma_Conflicts.txt` lines 1-3045
+- `common/decisions/CAM.txt` lines 1-326
+- `common/decisions/CENTO_decisions.txt` lines 1-273
+- `common/decisions/COL_LaVio_decision.txt` lines 1-50
+- `common/decisions/CWIC_Capital_Controls.txt` lines 1-493
+- `common/decisions/CWIC_MNC_Targeted_Nationalization.txt` lines 1-1818
+- `common/decisions/Cambodian_Civil_War.txt` lines 1-1120
+- `common/decisions/Contra_Insurgency.txt` lines 1-336
+- `common/decisions/Crusader_Insurgency.txt` lines 1-264
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `resourcegain.50` (country_event) defined `events/resourceboost.txt:3` — is_triggered_only
+- [Events defined but never fired] `resourcegain.99` (country_event) defined `events/resourceboost.txt:249` — is_triggered_only
+- [Events defined but never fired] `resourcegain.999` (country_event) defined `events/resourceboost.txt:263` — is_triggered_only
+- [country flags set but never checked] `persiaoil` set at `events/resourceboost.txt:256`, `events/resourceboost.txt:270`
+- [country flags set but never checked] `rwandan_genocide` set at `events/rwanda.txt:456` (cleared too)
+- [Events defined but never fired] `saf.100` (country_event) defined `events/saf.txt:66` — is_triggered_only
+- [Events defined but never fired] `saf.101` (country_event) defined `events/saf.txt:86` — is_triggered_only
+- [Events defined but never fired] `saf.500` (country_event) defined `events/saf.txt:37` — is_triggered_only
+- [Events defined but never fired] `saf_flavor.1` (country_event) defined `events/saf.txt:105` — is_triggered_only
+- [Events defined but never fired] `saf_flavor.2` (country_event) defined `events/saf.txt:126` — is_triggered_only
+- [Events defined but never fired] `saf_flavor.3` (country_event) defined `events/saf.txt:148` — is_triggered_only
+- [Events defined but never fired] `saf_flavor.4` (country_event) defined `events/saf.txt:166` — is_triggered_only
+- [Events defined but never fired] `saf_flavor.5` (country_event) defined `events/saf.txt:184` — is_triggered_only
+- [Events defined but never fired] `saf_news.100` (news_event) defined `events/saf.txt:4` — is_triggered_only
+- [Events defined but never fired] `saf_news.200` (news_event) defined `events/saf.txt:20` — is_triggered_only
+- [Events defined but never fired] `Shanghai_Communique.13` (news_event) defined `events/shanghai_communique.txt:261` — is_triggered_only
+- [Events defined but never fired] `Shanghai_Communique.14` (news_event) defined `events/shanghai_communique.txt:296` — is_triggered_only
+- [Events defined but never fired] `sie.9` (country_event) defined `events/sierra leone.txt:258` — is_triggered_only
+- [Events defined but never fired] `ogaden_war.1` (country_event) defined `events/somalia.txt:206` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_foreign.1` (country_event) defined `events/somalia.txt:439` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_foreign.2` (country_event) defined `events/somalia.txt:461` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_foreign.3` (country_event) defined `events/somalia.txt:481` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_news.11` (news_event) defined `events/somalia.txt:389` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_news.13` (news_event) defined `events/somalia.txt:421` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_news.2` (news_event) defined `events/somalia.txt:245` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_news.3` (news_event) defined `events/somalia.txt:261` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_news.4` (news_event) defined `events/somalia.txt:277` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_news.5` (news_event) defined `events/somalia.txt:293` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_news.6` (news_event) defined `events/somalia.txt:309` — is_triggered_only
+- [Events defined but never fired] `ogaden_war_news.7` (news_event) defined `events/somalia.txt:325` — is_triggered_only
+- [Events defined but never fired] `cw_saf.4` (country_event) defined `events/south_africa.txt:139` — is_triggered_only
+- [country flags set but never checked] `saf_strijdom` set at `events/south_africa.txt:337` (cleared too)
+- [country flags set but never checked] `saf_verwoerd` set at `events/south_africa.txt:389`
+- [Events defined but never fired] `soviets_ww3_victory.1` (news_event) defined `events/soviets_ww3.txt:4` — is_triggered_only
+- [Events defined but never fired] `soviets_ww3_victory.3` (news_event) defined `events/soviets_ww3.txt:48` — is_triggered_only
+- [Events defined but never fired] `soviets_ww3_victory.4` (news_event) defined `events/soviets_ww3.txt:70` — is_triggered_only
+- [Events defined but never fired] `soviets_ww3_victory.5` (news_event) defined `events/soviets_ww3.txt:92` — is_triggered_only
+- [Events defined but never fired] `TAJ_civil_war.1` (country_event) defined `events/tajik_civil_war.txt:3` — is_triggered_only
+- [Events defined but never fired] `ITA_koper.1` (country_event) defined `events/trieste_crisis.txt:193` — is_triggered_only
+- [Events defined but never fired] `ITA_koper.2` (country_event) defined `events/trieste_crisis.txt:218` — is_triggered_only
+- [Events defined but never fired] `ITA_trieste.1` (country_event) defined `events/trieste_crisis.txt:147` — is_triggered_only
+- [Events defined but never fired] `ITA_trieste.2` (country_event) defined `events/trieste_crisis.txt:163` — is_triggered_only
+- [Events defined but never fired] `ITA_trieste.3` (country_event) defined `events/trieste_crisis.txt:178` — is_triggered_only
+- [Events defined but never fired] `ITA_trieste.5` (country_event) defined `events/trieste_crisis.txt:281` — is_triggered_only
+- [Events defined but never fired] `ITA_trieste.6` (country_event) defined `events/trieste_crisis.txt:315` — is_triggered_only
+- [Events defined but never fired] `YUG_koper.1` (country_event) defined `events/trieste_crisis.txt:240` — is_triggered_only
+- [Events defined but never fired] `YUG_koper.2` (country_event) defined `events/trieste_crisis.txt:260` — is_triggered_only
+- [Events defined but never fired] `YUG_trieste.1` (country_event) defined `events/trieste_crisis.txt:85` — is_triggered_only
+- [Events defined but never fired] `YUG_trieste.2` (country_event) defined `events/trieste_crisis.txt:109` — is_triggered_only
+- [Events defined but never fired] `YUG_trieste.3` (country_event) defined `events/trieste_crisis.txt:129` — is_triggered_only
+- [Events defined but never fired] `news_trieste.1` (news_event) defined `events/trieste_crisis.txt:299` — is_triggered_only
+- [global flags set but never checked] `ita_annexed_trieste` set at `common/decisions/trieste_crisis.txt:27`, `events/trieste_crisis.txt:121`
+- [Events defined but never fired] `TUTOR.211` (country_event) defined `events/tutorial.txt:616` — is_triggered_only
+- [Events fired but undefined] `Biafra_War.2` fired at `common/decisions/Angola_Decisions.txt:413`
+- [country flags checked but never set] `biafra_war` checked at `common/decisions/Angola_Decisions.txt:510`, `common/on_actions/wars_on_actions.txt:1051`, `common/on_actions/wars_on_actions.txt:1062` (+2 more)
+- [global flags set but never checked] `OP_SAVANNAH_FAIL` set at `common/decisions/Angola_Decisions.txt:676`
+- [global flags set but never checked] `OP_SAVANNAH_FAIL_DOC` set at `common/decisions/Angola_Decisions.txt:618`
+- [global flags set but never checked] `UNITA_ANGOLA` set at `common/decisions/Angola_Decisions.txt:669`
+- [country flags checked but never set] `PRC_SOV_faction_leader` checked at `common/decisions/Beijing_pact_decisions.txt:10`, `common/decisions/Beijing_pact_decisions.txt:17`
+- [country flags set but never checked] `COL_PSG_GUI_FLAG` set at `common/decisions/COL_LaVio_decision.txt:13`
+- [Events fired but undefined] `CWIC_OIL_ORDER.1` fired at `common/decisions/CWIC_Capital_Controls.txt:484`

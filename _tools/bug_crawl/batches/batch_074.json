@@ -1,0 +1,122 @@
+[
+ {
+  "file": "common/scripted_triggers/cwic_mnc_triggers.txt",
+  "line": 40,
+  "category": "always-true",
+  "summary": "cwic_mnc_host_bloc_ok uses NOT = { A B C } (NOT of an AND) over three mutually exclusive governments, so it is always true and communist hosts are never blocked.",
+  "evidence": "NOT = { has_government = communism has_government = maoism has_government = trotskyism } -- a country can't have all three, so NOT is always true; the comment says communists should only deal via concessions.",
+  "suggested_fix": "NOT = { OR = { has_government = communism has_government = maoism has_government = trotskyism } }",
+  "shard": "shard_033",
+  "id": "C0169"
+ },
+ {
+  "file": "events/Afghanistan_War.txt",
+  "line": 985,
+  "category": "copy-paste",
+  "summary": "AFG_War.26 (ceasefire request to Pakistan) sends PAK AFG_War.26 again instead of the Pakistan reply AFG_War.27; chain dead-ends (fire_only_once).",
+  "evidence": "`PAK = { country_event = AFG_War.26 }` while AFG_War.27 is the '(Pakistan event)' ceasefire offer.",
+  "suggested_fix": "PAK = { country_event = AFG_War.27 }",
+  "shard": "shard_035",
+  "id": "C0198"
+ },
+ {
+  "file": "events/Afghanistan_War.txt",
+  "line": 1007,
+  "category": "copy-paste",
+  "summary": "AFG_War.27 option b re-fires AFG_War.27 to AFG instead of AFG_War.28 (Incorporate Pakistani Parties), which is otherwise never fired.",
+  "evidence": "`AFG = { country_event = { id = AFG_War.27 days = 182 } }`; sibling AFG_War.24 sends AFG_War.25 in the same slot.",
+  "suggested_fix": "AFG = { country_event = { id = AFG_War.28 days = 182 } }",
+  "shard": "shard_035",
+  "id": "C0199"
+ },
+ {
+  "file": "events/America_1950s_Expansion.txt",
+  "line": 1013,
+  "category": "always-false",
+  "summary": "CWC_Police_Action.6 bonus checks USA flag supporting_KMT_CCW, which is only set by USA_CWC.2, an event nothing fires.",
+  "evidence": "`USA = { has_country_flag = supporting_KMT_CCW }`; only setter is USA_CWC.2 (line 1049), which Phase 1 lists as never fired.",
+  "suggested_fix": null,
+  "shard": "shard_035",
+  "id": "C0203"
+ },
+ {
+  "file": "events/American_Civil_Rights.txt",
+  "line": 235,
+  "category": "always-true",
+  "summary": "Option a trigger is OR of three NOTs, which is true for every country, so SAF/ZIM/fascist readers see both options.",
+  "evidence": "trigger = { OR = { NOT = { has_government = fascism } NOT = { tag = SAF } NOT = { tag = ZIM } } } - any country fails at least one tag check.",
+  "suggested_fix": "trigger = { NOT = { has_government = fascism tag = SAF tag = ZIM } }",
+  "shard": "shard_035",
+  "id": "C0202"
+ },
+ {
+  "file": "events/Arab-Israeli_War_1973.txt",
+  "line": 847,
+  "category": "copy-paste",
+  "summary": "ISR_1973.15 checks controls_state = 758 (Steiermark, Austria) as 'Golan'; Golan is 759 everywhere else, so the event can never trigger.",
+  "evidence": "`controls_state = 758 #Golan` vs ISR_1973.14 / SYR_1973.2 `controls_state = 759 #Golan`; history/states/758-Steiermark.txt.",
+  "suggested_fix": "controls_state = 759 #Golan",
+  "shard": "shard_035",
+  "id": "C0200"
+ },
+ {
+  "file": "events/Arab-Israeli_War_1973.txt",
+  "line": 1193,
+  "category": "copy-paste",
+  "summary": "SYR_1973.4 'Offer cease-fire to Israel' sends ISR_1973.14 (Israel defends Golan, a triggered/conditional event) instead of Syria's ceasefire offer ISR_1973.19.",
+  "evidence": "SYR_1973.4.a: `ISR = { country_event = ISR_1973.14 }`; Egyptian twin EGY_1973.4.a sends ISR_1973.3 (Egypt ceasefire offer 1); Syrian equivalent is ISR_1973.19.",
+  "suggested_fix": "ISR = { country_event = ISR_1973.19 }",
+  "shard": "shard_035",
+  "id": "C0201"
+ },
+ {
+  "file": "events/Arab_League.txt",
+  "line": 134,
+  "category": "var-unset",
+  "summary": "Reads UNS.ARAB_LEAGUE_nation_target / ARAB_LEAGUE_state_target (upper case) but every setter uses UNS.arab_league_nation_target / arab_league_state_target; same at lines 408-409, 520, 949.",
+  "evidence": "events use `var:UNS.ARAB_LEAGUE_nation_target`, `UNS.ARAB_LEAGUE_state_target`; decisions (arab_league_decisions.txt:94, 510...) and the same events' meta_effects use lowercase `arab_league_nation_target`.",
+  "suggested_fix": "Rename to UNS.arab_league_nation_target / UNS.arab_league_state_target.",
+  "shard": "shard_035",
+  "id": "C0204"
+ },
+ {
+  "file": "events/AustraliaSkeleton.txt",
+  "line": 2358,
+  "category": "always-false",
+  "summary": "ASTElection.17 options check has_global_flag no_joh / joh_for_pm, but SkeletonAST.18 sets them as country flags, so both options are never available.",
+  "evidence": "SkeletonAST.18 (2327, 2338): set_country_flag = no_joh / set_country_flag = joh_for_pm; ASTElection.17 (2358): has_global_flag = no_joh, (2379): has_global_flag = joh_for_pm. The global flags are never set, so the event has no valid option.",
+  "suggested_fix": "Replace has_global_flag = no_joh / joh_for_pm with has_country_flag at 2358 and 2379.",
+  "shard": "shard_036",
+  "id": "C0205"
+ },
+ {
+  "file": "events/AustraliaSkeleton.txt",
+  "line": 2459,
+  "category": "always-false",
+  "summary": "ASTElection.18 options use has_global_flag no_joh / joh_for_pm, which are only ever set as country flags; neither option can be picked.",
+  "evidence": "2459: has_global_flag = no_joh; 2494: has_global_flag = joh_for_pm; flags set via set_country_flag at 2327/2338.",
+  "suggested_fix": "Use has_country_flag at 2459 and 2494.",
+  "shard": "shard_036",
+  "id": "C0206"
+ },
+ {
+  "file": "events/AustraliaSkeleton.txt",
+  "line": 2576,
+  "category": "always-false",
+  "summary": "SkeletonAST.21 (Keating ousts Hawke) options use has_global_flag no_joh / joh_for_pm, which are never set globally; neither option is available.",
+  "evidence": "2576: has_global_flag = no_joh; 2595: has_global_flag = joh_for_pm; flags set via set_country_flag at 2327/2338.",
+  "suggested_fix": "Use has_country_flag at 2576 and 2595.",
+  "shard": "shard_036",
+  "id": "C0207"
+ },
+ {
+  "file": "events/Ayub_Khan_1965_Events.txt",
+  "line": 242,
+  "category": "other",
+  "summary": "Awami_League_Round_Table events use the opposite sign convention for Bengali_Resistance from the rest of the mod, so the effect contradicts the tooltip.",
+  "evidence": "Elsewhere a negative value is paired with Increase_Bengali_Tensions_TT (e.g. 114-116) and +0.05 with Reduce_Bengali_Tensions_TT (60s_PAK_Ayub_Khan_1965.txt:167-169). Round Table .1/.4/.6 (242, 315, 350) use -0.025 with Decrease_Bengali_Tensions_TT, and .7 (371) uses +0.05 with Increase_Bengali_Tensions_TT.",
+  "suggested_fix": "Flip the signs at 242, 315, 350 (to +0.025) and 371 (to -0.05), or swap the tooltips.",
+  "shard": "shard_036",
+  "id": "C0208"
+ }
+]

@@ -1,0 +1,147 @@
+# shard_059
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/decisions/IC_Influence.txt` lines 1-6199
+- `common/decisions/IC_Insurgency_Decisions.txt` lines 1-52
+- `common/decisions/IC_Nato_Decisons.txt` lines 1-514
+- `common/decisions/IMF_Decisions.txt` lines 1-959
+- `common/decisions/Indochina_War.txt` lines 1-1887
+- `common/decisions/Indonesia.txt` lines 1-2706
+- `common/decisions/JAP_debug_decisions.txt` lines 1-132
+
+## Phase 1 findings touching these files
+
+- [country flags checked but never set] `AGRI_Investment_1` checked at `common/decisions/IC_Influence.txt:5424`, `common/decisions/IC_Influence.txt:5451`
+- [country flags checked but never set] `AGRI_Investment_10` checked at `common/decisions/IC_Influence.txt:5433`, `common/decisions/IC_Influence.txt:5523`
+- [country flags checked but never set] `AGRI_Investment_2` checked at `common/decisions/IC_Influence.txt:5425`, `common/decisions/IC_Influence.txt:5459`
+- [country flags checked but never set] `AGRI_Investment_3` checked at `common/decisions/IC_Influence.txt:5426`, `common/decisions/IC_Influence.txt:5467`
+- [country flags checked but never set] `AGRI_Investment_4` checked at `common/decisions/IC_Influence.txt:5427`, `common/decisions/IC_Influence.txt:5475`
+- [country flags checked but never set] `AGRI_Investment_5` checked at `common/decisions/IC_Influence.txt:5428`, `common/decisions/IC_Influence.txt:5483`
+- [country flags checked but never set] `AGRI_Investment_6` checked at `common/decisions/IC_Influence.txt:5429`, `common/decisions/IC_Influence.txt:5491`
+- [country flags checked but never set] `AGRI_Investment_7` checked at `common/decisions/IC_Influence.txt:5430`, `common/decisions/IC_Influence.txt:5499`
+- [country flags checked but never set] `AGRI_Investment_8` checked at `common/decisions/IC_Influence.txt:5431`, `common/decisions/IC_Influence.txt:5507`
+- [country flags checked but never set] `AGRI_Investment_9` checked at `common/decisions/IC_Influence.txt:5432`, `common/decisions/IC_Influence.txt:5515`
+- [country flags checked but never set] `AIR_Investment_1` checked at `common/decisions/IC_Influence.txt:5036`, `common/decisions/IC_Influence.txt:5062`
+- [country flags checked but never set] `AIR_Investment_10` checked at `common/decisions/IC_Influence.txt:5045`, `common/decisions/IC_Influence.txt:5134`
+- [country flags checked but never set] `AIR_Investment_2` checked at `common/decisions/IC_Influence.txt:5037`, `common/decisions/IC_Influence.txt:5070`
+- [country flags checked but never set] `AIR_Investment_3` checked at `common/decisions/IC_Influence.txt:5038`, `common/decisions/IC_Influence.txt:5078`
+- [country flags checked but never set] `AIR_Investment_4` checked at `common/decisions/IC_Influence.txt:5039`, `common/decisions/IC_Influence.txt:5086`
+- [country flags checked but never set] `AIR_Investment_5` checked at `common/decisions/IC_Influence.txt:5040`, `common/decisions/IC_Influence.txt:5094`
+- [country flags checked but never set] `AIR_Investment_6` checked at `common/decisions/IC_Influence.txt:5041`, `common/decisions/IC_Influence.txt:5102`
+- [country flags checked but never set] `AIR_Investment_7` checked at `common/decisions/IC_Influence.txt:5042`, `common/decisions/IC_Influence.txt:5110`
+- [country flags checked but never set] `AIR_Investment_8` checked at `common/decisions/IC_Influence.txt:5043`, `common/decisions/IC_Influence.txt:5118`
+- [country flags checked but never set] `AIR_Investment_9` checked at `common/decisions/IC_Influence.txt:5044`, `common/decisions/IC_Influence.txt:5126`
+- [country flags checked but never set] `ANTI_AIR_Investment_1` checked at `common/decisions/IC_Influence.txt:5166`, `common/decisions/IC_Influence.txt:5192`
+- [country flags checked but never set] `ANTI_AIR_Investment_10` checked at `common/decisions/IC_Influence.txt:5175`, `common/decisions/IC_Influence.txt:5264`
+- [country flags checked but never set] `ANTI_AIR_Investment_2` checked at `common/decisions/IC_Influence.txt:5167`, `common/decisions/IC_Influence.txt:5200`
+- [country flags checked but never set] `ANTI_AIR_Investment_3` checked at `common/decisions/IC_Influence.txt:5168`, `common/decisions/IC_Influence.txt:5208`
+- [country flags checked but never set] `ANTI_AIR_Investment_4` checked at `common/decisions/IC_Influence.txt:5169`, `common/decisions/IC_Influence.txt:5216`
+- [country flags checked but never set] `ANTI_AIR_Investment_5` checked at `common/decisions/IC_Influence.txt:5170`, `common/decisions/IC_Influence.txt:5224`
+- [country flags checked but never set] `ANTI_AIR_Investment_6` checked at `common/decisions/IC_Influence.txt:5171`, `common/decisions/IC_Influence.txt:5232`
+- [country flags checked but never set] `ANTI_AIR_Investment_7` checked at `common/decisions/IC_Influence.txt:5172`, `common/decisions/IC_Influence.txt:5240`
+- [country flags checked but never set] `ANTI_AIR_Investment_8` checked at `common/decisions/IC_Influence.txt:5173`, `common/decisions/IC_Influence.txt:5248`
+- [country flags checked but never set] `ANTI_AIR_Investment_9` checked at `common/decisions/IC_Influence.txt:5174`, `common/decisions/IC_Influence.txt:5256`
+- [country flags checked but never set] `ARMS_Investment_1` checked at `common/decisions/IC_Influence.txt:4906`, `common/decisions/IC_Influence.txt:4932`
+- [country flags checked but never set] `ARMS_Investment_10` checked at `common/decisions/IC_Influence.txt:4915`, `common/decisions/IC_Influence.txt:5004`
+- [country flags checked but never set] `ARMS_Investment_2` checked at `common/decisions/IC_Influence.txt:4907`, `common/decisions/IC_Influence.txt:4940`
+- [country flags checked but never set] `ARMS_Investment_3` checked at `common/decisions/IC_Influence.txt:4908`, `common/decisions/IC_Influence.txt:4948`
+- [country flags checked but never set] `ARMS_Investment_4` checked at `common/decisions/IC_Influence.txt:4909`, `common/decisions/IC_Influence.txt:4956`
+- [country flags checked but never set] `ARMS_Investment_5` checked at `common/decisions/IC_Influence.txt:4910`, `common/decisions/IC_Influence.txt:4964`
+- [country flags checked but never set] `ARMS_Investment_6` checked at `common/decisions/IC_Influence.txt:4911`, `common/decisions/IC_Influence.txt:4972`
+- [country flags checked but never set] `ARMS_Investment_7` checked at `common/decisions/IC_Influence.txt:4912`, `common/decisions/IC_Influence.txt:4980`
+- [country flags checked but never set] `ARMS_Investment_8` checked at `common/decisions/IC_Influence.txt:4913`, `common/decisions/IC_Influence.txt:4988`
+- [country flags checked but never set] `ARMS_Investment_9` checked at `common/decisions/IC_Influence.txt:4914`, `common/decisions/IC_Influence.txt:4996`
+- [country flags checked but never set] `DOCK_Investment_1` checked at `common/decisions/IC_Influence.txt:5296`, `common/decisions/IC_Influence.txt:5322`
+- [country flags checked but never set] `DOCK_Investment_10` checked at `common/decisions/IC_Influence.txt:5305`, `common/decisions/IC_Influence.txt:5394`
+- [country flags checked but never set] `DOCK_Investment_2` checked at `common/decisions/IC_Influence.txt:5297`, `common/decisions/IC_Influence.txt:5330`
+- [country flags checked but never set] `DOCK_Investment_3` checked at `common/decisions/IC_Influence.txt:5298`, `common/decisions/IC_Influence.txt:5338`
+- [country flags checked but never set] `DOCK_Investment_4` checked at `common/decisions/IC_Influence.txt:5299`, `common/decisions/IC_Influence.txt:5346`
+- [country flags checked but never set] `DOCK_Investment_5` checked at `common/decisions/IC_Influence.txt:5300`, `common/decisions/IC_Influence.txt:5354`
+- [country flags checked but never set] `DOCK_Investment_6` checked at `common/decisions/IC_Influence.txt:5301`, `common/decisions/IC_Influence.txt:5362`
+- [country flags checked but never set] `DOCK_Investment_7` checked at `common/decisions/IC_Influence.txt:5302`, `common/decisions/IC_Influence.txt:5370`
+- [country flags checked but never set] `DOCK_Investment_8` checked at `common/decisions/IC_Influence.txt:5303`, `common/decisions/IC_Influence.txt:5378`
+- [country flags checked but never set] `DOCK_Investment_9` checked at `common/decisions/IC_Influence.txt:5304`, `common/decisions/IC_Influence.txt:5386`
+- [country flags checked but never set] `FACTORY_Investment_1` checked at `common/decisions/IC_Influence.txt:4779`, `common/decisions/IC_Influence.txt:4805`
+- [country flags checked but never set] `FACTORY_Investment_10` checked at `common/decisions/IC_Influence.txt:4788`, `common/decisions/IC_Influence.txt:4877`
+- [country flags checked but never set] `FACTORY_Investment_2` checked at `common/decisions/IC_Influence.txt:4780`, `common/decisions/IC_Influence.txt:4813`
+- [country flags checked but never set] `FACTORY_Investment_3` checked at `common/decisions/IC_Influence.txt:4781`, `common/decisions/IC_Influence.txt:4821`
+- [country flags checked but never set] `FACTORY_Investment_4` checked at `common/decisions/IC_Influence.txt:4782`, `common/decisions/IC_Influence.txt:4829`
+- [country flags checked but never set] `FACTORY_Investment_5` checked at `common/decisions/IC_Influence.txt:4783`, `common/decisions/IC_Influence.txt:4837`
+- [country flags checked but never set] `FACTORY_Investment_6` checked at `common/decisions/IC_Influence.txt:4784`, `common/decisions/IC_Influence.txt:4845`
+- [country flags checked but never set] `FACTORY_Investment_7` checked at `common/decisions/IC_Influence.txt:4785`, `common/decisions/IC_Influence.txt:4853`
+- [country flags checked but never set] `FACTORY_Investment_8` checked at `common/decisions/IC_Influence.txt:4786`, `common/decisions/IC_Influence.txt:4861`
+- [country flags checked but never set] `FACTORY_Investment_9` checked at `common/decisions/IC_Influence.txt:4787`, `common/decisions/IC_Influence.txt:4869`
+- [country flags checked but never set] `FOSSIL_Investment_1` checked at `common/decisions/IC_Influence.txt:4524`, `common/decisions/IC_Influence.txt:4550`
+- [country flags checked but never set] `FOSSIL_Investment_10` checked at `common/decisions/IC_Influence.txt:4533`, `common/decisions/IC_Influence.txt:4622`
+- [country flags checked but never set] `FOSSIL_Investment_2` checked at `common/decisions/IC_Influence.txt:4525`, `common/decisions/IC_Influence.txt:4558`
+- [country flags checked but never set] `FOSSIL_Investment_3` checked at `common/decisions/IC_Influence.txt:4526`, `common/decisions/IC_Influence.txt:4566`
+- [country flags checked but never set] `FOSSIL_Investment_4` checked at `common/decisions/IC_Influence.txt:4527`, `common/decisions/IC_Influence.txt:4574`
+- [country flags checked but never set] `FOSSIL_Investment_5` checked at `common/decisions/IC_Influence.txt:4528`, `common/decisions/IC_Influence.txt:4582`
+- [country flags checked but never set] `FOSSIL_Investment_6` checked at `common/decisions/IC_Influence.txt:4529`, `common/decisions/IC_Influence.txt:4590`
+- [country flags checked but never set] `FOSSIL_Investment_7` checked at `common/decisions/IC_Influence.txt:4530`, `common/decisions/IC_Influence.txt:4598`
+- [country flags checked but never set] `FOSSIL_Investment_8` checked at `common/decisions/IC_Influence.txt:4531`, `common/decisions/IC_Influence.txt:4606`
+- [country flags checked but never set] `FOSSIL_Investment_9` checked at `common/decisions/IC_Influence.txt:4532`, `common/decisions/IC_Influence.txt:4614`
+- [country flags checked but never set] `INFRA_Investment_1` checked at `common/decisions/IC_Influence.txt:5885`, `common/decisions/IC_Influence.txt:5912`
+- [country flags checked but never set] `INFRA_Investment_10` checked at `common/decisions/IC_Influence.txt:5894`, `common/decisions/IC_Influence.txt:5984`
+- [country flags checked but never set] `INFRA_Investment_2` checked at `common/decisions/IC_Influence.txt:5886`, `common/decisions/IC_Influence.txt:5920`
+- [country flags checked but never set] `INFRA_Investment_3` checked at `common/decisions/IC_Influence.txt:5887`, `common/decisions/IC_Influence.txt:5928`
+- [country flags checked but never set] `INFRA_Investment_4` checked at `common/decisions/IC_Influence.txt:5888`, `common/decisions/IC_Influence.txt:5936`
+- [country flags checked but never set] `INFRA_Investment_5` checked at `common/decisions/IC_Influence.txt:5889`, `common/decisions/IC_Influence.txt:5944`
+- [country flags checked but never set] `INFRA_Investment_6` checked at `common/decisions/IC_Influence.txt:5890`, `common/decisions/IC_Influence.txt:5952`
+- [country flags checked but never set] `INFRA_Investment_7` checked at `common/decisions/IC_Influence.txt:5891`, `common/decisions/IC_Influence.txt:5960`
+- [country flags checked but never set] `INFRA_Investment_8` checked at `common/decisions/IC_Influence.txt:5892`, `common/decisions/IC_Influence.txt:5968`
+- [country flags checked but never set] `INFRA_Investment_9` checked at `common/decisions/IC_Influence.txt:5893`, `common/decisions/IC_Influence.txt:5976`
+- [country flags checked but never set] `OFFICE_Investment_1` checked at `common/decisions/IC_Influence.txt:4651`, `common/decisions/IC_Influence.txt:4677`
+- [country flags checked but never set] `OFFICE_Investment_10` checked at `common/decisions/IC_Influence.txt:4660`, `common/decisions/IC_Influence.txt:4749`
+- [country flags checked but never set] `OFFICE_Investment_2` checked at `common/decisions/IC_Influence.txt:4652`, `common/decisions/IC_Influence.txt:4685`
+- [country flags checked but never set] `OFFICE_Investment_3` checked at `common/decisions/IC_Influence.txt:4653`, `common/decisions/IC_Influence.txt:4693`
+- [country flags checked but never set] `OFFICE_Investment_4` checked at `common/decisions/IC_Influence.txt:4654`, `common/decisions/IC_Influence.txt:4701`
+- [country flags checked but never set] `OFFICE_Investment_5` checked at `common/decisions/IC_Influence.txt:4655`, `common/decisions/IC_Influence.txt:4709`
+- [country flags checked but never set] `OFFICE_Investment_6` checked at `common/decisions/IC_Influence.txt:4656`, `common/decisions/IC_Influence.txt:4717`
+- [country flags checked but never set] `OFFICE_Investment_7` checked at `common/decisions/IC_Influence.txt:4657`, `common/decisions/IC_Influence.txt:4725`
+- [country flags checked but never set] `OFFICE_Investment_8` checked at `common/decisions/IC_Influence.txt:4658`, `common/decisions/IC_Influence.txt:4733`
+- [country flags checked but never set] `OFFICE_Investment_9` checked at `common/decisions/IC_Influence.txt:4659`, `common/decisions/IC_Influence.txt:4741`
+- [country flags checked but never set] `RENEWABLE_Investment_1` checked at `common/decisions/IC_Influence.txt:4395`, `common/decisions/IC_Influence.txt:4421`
+- [country flags checked but never set] `RENEWABLE_Investment_10` checked at `common/decisions/IC_Influence.txt:4404`, `common/decisions/IC_Influence.txt:4493`
+- [country flags checked but never set] `RENEWABLE_Investment_2` checked at `common/decisions/IC_Influence.txt:4396`, `common/decisions/IC_Influence.txt:4429`
+- [country flags checked but never set] `RENEWABLE_Investment_3` checked at `common/decisions/IC_Influence.txt:4397`, `common/decisions/IC_Influence.txt:4437`
+- [country flags checked but never set] `RENEWABLE_Investment_4` checked at `common/decisions/IC_Influence.txt:4398`, `common/decisions/IC_Influence.txt:4445`
+- [country flags checked but never set] `RENEWABLE_Investment_5` checked at `common/decisions/IC_Influence.txt:4399`, `common/decisions/IC_Influence.txt:4453`
+- [country flags checked but never set] `RENEWABLE_Investment_6` checked at `common/decisions/IC_Influence.txt:4400`, `common/decisions/IC_Influence.txt:4461`
+- [country flags checked but never set] `RENEWABLE_Investment_7` checked at `common/decisions/IC_Influence.txt:4401`, `common/decisions/IC_Influence.txt:4469`
+- [country flags checked but never set] `RENEWABLE_Investment_8` checked at `common/decisions/IC_Influence.txt:4402`, `common/decisions/IC_Influence.txt:4477`
+- [country flags checked but never set] `RENEWABLE_Investment_9` checked at `common/decisions/IC_Influence.txt:4403`, `common/decisions/IC_Influence.txt:4485`
+- [country flags checked but never set] `SI_Investment_1` checked at `common/decisions/IC_Influence.txt:5579`, `common/decisions/IC_Influence.txt:5605`
+- [country flags checked but never set] `SI_Investment_10` checked at `common/decisions/IC_Influence.txt:5588`, `common/decisions/IC_Influence.txt:5677`
+- [country flags checked but never set] `SI_Investment_2` checked at `common/decisions/IC_Influence.txt:5580`, `common/decisions/IC_Influence.txt:5613`
+- [country flags checked but never set] `SI_Investment_3` checked at `common/decisions/IC_Influence.txt:5581`, `common/decisions/IC_Influence.txt:5621`
+- [country flags checked but never set] `SI_Investment_4` checked at `common/decisions/IC_Influence.txt:5582`, `common/decisions/IC_Influence.txt:5629`
+- [country flags checked but never set] `SI_Investment_5` checked at `common/decisions/IC_Influence.txt:5583`, `common/decisions/IC_Influence.txt:5637`
+- [country flags checked but never set] `SI_Investment_6` checked at `common/decisions/IC_Influence.txt:5584`, `common/decisions/IC_Influence.txt:5645`
+- [country flags checked but never set] `SI_Investment_7` checked at `common/decisions/IC_Influence.txt:5585`, `common/decisions/IC_Influence.txt:5653`
+- [country flags checked but never set] `SI_Investment_8` checked at `common/decisions/IC_Influence.txt:5586`, `common/decisions/IC_Influence.txt:5661`
+- [country flags checked but never set] `SI_Investment_9` checked at `common/decisions/IC_Influence.txt:5587`, `common/decisions/IC_Influence.txt:5669`
+- [country flags checked but never set] `WI_Investment_1` checked at `common/decisions/IC_Influence.txt:5732`, `common/decisions/IC_Influence.txt:5758`
+- [country flags checked but never set] `WI_Investment_10` checked at `common/decisions/IC_Influence.txt:5741`, `common/decisions/IC_Influence.txt:5830`
+- [country flags checked but never set] `WI_Investment_2` checked at `common/decisions/IC_Influence.txt:5733`, `common/decisions/IC_Influence.txt:5766`
+- [country flags checked but never set] `WI_Investment_3` checked at `common/decisions/IC_Influence.txt:5734`, `common/decisions/IC_Influence.txt:5774`
+- [country flags checked but never set] `WI_Investment_4` checked at `common/decisions/IC_Influence.txt:5735`, `common/decisions/IC_Influence.txt:5782`
+- [country flags checked but never set] `WI_Investment_5` checked at `common/decisions/IC_Influence.txt:5736`, `common/decisions/IC_Influence.txt:5790`
+- [country flags checked but never set] `WI_Investment_6` checked at `common/decisions/IC_Influence.txt:5737`, `common/decisions/IC_Influence.txt:5798`
+- [country flags checked but never set] `WI_Investment_7` checked at `common/decisions/IC_Influence.txt:5738`, `common/decisions/IC_Influence.txt:5806`
+- [country flags checked but never set] `WI_Investment_8` checked at `common/decisions/IC_Influence.txt:5739`, `common/decisions/IC_Influence.txt:5814`
+- [country flags checked but never set] `WI_Investment_9` checked at `common/decisions/IC_Influence.txt:5740`, `common/decisions/IC_Influence.txt:5822`
+- [state flags checked but never set] `active_insurgency` checked at `common/decisions/IC_Insurgency_Decisions.txt:9`, `common/decisions/IC_Insurgency_Decisions.txt:22` — set as country flag instead
+- [Unknown `key = yes/no` (undefined scripted effect/trigger or silently ignored typo)] `NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_effect = yes/no` at `common/decisions/IC_Nato_Decisons.txt:140`, `common/decisions/IC_Nato_Decisons.txt:150`
+- [Unknown `key = yes/no` (undefined scripted effect/trigger or silently ignored typo)] `NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_fail = yes/no` at `common/decisions/IC_Nato_Decisons.txt:178`
+- [Unknown `key = yes/no` (undefined scripted effect/trigger or silently ignored typo)] `Increase_credit_rating_progress = yes/no` at `common/decisions/Indonesia.txt:164`, `common/decisions/Indonesia.txt:226`, `common/decisions/Indonesia.txt:304` (+29 more)
+- [country flags checked but never set] `INO_Aceh_Rebellion` checked at `common/decisions/Indonesia.txt:982`, `common/decisions/Indonesia.txt:988`, `common/decisions/Indonesia.txt:995` (+1 more)
+- [country flags checked but never set] `INO_Army_Reform` checked at `common/decisions/Indonesia.txt:2539`
+- [country flags checked but never set] `INO_First_Election` checked at `common/decisions/Indonesia.txt:2144`
+- [country flags checked but never set] `INO_October_Coup` checked at `common/decisions/Indonesia.txt:1994`, `common/decisions/Indonesia.txt:2000`, `common/national_focus/INO_Wilopo_50s.txt:377`
+- [country flags checked but never set] `INO_Second_Sostroamidjojo_Cabinet` checked at `common/decisions/Indonesia.txt:1669`
+- [country flags checked but never set] `INO_Soekarno_Decree` checked at `common/decisions/Indonesia.txt:1521`, `common/scripted_localisation/CWIC_Hog_Scripted_loc.txt:61`, `common/scripted_localisation/INO_scripted_loc.txt:1164`
+- [country flags checked but never set] `Liberal_Indonesia` checked at `common/achievements/IC_achievements.txt:127`, `common/achievements/IC_achievements.txt:155`, `common/decisions/Indonesia.txt:811` (+11 more)
+- [country flags set but never checked] `DAR_Fucked` set at `common/decisions/Indonesia.txt:751`
+- [country flags set but never checked] `INO_DPR_Motion_2` set at `common/decisions/Indonesia.txt:1903`

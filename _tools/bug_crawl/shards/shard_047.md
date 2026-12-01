@@ -1,0 +1,108 @@
+# shard_047
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/PRC_50s_Rework_Events.txt` lines 1-3733
+- `events/PRC_Dispute.txt` lines 1-390
+- `events/PRC_Focus_Events.txt` lines 1-1381
+- `events/PRC_SOV.txt` lines 1-999
+- `events/PRC_Tibet_Events.txt` lines 1-230
+- `events/PRC_provisional_events.txt` lines 1-232
+- `events/Pakistan.txt` lines 1-32
+- `events/Pakistan_1960s_General_Events.txt` lines 1-566
+- `events/Pakistan_1970s_Kashmiri.txt` lines 1-763
+- `events/Pakistan_1970s_Religous_Upheaval.txt` lines 1-358
+- `events/Pakistan_1975_Democratic_Events.txt` lines 1-664
+- `events/Pakistan_1977_Elections.txt` lines 1-778
+- `events/Pakistan_60s_Foriegn_Event_Chains.txt` lines 1-1548
+- `events/Pakistan_Afghan_Relations.txt` lines 1-690
+- `events/Pakistan_Alternate_1973_Coup.txt` lines 1-466
+- `events/Pakistan_Bhutto_1970s_Historical.txt` lines 1-613
+- `events/Pakistan_General_Zia_Regime.txt` lines 1-272
+- `events/Pakistan_Project_706.txt` lines 1-68
+- `events/Pakistan_Soviet_Afghan_War.txt` lines 1-201
+- `events/Pakistani_Events.txt` lines 1-2317
+- `events/Parade_of_Sovereignty.txt` lines 1-62
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `Liberate_Taiwan.1` (country_event) defined `events/PRC_50s_Rework_Events.txt:3622` — is_triggered_only
+- [Events defined but never fired] `Liberate_Taiwan.2` (news_event) defined `events/PRC_50s_Rework_Events.txt:3653` — is_triggered_only
+- [Events defined but never fired] `Liberate_Taiwan.64` (news_event) defined `events/PRC_50s_Rework_Events.txt:3636` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.105` (country_event) defined `events/PRC_50s_Rework_Events.txt:1880` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.116` (country_event) defined `events/PRC_50s_Rework_Events.txt:2013` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.127` (country_event) defined `events/PRC_50s_Rework_Events.txt:2034` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.146` (country_event) defined `events/PRC_50s_Rework_Events.txt:2396` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.158` (country_event) defined `events/PRC_50s_Rework_Events.txt:2611` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.161` (country_event) defined `events/PRC_50s_Rework_Events.txt:2662` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.41` (country_event) defined `events/PRC_50s_Rework_Events.txt:634` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.80` (country_event) defined `events/PRC_50s_Rework_Events.txt:1432` — is_triggered_only
+- [Events defined but never fired] `PRC_50s_Rework_event.99` (country_event) defined `events/PRC_50s_Rework_Events.txt:1846` — is_triggered_only
+- [Events defined but never fired] `PRC_FYP_event.1` (country_event) defined `events/PRC_50s_Rework_Events.txt:3674` — is_triggered_only
+- [Events defined but never fired] `PRC_GLF_event.25` (country_event) defined `events/PRC_50s_Rework_Events.txt:3390` — is_triggered_only
+- [country flags set but never checked] `Gao` set at `events/PRC_50s_Rework_Events.txt:2392`
+- [country flags set but never checked] `PRC_50s_Oppose_The_Industrial_And_Commercial_Big_Bourgeoisie` set at `events/PRC_50s_Rework_Events.txt:326`
+- [country flags set but never checked] `PRC_GLF_event.16.t` set at `events/PRC_50s_Rework_Events.txt:3204`
+- [Events defined but never fired] `SINO_INDIA.10` (country_event) defined `events/PRC_Dispute.txt:73` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIA.11` (country_event) defined `events/PRC_Dispute.txt:106` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIA.12` (country_event) defined `events/PRC_Dispute.txt:120` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIA.13` (country_event) defined `events/PRC_Dispute.txt:134` — is_triggered_only
+- [Events defined but never fired] `prc_dispute.1` (country_event) defined `events/PRC_Dispute.txt:150` — is_triggered_only
+- [Events defined but never fired] `prc_dispute.4` (country_event) defined `events/PRC_Dispute.txt:211` — is_triggered_only
+- [Events defined but never fired] `prc_dispute.5` (country_event) defined `events/PRC_Dispute.txt:226` — is_triggered_only
+- [Events defined but never fired] `prc_dispute.6` (country_event) defined `events/PRC_Dispute.txt:240` — is_triggered_only
+- [Events defined but never fired] `prcb.1` (country_event) defined `events/PRC_Dispute.txt:287` — is_triggered_only
+- [Events defined but never fired] `prcb.11` (country_event) defined `events/PRC_Dispute.txt:378` — is_triggered_only
+- [Events defined but never fired] `prcb.3` (country_event) defined `events/PRC_Dispute.txt:332` — is_triggered_only
+- [global flags set but never checked] `soviet_agreed_prc_proposal` set at `events/PRC_Dispute.txt:162`
+- [global flags set but never checked] `soviet_decline_prc_proposal` set at `events/PRC_Dispute.txt:174`
+- [Events defined but never fired] `PRC_Focus.1` (news_event) defined `events/PRC_Focus_Events.txt:881` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.11` (news_event) defined `events/PRC_Focus_Events.txt:1080` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.12` (news_event) defined `events/PRC_Focus_Events.txt:1096` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.13` (news_event) defined `events/PRC_Focus_Events.txt:1113` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.14` (news_event) defined `events/PRC_Focus_Events.txt:1129` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.15` (news_event) defined `events/PRC_Focus_Events.txt:1145` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.16` (news_event) defined `events/PRC_Focus_Events.txt:1176` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.17` (news_event) defined `events/PRC_Focus_Events.txt:1190` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.19` (news_event) defined `events/PRC_Focus_Events.txt:1238` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.2` (news_event) defined `events/PRC_Focus_Events.txt:899` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.23` (news_event) defined `events/PRC_Focus_Events.txt:1297` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.25` (news_event) defined `events/PRC_Focus_Events.txt:1161` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.27` (news_event) defined `events/PRC_Focus_Events.txt:1351` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.28` (news_event) defined `events/PRC_Focus_Events.txt:1366` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.3` (news_event) defined `events/PRC_Focus_Events.txt:916` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.4` (news_event) defined `events/PRC_Focus_Events.txt:933` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.7` (news_event) defined `events/PRC_Focus_Events.txt:984` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.8` (news_event) defined `events/PRC_Focus_Events.txt:1001` — is_triggered_only
+- [Events defined but never fired] `PRC_Focus.9` (news_event) defined `events/PRC_Focus_Events.txt:1017` — is_triggered_only
+- [Events defined but never fired] `PRC_Tibet.1` (country_event) defined `events/PRC_Focus_Events.txt:17` — is_triggered_only
+- [Events defined but never fired] `ZhenbaoConflict.2` (country_event) defined `events/PRC_Focus_Events.txt:484` — is_triggered_only
+- [Events defined but never fired] `ZhenbaoConflict.3` (country_event) defined `events/PRC_Focus_Events.txt:404` — is_triggered_only
+- [Events defined but never fired] `PRC_SOV.1` (news_event) defined `events/PRC_SOV.txt:2` — is_triggered_only
+- [Events defined but never fired] `PRC_SOV.30` (country_event) defined `events/PRC_SOV.txt:443` — is_triggered_only
+- [Events defined but never fired] `PRC_SOV.31` (country_event) defined `events/PRC_SOV.txt:475` — is_triggered_only
+- [Events defined but never fired] `PRC_SOV.32` (country_event) defined `events/PRC_SOV.txt:507` — is_triggered_only
+- [Events defined but never fired] `PRC_SOV.40` (country_event) defined `events/PRC_SOV.txt:620` — is_triggered_only
+- [Events defined but never fired] `PRC_SOV.41` (country_event) defined `events/PRC_SOV.txt:756` — is_triggered_only
+- [Events defined but never fired] `PRC_SOV.5` (country_event) defined `events/PRC_SOV.txt:113` — is_triggered_only
+- [country flags set but never checked] `ALW_participant` set at `events/PRC_SOV.txt:453`, `events/PRC_SOV.txt:485`
+- [Idea references to undefined ideas] `us_intervention` (remove_ideas) at `events/PRC_SOV.txt:430`
+- [Events defined but never fired] `PRC_TIBETAN.6` (news_event) defined `events/PRC_Tibet_Events.txt:151` — is_triggered_only
+- [global flags set but never checked] `islamic_republic_of_pakistan` set at `events/Pakistan.txt:15`
+- [Events defined but never fired] `PAK_Kashmir_70s.13` (country_event) defined `events/Pakistan_1970s_Kashmiri.txt:468` — is_triggered_only
+- [Events defined but never fired] `PAK_Kashmir_70s.14` (country_event) defined `events/Pakistan_1970s_Kashmiri.txt:481` — is_triggered_only
+- [Events defined but never fired] `PAK_Kashmir_70s.17` (country_event) defined `events/Pakistan_1970s_Kashmiri.txt:596` — is_triggered_only
+- [country flags set but never checked] `Pakistan_India_Kashmir_War_1970s` set at `events/Pakistan_1970s_Kashmiri.txt:249`
+- [country flags set but never checked] `Opposition_Talks_Succeeding` set at `events/Pakistan_1977_Elections.txt:376`
+- [Events defined but never fired] `PAK_Afghan_Relations.150` (country_event) defined `events/Pakistan_Afghan_Relations.txt:656` — is_triggered_only
+- [Events defined but never fired] `PAK_Afghan_Relations.151` (country_event) defined `events/Pakistan_Afghan_Relations.txt:343` — is_triggered_only
+- [global flags set but never checked] `Refferendum_AFG_Possible` set at `events/Pakistan_Afghan_Relations.txt:126`
+- [Events defined but never fired] `Pakistan_Alt_1973_Coup.1` (news_event) defined `events/Pakistan_Alternate_1973_Coup.txt:5` — is_triggered_only
+- [country flags set but never checked] `Cheap_American_Weapon_Imports_Unlocked` set at `events/Pakistan_Soviet_Afghan_War.txt:71`
+- [country flags set but never checked] `Expanded_Operation_Cyclone` set at `events/Pakistan_Soviet_Afghan_War.txt:186`
+- [Events defined but never fired] `Bohla_Cyclone.1` (country_event) defined `events/Pakistani_Events.txt:1034` — is_triggered_only
+- [Events defined but never fired] `COMPAK_Kashmir.2` (country_event) defined `events/Pakistani_Events.txt:412` — is_triggered_only
+- [Events defined but never fired] `COMPAK_Kashmir.3` (country_event) defined `events/Pakistani_Events.txt:427` — is_triggered_only
+- [Events defined but never fired] `Dem_Ayub.2` (country_event) defined `events/Pakistani_Events.txt:2140` — is_triggered_only
+- [Events defined but never fired] `Dem_Ayub65.6` (country_event) defined `events/Pakistani_Events.txt:1234` — is_triggered_only
+- [Events defined but never fired] `parade_of_sovereignty.1` (country_event) defined `events/Parade_of_Sovereignty.txt:3` — is_triggered_only

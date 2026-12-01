@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/national_focus/50s_SRT.txt",
+  "line": 1526,
+  "category": "other",
+  "summary": "SRT_Formally_Establish_the_Socialist_Republic_of_Turkey has five separate available blocks; duplicate keys mean only one is honored instead of all five requirements.",
+  "evidence": "available = { has_completed_focus = SRT_Confiscate_Turkish_Heavy_Weapons } available = { ... } x5",
+  "suggested_fix": "Merge into a single available = { ... } block containing all five has_completed_focus checks.",
+  "shard": "shard_082",
+  "id": "C0752"
+ },
+ {
+  "file": "common/national_focus/50s_SRT.txt",
+  "line": 3143,
+  "category": "dead-end",
+  "summary": "SRT_General_Secritary_Husnu_Steps_Down requires country flag SRT_Resign1, which is never set anywhere in the mod, locking the entire late SRT tree.",
+  "evidence": "available = { has_country_flag = SRT_Resign1 } - grep finds no set_country_flag = SRT_Resign1; all later foci (Second Five Year Plan, Premier Inonu, Hikmet, Aydemir branches) depend on it.",
+  "suggested_fix": "Set SRT_Resign1 in the intended event/focus (e.g. SRT_Build_the_Suphi_Hydroelectric_Dam) or replace the condition with has_completed_focus = SRT_Build_the_Suphi_Hydroelectric_Dam.",
+  "shard": "shard_082",
+  "id": "C0751"
+ },
+ {
+  "file": "common/national_focus/50s_SRT.txt",
+  "line": 3612,
+  "category": "copy-paste",
+  "summary": "SRT_Join_the_Non_Aligned_Movement raises PDG<->YUG opinion instead of SRT<->YUG.",
+  "evidence": "PDG = { add_opinion_modifier = { target = YUG } } YUG = { add_opinion_modifier = { target = PDG } }",
+  "suggested_fix": "Replace PDG with SRT in both blocks.",
+  "shard": "shard_082",
+  "id": "C0753"
+ },
+ {
+  "file": "common/national_focus/50s_SRT.txt",
+  "line": 3682,
+  "category": "typo",
+  "summary": "add_popularity uses ideology = Maoism; the ideology is defined as lowercase maoism, so the effect is invalid.",
+  "evidence": "add_popularity = { ideology = Maoism popularity = -0.15 } ; common/ideologies/00_ideologies.txt defines maoism = {",
+  "suggested_fix": "ideology = maoism",
+  "shard": "shard_082",
+  "id": "C0755"
+ },
+ {
+  "file": "common/national_focus/50s_SRT.txt",
+  "line": 3797,
+  "category": "copy-paste",
+  "summary": "SRT_Condemn_the_Anti_Revisionist_Movement gives large opinion INCREASES with PRC and ALB (the anti-revisionists), copied from SRT_Open_Talks_With_Mao_and_Hoxha.",
+  "evidence": "PRC/ALB add_opinion_modifier modifier = large_increase, identical to lines 4115-4138 of the pro-Mao/Hoxha focus.",
+  "suggested_fix": "Change modifier to large_decrease in all four blocks (3797-3820).",
+  "shard": "shard_082",
+  "id": "C0754"
+ },
+ {
+  "file": "common/national_focus/50s_TUR.txt",
+  "line": 1085,
+  "category": "copy-paste",
+  "summary": "TUR_Rebuild_Ottoman_Sites applies the same tourism boost to state 341 twice; second block likely meant another state.",
+  "evidence": "341 = { tourism_infrastructure_change = 2 ... } at 1080 and again at 1085.",
+  "suggested_fix": null,
+  "shard": "shard_082",
+  "id": "C0758"
+ },
+ {
+  "file": "common/national_focus/50s_ZIM.txt",
+  "line": 381,
+  "category": "copy-paste",
+  "summary": "ZIM_Encourage_British_Immigration_srho adds manpower to state 545 twice; the sixth block likely meant a different state.",
+  "evidence": "545 = { add_manpower = 25000 } appears at line 366 and again at line 381.",
+  "suggested_fix": null,
+  "shard": "shard_082",
+  "id": "C0757"
+ },
+ {
+  "file": "common/national_focus/50s_ZIM.txt",
+  "line": 960,
+  "category": "dead-end",
+  "summary": "ZIM_Push_for_Dominion_Status fires SRHO.1 on ENG, but no event SRHO.1 exists.",
+  "evidence": "ENG = { country_event = SRHO.1 } - no namespace/id SRHO.1 in events/.",
+  "suggested_fix": null,
+  "shard": "shard_082",
+  "id": "C0756"
+ },
+ {
+  "file": "common/national_focus/60s_BUL.txt",
+  "line": 740,
+  "category": "scope",
+  "summary": "Bulgaria sets its own autonomy (set_autonomy target = BUL from BUL scope) instead of the overlord freeing it; repeated in every independence focus.",
+  "evidence": "set_autonomy = { target = BUL autonomy_state = autonomy_free } directly in BUL completion_reward at lines 740, 918, 995, 1345, 1383, 1420, 1471, 1573 (compare SRT 3469: SOV = { set_autonomy = { target = SRT ... } }).",
+  "suggested_fix": "Wrap in the overlord scope, e.g. if = { limit = { is_subject = yes } overlord = { set_autonomy = { target = BUL autonomy_state = autonomy_free } } }.",
+  "shard": "shard_082",
+  "id": "C0759"
+ },
+ {
+  "file": "common/national_focus/60s_BUL.txt",
+  "line": 1944,
+  "category": "scope",
+  "summary": "BUL_60s_Stage_monarchist_coup_in_Romania starts a monarchist civil war in Bulgaria, not Romania.",
+  "evidence": "start_civil_war = { ideology = monarchism size = 0.65 } executed in BUL scope.",
+  "suggested_fix": "ROM = { start_civil_war = { ideology = monarchism size = 0.65 } }",
+  "shard": "shard_082",
+  "id": "C0760"
+ },
+ {
+  "file": "common/national_focus/60s_BUL.txt",
+  "line": 2446,
+  "category": "other",
+  "summary": "random_owned_controlled_state blocks in BUL_60s_Join_EEU and BUL_60s_Blessings_of_democracy contain only a limit and no effect, so no factory is built.",
+  "evidence": "random_owned_controlled_state = { limit = { ... } } closes at 2469 (and 2735-2758) with no add_building_construction.",
+  "suggested_fix": "Add add_extra_state_shared_building_slots + add_building_construction = { type = industrial_complex level = N instant_build = yes } inside each block.",
+  "shard": "shard_082",
+  "id": "C0762"
+ },
+ {
+  "file": "common/national_focus/60s_BUL.txt",
+  "line": 3445,
+  "category": "always-false",
+  "summary": "BUL_60s_Status_Quo2 requires both Absolute_monarchy_michael and Constitutional_monarchy_michael, which descend from mutually exclusive foci, so it can never be taken.",
+  "evidence": "prerequisite = { focus = BUL_60s_Absolute_monarchy_michael } prerequisite = { focus = BUL_60s_Constitutional_monarchy_michael }; parents BUL_60s_Autocracy_of_tsar and BUL_60s_Transition_to_democracy are mutually_exclusive.",
+  "suggested_fix": "Merge into one prerequisite block (OR): prerequisite = { focus = BUL_60s_Absolute_monarchy_michael focus = BUL_60s_Constitutional_monarchy_michael }",
+  "shard": "shard_082",
+  "id": "C0761"
+ },
+ {
+  "file": "common/national_focus/60s_ETH.txt",
+  "line": 2236,
+  "category": "always-true",
+  "summary": "ETH_60s_Germame_Neway_solidifes_control requires NOT has_country_flag negus_amha_selassie, but that flag is never set anywhere in the mod.",
+  "evidence": "available = { NOT = { has_country_flag = negus_amha_selassie } } -- grep finds no set_country_flag = negus_amha_selassie (only checks here, 60s_ETH.txt:3087 and decisions/Ethiopia_60s.txt:103), so the restriction never applies.",
+  "suggested_fix": "Set the flag where Amha Selassie is crowned (e.g. eth60.14 fired by ETH_60s_emperor_asfaw_wossen, or that focus's completion_reward): set_country_flag = negus_amha_selassie",
+  "shard": "shard_083",
+  "id": "C0763"
+ },
+ {
+  "file": "common/national_focus/60s_ETH.txt",
+  "line": 3087,
+  "category": "always-false",
+  "summary": "ETH_60s_Negusa_Nagast_ina_Seyoume_Igziabeher can never be taken because its available flag negus_amha_selassie is never set, dead-ending the monarchist branch (wossen_university, elect_of_god, rule_by_decree, federal_state, ...).",
+  "evidence": "available = { has_country_flag = negus_amha_selassie } -- no set_country_flag for this flag exists anywhere; the decision gated on it (decisions/Ethiopia_60s.txt:103) is also never visible.",
+  "suggested_fix": "Add set_country_flag = negus_amha_selassie to eth60.14 or to ETH_60s_emperor_asfaw_wossen completion_reward",
+  "shard": "shard_083",
+  "id": "C0764"
+ },
+ {
+  "file": "common/national_focus/60s_FIN.txt",
+  "line": 810,
+  "category": "scope",
+  "summary": "FIN_join_efta adds FROM.id to the EFTA array, but a focus completion_reward has no FROM, so the wrong/invalid value is stored instead of Finland.",
+  "evidence": "add_to_array = { array = EFTA value = FROM.id } inside a national focus completion_reward (copied from events/ENG.txt:1017 where FROM is the event sender).",
+  "suggested_fix": "value = ROOT.id (and use global.EFTA if the events' array is meant to be the shared one)",
+  "shard": "shard_083",
+  "id": "C0765"
+ }
+]

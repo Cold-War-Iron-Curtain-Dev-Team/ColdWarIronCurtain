@@ -1,0 +1,66 @@
+[
+  {
+    "file": "common/national_focus/VIE_50s_Bao_Dai.txt",
+    "line": 2890,
+    "category": "typo",
+    "summary": "VIE_Vinh_Push_CuongDe_Repatriation puts `else` inside the `if` body instead of after it, so the after-1951.04.05 branch (VIE_Vinh.11) never fires and the focus does nothing after that date.",
+    "evidence": "if = { limit = { date < 1951.04.05 } JAP = { country_event = { id = VIE_Vinh.8 hours = 12 } } else = { JAP = { country_event = { id = VIE_Vinh.11 hours = 12 } } } }. The else is a child of the if, not its sibling. When the limit fails the whole block is skipped. When it passes, the nested else is either ignored or errors.",
+    "suggested_fix": "Close the if before the else: if = { limit = { date < 1951.04.05 } JAP = { country_event = { id = VIE_Vinh.8 hours = 12 } } } else = { JAP = { country_event = { id = VIE_Vinh.11 hours = 12 } } }"
+  },
+  {
+    "file": "common/national_focus/VIE_50s_Economy_CD.txt",
+    "line": 549,
+    "category": "copy-paste",
+    "summary": "VIE_CD_Mimic_Northerns_Economic_Reforms does not set VIE_Mimic_Northern_Land_Reforms, unlike its Bao-Dai twin, so the ~28 land-reform decisions in common/decisions/VIE.txt that require that flag never unlock on the Cuong-De tree.",
+    "evidence": "VIE_50s_Economy.txt:580-581 has `custom_effect_tooltip = VIE_Mimic_Northern_Land_Reforms_tt` and `set_country_flag = VIE_Mimic_Northern_Land_Reforms`. The CD copy's completion_reward (lines 549-566) only builds the two agri complexes. The flag is checked at common/decisions/VIE.txt:2405-2999.",
+    "suggested_fix": "Add `custom_effect_tooltip = VIE_Mimic_Northern_Land_Reforms_tt` and `set_country_flag = VIE_Mimic_Northern_Land_Reforms` to the completion_reward of VIE_CD_Mimic_Northerns_Economic_Reforms."
+  },
+  {
+    "file": "common/national_focus/VIE_50s_Economy.txt",
+    "line": 450,
+    "category": "copy-paste",
+    "summary": "VIE_TongTruong_CongChanh_GiaoThong adds VIE_Poor_Infrastructure for 350 days but records its length as 180, so the duration display is wrong.",
+    "evidence": "add_timed_idea = { idea = VIE_Poor_Infrastructure days = 350 } followed by set_variable = { THIS.idea_len_@token:VIE_Poor_Infrastructure = 180 }. The CD twin (VIE_50s_Economy_CD.txt:441) uses 350 for both.",
+    "suggested_fix": "set_variable = { THIS.idea_len_@token:VIE_Poor_Infrastructure = 350 }"
+  },
+  {
+    "file": "common/national_focus/VIE_50s_CuongDe.txt",
+    "line": 3232,
+    "category": "copy-paste",
+    "summary": "VIE_NH_Diem_Mobilize_Syndicates adds VIE_National_Reconstruction for 365 days but records its length as 900, so the duration display is wrong.",
+    "evidence": "add_timed_idea = { idea = VIE_National_Reconstruction days = 365 } followed by set_variable = { THIS.idea_len_@token:VIE_National_Reconstruction = 900 }",
+    "suggested_fix": "Make the two values match: change 900 to 365, or change days to 900 if 900 was intended."
+  },
+  {
+    "file": "common/national_focus/VIE_50s_Diplo.txt",
+    "line": 1043,
+    "category": "other",
+    "summary": "VIE_Korea_Send_Advisory_Mission wraps its entire completion_reward in effect_tooltip, and nothing else fires an event, so completing the focus by hand applies no effects.",
+    "evidence": "completion_reward = { effect_tooltip = { army_experience = 25 add_command_power = 25 KOR = { ... add_equipment_to_stockpile ... } ... VIE_Change_Domestic_Influence = yes } }. The focus is player-selectable (available = KOR at war with KPA), not autocompleted. The only other reference is a complete_national_focus at events/VIE_Events.txt:8019. Compare VIE_Korean_Send_DaiHan_Expedition_Force, which is tooltip-only but has available always = no.",
+    "suggested_fix": "Move the effects out of effect_tooltip, or fire an event (e.g. KOR = { country_event = ... }) that applies them."
+  },
+  {
+    "file": "common/national_focus/VIE_50s_Diplo.txt",
+    "line": 1186,
+    "category": "always-false",
+    "summary": "VIE_Korean_Intervention is meant to open after a UN ceasefire or a southern victory, but it requires VIE_Congratulate_SK_Reunification, whose branch only shows on korean_war_south_victory, so it can never be taken after a ceasefire.",
+    "evidence": "available = { AND = { OR = { has_global_flag = korean_war_south_victory has_global_flag = KOREA_CEASEFIRE_UN } has_completed_focus = VIE_Congratulate_SK_Reunification } }. VIE_Congratulate_SK_Reunification has allow_branch = { has_global_flag = korean_war_south_victory } (line 1276-1278).",
+    "suggested_fix": "Accept the ceasefire without the congratulation focus, e.g. OR = { has_completed_focus = VIE_Congratulate_SK_Reunification has_global_flag = KOREA_CEASEFIRE_UN }, or drop the KOREA_CEASEFIRE_UN alternatives."
+  },
+  {
+    "file": "common/national_focus/VIE_50s_Diplo.txt",
+    "line": 1338,
+    "category": "dead-end",
+    "summary": "VIE_Recognize_Jeju_Republic and VIE_Recognize_Samoa_Republic are gated on global flags SK_Jeju and SK_Samoa, which nothing in the mod sets, so both foci are permanently hidden.",
+    "evidence": "allow_branch = { has_global_flag = SK_Jeju } (line 1338) and allow_branch = { has_global_flag = SK_Samoa } (line 1364). A grep of the whole mod outside localisation finds no set_global_flag for either.",
+    "suggested_fix": null
+  },
+  {
+    "file": "common/national_focus/VIE_50s_CuongDe.txt",
+    "line": 1863,
+    "category": "copy-paste",
+    "summary": "VIE_NH_Vinh_PM calls set_nationality = FRE without checking that FRE exists, while the matching Bao-Dai focus guards it and falls back to FRA. This late-game branch can fire after FRE is gone.",
+    "evidence": "CuongDe: VIE_Nguyen_Van_Hinh = { set_nationality = FRE }. Bao_Dai.txt:2701: if = { limit = { country_exists = FRE } set_nationality = FRE } else = { set_nationality = FRA }",
+    "suggested_fix": "VIE_Nguyen_Van_Hinh = { if = { limit = { country_exists = FRE } set_nationality = FRE } else = { set_nationality = FRA } }"
+  }
+]

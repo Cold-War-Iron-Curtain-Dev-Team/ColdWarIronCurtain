@@ -1,0 +1,191 @@
+# shard_056
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/_Decolonization.txt` lines 1-4106
+- `events/_Decolonization_Debug.txt` lines 1-3218
+- `events/_Generic.txt` lines 1-1843
+- `events/_Islamism.txt` lines 1-194
+- `events/_Monarchism.txt` lines 1-194
+- `events/_NATO.txt` lines 1-875
+- `events/_NATO_system.txt` lines 1-292
+- `events/_Radical_Shiaism.txt` lines 1-194
+- `events/_SOV_WW3.txt` lines 1-656
+- `events/_UN.txt` lines 1-529
+- `events/_WW3.txt` lines 1-380
+- `events/_WarsawPact.txt` lines 1-62
+- `events/aplwun.txt` lines 1-961
+- `events/build_building.txt` lines 1-102
+- `events/burma.txt` lines 1-63
+- `events/bush_War.txt` lines 1-77
+- `events/chad.txt` lines 1-267
+- `events/chile.txt` lines 1-452
+- `events/chinese_civil_war.txt` lines 1-105
+- `events/congo-brazzaville.txt` lines 1-455
+- `events/coring.txt` lines 1-59
+- `events/dahomey_benin.txt` lines 1-278
+- `events/equatorial_guinea.txt` lines 1-105
+- `events/falklands_war.txt` lines 1-126
+- `events/generic60_foci_events.txt` lines 1-236
+- `events/generic_foci_events.txt` lines 1-291
+- `events/grenada.txt` lines 1-129
+- `events/gulf_war.txt` lines 1-216
+- `events/macau.txt` lines 1-150
+- `events/mali.txt` lines 1-354
+- `events/mauritania.txt` lines 1-185
+- `events/peac_events.txt` lines 1-17
+- `events/prc.txt` lines 1-1294
+- `events/researchboost.txt` lines 1-143
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `colonial.3` (country_event) defined `events/_Decolonization.txt:168` — is_triggered_only
+- [Events defined but never fired] `decolonization.10` (country_event) defined `events/_Decolonization.txt:738` — is_triggered_only
+- [Events defined but never fired] `decolonization.11` (country_event) defined `events/_Decolonization.txt:892` — is_triggered_only
+- [Events defined but never fired] `decolonization.12` (country_event) defined `events/_Decolonization.txt:962` — is_triggered_only
+- [Events defined but never fired] `decolonization.13` (country_event) defined `events/_Decolonization.txt:982` — is_triggered_only
+- [Events defined but never fired] `decolonization.14` (country_event) defined `events/_Decolonization.txt:1001` — is_triggered_only
+- [Events defined but never fired] `decolonization.16` (country_event) defined `events/_Decolonization.txt:1023` — is_triggered_only
+- [Events defined but never fired] `decolonization.17` (country_event) defined `events/_Decolonization.txt:1083` — is_triggered_only
+- [Events defined but never fired] `decolonization.18` (country_event) defined `events/_Decolonization.txt:1106` — is_triggered_only
+- [Events defined but never fired] `decolonization.19` (country_event) defined `events/_Decolonization.txt:1138` — is_triggered_only
+- [Events defined but never fired] `decolonization.20` (country_event) defined `events/_Decolonization.txt:1157` — is_triggered_only
+- [Events defined but never fired] `decolonization.21` (country_event) defined `events/_Decolonization.txt:1206` — is_triggered_only
+- [Events defined but never fired] `decolonization.22` (country_event) defined `events/_Decolonization.txt:1275` — is_triggered_only
+- [Events defined but never fired] `decolonization.23` (country_event) defined `events/_Decolonization.txt:1342` — is_triggered_only
+- [Events defined but never fired] `decolonization.24` (country_event) defined `events/_Decolonization.txt:1410` — is_triggered_only
+- [Events defined but never fired] `decolonization.25` (country_event) defined `events/_Decolonization.txt:1432` — is_triggered_only
+- [Events defined but never fired] `decolonization.26` (country_event) defined `events/_Decolonization.txt:1470` — is_triggered_only
+- [Events defined but never fired] `decolonization.27` (country_event) defined `events/_Decolonization.txt:1506` — is_triggered_only
+- [Events defined but never fired] `decolonization.28` (country_event) defined `events/_Decolonization.txt:1542` — is_triggered_only
+- [Events defined but never fired] `decolonization.29` (country_event) defined `events/_Decolonization.txt:1578` — is_triggered_only
+- [Events defined but never fired] `decolonization.30` (country_event) defined `events/_Decolonization.txt:1614` — is_triggered_only
+- [Events defined but never fired] `decolonization.31` (country_event) defined `events/_Decolonization.txt:1651` — is_triggered_only
+- [Events defined but never fired] `decolonization.32` (country_event) defined `events/_Decolonization.txt:1676` — is_triggered_only
+- [Events defined but never fired] `decolonization.33` (country_event) defined `events/_Decolonization.txt:1701` — is_triggered_only
+- [Events defined but never fired] `decolonization.34` (country_event) defined `events/_Decolonization.txt:1726` — is_triggered_only
+- [Events defined but never fired] `decolonization.35` (country_event) defined `events/_Decolonization.txt:1769` — is_triggered_only
+- [Events defined but never fired] `decolonization.36` (country_event) defined `events/_Decolonization.txt:1809` — is_triggered_only
+- [Events defined but never fired] `decolonization.37` (country_event) defined `events/_Decolonization.txt:1835` — is_triggered_only
+- [Events defined but never fired] `decolonization.38` (country_event) defined `events/_Decolonization.txt:1859` — is_triggered_only
+- [Events defined but never fired] `decolonization.39` (country_event) defined `events/_Decolonization.txt:1884` — is_triggered_only
+- [Events defined but never fired] `decolonization.40` (country_event) defined `events/_Decolonization.txt:1963` — is_triggered_only
+- [Events defined but never fired] `decolonization.41` (country_event) defined `events/_Decolonization.txt:2000` — is_triggered_only
+- [Events defined but never fired] `decolonization.42` (country_event) defined `events/_Decolonization.txt:2328` — is_triggered_only
+- [Events defined but never fired] `decolonization.43` (country_event) defined `events/_Decolonization.txt:2482` — is_triggered_only
+- [Events defined but never fired] `decolonization.44` (country_event) defined `events/_Decolonization.txt:2362` — is_triggered_only
+- [Events defined but never fired] `decolonization.45` (country_event) defined `events/_Decolonization.txt:2542` — is_triggered_only
+- [Events defined but never fired] `decolonization.46` (country_event) defined `events/_Decolonization.txt:2581` — is_triggered_only
+- [Events defined but never fired] `decolonization.47` (country_event) defined `events/_Decolonization.txt:2620` — is_triggered_only
+- [Events defined but never fired] `decolonization.48` (country_event) defined `events/_Decolonization.txt:2659` — is_triggered_only
+- [Events defined but never fired] `decolonization.52` (country_event) defined `events/_Decolonization.txt:2727` — is_triggered_only
+- [Events defined but never fired] `decolonization.55` (country_event) defined `events/_Decolonization.txt:2752` — is_triggered_only
+- [Events defined but never fired] `decolonization.56` (country_event) defined `events/_Decolonization.txt:2776` — is_triggered_only
+- [Events defined but never fired] `decolonization.6` (country_event) defined `events/_Decolonization.txt:527` — is_triggered_only
+- [Events defined but never fired] `decolonization.60` (country_event) defined `events/_Decolonization.txt:2890` — is_triggered_only
+- [Events defined but never fired] `decolonization.61` (country_event) defined `events/_Decolonization.txt:2918` — is_triggered_only
+- [Events defined but never fired] `decolonization.62` (country_event) defined `events/_Decolonization.txt:2946` — is_triggered_only
+- [Events defined but never fired] `decolonization.63` (country_event) defined `events/_Decolonization.txt:2974` — is_triggered_only
+- [Events defined but never fired] `decolonization.64` (country_event) defined `events/_Decolonization.txt:3002` — is_triggered_only
+- [Events defined but never fired] `decolonization.65` (country_event) defined `events/_Decolonization.txt:3030` — is_triggered_only
+- [Events defined but never fired] `decolonization.66` (country_event) defined `events/_Decolonization.txt:3058` — is_triggered_only
+- [Events defined but never fired] `decolonization.67` (country_event) defined `events/_Decolonization.txt:3084` — is_triggered_only
+- [Events defined but never fired] `decolonization.68` (country_event) defined `events/_Decolonization.txt:3110` — is_triggered_only
+- [Events defined but never fired] `decolonization.69` (country_event) defined `events/_Decolonization.txt:3136` — is_triggered_only
+- [Events defined but never fired] `decolonization.71` (country_event) defined `events/_Decolonization.txt:3212` — is_triggered_only
+- [Events defined but never fired] `decolonization.72` (country_event) defined `events/_Decolonization.txt:3729` — is_triggered_only
+- [Events defined but never fired] `decolonization.73` (country_event) defined `events/_Decolonization.txt:3759` — is_triggered_only
+- [Events defined but never fired] `decolonization.74` (country_event) defined `events/_Decolonization.txt:3788` — is_triggered_only
+- [Events defined but never fired] `decolonization.75` (country_event) defined `events/_Decolonization.txt:3827` — is_triggered_only
+- [Events defined but never fired] `decolonization.76` (country_event) defined `events/_Decolonization.txt:3857` — is_triggered_only
+- [Events defined but never fired] `decolonization.77` (country_event) defined `events/_Decolonization.txt:3887` — is_triggered_only
+- [Events defined but never fired] `decolonization.78` (country_event) defined `events/_Decolonization.txt:3917` — is_triggered_only
+- [Events defined but never fired] `decolonization.79` (country_event) defined `events/_Decolonization.txt:3946` — is_triggered_only
+- [Events defined but never fired] `decolonization.8` (country_event) defined `events/_Decolonization.txt:672` — is_triggered_only
+- [Events defined but never fired] `decolonization.80` (country_event) defined `events/_Decolonization.txt:3975` — is_triggered_only
+- [Events defined but never fired] `decolonization.81` (country_event) defined `events/_Decolonization.txt:4004` — is_triggered_only
+- [Events defined but never fired] `decolonization.82` (country_event) defined `events/_Decolonization.txt:4033` — is_triggered_only
+- [Events defined but never fired] `decolonization.83` (country_event) defined `events/_Decolonization.txt:4061` — is_triggered_only
+- [Events defined but never fired] `decolonization.84` (country_event) defined `events/_Decolonization.txt:4085` — is_triggered_only
+- [Events defined but never fired] `decolonization.9` (country_event) defined `events/_Decolonization.txt:719` — is_triggered_only
+- [Events defined but never fired] `newsdecolonization.57` (news_event) defined `events/_Decolonization.txt:2812` — is_triggered_only
+- [country flags set but never checked] `west_sahara_war_mor` set at `events/_Decolonization.txt:2346`, `events/_Decolonization_Debug.txt:1851`
+- [country flags set but never checked] `west_sahara_war_mrt` set at `events/_Decolonization.txt:2341`, `events/_Decolonization_Debug.txt:1843`
+- [global flags set but never checked] `overseas_territory_malta` set at `events/_Decolonization.txt:1129`
+- [global flags set but never checked] `west_sahara_war` set at `events/_Decolonization.txt:2337`, `events/_Decolonization_Debug.txt:1837`
+- [Events defined but never fired] `generic.14` (country_event) defined `events/_Generic.txt:1081` — is_triggered_only
+- [Events defined but never fired] `generic.17` (unit_leader_event) defined `events/_Generic.txt:1433` — is_triggered_only
+- [Events defined but never fired] `generic.18` (country_event) defined `events/_Generic.txt:1468` — is_triggered_only
+- [Events defined but never fired] `generic.19` (country_event) defined `events/_Generic.txt:1497` — is_triggered_only
+- [Events defined but never fired] `generic.22` (country_event) defined `events/_Generic.txt:1572` — is_triggered_only
+- [Events defined but never fired] `generic.30` (country_event) defined `events/_Generic.txt:1631` — is_triggered_only
+- [Events defined but never fired] `mod_stuff.1` (country_event) defined `events/_Generic.txt:1802` — is_triggered_only
+- [country flags set but never checked] `rejected_withdrawing_attache` set at `events/_Generic.txt:1265`
+- [country flags set but never checked] `rejected_withdrawing_attache@FROM` set at `events/_Generic.txt:1266`
+- [unit_leader flags set but never checked] `recently_sick` set at `events/_Generic.txt:1446`
+- [Events defined but never fired] `islamist.29` (country_event) defined `events/_Islamism.txt:3` — is_triggered_only
+- [Events defined but never fired] `islamist.32` (country_event) defined `events/_Islamism.txt:112` — is_triggered_only
+- [Events defined but never fired] `islamist.33` (country_event) defined `events/_Islamism.txt:131` — is_triggered_only
+- [Events defined but never fired] `islamist.34` (country_event) defined `events/_Islamism.txt:150` — is_triggered_only
+- [Events defined but never fired] `islamist.35` (country_event) defined `events/_Islamism.txt:177` — is_triggered_only
+- [Events defined but never fired] `islamist.40` (country_event) defined `events/_Islamism.txt:35` — is_triggered_only
+- [Events defined but never fired] `islamist.41` (country_event) defined `events/_Islamism.txt:83` — is_triggered_only
+- [country flags set but never checked] `islamism_political_movement` set at `events/_Islamism.txt:22` (cleared too)
+- [country flags set but never checked] `islamism_popular_movement` set at `events/_Islamism.txt:31` (cleared too)
+- [Events defined but never fired] `political.29` (country_event) defined `events/_Monarchism.txt:3` — is_triggered_only
+- [Events defined but never fired] `political.32` (country_event) defined `events/_Monarchism.txt:113` — is_triggered_only
+- [Events defined but never fired] `political.33` (country_event) defined `events/_Monarchism.txt:131` — is_triggered_only
+- [Events defined but never fired] `political.34` (country_event) defined `events/_Monarchism.txt:150` — is_triggered_only
+- [Events defined but never fired] `political.35` (country_event) defined `events/_Monarchism.txt:177` — is_triggered_only
+- [Events defined but never fired] `political.40` (country_event) defined `events/_Monarchism.txt:35` — is_triggered_only
+- [Events defined but never fired] `political.41` (country_event) defined `events/_Monarchism.txt:83` — is_triggered_only
+- [country flags set but never checked] `monarchism_political_movement` set at `events/_Monarchism.txt:22` (cleared too)
+- [country flags set but never checked] `monarchism_popular_movement` set at `events/_Monarchism.txt:31` (cleared too)
+- [Events defined but never fired] `nato.100` (country_event) defined `events/_NATO.txt:70` — is_triggered_only
+- [Events defined but never fired] `nato.115` (country_event) defined `events/_NATO.txt:3` — is_triggered_only
+- [Events defined but never fired] `nato.14` (country_event) defined `events/_NATO.txt:432` — is_triggered_only
+- [Events defined but never fired] `nato.141` (news_event) defined `events/_NATO.txt:472` — is_triggered_only
+- [Events defined but never fired] `nato.151` (news_event) defined `events/_NATO.txt:526` — is_triggered_only
+- [Events defined but never fired] `nato.152` (news_event) defined `events/_NATO.txt:550` — is_triggered_only
+- [Events defined but never fired] `nato.16` (country_event) defined `events/_NATO.txt:575` — is_triggered_only
+- [Events defined but never fired] `nato.161` (news_event) defined `events/_NATO.txt:626` — is_triggered_only
+- [Events defined but never fired] `nato.172` (news_event) defined `events/_NATO.txt:701` — is_triggered_only
+- [Events defined but never fired] `nato.18` (country_event) defined `events/_NATO.txt:726` — is_triggered_only
+- [Events defined but never fired] `nato.181` (news_event) defined `events/_NATO.txt:778` — is_triggered_only
+- [Events defined but never fired] `nato.191` (news_event) defined `events/_NATO.txt:828` — is_triggered_only
+- [Events defined but never fired] `nato.9` (country_event) defined `events/_NATO.txt:41` — is_triggered_only
+- [global flags set but never checked] `english_nato` set at `events/_NATO.txt:107`
+- [global flags set but never checked] `nato_disbanded` set at `events/_NATO.txt:115`, `events/_NATO.txt:233`
+- [Events defined but never fired] `NATO.2` (country_event) defined `events/_NATO_system.txt:31` — is_triggered_only
+- [Events defined but never fired] `NATO.20` (country_event) defined `events/_NATO_system.txt:246` — is_triggered_only
+- [Events defined but never fired] `NATO.3` (country_event) defined `events/_NATO_system.txt:90` — is_triggered_only
+- [Events defined but never fired] `NATO.5` (country_event) defined `events/_NATO_system.txt:174` — is_triggered_only
+- [Events defined but never fired] `NATO.6` (news_event) defined `events/_NATO_system.txt:189` — is_triggered_only
+- [country flags checked but never set] `Attacked_NATO` checked at `events/_NATO_system.txt:49`, `events/_NATO_system.txt:82`, `events/_NATO_system.txt:109`
+- [country flags set but never checked] `Leader_of_NATO` set at `events/_NATO_system.txt:54`
+- [global flags set but never checked] `NATO_called_to_arms` set at `events/_NATO_system.txt:56`
+- [Events defined but never fired] `shia_islamist.29` (country_event) defined `events/_Radical_Shiaism.txt:3` — is_triggered_only
+- [Events defined but never fired] `shia_islamist.32` (country_event) defined `events/_Radical_Shiaism.txt:112` — is_triggered_only
+- [Events defined but never fired] `shia_islamist.33` (country_event) defined `events/_Radical_Shiaism.txt:131` — is_triggered_only
+- [Events defined but never fired] `shia_islamist.34` (country_event) defined `events/_Radical_Shiaism.txt:150` — is_triggered_only
+- [Events defined but never fired] `shia_islamist.35` (country_event) defined `events/_Radical_Shiaism.txt:177` — is_triggered_only
+- [Events defined but never fired] `shia_islamist.40` (country_event) defined `events/_Radical_Shiaism.txt:35` — is_triggered_only
+- [Events defined but never fired] `shia_islamist.41` (country_event) defined `events/_Radical_Shiaism.txt:83` — is_triggered_only
+- [country flags set but never checked] `radical_shiaism_political_movement` set at `events/_Radical_Shiaism.txt:22` (cleared too)
+- [country flags set but never checked] `radical_shiaism_popular_movement` set at `events/_Radical_Shiaism.txt:31` (cleared too)
+- [Events defined but never fired] `SOVw_Third_World_War.3` (country_event) defined `events/_SOV_WW3.txt:168` — is_triggered_only
+- [Events defined but never fired] `SOVw_Third_World_War.6` (country_event) defined `events/_SOV_WW3.txt:218` — is_triggered_only
+- [Events defined but never fired] `SOVw_Third_World_War_news.1` (news_event) defined `events/_SOV_WW3.txt:561` — is_triggered_only
+- [Events defined but never fired] `UN.1` (country_event) defined `events/_UN.txt:284` — is_triggered_only
+- [Events defined but never fired] `UN.100` (country_event) defined `events/_UN.txt:2` — is_triggered_only
+- [Events defined but never fired] `swfs.17` (country_event) defined `events/_UN.txt:513` — is_triggered_only
+- [Events defined but never fired] `WW3_news.2` (news_event) defined `events/_WW3.txt:265` — is_triggered_only
+- [Events defined but never fired] `WW3_news.3` (news_event) defined `events/_WW3.txt:281` — is_triggered_only
+- [Events defined but never fired] `WW3_news.4` (news_event) defined `events/_WW3.txt:305` — is_triggered_only
+- [country flags set but never checked] `SOV_red_dawn_proposed` set at `events/_WW3.txt:82` (cleared too)
+- [Events defined but never fired] `aplwun.1` (country_event) defined `events/aplwun.txt:3` — is_triggered_only
+- [Events defined but never fired] `aplwun.10` (country_event) defined `events/aplwun.txt:243` — is_triggered_only
+- [Events defined but never fired] `aplwun.11` (country_event) defined `events/aplwun.txt:382` — is_triggered_only
+- [Events defined but never fired] `aplwun.2` (country_event) defined `events/aplwun.txt:838` — is_triggered_only
+- [Events defined but never fired] `aplwun.5` (country_event) defined `events/aplwun.txt:412` — is_triggered_only
+- [Events defined but never fired] `aplwun.7` (news_event) defined `events/aplwun.txt:51` — is_triggered_only

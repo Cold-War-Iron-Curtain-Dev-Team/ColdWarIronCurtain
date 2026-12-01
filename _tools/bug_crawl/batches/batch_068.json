@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/scripted_effects/WW3_Europe_Scripted_Effects.txt",
+  "line": 58,
+  "category": "copy-paste",
+  "summary": "poland_killed (American spoils) puts Poland into the Soviet sphere while also adding it to the US faction and NATO.",
+  "evidence": "`USA = { add_to_faction = POL }` ... `set_temp_variable = { New_sphere_leader = SOV }` ... `add_ideas = nato_member`; the sibling yugoslavia_killed/albania_killed use `New_sphere_leader = USA`.",
+  "suggested_fix": "Change `New_sphere_leader = SOV` to `New_sphere_leader = USA` at line 58.",
+  "shard": "shard_029",
+  "id": "C0131"
+ },
+ {
+  "file": "common/scripted_effects/WW3_Europe_Scripted_Effects.txt",
+  "line": 263,
+  "category": "typo",
+  "summary": "set_autonomy uses `autonomous_state` instead of `autonomy_state`, so the SUR/ALE/BRA colony and protectorate setups do not apply.",
+  "evidence": "`autonomous_state = autonomy_colony` / `autonomy_protectorate` at lines 263, 428, 433, 538, 576, 676, 681, 686, 691, 696; sibling blocks in the same file (e.g. 299, 345) correctly use `autonomy_state`.",
+  "suggested_fix": "Rename `autonomous_state` to `autonomy_state` at all listed lines.",
+  "shard": "shard_029",
+  "id": "C0130"
+ },
+ {
+  "file": "common/scripted_effects/WW3_Europe_Scripted_Effects.txt",
+  "line": 327,
+  "category": "copy-paste",
+  "summary": "luxembourg_killed sets BEL_Capped instead of LUX_Capped, so the LUX_Capped check in SOV_WW3_1950s.txt:623 is never met by Luxembourg.",
+  "evidence": "`SOV = { set_country_flag = BEL_Capped }` inside luxembourg_killed; LUX_Capped is checked in common/national_focus/SOV_WW3_1950s.txt:623 and localised, but never set anywhere.",
+  "suggested_fix": "Change to `set_country_flag = LUX_Capped`.",
+  "shard": "shard_029",
+  "id": "C0132"
+ },
+ {
+  "file": "common/scripted_effects/WW3_Europe_Scripted_Effects.txt",
+  "line": 1156,
+  "category": "cancel-out",
+  "summary": "andorra_killed sets the pre-1953 MGB party name and then always overwrites it with the KGB name.",
+  "evidence": "`if = { limit = { date < 1953.1.1 } set_party_name = { ... \"Ministerstvo Gosudarstvennoy Bezopasnosti\" } }` followed by an unconditional `set_party_name = { ... \"Komitet Gosudarstvennoy Bezopasnosti\" }`.",
+  "suggested_fix": "Wrap the KGB set_party_name in an `else = { }` after the date-limited if.",
+  "shard": "shard_029",
+  "id": "C0133"
+ },
+ {
+  "file": "common/scripted_effects/YUG_scripted_effects.txt",
+  "line": 390,
+  "category": "var-unset",
+  "summary": "In YUG_calculate_ethnic_opinion_factor, the below-50 branch computes yug_<ethnic>_opinion2 but never uses it, and instead multiplies a factor variable that has not been set yet.",
+  "evidence": "`set_temp_variable = { yug_serbian_opinion2 = yug_serbian_opinion }` `add_to_temp_variable = { yug_serbian_opinion2 = -100 }` then `multiply_temp_variable = { YUG_serbian_opinion_factor = yug_serbian_impact2 }`, but YUG_serbian_opinion_factor is unset, so it stays 0. The same pattern repeats for all 8 groups (lines 404, 418, 432, 446, 460, 474, 488).",
+  "suggested_fix": "In each below-50 branch, add `set_temp_variable = { YUG_<x>_opinion_factor = yug_<x>_opinion2 }` before the multiply by impact2.",
+  "shard": "shard_029",
+  "id": "C0137"
+ },
+ {
+  "file": "common/scripted_effects/Yugoslavia_Regional_Economic_Funding.txt",
+  "line": 144,
+  "category": "copy-paste",
+  "summary": "agriculture_I and logistics_XII are each counted twice in every regional GDP block, which double-applies their bonus.",
+  "evidence": "`has_tech = agriculture_I` appears at both 137 and 144 (+0.15 each), and `has_tech = logistics_XII` at both 215 and 275. All 12 gdp_calculation_* blocks copy this, and no agriculture_VII / logistics_XI is checked.",
+  "suggested_fix": "Remove the duplicate agriculture_I check (lines 142-147) and the duplicate logistics_XII check (213-218 or 273-278) in each block; replace them with the intended next tiers if those exist.",
+  "shard": "shard_029",
+  "id": "C0139"
+ },
+ {
+  "file": "common/scripted_effects/Yugoslavia_Regional_Economic_Funding.txt",
+  "line": 1408,
+  "category": "copy-paste",
+  "summary": "gdp_calculation_montenegro reads state 106 (Skopje), the same state as gdp_calculation_macedonia, instead of a Montenegrin state.",
+  "evidence": "`gdp_calculation_montenegro = { 106 = { add_to_variable = { ROOT.industrial_complex_totalGDP_Montenegro = ... } } }`; macedonia at line 953 also uses `106 = {`, and history/states/106-Skopje.txt is Macedonian. The Montenegrin states are 105-Boka Kotorska-Bar and 1485-Zeta.",
+  "suggested_fix": "Replace state 106 with the Montenegrin state(s), e.g. 105 and/or 1485.",
+  "shard": "shard_029",
+  "id": "C0138"
+ },
+ {
+  "file": "common/scripted_effects/arab_league_voting_scripted_effects.txt",
+  "line": 99,
+  "category": "other",
+  "summary": "Monthly infamy calc subtracts a negative number, so it adds 0.25 badboy every month instead of decaying it.",
+  "evidence": "`subtract_from_variable = { badboy = -0.25 }`, which equals +0.25. Every other term in the block is an increase, so the intent is clearly a decay.",
+  "suggested_fix": "Change to `subtract_from_variable = { badboy = 0.25 }` (or `add_to_variable = { badboy = -0.25 }`).",
+  "shard": "shard_029",
+  "id": "C0140"
+ },
+ {
+  "file": "common/scripted_effects/czecho.txt",
+  "line": 37,
+  "category": "var-unset",
+  "summary": "global_statistics resets every global total except global.resource_oil_total, which therefore keeps growing on every call.",
+  "evidence": "Lines 3-17 `set_variable = { global.X_total = 0 }` for every counter, but there is no reset for `global.resource_oil_total` before `add_to_variable = { global.resource_oil_total = resource@oil }` in every_state.",
+  "suggested_fix": "Add `set_variable = { global.resource_oil_total = 0 }` with the other resets.",
+  "shard": "shard_029",
+  "id": "C0141"
+ },
+ {
+  "file": "common/scripted_effects/decolonization_scripted_effects.txt",
+  "line": 72,
+  "category": "dead-end",
+  "summary": "Cyprus (debug_decolon.20) is fired in fire_decolonization_immediate but is missing from fire_decolonization_historical, so it never fires in a normal game.",
+  "evidence": "`country_event = { id = debug_decolon.20 days = 1 }  # Cyprus` at line 166 in the immediate list; there is no debug_decolon.20 in the ENG historical block, even though the day table lists `4103 = 1960-08-16` (Cyprus independence), which no entry uses.",
+  "suggested_fix": "Add `country_event = { id = debug_decolon.20 days = 4103 }  # Cyprus 1960-08-16` to the ENG block of fire_decolonization_historical.",
+  "shard": "shard_029",
+  "id": "C0142"
+ },
+ {
+  "file": "common/scripted_effects/ic_senate_scripted_effects.txt",
+  "line": 263,
+  "category": "copy-paste",
+  "summary": "The parliament_election_fptp meta_effect weights do not match their seat blocks, so several parties win seats weighted by another party's popularity.",
+  "evidence": "Block [ADD_SEAT_3] adds Social_Democratic_seats but `ADD_SEAT_3 = democratic_pop`; [ADD_SEAT_4] adds democratic_seats but `ADD_SEAT_4 = Social_Democratic_pop`; [ADD_SEAT_8]=islamism block weighted by `neutrality_pop`; [ADD_SEAT_10]=neutrality by `nationalism_pop`; [ADD_SEAT_11]=nationalism by `fascism_pop`; [ADD_SEAT_12]=fascism by `islamism_pop`.",
+  "suggested_fix": "Set ADD_SEAT_3 = Social_Democratic_pop, ADD_SEAT_4 = democratic_pop, ADD_SEAT_8 = islamism_pop, ADD_SEAT_10 = neutrality_pop, ADD_SEAT_11 = nationalism_pop, ADD_SEAT_12 = fascism_pop.",
+  "shard": "shard_029",
+  "id": "C0135"
+ },
+ {
+  "file": "common/scripted_effects/ic_senate_scripted_effects.txt",
+  "line": 446,
+  "category": "other",
+  "summary": "set_parliament_graphics appends to parliament_array but nothing ever clears it, so seats from every earlier election pile up.",
+  "evidence": "`add_to_array = { parliament_array = i }` repeated at 446-740; no `clear_array = parliament_array` exists anywhere in common/ (unlike ideology_seats_array, which is cleared at line 345).",
+  "suggested_fix": "Add `clear_array = parliament_array` before the for_each_loop at line 440.",
+  "shard": "shard_029",
+  "id": "C0136"
+ },
+ {
+  "file": "common/scripted_effects/operation_strat_effects.txt",
+  "line": 116,
+  "category": "var-unset",
+  "summary": "The air infiltration score adds to temp var t without resetting it, so it inherits t = min_needed_operative_for_operations - 2 from line 70.",
+  "evidence": "line 70-71 set t = min_needed - 2; line 116 add_to_temp_variable = { t = num_deployed_planes }",
+  "suggested_fix": "set_temp_variable = { t = num_deployed_planes }",
+  "shard": "shard_030",
+  "id": "C0160"
+ },
+ {
+  "file": "common/scripted_effects/operation_strat_effects.txt",
+  "line": 215,
+  "category": "scope",
+  "summary": "The score-lowering effects (multiply/set temp var) are placed inside limit blocks, where effects do not run, so finished operations are never penalised or cancelled.",
+  "evidence": "limit = { num_finished_operations = {...value > 0} multiply_temp_variable = { operation_types_scores^i = 0.5 } if = {...} } and line 226 set_temp_variable inside a limit",
+  "suggested_fix": "Close each limit after num_finished_operations and move the multiply/set effects into the if body.",
+  "shard": "shard_030",
+  "id": "C0161"
+ },
+ {
+  "file": "common/scripted_effects/parliament_sample_scripted_effects.txt",
+  "line": 36,
+  "category": "copy-paste",
+  "summary": "The partial sums are wrong: t2 starts from party1 (giving 2*P1) and t3 from party3, so the seat array is filled incorrectly.",
+  "evidence": "set_temp_variable = { t2 = SAMPLE_party1_seats } ; set_temp_variable = { t3 = SAMPLE_party3_seats } ; then t2 += t1, t3 += t2. The comment says t2 = P1+P2, t3 = P1+P2+P3.",
+  "suggested_fix": "set_temp_variable = { t2 = SAMPLE_party2_seats } (keep t3 = SAMPLE_party3_seats)",
+  "shard": "shard_030",
+  "id": "C0158"
+ }
+]

@@ -1,0 +1,152 @@
+[
+ {
+  "file": "events/JAP_Event.txt",
+  "line": 734,
+  "category": "var-unset",
+  "summary": "jap_yoshida.4 option a calls Add_JAP_Peace_Deal_Mission_support_JAP_var before setting the temp variable it reads, so it adds 0.",
+  "evidence": "Add_JAP_Peace_Deal_Mission_support_JAP_var = yes (734) then hidden_effect = { set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 } (736). The scripted effect adds JAP_Peace_Deal_Mission_support_JAP_var_temp. All sibling options set the temp var first.",
+  "suggested_fix": "Move set_temp_variable above the Add_JAP_Peace_Deal_Mission_support_JAP_var call.",
+  "shard": "shard_043",
+  "id": "C0297"
+ },
+ {
+  "file": "events/JAP_Event.txt",
+  "line": 875,
+  "category": "copy-paste",
+  "summary": "jap_yoshida.8 option b shows a cabinet-approval decrease tooltip but runs JAP_cabinet_approval_increase_1.",
+  "evidence": "custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt ... hidden_effect = { JAP_cabinet_approval_increase_1 = yes } ; every other 'b' option uses JAP_cabinet_approval_decrease_1.",
+  "suggested_fix": "JAP_cabinet_approval_decrease_1 = yes",
+  "shard": "shard_043",
+  "id": "C0298"
+ },
+ {
+  "file": "events/JAP_Event.txt",
+  "line": 1143,
+  "category": "cancel-out",
+  "summary": "jap_yoshida.21 adds -7 to Ronoto_Seats then immediately sets it to 0, so the transfer of 7 seats to Jiyuto_H is not balanced.",
+  "evidence": "add_to_variable = { Ronoto_Seats = -7 } followed by set_variable = { Ronoto_Seats = 0 }.",
+  "suggested_fix": null,
+  "shard": "shard_043",
+  "id": "C0299"
+ },
+ {
+  "file": "events/JAP_Event.txt",
+  "line": 2432,
+  "category": "other",
+  "summary": "jap_hatoyama.1 runs JAP_Big_Event_Hatoyama_Effect twice via two identical if blocks.",
+  "evidence": "if = { limit = { JAP = { is_ai = no } } JAP_Big_Event_Hatoyama_Effect = yes } repeated at 2426 and 2432.",
+  "suggested_fix": "Delete the second if block (lines 2432-2437).",
+  "shard": "shard_043",
+  "id": "C0300"
+ },
+ {
+  "file": "events/JAP_Event.txt",
+  "line": 2880,
+  "category": "always-false",
+  "summary": "Japan-Soviet chain events require tag = JAP AND tag = SOV, which can never both be true, so the chain (jap_hatoyama.32/.33/.35/.37, jap_treaty.6) never fires.",
+  "evidence": "trigger = { tag = JAP tag = SOV } at lines 2880, 2910, 2963, 3010 and 421 (jap_treaty.6). Options are split by tag = JAP / tag = SOV, showing OR was intended.",
+  "suggested_fix": "trigger = { OR = { tag = JAP tag = SOV } } in each of these events.",
+  "shard": "shard_043",
+  "id": "C0301"
+ },
+ {
+  "file": "events/JAP_Event.txt",
+  "line": 3516,
+  "category": "always-false",
+  "summary": "jap_kishi.12 is also sent to USA and has a USA option, but its trigger is tag = JAP, so the USA copy never fires; same for jap_kishi.38 sent to USA at line 4419.",
+  "evidence": "jap_kishi.11: USA = { country_event = { id = jap_kishi.12 ... } }; jap_kishi.12 trigger = { tag = JAP } with option b trigger = { tag = USA }. jap_kishi.38 trigger = { tag = JAP } with option b tag = USA.",
+  "suggested_fix": "trigger = { OR = { tag = JAP tag = USA } } on jap_kishi.12 and jap_kishi.38.",
+  "shard": "shard_043",
+  "id": "C0302"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 1801,
+  "category": "typo",
+  "summary": "add_popularity uses ideology = social_liberalism (lowercase); the ideology is Social_Liberalism, so the popularity change is ignored. The same typo appears at lines 8062 and 8088 (KMT_Shanghai.3).",
+  "evidence": "add_popularity = { ideology = social_liberalism popularity = 0.10 }; common/ideologies/00_ideologies.txt defines Social_Liberalism.",
+  "suggested_fix": "ideology = Social_Liberalism",
+  "shard": "shard_043",
+  "id": "C0308"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 2597,
+  "category": "cancel-out",
+  "summary": "Strait_Crisis.18 option b adds the timed idea CHI_operation_black_magic_idea and then removes it in the same option.",
+  "evidence": "add_timed_idea = { idea = CHI_operation_black_magic_idea days = 2555 } ... hidden_effect = {remove_ideas = CHI_operation_black_magic_idea}",
+  "suggested_fix": "Delete the hidden_effect remove_ideas line.",
+  "shard": "shard_043",
+  "id": "C0303"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 3466,
+  "category": "other",
+  "summary": "CHI_INDO.8 option a (CHI only) re-fires CHI_INDO.8 to CHI itself, so CHI gets the same event again every time it picks this option.",
+  "evidence": "option a trigger = { original_tag = CHI } CHI = { country_event = CHI_INDO.8 ... } VIE = { country_event = CHI_INDO.8 }",
+  "suggested_fix": "Remove country_event = CHI_INDO.8 from the CHI block; keep the VIE one.",
+  "shard": "shard_043",
+  "id": "C0304"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 4368,
+  "category": "typo",
+  "summary": "TIBET_KMT.4 uses promote_character = social_democrat inside a character scope, which is not a valid usage and does nothing.",
+  "evidence": "TIB_Tenzin_Gyatso = { promote_character = social_democrat } followed by promote_character = TIB_Tenzin_Gyatso.",
+  "suggested_fix": null,
+  "shard": "shard_043",
+  "id": "C0306"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 4372,
+  "category": "copy-paste",
+  "summary": "TIBET_KMT.4 option a repeats the set_cosmetic_tag, news_event TIBET_KMT.6 and focus completion lines, so the news event fires twice.",
+  "evidence": "Lines 4372-4374 and 4375-4377 are identical: set_cosmetic_tag = TIB_ROC_Province / news_event = TIBET_KMT.6 / CHI = {complete_national_focus = KMT_Tibet_accepts_submission}",
+  "suggested_fix": "Delete lines 4375-4377.",
+  "shard": "shard_043",
+  "id": "C0305"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 5459,
+  "category": "copy-paste",
+  "summary": "KMT_50s_Mainland.39 is sent to USA but gives the resource rights to ENG.",
+  "evidence": "KMT_50s_Mainland.38: USA = { country_event = { id = KMT_50s_Mainland.39 } }; .39 option: CHI = { give_resource_rights = { receiver = ENG state = 1580 } }",
+  "suggested_fix": "receiver = USA (or ROOT)",
+  "shard": "shard_043",
+  "id": "C0307"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 7273,
+  "category": "other",
+  "summary": "KMT_Civilwar.31 goes to both PRC and CHI, and each copy's immediate block sends KMT_Civilwar.32 to both, so each country gets .32 twice and Changheng_campaign is activated repeatedly.",
+  "evidence": ".30: PRC = { country_event KMT_Civilwar.31 } CHI = { country_event KMT_Civilwar.31 }; .31 immediate: PRC = { country_event .32 } CHI = { country_event .32 }; neither event is fire_only_once.",
+  "suggested_fix": "Wrap the .31 immediate in if = { limit = { tag = CHI } ... }",
+  "shard": "shard_043",
+  "id": "C0309"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 7365,
+  "category": "always-false",
+  "summary": "KMT_Civilwar.34 is fire_only_once, so the copies it sends to SOV and PRC from its own immediate block are blocked, and the non-CHI option never shows.",
+  "evidence": "fire_only_once = yes; immediate = { SOV = { country_event = {id = KMT_Civilwar.34 days = 7} } PRC = { ... } }; option 2 trigger = { NOT = { tag = CHI } }.",
+  "suggested_fix": "Move the SOV/PRC notification to a separate event, or drop fire_only_once and limit the immediate block to tag = CHI.",
+  "shard": "shard_043",
+  "id": "C0310"
+ },
+ {
+  "file": "events/KMT_China_Events.txt",
+  "line": 7416,
+  "category": "scope",
+  "summary": "In KMT_Civilwar.35, the else_if/else capital fallbacks are inside the first if body instead of after it, so they never act as fallbacks when state 601 is lost.",
+  "evidence": "if = { limit = { ... 601 ... } CHI = {set_capital = {state = 601 }} else_if = { ... 605 ... } else_if = { ... 1557 ... } else = { ... 593 } }; the matching KMT_Civilwar.36 closes the if before else_if.",
+  "suggested_fix": "Close the if block after CHI = {set_capital = {state = 601 }} so else_if/else follow it.",
+  "shard": "shard_043",
+  "id": "C0311"
+ }
+]

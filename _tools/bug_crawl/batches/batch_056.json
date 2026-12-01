@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/national_focus/YUG_60s.txt",
+  "line": 1134,
+  "category": "copy-paste",
+  "summary": "YUG_60s_Begin_Liberalization adds permanent idea PDG_Mixed_Economy but sets timed-idea tracking variables for a different token (mixed_economy).",
+  "evidence": "add_ideas = PDG_Mixed_Economy / set_variable = { THIS.idea_len_@token:mixed_economy = 2250 } / idea_date_@token:mixed_economy",
+  "suggested_fix": null,
+  "shard": "shard_122",
+  "id": "C1245"
+ },
+ {
+  "file": "common/national_focus/YUG_60s.txt",
+  "line": 2071,
+  "category": "always-false",
+  "summary": "YUG_60s_Return_to_Hardline_Orthodoxy and YUG_60s_Strengthen_the_Communist_World require flag YUGO_hardline, which is never set anywhere; YUG_60s_Embrace_Anti-Soviet_Diplomacy likewise needs never-set YUGO_lib.",
+  "evidence": "available = { has_country_flag = YUGO_hardline } (2071, 2926); available = { has_country_flag = YUGO_lib } (2346); grep outside focus files finds these ids only in localisation.",
+  "suggested_fix": null,
+  "shard": "shard_122",
+  "id": "C1243"
+ },
+ {
+  "file": "common/national_focus/YUG_60s.txt",
+  "line": 2944,
+  "category": "copy-paste",
+  "summary": "YUG_60s_Strengthen_the_Communist_World gives communist countries opinion toward SRT instead of Yugoslavia.",
+  "evidence": "every_country = { limit = { has_government = communism } add_opinion_modifier = { target = SRT modifier = socialist_unity } } in a YUG focus.",
+  "suggested_fix": "target = ROOT",
+  "shard": "shard_122",
+  "id": "C1244"
+ },
+ {
+  "file": "common/national_focus/YUG_70s.txt",
+  "line": 297,
+  "category": "always-false",
+  "summary": "YUG_oil_crisis requires flag YUG_oil_crisis_happened, which is never set, so the entire 70s oil-crisis economy branch below it is unreachable.",
+  "evidence": "available = { has_country_flag = YUG_oil_crisis_happened }; flag appears only in localisation.",
+  "suggested_fix": null,
+  "shard": "shard_122",
+  "id": "C1246"
+ },
+ {
+  "file": "common/national_focus/YUG_70s.txt",
+  "line": 3054,
+  "category": "other",
+  "summary": "Brace error in YUG_establish_jubmes_banka: the if block is not closed before else, so else is nested inside the if body and the Belgrade (107) office park branch never fires correctly.",
+  "evidence": "if = { limit = {...} 109 = { ... } <- line 3054 closes 109 only; else = { 107 = {...} } then 3066 closes the if, 3067 closes completion_reward, x/y at 3068-3069 sit at focus level.",
+  "suggested_fix": "Add a closing } after line 3054 for the if, and remove one } at 3066/3067 so completion_reward closes before x = 7.",
+  "shard": "shard_122",
+  "id": "C1247"
+ },
+ {
+  "file": "common/on_actions/CWIC_Struggle_on_actions.txt",
+  "line": 340,
+  "category": "var-unset",
+  "summary": "The startup every_country loop filters on the StruggleInvolvedNations arrays before they are filled (lines 529-567), so indochina_struggle_update_phase_transitions runs for no country.",
+  "evidence": "every_country = { limit = { OR = { is_in_array = { StruggleInvolvedNationsIndochinaCommunist = THIS.id } ... } } } at 340-351; the arrays are first add_to_array'd inside FRA = { ... } at 529+. The loop also reads the arrays unscoped, while elsewhere they are read as FRA.StruggleInvolved... .",
+  "suggested_fix": "Move the every_country loop after the FRA block and prefix the arrays with FRA.",
+  "shard": "shard_034",
+  "id": "C0184"
+ },
+ {
+  "file": "common/on_actions/DOM_on_actions.txt",
+  "line": 6,
+  "category": "scope",
+  "summary": "Civil-war end checks read has_country_flag = dominican_civil_war on ROOT (the capitulating DML/DMC), but the flag is only ever set on DOM, so neither end event can fire.",
+  "evidence": "limit = { has_country_flag = dominican_civil_war ROOT = { original_tag = DML } FROM = { original_tag = DOM } } (same at line 25 for DMC); the flag is set only in DOM events (events/DOM_Democratic.txt:415/454/498, trigger original_tag = DOM). On on_capitulation ROOT is the capitulated country.",
+  "suggested_fix": "Replace `has_country_flag = dominican_civil_war` with `DOM = { has_country_flag = dominican_civil_war }` at lines 6 and 25",
+  "shard": "shard_034",
+  "id": "C0176"
+ },
+ {
+  "file": "common/on_actions/IC_Failsafe_on_actions.txt",
+  "line": 119,
+  "category": "scope",
+  "summary": "on_annex is written as if ROOT were the annexed country, but in vanilla ROOT is the winner and FROM is the one annexed, so the VIN/VIE/FRE check and FRE cleanup test the annexer.",
+  "evidence": "# ROOT is the annexed country, FROM is the annexer. ... ROOT = { OR = { original_tag = VIN original_tag = VIE original_tag = FRE } } and ROOT = { original_tag = FRE }; vanilla 00_on_actions.txt:1628 says '#ROOT is winner #FROM gets annexed'.",
+  "suggested_fix": "Use FROM in place of ROOT in the on_annex limits (lines 123-133)",
+  "shard": "shard_034",
+  "id": "C0179"
+ },
+ {
+  "file": "common/on_actions/INO_on_actions.txt",
+  "line": 39,
+  "category": "always-false",
+  "summary": "The else_if (INS annexes SMK) repeats the first if's whole limit plus country_exists = INS, so it can never be reached.",
+  "evidence": "if limit: ROOT = { original_tag = SMK has_country_flag = SMK_The_Raped } FROM = { original_tag = INO }; else_if limit: the same plus country_exists = INS. Whenever the else_if would be true, the if was already true.",
+  "suggested_fix": "Move the INS branch first (if with country_exists = INS, else for the INO annex) or add NOT = { country_exists = INS } to the first if",
+  "shard": "shard_034",
+  "id": "C0177"
+ },
+ {
+  "file": "common/on_actions/INO_on_actions.txt",
+  "line": 133,
+  "category": "scope",
+  "summary": "on_paradrop scopes are reversed: ROOT is the paradropping country and THIS the target state, so ROOT = { state = 668 } and FROM = { original_tag = INO } never match; the fired unit_leader_event smk.13 also does not exist.",
+  "evidence": "ROOT = { state = 668 } FROM = { original_tag = INO } ... FROM = { unit_leader_event = smk.13 }. Vanilla 00_on_actions.txt:5813 says 'root country that paradrops / scope state that is paradroped into / from scope state that the paradrop started'. No smk.13 is defined in events.",
+  "suggested_fix": null,
+  "shard": "shard_034",
+  "id": "C0178"
+ },
+ {
+  "file": "common/on_actions/SDI_on_actions.txt",
+  "line": 65,
+  "category": "other",
+  "summary": "SDI_project_failed is set the first month the final report is done whenever progress is still under 100, and is never cleared, so a later finish fires both the success (USA80.13) and failure (USA80.14) events.",
+  "evidence": "if = { limit = { USA = { has_completed_focus = USA80MIL_finish_final_report } check_variable = { sdiProgress < 100 } } set_country_flag = SDI_project_failed }. Progress keeps rising monthly (tech checks), and the separate ifs at 98 and 111 fire USA80.13 on SDI_FINISHED and USA80.14 on SDI_project_failed.",
+  "suggested_fix": null,
+  "shard": "shard_034",
+  "id": "C0187"
+ },
+ {
+  "file": "common/on_actions/VIE_on_actions.txt",
+  "line": 97,
+  "category": "scope",
+  "summary": "on_annex CCC branches check ROOT = CCC and FROM = VIE, but ROOT is the annexer and FROM the annexed, so VIE annexing CCC never triggers VIE_Vinh.4 or VIE_finish_the_binh_xuyen.",
+  "evidence": "ROOT = { original_tag = CCC has_country_flag = CCC_Phuong_Mutiny } FROM = { original_tag = VIE } (and the same pattern at 109-113); the later block in the same on_annex (line 124) uses FROM as the annexed VIE, consistent with vanilla's ROOT = winner.",
+  "suggested_fix": "Swap ROOT and FROM in the limits at lines 97-101 and 109-113",
+  "shard": "shard_034",
+  "id": "C0180"
+ },
+ {
+  "file": "common/on_actions/WW3_on_actions.txt",
+  "line": 983,
+  "category": "always-false",
+  "summary": "The ALG and WPA capitulation blocks are nested inside the TAR block (brace misplacement), so they need ROOT to be TAR and ALG/WPA at once and never fire.",
+  "evidence": "The if at 948 (ROOT original_tag = TAR) does not close until line 1054; the nested ifs at 983 (ROOT original_tag = ALG) and 1003 (ROOT original_tag = WPA) sit inside it.",
+  "suggested_fix": "Close the TAR if after line 981 and remove one closing brace at line 1054",
+  "shard": "shard_034",
+  "id": "C0181"
+ },
+ {
+  "file": "common/on_actions/on_startup_defines.txt",
+  "line": 810,
+  "category": "copy-paste",
+  "summary": "State 561 gets Local_Region_Leader = 16, which duplicates state 232's leader (Magomedali Magomedov); the sequence and loc show it should be 5.",
+  "evidence": "set_variable = { 561.Local_Region_Leader = 16 } sits between 654 = 4 and 214 = 6 in a 1..86 sequence, and 232.Local_Region_Leader = 16 at line 821. Value 5 ('Albert Krivchenko', scripted_localisation/IC_Russia_GUI.txt:707) is otherwise unused.",
+  "suggested_fix": "set_variable = { 561.Local_Region_Leader = 5 }",
+  "shard": "shard_034",
+  "id": "C0185"
+ },
+ {
+  "file": "common/on_actions/on_startup_defines.txt",
+  "line": 1851,
+  "category": "copy-paste",
+  "summary": "The GLADIO strength arrays include a LUX entry, but GLADIO_MEMBER has no LUX (14 members, 15 strengths), so from index 9 every strength belongs to the wrong country.",
+  "evidence": "GLADIO_MEMBER lists AUS..HOL, NOR, POR, SPR, SWI, TUR (lines 1810-1823); GLADIO_STAY_BEHIND_STRENGTH and GLADIO_INFILITRATION_STRENGTH add a '#LUX' value at 1851 and 1868, and GLADIO_MEMBER_POSITION runs 0-14.",
+  "suggested_fix": "Add add_to_array = { GLADIO_MEMBER = LUX.id } after HOL (line 1818)",
+  "shard": "shard_034",
+  "id": "C0186"
+ }
+]

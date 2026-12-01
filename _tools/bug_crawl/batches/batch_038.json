@@ -1,0 +1,142 @@
+[
+ {
+  "file": "common/national_focus/PHI_1950s.txt",
+  "line": 1362,
+  "category": "other",
+  "summary": "The antiquated_agricultural_sector step-down uses sequential if blocks instead of else_if, so having _3 cascades to _2, then _1, then removed, then the factory bonus, all in one completion. The same pattern appears at 1457 (PHI_Expand_ACCFA) and 1713 (PHI_Establish_ACCFA).",
+  "evidence": "if = { limit = { has_idea = antiquated_agricultural_sector_3 } remove _3 add _2 } if = { limit = { has_idea = antiquated_agricultural_sector_2 } remove _2 add _1 } if = { has _1 -> remove } if = { none -> add_offsite_building }",
+  "suggested_fix": "Change the 2nd-4th if blocks to else_if (and the last to else) in all three foci.",
+  "shard": "shard_101",
+  "id": "C1006"
+ },
+ {
+  "file": "common/national_focus/PHI_1950s.txt",
+  "line": 1794,
+  "category": "other",
+  "summary": "PHI_Ensure_American_Military_Access sets docking_rights with active = no, which revokes docking rights instead of granting them; the sibling focus at 2227-2232 uses active = yes.",
+  "evidence": "PHI = { diplomatic_relation = { country = USA relation = docking_rights active = no } }",
+  "suggested_fix": "USA = { diplomatic_relation = { country = PHI relation = docking_rights active = yes } }",
+  "shard": "shard_101",
+  "id": "C1008"
+ },
+ {
+  "file": "common/national_focus/PHI_1950s.txt",
+  "line": 1831,
+  "category": "other",
+  "summary": "The corruption step-down uses sequential ifs, so SOV_government_corruption_endemic is downgraded and then the new SOV_government_corruption is removed, and the no-corruption bonus is also paid, all in one go. The same pattern is at 2255, 2851, 2976 and 3215.",
+  "evidence": "if = { has endemic -> remove endemic, add SOV_government_corruption } if = { has SOV_government_corruption -> remove } if = { has neither -> +0.1 stability +150 PP }",
+  "suggested_fix": "Use else_if for the second block and else for the third in each copy.",
+  "shard": "shard_101",
+  "id": "C1007"
+ },
+ {
+  "file": "common/national_focus/PHI_1950s.txt",
+  "line": 3969,
+  "category": "scope",
+  "summary": "PHI_Sign_SEA_Trade_Agreements sets tag_index = FROM inside every_country in a focus completion_reward, where FROM is not PHI, so influence is credited to the wrong or an undefined country.",
+  "evidence": "every_country = { ... set_temp_variable = { tag_index = FROM } set_temp_variable = { influence_target = THIS } change_influence_percentage = yes }",
+  "suggested_fix": "set_temp_variable = { tag_index = ROOT }",
+  "shard": "shard_101",
+  "id": "C1009"
+ },
+ {
+  "file": "common/national_focus/PHI_1950s.txt",
+  "line": 4837,
+  "category": "dead-end",
+  "summary": "PHI_FP.0, PHI_FP.1 (4881) and PHI_FP.2 (5133) are fired, but no PHI_FP namespace or events exist.",
+  "evidence": "country_event = PHI_FP.0 / PHI_FP.1 / PHI_FP.2; events/Philippines.txt defines only PHI_Flavor, PHI_Econ, PHI_Army, PHI_Timed, PHI_Quirino, PHI_Laurel and PHI_Avelino.",
+  "suggested_fix": null,
+  "shard": "shard_101",
+  "id": "C1011"
+ },
+ {
+  "file": "common/national_focus/PHI_1950s.txt",
+  "line": 5059,
+  "category": "copy-paste",
+  "summary": "PHI_Issue_Amnesty_for_Communist_Guerilas weakens MLA (Malaya) instead of HUK (the Hukbalahap tag), apparently copied from the Malaya tree.",
+  "evidence": "MLA = { add_war_support = -0.05 add_manpower = -1000 } -- country_tags: MLA = Malaya.txt, HUK = Hukbalahap; this tree already uses HUK at line 3437.",
+  "suggested_fix": "Replace MLA with HUK (optionally wrapped in if = { limit = { country_exists = HUK } }).",
+  "shard": "shard_101",
+  "id": "C1010"
+ },
+ {
+  "file": "common/national_focus/PMR_1990s.txt",
+  "line": 158,
+  "category": "always-false",
+  "summary": "PMR_GLORY_TRANSNISTRIA requires both PMR_RUS_GRAIN and PMR_RUS_SUPPORT (separate prerequisite blocks = AND), but those sit under the mutually exclusive PMR_RUS_ARMY_DEFENSES and PMR_RECRUITMENT_DRIVE, so it can never be taken.",
+  "evidence": "prerequisite = { focus = PMR_RUS_GRAIN } prerequisite = { focus = PMR_RUS_SUPPORT }; RUS_ARMY_DEFENSES mutually_exclusive = { focus = PMR_RECRUITMENT_DRIVE }.",
+  "suggested_fix": "Merge into one block: prerequisite = { focus = PMR_RUS_GRAIN focus = PMR_RUS_SUPPORT }",
+  "shard": "shard_101",
+  "id": "C1005"
+ },
+ {
+  "file": "common/national_focus/POL_60s.txt",
+  "line": 825,
+  "category": "copy-paste",
+  "summary": "POL_60s_Temporarily_Allow_Limited_Private_Activity adds the permanent idea PDG_Mixed_Economy but sets the timed-idea tracking variables for a different idea token (mixed_economy).",
+  "evidence": "add_ideas = PDG_Mixed_Economy / set_variable = { THIS.idea_len_@token:mixed_economy = 2000 }",
+  "suggested_fix": null,
+  "shard": "shard_101",
+  "id": "C1013"
+ },
+ {
+  "file": "common/national_focus/POL_60s.txt",
+  "line": 1067,
+  "category": "always-false",
+  "summary": "POL_60s_The_Polish_Great_Leap_Forward needs BOTH Begin_Elementary_Collectivization (Mijal branch under Attempt_to_Quell_Chaos_in_the_PZPR) AND Moczar_Consolidates_Poland (under The_Failure_of_Jaros); those two branches are mutually exclusive, so the focus can never be taken. The one-child OR suggests an OR of both was intended.",
+  "evidence": "available = { has_completed_focus = POL_60s_Begin_Elementary_Collectivization OR = { has_completed_focus = POL_60s_Moczar_Consolidates_Poland } }; The_Failure_of_Jaros mutually_exclusive = { focus = POL_60s_Attempt_to_Quell_Chaos_in_the_PZPR }.",
+  "suggested_fix": "available = { OR = { has_completed_focus = POL_60s_Begin_Elementary_Collectivization has_completed_focus = POL_60s_Moczar_Consolidates_Poland } }",
+  "shard": "shard_101",
+  "id": "C1012"
+ },
+ {
+  "file": "common/national_focus/POR_1950s.txt",
+  "line": 253,
+  "category": "dead-end",
+  "summary": "activate_mission targets POR_Raising_10_Divisions, which is not defined in common/decisions.",
+  "evidence": "activate_mission = POR_Raising_10_Divisions -- no decision/mission with this id exists.",
+  "suggested_fix": "Create the POR_Raising_10_Divisions mission or remove the activate_mission line.",
+  "shard": "shard_102",
+  "id": "C1016"
+ },
+ {
+  "file": "common/national_focus/POR_1950s.txt",
+  "line": 406,
+  "category": "dead-end",
+  "summary": "POR_Integrate_the_European_Fleet_with_NATO_Command fires POR_MIL.3 on NAT, but no such event exists.",
+  "evidence": "NAT = { country_event = POR_MIL.3 } -- grep of events/ finds no POR_MIL.3 definition.",
+  "suggested_fix": "Define POR_MIL.3 or remove the NAT event call.",
+  "shard": "shard_102",
+  "id": "C1014"
+ },
+ {
+  "file": "common/national_focus/POR_1950s.txt",
+  "line": 1153,
+  "category": "dead-end",
+  "summary": "POR_Cooperate_with_Spanish_Border_Security fires POR_Emmigration.5 on SPR, but the event is undefined, so the focus's only effect does nothing.",
+  "evidence": "SPR = { country_event = POR_Emmigration.5 } -- no POR_Emmigration.5 in events/.",
+  "suggested_fix": "Define POR_Emmigration.5 (and the commented .6/.7 follow-ups) or replace with a direct effect.",
+  "shard": "shard_102",
+  "id": "C1015"
+ },
+ {
+  "file": "common/national_focus/POR_1950s.txt",
+  "line": 1482,
+  "category": "copy-paste",
+  "summary": "POR_Coffee_Exports sits in the Angola branch but builds farms in Guinea-Bissau (GNB) states, duplicating the Cashew focus block.",
+  "evidence": "Coffee_Exports (prereqs Cabinda/Angola) uses `limit = { is_core_of = GNB }` identical to POR_Encourage_Cashew_Exports at 1549; Angola coffee should target ANG cores.",
+  "suggested_fix": "Change both `is_core_of = GNB` in POR_Coffee_Exports to `is_core_of = ANG`.",
+  "shard": "shard_102",
+  "id": "C1017"
+ },
+ {
+  "file": "common/national_focus/PQC_1950s.txt",
+  "line": 605,
+  "category": "dead-end",
+  "summary": "PQC_Militarization_Decisions flag is set with a tooltip promising decisions, but nothing in the mod checks the flag.",
+  "evidence": "set_country_flag = PQC_Militarization_Decisions / custom_effect_tooltip = Enable_Militarization_Decisions_TT -- grep outside national_focus finds no reference.",
+  "suggested_fix": null,
+  "shard": "shard_102",
+  "id": "C1018"
+ }
+]

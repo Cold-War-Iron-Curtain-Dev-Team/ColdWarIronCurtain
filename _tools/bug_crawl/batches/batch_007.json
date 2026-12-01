@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/decisions/Jebel_Adkhar_War.txt",
+  "line": 53,
+  "category": "scope",
+  "summary": "In SAU_Help_the_Immamate the aided country gives equipment to the helper instead of the other way round. ENG_Help_the_Sultanate (line 138) has the same inversion.",
+  "evidence": "SAU decision: SMI = { send_equipment = { ... target = SAU } }. ENG decision: OMA = { send_equipment = { ... target = ENG } }",
+  "suggested_fix": "Run send_equipment from ROOT with target = SMI (SAU) and target = OMA (ENG).",
+  "shard": "shard_060",
+  "id": "C0548"
+ },
+ {
+  "file": "common/decisions/Jebel_Adkhar_War.txt",
+  "line": 106,
+  "category": "scope",
+  "summary": "create_unit is a country-scope effect, but here it is called in state scope (1102 = { ... }) with owner = PREV, so the spawned division probably fails. The same happens at line 191.",
+  "evidence": "SMI = { 1102 = { PREV = { if ... division_template } create_unit = { division = ... owner = PREV ... } } }",
+  "suggested_fix": "Move create_unit into the SMI/OMA country scope and use prioritize_location for a province in state 1102.",
+  "shard": "shard_060",
+  "id": "C0549"
+ },
+ {
+  "file": "common/decisions/KMT_China_decisions.txt",
+  "line": 583,
+  "category": "always-true",
+  "summary": "CHI_Rebellious_Troops activation checks CCW_Over as a country flag, but it is only ever set as a global flag, so NOT always passes.",
+  "evidence": "NOT = {has_country_flag = CCW_Over}. Elsewhere (lines 14, 27, 558) the same flag is checked with has_global_flag, and the mod sets it as a global flag.",
+  "suggested_fix": "NOT = { has_global_flag = CCW_Over }",
+  "shard": "shard_060",
+  "id": "C0550"
+ },
+ {
+  "file": "common/decisions/KMT_China_decisions.txt",
+  "line": 2209,
+  "category": "always-false",
+  "summary": "Eight Sino-American Taiwan decisions check global flag ROC_Taiwan, but the mod only sets ROC_taiwan (lowercase t), so they never show.",
+  "evidence": "visible = {has_global_flag = ROC_Taiwan} at 2209, 2235, 2261, 2287, 2323, 2349, 2375, 2399. Only set_global_flag = ROC_taiwan exists (PRC_scripted_effects.txt:524, CHI history), and lines 212 and 4454 use ROC_taiwan.",
+  "suggested_fix": "Change to has_global_flag = ROC_taiwan",
+  "shard": "shard_060",
+  "id": "C0551"
+ },
+ {
+  "file": "common/decisions/KMT_China_decisions.txt",
+  "line": 3040,
+  "category": "dead-end",
+  "summary": "The Bribe_the_*_Clique and *_replace_*_as_governor decisions put their loyalty gain in remove_effect but have no days_remove, so remove_effect never fires and the player pays command power for nothing.",
+  "evidence": "Bribe_the_Shanxi_Clique: no days_remove, remove_effect = { add_to_variable = { SHX_Warlord_Loyalty = 0.10 } ... }. The same pattern is at 3090, 3139, 3188, 3286 and in the governor decisions at 2468, 2520, 2572, 2624, 2676, 2728.",
+  "suggested_fix": "Add days_remove (e.g. days_remove = 30) or move the effects into complete_effect.",
+  "shard": "shard_060",
+  "id": "C0552"
+ },
+ {
+  "file": "common/decisions/KMT_China_decisions.txt",
+  "line": 3237,
+  "category": "typo",
+  "summary": "Bribe_the_Xikang_Clique has a second complete_effect block where its siblings use remove_effect, so the decision has duplicate keys.",
+  "evidence": "complete_effect = { add_command_power = -25 } complete_effect = { custom_effect_tooltip = Xikang_Bribe add_to_variable = { XIK_Warlord_Loyalty = 0.10 } ... }",
+  "suggested_fix": "Rename the second block to remove_effect, matching the other Bribe_ decisions (and add days_remove).",
+  "shard": "shard_060",
+  "id": "C0553"
+ },
+ {
+  "file": "common/decisions/KOR_Ministry_of_National_Defense.txt",
+  "line": 11,
+  "category": "always-false",
+  "summary": "Reform_Capital_Guard_Command needs date < 1950.1.1, which is never true in a 1950+ mod. Reform_Capital_Guard_Command2 (line 1624) requires this decision, so that one is unreachable too.",
+  "evidence": "date > 1949.1.1 / date < 1950.1.1. Visible lasts until 1959, and line 1624 has has_decision = Reform_Capital_Guard_Command.",
+  "suggested_fix": "Widen the window (e.g. date < 1959.12.31).",
+  "shard": "shard_060",
+  "id": "C0554"
+ },
+ {
+  "file": "common/decisions/KOR_Ministry_of_National_Defense.txt",
+  "line": 1150,
+  "category": "copy-paste",
+  "summary": "Form_36th_Infantry_Division swaps the state and province ids: it uses province 7121 as a state and state 1127 as prioritize_location.",
+  "evidence": "has_full_control_of_state = 7121 ... 7121 = { create_unit = { ... prioritize_location = 1127 } }. Form_11th uses state 1127 with prioritize_location = 7121.",
+  "suggested_fix": "has_full_control_of_state = 1127; 1127 = { create_unit = { ... prioritize_location = 7121 } }",
+  "shard": "shard_060",
+  "id": "C0555"
+ },
+ {
+  "file": "common/decisions/KOR_National_Assembly.txt",
+  "line": 64,
+  "category": "dead-end",
+  "summary": "In every bill, clr_country_flag = law_passing runs only if naseat > 100 when the bill is removed. A failed vote leaves law_passing set forever, which hides and blocks every other bill.",
+  "evidence": "remove_effect = { hidden_effect = { if = { limit = { check_variable = { naseat > 100 } } ... clr_country_flag = law_passing clear_support_types = yes } } }. All bills use this pattern except the_anticommunism_education_act (lines 604-605), which clears the flag outside the if.",
+  "suggested_fix": "Move clr_country_flag = law_passing and clear_support_types = yes outside the if in every bill.",
+  "shard": "shard_060",
+  "id": "C0556"
+ },
+ {
+  "file": "common/decisions/KOR_National_Assembly.txt",
+  "line": 156,
+  "category": "copy-paste",
+  "summary": "labor_standards_act copies the military-training variable changes and the KOR_improve_force_situation_TT tooltip from the_military_service_act.",
+  "evidence": "add_to_variable = { KOR_M_training = -0.05 } add_to_variable = { KOR_M_training_m_level = 0.05 } add_to_variable = { KOR_M_training_m = 0.05 } (the same as lines 108-110), with tooltip at line 136.",
+  "suggested_fix": null,
+  "shard": "shard_060",
+  "id": "C0557"
+ },
+ {
+  "file": "common/decisions/KOR_National_Assembly.txt",
+  "line": 576,
+  "category": "always-false",
+  "summary": "the_anticommunism_education_act and the_cultural_interactions_and_development_act check *_enabled flags, but the focuses set the flags without the _enabled suffix, so these bills never show.",
+  "evidence": "has_country_flag = the_anticommunism_education_act_enabled (576) and the_cultural_interactions_and_development_act_enabled (620). KOR_50s_North_Korea.txt:148/182 instead sets set_country_flag = the_anticommunism_education_act / the_cultural_interactions_and_development_act.",
+  "suggested_fix": "Set the *_enabled flags in KOR_50s_North_Korea.txt lines 148 and 182.",
+  "shard": "shard_060",
+  "id": "C0558"
+ },
+ {
+  "file": "common/decisions/MD4_NATO.txt",
+  "line": 136,
+  "category": "dead-end",
+  "summary": "join_NATO needs every NATO member to hold NATO_Ratified_@ROOT, but the only decision that set it (ratify_country_accession) is commented out, so no country can join while any member exists.",
+  "evidence": "NOT = { any_other_country = { has_idea = nato_member NOT = { has_country_flag = NATO_Ratified_@ROOT } } }. The only set_country_flag = NATO_Ratified_@FROM is in the commented-out block at lines 80-117.",
+  "suggested_fix": "Restore ratify_country_accession, or set the ratification flags in the NATO.7 event response.",
+  "shard": "shard_060",
+  "id": "C0559"
+ },
+ {
+  "file": "common/decisions/PHI_Decisions.txt",
+  "line": 500,
+  "category": "scope",
+  "summary": "PHI_Invest_in_Manila_Bay_Fisheries checks that a neighbouring state of 327 is PHI-owned and has free slots, but the effect picks any random neighbour with no limit, so the factories can go to a state that is not owned or has no slots. Lines 536 and 582 have the same gap.",
+  "evidence": "available: 327 = { any_neighbor_state = { free_building_slots = {...} is_owned_by = PHI } } but remove_effect: 327 = { random_neighbor_state = { add_building_construction = { type = industrial_complex level = 2 ... } } }",
+  "suggested_fix": "Add limit = { is_owned_by = PHI free_building_slots = { building = industrial_complex size > 1 } } to random_neighbor_state (and similar limits at 536/582).",
+  "shard": "shard_060",
+  "id": "C0560"
+ },
+ {
+  "file": "common/decisions/PRC_50s.txt",
+  "line": 894,
+  "category": "typo",
+  "summary": "Six land-reform decisions call undefined scripted effect PRC_socialist_transformation_update (lowercase s/t); only PRC_Socialist_Transformation_update exists, so the call is silently ignored.",
+  "evidence": "PRC_socialist_transformation_update = yes at lines 894, 926, 963, 997, 1028, 1059; grep finds the definition only as `PRC_Socialist_Transformation_update = {` in PRC_49_66_scripted_effects.txt:792. temp_x set right before is never consumed.",
+  "suggested_fix": null,
+  "shard": "shard_061",
+  "id": "C0561"
+ },
+ {
+  "file": "common/decisions/PRC_Cultural_Revolution.txt",
+  "line": 27,
+  "category": "other",
+  "summary": "The_Excesses_of_the_Red_Guards has two visible blocks; the second, empty one may override tag = PRC. Its complete_effect also has no anarchy4->anarchy5 branch, unlike timeout_effect.",
+  "evidence": "visible = { tag = PRC } at line 10 and visible = { } at line 27; complete_effect ends at the anarchy3->anarchy4 branch (53-59) while timeout_effect has the anarchy4->5 branch (86-92).",
+  "suggested_fix": "Delete the empty visible block at line 27; add the anarchy4 branch to complete_effect if intended.",
+  "shard": "shard_061",
+  "id": "C0577"
+ }
+]

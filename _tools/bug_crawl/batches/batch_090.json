@@ -1,0 +1,82 @@
+[
+ {
+  "file": "events/USA_1980s_CIA.txt",
+  "line": 1481,
+  "category": "typo",
+  "summary": "No-fly-zone bombing blocks target building tags and a type that do not exist, so the air_base and anti-air damage/removal never happens.",
+  "evidence": "damage_building = { tags = air_base ... } / { tags = anti_air ... } and remove_building = { type = anti_air ... }. common/buildings/00_buildings.txt defines air_base and anti_air_building with no tags. Same block at 2300-2355 (CIA_KUR80.29) and 3451-3506 (CIA_ETH.9).",
+  "suggested_fix": "Use types = { air_base } / types = { anti_air_building } in damage_building, and type = anti_air_building in remove_building.",
+  "shard": "shard_051",
+  "id": "C0405"
+ },
+ {
+  "file": "events/USA_1980s_CIA.txt",
+  "line": 1992,
+  "category": "copy-paste",
+  "summary": "The Kurdish state transfer filter lists is_core_of = TRK twice in both branches; one entry was probably meant to be another tag.",
+  "evidence": "1990 and 1992: is_core_of = TRK (OR list); 2009 and 2011: NOT = { is_core_of = TRK } duplicated.",
+  "suggested_fix": null,
+  "shard": "shard_051",
+  "id": "C0406"
+ },
+ {
+  "file": "events/USA_1980s_CIA.txt",
+  "line": 2557,
+  "category": "scope",
+  "summary": "Gladio80.7 (fired on USA from Gladio80.6) uses network_strength^PREV at top-level option scope, where PREV is unset; it should reference the sender (FROM).",
+  "evidence": "2533-2535: USA = { country_event = Gladio80.7 }; 2557: add_to_variable = { network_strength^PREV = 0.15 }. Compare 2502-2503, where PREV is valid inside USA = { }.",
+  "suggested_fix": "add_to_variable = { network_strength^FROM = 0.15 }",
+  "shard": "shard_051",
+  "id": "C0407"
+ },
+ {
+  "file": "events/USA_1980s_CIA.txt",
+  "line": 3889,
+  "category": "always-false",
+  "summary": "CIA_SOM.3 adds WSL/SAL to the new coalition only if the event country itself is not in a faction, which is never true right after it creates the faction.",
+  "evidence": "3883-3888 creates the faction when is_in_faction = no; 3889: if = { limit = { is_in_faction = no } add_to_faction = WSL }; 3890 same for SAL. The limit checks ROOT, not WSL/SAL.",
+  "suggested_fix": "if = { limit = { WSL = { is_in_faction = no } } add_to_faction = WSL } (same for SAL).",
+  "shard": "shard_051",
+  "id": "C0408"
+ },
+ {
+  "file": "events/USA_1980s_CIA.txt",
+  "line": 4808,
+  "category": "copy-paste",
+  "summary": "CIA_ANG.33 runs the same add_to_war in the event country for the Zaire, France and South Africa flags, instead of scoping into ZAI/FRA/SAF, so the allies never join.",
+  "evidence": "4804-4833: three if blocks, each with add_to_war = { targeted_alliance = USA enemy = ANG ... } in the same (root) scope.",
+  "suggested_fix": "Wrap each add_to_war in the matching country scope (e.g. ZAI = { add_to_war = {...} }, FRA = {...}, SAF = {...}).",
+  "shard": "shard_051",
+  "id": "C0409"
+ },
+ {
+  "file": "events/USA_1980s_CIA.txt",
+  "line": 5234,
+  "category": "copy-paste",
+  "summary": "CIA_ANG.63 option a has an OR of two identical UNT strength_ratio >= 1 checks that overlap option b; the ANG-is-stronger case (which leads to ANG annexing UNT in CIA_ANG.64) is never tested.",
+  "evidence": "5235-5246: OR = { UNT = { strength_ratio = { tag = ANG ratio = 1 } } UNT = { strength_ratio = { tag = ANG ratio = 1 } } }; option b 5258-5263: UNT ratio > 1 -> UNT annexes ANG.",
+  "suggested_fix": "Option a trigger: UNT = { strength_ratio = { tag = ANG ratio < 1 } }",
+  "shard": "shard_051",
+  "id": "C0410"
+ },
+ {
+  "file": "events/USA_1980s_CIA.txt",
+  "line": 6070,
+  "category": "copy-paste",
+  "summary": "CIA_SAF80.16 (South Africa) raises US influence in Azerbaijan instead of South Africa, copied from the Karabakh events.",
+  "evidence": "6069-6071: set_temp_variable = { tag_index = USA.id } set_temp_variable = { influence_target = AZR.id } change_influence_percentage = yes, inside SAF's event (fired via SAF = { country_event = CIA_SAF80.16 }).",
+  "suggested_fix": "influence_target = SAF.id",
+  "shard": "shard_051",
+  "id": "C0411"
+ },
+ {
+  "file": "events/USA_1980s_CIA.txt",
+  "line": 7021,
+  "category": "always-false",
+  "summary": "CIA_CYCLONE.250 never adds the agreeing countries to the coalition: inside PREV (the faction creator) is_in_faction = no is false, and add_to_faction = PREV points back at the member.",
+  "evidence": "7016-7023: every_country = { limit = { has_country_flag = Afghan_Coalition_Agree } PREV = { if = { limit = { is_in_faction = no } add_to_faction = PREV } } }. The creator just made the faction at 7011.",
+  "suggested_fix": "every_country = { limit = { has_country_flag = Afghan_Coalition_Agree is_in_faction = no } PREV = { add_to_faction = PREV } }",
+  "shard": "shard_051",
+  "id": "C0412"
+ }
+]

@@ -1,0 +1,142 @@
+[
+ {
+  "file": "common/national_focus/60s_VIE.txt",
+  "line": 1766,
+  "category": "copy-paste",
+  "summary": "VIE_1960s_soviet_fighters checks for SOV jet_CAS5 in available but for jet_CAS1 in the reward limit, and licenses jet_CAS_equipment_1 while the stockpile grant is jet_CAS_equipment_5.",
+  "evidence": "available: has_tech = jet_CAS5; reward limit: has_tech = jet_CAS1; create_production_license type = jet_CAS_equipment_1; add_equipment_to_stockpile type = jet_CAS_equipment_5",
+  "suggested_fix": "Use jet_CAS5 in the limit and jet_CAS_equipment_5 in the license.",
+  "shard": "shard_086",
+  "id": "C0807"
+ },
+ {
+  "file": "common/national_focus/60s_VIE.txt",
+  "line": 3178,
+  "category": "copy-paste",
+  "summary": "VIE_1960s_american_mechanized_equipment gives motorized equipment with producer = CUM on the American branch (same copy-paste as SOM).",
+  "evidence": "add_equipment_to_stockpile = { type = motorized_equipment_2 amount = 500 producer = CUM } in the American focus; the other grants in it use CAP.",
+  "suggested_fix": "producer = CAP",
+  "shard": "shard_086",
+  "id": "C0806"
+ },
+ {
+  "file": "common/national_focus/60s_VIE.txt",
+  "line": 4297,
+  "category": "copy-paste",
+  "summary": "VIE_60s_Intervene_in_the_Laotian_Civil_War adds LOS to a war against LOS itself, so Laos is set to fight itself and the intervention does nothing useful.",
+  "evidence": "LOS = { add_to_war = { targeted_alliance = VIE enemy = LOS } }; the Cambodian sibling at line 4116 correctly uses enemy = CAM (the rebel tag).",
+  "suggested_fix": "Set enemy to the Laotian rebel tag (the Pathet Lao tag counterpart of CAM).",
+  "shard": "shard_086",
+  "id": "C0808"
+ },
+ {
+  "file": "common/national_focus/60sgeneric.txt",
+  "line": 2387,
+  "category": "copy-paste",
+  "summary": "gen60_natreporters fires news event icgensixty.17, the same event as its mutually-exclusive-path predecessor gen60_realnews, so its own news event is never shown.",
+  "evidence": "gen60_realnews: news_event = icgensixty.17 (line 2334); gen60_natreporters: news_event = icgensixty.17 (line 2387). The sibling gen60_interreporters fires no event.",
+  "suggested_fix": null,
+  "shard": "shard_086",
+  "id": "C0809"
+ },
+ {
+  "file": "common/national_focus/60sgeneric.txt",
+  "line": 3193,
+  "category": "other",
+  "summary": "gen60_civilian_industrialize checks for a free civilian-factory slot with an if inside random_owned_controlled_state instead of a limit, so a state with no free slot can be picked and the focus then builds nothing.",
+  "evidence": "random_owned_controlled_state = { if = { limit = { free_building_slots = { building = industrial_complex size > 0 ... } } add_building_construction ... } }",
+  "suggested_fix": "Replace the inner if with limit = { free_building_slots = { building = industrial_complex size > 0 include_locked = yes } } and put the effects directly in the scope.",
+  "shard": "shard_086",
+  "id": "C0810"
+ },
+ {
+  "file": "common/national_focus/ADR.60s.txt",
+  "line": 1186,
+  "category": "copy-paste",
+  "summary": "Allow_Private_Plots adds permanent idea PDG_Mixed_Economy but writes timed-idea tracking variables for a different token (Mixed_Economy).",
+  "evidence": "add_ideas = PDG_Mixed_Economy / set_variable = { THIS.idea_len_@token:Mixed_Economy = 2250 } - tracking vars reference an idea that was not added and the added idea is not timed.",
+  "suggested_fix": "Either add_timed_idea = { idea = PDG_Mixed_Economy days = 2250 } with @token:PDG_Mixed_Economy, or drop the two set_variable lines.",
+  "shard": "shard_087",
+  "id": "C0812"
+ },
+ {
+  "file": "common/national_focus/ADR.60s.txt",
+  "line": 3711,
+  "category": "copy-paste",
+  "summary": "ADR_60s_Allow_Deployment_of_R-12_Dvinas is gated on is_subject_of = var:Soviet_Agriculture_Export, a numeric food-export rate (e.g. 0.1), not a country.",
+  "evidence": "available = { is_subject_of = var:Soviet_Agriculture_Export } ; Soviet_Agriculture_Export is set as 0.1 in history/countries/DDR and modified by -0.02 in SOV_Beria_Malenkov.txt, so it never resolves to a valid overlord and the focus can never become available.",
+  "suggested_fix": "is_subject_of = SOV",
+  "shard": "shard_087",
+  "id": "C0811"
+ },
+ {
+  "file": "common/national_focus/ADR_50s.txt",
+  "line": 1178,
+  "category": "copy-paste",
+  "summary": "ADR_Economic_cooperation_with_our_former_allies pairs DDR->ADR opinion with ADR->PRC instead of ADR->DDR.",
+  "evidence": "DDR = { add_opinion_modifier = { target = ADR ... } } ADR = { add_opinion_modifier = { target = PRC ... } } - every other pair in the block (CZE, HUN, BUL) is reciprocal; PRC is not part of this European focus.",
+  "suggested_fix": "target = DDR",
+  "shard": "shard_087",
+  "id": "C0813"
+ },
+ {
+  "file": "common/national_focus/ADR_50s.txt",
+  "line": 1301,
+  "category": "typo",
+  "summary": "Timed-idea tracking token is lowercase 'wiretapping' while the idea added is 'Wiretapping', so the duration tracking variables do not match the idea.",
+  "evidence": "add_timed_idea = { idea = Wiretapping days = 150 } / set_variable = { THIS.idea_len_@token:wiretapping = 150 }",
+  "suggested_fix": "Use @token:Wiretapping in both set_variable lines.",
+  "shard": "shard_087",
+  "id": "C0815"
+ },
+ {
+  "file": "common/national_focus/ADR_50s.txt",
+  "line": 1440,
+  "category": "other",
+  "summary": "ADR_Make_Dissidents_disappear has two completion_reward blocks; the engine only uses one, so either the deathsquads/cpsu effects or the gulag_factor effects are lost.",
+  "evidence": "completion_reward = { ...leftwing_deathsquads... } followed by a second completion_reward = { add_to_variable = { gulag_factor = 0.01 } ... } in the same focus.",
+  "suggested_fix": "Merge the second block's contents into the first completion_reward and delete the duplicate key.",
+  "shard": "shard_087",
+  "id": "C0814"
+ },
+ {
+  "file": "common/national_focus/BAH_1950s.txt",
+  "line": 613,
+  "category": "copy-paste",
+  "summary": "Air Wing focus grants navy experience instead of air experience.",
+  "evidence": "id = BAH_Bahraini_Public_Defense_Services_Air_Wing ... completion_reward = { navy_experience = 25 } - sibling Land Forces gives army_experience and Naval Service gives navy_experience.",
+  "suggested_fix": "air_experience = 25",
+  "shard": "shard_087",
+  "id": "C0816"
+ },
+ {
+  "file": "common/national_focus/BAN_70s_First_General_Election.txt",
+  "line": 224,
+  "category": "dead-end",
+  "summary": "BAN_Respond_To_Famine and BAN_Responding_To_Famine (line 390) require country flag Bangladesh_Famine, which is never set anywhere in the mod, so both focuses and their follow-ups BAN_Form_BaKSAL / BAN_Empower_BakSAL are unreachable.",
+  "evidence": "available = { has_country_flag = Bangladesh_Famine } - grep finds no set_country_flag for Bangladesh_Famine (Phase 1 also reports it checked-but-never-set).",
+  "suggested_fix": null,
+  "shard": "shard_087",
+  "id": "C0817"
+ },
+ {
+  "file": "common/national_focus/BAN_East_Pakistan_Cofederation.txt",
+  "line": 246,
+  "category": "scope",
+  "summary": "load_focus_tree = BAN_70s_First_General_Election is placed inside the PAK = { } scope, so it loads the Bangladesh tree onto Pakistan instead of BAN.",
+  "evidence": "PAK = { country_event = Bangladesh_Federation.17 ... load_focus_tree = BAN_70s_First_General_Election } followed by drop_cosmetic_tag and FG_AL.0 in BAN scope.",
+  "suggested_fix": "Move load_focus_tree = BAN_70s_First_General_Election out of the PAK block to BAN (ROOT) scope, next to drop_cosmetic_tag = yes.",
+  "shard": "shard_087",
+  "id": "C0818"
+ },
+ {
+  "file": "common/national_focus/BCP_60s.txt",
+  "line": 1178,
+  "category": "copy-paste",
+  "summary": "Mon negotiation foci make MNL like BRM instead of having BCP like MNL.",
+  "evidence": "MNL = { add_opinion_modifier = { target = BRM modifier = small_increase } } at lines 1177-1182, repeated at 1203-1208, 1229-1234, 1262-1267, 1306-1311. The matching Karen foci use BCP = { add_opinion_modifier = { target = KAY } }, so this second block should be BCP towards MNL.",
+  "suggested_fix": "In all five blocks, change `MNL = { add_opinion_modifier = { target = BRM` to `BCP = { add_opinion_modifier = { target = MNL`.",
+  "shard": "shard_088",
+  "id": "C0819"
+ }
+]

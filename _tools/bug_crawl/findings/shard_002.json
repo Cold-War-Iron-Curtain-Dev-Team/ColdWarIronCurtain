@@ -1,0 +1,18 @@
+[
+  {
+    "file": "common/scripted_effects/COMECON_Effects.txt",
+    "line": 1209,
+    "category": "other",
+    "summary": "AI-resolved exit request removes the member from SOV.COMECON_MEMBERSHIP while COMECON_monthly_tick is still iterating that array.",
+    "evidence": "COMECON_monthly_tick (l.1048) runs for_each_scope_loop over COMECON_MEMBERSHIP -> COMECON_request_exit -> COMECON_submit_request -> (SOV AI) COMECON_ai_resolve_request -> COMECON_grant_request, which for kind 4 calls `COMECON_member_leave = yes` (l.1209), and that does `remove_from_array = { SOV.COMECON_MEMBERSHIP = THIS.id }` (l.366). Every other in-loop exit path (crisis 4 concede/expire l.578/691, ALB l.397, missing idea l.1052) uses COMECON_queue_leave precisely to defer removal until COMECON_process_leave_queue; this path mutates the array mid-iteration, so the next member can be skipped that month.",
+    "suggested_fix": "In COMECON_grant_request replace `COMECON_member_leave = yes` with `COMECON_queue_leave = yes` (COMECON_process_leave_queue already runs at the end of COMECON_monthly_tick; for the human COMECON.510 path ensure the queue is processed or keep a direct leave there)."
+  },
+  {
+    "file": "common/scripted_effects/Authoriatian_GUI.txt",
+    "line": 9,
+    "category": "always-false",
+    "summary": "latam_authoritarian_ideas_update is gated on country flag latam_authoritarian, which is never set anywhere in the mod, so the faction ideas are never applied.",
+    "evidence": "`if = { limit = { has_country_flag = latam_authoritarian } latam_authoritarian_ideas_update = yes }` - grep finds no set_country_flag for latam_authoritarian. Note: authoriatiran_gfx_display_latam itself is also not called from anywhere, so the whole system is currently dead.",
+    "suggested_fix": null
+  }
+]

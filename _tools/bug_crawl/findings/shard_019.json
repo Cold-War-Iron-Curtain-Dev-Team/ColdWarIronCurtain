@@ -1,0 +1,26 @@
+[
+  {
+    "file": "common/scripted_effects/Indochina_Test_Effects.txt",
+    "line": 5051,
+    "category": "scope",
+    "summary": "Phase-setting test effects read the struggle membership arrays from each iterated country instead of FRA, so the every_country limit is always false and no country gets its phase idea refreshed.",
+    "evidence": "every_country = { limit = { OR = { is_in_array = { StruggleInvolvedNationsIndochinaCommunist = THIS.id } ... } } indochina_struggle_starting_idea_phase_change = yes }. The arrays live on FRA (add_to_array = { FRA.StruggleInvolvedNationsIndochinaCommunist = ... } in Indochina_Theater_Effects.txt:3423; production reads use FRA.StruggleInvolvedNationsIndochinaCommunist in CWIC_Struggle_on_actions.txt:24 and Indochina_War.txt:779). The same unprefixed pattern repeats at lines 5068, 5085, 5102, 5119, 5136, 5181 and 5208.",
+    "suggested_fix": "Prefix all five arrays with FRA. in each block, e.g. is_in_array = { FRA.StruggleInvolvedNationsIndochinaCommunist = THIS.id } (and the same for ProFrance, ProIndependence, Kuomintang and ProEthnic)."
+  },
+  {
+    "file": "common/scripted_effects/Indochina_Test_Effects.txt",
+    "line": 6338,
+    "category": "scope",
+    "summary": "The southern-victory setup tries to hand 1761 to VIE but runs transfer_state inside VIN scope, so VIN transfers a state it already owns to itself and nothing changes.",
+    "evidence": "VIE = { if = { limit = { NOT = { owns_state = 1761 } } if = { limit = { country_exists = VIN VIN = { owns_state = 1761 } } VIN = { transfer_state = 1761 } } } }. transfer_state gives the state to the scoped country (VIN), which the limit already requires to own 1761.",
+    "suggested_fix": "Replace `VIN = { transfer_state = 1761 }` with `transfer_state = 1761` so it runs in VIE scope."
+  },
+  {
+    "file": "common/scripted_effects/Indochina_Test_Effects.txt",
+    "line": 6354,
+    "category": "scope",
+    "summary": "test_indochina_bypass_liberator_focus checks has_focus_tree in the caller's scope instead of VIE's, so it does nothing unless the console runs it as VIE.",
+    "evidence": "limit = { country_exists = VIE has_focus_tree = VIE_50s_Bao_Dai } VIE = { complete_national_focus = VIE_BaoDai_Liberator_of_Vietnam }. The effect is called from test_indochina_test_southern_victory_chain, which has no tag requirement, and the focus completion is explicitly scoped to VIE.",
+    "suggested_fix": "Change the limit to: country_exists = VIE VIE = { has_focus_tree = VIE_50s_Bao_Dai }"
+  }
+]

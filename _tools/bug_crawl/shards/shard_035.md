@@ -1,0 +1,185 @@
+# shard_035
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/on_actions/wars_on_actions.txt` lines 1-2468
+- `common/on_actions/zz_cwic_crisis_cleanup.txt` lines 1-25
+- `events/.debug.txt` lines 1-301
+- `events/ADR.txt` lines 1-361
+- `events/ARG50s_Events.txt` lines 1-657
+- `events/AcePilots.txt` lines 1-381
+- `events/Additional_Korean_War_Events.txt` lines 1-363
+- `events/Additional_US_60s_Events.txt` lines 1-124
+- `events/Afghanistan_Events.txt` lines 1-576
+- `events/Afghanistan_War.txt` lines 1-1139
+- `events/Africa.txt` lines 1-29
+- `events/Air_Disasters_News_Events.txt` lines 1-93
+- `events/Aktion_Harpune.txt` lines 1-52
+- `events/AlbaniaEvents.txt` lines 1-840
+- `events/Algeria.txt` lines 1-188
+- `events/Algerian_War.txt` lines 1-171
+- `events/America_1950s_Expansion.txt` lines 1-4355
+- `events/America_1970s.txt` lines 1-581
+- `events/America_1980s_Events.txt` lines 1-431
+- `events/American_Civil_Rights.txt` lines 1-319
+- `events/American_Indochina.txt` lines 1-97
+- `events/American_Soviet_Collaboration_Events.txt` lines 1-76
+- `events/Andorra.txt` lines 1-74
+- `events/Angola.txt` lines 1-111
+- `events/Angolan_Civil_War.txt` lines 1-1666
+- `events/Arab-Israeli_War_1973.txt` lines 1-1854
+- `events/Arab_League.txt` lines 1-1227
+- `events/Argentina.txt` lines 1-1141
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `Biafra_War.3` fired at `common/on_actions/wars_on_actions.txt:1199`
+- [Events fired but undefined] `TUR_SOV.102` fired at `common/on_actions/wars_on_actions.txt:399`
+- [Events fired but undefined] `UN_RESOLUTION.31` fired at `common/on_actions/wars_on_actions.txt:1042`
+- [country flags checked but never set] `biafra_war` checked at `common/decisions/Angola_Decisions.txt:510`, `common/on_actions/wars_on_actions.txt:1051`, `common/on_actions/wars_on_actions.txt:1062` (+2 more)
+- [country flags set but never checked] `CHI_MON_Capitulate` set at `common/on_actions/wars_on_actions.txt:2096`
+- [country flags set but never checked] `Lhasa_Uprising_Precursor` set at `common/decisions/_generic_decisions.txt:2600`, `common/on_actions/wars_on_actions.txt:1215`
+- [country flags set but never checked] `Retreat_to_Taiwan` set at `common/on_actions/wars_on_actions.txt:1692`
+- [global flags set but never checked] `PRC_asian_liberation_war` set at `common/on_actions/wars_on_actions.txt:1704`
+- [Events defined but never fired] `CWIC.1` (country_event) defined `events/.debug.txt:3` — is_triggered_only
+- [Events defined but never fired] `CWIC.10` (country_event) defined `events/.debug.txt:134` — is_triggered_only
+- [Events defined but never fired] `CWIC.11` (country_event) defined `events/.debug.txt:147` — is_triggered_only
+- [Events defined but never fired] `CWIC.12` (country_event) defined `events/.debug.txt:161` — is_triggered_only
+- [Events defined but never fired] `CWIC.13` (country_event) defined `events/.debug.txt:174` — is_triggered_only
+- [Events defined but never fired] `CWIC.14` (country_event) defined `events/.debug.txt:187` — is_triggered_only
+- [Events defined but never fired] `CWIC.15` (country_event) defined `events/.debug.txt:200` — is_triggered_only
+- [Events defined but never fired] `CWIC.16` (country_event) defined `events/.debug.txt:213` — is_triggered_only
+- [Events defined but never fired] `CWIC.17` (country_event) defined `events/.debug.txt:227` — is_triggered_only
+- [Events defined but never fired] `CWIC.18` (country_event) defined `events/.debug.txt:241` — is_triggered_only
+- [Events defined but never fired] `CWIC.19` (country_event) defined `events/.debug.txt:254` — is_triggered_only
+- [Events defined but never fired] `CWIC.2` (country_event) defined `events/.debug.txt:16` — is_triggered_only
+- [Events defined but never fired] `CWIC.20` (country_event) defined `events/.debug.txt:287` — is_triggered_only
+- [Events defined but never fired] `CWIC.21` (country_event) defined `events/.debug.txt:270` — is_triggered_only
+- [Events defined but never fired] `CWIC.3` (news_event) defined `events/.debug.txt:54` — is_triggered_only
+- [Events defined but never fired] `CWIC.4` (country_event) defined `events/.debug.txt:29` — is_triggered_only
+- [Events defined but never fired] `CWIC.5` (country_event) defined `events/.debug.txt:67` — is_triggered_only
+- [Events defined but never fired] `CWIC.6` (country_event) defined `events/.debug.txt:82` — is_triggered_only
+- [Events defined but never fired] `CWIC.7` (country_event) defined `events/.debug.txt:95` — is_triggered_only
+- [Events defined but never fired] `CWIC.8` (country_event) defined `events/.debug.txt:108` — is_triggered_only
+- [Events defined but never fired] `CWIC.9` (country_event) defined `events/.debug.txt:121` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.1` (news_event) defined `events/ARG50s_Events.txt:2` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.10` (country_event) defined `events/ARG50s_Events.txt:195` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.11` (country_event) defined `events/ARG50s_Events.txt:217` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.12` (country_event) defined `events/ARG50s_Events.txt:239` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.13` (country_event) defined `events/ARG50s_Events.txt:261` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.14` (country_event) defined `events/ARG50s_Events.txt:283` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.15` (country_event) defined `events/ARG50s_Events.txt:305` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.16` (country_event) defined `events/ARG50s_Events.txt:327` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.17` (country_event) defined `events/ARG50s_Events.txt:349` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.18` (country_event) defined `events/ARG50s_Events.txt:371` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.19` (country_event) defined `events/ARG50s_Events.txt:393` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.2` (country_event) defined `events/ARG50s_Events.txt:19` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.20` (country_event) defined `events/ARG50s_Events.txt:415` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.21` (country_event) defined `events/ARG50s_Events.txt:437` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.22` (country_event) defined `events/ARG50s_Events.txt:459` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.23` (country_event) defined `events/ARG50s_Events.txt:481` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.24` (country_event) defined `events/ARG50s_Events.txt:503` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.25` (country_event) defined `events/ARG50s_Events.txt:525` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.26` (country_event) defined `events/ARG50s_Events.txt:547` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.27` (country_event) defined `events/ARG50s_Events.txt:569` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.28` (country_event) defined `events/ARG50s_Events.txt:591` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.29` (country_event) defined `events/ARG50s_Events.txt:613` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.3` (country_event) defined `events/ARG50s_Events.txt:41` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.30` (country_event) defined `events/ARG50s_Events.txt:635` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.4` (country_event) defined `events/ARG50s_Events.txt:63` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.5` (country_event) defined `events/ARG50s_Events.txt:85` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.6` (country_event) defined `events/ARG50s_Events.txt:107` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.7` (country_event) defined `events/ARG50s_Events.txt:129` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.8` (country_event) defined `events/ARG50s_Events.txt:151` — is_triggered_only
+- [Events defined but never fired] `ARG_1950.9` (country_event) defined `events/ARG50s_Events.txt:173` — is_triggered_only
+- [Events defined but never fired] `ace_died.1` (country_event) defined `events/AcePilots.txt:91` — is_triggered_only
+- [Events defined but never fired] `ace_killed_by_ace.1` (country_event) defined `events/AcePilots.txt:131` — is_triggered_only
+- [Events defined but never fired] `ace_killed_other_ace.1` (country_event) defined `events/AcePilots.txt:215` — is_triggered_only
+- [Events defined but never fired] `ace_promoted.1` (country_event) defined `events/AcePilots.txt:12` — is_triggered_only
+- [Events defined but never fired] `ace_promoted.2` (country_event) defined `events/AcePilots.txt:51` — is_triggered_only
+- [Events defined but never fired] `aces_killed_each_other.1` (country_event) defined `events/AcePilots.txt:299` — is_triggered_only
+- [Events defined but never fired] `FRAkorea.3` (country_event) defined `events/Additional_Korean_War_Events.txt:6` — is_triggered_only
+- [Events defined but never fired] `USAkorea.10` (news_event) defined `events/Additional_Korean_War_Events.txt:75` — is_triggered_only
+- [Events defined but never fired] `korean_war_devastation.1` (news_event) defined `events/Additional_Korean_War_Events.txt:91` — is_triggered_only
+- [Events defined but never fired] `korean_war_devastation.2` (country_event) defined `events/Additional_Korean_War_Events.txt:138` — is_triggered_only
+- [Events defined but never fired] `korean_war_devastation.3` (news_event) defined `events/Additional_Korean_War_Events.txt:320` — is_triggered_only
+- [global flags set but never checked] `korean_war_fra_enters` set at `events/Additional_Korean_War_Events.txt:19`
+- [Events defined but never fired] `AFG_PAK.20` (country_event) defined `events/Afghanistan_Events.txt:351` — is_triggered_only
+- [Events defined but never fired] `AFG_PAK.21` (country_event) defined `events/Afghanistan_Events.txt:365` — is_triggered_only
+- [Events defined but never fired] `AFG_PAK.22` (country_event) defined `events/Afghanistan_Events.txt:378` — is_triggered_only
+- [Events defined but never fired] `AFG_PAK.23` (country_event) defined `events/Afghanistan_Events.txt:391` — is_triggered_only
+- [Events defined but never fired] `Afghanistan.5` (news_event) defined `events/Afghanistan_Events.txt:543` — is_triggered_only
+- [Events defined but never fired] `Afghanistan.6` (country_event) defined `events/Afghanistan_Events.txt:559` — is_triggered_only
+- [Events defined but never fired] `AFG_War.15` (country_event) defined `events/Afghanistan_War.txt:770` — is_triggered_only
+- [Events defined but never fired] `AFG_War.28` (country_event) defined `events/Afghanistan_War.txt:1011` — is_triggered_only
+- [country flags set but never checked] `NO_AFG_WAR` set at `events/Afghanistan_War.txt:155`
+- [country flags set but never checked] `SOV_AFG_END` set at `events/Afghanistan_War.txt:1085`
+- [country flags set but never checked] `US_AFG_END` set at `events/Afghanistan_War.txt:1058`
+- [Events defined but never fired] `Aktion_Harpune.1` (country_event) defined `events/Aktion_Harpune.txt:2` — is_triggered_only
+- [Events defined but never fired] `Aktion_Harpune.2` (country_event) defined `events/Aktion_Harpune.txt:25` — is_triggered_only
+- [Events defined but never fired] `ALB.100` (country_event) defined `events/AlbaniaEvents.txt:685` — is_triggered_only
+- [Events defined but never fired] `ALB.200` (country_event) defined `events/AlbaniaEvents.txt:710` — is_triggered_only
+- [Events defined but never fired] `AlbanianElections.2` (news_event) defined `events/AlbaniaEvents.txt:467` — is_triggered_only
+- [Events defined but never fired] `alb_end_of_communism.1` (country_event) defined `events/AlbaniaEvents.txt:735` — is_triggered_only
+- [Events defined but never fired] `alb_end_of_communism.2` (country_event) defined `events/AlbaniaEvents.txt:755` — is_triggered_only
+- [Events defined but never fired] `alb_end_of_communism.3` (country_event) defined `events/AlbaniaEvents.txt:808` — is_triggered_only
+- [Events defined but never fired] `alb_end_of_communism.4` (news_event) defined `events/AlbaniaEvents.txt:826` — is_triggered_only
+- [Events defined but never fired] `FLN_insurgency_options.0` (news_event) defined `events/Algerian_War.txt:2` — is_triggered_only
+- [Events defined but never fired] `FLN_insurgency_options.1` (country_event) defined `events/Algerian_War.txt:26` — is_triggered_only
+- [Events defined but never fired] `FLN_insurgency_options.2` (country_event) defined `events/Algerian_War.txt:44` — is_triggered_only
+- [Events defined but never fired] `FLN_insurgency_options.3` (country_event) defined `events/Algerian_War.txt:59` — is_triggered_only
+- [Events defined but never fired] `FLN_insurgency_options.4` (country_event) defined `events/Algerian_War.txt:75` — is_triggered_only
+- [Events defined but never fired] `FLN_insurgency_options.5` (country_event) defined `events/Algerian_War.txt:90` — is_triggered_only
+- [Events defined but never fired] `FLN_insurgency_options.6` (country_event) defined `events/Algerian_War.txt:106` — is_triggered_only
+- [Events defined but never fired] `Albanian_Subversion.1` (country_event) defined `events/America_1950s_Expansion.txt:254` — is_triggered_only
+- [Events defined but never fired] `AmericanOffer.1` (country_event) defined `events/America_1950s_Expansion.txt:1730` — is_triggered_only
+- [Events defined but never fired] `CCW_USA.10` (news_event) defined `events/America_1950s_Expansion.txt:863` — is_triggered_only
+- [Events defined but never fired] `CCW_USA.5` (news_event) defined `events/America_1950s_Expansion.txt:848` — is_triggered_only
+- [Events defined but never fired] `CENTO_PROPOSAL.5` (country_event) defined `events/America_1950s_Expansion.txt:2755` — is_triggered_only
+- [Events defined but never fired] `CENTO_PROPOSAL.9` (country_event) defined `events/America_1950s_Expansion.txt:2825` — is_triggered_only
+- [Events defined but never fired] `CIA_SYRIA.26` (news_event) defined `events/America_1950s_Expansion.txt:3536` — is_triggered_only
+- [Events defined but never fired] `CWC_Police_Action.0` (news_event) defined `events/America_1950s_Expansion.txt:894` — is_triggered_only
+- [Events defined but never fired] `Decolonization_VIE.1` (country_event) defined `events/America_1950s_Expansion.txt:1809` — is_triggered_only
+- [Events defined but never fired] `USA_50s_Dip_Desks.9` (country_event) defined `events/America_1950s_Expansion.txt:4029` — is_triggered_only
+- [Events defined but never fired] `USA_CWC.1` (country_event) defined `events/America_1950s_Expansion.txt:1023` — is_triggered_only
+- [Events defined but never fired] `USA_CWC.2` (country_event) defined `events/America_1950s_Expansion.txt:1037` — is_triggered_only
+- [Events defined but never fired] `USA_ROC.1` (country_event) defined `events/America_1950s_Expansion.txt:1056` — is_triggered_only
+- [Events defined but never fired] `USA_ROC.5` (country_event) defined `events/America_1950s_Expansion.txt:1071` — is_triggered_only
+- [Events defined but never fired] `USA_VIE50s.2` (news_event) defined `events/America_1950s_Expansion.txt:1103` — is_triggered_only
+- [Events defined but never fired] `USA_VIE50s.3` (country_event) defined `events/America_1950s_Expansion.txt:1164` — is_triggered_only
+- [Events defined but never fired] `USA_VIE50s.4` (news_event) defined `events/America_1950s_Expansion.txt:1118` — is_triggered_only
+- [Events defined but never fired] `USA_VIE50s.8` (news_event) defined `events/America_1950s_Expansion.txt:1133` — is_triggered_only
+- [Events defined but never fired] `nato_expansion.11` (news_event) defined `events/America_1950s_Expansion.txt:2211` — is_triggered_only
+- [country flags set but never checked] `VIE_FRA_Coup_Failed` set at `events/America_1950s_Expansion.txt:4246`
+- [country flags set but never checked] `american_intervention_syr` set at `events/America_1950s_Expansion.txt:3090`
+- [country flags set but never checked] `reunified_early_neu` set at `events/America_1950s_Expansion.txt:1750`
+- [Events defined but never fired] `Ford.10` (country_event) defined `events/America_1970s.txt:417` — is_triggered_only
+- [state flags set but never checked] `contra_target` set at `events/America_1970s.txt:154` (cleared too)
+- [state flags set but never checked] `insurg_lvl1` set at `events/America_1970s.txt:155`, `events/Crusader_Insurgency.txt:16`, `events/Crusader_Insurgency.txt:40` (+9 more) (cleared too)
+- [Events defined but never fired] `Kennedy88.1` (news_event) defined `events/America_1980s_Events.txt:106` — is_triggered_only
+- [country flags set but never checked] `sdibudget2` set at `events/America_1980s_Events.txt:231`
+- [Events defined but never fired] `americ_vin.1` (country_event) defined `events/American_Indochina.txt:3` — is_triggered_only
+- [Events defined but never fired] `americ_vin.2` (news_event) defined `events/American_Indochina.txt:27` — is_triggered_only
+- [Events defined but never fired] `americ_vin.3` (news_event) defined `events/American_Indochina.txt:41` — is_triggered_only
+- [Events defined but never fired] `america_colon.1` (news_event) defined `events/American_Indochina.txt:83` — is_triggered_only
+- [global flags set but never checked] `america_vin_outreach` set at `events/American_Indochina.txt:14`
+- [Events defined but never fired] `PRC_USA_SOVIET_WAR.101` (news_event) defined `events/American_Soviet_Collaboration_Events.txt:18` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_ANG.13` (country_event) defined `events/Angolan_Civil_War.txt:455` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_ANG.14` (country_event) defined `events/Angolan_Civil_War.txt:469` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_ANG.23` (country_event) defined `events/Angolan_Civil_War.txt:537` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_ANG.24` (country_event) defined `events/Angolan_Civil_War.txt:551` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_ANG.3` (country_event) defined `events/Angolan_Civil_War.txt:373` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_ANG.4` (country_event) defined `events/Angolan_Civil_War.txt:387` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_FNL.13` (country_event) defined `events/Angolan_Civil_War.txt:701` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_FNL.14` (country_event) defined `events/Angolan_Civil_War.txt:715` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_FNL.23` (country_event) defined `events/Angolan_Civil_War.txt:783` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_FNL.24` (country_event) defined `events/Angolan_Civil_War.txt:797` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_FNL.3` (country_event) defined `events/Angolan_Civil_War.txt:620` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_FNL.4` (country_event) defined `events/Angolan_Civil_War.txt:634` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_POR.13` (country_event) defined `events/Angolan_Civil_War.txt:200` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_POR.14` (country_event) defined `events/Angolan_Civil_War.txt:216` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_POR.23` (country_event) defined `events/Angolan_Civil_War.txt:289` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_POR.24` (country_event) defined `events/Angolan_Civil_War.txt:303` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_POR.3` (country_event) defined `events/Angolan_Civil_War.txt:108` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_POR.4` (country_event) defined `events/Angolan_Civil_War.txt:124` — is_triggered_only
+- [Events defined but never fired] `ANGOLA_SAF.1` (country_event) defined `events/Angolan_Civil_War.txt:12` — is_triggered_only

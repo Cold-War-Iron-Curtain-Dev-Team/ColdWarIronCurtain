@@ -1,0 +1,168 @@
+# shard_066
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/decisions/arab_league_decisions.txt` lines 1-1612
+- `common/decisions/bonds_and_loans.txt` lines 1-89
+- `common/decisions/categories/00_decision_categories.txt` lines 1-1216
+- `common/decisions/categories/00_formable_categories.txt` lines 1-207
+- `common/decisions/categories/AST_decision_categories.txt` lines 1-1
+- `common/decisions/categories/AUS_decision_categories.txt` lines 1-1
+- `common/decisions/categories/African_Union_decision_categories.txt` lines 1-1
+- `common/decisions/categories/Arab-Israeli_War_1973_Decisions_categories.txt` lines 1-12
+- `common/decisions/categories/BALTIC_decision_categories.txt` lines 1-1
+- `common/decisions/categories/BEL_decision_categories.txt` lines 1-18
+- `common/decisions/categories/BRA_decision_categories.txt` lines 1-1
+- `common/decisions/categories/BUL_decision_categories.txt` lines 1-1
+- `common/decisions/categories/CAM_decision_categories.txt` lines 1-13
+- `common/decisions/categories/CENTO_decision_categories.txt` lines 1-12
+- `common/decisions/categories/CHI_decision_categories.txt` lines 1-1
+- `common/decisions/categories/CHL_decision_categories.txt` lines 1-1
+- `common/decisions/categories/COG_decision_categories.txt` lines 1-1
+- `common/decisions/categories/CWIC_1990s_categories.txt` lines 1-39
+- `common/decisions/categories/CZE_decision_categories.txt` lines 1-1
+- `common/decisions/categories/DDR_decision_categories.txt` lines 1-11
+- `common/decisions/categories/DEN_decision_categories.txt` lines 1-1
+- `common/decisions/categories/ECSC_decision_categories.txt` lines 1-12
+- `common/decisions/categories/ENG_decision_categories.txt` lines 1-26
+- `common/decisions/categories/ENG_speech_category.txt` lines 1-15
+- `common/decisions/categories/ETH_decision_categories.txt` lines 1-1
+- `common/decisions/categories/FIN_decision_categories.txt` lines 1-11
+- `common/decisions/categories/FRA_decision_categories.txt` lines 1-38
+- `common/decisions/categories/FRA_speech_category.txt` lines 1-7
+- `common/decisions/categories/FRE_decision_categories.txt` lines 1-48
+- `common/decisions/categories/GCC_decision_categories.txt` lines 1-15
+- `common/decisions/categories/GEN_announcement_category.txt` lines 1-23
+- `common/decisions/categories/GER_decision_categories.txt` lines 1-1
+- `common/decisions/categories/GRE_decision_categories.txt` lines 1-30
+- `common/decisions/categories/GUAY_decision_categories.txt` lines 1-1
+- `common/decisions/categories/HOL_decision_categories.txt` lines 1-1
+- `common/decisions/categories/HUM_decisions_categories.txt` lines 1-7
+- `common/decisions/categories/HUN_decision_categories.txt` lines 1-32
+- `common/decisions/categories/ICE_decision_categories.txt` lines 1-1
+- `common/decisions/categories/INO_decision_categories.txt` lines 1-82
+- `common/decisions/categories/INS_decision_categories.txt` lines 1-1
+- `common/decisions/categories/ITA_decision_categories.txt` lines 1-17
+- `common/decisions/categories/ITA_trieste_crisis.txt` lines 1-16
+- `common/decisions/categories/JAP_Debug_decision_categories.txt` lines 1-20
+- `common/decisions/categories/JAP_decision_categories.txt` lines 1-122
+- `common/decisions/categories/KMT_decision_categories.txt` lines 1-198
+- `common/decisions/categories/KOR_decision_categories.txt` lines 1-38
+- `common/decisions/categories/La_Violencia_Decision_Category.txt` lines 1-20
+- `common/decisions/categories/MAL_decision_categories.txt` lines 1-21
+- `common/decisions/categories/MAN_decision_categories.txt` lines 1-1
+- `common/decisions/categories/MD4_NATO_decision_categories.txt` lines 1-15
+- `common/decisions/categories/MEX_decision_categories.txt` lines 1-1
+- `common/decisions/categories/NATO_decision_categories.txt` lines 1-10
+- `common/decisions/categories/NEP_decision_categories.txt` lines 1-13
+- `common/decisions/categories/NGA_decision_categories.txt` lines 1-9
+- `common/decisions/categories/NIC_decision_categories.txt` lines 1-11
+- `common/decisions/categories/NORDIC_decision_categories.txt` lines 1-1
+- `common/decisions/categories/NOR_decision_categories.txt` lines 1-1
+- `common/decisions/categories/PER_decision_categories.txt` lines 1-1
+- `common/decisions/categories/PHI_decision_categories.txt` lines 1-40
+- `common/decisions/categories/POL_decision_categories.txt` lines 1-1
+- `common/decisions/categories/POR_decision_categories.txt` lines 1-1
+- `common/decisions/categories/PRC_decision_categories.txt` lines 1-245
+- `common/decisions/categories/RAJ_GOE_decision_categories.txt` lines 1-1
+- `common/decisions/categories/RAJ_decision_categories.txt` lines 1-1
+- `common/decisions/categories/ROM_decision_categories.txt` lines 1-1
+- `common/decisions/categories/SDI_decision_categories.txt` lines 1-24
+- `common/decisions/categories/SEATO_decision_categories.txt` lines 1-11
+- `common/decisions/categories/SGP_categories.txt` lines 1-15
+- `common/decisions/categories/SIA_decision_categories.txt` lines 1-49
+- `common/decisions/categories/SOM_decision_categories.txt` lines 1-18
+- `common/decisions/categories/SOV_5yeat_plan_categories.txt` lines 1-40
+- `common/decisions/categories/SOV_Stalin_Funeral_Category.txt` lines 1-10
+- `common/decisions/categories/SOV_decision_categories.txt` lines 1-253
+- `common/decisions/categories/SOV_speech_category.txt` lines 1-10
+- `common/decisions/categories/SPR_decision_categories.txt` lines 1-1
+- `common/decisions/categories/SS_decision_categories.txt` lines 1-15
+- `common/decisions/categories/SWE_decision_categories.txt` lines 1-1
+- `common/decisions/categories/SWI_decision_categories.txt` lines 1-1
+- `common/decisions/categories/SWK_decision_categories.txt` lines 1-17
+- `common/decisions/categories/TUR_decision_categories.txt` lines 1-18
+- `common/decisions/categories/UNCOM_decision_categories.txt` lines 1-11
+- `common/decisions/categories/USA_decision_categories.txt` lines 1-58
+- `common/decisions/categories/USA_speech_category.txt` lines 1-10
+- `common/decisions/categories/VEN_decision_categories.txt` lines 1-1
+- `common/decisions/categories/VIE_decision_categories.txt` lines 1-276
+- `common/decisions/categories/VIN_decision_categories.txt` lines 1-47
+- `common/decisions/categories/WGR_decision_categories.txt` lines 1-324
+- `common/decisions/categories/YUG_decision_categories.txt` lines 1-76
+- `common/decisions/categories/ZZZ_USSR_debug_breakup_categories.txt` lines 1-18
+- `common/decisions/categories/ZZ_Calculations.txt` lines 1-8
+- `common/decisions/categories/_ZIM_decision_categories.txt` lines 1-12
+- `common/decisions/categories/arab_league_categories.txt` lines 1-36
+- `common/decisions/categories/cuban_uprising_categories.txt` lines 1-15
+- `common/decisions/categories/dutch_indonesian_war.txt` lines 1-11
+- `common/decisions/categories/infiltration_decision_categories.txt` lines 1-1
+- `common/decisions/categories/korean_war_kpa.txt` lines 1-15
+- `common/decisions/categories/korean_war_prc.txt` lines 1-14
+- `common/decisions/colonial_affairs.txt` lines 1-418
+- `common/decisions/cuba_uprising.txt` lines 1-404
+- `common/decisions/debug_decisions.txt` lines 1-1254
+- `common/decisions/kenya_1950s.txt` lines 1-162
+- `common/decisions/kenya_1960s.txt` lines 1-27
+- `common/decisions/korean_war.txt` lines 1-473
+- `common/decisions/occupation.txt` lines 1-73
+- `common/decisions/reinstate_nkrumah.txt` lines 1-78
+- `common/decisions/resource_prospecting.txt` lines 1-111
+- `common/decisions/rgo_development_indevalpha.txt` lines 1-603
+- `common/decisions/rgo_development_northamerica.txt` lines 1-4097
+- `common/decisions/soviet_international_detente_category.txt` lines 1-650
+- `common/decisions/space_race_decisions.txt` lines 1-181
+- `common/decisions/trieste_crisis.txt` lines 1-71
+- `common/decisions/west_african_federation.txt` lines 1-1372
+- `common/decisions/wild_life_preservation.txt` lines 1-1119
+- `common/ideas/ALB.txt` lines 1-191
+- `common/ideas/ALG.txt` lines 1-21
+- `common/ideas/Africa.txt` lines 1-66
+- `common/ideas/American_Mil_Ideas.txt` lines 1-667
+- `common/ideas/American_Ministers.txt` lines 1-447
+- `common/ideas/BRU.txt` lines 1-422
+- `common/ideas/BUL_ideas.txt` lines 1-303
+- `common/ideas/BUT.txt` lines 1-14
+- `common/ideas/Bhutan.txt` lines 1-270
+- `common/ideas/CAM.txt` lines 1-210
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `ARAB_LEAGUE_RESOLUTION.200` fired at `common/decisions/arab_league_decisions.txt:1190`, `common/decisions/arab_league_decisions.txt:1219`, `common/decisions/arab_league_decisions.txt:1248` (+7 more)
+- [country flags checked but never set] `arab_league_modifier` checked at `common/decisions/arab_league_decisions.txt:117`
+- [country flags checked but never set] `intervention_ongoing` checked at `common/decisions/arab_league_decisions.txt:1545`
+- [country flags set but never checked] `intervention_target` set at `common/decisions/arab_league_decisions.txt:896`
+- [global flags set but never checked] `arab_league_called_to_arms` set at `common/decisions/arab_league_decisions.txt:895`
+- [country flags checked but never set] `CWIC_economic_collapse` checked at `common/decisions/categories/00_decision_categories.txt:48`
+- [country flags checked but never set] `North_Yemen_Civil_War` checked at `common/decisions/categories/00_decision_categories.txt:307`, `common/scripted_triggers/Region_Triggers.txt:14` — set as global flag instead
+- [country flags checked but never set] `africa_recruitment_unlocked` checked at `common/decisions/categories/00_decision_categories.txt:606`
+- [country flags checked but never set] `asia_recruitment_unlocked` checked at `common/decisions/categories/00_decision_categories.txt:619`
+- [country flags checked but never set] `australia_recruitment_unlocked` checked at `common/decisions/categories/00_decision_categories.txt:641`
+- [country flags checked but never set] `crisis_in_progress` checked at `common/decisions/categories/00_decision_categories.txt:489`
+- [country flags checked but never set] `europe_recruitment_unlocked` checked at `common/decisions/categories/00_decision_categories.txt:567`
+- [country flags checked but never set] `india_recruitment_unlocked` checked at `common/decisions/categories/00_decision_categories.txt:654`
+- [country flags checked but never set] `middle_east_recruitment_unlocked` checked at `common/decisions/categories/00_decision_categories.txt:673`
+- [country flags checked but never set] `north_america_recruitment_unlocked` checked at `common/decisions/categories/00_decision_categories.txt:580`
+- [country flags checked but never set] `south_america_recruitment_unlocked` checked at `common/decisions/categories/00_decision_categories.txt:593`
+- [country flags checked but never set] `space_missions_off` checked at `common/decisions/categories/00_decision_categories.txt:125`
+- [global flags checked but never set] `Anyanya_Formed` checked at `common/decisions/categories/00_decision_categories.txt:861`
+- [country flags checked but never set] `ROC_Taiwan_Sun_Li_Jen_Coup` checked at `common/decisions/categories/KMT_decision_categories.txt:104`
+- [country flags checked but never set] `PRC_Great_Leap_Forward_flag` checked at `common/decisions/categories/PRC_decision_categories.txt:198`
+- [country flags checked but never set] `ffl_decision_act` checked at `common/decisions/categories/SS_decision_categories.txt:13`
+- [Focus references to undefined focuses] `TUR_The_White_Revolution` (has_completed_focus) at `common/decisions/categories/TUR_decision_categories.txt:12`
+- [country flags checked but never set] `NASA_Atlas_research` checked at `common/decisions/categories/USA_decision_categories.txt:9`
+- [country flags set but never checked] `SOV_ITA_CAPTURED` set at `common/decisions/debug_decisions.txt:39`, `common/on_actions/WW3_on_actions.txt:215`
+- [country flags checked but never set] `KPA_INTERVENTION_1` checked at `common/decisions/korean_war.txt:156`, `common/decisions/korean_war.txt:256`, `common/decisions/korean_war.txt:260`
+- [country flags checked but never set] `sent_reinforcements_to_korea1` checked at `common/decisions/korean_war.txt:163`
+- [global flags checked but never set] `sent_reinforcements_to_korea2` checked at `common/decisions/korean_war.txt:196` — set as country flag instead
+- [global flags checked but never set] `sent_reinforcements_to_korea3` checked at `common/decisions/korean_war.txt:229` — set as country flag instead
+- [global flags set but never checked] `operation_ripper` set at `common/decisions/korean_war.txt:265`
+- [country flags checked but never set] `AI_desire_tungsten` checked at `common/decisions/rgo_development_northamerica.txt:68`
+- [global flags checked but never set] `Demilitarize_Germany_no` checked at `common/decisions/soviet_international_detente_category.txt:39`, `common/decisions/soviet_international_detente_category.txt:48`
+- [global flags checked but never set] `Demilitarize_Germany_yes_1` checked at `common/decisions/soviet_international_detente_category.txt:43`, `common/decisions/soviet_international_detente_category.txt:52`
+- [global flags checked but never set] `Demilitarize_Germany_yes_2` checked at `common/decisions/soviet_international_detente_category.txt:42`, `common/decisions/soviet_international_detente_category.txt:51`
+- [global flags checked but never set] `Demilitarize_Germany_yes_3` checked at `common/decisions/soviet_international_detente_category.txt:41`, `common/decisions/soviet_international_detente_category.txt:50`
+- [global flags checked but never set] `Unified_Rejected` checked at `common/decisions/soviet_international_detente_category.txt:102`, `common/decisions/soviet_international_detente_category.txt:108`
+- [country flags checked but never set] `finished_unmanned_object_in_orbit` checked at `common/decisions/space_race_decisions.txt:44`
+- [global flags set but never checked] `ita_annexed_koper` set at `common/decisions/trieste_crisis.txt:68`
+- [global flags set but never checked] `ita_annexed_trieste` set at `common/decisions/trieste_crisis.txt:27`, `events/trieste_crisis.txt:121`

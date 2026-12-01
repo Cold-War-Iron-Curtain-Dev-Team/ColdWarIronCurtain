@@ -1,0 +1,136 @@
+# shard_042
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/India.txt` lines 1-4983
+- `events/India_1960s_Extra.txt` lines 1-257
+- `events/India_1970s.txt` lines 1-1601
+- `events/Indian_Elections.txt` lines 1-837
+- `events/Indochina_Flavor_Events.txt` lines 1-553
+- `events/Indochina_War.txt` lines 1-317
+- `events/Indochina_War_Rework.txt` lines 1-2155
+- `events/Indonesia.txt` lines 1-3399
+- `events/Indonesia_Part_2.txt` lines 1-371
+- `events/Indonesian_Independence_War.txt` lines 1-1869
+- `events/Insurgency.txt` lines 1-58
+- `events/Iranian_1950s.txt` lines 1-727
+- `events/Iranian_1960s.txt` lines 1-195
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `CPI_71.6` (news_event) defined `events/India.txt:4758` — is_triggered_only
+- [Events defined but never fired] `CPI_71.7` (news_event) defined `events/India.txt:4773` — is_triggered_only
+- [Events defined but never fired] `INDIA_COM_NEP.6` (news_event) defined `events/India.txt:4295` — is_triggered_only
+- [Events defined but never fired] `INDIA_COM_NEP.8` (news_event) defined `events/India.txt:4327` — is_triggered_only
+- [Events defined but never fired] `IND_BAN.22` (country_event) defined `events/India.txt:245` — is_triggered_only
+- [Events defined but never fired] `IND_BENGAL.6` (country_event) defined `events/India.txt:826` — is_triggered_only
+- [Events defined but never fired] `IND_PAK60s.6` (country_event) defined `events/India.txt:3701` — is_triggered_only
+- [Events defined but never fired] `Naxalbari.6` (country_event) defined `events/India.txt:1192` — is_triggered_only
+- [Events defined but never fired] `Naxalbari.7` (news_event) defined `events/India.txt:1210` — is_triggered_only
+- [Events defined but never fired] `Pak_India_War_65.10` (country_event) defined `events/India.txt:1679` — is_triggered_only
+- [Events defined but never fired] `Pak_India_War_65.12` (country_event) defined `events/India.txt:1735` — is_triggered_only
+- [Events defined but never fired] `Pak_India_War_65.13` (country_event) defined `events/India.txt:1753` — is_triggered_only
+- [Events defined but never fired] `Pak_India_War_65.14` (country_event) defined `events/India.txt:1769` — is_triggered_only
+- [Events defined but never fired] `Pak_India_War_65.16` (country_event) defined `events/India.txt:1879` — is_triggered_only
+- [Events defined but never fired] `Pak_India_War_65.32` (country_event) defined `events/India.txt:2425` — is_triggered_only
+- [Events defined but never fired] `Pak_India_War_65.9` (country_event) defined `events/India.txt:1656` — is_triggered_only
+- [Events defined but never fired] `Sablin_Meme.1` (country_event) defined `events/India.txt:618` — is_triggered_only
+- [Events defined but never fired] `Tashkent_Decleration.12` (news_event) defined `events/India.txt:2779` — is_triggered_only
+- [Events defined but never fired] `USA_INDIA60s.2` (country_event) defined `events/India.txt:3840` — is_triggered_only
+- [Events defined but never fired] `USA_INDIA60s.3` (country_event) defined `events/India.txt:3854` — is_triggered_only
+- [country flags set but never checked] `CPI_India_Maoist_Dominant` set at `events/India.txt:4052`
+- [country flags set but never checked] `Grand_Slam_Success` set at `events/India.txt:1745`
+- [country flags set but never checked] `India_Pak_1965_War` set at `events/India.txt:1795`, `events/India.txt:1798`, `events/India.txt:1904` (+1 more)
+- [country flags set but never checked] `kashmir_unrest_ind_60s_route_a` set at `events/India.txt:34`
+- [country flags set but never checked] `kashmir_unrest_ind_60s_route_b` set at `events/India.txt:39`
+- [global flags set but never checked] `republic_of_india` set at `events/India.txt:484`
+- [Events defined but never fired] `KashmirIND70.52` (country_event) defined `events/India_1970s.txt:606` — is_triggered_only
+- [Events defined but never fired] `KashmirIND70.53` (country_event) defined `events/India_1970s.txt:622` — is_triggered_only
+- [Events defined but never fired] `KashmirIND70.54` (country_event) defined `events/India_1970s.txt:635` — is_triggered_only
+- [Events defined but never fired] `KashmirIND70.55` (country_event) defined `events/India_1970s.txt:648` — is_triggered_only
+- [Events defined but never fired] `Bangkok_Plot.1` (news_event) defined `events/Indochina_Flavor_Events.txt:139` — is_triggered_only
+- [Events defined but never fired] `Bangkok_Plot.2` (news_event) defined `events/Indochina_Flavor_Events.txt:156` — is_triggered_only
+- [Events defined but never fired] `Cambodia_Com.1` (news_event) defined `events/Indochina_Flavor_Events.txt:95` — is_triggered_only
+- [Events defined but never fired] `Cambodia_Com.2` (news_event) defined `events/Indochina_Flavor_Events.txt:118` — is_triggered_only
+- [Events defined but never fired] `Mon_Cambodia.1` (news_event) defined `events/Indochina_Flavor_Events.txt:173` — is_triggered_only
+- [Events defined but never fired] `Mon_Cambodia.2` (news_event) defined `events/Indochina_Flavor_Events.txt:190` — is_triggered_only
+- [Events defined but never fired] `Mon_Cambodia.3` (news_event) defined `events/Indochina_Flavor_Events.txt:207` — is_triggered_only
+- [Events defined but never fired] `North_Vietnam.2` (news_event) defined `events/Indochina_Flavor_Events.txt:68` — is_triggered_only
+- [Events defined but never fired] `North_Vietnam.3` (news_event) defined `events/Indochina_Flavor_Events.txt:80` — is_triggered_only
+- [Events defined but never fired] `Thai_Focus.1` (news_event) defined `events/Indochina_Flavor_Events.txt:223` — is_triggered_only
+- [Events defined but never fired] `Thai_Focus.2` (news_event) defined `events/Indochina_Flavor_Events.txt:239` — is_triggered_only
+- [Events defined but never fired] `Thai_Focus.5` (news_event) defined `events/Indochina_Flavor_Events.txt:288` — is_triggered_only
+- [Events defined but never fired] `101954` (news_event) defined `events/Indochina_War.txt:165` — is_triggered_only
+- [Events defined but never fired] `181246` (news_event) defined `events/Indochina_War.txt:126` — is_triggered_only
+- [Events defined but never fired] `7554` (news_event) defined `events/Indochina_War.txt:152` — is_triggered_only
+- [Events defined but never fired] `831949` (news_event) defined `events/Indochina_War.txt:139` — is_triggered_only
+- [Events defined but never fired] `Indochina_War.4` (country_event) defined `events/Indochina_War.txt:100` — is_triggered_only
+- [Events defined but never fired] `KMT_BURMA.2` (country_event) defined `events/Indochina_War.txt:30` — is_triggered_only
+- [Events defined but never fired] `KMT_BURMA.3` (country_event) defined `events/Indochina_War.txt:47` — is_triggered_only
+- [Events defined but never fired] `KMT_BURMA.4` (country_event) defined `events/Indochina_War.txt:65` — is_triggered_only
+- [Events defined but never fired] `KMT_BURMA.5` (country_event) defined `events/Indochina_War.txt:76` — is_triggered_only
+- [country flags set but never checked] `VIN_Laos_Deferred` set at `events/Indochina_War.txt:221` (cleared too)
+- [Events defined but never fired] `Indochina_Border_War.1` (country_event) defined `events/Indochina_War_Rework.txt:3` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.10` (country_event) defined `events/Indochina_War_Rework.txt:735` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.100` (country_event) defined `events/Indochina_War_Rework.txt:802` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.11` (country_event) defined `events/Indochina_War_Rework.txt:146` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.12` (country_event) defined `events/Indochina_War_Rework.txt:172` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.13` (country_event) defined `events/Indochina_War_Rework.txt:198` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.14` (country_event) defined `events/Indochina_War_Rework.txt:224` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.15` (country_event) defined `events/Indochina_War_Rework.txt:250` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.16` (country_event) defined `events/Indochina_War_Rework.txt:276` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.2` (country_event) defined `events/Indochina_War_Rework.txt:28` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.20` (country_event) defined `events/Indochina_War_Rework.txt:303` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.21` (country_event) defined `events/Indochina_War_Rework.txt:325` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.22` (country_event) defined `events/Indochina_War_Rework.txt:775` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.23` (country_event) defined `events/Indochina_War_Rework.txt:788` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.24` (country_event) defined `events/Indochina_War_Rework.txt:347` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.25` (country_event) defined `events/Indochina_War_Rework.txt:369` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.26` (country_event) defined `events/Indochina_War_Rework.txt:486` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.27` (country_event) defined `events/Indochina_War_Rework.txt:511` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.28` (country_event) defined `events/Indochina_War_Rework.txt:534` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.29` (country_event) defined `events/Indochina_War_Rework.txt:561` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.3` (country_event) defined `events/Indochina_War_Rework.txt:696` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.30` (country_event) defined `events/Indochina_War_Rework.txt:587` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.31` (country_event) defined `events/Indochina_War_Rework.txt:614` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.32` (country_event) defined `events/Indochina_War_Rework.txt:640` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.33` (country_event) defined `events/Indochina_War_Rework.txt:667` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.34` (country_event) defined `events/Indochina_War_Rework.txt:748` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.35` (country_event) defined `events/Indochina_War_Rework.txt:761` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.36` (country_event) defined `events/Indochina_War_Rework.txt:438` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.37` (country_event) defined `events/Indochina_War_Rework.txt:460` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.38` (country_event) defined `events/Indochina_War_Rework.txt:391` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.39` (country_event) defined `events/Indochina_War_Rework.txt:413` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.4` (country_event) defined `events/Indochina_War_Rework.txt:709` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.5` (country_event) defined `events/Indochina_War_Rework.txt:51` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.6` (country_event) defined `events/Indochina_War_Rework.txt:76` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.7` (country_event) defined `events/Indochina_War_Rework.txt:98` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.8` (country_event) defined `events/Indochina_War_Rework.txt:123` — is_triggered_only
+- [Events defined but never fired] `Indochina_Border_War.9` (country_event) defined `events/Indochina_War_Rework.txt:722` — is_triggered_only
+- [Events fired but undefined] `indonesia_serikat.6` fired at `events/Indonesia.txt:1034`
+- [Events defined but never fired] `indonesia.3` (country_event) defined `events/Indonesia.txt:1325` — is_triggered_only
+- [Events defined but never fired] `indonesia.38` (country_event) defined `events/Indonesia.txt:2306` — is_triggered_only
+- [Events defined but never fired] `indonesia.46` (country_event) defined `events/Indonesia.txt:2628` — is_triggered_only
+- [Events defined but never fired] `indonesia_apri.2` (country_event) defined `events/Indonesia.txt:466` — is_triggered_only
+- [Events defined but never fired] `indonesia_debug.1` (country_event) defined `events/Indonesia.txt:17` — is_triggered_only
+- [Events defined but never fired] `indonesia_debug.2` (country_event) defined `events/Indonesia.txt:30` — is_triggered_only
+- [Events defined but never fired] `indonesia_debug.3` (country_event) defined `events/Indonesia.txt:43` — is_triggered_only
+- [Events defined but never fired] `indonesia_news.15` (news_event) defined `events/Indonesia.txt:3195` — is_triggered_only
+- [Events defined but never fired] `indonesia_news.3` (news_event) defined `events/Indonesia.txt:3017` — is_triggered_only
+- [Events defined but never fired] `indonesia_news.4` (news_event) defined `events/Indonesia.txt:3032` — is_triggered_only
+- [Events defined but never fired] `indonesia_states.6` (country_event) defined `events/Indonesia.txt:700` — is_triggered_only
+- [Events defined but never fired] `konfrontasi_news.1` (news_event) defined `events/Indonesia.txt:3382` — is_triggered_only
+- [Events defined but never fired] `smk.8` (country_event) defined `events/Indonesia.txt:256` — is_triggered_only
+- [Events defined but never fired] `smk.9` (country_event) defined `events/Indonesia.txt:269` — is_triggered_only
+- [country flags set but never checked] `INO_AOI_Eradicated` set at `events/Indonesia.txt:2721`
+- [country flags set but never checked] `INO_NKRI_Natsir` set at `events/Indonesia.txt:1500`
+- [country flags set but never checked] `INO_Simatupang_Appointed` set at `events/Indonesia.txt:477`
+- [country flags set but never checked] `INO_Suryadarma_Appointed` set at `events/Indonesia.txt:481`
+- [Events defined but never fired] `hatta.1` (country_event) defined `events/Indonesia_Part_2.txt:199` — is_triggered_only
+- [Events defined but never fired] `Indonesian_National_Revolution.17` (country_event) defined `events/Indonesian_Independence_War.txt:687` — is_triggered_only
+- [Events defined but never fired] `Indonesian_National_Revolution.2` (country_event) defined `events/Indonesian_Independence_War.txt:25` — is_triggered_only
+- [country flags checked but never set] `Indonesia_A_Route` checked at `events/Indonesian_Independence_War.txt:64`, `events/Indonesian_Independence_War.txt:103`
+- [country flags checked but never set] `Indonesia_B_Route` checked at `events/Indonesian_Independence_War.txt:47`, `events/Indonesian_Independence_War.txt:86`
+- [country flags set but never checked] `Dutch_A_Route` set at `events/Indonesian_Independence_War.txt:43`
+- [country flags set but never checked] `Dutch_B_Route` set at `events/Indonesian_Independence_War.txt:82`
+- [Events defined but never fired] `iran_assasinations.3` (country_event) defined `events/Iranian_1950s.txt:54` — is_triggered_only

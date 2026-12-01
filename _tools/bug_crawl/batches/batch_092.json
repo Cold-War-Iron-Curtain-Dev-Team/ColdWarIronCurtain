@@ -1,0 +1,122 @@
+[
+ {
+  "file": "events/USA_1980s_General_Political.txt",
+  "line": 968,
+  "category": "copy-paste",
+  "summary": "The Savings & Loan collapse option records its timed-idea tracking variables under Savings_and_Loan_Bailout instead of Savings_and_Loan_Collapse.",
+  "evidence": "Option b: add_timed_idea = { idea = Savings_and_Loan_Collapse ... } then set_variable = { THIS.idea_len_@token:Savings_and_Loan_Bailout = 1825 } and idea_date_@token:Savings_and_Loan_Bailout.",
+  "suggested_fix": "Use @token:Savings_and_Loan_Collapse in both set_variable lines (968-969).",
+  "shard": "shard_052",
+  "id": "C0428"
+ },
+ {
+  "file": "events/USA_1980s_General_Political.txt",
+  "line": 1229,
+  "category": "copy-paste",
+  "summary": "In every AEFTA invitation event, the reject option also increases USA.AEFTA_Support_International, so a rejection counts as support.",
+  "evidence": "AEFTA.2.b (1229), .5.b (1279), .8.b (1328), .11.b (1386), .14.b (1436), .17.b (1486) all contain add_to_variable = { USA.AEFTA_Support_International = 1 }, the same as the accept options. The parallel NAFTA.3.b and NAFTA.6.b do not add support.",
+  "suggested_fix": "Remove the add_to_variable line from each AEFTA .b option.",
+  "shard": "shard_052",
+  "id": "C0429"
+ },
+ {
+  "file": "events/USA_60s_Extra.txt",
+  "line": 160,
+  "category": "dead-end",
+  "summary": "SOVUSA.1 option b sends KPA the event SOVUSA.6, which is not defined.",
+  "evidence": "KPA = { country_event = { id = SOVUSA.6 days = 20 } } -- only SOVUSA.1-.5 are defined (Phase 1: fired but undefined).",
+  "suggested_fix": "Define SOVUSA.6 or remove the call.",
+  "shard": "shard_052",
+  "id": "C0430"
+ },
+ {
+  "file": "events/USA_South_China_Sea.txt",
+  "line": 59,
+  "category": "cancel-out",
+  "summary": "USA_Spratley.3 grants the USA military access and then sets docking rights to inactive, which revokes them instead of granting them.",
+  "evidence": "HUM = { give_military_access = USA diplomatic_relation = { country = USA relation = docking_rights active = no } } on the accept path (USA_Spratley.1.a).",
+  "suggested_fix": "active = yes",
+  "shard": "shard_052",
+  "id": "C0432"
+ },
+ {
+  "file": "events/USA_watergate_nixon.txt",
+  "line": 156,
+  "category": "typo",
+  "summary": "Watergate events use the ideology 'social_liberalism', which does not exist; the defined ideology is case-sensitive 'Social_Liberalism', so these popularity changes do nothing.",
+  "evidence": "ideology = social_liberalism at lines 156 (watergate.4.b2), 191 (watergate.5.b2) and 263 (watergate.7.b2); common/ideologies/00_ideologies.txt:235 defines Social_Liberalism.",
+  "suggested_fix": "ideology = Social_Liberalism",
+  "shard": "shard_052",
+  "id": "C0431"
+ },
+ {
+  "file": "events/Uganda.txt",
+  "line": 1009,
+  "category": "copy-paste",
+  "summary": "ZAM block (a TZN supporter) spawns two divisions owned by UGA in a Zambian state, arming the enemy side.",
+  "evidence": "ZAM = { random_owned_state = { UGA = { ...division_template... } create_unit = { ... owner = UGA } ... } add_ai_strategy = { type = support id = \"TZN\" } } - copy of the UGA block above; ZAM supports TZN but creates UGA units inside Zambia.",
+  "suggested_fix": "Inside ZAM's random_owned_state use ZAM = { ...template... } and owner = ZAM (or delete the create_unit lines).",
+  "shard": "shard_053",
+  "id": "C0433"
+ },
+ {
+  "file": "events/VIE_Events.txt",
+  "line": 1491,
+  "category": "dead-end",
+  "summary": "BaoDai.4 is fire_only_once but is sent to both VIE (1186, 3-5 days) and VIN (1187, 5 days), so only the first recipient ever gets it; if VIN fires first on day 5, VIE loses the Looming Diem / mission setup.",
+  "evidence": "line 1186 country_event = { id = BaoDai.4 days = 3 random_days = 2 }; line 1187 VIN = { country_event = { id = BaoDai.4 days = 5 } }; event has option a (trigger tag = VIE) and option b (NOT tag = VIE), so it is built to fire for both, but fire_only_once = yes (1491).",
+  "suggested_fix": "Remove fire_only_once = yes from BaoDai.4 (or split the VIN copy into its own event id).",
+  "shard": "shard_053",
+  "id": "C0434"
+ },
+ {
+  "file": "events/VIE_Events.txt",
+  "line": 5505,
+  "category": "dead-end",
+  "summary": "Initial_CuongDe.2 is fire_only_once but sent via every_country to both USA and FRA, so only one of them receives it.",
+  "evidence": "lines 5445-5453 / 5474-5482: every_country = { limit = { OR = { original_tag = USA original_tag = FRA } } country_event = Initial_CuongDe.2 }; event has fire_only_once = yes (5505).",
+  "suggested_fix": "Remove fire_only_once = yes from Initial_CuongDe.2.",
+  "shard": "shard_053",
+  "id": "C0436"
+ },
+ {
+  "file": "events/VIE_Events.txt",
+  "line": 5543,
+  "category": "dead-end",
+  "summary": "Initial_CuongDe.4 is fire_only_once but fired to VIE (day 8) and VIN (day 9); the VIN copy never fires.",
+  "evidence": "line 5430 country_event = { id = Initial_CuongDe.4 days = 8 }; 5431 VIN = { country_event = { id = Initial_CuongDe.4 days = 9 } }; option 4.a guards with ROOT = { original_tag = VIE }, showing it is meant for non-VIE recipients too; fire_only_once = yes at 5543.",
+  "suggested_fix": "Remove fire_only_once = yes from Initial_CuongDe.4.",
+  "shard": "shard_053",
+  "id": "C0435"
+ },
+ {
+  "file": "events/VIE_Events.txt",
+  "line": 6188,
+  "category": "other",
+  "summary": "CuongDe.15 always grants both the US package (500 inf, 50 motorized) and the Japanese package (2000 inf) regardless of which country accepted in CuongDe.3.b.",
+  "evidence": "CuongDe.3.b (5848-5870) deducts equipment only from the donor: if original_tag = USA ... else_if original_tag = JAP ...; then VIE = { country_event = CuongDe.15 }. CuongDe.15 adds producer = USA and producer = JAP stockpiles unconditionally, so VIE gets equipment that no one paid for.",
+  "suggested_fix": "In CuongDe.3.b, set a flag on VIE (e.g. CuongDe_Donor_USA / _JAP) and wrap each add_equipment_to_stockpile in CuongDe.15 in an if on that flag (or use FROM = { original_tag = USA }).",
+  "shard": "shard_053",
+  "id": "C0438"
+ },
+ {
+  "file": "events/VIE_Events.txt",
+  "line": 8652,
+  "category": "dead-end",
+  "summary": "Brevert_Lines.6 (border war cancelled) is fire_only_once but is the on_cancel for both attacker (VIE) and defender (CAM); the second side never gets it.",
+  "evidence": "lines 8530 and 8537 on_cancel = Brevert_Lines.6 for attacker and defender; event has VIE / NOT VIE title, desc and options, yet fire_only_once = yes (8652). The sibling VIE_Border_Settlement.34 (same 'fires to both sides' role) correctly has no fire_only_once.",
+  "suggested_fix": "Remove fire_only_once = yes from Brevert_Lines.6.",
+  "shard": "shard_053",
+  "id": "C0437"
+ },
+ {
+  "file": "events/VIN_Events.txt",
+  "line": 704,
+  "category": "copy-paste",
+  "summary": "Nung_Independence.1 second option (Linh Quang Vien presidency) reuses the first option's name key, so both choices display identical text.",
+  "evidence": "line 694 `name = Nung_Independence.1.a` (Vong A Sang) and line 704 `name = Nung_Independence.1.a` (Linh Quang Vien) -- two distinct outcomes, same label.",
+  "suggested_fix": "Change line 704 to `name = Nung_Independence.1.b` and add the loc key.",
+  "shard": "shard_054",
+  "id": "C0439"
+ }
+]

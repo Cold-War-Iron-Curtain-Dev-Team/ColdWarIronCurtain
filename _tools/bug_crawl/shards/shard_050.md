@@ -1,0 +1,108 @@
+# shard_050
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/The Comoros.txt` lines 1-151
+- `events/Third_Balkan_War.txt` lines 1-6343
+- `events/Tibet_Events.txt` lines 1-1212
+- `events/Togo.txt` lines 1-357
+- `events/Transnistria.txt` lines 1-100
+- `events/Tunisia.txt` lines 1-54
+- `events/Turkey.txt` lines 1-198
+- `events/Turkey_1950s.txt` lines 1-1892
+- `events/Turkey_new.txt` lines 1-313
+- `events/Twenty_Second_Amendment.txt` lines 1-154
+- `events/UAR_Influence.txt` lines 1-82
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `THIRD_BALKAN_WAR.1171` (country_event) defined `events/Third_Balkan_War.txt:4071` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.122` (news_event) defined `events/Third_Balkan_War.txt:4283` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.127` (country_event) defined `events/Third_Balkan_War.txt:4512` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.157` (country_event) defined `events/Third_Balkan_War.txt:5212` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.166` (news_event) defined `events/Third_Balkan_War.txt:5436` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.175` (country_event) defined `events/Third_Balkan_War.txt:5767` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.182` (country_event) defined `events/Third_Balkan_War.txt:6010` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.187` (country_event) defined `events/Third_Balkan_War.txt:6132` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.22` (country_event) defined `events/Third_Balkan_War.txt:600` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.33` (country_event) defined `events/Third_Balkan_War.txt:803` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.37` (country_event) defined `events/Third_Balkan_War.txt:927` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.42` (country_event) defined `events/Third_Balkan_War.txt:1049` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.53` (country_event) defined `events/Third_Balkan_War.txt:1371` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.57` (country_event) defined `events/Third_Balkan_War.txt:1502` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.59` (news_event) defined `events/Third_Balkan_War.txt:1602` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.60` (news_event) defined `events/Third_Balkan_War.txt:1615` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.61` (news_event) defined `events/Third_Balkan_War.txt:1628` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.62` (news_event) defined `events/Third_Balkan_War.txt:1641` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.63` (news_event) defined `events/Third_Balkan_War.txt:1654` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.64` (country_event) defined `events/Third_Balkan_War.txt:1667` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.67` (news_event) defined `events/Third_Balkan_War.txt:1716` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.68` (news_event) defined `events/Third_Balkan_War.txt:1755` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.69` (news_event) defined `events/Third_Balkan_War.txt:1794` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.70` (news_event) defined `events/Third_Balkan_War.txt:1833` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.71` (news_event) defined `events/Third_Balkan_War.txt:1872` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.72` (news_event) defined `events/Third_Balkan_War.txt:1911` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.73` (news_event) defined `events/Third_Balkan_War.txt:1950` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.74` (news_event) defined `events/Third_Balkan_War.txt:1989` — is_triggered_only
+- [Events defined but never fired] `THIRD_BALKAN_WAR.97` (country_event) defined `events/Third_Balkan_War.txt:3380` — is_triggered_only
+- [country flags set but never checked] `Event_161_B` set at `events/Third_Balkan_War.txt:5346`
+- [country flags set but never checked] `Followed_American_Demands` set at `events/Third_Balkan_War.txt:274`
+- [country flags set but never checked] `Israel_UAR_Intervention` set at `events/Third_Balkan_War.txt:6052`
+- [country flags set but never checked] `No_Turkish_Backdown` set at `events/Third_Balkan_War.txt:313`
+- [country flags set but never checked] `THIRD_BALKAN_WAR_NATO_DECISIONS_ENABLED_TT` set at `events/Third_Balkan_War.txt:471`
+- [global flags set but never checked] `Cyprus_Divided_Greco_Turkish_War` set at `events/Third_Balkan_War.txt:2087`
+- [global flags set but never checked] `Third_Balkan_War_Start` set at `events/Third_Balkan_War.txt:539`
+- [global flags set but never checked] `UAR_CYPRUS_TURKEY_WAR` set at `events/Third_Balkan_War.txt:1362`
+- [global flags set but never checked] `enable_nato_anti_rev_cyprus_decisions_TT` set at `events/Third_Balkan_War.txt:622`, `events/Third_Balkan_War.txt:786`, `events/Third_Balkan_War.txt:901`
+- [global flags set but never checked] `enable_nato_pdg_covert_cyprus_TT` set at `events/Third_Balkan_War.txt:905`, `events/Third_Balkan_War.txt:917`, `events/Third_Balkan_War.txt:921`
+- [Idea references to undefined ideas] `Enosis_Incomplete` (add_ideas) at `events/Third_Balkan_War.txt:402`
+- [Idea references to undefined ideas] `Enosis_Incomplete` (add_ideas) at `events/Third_Balkan_War.txt:415`
+- [Events defined but never fired] `TIB_RAJ.10` (country_event) defined `events/Tibet_Events.txt:838` — is_triggered_only
+- [global flags set but never checked] `Project_National_Glory` set at `events/Tibet_Events.txt:429`
+- [Events defined but never fired] `PMR.3` (news_event) defined `events/Transnistria.txt:30` — is_triggered_only
+- [Events defined but never fired] `PMR.4` (news_event) defined `events/Transnistria.txt:48` — is_triggered_only
+- [Events defined but never fired] `PMR.5` (news_event) defined `events/Transnistria.txt:67` — is_triggered_only
+- [Events defined but never fired] `PMR.6` (news_event) defined `events/Transnistria.txt:86` — is_triggered_only
+- [Events fired but undefined] `TUR.1025` fired at `events/Turkey.txt:116`, `events/Turkey.txt:127`
+- [Events defined but never fired] `TUR.1010` (country_event) defined `events/Turkey.txt:39` — is_triggered_only
+- [Events defined but never fired] `TUR.1015` (country_event) defined `events/Turkey.txt:72` — is_triggered_only
+- [Events defined but never fired] `TUR.1020` (country_event) defined `events/Turkey.txt:100` — is_triggered_only
+- [Events defined but never fired] `cyp_invasion.1` (country_event) defined `events/Turkey.txt:136` — is_triggered_only
+- [Events defined but never fired] `tur.1000` (country_event) defined `events/Turkey.txt:6` — is_triggered_only
+- [Events defined but never fired] `TUR_1950_ELECTIONS.0` (country_event) defined `events/Turkey_1950s.txt:13` — is_triggered_only
+- [Events defined but never fired] `TUR_ARAB.4` (country_event) defined `events/Turkey_1950s.txt:1507` — is_triggered_only
+- [Events defined but never fired] `TUR_ARAB.5` (country_event) defined `events/Turkey_1950s.txt:1539` — is_triggered_only
+- [Events defined but never fired] `TUR_ARAB.7` (country_event) defined `events/Turkey_1950s.txt:1604` — is_triggered_only
+- [Events defined but never fired] `TUR_ARAB.9` (news_event) defined `events/Turkey_1950s.txt:1667` — is_triggered_only
+- [Events defined but never fired] `TUR_CYPRUS.3` (country_event) defined `events/Turkey_1950s.txt:1365` — is_triggered_only
+- [country flags set but never checked] `Historical_Turkish_Cyprus_Approach` set at `events/Turkey_1950s.txt:1359`
+- [country flags set but never checked] `Prepare_UAR_Clashes` set at `events/Turkey_1950s.txt:1432`
+- [country flags set but never checked] `Proactive_Turkish_Cyprus_Approach` set at `events/Turkey_1950s.txt:1363`
+- [Idea references to undefined ideas] `Free_Market_Economy1` (remove_ideas) at `events/Turkey_1950s.txt:443`
+- [Idea references to undefined ideas] `Free_Market_Economy1` (remove_ideas) at `events/Turkey_1950s.txt:676`
+- [Events defined but never fired] `TUR_CHP.1` (country_event) defined `events/Turkey_new.txt:208` — is_triggered_only
+- [Events defined but never fired] `TUR_CHP.2` (country_event) defined `events/Turkey_new.txt:220` — is_triggered_only
+- [Events defined but never fired] `TUR_DP.1` (country_event) defined `events/Turkey_new.txt:169` — is_triggered_only
+- [Events defined but never fired] `TUR_DP.3` (country_event) defined `events/Turkey_new.txt:196` — is_triggered_only
+- [Events defined but never fired] `TUR_Elections.3` (country_event) defined `events/Turkey_new.txt:140` — is_triggered_only
+- [Events defined but never fired] `TUR_Gunaltay.1` (country_event) defined `events/Turkey_new.txt:8` — is_triggered_only
+- [Events defined but never fired] `TUR_Gunaltay.2` (country_event) defined `events/Turkey_new.txt:20` — is_triggered_only
+- [Events defined but never fired] `TUR_Gunaltay.4` (country_event) defined `events/Turkey_new.txt:69` — is_triggered_only
+- [Events defined but never fired] `TUR_Gunaltay.5` (country_event) defined `events/Turkey_new.txt:82` — is_triggered_only
+- [Events defined but never fired] `TUR_flavor.1` (country_event) defined `events/Turkey_new.txt:267` — is_triggered_only
+- [Events defined but never fired] `TUR_flavor.2` (country_event) defined `events/Turkey_new.txt:279` — is_triggered_only
+- [Events defined but never fired] `TUR_flavor.3` (country_event) defined `events/Turkey_new.txt:291` — is_triggered_only
+- [Events defined but never fired] `TUR_flavor.4` (country_event) defined `events/Turkey_new.txt:303` — is_triggered_only
+- [Events defined but never fired] `TUR_kurds.1` (country_event) defined `events/Turkey_new.txt:237` — is_triggered_only
+- [Events defined but never fired] `TUR_kurds.2` (country_event) defined `events/Turkey_new.txt:249` — is_triggered_only
+- [country flags checked but never set] `TUR_electoral_reform` checked at `events/Turkey_new.txt:110`
+- [country flags checked but never set] `TUR_lightened_secular_laws` checked at `events/Turkey_new.txt:109`
+- [country flags set but never checked] `CHP_victory_1950` set at `events/Turkey_new.txt:113`
+- [country flags set but never checked] `DP_victory_1950` set at `events/Turkey_new.txt:122`
+- [Events defined but never fired] `amendment_22.1` (country_event) defined `events/Twenty_Second_Amendment.txt:4` — is_triggered_only
+- [Events defined but never fired] `amendment_22.4` (news_event) defined `events/Twenty_Second_Amendment.txt:70` — is_triggered_only
+- [Events defined but never fired] `amendment_22.5` (country_event) defined `events/Twenty_Second_Amendment.txt:95` — is_triggered_only
+- [Events defined but never fired] `amendment_22.7` (news_event) defined `events/Twenty_Second_Amendment.txt:125` — is_triggered_only
+- [Events defined but never fired] `PRO_UAR_COUP.1` (country_event) defined `events/UAR_Influence.txt:3` — is_triggered_only
+- [Events defined but never fired] `UAR_INTEGRATION.1` (country_event) defined `events/UAR_Influence.txt:36` — is_triggered_only
+- [country flags set but never checked] `uar_target_set` set at `events/UAR_Influence.txt:14`, `events/UAR_Influence.txt:47` (cleared too)

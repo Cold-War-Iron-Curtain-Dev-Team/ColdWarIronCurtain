@@ -1,0 +1,142 @@
+[
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 546,
+  "category": "scope",
+  "summary": "News event THIRD_BALKAN_WAR.20's immediate else-branch runs for every non-TUR recipient, so every country in the world removes/re-adds nato_member and enters a war relation with PDG.",
+  "evidence": "if = { limit = { tag = TUR country_exists = GRE } ... } else = { remove_ideas = nato_member diplomatic_relation = { country = PDG relation = war_relation active = yes } add_ideas = nato_member } -- news events execute immediate in each receiving country; the else has no tag check (and also catches GRE/PDG themselves).",
+  "suggested_fix": "Change `else = {` to `else_if = { limit = { tag = TUR } ... }` so only Turkey declares the war relation on PDG.",
+  "shard": "shard_050",
+  "id": "C0382"
+ },
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 1361,
+  "category": "scope",
+  "summary": "THIRD_BALKAN_WAR.52 sets a war relation from TUR to TUR (itself) instead of between the UAR and Turkey.",
+  "evidence": "limit = { tag = TUR } hidden_effect = { diplomatic_relation = { country = TUR relation = war_relation active = yes } -- scope is TUR, so the target is itself; event is 'UAR declares war on Turkey'.",
+  "suggested_fix": "Use `diplomatic_relation = { country = EGY relation = war_relation active = yes }` (or run it in EGY scope targeting TUR).",
+  "shard": "shard_050",
+  "id": "C0383"
+ },
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 2062,
+  "category": "always-false",
+  "summary": "Cyprus outcome check in news event .75 includes `tag = TUR`, so for every non-Turkish recipient a Turkish-held Cyprus falls through to the 'divided' branch, firing .78 and setting the Divided flag alongside the Turkish-occupied flag.",
+  "evidence": "if = { limit = { tag = TUR TUR = { controls_state = 912 controls_state = 915 controls_state = 183 } } ... set_global_flag = Cyprus_Turkish_Occuppied_Greco_Turkish_War } else_if = { limit = { NOT = { TUR = {...} } } ... } else = { news_event = THIRD_BALKAN_WAR.78 set_global_flag = Cyprus_Divided_Greco_Turkish_War } -- immediate runs per receiving country.",
+  "suggested_fix": "Wrap the whole immediate body in `if = { limit = { tag = TUR } ... }` (as other news events in the file do), or drop `tag = TUR` from the first limit and gate the block on one country.",
+  "shard": "shard_050",
+  "id": "C0384"
+ },
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 2284,
+  "category": "copy-paste",
+  "summary": "Branch commented 'Greece holds all its victory areas but Turkey controls Cyprus' checks ticker = -6 (Turkish total victory) and sends TUR event .79, which then offers Cyprus to Greece; it should be ticker = 5 and is in any case shadowed by the earlier `= 5` branch.",
+  "evidence": "#If Greece holds all its victory areas but Turkey controls Cyprus  else_if = { limit = { check_variable = { Greco_Turkish_War_Ticker = -6 } has_global_flag = Cyprus_Turkish_Occuppied_Greco_Turkish_War } TUR = { country_event = THIRD_BALKAN_WAR.79 } } -- +5 is Greek total victory per comment at line 2057.",
+  "suggested_fix": "Change to `Greco_Turkish_War_Ticker = 5` and move this else_if before the plain `= 5` branch at line 2260.",
+  "shard": "shard_050",
+  "id": "C0385"
+ },
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 4023,
+  "category": "copy-paste",
+  "summary": "`news_event = THIRD_BALKAN_WAR.121` fires a country_event id as a news event; .121 is the US 'respond' country event, while the matching news event .122 (Greek humiliation) is never fired.",
+  "evidence": "TUR = { news_event = THIRD_BALKAN_WAR.121 ...} (also lines 4107 and 4223); .121 is defined as country_event at line 4249, .122 is the unused news_event at line 4283.",
+  "suggested_fix": "Replace `news_event = THIRD_BALKAN_WAR.121` with `news_event = THIRD_BALKAN_WAR.122` at lines 4023, 4107 and 4223.",
+  "shard": "shard_050",
+  "id": "C0386"
+ },
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 4057,
+  "category": "copy-paste",
+  "summary": "Event .116 option b sends the US event .116 to Turkey (self-loop) when Turkey is not in NATO; the intended Turkish response event .1171 is never fired.",
+  "evidence": "TUR = { NOT = { has_idea = nato_member } } ... TUR = { country_event = THIRD_BALKAN_WAR.116 } -- the NATO branch sends .119, and .1171 (same options as .119 plus sanctions) is defined but unreferenced.",
+  "suggested_fix": "Change to `TUR = { country_event = THIRD_BALKAN_WAR.1171 }`.",
+  "shard": "shard_050",
+  "id": "C0387"
+ },
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 4626,
+  "category": "scope",
+  "summary": "Event .130 option c transfers states to SYR and puppets it, but .130 is only fired when SYR does not exist, so the transfers and puppet are no-ops.",
+  "evidence": "line 2544: limit = { NOT = { country_exists = SYR } has_war_with = EGY } ... country_event = THIRD_BALKAN_WAR.130; option c: SYR = { transfer_state = 894 ... } puppet = SYR",
+  "suggested_fix": "Release SYR first, e.g. `EGY = { release = SYR }` before the SYR transfers (or release_puppet from TUR).",
+  "shard": "shard_050",
+  "id": "C0388"
+ },
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 5753,
+  "category": "copy-paste",
+  "summary": "Option .174.a sends news event .177 as a country_event to SOV; its sibling option sends SOV the country event .176, and the matching .175 (Imperialist_Advance) is never fired.",
+  "evidence": "174.a: SOV = { country_event = THIRD_BALKAN_WAR.177 }  174.b: SOV = { country_event = THIRD_BALKAN_WAR.176 } -- .177 is a news_event, .175 is an unused country_event identical to .176.",
+  "suggested_fix": "Change to `SOV = { country_event = THIRD_BALKAN_WAR.175 }`.",
+  "shard": "shard_050",
+  "id": "C0389"
+ },
+ {
+  "file": "events/Third_Balkan_War.txt",
+  "line": 6121,
+  "category": "copy-paste",
+  "summary": "News event .186 fires itself as a country_event on ISR; the intended Israeli defeat event .187 (Major_Defeat) is never fired.",
+  "evidence": "limit = { tag = ISR } hidden_effect = { country_event = THIRD_BALKAN_WAR.186 EGY = { country_event = THIRD_BALKAN_WAR.188 } }",
+  "suggested_fix": "Change to `country_event = THIRD_BALKAN_WAR.187`.",
+  "shard": "shard_050",
+  "id": "C0390"
+ },
+ {
+  "file": "events/Turkey_1950s.txt",
+  "line": 379,
+  "category": "copy-paste",
+  "summary": "The 1954 election event TUR_1950_ELECTIONS.3 completes the 1950 election focus instead of TUR_1954_General_Elections (both options).",
+  "evidence": "complete_national_focus = TUR_1950_General_Elections (lines 379 and 398); the event is date-fired for 1954 (IC_scripted_effects.txt:5459), and .6 for 1957 correctly uses TUR_1957_General_Elections.",
+  "suggested_fix": "Use `complete_national_focus = TUR_1954_General_Elections` at lines 379 and 398.",
+  "shard": "shard_050",
+  "id": "C0391"
+ },
+ {
+  "file": "events/Turkey_1950s.txt",
+  "line": 561,
+  "category": "copy-paste",
+  "summary": "DP-triumphs-1954 event removes the CHP-victory ideas only if the DP won in 1950, which is when those ideas are absent; should check the CHP victory focus.",
+  "evidence": "TUR_1950_ELECTIONS.5: limit = { has_completed_focus = TUR_Democratic_Party_Victory } hidden_effect = { remove_ideas = Divided_National_Assembly0 ... Kemalism ... autarky } -- those ideas are added by TUR_1950_ELECTIONS.1 (TUR_CHP_Victory).",
+  "suggested_fix": "Change the limit to `has_completed_focus = TUR_CHP_Victory`.",
+  "shard": "shard_050",
+  "id": "C0392"
+ },
+ {
+  "file": "events/Turkey_1950s.txt",
+  "line": 1268,
+  "category": "copy-paste",
+  "summary": "TUR_FOR.15 sends the event to PDG when GRE exists (and to PDG again if PDG exists), so non-communist Greece never receives it.",
+  "evidence": "if = { limit = { country_exists = GRE } PDG = { country_event = TUR_FOR.16 } }",
+  "suggested_fix": "Change line 1268 to `GRE = {`.",
+  "shard": "shard_050",
+  "id": "C0393"
+ },
+ {
+  "file": "events/Turkey_1950s.txt",
+  "line": 1388,
+  "category": "copy-paste",
+  "summary": "TUR_CYPRUS.3 sends THIRD_BALKAN_WAR.1 to GRE inside the `country_exists = PDG` branch, so communist Greece never receives it.",
+  "evidence": "if = { limit = { country_exists = PDG } GRE = { country_event = THIRD_BALKAN_WAR.1 } }",
+  "suggested_fix": "Change line 1388 to `PDG = {`.",
+  "shard": "shard_050",
+  "id": "C0394"
+ },
+ {
+  "file": "events/Turkey_new.txt",
+  "line": 109,
+  "category": "always-false",
+  "summary": "Option TUR_Elections.1.a requires flags TUR_lightened_secular_laws and TUR_electoral_reform that are never set anywhere, so the CHP-victory option can never be chosen.",
+  "evidence": "trigger = { AND = { has_country_flag = TUR_road_tax_abolished has_country_flag = TUR_fevzi_mourned has_country_flag = TUR_lightened_secular_laws has_country_flag = TUR_electoral_reform } } -- Phase 1: last two flags checked but never set.",
+  "suggested_fix": null,
+  "shard": "shard_050",
+  "id": "C0395"
+ }
+]

@@ -1,0 +1,177 @@
+# shard_045
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/MNC_Events.txt` lines 1-4733
+- `events/MTG_generic.txt` lines 1-156
+- `events/MacArthur_Dismissal.txt` lines 1-532
+- `events/Madagascar.txt` lines 1-245
+- `events/Malawi.txt` lines 1-151
+- `events/Malayan_Emergency.txt` lines 1-746
+- `events/Malaysia.txt` lines 1-1142
+- `events/Maldives.txt` lines 1-168
+- `events/Mauritius.txt` lines 1-180
+- `events/Mexico.txt` lines 1-627
+- `events/Mongolia50s.txt` lines 1-456
+- `events/Morocco.txt` lines 1-2401
+- `events/Mozambique.txt` lines 1-327
+- `events/NATO_Events.txt` lines 1-1279
+- `events/NATO_Intervention_Events.txt` lines 1-568
+- `events/NBO.txt` lines 1-379
+- `events/Nagaland_Unrest.txt` lines 1-85
+- `events/Namibia.txt` lines 1-106
+- `events/Nepal.txt` lines 1-713
+- `events/Nepal_Events.txt` lines 1-1007
+- `events/Netherlands.txt` lines 1-79
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `mtg_exile_government.2` (country_event) defined `events/MTG_generic.txt:26` — is_triggered_only
+- [Events defined but never fired] `mtg_exile_government.3` (country_event) defined `events/MTG_generic.txt:57` — is_triggered_only
+- [Events defined but never fired] `mtg_exile_leader_added.1` (unit_leader_event) defined `events/MTG_generic.txt:9` — is_triggered_only
+- [Events defined but never fired] `mtg_generic.1` (country_event) defined `events/MTG_generic.txt:142` — is_triggered_only
+- [Events defined but never fired] `MLA_OTL.5` (country_event) defined `events/Malayan_Emergency.txt:97` — is_triggered_only
+- [Events defined but never fired] `MLA_Victory.3` (country_event) defined `events/Malayan_Emergency.txt:150` — is_triggered_only
+- [Events defined but never fired] `malayan_emergency.1` (country_event) defined `events/Malayan_Emergency.txt:620` — is_triggered_only
+- [Events defined but never fired] `malayan_emergency.2` (country_event) defined `events/Malayan_Emergency.txt:652` — is_triggered_only
+- [Events defined but never fired] `malayan_emergency.3` (country_event) defined `events/Malayan_Emergency.txt:674` — is_triggered_only
+- [Events defined but never fired] `malayan_emergency.4` (country_event) defined `events/Malayan_Emergency.txt:706` — is_triggered_only
+- [Events defined but never fired] `malayan_emergency.5` (country_event) defined `events/Malayan_Emergency.txt:728` — is_triggered_only
+- [Events defined but never fired] `malayan_emergency.999` (country_event) defined `events/Malayan_Emergency.txt:3` — is_triggered_only
+- [Events defined but never fired] `USA_MAL.9` (news_event) defined `events/Malaysia.txt:1128` — is_triggered_only
+- [country flags set but never checked] `baling_agreement_accepted` set at `events/Malaysia.txt:760`
+- [country flags set but never checked] `baling_agreement_stalled` set at `events/Malaysia.txt:775`
+- [global flags set but never checked] `SIA_Intervention_in_Malaya` set at `events/Malaysia.txt:1100`
+- [Events defined but never fired] `MOR_CIVIL_WAR.20` (country_event) defined `events/Morocco.txt:522` — is_triggered_only
+- [Events defined but never fired] `MOR_successor.1` (news_event) defined `events/Morocco.txt:29` — is_triggered_only
+- [Events defined but never fired] `MOR_successor.2` (news_event) defined `events/Morocco.txt:45` — is_triggered_only
+- [Events defined but never fired] `MOR_successor.3` (news_event) defined `events/Morocco.txt:61` — is_triggered_only
+- [Events defined but never fired] `TANGIERS_PROTOCOL.2` (news_event) defined `events/Morocco.txt:695` — is_triggered_only
+- [Events defined but never fired] `ifni_war.101` (country_event) defined `events/Morocco.txt:1068` — is_triggered_only
+- [Events defined but never fired] `ifni_war.20` (country_event) defined `events/Morocco.txt:1081` — is_triggered_only
+- [Events defined but never fired] `ifni_war.21` (country_event) defined `events/Morocco.txt:1094` — is_triggered_only
+- [Events defined but never fired] `mor_ind.1` (country_event) defined `events/Morocco.txt:1203` — is_triggered_only
+- [Events defined but never fired] `mor_ind.2` (country_event) defined `events/Morocco.txt:1234` — is_triggered_only
+- [Events defined but never fired] `morocco.13` (news_event) defined `events/Morocco.txt:1850` — is_triggered_only
+- [Event ids without add_namespace] `ifni_war.101` at `events/Morocco.txt:1068` — namespace `ifni_war` never declared
+- [Event ids without add_namespace] `ifni_war.20` at `events/Morocco.txt:1081` — namespace `ifni_war` never declared
+- [Event ids without add_namespace] `ifni_war.21` at `events/Morocco.txt:1094` — namespace `ifni_war` never declared
+- [country flags set but never checked] `abdallahiii` set at `events/Morocco.txt:1466`
+- [country flags set but never checked] `bahnini_government` set at `events/Morocco.txt:1987`
+- [country flags set but never checked] `coalition_government` set at `events/Morocco.txt:1944`
+- [country flags set but never checked] `failure_shkirat` set at `events/Morocco.txt:2243`
+- [country flags set but never checked] `hassanii` set at `events/Morocco.txt:1419`
+- [country flags set but never checked] `hassanii_fourth_government` set at `events/Morocco.txt:1745`
+- [country flags set but never checked] `maghreb_league_member` set at `events/Morocco.txt:2270`
+- [country flags set but never checked] `mor_unity_gov_proposal` set at `events/Morocco.txt:1701`
+- [country flags set but never checked] `president_ali_yata_68` set at `events/Morocco.txt:2051`
+- [country flags set but never checked] `president_benbarka_68` set at `events/Morocco.txt:2101`
+- [country flags set but never checked] `president_elfassi` set at `events/Morocco.txt:1361`
+- [country flags set but never checked] `president_elfassi_68` set at `events/Morocco.txt:2157`
+- [country flags set but never checked] `refused_maghreb_league_membership` set at `events/Morocco.txt:2280`
+- [country flags set but never checked] `success_shkirat` set at `events/Morocco.txt:2193`
+- [country flags set but never checked] `unity_government` set at `events/Morocco.txt:1795`
+- [global flags set but never checked] `maghreb_league` set at `events/Morocco.txt:2259`
+- [global flags set but never checked] `morocco_civil_war` set at `common/national_focus/MOR_1950s.txt:1822`, `events/Morocco.txt:815`, `events/Morocco.txt:864` (cleared too)
+- [Events defined but never fired] `NATO_INTERVENTION.16` (country_event) defined `events/NATO_Intervention_Events.txt:201` — is_triggered_only
+- [Events defined but never fired] `NBO_Econ.3` (country_event) defined `events/NBO.txt:40` — is_triggered_only
+- [Events defined but never fired] `NBO_Econ.4` (country_event) defined `events/NBO.txt:55` — is_triggered_only
+- [country flags set but never checked] `NEP_1961_communist_chinese_resolution` set at `events/Nepal.txt:567`
+- [country flags set but never checked] `NEP_1961_communist_crushed_resolution` set at `events/Nepal.txt:611`
+- [country flags set but never checked] `NEP_1961_communist_neutral_resolution` set at `events/Nepal.txt:589`
+- [country flags set but never checked] `NEP_1961_democratic_resolution` set at `events/Nepal.txt:524`
+- [country flags set but never checked] `NEP_1961_nationalist_resolution` set at `events/Nepal.txt:545`
+- [country flags set but never checked] `NEP_1961_rana_resolution` set at `events/Nepal.txt:502`
+- [country flags set but never checked] `NEP_1961_royal_resolution` set at `events/Nepal.txt:480`
+- [Events defined but never fired] `Acharya.1` (country_event) defined `events/Nepal_Events.txt:755` — is_triggered_only
+- [Events defined but never fired] `Acharya.2` (country_event) defined `events/Nepal_Events.txt:780` — is_triggered_only
+- [Events defined but never fired] `Acharya.20` (news_event) defined `events/Nepal_Events.txt:535` — is_triggered_only
+- [Events defined but never fired] `Acharya.3` (news_event) defined `events/Nepal_Events.txt:524` — is_triggered_only
+- [Events defined but never fired] `Gorkha_Parshad_59.1` (country_event) defined `events/Nepal_Events.txt:675` — is_triggered_only
+- [Events defined but never fired] `NEP_IND.0` (country_event) defined `events/Nepal_Events.txt:695` — is_triggered_only
+- [Events defined but never fired] `NEP_IND.1` (country_event) defined `events/Nepal_Events.txt:718` — is_triggered_only
+- [Events defined but never fired] `NEP_IND.2` (news_event) defined `events/Nepal_Events.txt:491` — is_triggered_only
+- [Events defined but never fired] `NEP_Koirala.1` (country_event) defined `events/Nepal_Events.txt:986` — is_triggered_only
+- [Events defined but never fired] `NEP_POL.1` (country_event) defined `events/Nepal_Events.txt:731` — is_triggered_only
+- [Events defined but never fired] `NEP_POL_m.0` (country_event) defined `events/Nepal_Events.txt:115` — is_triggered_only
+- [Events defined but never fired] `NEP_POL_m.1` (country_event) defined `events/Nepal_Events.txt:133` — is_triggered_only
+- [Events defined but never fired] `NEP_POL_m.2` (country_event) defined `events/Nepal_Events.txt:152` — is_triggered_only
+- [Events defined but never fired] `NEP_POL_m.3` (country_event) defined `events/Nepal_Events.txt:173` — is_triggered_only
+- [Events defined but never fired] `NEP_POL_m.4` (country_event) defined `events/Nepal_Events.txt:192` — is_triggered_only
+- [Events defined but never fired] `NEP_POL_m.5` (country_event) defined `events/Nepal_Events.txt:211` — is_triggered_only
+- [Events defined but never fired] `NEP_POL_m.6` (country_event) defined `events/Nepal_Events.txt:231` — is_triggered_only
+- [Events defined but never fired] `NEP_POL_m.7` (country_event) defined `events/Nepal_Events.txt:255` — is_triggered_only
+- [Events defined but never fired] `NEP_Singh_E.1` (country_event) defined `events/Nepal_Events.txt:278` — is_triggered_only
+- [Events defined but never fired] `NEP_Singh_E.10` (country_event) defined `events/Nepal_Events.txt:302` — is_triggered_only
+- [Events defined but never fired] `NEP_Singh_E.2` (news_event) defined `events/Nepal_Events.txt:468` — is_triggered_only
+- [Events defined but never fired] `Nepal_United_Democratic_59.1` (country_event) defined `events/Nepal_Events.txt:569` — is_triggered_only
+- [Events defined but never fired] `Nepal_United_Democratic_59.3` (country_event) defined `events/Nepal_Events.txt:613` — is_triggered_only
+- [Events defined but never fired] `Nepali_Congress_59.1` (country_event) defined `events/Nepal_Events.txt:633` — is_triggered_only
+- [Events defined but never fired] `PM_SINGH.1` (country_event) defined `events/Nepal_Events.txt:327` — is_triggered_only
+- [Events defined but never fired] `PM_SINGH.2` (country_event) defined `events/Nepal_Events.txt:351` — is_triggered_only
+- [Events defined but never fired] `PM_SINGH.3` (country_event) defined `events/Nepal_Events.txt:375` — is_triggered_only
+- [Events defined but never fired] `PM_SINGH.4` (country_event) defined `events/Nepal_Events.txt:399` — is_triggered_only
+- [Events defined but never fired] `PM_SINGH.5` (country_event) defined `events/Nepal_Events.txt:422` — is_triggered_only
+- [Events defined but never fired] `PM_SINGH.6` (country_event) defined `events/Nepal_Events.txt:445` — is_triggered_only
+- [Events defined but never fired] `Raksadal_Revolt.1` (country_event) defined `events/Nepal_Events.txt:43` — is_triggered_only
+- [Events defined but never fired] `Raksadal_Revolt.2` (country_event) defined `events/Nepal_Events.txt:66` — is_triggered_only
+- [Events defined but never fired] `Raksadal_Revolt.3` (country_event) defined `events/Nepal_Events.txt:89` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.0` (country_event) defined `events/Nepal_Events.txt:804` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.1` (country_event) defined `events/Nepal_Events.txt:828` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.10` (country_event) defined `events/Nepal_Events.txt:951` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.2` (news_event) defined `events/Nepal_Events.txt:480` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.3` (news_event) defined `events/Nepal_Events.txt:502` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.5` (country_event) defined `events/Nepal_Events.txt:842` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.6` (country_event) defined `events/Nepal_Events.txt:904` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.7` (country_event) defined `events/Nepal_Events.txt:866` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.8` (country_event) defined `events/Nepal_Events.txt:890` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.9` (country_event) defined `events/Nepal_Events.txt:928` — is_triggered_only
+- [Events defined but never fired] `Rana_Revolution.90` (news_event) defined `events/Nepal_Events.txt:513` — is_triggered_only
+- [country flags set but never checked] `NEP_acharya_pm` set at `events/Nepal_Events.txt:773`
+- [country flags set but never checked] `NEP_advisory_council_abolished` set at `events/Nepal_Events.txt:944`
+- [country flags set but never checked] `NEP_authoritarian_shift` set at `events/Nepal_Events.txt:272`
+- [country flags set but never checked] `NEP_caretaker_state` set at `events/Nepal_Events.txt:415`
+- [country flags set but never checked] `NEP_constitution_drafted` set at `events/Nepal_Events.txt:438`
+- [country flags set but never checked] `NEP_constitution_ratified` set at `events/Nepal_Events.txt:462`
+- [country flags set but never checked] `NEP_death_of_parliamentary_politics` set at `events/Nepal_Events.txt:320`
+- [country flags set but never checked] `NEP_delhi_agreement_signed` set at `events/Nepal_Events.txt:882`
+- [country flags set but never checked] `NEP_government_collapsed` set at `events/Nepal_Events.txt:107`
+- [country flags set but never checked] `NEP_indian_alignment` set at `events/Nepal_Events.txt:711`
+- [country flags set but never checked] `NEP_king_forced_into_exile` set at `events/Nepal_Events.txt:820` (cleared too)
+- [country flags set but never checked] `NEP_koirala_pm` set at `events/Nepal_Events.txt:1001`
+- [country flags set but never checked] `NEP_nationalist_movement` set at `events/Nepal_Events.txt:798`
+- [country flags set but never checked] `NEP_political_repression` set at `events/Nepal_Events.txt:392` (cleared too)
+- [country flags set but never checked] `NEP_rana_led_transition` set at `events/Nepal_Events.txt:749`
+- [country flags set but never checked] `NEP_sat_salko_kranti` set at `events/Nepal_Events.txt:859`
+- [country flags set but never checked] `NEP_singh_early_pm` set at `events/Nepal_Events.txt:295`
+- [country flags set but never checked] `NEP_singh_pm` set at `events/Nepal_Events.txt:344`
+- [country flags set but never checked] `NEP_state_in_crisis` set at `events/Nepal_Events.txt:128`
+- [country flags set but never checked] `NEP_strongman_government` set at `events/Nepal_Events.txt:249`
+- [country flags set but never checked] `NEP_tribhuvan_restored` set at `events/Nepal_Events.txt:921`
+- [country flags set but never checked] `NEP_weakened_judiciary` set at `events/Nepal_Events.txt:368`
+- [Focus references to undefined focuses] `NEP_The_Raksadal_Revolt` (complete_national_focus) at `events/Nepal_Events.txt:40`
+- [Focus references to undefined focuses] `NEP_Bring_Back_Matrika_Prasad_Koirala` (complete_national_focus) at `events/Nepal_Events.txt:202`
+- [Focus references to undefined focuses] `NEP_Re_Instate_Singh` (complete_national_focus) at `events/Nepal_Events.txt:207`
+- [Focus references to undefined focuses] `NEP_Congress_Victory` (complete_national_focus) at `events/Nepal_Events.txt:555`
+- [Focus references to undefined focuses] `NEP_United_Democratic_Victory` (complete_national_focus) at `events/Nepal_Events.txt:560`
+- [Focus references to undefined focuses] `NEP_Gorkha_Parshad_Victory` (complete_national_focus) at `events/Nepal_Events.txt:565`
+- [Focus references to undefined focuses] `NEP_Appoint_Matrika_Prasad_Koirala_PM` (complete_national_focus) at `events/Nepal_Events.txt:967`
+- [Focus references to undefined focuses] `NEP_Appoint_Singh_Prime_Minister` (complete_national_focus) at `events/Nepal_Events.txt:982`
+- [Events defined but never fired] `hol.19` (country_event) defined `events/Netherlands.txt:59` — is_triggered_only
+- [Focus references to undefined focuses] `HOL_1952_general_election` (complete_national_focus) at `events/Netherlands.txt:17`
+- [Focus references to undefined focuses] `HOL_1952_dutch_general_election` (complete_national_focus) at `events/Netherlands.txt:18`
+- [Focus references to undefined focuses] `HOL_kvpled_coalition_victory` (complete_national_focus) at `events/Netherlands.txt:19`
+- [Focus references to undefined focuses] `HOL_1952_general_election` (complete_national_focus) at `events/Netherlands.txt:24`
+- [Focus references to undefined focuses] `HOL_pvdaled_coalition_victory` (complete_national_focus) at `events/Netherlands.txt:25`
+- [Focus references to undefined focuses] `HOL_1952_general_election` (complete_national_focus) at `events/Netherlands.txt:30`
+- [Focus references to undefined focuses] `HOL_cpnpvda_coalition` (complete_national_focus) at `events/Netherlands.txt:31`
+- [Focus references to undefined focuses] `HOL_1956_general_election` (complete_national_focus) at `events/Netherlands.txt:46`
+- [Focus references to undefined focuses] `HOL_1956_dutch_general_election` (complete_national_focus) at `events/Netherlands.txt:47`
+- [Focus references to undefined focuses] `HOL_1956_kvpled_coalition_victory` (complete_national_focus) at `events/Netherlands.txt:48`
+- [Focus references to undefined focuses] `HOL_1956_general_election` (complete_national_focus) at `events/Netherlands.txt:53`
+- [Focus references to undefined focuses] `HOL_1956_pvdaled_coalition_victory` (complete_national_focus) at `events/Netherlands.txt:54`
+- [Focus references to undefined focuses] `HOL_1959_general_election` (complete_national_focus) at `events/Netherlands.txt:69`
+- [Focus references to undefined focuses] `HOL_1959_dutch_general_election` (complete_national_focus) at `events/Netherlands.txt:70`
+- [Focus references to undefined focuses] `HOL_1959_kvpled_coalition_victory` (complete_national_focus) at `events/Netherlands.txt:71`
+- [Focus references to undefined focuses] `HOL_1959_general_election` (complete_national_focus) at `events/Netherlands.txt:76`
+- [Focus references to undefined focuses] `HOL_1959_pvdaled_coalition_victory` (complete_national_focus) at `events/Netherlands.txt:77`

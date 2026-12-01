@@ -1,0 +1,110 @@
+# shard_154
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/scripted_localisation/rename_keypress_localization.txt` lines 122498-131775
+- `common/scripted_localisation/subideology_scripted_localisation.txt` lines 1-1683
+- `common/scripted_localisation/zzz_fallout_mapmodes_scripted_localisation.txt` lines 1-141
+- `common/special_projects/project_tags/tags.txt` lines 1-18
+- `common/special_projects/projects/cwic_energy_special_projects.txt` lines 1-243
+- `common/special_projects/projects/cwic_military_special_projects.txt` lines 1-1033
+- `common/special_projects/projects/cwic_space_special_projects.txt` lines 1-7150
+- `common/special_projects/prototype_rewards/cwic_generic_military_prototype_rewards.txt` lines 1-209
+
+## Phase 1 findings touching these files
+
+- [country flags set but never checked] `cwic_sp_completed_sp_cwic_flying_submarine` set at `common/special_projects/projects/cwic_military_special_projects.txt:379`
+- [country flags set but never checked] `cwic_sp_completed_sp_cwic_mega_submarine` set at `common/special_projects/projects/cwic_military_special_projects.txt:956`
+- [country flags set but never checked] `cwic_sp_completed_sp_cwic_nuclear_battlecruiser` set at `common/special_projects/projects/cwic_military_special_projects.txt:1021`
+- [country flags set but never checked] `cwic_sp_completed_sp_cargo_orbital` set at `common/special_projects/projects/cwic_space_special_projects.txt:5470`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_jupiter_mission` set at `common/special_projects/projects/cwic_space_special_projects.txt:6625`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_jupiter_moon` set at `common/special_projects/projects/cwic_space_special_projects.txt:6697`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_lunar_capsule` set at `common/special_projects/projects/cwic_space_special_projects.txt:1412`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_mars_landing` set at `common/special_projects/projects/cwic_space_special_projects.txt:6771`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_multi_person_module` set at `common/special_projects/projects/cwic_space_special_projects.txt:1484`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_orbital_capsule` set at `common/special_projects/projects/cwic_space_special_projects.txt:456`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_outer_spacecraft` set at `common/special_projects/projects/cwic_space_special_projects.txt:6843`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_saturn_moon` set at `common/special_projects/projects/cwic_space_special_projects.txt:6915`
+- [country flags set but never checked] `cwic_sp_completed_sp_crew_suborbital_capsule` set at `common/special_projects/projects/cwic_space_special_projects.txt:528`
+- [country flags set but never checked] `cwic_sp_completed_sp_explorer_mars` set at `common/special_projects/projects/cwic_space_special_projects.txt:5543`
+- [country flags set but never checked] `cwic_sp_completed_sp_explorer_solar` set at `common/special_projects/projects/cwic_space_special_projects.txt:6320`
+- [country flags set but never checked] `cwic_sp_completed_sp_helicopter_mars` set at `common/special_projects/projects/cwic_space_special_projects.txt:6987`
+- [country flags set but never checked] `cwic_sp_completed_sp_lander_lunar` set at `common/special_projects/projects/cwic_space_special_projects.txt:1556`
+- [country flags set but never checked] `cwic_sp_completed_sp_lander_planetary` set at `common/special_projects/projects/cwic_space_special_projects.txt:2653`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_fra_ariane1` set at `common/special_projects/projects/cwic_space_special_projects.txt:4062`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_fra_ariane5` set at `common/special_projects/projects/cwic_space_special_projects.txt:4844`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_fra_diamant` set at `common/special_projects/projects/cwic_space_special_projects.txt:1334`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_fra_vega` set at `common/special_projects/projects/cwic_space_special_projects.txt:6176`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_jap_h2a` set at `common/special_projects/projects/cwic_space_special_projects.txt:5767`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_jap_lambda` set at `common/special_projects/projects/cwic_space_special_projects.txt:3018`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_jap_mu3` set at `common/special_projects/projects/cwic_space_special_projects.txt:3103`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_jap_mu5` set at `common/special_projects/projects/cwic_space_special_projects.txt:5073`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_jap_nippon1` set at `common/special_projects/projects/cwic_space_special_projects.txt:748`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_jap_nippon2` set at `common/special_projects/projects/cwic_space_special_projects.txt:3188`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_prc_lm1` set at `common/special_projects/projects/cwic_space_special_projects.txt:3269`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_prc_lm2` set at `common/special_projects/projects/cwic_space_special_projects.txt:3812`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_prc_lm2f` set at `common/special_projects/projects/cwic_space_special_projects.txt:5238`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_prc_lm5` set at `common/special_projects/projects/cwic_space_special_projects.txt:6547`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_sov_n1` set at `common/special_projects/projects/cwic_space_special_projects.txt:1920`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_sov_proton` set at `common/special_projects/projects/cwic_space_special_projects.txt:2000`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_sov_r7` set at `common/special_projects/projects/cwic_space_special_projects.txt:136`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_sov_soyuz` set at `common/special_projects/projects/cwic_space_special_projects.txt:2080`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_sov_tsyklon` set at `common/special_projects/projects/cwic_space_special_projects.txt:2165`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_sov_ur700` set at `common/special_projects/projects/cwic_space_special_projects.txt:3354`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_sov_vostok` set at `common/special_projects/projects/cwic_space_special_projects.txt:833`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_athena` set at `common/special_projects/projects/cwic_space_special_projects.txt:5318`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_atlas_agena` set at `common/special_projects/projects/cwic_space_special_projects.txt:918`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_atlas_iii` set at `common/special_projects/projects/cwic_space_special_projects.txt:5853`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_atlas_v` set at `common/special_projects/projects/cwic_space_special_projects.txt:5933`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_delta` set at `common/special_projects/projects/cwic_space_special_projects.txt:1003`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_delta_iv` set at `common/special_projects/projects/cwic_space_special_projects.txt:6014`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_jupiter` set at `common/special_projects/projects/cwic_space_special_projects.txt:217`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_redstone` set at `common/special_projects/projects/cwic_space_special_projects.txt:1088`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_saturn_ib` set at `common/special_projects/projects/cwic_space_special_projects.txt:2325`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_saturn_v` set at `common/special_projects/projects/cwic_space_special_projects.txt:2410`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_scout` set at `common/special_projects/projects/cwic_space_special_projects.txt:1173`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_titan_ii` set at `common/special_projects/projects/cwic_space_special_projects.txt:2495`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_titan_iii` set at `common/special_projects/projects/cwic_space_special_projects.txt:3439`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_titan_iv` set at `common/special_projects/projects/cwic_space_special_projects.txt:4764`
+- [country flags set but never checked] `cwic_sp_completed_sp_lv_usa_vanguard` set at `common/special_projects/projects/cwic_space_special_projects.txt:298`
+- [country flags set but never checked] `cwic_sp_completed_sp_mining_space` set at `common/special_projects/projects/cwic_space_special_projects.txt:6393`
+- [country flags set but never checked] `cwic_sp_completed_sp_observer_exoplanet` set at `common/special_projects/projects/cwic_space_special_projects.txt:6248`
+- [country flags set but never checked] `cwic_sp_completed_sp_orbiter_fra_hermes` set at `common/special_projects/projects/cwic_space_special_projects.txt:4612`
+- [country flags set but never checked] `cwic_sp_completed_sp_orbiter_jap_hope` set at `common/special_projects/projects/cwic_space_special_projects.txt:5158`
+- [country flags set but never checked] `cwic_sp_completed_sp_orbiter_sov_buran` set at `common/special_projects/projects/cwic_space_special_projects.txt:4452`
+- [country flags set but never checked] `cwic_sp_completed_sp_orbiter_usa_shuttle` set at `common/special_projects/projects/cwic_space_special_projects.txt:4220`
+- [country flags set but never checked] `cwic_sp_completed_sp_outpost_lunar` set at `common/special_projects/projects/cwic_space_special_projects.txt:6466`
+- [country flags set but never checked] `cwic_sp_completed_sp_outpost_mars` set at `common/special_projects/projects/cwic_space_special_projects.txt:7061`
+- [country flags set but never checked] `cwic_sp_completed_sp_outpost_venus` set at `common/special_projects/projects/cwic_space_special_projects.txt:7134`
+- [country flags set but never checked] `cwic_sp_completed_sp_payload_advanced_satellite` set at `common/special_projects/projects/cwic_space_special_projects.txt:2725`
+- [country flags set but never checked] `cwic_sp_completed_sp_payload_early_satellite` set at `common/special_projects/projects/cwic_space_special_projects.txt:60`
+- [country flags set but never checked] `cwic_sp_completed_sp_payload_improved_satellite` set at `common/special_projects/projects/cwic_space_special_projects.txt:600`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_asteroid` set at `common/special_projects/projects/cwic_space_special_projects.txt:4921`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_comet` set at `common/special_projects/projects/cwic_space_special_projects.txt:5615`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_interplanetary` set at `common/special_projects/projects/cwic_space_special_projects.txt:2798`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_jupiter` set at `common/special_projects/projects/cwic_space_special_projects.txt:3516`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_lunar_flyby` set at `common/special_projects/projects/cwic_space_special_projects.txt:672`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_lunar_orbiter` set at `common/special_projects/projects/cwic_space_special_projects.txt:1628`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_mars_flyby` set at `common/special_projects/projects/cwic_space_special_projects.txt:1700`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_mars_orbiter` set at `common/special_projects/projects/cwic_space_special_projects.txt:2870`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_outer_solar_system` set at `common/special_projects/projects/cwic_space_special_projects.txt:3588`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_pluto` set at `common/special_projects/projects/cwic_space_special_projects.txt:6096`
+- [country flags set but never checked] `cwic_sp_completed_sp_probe_venus` set at `common/special_projects/projects/cwic_space_special_projects.txt:1772`
+- [country flags set but never checked] `cwic_sp_completed_sp_rover_planetary` set at `common/special_projects/projects/cwic_space_special_projects.txt:5687`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_generic_srb2` set at `common/special_projects/projects/cwic_space_special_projects.txt:1840`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_generic_srb4` set at `common/special_projects/projects/cwic_space_special_projects.txt:3660`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_generic_srb6` set at `common/special_projects/projects/cwic_space_special_projects.txt:4292`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_generic_srb8` set at `common/special_projects/projects/cwic_space_special_projects.txt:4993`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_prc_lm3` set at `common/special_projects/projects/cwic_space_special_projects.txt:4372`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_sov_blok_d` set at `common/special_projects/projects/cwic_space_special_projects.txt:2245`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_sov_blok_dm2` set at `common/special_projects/projects/cwic_space_special_projects.txt:3902`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_usa_able` set at `common/special_projects/projects/cwic_space_special_projects.txt:383`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_usa_centaur_c` set at `common/special_projects/projects/cwic_space_special_projects.txt:2580`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_usa_centaur_d` set at `common/special_projects/projects/cwic_space_special_projects.txt:3982`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_usa_centaur_g` set at `common/special_projects/projects/cwic_space_special_projects.txt:5398`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_usa_delta_k` set at `common/special_projects/projects/cwic_space_special_projects.txt:4532`
+- [country flags set but never checked] `cwic_sp_completed_sp_stage_usa_star37` set at `common/special_projects/projects/cwic_space_special_projects.txt:1258`
+- [country flags set but never checked] `cwic_sp_completed_sp_station_modular_expansion` set at `common/special_projects/projects/cwic_space_special_projects.txt:4139`
+- [country flags set but never checked] `cwic_sp_completed_sp_station_orbital_lab` set at `common/special_projects/projects/cwic_space_special_projects.txt:2942`
+- [country flags set but never checked] `cwic_sp_completed_sp_telescope_orbital` set at `common/special_projects/projects/cwic_space_special_projects.txt:3732`
+- [country flags set but never checked] `cwic_sp_completed_sp_telescope_space` set at `common/special_projects/projects/cwic_space_special_projects.txt:4684`

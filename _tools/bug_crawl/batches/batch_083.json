@@ -1,0 +1,142 @@
+[
+ {
+  "file": "events/KOR_Bad_End_Events.txt",
+  "line": 65,
+  "category": "dead-end",
+  "summary": "Samoan_Proposal.4 fires news_event Samoan_Proposal.7, which is not defined anywhere in the mod.",
+  "evidence": "news_event = Samoan_Proposal.7 -- grep finds no 'id = Samoan_Proposal.7' in events/.",
+  "suggested_fix": "Remove the line or point it at the intended existing news event (likely Samoan_Proposal.10, which is already queued in immediate).",
+  "shard": "shard_044",
+  "id": "C0314"
+ },
+ {
+  "file": "events/KOR_Election_Events.txt",
+  "line": 403,
+  "category": "always-false",
+  "summary": "KOR_election.1979 date window uses '>' twice, so the intended one-month window is open-ended instead.",
+  "evidence": "date > 1979.12.6 / date > 1980.1.6 -- every sibling election uses 'date > X' then 'date < X+1 month'; here the second bound is '>' so the event only becomes valid after 1980.1.6 and never closes.",
+  "suggested_fix": "Change line 403 to 'date < 1980.1.6'.",
+  "shard": "shard_044",
+  "id": "C0312"
+ },
+ {
+  "file": "events/KOR_Election_Events.txt",
+  "line": 549,
+  "category": "typo",
+  "summary": "KOR_election_97prepare.1 fires 'kor_election_97prepare.2' (lowercase namespace) but the declared namespace is 'KOR_election_97prepare'; event .2 is also defined with the lowercase id.",
+  "evidence": "add_namespace = KOR_election_97prepare (line 2); id = kor_election_97prepare.2 (line 571) and news_event id = kor_election_97prepare.2 (549/557/565). The lowercase namespace is never declared (Phase 1 also flags it).",
+  "suggested_fix": "Rename id at line 571 and the three references (549, 557, 565) to KOR_election_97prepare.2.",
+  "shard": "shard_044",
+  "id": "C0313"
+ },
+ {
+  "file": "events/KPA_Focus_Events.txt",
+  "line": 64,
+  "category": "other",
+  "summary": "Korean_UN.1 is a world news event whose only option is restricted to USA or its faction members, leaving every other recipient with no valid option.",
+  "evidence": "show_major = { CWIC_news_world = yes }; the single option has trigger = { or = { TAG = USA is_in_faction_with = USA } }.",
+  "suggested_fix": "Add a second option with the inverse trigger (or no trigger) for non-US-aligned recipients.",
+  "shard": "shard_044",
+  "id": "C0316"
+ },
+ {
+  "file": "events/Kenya.txt",
+  "line": 788,
+  "category": "copy-paste",
+  "summary": "Kenyan event kenya.32 creates a faction named 'South Africa-Rhodesia Defensive Pact' with ZIM, POR and SAF, apparently copied from a Rhodesia/South Africa event.",
+  "evidence": "create_faction_from_template = { ... name = \"South Africa-Rhodesia Defensive Pact\" } then adds ZIM.id, POR.id, SAF.id, with KEN as the leader (trigger tag = KEN).",
+  "suggested_fix": null,
+  "shard": "shard_044",
+  "id": "C0319"
+ },
+ {
+  "file": "events/Kenya.txt",
+  "line": 875,
+  "category": "copy-paste",
+  "summary": "In kenya.33 NGR's non-aggression pact targets itself instead of KEN.",
+  "evidence": "NGR = { give_guarantee = KEN diplomatic_relation = { country = NGR relation = non_aggression_pact } } -- every sibling block uses country = KEN when scoped to the partner.",
+  "suggested_fix": "Change 'country = NGR' to 'country = KEN' at line 875.",
+  "shard": "shard_044",
+  "id": "C0317"
+ },
+ {
+  "file": "events/Kenya.txt",
+  "line": 946,
+  "category": "copy-paste",
+  "summary": "VOL is told to guarantee itself in kenya.33.",
+  "evidence": "VOL = { give_guarantee = VOL } -- other members guarantee each partner but not themselves; KEN is missing from VOL's list instead.",
+  "suggested_fix": "Change to 'VOL = { give_guarantee = KEN }' or remove the line.",
+  "shard": "shard_044",
+  "id": "C0318"
+ },
+ {
+  "file": "events/Kenya.txt",
+  "line": 1302,
+  "category": "other",
+  "summary": "kenya.39 option b sets the capital to state 547 and then starts a civil war whose rebel state list includes 547.",
+  "evidence": "set_capital = { state = 547 } ... start_civil_war = { ideology = conservative capital = 966 states = { 966 1061 547 } }",
+  "suggested_fix": "Remove 547 from the rebel states list.",
+  "shard": "shard_044",
+  "id": "C0320"
+ },
+ {
+  "file": "events/Korean_War.txt",
+  "line": 1139,
+  "category": "copy-paste",
+  "summary": "UN-initiative armistice path: korea.22 (North Korean response) sends KOR the China-path response korea.19 instead of the UN-path response korea.23, leaving korea.23 unreachable.",
+  "evidence": "korea.21 (UN initiative) -> KPA korea.22 -> KOR = { country_event = { days = 1 id = korea.19 } }; korea.19 is the 'China - South Korean response' (comment line 1036) while korea.23 is the 'UN - South Korean response' and is never fired (Phase 1).",
+  "suggested_fix": "Change korea.22 to fire korea.23 if the UN path is meant to use its own response; otherwise delete korea.23.",
+  "shard": "shard_044",
+  "id": "C0315"
+ },
+ {
+  "file": "events/Later_Stalin_Events.txt",
+  "line": 51,
+  "category": "always-false",
+  "summary": "every_owned_state limit requires the state to be a core of KAZ, TAJ, UZB, KYR and TMS all at once, so it never matches and the population transfer never happens.",
+  "evidence": "limit = { is_core_of = KAZ is_core_of = TAJ is_core_of = UZB is_core_of = KYR is_core_of = TMS check_variable = {...} } -- implicit AND.",
+  "suggested_fix": "Wrap the five is_core_of checks in OR = { }.",
+  "shard": "shard_044",
+  "id": "C0321"
+ },
+ {
+  "file": "events/Lebanon_1950s_Events.txt",
+  "line": 138,
+  "category": "copy-paste",
+  "summary": "Lebanon_Elect.2 option b (Edde wins) creates Fouad Chehab as country leader, copied from option a.",
+  "evidence": "option b completes LEB_President_Edde and sets Social_Liberalism, but its hidden_effect contains create_country_leader = { name = \"Fouad Chehab\" ... ideology = independent }.",
+  "suggested_fix": "Replace it with the Raymond Edde leader, or remove it.",
+  "shard": "shard_044",
+  "id": "C0323"
+ },
+ {
+  "file": "events/Lebanon_Crisis.txt",
+  "line": 122,
+  "category": "scope",
+  "summary": "In Lebanon_Crisis.2 option c (UAR branch), the SSNP cleanup runs in ROOT (USA) scope, so it clears USA's variable and flags instead of Lebanon's/Egypt's.",
+  "evidence": "hidden_effect = { clear_variable = ssnp_insurgency clr_country_flag = ssnp_insurgency 553 = {...} set_country_flag = ssnp_crushed } sits directly in the USA event option; the sibling branch (line 145) wraps the same code in LEB = { }.",
+  "suggested_fix": "Wrap the hidden_effect contents in EGY = { } (LEB has just been annexed) or LEB = { } before the annex.",
+  "shard": "shard_044",
+  "id": "C0322"
+ },
+ {
+  "file": "events/Liberian_Events.txt",
+  "line": 46,
+  "category": "scope",
+  "summary": "NPF/IPF (and later LPC/ECO) are created as dynamic countries with cosmetic tags, but later events scope to the real tags NPF/IPF/ULM/LPC, which never exist, so those war declarations, OOB loads and state transfers do nothing.",
+  "evidence": "create_dynamic_country = { original_tag = LIB set_cosmetic_tag = NPF ... } (46), set_cosmetic_tag = IPF (74), set_cosmetic_tag = LPC (224); later NPF = { declare_war_on = { target = IPF } } (155), ULM = { transfer_state = 1965 } (161), NPF = { load_oob = NPF_1992 } (203), NPF = { declare_war_on = { target = LPC } } (248). NPF/IPF/ULM/LPC are separate real tags in 00_countries.txt. ECOMOG already uses save_global_event_target_as as a workaround (line 118).",
+  "suggested_fix": "Save each dynamic country as a global event target (as done for LIB_ecomog) and reference event_target:<name> instead of the bare tags.",
+  "shard": "shard_044",
+  "id": "C0324"
+ },
+ {
+  "file": "events/Liberian_Events.txt",
+  "line": 121,
+  "category": "copy-paste",
+  "summary": "ECOMOG dynamic country is given ruling_party = nationalist but 100% neutrality popularity and a neutrality party name.",
+  "evidence": "set_politics = { ruling_party = nationalist } / set_popularities = { neutrality = 100 } / set_party_name = { ideology = neutrality name = \"ECOWAS\" }",
+  "suggested_fix": "Change ruling_party to neutrality.",
+  "shard": "shard_044",
+  "id": "C0325"
+ }
+]

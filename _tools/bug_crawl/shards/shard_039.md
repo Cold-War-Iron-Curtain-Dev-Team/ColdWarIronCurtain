@@ -1,0 +1,188 @@
+# shard_039
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/Congo.txt` lines 1-2590
+- `events/Congo_60s.txt` lines 1-467
+- `events/Congress_Voting.txt` lines 1-185
+- `events/ConquestAndNukes.txt` lines 1-468
+- `events/Contra_Insurgency.txt` lines 1-129
+- `events/Credit_Rating.txt` lines 1-31
+- `events/Crusader_Insurgency.txt` lines 1-182
+- `events/Cuba.txt` lines 1-1562
+- `events/CubanMissileCrisis.txt` lines 1-929
+- `events/Cultural_Events.txt` lines 1-178
+- `events/Cyprus.txt` lines 1-822
+- `events/Czechoslovakia.txt.txt` lines 1-545
+- `events/Czechoslovakia_1950s.txt` lines 1-250
+- `events/DDR_Niekisch_events.txt` lines 1-459
+- `events/DMC_Insurgency.txt` lines 1-167
+- `events/DOM_Democratic.txt` lines 1-1207
+- `events/Decisions_Events.txt` lines 1-439
+- `events/Denmark.txt` lines 1-631
+- `events/Djibouti.txt` lines 1-126
+- `events/Dominican_Republic_1950s.txt` lines 1-733
+- `events/Dutch_New_Guinea.txt` lines 1-32
+- `events/ENG.txt` lines 1-1077
+- `events/ETR.txt` lines 1-268
+- `events/ETR_border_conflict.txt` lines 1-27
+- `events/EU.txt` lines 1-163
+- `events/EastGerman_1960s.txt` lines 1-813
+- `events/EastGermany.txt` lines 1-1656
+- `events/East_Turkestan.txt` lines 1-335
+- `events/Economic_Penalties.txt` lines 1-107
+- `events/Ecuador.txt` lines 1-1009
+- `events/Egypt.txt` lines 1-914
+
+## Phase 1 findings touching these files
+
+- [global flags set but never checked] `mobutu_civil_war` set at `events/Congo.txt:1094`
+- [global flags set but never checked] `mobutu_coup` set at `events/Congo.txt:1015`
+- [Events defined but never fired] `lumumba_deposed.2` (country_event) defined `events/Congo_60s.txt:191` — is_triggered_only
+- [Events defined but never fired] `congress.1` (country_event) defined `events/Congress_Voting.txt:2` — is_triggered_only
+- [Events defined but never fired] `congress.2` (country_event) defined `events/Congress_Voting.txt:30` — is_triggered_only
+- [Events defined but never fired] `congress.3` (country_event) defined `events/Congress_Voting.txt:50` — is_triggered_only
+- [Events defined but never fired] `congress.4` (country_event) defined `events/Congress_Voting.txt:78` — is_triggered_only
+- [Events defined but never fired] `congress.5` (country_event) defined `events/Congress_Voting.txt:102` — is_triggered_only
+- [Events defined but never fired] `congress.6` (country_event) defined `events/Congress_Voting.txt:123` — is_triggered_only
+- [Events defined but never fired] `congress.7` (country_event) defined `events/Congress_Voting.txt:142` — is_triggered_only
+- [Events defined but never fired] `congress.8` (country_event) defined `events/Congress_Voting.txt:162` — is_triggered_only
+- [Events defined but never fired] `conquest.1` (news_event) defined `events/ConquestAndNukes.txt:4` — is_triggered_only
+- [global flags set but never checked] `conquest_helsinki_ussr` set at `events/ConquestAndNukes.txt:16`
+- [state flags set but never checked] `crusader_target` set at `events/Crusader_Insurgency.txt:15`, `history/states/163-Osijek.txt:8` (cleared too)
+- [state flags set but never checked] `insurg_lvl1` set at `events/America_1970s.txt:155`, `events/Crusader_Insurgency.txt:16`, `events/Crusader_Insurgency.txt:40` (+9 more) (cleared too)
+- [state flags set but never checked] `ssnp_target` set at `events/Crusader_Insurgency.txt:39`, `history/states/553-Mount Lebanon.txt:12` (cleared too)
+- [Events fired but undefined] `cuba.3003` fired at `events/Cuba.txt:702`
+- [Events defined but never fired] `CubaRepression.1` (country_event) defined `events/Cuba.txt:848` — is_triggered_only
+- [Events defined but never fired] `CubaRepression.2` (country_event) defined `events/Cuba.txt:968` — is_triggered_only
+- [Events defined but never fired] `cuba.10` (country_event) defined `events/Cuba.txt:209` — is_triggered_only
+- [Events defined but never fired] `cuba.11` (country_event) defined `events/Cuba.txt:232` — is_triggered_only
+- [Events defined but never fired] `cuba.13` (country_event) defined `events/Cuba.txt:281` — is_triggered_only
+- [Events defined but never fired] `cuba.14` (country_event) defined `events/Cuba.txt:301` — is_triggered_only
+- [Events defined but never fired] `cuba.15` (country_event) defined `events/Cuba.txt:324` — is_triggered_only
+- [Events defined but never fired] `cuba.16` (country_event) defined `events/Cuba.txt:345` — is_triggered_only
+- [Events defined but never fired] `cuba.17` (country_event) defined `events/Cuba.txt:375` — is_triggered_only
+- [Events defined but never fired] `cuba.18` (country_event) defined `events/Cuba.txt:391` — is_triggered_only
+- [Events defined but never fired] `cuba.19` (country_event) defined `events/Cuba.txt:408` — is_triggered_only
+- [Events defined but never fired] `cuba.2` (country_event) defined `events/Cuba.txt:16` — is_triggered_only
+- [Events defined but never fired] `cuba.20` (country_event) defined `events/Cuba.txt:427` — is_triggered_only
+- [Events defined but never fired] `cuba.21` (country_event) defined `events/Cuba.txt:444` — is_triggered_only
+- [Events defined but never fired] `cuba.22` (country_event) defined `events/Cuba.txt:464` — is_triggered_only
+- [Events defined but never fired] `cuba.23` (country_event) defined `events/Cuba.txt:496` — is_triggered_only
+- [Events defined but never fired] `cuba.24` (country_event) defined `events/Cuba.txt:516` — is_triggered_only
+- [Events defined but never fired] `cuba.3000` (country_event) defined `events/Cuba.txt:650` — is_triggered_only
+- [Events defined but never fired] `cuba.3004` (news_event) defined `events/Cuba.txt:705` — is_triggered_only
+- [Events defined but never fired] `cuba.3006` (news_event) defined `events/Cuba.txt:751` — is_triggered_only
+- [Events defined but never fired] `cuba.4` (country_event) defined `events/Cuba.txt:64` — is_triggered_only
+- [Events defined but never fired] `cuba.5` (country_event) defined `events/Cuba.txt:89` — is_triggered_only
+- [Events defined but never fired] `cuba.6` (country_event) defined `events/Cuba.txt:112` — is_triggered_only
+- [Events defined but never fired] `cuba.7` (country_event) defined `events/Cuba.txt:132` — is_triggered_only
+- [Events defined but never fired] `cuba.8` (country_event) defined `events/Cuba.txt:152` — is_triggered_only
+- [Events defined but never fired] `cuba.9` (country_event) defined `events/Cuba.txt:181` — is_triggered_only
+- [country flags checked but never set] `CUB_agaramonte` checked at `events/Cuba.txt:553`
+- [country flags checked but never set] `CUB_helia` checked at `events/Cuba.txt:578`
+- [state flags set but never checked] `batista_loyalist_hideout` set at `events/Cuba.txt:1516` (cleared too)
+- [state flags set but never checked] `insurg_lvl2` set at `events/Bamileke_War.txt:26`, `events/Cuba.txt:1100`, `events/Cuba.txt:1111` (+10 more) (cleared too)
+- [Events fired but undefined] `NATO.21` fired at `events/CubanMissileCrisis.txt:370`
+- [country flags set but never checked] `SOV_Cuba_Fail` set at `events/CubanMissileCrisis.txt:746`
+- [country flags set but never checked] `USA_Cuba_Fail` set at `events/CubanMissileCrisis.txt:803`
+- [Events defined but never fired] `phi_events.2` (news_event) defined `events/Cultural_Events.txt:18` — is_triggered_only
+- [Events defined but never fired] `phi_events.3` (news_event) defined `events/Cultural_Events.txt:33` — is_triggered_only
+- [Events defined but never fired] `CYP_noninvolvement.1` (country_event) defined `events/Cyprus.txt:739` — is_triggered_only
+- [Events defined but never fired] `CYP_noninvolvement.2` (country_event) defined `events/Cyprus.txt:780` — is_triggered_only
+- [global flags set but never checked] `cyp_keepingout` set at `events/Cyprus.txt:750`
+- [state flags set but never checked] `eoka_target` set at `events/Cyprus.txt:478`, `events/Cyprus.txt:490` (cleared too)
+- [state flags set but never checked] `tmt_target` set at `events/Cyprus.txt:479` (cleared too)
+- [Events defined but never fired] `swfs.1` (country_event) defined `events/Czechoslovakia.txt.txt:4` — is_triggered_only
+- [Events defined but never fired] `swfs.6` (country_event) defined `events/Czechoslovakia.txt.txt:31` — is_triggered_only
+- [country flags set but never checked] `prague_spring_liberalization_enabled` set at `events/Czechoslovakia.txt.txt:392`
+- [country flags set but never checked] `DDR_1956_ackermann_path` set at `events/DDR_Niekisch_events.txt:343`
+- [country flags set but never checked] `DDR_1956_steinhoff_path` set at `events/DDR_Niekisch_events.txt:312`
+- [country flags set but never checked] `DDR_1956_unrest_contained` set at `events/DDR_Niekisch_events.txt:289`
+- [country flags set but never checked] `DDR_Niekisch_SED_reconstruction_begun` set at `events/DDR_Niekisch_events.txt:62`
+- [country flags set but never checked] `DDR_Niekisch_german_renewal_commissariat_established` set at `events/DDR_Niekisch_events.txt:163`
+- [country flags set but never checked] `DDR_Niekisch_government_established` set at `events/DDR_Niekisch_events.txt:35`
+- [country flags set but never checked] `DDR_Niekisch_national_left_outreach` set at `events/DDR_Niekisch_events.txt:89`
+- [country flags set but never checked] `DDR_Niekisch_otto_strasser_joins` set at `events/DDR_Niekisch_events.txt:111`
+- [country flags set but never checked] `DDR_Niekisch_weimar_legacy_confronted` set at `events/DDR_Niekisch_events.txt:138`
+- [country flags set but never checked] `DDR_Otto_Strasser_Joined` set at `events/DDR_Niekisch_events.txt:120`
+- [Events defined but never fired] `DOM_Insurgency.1` (country_event) defined `events/DMC_Insurgency.txt:109` — is_triggered_only
+- [state flags set but never checked] `pro_bosch_target` set at `events/DMC_Insurgency.txt:137`
+- [Events defined but never fired] `DOM_El_Jefe.1` (country_event) defined `events/DOM_Democratic.txt:205` — is_triggered_only
+- [country flags set but never checked] `dqp_wins` set at `events/DOM_Democratic.txt:1132`
+- [country flags set but never checked] `drp_wins` set at `events/DOM_Democratic.txt:790`, `events/DOM_Democratic.txt:889`, `events/DOM_Democratic.txt:971` (+3 more)
+- [country flags set but never checked] `mdi_wins` set at `events/DOM_Democratic.txt:1080`
+- [country flags set but never checked] `ncu_wins` set at `events/DOM_Democratic.txt:913`
+- [country flags set but never checked] `rfp_wins` set at `events/DOM_Democratic.txt:947`, `events/DOM_Democratic.txt:1025`, `events/DOM_Democratic.txt:1107` (+1 more)
+- [Focus references to undefined focuses] `DOM_60s_Elect_Franscisco_Gomez_1966` (complete_national_focus) at `events/DOM_Democratic.txt:986`
+- [Focus references to undefined focuses] `DOM_60s_Jaoquin_Balaguer_1968` (complete_national_focus) at `events/DOM_Democratic.txt:1041`
+- [Focus references to undefined focuses] `DOM_60s_Jaoquin_Balaguer_1970` (complete_national_focus) at `events/DOM_Democratic.txt:1123`
+- [Idea references to undefined ideas] `Sugar_Quota_Loss` (add_ideas) at `events/DOM_Democratic.txt:735`
+- [Events defined but never fired] `decisions.1` (country_event) defined `events/Decisions_Events.txt:4` — is_triggered_only
+- [Events defined but never fired] `decisions.2` (country_event) defined `events/Decisions_Events.txt:223` — is_triggered_only
+- [Events defined but never fired] `DOM_Cuba.29` (country_event) defined `events/Dominican_Republic_1950s.txt:374` — is_triggered_only
+- [Events defined but never fired] `ENG_event.1` (country_event) defined `events/ENG.txt:19` — is_triggered_only
+- [Events defined but never fired] `ENG_event.19` (country_event) defined `events/ENG.txt:391` — is_triggered_only
+- [Events defined but never fired] `ENG_event.20` (country_event) defined `events/ENG.txt:404` — is_triggered_only
+- [Events defined but never fired] `ENG_event.21` (country_event) defined `events/ENG.txt:422` — is_triggered_only
+- [Events defined but never fired] `ENG_event.22` (country_event) defined `events/ENG.txt:440` — is_triggered_only
+- [Events defined but never fired] `ENG_event.23` (country_event) defined `events/ENG.txt:458` — is_triggered_only
+- [Events defined but never fired] `ENG_event.24` (country_event) defined `events/ENG.txt:471` — is_triggered_only
+- [Events defined but never fired] `ENG_event.25` (country_event) defined `events/ENG.txt:563` — is_triggered_only
+- [Events defined but never fired] `ENG_event.28` (news_event) defined `events/ENG.txt:698` — is_triggered_only
+- [Events defined but never fired] `ENG_event.29` (news_event) defined `events/ENG.txt:711` — is_triggered_only
+- [Events defined but never fired] `ENG_event.3` (country_event) defined `events/ENG.txt:43` — is_triggered_only
+- [Events defined but never fired] `ENG_event.31` (country_event) defined `events/ENG.txt:807` — is_triggered_only
+- [Events defined but never fired] `ENG_event.32` (country_event) defined `events/ENG.txt:883` — is_triggered_only
+- [Events defined but never fired] `WhitehallFederation.1` (news_event) defined `events/ENG.txt:60` — is_triggered_only
+- [Events defined but never fired] `WhitehallFederation.2` (news_event) defined `events/ENG.txt:79` — is_triggered_only
+- [country flags set but never checked] `UKasw` set at `events/ENG.txt:454`
+- [country flags set but never checked] `UKchoseglobal` set at `events/ENG.txt:414`
+- [country flags set but never checked] `UKchoseregional` set at `events/ENG.txt:418`
+- [country flags set but never checked] `UKchosetsr` set at `events/ENG.txt:432`
+- [country flags set but never checked] `UKcva` set at `events/ENG.txt:450`
+- [country flags set but never checked] `UKvulcansinterdiction` set at `events/ENG.txt:436`
+- [global flags set but never checked] `central_african_federation_enabled` set at `events/ENG.txt:91`
+- [global flags set but never checked] `east_african_federation_enabled` set at `events/ENG.txt:72`
+- [Events defined but never fired] `ETR.8` (country_event) defined `events/ETR.txt:167` — is_triggered_only
+- [Events defined but never fired] `ETR.9` (country_event) defined `events/ETR.txt:179` — is_triggered_only
+- [Events defined but never fired] `etr_border_conflict.1` (country_event) defined `events/ETR_border_conflict.txt:4` — is_triggered_only
+- [Events defined but never fired] `etr_border_conflict.2` (country_event) defined `events/ETR_border_conflict.txt:16` — is_triggered_only
+- [Events defined but never fired] `EU.0` (country_event) defined `events/EU.txt:4` — is_triggered_only
+- [Events defined but never fired] `EU.1` (country_event) defined `events/EU.txt:103` — is_triggered_only
+- [Events defined but never fired] `EU.4` (news_event) defined `events/EU.txt:47` — is_triggered_only
+- [Events fired but undefined] `wgr.10` fired at `events/EastGermany.txt:964`
+- [Events fired but undefined] `wgr.11` fired at `events/EastGermany.txt:1005`
+- [Events defined but never fired] `DDR_prussa_unify.1` (country_event) defined `events/EastGermany.txt:1311` — is_triggered_only
+- [Events defined but never fired] `DDR_unify.2` (news_event) defined `events/EastGermany.txt:1340` — is_triggered_only
+- [Events defined but never fired] `Honecker.100` (news_event) defined `events/EastGermany.txt:1112` — is_triggered_only
+- [Events defined but never fired] `NDP.1` (news_event) defined `events/EastGermany.txt:1237` — is_triggered_only
+- [Events defined but never fired] `NDP.3` (country_event) defined `events/EastGermany.txt:1267` — is_triggered_only
+- [Events defined but never fired] `Prussia.10` (country_event) defined `events/EastGermany.txt:1381` — is_triggered_only
+- [Events defined but never fired] `Prussia_Spring.3` (news_event) defined `events/EastGermany.txt:1207` — is_triggered_only
+- [Events defined but never fired] `Prussia_Spring.4` (news_event) defined `events/EastGermany.txt:1222` — is_triggered_only
+- [Events defined but never fired] `Prussia_Spring.5` (news_event) defined `events/EastGermany.txt:1176` — is_triggered_only
+- [Events defined but never fired] `Prussia_Spring.6` (news_event) defined `events/EastGermany.txt:1192` — is_triggered_only
+- [Events defined but never fired] `Prussia_cul.1` (news_event) defined `events/EastGermany.txt:1137` — is_triggered_only
+- [Events defined but never fired] `Prussia_cul.2` (news_event) defined `events/EastGermany.txt:1150` — is_triggered_only
+- [Events defined but never fired] `Prussia_cul.5` (news_event) defined `events/EastGermany.txt:1163` — is_triggered_only
+- [Events defined but never fired] `SOV_GDR_Relations.1` (country_event) defined `events/EastGermany.txt:73` — is_triggered_only
+- [Events defined but never fired] `Storfreimachung.0` (country_event) defined `events/EastGermany.txt:110` — is_triggered_only
+- [Events defined but never fired] `ddr.0` (country_event) defined `events/EastGermany.txt:24` — is_triggered_only
+- [Events defined but never fired] `ddr.1` (country_event) defined `events/EastGermany.txt:169` — is_triggered_only
+- [Events defined but never fired] `ddr.100` (country_event) defined `events/EastGermany.txt:1421` — is_triggered_only
+- [Events defined but never fired] `ddr.12` (country_event) defined `events/EastGermany.txt:483` — is_triggered_only
+- [Events defined but never fired] `ddr.16` (country_event) defined `events/EastGermany.txt:642` — is_triggered_only
+- [Events defined but never fired] `ddr.17` (country_event) defined `events/EastGermany.txt:660` — is_triggered_only
+- [Events defined but never fired] `ddr.20` (country_event) defined `events/EastGermany.txt:781` — is_triggered_only
+- [Events defined but never fired] `ddr.34` (country_event) defined `events/EastGermany.txt:818` — is_triggered_only
+- [Events defined but never fired] `ddr.36` (country_event) defined `events/EastGermany.txt:874` — is_triggered_only
+- [Events defined but never fired] `ddr.41` (country_event) defined `events/EastGermany.txt:989` — is_triggered_only
+- [Events defined but never fired] `ddr.44` (country_event) defined `events/EastGermany.txt:1043` — is_triggered_only
+- [Events defined but never fired] `ddr.45` (news_event) defined `events/EastGermany.txt:1075` — is_triggered_only
+- [Events defined but never fired] `ddr.900` (country_event) defined `events/EastGermany.txt:152` — is_triggered_only
+- [Events defined but never fired] `ETR.100` (country_event) defined `events/East_Turkestan.txt:3` — is_triggered_only
+- [global flags set but never checked] `ETR_UNITED_FRONT` set at `events/East_Turkestan.txt:67`
+- [Events defined but never fired] `Yemani_Coup.1` (country_event) defined `events/Egypt.txt:339` — is_triggered_only
+- [Events defined but never fired] `egypte.1` (country_event) defined `events/Egypt.txt:442` — is_triggered_only
+- [Events defined but never fired] `egypte.14` (news_event) defined `events/Egypt.txt:886` — is_triggered_only
