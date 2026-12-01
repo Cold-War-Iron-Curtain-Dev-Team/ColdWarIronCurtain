@@ -2469,8 +2469,8 @@
 
 ## common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt
 
-- [ ] `common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt:813` (dead-end) Card decisions 18, 66 and 67 have no effect branch in gdr_card_state_pseudo_decision_effect, so picking them does nothing.
-- [ ] `common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt:4505` (copy-paste) increase/decrease_faction_influence_WESTERN_KPD match faction id 26, but Western KPD is id 6, so both effects never do anything.  
+- [ ] `common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt:813` (dead-end) Card decisions 18, 66 and 67 have no effect branch in gdr_card_state_pseudo_decision_effect, so picking them does nothing. **Deferred:** Options 18, 66 and 67 are listed for Agriculture and Industrial Policy but have no effect branches. Existing sibling outcomes differ sharply and do not specify the missing choices’ values or mechanics.
+- [x] `common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt:4505` (copy-paste) increase/decrease_faction_influence_WESTERN_KPD match faction id 26, but Western KPD is id 6, so both effects never do anything. **Fixed:** Used Western KPD’s faction identifier 6 for both influence effects.  
   Fix: `Change 26 to 6 at lines 4505 and 4815.`
 
 ## common/scripted_effects/CWIC_MNC_Effects.txt
