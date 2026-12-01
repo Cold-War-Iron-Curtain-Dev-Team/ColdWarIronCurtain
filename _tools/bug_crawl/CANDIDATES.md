@@ -2152,7 +2152,7 @@
 
 ## common/national_focus/USA_Rockefeller_1976.txt
 
-- [ ] `common/national_focus/USA_Rockefeller_1976.txt:117` (other) Expand Infrastructure Funding adds an undefined timed idea (WIP-gated focus).
+- [ ] `common/national_focus/USA_Rockefeller_1976.txt:117` (other) Expand Infrastructure Funding adds an undefined timed idea (WIP-gated focus). **Deferred:** The WIP focus’s expanded infrastructure funds timed idea has no definition or matching existing reward.
 
 ## common/national_focus/USA_Shriver_1984_Second_Term.txt
 
