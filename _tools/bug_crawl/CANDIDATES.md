@@ -138,13 +138,13 @@
 
 ## common/decisions/ECSC.txt
 
-- [ ] `common/decisions/ECSC.txt:221` (copy-paste) FRA gets country flag EPC_Formed while the other five members get EPC_formed, and IC_FRA scripted loc checks EPC_formed.  
+- [x] `common/decisions/ECSC.txt:221` (copy-paste) FRA gets country flag EPC_Formed while the other five members get EPC_formed, and IC_FRA scripted loc checks EPC_formed. **Fixed:** Set the same EPC membership flag for France as for the other members and French scripted localization.  
   Fix: `set_country_flag = EPC_formed at line 221.`
-- [ ] `common/decisions/ECSC.txt:490` (always-false) ECSC miners decisions check global flag ECSC_formed which is never set; the vote sets ECSC_Formed_Global.  
+- [x] `common/decisions/ECSC.txt:490` (always-false) ECSC miners decisions check global flag ECSC_formed which is never set; the vote sets ECSC_Formed_Global. **Fixed:** Show the two miners decisions after the ECSC formation vote sets ECSC_Formed_Global.  
   Fix: `has_global_flag = ECSC_Formed_Global at lines 490 and 517.`
-- [ ] `common/decisions/ECSC.txt:878` (other) eu_political_power_stored and eu_military_training are never reset after their three-year missions, so once a threshold is reached every later rerolled mission auto-succeeds.  
+- [x] `common/decisions/ECSC.txt:878` (other) eu_political_power_stored and eu_military_training are never reset after their three-year missions, so once a threshold is reached every later rerolled mission auto-succeeds. **Fixed:** Reset the French political contribution and military exercise counters after their respective missions resolve and before the next mission is activated.  
   Fix: `In each timeout_effect add FRA = { set_variable = { eu_political_power_stored = 0 } } / set_variable = { eu_military_training = 0 }.`
-- [ ] `common/decisions/ECSC.txt:937` (copy-paste) ECSC_Launch_Military_Excercise is gated on eu_political_power_stored < 2500 (copied from Contribute_Political_Power) instead of the military training counter.  
+- [x] `common/decisions/ECSC.txt:937` (copy-paste) ECSC_Launch_Military_Excercise is gated on eu_political_power_stored < 2500 (copied from Contribute_Political_Power) instead of the military training counter. **Fixed:** Gate the military exercise decision on the military training target of six exercises.  
   Fix: `Replace with check_variable = { FRA.eu_military_training < 6 } (or remove).`
 
 ## common/decisions/ENG.txt
