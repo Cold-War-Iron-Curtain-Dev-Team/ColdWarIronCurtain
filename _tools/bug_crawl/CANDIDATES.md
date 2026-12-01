@@ -3265,7 +3265,7 @@
 
 ## events/First_Iraqi_Kurdish_War.txt
 
-- [ ] `events/First_Iraqi_Kurdish_War.txt:392` (copy-paste) The Rawanduz_Campaign.1 border war uses Indochina_War.4 for attacker on_cancel and for all defender callbacks, which looks copied from the Indochina border war.
+- [x] `events/First_Iraqi_Kurdish_War.txt:392` (copy-paste) The Rawanduz_Campaign.1 border war uses Indochina_War.4 for attacker on_cancel and for all defender callbacks, which looks copied from the Indochina border war. **Fixed:** Remove the unrelated Indochina callbacks while retaining the authored Rawanduz win and loss notifications.
 
 ## events/France.txt
 
