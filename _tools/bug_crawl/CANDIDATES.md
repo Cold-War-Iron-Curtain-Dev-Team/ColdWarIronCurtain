@@ -3426,9 +3426,9 @@
 
 ## events/KOR_Election_Events.txt
 
-- [ ] `events/KOR_Election_Events.txt:403` (always-false) KOR_election.1979 date window uses '>' twice, so the intended one-month window is open-ended instead.  
+- [x] `events/KOR_Election_Events.txt:403` (always-false) KOR_election.1979 date window uses '>' twice, so the intended one-month window is open-ended instead. **Fixed:** End the 1979 South Korean election window on the intended January deadline.  
   Fix: `Change line 403 to 'date < 1980.1.6'.`
-- [ ] `events/KOR_Election_Events.txt:549` (typo) KOR_election_97prepare.1 fires 'kor_election_97prepare.2' (lowercase namespace) but the declared namespace is 'KOR_election_97prepare'; event .2 is also defined with the lowercase id.  
+- [x] `events/KOR_Election_Events.txt:549` (typo) KOR_election_97prepare.1 fires 'kor_election_97prepare.2' (lowercase namespace) but the declared namespace is 'KOR_election_97prepare'; event .2 is also defined with the lowercase id. **Fixed:** Use the declared Korean election namespace in the event definition and all three calls.  
   Fix: `Rename id at line 571 and the three references (549, 557, 565) to KOR_election_97prepare.2.`
 
 ## events/KPA_Focus_Events.txt
