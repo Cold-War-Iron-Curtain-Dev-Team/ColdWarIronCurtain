@@ -1818,7 +1818,7 @@
 
 ## common/national_focus/SOV_Mid_Foriegn_Policy.txt
 
-- [ ] `common/national_focus/SOV_Mid_Foriegn_Policy.txt:83` (copy-paste) Fund Mengistu's Regime gives its rewards to Somalia (SOM) instead of Ethiopia (ETH); it was copied from the Somalia focus above it.  
+- [x] `common/national_focus/SOV_Mid_Foriegn_Policy.txt:83` (copy-paste) Fund Mengistu's Regime gives its rewards to Somalia (SOM) instead of Ethiopia (ETH); it was copied from the Somalia focus above it. **Fixed:** Fund Mengistu’s government in Ethiopia, including the capital building slots.  
   Fix: `Line 83: `SOM = {` -> `ETH = {`.`
 
 ## common/national_focus/SOV_Stalin_Lives.txt
