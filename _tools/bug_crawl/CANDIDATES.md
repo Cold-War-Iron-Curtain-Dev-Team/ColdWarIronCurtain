@@ -1680,21 +1680,21 @@
 
 ## common/national_focus/PRC_70s.txt
 
-- [ ] `common/national_focus/PRC_70s.txt:396` (var-unset) cpc_bar_e is set from LinBiao_influence while the variable being incremented is Linbiao_influence (different case), so the bar reads an unset variable.  
+- [x] `common/national_focus/PRC_70s.txt:396` (var-unset) cpc_bar_e is set from LinBiao_influence while the variable being incremented is Linbiao_influence (different case), so the bar reads an unset variable. **Fixed:** Reads the persistent Lin Biao influence variable consistently in the focus and shared event updates.  
   Fix: `Use one spelling, e.g. set_variable = { cpc_bar_e = Linbiao_influence }.`
-- [ ] `common/national_focus/PRC_70s.txt:2093` (copy-paste) construction_of_sanmenxia_dam builds its 5-level renewable powerplant in state 620 (Hubei, the Gezhouba state) instead of 607 (North Henan) where its other effect goes.  
+- [x] `common/national_focus/PRC_70s.txt:2093` (copy-paste) construction_of_sanmenxia_dam builds its 5-level renewable powerplant in state 620 (Hubei, the Gezhouba state) instead of 607 (North Henan) where its other effect goes. **Fixed:** Builds the Sanmenxia generation capacity in North Henan alongside the dam's other construction.  
   Fix: `Change 620 to 607 on line 2093.`
-- [ ] `common/national_focus/PRC_70s.txt:2117` (typo) add_resource uses state = random_owned_state, which is not a valid state id, so the rubber is not added.  
+- [x] `common/national_focus/PRC_70s.txt:2117` (typo) add_resource uses state = random_owned_state, which is not a valid state id, so the rubber is not added. **Fixed:** Adds both rubber deposits through valid owned-state scopes.  
   Fix: `Wrap in random_owned_state = { add_resource = { type = rubber amount = 15 } }.`
-- [ ] `common/national_focus/PRC_70s.txt:2613` (scope) support_the_afghan_maoist calls release_autonomy on AFG when AFG is a Soviet puppet, but ROOT (PRC) is not AFG's overlord, so it does nothing.  
+- [x] `common/national_focus/PRC_70s.txt:2613` (scope) support_the_afghan_maoist calls release_autonomy on AFG when AFG is a Soviet puppet, but ROOT (PRC) is not AFG's overlord, so it does nothing. **Fixed:** Changes the Afghan subject's autonomy through the Soviet overlord scope.  
   Fix: `Run it as SOV = { release_autonomy = { target = AFG ... } } or use AFG = { set_autonomy ... } from SOV scope.`
-- [ ] `common/national_focus/PRC_70s.txt:2650` (always-true) send_advisors_to_the_republic_of_afghanistan available blocks only if AFG is both a SOV puppet and at war with SOV, which cannot happen, so it is always true.  
+- [x] `common/national_focus/PRC_70s.txt:2650` (always-true) send_advisors_to_the_republic_of_afghanistan available blocks only if AFG is both a SOV puppet and at war with SOV, which cannot happen, so it is always true. **Fixed:** The advisory mission requires an existing Afghanistan that is neither a Soviet subject nor at war with the USSR.  
   Fix: `null`
-- [ ] `common/national_focus/PRC_70s.txt:3090` (copy-paste) import_power_station_equipment builds a fossil powerplant in state 88 (Rzeszowskie, Poland) twice, inside random_owned_state.  
+- [x] `common/national_focus/PRC_70s.txt:3090` (copy-paste) import_power_station_equipment builds a fossil powerplant in state 88 (Rzeszowskie, Poland) twice, inside random_owned_state. **Fixed:** Removes the two copied Polish construction effects and keeps the domestic power stations.  
   Fix: `Remove the 88 = {...} lines or replace with a Chinese state id.`
-- [ ] `common/national_focus/PRC_70s.txt:4169` (scope) prc_70s_national_symposium_on_steel_industry uses random_state with no limit, so factories can be built in any state in the world.  
+- [x] `common/national_focus/PRC_70s.txt:4169` (scope) prc_70s_national_symposium_on_steel_industry uses random_state with no limit, so factories can be built in any state in the world. **Fixed:** The steel symposium builds only in owned and controlled Chinese territory.  
   Fix: `Use random_owned_controlled_state.`
-- [ ] `common/national_focus/PRC_70s.txt:4316` (copy-paste) prc_70s_rual_economic_mangement_reform_rejected and _adopted have their effects swapped relative to the industry pair: 'rejected' shows revolutionary_gain_influence_tt but lowers pie_popularity_2 by 6.  
+- [x] `common/national_focus/PRC_70s.txt:4316` (copy-paste) prc_70s_rual_economic_mangement_reform_rejected and _adopted have their effects swapped relative to the industry pair: 'rejected' shows revolutionary_gain_influence_tt but lowers pie_popularity_2 by 6. **Fixed:** Matches both rural policy outcomes and faction tooltips to their equivalent industrial policy choices.  
   Fix: `Swap the add_to_variable values between the two rural reform focuses (and use revolutionary_lose_influence_tt on adopted).`
 
 ## common/national_focus/PRC_SOV_50s.txt
