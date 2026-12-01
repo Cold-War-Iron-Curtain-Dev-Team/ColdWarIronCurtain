@@ -3813,7 +3813,7 @@
 
 ## events/USA_South_China_Sea.txt
 
-- [ ] `events/USA_South_China_Sea.txt:59` (cancel-out) USA_Spratley.3 grants the USA military access and then sets docking rights to inactive, which revokes them instead of granting them.  
+- [x] `events/USA_South_China_Sea.txt:59` (cancel-out) USA_Spratley.3 grants the USA military access and then sets docking rights to inactive, which revokes them instead of granting them. **Fixed:** Grant US docking rights alongside military access on acceptance.  
   Fix: `active = yes`
 
 ## events/USA_watergate_nixon.txt
