@@ -1332,10 +1332,10 @@
 
 ## common/national_focus/INO_Military_50s.txt
 
-- [ ] `common/national_focus/INO_Military_50s.txt:939` (dead-end) INO_Military_Demobilize_the_Army requires flag INO_October_Coup_Fails, which is never set, making it and INO_Territorial_Armies / INO_Appoint_Nasution unreachable.
-- [ ] `common/national_focus/INO_Military_50s.txt:945` (typo) decrease_military_policy scripted effect wrapped in add_to_variable is never executed.  
+- [x] `common/national_focus/INO_Military_50s.txt:939` (dead-end) INO_Military_Demobilize_the_Army requires flag INO_October_Coup_Fails, which is never set, making it and INO_Territorial_Armies / INO_Appoint_Nasution unreachable. **Fixed:** Demobilization follows completion of the scripted October Coup resolution rather than an unused flag.
+- [x] `common/national_focus/INO_Military_50s.txt:945` (typo) decrease_military_policy scripted effect wrapped in add_to_variable is never executed. **Fixed:** Calls the military spending decrease and displays its tooltip as separate effects.  
   Fix: `Replace with `decrease_military_policy = yes`.`
-- [ ] `common/national_focus/INO_Military_50s.txt:987` (copy-paste) INO_Bambang_Soegeng block is duplicated in Territorial_Armies, giving him the bonus twice (likely meant a different officer).
+- [x] `common/national_focus/INO_Military_50s.txt:987` (copy-paste) INO_Bambang_Soegeng block is duplicated in Territorial_Armies, giving him the bonus twice (likely meant a different officer). **Fixed:** Removes the duplicate officer reward so Bambang receives the intended experience and skills once.
 
 ## common/national_focus/INO_Natsir_50s.txt
 
