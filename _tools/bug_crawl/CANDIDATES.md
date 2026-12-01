@@ -3636,7 +3636,7 @@
 
 ## events/SOV_Khrushchev_Events.txt
 
-- [ ] `events/SOV_Khrushchev_Events.txt:295` (cancel-out) SOV_KHR.5.a adds +0.05 and then -0.05 to the same variable, liberalism, so the net effect is zero.
+- [x] `events/SOV_Khrushchev_Events.txt:295` (cancel-out) SOV_KHR.5.a adds +0.05 and then -0.05 to the same variable, liberalism, so the net effect is zero. **Fixed:** Make Khrushchev’s liberalism gain and Stalinism loss affect their respective variables, matching the existing tooltips.
 
 ## events/SOV_Ustinov_events.txt
 
