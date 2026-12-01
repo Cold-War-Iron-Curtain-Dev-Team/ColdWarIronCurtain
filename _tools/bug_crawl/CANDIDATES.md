@@ -1856,9 +1856,9 @@
 
 ## common/national_focus/SWE_50s.txt
 
-- [ ] `common/national_focus/SWE_50s.txt:724` (other) add_ideas = nordic_union (also has_idea/add_ideas at 1397/1400) references an idea that is not defined anywhere in the mod, so the reward silently does nothing.  
+- [x] `common/national_focus/SWE_50s.txt:724` (other) add_ideas = nordic_union (also has_idea/add_ideas at 1397/1400) references an idea that is not defined anywhere in the mod, so the reward silently does nothing. **Already fixed:** The shared nordic_union spirit is defined by the Nordic path fix under candidate 239, so Sweden’s existing reward and follow-up checks now resolve.  
   Fix: `Define nordic_union in common/ideas or point to the existing intended idea.`
-- [ ] `common/national_focus/SWE_50s.txt:920` (copy-paste) SWE_Subsidize_Vocational_Schools adds more_escuelas, but its prerequisite chain (Combat_Communist_Influence <- Increase_Child_Care_Funding, line 801) already granted that same idea, so the reward is a no-op.
+- [ ] `common/national_focus/SWE_50s.txt:920` (copy-paste) SWE_Subsidize_Vocational_Schools adds more_escuelas, but its prerequisite chain (Combat_Communist_Influence <- Increase_Child_Care_Funding, line 801) already granted that same idea, so the reward is a no-op. **Deferred:** The childcare and vocational paths grant the same education spirit. No upgraded vocational spirit or alternative reward is defined.
 
 ## common/national_focus/SWK_RAJ_50s.txt
 
