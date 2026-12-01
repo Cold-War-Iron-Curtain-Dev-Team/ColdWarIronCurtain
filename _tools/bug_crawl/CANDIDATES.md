@@ -617,7 +617,7 @@
 
 ## common/ideas/Tibet.txt
 
-- [ ] `common/ideas/Tibet.txt:187` (other) research_speed_factor = -10 (-1000%) in Chinese_Opposiiton_and_Threatened_Existence and TIB_Illiterate_Population (line 242); almost certainly meant -0.10, effectively halts research.  
+- [x] `common/ideas/Tibet.txt:187` (other) research_speed_factor = -10 (-1000%) in Chinese_Opposiiton_and_Threatened_Existence and TIB_Illiterate_Population (line 242); almost certainly meant -0.10, effectively halts research. **Fixed:** Set both Tibetan research penalties to −10%.  
   Fix: `research_speed_factor = -0.10`
 
 ## common/ideas/Various_Scripted_GUI_Hidden_Ideas.txt
