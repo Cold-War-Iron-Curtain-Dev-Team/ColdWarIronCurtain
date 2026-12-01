@@ -2305,22 +2305,22 @@
 
 ## common/national_focus/YUG_50sR.txt
 
-- [ ] `common/national_focus/YUG_50sR.txt:46` (always-false) The whole Cominformist-plot branch (9 focuses) is gated on country flag YUG_localisation_focus_informbiro_intsecinfo, which is only a loc key and is never set anywhere, so these focuses can never be taken.
-- [ ] `common/national_focus/YUG_50sR.txt:380` (copy-paste) 'Everyone opinion' blocks apply the yug_macedonian_opinion change twice (8th entry duplicates the 5th), double-counting Macedonia; same copy-pasted block recurs many times.  
+- [x] `common/national_focus/YUG_50sR.txt:46` (always-false) The whole Cominformist-plot branch (9 focuses) is gated on country flag YUG_localisation_focus_informbiro_intsecinfo, which is only a loc key and is never set anywhere, so these focuses can never be taken. **Fixed:** Removed nine checks for a localisation key used as an unset flag. The existing prerequisite and mutual-exclusion chain controls the Cominformist route.
+- [x] `common/national_focus/YUG_50sR.txt:380` (copy-paste) 'Everyone opinion' blocks apply the yug_macedonian_opinion change twice (8th entry duplicates the 5th), double-counting Macedonia; same copy-pasted block recurs many times. **Fixed:** Removed duplicate Macedonian opinion updates and clamps from the all-republics focus rewards.  
   Fix: `Delete the second yug_macedonian_opinion add/subtract + clamp pair in each block.`
-- [ ] `common/national_focus/YUG_50sR.txt:1062` (copy-paste) YUG_a_greco_yugoslavian_union (annexes PDG) checks Albania's influence array instead of PDG's.  
+- [x] `common/national_focus/YUG_50sR.txt:1062` (copy-paste) YUG_a_greco_yugoslavian_union (annexes PDG) checks Albania's influence array instead of PDG's. **Fixed:** Changed the Greco-Yugoslavian union influence threshold to read the Greek partisan government’s country arrays.  
   Fix: `Replace ALB with PDG on lines 1062-1063.`
-- [ ] `common/national_focus/YUG_50sR.txt:1150` (scope) In YUG_a_message_from_soviets, the every_country (SOV puppets) loop sets ROOT.trade_embargo_check^YUG, i.e. on Yugoslavia itself, so the puppets' embargo on YUG is never lifted.  
+- [x] `common/national_focus/YUG_50sR.txt:1150` (scope) In YUG_a_message_from_soviets, the every_country (SOV puppets) loop sets ROOT.trade_embargo_check^YUG, i.e. on Yugoslavia itself, so the puppets' embargo on YUG is never lifted. **Fixed:** Cleared the Yugoslav trade embargo entry on each Soviet puppet in the loop.  
   Fix: `Use THIS.trade_embargo_check^YUG = 0 (or drop the ROOT. prefix).`
-- [ ] `common/national_focus/YUG_50sR.txt:1334` (copy-paste) YUG_unite_the_albanians_under_one_banner bypass checks whether BUL exists instead of ALB (copied from YUG_the_real_yugoslavia).  
+- [x] `common/national_focus/YUG_50sR.txt:1334` (copy-paste) YUG_unite_the_albanians_under_one_banner bypass checks whether BUL exists instead of ALB (copied from YUG_the_real_yugoslavia). **Fixed:** Used Albania’s existence in the Albania unification bypass.  
   Fix: `NOT = { country_exists = ALB }`
-- [ ] `common/national_focus/YUG_50sR.txt:1494` (typo) YUG_subsidize_drought-striken_soes uses a malformed value '-' for Macedonian opinion (twice), so the change is broken/ignored instead of +5 like the other nations.  
+- [x] `common/national_focus/YUG_50sR.txt:1494` (typo) YUG_subsidize_drought-striken_soes uses a malformed value '-' for Macedonian opinion (twice), so the change is broken/ignored instead of +5 like the other nations. **Fixed:** Gave Macedonia the same five-point drought relief opinion increase as the other republics.  
   Fix: `Change the first to add_to_variable = { yug_macedonian_opinion = 5 } and delete the duplicate at 1506.`
-- [ ] `common/national_focus/YUG_50sR.txt:2580` (copy-paste) YUG_found_universities_of_novisad_and_skopje adds to Serbian opinion but clamps Macedonian opinion, leaving yug_serbian_opinion unclamped.  
+- [x] `common/national_focus/YUG_50sR.txt:2580` (copy-paste) YUG_found_universities_of_novisad_and_skopje adds to Serbian opinion but clamps Macedonian opinion, leaving yug_serbian_opinion unclamped. **Fixed:** Clamped Serbian opinion after the university focus increased it.  
   Fix: `var = yug_serbian_opinion on line 2580.`
-- [ ] `common/national_focus/YUG_50sR.txt:3127` (typo) YUG_establish_pharmaceutical_soes clamps misspelled variable yugslovene_opinion, so yug_slovene_opinion is never clamped.  
+- [x] `common/national_focus/YUG_50sR.txt:3127` (typo) YUG_establish_pharmaceutical_soes clamps misspelled variable yugslovene_opinion, so yug_slovene_opinion is never clamped. **Fixed:** Corrected the Slovene opinion variable used by the pharmaceutical focus clamp.  
   Fix: `var = yug_slovene_opinion`
-- [ ] `common/national_focus/YUG_50sR.txt:5182` (copy-paste) YUG_take_care_of_party_nepotism adds timed idea political_crackdown but writes the timer variables for american_loans, corrupting that idea's timer and leaving political_crackdown untracked.  
+- [x] `common/national_focus/YUG_50sR.txt:5182` (copy-paste) YUG_take_care_of_party_nepotism adds timed idea political_crackdown but writes the timer variables for american_loans, corrupting that idea's timer and leaving political_crackdown untracked. **Fixed:** Recorded Political Crackdown’s duration and start date under its own idea token.  
   Fix: `Use @token:political_crackdown on lines 5182-5183.`
 
 ## common/national_focus/YUG_60s.txt
