@@ -2599,7 +2599,7 @@
 
 ## common/scripted_effects/INO_scripted_effects.txt
 
-- [ ] `common/scripted_effects/INO_scripted_effects.txt:1207` (var-unset) INO_Armed_Forces_Change sets persistent vars with set_variable_to_random but then divides temp vars of the same name, so the /10 never applies and the persistent *_TNI_Temp vars linger.  
+- [x] `common/scripted_effects/INO_scripted_effects.txt:1207` (var-unset) INO_Armed_Forces_Change sets persistent vars with set_variable_to_random but then divides temp vars of the same name, so the /10 never applies and the persistent *_TNI_Temp vars linger. **Fixed:** Generated four temporary TNI opinion rolls so their existing temporary divisions update the same variables.  
   Fix: `Use set_temp_variable_to_random for the four *_TNI_Temp variables (lines 1207-1222).`
 
 ## common/scripted_effects/IncomeGenerator.txt
