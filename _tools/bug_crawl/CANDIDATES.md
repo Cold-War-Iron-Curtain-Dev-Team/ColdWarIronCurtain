@@ -2702,11 +2702,11 @@
 
 ## common/scripted_effects/PRC_scripted_effects.txt
 
-- [ ] `common/scripted_effects/PRC_scripted_effects.txt:37` (copy-paste) PRC_Lose_CCW removes CHI_Inflation_small2 twice and never removes CHI_Inflation_small4.  
+- [x] `common/scripted_effects/PRC_scripted_effects.txt:37` (copy-paste) PRC_Lose_CCW removes CHI_Inflation_small2 twice and never removes CHI_Inflation_small4. **Fixed:** Removed the fourth Chinese inflation idea when the PRC loses the civil war.  
   Fix: `Change the second remove_ideas = CHI_Inflation_small2 (line 37) to CHI_Inflation_small4.`
-- [ ] `common/scripted_effects/PRC_scripted_effects.txt:296` (always-true) NOT = { tag = GRE tag = TUR tag = YUG } is a NAND and is always true, so the white peace hits every enemy, including the three tags it is meant to exclude.  
+- [x] `common/scripted_effects/PRC_scripted_effects.txt:296` (always-true) NOT = { tag = GRE tag = TUR tag = YUG } is a NAND and is always true, so the white peace hits every enemy, including the three tags it is meant to exclude. **Refuted:** Hearts of Iron IV’s NOT already excludes any matching GRE, TUR or YUG tag. Multiple children have NOR semantics.  
   Fix: `NOT = { OR = { tag = GRE tag = TUR tag = YUG } }, or three separate NOT tag blocks.`
-- [ ] `common/scripted_effects/PRC_scripted_effects.txt:577` (always-false) Inside CHI every_owned_state the limit is_owned_by = PRC is never true, so no state gets CHI as a contested owner.  
+- [x] `common/scripted_effects/PRC_scripted_effects.txt:577` (always-false) Inside CHI every_owned_state the limit is_owned_by = PRC is never true, so no state gets CHI as a contested owner. **Fixed:** Marked transferred Chinese Civil War states as contested by the ROC after transfer to the PRC.  
   Fix: `Probably intended PRC = { every_owned_state = { add_contested_owner = CHI } }, or run it after the transfer_state_to = PRC block below and iterate every_state with is_owned_by = PRC.`
 
 ## common/scripted_effects/Pensions.txt
