@@ -534,7 +534,7 @@
 
 ## common/decisions/soviet_international_detente_category.txt
 
-- [ ] `common/decisions/soviet_international_detente_category.txt:41` (always-false) Demilitarizing_Germany requires Demilitarize_Germany_yes_1/2/3 global flags that are never set.
+- [ ] `common/decisions/soviet_international_detente_category.txt:41` (always-false) Demilitarizing_Germany requires Demilitarize_Germany_yes_1/2/3 global flags that are never set. **Deferred:** All three approval flags have no producers, and the Beria–Malenkov demilitarization focus has no reward or linked approval events. The approving parties and sequence cannot be established from the scripts.
 
 ## common/decisions/trieste_crisis.txt
 
