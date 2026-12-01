@@ -562,9 +562,9 @@
 
 ## common/ideas/IC_Manufactorers.txt
 
-- [ ] `common/ideas/IC_Manufactorers.txt:580` (always-false) Minsk_Tractors_Works puts has_completed_focus = BERMAL_Ramp_Up_Tractors in allowed, which is only evaluated at game start, so the designer is never allowed.  
+- [x] `common/ideas/IC_Manufactorers.txt:580` (always-false) Minsk_Tractors_Works puts has_completed_focus = BERMAL_Ramp_Up_Tractors in allowed, which is only evaluated at game start, so the designer is never allowed. **Fixed:** Move the Minsk Tractors Works focus requirement into `available` so the Soviet designer can unlock during play.  
   Fix: `Move has_completed_focus = BERMAL_Ramp_Up_Tractors into an available = { } block, leaving allowed = { original_tag = SOV }`
-- [ ] `common/ideas/IC_Manufactorers.txt:1253` (always-false) Eni puts date > 1960.1.1 / has_country_flag = founded_eni in allowed (start-only check), so in a 1950 start it is never allowed.  
+- [x] `common/ideas/IC_Manufactorers.txt:1253` (always-false) Eni puts date > 1960.1.1 / has_country_flag = founded_eni in allowed (start-only check), so in a 1950 start it is never allowed. **Fixed:** Move the Eni date and founding flag checks into `available` so Italy can unlock the designer during play.  
   Fix: `Move the OR block into available = { }, leaving allowed = { original_tag = ITA }`
 
 ## common/ideas/Indonesia.txt
