@@ -100,7 +100,7 @@
 
 ## common/decisions/CWIC_Capital_Controls.txt
 
-- [ ] `common/decisions/CWIC_Capital_Controls.txt:484` (dead-end) CWIC_challenge_petrodollar fires CWIC_OIL_ORDER.1, which is not defined anywhere.
+- [x] `common/decisions/CWIC_Capital_Controls.txt:484` (dead-end) CWIC_challenge_petrodollar fires CWIC_OIL_ORDER.1, which is not defined anywhere. **Fixed:** Apply the Petrodollar challenge’s US reserve-trust hit directly and require US oil pricing to be in force before the switch.
 
 ## common/decisions/Cambodian_Civil_War.txt
 
