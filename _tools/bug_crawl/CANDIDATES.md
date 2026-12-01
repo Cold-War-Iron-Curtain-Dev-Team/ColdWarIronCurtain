@@ -3553,9 +3553,9 @@
 
 ## events/PRC_50s_Rework_Events.txt
 
-- [ ] `events/PRC_50s_Rework_Events.txt:2760` (cancel-out) PRC_50s_Rework_event.165 adds PRC_50s_Illiteracy_everywhere_4 and immediately fires news event .166, which removes that same idea; the intended 200-day delayed follow-up is then a no-op (fire_only_once).  
+- [x] `events/PRC_50s_Rework_Events.txt:2760` (cancel-out) PRC_50s_Rework_event.165 adds PRC_50s_Illiteracy_everywhere_4 and immediately fires news event .166, which removes that same idea; the intended 200-day delayed follow-up is then a no-op (fire_only_once). **Fixed:** Keep the fourth literacy phase in effect until the intended 200-day news follow-up.  
   Fix: `Delete the undelayed 'news_event = PRC_50s_Rework_event.166' line (and change the delayed call to news_event)`
-- [ ] `events/PRC_50s_Rework_Events.txt:3686` (always-false) PRC_FYP_event.1 option triggers leave gaps: with exactly 105, 119 or 120 factories no option is valid.  
+- [x] `events/PRC_50s_Rework_Events.txt:3686` (always-false) PRC_FYP_event.1 option triggers leave gaps: with exactly 105, 119 or 120 factories no option is valid. **Fixed:** Use contiguous factory-count ranges below 105, from 105 to 119, and from 120 upward.  
   Fix: `a: < 105; b: NOT < 105 and < 120; c: NOT < 120 (or use > 104 / > 119 boundaries)`
 
 ## events/PRC_SOV.txt
