@@ -1325,9 +1325,9 @@
 
 ## common/national_focus/INO_LIB_50s.txt
 
-- [ ] `common/national_focus/INO_LIB_50s.txt:260` (always-false) Same unreachable else_if in INO_Maluku_Issue: casualty branch never fires.  
+- [x] `common/national_focus/INO_LIB_50s.txt:260` (always-false) Same unreachable else_if in INO_Maluku_Issue: casualty branch never fires. **Fixed:** The Maluku resolution applies the approval penalty above 10,000 casualties and always fires the existing resolution event.  
   Fix: `Put the casualties_k > 10 check first.`
-- [ ] `common/national_focus/INO_LIB_50s.txt:338` (other) Approval change is lost: temp var is set but INO_Approval_Increase_Rating is called instead of Add_INO_Approval_factor_var, and it just zeroes the temp.  
+- [x] `common/national_focus/INO_LIB_50s.txt:338` (other) Approval change is lost: temp var is set but INO_Approval_Increase_Rating is called instead of Add_INO_Approval_factor_var, and it just zeroes the temp. **Fixed:** Applies both focus approval changes via the effect that consumes their temporary values.  
   Fix: `Call Add_INO_Approval_factor_var = yes at lines 338 and 895.`
 
 ## common/national_focus/INO_Military_50s.txt
