@@ -2278,11 +2278,11 @@
 
 ## common/national_focus/WGR_Ollenhauer_53.txt
 
-- [ ] `common/national_focus/WGR_Ollenhauer_53.txt:1292` (other) React_to_Suez has two available blocks; duplicate keys mean one (the date > 1956.11.5 check) is likely overridden/ignored.  
+- [x] `common/national_focus/WGR_Ollenhauer_53.txt:1292` (other) React_to_Suez has two available blocks; duplicate keys mean one (the date > 1956.11.5 check) is likely overridden/ignored. **Fixed:** Keep the historical date and active Suez war requirements in one availability block.  
   Fix: `Merge into a single available block containing both conditions.`
-- [ ] `common/national_focus/WGR_Ollenhauer_53.txt:1620` (typo) Scripted effect increase_welfare_rate is wrapped inside add_to_variable, so it is parsed as a variable op and the welfare increase never applies.  
+- [x] `common/national_focus/WGR_Ollenhauer_53.txt:1620` (typo) Scripted effect increase_welfare_rate is wrapped inside add_to_variable, so it is parsed as a variable op and the welfare increase never applies. **Fixed:** Apply the Volks Economy Program’s existing welfare policy effect with its intended tooltip.  
   Fix: `Replace the block with `increase_welfare_rate = yes` (both files).`
-- [ ] `common/national_focus/WGR_Ollenhauer_53.txt:1858` (other) Face_Protest_for_Banning_Religious_Schools is bypassed exactly when the Federal Education Standardization Act (the law being protested, which Repeal_FESA follows) has been passed; condition looks inverted.  
+- [x] `common/national_focus/WGR_Ollenhauer_53.txt:1858` (other) Face_Protest_for_Banning_Religious_Schools is bypassed exactly when the Federal Education Standardization Act (the law being protested, which Repeal_FESA follows) has been passed; condition looks inverted. **Fixed:** Require the education standardization law before its religious-school protest and repeal branch can start.  
   Fix: `bypass = { NOT = { has_completed_focus = WGR_Ollenhauer_53_Pass_Federal_Education_Standardization_Act } } (if the protest should only happen after FESA).`
 
 ## common/national_focus/WGR_Reimann_49.txt
