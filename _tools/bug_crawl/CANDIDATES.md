@@ -1065,7 +1065,7 @@
 
 ## common/national_focus/CAM_50s.txt
 
-- [ ] `common/national_focus/CAM_50s.txt:4277` (scope) CAM_ReachOut_PRCChina/ROCChina give offsite factories to CZE and PRC/CHI rather than to Cambodia.
+- [x] `common/national_focus/CAM_50s.txt:4277` (scope) CAM_ReachOut_PRCChina/ROCChina give offsite factories to CZE and PRC/CHI rather than to Cambodia. **Fixed:** Keep the two Cambodian investment factories in each route and remove the unrelated offsite grants to investor countries.
 
 ## common/national_focus/CHI_Fangong_Dalu.txt
 
