@@ -553,11 +553,11 @@
 
 ## common/ideas/CHI_Ideas.txt
 
-- [ ] `common/ideas/CHI_Ideas.txt:1941` (always-false) CSBC_Corporation available requires BOTH KMT_Republic_of_China_Navy and CHI_Develop_Taiwanese_Shipyards because they sit inside one CHI = { } scope under the OR; these focuses are in different trees (KMT_1950s_Victory vs ROC_50s), so it can never be available.  
+- [x] `common/ideas/CHI_Ideas.txt:1941` (always-false) CSBC_Corporation available requires BOTH KMT_Republic_of_China_Navy and CHI_Develop_Taiwanese_Shipyards because they sit inside one CHI = { } scope under the OR; these focuses are in different trees (KMT_1950s_Victory vs ROC_50s), so it can never be available. **Fixed:** Allow CSBC Corporation after either `KMT_Republic_of_China_Navy` or `CHI_Develop_Taiwanese_Shipyards`.  
   Fix: `OR = { has_completed_focus = KMT_Republic_of_China_Navy has_completed_focus = CHI_Develop_Taiwanese_Shipyards }`
-- [ ] `common/ideas/CHI_Ideas.txt:1988` (always-false) gongxian_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Reform_the_Kiangnan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available.  
+- [x] `common/ideas/CHI_Ideas.txt:1988` (always-false) gongxian_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Reform_the_Kiangnan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available. **Fixed:** Allow Gongxian Arsenal after either `CHI_American_Arms` or `KMT_Reform_the_Kiangnan_Arsenal`.  
   Fix: `OR = { has_completed_focus = CHI_American_Arms has_completed_focus = KMT_Reform_the_Kiangnan_Arsenal }`
-- [ ] `common/ideas/CHI_Ideas.txt:2005` (always-false) taiyuan_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Restore_the_Taiyuan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available.  
+- [x] `common/ideas/CHI_Ideas.txt:2005` (always-false) taiyuan_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Restore_the_Taiyuan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available. **Fixed:** Allow Taiyuan Arsenal after either `CHI_American_Arms` or `KMT_Restore_the_Taiyuan_Arsenal`.  
   Fix: `OR = { has_completed_focus = CHI_American_Arms has_completed_focus = KMT_Restore_the_Taiyuan_Arsenal }`
 
 ## common/ideas/IC_Manufactorers.txt
