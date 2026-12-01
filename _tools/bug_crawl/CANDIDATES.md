@@ -3278,16 +3278,16 @@
 
 ## events/French_Elections.txt
 
-- [ ] `events/French_Elections.txt:610` (always-false) French_Communism.12's whole PCF-takeover / AEF collapse block is gated on Military_USA_Support, but .12 is only ever fired from options that require NOT Military_USA_Support.
-- [ ] `events/French_Elections.txt:855` (typo) set_autonomy uses `autonomous_state` instead of `autonomy_state` (lines 855, 868, 898, 926, 954, 982, 1010, 1110, 1114, 1120), so the autonomy level is not applied.  
+- [x] `events/French_Elections.txt:610` (always-false) French_Communism.12's whole PCF-takeover / AEF collapse block is gated on Military_USA_Support, but .12 is only ever fired from options that require NOT Military_USA_Support. **Fixed:** Run the intended takeover effects and schedule their follow-up once on France when the United States backs down. The Soviet copy only reports the outcome.
+- [x] `events/French_Elections.txt:855` (typo) set_autonomy uses `autonomous_state` instead of `autonomy_state` (lines 855, 868, 898, 926, 954, 982, 1010, 1110, 1114, 1120), so the autonomy level is not applied. **Refuted:** Installed vanilla scripts use autonomous_state as a supported set_autonomy parameter, as recorded in the crawl verification instructions.  
   Fix: `Rename `autonomous_state` to `autonomy_state` in these set_autonomy blocks.`
-- [ ] `events/French_Elections.txt:1545` (dead-end) French_Communism.13.a2 schedules French_PM.7, which is not defined anywhere in the mod.
-- [ ] `events/French_Elections.txt:1676` (always-false) Option french_elections.11.d2 (Delbos) requires flag PMF_1953, which is never set anywhere.
-- [ ] `events/French_Elections.txt:2452` (copy-paste) The 1995 election's Jospin option sets jospin_1988 instead of a 1995 flag.  
+- [x] `events/French_Elections.txt:1545` (dead-end) French_Communism.13.a2 schedules French_PM.7, which is not defined anywhere in the mod. **Fixed:** Remove the invalid deferred call to Antoine Pinay’s undefined retirement event from the Monnerville outcome.
+- [x] `events/French_Elections.txt:1676` (always-false) Option french_elections.11.d2 (Delbos) requires flag PMF_1953, which is never set anywhere. **Fixed:** Make the Delbos election option selectable and let the existing Radical election game rule choose it.
+- [x] `events/French_Elections.txt:2452` (copy-paste) The 1995 election's Jospin option sets jospin_1988 instead of a 1995 flag. **Fixed:** Record a Jospin victory under the 1995 election flag.  
   Fix: `set_country_flag = jospin_1995`
-- [ ] `events/French_Elections.txt:2913` (copy-paste) The 2017 Melenchon (line 2913) and Macron (line 2939) options both set lepen_2017.  
+- [x] `events/French_Elections.txt:2913` (copy-paste) The 2017 Melenchon (line 2913) and Macron (line 2939) options both set lepen_2017. **Fixed:** Record the actual Mélenchon and Macron results for the two 2017 election outcomes.  
   Fix: `Use melenchon_2017 / macron_2017 flags.`
-- [ ] `events/French_Elections.txt:3659` (dead-end) algeirs.1 has no valid option on the Speech_Failure path when Gerboise Verte is detonated.
+- [x] `events/French_Elections.txt:3659` (dead-end) algeirs.1 has no valid option on the Speech_Failure path when Gerboise Verte is detonated. **Fixed:** Provide the failed-government response when the speech fails despite detonation, and preserve the successful-government response when the speech does not fail.
 
 ## events/Germany.txt
 

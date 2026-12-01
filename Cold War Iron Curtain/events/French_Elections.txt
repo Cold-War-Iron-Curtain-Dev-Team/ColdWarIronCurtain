@@ -599,15 +599,14 @@ country_event = {
 		ai_chance = {
 			factor = 1
 		}
-		FRA = {
+		if = {
+			limit = {
+				tag = FRA
+				NOT = { has_country_flag = Military_USA_Support }
+			}
 			country_event = {
 				id = French_Communism.15
 				days = 2
-			}
-		}
-		if = {
-			limit = {
-				has_country_flag = Military_USA_Support
 			}
 			create_country_leader = {
 				name = "People's National Assembly"
@@ -1541,10 +1540,6 @@ country_event = {
 			elections_allowed = no
 		}
 		hidden_effect = {
-			country_event = {
-				id = French_PM.7
-				days = 247
-			}
 			clr_country_flag = PFC_Majority_1951
 			clr_country_flag = no_more_pm
 			set_country_flag = Troisieme_Force_Majority_1951
@@ -1672,9 +1667,6 @@ country_event = {
 	}
 	option = {
 		name = french_elections.11.d2
-		trigger = {
-			has_country_flag = PMF_1953
-		}
 		complete_national_focus = FRA_RAD_1953
 		set_country_flag = Delbos_1953
 		ai_chance = {
@@ -2449,7 +2441,7 @@ country_event = {
 			picture = "Lionel_Jospin_90s.dds"
 			ideology = social_democrat
 		}
-		set_country_flag = jospin_1988
+		set_country_flag = jospin_1995
 		set_politics = {
 			ruling_party = Social_Democratic
 			elections_allowed = no
@@ -2910,7 +2902,7 @@ country_event = {
 			picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
 			ideology = democratic_socialist
 		}
-		set_country_flag = lepen_2017
+		set_country_flag = melenchon_2017
 		set_politics = {
 			ruling_party = socialist
 			elections_allowed = no
@@ -2936,7 +2928,7 @@ country_event = {
 			picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
 			ideology = social_liberal
 		}
-		set_country_flag = lepen_2017
+		set_country_flag = macron_2017
 		set_politics = {
 			ruling_party = Social_Liberalism
 			elections_allowed = no
@@ -3644,14 +3636,19 @@ country_event = {
 		text = algeirs.1.d.his
 		trigger = {
 			has_country_flag = Gerboise_Verte_Detonate
-			has_country_flag = Cherif_Sid_Cara_Speech_meh
-			has_country_flag = Speech_Success
+			NOT = { has_country_flag = Speech_Failure }
 		}
 	}
 	desc = {
 		text = algeirs.1.d.alt
 		trigger = {
-			has_country_flag = Gerboise_Verte_Seized
+			OR = {
+				has_country_flag = Gerboise_Verte_Seized
+				AND = {
+					has_country_flag = Gerboise_Verte_Detonate
+					has_country_flag = Speech_Failure
+				}
+			}
 		}
 	}
 	is_triggered_only = yes
@@ -3660,8 +3657,7 @@ country_event = {
 		name = algeirs.1.a
 		trigger = {
 			has_country_flag = Gerboise_Verte_Detonate
-			has_country_flag = Cherif_Sid_Cara_Speech_meh
-			has_country_flag = Speech_Success
+			NOT = { has_country_flag = Speech_Failure }
 		}
 		set_country_flag = coup_fail
 		hidden_effect = {
@@ -3687,7 +3683,13 @@ country_event = {
 	option = {
 		name = algeirs.1.b
 		trigger = {
-			has_country_flag = Gerboise_Verte_Seized
+			OR = {
+				has_country_flag = Gerboise_Verte_Seized
+				AND = {
+					has_country_flag = Gerboise_Verte_Detonate
+					has_country_flag = Speech_Failure
+				}
+			}
 		}
 		hidden_effect = {
 			add_stability = -0.1
