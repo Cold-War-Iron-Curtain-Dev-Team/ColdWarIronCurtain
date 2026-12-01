@@ -1069,7 +1069,7 @@
 
 ## common/national_focus/CHI_Fangong_Dalu.txt
 
-- [ ] `common/national_focus/CHI_Fangong_Dalu.txt:7` (always-false) The Fangong Dalu shared-focus branch is gated on country flag `fangong_dalu`, which nothing in the mod sets, so the whole branch can never appear.
+- [x] `common/national_focus/CHI_Fangong_Dalu.txt:7` (always-false) The Fangong Dalu shared-focus branch is gated on country flag `fangong_dalu`, which nothing in the mod sets, so the whole branch can never appear. **Fixed:** Show Fangong Dalu in the ROC tree when the existing Taiwanese exile flag is active.
 
 ## common/national_focus/COG_60s.txt
 
