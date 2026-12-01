@@ -1970,7 +1970,7 @@
 
 ## common/national_focus/USA_60s_Diplomatic.txt
 
-- [ ] `common/national_focus/USA_60s_Diplomatic.txt:1354` (copy-paste) Deploy Advisors to the Alcora Exercise gives american_advisors to SAF twice and never to Rhodesia (ZIM).  
+- [x] `common/national_focus/USA_60s_Diplomatic.txt:1354` (copy-paste) Deploy Advisors to the Alcora Exercise gives american_advisors to SAF twice and never to Rhodesia (ZIM). **Fixed:** Send advisors to Rhodesia as well as South Africa and Portugal during the Alcora exercise.  
   Fix: `Change the second `SAF = {` (line 1354) to `ZIM = {`.`
 
 ## common/national_focus/USA_70s_Diplomacy.txt
