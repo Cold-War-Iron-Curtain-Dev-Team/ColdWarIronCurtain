@@ -1307,9 +1307,9 @@
 
 ## common/national_focus/INDIA_70s.txt
 
-- [ ] `common/national_focus/INDIA_70s.txt:568` (copy-paste) Reapproachment With Iran gives RAJ a trade opinion modifier toward itself instead of toward PER.  
+- [x] `common/national_focus/INDIA_70s.txt:568` (copy-paste) Reapproachment With Iran gives RAJ a trade opinion modifier toward itself instead of toward PER. **Fixed:** India's trade opinion bonus targets Iran.  
   Fix: `Change target = RAJ to target = PER at line 568.`
-- [ ] `common/national_focus/INDIA_70s.txt:1229` (always-false) Post_Simla requires global flag Simla_Agreement, which is never set (PAK trees check it as a country flag, also never set), so the Post-Simla branch is unreachable and Assessing_The_Situation's NOT check is always true.
+- [x] `common/national_focus/INDIA_70s.txt:1229` (always-false) Post_Simla requires global flag Simla_Agreement, which is never set (PAK trees check it as a country flag, also never set), so the Post-Simla branch is unreachable and Assessing_The_Situation's NOT check is always true. **Fixed:** The existing Simla Agreement Signed event now unlocks India's post-agreement progression.
 
 ## common/national_focus/INO_50s.txt
 
