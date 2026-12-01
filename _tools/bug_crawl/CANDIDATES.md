@@ -1632,7 +1632,7 @@
 
 ## common/national_focus/PQC_1950s.txt
 
-- [ ] `common/national_focus/PQC_1950s.txt:605` (dead-end) PQC_Militarization_Decisions flag is set with a tooltip promising decisions, but nothing in the mod checks the flag.
+- [x] `common/national_focus/PQC_1950s.txt:605` (dead-end) PQC_Militarization_Decisions flag is set with a tooltip promising decisions, but nothing in the mod checks the flag. **Fixed:** Removes the unused decision flag and false unlock promise while preserving the existing militarization rewards.
 
 ## common/national_focus/PRC_50s_Interim.txt
 
