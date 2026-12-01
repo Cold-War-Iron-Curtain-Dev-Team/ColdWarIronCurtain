@@ -1582,11 +1582,11 @@
 
 ## common/national_focus/PER_70s_oil_crisis.txt
 
-- [ ] `common/national_focus/PER_70s_oil_crisis.txt:409` (scope) In PER_save_the_western_block, PREV inside every_other_country is PER, so PER adds an opinion modifier toward itself once per NATO country instead of each NATO country gaining opinion of PER.  
+- [x] `common/national_focus/PER_70s_oil_crisis.txt:409` (scope) In PER_save_the_western_block, PREV inside every_other_country is PER, so PER adds an opinion modifier toward itself once per NATO country instead of each NATO country gaining opinion of PER. **Fixed:** Each NATO country gains the intended opinion of Iran.  
   Fix: `Remove the PREV = { } wrapper so add_opinion_modifier runs in the NATO country scope.`
-- [ ] `common/national_focus/PER_70s_oil_crisis.txt:591` (copy-paste) PER_embargo_the_UK makes WGR lower its opinion of ENG instead of ENG lowering its opinion of PER (copied from the West Germany embargo).  
+- [x] `common/national_focus/PER_70s_oil_crisis.txt:591` (copy-paste) PER_embargo_the_UK makes WGR lower its opinion of ENG instead of ENG lowering its opinion of PER (copied from the West Germany embargo). **Fixed:** The UK embargo changes British opinion of Iran, not German opinion of Britain.  
   Fix: `ENG = { add_opinion_modifier = { target = PER modifier = sanctions } }`
-- [ ] `common/national_focus/PER_70s_oil_crisis.txt:729` (scope) In PER_make_opec_invalid, PREV is PER, so PER itself gets the PER_weak_opec timed idea (repeatedly, once per NATO member) instead of the NATO countries.  
+- [x] `common/national_focus/PER_70s_oil_crisis.txt:729` (scope) In PER_make_opec_invalid, PREV is PER, so PER itself gets the PER_weak_opec timed idea (repeatedly, once per NATO member) instead of the NATO countries. **Fixed:** The existing weakened-OPEC idea and duration tracking apply to the NATO recipients.  
   Fix: `Drop the PREV = { } wrapper so the timed idea and its idea_len/idea_date variables are applied to each NATO country.`
 
 ## common/national_focus/PER_73.txt
