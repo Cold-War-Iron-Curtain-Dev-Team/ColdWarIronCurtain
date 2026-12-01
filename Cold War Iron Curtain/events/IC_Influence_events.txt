@@ -83,112 +83,17 @@ country_event = {
 				}
 			}
 		}
-	# Check Economic Exploitation
-		# ROOT exploiting FROM
-		if = {
-			limit = {
-				#meta_trigger = {
-#					debug = yes
-#					text = { has_country_flag = [CHECKTAG]_is_being_exploited }
-#					CHECKTAG = "[FROM.GetTag]"
-#				}
-				always = yes
-			}
-			#meta_effect = {
-#				debug = yes
-#				text = {
-#					clr_country_flag = [CHECKTAG]_is_being_exploited
-#					remove_ideas = [CHECKTAG]_exploit_idea
-#				}
-#				CHECKTAG = "[FROM.GetTag]"
-#			}
-			clr_country_flag = is_being_exploited
-			remove_opinion_modifier = {
-				target = FROM
-				modifier = exploiter
-			}
-			every_neighbor_country = {
-				remove_opinion_modifier = {
-					target = FROM
-					modifier = exploiter_neighbor
-				}
-			}
-		}
-		# FROM exploiting ROOT
-		if = {
-			limit = {
-				#meta_trigger = {
-#					text = { FROM = { has_country_flag = [CHECKTAG]_is_being_exploited } }
-#					CHECKTAG = "[ROOT.GetTag]"
-#				}
-				always = yes
-			}
-			#meta_effect = {
-#				text = {
-#					FROM = {
-#						clr_country_flag = [CHECKTAG]_is_being_exploited
-#						remove_ideas = [CHECKTAG]_exploit_idea
-#					}
-#				}
-#				CHECKTAG = "[ROOT.GetTag]"
-#			}
-			FROM = {
-				clr_country_flag = is_being_exploited
-				remove_opinion_modifier = {
-					target = ROOT
-					modifier = exploiter
-				}
-				every_neighbor_country = {
-					remove_opinion_modifier = {
-						target = ROOT
-						modifier = exploiter_neighbor
-					}
-				}
-			}
-		}
-	# Check Economic Aid
-		# ROOT aiding FROM
-		if = { limit = { FROM = { has_idea = foreign_economic_growth } }
-			FROM = {
-				remove_ideas = foreign_economic_growth
-				remove_opinion_modifier = {
-					target = ROOT
-					modifier = gave_economic_aid
-				}
-			}
-		}
-		# FROM aiding ROOT
-		if = { limit = { ROOT = { has_idea = foreign_economic_growth } }
-			ROOT = {
-				remove_ideas = foreign_economic_growth
-				remove_opinion_modifier = {
-					target = FROM
-					modifier = gave_economic_aid
-				}
-			}
-		}
 	# Mutual Defense Agreement
 		# same both ways
 		if = {
-			limit = { 
-				#meta_trigger = {
-#					text = {
-#						FROM = { has_country_flag = [ROOTTAG]_mutual_defense_agreement }
-#						ROOT = { has_country_flag = [FROMTAG]_mutual_defense_agreement }
-#					}
-#					ROOTTAG = "[ROOT.GetTag]"
-#					FROMTAG = "[FROM.GetTag]"
-#				}
-				always = yes
+			limit = {
+				OR = {
+					ROOT = { is_in_array = { array = cwic_mutual_defense_partners value = FROM.id } }
+					FROM = { is_in_array = { array = cwic_mutual_defense_partners value = ROOT.id } }
+				}
 			}
-			#meta_effect = {
-#				text = {
-#					FROM = { clr_country_flag = [ROOTTAG]_mutual_defense_agreement }
-#					ROOT = { clr_country_flag = [FROMTAG]_mutual_defense_agreement }
-#				}
-#				ROOTTAG = "[ROOT.GetTag]"
-#				FROMTAG = "[FROM.GetTag]"
-#			}
+			ROOT = { remove_from_array = { cwic_mutual_defense_partners = FROM.id } }
+			FROM = { remove_from_array = { cwic_mutual_defense_partners = ROOT.id } }
 			ROOT = {
 				diplomatic_relation = {
 					country = FROM
@@ -221,21 +126,12 @@ country_event = {
 					country = ROOT
 					relation = docking_rights
 					active = no
-				}
-			}
-			FROM = {
-				remove_opinion_modifier = {
-					target = ROOT
-					modifier = has_mdt
-				}
-			}
-			ROOT = {
-				remove_opinion_modifier = {
-					target = FROM
-					modifier = has_mdt
 				}
 			}
 		}
+		# Clear bilateral treaty opinions for agreements from before partner tracking as well.
+		FROM = { remove_opinion_modifier = { target = ROOT modifier = has_mdt } }
+		ROOT = { remove_opinion_modifier = { target = FROM modifier = has_mdt } }
 	}
 }
 # # Remove Influence actions if annexed

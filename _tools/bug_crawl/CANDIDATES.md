@@ -3324,8 +3324,8 @@
 
 ## events/IC_Influence_events.txt
 
-- [ ] `events/IC_Influence_events.txt:95` (always-true) influence.10's exploitation clean-up blocks (lines 95, 124) and mutual-defence block (line 182) use `always = yes`, so is_being_exploited is cleared on both belligerents whenever war is declared, even if a third country is the exploiter.
-- [ ] `events/IC_Influence_events.txt:151` (other) influence.10 removes foreign_economic_growth from either belligerent whenever it has the idea, even if a third country gave the aid.
+- [x] `events/IC_Influence_events.txt:95` (always-true) influence.10's exploitation clean-up blocks (lines 95, 124) and mutual-defence block (line 182) use `always = yes`, so is_being_exploited is cleared on both belligerents whenever war is declared, even if a third country is the exploiter. **Fixed:** Stop clearing obsolete exploitation state on unrelated wars. Track mutual-defence agreements by partner so wartime cleanup acts only on a registered pair.
+- [x] `events/IC_Influence_events.txt:151` (other) influence.10 removes foreign_economic_growth from either belligerent whenever it has the idea, even if a third country gave the aid. **Fixed:** Leave the self-issued Foreign Economic Growth idea in place at war. The current aid systems do not use that idea or track a bilateral donor for it.
 
 ## events/India.txt
 
