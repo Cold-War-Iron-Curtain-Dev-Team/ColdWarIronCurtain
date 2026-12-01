@@ -1636,10 +1636,10 @@
 
 ## common/national_focus/PRC_50s_Interim.txt
 
-- [ ] `common/national_focus/PRC_50s_Interim.txt:323` (copy-paste) PRC_50s_The_Three_District_Revolution (Xinjiang) bypass checks the Yunnan/Kunming state list copied from PRC_50s_Liberate_Kunming, so it bypasses on unrelated conditions.
-- [ ] `common/national_focus/PRC_50s_Interim.txt:763` (copy-paste) PRC_50s_Consolidate_Support_Of_Country sets temp_v/temp_influence but never calls PRC_CCCPC_leaders_influence_update, so they do nothing.  
+- [x] `common/national_focus/PRC_50s_Interim.txt:323` (copy-paste) PRC_50s_The_Three_District_Revolution (Xinjiang) bypass checks the Yunnan/Kunming state list copied from PRC_50s_Liberate_Kunming, so it bypasses on unrelated conditions. **Fixed:** Only bypasses the Three District Revolution if China holds its three historical districts, Ili, Tacheng and Altay.
+- [x] `common/national_focus/PRC_50s_Interim.txt:763` (copy-paste) PRC_50s_Consolidate_Support_Of_Country sets temp_v/temp_influence but never calls PRC_CCCPC_leaders_influence_update, so they do nothing. **Fixed:** Applies the configured Central Committee leader influence.  
   Fix: `Add `PRC_CCCPC_leaders_influence_update = yes` after line 763.`
-- [ ] `common/national_focus/PRC_50s_Interim.txt:987` (copy-paste) PRC_50s_Trust_in_Kashgar sets Tibet's popularities to the Xinjiang (SIK) set including islamism/Salafism/radical_shiaism.
+- [x] `common/national_focus/PRC_50s_Interim.txt:987` (copy-paste) PRC_50s_Trust_in_Kashgar sets Tibet's popularities to the Xinjiang (SIK) set including islamism/Salafism/radical_shiaism. **Fixed:** Stops the Tibet agreement from replacing Tibet's political composition with the copied Xinjiang distribution.
 
 ## common/national_focus/PRC_50s_Shared_Focuses.txt
 
