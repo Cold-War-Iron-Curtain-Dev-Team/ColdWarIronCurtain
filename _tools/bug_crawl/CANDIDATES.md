@@ -3231,7 +3231,7 @@
 
 ## events/Egypt.txt
 
-- [ ] `events/Egypt.txt:491` (always-false) An ai_chance modifier in egypte.1 needs two different governments at once, so it can never apply.  
+- [x] `events/Egypt.txt:491` (always-false) An ai_chance modifier in egypte.1 needs two different governments at once, so it can never apply. **Fixed:** Apply the Egyptian AI preference to either of the intended governments.  
   Fix: `Wrap the two checks in OR = { ... }.`
 
 ## events/Egypt_50s_Flavor.txt
