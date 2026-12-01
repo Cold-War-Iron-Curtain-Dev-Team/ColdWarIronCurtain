@@ -868,13 +868,13 @@
 
 ## common/national_focus/60s_ITA.txt
 
-- [ ] `common/national_focus/60s_ITA.txt:4449` (copy-paste) nationalism_idea timed for 750 days but the tracking variable says 700.  
+- [x] `common/national_focus/60s_ITA.txt:4449` (copy-paste) nationalism_idea timed for 750 days but the tracking variable says 700. **Fixed:** Display the correct 750-day nationalism spirit duration.  
   Fix: `Set idea_len to 750.`
-- [ ] `common/national_focus/60s_ITA.txt:4516` (copy-paste) Italian_Traditionalist_Influence timed for 700 days but the tracking variable says 1200.  
+- [x] `common/national_focus/60s_ITA.txt:4516` (copy-paste) Italian_Traditionalist_Influence timed for 700 days but the tracking variable says 1200. **Fixed:** Display the correct 700-day Italian Traditionalist Influence duration.  
   Fix: `Make days and idea_len match (both 700).`
-- [ ] `common/national_focus/60s_ITA.txt:5608` (dead-end) ITA_60s_Join_Warsaw_Pact is mutually exclusive with ITA_60s_Pro_Soviet_Faction, which is its own required ancestor (via Five_Year_Plan and Soviet_Advisors), so it can never be taken; the whole Warsaw Pact/Aid/Cultural Changes/Red Belt branch is unreachable.  
+- [x] `common/national_focus/60s_ITA.txt:5608` (dead-end) ITA_60s_Join_Warsaw_Pact is mutually exclusive with ITA_60s_Pro_Soviet_Faction, which is its own required ancestor (via Five_Year_Plan and Soviet_Advisors), so it can never be taken; the whole Warsaw Pact/Aid/Cultural Changes/Red Belt branch is unreachable. **Fixed:** Keep the Warsaw Pact focus compatible with its required pro-Soviet ancestor.  
   Fix: `Remove ITA_60s_Join_Warsaw_Pact from both mutually_exclusive blocks (5439 and 5608-5610).`
-- [ ] `common/national_focus/60s_ITA.txt:7428` (other) Phase 1 confirmed: add_ideas foreign_investment, middle_class_support (7532) and rural_support (7619) reference ideas that are not defined in common/ideas, so these focuses give nothing.  
+- [ ] `common/national_focus/60s_ITA.txt:7428` (other) Phase 1 confirmed: add_ideas foreign_investment, middle_class_support (7532) and rural_support (7619) reference ideas that are not defined in common/ideas, so these focuses give nothing. **Deferred:** Restored the existing ITA_foreign_investment spirit to Attract Western Investment. No defined middle-class or family-farm counterpart establishes either remaining reward.  
   Fix: `Define the ideas or replace with existing ones.`
 
 ## common/national_focus/60s_KEN.txt
