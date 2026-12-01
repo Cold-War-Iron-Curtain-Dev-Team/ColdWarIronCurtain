@@ -959,11 +959,11 @@
 
 ## common/national_focus/60s_SOM.txt
 
-- [ ] `common/national_focus/60s_SOM.txt:2686` (copy-paste) SOM_60s_steel_industry adds 50 oil instead of steel, and the next focus, SOM_60s_oil_development, also adds oil.  
+- [x] `common/national_focus/60s_SOM.txt:2686` (copy-paste) SOM_60s_steel_industry adds 50 oil instead of steel, and the next focus, SOM_60s_oil_development, also adds oil. **Fixed:** Develop steel deposits in the steel industry focus.  
   Fix: `Change the resource type to steel: add_resource = { type = steel amount = 50 }`
-- [ ] `common/national_focus/60s_SOM.txt:3678` (copy-paste) SOM_60s_american_mechanized_equipment gives motorized equipment with producer = CUM (the Soviet-bloc producer) on the American branch, where every other grant uses CAP.  
+- [x] `common/national_focus/60s_SOM.txt:3678` (copy-paste) SOM_60s_american_mechanized_equipment gives motorized equipment with producer = CUM (the Soviet-bloc producer) on the American branch, where every other grant uses CAP. **Fixed:** Use the Western equipment producer for the American motorized delivery.  
   Fix: `producer = CAP`
-- [ ] `common/national_focus/60s_SOM.txt:3919` (dead-end) SOM_60s_october_21st requires country flag abdirashid_dead, which is never set anywhere, so the whole Barre coup / coup avoided subtree (barre_coup, coup_avoided, strong_leader, stick_to_democracy and everything below them) can never be reached.  
+- [x] `common/national_focus/60s_SOM.txt:3919` (dead-end) SOM_60s_october_21st requires country flag abdirashid_dead, which is never set anywhere, so the whole Barre coup / coup avoided subtree (barre_coup, coup_avoided, strong_leader, stick_to_democracy and everything below them) can never be reached. **Fixed:** Make the October 21 milestone available from October 21, 1969 after the existing Abdirashid government route.  
   Fix: `Set abdirashid_dead somewhere (e.g. in an Abdirashid assassination event fired by SOM_60s_make_relations_with_nonaligned), or replace the trigger with a date check such as date > 1969.10.15.`
 
 ## common/national_focus/60s_SRT.txt
