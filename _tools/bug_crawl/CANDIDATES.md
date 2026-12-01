@@ -3560,9 +3560,9 @@
 
 ## events/PRC_SOV.txt
 
-- [ ] `events/PRC_SOV.txt:67` (typo) transfer_state uses invalid state id '611S', so the state transfer in PRC_SOV.3 option c silently fails.  
+- [x] `events/PRC_SOV.txt:67` (typo) transfer_state uses invalid state id '611S', so the state transfer in PRC_SOV.3 option c silently fails. **Fixed:** Transfer the defined Xilingol state when China annexes Xinjiang under the third option.  
   Fix: `transfer_state = 611`
-- [ ] `events/PRC_SOV.txt:79` (copy-paste) NOT-list of excluded Mongolian states repeats state 611 four times, so only 611/621/612 are actually excluded from getting PRC cores.
+- [x] `events/PRC_SOV.txt:79` (copy-paste) NOT-list of excluded Mongolian states repeats state 611 four times, so only 611/621/612 are actually excluded from getting PRC cores. **Fixed:** Keep one entry for each of the three distinct excluded Inner Mongolian state IDs, removing the repeated Xilingol checks.
 
 ## events/PRC_provisional_events.txt
 
