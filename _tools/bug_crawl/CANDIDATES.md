@@ -3181,7 +3181,7 @@
 
 ## events/ConquestAndNukes.txt
 
-- [ ] `events/ConquestAndNukes.txt:449` (copy-paste) conquest.106 option b excludes KPA, USA and PRC but not KOR, so KOR sees both option a and option b.  
+- [x] `events/ConquestAndNukes.txt:449` (copy-paste) conquest.106 option b excludes KPA, USA and PRC but not KOR, so KOR sees both option a and option b. **Fixed:** Keep South Korea’s dedicated conquest response exclusive.  
   Fix: `Add TAG = KOR inside the NOT at line 449.`
 
 ## events/Cuba.txt
