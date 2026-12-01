@@ -1610,7 +1610,7 @@
 
 ## common/national_focus/PMR_1990s.txt
 
-- [ ] `common/national_focus/PMR_1990s.txt:158` (always-false) PMR_GLORY_TRANSNISTRIA requires both PMR_RUS_GRAIN and PMR_RUS_SUPPORT (separate prerequisite blocks = AND), but those sit under the mutually exclusive PMR_RUS_ARMY_DEFENSES and PMR_RECRUITMENT_DRIVE, so it can never be taken.  
+- [x] `common/national_focus/PMR_1990s.txt:158` (always-false) PMR_GLORY_TRANSNISTRIA requires both PMR_RUS_GRAIN and PMR_RUS_SUPPORT (separate prerequisite blocks = AND), but those sit under the mutually exclusive PMR_RUS_ARMY_DEFENSES and PMR_RECRUITMENT_DRIVE, so it can never be taken. **Fixed:** Allows Glory to Transnistria from either exclusive Russian support route.  
   Fix: `Merge into one block: prerequisite = { focus = PMR_RUS_GRAIN focus = PMR_RUS_SUPPORT }`
 
 ## common/national_focus/POL_60s.txt
