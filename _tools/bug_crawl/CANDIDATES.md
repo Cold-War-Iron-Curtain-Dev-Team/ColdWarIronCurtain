@@ -1979,22 +1979,22 @@
 
 ## common/national_focus/USA_80s_CIA.txt
 
-- [ ] `common/national_focus/USA_80s_CIA.txt:224` (always-false) USA80_The_Boland_Amendment requires country flag Boland_Amendment, which is never set (only cleared in US_HOUSE.txt), blocking the whole Boland/Iran-Contra sub-branch.
-- [ ] `common/national_focus/USA_80s_CIA.txt:651` (copy-paste) After the SIA block USA adds opinion toward VIN instead of SIA, so VIN gets the modifier twice and SIA never does.  
+- [x] `common/national_focus/USA_80s_CIA.txt:224` (always-false) USA80_The_Boland_Amendment requires country flag Boland_Amendment, which is never set (only cleared in US_HOUSE.txt), blocking the whole Boland/Iran-Contra sub-branch. **Fixed:** Enact and record the Boland Amendment when its own focus completes, allowing its existing repeal sequence.
+- [x] `common/national_focus/USA_80s_CIA.txt:651` (copy-paste) After the SIA block USA adds opinion toward VIN instead of SIA, so VIN gets the modifier twice and SIA never does. **Fixed:** Improve US opinion of Siam in the Siamese aid block.  
   Fix: `Change `target = VIN` on line 652 to `target = SIA`.`
-- [ ] `common/national_focus/USA_80s_CIA.txt:1419` (copy-paste) else_if branches re-check Back_Hekmatyar (already covered by the preceding if), so the AGN/Massoud equipment branch can never fire.  
+- [x] `common/national_focus/USA_80s_CIA.txt:1419` (copy-paste) else_if branches re-check Back_Hekmatyar (already covered by the preceding if), so the AGN/Massoud equipment branch can never fire. **Fixed:** Send the Afghanistan arms transfer to Massoud’s side when his branch is selected.  
   Fix: `In each else_if limit (lines 1419, 1479, 1538, 1630, 1859, 1923) use has_completed_focus = USA80_Back_Massoud.`
-- [ ] `common/national_focus/USA_80s_CIA.txt:2305` (always-false) USA80_Execute_the_Operation requires flag Operation_Prep_Work_Completed, which is never set, dead-ending the Iraqi coup chain.
-- [ ] `common/national_focus/USA_80s_CIA.txt:2791` (dead-end) Provide Air Support fires undefined news event CIA_KUR80.20.
-- [ ] `common/national_focus/USA_80s_CIA.txt:2890` (dead-end) activate_mission references undefined decisions USA80s_Regime_Change_Syria, US_Intervention_in_Somalia (5737) and USA_Operation_Cabindan_Freedom (7973).
-- [ ] `common/national_focus/USA_80s_CIA.txt:3081` (typo) Damascus Holds fires CIA_KUR.29, a namespace that doesn't exist (siblings use CIA_KUR80).
-- [ ] `common/national_focus/USA_80s_CIA.txt:3329` (typo) Influence target uses nonexistent tag IRK; the equipment in the same focus goes to IRQ.  
+- [x] `common/national_focus/USA_80s_CIA.txt:2305` (always-false) USA80_Execute_the_Operation requires flag Operation_Prep_Work_Completed, which is never set, dead-ending the Iraqi coup chain. **Fixed:** Use the existing Operational Security Maintained prerequisite to gate the Iraqi operation once preparation succeeds.
+- [x] `common/national_focus/USA_80s_CIA.txt:2791` (dead-end) Provide Air Support fires undefined news event CIA_KUR80.20. **Fixed:** Remove the undefined air-support news announcement while retaining the scripted Iraqi and Kurdish country events.
+- [ ] `common/national_focus/USA_80s_CIA.txt:2890` (dead-end) activate_mission references undefined decisions USA80s_Regime_Change_Syria, US_Intervention_in_Somalia (5737) and USA_Operation_Cabindan_Freedom (7973). **Deferred:** None of the three intervention missions is defined. Their objectives, success and failure resolution are unspecified, so removing activations would leave the outcome paths unfinished.
+- [x] `common/national_focus/USA_80s_CIA.txt:3081` (typo) Damascus Holds fires CIA_KUR.29, a namespace that doesn't exist (siblings use CIA_KUR80). **Fixed:** Trigger the existing Damascus Holds country event in the correct namespace.
+- [x] `common/national_focus/USA_80s_CIA.txt:3329` (typo) Influence target uses nonexistent tag IRK; the equipment in the same focus goes to IRQ. **Fixed:** Apply the southern insurgency influence changes to the existing Iraqi tag.  
   Fix: `Change IRK.id to IRQ.id (or the intended southern-rebel tag).`
-- [ ] `common/national_focus/USA_80s_CIA.txt:7869` (dead-end) The Reconstruction Question and The Reconstruction of Angola fire undefined event CIA_ANG.38.
-- [ ] `common/national_focus/USA_80s_CIA.txt:7974` (other) Operation Cabindan Freedom has an empty declare_war_on block, so no war is declared.  
+- [ ] `common/national_focus/USA_80s_CIA.txt:7869` (dead-end) The Reconstruction Question and The Reconstruction of Angola fire undefined event CIA_ANG.38. **Deferred:** Neither reconstruction focus has a matching CIA_ANG.38 event. The main effects or replacement event for these outcomes are unspecified.
+- [x] `common/national_focus/USA_80s_CIA.txt:7974` (other) Operation Cabindan Freedom has an empty declare_war_on block, so no war is declared. **Fixed:** Declare the operation’s intended war on the Angolan MPLA government.  
   Fix: `declare_war_on = { target = ANG type = annex_everything } (or the intended target).`
-- [ ] `common/national_focus/USA_80s_CIA.txt:8881` (typo) Tajik opposition target TJK is not a defined tag, so influence, event and equipment do nothing.
-- [ ] `common/national_focus/USA_80s_CIA.txt:9155` (copy-paste) Undermine Russian Influence in Azerbaijan gives influence to and fires event on ARM (Armenia) instead of AZR, copied from the Armenia sibling.  
+- [x] `common/national_focus/USA_80s_CIA.txt:8881` (typo) Tajik opposition target TJK is not a defined tag, so influence, event and equipment do nothing. **Fixed:** Send the Tajik opposition event, influence and equipment to the valid TAJ tag.
+- [x] `common/national_focus/USA_80s_CIA.txt:9155` (copy-paste) Undermine Russian Influence in Azerbaijan gives influence to and fires event on ARM (Armenia) instead of AZR, copied from the Armenia sibling. **Fixed:** Target Azerbaijan with its own influence and event effects.  
   Fix: `Use AZR.id and AZR = { ... } on lines 9156 and 9158.`
 
 ## common/national_focus/USA_Agnew_1976.txt
