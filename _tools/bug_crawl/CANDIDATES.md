@@ -1382,9 +1382,9 @@
 
 ## common/national_focus/JAP_alt_his_national_focus.txt
 
-- [ ] `common/national_focus/JAP_alt_his_national_focus.txt:533` (copy-paste) JAP_Revert_Centralization_Reforms adds the centralization idea instead of removing it.  
+- [x] `common/national_focus/JAP_alt_his_national_focus.txt:533` (copy-paste) JAP_Revert_Centralization_Reforms adds the centralization idea instead of removing it. **Fixed:** Reverting centralization removes the centralization idea.  
   Fix: `remove_ideas = centralization`
-- [ ] `common/national_focus/JAP_alt_his_national_focus.txt:653` (typo) JAP_Strengthen_Trade_Relations_with_China adds the undefined ideas trade_treaty_PRC_0 and trade_treaty_JAP_0.  
+- [x] `common/national_focus/JAP_alt_his_national_focus.txt:653` (typo) JAP_Strengthen_Trade_Relations_with_China adds the undefined ideas trade_treaty_PRC_0 and trade_treaty_JAP_0. **Fixed:** Applies both countries' existing bilateral trade treaty ideas.  
   Fix: `Use trade_treaty_PRC and trade_treaty_JAP.`
 
 ## common/national_focus/JAP_national_focus.txt
