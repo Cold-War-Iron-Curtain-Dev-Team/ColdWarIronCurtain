@@ -203,13 +203,13 @@
 
 ## common/decisions/IMF_Decisions.txt
 
-- [ ] `common/decisions/IMF_Decisions.txt:423` (always-true) Weaken_Union_Protections availability uses NOT with two children (NAND), so it is available at temp_0 or temp_1, where the effect does nothing to the union level.  
+- [x] `common/decisions/IMF_Decisions.txt:423` (always-true) Weaken_Union_Protections availability uses NOT with two children (NAND), so it is available at temp_0 or temp_1, where the effect does nothing to the union level. **Fixed:** Allow the union decision at the three policy levels for which it has a downgrade effect.  
   Fix: ``NOT = { OR = { has_idea = policy_union_temp_0 has_idea = policy_union_temp_1 } }`.`
-- [ ] `common/decisions/IMF_Decisions.txt:461` (cancel-out) Weaken_Union_Protections: the temp_3 branch removes and re-adds policy_union_temp_3, and the next branch (also temp_3) is unreachable.  
+- [x] `common/decisions/IMF_Decisions.txt:461` (cancel-out) Weaken_Union_Protections: the temp_3 branch removes and re-adds policy_union_temp_3, and the next branch (also temp_3) is unreachable. **Fixed:** Remove the no-op level-three branch from both the decision and its automated counterpart so level three falls to level two.  
   Fix: `Delete the first temp_3 branch (lines 460-470) so temp_3 goes to temp_2.`
-- [ ] `common/decisions/IMF_Decisions.txt:621` (copy-paste) Cut_Healthcare_Benefits availability checks education_level_value instead of healthcare_level_value.  
+- [x] `common/decisions/IMF_Decisions.txt:621` (copy-paste) Cut_Healthcare_Benefits availability checks education_level_value instead of healthcare_level_value. **Fixed:** Check the healthcare policy level before cutting healthcare benefits.  
   Fix: `Change to `check_variable = { healthcare_level_value = 0 }`.`
-- [ ] `common/decisions/IMF_Decisions.txt:860` (copy-paste) Relax_Working_Hours_Limits visibility checks has_idea free_trade instead of increase_working_hours.  
+- [x] `common/decisions/IMF_Decisions.txt:860` (copy-paste) Relax_Working_Hours_Limits visibility checks has_idea free_trade instead of increase_working_hours. **Fixed:** Match the working-hours decision’s visibility to its own increased-hours idea.  
   Fix: `Change visible to `NOT = { has_idea = increase_working_hours }`.`
 
 ## common/decisions/Indochina_War.txt
