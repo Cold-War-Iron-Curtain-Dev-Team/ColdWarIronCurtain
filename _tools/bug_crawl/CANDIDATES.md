@@ -61,7 +61,7 @@
 
 ## common/characters/VIN.txt
 
-- [ ] `common/characters/VIN.txt:438` (typo) Undefined traits 'invader' and 'amphibious' (vanilla naval_invader).  
+- [x] `common/characters/VIN.txt:438` (typo) Undefined traits 'invader' and 'amphibious' (vanilla naval_invader). **Fixed:** Use the army’s naval_invader trait on Tạ Xuân Thu in place of two undefined amphibious tokens.  
   Fix: `replace 'invader amphibious' with 'naval_invader'`
 
 ## common/characters/YUG.txt
