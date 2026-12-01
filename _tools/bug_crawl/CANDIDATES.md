@@ -896,14 +896,14 @@
 
 ## common/national_focus/60s_MOR.txt
 
-- [ ] `common/national_focus/60s_MOR.txt:566` (scope) Phase 1 confirmed: MOR_60s_PRINCE_ASSASSINATION checks has_global_flag hassan_assassination, but events/Morocco.txt:1575 sets it as a country flag, so the focus is never available or bypassed.  
+- [x] `common/national_focus/60s_MOR.txt:566` (scope) Phase 1 confirmed: MOR_60s_PRINCE_ASSASSINATION checks has_global_flag hassan_assassination, but events/Morocco.txt:1575 sets it as a country flag, so the focus is never available or bypassed. **Fixed:** Read Morocco’s country flag for the prince assassination focus and its event-driven bypass.  
   Fix: `Use has_country_flag = hassan_assassination.`
-- [ ] `common/national_focus/60s_MOR.txt:1422` (other) every_country has only a limit and no effects, so nothing happens to the Arab League countries; add_to_tech_sharing_group then applies only to ROOT. The same applies at lines 2477 and 3198.
-- [ ] `common/national_focus/60s_MOR.txt:1595` (scope) RIF = { set_autonomy = { target = RIF ... } } runs in RIF's own scope, so RIF sets autonomy on itself instead of the overlord freeing it.  
+- [x] `common/national_focus/60s_MOR.txt:1422` (other) every_country has only a limit and no effects, so nothing happens to the Arab League countries; add_to_tech_sharing_group then applies only to ROOT. The same applies at lines 2477 and 3198. **Fixed:** Add Morocco and the Arab League members to the research group in the three cooperation focuses.
+- [x] `common/national_focus/60s_MOR.txt:1595` (scope) RIF = { set_autonomy = { target = RIF ... } } runs in RIF's own scope, so RIF sets autonomy on itself instead of the overlord freeing it. **Fixed:** Release Rif through Morocco when it is a Moroccan subject, then apply the existing Rif political effects in Rif scope.  
   Fix: `Move set_autonomy out of the RIF block, into ROOT/overlord scope.`
-- [ ] `common/national_focus/60s_MOR.txt:2218` (scope) In MOR_60s_SUPPORT_OUFKIR, every_country (NATO, not FRA) has no effects, and the following add_opinion_modifier target = MOR runs in MOR's own scope, so Morocco gets an opinion modifier towards itself.  
+- [x] `common/national_focus/60s_MOR.txt:2218` (scope) In MOR_60s_SUPPORT_OUFKIR, every_country (NATO, not FRA) has no effects, and the following add_opinion_modifier target = MOR runs in MOR's own scope, so Morocco gets an opinion modifier towards itself. **Fixed:** Apply the Oufkir opinion penalty from each eligible NATO country toward Morocco.  
   Fix: `Move the add_opinion_modifier block inside the every_country block.`
-- [ ] `common/national_focus/60s_MOR.txt:4181` (copy-paste) MOR_60s_PROCLAIM_SOCIALIST_REPUBLIC sets communism as the ruling party but sets popularities to islamism = 100, which was copied from the Islamic Republic sibling; the new communist government has 0% support.  
+- [x] `common/national_focus/60s_MOR.txt:4181` (copy-paste) MOR_60s_PROCLAIM_SOCIALIST_REPUBLIC sets communism as the ruling party but sets popularities to islamism = 100, which was copied from the Islamic Republic sibling; the new communist government has 0% support. **Fixed:** Give the communist government the starting popularity when Morocco proclaims the Socialist Republic.  
   Fix: `set_popularities = { communism = 100 }`
 
 ## common/national_focus/60s_NGA.txt
