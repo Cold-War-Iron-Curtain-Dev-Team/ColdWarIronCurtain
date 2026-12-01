@@ -40,7 +40,7 @@ before merging `mkultra-dev` into `development-branch`.**
 - **Core Espionage & UI:**
   - Economy & math: Catalogue costs remain in millions (`$1M-$125M`) and convert to
     billions (`× 0.001`) in `CWIC_espionage_calculate_selected_operation` (`$M` / `$B`
-    display); Mission Type 5 casualty typo fixed (`0.05/0.08`); black-market cost boost
+    display); Mission Type 5 casualty typo fixed (`0.05/0.08`); black-market cost boost (read at close-out, but its flag `CWIC_esp_black_market_boost` is set nowhere yet, so the discount never applies)
     and smoothed counter-intelligence curve wired; agency maintenance synced.
   - Multi-slot, MIA queues & Abort: Idempotent Slots 1–3 reconcile preserves Slots 2/3;
     per-seat MIA FIFO queues (`CWIC_esp_mia_q_page_1..5`, `CWIC_espionage_advance_mia_queue`)
@@ -70,7 +70,7 @@ before merging `mkultra-dev` into `development-branch`.**
     exclusion), filled all empty reward entries, fixed `"PLA"` typos, and enabled
     campaign description panels.
 - **Windows 95 Release Event:**
-  - Wired `USA_TECH.10` (August 24, 1995) and global `USA_TECH.110` (`CWIC_news_world`)
+  - Wired `cwic_museum.52` (August 24, 1995) and global `cwic_museum.152` (`CWIC_news_world`)
     with custom Windows 95 startup chime (`sound/cwic_windows_95.asset` ->
     `sound/events/cwic_windows_95_startup.wav`) and bespoke event artwork
     (`interface/CWIC_windows_95.gfx`).
@@ -84,7 +84,7 @@ Release target: MKUltra, psychotronics and the espionage system are slated for C
   Directorate; the East-West interplay) were rewritten from sources read for the
   purpose, 130 to 178 words each. Every described event of the research layers now
   carries a `# Sources:` comment (134 events); invented events say so.
-  `CWIC Backup/documentation/MKUltra_Psychotronics_Sources.md` indexes them and is
+  `CWIC Backup/documentation/Bibliography.md` indexes them and is
   rebuilt with `_tools/intelligence/sources_index.py`.
 - **Events that could fire before the thing they describe** now wait for it:
   `cwic_mkultra.300` (26 July 1963), `.330` (15 July 1977), `.366` (18 September 1975,
@@ -110,16 +110,61 @@ Release target: MKUltra, psychotronics and the espionage system are slated for C
   capped at 25 entries (`CWIC_espionage_trim_squad_history`); tooltips and phase texts
   that printed a raw name now print the technology or a plain sentence; the unloaded
   `localisation/english/Espionage Prompt.txt` is removed.
-- **Macintosh, Quadra and Windows 98:** `USA_TECH.11` (24 January 1984, the original
-  Macintosh's startup sound), `USA_TECH.13` (the Macintosh Quadra 840AV, 29 July 1993,
-  with that machine's chime) and `USA_TECH.12` (25 June 1998), news events
-  `USA_TECH.111/.113/.112`, and hidden relays `USA_TECH.1010-1013` that make all four
+- **Macintosh, Quadra and Windows 98:** `cwic_museum.50` (24 January 1984, the original
+  Macintosh's startup sound), `cwic_museum.51` (the Macintosh Quadra 840AV, 29 July 1993,
+  with that machine's chime) and `cwic_museum.53` (25 June 1998), news events
+  `cwic_museum.150`, `.151` and `.153`, and hidden relays `cwic_museum.1050-1053` that make all four
   computer events land on their day.
 - **Espionage debug events:** `events/CWIC_Espionage_debug_events.txt` (namespace
   `cwic_esp_debug`, console only): end the slot-one operation as a success, a failure
   or a detected failure through the mission's own close-out; funds; and for each
   project a pair of events that lists it and marks every step before its finale done.
   Written from the code; not yet run in the game.
+
+## The Cultural and Technological Museum (added December 1, 2026)
+
+Design: `CWIC Museum Design.docx` (the author's document; not in the repository).
+
+- **What it is:** 54 dated exhibits, 1984 to 2003, each a country event for its host on
+  the historical day and, for 26 of them, a plain world news event two days later
+  (`events/CWIC_Museum_events.txt`, namespace `cwic_museum`: exhibits 1-73, news 100
+  higher, hidden daily waiters 1000 higher). Hosts: USA, CAN, ENG, WGR, FRA, JAP, FIN.
+  One monthly pulse (`cwic_museum_monthly_pulse`) dispatches them inside two-month
+  windows, so late bookmarks never replay a past exhibit.
+- **Moved in:** the Macintosh, the Quadra 840AV, Windows 95 and Windows 98 left the
+  Silicon Valley chain and are exhibits 50-53 with their effects, pictures and sounds
+  unchanged. They are ordinary country and news events; none uses the superevent window.
+- **Added:** exhibits 60-67 (the Amiga 1000 in New York, Amstrad buying Sinclair, Super
+  Mario Bros., the Game Boy, Torvalds's announcement from Helsinki, the .mp3 extension,
+  the Chaos Computer Club's Btx hack, Another World) and 70-73 (Matrox G100/G200 and G400,
+  ATI's Toronto listing and RAGE 128). Each gives a one-use research bonus and a little
+  political power; news events give nothing.
+- **Research:** every one of the 80 shown texts was researched and rewritten (country
+  events at a median of 165 words, news at 135 in news-agency style) and carries a
+  `# Sources:` comment. Titles and option lines that claimed what nobody could know on
+  the day were replaced.
+- **Dates:** the Matrox DigiSuite exhibit moved from 15 April to 5 August 1996, the
+  earliest showing a primary source confirms, and Virtual Futures from 14 to 6 May 1994,
+  the opening day the organisers give (the exhibit is now the conference, since Nick Land's
+  talk there could not be confirmed). Days the research could not confirm, kept
+  as scheduling choices and worded so the text holds: the Amstrad CPC 464 (June 1984),
+  The Thirst for Annihilation (1992), Creatures (November
+  1996), NVIDIA's GeForce 256 (11 October 1999), the 1 GHz Athlon (6 March 2000), Another
+  World (November 1991), the Matrox G200 (one source), the Day of Defeat beta, Day of
+  Defeat at retail (sources found give 6 May 2003; the design document gives 8 May),
+  Planescape: Torment (an Interplay release of 10 December 1999 is cited against the
+  12th) and Myst (one newspaper is cited for 30 September 1993 against the 24th).
+- **Audio:** eight event cues (`sound/cwic_museum_sounds.asset`, `cwic_startup_sounds.asset`,
+  `cwic_windows_95.asset`) are 44.1 kHz 16-bit stereo PCM, and three radio tracks are Ogg
+  Vorbis; every cue an exhibit plays is defined and has its file. The George Harrison
+  events are silent by design. Nothing has been heard in the game yet, and the
+  redistribution status of the recordings is not documented in the repository.
+- **Bibliography:** `CWIC Backup/documentation/Bibliography.md` is rebuilt from the
+  `# Sources:` comments by `_tools/intelligence/sources_index.py`; the release test fails
+  when it is out of date.
+- **Tests:** `python -I -B _tools/intelligence/check_museum.py` (7 tests: encoding,
+  the exhibit, waiter and news inventory, sprites, text, effects and the Dragon Quest III
+  week, audio, unique names).
 
 ## Source regression checks
 
@@ -184,11 +229,11 @@ Result on November 30, 2026, working tree on top of `64ae3292e3`: `check_merge.p
    `20050`) in the Black Ops panel.
 4. Exercise MKUltra (case-file folder UI, 1970 MKNAOMI EO, Artichoke, Grill Flame) and
    WP/SOV Psychotronics (multi-country archive notices, Project X, Directorate stages).
-5. Console-test `event USA_TECH.10` and `event USA_TECH.110` to confirm the Windows 95
+5. Console-test `event cwic_museum.52` and `event cwic_museum.152` to confirm the Windows 95
    startup chime plays cleanly and both event pictures render inside their frames.
 
-6. Console-test `event USA_TECH.11`, `event USA_TECH.13` and `event USA_TECH.12` (and
-   the news events `USA_TECH.111`, `.113`, `.112`): each sound plays once, each picture
+6. Console-test `event cwic_museum.50`, `event cwic_museum.51` and `event cwic_museum.53` (and
+   the news events `cwic_museum.150`, `.151`, `.153`): each sound plays once, each picture
    sits in its frame.
 7. Read ten of the rewritten event descriptions in their windows, the longest among
    them (`cwic_mkultra.500`, 178 words), and confirm none is cut off; confirm the timed
@@ -196,6 +241,13 @@ Result on November 30, 2026, working tree on top of `64ae3292e3`: `check_merge.p
 8. Recruit operatives of the repaired cultures (Azeri, Belarusian, Kalmyk, Mordvin,
    Aymara, Venda, Pedi, Tutsi, Sardinian, Bengali Hindu) until each shows a first name
    and a surname.
+
+9. Museum: start before a dated exhibit as its host and let it arrive by itself (for
+   example the United States before 24 January 1984 and before 24 August 1995, Japan
+   before 10 February 1988, Canada before 5 August 1996, Finland before 25 August 1991);
+   confirm the day, one delivery, the sound where there is one, and that the world news
+   follows two days later for other countries only. As Japan, confirm the Dragon Quest
+   III spirit ends seven days after it starts and touches no other country.
 
 The step-by-step script for these gates is
 `CWIC Backup/documentation/MKUltra_Playtest_Script.md`.

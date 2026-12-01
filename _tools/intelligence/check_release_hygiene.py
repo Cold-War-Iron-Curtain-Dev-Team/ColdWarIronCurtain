@@ -462,7 +462,7 @@ class ReleaseHygieneTests(unittest.TestCase):
     def test_described_layer_events_carry_a_sources_comment(self):
         missing = []
         for p in sorted((MOD / 'events').glob('*.txt')):
-            if not p.name.startswith(('USA_MKUltra', 'WP_Psychotronics', 'SOV_Psychotronics', 'CWIC_psych_interplay', 'CWIC_tripartite')):
+            if not p.name.startswith(('USA_MKUltra', 'WP_Psychotronics', 'SOV_Psychotronics', 'CWIC_psych_interplay', 'CWIC_tripartite', 'CWIC_Museum')):
                 continue
             lines = p.read_text(encoding='utf-8-sig', errors='replace').splitlines()
             for i, line in enumerate(lines):
@@ -500,6 +500,17 @@ class ReleaseHygieneTests(unittest.TestCase):
                     'cwic_museum.51.t', 'cwic_museum.51.d', 'cwic_museum.51.a',
                     'cwic_museum.150.t', 'cwic_museum.150.d', 'cwic_museum.153.t', 'cwic_museum.153.d', 'cwic_museum.151.t', 'cwic_museum.151.d'):
             self.assertIn(key, self.loc_keys)
+
+    # ------------------------------------------------------------------
+    # The running bibliography is rebuilt from the '# Sources:' comments, never edited by hand.
+    def test_bibliography_matches_the_sources_comments(self):
+        import sources_index
+        text, totals = sources_index.build()
+        path = pathlib.Path(sources_index.OUT)
+        self.assertTrue(path.is_file(), 'run: python -I -B _tools/intelligence/sources_index.py')
+        current = path.read_text(encoding='utf-8').replace('\r\n', '\n')
+        self.assertEqual(current, text, 'Bibliography.md is out of date; run: python -I -B _tools/intelligence/sources_index.py')
+        self.assertGreater(totals[0], 130)
 
 
 if __name__ == '__main__':

@@ -13,7 +13,7 @@ run in the game unless that record says so.
   user folder before launching again; the next launch overwrites them.
 - In `error.log`, search for these words. Any hit is a finding:
   `MKUltra`, `mkultra`, `psych`, `Psychotronics`, `spionage`, `black_ops`,
-  `case_file`, `USA_TECH`, `cwic_startup`, `Parent window`.
+  `case_file`, `cwic_museum`, `cwic_startup`, `Parent window`.
 
 ## 1. Load (gate 1)
 
@@ -106,14 +106,14 @@ As the United States:
 
 | Console | Expected |
 | --- | --- |
-| `event USA_TECH.10` | Windows 95. The startup sound plays once; the picture sits inside its frame |
-| `event USA_TECH.110` | The news event |
-| `event USA_TECH.11` | The Macintosh. Its chime plays once (under a second long) |
-| `event USA_TECH.111` | The news event. No second chime for a country that already heard it |
-| `event USA_TECH.13` | The Macintosh Quadra 840AV. Its chime plays once (about two seconds) |
-| `event USA_TECH.113` | The news event. No second chime for a country that already heard it |
-| `event USA_TECH.12` | Windows 98. Its sound plays once (about seven seconds) |
-| `event USA_TECH.112` | The news event. No second sound for a country that already heard it |
+| `event cwic_museum.52` | Windows 95. The startup sound plays once; the picture sits inside its frame |
+| `event cwic_museum.152` | The news event |
+| `event cwic_museum.50` | The Macintosh. Its chime plays once (under a second long) |
+| `event cwic_museum.150` | The news event. No second chime for a country that already heard it |
+| `event cwic_museum.51` | The Macintosh Quadra 840AV. Its chime plays once (about two seconds) |
+| `event cwic_museum.151` | The news event. No second chime for a country that already heard it |
+| `event cwic_museum.53` | Windows 98. Its sound plays once (about seven seconds) |
+| `event cwic_museum.153` | The news event. No second sound for a country that already heard it |
 
 On a normal run the four should appear on 24 January 1984, 29 July 1993,
 24 August 1995 and 25 June 1998.
@@ -181,3 +181,29 @@ For each project: fire the two events, open the project in the window, launch th
 offered operation with your squad, then `event cwic_esp_debug.1` and read the result
 window and the bulletin. Repeat with `.2` and `.3` after `event cwic_esp_debug.90`
 and the two project events again.
+
+## 8. The museum (gate 9)
+
+Exhibits arrive by themselves on their historical day. To look at any of them at
+once, as the host country: `event cwic_museum.N` for the country event and
+`event cwic_museum.1NN` for its news event.
+
+| As | Console | Look for |
+| --- | --- | --- |
+| United States | `event cwic_museum.50`, `.51`, `.52`, `.53` | The four computer exhibits of section 5 |
+| United States | `event cwic_museum.11` then `.111` | DOOM. Text fits its window; the news text reads as an agency report |
+| United States | `event cwic_museum.17` | Myst: its cue plays once |
+| United States | `event cwic_museum.60` then `.160` | The Amiga 1000 at Lincoln Center (new) |
+| Canada (`tag CAN`) | `event cwic_museum.14` | Baldur's Gate: its cue plays once |
+| Canada | `event cwic_museum.70`, `.71`, `.72`, `.73` | Matrox and ATI in the 1990s (new); each gives one research bonus |
+| United Kingdom (`tag ENG`) | `event cwic_museum.24` then `.124` | George Harrison: no sound at all |
+| United Kingdom | `event cwic_museum.61` | Amstrad buys Sinclair (new) |
+| Japan (`tag JAP`) | `event cwic_museum.30` | Dragon Quest III: the spirit lasts 7 days; the text marks the 35% as satire |
+| Japan | `event cwic_museum.62`, `.63` | Super Mario Bros. and the Game Boy (new) |
+| Finland (`tag FIN`) | `event cwic_museum.64` then `.164` | Torvalds's announcement (new); Finland is a museum host |
+| Germany (`tag WGR`) | `event cwic_museum.65`, `.66` | The .mp3 extension and the Btx hack (new) |
+| France (`tag FRA`) | `event cwic_museum.67` | Another World (new) |
+
+On a normal run, note the day each exhibit appears and compare it with the dated
+comment above its event in `events/CWIC_Museum_events.txt`. The music player should
+list the museum radio station with its three tracks.

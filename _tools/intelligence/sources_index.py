@@ -1,7 +1,14 @@
-"""Build the sources index for the MKUltra / psychotronics / interplay events from
-the '# Sources:' comments above the events. Each distinct source is listed once
-with the events that cite it; blocks written as free prose are listed by event.
-usage, from the repository root: python -I -B _tools/intelligence/sources_index.py"""
+"""The running bibliography: built from the '# Sources:' comments above the events.
+
+Every event file in the mod that carries such comments is read. Each distinct
+source is listed once per file with the events that cite it; comments written as
+free prose are listed by event. The comments are the record; this file only
+gathers them, so it is rebuilt, never edited by hand.
+
+usage, from the repository root:
+    python -I -B _tools/intelligence/sources_index.py           rebuild the document
+    python -I -B _tools/intelligence/sources_index.py --check   exit 1 if the document is out of date
+"""
 import glob
 import io
 import os
@@ -10,17 +17,25 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MOD = os.path.join(ROOT, 'Cold War Iron Curtain')
-OUT = os.path.join(ROOT, 'CWIC Backup', 'documentation', 'MKUltra_Psychotronics_Sources.md')
-PREFIX = ('USA_MKUltra', 'WP_Psychotronics', 'SOV_Psychotronics', 'CWIC_psych_interplay', 'CWIC_tripartite')
-items = {}      # normalised head -> [head, set(events), url]
-prose = []      # (file, event, text)
-inventions = []
-n_events = 0
-for p in sorted(glob.glob(os.path.join(MOD, 'events', '*.txt'))):
-    name = os.path.basename(p)
-    if not name.startswith(PREFIX):
-        continue
-    lines = io.open(p, encoding='utf-8-sig', errors='replace').read().replace('\r\n', '\n').split('\n')
+OUT = os.path.join(ROOT, 'CWIC Backup', 'documentation', 'Bibliography.md')
+
+SECTIONS = (  # heading, file-name prefixes
+    ('The Cultural and Technological Museum', ('CWIC_Museum',)),
+    ('MKUltra', ('USA_MKUltra',)),
+    ('Warsaw Pact and Soviet psychotronics', ('WP_Psychotronics', 'SOV_Psychotronics')),
+    ('East-West interplay and the allied programs', ('CWIC_psych_interplay', 'CWIC_tripartite')),
+)
+
+
+def evsort(e):
+    ns, n = e.rsplit('.', 1)
+    return (ns, int(n))
+
+
+def read_file(path):
+    """-> (number of events with a comment, {key: [head, set(events)]}, [(event, prose)], [inventions])"""
+    lines = io.open(path, encoding='utf-8-sig', errors='replace').read().replace('\r\n', '\n').split('\n')
+    items, prose, inventions, count = {}, [], [], 0
     for i, ln in enumerate(lines):
         if not re.match(r'(country_event|news_event)\s*=\s*\{', ln):
             continue
@@ -33,7 +48,7 @@ for p in sorted(glob.glob(os.path.join(MOD, 'events', '*.txt'))):
         start = [j for j, c in enumerate(com) if c.lstrip().startswith('# Sources')]
         if not ident or not start:
             continue
-        n_events += 1
+        count += 1
         ev = ident.group(1)
         block = com[start[0]:]
         first = block[0].split('Sources', 1)[1].lstrip(':').strip()
@@ -41,54 +56,89 @@ for p in sorted(glob.glob(os.path.join(MOD, 'events', '*.txt'))):
             inventions.append(ev)
             continue
         body = block[1:]
-        new_style = any(b.startswith('#     ') for b in body) or all(len(b) < 100 for b in body) and any('Supports:' in b for b in body)
-        if new_style and not first:
-            cur = None
-            entries = []
+        itemised = not first and any(b.startswith('#     ') for b in body)
+        if itemised:
+            entries, cur = [], None
             for b in body:
                 text = b[1:]
                 if text.startswith('     '):
                     if cur is not None:
                         cur.append(text.strip())
-                elif text.strip().startswith('('):
-                    continue
+                elif text.strip().startswith('(') or text.strip().lower().startswith(('hidden:', 'prices are')):
+                    cur = None
                 else:
                     cur = [text.strip()]
                     entries.append(cur)
             for e in entries:
                 full = ' '.join(e)
                 head = re.split(r'\s+Supports:', full)[0].strip().rstrip('.')
-                url = re.search(r'https?://\S+', full)
                 key = re.sub(r'[^a-z0-9]+', ' ', re.split(r'https?://', head)[0].lower()).strip()[:90]
-                slot = items.setdefault(key, [head, set(), url.group(0).rstrip('.,);') if url else ''])
-                slot[1].add(ev)
+                if key:
+                    items.setdefault(key, [head, set()])[1].add(ev)
         else:
             text = ' '.join(([first] if first else []) + [b.lstrip('#').strip() for b in body])
-            prose.append((name, ev, text))
+            prose.append((ev, text))
+    return count, items, prose, inventions
 
 
-def evsort(e):
-    ns, n = e.rsplit('.', 1)
-    return (ns, int(n))
+def build():
+    files = sorted(glob.glob(os.path.join(MOD, 'events', '*.txt')))
+    claimed = set()
+    out = ['# Bibliography', '',
+           'The sources behind the mod\'s researched events, gathered from the `# Sources:` comments above',
+           'the events in `Cold War Iron Curtain/events/`. The comments are the record. This document is',
+           'rebuilt from them and is never edited by hand:', '',
+           '    python -I -B _tools/intelligence/sources_index.py', '',
+           'The release test fails when this file no longer matches the comments.', '']
+    totals = [0, 0, 0, 0]
+    groups = list(SECTIONS) + [('Other researched events', None)]
+    for heading, prefixes in groups:
+        mine = []
+        for f in files:
+            name = os.path.basename(f)
+            if f in claimed:
+                continue
+            if prefixes is None or name.startswith(prefixes):
+                mine.append(f)
+        body = []
+        for f in mine:
+            count, items, prose, inventions = read_file(f)
+            if not count:
+                continue
+            claimed.add(f)
+            totals[0] += count
+            totals[1] += len(items)
+            totals[2] += len(prose)
+            totals[3] += len(inventions)
+            body += ['### `%s`' % os.path.basename(f), '',
+                     'Events with a sources comment: %d.' % count, '']
+            for key in sorted(items):
+                head, evs = items[key]
+                body.append('- %s' % head)
+                body.append('  - cited by: %s' % ', '.join(sorted(evs, key=evsort)))
+            if prose:
+                body += ['', 'Source notes written as prose:', '']
+                body += ['- `%s`: %s' % (ev, text) for ev, text in prose]
+            if inventions:
+                body += ['', 'Marked as invention (no real person, body or date attached): ' +
+                         ', '.join('`%s`' % e for e in sorted(inventions, key=evsort)) + '.']
+            body.append('')
+        if body:
+            out += ['## ' + heading, ''] + body
+    out.insert(10, 'Events with a sources comment: %d. Source entries: %d. Prose notes: %d. Marked as invention: %d.'
+               % tuple(totals))
+    out.insert(11, '')
+    return '\n'.join(out).encode('ascii', 'replace').decode('ascii').rstrip('\n') + '\n', totals
 
 
-out = ['# Sources index: MKUltra, psychotronics and interplay events', '',
-       'Built from the `# Sources:` comments above the events in `Cold War Iron Curtain/events/`.',
-       'The comments are the record; this index only gathers them. To rebuild it after an edit, run',
-       '`python -I -B _tools/intelligence/sources_index.py` from the repository root.', '',
-       'Events with a sources comment: %d. Distinct sources indexed below: %d. Events whose comment is free prose: %d.'
-       % (n_events, len(items), len(prose)),
-       'Events marked as invention (no real person, body or date attached): %d.' % len(inventions), '',
-       '## Sources and the events that cite them', '']
-for key in sorted(items):
-    head, evs, url = items[key]
-    out.append('- %s' % head)
-    out.append('  - cited by: %s' % ', '.join(sorted(evs, key=evsort)))
-out += ['', '## Events with free-prose source notes', '']
-for name, ev, text in prose:
-    out.append('- `%s` (%s): %s' % (ev, name, text))
-out += ['', '## Events marked as invention', '', ', '.join('`%s`' % e for e in sorted(inventions, key=evsort)), '']
-data = '\n'.join(out)
-data = data.encode('ascii', 'replace').decode('ascii')
-io.open(OUT, 'w', encoding='utf-8', newline='\n').write(data)
-print('events %d, sources %d, prose %d, inventions %d, bytes %d' % (n_events, len(items), len(prose), len(inventions), len(data)))
+if __name__ == '__main__':
+    text, totals = build()
+    if '--check' in sys.argv:
+        current = io.open(OUT, encoding='utf-8').read().replace('\r\n', '\n') if os.path.isfile(OUT) else ''
+        if current != text:
+            print('Bibliography.md is out of date; run: python -I -B _tools/intelligence/sources_index.py')
+            sys.exit(1)
+        print('Bibliography.md is current')
+    else:
+        io.open(OUT, 'w', encoding='utf-8', newline='\n').write(text)
+        print('events %d, source entries %d, prose notes %d, inventions %d, bytes %d' % (tuple(totals) + (len(text),)))
