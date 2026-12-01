@@ -5,602 +5,602 @@
 
 ## common/achievements/IC_achievements.txt
 
-- [ ] `common/achievements/IC_achievements.txt:12` (always-false) Several achievements check flags that are never set anywhere, so they are unobtainable: CWIC_Achievement_USA_Won_WW3 (12), PRC_Win_CCW (36), Soviet_Moon_Landing (49), Yeltisn_Shell_Supreme_Soviet (62), Kennedy_Trio (75), PMR_Restore_SOV (88), country flags Liberal_Indonesia (127,155) and Pax_Americana (197).
-- [ ] `common/achievements/IC_achievements.txt:129` (other) dream_of_liberal_indonesia requires NOT = { country_exists = DAR ... BUT } which is NOT(all exist), so it passes as soon as any one of the four is gone instead of requiring all to be gone.  
+- [ ] `common/achievements/IC_achievements.txt:12` (always-false) Several achievements check flags that are never set anywhere, so they are unobtainable: CWIC_Achievement_USA_Won_WW3 (12), PRC_Win_CCW (36), Soviet_Moon_Landing (49), Yeltisn_Shell_Supreme_Soviet (62), Kennedy_Trio (75), PMR_Restore_SOV (88), country flags Liberal_Indonesia (127,155) and Pax_Americana (197). **Deferred:** Connected the PRC victory, Soviet crewed lunar landing, Yeltsin Black October, three Kennedy election, and Pax Americana achievements to existing milestones. The US WW3 and PMR achievements lack defined victory outcomes, and Indonesia’s liberal route is deliberately commented out.
+- [x] `common/achievements/IC_achievements.txt:129` (other) dream_of_liberal_indonesia requires NOT = { country_exists = DAR ... BUT } which is NOT(all exist), so it passes as soon as any one of the four is gone instead of requiring all to be gone. **Refuted:** HOI4 NOT negates each child. The four country_exists checks already require all four countries to be absent.  
   Fix: `Wrap in NOT = { OR = { ... } } or list four separate NOT blocks.`
 
 ## common/ai_strategy/Africa.txt
 
-- [ ] `common/ai_strategy/Africa.txt:34` (copy-paste) SOV_Support_DOC sends lend-lease to COG (the enemy) instead of DOC.  
+- [x] `common/ai_strategy/Africa.txt:34` (copy-paste) SOV_Support_DOC sends lend-lease to COG (the enemy) instead of DOC. **Fixed:** Send the Soviet Congo Crisis lend-lease to DOC, the intended beneficiary.  
   Fix: `id = DOC`
 
 ## common/ai_strategy/CWIC_building_strategies.txt
 
-- [ ] `common/ai_strategy/CWIC_building_strategies.txt:20` (other) food_deficit_better enables at rubber < 60 but aborts at rubber > 30, so it never runs in its intended 30-60 band (only <=30, overlapping food_deficit).  
+- [x] `common/ai_strategy/CWIC_building_strategies.txt:20` (other) food_deficit_better enables at rubber < 60 but aborts at rubber > 30, so it never runs in its intended 30-60 band (only <=30, overlapping food_deficit). **Fixed:** Keep the mild food-deficit construction strategy active below its recovery threshold of 75, clearing the overlap between activation and cancellation thresholds.  
   Fix: `abort = { check_variable = { resource@rubber > 75 } } (or another threshold above 60)`
 
 ## common/ai_strategy/GRE.txt
 
-- [ ] `common/ai_strategy/GRE.txt:44` (copy-paste) Greece_avoid_korea_war applies 'support' to GRE itself (self-target, no effect); name implies KOR volunteers.
+- [x] `common/ai_strategy/GRE.txt:44` (copy-paste) Greece_avoid_korea_war applies 'support' to GRE itself (self-target, no effect); name implies KOR volunteers. **Fixed:** Reduce Greek AI volunteer interest in South Korea while Greece fights the PDG, following other Korean War volunteer strategies.
 
 ## common/ai_strategy/INO.txt
 
-- [ ] `common/ai_strategy/INO.txt:40` (copy-paste) HOL_support_WPA is allowed only for WPA, so WPA lend-leases to itself; HOL never gets the strategy.  
+- [x] `common/ai_strategy/INO.txt:40` (copy-paste) HOL_support_WPA is allowed only for WPA, so WPA lend-leases to itself; HOL never gets the strategy. **Fixed:** Apply the WPA lend-lease strategy to the Netherlands while preserving WPA as the recipient.  
   Fix: `allowed = { original_tag = HOL }`
 
 ## common/characters/GHA.txt
 
-- [ ] `common/characters/GHA.txt:75` (copy-paste) GHA_Emmanuel_Kotoka is given the name of an unrelated person (Hermann Langbein), so the Ghanaian field marshal shows the wrong name in game.  
+- [x] `common/characters/GHA.txt:75` (copy-paste) GHA_Emmanuel_Kotoka is given the name of an unrelated person (Hermann Langbein), so the Ghanaian field marshal shows the wrong name in game. **Fixed:** Display Emmanuel Kotoka’s own name on his Ghanaian field marshal record.  
   Fix: `name="Emmanuel Kotoka"`
 
 ## common/characters/SIA.txt
 
-- [ ] `common/characters/SIA.txt:14` (typo) Undefined trait 'artillery_specialist'.
-- [ ] `common/characters/SIA.txt:35` (typo) Trait 'infantry_officer' split into two undefined tokens 'infantry officer'.  
+- [x] `common/characters/SIA.txt:14` (typo) Undefined trait 'artillery_specialist'. **Fixed:** Remove the undefined artillery_specialist token from the Thai commander, which has no existing unit-leader equivalent.
+- [x] `common/characters/SIA.txt:35` (typo) Trait 'infantry_officer' split into two undefined tokens 'infantry officer'. **Fixed:** Restore the infantry_officer trait on the Thai commander by using its single identifier.  
   Fix: `replace 'infantry officer' with 'infantry_officer'`
-- [ ] `common/characters/SIA.txt:157` (typo) Undefined trait 'reckless' (vanilla id is trait_reckless); also at line 234.  
+- [x] `common/characters/SIA.txt:157` (typo) Undefined trait 'reckless' (vanilla id is trait_reckless); also at line 234. **Fixed:** Use trait_reckless for the two Thai commanders who had the undefined reckless token.  
   Fix: `reckless -> trait_reckless (lines 157, 234)`
 
 ## common/characters/SLU.txt
 
-- [ ] `common/characters/SLU.txt:13` (typo) Undefined trait 'militia_officer'.
+- [x] `common/characters/SLU.txt:13` (typo) Undefined trait 'militia_officer'. **Fixed:** Use the mod’s militias_officer trait for the Sulu and Moro militia commanders.
 
 ## common/characters/USA.txt
 
-- [ ] `common/characters/USA.txt:16` (typo) Undefined traits armor_leader/armor_expert (vanilla ids are panzer_leader/panzer_expert); lines 16,17,73,74,102.  
+- [x] `common/characters/USA.txt:16` (typo) Undefined traits armor_leader/armor_expert (vanilla ids are panzer_leader/panzer_expert); lines 16,17,73,74,102. **Fixed:** Use panzer_leader and panzer_expert for American commanders with armor traits.  
   Fix: `armor_leader -> panzer_leader, armor_expert -> panzer_expert`
-- [ ] `common/characters/USA.txt:123` (typo) Undefined trait 'mountaineer' (vanilla is trait_mountaineer).  
+- [x] `common/characters/USA.txt:123` (typo) Undefined trait 'mountaineer' (vanilla is trait_mountaineer). **Fixed:** Use trait_mountaineer for the American commander’s mountain trait.  
   Fix: `mountaineer -> trait_mountaineer`
-- [ ] `common/characters/USA.txt:395` (typo) Undefined trait 'cautious' (should be trait_cautious); same in VIE.txt:307 and VIE.txt:925.  
+- [x] `common/characters/USA.txt:395` (typo) Undefined trait 'cautious' (should be trait_cautious); same in VIE.txt:307 and VIE.txt:925. **Fixed:** Use trait_cautious for the affected American and South Vietnamese commanders.  
   Fix: `cautious -> trait_cautious (USA.txt:395, VIE.txt:307, VIE.txt:925)`
 
 ## common/characters/USA_Naval_Leaders.txt
 
-- [ ] `common/characters/USA_Naval_Leaders.txt:17` (typo) Undefined naval traits 'sea_wolf' (vanilla 'seawolf') and 'cold_water_expert'; lines 17,25,62,68,104,112.  
+- [x] `common/characters/USA_Naval_Leaders.txt:17` (typo) Undefined naval traits 'sea_wolf' (vanilla 'seawolf') and 'cold_water_expert'; lines 17,25,62,68,104,112. **Fixed:** Use the existing seawolf and arctic_water_expert traits on the three American admirals.  
   Fix: `sea_wolf -> seawolf; cold_water_expert has no equivalent - remove or define`
 
 ## common/characters/VIN.txt
 
-- [ ] `common/characters/VIN.txt:438` (typo) Undefined traits 'invader' and 'amphibious' (vanilla naval_invader).  
+- [x] `common/characters/VIN.txt:438` (typo) Undefined traits 'invader' and 'amphibious' (vanilla naval_invader). **Fixed:** Use the army’s naval_invader trait on Tạ Xuân Thu in place of two undefined amphibious tokens.  
   Fix: `replace 'invader amphibious' with 'naval_invader'`
 
 ## common/characters/YUG.txt
 
-- [ ] `common/characters/YUG.txt:306` (typo) Undefined country leader trait 'HOS_only_in_name'.
+- [x] `common/characters/YUG.txt:306` (typo) Undefined country leader trait 'HOS_only_in_name'. **Fixed:** Define Ivan Ribar’s localized ceremonial head-of-state trait without adding gameplay modifiers.
 
 ## common/decisions/Angola_Decisions.txt
 
-- [ ] `common/decisions/Angola_Decisions.txt:341` (copy-paste) NGA_Reform_the_Armed_Forces_vs_HAS complete_effect adds the province modifiers to cost_modifier_reform (the trigger temp var) instead of cost_modifier_reform_effect, so they have no effect on the cost.  
+- [x] `common/decisions/Angola_Decisions.txt:341` (copy-paste) NGA_Reform_the_Armed_Forces_vs_HAS complete_effect adds the province modifiers to cost_modifier_reform (the trigger temp var) instead of cost_modifier_reform_effect, so they have no effect on the cost. **Fixed:** Calculate the same reform cost at eligibility and on purchase using Hausa-controlled Sokoto, Kano, and the three province checks; apply province costs to the actual XP charge.  
   Fix: `cost_modifier_reform_effect at 341/351/361; align the available block's state checks with the effect`
-- [ ] `common/decisions/Angola_Decisions.txt:510` (always-false) Secure_Our_Independence_BFR activation checks NGA flag biafra_war, but the flag that is actually set is biafran_war, so the mission never activates.  
+- [x] `common/decisions/Angola_Decisions.txt:510` (always-false) Secure_Our_Independence_BFR activation checks NGA flag biafra_war, but the flag that is actually set is biafran_war, so the mission never activates. **Fixed:** Use Nigeria’s biafran_war flag to activate and clear Biafra’s independence mission.  
   Fix: `use biafran_war at lines 510 and 530`
-- [ ] `common/decisions/Angola_Decisions.txt:1035` (scope) Raid_The_FNLA and Raid_The_MPLA (line 1373) check CARNATION_REV_SUCCESS on the decision taker instead of POR, unlike every sibling decision.  
+- [x] `common/decisions/Angola_Decisions.txt:1035` (scope) Raid_The_FNLA and Raid_The_MPLA (line 1373) check CARNATION_REV_SUCCESS on the decision taker instead of POR, unlike every sibling decision. **Refuted:** The existing OR exempts all non-Portuguese raiders, and Portugal reads the flag in its own scope, matching the sibling anti-insurgent bombing gates.  
   Fix: `NOT = { POR = { has_country_flag = CARNATION_REV_SUCCESS } }`
-- [ ] `common/decisions/Angola_Decisions.txt:1176` (copy-paste) Raid_UNITA targets Portuguese states and has border-war branches for UNT (not allowed) but none for POR (allowed). It is a copy of Raid_The_Portuguese_Angola and never raids UNITA.  
+- [x] `common/decisions/Angola_Decisions.txt:1176` (copy-paste) Raid_UNITA targets Portuguese states and has border-war branches for UNT (not allowed) but none for POR (allowed). It is a copy of Raid_The_Portuguese_Angola and never raids UNITA. **Fixed:** Target adjacent UNITA-held states and divisions in Raid_UNITA, and use the Portuguese attacker branch matching the existing raid events.  
   Fix: `target UNT states (is_owned_by/controlled_by UNT, UNT divisions, is_neighbor_of = UNT) and replace the UNT branch with a POR branch`
-- [ ] `common/decisions/Angola_Decisions.txt:1981` (other) MPLA/UNITA/FNLA_External_Support timeouts apply army_experience and add_manpower twice.  
+- [x] `common/decisions/Angola_Decisions.txt:1981` (other) MPLA/UNITA/FNLA_External_Support timeouts apply army_experience and add_manpower twice. **Fixed:** Remove the duplicate army experience and manpower grants from the MPLA, UNITA and FNLA support missions.  
   Fix: `delete the second pair (1981-1982, 2121-2122, 2595-2596)`
-- [ ] `common/decisions/Angola_Decisions.txt:2030` (always-true) The UNITA/FNLA funding decisions use NOT = { war_end OR{communist} }, which is a NAND, so they stay visible after the war ends and to communist countries.  
+- [x] `common/decisions/Angola_Decisions.txt:2030` (always-true) The UNITA/FNLA funding decisions use NOT = { war_end OR{communist} }, which is a NAND, so they stay visible after the war ends and to communist countries. **Refuted:** HOI4 NOT is NOR. These blocks already hide the decisions if the war has ended or the donor government is excluded.  
   Fix: `split into NOT = { has_global_flag = ANGOLAN_WAR_END } and NOT = { OR = { ... } }`
 
 ## common/decisions/Beijing_pact_decisions.txt
 
-- [ ] `common/decisions/Beijing_pact_decisions.txt:17` (always-false) PRC_Integrate_Back_Into_the_Eastern_Bloc needs the PRC_SOV_faction_leader flag, which nothing in the mod sets, so the decision is never visible.
-- [ ] `common/decisions/Beijing_pact_decisions.txt:197` (always-false) PRC_Integrate_Cambodia requires KMP to have both the maoism and communism governments.  
+- [x] `common/decisions/Beijing_pact_decisions.txt:17` (always-false) PRC_Integrate_Back_Into_the_Eastern_Bloc needs the PRC_SOV_faction_leader flag, which nothing in the mod sets, so the decision is never visible. **Fixed:** Mark PRC when it forms the Peoples Liberation Front of Asia, and dissolve its coalition before transferring PRC and its allies back into the Eastern Bloc.
+- [x] `common/decisions/Beijing_pact_decisions.txt:197` (always-false) PRC_Integrate_Cambodia requires KMP to have both the maoism and communism governments. **Fixed:** Allow either a Maoist or a communist KMP government to meet the Cambodian integration condition.  
   Fix: `OR = { has_government = maoism has_government = communism }`
-- [ ] `common/decisions/Beijing_pact_decisions.txt:352` (always-false) The PRC_Develope_Vietnam visible block requires PRC to be a subject of itself.  
+- [x] `common/decisions/Beijing_pact_decisions.txt:352` (always-false) The PRC_Develope_Vietnam visible block requires PRC to be a subject of itself. **Fixed:** Gate Vietnamese development on PRC victory and Vietnamese subject status.  
   Fix: `replace is_subject_of = PRC with has_country_flag = PRC_SOV_Victory`
-- [ ] `common/decisions/Beijing_pact_decisions.txt:550` (copy-paste) PRC_Develope_Thailand is allowed only for TTM and checks VIN subject status, so PRC can never take it.  
+- [x] `common/decisions/Beijing_pact_decisions.txt:550` (copy-paste) PRC_Develope_Thailand is allowed only for TTM and checks VIN subject status, so PRC can never take it. **Fixed:** Make the Thailand development decision available to PRC and check Thailand’s subject status.  
   Fix: `allowed = { tag = PRC }; line 562 TTM = { is_subject_of = PRC }`
 
 ## common/decisions/CAM.txt
 
-- [ ] `common/decisions/CAM.txt:217` (copy-paste) The Recruit Lon Nol decision gives the commander role to Lon Non instead of Lon Nol.  
+- [x] `common/decisions/CAM.txt:217` (copy-paste) The Recruit Lon Nol decision gives the commander role to Lon Non instead of Lon Nol. **Fixed:** Grant the corps commander role to Lon Nol when his recruitment decision finishes.  
   Fix: `CAM_lon_nol = { ... }`
 
 ## common/decisions/CWIC_Capital_Controls.txt
 
-- [ ] `common/decisions/CWIC_Capital_Controls.txt:484` (dead-end) CWIC_challenge_petrodollar fires CWIC_OIL_ORDER.1, which is not defined anywhere.
+- [x] `common/decisions/CWIC_Capital_Controls.txt:484` (dead-end) CWIC_challenge_petrodollar fires CWIC_OIL_ORDER.1, which is not defined anywhere. **Fixed:** Apply the Petrodollar challenge’s US reserve-trust hit directly and require US oil pricing to be in force before the switch.
 
 ## common/decisions/Cambodian_Civil_War.txt
 
-- [ ] `common/decisions/Cambodian_Civil_War.txt:67` (copy-paste) KMP_External_Support reads VIN.kmp_funding for manpower and XP instead of KMP's own camp or funding value.  
+- [x] `common/decisions/Cambodian_Civil_War.txt:67` (copy-paste) KMP_External_Support reads VIN.kmp_funding for manpower and XP instead of KMP's own camp or funding value. **Fixed:** Use the aggregated Khmer Rouge funding total for the Khmer Rouge mission’s manpower and army experience.  
   Fix: `use global_kmp_funding (computed below) or KMP's own variable`
-- [ ] `common/decisions/Cambodian_Civil_War.txt:134` (always-true) The Increase/Decrease_CAM_Funding visible block uses OR of NOT government checks, which is always true, so communist countries see the anti-communist funding decisions too.  
+- [x] `common/decisions/Cambodian_Civil_War.txt:134` (always-true) The Increase/Decrease_CAM_Funding visible block uses OR of NOT government checks, which is always true, so communist countries see the anti-communist funding decisions too. **Fixed:** Hide anti-communist Cambodian funding decisions from communist, Maoist and Trotskyist donors.  
   Fix: `NOT = { OR = { has_government = communism has_government = maoism has_government = trotskyism } }`
-- [ ] `common/decisions/Cambodian_Civil_War.txt:193` (var-unset) CAM_External_Support never resets global_cam_funding before summing, so the total grows every 30-day cycle.  
+- [x] `common/decisions/Cambodian_Civil_War.txt:193` (var-unset) CAM_External_Support never resets global_cam_funding before summing, so the total grows every 30-day cycle. **Fixed:** Reset the Cambodian external support total before each monthly funding aggregation.  
   Fix: `add set_variable = { global_cam_funding = 0 } before every_country`
 
 ## common/decisions/Contra_Insurgency.txt
 
-- [ ] `common/decisions/Contra_Insurgency.txt:314` (copy-paste) The The_Contras mission re-activates The_SSNP instead of itself.  
+- [x] `common/decisions/Contra_Insurgency.txt:314` (copy-paste) The The_Contras mission re-activates The_SSNP instead of itself. **Fixed:** Reactivate the Contra mission from its own completion effect.  
   Fix: `activate_mission = The_Contras`
 
 ## common/decisions/Cuban_Insurgency.txt
 
-- [ ] `common/decisions/Cuban_Insurgency.txt:43` (copy-paste) crush_batista_loyalists was copied from the Croatian Crusader insurgency: checks crusader_insurgency and state 163 (Osijek) instead of anti_castro_insurgency and Cuban state 1769.  
+- [x] `common/decisions/Cuban_Insurgency.txt:43` (copy-paste) crush_batista_loyalists was copied from the Croatian Crusader insurgency: checks crusader_insurgency and state 163 (Osijek) instead of anti_castro_insurgency and Cuban state 1769. **Fixed:** Use the anti-Castro counter and Matanzas in Batista loyalist suppression, initialize that counter in the Cuban uprising, and resolve the revolt on mission timeout.  
   Fix: `Replace crusader_insurgency with anti_castro_insurgency (lines 43-44) and state 163 with 1769 (lines 49, 65).`
-- [ ] `common/decisions/Cuban_Insurgency.txt:105` (dead-end) CUB_bomb_insurgents fires events CUB_insurgency_bombing.0/.1 which do not exist (no namespace defined anywhere).
+- [x] `common/decisions/Cuban_Insurgency.txt:105` (dead-end) CUB_bomb_insurgents fires events CUB_insurgency_bombing.0/.1 which do not exist (no namespace defined anywhere). **Fixed:** Define and localize both missing Cuban bombing outcomes, using the insurgency effects of the closely matched Crusader decision.
 
 ## common/decisions/Cyprus_Emergency.txt
 
-- [ ] `common/decisions/Cyprus_Emergency.txt:103` (copy-paste) EOKA cleanup scopes state 163 (Osijek, Croatia) instead of a Cyprus state (183 Greek Cyprus); same in Liquidate_The_EOKA at line 178.  
+- [x] `common/decisions/Cyprus_Emergency.txt:103` (copy-paste) EOKA cleanup scopes state 163 (Osijek, Croatia) instead of a Cyprus state (183 Greek Cyprus); same in Liquidate_The_EOKA at line 178. **Fixed:** Move the EOKA event setup and both cleanup effects from Osijek to Greek Cyprus and resolve British withdrawal on mission timeout.  
   Fix: `Change 163 to 183 at lines 103 and 178.`
-- [ ] `common/decisions/Cyprus_Emergency.txt:128` (copy-paste) Liquidate_The_EOKA requires >4 divisions in Ukrainian states 89, 243, 73, 80, 91 (copied from a UPA decision) instead of Cyprus states.  
+- [x] `common/decisions/Cyprus_Emergency.txt:128` (copy-paste) Liquidate_The_EOKA requires >4 divisions in Ukrainian states 89, 243, 73, 80, 91 (copied from a UPA decision) instead of Cyprus states. **Fixed:** Use the three Cypriot states for the EOKA liquidation garrison requirements.  
   Fix: `Use Cyprus states 183, 912, 915 (as in The_EOKA).`
 
 ## common/decisions/DMC_Insurgency.txt
 
-- [ ] `common/decisions/DMC_Insurgency.txt:13` (copy-paste) caamano_insurgency activation uses pro_bosch_insurgency < 99 (inverted vs the sibling pattern > 99), so the Bosch victory mission activates while the insurgency is low; cancel_trigger only = 100.  
+- [x] `common/decisions/DMC_Insurgency.txt:13` (copy-paste) caamano_insurgency activation uses pro_bosch_insurgency < 99 (inverted vs the sibling pattern > 99), so the Bosch victory mission activates while the insurgency is low; cancel_trigger only = 100. **Fixed:** Start the Bosch victory countdown only at high insurgency strength, cancel it below the threshold, and apply its outcome on timeout.  
   Fix: `activation: check_variable = { pro_bosch_insurgency > 99 }; cancel_trigger: check_variable = { pro_bosch_insurgency < 100 }.`
-- [ ] `common/decisions/DMC_Insurgency.txt:72` (copy-paste) crush_caamano_rebels clears variable/flag caamano_insurgency (the decision name) instead of pro_bosch_insurgency, so the insurgency is never ended.  
+- [x] `common/decisions/DMC_Insurgency.txt:72` (copy-paste) crush_caamano_rebels clears variable/flag caamano_insurgency (the decision name) instead of pro_bosch_insurgency, so the insurgency is never ended. **Fixed:** Clear the actual pro-Bosch variable and country flag, and clear the insurgency target state flag on either outcome.  
   Fix: `clear_variable = pro_bosch_insurgency; clr_country_flag = pro_bosch_insurgency.`
 
 ## common/decisions/ECSC.txt
 
-- [ ] `common/decisions/ECSC.txt:221` (copy-paste) FRA gets country flag EPC_Formed while the other five members get EPC_formed, and IC_FRA scripted loc checks EPC_formed.  
+- [x] `common/decisions/ECSC.txt:221` (copy-paste) FRA gets country flag EPC_Formed while the other five members get EPC_formed, and IC_FRA scripted loc checks EPC_formed. **Fixed:** Set the same EPC membership flag for France as for the other members and French scripted localization.  
   Fix: `set_country_flag = EPC_formed at line 221.`
-- [ ] `common/decisions/ECSC.txt:490` (always-false) ECSC miners decisions check global flag ECSC_formed which is never set; the vote sets ECSC_Formed_Global.  
+- [x] `common/decisions/ECSC.txt:490` (always-false) ECSC miners decisions check global flag ECSC_formed which is never set; the vote sets ECSC_Formed_Global. **Fixed:** Show the two miners decisions after the ECSC formation vote sets ECSC_Formed_Global.  
   Fix: `has_global_flag = ECSC_Formed_Global at lines 490 and 517.`
-- [ ] `common/decisions/ECSC.txt:878` (other) eu_political_power_stored and eu_military_training are never reset after their three-year missions, so once a threshold is reached every later rerolled mission auto-succeeds.  
+- [x] `common/decisions/ECSC.txt:878` (other) eu_political_power_stored and eu_military_training are never reset after their three-year missions, so once a threshold is reached every later rerolled mission auto-succeeds. **Fixed:** Reset the French political contribution and military exercise counters after their respective missions resolve and before the next mission is activated.  
   Fix: `In each timeout_effect add FRA = { set_variable = { eu_political_power_stored = 0 } } / set_variable = { eu_military_training = 0 }.`
-- [ ] `common/decisions/ECSC.txt:937` (copy-paste) ECSC_Launch_Military_Excercise is gated on eu_political_power_stored < 2500 (copied from Contribute_Political_Power) instead of the military training counter.  
+- [x] `common/decisions/ECSC.txt:937` (copy-paste) ECSC_Launch_Military_Excercise is gated on eu_political_power_stored < 2500 (copied from Contribute_Political_Power) instead of the military training counter. **Fixed:** Gate the military exercise decision on the military training target of six exercises.  
   Fix: `Replace with check_variable = { FRA.eu_military_training < 6 } (or remove).`
 
 ## common/decisions/ENG.txt
 
-- [ ] `common/decisions/ENG.txt:1849` (always-false) H_Bomb_UK requires NOT atomic_weapons_armament_0, but A_Bomb_UK grants that tech, so the H-bomb is unavailable once the A-bomb is built; it should require it.  
+- [x] `common/decisions/ENG.txt:1849` (always-false) H_Bomb_UK requires NOT atomic_weapons_armament_0, but A_Bomb_UK grants that tech, so the H-bomb is unavailable once the A-bomb is built; it should require it. **Fixed:** Require the UK atomic weapons armament technology before the next-stage H-bomb decision.  
   Fix: `Replace NOT = { has_tech = atomic_weapons_armament_0 } with has_tech = atomic_weapons_armament_0.`
 
 ## common/decisions/Eritrean_War.txt
 
-- [ ] `common/decisions/Eritrean_War.txt:13` (always-false) The_End_of_the_ELF and The_Liberation_of_Eritrea activation require tag = ERI AND tag = ETH, so they can never activate.  
+- [x] `common/decisions/Eritrean_War.txt:13` (always-false) The_End_of_the_ELF and The_Liberation_of_Eritrea activation require tag = ERI AND tag = ETH, so they can never activate. **Fixed:** Run each Eritrean War countdown for the side that would lose, and apply the outcome when that mission times out.  
   Fix: `Use OR = { tag = ERI tag = ETH } (or the single owning tag).`
-- [ ] `common/decisions/Eritrean_War.txt:532` (copy-paste) ETH_External_Support timeout re-activates ERI_External_Support instead of itself, so the Ethiopian support loop stops after one cycle.  
+- [x] `common/decisions/Eritrean_War.txt:532` (copy-paste) ETH_External_Support timeout re-activates ERI_External_Support instead of itself, so the Ethiopian support loop stops after one cycle. **Fixed:** Re-arm the Ethiopian external support mission from its own timeout effect.  
   Fix: `activate_mission = ETH_External_Support.`
 
 ## common/decisions/Ethiopia_60s.txt
 
-- [ ] `common/decisions/Ethiopia_60s.txt:103` (always-false) crown_asfaw_wossen is visible only with country flag negus_amha_selassie, which is never set anywhere.
-- [ ] `common/decisions/Ethiopia_60s.txt:205` (always-false) provide_famine_relief_1 is only visible with the famine idea but its available needs NOT has_idea famine, so it can never be taken.  
+- [x] `common/decisions/Ethiopia_60s.txt:103` (always-false) crown_asfaw_wossen is visible only with country flag negus_amha_selassie, which is never set anywhere. **Fixed:** Unlock the Asfaw Wossen coronation decision from his existing focus and set the coronation flag when the decision installs him.
+- [x] `common/decisions/Ethiopia_60s.txt:205` (always-false) provide_famine_relief_1 is only visible with the famine idea but its available needs NOT has_idea famine, so it can never be taken. **Fixed:** Allow prepared famine relief while the famine idea is active.  
   Fix: `Remove the NOT = { has_idea = famine } block from available.`
 
 ## common/decisions/First_Iraqi_Kurdish_War.txt
 
-- [ ] `common/decisions/First_Iraqi_Kurdish_War.txt:15` (always-false) All three Kurdish war end missions require tag = KUR AND tag = IRQ in activation, which can never hold.  
+- [x] `common/decisions/First_Iraqi_Kurdish_War.txt:15` (always-false) All three Kurdish war end missions require tag = KUR AND tag = IRQ in activation, which can never hold. **Fixed:** Assign each Iraqi–Kurdish War mission to its allowed country, resolve it on timeout, and cancel a victory countdown when its conditions cease or the war ends.  
   Fix: `Use the single tag from allowed (IRQ, IRQ, KUR respectively).`
-- [ ] `common/decisions/First_Iraqi_Kurdish_War.txt:19` (copy-paste) Kurdish_Autonomy_Treaty checks YEM.YEMEN_insurgency vs CSA.YEMEN_insurgency, copied from the Yemen war.
-- [ ] `common/decisions/First_Iraqi_Kurdish_War.txt:206` (always-false) Strike_Al_Hasasakh requires global flag Six_Days_War_Ongoing, which is never set.
-- [ ] `common/decisions/First_Iraqi_Kurdish_War.txt:299` (scope) Bomb_The_Iraqis (KUR only) requires kurd_funding > 0 on KUR, but kurd_funding is only added by third-party funders (Increase_KUR_Funding excludes KUR), so it is effectively always false.  
+- [x] `common/decisions/First_Iraqi_Kurdish_War.txt:19` (copy-paste) Kurdish_Autonomy_Treaty checks YEM.YEMEN_insurgency vs CSA.YEMEN_insurgency, copied from the Yemen war. **Fixed:** Start the long Iraqi autonomy-treaty countdown with the Kurdish war flag so the treaty can end a stalemate if neither side wins.
+- [x] `common/decisions/First_Iraqi_Kurdish_War.txt:206` (always-false) Strike_Al_Hasasakh requires global flag Six_Days_War_Ongoing, which is never set. **Fixed:** Gate the Kurdish decision on the active Syrian–Israeli Six-Day War border conflict and verify both target states remain in the correct hands.
+- [x] `common/decisions/First_Iraqi_Kurdish_War.txt:299` (scope) Bomb_The_Iraqis (KUR only) requires kurd_funding > 0 on KUR, but kurd_funding is only added by third-party funders (Increase_KUR_Funding excludes KUR), so it is effectively always false. **Fixed:** Check Kurdistan’s summed foreign funding, which is updated by its external support mission.  
   Fix: `Check check_variable = { global_kurd_funding > 0 } or remove the condition.`
 
 ## common/decisions/GRE.txt
 
-- [ ] `common/decisions/GRE.txt:274` (always-false) GRE_Kill_Communists is allowed only for PDG but requires has_war_with = PDG (itself), so it is never visible or available.  
+- [ ] `common/decisions/GRE.txt:274` (always-false) GRE_Kill_Communists is allowed only for PDG but requires has_war_with = PDG (itself), so it is never visible or available. **Deferred:** The Greece-only category contains a PDG-only decision with an empty outcome. Choosing a war-side gate would expose an unfinished decision, and the intended gameplay effect is unspecified.  
   Fix: `Use has_war_with = GRE (or allow tag GRE).`
 
 ## common/decisions/Huks_Insurgency.txt
 
-- [ ] `common/decisions/Huks_Insurgency.txt:24` (other) huks_surrender removes all HUK cores first, then tries to clear huk_barrios on states that are core of HUK, so nothing gets cleared.  
+- [x] `common/decisions/Huks_Insurgency.txt:24` (other) huks_surrender removes all HUK cores first, then tries to clear huk_barrios on states that are core of HUK, so nothing gets cleared. **Fixed:** Clear Huk barrio strength in each Huk core state before removing its core.  
   Fix: `Move the clear_variable loop before the remove_core_of loop (or merge them).`
 
 ## common/decisions/IC_Influence.txt
 
-- [ ] `common/decisions/IC_Influence.txt:2599` (copy-paste) FACTORY_Investment_Slot_2..10 build office_park instead of industrial_complex.  
+- [x] `common/decisions/IC_Influence.txt:2599` (copy-paste) FACTORY_Investment_Slot_2..10 build office_park instead of industrial_complex. **Fixed:** Build civilian factories in foreign factory investment slots 2–10.  
   Fix: `Change `type = office_park` to `type = industrial_complex` in FACTORY_Investment_Slot_2 through _10.`
-- [ ] `common/decisions/IC_Influence.txt:4376` (other) Renewable investment tech/qualifier ladder is inconsistent: tech III-VII branches use `= N` while tech II uses `< 2`, and tech VI is skipped.  
+- [x] `common/decisions/IC_Influence.txt:4376` (other) Renewable investment tech/qualifier ladder is inconsistent: tech III-VII branches use `= N` while tech II uses `< 2`, and tech VI is skipped. **Fixed:** Check renewable investment capacity against each technology’s unlocked building level. Renewables VI grants no additional level, and VII grants level six.  
   Fix: `Likely `< 3`, `< 4`, `< 5`, `< 6` (and check renewables_VI vs VII); confirm intent.`
-- [ ] `common/decisions/IC_Influence.txt:4423` (var-unset) Foreign investment slot flags (RENEWABLE/FOSSIL/OFFICE/FACTORY/ARMS/AIR/ANTI_AIR/DOCK/AGRI/SI/WI/INFRA_Investment_N) are checked and cleared but never set, so every investment always picks slot 1 and the 10-slot system collapses to one.  
+- [x] `common/decisions/IC_Influence.txt:4423` (var-unset) Foreign investment slot flags (RENEWABLE/FOSSIL/OFFICE/FACTORY/ARMS/AIR/ANTI_AIR/DOCK/AGRI/SI/WI/INFRA_Investment_N) are checked and cleared but never set, so every investment always picks slot 1 and the 10-slot system collapses to one. **Fixed:** Use active missions to track occupied slots across all 12 investment types so the decisions can find the next free slot and recognize active investments in existing saves.  
   Fix: `Add `set_country_flag = <TYPE>_Investment_N` next to each `activate_mission = <TYPE>_Investment_Slot_N` in all 12 Invest_in_* decisions (lines ~4419-5990).`
-- [ ] `common/decisions/IC_Influence.txt:5995` (dead-end) join_the_naval_treaty costs 100 PP but has no complete_effect, so it never adds the idea/flag that leave_the_naval_treaty checks.  
+- [x] `common/decisions/IC_Influence.txt:5995` (dead-end) join_the_naval_treaty costs 100 PP but has no complete_effect, so it never adds the idea/flag that leave_the_naval_treaty checks. **Fixed:** Grant both the naval treaty idea and the signatory flag when a country joins.  
   Fix: `Add `complete_effect = { add_ideas = pacific_naval_treaty_adherent set_country_flag = pacific_naval_treaty_adherent }`.`
-- [ ] `common/decisions/IC_Influence.txt:6125` (copy-paste) target_influencer_3 clamps influence_array_val^2 instead of ^3.  
+- [x] `common/decisions/IC_Influence.txt:6125` (copy-paste) target_influencer_3 clamps influence_array_val^2 instead of ^3. **Fixed:** Clamp the fourth influencer’s value after subtracting from it.  
   Fix: `Change `var = influence_array_val^2` to `var = influence_array_val^3` at line 6125.`
 
 ## common/decisions/IC_Insurgency_Decisions.txt
 
-- [ ] `common/decisions/IC_Insurgency_Decisions.txt:9` (always-false) suppress_insurgents checks a state flag active_insurgency that is never set (it exists only as a country flag), so the decision never shows and its effect never applies.
+- [ ] `common/decisions/IC_Insurgency_Decisions.txt:9` (always-false) suppress_insurgents checks a state flag active_insurgency that is never set (it exists only as a country flag), so the decision never shows and its effect never applies. **Deferred:** No state sets active_insurgency or initializes insurgency_strength. Country-level insurgencies use separate counters, so this decision has no implemented state-level source.
 
 ## common/decisions/IMF_Decisions.txt
 
-- [ ] `common/decisions/IMF_Decisions.txt:423` (always-true) Weaken_Union_Protections availability uses NOT with two children (NAND), so it is available at temp_0 or temp_1, where the effect does nothing to the union level.  
+- [x] `common/decisions/IMF_Decisions.txt:423` (always-true) Weaken_Union_Protections availability uses NOT with two children (NAND), so it is available at temp_0 or temp_1, where the effect does nothing to the union level. **Fixed:** Allow the union decision at the three policy levels for which it has a downgrade effect.  
   Fix: ``NOT = { OR = { has_idea = policy_union_temp_0 has_idea = policy_union_temp_1 } }`.`
-- [ ] `common/decisions/IMF_Decisions.txt:461` (cancel-out) Weaken_Union_Protections: the temp_3 branch removes and re-adds policy_union_temp_3, and the next branch (also temp_3) is unreachable.  
+- [x] `common/decisions/IMF_Decisions.txt:461` (cancel-out) Weaken_Union_Protections: the temp_3 branch removes and re-adds policy_union_temp_3, and the next branch (also temp_3) is unreachable. **Fixed:** Remove the no-op level-three branch from both the decision and its automated counterpart so level three falls to level two.  
   Fix: `Delete the first temp_3 branch (lines 460-470) so temp_3 goes to temp_2.`
-- [ ] `common/decisions/IMF_Decisions.txt:621` (copy-paste) Cut_Healthcare_Benefits availability checks education_level_value instead of healthcare_level_value.  
+- [x] `common/decisions/IMF_Decisions.txt:621` (copy-paste) Cut_Healthcare_Benefits availability checks education_level_value instead of healthcare_level_value. **Fixed:** Check the healthcare policy level before cutting healthcare benefits.  
   Fix: `Change to `check_variable = { healthcare_level_value = 0 }`.`
-- [ ] `common/decisions/IMF_Decisions.txt:860` (copy-paste) Relax_Working_Hours_Limits visibility checks has_idea free_trade instead of increase_working_hours.  
+- [x] `common/decisions/IMF_Decisions.txt:860` (copy-paste) Relax_Working_Hours_Limits visibility checks has_idea free_trade instead of increase_working_hours. **Fixed:** Match the working-hours decision’s visibility to its own increased-hours idea.  
   Fix: `Change visible to `NOT = { has_idea = increase_working_hours }`.`
 
 ## common/decisions/Indochina_War.txt
 
-- [ ] `common/decisions/Indochina_War.txt:762` (other) Indochina_Struggle_Border_Conflict_Anti_Commie target_root_trigger leaves out ProFrance nations, so its ProFrance branches (.5/.6, .13/.14) are dead and ProFrance has no border-war decision.  
+- [x] `common/decisions/Indochina_War.txt:762` (other) Indochina_Struggle_Border_Conflict_Anti_Commie target_root_trigger leaves out ProFrance nations, so its ProFrance branches (.5/.6, .13/.14) are dead and ProFrance has no border-war decision. **Fixed:** Include pro-France countries in the anti-communist Indochina border conflict decision so the existing pro-France outcome branches can run.  
   Fix: `Add `is_in_array = { FRA.StruggleInvolvedNationsIndochinaProFrance = ROOT.id }` to the OR at line 762.`
 
 ## common/decisions/Indonesia.txt
 
-- [ ] `common/decisions/Indonesia.txt:111` (other) Indonesia_War_3 charges 25 political power twice: once through `cost = 25` and again in complete_effect.  
+- [x] `common/decisions/Indonesia.txt:111` (other) Indonesia_War_3 charges 25 political power twice: once through `cost = 25` and again in complete_effect. **Fixed:** Removed the duplicate 25 political power deduction from Indonesia_War_3.  
   Fix: `Remove `add_political_power = -25` from complete_effect (or set cost = 0).`
-- [ ] `common/decisions/Indonesia.txt:296` (typo) Indonesia_3/5/6 deduct -0.50 money for a 5-unit cost (10x), unlike siblings, which use -0.100 for 10 and -0.150 for 15.  
+- [x] `common/decisions/Indonesia.txt:296` (typo) Indonesia_3/5/6 deduct -0.50 money for a 5-unit cost (10x), unlike siblings, which use -0.100 for 10 and -0.150 for 15. **Fixed:** Charged five treasury units in Indonesia_3, Indonesia_5, and Indonesia_6, matching eligibility and the displayed cost. The money effect takes the same billion-dollar units as currentMoney.  
   Fix: `Use `money_change_temp = -0.050` at lines 296, 429 and 491.`
-- [ ] `common/decisions/Indonesia.txt:547` (always-false) darul_islam_0 cancel_trigger ANDs both conditions, so the mission only cancels when DAR has collapsed and di_tii is gone at the same time.  
+- [x] `common/decisions/Indonesia.txt:547` (always-false) darul_islam_0 cancel_trigger ANDs both conditions, so the mission only cancels when DAR has collapsed and di_tii is gone at the same time. **Fixed:** Made loss of Darul Islam legitimacy or removal of both rebellion modifiers sufficient to cancel the mission.  
   Fix: `Wrap the two children in `OR = { ... }`.`
-- [ ] `common/decisions/Indonesia.txt:632` (typo) Malformed number `0.0.5` in darul_islam_0 timeout else branch, so the stability gain is broken.  
+- [x] `common/decisions/Indonesia.txt:632` (typo) Malformed number `0.0.5` in darul_islam_0 timeout else branch, so the stability gain is broken. **Fixed:** Corrected the malformed Darul Islam stability gain to 0.05.  
   Fix: ``add_stability = 0.05``
-- [ ] `common/decisions/Indonesia.txt:753` (scope) darul_islam_2: the `else` sits inside the `if` body instead of after it, so the low-legitimacy branch (remove di_tii, set DAR_Fucked_in_Ass) never runs as an else.  
+- [x] `common/decisions/Indonesia.txt:753` (scope) darul_islam_2: the `else` sits inside the `if` body instead of after it, so the low-legitimacy branch (remove di_tii, set DAR_Fucked_in_Ass) never runs as an else. **Fixed:** Moved the Darul Islam low-legitimacy outcome outside the preceding if block.  
   Fix: `Close the `if` block before `else = {` (move one `}` from line 759 to before line 753).`
-- [ ] `common/decisions/Indonesia.txt:982` (dead-end) Flags gating Indonesian content are never set anywhere: INO_Aceh_Rebellion (aceh_rebellion_0), INO_Army_Reform (Indonesia_Reform_Army, line 2539, which also has an empty remove_effect), INO_Soekarno_Decree (Indonesia_Politics_7, line 1521), and Liberal_Indonesia (Indonesia_Politics_2 visible, line 1322; its only setter at events/Indonesia.txt:624 is commented out).
-- [ ] `common/decisions/Indonesia.txt:1165` (always-false) south_maluku_0: the `casualties_k > 25` branch is unreachable because `> 10` is checked first.  
+- [ ] `common/decisions/Indonesia.txt:982` (dead-end) Flags gating Indonesian content are never set anywhere: INO_Aceh_Rebellion (aceh_rebellion_0), INO_Army_Reform (Indonesia_Reform_Army, line 2539, which also has an empty remove_effect), INO_Soekarno_Decree (Indonesia_Politics_7, line 1521), and Liberal_Indonesia (Indonesia_Politics_2 visible, line 1322; its only setter at events/Indonesia.txt:624 is commented out). **Deferred:** Aceh and the Liberal Indonesia option are explicitly disabled, the army reform has an empty outcome, and no decree event establishes the intended timing.
+- [x] `common/decisions/Indonesia.txt:1165` (always-false) south_maluku_0: the `casualties_k > 25` branch is unreachable because `> 10` is checked first. **Fixed:** Evaluated the higher South Maluku casualty threshold before the lower one.  
   Fix: `Swap the order: check `casualties_k > 25` before `> 10`.`
-- [ ] `common/decisions/Indonesia.txt:1662` (always-false) Indonesia_Politics_8: the Ali Sastroamidjojo + INO_Second_Sostroamidjojo_Cabinet branch (Kabinet Djuanda) is unreachable because the plain Ali branch at line 1620 matches first (and the flag is never set anyway).  
+- [ ] `common/decisions/Indonesia.txt:1662` (always-false) Indonesia_Politics_8: the Ali Sastroamidjojo + INO_Second_Sostroamidjojo_Cabinet branch (Kabinet Djuanda) is unreachable because the plain Ali branch at line 1620 matches first (and the flag is never set anyway). **Deferred:** Prioritized the second Ali cabinet branch; the source contains no second-cabinet transition where its flag can be set.  
   Fix: `Move the AND branch above the plain Ali branch.`
-- [ ] `common/decisions/Indonesia.txt:1862` (always-false) Indonesia_Politics_12 cancel_trigger ANDs approval > 0.70 with Natsir no longer leading, so the mission is not cancelled when Natsir leaves at low approval and still fires the Natsir event indonesia.8.  
+- [x] `common/decisions/Indonesia.txt:1862` (always-false) Indonesia_Politics_12 cancel_trigger ANDs approval > 0.70 with Natsir no longer leading, so the mission is not cancelled when Natsir leaves at low approval and still fires the Natsir event indonesia.8. **Fixed:** Cancelled the Natsir mission on a change of government while leaving approval as the success condition.  
   Fix: ``cancel_trigger = { NOT = { has_country_leader = { character = INO_Mohammad_Natsir ruling_only = yes } } }` (approval > 0.70 already completes the mission through available).`
-- [ ] `common/decisions/Indonesia.txt:2230` (other) Indonesia_Politics_17 remove_effect and Indonesia_Politics_18 complete_effect (line 2295) set INO_Approval_factor_var_temp but never call Add_INO_Approval_factor_var, so the approval change does nothing.  
+- [x] `common/decisions/Indonesia.txt:2230` (other) Indonesia_Politics_17 remove_effect and Indonesia_Politics_18 complete_effect (line 2295) set INO_Approval_factor_var_temp but never call Add_INO_Approval_factor_var, so the approval change does nothing. **Fixed:** Applied the scripted approval adjustments for Indonesia_Politics_17 and Indonesia_Politics_18.  
   Fix: `Add `Add_INO_Approval_factor_var = yes` after lines 2233 and 2298.`
 
 ## common/decisions/JAP_decisions.txt
 
-- [ ] `common/decisions/JAP_decisions.txt:910` (copy-paste) JAP_Reintegrate_MHI_Decision shows a 25 money cost and checks currentMoney > 25, but only takes 20.  
+- [x] `common/decisions/JAP_decisions.txt:910` (copy-paste) JAP_Reintegrate_MHI_Decision shows a 25 money cost and checks currentMoney > 25, but only takes 20. **Fixed:** Charged 25 for Mitsubishi Heavy Industries reintegration, matching its tooltip and eligibility.  
   Fix: `money_change_temp = -25`
-- [ ] `common/decisions/JAP_decisions.txt:1356` (dead-end) JAP_Encourage_Farmers_Buying_Machines_From_Shosha keeps its whole effect in remove_effect, but days_remove is commented out, so the effect never runs.  
+- [x] `common/decisions/JAP_decisions.txt:1356` (dead-end) JAP_Encourage_Farmers_Buying_Machines_From_Shosha keeps its whole effect in remove_effect, but days_remove is commented out, so the effect never runs. **Fixed:** Restored the 24-day timer for the Shosha farm machinery decision so its agricultural development effect runs.  
   Fix: `Uncomment days_remove = 24 (or move the effect into complete_effect).`
-- [ ] `common/decisions/JAP_decisions.txt:2258` (always-false) All four Maeo LDP post decisions need country flag LDP_Kishi_Retires, but nothing in the mod sets that flag, so these decisions can never be seen.  
+- [x] `common/decisions/JAP_decisions.txt:2258` (always-false) All four Maeo LDP post decisions need country flag LDP_Kishi_Retires, but nothing in the mod sets that flag, so these decisions can never be seen. **Fixed:** Set the LDP retirement flag when Kishi’s resignation becomes effective, unlocking Maeo for all four posts.  
   Fix: `Set LDP_Kishi_Retires when Kishi retires (e.g. in the relevant jap_kishi event), or drop the requirement.`
 
 ## common/decisions/JSD_Insurgency.txt
 
-- [ ] `common/decisions/JSD_Insurgency.txt:57` (copy-paste) Crush_the_JSD sets ssnp_crushed (copied from SSNP_Insurgency) instead of JSD_crushed, so The_JSD mission is never cancelled and keeps re-activating.  
+- [x] `common/decisions/JSD_Insurgency.txt:57` (copy-paste) Crush_the_JSD sets ssnp_crushed (copied from SSNP_Insurgency) instead of JSD_crushed, so The_JSD mission is never cancelled and keeps re-activating. **Fixed:** Set JSD_crushed when the insurgency is defeated.  
   Fix: `set_country_flag = JSD_crushed`
-- [ ] `common/decisions/JSD_Insurgency.txt:270` (copy-paste) In The_JSD timeout all four random_list branches lower JSD_Strength, although two of them show the positive tooltips 1_ins_tt/2_ins_tt (the KLFA version adds +1/+2).  
+- [x] `common/decisions/JSD_Insurgency.txt:270` (copy-paste) In The_JSD timeout all four random_list branches lower JSD_Strength, although two of them show the positive tooltips 1_ins_tt/2_ins_tt (the KLFA version adds +1/+2). **Fixed:** Made both positive JSD strength rolls increase strength by the tooltip amount.  
   Fix: `Use JSD_Strength = 1 and = 2 in the first two branches.`
 
 ## common/decisions/Jebel_Adkhar_War.txt
 
-- [ ] `common/decisions/Jebel_Adkhar_War.txt:53` (scope) In SAU_Help_the_Immamate the aided country gives equipment to the helper instead of the other way round. ENG_Help_the_Sultanate (line 138) has the same inversion.  
+- [x] `common/decisions/Jebel_Adkhar_War.txt:53` (scope) In SAU_Help_the_Immamate the aided country gives equipment to the helper instead of the other way round. ENG_Help_the_Sultanate (line 138) has the same inversion. **Fixed:** Sent equipment from Saudi Arabia and Britain to the Immamate and Sultanate, respectively.  
   Fix: `Run send_equipment from ROOT with target = SMI (SAU) and target = OMA (ENG).`
-- [ ] `common/decisions/Jebel_Adkhar_War.txt:106` (scope) create_unit is a country-scope effect, but here it is called in state scope (1102 = { ... }) with owner = PREV, so the spawned division probably fails. The same happens at line 191.  
+- [x] `common/decisions/Jebel_Adkhar_War.txt:106` (scope) create_unit is a country-scope effect, but here it is called in state scope (1102 = { ... }) with owner = PREV, so the spawned division probably fails. The same happens at line 191. **Refuted:** Installed engine documentation lists create_unit as supporting any scope, including the state scope used here.  
   Fix: `Move create_unit into the SMI/OMA country scope and use prioritize_location for a province in state 1102.`
 
 ## common/decisions/KMT_China_decisions.txt
 
-- [ ] `common/decisions/KMT_China_decisions.txt:583` (always-true) CHI_Rebellious_Troops activation checks CCW_Over as a country flag, but it is only ever set as a global flag, so NOT always passes.  
+- [x] `common/decisions/KMT_China_decisions.txt:583` (always-true) CHI_Rebellious_Troops activation checks CCW_Over as a country flag, but it is only ever set as a global flag, so NOT always passes. **Fixed:** Checked the global CCW_Over flag when activating the rebellious troops mission.  
   Fix: `NOT = { has_global_flag = CCW_Over }`
-- [ ] `common/decisions/KMT_China_decisions.txt:2209` (always-false) Eight Sino-American Taiwan decisions check global flag ROC_Taiwan, but the mod only sets ROC_taiwan (lowercase t), so they never show.  
+- [x] `common/decisions/KMT_China_decisions.txt:2209` (always-false) Eight Sino-American Taiwan decisions check global flag ROC_Taiwan, but the mod only sets ROC_taiwan (lowercase t), so they never show. **Fixed:** Matched all eight Taiwan decisions to the ROC_taiwan setter.  
   Fix: `Change to has_global_flag = ROC_taiwan`
-- [ ] `common/decisions/KMT_China_decisions.txt:3040` (dead-end) The Bribe_the_*_Clique and *_replace_*_as_governor decisions put their loyalty gain in remove_effect but have no days_remove, so remove_effect never fires and the player pays command power for nothing.  
+- [x] `common/decisions/KMT_China_decisions.txt:3040` (dead-end) The Bribe_the_*_Clique and *_replace_*_as_governor decisions put their loyalty gain in remove_effect but have no days_remove, so remove_effect never fires and the player pays command power for nothing. **Fixed:** Applied loyalty changes immediately when paying for clique bribes or replacing governors.  
   Fix: `Add days_remove (e.g. days_remove = 30) or move the effects into complete_effect.`
-- [ ] `common/decisions/KMT_China_decisions.txt:3237` (typo) Bribe_the_Xikang_Clique has a second complete_effect block where its siblings use remove_effect, so the decision has duplicate keys.  
+- [x] `common/decisions/KMT_China_decisions.txt:3237` (typo) Bribe_the_Xikang_Clique has a second complete_effect block where its siblings use remove_effect, so the decision has duplicate keys. **Fixed:** Combined Xikang’s command power charge and loyalty reward in one complete effect.  
   Fix: `Rename the second block to remove_effect, matching the other Bribe_ decisions (and add days_remove).`
 
 ## common/decisions/KOR_Ministry_of_National_Defense.txt
 
-- [ ] `common/decisions/KOR_Ministry_of_National_Defense.txt:11` (always-false) Reform_Capital_Guard_Command needs date < 1950.1.1, which is never true in a 1950+ mod. Reform_Capital_Guard_Command2 (line 1624) requires this decision, so that one is unreachable too.  
+- [x] `common/decisions/KOR_Ministry_of_National_Defense.txt:11` (always-false) Reform_Capital_Guard_Command needs date < 1950.1.1, which is never true in a 1950+ mod. Reform_Capital_Guard_Command2 (line 1624) requires this decision, so that one is unreachable too. **Fixed:** Kept the valid 1949 formation window and made the later reform check for the template created by the original decision.  
   Fix: `Widen the window (e.g. date < 1959.12.31).`
-- [ ] `common/decisions/KOR_Ministry_of_National_Defense.txt:1150` (copy-paste) Form_36th_Infantry_Division swaps the state and province ids: it uses province 7121 as a state and state 1127 as prioritize_location.  
+- [x] `common/decisions/KOR_Ministry_of_National_Defense.txt:1150` (copy-paste) Form_36th_Infantry_Division swaps the state and province ids: it uses province 7121 as a state and state 1127 as prioritize_location. **Fixed:** Corrected the 36th Infantry Division’s state and spawn province to 1127 and 7121.  
   Fix: `has_full_control_of_state = 1127; 1127 = { create_unit = { ... prioritize_location = 7121 } }`
 
 ## common/decisions/KOR_National_Assembly.txt
 
-- [ ] `common/decisions/KOR_National_Assembly.txt:64` (dead-end) In every bill, clr_country_flag = law_passing runs only if naseat > 100 when the bill is removed. A failed vote leaves law_passing set forever, which hides and blocks every other bill.  
+- [x] `common/decisions/KOR_National_Assembly.txt:64` (dead-end) In every bill, clr_country_flag = law_passing runs only if naseat > 100 when the bill is removed. A failed vote leaves law_passing set forever, which hides and blocks every other bill. **Fixed:** Cleared the voting lock and support state when any of the 69 bills ends, including after failed votes.  
   Fix: `Move clr_country_flag = law_passing and clear_support_types = yes outside the if in every bill.`
-- [ ] `common/decisions/KOR_National_Assembly.txt:156` (copy-paste) labor_standards_act copies the military-training variable changes and the KOR_improve_force_situation_TT tooltip from the_military_service_act.
-- [ ] `common/decisions/KOR_National_Assembly.txt:576` (always-false) the_anticommunism_education_act and the_cultural_interactions_and_development_act check *_enabled flags, but the focuses set the flags without the _enabled suffix, so these bills never show.  
+- [x] `common/decisions/KOR_National_Assembly.txt:156` (copy-paste) labor_standards_act copies the military-training variable changes and the KOR_improve_force_situation_TT tooltip from the_military_service_act. **Fixed:** Removed military training effects and their tooltip from the Labor Standards Act.
+- [x] `common/decisions/KOR_National_Assembly.txt:576` (always-false) the_anticommunism_education_act and the_cultural_interactions_and_development_act check *_enabled flags, but the focuses set the flags without the _enabled suffix, so these bills never show. **Fixed:** Matched both National Assembly bill visibility checks to the flags set by their North Korea focuses, including on existing saves.  
   Fix: `Set the *_enabled flags in KOR_50s_North_Korea.txt lines 148 and 182.`
 
 ## common/decisions/MD4_NATO.txt
 
-- [ ] `common/decisions/MD4_NATO.txt:136` (dead-end) join_NATO needs every NATO member to hold NATO_Ratified_@ROOT, but the only decision that set it (ratify_country_accession) is commented out, so no country can join while any member exists.  
+- [x] `common/decisions/MD4_NATO.txt:136` (dead-end) join_NATO needs every NATO member to hold NATO_Ratified_@ROOT, but the only decision that set it (ratify_country_accession) is commented out, so no country can join while any member exists. **Fixed:** Restored the existing targeted NATO ratification decision so members can approve candidates’ accession.  
   Fix: `Restore ratify_country_accession, or set the ratification flags in the NATO.7 event response.`
 
 ## common/decisions/PHI_Decisions.txt
 
-- [ ] `common/decisions/PHI_Decisions.txt:500` (scope) PHI_Invest_in_Manila_Bay_Fisheries checks that a neighbouring state of 327 is PHI-owned and has free slots, but the effect picks any random neighbour with no limit, so the factories can go to a state that is not owned or has no slots. Lines 536 and 582 have the same gap.  
+- [x] `common/decisions/PHI_Decisions.txt:500` (scope) PHI_Invest_in_Manila_Bay_Fisheries checks that a neighbouring state of 327 is PHI-owned and has free slots, but the effect picks any random neighbour with no limit, so the factories can go to a state that is not owned or has no slots. Lines 536 and 582 have the same gap. **Fixed:** Limited Manila Bay projects to eligible Philippine neighbors and placed the Cebu dockyard in the state checked by its decision.  
   Fix: `Add limit = { is_owned_by = PHI free_building_slots = { building = industrial_complex size > 1 } } to random_neighbor_state (and similar limits at 536/582).`
 
 ## common/decisions/PRC_50s.txt
 
-- [ ] `common/decisions/PRC_50s.txt:894` (typo) Six land-reform decisions call undefined scripted effect PRC_socialist_transformation_update (lowercase s/t); only PRC_Socialist_Transformation_update exists, so the call is silently ignored.
+- [x] `common/decisions/PRC_50s.txt:894` (typo) Six land-reform decisions call undefined scripted effect PRC_socialist_transformation_update (lowercase s/t); only PRC_Socialist_Transformation_update exists, so the call is silently ignored. **Fixed:** Called the defined socialist transformation update effect in all six land reform decisions.
 
 ## common/decisions/PRC_Cultural_Revolution.txt
 
-- [ ] `common/decisions/PRC_Cultural_Revolution.txt:27` (other) The_Excesses_of_the_Red_Guards has two visible blocks; the second, empty one may override tag = PRC. Its complete_effect also has no anarchy4->anarchy5 branch, unlike timeout_effect.  
+- [x] `common/decisions/PRC_Cultural_Revolution.txt:27` (other) The_Excesses_of_the_Red_Guards has two visible blocks; the second, empty one may override tag = PRC. Its complete_effect also has no anarchy4->anarchy5 branch, unlike timeout_effect. **Fixed:** Removed the duplicate visibility block and advanced anarchy from stage four on completion as on timeout.  
   Fix: `Delete the empty visible block at line 27; add the anarchy4 branch to complete_effect if intended.`
 
 ## common/decisions/PRC_GLF_decisions.txt
 
-- [ ] `common/decisions/PRC_GLF_decisions.txt:1439` (always-false) PRC_GLF_Train_the_Militia_decision is visible only with flag PRC_50s_People_s_Commune_Movement_flag, which is never set anywhere.  
+- [ ] `common/decisions/PRC_GLF_decisions.txt:1439` (always-false) PRC_GLF_Train_the_Militia_decision is visible only with flag PRC_50s_People_s_Commune_Movement_flag, which is never set anywhere. **Deferred:** The militia decision has an empty outcome and would repeatedly charge political power if made visible. The intended reward is unspecified.  
   Fix: `Add set_country_flag = PRC_50s_People_s_Commune_Movement_flag to the PRC_50s_People_s_Commune_Movement focus reward.`
-- [ ] `common/decisions/PRC_GLF_decisions.txt:1879` (always-false) PRC_GLF_Return_to_the_Production_Team_System_decision is gated on a country flag that is never set (the name is a focus id), so the decision can never be visible.  
+- [x] `common/decisions/PRC_GLF_decisions.txt:1879` (always-false) PRC_GLF_Return_to_the_Production_Team_System_decision is gated on a country flag that is never set (the name is a focus id), so the decision can never be visible. **Fixed:** Unlocked the one-time production team decision directly from its prerequisite focus, including for existing saves.  
   Fix: `Set the flag in the focus completion_reward, or use has_completed_focus = PRC_50s_Half_Wage_And_Half_Supply_System (and drop the clr_country_flag).`
 
 ## common/decisions/Portugese_Colonial_Wars.txt
 
-- [ ] `common/decisions/Portugese_Colonial_Wars.txt:285` (copy-paste) NLF_External_Support computes manpower/army XP from VIN.nlf_funding (a single donor's variable) instead of the summed global_nlf_funding computed a few lines later.  
+- [x] `common/decisions/Portugese_Colonial_Wars.txt:285` (copy-paste) NLF_External_Support computes manpower/army XP from VIN.nlf_funding (a single donor's variable) instead of the summed global_nlf_funding computed a few lines later. **Fixed:** Calculated NLF manpower and army experience after aggregating all donors’ funding.  
   Fix: `Move the manpower/xp lines after the every_country sum and use global_nlf_funding.`
-- [ ] `common/decisions/Portugese_Colonial_Wars.txt:351` (always-true) OR of three NOT has_government checks is always true, so communist countries see (and, with no government check in available, can take) Increase/Decrease_VIE_Funding; same pattern in LOS funding visible blocks.  
+- [x] `common/decisions/Portugese_Colonial_Wars.txt:351` (always-true) OR of three NOT has_government checks is always true, so communist countries see (and, with no government check in available, can take) Increase/Decrease_VIE_Funding; same pattern in LOS funding visible blocks. **Fixed:** Restricted the decisions to fund the Vietnamese and Laotian governments to non-communist donors.  
   Fix: `Replace the OR with NOT = { OR = { has_government = communism has_government = maoism has_government = trotskyism } }.`
-- [ ] `common/decisions/Portugese_Colonial_Wars.txt:407` (always-true) GNB_Established_State is checked in 13 places but never set by any file, so all NOT checks are always true and the PAIGC decisions/missions never shut off after independence.  
+- [x] `common/decisions/Portugese_Colonial_Wars.txt:407` (always-true) GNB_Established_State is checked in 13 places but never set by any file, so all NOT checks are always true and the PAIGC decisions/missions never shut off after independence. **Fixed:** Marked Guinea-Bissau established on liberation, scoped expulsion checks to Guinea-Bissau, and ended recurring PAIGC support.  
   Fix: `Set GNB_Established_State on GNB in the independence outcome (e.g. gbn_colonial_war.301) and scope lines 481/499 as GNB = { ... }.`
-- [ ] `common/decisions/Portugese_Colonial_Wars.txt:912` (copy-paste) Attack_Bissau_from_the_South is an exact copy of the North attack and uses state 1282 instead of the southern base state 1284.  
+- [x] `common/decisions/Portugese_Colonial_Wars.txt:912` (copy-paste) Attack_Bissau_from_the_South is an exact copy of the North attack and uses state 1282 instead of the southern base state 1284. **Fixed:** Launched the southern Bissau attack from the same state targeted by the Portuguese southern-base raid.  
   Fix: `Replace 1282 with 1284 at lines 912, 913 and 926.`
 
 ## common/decisions/Religious_Decisions.txt
 
-- [ ] `common/decisions/Religious_Decisions.txt:156` (copy-paste) Shia_Missionaries caps radical_shiaism growth using islamism popularity instead of radical_shiaism.  
+- [x] `common/decisions/Religious_Decisions.txt:156` (copy-paste) Shia_Missionaries caps radical_shiaism growth using islamism popularity instead of radical_shiaism. **Fixed:** Capped Shia missionary popularity growth using radical_shiaism’s own popularity.  
   Fix: `Change the limit to radical_shiaism < 0.25.`
 
 ## common/decisions/SGP.txt
 
-- [ ] `common/decisions/SGP.txt:4` (dead-end) SGP_Modernize_Port_dec activates on SGP_Modernize_Port_flag and swaps out idea SGP_Modernizing_Port, but nothing in the mod sets the flag or adds that idea.
+- [x] `common/decisions/SGP.txt:4` (dead-end) SGP_Modernize_Port_dec activates on SGP_Modernize_Port_flag and swaps out idea SGP_Modernizing_Port, but nothing in the mod sets the flag or adds that idea. **Fixed:** Start Singapore's 725-day port modernization when the Economic Development Board is established. Complete the project for existing saves with the EDB flag and use the defined idea and decision names.
 
 ## common/decisions/SIA.txt
 
-- [ ] `common/decisions/SIA.txt:205` (copy-paste) SIA_Triangle_Minus_Support_Sarit sets SIA_Sakdina_Support_temp but calls SIA_Phibunsongkram_Support_effect, so it changes Phibun support (with an unset temp) instead of Sarit's.  
+- [x] `common/decisions/SIA.txt:205` (copy-paste) SIA_Triangle_Minus_Support_Sarit sets SIA_Sakdina_Support_temp but calls SIA_Phibunsongkram_Support_effect, so it changes Phibun support (with an unset temp) instead of Sarit's. **Fixed:** Call the Sakdina support effect when Sarit's support decreases.  
   Fix: `Replace with SIA_Sakdina_Support_effect = yes.`
-- [ ] `common/decisions/SIA.txt:309` (copy-paste) SIA_Triangle_Minus_Support_Phao sets SIA_Diamond_Ring_Support_temp but calls SIA_Phibunsongkram_Support_effect.  
+- [x] `common/decisions/SIA.txt:309` (copy-paste) SIA_Triangle_Minus_Support_Phao sets SIA_Diamond_Ring_Support_temp but calls SIA_Phibunsongkram_Support_effect. **Fixed:** Call the Diamond Ring support effect when Phao's support decreases.  
   Fix: `Replace with SIA_Diamond_Ring_Support_effect = yes.`
-- [ ] `common/decisions/SIA.txt:1012` (copy-paste) SIA_Triangle_Use_Police_to_Clamp_Down_Phibun_Phao_Phase_II requires Sarit_Selected_flag (copied from the Sarit variant) though it reduces Phibun support.  
+- [x] `common/decisions/SIA.txt:1012` (copy-paste) SIA_Triangle_Use_Police_to_Clamp_Down_Phibun_Phao_Phase_II requires Sarit_Selected_flag (copied from the Sarit variant) though it reduces Phibun support. **Fixed:** Gate Phao's police clampdown against Phibun on the Phibun path flag.  
   Fix: `Change line 1012 to has_country_flag = SIA_Triangle_Phibun_Selected_flag.`
-- [ ] `common/decisions/SIA.txt:1299` (copy-paste) SIA_1957_Election_Decision_Hide is visible only when the toggle flag is NOT set, identical to Show, so Hide appears when nothing is shown and disappears after Show.  
+- [x] `common/decisions/SIA.txt:1299` (copy-paste) SIA_1957_Election_Decision_Hide is visible only when the toggle flag is NOT set, identical to Show, so Hide appears when nothing is shown and disappears after Show. **Fixed:** Make Show clear the flag and Hide set it so both agree with the election decisions' visibility checks.  
   Fix: `Change line 1299 to has_country_flag = SIA_1957_Election_Decision_Toggle_flag.`
-- [ ] `common/decisions/SIA.txt:1462` (always-true) Allow/Reject Freedom of Speech are meant to be exclusive but check SIA_1957_Election_Freedom_of_Speech_Chosen, which is never set; each sets a different flag, so both can be taken.  
+- [x] `common/decisions/SIA.txt:1462` (always-true) Allow/Reject Freedom of Speech are meant to be exclusive but check SIA_1957_Election_Freedom_of_Speech_Chosen, which is never set; each sets a different flag, so both can be taken. **Fixed:** Make the two freedom of speech choices exclusive by checking the other decision's outcome flag.  
   Fix: `Have Allow check NOT Rejected_flag and Reject check NOT Allowed_flag (mirroring the Pridi pair).`
-- [ ] `common/decisions/SIA.txt:2019` (copy-paste) SIA_Invest_in_Thai_Tourism checks for a free office_park slot in state 883 but builds the office park in state 882.  
+- [x] `common/decisions/SIA.txt:2019` (copy-paste) SIA_Invest_in_Thai_Tourism checks for a free office_park slot in state 883 but builds the office park in state 882. **Fixed:** Build the Thai tourism office park and tourism infrastructure in Bangkok, the state checked for a free slot.  
   Fix: `Use the same state in both (likely 883).`
-- [ ] `common/decisions/SIA.txt:2476` (other) Isan irrigation mission requires two new water_infrastructure levels: req is set to current level + 1 and then compared with strict >.  
+- [x] `common/decisions/SIA.txt:2476` (other) Isan irrigation mission requires two new water_infrastructure levels: req is set to current level + 1 and then compared with strict >. **Fixed:** Complete the Isan irrigation mission as soon as the selected state reaches its required water infrastructure level.  
   Fix: `Use > the unincremented level, or compare with >= (NOT < req).`
 
 ## common/decisions/SOV.txt
 
-- [ ] `common/decisions/SOV.txt:907` (dead-end) Khrushchev Ukraine mission fires Khrushchev_Ukraine.2 (line 907) and Khrushchev_Ukraine.1 (line 966), but neither event nor the namespace exists anywhere in the mod.
+- [x] `common/decisions/SOV.txt:907` (dead-end) Khrushchev Ukraine mission fires Khrushchev_Ukraine.2 (line 907) and Khrushchev_Ukraine.1 (line 966), but neither event nor the namespace exists anywhere in the mod. **Fixed:** Remove the two undefined Khrushchev in Ukraine event calls while retaining the reconstruction milestones and Khrushchev replacement flag.
 
 ## common/decisions/SSNP_Insurgency.txt
 
-- [ ] `common/decisions/SSNP_Insurgency.txt:28` (always-false) The SSNP_Coup mission puts all of its effects (the coup news event, LEB turning fascist, state cleanup) in complete_effect, but available = { always = no } means it can never complete. There is also no timeout_effect, so the coup never happens.  
+- [x] `common/decisions/SSNP_Insurgency.txt:28` (always-false) The SSNP_Coup mission puts all of its effects (the coup news event, LEB turning fascist, state cleanup) in complete_effect, but available = { always = no } means it can never complete. There is also no timeout_effect, so the coup never happens. **Fixed:** Resolve the SSNP coup when the mission timer expires and cancel it if the insurgency ends first.  
   Fix: `Rename complete_effect to timeout_effect`
 
 ## common/decisions/Somalia.txt
 
-- [ ] `common/decisions/Somalia.txt:6` (always-false) Onwards_to_Mogadishu requires tag = ETH AND tag = SOM in both allowed and visible (lines 21-24), so the decision can never be shown.  
+- [x] `common/decisions/Somalia.txt:6` (always-false) Onwards_to_Mogadishu requires tag = ETH AND tag = SOM in both allowed and visible (lines 21-24), so the decision can never be shown. **Fixed:** Make Onwards to Mogadishu available to Ethiopia during its war with Somalia by removing the conflicting Somali gates.  
   Fix: `allowed = { tag = ETH }; in visible keep tag = ETH and has_war_with = SOM, and remove tag = SOM and has_war_with = ETH`
 
 ## common/decisions/Swf_decisions.txt
 
-- [ ] `common/decisions/Swf_decisions.txt:20` (dead-end) The ENG fleet-mobilisation decision fires eng_mobilization.1, which does not exist. Only eng_mobilization.2 is defined, in events/Recommission_the_Fleets.txt.  
+- [x] `common/decisions/Swf_decisions.txt:20` (dead-end) The ENG fleet-mobilisation decision fires eng_mobilization.1, which does not exist. Only eng_mobilization.2 is defined, in events/Recommission_the_Fleets.txt. **Fixed:** Fire the defined Royal Navy reserve mobilization news event, eng_mobilization.2.  
   Fix: `news_event = eng_mobilization.2`
 
 ## common/decisions/UN_Kashmir_Refferendum.txt
 
-- [ ] `common/decisions/UN_Kashmir_Refferendum.txt:130` (always-false) PAK_Kashmir_Refferendum_AI and RAJ_Kashmir_Refferendum_AI re-arm themselves in complete_effect (lines 130-132 and 186-188), but available is always = no. The loop therefore never repeats, and AI support rises only once per activation instead of every 15 days.  
+- [x] `common/decisions/UN_Kashmir_Refferendum.txt:130` (always-false) PAK_Kashmir_Refferendum_AI and RAJ_Kashmir_Refferendum_AI re-arm themselves in complete_effect (lines 130-132 and 186-188), but available is always = no. The loop therefore never repeats, and AI support rises only once per activation instead of every 15 days. **Fixed:** Rearm both AI Kashmir campaigns from their 15-day timeout callbacks until the referendum ends.  
   Fix: `Move activate_mission = <self> into timeout_effect in both missions; cancel_trigger already stops them when the referendum ends`
 
 ## common/decisions/US_HOUSE.txt
 
-- [ ] `common/decisions/US_HOUSE.txt:2632` (other) Food_Stamp_Act idea applied in complete_effect when the vote starts, so it is granted even if the bill fails.  
+- [x] `common/decisions/US_HOUSE.txt:2632` (other) Food_Stamp_Act idea applied in complete_effect when the vote starts, so it is granted even if the bill fails. **Fixed:** Grant the food stamp program only after the Food Stamp Act passes.  
   Fix: `Move add_ideas = food_stamp_program into the usa_last_bill_result = 1 branch`
-- [ ] `common/decisions/US_HOUSE.txt:2749` (other) Fair_Tax_Act tax_increase timed idea applied in complete_effect when the vote starts, so it is granted even if the bill fails.  
+- [x] `common/decisions/US_HOUSE.txt:2749` (other) Fair_Tax_Act tax_increase timed idea applied in complete_effect when the vote starts, so it is granted even if the bill fails. **Fixed:** Apply the Fair Tax Act's timed tax increase and record its duration only after passage.  
   Fix: `Move lines 2749-2751 into the success branch`
-- [ ] `common/decisions/US_HOUSE.txt:2790` (copy-paste) Coal_Act grants Drug_Efficacy_Amendment at vote start (copied from The_Drug_Efficacy_Amendment).  
+- [x] `common/decisions/US_HOUSE.txt:2790` (copy-paste) Coal_Act grants Drug_Efficacy_Amendment at vote start (copied from The_Drug_Efficacy_Amendment). **Fixed:** Remove the copied Drug Efficacy Amendment from the Coal Act.  
   Fix: `Remove line 2790`
-- [ ] `common/decisions/US_HOUSE.txt:2911` (copy-paste) Crime_Control_and_Safe_Streets_Act grants Drug_Efficacy_Amendment at vote start (copy-paste).  
+- [x] `common/decisions/US_HOUSE.txt:2911` (copy-paste) Crime_Control_and_Safe_Streets_Act grants Drug_Efficacy_Amendment at vote start (copy-paste). **Fixed:** Remove the copied Drug Efficacy Amendment from the Crime Control and Safe Streets Act.  
   Fix: `Remove line 2911`
-- [ ] `common/decisions/US_HOUSE.txt:4043` (other) Occupational_Safety_and_Health_Act adds safety_regulations at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4043` (other) Occupational_Safety_and_Health_Act adds safety_regulations at vote start and again on success. **Fixed:** Grant safety regulations only after the Occupational Safety and Health Act passes.  
   Fix: `Remove line 4043`
-- [ ] `common/decisions/US_HOUSE.txt:4084` (copy-paste) Consumer_Product_Safety_Act applies consumer-protection ideas at vote start and its success branch grants equal_pay_act/foreign power projection copied from another bill.  
+- [x] `common/decisions/US_HOUSE.txt:4084` (copy-paste) Consumer_Product_Safety_Act applies consumer-protection ideas at vote start and its success branch grants equal_pay_act/foreign power projection copied from another bill. **Fixed:** Enact or strengthen consumer protections on passage, with mutually exclusive upgrades and without the unrelated equal-pay and foreign-power rewards.  
   Fix: `Move lines 4084-4085 into the success branch and remove the equal_pay_act/foreign power lines`
-- [ ] `common/decisions/US_HOUSE.txt:4126` (other) Foreign_Assistance_Act adds foriegn_assistance_act at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4126` (other) Foreign_Assistance_Act adds foriegn_assistance_act at vote start and again on success. **Fixed:** Grant the foreign assistance spirit only after the Foreign Assistance Act passes.  
   Fix: `Remove line 4126`
-- [ ] `common/decisions/US_HOUSE.txt:4166` (other) Equal_Pay_Act adds equal_pay_act at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4166` (other) Equal_Pay_Act adds equal_pay_act at vote start and again on success. **Fixed:** Grant the Equal Pay Act spirit only after passage.  
   Fix: `Remove line 4166`
-- [ ] `common/decisions/US_HOUSE.txt:4204` (copy-paste) Public_Broadcasting_Act grants war_on_poverty (both at vote start and on success), copied from the War on Poverty bill.
-- [ ] `common/decisions/US_HOUSE.txt:4249` (other) Revenue_and_Expenditure_Control_Act adds war_taxes at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4204` (copy-paste) Public_Broadcasting_Act grants war_on_poverty (both at vote start and on success), copied from the War on Poverty bill. **Fixed:** Grant the existing public media spirit for the existing 2250-day duration on passage of the Public Broadcasting Act.
+- [x] `common/decisions/US_HOUSE.txt:4249` (other) Revenue_and_Expenditure_Control_Act adds war_taxes at vote start and again on success. **Fixed:** Apply war taxes and track their duration only after the Revenue and Expenditure Control Act passes.  
   Fix: `Remove lines 4249-4251`
-- [ ] `common/decisions/US_HOUSE.txt:4292` (other) Economic_Stabilization_Act adds economic_gradualism at vote start and again on success.  
+- [x] `common/decisions/US_HOUSE.txt:4292` (other) Economic_Stabilization_Act adds economic_gradualism at vote start and again on success. **Fixed:** Apply economic gradualism and track its duration only after the Economic Stabilization Act passes.  
   Fix: `Remove lines 4292-4294`
-- [ ] `common/decisions/US_HOUSE.txt:4352` (dead-end) Metric_Conversion_Act fires undefined event US_METRIC.1.  
+- [x] `common/decisions/US_HOUSE.txt:4352` (dead-end) Metric_Conversion_Act fires undefined event US_METRIC.1. **Fixed:** Remove the undefined Metric Conversion event call. The bill retains its spirit, political power and existing Congress notification.  
   Fix: `Define the event or remove the call`
-- [ ] `common/decisions/US_HOUSE.txt:7565` (other) add_ideas = State_Education_Autonomy_Act references an idea not defined anywhere, so the bill has no effect.  
+- [ ] `common/decisions/US_HOUSE.txt:7565` (other) add_ideas = State_Education_Autonomy_Act references an idea not defined anywhere, so the bill has no effect. **Deferred:** State Education Autonomy has no defined matching spirit or focus reward specifying its intended modifiers.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:8338` (other) add_ideas = Student_Freedom_of_Choice_Act references an idea not defined anywhere, so the bill has no effect.  
+- [ ] `common/decisions/US_HOUSE.txt:8338` (other) add_ideas = Student_Freedom_of_Choice_Act references an idea not defined anywhere, so the bill has no effect. **Deferred:** Student Freedom of Choice has no defined matching spirit or focus reward specifying its intended modifiers.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:8977` (other) add_ideas = Balanced_Budget_Amendment_Act references an idea not defined anywhere, so the bill has no effect.  
+- [x] `common/decisions/US_HOUSE.txt:8977` (other) add_ideas = Balanced_Budget_Amendment_Act references an idea not defined anywhere, so the bill has no effect. **Fixed:** Grant the existing balanced_budget_amendment spirit used by the US balanced-budget focus.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:9454` (other) add_ideas = Abolished_Agricultural_Subsidies references an idea not defined anywhere, so the bill has no effect.  
+- [x] `common/decisions/US_HOUSE.txt:9454` (other) add_ideas = Abolished_Agricultural_Subsidies references an idea not defined anywhere, so the bill has no effect. **Fixed:** Remove agricultural price controls on passage, as the existing Cut Farm Subsidies bill does.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:12616` (other) add_ideas = Universal_Childcare_Benefits_Act references an idea not defined anywhere, so the bill has no effect.  
+- [x] `common/decisions/US_HOUSE.txt:12616` (other) add_ideas = Universal_Childcare_Benefits_Act references an idea not defined anywhere, so the bill has no effect. **Fixed:** Grant the existing Universal Child Care spirit on passage of Universal Childcare Benefits.  
   Fix: `Define the idea or point to an existing one`
-- [ ] `common/decisions/US_HOUSE.txt:16202` (copy-paste) Enviromental_Protection_Act84_Vote tooltip promises Strengthened_EPA but the pass branch adds EPA_Expanded.  
+- [x] `common/decisions/US_HOUSE.txt:16202` (copy-paste) Enviromental_Protection_Act84_Vote tooltip promises Strengthened_EPA but the pass branch adds EPA_Expanded. **Fixed:** Align the 1984 Environmental Protection Act preview with its enacted EPA Expanded spirit and Congress summary.  
   Fix: `Make tooltip and effect use the same idea`
-- [ ] `common/decisions/US_HOUSE.txt:16246` (copy-paste) Enviromental_Protection_Act88_Vote has the same Strengthened_EPA (tooltip) vs EPA_Expanded (effect) mismatch.
-- [ ] `common/decisions/US_HOUSE.txt:17428` (copy-paste) Drug_Addiction_Treatment_Act_Vote tooltip shows decrease_war_on_drugs x2 but the pass branch runs increase_war_on_drugs x2 (opposite effect).  
+- [x] `common/decisions/US_HOUSE.txt:16246` (copy-paste) Enviromental_Protection_Act88_Vote has the same Strengthened_EPA (tooltip) vs EPA_Expanded (effect) mismatch. **Fixed:** Align the 1988 Environmental Protection Act preview with its enacted EPA Expanded spirit and Congress summary.
+- [x] `common/decisions/US_HOUSE.txt:17428` (copy-paste) Drug_Addiction_Treatment_Act_Vote tooltip shows decrease_war_on_drugs x2 but the pass branch runs increase_war_on_drugs x2 (opposite effect). **Fixed:** Make the Drug Addiction Treatment Act ease the war on drugs twice, matching the bill preview.  
   Fix: `Change hidden lines to decrease_war_on_drugs = yes`
-- [ ] `common/decisions/US_HOUSE.txt:18554` (copy-paste) Chaffee_Gephardt_Tax_Reform_Act_Vote tooltip shows increase_tax_rate x2 + decrease_corporate_tax_rate, but effect applies increase_tax_rate x1 + increase_corporate_tax_rate.
-- [ ] `common/decisions/US_HOUSE.txt:18882` (other) Phase 1 confirmed: undefined ideas added on bill pass in this range (Fostercare_and_Adoption_Reform_Act 18882/18891, Abolished_FEC 18927/18935, American_Manufacturing_Modernization_Act 19141/19149, Federal_Energy_Reorganization_Act 19673/19684, Alternative_Energy_Development_Fund_Act 20220/20231, Government_Guaranteed_Jobs_Program 21142/21154, Peace_Corps_Expansion_Act 21320/21328, Consumer_Protection_Act 21640); the bill's main effect silently does nothing.  
+- [x] `common/decisions/US_HOUSE.txt:18554` (copy-paste) Chaffee_Gephardt_Tax_Reform_Act_Vote tooltip shows increase_tax_rate x2 + decrease_corporate_tax_rate, but effect applies increase_tax_rate x1 + increase_corporate_tax_rate. **Fixed:** Make Chaffee–Gephardt tax reform raise the general tax rate twice and lower the corporate tax rate, matching the preview.
+- [ ] `common/decisions/US_HOUSE.txt:18882` (other) Phase 1 confirmed: undefined ideas added on bill pass in this range (Fostercare_and_Adoption_Reform_Act 18882/18891, Abolished_FEC 18927/18935, American_Manufacturing_Modernization_Act 19141/19149, Federal_Energy_Reorganization_Act 19673/19684, Alternative_Energy_Development_Fund_Act 20220/20231, Government_Guaranteed_Jobs_Program 21142/21154, Peace_Corps_Expansion_Act 21320/21328, Consumer_Protection_Act 21640); the bill's main effect silently does nothing. **Deferred:** Corrected Consumer Protection Act of 1984 under candidate 141. The other named spirits lack defined effects for their particular bills, and the manufacturing placeholder is empty.  
   Fix: `Define the ideas or point to existing ones`
-- [ ] `common/decisions/US_HOUSE.txt:19962` (copy-paste) National_Oil_Import_Authority_Act_Vote pass branch adds add_political_power = 30 twice while tooltip shows once.  
+- [x] `common/decisions/US_HOUSE.txt:19962` (copy-paste) National_Oil_Import_Authority_Act_Vote pass branch adds add_political_power = 30 twice while tooltip shows once. **Fixed:** Award political power once when the National Oil Import Authority Act passes.  
   Fix: `Remove duplicated add_political_power line`
-- [ ] `common/decisions/US_HOUSE.txt:20051` (copy-paste) Federal_Energy_Corporation_Act_Vote pass branch is copied from National_Oil_Import_Authority: double PP and hidden Clear_USA_Oil_Prices_Controls not in tooltip.  
+- [x] `common/decisions/US_HOUSE.txt:20051` (copy-paste) Federal_Energy_Corporation_Act_Vote pass branch is copied from National_Oil_Import_Authority: double PP and hidden Clear_USA_Oil_Prices_Controls not in tooltip. **Fixed:** Award political power once and remove the copied oil-price-control effect from the Federal Energy Corporation Act.  
   Fix: `Remove duplicate PP line and Clear_USA_Oil_Prices_Controls (or add to tooltip)`
-- [ ] `common/decisions/US_HOUSE.txt:20230` (copy-paste) Alternative_Energy_Development_Fund_Act_Vote pass branch adds step_towards_private alongside step_towards_planned; not in tooltip and contradicts the bill.  
+- [x] `common/decisions/US_HOUSE.txt:20230` (copy-paste) Alternative_Energy_Development_Fund_Act_Vote pass branch adds step_towards_private alongside step_towards_planned; not in tooltip and contradicts the bill. **Fixed:** Remove the unadvertised private-ownership shift from the Alternative Energy Development Fund Act.  
   Fix: `Remove step_towards_private = yes`
-- [ ] `common/decisions/US_HOUSE.txt:21640` (copy-paste) Consumer_Protection_Act84_Vote tooltip adds Consumer_Protection_Act_of_1984 and removes two ideas, but the effect adds undefined idea Consumer_Protection_Act and removes nothing.  
+- [x] `common/decisions/US_HOUSE.txt:21640` (copy-paste) Consumer_Protection_Act84_Vote tooltip adds Consumer_Protection_Act_of_1984 and removes two ideas, but the effect adds undefined idea Consumer_Protection_Act and removes nothing. **Fixed:** Grant the defined 1984 Consumer Protection Act spirit and remove both earlier consumer protection spirits on passage.  
   Fix: `Copy the tooltip effects into the hidden pass branch`
-- [ ] `common/decisions/US_HOUSE.txt:21767` (copy-paste) Energy_Modernization_Act_Vote tooltip adds Energy_Modernization_Act but effect adds Future_Energy_Research_Act.  
+- [x] `common/decisions/US_HOUSE.txt:21767` (copy-paste) Energy_Modernization_Act_Vote tooltip adds Energy_Modernization_Act but effect adds Future_Energy_Research_Act. **Fixed:** Grant Energy Modernization when its bill passes and identify it correctly in the Congress summary.  
   Fix: `Use add_ideas = Energy_Modernization_Act`
-- [ ] `common/decisions/US_HOUSE.txt:22524` (copy-paste) Civil_and_Voting_Rights_Restoration_and_Enforcement_Act_Vote applies focus_adjustment_USA +0.01 while tooltip says +0.005.
-- [ ] `common/decisions/US_HOUSE.txt:22673` (other) Civil_Rights_Act91_Vote tooltip promises usa_civil_rights_1991 idea and +30 PP but pass branch only runs decrease_later_day_racial_modifier.  
+- [x] `common/decisions/US_HOUSE.txt:22524` (copy-paste) Civil_and_Voting_Rights_Restoration_and_Enforcement_Act_Vote applies focus_adjustment_USA +0.01 while tooltip says +0.005. **Fixed:** Match the voting-rights restoration preview to the enacted national election adjustment of 0.01 and the existing political power reward.
+- [x] `common/decisions/US_HOUSE.txt:22673` (other) Civil_Rights_Act91_Vote tooltip promises usa_civil_rights_1991 idea and +30 PP but pass branch only runs decrease_later_day_racial_modifier. **Fixed:** Grant the Civil Rights Act of 1991 spirit and 30 political power on passage, matching the bill preview.  
   Fix: `Add add_ideas = usa_civil_rights_1991 and add_political_power = 30 to the pass branch`
-- [ ] `common/decisions/US_HOUSE.txt:23710` (dead-end) McCarran_Walter_Act_Override fires news events McCarran_Walter_Act.1/.2 which are not defined anywhere (Phase 1 confirmed).  
+- [x] `common/decisions/US_HOUSE.txt:23710` (dead-end) McCarran_Walter_Act_Override fires news events McCarran_Walter_Act.1/.2 which are not defined anywhere (Phase 1 confirmed). **Fixed:** Use defined Congress outcome notifications for the McCarran–Walter override vote.  
   Fix: `Define the events or remove the calls`
 
 ## common/decisions/VIE.txt
 
-- [ ] `common/decisions/VIE.txt:1439` (copy-paste) VIE_Huu_Weapon_Shipment_FRA sets influence_target = FRA.id, so France gains influence in France instead of in Vietnam.  
+- [x] `common/decisions/VIE.txt:1439` (copy-paste) VIE_Huu_Weapon_Shipment_FRA sets influence_target = FRA.id, so France gains influence in France instead of in Vietnam. **Fixed:** Apply the French arms shipment's French influence gain to Vietnam.  
   Fix: `influence_target = THIS.id`
-- [ ] `common/decisions/VIE.txt:1512` (copy-paste) VIE_Huu_Weapon_Shipment_ENG is copied from the FRA version: it raises French influence in France rather than British influence in Vietnam.  
+- [x] `common/decisions/VIE.txt:1512` (copy-paste) VIE_Huu_Weapon_Shipment_ENG is copied from the FRA version: it raises French influence in France rather than British influence in Vietnam. **Fixed:** Apply the British arms shipment's influence gain to Vietnam and attribute it to Britain.  
   Fix: `tag_index = ENG.id and influence_target = THIS.id`
-- [ ] `common/decisions/VIE.txt:1591` (copy-paste) VIE_Huu_Weapon_Shipment_ROC sets influence_target = CHI.id, so China gains influence in China instead of in Vietnam.  
+- [x] `common/decisions/VIE.txt:1591` (copy-paste) VIE_Huu_Weapon_Shipment_ROC sets influence_target = CHI.id, so China gains influence in China instead of in Vietnam. **Fixed:** Apply the Chinese arms shipment's Chinese influence gain to Vietnam.  
   Fix: `influence_target = THIS.id`
-- [ ] `common/decisions/VIE.txt:2997` (copy-paste) VIE_Cadre_1768 checks and modifies state 881 instead of 1768, so it duplicates VIE_Cadre_881 and state 1768 never gets cadres.  
+- [x] `common/decisions/VIE.txt:2997` (copy-paste) VIE_Cadre_1768 checks and modifies state 881 instead of 1768, so it duplicates VIE_Cadre_881 and state 1768 never gets cadres. **Fixed:** Check ownership and add the civil action cadres modifier in state 1768.  
   Fix: `Replace 881 with 1768 at lines 2997 and 3010`
-- [ ] `common/decisions/VIE.txt:4475` (copy-paste) VIE_VinhHao_Soda_Factory needs state 1759, but its remove_effect builds in state 1289 (Phan Rang/Phan Ri) instead.  
+- [x] `common/decisions/VIE.txt:4475` (copy-paste) VIE_VinhHao_Soda_Factory needs state 1759, but its remove_effect builds in state 1289 (Phan Rang/Phan Ri) instead. **Fixed:** Require the player to own state 1289, which contains Phanri-Port near the Vinh Hao factory and receives the construction.  
   Fix: `1759 = { ... } in remove_effect`
 
 ## common/decisions/Yugosslavia_Influence_Decisions.txt
 
-- [ ] `common/decisions/Yugosslavia_Influence_Decisions.txt:699` (dead-end) informbiro_the_Crusaders complete_effect activates a mission The_Crusaders that does not exist.
-- [ ] `common/decisions/Yugosslavia_Influence_Decisions.txt:783` (copy-paste) Two else_if branches both test yug_cominformistplot = 6, so the YUG_brand_rankovic_a_traitor branch can never run.  
+- [x] `common/decisions/Yugosslavia_Influence_Decisions.txt:699` (dead-end) informbiro_the_Crusaders complete_effect activates a mission The_Crusaders that does not exist. **Fixed:** Remove the call to an undefined Crusaders mission when Informbiro meets the garrison requirement. The separate Croatian uprising category is disabled.
+- [x] `common/decisions/Yugosslavia_Influence_Decisions.txt:783` (copy-paste) Two else_if branches both test yug_cominformistplot = 6, so the YUG_brand_rankovic_a_traitor branch can never run. **Fixed:** Route stage seven of the Cominformist plot to the focus that brands Rankovic a traitor.  
   Fix: `line 783: check_variable = { yug_cominformistplot = 7 }`
 
 ## common/decisions/_generic_decisions.txt
 
-- [ ] `common/decisions/_generic_decisions.txt:636` (copy-paste) In The_Media_Cycle_RUS, the April branch sets the month to 7 instead of 4 (the same error is repeated for next and second_next at lines 796 and 956).  
+- [x] `common/decisions/_generic_decisions.txt:636` (copy-paste) In The_Media_Cycle_RUS, the April branch sets the month to 7 instead of 4 (the same error is repeated for next and second_next at lines 796 and 956). **Fixed:** Use month four for the April branches of all three Russian media-cycle dates.  
   Fix: `Set ..._month = 4 at lines 636, 796, 956`
-- [ ] `common/decisions/_generic_decisions.txt:1206` (copy-paste) The Modernization mission compares MLA's GDP with CAM twice, and a rival is missing (likely INO, which the success effect destabilises).  
+- [x] `common/decisions/_generic_decisions.txt:1206` (copy-paste) The Modernization mission compares MLA's GDP with CAM twice, and a rival is missing (likely INO, which the success effect destabilises). **Fixed:** Compare Malaysia's GDP with Indonesia instead of checking Cambodia twice.  
   Fix: `line 1206: MLA.grossdomesticproduct > INO.grossdomesticproduct`
-- [ ] `common/decisions/_generic_decisions.txt:2436` (copy-paste) UN_CEASEFIRE_RAJ_1962 has allowed = { tag = PRC }, but it is only activated in RAJ scope, so the RAJ ceasefire mission never starts.  
+- [x] `common/decisions/_generic_decisions.txt:2436` (copy-paste) UN_CEASEFIRE_RAJ_1962 has allowed = { tag = PRC }, but it is only activated in RAJ scope, so the RAJ ceasefire mission never starts. **Fixed:** Allow the India-side 1962 ceasefire mission in Indian scope, matching its event caller.  
   Fix: `allowed = { tag = RAJ }`
-- [ ] `common/decisions/_generic_decisions.txt:2690` (scope) The_Lhasa_Uprising mission (allowed tag = PRC) runs white_peace = PRC in PRC scope, so PRC makes peace with itself and the war with TIB continues.  
+- [x] `common/decisions/_generic_decisions.txt:2690` (scope) The_Lhasa_Uprising mission (allowed tag = PRC) runs white_peace = PRC in PRC scope, so PRC makes peace with itself and the war with TIB continues. **Fixed:** Have PRC end the Lhasa Uprising by making peace with Tibet when the annexation threshold is unmet.  
   Fix: `white_peace = TIB`
 
 ## common/decisions/arab_league_decisions.txt
 
-- [ ] `common/decisions/arab_league_decisions.txt:867` (typo) Peacekeeping send_equipment uses unbracketed TARGET_TAG so meta_effect never substitutes the tag.  
+- [x] `common/decisions/arab_league_decisions.txt:867` (typo) Peacekeeping send_equipment uses unbracketed TARGET_TAG so meta_effect never substitutes the tag. **Fixed:** Substitute the selected country tag in the peacekeeping equipment transfer.  
   Fix: `target = [TARGET_TAG]`
-- [ ] `common/decisions/arab_league_decisions.txt:903` (scope) Intervention call-to-arms excludes countries at war with ROOT (UNS) instead of the intervention target.  
+- [x] `common/decisions/arab_league_decisions.txt:903` (scope) Intervention call-to-arms excludes countries at war with ROOT (UNS) instead of the intervention target. **Fixed:** Exclude Arab League countries at war with the intervention beneficiary from the call to arms.  
   Fix: `has_war_with = PREV`
-- [ ] `common/decisions/arab_league_decisions.txt:1004` (other) tag = UNS.arab_league_nation_target compares a tag to a variable, which tag does not support; the target is not excluded from paying aid.  
+- [x] `common/decisions/arab_league_decisions.txt:1004` (other) tag = UNS.arab_league_nation_target compares a tag to a variable, which tag does not support; the target is not excluded from paying aid. **Fixed:** Compare member country IDs with the stored aid recipient so the recipient is exempt from its own levy.  
   Fix: `NOT = { check_variable = { THIS.id = UNS.arab_league_nation_target } }`
-- [ ] `common/decisions/arab_league_decisions.txt:1127` (copy-paste) Increase Session Length resolution fires the Release Nation news event (.25).
-- [ ] `common/decisions/arab_league_decisions.txt:1152` (copy-paste) Reset Session resolution fires ARAB_LEAGUE_RESOLUTION.26, the release-nation demand event.
-- [ ] `common/decisions/arab_league_decisions.txt:1190` (dead-end) Unification resolutions (actions 19-28) fire ARAB_LEAGUE_RESOLUTION.200, which is not defined.
+- [x] `common/decisions/arab_league_decisions.txt:1127` (copy-paste) Increase Session Length resolution fires the Release Nation news event (.25). **Fixed:** Show a dedicated news event when the Arab League extends its sessions to eight months.
+- [x] `common/decisions/arab_league_decisions.txt:1152` (copy-paste) Reset Session resolution fires ARAB_LEAGUE_RESOLUTION.26, the release-nation demand event. **Fixed:** Show a dedicated news event when the Arab League restores four-month sessions.
+- [x] `common/decisions/arab_league_decisions.txt:1190` (dead-end) Unification resolutions (actions 19-28) fire ARAB_LEAGUE_RESOLUTION.200, which is not defined. **Fixed:** Define and localise the member notification used by Arab League unification resolutions 19–28.
 
 ## common/decisions/categories/00_decision_categories.txt
 
-- [ ] `common/decisions/categories/00_decision_categories.txt:307` (always-false) North Yemen Civil War category checks a country flag that is only set as a global flag.  
+- [x] `common/decisions/categories/00_decision_categories.txt:307` (always-false) North Yemen Civil War category checks a country flag that is only set as a global flag. **Fixed:** Use the global North Yemen Civil War flag that the event sets and that war cleanup clears.  
   Fix: `has_global_flag = North_Yemen_Civil_War`
 
 ## common/decisions/categories/ITA_decision_categories.txt
 
-- [ ] `common/decisions/categories/ITA_decision_categories.txt:13` (always-false) allowed requires both alternative socialism flags (visible uses OR), and allowed is evaluated at game start before either exists.  
+- [x] `common/decisions/categories/ITA_decision_categories.txt:13` (always-false) allowed requires both alternative socialism flags (visible uses OR), and allowed is evaluated at game start before either exists. **Fixed:** Allow original Italy to see the socialism category once either existing path flag is set.  
   Fix: `allowed = { original_tag = ITA }`
 
 ## common/decisions/categories/KMT_decision_categories.txt
 
-- [ ] `common/decisions/categories/KMT_decision_categories.txt:13` (always-true) OR of NOT ROC_Victory / NOT PRC_Victory is true unless both are set, so the civil war category never hides after one side wins.  
+- [x] `common/decisions/categories/KMT_decision_categories.txt:13` (always-true) OR of NOT ROC_Victory / NOT PRC_Victory is true unless both are set, so the civil war category never hides after one side wins. **Fixed:** Hide the Chinese Civil War missions category after either side's victory flag is set.  
   Fix: `NOT = { OR = { has_global_flag = ROC_Victory has_global_flag = PRC_Victory } }`
 
 ## common/decisions/categories/PRC_decision_categories.txt
 
-- [ ] `common/decisions/categories/PRC_decision_categories.txt:198` (always-false) Great Leap Forward category visible on a flag that is never set.
+- [x] `common/decisions/categories/PRC_decision_categories.txt:198` (always-false) Great Leap Forward category visible on a flag that is never set. **Fixed:** Show the Great Leap Forward decision category using the flag set by its launch event and effect.
 
 ## common/decisions/cuba_uprising.txt
 
-- [ ] `common/decisions/cuba_uprising.txt:6` (dead-end) Uprising mission has available = always no and only a complete_effect (no timeout_effect), so its effects never run.  
+- [x] `common/decisions/cuba_uprising.txt:6` (dead-end) Uprising mission has available = always no and only a complete_effect (no timeout_effect), so its effects never run. **Fixed:** Run the Cuban uprising on timeout after insurgency reaches 100, avoiding forced activation and a retry of the event that starts the insurgency.  
   Fix: `Move the complete_effect body into timeout_effect`
-- [ ] `common/decisions/cuba_uprising.txt:98` (copy-paste) Cuban decisions check Kenyan states 966/1061/1292 instead of Cuban states 1111-1113.  
+- [x] `common/decisions/cuba_uprising.txt:98` (copy-paste) Cuban decisions check Kenyan states 966/1061/1292 instead of Cuban states 1111-1113. **Fixed:** Check Cuban states 1111–1113 for garrisons in the liquidation decision and the recurring uprising mission.  
   Fix: `Replace 966/1061/1292 with 1111/1112/1113`
-- [ ] `common/decisions/cuba_uprising.txt:110` (always-true) Liquidate availability OR includes is_subject = no, so it is available to any independent Cuba regardless of insurgency/garrisons.  
+- [x] `common/decisions/cuba_uprising.txt:110` (always-true) Liquidate availability OR includes is_subject = no, so it is available to any independent Cuba regardless of insurgency/garrisons. **Fixed:** Require Cuban independence, low insurgency, and all three garrisons for liquidation. Clear the actual insurgency state markers on success.  
   Fix: `Move is_subject = no out of the OR`
 
 ## common/decisions/debug_decisions.txt
 
-- [ ] `common/decisions/debug_decisions.txt:857` (copy-paste) WGR_load_tree_WGR_60s loads the Adenauer_49 tree (duplicate of WGR_load_tree_Adenauer_49).
+- [x] `common/decisions/debug_decisions.txt:857` (copy-paste) WGR_load_tree_WGR_60s loads the Adenauer_49 tree (duplicate of WGR_load_tree_Adenauer_49). **Fixed:** Load the defined WGR_60s focus tree from the corresponding debug decision.
 
 ## common/decisions/korean_war.txt
 
-- [ ] `common/decisions/korean_war.txt:156` (dead-end) PRC reinforcement chain requires KPA_INTERVENTION_1 / sent_reinforcements_to_korea1, only set by the commented-out cross_the_yalu_river decision.
-- [ ] `common/decisions/korean_war.txt:196` (always-false) Checks global flags sent_reinforcements_to_korea2/3 but they are set as PRC country flags.  
+- [x] `common/decisions/korean_war.txt:156` (dead-end) PRC reinforcement chain requires KPA_INTERVENTION_1 / sent_reinforcements_to_korea1, only set by the commented-out cross_the_yalu_river decision. **Fixed:** Gate the first follow-up Chinese reinforcement decision on the active Yalu intervention event's flag and China's war with South Korea.
+- [x] `common/decisions/korean_war.txt:196` (always-false) Checks global flags sent_reinforcements_to_korea2/3 but they are set as PRC country flags. **Fixed:** Check the second- and third-wave reinforcement flags in PRC country scope, matching the effects that set them.  
   Fix: `has_country_flag = sent_reinforcements_to_korea2 / 3`
-- [ ] `common/decisions/korean_war.txt:256` (scope) operation_ripper (KOR) checks KPA_INTERVENTION_1 on KOR, but it is a PRC flag (and never set).  
+- [x] `common/decisions/korean_war.txt:256` (scope) operation_ripper (KOR) checks KPA_INTERVENTION_1 on KOR, but it is a PRC flag (and never set). **Fixed:** Gate South Korea's Operation Ripper on the active Yalu intervention and South Korea's war with China.  
   Fix: `PRC = { has_country_flag = KPA_INTERVENTION_1 }`
-- [ ] `common/decisions/korean_war.txt:271` (always-false) Korean_War_Ceasefire has allowed = always no, so USA activate_mission (line 421) cannot activate it.  
+- [x] `common/decisions/korean_war.txt:271` (always-false) Korean_War_Ceasefire has allowed = always no, so USA activate_mission (line 421) cannot activate it. **Fixed:** Allow the USA to start the Korean War ceasefire mission, matching both mission activation callers.  
   Fix: `allowed = { tag = USA }`
 
 ## common/decisions/rgo_development_indevalpha.txt
 
-- [ ] `common/decisions/rgo_development_indevalpha.txt:108` (typo) Chukotka highlight state id is 192644 (paste of 192+644).  
+- [x] `common/decisions/rgo_development_indevalpha.txt:108` (typo) Chukotka highlight state id is 192644 (paste of 192+644). **Fixed:** Highlight Chukotka state 644 in its first aluminium development decision.  
   Fix: `state = 644`
 
 ## common/decisions/rgo_development_northamerica.txt
 
-- [ ] `common/decisions/rgo_development_northamerica.txt:119` (typo) remove_effect increments a variable missing the _duration suffix, so the days_remove duration never grows.  
+- [x] `common/decisions/rgo_development_northamerica.txt:119` (typo) remove_effect increments a variable missing the _duration suffix, so the days_remove duration never grows. **Fixed:** Advance the actual construction-duration variables for six Arizona and Magma steel decisions.  
   Fix: `var = <name>_develop_duration`
-- [ ] `common/decisions/rgo_development_northamerica.txt:353` (copy-paste) steel_arizona_IV requires the tier II flag, and its has_state_flag check has no flag name.  
+- [x] `common/decisions/rgo_development_northamerica.txt:353` (copy-paste) steel_arizona_IV requires the tier II flag, and its has_state_flag check has no flag name. **Fixed:** Require stage III before Arizona steel stage IV and check the named stage-IV completion flag.  
   Fix: `has_state_flag = steel_arizona_III_developed; add flag = steel_arizona_IV_developed`
-- [ ] `common/decisions/rgo_development_northamerica.txt:510` (copy-paste) steel_magma_I (state 376) checks infrastructure and its own completion flag on state 377.  
+- [x] `common/decisions/rgo_development_northamerica.txt:510` (copy-paste) steel_magma_I (state 376) checks infrastructure and its own completion flag on state 377. **Fixed:** Check Magma's infrastructure and its own completion flag in state 376. Keep the separate Arizona stage-III prerequisite in state 377.  
   Fix: `Use 376 for these checks`
 
 ## common/decisions/soviet_international_detente_category.txt
 
-- [ ] `common/decisions/soviet_international_detente_category.txt:41` (always-false) Demilitarizing_Germany requires Demilitarize_Germany_yes_1/2/3 global flags that are never set.
+- [ ] `common/decisions/soviet_international_detente_category.txt:41` (always-false) Demilitarizing_Germany requires Demilitarize_Germany_yes_1/2/3 global flags that are never set. **Deferred:** All three approval flags have no producers, and the Beria–Malenkov demilitarization focus has no reward or linked approval events. The approving parties and sequence cannot be established from the scripts.
 
 ## common/decisions/trieste_crisis.txt
 
-- [ ] `common/decisions/trieste_crisis.txt:65` (copy-paste) Defender on_cancel uses YUG_koper.2 (Italy annexes Koper) though comment says Yugoslavia keeps Koper.  
+- [x] `common/decisions/trieste_crisis.txt:65` (copy-paste) Defender on_cancel uses YUG_koper.2 (Italy annexes Koper) though comment says Yugoslavia keeps Koper. **Fixed:** Fire Yugoslavia’s Koper-retention event when the Koper border war is cancelled.  
   Fix: `on_cancel = YUG_koper.1`
-- [ ] `common/decisions/trieste_crisis.txt:68` (other) ita_annexed_koper is set as soon as the border war starts, before any outcome.  
+- [x] `common/decisions/trieste_crisis.txt:68` (other) ita_annexed_koper is set as soon as the border war starts, before any outcome. **Fixed:** Set `ita_annexed_koper` in the Italian victory event after transferring Koper to Italy.  
   Fix: `Set it in the Italian-win event instead`
 
 ## common/decisions/west_african_federation.txt
 
-- [ ] `common/decisions/west_african_federation.txt:466` (copy-paste) Sierra Leone integration installs Ivory Coast's Houphouet-Boigny as leader.
-- [ ] `common/decisions/west_african_federation.txt:832` (copy-paste) Aligning the Gambia gives NGA opinion toward Senegal.  
+- [x] `common/decisions/west_african_federation.txt:466` (copy-paste) Sierra Leone integration installs Ivory Coast's Houphouet-Boigny as leader. **Fixed:** Remove the copied Ivorian leader from Sierra Leone’s partial integration so Sierra Leone retains its own nationalist leader from country history.
+- [x] `common/decisions/west_african_federation.txt:832` (copy-paste) Aligning the Gambia gives NGA opinion toward Senegal. **Fixed:** Target the Gambia with Nigeria’s opinion gain when the Gambia aligns.  
   Fix: `target = GAM`
-- [ ] `common/decisions/west_african_federation.txt:867` (copy-paste) Partially integrating the Gambia puppets Senegal.  
+- [x] `common/decisions/west_african_federation.txt:867` (copy-paste) Partially integrating the Gambia puppets Senegal. **Fixed:** Make partial Gambian integration puppet the Gambia.  
   Fix: `puppet = GAM`
 
 ## common/ideas/CHI_Ideas.txt
 
-- [ ] `common/ideas/CHI_Ideas.txt:1941` (always-false) CSBC_Corporation available requires BOTH KMT_Republic_of_China_Navy and CHI_Develop_Taiwanese_Shipyards because they sit inside one CHI = { } scope under the OR; these focuses are in different trees (KMT_1950s_Victory vs ROC_50s), so it can never be available.  
+- [x] `common/ideas/CHI_Ideas.txt:1941` (always-false) CSBC_Corporation available requires BOTH KMT_Republic_of_China_Navy and CHI_Develop_Taiwanese_Shipyards because they sit inside one CHI = { } scope under the OR; these focuses are in different trees (KMT_1950s_Victory vs ROC_50s), so it can never be available. **Fixed:** Allow CSBC Corporation after either `KMT_Republic_of_China_Navy` or `CHI_Develop_Taiwanese_Shipyards`.  
   Fix: `OR = { has_completed_focus = KMT_Republic_of_China_Navy has_completed_focus = CHI_Develop_Taiwanese_Shipyards }`
-- [ ] `common/ideas/CHI_Ideas.txt:1988` (always-false) gongxian_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Reform_the_Kiangnan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available.  
+- [x] `common/ideas/CHI_Ideas.txt:1988` (always-false) gongxian_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Reform_the_Kiangnan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available. **Fixed:** Allow Gongxian Arsenal after either `CHI_American_Arms` or `KMT_Reform_the_Kiangnan_Arsenal`.  
   Fix: `OR = { has_completed_focus = CHI_American_Arms has_completed_focus = KMT_Reform_the_Kiangnan_Arsenal }`
-- [ ] `common/ideas/CHI_Ideas.txt:2005` (always-false) taiyuan_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Restore_the_Taiyuan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available.  
+- [x] `common/ideas/CHI_Ideas.txt:2005` (always-false) taiyuan_arsenal available requires both CHI_American_Arms (ROC_50s) and KMT_Restore_the_Taiyuan_Arsenal (KMT_1950s_Victory) because both are inside one CHI = { } scope; never available. **Fixed:** Allow Taiyuan Arsenal after either `CHI_American_Arms` or `KMT_Restore_the_Taiyuan_Arsenal`.  
   Fix: `OR = { has_completed_focus = CHI_American_Arms has_completed_focus = KMT_Restore_the_Taiyuan_Arsenal }`
 
 ## common/ideas/IC_Manufactorers.txt
 
-- [ ] `common/ideas/IC_Manufactorers.txt:580` (always-false) Minsk_Tractors_Works puts has_completed_focus = BERMAL_Ramp_Up_Tractors in allowed, which is only evaluated at game start, so the designer is never allowed.  
+- [x] `common/ideas/IC_Manufactorers.txt:580` (always-false) Minsk_Tractors_Works puts has_completed_focus = BERMAL_Ramp_Up_Tractors in allowed, which is only evaluated at game start, so the designer is never allowed. **Fixed:** Move the Minsk Tractors Works focus requirement into `available` so the Soviet designer can unlock during play.  
   Fix: `Move has_completed_focus = BERMAL_Ramp_Up_Tractors into an available = { } block, leaving allowed = { original_tag = SOV }`
-- [ ] `common/ideas/IC_Manufactorers.txt:1253` (always-false) Eni puts date > 1960.1.1 / has_country_flag = founded_eni in allowed (start-only check), so in a 1950 start it is never allowed.  
+- [x] `common/ideas/IC_Manufactorers.txt:1253` (always-false) Eni puts date > 1960.1.1 / has_country_flag = founded_eni in allowed (start-only check), so in a 1950 start it is never allowed. **Fixed:** Move the Eni date and founding flag checks into `available` so Italy can unlock the designer during play.  
   Fix: `Move the OR block into available = { }, leaving allowed = { original_tag = ITA }`
 
 ## common/ideas/Indonesia.txt
 
-- [ ] `common/ideas/Indonesia.txt:283` (other) INO_Indonesian_Economic_Boom on_add sets temp variable money_to_gain but never calls the money effect, so it does nothing.  
+- [x] `common/ideas/Indonesia.txt:283` (other) INO_Indonesian_Economic_Boom on_add sets temp variable money_to_gain but never calls the money effect, so it does nothing. **Fixed:** Apply the Indonesian Economic Boom’s configured cash grant through the existing money effect when the idea is added.  
   Fix: `Add add_money_with_tooltip_effect = yes after the set_temp_variable line`
 
 ## common/ideas/KOR.txt
 
-- [ ] `common/ideas/KOR.txt:21` (other) KOR_national_security_act occupied-state modifiers have inverted signs, making the security act help resistance in occupied territory.  
+- [x] `common/ideas/KOR.txt:21` (other) KOR_national_security_act occupied-state modifiers have inverted signs, making the security act help resistance in occupied territory. **Fixed:** Make the National Security Act increase occupied-state compliance growth and reduce resistance, matching the direction of the 1957 revision.  
   Fix: `Flip signs: compliance_growth_on_our_occupied_states = 0.1, and resistance_damage_to_garrison/resistance_growth/resistance_target _on_our_occupied_states = -0.1`
 
 ## common/ideas/MNC_Effects.txt
 
-- [ ] `common/ideas/MNC_Effects.txt:299` (copy-paste) cwic_mnc_elite_capture_t5 consumer_goods_factor breaks the tier progression (t3 0.06, t4 0.08, t5 0.01).  
+- [x] `common/ideas/MNC_Effects.txt:299` (copy-paste) cwic_mnc_elite_capture_t5 consumer_goods_factor breaks the tier progression (t3 0.06, t4 0.08, t5 0.01). **Fixed:** Raise tier-five elite capture’s consumer goods factor to `0.10` to continue the tier progression.  
   Fix: `consumer_goods_factor = 0.10`
 
 ## common/ideas/New_Ideologies_Ideas.txt
 
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:658` (copy-paste) Turkish_Reperations targets HOL, copied from Dutch_Corporations (934).
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:3319` (copy-paste) TUR_Peripheral_Pact targets TUR (itself) instead of ISR; copied from ISR_Peripheral_Pact.  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:658` (copy-paste) Turkish_Reperations targets HOL, copied from Dutch_Corporations (934). **Fixed:** Direct Yugoslavia’s Turkish reparations modifiers to Turkey.
+- [x] `common/ideas/New_Ideologies_Ideas.txt:3319` (copy-paste) TUR_Peripheral_Pact targets TUR (itself) instead of ISR; copied from ISR_Peripheral_Pact. **Fixed:** Target Israel with Turkey’s Peripheral Pact trade modifier.  
   Fix: `Change line 3319 to `tag = ISR`.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:7450` (other) cultural_rev_anarchy4 is 10x off the series (stability_weekly -0.08 / war_support_weekly 0.08) between tier 3 (-0.006) and tier 5 (-0.01).  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:7450` (other) cultural_rev_anarchy4 is 10x off the series (stability_weekly -0.08 / war_support_weekly 0.08) between tier 3 (-0.006) and tier 5 (-0.01). **Fixed:** Correct tier-four Cultural Revolution anarchy to `-0.008` weekly stability and `0.008` weekly war support.  
   Fix: `Set lines 7450-7451 to -0.008 / 0.008.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:11676` (copy-paste) US ideas Office_of_Minority_Business_Enterprise, ERA_Amendment and War_Powers_Resolution keep `allowed_civil_war = { has_government = communism }`, copied from Expert_Guerilla_Fighters.  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:11676` (copy-paste) US ideas Office_of_Minority_Business_Enterprise, ERA_Amendment and War_Powers_Resolution keep `allowed_civil_war = { has_government = communism }`, copied from Expert_Guerilla_Fighters. **Fixed:** Remove the copied communist civil-war eligibility requirement from the Office of Minority Business Enterprise, ERA Amendment, and War Powers Resolution.  
   Fix: `Empty the allowed_civil_war blocks (`allowed_civil_war = { }`) as the neighbouring US ideas do.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:12870` (copy-paste) french_advisors cancels on war with YUG instead of FRA.  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:12870` (copy-paste) french_advisors cancels on war with YUG instead of FRA. **Fixed:** Cancel French advisors when at war with France.  
   Fix: `Change `has_war_with = YUG` to `has_war_with = FRA` at 12870.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:12910` (copy-paste) cuban_advisors cancels on war with YUG instead of CUB.  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:12910` (copy-paste) cuban_advisors cancels on war with YUG instead of CUB. **Fixed:** Cancel Cuban advisors when at war with Cuba.  
   Fix: `Change `has_war_with = YUG` to `has_war_with = CUB` at 12910.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:12995` (copy-paste) thai_advisors cancels on war with BRD (Burundi) instead of SIA (Siam).  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:12995` (copy-paste) thai_advisors cancels on war with BRD (Burundi) instead of SIA (Siam). **Fixed:** Cancel Thai advisors when at war with Siam.  
   Fix: `Change `BRD` to `SIA` at 12995.`
 
 ## common/ideas/PRC_50s.txt
 
-- [ ] `common/ideas/PRC_50s.txt:74` (typo) PRC_50s_People_s_War_of_Liberation_1 uses army_attack_factor/army_defence_factor inside targeted_modifier, which only accepts targeted modifiers, so the bonus vs CHI does nothing.  
+- [x] `common/ideas/PRC_50s.txt:74` (typo) PRC_50s_People_s_War_of_Liberation_1 uses army_attack_factor/army_defence_factor inside targeted_modifier, which only accepts targeted modifiers, so the bonus vs CHI does nothing. **Fixed:** Use supported targeted attack and defense bonus modifiers for the downgraded People’s War of Liberation spirit against CHI.  
   Fix: `Replace with attack_bonus_against = 0.35 and defense_bonus_against = 0.1`
 - [ ] `common/ideas/PRC_50s.txt:525` (typo) PRC_50s_attack_kmt (and _2, _2_t, _3 at lines 541, 557-558, 574-575) put army_attack_factor / intel_network_gain_factor inside targeted_modifier, where they are not valid targeted modifiers and are ignored.  
   Fix: `Use attack_bonus_against = 0.2 in each targeted_modifier; move intel_network_gain_factor to the regular modifier block (or drop it)`
