@@ -1018,7 +1018,7 @@
 
 ## common/national_focus/BCP_60s.txt
 
-- [ ] `common/national_focus/BCP_60s.txt:1178` (copy-paste) Mon negotiation foci make MNL like BRM instead of having BCP like MNL.  
+- [x] `common/national_focus/BCP_60s.txt:1178` (copy-paste) Mon negotiation foci make MNL like BRM instead of having BCP like MNL. **Fixed:** Make the Communist Party of Burma reciprocate Mon opinion bonuses in all five negotiations.  
   Fix: `In all five blocks, change `MNL = { add_opinion_modifier = { target = BRM` to `BCP = { add_opinion_modifier = { target = MNL`.`
 
 ## common/national_focus/BEL_50s.txt
