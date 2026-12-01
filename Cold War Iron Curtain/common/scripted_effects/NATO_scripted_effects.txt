@@ -76,6 +76,7 @@ NATO_found_faction = {
 			}
 		}
 		create_faction_from_template = faction_template_nato
+		NATO_add_track_goals = yes
 	}
 }
 
@@ -219,7 +220,6 @@ NATO_resolve_vote = {
 		meta_effect = {
 			text = {
 				NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_effect = yes
-				set_global_flag = NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_passed
 			}
 			NATO_ACTIVE_ISSUE_TOKEN = "[?NAT.NATO_issue_id]"
 		}
@@ -237,7 +237,6 @@ NATO_resolve_vote = {
 			meta_effect = {
 				text = {
 					NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_fail = yes
-					set_global_flag = { flag = NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_rejected days = 30 }
 				}
 				NATO_ACTIVE_ISSUE_TOKEN = "[?NAT.NATO_issue_id]"
 			}
@@ -269,12 +268,63 @@ NATO_cleanup_voting = {
 	clear_global_event_target = NATO_toronto_accord_applicant
 }
 
+# Monthly: puts the first council issue whose window is open to a vote. Any scope.
+NATO_try_start_issues = {
+	if = {
+		limit = { NATO_council_free = yes }
+		set_temp_variable = { NATO_new_issue_id = 0 }
+		if = {
+			limit = { NATO_issue_4_can_start = yes }
+			set_temp_variable = { NATO_new_issue_id = 4 }
+		}
+		else_if = {
+			limit = { NATO_issue_5_can_start = yes }
+			set_temp_variable = { NATO_new_issue_id = 5 }
+		}
+		else_if = {
+			limit = { NATO_issue_6_can_start = yes }
+			set_temp_variable = { NATO_new_issue_id = 6 }
+		}
+		else_if = {
+			limit = { NATO_issue_7_can_start = yes }
+			set_temp_variable = { NATO_new_issue_id = 7 }
+		}
+		else_if = {
+			limit = { NATO_issue_9_can_start = yes }
+			set_temp_variable = { NATO_new_issue_id = 9 }
+		}
+		else_if = {
+			limit = { NATO_issue_12_can_start = yes }
+			set_temp_variable = { NATO_new_issue_id = 12 }
+		}
+		else_if = {
+			limit = { NATO_issue_13_can_start = yes }
+			set_temp_variable = { NATO_new_issue_id = 13 }
+		}
+		else_if = {
+			limit = { NATO_issue_14_can_start = yes }
+			set_temp_variable = { NATO_new_issue_id = 14 }
+		}
+		if = {
+			limit = { check_variable = { NATO_new_issue_id > 0 } }
+			NAT = { NATO_start_issue = yes }
+		}
+	}
+}
+
+# Scope: NATO faction leader. Puts the three integration track goals in their slots.
+# Call once per new faction (faction creation / game start).
+NATO_add_track_goals = {
+	add_faction_goal = faction_goal_nato_military_cooperation
+	add_faction_goal = faction_goal_nato_clandestine_integration
+	add_faction_goal = faction_goal_nato_political_integration
+}
+
 # Scope: NAT. Puts temp var NATO_new_issue_id to the council.
 NATO_start_issue = {
 	if = {
 		limit = { NATO_council_free = yes }
 		set_variable = { NATO_issue_id = NATO_new_issue_id }
-		set_country_flag = NATO_issue_proposer_flag
 		NATO_sync_membership = yes
 		for_each_scope_loop = {
 			array = NAT.NATO_member_countries

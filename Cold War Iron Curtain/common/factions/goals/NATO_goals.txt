@@ -1,11 +1,12 @@
-# NATO manifest and North Atlantic Council goals.
-# See NATO_scripted_effects.txt for how the integration tracks and the council vote work.
+# NATO manifest and integration goals.
+# The three goals show the three integration tracks (variables on NAT, the faction leader)
+# as progress bars; each tier gives every member the old NATO tier bonuses.
+# They are added at faction creation (NATO_add_track_goals) and never complete.
+# Council issues are not goals: they start automatically (NATO_try_start_issues).
 # Scopes: visible/available ROOT = faction leader; completed/effects = faction leader (= NAT).
 
 #####################################################################
-# Manifest: Atlantic Integration
-# Progress = NAT.NATO_integration, the average of the military, political and
-# clandestine integration tracks (0-100). Each tier stays on once reached.
+# Manifest: overall integration (average of the three tracks)
 #####################################################################
 
 faction_manifest_nato_atlantic_integration = {
@@ -25,409 +26,180 @@ faction_manifest_nato_atlantic_integration = {
 					drift_defence_factor = 0.6
 				}
 			}
-			NATO_tier_shape = {
-				min = 0.1
+		}
+	}
+}
+
+#####################################################################
+# Military cooperation (short-term slot)
+#####################################################################
+
+faction_goal_nato_military_cooperation = {
+	name = nato_military_cooperation_goal_name
+	description = nato_military_cooperation_goal_desc
+	category = short_term
+	group = FOCUS_FILTER_ARMY_XP
+	allowed = { ROOT = { original_tag = USA } }
+	visible = { has_faction_template = faction_template_nato }
+	available = { has_faction_template = faction_template_nato }
+	ratio_progress = {
+		total_amount = 100
+		completed_amount = NATO_military_cooperation
+
+		progress_sections = {
+			NATO_mil_tier_shape = {
+				min = 0.2
 				modifier = {
 					max_planning_factor = 0.25
 					planning_speed = 0.25
-					political_power_gain = 0.05
-					resistance_damage_to_garrison_on_our_occupied_states = 0.05
-					resistance_decay_on_our_occupied_states = -0.25
-					resistance_growth_on_our_occupied_states = 0.15
 				}
 			}
-			NATO_tier_secretary_general = {
-				min = 0.25
+			NATO_mil_tier_secretary_general = {
+				min = 0.4
 				modifier = {
 					army_org_factor = 0.05
 					army_core_defence_factor = 0.05
 					army_core_attack_factor = 0.05
 					army_morale_factor = 0.05
-					stability_factor = 0.02
-					intel_network_gain = 0.1
 				}
 			}
-			NATO_tier_exercises = {
-				min = 0.45
+			NATO_mil_tier_exercises = {
+				min = 0.5
 				modifier = {
 					military_leader_cost_factor = -0.25
 					army_leader_start_level = 1
-					research_speed_factor = 0.02
-					decryption_factor = 0.05
 				}
 			}
-			NATO_tier_stanag = {
-				min = 0.65
+			NATO_mil_tier_stanag = {
+				min = 0.75
 				modifier = {
 					command_power_gain = 0.2
 					experience_gain_army = 0.05
 					experience_gain_navy = 0.05
 					experience_gain_air = 0.05
-					stability_factor = 0.03
-					encryption_factor = 0.05
 				}
 			}
-			NATO_tier_rapid_response = {
-				min = 0.85
+			NATO_mil_tier_rapid_response = {
+				min = 0.9
 				modifier = {
 					training_time_factor = -0.15
 					dig_in_speed_factor = 0.25
 					experience_loss_factor = -0.15
 					special_forces_cap = 0.25
 					resistance_damage_to_garrison_on_our_occupied_states = 0.05
-					political_power_gain = 0.05
-					war_support_factor = 0.01
+				}
+			}
+		}
+	}
+	cancel = { always = no }
+	ai_will_do = { base = 1000 }
+}
+
+#####################################################################
+# Clandestine integration (medium-term slot)
+#####################################################################
+
+faction_goal_nato_clandestine_integration = {
+	name = nato_clandestine_integration_goal_name
+	description = nato_clandestine_integration_goal_desc
+	category = medium_term
+	group = FOCUS_FILTER_INTERNAL_AFFAIRS
+	allowed = { ROOT = { original_tag = USA } }
+	visible = { has_faction_template = faction_template_nato }
+	available = { has_faction_template = faction_template_nato }
+	ratio_progress = {
+		total_amount = 100
+		completed_amount = NATO_espionage_integration
+
+		progress_sections = {
+			NATO_esp_tier_gladio = {
+				min = 0.15
+				modifier = {
+					resistance_damage_to_garrison_on_our_occupied_states = 0.05
+					resistance_decay_on_our_occupied_states = -0.25
+					resistance_growth_on_our_occupied_states = 0.15
+				}
+			}
+			NATO_esp_tier_clandestine_committee = {
+				min = 0.35
+				modifier = {
+					intel_network_gain = 0.1
+				}
+			}
+			NATO_esp_tier_saclant = {
+				min = 0.5
+				modifier = {
+					decryption_factor = 0.05
+				}
+			}
+			NATO_esp_tier_lrrp_school = {
+				min = 0.75
+				modifier = {
+					encryption_factor = 0.05
+				}
+			}
+			NATO_esp_tier_fusion_centre = {
+				min = 0.9
+				modifier = {
 					decryption = 0.05
 				}
 			}
 		}
 	}
+	cancel = { always = no }
+	ai_will_do = { base = 1000 }
 }
 
 #####################################################################
-# Council issues
-# Picking a goal puts the issue to a council vote (NATO_start_issue). The goal
-# completes when the vote passes and is cancelled when it fails or the window closes.
+# Political integration (long-term slot)
 #####################################################################
 
-# Korean War contribution (1950-1953)
-faction_goal_nato_issue_4 = {
-	name = NATO_issue_4
-	description = NATO_issue_4_goal_desc
-	category = short_term
-	group = FOCUS_FILTER_POLITICAL
-	allowed = { ROOT = { original_tag = USA } }
-	visible = {
-		has_faction_template = faction_template_nato
-		date > 1950.6.25
-		date < 1953.8.1
-		NOT = { has_global_flag = NATO_issue_4_resolved }
-	}
-	available = {
-		NATO_issue_4_can_start = yes
-		NATO_council_free = yes
-	}
-	select_effect = {
-		set_temp_variable = { NATO_new_issue_id = 4 }
-		NAT = { NATO_start_issue = yes }
-	}
-	completed = {
-		has_global_flag = NATO_issue_4_passed
-	}
-	cancel = {
-		NOT = { has_global_flag = NATO_issue_4_passed }
-		OR = {
-			has_global_flag = NATO_issue_4_rejected
-			AND = {
-				date > 1953.8.1
-				NOT = { NAT = { check_variable = { NATO_issue_id = 4 } } }
-			}
-		}
-	}
-	complete_effect = {
-		add_faction_initiative = 1
-		add_faction_power_projection = 25
-	}
-	ai_will_do = {
-		base = 10
-	}
-}
-
-# West German accession (1950-1955)
-faction_goal_nato_issue_5 = {
-	name = NATO_issue_5
-	description = NATO_issue_5_goal_desc
-	category = medium_term
-	group = FOCUS_FILTER_POLITICAL
-	allowed = { ROOT = { original_tag = USA } }
-	visible = {
-		has_faction_template = faction_template_nato
-		date > 1950.9.1
-		date < 1955.6.1
-		NOT = { has_global_flag = NATO_issue_5_resolved }
-	}
-	available = {
-		NATO_issue_5_can_start = yes
-		NATO_council_free = yes
-	}
-	select_effect = {
-		set_temp_variable = { NATO_new_issue_id = 5 }
-		NAT = { NATO_start_issue = yes }
-	}
-	completed = {
-		has_global_flag = NATO_issue_5_passed
-	}
-	cancel = {
-		NOT = { has_global_flag = NATO_issue_5_passed }
-		OR = {
-			has_global_flag = NATO_issue_5_rejected
-			AND = {
-				date > 1955.6.1
-				NOT = { NAT = { check_variable = { NATO_issue_id = 5 } } }
-			}
-		}
-	}
-	complete_effect = {
-		add_faction_initiative = 1
-		add_faction_power_projection = 50
-	}
-	ai_will_do = {
-		base = 10
-	}
-}
-
-# Scaling back political integration after Suez (1956-1957)
-faction_goal_nato_issue_6 = {
-	name = NATO_issue_6
-	description = NATO_issue_6_goal_desc
-	category = short_term
-	group = FOCUS_FILTER_POLITICAL
-	allowed = { ROOT = { original_tag = USA } }
-	visible = {
-		has_faction_template = faction_template_nato
-		date > 1956.10.1
-		date < 1957.3.1
-		NOT = { has_global_flag = NATO_issue_6_resolved }
-	}
-	available = {
-		NATO_issue_6_can_start = yes
-		NATO_council_free = yes
-	}
-	select_effect = {
-		set_temp_variable = { NATO_new_issue_id = 6 }
-		NAT = { NATO_start_issue = yes }
-	}
-	completed = {
-		has_global_flag = NATO_issue_6_passed
-	}
-	cancel = {
-		NOT = { has_global_flag = NATO_issue_6_passed }
-		OR = {
-			has_global_flag = NATO_issue_6_rejected
-			AND = {
-				date > 1957.3.1
-				NOT = { NAT = { check_variable = { NATO_issue_id = 6 } } }
-			}
-		}
-	}
-	complete_effect = {
-		add_faction_initiative = 1
-	}
-	ai_will_do = {
-		base = 3
-	}
-}
-
-# Joint force standardisation (1960-1964)
-faction_goal_nato_issue_7 = {
-	name = NATO_issue_7
-	description = NATO_issue_7_goal_desc
-	category = medium_term
-	group = FOCUS_FILTER_POLITICAL
-	allowed = { ROOT = { original_tag = USA } }
-	visible = {
-		has_faction_template = faction_template_nato
-		date > 1960.1.1
-		date < 1964.12.1
-		NOT = { has_global_flag = NATO_issue_7_resolved }
-	}
-	available = {
-		NATO_issue_7_can_start = yes
-		NATO_council_free = yes
-	}
-	select_effect = {
-		set_temp_variable = { NATO_new_issue_id = 7 }
-		NAT = { NATO_start_issue = yes }
-	}
-	completed = {
-		has_global_flag = NATO_issue_7_passed
-	}
-	cancel = {
-		NOT = { has_global_flag = NATO_issue_7_passed }
-		OR = {
-			has_global_flag = NATO_issue_7_rejected
-			AND = {
-				date > 1964.12.1
-				NOT = { NAT = { check_variable = { NATO_issue_id = 7 } } }
-			}
-		}
-	}
-	complete_effect = {
-		add_faction_initiative = 1
-		add_faction_power_projection = 25
-	}
-	ai_will_do = {
-		base = 10
-	}
-}
-
-# The Harmel Report (1967-1968)
-faction_goal_nato_issue_9 = {
-	name = NATO_issue_9
-	description = NATO_issue_9_goal_desc
+faction_goal_nato_political_integration = {
+	name = nato_political_integration_goal_name
+	description = nato_political_integration_goal_desc
 	category = long_term
 	group = FOCUS_FILTER_POLITICAL
 	allowed = { ROOT = { original_tag = USA } }
-	visible = {
-		has_faction_template = faction_template_nato
-		date > 1967.1.1
-		date < 1968.9.1
-		NOT = { has_global_flag = NATO_issue_9_resolved }
-	}
-	available = {
-		NATO_issue_9_can_start = yes
-		NATO_council_free = yes
-	}
-	select_effect = {
-		set_temp_variable = { NATO_new_issue_id = 9 }
-		NAT = { NATO_start_issue = yes }
-	}
-	completed = {
-		has_global_flag = NATO_issue_9_passed
-	}
-	cancel = {
-		NOT = { has_global_flag = NATO_issue_9_passed }
-		OR = {
-			has_global_flag = NATO_issue_9_rejected
-			AND = {
-				date > 1968.9.1
-				NOT = { NAT = { check_variable = { NATO_issue_id = 9 } } }
-			}
-		}
-	}
-	complete_effect = {
-		add_faction_initiative = 1
-		add_faction_power_projection = 25
-	}
-	ai_will_do = {
-		base = 10
-	}
-}
+	visible = { has_faction_template = faction_template_nato }
+	available = { has_faction_template = faction_template_nato }
+	ratio_progress = {
+		total_amount = 100
+		completed_amount = NATO_political_integration
 
-# Greek and Turkish force dispositions after Cyprus (1974-1977)
-faction_goal_nato_issue_12 = {
-	name = NATO_issue_12
-	description = NATO_issue_12_goal_desc
-	category = short_term
-	group = FOCUS_FILTER_POLITICAL
-	allowed = { ROOT = { original_tag = USA } }
-	visible = {
-		has_faction_template = faction_template_nato
-		date > 1974.7.1
-		date < 1977.1.1
-		NOT = { has_global_flag = NATO_issue_12_resolved }
-	}
-	available = {
-		NATO_issue_12_can_start = yes
-		NATO_council_free = yes
-	}
-	select_effect = {
-		set_temp_variable = { NATO_new_issue_id = 12 }
-		NAT = { NATO_start_issue = yes }
-	}
-	completed = {
-		has_global_flag = NATO_issue_12_passed
-	}
-	cancel = {
-		NOT = { has_global_flag = NATO_issue_12_passed }
-		OR = {
-			has_global_flag = NATO_issue_12_rejected
-			AND = {
-				date > 1977.1.1
-				NOT = { NAT = { check_variable = { NATO_issue_id = 12 } } }
+		progress_sections = {
+			NATO_pol_tier_science = {
+				min = 0.15
+				modifier = {
+					political_power_gain = 0.05
+				}
+			}
+			NATO_pol_tier_atomic = {
+				min = 0.35
+				modifier = {
+					stability_factor = 0.02
+				}
+			}
+			NATO_pol_tier_bank = {
+				min = 0.5
+				modifier = {
+					research_speed_factor = 0.02
+				}
+			}
+			NATO_pol_tier_free_trade = {
+				min = 0.75
+				modifier = {
+					stability_factor = 0.03
+				}
+			}
+			NATO_pol_tier_currency = {
+				min = 0.9
+				modifier = {
+					political_power_gain = 0.05
+					war_support_factor = 0.01
+				}
 			}
 		}
 	}
-	complete_effect = {
-		add_faction_initiative = 1
-	}
-	ai_will_do = {
-		base = 10
-	}
-}
-
-# Dual-track missile deployment (1979-1983)
-faction_goal_nato_issue_13 = {
-	name = NATO_issue_13
-	description = NATO_issue_13_goal_desc
-	category = long_term
-	group = FOCUS_FILTER_POLITICAL
-	allowed = { ROOT = { original_tag = USA } }
-	visible = {
-		has_faction_template = faction_template_nato
-		date > 1979.12.1
-		date < 1983.1.1
-		NOT = { has_global_flag = NATO_issue_13_resolved }
-	}
-	available = {
-		NATO_issue_13_can_start = yes
-		NATO_council_free = yes
-	}
-	select_effect = {
-		set_temp_variable = { NATO_new_issue_id = 13 }
-		NAT = { NATO_start_issue = yes }
-	}
-	completed = {
-		has_global_flag = NATO_issue_13_passed
-	}
-	cancel = {
-		NOT = { has_global_flag = NATO_issue_13_passed }
-		OR = {
-			has_global_flag = NATO_issue_13_rejected
-			AND = {
-				date > 1983.1.1
-				NOT = { NAT = { check_variable = { NATO_issue_id = 13 } } }
-			}
-		}
-	}
-	complete_effect = {
-		add_faction_initiative = 1
-		add_faction_power_projection = 50
-	}
-	ai_will_do = {
-		base = 10
-	}
-}
-
-# Spanish accession (1982-1985)
-faction_goal_nato_issue_14 = {
-	name = NATO_issue_14
-	description = NATO_issue_14_goal_desc
-	category = medium_term
-	group = FOCUS_FILTER_POLITICAL
-	allowed = { ROOT = { original_tag = USA } }
-	visible = {
-		has_faction_template = faction_template_nato
-		date > 1982.5.1
-		date < 1985.1.1
-		NOT = { has_global_flag = NATO_issue_14_resolved }
-	}
-	available = {
-		NATO_issue_14_can_start = yes
-		NATO_council_free = yes
-	}
-	select_effect = {
-		set_temp_variable = { NATO_new_issue_id = 14 }
-		NAT = { NATO_start_issue = yes }
-	}
-	completed = {
-		has_global_flag = NATO_issue_14_passed
-	}
-	cancel = {
-		NOT = { has_global_flag = NATO_issue_14_passed }
-		OR = {
-			has_global_flag = NATO_issue_14_rejected
-			AND = {
-				date > 1985.1.1
-				NOT = { NAT = { check_variable = { NATO_issue_id = 14 } } }
-			}
-		}
-	}
-	complete_effect = {
-		add_faction_initiative = 1
-		add_faction_power_projection = 50
-	}
-	ai_will_do = {
-		base = 10
-	}
+	cancel = { always = no }
+	ai_will_do = { base = 1000 }
 }
