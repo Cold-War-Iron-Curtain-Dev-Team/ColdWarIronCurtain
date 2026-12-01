@@ -2120,7 +2120,7 @@
 
 ## common/national_focus/USA_Martin_1960.txt
 
-- [ ] `common/national_focus/USA_Martin_1960.txt:375` (copy-paste) The Voting Rights Act focus sets Revenue_Act_of_1964_Vote (same as the Revenue Act focus at line 411) instead of a voting-rights flag.  
+- [x] `common/national_focus/USA_Martin_1960.txt:375` (copy-paste) The Voting Rights Act focus sets Revenue_Act_of_1964_Vote (same as the Revenue Act focus at line 411) instead of a voting-rights flag. **Fixed:** Queue the Voting Rights Act when this focus completes.  
   Fix: `set_country_flag = voting_rights_act_vote`
 
 ## common/national_focus/USA_McDonald_1988.txt
