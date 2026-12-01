@@ -1926,17 +1926,17 @@
 
 ## common/national_focus/USA_1980_Term_FP.txt
 
-- [ ] `common/national_focus/USA_1980_Term_FP.txt:141` (other) Bear Spares Program and Share Intelligence Reports (line 166) set the influence temp variables but never call change_influence_percentage, so they give no influence.  
+- [x] `common/national_focus/USA_1980_Term_FP.txt:141` (other) Bear Spares Program and Share Intelligence Reports (line 166) set the influence temp variables but never call change_influence_percentage, so they give no influence. **Fixed:** Apply each Iraq influence change after setting its variables.  
   Fix: `Add change_influence_percentage = yes after line 143 and after line 168`
-- [ ] `common/national_focus/USA_1980_Term_FP.txt:1123` (copy-paste) Support Israeli UN Arms Sanctions gives the USA a large opinion increase toward Israel and +10 influence there, while Israel's opinion of the USA gets a large decrease. The signs contradict each other.
-- [ ] `common/national_focus/USA_1980_Term_FP.txt:1730` (copy-paste) Stick to Diplomatic and Propaganda Support fires USA_SOL_CRACKDOWN.3 as a country event. That id is the news event of the mutually exclusive Announce Sanctions on Poland (line 1703).
-- [ ] `common/national_focus/USA_1980_Term_FP.txt:1755` (copy-paste) Ramp Up Aid for El Salvador sends the financing idea and weapons to CHI (Taiwan) instead of ELS.  
+- [x] `common/national_focus/USA_1980_Term_FP.txt:1123` (copy-paste) Support Israeli UN Arms Sanctions gives the USA a large opinion increase toward Israel and +10 influence there, while Israel's opinion of the USA gets a large decrease. The signs contradict each other. **Fixed:** Make the arms sanctions worsen US–Israeli relations and reduce US influence in Israel.
+- [x] `common/national_focus/USA_1980_Term_FP.txt:1730` (copy-paste) Stick to Diplomatic and Propaganda Support fires USA_SOL_CRACKDOWN.3 as a country event. That id is the news event of the mutually exclusive Announce Sanctions on Poland (line 1703). **Fixed:** Show the diplomatic-support country event in the non-sanctions response.
+- [x] `common/national_focus/USA_1980_Term_FP.txt:1755` (copy-paste) Ramp Up Aid for El Salvador sends the financing idea and weapons to CHI (Taiwan) instead of ELS. **Fixed:** Send El Salvador the promised financing and equipment.  
   Fix: `CHI = { -> ELS = {`
-- [ ] `common/national_focus/USA_1980_Term_FP.txt:2619` (copy-paste) The Grenada rescue outcomes have their domestic-support effects swapped: Mission Succeeds gives a major decrease and Mission Failure (line 2758) gives a major increase.  
+- [x] `common/national_focus/USA_1980_Term_FP.txt:2619` (copy-paste) The Grenada rescue outcomes have their domestic-support effects swapped: Mission Succeeds gives a major decrease and Mission Failure (line 2758) gives a major increase. **Fixed:** Raise domestic support on Grenada rescue success and lower it on failure.  
   Fix: `Swap the two effects`
-- [ ] `common/national_focus/USA_1980_Term_FP.txt:2924` (scope) A State Visit to Beijing gives the PRC an opinion modifier toward itself instead of toward the USA.  
+- [x] `common/national_focus/USA_1980_Term_FP.txt:2924` (scope) A State Visit to Beijing gives the PRC an opinion modifier toward itself instead of toward the USA. **Fixed:** Give China the opinion bonus toward the country undertaking the Beijing visit.  
   Fix: `target = USA inside the PRC scope`
-- [ ] `common/national_focus/USA_1980_Term_FP.txt:4146` (always-false) The Fate of Grenada checks country flag Grenada_Mission_Succeeds, which nothing in the mod sets, so the success event Grenada_Rescue.5 can never fire.  
+- [x] `common/national_focus/USA_1980_Term_FP.txt:4146` (always-false) The Fate of Grenada checks country flag Grenada_Mission_Succeeds, which nothing in the mod sets, so the success event Grenada_Rescue.5 can never fire. **Fixed:** Select Grenada’s outcome event from the completed mission-resolution focus.  
   Fix: `has_completed_focus = USA_FP80_Mission_Suceeds`
 
 ## common/national_focus/USA_1984_Term_FP.txt
