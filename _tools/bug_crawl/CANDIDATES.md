@@ -2868,35 +2868,35 @@
 
 ## common/scripted_effects/policy_focus_effects.txt
 
-- [ ] `common/scripted_effects/policy_focus_effects.txt:536` (cancel-out) increase_union_policy has a duplicate policy_union_temp_3 branch that can never be reached and would add and then remove the same idea. Union levels 4-6 cannot be increased.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:536` (cancel-out) increase_union_policy has a duplicate policy_union_temp_3 branch that can never be reached and would add and then remove the same idea. Union levels 4-6 cannot be increased. **Fixed:** Restore one-step union policy increases from levels 4, 5 and 6 and remove the duplicate level-3 branch.  
   Fix: `Make the first branch check policy_union_temp_6 -> 7 and add branches for 5 -> 6 and 4 -> 5, replacing the dead duplicate.`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:574` (copy-paste) decrease_law_and_order_crisis level-6 branch removes level 4 instead of level 6, leaving both 6 and 5 active.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:574` (copy-paste) decrease_law_and_order_crisis level-6 branch removes level 4 instead of level 6, leaving both 6 and 5 active. **Fixed:** Remove PAK_Law_and_Order_Crisis_6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = PAK_Law_and_Order_Crisis_6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:620` (copy-paste) decrease_street_protests level-6 branch removes level 4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:620` (copy-paste) decrease_street_protests level-6 branch removes level 4 instead of 6. **Fixed:** Remove PAK_Street_Protests_6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = PAK_Street_Protests_6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:750` (copy-paste) decrease_Military_Unease level-6 branch removes Military_Unease4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:750` (copy-paste) decrease_Military_Unease level-6 branch removes Military_Unease4 instead of 6. **Fixed:** Remove Military_Unease6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = Military_Unease6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:780` (copy-paste) decrease_Military_Unease has no branch for the base Military_Unease level, and its Unease0 branch raises the level instead of lowering it.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:780` (copy-paste) decrease_Military_Unease has no branch for the base Military_Unease level, and its Unease0 branch raises the level instead of lowering it. **Fixed:** Step from the base Military Unease idea down to level 0 instead of promoting level 0 back to the base idea.  
   Fix: `Change the limit to has_idea = Military_Unease, add_ideas = Military_Unease0, remove_ideas = Military_Unease`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:798` (copy-paste) decrease_Free_Market_Economy level-6 branch removes level 4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:798` (copy-paste) decrease_Free_Market_Economy level-6 branch removes level 4 instead of 6. **Fixed:** Remove Free_Market_Economy6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = Free_Market_Economy6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:894` (copy-paste) decrease_Inflation level-6 branch removes inflation_4 instead of inflation_6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:894` (copy-paste) decrease_Inflation level-6 branch removes inflation_4 instead of inflation_6. **Fixed:** Remove inflation_6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = inflation_6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:941` (copy-paste) decrease_State_Directed_Economy level-6 branch removes level 4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:941` (copy-paste) decrease_State_Directed_Economy level-6 branch removes level 4 instead of 6. **Fixed:** Remove State_Directed_Economy6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = State_Directed_Economy6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:1050` (copy-paste) decrease_Religous_Upheaval level-6 branch removes level 4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:1050` (copy-paste) decrease_Religous_Upheaval level-6 branch removes level 4 instead of 6. **Fixed:** Remove Religous_Upheaval6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = Religous_Upheaval6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:1160` (copy-paste) decrease_Weak_Coalition level-6 branch removes level 4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:1160` (copy-paste) decrease_Weak_Coalition level-6 branch removes level 4 instead of 6. **Fixed:** Remove Weak_Coalition6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = Weak_Coalition6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:1254` (copy-paste) decrease_TUR_Bloated_Military_Bureaucracy level-6 branch removes level 4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:1254` (copy-paste) decrease_TUR_Bloated_Military_Bureaucracy level-6 branch removes level 4 instead of 6. **Fixed:** Remove TUR_Bloated_Military_Bureaucracy6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = TUR_Bloated_Military_Bureaucracy6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:1541` (copy-paste) decrease_divided_national_assembly level-6 branch removes level 4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:1541` (copy-paste) decrease_divided_national_assembly level-6 branch removes level 4 instead of 6. **Fixed:** Remove Divided_National_Assembly6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = Divided_National_Assembly6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:1679` (copy-paste) decrease_national_strikes level-6 branch removes level 4 instead of 6.  
+- [x] `common/scripted_effects/policy_focus_effects.txt:1679` (copy-paste) decrease_national_strikes level-6 branch removes level 4 instead of 6. **Fixed:** Remove PAK_National_Strikes_6 when it is replaced by level 5, leaving a single active tier.  
   Fix: `remove_ideas = PAK_National_Strikes_6`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:2361` (typo) normalize_pakistan_election_information uses '>' in add_to_variable, so PPP_Support is never added to the total (repeated in all six state blocks).  
+- [x] `common/scripted_effects/policy_focus_effects.txt:2361` (typo) normalize_pakistan_election_information uses '>' in add_to_variable, so PPP_Support is never added to the total (repeated in all six state blocks). **Fixed:** Include PPP support in the calculated total for each of the six election states.  
   Fix: `add_to_variable = { total_party_support = PPP_Support }`
-- [ ] `common/scripted_effects/policy_focus_effects.txt:2368` (other) The normalization divides total_party_support by itself and then by each party, instead of dividing each party's support by the total. No party share is ever normalized (repeated in all six state blocks).  
+- [x] `common/scripted_effects/policy_focus_effects.txt:2368` (other) The normalization divides total_party_support by itself and then by each party, instead of dividing each party's support by the total. No party share is ever normalized (repeated in all six state blocks). **Fixed:** Divide each of the six party shares by the total in its state. Skip normalization when the total is zero.  
   Fix: `Remove the self-divide and change each line to divide_variable = { <Party>_Support = total_party_support }`
 
 ## common/scripted_effects/pvi_rework.txt
