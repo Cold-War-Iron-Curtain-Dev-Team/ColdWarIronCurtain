@@ -1355,8 +1355,8 @@
 
 ## common/national_focus/INO_Wilopo_50s.txt
 
-- [ ] `common/national_focus/INO_Wilopo_50s.txt:271` (dead-end) INO_Centralize_The_Armed_Forces_Structure and INO_Demobilize_The_Army require INO_Sophiaan_Letters, and INO_The_Attempted_Coup requires INO_October_Coup; neither flag is ever set, so the whole lower Wilopo tree (Attempted Coup, Simplify Government, Tanjung Morawa, and everything after) is unreachable.
-- [ ] `common/national_focus/INO_Wilopo_50s.txt:310` (var-unset) PKI support change uses set_temp_variable in state scope and has no effect.  
+- [x] `common/national_focus/INO_Wilopo_50s.txt:271` (dead-end) INO_Centralize_The_Armed_Forces_Structure and INO_Demobilize_The_Army require INO_Sophiaan_Letters, and INO_The_Attempted_Coup requires INO_October_Coup; neither flag is ever set, so the whole lower Wilopo tree (Attempted Coup, Simplify Government, Tanjung Morawa, and everything after) is unreachable. **Fixed:** Opens both military reform focuses after their existing autonomy prerequisite, and the existing coup-resolution event records the coup before completing the follow-up.
+- [x] `common/national_focus/INO_Wilopo_50s.txt:310` (var-unset) PKI support change uses set_temp_variable in state scope and has no effect. **Fixed:** Persists the 10-point local PKI support gains on both Wilopo military reform focuses.  
   Fix: `Use add_to_variable on INO_Party_SUPPORT_LOCAL^1.`
 
 ## common/national_focus/IRAN_1960s.txt
