@@ -85,12 +85,12 @@
 
 ## common/decisions/Beijing_pact_decisions.txt
 
-- [ ] `common/decisions/Beijing_pact_decisions.txt:17` (always-false) PRC_Integrate_Back_Into_the_Eastern_Bloc needs the PRC_SOV_faction_leader flag, which nothing in the mod sets, so the decision is never visible.
-- [ ] `common/decisions/Beijing_pact_decisions.txt:197` (always-false) PRC_Integrate_Cambodia requires KMP to have both the maoism and communism governments.  
+- [x] `common/decisions/Beijing_pact_decisions.txt:17` (always-false) PRC_Integrate_Back_Into_the_Eastern_Bloc needs the PRC_SOV_faction_leader flag, which nothing in the mod sets, so the decision is never visible. **Fixed:** Mark PRC when it forms the Peoples Liberation Front of Asia, and dissolve its coalition before transferring PRC and its allies back into the Eastern Bloc.
+- [x] `common/decisions/Beijing_pact_decisions.txt:197` (always-false) PRC_Integrate_Cambodia requires KMP to have both the maoism and communism governments. **Fixed:** Allow either a Maoist or a communist KMP government to meet the Cambodian integration condition.  
   Fix: `OR = { has_government = maoism has_government = communism }`
-- [ ] `common/decisions/Beijing_pact_decisions.txt:352` (always-false) The PRC_Develope_Vietnam visible block requires PRC to be a subject of itself.  
+- [x] `common/decisions/Beijing_pact_decisions.txt:352` (always-false) The PRC_Develope_Vietnam visible block requires PRC to be a subject of itself. **Fixed:** Gate Vietnamese development on PRC victory and Vietnamese subject status.  
   Fix: `replace is_subject_of = PRC with has_country_flag = PRC_SOV_Victory`
-- [ ] `common/decisions/Beijing_pact_decisions.txt:550` (copy-paste) PRC_Develope_Thailand is allowed only for TTM and checks VIN subject status, so PRC can never take it.  
+- [x] `common/decisions/Beijing_pact_decisions.txt:550` (copy-paste) PRC_Develope_Thailand is allowed only for TTM and checks VIN subject status, so PRC can never take it. **Fixed:** Make the Thailand development decision available to PRC and check Thailand’s subject status.  
   Fix: `allowed = { tag = PRC }; line 562 TTM = { is_subject_of = PRC }`
 
 ## common/decisions/CAM.txt
