@@ -3631,7 +3631,7 @@
 
 ## events/Russia_1990s.txt
 
-- [ ] `events/Russia_1990s.txt:33` (always-false) In CSTO.1/2/3, every add_to_faction is gated on RUS itself having is_in_faction = no, which is false once RUS has created or joined the faction, so no member is ever added.  
+- [x] `events/Russia_1990s.txt:33` (always-false) In CSTO.1/2/3, every add_to_faction is gated on RUS itself having is_in_faction = no, which is false once RUS has created or joined the faction, so no member is ever added. **Fixed:** Check whether each prospective member exists and is outside a faction, instead of checking the Russian founder after it joins.  
   Fix: `Check the target instead, e.g. if = { limit = { UKR = { is_in_faction = no } } add_to_faction = UKR }`
 
 ## events/SOV_Khrushchev_Events.txt
