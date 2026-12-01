@@ -1845,13 +1845,13 @@
 
 ## common/national_focus/SOV_WW3_1950s.txt
 
-- [ ] `common/national_focus/SOV_WW3_1950s.txt:56` (scope) send_equipment uses target = FROM inside a focus completion_reward, where FROM is undefined; each faction member is told to send equipment to nothing.  
+- [x] `common/national_focus/SOV_WW3_1950s.txt:56` (scope) send_equipment uses target = FROM inside a focus completion_reward, where FROM is undefined; each faction member is told to send equipment to nothing. **Fixed:** Send the support equipment from Soviet faction members to the country completing Wartime Diplomacy.  
   Fix: `If SOV should send aid: replace with every_country { limit {...} PREV = { send_equipment = { ... target = PREV } } } or use target = ROOT-reversed equivalent so SOV sends to THIS.`
-- [ ] `common/national_focus/SOV_WW3_1950s.txt:343` (always-false) SOVw_Launch_the_Korean_Offensive requires country flag DPRK_Letter_Join_War, which is never set anywhere, so the focus is never available.  
+- [ ] `common/national_focus/SOV_WW3_1950s.txt:343` (always-false) SOVw_Launch_the_Korean_Offensive requires country flag DPRK_Letter_Join_War, which is never set anywhere, so the focus is never available. **Deferred:** The candidate’s DPRK letter flag has no producer and no matching WW3 Korean letter event is defined. The intended condition for Soviet intervention must be supplied.  
   Fix: `Set the flag in the KPA letter event option, or remove the check.`
-- [ ] `common/national_focus/SOV_WW3_1950s.txt:623` (always-false) SOVw_Force_Western_Communist_Parties_to_Revolt requires LUX_Capped, which is never set (BEL_Capped/HOL_Capped are set in WW3_Europe_Scripted_Effects), blocking this focus and the chain down to SOVw_The_Union_Marches_West.  
+- [x] `common/national_focus/SOV_WW3_1950s.txt:623` (always-false) SOVw_Force_Western_Communist_Parties_to_Revolt requires LUX_Capped, which is never set (BEL_Capped/HOL_Capped are set in WW3_Europe_Scripted_Effects), blocking this focus and the chain down to SOVw_The_Union_Marches_West. **Fixed:** Record Luxembourg’s Soviet capitulation and accept the equivalent Soviet subject state for existing saves.  
   Fix: `Set LUX_Capped on SOV in the Luxembourg capitulation effect, or drop the LUX check.`
-- [ ] `common/national_focus/SOV_WW3_1950s.txt:649` (always-false) else_if branch requires HOL/BEL/LUX in faction plus FRA, but the preceding if already fires whenever HOL/BEL/LUX are in faction, so the FRA branch (event .9 to France, larger exhaustion reduction) is unreachable.  
+- [x] `common/national_focus/SOV_WW3_1950s.txt:649` (always-false) else_if branch requires HOL/BEL/LUX in faction plus FRA, but the preceding if already fires whenever HOL/BEL/LUX are in faction, so the FRA branch (event .9 to France, larger exhaustion reduction) is unreachable. **Fixed:** Evaluate the France-inclusive revolt first so its event and larger exhaustion relief can run.  
   Fix: `Swap the order so the FRA-inclusive condition is checked first.`
 
 ## common/national_focus/SWE_50s.txt
