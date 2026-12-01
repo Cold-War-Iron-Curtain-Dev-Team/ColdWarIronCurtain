@@ -3765,27 +3765,27 @@
 
 ## events/USA_1980s_ForPol.txt
 
-- [ ] `events/USA_1980s_ForPol.txt:639` (dead-end) LEB_USA.2 fires news_event LEB_USA.4, which is not defined anywhere in the mod.  
+- [x] `events/USA_1980s_ForPol.txt:639` (dead-end) LEB_USA.2 fires news_event LEB_USA.4, which is not defined anywhere in the mod. **Fixed:** Replace the blank acknowledgment and remove the call to the undefined international news event.  
   Fix: `Define news_event LEB_USA.4 or remove the call.`
-- [ ] `events/USA_1980s_ForPol.txt:962` (copy-paste) India accepting disarmament fires news_event USA_SOV_NUKE.24, which is the India-chain country event for the US (decline outcome); the India news event USA_SOV_NUKE.21 is never fired.  
+- [x] `events/USA_1980s_ForPol.txt:962` (copy-paste) India accepting disarmament fires news_event USA_SOV_NUKE.24, which is the India-chain country event for the US (decline outcome); the India news event USA_SOV_NUKE.21 is never fired. **Fixed:** Use the existing Indian disarmament news on acceptance.  
   Fix: `news_event = USA_SOV_NUKE.21`
-- [ ] `events/USA_1980s_ForPol.txt:2509` (copy-paste) Both options of SOV_USA88.17 send SOV_USA88.18 to the USA, so the reject reply SOV_USA88.19 can never fire.  
+- [x] `events/USA_1980s_ForPol.txt:2509` (copy-paste) Both options of SOV_USA88.17 send SOV_USA88.18 to the USA, so the reject reply SOV_USA88.19 can never fire. **Fixed:** Send the distinct rejection message when the Soviet Union declines.  
   Fix: `In option b: country_event = SOV_USA88.19`
-- [ ] `events/USA_1980s_ForPol.txt:4822` (other) Chernobyl_USA.5 option b adds an idea that does not exist, so the option has no effect.  
+- [x] `events/USA_1980s_ForPol.txt:4822` (other) Chernobyl_USA.5 option b adds an idea that does not exist, so the option has no effect. **Fixed:** Grant the existing Nuclear Energy Freeze idea used for the same civilian energy policy in the US focus trees.  
   Fix: `Define the Nuclear_Energy_Phaseout idea or point to an existing one.`
-- [ ] `events/USA_1980s_ForPol.txt:5002` (copy-paste) Hungary accepting the US trade deal gets trade_treaty_ROM instead of trade_treaty_USA.  
+- [x] `events/USA_1980s_ForPol.txt:5002` (copy-paste) Hungary accepting the US trade deal gets trade_treaty_ROM instead of trade_treaty_USA. **Fixed:** Grant Hungary a trade treaty targeted at the United States.  
   Fix: `add_ideas = trade_treaty_USA`
-- [ ] `events/USA_1980s_ForPol.txt:5211` (copy-paste) Both options of SOV_USA84.15 fire SOV_USA84.17, so the alternate reply SOV_USA84.16 is never fired.  
+- [x] `events/USA_1980s_ForPol.txt:5211` (copy-paste) Both options of SOV_USA84.15 fire SOV_USA84.17, so the alternate reply SOV_USA84.16 is never fired. **Fixed:** Route the Romanian acceptance option to the localized acceptance event, leaving rejection on the rejection event.  
   Fix: `In option b: country_event = SOV_USA84.16 (or swap with option a, depending on which reply is the acceptance).`
-- [ ] `events/USA_1980s_ForPol.txt:6290` (copy-paste) JAP_USA80.1 opinion modifiers target the wrong countries: Japan raises opinion of ARG and the USA raises opinion of itself.  
+- [x] `events/USA_1980s_ForPol.txt:6290` (copy-paste) JAP_USA80.1 opinion modifiers target the wrong countries: Japan raises opinion of ARG and the USA raises opinion of itself. **Fixed:** Direct the agreement’s opinion benefits from Japan to the United States and vice versa.  
   Fix: `Japan: target = USA; inside USA block: target = JAP`
-- [ ] `events/USA_1980s_ForPol.txt:7489` (copy-paste) Both options of USA_SAF_Collapse.13 fire USA_SAF_Collapse.14, so USA_SAF_Collapse.15 is never fired.  
+- [x] `events/USA_1980s_ForPol.txt:7489` (copy-paste) Both options of USA_SAF_Collapse.13 fire USA_SAF_Collapse.14, so USA_SAF_Collapse.15 is never fired. **Fixed:** Send the existing rejection event if the parties decline the proposal.  
   Fix: `In option b: country_event = USA_SAF_Collapse.15`
-- [ ] `events/USA_1980s_ForPol.txt:7541` (copy-paste) Both options of USA_SAF_Collapse.16 fire USA_SAF_Collapse.17, so the ceasefire-rejected reply USA_SAF_Collapse.18 is never fired.  
+- [x] `events/USA_1980s_ForPol.txt:7541` (copy-paste) Both options of USA_SAF_Collapse.16 fire USA_SAF_Collapse.17, so the ceasefire-rejected reply USA_SAF_Collapse.18 is never fired. **Fixed:** Send the existing ceasefire rejection event after a refusal.  
   Fix: `In option b: country_event = USA_SAF_Collapse.18`
-- [ ] `events/USA_1980s_ForPol.txt:8100` (other) Taiwan gets Dismantled_WMD_Program on the option where its nuclear programme continues, not on the option where it ends.  
+- [x] `events/USA_1980s_ForPol.txt:8100` (other) Taiwan gets Dismantled_WMD_Program on the option where its nuclear programme continues, not on the option where it ends. **Fixed:** Apply the dismantlement spirit only to Taiwan’s agreement to end the program.  
   Fix: `Move add_ideas = Dismantled_WMD_Program into option a.`
-- [ ] `events/USA_1980s_ForPol.txt:8203` (copy-paste) Both options of US_LATAM84.4 fire US_LATAM84.6, so US_LATAM84.5 is never fired.  
+- [x] `events/USA_1980s_ForPol.txt:8203` (copy-paste) Both options of US_LATAM84.4 fire US_LATAM84.6, so US_LATAM84.5 is never fired. **Fixed:** Report accepted Latin American political reforms to the United States as accepted.  
   Fix: `Point one option at US_LATAM84.5 (likely option a, following the a->lower-id pattern used elsewhere).`
 
 ## events/USA_1980s_General_Events.txt
