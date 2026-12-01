@@ -3380,9 +3380,9 @@
 
 ## events/Italy.txt
 
-- [ ] `events/Italy.txt:685` (typo) ITA_spread.1-9 use namespace ITA_spread but the file declares ita_spread (different case), so the ids have no declared namespace.  
+- [x] `events/Italy.txt:685` (typo) ITA_spread.1-9 use namespace ITA_spread but the file declares ita_spread (different case), so the ids have no declared namespace. **Fixed:** Use the same namespace capitalization as the Italian outreach event IDs.  
   Fix: `add_namespace = ITA_spread`
-- [ ] `events/Italy.txt:1043` (other) ita_death_of_leader.2 kills the country leader twice (immediate and option), removing an extra leader before Longo is created.  
+- [x] `events/Italy.txt:1043` (other) ita_death_of_leader.2 kills the country leader twice (immediate and option), removing an extra leader before Longo is created. **Fixed:** Remove the leader once before appointing Luigi Longo.  
   Fix: `Remove kill_country_leader = yes from the option at line 1051.`
 
 ## events/JAP_Event.txt
