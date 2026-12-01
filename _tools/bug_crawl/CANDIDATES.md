@@ -2817,7 +2817,7 @@
 
 ## common/scripted_effects/YUG_scripted_effects.txt
 
-- [ ] `common/scripted_effects/YUG_scripted_effects.txt:390` (var-unset) In YUG_calculate_ethnic_opinion_factor, the below-50 branch computes yug_<ethnic>_opinion2 but never uses it, and instead multiplies a factor variable that has not been set yet.  
+- [x] `common/scripted_effects/YUG_scripted_effects.txt:390` (var-unset) In YUG_calculate_ethnic_opinion_factor, the below-50 branch computes yug_<ethnic>_opinion2 but never uses it, and instead multiplies a factor variable that has not been set yet. **Fixed:** Initialized every below-50 Yugoslav opinion factor from its computed low-opinion value before applying the existing impact.  
   Fix: `In each below-50 branch, add `set_temp_variable = { YUG_<x>_opinion_factor = yug_<x>_opinion2 }` before the multiply by impact2.`
 
 ## common/scripted_effects/Yugoslavia_Regional_Economic_Funding.txt
