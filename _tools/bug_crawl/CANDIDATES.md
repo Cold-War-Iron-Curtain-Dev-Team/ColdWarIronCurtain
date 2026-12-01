@@ -1207,8 +1207,8 @@
 
 ## common/national_focus/GDR_1953_Wirth.txt
 
-- [ ] `common/national_focus/GDR_1953_Wirth.txt:138` (copy-paste) GDR_Found_the_Party_for_Unity_Peace_and_Freedom fires news_event Wirth.7, which is the 'Correcting the Economy' event also fired by GDR_Correcting_the_Economy.
-- [ ] `common/national_focus/GDR_1953_Wirth.txt:299` (dead-end) The final focuses require global flags WGR_Refused_Elections / WGR_Accepted_Elections, which are never set, so the tree cannot be finished.  
+- [x] `common/national_focus/GDR_1953_Wirth.txt:138` (copy-paste) GDR_Found_the_Party_for_Unity_Peace_and_Freedom fires news_event Wirth.7, which is the 'Correcting the Economy' event also fired by GDR_Correcting_the_Economy. **Fixed:** Removed the duplicate economy event from the party foundation, which already fires its own event.
+- [x] `common/national_focus/GDR_1953_Wirth.txt:299` (dead-end) The final focuses require global flags WGR_Refused_Elections / WGR_Accepted_Elections, which are never set, so the tree cannot be finished. **Fixed:** WGR acceptance and refusal set their corresponding global flags. The joint election announcement fires only after acceptance.  
   Fix: `set the matching global flag in each option of the WGR response event (Wirth.15)`
 
 ## common/national_focus/GDR_1955_Adam.txt
