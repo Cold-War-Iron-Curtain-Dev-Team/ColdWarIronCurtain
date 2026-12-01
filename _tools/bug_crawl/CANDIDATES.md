@@ -2480,7 +2480,7 @@
 
 ## common/scripted_effects/CWIC_MNC_Generated_Effects.txt
 
-- [ ] `common/scripted_effects/CWIC_MNC_Generated_Effects.txt:1293` (scope) cwic_finalize_corp_<corp> (all 67 generated copies) reads country-scoped CWIC_corporate_risk_index and CWIC_global_budget_risk_factor, but runs from cwic_global_monthly_tick hosted in VTC's country scope (or whichever country triggers the on_monthly fallback), so every corp's world-wide haircut/budget uses the Vatican's local risk values.
+- [ ] `common/scripted_effects/CWIC_MNC_Generated_Effects.txt:1293` (scope) cwic_finalize_corp_<corp> (all 67 generated copies) reads country-scoped CWIC_corporate_risk_index and CWIC_global_budget_risk_factor, but runs from cwic_global_monthly_tick hosted in VTC's country scope (or whichever country triggers the on_monthly fallback), so every corp's world-wide haircut/budget uses the Vatican's local risk values. **Deferred:** The generator reads the host’s country risk in its world rollup. No published world-risk aggregation exists, and the correct weighting of national risk for repatriation and investment budgets requires economic design.
 
 ## common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt
 
