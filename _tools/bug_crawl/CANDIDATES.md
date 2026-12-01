@@ -861,9 +861,9 @@
 
 ## common/national_focus/60s_Generic.txt
 
-- [ ] `common/national_focus/60s_Generic.txt:8018` (copy-paste) BRA_american_bombers grants the jet_strat_bomber_equipment_2 license twice and never the tactical bomber license, despite checking jet_tactical_bomber2 and giving tac bombers.  
+- [x] `common/national_focus/60s_Generic.txt:8018` (copy-paste) BRA_american_bombers grants the jet_strat_bomber_equipment_2 license twice and never the tactical bomber license, despite checking jet_tactical_bomber2 and giving tac bombers. **Fixed:** License one tactical bomber type and one strategic bomber type in the American bomber reward.  
   Fix: `Change the second license (line 8021) to type = jet_tac_bomber_equipment_2`
-- [ ] `common/national_focus/60s_Generic.txt:8932` (copy-paste) BRA_soviet_mechanized_equipment gates its mechanized license on SOV having motorised_infantry_2 instead of mechanized_infantry2 (the tech its available block checks).  
+- [x] `common/national_focus/60s_Generic.txt:8932` (copy-paste) BRA_soviet_mechanized_equipment gates its mechanized license on SOV having motorised_infantry_2 instead of mechanized_infantry2 (the tech its available block checks). **Fixed:** Check the same Soviet mechanized technology when unlocking the focus and granting the production license.  
   Fix: `limit = { SOV = { has_tech = mechanized_infantry2 } }`
 
 ## common/national_focus/60s_ITA.txt
