@@ -113,7 +113,7 @@
 
 ## common/decisions/Contra_Insurgency.txt
 
-- [ ] `common/decisions/Contra_Insurgency.txt:314` (copy-paste) The The_Contras mission re-activates The_SSNP instead of itself.  
+- [x] `common/decisions/Contra_Insurgency.txt:314` (copy-paste) The The_Contras mission re-activates The_SSNP instead of itself. **Fixed:** Reactivate the Contra mission from its own completion effect.  
   Fix: `activate_mission = The_Contras`
 
 ## common/decisions/Cuban_Insurgency.txt
