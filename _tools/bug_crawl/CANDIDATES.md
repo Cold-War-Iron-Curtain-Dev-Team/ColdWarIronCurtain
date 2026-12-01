@@ -3438,12 +3438,12 @@
 
 ## events/Kenya.txt
 
-- [ ] `events/Kenya.txt:788` (copy-paste) Kenyan event kenya.32 creates a faction named 'South Africa-Rhodesia Defensive Pact' with ZIM, POR and SAF, apparently copied from a Rhodesia/South Africa event.
-- [ ] `events/Kenya.txt:875` (copy-paste) In kenya.33 NGR's non-aggression pact targets itself instead of KEN.  
+- [x] `events/Kenya.txt:788` (copy-paste) Kenyan event kenya.32 creates a faction named 'South Africa-Rhodesia Defensive Pact' with ZIM, POR and SAF, apparently copied from a Rhodesia/South Africa event. **Fixed:** The pact and members match the Rhodesian storyline. Let Rhodesia, the only recipient from the Uhuru War focus, form the pact as its leader and add the Portuguese and South African partners.
+- [x] `events/Kenya.txt:875` (copy-paste) In kenya.33 NGR's non-aggression pact targets itself instead of KEN. **Fixed:** Direct Nigeria’s reciprocal non-aggression pact to Kenya.  
   Fix: `Change 'country = NGR' to 'country = KEN' at line 875.`
-- [ ] `events/Kenya.txt:946` (copy-paste) VOL is told to guarantee itself in kenya.33.  
+- [x] `events/Kenya.txt:946` (copy-paste) VOL is told to guarantee itself in kenya.33. **Fixed:** Remove Upper Volta’s self-guarantee. Its preceding guarantee to Kenya already covers the intended party.  
   Fix: `Change to 'VOL = { give_guarantee = KEN }' or remove the line.`
-- [ ] `events/Kenya.txt:1302` (other) kenya.39 option b sets the capital to state 547 and then starts a civil war whose rebel state list includes 547.  
+- [x] `events/Kenya.txt:1302` (other) kenya.39 option b sets the capital to state 547 and then starts a civil war whose rebel state list includes 547. **Fixed:** Keep the player’s newly set capital out of the opposing civil-war state list.  
   Fix: `Remove 547 from the rebel states list.`
 
 ## events/Korean_War.txt
