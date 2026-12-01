@@ -2990,11 +2990,11 @@
 
 ## common/scripted_guis/US_CONGRESS.txt
 
-- [ ] `common/scripted_guis/US_CONGRESS.txt:1262` (always-false) state_primary_delegate_victory_title_visible requires state flag Dem_Primary_Held, which is never set anywhere in the mod, so the title can never show.  
+- [x] `common/scripted_guis/US_CONGRESS.txt:1262` (always-false) state_primary_delegate_victory_title_visible requires state flag Dem_Primary_Held, which is never set anywhere in the mod, so the title can never show. **Fixed:** Mark a state when its Democratic primary resolves so the GUI can show the winning-delegate title, and clear old flags when initializing the primary.  
   Fix: `Set Dem_Primary_Held on the state when its Democratic primary resolves (primary result effect), or switch the check to the flag/variable that effect actually sets.`
-- [ ] `common/scripted_guis/US_CONGRESS.txt:2785` (copy-paste) AIP_Alaska_visible and AIP_Hawaii_visible lack the has_country_flag = ak_hi_state gate that every GOP/DEM/SPLIT sibling for those states has, so AIP colouring can show before statehood.  
+- [x] `common/scripted_guis/US_CONGRESS.txt:2785` (copy-paste) AIP_Alaska_visible and AIP_Hawaii_visible lack the has_country_flag = ak_hi_state gate that every GOP/DEM/SPLIT sibling for those states has, so AIP colouring can show before statehood. **Fixed:** Match the other Alaska and Hawaii map overlays by requiring statehood before displaying American Independent Party coloring.  
   Fix: `Add has_country_flag = ak_hi_state to AIP_Alaska_visible and AIP_Hawaii_visible.`
-- [ ] `common/scripted_guis/US_CONGRESS.txt:3566` (always-false) Dem_Primary_Negotiations GUI is only visible with country flag Dem_Negotiations, which is never set; it also reuses window_name "Dem_Primary_Negotiations" already used by Dem_Primary_Negotiation_Window (line 230).  
+- [x] `common/scripted_guis/US_CONGRESS.txt:3566` (always-false) Dem_Primary_Negotiations GUI is only visible with country flag Dem_Negotiations, which is never set; it also reuses window_name "Dem_Primary_Negotiations" already used by Dem_Primary_Negotiation_Window (line 230). **Fixed:** Remove the obsolete second scripted GUI that points to the existing Democratic negotiation window.  
   Fix: `Remove the dead Dem_Primary_Negotiations scripted GUI (lines 3559-3573), since Dem_Primary_Negotiation_Window drives that window.`
 
 ## common/scripted_guis/parliament_sample_scripted_gui.txt
