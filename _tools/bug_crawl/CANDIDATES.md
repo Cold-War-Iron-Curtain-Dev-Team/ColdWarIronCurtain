@@ -1389,9 +1389,9 @@
 
 ## common/national_focus/JAP_national_focus.txt
 
-- [ ] `common/national_focus/JAP_national_focus.txt:856` (var-unset) JAP_Establishment_of_National_Police_Reserve calls Add_JAP_Peace_Deal_Mission_support_USA_var before it sets the temp variable that effect reads.  
+- [x] `common/national_focus/JAP_national_focus.txt:856` (var-unset) JAP_Establishment_of_National_Police_Reserve calls Add_JAP_Peace_Deal_Mission_support_USA_var before it sets the temp variable that effect reads. **Fixed:** Passes support to the peace-deal effect before it executes.  
   Fix: `Move the set_temp_variable out of hidden_effect and place it before line 856.`
-- [ ] `common/national_focus/JAP_national_focus.txt:3128` (dead-end) The Ikeda tree fires the events jap_ikeda.3 through jap_ikeda.34, but only jap_ikeda.1 and .2 exist.
+- [x] `common/national_focus/JAP_national_focus.txt:3128` (dead-end) The Ikeda tree fires the events jap_ikeda.3 through jap_ikeda.34, but only jap_ikeda.1 and .2 exist. **Fixed:** Removed calls to the 32 undefined Ikeda events while retaining the existing transition events and focus rewards.
 
 ## common/national_focus/KMT_1950s_Victory.txt
 
