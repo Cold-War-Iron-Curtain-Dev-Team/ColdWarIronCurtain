@@ -3104,7 +3104,7 @@
 
 ## events/Bhutan.txt
 
-- [ ] `events/Bhutan.txt:373` (copy-paste) BHU_PRC.7 option b has two ai_chance blocks (30 then 70), so the intended 70/30 AI split is broken.  
+- [x] `events/Bhutan.txt:373` (copy-paste) BHU_PRC.7 option b has two ai_chance blocks (30 then 70), so the intended 70/30 AI split is broken. **Fixed:** Keep the intended 70/30 response weights by removing the duplicate option-B weight.  
   Fix: `Delete line 373.`
 
 ## events/Black_September.txt
