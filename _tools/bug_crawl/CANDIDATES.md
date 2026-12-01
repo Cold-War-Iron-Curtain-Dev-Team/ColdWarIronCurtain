@@ -2325,9 +2325,9 @@
 
 ## common/national_focus/YUG_60s.txt
 
-- [ ] `common/national_focus/YUG_60s.txt:1134` (copy-paste) YUG_60s_Begin_Liberalization adds permanent idea PDG_Mixed_Economy but sets timed-idea tracking variables for a different token (mixed_economy).
-- [ ] `common/national_focus/YUG_60s.txt:2071` (always-false) YUG_60s_Return_to_Hardline_Orthodoxy and YUG_60s_Strengthen_the_Communist_World require flag YUGO_hardline, which is never set anywhere; YUG_60s_Embrace_Anti-Soviet_Diplomacy likewise needs never-set YUGO_lib.
-- [ ] `common/national_focus/YUG_60s.txt:2944` (copy-paste) YUG_60s_Strengthen_the_Communist_World gives communist countries opinion toward SRT instead of Yugoslavia.  
+- [x] `common/national_focus/YUG_60s.txt:1134` (copy-paste) YUG_60s_Begin_Liberalization adds permanent idea PDG_Mixed_Economy but sets timed-idea tracking variables for a different token (mixed_economy). **Fixed:** Removed copied timer bookkeeping for Mixed Economy while keeping the permanent PDG Mixed Economy reward.
+- [x] `common/national_focus/YUG_60s.txt:2071` (always-false) YUG_60s_Return_to_Hardline_Orthodoxy and YUG_60s_Strengthen_the_Communist_World require flag YUGO_hardline, which is never set anywhere; YUG_60s_Embrace_Anti-Soviet_Diplomacy likewise needs never-set YUGO_lib. **Fixed:** Unlocked the hardline choice through existing prerequisites and used the completed hardline and market-socialist route focuses for their respective diplomatic rewards. Kept legacy flags valid for existing saves.
+- [x] `common/national_focus/YUG_60s.txt:2944` (copy-paste) YUG_60s_Strengthen_the_Communist_World gives communist countries opinion toward SRT instead of Yugoslavia. **Fixed:** Applied the socialist-unity opinion modifier toward the focus owner, Yugoslavia.  
   Fix: `target = ROOT`
 
 ## common/national_focus/YUG_70s.txt
