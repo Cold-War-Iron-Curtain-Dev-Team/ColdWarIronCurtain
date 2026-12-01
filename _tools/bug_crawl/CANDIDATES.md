@@ -1516,9 +1516,9 @@
 
 ## common/national_focus/MAL_1950s.txt
 
-- [ ] `common/national_focus/MAL_1950s.txt:954` (dead-end) MAL_Alliance_Party_Coalition_Victory fires undefined event MAL_1952_Elections.21 when MAL_Accept_Multiracialism is completed.  
+- [x] `common/national_focus/MAL_1950s.txt:954` (dead-end) MAL_Alliance_Party_Coalition_Victory fires undefined event MAL_1952_Elections.21 when MAL_Accept_Multiracialism is completed. **Fixed:** Both paths to Alliance coalition victory now fire its defined event.  
   Fix: `Create event MAL_1952_Elections.21 or point to an existing one (e.g. MAL_1952_Elections.2).`
-- [ ] `common/national_focus/MAL_1950s.txt:2034` (other) MAL_Winning_the_Hearts_and_Minds_of_All_Races fires MAL_Temple.1 as a country_event, but it is a news_event (fire_only_once) already fired by MAL_Embrace_Iban_Headhunting (line 1710).  
+- [x] `common/national_focus/MAL_1950s.txt:2034` (other) MAL_Winning_the_Hearts_and_Minds_of_All_Races fires MAL_Temple.1 as a country_event, but it is a news_event (fire_only_once) already fired by MAL_Embrace_Iban_Headhunting (line 1710). **Fixed:** Removes the duplicate, mistyped temple event call from the unrelated Hearts and Minds focus.  
   Fix: `Point to the intended follow-up event (new MAL_Temple.2?) or remove the line.`
 
 ## common/national_focus/MEO_50s.txt
