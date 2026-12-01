@@ -1004,7 +1004,7 @@
 
 ## common/national_focus/BAH_1950s.txt
 
-- [ ] `common/national_focus/BAH_1950s.txt:613` (copy-paste) Air Wing focus grants navy experience instead of air experience.  
+- [x] `common/national_focus/BAH_1950s.txt:613` (copy-paste) Air Wing focus grants navy experience instead of air experience. **Fixed:** Grant air experience to Bahrain’s Air Wing.  
   Fix: `air_experience = 25`
 
 ## common/national_focus/BAN_70s_First_General_Election.txt
