@@ -2834,7 +2834,7 @@
 
 ## common/scripted_effects/czecho.txt
 
-- [ ] `common/scripted_effects/czecho.txt:37` (var-unset) global_statistics resets every global total except global.resource_oil_total, which therefore keeps growing on every call.  
+- [x] `common/scripted_effects/czecho.txt:37` (var-unset) global_statistics resets every global total except global.resource_oil_total, which therefore keeps growing on every call. **Fixed:** Reset the global oil total alongside the other world statistics before summing current production.  
   Fix: `Add `set_variable = { global.resource_oil_total = 0 }` with the other resets.`
 
 ## common/scripted_effects/decolonization_scripted_effects.txt
