@@ -2332,8 +2332,8 @@
 
 ## common/national_focus/YUG_70s.txt
 
-- [ ] `common/national_focus/YUG_70s.txt:297` (always-false) YUG_oil_crisis requires flag YUG_oil_crisis_happened, which is never set, so the entire 70s oil-crisis economy branch below it is unreachable.
-- [ ] `common/national_focus/YUG_70s.txt:3054` (other) Brace error in YUG_establish_jubmes_banka: the if block is not closed before else, so else is nested inside the if body and the Belgrade (107) office park branch never fires correctly.  
+- [ ] `common/national_focus/YUG_70s.txt:297` (always-false) YUG_oil_crisis requires flag YUG_oil_crisis_happened, which is never set, so the entire 70s oil-crisis economy branch below it is unreachable. **Deferred:** No active oil-crisis effect sets the Yugoslav flag. The only clearly linked USA embargo content is the separate 1979 crisis, so this branch lacks an identified start event.
+- [x] `common/national_focus/YUG_70s.txt:3054` (other) Brace error in YUG_establish_jubmes_banka: the if block is not closed before else, so else is nested inside the if body and the Belgrade (107) office park branch never fires correctly. **Fixed:** Put the fallback Belgrade office park in the banking focus’s sibling else block and kept focus coordinates in focus scope.  
   Fix: `Add a closing } after line 3054 for the if, and remove one } at 3066/3067 so completion_reward closes before x = 7.`
 
 ## common/on_actions/CWIC_Struggle_on_actions.txt
