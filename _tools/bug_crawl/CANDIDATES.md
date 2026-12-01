@@ -2667,9 +2667,9 @@
 
 ## common/scripted_effects/MLA_scripted_effects.txt
 
-- [ ] `common/scripted_effects/MLA_scripted_effects.txt:50` (other) The else for loading the legacy naval OOB is nested inside the if body, so SWK gets no naval OOB without Man the Guns.  
+- [x] `common/scripted_effects/MLA_scripted_effects.txt:50` (other) The else for loading the legacy naval OOB is nested inside the if body, so SWK gets no naval OOB without Man the Guns. **Fixed:** Loaded Sarawak’s legacy naval order of battle from a valid else branch when Man the Guns is unavailable.  
   Fix: `Move else = { load_oob = "SWK_1949_naval_legacy" } outside the closing brace of the if.`
-- [ ] `common/scripted_effects/MLA_scripted_effects.txt:761` (other) Fall_Of_Malaya makes MLA annex MAL first, then scopes into MAL (796) and every_country original_tag = MAL (815) after MAL no longer exists.  
+- [x] `common/scripted_effects/MLA_scripted_effects.txt:761` (other) Fall_Of_Malaya makes MLA annex MAL first, then scopes into MAL (796) and every_country original_tag = MAL (815) after MAL no longer exists. **Fixed:** Transferred Malayan leaders and sent the existing Malaya defeat event before the annexation removes MAL’s country scope.  
   Fix: `Move the MAL = { ... } block and the MLA_Victory.2 every_country loop before the MLA annex_country.`
 
 ## common/scripted_effects/Morrocco_Faction_UI.txt
