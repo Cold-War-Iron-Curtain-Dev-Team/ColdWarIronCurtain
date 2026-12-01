@@ -1451,7 +1451,7 @@
 
 ## common/national_focus/KOR_Kim_Seong-su_1952.txt
 
-- [ ] `common/national_focus/KOR_Kim_Seong-su_1952.txt:177` (copy-paste) 'Reemphasize anticommunism' raises communism and maoism popularity (+0.1) while lowering other left ideologies; signs look flipped.  
+- [x] `common/national_focus/KOR_Kim_Seong-su_1952.txt:177` (copy-paste) 'Reemphasize anticommunism' raises communism and maoism popularity (+0.1) while lowering other left ideologies; signs look flipped. **Fixed:** Anticommunism decreases both communist and Maoist popularity.  
   Fix: `popularity = -0.1 for communism and maoism`
 
 ## common/national_focus/KOR_Lee_Beom-seok_1956.txt
