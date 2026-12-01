@@ -264,13 +264,13 @@
 
 ## common/decisions/KMT_China_decisions.txt
 
-- [ ] `common/decisions/KMT_China_decisions.txt:583` (always-true) CHI_Rebellious_Troops activation checks CCW_Over as a country flag, but it is only ever set as a global flag, so NOT always passes.  
+- [x] `common/decisions/KMT_China_decisions.txt:583` (always-true) CHI_Rebellious_Troops activation checks CCW_Over as a country flag, but it is only ever set as a global flag, so NOT always passes. **Fixed:** Checked the global CCW_Over flag when activating the rebellious troops mission.  
   Fix: `NOT = { has_global_flag = CCW_Over }`
-- [ ] `common/decisions/KMT_China_decisions.txt:2209` (always-false) Eight Sino-American Taiwan decisions check global flag ROC_Taiwan, but the mod only sets ROC_taiwan (lowercase t), so they never show.  
+- [x] `common/decisions/KMT_China_decisions.txt:2209` (always-false) Eight Sino-American Taiwan decisions check global flag ROC_Taiwan, but the mod only sets ROC_taiwan (lowercase t), so they never show. **Fixed:** Matched all eight Taiwan decisions to the ROC_taiwan setter.  
   Fix: `Change to has_global_flag = ROC_taiwan`
-- [ ] `common/decisions/KMT_China_decisions.txt:3040` (dead-end) The Bribe_the_*_Clique and *_replace_*_as_governor decisions put their loyalty gain in remove_effect but have no days_remove, so remove_effect never fires and the player pays command power for nothing.  
+- [x] `common/decisions/KMT_China_decisions.txt:3040` (dead-end) The Bribe_the_*_Clique and *_replace_*_as_governor decisions put their loyalty gain in remove_effect but have no days_remove, so remove_effect never fires and the player pays command power for nothing. **Fixed:** Applied loyalty changes immediately when paying for clique bribes or replacing governors.  
   Fix: `Add days_remove (e.g. days_remove = 30) or move the effects into complete_effect.`
-- [ ] `common/decisions/KMT_China_decisions.txt:3237` (typo) Bribe_the_Xikang_Clique has a second complete_effect block where its siblings use remove_effect, so the decision has duplicate keys.  
+- [x] `common/decisions/KMT_China_decisions.txt:3237` (typo) Bribe_the_Xikang_Clique has a second complete_effect block where its siblings use remove_effect, so the decision has duplicate keys. **Fixed:** Combined Xikang’s command power charge and loyalty reward in one complete effect.  
   Fix: `Rename the second block to remove_effect, matching the other Bribe_ decisions (and add days_remove).`
 
 ## common/decisions/KOR_Ministry_of_National_Defense.txt
