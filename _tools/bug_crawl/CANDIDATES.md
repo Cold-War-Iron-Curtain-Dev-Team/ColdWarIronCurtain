@@ -750,7 +750,7 @@
 
 ## common/national_focus/50s_FIN.txt
 
-- [ ] `common/national_focus/50s_FIN.txt:958` (other) Confirms Phase 1: the idea nordic_union is added here and at line 1269, but it is not defined anywhere under common/ (only the SWE tree also uses it).
+- [x] `common/national_focus/50s_FIN.txt:958` (other) Confirms Phase 1: the idea nordic_union is added here and at line 1269, but it is not defined anywhere under common/ (only the SWE tree also uses it). **Fixed:** Define the existing localized Nordic Council membership spirit, which the Finnish reward grants and Swedish focuses check.
 
 ## common/national_focus/50s_Formosa.txt
 
