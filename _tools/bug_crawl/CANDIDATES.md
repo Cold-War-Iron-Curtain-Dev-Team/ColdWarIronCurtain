@@ -1203,7 +1203,7 @@
 
 ## common/national_focus/GDR_1953_Schirdewan.txt
 
-- [ ] `common/national_focus/GDR_1953_Schirdewan.txt:199` (copy-paste) GDR_Reform_the_Stasi fires Schirdewan.1 ('Ending the New Inquisition'), already fired by GDR_Ending_the_New_Inquisition.
+- [x] `common/national_focus/GDR_1953_Schirdewan.txt:199` (copy-paste) GDR_Reform_the_Stasi fires Schirdewan.1 ('Ending the New Inquisition'), already fired by GDR_Ending_the_New_Inquisition. **Fixed:** Fires the existing Reforming the Stasi news event rather than replaying the earlier inquisition event.
 
 ## common/national_focus/GDR_1953_Wirth.txt
 
