@@ -1133,11 +1133,11 @@
 
 ## common/national_focus/DOM_Balaguer.txt
 
-- [ ] `common/national_focus/DOM_Balaguer.txt:572` (other) Embrace_Detente has two completion_reward blocks (USA then SOV); only one is applied by the engine, so half the reward is lost.  
+- [x] `common/national_focus/DOM_Balaguer.txt:572` (other) Embrace_Detente has two completion_reward blocks (USA then SOV); only one is applied by the engine, so half the reward is lost. **Fixed:** Apply both the American and Soviet opinion rewards from the same détente focus block.  
   Fix: `Merge both into a single completion_reward block.`
-- [ ] `common/national_focus/DOM_Balaguer.txt:739` (typo) idea_date variable set to the bare token `global` instead of global.num_days, so the timed-idea date tracker is wrong.  
+- [x] `common/national_focus/DOM_Balaguer.txt:739` (typo) idea_date variable set to the bare token `global` instead of global.num_days, so the timed-idea date tracker is wrong. **Fixed:** Record the idea’s start date using the game day counter.  
   Fix: `= global.num_days }`
-- [ ] `common/national_focus/DOM_Balaguer.txt:776` (typo) Same truncated `global` value for military_boost_general idea_date in Increase_Loyalist_Benefits.  
+- [x] `common/national_focus/DOM_Balaguer.txt:776` (typo) Same truncated `global` value for military_boost_general idea_date in Increase_Loyalist_Benefits. **Fixed:** Record the idea’s start date using the game day counter.  
   Fix: `= global.num_days }`
 
 ## common/national_focus/EBM_1950s.txt
