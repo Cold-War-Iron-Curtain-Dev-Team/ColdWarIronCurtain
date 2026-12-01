@@ -2222,7 +2222,7 @@
 
 ## common/national_focus/VIE_French_Hinh.txt
 
-- [ ] `common/national_focus/VIE_French_Hinh.txt:168` (copy-paste) VIE_French_Investment applies the same VIE->FRA opinion modifier twice instead of add + reverse_add like every sibling focus.  
+- [x] `common/national_focus/VIE_French_Hinh.txt:168` (copy-paste) VIE_French_Investment applies the same VIE->FRA opinion modifier twice instead of add + reverse_add like every sibling focus. **Fixed:** Make France reciprocate the investment opinion bonus.  
   Fix: `Change the second add_opinion_modifier (line 168) to reverse_add_opinion_modifier.`
 
 ## common/national_focus/VIN_50s.txt
