@@ -677,7 +677,7 @@
 
 ## common/ideas/sweden.txt
 
-- [ ] `common/ideas/sweden.txt:22` (copy-paste) Swedish king Gustaf_V is allowed only for ENG, so Sweden can never use it.  
+- [x] `common/ideas/sweden.txt:22` (copy-paste) Swedish king Gustaf_V is allowed only for ENG, so Sweden can never use it. **Fixed:** Make Sweden eligible for Gustaf V’s spirit.  
   Fix: `original_tag = SWE`
 
 ## common/ideas/uk_focus_tree.txt
