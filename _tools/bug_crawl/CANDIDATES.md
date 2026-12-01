@@ -3878,9 +3878,9 @@
 
 ## events/Winter_Olympics.txt
 
-- [ ] `events/Winter_Olympics.txt:57` (always-false) winterolympics.3 requires flag wintergames60, which only its own immediate sets, so the news event never shows.  
+- [x] `events/Winter_Olympics.txt:57` (always-false) winterolympics.3 requires flag wintergames60, which only its own immediate sets, so the news event never shows. **Fixed:** Allow the 1960 news before it sets its own event flag.  
   Fix: `Remove the trigger block.`
-- [ ] `events/Winter_Olympics.txt:293` (copy-paste) winterolympics.14 (2002 games) sets wintergames52 instead of wintergames02.  
+- [x] `events/Winter_Olympics.txt:293` (copy-paste) winterolympics.14 (2002 games) sets wintergames52 instead of wintergames02. **Fixed:** Set the 2002 Winter Olympics flag rather than overwriting the 1952 one.  
   Fix: `flag = wintergames02`
 
 ## events/Yugoslavia.txt
