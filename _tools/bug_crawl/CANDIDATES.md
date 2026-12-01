@@ -1552,7 +1552,7 @@
 
 ## common/national_focus/MON_1950s.txt
 
-- [ ] `common/national_focus/MON_1950s.txt:1914` (copy-paste) MON_Condemn_the_PRC lowers mutual opinion with SOV instead of PRC.  
+- [x] `common/national_focus/MON_1950s.txt:1914` (copy-paste) MON_Condemn_the_PRC lowers mutual opinion with SOV instead of PRC. **Fixed:** Applies the reciprocal opinion rewards between Mongolia and PRC.  
   Fix: `Replace SOV with PRC on lines 1916 and 1921.`
 
 ## common/national_focus/MZB_60s.txt
