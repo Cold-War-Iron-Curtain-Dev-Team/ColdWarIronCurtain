@@ -2999,7 +2999,7 @@
 
 ## common/scripted_guis/parliament_sample_scripted_gui.txt
 
-- [ ] `common/scripted_guis/parliament_sample_scripted_gui.txt:90` (dead-end) close_button clears country flag open_parliament_gui, which is never set or checked; the parent window is shown via variable russia_duma_view, so the close button does nothing.  
+- [x] `common/scripted_guis/parliament_sample_scripted_gui.txt:90` (dead-end) close_button clears country flag open_parliament_gui, which is never set or checked; the parent window is shown via variable russia_duma_view, so the close button does nothing. **Fixed:** Close the Duma window by clearing its actual visibility variable.  
   Fix: `close_button_click = { set_variable = { russia_duma_view = 0 } }`
 
 ## common/scripted_triggers/FRE_Indochina_Triggers.txt
