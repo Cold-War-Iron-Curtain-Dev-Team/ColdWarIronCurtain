@@ -2084,7 +2084,7 @@
 
 ## common/national_focus/USA_Glenn_1984.txt
 
-- [ ] `common/national_focus/USA_Glenn_1984.txt:162` (copy-paste) Bradley-Gephardt focus shows the Worker Displacement Relief Act tooltip instead of its own bill.  
+- [x] `common/national_focus/USA_Glenn_1984.txt:162` (copy-paste) Bradley-Gephardt focus shows the Worker Displacement Relief Act tooltip instead of its own bill. **Fixed:** Show the tax reform bill’s own vote tooltip.  
   Fix: `Change the tooltip to `custom_effect_tooltip = Bradley_Gephardt_Tax_Reform_Act_Vote_TT` in all three files.`
 
 ## common/national_focus/USA_Goldwater_1968.txt
