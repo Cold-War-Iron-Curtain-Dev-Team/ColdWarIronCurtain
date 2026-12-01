@@ -3640,7 +3640,7 @@
 
 ## events/SOV_Ustinov_events.txt
 
-- [ ] `events/SOV_Ustinov_events.txt:155` (copy-paste) SOV_UST.10 ('Review the Military') is a verbatim copy of SOV_KAG.10: it kills the leader, removes Kaganovichism ideas and creates Lazar Kaganovich or Gorbachev in Ustinov's path.
+- [x] `events/SOV_Ustinov_events.txt:155` (copy-paste) SOV_UST.10 ('Review the Military') is a verbatim copy of SOV_KAG.10: it kills the leader, removes Kaganovichism ideas and creates Lazar Kaganovich or Gorbachev in Ustinov's path. **Fixed:** Keep the military review’s existing stability and political power rewards, with localized review text and no unrelated Kaganovich succession effects.
 
 ## events/SWK_events.txt
 
