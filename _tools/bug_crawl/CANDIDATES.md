@@ -3139,7 +3139,7 @@
 
 ## events/CMC_Expansion.txt
 
-- [ ] `events/CMC_Expansion.txt:472` (copy-paste) CMC_Sino_India_War.22 sends RAJ the CHI event .19 instead of the India event .20.  
+- [x] `events/CMC_Expansion.txt:472` (copy-paste) CMC_Sino_India_War.22 sends RAJ the CHI event .19 instead of the India event .20. **Fixed:** Send India its own Sino-Indian War event, while China retains its separate notification.  
   Fix: `RAJ = { country_event = CMC_Sino_India_War.20 }`
 
 ## events/Cambodia.txt
