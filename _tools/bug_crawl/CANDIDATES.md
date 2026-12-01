@@ -304,7 +304,7 @@
 
 ## common/decisions/PRC_Cultural_Revolution.txt
 
-- [ ] `common/decisions/PRC_Cultural_Revolution.txt:27` (other) The_Excesses_of_the_Red_Guards has two visible blocks; the second, empty one may override tag = PRC. Its complete_effect also has no anarchy4->anarchy5 branch, unlike timeout_effect.  
+- [x] `common/decisions/PRC_Cultural_Revolution.txt:27` (other) The_Excesses_of_the_Red_Guards has two visible blocks; the second, empty one may override tag = PRC. Its complete_effect also has no anarchy4->anarchy5 branch, unlike timeout_effect. **Fixed:** Removed the duplicate visibility block and advanced anarchy from stage four on completion as on timeout.  
   Fix: `Delete the empty visible block at line 27; add the anarchy4 branch to complete_effect if intended.`
 
 ## common/decisions/PRC_GLF_decisions.txt
