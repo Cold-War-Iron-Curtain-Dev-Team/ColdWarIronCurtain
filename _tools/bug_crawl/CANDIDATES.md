@@ -2244,11 +2244,11 @@
 
 ## common/national_focus/WGR_Adenauer_53.txt
 
-- [ ] `common/national_focus/WGR_Adenauer_53.txt:54` (always-false) EDC_Fate bypass can never fire: EDC_Failed is never set anywhere and edc_formed is a global flag, not a country flag.  
+- [x] `common/national_focus/WGR_Adenauer_53.txt:54` (always-false) EDC_Fate bypass can never fire: EDC_Failed is never set anywhere and edc_formed is a global flag, not a country flag. **Fixed:** Bypass the EDC debate once the EDC is formed or France has taken the Western European Union alternative.  
   Fix: `has_global_flag = edc_formed (and set or drop the EDC_Failed check)`
-- [ ] `common/national_focus/WGR_Adenauer_53.txt:84` (always-false) EDC_Passes is only available with country flag edc_formed, but edc_formed is only ever set as a global flag, so this branch (and its two children) can never be taken.  
+- [x] `common/national_focus/WGR_Adenauer_53.txt:84` (always-false) EDC_Passes is only available with country flag edc_formed, but edc_formed is only ever set as a global flag, so this branch (and its two children) can never be taken. **Fixed:** Unlock the successful EDC branch when either existing producer sets its global flag.  
   Fix: `has_global_flag = edc_formed`
-- [ ] `common/national_focus/WGR_Adenauer_53.txt:1322` (typo) add_popularity uses ideology `Fascism`, but the mod's ideology is lowercase `fascism` (00_ideologies.txt:597); same in lines 1586 and 1918.  
+- [x] `common/national_focus/WGR_Adenauer_53.txt:1322` (typo) add_popularity uses ideology `Fascism`, but the mod's ideology is lowercase `fascism` (00_ideologies.txt:597); same in lines 1586 and 1918. **Fixed:** Use the defined lowercase ideology keys in the affected popularity effects.  
   Fix: `ideology = fascism`
 
 ## common/national_focus/WGR_Adenauer_57.txt
