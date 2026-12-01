@@ -525,11 +525,11 @@
 
 ## common/decisions/rgo_development_northamerica.txt
 
-- [ ] `common/decisions/rgo_development_northamerica.txt:119` (typo) remove_effect increments a variable missing the _duration suffix, so the days_remove duration never grows.  
+- [x] `common/decisions/rgo_development_northamerica.txt:119` (typo) remove_effect increments a variable missing the _duration suffix, so the days_remove duration never grows. **Fixed:** Advance the actual construction-duration variables for six Arizona and Magma steel decisions.  
   Fix: `var = <name>_develop_duration`
-- [ ] `common/decisions/rgo_development_northamerica.txt:353` (copy-paste) steel_arizona_IV requires the tier II flag, and its has_state_flag check has no flag name.  
+- [x] `common/decisions/rgo_development_northamerica.txt:353` (copy-paste) steel_arizona_IV requires the tier II flag, and its has_state_flag check has no flag name. **Fixed:** Require stage III before Arizona steel stage IV and check the named stage-IV completion flag.  
   Fix: `has_state_flag = steel_arizona_III_developed; add flag = steel_arizona_IV_developed`
-- [ ] `common/decisions/rgo_development_northamerica.txt:510` (copy-paste) steel_magma_I (state 376) checks infrastructure and its own completion flag on state 377.  
+- [x] `common/decisions/rgo_development_northamerica.txt:510` (copy-paste) steel_magma_I (state 376) checks infrastructure and its own completion flag on state 377. **Fixed:** Check Magma's infrastructure and its own completion flag in state 376. Keep the separate Arizona stage-III prerequisite in state 377.  
   Fix: `Use 376 for these checks`
 
 ## common/decisions/soviet_international_detente_category.txt
