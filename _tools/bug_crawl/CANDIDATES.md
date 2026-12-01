@@ -973,11 +973,11 @@
 
 ## common/national_focus/60s_VIE.txt
 
-- [ ] `common/national_focus/60s_VIE.txt:1766` (copy-paste) VIE_1960s_soviet_fighters checks for SOV jet_CAS5 in available but for jet_CAS1 in the reward limit, and licenses jet_CAS_equipment_1 while the stockpile grant is jet_CAS_equipment_5.  
+- [x] `common/national_focus/60s_VIE.txt:1766` (copy-paste) VIE_1960s_soviet_fighters checks for SOV jet_CAS5 in available but for jet_CAS1 in the reward limit, and licenses jet_CAS_equipment_1 while the stockpile grant is jet_CAS_equipment_5. **Fixed:** Use the same Soviet CAS technology, license and stockpile tier in the fighter deal.  
   Fix: `Use jet_CAS5 in the limit and jet_CAS_equipment_5 in the license.`
-- [ ] `common/national_focus/60s_VIE.txt:3178` (copy-paste) VIE_1960s_american_mechanized_equipment gives motorized equipment with producer = CUM on the American branch (same copy-paste as SOM).  
+- [x] `common/national_focus/60s_VIE.txt:3178` (copy-paste) VIE_1960s_american_mechanized_equipment gives motorized equipment with producer = CUM on the American branch (same copy-paste as SOM). **Fixed:** Use the Western equipment producer for the American motorized delivery.  
   Fix: `producer = CAP`
-- [ ] `common/national_focus/60s_VIE.txt:4297` (copy-paste) VIE_60s_Intervene_in_the_Laotian_Civil_War adds LOS to a war against LOS itself, so Laos is set to fight itself and the intervention does nothing useful.  
+- [x] `common/national_focus/60s_VIE.txt:4297` (copy-paste) VIE_60s_Intervene_in_the_Laotian_Civil_War adds LOS to a war against LOS itself, so Laos is set to fight itself and the intervention does nothing useful. **Fixed:** Have Vietnam join the Kingdom of Laos against the Pathet Lao, with war checks at selection and completion.  
   Fix: `Set enemy to the Laotian rebel tag (the Pathet Lao tag counterpart of CAM).`
 
 ## common/national_focus/60sgeneric.txt
