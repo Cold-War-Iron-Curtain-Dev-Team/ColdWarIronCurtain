@@ -2237,9 +2237,9 @@
 
 ## common/national_focus/WGR_Adenauer_49.txt
 
-- [ ] `common/national_focus/WGR_Adenauer_49.txt:1014` (copy-paste) WGR_Adenauer_49_Sign_the_Agreement_and_Appease_the_Allies fires news_event Adenauer49.20 twice.  
+- [x] `common/national_focus/WGR_Adenauer_49.txt:1014` (copy-paste) WGR_Adenauer_49_Sign_the_Agreement_and_Appease_the_Allies fires news_event Adenauer49.20 twice. **Fixed:** Fire the Petersberg Agreement news announcement once.  
   Fix: `Delete line 1014.`
-- [ ] `common/national_focus/WGR_Adenauer_49.txt:1715` (typo) add_popularity uses ideology = Fascism (capitalised); the ideology is defined as lowercase 'fascism', so the popularity change is not applied.  
+- [x] `common/national_focus/WGR_Adenauer_49.txt:1715` (typo) add_popularity uses ideology = Fascism (capitalised); the ideology is defined as lowercase 'fascism', so the popularity change is not applied. **Fixed:** Use the defined fascist ideology group for the amnesty’s popularity change.  
   Fix: `ideology = fascism`
 
 ## common/national_focus/WGR_Adenauer_53.txt
