@@ -3063,7 +3063,7 @@
 
 ## events/American_Civil_Rights.txt
 
-- [ ] `events/American_Civil_Rights.txt:235` (always-true) Option a trigger is OR of three NOTs, which is true for every country, so SAF/ZIM/fascist readers see both options.  
+- [x] `events/American_Civil_Rights.txt:235` (always-true) Option a trigger is OR of three NOTs, which is true for every country, so SAF/ZIM/fascist readers see both options. **Fixed:** Give fascist, South African and Zimbabwean recipients only their dedicated response.  
   Fix: `trigger = { NOT = { has_government = fascism tag = SAF tag = ZIM } }`
 
 ## events/Arab-Israeli_War_1973.txt
