@@ -3186,12 +3186,12 @@
 
 ## events/Cuba.txt
 
-- [ ] `events/Cuba.txt:553` (always-false) Both options of cuba.25 (fired from on_actions) need country flags that are never set, so the event has no valid option.
-- [ ] `events/Cuba.txt:702` (dead-end) cuba.3002 fires cuba.3003, which does not exist, so the chain stops before cuba.3004 and cuba.3005 (the communist takeover).  
+- [x] `events/Cuba.txt:553` (always-false) Both options of cuba.25 (fired from on_actions) need country flags that are never set, so the event has no valid option. **Fixed:** Give players the two authored election choices before Batista’s coup, and prevent the periodic on-action from replaying the election.
+- [x] `events/Cuba.txt:702` (dead-end) cuba.3002 fires cuba.3003, which does not exist, so the chain stops before cuba.3004 and cuba.3005 (the communist takeover). **Fixed:** Continue the Cuban takeover chain with its defined next news event.  
   Fix: `news_event = cuba.3004`
-- [ ] `events/Cuba.txt:1163` (copy-paste) M267_insurgency_options.1 marks the state stored in the KLFA (Kenya) variable instead of the Cuban one.  
+- [x] `events/Cuba.txt:1163` (copy-paste) M267_insurgency_options.1 marks the state stored in the KLFA (Kenya) variable instead of the Cuban one. **Fixed:** Apply the anti-insurgency flag to the selected Cuban state.  
   Fix: `var:cub_current_country_state_decision = { ... }`
-- [ ] `events/Cuba.txt:1332` (copy-paste) The Sterling option (CubaRepression.10.c2) creates Andres Rivero Aguero as leader.  
+- [x] `events/Cuba.txt:1332` (copy-paste) The Sterling option (CubaRepression.10.c2) creates Andres Rivero Aguero as leader. **Fixed:** Install Carlos Marquez Sterling in the Sterling election outcome and use the established placeholder where his leader portrait is absent.  
   Fix: `Use Sterling's name and portrait in option c2.`
 
 ## events/CubanMissileCrisis.txt
