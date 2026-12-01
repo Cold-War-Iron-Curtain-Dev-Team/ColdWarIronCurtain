@@ -1468,10 +1468,10 @@
 
 ## common/national_focus/KPA_50s_Domestic.txt
 
-- [ ] `common/national_focus/KPA_50s_Domestic.txt:165` (copy-paste) War-orphan education focus removes Traitorous_Bureacracy, duplicating the purge focus reward.
-- [ ] `common/national_focus/KPA_50s_Domestic.txt:265` (var-unset) Focus modifies kwp_strength_stability/kwp_strength_pp which no modifier reads; the KWP modifier uses kwp_party_strength_*.  
+- [x] `common/national_focus/KPA_50s_Domestic.txt:165` (copy-paste) War-orphan education focus removes Traitorous_Bureacracy, duplicating the purge focus reward. **Fixed:** War-orphan education increases the education budget rather than replaying the unrelated bureaucratic purge.
+- [x] `common/national_focus/KPA_50s_Domestic.txt:265` (var-unset) Focus modifies kwp_strength_stability/kwp_strength_pp which no modifier reads; the KWP modifier uses kwp_party_strength_*. **Fixed:** Writes the active Workers' Party stability and political power modifier variables.  
   Fix: `Rename to kwp_party_strength_sf / kwp_party_strength_pp (as KPA_50s_Political.txt:414-421 does).`
-- [ ] `common/national_focus/KPA_50s_Domestic.txt:330` (copy-paste) Post-war reconstruction focus re-adds Korean_Pioneers, already granted by its prerequisite.
+- [x] `common/national_focus/KPA_50s_Domestic.txt:330` (copy-paste) Post-war reconstruction focus re-adds Korean_Pioneers, already granted by its prerequisite. **Fixed:** Starts reconstruction by improving capital infrastructure, using the same construction effect used by the economy branch.
 
 ## common/national_focus/KPA_50s_Economy.txt
 
