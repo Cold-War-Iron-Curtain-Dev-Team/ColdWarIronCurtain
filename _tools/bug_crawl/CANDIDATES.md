@@ -3052,9 +3052,9 @@
 
 ## events/Afghanistan_War.txt
 
-- [ ] `events/Afghanistan_War.txt:985` (copy-paste) AFG_War.26 (ceasefire request to Pakistan) sends PAK AFG_War.26 again instead of the Pakistan reply AFG_War.27; chain dead-ends (fire_only_once).  
+- [x] `events/Afghanistan_War.txt:985` (copy-paste) AFG_War.26 (ceasefire request to Pakistan) sends PAK AFG_War.26 again instead of the Pakistan reply AFG_War.27; chain dead-ends (fire_only_once). **Fixed:** Send Pakistan the ceasefire response event instead of the initiating Afghan event.  
   Fix: `PAK = { country_event = AFG_War.27 }`
-- [ ] `events/Afghanistan_War.txt:1007` (copy-paste) AFG_War.27 option b re-fires AFG_War.27 to AFG instead of AFG_War.28 (Incorporate Pakistani Parties), which is otherwise never fired.  
+- [x] `events/Afghanistan_War.txt:1007` (copy-paste) AFG_War.27 option b re-fires AFG_War.27 to AFG instead of AFG_War.28 (Incorporate Pakistani Parties), which is otherwise never fired. **Fixed:** Continue the ceasefire outcome with Afghanistan’s incorporation event after 182 days.  
   Fix: `AFG = { country_event = { id = AFG_War.28 days = 182 } }`
 
 ## events/America_1950s_Expansion.txt
