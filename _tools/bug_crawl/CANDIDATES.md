@@ -3669,7 +3669,7 @@
 
 ## events/Stalin_Notes.txt
 
-- [ ] `events/Stalin_Notes.txt:1245` (scope) StalinNotes.54 multiplies DDR's unset Soviet_German_Pop instead of SOV.Soviet_German_Pop, so the x1000 scaling the following add_manpower calls depend on is lost.  
+- [x] `events/Stalin_Notes.txt:1245` (scope) StalinNotes.54 multiplies DDR's unset Soviet_German_Pop instead of SOV.Soviet_German_Pop, so the x1000 scaling the following add_manpower calls depend on is lost. **Fixed:** Apply the thousand-person conversion to the Soviet variable used by the later population transfers.  
   Fix: `multiply_variable = { SOV.Soviet_German_Pop = 1000 } (check the intended order of operations).`
 
 ## events/Suez_rework.txt
