@@ -2863,7 +2863,7 @@
 
 ## common/scripted_effects/pie_chart_scripted_effects.txt
 
-- [ ] `common/scripted_effects/pie_chart_scripted_effects.txt:20` (typo) A stray backtick after the variable name makes the round target an invalid token, so tax_pop is never rounded.  
+- [x] `common/scripted_effects/pie_chart_scripted_effects.txt:20` (typo) A stray backtick after the variable name makes the round target an invalid token, so tax_pop is never rounded. **Fixed:** Remove the stray backtick so rounding applies to tax_pop.  
   Fix: `round_temp_variable = tax_pop`
 
 ## common/scripted_effects/policy_focus_effects.txt
