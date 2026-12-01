@@ -2446,7 +2446,7 @@
 
 ## common/scripted_effects/Authoriatian_GUI.txt
 
-- [ ] `common/scripted_effects/Authoriatian_GUI.txt:9` (always-false) latam_authoritarian_ideas_update is gated on country flag latam_authoritarian, which is never set anywhere in the mod, so the faction ideas are never applied.
+- [ ] `common/scripted_effects/Authoriatian_GUI.txt:9` (always-false) latam_authoritarian_ideas_update is gated on country flag latam_authoritarian, which is never set anywhere in the mod, so the faction ideas are never applied. **Deferred:** No country sets latam_authoritarian. The authoritarian GUI is also used outside Latin America, and the repo provides no explicit list of countries or governments that should gain these faction ideas.
 
 ## common/scripted_effects/COMECON_Effects.txt
 
