@@ -2501,7 +2501,7 @@
 
 ## common/scripted_effects/DDR_Map_Effects.txt
 
-- [ ] `common/scripted_effects/DDR_Map_Effects.txt:390` (copy-paste) The per-capita sorting array german_gdp_capita_levels is filled with state_gdp (copied from the GDP block) instead of state_gdp_capita, so the capita cutoffs are total-GDP values while ger_state_level_gdp_sorting compares state_gdp_capita against them.  
+- [x] `common/scripted_effects/DDR_Map_Effects.txt:390` (copy-paste) The per-capita sorting array german_gdp_capita_levels is filled with state_gdp (copied from the GDP block) instead of state_gdp_capita, so the capita cutoffs are total-GDP values while ger_state_level_gdp_sorting compares state_gdp_capita against them. **Fixed:** Built the German GDP-per-capita cutoff array from the per-capita state values.  
   Fix: `In lines 390-433 replace `.state_gdp }` with `.state_gdp_capita }``
 
 ## common/scripted_effects/French_Scripted_Effects.txt
