@@ -1051,7 +1051,7 @@
 
 ## common/national_focus/BRU_60s.txt
 
-- [ ] `common/national_focus/BRU_60s.txt:297` (scope) BRU_Malaya_Coup makes Malaya puppet Brunei, the reverse of the focus's apparent intent.  
+- [x] `common/national_focus/BRU_60s.txt:297` (scope) BRU_Malaya_Coup makes Malaya puppet Brunei, the reverse of the focus's apparent intent. **Refuted:** The localized focus is Coup of the Communist Party of Malaya and is the Malay takeover route. The effect putting Brunei under Malaya matches that route.  
   Fix: `puppet = MLA (at ROOT scope), or confirm the intent`
 
 ## common/national_focus/Brunei.txt
