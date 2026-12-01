@@ -1752,9 +1752,9 @@
 
 ## common/national_focus/SAU_1950s.txt
 
-- [ ] `common/national_focus/SAU_1950s.txt:917` (other) SAU_Decrease_Royal_Allowances uses three separate if blocks instead of else_if, so fiscal_collapse_3 cascades through 2 and 1 and is removed entirely in one go.  
+- [x] `common/national_focus/SAU_1950s.txt:917` (other) SAU_Decrease_Royal_Allowances uses three separate if blocks instead of else_if, so fiscal_collapse_3 cascades through 2 and 1 and is removed entirely in one go. **Fixed:** Lower fiscal collapse by one level when royal allowances are reduced.  
   Fix: `Change the 2nd and 3rd if to else_if.`
-- [ ] `common/national_focus/SAU_1950s.txt:1502` (dead-end) SAU_Purchase_American_Weaponry has a hard prerequisite on SAU_Seek_A_Middle_Path, which is mutually exclusive with the Purge and Egyptian paths, making its OR prerequisite (Air_Trainers / Politicize) pointless and locking those paths out of the branch.
+- [ ] `common/national_focus/SAU_1950s.txt:1502` (dead-end) SAU_Purchase_American_Weaponry has a hard prerequisite on SAU_Seek_A_Middle_Path, which is mutually exclusive with the Purge and Egyptian paths, making its OR prerequisite (Air_Trainers / Politicize) pointless and locking those paths out of the branch. **Deferred:** Both diplomatic prerequisites are scriptable. The purchase route intentionally requires a US-aligned or middle-path opening in the current layout, and its intended availability on the explicitly rival path needs a design decision.
 
 ## common/national_focus/SIA_50s.txt
 
