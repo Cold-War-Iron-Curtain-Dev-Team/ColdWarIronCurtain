@@ -1758,13 +1758,13 @@
 
 ## common/national_focus/SIA_50s.txt
 
-- [ ] `common/national_focus/SIA_50s.txt:1023` (scope) Inside every_country, add_opinion_modifier/reverse_add_opinion_modifier target THIS, which is the iterated country itself, so no opinion toward Siam is created.  
+- [x] `common/national_focus/SIA_50s.txt:1023` (scope) Inside every_country, add_opinion_modifier/reverse_add_opinion_modifier target THIS, which is the iterated country itself, so no opinion toward Siam is created. **Fixed:** Apply the bilateral opinion changes between Siam and its Asian anti-communist partners.  
   Fix: `Use target = ROOT in both.`
-- [ ] `common/national_focus/SIA_50s.txt:2980` (copy-paste) SIA_Recognize_Kims_regime improves relations with KOR (South Korea) instead of Kim's North Korea (KPA).  
+- [x] `common/national_focus/SIA_50s.txt:2980` (copy-paste) SIA_Recognize_Kims_regime improves relations with KOR (South Korea) instead of Kim's North Korea (KPA). **Fixed:** Improve relations with North Korea when Siam recognizes Kim's government.  
   Fix: `target = KPA`
-- [ ] `common/national_focus/SIA_50s.txt:5973` (other) SIA_Reverse_Isan_Genocide appends cultures without clear_array, so culture^0 stays 245 (Thai) and the reversal has no effect, unlike SIA_Tolerate_the_Isan_Culture which clears first.  
+- [x] `common/national_focus/SIA_50s.txt:5973` (other) SIA_Reverse_Isan_Genocide appends cultures without clear_array, so culture^0 stays 245 (Thai) and the reversal has no effect, unlike SIA_Tolerate_the_Isan_Culture which clears first. **Fixed:** Restore Isan as the primary culture of the affected states before rebuilding the culture array.  
   Fix: `Add clear_array = culture before the add_to_array lines.`
-- [ ] `common/national_focus/SIA_50s.txt:6652` (copy-paste) SIA_Found_the_Police_National_Security_Council renames parties to '2nd National Military Council', copied from SIA_Re_Form_the_National_Military_Council.  
+- [x] `common/national_focus/SIA_50s.txt:6652` (copy-paste) SIA_Found_the_Police_National_Security_Council renames parties to '2nd National Military Council', copied from SIA_Re_Form_the_National_Military_Council. **Fixed:** Rename the ruling party to the Police National Security Council in both supported ideologies.  
   Fix: `Use a Police National Security Council party name.`
 
 ## common/national_focus/SIK_50s.txt
