@@ -545,10 +545,10 @@
 
 ## common/decisions/west_african_federation.txt
 
-- [ ] `common/decisions/west_african_federation.txt:466` (copy-paste) Sierra Leone integration installs Ivory Coast's Houphouet-Boigny as leader.
-- [ ] `common/decisions/west_african_federation.txt:832` (copy-paste) Aligning the Gambia gives NGA opinion toward Senegal.  
+- [x] `common/decisions/west_african_federation.txt:466` (copy-paste) Sierra Leone integration installs Ivory Coast's Houphouet-Boigny as leader. **Fixed:** Remove the copied Ivorian leader from Sierra Leone’s partial integration so Sierra Leone retains its own nationalist leader from country history.
+- [x] `common/decisions/west_african_federation.txt:832` (copy-paste) Aligning the Gambia gives NGA opinion toward Senegal. **Fixed:** Target the Gambia with Nigeria’s opinion gain when the Gambia aligns.  
   Fix: `target = GAM`
-- [ ] `common/decisions/west_african_federation.txt:867` (copy-paste) Partially integrating the Gambia puppets Senegal.  
+- [x] `common/decisions/west_african_federation.txt:867` (copy-paste) Partially integrating the Gambia puppets Senegal. **Fixed:** Make partial Gambian integration puppet the Gambia.  
   Fix: `puppet = GAM`
 
 ## common/ideas/CHI_Ideas.txt
