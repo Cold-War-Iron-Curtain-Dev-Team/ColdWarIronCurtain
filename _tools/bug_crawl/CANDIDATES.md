@@ -1475,7 +1475,7 @@
 
 ## common/national_focus/KPA_50s_Economy.txt
 
-- [ ] `common/national_focus/KPA_50s_Economy.txt:433` (copy-paste) Educational reforms focus removes Inflation_Crisis, duplicating its prerequisite currency reform.
+- [x] `common/national_focus/KPA_50s_Economy.txt:433` (copy-paste) Educational reforms focus removes Inflation_Crisis, duplicating its prerequisite currency reform. **Fixed:** Educational reform increases the education budget rather than replaying the preceding currency reform.
 
 ## common/national_focus/KPA_50s_Political.txt
 
