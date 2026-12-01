@@ -2298,9 +2298,9 @@
 
 ## common/national_focus/YEM_50s.txt
 
-- [ ] `common/national_focus/YEM_50s.txt:528` (copy-paste) Invest_in_Al_Hudaydah builds in state 293 (Sanaa), same as Invest_in_Sanaa, instead of Al Hudaydah (state 1874).  
+- [x] `common/national_focus/YEM_50s.txt:528` (copy-paste) Invest_in_Al_Hudaydah builds in state 293 (Sanaa), same as Invest_in_Sanaa, instead of Al Hudaydah (state 1874). **Fixed:** Build Al Hudaydah’s investment in its own state.  
   Fix: `Change `293 = {` to `1874 = {` at line 528.`
-- [ ] `common/national_focus/YEM_50s.txt:883` (copy-paste) Expand_Ties_with_the_Socialist_Bloc adds CZE<->SOV opinion instead of YEM<->CZE like the other pairs.  
+- [x] `common/national_focus/YEM_50s.txt:883` (copy-paste) Expand_Ties_with_the_Socialist_Bloc adds CZE<->SOV opinion instead of YEM<->CZE like the other pairs. **Fixed:** Improve Yemen’s bilateral relations with Czechoslovakia in the socialist bloc focus.  
   Fix: `YEM = { add_opinion_modifier = { target = CZE modifier = large_increase } } CZE = { add_opinion_modifier = { target = YEM modifier = large_increase } }`
 
 ## common/national_focus/YUG_50sR.txt
