@@ -931,12 +931,12 @@
 
 ## common/national_focus/60s_PAK_Ayub_Khan_1965.txt
 
-- [ ] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:91` (dead-end) PAK_Protests_Over_Civil_Rights fires Bengal_Issue_Ayub.3, which is not defined (only .1 and .2 exist).
-- [ ] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:107` (dead-end) PAK_Six_Points_Unveiled fires undefined event Bengal_Issue_Ayub.4.
-- [ ] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:139` (always-false) PAK_Agartala_Conspiracy requires flag Agartala_Conspiracy_Selected, which is never set, so the focus can never be taken (and the mutually-exclusive sibling is always the only option).  
+- [x] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:91` (dead-end) PAK_Protests_Over_Civil_Rights fires Bengal_Issue_Ayub.3, which is not defined (only .1 and .2 exist). **Fixed:** Define the missing civil rights protests event as a notification for the focus without adding unspecified balance effects.
+- [x] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:107` (dead-end) PAK_Six_Points_Unveiled fires undefined event Bengal_Issue_Ayub.4. **Fixed:** Define the missing Six Points event as a notification ahead of the existing Awami League talks.
+- [x] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:139` (always-false) PAK_Agartala_Conspiracy requires flag Agartala_Conspiracy_Selected, which is never set, so the focus can never be taken (and the mutually-exclusive sibling is always the only option). **Fixed:** Record the prosecution choice before completing the corresponding Agartala focus.  
   Fix: `Set Agartala_Conspiracy_Selected in the relevant option of event Agartala_Conspiracy.1`
-- [ ] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:199` (always-false) PAK_Discuss_Continued_Foreign_Financing requires flag No_1965_War, which is never set, so the focus and its child PAK_Adjust_Interest_Rate (which also needs it as a prerequisite) are unreachable.
-- [ ] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:364` (other) PAK_Reduce_Restrictions_On_Frontier_Tribes has two separate available blocks; the duplicate key means only one is honoured, so either the Hardline_Afghanistan_Stance check or the money check is dropped.  
+- [x] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:199` (always-false) PAK_Discuss_Continued_Foreign_Financing requires flag No_1965_War, which is never set, so the focus and its child PAK_Adjust_Interest_Rate (which also needs it as a prerequisite) are unreachable. **Fixed:** Record the no-war outcome in Pakistan when India selects a peaceful resolution in either branch of the 1965 crisis.
+- [x] `common/national_focus/60s_PAK_Ayub_Khan_1965.txt:364` (other) PAK_Reduce_Restrictions_On_Frontier_Tribes has two separate available blocks; the duplicate key means only one is honoured, so either the Hardline_Afghanistan_Stance check or the money check is dropped. **Fixed:** Require both the moderate Afghanistan stance and sufficient money for the frontier policy change.  
   Fix: `Merge both into a single available = { ... } block`
 
 ## common/national_focus/60s_PAK_CML_Bhutto.txt
