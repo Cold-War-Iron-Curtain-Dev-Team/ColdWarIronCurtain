@@ -2089,9 +2089,9 @@
 
 ## common/national_focus/USA_Goldwater_1968.txt
 
-- [ ] `common/national_focus/USA_Goldwater_1968.txt:39` (typo) Flag case mismatch: focus sets Tax_Reform_Act_Vote but the bill queue/decision check Tax_Reform_Act_vote.  
+- [x] `common/national_focus/USA_Goldwater_1968.txt:39` (typo) Flag case mismatch: focus sets Tax_Reform_Act_Vote but the bill queue/decision check Tax_Reform_Act_vote. **Fixed:** Accept both focus-flag spellings for Tax Reform Act in the Congress queue and decision, including existing saves.  
   Fix: `Set `Tax_Reform_Act_vote` (or add an OR for both cases in the queue/decision).`
-- [ ] `common/national_focus/USA_Goldwater_1968.txt:441` (typo) Flag case mismatch: Consumer_Product_Safety_Act_Vote set, Consumer_Product_Safety_Act_vote checked.  
+- [x] `common/national_focus/USA_Goldwater_1968.txt:441` (typo) Flag case mismatch: Consumer_Product_Safety_Act_Vote set, Consumer_Product_Safety_Act_vote checked. **Fixed:** Accept both focus-flag spellings for Consumer Product Safety Act in the Congress queue and decision, including existing saves.  
   Fix: `Set `Consumer_Product_Safety_Act_vote` or check both cases.`
 
 ## common/national_focus/USA_Gore_First_Term_1988.txt
