@@ -2522,9 +2522,9 @@
 
 ## common/scripted_effects/IC_Economic_Scripted_Effects.txt
 
-- [ ] `common/scripted_effects/IC_Economic_Scripted_Effects.txt:1511` (var-unset) In cwic_change_money's partial-debt branch, currentMoney is zeroed before it is copied for the tooltip, so the tooltip always shows 0 money spent from reserves.  
+- [x] `common/scripted_effects/IC_Economic_Scripted_Effects.txt:1511` (var-unset) In cwic_change_money's partial-debt branch, currentMoney is zeroed before it is copied for the tooltip, so the tooltip always shows 0 money spent from reserves. **Fixed:** Reported the reserves spent in the debt-funded purchase tooltip before zeroing cash.  
   Fix: `Move the currentMoney_temp_mil assignment (and multiply) above line 1490.`
-- [ ] `common/scripted_effects/IC_Economic_Scripted_Effects.txt:1948` (other) automatic_loan_setting_spending clamps loan length to at least 10 years, overriding the 1-7 year terms the callers put in purchase_length (reserve 5/7, all banks 5, GER 1-4).
+- [x] `common/scripted_effects/IC_Economic_Scripted_Effects.txt:1948` (other) automatic_loan_setting_spending clamps loan length to at least 10 years, overriding the 1-7 year terms the callers put in purchase_length (reserve 5/7, all banks 5, GER 1-4). **Fixed:** Respected one-through-seven-year configured loan terms and kept a one-year floor before converting to months.
 
 ## common/scripted_effects/IC_Indonesia_Effects.txt
 
