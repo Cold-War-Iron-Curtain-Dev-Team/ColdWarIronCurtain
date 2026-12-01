@@ -1432,7 +1432,7 @@
 
 ## common/national_focus/KOR_50s_diplomacy.txt
 
-- [ ] `common/national_focus/KOR_50s_diplomacy.txt:264` (dead-end) Fires undefined event KOR_50s_diplo50s.3 to USA; the proposal-accepted/refused branch has no event to drive it.
+- [x] `common/national_focus/KOR_50s_diplomacy.txt:264` (dead-end) Fires undefined event KOR_50s_diplo50s.3 to USA; the proposal-accepted/refused branch has no event to drive it. **Fixed:** Calls the existing American and French decision chain, which now controls the mutually exclusive acceptance and refusal focuses.
 
 ## common/national_focus/KOR_50s_military.txt
 
