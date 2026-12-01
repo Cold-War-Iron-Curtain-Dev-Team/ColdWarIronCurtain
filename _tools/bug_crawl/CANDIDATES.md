@@ -2096,7 +2096,7 @@
 
 ## common/national_focus/USA_Gore_First_Term_1988.txt
 
-- [ ] `common/national_focus/USA_Gore_First_Term_1988.txt:263` (copy-paste) Medicare_Part_L_Act_Vote flag set by the Gore focus never triggers the bill because the queue and decision check the wrong flag.  
+- [x] `common/national_focus/USA_Gore_First_Term_1988.txt:263` (copy-paste) Medicare_Part_L_Act_Vote flag set by the Gore focus never triggers the bill because the queue and decision check the wrong flag. **Fixed:** Queue and show Medicare Part L under its own focus flag.  
   Fix: `In USA_congress_bill_queue.txt:246 and US_HOUSE.txt:12336 replace `has_country_flag = Repeal_the_Domestic_Automanufacturing_Content_Act_Vote` with `has_country_flag = Medicare_Part_L_Act_Vote`.`
 
 ## common/national_focus/USA_Humphrey_1960.txt
