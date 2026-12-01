@@ -3841,7 +3841,7 @@
 
 ## events/VIN_Events.txt
 
-- [ ] `events/VIN_Events.txt:704` (copy-paste) Nung_Independence.1 second option (Linh Quang Vien presidency) reuses the first option's name key, so both choices display identical text.  
+- [x] `events/VIN_Events.txt:704` (copy-paste) Nung_Independence.1 second option (Linh Quang Vien presidency) reuses the first option's name key, so both choices display identical text. **Fixed:** Give each presidential choice its own localized label so players can distinguish Vòng A Sáng from Linh Quang Viên.  
   Fix: `Change line 704 to `name = Nung_Independence.1.b` and add the loc key.`
 
 ## events/WGR_Events.txt
