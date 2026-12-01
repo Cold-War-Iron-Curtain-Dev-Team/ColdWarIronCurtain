@@ -1348,9 +1348,9 @@
 
 ## common/national_focus/INO_Soekiman_50s.txt
 
-- [ ] `common/national_focus/INO_Soekiman_50s.txt:130` (always-true) Approval check uses 80 but INO_Approval_factor_var is clamped to 0-1, so the condition is always true.  
+- [x] `common/national_focus/INO_Soekiman_50s.txt:130` (always-true) Approval check uses 80 but INO_Approval_factor_var is clamped to 0-1, so the condition is always true. **Fixed:** Checks the intended 80% approval threshold on the normalized zero-to-one scale.  
   Fix: `Change 80 to 0.80.`
-- [ ] `common/national_focus/INO_Soekiman_50s.txt:151` (typo) Tax scripted effects wrapped inside add_to_variable are never executed.  
+- [x] `common/national_focus/INO_Soekiman_50s.txt:151` (typo) Tax scripted effects wrapped inside add_to_variable are never executed. **Fixed:** Executes all three policy changes and shows their separate tax tooltips.  
   Fix: `Replace with plain `increase_corporate_tax_rate = yes`, `increase_tax_rate = yes`, `decrease_lower_tax_rate = yes`.`
 
 ## common/national_focus/INO_Wilopo_50s.txt
