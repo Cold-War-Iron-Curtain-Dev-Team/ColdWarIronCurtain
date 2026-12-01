@@ -30,7 +30,7 @@
 
 ## common/characters/GHA.txt
 
-- [ ] `common/characters/GHA.txt:75` (copy-paste) GHA_Emmanuel_Kotoka is given the name of an unrelated person (Hermann Langbein), so the Ghanaian field marshal shows the wrong name in game.  
+- [x] `common/characters/GHA.txt:75` (copy-paste) GHA_Emmanuel_Kotoka is given the name of an unrelated person (Hermann Langbein), so the Ghanaian field marshal shows the wrong name in game. **Fixed:** Display Emmanuel Kotoka’s own name on his Ghanaian field marshal record.  
   Fix: `name="Emmanuel Kotoka"`
 
 ## common/characters/SIA.txt
