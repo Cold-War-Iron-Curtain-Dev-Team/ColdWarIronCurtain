@@ -3009,7 +3009,7 @@
 
 ## common/scripted_triggers/IC_spending_level_triggers.txt
 
-- [ ] `common/scripted_triggers/IC_spending_level_triggers.txt:602` (copy-paste) space_has_95_percent checks level 19 instead of 18, breaking the 5%-per-step mapping used everywhere else.  
+- [x] `common/scripted_triggers/IC_spending_level_triggers.txt:602` (copy-paste) space_has_95_percent checks level 19 instead of 18, breaking the 5%-per-step mapping used everywhere else. **Fixed:** Identify the 95 percent space budget at its correct level.  
   Fix: `check_variable = { space_level_value = 18 }`
 
 ## common/scripted_triggers/MLA_scripted_triggers.txt
