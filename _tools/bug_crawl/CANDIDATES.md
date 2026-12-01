@@ -3176,7 +3176,7 @@
 
 ## events/Congo.txt
 
-- [ ] `events/Congo.txt:1686` (copy-paste) In congo.14 the NMB block creates the template and units for ZIM, not NMB.  
+- [x] `events/Congo.txt:1686` (copy-paste) In congo.14 the NMB block creates the template and units for ZIM, not NMB. **Fixed:** Create Namibia’s support divisions and their template for Namibia instead of Zimbabwe.  
   Fix: `Replace ZIM with NMB at lines 1686, 1704 and 1705.`
 
 ## events/ConquestAndNukes.txt
