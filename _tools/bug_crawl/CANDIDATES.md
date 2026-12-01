@@ -367,7 +367,7 @@
 
 ## common/decisions/Swf_decisions.txt
 
-- [ ] `common/decisions/Swf_decisions.txt:20` (dead-end) The ENG fleet-mobilisation decision fires eng_mobilization.1, which does not exist. Only eng_mobilization.2 is defined, in events/Recommission_the_Fleets.txt.  
+- [x] `common/decisions/Swf_decisions.txt:20` (dead-end) The ENG fleet-mobilisation decision fires eng_mobilization.1, which does not exist. Only eng_mobilization.2 is defined, in events/Recommission_the_Fleets.txt. **Fixed:** Fire the defined Royal Navy reserve mobilization news event, eng_mobilization.2.  
   Fix: `news_event = eng_mobilization.2`
 
 ## common/decisions/UN_Kashmir_Refferendum.txt
