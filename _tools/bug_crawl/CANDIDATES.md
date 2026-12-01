@@ -336,19 +336,19 @@
 
 ## common/decisions/SIA.txt
 
-- [ ] `common/decisions/SIA.txt:205` (copy-paste) SIA_Triangle_Minus_Support_Sarit sets SIA_Sakdina_Support_temp but calls SIA_Phibunsongkram_Support_effect, so it changes Phibun support (with an unset temp) instead of Sarit's.  
+- [x] `common/decisions/SIA.txt:205` (copy-paste) SIA_Triangle_Minus_Support_Sarit sets SIA_Sakdina_Support_temp but calls SIA_Phibunsongkram_Support_effect, so it changes Phibun support (with an unset temp) instead of Sarit's. **Fixed:** Call the Sakdina support effect when Sarit's support decreases.  
   Fix: `Replace with SIA_Sakdina_Support_effect = yes.`
-- [ ] `common/decisions/SIA.txt:309` (copy-paste) SIA_Triangle_Minus_Support_Phao sets SIA_Diamond_Ring_Support_temp but calls SIA_Phibunsongkram_Support_effect.  
+- [x] `common/decisions/SIA.txt:309` (copy-paste) SIA_Triangle_Minus_Support_Phao sets SIA_Diamond_Ring_Support_temp but calls SIA_Phibunsongkram_Support_effect. **Fixed:** Call the Diamond Ring support effect when Phao's support decreases.  
   Fix: `Replace with SIA_Diamond_Ring_Support_effect = yes.`
-- [ ] `common/decisions/SIA.txt:1012` (copy-paste) SIA_Triangle_Use_Police_to_Clamp_Down_Phibun_Phao_Phase_II requires Sarit_Selected_flag (copied from the Sarit variant) though it reduces Phibun support.  
+- [x] `common/decisions/SIA.txt:1012` (copy-paste) SIA_Triangle_Use_Police_to_Clamp_Down_Phibun_Phao_Phase_II requires Sarit_Selected_flag (copied from the Sarit variant) though it reduces Phibun support. **Fixed:** Gate Phao's police clampdown against Phibun on the Phibun path flag.  
   Fix: `Change line 1012 to has_country_flag = SIA_Triangle_Phibun_Selected_flag.`
-- [ ] `common/decisions/SIA.txt:1299` (copy-paste) SIA_1957_Election_Decision_Hide is visible only when the toggle flag is NOT set, identical to Show, so Hide appears when nothing is shown and disappears after Show.  
+- [x] `common/decisions/SIA.txt:1299` (copy-paste) SIA_1957_Election_Decision_Hide is visible only when the toggle flag is NOT set, identical to Show, so Hide appears when nothing is shown and disappears after Show. **Fixed:** Make Show clear the flag and Hide set it so both agree with the election decisions' visibility checks.  
   Fix: `Change line 1299 to has_country_flag = SIA_1957_Election_Decision_Toggle_flag.`
-- [ ] `common/decisions/SIA.txt:1462` (always-true) Allow/Reject Freedom of Speech are meant to be exclusive but check SIA_1957_Election_Freedom_of_Speech_Chosen, which is never set; each sets a different flag, so both can be taken.  
+- [x] `common/decisions/SIA.txt:1462` (always-true) Allow/Reject Freedom of Speech are meant to be exclusive but check SIA_1957_Election_Freedom_of_Speech_Chosen, which is never set; each sets a different flag, so both can be taken. **Fixed:** Make the two freedom of speech choices exclusive by checking the other decision's outcome flag.  
   Fix: `Have Allow check NOT Rejected_flag and Reject check NOT Allowed_flag (mirroring the Pridi pair).`
-- [ ] `common/decisions/SIA.txt:2019` (copy-paste) SIA_Invest_in_Thai_Tourism checks for a free office_park slot in state 883 but builds the office park in state 882.  
+- [x] `common/decisions/SIA.txt:2019` (copy-paste) SIA_Invest_in_Thai_Tourism checks for a free office_park slot in state 883 but builds the office park in state 882. **Fixed:** Build the Thai tourism office park and tourism infrastructure in Bangkok, the state checked for a free slot.  
   Fix: `Use the same state in both (likely 883).`
-- [ ] `common/decisions/SIA.txt:2476` (other) Isan irrigation mission requires two new water_infrastructure levels: req is set to current level + 1 and then compared with strict >.  
+- [x] `common/decisions/SIA.txt:2476` (other) Isan irrigation mission requires two new water_infrastructure levels: req is set to current level + 1 and then compared with strict >. **Fixed:** Complete the Isan irrigation mission as soon as the selected state reaches its required water infrastructure level.  
   Fix: `Use > the unincremented level, or compare with >= (NOT < req).`
 
 ## common/decisions/SOV.txt
