@@ -1502,11 +1502,11 @@
 
 ## common/national_focus/LIB_50s.txt
 
-- [ ] `common/national_focus/LIB_50s.txt:191` (typo) add_tech_bonus has no category/technology, so it applies to nothing.  
+- [x] `common/national_focus/LIB_50s.txt:191` (typo) add_tech_bonus has no category/technology, so it applies to nothing. **Fixed:** Applies the otherwise unused bonus to the mod's existing resource technology category, which includes every excavation tier.  
   Fix: `Add the intended category (e.g. excavation_tech).`
-- [ ] `common/national_focus/LIB_50s.txt:821` (copy-paste) Higher_Education_For_Americo-Liberians_Only requires Open_Positions (the inclusive choice) instead of Monopolize_The_TWP.  
+- [x] `common/national_focus/LIB_50s.txt:821` (copy-paste) Higher_Education_For_Americo-Liberians_Only requires Open_Positions (the inclusive choice) instead of Monopolize_The_TWP. **Fixed:** Moves the exclusive higher-education focus to the corresponding TWP exclusivity branch.  
   Fix: `prerequisite = { focus = Monopolize_The_TWP_Into_All_Government_Positions }`
-- [ ] `common/national_focus/LIB_50s.txt:882` (dead-end) Ellen_Mills_Scarbough (always = no) is never completed because the event uses a wrong focus id, so its whole branch is dead.  
+- [x] `common/national_focus/LIB_50s.txt:882` (dead-end) Ellen_Mills_Scarbough (always = no) is never completed because the event uses a wrong focus id, so its whole branch is dead. **Fixed:** Completes the actual Ellen Mills Scarbough focus ID when she wins the 1955 election.  
   Fix: `In Liberian_Events.txt:711 use complete_national_focus = Ellen_Mills_Scarbough.`
 
 ## common/national_focus/Liberia_Hist_80s.txt
