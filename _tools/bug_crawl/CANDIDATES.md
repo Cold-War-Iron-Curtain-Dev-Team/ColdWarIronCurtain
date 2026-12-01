@@ -520,7 +520,7 @@
 
 ## common/decisions/rgo_development_indevalpha.txt
 
-- [ ] `common/decisions/rgo_development_indevalpha.txt:108` (typo) Chukotka highlight state id is 192644 (paste of 192+644).  
+- [x] `common/decisions/rgo_development_indevalpha.txt:108` (typo) Chukotka highlight state id is 192644 (paste of 192+644). **Fixed:** Highlight Chukotka state 644 in its first aluminium development decision.  
   Fix: `state = 644`
 
 ## common/decisions/rgo_development_northamerica.txt
