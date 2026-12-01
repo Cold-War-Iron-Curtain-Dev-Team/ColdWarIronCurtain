@@ -3871,9 +3871,9 @@
 
 ## events/WarJustification.txt
 
-- [ ] `events/WarJustification.txt:527` (always-false) war_justification.20 requires the flag that only its own option sets, so it can never fire the first time.  
+- [x] `events/WarJustification.txt:527` (always-false) war_justification.20 requires the flag that only its own option sets, so it can never fire the first time. **Fixed:** Permit the generic warning until its own prior-event flag is set.  
   Fix: `trigger = { NOT = { has_country_flag = war_justification_last_event_generic } }`
-- [ ] `events/WarJustification.txt:836` (always-false) war_justification.301 offers options only for democratic/communism/fascism/neutrality, so countries on the mod's other ideology groups get no valid option.  
+- [x] `events/WarJustification.txt:836` (always-false) war_justification.301 offers options only for democratic/communism/fascism/neutrality, so countries on the mod's other ideology groups get no valid option. **Fixed:** Give countries with other ideology groups a localized response that applies the same basic political power and stability penalties.  
   Fix: `Add a fallback option with trigger NOT = { has_government = democratic has_government = communism has_government = fascism has_government = neutrality }.`
 
 ## events/Winter_Olympics.txt
