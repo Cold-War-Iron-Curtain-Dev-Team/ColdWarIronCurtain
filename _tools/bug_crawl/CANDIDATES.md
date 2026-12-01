@@ -2662,7 +2662,7 @@
 
 ## common/scripted_effects/KMT_China_scripted_effects.txt
 
-- [ ] `common/scripted_effects/KMT_China_scripted_effects.txt:64` (other) In CHI_new_major_defense the else_if chain sits inside the first if's body instead of after it, so only the CHI_disorganized_military tier ever changes. The same mistake appears in CHI_new_minor_defense (140), CHI_new_minor_loss (216), CHI_new_major_loss (292), minor_CCW_KMT_defense (366) and major_CCW_KMT_defense (420).  
+- [x] `common/scripted_effects/KMT_China_scripted_effects.txt:64` (other) In CHI_new_major_defense the else_if chain sits inside the first if's body instead of after it, so only the CHI_disorganized_military tier ever changes. The same mistake appears in CHI_new_minor_defense (140), CHI_new_minor_loss (216), CHI_new_major_loss (292), minor_CCW_KMT_defense (366) and major_CCW_KMT_defense (420). **Fixed:** Made all six Chinese Civil War military-tier chains resolve as sibling if and else-if branches.  
   Fix: `Close the if right after its swap_ideas block (move the '}' at 127/203/279/355/408/459 up to just after the first swap_ideas) so the else_ifs are siblings of the if.`
 
 ## common/scripted_effects/MLA_scripted_effects.txt
