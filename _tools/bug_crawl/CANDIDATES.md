@@ -1080,20 +1080,20 @@
 
 ## common/national_focus/COG_70s_Communism.txt
 
-- [ ] `common/national_focus/COG_70s_Communism.txt:36` (typo) add_popularity uses `Maoism`; the ideology is defined lowercase as `maoism`.  
+- [x] `common/national_focus/COG_70s_Communism.txt:36` (typo) add_popularity uses `Maoism`; the ideology is defined lowercase as `maoism`. **Fixed:** Use the defined maoism ideology for the popularity increase.  
   Fix: `ideology = maoism`
-- [ ] `common/national_focus/COG_70s_Communism.txt:1337` (copy-paste) DRC_70s_Export_Rare_Minerals_to_the_Second_World has the Eastern Bloc countries raise their opinion of PDG (Communist Greece) instead of DOC.  
+- [x] `common/national_focus/COG_70s_Communism.txt:1337` (copy-paste) DRC_70s_Export_Rare_Minerals_to_the_Second_World has the Eastern Bloc countries raise their opinion of PDG (Communist Greece) instead of DOC. **Fixed:** Have the six trading partners improve their opinion of Congo in the mineral exports focus.  
   Fix: `target = ROOT in the six reverse opinion blocks`
-- [ ] `common/national_focus/COG_70s_Communism.txt:1490` (typo) set_autonomy uses key `autonomy_state` instead of `autonomous_state`, so the subject level is not set (same at 1621 and 1804).  
+- [x] `common/national_focus/COG_70s_Communism.txt:1490` (typo) set_autonomy uses key `autonomy_state` instead of `autonomous_state`, so the subject level is not set (same at 1621 and 1804). **Refuted:** Installed engine effect documentation specifies autonomy_state for set_autonomy; the three blocks already use that key.  
   Fix: `autonomous_state = autonomy_easternbloc at lines 1490, 1621, 1804`
-- [ ] `common/national_focus/COG_70s_Communism.txt:1551` (copy-paste) The tracking variable for the timed idea length does not match the idea duration.  
+- [x] `common/national_focus/COG_70s_Communism.txt:1551` (copy-paste) The tracking variable for the timed idea length does not match the idea duration. **Fixed:** Track the Orientale fortification idea using its actual 1000-day duration.  
   Fix: `idea_len_@token:fortification_build_up = 1000`
-- [ ] `common/national_focus/COG_70s_Communism.txt:2102` (typo) add_popularity uses lowercase `social_democratic`; the ideology is `Social_Democratic` everywhere else.  
+- [x] `common/national_focus/COG_70s_Communism.txt:2102` (typo) add_popularity uses lowercase `social_democratic`; the ideology is `Social_Democratic` everywhere else. **Fixed:** Use the defined Social_Democratic ideology for the popularity effect.  
   Fix: `ideology = Social_Democratic`
-- [ ] `common/national_focus/COG_70s_Communism.txt:2864` (always-false) After annexing FNL, the core-adding loop limits on is_controlled_by = FNL, which no state can match once FNL is gone, so no cores are added.  
+- [x] `common/national_focus/COG_70s_Communism.txt:2864` (always-false) After annexing FNL, the core-adding loop limits on is_controlled_by = FNL, which no state can match once FNL is gone, so no cores are added. **Fixed:** Core former FNL territory now owned by Congo after annexation.  
   Fix: `use limit = { is_core_of = FNL } (as the RWA/BRD focuses do) or run the loop before annex_country`
-- [ ] `common/national_focus/COG_70s_Communism.txt:3268` (copy-paste) DRC_70s_Brazzavile-Bolomba_Rail_Line builds the exact same railway as the Jadotville-Bakwanga-Bakavu focus.
-- [ ] `common/national_focus/COG_70s_Communism.txt:3516` (always-false) every_country limit requires has_government = communism AND has_government = socialist, which can never both be true, so no country gets the effect; it also sets influence temp vars without calling change_influence_percentage.  
+- [x] `common/national_focus/COG_70s_Communism.txt:3268` (copy-paste) DRC_70s_Brazzavile-Bolomba_Rail_Line builds the exact same railway as the Jadotville-Bakwanga-Bakavu focus. **Fixed:** Build the named railway between the verified Brazzaville and Bolomba map provinces.
+- [x] `common/national_focus/COG_70s_Communism.txt:3516` (always-false) every_country limit requires has_government = communism AND has_government = socialist, which can never both be true, so no country gets the effect; it also sets influence temp vars without calling change_influence_percentage. **Fixed:** Apply the influence gain for every eligible African recipient. The baseline already groups the government choices as alternatives.  
   Fix: `wrap the two has_government checks in OR = { }, and add change_influence_percentage = yes after the temp variables`
 
 ## common/national_focus/Colombia_1949_1953_National_Focus.txt
