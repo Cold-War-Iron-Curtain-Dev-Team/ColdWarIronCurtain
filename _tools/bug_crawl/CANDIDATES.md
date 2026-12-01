@@ -3926,7 +3926,7 @@
 
 ## events/_SOV_WW3.txt
 
-- [ ] `events/_SOV_WW3.txt:358` (copy-paste) SOVw_Third_World_War.11 gives SOV an opinion modifier towards itself.  
+- [x] `events/_SOV_WW3.txt:358` (copy-paste) SOVw_Third_World_War.11 gives SOV an opinion modifier towards itself. **Fixed:** Apply the reciprocal Soviet opinion boost to the Dutch-based Benelux government.  
   Fix: `target = HOL`
 
 ## events/_WarsawPact.txt
