@@ -1643,34 +1643,34 @@
 
 ## common/national_focus/PRC_50s_Shared_Focuses.txt
 
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:1390` (var-unset) PRC_class_status_change is called with no temp_class, temp_weight or temp_opinion set, so it does nothing.
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:1744` (var-unset) PRC_CCCPC_leaders_influence_update is fed temp_y instead of temp_influence, so the leader influence change is 0 (or a stale value from an earlier call).  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:1390` (var-unset) PRC_class_status_change is called with no temp_class, temp_weight or temp_opinion set, so it does nothing. **Fixed:** Removes the unparameterized class adjustment. The focus still runs the existing suppression-campaign setup.
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:1744` (var-unset) PRC_CCCPC_leaders_influence_update is fed temp_y instead of temp_influence, so the leader influence change is 0 (or a stale value from an earlier call). **Fixed:** Routes all eleven configured changes through the temporary influence input read by the Central Committee update.  
   Fix: `Rename temp_y to temp_influence at all listed lines (values probably need rescaling, since siblings use 0.5-2).`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:1746` (other) PRC_class_status_change is called with temp_class = -2, which is not a valid array index.
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:4503` (copy-paste) The PLAGF (ground force) focus adds to PLAN_-prefixed variables that no dynamic modifier reads, so it has no effect.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:1746` (other) PRC_class_status_change is called with temp_class = -2, which is not a valid array index. **Fixed:** Applies the local-official change to the existing lower cadre class instead of a negative array index.
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:4503` (copy-paste) The PLAGF (ground force) focus adds to PLAN_-prefixed variables that no dynamic modifier reads, so it has no effect. **Fixed:** Applies the experience gain and land doctrine reduction to the ground forces modifier.  
   Fix: `Rename to PLAGF_experience_gain_army and PLAGF_land_doctrine_cost_factor.`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:4784` (copy-paste) Artillery attack is added twice and artillery defence not at all; the second line should be the defence factor, as in the sibling focuses.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:4784` (copy-paste) Artillery attack is added twice and artillery defence not at all; the second line should be the defence factor, as in the sibling focuses. **Fixed:** Awards the artillery attack and defence bonuses once each.  
   Fix: `Line 4784: PLAGF_army_artillery_defence_factor = 0.025`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:4831` (typo) The variable name has a doubled prefix, so the morale malus never reaches the dynamic modifier.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:4831` (typo) The variable name has a doubled prefix, so the morale malus never reaches the dynamic modifier. **Fixed:** Writes the morale penalty to the existing ground forces modifier variable.  
   Fix: `PLAGF_army_morale_factor = -0.075`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:5483` (typo) Writes temp_x = 0 where temp_v = 0 was meant, so the second influence change goes to the previous leader index again instead of leader 0.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:5483` (typo) Writes temp_x = 0 where temp_v = 0 was meant, so the second influence change goes to the previous leader index again instead of leader 0. **Fixed:** Targets Central Committee leader index zero in the nine influence effects that used the wrong temp variable.  
   Fix: `Replace set_temp_variable = { temp_x = 0 } with set_temp_variable = { temp_v = 0 } at 4040, 4074, 4150, 5483, 6045, 6359, 6584, 7014, 7119.`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:7344` (other) Adapt_to_The_Korean_Battlefield adds to the bare variables equipment_capture_factor and supply_consumption_factor, which no dynamic modifier reads, so the reward does nothing.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:7344` (other) Adapt_to_The_Korean_Battlefield adds to the bare variables equipment_capture_factor and supply_consumption_factor, which no dynamic modifier reads, so the reward does nothing. **Fixed:** Korean battlefield adaptation updates the live ground forces capture and supply modifiers.  
   Fix: `Use PLAGF_equipment_capture_factor and PLAGF_supply_consumption_factor, then force_update_dynamic_modifier = yes.`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:7490` (typo) Uses country_exists = yes inside KOR scope; country_exists expects a tag, so the 'ROK no longer exists' check does not work as intended.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:7490` (typo) Uses country_exists = yes inside KOR scope; country_exists expects a tag, so the 'ROK no longer exists' check does not work as intended. **Fixed:** Uses the tag-based trigger to detect whether South Korea is gone.  
   Fix: `NOT = { country_exists = KOR }`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:7639` (typo) Sets temp_v before PRC_50s_gain_money_tt, which reads temp_x, so KOR gets the stale temp_x (5, from the PRC spend) instead of the intended amount.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:7639` (typo) Sets temp_v before PRC_50s_gain_money_tt, which reads temp_x, so KOR gets the stale temp_x (5, from the PRC spend) instead of the intended amount. **Fixed:** Passes the intended amount to both Korean reconstruction payments.  
   Fix: `set_temp_variable = { temp_x = 1 } at 7639 and 7725.`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:8076` (dead-end) The 1st FYP focuses unlock decisions that are commented out in common/decisions/PRC_50s.txt (lines 4095, 4138, 4181, 4224), so the promised decisions never exist.
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:8196` (always-false) The available block requires the flag to be both set and not set, so the focus can never be taken and blocks the 1st FYP finale focuses that require it.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:8076` (dead-end) The 1st FYP focuses unlock decisions that are commented out in common/decisions/PRC_50s.txt (lines 4095, 4138, 4181, 4224), so the promised decisions never exist. **Fixed:** Removes four promises of commented-out decisions. The focuses retain their direct construction rewards.
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:8196` (always-false) The available block requires the flag to be both set and not set, so the focus can never be taken and blocks the 1st FYP finale focuses that require it. **Fixed:** Removes the contradictory positive progress-flag check from the focus's availability gate.  
   Fix: `Delete the has_country_flag block at 8196-8198 (keep the NOT check, like the sibling focuses).`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:8741` (var-unset) Improve_The_Treatment_of_Workers sets the class temp vars but never calls PRC_class_status_change, so the worker class changes are silently dropped.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:8741` (var-unset) Improve_The_Treatment_of_Workers sets the class temp vars but never calls PRC_class_status_change, so the worker class changes are silently dropped. **Fixed:** Updates both senior and other worker classes with the configured worker weight and opinion change.  
   Fix: `Add PRC_class_status_change = yes after line 8743 and after line 8746 (and set temp_opinion for class 12).`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:9243` (copy-paste) Let_The_National_People_s_Congress_Go adds 11450 to the Two Hundred Policy openness variable, when sibling focuses add 5 or 10 and gates check > 20 and > 100.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:9243` (copy-paste) Let_The_National_People_s_Congress_Go adds 11450 to the Two Hundred Policy openness variable, when sibling focuses add 5 or 10 and gates check > 20 and > 100. **Fixed:** Uses the established ten-point openness effect instead of the out-of-range value.  
   Fix: `set_temp_variable = { temp_x = 10 }`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:11669` (var-unset) Sets a temp variable named PRC_party_unity, which only shadows the real variable and is never applied.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:11669` (var-unset) Sets a temp variable named PRC_party_unity, which only shadows the real variable and is never applied. **Fixed:** Applies the party-unity loss via its existing scripted effect rather than shadowing the persistent variable.  
   Fix: `set_temp_variable = { temp_party_unity = -1 } then PRC_CCCPC_party_unity_update = yes`
-- [ ] `common/national_focus/PRC_50s_Shared_Focuses.txt:12332` (other) PRC_Another_face_of_New_China has two available blocks; the second (empty) one at 12349 overrides the 'fixed' PRC_new_democracy_focus_var check. Same at PRC_G_Young_factions_take_over_government 12557/12583 and the GLF commune focuses 12056/12059 and 12097/12100, where the decision-flag requirement is shadowed.  
+- [x] `common/national_focus/PRC_50s_Shared_Focuses.txt:12332` (other) PRC_Another_face_of_New_China has two available blocks; the second (empty) one at 12349 overrides the 'fixed' PRC_new_democracy_focus_var check. Same at PRC_G_Young_factions_take_over_government 12557/12583 and the GLF commune focuses 12056/12059 and 12097/12100, where the decision-flag requirement is shadowed. **Fixed:** Merges all four duplicate availability blocks, retaining each gate including the unfinished Young Factions focus's explicit disable.  
   Fix: `Merge each pair into a single available block.`
 
 ## common/national_focus/PRC_60s_Shared_Focuses.txt
