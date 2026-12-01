@@ -3508,7 +3508,7 @@
 
 ## events/Nagaland_Unrest.txt
 
-- [ ] `events/Nagaland_Unrest.txt:57` (other) Nagaland_Unrest.3 re-fires itself every 3650 days, granting +150000 manpower and re-adding the RAJ core forever.  
+- [x] `events/Nagaland_Unrest.txt:57` (other) Nagaland_Unrest.3 re-fires itself every 3650 days, granting +150000 manpower and re-adding the RAJ core forever. **Fixed:** Remove the ten-year self-scheduling loop so the manpower and integration effects apply once per outside invocation.  
   Fix: `Remove the self-firing country_event block from Nagaland_Unrest.3.`
 
 ## events/Nepal_Events.txt
