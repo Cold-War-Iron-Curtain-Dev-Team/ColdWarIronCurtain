@@ -2517,8 +2517,8 @@
 
 ## common/scripted_effects/IC_Econ_2024.txt
 
-- [ ] `common/scripted_effects/IC_Econ_2024.txt:248` (var-unset) Policing expenditure adds a misspelled variable that is never set anywhere, so the black-ops cost is always 0.
-- [ ] `common/scripted_effects/IC_Econ_2024.txt:611` (always-false) calc_space_expenditure is gated on a country flag that is never set, so space expenditure/space_budget never accrue.
+- [ ] `common/scripted_effects/IC_Econ_2024.txt:248` (var-unset) Policing expenditure adds a misspelled variable that is never set anywhere, so the black-ops cost is always 0. **Deferred:** Neither the misspelled black-ops cost nor a corrected expenditure variable has a producer. The black-ops agency’s current costs and whether they belong in recurring policing remain undefined.
+- [ ] `common/scripted_effects/IC_Econ_2024.txt:611` (always-false) calc_space_expenditure is gated on a country flag that is never set, so space expenditure/space_budget never accrue. **Deferred:** The retired Space_Program_Active flag has no producer. The current space special projects provide no existing budget eligibility trigger, so making this cost active requires an explicit spending rule.
 
 ## common/scripted_effects/IC_Economic_Scripted_Effects.txt
 
