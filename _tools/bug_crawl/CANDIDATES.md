@@ -3458,7 +3458,7 @@
 
 ## events/Lebanon_1950s_Events.txt
 
-- [ ] `events/Lebanon_1950s_Events.txt:138` (copy-paste) Lebanon_Elect.2 option b (Edde wins) creates Fouad Chehab as country leader, copied from option a.  
+- [x] `events/Lebanon_1950s_Events.txt:138` (copy-paste) Lebanon_Elect.2 option b (Edde wins) creates Fouad Chehab as country leader, copied from option a. **Fixed:** Create Raymond Eddé with his existing portrait as the social liberal leader when his 1958 option wins.  
   Fix: `Replace it with the Raymond Edde leader, or remove it.`
 
 ## events/Lebanon_Crisis.txt
