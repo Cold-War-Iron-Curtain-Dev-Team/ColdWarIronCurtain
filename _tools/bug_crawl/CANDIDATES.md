@@ -2450,7 +2450,7 @@
 
 ## common/scripted_effects/COMECON_Effects.txt
 
-- [ ] `common/scripted_effects/COMECON_Effects.txt:1209` (other) AI-resolved exit request removes the member from SOV.COMECON_MEMBERSHIP while COMECON_monthly_tick is still iterating that array.  
+- [x] `common/scripted_effects/COMECON_Effects.txt:1209` (other) AI-resolved exit request removes the member from SOV.COMECON_MEMBERSHIP while COMECON_monthly_tick is still iterating that array. **Fixed:** Queued granted exits while the monthly membership loop is active. Manual approvals drain the queue after the event resolves.  
   Fix: `In COMECON_grant_request replace `COMECON_member_leave = yes` with `COMECON_queue_leave = yes` (COMECON_process_leave_queue already runs at the end of COMECON_monthly_tick; for the human COMECON.510 path ensure the queue is processed or keep a direct leave there).`
 
 ## common/scripted_effects/CWIC_Demography_State_Display_Effects.txt
