@@ -1225,7 +1225,7 @@
 
 ## common/national_focus/GDR_1957_Neumann.txt
 
-- [ ] `common/national_focus/GDR_1957_Neumann.txt:33` (other) GDR_Re_Appoint_Hoenecker_to_FDJ_Leadership has no prerequisite, so it can be taken at the start, unlike its mutually exclusive sibling.  
+- [x] `common/national_focus/GDR_1957_Neumann.txt:33` (other) GDR_Re_Appoint_Hoenecker_to_FDJ_Leadership has no prerequisite, so it can be taken at the start, unlike its mutually exclusive sibling. **Fixed:** The Honecker reappointment branch now follows Undoing the Damage, like its exclusive sibling.  
   Fix: `add prerequisite = { focus = GDR_Undoing_the_Damage }`
 
 ## common/national_focus/GDR_1960s.txt
