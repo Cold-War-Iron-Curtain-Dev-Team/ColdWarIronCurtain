@@ -1557,9 +1557,9 @@
 
 ## common/national_focus/MZB_60s.txt
 
-- [ ] `common/national_focus/MZB_60s.txt:481` (copy-paste) MZB_Acknowledge_Scandinavian_Aid gives mutual opinion with SOV instead of the Scandinavian countries.  
+- [x] `common/national_focus/MZB_60s.txt:481` (copy-paste) MZB_Acknowledge_Scandinavian_Aid gives mutual opinion with SOV instead of the Scandinavian countries. **Fixed:** Applies the reciprocal opinion rewards between Mozambique and SWE.  
   Fix: `Use SWE (and/or NOR/DEN) instead of SOV, matching MZB_Appeal_For_Diplomatic_Condemnations which uses SWE.`
-- [ ] `common/national_focus/MZB_60s.txt:830` (other) MZB_Attack_Infrastructure only damages infrastructure in states MZB fully controls, so the sabotage hits FRELIMO's own territory rather than Portuguese-held states.  
+- [x] `common/national_focus/MZB_60s.txt:830` (other) MZB_Attack_Infrastructure only damages infrastructure in states MZB fully controls, so the sabotage hits FRELIMO's own territory rather than Portuguese-held states. **Fixed:** Restricts the sabotage targets to Portuguese-controlled states.  
   Fix: `Invert each limit to NOT = { 5xx = { is_fully_controlled_by = MZB } } (or check is_controlled_by = POR).`
 
 ## common/national_focus/NBO_50s.txt
