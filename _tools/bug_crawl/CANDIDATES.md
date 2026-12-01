@@ -11,7 +11,7 @@
 
 ## common/ai_strategy/Africa.txt
 
-- [ ] `common/ai_strategy/Africa.txt:34` (copy-paste) SOV_Support_DOC sends lend-lease to COG (the enemy) instead of DOC.  
+- [x] `common/ai_strategy/Africa.txt:34` (copy-paste) SOV_Support_DOC sends lend-lease to COG (the enemy) instead of DOC. **Fixed:** Send the Soviet Congo Crisis lend-lease to DOC, the intended beneficiary.  
   Fix: `id = DOC`
 
 ## common/ai_strategy/CWIC_building_strategies.txt
