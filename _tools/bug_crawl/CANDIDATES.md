@@ -1713,9 +1713,9 @@
 
 ## common/national_focus/QAT_1950s.txt
 
-- [ ] `common/national_focus/QAT_1950s.txt:437` (copy-paste) QAT_Publically_Back_Nasser changes Bahrain-Egypt opinions instead of Qatar's (copied from the BHR tree).  
+- [x] `common/national_focus/QAT_1950s.txt:437` (copy-paste) QAT_Publically_Back_Nasser changes Bahrain-Egypt opinions instead of Qatar's (copied from the BHR tree). **Fixed:** Applies the diplomatic change between Qatar and Egypt.  
   Fix: `Replace BHR with QAT in both blocks (lines 437 and 445).`
-- [ ] `common/national_focus/QAT_1950s.txt:466` (copy-paste) QAT_Condemn_The_Treaty lowers Bahrain-Britain opinions instead of Qatar's.  
+- [x] `common/national_focus/QAT_1950s.txt:466` (copy-paste) QAT_Condemn_The_Treaty lowers Bahrain-Britain opinions instead of Qatar's. **Fixed:** Applies the diplomatic change between Qatar and Britain.  
   Fix: `Replace BHR with QAT in both blocks (lines 466 and 474).`
 
 ## common/national_focus/ROC_50s.txt
