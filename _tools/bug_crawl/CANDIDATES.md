@@ -3910,13 +3910,13 @@
 
 ## events/_Generic.txt
 
-- [ ] `events/_Generic.txt:33` (always-true) alaskawaii.1 option c is always shown, including to USA and SOV, because a country cannot be both tags at once.  
+- [x] `events/_Generic.txt:33` (always-true) alaskawaii.1 option c is always shown, including to USA and SOV, because a country cannot be both tags at once. **Fixed:** Restrict the general reaction to countries other than the United States and Soviet Union.  
   Fix: `NOT = { OR = { tag = USA tag = SOV } }`
-- [ ] `events/_Generic.txt:934` (other) generic.5 (and generic.30 at line 1646) adds cores on ROOT's owned states after FROM has already annexed ROOT, so no state gets a core.  
+- [x] `events/_Generic.txt:934` (other) generic.5 (and generic.30 at line 1646) adds cores on ROOT's owned states after FROM has already annexed ROOT, so no state gets a core. **Fixed:** Apply cores and refresh the core-dependent raid cache while the joining country still owns the states in both annexation events.  
   Fix: `Run the ROOT every_owned_state add_core_of block before the FROM annex_country block (same in generic.30).`
-- [ ] `events/_Generic.txt:1314` (copy-paste) generic.14: the first communism stability penalty is missing the NOT has_government = communism check that every sibling block has, so communist countries are penalised too.  
+- [x] `events/_Generic.txt:1314` (copy-paste) generic.14: the first communism stability penalty is missing the NOT has_government = communism check that every sibling block has, so communist countries are penalised too. **Fixed:** Exclude communist governments from the first communism-related attaché penalty, as the stronger responses already do.  
   Fix: `Add NOT = { has_government = communism } after line 1314.`
-- [ ] `events/_Generic.txt:1533` (scope) generic.19 'No' option sends the 'country said no' notification (generic.21) to ROOT, the country that refused, instead of the requester.  
+- [x] `events/_Generic.txt:1533` (scope) generic.19 'No' option sends the 'country said no' notification (generic.21) to ROOT, the country that refused, instead of the requester. **Fixed:** Deliver the refusal notification to the country that sent the original request.  
   Fix: `FROM = { country_event = { id = generic.21 hours = 6 } }`
 
 ## events/_NATO.txt
