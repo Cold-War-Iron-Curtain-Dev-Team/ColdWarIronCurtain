@@ -2041,7 +2041,7 @@
 
 ## common/national_focus/USA_Carey_First_Term_1988.txt
 
-- [ ] `common/national_focus/USA_Carey_First_Term_1988.txt:249` (copy-paste) Congressional Spending Review and Accountability Act focus sets the High Performance Computing bill flag, duplicating its own prerequisite focus.
+- [ ] `common/national_focus/USA_Carey_First_Term_1988.txt:249` (copy-paste) Congressional Spending Review and Accountability Act focus sets the High Performance Computing bill flag, duplicating its own prerequisite focus. **Deferred:** The focus copies the computing bill and no spending-review bill or intended effect is defined.
 
 ## common/national_focus/USA_Clinton_1984_First_Term.txt
 
