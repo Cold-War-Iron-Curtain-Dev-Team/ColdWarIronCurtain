@@ -2533,14 +2533,14 @@
 
 ## common/scripted_effects/IC_Industrial_Pulse.txt
 
-- [ ] `common/scripted_effects/IC_Industrial_Pulse.txt:169` (always-false) Puppet/discrepancy food block requires food_negative_in_capital to be absent, but lines 135-142 always add it just before.
-- [ ] `common/scripted_effects/IC_Industrial_Pulse.txt:199` (typo) food_deficit is a temp variable but is negated with multiply_variable, so food_penalty stays negative and famine/shortage flags are never set.  
+- [x] `common/scripted_effects/IC_Industrial_Pulse.txt:169` (always-false) Puppet/discrepancy food block requires food_negative_in_capital to be absent, but lines 135-142 always add it just before. **Fixed:** Removed an unreachable food-accounting branch that would double count the delivered resource balance while leaving the authoritative stockpile figure in place.
+- [x] `common/scripted_effects/IC_Industrial_Pulse.txt:199` (typo) food_deficit is a temp variable but is negated with multiply_variable, so food_penalty stays negative and famine/shortage flags are never set. **Fixed:** Negated food deficit in temporary scope so shortage severity uses a positive value.  
   Fix: `multiply_temp_variable = { food_deficit = -1 }`
-- [ ] `common/scripted_effects/IC_Industrial_Pulse.txt:298` (always-false) Biome check uses state flag 'tundra', which is never set (biome flags use 'cold', as in IC_Econ_2024.txt:770).  
+- [x] `common/scripted_effects/IC_Industrial_Pulse.txt:298` (always-false) Biome check uses state flag 'tundra', which is never set (biome flags use 'cold', as in IC_Econ_2024.txt:770). **Fixed:** Matched the tundra farm adjustment to the existing cold biome flag.  
   Fix: `has_state_flag = cold`
-- [ ] `common/scripted_effects/IC_Industrial_Pulse.txt:300` (always-false) Biome check uses state flag 'arid_mountains', which is never set (biome flags use 'mountainshot', as in IC_Econ_2024.txt:768); it is also after the 'mountains' branch.  
+- [x] `common/scripted_effects/IC_Industrial_Pulse.txt:300` (always-false) Biome check uses state flag 'arid_mountains', which is never set (biome flags use 'mountainshot', as in IC_Econ_2024.txt:768); it is also after the 'mountains' branch. **Fixed:** Checked the actual hot-mountain biome flag ahead of generic mountains so its food modifier applies.  
   Fix: `has_state_flag = mountainshot`
-- [ ] `common/scripted_effects/IC_Industrial_Pulse.txt:377` (scope) Colonial/rentier farm penalty reads country variable economic_x_axis from state scope (inside every_owned_state), so it never applies.  
+- [x] `common/scripted_effects/IC_Industrial_Pulse.txt:377` (scope) Colonial/rentier farm penalty reads country variable economic_x_axis from state scope (inside every_owned_state), so it never applies. **Fixed:** Read the owning country’s colonial or rentier economic axis while updating its state farm output.  
   Fix: `check_variable = { PREV.economic_x_axis = 26 } / { PREV.economic_x_axis = 24 }`
 
 ## common/scripted_effects/IC_Inflation_Effect.txt
