@@ -1183,9 +1183,9 @@
 
 ## common/national_focus/FRA_SOV_50s.txt
 
-- [ ] `common/national_focus/FRA_SOV_50s.txt:3305` (scope) Empower_the_PCA scopes into ALG (set_politics, on_independence_run, resource.1250) before ALG is released by the follow-up focus, so the effects hit a non-existent tag.  
+- [x] `common/national_focus/FRA_SOV_50s.txt:3305` (scope) Empower_the_PCA scopes into ALG (set_politics, on_independence_run, resource.1250) before ALG is released by the follow-up focus, so the effects hit a non-existent tag. **Fixed:** Apply the Algerian political transition after Algeria is released, rather than in the predecessor focus.  
   Fix: `Move the ALG politics/popularity block to after release = ALG in FRA_SOV_50s_Organize_a_Friendly_Independend_Algerian_Government and drop on_independence_run/resource.1250 here`
-- [ ] `common/national_focus/FRA_SOV_50s.txt:3342` (scope) Organize_a_Friendly_Independend_Algerian_Government runs on_independence_run and resource.1250 on FRA instead of the released ALG.  
+- [x] `common/national_focus/FRA_SOV_50s.txt:3342` (scope) Organize_a_Friendly_Independend_Algerian_Government runs on_independence_run and resource.1250 on FRA instead of the released ALG. **Fixed:** Run the independence and resource initialization once in the released Algerian country scope.  
   Fix: `Wrap lines 3342-3343 in ALG = { ... }`
 
 ## common/national_focus/GDR_1953_Dahlem.txt
