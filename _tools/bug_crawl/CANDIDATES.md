@@ -2970,9 +2970,9 @@
 
 ## common/scripted_guis/ROC_50s_Warlord_scripted_gui.txt
 
-- [ ] `common/scripted_guis/ROC_50s_Warlord_scripted_gui.txt:2107` (copy-paste) Xibei (Ma clique) integration clears XIK_PRESENT on state 1928 instead of QMC_PRESENT.  
+- [x] `common/scripted_guis/ROC_50s_Warlord_scripted_gui.txt:2107` (copy-paste) Xibei (Ma clique) integration clears XIK_PRESENT on state 1928 instead of QMC_PRESENT. **Fixed:** Clear Ma clique presence in state 1928, consistent with the other integrated Ma clique states.  
   Fix: `Change line 2107 to clr_state_flag = QMC_PRESENT`
-- [ ] `common/scripted_guis/ROC_50s_Warlord_scripted_gui.txt:3760` (other) NOT = { A B } is NAND, so the 'soviet' Inner Mongolia status/alignment text still shows when only one MEN focus is done, overlapping the mongolian/chinese variants.  
+- [x] `common/scripted_guis/ROC_50s_Warlord_scripted_gui.txt:3760` (other) NOT = { A B } is NAND, so the 'soviet' Inner Mongolia status/alignment text still shows when only one MEN focus is done, overlapping the mongolian/chinese variants. **Refuted:** A multi-entry NOT block in HOI4 negates each trigger, so either completed focus already suppresses the Soviet text.  
   Fix: `Replace with NOT = { OR = { has_completed_focus = MEN_50s_The_Path_to_Ulaanbaatar has_completed_focus = MEN_50s_Bow_to_the_CCP } } at 3760 and 3779`
 
 ## common/scripted_guis/Secret_Swf_Project.txt
