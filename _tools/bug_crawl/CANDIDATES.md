@@ -2166,9 +2166,9 @@
 
 ## common/national_focus/USA_Udall_1984_First_Term.txt
 
-- [ ] `common/national_focus/USA_Udall_1984_First_Term.txt:163` (copy-paste) The Bradley-Gephardt Tax Reform focus shows the Worker Displacement Relief Act tooltip.  
+- [x] `common/national_focus/USA_Udall_1984_First_Term.txt:163` (copy-paste) The Bradley-Gephardt Tax Reform focus shows the Worker Displacement Relief Act tooltip. **Fixed:** Show the tax reform bill’s own vote tooltip.  
   Fix: `custom_effect_tooltip = Bradley_Gephardt_Tax_Reform_Act_Vote_TT`
-- [ ] `common/national_focus/USA_Udall_1984_First_Term.txt:284` (copy-paste) Campaign_Reform_Act_of_1988 has the same reward as its prerequisite Fight_for_the_ERA (ERA news event plus ERA_Time_Extension_Act_Vote flag), so it does nothing new and fires ERA80s.2 a second time.
+- [x] `common/national_focus/USA_Udall_1984_First_Term.txt:284` (copy-paste) Campaign_Reform_Act_of_1988 has the same reward as its prerequisite Fight_for_the_ERA (ERA news event plus ERA_Time_Extension_Act_Vote flag), so it does nothing new and fires ERA80s.2 a second time. **Fixed:** Queue the existing Campaign Finance Reform Act and stop repeating the prior ERA announcement.
 
 ## common/national_focus/USA_Udall_1988_Second_Term.txt
 
