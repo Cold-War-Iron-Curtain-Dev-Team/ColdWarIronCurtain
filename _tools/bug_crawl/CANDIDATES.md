@@ -3215,7 +3215,7 @@
 
 ## events/Denmark.txt
 
-- [ ] `events/Denmark.txt:53` (other) den.2 (Hedtoft, a Social Democrat, re-elected in 1953) never changes the ruling party, so Liberal_Conservatism, set by den.1, stays in power until 1968.  
+- [x] `events/Denmark.txt:53` (other) den.2 (Hedtoft, a Social Democrat, re-elected in 1953) never changes the ruling party, so Liberal_Conservatism, set by den.1, stays in power until 1968. **Fixed:** Set Denmark’s government to Social Democratic when Hedtoft returns in 1953.  
   Fix: `In den.2's immediate add set_politics = { ruling_party = Social_Democratic elections_allowed = no }.`
 
 ## events/EU.txt
