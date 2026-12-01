@@ -20,6 +20,7 @@ run in the game unless that record says so.
 | Step | Expected |
 | --- | --- |
 | Start a new game on each bookmark in turn (1949, 1960, 1970, 1980) as the United States | Reaches the map paused. No hit in `error.log` for the words above |
+| After `development-branch` has been merged in (see "Merging `development-branch`" in the acceptance record), do the row above again on the merged head | The same. The merge was rehearsed with the test suites only; the merged game has never been loaded |
 | Open the decisions screen | The MKUltra category, where the bookmark has it open, shows its picture, text and status bars |
 
 ## 2. Case files (gate 4)
@@ -142,6 +143,15 @@ Three things changed on 30 November 2026 and want a look:
 | Run more than 25 operations with one squad, then open its history | The list holds the last 25; the page opens without a pause |
 | Hover the three controls of the mission-type list | Plain sentences, no bracketed names |
 
+Three ties from the MKUltra careers were wired on 1 December 2026 and have not been seen
+in the game. Each is checked by comparing the estimate the operation window shows:
+
+| Check | Expected |
+| --- | --- |
+| As the United States with Gottlieb's Technical Services spirit held, select an assassination-family operation; note the success estimate, then compare with a game where the spirit is not held (same squad, same target) | 2 points higher with the spirit (3 once he heads TSD), unless the squad's own bonuses already fill the pool of 30 |
+| As another country, select any operation against the United States while Helms holds one of his posts there | Detection estimate 3 points higher than against a United States without him |
+| As the United States, take the option of `cwic_mkultra.613` that issues the devices, then bring the Bay of Pigs project to its landing (token 116; the console helpers below) | The landing's success estimate is 5 points higher than without the option |
+
 ### Console helpers for the projects
 
 `events/CWIC_Espionage_debug_events.txt` (namespace `cwic_esp_debug`). They were
@@ -197,6 +207,7 @@ host and let the day come (see below).
 | United States | `event cwic_museum.50`, `.51`, `.52`, `.53` | The four computer exhibits of section 5 |
 | United States | `event cwic_museum.11` then `.111` | DOOM. Text fits its window; the news text reads as an agency report |
 | United States | `event cwic_museum.17` | Myst: its cue plays once |
+| United States | `event cwic_museum.13` | Fallout: the first two lines of the opening narration play once, about three seconds (added 1 December 2026, not yet heard in the game) |
 | United States | `event cwic_museum.60` then `.160` | The Amiga 1000 at Lincoln Center (new) |
 | Canada (`tag CAN`) | `event cwic_museum.14` | Baldur's Gate: its cue plays once |
 | Canada | `event cwic_museum.70`, `.71`, `.72`, `.73` | Matrox and ATI in the 1990s (new); each gives one research bonus |

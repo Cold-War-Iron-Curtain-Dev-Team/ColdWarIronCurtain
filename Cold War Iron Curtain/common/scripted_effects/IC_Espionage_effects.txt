@@ -33,8 +33,10 @@ launch_operation_effect = {
         set_variable = { slot_one_risk = selected_operation_index_risk }
         add_to_array = { current_operation_list = slot_one_mission_token }
         CWIC_espionage_snapshot_operation = yes
-        # currentMoney and the catalogue prices are both in billions; the launch
-        # gate has already confirmed the funds, so no deficit handling is needed.
+        # currentMoney is in billions. Catalogue prices are stored in millions and
+        # slot_one_money_cost was converted to billions by
+        # CWIC_espionage_calculate_selected_operation; the launch gate has already
+        # confirmed the funds, so no deficit handling is needed.
         subtract_from_variable = { currentMoney = slot_one_money_cost }
         CWIC_espionage_activate_slot_mission = yes
         CWIC_espionage_mark_gui_dirty = yes
@@ -2189,9 +2191,9 @@ CWIC_espionage_dispatch_operation_outcome = {
                 set_variable = {
                     paramilitary_slot_one_bulletion_choices = 0
                 }
-                set_variable = {
-                    Coup_Leader_Selection = 1
-                }
+                # Coup_Leader_Selection is left alone here: it is kept on the sponsor and read
+                # only for Italy (run_gladio_coup_script_effect), so setting it to 1 for another
+                # member silently turned an Italian choice of Borghese back into de Lorenzo.
             }
 
             #Actual Effects add to script GLADIO_MEMBER_POSITION_CURRENT GLADIO_MEMBER_POSITION_HISTORY
@@ -6397,8 +6399,9 @@ add_gladio_coup_extort_blackmail_operations = {
     add_to_array = { ROOT.local_possible_operations_target = THIS.id }
 }
 add_gladio_coup_launch_operations = {
-    # Hidden until the coup success effect (run_gladio_coup_script_effect) exists;
-    # token 3518 success is guarded with always = no, so it could only ever fail.
+    # Offered through CWIC_espionage_coup_ready_trigger, which is "always = yes" since the
+    # coup success effect (run_gladio_coup_script_effect) was built; the row itself still
+    # needs the target's preparation flag (scripted_triggers/IC_Espionage.txt).
     if = {
         limit = { CWIC_espionage_coup_ready_trigger = yes }
         add_to_array = { ROOT.local_possible_operations = 3518 }

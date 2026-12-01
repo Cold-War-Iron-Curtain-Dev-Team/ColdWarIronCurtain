@@ -1179,11 +1179,27 @@ CWIC_espionage_build_tibet_operations = {
     clear_array = local_possible_operations_target
     clear_array = local_possible_operations_id_token
     clear_array = local_possible_operations_personnel_target
+    # The target is whoever holds Lhasa (state 1549) against Tibet: the People's Republic,
+    # or its successor there. The fallback used to be Tibet itself, and the operations
+    # then cut Tibet's own stability, war support and roads. With Tibet holding Lhasa
+    # there is nobody to operate against and nothing is offered.
     set_temp_variable = { CWIC_esp_tibet_target = PRC.id }
+    set_temp_variable = { CWIC_esp_tibet_valid = 1 }
     if = {
-        limit = { PRC = { exists = no } TIB = { exists = yes } }
-        set_temp_variable = { CWIC_esp_tibet_target = TIB.id }
+        limit = { PRC = { exists = no } }
+        set_temp_variable = { CWIC_esp_tibet_valid = 0 }
+        random_country = {
+            limit = {
+                owns_state = 1549
+                NOT = { tag = TIB }
+                NOT = { tag = ROOT }
+            }
+            set_temp_variable = { CWIC_esp_tibet_target = THIS.id }
+            set_temp_variable = { CWIC_esp_tibet_valid = 1 }
+        }
     }
+    if = {
+    limit = { check_variable = { CWIC_esp_tibet_valid = 1 } }
     # 20000 Echoes in the Snow (Contact Insurgents)
     add_to_array = { local_possible_operations = 20000 }
     add_to_array = { local_possible_operations_id_token = 20000 }
@@ -1274,6 +1290,7 @@ CWIC_espionage_build_tibet_operations = {
     add_to_array = { local_possible_operations_repeatable_condition = 1 }
     add_to_array = { local_possible_operations_target = CWIC_esp_tibet_target }
     add_to_array = { local_possible_operations_personnel_target = 1 }
+    }   # a target exists
 }
 
 CWIC_espionage_tibet_success = {

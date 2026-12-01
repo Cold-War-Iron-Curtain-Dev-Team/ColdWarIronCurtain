@@ -312,31 +312,27 @@ compares).
   header documents that exception.
 - **Option keys named like descriptions.** `cwic_mkultra.320.d_opt` is the fourth option of
   `.320` (`USA_MKUltra_events.txt:338`); `.320.d` is its description.
-- **Wrong flag name.** `GetUSA_MKUltraRecordsStatus` reads `USA_mkultra_remote_viewing_archived`
-  (`USA_MKUltra_scripted_localisation.txt:147`), which nothing sets; the archive flag is
-  `USA_mkultra_rv_archived`. An archived remote-viewing file does not count in that line.
-- **Flags read but never set.** `USA_mkultra_mknaomi_cancelled` and `_mkoften_cancelled`
-  (`USA_MKUltra_mknaomi_effects.txt:1090, 1118`, migration branches;
-  `USA_mkultra_cancel_mknaomi` sets state 9 without the flag) and
-  `USA_mkultra_countermeasure_lessons_consumed` (`USA_MKUltra_gui_scripted_localisation.txt:2363`,
-  alongside `_earned`, which is set at the same time, so the stamp still shows).
+- **Flags read but set by nothing in the current script.** `USA_mkultra_mknaomi_cancelled` and
+  `_mkoften_cancelled` (`USA_MKUltra_mknaomi_effects.txt`, `USA_mkultra_migrate_mknaomi_archives`)
+  are read on purpose: versions before the schema change set them, and the migration turns them
+  into state 9 for saves made then. `USA_mkultra_countermeasure_lessons_consumed`
+  (`USA_MKUltra_gui_scripted_localisation.txt`) is read alongside `_earned`, which is set at the
+  same time, so the stamp still shows.
 - **State-marker flags nothing reads.** 43 flags are set and never read, for example
   `USA_mkultra_gui_initialized`, `_phase_2_migrated`, `_invoices_survived`, the `_owner_*`
   and `_unlocked` flags of cards 6-8, the reckoning and careers outcome flags (`_helms_backed`,
   `_order_verbal`, ...) and `cwic_tripartite_<N>_resolved`. Harmless; do not build on them
   without adding a reader.
-- **Dead outputs.** `CWIC_esp_people_tss` and `CWIC_esp_people_ci`
-  (`USA_MKUltra_careers_effects.txt:121-133`) are described as inputs for espionage formulas;
-  no espionage file reads them.
-- **Missing allied events.** 710, 712, 714 and `cwic_tripartite.1`/`.2` are absent; the comment
-  says their text waits on the Cooper opinion. `CWIC_tripartite_events.txt:6` and the allied,
-  careers and litigation event files (line 6 each) point to
-  `CWIC Backup/documentation/MKUltra_Sources.md`, which does not exist; the index is now
-  `Bibliography.md` (untracked when this was written).
-- **Comment drift.** The careers header says events "610-645 and 660-695"; the events are
-  611-643 and 660-673. `cwic_mkultra.3660` is a hidden relay that holds `.366` until after
-  1975.9.17.
+- **Career ties into espionage: wired on 1 December 2026, not yet seen in game.** The three
+  ties the careers design approved are now read by the espionage formulas:
+  `CWIC_esp_people_tss` (0.02 with Gottlieb at TSS, 0.03 at TSD) is added to the success pool of
+  assassination-family operations (`CWIC_Espionage_lifecycle_effects.txt`, mission type 7);
+  `CWIC_esp_people_ci` (0.03 while Helms holds a post) is added to the counter-intelligence
+  penalty of anyone operating against the United States
+  (`CWIC_espionage_update_counter_intelligence`); and `USA_mkultra_castro_devices_issued` adds
+  5% to the Bay of Pigs landing (token 116).
+- **Missing allied events.** 710, 712, 714 and `cwic_tripartite.1`/`.2` are absent: their text
+  waits on the Cooper opinion (1986), which could not be opened and has to be supplied by hand.
+  Until then `USA_mkultra_tripartite_catch_up` records what happened historically.
 - **Not established.** Whether the case files and header render as intended on the current
   head; that needs a game run.
-</content>
-</invoke>

@@ -464,6 +464,20 @@ class MuseumVerificationTests(unittest.TestCase):
             sfxs = [v.strip('"') for k, _op, v in walk_nodes(body) if k == 'scoped_sound_effect']
             self.assertIn(cue, sfxs, f'{eid} does not play {cue}')
 
+        # Fallout (13, no world report): a spoken cue of a few seconds, in the same format.
+        self.assertIn('cwic_fallout_intro_cue', sound_effects, 'cwic_fallout_intro_cue is not defined in a sound asset')
+        for ref in sound_effects['cwic_fallout_intro_cue']:
+            self.assertIn(ref, raw_sounds, f'Missing sound definition for {ref}')
+            wav_path = MOD / 'sound' / raw_sounds[ref]
+            self.assertTrue(wav_path.is_file(), f'Missing WAV: {wav_path}')
+            with wave.open(str(wav_path), 'rb') as wf:
+                self.assertEqual((wf.getnchannels(), wf.getsampwidth(), wf.getframerate()), (2, 2, 44100),
+                                 f'{wav_path.name} must be 44.1 kHz 16-bit stereo PCM')
+                dur = wf.getnframes() / wf.getframerate()
+                self.assertTrue(2.0 <= dur <= 6.0, f'Unexpected cue duration for {wav_path.name}: {dur:.2f}s')
+        fallout_sfx = [v.strip('"') for k, _op, v in walk_nodes(self.news_events['cwic_museum.13']) if k == 'scoped_sound_effect']
+        self.assertEqual(fallout_sfx, ['cwic_fallout_intro_cue'], 'cwic_museum.13 must play its cue once')
+
         # Every referenced sound effect and song in Museum events must be registered
         for eid, body in list(self.country_events.items()) + list(self.news_events.items()):
             for key, _op, val in walk_nodes(body):

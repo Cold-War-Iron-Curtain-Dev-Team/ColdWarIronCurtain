@@ -285,5 +285,3 @@ rebuilds `CWIC Backup/documentation/Bibliography.md`; add `--check` to compare o
 - **Startup order.** The 1980 member seed depends on the Soviet global seed having run in an
   earlier `on_startup` file (see How it starts); not verified in game.
 - **Not established.** Whether the Directorate folder renders correctly on the current head.
-</content>
-</invoke>

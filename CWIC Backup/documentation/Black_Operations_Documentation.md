@@ -304,8 +304,14 @@ All four passed on the tree of 2026-11-30.
   `IC_Gladio` also ship other languages.
 - yml: UTF-8 with BOM and CRLF (all seven English files are). Script, GUI and gfx files carry no
   BOM.
-- ASCII text: the mod's fonts lack en and em dashes (see gaps for the lines that still have
-  them).
+- ASCII text: the mod's fonts lack en and em dashes, and many lack curly quotes and accented
+  letters. The espionage text files hold none of them as of 1 December 2026.
+- Inputs from outside the system: the operation calculation reads three things the MKUltra
+  careers layer keeps for the United States, and nothing else from MKUltra.
+  `CWIC_esp_people_tss` joins the success pool of mission type 7, `CWIC_esp_people_ci` joins
+  the counter-intelligence penalty of whoever targets the country that holds it, and the
+  flag `USA_mkultra_castro_devices_issued` adds 5% to token 116. All are absent in a game
+  without MKUltra, where the calculation is unchanged.
 - Money: `currentMoney` is in billions; catalogue prices are written in millions and converted
   in the calculation. Pay at launch with `subtract_from_variable`; `check_merge.py`'s
   interpreter rejects constructs it does not know.
@@ -335,10 +341,15 @@ All four passed on the tree of 2026-11-30.
 - **dirty.** 2 of 29 scripted GUIs declare `dirty`; the others redraw without a refresh
   variable.
 - **Black-market boost never applies.** `CWIC_esp_black_market_boost` is read
-  (`CWIC_Espionage_lifecycle_effects.txt:425`, -10% cost) but set nowhere.
-  `_tools/intelligence/MERGE_ACCEPTANCE.md` lists the boost as wired.
+  (`CWIC_Espionage_lifecycle_effects.txt`, -10% cost in
+  `CWIC_espionage_calculate_selected_operation`) but set nowhere. The squad stat that looks
+  meant for it, `squad_combined_black_market_access_bonus`, is reset and summed but never
+  used; it is one of 18 squad stats the operation calculation resets and does not read
+  (among them `_operation_cp_cost_reduction`, `_squad_upkeep_cost_reduction`,
+  `_urban_escape_chance`, `_agent_pool_size_bonus`). Which of them should count, and for how
+  much, is a balance decision for the espionage author.
 - **Token count.** The builders and the supported-token trigger hold 52 project tokens (Cuba
-  17, Ukraine 7, Baltics 7, Tibet 10, Valuable 11); `MERGE_ACCEPTANCE.md` says 50.
+  17, Ukraine 7, Baltics 7, Tibet 10, Valuable 11).
 - **Flags read but never set.** `Second_Iraqi_Kurdish_War`, `Third_Iraqi_Kurdish_War`,
   `Kurdish_Insurgency_Generic` (`IC_Espionage_effects.txt:5523-5539`), `USA_vietnam_war`,
   `second_indochina_war`, `third_indochina_war` (`:5647-5649`) are set nowhere in the mod, so
@@ -356,16 +367,63 @@ All four passed on the tree of 2026-11-30.
   directly).
 - **Unused GUI file.** `interface/_espionage_portraits.gui` defines `espionage_test_container`
   and `espionage_test_entry_container`; no scripted GUI names them.
-- **Dashes and other glyphs in shown text.** En or em dashes at
-  `CWIC_Espionage_Rework_l_english.yml` lines 388, 448, 497, 499,
-  `CWIC_Espionage_projects_l_english.yml:106` and `lar_operations_l_english.yml:311-312`.
-  Accented letters and a curly apostrophe appear in 16 more Rework lines and 5 projects lines;
-  whether the fonts have those glyphs was not established.
-- **Stale comment.** `IC_Espionage_effects.txt:37-38` says catalogue prices are in billions;
-  they are stored in millions and converted in the calculation
-  (`CWIC_Espionage_lifecycle_effects.txt:419-432`).
 - **Placeholder trigger.** `CWIC_espionage_coup_ready_trigger` is `always = yes`.
+- **A queued bulletin can name the wrong country or state.** 114 bulletin texts name the
+  target through `slot_one_target` or `slot_one_personnel_target`
+  (`lar_operations_l_english.yml`, `CWIC_Espionage_projects_l_english.yml`), but the bulletin
+  queue saves and restores only `history_target` and `history_personnel_target`
+  (`CWIC_Espionage_completion_effects.txt`). When a bulletin waits behind another and a new
+  operation is launched in slot one, the waiting bulletin shows the new operation's target.
+  The cure is to make the closing texts read `history_*`; the in-progress texts of the same
+  operations must keep `slot_one_*`, so it is a line-by-line job and was not done.
+- **Operation Valuable, token 20061: a branch that cannot run.** The success effect sets
+  the new government and then tests `has_government = communism`, which is never true by
+  then, so the -20% stability branch is dead and a communist civil war (0.45) always starts.
+  Which of the two was meant is a design question.
 - **Not established.** Rendering of the panes and bulletins on the current head; that needs a
-  game run.
-</content>
-</invoke>
+  game run. Also not established, and only a game shows them: whether the Tibet resistance
+  effects find any state with resistance (the People's Republic holds its own cores on most
+  of Kham and Amdo); whether the Baltic and UIA raid rows resolve their state (the builders
+  store `THIS.id` where the generic builders store `THIS`); whether the Forest Brothers'
+  resistance stops after pacification (`cancel_resistance` is not called).
+
+## Audit against the approved design (1 December 2026)
+
+The four projects another author built were read against the tables approved in November
+(Stage 8 and section B3 of that plan). Nothing can get stuck: every offered token is
+supported and dispatched, every finale closes its project, the 20056/20057 choice holds and
+the espionage rule gates all four.
+
+**Defects fixed that day**
+
+- The coup leader chosen for Italy was overwritten with de Lorenzo whenever a later
+  "Determining a Coup Leader" succeeded against another member.
+- Operations run at home (Forest Brothers, UIA) have the sponsor as target: the sponsor's
+  own agency no longer counts as the opposing counter-intelligence, and a detected
+  operation no longer gives the sponsor an opinion modifier or an alert against itself.
+- With no People's Republic, the Tibet project targeted Tibet itself. It now targets
+  whoever holds Lhasa against Tibet, and offers nothing when Tibet holds it.
+- A finished project row kept its in-progress mark until the panel was reopened.
+- Rows that stayed launchable after a finale (Tibet 20006-20008, Valuable 20052, 20058,
+  20059) and the two Gladio rows labelled one-time (3514, 3515) are gated.
+- Bulletin text: the 351 failure title showed a raw sprite name; two failure texts read
+  "PLACEHOLDER IGNORE" (353, 3514); two described another operation (351, 357); the 3515
+  text promised a list of leaders that only Italy has; the 20007 reward promised an exile
+  government that nothing creates.
+
+**Built differently from the approved tables (left for the espionage author)**
+
+| Project | Approved | Built |
+| --- | --- | --- |
+| Gladio coup (3518) | Own roll (0.10 + infiltration/200 + stay-behind/400 + bonuses, cap 0.85), a narrow success that starts a civil war, ready only with a leader chosen, infiltration 50, stay-behind 40 and peace | The generic risk table plus bonuses, clamp 0.95; no narrow success; ready with the preparation flag alone |
+| Gladio coup, result | New leader created, news for every target, -50 political power and "plot exposed" news on failure | No leader is created; news for Italy only; on failure -50 political power, target stability -5%, opinion -40, and it can be tried again at once |
+| Gladio 3515 | Two or more candidates for every member (de Lorenzo or Borghese, Gursel, a generic general or strongman) | A choice for Italy only |
+| Gladio 3510/3511 | A popularity table per country | The same four changes for every member |
+| Forest Brothers (510-516) | Raid Bunkers, Operation Jungle, Destroyer Battalions, Amnesty, Zemaitis (1951), Ramanauskas (1954), Deportation Wave; a 1949-1956 window; ends when both leaders are taken or every state is under 10 | Seven different operations (Zemaitis, per-state MGB raids, the Priboi deportation, a radio game, Lithuanian cells, Latvian and Estonian cells, emigre couriers); no dates; ends when 510, 514 and 515 are done; the Soviet AI does not use it |
+| Tibet (20000-20009) | 1957-1969 while the People's Republic holds a Tibetan core; resistance and trainee meters; the Dalai Lama's escape only to 1959 and worth +0.15 on the finale; a monarchist civil war as the finale | Offered from the start of the game with no dates; flags instead of meters; no finale bonus; the finale raises resistance and damages roads, with no civil war |
+| Operation Valuable (20050-20061) | 1949-1954 while Albania is communist; a single chain; resistance and three faction meters; failure locks and the Philby penalty; a nationalist civil war whose rebels get the anti-communist focus tree | Offered from the start with no checks; several steps optional (20052, 20058-20060); popularity changes instead of meters; no failure effects on the early steps; Albania itself changes government and the communists rise (0.45) |
+
+Not built at all: the dedicated coup roll and its leaders; Operation Jungle, the Destroyer
+Battalions, the Amnesty and Ramanauskas; the Tibet and Albania meters and both civil-war
+finales; the soft date windows of all three content projects; the Indochina project
+(dropped, see above).

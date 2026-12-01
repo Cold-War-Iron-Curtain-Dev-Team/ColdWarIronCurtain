@@ -246,7 +246,11 @@ CWIC_espionage_after_action = {
 				add_political_power = -10
 				subtract_from_variable = { network_strength^history_target = 0.05 }
 				var:history_target = {
-					set_country_flag = { flag = CWIC_esp_ci_alert_@ROOT value = 1 days = 180 }
+					# not for an operation run at home (Forest Brothers, UIA): no alert against oneself
+					if = {
+						limit = { NOT = { tag = ROOT } }
+						set_country_flag = { flag = CWIC_esp_ci_alert_@ROOT value = 1 days = 180 }
+					}
 				}
 			}
 			else = {
@@ -279,7 +283,9 @@ CWIC_espionage_update_counter_intelligence = {
 	set_variable = { Black_Ops_Maintenance_Monthly = num_espionage_paramilitary_squads }
 	multiply_variable = { Black_Ops_Maintenance_Monthly = 2 }
 	if = {
-		limit = { var:selected_operation_index_target = { exists = yes } }
+		# An operation run at home (Forest Brothers, UIA) has the sponsor as its target; its own
+		# service is not the opposing counter-intelligence, so there is no penalty then.
+		limit = { var:selected_operation_index_target = { exists = yes NOT = { tag = ROOT } } }
 		var:selected_operation_index_target = {
 			if = { limit = { agency_upgrade_number > 16 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.25 } }
 			else_if = { limit = { agency_upgrade_number > 15 } set_variable = { ROOT.CWIC_espionage_ci_penalty = 0.24 } }
@@ -306,6 +312,12 @@ CWIC_espionage_update_counter_intelligence = {
 			if = {
 				limit = { has_country_flag = CWIC_esp_ci_embed_@ROOT }
 				subtract_from_variable = { ROOT.CWIC_espionage_ci_penalty = 0.10 }
+			}
+			# MKUltra careers: while Helms holds one of his posts the target's own service is
+			# harder to work against (0.03, kept by USA_mkultra_careers_maintain; 0 elsewhere).
+			if = {
+				limit = { check_variable = { CWIC_esp_people_ci > 0 } }
+				add_to_variable = { ROOT.CWIC_espionage_ci_penalty = CWIC_esp_people_ci }
 			}
 		}
 	}

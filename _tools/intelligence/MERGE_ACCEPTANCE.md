@@ -58,7 +58,7 @@ before merging `mkultra-dev` into `development-branch`.**
     odds bonuses, ROOT-scope array clamping, `353` stay-behind activation, `3515/3516`
     non-softlock fixes, and activated Coup `3518` (`run_gladio_coup_script_effect` for
     ITA Piano Solo / Golpe Borghese + generic European pro-Western coups).
-- **Black Ops Campaigns — Stage 9a & Stage 9b (50 project tokens):**
+- **Black Ops Campaigns — Stage 9a & Stage 9b (52 project tokens):**
   - Stage 9a polish (`1` Bay of Pigs `100–116`, `500` UIA `500–506`): concurrent-launch
     guards, BoP recount/aircraft fixes, Phase 1–3 titles/pictures, and campaign-completion
     removal from `black_ops_project_list`.
@@ -173,11 +173,14 @@ Design: `CWIC Museum Design.docx` (the author's document; not in the repository)
   Defeat at retail (sources found give 6 May 2003; the design document gives 8 May),
   Planescape: Torment (an Interplay release of 10 December 1999 is cited against the
   12th) and Myst (one newspaper is cited for 30 September 1993 against the 24th).
-- **Audio:** eight event cues (`sound/cwic_museum_sounds.asset`, `cwic_startup_sounds.asset`,
+- **Audio:** nine event cues (`sound/cwic_museum_sounds.asset`, `cwic_startup_sounds.asset`,
   `cwic_windows_95.asset`) are 44.1 kHz 16-bit stereo PCM, and three radio tracks are Ogg
   Vorbis; every cue an exhibit plays is defined and has its file. The George Harrison
-  events are silent by design. The cues were measured in the game on December 1 (see
-  the native evidence below); the redistribution status of the recordings is not
+  events are silent by design. Eight cues were measured in the game on December 1 (see
+  the native evidence below). The ninth, `cwic_fallout_intro_cue` (the first two lines of
+  Fallout's opening narration, 3.3 s, supplied by the lead that evening and converted from
+  a 24 kHz mono MP3 with a fixed gain of 5.1 dB), plays on `cwic_museum.13` and has not
+  been heard in the game yet. The redistribution status of the recordings is not
   documented in the repository.
 - **Bibliography:** `CWIC Backup/documentation/Bibliography.md` is rebuilt from the
   `# Sources:` comments by `_tools/intelligence/sources_index.py`; the release test fails
@@ -193,6 +196,49 @@ Design: `CWIC Museum Design.docx` (the author's document; not in the repository)
   show photograph cards of the right shape (`interface/CWIC_news_pictures.gfx`); only
   their `picture =` lines changed.
 
+## Close-out of the MKUltra and espionage work (December 1, 2026, evening)
+
+Static work only; none of it has been run in the game.
+
+- **Career ties into espionage, as the careers design approved them.** The numbers the
+  MKUltra careers layer keeps were read by nothing. Now: `CWIC_esp_people_tss` (0.02 with
+  Gottlieb at TSS, 0.03 at TSD) joins the success pool of assassination-family operations
+  (mission type 7, inside the pool's clamp of 0.30); `CWIC_esp_people_ci` (0.03 while
+  Helms holds a post) is added to the counter-intelligence penalty of whoever operates
+  against the United States; `USA_mkultra_castro_devices_issued` adds 5% to the Bay of
+  Pigs landing (token 116). All three are 0 or absent for every other country.
+- **Shown text is ASCII.** Twelve curly apostrophes and seventeen accented letters in the
+  Tibet and Valuable phase texts are replaced (90 and 40 of the mod's 170 fonts lack
+  them); the en and em dashes listed earlier were already gone.
+- **Comments and documents brought in line with the code:** the money comment in
+  `IC_Espionage_effects.txt` (prices are in millions, converted at calculation), the
+  careers event range, the project token count (52), and the known-gaps lists of the
+  three system documents (entries the code had already fixed are removed; the read of
+  the old `_cancelled` flags is explained as the save migration it is).
+- **The four projects were audited against the approved design** (the Gladio coup, the
+  Forest Brothers, Tibet, Valuable). None can get stuck. Defects found and fixed: the
+  Italian coup leader being overwritten by a later leader selection elsewhere; operations
+  run at home (Forest Brothers, UIA) counting the sponsor's own service as the opposing
+  counter-intelligence and giving it an opinion modifier and an alert against itself;
+  the Tibet project targeting Tibet when the People's Republic is gone; a finished row
+  keeping its in-progress mark; eight rows that stayed launchable when they should not;
+  seven wrong bulletin texts, two of them reading "PLACEHOLDER IGNORE". Two defects are
+  recorded and not fixed (a queued bulletin can name the wrong target; a branch of the
+  Valuable finale cannot run), and the differences from the approved tables are listed
+  for the espionage author, all in `Black_Operations_Documentation.md`.
+- **Left as they are, on purpose:**
+  - *`dirty` on the espionage windows.* 26 of the 28 scripted GUIs redraw every tick. The
+    game's own documentation says a window with `dirty` is updated only when its variable
+    changes, so anything that changes outside a click (an operation's progress and
+    close-out, money, casualties) would stay stale until the next click unless every such
+    path bumps the variable. That cannot be proved without playing every window, and the
+    saving only matters while the window is open. Not done; revisit with a profile.
+  - *The black-market cost boost* and the other squad statistics the operation
+    calculation resets but never reads (see `Black_Operations_Documentation.md`): a
+    balance decision for the espionage author.
+  - *The allied events 710, 712, 714 and `cwic_tripartite.1`/`.2`:* their text waits on
+    the Cooper opinion (1986), which would not open and has to be supplied by hand.
+
 ## Source regression checks
 
 Run from the repository root:
@@ -207,7 +253,7 @@ git diff --check $(git merge-base origin/development-branch HEAD)
 
 The automated suites validate effect/trigger ASTs for MKNAOMI migration & 1970 EO
 guards, operation preview/launch/closeout/abort/reconcile/MIA FIFO queues, all 156
-mission-family/risk bounds, recruitment & Polish/fallback names, all 50 project tokens
+mission-family/risk bounds, recruitment & Polish/fallback names, all 52 project tokens
 across Bay of Pigs, UIA, Baltics, Tibet, and Valuable, Operation Gladio alignment and
 Coup `3518`, engine-documented command coverage, BOM/encoding/brace hygiene, PNG bit
 depth, sprite/texture integrity, and English localisation completeness. Since
@@ -448,4 +494,57 @@ in every run described here.
 The step-by-step script for these gates is
 `CWIC Backup/documentation/MKUltra_Playtest_Script.md`.
 
-The actual merge into `development-branch` is a separate action.
+## Merging `development-branch` (rehearsed December 1, 2026)
+
+`mkultra-dev` (`43cea60ba8` plus that evening's working tree) was merged with
+`origin/development-branch` at `ab5d534971` in a scratch copy, without touching the
+repository. The main branch is 794 commits ahead of the fork point and changed 6,915
+files; this branch changed 412; eleven files changed on both sides.
+
+- **Three files conflict:** `common/on_actions/on_startup_defines.txt`,
+  `localisation/english/IC_Gladio_l_english.yml` and
+  `localisation/english/lar_operations_l_english.yml`. The other eight merge by
+  themselves (`TIB_1950s.txt`, `USA_CIA_50s.txt`, `USA_CIA_Shared_60s.txt`,
+  `on_startup.txt`, `IC_scripted_effects.txt`, `Region_Triggers.txt`,
+  `history/countries/USA - United States.txt`, `operatives_l_english.yml`).
+- **The trap in the two text files.** The main branch's "loc rework" reordered them
+  without changing a key or a text. Git therefore sees each line this branch corrected as
+  deleted there and changed here, and keeps the main branch's moved copy with the old
+  text. Taking this branch's side of the hunks defines 110 keys twice; taking the main
+  branch's side loses 35 corrected texts, among them the three tooltips that call
+  functions defined nowhere.
+- **The resolution** is `_tools/intelligence/resolve_dev_merge.py`: the main branch's
+  layout, this branch's text for the keys it changed (34 and 1), its new keys appended
+  (9 and 2), its removed keys removed (5). In the startup file this branch only wrapped
+  the Gladio member list in the espionage rule, so its side of the one hunk is taken.
+  The tool checks its own result and writes nothing if a key would be lost or doubled.
+- **Result:** with that resolution, in the scratch copy, `check_merge.py` 16 of 16,
+  `check_projects.py` 12 of 12, `test_espionage_recruitment.py` 15 of 15,
+  `check_museum.py` 11 of 11, `check_release_hygiene.py` 16 of 16. One test needed a
+  correction first: four of the 812 paths removed as resurrected
+  (`ai_strategy_plans/WGR_strategy_plan.txt`, `characters/CAR.txt`, `HAS.txt`,
+  `MLD.txt`) now exist on the main branch in their own right, so the test no longer
+  counts a path the main branch has.
+- **Not covered by the rehearsal:** the game itself. The merged tree has not been loaded,
+  and 6,915 changed files on the other side can break a feature in ways no test here
+  looks for. Gate 1 has to be run again on the merged head.
+
+Procedure, from the repository root, with a clean working tree:
+
+```powershell
+git fetch origin
+git merge origin/development-branch            # stops on the three files
+python -I -B _tools/intelligence/resolve_dev_merge.py           # report
+python -I -B _tools/intelligence/resolve_dev_merge.py --write   # resolve
+git diff                                       # read what it did
+python "_tools/intelligence/check_merge.py"
+python -I "_tools/intelligence/check_projects.py"
+python "_tools/test_espionage_recruitment.py"
+python "_tools/intelligence/check_museum.py"
+python "_tools/intelligence/check_release_hygiene.py"
+git add -A; git commit
+```
+
+If the main branch has moved on since `ab5d534971` and a fourth file conflicts, the tool
+leaves it alone; resolve it by hand. The merge of `mkultra-dev` into
+`development-branch` after that is a separate action.

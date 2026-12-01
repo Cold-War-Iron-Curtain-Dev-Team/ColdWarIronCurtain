@@ -167,6 +167,13 @@ CWIC_espionage_calculate_selected_operation = {
         add_to_variable = { selected_operation_strength_bonus = squad_combined_leader_elimination_power }
         add_to_variable = { selected_operation_strength_bonus = squad_combined_decapitation_impact_modifier }
         add_to_variable = { selected_operation_speed_bonus = squad_combined_city_infiltration_speed }
+        # MKUltra careers: Technical Services under Gottlieb backs this family of work. The
+        # number (0.02, or 0.03 once he heads TSD) is kept by USA_mkultra_careers_maintain and is
+        # 0 for every other country; it sits inside the shared pool clamped below.
+        if = {
+            limit = { check_variable = { CWIC_esp_people_tss > 0 } }
+            add_to_variable = { selected_operation_success_bonus = CWIC_esp_people_tss }
+        }
     }
     if = {
         limit = { check_variable = { selected_operation_index_mission_type = 8 } }
@@ -405,6 +412,15 @@ CWIC_espionage_calculate_selected_operation = {
             }
         }
     }
+    # MKUltra careers: the devices issued against Castro (cwic_mkultra.613) add 5% to the
+    # Bay of Pigs landing itself (token 116).
+    if = {
+        limit = {
+            check_variable = { selected_operation_index_id_token = 116 }
+            has_country_flag = USA_mkultra_castro_devices_issued
+        }
+        add_to_variable = { selected_operation_success = 0.05 }
+    }
     subtract_from_variable = { selected_operation_detection = CWIC_espionage_network_stealth }
     subtract_from_variable = { selected_operation_detection = squad_combined_urban_surveillance_density }
     clamp_variable = { var = selected_operation_success min = 0.05 max = 0.95 }
@@ -554,7 +570,12 @@ operation_closeout_effect = {
             limit = { check_variable = { slot_one_detection_roll < slot_one_detection_chance } var:history_target = { exists = yes } }
             set_variable = { slot_one_detected = 1 }
             var:history_target = {
-                add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_detected_operation }
+                # The Forest Brothers and UIA projects are run at home: the target is the
+                # sponsor, and a country does not resent itself.
+                if = {
+                    limit = { NOT = { tag = ROOT } }
+                    add_opinion_modifier = { target = ROOT modifier = CWIC_espionage_detected_operation }
+                }
             }
         }
         if = {
@@ -573,6 +594,9 @@ operation_closeout_effect = {
         clamp_variable = { var = current_operations min = 0 max = 3 }
         set_variable = { paramilitary_squad_id_status^selected_squad_slot_1 = 1 }
         remove_from_array = { current_operation_list = slot_one_mission_token }
+        # The outcome above refreshed the rows while this token was still listed as running,
+        # so the finished row kept its in-progress mark until the panel was reopened.
+        CWIC_espionage_refresh_operation_status = yes
         set_variable = { paramilitary_slot_one_bulletin = 1 }
         set_variable = { slot_one_conclusion_window_toggle = 1 }
         CWIC_espionage_mark_gui_dirty = yes

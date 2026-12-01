@@ -343,7 +343,19 @@ class ReleaseHygieneTests(unittest.TestCase):
             ).splitlines()
         except subprocess.CalledProcessError:
             self.skipTest('commit 9afe0eae25 not in local history')
-        still_present = [f for f in resurrected if (REPO / f).exists()]
+        # A path the main branch has (again) is the main branch's file, not a resurrection:
+        # after development-branch is merged in, four of these paths exist there in their own right.
+        on_main = set()
+        for base in ('origin/development-branch', 'development-branch'):
+            try:
+                on_main = set(subprocess.check_output(
+                    ['git', '-c', 'core.quotepath=false', 'ls-tree', '-r', '--name-only', base],
+                    cwd=REPO, text=True, encoding='utf-8', stderr=subprocess.DEVNULL,
+                ).splitlines())
+                break
+            except subprocess.CalledProcessError:
+                continue
+        still_present = [f for f in resurrected if (REPO / f).exists() and f not in on_main]
         self.assertEqual(still_present, [], f'Resurrected 9afe0eae25 files still present: {still_present[:15]}')
 
     def test_windows_95_event_and_sound_asset(self):
