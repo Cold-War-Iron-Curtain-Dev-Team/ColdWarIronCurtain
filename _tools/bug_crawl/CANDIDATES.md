@@ -3492,11 +3492,11 @@
 
 ## events/Morocco.txt
 
-- [ ] `events/Morocco.txt:759` (other) MOR_CIVIL_WAR.1 option a creates Abd el-Krim and militia units inside every_owned_state, so a duplicate commander and a nested per-RIF-state unit spawn happen for every transferred state.  
+- [x] `events/Morocco.txt:759` (other) MOR_CIVIL_WAR.1 option a creates Abd el-Krim and militia units inside every_owned_state, so a duplicate commander and a nested per-RIF-state unit spawn happen for every transferred state. **Fixed:** Transfer the republican states first, then create one commander and one militia unit per Rif-owned state.  
   Fix: `Move create_corps_commander and the RIF every_owned_state/create_unit block out of the outer every_owned_state, after the transfers.`
-- [ ] `events/Morocco.txt:1332` (copy-paste) morroccoelection.1 option b (el-Fassi win) sets trotskyism = 23 and Social_Democratic = 0, an apparent column slip of the Social_Democratic value.  
+- [x] `events/Morocco.txt:1332` (copy-paste) morroccoelection.1 option b (el-Fassi win) sets trotskyism = 23 and Social_Democratic = 0, an apparent column slip of the Social_Democratic value. **Fixed:** Assign the Elected El-Fassi government’s intended 23 points to Social Democratic popularity.  
   Fix: `trotskyism = 0 and Social_Democratic = 23 in option b.`
-- [ ] `events/Morocco.txt:1595` (scope) morocco_news.1 is a news event shown to every country but its titles/descs/options check has_country_flag on the receiving country, so for everyone except Morocco no title/desc/option is valid.  
+- [x] `events/Morocco.txt:1595` (scope) morocco_news.1 is a news event shown to every country but its titles/descs/options check has_country_flag on the receiving country, so for everyone except Morocco no title/desc/option is valid. **Fixed:** Resolve the Hassan news title, description and response by checking Morocco’s outcome flags in Morocco’s scope.  
   Fix: `Wrap the checks in FROM = { ... } (or MOR = { ... }) in all title/desc/option triggers.`
 
 ## events/NATO_Events.txt
