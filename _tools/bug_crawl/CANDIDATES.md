@@ -2744,7 +2744,7 @@
 
 ## common/scripted_effects/SOV_scripted_effects.txt
 
-- [ ] `common/scripted_effects/SOV_scripted_effects.txt:35` (other) improve_healthcare at level 20 adds PP, then falls through the separate if/else_if chain into the final else, which sets healthcare to 0.  
+- [x] `common/scripted_effects/SOV_scripted_effects.txt:35` (other) improve_healthcare at level 20 adds PP, then falls through the separate if/else_if chain into the final else, which sets healthcare to 0. **Fixed:** Kept top-tier Soviet healthcare intact after awarding political power.  
   Fix: `Change the second `if` at line 41 to `else_if` so it chains onto the level-20 check.`
 
 ## common/scripted_effects/Space_Equipment_Effects.txt
