@@ -1528,15 +1528,15 @@
 
 ## common/national_focus/MLA_50s.txt
 
-- [ ] `common/national_focus/MLA_50s.txt:407` (always-false) every_country limit requires tag = MAL AND tag = SWK, so MLA_Syndies.2 is never sent.  
+- [x] `common/national_focus/MLA_50s.txt:407` (always-false) every_country limit requires tag = MAL AND tag = SWK, so MLA_Syndies.2 is never sent. **Fixed:** Sends the existing syndicalism event to Malaysia and Sarawak independently.  
   Fix: `Wrap in OR = { tag = MAL tag = SWK }.`
-- [ ] `common/national_focus/MLA_50s.txt:784` (always-true) MLA_Demaoistization_of_NPLA random_army_leader exclusion uses NOT{a b c} (NAND), which is always true, so Chin Peng/Fakeh/Abdullah CD can be retired.  
+- [x] `common/national_focus/MLA_50s.txt:784` (always-true) MLA_Demaoistization_of_NPLA random_army_leader exclusion uses NOT{a b c} (NAND), which is always true, so Chin Peng/Fakeh/Abdullah CD can be retired. **Fixed:** Makes exclusion of the three named leaders explicit with a negated OR.  
   Fix: `NOT = { OR = { is_character = ... } }.`
-- [ ] `common/national_focus/MLA_50s.txt:1011` (scope) MLA_Our_Place_in_the_Socialist_World adds an opinion modifier from MLA targeting MLA itself (self-opinion), so it does nothing.  
+- [x] `common/national_focus/MLA_50s.txt:1011` (scope) MLA_Our_Place_in_the_Socialist_World adds an opinion modifier from MLA targeting MLA itself (self-opinion), so it does nothing. **Fixed:** Socialist foreign governments now receive the opinion modifier toward MLA.  
   Fix: `Apply via every_country = { limit = { has_government = communism NOT = { tag = MLA } } add_opinion_modifier = { target = MLA ... } } or intended target.`
-- [ ] `common/national_focus/MLA_50s.txt:1096` (always-false) MLA_Chinese_Alignment every_state limit requires a state to be core of NBO AND SWK AND BRU, so no Borneo cores are added.  
+- [x] `common/national_focus/MLA_50s.txt:1096` (always-false) MLA_Chinese_Alignment every_state limit requires a state to be core of NBO AND SWK AND BRU, so no Borneo cores are added. **Fixed:** Adds cores on states belonging to any of the three listed Bornean countries.  
   Fix: `Wrap in OR = { ... }.`
-- [ ] `common/national_focus/MLA_50s.txt:1126` (always-false) every_country limit requires original_tag ENG AND SWK AND NBO AND BRU, so MLA_PRC.2 is never sent.  
+- [x] `common/national_focus/MLA_50s.txt:1126` (always-false) every_country limit requires original_tag ENG AND SWK AND NBO AND BRU, so MLA_PRC.2 is never sent. **Fixed:** Each of the four affected countries receives the Chinese alignment event.  
   Fix: `Wrap in OR = { ... }.`
 
 ## common/national_focus/MLA_60s.txt
