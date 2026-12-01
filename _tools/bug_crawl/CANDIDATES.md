@@ -1269,7 +1269,7 @@
 
 ## common/national_focus/GPLA_60s.txt
 
-- [ ] `common/national_focus/GPLA_60s.txt:3130` (dead-end) PDG_60s_Release_the_L-69A_Rig_Platform has available = { always = no } and is never completed by any effect, so it can never be taken.
+- [ ] `common/national_focus/GPLA_60s.txt:3130` (dead-end) PDG_60s_Release_the_L-69A_Rig_Platform has available = { always = no } and is never completed by any effect, so it can never be taken. **Deferred:** The platform focus is deliberately disabled and its only rewards are the copied Soviet independence effects. It needs an actual platform reward before it can be enabled.
 
 ## common/national_focus/GRE_Cyprus_Question_50s.txt
 
