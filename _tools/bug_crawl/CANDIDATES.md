@@ -1591,7 +1591,7 @@
 
 ## common/national_focus/PER_73.txt
 
-- [ ] `common/national_focus/PER_73.txt:1097` (copy-paste) PER_treaty_of_algiers gives PER an opinion modifier targeting itself instead of IRQ.  
+- [x] `common/national_focus/PER_73.txt:1097` (copy-paste) PER_treaty_of_algiers gives PER an opinion modifier targeting itself instead of IRQ. **Fixed:** The Algiers treaty improves Iranian opinion of Iraq, matching the existing reciprocal change.  
   Fix: `Change target = PER to target = IRQ at line 1098.`
 
 ## common/national_focus/PHI_1950s.txt
