@@ -2197,9 +2197,9 @@
 
 ## common/national_focus/VIE_50s_CuongDe.txt
 
-- [ ] `common/national_focus/VIE_50s_CuongDe.txt:1863` (copy-paste) VIE_NH_Vinh_PM calls set_nationality = FRE without checking that FRE exists, while the matching Bao-Dai focus guards it and falls back to FRA. This late-game branch can fire after FRE is gone.  
+- [x] `common/national_focus/VIE_50s_CuongDe.txt:1863` (copy-paste) VIE_NH_Vinh_PM calls set_nationality = FRE without checking that FRE exists, while the matching Bao-Dai focus guards it and falls back to FRA. This late-game branch can fire after FRE is gone. **Fixed:** Use the Free French tag only while it exists and otherwise match the Bao Dai path’s French nationality fallback.  
   Fix: `VIE_Nguyen_Van_Hinh = { if = { limit = { country_exists = FRE } set_nationality = FRE } else = { set_nationality = FRA } }`
-- [ ] `common/national_focus/VIE_50s_CuongDe.txt:3232` (copy-paste) VIE_NH_Diem_Mobilize_Syndicates adds VIE_National_Reconstruction for 365 days but records its length as 900, so the duration display is wrong.  
+- [x] `common/national_focus/VIE_50s_CuongDe.txt:3232` (copy-paste) VIE_NH_Diem_Mobilize_Syndicates adds VIE_National_Reconstruction for 365 days but records its length as 900, so the duration display is wrong. **Fixed:** Match the reconstruction idea’s timer display to its 365-day duration.  
   Fix: `Make the two values match: change 900 to 365, or change days to 900 if 900 was intended.`
 
 ## common/national_focus/VIE_50s_Diplo.txt
