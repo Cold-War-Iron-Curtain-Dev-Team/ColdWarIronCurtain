@@ -2674,7 +2674,7 @@
 
 ## common/scripted_effects/Morrocco_Faction_UI.txt
 
-- [ ] `common/scripted_effects/Morrocco_Faction_UI.txt:277` (always-true) The warlord civil-war guards use NOT = { A B } (NAND), so a warlord that is integrated or rebelled (only one flag set) still spawns a civil war. Repeats at 300, 323, 346, 369, 392 and 415.  
+- [x] `common/scripted_effects/Morrocco_Faction_UI.txt:277` (always-true) The warlord civil-war guards use NOT = { A B } (NAND), so a warlord that is integrated or rebelled (only one flag set) still spawns a civil war. Repeats at 300, 323, 346, 369, 392 and 415. **Refuted:** In Hearts of Iron IV a multi-trigger NOT is NOR. The warlord guard already fails if either integration or rebellion is present.  
   Fix: `Split into NOT = { has_country_flag = X_INTEGRATED } NOT = { has_country_flag = X_REBELLION } (or NOT = { OR = { ... } }).`
 
 ## common/scripted_effects/PRC_49_66_scripted_effects.txt
