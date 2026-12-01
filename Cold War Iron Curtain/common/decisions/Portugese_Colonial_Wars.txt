@@ -82,10 +82,12 @@ Laotion_Civil_War_Decisions_category = {
 		visible = {
 			country_exists = LOS
 			country_exists = LAO
-			OR = {
-				NOT = { has_government = communism }
-				NOT = { has_government = maoism }
-				NOT = { has_government = trotskyism }
+			NOT = {
+				OR = {
+					has_government = communism
+					has_government = maoism
+					has_government = trotskyism
+				}
 			}
 		}
 		available = {
@@ -109,10 +111,12 @@ Laotion_Civil_War_Decisions_category = {
 		visible = {
 			country_exists = LOS
 			country_exists = LAO
-			OR = {
-				NOT = { has_government = communism }
-				NOT = { has_government = maoism }
-				NOT = { has_government = trotskyism }
+			NOT = {
+				OR = {
+					has_government = communism
+					has_government = maoism
+					has_government = trotskyism
+				}
 			}
 		}
 		available = {
@@ -282,16 +286,16 @@ Vietnam_War_Decisions_category = {
 		
 		timeout_effect = {
 			hidden_effect = {
-				set_temp_variable = { manpower_gain = VIN.nlf_funding }
-				multiply_temp_variable = { manpower_gain = 500 }
-
-				set_temp_variable = { army_xp_gain = VIN.nlf_funding }
-				multiply_temp_variable = { army_xp_gain = 5 }
-				
 				set_variable = { global_nlf_funding = 0 }
 				every_country = {
 					add_to_variable = { NLF.global_nlf_funding = nlf_funding }
 				}
+
+				set_temp_variable = { manpower_gain = global_nlf_funding }
+				multiply_temp_variable = { manpower_gain = 500 }
+
+				set_temp_variable = { army_xp_gain = global_nlf_funding }
+				multiply_temp_variable = { army_xp_gain = 5 }
 
 				set_temp_variable = { inf_equp_gain = global_nlf_funding }
 				multiply_temp_variable = { inf_equp_gain = 10 }
@@ -348,10 +352,12 @@ Vietnam_War_Decisions_category = {
 			country_exists = VIE
 			country_exists = NLF
 			NOT = { tag = NLF }
-			OR = {
-				NOT = { has_government = communism }
-				NOT = { has_government = maoism }
-				NOT = { has_government = trotskyism }
+			NOT = {
+				OR = {
+					has_government = communism
+					has_government = maoism
+					has_government = trotskyism
+				}
 			}
 		}
 
@@ -371,10 +377,12 @@ Vietnam_War_Decisions_category = {
 			country_exists = VIE
 			country_exists = NLF
 			NOT = { tag = NLF }
-			OR = {
-				NOT = { has_government = communism }
-				NOT = { has_government = maoism }
-				NOT = { has_government = trotskyism }
+			NOT = {
+				OR = {
+					has_government = communism
+					has_government = maoism
+					has_government = trotskyism
+				}
 			}
 		}
 
@@ -478,7 +486,7 @@ Guinea_Bissau_War_of_Independence_category = {
 					}
 				}
 			}
-			NOT = { has_country_flag = GNB_Established_State }
+			GNB = { NOT = { has_country_flag = GNB_Established_State } }
 		}
 		available = {
 			country_exists = GNB
@@ -496,7 +504,7 @@ Guinea_Bissau_War_of_Independence_category = {
 					}
 				}
 			}
-			NOT = { has_country_flag = GNB_Established_State }
+			GNB = { NOT = { has_country_flag = GNB_Established_State } }
 		}
 		days_re_enable = 60
 		complete_effect = {
@@ -707,6 +715,8 @@ Guinea_Bissau_War_of_Independence_category = {
 			NOT = { has_country_flag = GNB_Established_State }
 		}
 
+		cancel_trigger = { has_country_flag = GNB_Established_State }
+
 		#is_good = yes
 
 		selectable_mission = yes
@@ -776,7 +786,10 @@ Guinea_Bissau_War_of_Independence_category = {
 				}
 				AMNT = "anti_air_gain"
 			}
-			activate_mission = PAIGC_External_Support
+			if = {
+				limit = { NOT = { has_country_flag = GNB_Established_State } }
+				activate_mission = PAIGC_External_Support
+			}
 			
 		}
 	}
@@ -909,8 +922,8 @@ Guinea_Bissau_War_of_Independence_category = {
 			tag = GNB
 		}
 		available = {
-			1282 = { is_controlled_by = ROOT }
-			divisions_in_state = { state = 1282 size > 0 }
+			1284 = { is_controlled_by = ROOT }
+			divisions_in_state = { state = 1284 size > 0 }
 			296 = { controller = { divisions_in_state = { state = 296 size > 0 } } }
 			tag = GNB
 			country_exists = GNB
@@ -923,7 +936,7 @@ Guinea_Bissau_War_of_Independence_category = {
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
-					state = 1282
+					state = 1284
 					num_provinces = 3
 					on_win = gbn_colonial_war.102
 					on_lose = gbn_colonial_war.103
@@ -1212,6 +1225,7 @@ Guinea_Bissau_War_of_Independence_category = {
 		complete_effect = {
 			clr_global_flag = Portuguese_Colonial_War_GNB
 			transfer_state = 296
+			set_country_flag = GNB_Established_State
 			country_event = gbn_colonial_war.301
 		}
 

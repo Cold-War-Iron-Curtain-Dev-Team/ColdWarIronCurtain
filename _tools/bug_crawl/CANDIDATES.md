@@ -316,13 +316,13 @@
 
 ## common/decisions/Portugese_Colonial_Wars.txt
 
-- [ ] `common/decisions/Portugese_Colonial_Wars.txt:285` (copy-paste) NLF_External_Support computes manpower/army XP from VIN.nlf_funding (a single donor's variable) instead of the summed global_nlf_funding computed a few lines later.  
+- [x] `common/decisions/Portugese_Colonial_Wars.txt:285` (copy-paste) NLF_External_Support computes manpower/army XP from VIN.nlf_funding (a single donor's variable) instead of the summed global_nlf_funding computed a few lines later. **Fixed:** Calculated NLF manpower and army experience after aggregating all donors’ funding.  
   Fix: `Move the manpower/xp lines after the every_country sum and use global_nlf_funding.`
-- [ ] `common/decisions/Portugese_Colonial_Wars.txt:351` (always-true) OR of three NOT has_government checks is always true, so communist countries see (and, with no government check in available, can take) Increase/Decrease_VIE_Funding; same pattern in LOS funding visible blocks.  
+- [x] `common/decisions/Portugese_Colonial_Wars.txt:351` (always-true) OR of three NOT has_government checks is always true, so communist countries see (and, with no government check in available, can take) Increase/Decrease_VIE_Funding; same pattern in LOS funding visible blocks. **Fixed:** Restricted the decisions to fund the Vietnamese and Laotian governments to non-communist donors.  
   Fix: `Replace the OR with NOT = { OR = { has_government = communism has_government = maoism has_government = trotskyism } }.`
-- [ ] `common/decisions/Portugese_Colonial_Wars.txt:407` (always-true) GNB_Established_State is checked in 13 places but never set by any file, so all NOT checks are always true and the PAIGC decisions/missions never shut off after independence.  
+- [x] `common/decisions/Portugese_Colonial_Wars.txt:407` (always-true) GNB_Established_State is checked in 13 places but never set by any file, so all NOT checks are always true and the PAIGC decisions/missions never shut off after independence. **Fixed:** Marked Guinea-Bissau established on liberation, scoped expulsion checks to Guinea-Bissau, and ended recurring PAIGC support.  
   Fix: `Set GNB_Established_State on GNB in the independence outcome (e.g. gbn_colonial_war.301) and scope lines 481/499 as GNB = { ... }.`
-- [ ] `common/decisions/Portugese_Colonial_Wars.txt:912` (copy-paste) Attack_Bissau_from_the_South is an exact copy of the North attack and uses state 1282 instead of the southern base state 1284.  
+- [x] `common/decisions/Portugese_Colonial_Wars.txt:912` (copy-paste) Attack_Bissau_from_the_South is an exact copy of the North attack and uses state 1282 instead of the southern base state 1284. **Fixed:** Launched the southern Bissau attack from the same state targeted by the Portuguese southern-base raid.  
   Fix: `Replace 1282 with 1284 at lines 912, 913 and 926.`
 
 ## common/decisions/Religious_Decisions.txt
