@@ -478,7 +478,7 @@
 
 ## common/decisions/categories/00_decision_categories.txt
 
-- [ ] `common/decisions/categories/00_decision_categories.txt:307` (always-false) North Yemen Civil War category checks a country flag that is only set as a global flag.  
+- [x] `common/decisions/categories/00_decision_categories.txt:307` (always-false) North Yemen Civil War category checks a country flag that is only set as a global flag. **Fixed:** Use the global North Yemen Civil War flag that the event sets and that war cleanup clears.  
   Fix: `has_global_flag = North_Yemen_Civil_War`
 
 ## common/decisions/categories/ITA_decision_categories.txt
