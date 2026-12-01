@@ -241,11 +241,11 @@
 
 ## common/decisions/JAP_decisions.txt
 
-- [ ] `common/decisions/JAP_decisions.txt:910` (copy-paste) JAP_Reintegrate_MHI_Decision shows a 25 money cost and checks currentMoney > 25, but only takes 20.  
+- [x] `common/decisions/JAP_decisions.txt:910` (copy-paste) JAP_Reintegrate_MHI_Decision shows a 25 money cost and checks currentMoney > 25, but only takes 20. **Fixed:** Charged 25 for Mitsubishi Heavy Industries reintegration, matching its tooltip and eligibility.  
   Fix: `money_change_temp = -25`
-- [ ] `common/decisions/JAP_decisions.txt:1356` (dead-end) JAP_Encourage_Farmers_Buying_Machines_From_Shosha keeps its whole effect in remove_effect, but days_remove is commented out, so the effect never runs.  
+- [x] `common/decisions/JAP_decisions.txt:1356` (dead-end) JAP_Encourage_Farmers_Buying_Machines_From_Shosha keeps its whole effect in remove_effect, but days_remove is commented out, so the effect never runs. **Fixed:** Restored the 24-day timer for the Shosha farm machinery decision so its agricultural development effect runs.  
   Fix: `Uncomment days_remove = 24 (or move the effect into complete_effect).`
-- [ ] `common/decisions/JAP_decisions.txt:2258` (always-false) All four Maeo LDP post decisions need country flag LDP_Kishi_Retires, but nothing in the mod sets that flag, so these decisions can never be seen.  
+- [x] `common/decisions/JAP_decisions.txt:2258` (always-false) All four Maeo LDP post decisions need country flag LDP_Kishi_Retires, but nothing in the mod sets that flag, so these decisions can never be seen. **Fixed:** Set the LDP retirement flag when Kishi’s resignation becomes effective, unlocking Maeo for all four posts.  
   Fix: `Set LDP_Kishi_Retires when Kishi retires (e.g. in the relevant jap_kishi event), or drop the requirement.`
 
 ## common/decisions/JSD_Insurgency.txt
