@@ -926,7 +926,7 @@
 
 ## common/national_focus/60s_NIC_COM.txt
 
-- [ ] `common/national_focus/60s_NIC_COM.txt:454` (copy-paste) NICC_forceful_integration adds a 270-day timed idea but records idea_len as 1460, so the idea timer display is wrong.  
+- [x] `common/national_focus/60s_NIC_COM.txt:454` (copy-paste) NICC_forceful_integration adds a 270-day timed idea but records idea_len as 1460, so the idea timer display is wrong. **Fixed:** Display the widespread protests spirit’s actual 270-day duration.  
   Fix: `set idea_len to 270`
 
 ## common/national_focus/60s_PAK_Ayub_Khan_1965.txt
