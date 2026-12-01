@@ -1596,16 +1596,16 @@
 
 ## common/national_focus/PHI_1950s.txt
 
-- [ ] `common/national_focus/PHI_1950s.txt:1362` (other) The antiquated_agricultural_sector step-down uses sequential if blocks instead of else_if, so having _3 cascades to _2, then _1, then removed, then the factory bonus, all in one completion. The same pattern appears at 1457 (PHI_Expand_ACCFA) and 1713 (PHI_Establish_ACCFA).  
+- [x] `common/national_focus/PHI_1950s.txt:1362` (other) The antiquated_agricultural_sector step-down uses sequential if blocks instead of else_if, so having _3 cascades to _2, then _1, then removed, then the factory bonus, all in one completion. The same pattern appears at 1457 (PHI_Expand_ACCFA) and 1713 (PHI_Establish_ACCFA). **Fixed:** The three agricultural reform focuses each remove only one tier, with the existing factory reward reserved for cases with no tier.  
   Fix: `Change the 2nd-4th if blocks to else_if (and the last to else) in all three foci.`
-- [ ] `common/national_focus/PHI_1950s.txt:1794` (other) PHI_Ensure_American_Military_Access sets docking_rights with active = no, which revokes docking rights instead of granting them; the sibling focus at 2227-2232 uses active = yes.  
+- [x] `common/national_focus/PHI_1950s.txt:1794` (other) PHI_Ensure_American_Military_Access sets docking_rights with active = no, which revokes docking rights instead of granting them; the sibling focus at 2227-2232 uses active = yes. **Fixed:** Grants the United States docking rights in the Philippines using the existing alliance focus's direction.  
   Fix: `USA = { diplomatic_relation = { country = PHI relation = docking_rights active = yes } }`
-- [ ] `common/national_focus/PHI_1950s.txt:1831` (other) The corruption step-down uses sequential ifs, so SOV_government_corruption_endemic is downgraded and then the new SOV_government_corruption is removed, and the no-corruption bonus is also paid, all in one go. The same pattern is at 2255, 2851, 2976 and 3215.  
+- [x] `common/national_focus/PHI_1950s.txt:1831` (other) The corruption step-down uses sequential ifs, so SOV_government_corruption_endemic is downgraded and then the new SOV_government_corruption is removed, and the no-corruption bonus is also paid, all in one go. The same pattern is at 2255, 2851, 2976 and 3215. **Fixed:** All five anti-corruption focuses lower one tier per completion. The fallback political power and stability require no corruption tier.  
   Fix: `Use else_if for the second block and else for the third in each copy.`
-- [ ] `common/national_focus/PHI_1950s.txt:3969` (scope) PHI_Sign_SEA_Trade_Agreements sets tag_index = FROM inside every_country in a focus completion_reward, where FROM is not PHI, so influence is credited to the wrong or an undefined country.  
+- [x] `common/national_focus/PHI_1950s.txt:3969` (scope) PHI_Sign_SEA_Trade_Agreements sets tag_index = FROM inside every_country in a focus completion_reward, where FROM is not PHI, so influence is credited to the wrong or an undefined country. **Fixed:** Credits Philippines influence to the focus country rather than the undefined FROM scope.  
   Fix: `set_temp_variable = { tag_index = ROOT }`
-- [ ] `common/national_focus/PHI_1950s.txt:4837` (dead-end) PHI_FP.0, PHI_FP.1 (4881) and PHI_FP.2 (5133) are fired, but no PHI_FP namespace or events exist.
-- [ ] `common/national_focus/PHI_1950s.txt:5059` (copy-paste) PHI_Issue_Amnesty_for_Communist_Guerilas weakens MLA (Malaya) instead of HUK (the Hukbalahap tag), apparently copied from the Malaya tree.  
+- [ ] `common/national_focus/PHI_1950s.txt:4837` (dead-end) PHI_FP.0, PHI_FP.1 (4881) and PHI_FP.2 (5133) are fired, but no PHI_FP namespace or events exist. **Deferred:** Removed the missing event from the first focus while preserving its rewards. The Vietnam and Korea focuses rely on their undefined events for their entire reward and no outcomes are specified.
+- [x] `common/national_focus/PHI_1950s.txt:5059` (copy-paste) PHI_Issue_Amnesty_for_Communist_Guerilas weakens MLA (Malaya) instead of HUK (the Hukbalahap tag), apparently copied from the Malaya tree. **Fixed:** The amnesty reduces the active Hukbalahap's strength instead of affecting unrelated Malayan insurgents.  
   Fix: `Replace MLA with HUK (optionally wrapped in if = { limit = { country_exists = HUK } }).`
 
 ## common/national_focus/PMR_1990s.txt
