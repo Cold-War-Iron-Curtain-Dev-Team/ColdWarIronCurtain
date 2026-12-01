@@ -889,9 +889,9 @@
 
 ## common/national_focus/60s_LBA.txt
 
-- [ ] `common/national_focus/60s_LBA.txt:286` (typo) add_country_leader_role uses capitalised keys (Character, Promote_leader, Country_leader) and two traits blocks, unlike the engine's lowercase character/promote_leader/country_leader; Gaddafi's leader role may not be applied.  
+- [x] `common/national_focus/60s_LBA.txt:286` (typo) add_country_leader_role uses capitalised keys (Character, Promote_leader, Country_leader) and two traits blocks, unlike the engine's lowercase character/promote_leader/country_leader; Gaddafi's leader role may not be applied. **Fixed:** Use valid keys for Gaddafi’s leadership and combine the two trait lists.  
   Fix: `Use character =, promote_leader = yes, country_leader = { ... } with a single merged traits block.`
-- [ ] `common/national_focus/60s_LBA.txt:1092` (always-true) LBA_60s_the_six_day_war has a bypass identical to its available trigger, so whenever it can be taken it is bypassed instead and its reward (threat, +50 PP) never fires.  
+- [x] `common/national_focus/60s_LBA.txt:1092` (always-true) LBA_60s_the_six_day_war has a bypass identical to its available trigger, so whenever it can be taken it is bypassed instead and its reward (threat, +50 PP) never fires. **Fixed:** Allow the Libyan Six-Day War focus to grant its reward while Egypt and Israel are at war.  
   Fix: `Remove the bypass block or change it to the opposite condition.`
 
 ## common/national_focus/60s_MOR.txt
