@@ -3513,7 +3513,7 @@
 
 ## events/Nepal_Events.txt
 
-- [ ] `events/Nepal_Events.txt:555` (dead-end) NEP_1959_Elect.1 is fired (IC_scripted_effects.txt:1022) but all three options only complete undefined focuses, so the 1959 election has no outcome.
+- [x] `events/Nepal_Events.txt:555` (dead-end) NEP_1959_Elect.1 is fired (IC_scripted_effects.txt:1022) but all three options only complete undefined focuses, so the 1959 election has no outcome. **Fixed:** Run the original focus rewards by directly firing each elected party’s existing and localized follow-up event.
 
 ## events/Netherlands.txt
 
