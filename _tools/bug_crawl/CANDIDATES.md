@@ -455,13 +455,13 @@
 
 ## common/decisions/_generic_decisions.txt
 
-- [ ] `common/decisions/_generic_decisions.txt:636` (copy-paste) In The_Media_Cycle_RUS, the April branch sets the month to 7 instead of 4 (the same error is repeated for next and second_next at lines 796 and 956).  
+- [x] `common/decisions/_generic_decisions.txt:636` (copy-paste) In The_Media_Cycle_RUS, the April branch sets the month to 7 instead of 4 (the same error is repeated for next and second_next at lines 796 and 956). **Fixed:** Use month four for the April branches of all three Russian media-cycle dates.  
   Fix: `Set ..._month = 4 at lines 636, 796, 956`
-- [ ] `common/decisions/_generic_decisions.txt:1206` (copy-paste) The Modernization mission compares MLA's GDP with CAM twice, and a rival is missing (likely INO, which the success effect destabilises).  
+- [x] `common/decisions/_generic_decisions.txt:1206` (copy-paste) The Modernization mission compares MLA's GDP with CAM twice, and a rival is missing (likely INO, which the success effect destabilises). **Fixed:** Compare Malaysia's GDP with Indonesia instead of checking Cambodia twice.  
   Fix: `line 1206: MLA.grossdomesticproduct > INO.grossdomesticproduct`
-- [ ] `common/decisions/_generic_decisions.txt:2436` (copy-paste) UN_CEASEFIRE_RAJ_1962 has allowed = { tag = PRC }, but it is only activated in RAJ scope, so the RAJ ceasefire mission never starts.  
+- [x] `common/decisions/_generic_decisions.txt:2436` (copy-paste) UN_CEASEFIRE_RAJ_1962 has allowed = { tag = PRC }, but it is only activated in RAJ scope, so the RAJ ceasefire mission never starts. **Fixed:** Allow the India-side 1962 ceasefire mission in Indian scope, matching its event caller.  
   Fix: `allowed = { tag = RAJ }`
-- [ ] `common/decisions/_generic_decisions.txt:2690` (scope) The_Lhasa_Uprising mission (allowed tag = PRC) runs white_peace = PRC in PRC scope, so PRC makes peace with itself and the war with TIB continues.  
+- [x] `common/decisions/_generic_decisions.txt:2690` (scope) The_Lhasa_Uprising mission (allowed tag = PRC) runs white_peace = PRC in PRC scope, so PRC makes peace with itself and the war with TIB continues. **Fixed:** Have PRC end the Lhasa Uprising by making peace with Tibet when the annexation threshold is unmet.  
   Fix: `white_peace = TIB`
 
 ## common/decisions/arab_league_decisions.txt
