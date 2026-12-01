@@ -3089,7 +3089,7 @@
 
 ## events/Ayub_Khan_1965_Events.txt
 
-- [ ] `events/Ayub_Khan_1965_Events.txt:242` (other) Awami_League_Round_Table events use the opposite sign convention for Bengali_Resistance from the rest of the mod, so the effect contradicts the tooltip.  
+- [x] `events/Ayub_Khan_1965_Events.txt:242` (other) Awami_League_Round_Table events use the opposite sign convention for Bengali_Resistance from the rest of the mod, so the effect contradicts the tooltip. **Fixed:** Align the four Awami League round-table changes with the existing Bengali-tension convention and their tooltips.  
   Fix: `Flip the signs at 242, 315, 350 (to +0.025) and 371 (to -0.05), or swap the tooltips.`
 
 ## events/Bangladesh.txt
