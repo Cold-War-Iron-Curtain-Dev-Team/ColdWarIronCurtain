@@ -786,7 +786,7 @@
 
 ## common/national_focus/50s_NIC.txt
 
-- [ ] `common/national_focus/50s_NIC.txt:1636` (other) NIC_nsp adds popularity = 55 where add_popularity expects a fraction (0-1), so it is a ~5500% swing, not 55%.  
+- [x] `common/national_focus/50s_NIC.txt:1636` (other) NIC_nsp adds popularity = 55 where add_popularity expects a fraction (0-1), so it is a ~5500% swing, not 55%. **Fixed:** Set the Nicaraguan communist popularity change to the intended 55%.  
   Fix: `popularity = 0.55`
 
 ## common/national_focus/50s_PAK.txt
