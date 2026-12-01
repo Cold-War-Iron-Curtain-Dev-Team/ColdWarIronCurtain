@@ -2768,7 +2768,7 @@
 
 ## common/scripted_effects/USA_Indochina_Effects.txt
 
-- [ ] `common/scripted_effects/USA_Indochina_Effects.txt:111` (copy-paste) USA_indochina_negotiating_table_push gives 175 points in every branch, so the phase-based tiering the comment describes does nothing.
+- [ ] `common/scripted_effects/USA_Indochina_Effects.txt:111` (copy-paste) USA_indochina_negotiating_table_push gives 175 points in every branch, so the phase-based tiering the comment describes does nothing. **Deferred:** The comment describes stronger support in later negotiation phases, but the only implemented values are 175 throughout. The thresholds and intended alternative amounts are unspecified.
 
 ## common/scripted_effects/USA_congress_bill_queue.txt
 
