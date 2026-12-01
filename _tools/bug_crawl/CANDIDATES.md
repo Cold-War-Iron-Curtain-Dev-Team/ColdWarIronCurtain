@@ -2009,7 +2009,7 @@
 
 ## common/national_focus/USA_Askew_1984_First_Term.txt
 
-- [ ] `common/national_focus/USA_Askew_1984_First_Term.txt:158` (copy-paste) Bradley-Gephardt Tax Reform focus shows the Worker Displacement Relief Act tooltip.  
+- [x] `common/national_focus/USA_Askew_1984_First_Term.txt:158` (copy-paste) Bradley-Gephardt Tax Reform focus shows the Worker Displacement Relief Act tooltip. **Fixed:** Show the tax reform bill’s own vote tooltip.  
   Fix: `Change tooltip to `Bradley_Gephardt_Tax_Reform_Act_Vote_TT` (both files).`
 
 ## common/national_focus/USA_Askew_1988_First_Term.txt
