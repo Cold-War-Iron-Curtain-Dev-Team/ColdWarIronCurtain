@@ -2594,7 +2594,7 @@
 
 ## common/scripted_effects/INO_Parliament.txt
 
-- [ ] `common/scripted_effects/INO_Parliament.txt:40` (copy-paste) Party 13 seat count is replaced by party 14's in indonesia_party_seats array.  
+- [x] `common/scripted_effects/INO_Parliament.txt:40` (copy-paste) Party 13 seat count is replaced by party 14's in indonesia_party_seats array. **Fixed:** Used the National People’s Party seat count for the thirteenth Indonesian parliament entry.  
   Fix: `Change to indonesia_party13_seats.`
 
 ## common/scripted_effects/INO_scripted_effects.txt
