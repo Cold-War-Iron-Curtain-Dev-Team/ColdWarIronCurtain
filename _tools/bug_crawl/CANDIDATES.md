@@ -2287,8 +2287,8 @@
 
 ## common/national_focus/WGR_Reimann_49.txt
 
-- [ ] `common/national_focus/WGR_Reimann_49.txt:905` (copy-paste) Condemn_NATO applies WGR_Decrease_Ex_Nazi_Influence but shows the Increase tooltip.
-- [ ] `common/national_focus/WGR_Reimann_49.txt:1473` (copy-paste) Ban_Religion_in_Schools effects and tooltips are inverted: increases KPD approval/decreases state control but tooltips say the opposite.  
+- [x] `common/national_focus/WGR_Reimann_49.txt:905` (copy-paste) Condemn_NATO applies WGR_Decrease_Ex_Nazi_Influence but shows the Increase tooltip. **Fixed:** Display the actual decrease in ex-Nazi influence when condemning NATO.
+- [x] `common/national_focus/WGR_Reimann_49.txt:1473` (copy-paste) Ban_Religion_in_Schools effects and tooltips are inverted: increases KPD approval/decreases state control but tooltips say the opposite. **Fixed:** Make the school and church policies lower KPD approval and increase state control as displayed.  
   Fix: `Swap effects to WGR_Decrease_KPD_Approval = yes and WGR_Increase_KPD_State_Control = yes (matching tooltips and siblings).`
 
 ## common/national_focus/YAN_50s_Victory.txt
