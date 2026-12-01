@@ -2014,7 +2014,7 @@
 
 ## common/national_focus/USA_Askew_1988_First_Term.txt
 
-- [ ] `common/national_focus/USA_Askew_1988_First_Term.txt:230` (typo) Lift the Nuclear Freeze uses remove_ideas on Nuclear_Freeze, which is a country flag (not an idea), so the freeze is never lifted.  
+- [x] `common/national_focus/USA_Askew_1988_First_Term.txt:230` (typo) Lift the Nuclear Freeze uses remove_ideas on Nuclear_Freeze, which is a country flag (not an idea), so the freeze is never lifted. **Fixed:** Clear the existing US nuclear freeze flag when the focus lifts it.  
   Fix: `Replace with `clr_country_flag = Nuclear_Freeze`.`
 
 ## common/national_focus/USA_Brown_1980_First_Term.txt
