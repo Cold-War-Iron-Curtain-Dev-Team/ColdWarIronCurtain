@@ -743,9 +743,9 @@
 
 ## common/national_focus/50s_ETH.txt
 
-- [ ] `common/national_focus/50s_ETH.txt:1306` (scope) ETH_50s_shelter_the_mau_mau changes kenyan_insurgency in Ethiopia's scope, but that variable belongs to Kenya, so the insurgency is not affected.  
+- [x] `common/national_focus/50s_ETH.txt:1306` (scope) ETH_50s_shelter_the_mau_mau changes kenyan_insurgency in Ethiopia's scope, but that variable belongs to Kenya, so the insurgency is not affected. **Fixed:** Increase the insurgency variable in Kenya’s country scope.  
   Fix: `Wrap it in KEN = { add_to_variable = { kenyan_insurgency = 1 } }`
-- [ ] `common/national_focus/50s_ETH.txt:2426` (other) In ETH_50s_purchase_american_submarine_chaser the inner `else` sits inside the `if has_subject = ERI` block, so if Ethiopia does not have Eritrea as a subject it gets no ship when it owns Man the Guns.  
+- [x] `common/national_focus/50s_ETH.txt:2426` (other) In ETH_50s_purchase_american_submarine_chaser the inner `else` sits inside the `if has_subject = ERI` block, so if Ethiopia does not have Eritrea as a subject it gets no ship when it owns Man the Guns. **Fixed:** Keep Ethiopia as the recipient if there is no Eritrean subject, including with Man the Guns.  
   Fix: `Move the `}` that closes the if (line 2434) so it comes before `else = {` at line 2426.`
 
 ## common/national_focus/50s_FIN.txt
