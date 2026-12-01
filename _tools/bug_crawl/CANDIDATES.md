@@ -645,7 +645,7 @@
 
 ## common/ideas/engine_list_space_project_unlocks.txt
 
-- [ ] `common/ideas/engine_list_space_project_unlocks.txt:463` (typo) Sea_Dragon booster checks a misspelled flag (double 'd') that nothing sets, so it can never become available.  
+- [ ] `common/ideas/engine_list_space_project_unlocks.txt:463` (typo) Sea_Dragon booster checks a misspelled flag (double 'd') that nothing sets, so it can never become available. **Deferred:** Confirmed Sea Dragon has no project or unlock setter. Its only project comment duplicates Atlas III, which already unlocks Atlas III hardware. The intended release condition is unresolved.  
   Fix: `Rename to cwic_space_module_sea_dragon_unlocked and add a setter (comment references sp_lv_usa_atlas_iii, likely also a copy-paste from Atlas_3).`
 
 ## common/ideas/finland.txt
