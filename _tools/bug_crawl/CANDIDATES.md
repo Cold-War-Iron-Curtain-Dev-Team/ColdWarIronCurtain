@@ -2484,11 +2484,11 @@
 
 ## common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt
 
-- [ ] `common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt:69` (copy-paste) Rio Tinto level-5 presence is seeded in Austria (AUS) instead of Australia (AST).  
+- [x] `common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt:69` (copy-paste) Rio Tinto level-5 presence is seeded in Austria (AUS) instead of Australia (AST). **Fixed:** Seeded Rio Tinto’s home presence in Australia instead of Austria.  
   Fix: `limit = { tag = AST }`
-- [ ] `common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt:216` (typo) Japan seeds Mitsui Bussan under a variable name no other code reads, so the presence is lost.  
+- [x] `common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt:216` (typo) Japan seeds Mitsui Bussan under a variable name no other code reads, so the presence is lost. **Fixed:** Used the Mitsui Bussan agriculture corporation’s full identifier in Japan’s startup seed.  
   Fix: `set_variable = { corp_mitsui_bussan_agri_presence_agri = 4 }`
-- [ ] `common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt:397` (copy-paste) Gecamines (Katanga copper) is seeded in ZAR, which is Transvaal in this mod, not Zaire/Congo.
+- [x] `common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt:397` (copy-paste) Gecamines (Katanga copper) is seeded in ZAR, which is Transvaal in this mod, not Zaire/Congo. **Fixed:** Removed the erroneous Gécamines seed in Transvaal. Its existing level-five Congo presence is the home seed.
 
 ## common/scripted_effects/CWIC_Religion_GUI.txt
 
