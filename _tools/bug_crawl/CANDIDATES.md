@@ -2380,9 +2380,9 @@
 
 ## common/on_actions/wars_end_on_actions.txt
 
-- [ ] `common/on_actions/wars_end_on_actions.txt:214` (copy-paste) The Suez EGY-retakes-1296 block is duplicated verbatim, so ISR gets country_event suez.30 twice for the same control change.  
+- [x] `common/on_actions/wars_end_on_actions.txt:214` (copy-paste) The Suez EGY-retakes-1296 block is duplicated verbatim, so ISR gets country_event suez.30 twice for the same control change. **Fixed:** Removed the duplicate Suez state-control branch that sent the same retaking event to Israel.  
   Fix: `Delete lines 214-231`
-- [ ] `common/on_actions/wars_end_on_actions.txt:259` (always-true) CCW_Over is checked as a country flag, but it is only ever set and checked as a global flag, so NOT = { has_country_flag = CCW_Over } is always true and the CCW events keep firing after the war ends.  
+- [x] `common/on_actions/wars_end_on_actions.txt:259` (always-true) CCW_Over is checked as a country flag, but it is only ever set and checked as a global flag, so NOT = { has_country_flag = CCW_Over } is always true and the CCW events keep firing after the war ends. **Fixed:** Read the global CCW_Over flag when suppressing repeat Chinese Civil War state-control outcomes.  
   Fix: `Change to NOT = { has_global_flag = CCW_Over } at lines 259 and 277`
 
 ## common/on_actions/wars_on_actions.txt
