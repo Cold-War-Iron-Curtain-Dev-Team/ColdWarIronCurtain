@@ -1569,9 +1569,9 @@
 
 ## common/national_focus/NGR_Marxist_60s_70s.txt
 
-- [ ] `common/national_focus/NGR_Marxist_60s_70s.txt:414` (copy-paste) NGR_Ties_with_Ghana changes Ghana-Algeria opinions instead of Niger-Ghana, copied from the Algeria focus.  
+- [x] `common/national_focus/NGR_Marxist_60s_70s.txt:414` (copy-paste) NGR_Ties_with_Ghana changes Ghana-Algeria opinions instead of Niger-Ghana, copied from the Algeria focus. **Fixed:** Applies both bonuses to Niger and Ghana rather than Ghana and Algeria.  
   Fix: `Change to NGR = { add_opinion_modifier = { target = GHA ... } } and GHA = { add_opinion_modifier = { target = NGR ... } }.`
-- [ ] `common/national_focus/NGR_Marxist_60s_70s.txt:1722` (copy-paste) NGR_Ties_With_North_Korea improves relations with NGA (Nigeria) instead of KPA, copied from Reduce Tensions With Nigeria.  
+- [x] `common/national_focus/NGR_Marxist_60s_70s.txt:1722` (copy-paste) NGR_Ties_With_North_Korea improves relations with NGA (Nigeria) instead of KPA, copied from Reduce Tensions With Nigeria. **Fixed:** Applies the reciprocal opinion rewards between Niger and KPA.  
   Fix: `Replace NGA with KPA in both opinion blocks (lines 1722 and 1726).`
 
 ## common/national_focus/PAK_70s_Shared.txt
