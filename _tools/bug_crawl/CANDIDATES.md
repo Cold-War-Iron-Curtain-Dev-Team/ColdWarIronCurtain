@@ -3942,7 +3942,7 @@
 
 ## events/build_building.txt
 
-- [ ] `events/build_building.txt:39` (copy-paste) build_building.10 builds a civilian factory in the scoped state and another in event_target:target. Its siblings build only in event_target:target.  
+- [x] `events/build_building.txt:39` (copy-paste) build_building.10 builds a civilian factory in the scoped state and another in event_target:target. Its siblings build only in event_target:target. **Fixed:** Build the industrial complex only in the supplied event target, matching the other construction events.  
   Fix: `Delete the bare add_building_construction block (lines 39-43).`
 
 ## events/chile.txt
