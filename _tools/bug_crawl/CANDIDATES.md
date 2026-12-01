@@ -2604,7 +2604,7 @@
 
 ## common/scripted_effects/IncomeGenerator.txt
 
-- [ ] `common/scripted_effects/IncomeGenerator.txt:1637` (always-false) Space spending is gated on country flag Space_Program_Active, which is never set anywhere in the mod, so space expenditure/slider cost is always zero.
+- [ ] `common/scripted_effects/IncomeGenerator.txt:1637` (always-false) Space spending is gated on country flag Space_Program_Active, which is never set anywhere in the mod, so space expenditure/slider cost is always zero. **Deferred:** The only Space_Program_Active consumers are the budget and its preview. Space-project participation has no agreed equivalent flag or eligibility trigger.
 
 ## common/scripted_effects/IncomeGenerator_ideas_and_flags.txt
 
