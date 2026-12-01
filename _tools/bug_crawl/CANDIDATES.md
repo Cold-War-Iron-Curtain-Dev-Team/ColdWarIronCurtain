@@ -2711,7 +2711,7 @@
 
 ## common/scripted_effects/Pensions.txt
 
-- [ ] `common/scripted_effects/Pensions.txt:16` (always-true) At the top tier (increased_pensions_3), increase_pensions falls into 'NOT has increased_pensions' and adds increased_pensions alongside _3, so the else (+100 PP) can never run.  
+- [x] `common/scripted_effects/Pensions.txt:16` (always-true) At the top tier (increased_pensions_3), increase_pensions falls into 'NOT has increased_pensions' and adds increased_pensions alongside _3, so the else (+100 PP) can never run. **Fixed:** Granted political power at maximum pensions instead of stacking the base pension idea.  
   Fix: `Add a first branch: if = { limit = { has_idea = increased_pensions_3 } add_political_power = 100 }, and turn the rest into else_ifs.`
 
 ## common/scripted_effects/RUS_Election_Effects.txt
