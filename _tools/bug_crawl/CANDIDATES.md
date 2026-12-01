@@ -3144,9 +3144,9 @@
 
 ## events/Cambodia.txt
 
-- [ ] `events/Cambodia.txt:9` (copy-paste) cambodia.1 uses desc cambodia.2.d (the news event's desc) instead of its own.  
+- [x] `events/Cambodia.txt:9` (copy-paste) cambodia.1 uses desc cambodia.2.d (the news event's desc) instead of its own. **Refuted:** The shared cambodia.2.d text describes the war declaration handled by both events. There is no separate cambodia.1.d translation.  
   Fix: `desc = cambodia.1.d (if that loc exists), otherwise null`
-- [ ] `events/Cambodia.txt:96` (always-false) cambodia.2 news event has no available option for KPA or KOR: option a excludes them and no other option includes them.  
+- [x] `events/Cambodia.txt:96` (always-false) cambodia.2 news event has no available option for KPA or KOR: option a excludes them and no other option includes them. **Fixed:** Let both Koreas use the default Cambodian civil war news response.  
   Fix: `Remove TAG = KPA and TAG = KOR from option a's NOT block`
 
 ## events/Cambodian_Elections.txt
