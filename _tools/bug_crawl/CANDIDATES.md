@@ -2353,9 +2353,9 @@
 
 ## common/on_actions/INO_on_actions.txt
 
-- [ ] `common/on_actions/INO_on_actions.txt:39` (always-false) The else_if (INS annexes SMK) repeats the first if's whole limit plus country_exists = INS, so it can never be reached.  
+- [x] `common/on_actions/INO_on_actions.txt:39` (always-false) The else_if (INS annexes SMK) repeats the first if's whole limit plus country_exists = INS, so it can never be reached. **Fixed:** Consolidated the two South Maluku capitulation branches and assigned annexation to INS when it exists, or to Indonesia otherwise.  
   Fix: `Move the INS branch first (if with country_exists = INS, else for the INO annex) or add NOT = { country_exists = INS } to the first if`
-- [ ] `common/on_actions/INO_on_actions.txt:133` (scope) on_paradrop scopes are reversed: ROOT is the paradropping country and THIS the target state, so ROOT = { state = 668 } and FROM = { original_tag = INO } never match; the fired unit_leader_event smk.13 also does not exist.
+- [x] `common/on_actions/INO_on_actions.txt:133` (scope) on_paradrop scopes are reversed: ROOT is the paradropping country and THIS the target state, so ROOT = { state = 668 } and FROM = { original_tag = INO } never match; the fired unit_leader_event smk.13 also does not exist. **Fixed:** Used vanilla’s paradrop scopes to detect an Indonesian landing in Seram, then notified Indonesia with the previously undefined event.
 
 ## common/on_actions/SDI_on_actions.txt
 
