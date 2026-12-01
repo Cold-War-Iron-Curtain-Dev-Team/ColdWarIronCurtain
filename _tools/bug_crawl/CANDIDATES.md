@@ -2911,9 +2911,9 @@
 
 ## common/scripted_guis/Arab_League_gui.txt
 
-- [ ] `common/scripted_guis/Arab_League_gui.txt:393` (always-false) Denounce action checks has_variable = arab_league_member, but membership is a country flag; the variable is never set, so members never get the opinion penalty.  
+- [x] `common/scripted_guis/Arab_League_gui.txt:393` (always-false) Denounce action checks has_variable = arab_league_member, but membership is a country flag; the variable is never set, so members never get the opinion penalty. **Fixed:** Apply denouncement opinion penalties to members identified by the league’s membership flag.  
   Fix: `has_country_flag = arab_league_member (and move it into every_country limit)`
-- [ ] `common/scripted_guis/Arab_League_gui.txt:1724` (dead-end) 'Embargo arab state' (option 12) only sets the action when the player meets war/badboy conditions, and never populates arab_league_option_country_list, so no target can ever be chosen and the proposal can't be submitted.
+- [x] `common/scripted_guis/Arab_League_gui.txt:1724` (dead-end) 'Embargo arab state' (option 12) only sets the action when the player meets war/badboy conditions, and never populates arab_league_option_country_list, so no target can ever be chosen and the proposal can't be submitted. **Fixed:** Populate the embargo resolution’s country picker with other league members after the proposer meets the existing eligibility checks.
 
 ## common/scripted_guis/COMECON.txt
 
