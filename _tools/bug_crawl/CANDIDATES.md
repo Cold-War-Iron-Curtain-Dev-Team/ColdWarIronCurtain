@@ -574,7 +574,7 @@
 
 ## common/ideas/KOR.txt
 
-- [ ] `common/ideas/KOR.txt:21` (other) KOR_national_security_act occupied-state modifiers have inverted signs, making the security act help resistance in occupied territory.  
+- [x] `common/ideas/KOR.txt:21` (other) KOR_national_security_act occupied-state modifiers have inverted signs, making the security act help resistance in occupied territory. **Fixed:** Make the National Security Act increase occupied-state compliance growth and reduce resistance, matching the direction of the 1957 revision.  
   Fix: `Flip signs: compliance_growth_on_our_occupied_states = 0.1, and resistance_damage_to_garrison/resistance_growth/resistance_target _on_our_occupied_states = -0.1`
 
 ## common/ideas/MNC_Effects.txt
