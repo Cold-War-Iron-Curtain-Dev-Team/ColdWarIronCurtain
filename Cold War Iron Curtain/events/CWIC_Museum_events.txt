@@ -1214,8 +1214,8 @@ country_event = {
 	}
 }
 
-# 23 February 1999: Silent Hill ships in North America (USA, CAN)
-# Optional cleared cue hook: cwic_silent_hill_cue (runs silently by default).
+# 23 February 1999: Silent Hill ships in North America (USA, CAN + World)
+# Plays Akira Yamaoka's opening main theme (sound/events/cwic_silent_hill_cue.wav).
 country_event = {
 	id = cwic_museum.1034
 	hidden = yes
@@ -1236,15 +1236,28 @@ country_event = {
 	picture = GFX_report_event_generic_read_write
 	is_triggered_only = yes
 
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_museum_seen_silent_hill_1999
+			set_country_flag = cwic_heard_silent_hill_cue
+			scoped_sound_effect = cwic_silent_hill_cue
+		}
+	}
+
 	option = {
 		name = cwic_museum.34.a
 		add_political_power = 10
 		add_stability = 0.01
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_sh_news_sent } }
+			set_global_flag = cwic_museum_sh_news_sent
+			news_event = { id = cwic_museum.134 days = 2 }
+		}
 	}
 }
 
 # 4 March 1999: Silent Hill launches in Japan (JAP)
-# Optional cleared cue hook: cwic_silent_hill_cue (runs silently by default).
+# Plays Akira Yamaoka's opening main theme (sound/events/cwic_silent_hill_cue.wav).
 country_event = {
 	id = cwic_museum.1035
 	hidden = yes
@@ -1265,6 +1278,14 @@ country_event = {
 	picture = GFX_report_event_generic_read_write
 	is_triggered_only = yes
 
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_museum_seen_silent_hill_1999
+			set_country_flag = cwic_heard_silent_hill_cue
+			scoped_sound_effect = cwic_silent_hill_cue
+		}
+	}
+
 	option = {
 		name = cwic_museum.35.a
 		add_political_power = 15
@@ -1275,6 +1296,43 @@ country_event = {
 			uses = 1
 			category = software_tech
 		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_sh_news_sent } }
+			set_global_flag = cwic_museum_sh_news_sent
+			news_event = { id = cwic_museum.134 days = 2 }
+		}
+	}
+}
+
+news_event = {
+	id = cwic_museum.134
+	title = cwic_museum.134.t
+	desc = cwic_museum.134.d
+	picture = GFX_news_event_generic_read_write
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { tag = JAP }
+		NOT = { has_country_flag = cwic_museum_seen_silent_hill_1999 }
+	}
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			every_country = {
+				limit = {
+					is_ai = no
+					NOT = { tag = JAP }
+					NOT = { has_country_flag = cwic_heard_silent_hill_cue }
+				}
+				scoped_sound_effect = cwic_silent_hill_cue
+			}
+		}
+	}
+
+	option = {
+		name = cwic_museum.134.a
 	}
 }
 
