@@ -804,9 +804,9 @@
 
 ## common/national_focus/50s_PER.txt
 
-- [ ] `common/national_focus/50s_PER.txt:3422` (copy-paste) PER_Condemn_Soviet_Aggression changes ISR<->SOV opinion instead of PER<->SOV.  
+- [x] `common/national_focus/50s_PER.txt:3422` (copy-paste) PER_Condemn_Soviet_Aggression changes ISR<->SOV opinion instead of PER<->SOV. **Fixed:** Apply the Soviet aggression opinion penalties between Iran and the Soviet Union.  
   Fix: `Replace ISR with PER in both blocks (lines 3422 and 3430).`
-- [ ] `common/national_focus/50s_PER.txt:4518` (scope) reverse_add_opinion_modifier in PER scope targets PER itself, so the trade embargo is applied PER->PER instead of ENG->PER.  
+- [x] `common/national_focus/50s_PER.txt:4518` (scope) reverse_add_opinion_modifier in PER scope targets PER itself, so the trade embargo is applied PER->PER instead of ENG->PER. **Fixed:** Use Britain as the embargo source when Iran nationalizes its oil.  
   Fix: `Use target = ENG (or ENG = { add_opinion_modifier = { target = PER modifier = trade_embargo } }).`
 
 ## common/national_focus/50s_SRT.txt
