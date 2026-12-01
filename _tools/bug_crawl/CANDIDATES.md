@@ -579,7 +579,7 @@
 
 ## common/ideas/MNC_Effects.txt
 
-- [ ] `common/ideas/MNC_Effects.txt:299` (copy-paste) cwic_mnc_elite_capture_t5 consumer_goods_factor breaks the tier progression (t3 0.06, t4 0.08, t5 0.01).  
+- [x] `common/ideas/MNC_Effects.txt:299` (copy-paste) cwic_mnc_elite_capture_t5 consumer_goods_factor breaks the tier progression (t3 0.06, t4 0.08, t5 0.01). **Fixed:** Raise tier-five elite capture’s consumer goods factor to `0.10` to continue the tier progression.  
   Fix: `consumer_goods_factor = 0.10`
 
 ## common/ideas/New_Ideologies_Ideas.txt
