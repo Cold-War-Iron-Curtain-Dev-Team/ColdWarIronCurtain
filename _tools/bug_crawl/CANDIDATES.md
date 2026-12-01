@@ -2492,7 +2492,7 @@
 
 ## common/scripted_effects/CWIC_Religion_GUI.txt
 
-- [ ] `common/scripted_effects/CWIC_Religion_GUI.txt:110` (scope) Shinto missionary option checks PREV = { is_owned_by = JAP } in a country-scoped effect, so the state trigger is evaluated in a wrong/undefined scope.  
+- [x] `common/scripted_effects/CWIC_Religion_GUI.txt:110` (scope) Shinto missionary option checks PREV = { is_owned_by = JAP } in a country-scoped effect, so the state trigger is evaluated in a wrong/undefined scope. **Fixed:** Applied the Japan ownership and Shinto demographic tests in the same capital-state scope.  
   Fix: `replace PREV = { is_owned_by = JAP } with capital_scope = { is_owned_by = JAP } (or original_tag = JAP)`
 
 ## common/scripted_effects/CWIC_focus_tree_transitions.txt
