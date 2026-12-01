@@ -1547,7 +1547,7 @@
 
 ## common/national_focus/MLA_Initial_Emergency.txt
 
-- [ ] `common/national_focus/MLA_Initial_Emergency.txt:471` (var-unset) MLA_Expand_Non-Chinese_Supporter_Bases sets MLA_Main_Support_temp but calls add_Alt_Support, which reads MLA_Alt_Support_temp (unset), so no support is added.  
+- [x] `common/national_focus/MLA_Initial_Emergency.txt:471` (var-unset) MLA_Expand_Non-Chinese_Supporter_Bases sets MLA_Main_Support_temp but calls add_Alt_Support, which reads MLA_Alt_Support_temp (unset), so no support is added. **Fixed:** Passes the intended support to the effect that reads the alternate-group variable.  
   Fix: `Change to set_temp_variable = { MLA_Alt_Support_temp = 5 } (or call add_Main_Support).`
 
 ## common/national_focus/MON_1950s.txt
