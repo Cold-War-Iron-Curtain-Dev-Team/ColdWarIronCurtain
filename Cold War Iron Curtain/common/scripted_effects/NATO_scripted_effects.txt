@@ -107,20 +107,21 @@ NATO_clear_member_state = {
 	clear_variable = NATO_vote_intention
 }
 
-# Rebuilds the council member cache from the faction. Any scope.
-NATO_sync_membership = {
-	# Countries flagged in their history file as members at game start
-	every_country = {
-		limit = {
-			has_country_flag = NATO_starting_member
-			NOT = { is_nato_member = yes }
-		}
-		NATO_join = yes
-	}
+# Apply bookmark membership flags outside the on_join_faction callback.
+NATO_apply_starting_membership = {
 	every_country = {
 		limit = { has_country_flag = NATO_starting_member }
 		clr_country_flag = NATO_starting_member
+		if = {
+			limit = { is_nato_member = no }
+			NATO_join = yes
+		}
 	}
+	NATO_sync_membership = yes
+}
+
+# Rebuilds the council member cache from the faction.
+NATO_sync_membership = {
 	clear_array = NAT.NATO_member_countries
 	every_country = {
 		limit = { NATO_council_member = yes }
