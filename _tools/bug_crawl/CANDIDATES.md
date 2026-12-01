@@ -2363,7 +2363,7 @@
 
 ## common/on_actions/VIE_on_actions.txt
 
-- [ ] `common/on_actions/VIE_on_actions.txt:97` (scope) on_annex CCC branches check ROOT = CCC and FROM = VIE, but ROOT is the annexer and FROM the annexed, so VIE annexing CCC never triggers VIE_Vinh.4 or VIE_finish_the_binh_xuyen.  
+- [x] `common/on_actions/VIE_on_actions.txt:97` (scope) on_annex CCC branches check ROOT = CCC and FROM = VIE, but ROOT is the annexer and FROM the annexed, so VIE annexing CCC never triggers VIE_Vinh.4 or VIE_finish_the_binh_xuyen. **Fixed:** Checked the annexing Vietnam in ROOT and the annexed Binh Xuyen state in FROM for both outcomes.  
   Fix: `Swap ROOT and FROM in the limits at lines 97-101 and 109-113`
 
 ## common/on_actions/WW3_on_actions.txt
