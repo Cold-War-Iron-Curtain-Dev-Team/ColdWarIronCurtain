@@ -584,18 +584,18 @@
 
 ## common/ideas/New_Ideologies_Ideas.txt
 
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:658` (copy-paste) Turkish_Reperations targets HOL, copied from Dutch_Corporations (934).
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:3319` (copy-paste) TUR_Peripheral_Pact targets TUR (itself) instead of ISR; copied from ISR_Peripheral_Pact.  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:658` (copy-paste) Turkish_Reperations targets HOL, copied from Dutch_Corporations (934). **Fixed:** Direct Yugoslavia’s Turkish reparations modifiers to Turkey.
+- [x] `common/ideas/New_Ideologies_Ideas.txt:3319` (copy-paste) TUR_Peripheral_Pact targets TUR (itself) instead of ISR; copied from ISR_Peripheral_Pact. **Fixed:** Target Israel with Turkey’s Peripheral Pact trade modifier.  
   Fix: `Change line 3319 to `tag = ISR`.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:7450` (other) cultural_rev_anarchy4 is 10x off the series (stability_weekly -0.08 / war_support_weekly 0.08) between tier 3 (-0.006) and tier 5 (-0.01).  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:7450` (other) cultural_rev_anarchy4 is 10x off the series (stability_weekly -0.08 / war_support_weekly 0.08) between tier 3 (-0.006) and tier 5 (-0.01). **Fixed:** Correct tier-four Cultural Revolution anarchy to `-0.008` weekly stability and `0.008` weekly war support.  
   Fix: `Set lines 7450-7451 to -0.008 / 0.008.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:11676` (copy-paste) US ideas Office_of_Minority_Business_Enterprise, ERA_Amendment and War_Powers_Resolution keep `allowed_civil_war = { has_government = communism }`, copied from Expert_Guerilla_Fighters.  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:11676` (copy-paste) US ideas Office_of_Minority_Business_Enterprise, ERA_Amendment and War_Powers_Resolution keep `allowed_civil_war = { has_government = communism }`, copied from Expert_Guerilla_Fighters. **Fixed:** Remove the copied communist civil-war eligibility requirement from the Office of Minority Business Enterprise, ERA Amendment, and War Powers Resolution.  
   Fix: `Empty the allowed_civil_war blocks (`allowed_civil_war = { }`) as the neighbouring US ideas do.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:12870` (copy-paste) french_advisors cancels on war with YUG instead of FRA.  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:12870` (copy-paste) french_advisors cancels on war with YUG instead of FRA. **Fixed:** Cancel French advisors when at war with France.  
   Fix: `Change `has_war_with = YUG` to `has_war_with = FRA` at 12870.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:12910` (copy-paste) cuban_advisors cancels on war with YUG instead of CUB.  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:12910` (copy-paste) cuban_advisors cancels on war with YUG instead of CUB. **Fixed:** Cancel Cuban advisors when at war with Cuba.  
   Fix: `Change `has_war_with = YUG` to `has_war_with = CUB` at 12910.`
-- [ ] `common/ideas/New_Ideologies_Ideas.txt:12995` (copy-paste) thai_advisors cancels on war with BRD (Burundi) instead of SIA (Siam).  
+- [x] `common/ideas/New_Ideologies_Ideas.txt:12995` (copy-paste) thai_advisors cancels on war with BRD (Burundi) instead of SIA (Siam). **Fixed:** Cancel Thai advisors when at war with Siam.  
   Fix: `Change `BRD` to `SIA` at 12995.`
 
 ## common/ideas/PRC_50s.txt
