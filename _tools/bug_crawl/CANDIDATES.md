@@ -2763,7 +2763,7 @@
 
 ## common/scripted_effects/USA_1980s_scripted_effects.txt
 
-- [ ] `common/scripted_effects/USA_1980s_scripted_effects.txt:292` (copy-paste) setup_USA_Modern_Racial_Discrimination adds War_on_Drugs_Modifier instead of the racism modifier, so the RACISM_* variables it sets are never applied.  
+- [x] `common/scripted_effects/USA_1980s_scripted_effects.txt:292` (copy-paste) setup_USA_Modern_Racial_Discrimination adds War_on_Drugs_Modifier instead of the racism modifier, so the RACISM_* variables it sets are never applied. **Fixed:** Applied the modern racial discrimination dynamic modifier to its own setup variables.  
   Fix: `modifier = USA_racial_discrimination_dynamic_modifier`
 
 ## common/scripted_effects/USA_Indochina_Effects.txt
