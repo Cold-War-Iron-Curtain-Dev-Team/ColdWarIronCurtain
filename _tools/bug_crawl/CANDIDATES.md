@@ -181,7 +181,7 @@
 
 ## common/decisions/Huks_Insurgency.txt
 
-- [ ] `common/decisions/Huks_Insurgency.txt:24` (other) huks_surrender removes all HUK cores first, then tries to clear huk_barrios on states that are core of HUK, so nothing gets cleared.  
+- [x] `common/decisions/Huks_Insurgency.txt:24` (other) huks_surrender removes all HUK cores first, then tries to clear huk_barrios on states that are core of HUK, so nothing gets cleared. **Fixed:** Clear Huk barrio strength in each Huk core state before removing its core.  
   Fix: `Move the clear_variable loop before the remove_core_of loop (or merge them).`
 
 ## common/decisions/IC_Influence.txt
