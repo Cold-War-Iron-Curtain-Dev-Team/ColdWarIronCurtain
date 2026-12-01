@@ -1009,7 +1009,7 @@
 
 ## common/national_focus/BAN_70s_First_General_Election.txt
 
-- [ ] `common/national_focus/BAN_70s_First_General_Election.txt:224` (dead-end) BAN_Respond_To_Famine and BAN_Responding_To_Famine (line 390) require country flag Bangladesh_Famine, which is never set anywhere in the mod, so both focuses and their follow-ups BAN_Form_BaKSAL / BAN_Empower_BakSAL are unreachable.
+- [x] `common/national_focus/BAN_70s_First_General_Election.txt:224` (dead-end) BAN_Respond_To_Famine and BAN_Responding_To_Famine (line 390) require country flag Bangladesh_Famine, which is never set anywhere in the mod, so both focuses and their follow-ups BAN_Form_BaKSAL / BAN_Empower_BakSAL are unreachable. **Fixed:** Connect both Awami League famine response focuses to the relief window set by the existing famine event.
 
 ## common/national_focus/BAN_East_Pakistan_Cofederation.txt
 
