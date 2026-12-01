@@ -3080,11 +3080,11 @@
 
 ## events/AustraliaSkeleton.txt
 
-- [ ] `events/AustraliaSkeleton.txt:2358` (always-false) ASTElection.17 options check has_global_flag no_joh / joh_for_pm, but SkeletonAST.18 sets them as country flags, so both options are never available.  
+- [x] `events/AustraliaSkeleton.txt:2358` (always-false) ASTElection.17 options check has_global_flag no_joh / joh_for_pm, but SkeletonAST.18 sets them as country flags, so both options are never available. **Fixed:** Use the country-scoped Joh outcome flags to unlock the matching 1987 Australian election options.  
   Fix: `Replace has_global_flag = no_joh / joh_for_pm with has_country_flag at 2358 and 2379.`
-- [ ] `events/AustraliaSkeleton.txt:2459` (always-false) ASTElection.18 options use has_global_flag no_joh / joh_for_pm, which are only ever set as country flags; neither option can be picked.  
+- [x] `events/AustraliaSkeleton.txt:2459` (always-false) ASTElection.18 options use has_global_flag no_joh / joh_for_pm, which are only ever set as country flags; neither option can be picked. **Fixed:** Use the country-scoped Joh outcome flags to unlock the matching 1990 Australian election options.  
   Fix: `Use has_country_flag at 2459 and 2494.`
-- [ ] `events/AustraliaSkeleton.txt:2576` (always-false) SkeletonAST.21 (Keating ousts Hawke) options use has_global_flag no_joh / joh_for_pm, which are never set globally; neither option is available.  
+- [x] `events/AustraliaSkeleton.txt:2576` (always-false) SkeletonAST.21 (Keating ousts Hawke) options use has_global_flag no_joh / joh_for_pm, which are never set globally; neither option is available. **Fixed:** Use the country-scoped Joh outcome flags to unlock the matching Hawke leadership challenge options.  
   Fix: `Use has_country_flag at 2576 and 2595.`
 
 ## events/Ayub_Khan_1965_Events.txt
