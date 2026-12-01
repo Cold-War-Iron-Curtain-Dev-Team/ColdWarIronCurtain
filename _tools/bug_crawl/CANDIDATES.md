@@ -2265,7 +2265,7 @@
 
 ## common/national_focus/WGR_Junta_Gehlen.txt
 
-- [ ] `common/national_focus/WGR_Junta_Gehlen.txt:371` (copy-paste) Abolish_Allied_Control_Initiative_34 shows the 'decrease NATO trust' tooltip but never changes Nato_Trust; it lowers WGR_Gehlen_Unrest instead with no tooltip.  
+- [x] `common/national_focus/WGR_Junta_Gehlen.txt:371` (copy-paste) Abolish_Allied_Control_Initiative_34 shows the 'decrease NATO trust' tooltip but never changes Nato_Trust; it lowers WGR_Gehlen_Unrest instead with no tooltip. **Fixed:** Apply the advertised decrease in NATO trust and display the existing unrest reduction.  
   Fix: `Add add_to_variable = { var = Nato_Trust value = -X } (and WGR_Gehlen_Decrease_Unrest_tt if the unrest change is intended)`
 
 ## common/national_focus/WGR_Junta_Speidel.txt
