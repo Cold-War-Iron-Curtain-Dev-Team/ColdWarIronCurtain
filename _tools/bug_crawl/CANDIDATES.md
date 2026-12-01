@@ -1823,11 +1823,11 @@
 
 ## common/national_focus/SOV_Stalin_Lives.txt
 
-- [ ] `common/national_focus/SOV_Stalin_Lives.txt:17` (always-false) Root shared focus checks country flags stalin_dead and StalinLive, neither of which is ever set as a country flag, so the entire Stalin-Lives shared tree is unreachable.  
+- [x] `common/national_focus/SOV_Stalin_Lives.txt:17` (always-false) Root shared focus checks country flags stalin_dead and StalinLive, neither of which is ever set as a country flag, so the entire Stalin-Lives shared tree is unreachable. **Fixed:** Use the succession event’s global flag and the existing Stalin path selector for the root focus.  
   Fix: `Use has_global_flag = stalin_dead (or NOT if Stalin should be alive) and replace StalinLive with the actual path flag, e.g. rely on allow_branch SOV_Stalin_Path.`
-- [ ] `common/national_focus/SOV_Stalin_Lives.txt:870` (cancel-out) SOV_Deport_Chechens_to_Tajikistan accumulates the Chechen population from states 265/404 into SOV.rel_transfer/pop_transfer_total, then immediately resets both to 0 before adding them to state 804, so the deported population just vanishes.  
+- [x] `common/national_focus/SOV_Stalin_Lives.txt:870` (cancel-out) SOV_Deport_Chechens_to_Tajikistan accumulates the Chechen population from states 265/404 into SOV.rel_transfer/pop_transfer_total, then immediately resets both to 0 before adding them to state 804, so the deported population just vanishes. **Fixed:** Clear transfer totals before collecting the population from the source states, so the destination receives the full scripted transfer.  
   Fix: `Move the two set_variable = 0 resets before the 265/404 blocks.`
-- [ ] `common/national_focus/SOV_Stalin_Lives.txt:1257` (always-false) every_owned_state limit requires region = 136 AND region = 251 simultaneously, which no state satisfies, so the Ukrainian transfer does nothing.  
+- [x] `common/national_focus/SOV_Stalin_Lives.txt:1257` (always-false) every_owned_state limit requires region = 136 AND region = 251 simultaneously, which no state satisfies, so the Ukrainian transfer does nothing. **Fixed:** Allow the Ukrainian transfer to select states from either eligible Central Asian region.  
   Fix: `Wrap the region checks in OR = { region = 136 region = 251 }.`
 
 ## common/national_focus/SOV_Troika.txt
