@@ -612,7 +612,7 @@
 
 ## common/ideas/SWK_ideas.txt
 
-- [ ] `common/ideas/SWK_ideas.txt:88` (typo) An inline comment swallows `instant = yes` in SWK_Brooke_Dockyard equipment_bonus, so the bonus is not instant unlike every sibling.  
+- [x] `common/ideas/SWK_ideas.txt:88` (typo) An inline comment swallows `instant = yes` in SWK_Brooke_Dockyard equipment_bonus, so the bonus is not instant unlike every sibling. **Fixed:** Move the Brooke Dockyard instant equipment bonus out of its inline comment.  
   Fix: `Move instant = yes onto its own line before the comment`
 
 ## common/ideas/Tibet.txt
