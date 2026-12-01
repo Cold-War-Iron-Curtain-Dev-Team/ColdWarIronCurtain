@@ -3657,7 +3657,7 @@
 
 ## events/Six_Days_War.txt
 
-- [ ] `events/Six_Days_War.txt:1275` (other) SIX_DAYS_WAR.23 ('Eilat Retaken') gives Israel back only state 755, not 1296, which SIX_DAYS_WAR.21 transferred to Egypt.  
+- [x] `events/Six_Days_War.txt:1275` (other) SIX_DAYS_WAR.23 ('Eilat Retaken') gives Israel back only state 755, not 1296, which SIX_DAYS_WAR.21 transferred to Egypt. **Fixed:** Return Eilat and the adjoining state that Egypt captured together in the preceding border-war outcome.  
   Fix: `Add transfer_state = 1296 inside ISR = { } in SIX_DAYS_WAR.23, if 1296 is meant to be returned.`
 
 ## events/SovietUnion_Focus_Events.txt
