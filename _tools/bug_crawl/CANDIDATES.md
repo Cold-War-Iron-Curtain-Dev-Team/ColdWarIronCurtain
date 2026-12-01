@@ -2738,8 +2738,8 @@
 
 ## common/scripted_effects/SIA_scripted_effects.txt
 
-- [ ] `common/scripted_effects/SIA_scripted_effects.txt:237` (always-false) Phibun/Phao/Sarit_Action_Count are checked against 10 and reset, but nothing in the mod ever increments them, so the reset branch never fires.
-- [ ] `common/scripted_effects/SIA_scripted_effects.txt:1036` (other) The separatist pulse passes each culture's current Thaification progress as the change amount, so SIA_Change_Thaificiation_Progress doubles progress every pulse instead of adding the rate.  
+- [x] `common/scripted_effects/SIA_scripted_effects.txt:237` (always-false) Phibun/Phao/Sarit_Action_Count are checked against 10 and reset, but nothing in the mod ever increments them, so the reset branch never fires. **Fixed:** Counted each resolved Phibun, Phao and Sarit action so that the existing tenth-action reset can run.
+- [x] `common/scripted_effects/SIA_scripted_effects.txt:1036` (other) The separatist pulse passes each culture's current Thaification progress as the change amount, so SIA_Change_Thaificiation_Progress doubles progress every pulse instead of adding the rate. **Fixed:** Advanced Thaification by each culture’s existing rate rather than adding its accumulated progress.  
   Fix: `Use THIS.SIA_Separatist_Culture_Group_Thaification_Rate^v as the change amount.`
 
 ## common/scripted_effects/SOV_scripted_effects.txt
