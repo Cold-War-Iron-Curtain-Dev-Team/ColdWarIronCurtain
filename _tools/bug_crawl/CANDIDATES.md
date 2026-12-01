@@ -2101,7 +2101,7 @@
 
 ## common/national_focus/USA_Humphrey_1960.txt
 
-- [ ] `common/national_focus/USA_Humphrey_1960.txt:406` (typo) Flag case mismatch: Fair_Tax_Act_Vote set, Fair_Tax_Act_vote checked.  
+- [x] `common/national_focus/USA_Humphrey_1960.txt:406` (typo) Flag case mismatch: Fair_Tax_Act_Vote set, Fair_Tax_Act_vote checked. **Fixed:** Accept both focus-flag spellings for Fair Tax Act in the Congress queue and decision, including existing saves.  
   Fix: `Set `Fair_Tax_Act_vote` or check both cases.`
 
 ## common/national_focus/USA_Humphrey_1964.txt
