@@ -2435,13 +2435,13 @@
 
 ## common/scripted_effects/American_Primary_Effects.txt
 
-- [ ] `common/scripted_effects/American_Primary_Effects.txt:2964` (typo) Brown New England branch indexes with ^var:ROOT.Brown_Position while every sibling uses ^ROOT.Brown_Position.  
+- [x] `common/scripted_effects/American_Primary_Effects.txt:2964` (typo) Brown New England branch indexes with ^var:ROOT.Brown_Position while every sibling uses ^ROOT.Brown_Position. **Fixed:** Read the Brown support slot with the same indexed variable syntax as the other regions.  
   Fix: `Canidate_Support^ROOT.Brown_Position`
-- [ ] `common/scripted_effects/American_Primary_Effects.txt:3254` (var-unset) Weekly_Primary_Stat_Updates uses index i inside a for_loop_effect whose loop variable is v; i is unset, so candidates get fundraising from the wrong index.  
+- [x] `common/scripted_effects/American_Primary_Effects.txt:3254` (var-unset) Weekly_Primary_Stat_Updates uses index i inside a for_loop_effect whose loop variable is v; i is unset, so candidates get fundraising from the wrong index. **Fixed:** Used the weekly primary fundraiser loop’s own v index.  
   Fix: `Dem_Fundraising_Score^v`
-- [ ] `common/scripted_effects/American_Primary_Effects.txt:3262` (other) Kerr/Barkley/Harriman/Russell launches append to Dem_Canidates and score arrays but not Dem_Campaign_Funds (Kefauver at 4028 and setup at 4669/4700 do), so Dem_Campaign_Funds indices drift from Dem_Canidates.  
+- [x] `common/scripted_effects/American_Primary_Effects.txt:3262` (other) Kerr/Barkley/Harriman/Russell launches append to Dem_Canidates and score arrays but not Dem_Campaign_Funds (Kefauver at 4028 and setup at 4669/4700 do), so Dem_Campaign_Funds indices drift from Dem_Canidates. **Fixed:** Initialized the aligned campaign-funds entry when Kerr, Barkley, Harriman, or Russell joins the 1952 primary.  
   Fix: `Add the same #Fundraising Setup block to the other four launches.`
-- [ ] `common/scripted_effects/American_Primary_Effects.txt:4811` (copy-paste) Montana (388) CurrentDemStateLeader is set twice: 22 at 4784, then overwritten with 34 at 4811 (both commented James Murray).  
+- [x] `common/scripted_effects/American_Primary_Effects.txt:4811` (copy-paste) Montana (388) CurrentDemStateLeader is set twice: 22 at 4784, then overwritten with 34 at 4811 (both commented James Murray). **Fixed:** Kept Montana’s first assignment to James Murray and removed its duplicate overwrite.  
   Fix: `Delete line 4811 (or correct the state id if another state was intended).`
 
 ## common/scripted_effects/Authoriatian_GUI.txt
