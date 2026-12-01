@@ -1699,9 +1699,9 @@
 
 ## common/national_focus/PRC_SOV_50s.txt
 
-- [ ] `common/national_focus/PRC_SOV_50s.txt:1957` (always-false) PRC_SOV_Begin_Modernization requires Clamp_Down_on_Anti-Soviet_Retoric, which is exclusive with Mao_Zedong_Returns_to_Power, so the Great Leap Forward branch can never fire.  
+- [x] `common/national_focus/PRC_SOV_50s.txt:1957` (always-false) PRC_SOV_Begin_Modernization requires Clamp_Down_on_Anti-Soviet_Retoric, which is exclusive with Mao_Zedong_Returns_to_Power, so the Great Leap Forward branch can never fire. **Fixed:** The modernization focus accepts either political path and reaches the matching existing economic reward.  
   Fix: `null`
-- [ ] `common/national_focus/PRC_SOV_50s.txt:2260` (scope) PRC_SOV_Tackle_the_Housing_Crisis uses every_state with no limit, adding 2 building slots to every state in the world.  
+- [x] `common/national_focus/PRC_SOV_50s.txt:2260` (scope) PRC_SOV_Tackle_the_Housing_Crisis uses every_state with no limit, adding 2 building slots to every state in the world. **Fixed:** Housing construction adds the slots only to Chinese-owned states.  
   Fix: `Use every_owned_state.`
 
 ## common/national_focus/PRC_SOV_60s.txt
