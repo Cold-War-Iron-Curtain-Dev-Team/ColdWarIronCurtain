@@ -1278,9 +1278,9 @@
 
 ## common/national_focus/HUM_1950s.txt
 
-- [ ] `common/national_focus/HUM_1950s.txt:472` (typo) add_popularity uses popularity = 5 (500%) instead of a fraction like 0.05.  
+- [x] `common/national_focus/HUM_1950s.txt:472` (typo) add_popularity uses popularity = 5 (500%) instead of a fraction like 0.05. **Fixed:** Applies the intended five-point liberal-conservative popularity shift.  
   Fix: `popularity = 0.05`
-- [ ] `common/national_focus/HUM_1950s.txt:1026` (scope) add_resource is used directly in country scope; it is a state-scoped effect and does nothing here.  
+- [x] `common/national_focus/HUM_1950s.txt:1026` (scope) add_resource is used directly in country scope; it is a state-scoped effect and does nothing here. **Fixed:** Adds seven oil to Southwark through the capital state scope.  
   Fix: `Wrap in capital_scope = { add_resource = { type = oil amount = 7 } }.`
 
 ## common/national_focus/HUN_60s_Kadar.txt
