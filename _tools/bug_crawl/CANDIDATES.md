@@ -779,9 +779,9 @@
 
 ## common/national_focus/50s_NGA.txt
 
-- [ ] `common/national_focus/50s_NGA.txt:408` (copy-paste) NGA_1950_lyttleton_constitution always swaps NGA_macpherson_constitution_4, but Kano riots can also be reached via the Richards branch (invite_foreign_companies_to_kaduna/kano), where the country holds NGA_richards_constitution; that idea is then never removed. The sibling Robertson focus handles both cases with ifs.  
+- [x] `common/national_focus/50s_NGA.txt:408` (copy-paste) NGA_1950_lyttleton_constitution always swaps NGA_macpherson_constitution_4, but Kano riots can also be reached via the Richards branch (invite_foreign_companies_to_kaduna/kano), where the country holds NGA_richards_constitution; that idea is then never removed. The sibling Robertson focus handles both cases with ifs. **Fixed:** Replace whichever of the Richards or Macpherson constitutions is active when adopting Lyttelton.  
   Fix: `Wrap in if/else like Robertson: if has_idea NGA_macpherson_constitution_4 swap it, else_if has_idea NGA_richards_constitution swap that to NGA_lyttleton_constitution.`
-- [ ] `common/national_focus/50s_NGA.txt:1526` (dead-end) NGA_1950_a_unitary_nigeria requires country flag colony_won, which is never set anywhere in the mod, so the whole unitary branch (centralize_the_north, blend_sharia_law, unitary_civil_service) is unreachable.  
+- [x] `common/national_focus/50s_NGA.txt:1526` (dead-end) NGA_1950_a_unitary_nigeria requires country flag colony_won, which is never set anywhere in the mod, so the whole unitary branch (centralize_the_north, blend_sharia_law, unitary_civil_service) is unreachable. **Fixed:** Unlock unitary Nigeria after both wars end and all five territories ceded to the rebel countries return to colonial control.  
   Fix: `Set colony_won in the event/effect that resolves the rebellion in the colony's favour (e.g. the nga50s_rebellion outcome), or change the trigger to a flag that is actually set.`
 
 ## common/national_focus/50s_NIC.txt
