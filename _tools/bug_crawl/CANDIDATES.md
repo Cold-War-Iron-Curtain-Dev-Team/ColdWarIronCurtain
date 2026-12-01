@@ -3269,11 +3269,11 @@
 
 ## events/France.txt
 
-- [ ] `events/France.txt:392` (dead-end) fre_report.1 fires fre_report.2 with news_event, but fre_report.2 is a country_event; fre_report.2 does the same with fre_report.3 and .4 (lines 444, 450).  
+- [x] `events/France.txt:392` (dead-end) fre_report.1 fires fre_report.2 with news_event, but fre_report.2 is a country_event; fre_report.2 does the same with fre_report.3 and .4 (lines 444, 450). **Fixed:** Schedule the three French reports as country events, matching their definitions and preserving their delays.  
   Fix: `Use country_event = { id = ... days = ... } for all three calls.`
-- [ ] `events/France.txt:2108` (copy-paste) fra_crisis.13 option a (de Gaulle returns, the historical outcome) has its AI weight set to 0 under the DEFAULT rule with historical focus; option b is also 0 when historical, so both options are 0 in historical games.  
+- [x] `events/France.txt:2108` (copy-paste) fra_crisis.13 option a (de Gaulle returns, the historical outcome) has its AI weight set to 0 under the DEFAULT rule with historical focus; option b is also 0 when historical, so both options are 0 in historical games. **Fixed:** Let historical settings select de Gaulle’s return, and keep the explicitly forced Algerian compromise available.  
   Fix: `In option a, zero the weight only for FRA_ALGERIAN_COMPROMISE (drop the DEFAULT+historical branch); in option b, change the duplicate modifier to zero on DEFAULT+historical.`
-- [ ] `events/France.txt:2394` (typo) fra_army.4 puts else inside the if block instead of after it, so the legacy OOB branch is malformed and never runs as a fallback.  
+- [x] `events/France.txt:2394` (typo) fra_army.4 puts else inside the if block instead of after it, so the legacy OOB branch is malformed and never runs as a fallback. **Fixed:** Load the legacy carrier OOB when Man the Guns is unavailable.  
   Fix: `Close the if before else: if = { limit = {...} load_oob = "USS_LANGLEY" } else = { load_oob = "USS_LANGLEY_Legacy" }`
 
 ## events/French_Elections.txt
