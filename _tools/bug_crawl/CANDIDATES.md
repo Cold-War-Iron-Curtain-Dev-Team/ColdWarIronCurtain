@@ -1313,7 +1313,7 @@
 
 ## common/national_focus/INO_50s.txt
 
-- [ ] `common/national_focus/INO_50s.txt:135` (typo) Air/Navy capability changes set temp vars INO_Air_TNI / INO_Navy_TNI instead of INO_Air_TNI_Temp / INO_Navy_TNI_Temp, so INO_Armed_Forces_Capability_Change_Effect ignores them.  
+- [x] `common/national_focus/INO_50s.txt:135` (typo) Air/Navy capability changes set temp vars INO_Air_TNI / INO_Navy_TNI instead of INO_Air_TNI_Temp / INO_Navy_TNI_Temp, so INO_Armed_Forces_Capability_Change_Effect ignores them. **Fixed:** Sends the air and naval capability adjustments through the temp variables read by the armed forces effect.  
   Fix: `Rename to INO_Air_TNI_Temp and INO_Navy_TNI_Temp at lines 135, 139, 358, 362.`
 
 ## common/national_focus/INO_Hatta_50s.txt
