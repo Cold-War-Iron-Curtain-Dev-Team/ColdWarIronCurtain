@@ -2961,11 +2961,11 @@
 
 ## common/scripted_guis/PRC_Generic_GUI.txt
 
-- [ ] `common/scripted_guis/PRC_Generic_GUI.txt:104` (copy-paste) Influence pie slices 1 and 2 test array index 0 instead of 1 and 2.  
+- [x] `common/scripted_guis/PRC_Generic_GUI.txt:104` (copy-paste) Influence pie slices 1 and 2 test array index 0 instead of 1 and 2. **Fixed:** Use the matching influence-array index for each of the first three pie slices.  
   Fix: `Use ^1 on line 104 and ^2 on line 105.`
-- [ ] `common/scripted_guis/PRC_Generic_GUI.txt:369` (copy-paste) General and marginal class next-page buttons count PRC_major_class_array instead of their own arrays.  
+- [x] `common/scripted_guis/PRC_Generic_GUI.txt:369` (copy-paste) General and marginal class next-page buttons count PRC_major_class_array instead of their own arrays. **Fixed:** Use each class’s own array to decide whether its next page exists.  
   Fix: `Use PRC_general_class_array at 369 and PRC_marginal_class_array at 383.`
-- [ ] `common/scripted_guis/PRC_Generic_GUI.txt:394` (typo) Major/general class page-button effects are named *_click_enabled, so clicking them never changes the page.  
+- [x] `common/scripted_guis/PRC_Generic_GUI.txt:394` (typo) Major/general class page-button effects are named *_click_enabled, so clicking them never changes the page. **Fixed:** Bind the four pagination effects to their click events while retaining the separate enable triggers.  
   Fix: `Rename the four effect keys to major_class_previous_page_click, major_class_next_page_click, general_class_previous_page_click, general_class_next_page_click.`
 
 ## common/scripted_guis/ROC_50s_Warlord_scripted_gui.txt
