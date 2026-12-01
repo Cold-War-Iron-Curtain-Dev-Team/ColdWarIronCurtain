@@ -3004,7 +3004,7 @@
 
 ## common/scripted_triggers/FRE_Indochina_Triggers.txt
 
-- [ ] `common/scripted_triggers/FRE_Indochina_Triggers.txt:464` (other) FRE_operation_cooldown_ready_trigger omits the Pollux cooldown, so the FRE_Operation_Cooldown_Pollux flag (set in FRE_Indochina_Effects.txt:4788/4860) never blocks a new operation.  
+- [x] `common/scripted_triggers/FRE_Indochina_Triggers.txt:464` (other) FRE_operation_cooldown_ready_trigger omits the Pollux cooldown, so the FRE_Operation_Cooldown_Pollux flag (set in FRE_Indochina_Effects.txt:4788/4860) never blocks a new operation. **Fixed:** Include Operation Pollux in the same 60-day cooldown checks as the other Indochina operations.  
   Fix: `Add AND = { has_country_flag = FRE_Operation_Cooldown_Pollux NOT = { has_country_flag = { flag = FRE_Operation_Cooldown_Pollux days > 59 } } } to the OR.`
 
 ## common/scripted_triggers/IC_spending_level_triggers.txt
