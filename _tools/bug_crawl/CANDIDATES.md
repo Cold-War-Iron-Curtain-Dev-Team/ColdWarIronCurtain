@@ -833,13 +833,13 @@
 
 ## common/national_focus/60s_BUL.txt
 
-- [ ] `common/national_focus/60s_BUL.txt:740` (scope) Bulgaria sets its own autonomy (set_autonomy target = BUL from BUL scope) instead of the overlord freeing it; repeated in every independence focus.  
+- [x] `common/national_focus/60s_BUL.txt:740` (scope) Bulgaria sets its own autonomy (set_autonomy target = BUL from BUL scope) instead of the overlord freeing it; repeated in every independence focus. **Fixed:** Have the current overlord release Bulgaria in all eight independence focuses, with a guard for already independent runs.  
   Fix: `Wrap in the overlord scope, e.g. if = { limit = { is_subject = yes } overlord = { set_autonomy = { target = BUL autonomy_state = autonomy_free } } }.`
-- [ ] `common/national_focus/60s_BUL.txt:1944` (scope) BUL_60s_Stage_monarchist_coup_in_Romania starts a monarchist civil war in Bulgaria, not Romania.  
+- [x] `common/national_focus/60s_BUL.txt:1944` (scope) BUL_60s_Stage_monarchist_coup_in_Romania starts a monarchist civil war in Bulgaria, not Romania. **Fixed:** Start the monarchist civil war in Romania if it exists.  
   Fix: `ROM = { start_civil_war = { ideology = monarchism size = 0.65 } }`
-- [ ] `common/national_focus/60s_BUL.txt:2446` (other) random_owned_controlled_state blocks in BUL_60s_Join_EEU and BUL_60s_Blessings_of_democracy contain only a limit and no effect, so no factory is built.  
+- [x] `common/national_focus/60s_BUL.txt:2446` (other) random_owned_controlled_state blocks in BUL_60s_Join_EEU and BUL_60s_Blessings_of_democracy contain only a limit and no effect, so no factory is built. **Fixed:** Build one civilian factory in the eligible controlled state selected by each focus.  
   Fix: `Add add_extra_state_shared_building_slots + add_building_construction = { type = industrial_complex level = N instant_build = yes } inside each block.`
-- [ ] `common/national_focus/60s_BUL.txt:3445` (always-false) BUL_60s_Status_Quo2 requires both Absolute_monarchy_michael and Constitutional_monarchy_michael, which descend from mutually exclusive foci, so it can never be taken.  
+- [x] `common/national_focus/60s_BUL.txt:3445` (always-false) BUL_60s_Status_Quo2 requires both Absolute_monarchy_michael and Constitutional_monarchy_michael, which descend from mutually exclusive foci, so it can never be taken. **Fixed:** Make either of Michael’s mutually exclusive monarchy paths sufficient for the status quo focus.  
   Fix: `Merge into one prerequisite block (OR): prerequisite = { focus = BUL_60s_Absolute_monarchy_michael focus = BUL_60s_Constitutional_monarchy_michael }`
 
 ## common/national_focus/60s_ETH.txt
