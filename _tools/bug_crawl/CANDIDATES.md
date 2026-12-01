@@ -3482,7 +3482,7 @@
 
 ## events/Malaysia.txt
 
-- [ ] `events/Malaysia.txt:531` (copy-paste) MAL_ISLAND.4 ('Britain Rejects the Offer') transfers Christmas/Cocos Islands to Malaya exactly like the acceptance event MAL_ISLAND.3.  
+- [x] `events/Malaysia.txt:531` (copy-paste) MAL_ISLAND.4 ('Britain Rejects the Offer') transfers Christmas/Cocos Islands to Malaya exactly like the acceptance event MAL_ISLAND.3. **Fixed:** Preserve British ownership of Christmas Island and the Cocos Islands when Britain rejects the offer.  
   Fix: `Remove the two transfer_state lines from MAL_ISLAND.4 option a.`
 
 ## events/Mongolia50s.txt
