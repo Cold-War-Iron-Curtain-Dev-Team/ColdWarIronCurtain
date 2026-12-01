@@ -1174,7 +1174,7 @@
 
 ## common/national_focus/FRA_1960s_Maoist.txt
 
-- [ ] `common/national_focus/FRA_1960s_Maoist.txt:3922` (copy-paste) Expel_Sartre_From_the_PCF lowers Trotskyist popularity in ENG instead of France.  
+- [x] `common/national_focus/FRA_1960s_Maoist.txt:3922` (copy-paste) Expel_Sartre_From_the_PCF lowers Trotskyist popularity in ENG instead of France. **Fixed:** Apply the Trotskyist popularity penalty in France when the PCF expels Sartre.  
   Fix: `Replace ENG = { add_popularity ... } with add_popularity at ROOT scope`
 
 ## common/national_focus/FRA_1970s.txt
