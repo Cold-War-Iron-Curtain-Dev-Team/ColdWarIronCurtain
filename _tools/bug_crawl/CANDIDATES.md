@@ -1511,8 +1511,8 @@
 
 ## common/national_focus/Liberia_Hist_80s.txt
 
-- [ ] `common/national_focus/Liberia_Hist_80s.txt:302` (other) Focus adds undefined idea Industrial_Compensation.
-- [ ] `common/national_focus/Liberia_Hist_80s.txt:573` (other) Focus adds undefined idea Military_Boost.
+- [x] `common/national_focus/Liberia_Hist_80s.txt:302` (other) Focus adds undefined idea Industrial_Compensation. **Fixed:** Awards the existing Liberian national spirit LIB_Industrial_Compensation.
+- [x] `common/national_focus/Liberia_Hist_80s.txt:573` (other) Focus adds undefined idea Military_Boost. **Fixed:** Awards the existing Liberian national spirit LIB_Military_Boost.
 
 ## common/national_focus/MAL_1950s.txt
 
