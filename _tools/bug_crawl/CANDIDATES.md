@@ -43,7 +43,7 @@
 
 ## common/characters/SLU.txt
 
-- [ ] `common/characters/SLU.txt:13` (typo) Undefined trait 'militia_officer'.
+- [x] `common/characters/SLU.txt:13` (typo) Undefined trait 'militia_officer'. **Fixed:** Use the mod’s militias_officer trait for the Sulu and Moro militia commanders.
 
 ## common/characters/USA.txt
 
