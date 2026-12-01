@@ -1769,7 +1769,7 @@
 
 ## common/national_focus/SIK_50s.txt
 
-- [ ] `common/national_focus/SIK_50s.txt:350` (copy-paste) ETR_Denounce_KMT adds the denounce opinion toward CHI but the reverse opinion targets SIK instead of CHI.  
+- [x] `common/national_focus/SIK_50s.txt:350` (copy-paste) ETR_Denounce_KMT adds the denounce opinion toward CHI but the reverse opinion targets SIK instead of CHI. **Fixed:** Apply reciprocal KMT condemnation between East Turkestan and Nationalist China.  
   Fix: `Change the reverse_add_opinion_modifier target to CHI.`
 
 ## common/national_focus/SMK_50s.txt
