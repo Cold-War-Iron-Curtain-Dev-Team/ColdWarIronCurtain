@@ -3094,12 +3094,12 @@
 
 ## events/Bangladesh.txt
 
-- [ ] `events/Bangladesh.txt:357` (copy-paste) BAN_FOR.10 option b fires BAN_FOR.10 again (itself, fire_only_once) instead of a follow-up event.
-- [ ] `events/Bangladesh.txt:1901` (copy-paste) ZR_Regime.7 option b sends ZR_Regime.7 (itself, fire_only_once) to PRC. It should send ZR_Regime.8, the PRC response event, which is otherwise never fired.  
+- [x] `events/Bangladesh.txt:357` (copy-paste) BAN_FOR.10 option b fires BAN_FOR.10 again (itself, fire_only_once) instead of a follow-up event. **Fixed:** Remove Bangladesh’s duplicate self-notification after it rejects the offer, leaving India’s refusal event in place.
+- [x] `events/Bangladesh.txt:1901` (copy-paste) ZR_Regime.7 option b sends ZR_Regime.7 (itself, fire_only_once) to PRC. It should send ZR_Regime.8, the PRC response event, which is otherwise never fired. **Fixed:** Send China the response event instead of reusing Bangladesh’s outreach event.  
   Fix: `PRC = { country_event = ZR_Regime.8 }`
-- [ ] `events/Bangladesh.txt:3610` (copy-paste) BAN_JSD.3 (Soviet economic aid) adds the BAN<->PRC large_increase opinion pair twice; the second pair was presumably meant to be SOV.  
+- [x] `events/Bangladesh.txt:3610` (copy-paste) BAN_JSD.3 (Soviet economic aid) adds the BAN<->PRC large_increase opinion pair twice; the second pair was presumably meant to be SOV. **Fixed:** Apply the second mutual opinion increase to Bangladesh and the Soviet Union after Soviet economic aid.  
   Fix: `Change target/scope in the 3610-3621 blocks from PRC to SOV.`
-- [ ] `events/Bangladesh.txt:4887` (copy-paste) BAN_CC.5 (reached from the Privatization_Campaign option) removes Large_Privatization_Campaign instead of Privatization_Campaign, so the idea is never removed.  
+- [x] `events/Bangladesh.txt:4887` (copy-paste) BAN_CC.5 (reached from the Privatization_Campaign option) removes Large_Privatization_Campaign instead of Privatization_Campaign, so the idea is never removed. **Fixed:** Remove the privatization idea that the previous stage granted.  
   Fix: `remove_ideas = Privatization_Campaign at 4887.`
 
 ## events/Bhutan.txt
