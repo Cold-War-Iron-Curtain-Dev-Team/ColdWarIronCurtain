@@ -3990,5 +3990,5 @@
 
 ## events/zimbabwe.txt
 
-- [ ] `events/zimbabwe.txt:297` (typo) rho.103 ai_chance modifiers have an OR of game-rule checks but no factor, so the game rules never zero out the option. This affects both options (also line 318).  
+- [x] `events/zimbabwe.txt:297` (typo) rho.103 ai_chance modifiers have an OR of game-rule checks but no factor, so the game rules never zero out the option. This affects both options (also line 318). **Fixed:** Honor forced election winners, and restore the existing United Rhodesia Party option so its still-selectable rule does not disable every result.  
   Fix: `add factor = 0 inside both modifiers (lines 296-307 and 317-328)`
