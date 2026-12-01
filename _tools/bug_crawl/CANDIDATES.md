@@ -275,9 +275,9 @@
 
 ## common/decisions/KOR_Ministry_of_National_Defense.txt
 
-- [ ] `common/decisions/KOR_Ministry_of_National_Defense.txt:11` (always-false) Reform_Capital_Guard_Command needs date < 1950.1.1, which is never true in a 1950+ mod. Reform_Capital_Guard_Command2 (line 1624) requires this decision, so that one is unreachable too.  
+- [x] `common/decisions/KOR_Ministry_of_National_Defense.txt:11` (always-false) Reform_Capital_Guard_Command needs date < 1950.1.1, which is never true in a 1950+ mod. Reform_Capital_Guard_Command2 (line 1624) requires this decision, so that one is unreachable too. **Fixed:** Kept the valid 1949 formation window and made the later reform check for the template created by the original decision.  
   Fix: `Widen the window (e.g. date < 1959.12.31).`
-- [ ] `common/decisions/KOR_Ministry_of_National_Defense.txt:1150` (copy-paste) Form_36th_Infantry_Division swaps the state and province ids: it uses province 7121 as a state and state 1127 as prioritize_location.  
+- [x] `common/decisions/KOR_Ministry_of_National_Defense.txt:1150` (copy-paste) Form_36th_Infantry_Division swaps the state and province ids: it uses province 7121 as a state and state 1127 as prioritize_location. **Fixed:** Corrected the 36th Infantry Division’s state and spawn province to 1127 and 7121.  
   Fix: `has_full_control_of_state = 1127; 1127 = { create_unit = { ... prioritize_location = 7121 } }`
 
 ## common/decisions/KOR_National_Assembly.txt
