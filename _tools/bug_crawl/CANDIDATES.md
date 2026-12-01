@@ -569,7 +569,7 @@
 
 ## common/ideas/Indonesia.txt
 
-- [ ] `common/ideas/Indonesia.txt:283` (other) INO_Indonesian_Economic_Boom on_add sets temp variable money_to_gain but never calls the money effect, so it does nothing.  
+- [x] `common/ideas/Indonesia.txt:283` (other) INO_Indonesian_Economic_Boom on_add sets temp variable money_to_gain but never calls the money effect, so it does nothing. **Fixed:** Apply the Indonesian Economic Boom’s configured cash grant through the existing money effect when the idea is added.  
   Fix: `Add add_money_with_tooltip_effect = yes after the set_temp_variable line`
 
 ## common/ideas/KOR.txt
