@@ -1369,15 +1369,15 @@
 
 ## common/national_focus/ITALY_1950s.txt
 
-- [ ] `common/national_focus/ITALY_1950s.txt:183` (always-true) ITA_Dominate_the_Adriatic has an empty if (only a limit), so the slots and dockyard are always added without the check.  
+- [x] `common/national_focus/ITALY_1950s.txt:183` (always-true) ITA_Dominate_the_Adriatic has an empty if (only a limit), so the slots and dockyard are always added without the check. **Fixed:** Moves the state slots and construction inside the focus's existing state conditions.  
   Fix: `Move the add_extra_state_shared_building_slots/add_building_construction lines inside the if block after limit.`
-- [ ] `common/national_focus/ITALY_1950s.txt:1919` (always-true) ITA_Invest_in_Naples has the same empty if: the limit gates nothing.  
+- [x] `common/national_focus/ITALY_1950s.txt:1919` (always-true) ITA_Invest_in_Naples has the same empty if: the limit gates nothing. **Fixed:** Moves the state slots and construction inside the focus's existing state conditions.  
   Fix: `Move the effects inside the if block.`
-- [ ] `common/national_focus/ITALY_1950s.txt:3355` (always-true) ITA_Appeal_to_the_Southern_Working_Class has the same empty if: the limit gates nothing.  
+- [x] `common/national_focus/ITALY_1950s.txt:3355` (always-true) ITA_Appeal_to_the_Southern_Working_Class has the same empty if: the limit gates nothing. **Fixed:** Moves the state slots and construction inside the focus's existing state conditions.  
   Fix: `Move the effects inside the if block.`
-- [ ] `common/national_focus/ITALY_1950s.txt:3841` (always-true) ITA_Develop_Umbria has the same empty if: the limit gates nothing.  
+- [x] `common/national_focus/ITALY_1950s.txt:3841` (always-true) ITA_Develop_Umbria has the same empty if: the limit gates nothing. **Fixed:** Moves the state slots and construction inside the focus's existing state conditions.  
   Fix: `Move the effects inside the if block.`
-- [ ] `common/national_focus/ITALY_1950s.txt:4102` (always-true) ITA_Invest_in_the_Piedmont has the same empty if: the limit gates nothing.  
+- [x] `common/national_focus/ITALY_1950s.txt:4102` (always-true) ITA_Invest_in_the_Piedmont has the same empty if: the limit gates nothing. **Fixed:** Moves the state slots and construction inside the focus's existing state conditions.  
   Fix: `Move the effects inside the if block.`
 
 ## common/national_focus/JAP_alt_his_national_focus.txt
