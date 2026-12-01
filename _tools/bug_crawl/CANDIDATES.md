@@ -1832,7 +1832,7 @@
 
 ## common/national_focus/SOV_Troika.txt
 
-- [ ] `common/national_focus/SOV_Troika.txt:14` (always-false) Troika root focus requires country flag StalinDie, which is never set anywhere, so the Troika shared tree can never be started.  
+- [x] `common/national_focus/SOV_Troika.txt:14` (always-false) Troika root focus requires country flag StalinDie, which is never set anywhere, so the Troika shared tree can never be started. **Fixed:** Use the established global succession flag and the Troika path’s existing branch gate.  
   Fix: `Remove has_country_flag = StalinDie (allow_branch already gates on SOV_Troika_Path) or set the flag where the Troika path is chosen.`
 
 ## common/national_focus/SOV_Ustinov.txt
