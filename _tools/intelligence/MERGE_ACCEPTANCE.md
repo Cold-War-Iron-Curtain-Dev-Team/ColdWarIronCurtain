@@ -75,6 +75,52 @@ before merging `mkultra-dev` into `development-branch`.**
     `sound/events/cwic_windows_95_startup.wav`) and bespoke event artwork
     (`interface/CWIC_windows_95.gfx`).
 
+## Added on November 30, 2026
+
+Release target: MKUltra, psychotronics and the espionage system are slated for CWIC 0.5.
+
+- **Event text and sources:** all 107 descriptions of the six event groups (MKUltra
+  core, projects and consequences; Warsaw Pact national files; the Soviet file and the
+  Directorate; the East-West interplay) were rewritten from sources read for the
+  purpose, 130 to 178 words each. Every described event of the research layers now
+  carries a `# Sources:` comment (134 events); invented events say so.
+  `CWIC Backup/documentation/MKUltra_Psychotronics_Sources.md` indexes them and is
+  rebuilt with `_tools/intelligence/sources_index.py`.
+- **Events that could fire before the thing they describe** now wait for it:
+  `cwic_mkultra.300` (26 July 1963), `.330` (15 July 1977), `.366` (18 September 1975,
+  through the hidden relay `cwic_mkultra.3660`), `.400` (9 June 1983), `.440/.441`
+  (29 September 1995), `.800` (1 October 1994); `cwic_wp_psych.7` (21 July 1981);
+  `cwic_sov_psych.5` (October 1973), `.8` (15 October 1989), `.9` (1 May to 4 July
+  1991), `.10` (16 July 1994); `cwic_interplay.50` (11 June 1977) and `.51` (a week
+  later). Titles, option labels and case-file lines the sources contradict were
+  corrected (the Statler's tenth floor, the Retired Records Center find, MKSEARCH
+  named two years early, SUN STREAK already under DIA, and others).
+- **Lasting consequences:** 15 American options now give an existing timed spirit
+  (Under Inquiry, A House Put in Order, field results); 12 Warsaw Pact options give
+  one of five new timed spirits or change Moscow's opinion of the member
+  (`WP_Psychotronics_consequence_*`). None changes a Research Record.
+- **Operative names:** rolls that printed no name are fixed. Azeri, Belarusian and
+  Soviet Jewish lists had gaps or a repeated index; Kalmyk and Mordvin rolls used a
+  size that was never set; the Aymara block rolled the portrait twice and no surname;
+  the Venda and Pedi lists were misnamed; Tutsi and Sardinian surname sizes were
+  missing; four Bengali Hindu name keys were in the wrong case.
+- **Espionage fixes:** `fbk_target` is a state flag and is now read as one (the Forest
+  Brothers join the list of active insurgencies); a service granted by a focus gives
+  only the vanilla agency when the espionage rule is off; each squad's history is
+  capped at 25 entries (`CWIC_espionage_trim_squad_history`); tooltips and phase texts
+  that printed a raw name now print the technology or a plain sentence; the unloaded
+  `localisation/english/Espionage Prompt.txt` is removed.
+- **Macintosh, Quadra and Windows 98:** `USA_TECH.11` (24 January 1984, the original
+  Macintosh's startup sound), `USA_TECH.13` (the Macintosh Quadra 840AV, 29 July 1993,
+  with that machine's chime) and `USA_TECH.12` (25 June 1998), news events
+  `USA_TECH.111/.113/.112`, and hidden relays `USA_TECH.1010-1013` that make all four
+  computer events land on their day.
+- **Espionage debug events:** `events/CWIC_Espionage_debug_events.txt` (namespace
+  `cwic_esp_debug`, console only): end the slot-one operation as a success, a failure
+  or a detected failure through the mission's own close-out; funds; and for each
+  project a pair of events that lists it and marks every step before its finale done.
+  Written from the code; not yet run in the game.
+
 ## Source regression checks
 
 Run from the repository root:
@@ -92,8 +138,17 @@ guards, operation preview/launch/closeout/abort/reconcile/MIA FIFO queues, all 1
 mission-family/risk bounds, recruitment & Polish/fallback names, all 50 project tokens
 across Bay of Pigs, UIA, Baltics, Tibet, and Valuable, Operation Gladio alignment and
 Coup `3518`, engine-documented command coverage, BOM/encoding/brace hygiene, PNG bit
-depth, sprite/texture integrity, and English localisation completeness. **These tests
+depth, sprite/texture integrity, and English localisation completeness. Since
+November 30, 2026 `check_release_hygiene.py` also checks that every operative name
+roll has a size and six complete lists numbered without gaps, that text the
+espionage windows can show calls only functions that exist, that every described
+event of the research layers has a `# Sources:` comment, and that the Macintosh and
+Windows 98 events, sounds and text are in place (13 tests). **These tests
 are not an HOI4 engine simulation or a substitute for native in-game verification.**
+
+Result on November 30, 2026, working tree on top of `64ae3292e3`: `check_merge.py`
+16 of 16, `check_projects.py` 12 of 12, `test_espionage_recruitment.py` 15 of 15,
+`check_release_hygiene.py` 13 of 13.
 
 ## Native evidence collected on November 5, 2026
 
@@ -102,6 +157,20 @@ are not an HOI4 engine simulation or a substitute for native in-game verificatio
   a fresh, paused USA campaign on May 23, 1949.
 - Diagnostic files and the frozen source snapshot are retained under
   `G:\CWIC-Merge-Acceptance-20261105`.
+
+## Native evidence collected on November 30, 2026
+
+- HOI4 1.19.5.0, CWIC alone in the playset, 1980 bookmark, paused; two launches.
+- Seen in game: the MKUltra folder (register, cover, the Litigation Docket taken out,
+  a row tooltip) and the Directorate folder (register, cover, the Czechoslovak file),
+  each with its tab on the WMD window; the status bars in the MKUltra decision
+  category. Nine screenshots were taken and are kept outside the repository.
+- Found and fixed in that run: a child scripted GUI whose file is read before its
+  parent's is not attached (`error.log`: "Parent window for ... is not found"). The
+  two tab GUIs therefore live in `WMD_Tab_case_files.txt`, read after `WMD_Tab.txt`;
+  the line was gone from `error.log` on the second run.
+- Not seen in game: everything added later that day (the section above), and the
+  1949, 1960 and 1970 bookmarks.
 
 ## Remaining native sign-off gates
 
@@ -117,5 +186,18 @@ are not an HOI4 engine simulation or a substitute for native in-game verificatio
    WP/SOV Psychotronics (multi-country archive notices, Project X, Directorate stages).
 5. Console-test `event USA_TECH.10` and `event USA_TECH.110` to confirm the Windows 95
    startup chime plays cleanly and both event pictures render inside their frames.
+
+6. Console-test `event USA_TECH.11`, `event USA_TECH.13` and `event USA_TECH.12` (and
+   the news events `USA_TECH.111`, `.113`, `.112`): each sound plays once, each picture
+   sits in its frame.
+7. Read ten of the rewritten event descriptions in their windows, the longest among
+   them (`cwic_mkultra.500`, 178 words), and confirm none is cut off; confirm the timed
+   spirits from the consequences show in the option tooltips.
+8. Recruit operatives of the repaired cultures (Azeri, Belarusian, Kalmyk, Mordvin,
+   Aymara, Venda, Pedi, Tutsi, Sardinian, Bengali Hindu) until each shows a first name
+   and a surname.
+
+The step-by-step script for these gates is
+`CWIC Backup/documentation/MKUltra_Playtest_Script.md`.
 
 The actual merge into `development-branch` is a separate action.

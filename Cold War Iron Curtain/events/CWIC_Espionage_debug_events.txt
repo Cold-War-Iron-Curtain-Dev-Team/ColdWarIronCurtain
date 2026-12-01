@@ -1,0 +1,734 @@
+add_namespace = cwic_esp_debug
+
+# Console-only helpers for walking the Black Operations projects without
+# playing for years. Nothing in the mod fires these events. They overwrite
+# operation and project state, so use them on a throwaway game.
+#
+#   As whoever runs the operation (United States or Soviet Union):
+#     event cwic_esp_debug.1     end the operation in slot one now: success, not detected
+#     event cwic_esp_debug.2     end it now: failure, not detected
+#     event cwic_esp_debug.3     end it now: failure, detected
+#     event cwic_esp_debug.4     end it now on its own odds and casualty rolls
+#     event cwic_esp_debug.5     funds: +$5 billion, +100 political power, underfunding lifted
+#   As the United States:
+#     event cwic_esp_debug.10    Cuban Regime Change on the project list
+#     event cwic_esp_debug.11    Cuba: every step before the landing (116) done, materials in hand
+#     event cwic_esp_debug.20    Operation Gladio on the project list
+#     event cwic_esp_debug.21    Gladio: coup (3518) ready in Italy, de Lorenzo leads
+#     event cwic_esp_debug.22    Gladio: coup ready in Italy, Borghese leads
+#     event cwic_esp_debug.23    Gladio: coup ready in Greece
+#     event cwic_esp_debug.24    Gladio: coup ready in Turkey
+#     event cwic_esp_debug.30    CIA Tibetan Program on the project list
+#     event cwic_esp_debug.31    Tibet: every step before the uprising (20009) done
+#     event cwic_esp_debug.40    Operation Valuable on the project list
+#     event cwic_esp_debug.41    Valuable: every step before the uprising (20061) done, monarchists
+#     event cwic_esp_debug.42    Valuable: the same with the republicans
+#   As the Soviet Union (console: tag SOV):
+#     event cwic_esp_debug.50    Western Ukraine on the list, raid and deportation cooldowns lifted
+#     event cwic_esp_debug.51    Ukraine: all but the Vinnytsia cells (505) done; 505 ends it
+#     event cwic_esp_debug.60    Baltics on the list, Baltic cores flagged, cooldowns lifted
+#     event cwic_esp_debug.61    Baltics: all but the Latvian and Estonian cells (515) done; 515 ends it
+#   As either:
+#     event cwic_esp_debug.90    reset this country's projects to their first step
+#
+# .1 to .4 run the slot mission's own timeout (common/decisions/Espionage_System.txt)
+# and then remove the mission. A launch always takes slot one while it is free.
+# .1 to .3 zero the squad's casualty rolls so it comes home fit to launch again;
+# .4 keeps them. The Bay of Pigs landing rolls its own odds after the closeout,
+# so .1 cannot force it; .11 sets training to the maximum, which gives 75%.
+# There is no squad helper: build one in the Black Operations tab (five recruits,
+# then Create Group for 25 political power and $50 million; .5 covers both).
+# For a Gladio coup, pick the same country in the Gladio list and switch Regime
+# Change on; Launch Coup is then offered.
+# After .90, run the project's list event (.10 to .60) again. The reset clears
+# flags and counters only: governments, civil wars, global flags and removed
+# Baltic cores stay as the operations left them, and Shukhevych_Eliminated_Token
+# stays because a Soviet focus and decision read it.
+
+country_event = {
+	id = cwic_esp_debug.1
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				has_active_mission = Espionage_Operation_Slot_1
+				check_variable = { esp_s1_active = 1 }
+			}
+			CWIC_espionage_before_closeout = yes
+			CWIC_espionage_load_slot_1 = yes
+			# The closeout rolls from 0 to 1: 2 always passes, -1 never does.
+			set_variable = { slot_one_success_chance = 2 }
+			set_variable = { slot_one_detection_chance = -1 }
+			set_variable = { slot_one_member_1_casualty = 0 }
+			set_variable = { slot_one_member_2_casualty = 0 }
+			set_variable = { slot_one_member_3_casualty = 0 }
+			set_variable = { slot_one_member_4_casualty = 0 }
+			set_variable = { slot_one_member_5_casualty = 0 }
+			operation_closeout_effect = yes
+			CWIC_espionage_after_action = yes
+			CWIC_espionage_release_slot_1 = yes
+			remove_mission = Espionage_Operation_Slot_1
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.2
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				has_active_mission = Espionage_Operation_Slot_1
+				check_variable = { esp_s1_active = 1 }
+			}
+			CWIC_espionage_before_closeout = yes
+			CWIC_espionage_load_slot_1 = yes
+			set_variable = { slot_one_success_chance = -1 }
+			set_variable = { slot_one_detection_chance = -1 }
+			set_variable = { slot_one_member_1_casualty = 0 }
+			set_variable = { slot_one_member_2_casualty = 0 }
+			set_variable = { slot_one_member_3_casualty = 0 }
+			set_variable = { slot_one_member_4_casualty = 0 }
+			set_variable = { slot_one_member_5_casualty = 0 }
+			operation_closeout_effect = yes
+			CWIC_espionage_after_action = yes
+			CWIC_espionage_release_slot_1 = yes
+			remove_mission = Espionage_Operation_Slot_1
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.3
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				has_active_mission = Espionage_Operation_Slot_1
+				check_variable = { esp_s1_active = 1 }
+			}
+			CWIC_espionage_before_closeout = yes
+			CWIC_espionage_load_slot_1 = yes
+			set_variable = { slot_one_success_chance = -1 }
+			set_variable = { slot_one_detection_chance = 2 }
+			set_variable = { slot_one_member_1_casualty = 0 }
+			set_variable = { slot_one_member_2_casualty = 0 }
+			set_variable = { slot_one_member_3_casualty = 0 }
+			set_variable = { slot_one_member_4_casualty = 0 }
+			set_variable = { slot_one_member_5_casualty = 0 }
+			operation_closeout_effect = yes
+			CWIC_espionage_after_action = yes
+			CWIC_espionage_release_slot_1 = yes
+			remove_mission = Espionage_Operation_Slot_1
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.4
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				has_active_mission = Espionage_Operation_Slot_1
+				check_variable = { esp_s1_active = 1 }
+			}
+			CWIC_espionage_before_closeout = yes
+			CWIC_espionage_load_slot_1 = yes
+			operation_closeout_effect = yes
+			CWIC_espionage_after_action = yes
+			CWIC_espionage_release_slot_1 = yes
+			remove_mission = Espionage_Operation_Slot_1
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.5
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		# currentMoney is in billions, like the operation prices ($1M to $125M).
+		add_to_variable = { currentMoney = 5 }
+		add_political_power = 100
+		clr_country_flag = CWIC_espionage_underfunded
+		CWIC_espionage_mark_gui_dirty = yes
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.10
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = Bay_of_Pigs_Start_Token }
+				NOT = { is_in_array = { black_ops_project_list = 1 } }
+			}
+			add_to_array = { black_ops_project_list = 1 }
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.11
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = Bay_of_Pigs_Start_Token }
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 1 } } }
+				add_to_array = { black_ops_project_list = 1 }
+			}
+			set_country_flag = Cuban_Emigre_Contacts_Token
+			set_country_flag = Brigade_2506_Token
+			set_country_flag = Recruited_Cuban_Pilots_Token
+			set_country_flag = Acquired_Aircraft_for_Cuban_Project_Token
+			set_country_flag = Cuban_Liberation_Air_Force_Token
+			set_country_flag = Rayo_Base_Token
+			set_country_flag = Pilots_Trained_Cuba_Project_Token
+			set_country_flag = Infilitrated_Cuba_Cuba_Project_Token
+			set_country_flag = Contacted_Insurgents_Cuba_Project_Token
+			set_country_flag = Operation_Puma_Token
+			set_country_flag = Psychological_Warfare_Havana_Token
+			set_country_flag = Diversionary_Strikes_Cuba_Project_Token
+			# The landing's gates: 1500 trained men, 100 pilots, 10 landing craft,
+			# 25 aircraft and 5000 rifles. The recount below turns the four aircraft
+			# types into Bay_of_Pigs_Aircraft and ticks the landing craft.
+			if = {
+				limit = { check_variable = { Bay_of_Pigs_Trained_Recruits < 1500 } }
+				set_variable = { Bay_of_Pigs_Trained_Recruits = 1500 }
+			}
+			if = {
+				limit = { check_variable = { Bay_of_Pigs_Pilots < 100 } }
+				set_variable = { Bay_of_Pigs_Pilots = 100 }
+			}
+			if = {
+				limit = { check_variable = { Bay_of_Pigs_Ships < 10 } }
+				set_variable = { Bay_of_Pigs_Ships = 10 }
+			}
+			if = {
+				limit = { check_variable = { Bay_of_Pigs_B26s < 16 } }
+				set_variable = { Bay_of_Pigs_B26s = 16 }
+			}
+			if = {
+				limit = { check_variable = { Bay_of_Pigs_C46s < 8 } }
+				set_variable = { Bay_of_Pigs_C46s = 8 }
+			}
+			if = {
+				limit = { check_variable = { Bay_of_Pigs_AD5s < 4 } }
+				set_variable = { Bay_of_Pigs_AD5s = 4 }
+			}
+			if = {
+				limit = { check_variable = { Bay_of_Pigs_C54s < 4 } }
+				set_variable = { Bay_of_Pigs_C54s = 4 }
+			}
+			if = {
+				limit = { check_variable = { Bay_of_Pigs_Infantry_Equipment < 5000 } }
+				set_variable = { Bay_of_Pigs_Infantry_Equipment = 5000 }
+			}
+			# Not a gate: the landing's own odds (CWIC_espionage_bop_roll_liberation).
+			set_variable = { Bay_of_Pigs_Experience = 100 }
+			CWIC_espionage_bop_recount = yes
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.20
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { is_in_array = { black_ops_project_list = 1000 } }
+			}
+			add_to_array = { black_ops_project_list = 1000 }
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.21
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				ITA = {
+					exists = yes
+					NOT = { has_country_flag = Gladio_Coup_Succeeded }
+				}
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 1000 } } }
+				add_to_array = { black_ops_project_list = 1000 }
+			}
+			ITA = {
+				set_country_flag = Gladio_Coup_Preperations_Done
+				set_country_flag = Gladio_Coup_Leadership_Selected
+			}
+			# Giovanni de Lorenzo; in play the Italian leadership bulletin sets this.
+			set_variable = { Coup_Leader_Selection = 1 }
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.22
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				ITA = {
+					exists = yes
+					NOT = { has_country_flag = Gladio_Coup_Succeeded }
+				}
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 1000 } } }
+				add_to_array = { black_ops_project_list = 1000 }
+			}
+			ITA = {
+				set_country_flag = Gladio_Coup_Preperations_Done
+				set_country_flag = Gladio_Coup_Leadership_Selected
+			}
+			# Junio Valerio Borghese.
+			set_variable = { Coup_Leader_Selection = 2 }
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.23
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				GRE = {
+					exists = yes
+					NOT = { has_country_flag = Gladio_Coup_Succeeded }
+				}
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 1000 } } }
+				add_to_array = { black_ops_project_list = 1000 }
+			}
+			GRE = {
+				set_country_flag = Gladio_Coup_Preperations_Done
+				set_country_flag = Gladio_Coup_Leadership_Selected
+			}
+			# Outside Italy the leadership operation sets 1.
+			set_variable = { Coup_Leader_Selection = 1 }
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.24
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				TUR = {
+					exists = yes
+					NOT = { has_country_flag = Gladio_Coup_Succeeded }
+				}
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 1000 } } }
+				add_to_array = { black_ops_project_list = 1000 }
+			}
+			TUR = {
+				set_country_flag = Gladio_Coup_Preperations_Done
+				set_country_flag = Gladio_Coup_Leadership_Selected
+			}
+			set_variable = { Coup_Leader_Selection = 1 }
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.30
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = CIA_Tibet_Uprising_Done }
+				NOT = { is_in_array = { black_ops_project_list = 20000 } }
+			}
+			add_to_array = { black_ops_project_list = 20000 }
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.31
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = CIA_Tibet_Uprising_Done }
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 20000 } } }
+				add_to_array = { black_ops_project_list = 20000 }
+			}
+			# The uprising needs the insertion and the arms drops; the insertion
+			# needs Camp Hale, Camp Hale the exfiltration, both the first contact.
+			set_country_flag = CIA_Tibet_Contact_Done
+			set_country_flag = CIA_Tibet_Arms_Done
+			set_country_flag = CIA_Tibet_Exfil_Done
+			set_country_flag = CIA_Tibet_Train_Done
+			set_country_flag = CIA_Tibet_Insert_Done
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.40
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = Op_Valuable_Uprising_Done }
+				NOT = { is_in_array = { black_ops_project_list = 20050 } }
+			}
+			add_to_array = { black_ops_project_list = 20050 }
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.41
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = Op_Valuable_Uprising_Done }
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 20050 } } }
+				add_to_array = { black_ops_project_list = 20050 }
+			}
+			# The uprising needs the insertion and a faction; the insertion needs the
+			# smuggling and the paramilitary training, both the exile network.
+			set_country_flag = Op_Valuable_Network_Done
+			set_country_flag = Op_Valuable_Smuggle_Done
+			set_country_flag = Op_Valuable_Paramil_Done
+			set_country_flag = Op_Valuable_Insertion_Done
+			clr_country_flag = Op_Valuable_Faction_Republican
+			set_country_flag = Op_Valuable_Faction_Monarchist
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.42
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = USA
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = Op_Valuable_Uprising_Done }
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 20050 } } }
+				add_to_array = { black_ops_project_list = 20050 }
+			}
+			set_country_flag = Op_Valuable_Network_Done
+			set_country_flag = Op_Valuable_Smuggle_Done
+			set_country_flag = Op_Valuable_Paramil_Done
+			set_country_flag = Op_Valuable_Insertion_Done
+			clr_country_flag = Op_Valuable_Faction_Monarchist
+			set_country_flag = Op_Valuable_Faction_Republican
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.50
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = SOV
+				CWIC_espionage_enabled_trigger = yes
+				has_country_flag = ukranian_seccessionism
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 500 } } }
+				add_to_array = { black_ops_project_list = 500 }
+			}
+			clr_country_flag = Recent_Anti_UIA_Raid
+			clr_country_flag = Recent_Anti_UIA_Deportation
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.51
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = SOV
+				CWIC_espionage_enabled_trigger = yes
+				has_country_flag = ukranian_seccessionism
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 500 } } }
+				add_to_array = { black_ops_project_list = 500 }
+			}
+			# The project ends once Shukhevych and both cell networks are gone
+			# (CWIC_espionage_uia_check_end); the cells need the false leadership.
+			set_country_flag = Established_False_UIA_Leadership
+			set_country_flag = Shukhevych_Eliminated_Token
+			set_country_flag = Arrested_UIA_Cell_1
+			clr_country_flag = Arrested_UIA_Cell_2
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.60
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = SOV
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = CWIC_esp_fbk_pacified }
+				any_owned_state = { is_core_of = FBK }
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 501 } } }
+				add_to_array = { black_ops_project_list = 501 }
+			}
+			# fbk_target is a state flag, set on the Baltic cores by sov.1001.
+			every_owned_state = {
+				limit = {
+					is_core_of = FBK
+					NOT = { has_state_flag = fbk_target }
+				}
+				set_state_flag = fbk_target
+			}
+			clr_country_flag = Recent_Anti_FBK_Raid
+			clr_country_flag = Recent_Anti_FBK_Deportation
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.61
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				tag = SOV
+				CWIC_espionage_enabled_trigger = yes
+				NOT = { has_country_flag = CWIC_esp_fbk_pacified }
+				any_owned_state = { is_core_of = FBK }
+			}
+			if = {
+				limit = { NOT = { is_in_array = { black_ops_project_list = 501 } } }
+				add_to_array = { black_ops_project_list = 501 }
+			}
+			every_owned_state = {
+				limit = {
+					is_core_of = FBK
+					NOT = { has_state_flag = fbk_target }
+				}
+				set_state_flag = fbk_target
+			}
+			# The project ends once Zemaitis and both cell networks are gone
+			# (CWIC_espionage_fbk_check_end); the cells need the radio game.
+			set_country_flag = Established_False_FBK_Network
+			set_country_flag = Zemaitis_Eliminated_Token
+			set_country_flag = Arrested_FBK_Cell_1
+			clr_country_flag = Arrested_FBK_Cell_2
+			CWIC_espionage_refresh_operation_status = yes
+			CWIC_espionage_mark_gui_dirty = yes
+		}
+	}
+}
+
+country_event = {
+	id = cwic_esp_debug.90
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { tag = USA }
+			# Cuban Regime Change
+			clr_country_flag = Cuban_Emigre_Contacts_Token
+			clr_country_flag = Brigade_2506_Token
+			clr_country_flag = Recruited_Cuban_Pilots_Token
+			clr_country_flag = Acquired_Aircraft_for_Cuban_Project_Token
+			clr_country_flag = Cuban_Liberation_Air_Force_Token
+			clr_country_flag = Rayo_Base_Token
+			clr_country_flag = Pilots_Trained_Cuba_Project_Token
+			clr_country_flag = Acquired_Landing_Craft_Cuba_Project_Token
+			clr_country_flag = Infilitrated_Cuba_Cuba_Project_Token
+			clr_country_flag = Contacted_Insurgents_Cuba_Project_Token
+			clr_country_flag = Operation_Puma_Token
+			clr_country_flag = Psychological_Warfare_Havana_Token
+			clr_country_flag = Diversionary_Strikes_Cuba_Project_Token
+			clr_country_flag = Bay_of_Pigs_Start_Token
+			set_variable = { Bay_of_Pigs_Recruits = 0 }
+			set_variable = { Bay_of_Pigs_Trained_Recruits = 0 }
+			set_variable = { Bay_of_Pigs_Pilots = 0 }
+			set_variable = { Bay_of_Pigs_Ships = 0 }
+			set_variable = { Bay_of_Pigs_B26s = 0 }
+			set_variable = { Bay_of_Pigs_C46s = 0 }
+			set_variable = { Bay_of_Pigs_AD5s = 0 }
+			set_variable = { Bay_of_Pigs_C54s = 0 }
+			set_variable = { Bay_of_Pigs_Infantry_Equipment = 0 }
+			set_variable = { Bay_of_Pigs_Experience = 0 }
+			CWIC_espionage_bop_recount = yes
+			# CIA Tibetan Program
+			clr_country_flag = CIA_Tibet_Contact_Done
+			clr_country_flag = CIA_Tibet_Arms_Done
+			clr_country_flag = CIA_Tibet_Exfil_Done
+			clr_country_flag = CIA_Tibet_Train_Done
+			clr_country_flag = CIA_Tibet_Insert_Done
+			clr_country_flag = CIA_Tibet_Psyops_Done
+			clr_country_flag = CIA_Tibet_Dalai_Lama_Escaped
+			clr_country_flag = CIA_Tibet_Assassinate_Done
+			clr_country_flag = CIA_Tibet_Uprising_Done
+			# Operation Valuable
+			clr_country_flag = Op_Valuable_Network_Done
+			clr_country_flag = Op_Valuable_Smuggle_Done
+			clr_country_flag = Op_Valuable_Contact_Done
+			clr_country_flag = Op_Valuable_Paramil_Done
+			clr_country_flag = Op_Valuable_Insertion_Done
+			clr_country_flag = Op_Valuable_Faction_Monarchist
+			clr_country_flag = Op_Valuable_Faction_Republican
+			clr_country_flag = Op_Valuable_Clans_Done
+			clr_country_flag = Op_Valuable_Psyops_Done
+			clr_country_flag = Op_Valuable_Uprising_Done
+			# Gladio coups (.21 to .24)
+			if = {
+				limit = { ITA = { exists = yes } }
+				ITA = {
+					clr_country_flag = Gladio_Coup_Preperations_Done
+					clr_country_flag = Gladio_Coup_Leadership_Selected
+					clr_country_flag = Gladio_Coup_Succeeded
+				}
+			}
+			if = {
+				limit = { GRE = { exists = yes } }
+				GRE = {
+					clr_country_flag = Gladio_Coup_Preperations_Done
+					clr_country_flag = Gladio_Coup_Leadership_Selected
+					clr_country_flag = Gladio_Coup_Succeeded
+				}
+			}
+			if = {
+				limit = { TUR = { exists = yes } }
+				TUR = {
+					clr_country_flag = Gladio_Coup_Preperations_Done
+					clr_country_flag = Gladio_Coup_Leadership_Selected
+					clr_country_flag = Gladio_Coup_Succeeded
+				}
+			}
+			clear_variable = Coup_Leader_Selection
+		}
+		if = {
+			limit = { tag = SOV }
+			# Western Ukraine, while the uprising lasts. Shukhevych_Eliminated_Token
+			# stays: SOV_50s_Industry.txt and the SOV decisions read it too.
+			if = {
+				limit = { has_country_flag = ukranian_seccessionism }
+				clr_country_flag = Established_False_UIA_Leadership
+				clr_country_flag = Arrested_UIA_Cell_1
+				clr_country_flag = Arrested_UIA_Cell_2
+				clr_country_flag = Bandera_Assassinated
+				clr_country_flag = Recent_Anti_UIA_Raid
+				clr_country_flag = Recent_Anti_UIA_Deportation
+			}
+			# The Baltics, while the project lasts.
+			if = {
+				limit = { NOT = { has_country_flag = CWIC_esp_fbk_pacified } }
+				clr_country_flag = Zemaitis_Eliminated_Token
+				clr_country_flag = Established_False_FBK_Network
+				clr_country_flag = Arrested_FBK_Cell_1
+				clr_country_flag = Arrested_FBK_Cell_2
+				clr_country_flag = FBK_Emigres_Neutralized
+				clr_country_flag = Recent_Anti_FBK_Raid
+				clr_country_flag = Recent_Anti_FBK_Deportation
+			}
+		}
+		CWIC_espionage_refresh_operation_status = yes
+		CWIC_espionage_mark_gui_dirty = yes
+	}
+}

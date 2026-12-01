@@ -377,5 +377,130 @@ class ReleaseHygieneTests(unittest.TestCase):
             self.assertIn(key, self.loc_keys)
 
 
+    # ------------------------------------------------------------------
+    # Operative names: every roll the generator makes must be able to print a name.
+    def _name_lists(self) -> dict[str, list[tuple[str, str]]]:
+        lists: dict[str, list[tuple[str, str]]] = {}
+        entry = re.compile(r'check_variable\s*=\s*\{\s*([A-Za-z0-9_^]+)\s*=\s*(\d+)\s*\}')
+        for fn in ('IC_Espionage_Name_Lists.txt', 'CWIC_Espionage_polish_names_scripted_localisation.txt'):
+            text = (MOD / 'common/scripted_localisation' / fn).read_text(encoding='utf-8-sig', errors='replace')
+            for block in re.split(r'defined_text\s*=\s*\{', strip_comments(text))[1:]:
+                name = re.search(r'(?m)^\s*name\s*=\s*"?([A-Za-z0-9_]+)"?', block)
+                if name:
+                    lists[name.group(1)] = entry.findall(block)
+        return lists
+
+    def test_operative_name_lists_are_complete(self):
+        lists = self._name_lists()
+        effects = ''.join(p.read_text(encoding='utf-8-sig', errors='replace')
+                          for p in (MOD / 'common/scripted_effects').glob('*.txt'))
+        sizes = dict(re.findall(r'set_variable = \{ ([a-z_0-9]+_(?:first_name|surname)_number) = (\d+) \}', effects))
+        generator = (MOD / 'common/scripted_effects/Espionage_Name_Generation.txt').read_text(encoding='utf-8-sig', errors='replace')
+        rolled = sorted(set(re.findall(r'max = ([a-z_0-9]+_(?:first_name|surname)_number)', generator)))
+        self.assertGreater(len(rolled), 600)
+        slot_vars = {
+            'first_name': ['first_name^i', 'paramilitary_operative_squad_leader_first_name^current_page']
+            + [f'paramilitary_operative_squad_unit_{n}_first_name^current_page' for n in (2, 3, 4, 5)],
+            'surname': ['surname^i', 'paramilitary_operative_squad_leader_surname^current_page']
+            + [f'paramilitary_operative_squad_unit_{n}_surname^current_page' for n in (2, 3, 4, 5)],
+        }
+        problems = []
+        for roll in rolled:
+            base = roll[:-len('_number')]
+            kind = 'first_name' if base.endswith('first_name') else 'surname'
+            if roll not in sizes:
+                problems.append(f'{roll} is rolled but never set')
+                continue
+            for suffix, var in zip(('', '_1', '_2', '_3', '_4', '_5'), slot_vars[kind]):
+                rows = lists.get(base + suffix)
+                if rows is None:
+                    problems.append(f'list {base + suffix} is not defined')
+                    continue
+                if len(rows) != int(sizes[roll]):
+                    problems.append(f'{base + suffix} has {len(rows)} names, {roll} = {sizes[roll]}')
+                if [r[1] for r in rows] != [str(i) for i in range(1, len(rows) + 1)]:
+                    problems.append(f'{base + suffix} is not numbered 1..{len(rows)}')
+                if {r[0] for r in rows} != {var}:
+                    problems.append(f'{base + suffix} does not read {var}')
+        self.assertEqual(problems, [], '\n'.join(problems[:40]))
+
+    def test_name_keys_and_shown_text_call_only_defined_functions(self):
+        defined = set(self._name_lists())
+        for p in (MOD / 'common/scripted_localisation').glob('*.txt'):
+            if p.name in ('IC_Espionage_Name_Lists.txt', 'CWIC_Espionage_polish_names_scripted_localisation.txt'):
+                continue
+            defined |= set(re.findall(r'(?m)^\s*name\s*=\s*"?([A-Za-z0-9_]+)"?', p.read_text(encoding='utf-8-sig', errors='replace')))
+        loc_text = (MOD / 'localisation/english/lar_operations_l_english.yml').read_text(encoding='utf-8-sig')
+        values = dict(re.findall(r'(?m)^ ([A-Za-z0-9_.]+):\d* "(.*)"\s*$', loc_text))
+        script = ''
+        for top in ('common', 'events', 'interface'):
+            for p in (MOD / top).rglob('*'):
+                if p.suffix in ('.txt', '.gui') and re.search(r'spionage|IC_esp|black_ops|operation|Struggle|lar_', p.name, re.I):
+                    script += p.read_text(encoding='utf-8-sig', errors='replace')
+        used = set(re.findall(r'[A-Za-z_][A-Za-z0-9_.]*', script))
+        selector_keys = set(re.findall(r'localization_key\s*=\s*"?([A-Za-z0-9_.]+)"?', script))
+        problems = []
+        for key in sorted(selector_keys):
+            if re.fullmatch(r'[A-Z][A-Za-z_]*_NAME(?:_[1-5])?', key) and key not in values and key not in self.loc_keys:
+                problems.append(f'name key {key} is not defined (keys are case-sensitive)')
+        for key, value in values.items():
+            if key not in used and key not in selector_keys:
+                continue
+            if '/n' in value:
+                problems.append(f'{key}: "/n" where a line break was meant')
+            for call in re.findall(r'\[([^\]\[]*)\]', value):
+                if call.startswith(('?', '!')) or '.' in call:
+                    if re.search(r'\.get[A-Z]', call):
+                        problems.append(f'{key}: [{call}] (function names start with a capital)')
+                    continue
+                if call not in defined:
+                    problems.append(f'{key}: [{call}] is defined nowhere')
+        self.assertEqual(problems, [], '\n'.join(problems[:40]))
+
+    # ------------------------------------------------------------------
+    # Citations: a described event of the research layers says where its facts come from.
+    def test_described_layer_events_carry_a_sources_comment(self):
+        missing = []
+        for p in sorted((MOD / 'events').glob('*.txt')):
+            if not p.name.startswith(('USA_MKUltra', 'WP_Psychotronics', 'SOV_Psychotronics', 'CWIC_psych_interplay', 'CWIC_tripartite')):
+                continue
+            lines = p.read_text(encoding='utf-8-sig', errors='replace').splitlines()
+            for i, line in enumerate(lines):
+                if not re.match(r'(country_event|news_event)\s*=\s*\{', line):
+                    continue
+                head = '\n'.join(lines[i:i + 12])
+                ident = re.search(r'\bid\s*=\s*([A-Za-z_]+\.\d+)', head)
+                if not ident or re.search(r'\bhidden\s*=\s*yes', head) or not re.search(r'(?m)^\s*desc\s*=', '\n'.join(lines[i:i + 40])):
+                    continue
+                k = i - 1
+                comment = []
+                while k >= 0 and lines[k].lstrip().startswith('#'):
+                    comment.append(lines[k])
+                    k -= 1
+                if not any(c.lstrip().startswith('# Sources') for c in comment):
+                    missing.append(f'{p.name}: {ident.group(1)}')
+        self.assertEqual(missing, [], '\n'.join(missing[:60]))
+
+    def test_macintosh_and_windows_98_events_and_sounds(self):
+        events = (MOD / 'events/USA_Silicon_Valley_Events.txt').read_text(encoding='utf-8-sig', errors='replace')
+        for ident in ('USA_TECH.11', 'USA_TECH.12', 'USA_TECH.13', 'USA_TECH.111', 'USA_TECH.112', 'USA_TECH.113',
+                      'USA_TECH.1010', 'USA_TECH.1011', 'USA_TECH.1012', 'USA_TECH.1013'):
+            defined = re.findall(r'(?m)^(?:country_event|news_event)\s*=\s*\{\s*\n\s*id\s*=\s*%s\s*$' % re.escape(ident), events)
+            self.assertEqual(len(defined), 1, ident)
+        asset = (MOD / 'sound/cwic_startup_sounds.asset').read_text(encoding='utf-8-sig')
+        for sound in ('cwic_macintosh_startup', 'cwic_macintosh_quadra_startup', 'cwic_windows_98_startup'):
+            self.assertIn(f'scoped_sound_effect = {sound}', events)
+            self.assertIn(sound, asset)
+            wav = MOD / 'sound/events' / f'{sound}.wav'
+            self.assertTrue(wav.is_file(), wav)
+            header = wav.read_bytes()[:36]
+            self.assertEqual(header[:4], b'RIFF')
+            self.assertEqual(struct.unpack('<H', header[34:36])[0], 16, 'the game plays 16-bit PCM')
+        for key in ('USA_TECH.11.t', 'USA_TECH.11.d', 'USA_TECH.11.a', 'USA_TECH.12.t', 'USA_TECH.12.d', 'USA_TECH.12.a',
+                    'USA_TECH.13.t', 'USA_TECH.13.d', 'USA_TECH.13.a',
+                    'USA_TECH.111.t', 'USA_TECH.111.d', 'USA_TECH.112.t', 'USA_TECH.112.d', 'USA_TECH.113.t', 'USA_TECH.113.d'):
+            self.assertIn(key, self.loc_keys)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

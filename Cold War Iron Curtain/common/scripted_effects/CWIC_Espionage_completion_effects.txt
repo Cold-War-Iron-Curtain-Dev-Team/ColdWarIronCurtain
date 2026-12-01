@@ -1086,35 +1086,39 @@ add_railway_sabotage_operations = {
 # Stage 6: a service granted mid-game (focus or decision). Gives the vanilla
 # agency if missing, the generic project and a Western-style recruit pool.
 CWIC_espionage_grant_service = {
-	set_country_flag = cwic_esp_service
 	if = {
 		limit = { has_intelligence_agency = no }
 		create_intelligence_agency = yes
 	}
+	# With the espionage rule off a focus still grants the agency, and nothing else.
 	if = {
-		limit = { NOT = { is_in_array = { black_ops_project_list = 100 } } }
-		add_to_array = { black_ops_project_list = 100 }
+		limit = { CWIC_espionage_enabled_trigger = yes }
+		set_country_flag = cwic_esp_service
+		if = {
+			limit = { NOT = { is_in_array = { black_ops_project_list = 100 } } }
+			add_to_array = { black_ops_project_list = 100 }
+		}
+		if = {
+			limit = { check_variable = { espionage_paramilitary_operative_type^num = 0 } }
+			add_to_array = { espionage_paramilitary_operative_type = 160 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 161 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 162 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 163 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 164 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 165 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 166 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+			add_to_array = { espionage_paramilitary_operative_type = 167 }
+			add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
+		}
+		CWIC_espionage_mark_gui_dirty = yes
 	}
-	if = {
-		limit = { check_variable = { espionage_paramilitary_operative_type^num = 0 } }
-		add_to_array = { espionage_paramilitary_operative_type = 160 }
-		add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
-		add_to_array = { espionage_paramilitary_operative_type = 161 }
-		add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
-		add_to_array = { espionage_paramilitary_operative_type = 162 }
-		add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
-		add_to_array = { espionage_paramilitary_operative_type = 163 }
-		add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
-		add_to_array = { espionage_paramilitary_operative_type = 164 }
-		add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
-		add_to_array = { espionage_paramilitary_operative_type = 165 }
-		add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
-		add_to_array = { espionage_paramilitary_operative_type = 166 }
-		add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
-		add_to_array = { espionage_paramilitary_operative_type = 167 }
-		add_to_array = { espionage_paramilitary_operative_name_type = THIS.id }
-	}
-	CWIC_espionage_mark_gui_dirty = yes
 }
 
 # Yemen's victory focus called this; it was never defined.
@@ -1396,5 +1400,38 @@ CWIC_espionage_ai_apply_outcome = {
 				add_resistance = 10
 			}
 		}
+	}
+}
+
+# ---------------------------------------------------------------------------
+# Squad history cap. Each squad keeps its last 25 operations; older entries are
+# dropped from the front of all five history arrays. Each array is trimmed on
+# its own count, so a writer that skipped one of them cannot break the others.
+# Scope: the country that owns the squad. Reads selected_squad_slot_1_Current_Page_Ref.
+CWIC_espionage_trim_squad_history = {
+	meta_effect = {
+		text = {
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history index = 0 }
+			}
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history_entry^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history_entry index = 0 }
+			}
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history_entry_flag^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history_entry_flag index = 0 }
+			}
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history_entry_target^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history_entry_target index = 0 }
+			}
+			while_loop_effect = {
+				limit = { check_variable = { black_ops_group_[SQUAD]_history_entry_status^num > 25 } }
+				remove_from_array = { array = black_ops_group_[SQUAD]_history_entry_status index = 0 }
+			}
+		}
+		SQUAD = "[?selected_squad_slot_1_Current_Page_Ref]"
 	}
 }
