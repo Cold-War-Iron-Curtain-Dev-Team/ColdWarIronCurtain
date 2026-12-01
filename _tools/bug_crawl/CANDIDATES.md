@@ -3355,7 +3355,7 @@
 
 ## events/Indochina_War_Rework.txt
 
-- [ ] `events/Indochina_War_Rework.txt:118` (copy-paste) Indochina_Border_War.7 adds ProIndependenceScore twice (+100). Its siblings add ProIndependence plus a second, different faction score.
+- [x] `events/Indochina_War_Rework.txt:118` (copy-paste) Indochina_Border_War.7 adds ProIndependenceScore twice (+100). Its siblings add ProIndependence plus a second, different faction score. **Fixed:** Award the displayed 50 points to the independence faction once. The victory text describes an independent Vietnamese administration.
 
 ## events/Indonesia.txt
 
