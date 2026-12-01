@@ -3029,11 +3029,11 @@
 
 ## common/scripted_triggers/Region_Triggers.txt
 
-- [ ] `common/scripted_triggers/Region_Triggers.txt:5` (scope) fbk_target checked as a country flag but is set as a state flag, so always false.  
+- [x] `common/scripted_triggers/Region_Triggers.txt:5` (scope) fbk_target checked as a country flag but is set as a state flag, so always false. **Fixed:** Detect the insurgency flag on owned states, where it is set.  
   Fix: `any_owned_state = { has_state_flag = fbk_target }`
-- [ ] `common/scripted_triggers/Region_Triggers.txt:14` (scope) insurgency_check tests North_Yemen_Civil_War as a country flag, but it is only ever set as a global flag, so this branch is always false.  
+- [x] `common/scripted_triggers/Region_Triggers.txt:14` (scope) insurgency_check tests North_Yemen_Civil_War as a country flag, but it is only ever set as a global flag, so this branch is always false. **Fixed:** Recognize the active North Yemen civil war for its Yemeni participants using the global war flag.  
   Fix: `has_global_flag = North_Yemen_Civil_War (or restrict to the involved tags)`
-- [ ] `common/scripted_triggers/Region_Triggers.txt:15` (scope) First_Iraqi_Kurdish_War checked as a country flag but only set/cleared as a global flag, so always false.  
+- [x] `common/scripted_triggers/Region_Triggers.txt:15` (scope) First_Iraqi_Kurdish_War checked as a country flag but only set/cleared as a global flag, so always false. **Fixed:** Recognize the Kurdish insurgency for Iraq and Kurdistan using its global war flag.  
   Fix: `has_global_flag = First_Iraqi_Kurdish_War (or restrict to IRQ)`
 
 ## common/scripted_triggers/VIE_Triggers.txt
