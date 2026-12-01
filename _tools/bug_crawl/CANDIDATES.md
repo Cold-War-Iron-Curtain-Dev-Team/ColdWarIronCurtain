@@ -2125,9 +2125,9 @@
 
 ## common/national_focus/USA_McDonald_1988.txt
 
-- [ ] `common/national_focus/USA_McDonald_1988.txt:143` (typo) Speed Limit Freedom Act focus sets the wrong flag, so the congress vote never queues.  
+- [x] `common/national_focus/USA_McDonald_1988.txt:143` (typo) Speed Limit Freedom Act focus sets the wrong flag, so the congress vote never queues. **Fixed:** Queue the Speed Limit Freedom act under the flag its decision expects.  
   Fix: `set_country_flag = Speed_Limit_Freedom_Act_Vote`
-- [ ] `common/national_focus/USA_McDonald_1988.txt:313` (copy-paste) Nullification Amendment capstone re-sets Overturn_the_Equal_Rights_Amendment_Vote, the same flag already set by its prerequisite chain at line 405, so it introduces no new bill.
+- [ ] `common/national_focus/USA_McDonald_1988.txt:313` (copy-paste) Nullification Amendment capstone re-sets Overturn_the_Equal_Rights_Amendment_Vote, the same flag already set by its prerequisite chain at line 405, so it introduces no new bill. **Deferred:** The focus repeats its prerequisite’s existing Equal Rights Amendment repeal vote. No Nullification Amendment bill or implementation is defined.
 
 ## common/national_focus/USA_Nixon_1960.txt
 
