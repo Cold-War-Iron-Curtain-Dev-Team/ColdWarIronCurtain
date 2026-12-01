@@ -2622,11 +2622,11 @@
 
 ## common/scripted_effects/Initialization.txt
 
-- [ ] `common/scripted_effects/Initialization.txt:774` (typo) Misspelled variable ReligionChristianityOthodoxTotal is never set, so the Catholic branch never compares against Orthodox.  
+- [x] `common/scripted_effects/Initialization.txt:774` (typo) Misspelled variable ReligionChristianityOthodoxTotal is never set, so the Catholic branch never compares against Orthodox. **Fixed:** Compared Catholic and Orthodox population using the defined Orthodox variable.  
   Fix: `ReligionChristianityOthodoxTotal -> ReligionChristianityOrthodoxTotal`
-- [ ] `common/scripted_effects/Initialization.txt:803` (copy-paste) major_religion_placeholder compares against ReligionNautralistTotal (never set anywhere) instead of ReligionChineseSalvationistTotal in 27 branches.  
+- [x] `common/scripted_effects/Initialization.txt:803` (copy-paste) major_religion_placeholder compares against ReligionNautralistTotal (never set anywhere) instead of ReligionChineseSalvationistTotal in 27 branches. **Fixed:** Compared majority religions with the real Chinese Salvationist population variable.  
   Fix: `Replace every ReligionNautralistTotal in major_religion_placeholder with ReligionChineseSalvationistTotal (and drop the self-comparison in the Chinese Salvationist branch).`
-- [ ] `common/scripted_effects/Initialization.txt:8812` (typo) add_to_array targets 'country_politics_list^i' (an element ref with an unset index) instead of the array, so SWK/NBO never get politics tab 28.  
+- [x] `common/scripted_effects/Initialization.txt:8812` (typo) add_to_array targets 'country_politics_list^i' (an element ref with an unset index) instead of the array, so SWK/NBO never get politics tab 28. **Fixed:** Appended the politics view entry to the array rather than an unset indexed slot.  
   Fix: `add_to_array = { country_politics_list = 28 }`
 
 ## common/scripted_effects/JAP_GetJapanesePercentages.txt
