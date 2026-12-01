@@ -2232,7 +2232,7 @@
 
 ## common/national_focus/WGR_60s.txt
 
-- [ ] `common/national_focus/WGR_60s.txt:278` (other) WGR_Establish_the_German_Development_Institute scopes to state 6521, which does not exist (no history/states/6521*), so the office park and slot are never granted.  
+- [x] `common/national_focus/WGR_60s.txt:278` (other) WGR_Establish_the_German_Development_Institute scopes to state 6521, which does not exist (no history/states/6521*), so the office park and slot are never granted. **Fixed:** Build in West Berlin, the state that contains province 6521.  
   Fix: `Replace 6521 with the intended state id (the state containing province 6521).`
 
 ## common/national_focus/WGR_Adenauer_49.txt
