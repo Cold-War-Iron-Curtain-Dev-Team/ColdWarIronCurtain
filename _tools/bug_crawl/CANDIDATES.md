@@ -362,7 +362,7 @@
 
 ## common/decisions/Somalia.txt
 
-- [ ] `common/decisions/Somalia.txt:6` (always-false) Onwards_to_Mogadishu requires tag = ETH AND tag = SOM in both allowed and visible (lines 21-24), so the decision can never be shown.  
+- [x] `common/decisions/Somalia.txt:6` (always-false) Onwards_to_Mogadishu requires tag = ETH AND tag = SOM in both allowed and visible (lines 21-24), so the decision can never be shown. **Fixed:** Make Onwards to Mogadishu available to Ethiopia during its war with Somalia by removing the conflicting Somali gates.  
   Fix: `allowed = { tag = ETH }; in visible keep tag = ETH and has_war_with = SOM, and remove tag = SOM and has_war_with = ETH`
 
 ## common/decisions/Swf_decisions.txt
