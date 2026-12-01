@@ -3726,11 +3726,11 @@
 
 ## events/USA.txt
 
-- [ ] `events/USA.txt:1648` (scope) 1956 GOP nomination checks dwight_heart_attack as a global flag, but usa.3 sets it as a country flag, so the Eisenhower-renomination block never applies.  
+- [x] `events/USA.txt:1648` (scope) 1956 GOP nomination checks dwight_heart_attack as a global flag, but usa.3 sets it as a country flag, so the Eisenhower-renomination block never applies. **Fixed:** Check the country-scoped heart-attack outcome before offering Eisenhower’s renomination.  
   Fix: `Change line 1648 to NOT = { has_country_flag = dwight_heart_attack } (event fires on USA), or set_global_flag at 9003.`
-- [ ] `events/USA.txt:3139` (scope) 1968 Humphrey nomination checks lbj_63 as a global flag, but it is only ever set as a country flag (USA1963.txt:69, IC_scripted_effects.txt:1819).  
+- [x] `events/USA.txt:3139` (scope) 1968 Humphrey nomination checks lbj_63 as a global flag, but it is only ever set as a country flag (USA1963.txt:69, IC_scripted_effects.txt:1819). **Fixed:** Read Johnson’s accession flag in USA scope for Humphrey’s 1968 option.  
   Fix: `Replace has_global_flag = lbj_63 with has_country_flag = lbj_63 at line 3139.`
-- [ ] `events/USA.txt:9030` (copy-paste) Eisenhower heart-attack follow-ups usa.4/usa.5 are copies of the Truman assassination news events; usa.4 sets truman_alive and uses Truman pictures.  
+- [x] `events/USA.txt:9030` (copy-paste) Eisenhower heart-attack follow-ups usa.4/usa.5 are copies of the Truman assassination news events; usa.4 sets truman_alive and uses Truman pictures. **Fixed:** Use existing Eisenhower artwork for both outcomes and remove the Truman survival flag from Eisenhower’s recovery announcement.  
   Fix: `Set dwight_alive (or nothing) instead of truman_alive at 9030 and use Eisenhower pictures.`
 
 ## events/USA_1980s_Admin_Specific_Events.txt
