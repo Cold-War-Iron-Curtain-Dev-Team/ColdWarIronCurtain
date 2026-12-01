@@ -672,7 +672,7 @@
 
 ## common/ideas/soviet.txt
 
-- [ ] `common/ideas/soviet.txt:3774` (copy-paste) egyptian_advisors is cancelled when at war with SOV instead of EGY (copied from soviet_advisors).  
+- [x] `common/ideas/soviet.txt:3774` (copy-paste) egyptian_advisors is cancelled when at war with SOV instead of EGY (copied from soviet_advisors). **Fixed:** Cancel the Egyptian advisors spirit on war with Egypt.  
   Fix: `has_war_with = EGY`
 
 ## common/ideas/sweden.txt
