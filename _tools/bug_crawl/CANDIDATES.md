@@ -1238,7 +1238,7 @@
 
 ## common/national_focus/GDR_50s_ECON.txt
 
-- [ ] `common/national_focus/GDR_50s_ECON.txt:179` (typo) GDR_Expand_Steel_Production passes a building name as the resource in modify_building_resources, so the effect is invalid.  
+- [x] `common/national_focus/GDR_50s_ECON.txt:179` (typo) GDR_Expand_Steel_Production passes a building name as the resource in modify_building_resources, so the effect is invalid. **Fixed:** Uses the same steel factory and steel resource identifiers as the industry technology effects.  
   Fix: `resource = steel (or the intended resource)`
 
 ## common/national_focus/GDR_Initial_Political.txt
