@@ -2071,15 +2071,15 @@
 
 ## common/national_focus/USA_FP_50s.txt
 
-- [ ] `common/national_focus/USA_FP_50s.txt:2504` (copy-paste) POR repeated as the fourth colonial power in Continue_the_Eurocentric_African_Policy (and again at 2566 in Warn_of_the_Dangers), so Portugal gets double opinion/influence and the intended power (likely FRA) gets none.
-- [ ] `common/national_focus/USA_FP_50s.txt:3606` (copy-paste) JAP appears in the Middle East Technical Assistance expansion list (already flagged in the Asian focus at 3550), so the intended Middle Eastern country is missing.
-- [ ] `common/national_focus/USA_FP_50s.txt:5119` (copy-paste) Asian focus Reaffirm_Local_Alliances targets African countries.  
+- [x] `common/national_focus/USA_FP_50s.txt:2504` (copy-paste) POR repeated as the fourth colonial power in Continue_the_Eurocentric_African_Policy (and again at 2566 in Warn_of_the_Dangers), so Portugal gets double opinion/influence and the intended power (likely FRA) gets none. **Fixed:** Apply the fourth colonial-power reward to France in both African policy focuses, alongside Britain, Portugal, and Belgium.
+- [x] `common/national_focus/USA_FP_50s.txt:3606` (copy-paste) JAP appears in the Middle East Technical Assistance expansion list (already flagged in the Asian focus at 3550), so the intended Middle Eastern country is missing. **Fixed:** Remove Japan from the Middle Eastern aid branch. Its Asian aid focus already grants the same eligibility flag.
+- [x] `common/national_focus/USA_FP_50s.txt:5119` (copy-paste) Asian focus Reaffirm_Local_Alliances targets African countries. **Fixed:** Apply the local Asian alliance rewards to countries in Asia.  
   Fix: `is_on_continent = asia`
-- [ ] `common/national_focus/USA_FP_50s.txt:6348` (scope) FROM used in a focus completion_reward (no FROM scope), so the whole peace block (white peaces, KPA annexation, core changes) may not run.  
+- [x] `common/national_focus/USA_FP_50s.txt:6348` (scope) FROM used in a focus completion_reward (no FROM scope), so the whole peace block (white peaces, KPA annexation, core changes) may not run. **Fixed:** Resolve the Unified Korea peace and state effects in the country scope where the focus runs.  
   Fix: `Remove the FROM = { } wrapper and run its contents directly.`
-- [ ] `common/national_focus/USA_FP_50s.txt:7702` (typo) custom_effect_tooltip is nested inside the set_variable block, so the tooltip never shows.  
+- [x] `common/national_focus/USA_FP_50s.txt:7702` (typo) custom_effect_tooltip is nested inside the set_variable block, so the tooltip never shows. **Fixed:** Display the East Turkestan volunteer unlock outside its variable-setting block.  
   Fix: `Move custom_effect_tooltip out of the set_variable block.`
-- [ ] `common/national_focus/USA_FP_50s.txt:7738` (copy-paste) Expand the China Aid Act to East Turkestan gives money and rifles to CHI instead of SIK.  
+- [x] `common/national_focus/USA_FP_50s.txt:7738` (copy-paste) Expand the China Aid Act to East Turkestan gives money and rifles to CHI instead of SIK. **Fixed:** Send the East Turkestan aid package to its intended recipient.  
   Fix: `Change CHI = { to SIK = {`
 
 ## common/national_focus/USA_Glenn_1984.txt
