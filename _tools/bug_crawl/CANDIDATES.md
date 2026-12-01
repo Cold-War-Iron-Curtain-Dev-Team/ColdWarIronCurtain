@@ -3151,9 +3151,9 @@
 
 ## events/Cambodian_Elections.txt
 
-- [ ] `events/Cambodian_Elections.txt:75` (copy-paste) Cambodia_Elections.1 option c (North-East Party) gets ai_chance 0 when the game rule forces its own outcome (CAM_NORTHEAST_1951) and is not zeroed when the rule is CAM_NATIONALIST_1951.  
+- [x] `events/Cambodian_Elections.txt:75` (copy-paste) Cambodia_Elections.1 option c (North-East Party) gets ai_chance 0 when the game rule forces its own outcome (CAM_NORTHEAST_1951) and is not zeroed when the rule is CAM_NATIONALIST_1951. **Fixed:** Keep the North-East Party option available when its 1951 outcome is selected and suppress it for the forced Nationalist outcome.  
   Fix: `Line 75: change CAM_NORTHEAST_1951 to CAM_NATIONALIST_1951`
-- [ ] `events/Cambodian_Elections.txt:95` (copy-paste) Cambodia_Elections.1 option d (Nationalist) gets ai_chance 0 under its own forced rule CAM_NATIONALIST_1951 and stays possible under CAM_NORTHEAST_1951.  
+- [x] `events/Cambodian_Elections.txt:95` (copy-paste) Cambodia_Elections.1 option d (Nationalist) gets ai_chance 0 under its own forced rule CAM_NATIONALIST_1951 and stays possible under CAM_NORTHEAST_1951. **Fixed:** Keep the Nationalist option available when its 1951 outcome is selected and suppress it for the forced North-East outcome.  
   Fix: `Line 95: change CAM_NATIONALIST_1951 to CAM_NORTHEAST_1951`
 
 ## events/ColdWarUprisings.txt
