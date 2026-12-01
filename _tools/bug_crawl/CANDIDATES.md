@@ -16,7 +16,7 @@
 
 ## common/ai_strategy/CWIC_building_strategies.txt
 
-- [ ] `common/ai_strategy/CWIC_building_strategies.txt:20` (other) food_deficit_better enables at rubber < 60 but aborts at rubber > 30, so it never runs in its intended 30-60 band (only <=30, overlapping food_deficit).  
+- [x] `common/ai_strategy/CWIC_building_strategies.txt:20` (other) food_deficit_better enables at rubber < 60 but aborts at rubber > 30, so it never runs in its intended 30-60 band (only <=30, overlapping food_deficit). **Fixed:** Keep the mild food-deficit construction strategy active below its recovery threshold of 75, clearing the overlap between activation and cancellation thresholds.  
   Fix: `abort = { check_variable = { resource@rubber > 75 } } (or another threshold above 60)`
 
 ## common/ai_strategy/GRE.txt
