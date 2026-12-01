@@ -851,7 +851,7 @@
 
 ## common/national_focus/60s_FIN.txt
 
-- [ ] `common/national_focus/60s_FIN.txt:810` (scope) FIN_join_efta adds FROM.id to the EFTA array, but a focus completion_reward has no FROM, so the wrong/invalid value is stored instead of Finland.  
+- [x] `common/national_focus/60s_FIN.txt:810` (scope) FIN_join_efta adds FROM.id to the EFTA array, but a focus completion_reward has no FROM, so the wrong/invalid value is stored instead of Finland. **Fixed:** Register Finland’s own country ID in the existing EFTA array when it joins through a focus.  
   Fix: `value = ROOT.id (and use global.EFTA if the events' array is meant to be the shared one)`
 
 ## common/national_focus/60s_GHA.txt
