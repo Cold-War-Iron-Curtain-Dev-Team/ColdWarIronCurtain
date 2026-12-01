@@ -3453,7 +3453,7 @@
 
 ## events/Later_Stalin_Events.txt
 
-- [ ] `events/Later_Stalin_Events.txt:51` (always-false) every_owned_state limit requires the state to be a core of KAZ, TAJ, UZB, KYR and TMS all at once, so it never matches and the population transfer never happens.  
+- [x] `events/Later_Stalin_Events.txt:51` (always-false) every_owned_state limit requires the state to be a core of KAZ, TAJ, UZB, KYR and TMS all at once, so it never matches and the population transfer never happens. **Fixed:** Apply the population transfer to states with a core belonging to any of the five Central Asian countries.  
   Fix: `Wrap the five is_core_of checks in OR = { }.`
 
 ## events/Lebanon_1950s_Events.txt
