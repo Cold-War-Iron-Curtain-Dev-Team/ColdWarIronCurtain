@@ -3808,7 +3808,7 @@
 
 ## events/USA_60s_Extra.txt
 
-- [ ] `events/USA_60s_Extra.txt:160` (dead-end) SOVUSA.1 option b sends KPA the event SOVUSA.6, which is not defined.  
+- [x] `events/USA_60s_Extra.txt:160` (dead-end) SOVUSA.1 option b sends KPA the event SOVUSA.6, which is not defined. **Fixed:** Remove the conditional call to the undefined North Korean response while leaving the Soviet follow-up and existing war path in place.  
   Fix: `Define SOVUSA.6 or remove the call.`
 
 ## events/USA_South_China_Sea.txt
