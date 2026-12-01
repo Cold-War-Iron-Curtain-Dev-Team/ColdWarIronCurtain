@@ -2512,7 +2512,7 @@
 
 ## common/scripted_effects/IC_Consumer_Goods.txt
 
-- [ ] `common/scripted_effects/IC_Consumer_Goods.txt:326` (cancel-out) cwic_apply_consumer_goods_pressure_master computes all CWIC_DM_CG_* modifier values from severity (lines 192-270) and then resets every one to 0 and rewrites them from tier tables, so the first computation is dead.  
+- [x] `common/scripted_effects/IC_Consumer_Goods.txt:326` (cancel-out) cwic_apply_consumer_goods_pressure_master computes all CWIC_DM_CG_* modifier values from severity (lines 192-270) and then resets every one to 0 and rewrites them from tier tables, so the first computation is dead. **Fixed:** Removed the overwritten modifier calculations while preserving the active tier model, inflation input, and black-market penalty bounds.  
   Fix: `Remove one of the two passes (keep whichever model is intended).`
 
 ## common/scripted_effects/IC_Econ_2024.txt
