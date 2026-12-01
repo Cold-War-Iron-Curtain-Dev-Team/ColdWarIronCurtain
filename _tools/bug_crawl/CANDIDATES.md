@@ -510,12 +510,12 @@
 
 ## common/decisions/korean_war.txt
 
-- [ ] `common/decisions/korean_war.txt:156` (dead-end) PRC reinforcement chain requires KPA_INTERVENTION_1 / sent_reinforcements_to_korea1, only set by the commented-out cross_the_yalu_river decision.
-- [ ] `common/decisions/korean_war.txt:196` (always-false) Checks global flags sent_reinforcements_to_korea2/3 but they are set as PRC country flags.  
+- [x] `common/decisions/korean_war.txt:156` (dead-end) PRC reinforcement chain requires KPA_INTERVENTION_1 / sent_reinforcements_to_korea1, only set by the commented-out cross_the_yalu_river decision. **Fixed:** Gate the first follow-up Chinese reinforcement decision on the active Yalu intervention event's flag and China's war with South Korea.
+- [x] `common/decisions/korean_war.txt:196` (always-false) Checks global flags sent_reinforcements_to_korea2/3 but they are set as PRC country flags. **Fixed:** Check the second- and third-wave reinforcement flags in PRC country scope, matching the effects that set them.  
   Fix: `has_country_flag = sent_reinforcements_to_korea2 / 3`
-- [ ] `common/decisions/korean_war.txt:256` (scope) operation_ripper (KOR) checks KPA_INTERVENTION_1 on KOR, but it is a PRC flag (and never set).  
+- [x] `common/decisions/korean_war.txt:256` (scope) operation_ripper (KOR) checks KPA_INTERVENTION_1 on KOR, but it is a PRC flag (and never set). **Fixed:** Gate South Korea's Operation Ripper on the active Yalu intervention and South Korea's war with China.  
   Fix: `PRC = { has_country_flag = KPA_INTERVENTION_1 }`
-- [ ] `common/decisions/korean_war.txt:271` (always-false) Korean_War_Ceasefire has allowed = always no, so USA activate_mission (line 421) cannot activate it.  
+- [x] `common/decisions/korean_war.txt:271` (always-false) Korean_War_Ceasefire has allowed = always no, so USA activate_mission (line 421) cannot activate it. **Fixed:** Allow the USA to start the Korean War ceasefire mission, matching both mission activation callers.  
   Fix: `allowed = { tag = USA }`
 
 ## common/decisions/rgo_development_indevalpha.txt
