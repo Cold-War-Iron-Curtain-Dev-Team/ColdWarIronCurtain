@@ -3905,7 +3905,7 @@
 
 ## events/_Decolonization_Debug.txt
 
-- [ ] `events/_Decolonization_Debug.txt:1096` (other) debug_decolon.22 has ZAM make BAR a protectorate while BAR is still ENG's subject, then ENG frees BAR afterwards. Barotseland ends up independent rather than under Zambia.  
+- [x] `events/_Decolonization_Debug.txt:1096` (other) debug_decolon.22 has ZAM make BAR a protectorate while BAR is still ENG's subject, then ENG frees BAR afterwards. Barotseland ends up independent rather than under Zambia. **Fixed:** Release Barotseland from British rule first, then let the Zambian protectorate branch establish its new subject status.  
   Fix: `Move the ENG set_autonomy BAR free block (1096-1099) above the ZAM = { } block.`
 
 ## events/_Generic.txt
