@@ -1779,11 +1779,11 @@
 
 ## common/national_focus/SOV_Andropov.txt
 
-- [ ] `common/national_focus/SOV_Andropov.txt:246` (dead-end) SOV_Continue_Normalization_Talks_with_PRC requires flag Normalization_with_PRC that is never set, blocking it and its two children.
-- [ ] `common/national_focus/SOV_Andropov.txt:368` (dead-end) SOV_Replace_Fedorchuk_with_Chebrikov_as_Head_of_KGB requires flag Murder_on_Zhdanovskaya_happened that is never set; it is also a hard prerequisite of SOV_Deepen_Investigation_in_MVD, so the whole anti-corruption chain below is unreachable.
-- [ ] `common/national_focus/SOV_Andropov.txt:845` (dead-end) SOV_Acceleration_of_Scientific_and_Technical_Progress requires flags Adopted_Decrees_No_744/745 that nothing sets, so it is never available and blocks SOV_Send_Romanov_to_Hungary, SOV_Send_Gorbachev_to_Hungary and SOV_Address_Andropov_Failing_Health.  
+- [ ] `common/national_focus/SOV_Andropov.txt:246` (dead-end) SOV_Continue_Normalization_Talks_with_PRC requires flag Normalization_with_PRC that is never set, blocking it and its two children. **Deferred:** Normalization_with_PRC has no producer. Andropov's events contain no matching PRC normalization event, so the intended starting milestone is unspecified.
+- [ ] `common/national_focus/SOV_Andropov.txt:368` (dead-end) SOV_Replace_Fedorchuk_with_Chebrikov_as_Head_of_KGB requires flag Murder_on_Zhdanovskaya_happened that is never set; it is also a hard prerequisite of SOV_Deepen_Investigation_in_MVD, so the whole anti-corruption chain below is unreachable. **Deferred:** The murder flag has no producer. The only similarly named content belongs to the alternate Brezhnev-survival tree, which cannot establish the intended trigger for Andropov's branch.
+- [x] `common/national_focus/SOV_Andropov.txt:845` (dead-end) SOV_Acceleration_of_Scientific_and_Technical_Progress requires flags Adopted_Decrees_No_744/745 that nothing sets, so it is never available and blocks SOV_Send_Romanov_to_Hungary, SOV_Send_Gorbachev_to_Hungary and SOV_Address_Andropov_Failing_Health. **Fixed:** Record both decrees at the end of their decisions and check their matching flags in Andropov’s Scientific and Technical Progress focus.  
   Fix: `Have SOV_Decree_No_744 remove_effect set a flag (e.g. set_country_flag = Decree_No_744) and check has_country_flag = Decree_No_744 / Decree_No_745 here.`
-- [ ] `common/national_focus/SOV_Andropov.txt:1018` (dead-end) SOV_Address_Andropov_Failing_Health requires flag Andropov_Failing_Health that is never set, so it can never be taken.
+- [ ] `common/national_focus/SOV_Andropov.txt:1018` (dead-end) SOV_Address_Andropov_Failing_Health requires flag Andropov_Failing_Health that is never set, so it can never be taken. **Deferred:** The focus already starts the falling-health event. No preceding event or scripted timing defines when the unsupplied health flag should be set.
 
 ## common/national_focus/SOV_Beria_Malenkov.txt
 
