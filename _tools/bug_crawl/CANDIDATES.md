@@ -856,7 +856,7 @@
 
 ## common/national_focus/60s_GHA.txt
 
-- [ ] `common/national_focus/60s_GHA.txt:2133` (copy-paste) GHA_60s_Relations_with_Liberia improves opinion with China (PRC) instead of Liberia.  
+- [x] `common/national_focus/60s_GHA.txt:2133` (copy-paste) GHA_60s_Relations_with_Liberia improves opinion with China (PRC) instead of Liberia. **Fixed:** Improve relations between Ghana and Liberia in both directions.  
   Fix: `Replace PRC with LBR (Liberia tag) in both opinion modifiers`
 
 ## common/national_focus/60s_Generic.txt
