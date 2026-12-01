@@ -282,10 +282,10 @@
 
 ## common/decisions/KOR_National_Assembly.txt
 
-- [ ] `common/decisions/KOR_National_Assembly.txt:64` (dead-end) In every bill, clr_country_flag = law_passing runs only if naseat > 100 when the bill is removed. A failed vote leaves law_passing set forever, which hides and blocks every other bill.  
+- [x] `common/decisions/KOR_National_Assembly.txt:64` (dead-end) In every bill, clr_country_flag = law_passing runs only if naseat > 100 when the bill is removed. A failed vote leaves law_passing set forever, which hides and blocks every other bill. **Fixed:** Cleared the voting lock and support state when any of the 69 bills ends, including after failed votes.  
   Fix: `Move clr_country_flag = law_passing and clear_support_types = yes outside the if in every bill.`
-- [ ] `common/decisions/KOR_National_Assembly.txt:156` (copy-paste) labor_standards_act copies the military-training variable changes and the KOR_improve_force_situation_TT tooltip from the_military_service_act.
-- [ ] `common/decisions/KOR_National_Assembly.txt:576` (always-false) the_anticommunism_education_act and the_cultural_interactions_and_development_act check *_enabled flags, but the focuses set the flags without the _enabled suffix, so these bills never show.  
+- [x] `common/decisions/KOR_National_Assembly.txt:156` (copy-paste) labor_standards_act copies the military-training variable changes and the KOR_improve_force_situation_TT tooltip from the_military_service_act. **Fixed:** Removed military training effects and their tooltip from the Labor Standards Act.
+- [x] `common/decisions/KOR_National_Assembly.txt:576` (always-false) the_anticommunism_education_act and the_cultural_interactions_and_development_act check *_enabled flags, but the focuses set the flags without the _enabled suffix, so these bills never show. **Fixed:** Matched both National Assembly bill visibility checks to the flags set by their North Korea focuses, including on existing saves.  
   Fix: `Set the *_enabled flags in KOR_50s_North_Korea.txt lines 148 and 182.`
 
 ## common/decisions/MD4_NATO.txt
