@@ -1523,7 +1523,7 @@
 
 ## common/national_focus/MEO_50s.txt
 
-- [ ] `common/national_focus/MEO_50s.txt:169` (scope) reverse_add_opinion_modifier inside VIN scope targeting MEO gives MEO opinion of VIN (duplicating line 164) instead of VIN opinion of MEO.  
+- [x] `common/national_focus/MEO_50s.txt:169` (scope) reverse_add_opinion_modifier inside VIN scope targeting MEO gives MEO opinion of VIN (duplicating line 164) instead of VIN opinion of MEO. **Fixed:** North Vietnam gains the matching opinion of MEO instead of making MEO's existing opinion change twice.  
   Fix: `Change line 169 to add_opinion_modifier inside VIN = { }.`
 
 ## common/national_focus/MLA_50s.txt
