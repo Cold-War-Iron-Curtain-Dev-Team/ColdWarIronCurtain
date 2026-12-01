@@ -2758,7 +2758,7 @@
 
 ## common/scripted_effects/UN_Voting.txt
 
-- [ ] `common/scripted_effects/UN_Voting.txt:312` (other) The monthly infamy 'decay' subtracts -0.25, which adds 0.25 badboy every month to every country instead of decaying it.  
+- [x] `common/scripted_effects/UN_Voting.txt:312` (other) The monthly infamy 'decay' subtracts -0.25, which adds 0.25 badboy every month to every country instead of decaying it. **Fixed:** Decayed UN infamy by a quarter point each update and kept the resulting score nonnegative.  
   Fix: `subtract_from_variable = { badboy = 0.25 } (and clamp after the additions)`
 
 ## common/scripted_effects/USA_1980s_scripted_effects.txt
