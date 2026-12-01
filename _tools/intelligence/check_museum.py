@@ -4,15 +4,15 @@ Run from the repository root:
     python "_tools/intelligence/check_museum.py"
 
 Validates encoding/BOM, Paradox syntax, localization completeness & uniqueness,
-sprite existence, waiter/exhibit schedule bijections, presentation-only balance
-invariants, Dragon Quest III 7-day Japan-only scoping, audio file headers &
-asset wiring, and George Harrison's strict silence rule.
+sprite existence & aspect discipline, waiter/exhibit schedule bijections,
+meaningful gameplay effects on every country exhibit, Dragon Quest III 7-day
+Japan-only scoping, audio file headers & asset wiring, and George Harrison's
+strict silence rule.
 """
 from __future__ import annotations
 
 import pathlib
 import re
-import struct
 import sys
 import unittest
 import wave
@@ -43,17 +43,23 @@ EXPECTED_EXHIBITS = [
     1, 2, 3, 4, 5, 6,
     10, 11, 12, 13, 14, 15, 16,
     20, 21, 22, 23, 24,
-    30, 31, 32, 33, 34, 35,
+    30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
     40, 41, 42, 43, 44, 45, 46, 47, 48,
 ]
-EXPECTED_NEWS = [103, 104, 111, 115, 124, 141, 145]
+EXPECTED_NEWS = [103, 104, 111, 114, 115, 124, 136, 137, 138, 139, 141, 145]
 
-FORBIDDEN_GAMEPLAY_EFFECTS = {
+GAMEPLAY_EFFECT_KEYS = {
     'add_ideas', 'add_timed_idea', 'remove_ideas', 'swap_ideas',
     'add_political_power', 'add_stability', 'add_war_support',
     'add_manpower', 'add_tech_bonus', 'add_research_slot',
     'add_offsite_building', 'add_building_construction', 'add_equipment_to_stockpile',
     'add_command_power', 'army_experience', 'navy_experience', 'air_experience',
+}
+
+VALID_LATE_TECH_CATEGORIES = {
+    'electronics', 'computing_tech', 'hardware_tech', 'software_tech',
+    'interwebs_tech', 'transistor_tech', 'supercomputer_tech',
+    'consumer_electronics_tech', 'coms_tech', 'encryption_tech', 'decryption_tech',
 }
 
 
@@ -102,6 +108,15 @@ class MuseumVerificationTests(unittest.TestCase):
                 eid = find_first(val, 'id')
                 cls.news_events[eid] = val
 
+        cls.defined_ideas = {}
+        for key, _op, val in cls.ideas_ast:
+            if key == 'ideas' and isinstance(val, list):
+                country_blk = find_first(val, 'country')
+                if isinstance(country_blk, list):
+                    for ikey, _iop, ival in country_blk:
+                        if isinstance(ival, list):
+                            cls.defined_ideas[ikey] = ival
+
     def test_01_file_encoding_bom_and_syntax(self):
         for path in MUSEUM_SCRIPT_FILES:
             self.assertTrue(path.is_file(), f'Missing file: {path}')
@@ -123,7 +138,6 @@ class MuseumVerificationTests(unittest.TestCase):
         self.assertEqual(set(self.country_events.keys()), expected_exhibit_ids | expected_waiter_ids)
         self.assertEqual(set(self.news_events.keys()), expected_news_ids)
 
-        # Every waiter event must be hidden, triggered-only, and fire its matching exhibit
         for n in EXPECTED_EXHIBITS:
             wid = f'cwic_museum.{1000 + n}'
             eid = f'cwic_museum.{n}'
@@ -136,14 +150,12 @@ class MuseumVerificationTests(unittest.TestCase):
             loop_ids = [find_first(v, 'id') for v in fired if isinstance(v, list)]
             self.assertIn(wid, loop_ids, f'Waiter {wid} does not reschedule itself')
 
-        # Every exhibit must be triggered-only and NOT fire_only_once (per-country flags guard repeats)
         for n in EXPECTED_EXHIBITS:
             eid = f'cwic_museum.{n}'
             ebody = self.country_events[eid]
             self.assertEqual(find_first(ebody, 'is_triggered_only'), 'yes', eid)
             self.assertIsNone(find_first(ebody, 'fire_only_once'), f'{eid} should use per-country flags, not fire_only_once')
 
-        # Every news event must be major, fire_only_once, triggered-only
         for n in EXPECTED_NEWS:
             nid = f'cwic_museum.{n}'
             nbody = self.news_events[nid]
@@ -151,7 +163,6 @@ class MuseumVerificationTests(unittest.TestCase):
             self.assertEqual(find_first(nbody, 'fire_only_once'), 'yes', nid)
             self.assertEqual(find_first(nbody, 'is_triggered_only'), 'yes', nid)
 
-        # Scheduled waiters in CWIC_Museum_effects.txt must match expected_waiter_ids 1:1
         scheduled = {
             find_first(val, 'id')
             for key, _op, val in walk_nodes(self.effects_ast)
@@ -159,7 +170,6 @@ class MuseumVerificationTests(unittest.TestCase):
         }
         self.assertEqual(scheduled, expected_waiter_ids)
 
-        # News events triggered from exhibits must match expected_news_ids 1:1
         triggered_news = {
             find_first(val, 'id')
             for eid in expected_exhibit_ids
@@ -170,23 +180,30 @@ class MuseumVerificationTests(unittest.TestCase):
 
     def test_03_sprites_and_idea_icon_exist(self):
         missing = []
+        wrong_aspect = []
         for eid, body in list(self.country_events.items()) + list(self.news_events.items()):
             pic = find_first(body, 'picture')
             if pic is not None and pic not in self.sprites:
                 missing.append((eid, pic))
-        for key, _op, val in walk_nodes(self.ideas_ast):
-            if key == 'picture' and isinstance(val, str):
-                gfx = val if val.startswith('GFX_') else f'GFX_idea_{val}'
-                if gfx not in self.sprites:
-                    missing.append(('idea', gfx))
+        for eid, body in self.country_events.items():
+            pic = find_first(body, 'picture')
+            if pic and (pic.startswith('GFX_news_event_') or pic.startswith('GFX_Japan_Anime_') or pic.startswith('GFX_Japan_Culture_')):
+                wrong_aspect.append((eid, pic))
+        for ikey, ibody in self.defined_ideas.items():
+            pic = find_first(ibody, 'picture')
+            self.assertIsNotNone(pic, f'Idea {ikey} missing picture')
+            gfx = pic if pic.startswith('GFX_') else f'GFX_idea_{pic}'
+            if gfx not in self.sprites:
+                missing.append((ikey, gfx))
         self.assertEqual(missing, [], f'Missing sprites: {missing}')
+        self.assertEqual(wrong_aspect, [], f'News-banner sprite used on country_event: {wrong_aspect}')
 
     def test_04_localization_completeness_color_balance_and_uniqueness(self):
-        required_keys = {
-            'cwic_ozar_midrashim',
-            'JAP_dragon_quest_iii_mania',
-            'JAP_dragon_quest_iii_mania_desc',
-        }
+        required_keys = {'cwic_ozar_midrashim'}
+        for ikey in self.defined_ideas:
+            required_keys.add(ikey)
+            required_keys.add(f'{ikey}_desc')
+
         for eid, body in list(self.country_events.items()) + list(self.news_events.items()):
             if find_first(body, 'hidden') == 'yes':
                 continue
@@ -203,6 +220,10 @@ class MuseumVerificationTests(unittest.TestCase):
                 for key, _op, val in walk_nodes(opt):
                     if key == 'custom_effect_tooltip' and isinstance(val, str):
                         required_keys.add(val)
+                    elif key == 'add_tech_bonus' and isinstance(val, list):
+                        tname = find_first(val, 'name')
+                        self.assertIsNotNone(tname, f'{eid} add_tech_bonus missing name')
+                        required_keys.add(tname)
 
         missing_keys = sorted(required_keys - set(self.loc_entries.keys()))
         self.assertEqual(missing_keys, [], f'Missing loc keys: {missing_keys}')
@@ -210,7 +231,6 @@ class MuseumVerificationTests(unittest.TestCase):
         extra_keys = sorted(set(self.loc_entries.keys()) - required_keys)
         self.assertEqual(extra_keys, [], f'Unused loc keys in CWIC_Museum_l_english.yml: {extra_keys}')
 
-        # Verify balanced color tags (§X ... §!) and no raw unescaped double quotes
         unbalanced = []
         for k, v in self.loc_entries.items():
             opens = len(re.findall(r'§[A-Za-z0-9]', v))
@@ -219,7 +239,6 @@ class MuseumVerificationTests(unittest.TestCase):
                 unbalanced.append((k, opens, closes))
         self.assertEqual(unbalanced, [], f'Unbalanced color codes: {unbalanced}')
 
-        # Verify zero duplicate keys across the rest of localisation/english
         own_keys = set(self.loc_entries.keys())
         dups = []
         key_pat = re.compile(r'^\s*([A-Za-z0-9_.-]+):\d*\s+"', re.M)
@@ -232,43 +251,63 @@ class MuseumVerificationTests(unittest.TestCase):
                 dups.append((str(yml.relative_to(MOD)), sorted(overlap)))
         self.assertEqual(dups, [], f'Duplicate localization keys found: {dups}')
 
-    def test_05_balance_invariants_and_dragon_quest_iii_scope(self):
-        # All exhibits except cwic_museum.30 and all news events must be presentation-only
-        violations = []
-        for eid, body in list(self.country_events.items()) + list(self.news_events.items()):
-            if eid == 'cwic_museum.30':
-                continue
-            for key, _op, _val in walk_nodes(body):
-                if key in FORBIDDEN_GAMEPLAY_EFFECTS:
-                    violations.append((eid, key))
-        self.assertEqual(violations, [], f'Unexpected gameplay effects on presentation-only exhibits: {violations}')
+    def test_05_gameplay_effects_ideas_techs_and_dragon_quest_iii(self):
+        # Every country exhibit option must grant at least one real gameplay effect
+        missing_effects = []
+        bad_tech_cats = []
+        unknown_ideas = []
+        used_ideas = set()
 
-        # Dragon Quest III must apply JAP_dragon_quest_iii_mania for exactly 7 days
+        for n in EXPECTED_EXHIBITS:
+            eid = f'cwic_museum.{n}'
+            body = self.country_events[eid]
+            for opt in find_all(body, 'option'):
+                found_fx = [k for k, _op, _v in walk_nodes(opt) if k in GAMEPLAY_EFFECT_KEYS]
+                if not found_fx:
+                    missing_effects.append((eid, find_first(opt, 'name')))
+                for k, _op, v in walk_nodes(opt):
+                    if k == 'add_tech_bonus' and isinstance(v, list):
+                        cat = find_first(v, 'category')
+                        if cat not in VALID_LATE_TECH_CATEGORIES:
+                            bad_tech_cats.append((eid, cat))
+                    elif k == 'add_timed_idea' and isinstance(v, list):
+                        iid = find_first(v, 'idea')
+                        if iid not in self.defined_ideas:
+                            unknown_ideas.append((eid, iid))
+                        else:
+                            used_ideas.add(iid)
+
+        self.assertEqual(missing_effects, [], f'Country exhibit options without gameplay effects: {missing_effects}')
+        self.assertEqual(bad_tech_cats, [], f'Unpopulated/invalid tech categories: {bad_tech_cats}')
+        self.assertEqual(unknown_ideas, [], f'Undefined Museum ideas referenced: {unknown_ideas}')
+        self.assertEqual(used_ideas, set(self.defined_ideas.keys()), 'Unused ideas in CWIC_Museum_ideas.txt')
+
+        # World news events stay acknowledgment-only so players are not double-rewarded
+        news_fx = [
+            (nid, k)
+            for nid, body in self.news_events.items()
+            for k, _op, _v in walk_nodes(body)
+            if k in GAMEPLAY_EFFECT_KEYS
+        ]
+        self.assertEqual(news_fx, [], f'Unexpected gameplay effects on world news events: {news_fx}')
+
+        # Dragon Quest III remains strictly Japan-scoped 7-day -35% satirical effect
         dq3 = self.country_events['cwic_museum.30']
         timed_ideas = [val for key, _op, val in walk_nodes(dq3) if key == 'add_timed_idea']
         self.assertEqual(len(timed_ideas), 1)
         self.assertEqual(find_first(timed_ideas[0], 'idea'), 'JAP_dragon_quest_iii_mania')
         self.assertEqual(find_first(timed_ideas[0], 'days'), '7')
 
-        # Verify JAP_dragon_quest_iii_mania modifiers match the 35% satirical claim
-        idea_block = None
-        for key, _op, val in walk_nodes(self.ideas_ast):
-            if key == 'JAP_dragon_quest_iii_mania' and isinstance(val, list):
-                idea_block = val
-                break
-        self.assertIsNotNone(idea_block, 'JAP_dragon_quest_iii_mania not defined')
-        mod_block = find_first(idea_block, 'modifier')
-        self.assertEqual(find_first(mod_block, 'industrial_capacity_factory'), '-0.35')
-        self.assertEqual(find_first(mod_block, 'production_speed_buildings_factor'), '-0.35')
+        dq3_mod = find_first(self.defined_ideas['JAP_dragon_quest_iii_mania'], 'modifier')
+        self.assertEqual(find_first(dq3_mod, 'industrial_capacity_factory'), '-0.35')
+        self.assertEqual(find_first(dq3_mod, 'production_speed_buildings_factor'), '-0.35')
 
-        # Verify Dragon Quest III is only scheduled under tag = JAP
         effects_text = strip_comments(MUSEUM_EFFECTS.read_text(encoding='utf-8'))
         dq3_pos = effects_text.find('cwic_museum.1030')
         self.assertGreater(dq3_pos, 0)
         window = effects_text[max(0, dq3_pos - 300):dq3_pos + 120]
         self.assertIn('tag = JAP', window)
 
-        # Verify satire, 35%, and 7 days appear clearly in player-facing loc
         for key in ('cwic_museum.30.d', 'JAP_dragon_quest_iii_mania_desc', 'cwic_museum_dq3_week_tt'):
             val = self.loc_entries[key]
             self.assertIn('35%', val, key)
@@ -294,32 +333,45 @@ class MuseumVerificationTests(unittest.TestCase):
         }
         self.assertIn('cwic_ozar_midrashim', song_names)
 
-        # Sound effect asset & WAV header check
-        sound_entries = {}
+        # Resolve sound = { name = ... file = ... } and soundeffect = { name = ... sounds = { sound = ... } }
+        raw_sounds = {}
+        sound_effects = {}
         for key, _op, val in self.sounds_asset_ast:
-            if key == 'soundeffect' and isinstance(val, list):
-                sname = find_first(val, 'name')
+            if key == 'sound' and isinstance(val, list):
+                raw_sounds[find_first(val, 'name').strip('"')] = find_first(val, 'file').strip('"')
+            elif key == 'soundeffect' and isinstance(val, list):
+                sname = find_first(val, 'name').strip('"')
                 sounds_block = find_first(val, 'sounds')
-                files = [v.strip('"') for k, _op, v in walk_nodes(sounds_block) if k == 'file']
-                sound_entries[sname] = files
-        self.assertIn('cwic_soul_reaver_cue', sound_entries)
-        for rel in sound_entries['cwic_soul_reaver_cue']:
-            wav_path = MOD / 'sound' / rel
-            self.assertTrue(wav_path.is_file(), f'Missing WAV: {wav_path}')
-            with wave.open(str(wav_path), 'rb') as wf:
-                self.assertEqual(wf.getnchannels(), 2, 'WAV must be stereo')
-                self.assertEqual(wf.getsampwidth(), 2, 'WAV must be 16-bit PCM')
-                self.assertEqual(wf.getframerate(), 44100, 'WAV must be 44.1 kHz')
-                dur = wf.getnframes() / wf.getframerate()
-                self.assertTrue(5.0 <= dur <= 15.0, f'Unexpected cue duration: {dur:.2f}s')
+                refs = [v.strip('"') for k, _op, v in walk_nodes(sounds_block) if k == 'sound']
+                sound_effects[sname] = refs
+
+        for expected_sfx in ('cwic_soul_reaver_cue', 'cwic_baldurs_gate_cue'):
+            self.assertIn(expected_sfx, sound_effects)
+            self.assertTrue(len(sound_effects[expected_sfx]) >= 1)
+            for ref in sound_effects[expected_sfx]:
+                self.assertIn(ref, raw_sounds, f'Missing sound definition for {ref}')
+                wav_path = MOD / 'sound' / raw_sounds[ref]
+                self.assertTrue(wav_path.is_file(), f'Missing WAV: {wav_path}')
+                with wave.open(str(wav_path), 'rb') as wf:
+                    self.assertEqual(wf.getnchannels(), 2, f'{wav_path.name} must be stereo')
+                    self.assertEqual(wf.getsampwidth(), 2, f'{wav_path.name} must be 16-bit PCM')
+                    self.assertEqual(wf.getframerate(), 44100, f'{wav_path.name} must be 44.1 kHz')
+                    dur = wf.getnframes() / wf.getframerate()
+                    self.assertTrue(5.0 <= dur <= 15.0, f'Unexpected cue duration for {wav_path.name}: {dur:.2f}s')
 
         # Every referenced sound effect and song in Museum events must be registered
         for eid, body in list(self.country_events.items()) + list(self.news_events.items()):
             for key, _op, val in walk_nodes(body):
                 if key in ('scoped_sound_effect', 'sound_effect'):
-                    self.assertIn(val.strip('"'), sound_entries, f'{eid} uses unregistered SFX {val}')
+                    self.assertIn(val.strip('"'), sound_effects, f'{eid} uses unregistered SFX {val}')
                 elif key in ('scoped_play_song', 'play_song'):
                     self.assertIn(val.strip('"'), music_entries, f'{eid} uses unregistered song {val}')
+
+        # Baldur's Gate country & world news events must both trigger cwic_baldurs_gate_cue
+        for bgid in ('cwic_museum.14', 'cwic_museum.114'):
+            body = self.country_events.get(bgid) or self.news_events.get(bgid)
+            sfxs = [v.strip('"') for k, _op, v in walk_nodes(body) if k == 'scoped_sound_effect']
+            self.assertIn('cwic_baldurs_gate_cue', sfxs, f'{bgid} missing cwic_baldurs_gate_cue')
 
         # George Harrison events (24 & 124) must remain strictly silent
         for hid in ('cwic_museum.24', 'cwic_museum.124'):
@@ -330,7 +382,7 @@ class MuseumVerificationTests(unittest.TestCase):
             ]
             self.assertEqual(audio_calls, [], f'George Harrison event {hid} must be strictly silent!')
 
-    def test_07_namespace_and_idea_unique_across_mod(self):
+    def test_07_namespace_and_ideas_unique_across_mod(self):
         ns_pat = re.compile(r'^\s*add_namespace\s*=\s*cwic_museum\b', re.M)
         ns_files = [
             str(p.relative_to(MOD))
@@ -339,12 +391,13 @@ class MuseumVerificationTests(unittest.TestCase):
         ]
         self.assertEqual(ns_files, ['events\\CWIC_Museum_events.txt'] if sys.platform == 'win32' else ['events/CWIC_Museum_events.txt'])
 
-        idea_files = [
-            str(p.relative_to(MOD))
-            for p in (MOD / 'common/ideas').rglob('*.txt')
-            if 'JAP_dragon_quest_iii_mania' in p.read_text(encoding='utf-8-sig', errors='replace')
-        ]
-        self.assertEqual(len(idea_files), 1, f'Duplicate idea definition files: {idea_files}')
+        for ikey in self.defined_ideas:
+            idea_files = [
+                str(p.relative_to(MOD))
+                for p in (MOD / 'common/ideas').rglob('*.txt')
+                if re.search(rf'\b{re.escape(ikey)}\b', p.read_text(encoding='utf-8-sig', errors='replace'))
+            ]
+            self.assertEqual(len(idea_files), 1, f'Duplicate idea definition files for {ikey}: {idea_files}')
 
 
 if __name__ == '__main__':
