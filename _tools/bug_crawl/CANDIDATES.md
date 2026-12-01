@@ -3690,23 +3690,23 @@
 
 ## events/Third_Balkan_War.txt
 
-- [ ] `events/Third_Balkan_War.txt:546` (scope) News event THIRD_BALKAN_WAR.20's immediate else-branch runs for every non-TUR recipient, so every country in the world removes/re-adds nato_member and enters a war relation with PDG.  
+- [x] `events/Third_Balkan_War.txt:546` (scope) News event THIRD_BALKAN_WAR.20's immediate else-branch runs for every non-TUR recipient, so every country in the world removes/re-adds nato_member and enters a war relation with PDG. **Fixed:** Restrict the war declaration and timer to the Turkish recipient, and set the start flag for the PDG path as well.  
   Fix: `Change `else = {` to `else_if = { limit = { tag = TUR } ... }` so only Turkey declares the war relation on PDG.`
-- [ ] `events/Third_Balkan_War.txt:1361` (scope) THIRD_BALKAN_WAR.52 sets a war relation from TUR to TUR (itself) instead of between the UAR and Turkey.  
+- [x] `events/Third_Balkan_War.txt:1361` (scope) THIRD_BALKAN_WAR.52 sets a war relation from TUR to TUR (itself) instead of between the UAR and Turkey. **Fixed:** Start the war relation between Turkey and Egypt, which represents the UAR in this branch.  
   Fix: `Use `diplomatic_relation = { country = EGY relation = war_relation active = yes }` (or run it in EGY scope targeting TUR).`
-- [ ] `events/Third_Balkan_War.txt:2062` (always-false) Cyprus outcome check in news event .75 includes `tag = TUR`, so for every non-Turkish recipient a Turkish-held Cyprus falls through to the 'divided' branch, firing .78 and setting the Divided flag alongside the Turkish-occupied flag.  
+- [x] `events/Third_Balkan_War.txt:2062` (always-false) Cyprus outcome check in news event .75 includes `tag = TUR`, so for every non-Turkish recipient a Turkish-held Cyprus falls through to the 'divided' branch, firing .78 and setting the Divided flag alongside the Turkish-occupied flag. **Fixed:** Evaluate and announce Cyprus and mainland outcomes once from Turkey, with separate Turkish, Greek, and divided control conditions.  
   Fix: `Wrap the whole immediate body in `if = { limit = { tag = TUR } ... }` (as other news events in the file do), or drop `tag = TUR` from the first limit and gate the block on one country.`
-- [ ] `events/Third_Balkan_War.txt:2284` (copy-paste) Branch commented 'Greece holds all its victory areas but Turkey controls Cyprus' checks ticker = -6 (Turkish total victory) and sends TUR event .79, which then offers Cyprus to Greece; it should be ticker = 5 and is in any case shadowed by the earlier `= 5` branch.  
+- [x] `events/Third_Balkan_War.txt:2284` (copy-paste) Branch commented 'Greece holds all its victory areas but Turkey controls Cyprus' checks ticker = -6 (Turkish total victory) and sends TUR event .79, which then offers Cyprus to Greece; it should be ticker = 5 and is in any case shadowed by the earlier `= 5` branch. **Fixed:** Check the Greek mainland victory with Turkish-held Cyprus first, so the special settlement is selected before the generic Greek victory.  
   Fix: `Change to `Greco_Turkish_War_Ticker = 5` and move this else_if before the plain `= 5` branch at line 2260.`
-- [ ] `events/Third_Balkan_War.txt:4023` (copy-paste) `news_event = THIRD_BALKAN_WAR.121` fires a country_event id as a news event; .121 is the US 'respond' country event, while the matching news event .122 (Greek humiliation) is never fired.  
+- [x] `events/Third_Balkan_War.txt:4023` (copy-paste) `news_event = THIRD_BALKAN_WAR.121` fires a country_event id as a news event; .121 is the US 'respond' country event, while the matching news event .122 (Greek humiliation) is never fired. **Fixed:** Send the existing Greek humiliation news in the three Turkish victory outcomes.  
   Fix: `Replace `news_event = THIRD_BALKAN_WAR.121` with `news_event = THIRD_BALKAN_WAR.122` at lines 4023, 4107 and 4223.`
-- [ ] `events/Third_Balkan_War.txt:4057` (copy-paste) Event .116 option b sends the US event .116 to Turkey (self-loop) when Turkey is not in NATO; the intended Turkish response event .1171 is never fired.  
+- [x] `events/Third_Balkan_War.txt:4057` (copy-paste) Event .116 option b sends the US event .116 to Turkey (self-loop) when Turkey is not in NATO; the intended Turkish response event .1171 is never fired. **Fixed:** Send Turkey its intended response event when it is outside NATO.  
   Fix: `Change to `TUR = { country_event = THIRD_BALKAN_WAR.1171 }`.`
-- [ ] `events/Third_Balkan_War.txt:4626` (scope) Event .130 option c transfers states to SYR and puppets it, but .130 is only fired when SYR does not exist, so the transfers and puppet are no-ops.  
+- [x] `events/Third_Balkan_War.txt:4626` (scope) Event .130 option c transfers states to SYR and puppets it, but .130 is only fired when SYR does not exist, so the transfers and puppet are no-ops. **Fixed:** Create Syria through the state-scoped assignment of the five intended states before setting its Turkish puppet and cosmetic tag.  
   Fix: `Release SYR first, e.g. `EGY = { release = SYR }` before the SYR transfers (or release_puppet from TUR).`
-- [ ] `events/Third_Balkan_War.txt:5753` (copy-paste) Option .174.a sends news event .177 as a country_event to SOV; its sibling option sends SOV the country event .176, and the matching .175 (Imperialist_Advance) is never fired.  
+- [x] `events/Third_Balkan_War.txt:5753` (copy-paste) Option .174.a sends news event .177 as a country_event to SOV; its sibling option sends SOV the country event .176, and the matching .175 (Imperialist_Advance) is never fired. **Fixed:** Notify the Soviet Union with the existing Imperialist Advance country event.  
   Fix: `Change to `SOV = { country_event = THIRD_BALKAN_WAR.175 }`.`
-- [ ] `events/Third_Balkan_War.txt:6121` (copy-paste) News event .186 fires itself as a country_event on ISR; the intended Israeli defeat event .187 (Major_Defeat) is never fired.  
+- [x] `events/Third_Balkan_War.txt:6121` (copy-paste) News event .186 fires itself as a country_event on ISR; the intended Israeli defeat event .187 (Major_Defeat) is never fired. **Fixed:** Send the existing Israeli defeat event instead of treating the news event as a country event.  
   Fix: `Change to `country_event = THIRD_BALKAN_WAR.187`.`
 
 ## events/Turkey_1950s.txt

@@ -543,13 +543,16 @@ news_event = {
 				add_ideas = nato_member
 			}
 		}
-		else = {
+		else_if = {
+			limit = { tag = TUR country_exists = PDG }
+			set_global_flag = Third_Balkan_War_Start
 			remove_ideas = nato_member
 			diplomatic_relation = { country = PDG relation = war_relation active = yes }
 			add_ideas = nato_member
 		}
 		hidden_effect = {
-			TUR = {
+			if = {
+				limit = { tag = TUR has_global_flag = Third_Balkan_War_Start }
 				activate_decision = THIRD_BALKAN_WAR_TIMER
 			}
 			#news_event = {
@@ -1358,7 +1361,7 @@ country_event = {
 				tag = TUR
 			}
 			hidden_effect = {
-				diplomatic_relation = { country = TUR relation = war_relation active = yes }
+				diplomatic_relation = { country = EGY relation = war_relation active = yes }
 				set_global_flag = UAR_CYPRUS_TURKEY_WAR
 			}
 		}
@@ -2055,11 +2058,11 @@ news_event = {
 	immediate = {
 		#-6 = Total Turkish Mainland Victory
 		#5 = Total Greek Mainland Victory
-		hidden_effect = {
+		if = {
+			limit = { tag = TUR }
 			#Cyprus
 			if = {
 				limit = {
-					tag = TUR
 					TUR = {
 						controls_state = 912
 						controls_state = 915
@@ -2071,13 +2074,9 @@ news_event = {
 			}
 			else_if = {
 				limit = {
-					NOT = {
-						TUR = {
-							controls_state = 912
-							controls_state = 915
-							controls_state = 183
-						}					
-					}
+					912 = { OR = { is_controlled_by = GRE is_controlled_by = PDG } }
+					915 = { OR = { is_controlled_by = GRE is_controlled_by = PDG } }
+					183 = { OR = { is_controlled_by = GRE is_controlled_by = PDG } }
 				}
 				news_event = THIRD_BALKAN_WAR.76
 				set_global_flag = Cyprus_Greek_Occuppied_Greco_Turkish_War
@@ -2087,6 +2086,7 @@ news_event = {
 				set_global_flag = Cyprus_Divided_Greco_Turkish_War
 			}
 			#Mainland Section
+			set_variable = { Greco_Turkish_War_Ticker = 0 }
 			if = {
 				limit = {
 					NOT = {
@@ -2256,8 +2256,20 @@ news_event = {
                         has_global_flag = Cyprus_WW3
                     }
                 }
-                #If Greece holds all its victory areas and Turkey has none of its
+                #If Greece holds all its victory areas but Turkey controls Cyprus
                 if = {
+                    limit = {
+                        check_variable = {
+                            Greco_Turkish_War_Ticker = 5
+                        }
+                        has_global_flag = Cyprus_Turkish_Occuppied_Greco_Turkish_War
+                    }
+                    TUR = {
+                        country_event = THIRD_BALKAN_WAR.79
+                    }
+                }
+                #If Greece holds all its victory areas and Turkey has none of its
+                else_if = {
                     limit = {
                         check_variable = {
                             Greco_Turkish_War_Ticker = 5
@@ -2275,18 +2287,6 @@ news_event = {
                         GRE = {
                             country_event = THIRD_BALKAN_WAR.84
                         }
-                    }
-                }
-                #If Greece holds all its victory areas but Turkey controls Cyprus
-                else_if = {
-                    limit = {
-                        check_variable = {
-                            Greco_Turkish_War_Ticker = -6
-                        }
-                        has_global_flag = Cyprus_Turkish_Occuppied_Greco_Turkish_War
-                    }
-                    TUR = {
-                        country_event = THIRD_BALKAN_WAR.79
                     }
                 }
                 #If Greece controls all its victory positions but Turkey controls at least two of its victory conditions from Greece
@@ -4020,7 +4020,7 @@ country_event = {
 			country_event = THIRD_BALKAN_WAR.134
 		}
 		TUR = {
-			news_event = THIRD_BALKAN_WAR.121
+			news_event = THIRD_BALKAN_WAR.122
 			transfer_state = 184
 			transfer_state = 187
 			transfer_state = 164
@@ -4054,7 +4054,7 @@ country_event = {
 				}
 			}
 			TUR = {
-				country_event = THIRD_BALKAN_WAR.116
+				country_event = THIRD_BALKAN_WAR.1171
 			}
 		}
 		if = {
@@ -4104,7 +4104,7 @@ country_event = {
 	}
 	option = {  
         name = THIRD_BALKAN_WAR.1171.b
-		news_event = THIRD_BALKAN_WAR.121
+		news_event = THIRD_BALKAN_WAR.122
 		if = {
 			limit = {
 				GRE = {
@@ -4220,7 +4220,7 @@ country_event = {
 
 	option = {  
         name = THIRD_BALKAN_WAR.120.a
-		news_event = THIRD_BALKAN_WAR.121
+		news_event = THIRD_BALKAN_WAR.122
 		transfer_state = 184
 		transfer_state = 187
 		transfer_state = 164
@@ -4623,13 +4623,11 @@ country_event = {
 			set_variable = { THIS.idea_len_@token:National_Defeat = 1095 }
 			set_variable = { THIS.idea_date_@token:National_Defeat = global.num_days }
 		}
-		SYR = {
-			transfer_state = 894
-			transfer_state = 677
-			transfer_state = 810
-			transfer_state = 777
-			transfer_state = 680
-		}
+		894 = { transfer_state_to = SYR }
+		677 = { transfer_state_to = SYR }
+		810 = { transfer_state_to = SYR }
+		777 = { transfer_state_to = SYR }
+		680 = { transfer_state_to = SYR }
 		puppet = SYR
 		SYR = {
 			set_cosmetic_tag = TUR_SYR
@@ -5750,7 +5748,7 @@ country_event = {
 			days = 3
 		}
 		SOV = {
-			country_event = THIRD_BALKAN_WAR.177
+			country_event = THIRD_BALKAN_WAR.175
 		}
 	}
 	option = {  
@@ -6118,7 +6116,7 @@ news_event = {
 				tag = ISR
 			}
 			hidden_effect = {
-				country_event = THIRD_BALKAN_WAR.186
+				country_event = THIRD_BALKAN_WAR.187
 				EGY = {
 					country_event = THIRD_BALKAN_WAR.188
 				}
