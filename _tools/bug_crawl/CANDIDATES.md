@@ -1910,7 +1910,7 @@
 
 ## common/national_focus/UAR_60s.txt
 
-- [ ] `common/national_focus/UAR_60s.txt:2043` (copy-paste) UAR_Nasserism_Triumphant applies the SAU popularity/influence block twice (2003 and 2043), likely meant for a different Arab country.
+- [x] `common/national_focus/UAR_60s.txt:2043` (copy-paste) UAR_Nasserism_Triumphant applies the SAU popularity/influence block twice (2003 and 2043), likely meant for a different Arab country. **Fixed:** Remove the identical second Saudi Arabia reward, so Saudi popularity and influence change once.
 
 ## common/national_focus/UK_50.txt
 
