@@ -2772,13 +2772,13 @@
 
 ## common/scripted_effects/USA_congress_bill_queue.txt
 
-- [ ] `common/scripted_effects/USA_congress_bill_queue.txt:235` (copy-paste) Food_Security_Act_Vote bill is gated on the previous line's Desalinization flag instead of its own flag.  
+- [x] `common/scripted_effects/USA_congress_bill_queue.txt:235` (copy-paste) Food_Security_Act_Vote bill is gated on the previous line's Desalinization flag instead of its own flag. **Fixed:** Use the Food Security Act flag for both decision visibility and automatic introduction.  
   Fix: `has_country_flag = Food_Security_Act_Vote`
-- [ ] `common/scripted_effects/USA_congress_bill_queue.txt:246` (copy-paste) Medicare_Part_L_Act_Vote bill is gated on the previous line's Repeal_the_Domestic_Automanufacturing_Content_Act_Vote flag.  
+- [x] `common/scripted_effects/USA_congress_bill_queue.txt:246` (copy-paste) Medicare_Part_L_Act_Vote bill is gated on the previous line's Repeal_the_Domestic_Automanufacturing_Content_Act_Vote flag. **Fixed:** Queued Medicare Part L Act from its own activation flag.  
   Fix: `has_country_flag = Medicare_Part_L_Act_Vote`
-- [ ] `common/scripted_effects/USA_congress_bill_queue.txt:277` (copy-paste) Amtrak_Restoration_Act_Vote bill is gated on the previous line's School_Voucher_Choice_Act_Vote flag.  
+- [x] `common/scripted_effects/USA_congress_bill_queue.txt:277` (copy-paste) Amtrak_Restoration_Act_Vote bill is gated on the previous line's School_Voucher_Choice_Act_Vote flag. **Fixed:** Queued Amtrak Restoration Act from its own activation flag.  
   Fix: `has_country_flag = Amtrak_Restoration_Act_Vote`
-- [ ] `common/scripted_effects/USA_congress_bill_queue.txt:336` (copy-paste) Vietnam_Veterans_Benefits_Act_Vote bill is gated on Gramm_Rudman_Hollings_Balanced_Budget_Act_Vote (copied from line 330).  
+- [x] `common/scripted_effects/USA_congress_bill_queue.txt:336` (copy-paste) Vietnam_Veterans_Benefits_Act_Vote bill is gated on Gramm_Rudman_Hollings_Balanced_Budget_Act_Vote (copied from line 330). **Fixed:** Queued Vietnam Veterans Benefits Act from its own activation flag.  
   Fix: `has_country_flag = Vietnam_Veterans_Benefits_Act_Vote`
 
 ## common/scripted_effects/VIE_Effects.txt
