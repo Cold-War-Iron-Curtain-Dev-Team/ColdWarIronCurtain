@@ -257,9 +257,9 @@
 
 ## common/decisions/Jebel_Adkhar_War.txt
 
-- [ ] `common/decisions/Jebel_Adkhar_War.txt:53` (scope) In SAU_Help_the_Immamate the aided country gives equipment to the helper instead of the other way round. ENG_Help_the_Sultanate (line 138) has the same inversion.  
+- [x] `common/decisions/Jebel_Adkhar_War.txt:53` (scope) In SAU_Help_the_Immamate the aided country gives equipment to the helper instead of the other way round. ENG_Help_the_Sultanate (line 138) has the same inversion. **Fixed:** Sent equipment from Saudi Arabia and Britain to the Immamate and Sultanate, respectively.  
   Fix: `Run send_equipment from ROOT with target = SMI (SAU) and target = OMA (ENG).`
-- [ ] `common/decisions/Jebel_Adkhar_War.txt:106` (scope) create_unit is a country-scope effect, but here it is called in state scope (1102 = { ... }) with owner = PREV, so the spawned division probably fails. The same happens at line 191.  
+- [x] `common/decisions/Jebel_Adkhar_War.txt:106` (scope) create_unit is a country-scope effect, but here it is called in state scope (1102 = { ... }) with owner = PREV, so the spawned division probably fails. The same happens at line 191. **Refuted:** Installed engine documentation lists create_unit as supporting any scope, including the state scope used here.  
   Fix: `Move create_unit into the SMI/OMA country scope and use prioritize_location for a province in state 1102.`
 
 ## common/decisions/KMT_China_decisions.txt
