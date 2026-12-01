@@ -2036,7 +2036,7 @@
 
 ## common/national_focus/USA_CIA_Shared_60s.txt
 
-- [ ] `common/national_focus/USA_CIA_Shared_60s.txt:895` (copy-paste) Covert Rhodesian Aid gives the aid to South Africa (SAF), identical to the Covert South African Aid sibling.  
+- [x] `common/national_focus/USA_CIA_Shared_60s.txt:895` (copy-paste) Covert Rhodesian Aid gives the aid to South Africa (SAF), identical to the Covert South African Aid sibling. **Fixed:** Send covert Rhodesian aid to Rhodesia.  
   Fix: `Change `SAF = {` at line 895 to the Rhodesia tag (ZIM in this mod).`
 
 ## common/national_focus/USA_Carey_First_Term_1988.txt
