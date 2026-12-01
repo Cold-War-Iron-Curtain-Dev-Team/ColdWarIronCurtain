@@ -2182,7 +2182,7 @@
 
 ## common/national_focus/USA_Wilson_1980_First_Term.txt
 
-- [ ] `common/national_focus/USA_Wilson_1980_First_Term.txt:383` (dead-end) Amtrak_Restoration_Act sets Amtrak_Restoration_Act_Vote, but nothing checks that flag. The Amtrak decision is unlocked by School_Voucher_Choice_Act_Vote instead, so this focus never makes the bill available.  
+- [x] `common/national_focus/USA_Wilson_1980_First_Term.txt:383` (dead-end) Amtrak_Restoration_Act sets Amtrak_Restoration_Act_Vote, but nothing checks that flag. The Amtrak decision is unlocked by School_Voucher_Choice_Act_Vote instead, so this focus never makes the bill available. **Fixed:** Queue and show the Amtrak Restoration Act under its own focus flag.  
   Fix: `In US_HOUSE.txt:13934 and USA_congress_bill_queue.txt:277, change has_country_flag = School_Voucher_Choice_Act_Vote to has_country_flag = Amtrak_Restoration_Act_Vote.`
 
 ## common/national_focus/USA_Wilson_1984_Second_Term.txt
