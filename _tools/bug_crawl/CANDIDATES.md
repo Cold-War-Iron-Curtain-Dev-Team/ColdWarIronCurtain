@@ -1073,9 +1073,9 @@
 
 ## common/national_focus/COG_60s.txt
 
-- [ ] `common/national_focus/COG_60s.txt:840` (other) The three-way economy choice is only exclusive from DOC_Planned_Economy's side; DOC_African_Socialism and DOC_The_Path_of_Kadar_and_Tito do not exclude each other, so both can be taken.  
+- [x] `common/national_focus/COG_60s.txt:840` (other) The three-way economy choice is only exclusive from DOC_Planned_Economy's side; DOC_African_Socialism and DOC_The_Path_of_Kadar_and_Tito do not exclude each other, so both can be taken. **Fixed:** Make the Congo’s African Socialism and Kádár–Tito economy focuses mutually exclusive with one another.  
   Fix: `add mutually_exclusive between DOC_African_Socialism and DOC_The_Path_of_Kadar_and_Tito`
-- [ ] `common/national_focus/COG_60s.txt:2143` (copy-paste) DOC_American_Outreach changes relations with Belgium instead of the USA.  
+- [x] `common/national_focus/COG_60s.txt:2143` (copy-paste) DOC_American_Outreach changes relations with Belgium instead of the USA. **Fixed:** Improve Congolese–American relations in the American outreach focus.  
   Fix: `replace BEL with USA in both opinion blocks`
 
 ## common/national_focus/COG_70s_Communism.txt
