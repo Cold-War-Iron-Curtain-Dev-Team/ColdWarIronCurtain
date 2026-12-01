@@ -219,24 +219,24 @@
 
 ## common/decisions/Indonesia.txt
 
-- [ ] `common/decisions/Indonesia.txt:111` (other) Indonesia_War_3 charges 25 political power twice: once through `cost = 25` and again in complete_effect.  
+- [x] `common/decisions/Indonesia.txt:111` (other) Indonesia_War_3 charges 25 political power twice: once through `cost = 25` and again in complete_effect. **Fixed:** Removed the duplicate 25 political power deduction from Indonesia_War_3.  
   Fix: `Remove `add_political_power = -25` from complete_effect (or set cost = 0).`
-- [ ] `common/decisions/Indonesia.txt:296` (typo) Indonesia_3/5/6 deduct -0.50 money for a 5-unit cost (10x), unlike siblings, which use -0.100 for 10 and -0.150 for 15.  
+- [x] `common/decisions/Indonesia.txt:296` (typo) Indonesia_3/5/6 deduct -0.50 money for a 5-unit cost (10x), unlike siblings, which use -0.100 for 10 and -0.150 for 15. **Fixed:** Charged five treasury units in Indonesia_3, Indonesia_5, and Indonesia_6, matching eligibility and the displayed cost. The money effect takes the same billion-dollar units as currentMoney.  
   Fix: `Use `money_change_temp = -0.050` at lines 296, 429 and 491.`
-- [ ] `common/decisions/Indonesia.txt:547` (always-false) darul_islam_0 cancel_trigger ANDs both conditions, so the mission only cancels when DAR has collapsed and di_tii is gone at the same time.  
+- [x] `common/decisions/Indonesia.txt:547` (always-false) darul_islam_0 cancel_trigger ANDs both conditions, so the mission only cancels when DAR has collapsed and di_tii is gone at the same time. **Fixed:** Made loss of Darul Islam legitimacy or removal of both rebellion modifiers sufficient to cancel the mission.  
   Fix: `Wrap the two children in `OR = { ... }`.`
-- [ ] `common/decisions/Indonesia.txt:632` (typo) Malformed number `0.0.5` in darul_islam_0 timeout else branch, so the stability gain is broken.  
+- [x] `common/decisions/Indonesia.txt:632` (typo) Malformed number `0.0.5` in darul_islam_0 timeout else branch, so the stability gain is broken. **Fixed:** Corrected the malformed Darul Islam stability gain to 0.05.  
   Fix: ``add_stability = 0.05``
-- [ ] `common/decisions/Indonesia.txt:753` (scope) darul_islam_2: the `else` sits inside the `if` body instead of after it, so the low-legitimacy branch (remove di_tii, set DAR_Fucked_in_Ass) never runs as an else.  
+- [x] `common/decisions/Indonesia.txt:753` (scope) darul_islam_2: the `else` sits inside the `if` body instead of after it, so the low-legitimacy branch (remove di_tii, set DAR_Fucked_in_Ass) never runs as an else. **Fixed:** Moved the Darul Islam low-legitimacy outcome outside the preceding if block.  
   Fix: `Close the `if` block before `else = {` (move one `}` from line 759 to before line 753).`
-- [ ] `common/decisions/Indonesia.txt:982` (dead-end) Flags gating Indonesian content are never set anywhere: INO_Aceh_Rebellion (aceh_rebellion_0), INO_Army_Reform (Indonesia_Reform_Army, line 2539, which also has an empty remove_effect), INO_Soekarno_Decree (Indonesia_Politics_7, line 1521), and Liberal_Indonesia (Indonesia_Politics_2 visible, line 1322; its only setter at events/Indonesia.txt:624 is commented out).
-- [ ] `common/decisions/Indonesia.txt:1165` (always-false) south_maluku_0: the `casualties_k > 25` branch is unreachable because `> 10` is checked first.  
+- [ ] `common/decisions/Indonesia.txt:982` (dead-end) Flags gating Indonesian content are never set anywhere: INO_Aceh_Rebellion (aceh_rebellion_0), INO_Army_Reform (Indonesia_Reform_Army, line 2539, which also has an empty remove_effect), INO_Soekarno_Decree (Indonesia_Politics_7, line 1521), and Liberal_Indonesia (Indonesia_Politics_2 visible, line 1322; its only setter at events/Indonesia.txt:624 is commented out). **Deferred:** Aceh and the Liberal Indonesia option are explicitly disabled, the army reform has an empty outcome, and no decree event establishes the intended timing.
+- [x] `common/decisions/Indonesia.txt:1165` (always-false) south_maluku_0: the `casualties_k > 25` branch is unreachable because `> 10` is checked first. **Fixed:** Evaluated the higher South Maluku casualty threshold before the lower one.  
   Fix: `Swap the order: check `casualties_k > 25` before `> 10`.`
-- [ ] `common/decisions/Indonesia.txt:1662` (always-false) Indonesia_Politics_8: the Ali Sastroamidjojo + INO_Second_Sostroamidjojo_Cabinet branch (Kabinet Djuanda) is unreachable because the plain Ali branch at line 1620 matches first (and the flag is never set anyway).  
+- [ ] `common/decisions/Indonesia.txt:1662` (always-false) Indonesia_Politics_8: the Ali Sastroamidjojo + INO_Second_Sostroamidjojo_Cabinet branch (Kabinet Djuanda) is unreachable because the plain Ali branch at line 1620 matches first (and the flag is never set anyway). **Deferred:** Prioritized the second Ali cabinet branch; the source contains no second-cabinet transition where its flag can be set.  
   Fix: `Move the AND branch above the plain Ali branch.`
-- [ ] `common/decisions/Indonesia.txt:1862` (always-false) Indonesia_Politics_12 cancel_trigger ANDs approval > 0.70 with Natsir no longer leading, so the mission is not cancelled when Natsir leaves at low approval and still fires the Natsir event indonesia.8.  
+- [x] `common/decisions/Indonesia.txt:1862` (always-false) Indonesia_Politics_12 cancel_trigger ANDs approval > 0.70 with Natsir no longer leading, so the mission is not cancelled when Natsir leaves at low approval and still fires the Natsir event indonesia.8. **Fixed:** Cancelled the Natsir mission on a change of government while leaving approval as the success condition.  
   Fix: ``cancel_trigger = { NOT = { has_country_leader = { character = INO_Mohammad_Natsir ruling_only = yes } } }` (approval > 0.70 already completes the mission through available).`
-- [ ] `common/decisions/Indonesia.txt:2230` (other) Indonesia_Politics_17 remove_effect and Indonesia_Politics_18 complete_effect (line 2295) set INO_Approval_factor_var_temp but never call Add_INO_Approval_factor_var, so the approval change does nothing.  
+- [x] `common/decisions/Indonesia.txt:2230` (other) Indonesia_Politics_17 remove_effect and Indonesia_Politics_18 complete_effect (line 2295) set INO_Approval_factor_var_temp but never call Add_INO_Approval_factor_var, so the approval change does nothing. **Fixed:** Applied the scripted approval adjustments for Indonesia_Politics_17 and Indonesia_Politics_18.  
   Fix: `Add `Add_INO_Approval_factor_var = yes` after lines 2233 and 2298.`
 
 ## common/decisions/JAP_decisions.txt
