@@ -466,15 +466,15 @@
 
 ## common/decisions/arab_league_decisions.txt
 
-- [ ] `common/decisions/arab_league_decisions.txt:867` (typo) Peacekeeping send_equipment uses unbracketed TARGET_TAG so meta_effect never substitutes the tag.  
+- [x] `common/decisions/arab_league_decisions.txt:867` (typo) Peacekeeping send_equipment uses unbracketed TARGET_TAG so meta_effect never substitutes the tag. **Fixed:** Substitute the selected country tag in the peacekeeping equipment transfer.  
   Fix: `target = [TARGET_TAG]`
-- [ ] `common/decisions/arab_league_decisions.txt:903` (scope) Intervention call-to-arms excludes countries at war with ROOT (UNS) instead of the intervention target.  
+- [x] `common/decisions/arab_league_decisions.txt:903` (scope) Intervention call-to-arms excludes countries at war with ROOT (UNS) instead of the intervention target. **Fixed:** Exclude Arab League countries at war with the intervention beneficiary from the call to arms.  
   Fix: `has_war_with = PREV`
-- [ ] `common/decisions/arab_league_decisions.txt:1004` (other) tag = UNS.arab_league_nation_target compares a tag to a variable, which tag does not support; the target is not excluded from paying aid.  
+- [x] `common/decisions/arab_league_decisions.txt:1004` (other) tag = UNS.arab_league_nation_target compares a tag to a variable, which tag does not support; the target is not excluded from paying aid. **Fixed:** Compare member country IDs with the stored aid recipient so the recipient is exempt from its own levy.  
   Fix: `NOT = { check_variable = { THIS.id = UNS.arab_league_nation_target } }`
-- [ ] `common/decisions/arab_league_decisions.txt:1127` (copy-paste) Increase Session Length resolution fires the Release Nation news event (.25).
-- [ ] `common/decisions/arab_league_decisions.txt:1152` (copy-paste) Reset Session resolution fires ARAB_LEAGUE_RESOLUTION.26, the release-nation demand event.
-- [ ] `common/decisions/arab_league_decisions.txt:1190` (dead-end) Unification resolutions (actions 19-28) fire ARAB_LEAGUE_RESOLUTION.200, which is not defined.
+- [x] `common/decisions/arab_league_decisions.txt:1127` (copy-paste) Increase Session Length resolution fires the Release Nation news event (.25). **Fixed:** Show a dedicated news event when the Arab League extends its sessions to eight months.
+- [x] `common/decisions/arab_league_decisions.txt:1152` (copy-paste) Reset Session resolution fires ARAB_LEAGUE_RESOLUTION.26, the release-nation demand event. **Fixed:** Show a dedicated news event when the Arab League restores four-month sessions.
+- [x] `common/decisions/arab_league_decisions.txt:1190` (dead-end) Unification resolutions (actions 19-28) fire ARAB_LEAGUE_RESOLUTION.200, which is not defined. **Fixed:** Define and localise the member notification used by Arab League unification resolutions 19–28.
 
 ## common/decisions/categories/00_decision_categories.txt
 
