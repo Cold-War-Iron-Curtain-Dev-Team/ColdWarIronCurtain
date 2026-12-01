@@ -1885,7 +1885,7 @@
 
 ## common/national_focus/Shared_PRC_Military.txt
 
-- [ ] `common/national_focus/Shared_PRC_Military.txt:680` (always-false) PRC_Oppose_the_Imperialist_Oppression reuses the naval_effort_built dockyard block; the flag was already set by PRC_Establish_the_Peoples_Liberation_Navy, so its 2nd and 3rd branches (NOT has_country_flag = naval_effort_built) never fire and no dockyards are built when PRC already has a dockyard.  
+- [x] `common/national_focus/Shared_PRC_Military.txt:680` (always-false) PRC_Oppose_the_Imperialist_Oppression reuses the naval_effort_built dockyard block; the flag was already set by PRC_Establish_the_Peoples_Liberation_Navy, so its 2nd and 3rd branches (NOT has_country_flag = naval_effort_built) never fire and no dockyards are built when PRC already has a dockyard. **Fixed:** Reset the earlier naval focus’s build marker before choosing the dockyard site.  
   Fix: `Add clr_country_flag = naval_effort_built at the start (or end) of each focus's completion_reward, or use if/else_if chaining instead of the flag.`
 
 ## common/national_focus/Simba_60s.txt
