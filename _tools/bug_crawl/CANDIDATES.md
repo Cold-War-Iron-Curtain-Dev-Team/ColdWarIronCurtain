@@ -3521,13 +3521,13 @@
 
 ## events/NewsEvents.txt
 
-- [ ] `events/NewsEvents.txt:383` (always-false) Options use 'trigger = { tag = PRC tag = SOV }' (implicit AND of two tags), which is never true, so PRC/SOV (or PRC/USA) get no valid option in news.1007, news.1008, news.1011, news.1012.  
+- [x] `events/NewsEvents.txt:383` (always-false) Options use 'trigger = { tag = PRC tag = SOV }' (implicit AND of two tags), which is never true, so PRC/SOV (or PRC/USA) get no valid option in news.1007, news.1008, news.1011, news.1012. **Fixed:** Make the intended country groups alternative recipients of the four news reactions.  
   Fix: `Wrap in OR: trigger = { OR = { tag = PRC tag = SOV } } (and OR = { tag = PRC tag = USA } for news.1008.a).`
-- [ ] `events/NewsEvents.txt:574` (always-false) news.1016.b / news.1017.b require tag = USA AND FRA AND SOV AND ENG simultaneously, so the Security Council option never shows.  
+- [x] `events/NewsEvents.txt:574` (always-false) news.1016.b / news.1017.b require tag = USA AND FRA AND SOV AND ENG simultaneously, so the Security Council option never shows. **Fixed:** Allow any of the four listed Security Council members to choose the relevant response.  
   Fix: `trigger = { OR = { tag = USA tag = FRA tag = SOV tag = ENG } }`
-- [ ] `events/NewsEvents.txt:3688` (copy-paste) Several news events reuse the previous event's loc keys, showing the wrong story: news.1750 uses news.1749 keys; news.1757-1759 use news.1756 keys; news.1810 uses news.1809 keys; news.1621 option uses news.1620.a; news.1801 desc is the typo news.17801.d.  
+- [x] `events/NewsEvents.txt:3688` (copy-paste) Several news events reuse the previous event's loc keys, showing the wrong story: news.1750 uses news.1749 keys; news.1757-1759 use news.1756 keys; news.1810 uses news.1809 keys; news.1621 option uses news.1620.a; news.1801 desc is the typo news.17801.d. **Fixed:** Use each story’s own title and description, and localize the reaction keys where they are missing.  
   Fix: `Point each event at its own id's keys (news.1750.t/.d/.a, news.1757.*, etc.; desc = news.1801.d).`
-- [ ] `events/NewsEvents.txt:4038` (copy-paste) news.1775 (Ali Saibou, fired by Niger.2) reuses news.1774's title/desc (Kountche's death); news.1777 (fired by Niger.4) uses news.1778's title/desc (Tandja).  
+- [x] `events/NewsEvents.txt:4038` (copy-paste) news.1775 (Ali Saibou, fired by Niger.2) reuses news.1774's title/desc (Kountche's death); news.1777 (fired by Niger.4) uses news.1778's title/desc (Tandja). **Fixed:** Use the distinct Ali Saibou and Ibrahim Baré Maïnassara title and description keys for the Niger stories.  
   Fix: `title = news.1775.t / desc = news.1775.d; title = news.1777.t / desc = news.1777.d`
 
 ## events/Nicaragua.txt
