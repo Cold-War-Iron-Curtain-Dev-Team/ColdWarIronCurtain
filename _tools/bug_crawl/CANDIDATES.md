@@ -3607,7 +3607,7 @@
 
 ## events/Philippines.txt
 
-- [ ] `events/Philippines.txt:502` (dead-end) HUK_insurgency.23 is only referenced inside effect_tooltip, so it never fires, and the .23 -> .18 -> .19/.20/.24 chain can never run.  
+- [x] `events/Philippines.txt:502` (dead-end) HUK_insurgency.23 is only referenced inside effect_tooltip, so it never fires, and the .23 -> .18 -> .19/.20/.24 chain can never run. **Fixed:** Schedule the existing Manila operation two weeks after the Philippine government chooses expanded surveillance.  
   Fix: `Fire it for real, e.g. hidden_effect = { country_event = { id = HUK_insurgency.23 days = 14 } } alongside the tooltip`
 
 ## events/President_Robertson.txt
