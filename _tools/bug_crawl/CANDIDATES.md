@@ -2801,7 +2801,7 @@
 
 ## common/scripted_effects/WGR_scripted_effects.txt
 
-- [ ] `common/scripted_effects/WGR_scripted_effects.txt:228` (other) normalize_spd_faction_support divides each influence by the total (giving a 0-1 share) and then rounds, so both values collapse to 0 or 1.  
+- [x] `common/scripted_effects/WGR_scripted_effects.txt:228` (other) normalize_spd_faction_support divides each influence by the total (giving a 0-1 share) and then rounds, so both values collapse to 0 or 1. **Fixed:** Rounded the normalized SPD faction influences in percentage units expected by the UI.  
   Fix: `Add `multiply_variable = { Ollenhauer_Influence = 100 }` and `multiply_variable = { Franke_Influence = 100 }` before the round_variable lines.`
 
 ## common/scripted_effects/WW3_Europe_Scripted_Effects.txt
