@@ -2359,7 +2359,7 @@
 
 ## common/on_actions/SDI_on_actions.txt
 
-- [ ] `common/on_actions/SDI_on_actions.txt:65` (other) SDI_project_failed is set the first month the final report is done whenever progress is still under 100, and is never cleared, so a later finish fires both the success (USA80.13) and failure (USA80.14) events.
+- [x] `common/on_actions/SDI_on_actions.txt:65` (other) SDI_project_failed is set the first month the final report is done whenever progress is still under 100, and is never cleared, so a later finish fires both the success (USA80.13) and failure (USA80.14) events. **Fixed:** Resolved the final SDI report once after all monthly progress updates, with mutually exclusive success and failure at the 100-point threshold.
 
 ## common/on_actions/VIE_on_actions.txt
 
