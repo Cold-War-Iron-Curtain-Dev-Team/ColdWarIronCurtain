@@ -1999,7 +1999,7 @@
 
 ## common/national_focus/USA_Agnew_1976.txt
 
-- [ ] `common/national_focus/USA_Agnew_1976.txt:115` (typo) Idea timer variables use token Law_and_Order but the idea added is law_and_order, so the timed-idea display variables never match the idea.  
+- [x] `common/national_focus/USA_Agnew_1976.txt:115` (typo) Idea timer variables use token Law_and_Order but the idea added is law_and_order, so the timed-idea display variables never match the idea. **Fixed:** Track the timer of the enacted law_and_order spirit under its actual token.  
   Fix: `Use @token:law_and_order on lines 115 and 116.`
 
 ## common/national_focus/USA_Agnew_1980.txt
