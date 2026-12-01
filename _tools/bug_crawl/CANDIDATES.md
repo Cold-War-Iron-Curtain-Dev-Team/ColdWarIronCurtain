@@ -1895,7 +1895,7 @@
 
 ## common/national_focus/Sov_Five_Year_Plan_Nine.txt
 
-- [ ] `common/national_focus/Sov_Five_Year_Plan_Nine.txt:615` (copy-paste) SOV_ECON_Use_the_Gossplan_Funds_for_Reform adds +200 money while showing the minus-200 tooltip, so either sign or tooltip is wrong.  
+- [x] `common/national_focus/Sov_Five_Year_Plan_Nine.txt:615` (copy-paste) SOV_ECON_Use_the_Gossplan_Funds_for_Reform adds +200 money while showing the minus-200 tooltip, so either sign or tooltip is wrong. **Fixed:** Spend 200 billion from the funds as the reform tooltip promises.  
   Fix: `money_change_temp = -200 (or use a plus-200 tooltip if the gain is intended).`
 
 ## common/national_focus/TIB_1950s.txt
