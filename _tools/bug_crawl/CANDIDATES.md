@@ -1436,7 +1436,7 @@
 
 ## common/national_focus/KOR_50s_military.txt
 
-- [ ] `common/national_focus/KOR_50s_military.txt:264` (scope) else is nested inside the if block instead of following it, so without Man the Guns the legacy OOB never loads.  
+- [x] `common/national_focus/KOR_50s_military.txt:264` (scope) else is nested inside the if block instead of following it, so without Man the Guns the legacy OOB never loads. **Fixed:** Loads the legacy South Korean naval OOB when Man the Guns is disabled.  
   Fix: `Move else = { ... } outside the closing brace of the if.`
 
 ## common/national_focus/KOR_60s.txt
