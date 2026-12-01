@@ -290,7 +290,7 @@
 
 ## common/decisions/MD4_NATO.txt
 
-- [ ] `common/decisions/MD4_NATO.txt:136` (dead-end) join_NATO needs every NATO member to hold NATO_Ratified_@ROOT, but the only decision that set it (ratify_country_accession) is commented out, so no country can join while any member exists.  
+- [x] `common/decisions/MD4_NATO.txt:136` (dead-end) join_NATO needs every NATO member to hold NATO_Ratified_@ROOT, but the only decision that set it (ratify_country_accession) is commented out, so no country can join while any member exists. **Fixed:** Restored the existing targeted NATO ratification decision so members can approve candidates’ accession.  
   Fix: `Restore ratify_country_accession, or set the ratification flags in the NATO.7 event response.`
 
 ## common/decisions/PHI_Decisions.txt
