@@ -163,8 +163,8 @@ NDefines.NTrade.RELATION_TRADE_FACTOR = 5 -- Trade factor is modified by Opinion
 NDefines.NFocus.FOCUS_POINT_DAYS = 5 -- Each point takes a week
 NDefines.NFocus.MAX_SAVED_FOCUS_PROGRESS = 10 -- This much progress can be saved while not having a focus selected
 
-NDefines.NGame.LAG_DAYS_FOR_LOWER_SPEED = 30
-NDefines.NGame.LAG_DAYS_FOR_PAUSE = 50
+NDefines.NGame.LAG_DAYS_FOR_LOWER_SPEED = 10
+NDefines.NGame.LAG_DAYS_FOR_PAUSE = 25
 
 NDefines.NAI.DIPLOMACY_SCARED_MINOR_EXTRA_RELUCTANCE = -50 -- extra reluctance to join stuff as scared minor
 NDefines.NAI.DIPLOMACY_BOOST_PARTY_COST_FACTOR = 0.0	-- Desire to boost party popularity subtracts the daily cost multiplied by this
