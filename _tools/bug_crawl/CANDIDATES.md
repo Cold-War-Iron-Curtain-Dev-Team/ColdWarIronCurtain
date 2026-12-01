@@ -3747,20 +3747,20 @@
 
 ## events/USA_1980s_CIA.txt
 
-- [ ] `events/USA_1980s_CIA.txt:1481` (typo) No-fly-zone bombing blocks target building tags and a type that do not exist, so the air_base and anti-air damage/removal never happens.  
+- [x] `events/USA_1980s_CIA.txt:1481` (typo) No-fly-zone bombing blocks target building tags and a type that do not exist, so the air_base and anti-air damage/removal never happens. **Fixed:** Use the installed engine’s documented type field and the defined anti-air building ID in each of the copied strike effects.  
   Fix: `Use types = { air_base } / types = { anti_air_building } in damage_building, and type = anti_air_building in remove_building.`
-- [ ] `events/USA_1980s_CIA.txt:1992` (copy-paste) The Kurdish state transfer filter lists is_core_of = TRK twice in both branches; one entry was probably meant to be another tag.
-- [ ] `events/USA_1980s_CIA.txt:2557` (scope) Gladio80.7 (fired on USA from Gladio80.6) uses network_strength^PREV at top-level option scope, where PREV is unset; it should reference the sender (FROM).  
+- [x] `events/USA_1980s_CIA.txt:1992` (copy-paste) The Kurdish state transfer filter lists is_core_of = TRK twice in both branches; one entry was probably meant to be another tag. **Fixed:** Remove the duplicate Turkmen core check from both Kurdish transfer filters while preserving each distinct listed group.
+- [x] `events/USA_1980s_CIA.txt:2557` (scope) Gladio80.7 (fired on USA from Gladio80.6) uses network_strength^PREV at top-level option scope, where PREV is unset; it should reference the sender (FROM). **Fixed:** Increase the sender’s Gladio network rather than looking up an unset PREV scope.  
   Fix: `add_to_variable = { network_strength^FROM = 0.15 }`
-- [ ] `events/USA_1980s_CIA.txt:3889` (always-false) CIA_SOM.3 adds WSL/SAL to the new coalition only if the event country itself is not in a faction, which is never true right after it creates the faction.  
+- [x] `events/USA_1980s_CIA.txt:3889` (always-false) CIA_SOM.3 adds WSL/SAL to the new coalition only if the event country itself is not in a faction, which is never true right after it creates the faction. **Fixed:** Add Western Somalia and the Somali Abbo Liberation Front when each prospective member is eligible.  
   Fix: `if = { limit = { WSL = { is_in_faction = no } } add_to_faction = WSL } (same for SAL).`
-- [ ] `events/USA_1980s_CIA.txt:4808` (copy-paste) CIA_ANG.33 runs the same add_to_war in the event country for the Zaire, France and South Africa flags, instead of scoping into ZAI/FRA/SAF, so the allies never join.  
+- [x] `events/USA_1980s_CIA.txt:4808` (copy-paste) CIA_ANG.33 runs the same add_to_war in the event country for the Zaire, France and South Africa flags, instead of scoping into ZAI/FRA/SAF, so the allies never join. **Fixed:** Run the intervention effects on Congo under the Zaire cosmetic regime, France, and South Africa when each partner agreed.  
   Fix: `Wrap each add_to_war in the matching country scope (e.g. ZAI = { add_to_war = {...} }, FRA = {...}, SAF = {...}).`
-- [ ] `events/USA_1980s_CIA.txt:5234` (copy-paste) CIA_ANG.63 option a has an OR of two identical UNT strength_ratio >= 1 checks that overlap option b; the ANG-is-stronger case (which leads to ANG annexing UNT in CIA_ANG.64) is never tested.  
+- [x] `events/USA_1980s_CIA.txt:5234` (copy-paste) CIA_ANG.63 option a has an OR of two identical UNT strength_ratio >= 1 checks that overlap option b; the ANG-is-stronger case (which leads to ANG annexing UNT in CIA_ANG.64) is never tested. **Fixed:** Select the Angolan government victory when UNITA does not exceed its strength, giving equal strength a defined outcome.  
   Fix: `Option a trigger: UNT = { strength_ratio = { tag = ANG ratio < 1 } }`
-- [ ] `events/USA_1980s_CIA.txt:6070` (copy-paste) CIA_SAF80.16 (South Africa) raises US influence in Azerbaijan instead of South Africa, copied from the Karabakh events.  
+- [x] `events/USA_1980s_CIA.txt:6070` (copy-paste) CIA_SAF80.16 (South Africa) raises US influence in Azerbaijan instead of South Africa, copied from the Karabakh events. **Fixed:** Apply the influence change to South Africa in the South African agreement event.  
   Fix: `influence_target = SAF.id`
-- [ ] `events/USA_1980s_CIA.txt:7021` (always-false) CIA_CYCLONE.250 never adds the agreeing countries to the coalition: inside PREV (the faction creator) is_in_faction = no is false, and add_to_faction = PREV points back at the member.  
+- [x] `events/USA_1980s_CIA.txt:7021` (always-false) CIA_CYCLONE.250 never adds the agreeing countries to the coalition: inside PREV (the faction creator) is_in_faction = no is false, and add_to_faction = PREV points back at the member. **Fixed:** Choose an unaligned coalition organizer and invite each eligible willing member by checking membership before changing to the founder’s scope.  
   Fix: `every_country = { limit = { has_country_flag = Afghan_Coalition_Agree is_in_faction = no } PREV = { add_to_faction = PREV } }`
 
 ## events/USA_1980s_ForPol.txt
