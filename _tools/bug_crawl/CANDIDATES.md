@@ -2783,9 +2783,9 @@
 
 ## common/scripted_effects/VIE_Effects.txt
 
-- [ ] `common/scripted_effects/VIE_Effects.txt:711` (copy-paste) The currentMoney > 15 check clears Ten_Money_Requirement_NOT_MET instead of Fifteen_Money_Requirement_NOT_MET, so the Fifteen flag can never be cleared once set.  
+- [x] `common/scripted_effects/VIE_Effects.txt:711` (copy-paste) The currentMoney > 15 check clears Ten_Money_Requirement_NOT_MET instead of Fifteen_Money_Requirement_NOT_MET, so the Fifteen flag can never be cleared once set. **Fixed:** Cleared the fifteen-money requirement flag once the treasury threshold is met and put its failure branch in the right scope.  
   Fix: `Change line 711 to clr_country_flag = Fifteen_Money_Requirement_NOT_MET`
-- [ ] `common/scripted_effects/VIE_Effects.txt:1287` (always-false) The second OR branch of VIE_fulro_uprising_tick requires FUL to have country flag rise_furlo, which is never set anywhere in the mod, so the existing-FUL path to the FULRO uprising can never fire.
+- [x] `common/scripted_effects/VIE_Effects.txt:1287` (always-false) The second OR branch of VIE_fulro_uprising_tick requires FUL to have country flag rise_furlo, which is never set anywhere in the mod, so the existing-FUL path to the FULRO uprising can never fire. **Fixed:** Used the existing FULRO placeholder checks to recover the already-created uprising, removing the stale flag with no setter.
 
 ## common/scripted_effects/VIN_Effects.txt
 
