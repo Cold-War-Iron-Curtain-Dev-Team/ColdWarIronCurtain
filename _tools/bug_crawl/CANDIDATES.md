@@ -791,7 +791,7 @@
 
 ## common/national_focus/50s_PAK.txt
 
-- [ ] `common/national_focus/50s_PAK.txt:1269` (scope) PAK_Discuss_Gwadar transfers state 1169 to Pakistan and then removes ROOT's (Pakistan's) core from it instead of Oman's.  
+- [x] `common/national_focus/50s_PAK.txt:1269` (scope) PAK_Discuss_Gwadar transfers state 1169 to Pakistan and then removes ROOT's (Pakistan's) core from it instead of Oman's. **Fixed:** Remove Oman’s core after the Gwadar purchase and retain the existing Pakistani core.  
   Fix: `1169 = { remove_core_of = OMA add_core_of = ROOT } (or at least remove_core_of = OMA).`
 
 ## common/national_focus/50s_PAR.txt
