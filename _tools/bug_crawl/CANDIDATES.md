@@ -2693,11 +2693,11 @@
 
 ## common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt
 
-- [ ] `common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt:1298` (typo) Officer initiative is added to PRC_class_Officer_einitiative_factor, but the dynamic modifier reads PRC_class_initiative_factor, so the bonus never applies.  
+- [x] `common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt:1298` (typo) Officer initiative is added to PRC_class_Officer_einitiative_factor, but the dynamic modifier reads PRC_class_initiative_factor, so the bonus never applies. **Fixed:** Applied officer initiative through the class initiative variable used by the dynamic modifier.  
   Fix: `add_to_variable = { PRC_class_initiative_factor = PRC_Military_Officer_einitiative_factor }`
-- [ ] `common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt:1317` (typo) Soldier attrition is added to PRC_class_army_attrition, but the dynamic modifier reads PRC_class_attrition.  
+- [x] `common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt:1317` (typo) Soldier attrition is added to PRC_class_army_attrition, but the dynamic modifier reads PRC_class_attrition. **Fixed:** Applied soldier attrition through the class attrition variable used by the dynamic modifier.  
   Fix: `add_to_variable = { PRC_class_attrition = PRC_Soldier_attrition }`
-- [ ] `common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt:1436` (copy-paste) The Petty Bourgeoisie branch (v = 9) adds the National Bourgeoisie variables instead of its own, so its computed office_park, research_speed and start_efficiency values are never used and the National Bourgeoisie bonuses are counted twice.  
+- [x] `common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt:1436` (copy-paste) The Petty Bourgeoisie branch (v = 9) adds the National Bourgeoisie variables instead of its own, so its computed office_park, research_speed and start_efficiency values are never used and the National Bourgeoisie bonuses are counted twice. **Fixed:** Applied the three computed petty-bourgeois class bonuses and stopped adding national-bourgeois industry modifiers twice.  
   Fix: `Replace 1436-1440 with add_to_variable lines for PRC_class_office_park_income_bonus = PRC_Petty_Bourgeoisie_office_park_income_bonus, PRC_class_research_speed_factor = PRC_Petty_Bourgeoisie_research_speed_factor and PRC_class_production_factory_start_efficiency_factor = PRC_Petty_Bourgeoisie_production_factory_start_efficiency_factor.`
 
 ## common/scripted_effects/PRC_scripted_effects.txt
