@@ -3463,7 +3463,7 @@
 
 ## events/Lebanon_Crisis.txt
 
-- [ ] `events/Lebanon_Crisis.txt:122` (scope) In Lebanon_Crisis.2 option c (UAR branch), the SSNP cleanup runs in ROOT (USA) scope, so it clears USA's variable and flags instead of Lebanon's/Egypt's.  
+- [x] `events/Lebanon_Crisis.txt:122` (scope) In Lebanon_Crisis.2 option c (UAR branch), the SSNP cleanup runs in ROOT (USA) scope, so it clears USA's variable and flags instead of Lebanon's/Egypt's. **Fixed:** Clear the Lebanese SSNP variables and state markers in Lebanon’s scope before Egypt annexes it.  
   Fix: `Wrap the hidden_effect contents in EGY = { } (LEB has just been annexed) or LEB = { } before the annex.`
 
 ## events/Liberian_Events.txt
