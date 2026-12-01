@@ -2984,9 +2984,9 @@
 
 ## common/scripted_guis/UN_Tab.txt
 
-- [ ] `common/scripted_guis/UN_Tab.txt:21` (typo) The veto click adds to a misspelled array UNS.un_vote_, and the every_country loop re-adds the voter that was already added on line 20, so it appears twice in the veto list.  
+- [x] `common/scripted_guis/UN_Tab.txt:21` (typo) The veto click adds to a misspelled array UNS.un_vote_, and the every_country loop re-adds the voter that was already added on line 20, so it appears twice in the veto list. **Fixed:** Build the veto list only once from countries with the veto flag and remove the obsolete array write.  
   Fix: `Delete line 20 and line 21 (and 1324-1325)`
-- [ ] `common/scripted_guis/UN_Tab.txt:101` (always-false) Global flag un_sec_reform is never set anywhere in the mod, so the vote indicators for temporary seats 1, 2, 14 and 15 never show.
+- [ ] `common/scripted_guis/UN_Tab.txt:101` (always-false) Global flag un_sec_reform is never set anywhere in the mod, so the vote indicators for temporary seats 1, 2, 14 and 15 never show. **Deferred:** The UN country history initializes six temporary seats and no reform mechanism adds seats or sets un_sec_reform. The four extra UI slots are reserved for an unimplemented reform.
 
 ## common/scripted_guis/US_CONGRESS.txt
 
