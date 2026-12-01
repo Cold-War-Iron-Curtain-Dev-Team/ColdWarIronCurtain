@@ -2796,7 +2796,7 @@
 
 ## common/scripted_effects/WAR_on_actions_scripted_effects.txt
 
-- [ ] `common/scripted_effects/WAR_on_actions_scripted_effects.txt:121` (typo) set_autonomy uses `autonomous_state` instead of `autonomy_state` throughout the file, so AZK/KUR/PER/IRQ subject status is never set as intended.  
+- [x] `common/scripted_effects/WAR_on_actions_scripted_effects.txt:121` (typo) set_autonomy uses `autonomous_state` instead of `autonomy_state` throughout the file, so AZK/KUR/PER/IRQ subject status is never set as intended. **Refuted:** The installed vanilla game uses autonomous_state directly inside live set_autonomy effects, including Japan’s imperial protectorate decisions.  
   Fix: `Rename `autonomous_state` to `autonomy_state` at lines 121, 126, 207, 273, 345.`
 
 ## common/scripted_effects/WGR_scripted_effects.txt
