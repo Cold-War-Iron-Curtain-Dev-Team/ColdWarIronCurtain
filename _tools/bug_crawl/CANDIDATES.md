@@ -2948,9 +2948,9 @@
 
 ## common/scripted_guis/JAP_National_Diet.txt
 
-- [ ] `common/scripted_guis/JAP_National_Diet.txt:48` (copy-paste) Chiba prefecture support/neutral/against icons read ehime_approval instead of chiba_approval.  
+- [x] `common/scripted_guis/JAP_National_Diet.txt:48` (copy-paste) Chiba prefecture support/neutral/against icons read ehime_approval instead of chiba_approval. **Fixed:** Read Chiba’s own approval for each of its parliamentary map states.  
   Fix: `Replace ehime_approval with chiba_approval on lines 48, 104 and 160.`
-- [ ] `common/scripted_guis/JAP_National_Diet.txt:314` (copy-paste) Overstate-accomplishments cooldown shade checks the revise-budget cooldown flag.
+- [ ] `common/scripted_guis/JAP_National_Diet.txt:314` (copy-paste) Overstate-accomplishments cooldown shade checks the revise-budget cooldown flag. **Deferred:** The script contains no overstate-accomplishments effect or cooldown setter, and the interface contains no matching control. Its timing and effect are undefined.
 
 ## common/scripted_guis/Korea_gui.txt
 
