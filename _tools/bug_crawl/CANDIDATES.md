@@ -1179,7 +1179,7 @@
 
 ## common/national_focus/FRA_1970s.txt
 
-- [ ] `common/national_focus/FRA_1970s.txt:1687` (always-false) FRA_70s_Pompidou_death requires country flag Pompidou_Death, which is never set anywhere in the mod, so the focus can never be taken.
+- [x] `common/national_focus/FRA_1970s.txt:1687` (always-false) FRA_70s_Pompidou_death requires country flag Pompidou_Death, which is never set anywhere in the mod, so the focus can never be taken. **Fixed:** Unlock the Pompidou death milestone on the existing Pompidou route from 2 April 1974.
 
 ## common/national_focus/FRA_SOV_50s.txt
 
