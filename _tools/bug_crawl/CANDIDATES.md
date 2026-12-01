@@ -3537,9 +3537,9 @@
 
 ## events/Nigeria 60s.txt
 
-- [ ] `events/Nigeria 60s.txt:1506` (dead-end) nga60.37 fires a non-existent event id 'nga60.38.d' so the Biafra famine news event nga60.38 never fires.  
+- [x] `events/Nigeria 60s.txt:1506` (dead-end) nga60.37 fires a non-existent event id 'nga60.38.d' so the Biafra famine news event nga60.38 never fires. **Fixed:** Launch the Biafra famine news event by event ID rather than by its description key.  
   Fix: `news_event = nga60.38`
-- [ ] `events/Nigeria 60s.txt:2324` (other) Sequential education-level ifs cascade: a country at level 1 is set to 2, then the later 'level = 2' checks fire and push it to 3 (two steps instead of one); the last if block is also a duplicate.  
+- [x] `events/Nigeria 60s.txt:2324` (other) Sequential education-level ifs cascade: a country at level 1 is set to 2, then the later 'level = 2' checks fire and push it to 3 (two steps instead of one); the last if block is also a duplicate. **Fixed:** Apply exactly one education policy increase by making the existing level checks mutually exclusive and dropping the duplicate.  
   Fix: `Use if / else_if (check 2 first, then 1, then 0) or compute target = education_level_value + 1 once; drop the duplicate block at 2341-2346.`
 
 ## events/PAIGC_Events.txt
