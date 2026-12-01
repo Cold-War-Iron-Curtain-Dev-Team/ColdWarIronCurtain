@@ -1900,12 +1900,12 @@
 
 ## common/national_focus/TIB_1950s.txt
 
-- [ ] `common/national_focus/TIB_1950s.txt:2325` (copy-paste) TIB_Preserve_Tibetan_Traditions adds the trait to a non-existent character 'Conservative_Lama' and grants Reformist_Lama instead of Conservative_Lama.  
+- [x] `common/national_focus/TIB_1950s.txt:2325` (copy-paste) TIB_Preserve_Tibetan_Traditions adds the trait to a non-existent character 'Conservative_Lama' and grants Reformist_Lama instead of Conservative_Lama. **Fixed:** Give Tenzin Gyatso the Conservative Lama trait when he preserves Tibetan traditions.  
   Fix: `character = TIB_Tenzin_Gyatso / trait = Conservative_Lama`
-- [ ] `common/national_focus/TIB_1950s.txt:3361` (always-false) Nepal/India/Bhutan follow-up focuses require *_Diplo_Yes flags that are never set anywhere, so six focuses can never be taken.  
+- [x] `common/national_focus/TIB_1950s.txt:3361` (always-false) Nepal/India/Bhutan follow-up focuses require *_Diplo_Yes flags that are never set anywhere, so six focuses can never be taken. **Fixed:** Set Tibet’s diplomatic acceptance flags when the Nepalese, Indian and Bhutanese acceptance events resolve.  
   Fix: `In the accept events TIB_NEP.2 / TIB_RAJ.2 / TIB_BHU.2 (fired to TIB), add set_country_flag = Nepal_Diplo_Yes / India_Diplo_Yes / Bhutan_Diplo_Yes respectively.`
-- [ ] `common/national_focus/TIB_1950s.txt:3554` (dead-end) TIB_Indian_Cultural_Exchange fires country_event TIB_RAJ.4, which is not defined (Tibet_Events.txt defines RAJ.1-3 and 5-10).
-- [ ] `common/national_focus/TIB_1950s.txt:4804` (other) Treaty-chance logic is inverted: a higher Tibet_Treaty_Chance makes TIB_Failed_Negotiations more likely, so 'Keep the Negotiations Going' (+0.25) raises failure odds and 'Stall' (-0.1) lowers them.  
+- [x] `common/national_focus/TIB_1950s.txt:3554` (dead-end) TIB_Indian_Cultural_Exchange fires country_event TIB_RAJ.4, which is not defined (Tibet_Events.txt defines RAJ.1-3 and 5-10). **Fixed:** Remove the undefined Tibetan-side cultural exchange event. India’s existing cultural-exchange event and the focus’s stability reward still run.
+- [x] `common/national_focus/TIB_1950s.txt:4804` (other) Treaty-chance logic is inverted: a higher Tibet_Treaty_Chance makes TIB_Failed_Negotiations more likely, so 'Keep the Negotiations Going' (+0.25) raises failure odds and 'Stall' (-0.1) lowers them. **Fixed:** Make both treaty decisions reach compromise when their negotiated chance beats the random roll.  
   Fix: `Swap the branches in both foci: if chance > random -> complete TIB_Compromise_Reached, else TIB_Failed_Negotiations.`
 
 ## common/national_focus/UAR_60s.txt
