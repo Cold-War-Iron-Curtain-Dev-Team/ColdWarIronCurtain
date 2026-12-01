@@ -3320,7 +3320,7 @@
 
 ## events/IC_Food_Pulse.txt
 
-- [ ] `events/IC_Food_Pulse.txt:23` (typo) food_pulse.1 writes a lowercase `foodProdTotal`, a separate variable that nothing reads; the intended assignment never happens.
+- [x] `events/IC_Food_Pulse.txt:23` (typo) food_pulse.1 writes a lowercase `foodProdTotal`, a separate variable that nothing reads; the intended assignment never happens. **Fixed:** Remove the unused lowercase assignment. FoodProdTotal is already recalculated above from production, bonuses and imports.
 
 ## events/IC_Influence_events.txt
 
