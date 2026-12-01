@@ -18,6 +18,7 @@ scripted_gui = {
 		triggers = {
 			religion_button_confirm_click_enabled = {
 				check_variable = { current_missionary_options_selected > 0 }
+				var:religion_conversion_state = { NOT = { state_has_religion_campaign = yes } }
 				NOT = { has_political_power < var:pros_cost_pp }
 				NOT = { check_variable = { currentMoney < pros_cost_money } }
 			}
@@ -92,7 +93,15 @@ scripted_gui = {
 				if = {
 					limit = { has_state_flag = development_paused }
 					clr_state_flag = development_paused
-					set_variable = { development_pause_frame = 1 }
+					# Lit straight away only if it can develop; the monthly tick keeps it accurate after
+					if = {
+						limit = {
+							is_controlled_by = ROOT
+							state_development_requirements_met = yes
+						}
+						set_variable = { development_pause_frame = 1 }
+					}
+					else = { set_variable = { development_pause_frame = 2 } }
 				}
 				else = {
 					set_state_flag = development_paused
@@ -124,14 +133,22 @@ scripted_gui = {
 
 		triggers = {
 			Religion_Prosyletizeb_visible = {
+				NOT = { state_has_religion_campaign = yes }
 				ROOT = {
 					has_idea = policy_religion_temp_0a
 				}
 			}
 			Religion_Prosyletizea_visible = {
+				NOT = { state_has_religion_campaign = yes }
 				ROOT = {
 					has_idea = policy_religion_temp_3
 				}
+			}
+			Religion_Prosyletize_visible = {
+				NOT = { state_has_religion_campaign = yes }
+			}
+			Religion_Campaign_Active_visible = {
+				state_has_religion_campaign = yes
 			}
 			Religion_Prosyletizeb_click_enabled = {
 				#State Atheism policy_religion_temp_0a
@@ -241,13 +258,25 @@ scripted_gui = {
 			land_pollution_campaign_visible = {
 				is_owned_by = ROOT
 				is_controlled_by = ROOT
+				NOT = { check_variable = { local_land_recovery_initiative > 0 } }
 			}
 			water_pollution_campaign_visible = {
 				is_owned_by = ROOT
 				is_controlled_by = ROOT
+				NOT = { check_variable = { local_water_recovery_initiative > 0 } }
+			}
+			land_pollution_campaign_active_visible = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				check_variable = { local_land_recovery_initiative > 0 }
+			}
+			water_pollution_campaign_active_visible = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				check_variable = { local_water_recovery_initiative > 0 }
 			}
 			land_pollution_campaign_click_enabled = {
-				check_variable = { local_land_recovery_initiative < 2}
+				NOT = { check_variable = { local_land_recovery_initiative > 0 } }
 				OR = {
 					AND = {
 						has_state_flag = land_pollution_disturbed
@@ -277,7 +306,7 @@ scripted_gui = {
 				}
 			}
 			water_pollution_campaign_click_enabled = {
-				check_variable = { local_water_recovery_initiative < 2 }
+				NOT = { check_variable = { local_water_recovery_initiative > 0 } }
 				OR = {
 					AND = {
 						has_state_flag = water_pollution_disturbed

@@ -151,6 +151,12 @@ cwic_development_state_tick = {
 			limit = { check_variable = { development_progress > 99.99 } }
 			cwic_development_level_up = yes
 		}
+		# State screen toggle: lit only while this state is actually gaining development
+		if = {
+			limit = { check_variable = { development_monthly_gain > 0 } }
+			set_variable = { development_pause_frame = 1 }
+		}
+		else = { set_variable = { development_pause_frame = 2 } }
 		# Years to the next level at the current gain, for the state screen
 		set_variable = { development_eta_years = 0 }
 		if = {
@@ -164,10 +170,12 @@ cwic_development_state_tick = {
 	else_if = {
 		limit = { has_state_flag = development_paused }
 		add_to_variable = { ROOT.development_states_paused_next = 1 }
+		set_variable = { development_pause_frame = 2 }
 	}
 	else_if = {
 		limit = { check_variable = { state_development < 4 } check_variable = { development_rate > 0 } }
 		add_to_variable = { ROOT.development_states_blocked_next = 1 }
+		set_variable = { development_pause_frame = 2 }
 	}
 }
 
