@@ -538,9 +538,9 @@
 
 ## common/decisions/trieste_crisis.txt
 
-- [ ] `common/decisions/trieste_crisis.txt:65` (copy-paste) Defender on_cancel uses YUG_koper.2 (Italy annexes Koper) though comment says Yugoslavia keeps Koper.  
+- [x] `common/decisions/trieste_crisis.txt:65` (copy-paste) Defender on_cancel uses YUG_koper.2 (Italy annexes Koper) though comment says Yugoslavia keeps Koper. **Fixed:** Fire Yugoslavia’s Koper-retention event when the Koper border war is cancelled.  
   Fix: `on_cancel = YUG_koper.1`
-- [ ] `common/decisions/trieste_crisis.txt:68` (other) ita_annexed_koper is set as soon as the border war starts, before any outcome.  
+- [x] `common/decisions/trieste_crisis.txt:68` (other) ita_annexed_koper is set as soon as the border war starts, before any outcome. **Fixed:** Set `ita_annexed_koper` in the Italian victory event after transferring Koper to Italy.  
   Fix: `Set it in the Italian-win event instead`
 
 ## common/decisions/west_african_federation.txt
