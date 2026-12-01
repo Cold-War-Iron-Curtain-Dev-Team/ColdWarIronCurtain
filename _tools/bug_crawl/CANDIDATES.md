@@ -3135,7 +3135,7 @@
 
 ## events/CIA_1980s.txt
 
-- [ ] `events/CIA_1980s.txt:70` (other) add_ideas/remove_ideas reference ideas that are not defined (Phase 1 confirmed), so these effects do nothing / error.
+- [ ] `events/CIA_1980s.txt:70` (other) add_ideas/remove_ideas reference ideas that are not defined (Phase 1 confirmed), so these effects do nothing / error. **Deferred:** Ten referenced CIA national spirits have no active definitions or equivalent IDs. Their modifiers and lifetimes are unspecified.
 
 ## events/CMC_Expansion.txt
 
