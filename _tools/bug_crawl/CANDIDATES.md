@@ -1737,7 +1737,7 @@
 
 ## common/national_focus/SAF_1950s.txt
 
-- [ ] `common/national_focus/SAF_1950s.txt:309` (other) SAF_Dominate_the_Ore_Market's only reward is the flag Mining_Bonus_Modifier, which nothing checks, so the focus does nothing.
+- [ ] `common/national_focus/SAF_1950s.txt:309` (other) SAF_Dominate_the_Ore_Market's only reward is the flag Mining_Bonus_Modifier, which nothing checks, so the focus does nothing. **Deferred:** Mining_Bonus_Modifier has no consumer or specified mining bonus. The reward needs a defined gameplay effect.
 
 ## common/national_focus/SAF_1960s.txt
 
