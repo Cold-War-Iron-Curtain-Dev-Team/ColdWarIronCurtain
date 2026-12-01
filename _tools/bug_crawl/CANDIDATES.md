@@ -702,7 +702,7 @@
 
 ## common/national_focus/1950s_Afghanistan.txt
 
-- [ ] `common/national_focus/1950s_Afghanistan.txt:778` (other) AFG_Liberalize_Womens_Dress_Codes removes women policy temp_0/1/2/4/4a but not policy_women_temp_3 before adding temp_2, so a country holding temp_3 ends up with two women policies.  
+- [x] `common/national_focus/1950s_Afghanistan.txt:778` (other) AFG_Liberalize_Womens_Dress_Codes removes women policy temp_0/1/2/4/4a but not policy_women_temp_3 before adding temp_2, so a country holding temp_3 ends up with two women policies. **Fixed:** Remove all incompatible women’s policy levels before applying the dress code reform.  
   Fix: `Add remove_ideas = policy_women_temp_3 to the hidden_effect.`
 
 ## common/national_focus/1950s_BUL.txt
