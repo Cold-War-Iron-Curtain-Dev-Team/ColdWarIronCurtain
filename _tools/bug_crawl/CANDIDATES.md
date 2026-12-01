@@ -764,7 +764,7 @@
 
 ## common/national_focus/50s_IRQ.txt
 
-- [ ] `common/national_focus/50s_IRQ.txt:1098` (scope) IRQ_Integrate_Hashemite_Arabia_into_the_Federation checks for Abd al-Ilah on SAU and targets SAU, but IRQ_inspire_revolt_in_hejaz creates him in the breakaway civil-war country (original_tag SAU, NOT tag SAU), so the focus can never become available.  
+- [x] `common/national_focus/50s_IRQ.txt:1098` (scope) IRQ_Integrate_Hashemite_Arabia_into_the_Federation checks for Abd al-Ilah on SAU and targets SAU, but IRQ_inspire_revolt_in_hejaz creates him in the breakaway civil-war country (original_tag SAU, NOT tag SAU), so the focus can never become available. **Fixed:** Find the country ruled by Abd al-Ilah after the Hejaz war and make that country Iraq’s associated state.  
   Fix: `Use var:ARABIA (set at line 1073) in place of SAU in both the available check and the set_autonomy target, e.g. var:ARABIA = { has_country_leader = ... } and target = var:ARABIA.`
 
 ## common/national_focus/50s_JOR.txt
