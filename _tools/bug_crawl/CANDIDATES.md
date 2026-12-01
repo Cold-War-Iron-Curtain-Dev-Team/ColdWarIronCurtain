@@ -631,7 +631,7 @@
 
 ## common/ideas/british_focus.txt
 
-- [ ] `common/ideas/british_focus.txt:1608` (other) de_havilland_improved has a second visible = { always = yes } that overrides the focus-gated visible block above it.  
+- [x] `common/ideas/british_focus.txt:1608` (other) de_havilland_improved has a second visible = { always = yes } that overrides the focus-gated visible block above it. **Fixed:** Keep the focus-gated de Havilland visibility by removing the duplicate always-visible block.  
   Fix: `Delete the duplicate visible = { always = yes } block at lines 1608-1610.`
 
 ## common/ideas/east_germany_ideas.txt
