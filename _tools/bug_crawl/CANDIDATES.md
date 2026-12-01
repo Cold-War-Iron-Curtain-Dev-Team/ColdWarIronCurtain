@@ -3790,13 +3790,13 @@
 
 ## events/USA_1980s_General_Events.txt
 
-- [ ] `events/USA_1980s_General_Events.txt:203` (other) The US-Japan trade chain adds ideas that do not exist, so the trade outcomes do nothing.  
+- [x] `events/USA_1980s_General_Events.txt:203` (other) The US-Japan trade chain adds ideas that do not exist, so the trade outcomes do nothing. **Fixed:** Use defined ideas for Japanese export restraints and the US trade agreement in both outcomes, preserving the negotiated difference in union approval.  
   Fix: `Define these ideas or replace them with existing ones.`
-- [ ] `events/USA_1980s_General_Events.txt:444` (other) Nuclear_Freeze.0 adds the idea Nuclear_Freeze, and Nuclear_Freeze.11 removes it, but the idea is never defined, so both effects do nothing.  
+- [x] `events/USA_1980s_General_Events.txt:444` (other) Nuclear_Freeze.0 adds the idea Nuclear_Freeze, and Nuclear_Freeze.11 removes it, but the idea is never defined, so both effects do nothing. **Fixed:** Define and localize the existing freeze story’s national spirit using the mod’s production-ban pattern for both nuclear stockpiles.  
   Fix: `Define the Nuclear_Freeze idea.`
-- [ ] `events/USA_1980s_General_Events.txt:1028` (other) USA_MOBUTU.1 sets moving_toward_state_influence_with_partial_media_freedom and never clears it, so later media swaps can resolve to the wrong policy.  
+- [x] `events/USA_1980s_General_Events.txt:1028` (other) USA_MOBUTU.1 sets moving_toward_state_influence_with_partial_media_freedom and never clears it, so later media swaps can resolve to the wrong policy. **Fixed:** Clear the media direction flag after the first Mobutu policy switch.  
   Fix: `Add clr_country_flag = moving_toward_state_influence_with_partial_media_freedom after swap_media_ideas.`
-- [ ] `events/USA_1980s_General_Events.txt:1060` (other) Mobutu84.1 sets policy-direction flags for the swap_*_ideas effects but never clears them, unlike every other use; the stale flags will hijack later policy swaps.  
+- [x] `events/USA_1980s_General_Events.txt:1060` (other) Mobutu84.1 sets policy-direction flags for the swap_*_ideas effects but never clears them, unlike every other use; the stale flags will hijack later policy swaps. **Fixed:** Clear all three policy direction flags after the other Mobutu path applies the proposed worker, minority and media policies.  
   Fix: `Add the three matching clr_country_flag lines after the swaps.`
 
 ## events/USA_1980s_General_Political.txt
