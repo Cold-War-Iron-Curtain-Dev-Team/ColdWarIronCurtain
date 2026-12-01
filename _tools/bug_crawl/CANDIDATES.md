@@ -1795,11 +1795,11 @@
 
 ## common/national_focus/SOV_Brezhnev.txt
 
-- [ ] `common/national_focus/SOV_Brezhnev.txt:1040` (other) Follow_the_KGBs_Lead adds idea Vladimir_Semichastny, which is not defined anywhere, so the focus reward does nothing.
-- [ ] `common/national_focus/SOV_Brezhnev.txt:1276` (other) Let_Schleolokov_Handle_Repression adds idea Nikolai_Shchelokov, which is not defined anywhere, so the focus reward does nothing.
-- [ ] `common/national_focus/SOV_Brezhnev.txt:2236` (other) Integrate_Illegal_Traders_into_the_Party uses a chain of independent `if` blocks to step black_market up one level, so a country at black_market1 cascades 1->2->3->4->5 in one completion.  
+- [ ] `common/national_focus/SOV_Brezhnev.txt:1040` (other) Follow_the_KGBs_Lead adds idea Vladimir_Semichastny, which is not defined anywhere, so the focus reward does nothing. **Deferred:** No active idea or character role named Vladimir_Semichastny was defined. This branch needs a defined advisor or replacement reward.
+- [ ] `common/national_focus/SOV_Brezhnev.txt:1276` (other) Let_Schleolokov_Handle_Repression adds idea Nikolai_Shchelokov, which is not defined anywhere, so the focus reward does nothing. **Deferred:** No active idea or character role named Nikolai_Shchelokov was defined. This branch needs a defined advisor or replacement reward.
+- [x] `common/national_focus/SOV_Brezhnev.txt:2236` (other) Integrate_Illegal_Traders_into_the_Party uses a chain of independent `if` blocks to step black_market up one level, so a country at black_market1 cascades 1->2->3->4->5 in one completion. **Fixed:** Advance the black-market spirit by one tier without cascading into later rewards.  
   Fix: `Change the `if` at lines 2242, 2248 and 2254 to `else_if`.`
-- [ ] `common/national_focus/SOV_Brezhnev.txt:2286` (copy-paste) Use_the_Black_Market_as_a_Security_Valve has the same `if`-chain cascade, jumping black_market1 straight to black_market5.  
+- [x] `common/national_focus/SOV_Brezhnev.txt:2286` (copy-paste) Use_the_Black_Market_as_a_Security_Valve has the same `if`-chain cascade, jumping black_market1 straight to black_market5. **Fixed:** Advance the black-market spirit by one tier without cascading into later rewards.  
   Fix: `Change the `if` at lines 2292, 2298 and 2304 to `else_if`.`
 
 ## common/national_focus/SOV_Kaganovich.txt
