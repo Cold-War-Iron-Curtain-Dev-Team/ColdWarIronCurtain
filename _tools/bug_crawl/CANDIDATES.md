@@ -3648,11 +3648,11 @@
 
 ## events/Sino_Indian_War.txt
 
-- [ ] `events/Sino_Indian_War.txt:373` (other) SINO_INDIAN_WAR.16 fires news event SINO_INDIAN_WAR.18 as a country_event.  
+- [x] `events/Sino_Indian_War.txt:373` (other) SINO_INDIAN_WAR.16 fires news event SINO_INDIAN_WAR.18 as a country_event. **Fixed:** Dispatch the first clash announcement with the news event effect matching its definition.  
   Fix: `Change to an appropriate country event, or news_event = SINO_INDIAN_WAR.18 if the news was intended.`
-- [ ] `events/Sino_Indian_War.txt:549` (copy-paste) SINO_INDIAN_WAR.21.b (PRC declares war) sends the UN ceasefire event .33 to PRC twice and never to RAJ, so RAJ's UN_CEASEFIRE_RAJ_1962 mission never activates.  
+- [x] `events/Sino_Indian_War.txt:549` (copy-paste) SINO_INDIAN_WAR.21.b (PRC declares war) sends the UN ceasefire event .33 to PRC twice and never to RAJ, so RAJ's UN_CEASEFIRE_RAJ_1962 mission never activates. **Fixed:** Notify India as well as China so both sides receive their matching UN ceasefire missions.  
   Fix: `Change PRC = { country_event = { id = SINO_INDIAN_WAR.33 days = 30 } } to RAJ = { ... } at line 549.`
-- [ ] `events/Sino_Indian_War.txt:722` (copy-paste) SINO_INDIAN_WAR.26.a runs on RAJ but gives RAJ both Himalayan_Defeat and Himalayan_Victory; PRC gets neither, and the .28 news is sent to RAJ twice.  
+- [x] `events/Sino_Indian_War.txt:722` (copy-paste) SINO_INDIAN_WAR.26.a runs on RAJ but gives RAJ both Himalayan_Defeat and Himalayan_Victory; PRC gets neither, and the .28 news is sent to RAJ twice. **Fixed:** Give the Himalayan victory spirit to China and keep only one defeat announcement for India.  
   Fix: `Wrap the Himalayan_Victory timed idea in PRC = { } and drop the duplicate news_event = SINO_INDIAN_WAR.28 at line 726.`
 
 ## events/Six_Days_War.txt
