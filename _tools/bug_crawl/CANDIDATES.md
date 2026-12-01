@@ -3421,7 +3421,7 @@
 
 ## events/KOR_Bad_End_Events.txt
 
-- [ ] `events/KOR_Bad_End_Events.txt:65` (dead-end) Samoan_Proposal.4 fires news_event Samoan_Proposal.7, which is not defined anywhere in the mod.  
+- [x] `events/KOR_Bad_End_Events.txt:65` (dead-end) Samoan_Proposal.4 fires news_event Samoan_Proposal.7, which is not defined anywhere in the mod. **Fixed:** Drop the undefined Samoan news call. The existing proposal announcement and bad-end event remain connected.  
   Fix: `Remove the line or point it at the intended existing news event (likely Samoan_Proposal.10, which is already queued in immediate).`
 
 ## events/KOR_Election_Events.txt
