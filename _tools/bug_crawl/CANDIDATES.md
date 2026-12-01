@@ -3475,9 +3475,9 @@
 
 ## events/MLA.txt
 
-- [ ] `events/MLA.txt:1021` (copy-paste) MLA.56 takes infantry equipment from BRM but adds it with producer = USA, while the matching support equipment uses producer = BRM.  
+- [x] `events/MLA.txt:1021` (copy-paste) MLA.56 takes infantry equipment from BRM but adds it with producer = USA, while the matching support equipment uses producer = BRM. **Fixed:** Keep the original Burmese producer when transferring Burmese infantry equipment to Malaya.  
   Fix: `Change producer = USA to producer = BRM at line 1021.`
-- [ ] `events/MLA.txt:1703` (typo) MLA_Syndies.1 option trigger uses 'if = { tag = MLA }' with no limit block, so the tag check does not work as intended.  
+- [x] `events/MLA.txt:1703` (typo) MLA_Syndies.1 option trigger uses 'if = { tag = MLA }' with no limit block, so the tag check does not work as intended. **Fixed:** Use a direct Malayan recipient trigger on the syndicalist news option.  
   Fix: `Replace with trigger = { tag = MLA }.`
 
 ## events/Malaysia.txt
