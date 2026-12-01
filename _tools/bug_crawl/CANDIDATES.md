@@ -1230,10 +1230,10 @@
 
 ## common/national_focus/GDR_1960s.txt
 
-- [ ] `common/national_focus/GDR_1960s.txt:80` (other) DDR_60s_The_Neues_Okonomisches_System has no prerequisite or available block, so it can be taken immediately. DDR_60s_Prepare_the_Neues_Okonomisches_System sits right above it and leads to no other focus.  
+- [x] `common/national_focus/GDR_1960s.txt:80` (other) DDR_60s_The_Neues_Okonomisches_System has no prerequisite or available block, so it can be taken immediately. DDR_60s_Prepare_the_Neues_Okonomisches_System sits right above it and leads to no other focus. **Fixed:** The New Economic System requires its preparation focus.  
   Fix: `add prerequisite = { focus = DDR_60s_Prepare_the_Neues_Okonomisches_System }`
-- [ ] `common/national_focus/GDR_1960s.txt:560` (copy-paste) DDR_60s_The_Failure_of_the_FDJ_Program shows gulag_factor_decrease_TT but raises the gulag factor.
-- [ ] `common/national_focus/GDR_1960s.txt:1639` (other) DDR_60s_Increase_Consumer_Prices swaps out inflation_3, but its prerequisite DDR_60s_Implement_Flexible_Pricing adds inflation_4. inflation_4 therefore stays and inflation_5 is added on top of it.  
+- [x] `common/national_focus/GDR_1960s.txt:560` (copy-paste) DDR_60s_The_Failure_of_the_FDJ_Program shows gulag_factor_decrease_TT but raises the gulag factor. **Fixed:** The tooltip now shows increased repression, matching the focus event's restoration of strict party controls and its effects.
+- [x] `common/national_focus/GDR_1960s.txt:1639` (other) DDR_60s_Increase_Consumer_Prices swaps out inflation_3, but its prerequisite DDR_60s_Implement_Flexible_Pricing adds inflation_4. inflation_4 therefore stays and inflation_5 is added on top of it. **Fixed:** The consumer-price increase upgrades the inflation tier installed by Flexible Pricing.  
   Fix: `remove_idea = inflation_4`
 
 ## common/national_focus/GDR_50s_ECON.txt
