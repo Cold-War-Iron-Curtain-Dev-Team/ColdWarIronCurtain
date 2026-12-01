@@ -1479,10 +1479,10 @@
 
 ## common/national_focus/KPA_50s_Political.txt
 
-- [ ] `common/national_focus/KPA_50s_Political.txt:260` (var-unset) Foci change KPA_KPA_DPA_sf but the dynamic modifier reads KPA_DPA_sf, so the stability part never applies.  
+- [x] `common/national_focus/KPA_50s_Political.txt:260` (var-unset) Foci change KPA_KPA_DPA_sf but the dynamic modifier reads KPA_DPA_sf, so the stability part never applies. **Fixed:** Reads the stability variable used by all nine focus effects and already initialized in save history.  
   Fix: `Use one name consistently (rename modifier var or the focus/history var).`
-- [ ] `common/national_focus/KPA_50s_Political.txt:657` (dead-end) August Faction Incident focus has available = { always = no } and nothing completes it, locking both follow-up branches.
-- [ ] `common/national_focus/KPA_50s_Political.txt:1296` (other) Embrace Destalinization increases gulag factors while showing a decrease tooltip.  
+- [x] `common/national_focus/KPA_50s_Political.txt:657` (dead-end) August Faction Incident focus has available = { always = no } and nothing completes it, locking both follow-up branches. **Fixed:** The August Faction Incident and its branches unlock at the historical 1956 date after the Eastern Bloc tour.
+- [x] `common/national_focus/KPA_50s_Political.txt:1296` (other) Embrace Destalinization increases gulag factors while showing a decrease tooltip. **Fixed:** De-Stalinization now decreases repression as stated in its tooltip.  
   Fix: `Flip signs: gulag_factor_neg = 0.02, gulag_factor_five = -0.1.`
 
 ## common/national_focus/KPA_60s.txt
