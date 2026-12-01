@@ -1217,7 +1217,7 @@
 
 ## common/national_focus/GDR_1955_Nuschke.txt
 
-- [ ] `common/national_focus/GDR_1955_Nuschke.txt:228` (dead-end) GDR_The_Death_of_Nuschke is never available and nothing completes it, so Steidle/Bach, GDR_Launch_Party_Reforms and GDR_Condemn_the_Crusaders_of_Capital cannot be reached.
+- [x] `common/national_focus/GDR_1955_Nuschke.txt:228` (dead-end) GDR_The_Death_of_Nuschke is never available and nothing completes it, so Steidle/Bach, GDR_Launch_Party_Reforms and GDR_Condemn_the_Crusaders_of_Capital cannot be reached. **Fixed:** Opens the existing Nuschke death event and succession focuses at the historical December 1957 date.
 
 ## common/national_focus/GDR_1955_Oelsner.txt
 
