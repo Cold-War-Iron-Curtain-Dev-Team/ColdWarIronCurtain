@@ -1273,7 +1273,7 @@
 
 ## common/national_focus/GRE_Cyprus_Question_50s.txt
 
-- [ ] `common/national_focus/GRE_Cyprus_Question_50s.txt:45` (always-false) GRE_resort_UN requires flag UK_rejects_enosis_1, which is never set anywhere, so the whole UN/London/Zurich branch is unreachable.  
+- [ ] `common/national_focus/GRE_Cyprus_Question_50s.txt:45` (always-false) GRE_resort_UN requires flag UK_rejects_enosis_1, which is never set anywhere, so the whole UN/London/Zurich branch is unreachable. **Deferred:** Corrected both English response flags to reach Greece. The Cyprus Question root remains explicitly disabled with no scripted unlock, so activating the legacy branch needs a content decision.  
   Fix: `Set UK_rejects_enosis_1 in the rejecting option of the UK enosis event (cyprus.4 chain), or change the trigger to NOT = { has_country_flag = UK_accept_enosis_1 }.`
 
 ## common/national_focus/HUM_1950s.txt
