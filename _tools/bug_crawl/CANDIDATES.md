@@ -1953,15 +1953,15 @@
 
 ## common/national_focus/USA_1988_Term_FP.txt
 
-- [ ] `common/national_focus/USA_1988_Term_FP.txt:13` (other) Seek a Peaceful Resolution has no prerequisite, so it can be taken from the start of the tree. Its siblings Support Israeli Actions and Decry Israeli Oppression both require The First Intifadah.  
+- [x] `common/national_focus/USA_1988_Term_FP.txt:13` (other) Seek a Peaceful Resolution has no prerequisite, so it can be taken from the start of the tree. Its siblings Support Israeli Actions and Decry Israeli Oppression both require The First Intifadah. **Fixed:** Require the First Intifadah before selecting the peaceful response.  
   Fix: `Add prerequisite = { focus = USA_FP88_The_First_Intifadah }`
-- [ ] `common/national_focus/USA_1988_Term_FP.txt:655` (copy-paste) Decry Israeli Oppression applies a USA opinion increase toward ISR (instead of PAL) and then a decrease toward ISR in the same block.  
+- [x] `common/national_focus/USA_1988_Term_FP.txt:655` (copy-paste) Decry Israeli Oppression applies a USA opinion increase toward ISR (instead of PAL) and then a decrease toward ISR in the same block. **Fixed:** Give the positive opinion reward to Palestine when the USA decries Israeli oppression.  
   Fix: `line 655: target = PAL`
-- [ ] `common/national_focus/USA_1988_Term_FP.txt:718` (copy-paste) Call for a Free Palestine has the same mistake: it gives a large opinion increase toward ISR instead of PAL, cancelling the large decrease just before it.  
+- [x] `common/national_focus/USA_1988_Term_FP.txt:718` (copy-paste) Call for a Free Palestine has the same mistake: it gives a large opinion increase toward ISR instead of PAL, cancelling the large decrease just before it. **Fixed:** Give the positive opinion reward to Palestine when the USA calls for a Free Palestine.  
   Fix: `line 718: target = PAL`
-- [ ] `common/national_focus/USA_1988_Term_FP.txt:849` (scope) Sanction Israel removes the American_Financing ideas from the USA (ROOT) instead of from Israel.  
+- [x] `common/national_focus/USA_1988_Term_FP.txt:849` (scope) Sanction Israel removes the American_Financing ideas from the USA (ROOT) instead of from Israel. **Fixed:** Remove current and expanded American financing from Israel when sanctions are imposed.  
   Fix: `Move both remove_ideas lines inside ISR = { }`
-- [ ] `common/national_focus/USA_1988_Term_FP.txt:1229` (copy-paste) Rally International Support, Recognize the Secessionist Republics (line 1293) and Recognize Croatia (line 1427) set the YUG and CRO influence temp variables but overwrite them before the single change_influence_percentage call, so only SLO is applied.  
+- [x] `common/national_focus/USA_1988_Term_FP.txt:1229` (copy-paste) Rally International Support, Recognize the Secessionist Republics (line 1293) and Recognize Croatia (line 1427) set the YUG and CRO influence temp variables but overwrite them before the single change_influence_percentage call, so only SLO is applied. **Fixed:** Apply the Yugoslav and Croatian influence changes before the Slovenian one overwrites their targets.  
   Fix: `Add change_influence_percentage = yes after the YUG and CRO blocks in all three focuses`
 
 ## common/national_focus/USA_1990s_Shared.txt
