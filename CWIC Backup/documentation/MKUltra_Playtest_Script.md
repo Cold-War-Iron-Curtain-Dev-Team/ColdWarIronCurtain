@@ -106,8 +106,8 @@ As the United States:
 
 | Console | Expected |
 | --- | --- |
-| `event cwic_museum.52` | Windows 95. The startup sound plays once; the picture sits inside its frame |
-| `event cwic_museum.152` | The news event |
+| `event cwic_museum.52` | Windows 95, as a newspaper page. The startup sound plays once; the picture stands in the tall slot beside the text |
+| `event cwic_museum.152` | The world report |
 | `event cwic_museum.50` | The Macintosh. Its chime plays once (under a second long) |
 | `event cwic_museum.150` | The news event. No second chime for a country that already heard it |
 | `event cwic_museum.51` | The Macintosh Quadra 840AV. Its chime plays once (about two seconds) |
@@ -184,9 +184,13 @@ and the two project events again.
 
 ## 8. The museum (gate 9)
 
-Exhibits arrive by themselves on their historical day. To look at any of them at
-once, as the host country: `event cwic_museum.N` for the country event and
-`event cwic_museum.1NN` for its news event.
+Exhibits arrive by themselves on their historical day, each as a newspaper page for
+its host; none opens in the telegram window. To look at any of them at once, as the
+host country: `event cwic_museum.N` for the exhibit and `event cwic_museum.1NN` for its
+world report. On December 1 a report entered at the console appeared for the tester
+although the script was not delivering it to other countries, so the console cannot
+tell you whether a world report reaches them: for that, play a country that is not a
+host and let the day come (see below).
 
 | As | Console | Look for |
 | --- | --- | --- |
@@ -203,24 +207,30 @@ once, as the host country: `event cwic_museum.N` for the country event and
 | Finland (`tag FIN`) | `event cwic_museum.64` then `.164` | Torvalds's announcement (new); Finland is a museum host |
 | Germany (`tag WGR`) | `event cwic_museum.65`, `.66` | The .mp3 extension and the Btx hack (new) |
 | France (`tag FRA`) | `event cwic_museum.67` | Another World (new) |
+| Japan (`tag JAP`) | `event cwic_museum.80` | Clock Tower on the Super Famicom (new; Japan only, no world report) |
 
 On a normal run, note the day each exhibit appears and compare it with the dated
 comment above its event in `events/CWIC_Museum_events.txt`. The music player should
 list the museum radio station with its three tracks.
 
-### Before letting time run (found on December 1, 2026)
+### Letting time run (December 1, 2026)
 
-On this branch the clock stops about 26 hours into a new game (14:00 on 2 January 1980
-on the 1980 bookmark) while `error.log` fills with `AI tried to post an invalid
-command: deploy_air_wing_command`; after that the console no longer runs commands. Until
-that is fixed, open the console before unpausing and enter `ai` ("AI is now OFF"). The
-countries then do nothing by themselves, which is enough for dated events: the Macintosh
-exhibit was reached that way from a start on 28 December 1983.
+Until December 1 the clock stopped about 26 hours into a new game on this branch while
+`error.log` filled with `AI tried to post an invalid command: deploy_air_wing_command`.
+That is fixed here (`common/units/air.txt`; the record has the cause), so time can be
+run with the AI on and the console command `ai` is no longer needed. If that line ever
+returns to `error.log`, it is a finding. `development-branch` still has the stall until
+the fix is carried over.
 
-An exhibit is due on the day in the comment above its event. On December 1 the
-Macintosh arrived on 23 January, a day early; the waiters were corrected afterwards and
-the corrected day has not been seen yet, so note the day and the hour.
+An exhibit is due on the day in the comment above its event, a few hours after
+midnight. Seen on December 1 from a start on 28 December 1983: the Macintosh on
+24 January 1984 for the United States, and its world report on 26 January for the
+Soviet Union, once each. For any other exhibit, note the day and the hour.
 
-Museum news events show a section plate (TECHNOLOGY, GAMES, CHESS, MUSIC, FILM &
-TELEVISION) in the tall picture slot; the report beside it must be readable from its
-first word.
+What to look for on a world report: play a country that is not a host (not USA, CAN,
+ENG, WGR, FRA, JAP or FIN), let the exhibit's day pass, and the report should appear
+two days later, once. A country that had the exhibit should never get the report.
+
+Every exhibit and report shows a photograph in the tall picture slot with a caption
+and a credit under it; the text beside it must be readable from its first word to its
+last, with the option below.

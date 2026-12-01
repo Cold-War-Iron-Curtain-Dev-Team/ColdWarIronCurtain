@@ -72,5 +72,12 @@ Typing into the console safely (added December 2026)
   values on another screen. A popup that opens while a command is being typed can
   still take the rest of it, so close popups first.
 
-  On this branch the clock stops about 26 hours into a new game unless the console
-  command "ai" is entered first (see MERGE_ACCEPTANCE.md, December 1, 2026).
+  The need: step only proves the console is open. The map pixel at that place changes
+  with the weather and the map mode, so do not use need: to prove the console is closed;
+  use pix: and compare it with the open value.
+
+  The clock stall of December 1, 2026 (the clock stopping about 26 hours into a new
+  game) is fixed on this branch; the console command "ai" is no longer needed before
+  unpausing (see MERGE_ACCEPTANCE.md, the later runs of December 1). An event entered at
+  the console is shown to the player in cases where the script would not deliver it, so
+  the console cannot prove that a broadcast news event reaches other countries.

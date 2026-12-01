@@ -55,6 +55,7 @@ EXPECTED_EXHIBITS = [
     40, 41, 42, 43, 44, 45, 46, 47, 48,
     50, 51, 52, 53,
     60, 61, 62, 63, 64, 65, 66, 67, 70, 71, 72, 73,
+    80,
 ]
 EXPECTED_NEWS = [103, 104, 111, 114, 115, 117, 124, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 160, 161, 162, 163, 164, 165, 166, 167]
 
@@ -117,6 +118,14 @@ class MuseumVerificationTests(unittest.TestCase):
             elif key == 'news_event' and isinstance(val, list):
                 eid = find_first(val, 'id')
                 cls.news_events[eid] = val
+        # Since 1 December 2026 every exhibit is shown in the newspaper window (the author, of the
+        # telegram window: "do not use these types of events, they need to be the newspaper
+        # thigs"). An exhibit (cwic_museum.N) is a news_event for its host alone and carries the
+        # effects; a world report (N + 100) is major and carries none; the only country events
+        # left are the hidden waiters.
+        exhibit_ids = {f'cwic_museum.{n}' for n in EXPECTED_EXHIBITS}
+        cls.exhibits = {eid: body for eid, body in cls.news_events.items() if eid in exhibit_ids}
+        cls.world_news = {eid: body for eid, body in cls.news_events.items() if eid not in exhibit_ids}
 
         cls.defined_ideas = {}
         for key, _op, val in cls.ideas_ast:
@@ -145,8 +154,9 @@ class MuseumVerificationTests(unittest.TestCase):
         expected_waiter_ids = {f'cwic_museum.{1000 + n}' for n in EXPECTED_EXHIBITS}
         expected_news_ids = {f'cwic_museum.{n}' for n in EXPECTED_NEWS}
 
-        self.assertEqual(set(self.country_events.keys()), expected_exhibit_ids | expected_waiter_ids)
-        self.assertEqual(set(self.news_events.keys()), expected_news_ids)
+        self.assertEqual(set(self.country_events.keys()), expected_waiter_ids, 'the only country events are the hidden waiters')
+        self.assertEqual(set(self.exhibits.keys()), expected_exhibit_ids)
+        self.assertEqual(set(self.world_news.keys()), expected_news_ids)
 
         for n in EXPECTED_EXHIBITS:
             wid = f'cwic_museum.{1000 + n}'
@@ -155,23 +165,47 @@ class MuseumVerificationTests(unittest.TestCase):
             self.assertEqual(find_first(wbody, 'hidden'), 'yes', wid)
             self.assertEqual(find_first(wbody, 'is_triggered_only'), 'yes', wid)
             self.assertIsNone(find_first(wbody, 'fire_only_once'), f'Waiter {wid} must not set fire_only_once')
+            sent = [find_first(v, 'id') for k, _op, v in walk_nodes(wbody) if k == 'news_event' and isinstance(v, list)]
+            self.assertIn(eid, sent, f'Waiter {wid} does not send {eid} as a news event')
             fired = [val for k, _op, val in walk_nodes(wbody) if k == 'country_event']
-            self.assertIn(eid, fired, f'Waiter {wid} does not fire {eid}')
             loop_ids = [find_first(v, 'id') for v in fired if isinstance(v, list)]
+            self.assertEqual([v for v in fired if not isinstance(v, list)], [], f'Waiter {wid} still fires a country event')
             self.assertIn(wid, loop_ids, f'Waiter {wid} does not reschedule itself')
 
         for n in EXPECTED_EXHIBITS:
             eid = f'cwic_museum.{n}'
-            ebody = self.country_events[eid]
+            ebody = self.exhibits[eid]
             self.assertEqual(find_first(ebody, 'is_triggered_only'), 'yes', eid)
+            self.assertIsNone(find_first(ebody, 'major'), f'{eid} is for its host alone and must not be major')
             self.assertIsNone(find_first(ebody, 'fire_only_once'), f'{eid} should use per-country flags, not fire_only_once')
 
         for n in EXPECTED_NEWS:
             nid = f'cwic_museum.{n}'
-            nbody = self.news_events[nid]
+            nbody = self.world_news[nid]
             self.assertEqual(find_first(nbody, 'major'), 'yes', nid)
-            self.assertEqual(find_first(nbody, 'fire_only_once'), 'yes', nid)
+            # Shown in game on 1 December 2026: a major news event with fire_only_once = yes is
+            # delivered to the country it was fired for and to nobody else, so the report never
+            # reached the rest of the world. Sending it once is the sender's job (below).
+            self.assertIsNone(find_first(nbody, 'fire_only_once'), f'{nid} is a broadcast and must not set fire_only_once')
             self.assertEqual(find_first(nbody, 'is_triggered_only'), 'yes', nid)
+
+        # Every exhibit goes to each host in turn, and some reports have two exhibits behind them,
+        # so each send sits behind the global flag cwic_museum_news_<id>_sent.
+        for eid in expected_exhibit_ids:
+            ebody = self.exhibits[eid]
+            sends = [find_first(v, 'id') for k, _op, v in walk_nodes(ebody) if k == 'news_event' and isinstance(v, list)]
+            guarded = []
+            for key, _op, val in walk_nodes(ebody):
+                if key != 'if' or not isinstance(val, list):
+                    continue
+                for nid in [find_first(v, 'id') for k, _o, v in val if k == 'news_event' and isinstance(v, list)]:
+                    flag = 'cwic_museum_news_%s_sent' % nid.split('.')[1]
+                    limit = find_first(val, 'limit') or []
+                    refused = [v for k, _o, v in walk_nodes(limit) if k == 'NOT' and isinstance(v, list) and find_first(v, 'has_global_flag') == flag]
+                    self.assertTrue(refused, f'{eid} sends {nid} without testing {flag}')
+                    self.assertEqual(find_first(val, 'set_global_flag'), flag, f'{eid} sends {nid} without setting {flag}')
+                    guarded.append(nid)
+            self.assertEqual(sorted(sends), sorted(guarded), f'{eid} sends a world report outside its once-only guard')
 
         scheduled = {
             find_first(val, 'id')
@@ -179,11 +213,17 @@ class MuseumVerificationTests(unittest.TestCase):
             if key == 'country_event' and isinstance(val, list)
         }
         self.assertEqual(scheduled, expected_waiter_ids)
+        sent_late = {
+            find_first(val, 'id')
+            for key, _op, val in walk_nodes(self.effects_ast)
+            if key == 'news_event' and isinstance(val, list)
+        }
+        self.assertEqual(sent_late, expected_exhibit_ids, 'the pulse sends each exhibit as a news event when its day has passed')
 
         triggered_news = {
             find_first(val, 'id')
             for eid in expected_exhibit_ids
-            for key, _op, val in walk_nodes(self.country_events[eid])
+            for key, _op, val in walk_nodes(self.exhibits[eid])
             if key == 'news_event' and isinstance(val, list)
         }
         self.assertEqual(triggered_news, expected_news_ids)
@@ -196,9 +236,8 @@ class MuseumVerificationTests(unittest.TestCase):
             if pic is not None and pic not in self.sprites:
                 missing.append((eid, pic))
         for eid, body in self.country_events.items():
-            pic = find_first(body, 'picture')
-            if pic and (pic.startswith('GFX_news_event_') or pic.startswith('GFX_Japan_Anime_') or pic.startswith('GFX_Japan_Culture_')):
-                wrong_aspect.append((eid, pic))
+            if find_first(body, 'hidden') != 'yes' or find_first(body, 'picture') is not None:
+                wrong_aspect.append((eid, find_first(body, 'picture')))
         for ikey, ibody in self.defined_ideas.items():
             pic = find_first(ibody, 'picture')
             self.assertIsNotNone(pic, f'Idea {ikey} missing picture')
@@ -206,7 +245,7 @@ class MuseumVerificationTests(unittest.TestCase):
             if gfx not in self.sprites:
                 missing.append((ikey, gfx))
         self.assertEqual(missing, [], f'Missing sprites: {missing}')
-        self.assertEqual(wrong_aspect, [], f'News-banner sprite used on country_event: {wrong_aspect}')
+        self.assertEqual(wrong_aspect, [], f'A Museum event shown in the telegram window instead of the newspaper: {wrong_aspect}')
 
     def test_04_localization_completeness_color_balance_and_uniqueness(self):
         required_keys = {
@@ -275,7 +314,7 @@ class MuseumVerificationTests(unittest.TestCase):
 
         for n in EXPECTED_EXHIBITS:
             eid = f'cwic_museum.{n}'
-            body = self.country_events[eid]
+            body = self.exhibits[eid]
             for opt in find_all(body, 'option'):
                 found_fx = [k for k, _op, _v in walk_nodes(opt) if k in GAMEPLAY_EFFECT_KEYS]
                 if not found_fx:
@@ -300,14 +339,14 @@ class MuseumVerificationTests(unittest.TestCase):
         # World news events stay acknowledgment-only so players are not double-rewarded
         news_fx = [
             (nid, k)
-            for nid, body in self.news_events.items()
+            for nid, body in self.world_news.items()
             for k, _op, _v in walk_nodes(body)
             if k in GAMEPLAY_EFFECT_KEYS
         ]
         self.assertEqual(news_fx, [], f'Unexpected gameplay effects on world news events: {news_fx}')
 
         # Dragon Quest III remains strictly Japan-scoped 7-day -35% satirical effect
-        dq3 = self.country_events['cwic_museum.30']
+        dq3 = self.exhibits['cwic_museum.30']
         timed_ideas = [val for key, _op, val in walk_nodes(dq3) if key == 'add_timed_idea']
         self.assertEqual(len(timed_ideas), 1)
         self.assertEqual(find_first(timed_ideas[0], 'idea'), 'JAP_dragon_quest_iii_mania')
@@ -534,9 +573,43 @@ class MuseumVerificationTests(unittest.TestCase):
         different = {wid: (waiter[wid], pulse[wid]) for wid in sorted(expected) if waiter[wid] != pulse[wid]}
         self.assertEqual(different, {}, f'waiter date and pulse date differ (waiter, pulse): {different}')
 
+    def test_11_texts_fit_the_newspaper_column(self):
+        # The news window's text column is 365 pixels wide and 420 high in
+        # cwic_event_poynter_14, which is 23 lines; a 24th is cut off and its place is
+        # the option button's. The blank line between paragraphs counts as a line.
+        sys.path.insert(0, str(HERE.parent / 'gui_preview'))
+        from check_release_hygiene import VANILLA
+        os.environ.setdefault('HOI4_DIR', str(VANILLA))
+        try:
+            import guirender
+            font = guirender.Data().font('cwic_event_poynter_14')
+        except Exception as exc:
+            self.skipTest(f'the text font could not be loaded: {exc}')
+        too_long = []
+        for eid, body in self.news_events.items():
+            text = self.loc_entries.get(find_first(body, 'desc'), '')
+            lines = 0
+            for para in text.split('\\n'):
+                if not para.strip():
+                    lines += 1
+                    continue
+                current, count = '', 1
+                for word in para.split(' '):
+                    trial = f'{current} {word}' if current else word
+                    if font.width(trial) <= 365 or not current:
+                        current = trial
+                    else:
+                        count += 1
+                        current = word
+                lines += count
+            if lines > 23:
+                too_long.append((eid, lines))
+        self.assertEqual(too_long, [], f'Texts longer than the 23 lines the newspaper column holds: {too_long}')
+
     def test_09_exhibit_titles_fit_on_one_line(self):
-        # The event window gives a title one line of 551 pixels in cwic_event_poynter_22;
-        # a longer title wraps onto the first line of the text (seen in game).
+        # An exhibit's headline has one line of 590 pixels in cwic_event_poynter_20 before it
+        # wraps over the masthead (the telegram window it used until 1 December 2026 gave it
+        # 551 pixels in cwic_event_poynter_22, which is the stricter limit and is kept).
         sys.path.insert(0, str(HERE.parent / 'gui_preview'))
         from check_release_hygiene import VANILLA
         os.environ.setdefault('HOI4_DIR', str(VANILLA))
@@ -546,9 +619,9 @@ class MuseumVerificationTests(unittest.TestCase):
         except Exception as exc:  # the fonts are read from the mod and the game folders
             self.skipTest(f'the title font could not be loaded: {exc}')
         too_wide = []
-        for eid, body in self.country_events.items():
+        for eid, body in self.exhibits.items():
             key = find_first(body, 'title')
-            if key is None or find_first(body, 'hidden') == 'yes':
+            if key is None:
                 continue
             text = self.loc_entries.get(key, '')
             width = font.width(text)

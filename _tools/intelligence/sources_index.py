@@ -71,7 +71,7 @@ def read_file(path):
                     entries.append(cur)
             for e in entries:
                 full = ' '.join(e)
-                head = re.split(r'\s+Supports:', full)[0].strip().rstrip('.')
+                head = re.split(r'\s+Supports:', full)[0].strip().rstrip('.').rstrip()  # "URL . Supports:" leaves a space
                 key = re.sub(r'[^a-z0-9]+', ' ', re.split(r'https?://', head)[0].lower()).strip()[:90]
                 if key:
                     items.setdefault(key, [head, set()])[1].add(ev)

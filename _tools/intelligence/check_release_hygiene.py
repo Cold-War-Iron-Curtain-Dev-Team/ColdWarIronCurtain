@@ -368,9 +368,10 @@ class ReleaseHygieneTests(unittest.TestCase):
         # Event wiring and sprites.
         ev_text = (MOD / 'events/CWIC_Museum_events.txt').read_text('utf-8-sig')
         self.assertIn('scoped_sound_effect = cwic_windows_95_startup', ev_text)
-        self.assertIn('GFX_report_event_windows_95', ev_text)
-        self.assertIn('GFX_news_event_windows_95', ev_text)
-        self.assertIn('GFX_report_event_windows_95', self.sprites)
+        # Since 1 December 2026 the exhibit and its world report are both newspaper events
+        # and both show the tall launch photograph; no Museum event uses the telegram window.
+        self.assertNotIn('GFX_report_event_windows_95', ev_text)
+        self.assertEqual(ev_text.count('picture = GFX_news_event_windows_95'), 2)
         self.assertIn('GFX_news_event_windows_95', self.sprites)
         for key in ('cwic_museum.52.t', 'cwic_museum.52.d', 'cwic_museum.52.a',
                     'cwic_museum.152.t', 'cwic_museum.152.d', 'cwic_museum.152.a'):
@@ -503,6 +504,43 @@ class ReleaseHygieneTests(unittest.TestCase):
 
     # ------------------------------------------------------------------
     # The running bibliography is rebuilt from the '# Sources:' comments, never edited by hand.
+    def test_replaced_landscape_news_pictures_stay_replaced(self):
+        # The base game's news pictures are 397 x 153; this mod's news window takes 185 x 460
+        # and its telegram window 210 x 176, so they lie across the text (seen in game,
+        # 1 December 2026). These four were replaced wherever an event used them (the Museum
+        # and twenty events in the flavour, Commodore and Silicon Valley chains).
+        replaced = ('GFX_news_event_generic_research_lab', 'GFX_news_event_generic_read_write',
+                    'GFX_news_event_journalists_speech', 'GFX_news_event_generic_factory')
+        users = []
+        for path in sorted((MOD / 'events').glob('*.txt')):
+            text = strip_comments(path.read_text(encoding='utf-8-sig', errors='replace'))
+            for name in replaced:
+                if re.search(r'\bpicture\s*=\s*"?%s\b' % name, text):
+                    users.append((path.name, name))
+        self.assertEqual(users, [], f'events showing a base-game landscape news picture again: {users}')
+
+    def test_carrier_aircraft_can_board_submarine_carriers(self):
+        # While any ship part has submarine_carrier_size, the AI offers its reserve carrier
+        # aircraft to that ship. A unit with carrier_air_wing_size and no
+        # submarine_carrier_air_wing_size makes the order invalid, and the AI repeats it
+        # without end: error.log fills with "AI tried to post an invalid command:
+        # deploy_air_wing_command" and the clock stops about 26 hours into a game
+        # (seen on 1.19.5, 1 December 2026; the base game gives every carrier unit both).
+        equipment = MOD / 'common/units/equipment'
+        sub_carriers = [
+            str(p.relative_to(MOD)) for p in equipment.rglob('*.txt')
+            if re.search(r'\bsubmarine_carrier_size\s*=\s*[1-9]', strip_comments(p.read_text(encoding='utf-8-sig', errors='replace')))
+        ]
+        if not sub_carriers:
+            self.skipTest('no ship part has submarine_carrier_size')
+        text = strip_comments((MOD / 'common/units/air.txt').read_text(encoding='utf-8-sig', errors='replace'))
+        missing = []
+        for m in re.finditer(r'(?m)^\t([A-Za-z0-9_]+)\s*=\s*\{(.*?)^\t\}', text, re.S):
+            body = m.group(2)
+            if re.search(r'(?<![a-z_])carrier_air_wing_size\s*=\s*[1-9]', body) and not re.search(r'\bsubmarine_carrier_air_wing_size\s*=\s*[1-9]', body):
+                missing.append(m.group(1))
+        self.assertEqual(missing, [], f'carrier air units with no size on submarine carriers ({sub_carriers[0]} and others have them): {missing}')
+
     def test_bibliography_matches_the_sources_comments(self):
         import sources_index
         text, totals = sources_index.build()

@@ -21,9 +21,20 @@
 #   and a waiter runs a few hours into each day, so "date > D" first holds on
 #   day D itself. Testing the day before delivers a day early (seen in game:
 #   the Macintosh, due 24 January 1984, arrived at 03:00 on the 23rd).
-# - Pictures: a world-news event takes a picture of 185 x 460, the slot of this
-#   mod's news window. The base game's news pictures (397 x 153) lie across the
-#   first paragraph. interface/CWIC_Museum_news.gfx has plates of the right shape.
+# - Window: every exhibit is shown in the newspaper window, never the telegram
+#   window. An exhibit (cwic_museum.N) is a news_event for its host alone, not
+#   major, and carries the effects; its world report (N + 100) is major and
+#   carries none; the only country_events here are the hidden waiters.
+# - A world report must not have fire_only_once = yes: a major news event with
+#   it is delivered to the country it was fired for and to nobody else (shown
+#   in game, 1 December 2026). Each exhibit sends its report once, behind the
+#   global flag cwic_museum_news_<id>_sent.
+# - Text: the newspaper column holds 23 lines (365 pixels wide), counting the
+#   blank line between paragraphs. check_museum.py measures every text.
+# - Pictures: 185 x 460, the slot of this mod's news window, made from real
+#   photographs by _tools/assets/museum_news/make_photo_cards.ps1 (sprites in
+#   interface/CWIC_Museum_news.gfx, credits in Museum_Picture_Credits.md). The
+#   base game's news pictures (397 x 153) lie across the first paragraph.
 
 add_namespace = cwic_museum
 
@@ -39,7 +50,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1985.08.20 }
-			country_event = cwic_museum.1
+			news_event = { id = cwic_museum.1 }
 		}
 		else = { country_event = { id = cwic_museum.1001 days = 1 } }
 	}
@@ -67,11 +78,11 @@ country_event = {
 #     and the one-card idea (pp. 11-12); too many discrete chips for one board, gate array from
 #     California Devices (p. 12); "about half a year from a real product" when the company was
 #     formed (p. 13); graphics standards "dictated by IBM" (p. 18).
-country_event = {
+news_event = {
 	id = cwic_museum.1
 	title = cwic_museum.1.t
 	desc = cwic_museum.1.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m01_ati_1985
 	is_triggered_only = yes
 
 	option = {
@@ -119,7 +130,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1996.08.05 }
-			country_event = cwic_museum.2
+			news_event = { id = cwic_museum.2 }
 		}
 		else = { country_event = { id = cwic_museum.1002 days = 1 } }
 	}
@@ -154,11 +165,11 @@ country_event = {
 #     "cannot be executed by the host processor alone", the host running the operating system and
 #     application (p. 760); DigiSuite as the Matrox example in its sections on NTFS and
 #     ActiveMovie (Figures 6 and 7).
-country_event = {
+news_event = {
 	id = cwic_museum.2
 	title = cwic_museum.2.t
 	desc = cwic_museum.2.d
-	picture = GFX_report_event_generic_factory
+	picture = GFX_news_event_cwic_m02_matrox_digisuite
 	is_triggered_only = yes
 
 	option = {
@@ -210,7 +221,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1996.02.10 }
-			country_event = cwic_museum.3
+			news_event = { id = cwic_museum.3 }
 		}
 		else = { country_event = { id = cwic_museum.1003 days = 1 } }
 	}
@@ -250,11 +261,11 @@ country_event = {
 #     https://www.computerhistory.org/chess/the-minimax-algorithm-and-alphabeta-pruning/.
 #     Supports: alpha-beta lets the program ignore branches that cannot give a better result,
 #     saving time.
-country_event = {
+news_event = {
 	id = cwic_museum.3
 	title = cwic_museum.3.t
 	desc = cwic_museum.3.d
-	picture = GFX_report_event_physics_lab_01
+	picture = GFX_news_event_cwic_m03_deep_blue_1996
 	is_triggered_only = yes
 
 	immediate = {
@@ -272,7 +283,11 @@ country_event = {
 			uses = 1
 			category = supercomputer_tech
 		}
-		news_event = { id = cwic_museum.103 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_103_sent } }
+			set_global_flag = cwic_museum_news_103_sent
+			news_event = { id = cwic_museum.103 days = 2 }
+		}
 	}
 }
 
@@ -288,13 +303,12 @@ news_event = {
 	id = cwic_museum.103
 	title = cwic_museum.103.t
 	desc = cwic_museum.103.d
-	picture = GFX_news_event_cwic_museum_chess
+	picture = GFX_news_event_cwic_m03_deep_blue_1996
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_deep_blue_1996 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -310,7 +324,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1997.05.11 }
-			country_event = cwic_museum.4
+			news_event = { id = cwic_museum.4 }
 		}
 		else = { country_event = { id = cwic_museum.1004 days = 1 } }
 	}
@@ -339,11 +353,11 @@ country_event = {
 #   Michael Krantz, "Deeper in Thought", Time, 10 March 1997.
 #     https://time.com/archive/6730478/deeper-in-thought/. Supports: the team works at IBM's
 #     Thomas J. Watson Research Center in Yorktown Heights, New York.
-country_event = {
+news_event = {
 	id = cwic_museum.4
 	title = cwic_museum.4.t
 	desc = cwic_museum.4.d
-	picture = GFX_report_event_physics_lab_01
+	picture = GFX_news_event_cwic_m04_deep_blue_1997
 	is_triggered_only = yes
 
 	immediate = {
@@ -366,7 +380,11 @@ country_event = {
 			idea = USA_deep_blue_breakthrough
 			days = 365
 		}
-		news_event = { id = cwic_museum.104 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_104_sent } }
+			set_global_flag = cwic_museum_news_104_sent
+			news_event = { id = cwic_museum.104 days = 2 }
+		}
 	}
 }
 
@@ -380,13 +398,12 @@ news_event = {
 	id = cwic_museum.104
 	title = cwic_museum.104.t
 	desc = cwic_museum.104.d
-	picture = GFX_news_event_cwic_museum_chess
+	picture = GFX_news_event_cwic_m04_deep_blue_1997
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_deep_blue_1997 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -402,7 +419,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.10.11 }
-			country_event = cwic_museum.5
+			news_event = { id = cwic_museum.5 }
 		}
 		else = { country_event = { id = cwic_museum.1005 days = 1 } }
 	}
@@ -438,11 +455,11 @@ country_event = {
 #     games use more CPU power than is commonly available" to achieve lighting effects.
 #   NVIDIA, "Corporate Timeline". https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/.
 #     Supports: founded on 5 April 1993 by Jensen Huang, Chris Malachowsky and Curtis Priem.
-country_event = {
+news_event = {
 	id = cwic_museum.5
 	title = cwic_museum.5.t
 	desc = cwic_museum.5.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m05_geforce_256
 	is_triggered_only = yes
 
 	option = {
@@ -490,7 +507,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 2000.03.06 }
-			country_event = cwic_museum.6
+			news_event = { id = cwic_museum.6 }
 		}
 		else = { country_event = { id = cwic_museum.1006 days = 1 } }
 	}
@@ -513,11 +530,11 @@ country_event = {
 #     https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-002268.txt. Supports: during the
 #     quarter ended 2 April 2000, "AMD introduced the industry's first 1-gigahertz (GHz) PC
 #     processor".
-country_event = {
+news_event = {
 	id = cwic_museum.6
 	title = cwic_museum.6.t
 	desc = cwic_museum.6.d
-	picture = GFX_report_event_generic_factory
+	picture = GFX_news_event_cwic_m06_athlon_1ghz
 	is_triggered_only = yes
 
 	option = {
@@ -548,7 +565,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1988.03.27 }
-			country_event = cwic_museum.10
+			news_event = { id = cwic_museum.10 }
 		}
 		else = { country_event = { id = cwic_museum.1010 days = 1 } }
 	}
@@ -584,11 +601,11 @@ country_event = {
 #     https://www.pwtorch.com/artman2/publish/The_Specialists_34/article_24720.shtml. Supports:
 #     final time 9:27; Hogan hit DiBiase with a chair; Savage came off the top with the elbow for
 #     the pinfall. Secondary (a later review of the broadcast).
-country_event = {
+news_event = {
 	id = cwic_museum.10
 	title = cwic_museum.10.t
 	desc = cwic_museum.10.d
-	picture = GFX_report_event_generic_rally
+	picture = GFX_news_event_cwic_m10_wrestlemania_iv
 	is_triggered_only = yes
 
 	option = {
@@ -607,7 +624,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1993.12.10 }
-			country_event = cwic_museum.11
+			news_event = { id = cwic_museum.11 }
 		}
 		else = { country_event = { id = cwic_museum.1011 days = 1 } }
 	}
@@ -647,11 +664,11 @@ country_event = {
 #     named on the page). https://clipsheet.strategiccommunication.wisc.edu/?p=234631. Supports:
 #     the shareware was offered via a University of Wisconsin FTP site that 'crashed almost
 #     immediately'. Secondary and unconfirmed by a contemporary source.
-country_event = {
+news_event = {
 	id = cwic_museum.11
 	title = cwic_museum.11.t
 	desc = cwic_museum.11.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m11_doom
 	is_triggered_only = yes
 
 	immediate = {
@@ -673,7 +690,11 @@ country_event = {
 			idea = USA_shareware_network_boom
 			days = 180
 		}
-		news_event = { id = cwic_museum.111 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_111_sent } }
+			set_global_flag = cwic_museum_news_111_sent
+			news_event = { id = cwic_museum.111 days = 2 }
+		}
 	}
 }
 
@@ -704,13 +725,12 @@ news_event = {
 	id = cwic_museum.111
 	title = cwic_museum.111.t
 	desc = cwic_museum.111.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m11_doom
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_doom_1993 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -726,7 +746,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1995.10.31 }
-			country_event = cwic_museum.12
+			news_event = { id = cwic_museum.12 }
 		}
 		else = { country_event = { id = cwic_museum.1012 days = 1 } }
 	}
@@ -758,11 +778,11 @@ country_event = {
 #     https://en.wikipedia.org/wiki/I_Have_No_Mouth,_and_I_Must_Scream_(video_game). Pointer only:
 #     gives November 1995 for North America (citing a 1997 GameSpot listing) and names The
 #     Dreamers Guild as co-developer.
-country_event = {
+news_event = {
 	id = cwic_museum.12
 	title = cwic_museum.12.t
 	desc = cwic_museum.12.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m12_i_have_no_mouth
 	is_triggered_only = yes
 
 	option = {
@@ -786,7 +806,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1997.10.10 }
-			country_event = cwic_museum.13
+			news_event = { id = cwic_museum.13 }
 		}
 		else = { country_event = { id = cwic_museum.1013 days = 1 } }
 	}
@@ -827,11 +847,11 @@ country_event = {
 #     Pointer only, for the date: cites PC Gamer, "Fallout is Finished" (3 October 1997) and "Now
 #     Shipping" (10 October 1997), which I could not open (web.archive.org is not reachable from
 #     my fetch tool).
-country_event = {
+news_event = {
 	id = cwic_museum.13
 	title = cwic_museum.13.t
 	desc = cwic_museum.13.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m13_fallout
 	is_triggered_only = yes
 
 	option = {
@@ -857,7 +877,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1998.12.21 }
-			country_event = cwic_museum.14
+			news_event = { id = cwic_museum.14 }
 		}
 		else = { country_event = { id = cwic_museum.1014 days = 1 } }
 	}
@@ -889,11 +909,11 @@ country_event = {
 #     1998, neither of which I could open); BioWare based in Edmonton; founders as recent
 #     University of Alberta medical graduates (citing IGN 2010, which my tool cannot fetch);
 #     incorporation 1 February 1995; Gorion as a mage; pause at any time.
-country_event = {
+news_event = {
 	id = cwic_museum.14
 	title = cwic_museum.14.t
 	desc = cwic_museum.14.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m14_baldurs_gate
 	is_triggered_only = yes
 
 	immediate = {
@@ -947,7 +967,11 @@ country_event = {
 		if = {
 			limit = { NOT = { has_global_flag = cwic_museum_bg1_news_sent } }
 			set_global_flag = cwic_museum_bg1_news_sent
-			news_event = { id = cwic_museum.114 days = 2 }
+			if = {
+				limit = { NOT = { has_global_flag = cwic_museum_news_114_sent } }
+				set_global_flag = cwic_museum_news_114_sent
+				news_event = { id = cwic_museum.114 days = 2 }
+			}
 		}
 	}
 	option = {
@@ -964,7 +988,11 @@ country_event = {
 		if = {
 			limit = { NOT = { has_global_flag = cwic_museum_bg1_news_sent } }
 			set_global_flag = cwic_museum_bg1_news_sent
-			news_event = { id = cwic_museum.114 days = 2 }
+			if = {
+				limit = { NOT = { has_global_flag = cwic_museum_news_114_sent } }
+				set_global_flag = cwic_museum_news_114_sent
+				news_event = { id = cwic_museum.114 days = 2 }
+			}
 		}
 	}
 }
@@ -988,13 +1016,12 @@ news_event = {
 	id = cwic_museum.114
 	title = cwic_museum.114.t
 	desc = cwic_museum.114.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m14_baldurs_gate
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_baldurs_gate_1998 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	immediate = {
@@ -1024,7 +1051,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.08.16 }
-			country_event = cwic_museum.15
+			news_event = { id = cwic_museum.15 }
 		}
 		else = { country_event = { id = cwic_museum.1015 days = 1 } }
 	}
@@ -1051,11 +1078,11 @@ country_event = {
 #     https://en.wikipedia.org/wiki/Information_Society_(band). Secondary and unconfirmed for:
 #     Don't Be Afraid released 1997 on Cleopatra Records, written and performed by Kurt Harland
 #     alone; its CD-ROM included Ozar Midrashim, 'later used as the main theme' of Soul Reaver.
-country_event = {
+news_event = {
 	id = cwic_museum.15
 	title = cwic_museum.15.t
 	desc = cwic_museum.15.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m15_soul_reaver
 	is_triggered_only = yes
 
 	immediate = {
@@ -1079,7 +1106,11 @@ country_event = {
 		hidden_effect = {
 			scoped_play_song = "cwic_ozar_midrashim"
 		}
-		news_event = { id = cwic_museum.115 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_115_sent } }
+			set_global_flag = cwic_museum_news_115_sent
+			news_event = { id = cwic_museum.115 days = 2 }
+		}
 	}
 	option = {
 		name = cwic_museum.15.b
@@ -1091,7 +1122,11 @@ country_event = {
 			uses = 1
 			category = software_tech
 		}
-		news_event = { id = cwic_museum.115 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_115_sent } }
+			set_global_flag = cwic_museum_news_115_sent
+			news_event = { id = cwic_museum.115 days = 2 }
+		}
 	}
 }
 
@@ -1111,13 +1146,12 @@ news_event = {
 	id = cwic_museum.115
 	title = cwic_museum.115.t
 	desc = cwic_museum.115.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m15_soul_reaver
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_soul_reaver_1999 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	immediate = {
@@ -1151,7 +1185,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.12.12 }
-			country_event = cwic_museum.16
+			news_event = { id = cwic_museum.16 }
 		}
 		else = { country_event = { id = cwic_museum.1016 days = 1 } }
 	}
@@ -1178,11 +1212,11 @@ country_event = {
 #     Supports: Interplay at Irvine, California.
 #   Wikipedia, "BioWare" and PCGamesN (Trent Oster interview, 2014), as cited under
 #     cwic_museum.14.d. Supports (secondary): BioWare in Edmonton.
-country_event = {
+news_event = {
 	id = cwic_museum.16
 	title = cwic_museum.16.t
 	desc = cwic_museum.16.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m16_planescape
 	is_triggered_only = yes
 
 	option = {
@@ -1201,7 +1235,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1993.09.24 }
-			country_event = cwic_museum.17
+			news_event = { id = cwic_museum.17 }
 		}
 		else = { country_event = { id = cwic_museum.1017 days = 1 } }
 	}
@@ -1233,11 +1267,11 @@ country_event = {
 #     co-creator and composer; release in 1993.
 #   Wikipedia, "Myst". https://en.wikipedia.org/wiki/Myst. Pointer and secondary for the date
 #     (see notes) and for the name Atrus (the 1994 Pyramid review misspells it).
-country_event = {
+news_event = {
 	id = cwic_museum.17
 	title = cwic_museum.17.t
 	desc = cwic_museum.17.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m17_myst
 	is_triggered_only = yes
 
 	immediate = {
@@ -1262,7 +1296,11 @@ country_event = {
 			idea = USA_cdrom_multimedia_boom
 			days = 365
 		}
-		news_event = { id = cwic_museum.117 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_117_sent } }
+			set_global_flag = cwic_museum_news_117_sent
+			news_event = { id = cwic_museum.117 days = 2 }
+		}
 	}
 }
 
@@ -1286,13 +1324,12 @@ news_event = {
 	id = cwic_museum.117
 	title = cwic_museum.117.t
 	desc = cwic_museum.117.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m17_myst
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_myst_1993 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	immediate = {
@@ -1324,7 +1361,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1984.06.21 }
-			country_event = cwic_museum.20
+			news_event = { id = cwic_museum.20 }
 		}
 		else = { country_event = { id = cwic_museum.1020 days = 1 } }
 	}
@@ -1349,11 +1386,11 @@ country_event = {
 #   William Poel, letter, Your Computer, June 1984, p. 42 (same scan). Supports: Amsoft as
 #     Amstrad's separately established software division, signed "William Poel, General Manager,
 #     Amsoft, Essex".
-country_event = {
+news_event = {
 	id = cwic_museum.20
 	title = cwic_museum.20.t
 	desc = cwic_museum.20.d
-	picture = GFX_report_event_generic_factory
+	picture = GFX_news_event_cwic_m20_amstrad_cpc464
 	is_triggered_only = yes
 
 	option = {
@@ -1401,7 +1438,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1992.05.14 }
-			country_event = cwic_museum.21
+			news_event = { id = cwic_museum.21 }
 		}
 		else = { country_event = { id = cwic_museum.1021 days = 1 } }
 	}
@@ -1432,11 +1469,11 @@ country_event = {
 #     article; it survives only on web.archive.org, which this tool cannot reach).
 #     https://en.wikipedia.org/wiki/Nick_Land. Supports: Land's post at Warwick in 1992. SECONDARY
 #     AND UNCONFIRMED.
-country_event = {
+news_event = {
 	id = cwic_museum.21
 	title = cwic_museum.21.t
 	desc = cwic_museum.21.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m21_thirst_for_annihilation
 	is_triggered_only = yes
 
 	option = {
@@ -1460,7 +1497,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1994.05.06 }
-			country_event = cwic_museum.22
+			news_event = { id = cwic_museum.22 }
 		}
 		else = { country_event = { id = cwic_museum.1022 days = 1 } }
 	}
@@ -1496,11 +1533,11 @@ country_event = {
 #   For Land's post and book: see cwic_museum.21.d (Routledge catalogue for the 1992 book;
 #     Wikipedia "Nick Land", secondary, for "lecturer in continental philosophy"; the 1995 Times
 #     Higher report above places him in the Warwick group).
-country_event = {
+news_event = {
 	id = cwic_museum.22
 	title = cwic_museum.22.t
 	desc = cwic_museum.22.d
-	picture = GFX_report_event_generic_conference
+	picture = GFX_news_event_cwic_m22_virtual_futures
 	is_triggered_only = yes
 
 	option = {
@@ -1527,7 +1564,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1996.11.29 }
-			country_event = cwic_museum.23
+			news_event = { id = cwic_museum.23 }
 		}
 		else = { country_event = { id = cwic_museum.1023 days = 1 } }
 	}
@@ -1550,11 +1587,11 @@ country_event = {
 #   Wikipedia, "Creatures (1996 video game)" (secondary, unconfirmed).
 #     https://en.wikipedia.org/wiki/Creatures_(1996_video_game). Supports: European Windows
 #     release "November 1996" (infobox, uncited). SECONDARY AND UNCONFIRMED.
-country_event = {
+news_event = {
 	id = cwic_museum.23
 	title = cwic_museum.23.t
 	desc = cwic_museum.23.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m23_creatures
 	is_triggered_only = yes
 
 	option = {
@@ -1577,7 +1614,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.12.30 }
-			country_event = cwic_museum.24
+			news_event = { id = cwic_museum.24 }
 		}
 		else = { country_event = { id = cwic_museum.1024 days = 1 } }
 	}
@@ -1609,18 +1646,22 @@ country_event = {
 #   RTE News, "Man charged with attempted murder of George Harrison", 31 December 1999.
 #     https://www.rte.ie/news/1999/1231/4923-harrison/. Supports: "stab wounds in the chest and a
 #     partially collapsed lung".
-country_event = {
+news_event = {
 	id = cwic_museum.24
 	title = cwic_museum.24.t
 	desc = cwic_museum.24.d
-	picture = GFX_report_event_journalists_speech
+	picture = GFX_news_event_cwic_m24_george_harrison
 	is_triggered_only = yes
 
 	option = {
 		name = cwic_museum.24.a
 		add_stability = -0.01
 		add_political_power = 10
-		news_event = { id = cwic_museum.124 days = 1 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_124_sent } }
+			set_global_flag = cwic_museum_news_124_sent
+			news_event = { id = cwic_museum.124 days = 1 }
+		}
 	}
 }
 
@@ -1647,13 +1688,12 @@ news_event = {
 	id = cwic_museum.124
 	title = cwic_museum.124.t
 	desc = cwic_museum.124.d
-	picture = GFX_news_event_cwic_museum_music
+	picture = GFX_news_event_cwic_m24_george_harrison
 	major = yes
 	show_major = {
 		is_ai = no
 		tag = USA
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -1675,7 +1715,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1988.02.10 }
-			country_event = cwic_museum.30
+			news_event = { id = cwic_museum.30 }
 		}
 		else = { country_event = { id = cwic_museum.1030 days = 1 } }
 	}
@@ -1713,11 +1753,11 @@ country_event = {
 #     (secondary). https://www.gamedeveloper.com/game-platforms/the-history-of-dragon-quest.
 #     Supports: Horii, Toriyama and Sugiyama as the key staff across the series; Dragon Quest III
 #     lets players create characters by choosing among several classes.
-country_event = {
+news_event = {
 	id = cwic_museum.30
 	title = cwic_museum.30.t
 	desc = cwic_museum.30.d
-	picture = GFX_report_event_generic_rally
+	picture = GFX_news_event_cwic_m30_dragon_quest_iii
 	is_triggered_only = yes
 
 	option = {
@@ -1739,7 +1779,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1993.10.04 }
-			country_event = cwic_museum.31
+			news_event = { id = cwic_museum.31 }
 		}
 		else = { country_event = { id = cwic_museum.1031 days = 1 } }
 	}
@@ -1768,11 +1808,11 @@ country_event = {
 #     based in San Mateo, California; Matsushita's Panasonic subsidiary building the machine under
 #     licence from Hawkins; partnerships with MCA, AT&T and Time Warner; expected price around
 #     $700.
-country_event = {
+news_event = {
 	id = cwic_museum.31
 	title = cwic_museum.31.t
 	desc = cwic_museum.31.d
-	picture = GFX_report_event_generic_factory
+	picture = GFX_news_event_cwic_m31_3do
 	is_triggered_only = yes
 
 	option = {
@@ -1807,7 +1847,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1995.09.09 }
-			country_event = cwic_museum.32
+			news_event = { id = cwic_museum.32 }
 		}
 		else = { country_event = { id = cwic_museum.1032 days = 1 } }
 	}
@@ -1845,11 +1885,11 @@ country_event = {
 #     (secondary).
 #     https://www.spokesman.com/stories/2020/sep/09/game-changer-playstation-turns-25/. Supports:
 #     17 games available at launch.
-country_event = {
+news_event = {
 	id = cwic_museum.32
 	title = cwic_museum.32.t
 	desc = cwic_museum.32.d
-	picture = GFX_report_event_generic_factory
+	picture = GFX_news_event_cwic_m32_playstation_na
 	is_triggered_only = yes
 
 	option = {
@@ -1873,7 +1913,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1995.09.29 }
-			country_event = cwic_museum.33
+			news_event = { id = cwic_museum.33 }
 		}
 		else = { country_event = { id = cwic_museum.1033 days = 1 } }
 	}
@@ -1904,11 +1944,11 @@ country_event = {
 #     (contemporary trade press).
 #     https://archive.org/download/nextgen-issue-011/Next_Generation_Issue_011_November_1995_djvu.txt.
 #     Supports: over 100,000 PlayStations sold in North America on day one.
-country_event = {
+news_event = {
 	id = cwic_museum.33
 	title = cwic_museum.33.t
 	desc = cwic_museum.33.d
-	picture = GFX_report_event_generic_factory
+	picture = GFX_news_event_cwic_m33_playstation_eu
 	is_triggered_only = yes
 
 	option = {
@@ -1933,7 +1973,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.02.23 }
-			country_event = cwic_museum.34
+			news_event = { id = cwic_museum.34 }
 		}
 		else = { country_event = { id = cwic_museum.1034 days = 1 } }
 	}
@@ -1967,11 +2007,11 @@ country_event = {
 #   Silent Hill Memories, Silent Hill credits transcription (fan reference site, secondary and
 #     unconfirmed). https://www.silenthillmemories.net/sh1/credits_en.htm. Supports: Sound
 #     Director Akira Yamaoka; Director Keiichiro Toyama.
-country_event = {
+news_event = {
 	id = cwic_museum.34
 	title = cwic_museum.34.t
 	desc = cwic_museum.34.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m34_silent_hill_na
 	is_triggered_only = yes
 
 	immediate = {
@@ -1989,7 +2029,11 @@ country_event = {
 		if = {
 			limit = { NOT = { has_global_flag = cwic_museum_sh_news_sent } }
 			set_global_flag = cwic_museum_sh_news_sent
-			news_event = { id = cwic_museum.134 days = 2 }
+			if = {
+				limit = { NOT = { has_global_flag = cwic_museum_news_134_sent } }
+				set_global_flag = cwic_museum_news_134_sent
+				news_event = { id = cwic_museum.134 days = 2 }
+			}
 		}
 	}
 }
@@ -2003,7 +2047,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.03.04 }
-			country_event = cwic_museum.35
+			news_event = { id = cwic_museum.35 }
 		}
 		else = { country_event = { id = cwic_museum.1035 days = 1 } }
 	}
@@ -2028,11 +2072,11 @@ country_event = {
 #   Silent Hill Memories, credits transcription (fan reference site, secondary and unconfirmed).
 #     https://www.silenthillmemories.net/sh1/credits_en.htm. Supports: Sound Director Akira
 #     Yamaoka.
-country_event = {
+news_event = {
 	id = cwic_museum.35
 	title = cwic_museum.35.t
 	desc = cwic_museum.35.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m35_silent_hill_jp
 	is_triggered_only = yes
 
 	immediate = {
@@ -2056,7 +2100,11 @@ country_event = {
 		if = {
 			limit = { NOT = { has_global_flag = cwic_museum_sh_news_sent } }
 			set_global_flag = cwic_museum_sh_news_sent
-			news_event = { id = cwic_museum.134 days = 2 }
+			if = {
+				limit = { NOT = { has_global_flag = cwic_museum_news_134_sent } }
+				set_global_flag = cwic_museum_news_134_sent
+				news_event = { id = cwic_museum.134 days = 2 }
+			}
 		}
 	}
 }
@@ -2068,14 +2116,13 @@ news_event = {
 	id = cwic_museum.134
 	title = cwic_museum.134.t
 	desc = cwic_museum.134.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m34_silent_hill_na
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { tag = JAP }
 		NOT = { has_country_flag = cwic_museum_seen_silent_hill_1999 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	immediate = {
@@ -2104,7 +2151,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1995.10.04 }
-			country_event = cwic_museum.36
+			news_event = { id = cwic_museum.36 }
 		}
 		else = { country_event = { id = cwic_museum.1036 days = 1 } }
 	}
@@ -2136,11 +2183,11 @@ country_event = {
 #     and https://en.wikipedia.org/wiki/Neon_Genesis_Evangelion. Support only: exact first
 #     broadcast 4 October 1995; Wednesday 18:30 to 19:00 slot; TV Tokyo and affiliates; animation
 #     by Tatsunoko Production and Gainax; Shiro Sagisu as composer of the TV music.
-country_event = {
+news_event = {
 	id = cwic_museum.36
 	title = cwic_museum.36.t
 	desc = cwic_museum.36.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m36_evangelion_tv
 	is_triggered_only = yes
 
 	immediate = {
@@ -2157,7 +2204,11 @@ country_event = {
 			idea = JAP_evangelion_cultural_wave
 			days = 365
 		}
-		news_event = { id = cwic_museum.136 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_136_sent } }
+			set_global_flag = cwic_museum_news_136_sent
+			news_event = { id = cwic_museum.136 days = 2 }
+		}
 	}
 }
 
@@ -2169,13 +2220,12 @@ news_event = {
 	id = cwic_museum.136
 	title = cwic_museum.136.t
 	desc = cwic_museum.136.d
-	picture = GFX_Japan_Anime_2
+	picture = GFX_news_event_cwic_m36_evangelion_tv
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_nge_1995 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -2191,7 +2241,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1997.07.19 }
-			country_event = cwic_museum.37
+			news_event = { id = cwic_museum.37 }
 		}
 		else = { country_event = { id = cwic_museum.1037 days = 1 } }
 	}
@@ -2214,11 +2264,11 @@ country_event = {
 #   Hideaki Anno, official biography, khara.co.jp (creator's own published account).
 #     https://www.khara.co.jp/hideakianno/. Supports: Anno chief director of the 1997 theatrical
 #     version; it could not be made ready for the spring release.
-country_event = {
+news_event = {
 	id = cwic_museum.37
 	title = cwic_museum.37.t
 	desc = cwic_museum.37.d
-	picture = GFX_report_event_generic_rally
+	picture = GFX_news_event_cwic_m37_end_of_evangelion
 	is_triggered_only = yes
 
 	immediate = {
@@ -2256,7 +2306,11 @@ country_event = {
 				}
 			}
 		}
-		news_event = { id = cwic_museum.137 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_137_sent } }
+			set_global_flag = cwic_museum_news_137_sent
+			news_event = { id = cwic_museum.137 days = 2 }
+		}
 	}
 }
 
@@ -2268,13 +2322,12 @@ news_event = {
 	id = cwic_museum.137
 	title = cwic_museum.137.t
 	desc = cwic_museum.137.d
-	picture = GFX_Japan_Anime_2
+	picture = GFX_news_event_cwic_m37_end_of_evangelion
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_eoe_1997 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -2290,7 +2343,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1995.11.18 }
-			country_event = cwic_museum.38
+			news_event = { id = cwic_museum.38 }
 		}
 		else = { country_event = { id = cwic_museum.1038 days = 1 } }
 	}
@@ -2313,11 +2366,11 @@ country_event = {
 #     https://en.wikipedia.org/wiki/Ghost_in_the_Shell_(1995_film). Supports only: Manga
 #     Entertainment as the British partner ("Japanese-British co-production"); used for the word
 #     "British".
-country_event = {
+news_event = {
 	id = cwic_museum.38
 	title = cwic_museum.38.t
 	desc = cwic_museum.38.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m38_ghost_in_the_shell_film
 	is_triggered_only = yes
 
 	immediate = {
@@ -2339,7 +2392,11 @@ country_event = {
 			idea = JAP_cyberpunk_soft_power
 			days = 365
 		}
-		news_event = { id = cwic_museum.138 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_138_sent } }
+			set_global_flag = cwic_museum_news_138_sent
+			news_event = { id = cwic_museum.138 days = 2 }
+		}
 	}
 }
 
@@ -2350,13 +2407,12 @@ news_event = {
 	id = cwic_museum.138
 	title = cwic_museum.138.t
 	desc = cwic_museum.138.d
-	picture = GFX_news_event_cwic_museum_film
+	picture = GFX_news_event_cwic_m38_ghost_in_the_shell_film
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_gits_1995 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -2372,7 +2428,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 2002.10.01 }
-			country_event = cwic_museum.39
+			news_event = { id = cwic_museum.39 }
 		}
 		else = { country_event = { id = cwic_museum.1039 days = 1 } }
 	}
@@ -2408,11 +2464,11 @@ country_event = {
 #     (contemporary).
 #     https://www.animenewsnetwork.com/news/2002-10-02/october-anime-premieres-day-one. Supports:
 #     listed as new on 1 October 2002 ("Airs Tuesdays on Animax").
-country_event = {
+news_event = {
 	id = cwic_museum.39
 	title = cwic_museum.39.t
 	desc = cwic_museum.39.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m39_gits_sac
 	is_triggered_only = yes
 
 	immediate = {
@@ -2437,7 +2493,11 @@ country_event = {
 			uses = 1
 			category = encryption_tech
 		}
-		news_event = { id = cwic_museum.139 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_139_sent } }
+			set_global_flag = cwic_museum_news_139_sent
+			news_event = { id = cwic_museum.139 days = 2 }
+		}
 	}
 }
 
@@ -2449,13 +2509,12 @@ news_event = {
 	id = cwic_museum.139
 	title = cwic_museum.139.t
 	desc = cwic_museum.139.d
-	picture = GFX_news_event_cwic_museum_film
+	picture = GFX_news_event_cwic_m39_gits_sac
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_gits_sac_2002 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -2475,7 +2534,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1996.06.22 }
-			country_event = cwic_museum.40
+			news_event = { id = cwic_museum.40 }
 		}
 		else = { country_event = { id = cwic_museum.1040 days = 1 } }
 	}
@@ -2522,11 +2581,11 @@ country_event = {
 #     release, 1996, page 1.
 #     https://discmaster.textfiles.com/file/32316/CDW0697.iso/Quake/NIVELES/QCSPEC34.ZIP/QKSPEC_1.HTM?html=true
 #     Supports: the language name Quake-C in 1996 use. Contemporary fan documentation.
-country_event = {
+news_event = {
 	id = cwic_museum.40
 	title = cwic_museum.40.t
 	desc = cwic_museum.40.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m40_quake
 	is_triggered_only = yes
 
 	option = {
@@ -2556,7 +2615,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1998.11.19 }
-			country_event = cwic_museum.41
+			news_event = { id = cwic_museum.41 }
 		}
 		else = { country_event = { id = cwic_museum.1041 days = 1 } }
 	}
@@ -2589,11 +2648,11 @@ country_event = {
 #     scripted scenes triggered in the world while the player keeps control; the opening tram ride
 #     to the Black Mesa laboratory; Gordon Freeman a physicist. Secondary (book based on
 #     interviews with Valve developers).
-country_event = {
+news_event = {
 	id = cwic_museum.41
 	title = cwic_museum.41.t
 	desc = cwic_museum.41.d
-	picture = GFX_report_event_physics_lab_01
+	picture = GFX_news_event_cwic_m41_half_life
 	is_triggered_only = yes
 
 	immediate = {
@@ -2637,7 +2696,11 @@ country_event = {
 				}
 			}
 		}
-		news_event = { id = cwic_museum.141 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_141_sent } }
+			set_global_flag = cwic_museum_news_141_sent
+			news_event = { id = cwic_museum.141 days = 2 }
+		}
 	}
 }
 
@@ -2653,13 +2716,12 @@ news_event = {
 	id = cwic_museum.141
 	title = cwic_museum.141.t
 	desc = cwic_museum.141.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m41_half_life
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_halflife_1998 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -2675,7 +2737,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.04.07 }
-			country_event = cwic_museum.42
+			news_event = { id = cwic_museum.42 }
 		}
 		else = { country_event = { id = cwic_museum.1042 days = 1 } }
 	}
@@ -2709,11 +2771,11 @@ country_event = {
 #     https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=19
 #     Supports: Team Fortress co-creators John Cook, Robin Walker and Ian Caughley came to Valve;
 #     Cook and Walker took full-time positions. Secondary.
-country_event = {
+news_event = {
 	id = cwic_museum.42
 	title = cwic_museum.42.t
 	desc = cwic_museum.42.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m42_team_fortress_classic
 	is_triggered_only = yes
 
 	option = {
@@ -2736,7 +2798,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.06.19 }
-			country_event = cwic_museum.43
+			news_event = { id = cwic_museum.43 }
 		}
 		else = { country_event = { id = cwic_museum.1043 days = 1 } }
 	}
@@ -2765,11 +2827,11 @@ country_event = {
 #     Gooseman (Minh Le) project leader, head modeler, head coder, resides Vancouver, Canada;
 #     Cliffe webmaster and PR, resides Virginia Tech, Virginia. (Page dated a year after the
 #     release.)
-country_event = {
+news_event = {
 	id = cwic_museum.43
 	title = cwic_museum.43.t
 	desc = cwic_museum.43.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m43_counter_strike_beta
 	is_triggered_only = yes
 
 	option = {
@@ -2804,7 +2866,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 2000.04.12 }
-			country_event = cwic_museum.44
+			news_event = { id = cwic_museum.44 }
 		}
 		else = { country_event = { id = cwic_museum.1044 days = 1 } }
 	}
@@ -2824,11 +2886,11 @@ country_event = {
 #   Counter-Strike site, team page, archived 10 May 2000.
 #     http://web.archive.org/web/20000510125159/http://counter-strike.net:80/team.html Supports:
 #     Minh Le resides Vancouver, Canada; Cliffe resides Virginia Tech, Virginia.
-country_event = {
+news_event = {
 	id = cwic_museum.44
 	title = cwic_museum.44.t
 	desc = cwic_museum.44.d
-	picture = GFX_report_event_generic_sign_treaty1
+	picture = GFX_news_event_cwic_m44_valve_counter_strike
 	is_triggered_only = yes
 
 	option = {
@@ -2851,7 +2913,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 2000.11.09 }
-			country_event = cwic_museum.45
+			news_event = { id = cwic_museum.45 }
 		}
 		else = { country_event = { id = cwic_museum.1045 days = 1 } }
 	}
@@ -2876,11 +2938,11 @@ country_event = {
 #   Counter-Strike site, team page, archived 10 May 2000.
 #     http://web.archive.org/web/20000510125159/http://counter-strike.net:80/team.html Supports:
 #     Le in Vancouver, Canada; Cliffe in Virginia.
-country_event = {
+news_event = {
 	id = cwic_museum.45
 	title = cwic_museum.45.t
 	desc = cwic_museum.45.d
-	picture = GFX_report_event_generic_factory
+	picture = GFX_news_event_cwic_m45_counter_strike_retail
 	is_triggered_only = yes
 
 	immediate = {
@@ -2900,7 +2962,11 @@ country_event = {
 		if = {
 			limit = { NOT = { has_global_flag = cwic_museum_cs10_news_sent } }
 			set_global_flag = cwic_museum_cs10_news_sent
-			news_event = { id = cwic_museum.145 days = 2 }
+			if = {
+				limit = { NOT = { has_global_flag = cwic_museum_news_145_sent } }
+				set_global_flag = cwic_museum_news_145_sent
+				news_event = { id = cwic_museum.145 days = 2 }
+			}
 		}
 	}
 }
@@ -2918,13 +2984,12 @@ news_event = {
 	id = cwic_museum.145
 	title = cwic_museum.145.t
 	desc = cwic_museum.145.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m45_counter_strike_retail
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_cs10_2000 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -2940,7 +3005,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 2001.01.12 }
-			country_event = cwic_museum.46
+			news_event = { id = cwic_museum.46 }
 		}
 		else = { country_event = { id = cwic_museum.1046 days = 1 } }
 	}
@@ -2970,11 +3035,11 @@ country_event = {
 #     Supports: the game 'started as an amateur product'; a British team was only added for the
 #     Allies in 2003, so Beta 1's Allies carried American weapons. (Later source, used for
 #     background only.)
-country_event = {
+news_event = {
 	id = cwic_museum.46
 	title = cwic_museum.46.t
 	desc = cwic_museum.46.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m46_day_of_defeat_beta
 	is_triggered_only = yes
 
 	option = {
@@ -2992,7 +3057,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 2003.04.04 }
-			country_event = cwic_museum.47
+			news_event = { id = cwic_museum.47 }
 		}
 		else = { country_event = { id = cwic_museum.1047 days = 1 } }
 	}
@@ -3014,11 +3079,11 @@ country_event = {
 #     (https://store.steampowered.com/oldnews/17). Supports: date of public announcement 4 April
 #     2003; 'Valve enters into a partnership that grants Activision exclusive worldwide publishing
 #     rights to Day of Defeat and other upcoming games' (quoted there from GameSpot).
-country_event = {
+news_event = {
 	id = cwic_museum.47
 	title = cwic_museum.47.t
 	desc = cwic_museum.47.d
-	picture = GFX_report_event_generic_sign_treaty1
+	picture = GFX_news_event_cwic_m47_day_of_defeat_activision
 	is_triggered_only = yes
 
 	option = {
@@ -3041,7 +3106,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 2003.05.08 }
-			country_event = cwic_museum.48
+			news_event = { id = cwic_museum.48 }
 		}
 		else = { country_event = { id = cwic_museum.1048 days = 1 } }
 	}
@@ -3066,11 +3131,11 @@ country_event = {
 #     Supports: Activision as publisher; 'Sierra published Counter-Strike as a standalone title in
 #     2000'.
 #   See cwic_museum.46.d for Beta 1 in January 2001.
-country_event = {
+news_event = {
 	id = cwic_museum.48
 	title = cwic_museum.48.t
 	desc = cwic_museum.48.d
-	picture = GFX_report_event_generic_factory
+	picture = GFX_news_event_cwic_m48_day_of_defeat_retail
 	is_triggered_only = yes
 
 	option = {
@@ -3095,7 +3160,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1984.01.24 }
-			country_event = cwic_museum.50
+			news_event = { id = cwic_museum.50 }
 		}
 		else = {
 			country_event = { id = cwic_museum.1050 days = 1 }
@@ -3134,11 +3199,11 @@ country_event = {
 #     https://www.history.com/this-day-in-history/january-22/apple-1984-commercial-airs-during-super-bowl-xviii
 #     Supports: the advertisement aired on 22 January 1984 during Super Bowl XVIII; its closing
 #     text "On January 24th, Apple Computer will introduce Macintosh."
-country_event = {
+news_event = {
 	id = cwic_museum.50
 	title = cwic_museum.50.t
 	desc = cwic_museum.50.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m50_macintosh
 	is_triggered_only = yes
 
 	immediate = {
@@ -3158,9 +3223,10 @@ country_event = {
 			uses = 1
 			category = electronics
 		}
-		news_event = {
-			id = cwic_museum.150
-			days = 2
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_150_sent } }
+			set_global_flag = cwic_museum_news_150_sent
+			news_event = { id = cwic_museum.150 days = 2 }
 		}
 	}
 }
@@ -3191,13 +3257,12 @@ news_event = {
 	id = cwic_museum.150
 	title = cwic_museum.150.t
 	desc = cwic_museum.150.d
-	picture = GFX_news_event_cwic_museum_technology
+	picture = GFX_news_event_cwic_m50_macintosh
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_macintosh_1984 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	immediate = {
@@ -3227,7 +3292,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1993.07.29 }
-			country_event = cwic_museum.51
+			news_event = { id = cwic_museum.51 }
 		}
 		else = {
 			country_event = { id = cwic_museum.1051 days = 1 }
@@ -3280,11 +3345,11 @@ country_event = {
 #     Macintosh Quadra 700" (secondary). https://carleton.ca/scs/vintage-computing/item/vin54/
 #     Supports: the Quadra 700, launched in 1991, was Apple's first computer with the Motorola
 #     68040.
-country_event = {
+news_event = {
 	id = cwic_museum.51
 	title = cwic_museum.51.t
 	desc = cwic_museum.51.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m51_quadra_840av
 	is_triggered_only = yes
 
 	immediate = {
@@ -3304,9 +3369,10 @@ country_event = {
 			uses = 1
 			category = electronics
 		}
-		news_event = {
-			id = cwic_museum.151
-			days = 2
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_151_sent } }
+			set_global_flag = cwic_museum_news_151_sent
+			news_event = { id = cwic_museum.151 days = 2 }
 		}
 	}
 }
@@ -3335,13 +3401,12 @@ news_event = {
 	id = cwic_museum.151
 	title = cwic_museum.151.t
 	desc = cwic_museum.151.d
-	picture = GFX_news_event_cwic_museum_technology
+	picture = GFX_news_event_cwic_m51_quadra_840av
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_quadra_1993 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	immediate = {
@@ -3408,11 +3473,11 @@ news_event = {
 #     Supports: the launch called likely the biggest product launch in the personal computer
 #     industry's history (paraphrased, not quoted); Windows 95 replaces Microsoft's DOS and
 #     Windows.
-country_event = {
+news_event = {
 	id = cwic_museum.52
 	title = cwic_museum.52.t
 	desc = cwic_museum.52.d
-	picture = GFX_report_event_windows_95
+	picture = GFX_news_event_windows_95
 	is_triggered_only = yes
 
 	immediate = {
@@ -3452,9 +3517,10 @@ country_event = {
 				instant_build = yes
 			}
 		}
-		news_event = {
-			id = cwic_museum.152
-			days = 2
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_152_sent } }
+			set_global_flag = cwic_museum_news_152_sent
+			news_event = { id = cwic_museum.152 days = 2 }
 		}
 	}
 }
@@ -3469,7 +3535,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1995.08.24 }
-			country_event = cwic_museum.52
+			news_event = { id = cwic_museum.52 }
 		}
 		else = {
 			country_event = { id = cwic_museum.1052 days = 1 }
@@ -3510,7 +3576,6 @@ news_event = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_windows_95_1995 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	immediate = {
@@ -3540,7 +3605,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1998.06.25 }
-			country_event = cwic_museum.53
+			news_event = { id = cwic_museum.53 }
 		}
 		else = {
 			country_event = { id = cwic_museum.1053 days = 1 }
@@ -3582,11 +3647,11 @@ country_event = {
 #     Jackson's December 1997 preliminary injunction that barred Microsoft from requiring PC
 #     makers using Windows 95 to include Internet Explorer; the antitrust case scheduled to begin
 #     in September.
-country_event = {
+news_event = {
 	id = cwic_museum.53
 	title = cwic_museum.53.t
 	desc = cwic_museum.53.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m53_windows_98
 	is_triggered_only = yes
 
 	immediate = {
@@ -3606,9 +3671,10 @@ country_event = {
 			uses = 1
 			category = electronics
 		}
-		news_event = {
-			id = cwic_museum.153
-			days = 2
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_153_sent } }
+			set_global_flag = cwic_museum_news_153_sent
+			news_event = { id = cwic_museum.153 days = 2 }
 		}
 	}
 }
@@ -3639,13 +3705,12 @@ news_event = {
 	id = cwic_museum.153
 	title = cwic_museum.153.t
 	desc = cwic_museum.153.d
-	picture = GFX_news_event_cwic_museum_technology
+	picture = GFX_news_event_cwic_m53_windows_98
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_windows_98_1998 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	immediate = {
@@ -3677,7 +3742,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1985.07.23 }
-			country_event = cwic_museum.60
+			news_event = { id = cwic_museum.60 }
 		}
 		else = { country_event = { id = cwic_museum.1060 days = 1 } }
 	}
@@ -3713,11 +3778,11 @@ country_event = {
 #     https://archive.org/stream/amiga-world-premiere-1985/Amiga_World_Vol_01_01_1985_Premiere_djvu.txt
 #     Supports (cross-check): Motorola 68000; "up to 4,096 colors"; four independently
 #     programmable hardware sound channels and two stereo jacks.
-country_event = {
+news_event = {
 	id = cwic_museum.60
 	title = cwic_museum.60.t
 	desc = cwic_museum.60.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m60_amiga_1000
 	is_triggered_only = yes
 
 	immediate = {
@@ -3735,7 +3800,11 @@ country_event = {
 			uses = 1
 			category = consumer_electronics_tech
 		}
-		news_event = { id = cwic_museum.160 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_160_sent } }
+			set_global_flag = cwic_museum_news_160_sent
+			news_event = { id = cwic_museum.160 days = 2 }
+		}
 	}
 }
 
@@ -3758,13 +3827,12 @@ news_event = {
 	id = cwic_museum.160
 	title = cwic_museum.160.t
 	desc = cwic_museum.160.d
-	picture = GFX_news_event_cwic_museum_technology
+	picture = GFX_news_event_cwic_m60_amiga_1000
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_amiga_1985 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -3780,7 +3848,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1986.04.07 }
-			country_event = cwic_museum.61
+			news_event = { id = cwic_museum.61 }
 		}
 		else = { country_event = { id = cwic_museum.1061 days = 1 } }
 	}
@@ -3808,11 +3876,11 @@ country_event = {
 #     http://www.crashonline.org.uk/28/editrl.htm Supports: the deal announced a few hours before
 #     the issue went to press; 5 million pounds for the worldwide rights to sell and manufacture
 #     all existing and future Sinclair computer products.
-country_event = {
+news_event = {
 	id = cwic_museum.61
 	title = cwic_museum.61.t
 	desc = cwic_museum.61.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m61_amstrad_sinclair
 	is_triggered_only = yes
 
 	immediate = {
@@ -3830,7 +3898,11 @@ country_event = {
 			uses = 1
 			category = consumer_electronics_tech
 		}
-		news_event = { id = cwic_museum.161 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_161_sent } }
+			set_global_flag = cwic_museum_news_161_sent
+			news_event = { id = cwic_museum.161 days = 2 }
+		}
 	}
 }
 
@@ -3850,13 +3922,12 @@ news_event = {
 	id = cwic_museum.161
 	title = cwic_museum.161.t
 	desc = cwic_museum.161.d
-	picture = GFX_news_event_cwic_museum_technology
+	picture = GFX_news_event_cwic_m61_amstrad_sinclair
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_amstrad_sinclair_1986 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -3872,7 +3943,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1985.09.13 }
-			country_event = cwic_museum.62
+			news_event = { id = cwic_museum.62 }
 		}
 		else = { country_event = { id = cwic_museum.1062 days = 1 } }
 	}
@@ -3905,11 +3976,11 @@ country_event = {
 #     Supports: Miyamoto appointed Koji Kondo to the sound of Super Mario Bros.
 #   Same series, Vol. 1. https://iwataasks.nintendo.com/interviews/wii/mario25th/0/0. Supports:
 #     release on 13 September 1985 for the Family Computer (second confirmation of the day).
-country_event = {
+news_event = {
 	id = cwic_museum.62
 	title = cwic_museum.62.t
 	desc = cwic_museum.62.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m62_super_mario_bros
 	is_triggered_only = yes
 
 	immediate = {
@@ -3927,7 +3998,11 @@ country_event = {
 			uses = 1
 			category = software_tech
 		}
-		news_event = { id = cwic_museum.162 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_162_sent } }
+			set_global_flag = cwic_museum_news_162_sent
+			news_event = { id = cwic_museum.162 days = 2 }
+		}
 	}
 }
 
@@ -3953,13 +4028,12 @@ news_event = {
 	id = cwic_museum.162
 	title = cwic_museum.162.t
 	desc = cwic_museum.162.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m62_super_mario_bros
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_super_mario_1985 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -3975,7 +4049,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1989.04.21 }
-			country_event = cwic_museum.63
+			news_event = { id = cwic_museum.63 }
 		}
 		else = { country_event = { id = cwic_museum.1063 days = 1 } }
 	}
@@ -4011,11 +4085,11 @@ country_event = {
 #     https://www.nintendo.com/en-gb/Iwata-Asks/Iwata-Asks-Nintendo-3DS/Vol-1-And-That-s-How-the-Nintendo-3DS-Was-Made/2-Shigeru-Miyamoto-Talks-Virtual-Boy/2-Shigeru-Miyamoto-Talks-Virtual-Boy-229419.html.
 #     Supports: Gunpei Yokoi played a central role in developing the Game & Watch and the Game
 #     Boy.
-country_event = {
+news_event = {
 	id = cwic_museum.63
 	title = cwic_museum.63.t
 	desc = cwic_museum.63.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m63_game_boy
 	is_triggered_only = yes
 
 	immediate = {
@@ -4033,7 +4107,11 @@ country_event = {
 			uses = 1
 			category = consumer_electronics_tech
 		}
-		news_event = { id = cwic_museum.163 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_163_sent } }
+			set_global_flag = cwic_museum_news_163_sent
+			news_event = { id = cwic_museum.163 days = 2 }
+		}
 	}
 }
 
@@ -4055,13 +4133,12 @@ news_event = {
 	id = cwic_museum.163
 	title = cwic_museum.163.t
 	desc = cwic_museum.163.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m63_game_boy
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_game_boy_1989 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -4077,7 +4154,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1991.08.25 }
-			country_event = cwic_museum.64
+			news_event = { id = cwic_museum.64 }
 		}
 		else = { country_event = { id = cwic_museum.1064 days = 1 } }
 	}
@@ -4112,11 +4189,11 @@ country_event = {
 #     shell.
 #   GCC, "GCC Releases". https://gcc.gnu.org/releases.html. Supports: GCC 1.40 released 1 June
 #     1991.
-country_event = {
+news_event = {
 	id = cwic_museum.64
 	title = cwic_museum.64.t
 	desc = cwic_museum.64.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m64_torvalds_1991
 	is_triggered_only = yes
 
 	immediate = {
@@ -4134,7 +4211,11 @@ country_event = {
 			uses = 1
 			category = software_tech
 		}
-		news_event = { id = cwic_museum.164 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_164_sent } }
+			set_global_flag = cwic_museum_news_164_sent
+			news_event = { id = cwic_museum.164 days = 2 }
+		}
 	}
 }
 
@@ -4157,13 +4238,12 @@ news_event = {
 	id = cwic_museum.164
 	title = cwic_museum.164.t
 	desc = cwic_museum.164.d
-	picture = GFX_news_event_cwic_museum_technology
+	picture = GFX_news_event_cwic_m64_torvalds_1991
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_torvalds_1991 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -4179,7 +4259,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1995.07.14 }
-			country_event = cwic_museum.65
+			news_event = { id = cwic_museum.65 }
 		}
 		else = { country_event = { id = cwic_museum.1065 days = 1 } }
 	}
@@ -4206,11 +4286,11 @@ country_event = {
 #   Fraunhofer IIS, "The mp3 History: Development", mp3-history.com.
 #     https://www.mp3-history.com/en/development.html. Supports: technology incorporated into ISO
 #     MPEG standardisation in 1992; name chosen in an internal poll in 1995.
-country_event = {
+news_event = {
 	id = cwic_museum.65
 	title = cwic_museum.65.t
 	desc = cwic_museum.65.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m65_mp3_1995
 	is_triggered_only = yes
 
 	immediate = {
@@ -4228,7 +4308,11 @@ country_event = {
 			uses = 1
 			category = software_tech
 		}
-		news_event = { id = cwic_museum.165 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_165_sent } }
+			set_global_flag = cwic_museum_news_165_sent
+			news_event = { id = cwic_museum.165 days = 2 }
+		}
 	}
 }
 
@@ -4245,13 +4329,12 @@ news_event = {
 	id = cwic_museum.165
 	title = cwic_museum.165.t
 	desc = cwic_museum.165.d
-	picture = GFX_news_event_cwic_museum_music
+	picture = GFX_news_event_cwic_m65_mp3_1995
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_mp3_1995 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -4267,7 +4350,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1984.11.19 }
-			country_event = cwic_museum.66
+			news_event = { id = cwic_museum.66 }
 		}
 		else = { country_event = { id = cwic_museum.1066 days = 1 } }
 	}
@@ -4304,11 +4387,11 @@ country_event = {
 #   heise online, "40 years ago: the Btx hack celebrates a happy birthday", November 2024.
 #     https://heise.de/-10040281. Supports: identifier and password of the Hamburger Sparkasse;
 #     9.97 marks per call; CCC press release of 19 November 1984.
-country_event = {
+news_event = {
 	id = cwic_museum.66
 	title = cwic_museum.66.t
 	desc = cwic_museum.66.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m66_btx_hack
 	is_triggered_only = yes
 
 	immediate = {
@@ -4326,7 +4409,11 @@ country_event = {
 			uses = 1
 			category = encryption_tech
 		}
-		news_event = { id = cwic_museum.166 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_166_sent } }
+			set_global_flag = cwic_museum_news_166_sent
+			news_event = { id = cwic_museum.166 days = 2 }
+		}
 	}
 }
 
@@ -4349,13 +4436,12 @@ news_event = {
 	id = cwic_museum.166
 	title = cwic_museum.166.t
 	desc = cwic_museum.166.d
-	picture = GFX_news_event_cwic_museum_technology
+	picture = GFX_news_event_cwic_m66_btx_hack
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_btx_hack_1984 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -4371,7 +4457,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1991.11.30 }
-			country_event = cwic_museum.67
+			news_event = { id = cwic_museum.67 }
 		}
 		else = { country_event = { id = cwic_museum.1067 days = 1 } }
 	}
@@ -4407,11 +4493,11 @@ country_event = {
 #     into his own experiment and into another world; the music by Jean-Francois Freitas as the
 #     only part not made by Chahi; Delphine Software as a spinoff of Delphine Records with Paris
 #     offices. Secondary (researched blog history); the Paris location and the plot rest on it.
-country_event = {
+news_event = {
 	id = cwic_museum.67
 	title = cwic_museum.67.t
 	desc = cwic_museum.67.d
-	picture = GFX_report_event_generic_read_write
+	picture = GFX_news_event_cwic_m67_another_world
 	is_triggered_only = yes
 
 	immediate = {
@@ -4429,7 +4515,11 @@ country_event = {
 			uses = 1
 			category = software_tech
 		}
-		news_event = { id = cwic_museum.167 days = 2 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_167_sent } }
+			set_global_flag = cwic_museum_news_167_sent
+			news_event = { id = cwic_museum.167 days = 2 }
+		}
 	}
 }
 
@@ -4453,13 +4543,12 @@ news_event = {
 	id = cwic_museum.167
 	title = cwic_museum.167.t
 	desc = cwic_museum.167.d
-	picture = GFX_news_event_cwic_museum_games
+	picture = GFX_news_event_cwic_m67_another_world
 	major = yes
 	show_major = {
 		CWIC_news_world = yes
 		NOT = { has_country_flag = cwic_museum_seen_another_world_1991 }
 	}
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -4479,7 +4568,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1998.04.01 }
-			country_event = cwic_museum.70
+			news_event = { id = cwic_museum.70 }
 		}
 		else = { country_event = { id = cwic_museum.1070 days = 1 } }
 	}
@@ -4504,11 +4593,11 @@ country_event = {
 #   Matrox, "Matrox: Our Story", company web page (undated, read November 2026).
 #     https://video.matrox.com/en/about/matrox-our-story. Supports: Matrox co-founded by Lorne
 #     Trottier in 1976.
-country_event = {
+news_event = {
 	id = cwic_museum.70
 	title = cwic_museum.70.t
 	desc = cwic_museum.70.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m70_matrox_g200
 	is_triggered_only = yes
 
 	immediate = {
@@ -4537,7 +4626,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1999.03.16 }
-			country_event = cwic_museum.71
+			news_event = { id = cwic_museum.71 }
 		}
 		else = { country_event = { id = cwic_museum.1071 days = 1 } }
 	}
@@ -4567,11 +4656,11 @@ country_event = {
 #   Matrox Graphics Inc., Millennium G200 product data sheet, GE-4895-D rev. 1, 17 August 1998.
 #     https://vgamuseum.info/images/doc/matrox/millg200_us.pdf. Supports: Matrox Graphics Inc. at
 #     1025 St-Regis Blvd., Dorval, Quebec (seven months before the event).
-country_event = {
+news_event = {
 	id = cwic_museum.71
 	title = cwic_museum.71.t
 	desc = cwic_museum.71.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m71_matrox_g400
 	is_triggered_only = yes
 
 	immediate = {
@@ -4600,7 +4689,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1993.11.29 }
-			country_event = cwic_museum.72
+			news_event = { id = cwic_museum.72 }
 		}
 		else = { country_event = { id = cwic_museum.1072 days = 1 } }
 	}
@@ -4647,11 +4736,11 @@ country_event = {
 #     https://www.electronicdesign.com/technologies/embedded/article/21149094/jon-peddie-research-ati-3d-rage-one-of-the-first-free-d-chips.
 #     Supports: ATI's Mach-series chips as graphics accelerators (the Mach64 called 'a 2D GUI, or
 #     Windows accelerator'); used for the plain statement of the accelerators' job. Secondary.
-country_event = {
+news_event = {
 	id = cwic_museum.72
 	title = cwic_museum.72.t
 	desc = cwic_museum.72.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m72_ati_tsx
 	is_triggered_only = yes
 
 	immediate = {
@@ -4680,7 +4769,7 @@ country_event = {
 	immediate = {
 		if = {
 			limit = { date > 1998.08.27 }
-			country_event = cwic_museum.73
+			news_event = { id = cwic_museum.73 }
 		}
 		else = { country_event = { id = cwic_museum.1073 days = 1 } }
 	}
@@ -4704,11 +4793,11 @@ country_event = {
 #     dated 14 January 2005, Item 1.
 #     https://sec.gov/Archives/edgar/data/1065331/000119439605000004/ati_ex1.htm. Supports: ATI
 #     incorporated under the Business Corporations Act (Ontario) ("the Ontario company").
-country_event = {
+news_event = {
 	id = cwic_museum.73
 	title = cwic_museum.73.t
 	desc = cwic_museum.73.d
-	picture = GFX_report_event_generic_research_lab
+	picture = GFX_news_event_cwic_m73_ati_rage128
 	is_triggered_only = yes
 
 	immediate = {
@@ -4725,6 +4814,87 @@ country_event = {
 			bonus = 0.5
 			uses = 1
 			category = hardware_tech
+		}
+	}
+}
+
+###############################################################################
+# I. JAPAN ONLY: CLOCK TOWER (80)
+###############################################################################
+
+# Hidden: holds Clock Tower for 14 September 1995.
+country_event = {
+	id = cwic_museum.1080
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { date > 1995.09.14 }
+			news_event = { id = cwic_museum.80 }
+		}
+		else = { country_event = { id = cwic_museum.1080 days = 1 } }
+	}
+}
+
+# 14 September 1995: Human releases Clock Tower for the Super Famicom (JAP only; no world report)
+# Sources:
+#   Famitsu.com game database, "Clock Tower [SFC]" (title page), Kadokawa Game Linkage, read
+#     2026-12-01. https://www.famitsu.com/games/t/15473/ . Supports: platform SFC; release date 14
+#     September 1995 (page: "1995nen 9gatsu 14nichi"); price 11,400 yen plus tax (page: "11,400 en
+#     + zei"); publisher Human; genre adventure.
+#   Kawachi, "Clock Tower 30th anniversary ... [What day is it today?]", Famitsu.com, 14
+#     September 2025 (re-edit of a post of 14 September 2024).
+#     https://www.famitsu.com/article/202509/51962 . Supports: 14 September 1995 as the Super
+#     Famicom release day; the player controls Jennifer, a 14-year-old girl, fleeing a killer; the
+#     killer swings a giant pair of scissors; Jennifer is a powerless girl with no means of
+#     fighting.
+#   Kuroda Mizuki, "[Impress e-sports club, women's retro game team] Kuroda Mizuki takes on the
+#     Super Famicom adventure Clock Tower", PC Watch (Impress), 11 September 2021.
+#     https://pc.watch.impress.co.jp/docs/column/retro-game-joshi/1350028.html . Supports:
+#     published by Human; the main characters grew up in an orphanage and are taken in at a large
+#     mansion in northern Europe; the player controls Jennifer, escapes a killer and supernatural
+#     phenomena and tries to get out of the mansion; point-and-click cursor control; endings vary
+#     by conditions (the column counts nine).
+#   Nishikawa Seiichi, "What was the scariest game on the Super Famicom? My answer is Clock
+#     Tower", ASCII.jp, 20 February 2026. https://ascii.jp/elem/000/004/374/4374594/ . Supports:
+#     the player clicks objects on screen with a cursor to examine them or to move the character;
+#     the heroine is an ordinary girl who cannot fight and can only flee.
+#   Funatsu Minoru, "Project Scissors, with the genes of Clock Tower, reveals a little of
+#     itself", GAME Watch (Impress), 10 November 2014, photo caption.
+#     https://game.watch.impress.co.jp/docs/news/20141110_675225.html . Supports: Hifumi Kono
+#     planned and directed (kikaku, direction) Clock Tower at Human.
+#   Chris Priestman, "Hifumi Kono Is Making The J-Horror Game He Always Wanted To With Project
+#     Scissors", Siliconera, 22 October 2014.
+#     https://www.siliconera.com/hifumi-kono-making-j-horror-game-always-wanted-project-scissors/
+#     . Supports, in Kono's own words: the original used a point-and-click interface ('We decided
+#     to go with a point-and-click interface like the original'); its central concept was running
+#     and hiding.
+#   Japanese Wikipedia, "Kurokku Tawa" (the 1995 game), read 2026-12-01.
+#     https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AD%E3%83%83%E3%82%AF%E3%82%BF%E3%83%AF%E3%83%BC
+#     . SECONDARY, used only as a cross-check: release date 14 September 1995; Human as developer
+#     and publisher; Kono as director; Jennifer directed indirectly through click points.
+news_event = {
+	id = cwic_museum.80
+	title = cwic_museum.80.t
+	desc = cwic_museum.80.d
+	picture = GFX_news_event_cwic_m80_clock_tower
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_museum_seen_clock_tower_1995
+		}
+	}
+
+	option = {
+		name = cwic_museum.80.a
+		add_political_power = 10
+		add_tech_bonus = {
+			name = cwic_museum_clock_tower_1995_bonus
+			bonus = 0.5
+			uses = 1
+			category = software_tech
 		}
 	}
 }

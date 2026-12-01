@@ -8,13 +8,13 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 214. Source entries: 494. Prose notes: 60. Marked as invention: 2.
+Events with a sources comment: 215. Source entries: 501. Prose notes: 60. Marked as invention: 2.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 80.
+Events with a sources comment: 81.
 
 - Advanced Micro Devices, Inc., Annual Report on Form 10-K405 for fiscal 1999, filed with the US Securities and Exchange Commission 21 March 2000, Items 1 and 2. https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-001494.txt
   - cited by: cwic_museum.6
@@ -84,6 +84,8 @@ Events with a sources comment: 80.
   - cited by: cwic_museum.67
 - Charles Apple, "Game changer: PlayStation turns 25", The Spokesman-Review, 9 September 2020 (secondary). https://www.spokesman.com/stories/2020/sep/09/game-changer-playstation-turns-25/
   - cited by: cwic_museum.32
+- Chris Priestman, "Hifumi Kono Is Making The J-Horror Game He Always Wanted To With Project Scissors", Siliconera, 22 October 2014. https://www.siliconera.com/hifumi-kono-making-j-horror-game-always-wanted-project-scissors/ . Supports, in Kono's own words: the original used a point-and-click interface ('We decided to go with a point-and-click interface like the original'); its central concept was running and hiding
+  - cited by: cwic_museum.80
 - Chris Taylor (manual author), Fallout Vault Dweller's Survival Guide (Interplay, 1997; Internet Archive item fallout-1-game-manual, a reissue copy with a Bethesda copyright line on the last page), credits pages A-4 and A-5 and opening pages. https://archive.org/details/fallout-1-game-manual
   - cited by: cwic_museum.13
 - Christopher V. Sherman, "Movers and Breakers", Next Generation issue 11, November 1995 (contemporary trade press). https://archive.org/download/nextgen-issue-011/Next_Generation_Issue_011_November_1995_djvu.txt
@@ -156,6 +158,8 @@ Events with a sources comment: 80.
   - cited by: cwic_museum.36, cwic_museum.37
 - Evangelion official site, home-video page. https://www.evangelion.jp/ng.html
   - cited by: cwic_museum.36
+- Famitsu.com game database, "Clock Tower [SFC]" (title page), Kadokawa Game Linkage, read 2026-12-01. https://www.famitsu.com/games/t/15473/
+  - cited by: cwic_museum.80
 - Famitsu, "Kyo wa nan no hi" feature, February 2025. https://www.famitsu.com/article/202502/32633
   - cited by: cwic_museum.30
 - Famitsu, release schedule, Game Boy, April 1989. https://www.famitsu.com/schedule/gb/198904
@@ -178,6 +182,8 @@ Events with a sources comment: 80.
   - cited by: cwic_museum.65
 - Fraunhofer IIS, "The mp3 History: Timeline", mp3-history.com. https://www.mp3-history.com/en/timeline.html
   - cited by: cwic_museum.65
+- Funatsu Minoru, "Project Scissors, with the genes of Clock Tower, reveals a little of itself", GAME Watch (Impress), 10 November 2014, photo caption. https://game.watch.impress.co.jp/docs/news/20141110_675225.html
+  - cited by: cwic_museum.80
 - Game*Spark, "Game 19XX-20XX" 1988 retrospective, 30 April 2019 (secondary). https://www.gamespark.jp/article/2019/04/30/89321.html
   - cited by: cwic_museum.30
 - GAME Watch (Impress), 21 April 2024. https://game.watch.impress.co.jp/docs/kikaku/1585845.html
@@ -286,6 +292,8 @@ Events with a sources comment: 80.
   - cited by: cwic_museum.71
 - iXBT.com (Moscow hardware review site), preview article on the Matrox G200 (Russian), dated 26 May 1998, introduction and feature list. http://www.ixbt.com/video/matroxg200.html
   - cited by: cwic_museum.70
+- Japanese Wikipedia, "Kurokku Tawa" (the 1995 game), read 2026-12-01. https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AD%E3%83%83%E3%82%AF%E3%82%BF%E3%83%AF%E3%83%BC . SECONDARY, used only as a cross-check: release date 14 September 1995; Human as developer and publisher; Kono as director; Jennifer directed indirectly through click points
+  - cited by: cwic_museum.80
 - Jeff Koke, "Myst", Pyramid no. 8, 1 August 1994. http://www.sjgames.com/pyramid/sample.html?id=801
   - cited by: cwic_museum.117
 - Jeff Koke, "Myst" (review), Pyramid no. 8 (Steve Jackson Games), 1 August 1994. http://www.sjgames.com/pyramid/sample.html?id=801
@@ -322,6 +330,8 @@ Events with a sources comment: 80.
   - cited by: cwic_museum.72
 - Jonathan Mays, "October Anime Premieres: Day One", Anime News Network, 2 October 2002 (contemporary). https://www.animenewsnetwork.com/news/2002-10-02/october-anime-premieres-day-one
   - cited by: cwic_museum.39
+- Kawachi, "Clock Tower 30th anniversary ... [What day is it today?]", Famitsu.com, 14 September 2025 (re-edit of a post of 14 September 2024). https://www.famitsu.com/article/202509/51962
+  - cited by: cwic_museum.80
 - Kazuya Tsurumaki, official works list, khara.co.jp. https://www.khara.co.jp/kazuyatsurumaki/works/
   - cited by: cwic_museum.36
 - Kodansha Blue Backs, gendai.media, 21 April 2019. https://gendai.media/articles/-/64000
@@ -330,6 +340,8 @@ Events with a sources comment: 80.
   - cited by: cwic_museum.51
 - Konami Digital Entertainment, Silent Hill product page (Europe) (maker's own page). https://www.konami.com/games/eu/en/products/silenthill/
   - cited by: cwic_museum.34
+- Kuroda Mizuki, "[Impress e-sports club, women's retro game team] Kuroda Mizuki takes on the Super Famicom adventure Clock Tower", PC Watch (Impress), 11 September 2021. https://pc.watch.impress.co.jp/docs/column/retro-game-joshi/1350028.html
+  - cited by: cwic_museum.80
 - Kurt Kalata, "The History of Dragon Quest", Gamasutra / Game Developer, 4 February 2008 (secondary). https://www.gamedeveloper.com/game-platforms/the-history-of-dragon-quest
   - cited by: cwic_museum.30
 - Library of Congress, "Take a Fast Car to the 2025 National Recording Registry", Library of Congress Blog, April 2025. https://blogs.loc.gov/loc/2025/04/take-a-fast-car-to-the-2025-national-recording-registry/
@@ -402,6 +414,8 @@ Events with a sources comment: 80.
   - cited by: cwic_museum.62
 - Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, parts 1 and 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0 and https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
   - cited by: cwic_museum.162
+- Nishikawa Seiichi, "What was the scariest game on the Super Famicom? My answer is Clock Tower", ASCII.jp, 20 February 2026. https://ascii.jp/elem/000/004/374/4374594/
+  - cited by: cwic_museum.80
 - NVIDIA, "Corporate Timeline". https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/
   - cited by: cwic_museum.5
 - NVIDIA Corporation, Annual Report on Form 10-K405 for the fiscal year ended 30 January 2000, filed with the US Securities and Exchange Commission 13 March 2000. https://www.sec.gov/Archives/edgar/data/1045810/000101287000001346/0001012870-00-001346.txt
@@ -668,13 +682,13 @@ Events with a sources comment: 8.
   - cited by: cwic_mkultra.780, cwic_mkultra.790, cwic_mkultra.800, cwic_mkultra.810
 - Defense Intelligence Agency, "Controlled Offensive Behavior - USSR", ST-CS-01-169-72, July 1972 (prepared by the Army Office of the Surgeon General, Medical Intelligence Office; author Capt. John D. LaMothe); "Soviet and Czechoslovakian Parapsychology Research", DST-1810S-387-75, September 1975 (Louis F. Maire III and Maj. J. D. LaMothe); "Paraphysics R&D - Warsaw Pact", DST-1810S-202-78, March 1978 (Air Force Systems Command, Foreign Technology Division). Title pages read in the copies already downloaded for this project (Black Vault copies of CIA-RDP96-00788R001300020001-6 and CIA-RDP96-00787R000500420001-2, and the 1978 study). Supports the three titles and dates; the 1972 study: the USSR's "annual budget estimated in 1967 at over 12 million rubles" for parapsychology; the 1975 study: "Funds for research (reported at 20 million rubles in 1973) are believed to be primarily from military sources". (The 1978 study says the level of funding "is unknown at this time".)
   - cited by: cwic_mkultra.780
-- Executive Order 11905, "United States Foreign Intelligence Activities", 18 February 1976, as printed by the American Presidency Project. https://www.presidency.ucsb.edu/documents/executive-order-11905-united-states-foreign-intelligence-activities 
+- Executive Order 11905, "United States Foreign Intelligence Activities", 18 February 1976, as printed by the American Presidency Project. https://www.presidency.ucsb.edu/documents/executive-order-11905-united-states-foreign-intelligence-activities
   - cited by: cwic_mkultra.770
 - "Family Jewels", p. 00213: routing slip, Ben Evans to Mr. Colby, 8 May 1973 (scan read at https://nsarchive2.gwu.edu/NSAEBB/NSAEBB222/top04.pdf). Verbatim: "Carl Duckett brought this up and said he is very uncomfortable with what Sid Gottlieb is reporting and thinks the Director would be ill-advised to say he is acquainted with this program."
   - cited by: cwic_mkultra.760
-- Federation of American Scientists, Intelligence Resource Program, "STAR GATE [Controlled Remote Viewing]", maintained by Steven Aftergood, updated 29 December 2005. https://irp.fas.org/program/collect/stargate.htm 
+- Federation of American Scientists, Intelligence Resource Program, "STAR GATE [Controlled Remote Viewing]", maintained by Steven Aftergood, updated 29 December 2005. https://irp.fas.org/program/collect/stargate.htm
   - cited by: cwic_mkultra.780
-- Federation of American Scientists, "STAR GATE [Controlled Remote Viewing]", https://irp.fas.org/program/collect/stargate.htm 
+- Federation of American Scientists, "STAR GATE [Controlled Remote Viewing]", https://irp.fas.org/program/collect/stargate.htm
   - cited by: cwic_mkultra.800
 - Federation of American Scientists, "STAR GATE [Controlled Remote Viewing]" (URL as for 780.d)
   - cited by: cwic_mkultra.790
@@ -684,9 +698,9 @@ Events with a sources comment: 8.
   - cited by: cwic_mkultra.760
 - Joint hearing "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", Wednesday 3 August 1977 (title page of the hearing text read). Supports "the Senate's hearings of 1977"
   - cited by: cwic_mkultra.780
-- National Research Act, Pub. L. 93-348, 12 July 1974, 88 Stat. 342, Title II, secs. 201-202. https://www.govinfo.gov/content/pkg/STATUTE-88/pdf/STATUTE-88-Pg342.pdf 
+- National Research Act, Pub. L. 93-348, 12 July 1974, 88 Stat. 342, Title II, secs. 201-202. https://www.govinfo.gov/content/pkg/STATUTE-88/pdf/STATUTE-88-Pg342.pdf
   - cited by: cwic_mkultra.770
-- National Security Archive, Electronic Briefing Book No. 222, "The CIA's Family Jewels", ed. Thomas Blanton, posted 21 June 2007, updated 26 June 2007. https://nsarchive2.gwu.edu/NSAEBB/NSAEBB222/index.htm 
+- National Security Archive, Electronic Briefing Book No. 222, "The CIA's Family Jewels", ed. Thomas Blanton, posted 21 June 2007, updated 26 June 2007. https://nsarchive2.gwu.edu/NSAEBB/NSAEBB222/index.htm
   - cited by: cwic_mkultra.760
 - Open Library catalogue records (https://openlibrary.org): David Morehouse, Psychic Warrior (St. Martin's Press, 1996); Jim Schnabel, Remote Viewers: The Secret History of America's Psychic Spies (Dell, 1997). Supports authors, titles and years only
   - cited by: cwic_mkultra.810
@@ -711,11 +725,11 @@ Events with a sources comment: 32.
   - cited by: cwic_mkultra.506
 - Chamberlain memorandum, 20 October 1975 (URL under 320.d), para. 3
   - cited by: cwic_mkultra.320
-- Chief, Information and Privacy Staff, CIA, memorandum "Release of MKULTRA Documents on 2 August 1977", 2 August 1977 (CIA-RDP81-00261R000300050017-0), archive.org copy: https://archive.org/details/CIA-RDP81-00261R000300050017-0 
+- Chief, Information and Privacy Staff, CIA, memorandum "Release of MKULTRA Documents on 2 August 1977", 2 August 1977 (CIA-RDP81-00261R000300050017-0), archive.org copy: https://archive.org/details/CIA-RDP81-00261R000300050017-0
   - cited by: cwic_mkultra.460
 - Chief, Inspection and Security Staff, to Director of Central Intelligence, "Project Bluebird", 5 April 1950, 12 pp. (CIA-RDP83-01042R000800010003-1), with the National Security Archive's document description: https://nsarchive.gwu.edu/media/32717 (PDF: https://nsarchive.gwu.edu/sites/default/files/documents/1950-04-05%20JM%20Box%209%20F5%20Replacement%20CIA%20FOIA-ocr.pdf)
   - cited by: cwic_mkultra.101
-- Church Committee, "Alleged Assassination Plots Involving Foreign Leaders: An Interim Report" (S. Rep. 94-465, 1975), roster page: https://www.aarclibrary.org/publib/church/reports/ir/pdf/ChurchIR_0_Title.pdf 
+- Church Committee, "Alleged Assassination Plots Involving Foreign Leaders: An Interim Report" (S. Rep. 94-465, 1975), roster page: https://www.aarclibrary.org/publib/church/reports/ir/pdf/ChurchIR_0_Title.pdf
   - cited by: cwic_mkultra.325
 - Church Committee, Book I, p. 387 n. 4 (reprint p. 67), archive.org scan cited under 100.d
   - cited by: cwic_mkultra.325
@@ -731,13 +745,13 @@ Events with a sources comment: 32.
   - cited by: cwic_mkultra.320
 - Church Committee, Final Report, Book I (1976), read as reprinted in Appendix A of the 3 August 1977 joint Senate hearing (copy at https://www.andrew.cmu.edu/user/rp3h/lansberry/mkultra.pdf). Book I p. 390: "On November 25,1969, President Nixon renounced the use of any form of biological weapons that kill or incapacitate and ordered the disposal of existing stocks of bacteriological weapons"; toxins defined as "chemicals that are not living organisms but are produced by living organisms"; "a CIA scientist acquired approximately 11 grams of shellfish toxin from SOD personnel at Fort Detrick". Book I p. 408: "The Director, Mr. Helms, had instructed Mr. Karamessines, the Deputy Director of Plans, and Dr. Gottlieb, the Chief of Technical Services Division, to relinquish control to the Army of any chemical or biological agents being retained for the CIA at Fort Detrick"; the retention "may have resulted from the failure of the Director to issue written instructions to Agency officials"
   - cited by: cwic_mkultra.365, cwic_mkultra.366
-- Church Committee, Final Report, Book I, ch. I "Introduction", p. 2: https://www.aarclibrary.org/publib/church/reports/book1/pdf/ChurchB1_1_Introduction.pdf 
+- Church Committee, Final Report, Book I, ch. I "Introduction", p. 2: https://www.aarclibrary.org/publib/church/reports/book1/pdf/ChurchB1_1_Introduction.pdf
   - cited by: cwic_mkultra.325
 - Church Committee, Final Report, Book I (S. Rep. 94-755, 1976), ch. XVII, read as reprinted in Appendix A of the same 1977 hearing (Book I page = Appendix page + 320): Book I p. 391 (MKULTRA approved by the DCI on 13 April 1953), pp. 402-403 (the IG recommended termination and "The project was suspended following the Inspector General's report"; June 1964, General Carter "then acting DCI" approved changes and added by hand that "unwitting testing will be subject to a separate decision"; on 9 November 1964 the DDP asked "for either resumption of the testing project or its definitive cancellation" and wrote "we have no answer to the moral issue")
   - cited by: cwic_mkultra.340, cwic_mkultra.360, cwic_mkultra.390, cwic_mkultra.505
-- CIA Inspector General (Donald F. Chamberlain), memorandum to the DCI, "Destruction of Records on Drugs and Toxins", 20 October 1975, para. 3: https://nsarchive.gwu.edu/document/32733-document-18-memorandum-donald-f-chamberlain-inspector-general-us-central 
+- CIA Inspector General (Donald F. Chamberlain), memorandum to the DCI, "Destruction of Records on Drugs and Toxins", 20 October 1975, para. 3: https://nsarchive.gwu.edu/document/32733-document-18-memorandum-donald-f-chamberlain-inspector-general-us-central
   - cited by: cwic_mkultra.320
-- CIA Inspector General (J. S. Earman), "Report of Inspection of MKULTRA/TSD", cover memorandum 26 July 1963, report para. 1 (CIA release C06767515, John Marks Collection), National Security Archive: https://nsarchive.gwu.edu/document/32731-document-16-john-s-earman-inspector-general-us-central-intelligence-agency-report 
+- CIA Inspector General (J. S. Earman), "Report of Inspection of MKULTRA/TSD", cover memorandum 26 July 1963, report para. 1 (CIA release C06767515, John Marks Collection), National Security Archive: https://nsarchive.gwu.edu/document/32731-document-16-john-s-earman-inspector-general-us-central-intelligence-agency-report
   - cited by: cwic_mkultra.100
 - CIA Inspector General, "Report of Inspection of MKULTRA/TSD", 1963, report pp. 6 and 23 (URL under 300.d)
   - cited by: cwic_mkultra.320
@@ -745,11 +759,11 @@ Events with a sources comment: 32.
   - cited by: cwic_mkultra.230
 - CIA Inspector General, "Report of Inspection of MKULTRA/TSD", 26 July 1963 (URL under 300.d), report para. 2 ("The MKULTRA charter provides only a brief presentation of the rationale of the authorized activities") and para. 6 (search for materials through specialists in universities, pharmaceutical houses, hospitals and other institutions; annual grants made under ostensible research foundation auspices, which conceals CIA's interest from the institution; key individuals cleared and made witting; each specialist managed unilaterally and not witting of parallel MKULTRA research in his field). These describe the arrangement as it had run since 1953; the text states them as present practice without quoting the 1963 report
   - cited by: cwic_mkultra.310
-- CIA Inspector General, "Report of Inspection of MKULTRA/TSD", 26 July 1963, with cover memorandum to the DCI (CIA release C06767515), National Security Archive document page and PDF: https://nsarchive.gwu.edu/document/32731-document-16-john-s-earman-inspector-general-us-central-intelligence-agency-report and https://nsarchive.gwu.edu/sites/default/files/documents/1963-07-26%20JM%20Box%208%20F2%20MKUltra-IG_Report-ocr.pdf 
+- CIA Inspector General, "Report of Inspection of MKULTRA/TSD", 26 July 1963, with cover memorandum to the DCI (CIA release C06767515), National Security Archive document page and PDF: https://nsarchive.gwu.edu/document/32731-document-16-john-s-earman-inspector-general-us-central-intelligence-agency-report and https://nsarchive.gwu.edu/sites/default/files/documents/1963-07-26%20JM%20Box%208%20F2%20MKUltra-IG_Report-ocr.pdf
   - cited by: cwic_mkultra.300
-- Commission on CIA Activities within the United States (Rockefeller Commission), Report to the President, June 1975, ch. 16, p. 227: https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_Chap16_Science.pdf 
+- Commission on CIA Activities within the United States (Rockefeller Commission), Report to the President, June 1975, ch. 16, p. 227: https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_Chap16_Science.pdf
   - cited by: cwic_mkultra.320
-- D. E. Cameron, "Psychic driving", American Journal of Psychiatry 112(7) (1956): 502-509, PubMed record 13283131, https://doi.org/10.1176/ajp.112.7.502 
+- D. E. Cameron, "Psychic driving", American Journal of Psychiatry 112(7) (1956): 502-509, PubMed record 13283131, https://doi.org/10.1176/ajp.112.7.502
   - cited by: cwic_mkultra.380
 - DAMI-ISH fact sheet, "GRILL FLAME (U)", 13 April 1979, CIA-RDP96-00788R001200210002-5, https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00788R001200210002-5.pdf: Army interest "goes back to 1972 and 1975 when the Surgeon General (MIIA), with DIA, published studies of Soviet/Bloc work"
   - cited by: cwic_mkultra.395, cwic_mkultra.506
@@ -759,25 +773,25 @@ Events with a sources comment: 32.
   - cited by: cwic_mkultra.441
 - Everything in the first and third paragraphs is invention (script comment: "Original fictional/gameplay-abstraction consequence event")
   - cited by: cwic_mkultra.220
-- Executive Order 11828, "Establishing a Commission on CIA Activities within the United States", 4 January 1975, and the President's statement of the same day, printed as Appendices I and II of the Rockefeller Commission's report: https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_App1_ExecOrder.pdf and https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_App2_Statement.pdf 
+- Executive Order 11828, "Establishing a Commission on CIA Activities within the United States", 4 January 1975, and the President's statement of the same day, printed as Appendices I and II of the Rockefeller Commission's report: https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_App1_ExecOrder.pdf and https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_App2_Statement.pdf
   - cited by: cwic_mkultra.325
 - Executive Order 12958, "Classified National Security Information", signed 17 April 1995, Federal Register vol. 60 no. 76 (20 April 1995), Sec. 3.4(a) ("within 5 years from the date of this order, all classified information contained in records that (1) are more than 25 years old, and (2) have been determined to have permanent historical value under title 44, United States Code, shall be automatically declassified whether or not the records have been reviewed", subject to paragraph (b), the exemptions) and Sec. 6.2 (effective 180 days after signature). https://www.govinfo.gov/content/pkg/FR-1995-04-20/html/95-9941.htm
   - cited by: cwic_mkultra.500
 - Executive Order 13073, "Year 2000 Conversion", 4 February 1998, Federal Register vol. 63 no. 25 (6 February 1998). https://www.govinfo.gov/content/pkg/FR-1998-02-06/html/98-3229.htm
   - cited by: cwic_mkultra.500
-- Foreign Relations of the United States, 1969-1976, vol. II, doc. 284 (editorial note): https://history.state.gov/historicaldocuments/frus1969-76v02/d284 
+- Foreign Relations of the United States, 1969-1976, vol. II, doc. 284 (editorial note): https://history.state.gov/historicaldocuments/frus1969-76v02/d284
   - cited by: cwic_mkultra.320
 - Foreign Relations of the United States, 1969-1976, vol. II, doc. 284 (URL under 320.d)
   - cited by: cwic_mkultra.320
-- Foreign Relations of the United States, 1969-1976, vol. XXXVIII, part 2, doc. 17 (editorial note): https://history.state.gov/historicaldocuments/frus1969-76v38p2/d17 
+- Foreign Relations of the United States, 1969-1976, vol. XXXVIII, part 2, doc. 17 (editorial note): https://history.state.gov/historicaldocuments/frus1969-76v38p2/d17
   - cited by: cwic_mkultra.325
 - "Human Drug Testing by the CIA, 1977", Senate Subcommittee on Health and Scientific Research, 20-21 September 1977, p. 2 (Senator Kennedy: "MK-SEARCH represented a continuation of a limited number of the ULTRA projects"). https://archive.org/details/human-drug-testing-by-the-cia-1977
   - cited by: cwic_mkultra.340, cwic_mkultra.370
-- Kronisch v. United States, 150 F.3d 112 (2d Cir. 1998), n. 8 and the procedural history: https://law.resource.org/pub/us/case/reporter/F3/150/150.F3d.112.97-6116.html 
+- Kronisch v. United States, 150 F.3d 112 (2d Cir. 1998), n. 8 and the procedural history: https://law.resource.org/pub/us/case/reporter/F3/150/150.F3d.112.97-6116.html
   - cited by: cwic_mkultra.460
-- Library catalogue record of the 1991 Norton reprint (archive.org): https://archive.org/details/searchformanchur0000mark 
+- Library catalogue record of the 1991 Norton reprint (archive.org): https://archive.org/details/searchformanchur0000mark
   - cited by: cwic_mkultra.460
-- Lt. Col. Wayne M. McDonnell, MI, Commander, Det O, to Commander, US Army Operational Group, "Analysis and Assessment of Gateway Process", 9 June 1983, US Army Operational Group, US Army Intelligence and Security Command, Fort George G. Meade (CIA-RDP96-00788R001700210016-5, released 2003). The CIA Reading Room link redirected to its home page for an automated fetch; read from the archive.org copy of the same CREST release: https://archive.org/details/CIA-RDP96-00788R001700210016-5 
+- Lt. Col. Wayne M. McDonnell, MI, Commander, Det O, to Commander, US Army Operational Group, "Analysis and Assessment of Gateway Process", 9 June 1983, US Army Operational Group, US Army Intelligence and Security Command, Fort George G. Meade (CIA-RDP96-00788R001700210016-5, released 2003). The CIA Reading Room link redirected to its home page for an automated fetch; read from the archive.org copy of the same CREST release: https://archive.org/details/CIA-RDP96-00788R001700210016-5
   - cited by: cwic_mkultra.400
 - McDonnell, "Analysis and Assessment of Gateway Process", 9 June 1983 (archive.org copy cited under 400.d)
   - cited by: cwic_mkultra.405
@@ -785,7 +799,7 @@ Events with a sources comment: 32.
   - cited by: cwic_mkultra.385
 - McGill University Library, Archival Collections Catalogue, "Allan Memorial Institute": "located at 1025 Pine Avenue West in Montreal, Canada"; renamed the Allan Memorial Institute in 1943. https://archivalcollections.library.mcgill.ca/index.php/allan-memorial-institute
   - cited by: cwic_mkultra.380
-- Michael D. Mumford, Andrew M. Rose and David A. Goslin, "An Evaluation of Remote Viewing: Research and Applications", American Institutes for Research, 29 September 1995 (CIA-RDP96-00791R000200180006-4). CIA Reading Room links redirect for an automated fetch; read from the archive.org copy of the same release: https://archive.org/details/cia-readingroom-document-cia-rdp96-00791r000200180006-4 
+- Michael D. Mumford, Andrew M. Rose and David A. Goslin, "An Evaluation of Remote Viewing: Research and Applications", American Institutes for Research, 29 September 1995 (CIA-RDP96-00791R000200180006-4). CIA Reading Room links redirect for an automated fetch; read from the archive.org copy of the same release: https://archive.org/details/cia-readingroom-document-cia-rdp96-00791r000200180006-4
   - cited by: cwic_mkultra.440
 - National Security Archive document page (above): the author is John S. Earman, Inspector General; cover memo dated 26 July 1963. Book I p. 389 n. 11 also cites "Memorandum from the CIA Inspector General to the Director, 7/26/63."
   - cited by: cwic_mkultra.300
@@ -803,7 +817,7 @@ Events with a sources comment: 32.
   - cited by: cwic_mkultra.320
 - Rockefeller Commission report, ch. 16, p. 229 (URL under 320.d)
   - cited by: cwic_mkultra.400
-- Rockefeller Commission report, title pages and letter of transmittal (6 June 1975): https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_Title.pdf 
+- Rockefeller Commission report, title pages and letter of transmittal (6 June 1975): https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_Title.pdf
   - cited by: cwic_mkultra.325
 - Same, Book I p. 393 (reprint p. 73), quoting a memorandum from the Chief of the Medical Staff, 25 January 1952
   - cited by: cwic_mkultra.100
@@ -819,7 +833,7 @@ Events with a sources comment: 32.
   - cited by: cwic_mkultra.365
 - Senate Select Committee on Intelligence and Subcommittee on Health and Scientific Research, "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint hearing, 3 August 1977 (GPO 1977). Official copy https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf refused my fetcher (HTTP 403); read in the copy at https://www.andrew.cmu.edu/user/rp3h/lansberry/mkultra.pdf. Printed p. 5 (Turner's letter: the 1963 report led to unwitting testing being "subsequently discontinued"), p. 9 (MKULTRA "a project which took place from 1953 to 1964"), p. 40 (Dr. Geschickter "continued his research for sleep- and amnesia-producing drugs under Project MKSEARCH through July 1967 at Georgetown University Hospital"), p. 170, "Material for the record: MKSEARCH, OFTEN/CHICKWIT" ("MKSEARCH was the name given to the continuation of the MKULTRA program. Funding commenced in FY 1966, and ended in FY 1972. Its purpose was to develop, test, and evaluate capabilities in the covert use of biological, chemical, and radioactive material systems and techniques for producing predictable human behavioral and/or physiological changes ...")
   - cited by: cwic_mkultra.340
-- Senate Select Committee to Study Governmental Operations with Respect to Intelligence Activities (Church Committee), Final Report, Book I (S. Rep. 94-755, 1976), ch. XVII "Testing and Use of Chemical and Biological Agents by the Intelligence Community", pp. 389-390, as reprinted in Appendix A (pp. 65-102) of "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint hearing, 3 August 1977 (GPO, 1977). Read from the archive.org scan of the GPO print: https://archive.org/details/project-mkultra-the-cias-program-of-research-in-behavioral-modification_202305 
+- Senate Select Committee to Study Governmental Operations with Respect to Intelligence Activities (Church Committee), Final Report, Book I (S. Rep. 94-755, 1976), ch. XVII "Testing and Use of Chemical and Biological Agents by the Intelligence Community", pp. 389-390, as reprinted in Appendix A (pp. 65-102) of "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint hearing, 3 August 1977 (GPO, 1977). Read from the archive.org scan of the GPO print: https://archive.org/details/project-mkultra-the-cias-program-of-research-in-behavioral-modification_202305
   - cited by: cwic_mkultra.100, cwic_mkultra.366
 - The comptroller's findings and the review itself are invention (script comment: "Original fictional/basic oversight beat")
   - cited by: cwic_mkultra.230
@@ -883,23 +897,23 @@ Events with a sources comment: 2.
   - cited by: cwic_mkultra.605
 - Department of Justice (Assistant Attorney General Michael M. Uhlmann) to OMB, 1 October 1976, in the same S. 3035 folder: "the 22 years of misrepresentation that followed" (the basis for "twenty-two years")
   - cited by: cwic_mkultra.605
-- Department of Justice, Civil Division memorandum attached to Richard Cheney's memorandum to Donald Rumsfeld of 11 July 1975, Gerald R. Ford Library, Cheney Files, Box 6, "Intelligence - Olson, Frank". https://www.fordlibrarymuseum.gov/library/document/0005/1561485.pdf 
+- Department of Justice, Civil Division memorandum attached to Richard Cheney's memorandum to Donald Rumsfeld of 11 July 1975, Gerald R. Ford Library, Cheney Files, Box 6, "Intelligence - Olson, Frank". https://www.fordlibrarymuseum.gov/library/document/0005/1561485.pdf
   - cited by: cwic_mkultra.600
 - Justice Department memorandum attached to Cheney's memorandum of 11 July 1975 (Ford Library, URL as for 605.d): "To date $143,582.22 have been paid to the widow and three children"; "The CIA has never made any contact with the family"; the opinion that a tort action would be barred by the Federal Employees' Compensation Act. Cheney's covering memorandum: the risk of disclosing "highly classified national security information" in a suit or in hearings on a private bill, and the recommendation to offer an apology
   - cited by: cwic_mkultra.605
 - Justice Department memorandum of 11 July 1975 (Ford Library, URL as for 600.d): "separate twin beds in the same room on the tenth floor"
   - cited by: cwic_mkultra.600
-- Office of Management and Budget, enrolled-bill memorandum on S. 3035, 7 October 1976, Ford Library, White House Records Office Legislation Case Files, Box 62, folder "10/12/76 S3035 Relief of Alice W. Olson ...". https://www.fordlibrarymuseum.gov/library/document/0055/1669605.pdf 
+- Office of Management and Budget, enrolled-bill memorandum on S. 3035, 7 October 1976, Ford Library, White House Records Office Legislation Case Files, Box 62, folder "10/12/76 S3035 Relief of Alice W. Olson ...". https://www.fordlibrarymuseum.gov/library/document/0055/1669605.pdf
   - cited by: cwic_mkultra.605
 - OMB enrolled-bill memorandum on S. 3035, 7 October 1976 (Ford Library, URL as for 605.d): learned in June 1975 from the report; "The family of Dr. Olson was led to believe he died as a result of an unexplained suicide"; "In December 1953, Mrs. Olson applied for and was awarded benefits under the Federal Employees Compensation Act"
   - cited by: cwic_mkultra.605
-- Report to the President by the Commission on CIA Activities Within the United States (Rockefeller Commission), June 1975, letter of transmittal dated 6 June 1975, and ch. 16, pp. 226-227. Read as the Internet Archive OCR text: https://archive.org/stream/reporttopresiden01unit/reporttopresiden01unit_djvu.txt 
+- Report to the President by the Commission on CIA Activities Within the United States (Rockefeller Commission), June 1975, letter of transmittal dated 6 June 1975, and ch. 16, pp. 226-227. Read as the Internet Archive OCR text: https://archive.org/stream/reporttopresiden01unit/reporttopresiden01unit_djvu.txt
   - cited by: cwic_mkultra.605
-- Richard Cheney to Donald Rumsfeld, memorandum "The Olson Matter / CIA Suicide", 11 July 1975, with attached Justice Department memorandum, Ford Library, Cheney Files, Box 6. https://www.fordlibrarymuseum.gov/library/document/0005/1561485.pdf 
+- Richard Cheney to Donald Rumsfeld, memorandum "The Olson Matter / CIA Suicide", 11 July 1975, with attached Justice Department memorandum, Ford Library, Cheney Files, Box 6. https://www.fordlibrarymuseum.gov/library/document/0005/1561485.pdf
   - cited by: cwic_mkultra.605
 - Rockefeller Commission report, June 1975 (Internet Archive OCR text, URL as for 605.d), transmittal letter of 6 June 1975 and p. 227: the Army employee, the meeting with CIA personnel, "this individual was not made aware that he had been given LSD until about 20 minutes after it had been administered", New York "with a CIA escort for psychiatric treatment", "jumped from a tenth floor window"; footnote: "There are indications in the few remaining Agency records that this individual may have had a history of emotional instability."
   - cited by: cwic_mkultra.605
-- Senate Select Committee to Study Governmental Operations with Respect to Intelligence Activities (Church Committee), Final Report, Book I, "Foreign and Military Intelligence", S. Rep. 94-755 (1976), ch. XVII, pp. 394-398 (section B.2, "The Death of Dr. Frank Olson"). Read as the Internet Archive OCR text: https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt 
+- Senate Select Committee to Study Governmental Operations with Respect to Intelligence Activities (Church Committee), Final Report, Book I, "Foreign and Military Intelligence", S. Rep. 94-755 (1976), ch. XVII, pp. 394-398 (section B.2, "The Death of Dr. Frank Olson"). Read as the Internet Archive OCR text: https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt
   - cited by: cwic_mkultra.600
 
 ### `USA_MKUltra_reckoning_events.txt`
@@ -943,37 +957,37 @@ Events with a sources comment: 2.
 
 Events with a sources comment: 10.
 
-- Daily SNAP, 18 October 1991 (SNAP 911018), abstract of V. Volkov, Komsomolskaya Pravda, 27 September 1991, no. 222, p. 2, CIA-RDP96-00792R000500610004-2. https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610004-2.TXT 
+- Daily SNAP, 18 October 1991 (SNAP 911018), abstract of V. Volkov, Komsomolskaya Pravda, 27 September 1991, no. 222, p. 2, CIA-RDP96-00792R000500610004-2. https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610004-2.TXT
   - cited by: cwic_sov_psych.9
-- Daily SNAP (US Air Force), 5 May 1992, abstract of I. Tsarev, Trud, 10 April 1992, no. 61, p. 4 (CIA-RDP96-00792R000500610013-2). https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610013-2.TXT 
+- Daily SNAP (US Air Force), 5 May 1992, abstract of I. Tsarev, Trud, 10 April 1992, no. 61, p. 4 (CIA-RDP96-00792R000500610013-2). https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610013-2.TXT
   - cited by: cwic_sov_psych.2
-- Daily SNAP (US Air Force), 5 May 1992, p. 4 (SNAP 920505), CIA-RDP96-00792R000500610013-2. https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610013-2.TXT 
+- Daily SNAP (US Air Force), 5 May 1992, p. 4 (SNAP 920505), CIA-RDP96-00792R000500610013-2. https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610013-2.TXT
   - cited by: cwic_sov_psych.9
-- H. Chua-Eoan, "Elvis" (subtitled "Spotted in Estonia!"), Time, 23 October 1989. https://content.time.com/time/subscriber/article/0,33009,958818-2,00.html 
+- H. Chua-Eoan, "Elvis" (subtitled "Spotted in Estonia!"), Time, 23 October 1989. https://content.time.com/time/subscriber/article/0,33009,958818-2,00.html
   - cited by: cwic_sov_psych.8
-- K. Dukess, "Computers May Hold Key to Subconscious", The Moscow Times, 16 July 1994. https://www.themoscowtimes.com/archive/computers-may-hold-key-to-subconscious 
+- K. Dukess, "Computers May Hold Key to Subconscious", The Moscow Times, 16 July 1994. https://www.themoscowtimes.com/archive/computers-may-hold-key-to-subconscious
   - cited by: cwic_sov_psych.10
-- K. O. Lundberg, "Andropov's crackdown: Soviet workforce problems exposed", UPI, Volgograd, 11 February 1983. https://www.upi.com/Archives/1983/02/11/Andropovs-crackdown-Soviet-workforce-problems-exposed/1315413787600 
+- K. O. Lundberg, "Andropov's crackdown: Soviet workforce problems exposed", UPI, Volgograd, 11 February 1983. https://www.upi.com/Archives/1983/02/11/Andropovs-crackdown-Soviet-workforce-problems-exposed/1315413787600
   - cited by: cwic_sov_psych.7
-- P. Kurtz, "Paranormal Pandemonium in the Soviet Union", Skeptical Inquirer vol. 14, Spring 1990, pp. 258, 260. https://cdn.centerforinquiry.org/wp-content/uploads/sites/29/1990/04/22165231/p40.pdf 
+- P. Kurtz, "Paranormal Pandemonium in the Soviet Union", Skeptical Inquirer vol. 14, Spring 1990, pp. 258, 260. https://cdn.centerforinquiry.org/wp-content/uploads/sites/29/1990/04/22165231/p40.pdf
   - cited by: cwic_sov_psych.7, cwic_sov_psych.8
-- S. Kernbach, arXiv:1312.1148v2, 2013, p. 13. https://arxiv.org/abs/1312.1148 
+- S. Kernbach, arXiv:1312.1148v2, 2013, p. 13. https://arxiv.org/abs/1312.1148
   - cited by: cwic_sov_psych.9
-- S. Kernbach, arXiv:1312.1148v2, 2013, p. 14. https://arxiv.org/abs/1312.1148 
+- S. Kernbach, arXiv:1312.1148v2, 2013, p. 14. https://arxiv.org/abs/1312.1148
   - cited by: cwic_sov_psych.8
-- S. Kernbach, arXiv:1312.1148v2, 2013, p. 16. https://arxiv.org/abs/1312.1148 
+- S. Kernbach, arXiv:1312.1148v2, 2013, p. 16. https://arxiv.org/abs/1312.1148
   - cited by: cwic_sov_psych.10
-- S. Kernbach, arXiv:1312.1148v2, 2013, p. 8. https://arxiv.org/abs/1312.1148 
+- S. Kernbach, arXiv:1312.1148v2, 2013, p. 8. https://arxiv.org/abs/1312.1148
   - cited by: cwic_sov_psych.6
-- S. Kernbach, "Unconventional research in USSR and Russia: short overview", arXiv:1312.1148v2, 2013, pp. 11-12. https://arxiv.org/abs/1312.1148 
+- S. Kernbach, "Unconventional research in USSR and Russia: short overview", arXiv:1312.1148v2, 2013, pp. 11-12. https://arxiv.org/abs/1312.1148
   - cited by: cwic_sov_psych.1, cwic_sov_psych.3, cwic_sov_psych.5
-- S. Ptichkin, "Dvadtsat let nazad v Genshtabe poyavilos odno iz samykh sekretnykh podrazdeleniy", Rossiyskaya Gazeta, 30 December 2009. https://rg.ru/2009/12/30/taina.html 
+- S. Ptichkin, "Dvadtsat let nazad v Genshtabe poyavilos odno iz samykh sekretnykh podrazdeleniy", Rossiyskaya Gazeta, 30 December 2009. https://rg.ru/2009/12/30/taina.html
   - cited by: cwic_sov_psych.8
-- The Moscow Times, "Perestroika-Era Television Healer Dies at Age 82", 10 October 2017. https://www.themoscowtimes.com/2017/10/10/perestroika-era-television-healer-dies-at-age-82-a59221 
+- The Moscow Times, "Perestroika-Era Television Healer Dies at Age 82", 10 October 2017. https://www.themoscowtimes.com/2017/10/10/perestroika-era-television-healer-dies-at-age-82-a59221
   - cited by: cwic_sov_psych.8
-- U.S. Defense Intelligence Agency, "Controlled Offensive Behavior - USSR", ST-CS-01-169-72, July 1972, pp. 23-25. https://www.cia.gov/readingroom/document/cia-rdp96-00788r001300020001-6 
+- U.S. Defense Intelligence Agency, "Controlled Offensive Behavior - USSR", ST-CS-01-169-72, July 1972, pp. 23-25. https://www.cia.gov/readingroom/document/cia-rdp96-00788r001300020001-6
   - cited by: cwic_sov_psych.2, cwic_sov_psych.6
-- U.S. Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact", DST-1810S-202-78, 30 March 1978 (with Change 1 of 4 February 1980), p. 14 and pp. 7-10. https://documents.theblackvault.com/documents/dia/PARAPHYSICS_RD-WARSAW_PACT.pdf 
+- U.S. Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact", DST-1810S-202-78, 30 March 1978 (with Change 1 of 4 February 1980), p. 14 and pp. 7-10. https://documents.theblackvault.com/documents/dia/PARAPHYSICS_RD-WARSAW_PACT.pdf
   - cited by: cwic_sov_psych.6, cwic_sov_psych.7
 - U.S. Defense Intelligence Agency, "Soviet and Czechoslovakian Parapsychology Research", DST-1810S-387-75, September 1975, Part II "Psychotronic Generator Research", pp. 33-34, and p. 47 (the Figure 8 device and its spoked wheel). https://www.cia.gov/readingroom/document/cia-rdp96-00787r000500420001-2 (read from the release copy CIA-RDP96-00787R000500420001-2)
   - cited by: cwic_sov_psych.1, cwic_sov_psych.2, cwic_sov_psych.5
