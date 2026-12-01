@@ -2368,7 +2368,7 @@
 
 ## common/on_actions/WW3_on_actions.txt
 
-- [ ] `common/on_actions/WW3_on_actions.txt:983` (always-false) The ALG and WPA capitulation blocks are nested inside the TAR block (brace misplacement), so they need ROOT to be TAR and ALG/WPA at once and never fire.  
+- [x] `common/on_actions/WW3_on_actions.txt:983` (always-false) The ALG and WPA capitulation blocks are nested inside the TAR block (brace misplacement), so they need ROOT to be TAR and ALG/WPA at once and never fire. **Fixed:** Made the Algerian and Western Papua capitulation outcomes sibling cases of the Saharan capitulation, so each can trigger.  
   Fix: `Close the TAR if after line 981 and remove one closing brace at line 1054`
 
 ## common/on_actions/on_startup_defines.txt
