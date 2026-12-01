@@ -769,7 +769,7 @@
 
 ## common/national_focus/50s_JOR.txt
 
-- [ ] `common/national_focus/50s_JOR.txt:1246` (typo) Lower-case ideology `social_liberalism` is used, while every other tree uses `Social_Liberalism`; the popularity change probably fails to apply.  
+- [x] `common/national_focus/50s_JOR.txt:1246` (typo) Lower-case ideology `social_liberalism` is used, while every other tree uses `Social_Liberalism`; the popularity change probably fails to apply. **Fixed:** Use the defined Social_Liberalism ideology in both Jordanian popularity effects.  
   Fix: `Change to ideology = Social_Liberalism at lines 1246 and 1306.`
 
 ## common/national_focus/50s_LAO.txt
