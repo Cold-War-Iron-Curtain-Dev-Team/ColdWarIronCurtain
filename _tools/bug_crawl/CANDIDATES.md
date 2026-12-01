@@ -2253,7 +2253,7 @@
 
 ## common/national_focus/WGR_Adenauer_57.txt
 
-- [ ] `common/national_focus/WGR_Adenauer_57.txt:274` (typo) Form_the_Z_Commission reduces popularity of nonexistent ideology `Fascism` (should be `fascism`).  
+- [x] `common/national_focus/WGR_Adenauer_57.txt:274` (typo) Form_the_Z_Commission reduces popularity of nonexistent ideology `Fascism` (should be `fascism`). **Fixed:** Apply the commission’s popularity effect to the defined fascist ideology group.  
   Fix: `ideology = fascism`
 
 ## common/national_focus/WGR_Franke_53.txt
