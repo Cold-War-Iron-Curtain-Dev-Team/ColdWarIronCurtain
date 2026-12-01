@@ -1741,13 +1741,13 @@
 
 ## common/national_focus/SAF_1960s.txt
 
-- [ ] `common/national_focus/SAF_1960s.txt:78` (dead-end) SAF_60s_The_Six_Days_War needs the global flag Six_Days_War, which is never set, so it and its children (Encourage_Israeli_Trade, French_Connection, Military_Cooperation_with_Israel) can never be taken.  
+- [x] `common/national_focus/SAF_1960s.txt:78` (dead-end) SAF_60s_The_Six_Days_War needs the global flag Six_Days_War, which is never set, so it and its children (Encourage_Israeli_Trade, French_Connection, Military_Cooperation_with_Israel) can never be taken. **Fixed:** Check the Israeli Six Days War start marker already written for both paths and existing saves.  
   Fix: `Set the global flag in the Six Days War start event.`
-- [ ] `common/national_focus/SAF_1960s.txt:128` (dead-end) SAF_60s_Leaving_the_Commonwealth needs the global flag SAF_Refferendum_Yes, which is never set, so the republic branch is unreachable even with WIP content enabled.  
+- [x] `common/national_focus/SAF_1960s.txt:128` (dead-end) SAF_60s_Leaving_the_Commonwealth needs the global flag SAF_Refferendum_Yes, which is never set, so the republic branch is unreachable even with WIP content enabled. **Fixed:** Record the result of the scripted South African referendum so its WIP Commonwealth withdrawal branch can unlock.  
   Fix: `Set the global flag in the referendum's 'yes' outcome event.`
-- [ ] `common/national_focus/SAF_1960s.txt:1864` (dead-end) SAF_60s_The_Rhodesian_Crisis needs the global flag Rhodesia_UDI_Declared, which is never set. That blocks the whole Rhodesia branch and SAF_60s_The_Alcora_Exercise, which needs Safeguard_Rhodesian_Economic_Investments.  
+- [x] `common/national_focus/SAF_1960s.txt:1864` (dead-end) SAF_60s_The_Rhodesian_Crisis needs the global flag Rhodesia_UDI_Declared, which is never set. That blocks the whole Rhodesia branch and SAF_60s_The_Alcora_Exercise, which needs Safeguard_Rhodesian_Economic_Investments. **Fixed:** Unlock South Africa’s Rhodesia branch after Rhodesia’s Unilateral Declaration of Independence focus, including existing saves.  
   Fix: `Set the global flag in the Rhodesian UDI event.`
-- [ ] `common/national_focus/SAF_1960s.txt:1909` (scope) SAF Rhodesia foci set influence_target = THIS.id in SAF's own scope, so SAF gains influence over itself instead of over ZIM.  
+- [x] `common/national_focus/SAF_1960s.txt:1909` (scope) SAF Rhodesia foci set influence_target = THIS.id in SAF's own scope, so SAF gains influence over itself instead of over ZIM. **Fixed:** Direct the four Rhodesia recognition and investment influence rewards to Rhodesia.  
   Fix: `influence_target = ZIM.id at lines 1909, 1935, 1959 and 1992.`
 
 ## common/national_focus/SAU_1950s.txt
