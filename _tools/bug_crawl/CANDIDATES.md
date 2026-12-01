@@ -149,7 +149,7 @@
 
 ## common/decisions/ENG.txt
 
-- [ ] `common/decisions/ENG.txt:1849` (always-false) H_Bomb_UK requires NOT atomic_weapons_armament_0, but A_Bomb_UK grants that tech, so the H-bomb is unavailable once the A-bomb is built; it should require it.  
+- [x] `common/decisions/ENG.txt:1849` (always-false) H_Bomb_UK requires NOT atomic_weapons_armament_0, but A_Bomb_UK grants that tech, so the H-bomb is unavailable once the A-bomb is built; it should require it. **Fixed:** Require the UK atomic weapons armament technology before the next-stage H-bomb decision.  
   Fix: `Replace NOT = { has_tech = atomic_weapons_armament_0 } with has_tech = atomic_weapons_armament_0.`
 
 ## common/decisions/Eritrean_War.txt
