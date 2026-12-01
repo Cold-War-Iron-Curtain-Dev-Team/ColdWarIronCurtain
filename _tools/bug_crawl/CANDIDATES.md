@@ -1541,8 +1541,8 @@
 
 ## common/national_focus/MLA_60s.txt
 
-- [ ] `common/national_focus/MLA_60s.txt:351` (other) MLA_Purge_Shamsiah_Fakeh adds maoism popularity = 100 (popularity is a 0-1 fraction), then another 0.25 at line 384.
-- [ ] `common/national_focus/MLA_60s.txt:1805` (other) else_if for the Great Leap Forward branch is nested inside the preceding if block, so it never pairs with the if and prc_great_leap_forward is never granted.  
+- [x] `common/national_focus/MLA_60s.txt:351` (other) MLA_Purge_Shamsiah_Fakeh adds maoism popularity = 100 (popularity is a 0-1 fraction), then another 0.25 at line 384. **Fixed:** Retains the existing 25-point Maoist increase and removes the invalid duplicate 100 addition.
+- [x] `common/national_focus/MLA_60s.txt:1805` (other) else_if for the Great Leap Forward branch is nested inside the preceding if block, so it never pairs with the if and prc_great_leap_forward is never granted. **Fixed:** The Great Leap Forward reward is now an alternative to the Seven-Year Plan reward.  
   Fix: `Move the if's closing brace to before else_if (after line 1804).`
 
 ## common/national_focus/MLA_Initial_Emergency.txt
