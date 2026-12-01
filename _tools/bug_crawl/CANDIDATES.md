@@ -2161,7 +2161,7 @@
 
 ## common/national_focus/USA_Stevenson_1984_First_Term.txt
 
-- [ ] `common/national_focus/USA_Stevenson_1984_First_Term.txt:166` (copy-paste) The Bradley-Gephardt Tax Reform focus shows the Worker Displacement Relief Act tooltip.  
+- [x] `common/national_focus/USA_Stevenson_1984_First_Term.txt:166` (copy-paste) The Bradley-Gephardt Tax Reform focus shows the Worker Displacement Relief Act tooltip. **Fixed:** Show the tax reform bill’s own vote tooltip.  
   Fix: `custom_effect_tooltip = Bradley_Gephardt_Tax_Reform_Act_Vote_TT`
 
 ## common/national_focus/USA_Udall_1984_First_Term.txt
