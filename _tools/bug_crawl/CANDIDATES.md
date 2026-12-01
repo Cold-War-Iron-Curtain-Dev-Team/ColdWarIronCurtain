@@ -2839,7 +2839,7 @@
 
 ## common/scripted_effects/decolonization_scripted_effects.txt
 
-- [ ] `common/scripted_effects/decolonization_scripted_effects.txt:72` (dead-end) Cyprus (debug_decolon.20) is fired in fire_decolonization_immediate but is missing from fire_decolonization_historical, so it never fires in a normal game.  
+- [x] `common/scripted_effects/decolonization_scripted_effects.txt:72` (dead-end) Cyprus (debug_decolon.20) is fired in fire_decolonization_immediate but is missing from fire_decolonization_historical, so it never fires in a normal game. **Fixed:** Scheduled Cyprus’s existing historical decolonization event for its August 1960 slot.  
   Fix: `Add `country_event = { id = debug_decolon.20 days = 4103 }  # Cyprus 1960-08-16` to the ENG block of fire_decolonization_historical.`
 
 ## common/scripted_effects/ic_senate_scripted_effects.txt
