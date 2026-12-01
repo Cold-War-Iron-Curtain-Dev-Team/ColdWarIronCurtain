@@ -2545,7 +2545,7 @@
 
 ## common/scripted_effects/IC_Inflation_Effect.txt
 
-- [ ] `common/scripted_effects/IC_Inflation_Effect.txt:620` (other) Safety reset triggers whenever last-month CPI is below 1 (not <= 0 as commented), so after deflation or a currency reform (CPI x0.5) the rate is forced to 0 and inflation pressure index stays 0.  
+- [x] `common/scripted_effects/IC_Inflation_Effect.txt:620` (other) Safety reset triggers whenever last-month CPI is below 1 (not <= 0 as commented), so after deflation or a currency reform (CPI x0.5) the rate is forced to 0 and inflation pressure index stays 0. **Fixed:** Retained valid deflated CPI values as the prior-month reference and reset only missing or nonpositive values.  
   Fix: `check_variable = { CWIC_cpi_index_last < 0.01 }`
 
 ## common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt
