@@ -2613,11 +2613,11 @@
 
 ## common/scripted_effects/Indochina_Test_Effects.txt
 
-- [ ] `common/scripted_effects/Indochina_Test_Effects.txt:5051` (scope) Phase-setting test effects read the struggle membership arrays from each iterated country instead of FRA, so the every_country limit is always false and no country gets its phase idea refreshed.  
+- [x] `common/scripted_effects/Indochina_Test_Effects.txt:5051` (scope) Phase-setting test effects read the struggle membership arrays from each iterated country instead of FRA, so the every_country limit is always false and no country gets its phase idea refreshed. **Fixed:** Read the five Indochina membership arrays from their FRA owner in the phase test effects.  
   Fix: `Prefix all five arrays with FRA. in each block, e.g. is_in_array = { FRA.StruggleInvolvedNationsIndochinaCommunist = THIS.id } (and the same for ProFrance, ProIndependence, Kuomintang and ProEthnic).`
-- [ ] `common/scripted_effects/Indochina_Test_Effects.txt:6338` (scope) The southern-victory setup tries to hand 1761 to VIE but runs transfer_state inside VIN scope, so VIN transfers a state it already owns to itself and nothing changes.  
+- [x] `common/scripted_effects/Indochina_Test_Effects.txt:6338` (scope) The southern-victory setup tries to hand 1761 to VIE but runs transfer_state inside VIN scope, so VIN transfers a state it already owns to itself and nothing changes. **Fixed:** Transferred state 1761 into South Vietnam’s scope in the southern-victory test.  
   Fix: `Replace `VIN = { transfer_state = 1761 }` with `transfer_state = 1761` so it runs in VIE scope.`
-- [ ] `common/scripted_effects/Indochina_Test_Effects.txt:6354` (scope) test_indochina_bypass_liberator_focus checks has_focus_tree in the caller's scope instead of VIE's, so it does nothing unless the console runs it as VIE.  
+- [x] `common/scripted_effects/Indochina_Test_Effects.txt:6354` (scope) test_indochina_bypass_liberator_focus checks has_focus_tree in the caller's scope instead of VIE's, so it does nothing unless the console runs it as VIE. **Fixed:** Checked South Vietnam’s focus tree from VIE scope so the test is callable from any tag.  
   Fix: `Change the limit to: country_exists = VIE VIE = { has_focus_tree = VIE_50s_Bao_Dai }`
 
 ## common/scripted_effects/Initialization.txt
