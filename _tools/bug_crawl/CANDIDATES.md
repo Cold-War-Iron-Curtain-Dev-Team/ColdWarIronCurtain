@@ -1428,7 +1428,7 @@
 
 ## common/national_focus/KOR_50s_Korean_War.txt
 
-- [ ] `common/national_focus/KOR_50s_Korean_War.txt:289` (dead-end) KOR_50s_retreat_to_jeju_island (and children fall_of_jeju / battle_toward_the_ridge) have available always = no and are never force-completed, making the entire Jeju subtree (~15 foci) unreachable.
+- [ ] `common/national_focus/KOR_50s_Korean_War.txt:289` (dead-end) KOR_50s_retreat_to_jeju_island (and children fall_of_jeju / battle_toward_the_ridge) have available always = no and are never force-completed, making the entire Jeju subtree (~15 foci) unreachable. **Deferred:** Jeju contains three explicitly disabled branches, two empty outcome focuses, and a retreat that ends the war and transfers Jeju. The scripted split and defeat conditions need design before the branch can be enabled safely.
 
 ## common/national_focus/KOR_50s_diplomacy.txt
 
