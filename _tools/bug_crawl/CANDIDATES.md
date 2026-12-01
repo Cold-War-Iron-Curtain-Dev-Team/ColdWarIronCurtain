@@ -70,17 +70,17 @@
 
 ## common/decisions/Angola_Decisions.txt
 
-- [ ] `common/decisions/Angola_Decisions.txt:341` (copy-paste) NGA_Reform_the_Armed_Forces_vs_HAS complete_effect adds the province modifiers to cost_modifier_reform (the trigger temp var) instead of cost_modifier_reform_effect, so they have no effect on the cost.  
+- [x] `common/decisions/Angola_Decisions.txt:341` (copy-paste) NGA_Reform_the_Armed_Forces_vs_HAS complete_effect adds the province modifiers to cost_modifier_reform (the trigger temp var) instead of cost_modifier_reform_effect, so they have no effect on the cost. **Fixed:** Calculate the same reform cost at eligibility and on purchase using Hausa-controlled Sokoto, Kano, and the three province checks; apply province costs to the actual XP charge.  
   Fix: `cost_modifier_reform_effect at 341/351/361; align the available block's state checks with the effect`
-- [ ] `common/decisions/Angola_Decisions.txt:510` (always-false) Secure_Our_Independence_BFR activation checks NGA flag biafra_war, but the flag that is actually set is biafran_war, so the mission never activates.  
+- [x] `common/decisions/Angola_Decisions.txt:510` (always-false) Secure_Our_Independence_BFR activation checks NGA flag biafra_war, but the flag that is actually set is biafran_war, so the mission never activates. **Fixed:** Use Nigeria’s biafran_war flag to activate and clear Biafra’s independence mission.  
   Fix: `use biafran_war at lines 510 and 530`
-- [ ] `common/decisions/Angola_Decisions.txt:1035` (scope) Raid_The_FNLA and Raid_The_MPLA (line 1373) check CARNATION_REV_SUCCESS on the decision taker instead of POR, unlike every sibling decision.  
+- [x] `common/decisions/Angola_Decisions.txt:1035` (scope) Raid_The_FNLA and Raid_The_MPLA (line 1373) check CARNATION_REV_SUCCESS on the decision taker instead of POR, unlike every sibling decision. **Refuted:** The existing OR exempts all non-Portuguese raiders, and Portugal reads the flag in its own scope, matching the sibling anti-insurgent bombing gates.  
   Fix: `NOT = { POR = { has_country_flag = CARNATION_REV_SUCCESS } }`
-- [ ] `common/decisions/Angola_Decisions.txt:1176` (copy-paste) Raid_UNITA targets Portuguese states and has border-war branches for UNT (not allowed) but none for POR (allowed). It is a copy of Raid_The_Portuguese_Angola and never raids UNITA.  
+- [x] `common/decisions/Angola_Decisions.txt:1176` (copy-paste) Raid_UNITA targets Portuguese states and has border-war branches for UNT (not allowed) but none for POR (allowed). It is a copy of Raid_The_Portuguese_Angola and never raids UNITA. **Fixed:** Target adjacent UNITA-held states and divisions in Raid_UNITA, and use the Portuguese attacker branch matching the existing raid events.  
   Fix: `target UNT states (is_owned_by/controlled_by UNT, UNT divisions, is_neighbor_of = UNT) and replace the UNT branch with a POR branch`
-- [ ] `common/decisions/Angola_Decisions.txt:1981` (other) MPLA/UNITA/FNLA_External_Support timeouts apply army_experience and add_manpower twice.  
+- [x] `common/decisions/Angola_Decisions.txt:1981` (other) MPLA/UNITA/FNLA_External_Support timeouts apply army_experience and add_manpower twice. **Fixed:** Remove the duplicate army experience and manpower grants from the MPLA, UNITA and FNLA support missions.  
   Fix: `delete the second pair (1981-1982, 2121-2122, 2595-2596)`
-- [ ] `common/decisions/Angola_Decisions.txt:2030` (always-true) The UNITA/FNLA funding decisions use NOT = { war_end OR{communist} }, which is a NAND, so they stay visible after the war ends and to communist countries.  
+- [x] `common/decisions/Angola_Decisions.txt:2030` (always-true) The UNITA/FNLA funding decisions use NOT = { war_end OR{communist} }, which is a NAND, so they stay visible after the war ends and to communist countries. **Refuted:** HOI4 NOT is NOR. These blocks already hide the decisions if the war has ended or the donor government is excluded.  
   Fix: `split into NOT = { has_global_flag = ANGOLAN_WAR_END } and NOT = { OR = { ... } }`
 
 ## common/decisions/Beijing_pact_decisions.txt
