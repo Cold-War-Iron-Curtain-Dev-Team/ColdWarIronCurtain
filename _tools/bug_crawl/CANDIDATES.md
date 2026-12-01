@@ -2387,22 +2387,22 @@
 
 ## common/on_actions/wars_on_actions.txt
 
-- [ ] `common/on_actions/wars_on_actions.txt:399` (dead-end) Greek Civil War (Red Army wins) fires country_event TUR_SOV.102 which does not exist.
-- [ ] `common/on_actions/wars_on_actions.txt:1042` (dead-end) UN coalition war ending fires UN_RESOLUTION.31, which is undefined (gated behind cwic_wip_content_enabled).
-- [ ] `common/on_actions/wars_on_actions.txt:1064` (scope) Biafra-wins branch: ROOT is NGA, so `white_peace = NGA` is NGA peacing itself (same at line 1088 for Hausaland).  
+- [x] `common/on_actions/wars_on_actions.txt:399` (dead-end) Greek Civil War (Red Army wins) fires country_event TUR_SOV.102 which does not exist. **Fixed:** Implemented the existing Soviet Greece player-switch prompt using the neighboring Soviet player switches as the model, and sent it to the human victor rather than the annexed country.
+- [x] `common/on_actions/wars_on_actions.txt:1042` (dead-end) UN coalition war ending fires UN_RESOLUTION.31, which is undefined (gated behind cwic_wip_content_enabled). **Fixed:** Defined the UN coalition victory news event using its existing title and description. The WIP content gate remains intact.
+- [x] `common/on_actions/wars_on_actions.txt:1064` (scope) Biafra-wins branch: ROOT is NGA, so `white_peace = NGA` is NGA peacing itself (same at line 1088 for Hausaland). **Fixed:** Concluded white peace from the victorious Biafran or Hausaland country’s scope.  
   Fix: `Use FROM = { white_peace = NGA } (BFR / HAS) or `white_peace = FROM`.`
-- [ ] `common/on_actions/wars_on_actions.txt:1103` (scope) Iran-Iraq war ending (IRQ wins) runs transfer_state/white_peace in ROOT (=capitulated PER) scope, so PER transfers states to itself and white-peaces itself; Iraq gains nothing.  
+- [x] `common/on_actions/wars_on_actions.txt:1103` (scope) Iran-Iraq war ending (IRQ wins) runs transfer_state/white_peace in ROOT (=capitulated PER) scope, so PER transfers states to itself and white-peaces itself; Iraq gains nothing. **Fixed:** Transfer states 413 and 1328 to the victorious Iraq and conclude peace with Iran from the Iraqi scope.  
   Fix: `Wrap the transfer_state lines and white_peace in FROM = { ... } (or IRQ = { ... }).`
-- [ ] `common/on_actions/wars_on_actions.txt:1122` (scope) Iran-Iraq war ending (PER wins) runs white_peace/puppet in ROOT (=capitulated IRQ) scope, so IRQ white-peaces and puppets itself.  
+- [x] `common/on_actions/wars_on_actions.txt:1122` (scope) Iran-Iraq war ending (PER wins) runs white_peace/puppet in ROOT (=capitulated IRQ) scope, so IRQ white-peaces and puppets itself. **Fixed:** Made victorious Iran conclude peace and puppet Iraq.  
   Fix: `Wrap `white_peace = IRQ` and `puppet = IRQ` in FROM = { ... } (PER).`
-- [ ] `common/on_actions/wars_on_actions.txt:1199` (dead-end) news_event Biafra_War.3 is fired but no such event is defined anywhere.  
+- [x] `common/on_actions/wars_on_actions.txt:1199` (dead-end) news_event Biafra_War.3 is fired but no such event is defined anywhere. **Fixed:** Removed the undefined redundant Biafra defeat notification. The existing Nigerian victory event already sends news event nga60.46.  
   Fix: `Remove the call or point it to the existing Biafra news event (e.g. BFR.* news).`
-- [ ] `common/on_actions/wars_on_actions.txt:1217` (scope) PRC-Tibet capitulation: ROOT is TIB, so `white_peace = TIB` is self-referential; likewise line 1235 `annex_country = { target = TIB }` runs in TIB scope so PRC never annexes Tibet.  
+- [x] `common/on_actions/wars_on_actions.txt:1217` (scope) PRC-Tibet capitulation: ROOT is TIB, so `white_peace = TIB` is self-referential; likewise line 1235 `annex_country = { target = TIB }` runs in TIB scope so PRC never annexes Tibet. **Fixed:** Applied the Tibet campaign peace terms and later annexation from victorious PRC scope.  
   Fix: `Wrap in FROM = { ... } / PRC = { ... }.`
-- [ ] `common/on_actions/wars_on_actions.txt:2179` (other) NGA-beats-BFR capitulation fires nga60.43 twice (line 1049 block with biafra_war flag, and this unconditioned duplicate) plus Biafra_War.3; same duplication for nga60.44 at 2143 vs 1073.  
+- [x] `common/on_actions/wars_on_actions.txt:2179` (other) NGA-beats-BFR capitulation fires nga60.43 twice (line 1049 block with biafra_war flag, and this unconditioned duplicate) plus Biafra_War.3; same duplication for nga60.44 at 2143 vs 1073. **Fixed:** Removed the two duplicate unguarded Nigerian victory calls and used the existing biafran_war flag for the remaining Biafra outcomes.  
   Fix: `Delete the duplicate blocks at 2143-2151 and 2179-2187 (or add NOT = { has_country_flag } guards).`
-- [ ] `common/on_actions/wars_on_actions.txt:2387` (copy-paste) Tengku Mahmud block for FROM = SIA has ROOT = MLA and then SRM annexes MLA, identical to the FROM = SRM block below; likely meant ROOT = SRM (rebels capitulating to Siam).
-- [ ] `common/on_actions/wars_on_actions.txt:2400` (typo) `set_state_owner = <state>` is not a valid effect in country scope; states 1891/1892 are never given to SIA (also lines 2401, 2423, 2424).  
+- [x] `common/on_actions/wars_on_actions.txt:2387` (copy-paste) Tengku Mahmud block for FROM = SIA has ROOT = MLA and then SRM annexes MLA, identical to the FROM = SRM block below; likely meant ROOT = SRM (rebels capitulating to Siam). **Refuted:** MLA_Victory.8 explicitly makes SRM a Siamese subject and places Siamese leadership in SRM. Either Siam or its subject can capitulate the Malayan enemy, and both paths award the victory to SRM.
+- [x] `common/on_actions/wars_on_actions.txt:2400` (typo) `set_state_owner = <state>` is not a valid effect in country scope; states 1891/1892 are never given to SIA (also lines 2401, 2423, 2424). **Fixed:** Transferred the two border states to Siam with the documented country-scope transfer_state effect.  
   Fix: `SIA = { transfer_state = 1891 transfer_state = 1892 }`
 
 ## common/scripted_effects/00_influence_scripted_effects.txt
