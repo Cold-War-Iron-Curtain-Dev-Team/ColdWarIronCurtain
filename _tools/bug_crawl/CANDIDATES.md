@@ -3931,7 +3931,7 @@
 
 ## events/_WarsawPact.txt
 
-- [ ] `events/_WarsawPact.txt:44` (copy-paste) swf.9 adds GER to the Warsaw Pact, but in this 1950+ mod East Germany is DDR (GER, WGR and DDR are separate tags in the UN list).  
+- [x] `events/_WarsawPact.txt:44` (copy-paste) swf.9 adds GER to the Warsaw Pact, but in this 1950+ mod East Germany is DDR (GER, WGR and DDR are separate tags in the UN list). **Fixed:** Invite East Germany’s DDR tag into the Warsaw Pact.  
   Fix: `add_to_faction = DDR`
 
 ## events/aplwun.txt
