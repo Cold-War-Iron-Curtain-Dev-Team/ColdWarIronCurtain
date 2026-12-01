@@ -3958,12 +3958,12 @@
 
 ## events/prc.txt
 
-- [ ] `events/prc.txt:98` (other) prc.3 'give the states to North Korea' wraps the transfers in effect_tooltip, so no state is actually transferred. prc.2 does the South Korea transfer for real.  
+- [x] `events/prc.txt:98` (other) prc.3 'give the states to North Korea' wraps the transfers in effect_tooltip, so no state is actually transferred. prc.2 does the South Korea transfer for real. **Fixed:** Actually transfer the five Korean states to North Korea when the transfer option is selected.  
   Fix: `Remove the effect_tooltip wrapper.`
-- [ ] `events/prc.txt:488` (always-false) prc.20 has trigger = { always = no }, so the leader-succession event can never fire and its three leader options are dead.
-- [ ] `events/prc.txt:957` (var-unset) The Lin Biao events change 'Linbiao_influence' but copy 'LinBiao_influence' (different capitalisation) into cpc_bar_e, so the bar likely reads an unset variable.  
+- [x] `events/prc.txt:488` (always-false) prc.20 has trigger = { always = no }, so the leader-succession event can never fire and its three leader options are dead. **Refuted:** The explicit always=no guard disables an obsolete, unreferenced 1958 leadership event. The active 1950s PRC rework already manages the succession choices.
+- [x] `events/prc.txt:957` (var-unset) The Lin Biao events change 'Linbiao_influence' but copy 'LinBiao_influence' (different capitalisation) into cpc_bar_e, so the bar likely reads an unset variable. **Fixed:** Read the same case-sensitive Lin Biao influence variable in every event and focus update of the interface bar.  
   Fix: `set_variable = { cpc_bar_e = Linbiao_influence } everywhere.`
-- [ ] `events/prc.txt:1191` (copy-paste) prc.216 ('Mao criticises Lin Biao') shows a 'Lin Biao loses influence' tooltip but adds +4 influence. Its sibling prc.215 (Lin Biao wins) also adds +4.  
+- [x] `events/prc.txt:1191` (copy-paste) prc.216 ('Mao criticises Lin Biao') shows a 'Lin Biao loses influence' tooltip but adds +4 influence. Its sibling prc.215 (Lin Biao wins) also adds +4. **Fixed:** Reduce Lin Biao’s influence as the criticism tooltip describes, then refresh the visible value.  
   Fix: `add_to_variable = { Linbiao_influence = -4 }`
 
 ## events/researchboost.txt
