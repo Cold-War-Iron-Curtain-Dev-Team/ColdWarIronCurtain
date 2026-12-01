@@ -3674,13 +3674,13 @@
 
 ## events/Suez_rework.txt
 
-- [ ] `events/Suez_rework.txt:260` (always-true) suez.15 fires suez.37 in the same tick it declares war, while Egypt still controls 746 and 1279, so option b always applies and Britain immediately white-peaces Egypt through suez.39.  
+- [x] `events/Suez_rework.txt:260` (always-true) suez.15 fires suez.37 in the same tick it declares war, while Egypt still controls 746 and 1279, so option b always applies and Britain immediately white-peaces Egypt through suez.39. **Fixed:** Assess the initial Suez operation after seven days if fighting continues, use the correct Suez and Port Said state IDs, and route partial control to the existing failed-push response.  
   Fix: `Delay suez.37 (e.g. country_event = { id = suez.37 days = N }) and make the option triggers cover the mixed case.`
-- [ ] `events/Suez_rework.txt:716` (copy-paste) suez.28 (ceasefire) has Egypt white-peace Israel and Britain but not France, so France stays at war after Suez_Crisis_Over is set.  
+- [x] `events/Suez_rework.txt:716` (copy-paste) suez.28 (ceasefire) has Egypt white-peace Israel and Britain but not France, so France stays at war after Suez_Crisis_Over is set. **Fixed:** End Egypt’s war with France when the ceasefire ends its fighting with Britain and Israel.  
   Fix: `Add white_peace = FRA inside EGY = { } in suez.28.`
-- [ ] `events/Suez_rework.txt:785` (copy-paste) suez.30 and suez.31 send suez.36 (commented '#for ENG') to EGY, which already receives suez.33, so Britain gets no outcome event.  
+- [x] `events/Suez_rework.txt:785` (copy-paste) suez.30 and suez.31 send suez.36 (commented '#for ENG') to EGY, which already receives suez.33, so Britain gets no outcome event. **Fixed:** Send both versions of the British outcome notification to Britain.  
   Fix: `ENG = { country_event = suez.36 } at lines 785 and 838.`
-- [ ] `events/Suez_rework.txt:943` (dead-end) operationkadesh.1 activates mission defend_sinai, which is not defined anywhere in the mod (Phase 1 finding confirmed).  
+- [x] `events/Suez_rework.txt:943` (dead-end) operationkadesh.1 activates mission defend_sinai, which is not defined anywhere in the mod (Phase 1 finding confirmed). **Fixed:** Remove the activation of the unimplemented Defend Sinai mission.  
   Fix: `Remove the line or define the decision/mission.`
 
 ## events/Syria.txt
