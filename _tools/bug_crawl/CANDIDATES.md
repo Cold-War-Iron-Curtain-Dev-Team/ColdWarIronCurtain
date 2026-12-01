@@ -941,7 +941,7 @@
 
 ## common/national_focus/60s_PAK_CML_Bhutto.txt
 
-- [ ] `common/national_focus/60s_PAK_CML_Bhutto.txt:146` (dead-end) PAK_Sack_Senior_Generals fires undefined event CML_Bhutto.2 (only CML_Bhutto.1 exists).
+- [ ] `common/national_focus/60s_PAK_CML_Bhutto.txt:146` (dead-end) PAK_Sack_Senior_Generals fires undefined event CML_Bhutto.2 (only CML_Bhutto.1 exists). **Deferred:** The senior generals purge has no event, localization, character targets, or replacement appointments. The existing Bhutto cabinet event represents a different focus.
 
 ## common/national_focus/60s_PAK_Democratic_Ayub.txt
 
