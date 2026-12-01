@@ -2954,9 +2954,9 @@
 
 ## common/scripted_guis/Korea_gui.txt
 
-- [ ] `common/scripted_guis/Korea_gui.txt:63` (copy-paste) Campaign_Action_2 enable condition requires KOR_Region_Selected > 49 and has_political_power > PLACEHOLDER, so the button is effectively never enabled.  
+- [x] `common/scripted_guis/Korea_gui.txt:63` (copy-paste) Campaign_Action_2 enable condition requires KOR_Region_Selected > 49 and has_political_power > PLACEHOLDER, so the button is effectively never enabled. **Fixed:** Enable the propaganda action once a region is selected and its 50 political-power cost is available.  
   Fix: `Use check_variable = { KOR_Region_Selected > 0 } and has_political_power > 49.`
-- [ ] `common/scripted_guis/Korea_gui.txt:648` (copy-paste) Selecting Region 5 shows Region 4's vote shares.  
+- [x] `common/scripted_guis/Korea_gui.txt:648` (copy-paste) Selecting Region 5 shows Region 4's vote shares. **Fixed:** Show the selected fifth region’s vote shares in the campaign panel.  
   Fix: `Change Region_4_ to Region_5_ on lines 648-650.`
 
 ## common/scripted_guis/PRC_Generic_GUI.txt
