@@ -3846,23 +3846,23 @@
 
 ## events/WGR_Events.txt
 
-- [ ] `events/WGR_Events.txt:1192` (always-false) Adenauer49.110 covers only 6 of the 8 flag combinations from 107/108/109, so two player choice paths leave no valid option.  
+- [x] `events/WGR_Events.txt:1192` (always-false) Adenauer49.110 covers only 6 of the 8 flag combinations from 107/108/109, so two player choice paths leave no valid option. **Fixed:** Cover both previously omitted amnesty combinations using the existing amnesty outcome matching each scope of offenses.  
   Fix: `Add two options (or a fallback option) for the missing combinations.`
-- [ ] `events/WGR_Events.txt:4609` (other) Several fire_only_once events are sent to more than one country, so only the first recipient ever gets them.  
+- [x] `events/WGR_Events.txt:4609` (other) Several fire_only_once events are sent to more than one country, so only the first recipient ever gets them. **Fixed:** Allow the five shared messages to reach all intended countries and guard the common Reimann popularity effect so it applies only once.  
   Fix: `Remove fire_only_once = yes from these recipient events.`
-- [ ] `events/WGR_Events.txt:5717` (always-false) SchuDeath.4 has options only for Franke>Ollenhauer and Ollenhauer>Franke, so no option is valid when the influences are equal.  
+- [x] `events/WGR_Events.txt:5717` (always-false) SchuDeath.4 has options only for Franke>Ollenhauer and Ollenhauer>Franke, so no option is valid when the influences are equal. **Fixed:** Give Ollenhauer, the historical successor, the tie while preserving both strictly leading outcomes.  
   Fix: `Change one of the triggers to >= (or add an equality option).`
-- [ ] `events/WGR_Events.txt:7990` (cancel-out) Reimann.10 calls WGR_Decrease_KPD_Approval and then WGR_Increase_KPD_Approval in the same option, so they cancel out. The tooltip only shows an increase.  
+- [x] `events/WGR_Events.txt:7990` (cancel-out) Reimann.10 calls WGR_Decrease_KPD_Approval and then WGR_Increase_KPD_Approval in the same option, so they cancel out. The tooltip only shows an increase. **Fixed:** Apply the KPD approval gain described by the event rather than cancelling it with an opposite effect.  
   Fix: `Remove the WGR_Decrease_KPD_Approval = yes line.`
-- [ ] `events/WGR_Events.txt:8191` (other) Reimann.171 annexes WGR into DDR before change_tag_from = WGR, so the WGR player is likely already annexed (game over) when the tag switch runs.  
+- [x] `events/WGR_Events.txt:8191` (other) Reimann.171 annexes WGR into DDR before change_tag_from = WGR, so the WGR player is likely already annexed (game over) when the tag switch runs. **Fixed:** Move the West German player to East Germany before annexation.  
   Fix: `Move DDR = { change_tag_from = WGR } before the annex_country block.`
-- [ ] `events/WGR_Events.txt:9497` (scope) The Gehlen.33/Gehlen.38 ai_chance reads Nato_Trust in USA scope, but Nato_Trust is a WGR variable, so the modifier never applies.  
+- [x] `events/WGR_Events.txt:9497` (scope) The Gehlen.33/Gehlen.38 ai_chance reads Nato_Trust in USA scope, but Nato_Trust is a WGR variable, so the modifier never applies. **Fixed:** Read West Germany’s NATO trust for both American AI reactions.  
   Fix: `Use check_variable = { WGR.Nato_Trust > 70 } (and > 60), or wrap it in WGR = { }.`
-- [ ] `events/WGR_Events.txt:9793` (copy-paste) Gehlen.40 (harsh demands accepted) sets the success flags but does not shorten the WGR_NATO_Bielefeld_Conference mission, unlike its siblings Gehlen.35/350/37.  
+- [x] `events/WGR_Events.txt:9793` (copy-paste) Gehlen.40 (harsh demands accepted) sets the success flags but does not shorten the WGR_NATO_Bielefeld_Conference mission, unlike its siblings Gehlen.35/350/37. **Fixed:** Shorten the conference mission by the same 40 days as the other accepted agreements.  
   Fix: `Add the same add_days_mission_timeout block to Gehlen.40.a.`
-- [ ] `events/WGR_Events.txt:10909` (scope) News event Manstein.10 fires country_event Speidel.0 from its option, so every country that receives the news gets Speidel.0. Speidel.0 is fire_only_once, so whichever country fires it first receives the WGR junta leader and effects.  
+- [x] `events/WGR_Events.txt:10909` (scope) News event Manstein.10 fires country_event Speidel.0 from its option, so every country that receives the news gets Speidel.0. Speidel.0 is fire_only_once, so whichever country fires it first receives the WGR junta leader and effects. **Fixed:** Allow everyone to acknowledge the news but start the junta follow-up only on West Germany’s response.  
   Fix: `Wrap it as WGR = { country_event = Speidel.0 } (or add trigger = { tag = WGR } to the option).`
-- [ ] `events/WGR_Events.txt:11110` (copy-paste) In both Speidel.6 options, the FRA block targets USA instead of WGR.  
+- [x] `events/WGR_Events.txt:11110` (copy-paste) In both Speidel.6 options, the FRA block targets USA instead of WGR. **Fixed:** Give France’s reciprocal opinion modifier to West Germany under both diplomatic choices.  
   Fix: `Change target = USA to target = WGR in both FRA blocks.`
 
 ## events/WMD_NukeEvents.txt
