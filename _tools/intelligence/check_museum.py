@@ -11,8 +11,10 @@ strict silence rule.
 """
 from __future__ import annotations
 
+import os
 import pathlib
 import re
+import struct
 import sys
 import unittest
 import wave
@@ -29,6 +31,7 @@ MUSEUM_SCRIPT_FILES = [
     MOD / 'events/CWIC_Museum_events.txt',
     MOD / 'interface/music_station_cwic_museum.gfx',
     MOD / 'interface/music_station_cwic_museum.gui',
+    MOD / 'interface/CWIC_Museum_news.gfx',
     MOD / 'music/cwic_museum_music.asset',
     MOD / 'music/cwic_museum_songs.txt',
     MOD / 'sound/cwic_museum_sounds.asset',
@@ -471,6 +474,87 @@ class MuseumVerificationTests(unittest.TestCase):
                 if re.search(rf'\b{re.escape(ikey)}\b', p.read_text(encoding='utf-8-sig', errors='replace'))
             ]
             self.assertEqual(len(idea_files), 1, f'Duplicate idea definition files for {ikey}: {idea_files}')
+
+    def test_08_news_pictures_have_the_shape_of_the_news_window(self):
+        # This mod's news window has a tall picture slot (185 x 460). The base game's
+        # own news pictures are 397 x 153: in that slot they lie across the first
+        # paragraph of the report (seen in game on 1.19.5, December 2026).
+        from check_release_hygiene import VANILLA
+        textures = {}
+        pat = re.compile(r'name\s*=\s*"?(GFX_[A-Za-z0-9_]+)"?\s*texturefile\s*=\s*"?([^"\s]+)"?', re.I)
+        for root in (VANILLA / 'interface', MOD / 'interface'):      # the mod's definition wins
+            if root.is_dir():
+                for gfx in sorted(root.rglob('*.gfx')):
+                    for name, tex in pat.findall(strip_comments(gfx.read_text(encoding='utf-8-sig', errors='replace'))):
+                        textures[name] = tex
+
+        def picture_size(tex):
+            for base in (MOD, VANILLA):
+                path = base / tex
+                if path.is_file():
+                    head = path.read_bytes()[:32]
+                    if head.startswith(b'\x89PNG'):
+                        return struct.unpack('>II', head[16:24])
+                    if head.startswith(b'DDS '):
+                        height, width = struct.unpack('<II', head[12:20])
+                        return (width, height)
+                    return None
+            return None
+
+        wrong = []
+        for eid, body in self.news_events.items():
+            pic = find_first(body, 'picture')
+            size = picture_size(textures.get(pic, '')) if pic in textures else None
+            if size is None or abs(size[0] - 185) > 2 or abs(size[1] - 460) > 6:
+                wrong.append((eid, pic, size))
+        self.assertEqual(wrong, [], f'News events whose picture is not about 185 x 460: {wrong}')
+        self.assertIn(MOD / 'interface/CWIC_Museum_news.gfx', MUSEUM_SCRIPT_FILES)
+
+    def test_10_waiters_hold_until_the_day_itself(self):
+        # In game (1.19.5) the Macintosh, due 24 January 1984, was delivered at 03:00 on
+        # the 23rd while its waiter tested "date > 1984.01.23": the engine compares hours
+        # and the waiter runs a few hours into the day. The waiter's date must therefore
+        # be the exhibit's own day, which is the date the pulse tests with "date <".
+        effects = strip_comments(MUSEUM_EFFECTS.read_text(encoding='utf-8'))
+        events = strip_comments(MUSEUM_EVENTS.read_text(encoding='utf-8'))
+        pulse = {
+            int(m.group(2)): m.group(1)
+            for m in re.finditer(
+                r'limit\s*=\s*\{\s*date\s*<\s*([\d.]+)\s*\}\s*country_event\s*=\s*\{\s*id\s*=\s*cwic_museum\.(\d+)\s+days\s*=\s*1\s*\}',
+                effects)
+        }
+        waiter = {
+            int(m.group(1)): m.group(2)
+            for m in re.finditer(
+                r'id\s*=\s*cwic_museum\.(1\d\d\d)\b(?:(?!\bid\s*=).)*?limit\s*=\s*\{\s*date\s*>\s*([\d.]+)\s*\}', events, re.S)
+        }
+        expected = {1000 + n for n in EXPECTED_EXHIBITS}
+        self.assertEqual(set(pulse), expected, 'every waiter is dispatched by the pulse with a "date <" test')
+        self.assertEqual(set(waiter), expected, 'every waiter has a "date >" test')
+        different = {wid: (waiter[wid], pulse[wid]) for wid in sorted(expected) if waiter[wid] != pulse[wid]}
+        self.assertEqual(different, {}, f'waiter date and pulse date differ (waiter, pulse): {different}')
+
+    def test_09_exhibit_titles_fit_on_one_line(self):
+        # The event window gives a title one line of 551 pixels in cwic_event_poynter_22;
+        # a longer title wraps onto the first line of the text (seen in game).
+        sys.path.insert(0, str(HERE.parent / 'gui_preview'))
+        from check_release_hygiene import VANILLA
+        os.environ.setdefault('HOI4_DIR', str(VANILLA))
+        try:
+            import guirender
+            font = guirender.Data().font('cwic_event_poynter_22')
+        except Exception as exc:  # the fonts are read from the mod and the game folders
+            self.skipTest(f'the title font could not be loaded: {exc}')
+        too_wide = []
+        for eid, body in self.country_events.items():
+            key = find_first(body, 'title')
+            if key is None or find_first(body, 'hidden') == 'yes':
+                continue
+            text = self.loc_entries.get(key, '')
+            width = font.width(text)
+            if width > 551:
+                too_wide.append((eid, width, text))
+        self.assertEqual(too_wide, [], f'Titles wider than the 551 pixel title line: {too_wide}')
 
 
 if __name__ == '__main__':

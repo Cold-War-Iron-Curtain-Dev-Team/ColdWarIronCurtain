@@ -207,3 +207,20 @@ once, as the host country: `event cwic_museum.N` for the country event and
 On a normal run, note the day each exhibit appears and compare it with the dated
 comment above its event in `events/CWIC_Museum_events.txt`. The music player should
 list the museum radio station with its three tracks.
+
+### Before letting time run (found on December 1, 2026)
+
+On this branch the clock stops about 26 hours into a new game (14:00 on 2 January 1980
+on the 1980 bookmark) while `error.log` fills with `AI tried to post an invalid
+command: deploy_air_wing_command`; after that the console no longer runs commands. Until
+that is fixed, open the console before unpausing and enter `ai` ("AI is now OFF"). The
+countries then do nothing by themselves, which is enough for dated events: the Macintosh
+exhibit was reached that way from a start on 28 December 1983.
+
+An exhibit is due on the day in the comment above its event. On December 1 the
+Macintosh arrived on 23 January, a day early; the waiters were corrected afterwards and
+the corrected day has not been seen yet, so note the day and the hour.
+
+Museum news events show a section plate (TECHNOLOGY, GAMES, CHESS, MUSIC, FILM &
+TELEVISION) in the tall picture slot; the report beside it must be readable from its
+first word.

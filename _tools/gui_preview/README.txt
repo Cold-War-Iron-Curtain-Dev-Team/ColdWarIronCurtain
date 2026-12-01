@@ -63,3 +63,14 @@ Things learned by looking in game or at the files
     be coloured: every colour code prints black. The case files use the game's
     hoi4_typewriter16/22 font files (white glyphs) under their own font names,
     with the colour codes remapped to inks that read on paper.
+
+Typing into the console safely (added December 2026)
+  A command typed while the console is closed goes to the game: its letters are
+  hotkeys, its space unpauses and its digits set the speed. Put a need: step before
+  every type: step. With the console open the face beside its title is at 45,140 on a
+  3440x1440 screen: need:45,140,206,162,123,30. pix:x,y prints a pixel, to find the
+  values on another screen. A popup that opens while a command is being typed can
+  still take the rest of it, so close popups first.
+
+  On this branch the clock stops about 26 hours into a new game unless the console
+  command "ai" is entered first (see MERGE_ACCEPTANCE.md, December 1, 2026).

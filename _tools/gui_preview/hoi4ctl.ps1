@@ -68,11 +68,29 @@ switch ($Do) {
   'run' {
     # -Text "step|step|...": click:x,y  key:vk[,count]  type:text  sleep:ms  wheel:x,y,delta,count
     #                        cap:path[,scale]  capr:path,x,y,w,h  (every input step re-takes focus first)
+    #                        need:x,y,r,g,b[,tolerance]  pix:x,y
+    # need stops the whole run unless the screen pixel has that colour. Put one before every
+    # type: step that is meant for the console: typed into the game instead, the letters are
+    # hotkeys, the space unpauses and the digits set the speed. pix prints a pixel's colour.
+    function Get-Pixel([int]$px, [int]$py) {
+      $one = New-Object System.Drawing.Bitmap 1, 1
+      $gg = [System.Drawing.Graphics]::FromImage($one)
+      $gg.CopyFromScreen($px, $py, 0, 0, (New-Object System.Drawing.Size 1, 1)); $gg.Dispose()
+      $c = $one.GetPixel(0, 0); $one.Dispose()
+      return $c
+    }
     foreach ($step in ($Text -split '\|')) {
       $name, $arg = $step.Trim() -split ':', 2
       $a = @(if ($arg) { $arg -split ',' })
       switch ($name) {
         'sleep' { Start-Sleep -Milliseconds ([int]$a[0]) }
+        'pix'   { $c = Get-Pixel ([int]$a[0]) ([int]$a[1]); "pixel $($a[0]),$($a[1]) = $($c.R),$($c.G),$($c.B)" }
+        'need'  {
+          $c = Get-Pixel ([int]$a[0]) ([int]$a[1]); $tol = if ($a.Count -gt 5) { [int]$a[5] } else { 24 }
+          if ([Math]::Abs($c.R - [int]$a[2]) -gt $tol -or [Math]::Abs($c.G - [int]$a[3]) -gt $tol -or [Math]::Abs($c.B - [int]$a[4]) -gt $tol) {
+            "STOPPED at '$step': pixel is $($c.R),$($c.G),$($c.B)"; return
+          }
+        }
         'cap'   { Save-Shot ($a[0]) ($(if ($a.Count -gt 1) { [double]$a[1] } else { 0.5 })) 0 0 0 0; "saved $($a[0])" }
         'capr'  { Save-Shot ($a[0]) 1.0 ([int]$a[1]) ([int]$a[2]) ([int]$a[3]) ([int]$a[4]); "saved $($a[0])" }
         default {

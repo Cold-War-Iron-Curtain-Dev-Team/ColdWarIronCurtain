@@ -157,14 +157,16 @@ Design: `CWIC Museum Design.docx` (the author's document; not in the repository)
 - **Audio:** eight event cues (`sound/cwic_museum_sounds.asset`, `cwic_startup_sounds.asset`,
   `cwic_windows_95.asset`) are 44.1 kHz 16-bit stereo PCM, and three radio tracks are Ogg
   Vorbis; every cue an exhibit plays is defined and has its file. The George Harrison
-  events are silent by design. Nothing has been heard in the game yet, and the
-  redistribution status of the recordings is not documented in the repository.
+  events are silent by design. The cues were measured in the game on December 1 (see
+  the native evidence below); the redistribution status of the recordings is not
+  documented in the repository.
 - **Bibliography:** `CWIC Backup/documentation/Bibliography.md` is rebuilt from the
   `# Sources:` comments by `_tools/intelligence/sources_index.py`; the release test fails
   when it is out of date.
-- **Tests:** `python -I -B _tools/intelligence/check_museum.py` (7 tests: encoding,
+- **Tests:** `python -I -B _tools/intelligence/check_museum.py` (10 tests: encoding,
   the exhibit, waiter and news inventory, sprites, text, effects and the Dragon Quest III
-  week, audio, unique names).
+  week, audio, unique names, the shape of news pictures, titles that fit their line,
+  waiters that hold until the day itself).
 
 ## Source regression checks
 
@@ -217,6 +219,84 @@ Result on November 30, 2026, working tree on top of `64ae3292e3`: `check_merge.p
 - Not seen in game: everything added later that day (the section above), and the
   1949, 1960 and 1970 bookmarks.
 
+## Native evidence collected on December 1, 2026
+
+HOI4 1.19.5.0, CWIC alone in the playset; three launches. A one-file overlay kept
+outside the repository added a bookmark on 28 December 1983 (the 1980 bookmark with
+its date changed), so that an exhibit could be reached in minutes. Music and ambience
+were muted for the run, so the only sound the game made came from events.
+
+- **Blocker, not part of this layer: time cannot be run.** On the 1980 bookmark as the
+  United States the clock stops at 14:00 on 2 January 1980, 26 hours in. `error.log`
+  fills with `AI tried to post an invalid command: deploy_air_wing_command` (1.18
+  million lines in about five seconds, until the log reaches its 100 MB limit), and
+  from then on the console no longer runs commands. The same happened at 16:00 on
+  29 December 1983 on the test start. With the console command `ai` entered before
+  that hour ("AI is now OFF") the same start ran 34 days in about a minute with no
+  such line. Which country and which air wing was not looked into. Every gate below
+  that needs time to pass waits on this, or has to be run with the AI off.
+- **Load:** no line in `error.log` names the museum's scripts, sounds, pictures or
+  text, or the case-file folders, in any of the three runs.
+- **Sound (gates 5 and 6):** the game's own output level was read every 20 ms while
+  events were fired from the console (the level only; nothing was recorded). An event
+  with no cue (`cwic_museum.24`) is audible for 2.1 s, which is the stock sound of the
+  event window. With a cue the game was audible for the length of the cue's file:
+
+  | Event | Cue file | Heard |
+  | --- | --- | --- |
+  | `cwic_museum.52` Windows 95 | 6.74 s | 6.46 s |
+  | `cwic_museum.53` Windows 98 | 7.50 s | 7.55 s |
+  | `cwic_museum.51` Quadra 840AV | 2.30 s | 2.34 s |
+  | `cwic_museum.14` Baldur's Gate | 9.21 s | 9.15 s |
+  | `cwic_museum.15` Soul Reaver | 10.00 s | 10.01 s |
+  | `cwic_museum.17` Myst | 26.15 s | 25.95 s |
+  | `cwic_museum.34` Silent Hill | 30.42 s | 30.22 s |
+
+  The Macintosh cue is 0.67 s, shorter than the stock sound, so its length proves
+  nothing; over two firings each, the first 0.7 s of `cwic_museum.50` peaked at 0.77
+  against 0.45 for the event with no cue, and the two matched afterwards. A news
+  event does not repeat a cue for a player who heard it on the exhibit
+  (`cwic_museum.152` after `.52` sounded exactly like a news event with no cue); that
+  is the script's intention. A news cue for a player who had not heard it was not
+  measured.
+- **Arrival on the day (gate 9):** started on 28 December 1983 as the United States
+  with the AI off. The save of 1 February 1984 dates the pulse's flag
+  `cwic_museum_macintosh_1984` at 01:00 on 1 January and the flags the exhibit sets
+  at **03:00 on 23 January**: delivered once, by itself, but a day early. A waiter
+  tested "date > the day before", and the engine compares hours, so that was already
+  true during the day before. All 54 waiters now test the exhibit's own day (the date
+  their pulse block tests with "date <"), and `check_museum.py` holds the two equal.
+  The corrected dates have not been run in the game.
+- **World news two days later (gate 9): not established.** The save lists
+  `cwic_museum.150` among the events that have fired, and the option's research bonus
+  is on the United States. The news did not appear for the United Kingdom, to which
+  the tester had switched by console command in the meantime; a switch may drop the
+  windows waiting for a country, so this shows nothing either way. Separately,
+  `event cwic_museum.160 USA` entered as the United Kingdom did show the Amiga news to
+  the United Kingdom, so a museum news event fired for one country reaches a player
+  of another.
+- **News pictures, found and fixed:** 23 of the 26 museum news events used the base
+  game's news pictures, which are 397 x 153. This mod's news window has a tall slot
+  (185 x 460), and there such a picture lies across the first paragraph of the
+  report. They now use five section plates of the right shape
+  (`interface/CWIC_Museum_news.gfx`, drawn by
+  `_tools/assets/museum_news/make_museum_news_art.ps1`); the Amiga news was seen in
+  game with its plate and all of its text. A photograph of 185 x 460 saved under a
+  plate's file name replaces it. The same four base-game pictures are set on 20
+  events outside the museum (`USA_TECH`, `EUR_COMMODORE` and others), which were
+  not changed.
+- **Titles, found and fixed:** an exhibit title has one line of 551 pixels; three
+  were wider and ran into the first line of the text (`cwic_museum.10`, `.47`, `.64`).
+  They are shortened, and `check_museum.py` measures every title in the game's font.
+  A news headline may run to two lines across the masthead, as elsewhere in the mod.
+- **Seen in their windows:** `cwic_museum.24`, `.50`, `.52`, `.60`, `.64`, `.70` and the
+  news events `.152`, `.160`, `.166`: ordinary event and newspaper windows (none is a
+  superevent), text complete, option in place.
+- **Case-file folders:** the weathered textures were seen in game on both folders, on
+  a file sheet in each and on both tabs of the WMD window.
+- **Left as it was found:** the mod list (28 mods), `settings.txt` and the autosave
+  were restored and compared byte for byte; nothing was added to the saves folder.
+
 ## Remaining native sign-off gates
 
 1. Launch HOI4 on the final `mkultra-dev` head (1949, 1960, 1970, 1980 bookmarks) and
@@ -231,6 +311,7 @@ Result on November 30, 2026, working tree on top of `64ae3292e3`: `check_merge.p
    WP/SOV Psychotronics (multi-country archive notices, Project X, Directorate stages).
 5. Console-test `event cwic_museum.52` and `event cwic_museum.152` to confirm the Windows 95
    startup chime plays cleanly and both event pictures render inside their frames.
+   (Measured and seen on December 1; a person has still to listen to it.)
 
 6. Console-test `event cwic_museum.50`, `event cwic_museum.51` and `event cwic_museum.53` (and
    the news events `cwic_museum.150`, `.151`, `.153`): each sound plays once, each picture
@@ -248,6 +329,12 @@ Result on November 30, 2026, working tree on top of `64ae3292e3`: `check_merge.p
    confirm the day, one delivery, the sound where there is one, and that the world news
    follows two days later for other countries only. As Japan, confirm the Dragon Quest
    III spirit ends seven days after it starts and touches no other country.
+   (December 1: one exhibit arrived by itself a day early and the waiters were
+   corrected; the corrected day, the news for other countries and Japan are still open.)
+10. Find and fix the AI order that stops the clock about 26 hours into a new game
+    (`deploy_air_wing_command`, see December 1), on this branch and on
+    `development-branch`; until then run the gates above with the console command `ai`
+    entered before unpausing.
 
 The step-by-step script for these gates is
 `CWIC Backup/documentation/MKUltra_Playtest_Script.md`.
