@@ -2270,11 +2270,11 @@
 
 ## common/national_focus/WGR_Junta_Speidel.txt
 
-- [ ] `common/national_focus/WGR_Junta_Speidel.txt:199` (typo) add_popularity uses ideology = Fascism (capitalised); the ideology group is lowercase fascism, so the popularity change is invalid/ignored.  
+- [x] `common/national_focus/WGR_Junta_Speidel.txt:199` (typo) add_popularity uses ideology = Fascism (capitalised); the ideology group is lowercase fascism, so the popularity change is invalid/ignored. **Fixed:** Use the defined lowercase ideology keys in the affected popularity effects.  
   Fix: `Lowercase to `ideology = fascism` / `ideology = communism` at all five lines.`
-- [ ] `common/national_focus/WGR_Junta_Speidel.txt:1689` (always-true) NOT with two has_idea children is NOT(A AND B), so the focus is only blocked when the country has both restriction ideas, not either.  
+- [x] `common/national_focus/WGR_Junta_Speidel.txt:1689` (always-true) NOT with two has_idea children is NOT(A AND B), so the focus is only blocked when the country has both restriction ideas, not either. **Refuted:** The engine treats multiple children inside NOT as a NOR. The existing availability block already excludes either active NATO restriction.  
   Fix: `Use two separate NOT blocks (or NOT = { OR = { ... } }).`
-- [ ] `common/national_focus/WGR_Junta_Speidel.txt:2354` (dead-end) Invite_UN_To_Observe_Elections fires Junta_Dem.5, which Make_Speech_to_German_People (line 2333) already fires for Speidel; Junta_Dem.5 is fire_only_once so the second focus reward does nothing.
+- [x] `common/national_focus/WGR_Junta_Speidel.txt:2354` (dead-end) Invite_UN_To_Observe_Elections fires Junta_Dem.5, which Make_Speech_to_German_People (line 2333) already fires for Speidel; Junta_Dem.5 is fire_only_once so the second focus reward does nothing. **Fixed:** Show the existing UN election observer event instead of repeating Speidel’s speech.
 
 ## common/national_focus/WGR_Ollenhauer_53.txt
 
