@@ -2806,13 +2806,13 @@
 
 ## common/scripted_effects/WW3_Europe_Scripted_Effects.txt
 
-- [ ] `common/scripted_effects/WW3_Europe_Scripted_Effects.txt:58` (copy-paste) poland_killed (American spoils) puts Poland into the Soviet sphere while also adding it to the US faction and NATO.  
+- [x] `common/scripted_effects/WW3_Europe_Scripted_Effects.txt:58` (copy-paste) poland_killed (American spoils) puts Poland into the Soviet sphere while also adding it to the US faction and NATO. **Fixed:** Placed American-aligned postwar Poland in the US sphere alongside its NATO membership.  
   Fix: `Change `New_sphere_leader = SOV` to `New_sphere_leader = USA` at line 58.`
-- [ ] `common/scripted_effects/WW3_Europe_Scripted_Effects.txt:263` (typo) set_autonomy uses `autonomous_state` instead of `autonomy_state`, so the SUR/ALE/BRA colony and protectorate setups do not apply.  
+- [x] `common/scripted_effects/WW3_Europe_Scripted_Effects.txt:263` (typo) set_autonomy uses `autonomous_state` instead of `autonomy_state`, so the SUR/ALE/BRA colony and protectorate setups do not apply. **Refuted:** The installed vanilla game uses autonomous_state inside live set_autonomy effects, including Japan’s protectorate and Slovakia’s autonomy outcomes.  
   Fix: `Rename `autonomous_state` to `autonomy_state` at all listed lines.`
-- [ ] `common/scripted_effects/WW3_Europe_Scripted_Effects.txt:327` (copy-paste) luxembourg_killed sets BEL_Capped instead of LUX_Capped, so the LUX_Capped check in SOV_WW3_1950s.txt:623 is never met by Luxembourg.  
+- [x] `common/scripted_effects/WW3_Europe_Scripted_Effects.txt:327` (copy-paste) luxembourg_killed sets BEL_Capped instead of LUX_Capped, so the LUX_Capped check in SOV_WW3_1950s.txt:623 is never met by Luxembourg. **Fixed:** Set Luxembourg’s own capitulation flag for the Soviet World War III focus checks.  
   Fix: `Change to `set_country_flag = LUX_Capped`.`
-- [ ] `common/scripted_effects/WW3_Europe_Scripted_Effects.txt:1156` (cancel-out) andorra_killed sets the pre-1953 MGB party name and then always overwrites it with the KGB name.  
+- [x] `common/scripted_effects/WW3_Europe_Scripted_Effects.txt:1156` (cancel-out) andorra_killed sets the pre-1953 MGB party name and then always overwrites it with the KGB name. **Fixed:** Kept Andorra’s pre-1953 MGB party name and used the KGB name in the alternative branch.  
   Fix: `Wrap the KGB set_party_name in an `else = { }` after the date-limited if.`
 
 ## common/scripted_effects/YUG_scripted_effects.txt
