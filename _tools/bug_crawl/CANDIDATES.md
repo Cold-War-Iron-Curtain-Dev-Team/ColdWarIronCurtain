@@ -3308,9 +3308,9 @@
 
 ## events/HUN_60s.txt
 
-- [ ] `events/HUN_60s.txt:183` (always-false) HUN_Kadar.10.b requires original_tag = HUN AND original_tag = SOV, which can never be true, so neither HUN nor SOV gets a valid option.  
+- [x] `events/HUN_60s.txt:183` (always-false) HUN_Kadar.10.b requires original_tag = HUN AND original_tag = SOV, which can never be true, so neither HUN nor SOV gets a valid option. **Fixed:** Let Hungary and the Soviet Union receive their dedicated response instead of requiring one country to have both original tags.  
   Fix: `trigger = { OR = { original_tag = HUN original_tag = SOV } }`
-- [ ] `events/HUN_60s.txt:632` (other) The famine idea is added for 365 days, but its tracked length variable is set to 180.  
+- [x] `events/HUN_60s.txt:632` (other) The famine idea is added for 365 days, but its tracked length variable is set to 180. **Fixed:** Track the same 365-day famine duration that the event applies.  
   Fix: `THIS.idea_len_@token:famine = 365`
 
 ## events/Hungarian_Events.txt
