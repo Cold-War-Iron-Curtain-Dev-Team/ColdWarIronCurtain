@@ -493,7 +493,7 @@
 
 ## common/decisions/categories/PRC_decision_categories.txt
 
-- [ ] `common/decisions/categories/PRC_decision_categories.txt:198` (always-false) Great Leap Forward category visible on a flag that is never set.
+- [x] `common/decisions/categories/PRC_decision_categories.txt:198` (always-false) Great Leap Forward category visible on a flag that is never set. **Fixed:** Show the Great Leap Forward decision category using the flag set by its launch event and effect.
 
 ## common/decisions/cuba_uprising.txt
 
