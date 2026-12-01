@@ -506,7 +506,7 @@
 
 ## common/decisions/debug_decisions.txt
 
-- [ ] `common/decisions/debug_decisions.txt:857` (copy-paste) WGR_load_tree_WGR_60s loads the Adenauer_49 tree (duplicate of WGR_load_tree_Adenauer_49).
+- [x] `common/decisions/debug_decisions.txt:857` (copy-paste) WGR_load_tree_WGR_60s loads the Adenauer_49 tree (duplicate of WGR_load_tree_Adenauer_49). **Fixed:** Load the defined WGR_60s focus tree from the corresponding debug decision.
 
 ## common/decisions/korean_war.txt
 
