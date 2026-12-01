@@ -327,7 +327,7 @@
 
 ## common/decisions/Religious_Decisions.txt
 
-- [ ] `common/decisions/Religious_Decisions.txt:156` (copy-paste) Shia_Missionaries caps radical_shiaism growth using islamism popularity instead of radical_shiaism.  
+- [x] `common/decisions/Religious_Decisions.txt:156` (copy-paste) Shia_Missionaries caps radical_shiaism growth using islamism popularity instead of radical_shiaism. **Fixed:** Capped Shia missionary popularity growth using radical_shiaism’s own popularity.  
   Fix: `Change the limit to radical_shiaism < 0.25.`
 
 ## common/decisions/SGP.txt
