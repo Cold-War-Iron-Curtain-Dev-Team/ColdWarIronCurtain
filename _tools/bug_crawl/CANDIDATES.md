@@ -774,7 +774,7 @@
 
 ## common/national_focus/50s_LAO.txt
 
-- [ ] `common/national_focus/50s_LAO.txt:134` (copy-paste) LAO_50s_Secure_Support_Abroad lists the same focus twice in its OR prerequisite, so it is only reachable via the Good_Defense route; the sibling Secure_Support_at_Home uses Defense OR Offense.  
+- [x] `common/national_focus/50s_LAO.txt:134` (copy-paste) LAO_50s_Secure_Support_Abroad lists the same focus twice in its OR prerequisite, so it is only reachable via the Good_Defense route; the sibling Secure_Support_at_Home uses Defense OR Offense. **Fixed:** Allow either defense doctrine as a prerequisite for securing support abroad.  
   Fix: `Change the second entry to focus = LAO_50s_The_Best_Defense_is_a_Good_Offense.`
 
 ## common/national_focus/50s_NGA.txt
