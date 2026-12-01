@@ -2051,7 +2051,7 @@
 
 ## common/national_focus/USA_Connally_1980.txt
 
-- [ ] `common/national_focus/USA_Connally_1980.txt:73` (other) add_ideas references undefined idea USA_Trade_Sanctions (WIP-gated focus), so the focus's main effect does nothing.
+- [x] `common/national_focus/USA_Connally_1980.txt:73` (other) add_ideas references undefined idea USA_Trade_Sanctions (WIP-gated focus), so the focus's main effect does nothing. **Fixed:** Apply the existing matching US and Japanese trade sanctions national spirits.
 
 ## common/national_focus/USA_Dole_1980.txt
 
