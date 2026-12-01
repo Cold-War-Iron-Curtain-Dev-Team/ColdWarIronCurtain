@@ -3225,9 +3225,9 @@
 
 ## events/EastGermany.txt
 
-- [ ] `events/EastGermany.txt:842` (scope) ddr.34 (a DDR event) calls set_autonomy with DDR as the target from DDR's own scope.  
+- [x] `events/EastGermany.txt:842` (scope) ddr.34 (a DDR event) calls set_autonomy with DDR as the target from DDR's own scope. **Fixed:** Release East Germany from Soviet autonomy through the actual overlord when that relationship exists.  
   Fix: `SOV = { set_autonomy = { target = DDR autonomy_state = autonomy_free } }`
-- [ ] `events/EastGermany.txt:964` (dead-end) ddr.39, which is reachable from IC_scripted_effects, fires wgr.10, which is not defined.
+- [ ] `events/EastGermany.txt:964` (dead-end) ddr.39, which is reachable from IC_scripted_effects, fires wgr.10, which is not defined. **Deferred:** A localization describes a missing extradition choice, but no wgr.10 event, response options, or corresponding disposition exists. The border-shooting announcement still fires.
 
 ## events/Egypt.txt
 
