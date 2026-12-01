@@ -2023,7 +2023,7 @@
 
 ## common/national_focus/USA_Brown_1984_Second_Term.txt
 
-- [ ] `common/national_focus/USA_Brown_1984_Second_Term.txt:263` (always-false) Second Constitutional Convention always takes the failure branch: the success flag is never set and the referenced mission does not exist.
+- [ ] `common/national_focus/USA_Brown_1984_Second_Term.txt:263` (always-false) Second Constitutional Convention always takes the failure branch: the success flag is never set and the referenced mission does not exist. **Deferred:** The constitutional convention campaign mission and its success producer are missing. The successful convention branch needs a defined campaign outcome.
 
 ## common/national_focus/USA_CIA_50s.txt
 
