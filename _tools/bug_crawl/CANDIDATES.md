@@ -3196,7 +3196,7 @@
 
 ## events/CubanMissileCrisis.txt
 
-- [ ] `events/CubanMissileCrisis.txt:370` (dead-end) cubamc.9 option b fires NATO.21, which is commented out in _NATO_system.txt.  
+- [x] `events/CubanMissileCrisis.txt:370` (dead-end) cubamc.9 option b fires NATO.21, which is commented out in _NATO_system.txt. **Fixed:** Remove the obsolete NATO event from the invasion option; the active alliance and crisis chain already handle the response.  
   Fix: `Remove the call, or restore NATO.21.`
 
 ## events/Cyprus.txt
