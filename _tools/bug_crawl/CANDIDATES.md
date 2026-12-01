@@ -2943,7 +2943,7 @@
 
 ## common/scripted_guis/CWIC_politics_gui.txt
 
-- [ ] `common/scripted_guis/CWIC_politics_gui.txt:2` (copy-paste) Scripted GUI name CWIC_faction_icons is defined twice (also CWIC_faction_icon_gui.txt:2); one definition overrides the other, so either the diplomacy faction icon or the politics-tab economy/sphere icons is lost.  
+- [x] `common/scripted_guis/CWIC_politics_gui.txt:2` (copy-paste) Scripted GUI name CWIC_faction_icons is defined twice (also CWIC_faction_icon_gui.txt:2); one definition overrides the other, so either the diplomacy faction icon or the politics-tab economy/sphere icons is lost. **Fixed:** Give the politics status icons a distinct scripted GUI name so the diplomacy definition can coexist.  
   Fix: `rename the politics one, e.g. CWIC_politics_status_icons`
 
 ## common/scripted_guis/JAP_National_Diet.txt
