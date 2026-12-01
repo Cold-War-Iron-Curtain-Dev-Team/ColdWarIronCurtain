@@ -2475,7 +2475,7 @@
 
 ## common/scripted_effects/CWIC_MNC_Effects.txt
 
-- [ ] `common/scripted_effects/CWIC_MNC_Effects.txt:422` (other) A leftover else_if chain on the tier-change cache check re-adds the governance stress idea every tick when the tier has not changed, so the cache does nothing for tiers 2 to 5.  
+- [x] `common/scripted_effects/CWIC_MNC_Effects.txt:422` (other) A leftover else_if chain on the tier-change cache check re-adds the governance stress idea every tick when the tier has not changed, so the cache does nothing for tiers 2 to 5. **Fixed:** Removed the stale fallback that re-added stress ideas on every pulse despite the tier-change cache.  
   Fix: `Delete lines 422-438 (the else_if chain and the trailing `else = { }` after the cache-guarded `if`).`
 
 ## common/scripted_effects/CWIC_MNC_Generated_Effects.txt
