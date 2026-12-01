@@ -1102,7 +1102,7 @@
 
 ## common/national_focus/Congo_50s.txt
 
-- [ ] `common/national_focus/Congo_50s.txt:1188` (copy-paste) COG_Align_with_Portugal (in DOC's tree) changes relations between French Congo (COG) and Portugal instead of DOC.  
+- [x] `common/national_focus/Congo_50s.txt:1188` (copy-paste) COG_Align_with_Portugal (in DOC's tree) changes relations between French Congo (COG) and Portugal instead of DOC. **Fixed:** Improve relations between the Congo completing the focus and Portugal.  
   Fix: `replace COG with ROOT in both opinion blocks`
 
 ## common/national_focus/Cuba_50s.txt
