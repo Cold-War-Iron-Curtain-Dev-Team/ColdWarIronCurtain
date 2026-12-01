@@ -2045,9 +2045,9 @@
 
 ## common/national_focus/USA_Clinton_1984_First_Term.txt
 
-- [ ] `common/national_focus/USA_Clinton_1984_First_Term.txt:157` (copy-paste) Bradley-Gephardt Tax Reform focus shows the Worker Displacement Relief Act tooltip instead of its own.  
+- [x] `common/national_focus/USA_Clinton_1984_First_Term.txt:157` (copy-paste) Bradley-Gephardt Tax Reform focus shows the Worker Displacement Relief Act tooltip instead of its own. **Fixed:** Show the tax reform bill’s own vote tooltip.  
   Fix: `custom_effect_tooltip = Bradley_Gephardt_Tax_Reform_Act_Vote_TT`
-- [ ] `common/national_focus/USA_Clinton_1984_First_Term.txt:281` (copy-paste) National Service Trust Fund focus sets the Childhood Healthcare Access bill flag, duplicating the sibling focus, so its own bill is never queued.
+- [ ] `common/national_focus/USA_Clinton_1984_First_Term.txt:281` (copy-paste) National Service Trust Fund focus sets the Childhood Healthcare Access bill flag, duplicating the sibling focus, so its own bill is never queued. **Deferred:** The focus copies the childcare bill. No National Service Trust Fund bill or replacement reward is defined.
 
 ## common/national_focus/USA_Connally_1980.txt
 
