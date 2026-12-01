@@ -1869,11 +1869,11 @@
 
 ## common/national_focus/Saudi_60s.txt
 
-- [ ] `common/national_focus/Saudi_60s.txt:410` (other) SAU_combat_desertification adds idea SAU_desertification which is not defined anywhere in common/ideas, so the focus has no effect.  
+- [x] `common/national_focus/Saudi_60s.txt:410` (other) SAU_combat_desertification adds idea SAU_desertification which is not defined anywhere in common/ideas, so the focus has no effect. **Fixed:** Grant Saudi Arabia’s existing anti-desertification national spirit.  
   Fix: `Define SAU_desertification in common/ideas/saudi_arabia.txt or point to an existing idea.`
-- [ ] `common/national_focus/Saudi_60s.txt:475` (copy-paste) KUW gets SAU_KUW_trade, whose targeted_modifier targets KUW itself; KUW should get SAU_KUW_SAU, which targets SAU (see the Jordan pattern at line 2442).  
+- [x] `common/national_focus/Saudi_60s.txt:475` (copy-paste) KUW gets SAU_KUW_trade, whose targeted_modifier targets KUW itself; KUW should get SAU_KUW_SAU, which targets SAU (see the Jordan pattern at line 2442). **Fixed:** Give Kuwait the Saudi-targeted trading spirit when the railway link opens.  
   Fix: `Line 475: add_ideas = SAU_KUW_SAU`
-- [ ] `common/national_focus/Saudi_60s.txt:2332` (typo) modify_building_resources uses resource = steel_factory, which is a building, not a resource, so the effect is invalid.  
+- [x] `common/national_focus/Saudi_60s.txt:2332` (typo) modify_building_resources uses resource = steel_factory, which is a building, not a resource, so the effect is invalid. **Fixed:** Use the defined steel resource for the generator investment’s refinery effect.  
   Fix: `Use a real resource key (e.g. resource = steel) or remove the block.`
 
 ## common/national_focus/Shared_MLA_MQJ.txt
