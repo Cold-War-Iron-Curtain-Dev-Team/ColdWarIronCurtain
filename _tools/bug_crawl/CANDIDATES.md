@@ -1361,7 +1361,7 @@
 
 ## common/national_focus/IRAN_1960s.txt
 
-- [ ] `common/national_focus/IRAN_1960s.txt:1638` (copy-paste) PER_Subjugate_the_Pakistanis gives Pakistan cores on every Afghan state instead of giving Iran cores.
+- [x] `common/national_focus/IRAN_1960s.txt:1638` (copy-paste) PER_Subjugate_the_Pakistanis gives Pakistan cores on every Afghan state instead of giving Iran cores. **Fixed:** The Pakistan subjugation focus now cores Pakistani states for Iran, like the adjacent Afghan subjugation focus targets its own opposing country.
 
 ## common/national_focus/IRQ_Qasim.txt
 
