@@ -2906,7 +2906,7 @@
 
 ## common/scripted_effects/yard_casualty_script.txt
 
-- [ ] `common/scripted_effects/yard_casualty_script.txt:54` (typo) The digit-search loop sets temp var 'break', but the loop's break variable is 'b' and the inner for_loop_effect has no break, so the loop never stops at the matching digit and later iterations overwrite it.  
+- [x] `common/scripted_effects/yard_casualty_script.txt:54` (typo) The digit-search loop sets temp var 'break', but the loop's break variable is 'b' and the inner for_loop_effect has no break, so the loop never stops at the matching digit and later iterations overwrite it. **Fixed:** Connect the inner digit-search loop to its break variable so later iterations cannot overwrite the matched digit.  
   Fix: `Add break = break to the inner for_loop_effect (or set_temp_variable = { b = 1 } with break = b on that loop).`
 
 ## common/scripted_guis/Arab_League_gui.txt
