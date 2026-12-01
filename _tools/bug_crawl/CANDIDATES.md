@@ -3468,9 +3468,9 @@
 
 ## events/Liberian_Events.txt
 
-- [ ] `events/Liberian_Events.txt:46` (scope) NPF/IPF (and later LPC/ECO) are created as dynamic countries with cosmetic tags, but later events scope to the real tags NPF/IPF/ULM/LPC, which never exist, so those war declarations, OOB loads and state transfers do nothing.  
+- [x] `events/Liberian_Events.txt:46` (scope) NPF/IPF (and later LPC/ECO) are created as dynamic countries with cosmetic tags, but later events scope to the real tags NPF/IPF/ULM/LPC, which never exist, so those war declarations, OOB loads and state transfers do nothing. **Fixed:** Save the dynamic NPFL, INPFL, and LPC as global targets and use them for subsequent wars, reinforcements, and the Sierra Leone alliance. Keep ULM as the defined static tag used by its existing deployment.  
   Fix: `Save each dynamic country as a global event target (as done for LIB_ecomog) and reference event_target:<name> instead of the bare tags.`
-- [ ] `events/Liberian_Events.txt:121` (copy-paste) ECOMOG dynamic country is given ruling_party = nationalist but 100% neutrality popularity and a neutrality party name.  
+- [x] `events/Liberian_Events.txt:121` (copy-paste) ECOMOG dynamic country is given ruling_party = nationalist but 100% neutrality popularity and a neutrality party name. **Fixed:** Use the neutrality governing group for ECOMOG to match its party, leader ideology and popularity.  
   Fix: `Change ruling_party to neutrality.`
 
 ## events/MLA.txt
