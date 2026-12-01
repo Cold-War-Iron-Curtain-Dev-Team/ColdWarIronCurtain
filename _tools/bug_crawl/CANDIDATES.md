@@ -3602,7 +3602,7 @@
 
 ## events/Persia.txt
 
-- [ ] `events/Persia.txt:251` (dead-end) persia.11 and persia.12 fire news.506, news.507 and news.508, and none of these events exist.  
+- [x] `events/Persia.txt:251` (dead-end) persia.11 and persia.12 fire news.506, news.507 and news.508, and none of these events exist. **Fixed:** Remove the three calls to absent news stories while preserving the original choices and territorial effects.  
   Fix: `Define news.506-508 or remove the calls`
 
 ## events/Philippines.txt
