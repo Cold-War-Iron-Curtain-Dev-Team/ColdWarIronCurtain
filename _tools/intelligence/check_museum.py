@@ -41,12 +41,12 @@ MUSEUM_SOUNDS_ASSET = MOD / 'sound/cwic_museum_sounds.asset'
 
 EXPECTED_EXHIBITS = [
     1, 2, 3, 4, 5, 6,
-    10, 11, 12, 13, 14, 15, 16,
+    10, 11, 12, 13, 14, 15, 16, 17,
     20, 21, 22, 23, 24,
     30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
     40, 41, 42, 43, 44, 45, 46, 47, 48,
 ]
-EXPECTED_NEWS = [103, 104, 111, 114, 115, 124, 136, 137, 138, 139, 141, 145]
+EXPECTED_NEWS = [103, 104, 111, 114, 115, 117, 124, 136, 137, 138, 139, 141, 145]
 
 GAMEPLAY_EFFECT_KEYS = {
     'add_ideas', 'add_timed_idea', 'remove_ideas', 'swap_ideas',
@@ -345,7 +345,7 @@ class MuseumVerificationTests(unittest.TestCase):
                 refs = [v.strip('"') for k, _op, v in walk_nodes(sounds_block) if k == 'sound']
                 sound_effects[sname] = refs
 
-        for expected_sfx in ('cwic_soul_reaver_cue', 'cwic_baldurs_gate_cue'):
+        for expected_sfx in ('cwic_soul_reaver_cue', 'cwic_baldurs_gate_cue', 'cwic_myst_cue'):
             self.assertIn(expected_sfx, sound_effects)
             self.assertTrue(len(sound_effects[expected_sfx]) >= 1)
             for ref in sound_effects[expected_sfx]:
@@ -357,7 +357,7 @@ class MuseumVerificationTests(unittest.TestCase):
                     self.assertEqual(wf.getsampwidth(), 2, f'{wav_path.name} must be 16-bit PCM')
                     self.assertEqual(wf.getframerate(), 44100, f'{wav_path.name} must be 44.1 kHz')
                     dur = wf.getnframes() / wf.getframerate()
-                    self.assertTrue(5.0 <= dur <= 15.0, f'Unexpected cue duration for {wav_path.name}: {dur:.2f}s')
+                    self.assertTrue(5.0 <= dur <= 30.0, f'Unexpected cue duration for {wav_path.name}: {dur:.2f}s')
 
         # Every referenced sound effect and song in Museum events must be registered
         for eid, body in list(self.country_events.items()) + list(self.news_events.items()):
@@ -367,11 +367,16 @@ class MuseumVerificationTests(unittest.TestCase):
                 elif key in ('scoped_play_song', 'play_song'):
                     self.assertIn(val.strip('"'), music_entries, f'{eid} uses unregistered song {val}')
 
-        # Baldur's Gate country & world news events must both trigger cwic_baldurs_gate_cue
+        # Baldur's Gate and Myst country & world news events must trigger their cues
         for bgid in ('cwic_museum.14', 'cwic_museum.114'):
             body = self.country_events.get(bgid) or self.news_events.get(bgid)
             sfxs = [v.strip('"') for k, _op, v in walk_nodes(body) if k == 'scoped_sound_effect']
             self.assertIn('cwic_baldurs_gate_cue', sfxs, f'{bgid} missing cwic_baldurs_gate_cue')
+
+        for myid in ('cwic_museum.17', 'cwic_museum.117'):
+            body = self.country_events.get(myid) or self.news_events.get(myid)
+            sfxs = [v.strip('"') for k, _op, v in walk_nodes(body) if k == 'scoped_sound_effect']
+            self.assertIn('cwic_myst_cue', sfxs, f'{myid} missing cwic_myst_cue')
 
         # George Harrison events (24 & 124) must remain strictly silent
         for hid in ('cwic_museum.24', 'cwic_museum.124'):

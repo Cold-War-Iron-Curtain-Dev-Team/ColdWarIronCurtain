@@ -772,6 +772,84 @@ country_event = {
 	}
 }
 
+# 24 September 1993: Cyan & Broderbund release Myst on CD-ROM (USA + World)
+# Plays Robyn Miller's opening fissure motif (sound/events/cwic_myst_cue.wav).
+country_event = {
+	id = cwic_museum.1017
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1993.09.23 }
+			country_event = cwic_museum.17
+		}
+		else = { country_event = { id = cwic_museum.1017 days = 1 } }
+	}
+}
+
+country_event = {
+	id = cwic_museum.17
+	title = cwic_museum.17.t
+	desc = cwic_museum.17.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_museum_seen_myst_1993
+			set_country_flag = cwic_heard_myst_cue
+			scoped_sound_effect = cwic_myst_cue
+		}
+	}
+
+	option = {
+		name = cwic_museum.17.a
+		add_political_power = 20
+		add_stability = 0.01
+		add_tech_bonus = {
+			name = cwic_museum_myst_cdrom_bonus
+			bonus = 0.5
+			uses = 1
+			category = consumer_electronics_tech
+		}
+		add_timed_idea = {
+			idea = USA_cdrom_multimedia_boom
+			days = 365
+		}
+		news_event = { id = cwic_museum.117 days = 2 }
+	}
+}
+
+news_event = {
+	id = cwic_museum.117
+	title = cwic_museum.117.t
+	desc = cwic_museum.117.d
+	picture = GFX_news_event_generic_read_write
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_museum_seen_myst_1993 }
+	}
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			every_country = {
+				limit = {
+					is_ai = no
+					NOT = { has_country_flag = cwic_heard_myst_cue }
+				}
+				scoped_sound_effect = cwic_myst_cue
+			}
+		}
+	}
+
+	option = {
+		name = cwic_museum.117.a
+	}
+}
+
 ###############################################################################
 # C. UK & CONTINENTAL EUROPE — COMPUTING, CYBERCULTURE, A-LIFE & HARRISON (20-24)
 ###############################################################################
