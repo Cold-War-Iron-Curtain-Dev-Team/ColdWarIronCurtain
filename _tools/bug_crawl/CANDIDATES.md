@@ -118,9 +118,9 @@
 
 ## common/decisions/Cuban_Insurgency.txt
 
-- [ ] `common/decisions/Cuban_Insurgency.txt:43` (copy-paste) crush_batista_loyalists was copied from the Croatian Crusader insurgency: checks crusader_insurgency and state 163 (Osijek) instead of anti_castro_insurgency and Cuban state 1769.  
+- [x] `common/decisions/Cuban_Insurgency.txt:43` (copy-paste) crush_batista_loyalists was copied from the Croatian Crusader insurgency: checks crusader_insurgency and state 163 (Osijek) instead of anti_castro_insurgency and Cuban state 1769. **Fixed:** Use the anti-Castro counter and Matanzas in Batista loyalist suppression, initialize that counter in the Cuban uprising, and resolve the revolt on mission timeout.  
   Fix: `Replace crusader_insurgency with anti_castro_insurgency (lines 43-44) and state 163 with 1769 (lines 49, 65).`
-- [ ] `common/decisions/Cuban_Insurgency.txt:105` (dead-end) CUB_bomb_insurgents fires events CUB_insurgency_bombing.0/.1 which do not exist (no namespace defined anywhere).
+- [x] `common/decisions/Cuban_Insurgency.txt:105` (dead-end) CUB_bomb_insurgents fires events CUB_insurgency_bombing.0/.1 which do not exist (no namespace defined anywhere). **Fixed:** Define and localize both missing Cuban bombing outcomes, using the insurgency effects of the closely matched Crusader decision.
 
 ## common/decisions/Cyprus_Emergency.txt
 
