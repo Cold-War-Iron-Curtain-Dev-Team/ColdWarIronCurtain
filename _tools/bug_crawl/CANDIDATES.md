@@ -707,9 +707,9 @@
 
 ## common/national_focus/1950s_BUL.txt
 
-- [ ] `common/national_focus/1950s_BUL.txt:381` (other) Sequential ifs: first adds gulag_politic, second then sees it and immediately adds gulag_politic_expanded too.  
+- [x] `common/national_focus/1950s_BUL.txt:381` (other) Sequential ifs: first adds gulag_politic, second then sees it and immediately adds gulag_politic_expanded too. **Fixed:** Advance one gulag level at a time and replace the old spirit on upgrade.  
   Fix: `Change second if to else_if and swap gulag_politic for gulag_politic_expanded (remove_ideas = gulag_politic).`
-- [ ] `common/national_focus/1950s_BUL.txt:791` (other) Same sequential-if gulag bug in BUL_Arrest_The_Resisters.  
+- [x] `common/national_focus/1950s_BUL.txt:791` (other) Same sequential-if gulag bug in BUL_Arrest_The_Resisters. **Fixed:** Advance one gulag level at a time and replace the old spirit on upgrade.  
   Fix: `Use else_if and remove gulag_politic when upgrading.`
 
 ## common/national_focus/1950s_CAN.txt
