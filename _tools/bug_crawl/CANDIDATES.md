@@ -2343,7 +2343,7 @@
 
 ## common/on_actions/DOM_on_actions.txt
 
-- [ ] `common/on_actions/DOM_on_actions.txt:6` (scope) Civil-war end checks read has_country_flag = dominican_civil_war on ROOT (the capitulating DML/DMC), but the flag is only ever set on DOM, so neither end event can fire.  
+- [x] `common/on_actions/DOM_on_actions.txt:6` (scope) Civil-war end checks read has_country_flag = dominican_civil_war on ROOT (the capitulating DML/DMC), but the flag is only ever set on DOM, so neither end event can fire. **Fixed:** Looked up the Dominican civil-war flag on DOM before resolving either rebel capitulation.  
   Fix: `Replace `has_country_flag = dominican_civil_war` with `DOM = { has_country_flag = dominican_civil_war }` at lines 6 and 25`
 
 ## common/on_actions/IC_Failsafe_on_actions.txt
