@@ -908,15 +908,15 @@
 
 ## common/national_focus/60s_NGA.txt
 
-- [ ] `common/national_focus/60s_NGA.txt:251` (other) NGA_expand_northern_islamic_schools cascades: illiteracy_2 is swapped to illiteracy_1, then the next if immediately removes illiteracy_1, so level 2 loses both tiers at once.  
+- [x] `common/national_focus/60s_NGA.txt:251` (other) NGA_expand_northern_islamic_schools cascades: illiteracy_2 is swapped to illiteracy_1, then the next if immediately removes illiteracy_1, so level 2 loses both tiers at once. **Fixed:** Reduce illiteracy by one tier when expanding northern Islamic schools.  
   Fix: `Change the second if to else_if`
-- [ ] `common/national_focus/60s_NGA.txt:2427` (other) NGA_found_the_port_of_harcourt_university education ifs are ordered 1,0,2 without else, so a country at level 1 is set to 2 and then the level-2 check fires and sets 3 (double increase).  
+- [x] `common/national_focus/60s_NGA.txt:2427` (other) NGA_found_the_port_of_harcourt_university education ifs are ordered 1,0,2 without else, so a country at level 1 is set to 2 and then the level-2 check fires and sets 3 (double increase). **Fixed:** Advance the education law by one level when founding the university.  
   Fix: `Use if/else_if chain (or order 2,1,0)`
-- [ ] `common/national_focus/60s_NGA.txt:2961` (copy-paste) In NGA_african_socialist_bloc, MZB guarantees itself instead of RCG.  
+- [x] `common/national_focus/60s_NGA.txt:2961` (copy-paste) In NGA_african_socialist_bloc, MZB guarantees itself instead of RCG. **Fixed:** Have Mozambique guarantee Congo-Brazzaville rather than itself in the African Socialist Bloc.  
   Fix: `MZB = { give_guarantee = NGA give_guarantee = RCG give_guarantee = ANG }`
-- [ ] `common/national_focus/60s_NGA.txt:3614` (other) NGA_attract_foreign_business_in_lagos tax ifs cascade (5->4, then 4->3, 3->2, 2->1), so any tax level 2-5 drops all the way to 1 instead of one step.  
+- [x] `common/national_focus/60s_NGA.txt:3614` (other) NGA_attract_foreign_business_in_lagos tax ifs cascade (5->4, then 4->3, 3->2, 2->1), so any tax level 2-5 drops all the way to 1 instead of one step. **Fixed:** Lower the top tax band by only one level when attracting foreign business to Lagos.  
   Fix: `Convert to if/else_if chain`
-- [ ] `common/national_focus/60s_NGA.txt:4916` (typo) NGA_reconstruction records idea timer variables under token FRA_reconstruction while the idea added is FRA_Reconstruction (case mismatch), so the timer variables don't match the idea.  
+- [x] `common/national_focus/60s_NGA.txt:4916` (typo) NGA_reconstruction records idea timer variables under token FRA_reconstruction while the idea added is FRA_Reconstruction (case mismatch), so the timer variables don't match the idea. **Fixed:** Track the reconstruction spirit’s timer under its actual idea token.  
   Fix: `Use @token:FRA_Reconstruction`
 
 ## common/national_focus/60s_NGR.txt
