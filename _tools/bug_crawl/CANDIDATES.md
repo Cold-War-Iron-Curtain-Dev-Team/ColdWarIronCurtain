@@ -3586,11 +3586,11 @@
 
 ## events/Pakistan_60s_Foriegn_Event_Chains.txt
 
-- [ ] `events/Pakistan_60s_Foriegn_Event_Chains.txt:637` (cancel-out) PAK_Kashmir_Unrest.3 re-adds timed idea Radio_Free_Kashmir and then immediately swaps it out for Radio_Free_Kashmir2, so the timed add and its idea_len/idea_date variables are pointless and Radio_Free_Kashmir2 becomes permanent.  
+- [x] `events/Pakistan_60s_Foriegn_Event_Chains.txt:637` (cancel-out) PAK_Kashmir_Unrest.3 re-adds timed idea Radio_Free_Kashmir and then immediately swaps it out for Radio_Free_Kashmir2, so the timed add and its idea_len/idea_date variables are pointless and Radio_Free_Kashmir2 becomes permanent. **Fixed:** Remove the prior radio spirit and grant its upgraded version for the intended three years with matching timer metadata.  
   Fix: `Drop the add_timed_idea/set_variable lines; add Radio_Free_Kashmir2 as a timed idea if a duration is intended`
-- [ ] `events/Pakistan_60s_Foriegn_Event_Chains.txt:670` (cancel-out) PAK_Kashmir_Unrest.4 option b removes Radio_Free_Kashmir2 and then swap_ideas tries to remove the same (already removed) idea to add Kashmir_Agitation.  
+- [x] `events/Pakistan_60s_Foriegn_Event_Chains.txt:670` (cancel-out) PAK_Kashmir_Unrest.4 option b removes Radio_Free_Kashmir2 and then swap_ideas tries to remove the same (already removed) idea to add Kashmir_Agitation. **Fixed:** Remove the old radio spirit only once, then apply the documented four-year Kashmir Agitation spirit and track its duration.  
   Fix: `Delete the standalone 'remove_ideas = Radio_Free_Kashmir2' line`
-- [ ] `events/Pakistan_60s_Foriegn_Event_Chains.txt:816` (copy-paste) KASHMIR_60s.3 (status-quo settlement, India keeps its Kashmir) gives PAK cores on India's Kashmir states instead of RAJ cores.  
+- [x] `events/Pakistan_60s_Foriegn_Event_Chains.txt:816` (copy-paste) KASHMIR_60s.3 (status-quo settlement, India keeps its Kashmir) gives PAK cores on India's Kashmir states instead of RAJ cores. **Fixed:** Core the Indian-owned side of Kashmir for India in the status-quo settlement, while Pakistan retains cores on its own side.  
   Fix: `add_core_of = RAJ inside the RAJ block`
 
 ## events/Pakistani_Events.txt
