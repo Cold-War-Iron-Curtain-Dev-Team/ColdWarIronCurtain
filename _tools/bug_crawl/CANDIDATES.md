@@ -650,9 +650,9 @@
 
 ## common/ideas/finland.txt
 
-- [ ] `common/ideas/finland.txt:531` (always-false) sisu is allowed only when date > 1981.01.01, but allowed is evaluated at game start (1950s), so the designer is never available.  
+- [x] `common/ideas/finland.txt:531` (always-false) sisu is allowed only when date > 1981.01.01, but allowed is evaluated at game start (1950s), so the designer is never available. **Fixed:** Keep Finland as the company’s eligible country and evaluate the unlock during play.  
   Fix: `allowed = { original_tag = FIN } and put date > 1981.01.01 in available/visible.`
-- [ ] `common/ideas/finland.txt:585` (always-false) Nokia's allowed block requires has_country_flag = nokia, but allowed is only evaluated at game start and the flag is set later by focus, so Nokia can never be hired.  
+- [x] `common/ideas/finland.txt:585` (always-false) Nokia's allowed block requires has_country_flag = nokia, but allowed is only evaluated at game start and the flag is set later by focus, so Nokia can never be hired. **Fixed:** Keep Finland as the company’s eligible country and evaluate the unlock during play.  
   Fix: `Keep allowed = { original_tag = FIN } and move has_country_flag = nokia into available (and visible).`
 
 ## common/ideas/israel_ideas.txt
