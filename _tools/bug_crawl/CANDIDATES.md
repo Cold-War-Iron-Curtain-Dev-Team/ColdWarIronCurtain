@@ -3401,22 +3401,22 @@
 
 ## events/KMT_China_Events.txt
 
-- [ ] `events/KMT_China_Events.txt:1801` (typo) add_popularity uses ideology = social_liberalism (lowercase); the ideology is Social_Liberalism, so the popularity change is ignored. The same typo appears at lines 8062 and 8088 (KMT_Shanghai.3).  
+- [x] `events/KMT_China_Events.txt:1801` (typo) add_popularity uses ideology = social_liberalism (lowercase); the ideology is Social_Liberalism, so the popularity change is ignored. The same typo appears at lines 8062 and 8088 (KMT_Shanghai.3). **Fixed:** Use the active Social Liberalism ideology key in the Taiwan and Shanghai popularity effects.  
   Fix: `ideology = Social_Liberalism`
-- [ ] `events/KMT_China_Events.txt:2597` (cancel-out) Strait_Crisis.18 option b adds the timed idea CHI_operation_black_magic_idea and then removes it in the same option.  
+- [x] `events/KMT_China_Events.txt:2597` (cancel-out) Strait_Crisis.18 option b adds the timed idea CHI_operation_black_magic_idea and then removes it in the same option. **Fixed:** Keep the timed Operation Black Magic idea when that option adds it.  
   Fix: `Delete the hidden_effect remove_ideas line.`
-- [ ] `events/KMT_China_Events.txt:3466` (other) CHI_INDO.8 option a (CHI only) re-fires CHI_INDO.8 to CHI itself, so CHI gets the same event again every time it picks this option.  
+- [x] `events/KMT_China_Events.txt:3466` (other) CHI_INDO.8 option a (CHI only) re-fires CHI_INDO.8 to CHI itself, so CHI gets the same event again every time it picks this option. **Fixed:** Prevent China’s event option from resending the event to itself; Vietnam still receives its copy.  
   Fix: `Remove country_event = CHI_INDO.8 from the CHI block; keep the VIE one.`
-- [ ] `events/KMT_China_Events.txt:4368` (typo) TIBET_KMT.4 uses promote_character = social_democrat inside a character scope, which is not a valid usage and does nothing.
-- [ ] `events/KMT_China_Events.txt:4372` (copy-paste) TIBET_KMT.4 option a repeats the set_cosmetic_tag, news_event TIBET_KMT.6 and focus completion lines, so the news event fires twice.  
+- [x] `events/KMT_China_Events.txt:4368` (typo) TIBET_KMT.4 uses promote_character = social_democrat inside a character scope, which is not a valid usage and does nothing. **Fixed:** Keep the valid scoped promotion of Tenzin Gyatso to his Social Democratic role and remove the redundant unqualified promotion, which requires an explicit ideology for a multi-role character.
+- [x] `events/KMT_China_Events.txt:4372` (copy-paste) TIBET_KMT.4 option a repeats the set_cosmetic_tag, news_event TIBET_KMT.6 and focus completion lines, so the news event fires twice. **Fixed:** Apply Tibet’s submission cosmetic tag, announcement and Chinese focus completion once.  
   Fix: `Delete lines 4375-4377.`
-- [ ] `events/KMT_China_Events.txt:5459` (copy-paste) KMT_50s_Mainland.39 is sent to USA but gives the resource rights to ENG.  
+- [x] `events/KMT_China_Events.txt:5459` (copy-paste) KMT_50s_Mainland.39 is sent to USA but gives the resource rights to ENG. **Fixed:** Grant the agreed mining rights to the United States, the recipient of the offer.  
   Fix: `receiver = USA (or ROOT)`
-- [ ] `events/KMT_China_Events.txt:7273` (other) KMT_Civilwar.31 goes to both PRC and CHI, and each copy's immediate block sends KMT_Civilwar.32 to both, so each country gets .32 twice and Changheng_campaign is activated repeatedly.  
+- [x] `events/KMT_China_Events.txt:7273` (other) KMT_Civilwar.31 goes to both PRC and CHI, and each copy's immediate block sends KMT_Civilwar.32 to both, so each country gets .32 twice and Changheng_campaign is activated repeatedly. **Fixed:** Send one Changheng follow-up per country and have only the Nationalist recipient start the mission.  
   Fix: `Wrap the .31 immediate in if = { limit = { tag = CHI } ... }`
-- [ ] `events/KMT_China_Events.txt:7365` (always-false) KMT_Civilwar.34 is fire_only_once, so the copies it sends to SOV and PRC from its own immediate block are blocked, and the non-CHI option never shows.  
+- [x] `events/KMT_China_Events.txt:7365` (always-false) KMT_Civilwar.34 is fire_only_once, so the copies it sends to SOV and PRC from its own immediate block are blocked, and the non-CHI option never shows. **Fixed:** Send distinct Xinjiang annexation notifications to the Soviet Union and the PRC after China confirms annexation, avoiding blocked self-calls.  
   Fix: `Move the SOV/PRC notification to a separate event, or drop fire_only_once and limit the immediate block to tag = CHI.`
-- [ ] `events/KMT_China_Events.txt:7416` (scope) In KMT_Civilwar.35, the else_if/else capital fallbacks are inside the first if body instead of after it, so they never act as fallbacks when state 601 is lost.  
+- [x] `events/KMT_China_Events.txt:7416` (scope) In KMT_Civilwar.35, the else_if/else capital fallbacks are inside the first if body instead of after it, so they never act as fallbacks when state 601 is lost. **Fixed:** Evaluate the Nationalist capital fallbacks in sequence and leave a government already moved to Taipei in place.  
   Fix: `Close the if block after CHI = {set_capital = {state = 601 }} so else_if/else follow it.`
 
 ## events/KOR_Bad_End_Events.txt
