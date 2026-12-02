@@ -745,7 +745,7 @@ AI or `trade_automation = 2`. A good is imported when its monthly balance is bel
 4.99 (basic) / 3.99. Largest seller, amount `−balance / 5` (basic) or `/ 4`, booked into `cg_*_promised`;
 45-day cooldown per good (`cg_import_cd_<good>`).
 
-### 11.6 Civilian-factory neutrality (`cwic_update_trade_civ_neutrality`, `:839`, daily)
+### 11.6 Civilian-factory neutrality (`cwic_update_trade_civ_neutrality`, `:833`, daily)
 
 Native imports cost civilian factories. The effect counts traded units
 (`0.125 × raw imports + 0.25 × CG durable/vehicles/electronics + 0.2 × CG basic`) and adds or removes
@@ -754,9 +754,13 @@ offsite `industrial_complex` buildings so imports cost money only; exporters' tr
 (`cwic_tn_res_*`). `industrial_complex` max level was raised for this. `cwic_update_true_factory_display`
 drives the true-factory panel for players. The engine trade window still checks free civilian factories
 before the daily refund, so a deal it blocks can be placed the next day (explained in
-`CG_IMPORTED_TITLE_TT`). For players, `on_daily` also runs `cwic_cg_sync_trade_display`
-(`IC_Consumer_Goods.txt`), which copies native consumer-goods imports and exports into the Trade tab
-variables so new deals show the next day instead of at the monthly update.
+`CG_IMPORTED_TITLE_TT`).
+
+Trade fallback (`cwic_tn_buffer`): a country with a negative balance in any traded raw resource or consumer
+good keeps 1 settlement civ free for trade, 2 when `consumer_goods_factor > 0` (combined factor above 100%).
+This lets low-civ countries whose civs are all reserved by consumer goods and market contracts open one
+deal per day. The free civ also works construction when idle, so the leak is capped at 2 civs and only while
+in deficit. The true-factory panel subtracts it from available civs.
 
 ### 11.7 Embargoes
 
