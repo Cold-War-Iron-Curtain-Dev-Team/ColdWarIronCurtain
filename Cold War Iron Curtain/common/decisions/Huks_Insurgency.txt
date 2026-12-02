@@ -32,8 +32,18 @@ Huks_Insurgency_Decisions = {
 		allowed = { tag = HUK }
 		visible = { NOT = { owns_state = 327 } }
 		available = {
-			any_owned_state = { 
-				any_neighbor_state = { state = 327 } 
+			has_border_war = no
+			327 = {
+				is_owned_and_controlled_by = PHI
+				has_border_war = no
+				any_neighbor_state = {
+					is_owned_and_controlled_by = HUK
+					has_ROOT_at_least_1_div_in_current_state_scope = yes
+				}
+			}
+			PHI = {
+				NOT = { is_ally_with = HUK }
+				divisions_in_state = { state = 327 size > 0 }
 			}
 			has_army_manpower = {
 				size > 50000
@@ -47,6 +57,8 @@ Huks_Insurgency_Decisions = {
 			random_owned_state = {
 				prioritize = { 1950 1959 }
 				limit = {
+					is_controlled_by = ROOT
+					has_ROOT_at_least_1_div_in_current_state_scope = yes
 					any_neighbor_state = {
 						state = 327
 					}
@@ -226,9 +238,15 @@ Huks_Insurgency_Decisions = {
 		target_trigger = {
 			FROM = {
 				has_state_flag = huk_can_raid
-				is_owned_by = PHI
-				any_neighbor_state = { 
-					is_owned_by = HUK
+				is_owned_and_controlled_by = PHI
+				has_border_war = no
+				PHI = {
+					NOT = { is_ally_with = ROOT }
+					divisions_in_state = { state = PREV size > 0 }
+				}
+				any_neighbor_state = {
+					is_owned_and_controlled_by = HUK
+					has_ROOT_at_least_1_div_in_current_state_scope = yes
 				}
 			}
 		}
@@ -249,7 +267,10 @@ Huks_Insurgency_Decisions = {
 			FROM = {
 				set_variable = { ROOT.defender_state = THIS.id }
 				random_neighbor_state = {
-					limit = { is_owned_by = HUK }
+					limit = {
+						is_owned_and_controlled_by = HUK
+						has_ROOT_at_least_1_div_in_current_state_scope = yes
+					}
 					set_variable = { ROOT.attacker_state = THIS.id }
 				}
 			}
@@ -413,9 +434,17 @@ Huks_Insurgency_Decisions = {
 		target_array = HUK.owned_states
 		target_trigger = {
 			FROM = {
-				is_owned_by = HUK
+				is_owned_and_controlled_by = HUK
+				has_border_war = no
+				HUK = {
+					NOT = { is_ally_with = ROOT }
+					divisions_in_state = { state = PREV size > 0 }
+				}
 				is_capital = no
-				any_neighbor_state = { is_owned_by = PHI }
+				any_neighbor_state = {
+					is_owned_and_controlled_by = PHI
+					has_ROOT_at_least_1_div_in_current_state_scope = yes
+				}
 			}
 		}
 		available = { 
@@ -433,7 +462,10 @@ Huks_Insurgency_Decisions = {
 			FROM = {
 				set_variable = { ROOT.defender_state = THIS.id }
 				random_neighbor_state = {
-					limit = { is_owned_by = PHI }
+					limit = {
+						is_owned_and_controlled_by = PHI
+						has_ROOT_at_least_1_div_in_current_state_scope = yes
+					}
 					set_variable = { ROOT.attacker_state = THIS.id }
 				}
 			}
@@ -469,8 +501,16 @@ Huks_Insurgency_Decisions = {
 		target_array = HUK.owned_states
 		target_trigger = {
 			FROM = {
-				is_owned_by = HUK
-				any_neighbor_state = { is_owned_by = PHI }
+				is_owned_and_controlled_by = HUK
+				has_border_war = no
+				HUK = {
+					NOT = { is_ally_with = ROOT }
+					divisions_in_state = { state = PREV size > 0 }
+				}
+				any_neighbor_state = {
+					is_owned_and_controlled_by = PHI
+					has_ROOT_at_least_1_div_in_current_state_scope = yes
+				}
 			}
 		}
 		available = { 
@@ -484,7 +524,10 @@ Huks_Insurgency_Decisions = {
 			FROM = {
 				set_variable = { ROOT.defender_state = THIS.id }
 				random_neighbor_state = {
-					limit = { is_owned_by = PHI }
+					limit = {
+						is_owned_and_controlled_by = PHI
+						has_ROOT_at_least_1_div_in_current_state_scope = yes
+					}
 					set_variable = { ROOT.attacker_state = THIS.id }
 				}
 			}
