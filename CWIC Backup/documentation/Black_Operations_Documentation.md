@@ -392,6 +392,37 @@ All four passed on the tree of 2026-11-30.
   store `THIS.id` where the generic builders store `THIS`); whether the Forest Brothers'
   resistance stops after pacification (`cancel_resistance` is not called).
 
+## Performance (surveyed 1 December 2026)
+
+Nothing in this system, MKUltra, psychotronics or the museum runs daily or weekly. Every
+recurring hook is monthly, and most run for one country; the all-country monthly hooks
+(slot reconcile, upkeep, the AI tick, the museum pulse) leave after a game-rule or a
+variable check for every country with nothing running. In-game cost is low. Where the cost is:
+
+- **Load time: `common/scripted_localisation/IC_Espionage_Name_Lists.txt`, 34 MB.** It holds
+  714 culture lists six times over (4,284 `defined_text` blocks, 256,938 entries; 37% of the
+  bytes under `common/`). The copies `_1` to `_5` are identical to the base set; they exist
+  only because the five fixed member boxes of the squad window, and the after-action lines,
+  each read a different per-seat variable, and scripted localisation takes no parameters.
+  Showing the five members through one gridbox that reads view arrays by `i` (rebuilt in
+  `CWIC_espionage_mark_gui_dirty`) would leave one copy plus the base and cut about 23 MB.
+  That is a rework of the member blocks of `interface/CWIC_Espionage.gui` and has to be
+  checked in the game; not done.
+- **The windows, while open.** 26 of the 28 scripted GUIs redraw every frame. The trait tree
+  and its children, the synergy menu and the target list could take
+  `dirty = CWIC_espionage_gui_revision` safely: every click and every change made outside a
+  click (close-out, casualties, reconcile, healing, MIA exchange, abort) already raises the
+  revision. The launch and recruitment windows could not (they read money and political
+  power, which change on their own). Not done until a game run confirms that `dirty` does
+  not freeze text boxes too.
+
+Done on 1 December 2026: the 15 trait-tree "complete" triggers test the row's trait type
+before scanning the selected traits (180 blocks, same result, far fewer scans per frame);
+and the two victory-point name tables (5,270 entries, keyed on province ids while every
+operation that used them stores a state or an insurgency id, so they printed nothing or the
+wrong town) gave way to the target's own name: the state for operations 13, 15, 17 and 19,
+the target country for 18.
+
 ## Audit against the approved design (1 December 2026)
 
 The four projects another author built were read against the tables approved in November

@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (58)
+## Freely licensed (64)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -73,6 +73,12 @@ the licence name to travel with the picture.
 | `cwic_news_o_tgv.png` | The TGV, France's new high-speed train | joost j. bakker from ijmuiden, the netherlands | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:TGV_Train_%C3%A0_Grande_Vitesse.jpg |
 | `cwic_report_o_windows_3.png` | Installation disks for Microsoft Windows 3.0 | Erkaha | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:MS-Windows-3.0-installation-disks-german.jpg |
 | `cwic_news_o_windows_sweeps.png` | An office PC running Microsoft Windows | Thomas Schanz | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:HP-Vectra-QS165-PC_14.jpg |
+| `cwic_news_m54_jobs_resigns.png` | Steve Jobs with the Macintosh, January 1984 | Bernard Gotfryd | Public domain | https://commons.wikimedia.org/wiki/File:Steve_Jobs_and_Macintosh_computer,_January_1984,_by_Bernard_Gotfryd_-_edited.jpg |
+| `cwic_news_m55_system_7.png` | Apple's Macintosh SE/30 (1989) | Jeff Keyzer from Austin, TX, USA | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Apple_Macintosh_SE-30_(1989).jpg |
+| `cwic_news_m56_next_1996.png` | A NeXT cube computer (1990) | Michael Hicks from Saint Paul, MN, USA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:NeXTcube_computer_(1990)_-_Computer_History_Museum.jpg |
+| `cwic_news_m57_mac_os_8.png` | Apple's Power Macintosh 9600 (1997) | Gona.eu | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Power_Macintosh_9600_350.jpg |
+| `cwic_news_m58_jobs_interim_ceo.png` | Steve Jobs in 1984 (a crop of the same photograph as m54) | Bernard Gotfryd | Public domain | https://commons.wikimedia.org/wiki/File:Steve_Jobs_and_Macintosh_computer,_January_1984,_by_Bernard_Gotfryd_-_edited.jpg |
+| `cwic_news_m59_mac_os_9.png` | Apple's slot-loading iMac (autumn 1999) | Thomas Kaiser | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg |
 
 ## Not free (17): covers, posters and screenshots
 

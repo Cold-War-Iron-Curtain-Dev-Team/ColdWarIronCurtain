@@ -53,11 +53,11 @@ EXPECTED_EXHIBITS = [
     20, 21, 22, 23, 24,
     30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
     40, 41, 42, 43, 44, 45, 46, 47, 48,
-    50, 51, 52, 53,
+    50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
     60, 61, 62, 63, 64, 65, 66, 67, 70, 71, 72, 73,
     80,
 ]
-EXPECTED_NEWS = [103, 104, 107, 111, 114, 115, 117, 124, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 160, 161, 162, 163, 164, 165, 166, 167]
+EXPECTED_NEWS = [103, 104, 107, 111, 114, 115, 117, 124, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 154, 156, 160, 161, 162, 163, 164, 165, 166, 167]
 
 GAMEPLAY_EFFECT_KEYS = {
     'add_ideas', 'add_timed_idea', 'remove_ideas', 'swap_ideas',
@@ -620,28 +620,32 @@ class MuseumVerificationTests(unittest.TestCase):
                 too_long.append((eid, lines))
         self.assertEqual(too_long, [], f'Texts longer than the 23 lines the newspaper column holds: {too_long}')
 
-    def test_09_exhibit_titles_fit_on_one_line(self):
-        # An exhibit's headline has one line of 590 pixels in cwic_event_poynter_20 before it
-        # wraps over the masthead (the telegram window it used until 1 December 2026 gave it
-        # 551 pixels in cwic_event_poynter_22, which is the stricter limit and is kept).
+    def test_09_headlines_fit_between_the_masthead_boxes(self):
+        # The news window centres its headline (cwic_event_poynter_20) on x = 305 of a 590 pixel
+        # line, but the background prints a box at each end of the masthead: measured from
+        # gfx/interface/event_news_bg.dds, ink stops at x = 132 and starts again at x = 482 at
+        # the headline's height, so a centred headline wider than 344 pixels runs over a box
+        # (seen in game: "Human's Horror Game Clock Tower Goes on Sale", 448 pixels). With a
+        # margin of 6 pixels each side the limit is 332, about 30 characters. This holds for the
+        # exhibits and the world reports alike.
         sys.path.insert(0, str(HERE.parent / 'gui_preview'))
         from check_release_hygiene import VANILLA
         os.environ.setdefault('HOI4_DIR', str(VANILLA))
         try:
             import guirender
-            font = guirender.Data().font('cwic_event_poynter_22')
+            font = guirender.Data().font('cwic_event_poynter_20')
         except Exception as exc:  # the fonts are read from the mod and the game folders
             self.skipTest(f'the title font could not be loaded: {exc}')
         too_wide = []
-        for eid, body in self.exhibits.items():
+        for eid, body in list(self.exhibits.items()) + list(self.world_news.items()):
             key = find_first(body, 'title')
             if key is None:
                 continue
             text = self.loc_entries.get(key, '')
             width = font.width(text)
-            if width > 551:
+            if width > 332:
                 too_wide.append((eid, width, text))
-        self.assertEqual(too_wide, [], f'Titles wider than the 551 pixel title line: {too_wide}')
+        self.assertEqual(too_wide, [], f'Headlines wider than the 332 pixels between the masthead boxes: {too_wide}')
 
 
 if __name__ == '__main__':

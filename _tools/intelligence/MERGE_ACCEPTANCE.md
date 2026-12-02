@@ -190,6 +190,24 @@ Design: `CWIC Museum Design.docx` (the author's document; not in the repository)
   sprites, text, effects and the Dragon Quest III week, audio, unique names, the shape
   of news pictures, titles that fit their line, waiters that hold until the day itself,
   texts that fit the column).
+- **Classic Mac OS and Steve Jobs (added on the evening of December 1):** exhibits 54-59
+  for the United States, with world reports 154 and 156. Jobs resigns as Apple's chairman
+  (17 September 1985; plays the Macintosh Quadra AV crash chime the lead supplied,
+  `cwic_mac_crash_cue`, 1.27 s), System 7 (13 May 1991), Apple agrees to buy NeXT and Jobs
+  returns (20 December 1996), Mac OS 8 (26 July 1997), Jobs named interim chief executive
+  (16 September 1997) and Mac OS 9 (23 October 1999). The days were confirmed from Apple's
+  releases and filings of the time (8-K exhibits on sec.gov) and from TIME and TidBITS; each
+  event carries its `# Sources:` comment. Pictures: the 1984 Bernard Gotfryd portrait of Jobs
+  (public domain), a Macintosh SE/30, a NeXTcube, a Power Macintosh 9600 and an iMac, all
+  freely licensed. Not yet seen in the game.
+- **Headlines (December 1, evening):** the news window centres its headline on a 590 pixel
+  line, but the masthead art has a box at each end, and a centred headline wider than 344
+  pixels runs over them (measured from `gfx/interface/event_news_bg.dds`; seen in game on
+  Clock Tower). 59 of the 91 museum headlines did; they were shortened to at most 332 pixels
+  in `cwic_event_poynter_20`, and `check_museum.py` (test 09) now holds exhibits and world
+  reports to that. Across the mod about 2,700 of 3,500 news headlines run over the same
+  boxes; fixing those would mean changing the shared `interface/eventwindow.gui` (a
+  narrower title box that wraps to two lines between the boxes), which is the lead's call.
 - **Other chains:** 20 events outside the museum that showed the base game's landscape
   news pictures (in `CWIC_1990s_Flavor`, `CWIC_France_Flavor`, `CWIC_Japan_Flavor`,
   `CWIC_Media_Flavor`, `Europe_Commodore_Events` and `USA_Silicon_Valley_Events`) now

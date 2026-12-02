@@ -8,14 +8,20 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 217. Source entries: 506. Prose notes: 60. Marked as invention: 2.
+Events with a sources comment: 225. Source entries: 534. Prose notes: 60. Marked as invention: 2.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 83.
+Events with a sources comment: 91.
 
+- Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
+  - cited by: cwic_museum.58
+- Adam Engst, "System 7.0 in 91", TidBITS, 17 September 1990. https://tidbits.com/1990/09/17/system-7-0-in-91/
+  - cited by: cwic_museum.55
+- Adam Engst, "System Version News", TidBITS, 13 May 1991. https://tidbits.com/1991/05/13/system-version-news/
+  - cited by: cwic_museum.55
 - Advanced Micro Devices, Inc., Annual Report on Form 10-K405 for fiscal 1999, filed with the US Securities and Exchange Commission 21 March 2000, Items 1 and 2. https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-001494.txt
   - cited by: cwic_museum.6
 - Advanced Micro Devices, Inc., Form 8-K filed 21 April 2000, Exhibit 99.1 (press release of 12 April 2000 on first-quarter 2000 results). https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-002268.txt
@@ -36,6 +42,30 @@ Events with a sources comment: 83.
   - cited by: cwic_museum.151
 - Apple Computer, data sheet "Macintosh Quadra 840AV", literature no. L0512LL/A, marked "July 1993" and "29-July-93" (text on the CD-ROM "Ian & Stuart's Australian Mac 1993 September"). https://discmaster.textfiles.com/view/13455/September%2093.iso/Apple/Apple%20Systems/Apple%20Releases%2093/Quadra%20840AV
   - cited by: cwic_museum.51
+- Apple Computer, Inc., "7.0 Q&A database" (text), dated 26 May 1991, as archived on the CD "BBS in a Box - Trilogy III". https://discmaster.textfiles.com/view/27149/BBS%20in%20a%20box%20-%20Trilogy%20III.iso/Files/System7%20tools/A/7.0%20Q&A%20database%20(text) . Supports (cross-check): "System 7 runs on all Macintosh computers with two megabytes of RAM and a hard drive"; virtual memory on 68030 machines or a 68020 with a PMMU; features including virtual memory, File Sharing, aliases, Balloon Help, TrueType, Publish and Subscribe, Apple events
+  - cited by: cwic_museum.55
+- Apple Computer, Inc., "Apple Board Announces the Resignation of Chairman and CEO Gil Amelio", press release, Cupertino, 9 July 1997, reprinted by MacTech. https://www.mactech.com/1997/07/09/md1-gil-amelio-resigns
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., "Apple Computer, Inc. Agrees to Acquire NeXT Software Inc.", press release, Cupertino, 20 December 1996, filed as Exhibit 99.1 to Apple's Form 8-K (date of report and filing 24 December 1996), SEC EDGAR. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.56
+- Apple Computer, Inc., "Apple Names Steve Jobs Interim CEO", press release, Cupertino, 16 September 1997, filed as Exhibit 99.1 to Apple's Form 8-K (date of report 24 September 1997, date of earliest event reported 16 September 1997, filed 25 September 1997; copy via EDGAR Online). https://d1lge852tjjqow.cloudfront.net/CIK-0000320193/d2292de7-8573-4ea6-b75d-af9235e2375a.pdf
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., keynote and board releases, Macworld Expo, Boston, 6 August 1997, reprinted by MacTech, "Microsoft and Apple Affirm Commitment to Build Next Generation Software for Macintosh". https://www.mactech.com/1997/08/07/md1-apple-keynote-ms-announcement/
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., press release "Apple Anuncia el Mac OS 9" (Spanish-language version for Latin America of Apple's announcement), dateline Cupertino, California, 5 October 1999, Apple Newsroom (Latin America). https://www.apple.com/la/newsroom/1999/10/05Apple-Announces-Mac-OS-9/ . Supports (my translation from the Spanish): "Las nueve poderosas herramientas para la Internet encabezan la lista de mas de 50 nuevas caracteristicas del Mac OS 9" (nine Internet tools head a list of more than 50 new features); Sherlock 2 searching news and people on the Web, with a Shopping channel comparing products and prices; "Diversos usuarios pueden compartir ahora un Macintosh" (several users can now share a Macintosh) with their own files and settings; Voiceprint Password (log in by speaking); Keychain (stores IDs and passwords); Encryption (protects files); Auto Updating (software updates over the Internet); File Sharing over the Internet; "Los requisitos minimos para ejecutar el Mac OS 9 son un computador Apple basado en PowerPC y 32 MB de RAM fisico" (minimum: a PowerPC-based Apple computer and 32 MB of physical RAM). Accents removed here for the ASCII rule
+  - cited by: cwic_museum.59
+- Apple Computer, Inc., press release "Apple Begins Shipping System 7: More Than 100 New Third-Party Products Announced", dateline San Jose, Calif., 13 May 1991, as posted in full to the Usenet group comp.sys.apple2 by Dave Whitney, 13 May 1991, 19:08 GMT (subject "Apple System 7"). https://utzoo.superglobalmegacorp.com/usenet/b220/comp/sys/apple2/16114.txt
+  - cited by: cwic_museum.55
+- Apple Computer, Inc., press release "Apple Introduces Mac OS 8 - Most Significant Macintosh Operating System Release Since 1984", dateline Cupertino, Calif., 22 July 1997, as reprinted by MacTech (MacTech Daily, MD1), 22 July 1997. https://www.mactech.com/1997/07/22/md1-mac-os-8-ships/
+  - cited by: cwic_museum.57
+- Apple Computer, Inc., press release "Apple's Mac OS 9 To Hit Store Shelves This Weekend", dateline Cupertino, California, 22 October 1999, as reprinted by MacTech (MacTech Daily, MD1), 23 October 1999. https://www.mactech.com/1999/10/23/md1-apples-mac-os-9-to-hit-store-shelves-this-weekend/
+  - cited by: cwic_museum.59
+- Apple Computer, Inc., press release, Cupertino, 20 December 1996, Exhibit 99.1 to Form 8-K filed 24 December 1996. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.154
+- Apple Computer, Inc., press release, Cupertino, 20 December 1996, Exhibit 99.1 to Form 8-K, SEC EDGAR. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.156
+- Apple Computer, Inc., "System 7 Upgrade kits" information sheet ("System 7 Information, Upgrade Information for Apple Products"), dated 10 May 1991, AppleLink, as archived on the CD "BBS in a Box - Macintosh - Volume IV" (January 1992). https://discmaster.textfiles.com/view/1963/BBS%20in%20a%20Box%20-%20Macintosh%20-%20Volume%20IV%20(January%201992)%20(BBS%20in%20a%20Box).iso/AMUG%20Info/AppleLink/System%207%20Upgrade%20kits%20for
+  - cited by: cwic_museum.55
 - Apple Computer, "Macintosh Quadra 840AV and Macintosh Centris 660AV", Noah Price, 29 July 1993. https://discmaster.textfiles.com/view/21175/Eagles_Nest_Mac_Collection_Disc_6.TOAST/Other%20Macintosh%20Text/AV_Info
   - cited by: cwic_museum.151
 - Apple Computer, "Macintosh Quadra 840AV and Macintosh Centris 660AV", prepared by Noah Price, Hardware Design Team, 29 July 1993. https://discmaster.textfiles.com/view/21175/Eagles_Nest_Mac_Collection_Disc_6.TOAST/Other%20Macintosh%20Text/AV_Info
@@ -64,6 +94,10 @@ Events with a sources comment: 83.
   - cited by: cwic_museum.34
 - Ayumu Sugaya, "PS 'Silent Hill' ga hatsubai sareta hi. Kiri ni tsutsumareta sekai ga chinureta kyofu de yugande iku horror adventure", Famitsu.com, 4 March 2022. https://www.famitsu.com/news/202203/04253125.html
   - cited by: cwic_museum.35
+- Barbara Rudolph, "Shaken to the Very Core: After months of anger and anguish, Steve Jobs resigns as Apple chairman", TIME, issue of 30 September 1985, Economy and Business. https://content.time.com/time/subscriber/article/0,33009,960002,00.html (full text opened; issue contents at https://content.time.com/time/magazine/0,9263,7601850930,00.html)
+  - cited by: cwic_museum.54
+- Barbara Rudolph, "Shaken to the Very Core", TIME, issue of 30 September 1985. https://content.time.com/time/subscriber/article/0,33009,960002,00.html
+  - cited by: cwic_museum.154
 - Bibliotheque nationale de France, authority record "Another world (jeu video)", ark:/12148/cb169157795, updated 17 November 2013. https://catalogue.bnf.fr/ark:/12148/cb169157795
   - cited by: cwic_museum.67
 - Bloomberg Business News, "'Geekfest 95' Will Celebrate Windows", The Spokesman-Review, 22 August 1995. https://www.spokesman.com/stories/1995/aug/22/geekfest-95-will-celebrate-windows/
@@ -80,6 +114,8 @@ Events with a sources comment: 83.
   - cited by: cwic_museum.51
 - CBR Staff Writer, "Apple Launches Audiovisual Macs, Caspar PlainTalk", Computergram International (now Tech Monitor), dated 28 July 1993. https://www.techmonitor.ai/?p=260387
   - cited by: cwic_museum.51
+- CBR Staff Writer, "Apple Takes High Risk NeXTSTEP to Securing Its Future", Computer Business Review (Tech Monitor archive), 2 January 1997. https://techmonitor.ai/?p=217287 . Cross-check only: Apple 'gets Jobs as a part-time consultant'; price 'about $400m', with NeXT's '$50m of debt' paid off by Apple
+  - cited by: cwic_museum.56
 - Centre for Computing History, "Sony launches PlayStation in Europe" (museum reference page, secondary). https://www.computinghistory.org.uk/det/57273/Sony-launches-PlayStation-in-Europe/
   - cited by: cwic_museum.33
 - Centre national du cinema et de l'image animee (CNC), "Eric Chahi: J'avais envie de creer un rythme cinematographique pour Another World", 18 March 2021. https://www.cnc.fr/jeu-video/actualites/eric-chahi---javais-envie-de-creer-un-rythme-cinematographique-pour-another-world_932601
@@ -108,6 +144,8 @@ Events with a sources comment: 83.
   - cited by: cwic_museum.160
 - Computer History Museum, "Warhol & The Computer", CHM blog (secondary, established institution). https://computerhistory.org/blog/warhol-the-computer/
   - cited by: cwic_museum.60
+- "Computers: Shaking the Apple Tree", TIME, issue of 10 June 1985. https://content.time.com/time/subscriber/article/0,33009,958483,00.html
+  - cited by: cwic_museum.54, cwic_museum.154
 - Computerwoche, 23 November 1984. https://www.computerwoche.de/article/2843663/dafta-mit-lifetest-hacker-knacken-btx-system.html
   - cited by: cwic_museum.166
 - Computerwoche, "Dafta mit Lifetest: Hacker knacken Btx-System", 23 November 1984 (Cologne dateline). https://www.computerwoche.de/article/2843663/dafta-mit-lifetest-hacker-knacken-btx-system.html
@@ -204,6 +242,16 @@ Events with a sources comment: 83.
   - cited by: cwic_museum.64
 - GDC Vault, "Classic Game Postmortem: Myst", Robyn Miller, GDC 2013. http://www.gdcvault.com/play/1018048/Classic-Game-Postmortem
   - cited by: cwic_museum.17
+- Geoff Duncan, "Apple Double-Clicks Mac OS 8", TidBITS, 21 July 1997. https://tidbits.com/1997/07/21/apple-double-clicks-mac-os-8/ . Supports (cross-check): release expected that week; CD-ROM version "about $99"; $30 rebate certificate for Mac OS 7.6 owners in the package; 68040 or PowerPC processor and at least 12 MB of physical RAM; all 68030 Macs, including those with upgrade cards, left out; multithreaded Finder, spring-loaded folders, contextual menus, Personal Web Sharing
+  - cited by: cwic_museum.57
+- Geoff Duncan, article on Mac OS 9 installation and compatibility (exact title not recorded; URL slug "mac-os-9-installation-compatibility"), TidBITS, 25 October 1999. https://tidbits.com/1999/10/25/mac-os-9-installation-compatibility/
+  - cited by: cwic_museum.59
+- Geoff Duncan, "Kicking the Tires on Mac OS 8", TidBITS, 28 July 1997. https://tidbits.com/1997/07/28/kicking-the-tires-on-mac-os-8/
+  - cited by: cwic_museum.57
+- Geoff Duncan, "Major Features in Mac OS 9", TidBITS, 25 October 1999. https://tidbits.com/1999/10/25/major-features-in-mac-os-9/ . Supports (cross-check): Sherlock 2 channels including Shopping and News; Multiple Users; Voice Verification by a spoken passphrase; Keychain; Apple File Security encryption
+  - cited by: cwic_museum.59
+- Geoff Duncan, "What System Comes Next?", TidBITS, 6 January 1997. https://tidbits.com/1997/01/06/what-system-comes-next/
+  - cited by: cwic_museum.56, cwic_museum.156
 - George and Ben Beekman, "Myst 1.0", Macworld, March 1994, p. 76, with a mail-order advertisement in the same issue. https://archive.org/details/MacWorld_9403_March_1994
   - cited by: cwic_museum.117
 - George and Ben Beekman, "Myst 1.0" (review), Macworld, vol. 11 no. 3, March 1994, p. 76; Internet Archive item MacWorld_9403_March_1994 (full text read). https://archive.org/details/MacWorld_9403_March_1994
@@ -360,6 +408,8 @@ Events with a sources comment: 83.
   - cited by: cwic_museum.45
 - MacRumors, "36 Years Ago Today, Steve Jobs Unveiled the First Macintosh", 24 January 2020 (secondary). https://www.macrumors.com/2020/01/24/macintosh-36th-anniversary/
   - cited by: cwic_museum.50
+- MacTech reprint of the release, 21 December 1996. https://www.mactech.com/1996/12/21/md1-apple-acquires-next-software/
+  - cited by: cwic_museum.156
 - MacWEEK, issue of 2 August 1993 (Ric Ford, Special Report; Neil McManus, news). https://discmaster.textfiles.com/view/21176/Eagles_Nest_Mac_Collection_Disc_7.TOAST/MacWEEK/MacWEEK930802/MacWEEK%20News%2008.02.93
   - cited by: cwic_museum.151
 - Maher, The Digital Antiquarian, June 2018. https://www.filfre.net/2018/06/another-world/
@@ -546,10 +596,16 @@ Events with a sources comment: 83.
   - cited by: cwic_museum.33
 - Tanenbaum, "Some Notes on the 'Who wrote Linux' Kerfuffle". https://www.cs.vu.nl/~ast/brown/
   - cited by: cwic_museum.164
+- Text of the resignation letter, Mac History (mac-history.net), "'I am but 30 and want still to contribute and achieve.' - Steve Jobs' Resignation Letter (1985)". https://mac-history.net/?p=1382 . SECONDARY, cross-check only: the letter is dated September 17, 1985 and addressed "Dear Mike:" (A.C. Markkula, vice chairman); it confirms the wording of both quotations (it prints 'I am but 30 and want still...' without Time's comma; the text follows Time)
+  - cited by: cwic_museum.54
 - The Andy Warhol Museum, press release, 24 April 2014. https://press.warhol.org/?p=3252
   - cited by: cwic_museum.60
+- The same release as reprinted by MacTech, "[MD1] Apple Acquires NeXT Software", 21 December 1996. https://www.mactech.com/1996/12/21/md1-apple-acquires-next-software/
+  - cited by: cwic_museum.56
 - Thomas von Randow, "Ein Schlag gegen das System", Die Zeit no. 49, 30 November 1984, English translation in German History Intersections (German Historical Institute Washington), document 22. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
   - cited by: cwic_museum.66
+- TidBITS Staff, "Mac OS 9 to Be Released 23-Oct-99", TidBITS, 6 October 1999. https://tidbits.com/1999/10/06/mac-os-9-to-be-released-23-oct-99/ . Supports (English cross-check): stores in the United States and Canada on 23 October 1999; estimated retail price $99; Sherlock 2 with search "channels"; Keychain; built-in encryption; multi-user support; updates of system components over the Internet
+  - cited by: cwic_museum.59
 - TitanSports Publications, WrestleMania IV official program, 27 March 1988, Internet Archive item wrestlemania-4-program-1988-03-27 (read via the item page summary of its OCR text). https://archive.org/details/wrestlemania-4-program-1988-03-27
   - cited by: cwic_museum.10
 - Tom R. Halfhill, "Amiga", COMPUTE!, issue 64, September 1985, p. 16 (contemporary trade press, written before final prices). https://www.atarimagazines.com/compute/issue64/amiga.php

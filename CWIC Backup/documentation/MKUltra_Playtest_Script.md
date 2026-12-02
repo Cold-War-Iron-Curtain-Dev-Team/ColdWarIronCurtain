@@ -220,6 +220,9 @@ host and let the day come (see below).
 | As | Console | Look for |
 | --- | --- | --- |
 | United States | `event cwic_museum.50`, `.51`, `.52`, `.53` | The four computer exhibits of section 5 |
+| United States | `event cwic_museum.54` then `.154` | Steve Jobs leaves Apple (1985): the Macintosh Quadra AV crash chime plays once, about a second and a quarter (added 1 December 2026) |
+| United States | `event cwic_museum.55`, `.57`, `.59` | System 7, Mac OS 8 and Mac OS 9 (added 1 December 2026) |
+| United States | `event cwic_museum.56` then `.156`, then `.58` | Apple buys NeXT and Jobs comes back (1996), then becomes interim chief executive (1997) (added 1 December 2026) |
 | United States | `event cwic_museum.7` then `.107` | Google incorporated in California (4 September 1998); PageRank spirit & tech bonuses |
 | United States | `event cwic_museum.11` then `.111` | DOOM. Text fits its window; the news text reads as an agency report |
 | United States | `event cwic_museum.17` | Myst: its cue plays once |
@@ -260,4 +263,6 @@ two days later, once. A country that had the exhibit should never get the report
 
 Every exhibit and report shows a photograph in the tall picture slot with a caption
 and a credit under it; the text beside it must be readable from its first word to its
-last, with the option below.
+last, with the option below. The headline must sit between the two boxes of the
+masthead ("Local Weather" on the left, "International Edition" on the right) without
+touching either; until 1 December 2026 most museum headlines ran over them.
