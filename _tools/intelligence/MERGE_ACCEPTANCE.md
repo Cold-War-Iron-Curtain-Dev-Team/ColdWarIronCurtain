@@ -200,6 +200,21 @@ Design: `CWIC Museum Design.docx` (the author's document; not in the repository)
   event carries its `# Sources:` comment. Pictures: the 1984 Bernard Gotfryd portrait of Jobs
   (public domain), a Macintosh SE/30, a NeXTcube, a Power Macintosh 9600 and an iMac, all
   freely licensed. Not yet seen in the game.
+- **Japan, Atari and economic effects (added December 2):** exhibits for Japan, the
+  Famicom Disk System (81), the Mega Drive (82), the Super Famicom (83, report 183), the
+  Sega Saturn (84, report 184), Gundam Wing on TV Asahi (85), the Nintendo 64 (86, report
+  186), the Dreamcast (87, report 187) and the PlayStation (88, report 188); and for the
+  United States, Atari's dumped unsold stock in Alamogordo (8, the home video game slump of
+  1983) and Warner's sale of Atari to Jack Tramiel (9, report 109). The museum's monthly
+  hook now starts in September 1983 for the Atari exhibit. At the lead's instruction every
+  exhibit added on December 1 and 2 has an economic effect: products build an office park
+  with an extra building slot in the maker's home state (San Francisco Bay for Apple and
+  Atari, Keihanshin for Nintendo, the Tokyo Metropolitan Area for Sega and Sony), and four
+  new one-year (Apple 1985: half-year) spirits carry the slumps and recoveries
+  (`USA_video_game_slump_1983`, `USA_apple_turmoil_1985`, `USA_apple_turnaround_1997`,
+  `JAP_gundam_wing_on_air`, in `common/ideas/CWIC_Museum_ideas.txt`). Pictures: Evan-Amos's
+  console photographs (public domain, the Dreamcast and 800XL CC BY-SA 3.0) and TV Asahi's
+  Gundam Wing poster (not free, listed). Not yet seen in the game.
 - **Headlines (December 1, evening):** the news window centres its headline on a 590 pixel
   line, but the masthead art has a box at each end, and a centred headline wider than 344
   pixels runs over them (measured from `gfx/interface/event_news_bg.dds`; seen in game on

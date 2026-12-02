@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (70)
+## Freely licensed (73)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -85,6 +85,9 @@ the licence name to travel with the picture.
 | `cwic_news_m84_sega_saturn_1994.png` | The first-model grey Japanese Sega Saturn | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Sega-Saturn-JP-Mk1-Console-Set.jpg |
 | `cwic_news_m86_nintendo_64_1996.png` | Nintendo's Nintendo 64 (an American unit, the same design as the Japanese) | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:N64-Console-Set.jpg |
 | `cwic_news_m87_dreamcast_1998.png` | Sega's Dreamcast (an American unit, the same design as the Japanese) | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dreamcast-Console-Set.jpg |
+| `cwic_news_m08_atari_slump_1983.png` | Atari's 2600 video game system, four-switch wood-grain model (1980-1982) | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Atari-2600-Wood-4Sw-Set.jpg |
+| `cwic_news_m09_atari_sold_1984.png` | Atari's 800XL home computer (1983) | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Atari-800XL.jpg |
+| `cwic_news_m88_playstation_1994.png` | Sony's first Japanese PlayStation, SCPH-1000 | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:PlayStation-SCPH-1000-with-Controller.jpg |
 
 ## Not free (18): covers, posters and screenshots
 
