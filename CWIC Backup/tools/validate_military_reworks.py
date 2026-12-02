@@ -6475,6 +6475,40 @@ def validate_carrier_blueprint_sprites() -> None:
 validate_carrier_blueprint_sprites()
 
 
+NSB_HIDDEN_LEGACY_ARMOUR_TECHS = tuple(
+    f"{family}_{tier}"
+    for family in ("spaag", "sp_artillery", "light_sp_artillery", "heavy_sp_artillery")
+    for tier in range(1, 6)
+)
+
+
+def validate_nsb_hidden_legacy_armour_techs() -> None:
+    """SP artillery and SPAAG technologies are hidden on NSB, where the designer
+    builds those vehicles; every battalion they enable must still be enabled by a
+    technology NSB players can see."""
+    techs = dict(top_level_blocks(code_only(text(TECH_DIR / "artillery.txt")), "technologies"))
+    nsb_hidden = re.compile(r'NOT\s*=\s*\{\s*has_dlc\s*=\s*"No Step Back"\s*\}')
+    hidden_subunits: set[str] = set()
+    for tech in NSB_HIDDEN_LEGACY_ARMOUR_TECHS:
+        block = techs.get(tech)
+        if block is None:
+            fail(f"artillery.txt is missing {tech}")
+            continue
+        gates = keyed_blocks(block, "allow_branch")
+        if len(gates) != 1 or not nsb_hidden.search(gates[0]):
+            fail(f"{tech} must declare allow_branch = {{ NOT = {{ has_dlc = \"No Step Back\" }} }}")
+        for body in keyed_blocks(block, "enable_subunits"):
+            hidden_subunits.update(body.split())
+    nsb_root = dict(top_level_blocks(code_only(text(TECH_DIR / "NSB_armor.txt")), "technologies")).get(
+        "nsb_iw_armored_vehicles", ""
+    )
+    nsb_enabled = {
+        name for body in keyed_blocks(nsb_root, "enable_subunits") for name in body.split()
+    }
+    for subunit in sorted(hidden_subunits - nsb_enabled):
+        fail(f"{subunit} is enabled only by NSB-hidden technologies; nsb_iw_armored_vehicles must enable it")
+
+
 def validate_legacy_armour_dlc_gates() -> None:
     """Keep legacy armour out of NSB production without orphaning non-NSB rows."""
     equipment_blocks = {
@@ -6815,6 +6849,7 @@ def validate_design_equipment_match_icons() -> None:
 
 validate_entity_alias_contract()
 validate_legacy_armour_dlc_gates()
+validate_nsb_hidden_legacy_armour_techs()
 validate_armour_archetype_pictures()
 validate_carrier_bookmarks()
 validate_carrier_roles()
