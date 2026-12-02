@@ -215,6 +215,15 @@ Design: `CWIC Museum Design.docx` (the author's document; not in the repository)
   `JAP_gundam_wing_on_air`, in `common/ideas/CWIC_Museum_ideas.txt`). Pictures: Evan-Amos's
   console photographs (public domain, the Dreamcast and 800XL CC BY-SA 3.0) and TV Asahi's
   Gundam Wing poster (not free, listed). Not yet seen in the game.
+- **Eastern Bloc and Europe (added December 2, later):** the USSR becomes a host. Tetris on
+  the Elektronika 60 (89, 6 June 1984; no world report, since nobody outside Moscow knew)
+  and Elorg signing the Tetris console rights to Nintendo in Moscow (90, 22 March 1989,
+  report 190; office park in Moskva). West Germany gets the first Love Parade on the
+  Kurfuerstendamm (91, 1 July 1989; stability, no report) and France gets Alone in the Dark
+  (92, September 1992, the day a scheduling choice; office park in Rhone-Alpes). Every text
+  carries a `# Sources:` block. Pictures: three cards drawn by script as placeholders
+  (listed in the credits under "Drawn for the mod"); 90 and 190 reuse the Game Boy card.
+  `check_museum.py` passes. Not yet seen in the game.
 - **Headlines (December 1, evening):** the news window centres its headline on a 590 pixel
   line, but the masthead art has a box at each end, and a centred headline wider than 344
   pixels runs over them (measured from `gfx/interface/event_news_bg.dds`; seen in game on

@@ -117,6 +117,20 @@ freely licensed photograph run through the same script replaces any of them.
 | `cwic_news_m80_clock_tower.png` | Clock Tower for the Super Famicom | Human Entertainment (box art); no author field on the file page | https://en.wikipedia.org/wiki/File:Clock_Tower_(video_game_box_art).jpg |
 | `cwic_news_m85_gundam_wing_1995.png` | TV Asahi's poster for the first broadcast of Shin Kido Senki Gundam W | Sunrise (series poster); the file page names SUNRISE as the source | https://en.wikipedia.org/wiki/File:MobileSuitGundamWingPoster.jpg |
 
+## Drawn for the mod (3): placeholders
+
+These three cards were drawn from scratch by a script (Python/PIL, 2 December 2026) rather than made
+from a photograph, because the session that added the exhibits could not reach Wikimedia Commons.
+They carry no third-party material. Each card prints its own note that it is not a photograph;
+replace them through `pictures.tsv` when a suitable free photograph is chosen. The Elorg exhibit
+(`cwic_museum.90` and `.190`) reuses `cwic_news_m63_game_boy.png`.
+
+| File | Shows | Made by | Licence |
+|---|---|---|---|
+| `cwic_news_m89_tetris_1984.png` | Tetris in text mode, pieces drawn in brackets as on the Elektronika 60 | Drawn for the mod | Mod's own |
+| `cwic_news_m91_love_parade_1989.png` | A placard with the 1989 motto "Friede, Freude, Eierkuchen" | Drawn for the mod | Mod's own |
+| `cwic_news_m92_alone_in_the_dark_1992.png` | A flat-shaded room and figure in the style of Alone in the Dark (not a screenshot) | Drawn for the mod | Mod's own |
+
 ## Notes
 
 - `news_event_windows_95.png` (the Windows 95 launch) was added to the mod before this work and is not
