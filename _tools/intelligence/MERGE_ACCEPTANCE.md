@@ -554,7 +554,8 @@ session driving it was interrupted, and the other five were clean.
   saves folder.
 
 Result on December 2, 2026, after `development-branch` at `f19f9c587b` was merged in
-(no conflicts): `check_merge.py` 16 of 16, `check_projects.py` 12 of 12 (the
+(no conflicts): `check_merge.py` 16 of 16 (25 of 25 once the Content API and its nine tests
+were added the same evening), `check_projects.py` 12 of 12 (the
 engine-documentation test skipped: no game install), `test_espionage_recruitment.py` 15 of
 15, `check_museum.py` 11 of 11, `check_release_hygiene.py` 14 of 17. The three it fails
 need the base game, which the machine that ran them did not have: the vanilla `CLOSE` key,

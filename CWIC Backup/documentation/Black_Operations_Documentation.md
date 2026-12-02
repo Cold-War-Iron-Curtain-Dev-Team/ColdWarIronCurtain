@@ -132,6 +132,7 @@ They do not use squads or the Black Operations window.
 | | `CWIC_Espionage_lifecycle_triggers.txt` | supported tokens, launch readiness, squad-row readiness |
 | | `CWIC_Espionage_completion_triggers.txt` | Create Group, replacement, service lists, national-trait picks |
 | | `CWIC_Espionage_projects_triggers.txt` | `CWIC_espionage_project_token_done_trigger` |
+| | `CWIC_Espionage_api_triggers.txt` | Content API checks (see Content API) |
 | | `IC_Espionage.txt` | trait tier checks, `current_entry_visible_trigger`, synergy gates |
 | | `Espionage_Synergy_Scripted_Triggers.txt` | `synergy_selection_trigger_check` |
 | scripted_effects | `CWIC_Espionage_lifecycle_effects.txt` | calculation, preview, snapshot, closeout, casualties, reconcile |
@@ -144,6 +145,7 @@ They do not use squads or the Black Operations window.
 | | `Espionage_Casualty_Script.txt` | `remove_current_operative_1`-`_5` and older casualty helpers |
 | | `Espionage_Scripting_Special_Effects.txt` | Tibetan agency, `generic_espionage_calculation_base`, shared XP |
 | | `Espionage_WIA_Pulse.txt` | `wia_recovery_effect` |
+| | `CWIC_Espionage_api_effects.txt` | Content API (see Content API) |
 | | `IC_Espionage_Name_Effects.txt`, `Espionage_Name_Generation.txt` | list sizes; name rolls |
 | scripted_guis | `IC_Espionage_Expansion.txt` | 28 scripted GUIs (7,342 lines) |
 | | `IC_Espionage_Replacement_Agent_Sub_Menu.txt` | replacement recruit list |
@@ -263,6 +265,70 @@ Only `intelligence_button_overlay` and the replacement list carry
     `GetBlackOpsOperationDescPhase1`-`3`, `GetBlackOpsOperationReward`, token and material
     requirements); loc in `CWIC_Espionage_projects_l_english.yml` or `_Rework_`.
 11. A chain test in `check_projects.py` and list/step helpers in `CWIC_Espionage_debug_events.txt`.
+
+## Content API
+
+Focuses, decisions and events change Black Operations only through these helpers
+(`common/scripted_effects/CWIC_Espionage_api_effects.txt`,
+`common/scripted_triggers/CWIC_Espionage_api_triggers.txt`, text in
+`CWIC_Espionage_api_l_english.yml`), never by writing the system's variables;
+`check_merge.py` (`test_content_uses_the_api_not_raw_espionage_variables`) fails if a focus,
+decision or event outside the espionage files writes `black_ops_project_list`,
+`network_strength`, `Gladio_Blackmail_Tokens` or operative experience directly. Inputs are temp
+variables set right before the call; they live for the whole effect block, so set every input on
+every call. Every helper that changes something checks the rule first: with
+`CWIC_ESPIONAGE_OFF` it shows `cwic_esp_inactive_TT` and changes nothing. A bad input changes
+nothing and writes a line to `error.log`. Scope is the sponsoring service unless noted.
+
+| Effect | Inputs | Notes |
+|---|---|---|
+| `cwic_esp_grant_service` | none | Intelligence agency, and with the rule on the Black Operations service (wraps `CWIC_espionage_grant_service`) |
+| `cwic_esp_add_project` | `esp_project_id_temp` | Only playable projects, only for their sponsor: 100 any service; 1, 1000, 20000, 20050 USA; 500 SOV; 501 SOV while it owns a state that is a core of FBK. Already listed: nothing happens |
+| `cwic_esp_remove_project` | `esp_project_id_temp` | Closes the project panes; running operations are left alone (abort them first if wanted) |
+| `cwic_esp_change_network_strength` | `esp_network_target_temp` (a country id, e.g. `ITA.id`), `esp_network_change_temp` (0-1 scale) | A rise where there is no network establishes one; clamped 0-1. 0.15 is a new network; the generic toggles open from 0.40 |
+| `cwic_esp_change_blackmail_tokens` | `esp_blackmail_change_temp` | **Scope: the Gladio member** (one of the 15 in `USA.GLADIO_MEMBER`); clamped 0-99; refreshes the panel copy |
+| `cwic_esp_add_squad_experience` | `esp_squad_page_temp` (1 to `num_espionage_paramilitary_squads`), `esp_experience_change_temp` (0 or more) | Every rostered, not-missing operative; levels up as after an operation (100/200/400); slot one's squad register is restored |
+| `cwic_esp_launch_operation` | `esp_squad_page_temp`, `esp_op_token_temp`, `esp_op_index_temp` (0: the token), `esp_op_target_temp`, `esp_op_personnel_target_temp` (0: the target), `esp_op_family_temp` 1-26, `esp_op_risk_temp` 1-6, `esp_op_cost_temp` (millions) | The values a builder writes for the token's row. Runs the Launch button's path, so `CWIC_espionage_launch_ready_trigger` decides (supported token, free slot, squad at home with five fit operatives, funds) and the cost and duration are computed as for the player. The player's selection is put back. Sets `esp_launch_ok_temp` to 1 or 0 |
+| `cwic_esp_abort_operation` | `esp_slot_temp` 1-3 | As the Abort decision: squad home, slot freed, no outcome, no refund |
+
+| Trigger | Inputs | True when |
+|---|---|---|
+| `cwic_esp_has_service` | none | Rule on and `CWIC_espionage_has_service_trigger` (USA, SOV, PRC, Pact and Western services, or a granted one) |
+| `cwic_esp_has_squad` | none | At least one squad |
+| `cwic_esp_has_ready_squad` | none | A squad at home with five fit operatives (the squad window's row test) |
+| `cwic_esp_has_project` | `esp_project_id_temp` | The project is listed |
+| `cwic_esp_slot_active` | `esp_slot_temp` | An operation runs in that slot |
+| `cwic_esp_has_free_slot` | none | Fewer operations than the slot cap |
+| `cwic_esp_operation_running` | `esp_op_token_temp` | An operation with that token runs in any slot |
+| `cwic_esp_network_at_least` | `esp_network_target_temp`, `esp_network_min_temp` | An established network at least that strong |
+| `cwic_esp_blackmail_at_least` | `esp_blackmail_min_temp` | **Scope: the Gladio member**; at least that many tokens |
+
+Example, a focus that builds a network and opens a project:
+
+```
+completion_reward = {
+	set_temp_variable = { esp_network_target_temp = ITA.id }
+	set_temp_variable = { esp_network_change_temp = 0.25 }
+	cwic_esp_change_network_strength = yes
+	set_temp_variable = { esp_project_id_temp = 1000 }
+	cwic_esp_add_project = yes
+}
+```
+
+**Moved onto the API (December 2, 2026).** The 26 network writes in
+`national_focus/USA_1950s_WW3.txt` and two in `events/USA_1980s_CIA.txt` (`Gladio80.4`,
+`Gladio80.7`) wrote `network_strength` directly, indexed by a tag or scope keyword
+(`^WGR`, `^PREV`, `^FROM`) where the rest of the system indexes by country id, never marked the
+network established and did not clamp. They now call `cwic_esp_change_network_strength` with the
+target's id; where a focus already has its own espionage tooltip the calls are hidden behind it.
+Not yet seen in game.
+
+**Tests** (`check_merge.py`, run through its script interpreter): sponsors and idempotence of
+projects, the rule switch, network establishment and clamping, Gladio-only blackmail, experience
+and level-ups with slot one restored, launch through the gate with the selection restored (and
+six refused launches that charge nothing), abort and the slot triggers, the sponsor list against
+the projects the list can open, launch writing and restoring every register the row click writes,
+and the no-raw-writes rule above.
 
 ## Debug helpers and tests
 

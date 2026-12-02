@@ -77,6 +77,9 @@ class ScriptState:
         self.calls = []
         self.stubs = set()
         self.random = 0.5
+        self.tag = 'USA'
+        self.rule_off = False
+        self.owns_fbk_core = False
 
     def key(self, key):
         if '^' in key:
@@ -125,8 +128,16 @@ class ScriptState:
                 return self.value(item) in self.arrays.get(array, [])
             if key == 'always':
                 return value == 'yes'
-            if key in ('exists', 'CWIC_espionage_enabled_trigger'):
+            if key == 'exists':
                 return True
+            if key == 'CWIC_espionage_enabled_trigger':
+                return (value == 'yes') != self.rule_off
+            if key == 'tag':
+                return value == self.tag
+            if key == 'any_owned_state':
+                return self.owns_fbk_core
+            if re.fullmatch(r'[A-Z]{3}', key):
+                return self.condition(value)  # another country's scope, read from the same state
             if key.startswith('var:'):
                 return self.condition(value)
             if key in self.defs:
@@ -226,8 +237,10 @@ class ScriptState:
                     self.execute([x for x in value if x[0] not in ('array', 'index', 'value')])
             elif key.startswith('var:'):
                 self.execute(value)
-            elif key in ('add_opinion_modifier', 'add_political_power', 'country_event'):
+            elif key in ('add_opinion_modifier', 'add_political_power', 'country_event', 'log', 'custom_effect_tooltip'):
                 self.calls.append(key)
+            elif re.fullmatch(r'[A-Z]{3}', key):
+                self.execute(value)  # another country's scope, written to the same state
             elif key in self.defs or key in self.stubs:
                 self.run(key)
             else:
@@ -243,7 +256,9 @@ DEFS = definitions('common/scripted_effects/CWIC_Espionage_lifecycle_effects.txt
     'common/scripted_effects/CWIC_Espionage_completion_effects.txt',
     'common/scripted_effects/CWIC_Espionage_projects_effects.txt',
     'common/scripted_triggers/CWIC_Espionage_lifecycle_triggers.txt',
-    'common/scripted_triggers/CWIC_Espionage_completion_triggers.txt')
+    'common/scripted_triggers/CWIC_Espionage_completion_triggers.txt',
+    'common/scripted_effects/CWIC_Espionage_api_effects.txt',
+    'common/scripted_triggers/CWIC_Espionage_api_triggers.txt')
 
 
 class MergeContracts(unittest.TestCase):
@@ -597,6 +612,208 @@ class MergeContracts(unittest.TestCase):
         mk_oa = (MOD / 'common/on_actions/USA_MKUltra_on_actions.txt').read_text('utf-8-sig')
         self.assertIn('set_variable = { USA_mkultra_mknaomi_state = 10 }', mk_oa)
 
+
+    # ----------------------------------------------------------------- Content API
+    API_EFFECTS = ('cwic_esp_grant_service', 'cwic_esp_add_project', 'cwic_esp_remove_project',
+                   'cwic_esp_change_network_strength', 'cwic_esp_change_blackmail_tokens',
+                   'cwic_esp_add_squad_experience', 'cwic_esp_launch_operation',
+                   'cwic_esp_abort_operation')
+    API_TRIGGERS = ('cwic_esp_has_service', 'cwic_esp_has_squad', 'cwic_esp_has_ready_squad',
+                    'cwic_esp_has_project', 'cwic_esp_slot_active', 'cwic_esp_has_free_slot',
+                    'cwic_esp_operation_running', 'cwic_esp_network_at_least',
+                    'cwic_esp_blackmail_at_least')
+
+    def test_api_projects_respect_sponsors_and_are_idempotent(self):
+        s = self.state()
+        s.arrays['black_ops_project_list'] = [100]
+        for pid in (1000, 1000, 1, 20000, 20050):
+            s.variables['esp_project_id_temp'] = pid
+            s.run('cwic_esp_add_project')
+        self.assertEqual(s.arrays['black_ops_project_list'], [100, 1000, 1, 20000, 20050])
+        for pid in (500, 501, 2, 6, 99999):  # Soviet, title-only and unknown projects
+            s.variables['esp_project_id_temp'] = pid
+            s.run('cwic_esp_add_project')
+        self.assertEqual(s.arrays['black_ops_project_list'], [100, 1000, 1, 20000, 20050])
+        self.assertEqual(s.calls.count('log'), 5)
+        sov = self.state()
+        sov.tag = 'SOV'
+        sov.arrays['black_ops_project_list'] = []
+        for pid in (500, 501, 1000):
+            sov.variables['esp_project_id_temp'] = pid
+            sov.run('cwic_esp_add_project')
+        self.assertEqual(sov.arrays['black_ops_project_list'], [500])  # 501 needs an FBK core
+        sov.owns_fbk_core = True
+        sov.variables['esp_project_id_temp'] = 501
+        sov.run('cwic_esp_add_project')
+        self.assertEqual(sov.arrays['black_ops_project_list'], [500, 501])
+        s.variables['esp_project_id_temp'] = 1000
+        s.run('cwic_esp_remove_project')
+        self.assertNotIn(1000, s.arrays['black_ops_project_list'])
+        self.assertIn('CWIC_espionage_reset_project_views', s.calls)
+
+    def test_api_does_nothing_with_the_rule_off(self):
+        s = self.state(esp_project_id_temp=1000, esp_network_target_temp=7, esp_network_change_temp=0.5,
+                       esp_squad_page_temp=1, esp_experience_change_temp=500, esp_slot_temp=1)
+        s.rule_off = True
+        s.arrays['black_ops_project_list'] = []
+        before = dict(s.variables)
+        for name in self.API_EFFECTS[1:]:
+            s.run(name)
+        self.assertEqual(s.arrays['black_ops_project_list'], [])
+        self.assertEqual(s.calls.count('cwic_esp_inactive_tooltip'), len(self.API_EFFECTS) - 1)
+        changed = {k for k in s.variables if s.variables[k] != before.get(k)} - {'esp_launch_ok_temp'}
+        self.assertEqual(changed, set())
+        for name in self.API_TRIGGERS:
+            self.assertFalse(s.condition([(name, '=', 'yes')]), name)
+
+    def test_api_network_strength_establishes_and_clamps(self):
+        s = self.state(esp_network_target_temp=7, esp_network_change_temp=0.5)
+        s.run('cwic_esp_change_network_strength')
+        self.assertEqual(s.value('espionage_network_status^7'), 1)
+        self.assertAlmostEqual(s.value('network_strength^7'), 0.5)
+        s.variables.update(esp_network_change_temp=0.8)
+        s.run('cwic_esp_change_network_strength')
+        self.assertAlmostEqual(s.value('network_strength^7'), 1)
+        s.variables.update(esp_network_change_temp=-3)
+        s.run('cwic_esp_change_network_strength')
+        self.assertAlmostEqual(s.value('network_strength^7'), 0)
+        s.variables.update(esp_network_min_temp=0.4)
+        self.assertFalse(s.condition([('cwic_esp_network_at_least', '=', 'yes')]))
+        s.variables.update(esp_network_change_temp=0.4)
+        s.run('cwic_esp_change_network_strength')
+        self.assertTrue(s.condition([('cwic_esp_network_at_least', '=', 'yes')]))
+        fresh = self.state(esp_network_target_temp=9, esp_network_change_temp=-0.2)
+        fresh.run('cwic_esp_change_network_strength')  # a fall never establishes a network
+        self.assertEqual(fresh.value('espionage_network_status^9'), 0)
+
+    def test_api_blackmail_only_for_gladio_members(self):
+        s = self.state(Gladio_Blackmail_Tokens=98, esp_blackmail_change_temp=5)
+        s.arrays['GLADIO_MEMBER'] = [11, 12]
+        s.variables['PREV.id'] = 13
+        s.run('cwic_esp_change_blackmail_tokens')
+        self.assertEqual(s.value('Gladio_Blackmail_Tokens'), 98)
+        self.assertIn('log', s.calls)
+        s.variables['PREV.id'] = 12
+        s.run('cwic_esp_change_blackmail_tokens')
+        self.assertEqual(s.value('Gladio_Blackmail_Tokens'), 99)
+        s.variables.update(esp_blackmail_change_temp=-200)
+        s.run('cwic_esp_change_blackmail_tokens')
+        self.assertEqual(s.value('Gladio_Blackmail_Tokens'), 0)
+
+    def test_api_squad_experience_levels_up_and_restores_slot_one(self):
+        values = {'selected_squad_slot_1_Current_Page_Ref': 2, 'esp_squad_page_temp': 1,
+                  'esp_experience_change_temp': 350,
+                  'paramilitary_operative_squad_leader_type^1': 160,
+                  'operative_3_mia^1': 1}
+        for m in range(2, 6):
+            values[f'paramilitary_operative_squad_unit_{m}_type^1'] = 161
+        for m in range(1, 6):
+            values[f'paramilitary_operative_squad_unit_{m}_level^1'] = 1
+        s = self.state(**values)
+        s.run('cwic_esp_add_squad_experience')
+        # 350 experience: level 1 -> 2 at 100, 2 -> 3 at 200, 50 left over
+        self.assertEqual(s.value('paramilitary_operative_squad_unit_1_level^1'), 3)
+        self.assertAlmostEqual(s.value('operative_1_current_experience^1'), 50)
+        self.assertEqual(s.value('paramilitary_operative_squad_unit_3_level^1'), 1)  # missing operative
+        self.assertEqual(s.value('operative_3_current_experience^1'), 0)
+        self.assertEqual(s.value('selected_squad_slot_1_Current_Page_Ref'), 2)
+        for bad in (0, 3):
+            b = self.state(**dict(values, esp_squad_page_temp=bad))
+            b.run('cwic_esp_add_squad_experience')
+            self.assertEqual(b.value('operative_1_current_experience^1'), 0)
+            self.assertIn('log', b.calls)
+
+    def test_api_launch_uses_the_launch_gate_and_restores_the_selection(self):
+        selection = dict(current_page=2, selected_squad_origin=2, selected_operation_index_id_token=3,
+                         selected_operation_index_target=5, selected_operation_index_risk=4)
+        call = dict(esp_squad_page_temp=1, esp_op_token_temp=7, esp_op_index_temp=0,
+                    esp_op_target_temp=2, esp_op_personnel_target_temp=0, esp_op_family_temp=11,
+                    esp_op_risk_temp=3, esp_op_cost_temp=100)
+        # The slot cap reads the native agency_upgrade_number; one slot is free either way.
+        s = self.state(**selection, **call)
+        s.stubs.add('CWIC_espionage_update_counter_intelligence')
+        s.run('cwic_esp_launch_operation')
+        self.assertEqual(s.value('esp_launch_ok_temp'), 1)
+        self.assertIn('Espionage_Operation_Slot_1', s.missions)
+        self.assertEqual(s.value('slot_one_mission_token'), 7)
+        self.assertEqual(s.value('slot_one_target'), 2)
+        self.assertEqual(s.value('slot_one_personnel_target'), 2)  # defaulted to the target
+        self.assertLess(s.value('currentMoney'), 1000)
+        for k, v in selection.items():
+            self.assertEqual(s.value(k), v, k)
+        refused = [dict(currentMoney=0), dict(esp_op_token_temp=9999), {'operative_1_wia^1': 1},
+                   dict(esp_squad_page_temp=3), dict(esp_op_family_temp=27), dict(esp_op_risk_temp=0)]
+        for values in refused:
+            with self.subTest(values=values):
+                r = self.state(**selection, **dict(call, **values))
+                r.stubs.add('CWIC_espionage_update_counter_intelligence')
+                balance = r.value('currentMoney')
+                r.run('cwic_esp_launch_operation')
+                self.assertEqual(r.value('esp_launch_ok_temp'), 0)
+                self.assertNotIn('Espionage_Operation_Slot_1', r.missions)
+                self.assertEqual(r.value('currentMoney'), balance)
+                for k, v in selection.items():
+                    self.assertEqual(r.value(k), v, k)
+
+    def test_api_abort_and_slot_triggers(self):
+        s = self.state(esp_s1_active=0, slot_one_mission_token=7, selected_squad_slot_1=0,
+                       current_operations=1, esp_slot_temp=1, esp_op_token_temp=7,
+                       **{'paramilitary_squad_id_status^0': 2})
+        s.missions.add('Espionage_Operation_Slot_1')
+        s.arrays['current_operation_list'] = [7]
+        self.assertTrue(s.condition([('cwic_esp_slot_active', '=', 'yes')]))
+        self.assertTrue(s.condition([('cwic_esp_operation_running', '=', 'yes')]))
+        s.run('cwic_esp_abort_operation')
+        self.assertNotIn('Espionage_Operation_Slot_1', s.missions)
+        self.assertEqual(s.value('paramilitary_squad_id_status^0'), 1)
+        self.assertFalse(s.condition([('cwic_esp_slot_active', '=', 'yes')]))
+        s.variables['esp_slot_temp'] = 4
+        s.run('cwic_esp_abort_operation')
+        self.assertIn('log', s.calls)
+
+    def test_api_contract_matches_the_system(self):
+        api = (MOD / 'common/scripted_effects/CWIC_Espionage_api_effects.txt').read_text(encoding='utf-8')
+        trig = (MOD / 'common/scripted_triggers/CWIC_Espionage_api_triggers.txt').read_text(encoding='utf-8')
+        defined = {k for k, _, _ in parse(api)} | {k for k, _, _ in parse(trig)}
+        for name in self.API_EFFECTS + self.API_TRIGGERS:
+            self.assertIn(name, defined)
+        # Every changing helper checks the game rule first.
+        for name, _, body in parse(api):
+            if name in self.API_EFFECTS[1:]:
+                first = [b for k, _, b in body if k in ('if', 'else_if')][0]
+                self.assertIn(('CWIC_espionage_enabled_trigger', '=', 'no'), dict((k, v) for k, _, v in first)['limit'], name)
+        # The sponsor list covers exactly the projects the project list can open.
+        gui = (MOD / 'common/scripted_guis/IC_Espionage_Expansion.txt').read_text(encoding='utf-8-sig')
+        start = gui.index('black_ops_projects_entry_button_click')
+        clickable = {int(x) for x in re.findall(r'ROOT\.black_ops_project_list\^i = (\d+)', gui[start:start + 12000])}
+        allowed = {int(x) for x in re.findall(r'esp_project_id_temp = (\d+)', trig[trig.index('cwic_esp_project_id_allowed_trigger = {'):])}
+        self.assertEqual(allowed, clickable)
+        # Launch writes every register the row click writes, and puts each one back.
+        click = gui[gui.index('entry_button_click = {', gui.index('country_special_operations_selection_list')):]
+        click = click[:click.index('CWIC_espionage_calculate_selected_operation')]
+        written = set(re.findall(r'\b(selected_operation_[a-z_]+) = ', click))
+        launch = api[api.index('cwic_esp_launch_operation = {'):api.index('cwic_esp_abort_operation = {')]
+        for reg in written:
+            self.assertIn(f'set_variable = {{ {reg} = ', launch, reg)
+            self.assertRegex(launch, r'esp_api_saved_\w+ = ' + reg + r' \}', reg)
+        # Tooltips exist in English.
+        loc = (MOD / 'localisation/english/CWIC_Espionage_api_l_english.yml').read_text(encoding='utf-8-sig')
+        for key in set(re.findall(r'custom_effect_tooltip = (\w+)', api)):
+            self.assertIn(f' {key}:0 "', loc, key)
+
+    def test_content_uses_the_api_not_raw_espionage_variables(self):
+        raw = re.compile(r'\b(add_to_array|remove_from_array|set_variable|add_to_variable|subtract_from_variable)\s*=\s*\{\s*'
+                         r'(?:array\s*=\s*)?(?:[A-Z]{3}\.)?(black_ops_project_list|network_strength\^|Gladio_Blackmail_Tokens|operative_\d_current_experience)')
+        own = re.compile(r'(?i)espionage|gladio|mkultra|psychotron')
+        offenders = []
+        for folder in ('common/national_focus', 'common/decisions', 'events'):
+            for path in sorted((MOD / folder).glob('*.txt')):
+                if own.search(path.name):
+                    continue
+                text = re.sub(r'#[^\n]*', '', path.read_text(encoding='utf-8-sig', errors='replace'))
+                if raw.search(text):
+                    offenders.append(str(path.relative_to(MOD)))
+        self.assertEqual(offenders, [], 'Content writes Black Operations variables directly; use the cwic_esp_* API')
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
