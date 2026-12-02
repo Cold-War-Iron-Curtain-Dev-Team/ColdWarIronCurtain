@@ -85,10 +85,13 @@ The pulse holds one block per exhibit, with a window of about three months aroun
 - **Effects.**
   - Every exhibit gives a little political power, and most give a one-use research bonus.
   - Since 2 December 2026, at the lead's instruction, every new exhibit also has an economic
-    effect. A product launch builds an office park, with an extra building slot, in the
-    maker's home state; another core state gets it if that one is not owned and controlled.
-    The home states are San Francisco Bay (378) for Apple and Atari, Keihanshin (1608) for
-    Nintendo and the Tokyo Metropolitan Area (282) for Sega and Sony.
+    effect: 8, 9, 54-59 and 81-92. The exceptions are Tetris (89), which keeps a research
+    bonus, and the Love Parade (91), which gives stability.
+  - A product launch builds an office park, with an extra building slot, in the maker's home
+    state; another core state gets it if that one is not owned and controlled. The home states
+    are San Francisco Bay (378) for Apple and Atari, Keihanshin (1608) for Nintendo, the Tokyo
+    Metropolitan Area (282) for Sega and Sony, Moskva (219) for Elorg and Rhone-Alpes (32) for
+    Infogrames.
   - A slump or a recovery is a timed spirit in `common/ideas/CWIC_Museum_ideas.txt`.
   - World reports give nothing.
 - **Sound.**
@@ -173,6 +176,10 @@ The headline and text measurements read the game's fonts through
 `_tools/gui_preview/guirender.py`. They skip when the game is not installed at the path in
 `_tools/intelligence/pdx_parse.py`.
 
+What has been checked and what is still open, with the dated record of the game runs:
+`_tools/intelligence/MUSEUM_ACCEPTANCE.md`. What to do in the game:
+`CWIC Backup/documentation/Museum_Playtest_Script.md`.
+
 ## Seen in the game
 
 Seen in HOI4 1.19.5.0 on 1 December 2026, while the museum was part of `mkultra-dev`:
@@ -194,8 +201,8 @@ masthead boxes.
 
 - **On this branch alone in the game.** The checks above passed with `development-branch` plus
   the museum, but the game has not been loaded with this branch.
-- **Unseen exhibits.** Every exhibit added after 1 December (8, 9, 54-59, 80-92), the economic
-  effects and the timed spirits are unseen in the game.
+- **Unseen exhibits.** The exhibits added from the evening of 1 December (8, 9, 54-59 and
+  81-92), their economic effects and the timed spirits are unseen in the game.
 - **Other arrivals unseen.** No other exhibit has been seen arriving by itself; console tests
   do not show whether a report reaches other countries, only a player of a non-host can.
 - **The clock stall.** `development-branch` stops the clock about a day into every game: an AI
@@ -203,6 +210,14 @@ masthead boxes.
   on six units in `common/units/air.txt`, on `mkultra-dev`. Until it reaches
   `development-branch`, time can be run there only with the console command `ai` off. This
   branch does not carry the fix.
+
+## Merging
+
+- **Into `development-branch`:** no conflicts, and nothing there is reverted (simulated on
+  2 December 2026; see the acceptance record).
+- **`mkultra-dev` afterwards:** one conflict, in `CWIC Backup/documentation/Bibliography.md`,
+  which both branches build from their own events. Take either side, run
+  `python -I -B _tools/intelligence/sources_index.py`, and commit the result.
 
 ## Known gaps and decisions for the releaser
 
