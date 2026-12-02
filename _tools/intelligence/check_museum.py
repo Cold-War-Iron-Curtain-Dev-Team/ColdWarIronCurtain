@@ -599,6 +599,10 @@ class MuseumVerificationTests(unittest.TestCase):
             font = guirender.Data().font('cwic_event_poynter_14')
         except Exception as exc:
             self.skipTest(f'the text font could not be loaded: {exc}')
+        # A font whose .fnt file is missing loads with no glyphs and measures every string as
+        # 0 pixels, which would let every text pass; skip instead.
+        if font is None or not font.glyphs:
+            self.skipTest('the text font has no glyph metrics (its .fnt file was not found)')
         too_long = []
         for eid, body in self.news_events.items():
             text = self.loc_entries.get(find_first(body, 'desc'), '')
@@ -636,6 +640,10 @@ class MuseumVerificationTests(unittest.TestCase):
             font = guirender.Data().font('cwic_event_poynter_20')
         except Exception as exc:  # the fonts are read from the mod and the game folders
             self.skipTest(f'the title font could not be loaded: {exc}')
+        # A font whose .fnt file is missing loads with no glyphs and measures every string as
+        # 0 pixels, which would let every text pass; skip instead.
+        if font is None or not font.glyphs:
+            self.skipTest('the title font has no glyph metrics (its .fnt file was not found)')
         too_wide = []
         for eid, body in list(self.exhibits.items()) + list(self.world_news.items()):
             key = find_first(body, 'title')

@@ -92,7 +92,8 @@ def num(v, default=0.0):
 
 
 def walk_files(root, sub, ext):
-    base = os.path.join(root, sub)
+    # callers write sub with Windows separators; split on both so it also works elsewhere
+    base = os.path.join(root, *re.split(r'[\\/]', sub))
     for d, _, fs in os.walk(base):
         for f in sorted(fs):
             if f.lower().endswith(ext):
