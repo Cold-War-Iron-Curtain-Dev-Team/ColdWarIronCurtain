@@ -132,7 +132,7 @@ fre_tai_highlands_relief = {
 		if = {
 			limit = {
 				country_exists = FRE
-				FRE = { check_variable = { FRE_Metropole_Patience > 65 } }
+				FRE = { check_variable = { FRE_Metropole_Patience > 65.99 } }
 			}
 			set_temp_variable = { tai_relief_tier = 2 }
 		}
@@ -3466,7 +3466,7 @@ lao_deploy_field_force = {
 		else_if = {
 			limit = {
 				country_exists = FRE
-				FRE = { check_variable = { FRE_Metropole_Patience > 65 } }
+				FRE = { check_variable = { FRE_Metropole_Patience > 65.99 } }
 			}
 			set_temp_variable = { lao_force_tier = 0 }
 		}
@@ -3705,7 +3705,7 @@ ic_laos_raid_launch = {
 		# tier 0 = token garrison, 1 = reduced, 2 = full airlift.
 		set_temp_variable = { laos_relief_tier = 1 }
 		if = {
-			limit = { country_exists = FRE FRE = { check_variable = { FRE_Metropole_Patience > 65 } } }
+			limit = { country_exists = FRE FRE = { check_variable = { FRE_Metropole_Patience > 65.99 } } }
 			set_temp_variable = { laos_relief_tier = 2 }
 		}
 		else_if = {
@@ -4107,7 +4107,6 @@ lao_convert_to_normal_economy = {
 		set_temp_variable = { policy_level_target_temp = 2 } cwic_set_education_level = yes
 		set_temp_variable = { policy_level_target_temp = 2 } cwic_set_services_level = yes
 		set_temp_variable = { policy_level_target_temp = 4 } cwic_set_policing_level = yes
-		resource_bonus_script = yes
 		industrial_pulse = yes
 		cwic_exit_insurgency_to_normal_economy = yes
 
@@ -4723,9 +4722,9 @@ indochina_failsafe_enforce_state_allow_list = {
 # But a router call that matched no rung at all is not evidence of a broken war.
 # It is usually evidence that the caller was over-eager, and terminating there
 # would end a perfectly live campaign. So the terminator only fires when the
-# theatre is genuinely past saving: a principal is out, nobody is fighting, or
-# the Geneva track had to be cut. Otherwise the router backs out quietly and the
-# war carries on.
+# theatre is genuinely past saving: a principal is out, an armistice was
+# abandoned, or the Geneva track had to be cut. Otherwise the router backs out
+# quietly and the war carries on.
 indochina_failsafe_force_cleanup_if_needed = {
 	if = {
 		limit = {
@@ -4739,7 +4738,7 @@ indochina_failsafe_force_cleanup_if_needed = {
 			NOT = { has_global_flag = Indochina_War_Over }
 			OR = {
 				ic_failsafe_militarily_decided_trigger = yes
-				ic_failsafe_no_theatre_war_trigger = yes
+				ic_failsafe_abandoned_armistice_trigger = yes
 				AND = {
 					has_global_flag = ic_failsafe_geneva_aborted
 					NOT = { ic_failsafe_vin_escalation_live_trigger = yes }
@@ -4757,8 +4756,7 @@ indochina_failsafe_force_cleanup_if_needed = {
 
 # Only ever run behind indochina_failsafe_postflight_if_settled: white_peace_
 # theatre ends every theatre war it can see, so running this on a war that is
-# still live both wrecks the campaign and makes ic_failsafe_no_theatre_war_
-# trigger true, which would then hand the terminator a war it just stopped.
+# still live wrecks the campaign.
 indochina_failsafe_postflight = {
 	indochina_failsafe_white_peace_theatre = yes
 	indochina_failsafe_normalize_subjects = yes
@@ -4790,7 +4788,7 @@ indochina_failsafe_postflight_if_settled = {
 		limit = {
 			OR = {
 				ic_failsafe_militarily_decided_trigger = yes
-				ic_failsafe_no_theatre_war_trigger = yes
+				ic_failsafe_abandoned_armistice_trigger = yes
 				AND = {
 					has_global_flag = ic_failsafe_geneva_aborted
 					NOT = { ic_failsafe_vin_escalation_live_trigger = yes }
@@ -4838,7 +4836,7 @@ indochina_failsafe_route_decisive_result = {
 		indochina_failsafe_mirror_scores = yes
 		if = {
 			limit = { ic_failsafe_route_may_mutate_trigger = yes }
-			log = "[GetDateText]: Indochina failsafe - decisive evidence found, entering the mutating route"
+			log = "[GetDateText]: Indochina failsafe - settlement guard allows the mutating route"
 			indochina_failsafe_preflight = yes
 
 			if = {	# R0
@@ -4987,7 +4985,7 @@ indochina_failsafe_route_decisive_result = {
 			indochina_failsafe_postflight_if_settled = yes
 		}
 		else = {
-			log = "[GetDateText]: Indochina failsafe - scripted content is pending and no decisive condition exists, skipping mutating preflight"
+			log = "[GetDateText]: Indochina failsafe - settlement guard does not allow mutating preflight"
 		}
 		clr_global_flag = ic_failsafe_routing
 	}
@@ -4998,8 +4996,7 @@ indochina_failsafe_route_decisive_result = {
 # ----------------------------------------------------------------------------
 # Tier 1 catches the structural breaks the moment they happen. This catches the
 # soft stalls - a war that is decided but that nobody can or will close out.
-# Every threshold is a day count, never a date, so it patches an edge case
-# wherever in the campaign it turns up.
+# The no-war counter waits until the normal 1957 fallback window.
 #
 # The caller sets ic_tick_days before calling, so the same thresholds mean the
 # same thing whether the carrier is daily, weekly or monthly. Counters reset the
@@ -5126,16 +5123,17 @@ indochina_failsafe_watchdog_tick = {
 
 		if = {	# the shooting stopped without anything settling it
 			limit = {
+				NOT = { date < 1957.1.1 }
 				has_global_flag = ic_theatre_war_seen
 				NOT = { ic_failsafe_theatre_unfinished_trigger = yes }
 				ic_failsafe_no_theatre_war_trigger = yes
 			}
 			add_to_variable = { global.ic_stall_nowar_days = ic_tick_days }
 			if = {
-				limit = { check_variable = { global.ic_stall_nowar_days > 89 } }
+				limit = { ic_failsafe_abandoned_armistice_trigger = yes }
 				log = "[GetDateText]: Indochina failsafe - nobody has been at war in Indochina for 90 days"
-				set_variable = { global.ic_stall_nowar_days = 0 }
 				indochina_failsafe_route_decisive_result = yes
+				set_variable = { global.ic_stall_nowar_days = 0 }
 			}
 		}
 		else = {
@@ -5243,12 +5241,146 @@ indochina_nlf_insurgency_revive = {
 indochina_nlf_insurgency_start_war = {
 	if = { limit = { NOT = { country_exists = NLF } } indochina_nlf_insurgency_revive = yes }
 	if = {
-		limit = { country_exists = NLF country_exists = VIE NLF = { NOT = { has_war_with = VIE } } }
+		limit = {
+			country_exists = NLF
+			country_exists = VIE
+			NLF = {
+				NOT = { has_war_with = VIE }
+				any_owned_state = {
+					OR = { state = 1286 state = 1287 }
+					is_controlled_by = NLF
+				}
+			}
+		}
 		NLF = {
-			if = { limit = { 982 = { OR = { is_owned_by = VIE is_owned_by = TRP } } } set_province_controller = 1400 }
 			load_oob = NLF_1960
+			if = { limit = { has_idea = NLF_vietminh_disarray } remove_ideas = NLF_vietminh_disarray }
+			if = { limit = { has_idea = NLF_fractured_command_structure } remove_ideas = NLF_fractured_command_structure }
+			if = { limit = { has_idea = NLF_post_binh_disorganization } remove_ideas = NLF_post_binh_disorganization }
+			every_owned_state = {
+				limit = {
+					OR = { state = 1286 state = 1287 }
+					is_controlled_by = NLF
+				}
+				for_loop_effect = {
+					end = 6
+					create_unit = {
+						division = "name = \"Viet Cong Infantry Division\" division_template = \"Bo binh Su doàn\" start_experience_factor = 0.35 start_equipment_factor = 1"
+						owner = NLF
+					}
+				}
+			}
 			declare_war_on = { target = VIE type = annex_everything }
 		}
+	}
+}
+
+indochina_vietnam_war_record = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = indochina_vietnam_war_recorded }
+			indochina_vietnam_war_partition_trigger = yes
+			indochina_vietnam_war_hostilities_trigger = yes
+		}
+		set_global_flag = indochina_vietnam_war_recorded
+	}
+}
+
+indochina_vietnam_war_tick = {
+	if = {
+		limit = {
+			has_capitulated = yes
+			has_country_flag = indochina_vietnam_war_vie_defeated
+		}
+		indochina_vietnam_war_reunify = yes
+	}
+	else_if = {
+		limit = { has_capitulated = no }
+		if = {
+			limit = { has_country_flag = indochina_vietnam_war_vie_defeated }
+			clr_country_flag = indochina_vietnam_war_vie_defeated
+		}
+		if = {
+			limit = { NOT = { has_global_flag = indochina_vietnam_war_recorded } }
+			indochina_vietnam_war_record = yes
+		}
+		else_if = {
+			limit = { NOT = { indochina_vietnam_war_hostilities_trigger = yes } }
+			clr_global_flag = indochina_vietnam_war_recorded
+		}
+	}
+}
+
+indochina_vietnam_war_vie_capitulation = {
+	if = {
+		limit = { FROM = { indochina_vietnam_war_winner_trigger = yes } }
+		indochina_vietnam_war_record = yes
+		if = {
+			limit = { has_global_flag = indochina_vietnam_war_recorded }
+			ROOT = { set_country_flag = indochina_vietnam_war_vie_defeated }
+			indochina_vietnam_war_reunify = yes
+		}
+	}
+	else = {
+		clr_global_flag = indochina_vietnam_war_recorded
+		ROOT = { clr_country_flag = indochina_vietnam_war_vie_defeated }
+	}
+}
+
+indochina_vietnam_war_core_held_states = {
+	every_owned_state = {
+		limit = {
+			ic_failsafe_vietnam_state_trigger = yes
+			NOT = { is_core_of = VIN }
+		}
+		add_core_of = VIN
+	}
+}
+
+indochina_vietnam_war_reunify = {
+	if = {
+		limit = {
+			indochina_vietnam_war_saigon_trigger = yes
+			indochina_vietnam_war_can_reunify_trigger = yes
+		}
+		set_global_flag = indochina_vietnam_reunified
+		VIN = {
+			if = {
+				limit = { NOT = { 1760 = { is_capital = yes } } }
+				set_capital = { state = 1760 }
+			}
+			if = {
+				limit = { indochina_vietnam_war_trp_trigger = yes }
+				TRP = { indochina_vietnam_war_core_held_states = yes }
+				annex_country = { target = TRP transfer_troops = no }
+			}
+			if = {
+				limit = {
+					country_exists = VIE
+					VIE = { any_owned_state = { always = yes } }
+				}
+				VIE = {
+					clr_country_flag = indochina_vietnam_war_vie_defeated
+					indochina_vietnam_war_core_held_states = yes
+				}
+				annex_country = { target = VIE transfer_troops = no }
+			}
+			if = {
+				limit = { country_exists = NLF }
+				nlf_evacuate_le_duan_north = yes
+				NLF = { indochina_vietnam_war_core_held_states = yes }
+				annex_country = { target = NLF transfer_troops = no }
+			}
+			if = {
+				limit = { 286 = { is_owned_by = VIN NOT = { is_core_of = VIN } } }
+				286 = { add_core_of = VIN }
+			}
+			if = {
+				limit = { has_idea = The_Vietnam_War_VIN }
+				remove_ideas = The_Vietnam_War_VIN
+			}
+		}
+		clr_global_flag = Vietnam_War
 	}
 }
 

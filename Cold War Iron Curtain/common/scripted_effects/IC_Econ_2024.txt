@@ -1,488 +1,7 @@
-setup_job_basewage = {
-		for_each_loop = {
-			array = THIS.state_Development
-			value = i
-			set_variable = {
-				state_development_i = THIS.state_development
-			}
-			multiply_variable = {
-				state_development_i = 0.25
-			}
-			add_to_array = {
-				array = THIS.basewage
-				value = state_development_i
-			}
-		}
-}
-
-check_state_developement = {
-	    if = {
-	        limit = {
-	            OR = {
-   					has_state_category = pop1
-   					has_state_category = pop2
-   					has_state_category = pop3
-   					has_state_category = pop4
-   					has_state_category = pop5
-   					has_state_category = pop7   
-   					has_state_category = pop10
-   					has_state_category = pop15
-   					has_state_category = pop20     										   					   					   					   					
-	            }
-	        }
-		    set_variable = {
-		        state_development = 1
-		    }
-	    }
-	    else_if = {
-	        limit = {
-	            OR = {
-   					has_state_category = pop1dev1
-   					has_state_category = pop2dev1
-   					has_state_category = pop3dev1
-   					has_state_category = pop4dev1
-   					has_state_category = pop5dev1
-   					has_state_category = pop7dev1   
-   					has_state_category = pop10dev1
-   					has_state_category = pop15dev1
-   					has_state_category = pop20dev1     										   					   					   					   					
-	            }
-	        }
-		    set_variable = {
-		        state_development = 2
-		    }
-	    }
-	    else_if = {
-	        limit = {
-	            OR = {
-   					has_state_category = pop1dev2
-   					has_state_category = pop2dev2
-   					has_state_category = pop3dev2
-   					has_state_category = pop4dev2
-   					has_state_category = pop5dev2
-   					has_state_category = pop7dev2 
-   					has_state_category = pop10dev2
-   					has_state_category = pop15dev2
-   					has_state_category = pop20dev2     										   					   					   					   					
-	            }
-	        }
-		    set_variable = {
-		        state_development = 3
-		    }
-	    }
-	    else_if = {
-	        limit = {
-	            OR = {
-   					has_state_category = pop1dev3
-   					has_state_category = pop2dev3
-   					has_state_category = pop3dev3
-   					has_state_category = pop4dev3
-   					has_state_category = pop5dev3
-   					has_state_category = pop7dev3 
-   					has_state_category = pop10dev3
-   					has_state_category = pop15dev3
-   					has_state_category = pop20dev3    										   					   					   					   					
-	            }
-	        }
-		    set_variable = {
-		        state_development = 4
-		    }
-	    }
-	    else_if = {
-	        limit = {
-	            OR = {
-   					has_state_category = pop1dev4
-   					has_state_category = pop2dev4
-   					has_state_category = pop3dev4
-   					has_state_category = pop4dev4
-   					has_state_category = pop5dev4
-   					has_state_category = pop7dev4 
-   					has_state_category = pop10dev4
-   					has_state_category = pop15dev4
-   					has_state_category = pop20dev4    										   					   					   					   					
-	            }
-	        }
-		    set_variable = {
-		        state_development = 5
-		    }
-	    }
-	    else = {
-			    set_variable = {
-			        state_development = 6
-			    }
-		    }
-	    #log = "[?THIS.state_development] at [THIS.GetID]"    	    		    		    
-	
-}	
-
-
-check_buildings = {
-		clear_array = THIS.buildings
-
-		set_temp_variable = {
-			total_building_sum = 0
-		}
-		set_temp_variable = {
-			powerplants_sum = 0
-		}
-
-		#Add Civs to Array
-		set_variable = { THIS.buildings^0 = building_level@industrial_complex }
-		add_to_temp_variable = {
-			total_building_sum = building_level@industrial_complex
-		}
-
-		#Add Mils to Array
-		set_variable = { THIS.buildings^1 = building_level@arms_factory }
-		add_to_temp_variable = {
-			total_building_sum = building_level@arms_factory
-		}		
-
-		#Add Docks to Array
-		set_variable = { THIS.buildings^2 = building_level@dockyard }
-		add_to_temp_variable = {
-			total_building_sum = building_level@dockyard
-		}			
-
-		#Add Offices to Array
-		set_variable = { THIS.buildings^3 = building_level@office_park }
-		add_to_temp_variable = {
-			total_building_sum = building_level@office_park
-		}			
-		add_to_variable = {
-			PREV.total_office_parks = building_level@office_park
-		}
-
-		#Add Agri to Array
-		set_variable = { THIS.buildings^4 = building_level@agri_industrial_complex }
-		add_to_temp_variable = {
-			total_building_sum = building_level@agri_industrial_complex
-		}			
-
-		#Add Steel to Array
-		set_variable = { THIS.buildings^5 = building_level@steel_factory }
-		add_to_temp_variable = {
-			total_building_sum = building_level@steel_factory
-		}		
-
-		#Add Tungsten to Array
-		set_variable = { THIS.buildings^6 = building_level@tungsten_factory }
-		add_to_temp_variable = {
-			total_building_sum = building_level@tungsten_factory
-		}		
-
-		#Add Powerplants + Reactor to Array
-		add_to_temp_variable = {
-			powerplants_sum = building_level@fossil_fuel_powerplant
-		}
-		add_to_temp_variable = {
-			powerplants_sum = building_level@renewable_powerplant
-		}
-		add_to_temp_variable = {
-			powerplants_sum = building_level@nuclear_powerplant
-		}
-		add_to_temp_variable = {
-			powerplants_sum = building_level@nuclear_reactor
-		}	
-		add_to_temp_variable = {
-			powerplants_sum = building_level@refinery
-		}					
-		set_variable = { THIS.buildings^7 = powerplants_sum }
-		add_to_temp_variable = {
-			total_building_sum = powerplants_sum
-		}	
-
-		#Add Everything together to Array
-		set_variable = { THIS.buildings^8 = total_building_sum }
-
-		#Debugging
-   		#log = "Civs: [?THIS.buildings^0] at [THIS.GetID]"
-   		#log = "Mils: [?THIS.buildings^1] at [THIS.GetID]"
-   		#log = "Dock: [?THIS.buildings^2] at [THIS.GetID]"
-   		#log = "OfPa: [?THIS.buildings^3] at [THIS.GetID]"
-   		#log = "Agri: [?THIS.buildings^4] at [THIS.GetID]"
-   		#log = "Stel: [?THIS.buildings^5] at [THIS.GetID]"
-   		#log = "Tung: [?THIS.buildings^6] at [THIS.GetID]"
-   		#log = "Powr: [?THIS.buildings^7] at [THIS.GetID]"   		
-   		#log = "Total: [?THIS.buildings^8] at [THIS.GetID]"
-	
-}
-
-calculate_free_building_slots = {
-			set_variable = { THIS.building_slots_var = modifier@local_building_slots }
-			add_to_variable = { THIS.building_slots_var = owner:modifier@global_building_slots }
-			add_to_variable = { THIS.building_slots_var = extra_building_slots }
-			#log = "[?THIS.building_slots_var] compared to [?THIS.buildings^8]"
-
-			subtract_from_variable = { THIS.building_slots_var = THIS.buildings^8}
-
-		    set_temp_variable = { slot_factor = 1 }
-		    add_to_temp_variable = {
-		        slot_factor = modifier@local_building_slots_factor
-		    }
-		    add_to_temp_variable = {
-		        slot_factor = owner:modifier@global_building_slots_factor
-		    }
-		    multiply_variable = {
-		        THIS.building_slots_var = slot_factor
-		    }			
-
-		    #Always will round the variable down, if it is an int, it stays at the value
-
-		    add_to_variable = {
-		    	THIS.building_slots_var = -0.5
-		    }
-		    round_variable = THIS.building_slots_var
-
-   		#log = "Slot factor [?slot_factor] at [THIS.GetID]"
-   		#log = "Free building slots: [?THIS.building_slots_var] at [THIS.GetID]"
-
-		
-}
-
-check_resources = {
-		clear_array = THIS.resources
-
-		set_temp_variable = {
-			tempresource = 0
-		}
-
-		set_variable = { THIS.resources^0 = resource@oil }
-		add_to_temp_variable = {
-			tempresource = resource@oil
-		}
-
-		set_variable = { THIS.resources^1 = resource@aluminium }
-		add_to_temp_variable = {
-			tempresource = resource@aluminium
-		}
-
-		#Food
-		set_variable = { THIS.resources^2 = resource@rubber }
-		add_to_temp_variable = {
-			tempresource = resource@rubber
-		}
-
-		set_variable = { THIS.resources^3 = resource@tungsten }
-		add_to_temp_variable = {
-			tempresource = resource@tungsten
-		}			
-
-		set_variable = { THIS.resources^4 = resource@steel }
-		add_to_temp_variable = {
-			tempresource = resource@steel
-		}
-
-		set_variable = { THIS.resources^5 = resource@chromium }
-		add_to_temp_variable = {
-			tempresource = resource@chromium
-		}			
-
-		set_variable = { THIS.resources^6 = resource@coal }
-		add_to_temp_variable = {
-			tempresource = resource@coal
-		}		
-   		#log = "Tempresource: [?tempresource] at [THIS.GetID]"
-
-		set_variable = { THIS.resources^7 = tempresource }
-
-   		#log = "Oil: [?THIS.resources^0] at [THIS.GetID]"
-   		#log = "Light: [?THIS.resources^1] at [THIS.GetID]"
-   		#log = "Food: [?THIS.resources^2] at [THIS.GetID]"
-   		#log = "Rare: [?THIS.resources^3] at [THIS.GetID]"
-   		#log = "Cons: [?THIS.resources^4] at [THIS.GetID]"
-   		#log = "Nucl: [?THIS.resources^5] at [THIS.GetID]"
-   		#log = "Elec: [?THIS.resources^6] at [THIS.GetID]"
-   		#log = "Total: [?THIS.resources^7] at [THIS.GetID]"			
-	
-}
-
-check_building_slots_size = {
-		set_temp_variable = { slot_divisor = 0.5 }
-		multiply_temp_variable = { slot_divisor = state_development }	
-		if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop1
-   					has_state_category = pop1dev1
-   					has_state_category = pop1dev2
-   					has_state_category = pop1dev3
-   					has_state_category = pop1dev4
-   					has_state_category = pop1dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 75 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }
-		}
-		else_if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop2
-   					has_state_category = pop2dev1
-   					has_state_category = pop2dev2
-   					has_state_category = pop2dev3
-   					has_state_category = pop2dev4
-   					has_state_category = pop2dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 150 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}	
-		else_if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop3
-   					has_state_category = pop3dev1
-   					has_state_category = pop3dev2
-   					has_state_category = pop3dev3
-   					has_state_category = pop3dev4
-   					has_state_category = pop3dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 225 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}
-		else_if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop4
-   					has_state_category = pop4dev1
-   					has_state_category = pop4dev2
-   					has_state_category = pop4dev3
-   					has_state_category = pop4dev4
-   					has_state_category = pop4dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 300 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}
-		else_if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop5
-   					has_state_category = pop5dev1
-   					has_state_category = pop5dev2
-   					has_state_category = pop5dev3
-   					has_state_category = pop5dev4
-   					has_state_category = pop5dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 375 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}
-		else_if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop7
-   					has_state_category = pop7dev1
-   					has_state_category = pop7dev2
-   					has_state_category = pop7dev3
-   					has_state_category = pop7dev4
-   					has_state_category = pop7dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 525 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}
-		else_if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop10
-   					has_state_category = pop10dev1
-   					has_state_category = pop10dev2
-   					has_state_category = pop10dev3
-   					has_state_category = pop10dev4
-   					has_state_category = pop10dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 750 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}
-		else_if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop15
-   					has_state_category = pop15dev1
-   					has_state_category = pop15dev2
-   					has_state_category = pop15dev3
-   					has_state_category = pop15dev4
-   					has_state_category = pop15dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 1125 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}														
-		else_if = {
-			limit = { 
-				OR = {
-   					has_state_category = pop20
-   					has_state_category = pop20dev1
-   					has_state_category = pop20dev2
-   					has_state_category = pop20dev3
-   					has_state_category = pop20dev4
-   					has_state_category = pop20dev5    	
-				}
-			}
-			set_variable = { THIS.building_slots_size_var = 1500 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}
-		else = {
-			set_variable = { THIS.building_slots_size_var = 15 }
-			divide_variable = { THIS.building_slots_size_var = slot_divisor }	
-		}			
-		#log = "[?THIS.building_slots_size_var] at [THIS.GetID]"
-	
-}
-
-check_other_state_relevant_information = {
-			clear_array = THIS.State_Employment
-
-	#Checks how many people go to one factory
-			set_temp_variable = { baseEmployment = 0.5 }
-			set_temp_variable = { baseMalusXDev = 0.9 }
-			multiply_temp_variable = { baseMalusXDev = THIS.state_development }
-			multiply_temp_variable = { baseEmployment = baseMalusXDev }
-
-			#log = "[?baseEmployment] at [THIS.GetID]"
-
-			#Civs
-			multiply_temp_variable = { baseEmployment = 60 }
-			set_variable = { THIS.State_Employment^0 = baseEmployment }
-
-			#Mils
-			multiply_temp_variable = { baseEmployment = 0.35 }			
-			set_variable = { THIS.State_Employment^1 = baseEmployment }
-
-			#Office
-			multiply_temp_variable = { baseEmployment = 6 }
-			set_variable = { THIS.State_Employment^2 = baseEmployment }
-
-			#Steel Fac
-			divide_temp_variable = { baseEmployment = 10 }		
-			set_variable = { THIS.State_Employment^3 = baseEmployment }
-
-			#Tungsten Fac + Other Resources
-			divide_temp_variable = { baseEmployment = 7 }		
-			multiply_temp_variable = { baseEmployment = 5 }					
-			set_variable = { THIS.State_Employment^4 = baseEmployment }
-
-			#Food
-			multiply_temp_variable = { baseEmployment = 3.5 }	#Originally 2.5
-			divide_temp_variable = { baseEmployment = THIS.state_development }
-			set_variable = { THIS.State_Employment^5 = baseEmployment }
-
-			#Building Slots
-			set_variable = { THIS.State_Employment^6 = THIS.building_slots_size_var }
-
-			#log = "Array: [?THIS.State_Employment^0] [?THIS.State_Employment^1] [?THIS.State_Employment^2] [?THIS.State_Employment^3] [?THIS.State_Employment^4] [?THIS.State_Employment^5] [?THIS.State_Employment^6] at [THIS.GetID]"
-	
-}
-
-
 cwic_calc_state_output = {
 	set_variable = { cwic_ru = { value = resource@oil add = resource@aluminium add = resource@tungsten add = resource@steel add = resource@chromium add = resource@coal } }
 	set_variable = { cwic_wf = { value = state_population_k multiply = 0.7275 } }
-	set_variable = { cwic_jobs = { value = building_level@industrial_complex multiply = 27 add = { value = building_level@arms_factory multiply = 9.45 } add = { value = building_level@dockyard multiply = 9.45 } add = { value = building_level@office_park multiply = 56.7 } add = { value = building_level@steel_factory multiply = 5.67 } add = { value = building_level@tungsten_factory multiply = 4.05 } add = { value = cwic_ru multiply = 4.05 } multiply = state_development add = { value = building_level@agri_industrial_complex multiply = 14.175 } add = { value = resource@rubber multiply = 14.175 } } }
+	set_variable = { cwic_jobs = { value = building_level@industrial_complex multiply = 27 add = { value = building_level@arms_factory multiply = 9.45 } add = { value = building_level@dockyard multiply = 9.45 } add = { value = building_level@office_park multiply = 56.7 } add = { value = building_level@steel_factory multiply = 5.67 } add = { value = building_level@tungsten_factory multiply = 4.05 } add = { value = cwic_ru multiply = 4.05 } multiply = development_jobs_mult add = { value = building_level@agri_industrial_complex multiply = 14.175 } add = { value = resource@rubber multiply = 14.175 } } }
 	set_variable = { cwic_E = 1 }
 	if = {
 		limit = { check_variable = { cwic_jobs > 0 } }
@@ -490,15 +9,15 @@ cwic_calc_state_output = {
 	}
 	set_variable = { cwic_idle = { value = cwic_wf subtract = cwic_jobs max = 0 } }
 	if = {
-		limit = { check_variable = { state_development < 3 } }
+		limit = { check_variable = { state_development < 2 } }
 		set_variable = { cwic_base = 1.2524744 }
 	}
 	else_if = {
-		limit = { check_variable = { state_development < 5 } }
+		limit = { check_variable = { state_development < 4 } }
 		set_variable = { cwic_base = 3.1739341 }
 	}
 	else_if = {
-		limit = { check_variable = { state_development < 6 } }
+		limit = { check_variable = { state_development < 5 } }
 		set_variable = { cwic_base = 4.2 }
 	}
 	else = {
@@ -530,8 +49,14 @@ cwic_add_state_sectors = {
 
 gdp_calculation_effect = {
 	cwic_set_year_offset = yes
+	if = {
+		limit = { has_variable = National_HDI }
+		set_temp_variable = { cwic_sep_prev_national_hdi = National_HDI }
+	}
+	else = {
+		set_temp_variable = { cwic_sep_prev_national_hdi = 0 }
+	}
 	set_variable = { National_HDI = 0 }
-	get_average_development = yes
 	set_variable = { cwic_mciv = 1.75 }
 	set_variable = { cwic_mofp = 1.9 }
 	if = {
@@ -553,6 +78,17 @@ gdp_calculation_effect = {
 	set_variable = { food_sector = 0 }
 	set_variable = { IncomeTotal = 0 }
 	set_variable = { IncomeCheck = 0 }
+	cwic_update_display_millions = yes
+	# AI economy throttle. After the opening months an AI country only does the full economy pass
+	# every third month, staggered by country id. On the two skip months (cwic_econ_skip = 1) it
+	# reuses its cached state outputs and leaves the slow-moving parts alone: separatism,
+	# resources/food, interest and commercial rates, industrial-base credit data, the
+	# nationalisation/governance indices and the MNC idea sync. Everything that accumulates month
+	# by month (budget, debt, credit progress, inflation, consumer goods, crises) still runs monthly.
+	# cwic_econ_steps = 3 on the full pass lets gated per-month increments catch up.
+	# A country never skips until it has completed one full income_effect
+	# (cwic_econ_full_pass_done), so nothing gated is read before it has been computed.
+	# Players always run the full pass.
 	set_temp_variable = { cwic_econ_skip = 0 }
 	set_temp_variable = { cwic_econ_steps = 1 }
 	if = {
@@ -567,10 +103,14 @@ gdp_calculation_effect = {
 		}
 		add_to_variable = { cwic_econ_tick = 1 }
 		if = {
-			limit = { check_variable = { cwic_econ_tick < 3 } }
+			limit = {
+				check_variable = { cwic_econ_tick < 3 }
+				has_country_flag = cwic_econ_full_pass_done
+			}
 			set_temp_variable = { cwic_econ_skip = 1 }
 		}
-		else = {
+		else_if = {
+			limit = { check_variable = { cwic_econ_tick > 2 } }
 			set_variable = { cwic_econ_tick = 0 }
 			set_temp_variable = { cwic_econ_steps = 3 }
 		}
@@ -581,13 +121,20 @@ gdp_calculation_effect = {
 	}
 	CWIC_econ_drift_vars = yes
 	cwic_begin_gdp_growth_pass = yes
+	# Country totals refilled by income_effect_every_owned_scope in the single state pass below.
+	set_temp_variable = { cwic_development_sum = 0 }
+	set_variable = { Total_Nuclear_Reactors = 0 }
+	set_variable = { industrial_complex_total = 0 }
+	set_variable = { farm_total = 0 }
+	set_variable = { dockyard_total = 0 }
+	set_variable = { oil_refinery_total = 0 }
+	set_variable = { steel_works_total = 0 }
+	set_variable = { tungsten_factory_total = 0 }
+	set_variable = { office_park_total = 0 }
+	set_variable = { tourism_infrastructure_count = 0 }
+	set_variable = { cg_pop_k_sum = 0 }
 	every_owned_state = {
 		income_effect_every_owned_scope = yes
-		get_total_infrastructure = yes
-		if = {
-			limit = { NOT = { has_variable = state_development } }
-			cwic_cache_state_category = yes
-		}
 		if = {
 			limit = {
 				check_variable = { cwic_econ_skip = 1 }
@@ -605,11 +152,17 @@ gdp_calculation_effect = {
 		}
 		cwic_track_state_gdp_for_growth = yes
 	}
+	set_variable = { average_development = cwic_development_sum }
+	divide_variable = { average_development = num_owned_states }
+	cwic_development_country_tick = yes
 	divide_variable = { grossdomesticproduct = 10 }
 	calculate_gdp_per_capita = yes
 	GDP_Extra_Calcs = yes
-	credit_calculation_work = yes
-	set_interest_rates = yes
+	if = {
+		limit = { check_variable = { cwic_econ_skip = 0 } }
+		credit_calculation_work = yes
+		set_interest_rates = yes
+	}
 	divide_variable = { National_HDI = 1000 }
 	cwic_store_gdp_and_monthly_growth = yes
 	set_variable = { cwic_gdp_monthly = grossdomesticproduct }
@@ -661,26 +214,6 @@ gdp_calculation_effect = {
 	set_variable = { cwic_corruption_tax_loss = 1 }
 	subtract_from_variable = { cwic_corruption_tax_loss = effective_tax_rate }
 	clamp_variable = { var = cwic_corruption_tax_loss min = 0 max = 1 }
-}
-get_average_development = {
-	check_buildings = yes
-	set_variable = { total_factory_amount = 0 }
-	set_variable = { average_development = 1 }
-	set_variable = { Total_Nuclear_Reactors = 0 }
-	every_owned_state = {
-		add_to_variable = { PREV.average_development = THIS.state_development}
-		add_to_variable = { PREV.total_factory_amount = THIS.buildings^8 }
-		add_to_variable = { PREV.Total_Nuclear_Reactors = building_level@nuclear_reactor }
-	}
-	divide_variable = { average_development = num_owned_states }
-}
-
-get_total_infrastructure = {
-	set_variable = { total_infrastructure = 1 }
-	add_to_variable = { PREV.total_infrastructure = building_level@state_infrastructure }
-	add_to_variable = { PREV.total_infrastructure = building_level@infrastructure }
-	add_to_variable = { PREV.total_infrastructure = building_level@water_infrastructure }		
-	
 }
 cwic_calc_wage_price_factor = {
 	set_variable = { cwic_wage_price_factor = grossdomesticproductcapita }
@@ -1055,6 +588,7 @@ calc_nuke_army_expenditure = {
 	multiply_temp_variable = { slbm_expenditure = 20 }
 
 	set_temp_variable = { nuke_expenditure = num_of_nukes }
+	if = { limit = { check_variable = { cwic_withheld_nukes > 0 } } add_to_temp_variable = { nuke_expenditure = cwic_withheld_nukes } } # set aside by the CWIC_nuclear_weapons rule
 	multiply_temp_variable = { nuke_expenditure = 10 }
 
 	add_to_variable = { nuke_army_expenditure = srbm_expenditure }
@@ -1105,7 +639,13 @@ calculate_gdp_per_capita = {
 }
 
 decrease_global_oil_insecurity = {
+	if = {
+		limit = { cwic_economy_disabled = yes } # CWIC_economy game rule
+		cwic_economy_inactive_tooltip = yes
+	}
+	else = {
 
+	}
 }
 increase_global_oil_insecurity = {
 	
@@ -1113,20 +653,21 @@ increase_global_oil_insecurity = {
 
 calculate_state_hdi = {
 	#Life Expectancy (Preston fit, MODEL.md 2)
+	# Each term is stored so STATE_LIFE_EXPECTANCY_TOOLTIP can show the breakdown.
+	set_variable = { le_from_income = { value = cwic_state_gdp_pc multiply = 228 max = 1 log = 2.718281828 multiply = 5.1 add = -0.68 } }
+	set_variable = { le_from_literacy = { value = literate_educated multiply = 0.21 } }
+	set_variable = { le_from_year = { value = ROOT.cwic_year_offset multiply = 0.18 } }
+	set_variable = { le_from_healthcare = { value = ROOT.healthcare_level_value subtract = 10 multiply = 0.3 } }
 	set_variable = {
 		state_life_expectancy = {
-			value = cwic_state_gdp_pc
-			multiply = 228
-			max = 1
-			log = 2.718281828
-			multiply = 5.1
-			add = -0.68
-			add = { value = literate_educated multiply = 0.21 }
-			add = { value = ROOT.cwic_year_offset multiply = 0.18 }
-			add = { value = ROOT.healthcare_level_value subtract = 10 multiply = 0.3 }
+			value = le_from_income
+			add = le_from_literacy
+			add = le_from_year
+			add = le_from_healthcare
 		}
 	}
 	biome_life_expectancy_adjustment = yes
+	water_access_life_expectancy = yes
 	set_variable = { HDI_LEI = { value = state_life_expectancy subtract = 20 divide = 65 max = 0 min = 1 } }
 
 	#Education
@@ -1250,6 +791,17 @@ biome_life_expectancy_adjustment = {
 	# Final application
 	add_to_variable = { state_life_expectancy = life_expectancy_biome_pollution_mod }
 
+}
+
+# Clean water access: water_infrastructure levels vs population.
+# Needed = 1 level per 2 million people (min 1, max 12 = building cap).
+# Full coverage = +6 years life expectancy (~+0.03 HDI). Bonus only, so 1950 calibration is unchanged.
+water_access_life_expectancy = {
+	set_variable = { water_levels_needed = { value = state_population_k divide = 2000 round = yes max = 1 min = 12 } }
+	set_variable = { water_levels_built = building_level@water_infrastructure }
+	set_variable = { water_coverage = { value = water_levels_built divide = water_levels_needed min = 1 } }
+	set_variable = { le_from_water = { value = water_coverage multiply = 6 } }
+	add_to_variable = { state_life_expectancy = le_from_water }
 }
 
 

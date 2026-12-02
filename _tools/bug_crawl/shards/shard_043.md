@@ -1,0 +1,169 @@
+# shard_043
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/Iranian_Revolution.txt` lines 1-1246
+- `events/Iraq.txt` lines 1-688
+- `events/Iraqi_1950s_Focus_Events.txt` lines 1-270
+- `events/Ireland.txt` lines 1-218
+- `events/Islamabad_Construction.txt` lines 1-42
+- `events/Italy.txt` lines 1-1100
+- `events/Ivory Coast.txt` lines 1-142
+- `events/JAP_Event.txt` lines 1-4729
+- `events/JebelAdkharWar.txt` lines 1-345
+- `events/Jordan.txt` lines 1-240
+- `events/KLFA_Events.txt` lines 1-134
+- `events/KMT_China_Events.txt` lines 1-8547
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `Iranian_Revolution.` fired at `events/Iranian_Revolution.txt:853`
+- [Events defined but never fired] `Iranian_Iraq_War.4` (news_event) defined `events/Iranian_Revolution.txt:1144` — is_triggered_only
+- [Events defined but never fired] `Iranian_Revolution.46` (country_event) defined `events/Iranian_Revolution.txt:811` — is_triggered_only
+- [Events defined but never fired] `Iranian_Revolution.6` (news_event) defined `events/Iranian_Revolution.txt:101` — is_triggered_only
+- [Events defined but never fired] `Iranian_Revolution.60` (news_event) defined `events/Iranian_Revolution.txt:1035` — is_triggered_only
+- [Events defined but never fired] `Iranian_Revolution.62` (news_event) defined `events/Iranian_Revolution.txt:1076` — is_triggered_only
+- [Events defined but never fired] `ARF.1` (country_event) defined `events/Iraq.txt:498` — is_triggered_only
+- [Events defined but never fired] `IRQ.1500` (country_event) defined `events/Iraq.txt:551` — is_triggered_only
+- [Events defined but never fired] `IRQ.1751` (country_event) defined `events/Iraq.txt:619` — is_triggered_only
+- [Events defined but never fired] `IRQ.1752` (country_event) defined `events/Iraq.txt:586` — is_triggered_only
+- [Events defined but never fired] `IRQ.1754` (country_event) defined `events/Iraq.txt:671` — is_triggered_only
+- [Events defined but never fired] `IRQ.1755` (country_event) defined `events/Iraq.txt:652` — is_triggered_only
+- [Events defined but never fired] `Iranian_Iraq.2` (country_event) defined `events/Iraq.txt:103` — is_triggered_only
+- [Events defined but never fired] `iraq.1` (country_event) defined `events/Iraq.txt:134` — is_triggered_only
+- [Events defined but never fired] `iraqi_intifada.1` (news_event) defined `events/Iraq.txt:231` — is_triggered_only
+- [Events defined but never fired] `iraqi_intifada.2` (country_event) defined `events/Iraq.txt:244` — is_triggered_only
+- [Events defined but never fired] `irq.1953` (country_event) defined `events/Iraq.txt:12` — is_triggered_only
+- [Events defined but never fired] `swfs.1250` (country_event) defined `events/Iraq.txt:525` — is_triggered_only
+- [Events defined but never fired] `swfs.5` (country_event) defined `events/Iraq.txt:474` — is_triggered_only
+- [Events defined but never fired] `IRQ.9902` (country_event) defined `events/Iraqi_1950s_Focus_Events.txt:20` — is_triggered_only
+- [Events defined but never fired] `IRQ.9903` (country_event) defined `events/Iraqi_1950s_Focus_Events.txt:33` — is_triggered_only
+- [Events defined but never fired] `ire.1` (news_event) defined `events/Ireland.txt:4` — is_triggered_only
+- [Events defined but never fired] `ire.3` (news_event) defined `events/Ireland.txt:34` — is_triggered_only
+- [Events defined but never fired] `Borghese_coup.1` (country_event) defined `events/Italy.txt:991` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.1` (country_event) defined `events/Italy.txt:684` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.2` (country_event) defined `events/Italy.txt:699` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.3` (country_event) defined `events/Italy.txt:713` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.4` (country_event) defined `events/Italy.txt:727` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.5` (country_event) defined `events/Italy.txt:741` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.6` (country_event) defined `events/Italy.txt:755` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.7` (country_event) defined `events/Italy.txt:769` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.8` (country_event) defined `events/Italy.txt:783` — is_triggered_only
+- [Events defined but never fired] `ITA_spread.9` (country_event) defined `events/Italy.txt:797` — is_triggered_only
+- [Events defined but never fired] `aldo_moro_abduction.1` (news_event) defined `events/Italy.txt:1019` — is_triggered_only
+- [Events defined but never fired] `ita.202` (country_event) defined `events/Italy.txt:580` — is_triggered_only
+- [Events defined but never fired] `ita_Degasperi_VI.1` (country_event) defined `events/Italy.txt:864` — is_triggered_only
+- [Events defined but never fired] `ita_Gasperi_V.1` (country_event) defined `events/Italy.txt:35` — is_triggered_only
+- [Events defined but never fired] `ita_RAI_sport.1` (news_event) defined `events/Italy.txt:119` — is_triggered_only
+- [Events defined but never fired] `ita_bas_attack.1` (country_event) defined `events/Italy.txt:108` — is_triggered_only
+- [Events defined but never fired] `ita_calabria_rain.1` (country_event) defined `events/Italy.txt:135` — is_triggered_only
+- [Events defined but never fired] `ita_communist.3` (country_event) defined `events/Italy.txt:916` — is_triggered_only
+- [Events defined but never fired] `ita_communist.5` (country_event) defined `events/Italy.txt:939` — is_triggered_only
+- [Events defined but never fired] `ita_communist.6` (country_event) defined `events/Italy.txt:949` — is_triggered_only
+- [Events defined but never fired] `ita_communist.7` (news_event) defined `events/Italy.txt:959` — is_triggered_only
+- [Events defined but never fired] `ita_death_of_leader.1` (country_event) defined `events/Italy.txt:1030` — is_triggered_only
+- [Events defined but never fired] `ita_death_of_leader.2` (country_event) defined `events/Italy.txt:1040` — is_triggered_only
+- [Events defined but never fired] `ita_death_of_leader.3` (country_event) defined `events/Italy.txt:1060` — is_triggered_only
+- [Events defined but never fired] `ita_death_of_leader.4` (country_event) defined `events/Italy.txt:1070` — is_triggered_only
+- [Events defined but never fired] `ita_degasperiVI_fail.1` (country_event) defined `events/Italy.txt:877` — is_triggered_only
+- [Events defined but never fired] `ita_fanfani_first.1` (country_event) defined `events/Italy.txt:46` — is_triggered_only
+- [Events defined but never fired] `ita_fanfani_second.1` (country_event) defined `events/Italy.txt:57` — is_triggered_only
+- [Events defined but never fired] `ita_news.1` (news_event) defined `events/Italy.txt:969` — is_triggered_only
+- [Events defined but never fired] `ita_news.2` (news_event) defined `events/Italy.txt:980` — is_triggered_only
+- [Events defined but never fired] `ita_trieste_crisis.1` (country_event) defined `events/Italy.txt:894` — is_triggered_only
+- [Events defined but never fired] `itacw.1` (country_event) defined `events/Italy.txt:223` — is_triggered_only
+- [Events defined but never fired] `itacw.2` (country_event) defined `events/Italy.txt:245` — is_triggered_only
+- [Events defined but never fired] `itacw.3` (country_event) defined `events/Italy.txt:265` — is_triggered_only
+- [Events defined but never fired] `itacw.6` (country_event) defined `events/Italy.txt:317` — is_triggered_only
+- [Events defined but never fired] `maxi_trial.1` (news_event) defined `events/Italy.txt:905` — is_triggered_only
+- [Events defined but never fired] `san_marino.1` (country_event) defined `events/Italy.txt:811` — is_triggered_only
+- [Event ids without add_namespace] `ITA_spread.1` at `events/Italy.txt:684` — namespace `ITA_spread` never declared
+- [Event ids without add_namespace] `ITA_spread.2` at `events/Italy.txt:699` — namespace `ITA_spread` never declared
+- [Event ids without add_namespace] `ITA_spread.3` at `events/Italy.txt:713` — namespace `ITA_spread` never declared
+- [Event ids without add_namespace] `ITA_spread.4` at `events/Italy.txt:727` — namespace `ITA_spread` never declared
+- [Event ids without add_namespace] `ITA_spread.5` at `events/Italy.txt:741` — namespace `ITA_spread` never declared
+- [Event ids without add_namespace] `ITA_spread.6` at `events/Italy.txt:755` — namespace `ITA_spread` never declared
+- [Event ids without add_namespace] `ITA_spread.7` at `events/Italy.txt:769` — namespace `ITA_spread` never declared
+- [Event ids without add_namespace] `ITA_spread.8` at `events/Italy.txt:783` — namespace `ITA_spread` never declared
+- [Event ids without add_namespace] `ITA_spread.9` at `events/Italy.txt:797` — namespace `ITA_spread` never declared
+- [Events defined but never fired] `JAP_debug.2` (country_event) defined `events/JAP_Event.txt:28` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.10` (country_event) defined `events/JAP_Event.txt:2570` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.11` (country_event) defined `events/JAP_Event.txt:2583` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.12` (country_event) defined `events/JAP_Event.txt:2596` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.13` (country_event) defined `events/JAP_Event.txt:2609` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.14` (country_event) defined `events/JAP_Event.txt:2622` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.15` (country_event) defined `events/JAP_Event.txt:2635` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.16` (country_event) defined `events/JAP_Event.txt:2648` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.17` (country_event) defined `events/JAP_Event.txt:2661` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.18` (country_event) defined `events/JAP_Event.txt:2674` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.19` (country_event) defined `events/JAP_Event.txt:2687` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.20` (country_event) defined `events/JAP_Event.txt:2700` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.21` (country_event) defined `events/JAP_Event.txt:2713` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.22` (country_event) defined `events/JAP_Event.txt:2726` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.23` (country_event) defined `events/JAP_Event.txt:2739` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.24` (country_event) defined `events/JAP_Event.txt:2752` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.25` (country_event) defined `events/JAP_Event.txt:2765` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.26` (country_event) defined `events/JAP_Event.txt:2778` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.27` (country_event) defined `events/JAP_Event.txt:2791` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.28` (country_event) defined `events/JAP_Event.txt:2804` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.29` (country_event) defined `events/JAP_Event.txt:2817` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.30` (country_event) defined `events/JAP_Event.txt:2830` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.31` (country_event) defined `events/JAP_Event.txt:2842` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.39` (news_event) defined `events/JAP_Event.txt:451` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.40` (news_event) defined `events/JAP_Event.txt:3059` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.41` (country_event) defined `events/JAP_Event.txt:3076` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.5` (country_event) defined `events/JAP_Event.txt:2494` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.8` (country_event) defined `events/JAP_Event.txt:2544` — is_triggered_only
+- [Events defined but never fired] `jap_hatoyama.9` (country_event) defined `events/JAP_Event.txt:2557` — is_triggered_only
+- [Events defined but never fired] `jap_kaisan.4` (country_event) defined `events/JAP_Event.txt:226` — is_triggered_only
+- [Events defined but never fired] `jap_kishi.2` (country_event) defined `events/JAP_Event.txt:3251` — is_triggered_only
+- [Events defined but never fired] `jap_kishi.40` (country_event) defined `events/JAP_Event.txt:4528` — is_triggered_only
+- [Events defined but never fired] `jap_treaty.2` (news_event) defined `events/JAP_Event.txt:366` — is_triggered_only
+- [Events defined but never fired] `jap_treaty.3` (news_event) defined `events/JAP_Event.txt:380` — is_triggered_only
+- [Events defined but never fired] `jap_treaty.4` (news_event) defined `events/JAP_Event.txt:393` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.1` (country_event) defined `events/JAP_Event.txt:668` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.15` (country_event) defined `events/JAP_Event.txt:1019` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.22` (country_event) defined `events/JAP_Event.txt:1160` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.24` (country_event) defined `events/JAP_Event.txt:1202` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.26` (country_event) defined `events/JAP_Event.txt:1234` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.53` (country_event) defined `events/JAP_Event.txt:1855` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.54` (country_event) defined `events/JAP_Event.txt:1871` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.61` (country_event) defined `events/JAP_Event.txt:2074` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.62` (news_event) defined `events/JAP_Event.txt:2088` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.72` (country_event) defined `events/JAP_Event.txt:2308` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.74` (country_event) defined `events/JAP_Event.txt:2337` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.75` (country_event) defined `events/JAP_Event.txt:2348` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.76` (country_event) defined `events/JAP_Event.txt:2359` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.77` (country_event) defined `events/JAP_Event.txt:2370` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.78` (country_event) defined `events/JAP_Event.txt:2381` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.79` (country_event) defined `events/JAP_Event.txt:2392` — is_triggered_only
+- [Events defined but never fired] `jap_yoshida.80` (country_event) defined `events/JAP_Event.txt:2403` — is_triggered_only
+- [Events defined but never fired] `worldcup.14` (news_event) defined `events/JAP_Event.txt:4692` — is_triggered_only
+- [country flags set but never checked] `JAP_Zosen_Gikoku_Incident` set at `events/JAP_Event.txt:1343` (cleared too)
+- [country flags set but never checked] `JAP_kaisan` set at `events/JAP_Event.txt:179` (cleared too)
+- [Idea references to undefined ideas] `JAP_The_Bulganin_Line_Issue` (remove_ideas) at `events/JAP_Event.txt:431`
+- [Idea references to undefined ideas] `JAP_Low_Keidanren_Support` (add_ideas) at `events/JAP_Event.txt:2460`
+- [Idea references to undefined ideas] `JAP_The_Bulganin_Line_Issue` (add_ideas) at `events/JAP_Event.txt:2974`
+- [Events defined but never fired] `SMI_Jebel_Adkhar.1` (country_event) defined `events/JebelAdkharWar.txt:3` — is_triggered_only
+- [Events defined but never fired] `SMI_Jebel_Adkhar.2` (country_event) defined `events/JebelAdkharWar.txt:21` — is_triggered_only
+- [Events defined but never fired] `jordan.12` (country_event) defined `events/Jordan.txt:229` — is_triggered_only
+- [Events defined but never fired] `jordan.6` (country_event) defined `events/Jordan.txt:108` — is_triggered_only
+- [Events defined but never fired] `jordan.7` (country_event) defined `events/Jordan.txt:131` — is_triggered_only
+- [Events defined but never fired] `CC_CLIQUE_FALL.0` (news_event) defined `events/KMT_China_Events.txt:4771` — is_triggered_only
+- [Events defined but never fired] `CC_CLIQUE_FALL.1` (news_event) defined `events/KMT_China_Events.txt:4786` — is_triggered_only
+- [Events defined but never fired] `CHI_INDO.18` (country_event) defined `events/KMT_China_Events.txt:3774` — is_triggered_only
+- [Events defined but never fired] `CHI_INDO.20` (country_event) defined `events/KMT_China_Events.txt:3909` — is_triggered_only
+- [Events defined but never fired] `CHI_KOR.4` (news_event) defined `events/KMT_China_Events.txt:613` — is_triggered_only
+- [Events defined but never fired] `CHI_KOR.5` (news_event) defined `events/KMT_China_Events.txt:630` — is_triggered_only
+- [Events defined but never fired] `CHI_KOR.6` (news_event) defined `events/KMT_China_Events.txt:647` — is_triggered_only
+- [Events defined but never fired] `CHI_VIN.0` (country_event) defined `events/KMT_China_Events.txt:3178` — is_triggered_only
+- [Events defined but never fired] `CHI_VIN.1` (country_event) defined `events/KMT_China_Events.txt:3191` — is_triggered_only
+- [Events defined but never fired] `KMT.10` (country_event) defined `events/KMT_China_Events.txt:322` — is_triggered_only
+- [Events defined but never fired] `KMT.110` (news_event) defined `events/KMT_China_Events.txt:307` — is_triggered_only
+- [Events defined but never fired] `KMT_50s_Mainland.20` (country_event) defined `events/KMT_China_Events.txt:5925` — is_triggered_only
+- [Events defined but never fired] `KMT_50s_Mainland.27` (country_event) defined `events/KMT_China_Events.txt:6132` — is_triggered_only
+- [Events defined but never fired] `KMT_50s_Mainland.28` (country_event) defined `events/KMT_China_Events.txt:6149` — is_triggered_only
+- [Events defined but never fired] `KMT_50s_Mainland.30` (country_event) defined `events/KMT_China_Events.txt:6192` — is_triggered_only
+- [Events defined but never fired] `KMT_50s_Mainland.31` (country_event) defined `events/KMT_China_Events.txt:6212` — is_triggered_only
+- [Events defined but never fired] `KMT_50s_Mainland.32` (country_event) defined `events/KMT_China_Events.txt:6232` — is_triggered_only
+- [Events defined but never fired] `KMT_50s_Mainland.33` (country_event) defined `events/KMT_China_Events.txt:6252` — is_triggered_only

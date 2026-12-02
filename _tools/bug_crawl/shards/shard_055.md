@@ -1,0 +1,109 @@
+# shard_055
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/WGR_Events.txt` lines 1-12503
+- `events/WMD_NukeEvents.txt` lines 1-443
+- `events/WMD_events.txt` lines 1-159
+- `events/WarJustification.txt` lines 1-872
+- `events/WestIndiesFederation.txt` lines 1-64
+- `events/Western Sahara.txt` lines 1-57
+- `events/Winter_Olympics.txt` lines 1-388
+- `events/YANSA_Events.txt` lines 1-134
+- `events/Yemen_Events.txt` lines 1-361
+- `events/Yugoslavia.txt` lines 1-3038
+- `events/ZIM_skeleton_events.txt` lines 1-227
+- `events/Zambia.txt` lines 1-185
+- `events/Zanzibar.txt` lines 1-107
+- `events/Zhenbao_Island_Incident.txt` lines 1-43
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `Adenauer53.7` (country_event) defined `events/WGR_Events.txt:2874` — is_triggered_only
+- [Events defined but never fired] `Gehlen.44` (country_event) defined `events/WGR_Events.txt:9911` — is_triggered_only
+- [Events defined but never fired] `Gehlen.61` (country_event) defined `events/WGR_Events.txt:10412` — is_triggered_only
+- [Events defined but never fired] `Gehlen.62` (country_event) defined `events/WGR_Events.txt:10438` — is_triggered_only
+- [Events defined but never fired] `Gehlen.63` (country_event) defined `events/WGR_Events.txt:10463` — is_triggered_only
+- [Events defined but never fired] `germany.1` (country_event) defined `events/WGR_Events.txt:25` — is_triggered_only
+- [Events defined but never fired] `germany.2` (country_event) defined `events/WGR_Events.txt:55` — is_triggered_only
+- [Events defined but never fired] `germany.3` (country_event) defined `events/WGR_Events.txt:86` — is_triggered_only
+- [country flags set but never checked] `WGR_1956_generals` set at `events/Germany.txt:72`, `events/WGR_Events.txt:94`
+- [country flags set but never checked] `WGR_1957_Adenauer_SPD_Not_Appeased` set at `events/WGR_Events.txt:3680`
+- [country flags set but never checked] `cdu_wins` set at `events/WGR_Events.txt:192` (cleared too)
+- [country flags set but never checked] `kpd_wins` set at `events/WGR_Events.txt:263`
+- [country flags set but never checked] `spd_wins` set at `events/WGR_Events.txt:220`
+- [global flags set but never checked] `WGR_1949_communist_victory` set at `events/WGR_Events.txt:264`
+- [Events defined but never fired] `WMD.1` (country_event) defined `events/WMD_events.txt:5` — is_triggered_only
+- [Events defined but never fired] `WMD.2` (country_event) defined `events/WMD_events.txt:34` — is_triggered_only
+- [Events defined but never fired] `WMD.3` (news_event) defined `events/WMD_events.txt:66` — is_triggered_only
+- [Events defined but never fired] `WMD.31` (news_event) defined `events/WMD_events.txt:84` — is_triggered_only
+- [Events defined but never fired] `war_justification.20` (country_event) defined `events/WarJustification.txt:517` — is_triggered_only
+- [Events defined but never fired] `SS_HAITEN.1` (country_event) defined `events/YANSA_Events.txt:73` — is_triggered_only
+- [Events defined but never fired] `SS_HAITEN.2` (country_event) defined `events/YANSA_Events.txt:86` — is_triggered_only
+- [Events defined but never fired] `HungarianRevYug.1` (news_event) defined `events/Yugoslavia.txt:1721` — is_triggered_only
+- [Events defined but never fired] `HungarianRevYug.2` (news_event) defined `events/Yugoslavia.txt:1736` — is_triggered_only
+- [Events defined but never fired] `YUG.69` (country_event) defined `events/Yugoslavia.txt:2630` — is_triggered_only
+- [Events defined but never fired] `YUG.70` (country_event) defined `events/Yugoslavia.txt:2647` — is_triggered_only
+- [Events defined but never fired] `yug.10` (country_event) defined `events/Yugoslavia.txt:557` — is_triggered_only
+- [Events defined but never fired] `yug.11` (country_event) defined `events/Yugoslavia.txt:588` — is_triggered_only
+- [Events defined but never fired] `yug.12` (country_event) defined `events/Yugoslavia.txt:650` — is_triggered_only
+- [Events defined but never fired] `yug.13` (country_event) defined `events/Yugoslavia.txt:691` — is_triggered_only
+- [Events defined but never fired] `yug.15` (country_event) defined `events/Yugoslavia.txt:719` — is_triggered_only
+- [Events defined but never fired] `yug.17` (country_event) defined `events/Yugoslavia.txt:780` — is_triggered_only
+- [Events defined but never fired] `yug.18` (country_event) defined `events/Yugoslavia.txt:796` — is_triggered_only
+- [Events defined but never fired] `yug.21` (country_event) defined `events/Yugoslavia.txt:886` — is_triggered_only
+- [Events defined but never fired] `yug.22` (country_event) defined `events/Yugoslavia.txt:903` — is_triggered_only
+- [Events defined but never fired] `yug.23` (country_event) defined `events/Yugoslavia.txt:919` — is_triggered_only
+- [Events defined but never fired] `yug.24` (country_event) defined `events/Yugoslavia.txt:933` — is_triggered_only
+- [Events defined but never fired] `yug.26` (country_event) defined `events/Yugoslavia.txt:980` — is_triggered_only
+- [Events defined but never fired] `yug.27` (country_event) defined `events/Yugoslavia.txt:1002` — is_triggered_only
+- [Events defined but never fired] `yug.28` (country_event) defined `events/Yugoslavia.txt:1027` — is_triggered_only
+- [Events defined but never fired] `yug.29` (country_event) defined `events/Yugoslavia.txt:1052` — is_triggered_only
+- [Events defined but never fired] `yug.30` (country_event) defined `events/Yugoslavia.txt:1120` — is_triggered_only
+- [Events defined but never fired] `yug.31` (country_event) defined `events/Yugoslavia.txt:1137` — is_triggered_only
+- [Events defined but never fired] `yug.32` (news_event) defined `events/Yugoslavia.txt:1162` — is_triggered_only
+- [Events defined but never fired] `yug.4` (country_event) defined `events/Yugoslavia.txt:365` — is_triggered_only
+- [Events defined but never fired] `yug.7` (country_event) defined `events/Yugoslavia.txt:455` — is_triggered_only
+- [Events defined but never fired] `yug.8` (country_event) defined `events/Yugoslavia.txt:503` — is_triggered_only
+- [Events defined but never fired] `yug.9` (country_event) defined `events/Yugoslavia.txt:517` — is_triggered_only
+- [Events defined but never fired] `yug_annex.11` (country_event) defined `events/Yugoslavia.txt:1851` — is_triggered_only
+- [Events defined but never fired] `yug_annex.14` (country_event) defined `events/Yugoslavia.txt:1922` — is_triggered_only
+- [Events defined but never fired] `yug_annex.24` (country_event) defined `events/Yugoslavia.txt:2101` — is_triggered_only
+- [Event ids without add_namespace] `YUG.51` at `events/Yugoslavia.txt:2115` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.52` at `events/Yugoslavia.txt:2130` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.53` at `events/Yugoslavia.txt:2145` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.54` at `events/Yugoslavia.txt:2160` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.55` at `events/Yugoslavia.txt:2175` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.56` at `events/Yugoslavia.txt:2190` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.57` at `events/Yugoslavia.txt:2205` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.58` at `events/Yugoslavia.txt:2220` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.59` at `events/Yugoslavia.txt:2251` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.60` at `events/Yugoslavia.txt:2266` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.61` at `events/Yugoslavia.txt:2294` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.62` at `events/Yugoslavia.txt:2307` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.63` at `events/Yugoslavia.txt:2420` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.64` at `events/Yugoslavia.txt:2491` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.65` at `events/Yugoslavia.txt:2521` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.66` at `events/Yugoslavia.txt:2563` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.67` at `events/Yugoslavia.txt:2584` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.68` at `events/Yugoslavia.txt:2605` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.69` at `events/Yugoslavia.txt:2630` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.70` at `events/Yugoslavia.txt:2647` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.79` at `events/Yugoslavia.txt:2669` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.80` at `events/Yugoslavia.txt:2693` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.81` at `events/Yugoslavia.txt:2718` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.82` at `events/Yugoslavia.txt:2743` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.83` at `events/Yugoslavia.txt:2768` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.84` at `events/Yugoslavia.txt:2793` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.85` at `events/Yugoslavia.txt:2818` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.86` at `events/Yugoslavia.txt:2843` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.87` at `events/Yugoslavia.txt:2868` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.88` at `events/Yugoslavia.txt:2893` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.89` at `events/Yugoslavia.txt:2918` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.90` at `events/Yugoslavia.txt:2943` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.91` at `events/Yugoslavia.txt:2968` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.92` at `events/Yugoslavia.txt:2993` — namespace `YUG` never declared
+- [Event ids without add_namespace] `YUG.93` at `events/Yugoslavia.txt:3018` — namespace `YUG` never declared
+- [country flags set but never checked] `rankovic_dead` set at `events/Yugoslavia.txt:199`
+- [Idea references to undefined ideas] `YUG_croatian_spring_1` (has_idea) at `events/Yugoslavia.txt:2533`
+- [global flags set but never checked] `zhenbao_island` set at `events/Zhenbao_Island_Incident.txt:29`, `events/Zhenbao_Island_Incident.txt:41` (cleared too)

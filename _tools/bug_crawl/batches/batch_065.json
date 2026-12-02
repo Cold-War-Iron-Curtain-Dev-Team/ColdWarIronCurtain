@@ -1,0 +1,122 @@
+[
+ {
+  "file": "common/scripted_effects/Morrocco_Faction_UI.txt",
+  "line": 277,
+  "category": "always-true",
+  "summary": "The warlord civil-war guards use NOT = { A B } (NAND), so a warlord that is integrated or rebelled (only one flag set) still spawns a civil war. Repeats at 300, 323, 346, 369, 392 and 415.",
+  "evidence": "NOT = { has_country_flag = YUN_INTEGRATED has_country_flag = YUN_REBELLION } is true unless both flags are set. The sibling KMT effects use two separate NOT blocks to mean 'neither'.",
+  "suggested_fix": "Split into NOT = { has_country_flag = X_INTEGRATED } NOT = { has_country_flag = X_REBELLION } (or NOT = { OR = { ... } }).",
+  "shard": "shard_023",
+  "id": "C0092"
+ },
+ {
+  "file": "common/scripted_effects/PRC_49_66_scripted_effects.txt",
+  "line": 142,
+  "category": "always-true",
+  "summary": "The NAND NOT block means that at PRC_50s_Administration_Integration_5 the fallback adds Integration_1 alongside _5. The same bug is at 1081 (eastern_bloc_integration_7 gets _1 added) and 1161 (Economic_cooperation_8 gets the base idea added).",
+  "evidence": "else_if = { limit = { NOT = { has_idea = ..._1 has_idea = ..._2 ... has_idea = ..._5 } } add_ideas = ..._1 } - true when the country holds only _5 (the earlier branches did not match).",
+  "suggested_fix": "Use NOT = { OR = { has_idea = ..._1 ... has_idea = ..._5 } } (and the same at 1081 and 1161).",
+  "shard": "shard_023",
+  "id": "C0093"
+ },
+ {
+  "file": "common/scripted_effects/PRC_49_66_scripted_effects.txt",
+  "line": 848,
+  "category": "always-false",
+  "summary": "PRC_transitional_period_policy_preference is clamped to 0..100 but the level checks expect -100..100, so levels 1-3 can never be reached and focus subtractions (Shared_Focuses 1422) are wiped out.",
+  "evidence": "clamp_variable = { var = PRC_transitional_period_policy_preference min = 0 max = 100 } followed by branches for value >= -100 and < -70 (level 1), -70..-40 and -40..-10. The variable starts at 0 and focuses subtract 15.",
+  "suggested_fix": "Change min = 0 to min = -100.",
+  "shard": "shard_023",
+  "id": "C0094"
+ },
+ {
+  "file": "common/scripted_effects/PRC_70s_scripted_effects.txt",
+  "line": 345,
+  "category": "copy-paste",
+  "summary": "xinan_contribute checks whether PRC owns state 1132 but then applies the modifier to 434 instead of 1132.",
+  "evidence": "limit = { 1132 = { is_owned_by = PRC } } 434 = { add_dynamic_modifier = { modifier = CPC_investment_state days = 30 } }",
+  "suggested_fix": "Change 434 = { to 1132 = { at line 345.",
+  "shard": "shard_023",
+  "id": "C0095"
+ },
+ {
+  "file": "common/scripted_effects/PRC_70s_scripted_effects.txt",
+  "line": 542,
+  "category": "var-unset",
+  "summary": "chinese_five_year_plan_finish overwrites its computed remainder with FYP_progress_full, which is never set anywhere, then subtracts that unset variable, so SPC_workcapacity is never reduced.",
+  "evidence": "subtract_from_temp_variable = { FYP_progress_full_temp = FYP_progress_temp } then set_variable = { FYP_progress_full_temp = FYP_progress_full } and subtract_from_variable = { SPC_workcapacity = FYP_progress_full }. A grep finds FYP_progress_full only on these two lines.",
+  "suggested_fix": "Delete line 542 and subtract FYP_progress_full_temp: subtract_from_variable = { SPC_workcapacity = FYP_progress_full_temp }.",
+  "shard": "shard_023",
+  "id": "C0096"
+ },
+ {
+  "file": "common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt",
+  "line": 1298,
+  "category": "typo",
+  "summary": "Officer initiative is added to PRC_class_Officer_einitiative_factor, but the dynamic modifier reads PRC_class_initiative_factor, so the bonus never applies.",
+  "evidence": "add_to_variable = { PRC_class_Officer_einitiative_factor = ... }; the reset at 1176 and dynamic_modifiers/CWIC_PRC_Generic_dynamic_modifiers.txt:42 use PRC_class_initiative_factor.",
+  "suggested_fix": "add_to_variable = { PRC_class_initiative_factor = PRC_Military_Officer_einitiative_factor }",
+  "shard": "shard_023",
+  "id": "C0097"
+ },
+ {
+  "file": "common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt",
+  "line": 1317,
+  "category": "typo",
+  "summary": "Soldier attrition is added to PRC_class_army_attrition, but the dynamic modifier reads PRC_class_attrition.",
+  "evidence": "add_to_variable = { PRC_class_army_attrition = PRC_Soldier_attrition }; the reset at 1177 and CWIC_PRC_Generic_dynamic_modifiers.txt:43 use PRC_class_attrition.",
+  "suggested_fix": "add_to_variable = { PRC_class_attrition = PRC_Soldier_attrition }",
+  "shard": "shard_023",
+  "id": "C0098"
+ },
+ {
+  "file": "common/scripted_effects/PRC_Generic_GUI_scripted_effects.txt",
+  "line": 1436,
+  "category": "copy-paste",
+  "summary": "The Petty Bourgeoisie branch (v = 9) adds the National Bourgeoisie variables instead of its own, so its computed office_park, research_speed and start_efficiency values are never used and the National Bourgeoisie bonuses are counted twice.",
+  "evidence": "Lines 1436-1440 add PRC_National_Bourgeoisie_consumer_goods_factor/..._office_park_income_bonus etc., while lines 1427-1432 compute PRC_Petty_Bourgeoisie_office_park_income_bonus, _research_speed_factor and _production_factory_start_efficiency_factor, which nothing reads.",
+  "suggested_fix": "Replace 1436-1440 with add_to_variable lines for PRC_class_office_park_income_bonus = PRC_Petty_Bourgeoisie_office_park_income_bonus, PRC_class_research_speed_factor = PRC_Petty_Bourgeoisie_research_speed_factor and PRC_class_production_factory_start_efficiency_factor = PRC_Petty_Bourgeoisie_production_factory_start_efficiency_factor.",
+  "shard": "shard_023",
+  "id": "C0099"
+ },
+ {
+  "file": "common/scripted_effects/PRC_scripted_effects.txt",
+  "line": 37,
+  "category": "copy-paste",
+  "summary": "PRC_Lose_CCW removes CHI_Inflation_small2 twice and never removes CHI_Inflation_small4.",
+  "evidence": "remove_ideas = CHI_Inflation_small / small2 / small3 / small2 - lower_inflation (KMT_China_scripted_effects.txt:493) shows the chain goes up to CHI_Inflation_small4.",
+  "suggested_fix": "Change the second remove_ideas = CHI_Inflation_small2 (line 37) to CHI_Inflation_small4.",
+  "shard": "shard_023",
+  "id": "C0102"
+ },
+ {
+  "file": "common/scripted_effects/PRC_scripted_effects.txt",
+  "line": 296,
+  "category": "always-true",
+  "summary": "NOT = { tag = GRE tag = TUR tag = YUG } is a NAND and is always true, so the white peace hits every enemy, including the three tags it is meant to exclude.",
+  "evidence": "every_enemy_country = { limit = { NOT = { tag = GRE tag = TUR tag = YUG } } white_peace = ROOT } - a country can't have all three tags at once.",
+  "suggested_fix": "NOT = { OR = { tag = GRE tag = TUR tag = YUG } }, or three separate NOT tag blocks.",
+  "shard": "shard_023",
+  "id": "C0100"
+ },
+ {
+  "file": "common/scripted_effects/PRC_scripted_effects.txt",
+  "line": 577,
+  "category": "always-false",
+  "summary": "Inside CHI every_owned_state the limit is_owned_by = PRC is never true, so no state gets CHI as a contested owner.",
+  "evidence": "CHI = { every_owned_state = { limit = { is_owned_by = PRC } add_contested_owner = CHI } } - states owned by CHI cannot be owned by PRC.",
+  "suggested_fix": "Probably intended PRC = { every_owned_state = { add_contested_owner = CHI } }, or run it after the transfer_state_to = PRC block below and iterate every_state with is_owned_by = PRC.",
+  "shard": "shard_023",
+  "id": "C0101"
+ },
+ {
+  "file": "common/scripted_effects/Pensions.txt",
+  "line": 16,
+  "category": "always-true",
+  "summary": "At the top tier (increased_pensions_3), increase_pensions falls into 'NOT has increased_pensions' and adds increased_pensions alongside _3, so the else (+100 PP) can never run.",
+  "evidence": "else_if = { limit = { NOT = { has_idea = increased_pensions } } add_ideas = increased_pensions } - when the country has _3, the first two branches fail and this one is true.",
+  "suggested_fix": "Add a first branch: if = { limit = { has_idea = increased_pensions_3 } add_political_power = 100 }, and turn the rest into else_ifs.",
+  "shard": "shard_023",
+  "id": "C0091"
+ }
+]

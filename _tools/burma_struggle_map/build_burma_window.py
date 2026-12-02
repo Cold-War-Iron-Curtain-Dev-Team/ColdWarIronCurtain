@@ -195,7 +195,7 @@ def build_scripted_gui():
     s = []
     a = s.append
     a("\tStruggle_GUI_Burma = {\n\t\tcontext_type = player_context\n\t\twindow_name = \"CWIC_Struggle_Mechanic_Burma\"\n"
-      "\t\tvisible = {\n\t\t\tcheck_variable = { View_Burma_Struggle = 1 }\n\t\t}\n"
+      "\t\tvisible = {\n\t\t\tBUR_can_access_struggle_gui = yes\n\t\t\tcheck_variable = { View_Burma_Struggle = 1 }\n\t\t}\n"
       "\t\tai_enabled = {\n\t\t\talways = no\n\t\t}\n\t\tproperties = {\n")
     a('\t\t\tburma_phase_icon = {\n\t\t\t\timage = "[BurmaStrugglePhaseIconForPhase]"\n\t\t\t}\n')
     for sid, st in REPORT["states"].items():

@@ -2,7 +2,7 @@
 
 Usage (from anywhere):
   python _tools/assets/dds_compress.py MANIFEST [--texconv PATH] [--tier A|B|all]
-         [--actions transcode-BC1,encode-BC1,encode-BC3,bc7-to-BC3] [--prefix gfx/models/]
+         [--actions transcode-BC1,encode-BC1,encode-BC3,bc7-to-BC3,strip-mips] [--prefix gfx/models/]
          [--limit N] [--min-psnr 30] [--apply] [--log out.csv]
 
 Without --apply nothing in the mod is written: every file is converted into a temp folder,
@@ -11,8 +11,12 @@ checked, and reported. With --apply each verified result replaces the original i
 
 transcode-BC1  lossless: copies the colour blocks of an opaque DXT3/DXT5 into BC1 and checks
                the decoded pixels are identical.
-encode-*       runs Microsoft texconv (-dx9 legacy header, same mip count, sRGB kept as-is)
-               and rejects any result whose top-mip PSNR is below --min-psnr.
+strip-mips     lossless: keeps only the top level of a legacy-header BC1/BC3 file. HOI4 sizes BC mip
+               levels as ceil(w / 2^i), so the standard floor chain of a non-power-of-two texture
+               logs "Expected more data in the texture mipmaps" each time it loads.
+encode-*       runs Microsoft texconv (-dx9 legacy header, sRGB kept as-is; same mip count, or one
+               level for non-power-of-two sizes) and rejects any result whose top-mip PSNR is below
+               --min-psnr.
 """
 import argparse, csv, io, math, os, shutil, struct, subprocess, sys, tempfile
 from pathlib import Path
@@ -51,6 +55,21 @@ def transcode_to_bc1(data):
     hdr[84:88] = b'DXT1'
     hdr[20:24] = struct.pack('<I', max(1, (w + 3) // 4) * max(1, (h + 3) // 4) * 8)  # linear size
     return bytes(hdr) + bytes(out)
+
+
+def strip_mips(data):
+    kind = data[84:88]
+    if kind not in (b'DXT1', b'DXT3', b'DXT5'):
+        raise ValueError('not a legacy BC1/BC2/BC3 file')
+    h, w = struct.unpack('<II', data[12:20])
+    top = ((w + 3) // 4) * ((h + 3) // 4) * (8 if kind == b'DXT1' else 16)
+    hdr = bytearray(data[:128])
+    flags, = struct.unpack('<I', hdr[8:12]); caps, = struct.unpack('<I', hdr[108:112])
+    hdr[8:12] = struct.pack('<I', (flags & ~0x20000) | 0x80000)
+    hdr[20:24] = struct.pack('<I', top)
+    hdr[28:32] = struct.pack('<I', 1)
+    hdr[108:112] = struct.pack('<I', caps & ~0x400008)
+    return bytes(hdr) + data[128:128 + top]
 
 
 # ---------------- verification ----------------
@@ -117,7 +136,7 @@ def main():
             and r['path'].lower().startswith(a.prefix.lower())]
     if a.limit:
         rows = rows[:a.limit]
-    if any(r['action'] != 'transcode-BC1' for r in rows) and not a.texconv:
+    if any(r['action'] not in ('transcode-BC1', 'strip-mips') for r in rows) and not a.texconv:
         sys.exit('texconv is required for encode-* / bc7-to-BC3 rows (pass --texconv PATH)')
     if a.texconv:
         a.texconv = str(Path(a.texconv).resolve())
@@ -133,7 +152,12 @@ def main():
                 raise RuntimeError('missing')
             if r['path'].lower() in dirty:
                 raise RuntimeError('uncommitted changes - left alone')
-            if r['action'] == 'transcode-BC1':
+            if r['action'] == 'strip-mips':
+                new = strip_mips(data)
+                if decode(data).tobytes() != decode(new).tobytes():
+                    raise RuntimeError('top mip not pixel-identical')
+                q = 'lossless'
+            elif r['action'] == 'transcode-BC1':
                 new = transcode_to_bc1(data)
                 if decode(data).convert('RGB').tobytes() != decode(new).convert('RGB').tobytes():
                     raise RuntimeError('transcode not pixel-identical')
@@ -141,7 +165,9 @@ def main():
             else:
                 fmt = 'BC1' if r['action'] == 'encode-BC1' else 'BC3'
                 sub = Path(tmp) / str(i); sub.mkdir()
-                new = texconv_encode(a.texconv, p, fmt, int(r['mips']), source_is_srgb(data), sub)
+                w, h = int(r['width']), int(r['height'])
+                mips = 1 if (w & (w - 1)) or (h & (h - 1)) else int(r['mips'])
+                new = texconv_encode(a.texconv, p, fmt, mips, source_is_srgb(data), sub)
                 shutil.rmtree(sub, ignore_errors=True)
                 s = psnr(decode(data), decode(new), alpha=(fmt == 'BC3'))
                 q = f'{s:.1f}'

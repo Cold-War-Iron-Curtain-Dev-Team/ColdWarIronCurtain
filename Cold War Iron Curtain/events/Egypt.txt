@@ -135,13 +135,15 @@ country_event = {
 
 country_event = {
 	id = Syria_Seccession.1 
- immediate = { }
 	title = Syria_Seccession.1.t2
 	desc = {
 		text = Syria_Seccession.1.d
 		trigger = {
 			NOT = {
-				has_country_flag = SSNP_PLOT
+				AND = {
+					has_country_flag = SSNP_PLOT
+					country_exists = LEB
+				}
 			}
 		}
 	}
@@ -149,16 +151,26 @@ country_event = {
 		text = SSNP_Focus.15.d
 		trigger = {
 			has_country_flag = SSNP_PLOT
+			country_exists = LEB
 		}
 	}
 	
 	picture = GFX_Syria_Seccession_1
 
 	is_triggered_only = yes
+	trigger = {
+		tag = EGY
+		owns_state = 554
+		NOT = { country_exists = SYR }
+	}
 
 	immediate = {
 		hidden_effect = {
 			release = SYR
+			if = {
+				limit = { SYR = { is_subject_of = EGY } }
+				set_autonomy = { target = SYR autonomy_state = autonomy_free }
+			}
 			SYR = {
 				load_oob = SYR_1960
 				#load_focus_tree = 60s_SYR
@@ -193,6 +205,8 @@ country_event = {
 			if = {
 				limit = {
 					has_country_flag = SSNP_PLOT
+					country_exists = LEB
+					country_exists = SYR
 				}
 				LEB = { annex_country = { target = SYR transfer_troops = yes } }
 			}
@@ -203,30 +217,56 @@ country_event = {
 		ai_chance = {
 			factor = 100
 		}
-		country_event = Syria_Seccession.2
+		if = {
+			limit = {
+				country_exists = SYR
+				SYR = { owns_state = 554 is_subject = no }
+			}
+			SYR = {
+				every_owned_state = { remove_core_of = EGY }
+			}
+			set_country_flag = EGY_accepted_syrian_secession
+			EGY = { country_event = Syria_Seccession.2 }
+		}
 	}
 	option = {
 		name = Syria_Seccession.1.b2
 		ai_chance = {
 			factor = 0
 		}
-		transfer_state = 809
 		if = {
 			limit = {
-				not = { has_country_flag = SSNP_PLOT }
+				country_exists = SYR
+				SYR = { owns_state = 554 is_subject = no }
+			}
+			if = {
+				limit = { SYR = { owns_state = 809 } }
+				transfer_state = 809
+			}
+			SYR = {
+				if = {
+					limit = { is_in_faction_with = EGY }
+					leave_faction = yes
+				}
 			}
 			declare_war_on = {
 				target = SYR
 				type = annex_everything
 			}
-			country_event = Syria_Seccession.3
+			EGY = { country_event = Syria_Seccession.3 }
 		}
-		if = {
+		else_if = {
 			limit = {
 				has_country_flag = SSNP_PLOT
+				country_exists = LEB
+				LEB = { owns_state = 554 }
+			}
+			if = {
+				limit = { LEB = { owns_state = 809 } }
+				transfer_state = 809
 			}
 			declare_war_on = {
-				target = SYR
+				target = LEB
 				type = annex_everything
 			}
 		}
@@ -247,6 +287,7 @@ country_event = {
 	}
 	option = {
 		name = Syria_Seccession.2.b2
+		trigger = { country_exists = SYR }
 		SYR = { change_tag_from = EGY }
 	}
 }
@@ -265,9 +306,31 @@ country_event = {
 	}
 	option = {
 		name = Syria_Seccession.3.b2
+		trigger = { country_exists = SYR }
 		SYR = { change_tag_from = EGY }
 	}
 
+}
+
+country_event = {
+	id = Syria_Seccession.4
+	hidden = yes
+	fire_only_once = yes
+	is_triggered_only = yes
+
+	trigger = {
+		tag = EGY
+		has_country_flag = EGY_accepted_syrian_secession
+		has_cosmetic_tag = UAR
+		NOT = { date < 1971.9.2 }
+		country_exists = SYR
+		SYR = { NOT = { is_subject_of = EGY } }
+		NOT = { any_owned_state = { is_core_of = SYR } }
+	}
+
+	immediate = {
+		drop_cosmetic_tag = yes
+	}
 }
 
 #.1    #Country Event for Egypt to Accept the Syrian Coup (Historical ) or to Reject
@@ -425,8 +488,7 @@ country_event = {
 		ai_chance = {
 			factor = 10
 			modifier = {
-				has_government = islamism
-				has_government = nationalist
+				OR = { has_government = islamism has_government = nationalist }
 				add = 50
 			}
 
@@ -699,6 +761,7 @@ country_event = {
 			EGY = { change_tag_from = SYR }
 		}
 		EGY = {
+			clr_country_flag = EGY_accepted_syrian_secession
 			set_cosmetic_tag = UAR
 			annex_country = { target = SYR transfer_troops = yes }
 			country_event = generic.3

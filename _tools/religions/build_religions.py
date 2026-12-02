@@ -40,8 +40,13 @@ def load():
 def effects(rows):
     v = [r["variable"] for r in rows]
     out = [HEADER]
-    out.append("backup_religion_variables = {\n" + "".join("\tset_variable = { %s_backup = %s }\n" % (x, x) for x in v) + "}\n")
-    out.append("restore_religion_variables = {\n" + "".join("\tset_variable = { %s = %s_backup }\n" % (x, x) for x in v) + "}\n")
+    # The backups are temp variables: backup and restore run back to back in one effect execution
+    # (refresh_culture_dynamic_modifier), so nothing needs to be stored on the state in between.
+    out.append("backup_religion_variables = {\n" + "".join("\tset_temp_variable = { %s_backup = %s }\n" % (x, x) for x in v) + "}\n")
+    # A religion that is absent from the state is left unset (an unset variable reads as 0) instead of being stored as 0.
+    out.append("restore_religion_variables = {\n" + "".join(
+        "\tif = { limit = { NOT = { check_variable = { %s_backup = 0 } } } set_variable = { %s = %s_backup } }\n"
+        "\telse_if = { limit = { has_variable = %s } clear_variable = %s }\n" % (x, x, x, x, x) for x in v) + "}\n")
     # STATE scope, called after the majority religion's variable has been set to 0.
     # For each rank 1-4: if every religion is 0 -> Religion_Minority_<N>_Null, otherwise the largest
     # remaining religion (ties: earliest in religions.csv) gets Religion_Minority_<N>_<flag_name> and is set to 0.

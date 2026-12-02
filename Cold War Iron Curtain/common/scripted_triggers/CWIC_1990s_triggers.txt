@@ -374,3 +374,214 @@ USA90_1996_rule_allows_buchanan = {
 		has_game_rule = { rule = USA_1996_ELECTION option = DEFAULT }
 	}
 }
+
+cwic_kuwait_1990_invasion_era = {
+	NOT = { date < 1990.1.1 }
+	date < 1992.1.1
+}
+
+cwic_kuwait_1990_active = {
+	has_global_flag = Iraq_Invaded_Kuwait
+	NOT = { has_global_flag = Kuwait_1990_Crisis_Closed }
+}
+
+cwic_kuwait_1990_intact = {
+	country_exists = KUW
+	KUW = { is_subject = no }
+	656 = { is_owned_by = KUW is_fully_controlled_by = KUW }
+	1472 = { is_owned_by = KUW is_fully_controlled_by = KUW }
+}
+
+cwic_kuwait_1990_can_invade = {
+	tag = IRQ
+	country_exists = IRQ
+	has_country_leader = { character = IRQ_Saddam_Hussein ruling_only = yes }
+	is_subject = no
+	has_capitulated = no
+	NOT = { date < 1990.8.2 }
+	date < 1991.1.1
+	cwic_kuwait_1990_intact = yes
+	KUW = { has_capitulated = no }
+	NOT = {
+		OR = {
+			has_global_flag = Iraq_Invaded_Kuwait
+			has_war_with = KUW
+			has_war_together_with = KUW
+			is_in_faction_with = KUW
+			has_truce_with = KUW
+			has_non_aggression_pact_with = KUW
+		}
+	}
+}
+
+cwic_kuwait_1990_iraqi_controller = {
+	CONTROLLER = {
+		OR = {
+			tag = IRQ
+			AND = { tag = KUW is_subject_of = IRQ }
+		}
+	}
+}
+
+cwic_kuwait_1990_occupied = {
+	cwic_kuwait_1990_active = yes
+	OR = {
+		656 = { cwic_kuwait_1990_iraqi_controller = yes }
+		1472 = { cwic_kuwait_1990_iraqi_controller = yes }
+	}
+}
+
+cwic_kuwait_1990_us_can_intervene = {
+	tag = USA
+	country_exists = USA
+	is_subject = no
+	has_capitulated = no
+	country_exists = IRQ
+	IRQ = { is_subject = no has_capitulated = no }
+	cwic_kuwait_1990_occupied = yes
+	NOT = {
+		OR = {
+			has_war_with = IRQ
+			has_war_together_with = IRQ
+			is_in_faction_with = IRQ
+			has_truce_with = IRQ
+			has_non_aggression_pact_with = IRQ
+		}
+	}
+}
+
+cwic_kuwait_1990_us_has_focus_path = {
+	OR = {
+		has_focus_tree = USA_Askew_1988_First_Term
+		has_focus_tree = USA_Askew_1988_Second_Term
+		has_focus_tree = USA_Baker_1988_First_Term
+		has_focus_tree = USA_Baker_1988_Second_Term
+		has_focus_tree = USA_Biden_1988_First_Term
+		has_focus_tree = USA_Bradley_1988_First_Term
+		has_focus_tree = USA_Brooke_1988_Second_Term
+		has_focus_tree = USA_Bush_Sr_1988_First_Term
+		has_focus_tree = USA_Bush_Sr_1988_Second_Term
+		has_focus_tree = USA_Carey_First_Term_1988
+		has_focus_tree = USA_Chafee_1988_First_Term
+		has_focus_tree = USA_Clinton_1988_Second_Term
+		has_focus_tree = USA_Cronkite_1988_First_Term
+		has_focus_tree = USA_Cuomo_First_Term_1988
+		has_focus_tree = USA_Dole_1988
+		has_focus_tree = USA_Du_Pont_1988
+		has_focus_tree = USA_Dukakis_1988_First_Term
+		has_focus_tree = USA_Gephardt_First_Term_1988
+		has_focus_tree = USA_Gingrich_1988_First_Term
+		has_focus_tree = USA_Glenn_1988_First_Term
+		has_focus_tree = USA_Glenn_1988_Second_Term
+		has_focus_tree = USA_Gore_First_Term_1988
+		has_focus_tree = USA_Haig_1988_First_Term
+		has_focus_tree = USA_Haig_1988_Second_Term
+		has_focus_tree = USA_Hart_First_Term_1988
+		has_focus_tree = USA_Hart_Second_Term_1988
+		has_focus_tree = USA_Iacocca_1988_First_Term
+		has_focus_tree = USA_Inoyue_1988_First_Term
+		has_focus_tree = USA_Jackson_1988_First_Term
+		has_focus_tree = USA_Jackson_1988_Second_Term
+		has_focus_tree = USA_Kemp_1988
+		has_focus_tree = USA_Kerry_1988_First_Term
+		has_focus_tree = USA_Kissinger_1988
+		has_focus_tree = USA_Landgrebe_1988_Second_Term
+		has_focus_tree = USA_Laxalt_1988_First_Term
+		has_focus_tree = USA_Lucey_1988_First_Term
+		has_focus_tree = USA_McDonald_1988
+		has_focus_tree = USA_McGovern_1988
+		has_focus_tree = USA_Mondale_1988_Second_Term
+		has_focus_tree = USA_Mondale_1988_Second_Term_Alternative
+		has_focus_tree = USA_Robertson_1988
+		has_focus_tree = USA_Rumsfeld_1988
+		has_focus_tree = USA_Simon_First_Term_1988
+		has_focus_tree = USA_Stevenson_1988_Second_Term
+		has_focus_tree = USA_Trump_1988_First_Term
+		has_focus_tree = USA_Udall_1988_Second_Term
+	}
+}
+
+cwic_kuwait_1990_coalition_tag = {
+	OR = {
+		tag = USA
+		tag = ENG
+		tag = FRA
+		tag = SAU
+		tag = EGY
+	}
+}
+
+cwic_kuwait_1990_coalition_participant = {
+	cwic_kuwait_1990_coalition_tag = yes
+	OR = {
+		has_war_with = IRQ
+		has_country_flag = Kuwait_1990_Coalition_Participant
+	}
+}
+
+cwic_kuwait_1990_transferable_state = {
+	is_core_of = KUW
+	OR = {
+		is_owned_by = KUW
+		is_owned_by = IRQ
+		OWNER = { cwic_kuwait_1990_coalition_participant = yes }
+	}
+	is_fully_controlled_by = CONTROLLER
+}
+
+cwic_kuwait_1990_can_restore = {
+	cwic_kuwait_1990_active = yes
+	656 = { cwic_kuwait_1990_transferable_state = yes }
+	1472 = { cwic_kuwait_1990_transferable_state = yes }
+	if = {
+		limit = { country_exists = KUW }
+		KUW = { OR = { is_subject = no is_subject_of = IRQ } }
+	}
+	else = {
+		656 = {
+			OWNER = {
+				NOT = {
+					any_owned_state = {
+						is_core_of = KUW
+						NOT = { OR = { state = 656 state = 1472 } }
+					}
+				}
+			}
+		}
+	}
+}
+
+cwic_kuwait_1990_liberation_controller = {
+	CONTROLLER = {
+		OR = {
+			AND = { tag = KUW is_subject = no }
+			cwic_kuwait_1990_coalition_participant = yes
+		}
+	}
+}
+
+cwic_kuwait_1990_liberated = {
+	cwic_kuwait_1990_can_restore = yes
+	OR = {
+		has_global_flag = Kuwait_1990_Occupation_Recorded
+		NOT = { KUW = { has_war_with = IRQ } }
+	}
+	656 = { cwic_kuwait_1990_liberation_controller = yes }
+	1472 = { cwic_kuwait_1990_liberation_controller = yes }
+}
+
+cwic_kuwait_1990_withdrawal_controller = {
+	OR = {
+		is_controlled_by = IRQ
+		is_controlled_by = KUW
+		cwic_kuwait_1990_liberation_controller = yes
+	}
+}
+
+cwic_kuwait_1990_can_negotiate = {
+	tag = IRQ
+	country_exists = USA
+	cwic_kuwait_1990_can_restore = yes
+	656 = { cwic_kuwait_1990_withdrawal_controller = yes }
+	1472 = { cwic_kuwait_1990_withdrawal_controller = yes }
+}

@@ -1,0 +1,531 @@
+# shard_127
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/characters/PRC.txt` lines 1-1245
+- `common/characters/PRI.txt` lines 1-43
+- `common/characters/Post_Soviet_Leaders.txt` lines 1-17
+- `common/characters/RAJ.txt` lines 1-360
+- `common/characters/RFE.txt` lines 1-13
+- `common/characters/RIF.txt` lines 1-1
+- `common/characters/RLG.txt` lines 1-13
+- `common/characters/RNU.txt` lines 1-13
+- `common/characters/ROH.txt` lines 1-55
+- `common/characters/ROM.txt` lines 1-67
+- `common/characters/RUS.txt` lines 1-98
+- `common/characters/SAF.txt` lines 1-751
+- `common/characters/SGP.txt` lines 1-111
+- `common/characters/SHA.txt` lines 1-58
+- `common/characters/SHX.txt` lines 1-24
+- `common/characters/SIA.txt` lines 1-371
+- `common/characters/SIA_Naval_Leaders.txt` lines 1-21
+- `common/characters/SIC.txt` lines 1-13
+- `common/characters/SIK.txt` lines 1-290
+- `common/characters/SLU.txt` lines 1-24
+- `common/characters/SMI.txt` lines 1-17
+- `common/characters/SMK.txt` lines 1-89
+- `common/characters/SNP.txt` lines 1-14
+- `common/characters/SOM.txt` lines 1-78
+- `common/characters/SOS.txt` lines 1-14
+- `common/characters/SOV.txt` lines 1-534
+- `common/characters/SOV_Naval_Leaders.txt` lines 1-71
+- `common/characters/SOV_Scientists.txt` lines 1-212
+- `common/characters/SPR.txt` lines 1-368
+- `common/characters/SRD.txt` lines 1-24
+- `common/characters/SRM.txt` lines 1-25
+- `common/characters/SUR.txt` lines 1-15
+- `common/characters/SWA.txt` lines 1-43
+- `common/characters/SWE.txt` lines 1-67
+- `common/characters/SWI.txt` lines 1-20
+- `common/characters/SWK.txt` lines 1-156
+- `common/characters/SYR.txt` lines 1-529
+- `common/characters/SZE.txt` lines 1-20
+- `common/characters/TAF.txt` lines 1-15
+- `common/characters/TAI.txt` lines 1-26
+- `common/characters/TAJ.txt` lines 1-14
+- `common/characters/TAR.txt` lines 1-79
+- `common/characters/THO.txt` lines 1-15
+- `common/characters/TIB.txt` lines 1-302
+- `common/characters/TIG.txt` lines 1-13
+- `common/characters/TIM.txt` lines 1-17
+- `common/characters/TLK.txt` lines 1-13
+- `common/characters/TMS.txt` lines 1-14
+- `common/characters/TOA.txt` lines 1-17
+- `common/characters/TRN.txt` lines 1-13
+- `common/characters/TTM.txt` lines 1-53
+- `common/characters/TUR.txt` lines 1-186
+- `common/characters/UGA.txt` lines 1-86
+- `common/characters/UKR.txt` lines 1-27
+- `common/characters/UNS.txt` lines 1-101
+- `common/characters/UNT.txt` lines 1-77
+- `common/characters/UPC.txt` lines 1-14
+- `common/characters/USA.txt` lines 1-1007
+- `common/characters/USA_Naval_Leaders.txt` lines 1-324
+- `common/characters/USO.txt` lines 1-13
+- `common/characters/UZB.txt` lines 1-14
+- `common/characters/VIE.txt` lines 1-938
+- `common/characters/VIE_Naval_Leaders.txt` lines 1-94
+- `common/characters/VIN.txt` lines 1-504
+- `common/characters/VIN_Naval_Leaders.txt` lines 1-35
+- `common/characters/VND.txt` lines 1-13
+- `common/characters/WGR.txt` lines 1-288
+- `common/characters/WPA.txt` lines 1-142
+- `common/characters/WSL.txt` lines 1-13
+- `common/characters/XSM.txt` lines 1-93
+- `common/characters/YAN.txt` lines 1-46
+- `common/characters/YEM.txt` lines 1-73
+- `common/characters/YEM_Naval_Leaders.txt` lines 1-12
+- `common/characters/YUG.txt` lines 1-670
+- `common/characters/YUG_Naval_Leaders.txt` lines 1-19
+- `common/characters/YUN.txt` lines 1-24
+- `common/characters/ZIM.txt` lines 1-295
+- `common/characters/_documentation.txt` lines 1-13
+- `common/collections/collections.txt` lines 1-324
+- `common/collections/generic_collections.txt` lines 1-10
+- `common/collections/zzz_restored_vanilla_collections.txt` lines 1-667
+- `common/combat_tactics.txt` lines 1-1222
+- `common/continuous_focus/generic.txt` lines 1-15
+- `common/countries/Abkhazia.txt` lines 1-4
+- `common/countries/Adjar_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/Adygei_Autonomous_Oblast.txt` lines 1-5
+- `common/countries/Afar.txt` lines 1-4
+- `common/countries/Afghanistan.txt` lines 1-6
+- `common/countries/Aga_Buryat_National_Okrug.txt` lines 1-5
+- `common/countries/Aland.txt` lines 1-4
+- `common/countries/Albania.txt` lines 1-6
+- `common/countries/Algeria.txt` lines 1-6
+- `common/countries/Algerie.txt` lines 1-4
+- `common/countries/Alwite.txt` lines 1-6
+- `common/countries/Amhara.txt` lines 1-4
+- `common/countries/Andalusia.txt` lines 1-4
+- `common/countries/Andorra.txt` lines 1-4
+- `common/countries/Angola.txt` lines 1-6
+- `common/countries/Aragon.txt` lines 1-4
+- `common/countries/Arakan.txt` lines 1-4
+- `common/countries/Assam.txt` lines 1-4
+- `common/countries/Assyria.txt` lines 1-4
+- `common/countries/Asturias.txt` lines 1-5
+- `common/countries/Australia.txt` lines 1-4
+- `common/countries/Avaristan.txt` lines 1-5
+- `common/countries/Bahamas.txt` lines 1-4
+- `common/countries/Bahrain.txt` lines 1-4
+- `common/countries/Balochistan.txt` lines 1-6
+- `common/countries/Bangladesh.txt` lines 1-4
+- `common/countries/Banque_du_National_Paris.txt` lines 1-7
+- `common/countries/Barbados.txt` lines 1-4
+- `common/countries/Barclays.txt` lines 1-7
+- `common/countries/Barotseland.txt` lines 1-4
+- `common/countries/Bavaria.txt` lines 1-4
+- `common/countries/Belize.txt` lines 1-4
+- `common/countries/Beni.txt` lines 1-4
+- `common/countries/Benin.txt` lines 1-4
+- `common/countries/Benishangul-Gumuz.txt` lines 1-6
+- `common/countries/Berlin.txt` lines 1-4
+- `common/countries/Biafra.txt` lines 1-4
+- `common/countries/Bosnia and Herzegovina.txt` lines 1-4
+- `common/countries/Botswana.txt` lines 1-4
+- `common/countries/Bougainville.txt` lines 1-4
+- `common/countries/British Antilles.txt` lines 1-4
+- `common/countries/British Cameroons.txt` lines 1-4
+- `common/countries/British Raj.txt` lines 1-4
+- `common/countries/British Togoland.txt` lines 1-6
+- `common/countries/Brittany.txt` lines 1-4
+- `common/countries/Brunei.txt` lines 1-6
+- `common/countries/Buganda.txt` lines 1-4
+- `common/countries/Bulgaria.txt` lines 1-6
+- `common/countries/Burkina Faso.txt` lines 1-4
+- `common/countries/BurmaCommunist.txt` lines 1-4
+- `common/countries/Burundi.txt` lines 1-4
+- `common/countries/Buryat_Mongol_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/CSA.txt` lines 1-4
+- `common/countries/Cabinda.txt` lines 1-4
+- `common/countries/California.txt` lines 1-4
+- `common/countries/Cambodia.txt` lines 1-4
+- `common/countries/Cameroon.txt` lines 1-4
+- `common/countries/Canada.txt` lines 1-4
+- `common/countries/Canton.txt` lines 1-4
+- `common/countries/Cape Verde.txt` lines 1-4
+- `common/countries/Cascadia.txt` lines 1-4
+- `common/countries/Cayenne.txt` lines 1-4
+- `common/countries/Central African Republic.txt` lines 1-6
+- `common/countries/CentralAfrica.txt` lines 1-6
+- `common/countries/Chad.txt` lines 1-4
+- `common/countries/Chakla.txt` lines 1-4
+- `common/countries/Chechnya.txt` lines 1-4
+- `common/countries/Cherkess_Autonomous_Oblast.txt` lines 1-5
+- `common/countries/Chin.txt` lines 1-4
+- `common/countries/Chukotka_National_Okrug.txt` lines 1-5
+- `common/countries/Cochinchina.txt` lines 1-4
+- `common/countries/Colombia.txt` lines 1-4
+- `common/countries/Colombia_Communists.txt` lines 1-4
+- `common/countries/Colombia_Liberals.txt` lines 1-4
+- `common/countries/Comoros.txt` lines 1-4
+- `common/countries/Congo.txt` lines 1-6
+- `common/countries/Cook Islands.txt` lines 1-4
+- `common/countries/Coptic.txt` lines 1-6
+- `common/countries/Credit_Suisse.txt` lines 1-7
+- `common/countries/Crimean_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/CubaRevolt.txt` lines 1-4
+- `common/countries/Curacao.txt` lines 1-4
+- `common/countries/Cyprus.txt` lines 1-4
+- `common/countries/Czechoslovakia.txt` lines 1-6
+- `common/countries/D01.txt` lines 1-2
+- `common/countries/D02.txt` lines 1-2
+- `common/countries/D03.txt` lines 1-2
+- `common/countries/D04.txt` lines 1-2
+- `common/countries/D05.txt` lines 1-2
+- `common/countries/D06.txt` lines 1-2
+- `common/countries/D07.txt` lines 1-2
+- `common/countries/D08.txt` lines 1-2
+- `common/countries/D09.txt` lines 1-2
+- `common/countries/D10.txt` lines 1-2
+- `common/countries/D11.txt` lines 1-1
+- `common/countries/D12.txt` lines 1-1
+- `common/countries/D13.txt` lines 1-1
+- `common/countries/D14.txt` lines 1-2
+- `common/countries/D15.txt` lines 1-2
+- `common/countries/D16.txt` lines 1-2
+- `common/countries/D17.txt` lines 1-2
+- `common/countries/D18.txt` lines 1-2
+- `common/countries/D19.txt` lines 1-2
+- `common/countries/D20.txt` lines 1-2
+- `common/countries/D21.txt` lines 1-2
+- `common/countries/D22.txt` lines 1-2
+- `common/countries/D23.txt` lines 1-2
+- `common/countries/D24.txt` lines 1-2
+- `common/countries/D25.txt` lines 1-2
+- `common/countries/D26.txt` lines 1-1
+- `common/countries/D27.txt` lines 1-1
+- `common/countries/D28.txt` lines 1-1
+- `common/countries/D29.txt` lines 1-2
+- `common/countries/D30.txt` lines 1-2
+- `common/countries/D31.txt` lines 1-2
+- `common/countries/D32.txt` lines 1-2
+- `common/countries/D33.txt` lines 1-2
+- `common/countries/D34.txt` lines 1-2
+- `common/countries/D35.txt` lines 1-2
+- `common/countries/D36.txt` lines 1-2
+- `common/countries/D37.txt` lines 1-2
+- `common/countries/D38.txt` lines 1-2
+- `common/countries/D39.txt` lines 1-2
+- `common/countries/D40.txt` lines 1-2
+- `common/countries/D41.txt` lines 1-1
+- `common/countries/D42.txt` lines 1-1
+- `common/countries/D43.txt` lines 1-1
+- `common/countries/D44.txt` lines 1-2
+- `common/countries/D45.txt` lines 1-2
+- `common/countries/D46.txt` lines 1-2
+- `common/countries/D47.txt` lines 1-2
+- `common/countries/D48.txt` lines 1-2
+- `common/countries/D49.txt` lines 1-2
+- `common/countries/D50.txt` lines 1-2
+- `common/countries/DRCongo.txt` lines 1-4
+- `common/countries/Dagestan_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/Dahomey.txt` lines 1-6
+- `common/countries/Darfur.txt` lines 1-6
+- `common/countries/DarulIslam.txt` lines 1-4
+- `common/countries/Delta Republic.txt` lines 1-6
+- `common/countries/Derge.txt` lines 1-4
+- `common/countries/Deutsche_Bank.txt` lines 1-7
+- `common/countries/Djibouti.txt` lines 1-4
+- `common/countries/Dominica.txt` lines 1-4
+- `common/countries/DominicanRevolt.txt` lines 1-4
+- `common/countries/ECOMOG.txt` lines 1-4
+- `common/countries/ELN.txt` lines 1-4
+- `common/countries/East Germany.txt` lines 1-6
+- `common/countries/East Turkestan.txt` lines 1-5
+- `common/countries/Equatorial Guinea.txt` lines 1-4
+- `common/countries/Eritrea.txt` lines 1-4
+- `common/countries/Ethiopia.txt` lines 1-6
+- `common/countries/Evenki_National_Okrug.txt` lines 1-5
+- `common/countries/FARC.txt` lines 1-4
+- `common/countries/FNLA.txt` lines 1-4
+- `common/countries/FRCongo.txt` lines 1-4
+- `common/countries/FROLINAT.txt` lines 1-4
+- `common/countries/Fiji.txt` lines 1-4
+- `common/countries/Flanders.txt` lines 1-4
+- `common/countries/French Malagasy.txt` lines 1-4
+- `common/countries/French Polynesia.txt` lines 1-4
+- `common/countries/French Southern and Antarctic Lands.txt` lines 1-4
+- `common/countries/Gabon.txt` lines 1-4
+- `common/countries/Gagauzia.txt` lines 1-4
+- `common/countries/Gambela.txt` lines 1-6
+- `common/countries/Gambia.txt` lines 1-6
+- `common/countries/GermanSSR.txt` lines 1-6
+- `common/countries/Ghana.txt` lines 1-4
+- `common/countries/Gorno_Altai_Autonomous_Oblast.txt` lines 1-5
+- `common/countries/Gorno_Badakhshan_Autonomous_Oblast.txt` lines 1-5
+- `common/countries/GreeceCommunist.txt` lines 1-4
+- `common/countries/Greenland.txt` lines 1-4
+- `common/countries/Grenada.txt` lines 1-4
+- `common/countries/Guadeloupe.txt` lines 1-4
+- `common/countries/Guangxi.txt` lines 1-6
+- `common/countries/Guinea-Bissau.txt` lines 1-4
+- `common/countries/Guinea.txt` lines 1-4
+- `common/countries/Guyana.txt` lines 1-4
+- `common/countries/Haiti.txt` lines 1-6
+- `common/countries/Harar.txt` lines 1-6
+- `common/countries/Hausaland.txt` lines 1-6
+- `common/countries/Hawaii.txt` lines 1-4
+- `common/countries/Holland.txt` lines 1-6
+- `common/countries/Hong Kong.txt` lines 1-4
+- `common/countries/Hor.txt` lines 1-4
+- `common/countries/Hunan.txt` lines 1-4
+- `common/countries/Hungary.txt` lines 1-5
+- `common/countries/Hutt River.txt` lines 1-4
+- `common/countries/Immamate of Oman.txt` lines 1-6
+- `common/countries/Indonesia.txt` lines 1-4
+- `common/countries/Ingushetia.txt` lines 1-5
+- `common/countries/Iraq.txt` lines 1-6
+- `common/countries/Isan.txt` lines 1-5
+- `common/countries/Israel.txt` lines 1-6
+- `common/countries/Ivory Coast.txt` lines 1-4
+- `common/countries/JP_Morgan.txt` lines 1-7
+- `common/countries/Jamaica.txt` lines 1-4
+- `common/countries/Javakhk.txt` lines 1-5
+- `common/countries/Jewish_Autonomous_Oblast.txt` lines 1-5
+- `common/countries/Kabardinian_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/Kachin.txt` lines 1-4
+- `common/countries/Kampuchea.txt` lines 1-4
+- `common/countries/Karakalpak_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/Karelia.txt` lines 1-6
+- `common/countries/Karen National Defence Organisation.txt` lines 1-4
+- `common/countries/Karenni.txt` lines 1-4
+- `common/countries/Karin.txt` lines 1-4
+- `common/countries/Kashmir.txt` lines 1-4
+- `common/countries/Katanga.txt` lines 1-4
+- `common/countries/Kazakhstan.txt` lines 1-6
+- `common/countries/Kenya.txt` lines 1-4
+- `common/countries/Khakass_Autonomous_Oblast.txt` lines 1-5
+- `common/countries/Khalistan.txt` lines 1-4
+- `common/countries/Khanty_Mansi_National_Okrug.txt` lines 1-5
+- `common/countries/Kikuyuland.txt` lines 1-4
+- `common/countries/Kiribati.txt` lines 1-4
+- `common/countries/Kokang.txt` lines 1-4
+- `common/countries/Korea.txt` lines 1-6
+- `common/countries/KoreanSSR.txt` lines 1-4
+- `common/countries/Koryak_National_Okrug.txt` lines 1-5
+- `common/countries/Kosovo.txt` lines 1-4
+- `common/countries/Kurdistan.txt` lines 1-4
+- `common/countries/KurdistanCommunist.txt` lines 1-4
+- `common/countries/Kuwait.txt` lines 1-4
+- `common/countries/Kwazulu.txt` lines 1-4
+- `common/countries/Kyrgyzstan.txt` lines 1-6
+- `common/countries/LOPA.txt` lines 1-6
+- `common/countries/Lakotah.txt` lines 1-4
+- `common/countries/Laos.txt` lines 1-3
+- `common/countries/Lebanon.txt` lines 1-5
+- `common/countries/Lesotho.txt` lines 1-4
+- `common/countries/Lezgistan.txt` lines 1-5
+- `common/countries/Liberia Peace Council.txt` lines 1-4
+- `common/countries/Liberia.txt` lines 1-4
+- `common/countries/Libya.txt` lines 1-4
+- `common/countries/Liechtenstein.txt` lines 1-4
+- `common/countries/Lingstang.txt` lines 1-4
+- `common/countries/M19.txt` lines 1-4
+- `common/countries/Macau.txt` lines 1-4
+- `common/countries/Macedonia.txt` lines 1-6
+- `common/countries/Madagascar.txt` lines 1-4
+- `common/countries/Malawi.txt` lines 1-4
+- `common/countries/Malaya.txt` lines 1-4
+- `common/countries/Malaysia.txt` lines 1-6
+- `common/countries/Maldives.txt` lines 1-4
+- `common/countries/Mali.txt` lines 1-4
+- `common/countries/Malta.txt` lines 1-4
+- `common/countries/Manchuria.txt` lines 1-5
+- `common/countries/Manipur.txt` lines 1-6
+- `common/countries/Marshall Islands.txt` lines 1-4
+- `common/countries/Martinique.txt` lines 1-4
+- `common/countries/Martyazo.txt` lines 1-6
+- `common/countries/Mauritania.txt` lines 1-4
+- `common/countries/Mauritius.txt` lines 1-4
+- `common/countries/Mengkukuo.txt` lines 1-4
+- `common/countries/Meo.txt` lines 1-4
+- `common/countries/Micronesia.txt` lines 1-4
+- `common/countries/Miskito.txt` lines 1-6
+- `common/countries/Mitsubishi_Bank.txt` lines 1-7
+- `common/countries/Moldova.txt` lines 1-6
+- `common/countries/Mon.txt` lines 1-4
+- `common/countries/Monaco.txt` lines 1-4
+- `common/countries/Montenegro.txt` lines 1-6
+- `common/countries/MorocSonghrati.txt` lines 1-4
+- `common/countries/Morocco.txt` lines 1-4
+- `common/countries/Mozambique.txt` lines 1-4
+- `common/countries/Muong.txt` lines 1-4
+- `common/countries/Mustang.txt` lines 1-4
+- `common/countries/Myanmar.txt` lines 1-4
+- `common/countries/Nagorno-Karabakh.txt` lines 1-4
+- `common/countries/Nakhichevan_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/Namibia.txt` lines 1-4
+- `common/countries/Nanchen.txt` lines 1-4
+- `common/countries/Nauru.txt` lines 1-4
+- `common/countries/Nenets_National_Okrug.txt` lines 1-5
+- `common/countries/Nepal.txt` lines 1-6
+- `common/countries/New Caledonia.txt` lines 1-4
+- `common/countries/New Zealand.txt` lines 1-6
+- `common/countries/NewAfrika.txt` lines 1-4
+- `common/countries/Newfoundland.txt` lines 1-4
+- `common/countries/Niger.txt` lines 1-4
+- `common/countries/Nigeria.txt` lines 1-4
+- `common/countries/Niue.txt` lines 1-4
+- `common/countries/North Borneo.txt` lines 1-4
+- `common/countries/NorthKorea.txt` lines 1-4
+- `common/countries/NorthVietnam.txt` lines 1-4
+- `common/countries/North_Ossetian_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/Northern Cyprus.txt` lines 1-4
+- `common/countries/Nung.txt` lines 1-4
+- `common/countries/Oduduwa.txt` lines 1-6
+- `common/countries/Oman.txt` lines 1-6
+- `common/countries/Oranje.txt` lines 1-4
+- `common/countries/Oromia.txt` lines 1-4
+- `common/countries/Oromo.txt` lines 1-6
+- `common/countries/Pa-O National Army.txt` lines 1-4
+- `common/countries/Pakistan.txt` lines 1-4
+- `common/countries/Palau.txt` lines 1-4
+- `common/countries/Palestine.txt` lines 1-5
+- `common/countries/Papua New Guinea.txt` lines 1-4
+- `common/countries/Persia.txt` lines 1-6
+- `common/countries/Peru _Com.txt` lines 1-4
+- `common/countries/Phu Quoc.txt` lines 1-4
+- `common/countries/Poland.txt` lines 1-6
+- `common/countries/Prussia.txt` lines 1-4
+- `common/countries/Puerto Rico.txt` lines 1-4
+- `common/countries/Qatar.txt` lines 1-4
+- `common/countries/Qemant.txt` lines 1-6
+- `common/countries/Quebec.txt` lines 1-4
+- `common/countries/RCongo.txt` lines 1-4
+- `common/countries/Red Flag Communist Party.txt` lines 1-4
+- `common/countries/Republic of Congo.txt` lines 1-6
+- `common/countries/Rif.txt` lines 1-4
+- `common/countries/Rohingya.txt` lines 1-4
+- `common/countries/Romania.txt` lines 1-6
+- `common/countries/Rwanda.txt` lines 1-4
+- `common/countries/Ryukyu.txt` lines 1-4
+- `common/countries/Saarland.txt` lines 1-3
+- `common/countries/Sagya.txt` lines 1-4
+- `common/countries/Sahrawi.txt` lines 1-4
+- `common/countries/Saint Lucia.txt` lines 1-4
+- `common/countries/Saint Vincent.txt` lines 1-4
+- `common/countries/Samoa.txt` lines 1-4
+- `common/countries/San Marino.txt` lines 1-6
+- `common/countries/Sao Tome.txt` lines 1-4
+- `common/countries/Sarawak.txt` lines 1-4
+- `common/countries/Scotland.txt` lines 1-4
+- `common/countries/Senegal.txt` lines 1-4
+- `common/countries/Seychelles.txt` lines 1-4
+- `common/countries/Shan.txt` lines 1-4
+- `common/countries/Shuray-e Eatelaf.txt` lines 1-6
+- `common/countries/Si Rat Malai.txt` lines 1-5
+- `common/countries/Siam.txt` lines 1-5
+- `common/countries/Sichuan.txt` lines 1-4
+- `common/countries/Sidama.txt` lines 1-4
+- `common/countries/Sidamo.txt` lines 1-6
+- `common/countries/Sierra Leone.txt` lines 1-4
+- `common/countries/Sikkim.txt` lines 1-4
+- `common/countries/Sindhudesh.txt` lines 1-6
+- `common/countries/Singapore.txt` lines 1-4
+- `common/countries/Sinkiang.txt` lines 1-5
+- `common/countries/Skane.txt` lines 1-6
+- `common/countries/Slovenia.txt` lines 1-4
+- `common/countries/SocialistTurkey.txt` lines 1-5
+- `common/countries/Sokoto.txt` lines 1-6
+- `common/countries/Solomon Islands.txt` lines 1-4
+- `common/countries/SomaliRepublic.txt` lines 1-4
+- `common/countries/Somalia.txt` lines 1-6
+- `common/countries/Somaliland.txt` lines 1-4
+- `common/countries/South Africa.txt` lines 1-6
+- `common/countries/South African Republic.txt` lines 1-6
+- `common/countries/South Kasai.txt` lines 1-4
+- `common/countries/South Maluku.txt` lines 1-4
+- `common/countries/South Ossetia.txt` lines 1-4
+- `common/countries/South Sudan.txt` lines 1-4
+- `common/countries/South Yemen.txt` lines 1-4
+- `common/countries/Soviet Union.txt` lines 1-5
+- `common/countries/Sri Lanka.txt` lines 1-4
+- `common/countries/Srpska.txt` lines 1-4
+- `common/countries/Sudan.txt` lines 1-4
+- `common/countries/Sulawesi.txt` lines 1-4
+- `common/countries/Sulu.txt` lines 1-4
+- `common/countries/Suriname.txt` lines 1-5
+- `common/countries/Swaziland.txt` lines 1-4
+- `common/countries/Tai Yuan.txt` lines 1-4
+- `common/countries/Tai.txt` lines 1-4
+- `common/countries/Tajikistan.txt` lines 1-6
+- `common/countries/Taliban.txt` lines 1-6
+- `common/countries/Talysh-Mughan.txt` lines 1-5
+- `common/countries/Tangier.txt` lines 1-4
+- `common/countries/Tannu Tuva.txt` lines 1-4
+- `common/countries/Tanzania.txt` lines 1-4
+- `common/countries/Tay.txt` lines 1-4
+- `common/countries/Taymyr_National_Okrug.txt` lines 1-5
+- `common/countries/Texas.txt` lines 1-4
+- `common/countries/Thailandcommunist.txt` lines 1-4
+- `common/countries/The Gambia.txt` lines 1-4
+- `common/countries/Tigray.txt` lines 1-4
+- `common/countries/Timor.txt` lines 1-4
+- `common/countries/Togo.txt` lines 1-4
+- `common/countries/Tonga.txt` lines 1-4
+- `common/countries/Transnistria.txt` lines 1-4
+- `common/countries/Transvaal.txt` lines 1-4
+- `common/countries/Trieste.txt` lines 1-4
+- `common/countries/Trinidad and Tobago.txt` lines 1-4
+- `common/countries/Trung Phan.txt` lines 1-5
+- `common/countries/Tuareg.txt` lines 1-4
+- `common/countries/Tunisia.txt` lines 1-4
+- `common/countries/TurkeyCommunist.txt` lines 1-4
+- `common/countries/Turkmenistan.txt` lines 1-6
+- `common/countries/Turkmenland.txt` lines 1-4
+- `common/countries/Tuvalu.txt` lines 1-4
+- `common/countries/Twipra Kingdom.txt` lines 1-4
+- `common/countries/UAE.txt` lines 1-4
+- `common/countries/UIA.txt` lines 1-6
+- `common/countries/UN.txt` lines 1-4
+- `common/countries/UNITA.txt` lines 1-4
+- `common/countries/USA.txt` lines 1-4
+- `common/countries/UTO.txt` lines 1-4
+- `common/countries/Udmurt_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/Uganda.txt` lines 1-4
+- `common/countries/UkrainianLiberationArmy.txt` lines 1-4
+- `common/countries/Ulster.txt` lines 1-4
+- `common/countries/United Kingdom.txt` lines 1-6
+- `common/countries/Upper Volta.txt` lines 1-6
+- `common/countries/Ust_Orda_Buryat_National_Okrug.txt` lines 1-5
+- `common/countries/Uzbekistan.txt` lines 1-4
+- `common/countries/Vanuatu.txt` lines 1-4
+- `common/countries/Vatican City.txt` lines 1-4
+- `common/countries/Vietnam.txt` lines 1-4
+- `common/countries/Vojvodina.txt` lines 1-4
+- `common/countries/WP_CAP.txt` lines 1-4
+- `common/countries/WP_CUM.txt` lines 1-5
+- `common/countries/WP_IND.txt` lines 1-4
+- `common/countries/WP_MAO.txt` lines 1-4
+- `common/countries/Wales.txt` lines 1-4
+- `common/countries/Wallonia.txt` lines 1-4
+- `common/countries/Waziristan.txt` lines 1-6
+- `common/countries/West Germany.txt` lines 1-7
+- `common/countries/West Papua.txt` lines 1-4
+- `common/countries/Western Sahara.txt` lines 1-6
+- `common/countries/World_Bank.txt` lines 1-7
+- `common/countries/YANSA.txt` lines 1-4
+- `common/countries/Yakut_Autonomous_Soviet_Socialist_Republic.txt` lines 1-5
+- `common/countries/Yamalo_Nenets_National_Okrug.txt` lines 1-5
+- `common/countries/Yazidi State.txt` lines 1-4
+- `common/countries/Yeman.txt` lines 1-6
+- `common/countries/Zambia.txt` lines 1-4
+- `common/countries/Zanzibar.txt` lines 1-4
+- `common/countries/Zapatista.txt` lines 1-4
+- `common/countries/Zimbabwe.txt` lines 1-4
+- `common/countries/catalonia.txt` lines 1-5
+- `common/countries/colors.txt` lines 1-1891
+- `common/countries/cosmetic.txt` lines 1-1437
+- `common/country_leader/00_poli_traits.txt` lines 1-200
+- `common/country_leader/1_z_traits.txt` lines 1-9
+- `common/country_leader/Hungarian Traits.txt` lines 1-112
+- `common/country_leader/INO_Traits.txt` lines 1-15
+- `common/country_leader/KOR_traits.txt` lines 1-266
+- `common/country_leader/Minister_Traits.txt` lines 1-1170
+- `common/country_leader/PRC_traits.txt` lines 1-44
+
+## Phase 1 findings touching these files
+
+(none)

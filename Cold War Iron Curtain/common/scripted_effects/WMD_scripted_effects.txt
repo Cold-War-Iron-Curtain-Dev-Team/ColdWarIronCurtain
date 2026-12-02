@@ -1,33 +1,54 @@
 wmd_stockpile_loc = {
 	#Column 1
 	set_variable = { NukeTotal = num_of_nukes  }
+	if = { limit = { check_variable = { cwic_withheld_nukes > 0 } } add_to_variable = { NukeTotal = cwic_withheld_nukes } }
 	set_variable = { ICBMTotal = num_equipment@icbm_equipment }
 	set_variable = { IRBMTotal = num_equipment@irbm_equipment }
 	set_variable = { SLBMTotal = num_equipment@slbm_equipment }
 	set_variable = { SRBMTotal = num_equipment@srbm_equipment }
-	#Chem
-	set_variable = { MustardGasTotal = num_equipment@chemical_weapons_1 }
-	set_variable = { NapalmTotal = num_equipment@napalm }
-	set_variable = { SarinTotal = num_equipment@sarin }
-	set_variable = { VXTotal = num_equipment@vx }
 }
 
+# missile_selected = 1 when there are warheads and missiles to launch.
 wmd_check_strike_missiles = {
+	wmd_stockpile_loc = yes
 	set_variable = { wmd_missiles_total = ICBMTotal }
 	add_to_variable = { wmd_missiles_total = IRBMTotal }
 	add_to_variable = { wmd_missiles_total = SLBMTotal }
 	add_to_variable = { wmd_missiles_total = SRBMTotal }
-
-	if = {
-		limit = {
-			check_variable = { wmd_missiles_total > 0 }
-			check_variable = { NukeTotal > 0 }
-		}
+	set_variable = { missile_selected = 0 }
+	if = { limit = { wmd_can_launch_missiles = yes }
 		set_variable = { missile_selected = 1 }
 	}
-	else = {
-		set_variable = { missile_selected = 0}
+}
+
+# Rebuild the target list after the tier or enemy selection changed.
+wmd_refresh_strike = {
+	wmd_build_target_list = yes
+	if = { limit = { check_variable = { wmd_target_selected = 1 } }
+		wmd_check_strike_missiles = yes
 	}
+	else = {
+		set_variable = { missile_selected = 0 }
+	}
+}
+
+# Strike tier buttons: select tier wmd_gui_tier (temp var, 1-3), or clear it if it is already selected.
+wmd_toggle_strike_tier = {
+	set_temp_variable = { wmd_selected_tier = 0 }
+	if = { limit = { check_variable = { strike_level_tier1_selected = 1 } } set_temp_variable = { wmd_selected_tier = 1 } }
+	else_if = { limit = { check_variable = { strike_level_tier2_selected = 1 } } set_temp_variable = { wmd_selected_tier = 2 } }
+	else_if = { limit = { check_variable = { strike_level_tier3_selected = 1 } } set_temp_variable = { wmd_selected_tier = 3 } }
+	set_variable = { strike_level_tier1_selected = 0 }
+	set_variable = { strike_level_tier2_selected = 0 }
+	set_variable = { strike_level_tier3_selected = 0 }
+	set_variable = { wmd_target_selected = 0 }
+	if = { limit = { NOT = { check_variable = { wmd_selected_tier = wmd_gui_tier } } }
+		set_variable = { wmd_target_selected = 1 }
+		if = { limit = { check_variable = { wmd_gui_tier = 1 } } set_variable = { strike_level_tier1_selected = 1 } }
+		else_if = { limit = { check_variable = { wmd_gui_tier = 2 } } set_variable = { strike_level_tier2_selected = 1 } }
+		else = { set_variable = { strike_level_tier3_selected = 1 } }
+	}
+	wmd_refresh_strike = yes
 }
 
 wmd_reset = {
@@ -40,38 +61,30 @@ wmd_reset = {
 	set_variable = { warhead_cost = 0 }
 	set_variable = { missile_cost = 0 }
 	
-	#set_variable = { WMD_num_target_states = 0 } #WMD_target_states_array^num
 	set_variable = { wmd_target_selected = 0 }
 	set_variable = { right_key_turned = 0 }
 	set_variable = { left_key_turned = 0 }
 	set_variable = { wmd_ready_status = 0 }
 	set_variable = { wmd_authorize = 0 }
 	set_variable = { wmd_discard_confirmation = 0 }
-	set_variable = { activation_code = 0 }
 	set_variable = { missile_selected = 0 }
-	wmd_deselect_all_enemies = yes
+	clear_array = wmd_selected_enemies
 	clear_array = WMD_target_states_array
-	set_variable = { wmd_num_targets_selected = 0 }
 	clear_array = nuclear_power_custom_array
 	every_country = {
-		limit = { check_variable = { num_of_nukes > 0 } }
+		limit = { cwic_has_nuclear_arsenal = yes }
 		add_to_array = { ROOT.nuclear_power_custom_array = THIS.id }
 	}
 	wmd_stockpile_loc = yes
 	add_to_variable = { refresh_wmd_menu = 1 }
 }
 
+# Target selection lives on the launcher: ROOT.wmd_selected_enemies holds country ids.
 wmd_select_all_enemies = {
+	clear_array = wmd_selected_enemies
 	for_each_scope_loop = {
 		array = enemies
-		set_variable = { THIS.checkmark = 1 }
-	}
-}
-
-wmd_deselect_all_enemies = {
-	for_each_scope_loop = {
-		array = enemies
-		set_variable = { THIS.checkmark = 0 }
+		add_to_array = { ROOT.wmd_selected_enemies = THIS.id }
 	}
 }
 
@@ -115,17 +128,29 @@ wmd_pay_missile_cost = {
 	}
 }
 
+# Entry point for every scripted strike (WMD tab, AI nuclear_war decision,
+# Cuban Missile Crisis events). Respects the CWIC_nuclear_weapons game rule.
 wmd_nuke_launch = {
+	if = {
+		limit = { cwic_nuclear_use_allowed = yes }
+		wmd_nuke_launch_execute = yes
+	}
+	else = {
+		custom_effect_tooltip = cwic_nuclear_launch_blocked_TT
+		wmd_reset = yes
+	}
+}
+
+wmd_nuke_launch_execute = {
 	# Pay before strike events or wmd_reset can clear missile_cost.
 	wmd_pay_missile_cost = yes
 
 	# set News Events target country
 	clr_country_flag = found
 	for_each_scope_loop = {
-		array = enemies
+		array = wmd_selected_enemies
 		if = {
 			limit = {
-				check_variable = { THIS.checkmark = 1 }
 				ROOT = { NOT = { has_country_flag = found } }
 			}
 			set_variable = { ROOT.wmd_target_country = THIS.id } # pick a country in enemies array
@@ -171,11 +196,9 @@ wmd_nuke_launch = {
 		index = i
 		set_variable = { wmd_nuke_target_state = WMD_target_states_array^i.id }
 		if = { limit = { check_variable = { i = 0 } }
-			#log = "  calling wmd_nuke.1"
 			country_event = wmd_nuke.1
 		}
 		else = {
-			#log = "  calling wmd_nuke.1 with 1 hour delay"
 			country_event = { id = wmd_nuke.1 hours = i }
 		}
 	}
@@ -185,122 +208,62 @@ wmd_nuke_launch = {
 
 wmd_damage_loop_effect = {
 	##### CIVIL DEVASTATION#####
-	#log = "  start loop on state: [?PREV.FROM.GetName]"
 	if = { limit = { ROOT = { has_tech = atomic_weapons_armament_I } }
 		PREV.FROM = {
-			#log = "    reduce state development (state: [?THIS.GetName])"
-			if = { limit = { has_state_category = pop1dev1 } set_state_category = pop1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop1dev2 } set_state_category = pop1dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop1dev3 } set_state_category = pop1dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop1dev4 } set_state_category = pop1dev3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop2dev1 } set_state_category = pop2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop2dev2 } set_state_category = pop2dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop2dev3 } set_state_category = pop2dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop2dev4 } set_state_category = pop2dev3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop3dev1 } set_state_category = pop3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop3dev2 } set_state_category = pop3dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop3dev3 } set_state_category = pop3dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop3dev4 } set_state_category = pop3dev3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop4dev1 } set_state_category = pop4  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop4dev2 } set_state_category = pop4dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop4dev3 } set_state_category = pop4dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop4dev4 } set_state_category = pop4dev3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop5dev1 } set_state_category = pop5  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop5dev2 } set_state_category = pop5dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop5dev3 } set_state_category = pop5dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop5dev4 } set_state_category = pop5dev3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop7dev1 } set_state_category = pop7  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop7dev2 } set_state_category = pop7dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop7dev3 } set_state_category = pop7dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop7dev4 } set_state_category = pop7dev3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop10dev1 } set_state_category = pop10  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop10dev2 } set_state_category = pop10dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop10dev3 } set_state_category = pop10dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop10dev4 } set_state_category = pop10dev3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop15dev1 } set_state_category = pop15  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop15dev2 } set_state_category = pop15dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop15dev3 } set_state_category = pop15dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop15dev4 } set_state_category = pop15dev3  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop20dev1 } set_state_category = pop20  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop20dev2 } set_state_category = pop20dev1  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop20dev3 } set_state_category = pop20dev2  cwic_cache_state_category = yes }
-			if = { limit = { has_state_category = pop20dev4 } set_state_category = pop20dev3  cwic_cache_state_category = yes }
+			cwic_development_level_down = yes
 		}
 	}
 
 	#####ARMAMENT/DELIVERY POPULATION AND RADS#####
-	# Apply Rads to state based on atomic_weapons_armament tech lvl
-	# and set manpower reduction factor based on atomic_weapons_armament tech lvl
+	# Strength = armament tier only: rads and manpower loss (x1 / x2 / x4)
 	set_temp_variable = { tempManpowerReductionFactor = 0 }
 	if = { limit = { ROOT = { has_tech = atomic_weapons_armament_0 NOT = { has_tech = atomic_weapons_armament_I } } }
-		#log = "    reduce manpower factor for atomic_weapons_armament_0 = 1 / add 36 rads to state"
 		add_to_temp_variable = { tempManpowerReductionFactor = 1 }
 		add_to_variable = { var = PREV.FROM.radiation value = 36 }
 	}
 	else_if = { limit = { ROOT = { has_tech = atomic_weapons_armament_I NOT = { has_tech = atomic_weapons_armament_II } } }
-		#log = "    reduce manpower factor for atomic_weapons_armament_I / add 48 rads to state (36 to neighbor states)"
 		add_to_temp_variable = { tempManpowerReductionFactor = 2 }
 		add_to_variable = { var = PREV.FROM.radiation value = 48 }
 		PREV.FROM = { every_neighbor_state = { add_to_variable = { var = radiation value = 36 } } }
 	}
 	else_if = { limit = { ROOT = { has_tech = atomic_weapons_armament_II } }
-		#log = "    reduce manpower factor for atomic_weapons_armament_II = 6 / add 80 rads to state (64 to neighbor states)"
-		add_to_temp_variable = { tempManpowerReductionFactor = 6 }
+		add_to_temp_variable = { tempManpowerReductionFactor = 4 }
 		add_to_variable = { var = PREV.FROM.radiation value = 80 }
 		PREV.FROM = { every_neighbor_state = { add_to_variable = { var = radiation value = 64 } } }
 	}
-	####
-	# add to manpower reduction factor based on atomic_weapons_delivery tech lvl
-	if = { limit = { ROOT = { has_tech = atomic_weapons_delivery_I NOT = { has_tech = atomic_weapons_delivery_III } } }
-		#log = "    reduce manpower factor for atomic_weapons_delivery_I = 1"
-		add_to_temp_variable = { tempManpowerReductionFactor = 1 }
-	}
-	else_if = { limit = { ROOT = { has_tech = atomic_weapons_delivery_III NOT = { has_tech = atomic_weapons_delivery_V } } }
-		#log = "    reduce manpower factor for atomic_weapons_delivery_III = 2"
-		add_to_temp_variable = { tempManpowerReductionFactor = 2 }
-	}
-	else_if = { limit = { ROOT = { has_tech = atomic_weapons_delivery_V } }
-		#log = "    reduce manpower factor for atomic_weapons_delivery_V = 6"
-		add_to_temp_variable = { tempManpowerReductionFactor = 6 }
-	}
+	# Delivery techs do not change damage: they only change warhead cost
+	# (WMD_targeting) and interception chance (wmd_nuke.1).
 	multiply_temp_variable = { tempManpowerReductionFactor = -1 }
-	#log = "    total manpower factor from techs = [?tempManpowerReductionFactor]"
 	
 	# Reduce manpower on state based on state pop and reduction factor from atomic_weapons_armament
 	if = { limit = { PREV.FROM = { state_population_k > 50 state_population_k < 101 } }
 		set_temp_variable = { tempManpowerReduction = 1000 }
 		multiply_temp_variable = { tempManpowerReduction = tempManpowerReductionFactor }
-		#log = "    state pop size 1 ([?PREV.FROM.state_population_k]k): lose [?tempManpowerReduction] pop"
 		PREV.FROM = { add_manpower = tempManpowerReduction }
 	}
 	else_if = { limit = { PREV.FROM = { state_population_k > 100 state_population_k < 1001 } }
 		set_temp_variable = { tempManpowerReduction = 10000 }
 		multiply_temp_variable = { tempManpowerReduction = tempManpowerReductionFactor }
-		#log = "    state pop size 2 ([?PREV.FROM.state_population_k]k): lose [?tempManpowerReduction] pop"
 		PREV.FROM = { add_manpower = tempManpowerReduction }
 	}
 	else_if = { limit = { PREV.FROM = { state_population_k > 1000 state_population_k < 2001 } }
 		set_temp_variable = { tempManpowerReduction = 25000 }
 		multiply_temp_variable = { tempManpowerReduction = tempManpowerReductionFactor }
-		#log = "    state pop size 3 ([?PREV.FROM.state_population_k]k): lose [?tempManpowerReduction] pop"
 		PREV.FROM = { add_manpower = tempManpowerReduction }
 	}
 	else_if = { limit = { PREV.FROM = { state_population_k > 2000 state_population_k < 5001 } }
 		set_temp_variable = { tempManpowerReduction = 50000 }
 		multiply_temp_variable = { tempManpowerReduction = tempManpowerReductionFactor }
-		#log = "    state pop size 4 ([?PREV.FROM.state_population_k]k): lose [?tempManpowerReduction] pop"
 		PREV.FROM = { add_manpower = tempManpowerReduction }
 	}
 	else_if = { limit = { PREV.FROM = { state_population_k > 5000 state_population_k < 10001 } }
 		set_temp_variable = { tempManpowerReduction = 100000 }
 		multiply_temp_variable = { tempManpowerReduction = tempManpowerReductionFactor }
-		#log = "    state pop size 5 ([?PREV.FROM.state_population_k]k): lose [?tempManpowerReduction] pop"
 		PREV.FROM = { add_manpower = tempManpowerReduction }
 	}
 	else_if = { limit = { PREV.FROM = { state_population_k > 10000 } }
 		set_temp_variable = { tempManpowerReduction = 150000 }
 		multiply_temp_variable = { tempManpowerReduction = tempManpowerReductionFactor }
-		#log = "    state pop size 6 ([?PREV.FROM.state_population_k]k): lose [?tempManpowerReduction] pop"
 		PREV.FROM = { add_manpower = tempManpowerReduction }
 	}
 
@@ -310,25 +273,15 @@ wmd_damage_loop_effect = {
 	set_temp_variable = { infrastructure_destroy = 0 }
 	set_temp_variable = { facilities_destroy = 0 }
 	#### Unfortunatelly, can't do damage with a variable (damned pdx), even meta_effect doesn't seem to do anything
-	# set_temp_variable = { basic_damage = 0 }
-	# set_temp_variable = { advanced_damage = 0 }
-	# set_temp_variable = { infrastructure_damage = 0 }
-	# set_temp_variable = { facilities_damage = 0 }
 	if = {
 		limit = {
 			ROOT = { has_tech = atomic_weapons_armament_0 }
 			NOT = { ROOT = { has_tech = atomic_weapons_armament_I } }
-			#NOT = { PREV.FROM = { nuclear_bunker > 0 } }
 		}
-		#log = "    building damage: atomic_weapons_armament_0 (state: [?PREV.FROM.GetName])"
 		set_temp_variable = { basic_destroy = 1 }
 		set_temp_variable = { advanced_destroy = 1 }
 		set_temp_variable = { infrastructure_destroy = 1 }
 		set_temp_variable = { facilities_destroy = 2 }
-		# set_temp_variable = { basic_damage = 6 }
-		# set_temp_variable = { advanced_damage = 2 }
-		# set_temp_variable = { infrastructure_damage = 2 }
-		# set_temp_variable = { facilities_damage = 4 }
 		PREV.FROM = {
 			damage_building = { type = arms_factory damage = 6 }
 			damage_building = { type = industrial_complex damage = 6 }
@@ -349,26 +302,17 @@ wmd_damage_loop_effect = {
 			damage_building = { type = air_base damage = 4 }
 			damage_building = { type = anti_air_building damage = 4 }
 			damage_building = { type = radar_station damage = 4 }
-			# damage_building = { type = naval_base damage = 4 province = { all_provinces = yes } } }
-			# damage_building = { type = bunker damage = 4 province = { all_provinces = yes } } }
-			# damage_building = { type = coastal_bunker damage = 4 province = { all_provinces = yes } } }
 		}
 	}
 	else_if = {
 		limit = {
 			ROOT = { has_tech = atomic_weapons_armament_I }
 			NOT = { ROOT = { has_tech = atomic_weapons_armament_II } }
-			#NOT = { PREV.FROM = { nuclear_bunker > 0 } }
 		}
-		#log = "    building damage: atomic_weapons_armament_I (state: [?PREV.FROM.GetName])"
 		set_temp_variable = { basic_destroy = 2 }
 		set_temp_variable = { advanced_destroy = 1 }
 		set_temp_variable = { infrastructure_destroy = 2 }
 		set_temp_variable = { facilities_destroy = 4 }
-		# set_temp_variable = { basic_damage = 12 }
-		# set_temp_variable = { advanced_damage = 3 }
-		# set_temp_variable = { infrastructure_damage = 4 }
-		# set_temp_variable = { facilities_damage = 8 }
 		PREV.FROM = {
 			damage_building = { type = arms_factory damage = 12 }
 			damage_building = { type = industrial_complex damage = 12 }
@@ -389,25 +333,16 @@ wmd_damage_loop_effect = {
 			damage_building = { type = air_base damage = 8 }
 			damage_building = { type = anti_air_building damage = 8 }
 			damage_building = { type = radar_station damage = 8 }
-			# damage_building = { type = naval_base damage = 8 province = { all_provinces = yes } } }
-			# damage_building = { type = bunker damage = 8 province = { all_provinces = yes } } }
-			# damage_building = { type = coastal_bunker damage = 8 province = { all_provinces = yes } } }
 		}
 	}
 	else_if = {
 		limit = {
 			ROOT = { has_tech = atomic_weapons_armament_II }
-			#NOT = { PREV.FROM = { nuclear_bunker > 0 } }
 		}
-		#log = "    building damage: atomic_weapons_armament_II (state: [?PREV.FROM.GetName])"
 		set_temp_variable = { basic_destroy = 3 }
 		set_temp_variable = { advanced_destroy = 2 }
 		set_temp_variable = { infrastructure_destroy = 3 }
 		set_temp_variable = { facilities_destroy = 6 }
-		# set_temp_variable = { basic_damage = 18 }
-		# set_temp_variable = { advanced_damage = 4 }
-		# set_temp_variable = { infrastructure_damage = 6 }
-		# set_temp_variable = { facilities_damage = 12 }
 		PREV.FROM = {
 			damage_building = { type = arms_factory damage = 18 }
 			damage_building = { type = industrial_complex damage = 18 }
@@ -428,94 +363,30 @@ wmd_damage_loop_effect = {
 			damage_building = { type = air_base damage = 12 }
 			damage_building = { type = anti_air_building damage = 12 }
 			damage_building = { type = radar_station damage = 12 }
-			# damage_building = { type = naval_base damage = 12 province = { all_provinces = yes } } }
-			# damage_building = { type = bunker damage = 12 province = { all_provinces = yes } } }
-			# damage_building = { type = coastal_bunker damage = 12 province = { all_provinces = yes } } }
 		}
 	}
 	PREV.FROM = {
-		#log = "      destroying [?basic_destroy] arms_factory in state [PREV.FROM.GetName]"
 		remove_building = { type = arms_factory level = basic_destroy }
-		#log = "      destroying [?basic_destroy] industrial_complex in state [PREV.FROM.GetName]"
 		remove_building = { type = industrial_complex level = basic_destroy }
-		#log = "      destroying [?basic_destroy] dockyard in state [PREV.FROM.GetName]"
 		remove_building = { type = dockyard level = basic_destroy }
-		#log = "      destroying [?basic_destroy] office_park in state [PREV.FROM.GetName]"
 		remove_building = { type = office_park level = basic_destroy }
-		#log = "      destroying [?advanced_destroy] agri_industrial_complex in state [PREV.FROM.GetName]"
 		remove_building = { type = agri_industrial_complex level = advanced_destroy }
-		#log = "      destroying [?advanced_destroy] fossil_fuel_powerplant in state [PREV.FROM.GetName]"
 		remove_building = { type = fossil_fuel_powerplant level = advanced_destroy }
-		#log = "      destroying [?advanced_destroy] renewable_powerplant in state [PREV.FROM.GetName]"
 		remove_building = { type = renewable_powerplant level = advanced_destroy }
-		#log = "      destroying [?advanced_destroy] nuclear_powerplant in state [PREV.FROM.GetName]"
 		remove_building = { type = nuclear_powerplant level = advanced_destroy }
-		#log = "      destroying [?advanced_destroy] synthetic_refinery in state [PREV.FROM.GetName]"
 		remove_building = { type = synthetic_refinery level = advanced_destroy }
-		#log = "      destroying [?advanced_destroy] steel_factory in state [PREV.FROM.GetName]"
 		remove_building = { type = steel_factory level = advanced_destroy }
-		#log = "      destroying [?advanced_destroy] tungsten_factory in state [PREV.FROM.GetName]"
 		remove_building = { type = tungsten_factory level = advanced_destroy }
-		#log = "      destroying [?advanced_destroy] fuel_silo in state [PREV.FROM.GetName]"
 		remove_building = { type = fuel_silo level = advanced_destroy }
-		#log = "      destroying [?advanced_destroy] nuclear_reactor in state [PREV.FROM.GetName]"
 		remove_building = { type = nuclear_reactor level = advanced_destroy }
-		#log = "      destroying [?infrastructure_destroy] infrastructure in state [PREV.FROM.GetName]"
 		remove_building = { type = infrastructure level = infrastructure_destroy }
-		#log = "      destroying [?infrastructure_destroy] state_infrastructure in state [PREV.FROM.GetName]"
 		remove_building = { type = state_infrastructure level = infrastructure_destroy }
-		#log = "      destroying [?infrastructure_destroy] water_infrastructure in state [PREV.FROM.GetName]"
 		remove_building = { type = water_infrastructure level = infrastructure_destroy }
-		#log = "      destroying [?facilities_destroy] air_base in state [PREV.FROM.GetName]"
 		remove_building = { type = air_base level = facilities_destroy }
-		#log = "      destroying [?facilities_destroy] anti_air_building in state [PREV.FROM.GetName]"
 		remove_building = { type = anti_air_building level = facilities_destroy }
-		#log = "      destroying [?facilities_destroy] radar_station in state [PREV.FROM.GetName]"
 		remove_building = { type = radar_station level = facilities_destroy }
-		# log = "      destroying [?facilities_destroy] naval_base in state [PREV.FROM.GetName] (all provinces)"
-		# remove_building = { type = naval_base level = facilities_destroy province = { all_provinces = yes } }
-		# log = "      destroying [?facilities_destroy] bunker in state [PREV.FROM.GetName] (all provinces)"
-		# remove_building = { type = bunker level = facilities_destroy province = { all_provinces = yes } }
-		# log = "      destroying [?facilities_destroy] coastal_bunker in state [PREV.FROM.GetName] (all provinces)"
-		# remove_building = { type = coastal_bunker level = facilities_destroy province = { all_provinces = yes } }
 
-		#### Unfortunatelly, can't do damage with a variable (damned pdx)
-		# meta_effect = {
-		# 	text = { damage_building = { type = arms_factory damage = [DAMAGE_BASIC] } }
-		# 	text = { damage_building = { type = industrial_complex damage = [DAMAGE_BASIC] } }
-		# 	text = { damage_building = { type = dockyard damage = [DAMAGE_BASIC] } }
-		# 	text = { damage_building = { type = office_park damage = [DAMAGE_BASIC] } }
-		# 	DAMAGE_BASIC = "[?basic_damage]"
-		# }
-		# meta_effect = {
-		# 	text = { damage_building = { type = agri_industrial_complex damage = [DAMAGE_ADV] } }
-		# 	text = { damage_building = { type = fossil_fuel_powerplant damage = [DAMAGE_ADV] } }
-		# 	text = { damage_building = { type = renewable_powerplant damage = [DAMAGE_ADV] } }
-		# 	text = { damage_building = { type = nuclear_powerplant damage = [DAMAGE_ADV] } }
-		# 	text = { damage_building = { type = synthetic_refinery damage = [DAMAGE_ADV] } }
-		# 	text = { damage_building = { type = steel_factory damage = [DAMAGE_ADV] } }
-		# 	text = { damage_building = { type = tungsten_factory damage = [DAMAGE_ADV] } }
-		# 	text = { damage_building = { type = fuel_silo damage = [DAMAGE_ADV] } }
-		# 	text = { damage_building = { type = nuclear_reactor damage = [DAMAGE_ADV] } }
-		# 	DAMAGE_ADV = "[?advanced_damage]"
-		# }
-		# meta_effect = {
-		# 	text = { damage_building = { type = infrastructure damage = [DAMAGE_INFRA] } }
-		# 	text = { damage_building = { type = state_infrastructure damage = [DAMAGE_INFRA] } }
-		# 	text = { damage_building = { type = water_infrastructure damage = [DAMAGE_INFRA] } }
-		# 	DAMAGE_INFRA = "[?infrastructure_damage]"
-		# }
-		# meta_effect = {
-		# 	text = { damage_building = { type = air_base damage = [DAMAGE_FACILITIES] } }
-		# 	text = { damage_building = { type = anti_air_building damage = [DAMAGE_FACILITIES] } }
-		# 	text = { damage_building = { type = radar_station damage = [DAMAGE_FACILITIES] } }
-		# 	# text = { damage_building = { type = naval_base damage = [DAMAGE_FACILITIES] province = { all_provinces = yes } } }
-		# 	# text = { damage_building = { type = bunker damage = [DAMAGE_FACILITIES] province = { all_provinces = yes } } }
-		# 	# text = { damage_building = { type = coastal_bunker damage = [DAMAGE_FACILITIES] province = { all_provinces = yes } } }
-		# 	DAMAGE_FACILITIES = "[?facilities_damage]"
-		# }
 	}
-	#log = "  end loop on state: [?PREV.FROM.GetName]"
 }
 
 nuke_launch_plane = {
@@ -528,8 +399,126 @@ nuke_launch_plane = {
 		samson_option_super_event = yes
 		set_country_flag = samson_option_executed
 	}
-	#set_variable = { wmd_temp_news_tier = 1 }
 	set_variable = { wmd_strike_ongoing = 1 }
+	var:ROOT.target_state = { owner = { save_event_target_as = cwic_wmd_news_target } }
 	country_event = wmd_nuke.5
 	wmd_reset = yes
+}
+
+# Strike every enemy at once (AI first strike and retaliation).
+# In:  temp var wmd_full_strike = 1 for a tier 3 strike, 0 for capitals only.
+#      A full strike the stockpile cannot pay for falls back to capitals.
+# Out: temp var wmd_launched = 1 if a strike went out.
+wmd_strike_all_enemies = {
+	set_temp_variable = { wmd_launched = 0 }
+	if = { limit = { check_variable = { wmd_strike_ongoing < 1 } }
+		wmd_reset = yes
+		wmd_select_all_enemies = yes
+		wmd_check_strike_missiles = yes
+		if = { limit = { check_variable = { wmd_full_strike = 1 } }
+			set_variable = { strike_level_tier3_selected = 1 }
+			wmd_build_target_list = yes
+			if = { limit = { NOT = { wmd_strike_affordable = yes } }
+				set_variable = { strike_level_tier3_selected = 0 }
+			}
+		}
+		if = { limit = { check_variable = { strike_level_tier3_selected = 0 } }
+			wmd_build_target_list = yes
+		}
+		if = { limit = { wmd_strike_affordable = yes }
+			set_temp_variable = { wmd_launched = 1 }
+			wmd_nuke_launch = yes
+		}
+		else = {
+			wmd_reset = yes
+		}
+	}
+}
+
+# on_nuke_drop, country scope = side that was hit, ROOT = launcher.
+# A nuclear power at war with the launcher gets a retaliation prompt the next
+# day (WMD.8 checks reach). Retaliation strikes do not provoke retaliation, so
+# a first strike leads to exactly one exchange.
+wmd_queue_retaliation = {
+	if = {
+		limit = {
+			has_war_with = ROOT
+			cwic_nuclear_use_allowed = yes # CWIC_nuclear_weapons game rule
+			wmd_can_launch_missiles = yes
+			NOT = { has_country_flag = wmd_retaliation_pending }
+			ROOT = {
+				NOT = { has_country_flag = wmd_retaliating }
+				NOT = { check_variable = { wmd_strike_cuban_crisis = 1 } }
+			}
+		}
+		set_country_flag = { flag = wmd_retaliation_pending days = 2 value = 1 }
+		country_event = { id = WMD.8 days = 1 }
+	}
+}
+
+# Retaliation event option: strike every enemy and go to DEFCON 1.
+wmd_launch_retaliation = {
+	set_country_flag = { flag = wmd_retaliating days = 30 value = 1 }
+	set_temp_variable = { wmd_full_strike = 1 }
+	wmd_strike_all_enemies = yes
+	if = { limit = { check_variable = { wmd_launched = 1 } }
+		if = { limit = { NOT = { has_idea = defcon_system_1 } }
+			remove_ideas = { defcon_system_2 defcon_system_3 defcon_system_4 defcon_system_5 }
+			add_ideas = defcon_system_1
+		}
+		if = { limit = { tag = SOV } every_country = { news_event = WMD.6 } }
+		else_if = { limit = { tag = USA } every_country = { news_event = WMD.7 } }
+	}
+	else = {
+		clr_country_flag = wmd_retaliating
+	}
+}
+
+# Launch key clicks: each key cycles 0 -> 1 -> 2 -> 0. Each turn adds 0.125
+# to wmd_ready_status; resetting the key removes it again.
+wmd_turn_left_key = {
+	set_temp_variable = { wmd_key = left_key_turned }
+	wmd_turn_key = yes
+	set_variable = { left_key_turned = wmd_key }
+}
+
+wmd_turn_right_key = {
+	set_temp_variable = { wmd_key = right_key_turned }
+	wmd_turn_key = yes
+	set_variable = { right_key_turned = wmd_key }
+}
+
+wmd_turn_key = {
+	if = { limit = { check_variable = { wmd_key < 2 } }
+		add_to_temp_variable = { wmd_key = 1 }
+		add_to_variable = { wmd_ready_status = 0.125 }
+	}
+	else = {
+		set_temp_variable = { wmd_key = 0 }
+		subtract_from_variable = { wmd_ready_status = 0.25 }
+	}
+	add_to_variable = { refresh_wmd_menu = 1 }
+}
+
+# Cosmetic launch code shown in the WMD tab: six random four-digit groups.
+wmd_generate_auth_code = {
+	wmd_random_code_group = yes
+	set_variable = { wmd_auth_code_1 = wmd_code_group }
+	wmd_random_code_group = yes
+	set_variable = { wmd_auth_code_2 = wmd_code_group }
+	wmd_random_code_group = yes
+	set_variable = { wmd_auth_code_3 = wmd_code_group }
+	wmd_random_code_group = yes
+	set_variable = { wmd_auth_code_4 = wmd_code_group }
+	wmd_random_code_group = yes
+	set_variable = { wmd_auth_code_5 = wmd_code_group }
+	wmd_random_code_group = yes
+	set_variable = { wmd_auth_code_6 = wmd_code_group }
+}
+
+wmd_random_code_group = {
+	set_temp_variable = { wmd_code_group = random }
+	multiply_temp_variable = { wmd_code_group = 8999 }
+	add_to_temp_variable = { wmd_code_group = 1000 }
+	round_temp_variable = wmd_code_group
 }

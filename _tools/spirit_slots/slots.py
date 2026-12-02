@@ -54,6 +54,7 @@ Union_of_Laborer Joint_Planning_Commission Joint_Planning_Commission_Empowered
 SOV_goal_eastern_europe_secured SOV_goal_avoid_direct_conflict SOV_goal_eastern_communism SOV_goal_western_europe_divided SOV_goal_communist_unity
 SOV_Chairman_Malenkov SOV_Gosplan_Bulganin SOV_Deputy_Chairman_Shepilov SOV_Shelepin_KGB SOV_Kruglov_MVD
 SOV_Anti_Revisionism_Theory
+recently_reshuffled_council_of_ministers
 """.split()
 # Equipment-cost spirits replaced by research bonuses: idea -> (category, name)
 TECH = {

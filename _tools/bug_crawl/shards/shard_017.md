@@ -1,0 +1,72 @@
+# shard_017
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/scripted_effects/IC_scripted_effects.txt` lines 1-19921
+
+## Phase 1 findings touching these files
+
+- [country flags checked but never set] `Babies_of_Biafra_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2590`
+- [country flags checked but never set] `Compagnie_Internationale_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2578`
+- [country flags checked but never set] `Control_Risks_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2602`
+- [country flags checked but never set] `Decree_No_744` checked at `common/scripted_effects/IC_scripted_effects.txt:851`, `common/scripted_effects/IC_scripted_effects.txt:869`
+- [country flags checked but never set] `EshkolLeadsMapai` checked at `common/scripted_effects/IC_scripted_effects.txt:7325`
+- [country flags checked but never set] `GXC_Revolt` checked at `common/scripted_effects/IC_scripted_effects.txt:15744`
+- [country flags checked but never set] `GoldaLeadsMapai` checked at `common/scripted_effects/IC_scripted_effects.txt:7362`
+- [country flags checked but never set] `IRAN_REV_59` checked at `common/scripted_effects/IC_scripted_effects.txt:13178`
+- [country flags checked but never set] `Jesa_Air_West_Africa_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2708`
+- [country flags checked but never set] `LavonLeadsMapai` checked at `common/scripted_effects/IC_scripted_effects.txt:7285`
+- [country flags checked but never set] `Les_Affreux_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2626`
+- [country flags checked but never set] `SAF_Verwoerd_Portrait_60s` checked at `common/scripted_effects/IC_scripted_effects.txt:19267`
+- [country flags checked but never set] `SWE_Gustav_VI` checked at `common/scripted_effects/IC_scripted_effects.txt:14472`
+- [country flags checked but never set] `SharettLeadsMapai` checked at `common/scripted_effects/IC_scripted_effects.txt:7409`
+- [country flags checked but never set] `Vinnell_Corporation_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2638`
+- [country flags checked but never set] `WatchGuard_International_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2614`
+- [country flags checked but never set] `XSM_Revolt` checked at `common/scripted_effects/IC_scripted_effects.txt:15515`
+- [country flags checked but never set] `YUN_Revolt` checked at `common/scripted_effects/IC_scripted_effects.txt:15890`
+- [country flags checked but never set] `colonial_nigeria_rebellions` checked at `common/scripted_effects/IC_scripted_effects.txt:13354`
+- [country flags checked but never set] `congressional_vote_ongoing` checked at `common/scripted_effects/IC_scripted_effects.txt:10089`, `common/scripted_effects/IC_scripted_effects.txt:10098`, `common/scripted_effects/IC_scripted_effects.txt:10107` (+1 more)
+- [country flags checked but never set] `five_Commando_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2674`
+- [country flags checked but never set] `four_Commando_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2686`
+- [country flags checked but never set] `hired_generic_mercs` checked at `common/scripted_effects/IC_scripted_effects.txt:2718`
+- [country flags checked but never set] `moving_toward_workers_self_management` checked at `common/scripted_effects/IC_scripted_effects.txt:400`, `common/scripted_localisation/IC_politics.txt:1386`
+- [country flags checked but never set] `paladin_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2697`, `common/scripted_effects/IC_scripted_effects.txt:6007`
+- [country flags checked but never set] `premier_khrushchev` checked at `common/scripted_effects/IC_scripted_effects.txt:5554`
+- [country flags checked but never set] `six_Commando_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2662`
+- [country flags checked but never set] `ten_Commando_sponsor` checked at `common/scripted_effects/IC_scripted_effects.txt:2650`
+- [country flags checked but never set] `wintergames02` checked at `common/scripted_effects/IC_scripted_effects.txt:1740`
+- [country flags set but never checked] `EshkolLeadsMapai6` set at `common/scripted_effects/IC_scripted_effects.txt:7296`
+- [country flags set but never checked] `GXC_revolt` set at `common/scripted_effects/IC_scripted_effects.txt:15750`
+- [country flags set but never checked] `GoldaLeadsMapai6` set at `common/scripted_effects/IC_scripted_effects.txt:7336`
+- [country flags set but never checked] `IRAN_REV_51` set at `common/scripted_effects/IC_scripted_effects.txt:13181`
+- [country flags set but never checked] `ITA_Emmanuel_00s` set at `common/scripted_effects/IC_scripted_effects.txt:18795`, `history/countries/ITA - Italy.txt:691`
+- [country flags set but never checked] `ITA_Umberto_80s` set at `common/scripted_effects/IC_scripted_effects.txt:18750`
+- [country flags set but never checked] `LavonLeadsMapai5` set at `common/scripted_effects/IC_scripted_effects.txt:7264`
+- [country flags set but never checked] `SAF__Portrait_60s` set at `common/scripted_effects/IC_scripted_effects.txt:19270`
+- [country flags set but never checked] `SharettLeadsMapai7` set at `common/scripted_effects/IC_scripted_effects.txt:7372`
+- [country flags set but never checked] `XSM_revolt` set at `common/scripted_effects/IC_scripted_effects.txt:15523`
+- [country flags set but never checked] `YUN_revolt` set at `common/scripted_effects/IC_scripted_effects.txt:15909`
+- [country flags set but never checked] `grounation_day` set at `common/scripted_effects/IC_scripted_effects.txt:13535`
+- [country flags set but never checked] `marx_year1` set at `common/scripted_effects/IC_scripted_effects.txt:10170`
+- [country flags set but never checked] `marx_year2` set at `common/scripted_effects/IC_scripted_effects.txt:10183`
+- [country flags set but never checked] `marx_year3` set at `common/scripted_effects/IC_scripted_effects.txt:10192`
+- [global flags checked but never set] `ENG_Charles_III_80s` checked at `common/scripted_effects/IC_scripted_effects.txt:18430`, `common/scripted_localisation/CWIC_Hog_Scripted_loc.txt:356`, `common/scripted_localisation/CWIC_Hog_Scripted_loc.txt:971`
+- [global flags checked but never set] `Kashgar_Pass_VPs_Reset` checked at `common/scripted_effects/IC_scripted_effects.txt:3004`
+- [global flags checked but never set] `hired_10_Commando` checked at `common/scripted_effects/IC_scripted_effects.txt:2651`
+- [global flags checked but never set] `hired_4_Commando` checked at `common/scripted_effects/IC_scripted_effects.txt:2687`
+- [global flags checked but never set] `hired_5_Commando` checked at `common/scripted_effects/IC_scripted_effects.txt:2675`
+- [global flags checked but never set] `hired_6_Commando` checked at `common/scripted_effects/IC_scripted_effects.txt:2663`
+- [global flags checked but never set] `hired_Babies_of_Biafra` checked at `common/scripted_effects/IC_scripted_effects.txt:2591`
+- [global flags checked but never set] `hired_Compagnie_Internationale` checked at `common/scripted_effects/IC_scripted_effects.txt:2579`
+- [global flags checked but never set] `hired_Control_Risks` checked at `common/scripted_effects/IC_scripted_effects.txt:2603`
+- [global flags checked but never set] `hired_Jesa_Air_West_Africa` checked at `common/scripted_effects/IC_scripted_effects.txt:2709`
+- [global flags checked but never set] `hired_Les_Affreux` checked at `common/scripted_effects/IC_scripted_effects.txt:2627`
+- [global flags checked but never set] `hired_Vinnell_Corporation` checked at `common/scripted_effects/IC_scripted_effects.txt:2639`
+- [global flags checked but never set] `hired_WatchGuard_International` checked at `common/scripted_effects/IC_scripted_effects.txt:2615`
+- [global flags checked but never set] `hired_paladin` checked at `common/scripted_effects/IC_scripted_effects.txt:2698`, `common/scripted_effects/IC_scripted_effects.txt:6008`
+- [global flags checked but never set] `joh_for_pm` checked at `common/scripted_effects/IC_scripted_effects.txt:17577`, `events/AustraliaSkeleton.txt:2379`, `events/AustraliaSkeleton.txt:2494` (+1 more) — set as country flag instead
+- [global flags checked but never set] `krim_won` checked at `common/scripted_effects/CWIC_focus_tree_transitions.txt:209`, `common/scripted_effects/IC_scripted_effects.txt:14665`
+- [global flags checked but never set] `no_joh` checked at `common/scripted_effects/IC_scripted_effects.txt:17568`, `events/AustraliaSkeleton.txt:2358`, `events/AustraliaSkeleton.txt:2459` (+1 more) — set as country flag instead
+- [global flags checked but never set] `prc_un_recognized` checked at `common/scripted_effects/IC_scripted_effects.txt:2511`
+- [global flags checked but never set] `truman_assasinated` checked at `common/scripted_effects/IC_scripted_effects.txt:5856` — set as country flag instead
+- [global flags checked but never set] `truman_assasination_attempt` checked at `common/scripted_effects/IC_scripted_effects.txt:5855`

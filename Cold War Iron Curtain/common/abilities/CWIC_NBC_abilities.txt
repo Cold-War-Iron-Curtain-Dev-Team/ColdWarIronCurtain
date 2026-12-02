@@ -1,0 +1,42 @@
+ability = {
+	# Requires a division template with a Chemical Warfare Company. Lets the general's battles that include
+	# the company use tactic_nbc_attack (common/combat_tactics.txt), countered by tactic_nbc_defence.
+	authorise_chemical_release = {
+		name = ABILITY_AUTHORISE_CHEMICAL_RELEASE
+		desc = ABILITY_AUTHORISE_CHEMICAL_RELEASE_DESC
+
+		sound_effect = command_power_ability_offensive
+
+		type = army_leader
+
+		allowed = {
+			is_border_war = no
+			OWNER = {
+				has_tech = NBC_research
+				has_template_containing_unit = chemical_warfare_company
+				has_war = yes
+				NOT = { has_idea = wmd_disbandment }
+				cwic_chemical_use_allowed = yes # CWIC_chemical_weapons game rule
+			}
+		}
+
+		# AI templates do not include the Chemical Warfare Company yet, so the AI never authorises release.
+		ai_will_do = {
+			factor = 0
+		}
+
+		cost = 0.2
+		duration = 336
+		cooldown = 336
+
+		one_time_effect = {
+			add_timed_unit_leader_trait = {
+				trait = chemical_release_authorised
+				days = 14
+			}
+			OWNER = {
+				cwic_chemical_release_authorised_effect = yes
+			}
+		}
+	}
+}

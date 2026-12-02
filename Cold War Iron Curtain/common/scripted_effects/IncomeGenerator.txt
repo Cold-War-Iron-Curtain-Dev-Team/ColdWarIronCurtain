@@ -1,8 +1,46 @@
+# State scope, PREV = owner. Called once per owned state per month from gdp_calculation_effect.
 income_effect_every_owned_scope = {
 	if = {
 		limit = { check_variable = { cwic_econ_skip = 0 } }
 		calculate_separatism = yes
 	}
+	if = {
+		limit = {
+			OR = {
+				has_state_flag = napalm_attacked
+				has_state_flag = agent_orange_attacked
+				has_state_flag = mustard_gas_attacked
+				has_state_flag = white_phosphorus_attacked
+				has_state_flag = sarin_attacked
+				has_state_flag = vx_attacked
+			}
+		}
+		cwic_chemical_weapon_decay_state = yes
+	}
+
+	# Country totals; reset in gdp_calculation_effect before the state pass.
+	add_to_variable = { PREV.Total_Nuclear_Reactors = building_level@nuclear_reactor }
+	add_to_variable = { PREV.industrial_complex_total = building_level@industrial_complex }
+	add_to_variable = { PREV.farm_total = building_level@agri_industrial_complex }
+	add_to_variable = { PREV.dockyard_total = building_level@dockyard }
+	add_to_variable = { PREV.oil_refinery_total = building_level@synthetic_refinery }
+	add_to_variable = { PREV.steel_works_total = building_level@steel_factory }
+	add_to_variable = { PREV.tungsten_factory_total = building_level@tungsten_factory }
+	add_to_variable = { PREV.office_park_total = building_level@office_park }
+	add_to_variable = { PREV.tourism_infrastructure_count = tourism_infrastructure }
+	if = {	# Consumer goods workforce base (cwic_calculate_consumer_goods_monthly_demand)
+		limit = {
+			is_core_of = PREV
+			state_population > 10000
+		}
+		add_to_variable = { PREV.cg_pop_k_sum = state_population_k }
+	}
+	cwic_development_state_tick = yes
+	add_to_temp_variable = { cwic_development_sum = state_development }	# after the tick, so level-ups count
+}
+
+# State scope. Counts down chemical attack timers and lifts the province modifiers when they expire.
+cwic_chemical_weapon_decay_state = {
 	if = {
 		limit = {
 			has_state_flag = napalm_attacked
@@ -29,7 +67,7 @@ income_effect_every_owned_scope = {
 		add_to_variable = { agent_orange_total = -1 }
 		if = {
 			limit = {
-				check_variable = { napalm_total < 1 }
+				check_variable = { agent_orange_total < 1 }
 			}
 			clr_state_flag = agent_orange_attacked
 			set_variable = { agent_orange_total = 0 }
@@ -117,162 +155,6 @@ income_effect_every_owned_scope = {
 			}
 		}
 	}
-
-	add_to_variable = {
-		ROOT.outcrowding_limit = building_level@office_park
-	}
-
-	add_to_variable = {
-		ROOT.social_cost_base = state_population_k
-	}
-	add_to_variable = {
-		ROOT.strategic_forces_expend = building_level@nuclear_reactor
-	}
-	add_to_variable = {
-		ROOT.industrial_complex_total = building_level@industrial_complex
-	}
-	add_to_variable = {
-		ROOT.farm_total = building_level@agri_industrial_complex
-	}
-	add_to_variable = {
-		ROOT.dockyard_total = building_level@dockyard
-	}
-	add_to_variable = {
-		ROOT.oil_refinery_total = building_level@synthetic_refinery
-	}
-	add_to_variable = {
-		ROOT.steel_works_total = building_level@steel_factory
-	}
-	add_to_variable = {
-		ROOT.tungsten_factory_total = building_level@tungsten_factory
-	}
-	add_to_variable = {
-		ROOT.fossil_fuel_powerplant_total = building_level@fossil_fuel_powerplant
-	}
-	add_to_variable = {
-		ROOT.renewable_powerplant_total = building_level@renewable_powerplant
-	}
-	add_to_variable = {
-		ROOT.nuclear_powerplant_total = building_level@nuclear_powerplant
-	}
-	add_to_variable = {
-		ROOT.tourism_infrastructure_total = tourism_infrastructure
-	}
-	add_to_variable = {
-		ROOT.office_park_total = building_level@office_park
-	}		#+2
-	if = {
-		#Add to upgrade progress
-		limit = {
-			check_variable = {
-				upgrade_progress > 0
-			}
-			OR = {
-				has_state_category = pop1
-				has_state_category = pop2
-				has_state_category = pop1dev1
-				has_state_category = pop2dev1
-				has_state_category = pop1dev2
-				has_state_category = pop2dev2
-				has_state_category = pop1dev3
-				has_state_category = pop2dev3
-				has_state_category = pop1dev4
-				has_state_category = pop2dev4
-			}
-		}
-		add_to_variable = {
-			upgrade_progress = global.upgrade_per_month_fast
-		}
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				upgrade_progress > 0
-			}
-			OR = {
-				has_state_category = pop3
-				has_state_category = pop4
-				has_state_category = pop5
-				has_state_category = pop7
-				has_state_category = pop3dev1
-				has_state_category = pop4dev1
-				has_state_category = pop5dev1
-				has_state_category = pop7dev1
-				has_state_category = pop3dev2
-				has_state_category = pop4dev2
-				has_state_category = pop5dev2
-				has_state_category = pop7dev2
-				has_state_category = pop3dev3
-				has_state_category = pop4dev3
-				has_state_category = pop5dev3
-				has_state_category = pop7dev3
-				has_state_category = pop3dev4
-				has_state_category = pop4dev4
-				has_state_category = pop5dev4
-				has_state_category = pop7dev4
-			}
-		}
-		add_to_variable = {
-			upgrade_progress = global.upgrade_per_month_nominal
-		}
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				upgrade_progress > 0
-			}
-			OR = {
-				has_state_category = pop10
-				has_state_category = pop15
-				has_state_category = pop10dev1
-				has_state_category = pop15dev1
-				has_state_category = pop10dev2
-				has_state_category = pop15dev2
-				has_state_category = pop10dev3
-				has_state_category = pop15dev3
-				has_state_category = pop10dev4
-				has_state_category = pop15dev4
-			}
-		}
-		add_to_variable = {
-			upgrade_progress = global.upgrade_per_month_slow
-		}
-	}
-	else_if = {
-		limit = {
-			check_variable = {
-				upgrade_progress > 0
-			}
-			OR = {
-				has_state_category = pop20
-				has_state_category = pop20dev1
-				has_state_category = pop20dev2
-				has_state_category = pop20dev3
-				has_state_category = pop20dev4
-			}
-		}
-		add_to_variable = {
-			upgrade_progress = global.upgrade_per_month_marathon
-		}
-	}
-	if = {
-		limit = {
-			check_variable = {
-				upgrade_progress > 99
-			}
-		}			#Upgrade state if reached full progress
-		Upgrade_State_effect = yes
-	}
-	auto_start_state_upgrade_effect = yes
-	#Measure cost of state upgrades for tooltip
-	if = {
-		limit = {
-			PREV = {
-				is_ai = no
-			}
-		}			#AI has no use for this data and would only waste processing power. Less AI means less AI lag so it balances as players control more of the world, effectively not creating lag at all.
-		full_upgrade_estimate = yes
-	}
 }
 
 income_effect = {
@@ -313,7 +195,6 @@ income_effect = {
 	}
 	#DEBUG#
 	military_expenditure = yes
-	flag_building_macro = yes
 	interest_rate_calc = yes
 	domestic_bond_calc = yes
 	mercenary_calc = yes
@@ -324,54 +205,8 @@ income_effect = {
 	multiply_variable = {
 		CorruptPolicyExcess = 0.2
 	}
-	#reset upgradeable states
-	set_variable = {
-		upgrade_estimate_preindustrial = 0
-	}
-	set_variable = {
-		num_of_preindustrial_states = 0
-	}
-	clear_array = upgrade_estimate_preindustrial_states_array
-	clear_array = upgrade_estimate_preindustrial_states_cost_array
-	set_variable = {
-		upgrade_estimate_industrial = 0
-	}
-	set_variable = {
-		num_of_industrial_states = 0
-	}
-	clear_array = upgrade_estimate_industrial_states_array
-	clear_array = upgrade_estimate_industrial_states_cost_array
-	set_variable = {
-		upgrade_estimate_developed = 0
-	}
-	set_variable = {
-		num_of_developed_states = 0
-	}
-	clear_array = upgrade_estimate_developed_states_array
-	clear_array = upgrade_estimate_developed_states_cost_array
-	set_variable = {
-		upgrade_estimate_modern = 0
-	}
-	set_variable = {
-		num_of_modern_states = 0
-	}
-	clear_array = upgrade_estimate_modern_states_array
-	clear_array = upgrade_estimate_modern_states_cost_array
-	set_variable = {
-		upgrade_estimate_automated = 0
-	}
-	set_variable = {
-		num_of_automated_states = 0
-	}
-	clear_array = upgrade_estimate_automated_states_array
-	clear_array = upgrade_estimate_automated_states_cost_array
-	####
-	set_variable = {
-		strategic_forces_expend = 0
-	}
 
-	#Social Policy Expensesand
-	get_average_development = yes #Required for init expenditure
+	#Social Policy Expenses
 	calc_education_expenditure = yes
 	calc_public_services_expenditure = yes
 	calc_welfare_expenditure = yes
@@ -394,6 +229,7 @@ income_effect = {
 
 
 	#Tourism Infrastructure#
+	set_variable = { tourism_infrastructure_total = tourism_infrastructure_count }	# raw state sum from gdp_calculation_effect
 	multiply_variable = {
 		tourism_infrastructure_total = global.GlobalCredit
 	}	#DIVIDER
@@ -434,6 +270,7 @@ income_effect = {
 	set_variable = {
 		display_income = IncomeTotal
 	}
+	cwic_update_display_millions = yes
 	#if = { limit = { is_ai = no } #log = "current income = [?IncomeTotal] / resource_income = [?resource_income]" }
 	#if = { limit = { is_ai = no } #log = "TOTAL INCOME: [?IncomeTotal]" }
 	#### EXPENSES ####
@@ -451,27 +288,7 @@ income_effect = {
 	}
 	#if = { limit = { is_ai = no } #log = "current income = [?IncomeTotal] / resource_cost = [?resource_cost]" }
 	#Insurgency Costs
-	set_variable = {
-		total_insurgency_funding = paigc_funding
-	}
-	add_to_variable = {
-		total_insurgency_funding = los_funding
-	}
-	add_to_variable = {
-		total_insurgency_funding = vie_funding
-	}
-	add_to_variable = {
-		total_insurgency_funding = vin_funding
-	}
-	add_to_variable = {
-		total_insurgency_funding = mpla_funding
-	}
-	add_to_variable = {
-		total_insurgency_funding = unita_funding
-	}
-	add_to_variable = {
-		total_insurgency_funding = fnla_funding
-	}
+	cwic_update_insurgency_funding = yes
 	subtract_from_variable = {
 		IncomeTotal = total_insurgency_funding
 	}
@@ -483,6 +300,7 @@ income_effect = {
 	add_to_variable = { total_expenses = education_expenditure }
 	add_to_variable = { total_expenses = healthcare_expenditure }
 	add_to_variable = { total_expenses = public_services_expenditure }
+	add_to_variable = { total_expenses = development_expenditure }
 
 	subtract_from_variable = { IncomeTotal = total_expenses }
 	#Domestic Cost (already accounted in total, just for display)
@@ -571,9 +389,7 @@ income_effect = {
 	set_variable = {
 		IncomeCheck = IncomeTotal
 	}
-	set_variable = {
-		IncomePlannerCheck = IncomeCheck
-	}
+	cwic_update_display_millions = yes
 	set_variable = {
 		currentDebtPayments = 0
 	}
@@ -639,20 +455,6 @@ income_effect = {
 				set_temp_variable = {
 					temp_debt_pay = debtPaymentArray^i
 				}
-				for_loop_effect = {
-					end = influence_array^num
-					value = v
-					if = {
-						limit = {
-							check_variable = {
-								influence_array^v = GER
-							}
-						}
-						subtract_from_variable = {
-							influence_array_val^v = temp_debt_pay
-						}
-					}
-				}
 			}
 		}
 		loan_payoff_change_to_liquidity = yes
@@ -678,6 +480,7 @@ income_effect = {
 			}
 		}
 	}
+	cwic_compact_debt_arrays = yes
 	set_variable = { currentDebt = 0 }
 	for_each_loop = {
 		array = debtTotalsArray
@@ -696,14 +499,6 @@ income_effect = {
 			value = IncomeCheck subtract = currentDebtPayments
 		}
 	}
-	set_variable = {
-		domesticTotalDebtK = domesticTotalDebt
-	}
-	#divide_variable = { domesticTotalDebtK = 1000 }
-	set_variable = {
-		TotalDebtk = currentDebt
-	}
-	#divide_variable = { TotalDebtk = 1000 }
 	set_variable = {
 		gdpDomesticDebtLimit = 0.4
 	}
@@ -831,361 +626,134 @@ income_effect = {
 			}
 		}
 
-		#New
-		if = {
-			limit = {
-				check_variable = {
-					CurrentReserveMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 1
-			}
+		# Pick the lender: first source that can cover the deficit. Each branch sets the lender
+		# (bank_name_prompt + this_loan_country) and the loan terms on offer (purchase_length years,
+		# currentInterestRateCalc, max_index); automatic_loan_setting takes the term at current_index.
+		set_temp_variable = { cwic_single_term_bank = 0 }
+		if = {	# Reserve currency issuer
+			limit = { check_variable = { CurrentReserveMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 1 }
 			save_global_event_target_as = this_loan_country
 			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			add_to_array = {
-				purchase_length = 7
-			}
-			add_to_array = {
-				purchase_length = 10
-			}
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 7 }
+			add_to_array = { purchase_length = 10 }
 			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = ReserveCurrentInterestRate
-			}
-			add_to_array = {
-				currentInterestRateCalc = ReserveCurrentInterestRate
-			}
-			add_to_array = {
-				currentInterestRateCalc = ReserveCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 2
-			}
-			set_variable = {
-				current_index = 0
-			}
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
+			set_variable = { max_index = 2 }
+			set_variable = { current_index = 0 }
 		}
-		else_if = {
-			limit = {
-				check_variable = {
-					available_liquidity > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 2
-			}			#Not Eligible
+		else_if = {	# Domestic lenders
+			limit = { check_variable = { available_liquidity > pulse_deficit } }
+			set_variable = { bank_name_prompt = 2 }
 			save_global_event_target_as = this_loan_country
 			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			add_to_array = {
-				purchase_length = 10
-			}
-			add_to_array = {
-				purchase_length = 15
-			}
-			add_to_array = {
-				purchase_length = 20
-			}
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 10 }
+			add_to_array = { purchase_length = 15 }
+			add_to_array = { purchase_length = 20 }
 			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = Interest_Rate
-			}
-			add_to_array = {
-				currentInterestRateCalc = Interest_Rate
-			}
-			set_variable = {
-				Interest_Rate_Adjusted = Interest_Rate
-			}
-			multiply_variable = {
-				Interest_Rate_Adjusted = 1.2
-			}
-			add_to_array = {
-				currentInterestRateCalc = Interest_Rate_Adjusted
-			}
-			multiply_variable = {
-				Interest_Rate_Adjusted = 1.2
-			}
-			add_to_array = {
-				currentInterestRateCalc = Interest_Rate_Adjusted
-			}
-			set_variable = {
-				max_index = 3
-			}
-			set_variable = {
-				current_index = 0
-			}
+			add_to_array = { currentInterestRateCalc = Interest_Rate }
+			add_to_array = { currentInterestRateCalc = Interest_Rate }
+			set_variable = { Interest_Rate_Adjusted = Interest_Rate }
+			multiply_variable = { Interest_Rate_Adjusted = 1.2 }
+			add_to_array = { currentInterestRateCalc = Interest_Rate_Adjusted }
+			multiply_variable = { Interest_Rate_Adjusted = 1.2 }
+			add_to_array = { currentInterestRateCalc = Interest_Rate_Adjusted }
+			set_variable = { max_index = 3 }
+			set_variable = { current_index = 0 }
 		}
-		#World Bank                  5Y
-		else_if = {
-			limit = {
-				check_variable = {
-					CurrentWorldMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 10
-			}
-			WBK = {
-				save_global_event_target_as = this_loan_country
-			}
+		else_if = {	# World Bank
+			limit = { check_variable = { CurrentWorldMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 10 }
+			WBK = { save_global_event_target_as = this_loan_country }
 			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			add_to_array = {
-				purchase_length = 10
-			}
-			add_to_array = {
-				purchase_length = 15
-			}
-			add_to_array = {
-				purchase_length = 20
-			}
-			add_to_array = {
-				purchase_length = 25
-			}
-			add_to_array = {
-				purchase_length = 30
-			}
-			add_to_array = {
-				purchase_length = 35
-			}
+			add_to_array = { purchase_length = 5 }
+			add_to_array = { purchase_length = 10 }
+			add_to_array = { purchase_length = 15 }
+			add_to_array = { purchase_length = 20 }
+			add_to_array = { purchase_length = 25 }
+			add_to_array = { purchase_length = 30 }
+			add_to_array = { purchase_length = 35 }
 			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = 1.35
-			}
-			add_to_array = {
-				currentInterestRateCalc = 1.35
-			}
-			add_to_array = {
-				currentInterestRateCalc = 1.62
-			}
-			add_to_array = {
-				currentInterestRateCalc = 1.95
-			}
-			add_to_array = {
-				currentInterestRateCalc = 2.34
-			}
-			add_to_array = {
-				currentInterestRateCalc = 2.81
-			}
-			add_to_array = {
-				currentInterestRateCalc = 3.37
-			}
-			set_variable = {
-				max_index = 6
-			}
-			set_variable = {
-				current_index = 0
-			}
+			add_to_array = { currentInterestRateCalc = 1.35 }
+			add_to_array = { currentInterestRateCalc = 1.35 }
+			add_to_array = { currentInterestRateCalc = 1.62 }
+			add_to_array = { currentInterestRateCalc = 1.95 }
+			add_to_array = { currentInterestRateCalc = 2.34 }
+			add_to_array = { currentInterestRateCalc = 2.81 }
+			add_to_array = { currentInterestRateCalc = 3.37 }
+			set_variable = { max_index = 6 }
+			set_variable = { current_index = 0 }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentMorganMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 8
-			}
-			JPM = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = MorganCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentMorganMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 8 }
+			JPM = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = MorganCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentParisMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 3
-			}
-			BNP = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = ParisCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentParisMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 3 }
+			BNP = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = ParisCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentBarclaysMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 4
-			}
-			BRC = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = BarclaysCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentBarclaysMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 4 }
+			BRC = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = BarclaysCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentMitsubishiMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 5
-			}
-			CHY = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = MitsubishiCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentMitsubishiMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 5 }
+			CHY = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = MitsubishiCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentDeutscheMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 7
-			}
-			DBA = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = DeutscheCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentDeutscheMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 7 }
+			DBA = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = DeutscheCurrentInterestRate }
 		}
 		else_if = {
-			limit = {
-				check_variable = {
-					CurrentSuisseMaxBorrowable > pulse_deficit
-				}
-			}
-			set_variable = {
-				bank_name_prompt = 6
-			}
-			SKA = {
-				save_global_event_target_as = this_loan_country
-			}
-			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 5
-			}
-			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = SuisseCurrentInterestRate
-			}
-			set_variable = {
-				max_index = 0
-			}
-			set_variable = {
-				current_index = 0
-			}
+			limit = { check_variable = { CurrentSuisseMaxBorrowable > pulse_deficit } }
+			set_variable = { bank_name_prompt = 6 }
+			SKA = { save_global_event_target_as = this_loan_country }
+			set_temp_variable = { cwic_single_term_bank = 1 }
+			set_temp_variable = { cwic_single_term_rate = SuisseCurrentInterestRate }
 		}
-		else = {
-			GER = {
-				save_global_event_target_as = this_loan_country
-			}
-			set_variable = {
-				bank_name_prompt = 9
-			}
+		else = {	# Lender of last resort
+			GER = { save_global_event_target_as = this_loan_country }
+			set_variable = { bank_name_prompt = 9 }
 			clear_array = purchase_length
-			add_to_array = {
-				purchase_length = 1
-			}
-			add_to_array = {
-				purchase_length = 2
-			}
-			add_to_array = {
-				purchase_length = 3
-			}
-			add_to_array = {
-				purchase_length = 4
-			}
+			add_to_array = { purchase_length = 1 }
+			add_to_array = { purchase_length = 2 }
+			add_to_array = { purchase_length = 3 }
+			add_to_array = { purchase_length = 4 }
 			clear_array = currentInterestRateCalc
-			add_to_array = {
-				currentInterestRateCalc = 7
-			}
-			add_to_array = {
-				currentInterestRateCalc = 9
-			}
-			add_to_array = {
-				currentInterestRateCalc = 12
-			}
-			add_to_array = {
-				currentInterestRateCalc = 15
-			}
-			set_variable = {
-				max_index = 3
-			}
-			set_variable = {
-				current_index = 1
-			}
+			add_to_array = { currentInterestRateCalc = 7 }
+			add_to_array = { currentInterestRateCalc = 9 }
+			add_to_array = { currentInterestRateCalc = 12 }
+			add_to_array = { currentInterestRateCalc = 15 }
+			set_variable = { max_index = 3 }
+			set_variable = { current_index = 1 }
+		}
+		if = {	# Commercial banks offer one 5-year term at their own rate
+			limit = { check_variable = { cwic_single_term_bank = 1 } }
+			clear_array = purchase_length
+			add_to_array = { purchase_length = 5 }
+			clear_array = currentInterestRateCalc
+			add_to_array = { currentInterestRateCalc = cwic_single_term_rate }
+			set_variable = { max_index = 0 }
+			set_variable = { current_index = 0 }
 		}
 		automatic_loan_setting = yes
 	}
@@ -1193,63 +761,12 @@ income_effect = {
 		limit = { is_ai = no }
 		create_pie_chart = yes
 	}
-	#Stuff for AI Building Priorities
-	set_variable = {
-		refinery_total = 0
-	}
-	add_to_variable = {
-		refinery_total = tungsten_factory_total
-	}
-	add_to_variable = {
-		refinery_total = steel_works_total
-	}
-	add_to_variable = {
-		refinery_total = oil_refinery_total
-	}
-	set_variable = {
-		oilincome = 0
-	}
-	set_variable = {
-		steelincome = 0
-	}
-	set_variable = {
-		tungstenincome = 0
-	}
-	add_to_variable = {
-		oilincome = oil_refinery_total
-	}
-	add_to_variable = {
-		steelincome = steel_works_total
-	}
-	add_to_variable = {
-		tungstenincome = tungsten_factory_total
-	}
+	# Mineral processing total (finance tab)
+	set_variable = { refinery_total = tungsten_factory_total }
+	add_to_variable = { refinery_total = steel_works_total }
+	add_to_variable = { refinery_total = oil_refinery_total }
 	ai_economic_planning = yes
-	set_variable = {
-		IncomeTotal = 0
-	}
-	set_variable = {
-		ROOT.industrial_complex_total = 0
-	}
-	set_variable = {
-		ROOT.farm_total = 0
-	}
-	set_variable = {
-		ROOT.dockyard_total = 0
-	}
-	set_variable = {
-		ROOT.oil_refinery_total = 0
-	}
-	set_variable = {
-		ROOT.steel_works_total = 0
-	}
-	set_variable = {
-		ROOT.tungsten_factory_total = 0
-	}
-	set_variable = {
-		ROOT.office_park_total = 0
-	}
-
+	set_variable = { IncomeTotal = 0 }
 
 	cwic_capital_controls_monthly_effects = yes
 	cwic_black_market_monthly_update = yes
@@ -1268,9 +785,12 @@ income_effect = {
 		cwic_finalize_separatism_rollup = yes
 	}
 
-	cwic_calc_nationalization_pressure_index = yes
-	cwic_calc_governance_stress_index_fast = yes
-	cwic_apply_governance_stress_modifiers_country = yes
+	if = {	# slow-moving indices: full passes only (AI throttle, see gdp_calculation_effect)
+		limit = { check_variable = { cwic_econ_skip = 0 } }
+		cwic_calc_nationalization_pressure_index = yes
+		cwic_calc_governance_stress_index_fast = yes
+		cwic_apply_governance_stress_modifiers_country = yes
+	}
 
 	cwic_calc_corporate_risk_index = yes
 	cwic_calc_global_budget_risk_factor = yes
@@ -1285,9 +805,12 @@ income_effect = {
 	# TODO(MNC): cwic_mnc_set_auto_invest_pool_flags_country is not defined anywhere yet.
 	# Re-enable once the effect is written in the MNC scripted effects.
 	# cwic_mnc_set_auto_invest_pool_flags_country = yes
-	cwic_mnc_apply_sector_presence_effects_country = yes
-	cwic_mnc_apply_elite_capture_effects_country = yes
-	cwic_mnc_apply_state_backlash_effects_country = yes
+	if = {	# MNC idea/modifier resync and backlash: full passes only; MNC events resync on change anyway
+		limit = { check_variable = { cwic_econ_skip = 0 } }
+		cwic_mnc_apply_sector_presence_effects_country = yes
+		cwic_mnc_apply_elite_capture_effects_country = yes
+		cwic_mnc_apply_state_backlash_effects_country = yes
+	}
 	if = {
 		limit = {
 			tag = VIN
@@ -1302,12 +825,16 @@ income_effect = {
 		}
 		CWIC_evaluate_national_crises = yes
 	}
+	if = {	# from now on the AI throttle in gdp_calculation_effect may skip this country
+		limit = {
+			check_variable = { cwic_econ_skip = 0 }
+			NOT = { has_country_flag = cwic_econ_full_pass_done }
+		}
+		set_country_flag = cwic_econ_full_pass_done
+	}
 }
 
 military_expenditure = {
-	add_to_variable = {
-		IncomeCheck = land_army_expenditure
-	}
 	#Personnel Pay and Space+Nuke
 	calc_land_army_expenditure = yes
 	calc_air_army_expenditure = yes
@@ -1400,10 +927,10 @@ military_expenditure = {
 					mil_expend_subsidy_tot = [ROOTTAG].mil_expend_subsidy
 				}
 				add_to_variable = {
-					navy_expend_subsidy_tot = [ROOTTAG].mil_expend_subsidy
+					navy_expend_subsidy_tot = [ROOTTAG].navy_expend_subsidy
 				}
 				add_to_variable = {
-					af_expend_subsidy_tot = [ROOTTAG].mil_expend_subsidy
+					af_expend_subsidy_tot = [ROOTTAG].af_expend_subsidy
 				}
 			}
 			ROOTTAG = "[?var:mil_subsidy_id.GetTag]"
@@ -1412,27 +939,11 @@ military_expenditure = {
 			land_army_expenditure = mil_expend_subsidy
 		}
 		subtract_from_variable = {
-			navy_army_expenditure = mil_expend_subsidy
+			navy_army_expenditure = navy_expend_subsidy
 		}
 		subtract_from_variable = {
-			air_army_expenditure = mil_expend_subsidy
+			air_army_expenditure = af_expend_subsidy
 		}
-		for_loop_effect = {
-			end = influence_array^num
-			value = v
-			if = {
-				limit = {
-					check_variable = {
-						influence_array^v = mil_subsidy_id
-					}
-				}
-				add_to_variable = {
-					influence_array_val^v = mil_expend_subsidy
-				}
-				set_country_flag = found
-			}
-		}
-		recalculate_influence = yes
 	}
 	##
 	add_to_variable = {
@@ -1514,6 +1025,8 @@ military_expenditure = {
 	add_to_variable = { military_total_exp = navy_gui_total }
 	add_to_variable = { military_total_exp = af_gui_total }
 	add_to_variable = { military_total_exp = sf_gui_total }
+	cwic_calc_mil_slider_spending = yes
+	set_variable = { cwic_mil_slider_shown = cwic_mil_slider_now }
 }
 
 agency_calc_operative_slots = {
@@ -1871,6 +1384,13 @@ ic_calc_trade_imports = {
 }
 
 cwic_budget_tax_revenue = {
+	cwic_compute_tax_revenue = yes
+	add_to_variable = { IncomeTotal = cwic_tax_corp }
+	add_to_variable = { IncomeTotal = cwic_tax_pers }
+	cwic_update_tax_revenue_display = yes
+}
+
+cwic_compute_tax_revenue = {
 	set_variable = { cwic_tax_cap = National_HDI }
 	subtract_from_variable = { cwic_tax_cap = 0.30 }
 	divide_variable = { cwic_tax_cap = 0.40 }
@@ -1889,9 +1409,11 @@ cwic_budget_tax_revenue = {
 	subtract_from_variable = { cwic_tax_eta = cwic_tax_corr }
 	set_temp_variable = { cwic_tax_leak = 1 }
 	subtract_from_temp_variable = { cwic_tax_leak = CWIC_bm_tax_leak_mult }
+	clamp_temp_variable = { var = cwic_tax_leak min = 0 }
 	multiply_variable = { cwic_tax_eta = cwic_tax_leak }
 	set_variable = { cwic_tax_eff = modifier@modifier_tax_efficiacy }
 	add_to_variable = { cwic_tax_eff = 1 }
+	clamp_variable = { var = cwic_tax_eff min = 0 }
 	multiply_variable = { cwic_tax_eta = cwic_tax_eff }
 	multiply_variable = { cwic_tax_eta = cwic_tax_cap }
 	multiply_variable = { cwic_tax_eta = cwic_tax_sysrev }
@@ -1915,9 +1437,6 @@ cwic_budget_tax_revenue = {
 	set_variable = { ui_corporate_tax = cwic_tax_corp }
 	set_variable = { total_corporate_tax = cwic_tax_corp }
 	set_variable = { total_personal_income_tax = cwic_tax_pers }
-	add_to_variable = { IncomeTotal = cwic_tax_corp }
-	add_to_variable = { IncomeTotal = cwic_tax_pers }
-	cwic_update_tax_revenue_display = yes	# Fiscal Policy tab revenue table, whenever tax revenue is recalculated
 	set_variable = { effective_tax_rate = cwic_tax_eta }
 	set_variable = { actual_tax_rate_adjusted = 0 }
 	if = {
@@ -1927,4 +1446,228 @@ cwic_budget_tax_revenue = {
 		multiply_variable = { actual_tax_rate_adjusted = 12 }
 		divide_variable = { actual_tax_rate_adjusted = grossdomesticproduct }
 	}
+}
+
+# Country scope. Rule CWIC_economy = DISABLED: insurgency funding levels are
+# paid for in political power instead of from the budget, 0.05 per level per day.
+cwic_insurgency_funding_political_power_upkeep = {
+	cwic_update_insurgency_funding = yes
+	set_variable = { cwic_ed_insurgency_upkeep = total_insurgency_funding }
+	multiply_variable = { cwic_ed_insurgency_upkeep = -0.05 }
+	if = {
+		limit = {
+			check_variable = { cwic_ed_insurgency_upkeep < 0 }
+			NOT = { has_dynamic_modifier = { modifier = cwic_economy_disabled_insurgency_upkeep } }
+		}
+		add_dynamic_modifier = { modifier = cwic_economy_disabled_insurgency_upkeep }
+	}
+	else_if = {
+		limit = {
+			check_variable = { cwic_ed_insurgency_upkeep = 0 }
+			has_dynamic_modifier = { modifier = cwic_economy_disabled_insurgency_upkeep }
+		}
+		remove_dynamic_modifier = { modifier = cwic_economy_disabled_insurgency_upkeep }
+	}
+}
+
+cwic_update_insurgency_funding = {
+	set_temp_variable = { cwic_funding_drawdown = 0 }
+	if = {	# an AI sponsor that cannot pay scales its programmes down
+		limit = { is_ai = yes NOT = { cwic_can_afford_upkeep = yes } }
+		set_temp_variable = { cwic_funding_drawdown = 1 }
+	}
+	set_variable = { total_insurgency_funding = 0 }
+	if = {
+		limit = { has_variable = los_funding }
+		if = {
+			limit = { country_exists = LOS country_exists = LAO }
+			clamp_variable = { var = los_funding min = 0 max = 5 }
+			subtract_from_variable = { los_funding = cwic_funding_drawdown }
+			clamp_variable = { var = los_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = los_funding }
+		}
+		else = { clear_variable = los_funding }
+	}
+	if = {
+		limit = { has_variable = vie_funding }
+		if = {
+			limit = { country_exists = VIE country_exists = NLF }
+			clamp_variable = { var = vie_funding min = 0 max = 5 }
+			subtract_from_variable = { vie_funding = cwic_funding_drawdown }
+			clamp_variable = { var = vie_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = vie_funding }
+		}
+		else = { clear_variable = vie_funding }
+	}
+	if = {
+		limit = { has_variable = nlf_funding }
+		if = {
+			limit = { country_exists = VIE country_exists = NLF }
+			clamp_variable = { var = nlf_funding min = 0 max = 5 }
+			subtract_from_variable = { nlf_funding = cwic_funding_drawdown }
+			clamp_variable = { var = nlf_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = nlf_funding }
+		}
+		else = { clear_variable = nlf_funding }
+	}
+	if = {
+		limit = { has_variable = paigc_funding }
+		if = {
+			limit = { country_exists = GNB GNB = { NOT = { has_country_flag = GNB_Established_State } } }
+			clamp_variable = { var = paigc_funding min = 0 max = 5 }
+			subtract_from_variable = { paigc_funding = cwic_funding_drawdown }
+			clamp_variable = { var = paigc_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = paigc_funding }
+		}
+		else = { clear_variable = paigc_funding }
+	}
+	if = {
+		limit = { has_variable = mpla_funding }
+		if = {
+			limit = { country_exists = ANG NOT = { has_global_flag = ANGOLAN_WAR_END } }
+			clamp_variable = { var = mpla_funding min = 0 max = 5 }
+			subtract_from_variable = { mpla_funding = cwic_funding_drawdown }
+			clamp_variable = { var = mpla_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = mpla_funding }
+		}
+		else = { clear_variable = mpla_funding }
+	}
+	if = {
+		limit = { has_variable = unita_funding }
+		if = {
+			limit = { country_exists = UNT NOT = { has_global_flag = ANGOLAN_WAR_END } }
+			clamp_variable = { var = unita_funding min = 0 max = 5 }
+			subtract_from_variable = { unita_funding = cwic_funding_drawdown }
+			clamp_variable = { var = unita_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = unita_funding }
+		}
+		else = { clear_variable = unita_funding }
+	}
+	if = {
+		limit = { has_variable = fnla_funding }
+		if = {
+			limit = { country_exists = FNL NOT = { has_global_flag = ANGOLAN_WAR_END } }
+			clamp_variable = { var = fnla_funding min = 0 max = 5 }
+			subtract_from_variable = { fnla_funding = cwic_funding_drawdown }
+			clamp_variable = { var = fnla_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = fnla_funding }
+		}
+		else = { clear_variable = fnla_funding }
+	}
+	if = {
+		limit = { has_variable = eri_funding }
+		if = {
+			limit = { country_exists = ERI country_exists = ETH ERI = { has_country_flag = Eritrean_War } }
+			clamp_variable = { var = eri_funding min = 0 max = 5 }
+			subtract_from_variable = { eri_funding = cwic_funding_drawdown }
+			clamp_variable = { var = eri_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = eri_funding }
+		}
+		else = { clear_variable = eri_funding }
+	}
+	if = {
+		limit = { has_variable = eth_funding }
+		if = {
+			limit = { country_exists = ERI country_exists = ETH ETH = { has_country_flag = Eritrean_War owns_state = 1000 } }
+			clamp_variable = { var = eth_funding min = 0 max = 5 }
+			subtract_from_variable = { eth_funding = cwic_funding_drawdown }
+			clamp_variable = { var = eth_funding min = 0 }
+			add_to_variable = { total_insurgency_funding = eth_funding }
+		}
+		else = { clear_variable = eth_funding }
+	}
+	multiply_variable = { total_insurgency_funding = 0.0005 }
+	multiply_variable = { total_insurgency_funding = cwic_gdp_monthly }
+}
+
+cwic_calc_mil_slider_spending = {
+	set_temp_variable = { cwic_mil_cpe = CorruptPolicyExcess }
+	add_to_temp_variable = { cwic_mil_cpe = 1 }
+	set_temp_variable = { cwic_mil_slider_now = modifier@army_spending_modifier }
+	multiply_temp_variable = { cwic_mil_slider_now = 0.02 }
+	set_temp_variable = { cwic_mil_part = modifier@strategic_forces_spending_modifier }
+	multiply_temp_variable = { cwic_mil_part = 0.01 }
+	add_to_temp_variable = { cwic_mil_slider_now = cwic_mil_part }
+	multiply_temp_variable = { cwic_mil_slider_now = cwic_gdp_monthly }
+	multiply_temp_variable = { cwic_mil_slider_now = cwic_mil_cpe }
+	divide_temp_variable = { cwic_mil_slider_now = 1.5 }
+	set_temp_variable = { cwic_mil_part = modifier@navy_spending_modifier }
+	multiply_temp_variable = { cwic_mil_part = 0.01 }
+	multiply_temp_variable = { cwic_mil_part = cwic_gdp_monthly }
+	multiply_temp_variable = { cwic_mil_part = cwic_mil_cpe }
+	divide_temp_variable = { cwic_mil_part = 2.5 }
+	add_to_temp_variable = { cwic_mil_slider_now = cwic_mil_part }
+	set_temp_variable = { cwic_mil_part = modifier@air_spending_modifier }
+	multiply_temp_variable = { cwic_mil_part = 0.01 }
+	multiply_temp_variable = { cwic_mil_part = cwic_gdp_monthly }
+	multiply_temp_variable = { cwic_mil_part = cwic_mil_cpe }
+	divide_temp_variable = { cwic_mil_part = 2.25 }
+	add_to_temp_variable = { cwic_mil_slider_now = cwic_mil_part }
+	if = {
+		limit = { has_country_flag = Space_Program_Active }
+		set_temp_variable = { cwic_mil_part = grossdomesticproduct }
+		divide_temp_variable = { cwic_mil_part = 5 }
+		multiply_temp_variable = { cwic_mil_part = modifier@space_spending_modifier }
+		clamp_temp_variable = { var = cwic_mil_part min = 0 }
+		add_to_temp_variable = { cwic_mil_slider_now = cwic_mil_part }
+	}
+}
+
+cwic_refresh_finance_display = {
+	set_temp_variable = { cwic_fd_tax_old = cwic_tax_corp }
+	add_to_temp_variable = { cwic_fd_tax_old = cwic_tax_pers }
+	set_temp_variable = { cwic_fd_pub_old = public_services_expenditure }
+	add_to_temp_variable = { cwic_fd_pub_old = welfare_expenditure }
+	add_to_temp_variable = { cwic_fd_pub_old = healthcare_expenditure }
+	set_temp_variable = { cwic_fd_oth_old = policing_expenditure }
+	add_to_temp_variable = { cwic_fd_oth_old = education_expenditure }
+
+	cwic_compute_tax_revenue = yes
+	calc_education_expenditure = yes
+	calc_public_services_expenditure = yes
+	calc_welfare_expenditure = yes
+	calc_healthcare_expenditure = yes
+	calc_policing_expenditure = yes
+	cwic_calc_mil_slider_spending = yes
+
+	set_temp_variable = { cwic_fd_tax_d = cwic_tax_corp }
+	add_to_temp_variable = { cwic_fd_tax_d = cwic_tax_pers }
+	subtract_from_temp_variable = { cwic_fd_tax_d = cwic_fd_tax_old }
+	set_temp_variable = { cwic_fd_pub_d = public_services_expenditure }
+	add_to_temp_variable = { cwic_fd_pub_d = welfare_expenditure }
+	add_to_temp_variable = { cwic_fd_pub_d = healthcare_expenditure }
+	subtract_from_temp_variable = { cwic_fd_pub_d = cwic_fd_pub_old }
+	set_temp_variable = { cwic_fd_oth_d = policing_expenditure }
+	add_to_temp_variable = { cwic_fd_oth_d = education_expenditure }
+	subtract_from_temp_variable = { cwic_fd_oth_d = cwic_fd_oth_old }
+	set_temp_variable = { cwic_fd_mil_d = cwic_mil_slider_now }
+	subtract_from_temp_variable = { cwic_fd_mil_d = cwic_mil_slider_shown }
+	set_variable = { cwic_mil_slider_shown = cwic_mil_slider_now }
+
+	set_temp_variable = { cwic_fd_exp_d = cwic_fd_pub_d }
+	add_to_temp_variable = { cwic_fd_exp_d = cwic_fd_oth_d }
+	add_to_temp_variable = { cwic_fd_exp_d = cwic_fd_mil_d }
+	add_to_variable = { public_expenditure_total = cwic_fd_pub_d }
+	add_to_variable = { military_total_exp = cwic_fd_mil_d }
+	add_to_variable = { totalexp = cwic_fd_exp_d }
+	add_to_variable = { total_expenses = cwic_fd_exp_d }
+	add_to_variable = { display_income = cwic_fd_tax_d }
+
+	set_temp_variable = { cwic_fd_bal_d = cwic_fd_tax_d }
+	subtract_from_temp_variable = { cwic_fd_bal_d = cwic_fd_exp_d }
+	add_to_variable = { IncomeCheck = cwic_fd_bal_d }
+	cwic_update_display_millions = yes
+	add_to_variable = { display_balance = cwic_fd_bal_d }
+	add_to_variable = { cwic_monthly_balance = cwic_fd_bal_d }
+
+	set_variable = { tax_revenue_total = ui_income_tax }
+	add_to_variable = { tax_revenue_total = total_corporate_tax }
+}
+
+# Millions copies of display_income / IncomeCheck for the dynamic M/B display (GetIncomeDisplay / GetBalanceDisplay)
+cwic_update_display_millions = {
+	set_variable = { display_income_m = display_income }
+	multiply_variable = { display_income_m = 1000 }
+	set_variable = { income_check_m = IncomeCheck }
+	multiply_variable = { income_check_m = 1000 }
 }

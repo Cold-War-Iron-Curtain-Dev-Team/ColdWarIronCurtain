@@ -1,0 +1,82 @@
+[
+ {
+  "file": "common/scripted_effects/IC_Industrial_Pulse.txt",
+  "line": 169,
+  "category": "always-false",
+  "summary": "Puppet/discrepancy food block requires food_negative_in_capital to be absent, but lines 135-142 always add it just before.",
+  "evidence": "135-142: if NOT has_dynamic_modifier food_negative_in_capital -> add_dynamic_modifier; 169: limit = { NOT = { has_dynamic_modifier = { modifier = food_negative_in_capital } } }",
+  "suggested_fix": null,
+  "shard": "shard_015",
+  "id": "C0041"
+ },
+ {
+  "file": "common/scripted_effects/IC_Industrial_Pulse.txt",
+  "line": 199,
+  "category": "typo",
+  "summary": "food_deficit is a temp variable but is negated with multiply_variable, so food_penalty stays negative and famine/shortage flags are never set.",
+  "evidence": "set_temp_variable = { food_deficit = resource@rubber } multiply_variable = { food_deficit = -1 } set_variable = { food_penalty = food_deficit } -- then checks food_penalty > 0/0.2/0.8/3.",
+  "suggested_fix": "multiply_temp_variable = { food_deficit = -1 }",
+  "shard": "shard_015",
+  "id": "C0042"
+ },
+ {
+  "file": "common/scripted_effects/IC_Industrial_Pulse.txt",
+  "line": 298,
+  "category": "always-false",
+  "summary": "Biome check uses state flag 'tundra', which is never set (biome flags use 'cold', as in IC_Econ_2024.txt:770).",
+  "evidence": "else_if = { limit = { has_state_flag = tundra } add_to_variable = { farm_output = -0.5 } }",
+  "suggested_fix": "has_state_flag = cold",
+  "shard": "shard_015",
+  "id": "C0043"
+ },
+ {
+  "file": "common/scripted_effects/IC_Industrial_Pulse.txt",
+  "line": 300,
+  "category": "always-false",
+  "summary": "Biome check uses state flag 'arid_mountains', which is never set (biome flags use 'mountainshot', as in IC_Econ_2024.txt:768); it is also after the 'mountains' branch.",
+  "evidence": "else_if = { limit = { has_state_flag = arid_mountains } add_to_variable = { farm_output = -0.75 } }",
+  "suggested_fix": "has_state_flag = mountainshot",
+  "shard": "shard_015",
+  "id": "C0044"
+ },
+ {
+  "file": "common/scripted_effects/IC_Industrial_Pulse.txt",
+  "line": 377,
+  "category": "scope",
+  "summary": "Colonial/rentier farm penalty reads country variable economic_x_axis from state scope (inside every_owned_state), so it never applies.",
+  "evidence": "check_variable = { economic_x_axis = 26 } / { economic_x_axis = 24 } inside every_owned_state; other country values in this block use PREV. (e.g. PREV.farm_tech).",
+  "suggested_fix": "check_variable = { PREV.economic_x_axis = 26 } / { PREV.economic_x_axis = 24 }",
+  "shard": "shard_015",
+  "id": "C0045"
+ },
+ {
+  "file": "common/scripted_effects/IC_Inflation_Effect.txt",
+  "line": 620,
+  "category": "other",
+  "summary": "Safety reset triggers whenever last-month CPI is below 1 (not <= 0 as commented), so after deflation or a currency reform (CPI x0.5) the rate is forced to 0 and inflation pressure index stays 0.",
+  "evidence": "# Safety: if last is missing or <= 0 ... check_variable = { CWIC_cpi_index_last < 1 } -> set_variable = { CWIC_cpi_index_last = CWIC_cpi_index }; cwic_action_currency_reform multiplies CWIC_cpi_index by 0.50.",
+  "suggested_fix": "check_variable = { CWIC_cpi_index_last < 0.01 }",
+  "shard": "shard_015",
+  "id": "C0046"
+ },
+ {
+  "file": "common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt",
+  "line": 570,
+  "category": "always-false",
+  "summary": "Credit-recovery bonus for tier-3 countries requires Credit_Rating to be 2 or 3 AND greater than 5 at the same time, so it can never fire.",
+  "evidence": "Lines 570-580: `OR = { check_variable = { Credit_Rating = 2 } check_variable = { Credit_Rating = 3 } }` followed by `check_variable = { Credit_Rating > 5 }` in the same limit. Looks copy-pasted from the block above (lines 549-564), which uses `> 5`.",
+  "suggested_fix": "Remove the `check_variable = { Credit_Rating > 5 }` at lines 578-580 so low-rated tier-3 countries get the +1 progress.",
+  "shard": "shard_016",
+  "id": "C0048"
+ },
+ {
+  "file": "common/scripted_effects/IC_Loans_and_Interest_Rate_Effects.txt",
+  "line": 1293,
+  "category": "copy-paste",
+  "summary": "Soviet oil-pricing interest discount checks global flag CWIC_oil_pricing_SOV, but the flag actually set is CWIC_oil_pricing_USSR, so the SOV discount never applies.",
+  "evidence": "Line 1293: `limit = { has_global_flag = CWIC_oil_pricing_SOV }`. The only setter is common/decisions/CWIC_Capital_Controls.txt:478 `set_global_flag = CWIC_oil_pricing_USSR`, and the sibling cwic_oil_pricing_monthly (line 2160) checks CWIC_oil_pricing_USSR. CWIC_oil_pricing_SOV is never set anywhere.",
+  "suggested_fix": "Change line 1293 to `limit = { has_global_flag = CWIC_oil_pricing_USSR }`.",
+  "shard": "shard_016",
+  "id": "C0047"
+ }
+]

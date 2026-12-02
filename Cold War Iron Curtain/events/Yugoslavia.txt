@@ -69,6 +69,104 @@ news_event = {
 	}
 }
 
+# Union proposal. ROOT = proposed partner, FROM = Yugoslavia.
+country_event = {
+	id = YUG_INTEGRATION.10
+	title = YUG_INTEGRATION.10.t
+	desc = YUG_INTEGRATION.10.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = YUG_INTEGRATION.10.a
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 has_opinion = { target = FROM value < 0 } }
+			modifier = { factor = 0.2 check_variable = { Sphere_Leader = SOV.id } }
+			modifier = { factor = 3 is_subject_of = FROM }
+		}
+		custom_effect_tooltip = YUG_INTEGRATION.10.a.tt
+		FROM = { country_event = { id = YUG_INTEGRATION.11 } }
+	}
+	option = {
+		name = YUG_INTEGRATION.10.b
+		ai_chance = { base = 50 }
+		FROM = { country_event = { id = YUG_INTEGRATION.12 } }
+	}
+}
+
+# Acceptance, rechecked before annexation. ROOT = Yugoslavia, FROM = partner.
+country_event = {
+	id = YUG_INTEGRATION.11
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				FROM = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+					OR = {
+						is_subject = no
+						is_subject_of = ROOT
+					}
+				}
+			}
+			if = {
+				limit = { FROM = { tag = PDG } }
+				news_event = YUG_INTEGRATION.1
+				set_cosmetic_tag = YUG_GRE_UNION
+			}
+			else = {
+				set_country_flag = YUG_union_with_@FROM
+			}
+			FROM = {
+				every_core_state = { add_core_of = ROOT }
+			}
+			annex_country = {
+				target = FROM
+				transfer_troops = yes
+			}
+			if = {
+				limit = {
+					NOT = { tag = PDG }
+					OR = {
+						has_country_flag = YUG_union_with_BUL
+						has_country_flag = YUG_union_with_ALB
+					}
+					OR = {
+						has_country_flag = YUG_union_with_BUL
+						NOT = { country_exists = BUL }
+					}
+					OR = {
+						has_country_flag = YUG_union_with_ALB
+						NOT = { country_exists = ALB }
+					}
+				}
+				news_event = yug.20
+				set_cosmetic_tag = YUG_Greater_Balkan
+				set_party_name = {
+					ideology = trotskyism
+					long_name = "Savez Komunista Balkana"
+					name = "SKB"
+				}
+			}
+		}
+	}
+}
+
+# Refused. ROOT = Yugoslavia, FROM = partner.
+country_event = {
+	id = YUG_INTEGRATION.12
+	title = YUG_INTEGRATION.12.t
+	desc = YUG_INTEGRATION.12.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = { name = YUG_INTEGRATION.12.a }
+}
+
 #tito grows old 1970
 
 country_event = {
@@ -465,12 +563,10 @@ country_event = {
 		ai_chance = {
 			factor = 5
 		}
-		effect_tooltip = {
-			create_country_leader = {
-				name = "Lazar Koliševski"
-				picture = "Lazar_Kolisevski.dds"
-				ideology = stalinism
-			}
+		create_country_leader = {
+			name = "Lazar Koliševski"
+			picture = "Lazar_Kolisevski.dds"
+			ideology = stalinism
 		}
 	}
 	option = {
@@ -1195,7 +1291,7 @@ country_event = {
 				yug_bosnian_opinion = 3
 			}
 			clamp_variable = {
-				var = yug_croatian_opinion
+				var = yug_bosnian_opinion
 				min = 0
 				max = 100
 			}
@@ -1426,8 +1522,8 @@ country_event = {
 			idea = drought
 			days = 60
 		}
-		set_variable = { THIS.idea_len_@token:DDR_idea_first_five_year_plan = 60 }
-		set_variable = { THIS.idea_date_@token:DDR_idea_first_five_year_plan = global.num_days }	
+		set_variable = { THIS.idea_len_@token:drought = 60 }
+		set_variable = { THIS.idea_date_@token:drought = global.num_days }
 		add_stability = -0.15
 		set_temp_variable = { yug_tempvar = -5 }
 		YUG_change_rof_var = yes							
@@ -1449,8 +1545,8 @@ country_event = {
 			idea = drought
 			days = 240
 		}
-		set_variable = { THIS.idea_len_@token:DDR_idea_first_five_year_plan = 240 }
-		set_variable = { THIS.idea_date_@token:DDR_idea_first_five_year_plan = global.num_days }	
+		set_variable = { THIS.idea_len_@token:drought = 240 }
+		set_variable = { THIS.idea_date_@token:drought = global.num_days }
 		add_stability = -0.2
 		set_temp_variable = { yug_tempvar = -55 }
 		YUG_change_rof_var = yes						
@@ -1656,7 +1752,7 @@ country_event = {
 	option = {
 		name = YUG_1950s.12.a	
 		add_popularity = {
-			ideology = social_democratic
+			ideology = Social_Democratic
 			popularity = -0.1
 		}		
 		add_popularity = {
@@ -1664,7 +1760,7 @@ country_event = {
 			popularity = -0.1
 		}		
 		add_popularity = {
-			ideology = liberal_conservatism
+			ideology = Liberal_Conservatism
 			popularity = -0.1
 		}																
 		add_popularity = {
@@ -1690,7 +1786,7 @@ country_event = {
 		name = YUG_NATO.1.a2
 		YUG = {
 			transfer_state = 756
-			add_ideas = nato_member
+			NATO_join = yes
 		}
 		756 = {
 			set_demilitarized_zone = no
@@ -2238,7 +2334,7 @@ country_event = {
 		news_event = YUG.59
 		every_country = {
 			limit = {
-				has_idea = nato_member
+				is_nato_member = yes
 			}
 			add_opinion_modifier = {
 				target = YUG
@@ -2530,7 +2626,7 @@ country_event = {
 		name = YUG.65.a
 		if = {
 			limit = {
-				has_idea = YUG_croatian_spring_1
+				has_idea = YUG_idea_croatian_spring_1
 			}
 			swap_ideas = {
 				remove_idea = YUG_idea_croatian_spring_1

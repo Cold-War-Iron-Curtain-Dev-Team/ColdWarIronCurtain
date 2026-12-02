@@ -1,0 +1,135 @@
+[
+ {
+  "file": "common/scripted_effects/UN_Voting.txt",
+  "line": 312,
+  "category": "other",
+  "summary": "The monthly infamy 'decay' subtracts -0.25, which adds 0.25 badboy every month to every country instead of decaying it.",
+  "evidence": "subtract_from_variable = { badboy = -0.25 }. Every other term in monthly_infamy_calc adds to badboy and nothing else lowers it, so infamy only ratchets up to the clamp of 100. arab_league_voting_scripted_effects.txt:99-100 has the same pattern.",
+  "suggested_fix": "subtract_from_variable = { badboy = 0.25 } (and clamp after the additions)",
+  "shard": "shard_025",
+  "id": "C0117"
+ },
+ {
+  "file": "common/scripted_effects/USA_1980s_scripted_effects.txt",
+  "line": 292,
+  "category": "copy-paste",
+  "summary": "setup_USA_Modern_Racial_Discrimination adds War_on_Drugs_Modifier instead of the racism modifier, so the RACISM_* variables it sets are never applied.",
+  "evidence": "add_dynamic_modifier = { modifier = War_on_Drugs_Modifier } followed by set_variable RACISM_STAB_PENALTY/RACISM_PROD_PENALTY/RACISM_BUSINESS_BONUS. Those variables are read only by USA_racial_discrimination_dynamic_modifier (common/dynamic_modifiers/IC_dynamic_modifiers.txt:823), which nothing in the mod ever adds.",
+  "suggested_fix": "modifier = USA_racial_discrimination_dynamic_modifier",
+  "shard": "shard_025",
+  "id": "C0116"
+ },
+ {
+  "file": "common/scripted_effects/USA_Indochina_Effects.txt",
+  "line": 111,
+  "category": "copy-paste",
+  "summary": "USA_indochina_negotiating_table_push gives 175 points in every branch, so the phase-based tiering the comment describes does nothing.",
+  "evidence": "phase 8 -> usa_indo_b_points = 175; phase 7 -> 175; else -> 175. The comment on line 110 says the push is 'worth most near the bottom of the ladder'.",
+  "suggested_fix": null,
+  "shard": "shard_025",
+  "id": "C0120"
+ },
+ {
+  "file": "common/scripted_effects/USA_congress_bill_queue.txt",
+  "line": 235,
+  "category": "copy-paste",
+  "summary": "Food_Security_Act_Vote bill is gated on the previous line's Desalinization flag instead of its own flag.",
+  "evidence": "else_if = { limit = { has_country_flag = Desalinization_Funding_and_Research_Act_Vote NOT = { is_in_array = { ... token:Food_Security_Act_Vote } } } activate_decision = Food_Security_Act_Vote } -- Food_Security_Act_Vote is set by Reagan/Bush/Baker/Rumsfeld 1984 focuses but never checked, so that bill never queues; Muskie's Desalinization flag wrongly queues it.",
+  "suggested_fix": "has_country_flag = Food_Security_Act_Vote",
+  "shard": "shard_026",
+  "id": "C0121"
+ },
+ {
+  "file": "common/scripted_effects/USA_congress_bill_queue.txt",
+  "line": 246,
+  "category": "copy-paste",
+  "summary": "Medicare_Part_L_Act_Vote bill is gated on the previous line's Repeal_the_Domestic_Automanufacturing_Content_Act_Vote flag.",
+  "evidence": "else_if = { limit = { has_country_flag = Repeal_the_Domestic_Automanufacturing_Content_Act_Vote NOT = { ... token:Medicare_Part_L_Act_Vote } } activate_decision = Medicare_Part_L_Act_Vote } -- Medicare_Part_L_Act_Vote is set in USA_Gore_First_Term_1988.txt:263 but never checked, so Gore's bill never queues.",
+  "suggested_fix": "has_country_flag = Medicare_Part_L_Act_Vote",
+  "shard": "shard_026",
+  "id": "C0122"
+ },
+ {
+  "file": "common/scripted_effects/USA_congress_bill_queue.txt",
+  "line": 277,
+  "category": "copy-paste",
+  "summary": "Amtrak_Restoration_Act_Vote bill is gated on the previous line's School_Voucher_Choice_Act_Vote flag.",
+  "evidence": "else_if = { limit = { has_country_flag = School_Voucher_Choice_Act_Vote NOT = { ... token:Amtrak_Restoration_Act_Vote } } activate_decision = Amtrak_Restoration_Act_Vote } -- Amtrak_Restoration_Act_Vote is set by Mondale/Wilson 1980 focuses but never checked here, so their bill never queues.",
+  "suggested_fix": "has_country_flag = Amtrak_Restoration_Act_Vote",
+  "shard": "shard_026",
+  "dups": [
+   "Amtrak Restoration Act vote is activated by the School Voucher flag rather than its own flag, so Mondale80/Wilson80 Amtrak focus never brings it to Congress."
+  ],
+  "id": "C0123"
+ },
+ {
+  "file": "common/scripted_effects/USA_congress_bill_queue.txt",
+  "line": 336,
+  "category": "copy-paste",
+  "summary": "Vietnam_Veterans_Benefits_Act_Vote bill is gated on Gramm_Rudman_Hollings_Balanced_Budget_Act_Vote (copied from line 330).",
+  "evidence": "else_if = { limit = { has_country_flag = Gramm_Rudman_Hollings_Balanced_Budget_Act_Vote NOT = { ... token:Vietnam_Veterans_Benefits_Act_Vote } } activate_decision = Vietnam_Veterans_Benefits_Act_Vote } -- Vietnam_Veterans_Benefits_Act_Vote is set in USA_Dole_1980.txt:454 but never checked, so Dole's bill never queues; many 1984 paths wrongly get it.",
+  "suggested_fix": "has_country_flag = Vietnam_Veterans_Benefits_Act_Vote",
+  "shard": "shard_026",
+  "id": "C0124"
+ },
+ {
+  "file": "common/scripted_effects/VIE_Effects.txt",
+  "line": 711,
+  "category": "copy-paste",
+  "summary": "The currentMoney > 15 check clears Ten_Money_Requirement_NOT_MET instead of Fifteen_Money_Requirement_NOT_MET, so the Fifteen flag can never be cleared once set.",
+  "evidence": "if = { limit = { check_variable = { currentMoney > 15 } } clr_country_flag = Ten_Money_Requirement_NOT_MET else = { set_country_flag = Fifteen_Money_Requirement_NOT_MET } } -- the sibling blocks clear and set the same flag; here the else branch sets Fifteen but the true branch clears Ten.",
+  "suggested_fix": "Change line 711 to clr_country_flag = Fifteen_Money_Requirement_NOT_MET",
+  "shard": "shard_027",
+  "id": "C0125"
+ },
+ {
+  "file": "common/scripted_effects/VIE_Effects.txt",
+  "line": 1287,
+  "category": "always-false",
+  "summary": "The second OR branch of VIE_fulro_uprising_tick requires FUL to have country flag rise_furlo, which is never set anywhere in the mod, so the existing-FUL path to the FULRO uprising can never fire.",
+  "evidence": "FUL = { has_country_flag = rise_furlo has_cosmetic_tag = MOT_FUL ... } -- a mod-wide grep finds 'rise_furlo' (and 'rise_fulro') only on this line; the flag name is also a likely misspelling of FULRO.",
+  "suggested_fix": null,
+  "shard": "shard_027",
+  "id": "C0126"
+ },
+ {
+  "file": "common/scripted_effects/VIN_Effects.txt",
+  "line": 410,
+  "category": "other",
+  "summary": "VIN_release_ho_chi_minh_party_role never removes Ho's ho_chi_minh_thought_socdem leader role, though VIN_party_role_ho_chi_minh grants it under a Social_Democratic government.",
+  "evidence": "Lines 183-185 give Ho `country_leader = { ideology = ho_chi_minh_thought_socdem ... }`; the release effect (414-425) only removes ho_chi_minh_thought, ho_chi_minh_thought_revsoc and maoist. Under Social_Democratic, setting a new general secretary (e.g. VIN_set_general_secretary_le_duan / _vo_nguyen_giap) leaves Ho holding the socdem leader role.",
+  "suggested_fix": "Add `if = { limit = { has_ideology = ho_chi_minh_thought_socdem } remove_country_leader_role = { ideology = ho_chi_minh_thought_socdem } }` inside VIN_Ho_Chi_Minh = { } in VIN_release_ho_chi_minh_party_role.",
+  "shard": "shard_028",
+  "id": "C0127"
+ },
+ {
+  "file": "common/scripted_effects/VIN_Effects.txt",
+  "line": 1289,
+  "category": "other",
+  "summary": "Xiangqi horse 'leg' (blocking) square is computed and assigned to the check vars, then immediately overwritten by the target square, so horse moves are never blocked (same in all 8 directions, government and reformist).",
+  "evidence": "1289-1293: `set_variable = { xiangqi_tmp_check_row = ROOT.xiangqi_tmp_leg_row }` / `..._col = ROOT.xiangqi_tmp_leg_col }` then directly `set_variable = { xiangqi_tmp_check_row = ROOT.xiangqi_tmp_target_row }` with no occupancy test between. Same pattern repeats for every direction in xiangqi_government_horse_generate_legal_moves (1272-1490) and xiangqi_reformist_horse_generate_legal_moves (2954-3172). Compare the elephant, which tests `NOT = { xiangqi_is_square_occupied = yes }` on the eye square before switching check vars to the target.",
+  "suggested_fix": "Wrap each direction like the elephant: after setting check vars to the leg square, `if = { limit = { NOT = { xiangqi_is_square_occupied = yes } } <set check vars to target; existing bounds/friendly check; add_legal_move> }`.",
+  "shard": "shard_028",
+  "id": "C0128"
+ },
+ {
+  "file": "common/scripted_effects/WAR_on_actions_scripted_effects.txt",
+  "line": 121,
+  "category": "typo",
+  "summary": "set_autonomy uses `autonomous_state` instead of `autonomy_state` throughout the file, so AZK/KUR/PER/IRQ subject status is never set as intended.",
+  "evidence": "`autonomous_state = autonomy_easternbloc` at lines 121, 126, 207, 273 and `autonomous_state = autonomy_IRI_associated_state` at 345; the correct key (used elsewhere, e.g. WW3_Asia_Scripted_Effects.txt:69) is `autonomy_state`.",
+  "suggested_fix": "Rename `autonomous_state` to `autonomy_state` at lines 121, 126, 207, 273, 345.",
+  "shard": "shard_029",
+  "id": "C0129"
+ },
+ {
+  "file": "common/scripted_effects/WGR_scripted_effects.txt",
+  "line": 228,
+  "category": "other",
+  "summary": "normalize_spd_faction_support divides each influence by the total (giving a 0-1 share) and then rounds, so both values collapse to 0 or 1.",
+  "evidence": "Influences start at 50/50 (WGR_Schumacher_49.txt:102-109); `divide_variable = { Ollenhauer_Influence = total_spd_faction }` gives 0.5, then `round_variable = Ollenhauer_Influence` / `Franke_Influence` gives 0 or 1.",
+  "suggested_fix": "Add `multiply_variable = { Ollenhauer_Influence = 100 }` and `multiply_variable = { Franke_Influence = 100 }` before the round_variable lines.",
+  "shard": "shard_029",
+  "id": "C0134"
+ }
+]

@@ -1,0 +1,164 @@
+# shard_111
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/national_focus/USA_1950s_WW3.txt` lines 1-1683
+- `common/national_focus/USA_1980_Term_FP.txt` lines 1-4366
+- `common/national_focus/USA_1980s_MIL.txt` lines 1-1635
+- `common/national_focus/USA_1984_Term_FP.txt` lines 1-4569
+- `common/national_focus/USA_1988_Term_FP.txt` lines 1-4871
+- `common/national_focus/USA_1990s_Administrations.txt` lines 1-529
+- `common/national_focus/USA_1990s_Shared.txt` lines 1-900
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `USAw.0` fired at `common/national_focus/USA_1950s_WW3.txt:19`
+- [Events fired but undefined] `USAw.1` fired at `common/national_focus/USA_1950s_WW3.txt:547`
+- [Events fired but undefined] `USAw.2` fired at `common/national_focus/USA_1950s_WW3.txt:545`, `common/national_focus/USA_1950s_WW3.txt:750`
+- [Events fired but undefined] `USAw.6` fired at `common/national_focus/USA_1950s_WW3.txt:763`
+- [Events fired but undefined] `USAww.1` fired at `common/national_focus/USA_1950s_WW3.txt:1207`
+- [Events fired but undefined] `USAww.10` fired at `common/national_focus/USA_1950s_WW3.txt:1396`
+- [Events fired but undefined] `USAww.11` fired at `common/national_focus/USA_1950s_WW3.txt:1398`
+- [Events fired but undefined] `USAww.15` fired at `common/national_focus/USA_1950s_WW3.txt:1420`
+- [Events fired but undefined] `USAww.16` fired at `common/national_focus/USA_1950s_WW3.txt:1423`
+- [Events fired but undefined] `USAww.17` fired at `common/national_focus/USA_1950s_WW3.txt:1132`
+- [Events fired but undefined] `USAww.18` fired at `common/national_focus/USA_1950s_WW3.txt:1100`
+- [Events fired but undefined] `USAww.19` fired at `common/national_focus/USA_1950s_WW3.txt:1118`
+- [Events fired but undefined] `USAww.2` fired at `common/national_focus/USA_1950s_WW3.txt:1227`
+- [Events fired but undefined] `USAww.3` fired at `common/national_focus/USA_1950s_WW3.txt:1255`
+- [Events fired but undefined] `USAww.4` fired at `common/national_focus/USA_1950s_WW3.txt:1257`
+- [Events fired but undefined] `USAww.5` fired at `common/national_focus/USA_1950s_WW3.txt:1304`
+- [Events fired but undefined] `USAww.6` fired at `common/national_focus/USA_1950s_WW3.txt:1322`
+- [Events fired but undefined] `USAww.7` fired at `common/national_focus/USA_1950s_WW3.txt:1323`, `common/national_focus/USA_1950s_WW3.txt:1349`
+- [Events fired but undefined] `USAww.8` fired at `common/national_focus/USA_1950s_WW3.txt:1351`
+- [global flags set but never checked] `Disabled_UN` set at `common/national_focus/USA_1950s_WW3.txt:1419`
+- [Decision references to undefined decisions] `USA_WW3_Counteroffensive` (activate_mission) at `common/national_focus/USA_1950s_WW3.txt:1615`
+- [Events fired but undefined] `GRD_CRISIS_NEG.1` fired at `common/national_focus/USA_1980_Term_FP.txt:2352`
+- [Events fired but undefined] `LEB_USA.11` fired at `common/national_focus/USA_1980_Term_FP.txt:676`
+- [Events fired but undefined] `LEB_USA.12` fired at `common/national_focus/USA_1980_Term_FP.txt:4209`
+- [Events fired but undefined] `LEB_USA.14` fired at `common/national_focus/USA_1980_Term_FP.txt:4236`
+- [Events fired but undefined] `LEB_USA.20` fired at `common/national_focus/USA_1980_Term_FP.txt:4176`
+- [Events fired but undefined] `LEB_USA.5` fired at `common/national_focus/USA_1980_Term_FP.txt:546`
+- [Events fired but undefined] `LEB_USA.9` fired at `common/national_focus/USA_1980_Term_FP.txt:597`
+- [Events fired but undefined] `SAF_USA80.1` fired at `common/national_focus/USA_1980_Term_FP.txt:3875`
+- [Events fired but undefined] `USA80CHINA.2` fired at `common/national_focus/USA_1980_Term_FP.txt:2542`
+- [country flags checked but never set] `Grenada_Mission_Succeeds` checked at `common/national_focus/USA_1980_Term_FP.txt:4146`
+- [global flags checked but never set] `Beiruit_Bombing` checked at `common/national_focus/USA_1980_Term_FP.txt:672`
+- [global flags checked but never set] `Ethiopian_Famine_Active` checked at `common/national_focus/USA_1980_Term_FP.txt:4073`
+- [global flags checked but never set] `Israeli_Invasion_of_Lebanon` checked at `common/national_focus/USA_1980_Term_FP.txt:982`
+- [global flags checked but never set] `Lebanese_Ambassador_Attack` checked at `common/national_focus/USA_1980_Term_FP.txt:567`
+- [global flags checked but never set] `Lebanese_Civil_War` checked at `common/national_focus/USA_1980_Term_FP.txt:490`
+- [global flags checked but never set] `Operation_Opera_Launched` checked at `common/national_focus/USA_1980_Term_FP.txt:1275`
+- [global flags checked but never set] `Solidarity_Crackdown` checked at `common/national_focus/USA_1980_Term_FP.txt:1599`
+- [Idea references to undefined ideas] `Frontline_Intelligence_Reports` (add_ideas) at `common/national_focus/USA_1980_Term_FP.txt:164`
+- [Decision references to undefined decisions] `American_Weapon_Delivery` (activate_mission) at `common/national_focus/USA_1980_Term_FP.txt:316`
+- [country flags set but never checked] `sdibudget1` set at `common/national_focus/USA_1980s_MIL.txt:1089` (cleared too)
+- [Events fired but undefined] `Geneva_Summit.0` fired at `common/national_focus/USA_1984_Term_FP.txt:1081`
+- [Events fired but undefined] `JAP_USA84.0` fired at `common/national_focus/USA_1984_Term_FP.txt:2328`
+- [Events fired but undefined] `JAP_USA84.1` fired at `common/national_focus/USA_1984_Term_FP.txt:2353`
+- [Events fired but undefined] `JAP_USA84.10` fired at `common/national_focus/USA_1984_Term_FP.txt:2430`
+- [Events fired but undefined] `JAP_USA84.4` fired at `common/national_focus/USA_1984_Term_FP.txt:2403`
+- [Events fired but undefined] `JAP_USA84.8` fired at `common/national_focus/USA_1984_Term_FP.txt:2376`
+- [Events fired but undefined] `JAP_USA84.9` fired at `common/national_focus/USA_1984_Term_FP.txt:2380`
+- [Events fired but undefined] `LBA_USA.0` fired at `common/national_focus/USA_1984_Term_FP.txt:2599`
+- [Events fired but undefined] `LBA_USA.1` fired at `common/national_focus/USA_1984_Term_FP.txt:2622`
+- [Events fired but undefined] `LBA_USA.10` fired at `common/national_focus/USA_1984_Term_FP.txt:2636`
+- [Events fired but undefined] `LBA_USA.4` fired at `common/national_focus/USA_1984_Term_FP.txt:2626`
+- [Events fired but undefined] `LBA_USA.50` fired at `common/national_focus/USA_1984_Term_FP.txt:3927`
+- [Events fired but undefined] `LBA_USA.7` fired at `common/national_focus/USA_1984_Term_FP.txt:2631`
+- [Events fired but undefined] `LIB_USA80.0` fired at `common/national_focus/USA_1984_Term_FP.txt:3343`
+- [Events fired but undefined] `LIB_USA80.1` fired at `common/national_focus/USA_1984_Term_FP.txt:3365`
+- [Events fired but undefined] `LIB_USA80.13` fired at `common/national_focus/USA_1984_Term_FP.txt:4255`
+- [Events fired but undefined] `LIB_USA80.14` fired at `common/national_focus/USA_1984_Term_FP.txt:4278`
+- [Events fired but undefined] `LIB_USA80.15` fired at `common/national_focus/USA_1984_Term_FP.txt:4304`
+- [Events fired but undefined] `LIB_USA80.16` fired at `common/national_focus/USA_1984_Term_FP.txt:4331`
+- [Events fired but undefined] `LIB_USA80.17` fired at `common/national_focus/USA_1984_Term_FP.txt:4334`
+- [Events fired but undefined] `LIB_USA80.2` fired at `common/national_focus/USA_1984_Term_FP.txt:3392`
+- [Events fired but undefined] `LIB_USA80.3` fired at `common/national_focus/USA_1984_Term_FP.txt:3416`
+- [Events fired but undefined] `LIB_USA80.4` fired at `common/national_focus/USA_1984_Term_FP.txt:3452`
+- [Events fired but undefined] `LIB_USA80.8` fired at `common/national_focus/USA_1984_Term_FP.txt:4228`
+- [Events fired but undefined] `PRC_USA84.1` fired at `common/national_focus/USA_1984_Term_FP.txt:2218`
+- [Events fired but undefined] `PRC_USA84.12` fired at `common/national_focus/USA_1984_Term_FP.txt:2305`
+- [Events fired but undefined] `PRC_USA84.4` fired at `common/national_focus/USA_1984_Term_FP.txt:2276`
+- [Events fired but undefined] `PRC_USA84.5` fired at `common/national_focus/USA_1984_Term_FP.txt:2267`
+- [Events fired but undefined] `PRC_USA84.8` fired at `common/national_focus/USA_1984_Term_FP.txt:2242`
+- [Events fired but undefined] `Reykjavik_Summit.0` fired at `common/national_focus/USA_1984_Term_FP.txt:1101`
+- [Events fired but undefined] `Toyota_War_USA.0` fired at `common/national_focus/USA_1984_Term_FP.txt:2714`
+- [Events fired but undefined] `Toyota_War_USA.1` fired at `common/national_focus/USA_1984_Term_FP.txt:2927`
+- [Events fired but undefined] `Toyota_War_USA.10` fired at `common/national_focus/USA_1984_Term_FP.txt:2742`
+- [Events fired but undefined] `Toyota_War_USA.13` fired at `common/national_focus/USA_1984_Term_FP.txt:2796`
+- [Events fired but undefined] `Toyota_War_USA.16` fired at `common/national_focus/USA_1984_Term_FP.txt:2801`
+- [Events fired but undefined] `Toyota_War_USA.19` fired at `common/national_focus/USA_1984_Term_FP.txt:2766`
+- [Events fired but undefined] `Toyota_War_USA.2` fired at `common/national_focus/USA_1984_Term_FP.txt:2889`
+- [Events fired but undefined] `Toyota_War_USA.22` fired at `common/national_focus/USA_1984_Term_FP.txt:2771`
+- [Events fired but undefined] `Toyota_War_USA.25` fired at `common/national_focus/USA_1984_Term_FP.txt:2828`
+- [Events fired but undefined] `Toyota_War_USA.34` fired at `common/national_focus/USA_1984_Term_FP.txt:2860`
+- [Events fired but undefined] `Toyota_War_USA.35` fired at `common/national_focus/USA_1984_Term_FP.txt:2862`
+- [Events fired but undefined] `Toyota_War_USA.37` fired at `common/national_focus/USA_1984_Term_FP.txt:4037`
+- [Events fired but undefined] `Toyota_War_USA.38` fired at `common/national_focus/USA_1984_Term_FP.txt:4058`
+- [Events fired but undefined] `Toyota_War_USA.39` fired at `common/national_focus/USA_1984_Term_FP.txt:4066`
+- [Events fired but undefined] `Toyota_War_USA.40` fired at `common/national_focus/USA_1984_Term_FP.txt:4068`
+- [Events fired but undefined] `Toyota_War_USA.41` fired at `common/national_focus/USA_1984_Term_FP.txt:4070`
+- [Events fired but undefined] `Toyota_War_USA.5` fired at `common/national_focus/USA_1984_Term_FP.txt:2894`
+- [Events fired but undefined] `Toyota_War_USA.9` fired at `common/national_focus/USA_1984_Term_FP.txt:2740`
+- [Events fired but undefined] `USA_JAP.11` fired at `common/national_focus/USA_1984_Term_FP.txt:2467`
+- [Events fired but undefined] `USA_JAP.12` fired at `common/national_focus/USA_1984_Term_FP.txt:2473`
+- [Events fired but undefined] `USA_JAP.13` fired at `common/national_focus/USA_1984_Term_FP.txt:2499`
+- [Events fired but undefined] `USA_JAP.14` fired at `common/national_focus/USA_1984_Term_FP.txt:2545`
+- [Events fired but undefined] `USA_JAP.15` fired at `common/national_focus/USA_1984_Term_FP.txt:2552`
+- [Events fired but undefined] `Washington_Summit.10` fired at `common/national_focus/USA_1984_Term_FP.txt:1271`
+- [country flags checked but never set] `Comprehensive_Anti_Apartheid_Act_Debate` checked at `common/national_focus/USA_1984_Term_FP.txt:3525`
+- [country flags checked but never set] `Libya_Coalition_Yes` checked at `common/national_focus/USA_1984_Term_FP.txt:4061`
+- [country flags checked but never set] `Pinochet_Refferendum` checked at `common/national_focus/USA_1984_Term_FP.txt:1878`
+- [country flags set but never checked] `Enable_Ethiopian_Contra_Focuses` set at `common/national_focus/USA_1984_Term_FP.txt:4414`
+- [country flags set but never checked] `Increased_Insurgency_Support` set at `common/national_focus/USA_1984_Term_FP.txt:4307`
+- [global flags checked but never set] `Chernoybl_Crisis_Start` checked at `common/national_focus/USA_1984_Term_FP.txt:1488`
+- [global flags checked but never set] `Liberia_Crisis_1980s` checked at `common/national_focus/USA_1984_Term_FP.txt:3340`
+- [Idea references to undefined ideas] `American_Maintenance_Aid` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:520`
+- [Idea references to undefined ideas] `American_Financing_Expanded` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:736`
+- [Idea references to undefined ideas] `MNNA_Designee` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:857`
+- [Idea references to undefined ideas] `Coordinated_International_Financing` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:2377`
+- [Idea references to undefined ideas] `Coordinated_International_Financing` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:2379`
+- [Idea references to undefined ideas] `Heavy_Japanese_Investment` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:2441`
+- [Idea references to undefined ideas] `Strengthened_Technological_Export_Controls` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:2522`
+- [Idea references to undefined ideas] `American_Financing_Expanded` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:3037`
+- [Idea references to undefined ideas] `American_Financing_Expanded` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:3315`
+- [Idea references to undefined ideas] `American_Intelligence_Sharing_SAF` (add_ideas) at `common/national_focus/USA_1984_Term_FP.txt:3723`
+- [Events fired but undefined] `Desert_Storm.10` fired at `common/national_focus/USA_1988_Term_FP.txt:4225`
+- [Events fired but undefined] `Desert_Storm.3` fired at `common/national_focus/USA_1988_Term_FP.txt:4137`
+- [Events fired but undefined] `Desert_Storm.5` fired at `common/national_focus/USA_1988_Term_FP.txt:4163`
+- [Events fired but undefined] `Desert_Storm.6` fired at `common/national_focus/USA_1988_Term_FP.txt:4250`
+- [Events fired but undefined] `Desert_Storm.9` fired at `common/national_focus/USA_1988_Term_FP.txt:4223`
+- [Events fired but undefined] `FP_CONTRA.0` fired at `common/national_focus/USA_1988_Term_FP.txt:2237`
+- [Events fired but undefined] `FP_CONTRA.1` fired at `common/national_focus/USA_1988_Term_FP.txt:2364`
+- [Events fired but undefined] `FP_CONTRA.10` fired at `common/national_focus/USA_1988_Term_FP.txt:2524`
+- [Events fired but undefined] `FP_CONTRA.100` fired at `common/national_focus/USA_1988_Term_FP.txt:2260`
+- [Events fired but undefined] `FP_CONTRA.101` fired at `common/national_focus/USA_1988_Term_FP.txt:2281`
+- [Events fired but undefined] `FP_CONTRA.108` fired at `common/national_focus/USA_1988_Term_FP.txt:4679`
+- [Events fired but undefined] `FP_CONTRA.111` fired at `common/national_focus/USA_1988_Term_FP.txt:2340`
+- [Events fired but undefined] `FP_CONTRA.2` fired at `common/national_focus/USA_1988_Term_FP.txt:2501`
+- [Events fired but undefined] `FP_CONTRA.3` fired at `common/national_focus/USA_1988_Term_FP.txt:2387`
+- [Events fired but undefined] `FP_CONTRA.4` fired at `common/national_focus/USA_1988_Term_FP.txt:2407`
+- [Events fired but undefined] `FP_CONTRA.5` fired at `common/national_focus/USA_1988_Term_FP.txt:2428`
+- [Events fired but undefined] `FP_CONTRA.6` fired at `common/national_focus/USA_1988_Term_FP.txt:2448`
+- [Events fired but undefined] `FP_CONTRA.8` fired at `common/national_focus/USA_1988_Term_FP.txt:2451`
+- [Events fired but undefined] `FP_CONTRA.9` fired at `common/national_focus/USA_1988_Term_FP.txt:2475`
+- [Events fired but undefined] `SOV_USA88b.0` fired at `common/national_focus/USA_1988_Term_FP.txt:3692`
+- [Events fired but undefined] `SOV_USA88b.1` fired at `common/national_focus/USA_1988_Term_FP.txt:3929`
+- [Events fired but undefined] `SOV_USA88b.15` fired at `common/national_focus/USA_1988_Term_FP.txt:3806`
+- [Events fired but undefined] `SOV_USA88b.16` fired at `common/national_focus/USA_1988_Term_FP.txt:3857`
+- [Events fired but undefined] `SOV_USA88b.19` fired at `common/national_focus/USA_1988_Term_FP.txt:3884`
+- [Events fired but undefined] `SOV_USA88b.3` fired at `common/national_focus/USA_1988_Term_FP.txt:4852`
+- [Events fired but undefined] `SOV_USA88b.4` fired at `common/national_focus/USA_1988_Term_FP.txt:4863`
+- [Events fired but undefined] `SOV_USA88b.9` fired at `common/national_focus/USA_1988_Term_FP.txt:3995`
+- [Events fired but undefined] `USA_IRQ88a.11` fired at `common/national_focus/USA_1988_Term_FP.txt:4187`
+- [Events fired but undefined] `USA_IRQ88a.2` fired at `common/national_focus/USA_1988_Term_FP.txt:4192`
+- [Events fired but undefined] `USA_IRQ88a.5` fired at `common/national_focus/USA_1988_Term_FP.txt:4197`
+- [Events fired but undefined] `USA_IRQ88b.18` fired at `common/national_focus/USA_1988_Term_FP.txt:4279`
+- [Events fired but undefined] `USA_PAN88.0` fired at `common/national_focus/USA_1988_Term_FP.txt:1977`
+- [Events fired but undefined] `USA_PAN88.1` fired at `common/national_focus/USA_1988_Term_FP.txt:2000`
+- [Events fired but undefined] `USA_PAN88.10` fired at `common/national_focus/USA_1988_Term_FP.txt:2073`
+- [Events fired but undefined] `USA_PAN88.11` fired at `common/national_focus/USA_1988_Term_FP.txt:2167`
+- [Events fired but undefined] `USA_PAN88.12` fired at `common/national_focus/USA_1988_Term_FP.txt:2188`
+- [Events fired but undefined] `USA_PAN88.13` fired at `common/national_focus/USA_1988_Term_FP.txt:2190`
+- [Events fired but undefined] `USA_PAN88.4` fired at `common/national_focus/USA_1988_Term_FP.txt:4608`

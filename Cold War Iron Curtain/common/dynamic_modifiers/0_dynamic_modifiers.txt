@@ -231,34 +231,12 @@ food_negative_in_capital = {	#Food Calculation
 	country_resource_cost_rubber = var:food_consumption
 
 	country_resource_rubber = var:FoodProdTotalBonus
-}
 
-resource_consumption = {
-	enable = {
-		always = yes
-	}
-	icon = GFX_modifiers_resource_consumption
-	country_resource_cost_steel = steel_consumption
-	country_resource_cost_oil = oil_consumption
-	country_resource_cost_chromium = nuclear_consumption
-	country_resource_cost_aluminium = aluminium_consumption
-	country_resource_cost_tungsten = rare_earth_consumption
-	country_resource_cost_coal = electricity_consumption
-
-	country_resource_steel = steel_resource_bonus
-	country_resource_oil = oil_resource_bonus
-	country_resource_aluminium = aluminium_resource_bonus
-	country_resource_chromium =  nuclear_resource_bonus
-	country_resource_tungsten = rare_earth_bonus
-
-	# Food shortages previously passed the full deficit ratio through to these
-	# modifiers, allowing a one-unit shortage to erase all stability and war
-	# support. Political penalties are now capped to ten percent of that ratio.
+	# Food shortages: political hit scaled to 10% of the deficit ratio, capped at -10%
 	stability_factor = food_penalty_political
 	war_support_factor = food_penalty_political
-	production_factory_max_efficiency_factor = food_penalty_production
-	production_speed_buildings_factor = food_penalty_construction
 }
+
 cwic_ai_trade_austerity = {
 	enable = {
 		always = yes
@@ -275,7 +253,6 @@ cwic_market_refunds = {
 		always = yes
 	}
 	icon = GFX_modifiers_resource_consumption
-	country_resource_coal = cwic_coal_market_refund
 	country_resource_rubber = cwic_rubber_market_refund
 	country_resource_chromium = cwic_chromium_market_refund
 }
@@ -416,8 +393,13 @@ economic_system_modifier = {
 
 	#New Modifiers = economic_modifier_market_resources
 	consumer_goods_export_rate = economic_modifier_market_resources
+	local_resources_steel_factor = economic_modifier_resource_output
+	local_resources_aluminium_factor = economic_modifier_resource_output
+	local_resources_chromium_factor = economic_modifier_resource_output
+	local_resources_tungsten_factor = economic_modifier_resource_output
+	local_resources_oil_factor = economic_modifier_resource_output
 
-	electricity_consumption_need = economic_modifier_electricity_consumption
+	factory_energy_consumption = economic_modifier_electricity_consumption
 	food_consumption_need = economic_modifier_food_consumption
 
 	education_gain_rate = economic_modifier_education_gain_rate
@@ -644,4 +626,14 @@ SAF_Local_Bantu_Authorities = { # State Modifier - Bantu Authorities Act chiefly
 	icon = GFX_modifiers_generic_resistance
 	resistance_target = 0.05
 	compliance_growth = -0.05
+}
+
+# Flat extra oil upkeep for antiquated industry (East Germany; Saudi focuses can raise it).
+# antiquated_industry_oil is whole oil units, lowered by modernisation focuses.
+# Added in DDR history and by the focuses that raise it; removes itself at 0.
+cwic_antiquated_industry = {
+	enable = { always = yes }
+	remove_trigger = { NOT = { check_variable = { antiquated_industry_oil > 0 } } }
+	icon = GFX_modifiers_resource_consumption
+	country_resource_cost_oil = antiquated_industry_oil
 }

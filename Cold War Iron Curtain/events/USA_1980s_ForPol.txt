@@ -635,8 +635,7 @@ country_event = {
 	is_triggered_only = yes
 
 	option = {
-		name = ""
-		news_event = LEB_USA.4
+		name = LEB_USA.2.a
 	}
 }
 country_event = {
@@ -959,7 +958,7 @@ country_event = {
 		name = USA_SOV_NUKE.18.a
 		ai_chance = { base = 5 }
 		add_ideas = Dismantled_WMD_Program
-		news_event = USA_SOV_NUKE.24
+		news_event = USA_SOV_NUKE.21
 		USA = { country_event = USA_SOV_NUKE.19 }
 	}
 	option = {
@@ -2506,7 +2505,7 @@ country_event = {
 		name = SOV_USA88.17.b
 		ai_chance = { base = 10 }
 		USA = {
-			country_event = SOV_USA88.18
+			country_event = SOV_USA88.19
 		}
 	}
 }
@@ -3164,15 +3163,16 @@ country_event = {
 	is_triggered_only = yes
 	option = { 
 		name = USA_IRQ88b.11.a
-		release_puppet_on_controlled = KUW
-		USA = {
-			country_event = USA_IRQ88b.14
+		if = {
+			limit = { cwic_kuwait_1990_can_negotiate = yes }
+			hidden_effect = { cwic_kuwait_1990_negotiate_withdrawal = yes }
 		}
 	}
 	option = { 
 		name = USA_IRQ88b.11.b
-		USA = {
-			country_event = USA_IRQ88b.15
+		if = {
+			limit = { country_exists = USA cwic_kuwait_1990_occupied = yes }
+			USA = { country_event = USA_IRQ88b.15 }
 		}
 	}
 }
@@ -3186,16 +3186,20 @@ country_event = {
 	is_triggered_only = yes
 	option = { 
 		name = USA_IRQ88b.12.a
-		release = KUW
-		add_ideas = American_Financing
-		USA = {
-			country_event = USA_IRQ88b.14
+		if = {
+			limit = { cwic_kuwait_1990_can_negotiate = yes }
+			hidden_effect = { cwic_kuwait_1990_negotiate_withdrawal = yes }
+			if = {
+				limit = { has_global_flag = Kuwait_1990_Crisis_Closed }
+				add_ideas = American_Financing
+			}
 		}
 	}
 	option = { 
 		name = USA_IRQ88b.12.b
-		USA = {
-			country_event = USA_IRQ88b.15
+		if = {
+			limit = { country_exists = USA cwic_kuwait_1990_occupied = yes }
+			USA = { country_event = USA_IRQ88b.15 }
 		}
 	}
 }
@@ -3209,15 +3213,16 @@ country_event = {
 	is_triggered_only = yes
 	option = { 
 		name = USA_IRQ88b.13.a
-		release = KUW
-		USA = {
-			country_event = USA_IRQ88b.14
+		if = {
+			limit = { cwic_kuwait_1990_can_negotiate = yes }
+			hidden_effect = { cwic_kuwait_1990_negotiate_withdrawal = yes }
 		}
 	}
 	option = { 
 		name = USA_IRQ88b.13.b
-		USA = {
-			country_event = USA_IRQ88b.15
+		if = {
+			limit = { country_exists = USA cwic_kuwait_1990_occupied = yes }
+			USA = { country_event = USA_IRQ88b.15 }
 		}
 	}
 }
@@ -3229,7 +3234,16 @@ country_event = {
 	desc = USA_IRQ88b.14.d
 	picture = GFX_USA_IRQ88b_14
 	is_triggered_only = yes
-	option = { name = "Stability returns." complete_national_focus = USA_FP88_Iraq_Withdraws_from_Kuwait }
+	option = {
+		name = "Stability returns."
+		if = {
+			limit = {
+				has_global_flag = Kuwait_1990_Crisis_Closed
+				cwic_kuwait_1990_us_has_focus_path = yes
+			}
+			complete_national_focus = USA_FP88_Iraq_Withdraws_from_Kuwait
+		}
+	}
 }
 
 country_event = {
@@ -3239,7 +3253,16 @@ country_event = {
 	desc = USA_IRQ88b.15.d
 	picture = GFX_USA_IRQ88b_15
 	is_triggered_only = yes
-	option = { name = "The war drags on." complete_national_focus = USA_FP88_Talks_Fail }
+	option = {
+		name = "The war drags on."
+		if = {
+			limit = {
+				cwic_kuwait_1990_occupied = yes
+				cwic_kuwait_1990_us_has_focus_path = yes
+			}
+			complete_national_focus = USA_FP88_Talks_Fail
+		}
+	}
 }
 
 news_event = {
@@ -4795,7 +4818,7 @@ country_event = {
 	}
 	option = {
 		name = Chernobyl_USA.5.b
-        add_ideas = Nuclear_Energy_Phaseout
+        add_ideas = Nuclear_Energy_Freeze
 	}
 }
 country_event = {
@@ -4975,7 +4998,7 @@ country_event = {
 	option = {
 		name = SOV_USA84.3.a
 		ai_chance = { base = 80 }
-		add_ideas = trade_treaty_ROM
+		add_ideas = trade_treaty_USA
 		USA = {
 			country_event = SOV_USA84.4
 			add_ideas = trade_treaty_HUN
@@ -5171,12 +5194,8 @@ country_event = {
 		name = SOV_USA84.15.a
 		ai_chance = { base = 30 }
 		USA = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = USA.id }
-			set_temp_variable = { influence_target = CHA.id }
-			change_influence_percentage = yes
 
-			country_event = SOV_USA84.17
+			country_event = SOV_USA84.16
 			add_ideas = American_Financing
 		}
 	}
@@ -6263,13 +6282,13 @@ country_event = {
 		add_ideas = USA_Voluntary_Export_Restraint_Policies
 		add_stability = -0.02
 		add_opinion_modifier = {
-			target = ARG
+			target = USA
 			modifier = large_increase
 		}
 		USA = {
 			country_event = JAP_USA80.3
 			add_opinion_modifier = {
-				target = USA
+				target = JAP
 				modifier = large_increase
 			}
 		}
@@ -7462,7 +7481,7 @@ country_event = {
 		name = USA_SAF_Collapse.13.b
 		ai_chance = { base = 30 }
 		USA = {
-			country_event = USA_SAF_Collapse.14
+			country_event = USA_SAF_Collapse.15
 		}
 	}
 }
@@ -7514,7 +7533,7 @@ country_event = {
 	option = {
 		name = USA_SAF_Collapse.16.b
 		USA = {
-			country_event = USA_SAF_Collapse.17
+			country_event = USA_SAF_Collapse.18
 		}
 	}
 }
@@ -8062,6 +8081,7 @@ country_event = {
 
 	option = {
 		name = KMT_NUCLEAR_USA.1.a
+		add_ideas = Dismantled_WMD_Program
 		ai_chance = { base = 15 }
 		USA = {
 			complete_national_focus = USA_FP80_The_End_of_the_Program
@@ -8073,7 +8093,6 @@ country_event = {
 		USA = {
 			complete_national_focus = USA_FP80_The_Program_Continues
 		}
-		add_ideas = Dismantled_WMD_Program
 	}
 }
 
@@ -8176,7 +8195,7 @@ country_event = {
 		clr_country_flag = moving_toward_yellow_trade_unions
 		
 		USA = {
-			country_event = US_LATAM84.6
+			country_event = US_LATAM84.5
 		}
 	}
 	option = {

@@ -1,0 +1,74 @@
+# Scope: country. Leads a sphere (self-member leaders and leaders outside any other sphere).
+CWIC_is_sphere_leader = {
+	exists = yes
+	is_subject = no
+	check_variable = { sphere_tag_list^num > 0 }
+	OR = {
+		check_variable = { Sphere_Leader = 0 }
+		check_variable = { Sphere_Leader = THIS.id }
+	}
+}
+
+# Scope: country. Has members other than itself.
+CWIC_sphere_leader_with_members = {
+	any_of = {
+		array = sphere_tag_list
+		value = cwic_sphere_member
+		NOT = { check_variable = { cwic_sphere_member = THIS.id } }
+	}
+}
+
+# Scope: country. An authored transition forbids general sphere changes.
+CWIC_sphere_route_locked = {
+	has_country_flag = CWIC_sphere_route_locked
+}
+
+# Scope: requester (ROOT), FROM = requested sphere leader. Rechecked on acceptance.
+CWIC_sphere_request_valid = {
+	exists = yes
+	is_subject = no
+	CWIC_sphere_route_locked = no
+	CWIC_sphere_leader_with_members = no
+	NOT = { check_variable = { Sphere_Leader = FROM.id } }
+	NOT = { has_war_with = FROM }
+	FROM = {
+		NOT = { tag = ROOT }
+		CWIC_is_sphere_leader = yes
+		CWIC_sphere_route_locked = no
+	}
+}
+
+# Scope: country. May leave its current sphere.
+CWIC_sphere_can_leave = {
+	exists = yes
+	is_subject = no
+	CWIC_sphere_route_locked = no
+	NOT = { check_variable = { Sphere_Leader = 0 } }
+	NOT = { check_variable = { Sphere_Leader = THIS.id } }
+}
+
+# ROOT/FROM diplomacy pair. Same sphere, same faction for an aligned country, or two
+# nonaligned countries (kept deliberately: neutral pairs keep lend-lease/volunteer access).
+# Two zeros never count as common membership elsewhere.
+CWIC_sphere_diplomacy_access = {
+	OR = {
+		AND = {
+			NOT = { check_variable = { ROOT.Sphere_Leader = 0 } }
+			check_variable = { ROOT.Sphere_Leader = FROM.Sphere_Leader }
+		}
+		AND = {
+			check_variable = { ROOT.Sphere_Leader = 0 }
+			check_variable = { FROM.Sphere_Leader = 0 }
+		}
+		AND = {
+			NOT = { check_variable = { ROOT.Sphere_Leader = 0 } }
+			FROM = { is_in_faction_with = ROOT }
+		}
+	}
+}
+
+# Scope: country; PREV = other country. Both belong to the same sphere (never true for two nonaligned).
+CWIC_same_sphere_as_prev = {
+	NOT = { check_variable = { Sphere_Leader = 0 } }
+	check_variable = { Sphere_Leader = PREV.Sphere_Leader }
+}

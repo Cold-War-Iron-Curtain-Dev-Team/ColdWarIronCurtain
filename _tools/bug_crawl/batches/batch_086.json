@@ -1,0 +1,152 @@
+[
+ {
+  "file": "events/Pakistan_1975_Democratic_Events.txt",
+  "line": 29,
+  "category": "dead-end",
+  "summary": "PAK_1975_Election.2 options require AL, PPP or PNA to reach a 20-weight plurality; for a player (or AI without a forcing game rule) where none does, the event has no valid option.",
+  "evidence": "three options each with count_triggers amount = 20 on a single party; no unconditioned fallback",
+  "suggested_fix": "Add a fallback option or make the last option the else-case",
+  "shard": "shard_047",
+  "id": "C0358"
+ },
+ {
+  "file": "events/Pakistan_1977_Elections.txt",
+  "line": 15,
+  "category": "dead-end",
+  "summary": "PAK_1977_Elections.1 has only two options, each gated on PPP or PNA reaching a 20-weight plurality; if another party leads or the vote splits, no option is valid and the election chain stalls.",
+  "evidence": "option a trigger: count_triggers amount = 20 (PPP leads); option b: same for PNA; no fallback option",
+  "suggested_fix": "Add a fallback option (or make one option's trigger the negation of the other)",
+  "shard": "shard_047",
+  "id": "C0357"
+ },
+ {
+  "file": "events/Pakistan_60s_Foriegn_Event_Chains.txt",
+  "line": 637,
+  "category": "cancel-out",
+  "summary": "PAK_Kashmir_Unrest.3 re-adds timed idea Radio_Free_Kashmir and then immediately swaps it out for Radio_Free_Kashmir2, so the timed add and its idea_len/idea_date variables are pointless and Radio_Free_Kashmir2 becomes permanent.",
+  "evidence": "add_timed_idea = { idea = Radio_Free_Kashmir days = 1095 } ... swap_ideas = { remove_idea = Radio_Free_Kashmir add_idea = Radio_Free_Kashmir2 }",
+  "suggested_fix": "Drop the add_timed_idea/set_variable lines; add Radio_Free_Kashmir2 as a timed idea if a duration is intended",
+  "shard": "shard_047",
+  "id": "C0355"
+ },
+ {
+  "file": "events/Pakistan_60s_Foriegn_Event_Chains.txt",
+  "line": 670,
+  "category": "cancel-out",
+  "summary": "PAK_Kashmir_Unrest.4 option b removes Radio_Free_Kashmir2 and then swap_ideas tries to remove the same (already removed) idea to add Kashmir_Agitation.",
+  "evidence": "remove_ideas = Radio_Free_Kashmir2 / swap_ideas = { remove_idea = Radio_Free_Kashmir2 add_idea = Kashmir_Agitation }",
+  "suggested_fix": "Delete the standalone 'remove_ideas = Radio_Free_Kashmir2' line",
+  "shard": "shard_047",
+  "id": "C0356"
+ },
+ {
+  "file": "events/Pakistan_60s_Foriegn_Event_Chains.txt",
+  "line": 816,
+  "category": "copy-paste",
+  "summary": "KASHMIR_60s.3 (status-quo settlement, India keeps its Kashmir) gives PAK cores on India's Kashmir states instead of RAJ cores.",
+  "evidence": "RAJ = { every_owned_state = { limit = { is_core_of = KAS } add_core_of = PAK } country_event = KASHMIR_60s.5 }  (.5 = 'Kashmir Normalized' for India, .4 = 'Kashmir Betrayed' for PAK)",
+  "suggested_fix": "add_core_of = RAJ inside the RAJ block",
+  "shard": "shard_047",
+  "id": "C0354"
+ },
+ {
+  "file": "events/Pakistani_Events.txt",
+  "line": 1224,
+  "category": "dead-end",
+  "summary": "Dem_Ayub65.5 option makes PAK fire Dem_Ayub65.5 again with no delay or fire_only_once, so the event loops forever (and stacks opinion modifiers).",
+  "evidence": "id = Dem_Ayub65.5 ... PAK = { add_opinion_modifier ... country_event = Dem_Ayub65.5 }",
+  "suggested_fix": "Remove the self-referencing country_event (or point it to the intended follow-up, e.g. Dem_Ayub65.6)",
+  "shard": "shard_047",
+  "id": "C0353"
+ },
+ {
+  "file": "events/Pakistani_Events.txt",
+  "line": 1356,
+  "category": "dead-end",
+  "summary": "DemRahman1970.0 options require PPP or Awami League to reach a 20-weight plurality; if neither does (non-forced case), no option is valid.",
+  "evidence": "option a: count_triggers amount = 20 PPP leads; option b: same for Awami_League; no fallback",
+  "suggested_fix": "Add a fallback option or make option b the else-case of option a",
+  "shard": "shard_047",
+  "id": "C0359"
+ },
+ {
+  "file": "events/Persia.txt",
+  "line": 251,
+  "category": "dead-end",
+  "summary": "persia.11 and persia.12 fire news.506, news.507 and news.508, and none of these events exist.",
+  "evidence": "news_event = { hours = 12 id = news.506 } (also news.507 at :268, news.508 at :313); grep finds no definition anywhere in events/",
+  "suggested_fix": "Define news.506-508 or remove the calls",
+  "shard": "shard_048",
+  "id": "C0360"
+ },
+ {
+  "file": "events/Philippines.txt",
+  "line": 502,
+  "category": "dead-end",
+  "summary": "HUK_insurgency.23 is only referenced inside effect_tooltip, so it never fires, and the .23 -> .18 -> .19/.20/.24 chain can never run.",
+  "evidence": "effect_tooltip = { country_event = HUK_insurgency.23 }; a mod-wide grep finds no other fire of HUK_insurgency.23, and .18 is fired only from .23",
+  "suggested_fix": "Fire it for real, e.g. hidden_effect = { country_event = { id = HUK_insurgency.23 days = 14 } } alongside the tooltip",
+  "shard": "shard_048",
+  "id": "C0361"
+ },
+ {
+  "file": "events/President_Robertson.txt",
+  "line": 86,
+  "category": "dead-end",
+  "summary": "Robertson88.2 (fired from the USA_Robertson_1988 focus tree) activates a mission that does not exist.",
+  "evidence": "activate_mission = Right_to_Life_Amendment_Passage; only Right_to_Life_Act_Vote and Right_to_Life_Constitutional_Amendment_Vote exist in common/decisions/US_HOUSE.txt",
+  "suggested_fix": null,
+  "shard": "shard_048",
+  "id": "C0362"
+ },
+ {
+  "file": "events/Project_FUBELT.txt",
+  "line": 103,
+  "category": "copy-paste",
+  "summary": "FUBELT.4.a, the positive stability reaction to the successful Chilean coup, includes communist Cuba alongside NATO members.",
+  "evidence": "trigger = { OR = { has_idea = nato_member tag = CUB } } add_stability = 0.02, while the SOV-aligned option .b gives -0.02",
+  "suggested_fix": "Remove tag = CUB from .a (Cuba gets .b through is_in_faction_with = SOV)",
+  "shard": "shard_048",
+  "id": "C0368"
+ },
+ {
+  "file": "events/Red_Scare_USA.txt",
+  "line": 470,
+  "category": "always-false",
+  "summary": "Red_Scare_Cul.3.b lists 16 TAG = checks with no OR, so the implicit AND can never be true and the option never shows.",
+  "evidence": "trigger = { TAG = SOV TAG = PRC TAG = KPA ... TAG = MLA }",
+  "suggested_fix": "Wrap the tag list in OR = { ... }",
+  "shard": "shard_048",
+  "id": "C0363"
+ },
+ {
+  "file": "events/Romania.txt",
+  "line": 128,
+  "category": "copy-paste",
+  "summary": "swfs.3.a transfers state 78 twice and never transfers 911, even though it cores 911 and renames it Basarabia de Nord.",
+  "evidence": "ROM = { transfer_state = 78 } / ROM = { transfer_state = 78 }, then 911 = { add_core_of = ROM } and set_state_name",
+  "suggested_fix": "Change line 128 to ROM = { transfer_state = 911 }",
+  "shard": "shard_048",
+  "id": "C0364"
+ },
+ {
+  "file": "events/Russia_1990s.txt",
+  "line": 33,
+  "category": "always-false",
+  "summary": "In CSTO.1/2/3, every add_to_faction is gated on RUS itself having is_in_faction = no, which is false once RUS has created or joined the faction, so no member is ever added.",
+  "evidence": "RUS = { if = { limit = { is_in_faction = no } create_faction_from_template ... } if = { limit = { is_in_faction = no } add_to_faction = UKR } ... } (also lines 72-79 and 107-114)",
+  "suggested_fix": "Check the target instead, e.g. if = { limit = { UKR = { is_in_faction = no } } add_to_faction = UKR }",
+  "shard": "shard_048",
+  "id": "C0365"
+ },
+ {
+  "file": "events/SOV_Khrushchev_Events.txt",
+  "line": 295,
+  "category": "cancel-out",
+  "summary": "SOV_KHR.5.a adds +0.05 and then -0.05 to the same variable, liberalism, so the net effect is zero.",
+  "evidence": "add_to_variable = { liberalism = 0.05 tooltip = liberalism_influence_tt } add_to_variable = { liberalism = -0.05 tooltip = stalinism_influence_tt }; SOV_KHR.6 and .8 likewise apply the same sign twice under the two tooltips",
+  "suggested_fix": null,
+  "shard": "shard_048",
+  "id": "C0366"
+ }
+]

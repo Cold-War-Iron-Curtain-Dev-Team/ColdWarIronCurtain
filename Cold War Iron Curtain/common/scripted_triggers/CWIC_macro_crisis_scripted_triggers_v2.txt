@@ -10,9 +10,8 @@
 #   crop failure, and food security.
 # - Economic contraction still wants a dedicated real GDP growth / GDPpc
 #   trend variable to be truly clean. Placeholder support is included.
-# - Energy crisis now references real oil/electricity demand and food/power
-#   pulse variables, but still lacks a perfect electricity production balance
-#   variable in the uploaded scripts.
+# - Energy crisis tracks oil shortfalls. Electricity is handled by the vanilla
+#   energy system (coal -> energy, factory energy consumption).
 # ============================================================
 
 
@@ -36,8 +35,7 @@ CWIC_has_food_accounting = {
 }
 
 CWIC_has_energy_accounting = {
-    has_variable = oil_consumption
-    has_variable = electricity_consumption
+    cwic_economy_enabled = yes
 }
 
 CWIC_has_macro_finance_accounting = {
@@ -394,27 +392,17 @@ CWIC_is_deflationary_crisis = {
 
 # ------------------------------------------------------------
 # 5) Energy Crisis
-# Uses real consumption variables from industrial pulse.
-# Electricity side is still a proxy until a national electricity
-# production / balance variable is formalized.
+# Oil shortfall only - electricity is the vanilla energy system.
 # ------------------------------------------------------------
 
 CWIC_is_energy_crisis_low = {
     date > 1949.6.1
     OR = {
         AND = {
-            has_variable = oil_consumption
+            cwic_economy_enabled = yes
             # resource@oil can go negative elsewhere in the system
             check_variable = { resource@oil < 0 }
         }
-        AND = {
-            has_variable = electricity_consumption
-            check_variable = { electricity_consumption > 10 }
-            # AND like the higher tiers - the old OR fired for every country in 1949 (nuclear plants did not exist yet)
-            check_variable = { fossil_fuel_plant_quantity < 2 }
-            check_variable = { nuclear_powerplant_quantity < 1 }
-        }
-        check_variable = { cwic_electricity_deficit_ratio > 0 }
     }
 }
 
@@ -422,16 +410,9 @@ CWIC_is_energy_crisis_medium = {
     date > 1949.6.1
     OR = {
         AND = {
-            has_variable = oil_consumption
+            cwic_economy_enabled = yes
             check_variable = { resource@oil < -10 }
         }
-        AND = {
-            has_variable = electricity_consumption
-            check_variable = { electricity_consumption > 20 }
-            check_variable = { fossil_fuel_plant_quantity < 2 }
-            check_variable = { nuclear_powerplant_quantity < 1 }
-        }
-        check_variable = { cwic_electricity_deficit_ratio > 0.10 }
     }
 }
 
@@ -439,17 +420,9 @@ CWIC_is_energy_crisis_high = {
     date > 1949.6.1
     OR = {
         AND = {
-            has_variable = oil_consumption
+            cwic_economy_enabled = yes
             check_variable = { resource@oil < -15 }
         }
-        AND = {
-            has_variable = electricity_consumption
-            check_variable = { electricity_consumption > 30 }
-            check_variable = { fossil_fuel_plant_quantity < 1 }
-            check_variable = { nuclear_powerplant_quantity < 1 }
-            check_variable = { nuclear_reactor_quantity < 1 }
-        }
-        check_variable = { cwic_electricity_deficit_ratio > 0.25 }
     }
 }
 
@@ -457,18 +430,9 @@ CWIC_is_energy_crisis_extreme = {
     date > 1949.6.1
     OR = {
         AND = {
-            has_variable = oil_consumption
+            cwic_economy_enabled = yes
             check_variable = { resource@oil < -20 }
         }
-        AND = {
-            has_variable = electricity_consumption
-            check_variable = { electricity_consumption > 40 }
-            check_variable = { fossil_fuel_plant_quantity < 1 }
-            check_variable = { nuclear_powerplant_quantity < 1 }
-            check_variable = { nuclear_reactor_quantity < 1 }
-            check_variable = { synthetic_refinery_quantity < 1 }
-        }
-        check_variable = { cwic_electricity_deficit_ratio > 0.50 }
     }
 }
 

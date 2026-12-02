@@ -1,0 +1,53 @@
+###########################
+# Chemical Warfare
+# cwic_chemical.1 - hidden, fired by cwic_chemical_release_authorised_effect in the using country
+# cwic_chemical.2 - news event shown to every country
+###########################
+
+add_namespace = cwic_chemical
+
+country_event = {
+	id = cwic_chemical.1
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		every_country = {
+			news_event = { id = cwic_chemical.2 }
+		}
+	}
+}
+
+news_event = {
+	id = cwic_chemical.2
+	title = cwic_chemical.2.t
+	desc = cwic_chemical.2.d
+	picture = GFX_news_event_generic_army
+
+	is_triggered_only = yes
+
+	# The using country
+	option = {
+		name = cwic_chemical.2.a
+		trigger = { tag = FROM }
+	}
+	# Its enemies
+	option = {
+		name = cwic_chemical.2.b
+		trigger = {
+			NOT = { tag = FROM }
+			has_war_with = FROM
+		}
+		add_opinion_modifier = { target = FROM modifier = cwic_used_chemical_weapons }
+		add_war_support = 0.02
+	}
+	# Everyone else
+	option = {
+		name = cwic_chemical.2.c
+		trigger = {
+			NOT = { tag = FROM }
+			NOT = { has_war_with = FROM }
+		}
+		add_opinion_modifier = { target = FROM modifier = cwic_used_chemical_weapons }
+	}
+}

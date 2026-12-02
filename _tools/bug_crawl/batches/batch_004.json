@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/decisions/Eritrean_War.txt",
+  "line": 13,
+  "category": "always-false",
+  "summary": "The_End_of_the_ELF and The_Liberation_of_Eritrea activation require tag = ERI AND tag = ETH, so they can never activate.",
+  "evidence": "activation = { tag = ERI tag = ETH has_country_flag = Eritrean_War ... } at lines 13-14 and 64-65.",
+  "suggested_fix": "Use OR = { tag = ERI tag = ETH } (or the single owning tag).",
+  "shard": "shard_058",
+  "id": "C0512"
+ },
+ {
+  "file": "common/decisions/Eritrean_War.txt",
+  "line": 532,
+  "category": "copy-paste",
+  "summary": "ETH_External_Support timeout re-activates ERI_External_Support instead of itself, so the Ethiopian support loop stops after one cycle.",
+  "evidence": "ETH_External_Support timeout_effect ends with activate_mission = ERI_External_Support.",
+  "suggested_fix": "activate_mission = ETH_External_Support.",
+  "shard": "shard_058",
+  "id": "C0513"
+ },
+ {
+  "file": "common/decisions/Ethiopia_60s.txt",
+  "line": 103,
+  "category": "always-false",
+  "summary": "crown_asfaw_wossen is visible only with country flag negus_amha_selassie, which is never set anywhere.",
+  "evidence": "has_country_flag = negus_amha_selassie; grep finds only checks (here and 60s_ETH.txt:2236,3087), no set_country_flag.",
+  "suggested_fix": null,
+  "shard": "shard_058",
+  "id": "C0515"
+ },
+ {
+  "file": "common/decisions/Ethiopia_60s.txt",
+  "line": 205,
+  "category": "always-false",
+  "summary": "provide_famine_relief_1 is only visible with the famine idea but its available needs NOT has_idea famine, so it can never be taken.",
+  "evidence": "available = { NOT = { has_idea = famine } ... } vs visible = { has_idea = famine ... }; the 50s version has no such NOT.",
+  "suggested_fix": "Remove the NOT = { has_idea = famine } block from available.",
+  "shard": "shard_058",
+  "id": "C0514"
+ },
+ {
+  "file": "common/decisions/First_Iraqi_Kurdish_War.txt",
+  "line": 15,
+  "category": "always-false",
+  "summary": "All three Kurdish war end missions require tag = KUR AND tag = IRQ in activation, which can never hold.",
+  "evidence": "activation = { tag = KUR tag = IRQ ... } at lines 15-16, 69-70, 119-120.",
+  "suggested_fix": "Use the single tag from allowed (IRQ, IRQ, KUR respectively).",
+  "shard": "shard_058",
+  "id": "C0516"
+ },
+ {
+  "file": "common/decisions/First_Iraqi_Kurdish_War.txt",
+  "line": 19,
+  "category": "copy-paste",
+  "summary": "Kurdish_Autonomy_Treaty checks YEM.YEMEN_insurgency vs CSA.YEMEN_insurgency, copied from the Yemen war.",
+  "evidence": "var = YEM.YEMEN_insurgency ... value = CSA.YEMEN_insurgency in an Iraqi-Kurdish mission; siblings use KUR/IRQ.KURD_insurgency.",
+  "suggested_fix": null,
+  "shard": "shard_058",
+  "id": "C0517"
+ },
+ {
+  "file": "common/decisions/First_Iraqi_Kurdish_War.txt",
+  "line": 206,
+  "category": "always-false",
+  "summary": "Strike_Al_Hasasakh requires global flag Six_Days_War_Ongoing, which is never set.",
+  "evidence": "has_global_flag = Six_Days_War_Ongoing; grep finds no set_global_flag for it.",
+  "suggested_fix": null,
+  "shard": "shard_058",
+  "id": "C0518"
+ },
+ {
+  "file": "common/decisions/First_Iraqi_Kurdish_War.txt",
+  "line": 299,
+  "category": "scope",
+  "summary": "Bomb_The_Iraqis (KUR only) requires kurd_funding > 0 on KUR, but kurd_funding is only added by third-party funders (Increase_KUR_Funding excludes KUR), so it is effectively always false.",
+  "evidence": "check_variable = { kurd_funding > 0 } in KUR scope; Increase_KUR_Funding visible NOT = { tag = KUR }, adds kurd_funding on the funder.",
+  "suggested_fix": "Check check_variable = { global_kurd_funding > 0 } or remove the condition.",
+  "shard": "shard_058",
+  "id": "C0519"
+ },
+ {
+  "file": "common/decisions/GRE.txt",
+  "line": 274,
+  "category": "always-false",
+  "summary": "GRE_Kill_Communists is allowed only for PDG but requires has_war_with = PDG (itself), so it is never visible or available.",
+  "evidence": "allowed = { tag = PDG } available = { has_war_with = PDG } visible = { has_war_with = PDG }.",
+  "suggested_fix": "Use has_war_with = GRE (or allow tag GRE).",
+  "shard": "shard_058",
+  "id": "C0520"
+ },
+ {
+  "file": "common/decisions/Huks_Insurgency.txt",
+  "line": 24,
+  "category": "other",
+  "summary": "huks_surrender removes all HUK cores first, then tries to clear huk_barrios on states that are core of HUK, so nothing gets cleared.",
+  "evidence": "every_state = { limit = { is_core_of = HUK } remove_core_of = HUK } ... later every_state = { limit = { is_core_of = HUK } clear_variable = huk_barrios }.",
+  "suggested_fix": "Move the clear_variable loop before the remove_core_of loop (or merge them).",
+  "shard": "shard_058",
+  "id": "C0521"
+ },
+ {
+  "file": "common/decisions/IC_Influence.txt",
+  "line": 2599,
+  "category": "copy-paste",
+  "summary": "FACTORY_Investment_Slot_2..10 build office_park instead of industrial_complex.",
+  "evidence": "FACTORY_Investment_Slot_1 timeout builds `type = industrial_complex` (line 2563), but Slots 2-10 build `type = office_park` (lines 2599, 2635, 2671, 2707, 2743, 2779, 2815, 2851, 2887) - copied from the OFFICE block. Invest_in_Factory checks free industrial_complex slots.",
+  "suggested_fix": "Change `type = office_park` to `type = industrial_complex` in FACTORY_Investment_Slot_2 through _10.",
+  "shard": "shard_059",
+  "id": "C0523"
+ },
+ {
+  "file": "common/decisions/IC_Influence.txt",
+  "line": 4376,
+  "category": "other",
+  "summary": "Renewable investment tech/qualifier ladder is inconsistent: tech III-VII branches use `= N` while tech II uses `< 2`, and tech VI is skipped.",
+  "evidence": "`renewables_I` + `qualifier = 0`, `renewables_II` + `qualifier < 2`, `renewables_III` + `qualifier = 3`, `renewables_IV` + `= 4`, `renewables_V` + `= 5`, `renewables_VII` + `= 6`. A state with qualifier 2 is blocked even with tech III-VII.",
+  "suggested_fix": "Likely `< 3`, `< 4`, `< 5`, `< 6` (and check renewables_VI vs VII); confirm intent.",
+  "shard": "shard_059",
+  "id": "C0526"
+ },
+ {
+  "file": "common/decisions/IC_Influence.txt",
+  "line": 4423,
+  "category": "var-unset",
+  "summary": "Foreign investment slot flags (RENEWABLE/FOSSIL/OFFICE/FACTORY/ARMS/AIR/ANTI_AIR/DOCK/AGRI/SI/WI/INFRA_Investment_N) are checked and cleared but never set, so every investment always picks slot 1 and the 10-slot system collapses to one.",
+  "evidence": "Every Invest_in_* complete_effect does `if = { limit = { NOT = { has_country_flag = RENEWABLE_Investment_1 } } set_variable = { RENEWABLE_Investment_Slot_1_Location = ... } activate_mission = RENEWABLE_Investment_Slot_1 }` with no set_country_flag; the mission timeout_effect only does `clr_country_flag = RENEWABLE_Investment_1` (line 3643). No set_country_flag for any *_Investment_N exists in the mod. A second investment while slot 1 runs overwrites Slot_1_Location/Duration, so the first state never gets its building.",
+  "suggested_fix": "Add `set_country_flag = <TYPE>_Investment_N` next to each `activate_mission = <TYPE>_Investment_Slot_N` in all 12 Invest_in_* decisions (lines ~4419-5990).",
+  "shard": "shard_059",
+  "id": "C0522"
+ },
+ {
+  "file": "common/decisions/IC_Influence.txt",
+  "line": 5995,
+  "category": "dead-end",
+  "summary": "join_the_naval_treaty costs 100 PP but has no complete_effect, so it never adds the idea/flag that leave_the_naval_treaty checks.",
+  "evidence": "join_the_naval_treaty has only available/visible/cost; leave_the_naval_treaty requires `has_country_flag = pacific_naval_treaty_adherent` and removes idea pacific_naval_treaty_adherent. Joining does nothing and stays repeatable.",
+  "suggested_fix": "Add `complete_effect = { add_ideas = pacific_naval_treaty_adherent set_country_flag = pacific_naval_treaty_adherent }`.",
+  "shard": "shard_059",
+  "id": "C0525"
+ },
+ {
+  "file": "common/decisions/IC_Influence.txt",
+  "line": 6125,
+  "category": "copy-paste",
+  "summary": "target_influencer_3 clamps influence_array_val^2 instead of ^3.",
+  "evidence": "`subtract_from_variable = { influence_array_val^3 = subtractInf }` then `clamp_variable = { var = influence_array_val^2 ... }`; siblings clamp their own index. Index 3 can go negative.",
+  "suggested_fix": "Change `var = influence_array_val^2` to `var = influence_array_val^3` at line 6125.",
+  "shard": "shard_059",
+  "id": "C0524"
+ }
+]

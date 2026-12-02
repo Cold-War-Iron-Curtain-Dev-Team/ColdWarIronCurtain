@@ -1,0 +1,184 @@
+# shard_041
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/French_Elections.txt` lines 1-4101
+- `events/GDR_1950s_Events.txt` lines 1-5323
+- `events/Gabon.txt` lines 1-142
+- `events/GeneratedNewsEvents.txt` lines 1-426
+- `events/Generic.txt` lines 1-16
+- `events/Geneva_Conference_Invitations.txt` lines 1-64
+- `events/Geneva_Conference_Session.txt` lines 1-385
+- `events/Germany.txt` lines 1-164
+- `events/Ghana_Events.txt` lines 1-302
+- `events/Ghanaian Skeleton Events.txt` lines 1-248
+- `events/Goa_War.txt` lines 1-199
+- `events/Greece.txt` lines 1-1039
+- `events/Greek_Elections.txt` lines 1-413
+- `events/Guinea-Bissau.txt` lines 1-250
+- `events/Guinea.txt` lines 1-79
+- `events/Guyana.txt` lines 1-204
+- `events/HOK_Events.txt` lines 1-3
+- `events/HUN_60s.txt` lines 1-706
+- `events/Hungarian_Events.txt` lines 1-280
+- `events/Hungarian_Revolution.txt` lines 1-420
+- `events/IC_Food_Pulse.txt` lines 1-73
+- `events/IC_Influence_events.txt` lines 1-350
+- `events/IC_Laos_Raid.txt` lines 1-106
+- `events/IC_Parliament.txt` lines 1-510
+- `events/IMF.txt` lines 1-83
+- `events/Iceland.txt` lines 1-490
+- `events/Ifni War.txt` lines 1-129
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `French_PM.7` fired at `events/French_Elections.txt:1544`
+- [Events defined but never fired] `Concordat.1` (country_event) defined `events/French_Elections.txt:3012` — is_triggered_only
+- [Events defined but never fired] `Evain_Accords.1` (country_event) defined `events/French_Elections.txt:3305` — is_triggered_only
+- [country flags checked but never set] `PMF_1953` checked at `events/France.txt:1709`, `events/France.txt:1719`, `events/French_Elections.txt:1676`
+- [country flags checked but never set] `SOV_DOCKER_STRIKES` checked at `events/French_Elections.txt:1756`
+- [country flags set but never checked] `FRA_MAY_68` set at `events/French_Elections.txt:3777`
+- [country flags set but never checked] `Law_passed` set at `events/French_Elections.txt:3173`
+- [country flags set but never checked] `Law_rejected` set at `events/French_Elections.txt:3191`
+- [country flags set but never checked] `Left_Victory` set at `events/French_Elections.txt:3142`
+- [country flags set but never checked] `Leg_Stalemate` set at `events/French_Elections.txt:3122`
+- [country flags set but never checked] `Motion_fail` set at `events/French_Elections.txt:3228`
+- [country flags set but never checked] `Motion_pass` set at `events/French_Elections.txt:3247`
+- [country flags set but never checked] `PCF_France` set at `events/French_Elections.txt:621`
+- [country flags set but never checked] `PCF_USSR_Support` set at `events/French_Elections.txt:72`
+- [country flags set but never checked] `PFC_Majority_1951` set at `events/French_Elections.txt:1760` (cleared too)
+- [country flags set but never checked] `Super_Event_Visible` set at `events/French_Elections.txt:620`, `events/Korean_War.txt:106`, `events/USA.txt:2294` (+11 more)
+- [country flags set but never checked] `Troisieme_Force_Majority_1951` set at `events/French_Elections.txt:1550`, `events/French_Elections.txt:1719`
+- [country flags set but never checked] `UNEF_meeting` set at `events/French_Elections.txt:3863`
+- [country flags set but never checked] `URP_Victory` set at `events/French_Elections.txt:3108`
+- [country flags set but never checked] `VGE_1974` set at `events/French_Elections.txt:2031`
+- [country flags set but never checked] `VGE_1995` set at `events/French_Elections.txt:2393`
+- [country flags set but never checked] `balladur_2002` set at `events/French_Elections.txt:2525`
+- [country flags set but never checked] `bayrou_2007` set at `events/French_Elections.txt:2633`
+- [country flags set but never checked] `chabant_1988` set at `events/French_Elections.txt:2303`
+- [country flags set but never checked] `chirac_1981` set at `events/French_Elections.txt:2188`
+- [country flags set but never checked] `chirac_1988` set at `events/French_Elections.txt:2324`
+- [country flags set but never checked] `chirac_1995` set at `events/French_Elections.txt:2414`
+- [country flags set but never checked] `chirac_2002` set at `events/French_Elections.txt:2501`
+- [country flags set but never checked] `eco_and_social_emp_law` set at `events/French_Elections.txt:3165`
+- [country flags set but never checked] `fillon_2017` set at `events/French_Elections.txt:2830`
+- [country flags set but never checked] `french_civil_war` set at `events/French_Elections.txt:3725`
+- [country flags set but never checked] `french_elections_1953` set at `events/French_Elections.txt:1580`
+- [country flags set but never checked] `french_elections_1965` set at `events/French_Elections.txt:1804`
+- [country flags set but never checked] `french_elections_1969` set at `events/French_Elections.txt:1882`
+- [country flags set but never checked] `french_elections_1974` set at `events/French_Elections.txt:2013`
+- [country flags set but never checked] `french_elections_1981` set at `events/French_Elections.txt:2120`
+- [country flags set but never checked] `french_elections_1988` set at `events/French_Elections.txt:2258`
+- [country flags set but never checked] `french_elections_1995` set at `events/French_Elections.txt:2372`
+- [country flags set but never checked] `french_elections_2002` set at `events/French_Elections.txt:2483`
+- [country flags set but never checked] `french_elections_2007` set at `events/French_Elections.txt:2594`
+- [country flags set but never checked] `french_elections_2012` set at `events/French_Elections.txt:2705`
+- [country flags set but never checked] `french_elections_2017` set at `events/French_Elections.txt:2811`
+- [country flags set but never checked] `french_legislative_elections_1967` set at `events/French_Elections.txt:3098`
+- [country flags set but never checked] `georges_marchais_1974` set at `events/French_Elections.txt:2094`
+- [country flags set but never checked] `georges_marchais_1981` set at `events/French_Elections.txt:2227`
+- [country flags set but never checked] `grenelles_agreements` set at `events/French_Elections.txt:3958`
+- [country flags set but never checked] `hamon_2017` set at `events/French_Elections.txt:2847`
+- [country flags set but never checked] `hollande_2012` set at `events/French_Elections.txt:2764`
+- [country flags set but never checked] `hollande_2017` set at `events/French_Elections.txt:2871`
+- [country flags set but never checked] `jospin_1988` set at `events/French_Elections.txt:2452`
+- [country flags set but never checked] `jospin_2002` set at `events/French_Elections.txt:2542`
+- [country flags set but never checked] `law_on_connection_passed` set at `events/French_Elections.txt:4054`
+- [country flags set but never checked] `lepen_2007` set at `events/French_Elections.txt:2674`
+- [country flags set but never checked] `lepen_2012` set at `events/French_Elections.txt:2785`
+- [country flags set but never checked] `lepen_2017` set at `events/French_Elections.txt:2892`, `events/French_Elections.txt:2913`, `events/French_Elections.txt:2939`
+- [country flags set but never checked] `maoist_nanterre` set at `events/French_Elections.txt:3778`
+- [country flags set but never checked] `may_first` set at `events/French_Elections.txt:3800`
+- [country flags set but never checked] `may_first_death` set at `events/French_Elections.txt:3924`
+- [country flags set but never checked] `may_general_strike` set at `events/French_Elections.txt:3891`
+- [country flags set but never checked] `may_massive_rev` set at `events/French_Elections.txt:3975`
+- [country flags set but never checked] `may_multiple_death` set at `events/French_Elections.txt:3941`
+- [country flags set but never checked] `may_sorbonne_day1` set at `events/French_Elections.txt:3817`
+- [country flags set but never checked] `may_sorbonne_day2` set at `events/French_Elections.txt:3838`
+- [country flags set but never checked] `may_strike_banned` set at `events/French_Elections.txt:3993`
+- [country flags set but never checked] `mitterand_1974` set at `events/French_Elections.txt:2069`
+- [country flags set but never checked] `mitterand_1981` set at `events/French_Elections.txt:2205`
+- [country flags set but never checked] `mitterand_1988` set at `events/French_Elections.txt:2341`
+- [country flags set but never checked] `motion_of_censor` set at `events/French_Elections.txt:3217`
+- [country flags set but never checked] `pompidou_meet_degaulle` set at `events/French_Elections.txt:4010`
+- [country flags set but never checked] `referendum_fr` set at `events/French_Elections.txt:4031`
+- [country flags set but never checked] `sarkozy_2007` set at `events/French_Elections.txt:2612`
+- [country flags set but never checked] `sarkozy_2012` set at `events/French_Elections.txt:2723`
+- [Events defined but never fired] `Dahlem.11` (country_event) defined `events/GDR_1950s_Events.txt:2101` — is_triggered_only
+- [Events defined but never fired] `Dahlem.12` (country_event) defined `events/GDR_1950s_Events.txt:2114` — is_triggered_only
+- [Events defined but never fired] `Dahlem.19` (country_event) defined `events/GDR_1950s_Events.txt:2192` — is_triggered_only
+- [Events defined but never fired] `Dahlem.20` (country_event) defined `events/GDR_1950s_Events.txt:2205` — is_triggered_only
+- [Events defined but never fired] `Dahlem.23` (news_event) defined `events/GDR_1950s_Events.txt:2261` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.0` (country_event) defined `events/GDR_1950s_Events.txt:4859` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.1` (country_event) defined `events/GDR_1950s_Events.txt:4876` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.10` (news_event) defined `events/GDR_1950s_Events.txt:4958` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.11` (news_event) defined `events/GDR_1950s_Events.txt:4973` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.2` (country_event) defined `events/GDR_1950s_Events.txt:4893` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.3` (country_event) defined `events/GDR_1950s_Events.txt:4906` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.4` (country_event) defined `events/GDR_1950s_Events.txt:4919` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.5` (country_event) defined `events/GDR_1950s_Events.txt:4932` — is_triggered_only
+- [Events defined but never fired] `GDR_1956_UNREST.6` (country_event) defined `events/GDR_1950s_Events.txt:4945` — is_triggered_only
+- [Events defined but never fired] `GDR_APG.0` (country_event) defined `events/GDR_1950s_Events.txt:4801` — is_triggered_only
+- [Events defined but never fired] `GDR_APG.1` (country_event) defined `events/GDR_1950s_Events.txt:4814` — is_triggered_only
+- [Events defined but never fired] `GDR_APG.2` (country_event) defined `events/GDR_1950s_Events.txt:4831` — is_triggered_only
+- [Events defined but never fired] `GDR_APG.3` (news_event) defined `events/GDR_1950s_Events.txt:4844` — is_triggered_only
+- [Events defined but never fired] `GDR_Adam.10` (country_event) defined `events/GDR_1950s_Events.txt:3847` — is_triggered_only
+- [Events defined but never fired] `GDR_Adam.4` (country_event) defined `events/GDR_1950s_Events.txt:3782` — is_triggered_only
+- [Events defined but never fired] `GDR_Adam.5` (country_event) defined `events/GDR_1950s_Events.txt:3795` — is_triggered_only
+- [Events defined but never fired] `GDR_Adam.6` (country_event) defined `events/GDR_1950s_Events.txt:3808` — is_triggered_only
+- [Events defined but never fired] `GDR_Adam.7` (news_event) defined `events/GDR_1950s_Events.txt:3953` — is_triggered_only
+- [Events defined but never fired] `GDR_Initial_Shared.6` (country_event) defined `events/GDR_1950s_Events.txt:502` — is_triggered_only
+- [Events defined but never fired] `GDR_Initial_Shared.7` (country_event) defined `events/GDR_1950s_Events.txt:515` — is_triggered_only
+- [Events defined but never fired] `GDR_Reimann53.10` (country_event) defined `events/GDR_1950s_Events.txt:4642` — is_triggered_only
+- [Events defined but never fired] `GDR_Reimann53.11` (news_event) defined `events/GDR_1950s_Events.txt:4741` — is_triggered_only
+- [Events defined but never fired] `GDR_Reimann53.13` (country_event) defined `events/GDR_1950s_Events.txt:4674` — is_triggered_only
+- [Events defined but never fired] `GDR_Reimann53.14` (country_event) defined `events/GDR_1950s_Events.txt:4687` — is_triggered_only
+- [Events defined but never fired] `GDR_Reimann53.18` (news_event) defined `events/GDR_1950s_Events.txt:4771` — is_triggered_only
+- [Events defined but never fired] `Gerlach.10` (country_event) defined `events/GDR_1950s_Events.txt:3657` — is_triggered_only
+- [Events defined but never fired] `Gerlach.4` (country_event) defined `events/GDR_1950s_Events.txt:3579` — is_triggered_only
+- [Events defined but never fired] `Gerlach.5` (country_event) defined `events/GDR_1950s_Events.txt:3592` — is_triggered_only
+- [Events defined but never fired] `Gerlach.9` (country_event) defined `events/GDR_1950s_Events.txt:3644` — is_triggered_only
+- [Events defined but never fired] `Grotewohl53.15` (country_event) defined `events/GDR_1950s_Events.txt:694` — is_triggered_only
+- [Events defined but never fired] `Grotewohl53.16` (country_event) defined `events/GDR_1950s_Events.txt:707` — is_triggered_only
+- [Events defined but never fired] `Grotewohl53.8` (country_event) defined `events/GDR_1950s_Events.txt:810` — is_triggered_only
+- [Events defined but never fired] `Grotewohl53.9` (country_event) defined `events/GDR_1950s_Events.txt:823` — is_triggered_only
+- [Events defined but never fired] `Grotewohl_Initial.14` (country_event) defined `events/GDR_1950s_Events.txt:1226` — is_triggered_only
+- [Events defined but never fired] `Grotewohl_Initial.15` (country_event) defined `events/GDR_1950s_Events.txt:1239` — is_triggered_only
+- [Events defined but never fired] `Herrnstadt.15` (country_event) defined `events/GDR_1950s_Events.txt:2497` — is_triggered_only
+- [Events defined but never fired] `Herrnstadt.16` (country_event) defined `events/GDR_1950s_Events.txt:2510` — is_triggered_only
+- [Events defined but never fired] `Herrnstadt.17` (news_event) defined `events/GDR_1950s_Events.txt:2581` — is_triggered_only
+- [Events defined but never fired] `Herrnstadt.20` (country_event) defined `events/GDR_1950s_Events.txt:2393` — is_triggered_only
+- [Events defined but never fired] `Herrnstadt.21` (country_event) defined `events/GDR_1950s_Events.txt:2406` — is_triggered_only
+- [Events defined but never fired] `Herrnstadt.22` (news_event) defined `events/GDR_1950s_Events.txt:2536` — is_triggered_only
+- [Events defined but never fired] `Neumann.11` (country_event) defined `events/GDR_1950s_Events.txt:1670` — is_triggered_only
+- [Events defined but never fired] `Neumann.12` (country_event) defined `events/GDR_1950s_Events.txt:1683` — is_triggered_only
+- [Events defined but never fired] `Oelsner.10` (country_event) defined `events/GDR_1950s_Events.txt:4134` — is_triggered_only
+- [Events defined but never fired] `Oelsner.8` (country_event) defined `events/GDR_1950s_Events.txt:4108` — is_triggered_only
+- [Events defined but never fired] `Oelsner.9` (country_event) defined `events/GDR_1950s_Events.txt:4121` — is_triggered_only
+- [Events defined but never fired] `Steinhoff.4` (country_event) defined `events/GDR_1950s_Events.txt:4232` — is_triggered_only
+- [Events defined but never fired] `Steinhoff.5` (country_event) defined `events/GDR_1950s_Events.txt:4245` — is_triggered_only
+- [Events defined but never fired] `Wirth.11` (country_event) defined `events/GDR_1950s_Events.txt:3009` — is_triggered_only
+- [Events defined but never fired] `Wirth.12` (country_event) defined `events/GDR_1950s_Events.txt:3022` — is_triggered_only
+- [Events defined but never fired] `Wirth.16` (country_event) defined `events/GDR_1950s_Events.txt:3093` — is_triggered_only
+- [Events defined but never fired] `Wirth.17` (country_event) defined `events/GDR_1950s_Events.txt:3106` — is_triggered_only
+- [country flags set but never checked] `DDR_1953_grotewohl_removed` set at `events/GDR_1950s_Events.txt:5210`
+- [country flags set but never checked] `DDR_1953_herrnstadt_succeeds` set at `events/GDR_1950s_Events.txt:5162`
+- [country flags set but never checked] `FCB_reimann_berlin_government_proclaimed` set at `events/GDR_1950s_Events.txt:5002`
+- [Events defined but never fired] `ger.3` (country_event) defined `events/Germany.txt:64` — is_triggered_only
+- [country flags set but never checked] `WGR_1956_generals` set at `events/Germany.txt:72`, `events/WGR_Events.txt:94`
+- [Focus references to undefined focuses] `GHA_60s_Muslim_Association_Party` (complete_national_focus) at `events/Ghana_Events.txt:258`
+- [Events defined but never fired] `goa.4` (country_event) defined `events/Goa_War.txt:85` — is_triggered_only
+- [Events defined but never fired] `goa.5` (country_event) defined `events/Goa_War.txt:109` — is_triggered_only
+- [Events defined but never fired] `goa.6` (country_event) defined `events/Goa_War.txt:126` — is_triggered_only
+- [Events defined but never fired] `goa.7` (country_event) defined `events/Goa_War.txt:146` — is_triggered_only
+- [Events defined but never fired] `GRE.10` (country_event) defined `events/Greece.txt:513` — is_triggered_only
+- [Events defined but never fired] `cyprus.1` (news_event) defined `events/Greece.txt:540` — is_triggered_only
+- [Events defined but never fired] `cyprus.100` (country_event) defined `events/Greece.txt:656` — is_triggered_only
+- [Events defined but never fired] `cyprus.200` (country_event) defined `events/Greece.txt:680` — is_triggered_only
+- [Events defined but never fired] `gre.2` (country_event) defined `events/Greece.txt:482` — is_triggered_only
+- [Events defined but never fired] `gre.3` (country_event) defined `events/Greece.txt:499` — is_triggered_only
+- [Events defined but never fired] `greece.100` (news_event) defined `events/Greece.txt:290` — is_triggered_only
+- [Events defined but never fired] `greece.101` (news_event) defined `events/Greece.txt:328` — is_triggered_only
+- [Events defined but never fired] `greece.200` (news_event) defined `events/Greece.txt:309` — is_triggered_only
+- [Events defined but never fired] `greece.junta.1` (country_event) defined `events/Greece.txt:216` — is_triggered_only
+- [Events defined but never fired] `greece.junta.100` (news_event) defined `events/Greece.txt:252` — is_triggered_only

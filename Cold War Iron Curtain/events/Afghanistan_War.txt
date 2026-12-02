@@ -710,26 +710,36 @@ country_event = {
 	picture = GFX_AFG_War_13
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		AFG = {
+			cwic_afghan_war_opposition_at_war = yes
+			OR = { is_subject = no is_subject_of = SOV }
+		}
+	}
 
 	option = {
 		name = AFG_War.13.a
-		puppet = AFG
+		if = {
+			limit = { AFG = { is_subject = no } }
+			puppet = { target = AFG end_wars = no end_civil_wars = no }
+		}
 		load_oob = SOV_1979
-		declare_war_on = {
-			target = AGN
-			type = annex_everything
+		if = {
+			limit = { AFG = { has_war_with = AGN } NOT = { has_war_with = AGN } NOT = { has_war_together_with = AGN } }
+			add_to_war = { targeted_alliance = AFG enemy = AGN hostility_reason = asked_to_join single_target_only = yes }
 		}
-		declare_war_on = {
-			target = SEE
-			type = annex_everything
+		if = {
+			limit = { AFG = { has_war_with = SEE } NOT = { has_war_with = SEE } NOT = { has_war_together_with = SEE } }
+			add_to_war = { targeted_alliance = AFG enemy = SEE hostility_reason = asked_to_join single_target_only = yes }
 		}
-		declare_war_on = {
-			target = TAL
-			type = annex_everything
+		if = {
+			limit = { AFG = { has_war_with = TAL } NOT = { has_war_with = TAL } NOT = { has_war_together_with = TAL } }
+			add_to_war = { targeted_alliance = AFG enemy = TAL hostility_reason = asked_to_join single_target_only = yes }
 		}
-		declare_war_on = {
-			target = LOP
-			type = annex_everything
+		if = {
+			limit = { AFG = { has_war_with = LOP } NOT = { has_war_with = LOP } NOT = { has_war_together_with = LOP } }
+			add_to_war = { targeted_alliance = AFG enemy = LOP hostility_reason = asked_to_join single_target_only = yes }
 		}
 		AFG = {
 			retire_country_leader = yes
@@ -972,7 +982,7 @@ country_event = {
 
 	option = {
 		name = AFG_War.26.a
-		PAK = { country_event = AFG_War.26 }
+		PAK = { country_event = AFG_War.27 }
 	}
 }#Ceasefire with Pakistani Parties (Pakistan event)
 country_event = {
@@ -994,7 +1004,7 @@ country_event = {
 				days = 182
 			}
 		}
-		AFG = { country_event = { id = AFG_War.27 days = 182 } }
+		AFG = { country_event = { id = AFG_War.28 days = 182 } }
 	}
 }	
 #Incorporate Pakistani Parties (Afghanistan event)
@@ -1085,6 +1095,7 @@ country_event = {
 	picture = GFX_AFG_War_32
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { tag = SOV }
 	
 	option = {
 		name = AFG_War.32.a
@@ -1099,14 +1110,15 @@ country_event = {
 	picture = GFX_AFG_War_33
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = { tag = SOV }
 	
 	option = {
 		name = AFG_War.33.a
-		white_peace = TAL
-		white_peace = SEE
-		white_peace = AGN
-		white_peace = LOP
-		set_autonomy = { target = AFG autonomy_state = autonomy_free }
+		if = { limit = { has_war_with = TAL } white_peace = TAL }
+		if = { limit = { has_war_with = SEE } white_peace = SEE }
+		if = { limit = { has_war_with = AGN } white_peace = AGN }
+		if = { limit = { has_war_with = LOP } white_peace = LOP }
+		if = { limit = { AFG = { is_subject_of = SOV } } end_puppet = AFG }
 		news_event = AFG_War.34
 	}
 }#Soviet Withdrawal Complete (Global)

@@ -1,0 +1,132 @@
+[
+ {
+  "file": "common/national_focus/SOV_Brezhnev.txt",
+  "line": 1040,
+  "category": "other",
+  "summary": "Follow_the_KGBs_Lead adds idea Vladimir_Semichastny, which is not defined anywhere, so the focus reward does nothing.",
+  "evidence": "add_ideas = Vladimir_Semichastny \u2014 grep across the mod finds no idea or character with this token (unlike Yuri_Andropov used at line 733).",
+  "suggested_fix": null,
+  "shard": "shard_107",
+  "id": "C1081"
+ },
+ {
+  "file": "common/national_focus/SOV_Brezhnev.txt",
+  "line": 1276,
+  "category": "other",
+  "summary": "Let_Schleolokov_Handle_Repression adds idea Nikolai_Shchelokov, which is not defined anywhere, so the focus reward does nothing.",
+  "evidence": "add_ideas = Nikolai_Shchelokov \u2014 the only other Shchelokov references are the SOV_Shchelokov_Case decision/flag; no idea or advisor with this id exists.",
+  "suggested_fix": null,
+  "shard": "shard_107",
+  "id": "C1082"
+ },
+ {
+  "file": "common/national_focus/SOV_Brezhnev.txt",
+  "line": 2236,
+  "category": "other",
+  "summary": "Integrate_Illegal_Traders_into_the_Party uses a chain of independent `if` blocks to step black_market up one level, so a country at black_market1 cascades 1->2->3->4->5 in one completion.",
+  "evidence": "if = { limit = { has_idea = black_market1 } swap ... add_idea = black_market2 } / if = { limit = { has_idea = black_market2 } ... black_market3 } / if = { ... black_market3 -> black_market4 } / if = { ... black_market4 -> black_market5 } \u2014 each `if` re-evaluates after the previous swap; the sibling Crackdown_on_Profiteers (line 2148) correctly uses else_if.",
+  "suggested_fix": "Change the `if` at lines 2242, 2248 and 2254 to `else_if`.",
+  "shard": "shard_107",
+  "id": "C1079"
+ },
+ {
+  "file": "common/national_focus/SOV_Brezhnev.txt",
+  "line": 2286,
+  "category": "copy-paste",
+  "summary": "Use_the_Black_Market_as_a_Security_Valve has the same `if`-chain cascade, jumping black_market1 straight to black_market5.",
+  "evidence": "Lines 2286-2309: four consecutive `if = { limit = { has_idea = black_marketN } swap -> N+1 }` blocks, not else_if.",
+  "suggested_fix": "Change the `if` at lines 2292, 2298 and 2304 to `else_if`.",
+  "shard": "shard_107",
+  "id": "C1080"
+ },
+ {
+  "file": "common/national_focus/SOV_Kaganovich.txt",
+  "line": 853,
+  "category": "var-unset",
+  "summary": "Strengthen_High_Level_Party_Disciplines lowers variable sov_corruption, which nothing in the mod reads, so the anti-corruption reward has no effect.",
+  "evidence": "add_to_variable = { sov_corruption = -10 } \u2014 grep finds no other reference to sov_corruption; corruption elsewhere goes through `set_temp_variable = { corruption_change_temp = ... } cwic_change_corruption = yes`.",
+  "suggested_fix": "Replace with `set_temp_variable = { corruption_change_temp = -0.1 } cwic_change_corruption = yes corruption_idea_calc = yes` (scale to intent).",
+  "shard": "shard_107",
+  "id": "C1086"
+ },
+ {
+  "file": "common/national_focus/SOV_Khruschev.txt",
+  "line": 105,
+  "category": "cancel-out",
+  "summary": "Replace Molotov as Foreign Minister adds liberalism +0.05 and then liberalism -0.05, so the net effect is zero; the second block was meant to lower stalinism (its tooltip is stalinism_influence_tt).",
+  "evidence": "add_to_variable = { liberalism = 0.05 tooltip = liberalism_influence_tt } add_to_variable = { liberalism = -0.05 tooltip = stalinism_influence_tt }",
+  "suggested_fix": "Line 105: `liberalism = -0.05` -> `stalinism = -0.05`.",
+  "shard": "shard_107",
+  "id": "C1083"
+ },
+ {
+  "file": "common/national_focus/SOV_Khruschev.txt",
+  "line": 140,
+  "category": "copy-paste",
+  "summary": "Cancel Criminal Registration lowers liberalism although its tooltip (and the tree's de-Stalinisation theme) say it lowers stalinism.",
+  "evidence": "add_to_variable = { liberalism = -0.05 tooltip = stalinism_influence_tt }",
+  "suggested_fix": "`liberalism = -0.05` -> `stalinism = -0.05`.",
+  "shard": "shard_107",
+  "id": "C1084"
+ },
+ {
+  "file": "common/national_focus/SOV_Khruschev.txt",
+  "line": 974,
+  "category": "other",
+  "summary": "Seventh Five Year Plan calls modify_timed_idea on five_year_plan, but this tree's Sixth plan starts the plan with the SOV_sotu flag system (SOV_sotu_add_five_year_plan, line 156) and never adds a five_year_plan timed idea, so the reward does nothing.",
+  "evidence": "modify_timed_idea = { idea = five_year_plan days = 1825 } vs line 156 `SOV_sotu_add_five_year_plan = yes` + SOV_sotu_end_five_year_plan timer; Kaganovich's plans (SOV_Kaganovich.txt:1533, 2259) restart via the sotu effect instead.",
+  "suggested_fix": "Replace with `SOV_sotu_add_five_year_plan = yes`, `set_variable = { SOV_sotu_end_five_year_plan = global.num_days }`, `add_to_variable = { SOV_sotu_end_five_year_plan = 1825 }`, `country_event = { id = SOV_sotu.14 days = 1825 }`.",
+  "shard": "shard_107",
+  "id": "C1085"
+ },
+ {
+  "file": "common/national_focus/SOV_Mid_Foriegn_Policy.txt",
+  "line": 83,
+  "category": "copy-paste",
+  "summary": "Fund Mengistu's Regime gives its rewards to Somalia (SOM) instead of Ethiopia (ETH); it was copied from the Somalia focus above it.",
+  "evidence": "id = SOV_FP_Fund_Mengitsus_Regime ... completion_reward = { SOM = { capital_scope = { add_extra_state_shared_building_slots = 2 } ... } } \u2014 Mengistu led Ethiopia, and tag ETH exists in 00_countries.txt.",
+  "suggested_fix": "Line 83: `SOM = {` -> `ETH = {`.",
+  "shard": "shard_107",
+  "id": "C1087"
+ },
+ {
+  "file": "common/national_focus/SOV_Stalin_Lives.txt",
+  "line": 17,
+  "category": "always-false",
+  "summary": "Root shared focus checks country flags stalin_dead and StalinLive, neither of which is ever set as a country flag, so the entire Stalin-Lives shared tree is unreachable.",
+  "evidence": "available = { has_country_flag = stalin_dead  has_country_flag = StalinLive } -- stalin_dead is only set via set_global_flag (events/SovietUnion_Historical_Events.txt:31) and StalinLive is never set anywhere.",
+  "suggested_fix": "Use has_global_flag = stalin_dead (or NOT if Stalin should be alive) and replace StalinLive with the actual path flag, e.g. rely on allow_branch SOV_Stalin_Path.",
+  "shard": "shard_108",
+  "id": "C1088"
+ },
+ {
+  "file": "common/national_focus/SOV_Stalin_Lives.txt",
+  "line": 870,
+  "category": "cancel-out",
+  "summary": "SOV_Deport_Chechens_to_Tajikistan accumulates the Chechen population from states 265/404 into SOV.rel_transfer/pop_transfer_total, then immediately resets both to 0 before adding them to state 804, so the deported population just vanishes.",
+  "evidence": "265/404 = { add_to_variable = { SOV.rel_transfer = 20000 } add_to_variable = { SOV.pop_transfer_total = 200000 } } followed by hidden_effect = { set_variable = { SOV.pop_transfer_total = 0 } set_variable = { SOV.rel_transfer = 0 } ... 804 = { add_manpower = SOV.pop_transfer_total } }",
+  "suggested_fix": "Move the two set_variable = 0 resets before the 265/404 blocks.",
+  "shard": "shard_108",
+  "id": "C1091"
+ },
+ {
+  "file": "common/national_focus/SOV_Stalin_Lives.txt",
+  "line": 1257,
+  "category": "always-false",
+  "summary": "every_owned_state limit requires region = 136 AND region = 251 simultaneously, which no state satisfies, so the Ukrainian transfer does nothing.",
+  "evidence": "limit = { region = 136  region = 251  OR = { check_variable = { culture^0 = 179 } ... } }",
+  "suggested_fix": "Wrap the region checks in OR = { region = 136 region = 251 }.",
+  "shard": "shard_108",
+  "id": "C1090"
+ },
+ {
+  "file": "common/national_focus/SOV_Troika.txt",
+  "line": 14,
+  "category": "always-false",
+  "summary": "Troika root focus requires country flag StalinDie, which is never set anywhere, so the Troika shared tree can never be started.",
+  "evidence": "available = { has_global_flag = stalin_dead  has_country_flag = StalinDie } -- no set_country_flag = StalinDie exists in the mod.",
+  "suggested_fix": "Remove has_country_flag = StalinDie (allow_branch already gates on SOV_Troika_Path) or set the flag where the Troika path is chosen.",
+  "shard": "shard_108",
+  "id": "C1089"
+ }
+]

@@ -1,18 +1,7 @@
 add_namespace = influence
 add_namespace = trade
-country_event = {
-	id = influence.1 
-	immediate = { }
-	hidden = yes
-	is_triggered_only = yes
-
-	immediate = {
-		var:influencer1 = {
-			save_event_target_as = influencer_1
-		}
-	}
-}
-# Remove Influence actions if at war
+add_namespace = resource
+# End subsidies and defence agreements between countries now at war
 country_event = {
 	id = influence.10
 	immediate = { }
@@ -22,31 +11,6 @@ country_event = {
 	# ROOT: country being attacked
 	# FROM: country that declared war on ROOT
 	immediate = {
-	# Check if influencing
-		# ROOT influencing FROM
-		if = {
-			limit = {
-				ROOT = { has_country_flag = flag_influencing }
-				FROM = { check_variable = { influenced_by = ROOT } }
-			}
-			ROOT = {
-				clr_country_flag = flag_influencing
-				if = { limit = { is_ai = no } set_variable = { show_stop_influencing = 1 } }
-			}
-			FROM = {  clear_variable = influenced_by }
-		}
-		# FROM influencing ROOT
-		if = {
-			limit = {
-				FROM = { has_country_flag = flag_influencing }
-				ROOT = { check_variable = { influenced_by = FROM } }
-			}
-			FROM = {
-				clr_country_flag = flag_influencing
-				if = { limit = { is_ai = no } set_variable = { show_stop_influencing = 1 } }
-			}
-			ROOT = { clear_variable = influenced_by }
-		}
 	# Check Military Subsidies
 		# ROOT subsidizing FROM
 		if = {
@@ -82,112 +46,17 @@ country_event = {
 				}
 			}
 		}
-	# Check Economic Exploitation
-		# ROOT exploiting FROM
-		if = {
-			limit = {
-				#meta_trigger = {
-#					debug = yes
-#					text = { has_country_flag = [CHECKTAG]_is_being_exploited }
-#					CHECKTAG = "[FROM.GetTag]"
-#				}
-				always = yes
-			}
-			#meta_effect = {
-#				debug = yes
-#				text = {
-#					clr_country_flag = [CHECKTAG]_is_being_exploited
-#					remove_ideas = [CHECKTAG]_exploit_idea
-#				}
-#				CHECKTAG = "[FROM.GetTag]"
-#			}
-			clr_country_flag = is_being_exploited
-			remove_opinion_modifier = {
-				target = FROM
-				modifier = exploiter
-			}
-			every_neighbor_country = {
-				remove_opinion_modifier = {
-					target = FROM
-					modifier = exploiter_neighbor
-				}
-			}
-		}
-		# FROM exploiting ROOT
-		if = {
-			limit = {
-				#meta_trigger = {
-#					text = { FROM = { has_country_flag = [CHECKTAG]_is_being_exploited } }
-#					CHECKTAG = "[ROOT.GetTag]"
-#				}
-				always = yes
-			}
-			#meta_effect = {
-#				text = {
-#					FROM = {
-#						clr_country_flag = [CHECKTAG]_is_being_exploited
-#						remove_ideas = [CHECKTAG]_exploit_idea
-#					}
-#				}
-#				CHECKTAG = "[ROOT.GetTag]"
-#			}
-			FROM = {
-				clr_country_flag = is_being_exploited
-				remove_opinion_modifier = {
-					target = ROOT
-					modifier = exploiter
-				}
-				every_neighbor_country = {
-					remove_opinion_modifier = {
-						target = ROOT
-						modifier = exploiter_neighbor
-					}
-				}
-			}
-		}
-	# Check Economic Aid
-		# ROOT aiding FROM
-		if = { limit = { FROM = { has_idea = foreign_economic_growth } }
-			FROM = {
-				remove_ideas = foreign_economic_growth
-				remove_opinion_modifier = {
-					target = ROOT
-					modifier = gave_economic_aid
-				}
-			}
-		}
-		# FROM aiding ROOT
-		if = { limit = { ROOT = { has_idea = foreign_economic_growth } }
-			ROOT = {
-				remove_ideas = foreign_economic_growth
-				remove_opinion_modifier = {
-					target = FROM
-					modifier = gave_economic_aid
-				}
-			}
-		}
 	# Mutual Defense Agreement
 		# same both ways
 		if = {
-			limit = { 
-				#meta_trigger = {
-#					text = {
-#						FROM = { has_country_flag = [ROOTTAG]_mutual_defense_agreement }
-#						ROOT = { has_country_flag = [FROMTAG]_mutual_defense_agreement }
-#					}
-#					ROOTTAG = "[ROOT.GetTag]"
-#					FROMTAG = "[FROM.GetTag]"
-#				}
-				always = yes
+			limit = {
+				OR = {
+					ROOT = { is_in_array = { array = cwic_mutual_defense_partners value = FROM.id } }
+					FROM = { is_in_array = { array = cwic_mutual_defense_partners value = ROOT.id } }
+				}
 			}
-			#meta_effect = {
-#				text = {
-#					FROM = { clr_country_flag = [ROOTTAG]_mutual_defense_agreement }
-#					ROOT = { clr_country_flag = [FROMTAG]_mutual_defense_agreement }
-#				}
-#				ROOTTAG = "[ROOT.GetTag]"
-#				FROMTAG = "[FROM.GetTag]"
-#			}
+			ROOT = { remove_from_array = { cwic_mutual_defense_partners = FROM.id } }
+			FROM = { remove_from_array = { cwic_mutual_defense_partners = ROOT.id } }
 			ROOT = {
 				diplomatic_relation = {
 					country = FROM
@@ -220,21 +89,12 @@ country_event = {
 					country = ROOT
 					relation = docking_rights
 					active = no
-				}
-			}
-			FROM = {
-				remove_opinion_modifier = {
-					target = ROOT
-					modifier = has_mdt
-				}
-			}
-			ROOT = {
-				remove_opinion_modifier = {
-					target = FROM
-					modifier = has_mdt
 				}
 			}
 		}
+		# Clear bilateral treaty opinions for agreements from before partner tracking as well.
+		FROM = { remove_opinion_modifier = { target = ROOT modifier = has_mdt } }
+		ROOT = { remove_opinion_modifier = { target = FROM modifier = has_mdt } }
 	}
 }
 # # Remove Influence actions if annexed
@@ -266,6 +126,40 @@ country_event = {
 # 		}
 # 	}
 # }
+country_event = {
+	id = resource.1250
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		# CWIC_economy game rule: without the simulation, resources and trade are vanilla.
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			add_dynamic_modifier = { modifier = cwic_market_refunds }
+			add_dynamic_modifier = { modifier = cwic_trade_civ_neutrality }
+			country_event = { id = trade.50 days = 2 }
+		}
+		cwic_seed_conventional_economy = yes
+		if = {
+			limit = { cwic_economy_enabled = yes }
+			force_update_dynamic_modifier = yes
+			cwic_update_market_refunds = yes
+			if = {
+				limit = { is_ai = no }
+				cwic_update_true_factory_display = yes
+			}
+		}
+		if = {
+			limit = { has_country_flag = active_insurgency }
+			convert_to_war_economy = yes
+		}
+		else = {
+			set_global_flag = Crisis_Check_Evaluation_1
+			cwic_setup_postwar_soviet_reparations = yes
+		}
+	}
+}
+
 country_event = {
 	id = trade.50
 	hidden = yes

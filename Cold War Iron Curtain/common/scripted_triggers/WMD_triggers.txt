@@ -1,0 +1,74 @@
+# Country scope: ICBMs or SLBMs in the stockpile reach anywhere.
+wmd_has_global_reach = {
+	OR = {
+		has_equipment = { icbm_equipment > 0 }
+		has_equipment = { slbm_equipment > 0 }
+	}
+}
+
+# State scope, ROOT = striking country.
+# Global reach hits anything. Otherwise only the capital's continent,
+# plus North America with missiles in Cuba and Europe with Jupiters in Turkey.
+wmd_state_in_reach = {
+	OR = {
+		ROOT = { wmd_has_global_reach = yes }
+		AND = { is_on_continent = europe ROOT = { OR = { has_country_flag = Jupiter_Missiles_Turkey capital_scope = { is_on_continent = europe } } } }
+		AND = { is_on_continent = north_america ROOT = { OR = { has_country_flag = Cuban_Missiles capital_scope = { is_on_continent = north_america } } } }
+		AND = { is_on_continent = south_america ROOT = { capital_scope = { is_on_continent = south_america } } }
+		AND = { is_on_continent = africa ROOT = { capital_scope = { is_on_continent = africa } } }
+		AND = { is_on_continent = asia ROOT = { capital_scope = { is_on_continent = asia } } }
+		AND = { is_on_continent = middle_east ROOT = { capital_scope = { is_on_continent = middle_east } } }
+		AND = { is_on_continent = australia ROOT = { capital_scope = { is_on_continent = australia } } }
+	}
+}
+
+# Country scope: a scripted Cuban Missile Crisis strike is selected (ignores reach).
+wmd_cuban_crisis_strike_selected = {
+	OR = {
+		check_variable = { strike_level_sov_cubamc_selected = 1 }
+		check_variable = { strike_level_usa_cubamc_selected = 1 }
+	}
+}
+
+# Country scope: has warheads and at least one missile in the stockpile.
+wmd_can_launch_missiles = {
+	num_of_nukes > 0
+	OR = {
+		has_equipment = { icbm_equipment > 0 }
+		has_equipment = { irbm_equipment > 0 }
+		has_equipment = { slbm_equipment > 0 }
+		has_equipment = { srbm_equipment > 0 }
+	}
+}
+
+# Country scope: the built target list can be launched with the current stock.
+wmd_strike_affordable = {
+	check_variable = { WMD_target_states_array^num > 0 }
+	check_variable = { var = wmd_missiles_total value = var:missile_cost compare = greater_than_or_equals }
+	NOT = { num_of_nukes < var:warhead_cost }
+}
+
+# Country scope: strike tier buttons in the WMD tab.
+wmd_can_select_strike_tier = {
+	custom_trigger_tooltip = {
+		tooltip = wmd_strike_ongoing_TT
+		check_variable = { wmd_strike_ongoing = 0 }
+	}
+	custom_trigger_tooltip = {
+		tooltip = wmd_strike_cooldown_TT
+		check_variable = { wmd_strike_cooldown_var = 0 }
+	}
+	custom_trigger_tooltip = {
+		tooltip = wmd_needs_delivery_TT
+		OR = {
+			has_tech = srbm1
+			has_tech = irbm1
+			has_tech = icbm1
+			has_tech = slbm1
+		}
+	}
+	custom_trigger_tooltip = {
+		tooltip = wmd_must_have_defcon_1_TT
+		has_idea = defcon_system_1
+	}
+}

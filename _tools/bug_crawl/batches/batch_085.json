@@ -1,0 +1,152 @@
+[
+ {
+  "file": "events/NewsEvents.txt",
+  "line": 383,
+  "category": "always-false",
+  "summary": "Options use 'trigger = { tag = PRC tag = SOV }' (implicit AND of two tags), which is never true, so PRC/SOV (or PRC/USA) get no valid option in news.1007, news.1008, news.1011, news.1012.",
+  "evidence": "news.1007.a trigger = { tag = PRC tag = SOV } (383); news.1008.a trigger = { tag = PRC tag = USA } (411); news.1011.a (515) and news.1012.a (539) same pattern. The other options exclude these tags via NOT, so those countries are left with no visible option.",
+  "suggested_fix": "Wrap in OR: trigger = { OR = { tag = PRC tag = SOV } } (and OR = { tag = PRC tag = USA } for news.1008.a).",
+  "shard": "shard_046",
+  "id": "C0340"
+ },
+ {
+  "file": "events/NewsEvents.txt",
+  "line": 574,
+  "category": "always-false",
+  "summary": "news.1016.b / news.1017.b require tag = USA AND FRA AND SOV AND ENG simultaneously, so the Security Council option never shows.",
+  "evidence": "trigger = { tag = USA tag = FRA tag = SOV tag = ENG } at 574 and 603 (implicit AND).",
+  "suggested_fix": "trigger = { OR = { tag = USA tag = FRA tag = SOV tag = ENG } }",
+  "shard": "shard_046",
+  "id": "C0341"
+ },
+ {
+  "file": "events/NewsEvents.txt",
+  "line": 3688,
+  "category": "copy-paste",
+  "summary": "Several news events reuse the previous event's loc keys, showing the wrong story: news.1750 uses news.1749 keys; news.1757-1759 use news.1756 keys; news.1810 uses news.1809 keys; news.1621 option uses news.1620.a; news.1801 desc is the typo news.17801.d.",
+  "evidence": "news.1750 title/desc/option = news.1749.* (3688-3696); news.1757/1758/1759 title/desc/option = news.1756.* (3786, 3800, 3814); news.1810 title/desc/option = news.1809.* (4528-4536); news.1621 name = news.1620.a (1851); news.1801 desc = news.17801.d (4403).",
+  "suggested_fix": "Point each event at its own id's keys (news.1750.t/.d/.a, news.1757.*, etc.; desc = news.1801.d).",
+  "shard": "shard_046",
+  "id": "C0343"
+ },
+ {
+  "file": "events/NewsEvents.txt",
+  "line": 4038,
+  "category": "copy-paste",
+  "summary": "news.1775 (Ali Saibou, fired by Niger.2) reuses news.1774's title/desc (Kountche's death); news.1777 (fired by Niger.4) uses news.1778's title/desc (Tandja).",
+  "evidence": "id = news.1775 / title = news.1774.t / desc = news.1774.d (4038-4039); id = news.1777 / title = news.1778.t / desc = news.1778.d (4066-4067).",
+  "suggested_fix": "title = news.1775.t / desc = news.1775.d; title = news.1777.t / desc = news.1777.d",
+  "shard": "shard_046",
+  "id": "C0342"
+ },
+ {
+  "file": "events/Nicaragua.txt",
+  "line": 839,
+  "category": "copy-paste",
+  "summary": "nic.11 uses nic.12's description.",
+  "evidence": "id = nic.11 ... desc = nic.12.d",
+  "suggested_fix": "desc = nic.11.d",
+  "shard": "shard_046",
+  "id": "C0346"
+ },
+ {
+  "file": "events/Nigeria 60s.txt",
+  "line": 1506,
+  "category": "dead-end",
+  "summary": "nga60.37 fires a non-existent event id 'nga60.38.d' so the Biafra famine news event nga60.38 never fires.",
+  "evidence": "news_event = nga60.38.d  -- the news event is defined as id = nga60.38 (line 1510); '.d' is the desc loc key suffix pasted into the id.",
+  "suggested_fix": "news_event = nga60.38",
+  "shard": "shard_046",
+  "id": "C0338"
+ },
+ {
+  "file": "events/Nigeria 60s.txt",
+  "line": 2324,
+  "category": "other",
+  "summary": "Sequential education-level ifs cascade: a country at level 1 is set to 2, then the later 'level = 2' checks fire and push it to 3 (two steps instead of one); the last if block is also a duplicate.",
+  "evidence": "if education_level_value = 1 -> set 2 (2327); if = 0 -> set 1 (2333); if = 2 -> set 3 (2339); if = 2 -> set 3 (2345). cwic_set_education_level immediately writes education_level_value, so later checks see the new value.",
+  "suggested_fix": "Use if / else_if (check 2 first, then 1, then 0) or compute target = education_level_value + 1 once; drop the duplicate block at 2341-2346.",
+  "shard": "shard_046",
+  "id": "C0339"
+ },
+ {
+  "file": "events/PAIGC_Events.txt",
+  "line": 337,
+  "category": "copy-paste",
+  "summary": "gbn_colonial_war.701 (Senegal expulsion, acts on SEN state 272) uses the Guinea description key.",
+  "evidence": "desc = expulsion_of_paigc_gna_desc in both .700 (GNA) and .701 (SEN).",
+  "suggested_fix": "desc = expulsion_of_paigc_sen_desc (add loc)",
+  "shard": "shard_046",
+  "id": "C0345"
+ },
+ {
+  "file": "events/POR_1950.txt",
+  "line": 752,
+  "category": "copy-paste",
+  "summary": "Salazar58.8 ('Salazar Denounces International Calls for Reform', fired from a POR focus) is a copy of Salazar58.5 (South Africa trade ties): same option text and it grants infrastructure_boost_general.",
+  "evidence": "Salazar58.8 option: name = Salazar58.8.a ('Our Nations grow stronger together' in loc) + add_ideas = infrastructure_boost_general, identical to Salazar58.5 (737-738) which is the SAF trade-ties event.",
+  "suggested_fix": null,
+  "shard": "shard_046",
+  "id": "C0344"
+ },
+ {
+  "file": "events/PRC_50s_Rework_Events.txt",
+  "line": 2760,
+  "category": "cancel-out",
+  "summary": "PRC_50s_Rework_event.165 adds PRC_50s_Illiteracy_everywhere_4 and immediately fires news event .166, which removes that same idea; the intended 200-day delayed follow-up is then a no-op (fire_only_once).",
+  "evidence": "news_event = PRC_50s_Rework_event.166 (no delay) + swap to Illiteracy_everywhere_4 + hidden country_event .166 days = 200; .166 option: remove_ideas = PRC_50s_Illiteracy_everywhere_4",
+  "suggested_fix": "Delete the undelayed 'news_event = PRC_50s_Rework_event.166' line (and change the delayed call to news_event)",
+  "shard": "shard_047",
+  "id": "C0350"
+ },
+ {
+  "file": "events/PRC_50s_Rework_Events.txt",
+  "line": 3686,
+  "category": "always-false",
+  "summary": "PRC_FYP_event.1 option triggers leave gaps: with exactly 105, 119 or 120 factories no option is valid.",
+  "evidence": "a: num_of_factories < 105; b: num_of_factories > 105 AND < 119; c: num_of_factories > 120 (strict comparisons on both sides)",
+  "suggested_fix": "a: < 105; b: NOT < 105 and < 120; c: NOT < 120 (or use > 104 / > 119 boundaries)",
+  "shard": "shard_047",
+  "id": "C0349"
+ },
+ {
+  "file": "events/PRC_SOV.txt",
+  "line": 67,
+  "category": "typo",
+  "summary": "transfer_state uses invalid state id '611S', so the state transfer in PRC_SOV.3 option c silently fails.",
+  "evidence": "transfer_state = 611S  (sibling option b uses transfer_state = 611)",
+  "suggested_fix": "transfer_state = 611",
+  "shard": "shard_047",
+  "id": "C0347"
+ },
+ {
+  "file": "events/PRC_SOV.txt",
+  "line": 79,
+  "category": "copy-paste",
+  "summary": "NOT-list of excluded Mongolian states repeats state 611 four times, so only 611/621/612 are actually excluded from getting PRC cores.",
+  "evidence": "state = 611 / state = 621 / state = 612 / state = 611 / state = 611 / state = 611",
+  "suggested_fix": null,
+  "shard": "shard_047",
+  "id": "C0348"
+ },
+ {
+  "file": "events/PRC_provisional_events.txt",
+  "line": 218,
+  "category": "typo",
+  "summary": "Character id written as PRC_mao_zedong (lowercase) but the character is defined as PRC_Mao_Zedong, so promote/add_trait/set_portraits target a non-existent character.",
+  "evidence": "character = PRC_mao_zedong (lines 218, 222, 227); common/characters/PRC.txt:22 defines PRC_Mao_Zedong; used as PRC_Mao_Zedong elsewhere (PRC_Focus_Events.txt:1041)",
+  "suggested_fix": "Replace PRC_mao_zedong with PRC_Mao_Zedong (3 places)",
+  "shard": "shard_047",
+  "id": "C0351"
+ },
+ {
+  "file": "events/Pakistan_1960s_General_Events.txt",
+  "line": 100,
+  "category": "dead-end",
+  "summary": "PAK_MAAG.4 option fires PAK_MAAG.4 itself with no delay and no fire_only_once, creating an endless event loop.",
+  "evidence": "id = PAK_MAAG.4 ... option = { name = PAK_MAAG.4.a2  country_event = PAK_MAAG.4 ...",
+  "suggested_fix": "Remove 'country_event = PAK_MAAG.4' (the real follow-up is PAK_MAAG.5 in 365 days)",
+  "shard": "shard_047",
+  "id": "C0352"
+ }
+]

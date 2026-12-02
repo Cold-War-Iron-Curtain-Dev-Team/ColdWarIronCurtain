@@ -108,7 +108,6 @@ Indonesia_War_decisions = {
         }
         complete_effect = {
             add_manpower = -1000
-            add_political_power = -25
             army_experience = -5
         }
 
@@ -293,7 +292,7 @@ Indonesia_Serikat_decisions = {
 		fire_only_once = yes
 
         complete_effect = {
-            set_temp_variable = { money_change_temp = -0.50 }
+            set_temp_variable = { money_change_temp = -5 }
             cwic_change_money = yes
         }
 
@@ -426,7 +425,7 @@ Indonesia_Serikat_decisions = {
 		fire_only_once = yes
 
         complete_effect = {
-            set_temp_variable = { money_change_temp = -0.50 }
+            set_temp_variable = { money_change_temp = -5 }
             cwic_change_money = yes
         }
 
@@ -488,7 +487,7 @@ Indonesia_Serikat_decisions = {
 		fire_only_once = yes
 
         complete_effect = {
-            set_temp_variable = { money_change_temp = -0.50 }
+            set_temp_variable = { money_change_temp = -5 }
             cwic_change_money = yes
         }
 
@@ -544,18 +543,20 @@ Indonesia_Rebellion_decisions = {
             has_country_flag = DAR_Fucked_in_Ass
         }
 
-        cancel_trigger = { 
-            DAR = {
-                has_legitimacy < 1
-            }
-            844 = {
-                NOT = {
-                    OR = {
-                        has_dynamic_modifier = {
-                            modifier = di_tii
-                        }
-                        has_dynamic_modifier = {
-                            modifier = di_tii_2
+        cancel_trigger = {
+            OR = {
+                DAR = {
+                    has_legitimacy < 1
+                }
+                844 = {
+                    NOT = {
+                        OR = {
+                            has_dynamic_modifier = {
+                                modifier = di_tii
+                            }
+                            has_dynamic_modifier = {
+                                modifier = di_tii_2
+                            }
                         }
                     }
                 }
@@ -629,7 +630,7 @@ Indonesia_Rebellion_decisions = {
                 DAR = {
                     add_legitimacy = 5
                 }
-                add_stability = 0.0.5
+                add_stability = 0.05
             }
         }
     }
@@ -750,12 +751,12 @@ Indonesia_Rebellion_decisions = {
                 DAR = {
                     set_country_flag = DAR_Fucked
                 }
-                else = {
-                    844 = {
-                        if = { limit = { has_dynamic_modifier = { modifier = di_tii } } remove_dynamic_modifier = { modifier = di_tii } }
-                    }
-                    set_country_flag = DAR_Fucked_in_Ass
+            }
+            else = {
+                844 = {
+                    if = { limit = { has_dynamic_modifier = { modifier = di_tii } } remove_dynamic_modifier = { modifier = di_tii } }
                 }
+                set_country_flag = DAR_Fucked_in_Ass
             }
         }
     }
@@ -1156,19 +1157,19 @@ Indonesia_Rebellion_decisions = {
                 Add_INO_Approval_factor_var = yes 
                 if = {
                     limit = {
-                        casualties_k > 10
-                    }
-                    add_stability = -0.30
-                    add_political_power = -500
-                    country_event = indonesia.28
-                }
-                else_if = {
-                    limit = {
                         casualties_k > 25
                     }
                     add_stability = -0.50
                     add_political_power = -1000
                     country_event = indonesia.29
+                }
+                else_if = {
+                    limit = {
+                        casualties_k > 10
+                    }
+                    add_stability = -0.30
+                    add_political_power = -500
+                    country_event = indonesia.28
                 }
                 else_if = {
                     limit = {
@@ -1619,6 +1620,36 @@ Indonesia_Politics_decisions = {
             }
             else_if = {
                 limit = {
+                    AND = {
+                        has_country_leader = {
+	                        character = INO_Ali_Sastroamidjojo
+	                        ruling_only = yes
+                        }
+                        has_country_flag = INO_Second_Sostroamidjojo_Cabinet
+                    }
+                }
+                set_politics = {
+                    ruling_party = nationalist
+                    elections_allowed = no
+                    last_election = "1950.7.17"
+                    election_frequency = 48
+                    long_name = "Kabinet Djuanda"
+                    name = "Kabinet Djuanda"
+                }
+                INO_Reset_Approval_Factor = yes
+                set_variable = {
+                    var = INO_Approval_factor_var
+                    value = 0.34
+                }
+                set_variable = {
+                    var = INO_Approval_factor_var_temp
+                    value = 0.01
+                }
+                Add_INO_Approval_factor_var = yes
+                retire_character = INO_Wongsonegoro
+            }
+            else_if = {
+                limit = {
                     has_country_leader = {
 	                    character = INO_Ali_Sastroamidjojo
 	                    ruling_only = yes
@@ -1658,36 +1689,6 @@ Indonesia_Politics_decisions = {
                     value = 0.01
                 }
                 Add_INO_Approval_factor_var = yes
-            }
-            else_if = {
-                limit = {
-                    AND = {
-                        has_country_leader = {
-	                        character = INO_Ali_Sastroamidjojo
-	                        ruling_only = yes
-                        }
-                        has_country_flag = INO_Second_Sostroamidjojo_Cabinet
-                    }
-                }
-                set_politics = {
-                    ruling_party = nationalist
-                    elections_allowed = no
-                    last_election = "1950.7.17"
-                    election_frequency = 48
-                    long_name = "Kabinet Djuanda"
-                    name = "Kabinet Djuanda"
-                }
-                INO_Reset_Approval_Factor = yes
-                set_variable = {
-                    var = INO_Approval_factor_var
-                    value = 0.34
-                }
-                set_variable = {
-                    var = INO_Approval_factor_var_temp
-                    value = 0.01
-                }
-                Add_INO_Approval_factor_var = yes
-                retire_character = INO_Wongsonegoro
             }
             else = {
                 add_stability = -0.5
@@ -1860,10 +1861,6 @@ Indonesia_Politics_decisions = {
         }
 
         cancel_trigger = {
-            custom_trigger_tooltip = { tooltip = INO_PM_TT_TRIGGER }
-            check_variable = {
-                INO_Approval_factor_var > 0.70
-            }
             NOT = {
                 has_country_leader = {
                     character = INO_Mohammad_Natsir
@@ -2231,6 +2228,7 @@ Indonesia_Politics_decisions = {
                 var = INO_Approval_factor_var_temp
                 value = -0.10
             }
+            Add_INO_Approval_factor_var = yes
             set_country_flag = INO_DPR_Raid
             country_event = pki.4
             custom_effect_tooltip = INO_DPR_Raid_tt
@@ -2296,6 +2294,7 @@ Indonesia_Politics_decisions = {
                 var = INO_Approval_factor_var_temp
                 value = -0.05
             }
+            Add_INO_Approval_factor_var = yes
             DAR = {
                 add_legitimacy = 10
             }

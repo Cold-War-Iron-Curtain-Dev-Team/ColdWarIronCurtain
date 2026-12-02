@@ -1,0 +1,76 @@
+# shard_105
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/national_focus/QAT_1950s.txt` lines 1-2071
+- `common/national_focus/RHO_Smith_1965.txt` lines 1-1043
+- `common/national_focus/ROC_50s.txt` lines 1-6363
+- `common/national_focus/ROM_50s_Gheorghe_Georghiu_Dej.txt` lines 1-407
+- `common/national_focus/RUS_90s_Yeltsin_1991.txt` lines 1-1305
+- `common/national_focus/RUS_Anpilov_Start.txt` lines 1-369
+- `common/national_focus/RUS_CW_Zhirnovsky_Initial.txt` lines 1-173
+- `common/national_focus/RUS_Gorbachev_96.txt` lines 1-474
+- `common/national_focus/RUS_Rutskoy_Starting.txt` lines 1-381
+- `common/national_focus/SAF_1950s.txt` lines 1-2189
+- `common/national_focus/SAF_1960s.txt` lines 1-4076
+
+## Phase 1 findings touching these files
+
+- [country flags checked but never set] `sun_lijen_arrested` checked at `common/national_focus/ROC_50s.txt:351`
+- [country flags set but never checked] `Abkhazian_Intervention_Enabled` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:118`, `common/national_focus/RUS_90s_Yeltsin_1991.txt:139`
+- [country flags set but never checked] `Dagestan_Invasion_Resisted` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:1276`
+- [country flags set but never checked] `Enable_RCW_Militia_Decisions_TT` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:693`
+- [country flags set but never checked] `Intervention_Chechenya_Enabled_TT` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:454`
+- [country flags set but never checked] `Intervention_Decisions_Enabled_TT` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:424`
+- [country flags set but never checked] `Intervention_Tajikistan_Enabled_TT` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:439`
+- [country flags set but never checked] `Khasavyurt_Peace_Signed` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:1260`
+- [country flags set but never checked] `Russian_Civil_War_Decisions_Enabled` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:694`
+- [country flags set but never checked] `Second_Chechen_Campaign_Won` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:1300`
+- [country flags set but never checked] `Yeltsin_Increased_Support` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:739`
+- [global flags checked but never set] `Sukhumi_Massacre` checked at `common/national_focus/RUS_90s_Yeltsin_1991.txt:136`
+- [global flags set but never checked] `Karabakh_Ceasefire_Brokered` set at `common/national_focus/RUS_90s_Yeltsin_1991.txt:992`
+- [Events fired but undefined] `Namibia.1` fired at `common/national_focus/SAF_1950s.txt:328`
+- [Events fired but undefined] `Namibia.10` fired at `common/national_focus/SAF_1950s.txt:350`
+- [Events fired but undefined] `Namibia.11` fired at `common/national_focus/SAF_1950s.txt:376`
+- [Events fired but undefined] `Namibia.12` fired at `common/national_focus/SAF_1950s.txt:402`
+- [Events fired but undefined] `Namibia.2` fired at `common/national_focus/SAF_1950s.txt:430`
+- [country flags checked but never set] `SAF_namibia_10year` checked at `common/national_focus/SAF_1950s.txt:365`, `common/national_focus/SAF_1950s.txt:368`
+- [country flags checked but never set] `SAF_namibia_independent` checked at `common/national_focus/SAF_1950s.txt:391`, `common/national_focus/SAF_1950s.txt:394`
+- [country flags checked but never set] `np_victory_58` checked at `common/national_focus/SAF_1950s.txt:1376`
+- [country flags checked but never set] `up_victory_58` checked at `common/national_focus/SAF_1950s.txt:861`
+- [country flags set but never checked] `Mining_Bonus_Modifier` set at `common/national_focus/SAF_1950s.txt:309`
+- [Events fired but undefined] `SAF_Nasionale66.8` fired at `common/national_focus/SAF_1960s.txt:4000`
+- [Events fired but undefined] `SAF_United_Party_Factionalism.0` fired at `common/national_focus/SAF_1960s.txt:3799`
+- [country flags set but never checked] `Angola_Operations_Unlocked` set at `common/national_focus/SAF_1960s.txt:2326`
+- [country flags set but never checked] `Enable_Bantustans` set at `common/national_focus/SAF_1960s.txt:3892`
+- [country flags set but never checked] `Enable_SAF_Weapon_Decisions_POR` set at `common/national_focus/SAF_1960s.txt:2285`
+- [country flags set but never checked] `Enable_SAF_Weapon_Decisions_ZIM` set at `common/national_focus/SAF_1960s.txt:3173`
+- [country flags set but never checked] `SAF_Republic_Refferendum` set at `common/national_focus/SAF_1960s.txt:33`
+- [global flags checked but never set] `Rhodesia_UDI_Declared` checked at `common/national_focus/SAF_1960s.txt:1864`
+- [global flags checked but never set] `SAF_Refferendum_Yes` checked at `common/national_focus/SAF_1960s.txt:128`
+- [global flags checked but never set] `Six_Days_War` checked at `common/national_focus/SAF_1960s.txt:78`
+- [global flags set but never checked] `Portuguese_Colonial_Agitation` set at `common/national_focus/SAF_1960s.txt:2414`
+- [Idea references to undefined ideas] `economic_uncertainity` (add_ideas) at `common/national_focus/SAF_1960s.txt:133`
+- [Idea references to undefined ideas] `Large_Worker_Remittances` (add_ideas) at `common/national_focus/SAF_1960s.txt:323`
+- [Idea references to undefined ideas] `Large_Worker_Remittances` (add_ideas) at `common/national_focus/SAF_1960s.txt:330`
+- [Idea references to undefined ideas] `Large_Worker_Remittances` (add_ideas) at `common/national_focus/SAF_1960s.txt:337`
+- [Idea references to undefined ideas] `South_African_Financing_Options` (add_ideas) at `common/national_focus/SAF_1960s.txt:399`
+- [Idea references to undefined ideas] `South_African_Financing_Options` (add_ideas) at `common/national_focus/SAF_1960s.txt:407`
+- [Idea references to undefined ideas] `South_African_Financing_Options` (add_ideas) at `common/national_focus/SAF_1960s.txt:415`
+- [Idea references to undefined ideas] `South_African_Financing_Options` (add_ideas) at `common/national_focus/SAF_1960s.txt:423`
+- [Idea references to undefined ideas] `economic_uncertainity` (remove_ideas) at `common/national_focus/SAF_1960s.txt:1063`
+- [Idea references to undefined ideas] `economic_uncertainity` (remove_ideas) at `common/national_focus/SAF_1960s.txt:1103`
+- [Idea references to undefined ideas] `South_African_Advisors` (add_ideas) at `common/national_focus/SAF_1960s.txt:1932`
+- [Idea references to undefined ideas] `Increased_Sanction_Evasion` (add_ideas) at `common/national_focus/SAF_1960s.txt:1954`
+- [Idea references to undefined ideas] `Increased_South_African_Exports` (add_ideas) at `common/national_focus/SAF_1960s.txt:1979`
+- [Idea references to undefined ideas] `South_African_Financing_Options` (add_ideas) at `common/national_focus/SAF_1960s.txt:2010`
+- [Idea references to undefined ideas] `South_African_Advisors` (add_ideas) at `common/national_focus/SAF_1960s.txt:2267`
+- [Idea references to undefined ideas] `South_African_Military_Support` (add_ideas) at `common/national_focus/SAF_1960s.txt:2329`
+- [Idea references to undefined ideas] `Enforced_Rural_Tax_Collection` (add_ideas) at `common/national_focus/SAF_1960s.txt:3122`
+- [Idea references to undefined ideas] `mandatory_white_conscription` (add_ideas) at `common/national_focus/SAF_1960s.txt:3276`
+- [Idea references to undefined ideas] `Coloured_Cadet_Training_Act` (add_ideas) at `common/national_focus/SAF_1960s.txt:3292`
+- [Idea references to undefined ideas] `SAF_Terrorism_Act` (add_ideas) at `common/national_focus/SAF_1960s.txt:3338`
+- [Idea references to undefined ideas] `SAF_Expanded_Racial_Conscription` (add_ideas) at `common/national_focus/SAF_1960s.txt:3642`
+- [Idea references to undefined ideas] `Expanded_SAAEC` (add_ideas) at `common/national_focus/SAF_1960s.txt:3911`
+- [Idea references to undefined ideas] `Increased_Law_Enforcement_Protection` (add_ideas) at `common/national_focus/SAF_1960s.txt:4072`
+- [Decision references to undefined decisions] `Oxbow_Malibamatso_Project` (activate_mission) at `common/national_focus/SAF_1960s.txt:2583`

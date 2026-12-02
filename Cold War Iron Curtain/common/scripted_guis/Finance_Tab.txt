@@ -150,6 +150,7 @@ scripted_gui = {
 
 		window_name = "countryfinanceview"
 		visible = {
+			cwic_economy_enabled = yes # CWIC_economy game rule
 			check_variable = { show_finance = 1 }
             #always = yes
 		}
@@ -241,6 +242,9 @@ scripted_gui = {
 			}
 			Welfare_Slider_Line = {
 				x = welfare_slider_gui
+			}
+			Development_Slider_Line = {
+				x = development_slider_gui
 			}
 			Education_Slider_Line = {
 				x = education_slider_gui
@@ -1252,6 +1256,10 @@ scripted_gui = {
 				check_variable = { show_current_fiscal = 1 }
 				check_variable = { show_current_fiscal_crisis = 0 }
 			}
+			Development_Policy_Row_visible = {
+				check_variable = { show_current_fiscal = 1 }
+				check_variable = { show_current_fiscal_crisis = 0 }
+			}
 			Healthcare_Exp_visible = {
 				check_variable = { show_current_fiscal = 1 }
 				check_variable = { show_current_fiscal_crisis = 0 }
@@ -2102,6 +2110,14 @@ scripted_gui = {
 					welfare_level_value < 20
 				}
 			}
+			Development_Slider_Left_click_enabled = {
+				civilian_policy_free_change_enabled = yes
+				check_variable = { development_level_value > 0 }
+			}
+			Development_Slider_Right_click_enabled = {
+				civilian_policy_free_change_enabled = yes
+				check_variable = { development_level_value < 4 }
+			}
 
 			Healthcare_Slider_Right_click_enabled = {
 				civilian_policy_free_change_enabled = yes
@@ -2269,46 +2285,46 @@ scripted_gui = {
 
 		effects = {
 			Education_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_education_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?education_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_EDUCATION_EFFECTS
 			}
 			Policing_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_cpi_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?policing_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_POLICING_EFFECTS
 			}
 			Public_Services_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_services_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?public_services_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_SERVICES_EFFECTS
 			}
 			Welfare_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_welfare_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?welfare_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_WELFARE_EFFECTS
 			}
 			Healthcare_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_healthcare_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?healthcare_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_HEALTHCARE_EFFECTS
 			}
 			Army_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_military_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?army_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_ARMY_EFFECTS
 			}
 			Navy_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_navy_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?navy_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_NAVY_EFFECTS
 			}
 			Air_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_air_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?air_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_AIR_EFFECTS
 			}
 			Strategic_Forces_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_special_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?strategic_forces_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_STRATEGIC_FORCES_EFFECTS
 			}
 			Space_Exp_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_space_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?space_level_value]" }
+				custom_effect_tooltip = CWIC_POLICY_SPACE_EFFECTS
 			}
 			Taxes_Inc_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_taxrate_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?upper_tax_level_value]" }
+				custom_effect_tooltip = CWIC_TAX_UPPER_EFFECTS
 			}
 			Taxes_Slider_Upper_Middle_Inc_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_taxrate_corporate_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?corporate_tax_level_value]" }
+				custom_effect_tooltip = CWIC_TAX_CORPORATE_EFFECTS
 			}
 			Taxes_Slider_Lower_Middle_Inc_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_taxrate_lower_middle_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?lower_middle_tax_level_value]" }
+				custom_effect_tooltip = CWIC_TAX_LOWER_MIDDLE_EFFECTS
 			}
 			Taxes_Slider_Lower_Inc_click = {
-				meta_effect = { text = { show_ideas_tooltip = policy_taxrate_lower_temp_[IDEA_TOKEN] } IDEA_TOKEN = "[?lower_tax_level_value]" }
+				custom_effect_tooltip = CWIC_TAX_LOWER_EFFECTS
 			}
 			Finance_Guide_Button_click = {
 				country_event = { id = cwic_econ_guide.1 }
@@ -2325,134 +2341,176 @@ scripted_gui = {
 			Healthcare_Slider_Left_click = {
 				lower_healthcare_rate = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Healthcare_Slider_Right_click = {
 				increase_healthcare_rate = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Welfare_Slider_Left_click = {
 				reduce_welfare_rate = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Welfare_Slider_Right_click = {
 				increase_welfare_rate = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
+			}
+			Development_Slider_Left_click = {
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				subtract_from_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+				add_political_power = -15
+				cwic_refresh_finance_display = yes
+			}
+			Development_Slider_Right_click = {
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 
 			Public_Services_Slider_Left_click = {
 				decrease_service_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Public_Services_Slider_Right_click = {
 				increase_service_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 
 			Policing_Slider_Left_click = {
 				decrease_cpi_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Policing_Slider_Right_click = {
 				increase_cpi_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 
 			Education_Slider_Left_click = {
 				decrease_education_rate = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Education_Slider_Right_click = {
 				increase_education_rate = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 
 			Army_Slider_Left_click = {
 				decrease_military_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Army_Slider_Right_click = {
 				increase_military_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 
 			Navy_Slider_Left_click = {
 				decrease_navy_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Navy_Slider_Right_click = {
 				increase_navy_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 
 			Air_Slider_Left_click = {
 				decrease_air_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 			Air_Slider_Right_click = {
 				increase_air_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 
 			Strategic_Forces_Slider_Left_click = {
 				add_political_power = -15
 				decrease_strategic_forces_policy = yes
+				cwic_refresh_finance_display = yes
 			}
 			Strategic_Forces_Slider_Right_click = {
 				increase_strategic_forces_policy = yes
 				add_political_power = -15
+				cwic_refresh_finance_display = yes
 			}
 
 			Space_Slider_Left_click = {
 				add_political_power = -15
 				decrease_space_policy = yes
+				cwic_refresh_finance_display = yes
 			}
 			Space_Slider_Right_click = {
 				add_political_power = -15
 				increase_space_policy = yes
+				cwic_refresh_finance_display = yes
 			}
 
 			Taxes_Slider_Left_click = {
 				add_political_power = -15
 				lower_tax_rate = yes
 				cwic_refresh_tax_rate_display = yes
+				cwic_refresh_finance_display = yes
 			}
 			Taxes_Slider_Right_click = {
 				add_political_power = -15
 				increase_tax_rate = yes
 				cwic_refresh_tax_rate_display = yes
+				cwic_refresh_finance_display = yes
 			}
 
 			Taxes_Slider_Upper_Middle_Left_click = {
 				add_political_power = -15
 				decrease_corporate_tax_rate = yes
 				cwic_refresh_tax_rate_display = yes
+				cwic_refresh_finance_display = yes
 			}
 			Taxes_Slider_Upper_Middle_Right_click = {
 				add_political_power = -15
 				increase_corporate_tax_rate = yes
 				cwic_refresh_tax_rate_display = yes
+				cwic_refresh_finance_display = yes
 			}
 
 			Taxes_Slider_Lower_Middle_Left_click = {
 				add_political_power = -15
 				decrease_lower_middle_tax_rate = yes
 				cwic_refresh_tax_rate_display = yes
+				cwic_refresh_finance_display = yes
 			}
 			Taxes_Slider_Lower_Middle_Right_click = {
 				add_political_power = -15
 				increase_lower_middle_tax_rate = yes
 				cwic_refresh_tax_rate_display = yes
+				cwic_refresh_finance_display = yes
 			}
 
 			Taxes_Slider_Lower_Left_click = {
 				add_political_power = -15
 				decrease_lower_tax_rate = yes
 				cwic_refresh_tax_rate_display = yes
+				cwic_refresh_finance_display = yes
 			}
 			Taxes_Slider_Lower_Right_click = {
 				add_political_power = -15
 				increase_lower_tax_rate = yes
 				cwic_refresh_tax_rate_display = yes
+				cwic_refresh_finance_display = yes
 			}
 
 			#
@@ -2736,6 +2794,7 @@ scripted_gui = {
 				set_variable = { show_current_fiscal_crisis = 0 }
 			}
             Debts_Button_click = {
+                cwic_compact_debt_arrays = yes # keeps the list below index-aligned with the debt arrays
                 clear_array = currentDebtTotalsArray
                 clear_array = currentDebtPaymentArray
                 clear_array = currentDebtOwnerArray
@@ -2871,6 +2930,10 @@ scripted_gui = {
 					array = ROOT.debtInterestArray
 					index = i
 				}
+				remove_from_array = {
+					array = ROOT.debtOwnerDomesticStatusArray
+					index = i
+				}
                 clear_array = currentDebtTotalsArray
                 clear_array = currentDebtPaymentArray
                 clear_array = currentDebtOwnerArray
@@ -2904,12 +2967,6 @@ scripted_gui = {
 		effects = {
 			close_button_click = {
 				clr_country_flag = open_line_gui
-			}
-			add_button_click = {
-				# Invoke scripted effect to add a random point to the line
-				# See scripted effect file
-
-				SAMPLE_add_random_point_to_line = yes
 			}
 		}
 
@@ -2997,12 +3054,6 @@ scripted_gui = {
 		effects = {
 			close_button_click = {
 				clr_country_flag = open_line_gui
-			}
-			add_button_click = {
-				# Invoke scripted effect to add a random point to the line
-				# See scripted effect file
-
-				SAMPLE_add_random_point_to_line = yes
 			}
 		}
 
@@ -3258,6 +3309,7 @@ scripted_gui = {
 		window_name = "finance_topbar_button"
 		parent_window_name = "after_intel_agency_button"
 		visible = {
+			cwic_economy_enabled = yes # CWIC_economy game rule
 		}
 		effects = {
 			finance_tab_open_click = {

@@ -1,0 +1,142 @@
+[
+ {
+  "file": "common/scripted_effects/American_Primary_Effects.txt",
+  "line": 2964,
+  "category": "typo",
+  "summary": "Brown New England branch indexes with ^var:ROOT.Brown_Position while every sibling uses ^ROOT.Brown_Position.",
+  "evidence": "Canidate_Support^var:ROOT.Brown_Position = Canidate_Support_Temp (siblings: Canidate_Support^ROOT.Brown_Position)",
+  "suggested_fix": "Canidate_Support^ROOT.Brown_Position",
+  "shard": "shard_001",
+  "id": "C0014"
+ },
+ {
+  "file": "common/scripted_effects/American_Primary_Effects.txt",
+  "line": 3254,
+  "category": "var-unset",
+  "summary": "Weekly_Primary_Stat_Updates uses index i inside a for_loop_effect whose loop variable is v; i is unset, so candidates get fundraising from the wrong index.",
+  "evidence": "for_loop_effect = { value = v ... multiply_variable = { Fundraising_Weekly = Dem_Fundraising_Score^i } }",
+  "suggested_fix": "Dem_Fundraising_Score^v",
+  "shard": "shard_001",
+  "id": "C0013"
+ },
+ {
+  "file": "common/scripted_effects/American_Primary_Effects.txt",
+  "line": 3262,
+  "category": "other",
+  "summary": "Kerr/Barkley/Harriman/Russell launches append to Dem_Canidates and score arrays but not Dem_Campaign_Funds (Kefauver at 4028 and setup at 4669/4700 do), so Dem_Campaign_Funds indices drift from Dem_Canidates.",
+  "evidence": "Kefauver_1952_Campaign_Launch: add_to_array = { Dem_Campaign_Funds = fundraising_initial }; absent in Kerr (3262), Barkley (3502), Harriman (3742), Russell (4259).",
+  "suggested_fix": "Add the same #Fundraising Setup block to the other four launches.",
+  "shard": "shard_001",
+  "id": "C0016"
+ },
+ {
+  "file": "common/scripted_effects/American_Primary_Effects.txt",
+  "line": 4811,
+  "category": "copy-paste",
+  "summary": "Montana (388) CurrentDemStateLeader is set twice: 22 at 4784, then overwritten with 34 at 4811 (both commented James Murray).",
+  "evidence": "4784: 388 = { set_variable = { CurrentDemStateLeader = 22 } }; 4811: 388 = { set_variable = { CurrentDemStateLeader = 34 } }",
+  "suggested_fix": "Delete line 4811 (or correct the state id if another state was intended).",
+  "shard": "shard_001",
+  "id": "C0015"
+ },
+ {
+  "file": "common/scripted_effects/Authoriatian_GUI.txt",
+  "line": 9,
+  "category": "always-false",
+  "summary": "latam_authoritarian_ideas_update is gated on country flag latam_authoritarian, which is never set anywhere in the mod, so the faction ideas are never applied.",
+  "evidence": "`if = { limit = { has_country_flag = latam_authoritarian } latam_authoritarian_ideas_update = yes }` - grep finds no set_country_flag for latam_authoritarian. Note: authoriatiran_gfx_display_latam itself is also not called from anywhere, so the whole system is currently dead.",
+  "suggested_fix": null,
+  "shard": "shard_002",
+  "id": "C0018"
+ },
+ {
+  "file": "common/scripted_effects/COMECON_Effects.txt",
+  "line": 1209,
+  "category": "other",
+  "summary": "AI-resolved exit request removes the member from SOV.COMECON_MEMBERSHIP while COMECON_monthly_tick is still iterating that array.",
+  "evidence": "COMECON_monthly_tick (l.1048) runs for_each_scope_loop over COMECON_MEMBERSHIP -> COMECON_request_exit -> COMECON_submit_request -> (SOV AI) COMECON_ai_resolve_request -> COMECON_grant_request, which for kind 4 calls `COMECON_member_leave = yes` (l.1209), and that does `remove_from_array = { SOV.COMECON_MEMBERSHIP = THIS.id }` (l.366). Every other in-loop exit path (crisis 4 concede/expire l.578/691, ALB l.397, missing idea l.1052) uses COMECON_queue_leave precisely to defer removal until COMECON_process_leave_queue; this path mutates the array mid-iteration, so the next member can be skipped that month.",
+  "suggested_fix": "In COMECON_grant_request replace `COMECON_member_leave = yes` with `COMECON_queue_leave = yes` (COMECON_process_leave_queue already runs at the end of COMECON_monthly_tick; for the human COMECON.510 path ensure the queue is processed or keep a direct leave there).",
+  "shard": "shard_002",
+  "id": "C0017"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_Demography_State_Display_Effects.txt",
+  "line": 1284,
+  "category": "always-false",
+  "summary": "Bahai branch requires culture^0 to equal 191, 518, 517 and 516 all at once, so it can never be true.",
+  "evidence": "limit = { has_state_flag = Religion_Minority_1_Other check_variable = { culture^0 = 191 } check_variable = { culture^0 = 518 } check_variable = { culture^0 = 517 } check_variable = { culture^0 = 516 } }. The same list is wrapped in OR for Zoroastrian (line 1214).",
+  "suggested_fix": "Wrap the four culture^0 checks in OR = { }.",
+  "shard": "shard_003",
+  "id": "C0021"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_Enviroment.txt",
+  "line": 26,
+  "category": "copy-paste",
+  "summary": "renewables_IV is checked twice (-0.20 and -0.25), so renewables_II is probably missing. The same duplicate is in the startup version.",
+  "evidence": "line 25: has_tech = renewables_IV ... -0.20; line 26: has_tech = renewables_IV ... -0.25; the same pair is at lines 376-377. renewables_II is never checked.",
+  "suggested_fix": "Change the second renewables_IV (lines 26 and 377) to renewables_II.",
+  "shard": "shard_003",
+  "id": "C0023"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_Enviroment.txt",
+  "line": 253,
+  "category": "always-false",
+  "summary": "Recovery campaign checks has_country_flag in state scope, and the flags global_enviro_treaty and green_funding_program are never set, so the 1.5x multipliers never apply.",
+  "evidence": "apply_pollution_recovery_effect runs in state scope (it uses owner = { has_tech }); lines 253-254 and 267-268 use has_country_flag = global_enviro_treaty / green_funding_program with no owner = { }. Phase 1 found neither flag is set anywhere.",
+  "suggested_fix": "Wrap the checks in owner = { has_country_flag = ... } and add the code that sets these flags, or remove the checks.",
+  "shard": "shard_003",
+  "id": "C0022"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_Enviroment.txt",
+  "line": 381,
+  "category": "typo",
+  "summary": "clamp_variable is used on the temp variable tech_factor, so it acts on a different, permanent variable and the temp value is never clamped.",
+  "evidence": "set_temp_variable = { tech_factor = 1 } ... clamp_variable = { var = tech_factor min = 0.5 max = 1.5 }. Elsewhere temp vars use clamp_temp_variable (line 470). The same problem is at lines 149 and 226: divide_variable is used on the temp vars land_base and water_base.",
+  "suggested_fix": "Use clamp_temp_variable at line 381 and divide_temp_variable at lines 149 and 226.",
+  "shard": "shard_003",
+  "id": "C0024"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt",
+  "line": 813,
+  "category": "dead-end",
+  "summary": "Card decisions 18, 66 and 67 have no effect branch in gdr_card_state_pseudo_decision_effect, so picking them does nothing.",
+  "evidence": "Branches jump 17 -> 19 (lines 797-816) and 65 -> 68 (lines 1529-1541). Decisions 18, 66 and 67 are added to the card arrays (lines 221, 296-297) and have triggers in DDR_scripted_triggers.txt:81/273/277 and loc titles.",
+  "suggested_fix": null,
+  "shard": "shard_003",
+  "id": "C0020"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_GDR_Card_Game_Effects.txt",
+  "line": 4505,
+  "category": "copy-paste",
+  "summary": "increase/decrease_faction_influence_WESTERN_KPD match faction id 26, but Western KPD is id 6, so both effects never do anything.",
+  "evidence": "check_variable = { CURRENT_GDR_FACTION_LIST^i = 26 } (lines 4505 and 4815); history/countries/DDR - East Germany.txt:250 adds 6, and scripted loc maps 6 to \"Western KPD\". The other factions use ids 1-14 in order.",
+  "suggested_fix": "Change 26 to 6 at lines 4505 and 4815.",
+  "shard": "shard_003",
+  "id": "C0019"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_MNC_Effects.txt",
+  "line": 422,
+  "category": "other",
+  "summary": "A leftover else_if chain on the tier-change cache check re-adds the governance stress idea every tick when the tier has not changed, so the cache does nothing for tiers 2 to 5.",
+  "evidence": "The `if` at 383 only runs when CWIC_governance_stress_tier_applied != CWIC_governance_stress_tier. The trailing `else_if = { limit = { check_variable = { CWIC_governance_stress_tier = 2 } } add_ideas = cwic_governance_stress_t2 }` (and the 3/4/5 branches through line 438) therefore run exactly when the tier is unchanged and the idea is already present. They call add_ideas on every tick, which is the recalculation the comment at 382 says the check avoids. Tier 1 has no matching branch, so the chain is also inconsistent. It looks like the old unconditional block left behind.",
+  "suggested_fix": "Delete lines 422-438 (the else_if chain and the trailing `else = { }` after the cache-guarded `if`).",
+  "shard": "shard_004",
+  "id": "C0025"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_MNC_Generated_Effects.txt",
+  "line": 1293,
+  "category": "scope",
+  "summary": "cwic_finalize_corp_<corp> (all 67 generated copies) reads country-scoped CWIC_corporate_risk_index and CWIC_global_budget_risk_factor, but runs from cwic_global_monthly_tick hosted in VTC's country scope (or whichever country triggers the on_monthly fallback), so every corp's world-wide haircut/budget uses the Vatican's local risk values.",
+  "evidence": "set_temp_variable = { rf = CWIC_corporate_risk_index } ... multiply_temp_variable = { desired = CWIC_global_budget_risk_factor } (line 1319); both are set per country via set_variable in IC_Econ_2024.txt:948/1014 (called per country from IncomeGenerator.txt:809-810); the caller chain is on_monthly_VTC -> cwic_global_monthly_tick (IC_scripted_effects.txt:19924) -> cwic_mnc_monthly_rollover -> cwic_finalize_corp_*.",
+  "suggested_fix": null,
+  "shard": "shard_005",
+  "id": "C0026"
+ }
+]

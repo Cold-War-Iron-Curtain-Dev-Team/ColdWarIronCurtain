@@ -1,0 +1,132 @@
+[
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 1356,
+  "category": "other",
+  "summary": "The resistance step-down chains fall through to add_ideas = Resistance_Level_Regional_Civil_War when the country has no resistance idea or already has Regional_Civil_War. A pacification focus can therefore create or keep the worst level.",
+  "evidence": "The if/else_if chain handles Civil_Disobedience through Well_Organized_Insurrection, then else = { add_ideas = Resistance_Level_Regional_Civil_War }. The same pattern appears at lines 1419, 1519, 1644 and 1709. Regional_Civil_War is the highest tier in PDG_Ideas.txt.",
+  "suggested_fix": "replace the else with else_if = { limit = { has_idea = Resistance_Level_Regional_Civil_War } remove_ideas = Resistance_Level_Regional_Civil_War add_ideas = Resistance_Level_Well_Organized_Insurrection }",
+  "shard": "shard_093",
+  "id": "C0890"
+ },
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 2008,
+  "category": "typo",
+  "summary": "PDG_Backstab_the_EOKA uses autonomy_state instead of autonomous_state in set_autonomy, so Cyprus is not made a subject.",
+  "evidence": "set_autonomy = { target = CYP autonomy_state = autonomy_easternbloc }. Line 1952 correctly uses autonomous_state.",
+  "suggested_fix": "autonomous_state = autonomy_easternbloc",
+  "shard": "shard_093",
+  "id": "C0891"
+ },
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 2029,
+  "category": "scope",
+  "summary": "PDG_Achieve_Enosis checks eoka_insurgency on PDG, but the variable is stored on ENG, so the focus is never available.",
+  "evidence": "available = { check_variable = { var = eoka_insurgency value = 1000 ... } } is evaluated in PDG scope. Line 440 adds to ENG.eoka_insurgency, and Cyprus_Emergency.txt reads it with tag = ENG.",
+  "suggested_fix": "check_variable = { var = ENG.eoka_insurgency value = 1000 compare = greater_than_or_equals }",
+  "shard": "shard_093",
+  "id": "C0892"
+ },
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 2806,
+  "category": "copy-paste",
+  "summary": "PDG_Stability_in_Greece subtracts cpsu_strength_pp while showing cpsu_strength_increase_TT.",
+  "evidence": "cpsu_strength_stability = 0.02, cpsu_strength_pp = -0.05, custom_effect_tooltip = cpsu_strength_increase_TT. Every other increase uses +0.05.",
+  "suggested_fix": "cpsu_strength_pp = 0.05",
+  "shard": "shard_093",
+  "id": "C0893"
+ },
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 3055,
+  "category": "other",
+  "summary": "PDG_Force_Markos_Vafeiadis_to_Leave_the_Part removes unit leader 123456 before that leader exists. The leader is only created later by PDG_KKE_Reformist_Takeover (after the XX Congress), so the removal does nothing.",
+  "evidence": "line 3055: remove_unit_leader = 123456 (in a prerequisite of PDG_Stability_in_Greece, y=15); line 4587: create_field_marshal id = 123456 in PDG_KKE_Reformist_Takeover (y=25).",
+  "suggested_fix": null,
+  "shard": "shard_093",
+  "id": "C0894"
+ },
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 3288,
+  "category": "copy-paste",
+  "summary": "The Romanian-model church foci raise clergy_persecution_factor while showing the decrease tooltip.",
+  "evidence": "clergy_persecution_factor = 0.05 / clergy_persecution_negative = 0.05 / clergy_persecution_decrease_TT at lines 3288, 3345, 3369 and 3417. PDG_Subsidize_Clergy_Retirement (3391) uses factor = -0.05 for the decrease.",
+  "suggested_fix": "clergy_persecution_factor = -0.05 in those four foci",
+  "shard": "shard_093",
+  "id": "C0895"
+ },
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 4012,
+  "category": "copy-paste",
+  "summary": "PDG_The_Second_Five_Year_Plan adds the first five-year plan idea again.",
+  "evidence": "add_timed_idea = { idea = DDR_idea_first_five_year_plan days = 1825 } is the same as PDG_Launch_the_First_Five_Year_Plan (3582), and DDR_idea_second_five_year_plan exists.",
+  "suggested_fix": "idea = DDR_idea_second_five_year_plan",
+  "shard": "shard_093",
+  "id": "C0896"
+ },
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 4143,
+  "category": "typo",
+  "summary": "PDG_Increase_Wages adds to CG_Efficiency, but the mod's variable is CG_Effiency, so the bonus goes to an unused variable.",
+  "evidence": "CG_Efficiency = 0.05 is the only occurrence in the mod; line 4032 and all other foci use CG_Effiency.",
+  "suggested_fix": "CG_Effiency = 0.05",
+  "shard": "shard_093",
+  "id": "C0897"
+ },
+ {
+  "file": "common/national_focus/GPLA_1950s.txt",
+  "line": 4293,
+  "category": "typo",
+  "summary": "PDG_Distance_Ourselves_from_Moscow uses autonomy_state instead of autonomous_state, so independence is not granted.",
+  "evidence": "SOV = { set_autonomy = { target = PDG autonomy_state = autonomy_free } }",
+  "suggested_fix": "autonomous_state = autonomy_free",
+  "shard": "shard_093",
+  "id": "C0898"
+ },
+ {
+  "file": "common/national_focus/GPLA_60s.txt",
+  "line": 3130,
+  "category": "dead-end",
+  "summary": "PDG_60s_Release_the_L-69A_Rig_Platform has available = { always = no } and is never completed by any effect, so it can never be taken.",
+  "evidence": "available = { always = no }  -- grep finds no complete_national_focus = PDG_60s_Release_the_L-69A_Rig_Platform anywhere (siblings like Fall_of_Khrushchev are completed via IC_scripted_effects.txt:8691).",
+  "suggested_fix": null,
+  "shard": "shard_094",
+  "id": "C0909"
+ },
+ {
+  "file": "common/national_focus/GRE_Cyprus_Question_50s.txt",
+  "line": 45,
+  "category": "always-false",
+  "summary": "GRE_resort_UN requires flag UK_rejects_enosis_1, which is never set anywhere, so the whole UN/London/Zurich branch is unreachable.",
+  "evidence": "available = { has_country_flag = UK_rejects_enosis_1 }  -- only UK_accept_enosis_1 is set (events/Greece.txt:634); no set_country_flag = UK_rejects_enosis_1 exists in the mod.",
+  "suggested_fix": "Set UK_rejects_enosis_1 in the rejecting option of the UK enosis event (cyprus.4 chain), or change the trigger to NOT = { has_country_flag = UK_accept_enosis_1 }.",
+  "shard": "shard_094",
+  "id": "C0899"
+ },
+ {
+  "file": "common/national_focus/HUM_1950s.txt",
+  "line": 472,
+  "category": "typo",
+  "summary": "add_popularity uses popularity = 5 (500%) instead of a fraction like 0.05.",
+  "evidence": "add_popularity = { ideology = Liberal_Conservatism popularity = 5 }  -- all other uses are fractions (0.05, 0.1).",
+  "suggested_fix": "popularity = 0.05",
+  "shard": "shard_094",
+  "id": "C0908"
+ },
+ {
+  "file": "common/national_focus/HUM_1950s.txt",
+  "line": 1026,
+  "category": "scope",
+  "summary": "add_resource is used directly in country scope; it is a state-scoped effect and does nothing here.",
+  "evidence": "completion_reward = { add_resource = { type = oil amount = 7 } }  -- other files wrap it in capital_scope.",
+  "suggested_fix": "Wrap in capital_scope = { add_resource = { type = oil amount = 7 } }.",
+  "shard": "shard_094",
+  "id": "C0907"
+ }
+]

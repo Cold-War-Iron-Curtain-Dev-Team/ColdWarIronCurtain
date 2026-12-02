@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/national_focus/WGR_Adenauer_49.txt",
+  "line": 1014,
+  "category": "copy-paste",
+  "summary": "WGR_Adenauer_49_Sign_the_Agreement_and_Appease_the_Allies fires news_event Adenauer49.20 twice.",
+  "evidence": "line 1009 'news_event = Adenauer49.20' and again line 1014 'news_event = Adenauer49.20'; sibling Buck_the_Three_Powers fires its news event once.",
+  "suggested_fix": "Delete line 1014.",
+  "shard": "shard_119",
+  "id": "C1213"
+ },
+ {
+  "file": "common/national_focus/WGR_Adenauer_49.txt",
+  "line": 1715,
+  "category": "typo",
+  "summary": "add_popularity uses ideology = Fascism (capitalised); the ideology is defined as lowercase 'fascism', so the popularity change is not applied.",
+  "evidence": "line 1715 'ideology = Fascism'; common/ideologies/00_ideologies.txt:597 defines 'fascism = {'; same file line 900 uses 'fascism'.",
+  "suggested_fix": "ideology = fascism",
+  "shard": "shard_119",
+  "id": "C1214"
+ },
+ {
+  "file": "common/national_focus/WGR_Adenauer_53.txt",
+  "line": 54,
+  "category": "always-false",
+  "summary": "EDC_Fate bypass can never fire: EDC_Failed is never set anywhere and edc_formed is a global flag, not a country flag.",
+  "evidence": "bypass = { OR = { has_country_flag = EDC_Failed  has_country_flag = edc_formed } }; grep finds no set of EDC_Failed; edc_formed set via set_global_flag in events/_NATO.txt:244.",
+  "suggested_fix": "has_global_flag = edc_formed (and set or drop the EDC_Failed check)",
+  "shard": "shard_120",
+  "id": "C1216"
+ },
+ {
+  "file": "common/national_focus/WGR_Adenauer_53.txt",
+  "line": 84,
+  "category": "always-false",
+  "summary": "EDC_Passes is only available with country flag edc_formed, but edc_formed is only ever set as a global flag, so this branch (and its two children) can never be taken.",
+  "evidence": "available = { has_country_flag = edc_formed }; events/_NATO.txt:244 `set_global_flag = edc_formed` (and other checks use has_global_flag = edc_formed). No set_country_flag = edc_formed anywhere.",
+  "suggested_fix": "has_global_flag = edc_formed",
+  "shard": "shard_120",
+  "id": "C1215"
+ },
+ {
+  "file": "common/national_focus/WGR_Adenauer_53.txt",
+  "line": 1322,
+  "category": "typo",
+  "summary": "add_popularity uses ideology `Fascism`, but the mod's ideology is lowercase `fascism` (00_ideologies.txt:597); same in lines 1586 and 1918.",
+  "evidence": "ideology = Fascism (lines 1322, 1586, 1918); common/ideologies defines `fascism = {` only; WGR_Junta_Manstein.txt uses `fascism`.",
+  "suggested_fix": "ideology = fascism",
+  "shard": "shard_120",
+  "id": "C1217"
+ },
+ {
+  "file": "common/national_focus/WGR_Adenauer_57.txt",
+  "line": 274,
+  "category": "typo",
+  "summary": "Form_the_Z_Commission reduces popularity of nonexistent ideology `Fascism` (should be `fascism`).",
+  "evidence": "add_popularity = { ideology = Fascism popularity = -0.02 }; only `fascism` is defined in common/ideologies/00_ideologies.txt.",
+  "suggested_fix": "ideology = fascism",
+  "shard": "shard_120",
+  "id": "C1218"
+ },
+ {
+  "file": "common/national_focus/WGR_Franke_53.txt",
+  "line": 952,
+  "category": "other",
+  "summary": "Debate_Response_to_Suez has two separate `available` blocks; the duplicate key means one condition (date > 1956.11.5 or the ENG/FRA-at-war-with-EGY check) is likely ignored.",
+  "evidence": "line 949 `available = { date > 1956.11.5 }` followed by line 952 `available = { OR = { ENG = { has_war_with = EGY } FRA = { has_war_with = EGY } } }`.",
+  "suggested_fix": "Merge into one available = { date > 1956.11.5 OR = { ... } }",
+  "shard": "shard_120",
+  "id": "C1219"
+ },
+ {
+  "file": "common/national_focus/WGR_Franke_53.txt",
+  "line": 1061,
+  "category": "other",
+  "summary": "Allow_Limited_NATO_Exercises_in_Germany sets USA/ENG/FRA military_access with active = no, which revokes access instead of allowing exercises.",
+  "evidence": "USA = { diplomatic_relation = { country = WGR relation = military_access active = no } } (same for ENG 1068, FRA 1075) under a focus named 'Allow Limited NATO Exercises' with Please_Allies tooltip.",
+  "suggested_fix": "WGR = { diplomatic_relation = { country = USA/ENG/FRA relation = military_access active = yes } } if granting access is intended",
+  "shard": "shard_120",
+  "id": "C1220"
+ },
+ {
+  "file": "common/national_focus/WGR_Junta_Gehlen.txt",
+  "line": 371,
+  "category": "copy-paste",
+  "summary": "Abolish_Allied_Control_Initiative_34 shows the 'decrease NATO trust' tooltip but never changes Nato_Trust; it lowers WGR_Gehlen_Unrest instead with no tooltip.",
+  "evidence": "custom_effect_tooltip = WGR_decrease_Nato_Trust_tt followed by add_to_variable = { var = WGR_Gehlen_Unrest value = -2.5 }; every other use of WGR_decrease_Nato_Trust_tt in the file is followed by add_to_variable Nato_Trust (e.g. lines 1162-1166, 2387-2392).",
+  "suggested_fix": "Add add_to_variable = { var = Nato_Trust value = -X } (and WGR_Gehlen_Decrease_Unrest_tt if the unrest change is intended)",
+  "shard": "shard_120",
+  "id": "C1221"
+ },
+ {
+  "file": "common/national_focus/WGR_Junta_Speidel.txt",
+  "line": 199,
+  "category": "typo",
+  "summary": "add_popularity uses ideology = Fascism (capitalised); the ideology group is lowercase fascism, so the popularity change is invalid/ignored.",
+  "evidence": "ideology = Fascism  (common/ideologies/00_ideologies.txt:597 defines `fascism = {`). Same pattern at WGR_Reimann_49.txt:1217, WGR_Schumacher_49.txt:295, WGR_Starting_Tree.txt:82, and `ideology = Communism` at WGR_Schumacher_49.txt:492.",
+  "suggested_fix": "Lowercase to `ideology = fascism` / `ideology = communism` at all five lines.",
+  "shard": "shard_121",
+  "id": "C1222"
+ },
+ {
+  "file": "common/national_focus/WGR_Junta_Speidel.txt",
+  "line": 1689,
+  "category": "always-true",
+  "summary": "NOT with two has_idea children is NOT(A AND B), so the focus is only blocked when the country has both restriction ideas, not either.",
+  "evidence": "available = { NOT = { has_idea = NATO_Military_Restrictions has_idea = NATO_Military_Restrictions2 } } -- these ideas are swapped for each other elsewhere (swap_ideas remove ...2 add ...), so a country never has both and the check always passes.",
+  "suggested_fix": "Use two separate NOT blocks (or NOT = { OR = { ... } }).",
+  "shard": "shard_121",
+  "id": "C1223"
+ },
+ {
+  "file": "common/national_focus/WGR_Junta_Speidel.txt",
+  "line": 2354,
+  "category": "dead-end",
+  "summary": "Invite_UN_To_Observe_Elections fires Junta_Dem.5, which Make_Speech_to_German_People (line 2333) already fires for Speidel; Junta_Dem.5 is fire_only_once so the second focus reward does nothing.",
+  "evidence": "line 2333 `country_event = Junta_Dem.5` (Speidel branch) and line 2354 `country_event = Junta_Dem.5`; events/WGR_Events.txt:12048-12055 Junta_Dem.5 has fire_only_once = yes.",
+  "suggested_fix": null,
+  "shard": "shard_121",
+  "id": "C1224"
+ },
+ {
+  "file": "common/national_focus/WGR_Ollenhauer_53.txt",
+  "line": 1292,
+  "category": "other",
+  "summary": "React_to_Suez has two available blocks; duplicate keys mean one (the date > 1956.11.5 check) is likely overridden/ignored.",
+  "evidence": "line 1289 `available = { date > 1956.11.5 }` immediately followed by line 1292 `available = { OR = { ENG = { has_war_with = EGY } FRA = { has_war_with = EGY } } }`.",
+  "suggested_fix": "Merge into a single available block containing both conditions.",
+  "shard": "shard_121",
+  "id": "C1226"
+ },
+ {
+  "file": "common/national_focus/WGR_Ollenhauer_53.txt",
+  "line": 1620,
+  "category": "typo",
+  "summary": "Scripted effect increase_welfare_rate is wrapped inside add_to_variable, so it is parsed as a variable op and the welfare increase never applies.",
+  "evidence": "add_to_variable = { increase_welfare_rate = yes tooltip = Welfare_Plus }. Same bug at WGR_Schumacher_49.txt:701.",
+  "suggested_fix": "Replace the block with `increase_welfare_rate = yes` (both files).",
+  "shard": "shard_121",
+  "id": "C1225"
+ },
+ {
+  "file": "common/national_focus/WGR_Ollenhauer_53.txt",
+  "line": 1858,
+  "category": "other",
+  "summary": "Face_Protest_for_Banning_Religious_Schools is bypassed exactly when the Federal Education Standardization Act (the law being protested, which Repeal_FESA follows) has been passed; condition looks inverted.",
+  "evidence": "bypass = { has_completed_focus = WGR_Ollenhauer_53_Pass_Federal_Education_Standardization_Act } while child focus WGR_Ollenhauer_53_Repeal_FESA depends on this focus.",
+  "suggested_fix": "bypass = { NOT = { has_completed_focus = WGR_Ollenhauer_53_Pass_Federal_Education_Standardization_Act } } (if the protest should only happen after FESA).",
+  "shard": "shard_121",
+  "id": "C1227"
+ }
+]

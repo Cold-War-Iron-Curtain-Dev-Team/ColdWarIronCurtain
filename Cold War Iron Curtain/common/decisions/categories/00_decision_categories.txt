@@ -34,12 +34,15 @@ Influence_Common_Market = {
 }
 CWIC_black_market = {
 	icon = decision_police
-	visible = { is_ai = yes has_variable = CWIC_black_market_pressure }
+	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
+		is_ai = yes has_variable = CWIC_black_market_pressure }
 }
 
 CWIC_capital_controls = {
 	icon = decision_generic_economic
-	visible = { 
+	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule 
 		is_ai = yes
 		has_variable = CWIC_inflation_mom 
 		NOT = { has_country_flag = CWIC_economic_collapse }
@@ -131,10 +134,7 @@ Religious_Decisions = {
 	allowed = {
 		custom_trigger_tooltip = {
 			tooltip = missionary_qualification_check_TT		
-			OR = {
-				check_variable = { num_of_preindustrial_states > 0 }     #industrialization_budget
-				check_variable = { num_of_industrial_states > 0 }        #development_budget
-			}
+			any_owned_state = { check_variable = { state_development < 2 } }
 		}
 	}
 	priority = 50
@@ -304,7 +304,7 @@ propaganda_efforts = {
 North_Yemen_Civil_War_decisions = {
 	icon = infiltration
 	visible = {
-		CSA = { has_country_flag = North_Yemen_Civil_War }
+		has_global_flag = North_Yemen_Civil_War
 		country_exists = CSA
 		country_exists = YEM
 	}
@@ -376,14 +376,18 @@ economy_decisions_reenable = {
 	icon = generic_economy
 	picture = GFX_decision_bannereconomic
 	priority = 40
-	visible = { has_country_flag = hide_economic_decisions }
+	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
+		has_country_flag = hide_economic_decisions }
 }
 economy_decisions = {
 	icon = generic_economy
 	picture = GFX_decision_bannereconomic
 	priority = 61
 	visible_when_empty = no
-	visible = { NOT = { has_country_flag = hide_economic_decisions } }
+	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
+		NOT = { has_country_flag = hide_economic_decisions } }
 }
 economic_investments = {
 	icon = generic_economy
@@ -419,6 +423,12 @@ prestigious_projects = {
 	
 }
 
+CWIC_sphere_alignment = {
+	icon = generic_political_actions
+	priority = 70
+	visible_when_empty = no
+}
+
 influence_desicions = {
 	icon = generic_independence
 	picture = GFX_decision_category_influence
@@ -429,8 +439,8 @@ influence_desicions = {
 	priority = 75
 }
 imf_decisions = {
-	allowed = {
-
+	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
 	}
 	priority = 60
 }
@@ -438,6 +448,7 @@ CWIC_IMF_Credit_Programs = {
 	icon = generic_goal_generic_major_war
 	priority = 60
 	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
 		has_variable = CWIC_imf_eligible
 		check_variable = { CWIC_imf_eligible > 0 }
 	}
@@ -1164,30 +1175,39 @@ CMO_Insurgency_Decisions = {
 CWIC_currency_policy = {
 	icon = decision_generic_economic
 	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
 		NOT = { has_country_flag = CWIC_currency_policy_off }
 		is_ai = yes
 		has_variable = CWIC_inflation_mom
 		}
-	allowed = {  }
 }
 CWIC_fx_policy = {
 	icon = decision_trade
 	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
 		is_ai = yes
 		has_variable = CWIC_fx_regime
 		NOT = { has_country_flag = CWIC_fx_policy_off }
 		}
-	allowed = { always = yes }
+	allowed = {
+		always = yes
+	}
 }
 CWIC_global_monetary_order = {
 	icon = decision_trade
-	visible = { has_variable = CWIC_fx_regime }
-	allowed = { tag = SOV }
+	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
+		has_variable = CWIC_fx_regime }
+	allowed = {
+		tag = SOV
+	}
 }
 cwic_mnc_nationalization_targeted_cat = {
 	icon = generic_political_reform
 	available = {  }
-	visible = { check_variable = { economic_x_axis < 9 } }
+	visible = {
+		cwic_economy_enabled = yes # CWIC_economy game rule
+		check_variable = { economic_x_axis < 9 } }
 }
 
 PRC_Classes_And_Strata_decision_category = {

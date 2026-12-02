@@ -391,7 +391,9 @@ def main():
                 s, e = ev['show']
                 if 'CWIC_news_' not in text[s:e]:
                     custom.append(f'{eid} ({fn})'); continue
-                if text[s:e] != want: edits.append((s, e, want))
+                # Compare ignoring layout, so a block cwic-format spread over
+                # several lines is not rewritten back onto one.
+                if text[s:e].split() != want.split(): edits.append((s, e, want))
             else:
                 ms, me = ev['major']
                 ls = text.rfind('\n', 0, ms) + 1

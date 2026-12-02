@@ -17,12 +17,29 @@ on_actions = {
 				}
 				VIE_calculate_referendum_score = yes
 			}
+			if = {
+				limit = { indochina_vietnam_war_window_trigger = yes }
+				indochina_vietnam_war_tick = yes
+			}
 		}
 	}
 	on_monthly_VIE = {
 		effect = {
 			VIE_daiviet_threat_tick = yes
 			VIE_cuong_de_death_check = yes
+			VIE_annex_post_diem_commissariat = yes
+			VIE_fulro_uprising_tick = yes
+		}
+	}
+	on_capitulation_immediate = {
+		effect = {
+			if = {
+				limit = {
+					ROOT = { tag = VIE original_tag = VIE }
+					indochina_vietnam_war_window_trigger = yes
+				}
+				indochina_vietnam_war_vie_capitulation = yes
+			}
 		}
 	}
 	on_capitulation = {
@@ -64,17 +81,24 @@ on_actions = {
 				}
 				indochina_struggle_southern_victory = yes
 			}
+			if = {
+				limit = {
+					ROOT = { tag = VIE original_tag = VIE }
+					indochina_vietnam_war_window_trigger = yes
+				}
+				indochina_vietnam_war_vie_capitulation = yes
+			}
 		}
 	}
 	on_annex = {
 		effect = {
 			if = {
 				limit = {
-					ROOT = {
+					FROM = {
 						original_tag = CCC
 						has_country_flag = CCC_Phuong_Mutiny
 					}
-					FROM = { original_tag = VIE }
+					ROOT = { original_tag = VIE }
 				}
 				VIE = {
 					country_event = { id = VIE_Vinh.4 hours = 6 }
@@ -82,18 +106,37 @@ on_actions = {
 			}
 			if = {
 				limit = {
-					ROOT = {
+					FROM = {
 						original_tag = CCC
 						has_country_flag = CCC_Binh_Xuyen_Revolt
 					}
-					FROM = { original_tag = VIE }
+					ROOT = { original_tag = VIE }
 					VIE = { NOT = { has_country_flag = VIE_Hoang_Dieu_Complete } }
 				}
 				VIE = { VIE_finish_the_binh_xuyen = yes }
 			}
 			if = {
-				limit = { ROOT = { tag = VIE } }
-				ROOT = { VIE_transfer_trung_phan_highlands = yes }
+				limit = { FROM = { tag = VIE } }
+				FROM = { VIE_transfer_trung_phan_highlands = yes }
+			}
+			if = {
+				limit = {
+					ROOT = { tag = VIE original_tag = VIE }
+					has_global_flag = indochina_vietnam_war_recorded
+					indochina_vietnam_war_window_trigger = yes
+				}
+				if = {
+					limit = {
+						FROM = { indochina_vietnam_war_winner_trigger = yes }
+						286 = { is_owned_by = ROOT }
+					}
+					indochina_vietnam_war_reunify = yes
+				}
+				if = {
+					limit = { NOT = { has_global_flag = indochina_vietnam_reunified } }
+					clr_global_flag = indochina_vietnam_war_recorded
+				}
+				ROOT = { clr_country_flag = indochina_vietnam_war_vie_defeated }
 			}
 		}
 	}
@@ -104,6 +147,22 @@ on_actions = {
 	}
 	on_war_relation_added = {
 		effect = {
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							ROOT = { tag = VIE original_tag = VIE has_capitulated = no }
+							FROM = { indochina_vietnam_war_winner_trigger = yes }
+						}
+						AND = {
+							FROM = { tag = VIE original_tag = VIE has_capitulated = no }
+							ROOT = { indochina_vietnam_war_winner_trigger = yes }
+						}
+					}
+					indochina_vietnam_war_window_trigger = yes
+				}
+				indochina_vietnam_war_record = yes
+			}
 			if = {
 				limit = {
 					ROOT = { tag = VIE }

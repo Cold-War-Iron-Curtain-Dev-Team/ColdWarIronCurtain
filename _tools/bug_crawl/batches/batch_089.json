@@ -1,0 +1,92 @@
+[
+ {
+  "file": "events/USA.txt",
+  "line": 1648,
+  "category": "scope",
+  "summary": "1956 GOP nomination checks dwight_heart_attack as a global flag, but usa.3 sets it as a country flag, so the Eisenhower-renomination block never applies.",
+  "evidence": "1648: NOT = { has_global_flag = dwight_heart_attack }  vs  9003: set_country_flag = dwight_heart_attack (usa.3 option b). Global check is always true, so Eisenhower can be renominated after the heart-attack death/retirement path.",
+  "suggested_fix": "Change line 1648 to NOT = { has_country_flag = dwight_heart_attack } (event fires on USA), or set_global_flag at 9003.",
+  "shard": "shard_051",
+  "id": "C0396"
+ },
+ {
+  "file": "events/USA.txt",
+  "line": 3139,
+  "category": "scope",
+  "summary": "1968 Humphrey nomination checks lbj_63 as a global flag, but it is only ever set as a country flag (USA1963.txt:69, IC_scripted_effects.txt:1819).",
+  "evidence": "3138-3141: OR = { has_global_flag = lbj_63 has_global_flag = humphrey_64 }; usa.19641 (2717/2740) correctly uses has_country_flag = lbj_63. On the LBJ path (lbj_64 not humphrey_64) Humphrey can never be the 1968 nominee, even under the historical/DEFAULT rule that weights him 1000.",
+  "suggested_fix": "Replace has_global_flag = lbj_63 with has_country_flag = lbj_63 at line 3139.",
+  "shard": "shard_051",
+  "id": "C0397"
+ },
+ {
+  "file": "events/USA.txt",
+  "line": 9030,
+  "category": "copy-paste",
+  "summary": "Eisenhower heart-attack follow-ups usa.4/usa.5 are copies of the Truman assassination news events; usa.4 sets truman_alive and uses Truman pictures.",
+  "evidence": "usa.3 (Eisenhower Heart Attack) -> usa.4 option a: set_country_flag = truman_alive (9030); picture = GFX_news_event_truman_assasination_attempt (9018), usa.5 picture = GFX_news_event_truman_death (9051). Same as swf.2/swf.3 at 8505-8549.",
+  "suggested_fix": "Set dwight_alive (or nothing) instead of truman_alive at 9030 and use Eisenhower pictures.",
+  "shard": "shard_051",
+  "id": "C0398"
+ },
+ {
+  "file": "events/USA_1980s_Admin_Specific_Events.txt",
+  "line": 260,
+  "category": "other",
+  "summary": "RUMSFELD84.3 adds ideas that are not defined anywhere (USA_Anglo_Canadian_Trade_Deal, CAN_Anglo_Canadian_Trade_Deal), so the trade-deal reward does nothing.",
+  "evidence": "260: add_ideas = USA_Anglo_Canadian_Trade_Deal; 262: CAN = { add_ideas = CAN_Anglo_Canadian_Trade_Deal }. No definition found in the mod.",
+  "suggested_fix": null,
+  "shard": "shard_051",
+  "id": "C0401"
+ },
+ {
+  "file": "events/USA_1980s_Admin_Specific_Events.txt",
+  "line": 439,
+  "category": "copy-paste",
+  "summary": "Kerry_NAFTA.1 'Not Sign' option fires Jackson88.3 ('President Jackson Announces Change in Beliefs'), copied from Jackson88.2.b.",
+  "evidence": "422 (Jackson88.2.b): news_event = Jackson88.3; 439 (Kerry_NAFTA.1.b): news_event = Jackson88.3 then country_event = Kerry_NAFTA.3. Unrelated Jackson news fires in the Kerry NAFTA chain.",
+  "suggested_fix": "Remove news_event = Jackson88.3 from Kerry_NAFTA.1.b (Kerry_NAFTA.3 already covers the outcome).",
+  "shard": "shard_051",
+  "id": "C0399"
+ },
+ {
+  "file": "events/USA_1980s_Admin_Specific_Events.txt",
+  "line": 496,
+  "category": "dead-end",
+  "summary": "Reagan_VRA.5 activates a mission that does not exist, so the VRA reauthorization vote never starts.",
+  "evidence": "496: activate_mission = VRA_Reauthorization_Vote_Begins. No decision/mission with that id exists in the mod.",
+  "suggested_fix": null,
+  "shard": "shard_051",
+  "id": "C0403"
+ },
+ {
+  "file": "events/USA_1980s_Admin_Specific_Events.txt",
+  "line": 540,
+  "category": "other",
+  "summary": "Wilson_JAP.1 options add undefined ideas (JAP_Remilitarization, Japanese_Economic_Concessions, JAP_Japanese_Economic_Concessions), so each choice has no mechanical effect.",
+  "evidence": "540, 547, 549, 556, 558, 559: add_ideas of ideas with no definition anywhere in the mod.",
+  "suggested_fix": null,
+  "shard": "shard_051",
+  "id": "C0402"
+ },
+ {
+  "file": "events/USA_1980s_Admin_Specific_Events.txt",
+  "line": 668,
+  "category": "scope",
+  "summary": "Stevenson88 TPFTA acceptance options add PREV.id to the global array at top-level option scope, where PREV is not set, so the accepting country is never recorded.",
+  "evidence": "668/718/767/818/869/920/971: add_to_array = { global.TPFTA_Country_List = PREV.id } directly in the option (no enclosing scope change). USA_Stevenson_1988_Second_Term.txt:244-250 checks is_in_array for MEX/CAN/JAP/KOR/PHI/AST/NZL.",
+  "suggested_fix": "Use THIS.id (or ROOT.id) instead of PREV.id on all seven lines.",
+  "shard": "shard_051",
+  "id": "C0400"
+ },
+ {
+  "file": "events/USA_1980s_Admin_Specific_Events.txt",
+  "line": 1890,
+  "category": "typo",
+  "summary": "Event id Mondale88.1 uses namespace 'Mondale88', but the file only declares 'MONDALE88'.",
+  "evidence": "1032: add_namespace = MONDALE88; 1890: id = Mondale88.1 (fired from USA_Mondale_1988_Second_Term.txt:300). The file treats case as distinct elsewhere (RUMSFELD84 and Rumsfeld84 are both declared). Phase 1 flagged the namespace as undeclared.",
+  "suggested_fix": "Add add_namespace = Mondale88 (or rename the event and its caller to MONDALE88.1).",
+  "shard": "shard_051",
+  "id": "C0404"
+ }
+]

@@ -1,283 +1,113 @@
 NATO_decisions_category = {
 
-	NATO_vote_yes = {
-		allowed = {
-			always = no 
-		}
-
-		visible = {
-			NOT = {
-				has_country_flag = NATO_voted_on_issue 
-			}
-		}
-
-		complete_effect = {
-			set_country_flag = NATO_voted_on_issue
-			set_variable = { NATO_vote_value = 1 }
-
-			if = {
-				limit = {
-					is_ai = no
-				}
-
-				set_variable = { NATO_vote_intention = 5  }
-			}
-			add_to_variable = { NAT.NATO_gui_dirty = 0.1 }
-			
-		}
-
-		ai_will_do = {
-			modifier = {
-				add = 10 
-				check_variable = { NATO_vote_intention > 0 }
-			}
-		}
-	}
-
-	NATO_vote_no = {
-		allowed = { always = no }
-
-		visible = {
-			NOT = {
-				has_country_flag = NATO_voted_on_issue 
-			}
-		}
-
-		complete_effect = {
-			set_country_flag = NATO_voted_on_issue
-			set_variable = { NATO_vote_value = -1 }
-			if = {
-				limit = {
-					is_ai = no
-				}
-
-				set_variable = { NATO_vote_intention = -5  }
-			}
-			add_to_variable = { NAT.NATO_gui_dirty = 0.1 }
-		}
-
-		ai_will_do = {
-			modifier = {
-				add = 10 
-
-				check_variable = { NATO_vote_intention < 0 }
-			}
-		}
-	}
-
-	NATO_vote_neutral = {
-		allowed = { always = no }
-
-		visible = {
-			NOT = {
-				has_country_flag = NATO_voted_on_issue 
-			}
-		}
-
-		complete_effect = {
-			set_country_flag = NATO_voted_on_issue
-			set_variable = { NATO_vote_value = 0 }
-			add_to_variable = { NAT.NATO_gui_dirty = 0.1 }
-		}
-
-		ai_will_do = {
-			modifier = {
-				add = 10 
-
-				check_variable = { NATO_vote_intention > -1 }
-				check_variable = { NATO_vote_intention < 1 }
-			}
-		}
-	}
-
-	NATO_vote_mission = {
-
-		allowed = { 
-			always = no 
-		}
-		available = {
-
-			NATO_total_votes = yes
-
-			custom_trigger_tooltip = {
-
-				set_temp_variable = { total_votes = NATO_votes_positive }
-				add_to_temp_variable = { total_votes = NATO_votes_negative }
-				add_to_temp_variable = { total_votes = NATO_votes_neutral }
-				check_variable = { total_votes = NATO_votes_total_weight }
-				tooltip = NATO_countries_have_voted
-			}
-		
-			custom_trigger_tooltip = {
-				tooltip = NATO_voting_successful
-				
-				check_variable = { var = NATO_votes_positive value = NATO_votes_majority_needed compare = greater_than_or_equals }
-			}
-
-			custom_trigger_tooltip = {
-				tooltip = NATO_voting_no_vetoes
-
-				OR = {
-					NOT = { NAT = { NATO_active_issue_is_accession = yes } }
-					NOT = { check_variable = { NATO_votes_negative > 0 } }
-				}
-			}
-
-			hidden_trigger = { tag = NAT }
-		}
-
-		is_good = no
-		days_mission_timeout = 30 
-
-		complete_effect = {
-
-			if = {  
-				limit = { 
-					tag = NAT 
-				} 
-				meta_effect = {
-					text = {
-						NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_effect = yes 
-					}
-					NATO_ACTIVE_ISSUE_TOKEN = "[?NAT.NATO_issue_id]"
-				}
-				#custom_effect_tooltip = "show to NATO"
-			}
-			else = {
-				effect_tooltip = {
-					meta_effect = {
-						text = {
-							NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_effect = yes 
-						}
-						NATO_ACTIVE_ISSUE_TOKEN = "[?NAT.NATO_issue_id]"
-					}
-				}
-				#custom_effect_tooltip = "show to non NATO countries "
-			}
-
-			NATO_cleanup_voting = yes 	
-		}
-
-		timeout_effect = {
-		if = {
-		limit = { NOT = { NAT = { check_variable = { NATO_issue_id = 3 } } } }
-			custom_effect_tooltip = NATO_vote_failure_tt
-			hidden_effect = {
-				if = {
-					limit = { 
-						tag = NAT
-					}
-
-					add_to_variable = { NAT.NATO_political_integration = -5 }
-					if = {
-						limit = { check_variable = { NAT.NATO_political_integration < 0 } }
-						set_variable = { NAT.NATO_political_integration = 0 }
-					}
-					meta_effect = {
-						text = {
-							NATO_issue_[NATO_ACTIVE_ISSUE_TOKEN]_fail = yes
-							NATO_issue_cooldown_start = yes
-						}
-						NATO_ACTIVE_ISSUE_TOKEN = "[?NAT.NATO_issue_id]"
-					}
-				}
-				NATO_clamp_bars = yes
-			}
-		}
-		else = {
-			custom_effect_tooltip = NATO_vote_failure_none_tt
-			event_target:NATO_toronto_accord_applicant = {
-			country_event = twrta.3003
-			}
-		}
-		NATO_cleanup_voting = yes 
-		}
-	}
-
-	NATO_ai_whip_positive = {
-		allowed = {
-			always = no
-		}
-
+	# Lobby a council member to vote in favour of the issue being voted on.
+	NATO_lobby_in_favour = {
+		target_array = NAT.NATO_member_countries
 		fire_only_once = no
 
-		#target_array = NAT.NATO_member_countries not needed really
-		visible = { 
-			is_ai = yes 
-			check_variable = { NATO_vote_intention > 9.999 }
+		target_root_trigger = {
+			NATO_council_member = yes
 		}
-
+		target_trigger = {
+			FROM = {
+				NOT = { tag = ROOT }
+				has_variable = NATO_vote_value
+				NOT = { check_variable = { NATO_vote_value = 1 } }
+			}
+		}
+		visible = {
+			NAT = { has_variable = NATO_issue_id }
+		}
 		available = {
-			set_temp_variable = { NATO_whipper = ROOT }
-			set_temp_variable = { NATO_whippee = FROM }
-			NATO_whip_positive_allowed = yes 
+			FROM = {
+				custom_trigger_tooltip = {
+					tooltip = NATO_whip_accepting_whipping
+					check_variable = { NATO_vote_intention > -20 }
+				}
+				custom_trigger_tooltip = {
+					tooltip = NATO_has_been_whipped_recently
+					NOT = { has_country_flag = NATO_has_been_whipped_recently }
+				}
+			}
 		}
+		cost = 25
 
 		complete_effect = {
-			set_temp_variable = { NATO_whipper = ROOT }
-			set_temp_variable = { NATO_whippee = FROM }
-			NATO_whip_positive = yes 
+			add_faction_influence_ratio = -0.01
+			FROM = {
+				set_country_flag = NATO_has_been_whipped_recently
+				country_event = { id = twrta.1001 days = 1 }
+			}
 		}
 
 		ai_will_do = {
-			base = 0 #usually don't bother
-			modifier = { #prioritize vetoers on accession issues
-				add = 200
-				NAT = { NATO_active_issue_is_accession = yes }
-				FROM = {
-					check_variable = { NATO_vote_value < 0 }
-				}
-			}
-			modifier = { #continue doing until a majority is secured, but don't do this if there is a vetoer still on accession issues
+			base = 0
+			modifier = {
 				add = 20
-				NATO_total_votes = yes
-				check_variable = { NATO_votes_positive < NATO_votes_majority_needed }
-				OR = {
-					NOT = { NAT = { NATO_active_issue_is_accession = yes } }
-					NOT = { check_variable = { NATO_votes_negative > 0 } }
-				}
+				check_variable = { NATO_vote_intention > 9.999 }
 			}
 			modifier = {
-				add = -1000
-				FROM = { #NEVER whip more than once
-					has_country_flag = { flag = has_been_whipped_by_@PREV }
-				}
+				add = 100
+				check_variable = { NATO_vote_intention > 9.999 }
+				NAT = { NATO_active_issue_is_accession = yes }
+				FROM = { check_variable = { NATO_vote_value < 0 } }
 			}
 		}
 	}
 
-	NATO_raise_at_council = {
+	# Lobby a council member to vote against the issue being voted on.
+	NATO_lobby_against = {
+		target_array = NAT.NATO_member_countries
+		fire_only_once = no
+
+		target_root_trigger = {
+			NATO_council_member = yes
+		}
+		target_trigger = {
+			FROM = {
+				NOT = { tag = ROOT }
+				has_variable = NATO_vote_value
+				NOT = { check_variable = { NATO_vote_value = -1 } }
+			}
+		}
 		visible = {
-			has_idea = nato_member
-			NATO_any_issue_can_raise = yes
+			NAT = { has_variable = NATO_issue_id }
 		}
 		available = {
-			NATO_any_issue_can_raise = yes
-			NOT = { has_global_flag = NATO_issue_cooldown }
-			NAT = { NOT = { has_variable = NATO_issue_id } }
-		}
-		cost = 50
-		fire_only_once = no
-		ai_will_do = {
-			factor = 1
-			modifier = {
-				factor = 0
-				tag = USA
-			}
-			modifier = {
-				factor = 0
-				has_political_power < 100
+			FROM = {
+				custom_trigger_tooltip = {
+					tooltip = NATO_whip_accepting_whipping
+					check_variable = { NATO_vote_intention < 20 }
+				}
+				custom_trigger_tooltip = {
+					tooltip = NATO_has_been_whipped_recently
+					NOT = { has_country_flag = NATO_has_been_whipped_recently }
+				}
 			}
 		}
+		cost = 25
+
 		complete_effect = {
-			NATO_raise_issue = yes
+			add_faction_influence_ratio = -0.01
+			FROM = {
+				set_country_flag = NATO_has_been_whipped_recently
+				country_event = { id = twrta.1004 days = 1 }
+			}
+		}
+
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				check_variable = { NATO_vote_intention < -9.999 }
+			}
 		}
 	}
 
 	NATO_pledge_forces = {
 		visible = {
-			has_idea = nato_member
-			NOT = { tag = USA }
+			is_nato_member = yes
+			is_faction_leader = no
 		}
 		available = {
 			NOT = { has_country_flag = NATO_burden_grievance }
@@ -302,8 +132,8 @@ NATO_decisions_category = {
 
 	NATO_refuse_burden_sharing = {
 		visible = {
-			has_idea = nato_member
-			NOT = { tag = USA }
+			is_nato_member = yes
+			is_faction_leader = no
 		}
 		available = {
 			NOT = { has_country_flag = NATO_burden_grievance }
@@ -324,8 +154,8 @@ NATO_decisions_category = {
 
 	NATO_demand_consultation = {
 		visible = {
-			has_idea = nato_member
-			NOT = { tag = USA }
+			is_nato_member = yes
+			is_faction_leader = no
 		}
 		available = {
 			NOT = { has_country_flag = NATO_consultation_demanded }
@@ -345,10 +175,9 @@ NATO_decisions_category = {
 	}
 
 	NATO_marshall_aid = {
-		allowed = { tag = USA }
 		visible = {
-			has_idea = nato_member
-			tag = USA
+			is_nato_member = yes
+			is_faction_leader = yes
 		}
 		available = {
 			NOT = { has_country_flag = NATO_marshall_aid_cooldown }
@@ -368,21 +197,19 @@ NATO_decisions_category = {
 	}
 
 	NATO_Greek_Civil_War_Intervention = {
-		allowed = {
-			
-		}
 		visible = {
 			NOT = {
 				has_global_flag = NATO_Greek_Intervention_Proposed
 			}
-			has_idea = nato_member
+			is_nato_member = yes
 			NATO_greek_civil_war_ongoing = yes
 		}
 		available = {
 			NATO_greek_civil_war_ongoing = yes
+			NATO_council_free = yes
 			GRE = {
 				surrender_progress > 0.6
-				NOT = { has_idea = nato_member }
+				NOT = { is_nato_member = yes }
 			}
 		}
 		ai_will_do = {
@@ -398,27 +225,18 @@ NATO_decisions_category = {
 		}
 		complete_effect = {
 			set_global_flag = NATO_Greek_Intervention_Proposed
-			set_temp_variable = { NATO_new_issue_id = 10 }
 			set_variable = { NAT.NATO_issue_id = 10 }
-			every_country = {
-				limit = {
-					is_in_faction_with = NAT
-				}
+			set_country_flag = NATO_issue_proposer_flag
+			NATO_sync_membership = yes
+			for_each_scope_loop = {
+				array = NAT.NATO_member_countries
 				if = {
 					limit = {
-						tag = ROOT
-					}
-					set_variable = { NATO_vote_intention = 10 }
-				}
-				else_if = {
-					limit = {
-						tag = ENG
-					}
-					set_variable = { NATO_vote_intention = 10 }
-				}
-				else_if = {
-					limit = {
-						tag = USA
+						OR = {
+							tag = ROOT
+							tag = ENG
+							tag = USA
+						}
 					}
 					set_variable = { NATO_vote_intention = 10 }
 				}
@@ -438,48 +256,38 @@ NATO_decisions_category = {
 			NATO_initialize_voting = yes
 		}
 	}
+
 	NATO_Albanian_Civil_War_Intervention = {
-		allowed = {
-			
-		}
 		visible = {
 			NOT = {
 				has_global_flag = NATO_Albanian_Intervention_Proposed
 			}
-			is_in_faction_with = NAT
+			is_nato_member = yes
 			ALB = {
 				has_war_with = KOA
 			}
 		}
 		available = {
-			is_in_faction_with = NAT
+			is_nato_member = yes
+			NATO_council_free = yes
 			ALB = {
 				has_war_with = KOA
 			}
 		}
 		complete_effect = {
 			set_global_flag = NATO_Albanian_Intervention_Proposed
-			set_temp_variable = { NATO_new_issue_id = 11 }
-			set_variable = { NAT.NATO_issue_id = 11}
-			every_country = {
-				limit = {
-					is_in_faction_with = NAT
-				}
+			set_variable = { NAT.NATO_issue_id = 11 }
+			set_country_flag = NATO_issue_proposer_flag
+			NATO_sync_membership = yes
+			for_each_scope_loop = {
+				array = NAT.NATO_member_countries
 				if = {
 					limit = {
-						tag = ROOT
-					}
-					set_variable = { NATO_vote_intention = 10 }
-				}
-				else_if = {
-					limit = {
-						tag = ENG
-					}
-					set_variable = { NATO_vote_intention = 10 }
-				}
-				else_if = {
-					limit = {
-						tag = USA
+						OR = {
+							tag = ROOT
+							tag = ENG
+							tag = USA
+						}
 					}
 					set_variable = { NATO_vote_intention = 10 }
 				}
@@ -491,6 +299,7 @@ NATO_decisions_category = {
 			NATO_initialize_voting = yes
 		}
 	}
+
 	NATO_Aegean_Shield_Watch = {
 		allowed = {
 			original_tag = USA

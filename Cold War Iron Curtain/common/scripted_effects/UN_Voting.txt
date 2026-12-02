@@ -1,7 +1,6 @@
 un_ai_vote_weights ={
     #var:UNS.un_vote_subject is the country being judged: the target, or the
     #state's owner for a state-status vote (set once in UN_BEGIN_VOTE).
-    #influence_array^0 is the largest foreign influencer
 
     set_variable = {
         ai_un_voting_weight = 0
@@ -61,20 +60,15 @@ un_ai_vote_weights ={
     if = {
         limit = {
             var:UNS.un_vote_subject = {
-                NOT = { check_variable = { influence_array^0 = 0 } }
-                var:influence_array^0 = {
-                    tag = PREV.PREV
-                }
+                check_variable = { Sphere_Leader = PREV.id }
             }
         }
         add_to_variable = { ai_un_voting_weight = 200 }
     }
     if = {
         limit = {
-            NOT = { check_variable = { influence_array^0 = 0 } }
-            var:influence_array^0 = {
-                tag = var:UNS.un_vote_subject
-            }
+            NOT = { check_variable = { Sphere_Leader = 0 } }
+            check_variable = { Sphere_Leader = UNS.un_vote_subject }
         }
         add_to_variable = { ai_un_voting_weight = 200 }
     }
@@ -83,7 +77,7 @@ un_ai_vote_weights ={
             OR = {
                 has_idea = SEATO_member
                 has_idea = CENTO_member
-                has_idea = nato_member
+                is_nato_member = yes
             }
         }
         if = {
@@ -92,7 +86,7 @@ un_ai_vote_weights ={
                     OR = {
                         has_idea = SEATO_member
                         has_idea = CENTO_member
-                        has_idea = nato_member
+                        is_nato_member = yes
                     }
                 }
             }
@@ -105,7 +99,7 @@ un_ai_vote_weights ={
         #                OR = {
         #                    has_idea = SEATO_member
         #                    has_idea = CENTO_member
-        #                    has_idea = nato_member
+        #                    is_nato_member = yes
         #                }
         #            }
         #        }
@@ -178,7 +172,7 @@ un_ai_vote_weights ={
                     OR = {
                         has_idea = SEATO_member
                         has_idea = CENTO_member
-                        has_idea = nato_member
+                        is_nato_member = yes
                     }
                 }
             }
@@ -310,8 +304,9 @@ monthly_infamy_calc = {
         
 
     subtract_from_variable = {
-        badboy = -0.25
+        badboy = 0.25
     }
+    clamp_variable = { var = badboy min = 0 }
 }
 
 UN_ai_vote_sorting = {

@@ -193,19 +193,42 @@ USA90_clear_1996_nominees = {
 	USA90_clear_1996_gop_nominees = yes
 }
 
-USA90_clear_congress_votes = {
-	clr_country_flag = Budget_Deficit_Reduction_Act_Vote
-	clr_country_flag = Access_to_Affordable_Quality_Accountable_Health_Care_Act_Vote
-	clr_country_flag = Crime_Control_Act_Vote
-	clr_country_flag = Comprehensive_Crime_Control_Act_Vote
-	clr_country_flag = American_Internet_Access_Act_Vote
-	clr_country_flag = Education_Modernization_Act_Vote
-	clr_country_flag = Defense_Modernization_Act_Vote
-	clr_country_flag = Personal_Responsibility_and_Work_Act_Vote
-	clr_country_flag = Balanced_Budget_Act84_Vote
-	clr_country_flag = State_Welfare_Devolution_Act_Vote
-	clr_country_flag = Gambling_and_Telecommunication_Deregulation_Act_Vote
-	clr_country_flag = Glass_Steagal_Repeal_Act_Vote
+# Apply the resolved bill's effects when the vote closes. Unlock flags also belong to queued bills.
+USA90_apply_congress_result = {
+	if = {
+		limit = { check_variable = { usa_last_bill_result = 1 } }
+		if = { limit = { check_variable = { usa_last_bill = token:Budget_Deficit_Reduction_Act_Vote } } add_ideas = USA90_deficit_reduction }
+		if = { limit = { check_variable = { usa_last_bill = token:Access_to_Affordable_Quality_Accountable_Health_Care_Act_Vote } } add_ideas = USA90_health_reform }
+		if = {
+			limit = { OR = {
+				check_variable = { usa_last_bill = token:Crime_Control_Act_Vote }
+				check_variable = { usa_last_bill = token:Comprehensive_Crime_Control_Act_Vote }
+			} }
+			add_ideas = USA90_crime_bill
+		}
+		if = {
+			limit = { OR = {
+				check_variable = { usa_last_bill = token:American_Internet_Access_Act_Vote }
+				check_variable = { usa_last_bill = token:Gambling_and_Telecommunication_Deregulation_Act_Vote }
+			} }
+			add_ideas = USA90_digital_economy
+		}
+		if = {
+			limit = { OR = {
+				check_variable = { usa_last_bill = token:Personal_Responsibility_and_Work_Act_Vote }
+				check_variable = { usa_last_bill = token:State_Welfare_Devolution_Act_Vote }
+			} }
+			add_ideas = USA90_welfare_reform
+		}
+		if = { limit = { check_variable = { usa_last_bill = token:Glass_Steagal_Repeal_Act_Vote } } add_ideas = USA90_financial_modernization }
+		add_to_variable = { USA_90S_PUBLIC_MANDATE = 4 }
+	}
+	else = {
+		add_to_variable = { USA_90S_PUBLIC_MANDATE = -4 }
+		set_country_flag = USA90_legislative_defeat
+	}
+	USA90_clamp_variables = yes
+	USA90_update_state_ideas = yes
 }
 
 USA90_finish_1992_election = {

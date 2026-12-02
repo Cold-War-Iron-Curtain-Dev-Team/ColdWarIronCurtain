@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 1390,
+  "category": "var-unset",
+  "summary": "PRC_class_status_change is called with no temp_class, temp_weight or temp_opinion set, so it does nothing.",
+  "evidence": "PRC_50s_The_Campaign_to_Suppress_Counterrevolutionaries completion_reward: '...PRC_Suppress_Counterrevolutionaries_startup = yes } / PRC_class_status_change = yes' with no set_temp_variable before it.",
+  "suggested_fix": null,
+  "shard": "shard_103",
+  "id": "C1025"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 1744,
+  "category": "var-unset",
+  "summary": "PRC_CCCPC_leaders_influence_update is fed temp_y instead of temp_influence, so the leader influence change is 0 (or a stale value from an earlier call).",
+  "evidence": "set_temp_variable = { temp_y = 5 } / PRC_CCCPC_leaders_influence_update = yes. The effect (PRC_Generic_GUI_scripted_effects.txt:49-51) only reads temp_influence. Same pattern at 1855, 3033, 3036, 3128, 3177, 3225, 3276, 3801, 6049, 10133.",
+  "suggested_fix": "Rename temp_y to temp_influence at all listed lines (values probably need rescaling, since siblings use 0.5-2).",
+  "shard": "shard_103",
+  "id": "C1022"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 1746,
+  "category": "other",
+  "summary": "PRC_class_status_change is called with temp_class = -2, which is not a valid array index.",
+  "evidence": "set_temp_variable = { temp_class = -2 } then PRC_class_status_change = yes, which does add_to_variable = { PRC_class_weight_array^temp_class = temp_weight }. All other calls use 0-12.",
+  "suggested_fix": null,
+  "shard": "shard_103",
+  "id": "C1024"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 4503,
+  "category": "copy-paste",
+  "summary": "The PLAGF (ground force) focus adds to PLAN_-prefixed variables that no dynamic modifier reads, so it has no effect.",
+  "evidence": "add_to_variable = { PLAN_experience_gain_army = 0.03 } / add_to_variable = { PLAN_land_doctrine_cost_factor = -0.1 }. These names appear nowhere else. The dynamic modifier uses PLAGF_experience_gain_army (CWIC_PRC_Generic_dynamic_modifiers.txt:60).",
+  "suggested_fix": "Rename to PLAGF_experience_gain_army and PLAGF_land_doctrine_cost_factor.",
+  "shard": "shard_103",
+  "id": "C1027"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 4784,
+  "category": "copy-paste",
+  "summary": "Artillery attack is added twice and artillery defence not at all; the second line should be the defence factor, as in the sibling focuses.",
+  "evidence": "4783: PLAGF_army_artillery_attack_factor = 0.025 / 4784: PLAGF_army_artillery_attack_factor = 0.025. The sibling at 4826-4827 uses attack then defence.",
+  "suggested_fix": "Line 4784: PLAGF_army_artillery_defence_factor = 0.025",
+  "shard": "shard_103",
+  "id": "C1029"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 4831,
+  "category": "typo",
+  "summary": "The variable name has a doubled prefix, so the morale malus never reaches the dynamic modifier.",
+  "evidence": "add_to_variable = { PLAGF_PLAGF_army_morale_factor = -0.075 }. The modifier reads PLAGF_army_morale_factor (CWIC_PRC_Generic_dynamic_modifiers.txt:73).",
+  "suggested_fix": "PLAGF_army_morale_factor = -0.075",
+  "shard": "shard_103",
+  "id": "C1028"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 5483,
+  "category": "typo",
+  "summary": "Writes temp_x = 0 where temp_v = 0 was meant, so the second influence change goes to the previous leader index again instead of leader 0.",
+  "evidence": "set_temp_variable = { temp_v = 1 } ... PRC_CCCPC_leaders_influence_update = yes / set_temp_variable = { temp_x = 0 } / set_temp_variable = { temp_influence = -2 } / PRC_CCCPC_leaders_influence_update = yes. The effect matches on temp_v, so leader 1 is hit twice. Same at 6045, 6359, 6584, 7014. At 4040, 4074 and 7119, temp_v is unset and only works by accident. At 4150, temp_v was set to 8 by PRC_class_status_change in the same block, so it matches nothing.",
+  "suggested_fix": "Replace set_temp_variable = { temp_x = 0 } with set_temp_variable = { temp_v = 0 } at 4040, 4074, 4150, 5483, 6045, 6359, 6584, 7014, 7119.",
+  "shard": "shard_103",
+  "id": "C1023"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 7344,
+  "category": "other",
+  "summary": "Adapt_to_The_Korean_Battlefield adds to the bare variables equipment_capture_factor and supply_consumption_factor, which no dynamic modifier reads, so the reward does nothing.",
+  "evidence": "add_to_variable = { equipment_capture_factor = 0.1 ... } / add_to_variable = { supply_consumption_factor = -0.05 }. A grep of common/dynamic_modifiers finds no '= equipment_capture_factor' or '= supply_consumption_factor'. Other focuses use PLAGF_equipment_capture_factor and PLAGF_supply_consumption_factor.",
+  "suggested_fix": "Use PLAGF_equipment_capture_factor and PLAGF_supply_consumption_factor, then force_update_dynamic_modifier = yes.",
+  "shard": "shard_103",
+  "id": "C1030"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 7490,
+  "category": "typo",
+  "summary": "Uses country_exists = yes inside KOR scope; country_exists expects a tag, so the 'ROK no longer exists' check does not work as intended.",
+  "evidence": "NOT = { KOR = { country_exists = yes } }",
+  "suggested_fix": "NOT = { country_exists = KOR }",
+  "shard": "shard_103",
+  "id": "C1032"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 7639,
+  "category": "typo",
+  "summary": "Sets temp_v before PRC_50s_gain_money_tt, which reads temp_x, so KOR gets the stale temp_x (5, from the PRC spend) instead of the intended amount.",
+  "evidence": "KOR = { ... set_temp_variable = { temp_v = 1 } PRC_50s_gain_money_tt = yes }. Every other gain/spend call sets temp_x. Same at 7725 (KPA).",
+  "suggested_fix": "set_temp_variable = { temp_x = 1 } at 7639 and 7725.",
+  "shard": "shard_103",
+  "id": "C1033"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 8076,
+  "category": "dead-end",
+  "summary": "The 1st FYP focuses unlock decisions that are commented out in common/decisions/PRC_50s.txt (lines 4095, 4138, 4181, 4224), so the promised decisions never exist.",
+  "evidence": "unlock_decision_tooltip = PRC_1_FYP_construction_of_thermal_power_plant (8076), PRC_1_FYP_Steel_Plant_Construction (8380), PRC_1_FYP_non_ferrous_metal_processing_plants_construction (8423), PRC_1_FYP_Refinery_Construction (8459). All are '#'-commented in the decisions file. PRC_Sino_Soviet_relations_bop_Dispatch_of_Chinese_labor (6067) is also undefined and is the focus's only reward.",
+  "suggested_fix": null,
+  "shard": "shard_103",
+  "id": "C1037"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 8196,
+  "category": "always-false",
+  "summary": "The available block requires the flag to be both set and not set, so the focus can never be taken and blocks the 1st FYP finale focuses that require it.",
+  "evidence": "has_country_flag = { flag = PRC_50s_first_fyp_flag } AND custom_trigger_tooltip = { NOT = { has_country_flag = PRC_50s_first_fyp_flag } }. PRC_50s_Exceed_Target, Achieve_Expected_Target and We_Should_Have_Done_Better all list it as a prerequisite.",
+  "suggested_fix": "Delete the has_country_flag block at 8196-8198 (keep the NOT check, like the sibling focuses).",
+  "shard": "shard_103",
+  "id": "C1031"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 8741,
+  "category": "var-unset",
+  "summary": "Improve_The_Treatment_of_Workers sets the class temp vars but never calls PRC_class_status_change, so the worker class changes are silently dropped.",
+  "evidence": "set_temp_variable = { temp_class = 11 } ... temp_opinion = 10 / set_temp_variable = { temp_class = 12 } / set_temp_variable = { temp_weight = 10 }, with no PRC_class_status_change = yes after either.",
+  "suggested_fix": "Add PRC_class_status_change = yes after line 8743 and after line 8746 (and set temp_opinion for class 12).",
+  "shard": "shard_103",
+  "id": "C1026"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 9243,
+  "category": "copy-paste",
+  "summary": "Let_The_National_People_s_Congress_Go adds 11450 to the Two Hundred Policy openness variable, when sibling focuses add 5 or 10 and gates check > 20 and > 100.",
+  "evidence": "set_temp_variable = { temp_x = 11450 } / PRC_50s_The_Two_Hundred_Policy_open_var_change = yes. The same stray 11450 appears in the commented money line at 796.",
+  "suggested_fix": "set_temp_variable = { temp_x = 10 }",
+  "shard": "shard_103",
+  "id": "C1035"
+ },
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 11669,
+  "category": "var-unset",
+  "summary": "Sets a temp variable named PRC_party_unity, which only shadows the real variable and is never applied.",
+  "evidence": "set_temp_variable = { PRC_party_unity = -1 }. Elsewhere the pattern is set_temp_variable = { temp_party_unity = X } followed by PRC_CCCPC_party_unity_update = yes (e.g. 9935-9938).",
+  "suggested_fix": "set_temp_variable = { temp_party_unity = -1 } then PRC_CCCPC_party_unity_update = yes",
+  "shard": "shard_103",
+  "id": "C1034"
+ }
+]

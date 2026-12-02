@@ -1,4 +1,5 @@
 Generate_Current_Creditor_List = {
+    cwic_compact_debt_arrays = yes # keeps the list below index-aligned with the debt arrays
     clear_array = currentDebtTotalsArray
     clear_array = currentDebtPaymentArray
     clear_array = currentDebtOwnerArray
@@ -623,6 +624,14 @@ startup_economics = {
     }
     else = { }
 
+    # Rentier, petrostate, colonial, cartel and war economies extract harder
+    if = {
+        limit = { check_variable = { economic_x_axis > 23 } }
+        set_variable = { economic_modifier_resource_output = 0.15 }
+    }
+    else = {
+        set_variable = { economic_modifier_resource_output = 0 }
+    }
 }
 clear_current_economic_modifiers = {
 	if = {
@@ -653,6 +662,7 @@ clear_current_economic_modifiers = {
 	set_variable = { economic_modifier_conscription_factor = 0 }
 	set_variable = { economic_modifier_stability_factor = 0 }
 	set_variable = { economic_modifier_war_support_factor = 0 }
+	set_variable = { economic_modifier_resource_output = 0 }
 }
 convert_to_rentier = {
     clear_current_economic_modifiers = yes
@@ -706,18 +716,13 @@ cwic_action_convert_normal_axis = {
         set_temp_variable = { economic_y_target_temp = 15 }
     }
     else_if = {
-        limit = { OR = { has_government = fascism has_government = nationalist has_government = monarchism } }
+        limit = { OR = { has_government = fascism has_government = nationalist has_government = neutrality } }
         set_temp_variable = { economic_x_target_temp = 10 }
         set_temp_variable = { economic_y_target_temp = 15 }
     }
     else_if = {
-        limit = { OR = { has_government = islamism has_government = radical_shiaism has_government = Salafism } }
+        limit = { OR = { has_government = islamism has_government = radical_shiaism has_government = Salafism has_government = monarchism } }
         set_temp_variable = { economic_x_target_temp = 10 }
-        set_temp_variable = { economic_y_target_temp = 4 }
-    }
-    else_if = {
-        limit = { has_government = neutrality }
-        set_temp_variable = { economic_x_target_temp = 15 }
         set_temp_variable = { economic_y_target_temp = 4 }
     }
     cwic_set_economic_axes = yes
@@ -781,7 +786,6 @@ cwic_seed_conventional_economy = {
 	CWIC_force_update_econ_drift_vars = yes
 	cwic_set_start_productivity = yes
 	income_effect = yes
-	resource_bonus_script = yes
 	industrial_pulse = yes
 	calculate_gdp_per_capita = yes
 
@@ -795,6 +799,12 @@ cwic_seed_conventional_economy = {
 	CWIC_force_update_econ_drift_vars = yes
 	gdp_calculation_effect = yes
 	CWIC_force_update_econ_drift_vars = yes
+
+	# CWIC_economy game rule: keep the seeded values as the frozen baseline.
+	if = {
+		limit = { cwic_economy_disabled = yes }
+		cwic_economy_freeze_country = yes
+	}
 }
 
 cwic_exit_insurgency_to_normal_economy = {

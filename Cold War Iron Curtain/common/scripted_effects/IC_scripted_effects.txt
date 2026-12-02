@@ -1,24 +1,24 @@
 
 ic_financial_monthly_pulse = {
-	income_effect = yes
 	if = {
-		limit = { check_variable = { cwic_econ_skip = 0 } }
-		set_variable = { steel_resource_bonus = 0 }
-		set_variable = { oil_resource_bonus = 0 }
-		set_variable = { aluminium_resource_bonus = 0 }
-		set_variable = { nuclear_resource_bonus = 0 }
-		set_variable = { rare_earth_bonus = 0 }
-		resource_bonus_script = yes
-		industrial_pulse = yes
-	}
+		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+		income_effect = yes
+		if = {	# AI countries refresh resources and food every third month (cwic_econ_skip, see gdp_calculation_effect)
+			limit = { check_variable = { cwic_econ_skip = 0 } }
+			industrial_pulse = yes
+		}
 
-	monthly_borrowing_and_interest_pulse = yes
+		monthly_borrowing_and_interest_pulse = yes
+		cwic_imf_eligibility_update = yes
+		cwic_imf_tranche_payout = yes
+	}
+	else = {
+		cwic_insurgency_funding_political_power_upkeep = yes
+	}
 }
 
 ic_pulse_monthly = {
 	federation_calculator = yes
-	monthly_power_projection_gain = yes
-	monthly_set_fpp = yes
 	monthly_infamy_calc = yes
 	add_nhan_van_minigame_to_ui = yes
 }
@@ -568,7 +568,7 @@ ic_pulse = {
 		limit = {
 			is_in_faction_with = USA
 			NOT = {
-				has_idea = nato_member
+				is_nato_member = yes
 			}
 		}
 		leave_faction = yes
@@ -585,11 +585,6 @@ ic_pulse = {
 	add_to_variable = { global.eco_output_factor = ecoalpha }
 	divide_variable = { global.eco_output_factor = 11 } #Average between 1 and eco_health x 11. 0 eco_health = 0.09 output factor
 
-	clamp_variable = {
-		var = foreignPowerProjection
-		min = 0
-		max = 2000000
-	}
 	if = {
 		limit = { NOT = { has_variable = badboy } } # check to prevent error if empty
 		set_variable = { badboy = 0 }
@@ -625,22 +620,54 @@ ic_pulse = {
 
 	if = {
 			limit = {
-				check_variable = { var = kmt_50s_native_taiwan_var value = -0.3 compare = less_than}
+				OR = {
+					check_variable = { var = kmt_50s_native_taiwan_var value = -0.3 compare = less_than}
+					# Game rule CHI_aftermath_of_defeat = ABANDON_HOPE: an AI Taiwan falls to the Formosan revolution
+					AND = {
+						has_game_rule = { rule = CHI_aftermath_of_defeat option = ABANDON_HOPE }
+						has_global_flag = ROC_taiwan
+						date > 1950.6.1
+						CHI = { is_ai = yes NOT = { has_country_flag = Formosa_Revolution } }
+					}
+				}
 			}
 			CHI = {country_event = KMT_Taiwan50s.55}
 	}
 
 	if = {
-			limit = {
+		limit = {
+			has_global_flag = ROC_taiwan
+			CHI = { NOT = { has_country_flag = Formosa_Revolution } }
+			OR = {
+				# Story outcome: the US contacted Sun Li-jen and Taiwan listened to him instead of arresting him
 				AND = {
+					USA = { has_completed_focus = USA_50s_Contact_Sun_Li_jen }
 					CHI = {
-						check_variable = { var = influence_array_val^0 value = 80 compare = greater_than_or_equals}
+						has_completed_focus = CHI_listen_to_Sun_li_jen
+						NOT = { has_completed_focus = CHI_Arrest_Sun_Li_jen }
 					}
-					has_global_flag = ROC_taiwan
+					# Game rule CHI_sun_liren_coup: an AI Taiwan only falls to the coup when the rule allows it
+					NOT = {
+						AND = {
+							CHI = { is_ai = yes }
+							OR = {
+								has_game_rule = { rule = CHI_sun_liren_coup option = SUN_LIREN_FAILS }
+								AND = {
+									has_game_rule = { rule = CHI_sun_liren_coup option = DEFAULT }
+									is_historical_focus_on = yes
+								}
+							}
+						}
+					}
 				}
-
+				AND = {
+					has_game_rule = { rule = CHI_sun_liren_coup option = SUN_LIREN_SUCCEEDS }
+					date > 1955.1.1
+					CHI = { is_ai = yes }
+				}
 			}
-			CHI = {country_event = KMT_Taiwan50s.1}
+		}
+		CHI = { country_event = KMT_Taiwan50s.1 }
 	}
 	if = {
 		limit = { original_tag = FRA }
@@ -796,7 +823,7 @@ ic_pulse = {
 				OR = {
 					has_idea = SOV_Campaign_on_Strengthening_Labour_Discipline
 					has_idea = SOV_Campaign_on_Strengthening_Labour_Discipline_Improved
-					has_idea = SOV_Campaign_on_Strengthening_Labour_Discipline_Improved
+					has_idea = SOV_Campaign_on_Strengthening_Labour_Discipline_Improved_again
 				}
 				has_country_flag = Decree_No_745
 				NOT = {
@@ -1815,7 +1842,7 @@ ic_pulse = {
 	}
 	if = {
 		limit = {
-			has_idea = nato_member
+			is_nato_member = yes
 			NOT = {
 				tag = YUG
 			}
@@ -1827,7 +1854,7 @@ ic_pulse = {
 				has_government = trotskyism
 			}
 		}
-		remove_ideas = nato_member
+		NATO_leave = yes
 	}
 	if = {
 		limit = { original_tag = SOV }
@@ -1835,7 +1862,6 @@ ic_pulse = {
 			limit = {
 				tag = SOV
 				date > 1982.03.01
-				date < 1982.04.01
 				has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes }
 			}
 			country_event = soviet_leader_change.3
@@ -2518,42 +2544,7 @@ ic_pulse = {
 						remove_building = { type = infrastructure level = 1 } }
 					5 = {
 						#log = "[THIS.Owner.GetTag]:[THIS.GetName]: reduce state cat:"
-						if = { limit = { has_state_category = pop1dev1 } set_state_category = pop1   cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop1dev2 } set_state_category = pop1dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop1dev3 } set_state_category = pop1dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop1dev4 } set_state_category = pop1dev3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop2dev1 } set_state_category = pop2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop2dev2 } set_state_category = pop2dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop2dev3 } set_state_category = pop2dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop2dev4 } set_state_category = pop2dev3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop3dev1 } set_state_category = pop3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop3dev2 } set_state_category = pop3dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop3dev3 } set_state_category = pop3dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop3dev4 } set_state_category = pop3dev3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop4dev1 } set_state_category = pop4  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop4dev2 } set_state_category = pop4dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop4dev3 } set_state_category = pop4dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop4dev4 } set_state_category = pop4dev3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop5dev1 } set_state_category = pop5  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop5dev2 } set_state_category = pop5dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop5dev3 } set_state_category = pop5dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop5dev4 } set_state_category = pop5dev3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop7dev1 } set_state_category = pop7  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop7dev2 } set_state_category = pop7dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop7dev3 } set_state_category = pop7dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop7dev4 } set_state_category = pop7dev3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop10dev1 } set_state_category = pop10  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop10dev2 } set_state_category = pop10dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop10dev3 } set_state_category = pop10dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop10dev4 } set_state_category = pop10dev3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop15dev1 } set_state_category = pop15  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop15dev2 } set_state_category = pop15dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop15dev3 } set_state_category = pop15dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop15dev4 } set_state_category = pop15dev3  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop20dev1 } set_state_category = pop20  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop20dev2 } set_state_category = pop20dev1  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop20dev3 } set_state_category = pop20dev2  cwic_cache_state_category = yes }
-						else_if = { limit = { has_state_category = pop20dev4 } set_state_category = pop20dev3  cwic_cache_state_category = yes }
+						cwic_development_level_down = yes
 					}
 					10 = {
 						if = { limit = { has_resources_amount = { resource = chromium amount > 0 } } add_resource = { type = chromium amount = -1 } }
@@ -2570,7 +2561,7 @@ ic_pulse = {
 			if = { limit = { state_population_k > 50 NOT = { state_population_k > 100 } } add_manpower = -500 }
 			else_if = { limit = { state_population_k > 100 NOT = { state_population_k > 500 } } add_manpower = -5000 }
 			else_if = { limit = { state_population_k > 100 NOT = { state_population_k > 2000 } } add_manpower = -10000 }
-			else_if = { limit = { state_population_k > 2000 NOT = { state_population_k < 5000 } } add_manpower = -20000 }
+			else_if = { limit = { state_population_k > 2000 NOT = { state_population_k > 5000 } } add_manpower = -20000 }
 			else_if = { limit = { state_population_k > 5000 NOT = { state_population_k > 10000 } } add_manpower = -35000 }
 			else_if = { limit = { state_population_k > 10000 } add_manpower = -50000 }
 			# if = { limit = { nuclear_bunker > 0 nuclear_bunker < 2 } multiply_variable = { var = radiation value = 0.15 } }
@@ -4861,68 +4852,72 @@ ic_pulse = {
 
 	#Austria Skeleton Content
 	if = {
-		limit = {
-			date > 1961.04.11
-			date < 1961.05.11
+		limit = { original_tag = AUS tag = AUS }
+		if = {
+			limit = {
+				date > 1961.04.11
+				date < 1961.05.11
+			}
+			country_event = aus.1
 		}
-		country_event = aus.1
-	}
-	if = {
-		limit = {
-			date > 1964.05.2
-			date < 1964.06.2
+		if = {
+			limit = {
+				date > 1964.05.2
+				date < 1964.06.2
+			}
+			country_event = aus.2
 		}
-		country_event = aus.2
-	}
-	if = {
-		limit = {
-			date > 1970.04.21
-			date < 1970.05.21
+		if = {
+			limit = {
+				date > 1970.04.21
+				date < 1970.05.21
+			}
+			country_event = aus.3
 		}
-		country_event = aus.3
-	}
-	if = {
-		limit = {
-			date > 1983.05.24
-			date < 1983.06.24
+		if = {
+			limit = {
+				date > 1983.05.24
+				date < 1983.06.24
+			}
+			country_event = aus.4
 		}
-		country_event = aus.4
-	}
-	if = {
-		limit = {
-			date > 1984.12.8
-			date < 1984.13.8
+		if = {
+			limit = {
+				date > 1984.12.8
+				date < 1984.13.8
+			}
+			country_event = aus.5
 		}
-		country_event = aus.5
-	}
-	if = {
-		limit = {
-			date > 1986.06.16
-			date < 1986.07.16
+		if = {
+			limit = {
+				date > 1986.06.16
+				date < 1986.07.16
+			}
+			country_event = aus.6
 		}
-		country_event = aus.6
-	}
-	if = {
-		limit = {
-			date > 1997.01.28
-			date < 1997.02.28
+		if = {
+			limit = {
+				date > 1997.01.28
+				date < 1997.02.28
+			}
+			country_event = aus.7
 		}
-		country_event = aus.7
-	}
-	if = {
-		limit = {
-			date > 2000.02.04
-			date < 2000.03.04
+		if = {
+			limit = {
+				date > 2000.02.04
+				date < 2000.03.04
+			}
+			country_event = aus.8
 		}
-		country_event = aus.8
-	}
-	if = {
-		limit = {
-			date > 2007.01.11
-			date < 2007.02.11
+		if = {
+			limit = {
+				date > 2007.01.11
+				date < 2007.02.11
+			}
+			country_event = aus.9
 		}
-		country_event = aus.9
 	}
+
 	if = {
 		limit = { original_tag = POR }
 		if = {
@@ -5848,7 +5843,7 @@ ic_pulse = {
 		if = {
 			limit = {
 				tag = USA
-				date > 1964.07.31	#delay by 12
+				date > 1964.8.1
 				date < 1964.09.10
 				country_exists = VIN
 				country_exists = VIE
@@ -5861,7 +5856,7 @@ ic_pulse = {
 				date > 1950.10.31
 				date < 1950.12.05
 				NOT = { has_global_flag = truman_assasination_attempt }
-				NOT = { has_global_flag = truman_assasinated }
+				NOT = { has_country_flag = truman_assasinated }
 				has_capitulated = no
 			}
 			country_event = swf.1
@@ -6479,8 +6474,6 @@ ic_pulse = {
 						owner = UNT
 					}
 				}
-				set_temp_variable = { percent_change = 100 }
-				change_domestic_influence_percentage = yes
 				every_state = {
 					limit = { is_core_of = ANG }
 					add_core_of = UNT
@@ -8275,7 +8268,7 @@ ic_pulse = {
 			limit = {
 				tag = SOV
 				date > 1952.3.1
-				date > 1952.3.30
+				date < 1952.3.30
 				has_country_leader = { name = "Joseph Stalin" ruling_only = yes }
 				NOT = { has_country_flag = SOV_german_question_active }
 				NOT = { has_country_flag = SOV_german_question_fired }
@@ -8300,20 +8293,27 @@ ic_pulse = {
 		if = {
 			limit = {
 				tag = SOV
-				date > 1984.2.1
-				date < 1984.4.1
+				NOT = { date < 1985.3.10 }
+				has_country_leader = { name = "Konstantin Chernenko" ruling_only = yes }
+			}
+			country_event = soviet_leader_change.7
+		}
+		else_if = {
+			limit = {
+				tag = SOV
+				NOT = { date < 1984.2.9 }
 				has_country_leader = { name = "Yuri Andropov" ruling_only = yes }
 			}
 			country_event = soviet_leader_change.6
 		}
-		if = {
+		else_if = {
 			limit = {
 				tag = SOV
-				date > 1985.1.1
-				date < 1985.3.1
-				has_country_flag = Chernenko
+				NOT = { date < 1982.11.10 }
+				has_country_flag = SOV_brezhnev_death_pending
+				has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes }
 			}
-			country_event = soviet_leader_change.7
+			country_event = soviet_leader_change.4
 		}
 	}
 	else_if = {
@@ -8615,15 +8615,6 @@ ic_pulse = {
 			}
 			country_event = albania.5
 		}
-	}
-	if = {
-		limit = {
-			date > 1964.9.01
-			date < 1964.11.01
-			NOT = { has_country_flag = rise_furlo }
-		}
-		news_event = Fulro.1
-		set_country_flag = rise_furlo
 	}
 	if = {
 		limit = {
@@ -11045,8 +11036,8 @@ ic_pulse = {
 		if = {
 			limit = {
 				tag = DOC
-				date > 1969.12.25
-				date < 1970.1.5
+				date > 1967.5.20
+				date < 1967.6.20
 			}
 			country_event = congo.13
 		}
@@ -11622,6 +11613,20 @@ ic_pulse = {
 			news_event = AFG_War.29
 			USA = { country_event = AFG_War.30 }
 			SOV = { country_event = AFG_War.31 }
+		}
+		if = {
+			limit = {
+				tag = SOV
+				NOT = { date < 1988.5.15 }
+				has_global_flag = AFGHANISTAN_SOV_WAR
+				NOT = { has_country_flag = AFG_Soviet_Withdrawal_Started }
+				OR = {
+					cwic_afghan_war_opposition_at_war = yes
+					AFG = { is_subject_of = SOV }
+				}
+			}
+			set_country_flag = AFG_Soviet_Withdrawal_Started
+			country_event = AFG_War.32
 		}
 	}
 	else_if = {
@@ -12429,6 +12434,32 @@ ic_pulse = {
 			}
 			country_event = eth80.1
 		}
+		if = {
+			limit = {
+				date > 1974.12.31
+				is_ai = yes
+				is_historical_focus_on = yes
+				has_cosmetic_tag = DERG
+				country_exists = AFR
+				has_subject = AFR
+				AFR = {
+					is_ai = yes
+					NOT = { has_cosmetic_tag = ALF_AFR }
+					NOT = {
+						any_owned_state = {
+							NOT = {
+								OR = {
+									state = 1100
+									state = 1907
+									state = 1915
+								}
+							}
+						}
+					}
+				}
+			}
+			annex_country = { target = AFR transfer_troops = no }
+		}
 	}
 	else_if = {
 		limit = { original_tag = RCG }
@@ -12800,8 +12831,7 @@ ic_pulse = {
 	 #Congo name and flag changes
 	 	if = {
 		limit = {
-			original_tag = DOC
-			original_tag = COG
+			OR = { original_tag = DOC original_tag = COG }
 			owns_state = 295
 			date > 1964.8.1
 			date < 1964.8.31
@@ -12810,9 +12840,7 @@ ic_pulse = {
 	}
 	 	if = {
 		limit = {
-			original_tag = DOC
-			original_tag = COG
-			original_tag = KAG
+			OR = { original_tag = DOC original_tag = COG original_tag = KAG }
 			owns_state = 295
 			date > 1966.5.1
 			date < 1966.5.31
@@ -13148,21 +13176,71 @@ ic_pulse = {
 				NOT = { has_country_flag = IRAN_REV_59 }
 				has_country_flag = IRAN_MONARCHY_SURVIVE
 			}
-			set_country_flag = IRAN_REV_51
+			set_country_flag = IRAN_REV_59
 			news_event = Iranian_Revolution.59
 		}
 	}
 	else_if = {
 		limit = { original_tag = IRQ }
-	 	if = {
+		if = {
 			limit = {
 				tag = IRQ
-				date > 1958.07.01
-				date < 1958.09.01
-				NOT = { has_country_flag = IRAQ_REV_1 }
+				is_subject = no
+				cwic_started_from_1980_bookmark = no
 			}
-			set_country_flag = IRAQ_REV_1
-			country_event = swfs.2
+			if = {
+				limit = {
+					NOT = { date < 1958.7.14 }
+					NOT = { has_country_flag = IRAQ_REV_1 }
+					has_government = monarchism
+					has_character = IRQ_Faisal_II
+					OR = {
+						has_country_leader = { character = IRQ_Faisal_II ruling_only = yes }
+						AND = {
+							has_country_flag = flag_IRQ_Regency
+							has_country_leader = { character = IRQ_Abd_al-Ilah ruling_only = yes }
+						}
+					}
+					NOT = { has_country_flag = fall_of_the_monarchy }
+					has_character = IRQ_Abd_al-Karim_Qasim
+				}
+				set_country_flag = IRAQ_REV_1
+				country_event = swfs.2
+			}
+			else_if = {
+				limit = {
+					NOT = { date < 1963.2.8 }
+					has_government = neutrality
+					has_country_leader = { character = IRQ_Abd_al-Karim_Qasim ruling_only = yes }
+				}
+				country_event = RamadanRevolution.1
+			}
+			else_if = {
+				limit = {
+					NOT = { date < 1966.4.16 }
+					has_government = nationalist
+					has_country_leader = { character = IRQ_Abdul_Salam_Arif ruling_only = yes }
+				}
+				country_event = IRQ_succession.1
+			}
+			else_if = {
+				limit = {
+					NOT = { date < 1968.7.17 }
+					has_government = nationalist
+					has_country_leader = { character = IRQ_Abdul_Rahman_Arif ruling_only = yes }
+					has_character = IRQ_Ahmed_Hassan_al-Bakr
+				}
+				country_event = IRQ_succession.2
+			}
+			else_if = {
+				limit = {
+					NOT = { date < 1979.7.16 }
+					has_government = neutrality
+					has_country_leader = { character = IRQ_Ahmed_Hassan_al-Bakr ruling_only = yes }
+					has_character = IRQ_Saddam_Hussein
+				}
+				country_event = IRQ_succession.3
+			}
 		}
 
 	 	if = {
@@ -14276,44 +14354,6 @@ ic_pulse = {
 		}
 	}
 	if = {
-		limit = { original_tag = SPR }
-		if = {
-			limit = {
-				tag = SPR
-				date > 1973.6.01
-				date < 1973.7.01
-				has_ideology	 = falangism
-			}
-			country_event = Spa_end_franco.1
-		}
-		if = {
-			limit = {
-				tag = SPR
-				date > 1973.12.01
-				date < 1974.1.01
-				has_ideology	 = falangism
-			}
-			country_event = Spa_end_franco.2
-		}
-		if = {
-			limit = {
-				tag = SPR
-				date > 1975.11.01
-				date < 1975.12.01
-				has_ideology = falangism
-			}
-			country_event = Spa_end_franco.3
-		}
-		if = {
-			limit = {
-				tag = SPR
-				date > 1977.6.01
-				date < 1977.7.01
-			}
-			country_event = Spa_end_franco.4
-		}
-	}
-	else_if = {
 		limit = { original_tag = MLD }
 		if = {
 			limit = {
@@ -14343,7 +14383,10 @@ ic_pulse = {
 			limit = {
 				tag = MLD
 				date > 1954.3.7
+				date < 1978.11.12
+				NOT = { has_country_flag = MLD_fareed_didi_installed }
 			}
+			set_country_flag = MLD_fareed_didi_installed
 			MLD = {
 				set_popularities = {
 					monarchism = 100
@@ -14354,11 +14397,7 @@ ic_pulse = {
 					election_frequency = 48
 					elections_allowed = no
 				}
-				create_country_leader = {
-					name = "Mohamed Fareed Didi"
-					picture = "Mohamed_Fareed_Didi_50s.dds"
-					ideology = islamic_monarchy
-				}
+				promote_character = MLD_mohamed_fareed_didi
 			}
 		}
 		if = {
@@ -14397,7 +14436,9 @@ ic_pulse = {
 			limit = {
 				tag = MLD
 				date > 1978.11.11
+				NOT = { has_country_flag = MLD_gayoom_installed }
 			}
+			set_country_flag = MLD_gayoom_installed
 			MLD = {
 				set_popularities = {
 					neutrality = 100
@@ -14408,11 +14449,7 @@ ic_pulse = {
 					election_frequency = 48
 					elections_allowed = no
 				}
-				create_country_leader = {
-					name = "Maumoon Abdul Gayoom"
-					picture = "Maumoon_Abdul_Gayoom_80s.dds"
-					ideology = independent
-				}
+				promote_character = MLD_maumoon_abdul_gayoom
 			}
 		}
 	}
@@ -14519,13 +14556,21 @@ ic_pulse = {
 		}
 	}
 	else_if = {
-		limit = { original_tag = GRE }
+		limit = {
+			original_tag = GRE
+			tag = GRE
+		}
 		if = {
 			limit = {
-				tag = GRE
+				NOT = { date < 1964.3.6 }
+				has_cosmetic_tag = GRE_mon
+				has_country_flag = CWIC_HOG_UI_ENABLED
 				has_country_flag = GRE_Paul
 				NOT = { has_country_flag = GRE_Constantine_II }
-				date > 1964.3.6
+				OR = {
+					has_government = nationalist
+					has_government = Liberal_Conservatism
+				}
 			}
 			clr_country_flag = GRE_Paul
 			set_country_flag = GRE_Constantine_II
@@ -14537,14 +14582,76 @@ ic_pulse = {
 		}
 		if = {
 			limit = {
-				tag = GRE
+				NOT = { date < 1967.4.21 }
+				has_cosmetic_tag = GRE_mon
+				has_country_flag = GRE_Constantine_II
+				NOT = { has_country_flag = Flag_Greek_Civil_War }
+				NOT = { country_exists = PDG }
+				has_government = nationalist
+				has_country_leader = { name = "Georgios Papandreou" ruling_only = yes }
+			}
+			GRE = { country_event = greece_coup_1967.1 }
+		}
+		else_if = {
+			limit = {
+				NOT = { date < 1967.12.13 }
+				has_cosmetic_tag = GRE_JUNTA_1
+				has_country_flag = GRE_Constantine_II
+				has_elections = no
+				has_government = neutrality
+				has_country_leader = { name = "Konstantinos Kollias" ruling_only = yes }
+			}
+			GRE = { country_event = greece_coup_1967.2 }
+		}
+		else_if = {
+			limit = {
+				NOT = { date < 1973.7.29 }
+				has_cosmetic_tag = GRE_JUNTA_1
 				has_country_flag = GRE_Junta
 				NOT = { has_country_flag = GRE_Monarchy_Abolished }
-				date > 1973.7.29
+				has_elections = no
+				has_government = fascism
+				has_country_leader = { name = "Georgios Papadopoulos" ruling_only = yes }
 			}
-			clr_country_flag = GRE_Junta
-			clr_country_flag = CWIC_HOG_UI_ENABLED
-			set_country_flag = GRE_Monarchy_Abolished
+			GRE = { country_event = greece_coup_1967.3 }
+		}
+		else_if = {
+			limit = {
+				NOT = { date < 1973.11.25 }
+				has_cosmetic_tag = GRE_JUNTA_2
+				has_country_flag = GRE_Monarchy_Abolished
+				has_elections = no
+				has_government = fascism
+				has_country_leader = { name = "Georgios Papadopoulos" ruling_only = yes }
+			}
+			GRE = { country_event = greece_coup_1967.5 }
+		}
+		else_if = {
+			limit = {
+				NOT = { date < 1974.7.24 }
+				has_cosmetic_tag = GRE_JUNTA_2
+				has_country_flag = GRE_Monarchy_Abolished
+				has_elections = no
+				has_government = fascism
+				has_country_leader = { name = "Adamantios Androutsopoulos" ruling_only = yes }
+			}
+			GRE = { country_event = greece_coup_1967.6 }
+		}
+		else_if = {
+			limit = {
+				NOT = { date < 1974.11.17 }
+				has_variable = GRE_1974_Elections_Pending
+				has_cosmetic_tag = GRE_REPUBLIC
+				has_elections = no
+				has_government = Christian_Democratic
+				has_country_leader = { name = "Konstantinos G. Karamanlis" ruling_only = yes }
+			}
+			clear_variable = GRE_1974_Elections_Pending
+			set_politics = {
+				last_election = "1974.11.17"
+				election_frequency = 48
+				elections_allowed = yes
+			}
 		}
 	}
 	else_if = {
@@ -14736,12 +14843,12 @@ ic_pulse = {
 			set_variable = { 440.PNA_Support = 0  }
 			set_variable = { 440.Tehreek_e_Istiqlal_Support = 0 }
 			#443			#Sindh
-			set_variable = { 444.PPP_Support = 70 }
-			set_variable = { 444.Awami_League_Support = 5 }
-			set_variable = { 444.Independent_Support = 5 }
-			set_variable = { 444.PML_Support = 20 }
-			set_variable = { 444.PNA_Support = 0  }
-			set_variable = { 444.Tehreek_e_Istiqlal_Support = 0 }
+			set_variable = { 443.PPP_Support = 70 }
+			set_variable = { 443.Awami_League_Support = 5 }
+			set_variable = { 443.Independent_Support = 5 }
+			set_variable = { 443.PML_Support = 20 }
+			set_variable = { 443.PNA_Support = 0  }
+			set_variable = { 443.Tehreek_e_Istiqlal_Support = 0 }
 			#444			#Balochistan
 			set_variable = { 444.PPP_Support = 20 }
 			set_variable = { 444.Awami_League_Support = 5 }
@@ -14783,12 +14890,12 @@ ic_pulse = {
 			set_variable = { 440.PNA_Support = 0  }
 			set_variable = { 440.Tehreek_e_Istiqlal_Support = 0 }
 			#443			#Sindh
-			set_variable = { 444.PPP_Support = 70 }
-			set_variable = { 444.Awami_League_Support = 5 }
-			set_variable = { 444.Independent_Support = 5 }
-			set_variable = { 444.PML_Support = 20 }
-			set_variable = { 444.PNA_Support = 0  }
-			set_variable = { 444.Tehreek_e_Istiqlal_Support = 0 }
+			set_variable = { 443.PPP_Support = 70 }
+			set_variable = { 443.Awami_League_Support = 5 }
+			set_variable = { 443.Independent_Support = 5 }
+			set_variable = { 443.PML_Support = 20 }
+			set_variable = { 443.PNA_Support = 0  }
+			set_variable = { 443.Tehreek_e_Istiqlal_Support = 0 }
 			#444			#Balochistan
 			set_variable = { 444.PPP_Support = 20 }
 			set_variable = { 444.Awami_League_Support = 25 }
@@ -14854,12 +14961,12 @@ ic_pulse = {
 			set_variable = { 440.PNA_Support = 40  }
 			set_variable = { 440.Tehreek_e_Istiqlal_Support = 0 }
 			#443			#Sindh
-			set_variable = { 444.PPP_Support = 60 }
-			set_variable = { 444.Awami_League_Support = 15 }
-			set_variable = { 444.Independent_Support = 10 }
-			set_variable = { 444.PML_Support = 0 }
-			set_variable = { 444.PNA_Support = 40  }
-			set_variable = { 444.Tehreek_e_Istiqlal_Support = 0 }
+			set_variable = { 443.PPP_Support = 60 }
+			set_variable = { 443.Awami_League_Support = 15 }
+			set_variable = { 443.Independent_Support = 10 }
+			set_variable = { 443.PML_Support = 0 }
+			set_variable = { 443.PNA_Support = 40  }
+			set_variable = { 443.Tehreek_e_Istiqlal_Support = 0 }
 			#444			#Balochistan
 			set_variable = { 444.PPP_Support = 20 }
 			set_variable = { 444.Awami_League_Support = 25 }
@@ -14900,12 +15007,12 @@ ic_pulse = {
 			set_variable = { 440.PNA_Support = 35  }
 			set_variable = { 440.Tehreek_e_Istiqlal_Support = 0 }
 			#443			#Sindh
-			set_variable = { 444.PPP_Support = 60 }
-			set_variable = { 444.Awami_League_Support = 0 }
-			set_variable = { 444.Independent_Support = 5 }
-			set_variable = { 444.PML_Support = 0 }
-			set_variable = { 444.PNA_Support = 35  }
-			set_variable = { 444.Tehreek_e_Istiqlal_Support = 0 }
+			set_variable = { 443.PPP_Support = 60 }
+			set_variable = { 443.Awami_League_Support = 0 }
+			set_variable = { 443.Independent_Support = 5 }
+			set_variable = { 443.PML_Support = 0 }
+			set_variable = { 443.PNA_Support = 35  }
+			set_variable = { 443.Tehreek_e_Istiqlal_Support = 0 }
 			#444			#Balochistan
 			set_variable = { 444.PPP_Support = 50 }
 			set_variable = { 444.Awami_League_Support = 0 }
@@ -15411,7 +15518,7 @@ ic_pulse = {
 			news_event = PRC_SOV.33
 		}
 		CHI = {
-			set_country_flag = XSM_revolt
+			set_country_flag = XSM_Revolt
 			}
 			XSM = {
 				create_country_leader = {
@@ -15638,7 +15745,7 @@ ic_pulse = {
 		}
 		news_event = PRC_SOV.34
 		CHI = {
-			set_country_flag = GXC_revolt
+			set_country_flag = GXC_Revolt
 
 			}
 		GXC = {
@@ -15797,7 +15904,7 @@ ic_pulse = {
 		}
 			news_event = PRC_SOV.35
 		CHI = {
-			set_country_flag = YUN_revolt
+			set_country_flag = YUN_Revolt
 			}
 		YUN = {
 			create_country_leader = {
@@ -15930,47 +16037,33 @@ ic_pulse = {
 		}
 	}
 	if = {
-		limit = { original_tag = SPR }
+		limit = { tag = SPR }
 		if = {
 			limit = {
-				tag = SPR
-				has_government = fascism
-				date > 1973.6.1
-				date < 1973.7.1
+				NOT = { date < 1973.6.9 }
+				has_elections = no
+				OR = { has_government = fascism has_government = nationalist }
 			}
-			country_event = Spa_end_franco.1
+			if = {
+				limit = { date < 1973.12.20 }
+				country_event = Spa_end_franco.1
+			}
+			else = {
+				country_event = Spa_end_franco.2
+			}
+			if = {
+				limit = { NOT = { date < 1975.11.20 } }
+				country_event = Spa_end_franco.3
+			}
+			if = {
+				limit = { NOT = { date < 1977.6.15 } }
+				country_event = Spa_end_franco.4
+			}
 		}
 		if = {
 			limit = {
-				tag = SPR
-				has_government = fascism
-				date > 1973.12.1
-				date < 1974.1.1
-			}
-			country_event = Spa_end_franco.2
-		}
-		if = {
-			limit = {
-				tag = SPR
-				has_government = fascism
-				date > 1975.11.1
-				date < 1975.12.1
-			}
-			country_event = Spa_end_franco.3
-		}
-		if = {
-			limit = {
-				tag = SPR
-				date > 1977.6.1
-				date < 1977.7.1
-			}
-			country_event = Spa_end_franco.4
-		}
-		if = {
-			limit = {
-				tag = SPR
-				date > 1981.2.1
-				date < 1981.3.1
+				NOT = { date < 1981.2.23 }
+				has_cosmetic_tag = SPR_trans
 			}
 			country_event = spa_1981_coup.1
 		}
@@ -17470,7 +17563,7 @@ ic_pulse = {
 				tag = AST
 				date > 1993.3.1
 				date < 1993.4.1
-				has_global_flag = no_joh
+				has_country_flag = no_joh
 			}
 			country_event = ASTElection.19
 		}
@@ -17479,7 +17572,7 @@ ic_pulse = {
 				tag = AST
 				date > 1993.3.1
 				date < 1993.4.1
-				has_global_flag = joh_for_pm
+				has_country_flag = joh_for_pm
 			}
 			country_event = ASTElection.20
 		}
@@ -17798,10 +17891,10 @@ ic_pulse = {
 	################################################################################
 	###                             PORTRAIT CHANGES                             ###
 	################################################################################
-	
+
 	if = {
 		limit = { original_tag = ALB }
-		
+
 		# Portrait Changes - Albania
 		if = {
 			limit = {
@@ -18201,6 +18294,49 @@ ic_pulse = {
 			set_portraits = {
 				character = DEN_Poul_Nyrup_Rasmussen
 				civilian = { large = "gfx/leaders/DEN/Poul_Nyrup_Rasmussen_00s.dds" }
+			}
+		}
+	}
+	else_if = {
+		limit = { original_tag = DOC }
+
+		# Portrait Changes - Democractic Republic of Congo
+		if = {
+			limit = {
+				tag = DOC
+				NOT = { has_country_flag = DOC_Mobutu_Portrait_70s }
+				date > 1972.1.1
+			}
+			set_country_flag = DOC_Mobutu_Portrait_70s
+			set_portraits = {
+				character = DOC_josephdésiré_mobutu
+				civilian = { large = "gfx/leaders/DOC/Mobutu_Sese_Seko_70s.dds" }
+			}
+		}
+		if = {
+			limit = {
+				tag = DOC
+				NOT = { has_country_flag = DOC_Mobutu_Portrait_80s }
+				date > 1980.1.1
+			}
+			set_country_flag = DOC_Mobutu_Portrait_80s
+			set_portraits = {
+				character = DOC_josephdésiré_mobutu
+				army = { large = "gfx/leaders/DOC/Mobutu_Sese_Seko_80s.dds" }
+				civilian = { large = "gfx/leaders/DOC/Mobutu_Sese_Seko_80s.dds" }
+			}
+		}
+		if = {
+			limit = {
+				tag = DOC
+				NOT = { has_country_flag = DOC_Mobutu_Portrait_90s }
+				date > 1990.1.1
+			}
+			set_country_flag = DOC_Mobutu_Portrait_90s
+			set_portraits = {
+				character = DOC_josephdésiré_mobutu
+				army = { large = "gfx/leaders/DOC/Mobutu_Sese_Seko_90s.dds" }
+				civilian = { large = "gfx/leaders/DOC/Mobutu_Sese_Seko_90s.dds" }
 			}
 		}
 	}
@@ -18614,8 +18750,8 @@ ic_pulse = {
 			set_country_flag = IRQ_Saddam_Hussein_00s_Change
 			IRQ_Saddam_Hussein = { set_portraits =
 				{
-					civilian = { large = "gfx/leaders/IRQ/Saddam_Hussein_00s.dds" }
-					army = { large = "gfx/leaders/IRQ/Saddam_Hussein_00s.dds" }
+					civilian = { large = "gfx/leaders/IRQ/Saddam_Hussein_00sEarly.dds" }
+					army = { large = "gfx/leaders/IRQ/Saddam_Hussein_00sEarly.dds" }
 				}
 			}
 		}
@@ -19110,9 +19246,14 @@ ic_pulse = {
 				date > 1960.1.1
 			}
 			set_country_flag = SPR_Franco_60s_Change
-			set_country_leader_portrait = {
-				ideology = fascism
-				portrait = "gfx/leaders/SPR/Francisco_Franco_60s.dds"
+			set_portraits = {
+				character = SPR_francisco_franco
+				civilian = {
+					large = "gfx/leaders/SPR/Francisco_Franco_60s.dds"
+				}
+				army = {
+					large = "gfx/leaders/SPR/Francisco_Franco_60s.dds"
+				}
 			}
 		}
 		if = {
@@ -19122,9 +19263,14 @@ ic_pulse = {
 				date > 1970.1.1
 			}
 			set_country_flag = SPR_Franco_70s_Change
-			set_country_leader_portrait = {
-				ideology = fascism
-				portrait = "gfx/leaders/SPR/Francisco_Franco_70s.dds"
+			set_portraits = {
+				character = SPR_francisco_franco
+				civilian = {
+					large = "gfx/leaders/SPR/Francisco_Franco_70s.dds"
+				}
+				army = {
+					large = "gfx/leaders/SPR/Francisco_Franco_70s.dds"
+				}
 			}
 		}
 	}
@@ -19162,7 +19308,7 @@ ic_pulse = {
 				NOT = { has_country_flag = SAF_Verwoerd_Portrait_60s }
 				date > 1960.1.1
 			}
-			set_country_flag = SAF__Portrait_60s
+			set_country_flag = SAF_Verwoerd_Portrait_60s
 			set_portraits = {
 				character = SAF_Hendrik_Verwoerd
 				civilian = { large = "gfx/leaders/SAF/Hendrik_Verwoerd_60s.dds" }
@@ -19391,7 +19537,7 @@ ic_pulse = {
 			limit = {
 				tag = SAF
 				NOT = { has_country_flag = SAF_Malan_Portrait_90s }
-				date > 1980.1.1
+				date > 1990.1.1
 			}
 			set_country_flag = SAF_Malan_Portrait_90s
 			set_portraits = {
@@ -19818,9 +19964,12 @@ ic_pulse = {
 # Global (world-wide) monthly tick. Hosted by on_monthly_VTC, with a fallback in on_monthly
 # when the Vatican no longer exists (see common/on_actions/00_on_actions.txt).
 cwic_global_monthly_tick = {
-	cwic_mnc_monthly_rollover = yes
-	cwic_mnc_auto_invest_global = yes
-	cwic_mnc_process_invites_global = yes
+	if = {
+		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+		cwic_mnc_monthly_rollover = yes
+		cwic_mnc_auto_invest_global = yes
+		cwic_mnc_process_invites_global = yes
+	}
 	set_variable = { global.federation_european_union_entrance = 0 }
 	set_variable = { global.federation_european_union_count = 0 }
 	every_country = {
@@ -19858,6 +20007,129 @@ cwic_update_cold_war_counters = {
 			if = { limit = { PREV = { land_facility > 0 } } set_country_flag = cwic_controls_land_facility }
 			if = { limit = { PREV = { naval_facility > 0 } } set_country_flag = cwic_controls_naval_facility }
 			if = { limit = { PREV = { air_facility > 0 } } set_country_flag = cwic_controls_air_facility }
+		}
+	}
+}
+
+cwic_kuwait_1990_record_invasion = {
+	if = {
+		limit = { NOT = { has_global_flag = Iraq_Invaded_Kuwait } }
+		set_global_flag = Iraq_Invaded_Kuwait
+		IRQ = { news_event = kuwait_iraq.4 }
+	}
+}
+
+cwic_kuwait_1990_offer_us_response = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = Kuwait_1990_US_Response_Offered }
+			cwic_kuwait_1990_us_can_intervene = yes
+		}
+		hidden_effect = {
+			set_global_flag = Kuwait_1990_US_Response_Offered
+			USA = { country_event = gulf_war.1 }
+		}
+	}
+}
+
+cwic_kuwait_1990_restore_monarchy = {
+	drop_cosmetic_tag = yes
+	set_politics = { ruling_party = monarchism elections_allowed = no }
+	if = {
+		limit = { NOT = { has_country_leader = { name = "Jaber Al-Ahmad Al-Sabah" } } }
+		create_country_leader = {
+			name = "Jaber Al-Ahmad Al-Sabah"
+			picture = "Jaber_Al-Ahmad_Al-Sabah_80s.dds"
+			ideology = islamic_monarchy
+		}
+	}
+	656 = { reset_state_name = yes }
+	1472 = { reset_state_name = yes }
+}
+
+cwic_kuwait_1990_restore = {
+	if = {
+		limit = { NOT = { country_exists = KUW } }
+		656 = {
+			OWNER = {
+				release = KUW
+			}
+		}
+		KUW = {
+			if = {
+				limit = { is_subject = no }
+				cwic_kuwait_1990_restore_monarchy = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { KUW = { is_subject_of = IRQ } }
+		IRQ = {
+			set_autonomy = {
+				target = KUW
+				autonomy_state = autonomy_free
+				end_wars = no
+				end_civil_wars = no
+				keep_subjects = yes
+			}
+		}
+		KUW = {
+			if = {
+				limit = { is_subject = no }
+				cwic_kuwait_1990_restore_monarchy = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { KUW = { has_cosmetic_tag = IRQ_KUW } }
+		KUW = { cwic_kuwait_1990_restore_monarchy = yes }
+	}
+	if = {
+		limit = { country_exists = KUW KUW = { is_subject = no } }
+		656 = {
+			if = { limit = { NOT = { is_owned_by = KUW } } transfer_state_to = KUW }
+			if = { limit = { NOT = { is_fully_controlled_by = KUW } } set_state_controller_to = KUW }
+		}
+		1472 = {
+			if = { limit = { NOT = { is_owned_by = KUW } } transfer_state_to = KUW }
+			if = { limit = { NOT = { is_fully_controlled_by = KUW } } set_state_controller_to = KUW }
+		}
+		if = {
+			limit = { cwic_kuwait_1990_intact = yes }
+			set_global_flag = Kuwait_1990_Crisis_Closed
+		}
+	}
+}
+
+cwic_kuwait_1990_resolve_liberation = {
+	if = {
+		limit = { cwic_kuwait_1990_liberated = yes }
+		hidden_effect = { cwic_kuwait_1990_restore = yes }
+	}
+}
+
+cwic_kuwait_1990_negotiate_withdrawal = {
+	cwic_kuwait_1990_restore = yes
+	if = {
+		limit = { has_global_flag = Kuwait_1990_Crisis_Closed }
+		if = {
+			limit = {
+				has_war_with = KUW
+				NOT = {
+					any_country = {
+						NOT = { OR = { tag = IRQ tag = KUW } }
+						OR = {
+							AND = { has_war_together_with = IRQ has_war_with = KUW }
+							AND = { has_war_together_with = KUW has_war_with = IRQ }
+						}
+					}
+				}
+			}
+			white_peace = KUW
+		}
+		USA = {
+			news_event = USA_IRQ88b.17
+			country_event = USA_IRQ88b.14
 		}
 	}
 }

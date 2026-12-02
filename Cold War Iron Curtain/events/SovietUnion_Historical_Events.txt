@@ -208,19 +208,21 @@ country_event = { #Brezhaccident
 
 	option = {
 		name = soviet_leader_change.3.o.A
+		ai_chance = { factor = 50 }
 		hidden_effect = {
-			country_event = {
-				id = soviet_leader_change.4
-				days = 231
-				random_hours = 5
-			}
+			if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|SOV|date=[GetDateText]|stage=tashkent_death_route" }
+			set_country_flag = SOV_brezhnev_death_pending
 		}
 	}
 	option = {
 		name = soviet_leader_change.3.o.B
-#		trigger = {
-#			always = no
-#		}
+		ai_chance = {
+			factor = 50
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		hidden_effect = {
 			country_event = {
 				id = brezhnev_last_year.1
@@ -239,9 +241,18 @@ country_event = { #Brezhdeath
 	
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes }
+	}
 
 	option = {
 		name = soviet_leader_change.4.o.A
+		hidden_effect = { clr_country_flag = SOV_brezhnev_death_pending }
+		if = {
+			limit = { has_idea = Yuri_Andropov }
+			remove_ideas = Yuri_Andropov
+		}
 		kill_country_leader = yes
 		create_country_leader = {
 			name = "Yuri Andropov"
@@ -253,11 +264,12 @@ country_event = { #Brezhdeath
 				Ingenuous_Reformer
 			}
 		}
-        complete_national_focus = SOV_Andropov_Elected_GenSec
 		load_focus_tree = {
 			tree = SOV_Andropov
 			keep_completed = yes
 		}
+		complete_national_focus = SOV_Andropov_Elected_GenSec
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|SOV|date=[GetDateText]|stage=andropov_succession" }
 	}
 }
 country_event = { #APG
@@ -355,7 +367,6 @@ country_event = { #Andropov Death
 			traits = {
 			}
 		}
-		set_country_flag = Chernenko
 		ai_chance = {
 			factor = 95
 		}
@@ -399,6 +410,10 @@ country_event = { #Chernenko Death
 		}
 		ai_chance = {
 			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
 		}
 
 	}
@@ -1235,10 +1250,8 @@ country_event = {
     option = {
         name = ARM_SOV.2.a
         230 = {
-            add_to_variable = {
-                tourism_infrastructure = 2
-                tooltip = tourism_infra_tt
-            }
+            set_temp_variable = { tourism_infrastructure_change = 2 }
+            cwic_add_tourism_infrastructure = yes
         }
     }
 }

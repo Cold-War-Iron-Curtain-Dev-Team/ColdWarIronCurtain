@@ -37,6 +37,8 @@ literacy_calculation = {
 
 		#log = "Func value: [?THIS.func_value]"
 
+		multiply_variable = { THIS.func_value = cwic_edu_months }
+
 		add_to_variable = { THIS.literate_educated = THIS.func_value }
 
 		clamp_variable = {
@@ -85,6 +87,8 @@ primary_calculation = {
 		#should modifier fall too high, make the decrease larger, particularily so that people dont just decrease education spending
 
 		#log = "Func value: [?THIS.func_value]"
+
+		multiply_variable = { THIS.func_value = cwic_edu_months }
 
 		add_to_variable = { THIS.primary_educated = THIS.func_value }
 
@@ -137,6 +141,8 @@ secondary_calculation = {
 
 		#log = "Func value: [?THIS.func_value]"
 
+		multiply_variable = { THIS.func_value = cwic_edu_months }
+
 		add_to_variable = { THIS.high_school_educated = THIS.func_value }
 
 		clamp_variable = {
@@ -186,6 +192,8 @@ college_calculation = {
 
 		#log = "Func value: [?THIS.func_value]"
 
+		multiply_variable = { THIS.func_value = cwic_edu_months }
+
 		add_to_variable = { THIS.college_educated = THIS.func_value }
 
 		clamp_variable = {
@@ -195,62 +203,79 @@ college_calculation = {
 		}
 	
 }
+# Country scope. Education and religion drift for every owned state.
+# Players run this monthly. AI countries run it on their full economy pass only (every third month,
+# see the AI throttle in gdp_calculation_effect) and apply three months of change at once.
 monthly_education_pulse = {
-	#Literate
-	#log = "[?THIS.modifier@education_gain_rate]"
+	if = {
+		limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+		set_temp_variable = { cwic_edu_months = cwic_econ_steps }
+		clamp_temp_variable = { var = cwic_edu_months min = 1 }
 
-	set_variable = { a = THIS.modifier@education_gain_rate }
-	multiply_variable = { a = 0.1 }
+		#Literate
+		#log = "[?THIS.modifier@education_gain_rate]"
 
-	# let modifier be 0.01, then a is 0.001, lowest possible
-	#log = "a: [?a]"
+		set_variable = { a = THIS.modifier@education_gain_rate }
+		multiply_variable = { a = 0.1 }
 
-	#Primary
-	#log = "[?THIS.modifier@education_gain_rate]"
+		# let modifier be 0.01, then a is 0.001, lowest possible
+		#log = "a: [?a]"
 
-	set_variable = { b = THIS.modifier@education_gain_rate }
-	multiply_variable = { b = 0.075 }
+		#Primary
+		#log = "[?THIS.modifier@education_gain_rate]"
 
-	# let modifier be 0.01, then b is 0.001, lowest possible
+		set_variable = { b = THIS.modifier@education_gain_rate }
+		multiply_variable = { b = 0.075 }
 
-	#log = "b: [?b]"
+		# let modifier be 0.01, then b is 0.001, lowest possible
 
-	#Secondary
-	#log = "[?THIS.modifier@education_gain_rate]"
+		#log = "b: [?b]"
 
-	set_variable = { c = THIS.modifier@education_gain_rate }
-	multiply_variable = { c = 0.05 }
+		#Secondary
+		#log = "[?THIS.modifier@education_gain_rate]"
 
-	# let modifier be 0.01, then c is 0.001, lowest possible
+		set_variable = { c = THIS.modifier@education_gain_rate }
+		multiply_variable = { c = 0.05 }
+
+		# let modifier be 0.01, then c is 0.001, lowest possible
 
 
-	#log = "c: [?c]"
-	#College
-	#log = "[?THIS.modifier@education_gain_rate]"
+		#log = "c: [?c]"
+		#College
+		#log = "[?THIS.modifier@education_gain_rate]"
 
-	set_variable = { d = THIS.modifier@education_gain_rate }
-	multiply_variable = { d = 0.05 }
+		set_variable = { d = THIS.modifier@education_gain_rate }
+		multiply_variable = { d = 0.05 }
 
-	# let modifier be 0.01, then d is 0.001, lowest possible
+		# let modifier be 0.01, then d is 0.001, lowest possible
 
-	#log = "d: [?d]"
+		#log = "d: [?d]"
 
-	set_variable = { cwic_edu_penalty = 0.06 }
-	subtract_from_variable = { cwic_edu_penalty = THIS.modifier@education_gain_rate }
-	clamp_variable = {
-		var = cwic_edu_penalty
-		min = 0
-	}
-	multiply_variable = { cwic_edu_penalty = -0.12 }
+		set_variable = { cwic_edu_penalty = 0.06 }
+		subtract_from_variable = { cwic_edu_penalty = THIS.modifier@education_gain_rate }
+		clamp_variable = {
+			var = cwic_edu_penalty
+			min = 0
+		}
+		multiply_variable = { cwic_edu_penalty = -0.12 }
 
-	religious_drift_national = yes
-	every_owned_state = {
-		literacy_calculation = yes
-		primary_calculation = yes
-		secondary_calculation = yes
-		college_calculation = yes
-		religous_drift_every_state_call = yes
-		add_to_variable = { sd_view_dirty = 1 }
+		religious_drift_national = yes
+		every_owned_state = {
+			literacy_calculation = yes
+			primary_calculation = yes
+			secondary_calculation = yes
+			college_calculation = yes
+			religous_drift_every_state_call = yes
+			if = {	# mission timers count months: replay the two months an AI full pass stands in for
+				limit = {
+					check_variable = { cwic_edu_months = 3 }
+					check_variable = { religion_any_mission_count > 0 }
+				}
+				religous_drift_every_state_call = yes
+				religous_drift_every_state_call = yes
+			}
+			add_to_variable = { sd_view_dirty = 1 }
+		}
 	}
 }
 

@@ -1,0 +1,122 @@
+[
+ {
+  "file": "common/on_actions/wars_end_on_actions.txt",
+  "line": 214,
+  "category": "copy-paste",
+  "summary": "The Suez EGY-retakes-1296 block is duplicated verbatim, so ISR gets country_event suez.30 twice for the same control change.",
+  "evidence": "Lines 196-213 and 214-231 are identical (ROOT EGY, FROM ISR, FROM.FROM state 1296, 755 fully controlled by EGY -> ISR = { country_event = suez.30 }).",
+  "suggested_fix": "Delete lines 214-231",
+  "shard": "shard_034",
+  "id": "C0182"
+ },
+ {
+  "file": "common/on_actions/wars_end_on_actions.txt",
+  "line": 259,
+  "category": "always-true",
+  "summary": "CCW_Over is checked as a country flag, but it is only ever set and checked as a global flag, so NOT = { has_country_flag = CCW_Over } is always true and the CCW events keep firing after the war ends.",
+  "evidence": "NOT = {has_country_flag = CCW_Over} at lines 259 and 277; everywhere else uses has_global_flag = CCW_Over (e.g. common/decisions/KMT_China_decisions.txt:14).",
+  "suggested_fix": "Change to NOT = { has_global_flag = CCW_Over } at lines 259 and 277",
+  "shard": "shard_034",
+  "id": "C0183"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 399,
+  "category": "dead-end",
+  "summary": "Greek Civil War (Red Army wins) fires country_event TUR_SOV.102 which does not exist.",
+  "evidence": "`country_event = TUR_SOV.102`; grep finds no TUR_SOV.102 definition.",
+  "suggested_fix": null,
+  "shard": "shard_035",
+  "id": "C0194"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 1042,
+  "category": "dead-end",
+  "summary": "UN coalition war ending fires UN_RESOLUTION.31, which is undefined (gated behind cwic_wip_content_enabled).",
+  "evidence": "`news_event = UN_RESOLUTION.31`; no definition in events/.",
+  "suggested_fix": null,
+  "shard": "shard_035",
+  "id": "C0195"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 1064,
+  "category": "scope",
+  "summary": "Biafra-wins branch: ROOT is NGA, so `white_peace = NGA` is NGA peacing itself (same at line 1088 for Hausaland).",
+  "evidence": "limit ROOT = { TAG = NGA has_country_flag = biafra_war }; body `white_peace = NGA`. Line 1088 identical pattern with ROOT = NGA / FROM = HAS.",
+  "suggested_fix": "Use FROM = { white_peace = NGA } (BFR / HAS) or `white_peace = FROM`.",
+  "shard": "shard_035",
+  "id": "C0190"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 1103,
+  "category": "scope",
+  "summary": "Iran-Iraq war ending (IRQ wins) runs transfer_state/white_peace in ROOT (=capitulated PER) scope, so PER transfers states to itself and white-peaces itself; Iraq gains nothing.",
+  "evidence": "limit FROM = { TAG = IRQ ... } ROOT = { TAG = PER }; then unscoped `transfer_state = 413` `transfer_state = 1328` `white_peace = PER` (on_capitulation default scope is ROOT).",
+  "suggested_fix": "Wrap the transfer_state lines and white_peace in FROM = { ... } (or IRQ = { ... }).",
+  "shard": "shard_035",
+  "id": "C0188"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 1122,
+  "category": "scope",
+  "summary": "Iran-Iraq war ending (PER wins) runs white_peace/puppet in ROOT (=capitulated IRQ) scope, so IRQ white-peaces and puppets itself.",
+  "evidence": "limit FROM = { TAG = PER } ROOT = { TAG = IRQ ... }; then `white_peace = IRQ` `puppet = IRQ` in ROOT scope.",
+  "suggested_fix": "Wrap `white_peace = IRQ` and `puppet = IRQ` in FROM = { ... } (PER).",
+  "shard": "shard_035",
+  "id": "C0189"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 1199,
+  "category": "dead-end",
+  "summary": "news_event Biafra_War.3 is fired but no such event is defined anywhere.",
+  "evidence": "`news_event = Biafra_War.3`; no `Biafra_War` namespace/event exists in events/.",
+  "suggested_fix": "Remove the call or point it to the existing Biafra news event (e.g. BFR.* news).",
+  "shard": "shard_035",
+  "id": "C0193"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 1217,
+  "category": "scope",
+  "summary": "PRC-Tibet capitulation: ROOT is TIB, so `white_peace = TIB` is self-referential; likewise line 1235 `annex_country = { target = TIB }` runs in TIB scope so PRC never annexes Tibet.",
+  "evidence": "limit ROOT = { tag = TIB } FROM = { tag = PRC ... }; `white_peace = TIB` (1217) and `annex_country = { target = TIB transfer_troops = no }` (1235) both unscoped.",
+  "suggested_fix": "Wrap in FROM = { ... } / PRC = { ... }.",
+  "shard": "shard_035",
+  "id": "C0191"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 2179,
+  "category": "other",
+  "summary": "NGA-beats-BFR capitulation fires nga60.43 twice (line 1049 block with biafra_war flag, and this unconditioned duplicate) plus Biafra_War.3; same duplication for nga60.44 at 2143 vs 1073.",
+  "evidence": "Line 1049: FROM NGA has_country_flag = biafra_war, ROOT BFR -> NGA country_event nga60.43. Line 2179: FROM NGA, ROOT BFR -> NGA country_event nga60.43 again (no flag check). Line 2143 duplicates 1073 for HAS/nga60.44.",
+  "suggested_fix": "Delete the duplicate blocks at 2143-2151 and 2179-2187 (or add NOT = { has_country_flag } guards).",
+  "shard": "shard_035",
+  "id": "C0192"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 2387,
+  "category": "copy-paste",
+  "summary": "Tengku Mahmud block for FROM = SIA has ROOT = MLA and then SRM annexes MLA, identical to the FROM = SRM block below; likely meant ROOT = SRM (rebels capitulating to Siam).",
+  "evidence": "2382: FROM { tag = SIA } ROOT { tag = MLA } -> SRM = { white_peace = ROOT annex_country = { target = ROOT } }; 2405: FROM SRM ROOT MLA -> same body.",
+  "suggested_fix": null,
+  "shard": "shard_035",
+  "id": "C0197"
+ },
+ {
+  "file": "common/on_actions/wars_on_actions.txt",
+  "line": 2400,
+  "category": "typo",
+  "summary": "`set_state_owner = <state>` is not a valid effect in country scope; states 1891/1892 are never given to SIA (also lines 2401, 2423, 2424).",
+  "evidence": "SIA = { set_state_owner = 1891 set_state_owner = 1892 } - the engine effect is transfer_state (country scope) or set_state_owner_to (state scope).",
+  "suggested_fix": "SIA = { transfer_state = 1891 transfer_state = 1892 }",
+  "shard": "shard_035",
+  "id": "C0196"
+ }
+]

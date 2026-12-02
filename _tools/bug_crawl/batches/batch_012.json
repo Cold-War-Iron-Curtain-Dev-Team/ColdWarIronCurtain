@@ -1,0 +1,112 @@
+[
+ {
+  "file": "common/decisions/VIE.txt",
+  "line": 1439,
+  "category": "copy-paste",
+  "summary": "VIE_Huu_Weapon_Shipment_FRA sets influence_target = FRA.id, so France gains influence in France instead of in Vietnam.",
+  "evidence": "tag_index = FRA.id / influence_target = FRA.id; sibling decisions (lines 1017-1020, 1180-1183) use tag_index = USA.id with influence_target = THIS.id.",
+  "suggested_fix": "influence_target = THIS.id",
+  "shard": "shard_065",
+  "id": "C0613"
+ },
+ {
+  "file": "common/decisions/VIE.txt",
+  "line": 1512,
+  "category": "copy-paste",
+  "summary": "VIE_Huu_Weapon_Shipment_ENG is copied from the FRA version: it raises French influence in France rather than British influence in Vietnam.",
+  "evidence": "producer = ENG and opinion target ENG, but tag_index = FRA.id (1512) and influence_target = FRA.id (1515).",
+  "suggested_fix": "tag_index = ENG.id and influence_target = THIS.id",
+  "shard": "shard_065",
+  "id": "C0614"
+ },
+ {
+  "file": "common/decisions/VIE.txt",
+  "line": 1591,
+  "category": "copy-paste",
+  "summary": "VIE_Huu_Weapon_Shipment_ROC sets influence_target = CHI.id, so China gains influence in China instead of in Vietnam.",
+  "evidence": "tag_index = CHI.id (1588) / influence_target = CHI.id (1591); the USA siblings use influence_target = THIS.id.",
+  "suggested_fix": "influence_target = THIS.id",
+  "shard": "shard_065",
+  "id": "C0615"
+ },
+ {
+  "file": "common/decisions/VIE.txt",
+  "line": 2997,
+  "category": "copy-paste",
+  "summary": "VIE_Cadre_1768 checks and modifies state 881 instead of 1768, so it duplicates VIE_Cadre_881 and state 1768 never gets cadres.",
+  "evidence": "VIE_Cadre_1768 = { visible = { owns_state = 881 ... } complete_effect = { 881 = { add_dynamic_modifier ... } } } (lines 2997, 3010). Every other VIE_Cadre_N uses state N.",
+  "suggested_fix": "Replace 881 with 1768 at lines 2997 and 3010",
+  "shard": "shard_065",
+  "id": "C0616"
+ },
+ {
+  "file": "common/decisions/VIE.txt",
+  "line": 4475,
+  "category": "copy-paste",
+  "summary": "VIE_VinhHao_Soda_Factory needs state 1759, but its remove_effect builds in state 1289 (Phan Rang/Phan Ri) instead.",
+  "evidence": "available = { owns_state = 1759 } but remove_effect = { 1289 = { add_building_construction ... } }. If VIE does not own 1289, nothing is built.",
+  "suggested_fix": "1759 = { ... } in remove_effect",
+  "shard": "shard_065",
+  "id": "C0617"
+ },
+ {
+  "file": "common/decisions/Yugosslavia_Influence_Decisions.txt",
+  "line": 699,
+  "category": "dead-end",
+  "summary": "informbiro_the_Crusaders complete_effect activates a mission The_Crusaders that does not exist.",
+  "evidence": "activate_mission = The_Crusaders; grep finds no decision with that name (only Liquidate_/Infilitrate_/Raid_/Bomb_The_Crusaders in Crusader_Insurgency.txt).",
+  "suggested_fix": null,
+  "shard": "shard_065",
+  "id": "C0618"
+ },
+ {
+  "file": "common/decisions/Yugosslavia_Influence_Decisions.txt",
+  "line": 783,
+  "category": "copy-paste",
+  "summary": "Two else_if branches both test yug_cominformistplot = 6, so the YUG_brand_rankovic_a_traitor branch can never run.",
+  "evidence": "line 779 limit = { check_variable = { yug_cominformistplot = 6 } } -> YUG_a_deal_with_crusaders; line 783 same check -> YUG_brand_rankovic_a_traitor. The sequence 0..6 implies 7 here.",
+  "suggested_fix": "line 783: check_variable = { yug_cominformistplot = 7 }",
+  "shard": "shard_065",
+  "id": "C0619"
+ },
+ {
+  "file": "common/decisions/_generic_decisions.txt",
+  "line": 636,
+  "category": "copy-paste",
+  "summary": "In The_Media_Cycle_RUS, the April branch sets the month to 7 instead of 4 (the same error is repeated for next and second_next at lines 796 and 956).",
+  "evidence": "#April ... current_media_cycle_start > 90 -> set_variable = { current_media_cycle_start_month = 7 } (also 796, 956).",
+  "suggested_fix": "Set ..._month = 4 at lines 636, 796, 956",
+  "shard": "shard_065",
+  "id": "C0620"
+ },
+ {
+  "file": "common/decisions/_generic_decisions.txt",
+  "line": 1206,
+  "category": "copy-paste",
+  "summary": "The Modernization mission compares MLA's GDP with CAM twice, and a rival is missing (likely INO, which the success effect destabilises).",
+  "evidence": "check_variable { MLA.grossdomesticproduct > CAM.grossdomesticproduct } at 1203 and again at 1206; the effects then hit VIE/SIA/INO/BRM.",
+  "suggested_fix": "line 1206: MLA.grossdomesticproduct > INO.grossdomesticproduct",
+  "shard": "shard_065",
+  "id": "C0621"
+ },
+ {
+  "file": "common/decisions/_generic_decisions.txt",
+  "line": 2436,
+  "category": "copy-paste",
+  "summary": "UN_CEASEFIRE_RAJ_1962 has allowed = { tag = PRC }, but it is only activated in RAJ scope, so the RAJ ceasefire mission never starts.",
+  "evidence": "allowed = { tag = PRC } here; events/Sino_Indian_War.txt:963-968 runs activate_mission = UN_CEASEFIRE_RAJ_1962 inside limit = { tag = RAJ }.",
+  "suggested_fix": "allowed = { tag = RAJ }",
+  "shard": "shard_065",
+  "id": "C0623"
+ },
+ {
+  "file": "common/decisions/_generic_decisions.txt",
+  "line": 2690,
+  "category": "scope",
+  "summary": "The_Lhasa_Uprising mission (allowed tag = PRC) runs white_peace = PRC in PRC scope, so PRC makes peace with itself and the war with TIB continues.",
+  "evidence": "allowed = { tag = PRC } ... else = { news_event = PRC_TIBETAN.5 white_peace = PRC }",
+  "suggested_fix": "white_peace = TIB",
+  "shard": "shard_065",
+  "id": "C0622"
+ }
+]

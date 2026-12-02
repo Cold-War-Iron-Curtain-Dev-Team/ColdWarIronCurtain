@@ -11,13 +11,15 @@ add_namespace = tshombe
 add_namespace = mobutu_execution
 add_namespace = cabinda_trade
 add_namespace = congo_name_change
+add_namespace = congo_70s_congress
+add_namespace = congo_70s_successor
 add_namespace = congoflavor
 
 #congo_mutiny.1        #The Soldiers Mutiny  TAKEN
 #mobutu_cos.1        #Mobutu Appointed Chief of Staff  TAKEN
 #lumumba_deposed.1    #Patrice Lumumba Deposed  TAKEN
 #un_congo.1            #Appeal for UN Intervention  TAKEN
-#un_congo.2            #Congo Issues Diplomatic Protests over UN Incompetence  TAKEN
+#congo_un.2            #Congo Issues Diplomatic Protests over UN Incompetence  TAKEN
 #congo_un.20            #Congo Demands Withdrawal of UN Forces  TAKEN
 #un_congo.3            #Congo Issues Final Ultimatum Over UN Forces  TAKEN
 #belgium_congo.1        #Congo Demands Belgian Withdrawal  TAKEN
@@ -146,7 +148,7 @@ news_event = {
  immediate = { }
 	title = congo_mutiny.1.t2
 	desc = congo_mutiny.1.d
-	picture = GFX_congoelse_mutiny
+	picture = GFX_news_event_india_troops
 
 	is_triggered_only = yes
 	major = yes
@@ -196,16 +198,18 @@ country_event = {
 	hidden = yes
 	is_triggered_only = yes
 	immediate = {
-		create_country_leader = {
-		name = "Patrice Lumumba"
-		picture = "Patrice_Lumumba_60s.dds"
-		desc = POLITICS_LAMUMBA_DESC
-		ideology = african_socialism
-			traits = {
-				boldy_resistant_to_belgian_imperialism
-				humanist_egalitarian
-				vehemently_against_tribalism
-				isolated_political_maverick
+		add_country_leader_role = {
+			character = DOC_Patrice_Lumumba
+			promote_leader = yes
+			country_leader = {
+				desc = POLITICS_LAMUMBA_DESC
+				ideology = african_socialism
+				traits = {
+					boldy_resistant_to_belgian_imperialism
+					humanist_egalitarian
+					vehemently_against_tribalism
+					isolated_political_maverick
+				}
 			}
 		}
 		set_popularities = {
@@ -264,7 +268,7 @@ news_event = {
 	id = congo_un.2
  immediate = { }
 	title = congo_un.2.t2
-	desc = congo_un.20.d
+	desc = un_congo.2.d
 	picture = GFX_un_congo_two
 
 	is_triggered_only = yes
@@ -451,17 +455,111 @@ country_event = {
 
 	is_triggered_only = yes
 	immediate = {
-		create_country_leader = {
-			name = "Hendrik Cornelis"
-			picture = "Hendrik_Cornelis_50s.dds"
-			desc = POLITICS_HENDRIK_CORNELIS_DESC
-			ideology = colonial_regime
-			traits = {
-				deplorable_belgian_colonialist
+		add_country_leader_role = {
+			character = DOC_Hendrik_Cornelis
+			promote_leader = yes
+			country_leader = {
+				desc = POLITICS_HENDRIK_CORNELIS_DESC
+				ideology = colonial_regime
+				traits = {
+					deplorable_belgian_colonialist
+				}
 			}
 		}
 	}
 	option = {
 		name = belgium_congo.50.a
+	}
+}
+
+country_event = {
+	id = congo_70s_congress.1
+	title = congo_70s_congress.1.t
+	desc = congo_70s_congress.1.d
+	picture = GFX_congotour
+	is_triggered_only = yes
+	immediate = {
+		clr_country_flag = congo_70s_lumumbist_continuity
+		clr_country_flag = congo_70s_gizenga_continuity
+		clr_country_flag = congo_70s_simba_radical
+		clr_country_flag = congo_70s_congress_choice_made
+	}
+	option = {
+		name = congo_70s_congress.1.a
+		ai_chance = { factor = 80 }
+		set_country_flag = congo_70s_congress_choice_made
+		set_country_flag = congo_70s_lumumbist_continuity
+		add_stability = 0.03
+		add_political_power = 25
+	}
+	option = {
+		name = congo_70s_congress.1.b
+		trigger = { has_character = DOC_Antoine_Gizenga }
+		ai_chance = { factor = 15 }
+		set_country_flag = congo_70s_congress_choice_made
+		set_country_flag = congo_70s_gizenga_continuity
+		add_stability = -0.02
+		add_political_power = 50
+	}
+	option = {
+		name = congo_70s_congress.1.c
+		ai_chance = { factor = 5 }
+		set_country_flag = congo_70s_congress_choice_made
+		set_country_flag = congo_70s_simba_radical
+		add_stability = -0.05
+		army_experience = 10
+	}
+}
+country_event = {
+	id = congo_70s_successor.1
+	title = congo_70s_successor.1.t
+	desc = congo_70s_successor.1.d
+	picture = GFX_congotour
+	is_triggered_only = yes
+	immediate = {
+		clr_country_flag = congo_70s_mulele_successor
+		clr_country_flag = congo_70s_kabila_successor
+		clr_country_flag = congo_70s_soumialot_successor
+		clr_country_flag = congo_70s_incumbent_successor
+		clr_country_flag = congo_70s_successor_choice_made
+	}
+	option = {
+		name = congo_70s_successor.1.a
+		trigger = {
+			OR = {
+				has_character = DOC_pierre_mulele_doc
+				has_character = DOC_Pierre_Mulele
+			}
+		}
+		set_country_flag = congo_70s_successor_choice_made
+		set_country_flag = congo_70s_mulele_successor
+		add_popularity = { ideology = maoism popularity = 0.02 }
+	}
+	option = {
+		name = congo_70s_successor.1.b
+		trigger = { has_character = DOC_Laurent_Desire_Kabila }
+		set_country_flag = congo_70s_successor_choice_made
+		set_country_flag = congo_70s_kabila_successor
+		add_stability = 0.03
+	}
+	option = {
+		name = congo_70s_successor.1.c
+		trigger = { has_character = DOC_Gaston_Soumialot }
+		set_country_flag = congo_70s_successor_choice_made
+		set_country_flag = congo_70s_soumialot_successor
+		add_political_power = 25
+	}
+	option = {
+		name = congo_70s_successor.1.e
+		trigger = {
+			NOT = { has_character = DOC_pierre_mulele_doc }
+			NOT = { has_character = DOC_Pierre_Mulele }
+			NOT = { has_character = DOC_Laurent_Desire_Kabila }
+			NOT = { has_character = DOC_Gaston_Soumialot }
+		}
+		set_country_flag = congo_70s_successor_choice_made
+		set_country_flag = congo_70s_incumbent_successor
+		add_stability = 0.03
+		add_political_power = 25
 	}
 }

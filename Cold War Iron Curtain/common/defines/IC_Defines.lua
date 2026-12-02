@@ -163,8 +163,8 @@ NDefines.NTrade.RELATION_TRADE_FACTOR = 5 -- Trade factor is modified by Opinion
 NDefines.NFocus.FOCUS_POINT_DAYS = 5 -- Each point takes a week
 NDefines.NFocus.MAX_SAVED_FOCUS_PROGRESS = 10 -- This much progress can be saved while not having a focus selected
 
-NDefines.NGame.LAG_DAYS_FOR_LOWER_SPEED = 30
-NDefines.NGame.LAG_DAYS_FOR_PAUSE = 50
+NDefines.NGame.LAG_DAYS_FOR_LOWER_SPEED = 10
+NDefines.NGame.LAG_DAYS_FOR_PAUSE = 25
 
 NDefines.NAI.DIPLOMACY_SCARED_MINOR_EXTRA_RELUCTANCE = -50 -- extra reluctance to join stuff as scared minor
 NDefines.NAI.DIPLOMACY_BOOST_PARTY_COST_FACTOR = 0.0	-- Desire to boost party popularity subtracts the daily cost multiplied by this
@@ -178,6 +178,7 @@ NDefines.NGame.COMBAT_LOG_MAX_MONTHS = 6 -- Limit combat log retention to 6 mont
 NDefines.NProduction.MAX_EQUIPMENT_RESOURCES_NEED = 4
 NDefines.NProduction.MAX_CIV_FACTORIES_PER_LINE = 10
 NDefines.NProduction.BASE_FACTORY_SPEED_NAV = 2.5 -- Double construction time for ships, vanilla 25
+NDefines.NProduction.POWERED_FACTORY_SPEED_NAV = 3.125 -- keep vanilla +25% powered bonus on the halved base, vanilla 2.5
 NDefines.NProduction.INFRA_MAX_CONSTRUCTION_COST_EFFECT = 0.7
 NDefines.NProduction.EQUIPMENT_MODULE_ADD_XP_COST = 2.0
 NDefines.NProduction.EQUIPMENT_MODULE_REPLACE_XP_COST = 2.0

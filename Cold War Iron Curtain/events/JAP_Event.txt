@@ -417,10 +417,7 @@ add_namespace = JAP_reconstruction
         desc = jap_treaty.6.d
         picture = GFX_JAP_SOV_Event_6
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -731,9 +728,9 @@ add_namespace = JAP_reconstruction
         option = {
             name = jap_yoshida.4.a
                 custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
+                set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
                 Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
                 hidden_effect = {
-                    set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
                     JAP_cabinet_approval_increase_1 = yes
                     country_event = { id = jap_yoshida.5 days = 55 }
                 }
@@ -872,7 +869,7 @@ add_namespace = JAP_reconstruction
 			set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = -0.1 }
 			Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
             hidden_effect = {
-                JAP_cabinet_approval_increase_1 = yes
+                JAP_cabinet_approval_decrease_1 = yes
                 country_event = { id = jap_yoshida.9 days = 55 }
             }
         }
@@ -1139,11 +1136,12 @@ add_namespace = JAP_reconstruction
         immediate = {
             hidden_effect = {
                 set_country_flag = JAP_Formation_of_Kaishinto
-                add_to_variable = { Jiyuto_H_Seats = 7 }
-                add_to_variable = { Ronoto_Seats = -7 }
+                set_temp_variable = { ronoto_seats_to_transfer = Ronoto_Seats }
+                clamp_temp_variable = { var = ronoto_seats_to_transfer min = 0 max = 7 }
+                add_to_variable = { Jiyuto_H_Seats = ronoto_seats_to_transfer }
+                subtract_from_variable = { Ronoto_Seats = ronoto_seats_to_transfer }
                 set_variable = { Minshuto_Seats = 0 }
                 set_variable = { Kokukyoto_Seats = 0 }
-                set_variable = { Ronoto_Seats = 0 }
                 JAP_LHC_election_result_tier_effect = yes
             }
         }
@@ -2429,12 +2427,6 @@ add_namespace = JAP_reconstruction
                     }
                     JAP_Big_Event_Hatoyama_Effect = yes
                 }
-                if = {
-                    limit = {
-                        JAP = { is_ai = no }
-                    }
-                    JAP_Big_Event_Hatoyama_Effect = yes
-                }
                 JAP_LHC_election_result_effect = yes
             }
         }
@@ -2877,10 +2869,7 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.32.d
         picture = GFX_JAP_SOV_Event_2
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -2907,10 +2896,7 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.33.d
         picture = GFX_JAP_SOV_Event_3
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -2960,10 +2946,7 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.35.d
         picture = GFX_JAP_SOV_Event_5
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -3007,10 +2990,7 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.37.d
         picture = GFX_JAP_SOV_Event_7
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -3567,12 +3547,9 @@ add_namespace = JAP_reconstruction
         desc = jap_kishi.12.d
         picture = GFX_JAP_Anpo_Event_2
 
-        trigger = {
-            tag = JAP
-        }
+        trigger = { OR = { tag = JAP tag = USA } }
 
         is_triggered_only = yes
-        fire_only_once = yes
         major = no
 
         option = {
@@ -4455,12 +4432,9 @@ add_namespace = JAP_reconstruction
         desc = jap_kishi.38.d
         picture = GFX_JAP_Anpo_Event_28
 
-        trigger = {
-            tag = JAP
-        }
+        trigger = { OR = { tag = JAP tag = USA } }
 
         is_triggered_only = yes
-        fire_only_once = yes
         major = no
 
         option = {
@@ -4490,6 +4464,7 @@ add_namespace = JAP_reconstruction
             if = {
                 limit = { tag = JAP }
                 JAP = {
+                    set_country_flag = LDP_Kishi_Retires
                     news_event = {
                         id = jap_ikeda.1
                         days = 5

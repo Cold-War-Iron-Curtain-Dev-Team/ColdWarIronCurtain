@@ -1,0 +1,89 @@
+# shard_140
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/scripted_localisation/IC_East_Germany_Scripted_Localization.txt` lines 1-1127
+- `common/scripted_localisation/IC_Econ2_Loc.txt` lines 1-129
+- `common/scripted_localisation/IC_Economy_scripted_localisation.txt` lines 1-1350
+- `common/scripted_localisation/IC_Enviromental.txt` lines 1-1705
+- `common/scripted_localisation/IC_FRA_localisation.txt` lines 1-2067
+- `common/scripted_localisation/IC_GDR_Scripted_loc.txt` lines 1-356
+- `common/scripted_localisation/IC_Latam_scripted_localisation.txt` lines 1-214
+- `common/scripted_localisation/IC_Malaya_Scripted_loc.txt` lines 1-607
+
+## Phase 1 findings touching these files
+
+- [country flags checked but never set] `Algeria_Defeated` checked at `common/scripted_localisation/IC_FRA_localisation.txt:607`
+- [country flags checked but never set] `Algerian_War_started` checked at `common/scripted_localisation/IC_FRA_localisation.txt:631`
+- [country flags checked but never set] `CFSP_Formed` checked at `common/scripted_localisation/IC_FRA_localisation.txt:332`, `common/scripted_localisation/IC_FRA_localisation.txt:362`
+- [country flags checked but never set] `Consolidation_econ` checked at `common/scripted_localisation/IC_FRA_localisation.txt:13`, `common/scripted_localisation/IC_FRA_localisation.txt:65`
+- [country flags checked but never set] `Consolidation_mil` checked at `common/scripted_localisation/IC_FRA_localisation.txt:175`, `common/scripted_localisation/IC_FRA_localisation.txt:229`
+- [country flags checked but never set] `Consolidation_pol` checked at `common/scripted_localisation/IC_FRA_localisation.txt:94`, `common/scripted_localisation/IC_FRA_localisation.txt:146`
+- [country flags checked but never set] `Cooperation_econ` checked at `common/scripted_localisation/IC_FRA_localisation.txt:12`, `common/scripted_localisation/IC_FRA_localisation.txt:57`
+- [country flags checked but never set] `Cooperation_mil` checked at `common/scripted_localisation/IC_FRA_localisation.txt:174`, `common/scripted_localisation/IC_FRA_localisation.txt:220`
+- [country flags checked but never set] `Cooperation_pol` checked at `common/scripted_localisation/IC_FRA_localisation.txt:93`, `common/scripted_localisation/IC_FRA_localisation.txt:138`
+- [country flags checked but never set] `EC_reformed` checked at `common/scripted_localisation/IC_FRA_localisation.txt:257`, `common/scripted_localisation/IC_FRA_localisation.txt:297`, `common/scripted_localisation/IC_FRA_localisation.txt:306`
+- [country flags checked but never set] `EPCoop_Formed` checked at `common/scripted_localisation/IC_FRA_localisation.txt:331`, `common/scripted_localisation/IC_FRA_localisation.txt:353`
+- [country flags checked but never set] `ESA_Formed` checked at `common/scripted_localisation/IC_FRA_localisation.txt:492`, `common/scripted_localisation/IC_FRA_localisation.txt:502`
+- [country flags checked but never set] `EU_formed` checked at `common/scripted_localisation/IC_FRA_localisation.txt:390`, `common/scripted_localisation/IC_FRA_localisation.txt:427`
+- [country flags checked but never set] `EU_reformed` checked at `common/scripted_localisation/IC_FRA_localisation.txt:258`, `common/scripted_localisation/IC_FRA_localisation.txt:314`, `common/scripted_localisation/IC_FRA_localisation.txt:333` (+1 more)
+- [country flags checked but never set] `Euratom` checked at `common/scripted_localisation/IC_FRA_localisation.txt:466`, `common/scripted_localisation/IC_FRA_localisation.txt:476`
+- [country flags checked but never set] `French_Defeated` checked at `common/scripted_localisation/IC_FRA_localisation.txt:615`
+- [country flags checked but never set] `Integration_econ` checked at `common/scripted_localisation/IC_FRA_localisation.txt:14`, `common/scripted_localisation/IC_FRA_localisation.txt:73`
+- [country flags checked but never set] `Integration_mil` checked at `common/scripted_localisation/IC_FRA_localisation.txt:176`, `common/scripted_localisation/IC_FRA_localisation.txt:238`
+- [country flags checked but never set] `Integration_pol` checked at `common/scripted_localisation/IC_FRA_localisation.txt:95`, `common/scripted_localisation/IC_FRA_localisation.txt:154`
+- [country flags checked but never set] `PMF_RAD_LEADER` checked at `common/scripted_localisation/IC_FRA_localisation.txt:985`, `common/scripted_localisation/IC_FRA_localisation.txt:992`
+- [country flags checked but never set] `PM_Andre_Zeller` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1343`, `common/scripted_localisation/IC_FRA_localisation.txt:1700`, `common/scripted_localisation/IC_FRA_localisation.txt:2057`
+- [country flags checked but never set] `PM_Charles_de_Gaulle` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1331`, `common/scripted_localisation/IC_FRA_localisation.txt:1688`, `common/scripted_localisation/IC_FRA_localisation.txt:2045`
+- [country flags checked but never set] `PM_Comite_du_Salut` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1325`, `common/scripted_localisation/IC_FRA_localisation.txt:1682`, `common/scripted_localisation/IC_FRA_localisation.txt:2039`
+- [country flags checked but never set] `PM_Edmond_Jouhaud` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1319`, `common/scripted_localisation/IC_FRA_localisation.txt:1676`, `common/scripted_localisation/IC_FRA_localisation.txt:2033`
+- [country flags checked but never set] `PM_Francois_Mitterand_60s` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1091`, `common/scripted_localisation/IC_FRA_localisation.txt:1448`, `common/scripted_localisation/IC_FRA_localisation.txt:1805`
+- [country flags checked but never set] `PM_Francois_Mitterand_70s` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1085`, `common/scripted_localisation/IC_FRA_localisation.txt:1442`, `common/scripted_localisation/IC_FRA_localisation.txt:1799`
+- [country flags checked but never set] `PM_Gabriel_Sabattier` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1313`, `common/scripted_localisation/IC_FRA_localisation.txt:1670`, `common/scripted_localisation/IC_FRA_localisation.txt:2027`
+- [country flags checked but never set] `PM_Gaston_Venot` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1307`, `common/scripted_localisation/IC_FRA_localisation.txt:1664`, `common/scripted_localisation/IC_FRA_localisation.txt:2021`
+- [country flags checked but never set] `PM_Georges_DArgenlieu` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1301`, `common/scripted_localisation/IC_FRA_localisation.txt:1658`, `common/scripted_localisation/IC_FRA_localisation.txt:2015`
+- [country flags checked but never set] `PM_Georges_Marchais` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1295`, `common/scripted_localisation/IC_FRA_localisation.txt:1652`, `common/scripted_localisation/IC_FRA_localisation.txt:2009`
+- [country flags checked but never set] `PM_Henri_Navarre` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1283`, `common/scripted_localisation/IC_FRA_localisation.txt:1640`, `common/scripted_localisation/IC_FRA_localisation.txt:1997`
+- [country flags checked but never set] `PM_Jacques_Allard` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1277`, `common/scripted_localisation/IC_FRA_localisation.txt:1634`, `common/scripted_localisation/IC_FRA_localisation.txt:1991`
+- [country flags checked but never set] `PM_Jean-Paul_Sartre` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1265`, `common/scripted_localisation/IC_FRA_localisation.txt:1622`, `common/scripted_localisation/IC_FRA_localisation.txt:1979`
+- [country flags checked but never set] `PM_Jean_Lecanuet_1960s` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1067`, `common/scripted_localisation/IC_FRA_localisation.txt:1424`, `common/scripted_localisation/IC_FRA_localisation.txt:1781`
+- [country flags checked but never set] `PM_Jean_Lecanuet_1970s` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1061`, `common/scripted_localisation/IC_FRA_localisation.txt:1418`, `common/scripted_localisation/IC_FRA_localisation.txt:1775`
+- [country flags checked but never set] `PM_Joseph_Roger` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1259`, `common/scripted_localisation/IC_FRA_localisation.txt:1616`, `common/scripted_localisation/IC_FRA_localisation.txt:1973`
+- [country flags checked but never set] `PM_Marcel_Bigeard` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1253`, `common/scripted_localisation/IC_FRA_localisation.txt:1610`, `common/scripted_localisation/IC_FRA_localisation.txt:1967`
+- [country flags checked but never set] `PM_Marcel_Carpentier` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1247`, `common/scripted_localisation/IC_FRA_localisation.txt:1604`, `common/scripted_localisation/IC_FRA_localisation.txt:1961`
+- [country flags checked but never set] `PM_Maurice_Thorez` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1241`, `common/scripted_localisation/IC_FRA_localisation.txt:1598`, `common/scripted_localisation/IC_FRA_localisation.txt:1955`
+- [country flags checked but never set] `PM_Paul_Ely` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1235`, `common/scripted_localisation/IC_FRA_localisation.txt:1592`, `common/scripted_localisation/IC_FRA_localisation.txt:1949`
+- [country flags checked but never set] `PM_Pierre_Mendes_Old` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1229`, `common/scripted_localisation/IC_FRA_localisation.txt:1586`, `common/scripted_localisation/IC_FRA_localisation.txt:1943`
+- [country flags checked but never set] `PM_Portrait_Challe` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1223`, `common/scripted_localisation/IC_FRA_localisation.txt:1580`, `common/scripted_localisation/IC_FRA_localisation.txt:1937`
+- [country flags checked but never set] `PM_Portrait_FRA_Alain_Poher` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1055`, `common/scripted_localisation/IC_FRA_localisation.txt:1412`, `common/scripted_localisation/IC_FRA_localisation.txt:1769`
+- [country flags checked but never set] `PM_Portrait_FRA_Mendes_France_60` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1031`, `common/scripted_localisation/IC_FRA_localisation.txt:1388`, `common/scripted_localisation/IC_FRA_localisation.txt:1745`
+- [country flags checked but never set] `PM_Portrait_France_Alphonse_Juin` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1193`, `common/scripted_localisation/IC_FRA_localisation.txt:1550`, `common/scripted_localisation/IC_FRA_localisation.txt:1907`
+- [country flags checked but never set] `PM_Portrait_France_Fernand_Gambiez` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1187`, `common/scripted_localisation/IC_FRA_localisation.txt:1544`, `common/scripted_localisation/IC_FRA_localisation.txt:1901`
+- [country flags checked but never set] `PM_Portrait_France_Francois_Mitterrand` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1181`, `common/scripted_localisation/IC_FRA_localisation.txt:1538`, `common/scripted_localisation/IC_FRA_localisation.txt:1895`
+- [country flags checked but never set] `PM_Portrait_France_Gaston_Monnerville` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1175`, `common/scripted_localisation/IC_FRA_localisation.txt:1532`, `common/scripted_localisation/IC_FRA_localisation.txt:1889`
+- [country flags checked but never set] `PM_Portrait_France_Georges_Pompidou` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1019`, `common/scripted_localisation/IC_FRA_localisation.txt:1376`, `common/scripted_localisation/IC_FRA_localisation.txt:1733`
+- [country flags checked but never set] `PM_Portrait_France_Guy_Mollet` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1169`, `common/scripted_localisation/IC_FRA_localisation.txt:1526`, `common/scripted_localisation/IC_FRA_localisation.txt:1883`
+- [country flags checked but never set] `PM_Portrait_France_Jacques_Duclos` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1157`, `common/scripted_localisation/IC_FRA_localisation.txt:1514`, `common/scripted_localisation/IC_FRA_localisation.txt:1871`
+- [country flags checked but never set] `PM_Portrait_France_Jacques_Massu` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1151`, `common/scripted_localisation/IC_FRA_localisation.txt:1508`, `common/scripted_localisation/IC_FRA_localisation.txt:1865`
+- [country flags checked but never set] `PM_Portrait_France_Jean_de_Lattre_de_Tassigny` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1145`, `common/scripted_localisation/IC_FRA_localisation.txt:1502`, `common/scripted_localisation/IC_FRA_localisation.txt:1859`
+- [country flags checked but never set] `PM_Portrait_France_Paul_Aussaresses` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1139`, `common/scripted_localisation/IC_FRA_localisation.txt:1496`, `common/scripted_localisation/IC_FRA_localisation.txt:1853`
+- [country flags checked but never set] `PM_Portrait_France_Valery_Giscard_dEstaing` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1013`, `common/scripted_localisation/IC_FRA_localisation.txt:1370`, `common/scripted_localisation/IC_FRA_localisation.txt:1727`
+- [country flags checked but never set] `PM_Portrait_France_Vincent_Auriol` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1133`, `common/scripted_localisation/IC_FRA_localisation.txt:1490`, `common/scripted_localisation/IC_FRA_localisation.txt:1847`
+- [country flags checked but never set] `PM_Portrait_Salan` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1007`, `common/scripted_localisation/IC_FRA_localisation.txt:1364`, `common/scripted_localisation/IC_FRA_localisation.txt:1721`
+- [country flags checked but never set] `PM_Protrait_Alain_Poher` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1127`, `common/scripted_localisation/IC_FRA_localisation.txt:1484`, `common/scripted_localisation/IC_FRA_localisation.txt:1841`
+- [country flags checked but never set] `PM_Raoul_Salan` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1121`, `common/scripted_localisation/IC_FRA_localisation.txt:1478`, `common/scripted_localisation/IC_FRA_localisation.txt:1835`
+- [country flags checked but never set] `PM_Roger_Blaizot` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1109`, `common/scripted_localisation/IC_FRA_localisation.txt:1466`, `common/scripted_localisation/IC_FRA_localisation.txt:1823`
+- [country flags checked but never set] `PM_jean_paul_sartre_ic` checked at `common/scripted_localisation/IC_FRA_localisation.txt:1103`, `common/scripted_localisation/IC_FRA_localisation.txt:1460`, `common/scripted_localisation/IC_FRA_localisation.txt:1817`
+- [country flags checked but never set] `RCG_stabilized` checked at `common/scripted_localisation/IC_FRA_localisation.txt:765`
+- [country flags checked but never set] `SENATE_Protrait_Alain_Poher` checked at `common/scripted_localisation/IC_FRA_localisation.txt:814`, `common/scripted_localisation/IC_FRA_localisation.txt:855`, `common/scripted_localisation/IC_FRA_localisation.txt:870`
+- [country flags checked but never set] `SEN_stabilized` checked at `common/scripted_localisation/IC_FRA_localisation.txt:730`
+- [country flags checked but never set] `UNR_Party_Name` checked at `common/scripted_localisation/IC_FRA_localisation.txt:826`, `common/scripted_localisation/IC_FRA_localisation.txt:840`
+- [country flags checked but never set] `coexistence_pol` checked at `common/scripted_localisation/IC_FRA_localisation.txt:89`, `common/scripted_localisation/IC_FRA_localisation.txt:105`
+- [country flags checked but never set] `consultation_pol` checked at `common/scripted_localisation/IC_FRA_localisation.txt:90`, `common/scripted_localisation/IC_FRA_localisation.txt:114`
+- [country flags checked but never set] `coordination_econ` checked at `common/scripted_localisation/IC_FRA_localisation.txt:11`, `common/scripted_localisation/IC_FRA_localisation.txt:49`
+- [country flags checked but never set] `deconfliction_econ` checked at `common/scripted_localisation/IC_FRA_localisation.txt:10`, `common/scripted_localisation/IC_FRA_localisation.txt:41`
+- [country flags checked but never set] `deconfliction_mil` checked at `common/scripted_localisation/IC_FRA_localisation.txt:172`, `common/scripted_localisation/IC_FRA_localisation.txt:203`
+- [country flags checked but never set] `deconfliction_pol` checked at `common/scripted_localisation/IC_FRA_localisation.txt:91`, `common/scripted_localisation/IC_FRA_localisation.txt:122`
+- [global flags checked but never set] `Prussia_Restored` checked at `common/scripted_localisation/IC_GDR_Scripted_loc.txt:258`
+- [global flags checked but never set] `Russlanddeutsche_Repatriated` checked at `common/scripted_localisation/IC_GDR_Scripted_loc.txt:305`
+- [global flags checked but never set] `Silesia_Restored` checked at `common/scripted_localisation/IC_GDR_Scripted_loc.txt:268`

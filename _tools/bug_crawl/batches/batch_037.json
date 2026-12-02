@@ -1,0 +1,132 @@
+[
+ {
+  "file": "common/national_focus/MLA_Initial_Emergency.txt",
+  "line": 471,
+  "category": "var-unset",
+  "summary": "MLA_Expand_Non-Chinese_Supporter_Bases sets MLA_Main_Support_temp but calls add_Alt_Support, which reads MLA_Alt_Support_temp (unset), so no support is added.",
+  "evidence": "set_temp_variable = { MLA_Main_Support_temp = 5 } add_Alt_Support = yes -- MLA_scripted_effects.txt:1050 add_Alt_Support uses value = MLA_Alt_Support_temp.",
+  "suggested_fix": "Change to set_temp_variable = { MLA_Alt_Support_temp = 5 } (or call add_Main_Support).",
+  "shard": "shard_099",
+  "id": "C0992"
+ },
+ {
+  "file": "common/national_focus/MON_1950s.txt",
+  "line": 1914,
+  "category": "copy-paste",
+  "summary": "MON_Condemn_the_PRC lowers mutual opinion with SOV instead of PRC.",
+  "evidence": "MON = { add_opinion_modifier = { target = SOV modifier = large_decrease } } SOV = { add_opinion_modifier = { target = MON ... } } in a focus named Condemn the PRC (Soviet-aligned branch).",
+  "suggested_fix": "Replace SOV with PRC on lines 1916 and 1921.",
+  "shard": "shard_099",
+  "id": "C0993"
+ },
+ {
+  "file": "common/national_focus/MZB_60s.txt",
+  "line": 481,
+  "category": "copy-paste",
+  "summary": "MZB_Acknowledge_Scandinavian_Aid gives mutual opinion with SOV instead of the Scandinavian countries.",
+  "evidence": "id = MZB_Acknowledge_Scandinavian_Aid ... SOV = { add_opinion_modifier = { target = MZB ... } } MZB = { add_opinion_modifier = { target = SOV ... } } -- identical to the separate MZB_Acknowledge_Soviet_and_PRC_Aid focus (line 1375).",
+  "suggested_fix": "Use SWE (and/or NOR/DEN) instead of SOV, matching MZB_Appeal_For_Diplomatic_Condemnations which uses SWE.",
+  "shard": "shard_100",
+  "id": "C0997"
+ },
+ {
+  "file": "common/national_focus/MZB_60s.txt",
+  "line": 830,
+  "category": "other",
+  "summary": "MZB_Attack_Infrastructure only damages infrastructure in states MZB fully controls, so the sabotage hits FRELIMO's own territory rather than Portuguese-held states.",
+  "evidence": "if = { limit = { 544 = { is_fully_controlled_by = MZB } } 544 = { damage_building = { type = infrastructure damage = 2 } } } (repeated for 1143, 1141, 1140, 1139, 1138, 1137, 1135) -- the focus is about attacking Portuguese infrastructure.",
+  "suggested_fix": "Invert each limit to NOT = { 5xx = { is_fully_controlled_by = MZB } } (or check is_controlled_by = POR).",
+  "shard": "shard_100",
+  "id": "C0998"
+ },
+ {
+  "file": "common/national_focus/NBO_50s.txt",
+  "line": 1281,
+  "category": "always-false",
+  "summary": "NBO_50s_Sabah_Maju_Jaya requires one focus from the SPP/Sulu branch AND one from the Islamization branch, but those branches come from mutually exclusive foci, so it can never be taken.",
+  "evidence": "prerequisite = { NBO_50s_Expanding_the_SPP / NBO_50s_Solving_Sulu_Disputes } (both need NBO_50s_Protecting_Sabah_Culture) and prerequisite = { NBO_50s_Support_Filipino_Muslim / NBO_50s_Emulate_UMNO_Polciies } (both need NBO_50s_Enforce_Islamization); Protecting_Sabah_Culture and Enforce_Islamization are mutually_exclusive (lines 1127-1129, 1213-1215).",
+  "suggested_fix": "Merge the two OR prerequisite blocks into one: prerequisite = { focus = NBO_50s_Expanding_the_SPP focus = NBO_50s_Solving_Sulu_Disputes focus = NBO_50s_Support_Filipino_Muslim focus = NBO_50s_Emulate_UMNO_Polciies }",
+  "shard": "shard_100",
+  "id": "C0994"
+ },
+ {
+  "file": "common/national_focus/NGR_Marxist_60s_70s.txt",
+  "line": 414,
+  "category": "copy-paste",
+  "summary": "NGR_Ties_with_Ghana changes Ghana-Algeria opinions instead of Niger-Ghana, copied from the Algeria focus.",
+  "evidence": "GHA = { add_opinion_modifier = { target = ALG ... } } ALG = { add_opinion_modifier = { target = GHA ... } } -- Niger is not involved at all; the sibling Algeria focus uses NGR<->ALG.",
+  "suggested_fix": "Change to NGR = { add_opinion_modifier = { target = GHA ... } } and GHA = { add_opinion_modifier = { target = NGR ... } }.",
+  "shard": "shard_100",
+  "id": "C0995"
+ },
+ {
+  "file": "common/national_focus/NGR_Marxist_60s_70s.txt",
+  "line": 1722,
+  "category": "copy-paste",
+  "summary": "NGR_Ties_With_North_Korea improves relations with NGA (Nigeria) instead of KPA, copied from Reduce Tensions With Nigeria.",
+  "evidence": "NGR = { add_opinion_modifier = { target = NGA modifier = large_increase } } NGA = { add_opinion_modifier = { target = NGR ... } } -- the follow-up focus NGR_Korean_Nigerien_Nuclear_Program scopes into KPA.",
+  "suggested_fix": "Replace NGA with KPA in both opinion blocks (lines 1722 and 1726).",
+  "shard": "shard_100",
+  "id": "C0996"
+ },
+ {
+  "file": "common/national_focus/PAK_70s_Shared.txt",
+  "line": 192,
+  "category": "always-false",
+  "summary": "Simla_Agreement is never set as a country or global flag, so PAK_70s_Post_Simla_Agreement (and its Delhi/LOC/UN children) is never available, while Revamp_Kashmir_Office's NOT check at 1651 is always true.",
+  "evidence": "available = { has_country_flag = Simla_Agreement } (192); NOT = { has_country_flag = Simla_Agreement } (1651). No set_country_flag/set_global_flag = Simla_Agreement exists; INDIA_70s.txt checks it as has_global_flag, which is also never set.",
+  "suggested_fix": "Set the flag where the Simla Agreement fires (e.g. set_global_flag = Simla_Agreement in the Bangladesh war outcome) and switch both checks to has_global_flag.",
+  "shard": "shard_101",
+  "id": "C1000"
+ },
+ {
+  "file": "common/national_focus/PAK_70s_Shared.txt",
+  "line": 618,
+  "category": "dead-end",
+  "summary": "PAK_70s_Iraqi_Embassy_Sting fires Baluchistan_Uprising.7, which is not defined anywhere in events/ (only in the FOR HOTFIX reference notes).",
+  "evidence": "country_event = Baluchistan_Uprising.7 -- grep of events/ finds no Baluchistan_Uprising.7 definition.",
+  "suggested_fix": null,
+  "shard": "shard_101",
+  "id": "C0999"
+ },
+ {
+  "file": "common/national_focus/PER_70s_oil_crisis.txt",
+  "line": 409,
+  "category": "scope",
+  "summary": "In PER_save_the_western_block, PREV inside every_other_country is PER, so PER adds an opinion modifier toward itself once per NATO country instead of each NATO country gaining opinion of PER.",
+  "evidence": "every_other_country = { limit = { has_idea = nato_member } PREV = { add_opinion_modifier = { target = PER modifier = sent_economic_aid } } }",
+  "suggested_fix": "Remove the PREV = { } wrapper so add_opinion_modifier runs in the NATO country scope.",
+  "shard": "shard_101",
+  "id": "C1001"
+ },
+ {
+  "file": "common/national_focus/PER_70s_oil_crisis.txt",
+  "line": 591,
+  "category": "copy-paste",
+  "summary": "PER_embargo_the_UK makes WGR lower its opinion of ENG instead of ENG lowering its opinion of PER (copied from the West Germany embargo).",
+  "evidence": "WGR = { add_opinion_modifier = { target = ENG modifier = sanctions } } -- sibling embargo foci use <target> = { add_opinion_modifier = { target = PER ... } }.",
+  "suggested_fix": "ENG = { add_opinion_modifier = { target = PER modifier = sanctions } }",
+  "shard": "shard_101",
+  "id": "C1003"
+ },
+ {
+  "file": "common/national_focus/PER_70s_oil_crisis.txt",
+  "line": 729,
+  "category": "scope",
+  "summary": "In PER_make_opec_invalid, PREV is PER, so PER itself gets the PER_weak_opec timed idea (repeatedly, once per NATO member) instead of the NATO countries.",
+  "evidence": "every_other_country = { limit = { has_idea = nato_member } PREV = { add_timed_idea = { idea = PER_weak_opec days = 365 } ... } }",
+  "suggested_fix": "Drop the PREV = { } wrapper so the timed idea and its idea_len/idea_date variables are applied to each NATO country.",
+  "shard": "shard_101",
+  "id": "C1002"
+ },
+ {
+  "file": "common/national_focus/PER_73.txt",
+  "line": 1097,
+  "category": "copy-paste",
+  "summary": "PER_treaty_of_algiers gives PER an opinion modifier targeting itself instead of IRQ.",
+  "evidence": "add_opinion_modifier = { target = PER modifier = medium_increase } in PER scope, right after IRQ = { add_opinion_modifier = { target = PER } }.",
+  "suggested_fix": "Change target = PER to target = IRQ at line 1098.",
+  "shard": "shard_101",
+  "id": "C1004"
+ }
+]

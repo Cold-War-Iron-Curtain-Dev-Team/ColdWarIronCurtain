@@ -1,0 +1,18 @@
+[
+  {
+    "file": "common/scripted_effects/VIN_Effects.txt",
+    "line": 410,
+    "category": "other",
+    "summary": "VIN_release_ho_chi_minh_party_role never removes Ho's ho_chi_minh_thought_socdem leader role, though VIN_party_role_ho_chi_minh grants it under a Social_Democratic government.",
+    "evidence": "Lines 183-185 give Ho `country_leader = { ideology = ho_chi_minh_thought_socdem ... }`; the release effect (414-425) only removes ho_chi_minh_thought, ho_chi_minh_thought_revsoc and maoist. Under Social_Democratic, setting a new general secretary (e.g. VIN_set_general_secretary_le_duan / _vo_nguyen_giap) leaves Ho holding the socdem leader role.",
+    "suggested_fix": "Add `if = { limit = { has_ideology = ho_chi_minh_thought_socdem } remove_country_leader_role = { ideology = ho_chi_minh_thought_socdem } }` inside VIN_Ho_Chi_Minh = { } in VIN_release_ho_chi_minh_party_role."
+  },
+  {
+    "file": "common/scripted_effects/VIN_Effects.txt",
+    "line": 1289,
+    "category": "other",
+    "summary": "Xiangqi horse 'leg' (blocking) square is computed and assigned to the check vars, then immediately overwritten by the target square, so horse moves are never blocked (same in all 8 directions, government and reformist).",
+    "evidence": "1289-1293: `set_variable = { xiangqi_tmp_check_row = ROOT.xiangqi_tmp_leg_row }` / `..._col = ROOT.xiangqi_tmp_leg_col }` then directly `set_variable = { xiangqi_tmp_check_row = ROOT.xiangqi_tmp_target_row }` with no occupancy test between. Same pattern repeats for every direction in xiangqi_government_horse_generate_legal_moves (1272-1490) and xiangqi_reformist_horse_generate_legal_moves (2954-3172). Compare the elephant, which tests `NOT = { xiangqi_is_square_occupied = yes }` on the eye square before switching check vars to the target.",
+    "suggested_fix": "Wrap each direction like the elephant: after setting check vars to the leg square, `if = { limit = { NOT = { xiangqi_is_square_occupied = yes } } <set check vars to target; existing bounds/friendly check; add_legal_move> }`."
+  }
+]

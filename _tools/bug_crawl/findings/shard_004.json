@@ -1,0 +1,10 @@
+[
+  {
+    "file": "common/scripted_effects/CWIC_MNC_Effects.txt",
+    "line": 422,
+    "category": "other",
+    "summary": "A leftover else_if chain on the tier-change cache check re-adds the governance stress idea every tick when the tier has not changed, so the cache does nothing for tiers 2 to 5.",
+    "evidence": "The `if` at 383 only runs when CWIC_governance_stress_tier_applied != CWIC_governance_stress_tier. The trailing `else_if = { limit = { check_variable = { CWIC_governance_stress_tier = 2 } } add_ideas = cwic_governance_stress_t2 }` (and the 3/4/5 branches through line 438) therefore run exactly when the tier is unchanged and the idea is already present. They call add_ideas on every tick, which is the recalculation the comment at 382 says the check avoids. Tier 1 has no matching branch, so the chain is also inconsistent. It looks like the old unconditional block left behind.",
+    "suggested_fix": "Delete lines 422-438 (the else_if chain and the trailing `else = { }` after the cache-guarded `if`)."
+  }
+]

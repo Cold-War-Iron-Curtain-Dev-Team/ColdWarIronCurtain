@@ -42,9 +42,6 @@ focus_tree = {
 		id = YUG_scale_back_udba_operations
 		icon = GFX_unknown
 		cost = 7
-		available = {
-			has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-		}		
 		mutually_exclusive = {
 			focus = YUG_reorganise_the_udba
 		}
@@ -75,9 +72,6 @@ focus_tree = {
 			id = YUG_undermine_udba
 			icon = GFX_goal_unknown
 			cost = 7
-			available = {
-				has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-			}			
 			prerequisite = {
 				focus = YUG_scale_back_udba_operations
 			}					
@@ -96,9 +90,6 @@ focus_tree = {
 			id = YUG_gather_support_from_russophile_communists
 			icon = GFX_Generic_Stalin
 			cost = 7
-			available = {
-				has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-			}			
 			prerequisite = {
 				focus = YUG_scale_back_udba_operations
 			}					
@@ -121,9 +112,6 @@ focus_tree = {
 			id = YUG_fund_pero_popivoda_return
 			icon = GFX_goal_unknown
 			cost = 7
-			available = {
-				has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-			}			
 			prerequisite = {
 				focus = YUG_undermine_udba
 			}				
@@ -148,9 +136,6 @@ focus_tree = {
 			id = YUG_fund_ragtag_cominformist_partisans
 			icon = GFX_goal_unknown
 			cost = 7
-			available = {
-				has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-			}			
 			prerequisite = {
 				focus = YUG_undermine_udba
 			}				
@@ -186,9 +171,6 @@ focus_tree = {
 			id = YUG_sow_corruption_into_kos
 			icon = GFX_goal_unknown
 			cost = 7
-			available = {
-				has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-			}			
 			prerequisite = {
 				focus = YUG_gather_support_from_russophile_communists
 			}				
@@ -206,9 +188,6 @@ focus_tree = {
 			id = YUG_brand_rankovic_a_traitor
 			icon = GFX_goal_unknown
 			cost = 7
-			available = {
-				has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-			}			
 			prerequisite = {
 				focus = YUG_sow_corruption_into_kos
 			}	
@@ -230,9 +209,6 @@ focus_tree = {
 			id = YUG_a_deal_with_crusaders
 			icon = GFX_unknown
 			cost = 7
-			available = {
-				has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-			}
 			prerequisite = {
 				focus = YUG_fund_ragtag_cominformist_partisans
 			}	
@@ -255,9 +231,6 @@ focus_tree = {
 			id = YUG_assasinate_tito
 			icon = GFX_unknown
 			cost = 7
-			available = {
-				has_country_flag = YUG_localisation_focus_informbiro_intsecinfo
-			}			
 			prerequisite = {
 				focus = YUG_brand_rankovic_a_traitor
 			}	
@@ -377,12 +350,6 @@ focus_tree = {
 			           min = 0
 			           max = 100
 			        }		        		        		        		        
-			        subtract_from_variable = { yug_macedonian_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_macedonian_opinion 
-			           min = 0
-			           max = 100
-			        }	
 			        subtract_from_variable = { yug_hungarian_opinion = 5}
 			        clamp_variable = { 
 			           var = yug_hungarian_opinion 
@@ -632,10 +599,6 @@ focus_tree = {
 				}
 				set_variable = { THIS.idea_len_@token:american_loans = 2250 }
 				set_variable = { THIS.idea_date_@token:american_loans = global.num_days }		
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = USA.id }
-				set_temp_variable = { influence_target = YUG.id }
-				change_influence_percentage = yes						
 				set_temp_variable = { yug_tempvar = 5 }
 				YUG_change_rof_var = yes											
 			}
@@ -685,10 +648,6 @@ focus_tree = {
 			}				
 			completion_reward = {
 				add_stability = 0.05
-				set_temp_variable = { percent_change = 10 }
-				set_temp_variable = { tag_index = USA.id }
-				set_temp_variable = { influence_target = YUG.id }
-				change_influence_percentage = yes			
 				set_temp_variable = { yug_tempvar = 25 }
 				YUG_change_rof_var = yes				
 			}
@@ -858,10 +817,7 @@ focus_tree = {
 			    end_wars = no
 			}			
 			PDG = {
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = ROOT.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes	
+				add_opinion_modifier = { target = ROOT modifier = small_increase }
 			}		
 			set_temp_variable = { yug_tempvar = -35 }
 			YUG_change_rof_var = yes
@@ -1057,26 +1013,14 @@ focus_tree = {
 				focus = YUG_assist_in_greek_reconstruction
 			}			
 			available = {
-				custom_trigger_tooltip = {
-					tooltip = Integration_YUG_PDG
-					check_variable = { ALB.influence_array^0 = ROOT }
-					check_variable = { ALB.influence_array_calc^0 > 0.49 }
-				}				
-			}						
-			completion_reward = {
-				hidden_effect = {
-					news_event = YUG_INTEGRATION.1
-				}
-				annex_country = {
-				    target = PDG
-				    transfer_troops = yes
-				}			
 				PDG = {
-					every_core_state = {
-						add_core_of = YUG
-					}
+					exists = yes
+					NOT = { has_war_with = ROOT }
 				}
-				set_cosmetic_tag = YUG_GRE_UNION			
+			}
+			completion_reward = {
+				custom_effect_tooltip = YUG_union_proposal_PDG_tt
+				PDG = { country_event = { id = YUG_INTEGRATION.10 } }
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = 5
@@ -1120,8 +1064,7 @@ focus_tree = {
 				has_completed_focus = YUG_suspend_any_aid_to_dse
 			}				
 			completion_reward = {
-				set_temp_variable = { percent_change = 10 }
-				change_domestic_influence_percentage = yes
+				add_stability = 0.02
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = -5
@@ -1147,7 +1090,7 @@ focus_tree = {
 					limit = { is_puppet_of = SOV }
 					
 		        	set_variable = {
-						ROOT.trade_embargo_check^YUG = 0
+						trade_embargo_check^YUG = 0
 					}	
 				}
 				YUG = {
@@ -1331,7 +1274,7 @@ focus_tree = {
 			bypass = {
 				OR = {
 					NOT = {
-						country_exists = BUL
+						country_exists = ALB
 					}
 					ALB = {
 						is_puppet_of = YUG
@@ -1362,45 +1305,21 @@ focus_tree = {
 				focus = YUG_unite_the_albanians_under_one_banner
 			}			
 			available = {
-				custom_trigger_tooltip = {
-					tooltip = Integration_YUG_BUL
-					check_variable = { BUL.influence_array^0 = ROOT }
-					check_variable = { BUL.influence_array_calc^0 > 0.74 }
+				OR = {
+					BUL = { exists = yes NOT = { has_war_with = ROOT } }
+					ALB = { exists = yes NOT = { has_war_with = ROOT } }
 				}
-				custom_trigger_tooltip = {
-					tooltip = Integration_YUG_ALB
-					check_variable = { ALB.influence_array^0 = ROOT }
-					check_variable = { ALB.influence_array_calc^0 > 0.74 }
-				}
-			}					
-			completion_reward = {
-				hidden_effect = {
-					news_event = yug.20
-				}
-				annex_country = {
-				    target = BUL
-				    transfer_troops = yes
-				}			
-				BUL = {
-					every_core_state = {
-						add_core_of = YUG
-					}
-				}
-				annex_country = {
-				    target = ALB
-				    transfer_troops = yes
-				}			
-				ALB = {
-					every_core_state = {
-						add_core_of = YUG
-					}
-				}	
-			set_cosmetic_tag = YUG_Greater_Balkan
-			set_party_name = { 
-				ideology = trotskyism 
-				long_name = "Savez Komunista Balkana" 
-				name = "SKB" 
 			}
+			completion_reward = {
+				custom_effect_tooltip = YUG_union_proposal_BUL_ALB_tt
+				if = {
+					limit = { BUL = { exists = yes } }
+					BUL = { country_event = { id = YUG_INTEGRATION.10 } }
+				}
+				if = {
+					limit = { ALB = { exists = yes } }
+					ALB = { country_event = { id = YUG_INTEGRATION.10 } }
+				}
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = 3
@@ -1491,7 +1410,7 @@ focus_tree = {
 			           min = 0
 			           max = 100
 			        }
-			        add_to_variable = { yug_macedonian_opinion = -}
+			        add_to_variable = { yug_macedonian_opinion = 5}
 			        clamp_variable = { 
 			           var = yug_macedonian_opinion 
 			           min = 0
@@ -1503,12 +1422,6 @@ focus_tree = {
 			           min = 0
 			           max = 100
 			        }		        		        		        		        
-			        add_to_variable = { yug_macedonian_opinion = -}
-			        clamp_variable = { 
-			           var = yug_macedonian_opinion 
-			           min = 0
-			           max = 100
-			        }	
 			        add_to_variable = { yug_hungarian_opinion = 5}
 			        clamp_variable = { 
 			           var = yug_hungarian_opinion 
@@ -2577,7 +2490,7 @@ focus_tree = {
 			        set_temp_variable = { yug_temp_opinion = 5 }
 			        add_to_variable = { yug_serbian_opinion = 5}
 			        clamp_variable = { 
-			           var = yug_macedonian_opinion 
+			           var = yug_serbian_opinion
 			           min = 0
 			           max = 100
 			        }			        
@@ -3124,7 +3037,7 @@ focus_tree = {
 			        set_temp_variable = { yug_temp_opinion = 3 }
 			        add_to_variable = { yug_slovene_opinion = 3}
 			        clamp_variable = { 
-			           var = yugslovene_opinion 
+			           var = yug_slovene_opinion
 			           min = 0
 			           max = 100
 			        }
@@ -3309,10 +3222,7 @@ focus_tree = {
 							level = 1
 							instant_build = yes
 						}
-						add_resource = {
-							type = coal
-							amount = 10
-						}
+						add_building_construction = { type = renewable_powerplant level = 2 instant_build = yes }
 					}
 					163 = {
 						add_building_construction = {
@@ -3320,10 +3230,7 @@ focus_tree = {
 							level = 1
 							instant_build = yes
 						}
-						add_resource = {
-							type = coal
-							amount = 5
-						}
+						add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
 					}	
 					1496 = {
 						add_building_construction = {
@@ -3331,10 +3238,7 @@ focus_tree = {
 							level = 1
 							instant_build = yes
 						}
-						add_resource = {
-							type = coal
-							amount = 5
-						}
+						add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
 					}	
 				    hidden_effect = {
 				        set_temp_variable = { yug_temp_opinion = 3 }
@@ -4263,12 +4167,6 @@ focus_tree = {
 				           min = 0
 				           max = 100
 				        }		        		        		        		        
-				        add_to_variable = { yug_macedonian_opinion = 5}
-				        clamp_variable = { 
-				           var = yug_macedonian_opinion 
-				           min = 0
-				           max = 100
-				        }	
 				        add_to_variable = { yug_hungarian_opinion = 5}
 				        clamp_variable = { 
 				           var = yug_hungarian_opinion 
@@ -4593,12 +4491,6 @@ focus_tree = {
 				           min = 0
 				           max = 100
 				        }		        		        		        		        
-				        subtract_from_variable = { yug_macedonian_opinion = 5}
-				        clamp_variable = { 
-				           var = yug_macedonian_opinion 
-				           min = 0
-				           max = 100
-				        }	
 				        subtract_from_variable = { yug_hungarian_opinion = 5}
 				        clamp_variable = { 
 				           var = yug_hungarian_opinion 
@@ -5153,12 +5045,6 @@ focus_tree = {
 			           min = 0
 			           max = 100
 			        }		        		        		        		        
-			        add_to_variable = { yug_macedonian_opinion = 3}
-			        clamp_variable = { 
-			           var = yug_macedonian_opinion 
-			           min = 0
-			           max = 100
-			        }
 			        add_to_variable = { yug_hungarian_opinion = 3}
 			        clamp_variable = { 
 			           var = yug_hungarian_opinion 
@@ -5188,8 +5074,8 @@ focus_tree = {
 					idea = political_crackdown
 					days = 720
 				}
-				set_variable = { THIS.idea_len_@token:american_loans = 720 }
-				set_variable = { THIS.idea_date_@token:american_loans = global.num_days }
+				set_variable = { THIS.idea_len_@token:political_crackdown = 720 }
+				set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
 			}
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = -2
@@ -5420,12 +5306,6 @@ focus_tree = {
 			           min = 0
 			           max = 100
 			        }		        		        		        		        
-			        subtract_from_variable = { yug_macedonian_opinion = 10}
-			        clamp_variable = { 
-			           var = yug_macedonian_opinion 
-			           min = 0
-			           max = 100
-			        }
 			        subtract_from_variable = { yug_hungarian_opinion = 10}
 			        clamp_variable = { 
 			           var = yug_hungarian_opinion 

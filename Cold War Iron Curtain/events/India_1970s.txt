@@ -388,7 +388,7 @@ country_event = {
     option = {
         name = KashmirIND70.27.a2
         add_timed_idea = {
-            idea = Kashmir_Calm # compliance decreases
+            idea = Small_Kashmiri_Protests # compliance decreases
             days = 1825
         }
     }
@@ -483,7 +483,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.52
                             on_lose = KashmirIND70.54
-                            on_cancel = Indochina_War.4
                         }
                                     
                         defender = {
@@ -491,7 +490,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.55
                             on_lose = KashmirIND70.53
-                            on_cancel = Indochina_War.4
                         }
                     }
                 }
@@ -509,7 +507,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.52
                             on_lose = KashmirIND70.54
-                            on_cancel = Indochina_War.4
                         }
                                     
                         defender = {
@@ -517,7 +514,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.55
                             on_lose = KashmirIND70.53
-                            on_cancel = Indochina_War.4
                         }
                     }
                 }
@@ -532,7 +528,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.52
                             on_lose = KashmirIND70.54
-                            on_cancel = Indochina_War.4
                         }
                                     
                         defender = {
@@ -540,7 +535,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.55
                             on_lose = KashmirIND70.53
-                            on_cancel = Indochina_War.4
                         }
                     }
                 }
@@ -557,7 +551,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.52
                             on_lose = KashmirIND70.54
-                            on_cancel = Indochina_War.4
                         }
                                     
                         defender = {
@@ -565,7 +558,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.55
                             on_lose = KashmirIND70.53
-                            on_cancel = Indochina_War.4
                         }
                     }
                 }
@@ -583,7 +575,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.52
                             on_lose = KashmirIND70.54
-                            on_cancel = Indochina_War.4
                         }
                                     
                         defender = {
@@ -591,7 +582,6 @@ news_event = {
                             num_provinces = 4
                             on_win = KashmirIND70.55
                             on_lose = KashmirIND70.53
-                            on_cancel = Indochina_War.4
                         }
                     }
                 }
@@ -764,12 +754,30 @@ country_event = {
 	picture = GFX_India_Emergency_1
 
 	is_triggered_only = yes	
+    trigger = { tag = RAJ }
+
     option = {
         name = India_Emergency.1.a2
-        complete_national_focus = IND_70s_Emergency_Declared
+        ai_chance = { factor = 1 }
+        if = {
+            limit = {
+                NOT = { has_country_flag = RAJ_70s_election_pending }
+                NOT = { has_country_flag = RAJ_70s_election_resolved }
+                NOT = { has_completed_focus = IND_70s_Gandhi_And_Congress_Win }
+                NOT = { has_completed_focus = IND_70s_Desai_And_Janata_Alliance_Triump }
+            }
+            complete_national_focus = IND_70s_Emergency_Declared
+        }
     }
     option = {
         name = India_Emergency.1.b2
+        ai_chance = {
+            factor = 1
+            modifier = {
+                factor = 0
+                is_historical_focus_on = yes
+            }
+        }
         country_event = {
             id = India_Elects_70s.1
             days = 5
@@ -1106,34 +1114,101 @@ add_namespace = India_Elects_70s
 
 country_event = {
 	id = India_Elects_70s.1
- immediate = { }
 	title = India_Elects_70s.1.t2
 	desc = India_Elects_70s.1.d
 	picture = GFX_INC_VICTORY_1
 
 	is_triggered_only = yes	
 
+    trigger = {
+        tag = RAJ
+        NOT = { has_country_flag = RAJ_70s_election_pending }
+        NOT = { has_country_flag = RAJ_70s_election_resolved }
+        NOT = { has_completed_focus = IND_70s_Gandhi_And_Congress_Win }
+        NOT = { has_completed_focus = IND_70s_Desai_And_Janata_Alliance_Triump }
+    }
+
+    immediate = { set_country_flag = RAJ_70s_election_pending }
+
     option = {
         name = India_Elects_70s.1.a2
-        complete_national_focus = IND_70s_Indian_General_Elections
-        complete_national_focus = IND_70s_Gandhi_And_Congress_Win
-        set_politics = {
-            ruling_party = Social_Democratic
-            elections_allowed = no
+        if = {
+            limit = {
+                NOT = { has_country_flag = RAJ_70s_election_resolved }
+                NOT = { has_completed_focus = IND_70s_Gandhi_And_Congress_Win }
+                NOT = { has_completed_focus = IND_70s_Desai_And_Janata_Alliance_Triump }
+            }
+            set_country_flag = RAJ_70s_election_resolved
+            clr_country_flag = RAJ_70s_election_pending
+            complete_national_focus = IND_70s_Indian_General_Elections
+            complete_national_focus = IND_70s_Gandhi_And_Congress_Win
+            set_politics = {
+                ruling_party = Social_Democratic
+                election_frequency = 36
+                elections_allowed = yes
+            }
+            if = {
+                limit = { has_dynamic_modifier = { modifier = India_Emergency } }
+                remove_dynamic_modifier = { modifier = India_Emergency }
+            }
+        }
+        ai_chance = {
+            factor = 1
+            modifier = {
+                has_game_rule = {
+                    rule = RAJ_1977_elections
+                    option = RAJ_JANATA_1977
+                }
+                factor = 0
+            }
         }
     }
     option = {
         name = India_Elects_70s.1.b2
-        complete_national_focus = IND_70s_Indian_General_Elections
-        complete_national_focus = IND_70s_Desai_And_Janata_Alliance_Triump
-		create_country_leader = {
-			name = "Morarji Desai"
-			picture = "Morarji_Desai.dds"
-			ideology = centrism
-		}
-        set_politics = {
-            ruling_party = centrist
-            elections_allowed = no
+        if = {
+            limit = {
+                NOT = { has_country_flag = RAJ_70s_election_resolved }
+                NOT = { has_completed_focus = IND_70s_Gandhi_And_Congress_Win }
+                NOT = { has_completed_focus = IND_70s_Desai_And_Janata_Alliance_Triump }
+            }
+            set_country_flag = RAJ_70s_election_resolved
+            clr_country_flag = RAJ_70s_election_pending
+            complete_national_focus = IND_70s_Indian_General_Elections
+            complete_national_focus = IND_70s_Desai_And_Janata_Alliance_Triump
+            create_country_leader = {
+                name = "Morarji Desai"
+                picture = "Morarji_Desai.dds"
+                ideology = centrism
+            }
+            set_politics = {
+                ruling_party = centrist
+                election_frequency = 36
+                elections_allowed = yes
+            }
+            if = {
+                limit = { has_dynamic_modifier = { modifier = India_Emergency } }
+                remove_dynamic_modifier = { modifier = India_Emergency }
+            }
+        }
+        ai_chance = {
+            factor = 1
+            modifier = {
+                is_historical_focus_on = yes
+                NOT = {
+                    has_game_rule = {
+                        rule = RAJ_1977_elections
+                        option = RAJ_JANATA_1977
+                    }
+                }
+                factor = 0
+            }
+            modifier = {
+                has_game_rule = {
+                    rule = RAJ_1977_elections
+                    option = RAJ_INDIAN_NATIONAL_CONGRESS_1977
+                }
+                factor = 0
+            }
         }
     }
 }

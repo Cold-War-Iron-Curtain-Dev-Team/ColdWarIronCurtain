@@ -1,0 +1,50 @@
+# Upkeep for the CWIC game rules (common/game_rules/00_game_rules.txt).
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_game_rule = { rule = CWIC_nuclear_weapons option = PLAYERS_ONLY }
+						has_game_rule = { rule = CWIC_nuclear_weapons option = DISABLED }
+					}
+				}
+				every_country = {
+					cwic_nuclear_rule_stockpile_update = yes
+				}
+			}
+		}
+	}
+
+	on_weekly = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_game_rule = { rule = CWIC_nuclear_weapons option = PLAYERS_ONLY }
+						has_game_rule = { rule = CWIC_nuclear_weapons option = DISABLED }
+					}
+				}
+				cwic_nuclear_rule_stockpile_update = yes
+			}
+		}
+	}
+
+	# Also on entering a war, so warheads built since the last weekly pass
+	# can't be dropped through the engine's nuke mission.
+	# ROOT and FROM are the two countries now at war.
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = {
+					OR = {
+						has_game_rule = { rule = CWIC_nuclear_weapons option = PLAYERS_ONLY }
+						has_game_rule = { rule = CWIC_nuclear_weapons option = DISABLED }
+					}
+				}
+				cwic_nuclear_rule_stockpile_update = yes
+				FROM = { cwic_nuclear_rule_stockpile_update = yes }
+			}
+		}
+	}
+}

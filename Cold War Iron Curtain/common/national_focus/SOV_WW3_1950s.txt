@@ -53,7 +53,7 @@ focus_tree = {
 				send_equipment = {
                     equipment = infantry_equipment
                     amount = 5000
-                    target = FROM
+                    target = ROOT
                 }
 			}
         }
@@ -323,21 +323,9 @@ focus_tree = {
 		id = SOVw_Launch_the_Korean_Offensive
 		dynamic = yes
 		icon = {
-			GFX_unknown = {
-				 country_exists = KOR
-			}
-			GFX_KPA_50s_the_fatherland_liberation_war = {
-				OR = {
-					has_global_flag = KOREA_CEASEFIRE_UN
-					NOT = {
-						OR = {
-							country_exists = KOR
-							country_exists = KPA
-						}
-					}
-				}
-			}
+			GFX_unknown = { country_exists = KOR }
 		}
+		icon = GFX_KPA_50s_the_fatherland_liberation_war
 		cost = 2.00
 		available = {
 			has_country_flag = DPRK_Letter_Join_War
@@ -620,7 +608,10 @@ focus_tree = {
 			AND = {
 				has_country_flag = BEL_Capped
 				has_country_flag = HOL_Capped
-				has_country_flag = LUX_Capped
+				OR = {
+					has_country_flag = LUX_Capped
+					LUX = { is_subject_of = SOV }
+				}
 			}
 		}
 		prerequisite = {
@@ -641,9 +632,15 @@ focus_tree = {
 					LUX = {
 						is_in_faction_with = SOV
 					}
+					FRA = {
+						is_in_faction_with = SOV
+					}
 				}
 				country_event = SOVw_Third_World_War.10
-				set_temp_variable = { exhaustion_change = -0.05 }
+				FRA = {
+					country_event = SOVw_Third_World_War.9
+				}
+				set_temp_variable = { exhaustion_change = -0.15 }
                 WW3_1950_war_exhaustion_change = yes
 			}
 			else_if = {
@@ -657,15 +654,9 @@ focus_tree = {
 					LUX = {
 						is_in_faction_with = SOV
 					}
-					FRA = {
-						is_in_faction_with = SOV
-					}
 				}
 				country_event = SOVw_Third_World_War.10
-				FRA = {
-					country_event = SOVw_Third_World_War.9
-				}
-				set_temp_variable = { exhaustion_change = -0.15 }
+				set_temp_variable = { exhaustion_change = -0.05 }
                 WW3_1950_war_exhaustion_change = yes
 			}
         }

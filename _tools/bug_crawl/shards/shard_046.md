@@ -1,0 +1,146 @@
+# shard_046
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/NewsEvents.txt` lines 1-8963
+- `events/Nicaragua.txt` lines 1-996
+- `events/Niger.txt` lines 1-254
+- `events/Nigeria 50s.txt` lines 1-468
+- `events/Nigeria 60s.txt` lines 1-2480
+- `events/Nigeria Skeleton Content.txt` lines 1-359
+- `events/North Vietnam.txt` lines 1-41
+- `events/NorthYemenCivilWar.txt` lines 1-678
+- `events/North_Korea.txt` lines 1-421
+- `events/North_Vietnam_Flavor.txt` lines 1-83
+- `events/Obote_Invasion.txt` lines 1-27
+- `events/Oman.txt` lines 1-18
+- `events/Operation_Gladio.txt` lines 1-30
+- `events/PAIGC_Events.txt` lines 1-357
+- `events/PAK_Fatima_Jinnah_Events.txt` lines 1-358
+- `events/PDG_Events.txt` lines 1-847
+- `events/POR_1950.txt` lines 1-872
+- `events/PRCNPC.txt` lines 1-92
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `news.1007` (news_event) defined `events/NewsEvents.txt:370` — is_triggered_only
+- [Events defined but never fired] `news.1008` (news_event) defined `events/NewsEvents.txt:398` — is_triggered_only
+- [Events defined but never fired] `news.1011` (news_event) defined `events/NewsEvents.txt:502` — is_triggered_only
+- [Events defined but never fired] `news.1018` (news_event) defined `events/NewsEvents.txt:617` — is_triggered_only
+- [Events defined but never fired] `news.1019` (news_event) defined `events/NewsEvents.txt:646` — is_triggered_only
+- [Events defined but never fired] `news.1020` (news_event) defined `events/NewsEvents.txt:675` — is_triggered_only
+- [Events defined but never fired] `news.1021` (news_event) defined `events/NewsEvents.txt:704` — is_triggered_only
+- [Events defined but never fired] `news.1022` (news_event) defined `events/NewsEvents.txt:733` — is_triggered_only
+- [Events defined but never fired] `news.1024` (news_event) defined `events/NewsEvents.txt:784` — is_triggered_only
+- [Events defined but never fired] `news.1026` (news_event) defined `events/NewsEvents.txt:839` — is_triggered_only
+- [Events defined but never fired] `news.1029` (news_event) defined `events/NewsEvents.txt:959` — is_triggered_only
+- [Events defined but never fired] `news.1030` (news_event) defined `events/NewsEvents.txt:979` — is_triggered_only
+- [Events defined but never fired] `news.1032` (news_event) defined `events/NewsEvents.txt:1061` — is_triggered_only
+- [Events defined but never fired] `news.1501` (news_event) defined `events/NewsEvents.txt:1082` — is_triggered_only
+- [Events defined but never fired] `news.1502` (news_event) defined `events/NewsEvents.txt:1117` — is_triggered_only
+- [Events defined but never fired] `news.1503` (news_event) defined `events/NewsEvents.txt:1146` — is_triggered_only
+- [Events defined but never fired] `news.1504` (news_event) defined `events/NewsEvents.txt:1181` — is_triggered_only
+- [Events defined but never fired] `news.1505` (news_event) defined `events/NewsEvents.txt:1216` — is_triggered_only
+- [Events defined but never fired] `news.1506` (news_event) defined `events/NewsEvents.txt:1251` — is_triggered_only
+- [Events defined but never fired] `news.1507` (news_event) defined `events/NewsEvents.txt:1286` — is_triggered_only
+- [Events defined but never fired] `news.1508` (news_event) defined `events/NewsEvents.txt:1321` — is_triggered_only
+- [Events defined but never fired] `news.1509` (news_event) defined `events/NewsEvents.txt:1350` — is_triggered_only
+- [Events defined but never fired] `news.1510` (news_event) defined `events/NewsEvents.txt:1364` — is_triggered_only
+- [Events defined but never fired] `news.1600` (news_event) defined `events/NewsEvents.txt:1530` — is_triggered_only
+- [Events defined but never fired] `news.1602` (news_event) defined `events/NewsEvents.txt:1558` — is_triggered_only
+- [Events defined but never fired] `news.1645` (news_event) defined `events/NewsEvents.txt:2198` — is_triggered_only
+- [Events defined but never fired] `news.1646` (news_event) defined `events/NewsEvents.txt:2213` — is_triggered_only
+- [Events defined but never fired] `news.1648` (news_event) defined `events/NewsEvents.txt:2229` — is_triggered_only
+- [Events defined but never fired] `news.1730` (news_event) defined `events/NewsEvents.txt:3405` — is_triggered_only
+- [Events defined but never fired] `news.1743` (news_event) defined `events/NewsEvents.txt:3587` — is_triggered_only
+- [Events defined but never fired] `news.1744` (news_event) defined `events/NewsEvents.txt:3601` — is_triggered_only
+- [Events defined but never fired] `news.1842` (news_event) defined `events/NewsEvents.txt:4973` — is_triggered_only
+- [Events defined but never fired] `news.1856` (news_event) defined `events/NewsEvents.txt:5169` — is_triggered_only
+- [Events defined but never fired] `news.1857` (news_event) defined `events/NewsEvents.txt:5183` — is_triggered_only
+- [Events defined but never fired] `news.2086` (news_event) defined `events/NewsEvents.txt:8389` — is_triggered_only
+- [Events defined but never fired] `news.2087` (news_event) defined `events/NewsEvents.txt:8403` — is_triggered_only
+- [Events defined but never fired] `news.2088` (news_event) defined `events/NewsEvents.txt:8417` — is_triggered_only
+- [Events defined but never fired] `news.2089` (news_event) defined `events/NewsEvents.txt:8431` — is_triggered_only
+- [Events defined but never fired] `news.2090` (news_event) defined `events/NewsEvents.txt:8445` — is_triggered_only
+- [Events defined but never fired] `news.2091` (news_event) defined `events/NewsEvents.txt:8459` — is_triggered_only
+- [Events defined but never fired] `news.2092` (news_event) defined `events/NewsEvents.txt:8473` — is_triggered_only
+- [Events defined but never fired] `news.2093` (news_event) defined `events/NewsEvents.txt:8487` — is_triggered_only
+- [Events defined but never fired] `news.2094` (news_event) defined `events/NewsEvents.txt:8501` — is_triggered_only
+- [Events defined but never fired] `news.2095` (news_event) defined `events/NewsEvents.txt:8515` — is_triggered_only
+- [Events defined but never fired] `news.2096` (news_event) defined `events/NewsEvents.txt:8529` — is_triggered_only
+- [Events defined but never fired] `news.2097` (news_event) defined `events/NewsEvents.txt:8543` — is_triggered_only
+- [Events defined but never fired] `news.2098` (news_event) defined `events/NewsEvents.txt:8557` — is_triggered_only
+- [Events defined but never fired] `news.2099` (news_event) defined `events/NewsEvents.txt:8571` — is_triggered_only
+- [Events defined but never fired] `news.2100` (news_event) defined `events/NewsEvents.txt:8585` — is_triggered_only
+- [Events defined but never fired] `news.2101` (news_event) defined `events/NewsEvents.txt:8599` — is_triggered_only
+- [Events defined but never fired] `news.289` (news_event) defined `events/NewsEvents.txt:64` — is_triggered_only
+- [country flags set but never checked] `Chile_Earthquake` set at `events/NewsEvents.txt:1372`
+- [country flags set but never checked] `berlin_airlift_over` set at `events/NewsEvents.txt:120`
+- [global flags set but never checked] `kruschev_leader` set at `events/NewsEvents.txt:995`
+- [country flags set but never checked] `somoza_prison` set at `events/Nicaragua.txt:17`
+- [global flags set but never checked] `pbsucces_ufc_no` set at `events/Nicaragua.txt:500`
+- [global flags set but never checked] `pbsucces_ufc_yes` set at `events/Nicaragua.txt:495`
+- [Events fired but undefined] `nga60.38.d` fired at `events/Nigeria 60s.txt:1506`
+- [Events defined but never fired] `nga60.20` (news_event) defined `events/Nigeria 60s.txt:753` — is_triggered_only
+- [Events defined but never fired] `nga60.3` (country_event) defined `events/Nigeria 60s.txt:72` — is_triggered_only
+- [Events defined but never fired] `nga60.38` (news_event) defined `events/Nigeria 60s.txt:1509` — is_triggered_only
+- [country flags set but never checked] `DLT_rebellion` set at `events/Nigeria 60s.txt:1361` (cleared too)
+- [country flags set but never checked] `nigera_is_blockading_biafra` set at `events/Nigeria 60s.txt:1499`
+- [Events defined but never fired] `nva.1` (country_event) defined `events/North Vietnam.txt:11` — is_triggered_only
+- [Events defined but never fired] `MUK_Insurgency_Options.1` (country_event) defined `events/NorthYemenCivilWar.txt:40` — is_triggered_only
+- [Events defined but never fired] `MUK_Insurgency_Options.2` (country_event) defined `events/NorthYemenCivilWar.txt:56` — is_triggered_only
+- [Events defined but never fired] `MUK_Insurgency_Options.3` (country_event) defined `events/NorthYemenCivilWar.txt:7` — is_triggered_only
+- [Events defined but never fired] `MUK_Insurgency_Options.4` (country_event) defined `events/NorthYemenCivilWar.txt:25` — is_triggered_only
+- [Events defined but never fired] `MUK_Insurgency_Options.5` (country_event) defined `events/NorthYemenCivilWar.txt:71` — is_triggered_only
+- [Events defined but never fired] `MUK_Insurgency_Options.6` (country_event) defined `events/NorthYemenCivilWar.txt:87` — is_triggered_only
+- [Events defined but never fired] `UAR_Insurgency_Options.1` (country_event) defined `events/NorthYemenCivilWar.txt:135` — is_triggered_only
+- [Events defined but never fired] `UAR_Insurgency_Options.2` (country_event) defined `events/NorthYemenCivilWar.txt:151` — is_triggered_only
+- [Events defined but never fired] `UAR_Insurgency_Options.3` (country_event) defined `events/NorthYemenCivilWar.txt:102` — is_triggered_only
+- [Events defined but never fired] `UAR_Insurgency_Options.4` (country_event) defined `events/NorthYemenCivilWar.txt:120` — is_triggered_only
+- [Events defined but never fired] `UAR_Insurgency_Options.5` (country_event) defined `events/NorthYemenCivilWar.txt:166` — is_triggered_only
+- [Events defined but never fired] `UAR_Insurgency_Options.6` (country_event) defined `events/NorthYemenCivilWar.txt:182` — is_triggered_only
+- [Events defined but never fired] `YEM_Insurgency_Options.1` (country_event) defined `events/NorthYemenCivilWar.txt:231` — is_triggered_only
+- [Events defined but never fired] `YEM_Insurgency_Options.2` (country_event) defined `events/NorthYemenCivilWar.txt:247` — is_triggered_only
+- [Events defined but never fired] `YEM_Insurgency_Options.3` (country_event) defined `events/NorthYemenCivilWar.txt:198` — is_triggered_only
+- [Events defined but never fired] `YEM_Insurgency_Options.4` (country_event) defined `events/NorthYemenCivilWar.txt:216` — is_triggered_only
+- [Events defined but never fired] `YEM_Insurgency_Options.5` (country_event) defined `events/NorthYemenCivilWar.txt:262` — is_triggered_only
+- [Events defined but never fired] `YEM_Insurgency_Options.6` (country_event) defined `events/NorthYemenCivilWar.txt:278` — is_triggered_only
+- [Events defined but never fired] `August_Faction.3` (news_event) defined `events/North_Korea.txt:141` — is_triggered_only
+- [Events defined but never fired] `KPA_POL.1` (country_event) defined `events/North_Korea.txt:209` — is_triggered_only
+- [Events defined but never fired] `KPA_POL.2` (country_event) defined `events/North_Korea.txt:224` — is_triggered_only
+- [Events defined but never fired] `KPA_POL.5` (news_event) defined `events/North_Korea.txt:167` — is_triggered_only
+- [Events defined but never fired] `KPA_Purge.5` (news_event) defined `events/North_Korea.txt:76` — is_triggered_only
+- [Events defined but never fired] `KPA_Purge.6` (country_event) defined `events/North_Korea.txt:254` — is_triggered_only
+- [Events defined but never fired] `PWK.1` (news_event) defined `events/North_Korea.txt:10` — is_triggered_only
+- [Events defined but never fired] `famine_1994.1` (country_event) defined `events/North_Korea.txt:404` — is_triggered_only
+- [Events defined but never fired] `CPSU_VIN.1` (country_event) defined `events/North_Vietnam_Flavor.txt:8` — is_triggered_only
+- [Events defined but never fired] `Le_Duan.1` (country_event) defined `events/North_Vietnam_Flavor.txt:46` — is_triggered_only
+- [Events defined but never fired] `VIN_Bao_Dai.1` (country_event) defined `events/North_Vietnam_Flavor.txt:58` — is_triggered_only
+- [Events defined but never fired] `VIN_Geneva.1` (country_event) defined `events/North_Vietnam_Flavor.txt:20` — is_triggered_only
+- [Events defined but never fired] `Vietnam_America.1` (news_event) defined `events/North_Vietnam_Flavor.txt:70` — is_triggered_only
+- [Events defined but never fired] `obote_invade.1` (country_event) defined `events/Obote_Invasion.txt:4` — is_triggered_only
+- [Events defined but never fired] `obote_invade.2` (country_event) defined `events/Obote_Invasion.txt:16` — is_triggered_only
+- [Events defined but never fired] `Italy_Gladio_Coup.1` (news_event) defined `events/Operation_Gladio.txt:3` — is_triggered_only
+- [Events defined but never fired] `Italy_Gladio_Coup.2` (news_event) defined `events/Operation_Gladio.txt:17` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.100` (country_event) defined `events/PAIGC_Events.txt:4` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.101` (country_event) defined `events/PAIGC_Events.txt:17` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.102` (country_event) defined `events/PAIGC_Events.txt:29` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.103` (country_event) defined `events/PAIGC_Events.txt:42` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.400` (country_event) defined `events/PAIGC_Events.txt:178` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.401` (country_event) defined `events/PAIGC_Events.txt:191` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.402` (country_event) defined `events/PAIGC_Events.txt:204` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.500` (country_event) defined `events/PAIGC_Events.txt:242` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.501` (country_event) defined `events/PAIGC_Events.txt:255` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.600` (country_event) defined `events/PAIGC_Events.txt:276` — is_triggered_only
+- [Events defined but never fired] `gbn_colonial_war.601` (country_event) defined `events/PAIGC_Events.txt:289` — is_triggered_only
+- [Events defined but never fired] `PDG.14` (news_event) defined `events/PDG_Events.txt:198` — is_triggered_only
+- [Events defined but never fired] `PDG.17` (news_event) defined `events/PDG_Events.txt:243` — is_triggered_only
+- [Events defined but never fired] `PDG.19` (news_event) defined `events/PDG_Events.txt:273` — is_triggered_only
+- [Events defined but never fired] `PDG.21` (news_event) defined `events/PDG_Events.txt:303` — is_triggered_only
+- [Events defined but never fired] `PDG.24` (news_event) defined `events/PDG_Events.txt:348` — is_triggered_only
+- [Events defined but never fired] `PDG.25` (news_event) defined `events/PDG_Events.txt:363` — is_triggered_only
+- [Events defined but never fired] `PDG.29` (country_event) defined `events/PDG_Events.txt:422` — is_triggered_only
+- [Events defined but never fired] `PDG.34` (country_event) defined `events/PDG_Events.txt:509` — is_triggered_only
+- [Events defined but never fired] `PDG.7` (news_event) defined `events/PDG_Events.txt:93` — is_triggered_only
+- [Events defined but never fired] `PDG.8` (news_event) defined `events/PDG_Events.txt:108` — is_triggered_only
+- [Events defined but never fired] `PRCNPC.1` (country_event) defined `events/PRCNPC.txt:3` — is_triggered_only
