@@ -8,13 +8,13 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 225. Source entries: 534. Prose notes: 60. Marked as invention: 2.
+Events with a sources comment: 241. Source entries: 605. Prose notes: 60. Marked as invention: 2.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 91.
+Events with a sources comment: 107.
 
 - Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
   - cited by: cwic_museum.58
@@ -78,6 +78,10 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.104
 - As for cwic_museum.7.d: Brin and Page, WWW7 / Computer Networks and ISDN Systems 30 (April 1998, Stanford copy: BackRub predecessor, googol name, at least 24 million indexed pages, PageRank link-based ranking); Google Form S-1 (29 April 2004: incorporated in California in September 1998, Stanford PageRank origins); About Google "Our story" (August 1998 100,000 dollar check from Sun co-founder Andy Bechtolsheim, Menlo Park garage); Encyclopaedia Britannica "Google" (4 September 1998 incorporation date)
   - cited by: cwic_museum.107
+- As for cwic_museum.86.d: Nintendo hardware page (64-bit CPU, 3D Stick); GAME Watch, 23 June 2024 (date, 25,000 yen, the three launch titles and their publishers, successor to the Super Famicom); Famitsu.com N64 release schedule (Sunday, 23 June 1996); Famitsu.com, 23 June 2026 (ROM cartridges)
+  - cited by: cwic_museum.186
+- Asami Rina, "'NINTENDO 64' hatsubai 30-shunen ...", GAME Watch (Impress), 23 June 2026. https://game.watch.impress.co.jp/docs/kikaku/2117929.html . Supports (cross-check): released 23 June 1996; Super Mario 64 and Pilotwings 64 as launch titles; the controller's three grips (left, centre and right) and the 3D Stick on the centre grip
+  - cited by: cwic_museum.86
 - Associated Press, "Former Beatle George Harrison hospitalized after stabbing / Paul McCartney shocked by the attack", London, 30 December 1999, as printed in the Deseret News. https://www.deseret.com/1999/12/30/19483080/former-beatle-george-harrison-hospitalized-after-stabbing-br-paul-mccartney-shocked-by-the-attack
   - cited by: cwic_museum.24
 - Associated Press, London, 30 December 1999, as printed in the Deseret News. https://www.deseret.com/1999/12/30/19483080/former-beatle-george-harrison-hospitalized-after-stabbing-br-paul-mccartney-shocked-by-the-attack
@@ -162,6 +166,10 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.15
 - Cynthia Morgan, "What's really behind the Windows 95 curtain?", GCN (Government Computer News), 28 August 1995 (contemporary trade press; copy at Route Fifty). https://www.route-fifty.com/digital-government/1995/08/whats-really-behind-the-windows-95-curtain/307795/
   - cited by: cwic_museum.52
+- Daily Lobo (University of New Mexico student newspaper), article on Atari's video game graveyard (title as given in the URL), January 2007. https://www.dailylobo.com/article/2007/01/ataris_video_game_graveyard_discovered_in_southern_new_mexico_city . SECONDARY (student newspaper, 2007), opened; cross-check only
+  - cited by: cwic_museum.8
+- Dan Alaimo, "Rental supply hurdle comes with Nintendo 64-bit game", Supermarket News, 3 June 1996. https://www.supermarketnews.com/grocery-operations/rental-supply-hurdle-comes-with-nintendo-64-bit-game . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.186
 - Dan Alaimo, "Sony and Sega Surprises Light Up Games Market", Supermarket News, 29 May 1995 (contemporary). https://www.supermarketnews.com/grocery-operations/sony-and-sega-surprises-light-up-games-market
   - cited by: cwic_museum.32
 - David L. Craddock, "Pause Screen: Gold Standard - How Half-Life's Tech Evolved Shooters", Rocket Jump, serialized by Shacknews, 2017, page 19. https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=19
@@ -174,14 +182,22 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.46
 - Day of Defeat team, news posts on dayofdefeatmod.com, 14 and 15 January 2001 ("About DoD Beta 1.1": 'In the meantime, enjoy DoD Beta 1'; "DoD Reviewed!": reviews 'over the past few days'; "Linux Port Released!!!"), archived 13 February 2001. http://web.archive.org/web/20010213201649/http://dayofdefeatmod.com/
   - cited by: cwic_museum.46
+- Dengeki Online, "Gundam W 30th anniversary project begins ... [Shin Kido Senki Gundam W (Wing)]", 1 April 2025. https://dengekionline.com/article/202504/38563
+  - cited by: cwic_museum.85
 - Dengeki Online, "Silent Hill" 20th-anniversary column, 4 March 2019. https://dengekionline.com/elem/000/001/888/1888987/
   - cited by: cwic_museum.34
 - Dengeki Online, "'Silent Hill' kiri to tetsusabi no sekai wo kyokugen no seishin jotai de susunda meisaku horror title kara 20 nen", 4 March 2019. https://dengekionline.com/elem/000/001/888/1888987/
   - cited by: cwic_museum.35
+- Dengeki PlayStation, "Neptunia VS Sega Hard Girls" series part 3, "16-bit Mega Drive", Dengeki Online, 2 December 2015. https://dengekionline.com/elem/000/001/162/1162055/
+  - cited by: cwic_museum.82
 - Die Zeit no. 49, 30 November 1984, GHI translation. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
   - cited by: cwic_museum.166
 - DIME editorial team, "36 nen mae ni Dorakue III ga okoshita shakai gensho wo furikaeru", DIME, 14 November 2024 (secondary, retrospective). https://dime.jp/genre/1882287/
   - cited by: cwic_museum.30
+- "Dreamcast has landed", Intelligence (news) section, NEXT Generation, issue 50, February 1999, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/NextGeneration50Feb1999
+  - cited by: cwic_museum.87
+- "Dreamcast has landed", NEXT Generation, issue 50, February 1999, as scanned at the Internet Archive. https://archive.org/details/NextGeneration50Feb1999
+  - cited by: cwic_museum.187
 - Emily Yoshida, Grantland, 24 September 2013. https://www.grantland.com/story/_/id/9713372/looking-back-game-myst-20th-anniversary
   - cited by: cwic_museum.117
 - Emily Yoshida, "Looking back at the game Myst on its 20th anniversary", Grantland, 24 September 2013. https://www.grantland.com/story/_/id/9713372/looking-back-game-myst-20th-anniversary
@@ -202,6 +218,20 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.36
 - Famitsu.com game database, "Clock Tower [SFC]" (title page), Kadokawa Game Linkage, read 2026-12-01. https://www.famitsu.com/games/t/15473/
   - cited by: cwic_museum.80
+- Famitsu.com release schedule, Dreamcast, November 1998, read 2026-12-02. https://www.famitsu.com/schedule/dc/199811
+  - cited by: cwic_museum.87
+- Famitsu.com, release schedule for Nintendo 64, June 1996, read 2026-12-02. https://www.famitsu.com/schedule/n64 (month page famitsu.com/schedule/n64/199606)
+  - cited by: cwic_museum.86
+- Famitsu.com, release schedule for Super Famicom ("Hatsubai schedule: SFC"), read 2026-12-02. https://www.famitsu.com/schedule/sfc
+  - cited by: cwic_museum.83
+- Famitsu.com, release schedule for Super Famicom, read 2026-12-02. https://www.famitsu.com/schedule/sfc
+  - cited by: cwic_museum.183
+- Famitsu.com release schedule, Mega Drive, October 1988, read 2026-12-02. https://www.famitsu.com/schedule/md/198810
+  - cited by: cwic_museum.82
+- Famitsu.com release schedule, PlayStation, December 1994, read 2026-12-02. https://www.famitsu.com/schedule/ps/199412
+  - cited by: cwic_museum.88
+- Famitsu.com release schedule, Sega Saturn, November 1994, read 2026-12-02. https://www.famitsu.com/schedule/ss
+  - cited by: cwic_museum.84
 - Famitsu, "Kyo wa nan no hi" feature, February 2025. https://www.famitsu.com/article/202502/32633
   - cited by: cwic_museum.30
 - Famitsu, release schedule, Game Boy, April 1989. https://www.famitsu.com/schedule/gb/198904
@@ -224,14 +254,26 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.65
 - Fraunhofer IIS, "The mp3 History: Timeline", mp3-history.com. https://www.mp3-history.com/en/timeline.html
   - cited by: cwic_museum.65
+- Funatsu and Furukawa, PC Watch (Impress), 27 November 1998. https://pc.watch.impress.co.jp/docs/article/981127/dc.htm
+  - cited by: cwic_museum.187
+- Funatsu and Furukawa, "Year-end special: Dreamcast launch! Buying and dismantling", PC Watch (Impress), 27 November 1998. https://pc.watch.impress.co.jp/docs/article/981127/dc.htm . Supports (cross-check from inside the machine on launch day): Hitachi SH4 CPU and NEC "Power VR2 DC" graphics; a Rockwell modem chip; the launch date had been put back a week
+  - cited by: cwic_museum.87
 - Funatsu Minoru, "Project Scissors, with the genes of Clock Tower, reveals a little of itself", GAME Watch (Impress), 10 November 2014, photo caption. https://game.watch.impress.co.jp/docs/news/20141110_675225.html
   - cited by: cwic_museum.80
+- Funatsu, "Sega's Windows CE game machine Dreamcast, price 29,800 yen", PC Watch (Impress), 6 October 1998. https://pc.watch.impress.co.jp/docs/article/981006/sega.htm
+  - cited by: cwic_museum.87
+- Game Machine (Amusement Press), No. 385, 1 August 1990, p. 3 (as for cwic_museum.83.d). https://onitama.tv/gamemachine/pdf/19900801p.pdf . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.183
+- Game Machine, No. 385, 1 August 1990, p. 3. https://onitama.tv/gamemachine/pdf/19900801p.pdf
+  - cited by: cwic_museum.186
 - Game*Spark, "Game 19XX-20XX" 1988 retrospective, 30 April 2019 (secondary). https://www.gamespark.jp/article/2019/04/30/89321.html
   - cited by: cwic_museum.30
 - GAME Watch (Impress), 21 April 2024. https://game.watch.impress.co.jp/docs/kikaku/1585845.html
   - cited by: cwic_museum.163
 - Game Watch (Impress), 35th-anniversary feature on Dragon Quest III, 2023. https://game.watch.impress.co.jp/docs/kikaku/1477377.html
   - cited by: cwic_museum.30
+- GameFan, vol. 3 no. 1, January 1995, news column, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue01January1995
+  - cited by: cwic_museum.184
 - GameSpy, "Day of Defeat" preview, April 2003, archived 4 December 2003. http://web.archive.org/web/20031204165804/http://www.gamespy.com/previews/april03/dayofdefeat/
   - cited by: cwic_museum.48
 - GameSpy, "Day of Defeat" preview, April 2003 (URL path previews/april03), archived 4 December 2003. http://web.archive.org/web/20031204165804/http://www.gamespy.com/previews/april03/dayofdefeat/
@@ -284,6 +326,8 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.150
 - Gregg Williams, "The Apple Macintosh Computer", BYTE, vol. 9 no. 2, February 1984, p. 30 (contemporary trade press). https://archive.org/stream/byte-magazine-1984-02/1984_02_BYTE_09-02_Benchmarks_djvu.txt
   - cited by: cwic_museum.50
+- Gundam official site, "Shin Kido Senki Gundam W 30th anniversary project begins!", 1 April 2025. https://gundam-official.com/feature/gundam-w-30th/news/video-music/01_17044/
+  - cited by: cwic_museum.85
 - Hank Leukart, "Official" DOOM FAQ v6.666, 10 December 1994. https://stuff.mit.edu/afs/sipb.mit.edu/contrib/idgames/doc/dmfaq666.txt
   - cited by: cwic_museum.111
 - Hank Leukart, "Official" DOOM FAQ, v6.666, 10 December 1994, idgames docs mirror at MIT. https://stuff.mit.edu/afs/sipb.mit.edu/contrib/idgames/doc/dmfaq666.txt
@@ -328,8 +372,12 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.162
 - Inamoto Tetsuya, "Super Mario Bros. hatsubai 40 shunen", GAME Watch (Impress), 13 September 2025. https://game.watch.impress.co.jp/docs/kikaku/2046722.html
   - cited by: cwic_museum.62
+- Inamoto Tetsuya, "'Zelda no Densetsu' hatsubai 40-shunen ...", GAME Watch (Impress), 21 February 2026. https://game.watch.impress.co.jp/docs/kikaku/2086758.html
+  - cited by: cwic_museum.81
 - International Directory of Company Histories, entry "ATI Technologies Inc." (Gale), via Encyclopedia.com (undated online copy). https://www.encyclopedia.com/books/politics-and-business-magazines/ati-technologies-inc
   - cited by: cwic_museum.72
+- INTERNET Watch (Impress), "Sega's Dreamcast: Web and mail for 29,800 yen", 6 October 1998. https://internet.watch.impress.co.jp/www/article/981006/segadc.htm
+  - cited by: cwic_museum.87
 - InternetNews, "Appeals Court Overturns Microsoft Injunction", 23 June 1998. https://www.internetnews.com/it-management/appeals-court-overturns-microsoft-injunction/
   - cited by: cwic_museum.53, cwic_museum.153
 - InternetNews, "Complete Text Of DOJ/Microsoft Antitrust Suit", 18 May 1998. https://www.internetnews.com/it-management/complete-text-of-doj-microsoft-antitrust-suit/
@@ -348,6 +396,8 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.71
 - iXBT.com (Moscow hardware review site), preview article on the Matrox G200 (Russian), dated 26 May 1998, introduction and feature list. http://www.ixbt.com/video/matroxg200.html
   - cited by: cwic_museum.70
+- "Japan Now" column, GameFan, vol. 3 no. 2, February 1995, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue02February1995 . Supports (eyewitness): "After lunch on Nov. 22nd (the Saturn's release date), I headed into Akihabara, Tokyo's electronics district, only to find the entire first run of 100,000 Saturns was sold out!"
+  - cited by: cwic_museum.84, cwic_museum.188
 - Japanese Wikipedia, "Kurokku Tawa" (the 1995 game), read 2026-12-01. https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AD%E3%83%83%E3%82%AF%E3%82%BF%E3%83%AF%E3%83%BC . SECONDARY, used only as a cross-check: release date 14 September 1995; Human as developer and publisher; Kono as director; Jennifer directed indirectly through click points
   - cited by: cwic_museum.80
 - Jeff Koke, "Myst", Pyramid no. 8, 1 August 1994. http://www.sjgames.com/pyramid/sample.html?id=801
@@ -382,10 +432,14 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.61
 - John Romero, quoted in David L. Craddock, Rocket Jump: Quake and the Golden Age of First-Person Shooters, chapter serialized by Shacknews, 4 December 2017, page 6 (section "Ecstatic"). https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=6
   - cited by: cwic_museum.40
+- John S. Demott, reported by Michael Moritz and Adam Zagorin, "A New Pac-Man", TIME, issue of 16 July 1984. https://time.com/archive/6884324/a-new-pac-man/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.9
 - Jon Peddie, "ATI 3D Rage: One of the First 'Free-D' Chips", Electronic Design, 4 January 2021. https://www.electronicdesign.com/technologies/embedded/article/21149094/jon-peddie-research-ati-3d-rage-one-of-the-first-free-d-chips
   - cited by: cwic_museum.72
 - Jonathan Mays, "October Anime Premieres: Day One", Anime News Network, 2 October 2002 (contemporary). https://www.animenewsnetwork.com/news/2002-10-02/october-anime-premieres-day-one
   - cited by: cwic_museum.39
+- Kamishima Masaaki, "The Internet functions of the Dreamcast, with mail and chat", INTERNET Watch (Impress), 30 November 1998. https://internet.watch.impress.co.jp/www/article/981130/dricas.htm
+  - cited by: cwic_museum.87
 - Kawachi, "Clock Tower 30th anniversary ... [What day is it today?]", Famitsu.com, 14 September 2025 (re-edit of a post of 14 September 2024). https://www.famitsu.com/article/202509/51962
   - cited by: cwic_museum.80
 - Kazuya Tsurumaki, official works list, khara.co.jp. https://www.khara.co.jp/kazuyatsurumaki/works/
@@ -448,6 +502,8 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.53
 - Microsoft, "Transforms (Direct3D 9)", Microsoft Learn. https://learn.microsoft.com/windows/win32/direct3d9/transforms
   - cited by: cwic_museum.5
+- Natalie Crofts, "Atari games unearthed in dig may go to Smithsonian", KSL.com, 6 June 2014. https://www.ksl.com/article/news/utah/science-and-tech/atari-games-unearthed-in-dig-may-go-to-smithsonian/30199491 . SECONDARY (2014), opened; reports what the New York Times printed in 1983
+  - cited by: cwic_museum.8
 - Next Generation issue 12, December 1995, PlayStation section of "Which Game System is the Best!?" (trade press). https://archive.org/download/nextgen-issue-012/Next_Generation_Issue_012_December_1995_djvu.txt
   - cited by: cwic_museum.32
 - Next Generation, issue 12, December 1995, "Which Game System is the Best!?", 3DO section (trade press, two years after the event). OCR text: https://archive.org/download/nextgen-issue-012/Next_Generation_Issue_012_December_1995_djvu.txt (item https://archive.org/details/nextgen-issue-012)
@@ -456,22 +512,40 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.63, cwic_museum.162, cwic_museum.163
 - Nintendo Co., Ltd., Company History (English). https://www.nintendo.co.jp/corporate/en/history/index.html
   - cited by: cwic_museum.62
+- Nintendo Co., Ltd., "Disk System to wa?" (Famicom 40th anniversary site), read 2026-12-02. https://www.nintendo.com/jp/famicom/hardware/disksystem.html . PRIMARY (maker)
+  - cited by: cwic_museum.81
+- Nintendo Co., Ltd., "Famicom nempyo" (Famicom chronology, Famicom 40th anniversary site), read 2026-12-02. https://www.nintendo.com/jp/famicom/history/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.81
 - Nintendo Co., Ltd., Game Boy specification table. https://www.nintendo.co.jp/n02/dmg/hardware/gbtaihi/index.html
   - cited by: cwic_museum.163
 - Nintendo Co., Ltd., "Game Boy zen kishu shiyo taihi hyo" (specification table for all Game Boy models), nintendo.co.jp. https://www.nintendo.co.jp/n02/dmg/hardware/gbtaihi/index.html. Supports for DMG-01: monochrome in 4 shades, about 220 g without batteries, 4 AA manganese or alkaline cells, about 35 hours on alkaline (about 15 on manganese). The price shown there (8,000 yen) is a later price, not the launch price
   - cited by: cwic_museum.63
 - Nintendo Co., Ltd., Mario Portal, History, "Super Mario Bros." (Japanese). https://www.nintendo.com/jp/character/mario/history/smb/index.html
   - cited by: cwic_museum.62, cwic_museum.162
+- Nintendo Co., Ltd., "NINTENDO64 hardware" product page (old nintendo.co.jp catalogue), read 2026-12-02. https://www.nintendo.co.jp/n01/n64/hardware/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.86
+- Nintendo Co., Ltd., Super Famicom product pages (old catalogue), read 2026-12-02. https://www.nintendo.co.jp/n02/shvc/index.html
+  - cited by: cwic_museum.183
+- Nintendo Co., Ltd., Super Famicom product pages (old nintendo.co.jp catalogue), read 2026-12-02: hardware https://www.nintendo.co.jp/n02/shvc/index.html ; Super Mario World https://www.nintendo.co.jp/n02/shvc/mw/index.html ; F-ZERO https://www.nintendo.co.jp/n02/shvc/fz/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.83
 - Nintendo Co., Ltd., "Super Mario Bros." (Mario history page, Japanese). https://www.nintendo.co.jp/ngc/sms/history/sm1/index.html
   - cited by: cwic_museum.162
 - Nintendo Co., Ltd., "Super Mario Bros." (Mario history page, Japanese), nintendo.co.jp, undated. https://www.nintendo.co.jp/ngc/sms/history/sm1/index.html
   - cited by: cwic_museum.62
+- "Nintendo 'Famicom'-yo no kyoryoku na Disk System hatsubai: 21-nichi kara, shin-game, Disk Writer doji tenkai" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 276, 15 January 1986, p. 2. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19860115p.pdf (page read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.81
 - Nintendo, Iwata Asks: Nintendo 3DS, Vol. 1, part 2, "Shigeru Miyamoto Talks Virtual Boy", footnote 4, 2011. https://www.nintendo.com/en-gb/Iwata-Asks/Iwata-Asks-Nintendo-3DS/Vol-1-And-That-s-How-the-Nintendo-3DS-Was-Made/2-Shigeru-Miyamoto-Talks-Virtual-Boy/2-Shigeru-Miyamoto-Talks-Virtual-Boy-229419.html
   - cited by: cwic_museum.63
 - Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, "Original Super Mario Developers", part 1 (Iwata, Miyamoto, Tezuka, Nakago, Kondo), 2010. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0
   - cited by: cwic_museum.62
 - Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, parts 1 and 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0 and https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
   - cited by: cwic_museum.162
+- "Nintendo 'Super Famicom' 11-gatsu 21-nichi hatsubai ni kimaru: kakaku wa 25000-en, sofuto 3-bon doji hatsubai" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 385, 1 August 1990, p. 3. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19900801p.pdf (page read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.83
+- Nishi Mutsumi, "Game 19XX-20XX dai 22-kai: Super Famicom ga hatsubai ...", Game*Spark, 21 November 2020. https://www.gamespark.jp/article/2020/11/21/104048.html
+  - cited by: cwic_museum.83
+- Nishi Mutsumi, Game*Spark, 21 November 2020. https://www.gamespark.jp/article/2020/11/21/104048.html
+  - cited by: cwic_museum.183
 - Nishikawa Seiichi, "What was the scariest game on the Super Famicom? My answer is Clock Tower", ASCII.jp, 20 February 2026. https://ascii.jp/elem/000/004/374/4374594/
   - cited by: cwic_museum.80
 - NVIDIA, "Corporate Timeline". https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/
@@ -492,6 +566,12 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.73
 - PC Watch (Impress Corporation, Tokyo), news report on the Matrox G400 announcement (Japanese), reporter credit taira@impress.co.jp, dated 17 March 1999. https://pc.watch.impress.co.jp/docs/article/990317/matrox.htm
   - cited by: cwic_museum.71
+- PC Watch (Impress), "Sega announces Dreamcast, a new-generation game machine based on Windows CE", 21 May 1998. https://pc.watch.impress.co.jp/docs/article/980521/sega.htm
+  - cited by: cwic_museum.87
+- "PlayStation enters the home straight" (breaking news), NEXT Generation, issue 2, February 1995, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-002
+  - cited by: cwic_museum.88
+- "PlayStation" (hardware preview with tech specs), NEXT Generation, issue 1, January 1995, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-001
+  - cited by: cwic_museum.88
 - "Premiere" issue, AmigaWorld, vol. 1 no. 1, 1985. https://archive.org/stream/amiga-world-premiere-1985/Amiga_World_Vol_01_01_1985_Premiere_djvu.txt Supports (cross-check): Motorola 68000; "up to 4,096 colors"; four independently programmable hardware sound channels and two stereo jacks
   - cited by: cwic_museum.60
 - Production I.G, Feature Films works list (English). https://www.production-ig.com/contents/works/02_/index.html
@@ -516,6 +596,8 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.24, cwic_museum.124
 - Regis McKenna Public Relations for Apple Computer, "Apple Introduces Macintosh Advanced Personal Computer", press release, Cupertino, 24 January 1984 (Apple Computer Inc. Papers, M1007, Stanford University Libraries, "Making the Macintosh"). https://web.stanford.edu/dept/SUL/sites/mac/primary/docs/pr1.html
   - cited by: cwic_museum.50, cwic_museum.150
+- Rene Meyer, "In the shadow of the PlayStation: 30 years of the Sega Saturn", heise online (English), 22 November 2024. https://heise.de/-10108087 . Supports (cross-check): launched in Japan on 22 November 1994 with only five games, Virtua Fighter among them; two RISC chips from Hitachi
+  - cited by: cwic_museum.84
 - Ric Ford, "Special Report: The 840AV and 660AV: Giant steps", and Neil McManus, "MessagePad, AV Macs grab expo center stage", MacWEEK, issue of 2 August 1993 (text file dated 30 July 1993). https://discmaster.textfiles.com/view/21176/Eagles_Nest_Mac_Collection_Disc_7.TOAST/MacWEEK/MacWEEK930802/MacWEEK%20News%2008.02.93
   - cited by: cwic_museum.51
 - Richard Stallman, "Initial Announcement" of the GNU Project, 27 September 1983. https://www.gnu.org/gnu/initial-announcement.html
@@ -526,10 +608,16 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.21
 - RTE News, "Man charged with attempted murder of George Harrison", 31 December 1999. https://www.rte.ie/news/1999/1231/4923-harrison/
   - cited by: cwic_museum.24, cwic_museum.124
+- Sakifumi Denko, "Sega Saturn 30th anniversary! ...", GAME Watch (Impress), 22 November 2024. https://game.watch.impress.co.jp/docs/kikaku/1641452.html
+  - cited by: cwic_museum.84
 - Same interview, part 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
   - cited by: cwic_museum.62
 - Same series, Vol. 1. https://iwataasks.nintendo.com/interviews/wii/mario25th/0/0
   - cited by: cwic_museum.62
+- "Saturn at CSG show, launch date set", NEXT Generation, issue 1, January 1995 (went to press before the launch), as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-001
+  - cited by: cwic_museum.84
+- "Saturn: The real story behind the headlines" (hardware feature), NEXT Generation, issue 2, February 1995, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-002
+  - cited by: cwic_museum.84
 - Seattle Post-Intelligencer, "Microsoft To Launch Windows 95 Aug. 24", The Spokesman-Review, 19 May 1995. https://www.spokesman.com/stories/1995/may/19/microsoft-to-launch-windows-95-aug-24/
   - cited by: cwic_museum.52
 - Seattle Post-Intelligencer via The Spokesman-Review, 19 May 1995. https://www.spokesman.com/stories/1995/may/19/microsoft-to-launch-windows-95-aug-24/
@@ -554,12 +642,22 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.145
 - See cwic_museum.46.d for Beta 1 in January 2001
   - cited by: cwic_museum.48
+- See the sources of cwic_museum.84.d. In particular: GameFan, February 1995 ("Japan Now": Akihabara sold out after lunch on 22 November); GAME Watch, 22 November 2024 (44,800 yen; CD-ROM); NEXT Generation, February 1995 (500,000 before Christmas; twin Hitachi SH-2s; "on its way to the US and UK later this year"; "the Saturn conversion of Virtua Fighter"); NEXT Generation, January 1995 (Sony's launch moved to the end of November; "later in 1995"); Famitsu schedule (five launch games); Famitsu.com, 22 November 2020 (Virtua Fighter as a 3D fighting game)
+  - cited by: cwic_museum.184
+- See the sources of cwic_museum.87.d for price (INTERNET Watch, 6 October 1998), Microsoft and the hardware (PC Watch, 21 May 1998) and the modem
+  - cited by: cwic_museum.187
+- See the sources of cwic_museum.88.d: NEXT Generation, February 1995 (39,800 yen; 3 December; 4,000 outlets hoping to hold 100,000 machines by early December; one per buyer; Namco's Ridge Racer); NEXT Generation, January 1995 (32-bit R3000A processor; US launch "in the third quarter of 1995"); Sony's history page (CD-ROM; 32-bit CPU); Famitsu schedule (eight games on 3 December); GameFan, January 1995 (Sony's first game machine; Saturn "already sold out")
+  - cited by: cwic_museum.188
 - Sergey Brin and Lawrence Page, "The Anatomy of a Large-Scale Hypertextual Web Search Engine", Computer Networks and ISDN Systems, Vol. 30, Nos. 1-7, April 1998, pp. 107-117 (Seventh International World-Wide Web Conference, Brisbane), via Stanford University SNAP. https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf
   - cited by: cwic_museum.7
+- "Seta ga gyomuyo CG-ki ni 'Nintendo 64' wo riyo" (unsigned report), Game Machine (Amusement Press), No. 522, 15 July 1996, p. 1. https://onitama.tv/gamemachine/pdf/19960715p.pdf (page read as an image). CONTEMPORARY TRADE PRESS. Supports only the company form "Seta Corp." (kabushiki kaisha Seta) and its licence to use the Nintendo 64 hardware; it gives no launch figures
+  - cited by: cwic_museum.86
 - Sheldon Leemon, Creative Computing, November 1985, p. 92. https://www.atarimagazines.com/creative/v11n11/92_More_on_Amiga_software_.php
   - cited by: cwic_museum.160
 - Sheldon Leemon, "More on Amiga software", Creative Computing, vol. 11 no. 11, November 1985, p. 92. https://www.atarimagazines.com/creative/v11n11/92_More_on_Amiga_software_.php
   - cited by: cwic_museum.60
+- Shigihara Morihiro (text) and Tachibana Shino (drawings), "[Kyo wa nan no hi?] Manga de furikaeru game gyokai: Nintendo ga NINTENDO64 wo hatsubai (1996nen 6gatsu 23nichi)", GAME Watch (Impress), 23 June 2024. https://game.watch.impress.co.jp/docs/kikaku/1600196.html
+  - cited by: cwic_museum.86
 - Sierra On-Line, "Sierra On-Line Secures Rights for Half-Life", press release, Bellevue, Washington, 1997 (press release 0056), archived 14 February 1998. http://web.archive.org/web/19980214051042/http://sierra.com/info/press/0056.html
   - cited by: cwic_museum.41
 - Sierra Studios, Team Fortress Classic news page, entry "[ April 7, 1999 ] Download Team Fortress Classic", archived 8 May 1999. http://web.archive.org/web/19990508090854/http://www.sierrastudios.com/games/tfclassic/news.html
@@ -582,8 +680,12 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.32, cwic_museum.33
 - Sony Interactive Entertainment, Expanded Company Timeline (maker's own page). https://sonyinteractive.com/our-company/expanded-company-timeline/
   - cited by: cwic_museum.32, cwic_museum.33
+- Sony Interactive Entertainment, "PlayStation history: 1994, PS one" (Japanese), playstation.com, read 2026-12-02. https://www.playstation.com/ja-jp/playstation-history/1994-ps-one/
+  - cited by: cwic_museum.88
 - Sony Music Japan, "80s Lovers" playback page for February 1988 (secondary). https://www.sonymusic.co.jp/Music/International/Special/80slover/music/playback/index7.html
   - cited by: cwic_museum.30
+- "Special K's" import pages, GameFan, vol. 3 no. 1, January 1995, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue01January1995
+  - cited by: cwic_museum.88
 - Staff and wire reports, "Microsoft Launches Hard Sell Of Windows 95", The Spokesman-Review, 24 August 1995. https://www.spokesman.com/stories/1995/aug/24/microsoft-launches-hard-sell-of-windows-95/
   - cited by: cwic_museum.152
 - Staff and wire reports, "Microsoft Launches Hard Sell Of Windows 95: Worldwide Marketing Drive For New Software Shifts Into High Gear", The Spokesman-Review, 24 August 1995. https://www.spokesman.com/stories/1995/aug/24/microsoft-launches-hard-sell-of-windows-95/
@@ -594,12 +696,24 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.13
 - Stuart Burnside, "30 years of Wipeout: the futuristic racing game that caught rave music's slipstream", BFI, 29 September 2025 (secondary). https://www.bfi.org.uk/features/30-years-wipeout-futuristic-racing-game-that-caught-rave-musics-slipstream
   - cited by: cwic_museum.33
+- Sunrise, "Kido Butoden G Gundam" (Mobile Fighter G Gundam), works page, read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=64
+  - cited by: cwic_museum.85
+- Sunrise, "Mobile Suit Gundam" (1979), works page, read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=20
+  - cited by: cwic_museum.85
+- Sunrise, "Mobile Suit Gundam Wing", works page (international, English), read 2026-12-02. https://www.sunrise-inc.co.jp/international/work/detail.php?cid=88
+  - cited by: cwic_museum.85
+- Sunrise, "Shin Kido Senki Gundam W", works page (Japanese), read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=88
+  - cited by: cwic_museum.85
+- Susan Goldfarb, "SEC accuses two Atari execs of fraud", UPI, San Francisco, 27 September 1983. https://www.upi.com/Archives/1983/09/27/SEC-accuses-two-Atari-execs-of-fraud/8246433483200/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.8
 - Tanenbaum, "Some Notes on the 'Who wrote Linux' Kerfuffle". https://www.cs.vu.nl/~ast/brown/
   - cited by: cwic_museum.164
 - Text of the resignation letter, Mac History (mac-history.net), "'I am but 30 and want still to contribute and achieve.' - Steve Jobs' Resignation Letter (1985)". https://mac-history.net/?p=1382 . SECONDARY, cross-check only: the letter is dated September 17, 1985 and addressed "Dear Mike:" (A.C. Markkula, vice chairman); it confirms the wording of both quotations (it prints 'I am but 30 and want still...' without Time's comma; the text follows Time)
   - cited by: cwic_museum.54
 - The Andy Warhol Museum, press release, 24 April 2014. https://press.warhol.org/?p=3252
   - cited by: cwic_museum.60
+- The archaeological team of the 2014 dig (the article names itself as Andrew Reinhard, Richard Rothaus, Raiford Guins, Brett Weber and William Caraher), "Why We Dug Atari", The Atlantic, August 2014; saved copy at Zenodo, https://zenodo.org/record/571518/files/Why%20We%20Dug%20Atari%20-%20The%20Atlantic.pdf (original URL printed on it: https://www.theatlantic.com/technology/archive/2014/08/why-we-dug-atari/375702/). SECONDARY (2014), opened
+  - cited by: cwic_museum.8
 - The same release as reprinted by MacTech, "[MD1] Apple Acquires NeXT Software", 21 December 1996. https://www.mactech.com/1996/12/21/md1-apple-acquires-next-software/
   - cited by: cwic_museum.56
 - Thomas von Randow, "Ein Schlag gegen das System", Die Zeit no. 49, 30 November 1984, English translation in German History Intersections (German Historical Institute Washington), document 22. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
@@ -630,12 +744,32 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.164
 - University of Wisconsin-Madison Office of Strategic Communication, Clipsheet item, 8 December 2023 (reproducing a press article on DOOM's 30th anniversary; original outlet not named on the page). https://clipsheet.strategiccommunication.wisc.edu/?p=234631
   - cited by: cwic_museum.11
+- UPI, "Atari Inc., the video game giant, will lay off...", Sunnyvale, California, 23 February 1983. https://www.upi.com/Archives/1983/02/23/Atari-Inc-the-video-game-giant-will-lay-off/9993414824400/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.8
+- UPI, "New ownership for Atari -- but more layoffs likely", Sunnyvale, California, 3 July 1984. https://www.upi.com/Archives/1984/07/03/New-ownership-for-Atari-but-more-layoffs-likely/9578457675200/ (CONTEMPORARY, opened). Cross-check: the deal was announced on Monday ('Atari's arcade game division was not part of the deal, the companies said when they announced the deal Monday.'); '$240 million in notes'; Tramiel 'resigned as president and chief executive officer of Commodore in January'
+  - cited by: cwic_museum.9, cwic_museum.109
+- UPI, "Warner sells Atari operations", New York, 2 July 1984. https://www.upi.com/Archives/1984/07/02/Warner-sells-Atari-operations/2550457588800/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.9, cwic_museum.109
+- Urawa Kyosuke, "Mega Drive" anniversary article (kikaku the tower), Denfaminico Gamer, 29 October 2025. https://news.denfaminicogamer.jp/kikakuthetower/251029a
+  - cited by: cwic_museum.82
 - Urbanomic, "Fanged Noumena: Collected Writings 1987-2007" book page. https://www.urbanomic.com/book/fanged-noumena/
   - cited by: cwic_museum.21
 - UW-Madison Office of Strategic Communication, Clipsheet, 8 December 2023. https://clipsheet.strategiccommunication.wisc.edu/?p=234631
   - cited by: cwic_museum.111
+- Uwaman, "1986nen 2gatsu 21nichi Family Computer Disk System ga hatsubai [Kyo wa nan no hi?]", Famitsu.com, 21 February 2020. https://www.famitsu.com/news/202002/21193097.html . Supports (cross-check): 21 February 1986; disk card capacity about three times a cartridge; Zelda the main launch title; Murasame-jo originally planned for the launch, postponed twice and released in April
+  - cited by: cwic_museum.81
+- Uwaman, "Nintendo 64 hatsubai 30-shunen ... [Kyo wa nan no hi?]", Famitsu.com, 23 June 2026 (re-edit of 23 June 2025). https://www.famitsu.com/article/202606/78829 . Supports (cross-check): 23 June 1996; 64-bit CPU; three-pronged grip; 3D Stick; games on ROM cartridges
+  - cited by: cwic_museum.86
 - Uwaman, "Shodai Game Boy 35 shunen", Famitsu, 21 April 2024. https://www.famitsu.com/article/202404/2467
   - cited by: cwic_museum.63
+- Uwaman, "Super Famicom ga hatsubai 30-shunen ... [Kyo wa nan no hi?]", Famitsu.com, 21 November 2020. https://www.famitsu.com/news/202011/21209897.html . Supports (cross-check): 21 November 1990; launch titles only Super Mario World and F-ZERO; X, Y, L and R buttons added to the controller; enlargement, reduction and rotation functions
+  - cited by: cwic_museum.83
+- Uwaman, "The day the Mega Drive was released ... [What day is it today?]", Famitsu.com, 29 October 2024 (re-edit of a 2023 post). https://www.famitsu.com/article/202410/22208
+  - cited by: cwic_museum.82
+- Uwaman, "The day the PlayStation was released ... [What day is it today?]", Famitsu.com, 3 December 2021. https://www.famitsu.com/news/202112/03242787.html
+  - cited by: cwic_museum.88
+- Uwaman, "The day the Sega Saturn was released ... [What day is it today?]", Famitsu.com, 22 November 2020 (also the re-edit of 22 November 2026, https://www.famitsu.com/article/202611/94238). https://www.famitsu.com/news/202011/22209906.html
+  - cited by: cwic_museum.84
 - Valve, "about Valve" page, valvesoftware.com, archived 9 September 1999. http://web.archive.org/web/19990909203533/http://valvesoftware.com:80/about.htm
   - cited by: cwic_museum.41
 - Valve and Sierra Studios, "Valve and Sierra Studios announce immediate availability of Half-Life update - Team Fortress Classic to be released for Half-Life at the end of January", press release, Kirkland, WA, 15 January 1999, archived 9 November 1999. http://web.archive.org/web/19991109052554/http://sierrastudios.com/games/half-life/pressroom/hl-update.html
@@ -656,6 +790,10 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.66
 - Wau Holland Stiftung, Btx-Hack documents. https://www.wauland.de/de/btx-hack-30-jahrestag/
   - cited by: cwic_museum.166
+- Weekly ASCII editorial staff, "What day is it today? Mega Drive released (1988)", Weekly ASCII, 29 October 2013. https://weekly.ascii.jp/elem/000/002/618/2618995/
+  - cited by: cwic_museum.82
+- Wikipedia, "Atari video game burial" (read 2 December 2026). https://en.wikipedia.org/wiki/Atari_video_game_burial . SECONDARY, used only as a pointer to the 1983 reports. The onlookers detail it gives (E.T. and Pac-Man cartridges, from a Tribune Wires report of 27 September 1983 that could not be opened) was cut from the text
+  - cited by: cwic_museum.8
 - Wikipedia, "Baldur's Gate (video game)" and "BioWare". https://en.wikipedia.org/wiki/Baldur%27s_Gate_(video_game), https://en.wikipedia.org/wiki/BioWare. Secondary and unconfirmed for: release date 21 December 1998 (citing Interplay's press release '#1 MOST HIGHLY ANTICIPATED NEW GAME, BALDUR'S GATE, SHIPS!' of 21 December 1998 and RPG Vault 'Baldur's Gate Ships', 21 December 1998, neither of which I could open); BioWare based in Edmonton; founders as recent University of Alberta medical graduates (citing IGN 2010, which my tool cannot fetch); incorporation 1 February 1995; Gorion as a mage; pause at any time
   - cited by: cwic_museum.14
 - Wikipedia, "Baldur's Gate (video game)" and "BioWare". Secondary and unconfirmed for: the 21 December 1998 ship date (Interplay press release and RPG Vault of that day, not opened); Edmonton base; founders as University of Alberta medical graduates; 1995 incorporation
@@ -702,6 +840,10 @@ Events with a sources comment: 91.
   - cited by: cwic_museum.10
 - WWE, "WrestleMania IV event venue: Trump Plaza", wwe.com. https://www.wwe.com/shows/wrestlemania/4/venue
   - cited by: cwic_museum.10
+- "Yajiuma PC Watch", PC Watch (Impress), item of 22 September 1998. https://pc.watch.impress.co.jp/docs/article/yajiuma/9809_10.htm
+  - cited by: cwic_museum.87
+- "Zapped", TIME, issue of 13 June 1983. https://time.com/archive/6697703/zapped/ (CONTEMPORARY, opened; content.time.com redirects here)
+  - cited by: cwic_museum.8
 
 ## MKUltra
 

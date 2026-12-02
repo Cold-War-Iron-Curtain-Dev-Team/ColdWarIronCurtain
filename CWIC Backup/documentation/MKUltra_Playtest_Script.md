@@ -223,6 +223,16 @@ host and let the day come (see below).
 | United States | `event cwic_museum.54` then `.154` | Steve Jobs leaves Apple (1985): the Macintosh Quadra AV crash chime plays once, about a second and a quarter (added 1 December 2026) |
 | United States | `event cwic_museum.55`, `.57`, `.59` | System 7, Mac OS 8 and Mac OS 9 (added 1 December 2026) |
 | United States | `event cwic_museum.56` then `.156`, then `.58` | Apple buys NeXT and Jobs comes back (1996), then becomes interim chief executive (1997) (added 1 December 2026) |
+| United States | `event cwic_museum.8`, then `event cwic_museum.9` and `.109` | Atari's dumped stock (1983) gives the one-year spirit "The Home Video Game Slump"; Warner's sale of Atari (1984) removes it if it is still running (added 2 December 2026) |
+| Japan (`tag JAP`) | `event cwic_museum.81`, `.82`, `.83`, `.84`, `.86`, `.87`, `.88` | Famicom Disk System, Mega Drive, Super Famicom, Saturn, Nintendo 64, Dreamcast, PlayStation; each builds an office park in Keihanshin (Nintendo) or the Tokyo Metropolitan Area (Sega, Sony). Reports `.183`, `.184`, `.186`, `.187`, `.188` (added 2 December 2026) |
+| Japan | `event cwic_museum.85` | Gundam Wing on TV Asahi: the one-year spirit "Gundam Wing on Television" (added 2 December 2026) |
+
+Every exhibit added on 1 and 2 December carries an economic effect: an office park with an
+extra building slot in the maker's home state (Apple and Atari: San Francisco Bay, state
+378; Nintendo: Keihanshin, 1608; Sega and Sony: Tokyo Metropolitan Area, 282; another core
+state if that one is not owned and controlled), or a timed spirit for a slump or a
+recovery. Check that the building appears in the state and the spirit in the national
+spirits.
 | United States | `event cwic_museum.7` then `.107` | Google incorporated in California (4 September 1998); PageRank spirit & tech bonuses |
 | United States | `event cwic_museum.11` then `.111` | DOOM. Text fits its window; the news text reads as an agency report |
 | United States | `event cwic_museum.17` | Myst: its cue plays once |

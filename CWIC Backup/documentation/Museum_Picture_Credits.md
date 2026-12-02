@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (64)
+## Freely licensed (73)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -79,8 +79,17 @@ the licence name to travel with the picture.
 | `cwic_news_m57_mac_os_8.png` | Apple's Power Macintosh 9600 (1997) | Gona.eu | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Power_Macintosh_9600_350.jpg |
 | `cwic_news_m58_jobs_interim_ceo.png` | Steve Jobs in 1984 (a crop of the same photograph as m54) | Bernard Gotfryd | Public domain | https://commons.wikimedia.org/wiki/File:Steve_Jobs_and_Macintosh_computer,_January_1984,_by_Bernard_Gotfryd_-_edited.jpg |
 | `cwic_news_m59_mac_os_9.png` | Apple's slot-loading iMac (autumn 1999) | Thomas Kaiser | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:IMac_G3_blueberry_front.jpg |
+| `cwic_news_m81_famicom_disk_system_1986.png` | Nintendo's Famicom with the Disk System under it | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Nintendo-Famicom-Disk-System.jpg |
+| `cwic_news_m82_mega_drive_1988.png` | Sega's first-model Japanese Mega Drive with its controller | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Sega-Mega-Drive-JP-Mk1-Console-Set.jpg |
+| `cwic_news_m83_super_famicom_1990.png` | Nintendo's Super Famicom with its controller | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Nintendo-Super-Famicom-Set-FL.jpg |
+| `cwic_news_m84_sega_saturn_1994.png` | The first-model grey Japanese Sega Saturn | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Sega-Saturn-JP-Mk1-Console-Set.jpg |
+| `cwic_news_m86_nintendo_64_1996.png` | Nintendo's Nintendo 64 (an American unit, the same design as the Japanese) | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:N64-Console-Set.jpg |
+| `cwic_news_m87_dreamcast_1998.png` | Sega's Dreamcast (an American unit, the same design as the Japanese) | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dreamcast-Console-Set.jpg |
+| `cwic_news_m08_atari_slump_1983.png` | Atari's 2600 video game system, four-switch wood-grain model (1980-1982) | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Atari-2600-Wood-4Sw-Set.jpg |
+| `cwic_news_m09_atari_sold_1984.png` | Atari's 800XL home computer (1983) | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Atari-800XL.jpg |
+| `cwic_news_m88_playstation_1994.png` | Sony's first Japanese PlayStation, SCPH-1000 | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:PlayStation-SCPH-1000-with-Controller.jpg |
 
-## Not free (17): covers, posters and screenshots
+## Not free (18): covers, posters and screenshots
 
 These are low-resolution copies of commercial artwork that the English Wikipedia keeps under a
 fair-use rationale. They are copyrighted by the publishers named and are used here only to show
@@ -106,6 +115,7 @@ freely licensed photograph run through the same script replaces any of them.
 | `cwic_news_m48_day_of_defeat_retail.png` | The cover of Day of Defeat | Valve (artwork; file page gives Steam's library image as the source) | https://en.wikipedia.org/wiki/File:Day_of_Defeat_cover_art.jpg |
 | `cwic_news_m67_another_world.png` | The cover of Delphine Software's Another World | Delphine Software / U.S. Gold (box art; not named on the file page) | https://en.wikipedia.org/wiki/File:Another_World_Coverart.png |
 | `cwic_news_m80_clock_tower.png` | Clock Tower for the Super Famicom | Human Entertainment (box art); no author field on the file page | https://en.wikipedia.org/wiki/File:Clock_Tower_(video_game_box_art).jpg |
+| `cwic_news_m85_gundam_wing_1995.png` | TV Asahi's poster for the first broadcast of Shin Kido Senki Gundam W | Sunrise (series poster); the file page names SUNRISE as the source | https://en.wikipedia.org/wiki/File:MobileSuitGundamWingPoster.jpg |
 
 ## Notes
 
