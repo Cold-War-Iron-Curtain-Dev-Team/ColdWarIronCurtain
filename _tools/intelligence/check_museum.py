@@ -21,8 +21,7 @@ import wave
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from check_merge import MOD, parse  # noqa: E402
-from check_release_hygiene import build_sprite_index, strip_comments  # noqa: E402
+from pdx_parse import MOD, build_sprite_index, parse, strip_comments  # noqa: E402
 
 MUSEUM_SCRIPT_FILES = [
     MOD / 'common/on_actions/CWIC_Museum_on_actions.txt',
@@ -533,7 +532,7 @@ class MuseumVerificationTests(unittest.TestCase):
         # This mod's news window has a tall picture slot (185 x 460). The base game's
         # own news pictures are 397 x 153: in that slot they lie across the first
         # paragraph of the report (seen in game on 1.19.5, December 2026).
-        from check_release_hygiene import VANILLA
+        from pdx_parse import VANILLA
         textures = {}
         pat = re.compile(r'name\s*=\s*"?(GFX_[A-Za-z0-9_]+)"?\s*texturefile\s*=\s*"?([^"\s]+)"?', re.I)
         for root in (VANILLA / 'interface', MOD / 'interface'):      # the mod's definition wins
@@ -593,7 +592,7 @@ class MuseumVerificationTests(unittest.TestCase):
         # cwic_event_poynter_14, which is 23 lines; a 24th is cut off and its place is
         # the option button's. The blank line between paragraphs counts as a line.
         sys.path.insert(0, str(HERE.parent / 'gui_preview'))
-        from check_release_hygiene import VANILLA
+        from pdx_parse import VANILLA
         os.environ.setdefault('HOI4_DIR', str(VANILLA))
         try:
             import guirender
@@ -630,7 +629,7 @@ class MuseumVerificationTests(unittest.TestCase):
         # margin of 6 pixels each side the limit is 332, about 30 characters. This holds for the
         # exhibits and the world reports alike.
         sys.path.insert(0, str(HERE.parent / 'gui_preview'))
-        from check_release_hygiene import VANILLA
+        from pdx_parse import VANILLA
         os.environ.setdefault('HOI4_DIR', str(VANILLA))
         try:
             import guirender
