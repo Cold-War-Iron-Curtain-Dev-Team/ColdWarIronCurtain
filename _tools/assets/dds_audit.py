@@ -202,6 +202,10 @@ def sniff(data):
     return 'unknown'
 
 
+def ceil_mip_blocks(w, h, mips):
+    return sum(((-(-w // 2 ** i) + 3) // 4) * ((-(-h // 2 ** i) + 3) // 4) for i in range(mips))
+
+
 def dds_info(data):
     """Return (row fields, issues) from the header only."""
     issues = []
@@ -246,6 +250,8 @@ def dds_info(data):
         issues.append('dxt3')
     if bpp and not dxgi:
         issues.append('uncompressed')
+    if bpb and mips > 1 and ceil_mip_blocks(w, h, mips) != blocks_bytes(w, h, mips, 1):
+        issues.append('bad_mips')
     if bpb:
         payload = blocks_bytes(w, h, mips, bpb) * faces
         vram = blocks_bytes(w, h, mips, 8 if bpb == 8 else 16) * faces
