@@ -1,4 +1,4 @@
-"""Verification suite for the Cultural and Technological Museum (1980-2003).
+"""Verification suite for the Cultural and Technological Museum (1983-2003).
 
 Run from the repository root:
     python "_tools/intelligence/check_museum.py"
