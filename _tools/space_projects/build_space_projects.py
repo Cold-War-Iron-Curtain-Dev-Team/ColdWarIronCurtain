@@ -198,10 +198,10 @@ def build_project(p):
     res = p.get("resources", {})
     if res: s += "\tresource_cost = {\n\t\tresources = {\n" + "".join(f"\t\t\t{k} = {v}\n" for k, v in res.items()) + "\t\t}\n\t}\n\n"
     s += f"\tai_will_do = {{\n\t\tbase = {p.get('ai_base', 1)}\n"
-    s += "\t\tmodifier = {\n\t\t\tfactor = 3\n\t\t\tFROM = { is_major = yes }\n\t\t}\n"
+    s += "\t\tmodifier = {\n\t\t\tfactor = 3\n\t\t\tROOT = { is_major = yes }\n\t\t}\n"
     s += f"\t\tmodifier = {{\n\t\t\tfactor = 2\n\t\t\tdate > {p.get('ai_date', '1955.1.1')}\n\t\t}}\n"
     if len(countries) == 1:
-        s += f"\t\tmodifier = {{\n\t\t\tfactor = 5\n\t\t\tFROM = {{ tag = {countries[0]} }}\n\t\t}}\n"
+        s += f"\t\tmodifier = {{\n\t\t\tfactor = 5\n\t\t\tROOT = {{ tag = {countries[0]} }}\n\t\t}}\n"
     s += "\t}\n\n"
     s += "\tproject_output = {\n\t\tcountry_effects = {\n"
     s += f"\t\t\tset_country_flag = cwic_sp_completed_{pid}\n" + announce(p) + indent(p.get("effects", ""), 3)
