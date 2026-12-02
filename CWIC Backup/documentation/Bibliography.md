@@ -8,13 +8,13 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 241. Source entries: 605. Prose notes: 60. Marked as invention: 2.
+Events with a sources comment: 246. Source entries: 626. Prose notes: 61. Marked as invention: 2.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 107.
+Events with a sources comment: 112.
 
 - Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
   - cited by: cwic_museum.58
@@ -134,6 +134,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.32, cwic_museum.33
 - CNC, 18 March 2021. https://www.cnc.fr/jeu-video/actualites/eric-chahi---javais-envie-de-creer-un-rythme-cinematographique-pour-another-world_932601
   - cited by: cwic_museum.167
+- CNN Style (Prisco, 2019), as above
+  - cited by: cwic_museum.90
 - COMPUTE!, "One Million Sold in One Day", News and Notes, issue 97, June 1988, p. 7 (contemporary). OCR text: https://archive.org/download/1988-JUn-compute-magazine/Compute_Issue_097_1988_JUn_djvu.txt (item https://archive.org/details/1988-JUn-compute-magazine)
   - cited by: cwic_museum.30
 - Computer History Museum, "Microsoft Windows 95 launch, New York City", 1995-08-24. https://www.computerhistory.org/revolution/personal-computers/17/303/1209
@@ -142,6 +144,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.52
 - Computer History Museum, "Oral History of Benny Lau and Lee Lau", interviewed by Douglas Fairbairn, recorded 13 July 2021, CHM ref. X9500.2021, pp. 1-16, 18 and 30 (interviewee's note). https://archive.computerhistory.org/resources/access/text/2022/12/102792249-05-01-acc.pdf
   - cited by: cwic_museum.1, cwic_museum.72
+- Computer History Museum, "Tetris game cartridge", Revolution exhibition. https://www.computerhistory.org/revolution/computer-games/16/194/811
+  - cited by: cwic_museum.90
 - Computer History Museum, "The Minimax Algorithm and Alpha-Beta Pruning", Mastering the Game exhibition. https://www.computerhistory.org/chess/the-minimax-algorithm-and-alphabeta-pruning/
   - cited by: cwic_museum.3
 - Computer History Museum, "Warhol & The Computer". https://computerhistory.org/blog/warhol-the-computer/
@@ -342,6 +346,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.150
 - HISTORY.com Editors, "Apple's '1984' commercial airs during Super Bowl XVIII", This Day in History, 22 January (secondary, established reference). https://www.history.com/this-day-in-history/january-22/apple-1984-commercial-airs-during-super-bowl-xviii
   - cited by: cwic_museum.50
+- History (UK), "The history of Tetris". https://www.history.co.uk/articles/the-history-of-tetris
+  - cited by: cwic_museum.90
 - HomeLAN Federation, "Day Of Defeat Retail Interview" with John Morello II and Doug Lombardi, 30 April 2003, archived 3 December 2003. http://web.archive.org/web/20031203021850/http://www.homelanfed.com/index.php?id=13879
   - cited by: cwic_museum.48
 - IBM, "Deep Blue", IBM History. https://www.ibm.com/history/deep-blue
@@ -396,6 +402,10 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.71
 - iXBT.com (Moscow hardware review site), preview article on the Matrox G200 (Russian), dated 26 May 1998, introduction and feature list. http://www.ixbt.com/video/matroxg200.html
   - cited by: cwic_museum.70
+- Jacopo Prisco, "Tetris: The Soviet 'mind game' that took over the world", CNN Style, 2019. https://amp.cnn.com/cnn/style/article/tetris-video-game-history
+  - cited by: cwic_museum.89
+- Jane Lee, "Tetris marks 25 years of haunting gamers' dreams", Scientific American (news blog), 2 June 2009. https://www.scientificamerican.com/blog/news-blog/tetris-hits-25-years-of-geometric-d-2009-06-02/
+  - cited by: cwic_museum.89
 - "Japan Now" column, GameFan, vol. 3 no. 2, February 1995, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue02February1995 . Supports (eyewitness): "After lunch on Nov. 22nd (the Saturn's release date), I headed into Akihabara, Tokyo's electronics district, only to find the entire first run of 100,000 Saturns was sold out!"
   - cited by: cwic_museum.84, cwic_museum.188
 - Japanese Wikipedia, "Kurokku Tawa" (the 1995 game), read 2026-12-01. https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AD%E3%83%83%E3%82%AF%E3%82%BF%E3%83%AF%E3%83%BC . SECONDARY, used only as a cross-check: release date 14 September 1995; Human as developer and publisher; Kono as director; Jennifer directed indirectly through click points
@@ -418,6 +428,12 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.51
 - Jim Alley, "Quadra AV", Mac Monitor, Savannah Macintosh Users Group, 1993. https://discmaster.textfiles.com/view/27145/BBS%20In%20A%20Box%20Volume%20X%20(AMUG)%20(January%201994).bin/Files/Mag/P-S/Quadra%20AV.text!
   - cited by: cwic_museum.151
+- Jimmy Maher, "A Tale of the Mirror World, Part 6: Total War", The Digital Antiquarian, 21 July 2017. https://www.filfre.net/2017/07/21/
+  - cited by: cwic_museum.90
+- Jimmy Maher, "A Tale of the Mirror World", The Digital Antiquarian, July 2017 (tag archive). https://filfre.net/2017/07
+  - cited by: cwic_museum.90
+- Jimmy Maher, "Alone in the Dark", The Digital Antiquarian, August 2019. https://www.filfre.net/2019/08/alone-in-the-dark/
+  - cited by: cwic_museum.92
 - Jimmy Maher, "Another World", The Digital Antiquarian, June 2018. https://www.filfre.net/2018/06/another-world/
   - cited by: cwic_museum.67
 - Joel Selvin, interview with Brian Eno, San Francisco Chronicle, 2 June 1996 (as reproduced at moredarkthanshark.org; the SFGate original returns "410 Gone"). https://moredarkthanshark.org/eno_int_sfc-jun96.html
@@ -454,6 +470,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.80
 - Kurt Kalata, "The History of Dragon Quest", Gamasutra / Game Developer, 4 February 2008 (secondary). https://www.gamedeveloper.com/game-platforms/the-history-of-dragon-quest
   - cited by: cwic_museum.30
+- Lev Grossman (interviewer), "Tetris at 30: Alexey Pajitnov", Time, 2014. https://time.com/2837390/tetris-at-30-pajitnov-interview/
+  - cited by: cwic_museum.89
 - Library of Congress, "Take a Fast Car to the 2025 National Recording Registry", Library of Congress Blog, April 2025. https://blogs.loc.gov/loc/2025/04/take-a-fast-car-to-the-2025-national-recording-registry/
   - cited by: cwic_museum.52
 - Linus Benedict Torvalds, "What would you like to see most in minix?", Usenet comp.os.minix, header date "25 Aug 91 20:57:08 GMT", from torvalds@klaava.Helsinki.FI; text as reproduced by LWN.net, 2001. https://lwn.net/2001/0823/a/lt-announcement.php3
@@ -502,6 +520,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.53
 - Microsoft, "Transforms (Direct3D 9)", Microsoft Learn. https://learn.microsoft.com/windows/win32/direct3d9/transforms
   - cited by: cwic_museum.5
+- Mixmag, "Love Parade '92: The sound of the family". https://mixmag.net/feature/love-parade-92-the-sound-of-the-family/4
+  - cited by: cwic_museum.91
 - Natalie Crofts, "Atari games unearthed in dig may go to Smithsonian", KSL.com, 6 June 2014. https://www.ksl.com/article/news/utah/science-and-tech/atari-games-unearthed-in-dig-may-go-to-smithsonian/30199491 . SECONDARY (2014), opened; reports what the New York Times printed in 1983
   - cited by: cwic_museum.8
 - Next Generation issue 12, December 1995, PlayStation section of "Which Game System is the Best!?" (trade press). https://archive.org/download/nextgen-issue-012/Next_Generation_Issue_012_December_1995_djvu.txt
@@ -548,6 +568,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.183
 - Nishikawa Seiichi, "What was the scariest game on the Super Famicom? My answer is Clock Tower", ASCII.jp, 20 February 2026. https://ascii.jp/elem/000/004/374/4374594/
   - cited by: cwic_museum.80
+- Note: some accounts (and Wikipedia) date the finished Electronika 60 version to 1985; 6 June 1984 is the date given by Reuters, CNN and Russian sources for the first playable build
+  - cited by: cwic_museum.89
 - NVIDIA, "Corporate Timeline". https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/
   - cited by: cwic_museum.5
 - NVIDIA Corporation, Annual Report on Form 10-K405 for the fiscal year ended 30 January 2000, filed with the US Securities and Exchange Commission 13 March 2000. https://www.sec.gov/Archives/edgar/data/1045810/000101287000001346/0001012870-00-001346.txt
@@ -594,6 +616,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.14
 - Rachel Donnelly, "Harrison survives 'just by chance' with chest wounds", The Irish Times, 31 December 1999. https://www.irishtimes.com/news/harrison-survives-just-by-chance-with-chest-wounds-1.265770
   - cited by: cwic_museum.24, cwic_museum.124
+- Rambler, "How a Soviet programmer invented Tetris" (Russian). https://weekend.rambler.ru/items/47323425-kak-sovetskiy-programmist-pridumal-tetris
+  - cited by: cwic_museum.89
 - Regis McKenna Public Relations for Apple Computer, "Apple Introduces Macintosh Advanced Personal Computer", press release, Cupertino, 24 January 1984 (Apple Computer Inc. Papers, M1007, Stanford University Libraries, "Making the Macintosh"). https://web.stanford.edu/dept/SUL/sites/mac/primary/docs/pr1.html
   - cited by: cwic_museum.50, cwic_museum.150
 - Rene Meyer, "In the shadow of the PlayStation: 30 years of the Sega Saturn", heise online (English), 22 November 2024. https://heise.de/-10108087 . Supports (cross-check): launched in Japan on 22 November 1994 with only five games, Virtua Fighter among them; two RISC chips from Hitachi
@@ -706,6 +730,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.85
 - Susan Goldfarb, "SEC accuses two Atari execs of fraud", UPI, San Francisco, 27 September 1983. https://www.upi.com/Archives/1983/09/27/SEC-accuses-two-Atari-execs-of-fraud/8246433483200/ (CONTEMPORARY, opened)
   - cited by: cwic_museum.8
+- Tagesspiegel, "Techno-Marsch", 2014. https://www.tagesspiegel.de/berlin/techno-marsch-3570403.html
+  - cited by: cwic_museum.91
 - Tanenbaum, "Some Notes on the 'Who wrote Linux' Kerfuffle". https://www.cs.vu.nl/~ast/brown/
   - cited by: cwic_museum.164
 - Text of the resignation letter, Mac History (mac-history.net), "'I am but 30 and want still to contribute and achieve.' - Steve Jobs' Resignation Letter (1985)". https://mac-history.net/?p=1382 . SECONDARY, cross-check only: the letter is dated September 17, 1985 and addressed "Dear Mike:" (A.C. Markkula, vice chairman); it confirms the wording of both quotations (it prints 'I am but 30 and want still...' without Time's comma; the text follows Time)
@@ -716,6 +742,10 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.8
 - The same release as reprinted by MacTech, "[MD1] Apple Acquires NeXT Software", 21 December 1996. https://www.mactech.com/1996/12/21/md1-apple-acquires-next-software/
   - cited by: cwic_museum.56
+- The Strong National Museum of Play, "Tetris" (collection essay). https://www.museumofplay.org/?p=9145
+  - cited by: cwic_museum.89
+- The Tetris Company, "About Tetris". https://tetris.com/about
+  - cited by: cwic_museum.89
 - Thomas von Randow, "Ein Schlag gegen das System", Die Zeit no. 49, 30 November 1984, English translation in German History Intersections (German Historical Institute Washington), document 22. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
   - cited by: cwic_museum.66
 - TidBITS Staff, "Mac OS 9 to Be Released 23-Oct-99", TidBITS, 6 October 1999. https://tidbits.com/1999/10/06/mac-os-9-to-be-released-23-oct-99/ . Supports (English cross-check): stores in the United States and Canada on 23 October 1999; estimated retail price $99; Sherlock 2 with search "channels"; Keychain; built-in encryption; multi-user support; updates of system components over the Internet
@@ -784,14 +814,20 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.41
 - Valve, projects page, valvesoftware.com, archived 1 March 2000. http://web.archive.org/web/20000301155724/http://www.valvesoftware.com/projects.htm
   - cited by: cwic_museum.42
+- Vincent P. Pecora, "Bataille, Georges Albert Maurice Victor (1897-1962)", Routledge Encyclopedia of Modernism. https://doi.org/10.4324/9781135000356-REM362-1
+  - cited by: cwic_museum.21
 - Virtual Futures, "Conferences" page (the organisers' own archive), https://www.virtualfutures.co.uk/conferences
   - cited by: cwic_museum.22
+- visitBerlin / berlin.de, "Loveparade: 25 Jahre dancing on the street" (interview with Dr. Motte), 2014. https://www.berlin.de/tourismus/insidertipps/3536967-2339440-loveparade-25-jahre-dancing-on-the-stree.html
+  - cited by: cwic_museum.91
 - Wau Holland Stiftung, "Btx-Hack" (countdown to the 30th anniversary, documents with transcriptions), 2014. https://www.wauland.de/de/btx-hack-30-jahrestag/
   - cited by: cwic_museum.66
 - Wau Holland Stiftung, Btx-Hack documents. https://www.wauland.de/de/btx-hack-30-jahrestag/
   - cited by: cwic_museum.166
 - Weekly ASCII editorial staff, "What day is it today? Mega Drive released (1988)", Weekly ASCII, 29 October 2013. https://weekly.ascii.jp/elem/000/002/618/2618995/
   - cited by: cwic_museum.82
+- Wikipedia, "Alone in the Dark (1992 video game)". https://en.wikipedia.org/wiki/Alone_in_the_Dark_(1992_video_game)
+  - cited by: cwic_museum.92
 - Wikipedia, "Atari video game burial" (read 2 December 2026). https://en.wikipedia.org/wiki/Atari_video_game_burial . SECONDARY, used only as a pointer to the 1983 reports. The onlookers detail it gives (E.T. and Pac-Man cartridges, from a Tribune Wires report of 27 September 1983 that could not be opened) was cut from the text
   - cited by: cwic_museum.8
 - Wikipedia, "Baldur's Gate (video game)" and "BioWare". https://en.wikipedia.org/wiki/Baldur%27s_Gate_(video_game), https://en.wikipedia.org/wiki/BioWare. Secondary and unconfirmed for: release date 21 December 1998 (citing Interplay's press release '#1 MOST HIGHLY ANTICIPATED NEW GAME, BALDUR'S GATE, SHIPS!' of 21 December 1998 and RPG Vault 'Baldur's Gate Ships', 21 December 1998, neither of which I could open); BioWare based in Edmonton; founders as recent University of Alberta medical graduates (citing IGN 2010, which my tool cannot fetch); incorporation 1 February 1995; Gorion as a mage; pause at any time
@@ -804,8 +840,12 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.23
 - Wikipedia, "Cybernetic Culture Research Unit" (secondary, unconfirmed). https://en.wikipedia.org/wiki/Cybernetic_Culture_Research_Unit
   - cited by: cwic_museum.22
+- Wikipedia, "Elorg". https://en.wikipedia.org/wiki/Elorg
+  - cited by: cwic_museum.90
 - Wikipedia, "Fallout (video game)". https://en.wikipedia.org/wiki/Fallout_(video_game). Pointer only, for the date: cites PC Gamer, "Fallout is Finished" (3 October 1997) and "Now Shipping" (10 October 1997), which I could not open (web.archive.org is not reachable from my fetch tool)
   - cited by: cwic_museum.13
+- Wikipedia, "Georges Bataille". https://en.wikipedia.org/wiki/Georges_Bataille
+  - cited by: cwic_museum.21
 - Wikipedia, "Ghost in the Shell (1995 film)" (secondary and unconfirmed). https://en.wikipedia.org/wiki/Ghost_in_the_Shell_(1995_film). Supports only: Manga Entertainment as the British partner ("Japanese-British co-production"); used for the word "British"
   - cited by: cwic_museum.38
 - Wikipedia, "I Have No Mouth, and I Must Scream (video game)". https://en.wikipedia.org/wiki/I_Have_No_Mouth,_and_I_Must_Scream_(video_game). Pointer only: gives November 1995 for North America (citing a 1997 GameSpot listing) and names The Dreamers Guild as co-developer
@@ -816,6 +856,8 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.15
 - Wikipedia, "Legacy of Kain: Soul Reaver" and "Information Society (band)". https://en.wikipedia.org/wiki/Legacy_of_Kain:_Soul_Reaver, https://en.wikipedia.org/wiki/Information_Society_(band). Secondary and unconfirmed for: Eidos Interactive; the Windows version following (10 September 1999); the two realms and puzzles; own streaming technology to minimise loading; Kurt Harland's score; Michael Bell as Raziel's voice; Ozar Midrashim on the CD-ROM of Don't Be Afraid (1997) and its use as the main theme; voice cast
   - cited by: cwic_museum.115
+- Wikipedia, "Love Parade". https://en.wikipedia.org/wiki/Love_Parade
+  - cited by: cwic_museum.91
 - Wikipedia, "Myst". https://en.wikipedia.org/wiki/Myst. Pointer and secondary for the date (see notes) and for the name Atrus (the 1994 Pyramid review misspells it)
   - cited by: cwic_museum.17
 - Wikipedia, "Myst" (citing The Columbian, 23 September 1993, p. 13). https://en.wikipedia.org/wiki/Myst. Secondary and unconfirmed for: the IBM PC version reported for the following winter ('next winter for IBM PCs'); the end-of-September release
@@ -844,6 +886,10 @@ Events with a sources comment: 107.
   - cited by: cwic_museum.87
 - "Zapped", TIME, issue of 13 June 1983. https://time.com/archive/6697703/zapped/ (CONTEMPORARY, opened; content.time.com redirects here)
   - cited by: cwic_museum.8
+
+Source notes written as prose:
+
+- `cwic_museum.190`: as for cwic_museum.90 (Maher, 21 July 2017: contracts of 22 March 1989, Nintendo's worldwide-except-Japan console rights, Japan to Rogers, the $5 million guarantee; Computer History Museum: Hungarian versions; CNN: Game Boy bundling).
 
 ## MKUltra
 

@@ -553,6 +553,17 @@ session driving it was interrupted, and the other five were clean.
   compared byte for byte, the autosave was never touched, and nothing was added to the
   saves folder.
 
+Result on December 2, 2026, after `development-branch` at `f19f9c587b` was merged in
+(no conflicts): `check_merge.py` 16 of 16, `check_projects.py` 12 of 12 (the
+engine-documentation test skipped: no game install), `test_espionage_recruitment.py` 15 of
+15, `check_museum.py` 11 of 11, `check_release_hygiene.py` 14 of 17. The three it fails
+need the base game, which the machine that ran them did not have: the vanilla `CLOSE` key,
+21 vanilla textures named in `countryintelligenceagencyview.gfx`, and 30 vanilla sprites
+used by `CWIC_Espionage.gui`. Run it again where HOI4 is installed. `git diff --check`
+against the merge base is clean except `pictures.tsv`, whose trailing tab is its empty last
+column. The trailing spaces in eight espionage files were removed; every one of them
+parses to the same tree as before.
+
 ## Remaining native sign-off gates
 
 1. Launch HOI4 on the final `mkultra-dev` head on both bookmarks (1949 and 1980; there
