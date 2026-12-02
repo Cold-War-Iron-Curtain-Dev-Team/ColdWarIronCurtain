@@ -732,6 +732,17 @@ class MuseumVerificationTests(unittest.TestCase):
         current = path.read_text(encoding='utf-8').replace('\r\n', '\n')
         self.assertEqual(current, text, 'Bibliography.md is out of date; run: python -I -B _tools/intelligence/sources_index.py')
 
+    def test_16_shown_text_is_ascii(self):
+        # The mod keeps shown text to ASCII apart from the colour marker and the pound sign, since
+        # many of its fonts lack accented letters: Kurfuerstendamm, not the German spelling.
+        allowed = {'§', '£'}
+        bad = []
+        for key, value in sorted(self.loc_entries.items()):
+            odd = sorted({c for c in value if ord(c) > 127 and c not in allowed})
+            if odd:
+                bad.append((key, ''.join(odd)))
+        self.assertEqual(bad, [], f'text with characters outside ASCII: {bad[:20]}')
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
