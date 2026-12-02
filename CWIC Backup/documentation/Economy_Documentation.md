@@ -629,7 +629,7 @@ resources. Quality tiers 0-5 (electronics 1-5) are unlocked by `cwic_can_produce
 
 1. Heavy-industry priority idea for SOV/Comecon (removed by reform focuses).
 2. Strategy reset when `cg_strategy_cd` has expired.
-3. `cwic_cg_read_native_supply` (`:1428`): coverage and supplied tier per good from production and imports.
+3. `cwic_cg_read_native_supply` (`:1454`): coverage and supplied tier per good from production and imports.
 4. `cwic_cg_auto_import` (AI, or players with `trade_automation = 2`), section 11.5.
 5. `cwic_calculate_consumer_goods_monthly_demand` (`:424`): demand from core population, HDI and year,
    × the per-country anchor and `global.cg_<good>_demand_scale`.
