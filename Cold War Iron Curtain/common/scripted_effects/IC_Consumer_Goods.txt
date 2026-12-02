@@ -1341,57 +1341,150 @@ cwic_cg_monthly_production_and_allotment = {
 
 	
 }
-cwic_cg_refresh_good_supply = {
-	set_variable = { cg_$g$_imports = resource_imported@$res$ }
-	set_variable = { cg_$g$_offered = resource_exported@$res$ }
-	set_variable = { cg_$g$_monthly_balance = resource@$res$ }
-	set_variable = { cg_$g$_coverage_now = 1 }
+cwic_cg_sync_trade_display = {
+	set_variable = { cg_basic_imports = resource_imported@cg_basic }
+	set_variable = { cg_basic_offered = resource_exported@cg_basic }
+	set_variable = { cg_basic_monthly_balance = resource@cg_basic }
+	set_variable = { cg_basic_coverage_now = 1 }
 	if = {
-		limit = { check_variable = { cg_$g$_demand_applied > 0 } }
-		set_variable = { cg_$g$_coverage_now = cg_$g$_monthly_balance }
-		clamp_variable = { var = cg_$g$_coverage_now max = 0 }
-		add_to_variable = { cg_$g$_coverage_now = cg_$g$_demand_applied }
-		divide_variable = { cg_$g$_coverage_now = cg_$g$_demand_applied }
-		clamp_variable = { var = cg_$g$_coverage_now min = 0 max = 1 }
+		limit = { check_variable = { cg_basic_demand_applied > 0 } }
+		set_variable = { cg_basic_coverage_now = cg_basic_monthly_balance }
+		clamp_variable = { var = cg_basic_coverage_now max = 0 }
+		add_to_variable = { cg_basic_coverage_now = cg_basic_demand_applied }
+		divide_variable = { cg_basic_coverage_now = cg_basic_demand_applied }
+		clamp_variable = { var = cg_basic_coverage_now min = 0 max = 1 }
 	}
-	set_temp_variable = { cg_own = cg_$g$_output_applied }
-	subtract_from_temp_variable = { cg_own = cg_$g$_offer_applied }
+	set_temp_variable = { cg_own = cg_basic_output_applied }
+	subtract_from_temp_variable = { cg_own = cg_basic_offer_applied }
 	clamp_temp_variable = { var = cg_own min = 0 }
 	set_temp_variable = { cg_sup = cg_own }
-	add_to_temp_variable = { cg_sup = cg_$g$_imports }
-	set_variable = { cg_$g$_supplied_tier = cg_$g$_expected_tier }
+	add_to_temp_variable = { cg_sup = cg_basic_imports }
+	set_variable = { cg_basic_supplied_tier = cg_basic_expected_tier }
 	if = {
 		limit = { check_variable = { cg_sup > 0 } }
-		multiply_temp_variable = { cg_own = cg_$g$_tier_applied }
-		set_temp_variable = { cg_imp_q = cg_$g$_imports }
-		multiply_temp_variable = { cg_imp_q = global.$res$_world_tier }
+		multiply_temp_variable = { cg_own = cg_basic_tier_applied }
+		set_temp_variable = { cg_imp_q = cg_basic_imports }
+		multiply_temp_variable = { cg_imp_q = global.cg_basic_world_tier }
 		add_to_temp_variable = { cg_own = cg_imp_q }
 		divide_temp_variable = { cg_own = cg_sup }
-		set_variable = { cg_$g$_supplied_tier = cg_own }
+		set_variable = { cg_basic_supplied_tier = cg_own }
 	}
-}
-cwic_cg_sync_trade_display = {
-	cwic_cg_refresh_good_supply = { g = basic res = cg_basic }
-	cwic_cg_refresh_good_supply = { g = durable res = cg_durable }
-	cwic_cg_refresh_good_supply = { g = vehicles res = cg_vehicles }
-	cwic_cg_refresh_good_supply = { g = consumer_electronics res = cg_electronics }
-}
-cwic_cg_smooth_coverage = {
+	set_variable = { cg_durable_imports = resource_imported@cg_durable }
+	set_variable = { cg_durable_offered = resource_exported@cg_durable }
+	set_variable = { cg_durable_monthly_balance = resource@cg_durable }
+	set_variable = { cg_durable_coverage_now = 1 }
 	if = {
-		limit = { check_variable = { cg_$g$_demand_applied > 0 } }
-		multiply_variable = { cg_$g$_coverage = 0.5 }
-		set_temp_variable = { cg_cov = cg_$g$_coverage_now }
-		multiply_temp_variable = { cg_cov = 0.5 }
-		add_to_variable = { cg_$g$_coverage = cg_cov }
+		limit = { check_variable = { cg_durable_demand_applied > 0 } }
+		set_variable = { cg_durable_coverage_now = cg_durable_monthly_balance }
+		clamp_variable = { var = cg_durable_coverage_now max = 0 }
+		add_to_variable = { cg_durable_coverage_now = cg_durable_demand_applied }
+		divide_variable = { cg_durable_coverage_now = cg_durable_demand_applied }
+		clamp_variable = { var = cg_durable_coverage_now min = 0 max = 1 }
 	}
-	else = { set_variable = { cg_$g$_coverage = 1 } }
+	set_temp_variable = { cg_own = cg_durable_output_applied }
+	subtract_from_temp_variable = { cg_own = cg_durable_offer_applied }
+	clamp_temp_variable = { var = cg_own min = 0 }
+	set_temp_variable = { cg_sup = cg_own }
+	add_to_temp_variable = { cg_sup = cg_durable_imports }
+	set_variable = { cg_durable_supplied_tier = cg_durable_expected_tier }
+	if = {
+		limit = { check_variable = { cg_sup > 0 } }
+		multiply_temp_variable = { cg_own = cg_durable_tier_applied }
+		set_temp_variable = { cg_imp_q = cg_durable_imports }
+		multiply_temp_variable = { cg_imp_q = global.cg_durable_world_tier }
+		add_to_temp_variable = { cg_own = cg_imp_q }
+		divide_temp_variable = { cg_own = cg_sup }
+		set_variable = { cg_durable_supplied_tier = cg_own }
+	}
+	set_variable = { cg_vehicles_imports = resource_imported@cg_vehicles }
+	set_variable = { cg_vehicles_offered = resource_exported@cg_vehicles }
+	set_variable = { cg_vehicles_monthly_balance = resource@cg_vehicles }
+	set_variable = { cg_vehicles_coverage_now = 1 }
+	if = {
+		limit = { check_variable = { cg_vehicles_demand_applied > 0 } }
+		set_variable = { cg_vehicles_coverage_now = cg_vehicles_monthly_balance }
+		clamp_variable = { var = cg_vehicles_coverage_now max = 0 }
+		add_to_variable = { cg_vehicles_coverage_now = cg_vehicles_demand_applied }
+		divide_variable = { cg_vehicles_coverage_now = cg_vehicles_demand_applied }
+		clamp_variable = { var = cg_vehicles_coverage_now min = 0 max = 1 }
+	}
+	set_temp_variable = { cg_own = cg_vehicles_output_applied }
+	subtract_from_temp_variable = { cg_own = cg_vehicles_offer_applied }
+	clamp_temp_variable = { var = cg_own min = 0 }
+	set_temp_variable = { cg_sup = cg_own }
+	add_to_temp_variable = { cg_sup = cg_vehicles_imports }
+	set_variable = { cg_vehicles_supplied_tier = cg_vehicles_expected_tier }
+	if = {
+		limit = { check_variable = { cg_sup > 0 } }
+		multiply_temp_variable = { cg_own = cg_vehicles_tier_applied }
+		set_temp_variable = { cg_imp_q = cg_vehicles_imports }
+		multiply_temp_variable = { cg_imp_q = global.cg_vehicles_world_tier }
+		add_to_temp_variable = { cg_own = cg_imp_q }
+		divide_temp_variable = { cg_own = cg_sup }
+		set_variable = { cg_vehicles_supplied_tier = cg_own }
+	}
+	set_variable = { cg_consumer_electronics_imports = resource_imported@cg_electronics }
+	set_variable = { cg_consumer_electronics_offered = resource_exported@cg_electronics }
+	set_variable = { cg_consumer_electronics_monthly_balance = resource@cg_electronics }
+	set_variable = { cg_consumer_electronics_coverage_now = 1 }
+	if = {
+		limit = { check_variable = { cg_consumer_electronics_demand_applied > 0 } }
+		set_variable = { cg_consumer_electronics_coverage_now = cg_consumer_electronics_monthly_balance }
+		clamp_variable = { var = cg_consumer_electronics_coverage_now max = 0 }
+		add_to_variable = { cg_consumer_electronics_coverage_now = cg_consumer_electronics_demand_applied }
+		divide_variable = { cg_consumer_electronics_coverage_now = cg_consumer_electronics_demand_applied }
+		clamp_variable = { var = cg_consumer_electronics_coverage_now min = 0 max = 1 }
+	}
+	set_temp_variable = { cg_own = cg_consumer_electronics_output_applied }
+	subtract_from_temp_variable = { cg_own = cg_consumer_electronics_offer_applied }
+	clamp_temp_variable = { var = cg_own min = 0 }
+	set_temp_variable = { cg_sup = cg_own }
+	add_to_temp_variable = { cg_sup = cg_consumer_electronics_imports }
+	set_variable = { cg_consumer_electronics_supplied_tier = cg_consumer_electronics_expected_tier }
+	if = {
+		limit = { check_variable = { cg_sup > 0 } }
+		multiply_temp_variable = { cg_own = cg_consumer_electronics_tier_applied }
+		set_temp_variable = { cg_imp_q = cg_consumer_electronics_imports }
+		multiply_temp_variable = { cg_imp_q = global.cg_electronics_world_tier }
+		add_to_temp_variable = { cg_own = cg_imp_q }
+		divide_temp_variable = { cg_own = cg_sup }
+		set_variable = { cg_consumer_electronics_supplied_tier = cg_own }
+	}
 }
 cwic_cg_read_native_supply = {
 	cwic_cg_sync_trade_display = yes
-	cwic_cg_smooth_coverage = { g = basic }
-	cwic_cg_smooth_coverage = { g = durable }
-	cwic_cg_smooth_coverage = { g = vehicles }
-	cwic_cg_smooth_coverage = { g = consumer_electronics }
+	if = {
+		limit = { check_variable = { cg_basic_demand_applied > 0 } }
+		multiply_variable = { cg_basic_coverage = 0.5 }
+		set_temp_variable = { cg_cov = cg_basic_coverage_now }
+		multiply_temp_variable = { cg_cov = 0.5 }
+		add_to_variable = { cg_basic_coverage = cg_cov }
+	}
+	else = { set_variable = { cg_basic_coverage = 1 } }
+	if = {
+		limit = { check_variable = { cg_durable_demand_applied > 0 } }
+		multiply_variable = { cg_durable_coverage = 0.5 }
+		set_temp_variable = { cg_cov = cg_durable_coverage_now }
+		multiply_temp_variable = { cg_cov = 0.5 }
+		add_to_variable = { cg_durable_coverage = cg_cov }
+	}
+	else = { set_variable = { cg_durable_coverage = 1 } }
+	if = {
+		limit = { check_variable = { cg_vehicles_demand_applied > 0 } }
+		multiply_variable = { cg_vehicles_coverage = 0.5 }
+		set_temp_variable = { cg_cov = cg_vehicles_coverage_now }
+		multiply_temp_variable = { cg_cov = 0.5 }
+		add_to_variable = { cg_vehicles_coverage = cg_cov }
+	}
+	else = { set_variable = { cg_vehicles_coverage = 1 } }
+	if = {
+		limit = { check_variable = { cg_consumer_electronics_demand_applied > 0 } }
+		multiply_variable = { cg_consumer_electronics_coverage = 0.5 }
+		set_temp_variable = { cg_cov = cg_consumer_electronics_coverage_now }
+		multiply_temp_variable = { cg_cov = 0.5 }
+		add_to_variable = { cg_consumer_electronics_coverage = cg_cov }
+	}
+	else = { set_variable = { cg_consumer_electronics_coverage = 1 } }
 }
 
 cwic_cg_push_native_resources = {
