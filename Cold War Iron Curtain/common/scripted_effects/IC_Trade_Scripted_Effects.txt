@@ -850,42 +850,27 @@ cwic_update_trade_civ_neutrality = {
 	add_to_temp_variable = { cwic_tn_units = cwic_tn_cg }
 	set_temp_variable = { cwic_tn_used = cwic_tn_units }
 	round_temp_variable = cwic_tn_used
+	set_variable = { cwic_tn_buffer = 0 }
 	if = {
-		limit = { check_variable = { cwic_tn_used > cwic_tn_recent } }
-		set_variable = { cwic_tn_recent = cwic_tn_used }
-	}
-	else = {
-		multiply_variable = { cwic_tn_recent = 0.98 }
-		set_temp_variable = { cwic_tn_tmp = cwic_tn_used }
-		multiply_temp_variable = { cwic_tn_tmp = 0.02 }
-		add_to_variable = { cwic_tn_recent = cwic_tn_tmp }
-	}
-	set_variable = { cwic_tn_buffer = cwic_tn_recent }
-	multiply_variable = { cwic_tn_buffer = 0.25 }
-	add_to_variable = { cwic_tn_buffer = 1 }
-	round_variable = cwic_tn_buffer
-	clamp_variable = { var = cwic_tn_buffer min = 1 max = 5 }
-	if = {
-		limit = { check_variable = { cwic_tn_recent < 0.1 } }
-		set_variable = { cwic_tn_buffer = 0 }
-		if = {
-			limit = {
-				num_of_available_civilian_factories < 1
-				OR = {
-					check_variable = { resource@oil < 0 }
-					check_variable = { resource@steel < 0 }
-					check_variable = { resource@aluminium < 0 }
-					check_variable = { resource@tungsten < 0 }
-					check_variable = { resource@chromium < 0 }
-					check_variable = { resource@rubber < 0 }
-					check_variable = { resource@coal < 0 }
-					check_variable = { cg_basic_monthly_balance < 0 }
-					check_variable = { cg_durable_monthly_balance < 0 }
-					check_variable = { cg_vehicles_monthly_balance < 0 }
-					check_variable = { cg_consumer_electronics_monthly_balance < 0 }
-				}
+		limit = {
+			OR = {
+				check_variable = { resource@oil < 0 }
+				check_variable = { resource@steel < 0 }
+				check_variable = { resource@aluminium < 0 }
+				check_variable = { resource@tungsten < 0 }
+				check_variable = { resource@chromium < 0 }
+				check_variable = { resource@rubber < 0 }
+				check_variable = { resource@coal < 0 }
+				check_variable = { cg_basic_monthly_balance < 0 }
+				check_variable = { cg_durable_monthly_balance < 0 }
+				check_variable = { cg_vehicles_monthly_balance < 0 }
+				check_variable = { cg_consumer_electronics_monthly_balance < 0 }
 			}
-			set_variable = { cwic_tn_buffer = 1 }
+		}
+		set_variable = { cwic_tn_buffer = 1 }
+		if = {
+			limit = { check_variable = { modifier@consumer_goods_factor > 1 } }
+			set_variable = { cwic_tn_buffer = 2 }
 		}
 	}
 	add_to_temp_variable = { cwic_tn_used = cwic_tn_buffer }
