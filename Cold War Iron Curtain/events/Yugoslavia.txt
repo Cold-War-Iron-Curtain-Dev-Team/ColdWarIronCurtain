@@ -69,6 +69,104 @@ news_event = {
 	}
 }
 
+# Union proposal. ROOT = proposed partner, FROM = Yugoslavia.
+country_event = {
+	id = YUG_INTEGRATION.10
+	title = YUG_INTEGRATION.10.t
+	desc = YUG_INTEGRATION.10.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = YUG_INTEGRATION.10.a
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 has_opinion = { target = FROM value < 0 } }
+			modifier = { factor = 0.2 check_variable = { Sphere_Leader = SOV.id } }
+			modifier = { factor = 3 is_subject_of = FROM }
+		}
+		custom_effect_tooltip = YUG_INTEGRATION.10.a.tt
+		FROM = { country_event = { id = YUG_INTEGRATION.11 } }
+	}
+	option = {
+		name = YUG_INTEGRATION.10.b
+		ai_chance = { base = 50 }
+		FROM = { country_event = { id = YUG_INTEGRATION.12 } }
+	}
+}
+
+# Acceptance, rechecked before annexation. ROOT = Yugoslavia, FROM = partner.
+country_event = {
+	id = YUG_INTEGRATION.11
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				FROM = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+					OR = {
+						is_subject = no
+						is_subject_of = ROOT
+					}
+				}
+			}
+			if = {
+				limit = { FROM = { tag = PDG } }
+				news_event = YUG_INTEGRATION.1
+				set_cosmetic_tag = YUG_GRE_UNION
+			}
+			else = {
+				set_country_flag = YUG_union_with_@FROM
+			}
+			FROM = {
+				every_core_state = { add_core_of = ROOT }
+			}
+			annex_country = {
+				target = FROM
+				transfer_troops = yes
+			}
+			if = {
+				limit = {
+					NOT = { tag = PDG }
+					OR = {
+						has_country_flag = YUG_union_with_BUL
+						has_country_flag = YUG_union_with_ALB
+					}
+					OR = {
+						has_country_flag = YUG_union_with_BUL
+						NOT = { country_exists = BUL }
+					}
+					OR = {
+						has_country_flag = YUG_union_with_ALB
+						NOT = { country_exists = ALB }
+					}
+				}
+				news_event = yug.20
+				set_cosmetic_tag = YUG_Greater_Balkan
+				set_party_name = {
+					ideology = trotskyism
+					long_name = "Savez Komunista Balkana"
+					name = "SKB"
+				}
+			}
+		}
+	}
+}
+
+# Refused. ROOT = Yugoslavia, FROM = partner.
+country_event = {
+	id = YUG_INTEGRATION.12
+	title = YUG_INTEGRATION.12.t
+	desc = YUG_INTEGRATION.12.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = { name = YUG_INTEGRATION.12.a }
+}
+
 #tito grows old 1970
 
 country_event = {

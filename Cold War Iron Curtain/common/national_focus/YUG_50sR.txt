@@ -599,10 +599,6 @@ focus_tree = {
 				}
 				set_variable = { THIS.idea_len_@token:american_loans = 2250 }
 				set_variable = { THIS.idea_date_@token:american_loans = global.num_days }		
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = USA.id }
-				set_temp_variable = { influence_target = YUG.id }
-				change_influence_percentage = yes						
 				set_temp_variable = { yug_tempvar = 5 }
 				YUG_change_rof_var = yes											
 			}
@@ -652,10 +648,6 @@ focus_tree = {
 			}				
 			completion_reward = {
 				add_stability = 0.05
-				set_temp_variable = { percent_change = 10 }
-				set_temp_variable = { tag_index = USA.id }
-				set_temp_variable = { influence_target = YUG.id }
-				change_influence_percentage = yes			
 				set_temp_variable = { yug_tempvar = 25 }
 				YUG_change_rof_var = yes				
 			}
@@ -825,10 +817,7 @@ focus_tree = {
 			    end_wars = no
 			}			
 			PDG = {
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = ROOT.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes	
+				add_opinion_modifier = { target = ROOT modifier = small_increase }
 			}		
 			set_temp_variable = { yug_tempvar = -35 }
 			YUG_change_rof_var = yes
@@ -1024,26 +1013,14 @@ focus_tree = {
 				focus = YUG_assist_in_greek_reconstruction
 			}			
 			available = {
-				custom_trigger_tooltip = {
-					tooltip = Integration_YUG_PDG
-					check_variable = { PDG.influence_array^0 = ROOT }
-					check_variable = { PDG.influence_array_calc^0 > 0.49 }
-				}				
-			}						
-			completion_reward = {
-				hidden_effect = {
-					news_event = YUG_INTEGRATION.1
-				}
-				annex_country = {
-				    target = PDG
-				    transfer_troops = yes
-				}			
 				PDG = {
-					every_core_state = {
-						add_core_of = YUG
-					}
+					exists = yes
+					NOT = { has_war_with = ROOT }
 				}
-				set_cosmetic_tag = YUG_GRE_UNION			
+			}
+			completion_reward = {
+				custom_effect_tooltip = YUG_union_proposal_PDG_tt
+				PDG = { country_event = { id = YUG_INTEGRATION.10 } }
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = 5
@@ -1087,8 +1064,7 @@ focus_tree = {
 				has_completed_focus = YUG_suspend_any_aid_to_dse
 			}				
 			completion_reward = {
-				set_temp_variable = { percent_change = 10 }
-				change_domestic_influence_percentage = yes
+				add_stability = 0.02
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = -5
@@ -1329,45 +1305,21 @@ focus_tree = {
 				focus = YUG_unite_the_albanians_under_one_banner
 			}			
 			available = {
-				custom_trigger_tooltip = {
-					tooltip = Integration_YUG_BUL
-					check_variable = { BUL.influence_array^0 = ROOT }
-					check_variable = { BUL.influence_array_calc^0 > 0.74 }
+				OR = {
+					BUL = { exists = yes NOT = { has_war_with = ROOT } }
+					ALB = { exists = yes NOT = { has_war_with = ROOT } }
 				}
-				custom_trigger_tooltip = {
-					tooltip = Integration_YUG_ALB
-					check_variable = { ALB.influence_array^0 = ROOT }
-					check_variable = { ALB.influence_array_calc^0 > 0.74 }
-				}
-			}					
-			completion_reward = {
-				hidden_effect = {
-					news_event = yug.20
-				}
-				annex_country = {
-				    target = BUL
-				    transfer_troops = yes
-				}			
-				BUL = {
-					every_core_state = {
-						add_core_of = YUG
-					}
-				}
-				annex_country = {
-				    target = ALB
-				    transfer_troops = yes
-				}			
-				ALB = {
-					every_core_state = {
-						add_core_of = YUG
-					}
-				}	
-			set_cosmetic_tag = YUG_Greater_Balkan
-			set_party_name = { 
-				ideology = trotskyism 
-				long_name = "Savez Komunista Balkana" 
-				name = "SKB" 
 			}
+			completion_reward = {
+				custom_effect_tooltip = YUG_union_proposal_BUL_ALB_tt
+				if = {
+					limit = { BUL = { exists = yes } }
+					BUL = { country_event = { id = YUG_INTEGRATION.10 } }
+				}
+				if = {
+					limit = { ALB = { exists = yes } }
+					ALB = { country_event = { id = YUG_INTEGRATION.10 } }
+				}
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = 3

@@ -9,6 +9,8 @@ ic_financial_monthly_pulse = {
 		}
 
 		monthly_borrowing_and_interest_pulse = yes
+		cwic_imf_eligibility_update = yes
+		cwic_imf_tranche_payout = yes
 	}
 	else = {
 		cwic_insurgency_funding_political_power_upkeep = yes
@@ -17,8 +19,6 @@ ic_financial_monthly_pulse = {
 
 ic_pulse_monthly = {
 	federation_calculator = yes
-	monthly_power_projection_gain = yes
-	monthly_set_fpp = yes
 	monthly_infamy_calc = yes
 	add_nhan_van_minigame_to_ui = yes
 }
@@ -581,11 +581,6 @@ ic_pulse = {
 	add_to_variable = { global.eco_output_factor = ecoalpha }
 	divide_variable = { global.eco_output_factor = 11 } #Average between 1 and eco_health x 11. 0 eco_health = 0.09 output factor
 
-	clamp_variable = {
-		var = foreignPowerProjection
-		min = 0
-		max = 2000000
-	}
 	if = {
 		limit = { NOT = { has_variable = badboy } } # check to prevent error if empty
 		set_variable = { badboy = 0 }
@@ -636,39 +631,39 @@ ic_pulse = {
 	}
 
 	if = {
-			limit = {
+		limit = {
+			has_global_flag = ROC_taiwan
+			CHI = { NOT = { has_country_flag = Formosa_Revolution } }
+			OR = {
+				# Story outcome: the US contacted Sun Li-jen and Taiwan listened to him instead of arresting him
 				AND = {
-					has_global_flag = ROC_taiwan
-					CHI = { NOT = { has_country_flag = Formosa_Revolution } }
-					OR = {
+					USA = { has_completed_focus = USA_50s_Contact_Sun_Li_jen }
+					CHI = {
+						has_completed_focus = CHI_listen_to_Sun_li_jen
+						NOT = { has_completed_focus = CHI_Arrest_Sun_Li_jen }
+					}
+					# Game rule CHI_sun_liren_coup: an AI Taiwan only falls to the coup when the rule allows it
+					NOT = {
 						AND = {
-							CHI = {
-								check_variable = { var = influence_array_val^0 value = 80 compare = greater_than_or_equals}
-							}
-							# Game rule CHI_sun_liren_coup: an AI Taiwan only falls to the coup when the rule allows it
-							NOT = {
+							CHI = { is_ai = yes }
+							OR = {
+								has_game_rule = { rule = CHI_sun_liren_coup option = SUN_LIREN_FAILS }
 								AND = {
-									CHI = { is_ai = yes }
-									OR = {
-										has_game_rule = { rule = CHI_sun_liren_coup option = SUN_LIREN_FAILS }
-										AND = {
-											has_game_rule = { rule = CHI_sun_liren_coup option = DEFAULT }
-											is_historical_focus_on = yes
-										}
-									}
+									has_game_rule = { rule = CHI_sun_liren_coup option = DEFAULT }
+									is_historical_focus_on = yes
 								}
 							}
 						}
-						AND = {
-							has_game_rule = { rule = CHI_sun_liren_coup option = SUN_LIREN_SUCCEEDS }
-							date > 1955.1.1
-							CHI = { is_ai = yes }
-						}
 					}
 				}
-
+				AND = {
+					has_game_rule = { rule = CHI_sun_liren_coup option = SUN_LIREN_SUCCEEDS }
+					date > 1955.1.1
+					CHI = { is_ai = yes }
+				}
 			}
-			CHI = {country_event = KMT_Taiwan50s.1}
+		}
+		CHI = { country_event = KMT_Taiwan50s.1 }
 	}
 	if = {
 		limit = { original_tag = FRA }
@@ -6475,8 +6470,6 @@ ic_pulse = {
 						owner = UNT
 					}
 				}
-				set_temp_variable = { percent_change = 100 }
-				change_domestic_influence_percentage = yes
 				every_state = {
 					limit = { is_core_of = ANG }
 					add_core_of = UNT
