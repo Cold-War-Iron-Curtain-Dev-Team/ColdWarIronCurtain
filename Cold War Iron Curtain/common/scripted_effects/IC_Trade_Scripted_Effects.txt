@@ -850,6 +850,26 @@ cwic_update_trade_civ_neutrality = {
 	add_to_temp_variable = { cwic_tn_units = cwic_tn_cg }
 	set_temp_variable = { cwic_tn_used = cwic_tn_units }
 	round_temp_variable = cwic_tn_used
+	if = {
+		limit = { check_variable = { cwic_tn_used > cwic_tn_recent } }
+		set_variable = { cwic_tn_recent = cwic_tn_used }
+	}
+	else = {
+		multiply_variable = { cwic_tn_recent = 0.98 }
+		set_temp_variable = { cwic_tn_tmp = cwic_tn_used }
+		multiply_temp_variable = { cwic_tn_tmp = 0.02 }
+		add_to_variable = { cwic_tn_recent = cwic_tn_tmp }
+	}
+	set_variable = { cwic_tn_buffer = cwic_tn_recent }
+	multiply_variable = { cwic_tn_buffer = 0.25 }
+	add_to_variable = { cwic_tn_buffer = 1 }
+	round_variable = cwic_tn_buffer
+	clamp_variable = { var = cwic_tn_buffer min = 1 max = 5 }
+	if = {
+		limit = { check_variable = { cwic_tn_recent < 0.1 } }
+		set_variable = { cwic_tn_buffer = 0 }
+	}
+	add_to_temp_variable = { cwic_tn_used = cwic_tn_buffer }
 
 	set_variable = { cwic_tn_export_civs = num_of_civilian_factories }
 	add_to_variable = { cwic_tn_export_civs = num_of_military_factories }
@@ -952,6 +972,8 @@ cwic_update_true_factory_display = {
 	subtract_from_variable = { cwic_true_extra = cwic_true_owned }
 	clamp_variable = { var = cwic_true_extra min = 0 }
 	set_variable = { cwic_true_avail = num_of_available_civilian_factories }
+	subtract_from_variable = { cwic_true_avail = cwic_tn_buffer }
+	clamp_variable = { var = cwic_true_avail min = 0 }
 	set_variable = { cwic_true_inuse = cwic_true_total }
 	subtract_from_variable = { cwic_true_inuse = cwic_true_avail }
 	clamp_variable = { var = cwic_true_inuse min = 0 }
