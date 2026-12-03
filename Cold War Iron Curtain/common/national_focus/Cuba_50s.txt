@@ -14,7 +14,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		x = 18
 		y = 0
 		completion_reward = {
@@ -31,20 +31,35 @@ focus_tree = {
 		x = 6
 		y = 0
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 1111 = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT check_variable = { state_development < 5 } } }
+				1111 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 1113 = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT check_variable = { state_development < 5 } } }
+				1113 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = {
+					NOT = {
+						OR = {
+							1111 = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT check_variable = { state_development < 5 } }
+							1113 = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT check_variable = { state_development < 5 } }
+						}
+					}
+				}
+				capital_scope = {
+					if = {
+						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -91,7 +106,10 @@ focus_tree = {
 		x = 18
 		y = 18
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = CUB_1958_election_marker_tt
+				always = no
+			}
 		}
 	}
 	focus = {
@@ -185,7 +203,8 @@ focus_tree = {
 		x = 8
 		y = 1
 		completion_reward = {
-			add_ideas = national_bank
+			set_temp_variable = { Credit_Progress_Adjuster = 10 }
+			increase_credit_rating_progress = yes
 		}
 	}
 	focus = {
@@ -204,8 +223,11 @@ focus_tree = {
 		x = 6
 		y = 2
 		completion_reward = {
-			add_ideas = increase_the_wages
-			add_political_power = 100
+			if = {
+				limit = { check_variable = { current_workers_policy < 4 } }
+				set_temp_variable = { policy_target_temp = 4 }
+				swap_workers_ideas = yes
+			}
 		}
 	}
 	focus = {
@@ -305,7 +327,10 @@ focus_tree = {
 		x = 7
 		y = 3
 		completion_reward = {
-			remove_ideas = sugar_crisis
+			if = {
+				limit = { has_idea = sugar_crisis }
+				swap_ideas = { remove_idea = sugar_crisis add_idea = CUB_sugar_modernised }
+			}
 		}
 	}
 	focus = {
@@ -395,9 +420,9 @@ focus_tree = {
 		x = 6
 		y = 5
 		completion_reward = {
+			set_temp_variable = { corruption_change_temp = 0.02 }
+			cwic_change_corruption = yes
 			country_event = CubaRepression.4
-			set_temp_variable = { money_to_gain = 5 }
-			add_money_with_tooltip_effect = yes
 		}
 	}
 	focus = {
@@ -424,7 +449,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = CUB_President_Aguero
 		}
@@ -499,18 +524,16 @@ focus_tree = {
 		x = 12
 		y = 8
 		completion_reward = {
+			custom_effect_tooltip = CUB_Increased_Gambling_Kickbacks_effects_tt
 			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
+				if = {
+					limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
-			hidden_effect = {
-				remove_ideas = SOV_government_corruption
-				add_ideas = SOV_government_corruption_endemic
-			}
+			set_temp_variable = { corruption_change_temp = 0.03 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -525,9 +548,22 @@ focus_tree = {
 		}
 		x = 14
 		y = 20
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 		completion_reward = {
-			USA = {
-				country_event = CubaAguero.1
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = {
+					country_event = CubaAguero.1
+				}
 			}
 		}
 	}
@@ -547,7 +583,9 @@ focus_tree = {
 		x = 12
 		y = 21
 		completion_reward = {
-			add_ideas = paramilitarism_focus
+			add_timed_idea = { idea = paramilitarism_focus days = 365 }
+			set_variable = { THIS.idea_len_@token:paramilitarism_focus = 365 }
+			set_variable = { THIS.idea_date_@token:paramilitarism_focus = global.num_days }
 		}
 	}
 	focus = {
@@ -563,7 +601,9 @@ focus_tree = {
 		x = 17
 		y = 1
 		completion_reward = {
-			add_ideas = rights_for_people
+			add_timed_idea = { idea = rights_for_people days = 365 }
+			set_variable = { THIS.idea_len_@token:rights_for_people = 365 }
+			set_variable = { THIS.idea_date_@token:rights_for_people = global.num_days }
 		}
 	}
 	focus = {
@@ -599,11 +639,8 @@ focus_tree = {
 		x = 19
 		y = 1
 		completion_reward = {
-			add_timed_idea = {
-				idea = foriegn_economic_investments
-				days = 1250
-			}
-			set_variable = { THIS.idea_len_@token:foriegn_economic_investments = 1250 }
+			add_timed_idea = { idea = foriegn_economic_investments days = 730 }
+			set_variable = { THIS.idea_len_@token:foriegn_economic_investments = 730 }
 			set_variable = { THIS.idea_date_@token:foriegn_economic_investments = global.num_days }
 		}
 	}
@@ -623,7 +660,22 @@ focus_tree = {
 		x = 18
 		y = 2
 		completion_reward = {
-			add_ideas = urban_planning
+			if = {
+				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				315 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					if = {
+						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+						set_temp_variable = { development_progress_change = 20 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 		}
 	}
 	focus = {
@@ -698,11 +750,8 @@ focus_tree = {
 		x = 20
 		y = 3
 		completion_reward = {
-			add_timed_idea = {
-				idea = infrastructure_development
-				days = 1825
-			}
-			set_variable = { THIS.idea_len_@token:infrastructure_development = 1825 }
+			add_timed_idea = { idea = infrastructure_development days = 730 }
+			set_variable = { THIS.idea_len_@token:infrastructure_development = 730 }
 			set_variable = { THIS.idea_date_@token:infrastructure_development = global.num_days }
 		}
 	}
@@ -712,7 +761,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = CUB_Increase_Living_Standards
 		}
@@ -732,7 +781,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = CUB_Batistas_Coup
 		}
@@ -772,7 +821,13 @@ focus_tree = {
 		x = 20
 		y = 8
 		completion_reward = {
-			add_ideas = one_party_state
+			if = {
+				limit = { has_idea = repression }
+				swap_ideas = { remove_idea = repression add_idea = one_party_state }
+			}
+			else = {
+				add_ideas = one_party_state
+			}
 		}
 	}
 	focus = {
@@ -788,12 +843,12 @@ focus_tree = {
 		x = 24
 		y = 7
 		completion_reward = {
-			add_timed_idea = {
-				idea = repression
-				days = 600
+			if = {
+				limit = { NOT = { has_idea = one_party_state } }
+				add_timed_idea = { idea = repression days = 600 }
+				set_variable = { THIS.idea_len_@token:repression = 600 }
+				set_variable = { THIS.idea_date_@token:repression = global.num_days }
 			}
-			set_variable = { THIS.idea_len_@token:repression = 600 }
-			set_variable = { THIS.idea_date_@token:repression = global.num_days }
 			add_stability = -0.05
 		}
 	}
@@ -894,8 +949,21 @@ focus_tree = {
 		}
 		x = 26
 		y = 20
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 		completion_reward = {
-			country_event = CubaSterling.1
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = { country_event = CubaSterling.1 }
+			}
 		}
 	}
 	focus = {
@@ -904,7 +972,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = CUB_President_Sterling
 		}
@@ -924,7 +992,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = CUB_Request_American_Mediation
 		}
@@ -934,8 +1002,15 @@ focus_tree = {
 		x = 24
 		y = 21
 		completion_reward = {
-			add_ideas = rights_for_people
-			remove_ideas = repression
+			if = {
+				limit = { has_idea = repression }
+				swap_ideas = { remove_idea = repression add_idea = rights_for_people }
+			}
+			else_if = {
+				limit = { check_variable = { current_media_policy < 4 } }
+				set_temp_variable = { policy_target_temp = 4 }
+				swap_media_ideas = yes
+			}
 		}
 	}
 	focus = {
@@ -1063,6 +1138,7 @@ focus_tree = {
 		id = CUB_American_Weaponry
 		available = {
 			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 		icon = GFX_FocusM16s
 		search_filters = {
@@ -1074,12 +1150,21 @@ focus_tree = {
 		}
 		x = 32
 		y = 2
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 		completion_reward = {
-			add_political_power = -100
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 10000
-				producer = USA
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				add_political_power = -100
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_0
+					amount = 10000
+					producer = USA
+				}
 			}
 		}
 	}
@@ -1087,6 +1172,7 @@ focus_tree = {
 		id = CUB_American_Artillery
 		available = {
 			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 		icon = GFX_Cannon
 		search_filters = {
@@ -1098,12 +1184,21 @@ focus_tree = {
 		}
 		x = 36
 		y = 2
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 		completion_reward = {
-			add_political_power = -100
-			add_equipment_to_stockpile = {
-				type = artillery_equipment_1
-				amount = 300
-				producer = USA
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				add_political_power = -100
+				add_equipment_to_stockpile = {
+					type = artillery_equipment_1
+					amount = 300
+					producer = USA
+				}
 			}
 		}
 	}
@@ -1111,6 +1206,7 @@ focus_tree = {
 		id = CUB_Import_American_Tanks
 		available = {
 			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 		icon = GFX_Import_M4
 		search_filters = {
@@ -1125,27 +1221,36 @@ focus_tree = {
 		}
 		x = 34
 		y = 3
-		completion_reward = {
-			add_political_power = -125
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				USA = {
-					cwic_supply_mbt_equipment_2 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_2
-					amount = 150
-					producer = USA
-					variant_name = "M46 Patton"
-				}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
 			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_2
-					amount = 150
-					producer = USA
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				add_political_power = -125
+				if = {
+					limit = {
+						has_dlc = "No Step Back"
+					}
+					USA = {
+						cwic_supply_mbt_equipment_2 = yes
+					}
+					add_equipment_to_stockpile = {
+						type = medium_tank_chassis_2
+						amount = 150
+						producer = USA
+						variant_name = "M46 Patton"
+					}
+				}
+				else = {
+					add_equipment_to_stockpile = {
+						type = mbt_equipment_2
+						amount = 150
+						producer = USA
+					}
 				}
 			}
 		}
@@ -1235,6 +1340,7 @@ focus_tree = {
 		id = CUB_American_Douglas_A_20s
 		available = {
 			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 		icon = GFX_douglas_a_20_transports
 		search_filters = {
@@ -1249,12 +1355,21 @@ focus_tree = {
 		}
 		x = 41
 		y = 3
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 		completion_reward = {
-			add_political_power = -75
-			add_equipment_to_stockpile = {
-				type = CAS_equipment_2
-				amount = 150
-				producer = USA
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				add_political_power = -75
+				add_equipment_to_stockpile = {
+					type = CAS_equipment_2
+					amount = 150
+					producer = USA
+				}
 			}
 		}
 	}
@@ -1328,17 +1443,16 @@ focus_tree = {
 		x = 16
 		y = 8
 		completion_reward = {
+			custom_effect_tooltip = CUB_Profit_from_the_Drug_Trade_effects_tt
 			capital_scope = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = office_park
-					level = 2
-					instant_build = yes
+				if = {
+					limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
-			hidden_effect = {
-				add_ideas = SOV_government_corruption
-			}
+			set_temp_variable = { corruption_change_temp = 0.04 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -1357,12 +1471,20 @@ focus_tree = {
 		x = 14
 		y = 9
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				315 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					if = {
+						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 			country_event = CubaTourism.1
@@ -1420,7 +1542,9 @@ focus_tree = {
 		x = 21
 		y = 12
 		completion_reward = {
-			add_ideas = gulag_politic
+			add_timed_idea = { idea = gulag_politic days = 365 }
+			set_variable = { THIS.idea_len_@token:gulag_politic = 365 }
+			set_variable = { THIS.idea_date_@token:gulag_politic = global.num_days }
 		}
 	}
 	focus = {
@@ -1439,18 +1563,10 @@ focus_tree = {
 		x = 18
 		y = 12
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_union_temp_0
-				remove_ideas = policy_union_temp_1
-				remove_ideas = policy_union_temp_2
-				remove_ideas = policy_union_temp_3
-				remove_ideas = policy_union_temp_4
-			}
-			add_ideas = policy_union_temp_0
-			add_timed_idea = {
-				idea = union_instability_cooldown
-				days = 90
-			}
+			custom_effect_tooltip = CUB_Ban_Strikes_effects_tt
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_workers_ideas = yes
+			add_timed_idea = { idea = union_instability_cooldown days = 90 }
 			set_variable = { THIS.idea_len_@token:union_instability_cooldown = 90 }
 			set_variable = { THIS.idea_date_@token:union_instability_cooldown = global.num_days }
 		}
@@ -1499,7 +1615,9 @@ focus_tree = {
 		x = 23
 		y = 13
 		completion_reward = {
-			add_ideas = death_squads
+			add_timed_idea = { idea = death_squads days = 365 }
+			set_variable = { THIS.idea_len_@token:death_squads = 365 }
+			set_variable = { THIS.idea_date_@token:death_squads = global.num_days }
 		}
 	}
 	focus = {
@@ -1518,9 +1636,22 @@ focus_tree = {
 		x = 15
 		y = 15
 		completion_reward = {
-			country_event = CubaRepression.4
-			set_temp_variable = { money_to_gain = 5 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				315 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					if = {
+						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 		}
 	}
 	focus = {
@@ -1563,14 +1694,9 @@ focus_tree = {
 		x = 20
 		y = 13
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_media_temp_0
-				remove_ideas = policy_media_temp_1
-				remove_ideas = policy_media_temp_2
-				remove_ideas = policy_media_temp_3
-				remove_ideas = policy_media_temp_3a
-			}
-			add_ideas = policy_media_temp_0
+			custom_effect_tooltip = CUB_Mass_Censorship_effects_tt
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_media_ideas = yes
 		}
 	}
 	focus = {
@@ -1588,8 +1714,23 @@ focus_tree = {
 		}
 		x = 16
 		y = 13
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 		completion_reward = {
-			add_ideas = american_advisors
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				add_timed_idea = { idea = american_advisors days = 730 }
+				set_variable = { THIS.idea_len_@token:american_advisors = 730 }
+				set_variable = { THIS.idea_date_@token:american_advisors = global.num_days }
+			}
 		}
 	}
 	focus = {
@@ -1626,13 +1767,20 @@ focus_tree = {
 		}
 		x = 14
 		y = 14
-		completion_reward = {
-			add_timed_idea = {
-				idea = tax_cuts
-				days = 750
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CUB_corporate_tax_cut_available_tt
+				check_variable = { corporate_tax_level_value > 1 }
 			}
-			set_variable = { THIS.idea_len_@token:tax_cuts = 750 }
-			set_variable = { THIS.idea_date_@token:tax_cuts = global.num_days }
+		}
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = CUB_corporate_tax_floor_tt
+				NOT = { check_variable = { corporate_tax_level_value > 1 } }
+			}
+		}
+		completion_reward = {
+			decrease_corporate_tax_rate = yes
 		}
 	}
 	focus = {
@@ -1675,8 +1823,15 @@ focus_tree = {
 		y = 15
 		completion_reward = {
 			remove_ideas = death_squads
-			add_ideas = rightwing_deathsquads
-			add_ideas = repression
+			add_timed_idea = { idea = rightwing_deathsquads days = 365 }
+			set_variable = { THIS.idea_len_@token:rightwing_deathsquads = 365 }
+			set_variable = { THIS.idea_date_@token:rightwing_deathsquads = global.num_days }
+			if = {
+				limit = { NOT = { has_idea = one_party_state } }
+				add_timed_idea = { idea = repression days = 600 }
+				set_variable = { THIS.idea_len_@token:repression = 600 }
+				set_variable = { THIS.idea_date_@token:repression = global.num_days }
+			}
 		}
 	}
 	focus = {
@@ -1691,8 +1846,23 @@ focus_tree = {
 		}
 		x = 13
 		y = 13
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 		completion_reward = {
-			add_ideas = capitalism_intensifies
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				step_towards_market = yes
+				add_opinion_modifier = { target = USA modifier = small_increase }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
 		}
 	}
 	focus = {
@@ -1712,7 +1882,9 @@ focus_tree = {
 		y = 16
 		completion_reward = {
 			remove_ideas = gulag_politic
-			add_ideas = gulag_politic_expanded
+			add_timed_idea = { idea = gulag_politic_expanded days = 365 }
+			set_variable = { THIS.idea_len_@token:gulag_politic_expanded = 365 }
+			set_variable = { THIS.idea_date_@token:gulag_politic_expanded = global.num_days }
 		}
 	}
 	focus = {
@@ -1767,15 +1939,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
-		prerequisite = {
-			focus = CUB_Employ_Torture
-		}
-		prerequisite = {
-			focus = CUB_Purge_the_Officer_Corp
-		}
+		cost = 3
 		x = 18
 		y = 17
+		prerequisite = { focus = CUB_Batistas_Coup }
+		available = {
+			date > 1958.11.3
+			custom_trigger_tooltip = {
+				tooltip = CUB_election_unresolved_tt
+				NOT = {
+					OR = {
+						has_country_flag = CUB_1958_REVOLUTION
+						has_country_flag = CUB_1958_AGUERO
+						has_country_flag = CUB_1958_STERLING
+						has_completed_focus = CUB_The_Elections_of_1958
+					}
+				}
+			}
+		}
 		completion_reward = {
 			country_event = CubaRepression.10
 			add_stability = -0.01
@@ -1793,10 +1974,15 @@ focus_tree = {
 		}
 		x = 18
 		y = 21
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CUB_1958_revolution_marker_tt
+				has_country_flag = CUB_1958_REVOLUTION
+				always = no
+			}
+		}
 		completion_reward = {
-			cuban_revolution_super_event = yes
-			news_event = Cuban_Revolution.1
-			load_focus_tree = Cuba_60s
+			custom_effect_tooltip = CUB_1958_revolution_marker_tt
 		}
 	}
 	focus = {
@@ -1811,78 +1997,15 @@ focus_tree = {
 		}
 		x = 18
 		y = 19
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CUB_1958_revolution_marker_tt
+				has_country_flag = CUB_1958_REVOLUTION
+				always = no
+			}
+		}
 		completion_reward = {
-			complete_national_focus = CUB_The_Cuban_Revolution
-			complete_national_focus = CUB_victorious_blaze
-			set_politics = {
-				ruling_party = nationalist
-				elections_allowed = no
-			}
-			create_country_leader = {
-				name = "Fidel Castro"
-				picture = "Fidel_Castro_60s.dds"
-				expire = "1965.1.1"
-				ideology = left_nationalist
-			}
-			set_party_name = {
-				ideology = nationalist
-				long_name = "Movimiento 26 de Julio"
-				name = "M-26-7"
-			}
-			hidden_effect = {
-				drop_cosmetic_tag = yes
-				1111 = {
-					clr_state_flag = CUB_target
-					clr_state_flag = insurg_lvl2
-					remove_province_modifier = {
-						static_modifiers = {
-							insurgency_tier2
-						}
-						province = {
-							all_provinces = yes
-						}
-					}
-					add_state_modifier = {
-						modifier = {
-							local_factory_sabotage = -0.15
-						}
-					}
-				}
-				1112 = {
-					clr_state_flag = CUB_target
-					clr_state_flag = insurg_lvl2
-					remove_province_modifier = {
-						static_modifiers = {
-							insurgency_tier2
-						}
-						province = {
-							all_provinces = yes
-						}
-					}
-					add_state_modifier = {
-						modifier = {
-							local_factory_sabotage = -0.15
-						}
-					}
-				}
-				1113 = {
-					clr_state_flag = CUB_target
-					clr_state_flag = insurg_lvl2
-					remove_province_modifier = {
-						static_modifiers = {
-							insurgency_tier2
-						}
-						province = {
-							all_provinces = yes
-						}
-					}
-					add_state_modifier = {
-						modifier = {
-							local_factory_sabotage = -0.15
-						}
-					}
-				}
-			}
+			custom_effect_tooltip = CUB_1958_revolution_marker_tt
 		}
 	}
 	focus = {
@@ -1899,7 +2022,9 @@ focus_tree = {
 		y = 22
 		completion_reward = {
 			news_event = Cuban_Revolution.10
-			load_focus_tree = Cuba_60s
+			set_country_flag = CUB_1958_AGUERO
+			set_country_flag = focus_tree_60_reset
+			load_focus_tree = { tree = Cuba_60s keep_completed = yes }
 			complete_national_focus = CUB_the_final_revoultion
 		}
 	}
@@ -1916,12 +2041,13 @@ focus_tree = {
 		x = 24
 		y = 22
 		completion_reward = {
-			add_timed_idea = {
-				idea = land_reform
-				days = 1250
-			}
+			add_timed_idea = { idea = land_reform days = 1250 }
 			set_variable = { THIS.idea_len_@token:land_reform = 1250 }
 			set_variable = { THIS.idea_date_@token:land_reform = global.num_days }
+			set_country_flag = CUB_1958_STERLING
+			custom_effect_tooltip = CUB_sterling_transition_tt
+			set_country_flag = focus_tree_60_reset
+			load_focus_tree = { tree = Cuba_60s keep_completed = yes }
 		}
 	}
 }
