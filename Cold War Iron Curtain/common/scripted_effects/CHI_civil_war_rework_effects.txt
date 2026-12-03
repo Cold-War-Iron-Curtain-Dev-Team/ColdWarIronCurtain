@@ -1,0 +1,94 @@
+# Shared by both bss.221 choices. The event retains the route-specific education and YAN switch.
+CHI_CCW_initialize_taiwan = {
+	set_global_flag = ROC_taiwan
+	set_global_flag = PRC_Victory
+	set_global_flag = CCW_Over
+	clr_global_flag = CCW_Started
+	clr_global_flag = roc_stalled_ccp
+	set_country_flag = Retreat_to_Taiwan
+	load_focus_tree = ROC_50s
+	CHI_li_mi = { retire = yes }
+	remove_ideas = {
+		CHI_Peasant_revolts
+		CHI_Chiang_Li_Conflict_1
+		CHI_Chiang_Li_Conflict_2
+		CHI_Warlord_Armies
+		CHI_Warlord_Armies_2
+		CHI_Warlord_Armies_3
+		CHI_Warlord_Armies_4
+		CHI_centralized_command
+		CHI_defend_free_china
+		CHI_Tridemist_Crusade_against_Communism
+		CHI_reformed_NBIS
+		CHI_Peasant_appeased
+		CHI_Supply_Node
+		american_advisors
+	}
+	add_ideas = {
+		CHI_Taiwan_Japanese_remnants
+		CHI_government_corruption
+		antiquated_agricultural_sector_2
+	}
+	set_political_power = 0
+	add_dynamic_modifier = { modifier = kmt_party_unity_50s_taiwan }
+	add_dynamic_modifier = { modifier = kmt_influence_50s_taiwan }
+	add_dynamic_modifier = { modifier = native_unrest_50s_taiwan }
+	set_variable = { kmt_50s_unity_taiwan_surrender_var = -0.15 }
+	set_variable = { kmt_50s_unity_taiwan_drift_defence_var = -0.3 }
+	set_variable = { kmt_50s_unity_taiwan_research_var = -0.15 }
+	set_variable = { kmt_50s_influence_taiwan_var = 0.05 }
+	set_variable = { kmt_50s_native_taiwan_var = -0.2 }
+	set_variable = { kmt_50s_native_taiwan_recruitablepop_var = -0.3 }
+	set_popularities = {
+		democratic = 0
+		communism = 5
+		fascism = 7.5
+		nationalist = 50
+		monarchism = 0
+		neutrality = 0
+		islamism = 0
+		radical_shiaism = 0
+		Social_Democratic = 7.5
+		Social_Liberalism = 10
+		Salafism = 0
+		Liberal_Conservatism = 10
+		conservative = 0
+		Christian_Democratic = 0
+		socialist = 0
+		centrist = 0
+		liberal = 0
+		trotskyism = 0
+		maoism = 10
+	}
+	set_portraits = {
+		character = CHI_chiang_kai_shek
+		civilian = { large = "gfx/leaders/CHI/Chiang_Kai_Shek_50s_Defeat.dds" }
+		army = { large = "gfx/leaders/CHI/Chiang_Kai_Shek_60s.dds" }
+	}
+}
+
+CHI_CCW_queue_retreat = {
+	if = {
+		limit = {
+			has_focus_tree = ROC_50s_Civil_War
+			NOT = { has_country_flag = CHI_CCW_retreat_notice_queued }
+		}
+		set_country_flag = CHI_CCW_retreat_notice_queued
+		country_event = bss.221
+	}
+}
+
+CHI_CCW_evacuate_from_state = {
+	if = {
+		limit = {
+			$SOURCE$ = { is_controlled_by = ROOT }
+			CHI_CCW_has_evacuation_destination = yes
+		}
+		$SOURCE$ = { add_manpower = $LOSS$ }
+		if = {
+			limit = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+			593 = { add_manpower = $PEOPLE$ }
+		}
+		else = { 591 = { add_manpower = $PEOPLE$ } }
+	}
+}
