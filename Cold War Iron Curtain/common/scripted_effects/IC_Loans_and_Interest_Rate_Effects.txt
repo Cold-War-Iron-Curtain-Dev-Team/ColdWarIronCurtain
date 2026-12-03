@@ -2259,13 +2259,19 @@ cwic_compact_debt_arrays = {
 		if = {
 			limit = {
 				OR = {
-					check_variable = { debtTotalsArray^cwic_debt_i < 0.001 }
+					check_variable = { debtTotalsArray^cwic_debt_i <= 0 }
 					check_variable = { debtOwnerArray^cwic_debt_i = 0 }
+					AND = {
+						NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 12 } }
+						check_variable = { debtTotalsArray^cwic_debt_i < 0.001 }
+					}
 				}
 			}
 			set_temp_variable = { cwic_debt_drop = 1 }
 		}
-		else = {
+		else_if = {
+			# Keep new bilateral contracts distinct so each keeps its own installment schedule.
+			limit = { NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 12 } } }
 			for_loop_effect = {
 				end = cwic_debt_i
 				value = cwic_debt_j

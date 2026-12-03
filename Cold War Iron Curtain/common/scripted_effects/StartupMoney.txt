@@ -338,6 +338,53 @@ cwic_seed_starting_debt = {
 		add_to_variable = { currentDebtPayments = debtPaymentArray^i }
 	}
 }
+
+# 1980 general-government gross debt as a fraction of GDP or GNP, Table 7.
+# https://www.elibrary.imf.org/display/book/9781557751188/ch01.xml
+# The domestic 20-year loan represents the opening stock in the existing ledger.
+cwic_seed_1980_starting_debt = {
+	set_temp_variable = { cwic_opening_debt_ratio = 0 }
+	if = { limit = { tag = USA } set_temp_variable = { cwic_opening_debt_ratio = 0.379 } }
+	else_if = { limit = { tag = ENG } set_temp_variable = { cwic_opening_debt_ratio = 0.546 } }
+	else_if = { limit = { tag = FRA } set_temp_variable = { cwic_opening_debt_ratio = 0.373 } }
+	else_if = { limit = { tag = WGR } set_temp_variable = { cwic_opening_debt_ratio = 0.325 } }
+	else_if = { limit = { tag = ITA } set_temp_variable = { cwic_opening_debt_ratio = 0.585 } }
+	else_if = { limit = { tag = CAN } set_temp_variable = { cwic_opening_debt_ratio = 0.447 } }
+	else_if = { limit = { tag = JAP } set_temp_variable = { cwic_opening_debt_ratio = 0.520 } }
+	if = {
+		limit = {
+			check_variable = { cwic_opening_debt_ratio > 0 }
+			check_variable = { grossdomesticproduct > 0 }
+		}
+		set_country_flag = cwic_opening_debt_1980_seeded
+		set_temp_variable = {
+			purchase_amount_temp = {
+				value = grossdomesticproduct
+				multiply = cwic_opening_debt_ratio
+				subtract = currentDebt
+			}
+		}
+		if = {
+			limit = { check_variable = { purchase_amount_temp > 0 } }
+			set_temp_variable = { lender_temp = 2 }
+			set_temp_variable = { current_index_temp = 3 }
+			add_loans_effect = yes
+			set_temp_variable = {
+				cwic_opening_debt_interest = {
+					value = loan_amount
+					subtract = debtPayment
+					multiply = potential_loan_interest
+					divide = 12
+				}
+			}
+			add_to_variable = { currentDebtPayments = cwic_opening_debt_interest }
+			add_to_variable = { cwic_interest_payments = cwic_opening_debt_interest }
+			set_variable = { display_balance = { value = IncomeCheck subtract = currentDebtPayments } }
+			set_variable = { cwic_monthly_balance = display_balance }
+		}
+	}
+}
+
 cwic_calculate_generic_starting_debt = {
 	if = {
 		limit = { has_variable = grossdomesticproduct }
