@@ -6475,30 +6475,34 @@ def validate_carrier_blueprint_sprites() -> None:
 validate_carrier_blueprint_sprites()
 
 
-NSB_HIDDEN_LEGACY_ARMOUR_TECHS = tuple(
-    f"{family}_{tier}"
-    for family in ("spaag", "sp_artillery", "light_sp_artillery", "heavy_sp_artillery")
-    for tier in range(1, 6)
-)
+NSB_HIDDEN_LEGACY_ARMOUR_TECHS = {
+    "artillery.txt": tuple(
+        f"{family}_{tier}"
+        for family in ("spaag", "sp_artillery", "light_sp_artillery", "heavy_sp_artillery", "tank_destroyer")
+        for tier in range(1, 6)
+    ),
+    "rocket.txt": tuple(f"atgm_carrier_{tier}" for tier in range(5)),
+}
 
 
 def validate_nsb_hidden_legacy_armour_techs() -> None:
-    """SP artillery and SPAAG technologies are hidden on NSB, where the designer
-    builds those vehicles; every battalion they enable must still be enabled by a
-    technology NSB players can see."""
-    techs = dict(top_level_blocks(code_only(text(TECH_DIR / "artillery.txt")), "technologies"))
+    """Legacy SP artillery, SPAAG, tank destroyer and ATGM carrier technologies are
+    hidden on NSB, where the designer builds those vehicles; every battalion they enable
+    must still be enabled by a technology NSB players can see."""
     nsb_hidden = re.compile(r'NOT\s*=\s*\{\s*has_dlc\s*=\s*"No Step Back"\s*\}')
     hidden_subunits: set[str] = set()
-    for tech in NSB_HIDDEN_LEGACY_ARMOUR_TECHS:
-        block = techs.get(tech)
-        if block is None:
-            fail(f"artillery.txt is missing {tech}")
-            continue
-        gates = keyed_blocks(block, "allow_branch")
-        if len(gates) != 1 or not nsb_hidden.search(gates[0]):
-            fail(f"{tech} must declare allow_branch = {{ NOT = {{ has_dlc = \"No Step Back\" }} }}")
-        for body in keyed_blocks(block, "enable_subunits"):
-            hidden_subunits.update(body.split())
+    for filename, names in NSB_HIDDEN_LEGACY_ARMOUR_TECHS.items():
+        techs = dict(top_level_blocks(code_only(text(TECH_DIR / filename)), "technologies"))
+        for tech in names:
+            block = techs.get(tech)
+            if block is None:
+                fail(f"{filename} is missing {tech}")
+                continue
+            gates = keyed_blocks(block, "allow_branch")
+            if len(gates) != 1 or not nsb_hidden.search(gates[0]):
+                fail(f"{tech} must declare allow_branch = {{ NOT = {{ has_dlc = \"No Step Back\" }} }}")
+            for body in keyed_blocks(block, "enable_subunits"):
+                hidden_subunits.update(body.split())
     nsb_root = dict(top_level_blocks(code_only(text(TECH_DIR / "NSB_armor.txt")), "technologies")).get(
         "nsb_iw_armored_vehicles", ""
     )
