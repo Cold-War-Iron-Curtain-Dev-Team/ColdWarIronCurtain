@@ -10,11 +10,11 @@ own branch on 2 December 2026 so that it can be merged on its own.
 
 ## Overview
 
-- **99 exhibits and 49 world reports**, in `events/CWIC_Museum_events.txt` (namespace
+- **103 exhibits and 49 world reports**, in `events/CWIC_Museum_events.txt` (namespace
   `cwic_museum`).
-- **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN, SOV and POL. A host is added to the
-  `on_monthly` hook's list in `common/on_actions/CWIC_Museum_on_actions.txt`; Poland was added
-  on 2 December 2026 for CD Projekt (204).
+- **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN, SOV, POL and SWE. A host is added to the
+  `on_monthly` hook's list in `common/on_actions/CWIC_Museum_on_actions.txt`; Poland and Sweden
+  were added on 2 December 2026 for CD Projekt (204) and Paradox Entertainment (205).
 - **Sections of the events file:**
 
   | Ids | Section |
@@ -31,7 +31,7 @@ own branch on 2 December 2026 so that it can be merged on its own.
   | 80-88 | Japan: Clock Tower, Famicom Disk System, Mega Drive, Super Famicom, Saturn, Gundam Wing, Nintendo 64, Dreamcast, PlayStation |
   | 89-92 | Tetris and Elorg (SOV), the first Love Parade (WGR), Alone in the Dark (FRA) |
   | 93-99, 74-79, 68-69 | Japan: the MSX, Nausicaa, the PC Engine, Street Fighter II, Sailor Moon, Akira, the MiniDisc, PlayStation 2, Spirited Away, Hayabusa, Pokemon Red and Green, the Tamagotchi, the Prius, i-mode and AIBO |
-  | 200-204 | More exhibits, from 200: Ape Escape, Metal Gear, Metal Gear 2 and Metal Gear Solid (JAP); the founding of CD Projekt (POL) |
+  | 200-208 | More exhibits, from 200: Ape Escape, Metal Gear, Metal Gear 2 and Metal Gear Solid (JAP); the founding of CD Projekt (POL); the founding of Paradox Entertainment (SWE); the first Assembly party, Future Crew's Second Reality and the founding of Remedy (FIN) |
 
 - **No game rule.** The museum is always on. Its whole cost is one monthly check, which leaves
   at once for any country that is not a host.

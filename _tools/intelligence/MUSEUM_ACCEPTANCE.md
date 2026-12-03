@@ -59,6 +59,15 @@ Result after Metal Gear (201) and Metal Gear 2 (202), each with its own recordin
 report: `check_museum.py` passed 18 of 18, the bibliography is current, and every event the
 museum's scripts fire is defined (245 of them).
 
+Result after CD Projekt (204, Poland, a new host) and the Finnish demo scene (206: the first
+Assembly party; 207: Second Reality; 208: the founding of Remedy), none with a world report:
+`check_museum.py` passed 18 of 18, the bibliography is current, and every event the museum's
+scripts fire is defined (253 of them).
+
+Result after Paradox Entertainment (205, Sweden, a new host; no world report) and a cue for
+Evangelion (36, report 136), the series' opening song: `check_museum.py` passed 18 of 18, the
+bibliography is current, and every event the museum's scripts fire is defined (255 of them).
+
 These checks do not run the game.
 
 ## Remaining native sign-off gates

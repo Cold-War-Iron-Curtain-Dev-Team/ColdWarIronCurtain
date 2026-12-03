@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (96)
+## Freely licensed (100)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -88,6 +88,10 @@ the licence name to travel with the picture.
 | `cwic_news_m08_atari_slump_1983.png` | Atari's 2600 video game system, four-switch wood-grain model (1980-1982) | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Atari-2600-Wood-4Sw-Set.jpg |
 | `cwic_news_m09_atari_sold_1984.png` | Atari's 800XL home computer (1983) | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Atari-800XL.jpg |
 | `cwic_news_m88_playstation_1994.png` | Sony's first Japanese PlayStation, SCPH-1000 | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:PlayStation-SCPH-1000-with-Controller.jpg |
+| `cwic_news_m205_paradox_2000.png` | Johan Andersson, Paradox's chief programmer in 2000, photographed in 2009 (no free photograph of the 2000 company exists) | Staffan Vilcans | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Johan_Andersson_2009.jpg |
+| `cwic_news_m206_assembly_1992.png` | Commodore's Amiga 500 Plus, the kind of machine most visitors brought (no free photograph of the 1992 party exists) | Ajne01 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Commodore_Amiga_500+.jpg |
+| `cwic_news_m207_second_reality_1993.png` | The title frame of Second Reality | Future Crew (released with the source in 2013) | Public domain | https://commons.wikimedia.org/wiki/File:FC-SR-logo.jpg |
+| `cwic_news_m208_remedy_1995.png` | The centre of Tapiola, Espoo, in 1990 (no free photograph of the founders or their premises exists) | Volker von Bonin | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Tapiolan_keskustaa_1990_(HK7137-39).tif |
 | `cwic_news_m204_cd_projekt_1994.png` | Marcin Iwinski, co-founder of CD Projekt, speaking at the Game Developers Conference, 2012 | Official GDC (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Marcin_Iwi%C5%84ski_-_Game_Developers_Conference_2012_-_01.jpg |
 | `cwic_news_m201_metal_gear_1987.png` | Panasonic's FS-A1, an MSX2 home computer, photographed in 2018 | Solomon203 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Panasonic_FS-A1_20180519a.jpg |
 | `cwic_news_m202_metal_gear_2_1990.png` | Panasonic's FS-A1WSX, an MSX2+ home computer, photographed in 2014 | Florian Schaeffer (written with an a-umlaut on the file page) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fs-a1wsx_msx2+.jpg |

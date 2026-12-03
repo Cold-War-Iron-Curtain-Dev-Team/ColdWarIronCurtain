@@ -93,7 +93,11 @@ reaches them. For that, play a country that is not a host and let the day come (
 | Japan | `event cwic_museum.201`, then `.202` | Konami's Metal Gear (MSX2, 1987) and Metal Gear 2: Solid Snake (1990): each builds an office park in Keihanshin (Konami's Kobe) and gives one software research bonus, and each plays its own recording once, about 17 seconds. No world reports (added 2 December 2026) |
 | Japan | `event cwic_museum.203` then `.303` | Konami's Metal Gear Solid (1998): an office park in the Tokyo Metropolitan Area and one software research bonus. Its closing song, "The Best Is Yet to Come", plays once, about 45 seconds; the report `.303` stays silent for Japan, which has heard it (added 2 December 2026) |
 | Germany or any non-host (`tag WGR`) | `event cwic_museum.303` | The report plays the Metal Gear Solid song to a player who has not heard it |
+| Japan | `event cwic_museum.36` then `.136` | Evangelion premieres on TV Tokyo (1995): its opening song, "A Cruel Angel's Thesis", plays once, about 31 seconds; the report `.136` stays silent for Japan, which has heard it (cue added 2 December 2026) |
+| Germany or any non-host (`tag WGR`) | `event cwic_museum.136` | The report plays the Evangelion song to a player who has not heard it |
 | Poland (`tag POL`) | `event cwic_museum.204` | CD Projekt is set up in Warsaw (1994): an office park in Warszawskie (state 10) and one software research bonus; no world report. Poland is a new host (added 2 December 2026) |
+| Sweden (`tag SWE`) | `event cwic_museum.205` | Target Games' computer game division trades as Paradox Entertainment (2000): an office park in Stockholm (state 141) and one software research bonus; no world report. Sweden is a new host (added 2 December 2026) |
+| Finland (`tag FIN`) | `event cwic_museum.206`, `.207`, `.208` | The Finnish demo scene: the first Assembly party in Kauniainen (1992) and Future Crew's Second Reality (1993) each give one research bonus (computing, software); the founding of Remedy in Espoo (1995) builds an office park in Uusimaa (state 111) and gives one software research bonus. No world reports (added 2 December 2026) |
 | Finland (`tag FIN`) | `event cwic_museum.64` then `.164` | Torvalds's announcement; Finland is a museum host |
 | Germany (`tag WGR`) | `event cwic_museum.65`, `.66` | The .mp3 extension and the Btx hack |
 | Germany | `event cwic_museum.91` | The first Love Parade (1989): stability; no world report (added 2 December 2026) |
@@ -114,6 +118,8 @@ and the Love Parade (91), which gives stability. The effect is one of:
     Solid) and the space institute ISAS (Hayabusa): Tokyo Metropolitan Area, 282;
   - Toyota: Chuo-Tokai, 532;
   - CD Projekt: Warszawskie (Warsaw), 10;
+  - Paradox Entertainment: Stockholm, 141;
+  - Remedy: Uusimaa (Espoo), 111;
   - another core state if that one is not owned and controlled.
 
   Check that the building appears in the state.
@@ -145,7 +151,7 @@ comment above its event. Seen on 1 December from a start on 28 December 1983:
 For any other exhibit, note the day and the hour.
 
 **What to look for on a world report.** Play a country that is not a host and let the
-exhibit's day pass. Italy will do: the hosts are USA, CAN, ENG, WGR, FRA, JAP, FIN, SOV and POL.
+exhibit's day pass. Italy will do: the hosts are USA, CAN, ENG, WGR, FRA, JAP, FIN, SOV, POL and SWE.
 
 - The report should appear two days later, once.
 - A country that had the exhibit should never get the report.
