@@ -1,0 +1,112 @@
+# The southern Dai-Viet premiership (Ha-Thuc-Ky): Diem's removal, the appointment, the starting hand
+# and the Party Unity meter.
+# Branch: common/national_focus/VIE_50s_DaiViet.txt. Events: events/VIE_DaiViet_Events.txt (namespace DaiVietPM).
+# No >= in check_variable - the engine does not accept it. Compare against one less.
+
+# Diem leaves office on the coup route (DaiVietPM.1). The same steps as VIE_PMs.9, without its text,
+# which tells the referendum story and does not fit a coup.
+VIE_DV_remove_Diem = {
+	VIE_vacate_premiership = yes
+	set_politics = {
+		ruling_party = neutrality
+		elections_allowed = no
+	}
+	clr_country_flag = VIE_PM_Ngo_Dinh_Diem
+	set_country_flag = VIE_PM_Ngo_Dinh_Diem_Retired
+	# Diem's own standoff with General Hinh ends with his premiership: its events (Diem.22, Diem.23) are written for him.
+	if = {
+		limit = { has_country_flag = VIE_Hinh_Crisis }
+		hidden_effect = {
+			clr_country_flag = VIE_Hinh_Crisis
+			remove_mission = VIE_Hinh_Coup_Attempt
+		}
+	}
+}
+
+# Ha-Thuc-Ky takes office (DaiVietPM.2, both routes). A premier under the throne: the Dai-Viet
+# Quoc-Dan Dang (the VIE fascism party, parties_l_english.yml) rules, and there is no election.
+VIE_Ha_Thuc_Ky_take_office = {
+	if = {
+		limit = { NOT = { has_character = VIE_Ha_Thuc_Ky } }
+		recruit_character = VIE_Ha_Thuc_Ky
+	}
+	promote_character = VIE_Ha_Thuc_Ky
+	set_politics = {
+		ruling_party = fascism
+		elections_allowed = no
+	}
+	clr_country_flag = VIE_No_Initial_PM
+	set_country_flag = VIE_PM_Ha_Thuc_Ky
+	set_country_flag = VIE_DV_Took_Office	# permanent: closes VIE_Assign_Ha_Thuc_Ky_PM and the coup route
+	reset_favoritism_minigame = yes
+	set_country_flag = VIE_Opposition_Ha_Thuc_Ky
+	set_country_flag = {
+		flag = VIE_PM_Open
+		value = 1
+	}
+	hidden_effect = {
+		unlock_national_focus = VIE_PM_Ha_Thuc_Ky
+		# The Party Unity clock: a hidden event that ticks every 30 days while Ha-Thuc-Ky holds the seat.
+		# One chain only: the flag is cleared when the chain stops.
+		if = {
+			limit = { NOT = { has_country_flag = VIE_DV_Unity_Clock } }
+			set_country_flag = VIE_DV_Unity_Clock
+			country_event = { id = DaiVietPM.90 days = 30 }
+		}
+	}
+	refresh_favoritism_minigame = yes
+	mark_focus_tree_layout_dirty = yes
+}
+
+# The starting hand, by route. The caller sets the route flag before DaiVietPM.2:
+#   VIE_DV_Route_Coup   - DaiVietPM.1 (the army does not answer; counterfactual)
+#   VIE_DV_Route_Throne - VIE_Assign_Ha_Thuc_Ky_PM; also the fallback.
+# Main_Favoritism is Bao-Dai's standing, Alt_Favoritism the premier's (both 0-100). Game balance, not history.
+VIE_DV_starting_hand = {
+	if = {
+		limit = { has_country_flag = VIE_DV_Route_Coup }
+		custom_effect_tooltip = VIE_DV_Hand_Coup_tt
+		hidden_effect = {
+			set_variable = { Main_Favoritism = 30 }
+			set_variable = { Alt_Favoritism = 35 }
+			set_variable = { VIE_DaiViet_Unity = 65 }
+		}
+	}
+	else = {
+		custom_effect_tooltip = VIE_DV_Hand_Throne_tt
+		hidden_effect = {
+			set_variable = { Main_Favoritism = 70 }
+			set_variable = { Alt_Favoritism = 15 }
+			set_variable = { VIE_DaiViet_Unity = 45 }
+		}
+	}
+	refresh_favoritism_minigame = yes
+}
+
+# --- Party Unity (VIE_DaiViet_Unity, 0-100) ----------------------------------------------------
+# Usage: set_temp_variable = { daiviet_unity_change = N }  VIE_daiviet_unity_change = yes
+VIE_daiviet_unity_change = {
+	add_to_variable = {
+		var = VIE_DaiViet_Unity
+		value = daiviet_unity_change
+		tooltip = VIE_DaiViet_Unity_Adj_tt
+	}
+	clamp_variable = {
+		var = VIE_DaiViet_Unity
+		min = 0
+		max = 100
+	}
+}
+
+# Monthly, from DaiVietPM.90. Falls by 1 until the party has its share of the government
+# (VIE_DV_Party_Seated, set by the focus VIE_DV_Party_in_the_Ministries). A game rule, not a historical claim.
+VIE_daiviet_unity_tick = {
+	if = {
+		limit = {
+			has_country_flag = VIE_PM_Ha_Thuc_Ky
+			NOT = { has_country_flag = VIE_DV_Party_Seated }
+		}
+		set_temp_variable = { daiviet_unity_change = -1 }
+		VIE_daiviet_unity_change = yes
+	}
+}

@@ -14,6 +14,8 @@
 #   1989.04.05  cwic_collapse.11  news the Round Table agreement
 #   1989.06.19  cwic_collapse.12  news the June vote
 #   1989.08.24  cwic_collapse.13  POL  a Solidarity premier            -> CWIC_poland_free
+#   1989.12.26  cwic_collapse.15  news the Ceausescus are executed     -> CWIC_ceausescus_executed
+#                                 (an AI Romania under Ceausescu; the Front takes power)
 #   1989.12.30  cwic_collapse.14  news the Autumn of Nations           -> CWIC_autumn_of_nations
 #   1990.03.11  cwic_collapse.21  SOV  Lithuania; .22 news; .23 news (the blockade ends, 1990.07.02)
 #   1990.06.12  cwic_collapse.24  news Russia declares sovereignty     -> CWIC_russia_sovereign
@@ -157,6 +159,20 @@ cwic_collapse_monthly_pulse = {
 		set_global_flag = cwic_collapse_armed_autumn
 		set_global_flag = cwic_collapse_wait_autumn
 	}
+	# Romania: the Ceausescus are executed on 25 December 1989 (the page is dated the 26th).
+	# Only an AI Romania that Ceausescu still rules; a player's Romania is left alone.
+	if = {
+		limit = {
+			NOT = { date < 1989.11.20 }
+			date < 1989.12.26
+			has_global_flag = CWIC_poland_free
+			CWIC_collapse_romania_ready = yes
+			ROM = { has_country_leader = { name = "Nicolae Ceausescu" ruling_only = yes } }
+			NOT = { has_global_flag = cwic_collapse_armed_romania }
+		}
+		set_global_flag = cwic_collapse_armed_romania
+		set_global_flag = cwic_collapse_wait_romania
+	}
 	# Lithuania: 11 March 1990
 	if = {
 		limit = {
@@ -215,6 +231,42 @@ cwic_collapse_monthly_pulse = {
 		set_global_flag = cwic_collapse_wait_end
 	}
 	cwic_collapse_kick_waiter = yes
+}
+
+# Romania after the Ceausescus (ROM scope): the National Salvation Front takes power under Ion
+# Iliescu. The same government the team's history file gives Romania on 1990.1.1.
+cwic_collapse_romania_revolution = {
+	kill_country_leader = yes
+	set_popularities = {
+		democratic = 0
+		communism = 0
+		fascism = 0
+		nationalist = 0
+		monarchism = 0
+		neutrality = 100
+		islamism = 0
+		radical_shiaism = 0
+		Social_Democratic = 0
+		Social_Liberalism = 0
+		Salafism = 0
+		Liberal_Conservatism = 0
+		conservative = 0
+		Christian_Democratic = 0
+		socialist = 0
+		centrist = 0
+		liberal = 0
+		trotskyism = 0
+		maoism = 0
+	}
+	set_politics = {
+		ruling_party = neutrality
+		elections_allowed = no
+	}
+	create_country_leader = {
+		name = "Ion Iliescu"
+		picture = "Ion_Iliescu.dds"
+		ideology = military_junta
+	}
 }
 
 # One day of the waiter (cwic_collapse.100). Each stage fires on its day, after checking that
@@ -361,6 +413,26 @@ cwic_collapse_waiter_tick = {
 		if = {
 			limit = { country_exists = POL }
 			POL = { news_event = cwic_collapse.13 }
+		}
+	}
+	# Romania: the Ceausescus are executed
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_romania
+			NOT = { date < 1989.12.26 }
+		}
+		clr_global_flag = cwic_collapse_wait_romania
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=romania" }
+		if = {
+			limit = {
+				date < 1990.1.1	# the page is about that Christmas
+				CWIC_collapse_romania_ready = yes
+			}
+			set_global_flag = CWIC_ceausescus_executed
+			ROM = {
+				cwic_collapse_romania_revolution = yes
+				news_event = cwic_collapse.15
+			}
 		}
 	}
 	# the Autumn of Nations
