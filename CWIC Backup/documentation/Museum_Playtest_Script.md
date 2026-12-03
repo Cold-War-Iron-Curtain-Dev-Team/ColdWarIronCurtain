@@ -85,6 +85,14 @@ reaches them. For that, play a country that is not a host and let the day come (
 | Japan | `event cwic_museum.99` then `.199`, then `.74` and `.174` | Sony's MiniDisc (1992) and PlayStation 2 (2000): each builds an office park in the Tokyo Metropolitan Area and gives one research bonus (consumer electronics, computer hardware) (added 2 December 2026) |
 | Japan | `event cwic_museum.76` then `.176` | The asteroid probe Hayabusa (2003): an office park in the Tokyo Metropolitan Area and one electronics research bonus. It fires late in the museum's span (9 May 2003; the pulse stops after July 2003) (added 2 December 2026) |
 | Japan | `event cwic_museum.75` then `.175` | Spirited Away (2001): the 180-day spirit "Spirited Away in the Cinemas"; a world report (added 2 December 2026) |
+| Japan | `event cwic_museum.77` | Pocket Monsters Red and Green (1996): an office park in Keihanshin (Nintendo) and one software research bonus; no world report (added 2 December 2026) |
+| Japan | `event cwic_museum.78`, then `.68` | The Tamagotchi (1996) and i-mode (1999): each builds an office park in the Tokyo Metropolitan Area and gives one research bonus (consumer electronics, internet); no world reports (added 2 December 2026) |
+| Japan | `event cwic_museum.79` then `.179` | Toyota's Prius (1997): an office park in Chuo-Tokai (state 532) and one electronics research bonus (added 2 December 2026) |
+| Japan | `event cwic_museum.69` then `.169` | Sony's AIBO (1999): an office park in the Tokyo Metropolitan Area and one computing research bonus (added 2 December 2026) |
+| Japan | `event cwic_museum.200` then `.300` | Saru Getchu, sold abroad as Ape Escape (1999): an office park in the Tokyo Metropolitan Area and one software research bonus. The first exhibit of the block from 200, whose reports are N+100 (added 2 December 2026) |
+| Japan | `event cwic_museum.201`, then `.202` | Konami's Metal Gear (MSX2, 1987) and Metal Gear 2: Solid Snake (1990): each builds an office park in Keihanshin (Konami's Kobe) and gives one software research bonus, and each plays its own recording once, about 17 seconds. No world reports (added 2 December 2026) |
+| Japan | `event cwic_museum.203` then `.303` | Konami's Metal Gear Solid (1998): an office park in the Tokyo Metropolitan Area and one software research bonus. Its closing song, "The Best Is Yet to Come", plays once, about 45 seconds; the report `.303` stays silent for Japan, which has heard it (added 2 December 2026) |
+| Germany or any non-host (`tag WGR`) | `event cwic_museum.303` | The report plays the Metal Gear Solid song to a player who has not heard it |
 | Finland (`tag FIN`) | `event cwic_museum.64` then `.164` | Torvalds's announcement; Finland is a museum host |
 | Germany (`tag WGR`) | `event cwic_museum.65`, `.66` | The .mp3 extension and the Btx hack |
 | Germany | `event cwic_museum.91` | The first Love Parade (1989): stability; no world report (added 2 December 2026) |
@@ -95,14 +103,15 @@ reaches them. For that, play a country that is not a host and let the day come (
 | Germany or any non-host (`tag WGR`) | `event cwic_museum.190` | The report plays the Tetris recording to a player who has not heard it |
 
 **Economic effects.** The exhibits added from the evening of 1 December (8, 9, 54-59,
-81-92, 93-99 and 74-76) carry an economic effect. The exceptions are Tetris (89), which gives a research bonus,
+81-92, 93-99, 74-79, 68-69 and from 200) carry an economic effect. The exceptions are Tetris (89), which gives a research bonus,
 and the Love Parade (91), which gives stability. The effect is one of:
 
 - **An office park**, with an extra building slot, in the maker's home state:
   - Apple and Atari: San Francisco Bay, state 378;
-  - Nintendo and Capcom: Keihanshin, 1608;
-  - Sega, Sony, Mitsubishi (the MSX), NEC and the space institute ISAS (Hayabusa): Tokyo
-    Metropolitan Area, 282;
+  - Nintendo, Capcom, and Konami before 1993 (Metal Gear, Metal Gear 2): Keihanshin, 1608;
+  - Sega, Sony, Mitsubishi (the MSX), NEC, Bandai, NTT DoCoMo, Konami from 1993 (Metal Gear
+    Solid) and the space institute ISAS (Hayabusa): Tokyo Metropolitan Area, 282;
+  - Toyota: Chuo-Tokai, 532;
   - another core state if that one is not owned and controlled.
 
   Check that the building appears in the state.
@@ -117,8 +126,9 @@ above its event in `events/CWIC_Museum_events.txt`.
 **The clock stall.** `development-branch` stops the clock about 26 hours into every new game,
 and `error.log` fills with `AI tried to post an invalid command: deploy_air_wing_command`. From
 then on the console no longer runs commands. The cause is outside the museum (see the record).
-The fix, one line on six units in `common/units/air.txt`, is on `mkultra-dev` and not on this
-branch. Until it reaches `development-branch`, do one of these:
+The fix, one line on six units in `common/units/air.txt`, reached `development-branch` on
+2 December 2026 (f9749b3c99) but has not yet been seen in the game. On a copy without it, do one
+of these:
 
 - enter the console command `ai` before the first day ends (it answers "AI is now OFF");
 - add the fix to the test copy.

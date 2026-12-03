@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (83)
+## Freely licensed (95)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -88,6 +88,15 @@ the licence name to travel with the picture.
 | `cwic_news_m08_atari_slump_1983.png` | Atari's 2600 video game system, four-switch wood-grain model (1980-1982) | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Atari-2600-Wood-4Sw-Set.jpg |
 | `cwic_news_m09_atari_sold_1984.png` | Atari's 800XL home computer (1983) | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Atari-800XL.jpg |
 | `cwic_news_m88_playstation_1994.png` | Sony's first Japanese PlayStation, SCPH-1000 | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:PlayStation-SCPH-1000-with-Controller.jpg |
+| `cwic_news_m201_metal_gear_1987.png` | Panasonic's FS-A1, an MSX2 home computer, photographed in 2018 | Solomon203 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Panasonic_FS-A1_20180519a.jpg |
+| `cwic_news_m202_metal_gear_2_1990.png` | Panasonic's FS-A1WSX, an MSX2+ home computer, photographed in 2014 | Florian Schaeffer (written with an a-umlaut on the file page) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fs-a1wsx_msx2+.jpg |
+| `cwic_news_m203_metal_gear_solid_1998.png` | Hideo Kojima, the game's producer and director, at the Games Convention in Leipzig, 2007 | wlodi (Flickr; the file page writes the name with a Polish l-stroke) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Kojima.jpg |
+| `cwic_news_m200_ape_escape_1999.png` | Sony's DualShock analog controller for the PlayStation, the pad the game requires | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:PSX-DualShock-Controller.jpg |
+| `cwic_news_m68_i_mode_1999.png` | NTT DoCoMo's mova N502it, a later i-mode handset (no free photograph of the 1999 F501i exists) | Mc681 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:NTT_DoCoMo_mova_N502it_open.JPG |
+| `cwic_news_m69_aibo_1999.png` | Sony's AIBO ERS-110 in the Red Dot Award product design collection | Marco Wydmuch (Red Dot) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Red_Dot_Award_Product_Design_2000-2018_Aibos_(cropped).jpg |
+| `cwic_news_m77_pokemon_1996.png` | The Game Boy's communication cable (DMG-04), over which the two versions trade monsters | Gunjiyo kaichu dento (Commons user, name in Japanese script on the file page) | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Nintendo_DMG-04_Game_Link_Cable.jpg |
+| `cwic_news_m78_tamagotchi_1996.png` | A yellow Bandai Tamagotchi of 1997 on its chain (Museum Rotterdam, object 78041) | Museum Rotterdam | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Gele_tamagotchi,_objectnr_78041.JPG |
+| `cwic_news_m79_prius_1997.png` | A 1997 Toyota Prius (NHW10) at the Toyota Automobile Museum | Ghostofakina | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:1997_Toyota_Prius_NHW10_at_the_Toyota_Automobile_Museum.jpg |
 | `cwic_news_m99_minidisc_1992.png` | Sony's MZ-1 MiniDisc recorder-player, photographed in 2004 (the card leaves out the later 74-minute blank beside it) | Nixdorf | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Sony_MZ-1_and_a_disc_20040221.jpg |
 | `cwic_news_m74_playstation_2_2000.png` | Sony's PlayStation 2, the original model, standing upright | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:PS2-Fat-Console-Vert.jpg |
 | `cwic_news_m75_spirited_away_2001.png` | Hayao Miyazaki (centre) with Studio Ghibli guests at the Gaslamp Theater, San Diego, 2009 | William Tung (Flickr W10002) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Studio_Ghibli_at_the_Gaslamp_Theater,_San_Diego_2009.jpg |
@@ -98,6 +107,9 @@ the licence name to travel with the picture.
 | `cwic_news_m96_street_fighter_ii_1991.png` | A Capcom CP System arcade board, the hardware Street Fighter II was sold on | Robivy64 (English Wikipedia) | Public domain | https://commons.wikimedia.org/wiki/File:CPS1_CPU.JPG |
 | `cwic_news_m97_sailor_moon_1992.png` | Naoko Takeuchi, author of the Sailor Moon manga, at San Diego Comic-Con, 1998 | Christopher Fritz | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Naoko_Takeuchi_San_Diego_Comic-Con_1998-08-14.jpg |
 | `cwic_news_m98_akira_1988.png` | Katsuhiro Otomo on a replica of Kaneda's motorcycle at the Angouleme comics festival, 2016 | Selbymay (Commons user; the file's metadata names Stephane Mahot) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:FIBD2016Otomo01.jpg |
+| `cwic_news_m18_ebay_1995.png` | Pierre Omidyar, founder of eBay | Joi | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Pomidyarji_(cropped).jpg |
+| `cwic_news_m19_paypal_2000.png` | Peter Thiel, co-founder of Confinity | Dan Taylor | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Peter_Thiel_(2014).jpg |
+| `cwic_news_m25_ebay_buys_paypal_2002.png` | eBay's headquarters in San Jose, California | Coolcaesar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:EBay_headquarters_2018.jpg |
 
 ## Not free (18): covers, posters and screenshots
 

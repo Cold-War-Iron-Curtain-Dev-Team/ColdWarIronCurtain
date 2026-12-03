@@ -41,6 +41,24 @@ the MiniDisc; 74-76: PlayStation 2, Spirited Away, Hayabusa) and their reports 1
 - The bibliography is current.
 - Every event the museum's scripts fire is defined (214 of them).
 
+Result later that evening, on this branch at `2540c58e4f` (which has those ten) with five more
+added (77: Pokemon Red and Green; 78: the Tamagotchi; 79: the Prius; 68: i-mode; 69: AIBO) and
+the reports 179 and 169: `check_museum.py` passed 18 of 18, the bibliography is current, and
+every event the museum's scripts fire is defined (226 of them).
+
+Result after the first exhibit of the new block from 200 (200: Saru Getchu, sold abroad as Ape
+Escape; report 300; waiter 1200): `check_museum.py` passed 18 of 18, the bibliography is
+current, and every event the museum's scripts fire is defined (229 of them).
+
+Result later, with the eBay and PayPal exhibits (18, 19, 25; reports 118, 119, 125) added by
+another tool, and Metal Gear Solid (203; report 303; waiter 1203) with its closing song as a
+cue: `check_museum.py` passed 18 of 18, the bibliography is current, and every event the
+museum's scripts fire is defined (241 of them).
+
+Result after Metal Gear (201) and Metal Gear 2 (202), each with its own recording and no world
+report: `check_museum.py` passed 18 of 18, the bibliography is current, and every event the
+museum's scripts fire is defined (245 of them).
+
 These checks do not run the game.
 
 ## Remaining native sign-off gates
@@ -78,27 +96,31 @@ These checks do not run the game.
    (Met on 2 December, see below, after two fixes to the text. Still open: the crash chime on
    54, which was not measured because the game's music was playing.)
 
-   The same checks apply to the Japan exhibits added on the evening of 2 December (93-99 and
-   74-76, with the reports 193, 196, 199, 174, 175 and 176): the office parks in Tokyo (93,
-   95, 99, 74, 76) and Keihanshin (96), the research bonuses, and the spirits of 94, 97, 98
-   and 75. (Open: not yet seen in the game.)
-5. **Time on `development-branch`.** `development-branch` stops the clock about 26 hours into
+   The same checks apply to the Japan exhibits added on the evening of 2 December (93-99,
+   74-79, 68-69 and 200-203, with the reports 193, 196, 199, 174, 175, 176, 179, 169, 300 and
+   303): the office parks in Tokyo (93, 95, 99, 74, 76, 78, 68, 69, 200, 203), Keihanshin
+   (96, 77, 201, 202) and Chuo-Tokai (79, state 532), the research bonuses, the spirits of 94,
+   97, 98 and 75, and the Metal Gear recordings on 201, 202 and 203 (303 plays its recording
+   only to a player who has not heard it). (Open: not yet
+   seen in the game.)
+5. **Time on `development-branch`.** `development-branch` stopped the clock about 26 hours into
    every game; the cause is outside the museum (see the later runs below). The fix in
-   `common/units/air.txt` is on `mkultra-dev`, not on this branch. Until it reaches
-   `development-branch`, gate 3 has to be run with the console command `ai` entered on the
-   first day, or with the fix added to the test copy.
+   `common/units/air.txt` reached `development-branch` on 2 December 2026 (`f9749b3c99`).
+   (Open: a run on `development-branch` that lets time pass on the 1980 bookmark.)
 
 ## Merging into `development-branch`
 
-**Merged, then reverted.** This branch was merged into `development-branch` on 2 December 2026
-(`188fec7a4e`, pushed). The same evening, at a team member's request, the merge was reverted
-(`f929cb006b`, whose tree is the same as `70a09ee523`, the commit before the merge). To bring
-the museum back:
+**Merged, reverted, re-added (2 December 2026).** This branch was merged into
+`development-branch` (`188fec7a4e`, pushed). That evening, at a team member's request, the merge
+was reverted (`f929cb006b`, whose tree is the same as `70a09ee523`, the commit before the
+merge). Later the same evening, with the team's approval, it was re-added:
 
-- revert `f929cb006b` first, then merge this branch. A plain merge brings only the commits made
-  since, because git counts the earlier ones as merged already;
-- never merge `development-branch` into this branch while the revert stands, because the revert
-  would come with it and delete the museum here.
+- `04dc24546d` reverts the revert; its tree is the same as `188fec7a4e`'s;
+- `f9749b3c99` and `309815f636` are the carrier-aircraft and bookmark fixes;
+- `0ccf497c6e` merges this branch at `2540c58e4f` (exhibits 93-99 and 74-76). Checked before
+  the push: no conflicts, and the merged files are byte for byte this branch's.
+
+From now on the two branches merge both ways normally.
 
 Before the merge, both merges were simulated with `git merge-tree` on 2 December 2026:
 
