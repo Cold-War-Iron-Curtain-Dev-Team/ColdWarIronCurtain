@@ -56,23 +56,15 @@ FLN_decisions = {
 
 		icon = generic_civil_support
 
-
 		days_mission_timeout = 10
 		available = {			
 			always = no
 		}
 		activation = {
-			OR = {
-				tag = ALE
-				tag = FRA
-			}
-			has_country_flag = FLN_uprising
-			OR = {
-				has_war_support < 0.01
-				date > 1963.3.08
-			}
-			NOT = { has_government = fascism }
-			NOT = { has_government = nationalist }
+			OR = { tag = ALE tag = FRA }
+			FRA_1960s_evian_world_conditions = yes
+			NOT = { has_global_flag = evian_accords }
+			OR = { NOT = { has_focus_tree = FRA_1960s } AND = { has_country_flag = FRA_Algerian_Self_Determination_Approved has_country_flag = FRA_1960s_Evian_Negotiations_Opened } }
 		}
 		cancel_trigger = {
 			NOT = {
@@ -84,31 +76,32 @@ FLN_decisions = {
 			factor = 1
 		}
 		fire_only_once = yes
-		
 
 		timeout_effect = {
-			white_peace = ALG
-			clr_global_flag = ALGERIA_WAR
-			ALG = {
-				clr_country_flag = ALGERIA_WAR_START
-			}
-			FRA = {
-				clr_country_flag = ALGERIA_WAR_START
-				clr_country_flag = algerian_seccessionism
-			}
-			ALE = {
-				clr_country_flag = ALGERIA_WAR_START
-				clr_country_flag = algerian_seccessionism
-			}
-			set_global_flag = evian_accords
-			news_event = FLN_insurgency_options.15	#Evian Accords
-			every_owned_state = {
-				limit = {
-					is_core_of = ALG
+			if = {
+				limit = { NOT = { has_global_flag = evian_accords } }
+				if = { limit = { country_exists = ALG has_war_with = ALG } white_peace = ALG }
+				if = { limit = { NOT = { country_exists = ALG } } release = ALG }
+				if = {
+					limit = { country_exists = ALG }
+					every_owned_state = { limit = { is_core_of = ALG } ALG = { transfer_state = PREV } }
+					ALG = {
+						clr_country_flag = ALGERIA_WAR_START
+						every_owned_state = {
+							limit = { is_core_of = ALG }
+							clr_state_flag = FLN_target
+							clr_state_flag = insurg_lvl2
+							remove_province_modifier = { static_modifiers = { insurgency_tier2 } province = { all_provinces = yes } }
+							add_state_modifier = { modifier = { local_factory_sabotage = -0.15 } }
+						}
+					}
 				}
-				ALG = {
-					transfer_state = PREV
-				}
+				clr_global_flag = ALGERIA_WAR
+				set_global_flag = evian_accords
+				set_country_flag = evian_accords
+				FRA = { set_country_flag = evian_accords clr_country_flag = ALGERIA_WAR_START clr_country_flag = algerian_seccessionism clear_variable = War_Exhaustion }
+				ALE = { clr_country_flag = ALGERIA_WAR_START clr_country_flag = algerian_seccessionism }
+				news_event = FLN_insurgency_options.15
 			}
 		}
 	}
@@ -359,7 +352,7 @@ FRA_misc_category = {
 		}
 
 	   available = {
-			has_country_flag = evian_accords
+			has_global_flag = evian_accords
 			has_completed_focus = FRA_60s_Evain_Accords
 		}
 
@@ -369,7 +362,7 @@ FRA_misc_category = {
 
 		visible = {
 			tag = FRA
-			has_country_flag = evian_accords
+			has_global_flag = evian_accords
 		}
 
 		complete_effect = {
