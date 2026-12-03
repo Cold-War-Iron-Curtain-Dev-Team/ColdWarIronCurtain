@@ -214,7 +214,18 @@ Rules:
 - what you could not verify without the game, and historical doubts;
 - suggested mechanics, and suggested new branches or event chains (not built).
 
-Keep the report specific and targeted: name focus ids, files and line numbers, say exactly what changed and why, one line per item. No general commentary, restated principles or padding.
+Keep the report specific and targeted. Every finding, change, open issue and suggestion goes in one table, one atomic entry per row (never two issues in one row):
+
+| # | Issue | Location | Fix | Status |
+|---|---|---|---|---|
+| 1 | 19th Congress gated on air-force focuses | `SOV_Stalin_tree.txt:466` `SOV_Stalin_19th_Congress_Of_The_Communist_Party` | Delete the `has_completed_focus = STALIN_*` lines from `available` | done |
+
+- **Issue**: the defect in a few words.
+- **Location**: file:line and focus/event id.
+- **Fix**: the exact change (identifier, value, line to add or remove), never "consider", "improve" or "review".
+- **Status**: `done`, `proposed` or `blocked: <reason>`.
+
+No prose in cells, no general commentary, restated principles or padding. Counts stay a separate small table.
 
 State plainly what is finished and what is not.
 
