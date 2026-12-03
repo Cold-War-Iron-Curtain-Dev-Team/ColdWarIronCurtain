@@ -31,6 +31,16 @@ Result on 2 December 2026, on `development-branch` at `477eaa4973` with this bra
 - Nothing in the mod still fires `USA_TECH.10` or `USA_TECH.110`, the two Silicon Valley
   events the museum replaced.
 
+Result on the evening of 2 December 2026, on this branch at `37fc95a5f6` with ten Japan
+exhibits added (93-99: the MSX, Nausicaa, the PC Engine, Street Fighter II, Sailor Moon, Akira,
+the MiniDisc; 74-76: PlayStation 2, Spirited Away, Hayabusa) and their reports 193, 196, 199,
+174, 175 and 176:
+
+- `check_museum.py` passed 18 of 18, with the headline and column measurements run, not
+  skipped.
+- The bibliography is current.
+- Every event the museum's scripts fire is defined (214 of them).
+
 These checks do not run the game.
 
 ## Remaining native sign-off gates
@@ -67,6 +77,11 @@ These checks do not run the game.
 
    (Met on 2 December, see below, after two fixes to the text. Still open: the crash chime on
    54, which was not measured because the game's music was playing.)
+
+   The same checks apply to the Japan exhibits added on the evening of 2 December (93-99 and
+   74-76, with the reports 193, 196, 199, 174, 175 and 176): the office parks in Tokyo (93,
+   95, 99, 74, 76) and Keihanshin (96), the research bonuses, and the spirits of 94, 97, 98
+   and 75. (Open: not yet seen in the game.)
 5. **Time on `development-branch`.** `development-branch` stops the clock about 26 hours into
    every game; the cause is outside the museum (see the later runs below). The fix in
    `common/units/air.txt` is on `mkultra-dev`, not on this branch. Until it reaches
@@ -75,7 +90,17 @@ These checks do not run the game.
 
 ## Merging into `development-branch`
 
-Both merges were simulated with `git merge-tree` on 2 December 2026:
+**Merged, then reverted.** This branch was merged into `development-branch` on 2 December 2026
+(`188fec7a4e`, pushed). The same evening, at a team member's request, the merge was reverted
+(`f929cb006b`, whose tree is the same as `70a09ee523`, the commit before the merge). To bring
+the museum back:
+
+- revert `f929cb006b` first, then merge this branch. A plain merge brings only the commits made
+  since, because git counts the earlier ones as merged already;
+- never merge `development-branch` into this branch while the revert stands, because the revert
+  would come with it and delete the museum here.
+
+Before the merge, both merges were simulated with `git merge-tree` on 2 December 2026:
 
 - **This branch into `development-branch`** at `c98f237b28` has no conflicts. The branch was cut
   at `477eaa4973`; the one commit since then touches three files outside the museum.

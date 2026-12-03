@@ -79,6 +79,12 @@ reaches them. For that, play a country that is not a host and let the day come (
 | Japan | `event cwic_museum.80` | Clock Tower on the Super Famicom (Japan only, no world report) |
 | Japan | `event cwic_museum.81`, `.82`, `.83`, `.84`, `.86`, `.87`, `.88` | Famicom Disk System, Mega Drive, Super Famicom, Saturn, Nintendo 64, Dreamcast, PlayStation; each builds an office park in Keihanshin (Nintendo) or the Tokyo Metropolitan Area (Sega, Sony). Reports `.183`, `.184`, `.186`, `.187`, `.188` (added 2 December 2026) |
 | Japan | `event cwic_museum.85` | Gundam Wing on TV Asahi: the one-year spirit "Gundam Wing on Television" (added 2 December 2026) |
+| Japan | `event cwic_museum.93` then `.193`, then `.95` | The first MSX computer (Mitsubishi, 1983) and NEC's PC Engine (1987): each builds an office park in the Tokyo Metropolitan Area and gives one research bonus (computing, consumer electronics). Report `.193` (added 2 December 2026) |
+| Japan | `event cwic_museum.96` then `.196` | Street Fighter II (Capcom, 1991): an office park in Keihanshin and one software research bonus. Report `.196` (added 2 December 2026) |
+| Japan | `event cwic_museum.94`, `.98`, `.97` | Nausicaa (1984), Akira (1988) and Sailor Moon (1992): the spirits "Nausicaa in the Cinemas" (180 days), "Akira in the Cinemas" (180 days) and "Sailor Moon on Television" (one year). No world reports (added 2 December 2026) |
+| Japan | `event cwic_museum.99` then `.199`, then `.74` and `.174` | Sony's MiniDisc (1992) and PlayStation 2 (2000): each builds an office park in the Tokyo Metropolitan Area and gives one research bonus (consumer electronics, computer hardware) (added 2 December 2026) |
+| Japan | `event cwic_museum.76` then `.176` | The asteroid probe Hayabusa (2003): an office park in the Tokyo Metropolitan Area and one electronics research bonus. It fires late in the museum's span (9 May 2003; the pulse stops after July 2003) (added 2 December 2026) |
+| Japan | `event cwic_museum.75` then `.175` | Spirited Away (2001): the 180-day spirit "Spirited Away in the Cinemas"; a world report (added 2 December 2026) |
 | Finland (`tag FIN`) | `event cwic_museum.64` then `.164` | Torvalds's announcement; Finland is a museum host |
 | Germany (`tag WGR`) | `event cwic_museum.65`, `.66` | The .mp3 extension and the Btx hack |
 | Germany | `event cwic_museum.91` | The first Love Parade (1989): stability; no world report (added 2 December 2026) |
@@ -88,19 +94,20 @@ reaches them. For that, play a country that is not a host and let the day come (
 | Soviet Union | `event cwic_museum.90` then `.190` | Elorg signs the Tetris console rights to Nintendo (1989): an office park in Moskva, and the Tetris recording again. The report `.190` stays silent for the Soviet Union, which has heard it (added 2 December 2026) |
 | Germany or any non-host (`tag WGR`) | `event cwic_museum.190` | The report plays the Tetris recording to a player who has not heard it |
 
-**Economic effects.** The exhibits added from the evening of 1 December (8, 9, 54-59 and
-81-92) carry an economic effect. The exceptions are Tetris (89), which gives a research bonus,
+**Economic effects.** The exhibits added from the evening of 1 December (8, 9, 54-59,
+81-92, 93-99 and 74-76) carry an economic effect. The exceptions are Tetris (89), which gives a research bonus,
 and the Love Parade (91), which gives stability. The effect is one of:
 
 - **An office park**, with an extra building slot, in the maker's home state:
   - Apple and Atari: San Francisco Bay, state 378;
-  - Nintendo: Keihanshin, 1608;
-  - Sega and Sony: Tokyo Metropolitan Area, 282;
+  - Nintendo and Capcom: Keihanshin, 1608;
+  - Sega, Sony, Mitsubishi (the MSX), NEC and the space institute ISAS (Hayabusa): Tokyo
+    Metropolitan Area, 282;
   - another core state if that one is not owned and controlled.
 
   Check that the building appears in the state.
-- **Or a timed spirit** for a slump or a recovery. Check that it appears among the national
-  spirits.
+- **Or a timed spirit** for a slump, a recovery, a film or a television series. Check that it
+  appears among the national spirits.
 
 **On a normal run,** note the day each exhibit appears and compare it with the dated comment
 above its event in `events/CWIC_Museum_events.txt`.
