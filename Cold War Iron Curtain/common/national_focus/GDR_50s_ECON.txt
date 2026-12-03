@@ -128,8 +128,9 @@ shared_focus = {
 	}
 	x = 2
 	y = 5
+	ai_will_do = { factor = 1 modifier = { factor = 2 is_historical_focus_on = yes } }
 	completion_reward = {
-		add_ideas = SYR_autarky
+		step_towards_planned = yes
 		random_owned_controlled_state = {
 			add_extra_state_shared_building_slots = 2
 			add_building_construction = {
@@ -200,8 +201,9 @@ shared_focus = {
 	}
 	x = 2
 	y = 10
+	ai_will_do = { factor = 1 modifier = { factor = 2 is_historical_focus_on = yes } }
 	completion_reward = {
-		add_ideas = ddr_idea_agrarian_reform
+		add_timed_idea = { idea = ddr_idea_agrarian_reform days = 365 }
 	}
 }
 
@@ -244,7 +246,7 @@ shared_focus = {
 	x = 3
 	y = 12
 	completion_reward = {
-		add_ideas = idea_peoples_enterprises
+		step_towards_private = yes
 	}
 }
 
@@ -259,7 +261,7 @@ shared_focus = {
 	x = 5
 	y = 1
 	completion_reward = {
-		add_ideas = activate_communism
+		step_towards_planned = yes
 		country_event = GDR_ECON.0
 	}
 }
@@ -304,7 +306,7 @@ shared_focus = {
 	y = 12
 	completion_reward = {
 		country_event = Storfreimachung.1
-		add_ideas = gen_nationalist_2
+		add_timed_idea = { idea = gen_nationalist_2 days = 365 }
 	}
 }
 
@@ -321,6 +323,7 @@ shared_focus = {
 	}
 	x = 8
 	y = 5
+	ai_will_do = { factor = 1 }
 	completion_reward = {
 		capital_scope = {
 			add_extra_state_shared_building_slots = 2
@@ -374,6 +377,7 @@ shared_focus = {
 	}
 	x = 8
 	y = 10
+	ai_will_do = { factor = 1 }
 	completion_reward = {
 		country_event = GDR_ECON.1
 		add_political_power = 100
@@ -437,23 +441,21 @@ shared_focus = {
 	}
 	x = 7
 	y = 12
-	available = {
-		custom_trigger_tooltip = {
-			tooltip = has_money
-			check_variable = {
-				currentMoney > 25
-			}
-		}
-	}
-	select_effect = {
-		set_temp_variable = { money_change_temp = -25 } cwic_change_money = yes
-	}
 	completion_reward = {
-		add_tech_bonus = {
-			name = steel_bonus
-			bonus = 2
-			uses = 2
-			category = rgo
+		add_tech_bonus = { name = steel_bonus bonus = 0.5 uses = 1 category = rgo }
+		custom_effect_tooltip = DDR_Initial_Steel_Development_tt
+		hidden_effect = {
+			random_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					is_core_of = ROOT
+					has_building = { type = steel_factory level > 0 }
+					state_development_requirements_met = yes
+					check_variable = { state_development < 5 }
+				}
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
+			}
 		}
 	}
 }
@@ -523,7 +525,7 @@ shared_focus = {
 	y = 1
 	relative_position_id = GDR_Continue_the_Bodenreform
 	completion_reward = {
-		add_ideas = comecon_heavy_industrial
+		add_timed_idea = { idea = comecon_heavy_industrial days = 365 }
 	}
 }
 
@@ -631,7 +633,10 @@ shared_focus = {
 	x = 9
 	y = 12
 	completion_reward = {
-		remove_ideas = ddr_idea_industrial_corruption		#Make this a dynamic modifier lately
+		if = {
+			limit = { has_idea = ddr_idea_industrial_corruption }
+			swap_ideas = { remove_idea = ddr_idea_industrial_corruption add_idea = DDR_Planning_Reform }
+		}
 	}
 }
 
@@ -745,7 +750,7 @@ shared_focus = {
 	y = 12
 	completion_reward = {
 		remove_ideas = activate_communism
-		add_ideas = communism_intensifies
+		step_towards_planned = yes
 		country_event = GDR_ECON.2
 	}
 }
@@ -788,17 +793,12 @@ shared_focus = {
 	}
 	x = 8
 	y = 13
-	available = {
-		custom_trigger_tooltip = {
-			tooltip = has_money
-			check_variable = {
-				currentMoney > 100
-			}
-		}
-	}
 	completion_reward = {
-		add_research_slot = 1
-		set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
+		custom_effect_tooltip = DDR_Initial_Technocrat_Education_tt
+		if = {
+			limit = { check_variable = { education_level_value < 20 } }
+			increase_education_rate = yes
+		}
 	}
 }
 
@@ -1068,7 +1068,7 @@ shared_focus = {
 			}
 		}
 		completion_reward = {
-			add_ideas = paramilitarism_focus
+			add_timed_idea = { idea = paramilitarism_focus days = 365 }
 		}
 	}
 	shared_focus = {
@@ -1091,7 +1091,7 @@ shared_focus = {
 			}
 		}
 		completion_reward = {
-			add_ideas = military_expansion
+			add_timed_idea = { idea = military_expansion days = 365 }
 		}
 	}
 	shared_focus = {
@@ -1231,7 +1231,7 @@ shared_focus = {
 		}
 		completion_reward = {
 			army_experience = 20
-			add_ideas = for_the_people
+			add_timed_idea = { idea = for_the_people days = 365 }
 		}
 	}
 	shared_focus = {
@@ -1254,7 +1254,7 @@ shared_focus = {
 			}
 		}
 		completion_reward = {
-			add_ideas = militarism_focus
+			add_timed_idea = { idea = militarism_focus days = 365 }
 		}
 	}
 	shared_focus = {
@@ -1280,7 +1280,7 @@ shared_focus = {
 			}
 		}
 		completion_reward = {
-			add_ideas = military_discipline
+			add_timed_idea = { idea = military_discipline days = 365 }
 		}
 	}
 	shared_focus = {
@@ -1303,7 +1303,7 @@ shared_focus = {
 			}
 		}
 		completion_reward = {
-			add_ideas = revolutionary_fervor
+			add_timed_idea = { idea = revolutionary_fervor days = 365 }
 		}
 	}
 	shared_focus = {
@@ -1353,7 +1353,7 @@ shared_focus = {
 			}
 		}
 		completion_reward = {
-			add_ideas = soviet_naval_advisors
+			add_timed_idea = { idea = soviet_naval_advisors days = 365 }
 		}
 	}
 	shared_focus = {
@@ -1469,7 +1469,7 @@ shared_focus = {
 			}
 		}
 		completion_reward = {
-			add_ideas = iron_curtain
+			add_timed_idea = { idea = iron_curtain days = 730 }
 		}
 	}
 	shared_focus = {
@@ -1519,7 +1519,7 @@ shared_focus = {
 			}
 		}
 		completion_reward = {
-			add_ideas = hold_til_the_russians
+			add_timed_idea = { idea = hold_til_the_russians days = 365 }
 		}
 	}
 	shared_focus = {
