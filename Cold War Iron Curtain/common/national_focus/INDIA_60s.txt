@@ -1584,11 +1584,17 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		x = 16
 		y = 14
 			search_filters = { IC_FILTER }
-			available = {
-				always = no
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PRC_60s_indian_boundary_disputed_tt
+				country_exists = PRC
+				NOT = { cwic_prc_60s_indian_border_already_settled = yes }
 			}
+		}
 		completion_reward = {
-
+			custom_effect_tooltip = PRC_60s_indian_policy_choice_tt
+			set_country_flag = diplomatic_path_unlocked
+			set_country_flag = military_path_unlocked
 		}
 	}
 	focus = {
@@ -1599,13 +1605,14 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
 			focus = IND_60s_Chinese_Border_Dispute
 		}
-		mutually_exclusive = {
-			focus = IND_60s_Implement_Forward_Policy
-		}
 		x = 14
 		y = 15
 		available = {
-			has_country_flag = diplomatic_path_unlocked
+			custom_trigger_tooltip = {
+				tooltip = PRC_60s_indian_boundary_diplomacy_tt
+				has_country_flag = diplomatic_path_unlocked
+				NOT = { has_completed_focus = IND_60s_Implement_Forward_Policy }
+			}
 		}
 			search_filters = { IC_FILTER }
 		completion_reward = {
@@ -1670,8 +1677,17 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		y = 17
 			search_filters = { IC_FILTER }
 		completion_reward = {
-			PRC = {
-				country_event = SINO_INDIAN_WAR.2
+			if = {
+				limit = { cwic_prc_60s_can_open_indian_border_talks = yes }
+				custom_effect_tooltip = PRC_60s_indian_boundary_offer_tt
+				cwic_prc_60s_open_indian_border_talks = yes
+				PRC = { country_event = SINO_INDIAN_WAR.2 }
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PRC_60s_indian_boundary_talks_available_tt
+				cwic_prc_60s_can_open_indian_border_talks = yes
 			}
 		}
 	}
@@ -1683,11 +1699,21 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
 			focus = IND_60s_Chinese_Border_Dispute
 		}
-		mutually_exclusive = {
-			focus = IND_60s_Attempt_Diplomatic_Effort
-		}
 		available = {
-			has_country_flag = military_path_unlocked
+			custom_trigger_tooltip = {
+				tooltip = PRC_60s_indian_boundary_forward_policy_tt
+				country_exists = PRC
+				NOT = { cwic_prc_60s_indian_border_already_settled = yes }
+				has_country_flag = military_path_unlocked
+				NOR = {
+					has_country_flag = PRC_RAJ_boundary_agreed
+					has_country_flag = PRC_RAJ_boundary_pending
+				}
+				OR = {
+					NOT = { has_completed_focus = IND_60s_Attempt_Diplomatic_Effort }
+					has_country_flag = PRC_RAJ_boundary_refused
+				}
+			}
 		}
 		x = 18
 		y = 15
