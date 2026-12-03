@@ -12,11 +12,12 @@ focus_tree = {
 		id = SOV_khrushchevs_struggle_for_power
 		icon = GFX_SOV_khrushchevs_struggle_for_power
 		#icon = GFX_goal_generic_political_pressure
-		cost = 8
+		cost = 5
 		x = 3
 		y = 0
 		completion_reward = {
 			set_country_flag = Khruschev_Reign
+			custom_effect_tooltip = SOV_khrushchevs_struggle_for_power_effects_tt
 			hidden_effect = {
 				country_event = {
 					id = Tblisi.1
@@ -30,7 +31,7 @@ focus_tree = {
 		id = SOV_remove_monuments_to_stalin
 		icon = GFX_SOV_remove_monuments_to_stalin
 		#icon = GFX_goal_generic_political_pressure
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
@@ -51,12 +52,12 @@ focus_tree = {
 		id = SOV_dissolve_the_cominform
 		icon = GFX_SOV_dissolve_the_cominform
 		#icon = GFX_goal_generic_political_pressure
-		cost = 8
+		cost = 5
 		x = -2
 		y = 1
 		completion_reward = {
-			set_faction_name = "Warsaw Treaty Organization"
-			#country_event = SOV_KAG.3
+			set_country_flag = SOV_cominform_dissolved
+			custom_effect_tooltip = SOV_KHR_cominform_dissolved_tt
 			add_to_variable = {
 				stalinism = -0.05
 				tooltip = stalinism_influence_tt
@@ -93,7 +94,7 @@ focus_tree = {
 		id = SOV_replace_molotov_as_foreign_minister
 		icon = GFX_SOV_replace_molotov_as_foreign_minister
 		#icon = GFX_goal_generic_political_pressure
-		cost = 8
+		cost = 5
 		x = 2
 		y = 1
 		completion_reward = {
@@ -116,7 +117,7 @@ focus_tree = {
 		id = SOV_hold_the_first_spartakiad
 		icon = GFX_SOV_hold_the_first_spartakiad
 		#icon = GFX_goal_generic_political_pressure
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
@@ -157,31 +158,16 @@ focus_tree = {
 			set_variable = { SOV_sotu_end_five_year_plan = global.num_days }
 			add_to_variable = { SOV_sotu_end_five_year_plan = 1825 }
 			country_event = { id = SOV_sotu.14 days = 1825 }
-			custom_effect_tooltip = check_khr_tt
-			set_variable = {
-				num_food_after_goal_1 = synthetic_refinery_quantity
-			}
-			set_variable = {
-				num_food_after_goal_2 = USA.industrial_complex_quantity
-			}
-			set_variable = {
-				num_food_after_goal_3 = office_park_quantity
-			}
-			multiply_variable = {
-				var = num_food_after_goal_1
-				value = 1.2
-			}
-			multiply_variable = {
-				var = num_food_after_goal_2
-				value = 0.8
-			}
-			multiply_variable = {
-				var = num_food_after_goal_3
-				value = 2
-			}
+			set_variable = { num_food_after_goal_1 = synthetic_refinery_quantity }
+			set_variable = { num_food_after_goal_2 = industrial_complex_quantity }
+			set_variable = { num_food_after_goal_3 = office_park_quantity }
+			multiply_variable = { var = num_food_after_goal_1 value = 1.2 }
+			multiply_variable = { var = num_food_after_goal_2 value = 1.15 }
+			multiply_variable = { var = num_food_after_goal_3 value = 1.15 }
 			round_variable = num_food_after_goal_1
 			round_variable = num_food_after_goal_2
 			round_variable = num_food_after_goal_3
+			custom_effect_tooltip = check_khr_tt
 		}
 	}
 
@@ -270,7 +256,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = material_sciences_materials_bonus
-				bonus = 2
+				bonus = 0.25
 				uses = 1
 				category = material_sciences_materials
 			}
@@ -310,7 +296,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = electronics_bonus
-				bonus = 2
+				bonus = 0.25
 				uses = 1
 				category = electronics
 			}
@@ -502,14 +488,16 @@ focus_tree = {
 		cost = 8
 		x = 1
 		y = 1
-		completion_reward = {
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = SOV_anti_party_group_coup_availability_tt
+				has_country_flag = anti_party_group_coup
+			}
 		}
-		available = {
-			has_country_flag = anti_party_group_coup
-		}
+		completion_reward = { custom_effect_tooltip = SOV_anti_party_group_coup_availability_tt }
+		available = { always = no }
 		relative_position_id = SOV_decree_lifting_restrictions_of_deported_caucasus_people
 		prerequisite = { focus = SOV_decree_lifting_restrictions_of_deported_caucasus_people }
-		prerequisite = { focus = SOV_hold_the_first_spartakiad }
 	}
 
 	focus = {
@@ -519,8 +507,14 @@ focus_tree = {
 		cost = 8
 		x = 0
 		y = 1
-		completion_reward = {
+		available = { always = no }
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = SOV_KHR_1957_retained_tt
+				has_country_flag = SOV_1957_Khrushchev_retained
+			}
 		}
+		completion_reward = { custom_effect_tooltip = SOV_KHR_1957_retained_tt }
 		relative_position_id = SOV_anti_party_group_coup
 		prerequisite = { focus = SOV_anti_party_group_coup }
 	}
@@ -534,7 +528,7 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_to_variable = {
-				stalinism = 0.05
+				stalinism = -0.05
 				tooltip = stalinism_influence_tt
 			}
 		}
@@ -563,7 +557,7 @@ focus_tree = {
 		id = SOV_xxith_cpsu_congress
 		icon = GFX_SOV_xxith_cpsu_congress
 		#icon = GFX_goal_generic_political_pressure
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1 
 		available = {
@@ -604,8 +598,8 @@ focus_tree = {
 		completion_reward = {
 			country_event = SOV_KHR.10 #Ryazan Miracle event chain
 		}
-		relative_position_id = SOV_accelerate_the_space_race
-		prerequisite = { focus = SOV_accelerate_the_space_race }
+		relative_position_id = SOV_seventh_five_year_plan
+		prerequisite = { focus = SOV_seventh_five_year_plan }
 		prerequisite = { focus = SOV_limited_thaw_on_arts }
 	}
 	
@@ -801,8 +795,8 @@ focus_tree = {
 		id = SOV_xxii_cpsu_congress
 		icon = GFX_SOV_xxii_cpsu_congress
 		#icon = GFX_goal_generic_political_pressure
-		cost = 8
-		x = 0
+		cost = 5
+		x = -3
 		y = 1
 		available = {
 			date > 1961.09.21
@@ -810,7 +804,7 @@ focus_tree = {
 		completion_reward = {
 			country_event = SOV_KHR.18 #Event XXII CPSU Congress
 		}
-		relative_position_id = SOV_the_ryazan_miracle
+		relative_position_id = SOV_imprison_religious_heads
 		prerequisite = { focus = SOV_the_ryazan_miracle }
 		prerequisite = { focus = SOV_imprison_religious_heads }
 		prerequisite = { focus = SOV_demolish_churches }
@@ -920,6 +914,7 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_political_power = 100
+			custom_effect_tooltip = SOV_divide_oblast_level_party_committees_into_parallel_structures_effects_tt
 			hidden_effect = {
 				add_stability = -0.05
 			}
@@ -947,17 +942,18 @@ focus_tree = {
 		icon = GFX_SOV_abolish_special_tribunals
 		#icon = GFX_goal_generic_political_pressure
 		cost = 8
-		x = 2
+		x = 0
 		y = 1
-		available = {
-			has_country_flag = special_presidium_meeting_happened
-			has_completed_focus = SOV_review_khrushchev_plans
+		available = { always = no }
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = SOV_KHR_presidium_held_tt
+				has_country_flag = SOV_1964_presidium_held
+			}
 		}
-		completion_reward = {
-		}
-		relative_position_id = SOV_divide_oblast_level_party_committees_into_parallel_structures
-		prerequisite = { focus = SOV_divide_oblast_level_party_committees_into_parallel_structures }
-		prerequisite = { focus = SOV_establishment_of_specialized_high_schools_for_gifted_students }
+		completion_reward = { custom_effect_tooltip = SOV_KHR_presidium_held_tt }
+		relative_position_id = SOV_review_khrushchev_plans
+		prerequisite = { focus = SOV_review_khrushchev_plans }
 	}
 
 	focus = {
@@ -975,6 +971,16 @@ focus_tree = {
 			set_variable = { SOV_sotu_end_five_year_plan = global.num_days }
 			add_to_variable = { SOV_sotu_end_five_year_plan = 1825 }
 			country_event = { id = SOV_sotu.14 days = 1825 }
+			set_variable = { num_food_after_goal_1 = synthetic_refinery_quantity }
+			set_variable = { num_food_after_goal_2 = industrial_complex_quantity }
+			set_variable = { num_food_after_goal_3 = office_park_quantity }
+			multiply_variable = { var = num_food_after_goal_1 value = 1.2 }
+			multiply_variable = { var = num_food_after_goal_2 value = 1.15 }
+			multiply_variable = { var = num_food_after_goal_3 value = 1.15 }
+			round_variable = num_food_after_goal_1
+			round_variable = num_food_after_goal_2
+			round_variable = num_food_after_goal_3
+			custom_effect_tooltip = check_khr_tt
 		}
 	}
 
@@ -1048,7 +1054,7 @@ focus_tree = {
 		x = 2
 		y = 1
 		completion_reward = {
-			#RGO Decision Chain
+			add_timed_idea = { idea = SOV_KHR_mineral_survey days = 180 }
 		}
 		relative_position_id = SOV_seventh_five_year_plan
 		prerequisite = { focus = SOV_seventh_five_year_plan }
@@ -1148,7 +1154,8 @@ focus_tree = {
 		x = -1
 		y = 1
 		completion_reward = {
-			increase_service_policy = yes
+			custom_effect_tooltip = SOV_KHR_minimum_wage_tt
+			add_timed_idea = { idea = SOV_KHR_minimum_wage days = 730 }
 		}
 		relative_position_id = SOV_establish_soviet_weekends
 		prerequisite = { focus = SOV_establish_soviet_weekends }
@@ -1165,8 +1172,7 @@ focus_tree = {
 		completion_reward = {
 			country_event = SOV_KHR.26 #Event to Decide which regions to give CHemical Industry
 		}
-		relative_position_id = SOV_reduce_working_time_to_8_hours_a_day
-		prerequisite = { focus = SOV_reduce_working_time_to_8_hours_a_day }
+		relative_position_id = SOV_kachkanar_mining_and_processing_plant_in_the_urals
 		prerequisite = { focus = SOV_kachkanar_mining_and_processing_plant_in_the_urals }
 	}
 
@@ -1178,11 +1184,14 @@ focus_tree = {
 		x = 1
 		y = 1
 		completion_reward = {
-			increase_service_policy = yes
+			if = {
+				limit = { check_variable = { welfare_level_value < 20 } }
+				increase_welfare_rate = yes
+			}
+			else = { custom_effect_tooltip = SOV_KHR_welfare_cap_tt }
 		}
 		relative_position_id = SOV_increase_the_minimum_wages_of_workers_and_employees
 		prerequisite = { focus = SOV_increase_the_minimum_wages_of_workers_and_employees }
-		prerequisite = { focus = SOV_establish_new_institutes_for_the_ukrainian_academy_cf_sciences }
 	}
 
 	focus = {
@@ -1302,8 +1311,8 @@ focus_tree = {
 		icon = GFX_SOV_expand_fertilizer_production
 		#icon = GFX_goal_generic_political_pressure
 		cost = 8
-		x = -1
-		y = 1
+		x = 1
+		y = 2
 		completion_reward = {
 			add_to_variable = {
 				Soviet_Agriculture_farmBonus =  0.025
@@ -1339,20 +1348,22 @@ focus_tree = {
 		id = SOV_review_khrushchev_plans
 		icon = GFX_SOV_review_khrushchev_plans
 		#icon = GFX_goal_generic_political_pressure
-		cost = 8
+		cost = 5
 		x = 3
 		y = 1
 		available = {
 			date > 1964.07.26
 		}
 		completion_reward = {
-			custom_effect_tooltip = check_khr_tt
+			clr_country_flag = SOV_KHR_Loss
+			clr_country_flag = SOV_KHR_Successful_Plan
+			clr_country_flag = SOV_KHR_Successful_Plan_even_better
 			set_variable = {
 				validation_variable = 0
 			}
 			if = {
 				limit = {
-					check_variable = { synthetic_refinery_quantity > num_food_after_goal_1}
+					NOT = { check_variable = { synthetic_refinery_quantity < num_food_after_goal_1 } }
 				}
 				add_to_variable = {
 					validation_variable = 1
@@ -1360,7 +1371,7 @@ focus_tree = {
 			}
 			if = {
 				limit = {
-					check_variable = { industrial_complex_quantity > num_food_after_goal_2 }
+					NOT = { check_variable = { industrial_complex_quantity < num_food_after_goal_2 } }
 				}
 				add_to_variable = {
 					validation_variable = 1
@@ -1368,7 +1379,7 @@ focus_tree = {
 			}
 			if = {
 				limit = {
-					check_variable = { office_park_quantity > num_food_after_goal_3 }
+					NOT = { check_variable = { office_park_quantity < num_food_after_goal_3 } }
 				}
 				add_to_variable = {
 					validation_variable = 1
@@ -1391,6 +1402,7 @@ focus_tree = {
 				set_country_flag = SOV_KHR_Loss
 			}
 			custom_effect_tooltip = result_fypkhr_tt
+			custom_effect_tooltip = SOV_KHR_review_presidium_tt
 			hidden_effect = {
 				country_event = {
 					id = soviet_leader_change.2
@@ -1399,10 +1411,7 @@ focus_tree = {
 			}
 		}
 		relative_position_id = SOV_establish_pensions_for_collective_farmers
-		prerequisite = { focus = SOV_establish_pensions_for_collective_farmers }
-		prerequisite = { focus = SOV_increase_natural_gas_production_in_ukraine }
-		prerequisite = { focus = SOV_expand_fertilizer_production }
-		prerequisite = { focus = SOV_commission_the_kiev_metro }
+		prerequisite = { focus = SOV_seventh_five_year_plan }
 	}
 
 	focus = {
@@ -1478,7 +1487,13 @@ focus_tree = {
 		x = 2
 		y = 1
 		completion_reward = {
-			#Need an idea
+			if = {
+				limit = { check_variable = { air_level_value < 20 } }
+				increase_air_policy = yes
+			}
+			else = {
+				add_tech_bonus = { name = air_equipment_bonus bonus = 0.15 uses = 1 category = air_single_engine }
+			}
 		}
 		relative_position_id = SOV_the_soviet_air_force
 		prerequisite = { focus = SOV_the_soviet_air_force }
@@ -1494,6 +1509,14 @@ focus_tree = {
 		}
 		x = 1
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+				has_game_rule = { rule = SOV_internal_ai_behavior option = DEFAULT }
+			}
+		}
 		completion_reward = {
 			add_tech_bonus = {
 				name = air_equipment_bonus
@@ -1517,7 +1540,16 @@ focus_tree = {
 		available = {
 			#air_has_atleast_25_percent = yes
 		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				has_game_rule = { rule = SOV_internal_ai_behavior option = DEFAULT }
+			}
+		}
 		completion_reward = {
+			add_timed_idea = { idea = SOV_KHR_flying_submarine_trial days = 365 }
 		}
 		relative_position_id = SOV_research_high_speed_bombers
 		prerequisite = { focus = SOV_research_high_speed_bombers }
@@ -1534,6 +1566,14 @@ focus_tree = {
 		cost = 8
 		x = -1
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+				has_game_rule = { rule = SOV_internal_ai_behavior option = DEFAULT }
+			}
+		}
 		completion_reward = {
 			add_tech_bonus = {
 				name = air_equipment_bonus
@@ -1557,6 +1597,14 @@ focus_tree = {
 		}
 		x = 1
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				has_game_rule = { rule = SOV_internal_ai_behavior option = DEFAULT }
+			}
+		}
 		completion_reward = {
 			add_tech_bonus = {
 				name = air_equipment_bonus
@@ -1909,6 +1957,14 @@ focus_tree = {
 		}
 		x = -1
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				has_game_rule = { rule = SOV_internal_ai_behavior option = DEFAULT }
+			}
+		}
 		completion_reward = {
 			add_tech_bonus = {
 				name = air_equipment_bonus
@@ -1932,6 +1988,14 @@ focus_tree = {
 		}
 		x = 1
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+				has_game_rule = { rule = SOV_internal_ai_behavior option = DEFAULT }
+			}
+		}
 		completion_reward = {
 			add_tech_bonus = {
 				name = air_equipment_bonus
