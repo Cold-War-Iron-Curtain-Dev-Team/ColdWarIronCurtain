@@ -69,11 +69,6 @@ before merging `mkultra-dev` into `development-branch`.**
     builders/outcomes/progressive prerequisites (including `20056`/`20057` mutual
     exclusion), filled all empty reward entries, fixed `"PLA"` typos, and enabled
     campaign description panels.
-- **Windows 95 Release Event:**
-  - Wired `cwic_museum.52` (August 24, 1995) and global `cwic_museum.152` (`CWIC_news_world`)
-    with custom Windows 95 startup chime (`sound/cwic_windows_95.asset` ->
-    `sound/events/cwic_windows_95_startup.wav`) and bespoke event artwork
-    (`interface/CWIC_windows_95.gfx`).
 
 ## Added on November 30, 2026
 
@@ -110,133 +105,36 @@ Release target: MKUltra, psychotronics and the espionage system are slated for C
   capped at 25 entries (`CWIC_espionage_trim_squad_history`); tooltips and phase texts
   that printed a raw name now print the technology or a plain sentence; the unloaded
   `localisation/english/Espionage Prompt.txt` is removed.
-- **Macintosh, Quadra and Windows 98:** `cwic_museum.50` (24 January 1984, the original
-  Macintosh's startup sound), `cwic_museum.51` (the Macintosh Quadra 840AV, 29 July 1993,
-  with that machine's chime) and `cwic_museum.53` (25 June 1998), news events
-  `cwic_museum.150`, `.151` and `.153`, and hidden relays `cwic_museum.1050-1053` that make all four
-  computer events land on their day.
 - **Espionage debug events:** `events/CWIC_Espionage_debug_events.txt` (namespace
   `cwic_esp_debug`, console only): end the slot-one operation as a success, a failure
   or a detected failure through the mission's own close-out; funds; and for each
   project a pair of events that lists it and marks every step before its finale done.
   Written from the code; not yet run in the game.
 
-## The Cultural and Technological Museum (added December 1, 2026)
+## The Cultural and Technological Museum (moved out on December 2, 2026)
 
-Design: `CWIC Museum Design.docx` (the author's document; not in the repository).
+The museum was built on this branch from November 30 to December 2, 2026. On December 2 it
+moved to its own branch, `museum`, cut from `development-branch`, so that it can be merged
+on its own. This branch keeps no museum file. What moved:
 
-- **What it is:** 55 dated exhibits, 1984 to 2003, each a newspaper page for its host on
-  the historical day and, for 26 of them, a world report two days later for every other
-  country (`events/CWIC_Museum_events.txt`, namespace `cwic_museum`: exhibits 1-80,
-  reports 100 higher, hidden daily waiters 1000 higher). Hosts: USA, CAN, ENG, WGR, FRA,
-  JAP, FIN. One monthly pulse (`cwic_museum_monthly_pulse`) dispatches them inside
-  two-month windows, so late bookmarks never replay a past exhibit.
-- **Window (changed later on December 1, on the lead's instruction):** every exhibit is
-  a `news_event` for its host alone, so it opens in the newspaper window and never in the
-  telegram window; its effects are unchanged. The only country events left in the file
-  are the hidden waiters. A world report is a `major` news event **without**
-  `fire_only_once` (see the native evidence: with it, a broadcast reaches nobody but its
-  sender); each exhibit sends its report behind the global flag
-  `cwic_museum_news_<id>_sent`, so it goes out once however many hosts receive the
-  exhibit.
-- **Moved in:** the Macintosh, the Quadra 840AV, Windows 95 and Windows 98 left the
-  Silicon Valley chain and are exhibits 50-53 with their effects and sounds unchanged.
-  They are ordinary news events; none uses the superevent window.
-- **Added:** exhibits 60-67 (the Amiga 1000 in New York, Amstrad buying Sinclair, Super
-  Mario Bros., the Game Boy, Torvalds's announcement from Helsinki, the .mp3 extension,
-  the Chaos Computer Club's Btx hack, Another World), 70-73 (Matrox G100/G200 and G400,
-  ATI's Toronto listing and RAGE 128) and 80 (Clock Tower on the Super Famicom,
-  14 September 1995, Japan only, no world report). Each gives a one-use research bonus
-  and a little political power; world reports give nothing.
-- **Research:** every one of the 81 shown texts was researched and rewritten (world
-  reports in news-agency style) and carries a `# Sources:` comment. Titles and option
-  lines that claimed what nobody could know on the day were replaced. Every text fits
-  the 23 lines of the newspaper column; `check_museum.py` measures each one in the
-  game's font.
-- **Pictures:** every exhibit and report shows a photograph card of 185 x 460, the slot
-  of this mod's news window (`gfx/event_pictures/cwic_news_*.png`, sprites in
-  `interface/CWIC_Museum_news.gfx`), made by
-  `_tools/assets/museum_news/make_photo_cards.ps1` from the list
-  `_tools/assets/museum_news/pictures.tsv`. Sources, authors and licences are in
-  `CWIC Backup/documentation/Museum_Picture_Credits.md`: 57 freely licensed pictures and
-  17 covers, posters and screenshots that are **not** free, listed there for whoever
-  releases the mod to decide on. The Windows 95 picture was in the repository before
-  this work and its source is not recorded.
-- **Dates:** the Matrox DigiSuite exhibit moved from 15 April to 5 August 1996, the
-  earliest showing a primary source confirms, and Virtual Futures from 14 to 6 May 1994,
-  the opening day the organisers give (the exhibit is now the conference, since Nick Land's
-  talk there could not be confirmed). Days the research could not confirm, kept
-  as scheduling choices and worded so the text holds: the Amstrad CPC 464 (June 1984),
-  The Thirst for Annihilation (1992), Creatures (November
-  1996), NVIDIA's GeForce 256 (11 October 1999), the 1 GHz Athlon (6 March 2000), Another
-  World (November 1991), the Matrox G200 (one source), the Day of Defeat beta, Day of
-  Defeat at retail (sources found give 6 May 2003; the design document gives 8 May),
-  Planescape: Torment (an Interplay release of 10 December 1999 is cited against the
-  12th) and Myst (one newspaper is cited for 30 September 1993 against the 24th).
-- **Audio:** nine event cues (`sound/cwic_museum_sounds.asset`, `cwic_startup_sounds.asset`,
-  `cwic_windows_95.asset`) are 44.1 kHz 16-bit stereo PCM, and three radio tracks are Ogg
-  Vorbis; every cue an exhibit plays is defined and has its file. The George Harrison
-  events are silent by design. Eight cues were measured in the game on December 1 (see
-  the native evidence below). The ninth, `cwic_fallout_intro_cue` (the first two lines of
-  Fallout's opening narration, 3.3 s, supplied by the lead that evening and converted from
-  a 24 kHz mono MP3 with a fixed gain of 5.1 dB), plays on `cwic_museum.13` and has not
-  been heard in the game yet. The redistribution status of the recordings is not
-  documented in the repository.
-- **Bibliography:** `CWIC Backup/documentation/Bibliography.md` is rebuilt from the
-  `# Sources:` comments by `_tools/intelligence/sources_index.py`; the release test fails
-  when it is out of date.
-- **Tests:** `python -I -B _tools/intelligence/check_museum.py` (11 tests: encoding,
-  the exhibit, waiter and report inventory with the once-only guard on every report,
-  sprites, text, effects and the Dragon Quest III week, audio, unique names, the shape
-  of news pictures, titles that fit their line, waiters that hold until the day itself,
-  texts that fit the column).
-- **Classic Mac OS and Steve Jobs (added on the evening of December 1):** exhibits 54-59
-  for the United States, with world reports 154 and 156. Jobs resigns as Apple's chairman
-  (17 September 1985; plays the Macintosh Quadra AV crash chime the lead supplied,
-  `cwic_mac_crash_cue`, 1.27 s), System 7 (13 May 1991), Apple agrees to buy NeXT and Jobs
-  returns (20 December 1996), Mac OS 8 (26 July 1997), Jobs named interim chief executive
-  (16 September 1997) and Mac OS 9 (23 October 1999). The days were confirmed from Apple's
-  releases and filings of the time (8-K exhibits on sec.gov) and from TIME and TidBITS; each
-  event carries its `# Sources:` comment. Pictures: the 1984 Bernard Gotfryd portrait of Jobs
-  (public domain), a Macintosh SE/30, a NeXTcube, a Power Macintosh 9600 and an iMac, all
-  freely licensed. Not yet seen in the game.
-- **Japan, Atari and economic effects (added December 2):** exhibits for Japan, the
-  Famicom Disk System (81), the Mega Drive (82), the Super Famicom (83, report 183), the
-  Sega Saturn (84, report 184), Gundam Wing on TV Asahi (85), the Nintendo 64 (86, report
-  186), the Dreamcast (87, report 187) and the PlayStation (88, report 188); and for the
-  United States, Atari's dumped unsold stock in Alamogordo (8, the home video game slump of
-  1983) and Warner's sale of Atari to Jack Tramiel (9, report 109). The museum's monthly
-  hook now starts in September 1983 for the Atari exhibit. At the lead's instruction every
-  exhibit added on December 1 and 2 has an economic effect: products build an office park
-  with an extra building slot in the maker's home state (San Francisco Bay for Apple and
-  Atari, Keihanshin for Nintendo, the Tokyo Metropolitan Area for Sega and Sony), and four
-  new one-year (Apple 1985: half-year) spirits carry the slumps and recoveries
-  (`USA_video_game_slump_1983`, `USA_apple_turmoil_1985`, `USA_apple_turnaround_1997`,
-  `JAP_gundam_wing_on_air`, in `common/ideas/CWIC_Museum_ideas.txt`). Pictures: Evan-Amos's
-  console photographs (public domain, the Dreamcast and 800XL CC BY-SA 3.0) and TV Asahi's
-  Gundam Wing poster (not free, listed). Not yet seen in the game.
-- **Eastern Bloc and Europe (added December 2, later):** the USSR becomes a host. Tetris on
-  the Elektronika 60 (89, 6 June 1984; no world report, since nobody outside Moscow knew)
-  and Elorg signing the Tetris console rights to Nintendo in Moscow (90, 22 March 1989,
-  report 190; office park in Moskva). West Germany gets the first Love Parade on the
-  Kurfuerstendamm (91, 1 July 1989; stability, no report) and France gets Alone in the Dark
-  (92, September 1992, the day a scheduling choice; office park in Rhone-Alpes). Every text
-  carries a `# Sources:` block. Pictures: three cards drawn by script as placeholders
-  (listed in the credits under "Drawn for the mod"); 90 and 190 reuse the Game Boy card.
-  `check_museum.py` passes. Not yet seen in the game.
-- **Headlines (December 1, evening):** the news window centres its headline on a 590 pixel
-  line, but the masthead art has a box at each end, and a centred headline wider than 344
-  pixels runs over them (measured from `gfx/interface/event_news_bg.dds`; seen in game on
-  Clock Tower). 59 of the 91 museum headlines did; they were shortened to at most 332 pixels
-  in `cwic_event_poynter_20`, and `check_museum.py` (test 09) now holds exhibits and world
-  reports to that. Across the mod about 2,700 of 3,500 news headlines run over the same
-  boxes; fixing those would mean changing the shared `interface/eventwindow.gui` (a
-  narrower title box that wraps to two lines between the boxes), which is the lead's call.
-- **Other chains:** 20 events outside the museum that showed the base game's landscape
-  news pictures (in `CWIC_1990s_Flavor`, `CWIC_France_Flavor`, `CWIC_Japan_Flavor`,
-  `CWIC_Media_Flavor`, `Europe_Commodore_Events` and `USA_Silicon_Valley_Events`) now
-  show photograph cards of the right shape (`interface/CWIC_news_pictures.gfx`); only
-  their `picture =` lines changed.
+- the exhibits, with their pictures, sounds, radio station, text and effects;
+- the picture fixes on twenty events of six other chains, and Windows 95 leaving the
+  Silicon Valley chain (the eight files involved are back as `development-branch` has them);
+- its checks: `check_museum.py`, which now also holds the museum checks that were in
+  `check_release_hygiene.py`;
+- its picture tools.
+
+Its documentation, acceptance record and play-test script are on that branch
+(`CWIC Backup/documentation/Museum_Documentation.md`,
+`_tools/intelligence/MUSEUM_ACCEPTANCE.md`,
+`CWIC Backup/documentation/Museum_Playtest_Script.md`). The museum's part of the native
+evidence below is copied there. This section's text until then is in this file at
+`6be1a2dae4`.
+
+Two findings of those runs concern this branch too, and stay below:
+
+- a `major` news event with `fire_only_once` reaches nobody but its sender;
+- the clock stall.
 
 ## Close-out of the MKUltra and espionage work (December 1, 2026, evening)
 
@@ -317,6 +215,13 @@ above the release test has gained three checks: the bibliography matches the
 `# Sources:` comments, every unit with `carrier_air_wing_size` also has
 `submarine_carrier_air_wing_size` (the clock stall below), and the 20 replaced
 landscape news pictures stay replaced.
+
+Result on December 2, 2026, with the museum taken out (working tree on top of
+`6be1a2dae4`): `check_merge.py` 25 of 25, `check_projects.py` 12 of 12,
+`test_espionage_recruitment.py` 15 of 15, `check_release_hygiene.py` 14 of 14. The release
+test lost three checks to the museum's `check_museum.py`: the Windows 95 event and sound, the
+Macintosh and Windows 98 events and sounds, and the replaced landscape news pictures. The
+bibliography now covers MKUltra, psychotronics and the interplay (134 events).
 
 ## Native evidence collected on November 5, 2026
 
@@ -583,13 +488,9 @@ parses to the same tree as before.
    step were seen. Still open: the coup and the other chains.)
 4. Exercise MKUltra (case-file folder UI, 1970 MKNAOMI EO, Artichoke, Grill Flame) and
    WP/SOV Psychotronics (multi-country archive notices, Project X, Directorate stages).
-5. Console-test `event cwic_museum.52` and `event cwic_museum.152` to confirm the Windows 95
-   startup chime plays cleanly and both newspaper pages show their picture beside the
-   text. (Measured and seen on December 1; a person has still to listen to it.)
-
-6. Console-test `event cwic_museum.50`, `event cwic_museum.51` and `event cwic_museum.53` (and
-   the world reports `cwic_museum.150`, `.151`, `.153`): each sound plays once, each
-   picture sits in the tall slot of the newspaper page.
+5. Moved with the museum on December 2, 2026: gate 2 of `MUSEUM_ACCEPTANCE.md` on branch
+   `museum`.
+6. Moved with the museum: gate 2 there.
 7. Read ten of the rewritten event descriptions in their windows, the longest among
    them (`cwic_mkultra.500`, 178 words), and confirm none is cut off; confirm the timed
    spirits from the consequences show in the option tooltips.
@@ -597,16 +498,7 @@ parses to the same tree as before.
    Aymara, Venda, Pedi, Tutsi, Sardinian, Bengali Hindu) until each shows a first name
    and a surname.
 
-9. Museum: start before a dated exhibit as its host and let it arrive by itself (for
-   example the United States before 24 January 1984 and before 24 August 1995, Japan
-   before 10 February 1988, Canada before 5 August 1996, Finland before 25 August 1991);
-   confirm the day, one delivery, the sound where there is one, and that the world news
-   follows two days later for other countries only. As Japan, confirm the Dragon Quest
-   III spirit ends seven days after it starts and touches no other country.
-   (December 1: met for the Macintosh. It arrived on its day, once, and its world
-   report reached a non-host two days later, once. Still open: any other exhibit
-   arriving by itself, Clock Tower as Japan on 14 September 1995, and the Dragon Quest
-   III week.)
+9. Moved with the museum: gate 3 there.
 10. ~~Find and fix the AI order that stops the clock about 26 hours into a new game.~~
     Met on this branch on December 1 (see the later runs): the gates above no longer
     need the console command `ai`. Still to do: carry the fix in
@@ -663,7 +555,6 @@ git diff                                       # read what it did
 python "_tools/intelligence/check_merge.py"
 python -I "_tools/intelligence/check_projects.py"
 python "_tools/test_espionage_recruitment.py"
-python "_tools/intelligence/check_museum.py"
 python "_tools/intelligence/check_release_hygiene.py"
 git add -A; git commit
 ```
@@ -671,3 +562,15 @@ git add -A; git commit
 If the main branch has moved on since `ab5d534971` and a fourth file conflicts, the tool
 leaves it alone; resolve it by hand. The merge of `mkultra-dev` into
 `development-branch` after that is a separate action.
+
+### Once the museum is on `development-branch`
+
+Both branches add `CWIC Backup/documentation/Bibliography.md`, each built by
+`sources_index.py` from its own events, so whichever merges second stops on that file
+(add/add). Take either side, run `python -I -B _tools/intelligence/sources_index.py`, and
+commit the result; the release test then checks it.
+
+Simulated on December 2, 2026 with `git merge-tree`:
+
+- the museum into `development-branch` at `c98f237b28` has no conflicts;
+- this branch, with the museum taken out, into that result conflicts in that file only.

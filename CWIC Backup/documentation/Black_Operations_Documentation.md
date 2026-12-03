@@ -359,7 +359,7 @@ scripts and are not an engine run:
 |---|---|---|
 | `_tools/intelligence/check_merge.py` | `MergeContracts` (16) | runs the real effect ASTs: squad and bonus selection, probability bounds, all base mission tables bounded, launch snapshots against selection changes and double callbacks, unready launches never charge, casualties from the launched squad, recovery by stored ids, in-flight save migration, multi-slot reconcile keeps slots 2-3, abort releases without refund, MIA FIFO; changed-file BOM and assignment syntax against `origin/development-branch`; no `<=`/`>=` in `check_variable`; plus three MKNAOMI tests |
 | `_tools/intelligence/check_projects.py` | `ProjectContracts` (12) | every engine name in the projects file is documented (needs the game's `documentation` folder at the hard-coded `G:` path, else skipped); every offered token can launch and has an outcome; builders repair a doubled table; Cuba reaches the landing; no negative materials; landing odds follow preparation; row markers; Ukraine, Baltics, Tibet and Valuable chains end; Gladio alignment and coup 3518 |
-| `_tools/intelligence/check_release_hygiene.py` | `ReleaseHygieneTests` (16) | BOM and braces on changed files; PNG bit depth (including `gfx/interface/operations`); textures in the espionage gfx; sprites in `CWIC_Espionage.gui`, the operations and selectors; tooltip keys of `CWIC_Espionage.gui` and no placeholder text; LaR invariants (13 `remove_operation_token`, 19 ideologies, defector hook, no `has_tech = nuclear_reactor`); rule gates on Gladio startup and the WIA pulse; operative name lists complete and numbered for every rolled list; shown `lar_operations` text calls only defined functions; plus MKUltra, psychotronics, bibliography, carrier aircraft, news picture and museum checks |
+| `_tools/intelligence/check_release_hygiene.py` | `ReleaseHygieneTests` (14) | BOM and braces on changed files; PNG bit depth (including `gfx/interface/operations`); textures in the espionage gfx; sprites in `CWIC_Espionage.gui`, the operations and selectors; tooltip keys of `CWIC_Espionage.gui` and no placeholder text; LaR invariants (13 `remove_operation_token`, 19 ideologies, defector hook, no `has_tech = nuclear_reactor`); rule gates on Gladio startup and the WIA pulse; operative name lists complete and numbered for every rolled list; shown `lar_operations` text calls only defined functions; plus MKUltra, psychotronics, bibliography, carrier aircraft and loop-variable checks (the museum's checks moved with it to its own branch on 2 December 2026) |
 | `_tools/test_espionage_recruitment.py` | `RecruitmentTests` (15) | the recruitment scripts: five distinct confirmations, stale members, cost and caps, names and name length, cursor reset, highlighting, PP gate, pool sizing, new-squad state, pay then initialise, tooltip lines, AI choices, replacement reset, Polish names and fallback (imports `_tools/mio/validate_mios.py`) |
 
 All four passed on the tree of 2026-11-30.
@@ -460,9 +460,9 @@ All four passed on the tree of 2026-11-30.
 
 ## Performance (surveyed 1 December 2026)
 
-Nothing in this system, MKUltra, psychotronics or the museum runs daily or weekly. Every
+Nothing in this system, MKUltra or psychotronics runs daily or weekly. Every
 recurring hook is monthly, and most run for one country; the all-country monthly hooks
-(slot reconcile, upkeep, the AI tick, the museum pulse) leave after a game-rule or a
+(slot reconcile, upkeep, the AI tick) leave after a game-rule or a
 variable check for every country with nothing running. In-game cost is low. Where the cost is:
 
 - **Load time: `common/scripted_localisation/IC_Espionage_Name_Lists.txt`, 34 MB.** It holds
