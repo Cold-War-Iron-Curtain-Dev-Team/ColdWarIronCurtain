@@ -57,6 +57,7 @@ Rough baseline (crude parser; re-measure per unit): 7,000 focuses with empty or 
 - **Rewards move systems the player watches.** "Expand rural clinics" raises the healthcare spending level, not stability. Vanilla rewards are fine when they are the honest effect, wrong as the default.
 - **Money is a budget, not a price tag.** Focuses do not charge or hand out lump sums. A policy costs what it costs because it raises a spending level, changes a tax bracket, raises development spending, or takes on debt, and the player lives with that every month. Other prices: a spirit with a real malus, a sphere commitment, a rival's opinion, a closed branch.
 - **Conservative, still fun.** Small numbers, few of them. Political power, stability, war support and opinion are the easiest rewards to overdo: use them sparingly and never as the main payoff. One or two meaningful effects per focus beats six; a tree's total bonuses should not make the country a different size by the end. The fun comes from choices and consequences, not from stacking.
+- **Three to four national spirits, start and finish.** A country starts with 3 to 4 national spirits and ends the decade with 3 to 4. Temporary spirits (timed, or removed by a later focus or event) may push the count higher along the way, but the permanent count must stay 3 to 4 at every point. Laws and system ideas (tax, social laws, crisis, budget) do not count. To add a lasting spirit, retire or merge an existing one, or upgrade it with `swap_ideas`.
 - **No surprises.** Anything player-visible shows in the tooltip. Meaningful `hidden_effect` gets a `custom_effect_tooltip`; non-obvious `available` conditions get a plain-language `custom_trigger_tooltip`; exclusive choices show where each leads.
 - **Survive an off-history game.** Gate on world state (who exists, who rules, which flag), with dates only as a floor. Give outward-looking focuses a `bypass` or alternate reward. A focus that can never unlock or bypass is a softlock.
 - **Pace to the tree's lifespan.** Sum the days (cost × 7) against the years before the next swap; the core should finish somewhat early. Narrative focuses suit cost 3 to 5, big industrial or reform focuses 8 to 10.
@@ -195,7 +196,7 @@ Rules:
 **Pass 3: verify and report.** Run the lint on touched files. Read each changed focus as a player, walk each exclusive path to its end, and walk the tree once with the country's main ally and enemy gone. Report:
 
 - changes by branch;
-- before and after counts: focuses, days, empty rewards, missing loc, flat-money and influence calls, focuses using a CWIC mechanic, distinct modifiers in the family's spirits, diplomacy focuses, forks with AI weighting;
+- before and after counts: focuses, days, empty rewards, missing loc, flat-money and influence calls, focuses using a CWIC mechanic, distinct modifiers in the family's spirits, permanent national spirits at start and at tree end on each main path, diplomacy focuses, forks with AI weighting;
 - shared-file changes as exact edits;
 - hooks created or wanted;
 - cuts and merges; focuses needing art;
