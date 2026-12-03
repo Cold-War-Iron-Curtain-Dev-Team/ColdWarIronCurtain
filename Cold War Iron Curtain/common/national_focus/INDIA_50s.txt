@@ -10,8 +10,6 @@ focus_tree = {
 	default = no
 	focus = {
 		id = IND_The_Indian_Economy
-		completion_reward = {
-		}
 		icon = GFX_PileofMoney
 		search_filters = {
 			IC_FILTER
@@ -20,56 +18,53 @@ focus_tree = {
 		x = 11
 		y = 0
 		ai_will_do = {
-			factor = 3993
+			factor = 1
 		}
 		completion_reward = {
-			random_owned_controlled_state = {
+			if = {
 				limit = {
-					industrial_complex > 0
-					free_building_slots = {
-						building = industrial_complex
-						size > 1
-						include_locked = yes
-					}
+					439 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				439 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
-			random_owned_controlled_state = {
+			if = {
 				limit = {
-					industrial_complex > 0
-					free_building_slots = {
-						building = industrial_complex
-						size > 1
-						include_locked = yes
-					}
+					432 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				432 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = {
+					NOR = {
+						439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						432 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
 	}
 	focus = {
 		id = IND_The_Karachi_Agreement
-		completion_reward = {
-		}
 		icon = GFX_Karachi_Agreement
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 13
+		cost = 5
 		x = 29
 		y = 0
 		ai_will_do = {
-			factor = 4000
+			factor = 1
 		}
 		completion_reward = {
 			country_event = karachi.1
@@ -78,8 +73,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_A_Unified_National_Identity
-		completion_reward = {
-		}
 		icon = GFX_a_strong_united_nation
 		search_filters = {
 			IC_FILTER
@@ -105,8 +98,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Embrace_Freedom_of_Religion
-		completion_reward = {
-		}
 		icon = GFX_Freedom
 		search_filters = {
 			IC_FILTER
@@ -124,13 +115,14 @@ focus_tree = {
 			focus = IND_A_Government_For_The_Workers
 		}
 		completion_reward = {
-			add_ideas = gen_equal_1
-			add_research_slot = 1
+			set_temp_variable = { policy_target_temp = 5 }
+			swap_religious_ideas = yes
 		}
 	}
 	focus = {
 		id = IND_The_Elections_of_1957
 		completion_reward = {
+			custom_effect_tooltip = RAJ_1950s_election_result_tt
 		}
 		icon = GFX_Adopt_Enhanced_Majority_System
 		search_filters = {
@@ -148,11 +140,12 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = RAJ_ELECTION_1957_DONE
+		}
 	}
 	focus = {
 		id = IND_Condemn_French_Colonialism
-		completion_reward = {
-		}
 		icon = GFX_goal_FRA_Crush
 		search_filters = {
 			IC_FILTER
@@ -186,8 +179,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Indian_Armed_Forces
-		completion_reward = {
-		}
 		icon = GFX_Indian_Armed_Forces
 		search_filters = {
 			IC_FILTER
@@ -203,8 +194,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Attract_Foriegn_Investments
-		completion_reward = {
-		}
 		icon = GFX_Foriegn_Investment
 		search_filters = {
 			IC_FILTER
@@ -221,8 +210,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Soviet_Interests
-		completion_reward = {
-		}
 		icon = GFX_India_Soviet_Interests
 		search_filters = {
 			IC_FILTER
@@ -237,16 +224,71 @@ focus_tree = {
 		x = 3
 		y = 2
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 3
+			if = {
+				limit = {
+					country_exists = SOV
+					NOT = { has_war_with = SOV }
+				}
+				if = {
+					limit = {
+						439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					439 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = {
+						NOR = {
+							439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						}
+						capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
+		}
+		ai_will_do = {
+			base = 3
+			modifier = {
+				factor = 10
+				has_game_rule = { rule = RAJ_economic_ties_1950 option = RAJ_SOVIET_ECONOMICS_1950 }
+			}
+			modifier = {
+				factor = 0
+				has_game_rule = { rule = RAJ_economic_ties_1950 option = RAJ_AMERICAN_ECONOMICS_1950 }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					country_exists = SOV
+					NOT = { has_war_with = SOV }
+				}
+			}
+			modifier = {
+				factor = 2
+				is_historical_focus_on = yes
+				date > 1954.12.31
+				has_game_rule = { rule = RAJ_economic_ties_1950 option = DEFAULT }
+			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
 		}
 	}
 	focus = {
 		id = IND_Purchase_Soviet_Industrial_Equipment
-		completion_reward = {
-		}
 		icon = GFX_SOV_Technical_Aid
 		search_filters = {
 			IC_FILTER
@@ -258,16 +300,47 @@ focus_tree = {
 		x = 0
 		y = 3
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 2
+			if = {
+				limit = {
+					country_exists = SOV
+					NOT = { has_war_with = SOV }
+				}
+				if = {
+					limit = {
+						439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					439 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = {
+						NOR = {
+							439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						}
+						capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
 		}
 	}
 	focus = {
 		id = IND_Recieve_Soviet_Loans
-		completion_reward = {
-		}
 		icon = GFX_Soviet_Loans
 		search_filters = {
 			IC_FILTER
@@ -279,18 +352,27 @@ focus_tree = {
 		x = 3
 		y = 3
 		completion_reward = {
-			add_timed_idea = {
-				idea = soviet_loans
-				days = 1200
+			if = {
+				limit = {
+					country_exists = SOV
+					NOT = { has_war_with = SOV }
+				}
+				SOV = { country_event = India_Elections.20 }
 			}
-			set_variable = { THIS.idea_len_@token:soviet_loans = 1200 }
-			set_variable = { THIS.idea_date_@token:soviet_loans = global.num_days }
+		}
+		bypass = {
+			NOT = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
 		}
 	}
 	focus = {
 		id = IND_Railway_Nationalization
-		completion_reward = {
-		}
 		icon = GFX_Indian_Railways_Focus
 		search_filters = {
 			IC_FILTER
@@ -316,8 +398,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Soviet_Industrial_Aid
-		completion_reward = {
-		}
 		icon = GFX_Soviet_Investments
 		search_filters = {
 			IC_FILTER
@@ -329,16 +409,47 @@ focus_tree = {
 		x = 6
 		y = 3
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 2
+			if = {
+				limit = {
+					country_exists = SOV
+					NOT = { has_war_with = SOV }
+				}
+				if = {
+					limit = {
+						439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					439 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = {
+						NOR = {
+							439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						}
+						capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
 		}
 	}
 	focus = {
 		id = IND_Soviet_Volunteer_Economic_Advisory_Group
-		completion_reward = {
-		}
 		icon = GFX_Soviet_India_Volunteer_Economic_Advisory_Group
 		search_filters = {
 			IC_FILTER
@@ -363,8 +474,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Soviet_Trade_Agreements
-		completion_reward = {
-		}
 		icon = GFX_Soviet_Relations
 		search_filters = {
 			IC_FILTER
@@ -387,8 +496,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Nationwide_Development_Program
-		completion_reward = {
-		}
 		icon = GFX_Centrally_Planned_Economy
 		search_filters = {
 			IC_FILTER
@@ -400,44 +507,41 @@ focus_tree = {
 		x = 11
 		y = 3
 		completion_reward = {
-			random_owned_controlled_state = {
+			if = {
 				limit = {
-					industrial_complex > 0
-					free_building_slots = {
-						building = industrial_complex
-						size > 2
-						include_locked = yes
-					}
+					439 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_extra_state_shared_building_slots = 3
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				439 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
-			random_owned_controlled_state = {
+			if = {
 				limit = {
-					industrial_complex > 0
-					free_building_slots = {
-						building = industrial_complex
-						size > 2
-						include_locked = yes
-					}
+					432 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_extra_state_shared_building_slots = 3
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				432 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = {
+					NOR = {
+						439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						432 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
 	}
 	focus = {
 		id = IND_Develop_Delhi
-		completion_reward = {
-		}
 		icon = GFX_Cement
 		search_filters = {
 			IC_FILTER
@@ -449,25 +553,27 @@ focus_tree = {
 		x = 8
 		y = 4
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 4
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
+			if = {
+				limit = {
+					439 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				439 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
+		}
+		bypass = {
+			NOT = {
+				439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
+		}
+		available = {
+			439 = { is_owned_by = ROOT is_controlled_by = ROOT }
 		}
 	}
 	focus = {
 		id = IND_Develop_Hyderabad
-		completion_reward = {
-		}
 		icon = GFX_FactoryTown
 		search_filters = {
 			IC_FILTER
@@ -479,25 +585,27 @@ focus_tree = {
 		x = 11
 		y = 4
 		completion_reward = {
-			427 = {
-				add_extra_state_shared_building_slots = 4
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
+			if = {
+				limit = {
+					1593 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				1593 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
+		}
+		bypass = {
+			NOT = {
+				1593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
+		}
+		available = {
+			1593 = { is_owned_by = ROOT is_controlled_by = ROOT }
 		}
 	}
 	focus = {
 		id = IND_Develop_Kashmir
-		completion_reward = {
-		}
 		icon = GFX_Agricultural_Subsidies
 		search_filters = {
 			IC_FILTER
@@ -512,25 +620,27 @@ focus_tree = {
 		x = 9
 		y = 5
 		completion_reward = {
-			441 = {
-				add_extra_state_shared_building_slots = 4
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
+			if = {
+				limit = {
+					441 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				441 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
+		}
+		bypass = {
+			NOT = {
+				441 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
+		}
+		available = {
+			441 = { is_owned_by = ROOT is_controlled_by = ROOT }
 		}
 	}
 	focus = {
 		id = IND_Rural_Electrification_Program
-		completion_reward = {
-		}
 		icon = GFX_1st_Electric_Program
 		search_filters = {
 			IC_FILTER
@@ -606,8 +716,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Develop_Assam
-		completion_reward = {
-		}
 		icon = GFX_Cash_and_Carry
 		search_filters = {
 			IC_FILTER
@@ -619,25 +727,27 @@ focus_tree = {
 		x = 14
 		y = 4
 		completion_reward = {
-			432 = {
-				add_extra_state_shared_building_slots = 4
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
+			if = {
+				limit = {
+					432 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				432 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
+		}
+		bypass = {
+			NOT = {
+				432 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
+		}
+		available = {
+			432 = { is_owned_by = ROOT is_controlled_by = ROOT }
 		}
 	}
 	focus = {
 		id = IND_Develop_Kerala
-		completion_reward = {
-		}
 		icon = GFX_Generic_Construction
 		search_filters = {
 			IC_FILTER
@@ -652,25 +762,27 @@ focus_tree = {
 		x = 13
 		y = 5
 		completion_reward = {
-			1217 = {
-				add_extra_state_shared_building_slots = 4
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
+			if = {
+				limit = {
+					1217 = { is_owned_by = ROOT is_controlled_by = ROOT }
 				}
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				1217 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
+		}
+		bypass = {
+			NOT = {
+				1217 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
+		}
+		available = {
+			1217 = { is_owned_by = ROOT is_controlled_by = ROOT }
 		}
 	}
 	focus = {
 		id = IND_Establish_the_Military_Industrial_Complex
-		completion_reward = {
-		}
 		icon = GFX_Military_Mobilisation
 		search_filters = {
 			IC_FILTER
@@ -725,8 +837,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Rural_Development
-		completion_reward = {
-		}
 		icon = GFX_Emphasize_scientific_development
 		search_filters = {
 			IC_FILTER
@@ -741,13 +851,11 @@ focus_tree = {
 		x = 10
 		y = 7
 		completion_reward = {
-			add_ideas = rural_development_spirit
+			add_timed_idea = { idea = rural_development_spirit days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Invest_in_the_Private_Sector
-		completion_reward = {
-		}
 		icon = GFX_InvestInNatal
 		search_filters = {
 			IC_FILTER
@@ -766,8 +874,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Manufacturing_Subsidies
-		completion_reward = {
-		}
 		icon = GFX_Further_Subsidy_Pharmaceutical_Companies
 		search_filters = {
 			IC_FILTER
@@ -782,13 +888,11 @@ focus_tree = {
 		x = 12
 		y = 7
 		completion_reward = {
-			add_ideas = subsidy_economy
+			add_timed_idea = { idea = subsidy_economy days = 365 }
 		}
 	}
 	focus = {
 		id = IND_American_Investors
-		completion_reward = {
-		}
 		icon = GFX_goal_USA_deal
 		search_filters = {
 			IC_FILTER
@@ -803,16 +907,65 @@ focus_tree = {
 		x = 19
 		y = 2
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 3
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+				if = {
+					limit = {
+						439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					439 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = {
+						NOR = {
+							439 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						}
+						capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
+		}
+		ai_will_do = {
+			base = 3
+			modifier = {
+				factor = 10
+				has_game_rule = { rule = RAJ_economic_ties_1950 option = RAJ_AMERICAN_ECONOMICS_1950 }
+			}
+			modifier = {
+				factor = 0
+				has_game_rule = { rule = RAJ_economic_ties_1950 option = RAJ_SOVIET_ECONOMICS_1950 }
+			}
+			modifier = {
+				factor = 0
+				NOT = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+		}
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 	}
 	focus = {
 		id = IND_Apply_for_the_Point_Program
-		completion_reward = {
-		}
 		icon = GFX_focus_Urban_Development
 		search_filters = {
 			IC_FILTER
@@ -824,15 +977,28 @@ focus_tree = {
 		x = 16
 		y = 3
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 1
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+				if = {
+					limit = {
+						check_variable = { education_level_value < 20 }
+					}
+					increase_education_rate = yes
+				}
 			}
-			add_tech_bonus = {
-				bonus = 1.5
-				uses = 1
-				category = industry
+		}
+		bypass = {
+			NOT = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
 			}
+		}
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 	}
 	focus = {
@@ -864,11 +1030,12 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = RAJ_1957_BJS
+		}
 	}
 	focus = {
 		id = IND_Entrench_the_RSS_in_the_Bureacracy
-		completion_reward = {
-		}
 		icon = GFX_GenericPolitical
 		search_filters = {
 			IC_FILTER
@@ -886,13 +1053,11 @@ focus_tree = {
 		x = 16
 		y = 31
 		completion_reward = {
-			add_ideas = paramilitarism_focus
+			add_timed_idea = { idea = paramilitarism_focus days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Apply_for_Marshall_Plan_Funding
-		completion_reward = {
-		}
 		icon = GFX_Tribal_Subsidies
 		search_filters = {
 			IC_FILTER
@@ -916,8 +1081,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Invest_in_Urban_Electric_Board_Initiatives
-		completion_reward = {
-		}
 		icon = GFX_ImproveUrbanConditions
 		search_filters = {
 			IC_FILTER
@@ -996,8 +1159,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Embrace_Hindutava
-		completion_reward = {
-		}
 		icon = GFX_focus_internal_dissent
 		search_filters = {
 			IC_FILTER
@@ -1015,13 +1176,11 @@ focus_tree = {
 		x = 18
 		y = 32
 		completion_reward = {
-			add_ideas = ideological_fanaticism_focus
+			add_timed_idea = { idea = ideological_fanaticism_focus days = 365 }
 		}
 	}
 	focus = {
 		id = IND_American_Foriegn_Capital
-		completion_reward = {
-		}
 		icon = GFX_USA_con_companies
 		search_filters = {
 			IC_FILTER
@@ -1033,14 +1192,27 @@ focus_tree = {
 		x = 22
 		y = 3
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes
-			custom_effect_tooltip = Gain_50_Million_TT
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+				USA = { country_event = India_Elections.21 }
+			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+		}
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 	}
 	focus = {
 		id = IND_Improve_Transport_and_Trade_Logistics
-		completion_reward = {
-		}
 		icon = GFX_FocusBuildRoads
 		search_filters = {
 			IC_FILTER
@@ -1080,8 +1252,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_American_Trade_Agreement
-		completion_reward = {
-		}
 		icon = GFX_goal_USA_america_economic_miracle
 		search_filters = {
 			IC_FILTER
@@ -1104,47 +1274,51 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Tripura_Merger_Agreement
-		completion_reward = {
-		}
 		icon = GFX_Tripura_Merger_Agreement
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 16
+		cost = 5
 		prerequisite = {
 			focus = IND_The_Karachi_Agreement
 		}
 		x = 27
 		y = 1
 		ai_will_do = {
-			factor = 3999
+			factor = 1
 		}
 		completion_reward = {
-			country_event = Tripura.1
-			870 = {
-				add_core_of = RAJ
+			if = {
+				limit = {
+					country_exists = TWP
+					NOT = { has_war_with = TWP }
+					870 = { is_owned_by = TWP }
+				}
+				TWP = { country_event = Tripura.1 }
 			}
-			annex_country = {
-				target = TWP
-				transfer_troops = no
+		}
+		bypass = {
+			NOT = {
+				country_exists = TWP
+				NOT = { has_war_with = TWP }
+				870 = { is_owned_by = TWP }
 			}
-			annex_country = {
-				target = MNP
-				transfer_troops = no
-			}
+		}
+		available = {
+			country_exists = TWP
+			NOT = { has_war_with = TWP }
+			870 = { is_owned_by = TWP }
 		}
 	}
 	focus = {
 		id = IND_Execute_Nathuram_Godse
-		completion_reward = {
-		}
 		icon = GFX_Godse
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 6.2
+		cost = 3
 		ai_will_do = {
-			factor = 3998
+			factor = 1
 		}
 		prerequisite = {
 			focus = IND_The_Karachi_Agreement
@@ -1157,15 +1331,13 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_New_Constitution
-		completion_reward = {
-		}
 		icon = GFX_India_Constitution
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 2.2
+		cost = 4
 		ai_will_do = {
-			factor = 3997
+			factor = 1
 		}
 		prerequisite = {
 			focus = IND_Tripura_Merger_Agreement
@@ -1177,24 +1349,28 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			add_political_power = 125
+			if = {
+				limit = {
+					NOT = { has_idea = RAJ_Union_Institutions }
+				}
+				add_ideas = RAJ_Union_Institutions
+			}
 		}
 	}
 	focus = {
 		id = IND_Central_Reserve_Police_Force_Act
-		completion_reward = {
-		}
 		icon = GFX_CRPF
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 6.4
+		cost = 4
 		prerequisite = {
 			focus = IND_The_New_Constitution
 		}
 		x = 29
 		y = 3
 		ai_will_do = {
-			factor = 3996
+			factor = 1
 		}
 		completion_reward = {
 			if = {
@@ -1236,13 +1412,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Declare_the_Republic_of_India
-		completion_reward = {
-		}
 		icon = GFX_Indian_Pennant
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 0.2
+		cost = 3
 		
 		prerequisite = {
 			focus = IND_Central_Reserve_Police_Force_Act
@@ -1250,7 +1424,7 @@ focus_tree = {
 		x = 29
 		y = 4
 		ai_will_do = {
-			factor = 4000
+			factor = 1
 		}
 		completion_reward = {
 			drop_cosmetic_tag = yes
@@ -1263,20 +1437,18 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Establish_the_Election_Commission
-		completion_reward = {
-		}
 		icon = GFX_Adopt_Enhanced_Majority_System
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 5.6
+		cost = 4
 		prerequisite = {
 			focus = IND_Declare_the_Republic_of_India
 		}
 		x = 27
 		y = 5
 		ai_will_do = {
-			factor = 3995
+			factor = 1
 		}
 		completion_reward = {
 			add_political_power = 75
@@ -1285,8 +1457,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Liaqaut_Nehru_Pact
-		completion_reward = {
-		}
 		icon = GFX_delhi_pact
 		search_filters = {
 			IC_FILTER
@@ -1298,17 +1468,27 @@ focus_tree = {
 		x = 31
 		y = 5
 		completion_reward = {
-			country_event = india.52
-			add_stability = 0.02
-			PAK = {
-				add_stability = 0.02
+			if = {
+				limit = {
+					country_exists = PAK
+					NOT = { has_war_with = PAK }
+				}
+				PAK = { country_event = india.52 }
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = PAK
+				NOT = { has_war_with = PAK }
+			}
+		}
+		available = {
+			country_exists = PAK
+			NOT = { has_war_with = PAK }
 		}
 	}
 	focus = {
 		id = IND_Indo_Nepal_Treaty_of_Friendship_and_Peace
-		completion_reward = {
-		}
 		icon = GFX_Nepal_Pennant
 		search_filters = {
 			IC_FILTER
@@ -1323,32 +1503,34 @@ focus_tree = {
 		x = 29
 		y = 6
 		completion_reward = {
-			give_guarantee = NEP
-			RAJ = {
-				add_opinion_modifier = {
-					target = NEP
-					modifier = large_increase
+			if = {
+				limit = {
+					country_exists = NEP
+					NOT = { has_war_with = NEP }
 				}
+				NEP = { country_event = india.102 }
 			}
-			NEP = {
-				add_opinion_modifier = {
-					target = RAJ
-					modifier = large_increase
-				}
+		}
+		bypass = {
+			NOT = {
+				country_exists = NEP
+				NOT = { has_war_with = NEP }
 			}
+		}
+		available = {
+			country_exists = NEP
+			NOT = { has_war_with = NEP }
 		}
 	}
 	focus = {
 		id = IND_Recover_from_the_Assam_Tibet_Earthquake
-		completion_reward = {
-		}
 		icon = GFX_Develop_Assam
 		search_filters = {
 			IC_FILTER
 		}
 		cost = 10
 		prerequisite = {
-			focus = IND_Indo_Nepal_Treaty_of_Friendship_and_Peace
+			focus = IND_Declare_the_Republic_of_India
 		}
 		x = 31
 		y = 7
@@ -1370,27 +1552,41 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Andaman_and_Nicobar_Islands
-		completion_reward = {
-		}
 		icon = GFX_goal_ENG_deal
 		search_filters = {
 			IC_FILTER
 		}
 		cost = 10
 		prerequisite = {
-			focus = IND_Indo_Nepal_Treaty_of_Friendship_and_Peace
+			focus = IND_Declare_the_Republic_of_India
 		}
 		x = 27
 		y = 7
 		completion_reward = {
-			news_event = India.25
-			transfer_state = 733
+			if = {
+				limit = {
+					country_exists = ENG
+					NOT = { has_war_with = ENG }
+					733 = { is_owned_by = ENG }
+				}
+				ENG = { country_event = india.103 }
+			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = ENG
+				NOT = { has_war_with = ENG }
+				733 = { is_owned_by = ENG }
+			}
+		}
+		available = {
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
+			733 = { is_owned_by = ENG }
 		}
 	}
 	focus = {
 		id = IND_Host_the_First_Asian_Games
-		completion_reward = {
-		}
 		icon = GFX_tv
 		search_filters = {
 			IC_FILTER
@@ -1411,6 +1607,7 @@ focus_tree = {
 	focus = {
 		id = IND_The_First_General_Election
 		completion_reward = {
+			custom_effect_tooltip = RAJ_1950s_election_result_tt
 		}
 		icon = GFX_Adopt_Enhanced_Majority_System
 		search_filters = {
@@ -1421,6 +1618,9 @@ focus_tree = {
 		y = 9
 		available = {
 			always = no
+		}
+		bypass = {
+			has_country_flag = RAJ_ELECTION_1952_DONE
 		}
 	}
 	focus = {
@@ -1449,6 +1649,9 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = RAJ_1952_SOC
+		}
 	}
 	focus = {
 		id = IND_Indian_National_Congress_Victory
@@ -1476,11 +1679,12 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = RAJ_1952_INC
+		}
 	}
 	focus = {
 		id = IND_Reform_the_Caste_System
-		completion_reward = {
-		}
 		icon = GFX_TRV_caste_system_reform
 		search_filters = {
 			IC_FILTER
@@ -1511,8 +1715,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Womens_Rights
-		completion_reward = {
-		}
 		icon = GFX_femicon
 		search_filters = {
 			IC_FILTER
@@ -1530,18 +1732,12 @@ focus_tree = {
 		x = 27
 		y = 12
 		completion_reward = {
-			add_timed_idea = {
-				idea = womens_rights
-				days = 5475
-			}
-			set_variable = { THIS.idea_len_@token:womens_rights = 5475 }
-			set_variable = { THIS.idea_date_@token:womens_rights = global.num_days }
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_womens_ideas = yes
 		}
 	}
 	focus = {
 		id = IND_Nationwide_Educational_Investments
-		completion_reward = {
-		}
 		icon = GFX_universities
 		search_filters = {
 			IC_FILTER
@@ -1575,8 +1771,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Establish_the_Indian_Institute_of_Technology
-		completion_reward = {
-		}
 		icon = GFX_TechnologicalSupremacy
 		search_filters = {
 			IC_FILTER
@@ -1602,8 +1796,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Industrial_Investments
-		completion_reward = {
-		}
 		icon = GFX_InvestInNatal
 		search_filters = {
 			IC_FILTER
@@ -1634,8 +1826,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Indian_Air_Force
-		completion_reward = {
-		}
 		icon = GFX_Indian_Airforce
 		search_filters = {
 			IC_FILTER
@@ -1652,8 +1842,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Purchase_Dassault_Mystere_IV
-		completion_reward = {
-		}
 		icon = GFX_dassaultf1
 		search_filters = {
 			IC_FILTER
@@ -1665,11 +1853,27 @@ focus_tree = {
 		x = 34
 		y = 2
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = jet_CAS_equipment_2
-				amount = 150
-				producer = FRA
+			if = {
+				limit = {
+					country_exists = FRA
+					NOT = { has_war_with = FRA }
+				}
+				add_equipment_to_stockpile = {
+					type = jet_CAS_equipment_2
+					amount = 150
+					producer = FRA
+				}
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = FRA
+				NOT = { has_war_with = FRA }
+			}
+		}
+		available = {
+			country_exists = FRA
+			NOT = { has_war_with = FRA }
 		}
 	}
 	focus = {
@@ -1701,11 +1905,12 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = RAJ_1957_CPI
+		}
 	}
 	focus = {
 		id = IND_Collectivize_Agriculture
-		completion_reward = {
-		}
 		icon = GFX_generic_focus_agriculture_farm_ledger
 		search_filters = {
 			IC_FILTER
@@ -1723,13 +1928,11 @@ focus_tree = {
 		x = 34
 		y = 31
 		completion_reward = {
-			add_ideas = enforce_collecticization
+			add_timed_idea = { idea = enforce_collecticization days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Import_British_Planes
-		completion_reward = {
-		}
 		icon = GFX_Focus_iraqi_britian_jet_trade
 		search_filters = {
 			IC_FILTER
@@ -1741,17 +1944,31 @@ focus_tree = {
 		x = 38
 		y = 2
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = jet_interceptor_equipment_2
-				amount = 150
-				producer = ENG
+			if = {
+				limit = {
+					country_exists = ENG
+					NOT = { has_war_with = ENG }
+				}
+				add_equipment_to_stockpile = {
+					type = jet_interceptor_equipment_2
+					amount = 150
+					producer = ENG
+				}
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = ENG
+				NOT = { has_war_with = ENG }
+			}
+		}
+		available = {
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
 		}
 	}
 	focus = {
 		id = IND_Develop_Airbases
-		completion_reward = {
-		}
 		icon = GFX_Expand_Airfields
 		search_filters = {
 			IC_FILTER
@@ -1818,8 +2035,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Expand_Hindustan_Aeronautics_Limited
-		completion_reward = {
-		}
 		icon = GFX_Expand_Airfields
 		search_filters = {
 			IC_FILTER
@@ -1875,11 +2090,12 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = RAJ_1952_CPI
+		}
 	}
 	focus = {
 		id = IND_Demilitarized_Revolutionaries
-		completion_reward = {
-		}
 		icon = GFX_Cut_Funding
 		search_filters = {
 			IC_FILTER
@@ -1897,13 +2113,11 @@ focus_tree = {
 		x = 36
 		y = 12
 		completion_reward = {
-			add_ideas = paramilitarism_focus
+			add_timed_idea = { idea = paramilitarism_focus days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Reformed_Leadership
-		completion_reward = {
-		}
 		icon = GFX_Leading_Torch
 		search_filters = {
 			IC_FILTER
@@ -1929,8 +2143,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Reward_the_Workers_of_Delhi
-		completion_reward = {
-		}
 		icon = GFX_Migrant_Workers
 		search_filters = {
 			IC_FILTER
@@ -1965,8 +2177,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Establish_Workers_Unions
-		completion_reward = {
-		}
 		icon = GFX_Workers_Councils
 		search_filters = {
 			IC_FILTER
@@ -1984,13 +2194,11 @@ focus_tree = {
 		x = 40
 		y = 13
 		completion_reward = {
-			add_ideas = gen_workers_councils
+			add_timed_idea = { idea = gen_workers_councils days = 365 }
 		}
 	}
 	focus = {
 		id = IND_A_Government_For_The_Workers
-		completion_reward = {
-		}
 		icon = GFX_Pro_Working_Class
 		search_filters = {
 			IC_FILTER
@@ -2011,13 +2219,11 @@ focus_tree = {
 		x = 38
 		y = 14
 		completion_reward = {
-			add_ideas = workers_culture
+			add_timed_idea = { idea = workers_culture days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Crush_the_Hyderabad_Reactionaries
-		completion_reward = {
-		}
 		icon = GFX_generic_focus_politics_petition
 		search_filters = {
 			IC_FILTER
@@ -2040,8 +2246,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Indian_Army
-		completion_reward = {
-		}
 		icon = GFX_Indian_Army
 		search_filters = {
 			IC_FILTER
@@ -2058,8 +2262,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Expand_the_Ordnance_Factory_Board
-		completion_reward = {
-		}
 		icon = GFX_Generic_Arab_Industry
 		search_filters = {
 			IC_FILTER
@@ -2135,8 +2337,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Remove_the_Remnants_of_Feudalism
-		completion_reward = {
-		}
 		icon = GFX_microphone
 		search_filters = {
 			IC_FILTER
@@ -2159,8 +2359,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Housing_Expansion
-		completion_reward = {
-		}
 		icon = GFX_focus_expand_Housing
 		search_filters = {
 			IC_FILTER
@@ -2188,8 +2386,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Rebuild_Our_Officer_Corp
-		completion_reward = {
-		}
 		icon = GFX_Army_Officers_Coup_Attempt
 		search_filters = {
 			IC_FILTER
@@ -2207,8 +2403,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Lessons_From_World_War_2
-		completion_reward = {
-		}
 		icon = GFX_LessonsfromtheGreatWar
 		search_filters = {
 			IC_FILTER
@@ -2230,8 +2424,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Establish_the_The_Defence_Research_and_Development_Organisation
-		completion_reward = {
-		}
 		icon = GFX_Found_IKY
 		search_filters = {
 			IC_FILTER
@@ -2248,8 +2440,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Indian_Navy
-		completion_reward = {
-		}
 		icon = GFX_Indian_Navy
 		search_filters = {
 			IC_FILTER
@@ -2266,8 +2456,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Retain_British_Officers
-		completion_reward = {
-		}
 		icon = GFX_Mercenaries
 		search_filters = {
 			IC_FILTER
@@ -2279,13 +2467,27 @@ focus_tree = {
 		x = 48
 		y = 2
 		completion_reward = {
-			navy_experience = 50
+			if = {
+				limit = {
+					country_exists = ENG
+					NOT = { has_war_with = ENG }
+				}
+				navy_experience = 50
+			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = ENG
+				NOT = { has_war_with = ENG }
+			}
+		}
+		available = {
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
 		}
 	}
 	focus = {
 		id = IND_Recover_Personnel_Losses
-		completion_reward = {
-		}
 		icon = GFX_Recover_Our_Losses
 		search_filters = {
 			IC_FILTER
@@ -2303,8 +2505,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Fleet_Modernization
-		completion_reward = {
-		}
 		icon = GFX_Skoryy_Destroyers
 		search_filters = {
 			IC_FILTER
@@ -2329,8 +2529,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_An_Indian_Carrier
-		completion_reward = {
-		}
 		icon = GFX_Grand_Carrier
 		search_filters = {
 			IC_FILTER
@@ -2352,8 +2550,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Economic_Prosperity
-		completion_reward = {
-		}
 		icon = GFX_Financial_Domination
 		search_filters = {
 			IC_FILTER
@@ -2375,8 +2571,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Formation_of_the_Western_Railway
-		completion_reward = {
-		}
 		icon = GFX_canal
 		search_filters = {
 			IC_FILTER
@@ -2401,8 +2595,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Erode_INC_Support
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
@@ -2432,8 +2624,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Empower_Unions
-		completion_reward = {
-		}
 		icon = GFX_Legalize_Unions
 		search_filters = {
 			IC_FILTER
@@ -2451,20 +2641,13 @@ focus_tree = {
 		x = 23
 		y = 12
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_union_temp_0
-				remove_ideas = policy_union_temp_1
-				remove_ideas = policy_union_temp_2
-				remove_ideas = policy_union_temp_3
-				remove_ideas = policy_union_temp_4
-			}
-			add_ideas = policy_union_temp_3
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_workers_ideas = yes
+			custom_effect_tooltip = RAJ_workers_minimal_regulations_tt
 		}
 	}
 	focus = {
 		id = IND_Promote_Industrialization
-		completion_reward = {
-		}
 		icon = GFX_Generic_Arab_Industry
 		search_filters = {
 			IC_FILTER
@@ -2495,8 +2678,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_A_Successful_Democracy
-		completion_reward = {
-		}
 		icon = GFX_Leading_Torch
 		search_filters = {
 			IC_FILTER
@@ -2521,8 +2702,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Secular_Education_Values
-		completion_reward = {
-		}
 		icon = GFX_generic_atheist_science
 		search_filters = {
 			IC_FILTER
@@ -2549,13 +2728,16 @@ focus_tree = {
 			}
 			set_variable = { THIS.idea_len_@token:secular_influence = 1625 }
 			set_variable = { THIS.idea_date_@token:secular_influence = global.num_days }
-			add_research_slot = 1
+			if = {
+				limit = {
+					check_variable = { education_level_value < 20 }
+				}
+				increase_education_rate = yes
+			}
 		}
 	}
 	focus = {
 		id = IND_Nationalize_Air_India
-		completion_reward = {
-		}
 		icon = GFX_Travel_Modernization
 		search_filters = {
 			IC_FILTER
@@ -2625,8 +2807,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Establish_the_State_Bank_of_India
-		completion_reward = {
-		}
 		icon = GFX_ReopentheStockMarkets
 		search_filters = {
 			IC_FILTER
@@ -2644,13 +2824,11 @@ focus_tree = {
 		x = 27
 		y = 16
 		completion_reward = {
-			add_ideas = national_bank
+			add_timed_idea = { idea = national_bank days = 365 }
 		}
 	}
 	focus = {
 		id = IND_First_Backward_Classes_Commissions
-		completion_reward = {
-		}
 		icon = GFX_GenericPolitical
 		search_filters = {
 			IC_FILTER
@@ -2685,8 +2863,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Establish_the_Andhra_Pradesh_High_Court
-		completion_reward = {
-		}
 		icon = GFX_Court_Justice
 		search_filters = {
 			IC_FILTER
@@ -2736,11 +2912,12 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = RAJ_1952_BJS
+		}
 	}
 	focus = {
 		id = IND_Arrest_Communist_Politicans
-		completion_reward = {
-		}
 		icon = GFX_OustCommunists
 		search_filters = {
 			IC_FILTER
@@ -2758,13 +2935,11 @@ focus_tree = {
 			y = -1
 		}
 		completion_reward = {
-			add_ideas = gulag_politic
+			add_timed_idea = { idea = gulag_politic days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Crush_the_Hyderabad_Insurgency
-		completion_reward = {
-		}
 		icon = GFX_CrushResistance
 		search_filters = {
 			IC_FILTER
@@ -2791,8 +2966,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Ban_the_Indian_Communist_Party
-		completion_reward = {
-		}
 		icon = GFX_Indian_Socialist_Party
 		search_filters = {
 			IC_FILTER
@@ -2810,13 +2983,11 @@ focus_tree = {
 		x = 9
 		y = 12
 		completion_reward = {
-			add_ideas = communism_banned
+			add_timed_idea = { idea = communism_banned days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Nationalize_Labor_Unions
-		completion_reward = {
-		}
 		icon = GFX_generic_focus_production_factory_and_hardhat
 		search_filters = {
 			IC_FILTER
@@ -2837,20 +3008,13 @@ focus_tree = {
 		x = 10
 		y = 13
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_union_temp_0
-				remove_ideas = policy_union_temp_1
-				remove_ideas = policy_union_temp_2
-				remove_ideas = policy_union_temp_3
-				remove_ideas = policy_union_temp_4
-			}
-			add_ideas = policy_union_temp_0
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_workers_ideas = yes
+			custom_effect_tooltip = RAJ_workers_unions_outlawed_tt
 		}
 	}
 	focus = {
 		id = IND_Increase_the_Military_Budget
-		completion_reward = {
-		}
 		icon = GFX_Military_Mobilisation
 		search_filters = {
 			IC_FILTER
@@ -2871,13 +3035,11 @@ focus_tree = {
 		x = 14
 		y = 13
 		completion_reward = {
-			add_ideas = more_mil_staff
+			add_timed_idea = { idea = more_mil_staff days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Diplomatic_Offensive
-		completion_reward = {
-		}
 		icon = GFX_TheBigPush
 		search_filters = {
 			IC_FILTER
@@ -2951,8 +3113,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Recall_our_Diiplomats_from_Pakistan
-		completion_reward = {
-		}
 		icon = GFX_Anti_Pakistan_Rhetoric
 		search_filters = {
 			IC_FILTER
@@ -2987,8 +3147,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Reinforce_the_Chinese_Borders
-		completion_reward = {
-		}
 		icon = GFX_Anti_Aircraft
 		search_filters = {
 			IC_FILTER
@@ -3021,8 +3179,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Support_the_KMT_in_Burma
-		completion_reward = {
-		}
 		icon = GFX_goal_CHI_deal
 		search_filters = {
 			IC_FILTER
@@ -3040,18 +3196,34 @@ focus_tree = {
 		x = 15
 		y = 15
 		completion_reward = {
-			YAN = {
-				add_offsite_building = {
-					type = arms_factory
-					level = 3
+			if = {
+				limit = {
+					country_exists = BRM
+					country_exists = YAN
+					YAN = { BUR_is_active_group_tag = yes }
 				}
+				set_temp_variable = { BUR_idx = 11 }
+				set_temp_variable = { BUR_d_str = 3 }
+				set_temp_variable = { BUR_d_burm = 0 }
+				set_temp_variable = { BUR_d_friend = -2 }
+				BUR_apply_group_delta = yes
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = BRM
+				country_exists = YAN
+				YAN = { BUR_is_active_group_tag = yes }
+			}
+		}
+		available = {
+			country_exists = BRM
+			country_exists = YAN
+			YAN = { BUR_is_active_group_tag = yes }
 		}
 	}
 	focus = {
 		id = IND_Occupy_Kashmir
-		completion_reward = {
-		}
 		icon = GFX_Occupy_Kashmir
 		search_filters = {
 			IC_FILTER
@@ -3072,17 +3244,31 @@ focus_tree = {
 		x = 10
 		y = 16
 		completion_reward = {
-			news_event = kashmir.100
-			annex_country = {
-				target = KAS
-				transfer_troops = yes
+			if = {
+				limit = {
+					country_exists = KAS
+					KAS = { is_subject_of = ROOT }
+					NOT = { 441 = { is_owned_by = ROOT } }
+				}
+				annex_country = { target = KAS transfer_troops = yes }
+				news_event = kashmir.100
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = KAS
+				KAS = { is_subject_of = ROOT }
+				NOT = { 441 = { is_owned_by = ROOT } }
+			}
+		}
+		available = {
+			country_exists = KAS
+			KAS = { is_subject_of = ROOT }
+			NOT = { 441 = { is_owned_by = ROOT } }
 		}
 	}
 	focus = {
 		id = IND_The_McMahon_Line
-		completion_reward = {
-		}
 		icon = GFX_PRC_50s_Refuse_to_Recognize_McMahon_Line
 		search_filters = {
 			IC_FILTER
@@ -3120,8 +3306,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Anti_Communist_Rhetoric
-		completion_reward = {
-		}
 		icon = GFX_Communist_Repression_2
 		search_filters = {
 			IC_FILTER
@@ -3162,8 +3346,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Agricultural_Modernization_Efforts
-		completion_reward = {
-		}
 		icon = GFX_Agricultural_Modernization
 		search_filters = {
 			IC_FILTER
@@ -3210,8 +3392,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Nationalize_Resources
-		completion_reward = {
-		}
 		icon = GFX_Seize_Industry
 		search_filters = {
 			IC_FILTER
@@ -3232,13 +3412,11 @@ focus_tree = {
 		x = 37
 		y = 16
 		completion_reward = {
-			add_ideas = nationalized_resources
+			step_towards_public = yes
 		}
 	}
 	focus = {
 		id = IND_Decry_Portuguese_Imperialism
-		completion_reward = {
-		}
 		icon = GFX_focus_SAF_colonialist_crusade
 		search_filters = {
 			IC_FILTER
@@ -3273,8 +3451,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Annex_Nagar_Haveli
-		completion_reward = {
-		}
 		icon = GFX_HeavyStrike
 		search_filters = {
 			IC_FILTER
@@ -3293,18 +3469,16 @@ focus_tree = {
 		y = 19
 		completion_reward = {
 			news_event = Negar.1
-			news_event = IndiaPuppet.4
 			428 = {
 				add_extra_state_shared_building_slots = 1
 			}
 			add_war_support = 0.03
-			transfer_state = 320
+			set_country_flag = RAJ_NAGAR_HAVELI_MERGED
+			custom_effect_tooltip = RAJ_nagar_haveli_merged_tt
 		}
 	}
 	focus = {
 		id = IND_Establish_the_Bombay_Eletrical_Board
-		completion_reward = {
-		}
 		icon = GFX_1st_Electric_Program
 		search_filters = {
 			IC_FILTER
@@ -3337,8 +3511,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Hindu_Code_Bills
-		completion_reward = {
-		}
 		icon = GFX_Establish_the_ministry_of_culture
 		search_filters = {
 			IC_FILTER
@@ -3369,8 +3541,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Uniform_Civil_Code
-		completion_reward = {
-		}
 		icon = GFX_Business_Bills
 		search_filters = {
 			IC_FILTER
@@ -3401,8 +3571,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_State_Reorganization_Act
-		completion_reward = {
-		}
 		icon = GFX_FocusFairTrials
 		search_filters = {
 			IC_FILTER
@@ -3421,12 +3589,16 @@ focus_tree = {
 		y = 25
 		completion_reward = {
 			add_political_power = 150
+			if = {
+				limit = {
+					has_idea = feudal_politics
+				}
+				swap_ideas = { remove_idea = feudal_politics add_idea = RAJ_Linguistic_Federation }
+			}
 		}
 	}
 	focus = {
 		id = IND_Unify_Society
-		completion_reward = {
-		}
 		icon = GFX_VIN_Stratified_Society
 		search_filters = {
 			IC_FILTER
@@ -3444,14 +3616,13 @@ focus_tree = {
 		x = 28
 		y = 22
 		completion_reward = {
-			remove_ideas = feudal_politics
-			add_ideas = feudal_politics2
+			add_to_variable = { var = var_caste_influence value = -0.01 }
+			add_to_variable = { var = var_caste_influence1 value = 0.01 }
+			custom_effect_tooltip = Reduce_Caste_System_Modifier_TT
 		}
 	}
 	focus = {
 		id = IND_The_Hindu_Succession_Act
-		completion_reward = {
-		}
 		icon = GFX_focus_renounce_the_treaty_of_triannon
 		search_filters = {
 			IC_FILTER
@@ -3485,8 +3656,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Hindu_Minority_and_Guardianship_Act
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_treaty
 		search_filters = {
 			IC_FILTER
@@ -3520,8 +3689,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Hindu_Adoptions_and_Maintenance_Act
-		completion_reward = {
-		}
 		icon = GFX_StolenPapers
 		search_filters = {
 			IC_FILTER
@@ -3555,8 +3722,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Hindu_Marriage_Act
-		completion_reward = {
-		}
 		icon = GFX_traditional_gender_culture
 		search_filters = {
 			IC_FILTER
@@ -3587,8 +3752,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Establish_the_LIC_of_India
-		completion_reward = {
-		}
 		icon = GFX_healthcare
 		search_filters = {
 			IC_FILTER
@@ -3606,13 +3769,11 @@ focus_tree = {
 		x = 22
 		y = 25
 		completion_reward = {
-			add_ideas = communism_healthcare
+			add_timed_idea = { idea = communism_healthcare days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Gentlemans_Agreement_at_Andhara_Pradesh
-		completion_reward = {
-		}
 		icon = GFX_KanslergadeMeeting
 		search_filters = {
 			IC_FILTER
@@ -3647,8 +3808,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Integrate_Kashmir
-		completion_reward = {
-		}
 		icon = GFX_Indian_Kashmir_Agreement
 		search_filters = {
 			IC_FILTER
@@ -3666,17 +3825,31 @@ focus_tree = {
 		x = 23
 		y = 26
 		completion_reward = {
-			annex_country = {
-				target = KAS
-				transfer_troops = yes
+			if = {
+				limit = {
+					country_exists = KAS
+					KAS = { is_subject_of = ROOT }
+					NOT = { 441 = { is_owned_by = ROOT } }
+				}
+				annex_country = { target = KAS transfer_troops = yes }
+				news_event = kashmir.101
 			}
-			news_event = kashmir.101
+		}
+		bypass = {
+			NOT = {
+				country_exists = KAS
+				KAS = { is_subject_of = ROOT }
+				NOT = { 441 = { is_owned_by = ROOT } }
+			}
+		}
+		available = {
+			country_exists = KAS
+			KAS = { is_subject_of = ROOT }
+			NOT = { 441 = { is_owned_by = ROOT } }
 		}
 	}
 	focus = {
 		id = IND_The_Copyright_Act_of_1957
-		completion_reward = {
-		}
 		icon = GFX_goal_endless_money
 		search_filters = {
 			IC_FILTER
@@ -3736,8 +3909,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Dalit_Buddhism_Movement
-		completion_reward = {
-		}
 		icon = GFX_SIA_buddhisttraditions
 		search_filters = {
 			IC_FILTER
@@ -3787,11 +3958,12 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = RAJ_1957_INC
+		}
 	}
 	focus = {
 		id = IND_INC_Dominance
-		completion_reward = {
-		}
 		icon = GFX_Political_Support
 		search_filters = {
 			IC_FILTER
@@ -3817,8 +3989,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Begin_the_Indian_Five_Year_Plans
-		completion_reward = {
-		}
 		icon = GFX_finish_the_five_year_plan
 		search_filters = {
 			IC_FILTER
@@ -3836,18 +4006,18 @@ focus_tree = {
 		x = 23
 		y = 31
 		completion_reward = {
-			add_timed_idea = {
-				idea = DDR_idea_second_five_year_plan
-				days = 1625
+			if = {
+				limit = {
+					check_variable = { development_level_value < 4 }
+				}
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
 			}
-			set_variable = { THIS.idea_len_@token:DDR_idea_second_five_year_plan = 1625 }
-			set_variable = { THIS.idea_date_@token:DDR_idea_second_five_year_plan = global.num_days }
 		}
 	}
 	focus = {
 		id = IND_Blue_Collar_Benefits
-		completion_reward = {
-		}
 		icon = GFX_CommunistProductionFocus
 		search_filters = {
 			IC_FILTER
@@ -3878,8 +4048,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Nationalization_of_Heavy_Industry
-		completion_reward = {
-		}
 		icon = GFX_NationalizeTrade
 		search_filters = {
 			IC_FILTER
@@ -3900,13 +4068,11 @@ focus_tree = {
 		x = 26
 		y = 32
 		completion_reward = {
-			add_ideas = activate_communism
+			step_towards_public = yes
 		}
 	}
 	focus = {
 		id = IND_Nuclear_Development
-		completion_reward = {
-		}
 		icon = GFX_Nuclear_Energy
 		search_filters = {
 			IC_FILTER
@@ -3937,8 +4103,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_French_Nuclear_Aid
-		completion_reward = {
-		}
 		icon = GFX_nuclear_Power
 		search_filters = {
 			IC_FILTER
@@ -3966,8 +4130,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Seek_Canadian_Cooperation
-		completion_reward = {
-		}
 		icon = GFX_The_Canadian_Economy
 		search_filters = {
 			IC_FILTER
@@ -4015,8 +4177,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Nuclear_Research_Investments
-		completion_reward = {
-		}
 		icon = GFX_nuclear_detonation
 		search_filters = {
 			IC_FILTER
@@ -4044,8 +4204,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Develop_a_Power_Grid
-		completion_reward = {
-		}
 		icon = GFX_1st_Electric_Program
 		search_filters = {
 			IC_FILTER
@@ -4094,8 +4252,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Disavow_Nuclear_Enrichment_Ambitions
-		completion_reward = {
-		}
 		icon = GFX_no_nukes
 		search_filters = {
 			IC_FILTER
@@ -4122,8 +4278,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_New_Delhi_Labor_Congress
-		completion_reward = {
-		}
 		icon = GFX_SP_focus_shadow_government
 		search_filters = {
 			IC_FILTER
@@ -4144,20 +4298,13 @@ focus_tree = {
 		x = 25
 		y = 36
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_union_temp_0
-				remove_ideas = policy_union_temp_1
-				remove_ideas = policy_union_temp_2
-				remove_ideas = policy_union_temp_3
-				remove_ideas = policy_union_temp_4
-			}
-			add_ideas = policy_union_temp_4
+			set_temp_variable = { policy_target_temp = 5 }
+			swap_workers_ideas = yes
+			custom_effect_tooltip = RAJ_workers_limited_regulations_tt
 		}
 	}
 	focus = {
 		id = IND_Deploy_the_Military_to_the_Seven_Sister_States
-		completion_reward = {
-		}
 		icon = GFX_bombing3
 		search_filters = {
 			IC_FILTER
@@ -4185,8 +4332,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_The_Armed_Forces_Act
-		completion_reward = {
-		}
 		icon = GFX_Military_Cabinet
 		search_filters = {
 			IC_FILTER
@@ -4211,8 +4356,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Guarentee_Regional_Provincial_Stability
-		completion_reward = {
-		}
 		icon = GFX_Status
 		search_filters = {
 			IC_FILTER
@@ -4235,8 +4378,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Establish_State_Universities
-		completion_reward = {
-		}
 		icon = GFX_universities
 		search_filters = {
 			IC_FILTER
@@ -4257,13 +4398,16 @@ focus_tree = {
 		x = 26
 		y = 38
 		completion_reward = {
-			add_research_slot = 1
+			if = {
+				limit = {
+					check_variable = { education_level_value < 20 }
+				}
+				increase_education_rate = yes
+			}
 		}
 	}
 	focus = {
 		id = IND_The_Standards_of_Weights_and_Measures_Act
-		completion_reward = {
-		}
 		icon = GFX_Gold
 		search_filters = {
 			IC_FILTER
@@ -4323,8 +4467,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Subsidize_the_Auto_Industry
-		completion_reward = {
-		}
 		icon = GFX_Auto_Factories
 		search_filters = {
 			IC_FILTER
@@ -4365,8 +4507,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_State_Hinduism
-		completion_reward = {
-		}
 		icon = GFX_State_Hinduism
 		search_filters = {
 			IC_FILTER
@@ -4384,13 +4524,11 @@ focus_tree = {
 		x = 12
 		y = 31
 		completion_reward = {
-			add_ideas = gen_archy_2
+			add_timed_idea = { idea = gen_archy_2 days = 365 }
 		}
 	}
 	focus = {
 		id = IND_A_National_Propaganda_Campaign
-		completion_reward = {
-		}
 		icon = GFX_Brotherhood_and_Unity
 		search_filters = {
 			IC_FILTER
@@ -4418,8 +4556,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Promote_Traditional_Culture
-		completion_reward = {
-		}
 		icon = GFX_Creative_Substiutes_to_water
 		search_filters = {
 			IC_FILTER
@@ -4440,13 +4576,11 @@ focus_tree = {
 		x = 14
 		y = 32
 		completion_reward = {
-			add_ideas = traditional_culture
+			add_timed_idea = { idea = traditional_culture days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Outreach_to_the_United_States
-		completion_reward = {
-		}
 		icon = GFX_goal_USA_deal
 		search_filters = {
 			IC_FILTER
@@ -4484,8 +4618,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Captialist_Reforms
-		completion_reward = {
-		}
 		icon = GFX_CapitalistSystems
 		search_filters = {
 			IC_FILTER
@@ -4516,8 +4648,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Protest_Ceylonese_Independence
-		completion_reward = {
-		}
 		icon = GFX_Generic_Irredentism
 		search_filters = {
 			IC_FILTER
@@ -4548,8 +4678,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Ally_with_Afghanistan
-		completion_reward = {
-		}
 		icon = GFX_India_Subcontinent_Border_Conflicts
 		search_filters = {
 			IC_FILTER
@@ -4584,8 +4712,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Militarize_the_Pakistani_Border
-		completion_reward = {
-		}
 		icon = GFX_FortificationEffort
 		search_filters = {
 			IC_FILTER
@@ -4640,8 +4766,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Fortify_the_Chinese_Border
-		completion_reward = {
-		}
 		icon = GFX_Cash_for_Forts
 		search_filters = {
 			IC_FILTER
@@ -4674,9 +4798,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Subjugate_Nepal
-		completion_reward = {
-			NEP = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
-		}
 		icon = GFX_Subjugate_Nepal
 		search_filters = {
 			IC_FILTER
@@ -4697,6 +4818,7 @@ focus_tree = {
 		x = 12
 		y = 36
 		completion_reward = {
+			NEP = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			news_event = IndiaPuppet.1
 			RAJ = {
 				set_autonomy = {
@@ -4708,9 +4830,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Subjugate_Bhutan
-		completion_reward = {
-			BHU = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
-		}
 		icon = GFX_Subjugate_Bhutan
 		search_filters = {
 			IC_FILTER
@@ -4731,6 +4850,7 @@ focus_tree = {
 		x = 16
 		y = 36
 		completion_reward = {
+			BHU = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			news_event = IndiaPuppet.2
 			RAJ = {
 				set_autonomy = {
@@ -4742,9 +4862,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Secure_Tibetan_Influence
-		completion_reward = {
-			TIB = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
-		}
 		icon = GFX_IncreaseInfluenceInPersianGulf
 		search_filters = {
 			IC_FILTER
@@ -4777,6 +4894,7 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
+			TIB = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			news_event = IndiaPuppet.3
 			RAJ = {
 				set_autonomy = {
@@ -4788,8 +4906,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Aid_the_Burmese_Kuomitang
-		completion_reward = {
-		}
 		icon = GFX_DarkArms
 		search_filters = {
 			IC_FILTER
@@ -4807,22 +4923,34 @@ focus_tree = {
 		x = 14
 		y = 38
 		completion_reward = {
-			YAN = {
-				add_offsite_building = {
-					type = industrial_complex
-					level = 2
+			if = {
+				limit = {
+					country_exists = BRM
+					country_exists = YAN
+					YAN = { BUR_is_active_group_tag = yes }
 				}
-				add_offsite_building = {
-					type = arms_factory
-					level = 3
-				}
+				set_temp_variable = { BUR_idx = 11 }
+				set_temp_variable = { BUR_d_str = 3 }
+				set_temp_variable = { BUR_d_burm = 0 }
+				set_temp_variable = { BUR_d_friend = -2 }
+				BUR_apply_group_delta = yes
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = BRM
+				country_exists = YAN
+				YAN = { BUR_is_active_group_tag = yes }
+			}
+		}
+		available = {
+			country_exists = BRM
+			country_exists = YAN
+			YAN = { BUR_is_active_group_tag = yes }
 		}
 	}
 	focus = {
 		id = IND_Solidify_Keralan_Support
-		completion_reward = {
-		}
 		icon = GFX_generic_focus_politics_torch_of_liberty
 		search_filters = {
 			IC_FILTER
@@ -4849,8 +4977,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Secular_Education_Reform
-		completion_reward = {
-		}
 		icon = GFX_prioritize_western_education
 		search_filters = {
 			IC_FILTER
@@ -4868,13 +4994,11 @@ focus_tree = {
 		x = 32
 		y = 32
 		completion_reward = {
-			add_ideas = secular_influence
+			add_timed_idea = { idea = secular_influence days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Agrarian_Reform
-		completion_reward = {
-		}
 		icon = GFX_Agricultural_Subsidies
 		search_filters = {
 			IC_FILTER
@@ -4892,13 +5016,11 @@ focus_tree = {
 		x = 38
 		y = 32
 		completion_reward = {
-			add_ideas = agrarian_reform
+			add_timed_idea = { idea = agrarian_reform days = 365 }
 		}
 	}
 	focus = {
 		id = IND_The_First_Five_Year_Plan
-		completion_reward = {
-		}
 		icon = GFX_Five_Year_Plan
 		search_filters = {
 			IC_FILTER
@@ -4925,18 +5047,18 @@ focus_tree = {
 		x = 35
 		y = 33
 		completion_reward = {
-			add_timed_idea = {
-				idea = DDR_idea_first_five_year_plan
-				days = 1825
+			if = {
+				limit = {
+					check_variable = { development_level_value < 4 }
+				}
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
 			}
-			set_variable = { THIS.idea_len_@token:DDR_idea_first_five_year_plan = 1825 }
-			set_variable = { THIS.idea_date_@token:DDR_idea_first_five_year_plan = global.num_days }
 		}
 	}
 	focus = {
 		id = IND_Heavy_Industry_Initiative
-		completion_reward = {
-		}
 		icon = GFX_SAU_develop_the_heavy_industry
 		search_filters = {
 			IC_FILTER
@@ -4971,8 +5093,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_State_Atheism
-		completion_reward = {
-		}
 		icon = GFX_generic_atheist_science
 		search_filters = {
 			IC_FILTER
@@ -4990,14 +5110,12 @@ focus_tree = {
 		x = 32
 		y = 34
 		completion_reward = {
-			add_ideas = state_atheism
-			add_research_slot = 1
+			set_temp_variable = { policy_target_temp = 2 }
+			swap_religious_ideas = yes
 		}
 	}
 	focus = {
 		id = IND_Aid_Our_Farmers
-		completion_reward = {
-		}
 		icon = GFX_focus_agriculture_3
 		search_filters = {
 			IC_FILTER
@@ -5015,13 +5133,11 @@ focus_tree = {
 		x = 38
 		y = 34
 		completion_reward = {
-			add_ideas = agriculture
+			add_timed_idea = { idea = agriculture days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Join_COMECON
-		completion_reward = {
-		}
 		icon = GFX_COMECON_Alt
 		search_filters = {
 			IC_FILTER
@@ -5042,13 +5158,27 @@ focus_tree = {
 		x = 33
 		y = 35
 		completion_reward = {
-			add_ideas = comecon_member
+			if = {
+				limit = {
+					country_exists = SOV
+					NOT = { has_war_with = SOV }
+				}
+				COMECON_member_join = yes
+			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
 		}
 	}
 	focus = {
 		id = IND_Increase_Access_to_Healthcare
-		completion_reward = {
-		}
 		icon = GFX_healthcare
 		search_filters = {
 			IC_FILTER
@@ -5069,18 +5199,16 @@ focus_tree = {
 		x = 37
 		y = 35
 		completion_reward = {
-			add_timed_idea = {
-				idea = access_to_health_care
-				days = 1200
+			if = {
+				limit = {
+					check_variable = { healthcare_level_value < 20 }
+				}
+				increase_healthcare_rate = yes
 			}
-			set_variable = { THIS.idea_len_@token:access_to_health_care = 1200 }
-			set_variable = { THIS.idea_date_@token:access_to_health_care = global.num_days }
 		}
 	}
 	focus = {
 		id = IND_The_Global_Revolution
-		completion_reward = {
-		}
 		icon = GFX_global_revolution_syn
 		search_filters = {
 			IC_FILTER
@@ -5101,13 +5229,11 @@ focus_tree = {
 		x = 35
 		y = 36
 		completion_reward = {
-			add_ideas = ideological_fanaticism_focus
+			add_timed_idea = { idea = ideological_fanaticism_focus days = 365 }
 		}
 	}
 	focus = {
 		id = IND_Sino_Indian_Treaty_of_Friendship
-		completion_reward = {
-		}
 		icon = GFX_Sino_Indian_Deal
 		search_filters = {
 			IC_FILTER
@@ -5141,8 +5267,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Korean_Cooperation
-		completion_reward = {
-		}
 		icon = GFX_Second_Korean_War
 		search_filters = {
 			IC_FILTER
@@ -5160,28 +5284,28 @@ focus_tree = {
 		x = 38
 		y = 37
 		completion_reward = {
-			RAJ = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
+			if = {
+				limit = {
+					country_exists = KPA
+					NOT = { has_war_with = KPA }
 				}
+				add_opinion_modifier = { target = KPA modifier = small_increase }
+				KPA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			KPA = {
-				add_opinion_modifier = {
-					target = RAJ
-					modifier = large_increase
-				}
-				add_offsite_building = {
-					type = industrial_complex
-					level = 2
-				}
+		}
+		bypass = {
+			NOT = {
+				country_exists = KPA
+				NOT = { has_war_with = KPA }
 			}
+		}
+		available = {
+			country_exists = KPA
+			NOT = { has_war_with = KPA }
 		}
 	}
 	focus = {
 		id = IND_Influence_Ceylon
-		completion_reward = {
-		}
 		icon = GFX_Indian_Sri_Lanka_Agreement
 		search_filters = {
 			IC_FILTER
@@ -5212,8 +5336,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Influence_Pakistani_Communists
-		completion_reward = {
-		}
 		icon = GFX_focus_red_propaganda
 		search_filters = {
 			IC_FILTER
@@ -5245,8 +5367,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Mission_to_Moscow
-		completion_reward = {
-		}
 		icon = GFX_Kremlin
 		search_filters = {
 			IC_FILTER
@@ -5283,8 +5403,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IND_Aid_the_Vietminh
-		completion_reward = {
-		}
 		icon = GFX_Viet_Cong_Icon
 		search_filters = {
 			IC_FILTER
@@ -5302,71 +5420,23 @@ focus_tree = {
 		x = 35
 		y = 40
 		completion_reward = {
-			VIN = {
-				every_owned_state = {
-					add_extra_state_shared_building_slots = 1
+			if = {
+				limit = {
+					country_exists = VIN
+					NOT = { has_global_flag = Indochina_War_Over }
 				}
-				random_owned_controlled_state = {
-					limit = {
-						free_building_slots = {
-							building = industrial_complex
-							size > 0
-							include_locked = yes
-						}
-						OR = {
-							is_in_home_area = yes
-							NOT = {
-								owner = {
-									any_owned_state = {
-										free_building_slots = {
-											building = industrial_complex
-											size > 0
-											include_locked = yes
-										}
-										is_in_home_area = yes
-									}
-								}
-							}
-						}
-					}
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
-					}
-				}
-				random_owned_controlled_state = {
-					limit = {
-						free_building_slots = {
-							building = arms_factory
-							size > 0
-							include_locked = yes
-						}
-						OR = {
-							is_in_home_area = yes
-							NOT = {
-								owner = {
-									any_owned_state = {
-										free_building_slots = {
-											building = arms_factory
-											size > 0
-											include_locked = yes
-										}
-										is_in_home_area = yes
-									}
-								}
-							}
-						}
-					}
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = arms_factory
-						level = 2
-						instant_build = yes
-					}
-				}
+				indochina_struggle_add_communist_diplomatic_points = yes
 			}
+		}
+		bypass = {
+			NOT = {
+				country_exists = VIN
+				NOT = { has_global_flag = Indochina_War_Over }
+			}
+		}
+		available = {
+			country_exists = VIN
+			NOT = { has_global_flag = Indochina_War_Over }
 		}
 	}
 }
