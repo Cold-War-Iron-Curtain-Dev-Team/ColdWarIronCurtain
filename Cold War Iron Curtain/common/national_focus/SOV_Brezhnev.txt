@@ -22,7 +22,10 @@ focus_tree = {
 			IC_FILTER
 		}
 		cancel_if_invalid = no
-	cost = 10
+	cost = 5
+		bypass = {
+			has_country_flag = SOV_Brezhnev_Collective_Leadership_Established
+		}
 		x = 52
 		y = 0
 		completion_reward = {
@@ -108,12 +111,10 @@ focus_tree = {
 		x = -2
 		y = 2
 		completion_reward = {
-			add_timed_idea = {
-				idea = increased_encryption
-				days = 2250
-			}
-			set_variable = { THIS.idea_len_@token:increased_encryption = 2250 }
-			set_variable = { THIS.idea_date_@token:increased_encryption = global.num_days }
+			if = { limit = { has_idea = increased_encryption } remove_ideas = increased_encryption }
+			if = { limit = { has_idea = Yuri_Andropov } remove_ideas = Yuri_Andropov }
+			if = { limit = { has_idea = SOV_BREZ_security_reorganisation } remove_ideas = SOV_BREZ_security_reorganisation }
+			add_timed_idea = { idea = SOV_BREZ_security_reorganisation days = 365 }
 		}
 	}
 	focus = {
@@ -123,7 +124,7 @@ focus_tree = {
 			IC_FILTER
 		}
 		cancel_if_invalid = no
-	cost = 10
+	cost = 5
 		prerequisite = {
 			focus = SOV_BREZHNEV_Renew_KGB_Officials
 		}
@@ -131,7 +132,7 @@ focus_tree = {
 		x = -6
 		y = 3
 		completion_reward = {
-			add_ideas = ideological_fanaticism_focus
+			add_timed_idea = { idea = ideological_fanaticism_focus days = 365 }
 		}
 	}
 	focus = {
@@ -223,7 +224,7 @@ focus_tree = {
 			IC_FILTER
 		}
 		cancel_if_invalid = no
-	cost = 10
+	cost = 5
 		prerequisite = {
 			focus = SOV_BREZHNEV_Scapegoat_Khruschev
 		}
@@ -234,7 +235,11 @@ focus_tree = {
 		x = 2
 		y = 2
 		completion_reward = {
-			add_ideas = marxist_escuelas
+			if = {
+				limit = { check_variable = { education_level_value < 20 } }
+				custom_effect_tooltip = SOV_BREZ_budget_education_tt
+				increase_education_rate = yes
+			}
 		}
 	}
 	focus = {
@@ -279,64 +284,9 @@ focus_tree = {
 		x = 5
 		y = 3
 		completion_reward = {
-			if = {
-				limit = {
-					NOT = {
-						has_idea = Nomenklatura
-					}
-					NOT = {
-						has_idea = Nomenklatura2
-					}
-					NOT = {
-						has_idea = Nomenklatura3
-					}
-					NOT = {
-						has_idea = Nomenklatura4
-					}
-					NOT = {
-						has_idea = Nomenklatura5
-					}
-				}
-				add_ideas = Nomenklatura
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura
-				}
-				swap_ideas = {
-					remove_idea = Nomenklatura
-					add_idea = Nomenklatura2
-				}
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura2
-				}
-				swap_ideas = {
-					remove_idea = Nomenklatura2
-					add_idea = Nomenklatura3
-				}
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura3
-				}
-				swap_ideas = {
-					remove_idea = Nomenklatura3
-					add_idea = Nomenklatura4
-				}
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura4
-				}
-				swap_ideas = {
-					remove_idea = Nomenklatura4
-					add_idea = Nomenklatura5
-				}
-			}
-			set_temp_variable = { corruption_change_temp = 0.05 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
+			SOV_BREZ_step_nomenklatura = yes
+			set_temp_variable = { corruption_change_temp = 0.05 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -418,14 +368,8 @@ focus_tree = {
 		x = 3
 		y = 2
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_women_temp_0
-				remove_ideas = policy_women_temp_1
-				remove_ideas = policy_women_temp_2
-				remove_ideas = policy_women_temp_3
-				remove_ideas = policy_women_temp_4
-			}
-			add_ideas = policy_women_temp_4a
+			set_temp_variable = { policy_target_temp = 5 }
+			swap_womens_ideas = yes
 		}
 	}
 	focus = {
@@ -471,7 +415,12 @@ focus_tree = {
 		completion_reward = {
 			hidden_effect = {
 			}
-			set_temp_variable = { policy_level_target_temp = 3 } cwic_set_welfare_level = yes
+			if = {
+				limit = { check_variable = { welfare_level_value < 3 } }
+				custom_effect_tooltip = SOV_BREZ_welfare_minimum_tt
+				set_temp_variable = { policy_level_target_temp = 3 }
+				cwic_set_welfare_level = yes
+			}
 			calc_welfare_expenditure = yes # welfare_expenditure itself isn't used anymore, replace if needed
 		}
 	}
@@ -528,7 +477,7 @@ focus_tree = {
 			add_to_variable = {
 				gulag_factor_five_neg = -0.05
 			}
-			custom_effect_tooltip = INC_MIN_SENT_TT
+			custom_effect_tooltip = gulag_factor_increase_TT
 		}
 	}
 	focus = {
@@ -636,6 +585,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -660,7 +610,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
-			custom_effect_tooltip = Ukraine_Breakup_Violent_TT
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -710,6 +660,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -730,7 +681,10 @@ focus_tree = {
 		x = 0
 		y = 7
 		completion_reward = {
-			add_ideas = Yuri_Andropov
+			if = { limit = { has_idea = increased_encryption } remove_ideas = increased_encryption }
+			if = { limit = { has_idea = Yuri_Andropov } remove_ideas = Yuri_Andropov }
+			if = { limit = { has_idea = SOV_BREZ_security_reorganisation } remove_ideas = SOV_BREZ_security_reorganisation }
+			add_timed_idea = { idea = SOV_BREZ_security_reorganisation days = 365 }
 		}
 	}
 	focus = {
@@ -755,6 +709,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -779,6 +734,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
+			force_update_dynamic_modifier = yes
 			SOV = {
 				add_opinion_modifier = {
 					target = ISR
@@ -909,10 +865,13 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Criminalize_Intoxication
 		}
 		relative_position_id = SOV_BREZHNEV_Rely_on_Powerful_Nomenklatura
+		ai_will_do = { factor = 1 }
 		x = -3
 		y = 7
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 200 } cwic_change_money = yes
+			add_timed_idea = { idea = SOV_BREZ_excise_revenue days = 365 }
+			add_to_variable = { alcoholism_factor = 0.01 }
+			custom_effect_tooltip = alcoholism_decrease_TT
 		}
 	}
 	focus = {
@@ -931,6 +890,7 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Criminalize_Intoxication
 		}
 		relative_position_id = SOV_BREZHNEV_Rely_on_Powerful_Nomenklatura
+		ai_will_do = { factor = 1 }
 		x = 0
 		y = 7
 		completion_reward = {
@@ -938,7 +898,11 @@ focus_tree = {
 				alcoholism_factor = 0.02
 			}
 			custom_effect_tooltip = alcoholism_decrease_TT
-			custom_effect_tooltip = spend_200_billion_TT
+			if = {
+				limit = { check_variable = { healthcare_level_value < 20 } }
+				custom_effect_tooltip = SOV_BREZ_budget_healthcare_tt
+				increase_healthcare_rate = yes
+			}
 		}
 	}
 	focus = {
@@ -957,6 +921,7 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Increase_Alcohol_Taxes
 		}
 		relative_position_id = SOV_BREZHNEV_Rely_on_Powerful_Nomenklatura
+		ai_will_do = { factor = 1 }
 		x = 3
 		y = 7
 		completion_reward = {
@@ -977,6 +942,11 @@ focus_tree = {
 			}
 			custom_effect_tooltip = gulag_factor_increase_TT
 			custom_effect_tooltip = alcoholism_decrease_TT
+			if = {
+				limit = { check_variable = { policing_level_value < 20 } }
+				custom_effect_tooltip = SOV_BREZ_budget_police_tt
+				increase_cpi_policy = yes
+			}
 		}
 	}
 	focus = {
@@ -987,11 +957,7 @@ focus_tree = {
 		}
 		cancel_if_invalid = no
 	cost = 10
-		prerequisite = {
-			focus = SOV_BREZHNEV_Increase_Alcohol_Taxes
-			focus = SOV_BREZHNEV_Sensible_Prevention_Programs
-			focus = SOV_BREZHNEV_Criminalize_Intoxication
-		}
+		prerequisite = { focus = SOV_BREZHNEV_Rely_on_Powerful_Nomenklatura }
 		relative_position_id = SOV_BREZHNEV_Rely_on_Powerful_Nomenklatura
 		x = 0
 		y = 9
@@ -1006,7 +972,7 @@ focus_tree = {
 			IC_FILTER
 		}
 		cancel_if_invalid = no
-	cost = 10
+	cost = 5
 		available = {
 			has_completed_focus = SOV_BREZHNEV_Deal_with_the_Sakharov_Case
 			has_completed_focus = SOV_BREZHNEV_Start_New_Trials_of_Intellectuals
@@ -1016,7 +982,7 @@ focus_tree = {
 		x = 0
 		y = 13
 		completion_reward = {
-			add_ideas = socialist_realism
+			add_timed_idea = { idea = socialist_realism days = 365 }
 		}
 	}
 	focus = {
@@ -1034,10 +1000,11 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Let_Schleolokov_Handle_Repression
 		}
 		relative_position_id = SOV_BREZHNEV_Crackdown_on_Intellectual_Reformism
+		ai_will_do = { factor = 1 }
 		x = -7
 		y = 1
 		completion_reward = {
-			add_ideas = Vladimir_Semichastny
+			add_timed_idea = { idea = SOV_BREZ_kgb_administration days = 365 }
 		}
 	}
 	focus = {
@@ -1078,7 +1045,10 @@ focus_tree = {
 		x = 0
 		y = 1
 		completion_reward = {
-			add_ideas = public_media
+			if = { limit = { has_idea = public_media } remove_ideas = public_media }
+			if = { limit = { has_idea = state_media } remove_ideas = state_media }
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_media_ideas = yes
 		}
 	}
 	focus = {
@@ -1270,10 +1240,16 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Follow_the_KGBs_Lead
 		}
 		relative_position_id = SOV_BREZHNEV_Crackdown_on_Intellectual_Reformism
+		ai_will_do = { factor = 1 }
 		x = 7
 		y = 1
 		completion_reward = {
-			add_ideas = Nikolai_Shchelokov
+			if = {
+				limit = { check_variable = { policing_level_value < 20 } }
+				custom_effect_tooltip = SOV_BREZ_budget_police_tt
+				increase_cpi_policy = yes
+			}
+			add_timed_idea = { idea = SOV_BREZ_mvd_administration days = 365 }
 		}
 	}
 	focus = {
@@ -1291,7 +1267,10 @@ focus_tree = {
 		x = -3
 		y = 1
 		completion_reward = {
-			add_ideas = state_media
+			if = { limit = { has_idea = public_media } remove_ideas = public_media }
+			if = { limit = { has_idea = state_media } remove_ideas = state_media }
+			set_temp_variable = { policy_target_temp = 2 }
+			swap_media_ideas = yes
 		}
 	}
 	focus = {
@@ -1555,6 +1534,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -1627,64 +1607,9 @@ focus_tree = {
 		x = 2
 		y = 2
 		completion_reward = {
-			if = {
-				limit = {
-					NOT = {
-						has_idea = Nomenklatura
-					}
-					NOT = {
-						has_idea = Nomenklatura2
-					}
-					NOT = {
-						has_idea = Nomenklatura3
-					}
-					NOT = {
-						has_idea = Nomenklatura4
-					}
-					NOT = {
-						has_idea = Nomenklatura5
-					}
-				}
-				add_ideas = Nomenklatura
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura
-				}
-				swap_ideas = {
-					remove_idea = Nomenklatura
-					add_idea = Nomenklatura2
-				}
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura2
-				}
-				swap_ideas = {
-					remove_idea = Nomenklatura2
-					add_idea = Nomenklatura3
-				}
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura3
-				}
-				swap_ideas = {
-					remove_idea = Nomenklatura3
-					add_idea = Nomenklatura4
-				}
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura4
-				}
-				swap_ideas = {
-					remove_idea = Nomenklatura4
-					add_idea = Nomenklatura5
-				}
-			}
-			set_temp_variable = { corruption_change_temp = 0.05 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
+			SOV_BREZ_step_nomenklatura = yes
+			set_temp_variable = { corruption_change_temp = 0.05 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -1694,7 +1619,7 @@ focus_tree = {
 			IC_FILTER
 		}
 		cancel_if_invalid = no
-	cost = 10
+	cost = 5
 		prerequisite = {
 			focus = SOV_BREZHNEV_Continue_Reliance_on_Entrenched_Nomenklatura
 		}
@@ -1702,11 +1627,14 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Conceal_the_Flaws_of_the_Party
 		}
 		relative_position_id = SOV_BREZHNEV_Spiral_into_Political_Stiffening
+		bypass = {
+			has_country_flag = SOV_Brezhnev_Constitution_Enacted
+		}
 		x = 0
 		y = 3
 		completion_reward = {
+			set_country_flag = SOV_Brezhnev_Constitution_Enacted
 			news_event = Brezhnev_Constitution.1
-			add_political_power = 75
 		}
 	}
 	focus = {
@@ -1716,13 +1644,8 @@ focus_tree = {
 			IC_FILTER
 		}
 		cancel_if_invalid = no
-		allow_branch = {
-			has_completed_focus = SOV_BREZHNEV_Draft_A_New_Constitution
-		}
 	cost = 10
-		available = {
-			has_completed_focus = SOV_BREZHNEV_Draft_A_New_Constitution
-		}
+		prerequisite = { focus = SOV_BREZHNEV_Draft_A_New_Constitution }
 		relative_position_id = SOV_BREZHNEV_Draft_A_New_Constitution
 		x = 3
 		y = 1
@@ -1739,14 +1662,9 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		allow_branch = {
-			has_completed_focus = SOV_BREZHNEV_Draft_A_New_Constitution
-		}
 		cancel_if_invalid = no
 	cost = 10
-		available = {
-			has_completed_focus = SOV_BREZHNEV_Draft_A_New_Constitution
-		}
+		prerequisite = { focus = SOV_BREZHNEV_Draft_A_New_Constitution }
 		relative_position_id = SOV_BREZHNEV_Draft_A_New_Constitution
 		x = 6
 		y = 1
@@ -1763,14 +1681,9 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		allow_branch = {
-			has_completed_focus = SOV_BREZHNEV_Draft_A_New_Constitution
-		}
 		cancel_if_invalid = no
 	cost = 10
-		available = {
-			has_completed_focus = SOV_BREZHNEV_Draft_A_New_Constitution
-		}
+		prerequisite = { focus = SOV_BREZHNEV_Draft_A_New_Constitution }
 		relative_position_id = SOV_BREZHNEV_Draft_A_New_Constitution
 		x = 9
 		y = 1
@@ -1818,60 +1731,9 @@ focus_tree = {
 		x = 2
 		y = 1
 		completion_reward = {
-			if = {
-				limit = {
-					NOT = {
-						has_idea = Nomenklatura
-					}
-					NOT = {
-						has_idea = Nomenklatura2
-					}
-					NOT = {
-						has_idea = Nomenklatura3
-					}
-					NOT = {
-						has_idea = Nomenklatura4
-					}
-					NOT = {
-						has_idea = Nomenklatura5
-					}
-				}
-				add_ideas = Nomenklatura
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura
-				}
-				add_ideas = Nomenklatura2
-				remove_ideas = Nomenklatura
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura2
-				}
-				add_ideas = Nomenklatura3
-				remove_ideas = Nomenklatura2
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura2
-				}
-				add_ideas = Nomenklatura3
-				remove_ideas = Nomenklatura2
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura3
-				}
-				add_ideas = Nomenklatura4
-				remove_ideas = Nomenklatura3
-			}
-			else = {
-				add_ideas = Nomenklatura5
-				remove_ideas = Nomenklatura4
-			}
-			set_temp_variable = { corruption_change_temp = 0.05 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
+			SOV_BREZ_step_nomenklatura = yes
+			set_temp_variable = { corruption_change_temp = 0.05 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -1889,60 +1751,9 @@ focus_tree = {
 		x = -4
 		y = 2
 		completion_reward = {
-			if = {
-				limit = {
-					NOT = {
-						has_idea = Nomenklatura
-					}
-					NOT = {
-						has_idea = Nomenklatura2
-					}
-					NOT = {
-						has_idea = Nomenklatura3
-					}
-					NOT = {
-						has_idea = Nomenklatura4
-					}
-					NOT = {
-						has_idea = Nomenklatura5
-					}
-				}
-				add_ideas = Nomenklatura
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura
-				}
-				add_ideas = Nomenklatura2
-				remove_ideas = Nomenklatura
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura2
-				}
-				add_ideas = Nomenklatura3
-				remove_ideas = Nomenklatura2
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura2
-				}
-				add_ideas = Nomenklatura3
-				remove_ideas = Nomenklatura2
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura3
-				}
-				add_ideas = Nomenklatura4
-				remove_ideas = Nomenklatura3
-			}
-			else = {
-				add_ideas = Nomenklatura5
-				remove_ideas = Nomenklatura4
-			}
-			set_temp_variable = { corruption_change_temp = 0.05 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
+			SOV_BREZ_step_nomenklatura = yes
+			set_temp_variable = { corruption_change_temp = 0.05 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -1963,60 +1774,9 @@ focus_tree = {
 		x = 0
 		y = 2
 		completion_reward = {
-			if = {
-				limit = {
-					NOT = {
-						has_idea = Nomenklatura
-					}
-					NOT = {
-						has_idea = Nomenklatura2
-					}
-					NOT = {
-						has_idea = Nomenklatura3
-					}
-					NOT = {
-						has_idea = Nomenklatura4
-					}
-					NOT = {
-						has_idea = Nomenklatura5
-					}
-				}
-				add_ideas = Nomenklatura
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura
-				}
-				add_ideas = Nomenklatura2
-				remove_ideas = Nomenklatura
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura2
-				}
-				add_ideas = Nomenklatura3
-				remove_ideas = Nomenklatura2
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura2
-				}
-				add_ideas = Nomenklatura3
-				remove_ideas = Nomenklatura2
-			}
-			else_if = {
-				limit = {
-					has_idea = Nomenklatura3
-				}
-				add_ideas = Nomenklatura4
-				remove_ideas = Nomenklatura3
-			}
-			else = {
-				add_ideas = Nomenklatura5
-				remove_ideas = Nomenklatura4
-			}
-			set_temp_variable = { corruption_change_temp = 0.05 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
+			SOV_BREZ_step_nomenklatura = yes
+			set_temp_variable = { corruption_change_temp = 0.05 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -2084,15 +1844,13 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Reject_Price_Increases
 		}
 		relative_position_id = SOV_BREZHNEV_Legalize_Party_Supremacy
+		ai_will_do = { factor = 1 }
 		x = -2
 		y = 4
 		completion_reward = {
-			add_timed_idea = {
-				idea = Inflation_Crisis2
-				days = 2250
-			}
-			set_variable = { THIS.idea_len_@token:Inflation_Crisis2 = 2250 }
-			set_variable = { THIS.idea_date_@token:Inflation_Crisis2 = global.num_days }
+			set_temp_variable = { inflation_rate_change_temp = -0.5 }
+			cwic_modify_inflation_rate_effect = yes
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -2211,11 +1969,12 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Harsh_Monetary_Reform
 		}
 		relative_position_id = SOV_BREZHNEV_Legalize_Party_Supremacy
+		ai_will_do = { factor = 1 }
 		x = 2
 		y = 4
 		completion_reward = {
-			add_stability = 0.03
-			add_political_power = 50
+			set_temp_variable = { inflation_rate_change_temp = 0.25 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	focus = {
@@ -2233,6 +1992,11 @@ focus_tree = {
 		x = 1
 		y = 5
 		completion_reward = {
+			if = {
+				limit = { NOT = { has_idea = black_market5 } }
+				set_temp_variable = { corruption_change_temp = 0.025 }
+				cwic_change_corruption = yes
+			}
 			if = { limit = { has_idea = black_market1 }
 				swap_ideas = {
 					remove_idea = black_market1
@@ -2257,15 +2021,10 @@ focus_tree = {
 					add_idea = black_market5
 				}
 			}
-			else_if = { limit = { has_idea = black_market5 }
-				set_temp_variable = { corruption_change_temp = 0.05 } cwic_change_corruption = yes
-				corruption_idea_calc = yes
-			}
+			else_if = { limit = { has_idea = black_market5 } show_ideas_tooltip = black_market5 }
 			else = {
 				add_ideas = black_market1
 			}
-			set_temp_variable = { corruption_change_temp = 0.025 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
 		}
 	}
 	focus = {
@@ -2283,6 +2042,11 @@ focus_tree = {
 		x = 3
 		y = 5
 		completion_reward = {
+			if = {
+				limit = { NOT = { has_idea = black_market5 } }
+				set_temp_variable = { corruption_change_temp = 0.025 }
+				cwic_change_corruption = yes
+			}
 			if = { limit = { has_idea = black_market1 }
 				swap_ideas = {
 					remove_idea = black_market1
@@ -2307,15 +2071,10 @@ focus_tree = {
 					add_idea = black_market5
 				}
 			}
-			else_if = { limit = { has_idea = black_market5 }
-				set_temp_variable = { corruption_change_temp = 0.05 } cwic_change_corruption = yes
-				corruption_idea_calc = yes
-			}
+			else_if = { limit = { has_idea = black_market5 } show_ideas_tooltip = black_market5 }
 			else = {
 				add_ideas = black_market1
 			}
-			set_temp_variable = { corruption_change_temp = 0.025 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
 		}
 	}
 	focus = {
@@ -2396,14 +2155,9 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		allow_branch = {
-			has_completed_focus = SOV_BREZHNEV_Draft_A_New_Constitution
-		}
 		cancel_if_invalid = no
 	cost = 10
-		available = {
-			has_completed_focus = SOV_BREZHNEV_Draft_A_New_Constitution
-		}
+		prerequisite = { focus = SOV_BREZHNEV_Draft_A_New_Constitution }
 		relative_position_id = SOV_BREZHNEV_Draft_A_New_Constitution
 		x = -5
 		y = 1
@@ -2426,6 +2180,7 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Abandon_the_Cohesion_Dream
 		}
 		relative_position_id = SOV_BREZHNEV_Face_The_Nationalities_Particularism
+		ai_will_do = { factor = 1 }
 		x = -3
 		y = 1
 		completion_reward = {
@@ -2436,7 +2191,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
-			custom_effect_tooltip = SOV_ANTI_BREAKUP_TT
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -2461,7 +2216,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
-			custom_effect_tooltip = SOV_ANTI_BREAKUP_2_TT
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -2486,7 +2241,7 @@ focus_tree = {
 				slavic_nat_factor = -0.02
 			}
 			custom_effect_tooltip = Slavic_Nationalism_TT
-			custom_effect_tooltip = SOV_ANTI_BREAKUP_3_TT
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -2525,6 +2280,7 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Intensify_Slavic_Nationalism
 		}
 		relative_position_id = SOV_BREZHNEV_Face_The_Nationalities_Particularism
+		ai_will_do = { factor = 1 }
 		x = 3
 		y = 1
 		completion_reward = {
@@ -2544,6 +2300,7 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Abandon_the_Cohesion_Dream
 		}
 		relative_position_id = SOV_BREZHNEV_Face_The_Nationalities_Particularism
+		ai_will_do = { factor = 1 }
 		x = 2
 		y = 2
 		completion_reward = {
@@ -2586,9 +2343,8 @@ focus_tree = {
 		x = 3
 		y = 3
 		completion_reward = {
-			add_stability = 0.1
-			set_temp_variable = { corruption_change_temp = 0.1 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
+			add_stability = 0.03
+			set_temp_variable = { corruption_change_temp = 0.04 } cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -2629,6 +2385,7 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Establish_New_Prevention_Campaigns
 		}
 		relative_position_id = SOV_BREZHNEV_Use_National_Pride_to_Combat_Alcoholism
+		ai_will_do = { factor = 1 }
 		x = 3
 		y = 1
 		completion_reward = {
@@ -2688,70 +2445,14 @@ focus_tree = {
 		x = 5
 		y = 2
 		completion_reward = {
-			add_to_variable = {
-				alcoholism_factor = 0.01
-			}
+			add_to_variable = { alcoholism_factor = 0.01 }
 			custom_effect_tooltip = alcoholism_decrease_TT
+			custom_effect_tooltip = SOV_BREZ_police_staffing_tt
 			if = {
-				limit = {
-					check_variable = { policing_level_value = 0 }
-				}
-				set_temp_variable = { policy_level_target_temp = 1 } cwic_set_policing_level = yes
-				hidden_effect = {
-				}
+				limit = { check_variable = { policing_level_value < 20 } }
+				custom_effect_tooltip = SOV_BREZ_budget_police_tt
+				increase_cpi_policy = yes
 			}
-			else_if = {
-				limit = {
-					check_variable = { policing_level_value = 1 }
-				}
-				set_temp_variable = { policy_level_target_temp = 2 } cwic_set_policing_level = yes
-				hidden_effect = {
-				}
-			}
-			else_if = {
-				limit = {
-					check_variable = { policing_level_value = 2 }
-				}
-				set_temp_variable = { policy_level_target_temp = 3 } cwic_set_policing_level = yes
-				hidden_effect = {
-				}
-			}
-			else_if = {
-				limit = {
-					check_variable = { policing_level_value = 3 }
-				}
-				set_temp_variable = { policy_level_target_temp = 4 } cwic_set_policing_level = yes
-				hidden_effect = {
-				}
-			}
-			else_if = {
-				limit = {
-					check_variable = { policing_level_value = 4 }
-				}
-				set_temp_variable = { policy_level_target_temp = 5 } cwic_set_policing_level = yes
-				hidden_effect = {
-				}
-			}
-			else = {
-				add_to_variable = {
-					alcoholism_factor = 0.01
-				}
-				add_to_variable = {
-					gulag_factor = 0.02
-				}
-				add_to_variable = {
-					gulag_factor_neg = -0.02
-				}
-				add_to_variable = {
-					gulag_factor_five = 0.05
-				}
-				add_to_variable = {
-					gulag_factor_five_neg = -0.05
-				}
-				custom_effect_tooltip = gulag_factor_increase_TT
-				custom_effect_tooltip = alcoholism_decrease_TT
-			}
-			custom_effect_tooltip = INC_MIN_SENT_TT
 		}
 	}
 	focus = {
@@ -2791,6 +2492,7 @@ focus_tree = {
 			focus = SOV_BREZHNEV_Pro_Healthy_Living_Propaganda
 		}
 		relative_position_id = SOV_BREZHNEV_Use_National_Pride_to_Combat_Alcoholism
+		ai_will_do = { factor = 1 }
 		x = -3
 		y = 1
 		completion_reward = {
@@ -2798,7 +2500,11 @@ focus_tree = {
 				alcoholism_factor = 0.02
 			}
 			custom_effect_tooltip = alcoholism_decrease_TT
-			custom_effect_tooltip = spend_200_billion_TT
+			if = {
+				limit = { check_variable = { healthcare_level_value < 20 } }
+				custom_effect_tooltip = SOV_BREZ_budget_healthcare_tt
+				increase_healthcare_rate = yes
+			}
 		}
 	}
 	focus = {
@@ -2820,7 +2526,6 @@ focus_tree = {
 				alcoholism_factor = 0.02
 			}
 			custom_effect_tooltip = alcoholism_decrease_TT
-			custom_effect_tooltip = spend_250_billion_TT
 		}
 	}
 	focus = {
@@ -2842,7 +2547,11 @@ focus_tree = {
 				alcoholism_factor = 0.02
 			}
 			custom_effect_tooltip = alcoholism_decrease_TT
-			custom_effect_tooltip = spend_250_billion_TT
+			if = {
+				limit = { check_variable = { healthcare_level_value < 20 } }
+				custom_effect_tooltip = SOV_BREZ_budget_healthcare_tt
+				increase_healthcare_rate = yes
+			}
 		}
 	}
 	focus = {
@@ -2867,7 +2576,11 @@ focus_tree = {
 				alcoholism_factor = 0.02
 			}
 			custom_effect_tooltip = alcoholism_decrease_TT
-			custom_effect_tooltip = spend_300_billion_TT
+			if = {
+				limit = { check_variable = { public_services_level_value < 20 } }
+				custom_effect_tooltip = SOV_BREZ_budget_services_tt
+				increase_service_policy = yes
+			}
 		}
 	}
 	focus = {
