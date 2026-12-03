@@ -68,15 +68,10 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_stability = -0.05
-			set_temp_variable = { money_to_gain = 0.05 }
-			add_money_with_tooltip_effect = yes
-			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
-				}
+
+			if = {
+				limit = { check_variable = { corporate_tax_level_value < 19 } }
+				increase_corporate_tax_rate = yes
 			}
 		}
 	}
@@ -230,9 +225,12 @@ focus_tree = {
 				}
 			}
 			custom_effect_tooltip = VIE_Recruit_CongXa_Batallion_tt
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
 
+
+			if = {
+				limit = { check_variable = { public_services_level_value < 20 } }
+				increase_service_policy = yes
+			}
 		}
 	}
 	focus = {
@@ -957,7 +955,7 @@ focus_tree = {
 		bypass = {
 			NOT = { has_completed_focus = VIE_BaoDai_Liberator_of_Vietnam }
 			OR = {
-			geneva_conference_available_trigger = yes
+
 				custom_trigger_tooltip = {
 					tooltip = VIE_geneva_conference_moot_bypass_TT
 					NOT = { has_completed_focus = VIE_BaoDai_Liberator_of_Vietnam }
@@ -1332,8 +1330,11 @@ focus_tree = {
 		cost = 1.4
 		relative_position_id = VIE_1955_Grand_Election
 		allow_branch = {
-			has_country_flag = VIE_Hinh_Coup
-			NOT = { has_completed_focus = VIE_Fly_to_France }
+			custom_trigger_tooltip = {
+				tooltip = VIE_Hinh_Coup_availability_tt
+				has_country_flag = VIE_Hinh_Coup
+				NOT = { has_completed_focus = VIE_Fly_to_France }
+			}
 		}
 		available = {
 			NOT = { has_completed_focus = VIE_1955_Grand_Election }
@@ -1409,7 +1410,10 @@ focus_tree = {
 		x = -1
 		y = 4
 		available = {
-			has_country_flag = VIE_Northern_Revolt
+			custom_trigger_tooltip = {
+				tooltip = VIE_Why_Revolting_availability_tt
+				has_country_flag = VIE_Northern_Revolt
+			}
 		}
 		completion_reward = {
 			country_event = BaoDai.14
@@ -1550,7 +1554,10 @@ focus_tree = {
 		x = -1
 		y = 1
 		available = {
-			has_country_flag = Long_Retires_PM
+			custom_trigger_tooltip = {
+				tooltip = VIE_Long_Friendlier_USA_Ties_availability_tt
+				has_country_flag = Long_Retires_PM
+			}
 		}
 		completion_reward = {
 			every_country = {
@@ -1627,7 +1634,10 @@ focus_tree = {
 		x = 1
 		y = 1
 		available = {
-			has_country_flag = Long_Stays_PM
+			custom_trigger_tooltip = {
+				tooltip = VIE_Long_Accept_French_Rulership_availability_tt
+				has_country_flag = Long_Stays_PM
+			}
 		}
 		completion_reward = {
 			if = {
@@ -1679,10 +1689,13 @@ focus_tree = {
 				target = FRA
 				modifier = small_increase
 			}
-			set_temp_variable = { money_to_gain = 0.05 }
-			add_money_with_tooltip_effect = yes
+
 			set_temp_variable = { influence_change = -10 }
 			VIE_Change_Domestic_Influence = yes
+			if = {
+				limit = { NOT = { has_global_flag = Indochina_War_Over } }
+				indochina_struggle_add_pro_france_diplomatic_points = yes
+			}
 		}
 	}
 
@@ -1910,25 +1923,19 @@ focus_tree = {
 		}
 		x = -1
 		y = 1
+		available = {
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+		}
+		bypass = {
+			OR = { NOT = { country_exists = JAP } has_war_with = JAP }
+		}
 		completion_reward = {
-			JAP = { country_event = VIE_Huu.1 }
-			set_temp_variable = { influence_change = 5 }
-			VIE_Change_Domestic_Influence = yes
-			set_temp_variable = { favoritism_change = -5 }
-			VIE_Change_Alt_Favoritism = yes
-			custom_effect_tooltip = if_they_accept
-			effect_tooltip = {
-				set_temp_variable = { money_to_gain = 0.1 }
-				add_money_with_tooltip_effect = yes
-				add_opinion_modifier = {
-					target = JAP
-					modifier = small_decrease
-				}
-				reverse_add_opinion_modifier = {
-					target = JAP
-					modifier = small_decrease
-				}
+			if = {
+				limit = { country_exists = JAP NOT = { has_war_with = JAP } }
+				JAP = { country_event = VIE_Huu.1 }
 			}
+			custom_effect_tooltip = VIE_Huu_Reparations_Result_tt
 		}
 	}
 	focus = {
@@ -2115,35 +2122,29 @@ focus_tree = {
 		}
 		x = 0
 		y = 1
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = VIE_FRA_Aid_Eligible_tt
+				country_exists = FRA
+				NOT = { has_war_with = FRA }
+			}
+		}
+		bypass = {
+			AND = {
+				OR = { NOT = { country_exists = FRA } has_war_with = FRA }
+				OR = { NOT = { country_exists = USA } has_war_with = USA }
+			}
+			NOT = { has_completed_focus = VIE_Huu_Accept_USA_Financial_Aid }
+		}
+		bypass_effect = {
+			activate_mission = Huu_PM_Countdown
+		}
 		completion_reward = {
-			FRA = {
-				country_event = { id = VIE_Huu.5 hours = 12 }
-			}
-			custom_effect_tooltip = if_they_accept
-			effect_tooltip = {
-				set_temp_variable = { money_to_gain = 0.5 }
-				add_money_with_tooltip_effect = yes
-				capital_scope = {
-					add_building_construction = {
-						type = office_park
-						level = 1
-						instant_build = yes
-					}
-					add_building_construction = {
-						type = infrastructure
-						level = 1
-						instant_build = yes
-					}
-				}
-			}
 			if = {
-				limit = {
-					NOT = { check_variable = { VIE_Influence > 0 } }
-					NOT = { check_variable = { FRA_Influence > 0 } }
-				}
-				set_variable = { VIE_Influence = 25 }
-				set_variable = { FRA_Influence = 75 }
+				limit = { country_exists = FRA NOT = { has_war_with = FRA } }
+				FRA = { country_event = { id = VIE_Huu.5 hours = 12 } }
 			}
+			custom_effect_tooltip = VIE_Huu_French_Aid_Result_tt
 			activate_mission = Huu_PM_Countdown
 		}
 	}
@@ -2229,28 +2230,29 @@ focus_tree = {
 		}
 		x = 0
 		y = 1
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = VIE_USA_Aid_Eligible_tt
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+		}
+		bypass = {
+			OR = { NOT = { country_exists = USA } has_war_with = USA }
+			NOT = { has_completed_focus = VIE_Huu_Request_More_French_Financial_Aid }
+			country_exists = FRA
+			NOT = { has_war_with = FRA }
+			has_completed_focus = VIE_Huu_Open_Viet_VoA_Radio
+		}
+		bypass_effect = {
+			activate_mission = Huu_PM_Countdown
+		}
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 1
-			}
-			cwic_cg_grant_aid_shipment = yes
-			set_temp_variable = { money_to_gain = 0.25 }
-			add_money_with_tooltip_effect = yes
-			set_temp_variable = { influence_change = 5 }
-			VIE_Change_Domestic_Influence = yes
-			set_temp_variable = { favoritism_change = 5 }
-			VIE_Change_Main_Favoritism = yes
-			set_temp_variable = { favoritism_change = -10 }
-			VIE_Change_Alt_Favoritism = yes
 			if = {
-				limit = {
-					NOT = { check_variable = { VIE_Influence > 0 } }
-					NOT = { check_variable = { FRA_Influence > 0 } }
-				}
-				set_variable = { VIE_Influence = 60 }
-				set_variable = { FRA_Influence = 40 }
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = { country_event = { id = VIE_Huu.101 hours = 12 } }
 			}
+			custom_effect_tooltip = VIE_Huu_US_Aid_Result_tt
 			activate_mission = Huu_PM_Countdown
 		}
 	}
@@ -2388,15 +2390,7 @@ focus_tree = {
 		completion_reward = {
 			set_temp_variable = { ci_light = 2 }
 			cwic_add_consumer_industry = yes
-			add_offsite_building = {
-				type = industrial_complex
-				level = 2
-			}
-			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-			}
-			set_temp_variable = { money_to_gain = 0.1 }
-			add_money_with_tooltip_effect = yes
+
 			if = {
 				limit = { NOT = { has_idea = VIE_Light_Industry_Drive } }
 				add_timed_idea = {
@@ -2732,13 +2726,12 @@ focus_tree = {
 			}
 			set_temp_variable = { cao_dai_loyalty_change = -50 }
 			cao_dai_loyalty_change_tt = yes
-			add_offsite_building = {
-				type = arms_factory
-				level = 1
-			}
-			set_temp_variable = { money_to_gain = -0.55 }
-			add_money_with_tooltip_effect = yes
 
+
+			if = {
+				limit = { check_variable = { army_level_value < 20 } }
+				increase_military_policy = yes
+			}
 		}
 	}
 	focus = {
@@ -2766,8 +2759,7 @@ focus_tree = {
 			hoa_hao_loyalty_change_tt = yes
 			set_temp_variable = { umdc_loyalty_change = -5 }
 			umdc_loyalty_change_tt = yes
-			set_temp_variable = { money_to_gain = -0.25 }
-			add_money_with_tooltip_effect = yes
+
 		}
 	}
 	focus = {
@@ -2798,21 +2790,18 @@ focus_tree = {
 				set_temp_variable = { ic_award = 15 }
 				indochina_struggle_grant_pro_independence = yes
 			}
-			add_offsite_building = {
-				type = industrial_complex
-				level = 2
-			}
 			every_owned_state = {
 				add_compliance = 10
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+			}
+
+
+			capital_scope = {
+				if = {
+					limit = { is_owned_and_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
-			set_temp_variable = { money_to_gain = -15 }
-			add_money_with_tooltip_effect = yes
-
 		}
 	}
 	focus = {
@@ -2860,15 +2849,14 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
+
 			1755 = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+				if = {
+					limit = { is_owned_and_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
-			set_temp_variable = { money_to_gain = -0.2 }
-			add_money_with_tooltip_effect = yes
 		}
 	}
 	focus = {
@@ -3104,11 +3092,12 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 		    add_stability = -0.1
-			set_temp_variable = { money_to_gain = 1.5 }
-			add_money_with_tooltip_effect = yes
+
     		add_to_variable = { Toan_Radicalism = 1 }
             add_to_variable = { DanXa_SF = 0.02 }
     		add_to_variable = { DanXa_RP = 0.02 }
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -3178,7 +3167,7 @@ focus_tree = {
 		id = VIE_Toan_CachMang_DanToc
 		icon = GFX_VIE_Toan_CachMang_DanToc
 		cost = 1.4
-		relative_position_id = VIE_PM_Vinh
+		relative_position_id = VIE_PM_Toan
 		prerequisite = {
 			focus = VIE_Toan_Promote_DanXaism
 		}
@@ -3381,6 +3370,9 @@ focus_tree = {
 		x = -1
 		y = 1
 		available = { always = no }
+		ai_will_do = {
+			base = 0
+		}
 		completion_reward = {
 			custom_effect_tooltip = autocompleted_by_event
 			country_event = VIE_Toan.5
@@ -3400,6 +3392,9 @@ focus_tree = {
 		x = 1
 		y = 1
 		available = { always = no }
+		ai_will_do = {
+			base = 0
+		}
 		completion_reward = {
 			custom_effect_tooltip = autocompleted_by_event
 			country_event = VIE_PMs.7
@@ -3441,8 +3436,11 @@ focus_tree = {
 			add_to_variable = {
 				VIE_Land_Reform_Penalty = 0.05
 			}
-			set_temp_variable = { money_to_gain = -0.2 }
-			add_money_with_tooltip_effect = yes
+
+			if = {
+				limit = { check_variable = { public_services_level_value < 20 } }
+				increase_service_policy = yes
+			}
 		}
 	}
 	focus = {
@@ -3476,6 +3474,10 @@ focus_tree = {
 				popularity = 0.01
 			}
 			add_political_power = 25
+			if = {
+				limit = { has_idea = Poor_Worker_Rights }
+				swap_ideas = { remove_idea = Poor_Worker_Rights add_idea = VIE_Labour_Institutions }
+			}
 		}
 	}
 	focus = {
@@ -3489,9 +3491,8 @@ focus_tree = {
 		x = 0
 		y = 1
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.5 }
-			add_money_with_tooltip_effect = yes
-			add_ideas = increase_the_wages
+
+			add_timed_idea = { idea = increase_the_wages days = 365 }
 		}
 	}
 	focus = {
@@ -3573,12 +3574,11 @@ focus_tree = {
 		x = 0
 		y = 1
 		completion_reward = {
-			increase_healthcare_rate = yes
-			set_temp_variable = { money_to_gain = -0.05 }
-			add_money_with_tooltip_effect = yes
-			add_manpower = 10000
-			add_stability = 0.05
-			add_political_power = 150
+
+			if = {
+				limit = { check_variable = { healthcare_level_value < 20 } }
+				increase_healthcare_rate = yes
+			}
 		}
 	}
 	focus = {
@@ -3638,6 +3638,9 @@ focus_tree = {
 		}
 		x = -1
 		y = 1
+		ai_will_do = {
+			base = 1
+		}
 		completion_reward = {
 			if = {
 				limit = { NOT = { has_global_flag = Indochina_War_Over } }
@@ -3663,6 +3666,9 @@ focus_tree = {
 		}
 		x = 1
 		y = 1
+		ai_will_do = {
+			base = 1
+		}
 		completion_reward = {
 			if = {
 				limit = { NOT = { has_global_flag = Indochina_War_Over } }
@@ -3687,13 +3693,17 @@ focus_tree = {
 		icon = GFX_VIE_PM_Diem
 		cost = 1.4
 		relative_position_id = VIE_Fly_to_France
-		allow_branch = {	# the National Revolution Committee holds the seat for up to 21 days between the referendum and BaoDai.9, and the branch must not blink out while it does
-			OR = {
-				has_country_leader = {
-					character = VIE_Ngo_Dinh_Diem
-					ruling_only = yes
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIE_PM_Diem_availability_tt
+		# the National Revolution Committee holds the seat for up to 21 days between the referendum and BaoDai.9, and the branch must not blink out while it does
+				OR = {
+					has_country_leader = {
+						character = VIE_Ngo_Dinh_Diem
+						ruling_only = yes
+					}
+					has_country_flag = VIE_NRC_Interim
 				}
-				has_country_flag = VIE_NRC_Interim
 			}
 		}
 		x = 0
@@ -3793,6 +3803,7 @@ focus_tree = {
 				set_country_flag = VIE_Hinh_Crisis
 				activate_mission = VIE_Hinh_Coup_Attempt
 				country_event = { id = Diem.20 hours = 6 }
+				custom_effect_tooltip = VIE_Diem_Cabinet_Hinh_Followup_tt
 				hidden_effect = { country_event = { id = Diem.21 days = 45 } }
 			}
 			else_if = {
@@ -3967,7 +3978,7 @@ focus_tree = {
 			add_war_support = 0.05
 			if = {
 				limit = { NOT = { has_idea = VIE_AnNinh_QuocGia } }
-				add_ideas = VIE_AnNinh_QuocGia
+				add_timed_idea = { idea = VIE_AnNinh_QuocGia days = 365 }
 			}
 			set_country_flag = VIE_Diem_Security_Directive_Issued
 			set_temp_variable = { influence_change = 10 }
@@ -4016,8 +4027,7 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_political_power = 25
-			set_temp_variable = { money_to_gain = 0.15 }
-			add_money_with_tooltip_effect = yes
+
 			set_temp_variable = { influence_change = 15 }
 			VIE_Change_Domestic_Influence = yes
 			set_temp_variable = { favoritism_change = -10 }
@@ -4033,6 +4043,8 @@ focus_tree = {
 				set_temp_variable = { ic_award = 25 }
 				indochina_struggle_grant_pro_independence = yes
 			}
+			set_temp_variable = { Credit_Progress_Adjuster = 5 }
+			increase_credit_rating_progress = yes
 		}
 	}
 	focus = {
@@ -4172,8 +4184,7 @@ focus_tree = {
 			add_political_power = -10
 			add_stability = -0.03
 			add_manpower = 25000
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
+
 			add_popularity = {
 				ideology = socialist
 				popularity = 0.05
@@ -4215,8 +4226,7 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_political_power = -15
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
+
 			set_temp_variable = { cao_dai_loyalty_change = -20 }	# stored var falls, displayed loyalty rises
 			cao_dai_loyalty_change_tt = yes
 			set_temp_variable = { binh_xuyen_loyalty_change = 5 }
@@ -4243,7 +4253,11 @@ focus_tree = {
 		completion_reward = {
 			add_political_power = 75
 			add_stability = 0.05
-			add_ideas = VIE_Can_Lao_Party
+			if = {
+				limit = { has_idea = VIE_Phong_Trao_Cach_Mang_Quoc_Gia }
+				swap_ideas = { remove_idea = VIE_Phong_Trao_Cach_Mang_Quoc_Gia add_idea = VIE_Can_Lao_Party }
+			}
+			else = { add_ideas = VIE_Can_Lao_Party }
 			set_country_flag = VIE_Can_Lao_Founded
 			set_temp_variable = { favoritism_change = 10 }
 			VIE_Change_Alt_Favoritism = yes
@@ -4381,7 +4395,7 @@ focus_tree = {
 			add_political_power = -15
 			add_stability = -0.03
 			add_war_support = 0.05
-			add_ideas = VIE_Diem_Loyalist_Officer_Corps
+			add_timed_idea = { idea = VIE_Diem_Loyalist_Officer_Corps days = 365 }
 			if = {
 				limit = { has_character = VIE_Truong_Van_Xuong }
 				VIE_Truong_Van_Xuong = { remove_unit_leader_role = yes }
@@ -4450,8 +4464,7 @@ focus_tree = {
 			add_to_variable = {
 				VIE_Land_Reform_Penalty = 0.10
 			}
-			set_temp_variable = { money_to_gain = -0.2 }
-			add_money_with_tooltip_effect = yes
+
 			every_owned_state = {
 				limit = { is_core_of = VIE }
 				add_manpower = 2000
@@ -4464,6 +4477,13 @@ focus_tree = {
 			VIE_Change_Main_Favoritism = yes
 			set_temp_variable = { favoritism_change = 10 }
 			VIE_Change_Alt_Favoritism = yes
+			capital_scope = {
+				if = {
+					limit = { is_owned_and_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 	}
 	focus = {
@@ -4486,9 +4506,8 @@ focus_tree = {
 		completion_reward = {
 			set_country_flag = VIE_Diem_Refugees_Settled
 			add_political_power = 50
-			add_stability = 0.20
-			set_temp_variable = { money_to_gain = -0.15 }
-			add_money_with_tooltip_effect = yes
+			add_stability = 0.03
+
 			every_owned_state = {
 				limit = {
 					NOT = { is_core_of = VIE }
@@ -4497,6 +4516,10 @@ focus_tree = {
 			}
 			set_temp_variable = { favoritism_change = 10 }
 			VIE_Change_Alt_Favoritism = yes
+			if = {
+				limit = { check_variable = { welfare_level_value < 20 } }
+				increase_welfare_rate = yes
+			}
 		}
 	}
 	focus = {
@@ -4582,8 +4605,7 @@ focus_tree = {
 			set_temp_variable = { binh_xuyen_loyalty_change = 20 }
 			binh_xuyen_loyalty_change_tt = yes
 			set_country_flag = VIE_Unified_Front_Formed
-			set_temp_variable = { money_to_gain = 0.2 }
-			add_money_with_tooltip_effect = yes
+
 			add_stability = -0.02
 			set_temp_variable = { favoritism_change = -20 }	# the Grande Monde was paying the throne a million dong a day
 			VIE_Change_Main_Favoritism = yes
@@ -4592,6 +4614,10 @@ focus_tree = {
 				FRA = { country_event = { id = Sect_Crisis.1 days = 2 } }
 			}
 			news_event = { id = Sect_Crisis.2 days = 3 random_hours = 12 }
+			if = {
+				limit = { check_variable = { welfare_level_value > 1 } }
+				reduce_welfare_rate = yes
+			}
 		}
 	}
 	focus = {
@@ -4951,8 +4977,7 @@ focus_tree = {
 					modifier = medium_increase
 				}
 			}
-			set_temp_variable = { money_to_gain = 0.2 }
-			add_money_with_tooltip_effect = yes
+
 			set_temp_variable = { daiviet_threat_change = -10 }
 			VIE_daiviet_threat_change = yes
 			if = {
@@ -4982,19 +5007,8 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_political_power = -25
-			set_temp_variable = { money_to_gain = -0.2 }
-			add_money_with_tooltip_effect = yes
+
 			set_country_flag = VIE_Diem_Minorities_Mended
-			1757 = {
-				if = {
-					limit = { is_owned_by = VIE }
-					add_extra_state_shared_building_slots = 1
-					if = {
-						limit = { has_resistance = yes }
-						add_compliance = 15
-					}
-				}
-			}
 			every_owned_state = {
 				limit = {
 					NOT = { is_core_of = VIE }
@@ -5006,6 +5020,25 @@ focus_tree = {
 				limit = { NOT = { has_global_flag = Indochina_War_Over } }
 				set_temp_variable = { ic_award = 25 }
 				indochina_struggle_grant_pro_ethnic = yes
+			}
+			if = {
+				limit = { 1757 = { is_owned_and_controlled_by = ROOT } }
+				1757 = {
+					if = {
+						limit = { is_owned_and_controlled_by = ROOT }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+			else = {
+				capital_scope = {
+					if = {
+						limit = { is_owned_and_controlled_by = ROOT }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
 		}
 	}
@@ -5033,7 +5066,7 @@ focus_tree = {
 		completion_reward = {
 			add_political_power = -35
 			add_stability = -0.03
-			add_ideas = VIE_Cach_Mang_Quoc_Gia_Press
+			add_timed_idea = { idea = VIE_Cach_Mang_Quoc_Gia_Press days = 365 }
 			set_country_flag = VIE_Diem_Press_NhanVinized
 			set_temp_variable = { influence_change = 20 }
 			VIE_Change_Domestic_Influence = yes
@@ -5153,8 +5186,7 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_political_power = -25
-			set_temp_variable = { money_to_gain = 1.5 }
-			add_money_with_tooltip_effect = yes
+
 			set_country_flag = VIE_Diem_Royal_Estate_Seized
 			1758 = {
 				if = {
@@ -5170,6 +5202,8 @@ focus_tree = {
 			VIE_Change_Main_Favoritism = yes
 			set_temp_variable = { favoritism_change = 10 }
 			VIE_Change_Alt_Favoritism = yes
+			set_temp_variable = { corruption_change_temp = -0.01 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -5287,7 +5321,7 @@ focus_tree = {
 			add_political_power = -25
 			add_war_support = 0.05
 			set_country_flag = VIE_Diem_Loyalist_Officers_Promoted
-			add_ideas = Diem_Pol_Commissar
+			add_timed_idea = { idea = Diem_Pol_Commissar days = 365 }
 			if = {
 				limit = { has_character = VIE_Duong_Van_Minh }
 				VIE_Duong_Van_Minh = { promote_leader = yes }
@@ -5320,16 +5354,10 @@ focus_tree = {
 		y = 1
 		available = {
 			custom_trigger_tooltip = {
-				tooltip = geneva_election_scheduled_avail_TT
-				check_variable = { global.geneva_elections_term > 1 }
-			}
-			OR = {
-				date > 1955.07.16
-				custom_trigger_tooltip = {
-					tooltip = VIE_Diem_Immediate_Ballot_tt
-					check_variable = { global.geneva_elections_term = 3 }
-				}
-				has_global_flag = geneva_usa_panic_disowns_settlement
+				tooltip = VIE_Diem_Delayed_Ballot_tt
+				check_variable = { global.geneva_elections_term = 2 }
+				geneva_election_campaign_open_trigger = yes
+				NOT = { has_global_flag = geneva_vie_refusal_autogranted }
 			}
 		}
 		bypass = {
@@ -5339,6 +5367,7 @@ focus_tree = {
 					NOT = { country_exists = VIN }
 				}
 				has_global_flag = geneva_election_resolved
+				custom_trigger_tooltip = { tooltip = VIE_Diem_Already_Refused_Delayed_tt check_variable = { global.geneva_elections_term = 2 } has_country_flag = VIE_reunification_election_refused }
 				custom_trigger_tooltip = {
 					tooltip = geneva_elections_never_scheduled_TT
 					AND = {
@@ -5553,7 +5582,7 @@ focus_tree = {
 		completion_reward = {
 			add_political_power = 50
 			add_war_support = 0.10
-			add_ideas = VIE_Quan_Luc_VNCH
+			add_timed_idea = { idea = VIE_Quan_Luc_VNCH days = 365 }
 			set_country_flag = VIE_Diem_ARVN_Founded
 			if = {
 				limit = { has_character = VIE_Le_Van_Ty }
