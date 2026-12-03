@@ -682,19 +682,18 @@ fre_cefeo_initialize = {
 	if = {
 		limit = {
 			NOT = { has_idea = FRE_Indochina_War_Credits }
-			NOT = { has_country_flag = FRE_CEFEO_Dissolved }	# CEFEO tree: a republic that outlived the corps stays dissolved after a save-load
+			NOT = { has_country_flag = FRE_CEFEO_Dissolved }
 		}
 		add_ideas = FRE_Indochina_War_Credits
 	}
 	if = {
 		limit = {
-			NOT = { has_idea = FRE_Under_Metropole_Command }	# the corps stopped being a French puppet; this carries what that used to imply
-			NOT = { has_country_flag = FRE_CEFEO_Command_Reformed }	# CEFEO tree: Propose a New Quoc-gia Solution replaced it with a dynamic modifier
+			NOT = { has_idea = FRE_Under_Metropole_Command }
+			NOT = { has_country_flag = FRE_CEFEO_Command_Reformed }
 			NOT = { has_country_flag = FRE_CEFEO_Dissolved }
 		}
 		add_ideas = FRE_Under_Metropole_Command
 	}
-	fre_cefeo_init = yes	# CEFEO tree: the army spirit for saves made before the tree existed (FRE_CEFEO_tree_effects.txt)
 }
 
 # --- War Credits ------------------------------------------------------------
@@ -1969,13 +1968,17 @@ fre_dissolve_cefeo_to_vin = {
 }
 
 fre_dissolve_cefeo_auto = {
-	# CEFEO tree: a proclaimed or independent Extreme-Orient Republic that still
-	# holds Hanoi and did not lose the war stays on the map (FRE_CEFEO_tree_*.txt).
 	if = {
 		limit = { fre_cefeo_republic_can_survive = yes }
 		fre_cefeo_republic_survives = yes
 	}
-	else_if = {
+	else = {
+		fre_dissolve_cefeo_annex = yes
+	}
+}
+
+fre_dissolve_cefeo_annex = {
+	if = {
 		limit = { country_exists = FRE }
 		if = {
 			limit = {
@@ -5637,5 +5640,581 @@ fre_eco_exploitation_improve = {
 			clamp_variable = { var = FRE_eco_exploitation_tier min = 1 max = 4 }
 		}
 		fre_eco_refresh_exploitation = yes
+	}
+}
+
+# --- CEFEO Tree -------------------------------------------------------------
+
+fre_cefeo_init = {
+	if = {
+		limit = { NOT = { has_variable = FRE_cefeo_army_stage } }
+		set_variable = { FRE_cefeo_army_stage = 0 }
+		set_variable = { FRE_cefeo_army_rec = -0.30 }
+		set_variable = { FRE_cefeo_army_org = -0.10 }
+		set_variable = { FRE_cefeo_army_mor = -0.10 }
+		set_variable = { FRE_cefeo_army_xp = -0.15 }
+		set_variable = { FRE_cefeo_army_trn = 0.10 }
+		set_variable = { FRE_cefeo_army_plan = -0.10 }
+		set_variable = { FRE_cefeo_army_atk = 0 }
+		set_variable = { FRE_cefeo_army_cdef = 0 }
+		set_variable = { FRE_cefeo_army_sup = 0 }
+		set_variable = { FRE_cefeo_army_sf = 0 }
+		set_variable = { FRE_cefeo_army_terr = 0 }
+		fre_cefeo_army_refresh = yes
+	}
+}
+
+fre_cefeo_army_refresh = {
+	if = {
+		limit = {
+			has_dynamic_modifier = { modifier = FRE_CEFEO_Fragmented_Colonial_Command }
+			NOT = { check_variable = { FRE_cefeo_army_stage = 0 } }
+		}
+		remove_dynamic_modifier = { modifier = FRE_CEFEO_Fragmented_Colonial_Command }
+	}
+	if = {
+		limit = {
+			has_dynamic_modifier = { modifier = FRE_CEFEO_Indigenization_of_CEFEO }
+			NOT = { check_variable = { FRE_cefeo_army_stage = 1 } }
+		}
+		remove_dynamic_modifier = { modifier = FRE_CEFEO_Indigenization_of_CEFEO }
+	}
+	if = {
+		limit = {
+			has_dynamic_modifier = { modifier = FRE_CEFEO_Dai_Viet_Quoc_Phong_Army }
+			NOT = { check_variable = { FRE_cefeo_army_stage = 2 } }
+		}
+		remove_dynamic_modifier = { modifier = FRE_CEFEO_Dai_Viet_Quoc_Phong_Army }
+	}
+	if = {
+		limit = {
+			has_dynamic_modifier = { modifier = FRE_CEFEO_Extreme_Orient_Armed_Forces }
+			NOT = { check_variable = { FRE_cefeo_army_stage = 3 } }
+		}
+		remove_dynamic_modifier = { modifier = FRE_CEFEO_Extreme_Orient_Armed_Forces }
+	}
+	if = {
+		limit = {
+			check_variable = { FRE_cefeo_army_stage = 0 }
+			NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_Fragmented_Colonial_Command } }
+		}
+		add_dynamic_modifier = { modifier = FRE_CEFEO_Fragmented_Colonial_Command }
+	}
+	else_if = {
+		limit = {
+			check_variable = { FRE_cefeo_army_stage = 1 }
+			NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_Indigenization_of_CEFEO } }
+		}
+		add_dynamic_modifier = { modifier = FRE_CEFEO_Indigenization_of_CEFEO }
+	}
+	else_if = {
+		limit = {
+			check_variable = { FRE_cefeo_army_stage = 2 }
+			NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_Dai_Viet_Quoc_Phong_Army } }
+		}
+		add_dynamic_modifier = { modifier = FRE_CEFEO_Dai_Viet_Quoc_Phong_Army }
+	}
+	else_if = {
+		limit = {
+			check_variable = { FRE_cefeo_army_stage = 3 }
+			NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_Extreme_Orient_Armed_Forces } }
+		}
+		add_dynamic_modifier = { modifier = FRE_CEFEO_Extreme_Orient_Armed_Forces }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+fre_cefeo_army_jaunissement = {
+	custom_effect_tooltip = FRE_CEFEO_army_jaunissement_tt
+	hidden_effect = {
+		fre_cefeo_init = yes
+		add_to_variable = { FRE_cefeo_army_rec = 0.20 }
+		add_to_variable = { FRE_cefeo_army_xp = 0.05 }
+		fre_cefeo_army_refresh = yes
+	}
+}
+
+fre_cefeo_swap_command_spirits = {
+	if = {
+		limit = { has_idea = FRE_Expeditionary_Command }
+		remove_ideas = FRE_Expeditionary_Command
+	}
+	if = {
+		limit = { has_idea = FRE_Under_Metropole_Command }
+		remove_ideas = FRE_Under_Metropole_Command
+	}
+	custom_effect_tooltip = FRE_CEFEO_swap_command_spirits_tt
+	hidden_effect = {
+		set_country_flag = FRE_CEFEO_Command_Reformed
+		set_variable = { FRE_cefeo_gov_tier = 2 }
+		set_variable = { FRE_cefeo_pro_tier = 2 }
+		fre_cefeo_gov_refresh = yes
+		fre_cefeo_pro_refresh = yes
+	}
+}
+
+fre_cefeo_gov_refresh = {
+	clamp_variable = { var = FRE_cefeo_gov_tier min = 1 max = 5 }
+	if = { limit = { check_variable = { FRE_cefeo_gov_tier = 1 } } set_variable = { FRE_cefeo_gov_pp = -0.10 } set_variable = { FRE_cefeo_gov_stab = -0.08 } }
+	else_if = { limit = { check_variable = { FRE_cefeo_gov_tier = 2 } } set_variable = { FRE_cefeo_gov_pp = -0.05 } set_variable = { FRE_cefeo_gov_stab = -0.05 } }
+	else_if = { limit = { check_variable = { FRE_cefeo_gov_tier = 3 } } set_variable = { FRE_cefeo_gov_pp = 0 } set_variable = { FRE_cefeo_gov_stab = -0.02 } }
+	else_if = { limit = { check_variable = { FRE_cefeo_gov_tier = 4 } } set_variable = { FRE_cefeo_gov_pp = 0.05 } set_variable = { FRE_cefeo_gov_stab = 0.02 } }
+	else = { set_variable = { FRE_cefeo_gov_pp = 0.10 } set_variable = { FRE_cefeo_gov_stab = 0.05 } }
+	if = {
+		limit = { has_country_flag = FRE_CEFEO_Route_Dai_Viet }
+		if = { limit = { has_dynamic_modifier = { modifier = FRE_CEFEO_Tonkin_Civil_Government } } remove_dynamic_modifier = { modifier = FRE_CEFEO_Tonkin_Civil_Government } }
+		if = { limit = { has_dynamic_modifier = { modifier = FRE_CEFEO_Franco_Viet_State } } remove_dynamic_modifier = { modifier = FRE_CEFEO_Franco_Viet_State } }
+		if = { limit = { NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_Dai_Viet_Nationalist_State } } } add_dynamic_modifier = { modifier = FRE_CEFEO_Dai_Viet_Nationalist_State } }
+	}
+	else_if = {
+		limit = { has_country_flag = FRE_CEFEO_Route_Franco_Viet }
+		if = { limit = { has_dynamic_modifier = { modifier = FRE_CEFEO_Tonkin_Civil_Government } } remove_dynamic_modifier = { modifier = FRE_CEFEO_Tonkin_Civil_Government } }
+		if = { limit = { has_dynamic_modifier = { modifier = FRE_CEFEO_Dai_Viet_Nationalist_State } } remove_dynamic_modifier = { modifier = FRE_CEFEO_Dai_Viet_Nationalist_State } }
+		if = { limit = { NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_Franco_Viet_State } } } add_dynamic_modifier = { modifier = FRE_CEFEO_Franco_Viet_State } }
+	}
+	else = {
+		if = { limit = { NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_Tonkin_Civil_Government } } } add_dynamic_modifier = { modifier = FRE_CEFEO_Tonkin_Civil_Government } }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+fre_cefeo_gov_improve = {
+	custom_effect_tooltip = FRE_CEFEO_gov_improve_tt
+	hidden_effect = {
+		add_to_variable = { FRE_cefeo_gov_tier = 1 }
+		fre_cefeo_gov_refresh = yes
+	}
+}
+
+fre_cefeo_pro_refresh = {
+	if = {
+		limit = { has_country_flag = FRE_CEFEO_Protectorate_Ended }
+		if = { limit = { has_dynamic_modifier = { modifier = FRE_CEFEO_Protectorate_under_Metropole } } remove_dynamic_modifier = { modifier = FRE_CEFEO_Protectorate_under_Metropole } }
+	}
+	else = {
+		clamp_variable = { var = FRE_cefeo_pro_tier min = 1 max = 5 }
+		if = { limit = { check_variable = { FRE_cefeo_pro_tier = 1 } } set_variable = { FRE_cefeo_pro_cp = -0.20 } set_variable = { FRE_cefeo_pro_ws = -0.08 } }
+		else_if = { limit = { check_variable = { FRE_cefeo_pro_tier = 2 } } set_variable = { FRE_cefeo_pro_cp = -0.15 } set_variable = { FRE_cefeo_pro_ws = -0.05 } }
+		else_if = { limit = { check_variable = { FRE_cefeo_pro_tier = 3 } } set_variable = { FRE_cefeo_pro_cp = -0.10 } set_variable = { FRE_cefeo_pro_ws = -0.03 } }
+		else_if = { limit = { check_variable = { FRE_cefeo_pro_tier = 4 } } set_variable = { FRE_cefeo_pro_cp = -0.05 } set_variable = { FRE_cefeo_pro_ws = 0 } }
+		else = { set_variable = { FRE_cefeo_pro_cp = 0 } set_variable = { FRE_cefeo_pro_ws = 0.02 } }
+		if = { limit = { NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_Protectorate_under_Metropole } } } add_dynamic_modifier = { modifier = FRE_CEFEO_Protectorate_under_Metropole } }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+fre_cefeo_pro_improve = {
+	custom_effect_tooltip = FRE_CEFEO_pro_improve_tt
+	hidden_effect = {
+		add_to_variable = { FRE_cefeo_pro_tier = 1 }
+		fre_cefeo_pro_refresh = yes
+	}
+}
+
+fre_cefeo_pro_remove = {
+	custom_effect_tooltip = FRE_CEFEO_pro_remove_tt
+	hidden_effect = {
+		set_country_flag = FRE_CEFEO_Protectorate_Ended
+		fre_cefeo_pro_refresh = yes
+	}
+}
+
+fre_cefeo_install_interim_leader = {
+	if = {
+		limit = {
+			country_exists = VIE
+			VIE = {
+				has_character = VIE_PM_Nguyen_Van_Tam
+				NOT = { has_country_flag = VIE_PM_Nguyen_Van_Tam_Flag }
+			}
+		}
+		custom_effect_tooltip = FRE_CEFEO_interim_tam_tt
+		hidden_effect = {
+			set_country_flag = FRE_CEFEO_Native_Leadership
+			set_country_flag = FRE_CEFEO_Interim_Tam
+			VIE = {
+				VIE_PM_Nguyen_Van_Tam = { set_nationality = FRE }
+				country_event = { id = FRE_CEFEO.80 days = 1 }
+			}
+			add_country_leader_role = {
+				character = VIE_PM_Nguyen_Van_Tam
+				promote_leader = yes
+				country_leader = {
+					ideology = military_junta
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			country_exists = VIE
+			VIE = { has_character = VIE_Dang_Ngoc_Chan }
+		}
+		custom_effect_tooltip = FRE_CEFEO_interim_chan_tt
+		hidden_effect = {
+			fre_cefeo_install_interim_chan = yes
+		}
+	}
+}
+
+fre_cefeo_install_interim_chan = {
+	if = {
+		limit = {
+			country_exists = VIE
+			VIE = { has_character = VIE_Dang_Ngoc_Chan }
+		}
+		set_country_flag = FRE_CEFEO_Native_Leadership
+		set_country_flag = FRE_CEFEO_Interim_Chan
+		VIE = {
+			VIE_Dang_Ngoc_Chan = { set_nationality = FRE }
+			country_event = { id = FRE_CEFEO.83 days = 1 }
+		}
+		add_country_leader_role = {
+			character = VIE_Dang_Ngoc_Chan
+			promote_leader = yes
+			country_leader = {
+				ideology = military_junta
+			}
+		}
+	}
+}
+
+fre_cefeo_recall_tam_to_saigon = {
+	if = {
+		limit = {
+			country_exists = FRE
+			FRE = { has_character = VIE_PM_Nguyen_Van_Tam }
+		}
+		FRE = {
+			if = {
+				limit = { has_country_flag = FRE_CEFEO_Interim_Tam }
+				clr_country_flag = FRE_CEFEO_Interim_Tam
+				fre_cefeo_install_interim_chan = yes
+			}
+			VIE_PM_Nguyen_Van_Tam = { set_nationality = VIE }
+			country_event = { id = FRE_CEFEO.81 days = 1 }
+		}
+	}
+}
+
+fre_cefeo_interim_to_civilian = {
+	custom_effect_tooltip = FRE_CEFEO_interim_civilian_tt
+	hidden_effect = {
+		if = {
+			limit = { has_country_flag = FRE_CEFEO_Interim_Tam has_character = VIE_PM_Nguyen_Van_Tam }
+			add_country_leader_role = {
+				character = VIE_PM_Nguyen_Van_Tam
+				promote_leader = yes
+				country_leader = {
+					ideology = interim_government
+				}
+			}
+		}
+		else_if = {
+			limit = { has_character = VIE_Dang_Ngoc_Chan }
+			add_country_leader_role = {
+				character = VIE_Dang_Ngoc_Chan
+				promote_leader = yes
+				country_leader = {
+					ideology = interim_government
+				}
+			}
+		}
+	}
+}
+
+fre_cefeo_retire_governor = {
+	custom_effect_tooltip = FRE_CEFEO_retire_governor_tt
+	hidden_effect = {
+		clr_country_flag = FRE_HoG_Nguyen_Huu_Tri
+		clr_country_flag = CWIC_HOG_UI_ENABLED
+	}
+}
+
+fre_cefeo_install_tri = {
+	set_country_flag = FRE_CEFEO_Leader_Tri
+	set_popularities = {
+		fascism = 50
+		Social_Liberalism = 25
+		neutrality = 25
+	}
+	set_politics = {
+		ruling_party = fascism
+		elections_allowed = no
+	}
+	add_country_leader_role = {
+		character = FRE_Nguyen_Huu_Tri
+		promote_leader = yes
+		country_leader = {
+			ideology = fascism_ideology
+		}
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+fre_cefeo_invite_tuong_tam = {
+	hidden_effect = {
+		random_country = {
+			limit = {
+				NOT = { tag = FRE }
+				has_character = VIE_Nguyen_Tuong_Tam
+			}
+			VIE_Nguyen_Tuong_Tam = { set_nationality = FRE }
+		}
+	}
+}
+
+fre_cefeo_install_tam = {
+	set_country_flag = FRE_CEFEO_Leader_Tam
+	set_popularities = {
+		Social_Liberalism = 50
+		fascism = 25
+		neutrality = 25
+	}
+	set_politics = {
+		ruling_party = Social_Liberalism
+		elections_allowed = yes
+	}
+	add_country_leader_role = {
+		character = VIE_Nguyen_Tuong_Tam
+		promote_leader = yes
+		country_leader = {
+			ideology = social_liberal
+		}
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+fre_cefeo_install_han = {
+	set_country_flag = FRE_CEFEO_Leader_Han
+	set_popularities = {
+		nationalist = 45
+		neutrality = 35
+		socialist = 20
+	}
+	set_politics = {
+		ruling_party = nationalist
+		elections_allowed = no
+	}
+	add_country_leader_role = {
+		character = FRE_Huynh_Xuan_Han
+		promote_leader = yes
+		country_leader = {
+			ideology = national_democrat
+		}
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+fre_cefeo_install_ha = {
+	set_country_flag = FRE_CEFEO_Leader_Ha
+	set_popularities = {
+		socialist = 45
+		neutrality = 35
+		nationalist = 20
+	}
+	set_politics = {
+		ruling_party = socialist
+		elections_allowed = no
+	}
+	add_country_leader_role = {
+		character = FRE_Nguyen_Manh_Ha
+		promote_leader = yes
+		country_leader = {
+			ideology = democratic_socialist
+		}
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+fre_cefeo_ls_start = {
+	set_variable = { FRE_ls_stab = 0 }
+	set_variable = { FRE_ls_ws = 0 }
+	set_variable = { FRE_ls_pp = 0 }
+	set_variable = { FRE_ls_rec = 0 }
+	set_variable = { FRE_ls_catk = 0 }
+	set_variable = { FRE_ls_cdef = 0 }
+	set_variable = { FRE_ls_ind = 0 }
+	set_variable = { FRE_ls_bld = 0 }
+	set_variable = { FRE_ls_civ = 0 }
+	set_variable = { FRE_ls_cg = 0 }
+	set_variable = { FRE_ls_trn = 0 }
+	set_variable = { FRE_ls_org = 0 }
+	set_variable = { FRE_ls_drift = 0 }
+	set_variable = { FRE_ls_res = 0 }
+	set_variable = { FRE_ls_pop = 0 }
+	fre_cefeo_ls_refresh = yes
+}
+
+fre_cefeo_ls_refresh = {
+	if = {
+		limit = { has_country_flag = FRE_CEFEO_Leader_Tri NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_LS_Tri } } }
+		add_dynamic_modifier = { modifier = FRE_CEFEO_LS_Tri }
+	}
+	if = {
+		limit = { has_country_flag = FRE_CEFEO_Leader_Tam NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_LS_Tam } } }
+		add_dynamic_modifier = { modifier = FRE_CEFEO_LS_Tam }
+	}
+	if = {
+		limit = { has_country_flag = FRE_CEFEO_Leader_Ha NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_LS_Ha } } }
+		add_dynamic_modifier = { modifier = FRE_CEFEO_LS_Ha }
+	}
+	if = {
+		limit = { has_country_flag = FRE_CEFEO_Leader_Han NOT = { has_dynamic_modifier = { modifier = FRE_CEFEO_LS_Han } } }
+		add_dynamic_modifier = { modifier = FRE_CEFEO_LS_Han }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+fre_cefeo_retire_french_officers = {
+	custom_effect_tooltip = FRE_CEFEO_retire_french_officers_tt
+	hidden_effect = {
+		if = { limit = { has_character = FRE_Roger_Blaizot } retire_character = FRE_Roger_Blaizot }
+		if = { limit = { has_character = FRE_Pierre_Boyer } retire_character = FRE_Pierre_Boyer }
+		if = { limit = { has_character = FRE_Jean_Giles } retire_character = FRE_Jean_Giles }
+		if = { limit = { has_character = FRE_Helie_Saint_Marc } retire_character = FRE_Helie_Saint_Marc }
+	}
+}
+
+fre_cefeo_take_tran_dinh_vy = {
+	custom_effect_tooltip = FRE_CEFEO_take_tran_dinh_vy_tt
+	hidden_effect = {
+		set_global_flag = FRE_CEFEO_Tran_Dinh_Vy_Taken
+		if = {
+			limit = { country_exists = VIE VIE = { has_character = VIE_Tran_Dinh_Vy } }
+			VIE = {
+				VIE_Tran_Dinh_Vy = { set_nationality = FRE }
+				country_event = { id = FRE_CEFEO.84 days = 1 }
+			}
+		}
+		if = {
+			limit = { has_character = VIE_Tran_Dinh_Vy }
+			add_field_marshal_role = {
+				character = VIE_Tran_Dinh_Vy
+				traits = { guerilla_fighter ww2_veteran jungle_rat irregular_officer VIE_Pro_France }
+				skill = 2
+				attack_skill = 2
+				defense_skill = 2
+				planning_skill = 2
+				logistics_skill = 1
+			}
+		}
+	}
+}
+
+fre_cefeo_recruit_nguyen_loc = {
+	custom_effect_tooltip = FRE_CEFEO_recruit_nguyen_loc_tt
+	hidden_effect = {
+		add_corps_commander_role = {
+			character = FRE_Nguyen_Loc
+			traits = { irregular_officer }
+			skill = 2
+			attack_skill = 3
+			defense_skill = 1
+			planning_skill = 1
+			logistics_skill = 1
+		}
+	}
+}
+
+fre_cefeo_load_vovinam_template = {
+	if = {
+		limit = { NOT = { has_country_flag = FRE_CEFEO_Vovinam_Template } }
+		set_country_flag = FRE_CEFEO_Vovinam_Template
+		division_template = {
+			name = "Viet-vo-Dao Militia"
+			regiments = {
+				militia = { x = 0 y = 0 }
+				militia = { x = 0 y = 1 }
+				militia = { x = 0 y = 2 }
+				militia = { x = 1 y = 0 }
+			}
+			priority = 0
+		}
+	}
+}
+
+fre_cefeo_load_paramilitary_template = {
+	if = {
+		limit = { NOT = { has_country_flag = FRE_CEFEO_Paramilitary_Template } }
+		set_country_flag = FRE_CEFEO_Paramilitary_Template
+		division_template = {
+			name = "Merged Paramilitary"
+			regiments = {
+				militia = { x = 0 y = 0 }
+				militia = { x = 0 y = 1 }
+				militia = { x = 1 y = 0 }
+				militia = { x = 1 y = 1 }
+				infantry = { x = 2 y = 0 }
+			}
+			priority = 0
+		}
+	}
+}
+
+fre_cefeo_load_penal_template = {
+	if = {
+		limit = { NOT = { has_country_flag = FRE_CEFEO_Penal_Template } }
+		set_country_flag = FRE_CEFEO_Penal_Template
+		division_template = {
+			name = "Penal Militia"
+			regiments = {
+				militia = { x = 0 y = 0 }
+				militia = { x = 0 y = 1 }
+				militia = { x = 0 y = 2 }
+				militia = { x = 1 y = 0 }
+				militia = { x = 1 y = 1 }
+			}
+			priority = 0
+		}
+	}
+}
+
+fre_cefeo_load_dam_sat_template = {
+	custom_effect_tooltip = FRE_CEFEO_dam_sat_template_tt
+	if = {
+		limit = { NOT = { has_country_flag = FRE_CEFEO_Dam_Sat_Template } }
+		set_country_flag = FRE_CEFEO_Dam_Sat_Template
+		division_template = {
+			name = "Dam-Sat Mountaineer Commando"
+			regiments = {
+				mountaineers = { x = 0 y = 0 }
+				mountaineers = { x = 0 y = 1 }
+				mountaineers = { x = 1 y = 0 }
+				ranger_battalion = { x = 1 y = 1 }
+			}
+			support = {
+				engineer = { x = 0 y = 0 }
+			}
+			priority = 1
+		}
+	}
+}
+
+fre_cefeo_load_colonial_template = {
+	if = {
+		limit = { NOT = { has_country_flag = FRE_CEFEO_Colonial_Template } }
+		set_country_flag = FRE_CEFEO_Colonial_Template
+		division_template = {
+			name = "Renforts Coloniaux"
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				artillery = { x = 2 y = 0 }
+			}
+			priority = 1
+		}
+	}
+}
+
+fre_cefeo_republic_survives = {
+	if = {
+		limit = { FRE = { NOT = { has_country_flag = FRE_CEFEO_Republic_Survived } } }
+		FRE = {
+			fre_dissolution_cleanup = yes
+			set_country_flag = FRE_CEFEO_Republic_Survived
+		}
 	}
 }
