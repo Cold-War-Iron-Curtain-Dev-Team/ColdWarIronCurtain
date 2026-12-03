@@ -3,6 +3,7 @@ add_namespace = kor.419
 add_namespace = kor.516
 add_namespace = kor.SCfNR
 add_namespace = kor.1026
+add_namespace = KOR_60s_aid
 
 country_event = {
 	id = kor.election.1
@@ -29,6 +30,7 @@ news_event = {
 	is_triggered_only = yes
 	trigger = {
 		tag = KOR
+		has_focus_tree = KOR_60s
 		date > 1960.3.15
 		has_country_flag = kor_otl
 	}
@@ -139,6 +141,7 @@ news_event = {
 	is_triggered_only = yes
 	trigger = {
 		tag = KOR
+		has_focus_tree = KOR_60s
 	}
 	option = {
 		name = kor.419.7.a
@@ -151,6 +154,11 @@ news_event = {
 			}
 		}
 		set_politics = { ruling_party = conservative elections_allowed = yes }
+		if = {
+			limit = { has_focus_tree = KOR_60s }
+			complete_national_focus = KOR_60s_April_Revolution
+		}
+		news_event = korea.47
 	}
 }
 country_event = {
@@ -162,11 +170,13 @@ country_event = {
 	is_triggered_only = yes
 	trigger = {
 		tag = KOR
+		has_focus_tree = KOR_60s
 		date > 1961.5.16
 		has_country_flag = kor_otl
 	}
 	option = {
 		name = kor.516.1.a
+		ai_chance = { base = 1 modifier = { factor = 100 is_historical_focus_on = yes } }
 		news_event = kor.516.2
 		retire_country_leader = yes
 		create_country_leader = {
@@ -179,9 +189,14 @@ country_event = {
 			}
 		}
 		set_politics = { ruling_party = neutrality elections_allowed = no }
+		if = {
+			limit = { has_focus_tree = KOR_60s }
+			complete_national_focus = KOR_60s_The_May_16_Coup
+		}
 	}
 	option = {
 		name = kor.516.1.b
+		ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
 		news_event = kor.516.3
 		retire_country_leader = yes
 		create_country_leader = {
@@ -199,6 +214,7 @@ country_event = {
 	}
 	option = {
 		name = kor.516.1.c
+		ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
 		news_event = kor.516.5
 		retire_country_leader = yes
 		create_country_leader = {
@@ -327,5 +343,75 @@ news_event = {
 			}
 		}
 		set_politics = { ruling_party = neutrality elections_allowed = no }
+	}
+}
+
+country_event = {
+	id = KOR_60s_aid.101
+	title = KOR_60s_aid.101.t
+	desc = KOR_60s_aid.101.d
+	is_triggered_only = yes
+	option = {
+		name = KOR_60s_aid.101.a
+		trigger = { country_exists = KOR country_exists = VIN has_war_with = VIN }
+		ai_chance = { base = 10 }
+		add_timed_idea = { idea = Korean_Advisors days = 365 }
+		KOR = { set_country_flag = KOR_60s_VIE_Aid_Accepted }
+	}
+	option = {
+		name = KOR_60s_aid.101.b
+		ai_chance = { base = 1 }
+	}
+}
+
+country_event = {
+	id = KOR_60s_aid.102
+	title = KOR_60s_aid.102.t
+	desc = KOR_60s_aid.102.d
+	is_triggered_only = yes
+	option = {
+		name = KOR_60s_aid.102.a
+		trigger = {
+			country_exists = KOR
+			NOT = { has_war_with = KOR }
+			country_exists = VIE
+			country_exists = VIN
+			VIE = { has_war_with = VIN }
+		}
+		ai_chance = { base = 5 }
+		KOR = {
+			cwic_cg_grant_aid_shipment = yes
+			set_country_flag = KOR_60s_US_Vietnam_Aid_Received
+		}
+	}
+	option = {
+		name = KOR_60s_aid.102.b
+		ai_chance = { base = 1 }
+	}
+}
+
+country_event = {
+	id = KOR_60s_aid.103
+	title = KOR_60s_aid.103.t
+	desc = KOR_60s_aid.103.d
+	is_triggered_only = yes
+	option = {
+		name = KOR_60s_aid.103.a
+		trigger = {
+			country_exists = KOR
+			NOT = { has_war_with = KOR }
+			NOT = { has_country_flag = JAP_KOR_basic_relations_normalized }
+		}
+		ai_chance = { base = 5 }
+		set_country_flag = JAP_KOR_basic_relations_normalized
+		add_opinion_modifier = { target = KOR modifier = small_increase }
+		KOR = {
+			set_country_flag = JAP_KOR_basic_relations_normalized
+			add_opinion_modifier = { target = JAP modifier = small_increase }
+		}
+	}
+	option = {
+		name = KOR_60s_aid.103.b
+		ai_chance = { base = 1 }
 	}
 }
