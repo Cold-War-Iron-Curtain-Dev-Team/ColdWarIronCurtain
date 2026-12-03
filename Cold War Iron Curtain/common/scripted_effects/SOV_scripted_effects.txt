@@ -220,3 +220,33 @@ PRC_SOV_War_Ends = {
         
     }
 }
+
+# Domestic loans store the lender as a country and the domestic classification separately.
+SOV_KAG_reduce_domestic_bonds = {
+	if = {
+		limit = {
+			NOT = { cwic_economy_disabled = yes }
+			check_variable = { domesticTotalDebt > 0 }
+		}
+		custom_effect_tooltip = SOV_KAG_domestic_bond_relief_tt
+		for_each_loop = {
+			array = debtTotalsArray
+			index = i
+			if = {
+				limit = { check_variable = { debtOwnerDomesticStatusArray^i = 2 } }
+				set_temp_variable = { sov_kag_forgiven_principal = debtTotalsArray^i }
+				multiply_temp_variable = { sov_kag_forgiven_principal = 0.10 }
+				set_temp_variable = { sov_kag_forgiven_payment = debtPaymentArray^i }
+				multiply_temp_variable = { sov_kag_forgiven_payment = 0.10 }
+				subtract_from_variable = { debtTotalsArray^i = sov_kag_forgiven_principal }
+				subtract_from_variable = { debtPaymentArray^i = sov_kag_forgiven_payment }
+				subtract_from_variable = { domesticTotalDebt = sov_kag_forgiven_principal }
+				subtract_from_variable = { currentDebt = sov_kag_forgiven_principal }
+				subtract_from_variable = { currentDebtPayments = sov_kag_forgiven_payment }
+			}
+		}
+		clamp_variable = { var = domesticTotalDebt min = 0 }
+		clamp_variable = { var = currentDebt min = 0 }
+		clamp_variable = { var = currentDebtPayments min = 0 }
+	}
+}

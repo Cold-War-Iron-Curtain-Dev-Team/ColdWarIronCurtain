@@ -23,28 +23,24 @@ focus_tree = {
 		x = 0
 		y = 0
 		completion_reward = {
+			add_stability = -0.08
+			add_war_support = -0.08
+			custom_effect_tooltip = SOV_KAG_republic_confidence_tt
 			hidden_effect = {
-				set_temp_variable = { purchase_amount_temp = 350 }
-				set_temp_variable = { lender_temp = 1 }
-				set_temp_variable = { current_index_temp = 2 }
-				set_temp_variable = { loan_no_payout_temp = 1 }
-				cwic_take_loan = yes
-				set_stability = 0.1
-				set_war_support = 0.1
-				add_to_variable = { russian_opinion = -50 }
-				add_to_variable = { lithuanian_opinion = -50 }
-				add_to_variable = { estonian_opinion = -50 }
-				add_to_variable = { latvian_opinion = -50 }
-				add_to_variable = { belarussian_opinion = -50 }
-				add_to_variable = { ukrainian_opinion = -50 }
-				add_to_variable = { kazakhstani_opinion = -50 }
-				add_to_variable = { uzbekistani_opinion = -50 }
-				add_to_variable = { turkmenistani_opinion = -50 }
-				add_to_variable = { tajikistani_opinion = -50 }
-				add_to_variable = { kyrgyzstani_opinion = -50 }
-				add_to_variable = { armenian_opinion = -50 }
-				add_to_variable = { georgian_opinion = -50 }
-				add_to_variable = { azerbaijani_opinion = -50 }
+				add_to_variable = { russian_opinion = -8 }
+				add_to_variable = { lithuanian_opinion = -8 }
+				add_to_variable = { estonian_opinion = -8 }
+				add_to_variable = { latvian_opinion = -8 }
+				add_to_variable = { belarussian_opinion = -8 }
+				add_to_variable = { ukrainian_opinion = -8 }
+				add_to_variable = { kazakhstani_opinion = -8 }
+				add_to_variable = { uzbekistani_opinion = -8 }
+				add_to_variable = { turkmenistani_opinion = -8 }
+				add_to_variable = { tajikistani_opinion = -8 }
+				add_to_variable = { kyrgyzstani_opinion = -8 }
+				add_to_variable = { armenian_opinion = -8 }
+				add_to_variable = { georgian_opinion = -8 }
+				add_to_variable = { azerbaijani_opinion = -8 }
 			}
 		}
 	}
@@ -209,11 +205,16 @@ focus_tree = {
 		}
 		cancel_if_invalid = no
 		relative_position_id = SOV_Strengthen_the_party_Structure_and_Legality
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
+		bypass = { has_country_flag = SOV_comecon_audit_efficiency }
 		completion_reward = {
-			#country_event = SOV_KAG.3 #Event to Introduce the COMECON mechanic explaining the situation of the comecon etc etc
+			if = {
+				limit = { NOT = { has_country_flag = SOV_comecon_audit_efficiency } }
+				COMECON_audit_institute = yes
+				country_event = SOV_KAG.3
+			}
 		}
 	}
 	focus = {
@@ -230,12 +231,12 @@ focus_tree = {
 		}
 		cancel_if_invalid = no
 		relative_position_id = SOV_Analyse_COMECON_Efficency
-		cost = 8
+		cost = 5
 		x = -2
 		y = 1
 		completion_reward = {
-			set_faction_name = "Komintern"
-			country_event = SOV_KAG.4 #Call of the Komintern worldwide event about reformation of the Komintern soviet ai should become more aggressive
+			set_country_flag = SOV_Komintern_Reestablished
+			news_event = SOV_KAG.4
 			add_to_variable = {
 				leninism_influence = 0.03
 				tooltip = leninism_influence_tt
@@ -366,18 +367,7 @@ focus_tree = {
 		x = 4
 		y = 1
 		completion_reward = {
-				custom_effect_tooltip = internal_debt_r_tt
-				set_temp_variable = { debt_forgive_share_temp = 30 }
-				if = {
-					limit = { check_variable = { currentDebt > 30 } }
-					divide_temp_variable = { debt_forgive_share_temp = currentDebt }
-				}
-				else = {
-					set_temp_variable = { debt_forgive_share_temp = 1 }
-				}
-				set_temp_variable = { debt_forgive_lender_temp = 0 }
-				set_temp_variable = { debt_forgive_payer_temp = 0 }
-				cwic_forgive_debt = yes
+			SOV_KAG_reduce_domestic_bonds = yes
 		}
 	}
 	focus = {
@@ -399,7 +389,10 @@ focus_tree = {
 			set_variable = { SOV_sotu_end_soviet_free_specialized_education = global.num_days }
 			add_to_variable = { SOV_sotu_end_soviet_free_specialized_education = 3650 }
 			country_event = { id = SOV_sotu.27 days = 3650 }
-			set_temp_variable = { money_change_temp = -10 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { education_level_value < 20 } }
+				increase_education_rate = yes
+			}
 		}
 	}
 	focus = {
@@ -471,18 +464,7 @@ focus_tree = {
 			set_variable = { SOV_sotu_end_soviet_refocused_planning = global.num_days }
 			add_to_variable = { SOV_sotu_end_soviet_refocused_planning = 1825 }
 			country_event = { id = SOV_sotu.28 days = 1825 }
-				custom_effect_tooltip = internal_debt_r_tt
-				set_temp_variable = { debt_forgive_share_temp = 10 }
-				if = {
-					limit = { check_variable = { currentDebt > 10 } }
-					divide_temp_variable = { debt_forgive_share_temp = currentDebt }
-				}
-				else = {
-					set_temp_variable = { debt_forgive_share_temp = 1 }
-				}
-				set_temp_variable = { debt_forgive_lender_temp = 0 }
-				set_temp_variable = { debt_forgive_payer_temp = 0 }
-				cwic_forgive_debt = yes
+			SOV_KAG_reduce_domestic_bonds = yes
 			if = {
 				limit = { has_idea = cwic_heavy_industry_first }
 				swap_ideas = { remove_idea = cwic_heavy_industry_first add_idea = cwic_heavy_industry_first_reformed }
@@ -548,18 +530,7 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_political_power = 100
-			custom_effect_tooltip = internal_debt_r_tt
-			set_temp_variable = { debt_forgive_share_temp = 50 }
-			if = {
-				limit = { check_variable = { currentDebt > 50 } }
-				divide_temp_variable = { debt_forgive_share_temp = currentDebt }
-			}
-			else = {
-				set_temp_variable = { debt_forgive_share_temp = 1 }
-			}
-			set_temp_variable = { debt_forgive_lender_temp = 0 }
-			set_temp_variable = { debt_forgive_payer_temp = 0 }
-			cwic_forgive_debt = yes
+			SOV_KAG_reduce_domestic_bonds = yes
 		}
 	}
 	focus = {
@@ -579,18 +550,7 @@ focus_tree = {
 		completion_reward = {
 			add_stability = 0.01
 			add_war_support = -0.02
-			custom_effect_tooltip = internal_debt_r_tt
-			set_temp_variable = { debt_forgive_share_temp = 50 }
-			if = {
-				limit = { check_variable = { currentDebt > 50 } }
-				divide_temp_variable = { debt_forgive_share_temp = currentDebt }
-			}
-			else = {
-				set_temp_variable = { debt_forgive_share_temp = 1 }
-			}
-			set_temp_variable = { debt_forgive_lender_temp = 0 }
-			set_temp_variable = { debt_forgive_payer_temp = 0 }
-			cwic_forgive_debt = yes
+			SOV_KAG_reduce_domestic_bonds = yes
 		}
 	}
 	focus = {
@@ -612,18 +572,7 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			country_event = SOV_KAG.6 #Analysis of the 5 years plan Summarize, Internal Debt, Heavy Industry, Stalin's economics
-			custom_effect_tooltip = internal_debt_r_tt
-			set_temp_variable = { debt_forgive_share_temp = 100 }
-			if = {
-				limit = { check_variable = { currentDebt > 100 } }
-				divide_temp_variable = { debt_forgive_share_temp = currentDebt }
-			}
-			else = {
-				set_temp_variable = { debt_forgive_share_temp = 1 }
-			}
-			set_temp_variable = { debt_forgive_lender_temp = 0 }
-			set_temp_variable = { debt_forgive_payer_temp = 0 }
-			cwic_forgive_debt = yes
+			SOV_KAG_reduce_domestic_bonds = yes
 		}
 	}
 	focus = {
@@ -685,22 +634,17 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		select_effect = {
-			country_event = {
-				id = SOV_KAG.7 #Death of Stalin peaceful in his dacha
-				days = 15
-			}
-		}
 		available = {
 			has_completed_focus = SOV_Analyse_The_Results_Of_The_Fifth_Five_Years_Plan
 		}
 		cancelable = no
 		cancel_if_invalid = no
 		relative_position_id = SOV_Maintain_Unity_of_Central_Comittee_and_Party_Apparatus
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
+			news_event = { id = SOV_KAG.7 days = 1 }
 			if = {
 				limit = {
 					has_country_flag = SOV_KAG_Successful_Sixth_Five_Years_Plan_completed
@@ -721,9 +665,7 @@ focus_tree = {
 				custom_effect_tooltip = kaganovich_rule_tt
 				SOV_clear_political_spirit = yes
 				add_ideas = Fragile_Kaganovich_Rule
-			}
-			hidden_effect = {
-				add_stability = -0.25
+				add_stability = -0.05
 			}
 			country_event = SOV_KAG.8 #Opening of the 21th CPSU congress - Birth of Kaganovichism + Death talk about the death of Stalin
 		}
@@ -787,7 +729,10 @@ focus_tree = {
 		x = 1
 		y = 1
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -5 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { policing_level_value < 20 } }
+				increase_cpi_policy = yes
+			}
 			SOV_sotu_add_Improved_police_training = yes
 			set_variable = { SOV_sotu_end_Improved_police_training = global.num_days }
 			add_to_variable = { SOV_sotu_end_Improved_police_training = 1825 }
@@ -850,7 +795,6 @@ focus_tree = {
 				tooltip = pcc_increase
 			}
 			set_temp_variable = { corruption_change_temp = -0.10 } cwic_change_corruption = yes
-			corruption_idea_calc = yes
 		}
 	}
 	focus = {
@@ -1111,12 +1055,20 @@ focus_tree = {
 		}
 		cancel_if_invalid = no
 		relative_position_id = SOV_Overhaul_Rural_Education
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
 			country_event = SOV_KAG.10 #22th CPSU congress full establishment of Kaganovichism last chance to change leader Molotov coup ?
-			add_stability = 0.15
+			if = {
+				limit = {
+					OR = {
+						has_idea = Kaganovichism_successful
+						has_idea = Kaganovichism_cemented
+					}
+				}
+				add_stability = 0.04
+			}
 		}
 	}
 	focus = {
@@ -1489,11 +1441,6 @@ focus_tree = {
 		}
 		available = {
 			date > 1971.03.01
-			has_completed_focus = SOV_Expand_And_Upgrade_Large_Scale_Food_Storage_Network
-			OR = {
-				has_completed_focus = SOV_Extend_Financial_Support_for_Less_Profitable_Industries
-				has_completed_focus = SOV_Construction_Of_The_EGSVT_Network
-			}
 		}
 		icon = GFX_SOV_XXIIIth_CPSU_Congress
 		search_filters = {
@@ -1501,14 +1448,15 @@ focus_tree = {
 		}
 		cancel_if_invalid = no
 		relative_position_id = SOV_Introduce_Legal_Term_Limits
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			country_event = SOV_KAG.11 #23th CPSU congress Kaganovich retire and the Soviet Supreme vote for Shepelin as Gensec he beats Suslov by a few votes
-		hidden_effect = {
-			country_event = soviet_leader_change.9
-		}
+			news_event = SOV_KAG.11
+			custom_effect_tooltip = SOV_XXIIIth_CPSU_Congress_effects_tt
+			hidden_effect = {
+				country_event = soviet_leader_change.9
+			}
 		}
 	}
 	#################
@@ -1520,8 +1468,8 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		available = {
-			has_completed_focus = SOV_Analyse_the_results_of_stalin_five_years_plan
+		prerequisite = {
+			focus = SOV_Analyse_the_results_of_stalin_five_years_plan
 		}
 		cancel_if_invalid = no
 		# relative_position_id =
@@ -1600,7 +1548,12 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			SOV_sotu_add_better_consumer_goods_management = yes
-			set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 		}
 	}
 	focus = {
@@ -1620,7 +1573,12 @@ focus_tree = {
 		completion_reward = {
 			SOV_sotu_sub_better_consumer_goods_management = yes
 			SOV_sotu_add_better_consumer_goods_management_1 = yes
-			set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 		}
 	}
 	focus = {
@@ -1775,7 +1733,12 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			SOV_sotu_add_reformed_kolkhozes = yes
-			set_temp_variable = { money_change_temp = -40 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 		}
 	}
 	focus = {
@@ -1841,8 +1804,9 @@ focus_tree = {
 		}
 		cancel_if_invalid = no
 		available = {
-			NOT = {
-				has_country_flag = SOV_sotu_Experimental_mobile_concrete_plants
+			custom_trigger_tooltip = {
+				tooltip = SOV_KAG_concrete_trial_finished_tt
+				NOT = { has_country_flag = SOV_sotu_Experimental_mobile_concrete_plants }
 			}
 		}
 		relative_position_id = SOV_Deploy_Reinforced_Concrete_Into_Regional_Capitals
@@ -1867,8 +1831,9 @@ focus_tree = {
 		}
 		cancel_if_invalid = no
 		available = {
-			NOT = {
-				has_country_flag = SOV_sotu_standardised_concrete_standards
+			custom_trigger_tooltip = {
+				tooltip = SOV_KAG_concrete_standards_finished_tt
+				NOT = { has_country_flag = SOV_sotu_standardised_concrete_standards }
 			}
 		}
 		relative_position_id = SOV_Accept_Regional_Concrete_Panel_Standards
@@ -2212,24 +2177,19 @@ focus_tree = {
 		}
 		cancel_if_invalid = no
 		relative_position_id = SOV_Enlarge_Collective_Farms
-		cost = 8
+		cost = 5
 		x = 3
 		y = 1
 		completion_reward = {
 			if = {
-				limit = {
-					check_variable = { num_of_civilian_factories > num_fact_after_goal_1 }
-					check_variable = { num_of_civilian_factories < num_fact_after_goal_2 }
-				}
-				set_country_flag = SOV_KAG_Successful_Sixth_Five_Years_Plan_completed
-				country_event = SOV_KAG.12 #Event about the Sixth Five Year plan completion 
+				limit = { NOT = { check_variable = { num_of_civilian_factories < num_fact_after_goal_2 } } }
+				set_country_flag = SOV_KAG_Successful_Sixth_Five_Years_Plan_above_expectations
+				country_event = SOV_KAG.12
 			}
 			else_if = {
-				limit = {
-					check_variable = { num_of_civilian_factories > num_fact_after_goal_2 }
-				}
-				set_country_flag = SOV_KAG_Successful_Sixth_Five_Years_Plan_above_expectations
-				country_event = SOV_KAG.12 #Event about the Sixth Five Year plan completion 
+				limit = { NOT = { check_variable = { num_of_civilian_factories < num_fact_after_goal_1 } } }
+				set_country_flag = SOV_KAG_Successful_Sixth_Five_Years_Plan_completed
+				country_event = SOV_KAG.12
 			}
 			else = {
 				country_event = SOV_KAG.13 #Event about the Sixth Five Year plan failing
@@ -2264,7 +2224,7 @@ focus_tree = {
 				num_food_after_goal_1 = FoodProdTotal
 			}
 			set_variable = {
-				num_food_after_goal_2 = USA.FoodProdTotal
+				num_food_after_goal_2 = FoodProdTotal
 			}
 			multiply_variable = {
 				var = num_food_after_goal_1
@@ -2272,7 +2232,7 @@ focus_tree = {
 			}
 			multiply_variable = {
 				var = num_food_after_goal_2
-				value = 1.2
+				value = 2.2
 			}
 			round_variable = num_food_after_goal_1
 			round_variable = num_food_after_goal_2
@@ -2295,7 +2255,15 @@ focus_tree = {
 		cost = 8
 		x = -5
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
+			custom_effect_tooltip = SOV_KAG_self_management_fork_tt
 			SOV_sotu_add_self_management_doctrine = yes
 			add_to_variable = {
 				leninism_influence = 0.10
@@ -2444,7 +2412,8 @@ focus_tree = {
 				tooltip = Soviet_Agriculture_farmBonus_tt
 				Soviet_Agriculture_farmBonus =   -0.1
 			}
-			set_temp_variable = { money_change_temp = 30 } cwic_change_money = yes
+			set_temp_variable = { inflation_rate_change_temp = 0.5 }
+			cwic_modify_inflation_rate_effect = yes
 			add_to_variable = {
 				leninism_influence = 0.05
 				tooltip = leninism_influence_tt
@@ -2474,7 +2443,12 @@ focus_tree = {
 				tooltip = Soviet_Agriculture_farmBonus_tt
 				Soviet_Agriculture_farmBonus =   0.05
 			}
-			set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 			add_to_variable = {
 				selfmanagement = 0.02
 				tooltip = selfmanagement_tt
@@ -2501,7 +2475,10 @@ focus_tree = {
 		completion_reward = {
 			SOV_sotu_sub_self_management_doctrine_2 = yes
 			SOV_sotu_add_self_management_doctrine_3 = yes
-			set_temp_variable = { money_change_temp = 20 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { corporate_tax_level_value > 1 } }
+				decrease_corporate_tax_rate = yes
+			}
 			add_to_variable = {
 				custom_expenses = -2
 			}
@@ -2530,7 +2507,10 @@ focus_tree = {
 				tooltip = Soviet_Agriculture_farmBonus_tt
 				Soviet_Agriculture_farmBonus =   0.03
 			}
-			set_temp_variable = { money_change_temp = 20 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { lower_tax_level_value > 1 } }
+				decrease_lower_tax_rate = yes
+			}
 			add_to_variable = {
 				custom_expenses = 4
 			}
@@ -2563,7 +2543,12 @@ focus_tree = {
 				tooltip = Soviet_Agriculture_farmBonus_tt
 				Soviet_Agriculture_farmBonus =   0.02
 			}
-			set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 			add_to_variable = {
 				custom_expenses = -1
 			}
@@ -2593,7 +2578,12 @@ focus_tree = {
 		completion_reward = {
 			SOV_sotu_sub_self_management_doctrine_3 = yes
 			SOV_sotu_add_self_management_doctrine_4 = yes
-			set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 			add_to_variable = {
 				custom_expenses = -1
 			}
@@ -2620,7 +2610,12 @@ focus_tree = {
 		completion_reward = {
 			SOV_sotu_sub_self_management_doctrine_4 = yes
 			SOV_sotu_add_self_management_doctrine_5 = yes
-			set_temp_variable = { money_change_temp = -15 } cwic_change_money = yes
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 			244 = {
 				add_building_construction = {
 					type = arms_factory
@@ -2746,19 +2741,33 @@ focus_tree = {
 		cost = 8
 		x = 0
 		y = 1
+		bypass = {
+			NOT = {
+				OR = {
+					196 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					137 = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+			}
+		}
 		completion_reward = {
 			196 = {
-				add_building_construction = {
-					type = water_infrastructure
-					level = 1
-					instant_build = yes
+				if = {
+					limit = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						NOT = { has_state_flag = freshwatersea }
+					}
+					terraforming_or_something_idk = yes
 				}
 			}
 			137 = {
-				add_building_construction = {
-					type = water_infrastructure
-					level = 1
-					instant_build = yes
+				if = {
+					limit = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						NOT = { has_state_flag = freshwatersea }
+					}
+					terraforming_or_something_idk = yes
 				}
 			}
 		}
@@ -2895,8 +2904,21 @@ focus_tree = {
 		cost = 8
 		x = 5
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -250 } cwic_change_money = yes
+			custom_effect_tooltip = SOV_KAG_kitov_fork_tt
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 			SOV_sotu_add_investment_in_cybernetics = yes
 			add_to_variable = {
 				leninism_influence = -0.05
@@ -3187,19 +3209,14 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			if = {
-				limit = {
-					check_variable = { FoodProdTotal > num_food_after_goal_1 }
-					check_variable = { FoodProdTotal < num_food_after_goal_2 }
-				}
-				set_country_flag = SOV_KAG_Successful_Seventh_Five_Years_Plan_completed
-				country_event = SOV_KAG.14 #Event about the Seventh Five Year plan completion 
+				limit = { NOT = { check_variable = { FoodProdTotal < num_food_after_goal_2 } } }
+				set_country_flag = SOV_KAG_Successful_Seventh_Five_Years_Plan_above_expectations
+				country_event = SOV_KAG.14
 			}
 			else_if = {
-				limit = {
-					check_variable = { FoodProdTotal > num_food_after_goal_2 }
-				}
-				set_country_flag = SOV_KAG_Successful_Seventh_Five_Years_Plan_above_expectations
-				country_event = SOV_KAG.14 #Event about the Seventh Five Year plan completion 
+				limit = { NOT = { check_variable = { FoodProdTotal < num_food_after_goal_1 } } }
+				set_country_flag = SOV_KAG_Successful_Seventh_Five_Years_Plan_completed
+				country_event = SOV_KAG.14
 			}
 			else = {
 				country_event = SOV_KAG.15 #Event about the Seventh Five Year plan failing
@@ -3820,8 +3837,16 @@ focus_tree = {
 		x = 0
 		y = 1
 		completion_reward = {
-			SOV_clear_military_spirit = yes
-			add_ideas = SOV_experienced_army_3
+			if = {
+				limit = { check_variable = { air_level_value < 20 } }
+				increase_air_policy = yes
+			}
+			add_tech_bonus = {
+				name = air_equipment_bonus
+				bonus = 0.15
+				uses = 1
+				category = fighter_multirole
+			}
 		}
 	}
 	focus = { #Fort South
