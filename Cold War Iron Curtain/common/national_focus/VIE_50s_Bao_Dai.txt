@@ -12,7 +12,6 @@ focus_tree = {
 	shared_focus = VIE_Second_Elysee_Accords
 	shared_focus = VIE_Northern_Question
 	shared_focus = VIE_Amalgamatize_VeBinh_Paramilitaries
-	shared_focus = VIE_PM_Ha_Thuc_Ky	# Ha-Thuc-Ky's Dai-Viet premiership, common/national_focus/VIE_50s_DaiViet.txt
 
 	focus = {
 		id = VIE_Rebuild_BaoDai_Image
@@ -729,7 +728,13 @@ focus_tree = {
 		y = 1
 		available = {
 			date > 1952.05.30
-			NOT = { has_global_flag = FRE_CEFEO_Nguyen_Van_Tam_In_Hanoi }	# set by the FRE CEFEO tree, common/scripted_effects/FRE_CEFEO_tree_effects.txt
+			OR = {
+				has_character = VIE_PM_Nguyen_Van_Tam
+				AND = {
+					country_exists = FRE
+					FRE = { has_character = VIE_PM_Nguyen_Van_Tam }
+				}
+			}
 			custom_trigger_tooltip = {
 				tooltip = VIE_PM_Open_tt
 				has_country_flag = {
@@ -739,6 +744,7 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
+			fre_cefeo_recall_tam_to_saigon = yes
 			hidden_effect = {
 				unlock_national_focus = VIE_PM_Tam
 
@@ -1271,11 +1277,6 @@ focus_tree = {
 			mark_focus_tree_layout_dirty = yes
 		}
 	}
-	# The throne route to Ha-Thuc-Ky's Dai-Viet premiership: the empty seat. After Diem leaves (VIE_PMs.9)
-	# the caretaker holds the seat and every other Assign focus is already spent. The appointment itself is
-	# DaiVietPM.2 (events/VIE_DaiViet_Events.txt), shared with the coup route.
-	# The description states no historical fact: it rests on the game's own mechanic, the Chief of State
-	# naming a premier, as every Assign focus in this tree does.
 	focus = {
 		id = VIE_Assign_Ha_Thuc_Ky_PM
 		icon = GFX_VIE_Diem_Legalize_the_Nationalists
@@ -5806,6 +5807,116 @@ focus_tree = {
 		completion_reward = {
 			country_event = BaoDai.9
 			news_event = { id = Diem.11 days = 2 random_hours = 12 }
+		}
+	}
+	focus = {
+		id = VIE_PM_Ha_Thuc_Ky
+		icon = GFX_VIE_Contact_DaiViet_War_Bases
+		cost = 1.4
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIE_PM_Ha_Thuc_Ky_availability_tt
+				has_country_leader = {
+					character = VIE_Ha_Thuc_Ky
+					ruling_only = yes
+				}
+			}
+		}
+		available = {
+			always = no
+		}
+		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
+		}
+	}
+	focus = {
+		id = VIE_DV_Reward_the_Officers
+		icon = GFX_VIE_Diem_Promote_Loyalist_Officers
+		cost = 2
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		relative_position_id = VIE_PM_Ha_Thuc_Ky
+		prerequisite = {
+			focus = VIE_PM_Ha_Thuc_Ky
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 2
+				has_country_flag = VIE_DV_Route_Coup
+			}
+		}
+		completion_reward = {
+			add_war_support = 0.03
+			army_experience = 10
+			set_temp_variable = { favoritism_change = 5 }
+			VIE_Change_Alt_Favoritism = yes
+		}
+	}
+	focus = {
+		id = VIE_DV_Party_in_the_Ministries
+		icon = GFX_VIE_Reward_Loyal_Political_Parties
+		cost = 2
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		relative_position_id = VIE_PM_Ha_Thuc_Ky
+		prerequisite = {
+			focus = VIE_PM_Ha_Thuc_Ky
+		}
+		ai_will_do = {
+			base = 1
+		}
+		completion_reward = {
+			add_political_power = 35
+			add_stability = -0.02
+		}
+	}
+	focus = {
+		id = VIE_DV_The_Chief_of_States_Premier
+		icon = GFX_VIE_Solidify_BaoDai_Authority
+		cost = 2
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		relative_position_id = VIE_PM_Ha_Thuc_Ky
+		prerequisite = {
+			focus = VIE_PM_Ha_Thuc_Ky
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 2
+				has_country_flag = VIE_DV_Route_Coup
+			}
+		}
+		completion_reward = {
+			add_stability = 0.03
+			set_temp_variable = { favoritism_change = 10 }
+			VIE_Change_Main_Favoritism = yes
+		}
+	}
+	focus = {
+		id = VIE_DV_Diems_People
+		icon = GFX_VIE_Contain_Diem_Socialist_Ambitions
+		cost = 2
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		relative_position_id = VIE_PM_Ha_Thuc_Ky
+		prerequisite = {
+			focus = VIE_PM_Ha_Thuc_Ky
+		}
+		ai_will_do = {
+			base = 1
+		}
+		completion_reward = {
+			add_stability = 0.02
+			add_political_power = 25
 		}
 	}
 }
