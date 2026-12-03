@@ -1,0 +1,310 @@
+add_namespace = WGR_Diplomacy
+
+country_event = {
+	id = WGR_Diplomacy.2
+	title = WGR_Diplomacy.2.t
+	desc = WGR_Diplomacy.2.d
+	picture = GFX_WGR_Bundeshaus_Bonn
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = WGR_Diplomacy.2.a
+		trigger = {
+			tag = FRA
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+			NOT = { has_country_flag = WGR_Elysee_Ratified }
+		}
+		set_country_flag = WGR_Elysee_Ratified
+		WGR = { set_country_flag = WGR_Elysee_Ratified }
+		add_opinion_modifier = { target = WGR modifier = small_increase }
+		WGR = { add_opinion_modifier = { target = PREV modifier = small_increase } }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.2.b
+		trigger = {
+			tag = FRA
+		}
+		WGR = { set_country_flag = WGR_Elysee_Declined }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 is_historical_focus_on = yes NOT = { has_war_with = WGR } }
+		}
+	}
+}
+
+country_event = {
+	id = WGR_Diplomacy.3
+	title = WGR_Diplomacy.3.t
+	desc = WGR_Diplomacy.3.d
+	picture = GFX_WGR_Bundeshaus_Bonn
+	is_triggered_only = yes
+
+	option = {
+		name = WGR_Diplomacy.3.moscow_accept
+		trigger = {
+			tag = SOV
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+			has_country_flag = WGR_Moscow_Pending
+		}
+		clr_country_flag = WGR_Moscow_Pending
+		set_country_flag = WGR_Moscow_Accepted
+		WGR = { set_country_flag = WGR_Moscow_Accepted }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.3.moscow_reject
+		trigger = {
+			tag = SOV
+			has_country_flag = WGR_Moscow_Pending
+		}
+		clr_country_flag = WGR_Moscow_Pending
+		WGR = { set_country_flag = WGR_Moscow_Declined }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0.2 is_historical_focus_on = yes NOT = { has_war_with = WGR } }
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.3.warsaw_accept
+		trigger = {
+			tag = POL
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+			has_country_flag = WGR_Warsaw_Pending
+		}
+		clr_country_flag = WGR_Warsaw_Pending
+		set_country_flag = WGR_Warsaw_Accepted
+		WGR = { set_country_flag = WGR_Warsaw_Accepted }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.3.warsaw_reject
+		trigger = {
+			tag = POL
+			has_country_flag = WGR_Warsaw_Pending
+		}
+		clr_country_flag = WGR_Warsaw_Pending
+		WGR = { set_country_flag = WGR_Warsaw_Declined }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0.2 is_historical_focus_on = yes NOT = { has_war_with = WGR } }
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.3.erfurt_accept
+		trigger = {
+			tag = DDR
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+			has_country_flag = WGR_Erfurt_Pending
+		}
+		clr_country_flag = WGR_Erfurt_Pending
+		set_country_flag = WGR_Erfurt_Accepted
+		WGR = { set_country_flag = WGR_Erfurt_Accepted }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.3.erfurt_reject
+		trigger = {
+			tag = DDR
+			has_country_flag = WGR_Erfurt_Pending
+		}
+		clr_country_flag = WGR_Erfurt_Pending
+		WGR = { set_country_flag = WGR_Erfurt_Declined }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0.2 is_historical_focus_on = yes NOT = { has_war_with = WGR } }
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.3.transit_accept
+		trigger = {
+			tag = DDR
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+			has_country_flag = WGR_Transit_Pending
+			owns_state = 744
+			WGR = { owns_state = 742 has_country_flag = WGR_Moscow_Accepted has_country_flag = WGR_Erfurt_Accepted }
+		}
+		clr_country_flag = WGR_Transit_Pending
+		set_country_flag = WGR_Transit_Agreed
+		WGR = { set_country_flag = WGR_Transit_Agreed }
+		if = {
+			limit = { has_country_flag = WGR_DDR_Coal_Suspended }
+			clr_country_flag = WGR_DDR_Coal_Suspended
+			add_opinion_modifier = { target = WGR modifier = small_increase }
+			WGR = { add_opinion_modifier = { target = PREV modifier = small_increase } }
+		}
+		give_military_access = WGR
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.3.transit_reject
+		trigger = {
+			tag = DDR
+			has_country_flag = WGR_Transit_Pending
+		}
+		clr_country_flag = WGR_Transit_Pending
+		WGR = { set_country_flag = WGR_Transit_Declined }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0.2 is_historical_focus_on = yes NOT = { has_war_with = WGR } }
+		}
+	}
+}
+
+country_event = {
+	id = WGR_Diplomacy.4
+	title = WGR_Diplomacy.4.t
+	desc = WGR_Diplomacy.4.d
+	picture = GFX_WGR_Bundeshaus_Bonn
+	is_triggered_only = yes
+
+	option = {
+		name = WGR_Diplomacy.4.f104_accept
+		trigger = {
+			tag = USA
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+			WGR = { has_country_flag = WGR_F104_Pending }
+			has_equipment = { jet_multirole_equipment_4 > 49 }
+		}
+		send_equipment = { target = WGR type = jet_multirole_equipment_4 amount = 50 }
+		WGR = {
+			clr_country_flag = WGR_F104_Pending
+			set_country_flag = WGR_F104_Acquired
+			if = {
+				limit = { check_variable = { air_level_value < 20 } }
+				increase_air_policy = yes
+			}
+		}
+		ai_chance = {
+			base = 75
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.4.f104_reject
+		trigger = {
+			tag = USA
+			WGR = { has_country_flag = WGR_F104_Pending }
+		}
+		WGR = {
+			clr_country_flag = WGR_F104_Pending
+			add_tech_bonus = {
+				name = WGR_Aircraft_Research_Fallback
+				bonus = 0.5
+				uses = 1
+				category = fighter_multirole
+			}
+		}
+		ai_chance = {
+			base = 25
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.4.f4_accept
+		trigger = {
+			tag = USA
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+			WGR = { has_country_flag = WGR_F4_Pending }
+			has_equipment = { jet_multirole_equipment_6 > 49 }
+		}
+		send_equipment = { target = WGR type = jet_multirole_equipment_6 amount = 50 }
+		WGR = {
+			clr_country_flag = WGR_F4_Pending
+			set_country_flag = WGR_F4_Acquired
+			if = {
+				limit = { check_variable = { air_level_value < 20 } }
+				increase_air_policy = yes
+			}
+		}
+		ai_chance = {
+			base = 75
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.4.f4_reject
+		trigger = {
+			tag = USA
+			WGR = { has_country_flag = WGR_F4_Pending }
+		}
+		WGR = {
+			clr_country_flag = WGR_F4_Pending
+			add_tech_bonus = {
+				name = WGR_Aircraft_Research_Fallback
+				bonus = 0.5
+				uses = 1
+				category = fighter_multirole
+			}
+		}
+		ai_chance = {
+			base = 25
+		}
+	}
+}
+
+country_event = {
+	id = WGR_Diplomacy.5
+	title = WGR_Diplomacy.5.t
+	desc = WGR_Diplomacy.5.d
+	picture = GFX_WGR_Bundeshaus_Bonn
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = WGR_Diplomacy.5.a
+		trigger = {
+			tag = POL
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+		}
+		WGR = { set_country_flag = WGR_Nuclear_Free_Zone_Offer_Resolved }
+		add_opinion_modifier = { target = WGR modifier = small_increase }
+		WGR = { add_opinion_modifier = { target = PREV modifier = small_increase } }
+		ai_chance = {
+			base = 50
+		}
+	}
+
+	option = {
+		name = WGR_Diplomacy.5.b
+		trigger = {
+			tag = POL
+		}
+		WGR = { set_country_flag = WGR_Nuclear_Free_Zone_Offer_Resolved }
+		ai_chance = {
+			base = 50
+		}
+	}
+}
