@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (95)
+## Freely licensed (96)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -88,6 +88,7 @@ the licence name to travel with the picture.
 | `cwic_news_m08_atari_slump_1983.png` | Atari's 2600 video game system, four-switch wood-grain model (1980-1982) | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Atari-2600-Wood-4Sw-Set.jpg |
 | `cwic_news_m09_atari_sold_1984.png` | Atari's 800XL home computer (1983) | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Atari-800XL.jpg |
 | `cwic_news_m88_playstation_1994.png` | Sony's first Japanese PlayStation, SCPH-1000 | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:PlayStation-SCPH-1000-with-Controller.jpg |
+| `cwic_news_m204_cd_projekt_1994.png` | Marcin Iwinski, co-founder of CD Projekt, speaking at the Game Developers Conference, 2012 | Official GDC (Flickr) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Marcin_Iwi%C5%84ski_-_Game_Developers_Conference_2012_-_01.jpg |
 | `cwic_news_m201_metal_gear_1987.png` | Panasonic's FS-A1, an MSX2 home computer, photographed in 2018 | Solomon203 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Panasonic_FS-A1_20180519a.jpg |
 | `cwic_news_m202_metal_gear_2_1990.png` | Panasonic's FS-A1WSX, an MSX2+ home computer, photographed in 2014 | Florian Schaeffer (written with an a-umlaut on the file page) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Fs-a1wsx_msx2+.jpg |
 | `cwic_news_m203_metal_gear_solid_1998.png` | Hideo Kojima, the game's producer and director, at the Games Convention in Leipzig, 2007 | wlodi (Flickr; the file page writes the name with a Polish l-stroke) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Kojima.jpg |
@@ -115,8 +116,7 @@ the licence name to travel with the picture.
 
 These are low-resolution copies of commercial artwork that the English Wikipedia keeps under a
 fair-use rationale. They are copyrighted by the publishers named and are used here only to show
-which work a report is about. **Whoever releases the mod should decide whether to keep them**; a
-freely licensed photograph run through the same script replaces any of them.
+which work a report is about. **Approved for the mod on 2 December 2026.**
 
 | Picture file | Shows | Copyright holder as recorded | Source |
 | --- | --- | --- | --- |

@@ -8,13 +8,13 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 147. Source entries: 666. Prose notes: 1. Marked as invention: 0.
+Events with a sources comment: 148. Source entries: 673. Prose notes: 1. Marked as invention: 0.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 147.
+Events with a sources comment: 148.
 
 - Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
   - cited by: cwic_museum.58
@@ -190,6 +190,12 @@ Events with a sources comment: 147.
   - cited by: cwic_museum.51
 - CBR Staff Writer, "Apple Takes High Risk NeXTSTEP to Securing Its Future", Computer Business Review (Tech Monitor archive), 2 January 1997. https://techmonitor.ai/?p=217287 . Cross-check only: Apple 'gets Jobs as a part-time consultant'; price 'about $400m', with NeXT's '$50m of debt' paid off by Apple
   - cited by: cwic_museum.56
+- CD Projekt, advertisement, Secret Service, July 1994; archive.org item secretservicemagazine-1994-07, OCR text read. https://archive.org/details/secretservicemagazine-1994-07. CONTEMPORARY, PRIMARY (the firm's own advertisement)
+  - cited by: cwic_museum.204
+- CD Projekt, advertisement, Secret Service (monthly, Warsaw), June 1994; archive.org item secretservicemagazine-1994-06, OCR text read. https://archive.org/details/secretservicemagazine-1994-06. CONTEMPORARY, PRIMARY (the firm's own advertisement)
+  - cited by: cwic_museum.204
+- CD PROJEKT S.A., "History" (English) and "Historia" (Polish), corporate website, section on the 1990s and 1994. https://www.cdprojekt.com/en/capital-group/history/ and https://www.cdprojekt.com/pl/grupa-kapitalowa/historia/. PRIMARY (company's own page, retrospective)
+  - cited by: cwic_museum.204
 - Centre for Computing History, "Sony launches PlayStation in Europe" (museum reference page, secondary). https://www.computinghistory.org.uk/det/57273/Sony-launches-PlayStation-in-Europe/
   - cited by: cwic_museum.33
 - Centre national du cinema et de l'image animee (CNC), "Eric Chahi: J'avais envie de creer un rythme cinematographique pour Another World", 18 March 2021. https://www.cnc.fr/jeu-video/actualites/eric-chahi---javais-envie-de-creer-un-rythme-cinematographique-pour-another-world_932601
@@ -716,6 +722,8 @@ Events with a sources comment: 147.
   - cited by: cwic_museum.31
 - masaka@impress.co.jp, "NTT Dokomo, keitai denwa tantai de riyo dekiru nettowaku sabisu 'i-modo' happyo" (NTT DoCoMo announces i-mode, a network service usable from a mobile phone alone), INTERNET Watch (Impress), dated ('99/1/22), i.e. 22 January 1999. https://internet.watch.impress.co.jp/www/article/1999/0122/imode.htm . CONTEMPORARY
   - cited by: cwic_museum.68
+- Mateusz Kasperski, "Od handlu dyskietkami do sukcesu 'Wiedzmina'. Historia CD Projektu" (From trading floppy disks to the success of The Witcher: the story of CD Projekt), Forbes Polska, 28 August 2015. https://www.forbes.pl/przywodztwo/od-handlu-dyskietkami-do-sukcesu-wiedzmina-historia-cd-projektu/tvbtzsq. SECONDARY (business press, retrospective)
+  - cited by: cwic_museum.204
 - Matrox Electronic Systems Ltd., "Matrox Video Products Group Celebrates 25 Years of Success", press release, 16 April 2001, via Digital Broadcasting. https://www.digitalbroadcasting.com/doc/matrox-video-products-group-celebrates-25-yea-0001
   - cited by: cwic_museum.2
 - Matrox Graphics Inc., Millennium G200 product data sheet, document GE-4895-D rev. 1, dated 17 August 1998. https://vgamuseum.info/images/doc/matrox/millg200_us.pdf
@@ -868,6 +876,8 @@ Events with a sources comment: 147.
   - cited by: cwic_museum.76
 - Open Library edition record, ISBN 0415056071. https://openlibrary.org/isbn/0415056071.json
   - cited by: cwic_museum.21
+- Optimus S.A., "Sprawozdanie Zarzadu z dzialalnosci Grupy Kapitalowej OPTIMUS, okres 01.01.2010 - 31.12.2010" (management report of the Optimus group for 2010; Optimus S.A. is the listed company that took over the CD Projekt group in 2010 and later took its name), section "CD Projekt Sp. z o.o.", p. 2. https://www.cdprojekt.com/pl/wp-content/uploads-pl/2016/03/2010_RS_spraw_zarz.pdf. PRIMARY (company's own report, retrospective)
+  - cited by: cwic_museum.204
 - Ota Hiroyuki, "Miyazaki Hayao kantoku wa ikari kurutte shoseki wo hikichigitta ...", Bungei Shunju digital (bunshun.jp), 8 April 2024, page 2. https://bunshun.jp/articles/-/70102?page=2 . SECONDARY (press)
   - cited by: cwic_museum.94
 - Otakuma Keizai Shimbun, "Bishojo Senshi Sailor Moon no nempyo | Anokoro Zukan" (Sailor Moon timeline | picture book of those days), undated timeline, read 2026-12-02. https://otakuma.net/anokoro/sailor-moon . SECONDARY (news site; timeline data credited to jinseilog.jp)
@@ -962,6 +972,10 @@ Events with a sources comment: 147.
   - cited by: cwic_museum.303
 - Review "Kongetsu no chumoku sofuto: Metaru Gia" (this month's notable software), Technopolis (Tokuma Shoten), Vol. 61, August 1987 issue (its on-sale day not checked). https://archive.org/details/technopolis-volume-61-august-1987 (OCR text). CONTEMPORARY. Supports the format and price and Fox Hound: "MSX2 / ROM / 5800 en", "hatsubaimoto Konami (03-264-5678)", "Gemu mokuteki wa, buso yosai-koku no saishu heiki Metaru Gia o hakai suru koto. Pureiya wa tokushu sakusen butai 'FOX HOUND' (Fokkusu Haundo) no menba to nari" (the object is to destroy Metal Gear, the ultimate weapon of the armed fortress state; the player becomes a member of the special operations unit FOX HOUND); "teki kyara ni mitsukatte wa ikenai ten ga meatarashii" (what is new is that you must not be found by the enemy); "musenki o tsukatte nakama to kontakuto o tori, joho o eru koto mo dekiru" (you can also contact comrades by radio and get information)
   - cited by: cwic_museum.201
+- Review of The 7th Guest, Gambler, June 1994; archive.org item gambler_magazine-1994-06, OCR text read. https://archive.org/details/gambler_magazine-1994-06. CONTEMPORARY
+  - cited by: cwic_museum.204
+- Review of The 7th Guest, Gambler (monthly, Warsaw), no. 5 (6), May 1994; archive.org item gambler_magazine-1994-05, OCR text read. https://archive.org/details/gambler_magazine-1994-05. CONTEMPORARY
+  - cited by: cwic_museum.204
 - Ric Ford, "Special Report: The 840AV and 660AV: Giant steps", and Neil McManus, "MessagePad, AV Macs grab expo center stage", MacWEEK, issue of 2 August 1993 (text file dated 30 July 1993). https://discmaster.textfiles.com/view/21176/Eagles_Nest_Mac_Collection_Disc_7.TOAST/MacWEEK/MacWEEK930802/MacWEEK%20News%2008.02.93
   - cited by: cwic_museum.51
 - Richard Stallman, "Initial Announcement" of the GNU Project, 27 September 1983. https://www.gnu.org/gnu/initial-announcement.html

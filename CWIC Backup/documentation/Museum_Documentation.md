@@ -10,9 +10,11 @@ own branch on 2 December 2026 so that it can be merged on its own.
 
 ## Overview
 
-- **98 exhibits and 49 world reports**, in `events/CWIC_Museum_events.txt` (namespace
+- **99 exhibits and 49 world reports**, in `events/CWIC_Museum_events.txt` (namespace
   `cwic_museum`).
-- **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN and SOV.
+- **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN, SOV and POL. A host is added to the
+  `on_monthly` hook's list in `common/on_actions/CWIC_Museum_on_actions.txt`; Poland was added
+  on 2 December 2026 for CD Projekt (204).
 - **Sections of the events file:**
 
   | Ids | Section |
@@ -29,7 +31,7 @@ own branch on 2 December 2026 so that it can be merged on its own.
   | 80-88 | Japan: Clock Tower, Famicom Disk System, Mega Drive, Super Famicom, Saturn, Gundam Wing, Nintendo 64, Dreamcast, PlayStation |
   | 89-92 | Tetris and Elorg (SOV), the first Love Parade (WGR), Alone in the Dark (FRA) |
   | 93-99, 74-79, 68-69 | Japan: the MSX, Nausicaa, the PC Engine, Street Fighter II, Sailor Moon, Akira, the MiniDisc, PlayStation 2, Spirited Away, Hayabusa, Pokemon Red and Green, the Tamagotchi, the Prius, i-mode and AIBO |
-  | 200-203 | More exhibits, from 200 (Japan): Ape Escape, Metal Gear, Metal Gear 2 and Metal Gear Solid |
+  | 200-204 | More exhibits, from 200: Ape Escape, Metal Gear, Metal Gear 2 and Metal Gear Solid (JAP); the founding of CD Projekt (POL) |
 
 - **No game rule.** The museum is always on. Its whole cost is one monthly check, which leaves
   at once for any country that is not a host.
@@ -251,14 +253,14 @@ The details are in the acceptance record.
 
 ## Known gaps and decisions for the releaser
 
-- **Pictures that are not free.** 18 pictures are covers, posters and screenshots under
-  copyright (Museum_Picture_Credits.md), and 3 are drawn placeholders. Someone has to decide
-  before release.
-- **Recordings.** The redistribution status of the event recordings is not documented. The
-  cues added on 2 December 2026 are excerpts of commercial game music under copyright: the
-  Tetris theme (89, 90, 190); music from Metal Gear (201); "Theme of Solid Snake" from
-  Metal Gear 2 (202); and Metal Gear Solid's closing song, "The Best Is Yet to Come" (203,
-  303).
+- **Pictures that are not free (decided 2 December 2026).** 18 pictures are covers, posters
+  and screenshots under copyright (Museum_Picture_Credits.md). They are approved for the mod.
+  3 more are drawn by the mod itself.
+- **Recordings (decided 2 December 2026).** The event recordings are short clips, and the team
+  treats them as fair use. Among them are excerpts of commercial game music, added on
+  2 December 2026: the Tetris theme (89, 90, 190); music from Metal Gear (201); "Theme of Solid
+  Snake" from Metal Gear 2 (202); and Metal Gear Solid's closing song, "The Best Is Yet to
+  Come" (203, 303).
 - **Weak sources.** These rest on a weaker source:
   - the Atari dump (8): later accounts of the 1983 reports;
   - the Mega Drive's price (82): a 2015 trade article;
@@ -268,7 +270,9 @@ The details are in the acceptance record.
   GeForce 256, the 1 GHz Athlon, Another World, the Matrox G200, the two Day of Defeat
   exhibits, Planescape, Myst and Alone in the Dark. Metal Gear (201) arrives on 13 July 1987,
   the day in Konami's own record of 2012; Konami's page in the magazines of 8 July 1987 had
-  announced 10 July, so its text says only "this month".
+  announced 10 July, so its text says only "this month". CD Projekt (204) arrives on 31 May
+  1994: the firm's own report of 2010 gives May 1994 and no day, and Gambler's May issue already
+  names it, so its text says "this spring".
 - **Headlines across the mod.** About 2,700 of the mod's 3,500 news headlines run over the
   masthead boxes. The museum's do not. Fixing the rest means changing the shared
   `interface/eventwindow.gui`.
