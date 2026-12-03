@@ -10,7 +10,7 @@ own branch on 2 December 2026 so that it can be merged on its own.
 
 ## Overview
 
-- **76 exhibits and 36 world reports**, in `events/CWIC_Museum_events.txt` (namespace
+- **86 exhibits and 42 world reports**, in `events/CWIC_Museum_events.txt` (namespace
   `cwic_museum`).
 - **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN and SOV.
 - **Sections of the events file:**
@@ -27,6 +27,7 @@ own branch on 2 December 2026 so that it can be merged on its own.
   | 70-73 | Canadian graphics: Matrox and ATI |
   | 80-88 | Japan: Clock Tower, Famicom Disk System, Mega Drive, Super Famicom, Saturn, Gundam Wing, Nintendo 64, Dreamcast, PlayStation |
   | 89-92 | Tetris and Elorg (SOV), the first Love Parade (WGR), Alone in the Dark (FRA) |
+  | 93-99, 74-76 | Japan: the MSX, Nausicaa, the PC Engine, Street Fighter II, Sailor Moon, Akira, the MiniDisc, PlayStation 2, Spirited Away and Hayabusa |
 
 - **No game rule.** The museum is always on. Its whole cost is one monthly check, which leaves
   at once for any country that is not a host.
@@ -234,8 +235,13 @@ The details are in the acceptance record.
 
 ## Merging
 
-- **Into `development-branch`:** no conflicts, and nothing there is reverted (simulated on
-  2 December 2026; see the acceptance record).
+- **History.** This branch was merged into `development-branch` on 2 December 2026
+  (`188fec7a4e`), and the merge was reverted the same evening at a team member's request
+  (`f929cb006b`). The museum is therefore not on `development-branch`.
+- **Bringing it back:** revert the revert commit `f929cb006b` first, then merge this branch.
+  A plain merge brings only the commits made since; git counts the earlier ones as merged.
+- **Never merge `development-branch` into this branch** while the revert stands: the revert
+  would come with it and delete the museum here too.
 - **`mkultra-dev` afterwards:** one conflict, in `CWIC Backup/documentation/Bibliography.md`,
   which both branches build from their own events. Take either side, run
   `python -I -B _tools/intelligence/sources_index.py`, and commit the result.

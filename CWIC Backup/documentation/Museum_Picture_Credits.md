@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (73)
+## Freely licensed (83)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -88,6 +88,16 @@ the licence name to travel with the picture.
 | `cwic_news_m08_atari_slump_1983.png` | Atari's 2600 video game system, four-switch wood-grain model (1980-1982) | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:Atari-2600-Wood-4Sw-Set.jpg |
 | `cwic_news_m09_atari_sold_1984.png` | Atari's 800XL home computer (1983) | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Atari-800XL.jpg |
 | `cwic_news_m88_playstation_1994.png` | Sony's first Japanese PlayStation, SCPH-1000 | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:PlayStation-SCPH-1000-with-Controller.jpg |
+| `cwic_news_m99_minidisc_1992.png` | Sony's MZ-1 MiniDisc recorder-player, photographed in 2004 (the card leaves out the later 74-minute blank beside it) | Nixdorf | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Sony_MZ-1_and_a_disc_20040221.jpg |
+| `cwic_news_m74_playstation_2_2000.png` | Sony's PlayStation 2, the original model, standing upright | Evan-Amos | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:PS2-Fat-Console-Vert.jpg |
+| `cwic_news_m75_spirited_away_2001.png` | Hayao Miyazaki (centre) with Studio Ghibli guests at the Gaslamp Theater, San Diego, 2009 | William Tung (Flickr W10002) | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Studio_Ghibli_at_the_Gaslamp_Theater,_San_Diego_2009.jpg |
+| `cwic_news_m76_hayabusa_2003.png` | A full-size model of the Hayabusa probe at the National Museum of Nature and Science, Tokyo, 2013 | Daderot | CC0 | https://commons.wikimedia.org/wiki/File:Hayabusa_restoration_model_-_National_Museum_of_Nature_and_Science,_Tokyo_-_DSC07388.JPG |
+| `cwic_news_m93_msx_1983.png` | Mitsubishi Electric's ML-8000 MSX computer | Wiki Yaro (Commons user うぃき野郎) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:MITSUBISHI_MSX_ML-8000.jpg |
+| `cwic_news_m94_nausicaa_1984.png` | Hayao Miyazaki at San Diego Comic-Con, 2009 (25 years after the film) | Natasha Baucas (Flickr sdnatasha) | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:HayaoMiyazakiCCJuly09.jpg |
+| `cwic_news_m95_pc_engine_1987.png` | NEC's PC Engine | Evan-Amos | Public domain | https://commons.wikimedia.org/wiki/File:NEC-PC-Engine-Console-FL.jpg |
+| `cwic_news_m96_street_fighter_ii_1991.png` | A Capcom CP System arcade board, the hardware Street Fighter II was sold on | Robivy64 (English Wikipedia) | Public domain | https://commons.wikimedia.org/wiki/File:CPS1_CPU.JPG |
+| `cwic_news_m97_sailor_moon_1992.png` | Naoko Takeuchi, author of the Sailor Moon manga, at San Diego Comic-Con, 1998 | Christopher Fritz | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Naoko_Takeuchi_San_Diego_Comic-Con_1998-08-14.jpg |
+| `cwic_news_m98_akira_1988.png` | Katsuhiro Otomo on a replica of Kaneda's motorcycle at the Angouleme comics festival, 2016 | Selbymay (Commons user; the file's metadata names Stephane Mahot) | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:FIBD2016Otomo01.jpg |
 
 ## Not free (18): covers, posters and screenshots
 
