@@ -503,7 +503,7 @@ OOB_TANK_PATTERN = re.compile(
 )
 STARTING_VARIANT_EFFECT = "cwic_create_starting_tank_variants = yes"
 # Manufacturer bloc tags sell tanks but never load an OOB of their own.
-MANUFACTURER_BLOC_TAGS = {"CAP", "CUM"}
+MANUFACTURER_BLOC_TAGS: set[str] = set()  # CAP/CUM/IND/MAO were removed; real countries supply their own designs
 # `producer` on a stockpile/production request and `creator` on a forced
 # variant both name the tag whose designer built the tank.
 FOREIGN_CREATOR_PATTERN = re.compile(r'\b(?:producer|creator)\s*=\s*"?([A-Z]{3})"?')
@@ -3490,14 +3490,14 @@ def validate_tank_rework() -> None:
     )
     validate_armour_bonus_targets()
     focus_contracts = {
-        "BRA_american_tanks": ("nsb_main_battle_tanks2", "medium_tank_chassis_3", "Tank, Combat, Full Tracked: 90-mm Gun, M47"),
+        "BRA_american_tanks": ("nsb_main_battle_tanks2", "medium_tank_chassis_3", "M47 Patton"),
         "BRA_soviet_tanks": ("nsb_main_battle_tanks2", "medium_tank_chassis_3", "T-55"),
         "GRE_heavy_weapons_tanks_arty": ("nsb_main_battle_tanks1", "medium_tank_chassis_2", "M46 Patton"),
         "FIN_Acquire_Soviet_T55s": ("nsb_main_battle_tanks2", "medium_tank_chassis_3", "T-55"),
     }
     focus_stockpiles = {
         "BRA_american_tanks": (
-            ("medium_tank_chassis_3", "Tank, Combat, Full Tracked: 90-mm Gun, M47"),
+            ("medium_tank_chassis_3", "M47 Patton"),
             ("light_tank_chassis_1", "M5 Stuart"),
             ("heavy_tank_chassis_2", "T26E4 Super Pershing"),
         ),
@@ -3831,8 +3831,9 @@ def validate_carrier_bookmarks(national_override: str | None = None,
     # 572 -> 587 on 2026-09-17: the owner widened the source inventory to admit the
     # marine carrier family and to clamp legacy levels 1-2 onto tier 0 instead of
     # discarding them. The count stays pinned so a silent coverage change still fails.
-    if len(presets) != 587 or len(pairs) != len(presets) or pairs != expected_pairs:
-        fail("carrier national preset coverage must equal the 587 source-derived bookmark pairs without duplicates")
+    # 587 -> 562 on 2026-12-03: the CAP/CUM/IND/MAO manufacturer tags were removed.
+    if len(presets) != 562 or len(pairs) != len(presets) or pairs != expected_pairs:
+        fail("carrier national preset coverage must equal the 562 source-derived bookmark pairs without duplicates")
     if manifest.get("source_tag_aliases") != CARRIER_SOURCE_TAG_ALIASES:
         fail("carrier source tag alias must remain MBZ -> MZB")
     country_tags = set()
