@@ -16,12 +16,16 @@ where the museum was built. Rows for the exhibits added since then are marked.
   folder before launching again; the next launch overwrites them.
 - **What counts as a finding:** any line in `error.log` that contains `museum`,
   `cwic_startup`, `cwic_windows_95` or `utf-8-bom`.
+- **After editing text,** enter `reload loc` at the console (it answers "loc reloaded!") and
+  enter the event again; there is no need to restart.
+- **To hear a cue,** pause the game's music first in the music controller (the note button at
+  the top right).
 
 ## 1. Load (gate 1)
 
 | Step | Expected |
 | --- | --- |
-| Start a new game on each bookmark in turn (1949 and 1980; there are no others) as the United States, on `development-branch` with this branch merged | Reaches the map paused. No hit in `error.log` for the words above. (Seen on both on 1 December 2026 while the museum was on `mkultra-dev`; not yet on this branch) |
+| Start a new game on each bookmark in turn (1949 and 1980; there are no others) as the United States, on `development-branch` with this branch merged | Reaches the map paused. No hit in `error.log` for the words above. (Seen on both on 1 December 2026 while the museum was on `mkultra-dev`; the 1980 bookmark seen on this branch on 2 December 2026) |
 | Open the music player | The museum radio station is listed with its three tracks |
 
 ## 2. The computer exhibits (gate 2)
@@ -80,8 +84,9 @@ reaches them. For that, play a country that is not a host and let the day come (
 | Germany | `event cwic_museum.91` | The first Love Parade (1989): stability; no world report (added 2 December 2026) |
 | France (`tag FRA`) | `event cwic_museum.67` | Another World |
 | France | `event cwic_museum.92` | Alone in the Dark (1992): an office park in Rhone-Alpes (added 2 December 2026) |
-| Soviet Union (`tag SOV`) | `event cwic_museum.89` | Tetris on the Elektronika 60 (1984): one software research bonus; no world report (added 2 December 2026) |
-| Soviet Union | `event cwic_museum.90` then `.190` | Elorg signs the Tetris console rights to Nintendo (1989): an office park in Moskva (added 2 December 2026) |
+| Soviet Union (`tag SOV`) | `event cwic_museum.89` | Tetris on the Elektronika 60 (1984): one software research bonus; the Tetris recording plays once, about 17 seconds; no world report (added 2 December 2026) |
+| Soviet Union | `event cwic_museum.90` then `.190` | Elorg signs the Tetris console rights to Nintendo (1989): an office park in Moskva, and the Tetris recording again. The report `.190` stays silent for the Soviet Union, which has heard it (added 2 December 2026) |
+| Germany or any non-host (`tag WGR`) | `event cwic_museum.190` | The report plays the Tetris recording to a player who has not heard it |
 
 **Economic effects.** The exhibits added from the evening of 1 December (8, 9, 54-59 and
 81-92) carry an economic effect. The exceptions are Tetris (89), which gives a research bonus,

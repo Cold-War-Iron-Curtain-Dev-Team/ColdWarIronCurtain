@@ -23,7 +23,9 @@ python -I -B _tools/intelligence/sources_index.py --check
 
 Result on 2 December 2026, on `development-branch` at `477eaa4973` with this branch on top:
 
-- `check_museum.py` passed 15 of 15.
+- `check_museum.py` passed 18 of 18. Tests 17 (no literal dollar sign in shown text) and 18
+  (every research bonus category has an English name) were added after the game run of
+  2 December; both fail on the text as it was before that run's fixes.
 - The bibliography is current.
 - Every event the museum's scripts fire is defined (188 of them).
 - Nothing in the mod still fires `USA_TECH.10` or `USA_TECH.110`, the two Silicon Valley
@@ -36,7 +38,8 @@ These checks do not run the game.
 1. **Load.** Start a new game on both bookmarks (1949 and 1980; there are no others) on
    `development-branch` with this branch merged. No line in `error.log` may name the museum's
    scripts, sounds, pictures or text. (Met on 1 December while the museum was on
-   `mkultra-dev`. Not yet run with this branch.)
+   `mkultra-dev`. Met for the 1980 bookmark on this branch on 2 December, see below. Still
+   open: the 1949 bookmark on this branch.)
 2. **The computer exhibits.** Console-test `cwic_museum.50` to `.53` and the world reports
    `.150` to `.153`. Each sound should play once, and each picture should sit in the tall slot
    of the newspaper page. (Measured on 1 December, see below. Still open: a person has to
@@ -59,8 +62,11 @@ These checks do not run the game.
    - its economic effect appears: the office park and its extra slot in the state, or the
      timed spirit among the national spirits. Tetris (89) gives a research bonus and the
      Love Parade (91) stability instead.
+   - Tetris (89) and the Elorg contract (90) play the Tetris recording; their report (190)
+     plays it only to a player who has not heard it.
 
-   (Not yet seen in the game.)
+   (Met on 2 December, see below, after two fixes to the text. Still open: the crash chime on
+   54, which was not measured because the game's music was playing.)
 5. **Time on `development-branch`.** `development-branch` stops the clock about 26 hours into
    every game; the cause is outside the museum (see the later runs below). The fix in
    `common/units/air.txt` is on `mkultra-dev`, not on this branch. Until it reaches
@@ -73,6 +79,9 @@ Both merges were simulated with `git merge-tree` on 2 December 2026:
 
 - **This branch into `development-branch`** at `c98f237b28` has no conflicts. The branch was cut
   at `477eaa4973`; the one commit since then touches three files outside the museum.
+  Re-checked later that day against `70a09ee523`: `development-branch` had changed 11 files
+  since the branch point, none of them a file this branch changes (including the game-run
+  fixes and `localisation/english/research_l_english.yml`).
 - **Nothing on `development-branch` is reverted.** `development-branch` has not changed any of
   the museum's files since `f19f9c587b`, the last merge into `mkultra-dev`.
 - **`mkultra-dev` afterwards** meets one conflict, `CWIC Backup/documentation/Bibliography.md`:
@@ -82,6 +91,61 @@ Both merges were simulated with `git merge-tree` on 2 December 2026:
     and commit the result. The same applies if `mkultra-dev` merges first.
 - **Shared tools.** `sources_index.py`, `_tools/gui_preview/` and
   `_tools/assets/event_pictures/` are the same on both branches.
+
+## Native evidence collected on December 2, 2026 (on `museum`)
+
+HOI4 1.19.5.0, CWIC alone in the playset, one launch of this branch's working tree (the
+commits up to `677e4e9320` plus the Tetris cue). A new game on the 1980 bookmark as the United
+States, kept paused throughout. The other hosts were reached with `tag JAP`, `tag SOV`,
+`tag WGR` and `tag FRA`, and every exhibit was entered at the console. Each window was captured,
+its option's tooltip read, and its option clicked.
+
+- **Load.** The game reached the map. `error.log` had no line naming the museum; the only lines
+  added during the run were two missing national anthems, from the tag changes.
+- **Windows.** All 29 events of gate 4 showed as newspaper pages: exhibits 8, 9, 54-59 and
+  81-92, and reports 109, 154, 156, 183, 184, 186, 187, 188 and 190. Every headline sat between
+  the masthead boxes, every picture filled its slot with its caption and credit, and every text
+  ended above its option.
+- **Effects.** Every option's tooltip matched its script, and a save made after the American
+  exhibits and another made at the end showed the results:
+
+  | Effect | Result |
+  | --- | --- |
+  | Office parks | San Francisco Bay 5 (1 from history and 4 from 55, 56, 57 and 59); Keihanshin 3 (81, 83, 86); Tokyo Metropolitan Area 5 (1 and 4 from 82, 84, 87, 88); Moskva 6 (5 and 1 from 90); Rhone-Alpes 2 (1 and 1 from 92). Each state had one extra building slot per exhibit |
+  | Timed spirits | "The Home Video Game Slump" (8) was removed by Warner's sale of Atari (9), as designed; "Turmoil at Apple Computer" (54), "A New Start at Apple" (58) and "Gundam Wing on Television" (85) were present |
+  | Other effects | Tetris (89) gave its research bonus and the Love Parade (91) +2% stability |
+  | Fallback state | Exhibit 90, entered as France, built its office park in a French core state, the fallback for a host that does not hold Moskva |
+
+- **The Tetris recording,** measured from the game's output level with the music paused:
+
+  | Event | Played as | Result |
+  | --- | --- | --- |
+  | 89 | the Soviet Union | the recording played for 17.2 seconds (the file is 17.1) |
+  | 90 | the Soviet Union | the recording played for 17.2 seconds |
+  | 190 | the Soviet Union, which had heard it | the recording did not play |
+  | 190 | West Germany, which had not | the recording played for 17.4 seconds |
+
+- **Found and fixed: dollar amounts.** The game reads `$...$` in text as a reference to another
+  key, so a text with two dollar signs lost everything between them:
+  - Exhibit 9 read "put 240 million in notes".
+  - Exhibits 56 and 156 said Apple would buy NeXT "for 50 million of NeXT debt", not
+    400 million dollars.
+  - 12 texts had two or more dollar signs: exhibits 9, 31, 32, 40, 51, 55, 56, 57 and 59, and
+    reports 109, 151 and 156. Texts with a single dollar sign showed correctly (exhibit 8).
+
+  Every amount in the museum's text is now written in words ("400 million dollars"), and test
+  17 keeps it so. After the edit, `reload loc` at the console reloaded the text, and exhibits 9
+  and 56 were entered again: both read correctly.
+- **Found and fixed: a research category with no name.** The research bonus of 81-84, 86, 88 and
+  90 showed the raw key `consumer_electronics_tech` in its tooltip. The category had no English
+  name anywhere in the mod, so foci elsewhere in the mod that use it showed the same key. One
+  line in `localisation/english/research_l_english.yml` names it "Consumer Electronics". After
+  `reload loc`, exhibit 90's tooltip read "Consumer Electronics". Test 18 covers the museum's
+  categories.
+- **Seen, not changed.** 33 of the museum's 117 option texts are wider than the option's text
+  box (299 pixels in `cwic_event_poynter_14`) and wrap to two lines. The second line sits on the
+  button's lower edge but stays readable; exhibit 90's is an example. Shortening them is a
+  matter of wording, left to the authors.
 
 ## Native evidence collected on December 1, 2026 (on `mkultra-dev`)
 

@@ -430,7 +430,7 @@ class MuseumVerificationTests(unittest.TestCase):
                 refs = [v.strip('"') for k, _op, v in walk_nodes(sounds_block) if k == 'sound']
                 sound_effects[sname] = refs
 
-        for expected_sfx in ('cwic_soul_reaver_cue', 'cwic_baldurs_gate_cue', 'cwic_myst_cue', 'cwic_silent_hill_cue'):
+        for expected_sfx in ('cwic_soul_reaver_cue', 'cwic_baldurs_gate_cue', 'cwic_myst_cue', 'cwic_silent_hill_cue', 'cwic_tetris_cue'):
             self.assertIn(expected_sfx, sound_effects)
             self.assertTrue(len(sound_effects[expected_sfx]) >= 1)
             for ref in sound_effects[expected_sfx]:
@@ -501,6 +501,12 @@ class MuseumVerificationTests(unittest.TestCase):
             body = self.country_events.get(shid) or self.news_events.get(shid)
             sfxs = [v.strip('"') for k, _op, v in walk_nodes(body) if k == 'scoped_sound_effect']
             self.assertIn('cwic_silent_hill_cue', sfxs, f'{shid} missing cwic_silent_hill_cue')
+
+        # Tetris (89) and the Elorg contract (90) play the Tetris recording; the world report (190)
+        # plays it only to players who have not heard it.
+        for tid in ('cwic_museum.89', 'cwic_museum.90', 'cwic_museum.190'):
+            sfxs = [v.strip('"') for k, _op, v in walk_nodes(self.news_events[tid]) if k == 'scoped_sound_effect']
+            self.assertEqual(sfxs, ['cwic_tetris_cue'], f'{tid} must play cwic_tetris_cue once')
 
         # George Harrison events (24 & 124) must remain strictly silent
         for hid in ('cwic_museum.24', 'cwic_museum.124'):
@@ -742,6 +748,32 @@ class MuseumVerificationTests(unittest.TestCase):
             if odd:
                 bad.append((key, ''.join(odd)))
         self.assertEqual(bad, [], f'text with characters outside ASCII: {bad[:20]}')
+
+    def test_17_no_dollar_signs_in_shown_text(self):
+        # The game reads $...$ in localisation as a reference to another key or a variable, so a
+        # text with two dollar amounts loses everything between them: seen in game on 2 December
+        # 2026, exhibit 56 said Apple would buy NeXT "for 50 million of NeXT debt". Amounts are
+        # written in words ("400 million dollars"); a $KEY$ reference is still allowed.
+        bad = []
+        for key, value in sorted(self.loc_entries.items()):
+            rest = re.sub(r'\$[A-Za-z_][A-Za-z0-9_.|%^+-]*\$', '', value)
+            if '$' in rest:
+                i = rest.index('$')
+                bad.append((key, rest[max(0, i - 25):i + 25]))
+        self.assertEqual(bad, [], f'texts with a literal dollar sign (write "dollars"): {bad[:20]}')
+
+    def test_18_research_bonus_categories_have_names(self):
+        # A research bonus whose category has no English name shows its raw key in the option's
+        # tooltip ("consumer_electronics_tech", seen in game on 2 December 2026).
+        from pdx_parse import VANILLA
+        used = sorted({v for k, _op, v in walk_nodes(self.events_ast) if k == 'category' and isinstance(v, str)})
+        self.assertTrue(used)
+        named = set()
+        for folder in (MOD / 'localisation/english', pathlib.Path(VANILLA) / 'localisation/english'):
+            for path in folder.rglob('*.yml'):
+                text = path.read_text(encoding='utf-8-sig', errors='replace')
+                named.update(c for c in used if re.search(r'(?m)^\s*%s:\d*\s+"' % re.escape(c), text))
+        self.assertEqual([c for c in used if c not in named], [], 'research categories with no English name')
 
 
 if __name__ == '__main__':

@@ -69,6 +69,9 @@ The pulse holds one block per exhibit, with a window of about three months aroun
     comment above the event, and quotation marks go only round words quoted verbatim.
   - Plain ASCII apart from `§` and `£`. `localisation/english/CWIC_Museum_l_english.yml` keeps
     its UTF-8 BOM and CRLF; the game refuses the file without the BOM.
+  - Amounts are written in words: "400 million dollars", never a dollar sign. The game reads
+    `$...$` as a reference to another key, so a text with two dollar signs loses everything
+    between them (seen in game on 2 December 2026).
 - **Headlines.** The news window centres its headline on a 590 pixel line, but the masthead
   art has a box at each end (ink at x = 132 and x = 482 of `gfx/interface/event_news_bg.dds`).
   A centred headline must be at most 344 pixels wide; the museum keeps to 332 in
@@ -151,7 +154,7 @@ The museum also changed six existing chains:
 ## Tests
 
 ```powershell
-python -I -B _tools/intelligence/check_museum.py      # 15 tests
+python -I -B _tools/intelligence/check_museum.py      # 18 tests
 python -I -B _tools/intelligence/sources_index.py     # rebuilds CWIC Backup/documentation/Bibliography.md
 ```
 
@@ -170,7 +173,9 @@ python -I -B _tools/intelligence/sources_index.py     # rebuilds CWIC Backup/doc
 - the four computer exhibits' startup sounds;
 - a `# Sources:` comment on every shown event;
 - that no event uses the replaced landscape pictures;
-- that the bibliography is current.
+- that the bibliography is current;
+- that shown text is ASCII and has no literal dollar sign;
+- that every research bonus category has an English name.
 
 The headline and text measurements read the game's fonts through
 `_tools/gui_preview/guirender.py`. They skip when the game is not installed at the path in
@@ -197,12 +202,28 @@ Seen in HOI4 1.19.5.0 on 1 December 2026, while the museum was part of `mkultra-
 The headline rule was found in game: before it, Clock Tower's headline ran over both
 masthead boxes.
 
+Seen in HOI4 1.19.5.0 on 2 December 2026, on this branch (1980 bookmark, at the console):
+
+- **The later exhibits.** Exhibits 8, 9, 54-59 and 81-92 and their reports showed as newspaper
+  pages, with their effects: the office parks in their states, the timed spirits, and the
+  fallback state for a host without Moskva.
+- **The Tetris recording.** It played on 89 and 90, and on 190 only for a player who had not
+  heard it.
+- **Found and fixed.** Dollar amounts lost text between two dollar signs, hence the rule
+  under Text. The research category `consumer_electronics_tech` had no name, so its raw key
+  showed in tooltips; it is now named in `localisation/english/research_l_english.yml`.
+- **Load.** No line in `error.log` named the museum.
+
+The details are in the acceptance record.
+
 ## Not yet established
 
-- **On this branch alone in the game.** The checks above passed with `development-branch` plus
-  the museum, but the game has not been loaded with this branch.
-- **Unseen exhibits.** The exhibits added from the evening of 1 December (8, 9, 54-59 and
-  81-92), their economic effects and the timed spirits are unseen in the game.
+- **The 1949 bookmark on this branch.** It has been loaded only while the museum was on
+  `mkultra-dev`.
+- **The crash chime on 54.** Not yet measured: the game's music was playing during the run.
+- **Long options.** 33 of the 117 option texts wrap to a second line that sits on the button's
+  lower edge (exhibit 90's, for example). They are readable; shortening them is a matter of
+  wording.
 - **Other arrivals unseen.** No other exhibit has been seen arriving by itself; console tests
   do not show whether a report reaches other countries, only a player of a non-host can.
 - **The clock stall.** `development-branch` stops the clock about a day into every game: an AI
