@@ -10,15 +10,18 @@ own branch on 2 December 2026 so that it can be merged on its own.
 
 ## Overview
 
-- **86 exhibits and 42 world reports**, in `events/CWIC_Museum_events.txt` (namespace
+- **103 exhibits and 49 world reports**, in `events/CWIC_Museum_events.txt` (namespace
   `cwic_museum`).
-- **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN and SOV.
+- **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN, SOV, POL and SWE. A host is added to the
+  `on_monthly` hook's list in `common/on_actions/CWIC_Museum_on_actions.txt`; Poland and Sweden
+  were added on 2 December 2026 for CD Projekt (204) and Paradox Entertainment (205).
 - **Sections of the events file:**
 
   | Ids | Section |
   | --- | --- |
   | 1-9 | USA and Canada: computing and hardware (ATI, Matrox, Deep Blue, GeForce, Athlon, Google, the 1983 Atari slump and the sale of Atari) |
   | 10-17 | USA and Canada: games and popular culture (WrestleMania IV, DOOM, I Have No Mouth, Fallout, Baldur's Gate, Soul Reaver, Planescape, Myst) |
+  | 18-19, 25 | USA: e-commerce and online payments (AuctionWeb / eBay, X.com and Confinity / PayPal merger, eBay acquires PayPal) |
   | 20-24 | UK and Europe: the CPC 464, Nick Land, Virtual Futures, Creatures, George Harrison |
   | 30-39 | Japan: Dragon Quest III, 3DO, PlayStation abroad, Silent Hill, Evangelion, Ghost in the Shell |
   | 40-48 | Engines and mods: Quake, Half-Life, Team Fortress Classic, Counter-Strike, Day of Defeat |
@@ -27,7 +30,8 @@ own branch on 2 December 2026 so that it can be merged on its own.
   | 70-73 | Canadian graphics: Matrox and ATI |
   | 80-88 | Japan: Clock Tower, Famicom Disk System, Mega Drive, Super Famicom, Saturn, Gundam Wing, Nintendo 64, Dreamcast, PlayStation |
   | 89-92 | Tetris and Elorg (SOV), the first Love Parade (WGR), Alone in the Dark (FRA) |
-  | 93-99, 74-76 | Japan: the MSX, Nausicaa, the PC Engine, Street Fighter II, Sailor Moon, Akira, the MiniDisc, PlayStation 2, Spirited Away and Hayabusa |
+  | 93-99, 74-79, 68-69 | Japan: the MSX, Nausicaa, the PC Engine, Street Fighter II, Sailor Moon, Akira, the MiniDisc, PlayStation 2, Spirited Away, Hayabusa, Pokemon Red and Green, the Tamagotchi, the Prius, i-mode and AIBO |
+  | 200-208 | More exhibits, from 200: Ape Escape, Metal Gear, Metal Gear 2 and Metal Gear Solid (JAP); the founding of CD Projekt (POL); the founding of Paradox Entertainment (SWE); the first Assembly party, Future Crew's Second Reality and the founding of Remedy (FIN) |
 
 - **No game rule.** The museum is always on. Its whole cost is one monthly check, which leaves
   at once for any country that is not a host.
@@ -101,7 +105,8 @@ The pulse holds one block per exhibit, with a window of about three months aroun
 - **Sound.**
   - Cues are 44.1 kHz 16-bit stereo PCM in `sound/events/`, defined in
     `sound/cwic_museum_sounds.asset`, `cwic_startup_sounds.asset` and `cwic_windows_95.asset`.
-  - An exhibit plays its cue and sets `cwic_heard_<cue>`. The world report plays the same cue
+  - An exhibit plays its cue and sets `cwic_heard_<cue>`, the cue's name without its `cwic_`
+    prefix (`cwic_tetris_cue` sets `cwic_heard_tetris_cue`). The world report plays the same cue
     only to players who have not heard it.
   - The George Harrison events are silent by design.
   - The museum radio station has three tracks (`music/cwic_museum_music.asset`,
@@ -227,31 +232,35 @@ The details are in the acceptance record.
   wording.
 - **Other arrivals unseen.** No other exhibit has been seen arriving by itself; console tests
   do not show whether a report reaches other countries, only a player of a non-host can.
-- **The clock stall.** `development-branch` stops the clock about a day into every game: an AI
-  order for carrier aircraft repeats without end, from commit `3367be5d96`. The fix is one line
-  on six units in `common/units/air.txt`, on `mkultra-dev`. Until it reaches
-  `development-branch`, time can be run there only with the console command `ai` off. This
-  branch does not carry the fix.
+- **The clock stall.** `development-branch` stopped the clock about a day into every game: an AI
+  order for carrier aircraft repeated without end, from commit `3367be5d96`. The fix, one line
+  on six units in `common/units/air.txt`, reached `development-branch` on 2 December 2026
+  (`f9749b3c99`); this branch gets it when `development-branch` is merged in. Not yet seen in
+  the game on `development-branch`.
 
 ## Merging
 
 - **History.** This branch was merged into `development-branch` on 2 December 2026
-  (`188fec7a4e`), and the merge was reverted the same evening at a team member's request
-  (`f929cb006b`). The museum is therefore not on `development-branch`.
-- **Bringing it back:** revert the revert commit `f929cb006b` first, then merge this branch.
-  A plain merge brings only the commits made since; git counts the earlier ones as merged.
-- **Never merge `development-branch` into this branch** while the revert stands: the revert
-  would come with it and delete the museum here too.
+  (`188fec7a4e`). The merge was reverted that evening at a team member's request
+  (`f929cb006b`), and re-added later the same evening once the team approved: `04dc24546d`
+  reverts the revert, and `0ccf497c6e` merges this branch at `2540c58e4f` (exhibits 93-99 and
+  74-76). The museum is on `development-branch`.
+- **From now on** this branch merges into `development-branch` normally, and
+  `development-branch` can be merged into it.
 - **`mkultra-dev` afterwards:** one conflict, in `CWIC Backup/documentation/Bibliography.md`,
   which both branches build from their own events. Take either side, run
   `python -I -B _tools/intelligence/sources_index.py`, and commit the result.
 
 ## Known gaps and decisions for the releaser
 
-- **Pictures that are not free.** 18 pictures are covers, posters and screenshots under
-  copyright (Museum_Picture_Credits.md), and 3 are drawn placeholders. Someone has to decide
-  before release.
-- **Recordings.** The redistribution status of the event recordings is not documented.
+- **Pictures that are not free (decided 2 December 2026).** 18 pictures are covers, posters
+  and screenshots under copyright (Museum_Picture_Credits.md). They are approved for the mod.
+  3 more are drawn by the mod itself.
+- **Recordings (decided 2 December 2026).** The event recordings are short clips, and the team
+  treats them as fair use. Among them are excerpts of commercial game music, added on
+  2 December 2026: the Tetris theme (89, 90, 190); music from Metal Gear (201); "Theme of Solid
+  Snake" from Metal Gear 2 (202); and Metal Gear Solid's closing song, "The Best Is Yet to
+  Come" (203, 303).
 - **Weak sources.** These rest on a weaker source:
   - the Atari dump (8): later accounts of the 1983 reports;
   - the Mega Drive's price (82): a 2015 trade article;
@@ -259,7 +268,11 @@ The details are in the acceptance record.
 - **Unconfirmed dates.** Days the research could not confirm are kept as scheduling choices,
   and their texts are worded to hold: the CPC 464, The Thirst for Annihilation, Creatures,
   GeForce 256, the 1 GHz Athlon, Another World, the Matrox G200, the two Day of Defeat
-  exhibits, Planescape, Myst and Alone in the Dark.
+  exhibits, Planescape, Myst and Alone in the Dark. Metal Gear (201) arrives on 13 July 1987,
+  the day in Konami's own record of 2012; Konami's page in the magazines of 8 July 1987 had
+  announced 10 July, so its text says only "this month". CD Projekt (204) arrives on 31 May
+  1994: the firm's own report of 2010 gives May 1994 and no day, and Gambler's May issue already
+  names it, so its text says "this spring".
 - **Headlines across the mod.** About 2,700 of the mod's 3,500 news headlines run over the
   masthead boxes. The museum's do not. Fixing the rest means changing the shared
   `interface/eventwindow.gui`.
