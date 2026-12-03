@@ -1269,7 +1269,7 @@ country_event = {
 	fire_only_once = yes
 	option = {
 		name = KMT_Taiwan50s.11.a
-		add_ideas = CHI_KMT_reborn
+		add_timed_idea = { idea = CHI_KMT_reborn days = 720 }
 	}
 }
 
@@ -2006,23 +2006,61 @@ news_event = {
 }
 
 ###State Visit Invititation for Saigon###
-country_event = { 
-    id = KMT_Taiwan50s.37
+country_event = {
+	id = KMT_Taiwan50s.37
 	title = KMT_Taiwan50s.37.t
-	desc = KMT_Taiwan50s.37.d	
-	is_triggered_only = yes
+	desc = KMT_Taiwan50s.37.d
 	picture = GFX_Presidential_Palace
+	is_triggered_only = yes
 	fire_only_once = yes
 	option = {
 		name = KMT_Taiwan50s.37.a
-		CHI = {		
-			add_opinion_modifier = {
-					target = VIE
-					modifier = small_increase
+		trigger = {
+			tag = VIE
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+			CHI = { NOT = { has_completed_focus = CHI_Denounce_Diems_Sinophoby } }
+			CHI = {
+				NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_Saigon_contact_accepted
+							has_country_flag = CHI_Saigon_contact_refused
+						}
+					}
+				}
 			}
 		}
-		custom_effect_tooltip = kmt_cooperation_tt
-	}		
+		ai_chance = { base = 80 }
+			CHI = {
+				clr_country_flag = CHI_Saigon_contact_pending
+				set_country_flag = CHI_Saigon_contact_accepted
+			}
+			set_country_flag = VIE_ROC_contact_accepted
+	}
+	option = {
+		name = KMT_Taiwan50s.37.b
+		trigger = {
+			tag = VIE
+		}
+		ai_chance = { base = 20 }
+			if = {
+				limit = {
+					country_exists = CHI
+					CHI = {
+						NOT = {
+							AND = {
+								OR = {
+									has_country_flag = CHI_Saigon_contact_accepted
+									has_country_flag = CHI_Saigon_contact_refused
+								}
+							}
+						}
+					}
+				}
+				CHI = { clr_country_flag = CHI_Saigon_contact_pending set_country_flag = CHI_Saigon_contact_refused }
+			}
+	}
 }
 
 ###VNQDD Influence rising###
@@ -2068,7 +2106,7 @@ country_event = {
 			has_government = nationalist
 		}
 		name = KMT_Taiwan50s.41.a
-		CHI = {add_ideas = CHI_Protected_by_US_Fleet}
+		CHI = {add_timed_idea = { idea = CHI_Protected_by_US_Fleet days = 540 }}
 	} 
 	option = {	
 	
@@ -2158,7 +2196,7 @@ country_event = {
 	
 	option = {
 		name = KMT_Taiwan50s.46.a
-		remove_ideas = CHI_government_corruption
+		swap_ideas = { remove_idea = CHI_government_corruption add_idea = CHI_government_corruption2 }
 	}
 }
 
@@ -2242,25 +2280,87 @@ country_event = {
 country_event = {
 	id = Strait_Crisis.3
 	title = Strait_Crisis.3.t
-	desc = Strait_Crisis.3.d
-	is_triggered_only = yes
-	picture = GFX_USA_helps_with_evacuations
-	option = {
-	
-		trigger = {
-			has_government = nationalist
-		}
-		name = Strait_Crisis.3.a
-		CHI = {add_war_support = 0.02}
+	desc = {
+		trigger = { tag = USA }
+		text = Strait_Crisis.3.request_d
 	}
-	option = {	
-	
+	desc = {
+		trigger = { NOT = { tag = USA } }
+		text = Strait_Crisis.3.d
+	}
+	picture = GFX_USA_helps_with_evacuations
+	is_triggered_only = yes
+	option = {
+		name = Strait_Crisis.3.a
 		trigger = {
-			has_government = maoism
+			tag = CHI
 		}
+		ai_chance = { base = 100 }
+			add_war_support = 0.02
+	}
+	option = {
 		name = Strait_Crisis.3.b
-		
-	} 
+		trigger = {
+			tag = PRC
+		}
+		ai_chance = { base = 100 }
+	}
+	option = {
+		name = Strait_Crisis.3.c
+		trigger = {
+			tag = USA
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+			CHI = {
+				NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_US_dachen_aid_done
+							has_country_flag = CHI_US_dachen_aid_declined
+						}
+					}
+				}
+			}
+			has_equipment = { convoy > 29 }
+		}
+		ai_chance = { base = 80 }
+			send_equipment = { target = CHI type = convoy amount = 30 }
+			CHI = {
+				set_country_flag = CHI_US_dachen_aid_done
+				country_event = { id = Strait_Crisis.3 days = 2 }
+				country_event = { id = Strait_Crisis.6 days = 143 }
+			}
+			if = {
+				limit = { country_exists = PRC }
+				PRC = {
+					country_event = { id = Strait_Crisis.3 days = 2 }
+					country_event = { id = Strait_Crisis.6 days = 143 }
+				}
+			}
+	}
+	option = {
+		name = Strait_Crisis.3.e
+		trigger = {
+			tag = USA
+		}
+		ai_chance = { base = 20 }
+			if = {
+				limit = {
+					country_exists = CHI
+					CHI = {
+						NOT = {
+							AND = {
+								OR = {
+									has_country_flag = CHI_US_dachen_aid_done
+									has_country_flag = CHI_US_dachen_aid_declined
+								}
+							}
+						}
+					}
+				}
+				CHI = { set_country_flag = CHI_US_dachen_aid_declined }
+			}
+	}
 }
 
 
@@ -2811,10 +2911,7 @@ country_event = {
 		name = KMT_Taiwan50s.55.a
 		load_focus_tree = 50s_Formosa
 		set_country_flag = Formosa_Revolution
-		remove_ideas = CHI_Taiwan_Japanese_remnants
-		remove_ideas = CHI_government_corruption
-		remove_ideas = antiquated_agricultural_sector_2
-		remove_ideas = CHI_Martial_law
+		remove_ideas = { CHI_Taiwan_Japanese_remnants CHI_Taiwan_Teacher_Training CHI_government_corruption CHI_government_corruption2 CHI_Martial_law CHI_Martial_law2 CHI_land_reform1 CHI_land_reform2 antiquated_agricultural_sector_2 antiquated_agricultural_sector_3 CHI_growing_light_industry CHI_growing_light_industry2 CHI_growing_light_industry3 CHI_growing_tiger }
 		if = { limit = { has_dynamic_modifier = { modifier = kmt_party_unity_50s_taiwan } } remove_dynamic_modifier = { modifier = kmt_party_unity_50s_taiwan } }
 		if = { limit = { has_dynamic_modifier = { modifier = kmt_influence_50s_taiwan } } remove_dynamic_modifier = { modifier = kmt_influence_50s_taiwan } }
 		if = { limit = { has_dynamic_modifier = { modifier = native_unrest_50s_taiwan } } remove_dynamic_modifier = { modifier = native_unrest_50s_taiwan } }
@@ -8470,5 +8567,116 @@ country_event = {
 
 	option = {
 		name = KMT_diplomatic_report.3.c
+	}
+}
+
+# ROC diplomatic responses
+country_event = {
+	id = KMT_Taiwan50s.56
+	title = KMT_Taiwan50s.56.t
+	desc = KMT_Taiwan50s.56.d
+	picture = GFX_USA_helps_with_evacuations
+	is_triggered_only = yes
+	fire_only_once = yes
+	option = {
+		name = KMT_Taiwan50s.56.a
+		trigger = {
+			tag = USA
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+			CHI = {
+				NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_US_aircraft_transfer_done
+							has_country_flag = CHI_US_aircraft_transfer_refused
+						}
+					}
+				}
+			}
+			has_equipment = { fighter_equipment > 99 }
+		}
+		ai_chance = { base = 80 }
+			send_equipment = { target = CHI type = fighter_equipment amount = 100 }
+			CHI = { set_country_flag = CHI_US_aircraft_transfer_done }
+	}
+	option = {
+		name = KMT_Taiwan50s.56.b
+		trigger = {
+			tag = USA
+		}
+		ai_chance = { base = 20 }
+			if = {
+				limit = {
+					country_exists = CHI
+					CHI = {
+						NOT = {
+							AND = {
+								OR = {
+									has_country_flag = CHI_US_aircraft_transfer_done
+									has_country_flag = CHI_US_aircraft_transfer_refused
+								}
+							}
+						}
+					}
+				}
+				CHI = { set_country_flag = CHI_US_aircraft_transfer_refused }
+			}
+	}
+}
+
+country_event = {
+	id = KMT_Taiwan50s.57
+	title = KMT_Taiwan50s.57.t
+	desc = KMT_Taiwan50s.57.d
+	picture = GFX_Presidential_Palace
+	is_triggered_only = yes
+	fire_only_once = yes
+	option = {
+		name = KMT_Taiwan50s.57.a
+		trigger = {
+			tag = JAP
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+			CHI = {
+				NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_JAP_investment_agreement
+							has_country_flag = CHI_JAP_investment_refused
+						}
+					}
+				}
+			}
+		}
+		ai_chance = { base = 80 }
+			set_country_flag = CHI_JAP_investment_agreement
+			CHI = {
+				set_country_flag = CHI_JAP_investment_agreement
+				add_tech_bonus = { name = electronic_bonus bonus = 0.25 uses = 1 category = electronics }
+			}
+	}
+	option = {
+		name = KMT_Taiwan50s.57.b
+		trigger = {
+			tag = JAP
+		}
+		ai_chance = { base = 20 }
+			if = {
+				limit = {
+					country_exists = CHI
+					CHI = {
+						NOT = {
+							AND = {
+								OR = {
+									has_country_flag = CHI_JAP_investment_agreement
+									has_country_flag = CHI_JAP_investment_refused
+								}
+							}
+						}
+					}
+				}
+				CHI = { set_country_flag = CHI_JAP_investment_refused }
+			}
 	}
 }
