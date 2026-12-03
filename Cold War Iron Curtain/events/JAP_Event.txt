@@ -308,12 +308,14 @@ add_namespace = JAP_reconstruction
                         set_variable = { BUL.trade_embargo_check^JAP = 1 }
                     }
                 }
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
+                if = {
+                    limit = { tag = JAP }
+                    remove_ideas = {
+                        JAP_GHQ_Influence_1_idea JAP_GHQ_Influence_2_idea JAP_GHQ_Influence_3_idea
+                        JAP_GHQ_Influence_4_idea JAP_GHQ_Influence_5_idea
+                    }
+                    add_ideas = JAP_Post_Occupation_Readjustment
+                }
             }
         }
         option = {
@@ -891,18 +893,20 @@ add_namespace = JAP_reconstruction
         immediate = {}
         option = {
             name = jap_yoshida.10.a
-            complete_national_focus = JAP_ReMilitarisation_of_Japan
             hidden_effect = {
                 set_country_flag = JAP_Dulless_Request
                 mark_focus_tree_layout_dirty = yes
+                complete_national_focus = JAP_Dulless_Request
+                complete_national_focus = JAP_ReMilitarisation_of_Japan
             }
         }
         option = {
-            name = jap_yoshida.10.a
-            complete_national_focus = JAP_DeMilitarisation_of_Japan
+            name = jap_yoshida.10.b
             hidden_effect = {
                 set_country_flag = JAP_Dulless_Request
                 mark_focus_tree_layout_dirty = yes
+                complete_national_focus = JAP_Dulless_Request
+                complete_national_focus = JAP_DeMilitarisation_of_Japan
                 country_event = { id = jap_yoshida.11 days = 14 }
             }
         }
@@ -918,12 +922,14 @@ add_namespace = JAP_reconstruction
         immediate = {}
         option = { #Plan C
             name = jap_yoshida.11.a
+            ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
             complete_national_focus = JAP_Reject_US_Military_Base_in_Japan
             hidden_effect = {
             }
         }
         option = { #Plan D
-            name = jap_yoshida.11.a
+            name = jap_yoshida.11.b
+            ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
             complete_national_focus = JAP_Acknowledge_US_Military_Base_in_Japan
             hidden_effect = {
             }
@@ -965,7 +971,7 @@ add_namespace = JAP_reconstruction
         option = {
             name = jap_yoshida.13.a
             hidden_effect = {
-                complete_national_focus = JAP_Japan_Joins_United_Nations
+                complete_national_focus = JAP_Overall_Peace
             }
         }
 	}
@@ -980,10 +986,11 @@ add_namespace = JAP_reconstruction
         immediate = {}
         option = {
             name = jap_yoshida.14.a
-            swap_ideas = {
-                remove_idea = unrecognized_state
-                add_idea = un_member
-            }
+            set_temp_variable = { un_q_target = JAP.id }
+            set_temp_variable = { un_q_action = 17 }
+            set_temp_variable = { un_q_state = 0 }
+            set_temp_variable = { un_q_id = 0 }
+            UN_QUEUE_SCRIPTED_RESOLUTION = yes
             hidden_effect = {
             }
         }
@@ -2414,12 +2421,23 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.2.d
         picture = GFX_JAP_Yoshida_Hatoyama_Event
         is_triggered_only = yes
-        fire_only_once = no
+        fire_only_once = yes
         immediate = {
         }
         option = {
             name = jap_hatoyama.2.a
-            add_ideas = JAP_Low_Keidanren_Support
+            trigger = { NOT = { has_country_flag = JAP_hatoyama_constitution_settled } }
+            ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
+            set_country_flag = JAP_hatoyama_constitution_settled
+            complete_national_focus = JAP_Hatoyama_Constitution_Revised
+            add_timed_idea = { idea = JAP_Low_Keidanren_Support days = 180 }
+        }
+        option = {
+            name = jap_hatoyama.2.b
+            trigger = { NOT = { has_country_flag = JAP_hatoyama_constitution_settled } }
+            ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
+            set_country_flag = JAP_hatoyama_constitution_settled
+            complete_national_focus = JAP_Hatoyama_Constitution_Protected
         }
     }
 
