@@ -79,3 +79,64 @@ parliament_alert = {
         }
     }
 }
+
+# Country scope: the Indonesian Round Table delegates.
+INO_roundtable_dutch_counterpart = {
+	country_exists = HOL
+	NOT = { has_war_with = HOL }
+}
+
+# State scope with Indonesia as ROOT.
+INO_roundtable_papua_owner = {
+	OR = {
+		AND = {
+			country_exists = HOL
+			is_owned_by = HOL
+			ROOT = { NOT = { has_war_with = HOL } }
+		}
+		AND = {
+			country_exists = WPA
+			is_owned_by = WPA
+			ROOT = { NOT = { has_war_with = WPA } }
+		}
+	}
+}
+
+# The Netherlands is the event recipient and FROM is the Republic.
+INO_roundtable_union_reply_valid = {
+	country_exists = INO
+	NOT = { has_war_with = INO }
+	FROM = {
+		tag = INO
+		has_country_flag = INO_union_request_pending
+		NOT = { has_country_flag = INO_roundtable_sovereignty }
+	}
+}
+
+# State scope. Federal administration only applies to the Republic and its agreed states.
+INO_roundtable_rename_state = {
+	OR = {
+		is_owned_by = INO
+		owner = {
+			OR = { tag = INS tag = BUT tag = LAR }
+			is_subject_of = INO
+			has_autonomy_state = negara_bagian
+		}
+	}
+}
+
+# Candidate country scope. No transfers from an unrelated overlord.
+INO_roundtable_federal_candidate = {
+	OR = {
+		is_subject_of = INO
+		AND = {
+			country_exists = HOL
+			INO = { has_country_flag = SPHERE_Dutch_Indonesian_Union }
+			is_subject_of = HOL
+		}
+		AND = {
+			is_subject = no
+			NOT = { has_war_with = INO }
+		}
+	}
+}

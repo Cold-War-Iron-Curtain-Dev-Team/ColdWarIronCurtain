@@ -1051,57 +1051,16 @@ country_event = {
 	picture = GFX_INO_7
 	option = {
 		name = indonesia.1.a
-		custom_effect_tooltip = tt_roundtable_HOL
+		custom_effect_tooltip = INO_sovereignty_tt
+		clr_country_flag = INO_union_request_pending
+		set_country_flag = INO_roundtable_sovereignty
 		set_country_flag = INO_RUSI_Cabinet
 		clr_country_flag = INO_Hatta_Second_Cabinet
 		swap_ideas = {
             remove_idea = INO_Bandung_Sea_of_Fire
             add_idea = INO_Bandung_Sea_of_Fire_2
         }
-		load_focus_tree = INO_Hatta_50s
 		hidden_effect = {
-			842 = {
-                set_state_name = "Distrik Federal Djakarta"
-			}
-			844 = {
-                set_state_name = "Negara Pasundan"
-			}
-			845 = {
-                set_state_name = "Negara Djawa Timur"
-			}
-			848 = {
-                set_state_name = "Bulungan"
-			}
-			843 = {
-                set_state_name = "Banten"
-			}
-			849 = {
-                set_state_name = "Kalimantan Timur"
-			}
-			847 = {
-                set_state_name = "Daerah Istimewa Kalimantan Barat"
-			}
-			1983 = {
-                set_state_name = "Negara Madura"
-			}
-			850 = {
-                set_state_name = "Kalimantan Selatan"
-			}
-			852 = {
-                set_state_name = "Nusa Tenggara Barat"
-			}
-			335 = {
-                set_state_name = "Djawa Tengah"
-			}
-			1982 = {
-				set_state_name = "Surabaja"
-			}
-			672 = {
-				set_state_name = "Negara Sumatera Selatan"
-			}
-			903 = {
-				set_state_name = "Negara Sumatera Timur"
-			}
 			INO = {
 				set_politics = {
                     ruling_party = Social_Democratic
@@ -1126,7 +1085,6 @@ country_event = {
                     character = INO_Daan_Jahja
                     army = { large = "gfx/leaders/INO/GENERALS/Daan_Jahja_50s.dds" }
 				}
-				white_peace = HOL
 				set_party_name = {
 					ideology = nationalist
 					name = "Partai Parsatuan Indonesia Raja - Wongsonegoro/Hazairin"
@@ -1146,154 +1104,297 @@ country_event = {
                     disband = yes
                 }
 				news_event = indonesia_news.2
-				white_peace = HOL
 				country_event = {
                     id = indonesia_serikat.2
                     days = 9
                 }
-				858 = {
-					add_core_of = INO
+				if = {
+					limit = {
+						country_exists = HOL
+						has_country_flag = SPHERE_Dutch_Indonesian_Union
+					}
+					if = {
+						limit = { has_war_with = HOL }
+						white_peace = HOL
+					}
+					every_state = {
+						limit = {
+							OR = {
+								state = 335 state = 842 state = 844 state = 845
+								state = 846 state = 672 state = 903 state = 837
+								state = 952 state = 334 state = 847 state = 848
+								state = 849 state = 850 state = 1983 state = 1982
+								state = 1980
+							}
+							OR = {
+								is_owned_by = HOL
+								owner = { tag = WPA is_subject_of = HOL }
+							}
+						}
+						INO = { transfer_state = PREV }
+					}
 				}
-				669 = {
-					add_core_of = INO
+				if = {
+					limit = { 842 = { is_owned_by = INO } }
+					set_capital = { state = 842 }
 				}
-				transfer_state = 335
-				transfer_state = 858
-			    transfer_state = 669
-				transfer_state = 842
-				set_capital = { state = 842 }
-				transfer_state = 844
-				transfer_state = 845
-				transfer_state = 846
-				transfer_state = 672
-				transfer_state = 903
-				transfer_state = 837
-				transfer_state = 952
-				transfer_state = 334
-				transfer_state = 847
-				transfer_state = 848
-				transfer_state = 849
-				transfer_state = 850
-				transfer_state = 1983
-				transfer_state = 1982
-				transfer_state = 1980
-				set_autonomy = {
-					target = INS
-					autonomy_state = autonomy_free
+				if = {
+					limit = { country_exists = INS INS = { INO_roundtable_federal_candidate = yes } }
+					give_guarantee = INS
+					give_military_access = INS
+					set_autonomy = { target = INS autonomy_state = negara_bagian }
+				}
+				if = {
+					limit = { country_exists = BUT BUT = { INO_roundtable_federal_candidate = yes } }
+					set_autonomy = { target = BUT autonomy_state = negara_bagian }
+					BUT = {
+						if = {
+							limit = { is_subject_of = INO }
+							set_temp_variable = { New_sphere_leader = INO.id }
+							add_to_sphere = yes
+						}
+					}
+				}
+				if = {
+					limit = { country_exists = LAR LAR = { INO_roundtable_federal_candidate = yes } }
+					set_autonomy = { target = LAR autonomy_state = negara_bagian }
+					LAR = {
+						if = {
+							limit = { is_subject_of = INO }
+							set_temp_variable = { New_sphere_leader = INO.id }
+							add_to_sphere = yes
+						}
+					}
 				}
 				set_stability = 0.2
 				set_war_support = 0.1
-				give_guarantee = INS
-				give_military_access = INS
-				set_autonomy = {
-					target = INS
-					autonomy_state = negara_bagian
-				}
-				set_autonomy = {
-					target = BUT
-					autonomy_state = negara_bagian
-				}
-				set_autonomy = {
-					target = LAR
-					autonomy_state = negara_bagian
-				}
 				set_party_name = {
 				    ideology = Social_Democratic
 				    long_name = "Kabinet Republik Indonesia Serikat"
 				    name = "Kabinet Republik Indonesia Serikat"
 			    }
 			}
-			WPA = {
-				transfer_state = 858
-				transfer_state = 669
-				set_cosmetic_tag = DNG
-				set_capital = { state = 858 }
-				white_peace = INO
-			}
-			BUT = {
-				set_politics = {
-		            ruling_party = monarchism
-		        }
-				set_popularities = {
-					monarchism = 100
-				}
-		        set_party_name = {
-			        ideology = monarchism
-			        long_name = "Khalifatul Khamis"
-			        name = "Khalifatul Khamis"
-		        }
-				drop_cosmetic_tag = yes
-			}
-			LAR = {
-				set_politics = {
-		            ruling_party = monarchism
-		        }
-				set_popularities = {
-					monarchism = 100
-				}
-		        set_party_name = {
-			        ideology = monarchism
-			        long_name = "Dinasti Larantuka"
-			        name = "Dinasti Larantuka"
-		        }
-				drop_cosmetic_tag = yes
-			}
-			HOL = {
-				set_autonomy = {
-					target = WPA
-					autonomy_state = autonomy_colony
+			842 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Distrik Federal Djakarta"
 				}
 			}
-			WPA = {
-				set_politics = {
-					ruling_party = neutrality
-				}
-				set_popularities = {
-                    nationalist = 15
-					neutrality = 85
-				}
-				set_party_name = {
-				    ideology = neutrality
-				    long_name = "Gouverneur van Nederlands Nieuw-Guinea"
-				    name = "Gouverneur van Nederlands Nieuw-Guinea"
-			    }
-				set_party_name = {
-				    ideology = nationalist
-				    long_name = "Partai Kemerdekaan Indonesia Irian"
-				    name = "Partai Kemerdekaan Indonesia Irian"
-			    }
-				white_peace = INO
-				retire_character = WPA_Tony_Lovink
-				remove_ideas = WPA_The_Jewels_of_Asia
-				remove_ideas = WPA_Legacy_of_VOC
-				remove_ideas = WPA_Unpopular_War
-				leave_faction = yes
-				country_event = {
-					id = WPA.1
-					days = 41
+			844 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Negara Pasundan"
 				}
 			}
-			INS = {
-				set_cosmetic_tag = INS_INO
-				set_popularities = {
-					Social_Democratic = 27
-	                democratic = 33
-	                Liberal_Conservatism = 25
-	                Christian_Democratic = 15
-                }
-				set_politics = {
-		            ruling_party = Christian_Democratic
-		        }
-		        set_party_name = {
-			        ideology = Christian_Democratic
-			        long_name = "Kabinet Tatengkeng I"
-			        name = "Kabinet Tatengkeng I"
-		        }
-	        }
-			HOL = {
-				remove_from_faction = WPA
+			845 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Negara Djawa Timur"
+				}
 			}
+			848 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Bulungan"
+				}
+			}
+			843 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Banten"
+				}
+			}
+			849 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Kalimantan Timur"
+				}
+			}
+			847 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Daerah Istimewa Kalimantan Barat"
+				}
+			}
+			1983 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Negara Madura"
+				}
+			}
+			850 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Kalimantan Selatan"
+				}
+			}
+			852 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Nusa Tenggara Barat"
+				}
+			}
+			335 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Djawa Tengah"
+				}
+			}
+			1982 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Surabaja"
+				}
+			}
+			672 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Negara Sumatera Selatan"
+				}
+			}
+			903 = {
+				if = {
+					limit = { INO_roundtable_rename_state = yes }
+					set_state_name = "Negara Sumatera Timur"
+				}
+			}
+			if = {
+				limit = { country_exists = BUT BUT = { is_subject_of = INO } }
+				BUT = {
+					set_politics = {
+			            ruling_party = monarchism
+			        }
+					set_popularities = {
+						monarchism = 100
+					}
+			        set_party_name = {
+				        ideology = monarchism
+				        long_name = "Khalifatul Khamis"
+				        name = "Khalifatul Khamis"
+			        }
+					drop_cosmetic_tag = yes
+				}
+			}
+			if = {
+				limit = { country_exists = LAR LAR = { is_subject_of = INO } }
+				LAR = {
+					set_politics = {
+			            ruling_party = monarchism
+			        }
+					set_popularities = {
+						monarchism = 100
+					}
+			        set_party_name = {
+				        ideology = monarchism
+				        long_name = "Dinasti Larantuka"
+				        name = "Dinasti Larantuka"
+			        }
+					drop_cosmetic_tag = yes
+				}
+			}
+			if = {
+				limit = {
+					country_exists = HOL
+					country_exists = WPA
+					WPA = { is_subject_of = HOL }
+					has_country_flag = SPHERE_Dutch_Indonesian_Union
+					OR = {
+						669 = { OR = { is_owned_by = HOL is_owned_by = WPA } }
+						858 = { OR = { is_owned_by = HOL is_owned_by = WPA } }
+					}
+				}
+				WPA = {
+					if = {
+						limit = { 858 = { is_owned_by = HOL } }
+						transfer_state = 858
+					}
+					858 = {
+						if = {
+							limit = { is_owned_by = WPA }
+							add_core_of = INO
+						}
+					}
+					if = {
+						limit = { 669 = { is_owned_by = HOL } }
+						transfer_state = 669
+					}
+					669 = {
+						if = {
+							limit = { is_owned_by = WPA }
+							add_core_of = INO
+						}
+					}
+					set_cosmetic_tag = DNG
+					if = {
+						limit = { 858 = { is_owned_by = WPA } }
+						set_capital = { state = 858 }
+					}
+					if = {
+						limit = { has_war_with = INO }
+						white_peace = INO
+					}
+				}
+				HOL = {
+					if = {
+						limit = { WPA = { is_in_faction_with = HOL } }
+						remove_from_faction = WPA
+					}
+					set_autonomy = { target = WPA autonomy_state = autonomy_colony }
+				}
+				WPA = {
+						set_politics = {
+							ruling_party = neutrality
+						}
+						set_popularities = {
+		                    nationalist = 15
+							neutrality = 85
+						}
+						set_party_name = {
+						    ideology = neutrality
+						    long_name = "Gouverneur van Nederlands Nieuw-Guinea"
+						    name = "Gouverneur van Nederlands Nieuw-Guinea"
+					    }
+						set_party_name = {
+						    ideology = nationalist
+						    long_name = "Partai Kemerdekaan Indonesia Irian"
+						    name = "Partai Kemerdekaan Indonesia Irian"
+					    }
+
+						retire_character = WPA_Tony_Lovink
+						remove_ideas = WPA_The_Jewels_of_Asia
+						remove_ideas = WPA_Legacy_of_VOC
+						remove_ideas = WPA_Unpopular_War
+						leave_faction = yes
+						country_event = {
+							id = WPA.1
+							days = 41
+						}
+				}
+			}
+
+			if = {
+				limit = { country_exists = INS INS = { is_subject_of = INO } }
+				INS = {
+					set_cosmetic_tag = INS_INO
+					set_popularities = {
+						Social_Democratic = 27
+		                democratic = 33
+		                Liberal_Conservatism = 25
+		                Christian_Democratic = 15
+	                }
+					set_politics = {
+			            ruling_party = Christian_Democratic
+			        }
+			        set_party_name = {
+				        ideology = Christian_Democratic
+				        long_name = "Kabinet Tatengkeng I"
+				        name = "Kabinet Tatengkeng I"
+			        }
+				}
+			}
+
 		}
+		load_focus_tree = { tree = INO_Hatta_50s keep_completed = yes }
 	}
 }
 
@@ -1577,9 +1678,21 @@ country_event = {
 		name = indonesia.9.a
 		custom_effect_tooltip = tt_debt_INO
 		set_temp_variable = { purchase_amount_temp = 1 }
-		set_temp_variable = { lender_temp = 1 }
-		set_temp_variable = { current_index_temp = 2 }
-		set_temp_variable = { loan_no_payout_temp = 0 }
+		set_temp_variable = { loan_no_payout_temp = 1 }
+		if = {
+			limit = {
+				country_exists = HOL
+				has_country_flag = SPHERE_Dutch_Indonesian_Union
+			}
+			HOL = { save_global_event_target_as = cwic_loan_lender }
+			set_temp_variable = { lender_temp = 11 }
+			set_temp_variable = { loan_interest_temp = 3 }
+			set_temp_variable = { loan_years_temp = 15 }
+		}
+		else = {
+			set_temp_variable = { lender_temp = 2 }
+			set_temp_variable = { current_index_temp = 2 }
+		}
 		cwic_take_loan = yes
 	}
 }
@@ -1597,22 +1710,91 @@ country_event = {
 	option = {
 		name = indonesia.10.a
 		add_political_power = 25
-		hidden_effect = {
-			news_event = {
-                id = indonesia.2
-                days = 70
+	}
+}
+# Dutch response to Indonesia's Round Table offer.
+country_event = {
+	id = indonesia.400
+	title = indonesia.400.t
+	desc = indonesia.400.d
+	picture = GFX_INO_5
+	is_triggered_only = yes
+
+	option = {
+		name = indonesia.400.a
+		trigger = { INO_roundtable_union_reply_valid = yes }
+		ai_chance = { factor = 80 }
+		set_country_flag = SPHERE_Dutch_Indonesian_Union
+		FROM = {
+			clr_country_flag = INO_union_request_pending
+			clr_country_flag = INO_union_declined
+			set_country_flag = SPHERE_Dutch_Indonesian_Union
+			set_temp_variable = { New_sphere_leader = HOL.id }
+			add_to_sphere = yes
+			if = {
+				limit = { NOT = { has_market_access_with = HOL } }
+				give_market_access = HOL
 			}
-			country_event = {
-				id = Indonesian_National_Revolution.49 
-				days = 70
+			every_owned_state = {
+				add_to_variable = { INO_Party_SUPPORT_LOCAL^1 = -10 }
+				add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = -5 }
 			}
-			country_event = {
-				id = Indonesian_National_Revolution.31 
-				days = 118
+			custom_effect_tooltip = PKI_SUPPORT_TT_DECREASE_VAR_10
+			custom_effect_tooltip = PNI_SUPPORT_TT_DECREASE_VAR_5
+			set_temp_variable = { INO_Army_TNI_Temp = -0.15 }
+			INO_Armed_Forces_Capability_Change_Effect = yes
+		}
+	}
+	option = {
+		name = indonesia.400.b
+		ai_chance = {
+			factor = 20
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				INO_roundtable_union_reply_valid = yes
+			}
+		}
+		if = {
+			limit = {
+				country_exists = INO
+				FROM = { tag = INO has_country_flag = INO_union_request_pending }
+			}
+			FROM = {
+				clr_country_flag = INO_union_request_pending
+				set_country_flag = INO_union_declined
 			}
 		}
 	}
 }
+
+# Initialize the opening social laws in Indonesian country-event scope.
+country_event = {
+	id = indonesia.401
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { has_focus_tree = Indonesia_50s }
+
+	immediate = {
+		if = {
+			limit = { NOT = { has_variable = current_workers_policy } }
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_workers_ideas = yes
+		}
+		if = {
+			limit = { NOT = { has_variable = current_media_policy } }
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_media_ideas = yes
+		}
+		if = {
+			limit = { NOT = { has_variable = current_minorities_policy } }
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_minorities_ideas = yes
+		}
+	}
+}
+
 country_event = {
 	id = indonesia.11
     immediate = { }

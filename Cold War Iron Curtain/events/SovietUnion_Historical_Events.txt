@@ -102,43 +102,43 @@ country_event = { #Death of Stalin
 }
 country_event = { #KhrushchevRemoval
 	id = soviet_leader_change.2
-	immediate = { }
 	title = soviet_leader_change.2.t
 	desc = soviet_leader_change.2.desc
 	picture = GFX_KhruschevRel_2
 	
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		has_focus_tree = SOV_Khruschev
+		has_completed_focus = SOV_review_khrushchev_plans
+	}
 
 	immediate = {
+		set_country_flag = SOV_1964_presidium_held
 		complete_national_focus = SOV_special_presidium_meeting
 	}
 	option = {
 		name = soviet_leader_change.2.o.A
 		trigger = {
 			OR = {
-				has_country_flag = SOV_KHR_Loss
-				has_country_flag = SOV_KHR_Successful_Plan
+				has_game_rule = { rule = SOV_1964_presidium option = SOV_BREZHNEV_1964 }
+				AND = {
+					has_game_rule = { rule = SOV_1964_presidium option = DEFAULT }
+					OR = { is_historical_focus_on = yes has_country_flag = SOV_KHR_Loss has_country_flag = SOV_KHR_Successful_Plan }
+				}
 			}
 		}
 		ai_chance = {
-			factor = 50
+			base = 50
 			modifier = {
 				factor = 1000
 				is_historical_focus_on = yes
 				has_game_rule = { rule = SOV_1964_presidium option = DEFAULT }
 			}
-			modifier = {
-				factor = 1000
-				has_game_rule = { rule = SOV_1964_presidium option = SOV_BREZHNEV_1964 }
-			}
-			modifier = {
-				factor = 0
-				has_game_rule = { rule = SOV_1964_presidium option = SOV_KHRUSHCHEV_1964 }
-			}
 		}
-		DDR = {
-			country_event = SOV_GDR.1
+		if = {
+			limit = { country_exists = DDR }
+			DDR = { country_event = SOV_GDR.1 }
 		}
 		load_focus_tree = {
 			tree = SOV_Brezhnevite
@@ -158,24 +158,19 @@ country_event = { #KhrushchevRemoval
 		name = soviet_leader_change.2.o.C
 		trigger = {
 			OR = {
-				has_country_flag = SOV_KHR_Successful_Plan_even_better
-				has_country_flag = SOV_KHR_Successful_Plan
+				has_game_rule = { rule = SOV_1964_presidium option = SOV_KHRUSHCHEV_1964 }
+				AND = {
+					has_game_rule = { rule = SOV_1964_presidium option = DEFAULT }
+					OR = { has_country_flag = SOV_KHR_Successful_Plan_even_better has_country_flag = SOV_KHR_Successful_Plan }
+				}
 			}
 		}
 		ai_chance = {
-			factor = 50
+			base = 50
 			modifier = {
 				factor = 0
 				is_historical_focus_on = yes
 				has_game_rule = { rule = SOV_1964_presidium option = DEFAULT }
-			}
-			modifier = {
-				factor = 1000
-				has_game_rule = { rule = SOV_1964_presidium option = SOV_KHRUSHCHEV_1964 }
-			}
-			modifier = {
-				factor = 0
-				has_game_rule = { rule = SOV_1964_presidium option = SOV_BREZHNEV_1964 }
 			}
 		}
 		load_focus_tree = {
@@ -253,6 +248,7 @@ country_event = { #Brezhdeath
 			limit = { has_idea = Yuri_Andropov }
 			remove_ideas = Yuri_Andropov
 		}
+		if = { limit = { has_idea = SOV_BREZ_security_reorganisation } remove_ideas = SOV_BREZ_security_reorganisation }
 		kill_country_leader = yes
 		create_country_leader = {
 			name = "Yuri Andropov"
@@ -274,7 +270,7 @@ country_event = { #Brezhdeath
 }
 country_event = { #APG
 	id = soviet_leader_change.5
-	immediate = { }
+	immediate = { set_country_flag = anti_party_group_coup }
 	title = soviet_leader_change.5.t
 	desc = soviet_leader_change.5.desc
 	picture = GFX_KhruschevRel_2
@@ -300,11 +296,9 @@ country_event = { #APG
 				has_game_rule = { rule = SOV_1957_anti_party_group option = SOV_APG_OLD_GUARD }
 			}
 		}
+		set_country_flag = SOV_1957_Khrushchev_retained
 		complete_national_focus = SOV_anti_party_group_coup
 		complete_national_focus = SOV_khrushchevs_union
-		hidden_effect = {
-			country_event = { id = soviet_leader_change.2 days = 2672 }
-		}
 	}
 
 	option = {
@@ -459,7 +453,7 @@ country_event = {
 	fire_only_once = yes
 
 	option = {
-	    load_focus_tree = SOV_Ustinov
+		load_focus_tree = { tree = SOV_Ustinov keep_completed = yes }
 		complete_national_focus = SOV_ustinovs_union
 		name = soviet_leader_change.9.A
 		ai_chance = {

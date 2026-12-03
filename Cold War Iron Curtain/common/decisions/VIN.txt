@@ -41,20 +41,27 @@ VIN_Developmental_Scheme = {
 		fire_only_once = yes
 		visible = {
 			OR = {
-				has_completed_focus = VIN_Request_Economic_Aid_From_America
-				has_completed_focus = VIN_Request_Economic_Aid_From_Socialist_Countries
+				has_country_flag = VIN_American_Aid_Accepted
+				has_country_flag = VIN_Socialist_Aid_Accepted
 			}
 		}
 		cost = 100
 		complete_effect = {
-			1760 = {
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 1760 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = office_park size > 0 include_locked = no } } }
+				1760 = {
+					add_building_construction = { type = office_park level = 1 instant_build = yes }
 				}
 			}
-			set_temp_variable = { money_change_temp = 0.1 } cwic_change_money = yes
+			else = {
+				capital_scope = {
+					if = {
+						limit = { is_owned_by = ROOT is_controlled_by = ROOT NOT = { development_level_five_check = yes } }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 		}
 	}
 	VIN_Rebuild_River_Levees = {

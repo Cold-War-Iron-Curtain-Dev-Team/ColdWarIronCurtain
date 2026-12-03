@@ -815,7 +815,7 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Pro_Soviet_Policy #Soviets take a pro-Soviet move, will lead to some negative spirits as US cuts off wheat and other aid
-		icon = GFX_goal_ussr_comecon
+		icon = GFX_generic_focus_ussr_soviet_accord
 		cost = 10.00
 offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -1218,7 +1218,7 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Soviet_Neutrality_Over_Border_Dispute #Soviets publicly do not back anyside, annoying China, satisfying India
-		icon = GFX_goal_SOV_deal
+		icon = GFX_The_Armenian_Azeri_Border_Problem
 		cost = 10.00
 offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -1584,11 +1584,17 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		x = 16
 		y = 14
 			search_filters = { IC_FILTER }
-			available = {
-				always = no
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PRC_60s_indian_boundary_disputed_tt
+				country_exists = PRC
+				NOT = { cwic_prc_60s_indian_border_already_settled = yes }
 			}
+		}
 		completion_reward = {
-
+			custom_effect_tooltip = PRC_60s_indian_policy_choice_tt
+			set_country_flag = diplomatic_path_unlocked
+			set_country_flag = military_path_unlocked
 		}
 	}
 	focus = {
@@ -1599,13 +1605,14 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
 			focus = IND_60s_Chinese_Border_Dispute
 		}
-		mutually_exclusive = {
-			focus = IND_60s_Implement_Forward_Policy
-		}
 		x = 14
 		y = 15
 		available = {
-			has_country_flag = diplomatic_path_unlocked
+			custom_trigger_tooltip = {
+				tooltip = PRC_60s_indian_boundary_diplomacy_tt
+				has_country_flag = diplomatic_path_unlocked
+				NOT = { has_completed_focus = IND_60s_Implement_Forward_Policy }
+			}
 		}
 			search_filters = { IC_FILTER }
 		completion_reward = {
@@ -1670,24 +1677,43 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		y = 17
 			search_filters = { IC_FILTER }
 		completion_reward = {
-			PRC = {
-				country_event = SINO_INDIAN_WAR.2
+			if = {
+				limit = { cwic_prc_60s_can_open_indian_border_talks = yes }
+				custom_effect_tooltip = PRC_60s_indian_boundary_offer_tt
+				cwic_prc_60s_open_indian_border_talks = yes
+				PRC = { country_event = SINO_INDIAN_WAR.2 }
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PRC_60s_indian_boundary_talks_available_tt
+				cwic_prc_60s_can_open_indian_border_talks = yes
 			}
 		}
 	}
 	focus = {
 		id = IND_60s_Implement_Forward_Policy #Historical route India employs forward policy
-		icon = GFX_SwingtheSword
+		icon = GFX_Criticize_Great_Leap_Forward
 		cost = 10.00
 offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
 			focus = IND_60s_Chinese_Border_Dispute
 		}
-		mutually_exclusive = {
-			focus = IND_60s_Attempt_Diplomatic_Effort
-		}
 		available = {
-			has_country_flag = military_path_unlocked
+			custom_trigger_tooltip = {
+				tooltip = PRC_60s_indian_boundary_forward_policy_tt
+				country_exists = PRC
+				NOT = { cwic_prc_60s_indian_border_already_settled = yes }
+				has_country_flag = military_path_unlocked
+				NOR = {
+					has_country_flag = PRC_RAJ_boundary_agreed
+					has_country_flag = PRC_RAJ_boundary_pending
+				}
+				OR = {
+					NOT = { has_completed_focus = IND_60s_Attempt_Diplomatic_Effort }
+					has_country_flag = PRC_RAJ_boundary_refused
+				}
+			}
 		}
 		x = 18
 		y = 15
@@ -1800,7 +1826,7 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Approach_UN_For_Ceasefire #Will start the end of war chain of events to determine the final treaty
-		icon = GFX_un
+		icon = GFX_Ceasefire_in_Karabach
 		cost = 10.00
 offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -1820,7 +1846,7 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Treaty_Of_Delhi #From end of war event chain, Indian victory
-		icon = GFX_unknown
+		icon = GFX_generic_focus_diplomacy_treaty_signing
 		cost = 10.00
 offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -2393,7 +2419,7 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Agree_To_UN_Ceasefire #Starts end of war chain of events
-		icon = GFX_un
+		icon = GFX_Ceasefire_in_Karabach
 		cost = 10.00
 offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -2414,7 +2440,7 @@ offset = { 	y = -1	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Surrender_Of_Dhaka #Final result if Pakistan defeated
-		icon = GFX_unknown
+		icon = GFX_generic_focus_diplomacy_eagle_and_bear
 		cost = 10.00
 offset = { 	y = -1	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -2614,7 +2640,7 @@ offset = { 	y = -5	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_End_Private_Partnerships
-		icon = GFX_crush_monopolies
+		icon = GFX_DDR_Private_Enterprise_Partnerships
 		cost = 10.00
 offset = { 	y = -5	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -2667,7 +2693,7 @@ offset = { 	y = -5	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Move_Away_From_Non_Alignment #Shift to the socialist camp
-		icon = GFX_generic_socialist_propaganda
+		icon = GFX_Co_Opt_Non_Communist_Parties_KPA
 		cost = 10.00
 offset = { 	y = -5	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -2743,7 +2769,7 @@ offset = { 	y = -5	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Party_Conference #Communist party conference, this will lead to the emergence of two factions of the party one Maoist the other pro-Soviet
-		icon = GFX_TheDebate
+		icon = GFX_Second_Party_Conference
 		cost = 10.00
 offset = { 	y = -5	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -3496,7 +3522,7 @@ offset = { 	y = -5	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Export_The_Revolution #Ensure socialism is not stiffled in our region
-		icon = GFX_Generic_Revolutionary_Government
+		icon = GFX_NicaraguanRevolution
 		cost = 10.00
 offset = { 	y = -5	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -3999,7 +4025,7 @@ offset = { 	y = -5	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Srikakulum_Unrest #Small event chain over this peasant uprising
-		icon = GFX_unknown
+		icon = GFX_Issue_of_Unrest
 		cost = 10.00
 offset = { 	y = -5	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -4086,7 +4112,7 @@ offset = { 	y = -5	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Announce_Bank_Nationalization
-		icon = GFX_nationalize_banks
+		icon = GFX_generic_focus_economics_banker
 		cost = 10.00
 offset = { 	y = -5	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -4590,7 +4616,7 @@ offset = { 	y = -5	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Hold_Border_Talks_With_China #Improve relations with China
-		icon = GFX_PRC_Census
+		icon = GFX_Meet_with_Sikhs
 		cost = 10.00
 offset = { 	y = -5	trigger = {	tag = RAJ }	}
 		prerequisite = {
@@ -5088,7 +5114,7 @@ offset = { 	y = -5	trigger = {	tag = RAJ }	}
 	}
 	focus = {
 		id = IND_60s_Nagaland_Unrest #Event chain on this movement
-		icon = GFX_goal_unknown
+		icon = GFX_Issue_of_Unrest
 		cost = 10.00
 offset = { 	y = -5	trigger = {	tag = RAJ }	}
 		prerequisite = {

@@ -14,7 +14,7 @@ shared_focus = {
 
 shared_focus = {
 	id = EGY_Partition_of_Sudan
-	icon = GFX_african_diplomacy
+	icon = GFX_generic_focus_politics_parliament_handshake
 	search_filters = {
 		IC_FILTER
 	}
@@ -24,6 +24,7 @@ shared_focus = {
 	}
 	mutually_exclusive = {
 		focus = EGY_Full_Annexation
+		focus = EGY_The_Republic_of_Sudan
 	}
 	x = 42
 	y = 3
@@ -37,26 +38,34 @@ shared_focus = {
 				has_game_rule = { rule = EGY_fate_of_sudan option = DEFAULT }
 			}
 		}
+		country_exists = SUD
+		SUD = { is_subject_of = ENG }
 	}
 	completion_reward = {
-		annex_country = {
-			target = SUD
-			transfer_troops = yes
-		}
-		release = SSU
-		every_owned_state = {
+		if = {
 			limit = {
-				is_core_of = SUD
+				country_exists = SUD
+				SUD = { is_subject_of = ENG }
 			}
-			add_core_of = EGY
+			annex_country = {
+				target = SUD
+				transfer_troops = yes
+			}
+			release = SSU
+			every_owned_state = {
+				limit = {
+					is_core_of = SUD
+				}
+				add_core_of = EGY
+			}
+			news_event = sudan_part.1
 		}
-		news_event = sudan_part.1
 	}
 }
 
 shared_focus = {
 	id = EGY_The_Anglo_Egyptian_Sudan
-	icon = GFX_Anglo_Egyptian_Co_Operation
+	icon = GFX_generic_focus_politics_parliament_handshake
 	search_filters = {
 		IC_FILTER
 	}
@@ -81,9 +90,6 @@ shared_focus = {
 	prerequisite = {
 		focus = EGY_The_Anglo_Egyptian_Sudan
 	}
-	mutually_exclusive = {
-		focus = EGY_The_Republic_of_Sudan
-	}
 	x = 40
 	y = 2
 	available = {
@@ -96,10 +102,18 @@ shared_focus = {
 				has_game_rule = { rule = EGY_fate_of_sudan option = DEFAULT }
 			}
 		}
+		country_exists = ENG
+		country_exists = SUD
+		SUD = { is_subject_of = ENG }
 	}
 	completion_reward = {
-		ENG = {
-			country_event = sudan_egy.1
+		if = {
+			limit = {
+				country_exists = SUD
+				SUD = { is_subject_of = ENG }
+				country_exists = ENG
+			}
+			ENG = { country_event = sudan_egy.1 }
 		}
 	}
 }
@@ -116,6 +130,7 @@ shared_focus = {
 	}
 	mutually_exclusive = {
 		focus = EGY_Partition_of_Sudan
+		focus = EGY_The_Republic_of_Sudan
 	}
 	x = 38
 	y = 3
@@ -130,17 +145,25 @@ shared_focus = {
 				has_game_rule = { rule = EGY_fate_of_sudan option = DEFAULT }
 			}
 		}
+		country_exists = SUD
+		SUD = { is_subject_of = ENG }
 	}
 	completion_reward = {
-		annex_country = {
-			target = SUD
-			transfer_troops = yes
-		}
-		every_owned_state = {
+		if = {
 			limit = {
-				is_core_of = SUD
+				country_exists = SUD
+				SUD = { is_subject_of = ENG }
 			}
-			add_core_of = EGY
+			annex_country = {
+				target = SUD
+				transfer_troops = yes
+			}
+			every_owned_state = {
+				limit = {
+					is_core_of = SUD
+				}
+				add_core_of = EGY
+			}
 		}
 	}
 }
@@ -155,9 +178,6 @@ shared_focus = {
 	prerequisite = {
 		focus = EGY_The_Anglo_Egyptian_Sudan
 	}
-	mutually_exclusive = {
-		focus = EGY_Push_for_Annexation
-	}
 	available = {
 		date > 1955.12.1
 		OR = {
@@ -165,11 +185,30 @@ shared_focus = {
 			has_game_rule = { rule = EGY_fate_of_sudan option = DEFAULT }
 			has_game_rule = { rule = EGY_fate_of_sudan option = INDEPENDENT_SUDAN }
 		}
+		country_exists = SUD
+		NOT = { has_war_with = SUD }
+		SUD = { is_subject = no }
+		OR = { NOT = { has_completed_focus = EGY_Push_for_Annexation } has_country_flag = EGY_SUDAN_REQUEST_DECLINED }
 	}
 	x = 44
 	y = 2
 	completion_reward = {
-		custom_effect_tooltip = egysud.tt.1
+		if = {
+			limit = {
+				country_exists = SUD
+				NOT = { has_war_with = SUD }
+				SUD = { is_subject = no }
+			}
+			add_opinion_modifier = { target = SUD modifier = small_increase }
+			SUD = { add_opinion_modifier = { target = EGY modifier = small_increase } }
+		}
+	}
+	mutually_exclusive = {
+		focus = EGY_Full_Annexation
+		focus = EGY_Partition_of_Sudan
+	}
+	bypass = {
+		OR = { NOT = { country_exists = SUD } has_war_with = SUD }
 	}
 }
 
@@ -186,7 +225,21 @@ shared_focus = {
 	x = 53
 	y = 1
 	completion_reward = {
-		add_political_power = 200
+		if = {
+			limit = {
+				801 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
+			801 = {
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+			}
+		}
+	}
+	available = {
+		801 = { is_owned_by = ROOT is_controlled_by = ROOT }
+	}
+	bypass = {
+		NOT = { 801 = { is_owned_by = ROOT } }
 	}
 }
 
@@ -206,11 +259,17 @@ shared_focus = {
 		EGY = {
 			has_completed_focus = EGY_The_Egyptian_Revolution
 		}
+		country_exists = ISR
 	}
 	completion_reward = {
-		add_political_power = 100
-		ISR = {
-			country_event = israel.22
+		if = {
+			limit = {
+				country_exists = ISR
+			}
+			ISR = { country_event = israel.22 }
 		}
+	}
+	bypass = {
+		NOT = { country_exists = ISR }
 	}
 }
