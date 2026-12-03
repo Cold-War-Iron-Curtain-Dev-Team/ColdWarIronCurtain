@@ -14,18 +14,19 @@ focus_tree = {
 	focus = {
 		id = JAP_The_Yoshida_Administration
 		icon = GFX_JAP_The_Yoshida_Administration
-		cost = 1
 		x = 0
 		y = 1
 		#available = { always = no }
 		allow_branch = { has_country_flag = JAP_Shigeru_Yoshida_Prime_Minister }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_The_Yoshida_Administration_outcome_tt
 			add_political_power = 100
 			hidden_effect = {
 				scoped_play_song = "Taiga_From_the_Orient"
 				country_event = { id = jap_yoshida.17 }
 			}
 		}
+		cost = 3
 	}
 	focus = {
 		id = JAP_Reverse_Course
@@ -54,7 +55,6 @@ focus_tree = {
 		prerequisite = { focus = JAP_The_Yoshida_Administration }
 		completion_reward = {
 			custom_effect_tooltip = JAP_National_Diet_appease_public_2_tt
-			custom_effect_tooltip = JAP_domestic_influence_increase_10_tt
 			increase_service_policy = yes
 			add_power_balance_value = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
@@ -75,7 +75,6 @@ focus_tree = {
 		prerequisite = { focus = JAP_The_Yoshida_Administration }
 		completion_reward = {
 			add_stability = 0.05
-			custom_effect_tooltip = JAP_domestic_influence_increase_10_tt
 			increase_service_policy = yes
 			add_power_balance_value = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
@@ -108,21 +107,18 @@ focus_tree = {
 		#available = { always = no }
 		prerequisite = { focus = JAP_Reverse_Course }
 		completion_reward = {
-			JAP_Increase_GHQ_Influence = yes
-			add_timed_idea = {
-				idea = Extensive_American_Economic_Aid
-				days = 1000
-			}
-			JAP = {
-				add_opinion_modifier = {
-					target = USA
-					modifier = gave_economic_aid
-				}
-			}
-			hidden_effect = {
-				set_variable = { THIS.idea_len_@token:Extensive_American_Economic_Aid = 1000 }
-				set_variable = { THIS.idea_date_@token:Extensive_American_Economic_Aid = global.num_days }
-			}
+			USA = { country_event = { id = jap_rework.1 } }
+
+		}
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			} }
 		}
 	}
 	focus = {
@@ -163,7 +159,6 @@ focus_tree = {
 		prerequisite = { focus = JAP_Public_Offices_Election_Act }
 		completion_reward = {
 			custom_effect_tooltip = JAP_National_Diet_appease_public_2_tt
-			custom_effect_tooltip = JAP_domestic_influence_increase_10_tt
 			add_power_balance_value = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
 				value = -0.05
@@ -191,7 +186,6 @@ focus_tree = {
 		prerequisite = { focus = JAP_Public_Assistance_Act }
 		completion_reward = {
 			increase_welfare_rate = yes
-			custom_effect_tooltip = JAP_domestic_influence_increase_10_tt
 			add_power_balance_value = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
 				value = -0.05
@@ -201,19 +195,24 @@ focus_tree = {
 	focus = {
 		id = JAP_Tuberculosis_Prevention_Act
 		icon = GFX_generic_focus_politics_redrawing_the_map
-		cost = 11
 		x = 3
 		y = 3
 		#available = { always = no }
 		prerequisite = { focus = JAP_Public_Assistance_Act }
-		completion_reward = {
-			custom_effect_tooltip = Healthcare_Plus
-			set_temp_variable = { money_change_temp = -0.040 }
-            cwic_change_money = yes
-			hidden_effect = {
-				increase_healthcare_rate = yes
-			}
+		available = {
+			check_variable = { healthcare_level_value < 20 }
+
 		}
+		completion_reward = {
+			increase_healthcare_rate = yes
+
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { healthcare_level_value < 20 }
+			} }
+		}
+		cost = 5
 	}
 	focus = {
 		id = JAP_Influence_on_Bureaucrats
@@ -318,6 +317,7 @@ focus_tree = {
 		#available = { always = no }
 		prerequisite = { focus = JAP_Subversive_Activities_Prevention_Act }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_Establishment_of_Public_Safety_Agency_outcome_tt
 			increase_cpi_policy = yes
 			hidden_effect = {
 				country_event = { id = jap_yoshida.60 }
@@ -346,12 +346,18 @@ focus_tree = {
 		cost = 11
 		x = 1
 		y = 6
-		available = { check_variable = { JAP_cabinet_approval > 50 } }
 		prerequisite = { focus = JAP_Police_Act }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_Self_Defense_Forces_Personnel_Ethics_Act_outcome_tt
 			increase_military_policy = yes
 			hidden_effect = {
-				country_event = { id = jap_yoshida.59 }
+				news_event = { id = jap_yoshida.59 }
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_Self_Defense_Forces_Personnel_Ethics_Act_gate_tt
+				check_variable = { JAP_cabinet_approval > 50 }
 			}
 		}
 	}
@@ -391,6 +397,7 @@ focus_tree = {
 		prerequisite = { focus = JAP_Self_Defense_Forces_Personnel_Ethics_Act }
 		prerequisite = { focus = JAP_Establishment_of_National_Safety_Forces }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_MSA_Aid_outcome_tt
 			add_timed_idea = {
 				idea = Extensive_American_Economic_Aid
 				days = 365
@@ -564,7 +571,6 @@ focus_tree = {
 		#available = { always = no }
 		completion_reward = {
 			increase_welfare_rate = yes
-			custom_effect_tooltip = JAP_domestic_influence_increase_10_tt
 		}
 	}
 	focus = {
@@ -575,15 +581,26 @@ focus_tree = {
 		y = 7
 		prerequisite = { focus = JAP_Reform_Local_Tax_System }
 		#available = { always = no }
+		bypass = {
+			NOT = { any_owned_state = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+					state_development_requirements_met = yes
+				} }
+		}
 		completion_reward = {
-			custom_effect_tooltip = JAP_domestic_influence_increase_10_tt
-			random_owned_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			set_temp_variable = { development_progress_change = 10 }
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+					state_development_requirements_met = yes
 				}
+				cwic_add_development_progress = yes
 			}
 		}
 	}
@@ -596,6 +613,7 @@ focus_tree = {
 		allow_branch = { has_global_flag = korean_war }
 		#available = { always = no }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_Chosen_Tokuju_Economy_outcome_tt
 			JAP_Increase_Chosen_Econ_Boom = yes
 			random_owned_state = {
 				add_extra_state_shared_building_slots = 1
@@ -791,13 +809,8 @@ focus_tree = {
 		x = 9
 		y = 1
 		allow_branch = { has_country_flag = JAP_Japan_Starts_ReMilitarisation }
-		available = {
-			OR = {
-				has_completed_focus = JAP_Limited_ReMilitarisation
-				has_completed_focus = JAP_ReMilitarisation_of_Japan
-			}
-		}
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_Establishment_of_National_Police_Reserve_outcome_tt
 			load_oob = JAP_Keisatsu_Yobitai
 			capital_scope = {
 					JAP = {
@@ -850,6 +863,15 @@ focus_tree = {
 				country_event = { id = jap_yoshida.56 }
 			}
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_Establishment_of_National_Police_Reserve_gate_tt
+				OR = {
+				has_completed_focus = JAP_Limited_ReMilitarisation
+				has_completed_focus = JAP_ReMilitarisation_of_Japan
+				}
+			}
+		}
 	}
 	focus = {
 		id = JAP_Recruit_New_Officers
@@ -877,7 +899,6 @@ focus_tree = {
 		cost = 11
 		x = 10
 		y = 2
-		available = { has_country_flag = JAP_Ease_Our_Criteria_of_Nationalist_Purge_decision }
 		prerequisite = { focus = JAP_Establishment_of_National_Police_Reserve }
 		completion_reward = {
 			custom_effect_tooltip = JAP_Recall_Ex_Higher_Officers_tt
@@ -895,6 +916,12 @@ focus_tree = {
 			set_country_flag = JAP_kumao_imoto
 			hidden_effect = {
 				country_event = { id = jap_yoshida.27 }
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_Recall_Ex_Higher_Officers_gate_tt
+				has_country_flag = JAP_Ease_Our_Criteria_of_Nationalist_Purge_decision
 			}
 		}
 	}
@@ -924,7 +951,6 @@ focus_tree = {
 		cost = 11
 		x = 10
 		y = 3
-		available = { has_country_flag = JAP_Ease_Our_Criteria_of_Nationalist_Purge_decision }
 		prerequisite = { focus = JAP_Recall_Ex_Higher_Officers }
 		prerequisite = { focus = JAP_Recruit_New_Officers }
 		completion_reward = {
@@ -945,6 +971,12 @@ focus_tree = {
 			set_country_flag = JAP_genkichi_hamaguchi
 			set_country_flag = JAP_minoru_genda
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_Recall_Ex_Naval_Officers_gate_tt
+				has_country_flag = JAP_Ease_Our_Criteria_of_Nationalist_Purge_decision
+			}
+		}
 	}
 	focus = {
 		id = JAP_Establishment_of_Maritime_Guard
@@ -956,6 +988,7 @@ focus_tree = {
 		prerequisite = { focus = JAP_Recall_Ex_Naval_Officers }
 		prerequisite = { focus = JAP_Recruit_New_Naval_Officers }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_Establishment_of_Maritime_Guard_outcome_tt
 			increase_navy_policy = yes
 			hidden_effect = {
 				country_event = { id = jap_yoshida.57 }
@@ -968,7 +1001,6 @@ focus_tree = {
 		cost = 11
 		x = 9
 		y = 5
-		available = { check_variable = { JAP_cabinet_approval > 50 } }
 		prerequisite = { focus = JAP_Establishment_of_Maritime_Guard }
 		completion_reward = {
 			load_oob = JAP_Hoantai
@@ -989,6 +1021,12 @@ focus_tree = {
 			}
 			add_manpower = 500
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_Establishment_of_National_Safety_Forces_gate_tt
+				check_variable = { JAP_cabinet_approval > 50 }
+			}
+		}
 	}
 	focus = {
 		id = JAP_Establishment_of_Japan_Self_Defence_Forces
@@ -996,9 +1034,9 @@ focus_tree = {
 		cost = 1
 		x = 9
 		y = 7
-		available = { check_variable = { JAP_cabinet_approval > 60 }}
 		prerequisite = { focus = JAP_Establishment_of_National_Safety_Forces }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_Establishment_of_Japan_Self_Defence_Forces_outcome_tt
 			load_oob = JAP_JSDF
 			JAP_Decrease_Japanese_Pacifism = yes
 			increase_military_policy = yes
@@ -1014,9 +1052,15 @@ focus_tree = {
 			hidden_effect = {
 				if = {
 					limit = { check_variable = { JAP_cabinet_approval < 30 } }
-					country_event = { id = jap_yoshida.29 days = 14 }
+					news_event = { id = jap_yoshida.29 days = 14 }
 					news_event = { id = jap_yoshida.46 }
 				}
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_Establishment_of_Japan_Self_Defence_Forces_gate_tt
+				check_variable = { JAP_cabinet_approval > 60 }
 			}
 		}
 	}
@@ -1040,16 +1084,17 @@ focus_tree = {
 	focus = {
 		id = JAP_Seven_Principles_of_Peace_Treaty
 		icon = GFX_generic_focus_diplomacy_peace_talks
-		cost = 11
 		x = -16
 		y = 2
 		prerequisite = { focus = JAP_Dulles_visits_Japan }
 		#available = { always = no }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_Seven_Principles_of_Peace_Treaty_outcome_tt
 			hidden_effect = {
 				country_event = { id = jap_yoshida.4 }
 			}
 		}
+		cost = 4
 	}
 	focus = {
 		id = JAP_Dulless_Request
@@ -1079,6 +1124,10 @@ focus_tree = {
 				value = -0.02
 			}	
 		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_ReMilitarisation_of_Japan
@@ -1090,6 +1139,7 @@ focus_tree = {
 		prerequisite = { focus = JAP_Dulless_Request }
 		mutually_exclusive = { focus = JAP_DeMilitarisation_of_Japan }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_ReMilitarisation_of_Japan_outcome_tt
 			increase_military_policy = yes
 			add_power_balance_value = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
@@ -1099,6 +1149,10 @@ focus_tree = {
 				set_country_flag = JAP_Japan_Starts_ReMilitarisation
 				mark_focus_tree_layout_dirty = yes
 			}
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
@@ -1213,12 +1267,15 @@ focus_tree = {
 		#available = { always = no }
 		prerequisite = { focus = JAP_Overall_Peace }
 		completion_reward = {
-			increase_military_policy = yes
 			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
 			hidden_effect = {
 				country_event = { id = jap_yoshida.14 }
 				JAP_cabinet_approval_increase_1 = yes
 			}
+		}
+		bypass = {
+			OR = { has_idea = un_member has_idea = UN_Security_Council_Member_Perm NOT = { cwic_un_votes_enabled = yes } }
+
 		}
 	}
 	focus = {
@@ -1229,14 +1286,23 @@ focus_tree = {
 		y = 7
 		#available = { always = no }
 		prerequisite = { focus = JAP_Pacific_Treaty }
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			any_country = { has_faction_template = faction_template_nato is_faction_leader = yes }
+			NATO_council_free = yes
+		}
 		completion_reward = {
-			USA = {
-				add_to_faction = JAP
-			}
-			add_power_balance_value = {
-				id = CWIC_bop_JAP_GHQ_balance_of_power
-				value = 0.1
-			}	
+			NATO_motion_to_join = yes
+
+		}
+		bypass = {
+			has_completed_focus = JAP_Pacific_Treaty
+			OR = { is_nato_member = yes NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				any_country = { has_faction_template = faction_template_nato is_faction_leader = yes }
+			} } }
 		}
 	}
 	focus = {
@@ -1246,9 +1312,9 @@ focus_tree = {
 		x = -18
 		y = 7
 		#available = { always = no }
-		prerequisite = { focus = JAP_Acknowledge_US_Military_Base_in_Japan }
 		mutually_exclusive = { focus = JAP_Total_DeMilitarisation }
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_Limited_ReMilitarisation_outcome_tt
 			add_power_balance_value = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
 				value = 0.02
@@ -1262,6 +1328,14 @@ focus_tree = {
 				set_country_flag = JAP_Japan_Starts_ReMilitarisation
 				mark_focus_tree_layout_dirty = yes
 			}
+		}
+		prerequisite = {
+			focus = JAP_Acknowledge_US_Military_Base_in_Japan
+			focus = JAP_ReMilitarisation_of_Japan
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
@@ -1279,6 +1353,10 @@ focus_tree = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
 				value = -0.02
 			}	
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
@@ -1348,7 +1426,6 @@ focus_tree = {
 		y = 8
 		available = { has_completed_focus = JAP_Overall_Peace }
 		prerequisite = { focus = JAP_Total_DeMilitarisation }
-		prerequisite = { focus = JAP_North_Atlantic_Demilitarisation_Plan }
 		completion_reward = {
 			add_power_balance_value = {
 				id = CWIC_bop_JAP_GHQ_balance_of_power
@@ -1384,12 +1461,12 @@ focus_tree = {
 		#available = { always = no }
 		prerequisite = {
 			focus = JAP_Early_Peace
-			focus = JAP_Japan_Joins_United_Nations
+			focus = JAP_Overall_Peace
 		}
 		prerequisite = {
 			focus = JAP_US_Japan_Defence_Treaty
 			focus = JAP_US_Japan_Administrative_Agreement
-			focus = JAP_Join_NATO
+			focus = JAP_North_Atlantic_Demilitarisation_Plan
 			focus = JAP_US_Japan_Relations_Treaty
 		}
 		mutually_exclusive = { focus = JAP_Continue_US_Occupation }
@@ -1403,6 +1480,14 @@ focus_tree = {
 				country_event = { id = jap_yoshida.18 }
 				JAP_cabinet_approval_increase_1 = yes
 			}
+		}
+		bypass = {
+			has_global_flag = San_Francisco_Peace_Treaty
+			NOT = { has_country_flag = JAP_Allied_Occupation_of_Japan }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
@@ -1438,6 +1523,10 @@ focus_tree = {
 			hidden_effect = {
 				JAP_cabinet_approval_decrease_1 = yes
 			}
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
 		}
 	}
 
@@ -1531,9 +1620,6 @@ focus_tree = {
 		cost = 6
 		x = -1
 		y = 1
-		available = {
-    		has_global_flag = korean_war_begun
-		}
 		prerequisite = {
 			focus = JAP_rebuilding_power_grid
 		}
@@ -1548,6 +1634,12 @@ focus_tree = {
 				}
 			}
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_logistics_hub_of_far_east_gate_tt
+				has_global_flag = korean_war_begun
+			}
+		}
 	}
 
 	focus = {
@@ -1556,9 +1648,6 @@ focus_tree = {
 		cost = 6
 		x = 1
 		y = 1
-		available = {
-    		has_global_flag = korean_war_begun
-		}
 		prerequisite = {
 			focus = JAP_rebuilding_power_grid
 		}
@@ -1583,6 +1672,12 @@ focus_tree = {
 				bonus = 0.5
 				uses = 1
 				category = support_anti_air
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_american_industrial_standards_gate_tt
+				has_global_flag = korean_war_begun
 			}
 		}
 	}
@@ -1767,6 +1862,7 @@ focus_tree = {
 		}
 		relative_position_id = JAP_the_factories_that_build_factories
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_join_colombo_plan_outcome_tt
 			add_ideas = JAP_asian_technical_cooperation_program_idea
 			if = {
 				limit = {
@@ -1970,8 +2066,6 @@ focus_tree = {
 ### ICHIRO HATOYAMA 1954-1956 ###########################################
 	focus = {
 		id = JAP_The_Hatoyama_Administration
-		icon = GFX_goal_unknown
-		cost = 10.00
 		x = 25
 		y = 0
 		allow_branch = {
@@ -1983,11 +2077,12 @@ focus_tree = {
 				scoped_play_song = "Taiga_From_the_Orient"
 			}
 		}
+		cost = 3
+		icon = GFX_JAP_The_Yoshida_Administration
 	}
 	
 	focus = {
 		id = JAP_Metropolitan_Area_Redevelopment_Law
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 19
 		y = 1
@@ -2046,11 +2141,11 @@ focus_tree = {
 			}
 			JAP_Increase_Jinmu_Econ_Boom = yes
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	
 	focus = {
 		id = JAP_Establish_the_Japan_Housing_Corporation
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 17
 		y = 2
@@ -2061,11 +2156,11 @@ focus_tree = {
 			JAP_Expanded_Housing_Increase_Effect = yes
 			JAP_Increase_Jinmu_Econ_Boom = yes
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	
 	focus = {
 		id = JAP_New_Board_of_Education_Law
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 17
 		y = 3
@@ -2079,11 +2174,11 @@ focus_tree = {
 				JAP_Leftist_Unrest_01_decrease = yes
 			}
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	
 	focus = {
 		id = JAP_Promote_Development_of_New_Settlements
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 21
 		y = 2
@@ -2101,11 +2196,11 @@ focus_tree = {
 				set_variable = { THIS.idea_date_@token:JAP_New_Settlements_Development = global.num_days }
 			}
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	
 	focus = {
 		id = JAP_Establish_the_Science_and_Technology_Agency
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 21
 		y = 3
@@ -2115,11 +2210,11 @@ focus_tree = {
 		completion_reward = {
 			add_ideas = JAP_Science_and_Technology_Agency
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	
 	focus = {
 		id = JAP_Japan_Highway_Public_Corporation_Law
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 19
 		y = 4
@@ -2147,11 +2242,11 @@ focus_tree = {
 			add_ideas = JAP_Japan_Highway_Public_Corporation_Law_idea
 			JAP_Increase_Jinmu_Econ_Boom = yes
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	
 	focus = {
 		id = JAP_Prostitution_Prevention_Law
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 27
 		y = 1
@@ -2168,11 +2263,11 @@ focus_tree = {
 				JAP_National_Diet_appease_public_2 = yes
 			}
 		}
+		icon = GFX_generic_focus_usa_american_justice
 	}
 	
 	focus = {
 		id = JAP_Restore_the_Role_of_the_Prefectures
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 25
 		y = 2
@@ -2189,11 +2284,11 @@ focus_tree = {
 				JAP_National_Diet_appease_public_2 = yes
 			}
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	
 	focus = {
 		id = JAP_Investigate_Promoting_the_Emperor_to_Head_of_State
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 29
 		y = 2
@@ -2209,11 +2304,11 @@ focus_tree = {
 				JAP_National_Diet_appease_public_1 = yes
 			}
 		}
+		icon = GFX_generic_focus_usa_american_justice
 	}
 	
 	focus = {
 		id = JAP_The_Article_9_Question
-		icon = GFX_goal_unknown
 		cost = 0
 		x = 27
 		y = 3
@@ -2227,12 +2322,11 @@ focus_tree = {
 			custom_effect_tooltip = JAP_autocomplete_focus_tt
 			JAP_Decrease_Shame_of_Defeat = yes
 		}
+		icon = GFX_generic_focus_usa_american_justice
 	}
 	
 	focus = {
 		id = JAP_Establish_the_Constitutional_Research_Committee
-		icon = GFX_goal_unknown
-		cost = 10.00
 		x = 27
 		y = 4
 		prerequisite = {
@@ -2241,28 +2335,29 @@ focus_tree = {
 		completion_reward = {
 			JAP = { country_event = jap_hatoyama.3 }
 		}
+		cost = 4
+		icon = GFX_generic_focus_usa_american_justice
 	}
 	
 	focus = {
 		id = JAP_The_Hatomander_Proposal
-		icon = GFX_goal_unknown
-		cost = 10.00
 		x = 23
 		y = 5
-		prerequisite = {
-			focus = JAP_Japan_Highway_Public_Corporation_Law
-		}
-		prerequisite = {
-			focus = JAP_Establish_the_Constitutional_Research_Committee
-		}
-		available = {
-			date < 1956.7.8
-		}
 		cancel_if_invalid = yes
 		completion_reward = {
 			JAP = { country_event = jap_hatoyama.2 }
 			custom_effect_tooltip = JAP_The_Hatomander_Proposal_focus_tt
 		}
+		prerequisite = {
+			focus = JAP_Establish_the_Constitutional_Research_Committee
+
+		}
+		cost = 4
+		available = {
+			has_country_flag = JAP_Ichiro_Hatoyama_Prime_Minister
+
+		}
+		icon = GFX_generic_focus_usa_american_justice
 	}
 	
 	focus = {
@@ -2309,7 +2404,6 @@ focus_tree = {
 	
 	focus = {
 		id = JAP_Yuai_Seishin
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 23
 		y = 7
@@ -2327,19 +2421,23 @@ focus_tree = {
 				set_variable = { THIS.idea_date_@token:JAP_Yuai_Seishin_Idea = global.num_days }
 			}
 		}
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
 	}
 	
 	focus = {
 		id = JAP_Formation_of_the_Jiminto
 		icon = GFX_JAP_Formation_Of_The_Liberal_Democratic_Party
-		cost = 0
+		cost = 3
 		x = 35
 		y = 1
 		prerequisite = {
 			focus = JAP_The_Hatoyama_Administration
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = JAP_Formation_of_the_Jiminto_availability_tt
+				date > 1955.11.14
+			}
 		}
 		completion_reward = {
 			set_power_balance = {
@@ -2347,13 +2445,12 @@ focus_tree = {
 				left_side = CWIC_bop_JAP_LDP_left_side
 				right_side = CWIC_bop_JAP_LDP_right_side
 				set_value = LDP_fac_balancer_for_BOP_var
-			}			
+			}
 		}
 	}
 	
 	focus = {
 		id = JAP_Strengthen_the_Boryu_Factions
-		icon = GFX_goal_unknown
 		cost = 10
 		x = 33
 		y = 2
@@ -2366,11 +2463,11 @@ focus_tree = {
 				JAP_LDP_Party_Strength_increase = yes
 			}
 		}
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
 	}
 	
 	focus = {
 		id = JAP_Appease_the_Former_Jiyuto_Members
-		icon = GFX_goal_unknown
 		cost = 10
 		x = 37
 		y = 2
@@ -2383,11 +2480,11 @@ focus_tree = {
 				JAP_LDP_Party_Strength_increase = yes
 			}
 		}
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
 	}
 	
 	focus = {
 		id = JAP_Meet_the_Keidanrens_Demands
-		icon = GFX_goal_unknown
 		cost = 10
 		x = 35
 		y = 3
@@ -2401,6 +2498,7 @@ focus_tree = {
 			remove_ideas = JAP_Low_Keidanren_Support
 			JAP_Increase_Jinmu_Econ_Boom = yes
 		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	
 	focus = {
@@ -2428,8 +2526,6 @@ focus_tree = {
 ### TANZAN ISHIBASHI 1956-1957 ###########################################
 	focus = {
 		id = JAP_The_Ishibashi_Administration
-		icon = GFX_goal_unknown
-		cost = 10.00
 		x = 26
 		y = 0
 		allow_branch = {
@@ -2441,6 +2537,8 @@ focus_tree = {
 				scoped_play_song = "Taiga_From_the_Orient"
 			}
 		}
+		cost = 3
+		icon = GFX_JAP_The_Yoshida_Administration
 	}
 	focus = {
 		id = JAP_Five_Pledges
@@ -2597,6 +2695,15 @@ focus_tree = {
 					}
 				}
 			}
+			if = {
+				limit = {
+					country_exists = CHI
+					NOT = { has_war_with = CHI }
+					has_country_flag = CHI_JAP_investment_agreement
+					CHI = { has_country_flag = CHI_JAP_investment_agreement }
+				}
+				custom_effect_tooltip = CHI_JAP_investment_trade_acknowledgement_tt
+			}
 		}
 	}
 	focus = {
@@ -2668,15 +2775,8 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			country_event = jap_treaty.12
-			if = {
-				limit = { has_global_flag = PRC_Victory }
-				PRC = { country_event = jap_treaty.12 }
-			}
-			else_if = {
-				limit = { has_global_flag = ROC_Victory }
-				CHI = { country_event = jap_treaty.12 }
-			}
+			news_event = { id = jap_treaty.12 }
+
 		}
 	}
 	focus = {
@@ -2756,43 +2856,78 @@ focus_tree = {
 			focus = JAP_100_Billion_Yen_Tax_Cut
 		}
 		completion_reward = {
-			custom_effect_tooltip = JAP_100_plus_money_tt
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
-			add_timed_idea = {
-				idea = JAP_Strained_Budget
-				days = 100
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
 			}
-			hidden_effect = {
-				set_variable = { THIS.idea_len_@token:JAP_Strained_Budget = 100 }
-				set_variable = { THIS.idea_date_@token:JAP_Strained_Budget = global.num_days }
+			else = {
+				set_temp_variable = { development_progress_change = 15 }
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+					cwic_add_development_progress = yes
+				}
+				add_timed_idea = { idea = JAP_Strained_Budget days = 100 }
 			}
 		}
 	}
 	focus = {
 		id = JAP_Increase_Professional_Standards_for_Public_Servants
 		icon = GFX_JAP_Increase_Professional_Standards_for_Public_Servants
-		cost = 10.00
 		x = 35
 		y = 3
 		prerequisite = {
 			focus = JAP_Launch_Nationwide_Speech_Tour
 		}
 		completion_reward = {
-			
+			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
+			JAP_cabinet_approval_increase_1 = yes
 		}
+		cost = 4
 	}
 	focus = {
 		id = JAP_Efforts_to_Increase_Employment_and_Production
 		icon = GFX_JAP_Efforts_to_Increase_Employment_and_Production
-		cost = 10.00
 		x = 35
 		y = 4
 		prerequisite = {
 			focus = JAP_Increase_Professional_Standards_for_Public_Servants
 		}
-		completion_reward = {
-			
+		bypass = {
+			NOT = { any_owned_state = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				} }
 		}
+		completion_reward = {
+			set_temp_variable = { development_progress_change = 10 }
+			if = {
+				limit = {
+					282 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				282 = { cwic_add_development_progress = yes }
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+		cost = 5
 	}
 	focus = {
 		id = JAP_Push_Through_Universal_Healthcare
@@ -2806,8 +2941,18 @@ focus_tree = {
 		prerequisite = {
 			focus = JAP_Efforts_to_Increase_Employment_and_Production
 		}
+		available = {
+			check_variable = { healthcare_level_value < 20 }
+
+		}
 		completion_reward = {
-			
+			increase_healthcare_rate = yes
+
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { healthcare_level_value < 20 }
+			} }
 		}
 	}
 
@@ -2815,20 +2960,21 @@ focus_tree = {
 ### NOBUSUKE KISHI 1967-1960 ###########################################
 	focus = {
 		id = JAP_The_Kishi_Administration
-		icon = GFX_unknown
-		cost = 10.00
 		x = 28
 		y = 0
 		allow_branch = {
 			has_country_flag = JAP_Nobusuke_Kishi_Prime_Minister
 		}
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_The_Kishi_Administration_outcome_tt
 			add_political_power = 200
 			hidden_effect = {
 				set_country_flag = JAP_Anpo_Protests_Category
 				scoped_play_song = "Taiga_The_Third_World"
 			}
 		}
+		cost = 3
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Establish_Diplomatic_Relations_with_Eastern_Europe
@@ -2840,13 +2986,8 @@ focus_tree = {
 			focus = JAP_The_Kishi_Administration
 		}
 		completion_reward = {
-			JAP = { country_event = { id = jap_treaty.11 } }
-			POL = { country_event = { id = jap_treaty.11 } }
-			CZE = { country_event = { id = jap_treaty.11 } }
-			HUN = { country_event = { id = jap_treaty.11 } }
-			BUL = { country_event = { id = jap_treaty.11 } }
-			ROM = { country_event = { id = jap_treaty.11 } }
-			SOV = { country_event = { id = jap_treaty.11 } }
+			news_event = { id = jap_treaty.11 }
+
 		}
 	}
 	focus = {
@@ -2855,8 +2996,25 @@ focus_tree = {
 		cost = 10.00
 		x = 22
 		y = 2
+		available = {
+			country_exists = VIE
+			NOT = { has_war_with = VIE }
+			VIE = { capital_scope = { is_owned_by = VIE is_controlled_by = VIE check_variable = { state_development < 5 } } }
+		}
+		completion_reward = {
+			VIE = { country_event = { id = jap_rework.3 } }
+
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = VIE
+				NOT = { has_war_with = VIE }
+				VIE = { capital_scope = { is_owned_by = VIE is_controlled_by = VIE check_variable = { state_development < 5 } } }
+			} }
+		}
 		prerequisite = {
-			focus = JAP_Establish_Diplomatic_Relations_with_Eastern_Europe
+			focus = JAP_The_Kishi_Administration
+
 		}
 	}
 	focus = {
@@ -2864,9 +3022,27 @@ focus_tree = {
 		cost = 10.00
 		x = 26
 		y = 2
-		prerequisite = {
-			focus = JAP_Establish_Diplomatic_Relations_with_Eastern_Europe
+		available = {
+			country_exists = INO
+			NOT = { has_war_with = INO }
+			INO = { capital_scope = { is_owned_by = INO is_controlled_by = INO check_variable = { state_development < 5 } } }
 		}
+		completion_reward = {
+			INO = { country_event = { id = jap_rework.4 } }
+
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = INO
+				NOT = { has_war_with = INO }
+				INO = { capital_scope = { is_owned_by = INO is_controlled_by = INO check_variable = { state_development < 5 } } }
+			} }
+		}
+		prerequisite = {
+			focus = JAP_The_Kishi_Administration
+
+		}
+		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
 	}
 	focus = {
 		id = JAP_Pearl_of_Asia
@@ -2887,6 +3063,7 @@ focus_tree = {
 				country_event = { id = jap_yoshida.55 }
 			}
 		}
+		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
 	}
 	focus = {
 		id = JAP_Ramp_Up_the_Constitutional_Debate
@@ -2921,7 +3098,6 @@ focus_tree = {
 	}
 	focus = {
 		id = JAP_Invest_in_New_Domestic_Destroyers
-		icon = GFX_goal_unknown
 		cost = 10.00
 		x = 28
 		y = 3
@@ -2936,6 +3112,7 @@ focus_tree = {
 			}
 			add_ideas = JAP_Domestic_Destroyer_Programme
 		}
+		icon = GFX_generic_focus_usa_pacific_fleet
 	}
 	focus = {
 		id = JAP_Request_Release_of_Remaining_War_Criminals
@@ -3059,6 +3236,7 @@ focus_tree = {
 			focus = JAP_Invest_in_New_Domestic_Destroyers
 		}
 		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_School_Curriculum_and_Teachers_Efficiency_Rating_System_Reforms_outcome_tt
 			add_timed_idea = {
 				idea = JAP_School_Curriculum_and_Teachers_Efficiency_Rating_System_Reforms_idea
 				days = 500
@@ -3087,22 +3265,18 @@ focus_tree = {
 		cost = 10.00
 		x = 28
 		y = 5
-		prerequisite = {
-			focus = JAP_Withdraw_the_Police_Duties_Bill
-		}
-		prerequisite = {
-			focus = JAP_School_Curriculum_and_Teachers_Efficiency_Rating_System_Reforms
-		}
 		completion_reward = {
 			JAP = { country_event = { id = jap_kishi.4 } }
+		}
+		prerequisite = {
+			focus = JAP_Withdraw_the_Police_Duties_Bill
+
 		}
 	}
 
 ### HAYATO IKEDA 1960-1964 ###########################################
 	focus = {
 		id = JAP_The_Ikeda_Administration
-		icon = GFX_unknown
-		cost = 10
 		x = 26
 		y = 0
 		available = {
@@ -3116,19 +3290,23 @@ focus_tree = {
 				scoped_play_song = "Taiga_Cinematograph_2"
 			}
 		}
+		cost = 3
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	### Econ Tree ###
 	focus = {
 		id = JAP_The_Income_Doubling_Plan
 		icon = GFX_generic_focus_economics_scattered_money
 		prerequisite = { focus = JAP_The_Ikeda_Administration }
-		cost = 10
 		x = 26
 		y = 1
-		available = {
-			has_completed_focus = JAP_Shift_The_Season_Of_Politics_To_The_Age_Of_Economics
-		}
 		completion_reward = {
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
 			add_timed_idea = {
 				idea = governmental_planning_and_management
 				days = 365
@@ -3139,6 +3317,7 @@ focus_tree = {
 
 			}
 		}
+		cost = 5
 	}
 	focus = {
 		id = JAP_Basic_Agricultural_Act
@@ -3313,11 +3492,26 @@ focus_tree = {
 		y = 3
 		available = {
 		}
+		bypass = {
+			NOT = { any_owned_state = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+					is_coastal = yes
+				} }
+		}
 		completion_reward = {
-
-		
-			hidden_effect = {
-			
+			set_temp_variable = { development_progress_change = 10 }
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+					is_coastal = yes
+				}
+				cwic_add_development_progress = yes
 			}
 		}
 	}
@@ -3443,67 +3637,130 @@ focus_tree = {
 		id = JAP_Kennedy_Conference
 		icon = GFX_generic_focus_usa_the_administration
 		prerequisite = { focus = JAP_We_Love_Amerika }
-		cost = 10
 		x = 31
 		y = 2
+		#この首脳会談の具体的成果として、ケネディに祝日に限り沖縄の公共建築物に日の丸掲揚を認めさせ[202][203][204][205]、「沖縄と小笠原諸島に対し、日本が潜在主権を保有する」ことをアメリカに認めさせた
 		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 		completion_reward = {
-			hidden_effect = {
-			
-			}
+			unlock_decision_tooltip = JAP_Launch_US_Japan_Technology_Council
+
 		}
-		#この首脳会談の具体的成果として、ケネディに祝日に限り沖縄の公共建築物に日の丸掲揚を認めさせ[202][203][204][205]、「沖縄と小笠原諸島に対し、日本が潜在主権を保有する」ことをアメリカに認めさせた
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			} }
+		}
+		cost = 4
 	}
 	focus = {
 		id = JAP_Second_Time_Black_Ships
 		icon = GFX_generic_focus_diplomacy_watching_the_west
 		prerequisite = { focus = JAP_We_Love_Amerika }
-		cost = 10
 		x = 36
 		y = 2
+		#欧州のいくつかの国は日本を西側につなぎとめる必要を感じてはいたものの、欧州全体でいえば、外交課題としてより重要であったのは、欧州統合問題や米欧関係であり、遠く離れた極東に位置する日本への関心は決して高くはなく、日本はアメリカを間に挟んだ形式的な、不確かなパートナーであった[246]。このような状況下での池田の欧州接近ではあったが、ドル防衛政策で陰りが見えるアメリカ市場と違い、充分な購買力を持つ欧州市場にはフロンティアとしての魅力があった[246]。また池田自身が大国志向を持っており、欧州諸国の対日経済差別を撤回させ、日本が欧州諸国と対等となることに、国際社会における日本の地位向上という意義を見出していたのである[246][247]。
 		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
 		completion_reward = {
-		
-			hidden_effect = {
-			
-			}
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 		}
-		#欧州のいくつかの国は日本を西側につなぎとめる必要を感じてはいたものの、欧州全体でいえば、外交課題としてより重要であったのは、欧州統合問題や米欧関係であり、遠く離れた極東に位置する日本への関心は決して高くはなく、日本はアメリカを間に挟んだ形式的な、不確かなパートナーであった[246]。このような状況下での池田の欧州接近ではあったが、ドル防衛政策で陰りが見えるアメリカ市場と違い、充分な購買力を持つ欧州市場にはフロンティアとしての魅力があった[246]。また池田自身が大国志向を持っており、欧州諸国の対日経済差別を撤回させ、日本が欧州諸国と対等となることに、国際社会における日本の地位向上という意義を見出していたのである[246][247]。
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			} }
+		}
+		cost = 4
 	}
 	focus = {
 		id = JAP_Three_Principle_Theory
 		icon = GFX_generic_focus_diplomacy_situation_room_3
 		prerequisite = { focus = JAP_Second_Time_Black_Ships }
 		prerequisite = { focus = JAP_Kennedy_Conference }
-		cost = 10
 		x = 33
 		y = 3
 		available = {
 		}
 		completion_reward = {
-		
-			hidden_effect = {
-			
-			}
+			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
+			JAP_cabinet_approval_increase_1 = yes
 		}
+		cost = 3
 	}
 	focus = {
 		id = JAP_VIsit_SEA
 		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
 		prerequisite = { focus = JAP_Second_Time_Black_Ships }
-		cost = 10
 		x = 35
 		y = 3
 		available = {
-		}
-		completion_reward = {
-		
-			hidden_effect = {
-			
+			OR = {
+				AND = {
+					country_exists = PHI
+					NOT = { has_war_with = PHI }
+				}
+				AND = {
+					country_exists = INO
+					NOT = { has_war_with = INO }
+				}
+				AND = {
+					country_exists = THA
+					NOT = { has_war_with = THA }
+				}
 			}
 		}
+		completion_reward = {
+			if = {
+				limit = {
+					country_exists = PHI
+					NOT = { has_war_with = PHI }
+				}
+				add_opinion_modifier = { target = PHI modifier = small_increase }
+				PHI = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
+			if = {
+				limit = {
+					country_exists = INO
+					NOT = { has_war_with = INO }
+				}
+				add_opinion_modifier = { target = INO modifier = small_increase }
+				INO = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
+			if = {
+				limit = {
+					country_exists = THA
+					NOT = { has_war_with = THA }
+				}
+				add_opinion_modifier = { target = THA modifier = small_increase }
+				THA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
+		}
+		bypass = {
+			NOT = { AND = {
+				OR = {
+					AND = {
+						country_exists = PHI
+						NOT = { has_war_with = PHI }
+					}
+					AND = {
+						country_exists = INO
+						NOT = { has_war_with = INO }
+					}
+					AND = {
+						country_exists = THA
+						NOT = { has_war_with = THA }
+					}
+				}
+			} }
+		}
+		cost = 4
 	}
 	focus = {
 		id = JAP_Fuck_Khruschev
@@ -3528,26 +3785,31 @@ focus_tree = {
 	focus = {
 		id = JAP_Japan_PRC_LT_Trade_Agreement
 		icon = GFX_generic_focus_diplomacy_chinese_hotline
-		prerequisite = { focus = JAP_Second_Time_Black_Ships }
-		prerequisite = { focus = JAP_Kennedy_Conference }
 		cost = 10
 		x = 39
 		y = 3
+		#アメリカは当時、中国敵視政策を採っており日中接近には極めて警戒的であったが[231]、親中派の石橋湛山に相談し[230]、石橋から「政治問題では松村謙三、経済と貿易問題なら高碕達之助でしょう」との助言を受けた[230]。こうして松村には全権を与え[107]、高碕には事実上の政府特使として日中関係改善にあたらせ[232]、これがLT貿易協定の締結につながった[233][223][234][235]。断絶状態にあった日中関係を再び軌道に乗せることに成功したのである[236][153]。1963年8月には、総額73億5800万円にのぼる倉敷レイヨンの中国向けビニロンプラント輸出にあたり、日本輸出銀行の融資による延べ払いを閣議で了承している[230][107]。
 		available = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = PRC
+				NOT = { has_war_with = PRC }
+			} }
 		}
 		completion_reward = {
-			custom_effect_tooltip = JAP_JAP_Japan_PRC_LT_Trade_Agreement
-			JAP_Japan_PRC_LT_Trade_Agreement = yes
-		
-			hidden_effect = {
-			
-			}
+			PRC = { country_event = { id = jap_rework.2 } }
+
 		}
-		#アメリカは当時、中国敵視政策を採っており日中接近には極めて警戒的であったが[231]、親中派の石橋湛山に相談し[230]、石橋から「政治問題では松村謙三、経済と貿易問題なら高碕達之助でしょう」との助言を受けた[230]。こうして松村には全権を与え[107]、高碕には事実上の政府特使として日中関係改善にあたらせ[232]、これがLT貿易協定の締結につながった[233][223][234][235]。断絶状態にあった日中関係を再び軌道に乗せることに成功したのである[236][153]。1963年8月には、総額73億5800万円にのぼる倉敷レイヨンの中国向けビニロンプラント輸出にあたり、日本輸出銀行の融資による延べ払いを閣議で了承している[230][107]。
+		prerequisite = {
+			focus = JAP_Second_Time_Black_Ships
+
+		}
 	}
 	focus = {
 		id = JAP_Join_OECD
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Three_Principle_Theory }
 		prerequisite = { focus = JAP_VIsit_SEA }
 		cost = 10
@@ -3566,6 +3828,7 @@ focus_tree = {
 			}
 		}
 		#池田は訪欧後、日本のOECD加盟の意向を表明[256]。その機運が一気に高まり、池田は米欧提携による日本分裂回避に成功した[171][246][249]。欧州首脳の池田への歓待が、池田の大国意識と結びつき、「三本柱」意識へ昇華したのである[246]。「三本柱」論が重要なのは、第二次世界大戦から立ち直り、経済成長を続ける中で、日本国民にアメリカと欧州に並ぶ「一流国」「先進国」日本という新しいアイデンティティを与えたこと[246]、また自由陣営においてアメリカを超えて欧州へと外交的地平を拡大し「自由陣営の一員」の地位を確立し、日本の国際的地位の向上と、日本の欧州市場参入への糸口をつかんだ[246]。
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Start_Establishment_Of_South_Korea_Diplomatic_Relations
@@ -3575,13 +3838,23 @@ focus_tree = {
 		x = 31
 		y = 3
 		available = {
-			has_completed_focus = JAP_The_Asian_Big_Dragon
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_Start_Establishment_Of_South_Korea_Diplomatic_Relations_available_tt
+				country_exists = KOR
+				NOT = { has_war_with = KOR }
+				NOT = { has_country_flag = JAP_KOR_basic_relations_normalized }
+			}
 		}
 		completion_reward = {
-		
-			hidden_effect = {
-			
-			}
+			KOR = { country_event = { id = jap_rework.8 } }
+
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = KOR
+				NOT = { has_war_with = KOR }
+				NOT = { has_country_flag = JAP_KOR_basic_relations_normalized }
+			} }
 		}
 	}
 
@@ -3679,7 +3952,6 @@ focus_tree = {
 	}
 	focus = {
 		id = JAP_Promote_Rural_To_Urban
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Shift_The_Season_Of_Politics_To_The_Age_Of_Economics }
 		cost = 10
 		x = 21
@@ -3707,6 +3979,7 @@ focus_tree = {
 			
 			}
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Massive_Middle_Class_Society
@@ -3743,7 +4016,7 @@ focus_tree = {
 		}
 		completion_reward = {
 			JAP = {
-				news_event = jap_yoshida.47 
+				country_event = jap_yoshida.47
 			}
 			add_ideas = JAP_Great_Showa_Consolidation
 			every_owned_state = {
@@ -3757,7 +4030,6 @@ focus_tree = {
 	}
 	focus = {
 		id = JAP_Tokyo_Olympic
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Japanese_Economic_Nationalism }
 		prerequisite = { focus = JAP_Massive_Middle_Class_Society }
 		cost = 10
@@ -3777,10 +4049,10 @@ focus_tree = {
 			
 			}
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Appoint_Eisaku_Sato_As_Successor
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Tokyo_Olympic }
 		cost = 10
 		x = 18
@@ -3798,13 +4070,12 @@ focus_tree = {
 			
 			}
 		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 ### EISAKU SATO 1964-1972 ###########################################
 	### Political tree ###
 	focus = {
 		id = JAP_Sato_Administration
-		icon = GFX_unknown
-		cost = 10
 		allow_branch = { has_country_flag = JAP_Eisaku_Sato_Prime_Minister }
 		x = 40
 		y = 0
@@ -3815,26 +4086,34 @@ focus_tree = {
 
 		}
 
+		cost = 3
+		icon = GFX_JAP_The_Yoshida_Administration
 	}
 	focus = {
 		id = JAP_Social_Development
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Sato_Administration }
-		cost = 10
 		x = -2
 		y = 1
+		relative_position_id = JAP_Sato_Administration
+
 		available = {
+			check_variable = { public_services_level_value < 20 }
 
 		}
-		relative_position_id = JAP_Sato_Administration 
 		completion_reward = {
+			increase_service_policy = yes
 
 		}
-
+		bypass = {
+			NOT = { AND = {
+				check_variable = { public_services_level_value < 20 }
+			} }
+		}
+		cost = 4
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Tackle_To_Landlord_Compensation_Issue
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Sato_Administration }
 		cost = 10
 		x = 0
@@ -3843,95 +4122,142 @@ focus_tree = {
 
 		}
 		relative_position_id = JAP_Sato_Administration 
+
 		completion_reward = {
-
+			if = { limit = { check_variable = { welfare_level_value < 20 } } increase_welfare_rate = yes }
+			add_stability = 0.01
 		}
-
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Respect_Humanity
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Sato_Administration }
-		cost = 10
 		x = 2
 		y = 1
 		available = {
 
 		}
 		relative_position_id = JAP_Sato_Administration 
+
 		completion_reward = {
-
+			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
+			JAP_cabinet_approval_increase_1 = yes
 		}
-
+		cost = 3
+		icon = GFX_generic_focus_usa_american_justice
 	}
 	focus = {
 		id = JAP_Re-consider_Our_Constitutional_Interpretation
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Sato_Administration }
-		cost = 10
 		x = 5
 		y = 1
 		available = {
 
 		}
 		relative_position_id = JAP_Sato_Administration 
+
 		completion_reward = {
-
+			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
+			JAP_cabinet_approval_decrease_1 = yes
 		}
-
+		cost = 3
+		icon = GFX_generic_focus_usa_american_justice
 	}
 	focus = {
 		id = JAP_City_Planning_Act
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Social_Development }
-		cost = 10
 		x = -1
 		y = 1
 		available = {
 
 		}
 		relative_position_id = JAP_Social_Development
-		completion_reward = {
 
+		bypass = {
+			NOT = { any_owned_state = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				} }
 		}
-
+		completion_reward = {
+			set_temp_variable = { development_progress_change = 10 }
+			if = {
+				limit = {
+					282 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				282 = { cwic_add_development_progress = yes }
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+		cost = 5
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Waste_Management_Facilities_Plan
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Social_Development }
 		cost = 10
 		x = 1
 		y = 1
+		relative_position_id = JAP_Social_Development
+
 		available = {
+			check_variable = { public_services_level_value < 20 }
 
 		}
-		relative_position_id = JAP_Social_Development 
 		completion_reward = {
+			increase_service_policy = yes
 
 		}
-
+		bypass = {
+			NOT = { AND = {
+				check_variable = { public_services_level_value < 20 }
+			} }
+		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Follow_Ilo_Convension
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_City_Planning_Act }
 		prerequisite = { focus = JAP_Waste_Management_Facilities_Plan }
 		cost = 10
 		x = 0
 		y = 2
-		available = {
-
-		}
 		relative_position_id = JAP_Social_Development
-		completion_reward = {
+
+		available = {
+			check_variable = { current_workers_policy < 4 }
 
 		}
-
+		completion_reward = {
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_workers_ideas = yes
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { current_workers_policy < 4 }
+			} }
+		}
+		icon = GFX_generic_focus_usa_american_justice
 	}
 	focus = {
 		id = JAP_Air_Pollution_Control_Act
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Respect_Humanity }
 		cost = 10
 		x = -1
@@ -3940,47 +4266,85 @@ focus_tree = {
 
 		}
 		relative_position_id = JAP_Respect_Humanity 
+
 		completion_reward = {
-
+			if = { limit = { check_variable = { public_services_level_value < 20 } } increase_service_policy = yes }
+			add_stability = 0.01
 		}
-
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Noise_Control
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Respect_Humanity }
-		cost = 10
 		x = 1
 		y = 1
 		available = {
 
 		}
 		relative_position_id = JAP_Respect_Humanity 
-		completion_reward = {
 
+		bypass = {
+			NOT = { any_owned_state = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				} }
 		}
-
+		completion_reward = {
+			set_temp_variable = { development_progress_change = 10 }
+			if = {
+				limit = {
+					282 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				282 = { cwic_add_development_progress = yes }
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+		cost = 4
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Enviromental_HQ
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Air_Pollution_Control_Act }
 		prerequisite = { focus = JAP_Noise_Control }
-		cost = 10
 		x = 0
 		y = 2
+		relative_position_id = JAP_Respect_Humanity
+
 		available = {
+			check_variable = { public_services_level_value < 20 }
 
 		}
-		relative_position_id = JAP_Respect_Humanity 
 		completion_reward = {
+			increase_service_policy = yes
 
 		}
-
+		bypass = {
+			NOT = { AND = {
+				check_variable = { public_services_level_value < 20 }
+			} }
+		}
+		cost = 5
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Placeholder
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Enviromental_HQ }
 		prerequisite = { focus = JAP_Follow_Ilo_Convension }
 		cost = 10
@@ -3994,129 +4358,164 @@ focus_tree = {
 
 		}
 
+		allow_branch = {
+			always = no
+
+		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Acknowledge_JMSDF_Seizing_Ship
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Re-consider_Our_Constitutional_Interpretation }
 		mutually_exclusive = { focus = JAP_Deny_JMSDF_Seizing_Ship }
-		cost = 10
 		x = -1
 		y = 2
 		available = {
 
 		}
 		relative_position_id = JAP_Re-consider_Our_Constitutional_Interpretation
+
 		completion_reward = {
-
+			if = { limit = { check_variable = { navy_level_value < 20 } } increase_navy_policy = yes }
+			custom_effect_tooltip = JAP_REWORK_policy_at_limit_tt
 		}
-
+		cost = 3
+		icon = GFX_generic_focus_usa_pacific_fleet
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Deny_JMSDF_Seizing_Ship
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Re-consider_Our_Constitutional_Interpretation }
 		mutually_exclusive = { focus = JAP_Acknowledge_JMSDF_Seizing_Ship } 
-		cost = 10
 		x = 1
 		y = 2
 		available = {
 
 		}
 		relative_position_id = JAP_Re-consider_Our_Constitutional_Interpretation
+
 		completion_reward = {
-
+			if = { limit = { check_variable = { navy_level_value > 0 } } decrease_navy_policy = yes }
+			custom_effect_tooltip = JAP_REWORK_policy_at_limit_tt
 		}
-
+		cost = 3
+		icon = GFX_generic_focus_usa_pacific_fleet
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Acknowledge_JSDF_Deploying_Overseas
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Re-consider_Our_Constitutional_Interpretation }
 		mutually_exclusive = { focus = JAP_Restrict_JSDF_Deploying_Overseas }
-		cost = 10
 		x = 2
 		y = 1
 		available = {
 
 		}
 		relative_position_id = JAP_Re-consider_Our_Constitutional_Interpretation
+
 		completion_reward = {
-
+			if = { limit = { check_variable = { army_level_value < 20 } } increase_military_policy = yes }
+			custom_effect_tooltip = JAP_REWORK_policy_at_limit_tt
 		}
-
+		cost = 3
+		icon = GFX_generic_focus_usa_pacific_fleet
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Restrict_JSDF_Deploying_Overseas
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Re-consider_Our_Constitutional_Interpretation }
 		mutually_exclusive = { focus = JAP_Acknowledge_JSDF_Deploying_Overseas }
-		cost = 10
 		x = 4
 		y = 1
 		available = {
 
 		}
 		relative_position_id = JAP_Re-consider_Our_Constitutional_Interpretation
+
 		completion_reward = {
-
+			if = { limit = { check_variable = { army_level_value > 0 } } decrease_military_policy = yes }
+			custom_effect_tooltip = JAP_REWORK_policy_at_limit_tt
 		}
-
+		cost = 3
+		icon = GFX_generic_focus_usa_pacific_fleet
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Acknowledge_JSDF_Collective_Security
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Re-consider_Our_Constitutional_Interpretation }
 		mutually_exclusive = { focus = JAP_Restrict_JSDF_Collective_Security }
-		cost = 10
 		x = 3
 		y = 2
 		available = {
 
 		}
 		relative_position_id = JAP_Re-consider_Our_Constitutional_Interpretation
+
 		completion_reward = {
-
+			if = { limit = { check_variable = { army_level_value < 20 } } increase_military_policy = yes }
+			custom_effect_tooltip = JAP_REWORK_policy_at_limit_tt
 		}
-
+		cost = 3
+		icon = GFX_generic_focus_usa_pacific_fleet
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Restrict_JSDF_Collective_Security
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Re-consider_Our_Constitutional_Interpretation }
 		mutually_exclusive = { focus = JAP_Acknowledge_JSDF_Collective_Security }
-		cost = 10
 		x = 5
 		y = 2
 		available = {
 
 		}
 		relative_position_id = JAP_Re-consider_Our_Constitutional_Interpretation
+
 		completion_reward = {
-
+			if = { limit = { check_variable = { army_level_value > 0 } } decrease_military_policy = yes }
+			custom_effect_tooltip = JAP_REWORK_policy_at_limit_tt
 		}
-
+		cost = 3
+		icon = GFX_generic_focus_usa_pacific_fleet
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	### Economic tree ###
 	focus = {
 		id = JAP_Showa_40_Recession
-		icon = GFX_unknown
-		cost = 10
 		allow_branch = { has_country_flag = JAP_Eisaku_Sato_Prime_Minister }
 		x = 33
 		y = 0
-		available = {
-
-		}
 		completion_reward = {
+			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_decrease_1_tt
+			JAP_cabinet_approval_decrease_1 = yes
+		}
+		cost = 3
+		available = {
+			date > 1964.12.31
 
 		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Hikawa_Dorm_Conference
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Showa_40_Recession }
-		cost = 10
 		x = 0
 		y = 1
 		available = {
@@ -4124,15 +4523,16 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Showa_40_Recession
 		completion_reward = {
-
+			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
+			JAP_cabinet_approval_increase_1 = yes
 		}
+		cost = 3
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Maintain_Ultra_Balanced
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Hikawa_Dorm_Conference }
 		mutually_exclusive = { focus = JAP_Abandon_Ultra_Balanced }
-		cost = 10
 		x = -2
 		y = 1
 		available = {
@@ -4140,15 +4540,20 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Hikawa_Dorm_Conference
 		completion_reward = {
-
+			if = { limit = { check_variable = { public_services_level_value > 1 } } decrease_service_policy = yes }
+			custom_effect_tooltip = JAP_REWORK_policy_at_limit_tt
+		}
+		cost = 3
+		icon = GFX_generic_focus_economics_scattered_money
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Abandon_Ultra_Balanced
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Hikawa_Dorm_Conference }
 		mutually_exclusive = { focus = JAP_Maintain_Ultra_Balanced }
-		cost = 10
 		x = 2
 		y = 1
 		available = {
@@ -4156,27 +4561,40 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Hikawa_Dorm_Conference
 		completion_reward = {
-
+			if = { limit = { check_variable = { public_services_level_value < 20 } } increase_service_policy = yes }
+			custom_effect_tooltip = JAP_REWORK_policy_at_limit_tt
+		}
+		cost = 3
+		icon = GFX_generic_focus_economics_scattered_money
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Raise_Tax
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Maintain_Ultra_Balanced }
 		cost = 10
 		x = -1
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Maintain_Ultra_Balanced
-		completion_reward = {
+		available = {
+			check_variable = { upper_tax_level_value < 19 }
 
 		}
+		completion_reward = {
+			increase_tax_rate = yes
+
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { upper_tax_level_value < 19 }
+			} }
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Close_Stock
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Maintain_Ultra_Balanced }
 		cost = 10
 		x = 1
@@ -4186,12 +4604,13 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Maintain_Ultra_Balanced
 		completion_reward = {
+			add_timed_idea = { idea = JAP_sato_exchange_suspension days = 90 }
 
 		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Interest_Rate_Cut
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Maintain_Ultra_Balanced }
 		cost = 10
 		x = 0
@@ -4201,27 +4620,36 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Maintain_Ultra_Balanced
 		completion_reward = {
-
+			set_temp_variable = { inflation_rate_change_temp = 0.25 }
+			cwic_modify_inflation_rate_effect = yes
 		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Bank_Special_Loan
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Abandon_Ultra_Balanced }
 		cost = 10
 		x = -1
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Abandon_Ultra_Balanced
-		completion_reward = {
+		available = {
+			check_variable = { development_level_value < 4 }
 
 		}
+		completion_reward = {
+			set_temp_variable = { policy_level_target_temp = development_level_value }
+			add_to_temp_variable = { policy_level_target_temp = 1 }
+			cwic_set_development_policy = yes
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { development_level_value < 4 }
+			} }
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Publish_Government_Bonds
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Abandon_Ultra_Balanced }
 		cost = 10
 		x = 1
@@ -4231,27 +4659,36 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Abandon_Ultra_Balanced
 		completion_reward = {
-
+			set_temp_variable = { purchase_amount_temp = 1 }
+			set_temp_variable = { lender_temp = 2 }
+			cwic_take_loan = yes
 		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Huge_Tax_Cut
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Abandon_Ultra_Balanced }
 		cost = 10
 		x = 0
 		y = 2
-		available = {
-
-		}
 		relative_position_id = JAP_Abandon_Ultra_Balanced
-		completion_reward = {
+		available = {
+			check_variable = { upper_tax_level_value > 1 }
 
 		}
+		completion_reward = {
+			lower_tax_rate = yes
+
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { upper_tax_level_value > 1 }
+			} }
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Reform_Social_Economy
-		icon = GFX_unknown
 		prerequisite = { 
 			focus = JAP_Interest_Rate_Cut
 			focus = JAP_Close_Stock
@@ -4260,7 +4697,6 @@ focus_tree = {
 			focus = JAP_Raise_Tax
 			focus = JAP_Bank_Special_Loan
 		}
-		cost = 10
 		x = 0
 		y = 4
 		available = {
@@ -4268,42 +4704,58 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Hikawa_Dorm_Conference
 		completion_reward = {
-
+			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
+			JAP_cabinet_approval_increase_1 = yes
 		}
+		cost = 4
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Huge_Corporation_Marginalisation
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Reform_Social_Economy }
 		cost = 10
 		x = -4
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Reform_Social_Economy
-		completion_reward = {
+		available = {
+			check_variable = { corporate_tax_level_value < 19 }
 
 		}
+		completion_reward = {
+			increase_corporate_tax_rate = yes
+
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { corporate_tax_level_value < 19 }
+			} }
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Market_Liberalism
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Reform_Social_Economy }
 		cost = 10
 		x = -3
 		y = 2
-		available = {
-
-		}
 		relative_position_id = JAP_Reform_Social_Economy
-		completion_reward = {
+		available = {
+			check_variable = { economic_y_axis < 18 }
 
 		}
+		completion_reward = {
+			step_towards_market = yes
+
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { economic_y_axis < 18 }
+			} }
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Enhance_Urban_Infrastructure
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Reform_Social_Economy }
 		cost = 10
 		x = -2
@@ -4312,122 +4764,336 @@ focus_tree = {
 
 		}
 		relative_position_id = JAP_Reform_Social_Economy
-		completion_reward = {
-
+		bypass = {
+			NOT = { any_owned_state = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				} }
 		}
+		completion_reward = {
+			set_temp_variable = { development_progress_change = 12 }
+			if = {
+				limit = {
+					282 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				282 = { cwic_add_development_progress = yes }
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Enhance_Welfare
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Reform_Social_Economy }
 		cost = 10
 		x = 2
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Reform_Social_Economy
-		completion_reward = {
+		available = {
+			check_variable = { welfare_level_value < 20 }
 
 		}
+		completion_reward = {
+			increase_welfare_rate = yes
+
+		}
+		bypass = {
+			NOT = { AND = {
+				check_variable = { welfare_level_value < 20 }
+			} }
+		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Help_Rural_Population
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Enhance_Urban_Infrastructure }
 		prerequisite = { focus = JAP_Enhance_Welfare }
 		cost = 10
 		x = 0
 		y = 2
-		available = {
-
-		}
 		relative_position_id = JAP_Reform_Social_Economy
-		completion_reward = {
-
+		available = {
+			OR = {
+				529 = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				}
+				530 = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				}
+				533 = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				}
+				536 = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				}
+			}
 		}
+		bypass = {
+			NOT = { AND = {
+				OR = {
+					529 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+					530 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+					533 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+					536 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+			} }
+		}
+		completion_reward = {
+			set_temp_variable = { development_progress_change = 10 }
+			if = {
+				limit = {
+					529 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				529 = { cwic_add_development_progress = yes }
+			}
+			else_if = {
+				limit = {
+					530 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				530 = { cwic_add_development_progress = yes }
+			}
+			else_if = {
+				limit = {
+					533 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				533 = { cwic_add_development_progress = yes }
+			}
+			else_if = {
+				limit = {
+					536 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				536 = { cwic_add_development_progress = yes }
+			}
+		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_Narita_Airport
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Reform_Social_Economy }
 		cost = 10
 		x = 3
 		y = 2
-		available = {
-
-		}
 		relative_position_id = JAP_Reform_Social_Economy
-		completion_reward = {
+		available = {
+			282 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = air_base size > 0 } }
 
 		}
+		completion_reward = {
+			282 = { add_building_construction = { type = air_base level = 1 instant_build = yes } }
+
+		}
+		bypass = {
+			NOT = { AND = {
+				282 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = air_base size > 0 } }
+			} }
+		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 	focus = {
 		id = JAP_1970_Osaka_Universal_Expansion
-		icon = GFX_unknown
 		prerequisite = { focus = JAP_Reform_Social_Economy }
 		cost = 10
 		x = 4
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Reform_Social_Economy
-		completion_reward = {
-
+		available = {
+			date > 1969.12.31
+			OR = {
+				531 = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				}
+				1609 = {
+					is_core_of = ROOT
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				}
+			}
 		}
+		bypass = {
+			NOT = { AND = {
+				OR = {
+					531 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+					1609 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+			} }
+		}
+		completion_reward = {
+			set_temp_variable = { development_progress_change = 12 }
+			if = {
+				limit = {
+					531 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				531 = { cwic_add_development_progress = yes }
+			}
+			else_if = {
+				limit = {
+					1609 = {
+						is_core_of = ROOT
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						check_variable = { state_development < 5 }
+					}
+				}
+				1609 = { cwic_add_development_progress = yes }
+			}
+		}
+		icon = GFX_generic_focus_politics_redrawing_the_map
 	}
 
 		###Nixon shock branch
 	focus = {
 		id = JAP_Nixon_Shock
-		icon = GFX_unknown
-		cost = 10
 		allow_branch = { has_country_flag = JAP_Eisaku_Sato_Prime_Minister }
 		x = 33
 		y = 8
+		cost = 3
 		available = {
-			always = no		}
-		completion_reward = {
+			custom_trigger_tooltip = {
+				tooltip = JAP_REWORK_nixon_date_tt
+				date > 1971.8.1
+				has_country_flag = JAP_Eisaku_Sato_Prime_Minister
+			}
+		}
+		bypass = {
+			NOT = { country_exists = USA }
 
 		}
+		completion_reward = {
+			set_country_flag = JAP_nixon_shock_review_open
+
+		}
+		bypass_effect = {
+			set_country_flag = JAP_nixon_shock_review_open
+
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Ichiro_Hatoyama_Proposal
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Nixon_Shock }
 		mutually_exclusive = { focus = JAP_Reject_Ichiro_Hatoyama_Proposal }
 		x = -1
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Nixon_Shock
-		completion_reward = {
+		available = {
+			has_country_flag = JAP_nixon_shock_review_open
 
 		}
+		completion_reward = {
+			set_temp_variable = { inflation_rate_change_temp = -0.25 }
+			cwic_modify_inflation_rate_effect = yes
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Reject_Ichiro_Hatoyama_Proposal
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Nixon_Shock }
 		mutually_exclusive = { focus = JAP_Ichiro_Hatoyama_Proposal }
 		x = 1
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Nixon_Shock
-		completion_reward = {
+		available = {
+			has_country_flag = JAP_nixon_shock_review_open
 
 		}
+		completion_reward = {
+			add_stability = 0.01
+
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Kashiwagi_IMF
-		icon = GFX_unknown
-		cost = 10
 		prerequisite = {
 			focus = JAP_Ichiro_Hatoyama_Proposal
 			focus = JAP_Reject_Ichiro_Hatoyama_Proposal
@@ -4439,107 +5105,178 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Nixon_Shock
 		completion_reward = {
+			set_country_flag = JAP_sato_imf_consulted
 
 		}
+		cost = 3
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Floating_Exchange_Rate
-		icon = GFX_unknown
-		cost = 10
-		prerequisite = { focus = JAP_Kashiwagi_IMF }
-		mutually_exclusive = { focus = JAP_Redenomination }
 		x = -1
 		y = 1
-		available = {
+		relative_position_id = JAP_Kashiwagi_IMF
+		prerequisite = {
+			focus = JAP_Kashiwagi_IMF
 
 		}
-		relative_position_id = JAP_Kashiwagi_IMF
-		completion_reward = {
+		mutually_exclusive = {
+			focus = JAP_Redenomination
+			focus = JAP_Maintain_Fixed_Rate_Exchange
+		}
+		available = {
+			has_country_flag = JAP_sato_imf_consulted
 
+		}
+		cost = 4
+		completion_reward = {
+			set_country_flag = JAP_sato_fx_float
+			set_temp_variable = { inflation_rate_change_temp = 0.25 }
+			cwic_modify_inflation_rate_effect = yes
+		}
+		icon = GFX_generic_focus_economics_scattered_money
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Redenomination
-		icon = GFX_unknown
-		cost = 10
-		prerequisite = { focus = JAP_Kashiwagi_IMF }
-		mutually_exclusive = { focus = JAP_Floating_Exchange_Rate }
 		x = 1
 		y = 1
-		available = {
+		relative_position_id = JAP_Kashiwagi_IMF
+		prerequisite = {
+			focus = JAP_Kashiwagi_IMF
 
 		}
-		relative_position_id = JAP_Kashiwagi_IMF
-		completion_reward = {
+		mutually_exclusive = {
+			focus = JAP_Floating_Exchange_Rate
+			focus = JAP_Maintain_Fixed_Rate_Exchange
+		}
+		available = {
+			has_country_flag = JAP_sato_imf_consulted
 
+		}
+		cost = 4
+		completion_reward = {
+			set_country_flag = JAP_sato_fx_redenom
+			set_temp_variable = { inflation_rate_change_temp = -0.25 }
+			cwic_modify_inflation_rate_effect = yes
+		}
+		icon = GFX_generic_focus_economics_scattered_money
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Maintain_Fixed_Rate_Exchange
-		icon = GFX_unknown
-		cost = 10
+		x = 0
+		y = 2
+		relative_position_id = JAP_Kashiwagi_IMF
 		prerequisite = {
+			focus = JAP_Kashiwagi_IMF
+
+		}
+		mutually_exclusive = {
 			focus = JAP_Floating_Exchange_Rate
 			focus = JAP_Redenomination
 		}
-		x = 0
-		y = 2
 		available = {
+			has_country_flag = JAP_sato_imf_consulted
 
 		}
-		relative_position_id = JAP_Kashiwagi_IMF
+		cost = 4
 		completion_reward = {
-
+			set_country_flag = JAP_sato_fx_fixed
+			add_stability = 0.01
 		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Smithsonian_Agreement
-		icon = GFX_unknown
 		cost = 10
-		prerequisite = { focus = JAP_Maintain_Fixed_Rate_Exchange }
 		x = 0
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Maintain_Fixed_Rate_Exchange
-		completion_reward = {
-
+		prerequisite = {
+			focus = JAP_Maintain_Fixed_Rate_Exchange
+			focus = JAP_Redenomination
 		}
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		completion_reward = {
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			} }
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 
 	focus = {
 		id = JAP_Nuclear_Umbrella
-		icon = GFX_unknown
-		cost = 10
 		allow_branch = { has_country_flag = JAP_Eisaku_Sato_Prime_Minister }
 		x = 21
 		y = 0
 		available = {
-
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			has_idea = US_Ally_Japan
 		}
 		completion_reward = {
-
+			custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
+			JAP_cabinet_approval_increase_1 = yes
 		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				has_idea = US_Ally_Japan
+			} }
+		}
+		cost = 3
+		icon = GFX_generic_focus_diplomacy_peace_talks
 	}
 	focus = {
 		id = JAP_Okinawa_Visit
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Nuclear_Umbrella }
 		x = -1
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Nuclear_Umbrella
-		completion_reward = {
-
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			country_exists = RYU
+			RYU = { is_subject_of = USA }
+			526 = { is_owned_by = RYU }
+			526 = { is_controlled_by = RYU }
 		}
+		completion_reward = {
+			add_opinion_modifier = { target = RYU modifier = small_increase }
+			set_country_flag = JAP_sato_okinawa_visit_done
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				country_exists = RYU
+				RYU = { is_subject_of = USA }
+				526 = { is_owned_by = RYU }
+				526 = { is_controlled_by = RYU }
+			} }
+		}
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
 	}
 	focus = {
 		id = JAP_Three_Principles_Nukes
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Nuclear_Umbrella }
 		x = 1
@@ -4549,28 +5286,38 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Nuclear_Umbrella
 		completion_reward = {
-
+			set_country_flag = JAP_sato_three_non_nuclear_principles
+			custom_effect_tooltip = JAP_REWORK_three_principles_tt
+			add_stability = 0.01
 		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
 	}
 	focus = {
 		id = JAP_Deal_Nixon
-		icon = GFX_unknown
-		cost = 10
 		prerequisite = { focus = JAP_Okinawa_Visit }
 		prerequisite = { focus = JAP_Three_Principles_Nukes }
 		x = 0
 		y = 2
-		available = {
-
-		}
 		relative_position_id = JAP_Nuclear_Umbrella
-		completion_reward = {
-
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
 		}
+		completion_reward = {
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			} }
+		}
+		cost = 3
+		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
 	}
 	focus = {
 		id = JAP_Abandon_Japan_US
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Acknowledge_Maintaining }
 		cost = 10
 		prerequisite = { focus = JAP_Deal_Nixon }
@@ -4581,92 +5328,161 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Deal_Nixon
 		completion_reward = {
-
+			if = { limit = { has_idea = US_Ally_Japan } remove_ideas = US_Ally_Japan }
+			set_country_flag = JAP_sato_reconsider_us_treaty
+			if = { limit = { country_exists = USA } add_opinion_modifier = { target = USA modifier = small_decrease } }
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Acknowledge_Maintaining
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Abandon_Japan_US }
 		cost = 10
 		prerequisite = { focus = JAP_Deal_Nixon }
 		x = -1
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Deal_Nixon
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			has_idea = US_Ally_Japan
+		}
 		completion_reward = {
-
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Acknowledge_US_Okinawa
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Abolish_US_Okinawa }
 		cost = 10
 		prerequisite = { focus = JAP_Deal_Nixon }
 		x = 1
 		y = 1
+		relative_position_id = JAP_Deal_Nixon
 		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			country_exists = RYU
+			RYU = { is_subject_of = USA }
+			526 = { is_owned_by = RYU }
+		}
+		completion_reward = {
+			set_country_flag = JAP_sato_base_status_accept
 
 		}
-		relative_position_id = JAP_Deal_Nixon
-		completion_reward = {
-
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				country_exists = RYU
+				RYU = { is_subject_of = USA }
+				526 = { is_owned_by = RYU }
+			} }
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Abolish_US_Okinawa
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Acknowledge_US_Okinawa }
 		cost = 10
 		prerequisite = { focus = JAP_Deal_Nixon }
 		x = 3
 		y = 1
+		relative_position_id = JAP_Deal_Nixon
 		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			country_exists = RYU
+			RYU = { is_subject_of = USA }
+			526 = { is_owned_by = RYU }
+		}
+		completion_reward = {
+			set_country_flag = JAP_sato_base_status_abolish
 
 		}
-		relative_position_id = JAP_Deal_Nixon
-		completion_reward = {
-
+		bypass = {
+			NOT = { AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				country_exists = RYU
+				RYU = { is_subject_of = USA }
+				526 = { is_owned_by = RYU }
+			} }
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Support_Hoc_Bac
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Criticise_Hoc_Bac }
 		cost = 10
 		prerequisite = { focus = JAP_Deal_Nixon }
 		x = 5
 		y = 1
+		relative_position_id = JAP_Deal_Nixon
 		available = {
+			country_exists = VIN
 
 		}
-		relative_position_id = JAP_Deal_Nixon
 		completion_reward = {
+			add_opinion_modifier = { target = VIN modifier = small_increase }
 
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Criticise_Hoc_Bac
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Support_Hoc_Bac }
 		cost = 10
 		prerequisite = { focus = JAP_Deal_Nixon }
 		x = 7
 		y = 1
+		relative_position_id = JAP_Deal_Nixon
 		available = {
+			country_exists = VIN
 
 		}
-		relative_position_id = JAP_Deal_Nixon
 		completion_reward = {
+			add_opinion_modifier = { target = VIN modifier = small_decrease }
 
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Postpone_Vietnam_Visit
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Vietnam_Visit }
 		cost = 10
 		prerequisite = { focus = JAP_Support_Hoc_Bac }
@@ -4677,28 +5493,45 @@ focus_tree = {
 		}
 		relative_position_id = JAP_Support_Hoc_Bac
 		completion_reward = {
+			set_country_flag = JAP_sato_vietnam_visit_postponed
 
+		}
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Vietnam_Visit
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Postpone_Vietnam_Visit }
 		cost = 10
 		prerequisite = { focus = JAP_Support_Hoc_Bac }
 		x = 1
 		y = 1
-		available = {
-
-		}
 		relative_position_id = JAP_Support_Hoc_Bac
+		available = {
+			country_exists = VIN
+			NOT = { has_war_with = VIN }
+		}
 		completion_reward = {
-
+			add_opinion_modifier = { target = VIN modifier = small_increase }
+			VIN = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = VIN
+				NOT = { has_war_with = VIN }
+			} }
+		}
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = JAP_Reject_US_Launches_Nukes
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Acknowledge_US_Launches_Nukes }
 		cost = 10
 		prerequisite = { focus = JAP_Deal_Nixon }
@@ -4706,10 +5539,23 @@ focus_tree = {
 		y = 2
 		 #dont remove this until its done
 		relative_position_id = JAP_Deal_Nixon
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			has_country_flag = JAP_sato_three_non_nuclear_principles
+		}
+		completion_reward = {
+			add_opinion_modifier = { target = USA modifier = small_decrease }
+			set_country_flag = JAP_sato_us_transit_rejected
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Acknowledge_US_Launches_Nukes
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Reject_US_Launches_Nukes }
 		cost = 10
 		prerequisite = { focus = JAP_Deal_Nixon }
@@ -4717,10 +5563,22 @@ focus_tree = {
 		y = 2
 		
 		relative_position_id = JAP_Deal_Nixon
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		completion_reward = {
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			set_country_flag = JAP_sato_us_transit_acknowledged
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Acknowledge_Compensation_US
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Reject_Compensation_US }
 		cost = 10
 		prerequisite = {
@@ -4731,10 +5589,23 @@ focus_tree = {
 		y = 5
 		
 		relative_position_id = JAP_Acknowledge_Maintaining
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			OR = { has_country_flag = JAP_sato_us_transit_rejected has_country_flag = JAP_sato_us_transit_acknowledged }
+		}
+		completion_reward = {
+			set_country_flag = JAP_sato_okinawa_compensation_accepted
+
+		}
+		icon = GFX_generic_focus_economics_scattered_money
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Reject_Compensation_US
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Acknowledge_Compensation_US }
 		cost = 10
 		prerequisite = {
@@ -4745,122 +5616,309 @@ focus_tree = {
 		y = 5
 		
 		relative_position_id = JAP_Acknowledge_Maintaining
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			OR = { has_country_flag = JAP_sato_us_transit_rejected has_country_flag = JAP_sato_us_transit_acknowledged }
+		}
+		completion_reward = {
+			set_country_flag = JAP_sato_okinawa_compensation_refused
+
+		}
+		icon = GFX_generic_focus_economics_scattered_money
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Special_Expense_Fund
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Acknowledge_Compensation_US }
 		x = 0
 		y = 1
 		
 		relative_position_id = JAP_Acknowledge_Compensation_US
+		available = {
+			has_country_flag = JAP_sato_okinawa_compensation_accepted
+			check_variable = { public_services_level_value < 20 }
+		}
+		completion_reward = {
+			increase_service_policy = yes
+
+		}
+		bypass = {
+			has_country_flag = JAP_sato_okinawa_compensation_accepted
+			NOT = { check_variable = { public_services_level_value < 20 } }
+		}
+		icon = GFX_generic_focus_economics_scattered_money
 	}
 	focus = {
 		id = JAP_Okinawa_Secret_Agreement
-		icon = GFX_unknown
-		cost = 10
 		prerequisite = { focus = JAP_Special_Expense_Fund }
 		x = 0
 		y = 1
 		
 		relative_position_id = JAP_Special_Expense_Fund
+		completion_reward = {
+			set_country_flag = JAP_sato_okinawa_private_terms
+
+		}
+		cost = 3
+		icon = GFX_generic_focus_diplomacy_peace_talks
 	}
 	focus = {
 		id = JAP_515_Memo
-		icon = GFX_unknown
-		cost = 10
-		prerequisite = { focus = JAP_Acknowledge_US_Okinawa }
 		x = 0
 		y = 4
 		
 		relative_position_id = JAP_Acknowledge_US_Okinawa
+		completion_reward = {
+			set_country_flag = JAP_sato_okinawa_public_terms
+
+		}
+		cost = 3
+		prerequisite = {
+			focus = JAP_Acknowledge_US_Okinawa
+			focus = JAP_Abolish_US_Okinawa
+		}
+		icon = GFX_generic_focus_diplomacy_peace_talks
 	}
 	focus = {
 		id = JAP_Agreement_Okinawa
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Break_Down_Deal }
 		cost = 10
-		prerequisite = { focus = JAP_Okinawa_Secret_Agreement }
-		prerequisite = { focus = JAP_515_Memo }
 		x = 0
 		y = 4
 		relative_position_id = JAP_Acknowledge_US_Launches_Nukes
+		prerequisite = {
+			focus = JAP_Okinawa_Secret_Agreement
+			focus = JAP_515_Memo
+		}
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			country_exists = RYU
+			RYU = { is_subject_of = USA }
+			526 = { is_owned_by = RYU }
+			OR = { has_country_flag = JAP_sato_okinawa_private_terms has_country_flag = JAP_sato_okinawa_public_terms }
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+					country_exists = RYU
+					RYU = { is_subject_of = USA }
+					526 = { is_owned_by = RYU }
+				}
+				USA = { country_event = { id = jap_rework.5 } }
+			}
+		}
+		bypass = {
+			owns_state = 526
+
+		}
+		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Break_Down_Deal
-		icon = GFX_unknown
 		mutually_exclusive = { focus = JAP_Agreement_Okinawa }
-		prerequisite = { focus = JAP_Okinawa_Secret_Agreement }
-		cost = 10
 		x = -2
 		y = 4
 		
 		relative_position_id = JAP_Acknowledge_US_Launches_Nukes
+		completion_reward = {
+			set_country_flag = JAP_okinawa_return_failed
+
+		}
+		cost = 3
+		prerequisite = {
+			focus = JAP_Okinawa_Secret_Agreement
+			focus = JAP_515_Memo
+		}
+		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = JAP_Return_Okinawa
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Agreement_Okinawa }
 		x = 0
 		y = 1
 		relative_position_id = JAP_Agreement_Okinawa
+		available = {
+			has_country_flag = JAP_okinawa_return_accepted
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			country_exists = RYU
+			RYU = { is_subject_of = USA }
+			526 = { is_owned_by = RYU }
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					has_country_flag = JAP_okinawa_return_accepted
+					country_exists = USA
+					NOT = { has_war_with = USA }
+					country_exists = RYU
+					RYU = { is_subject_of = USA }
+					526 = { is_owned_by = RYU }
+				}
+				transfer_state = 526
+			}
+		}
+		bypass = {
+			OR = { owns_state = 526 has_country_flag = JAP_okinawa_return_failed }
+
+		}
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
 	}
 	focus = {
 		id = JAP_Return_Ogasawara
-		icon = GFX_unknown
 		cost = 10
-		prerequisite = { focus = JAP_Acknowledge_US_Okinawa }
-		prerequisite = { focus = JAP_Support_Hoc_Bac }
-		prerequisite = { focus = JAP_Acknowledge_Maintaining }
 		x = -1
 		y = 2
 		
 		relative_position_id = JAP_Abolish_US_Okinawa
+		available = {
+			date > 1968.1.1
+			country_exists = USA
+			NOT = { has_war_with = USA }
+			645 = { is_owned_by = USA is_core_of = ROOT }
+		}
+		completion_reward = {
+			USA = { country_event = { id = jap_rework.6 } }
+
+		}
+		prerequisite = {
+			focus = JAP_Deal_Nixon
+
+		}
+		bypass = {
+			OR = { owns_state = 645 NOT = { 645 = { is_owned_by = USA } } NOT = { country_exists = USA } }
+
+		}
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
 	}
 	focus = {
 		id = JAP_Albania_Resolution
-		icon = GFX_unknown
-		cost = 0
-		available = {
-			always = no
-		}
 		x = 0
 		y = 2
 		allow_branch = { has_country_flag = JAP_Eisaku_Sato_Prime_Minister }
 		relative_position_id = JAP_Support_Hoc_Bac
+		available = {
+			date > 1971.1.1
+			country_exists = PRC
+			country_exists = CHI
+			NOT = { OR = { has_global_flag = prc_un_recognizzed has_global_flag = prc_un_recognized has_global_flag = prc_un_not_recognized } }
+		}
+		completion_reward = {
+			custom_effect_tooltip = JAP_REWORK_china_resolution_tt
+
+		}
+		cost = 3
+		bypass = {
+			OR = {
+				has_global_flag = prc_un_recognizzed
+				has_global_flag = prc_un_recognized
+				has_global_flag = prc_un_not_recognized
+				NOT = { country_exists = PRC }
+				NOT = { country_exists = CHI }
+			}
+		}
+		icon = GFX_generic_focus_diplomacy_united_nations_seal
 	}
 	focus = {
 		id = JAP_Disapprove_Albania_Resolution
-		icon = GFX_unknown
-		cost = 10
 		prerequisite = { focus = JAP_Albania_Resolution}
 		x = -1
 		y = 1
 		relative_position_id = JAP_Albania_Resolution
+		available = {
+			country_exists = PRC
+			country_exists = CHI
+			NOT = { OR = { has_global_flag = prc_un_recognizzed has_global_flag = prc_un_recognized has_global_flag = prc_un_not_recognized } }
+		}
+		completion_reward = {
+			set_country_flag = JAP_china_un_oppose
+
+		}
+		cost = 3
+		mutually_exclusive = {
+			focus = JAP_Approve_Albania_Resolution
+
+		}
+		bypass = {
+			OR = {
+				has_global_flag = prc_un_not_recognized
+				AND = { country_exists = CHI NOT = { country_exists = PRC } }
+			}
+		}
+		icon = GFX_generic_focus_diplomacy_united_nations_seal
 	}
 	focus = {
 		id = JAP_Approve_Albania_Resolution
-		icon = GFX_unknown
-		cost = 10
 		prerequisite = { focus = JAP_Albania_Resolution }
 		x = 1
 		y = 1
 		relative_position_id = JAP_Albania_Resolution
+		available = {
+			country_exists = PRC
+			country_exists = CHI
+			NOT = { OR = { has_global_flag = prc_un_recognizzed has_global_flag = prc_un_recognized has_global_flag = prc_un_not_recognized } }
+		}
+		completion_reward = {
+			set_country_flag = JAP_china_un_support
+
+		}
+		cost = 3
+		mutually_exclusive = {
+			focus = JAP_Disapprove_Albania_Resolution
+
+		}
+		bypass = {
+			OR = {
+				has_global_flag = prc_un_recognizzed
+				has_global_flag = prc_un_recognized
+				AND = { country_exists = PRC NOT = { country_exists = CHI } }
+			}
+		}
+		icon = GFX_generic_focus_diplomacy_united_nations_seal
 	}
 	focus = {
 		id = JAP_Maintain_Relationship_ROC
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Disapprove_Albania_Resolution}
 		x = -1
 		y = 1
 		relative_position_id = JAP_Disapprove_Albania_Resolution
+		available = {
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		completion_reward = {
+			add_opinion_modifier = { target = CHI modifier = small_increase }
+			CHI = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			set_country_flag = JAP_sato_retain_roc_contact
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = CHI
+				NOT = { has_war_with = CHI }
+			} }
+		}
+		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
 	}
 	focus = {
 		id = JAP_Send_Letters_Chou_Enlai
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { 
 			focus = JAP_Disapprove_Albania_Resolution
@@ -4869,23 +5927,67 @@ focus_tree = {
 		x = 0
 		y = 2
 		relative_position_id = JAP_Albania_Resolution
+		available = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+			NOT = { has_country_flag = JAP_PRC_LT_trade_signed }
+		}
+		completion_reward = {
+			PRC = { country_event = { id = jap_rework.2 } }
+
+		}
+		bypass = {
+			NOT = { AND = {
+				country_exists = PRC
+				NOT = { has_war_with = PRC }
+				NOT = { has_country_flag = JAP_PRC_LT_trade_signed }
+			} }
+		}
+		icon = GFX_generic_focus_diplomacy_chinese_hotline
 	}
 	focus = {
 		id = JAP_Abandon_Relationship_with_ROC
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Approve_Albania_Resolution }
 		x = 1
 		y = 1
 		relative_position_id = JAP_Approve_Albania_Resolution
+		available = {
+			country_exists = CHI
+
+		}
+		completion_reward = {
+			add_opinion_modifier = { target = CHI modifier = small_decrease }
+			clr_country_flag = JAP_sato_retain_roc_contact
+			set_country_flag = JAP_sato_end_roc_contact
+		}
+		bypass = {
+			NOT = { country_exists = CHI }
+
+		}
+		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
 	}
 	focus = {
 		id = JAP_Mik_Chou_Conference
-		icon = GFX_unknown
 		cost = 10
 		prerequisite = { focus = JAP_Send_Letters_Chou_Enlai }
 		x = 0
 		y = 1
 		relative_position_id = JAP_Send_Letters_Chou_Enlai
+		available = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+			has_country_flag = JAP_PRC_LT_trade_signed
+		}
+		completion_reward = {
+			add_opinion_modifier = { target = PRC modifier = small_increase }
+			PRC = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			set_country_flag = JAP_sato_beijing_conference_completed
+		}
+		bypass = {
+			OR = { has_country_flag = JAP_PRC_LT_trade_refused NOT = { country_exists = PRC } has_war_with = PRC }
+
+		}
+		icon = GFX_generic_focus_diplomacy_chinese_hotline
 	}
 }

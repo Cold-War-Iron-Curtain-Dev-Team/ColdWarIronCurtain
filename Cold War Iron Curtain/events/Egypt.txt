@@ -754,17 +754,30 @@ country_event = {
 
 	option = {	#We accept
 		name = egypte.10.a
-		SYR = {
-			every_owned_state = {
-				add_core_of = EGY
+		if = {
+			limit = {
+				tag = SYR
+				country_exists = EGY
+				is_subject = no
+				has_war = no
+				NOT = { has_war_with = EGY }
 			}
-			EGY = { change_tag_from = SYR }
+			SYR = {
+				every_owned_state = {
+					add_core_of = EGY
+				}
+				EGY = { change_tag_from = SYR }
+			}
+			EGY = {
+				set_country_flag = EGY_UAR_ACCEPTED
+				clr_country_flag = EGY_accepted_syrian_secession
+				set_cosmetic_tag = UAR
+				annex_country = { target = SYR transfer_troops = yes }
+				country_event = generic.3
+			}
 		}
-		EGY = {
-			clr_country_flag = EGY_accepted_syrian_secession
-			set_cosmetic_tag = UAR
-			annex_country = { target = SYR transfer_troops = yes }
-			country_event = generic.3
+		else = {
+			if = { limit = { country_exists = EGY } EGY = { set_country_flag = EGY_UAR_DECLINED } }
 		}
 		ai_chance = {
 			factor = 10
@@ -781,7 +794,7 @@ country_event = {
 
 	option = {	#We reject
 		name = egypte.10.b
-		EGY = { country_event = generic.4 }
+		if = { limit = { country_exists = EGY } EGY = { set_country_flag = EGY_UAR_DECLINED country_event = generic.4 } }
 		ai_chance = {
 			factor = 1
 			modifier = {

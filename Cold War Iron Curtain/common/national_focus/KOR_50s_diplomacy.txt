@@ -45,17 +45,39 @@ shared_focus = {
 		factor = 1
 	}
 	completion_reward = {
-		754 = {
-				add_extra_state_shared_building_slots = 3
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				NOR = {
+					has_country_flag = KOR_1950_Economic_Aid_Request
+					has_country_flag = KOR_1950_Medical_Aid_Request
 				}
 			}
+			set_country_flag = KOR_1950_Economic_Aid_Request
+			USA = { country_event = KOR_50s_diplo.103 }
+		}
 	}
 	relative_position_id = KOR_50s_us_reliance
 	prerequisite = { focus = KOR_50s_us_reliance }
+	available = {
+		country_exists = USA
+		NOT = { has_war_with = USA }
+		custom_trigger_tooltip = {
+			tooltip = KOR_1950_aid_pending_tt
+			NOR = {
+				has_country_flag = KOR_1950_Economic_Aid_Request
+				has_country_flag = KOR_1950_Medical_Aid_Request
+			}
+		}
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = USA }
+			has_war_with = USA
+		}
+	}
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -68,18 +90,39 @@ shared_focus = {
 		factor = 1
 	}
 	completion_reward = {
-		add_stability = 0.05
-		754 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				NOR = {
+					has_country_flag = KOR_1950_Economic_Aid_Request
+					has_country_flag = KOR_1950_Medical_Aid_Request
 				}
 			}
+			set_country_flag = KOR_1950_Medical_Aid_Request
+			USA = { country_event = KOR_50s_diplo.103 }
+		}
 	}
 	relative_position_id = KOR_50s_us_reliance
 	prerequisite = { focus = KOR_50s_us_reliance }
+	available = {
+		country_exists = USA
+		NOT = { has_war_with = USA }
+		custom_trigger_tooltip = {
+			tooltip = KOR_1950_aid_pending_tt
+			NOR = {
+				has_country_flag = KOR_1950_Economic_Aid_Request
+				has_country_flag = KOR_1950_Medical_Aid_Request
+			}
+		}
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = USA }
+			has_war_with = USA
+		}
+	}
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -199,19 +242,48 @@ shared_focus = {
 		factor = 1
 	}
 	completion_reward = {
-		add_ideas = KOR_korea_us_mutual_defence_treaty
-		give_guarantee = USA
-		USA = {
-			give_guarantee = KOR
-		}
-		add_to_variable = {
-			naseat = -10
-			tooltip = KOR_naseat_neg_tt
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				OR = {
+					has_global_flag = KOREA_CEASEFIRE_UN
+					AND = {
+						date > 1953.7.26
+						OR = {
+							NOT = { country_exists = KPA }
+							NOT = { has_war_with = KPA }
+						}
+					}
+				}
+			}
+			USA = { country_event = KOR_50s_diplo.101 }
 		}
 	}
 	relative_position_id = KOR_50s_build_more_schools
 	prerequisite = { focus = KOR_50s_build_more_schools }
 	prerequisite = { focus = KOR_50s_support_small_business }
+	available = {
+		country_exists = USA
+		NOT = { has_war_with = USA }
+		OR = {
+			has_global_flag = KOREA_CEASEFIRE_UN
+			AND = {
+				date > 1953.7.26
+				OR = {
+					NOT = { country_exists = KPA }
+					NOT = { has_war_with = KPA }
+				}
+			}
+		}
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = USA }
+			has_war_with = USA
+		}
+	}
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -260,15 +332,39 @@ shared_focus = {
 		factor = 1
 	}
 	completion_reward = {
-		#French Republic and United States of America gets Event ‘South Korea’s proposal to join the war in Indochina’
-		USA = { country_event = KOR_diplo50s.3 }
-		add_to_variable = {
-			naseat = -10
-			tooltip = KOR_naseat_neg_tt
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				country_exists = FRA
+				NOT = { has_war_with = FRA }
+				NOT = { has_global_flag = Indochina_War_Over }
+			}
+			USA = { country_event = KOR_diplo50s.3 }
+			add_to_variable = { naseat = -10 tooltip = KOR_naseat_neg_tt }
 		}
 	}
 	relative_position_id = KOR_50s_attend_the_geneva_conference
 	prerequisite = { focus = KOR_50s_attend_the_geneva_conference }
+	available = {
+		country_exists = USA
+		NOT = { has_war_with = USA }
+		country_exists = FRA
+		NOT = { has_war_with = FRA }
+		NOT = { has_global_flag = Indochina_War_Over }
+	}
+	bypass = {
+		NOT = {
+			AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				country_exists = FRA
+				NOT = { has_war_with = FRA }
+				NOT = { has_global_flag = Indochina_War_Over }
+			}
+		}
+	}
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -359,7 +455,7 @@ shared_focus = {
 
 shared_focus = {
 	id = KOR_50s_ambush_viet_minh_supply_routes
-	icon = GFX_unknown
+	icon = GFX_Viet_Minh_Icon
 	cost = 2
 	x = 1
 	y = 1
@@ -447,5 +543,18 @@ shared_focus = {
 	prerequisite = { focus = KOR_50s_proposal_for_intervention_in_the_first_indochina_war }
 	mutually_exclusive = {
 		focus = KOR_50s_proposal_accepted
+	}
+	bypass = {
+		has_completed_focus = KOR_50s_proposal_for_intervention_in_the_first_indochina_war
+		NOT = { has_completed_focus = KOR_50s_proposal_accepted }
+		NOT = {
+			AND = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				country_exists = FRA
+				NOT = { has_war_with = FRA }
+				NOT = { has_global_flag = Indochina_War_Over }
+			}
+		}
 	}
 }

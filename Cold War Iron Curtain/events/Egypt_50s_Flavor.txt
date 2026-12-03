@@ -45,6 +45,11 @@ country_event = {
 	}
 	option = {
 		name = sudan_egy.1.b2
+		if = {
+			limit = {
+				country_exists = SUD
+				SUD = { is_subject_of = ENG }
+			}
 			news_event = Sudan.1
 			ENG = {
 				set_autonomy = {
@@ -95,6 +100,8 @@ country_event = {
 						ideology = military_junta
 					}
 				}
+		}
+		if = { limit = { country_exists = EGY } EGY = { set_country_flag = EGY_SUDAN_REQUEST_DECLINED } }
 		ai_chance = {
 			factor = 15
 			modifier = {
@@ -517,6 +524,7 @@ news_event = {
 		if = {
 			limit = {
 				tag = EGY
+				has_focus_tree = EGY_50s
 			}
 			complete_national_focus = EGY_Black_Saturday
 		}
@@ -547,6 +555,7 @@ country_event = {
 
 	option = {
 		name = RCC_Crisis.1.a2
+		set_country_flag = EGY_RCC_NASSER
 		complete_national_focus = EGY_Nasser_Consolidates_Power
 		set_politics = {
 			ruling_party = nationalist
@@ -557,17 +566,17 @@ country_event = {
 		ai_chance = {
 			factor = 80
 			modifier = {
-				factor = 1000
-				is_historical_focus_on = yes
-				#has_game_rule = {
-				#	rule = EGY_ai_behavior
-				#	option = UAR_HISTORICAL
-				#}
+				factor = 0
+				OR = {
+					has_game_rule = { rule = EGY_revolution_aftermath option = EGY_Naguib }
+					has_game_rule = { rule = EGY_revolution_aftermath option = EGY_Mohieddin }
+				}
 			}
 		}
 	}
 	option = {
 		name = RCC_Crisis.1.b2
+		set_country_flag = EGY_RCC_NAGUIB
 		complete_national_focus = EGY_Naguib_Consolidates_Power
 		hidden_effect = {
 			set_cosmetic_tag = EGY_REP
@@ -576,29 +585,20 @@ country_event = {
 			factor = 10
 			modifier = {
 				factor = 0
-				AND = {
-					is_historical_focus_on = yes
-					has_game_rule = {
-						rule = EGY_revolution_aftermath
-						option = DEFAULT
+				OR = {
+					has_game_rule = { rule = EGY_revolution_aftermath option = HISTORICAL }
+					has_game_rule = { rule = EGY_revolution_aftermath option = EGY_Mohieddin }
+					AND = {
+						is_historical_focus_on = yes
+						has_game_rule = { rule = EGY_revolution_aftermath option = DEFAULT }
 					}
 				}
-				#factor = 1000
-				#OR = {
-					#has_game_rule = {
-					#	rule = EGY_ai_behavior
-					#	option = DEMOCRATIC
-					#}
-					#has_game_rule = {
-					#	rule = EGY_ai_behavior
-					#	option = ISLAMIC
-					#}
-				#}
 			}
 		}
 	}
 	option = {
 		name = RCC_Crisis.1.c2
+		set_country_flag = EGY_RCC_MOHIEDDIN
 		complete_national_focus = EGY_Kahlid_Mohieddin_Coup
 		set_politics = {
 			ruling_party = communism
@@ -620,24 +620,15 @@ country_event = {
 		ai_chance = {
 			factor = 10
 			modifier = {
+				factor = 0
 				OR = {
+					has_game_rule = { rule = EGY_revolution_aftermath option = HISTORICAL }
+					has_game_rule = { rule = EGY_revolution_aftermath option = EGY_Naguib }
 					AND = {
-						has_game_rule = {
-							rule = EGY_revolution_aftermath
-							option = DEFAULT
-						}
 						is_historical_focus_on = yes
-					}
-					has_game_rule = {
-						rule = EGY_revolution_aftermath
-						option = HISTORICAL
-					}
-					has_game_rule = {
-						rule = EGY_revolution_aftermath
-						option = EGY_Naguib
+						has_game_rule = { rule = EGY_revolution_aftermath option = DEFAULT }
 					}
 				}
-				factor = 0
 			}
 		}
 	}
@@ -653,6 +644,7 @@ country_event = {
 
 	option = {
 		name = egy_elect.1.a2
+		set_country_flag = EGY_ELECTION_NAGUIB
 		complete_national_focus = EGY_Naguib_Victory
 		ai_chance = {
 			factor = 34
@@ -660,8 +652,9 @@ country_event = {
 	}
 	option = {
 		name = egy_elect.1.b2
-		complete_national_focus = EGY_Hassan_al_Hudaybi
+		set_country_flag = EGY_ELECTION_IKHWAN_HUDAYBI
 		complete_national_focus = EGY_Ilkwhan_Victory
+		complete_national_focus = EGY_Hassan_al_Hudaybi
 		set_politics = {
 			ruling_party = islamism
 			elections_allowed = yes
@@ -676,6 +669,7 @@ country_event = {
 	}
 	option = {
 		name = egy_elect.1.c2
+		set_country_flag = EGY_ELECTION_IKHWAN_QUTB
 		complete_national_focus = EGY_Ilkwhan_Victory
 		complete_national_focus = EGY_Sayyid_Qutb
 		set_politics = {
@@ -693,6 +687,7 @@ country_event = {
 
 	option = {
 		name = egy_elect.1.d3
+		set_country_flag = EGY_ELECTION_WAFD
 		complete_national_focus = EGY_wafd_victory
 		set_politics = {
 			ruling_party = liberal
@@ -734,4 +729,27 @@ country_event = {
 		}
 	}
 
+}
+
+country_event = {
+	id = egy_elect.20
+	title = egy_elect.20.t
+	desc = egy_elect.20.d
+	is_triggered_only = yes
+
+	option = {
+		name = egy_elect.20.a
+		trigger = { country_exists = EGY NOT = { has_war_with = EGY } }
+		EGY = {
+			set_temp_variable = { New_sphere_leader = SOV.id }
+			add_to_sphere = yes
+			set_country_flag = EGY_SOV_ALIGNMENT_ACCEPTED
+		}
+		ai_chance = { factor = 85 }
+	}
+	option = {
+		name = egy_elect.20.b
+		if = { limit = { country_exists = EGY } EGY = { set_country_flag = EGY_SOV_ALIGNMENT_DECLINED } }
+		ai_chance = { factor = 15 }
+	}
 }

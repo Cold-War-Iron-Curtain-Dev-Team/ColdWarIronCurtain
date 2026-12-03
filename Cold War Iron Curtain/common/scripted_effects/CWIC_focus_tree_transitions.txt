@@ -3,13 +3,32 @@
 cwic_update_scheduled_focus_tree = {
 	if = {
 		limit = {
+			tag = FRA
+			has_focus_tree = FRA_1950s
+			has_country_flag = FRA_Fifth_Republic_Proclaimed
+			date > 1959.12.31
+			NOT = { has_government = communism }
+			NOT = { has_government = maoism }
+		}
+		if = {
+			limit = { has_dynamic_modifier = { modifier = War_Exhaustion_Modifier } }
+			remove_dynamic_modifier = { modifier = War_Exhaustion_Modifier }
+		}
+		load_focus_tree = { tree = FRA_1960s keep_completed = yes }
+		set_country_flag = focus_tree_60_reset
+	}
+	if = {
+		limit = { tag = RAJ has_focus_tree = INDIA_50s }
+		RAJ_1950s_election_tick = yes
+	}
+	if = {
+		limit = {
 			date > 1959.12.31
 			date < 1960.3.1
 			NOT = { has_country_flag = focus_tree_60_reset }
 			OR = {
 				tag = BUL
 				tag = SAF
-				tag = RAJ
 				tag = PAK
 				tag = BCP
 				tag = PDG
@@ -24,7 +43,6 @@ cwic_update_scheduled_focus_tree = {
 				tag = ITA
 				tag = FRA
 				tag = PER
-				tag = PRC
 				tag = NGA
 				tag = KOR
 				tag = KPA
@@ -86,8 +104,9 @@ cwic_update_scheduled_focus_tree = {
 			limit = {
 				tag = YUG
 				has_government = trotskyism
+				has_focus_tree = YUG_50sR
 			}
-			load_focus_tree = 60s_YUG
+			load_focus_tree = { tree = 60s_YUG keep_completed = yes }
 		}
 		if = {
 			limit = {
@@ -157,12 +176,6 @@ cwic_update_scheduled_focus_tree = {
 		}
 		if = {
 			limit = {
-				tag = RAJ
-			}
-			load_focus_tree = INDIA_60s
-		}
-		if = {
-			limit = {
 				tag = KOR
 			}
 			load_focus_tree = KOR_60s
@@ -183,7 +196,7 @@ cwic_update_scheduled_focus_tree = {
 			limit = {
 				tag = KPA
 			}
-			load_focus_tree = KPA_60s
+			load_focus_tree = { tree = KPA_60s keep_completed = yes }
 		}
 		if = {
 			limit = {
@@ -195,7 +208,7 @@ cwic_update_scheduled_focus_tree = {
 			limit = {
 				tag = WGR
 			}
-			load_focus_tree = WGR_60s
+			load_focus_tree = { tree = WGR_60s keep_completed = yes }
 		}
 		if = {
 			limit = {
@@ -256,8 +269,54 @@ cwic_update_scheduled_focus_tree = {
 		if = {
 			limit = {
 				tag = CUB
+				NOT = { has_focus_tree = Cuba_60s }
+				NOT = {
+					AND = {
+						has_focus_tree = Cuba_50s
+						OR = {
+							AND = {
+								OR = {
+									has_country_flag = CUB_1958_AGUERO
+									has_completed_focus = CUB_President_Aguero
+								}
+								NOT = { has_completed_focus = CUB_Crush_the_26th_of_July_Movement }
+							}
+							AND = {
+								OR = {
+									has_country_flag = CUB_1958_STERLING
+									has_completed_focus = CUB_President_Sterling
+								}
+								NOT = { has_completed_focus = CUB_Implement_Land_Reform }
+							}
+							AND = {
+								has_completed_focus = CUB_The_Elections_of_1958
+								NOT = {
+									OR = {
+										has_country_flag = CUB_1958_REVOLUTION
+										has_country_flag = CUB_1958_AGUERO
+										has_country_flag = CUB_1958_STERLING
+										has_completed_focus = CUB_The_Fall_of_the_Regime
+										has_completed_focus = CUB_President_Aguero
+										has_completed_focus = CUB_President_Sterling
+									}
+								}
+							}
+						}
+					}
+				}
 			}
-			load_focus_tree = Cuba_60s
+			if = {
+				limit = { has_focus_tree = Cuba_50s }
+				if = {
+					limit = { has_completed_focus = CUB_President_Sterling }
+					set_country_flag = CUB_1958_STERLING
+				}
+				else_if = {
+					limit = { has_completed_focus = CUB_President_Aguero }
+					set_country_flag = CUB_1958_AGUERO
+				}
+			}
+			load_focus_tree = { tree = Cuba_60s keep_completed = yes }
 		}
 		if = {
 			limit = {
@@ -271,21 +330,27 @@ cwic_update_scheduled_focus_tree = {
 			}
 			load_focus_tree = 60s_FIN
 		}
-		if = {
-			limit = {
-				tag = PRC
-				NOT = {
-					has_country_flag = PRC_SOV_Victory
-				}
+	}
+
+	if = {
+		limit = {
+			tag = PRC
+			date > 1959.12.31
+			OR = {
+				has_focus_tree = PRC_National_Focus
+				has_focus_tree = PRC_SOV_50s
 			}
-			load_focus_tree = PRC_60s
+			OR = {
+				has_global_flag = CCW_Over
+				has_global_flag = chinapeace_armistice
+			}
 		}
 		if = {
-			limit = {
-				tag = PRC
-				has_country_flag = PRC_SOV_Victory
-			}
-			load_focus_tree = PRC_SOV_60s
+			limit = { has_country_flag = PRC_SOV_Victory }
+			load_focus_tree = { tree = PRC_SOV_60s keep_completed = yes }
+		}
+		else = {
+			load_focus_tree = { tree = PRC_60s keep_completed = yes }
 		}
 	}
 
@@ -295,13 +360,31 @@ cwic_update_scheduled_focus_tree = {
 			limit = {
 				tag = PRC
 				date > 1969.12.31
-				date < 1970.05.15
-				NOT = {
-					has_country_flag = focus_tree_73_reset
+				OR = {
+					has_focus_tree = PRC_60s
+					has_focus_tree = LIU_60s
+					has_focus_tree = PRC_SOV_60s
+				}
+				OR = {
+					date > 1970.12.31
+					AND = {
+						OR = {
+							has_global_flag = CCW_Over
+							has_global_flag = chinapeace_armistice
+						}
+						NOT = {
+							AND = {
+								has_focus_tree = PRC_60s
+								has_country_flag = PRC_Cultural_Revolution_Begin
+								NOT = { has_country_flag = Cultural_Rev_Curbed }
+								NOT = { has_global_flag = hyper_cul_rev }
+							}
+						}
+					}
 				}
 			}
 			set_country_flag = focus_tree_73_reset
-			load_focus_tree = PRC_70s
+			load_focus_tree = { tree = PRC_70s keep_completed = yes }
 		}
 	}
 
@@ -372,8 +455,15 @@ cwic_repair_1980_focus_tree = {
 		load_focus_tree = { tree = ENG_60s keep_completed = yes }
 	}
 	else_if = {
-		limit = { tag = WGR has_focus_tree = WGR_50s_Starting_Tree }
-		load_focus_tree = { tree = WGR_60s keep_completed = yes }
+		limit = {
+			tag = WGR
+			OR = { has_focus_tree = WGR_50s_Starting_Tree has_focus_tree = WGR_60s }
+		}
+		if = {
+			limit = { has_focus_tree = WGR_50s_Starting_Tree }
+			load_focus_tree = { tree = WGR_60s keep_completed = yes }
+		}
+		wgr_initialize_late_1960s_elections = yes
 	}
 	else_if = {
 		limit = { tag = RAJ has_focus_tree = INDIA_50s }

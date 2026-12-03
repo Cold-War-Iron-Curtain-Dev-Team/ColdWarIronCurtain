@@ -10,10 +10,12 @@ shared_focus = {
 	completion_reward = {
 	}
 	available = {
-		KOR = {
-			has_war_with = KPA
+		custom_trigger_tooltip = {
+			tooltip = KOR_korean_war_heading_tt
+			always = no
 		}
 	}
+	bypass = { has_war_with = KPA }
 }
 
 shared_focus = {
@@ -190,7 +192,7 @@ shared_focus = {
 		factor = 4000
 	}
 	completion_reward = {
-		custom_effect_tooltip = 1_KOR_tt
+		custom_effect_tooltip = KOR_inchon_landing_tt
 		hidden_effect = {
 			news_event = inchon_landings.1
 			set_province_controller = 7221
@@ -205,7 +207,7 @@ shared_focus = {
 	id = KOR_50s_push_to_pyongyang
 	icon = GFX_goal_generic_political_pressure
 	cost = 2
-	x = 0
+	x = -2
 	y = 1
 	ai_will_do = {
 		factor = 4000
@@ -287,21 +289,23 @@ shared_focus = {
 		factor = 4000
 	}
 	available = {
-		always = no
+		country_exists = KPA
+		has_war_with = KPA
+		1004 = { is_owned_by = ROOT is_controlled_by = ROOT }
+		NOR = {
+			750 = { is_controlled_by = ROOT }
+			751 = { is_controlled_by = ROOT }
+		}
 	}
 	completion_reward = {
-		white_peace = KPA
-		1004 = { transfer_state_to = KOR }
-		set_capital = {
-			state = 1004
-			remember_old_capital = yes
-		  }
+		set_capital = { state = 1004 remember_old_capital = yes }
 	}
 	relative_position_id = KOR_50s_hold_the_nakdonggang_line
 	prerequisite = { focus = KOR_50s_hold_the_nakdonggang_line }
 	mutually_exclusive = {
 		focus = KOR_50s_secret_preparations
 	}
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -317,6 +321,8 @@ shared_focus = {
 	}
 	relative_position_id = KOR_50s_retreat_to_jeju_island
 	prerequisite = { focus = KOR_50s_retreat_to_jeju_island }
+	available = { always = no }
+	bypass = { has_completed_focus = KOR_50s_retreat_to_jeju_island }
 }
 
 shared_focus = {
@@ -337,6 +343,10 @@ shared_focus = {
 	prerequisite = { focus = KOR_50s_the_fate_of_jeju }
 	mutually_exclusive = {
 		focus = KOR_50s_battle_toward_the_ridge
+	}
+	bypass = {
+		has_completed_focus = KOR_50s_the_fate_of_jeju
+		1004 = { NOT = { is_controlled_by = ROOT } }
 	}
 }
 
@@ -378,6 +388,14 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = KOR_50s_fall_of_jeju
 	}
+	bypass = {
+		has_completed_focus = KOR_50s_the_fate_of_jeju
+		1004 = { is_owned_by = ROOT is_controlled_by = ROOT }
+		OR = {
+			NOT = { country_exists = KPA }
+			NOT = { has_war_with = KPA }
+		}
+	}
 }
 
 shared_focus = {
@@ -410,9 +428,19 @@ shared_focus = {
 		factor = 4000
 	}
 	completion_reward = {
+		if = {
+			limit = { 1004 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+			1004 = {
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+			}
+		}
 	}
 	relative_position_id = KOR_50s_provide_support_for_the_locals
 	prerequisite = { focus = KOR_50s_provide_support_for_the_locals }
+	available = { 1004 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+	bypass = { 1004 = { NOT = { is_owned_by = ROOT } } }
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -443,17 +471,19 @@ shared_focus = {
 		factor = 4000
 	}
 	completion_reward = {
-		1004 = {
-			add_extra_state_shared_building_slots = 4
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
+		if = {
+			limit = { 1004 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+			1004 = {
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
 	relative_position_id = KOR_50s_utilize_psychological_warfare
 	prerequisite = { focus = KOR_50s_utilize_psychological_warfare }
+	available = { 1004 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+	bypass = { 1004 = { NOT = { is_owned_by = ROOT } } }
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -466,17 +496,16 @@ shared_focus = {
 		factor = 4000
 	}
 	completion_reward = {
-		1004 = {
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = arms_factory
-				level = 1
-				instant_build = yes
-			}
+		if = {
+			limit = { 1004 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+			add_stability = 0.03
 		}
 	}
 	relative_position_id = KOR_50s_development_of_the_island_industry
 	prerequisite = { focus = KOR_50s_development_of_the_island_industry }
+	available = { 1004 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+	bypass = { 1004 = { NOT = { is_owned_by = ROOT } } }
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -509,6 +538,8 @@ shared_focus = {
 		factor = 4000
 	}
 	completion_reward = {
+		set_country_flag = KOR_Jeju_Youth_Corps_Restrained
+		add_stability = 0.02
 	}
 	relative_position_id = KOR_50s_induce_defection
 	prerequisite = { focus = KOR_50s_induce_defection }
@@ -524,9 +555,20 @@ shared_focus = {
 		factor = 4000
 	}
 	completion_reward = {
+		if = {
+			limit = { NOT = { has_country_flag = KOR_Jeju_Accountability_Completed } }
+			set_country_flag = KOR_Jeju_Accountability_Completed
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
+		}
 	}
 	relative_position_id = KOR_50s_stall_the_activity_of_northwest_youth_corps
 	prerequisite = { focus = KOR_50s_stall_the_activity_of_northwest_youth_corps }
+	available = {
+		OR = {
+			has_country_flag = KOR_Jeju_Youth_Corps_Restrained
+			has_completed_focus = KOR_50s_stall_the_activity_of_northwest_youth_corps
+		}
+	}
 }
 
 shared_focus = {

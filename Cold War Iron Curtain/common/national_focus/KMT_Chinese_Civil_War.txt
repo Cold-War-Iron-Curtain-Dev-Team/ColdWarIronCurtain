@@ -27,12 +27,16 @@ focus_tree = {
 		y = 0
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_the_chinese_civil_war_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 
 		cancelable = no
 		
 		completion_reward = {
+			custom_effect_tooltip = CHI_CIVILWAR_the_chinese_civil_war_effects_tt
 			hidden_effect = {
 				country_event = { id = KMT_Civilwar.14 days = 2 }
 			}
@@ -54,7 +58,10 @@ focus_tree = {
 		y = 1
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_abandon_mainland_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		prerequisite = {
@@ -70,6 +77,7 @@ focus_tree = {
 		}
 		
 		completion_reward = {
+			custom_effect_tooltip = CHI_CIVILWAR_abandon_mainland_effects_tt
 			
 			add_timed_idea = {
 				idea = CHI_Great_Retreat
@@ -80,6 +88,15 @@ focus_tree = {
 					id = bss.227
 					days = 20
 				}	
+			}
+		}
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+				NOT = { has_global_flag = roc_stalled_ccp }
 			}
 		}
 	}
@@ -96,11 +113,22 @@ focus_tree = {
 		y = 2
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_Relocate_the_government_to_Taipei_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				controls_state = 593
+				owns_state = 593
+			}
 		}
 		
 		bypass = {
-			has_global_flag = CCW_Over
+			OR = {
+				has_global_flag = CCW_Over
+				AND = {
+					NOT = { owns_state = 593 }
+					591 = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+			}
 		}
 		
 		prerequisite = {
@@ -109,23 +137,26 @@ focus_tree = {
 		
 		
 		completion_reward = {
-			add_stability = 0.05
-			army_experience = 50
-			add_command_power = 20
-			set_capital = {
-				state = 593
-			}
-			hidden_effect = {
-				country_event = {
-					id = KMT_Civilwar.29 
-					days = 10
+			custom_effect_tooltip = CHI_CIVILWAR_Relocate_the_government_to_Taipei_effects_tt
+			if = {
+				limit = { controls_state = 593 owns_state = 593 }
+				add_stability = 0.05
+				army_experience = 50
+				add_command_power = 20
+				set_capital = {
+					state = 593
 				}
-				country_event = {
-					id = KMT_Civilwar.37
-					days = 2
+				hidden_effect = {
+					country_event = {
+						id = KMT_Civilwar.29
+						days = 10
+					}
+					country_event = {
+						id = KMT_Civilwar.37
+						days = 2
+					}
 				}
 			}
-		
 		}
 	}
 	
@@ -141,7 +172,10 @@ focus_tree = {
 		y = 3
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_relocate_gold_reserves_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		prerequisite = {
@@ -154,14 +188,16 @@ focus_tree = {
 		
 		completion_reward = {
 			lower_inflation = yes
-			PRC = {
-				add_timed_idea = {
-					idea = CHI_moved_gold_reserve_PRC
-					days = 365
+			if = {
+				limit = { country_exists = PRC }
+				PRC = {
+					add_timed_idea = {
+						idea = CHI_moved_gold_reserve_PRC
+						days = 365
+					}
+
 				}
-				
 			}
-			
 		}
 	}
 	
@@ -177,7 +213,10 @@ focus_tree = {
 		y = 3
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_relocate_important_institutions_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		prerequisite = {
@@ -191,12 +230,15 @@ focus_tree = {
 		
 		
 		completion_reward = {
-			PRC = {
-				add_timed_idea = {
-					idea = asian_illiteracy_2
-					days = 365
+			if = {
+				limit = { country_exists = PRC }
+				PRC = {
+					add_timed_idea = {
+						idea = asian_illiteracy_2
+						days = 365
+					}
+
 				}
-				
 			}
 		}
 	}
@@ -213,7 +255,11 @@ focus_tree = {
 		y = 3
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_evacuate_civilians_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				CHI_CCW_has_evacuation_destination = yes
+			}
 		}
 		
 		
@@ -222,36 +268,21 @@ focus_tree = {
 		}
 		
 		bypass = {
-			has_global_flag = CCW_Over
+			OR = {
+				has_global_flag = CCW_Over
+				NOT = { CHI_CCW_has_evacuation_destination = yes }
+			}
 		}
 		
 		
 		
 		completion_reward = {
-			595 = {
-				add_manpower = -210000
-			}
-			596 = {
-				add_manpower = -210000
-			}
-			592 = {
-				add_manpower = -210000
-			}
-			1576 = {
-				add_manpower = -10000
-			}
-			
-			593 = {
-				add_manpower = 210000
-			}
-			1547 = {
-				add_manpower = 210000
-			}
-			524 = {
-				add_manpower = 210000
-			}
-			1006 = {
-				add_manpower = 10000
+			custom_effect_tooltip = CHI_CIVILWAR_evacuate_civilians_effects_tt
+			hidden_effect = {
+				CHI_CCW_evacuate_from_state = { SOURCE = 595 PEOPLE = 210000 LOSS = -210000 }
+				CHI_CCW_evacuate_from_state = { SOURCE = 596 PEOPLE = 210000 LOSS = -210000 }
+				CHI_CCW_evacuate_from_state = { SOURCE = 592 PEOPLE = 210000 LOSS = -210000 }
+				CHI_CCW_evacuate_from_state = { SOURCE = 1576 PEOPLE = 10000 LOSS = -10000 }
 			}
 		}
 	}
@@ -268,7 +299,11 @@ focus_tree = {
 		y = 4
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_fortify_taiwan_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
 		}
 		
 		prerequisite = {
@@ -333,6 +368,15 @@ focus_tree = {
 					
 				}
 		}
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+				593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
+		}
 	}
 	
 	focus = {
@@ -347,7 +391,11 @@ focus_tree = {
 		y = 4
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_fortify_hainan_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				591 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
 		}
 		
 		prerequisite = {
@@ -405,6 +453,15 @@ focus_tree = {
 			
 			
 		}
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				591 = { is_owned_by = ROOT is_controlled_by = ROOT }
+				NOT = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+			}
+		}
 	}
 	
 	focus = {
@@ -419,7 +476,10 @@ focus_tree = {
 		y = 5
 
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = CHI_civil_war_defeat_event_tt
+				always = no
+			}
 		}
 		
 		prerequisite = {
@@ -430,8 +490,9 @@ focus_tree = {
 		
 		
 		completion_reward = {
-			country_event = bss.221
+			custom_effect_tooltip = CHI_CIVILWAR_our_darkest_hour_effects_tt
 			hidden_effect = {
+				CHI_CCW_queue_retreat = yes
 				remove_ideas = american_advisors
 				remove_ideas = CHI_Tridemist_Crusade_against_Communism
 				remove_ideas = CHI_reformed_NBIS
@@ -469,10 +530,14 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_defend_mainland_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
+			custom_effect_tooltip = CHI_CIVILWAR_defend_mainland_effects_tt
 			
 			add_timed_idea = {
 				idea = CHI_defend_free_china
@@ -487,6 +552,15 @@ focus_tree = {
 			}
 				
 			
+		}
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+				has_global_flag = roc_stalled_ccp
+			}
 		}
 	}
 
@@ -510,18 +584,28 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
-			has_country_flag = Li_Chiang_Compromise
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_reapproach_li_zongren_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+			}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CCW_Li_Chiang_Compromise_tt
+				has_country_flag = Li_Chiang_Compromise
+			}
 		}
 		
 		bypass = {
 			OR = {
 				has_global_flag = CCW_Over
-				has_country_flag = Li_Chiang_Rivalry_No_Talks
-			}	
+				custom_trigger_tooltip = {
+					tooltip = CHI_CCW_Li_Chiang_Rivalry_No_Talks_tt
+					has_country_flag = Li_Chiang_Rivalry_No_Talks
+				}
+			}
 		}
 		
 		completion_reward = {
+			custom_effect_tooltip = CHI_CIVILWAR_reapproach_li_zongren_effects_tt
 			add_political_power = -100
 			if = {
 				limit = { 
@@ -537,6 +621,15 @@ focus_tree = {
 			}
 			hidden_effect = {
 				country_event = { id = KMT_Civilwar.27 days = 5}
+			}
+		}
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+				has_country_flag = Li_Chiang_Compromise
 			}
 		}
 	}
@@ -563,16 +656,26 @@ focus_tree = {
 		bypass = {
 			OR = {
 				has_global_flag = CCW_Over
-				has_country_flag = Li_Chiang_Rivalry_No_Talks
-			}	
+				custom_trigger_tooltip = {
+					tooltip = CHI_CCW_Li_Chiang_Rivalry_No_Talks_tt
+					has_country_flag = Li_Chiang_Rivalry_No_Talks
+				}
+			}
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
-			has_country_flag = Li_Chiang_No_Compromise
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_coup_li_zongren_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+			}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CCW_Li_Chiang_No_Compromise_tt
+				has_country_flag = Li_Chiang_No_Compromise
+			}
 		}
 		
 		completion_reward = {
+			custom_effect_tooltip = CHI_CIVILWAR_coup_li_zongren_effects_tt
 			if = {
 				limit = { 
 					has_idea = CHI_Chiang_Li_Conflict_2
@@ -589,6 +692,10 @@ focus_tree = {
 				country_event = { id = KMT_Civilwar.13 days = 1}
 			}	
 			
+		}
+
+		ai_will_do = {
+			base = 1
 		}
 	}
 	
@@ -616,15 +723,19 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
-			has_country_leader = {
-					name = "Chiang Kai-shek"
-					ruling_only = yes
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_Central_Command_CKS_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				has_country_leader = { character = CHI_chiang_kai_shek ruling_only = yes }
 			}
 		}
 		
 		completion_reward = {
-			add_ideas = CHI_centralized_command
+			if = {
+				limit = { has_idea = CHI_Warlord_Armies }
+				swap_ideas = { remove_idea = CHI_Warlord_Armies add_idea = CHI_centralized_command }
+			}
+			else = { add_timed_idea = { idea = CHI_centralized_command days = 540 } }
 			clr_country_flag = Li_Chiang_No_Compromise
 			clr_country_flag = Li_Chiang_Compromise
 		}
@@ -761,7 +872,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_call_for_foreign_support_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
@@ -789,43 +903,46 @@ focus_tree = {
 		}
 		
 		bypass = {
-			has_global_flag = CCW_Over
+			OR = {
+				has_global_flag = CCW_Over
+				NOR = { CHI_CCW_usa_aid_available = yes CHI_CCW_eng_aid_available = yes }
+				AND = {
+					NOT = { has_global_flag = USA_end_armsembargo }
+					CHI_CCW_usa_aid_available = no
+				}
+			}
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_western_guns_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				has_global_flag = USA_end_armsembargo
+				OR = { CHI_CCW_usa_aid_available = yes CHI_CCW_eng_aid_available = yes }
+				OR = {
+					CHI_CCW_usa_aid_available = no
+					NOT = { has_country_flag = CHI_CCW_USA_Planes_Pending }
+				}
+			}
 		}
 		
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment
-				amount = 3000
-				producer = USA
-			}
-			add_equipment_to_stockpile = {
-				type = support_equipment
-				amount = 500
-				producer = USA
-			}
-			add_equipment_to_stockpile = {
-				type = motorized_equipment
-				amount = 400
-				producer = USA
-			}
-			add_equipment_to_stockpile = {
-				type = infantry_equipment
-				amount = 3000
-				producer = ENG
-			}
-			add_equipment_to_stockpile = {
-				type = support_equipment
-				amount = 500
-				producer = ENG
-			}
-			add_equipment_to_stockpile = {
-				type = motorized_equipment
-				amount = 400
-				producer = ENG
+			custom_effect_tooltip = CHI_CIVILWAR_western_guns_effects_tt
+			hidden_effect = {
+				if = {
+					limit = {
+						CHI_CCW_aid_open = yes
+						CHI_CCW_usa_aid_available = yes
+						NOT = { has_country_flag = CHI_CCW_USA_Planes_Pending }
+					}
+					set_country_flag = CHI_CCW_USA_Guns_Pending
+					USA = { country_event = KMT_Civilwar.55 }
+				}
+				if = {
+					limit = { CHI_CCW_aid_open = yes CHI_CCW_eng_aid_available = yes }
+					set_country_flag = CHI_CCW_ENG_Guns_Pending
+					ENG = { country_event = KMT_Civilwar.55 }
+				}
 			}
 		}
 	}
@@ -849,20 +966,35 @@ focus_tree = {
 		}
 		
 		bypass = {
-			has_global_flag = CCW_Over
+			OR = {
+				has_global_flag = CCW_Over
+				CHI_CCW_usa_aid_available = no
+			}
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_request_american_planes_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				has_global_flag = USA_end_armsembargo
+				CHI_CCW_usa_aid_available = yes
+				NOT = { has_country_flag = CHI_CCW_USA_Guns_Pending }
+			}
 		}
 		
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = fighter_equipment_3
-				amount = 200
-				producer = USA
+			custom_effect_tooltip = CHI_CIVILWAR_request_american_planes_effects_tt
+			hidden_effect = {
+				if = {
+					limit = {
+						CHI_CCW_aid_open = yes
+						CHI_CCW_usa_aid_available = yes
+						NOT = { has_country_flag = CHI_CCW_USA_Guns_Pending }
+					}
+					set_country_flag = CHI_CCW_USA_Planes_Pending
+					USA = { country_event = KMT_Civilwar.55 }
+				}
 			}
-			
 		}
 	}
 	focus = {
@@ -884,23 +1016,24 @@ focus_tree = {
 		}
 		
 		bypass = {
-			has_global_flag = CCW_Over
+			OR = {
+				has_global_flag = CCW_Over
+				CHI_CCW_usa_aid_available = no
+			}
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_leverage_the_red_scare_in_washington_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
-			country_event = {
-				id = KMT_Civilwar.49
-				days = 2
-			}
-			USA = {
-				country_event = {
-					id = KMT_Civilwar.49
-					days = 2
-				}
+			country_event = { id = KMT_Civilwar.49 days = 2 }
+			if = {
+				limit = { CHI_CCW_usa_aid_available = yes }
+				USA = { country_event = { id = KMT_Civilwar.49 days = 2 } }
 			}
 		}
 	}
@@ -922,25 +1055,25 @@ focus_tree = {
 		
 		
 		bypass = {
-			has_global_flag = CCW_Over
+			OR = {
+				has_global_flag = CCW_Over
+				NOT = { country_exists = PRC }
+			}
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_operation_paper_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
-			country_event = {
-				id = KMT_Civilwar.53
-				days = 2
+			country_event = { id = KMT_Civilwar.53 days = 2 }
+			if = {
+				limit = { country_exists = PRC }
+				PRC = { country_event = { id = KMT_Civilwar.53 days = 2 } }
 			}
-			PRC = {
-				country_event = {
-				id = KMT_Civilwar.53
-				days = 2
-				}
-			}	
-			
 		}
 	}
 	
@@ -960,24 +1093,25 @@ focus_tree = {
 		}
 	
 		bypass = {
-			has_global_flag = CCW_Over
+			OR = {
+				has_global_flag = CCW_Over
+				check_variable = { army_level_value >= 20 }
+			}
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_request_army_fonds_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				check_variable = { army_level_value < 20 }
+			}
 		}
 		
 		completion_reward = {
-			set_temp_variable = { money_to_gain = 20 }
-			add_money_with_tooltip_effect = yes
-			524 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
-				}
-				
+			custom_effect_tooltip = CHI_CIVILWAR_request_army_fonds_effects_tt
+			if = {
+				limit = { check_variable = { army_level_value < 20 } }
+				increase_military_policy = yes
 			}
 		}
 	}
@@ -1002,11 +1136,15 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_halt_money_printing_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
-			lower_inflation = yes
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	
@@ -1022,8 +1160,11 @@ focus_tree = {
 		y = 3
 
 		available = {
-			controls_state = 613
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_seize_bund_concessions_availability_tt
+				controls_state = 613
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		prerequisite = {
@@ -1062,31 +1203,46 @@ focus_tree = {
 		
 	
 		bypass = {
-			AND = {
-				NOT = {controls_state = 1978}
-				NOT = {controls_state = 601}
-			}	
+			OR = {
+				has_global_flag = CCW_Over
+				NOT = { any_owned_state = { is_core_of = ROOT is_controlled_by = ROOT } }
+			}
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_mobilize_sichuan_industry_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
+			custom_effect_tooltip = CHI_CIVILWAR_mobilize_sichuan_industry_effects_tt
 			1978 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+				if = {
+					limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
-			}	
-			601 = {	
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
+			}
+			601 = {
+				if = {
+					limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = {
+					NOR = {
+						1978 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						601 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+				}
+				random_owned_state = {
+					limit = { is_core_of = ROOT is_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
@@ -1114,14 +1270,16 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_combat_black_market_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
-			add_stability = 0.1
-			add_war_support = -0.05
-			set_temp_variable = { money_to_gain = -20 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { corruption_change_temp = -0.03 }
+			cwic_change_corruption = yes
+			add_war_support = -0.02
 		}
 	}
 
@@ -1146,7 +1304,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_discredit_the_CCP_internationally_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
@@ -1173,20 +1334,23 @@ focus_tree = {
 			OR = {
 				has_global_flag = CCW_Over
 				has_global_flag = USA_end_armsembargo
-			}	
+				CHI_CCW_usa_aid_available = no
+			}
 		}
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_pressure_end_to_arms_embargo_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				CHI_CCW_usa_aid_available = yes
+			}
 		}
 		
 		completion_reward = {
-			USA = {
-				country_event = {
-					id = KMT_Civilwar.4
-					days = 3
-				}
+			if = {
+				limit = { CHI_CCW_usa_aid_available = yes }
+				USA = { country_event = { id = KMT_Civilwar.4 days = 3 } }
 			}
 		}
 	}
@@ -1214,7 +1378,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_emergency_military_conference_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
@@ -1250,7 +1417,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_anti_ccp_propaganda_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
@@ -1286,7 +1456,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_Fortify_Liangguang_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
@@ -1443,7 +1616,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_revive_the_gexin_reform_movement_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
@@ -1482,8 +1658,11 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
-			has_global_flag = roc_stalled_ccp
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_temporal_military_reorganization_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+				has_global_flag = roc_stalled_ccp
+			}
 		}
 		
 		completion_reward = {
@@ -1519,7 +1698,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_form_the_national_security_bureau_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		completion_reward = {
@@ -1553,8 +1735,11 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
-			CHI = {has_idea = CHI_Peasant_revolts}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_crush_rural_peasant_revolts_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+				CHI = {has_idea = CHI_Peasant_revolts}
+			}
 		}
 		
 		bypass = {
@@ -1562,12 +1747,13 @@ focus_tree = {
 		}
 		
 		completion_reward = {
-			
-			add_political_power = 200
-			add_stability = -0.10
-			
+			custom_effect_tooltip = CHI_CIVILWAR_crush_rural_peasant_revolts_effects_tt
+			add_stability = -0.05
 			remove_ideas = CHI_Peasant_revolts
-			
+		}
+
+		ai_will_do = {
+			base = 1
 		}
 	}
 	
@@ -1595,8 +1781,11 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
-			CHI = {has_idea = CHI_Peasant_revolts}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_concessions_to_peasants_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+				CHI = {has_idea = CHI_Peasant_revolts}
+			}
 		}
 		
 		bypass = {
@@ -1604,7 +1793,7 @@ focus_tree = {
 		}
 		
 		completion_reward = {
-			custom_effect_tooltip = Peasants_appeased_tt
+			custom_effect_tooltip = CHI_CIVILWAR_concessions_to_peasants_effects_tt
 			hidden_effect = {
 				set_country_flag = Peasants_appeased_flag
 			}
@@ -1614,6 +1803,15 @@ focus_tree = {
 			}
 			delete_unit_template_and_units = {
 				division_template = "Landowner Militia"
+			}
+		}
+
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+				has_idea = CHI_Peasant_revolts
 			}
 		}
 	}
@@ -1637,7 +1835,10 @@ focus_tree = {
 		
 
 		available = {
-			NOT = {has_global_flag = CCW_Over}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_drive_the_bandits_back_north_availability_tt
+				NOT = {has_global_flag = CCW_Over}
+			}
 		}
 		
 		bypass = {
@@ -1673,36 +1874,45 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_global_flag = CCW_Over}
-			PRC = {surrender_progress > 0.40}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIVILWAR_amnesty_for_ccp_deserters_availability_tt
+				NOT = { has_global_flag = CCW_Over }
+				country_exists = PRC
+				PRC = { surrender_progress > 0.40 }
+			}
 		}
 		
 		bypass = {
-			has_global_flag = CCW_Over
+			OR = {
+				has_global_flag = CCW_Over
+				NOT = { country_exists = PRC }
+			}
 		}
 		
 		completion_reward = {
+			custom_effect_tooltip = CHI_CIVILWAR_amnesty_for_ccp_deserters_effects_tt
+			if = {
+				limit = { country_exists = PRC }
+				PRC = {
+					add_war_support = -0.10
+					add_manpower = -200000
 
-			PRC = {
-				add_war_support = -0.10
-				add_manpower = -200000
-
-                transfer_units_fraction= {
-				    target = CHI
-				    size = 0.5
-				    stockpile_ratio = 0.25
-				    army_ratio = 0.35
-				    navy_ratio = 0
-				    air_ratio = 0.5
-				    keep_unit_leaders_trigger = {
-				    	always = yes
+				             transfer_units_fraction= {
+					    target = CHI
+					    size = 0.5
+					    stockpile_ratio = 0.25
+					    army_ratio = 0.35
+					    navy_ratio = 0
+					    air_ratio = 0.5
+					    keep_unit_leaders_trigger = {
+						always = yes
+						}
+				    }
+					hidden_effect = {
+						country_event = {id = KMT_Civilwar.39 days = 10}
 					}
-			    }
-				hidden_effect = {
-					country_event = {id = KMT_Civilwar.39 days = 10}
-				}	
-            }
-
+				         }
+			}
 		}
 			
 	}
@@ -1735,10 +1945,14 @@ focus_tree = {
 		}
 		
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = CHI_civil_war_victory_event_tt
+				always = no
+			}
 		}
 		
 		completion_reward = {
+			custom_effect_tooltip = CHI_CIVILWAR_Sweet_Victory_effects_tt
 			load_focus_tree = KMT_1950s_Victory
 			hidden_effect = {
 				remove_ideas = american_advisors

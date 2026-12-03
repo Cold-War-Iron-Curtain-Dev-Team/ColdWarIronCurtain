@@ -773,24 +773,37 @@ PRC_50s_The_Road_to_Socialism_categories = {
 				}
 			}
 			
-			FROM = {
-				free_building_slots = {
-					building = industrial_complex
-					size < 15
-				}
-			}
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
 	   	}
 		priority = 50
 		on_map_mode = map_only
 		available = {
 			num_of_civilian_factories_available_for_projects > 1
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
         }
         modifier = {
             civilian_factory_use = 1
         }
 	   	remove_effect = {
 			FROM = {
-				add_extra_state_shared_building_slots = 1
+				if = {
+					limit = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = water_infrastructure size > 0 include_locked = no }
+					}
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
+				}
+				else_if = {
+					limit = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						NOT = { development_level_five_check = yes }
+					}
+					custom_effect_tooltip = PRC_50s_water_development_12_tt
+					set_temp_variable = { development_progress_change = 12 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 		state_target = yes
