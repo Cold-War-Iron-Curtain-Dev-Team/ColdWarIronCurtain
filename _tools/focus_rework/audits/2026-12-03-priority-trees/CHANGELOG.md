@@ -1,6 +1,6 @@
 # Focus tree audit fixes: plain-English changelog
 
-This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f0c4b94`, development-branch). Their commit messages list audit IDs and are hard to read. Rewriting them would need a force-push, so this file is the readable version.
+This covers the 30 `fix(focus): <TREE> audit fixes` commits (`b0ed27e6b2`..`a955ba93d6`, development-branch). Their commit messages have been rewritten from audit IDs into these plain-English summaries (force-pushed 2026-12-03). The original audit-ID messages are kept in `ORIGINAL_COMMIT_MESSAGES.txt` next to this file.
 
 **Review result:** we checked 100 random claims and 92 were correct. The remaining claims were then hand-checked. Four regressions were found and fixed (see *Follow-up fixes*).
 
@@ -16,7 +16,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 
 ---
 
-## ROC_50s — Republic of China on Taiwan (`422f0c4b94`)
+## ROC_50s — Republic of China on Taiwan (`a955ba93d6`)
 
 - **Taiwan Strait crises:** both crises now start on their historical dates and territorial conditions. The first one has a 250-day fallback trigger; the second pauses domestic business for 125 days.
 - **US aid is now a request:** surplus aircraft (100 fighters) and landing ships (30 convoys) are sent by the USA from its own stockpile, and only if it accepts. The free money and free planes are gone.
@@ -27,7 +27,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Fixes:** the IJN fleet and American destroyer order of battle are restored (they were an orphaned tooltip), a broken "Service_Minus" preview is removed, and duplicate reward blocks are removed.
 - **UI:** AI weights on all 10 exclusive pairs (historical AI goes US-aligned), 52 descriptions rewritten, overlapping focuses moved, and tooltips explaining requirements.
 
-## VIE_Bao_Dai_50 — State of Vietnam (`8b334026a7`)
+## VIE_Bao_Dai_50 — State of Vietnam (`63f9cb2c8f`)
 
 - **Money removed throughout:** cash rewards are replaced with credit-rating progress, corruption reduction, capped spending steps (services, healthcare, welfare, education) and development in Saigon or the capital.
 - **Foreign help is a request:** French, American and Japanese aid now asks the other country. Acceptance delivers goods or influence, and refusal is recorded. Both outcomes move the story forward.
@@ -37,7 +37,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Alternate history:** the AI strategy plan only runs in historical mode. The alternate plan lists Vinh, Toan and Quang in order.
 - **UI:** AI weights on missing pairs, expanded descriptions, a Hinh follow-up tooltip, and layout overlaps cleared.
 
-## GDR_Initial_Political — East Germany, 1949 (`282316c1aa`)
+## GDR_Initial_Political — East Germany, 1949 (`8a643e7853`)
 
 - **Founding:** the founding result (Ulbricht or Grotewohl) is now set by the event and can't be picked by hand. Bookmarks auto-bypass to the right leader.
 - **1953 uprising:** only fires on the initial tree, with the July deadline removed. Three unrelated policy requirements removed.
@@ -49,7 +49,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Costs:** 11 congress, founding, election and negotiation nodes now cost 4.
 - **UI:** 40 descriptions rewritten, and weights on all 13 exclusive pairs.
 
-## ROC_50s_Civil_War — Chinese Civil War, KMT side (`f5d3f001c5`)
+## ROC_50s_Civil_War — Chinese Civil War, KMT side (`77de7cdb3e`)
 
 - **Retreat to Taiwan:** the handoff to the Taiwan tree now goes through a single event (`bss.221`). Both options set up the same Taiwan spirits and modifiers, and option B switches to Yan Xishan's tag if it exists.
 - **Western aid is a request:** guns (1,000 rifles and 100 support equipment) and planes (50 fighters) come out of the USA's or UK's stockpile only if they accept. The arms-embargo appeal needs a living, non-hostile USA.
@@ -59,7 +59,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Victory spirits:** banditry and education last 540 days. Organised crime becomes corruption instead of a spirit.
 - **AI:** every pair is weighted. Historical AI retreats before a stalled offensive and holds Taiwan.
 
-## USA_Nixon_1968 (`af539fb65b`)
+## USA_Nixon_1968 (`6db7b0b541`)
 
 - **Costs:** the opening focus costs 3, environment, cancer and OSHA cost 8 each, and the other 17 cost 5. The whole tree is 112 points.
 - **Acts work through Congress:** passing an act gives its effect. Political-power payouts on proposal are removed, and act spirits last 540 days.
@@ -70,7 +70,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **UI:** descriptions for all 21 focuses.
 
 
-## FRA_1960s — France (`38a5eae0d0`)
+## FRA_1960s — France (`3a41f542f6`)
 
 - **Algiers putsch:** fixed the parent focus never completing. The coup event now completes it, then picks one lasting result (failure or generals' coup), and the two are now mutually exclusive. The coup only fires on the 1960s tree from April 1961, while Algeria is still French.
 - **Algerian independence:** the referendum needs a controlled Algerian core and no Évian deal yet, and it moves the independence balance. The Évian focus now opens the settlement mission, and that mission alone handles peace, territory and insurgency cleanup. The PP grant, oil requirement and unrelated releases are removed.
@@ -81,7 +81,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Timed spirits:** Population Boom (730 days), consumer consumption (365), Arianespace (730), State Security Court and RTF (365).
 - **UI:** 179 descriptions written, tooltips on 32 hidden conditions, and AI weights for the May 1968 responses (historical AI negotiates).
 
-## VIN_1950s — North Vietnam (`32c9a529b4`)
+## VIN_1950s — North Vietnam (`bbc2e26013`)
 
 - **Foreign aid asks first:** Soviet, Chinese, US and Yugoslav help only arrives if that country exists and is at peace. COMECON membership comes from the Soviet answer only.
 - **Money removed:** five cash rewards and a 50-PP grant are gone. Construction is replaced with development in Hanoi or the capital, or one building where there's a free slot.
@@ -92,7 +92,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Policies:** religion, labour, women's, LGBT and media changes use the synchronised policy effects.
 - **UI:** 14 more exclusive pairs weighted and 37 descriptions expanded.
 
-## SOV_Brezhnevite — Soviet Union (`6302caefb6`)
+## SOV_Brezhnevite — Soviet Union (`7c33c79f6b`)
 
 - **Money removed everywhere:** about 70 cash charges now become capped steps in the matching budget (health, education, services, welfare, development, military). Foreign-aid payouts give development progress in the recipient's capital, but only if the recipient exists and is at peace.
 - **Nomenklatura:** one shared effect advances the Nomenklatura spirit by exactly one tier per focus. Ten duplicate corruption recalculations are removed.
@@ -103,7 +103,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Other:** 500 instant convoys removed. The alcohol tax lump sum becomes a 365-day tax spirit.
 - **UI:** weights on all 23 pairs (historical AI 10:0 on the five main forks), 206 empty duplicate blocks removed, and descriptions everywhere.
 
-## USA_Johnson_1964 (`36c9b65906`)
+## USA_Johnson_1964 (`84115fd767`)
 
 - **Great Society** opener now costs 15 days and gives 25 PP (was 150 PP).
 - **Education acts** raise education spending and attainment, then give a 540-day assistance spirit. Cash and research slots are removed.
@@ -112,7 +112,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - Congress programme spirits last 540 days.
 - **UI:** descriptions for all 21 focuses.
 
-## WGR_60s — West Germany (`20058bd75c`)
+## WGR_60s — West Germany (`07070ce6bc`)
 
 - **Elections reworked:** the 1961, 1965 and 1969 elections now run through one ballot event (`WGRElection.60`) that sets the winner and ruling party. Historical AI picks CDU, CDU, SPD. The 1980 bookmark and old saves are repaired.
 - **1965 recession:** the recession spirit is removed. The recovery focuses need stagflation and raise services spending.
@@ -125,7 +125,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **UI:** 65 missing descriptions added, 35 placeholder icons replaced, 91 empty blocks removed.
 
 
-## PRC_60s — People's Republic of China (`70fb856a79`)
+## PRC_60s — People's Republic of China (`2509292458`)
 
 - **Cultural Revolution:** the charter now actually raises the revolution meter. The 12 protest states are only affected if China owns and controls them. Revolutionary Fervor lasts 360 days. The Code of Conduct and the two executions are mutually exclusive, and historical AI picks moderation.
 - **Mao's return:** fixed the approval flag never being set. After May 1966 the campaign needs Mao to be recruited, ruling or approved.
@@ -136,7 +136,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Costs:** 8 openers cost 4, 8 meetings or purges cost 5, both congresses cost 8. Total 1,700 → 1,240 days.
 - **Tree swap:** the 1970 swap keeps completed focuses.
 
-## USA_JFK_1960 (`5916a29b08`)
+## USA_JFK_1960 (`06ddf32e10`)
 
 - **Foreign aid stops sending money:** aid to Korea, Taiwan, Iran, Saudi Arabia, Oman, Cambodia, Laos, Thailand, South Africa, Portugal and Rhodesia keeps its equipment. Cash is replaced by a 180-day civilian-goods shipment, and every package checks the recipient exists and is at peace with the USA. Two offsite factories for Rhodesia are removed.
 - **Domestic:** the opener costs 3 and gives 25 PP. Area Redevelopment gives development in Appalachia and the steel states instead of instant buildings. The minimum-wage focus sets the workers' law to level 4. Food Stamps raises welfare spending.
@@ -145,7 +145,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Korea and Vietnam:** the DMZ milestone is bypassed by the Blue House raid result. Strikes only hit KPA-held states. Tonkin gets a bypass if its event window is missed.
 - **UI:** 46 descriptions rewritten and weights on all 13 pairs.
 
-## SOV_Beria_Malenkov — Soviet Union (`aafd64d5a1`)
+## SOV_Beria_Malenkov — Soviet Union (`f579cca418`)
 
 - **Money removed:** 29 project start fees, refinery grants and the 300bn and 500bn charges are replaced with capped development-budget steps and development progress in named Soviet states.
 - **Foreign projects ask first:** Japan, the USA, North Korea, Burma, West Germany and East Germany now accept or refuse through events (`SOV_BERMAL.10`–`.15`). Each signed project develops the partner's capital once.
@@ -156,7 +156,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Champion tiers** last 730 days and replace each other.
 - **UI:** 134 descriptions written.
 
-## FRA_1950s — France (`a790c57557`)
+## FRA_1950s — France (`4dfd6de514`)
 
 - **Fifth Republic and the 1960s tree:** the referendum event (`ALG_Comp.7`) proclaims the Fifth Republic. A monthly check after 1 January 1960 then removes War Exhaustion and loads the 1960s tree, keeping completed focuses. Education Reform no longer loads it directly. *(Post-audit fix: a France that refused de Gaulle can still move on via Education Reform; see Follow-up fixes.)*
 - **Money removed everywhere:** cash is replaced with policing, tax, welfare, services and army budget steps, development progress (Lorraine, Lacq, Tigné, Donzère and other metropolitan states) and inflation cuts (Pinay–Rueff).
@@ -168,7 +168,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Fixes:** the finance focus no longer fires the Tunisia bombing event when selected. NATO ratification bypasses if France is already a member.
 - **UI:** 121 descriptions filled and 151 empty duplicate blocks removed.
 
-## WGR_Adenauer_49 — West Germany, 1949 (`2e64c5c570`)
+## WGR_Adenauer_49 — West Germany, 1949 (`af107ff14a`)
 
 - **1953 election:** a daily fallback opens the ballot from 7 September 1953 if the preparation focus hasn't. Coalition concession focuses bypass when talks were skipped.
 - **Europe:** the Schuman debate needs a formed ECSC and a living France. The EDC treaty bypasses if the French parliament rejects it.
@@ -179,7 +179,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Costs:** 12 milestones cost 4.
 
 
-## KOR_60s — South Korea (`c136b53e86`)
+## KOR_60s — South Korea (`ec19a383f4`)
 
 - **Elections:** the three random election entries are gone. A monthly check runs the 1963, 1967 and 1971 elections in order, and each result completes its focus and records the winner. Added Yun Posun outcomes. Historical AI picks Park.
 - **April Revolution and May 16 coup:** the monthly check starts both event chains. Park only becomes a recruited leader on the historical route.
@@ -189,7 +189,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Economy:** construction is replaced with development progress, electronics capacity, welfare and market steps. Chaebols replace corporations. German consent gives the corporations precursor.
 - **UI:** 87 Korean and 20 shared descriptions written, layout overlaps fixed.
 
-## PRC_National_Focus — People's Republic of China, 1949 (`dd23820387`)
+## PRC_National_Focus — People's Republic of China, 1949 (`881020e57e`)
 
 - **1960 tree swap:** moved to a monthly check gated by the civil-war result, keeping completed focuses.
 - **Sino-Soviet alignment:** Washington is now an option. The friendship treaty is a Soviet request, and acceptance joins the Soviet sphere and moves the balance of power by 0.15. The 20th Congress and 1956 crisis focuses open on their historical dates while the USSR exists.
@@ -199,7 +199,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Policies:** the media law uses the common swap. Party and intellectual spirits last 540 days.
 - **UI:** 108 descriptions revised, 151 written, and 39 requirement tooltips.
 
-## USA_Eisenhower_1952 (`87deb843a9`)
+## USA_Eisenhower_1952 (`52148cee30`)
 
 - **Opener:** 15 days and 25 PP. Congress decides bills.
 - **Balance the Budget:** now cuts public services during a fiscal crisis instead of granting a 900-day spirit, and bypasses otherwise.
@@ -208,7 +208,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Order:** Refugee Relief, Interstate and space planning are re-chained after the administration focus.
 - **UI:** 12 pairs weighted to the historical plan.
 
-## INDIA_50s — India (`4f73a7b248`)
+## INDIA_50s — India (`555f9bccb2`)
 
 - **Elections:** a monthly check opens the 1951 and 1957 ballots and records the winner. Overdue saves recover, and the 1960 tree keeps completed focuses.
 - **Foreign loans are real debt:** Soviet and American offers create a 1bn, 15-year loan at 3% through the standard debt system. Both can be declined.
@@ -218,7 +218,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Costs:** trunk focuses cost 3–5. Extreme AI weights are replaced by a historical strategy plan.
 - **UI:** 170 descriptions written and 158 empty blocks removed.
 
-## YUG_50sR — Yugoslavia (`6dbd6b94b2`)
+## YUG_50sR — Yugoslavia (`3fea839f9d`)
 
 - **Balkan Pact:** Ankara (after Feb 1953) and Bled (after Aug 1954) now ask Greece and Turkey separately. Two Bled ratifications create mutual guarantees and the pact flag.
 - **Tito–Stalin split:** Soviet reconciliation is a request. Acceptance lifts the embargoes, and Belgrade reads the result. The External Security milestone is event-only and bypasses on Stalin's death.
@@ -230,7 +230,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **UI:** 210 descriptions and 33 requirement tooltips.
 
 
-## SOV_Kaganovich — Soviet Union (`3c699d0eae`)
+## SOV_Kaganovich — Soviet Union (`85bbc5ad09`)
 
 - **Stalin's death** is announced when the focus completes. The −5 stability penalty only applies on the Fragile Kaganovich Rule route.
 - **Recreate the Komintern:** now fires its news event correctly (it was being fired as a country event) and sets a Komintern flag. It no longer renames the faction "Komintern". *(Note: nothing reads the new flag yet.)*
@@ -240,7 +240,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Costs:** the COMECON audit, Komintern, the 21st and 23rd Congresses and the Fifth Plan review cost 5.
 - **UI:** 54 descriptions written.
 
-## KOR_Syngman_Rhee_1948 — South Korea (`4b91b877e6`)
+## KOR_Syngman_Rhee_1948 — South Korea (`6bbd994b7b`)
 
 - **1952 election** loads the next tree and keeps completed focuses.
 - **Korean War and Jeju:** retreating to Jeju needs war, the loss of both mainland positions and control of Jeju. The Jeju fall and survival routes resolve on actual control.
@@ -250,7 +250,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Economy:** Jeju industry and other construction become development progress.
 - **UI:** 121 descriptions written and a layout overlap fixed.
 
-## USA_Truman_1948 (`1f1a248fab`)
+## USA_Truman_1948 (`9d6ee5df6f`)
 
 - **Opener:** 15 days and 25 PP, with the free NATO grant removed.
 - **Korean War:** the marker is automatic only during a real KOR–KPA war. The UN resolution and invitee notices fire on passage.
@@ -260,7 +260,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Order:** tax relief, Mutual Security and the capstone are re-chained.
 - **UI:** 150 descriptions rewritten and 41 written.
 
-## Japan_historical_focus_tree — Japan (`532905cd59`)
+## Japan_historical_focus_tree — Japan (`15f8f7fc0e`)
 
 - **Peace treaty and UN:** the Overall Peace news completes its own marker. UN admission goes through UN action 17, and Japan's "unrecognised state" status is removed only after admission.
 - **Okinawa:** the USA must consent, and Okinawa transfers once after an ownership recheck. Sato-era negotiation positions (bases, nuclear transit, compensation) are now recorded choices that the US negotiation reads.
@@ -270,7 +270,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Content:** rewards added to 55 empty focuses. The Hatoyama party merger opens on 15 November 1955.
 - **UI:** 205 descriptions written, placeholder icons replaced, and 30 focuses weighted for historical AI.
 
-## SOV_Khruschev — Soviet Union (`e360a2edd5`)
+## SOV_Khruschev — Soviet Union (`52c03a3b61`)
 
 - **Seven-Year Plan review:** fixed the thresholds (equal now counts as meeting them) and clears stale tier flags. The 1964 succession no longer needs metro, fertiliser, gas or pensions.
 - **Succession:** the explicit game rules guarantee the chosen leader at any plan tier. Historical Default gives Brezhnev the deciding AI weight.
@@ -281,7 +281,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Costs:** eight narrative focuses go from 40 to 25 days.
 
 
-## KPA_50s_Political — North Korea (`4324c82428`)
+## KPA_50s_Political — North Korea (`a46829fe27`)
 
 - **Succession:** opens on Stalin's death, the USSR being gone, or a different ruling leader after 5 March 1953.
 - **Korean War milestones:** Seoul capture is tied to controlling state 750. Holding Seoul costs stability and adds resistance and compliance. Operation Storm, the tactical retreat, the exile contingency and the armistice are now real wartime markers with bypasses for peace or a missing South Korea.
@@ -294,7 +294,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **1960 tree** keeps completed focuses.
 - **UI:** 18 duplicate arrival events removed, religion uses the policy effect, 50 descriptions written.
 
-## Indonesia_50s (`fe492dfd20`)
+## Indonesia_50s (`b935df5e64`)
 
 - **Netherlands–Indonesia Union:** asks the Netherlands. The Dutch reply decides the union, sphere and concessions, and a timed pending flag stops it stalling.
 - **Debt:** 1bn Dutch debt at 3% over 15 years, or domestic bonds. No cash payout.
@@ -303,7 +303,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Spirits:** Roem–Van Roijen expires after 365 days or at sovereignty. Generic stability and war-support grants removed.
 - **Costs:** negotiations 5, sovereignty 8, restoration 3.
 
-## Cuba_50s (`9af4767fa4`)
+## Cuba_50s (`d89cbb9360`)
 
 - **Election and revolution:** one election sets the route. Historical default is revolution. The revolution result applies once and loads the next tree, keeping completed focuses. Alternate capstones also load it.
 - **Post-coup election** costs 3 and opens after 3 November 1958. Agüero takes office as a neutral government first.
@@ -313,7 +313,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Costs:** six narrative focuses cost 4.
 - **UI:** all 79 missing descriptions written.
 
-## SOV_Stalin — Soviet Union (`7523d97302`)
+## SOV_Stalin — Soviet Union (`a78495bc8d`)
 
 - **Prerequisites:** removed procurement, military and service gates that didn't belong. Political prerequisites redrawn for the Pavlovian Session, Leningrad, Khabarovsk, the Death Penalty, the Committee and the Mingrelian affair.
 - **Events:** seven events fired with the wrong command are fixed. Turkey and Israel outcomes are guarded.
@@ -324,7 +324,7 @@ This covers the 30 `fix(focus): <TREE> audit fixes` commits (`7b1aab5ed8`..`422f
 - **Costs:** seven narrative focuses cost 5 (215 days saved).
 - **UI:** AI weights on all seven pairs, 79 descriptions written and 24 expanded.
 
-## EGY_50s — Egypt (`ba721dfa53`)
+## EGY_50s — Egypt (`b0ed27e6b2`)
 
 - **Revolution:** the RCC choices keep the 80/10/10 historical AI split. Election branches set their own flags. Opening historical order and a Nasser-only plan added, with old-save recovery.
 - **Suez:** nationalisation opens after July 1956 while Britain still owns the canal. Only British-owned canal states transfer, and events fire only after a successful transfer.
