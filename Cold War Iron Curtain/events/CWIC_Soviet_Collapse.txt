@@ -1,0 +1,506 @@
+add_namespace = cwic_collapse
+
+# =====================================================================
+# The road from Gdansk to the end of the Soviet Union.
+# The order of the stages, what each needs and what stops the chain are described at the
+# top of common/scripted_effects/CWIC_Soviet_Collapse_effects.txt. The monthly pulse arms a
+# stage and the hidden waiter cwic_collapse.100 fires it on its day.
+#
+# Every page is a newspaper. A decision goes to its host alone (no "major"); a report goes to
+# the world or the region with "major = yes" and no fire_only_once, and its effects, if any,
+# sit in the waiter, never in the page, because a major page runs again for every receiver.
+# Options marked "Counterfactual" did not happen; their text claims nothing about real events.
+# =====================================================================
+
+# --- The waiter -------------------------------------------------------------------------
+# Hidden: checks every day whether a stage of the chain has reached its day.
+country_event = {
+	id = cwic_collapse.100
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		cwic_collapse_waiter_tick = yes
+	}
+}
+
+# Hidden: the end of the Soviet Union. Shows the super event to every player, then sends the
+# dissolution page (Soviet_End.1, which does the dissolving) from the Soviet Union.
+country_event = {
+	id = cwic_collapse.101
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		Super_Event_Fall_of_Soviet_Union_Play = yes
+		news_event = Soviet_End.1
+	}
+}
+
+# --- 1. The strike, 14 August 1980 (Poland) ------------------------------------------
+# Written as of 14 August 1980, the first day of the strike.
+# Sources:
+#   Wikipedia, "August Agreements" (redirected from "Gdansk Agreement"),
+#     https://en.wikipedia.org/wiki/Gda%C5%84sk_Agreement (read 3 December 2026).
+#     Supports: "On 14 August workers at the Lenin Shipyard in Gdansk went on strike after the
+#     sacking of Anna Walentynowicz".
+#   Wikipedia, "Solidarity (Polish trade union)",
+#     https://en.wikipedia.org/wiki/Solidarity_(Polish_trade_union) (read 3 December 2026).
+#     Supports: Walentynowicz was "fired from the Gdansk Shipyard on 7 August 1980".
+# Option b is counterfactual: the strike was not broken.
+news_event = {
+	id = cwic_collapse.1
+	title = cwic_collapse.1.t
+	desc = cwic_collapse.1.d
+	picture = GFX_news_event_cwic_col_01_gdansk_strike_1980
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.1.a
+		custom_effect_tooltip = cwic_collapse.1.a.tt
+		set_global_flag = cwic_collapse_wait_agreement
+		add_stability = -0.05
+		cwic_collapse_kick_waiter = yes
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = cwic_collapse.1.b
+		custom_effect_tooltip = cwic_collapse.1.b.tt
+		set_global_flag = CWIC_collapse_halted
+		add_stability = -0.10
+		add_political_power = 50
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+}
+
+# --- 2. The Gdansk Agreement, 31 August 1980 (world) ------------------------------------
+# Written as of 31 August 1980. The flag CWIC_solidarity_born and Solidarity's strength are set
+# by the waiter, not by this page.
+# Sources:
+#   Wikipedia, "August Agreements", https://en.wikipedia.org/wiki/Gda%C5%84sk_Agreement
+#     (read 3 December 2026). Supports: the strikers "issued a list of 21 demands to the
+#     government"; "an agreement was formalized on 31 August"; "signed in late August 1980 by
+#     government representative Mieczyslaw Jagielski and strike leader Lech Walesa"; points 1
+#     and 2 of the list: "Acceptance of free trade unions independent of the Communist Party
+#     and of enterprises" and "A guarantee of the right to strike"; the government "gave in
+#     to their demands".
+news_event = {
+	id = cwic_collapse.2
+	title = cwic_collapse.2.t
+	desc = cwic_collapse.2.d
+	picture = GFX_Brezhnev_POL_1
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.2.a
+	}
+}
+
+# --- 3. Martial law, 13 December 1981 (Poland) ----------------------------------------
+# Written as of the morning of 13 December 1981.
+# Sources:
+#   Wikipedia, "Martial law in Poland", https://en.wikipedia.org/wiki/Martial_law_in_Poland
+#     (read 3 December 2026). Supports: "On 13 December 1981, Jaruzelski announced the
+#     imposition of martial law in a televised speech", "following the vote of the Council of
+#     State the previous day which formally authorised its introduction"; "the Military Council
+#     of National Salvation (WRON), was formed"; "Thousands of opposition activists were
+#     imprisoned without trial".
+#   Wikipedia, "Solidarity (Polish trade union)" (as above). Supports: "The union's membership
+#     peaked at 10 million in September 1981".
+# Option b is counterfactual: martial law was declared.
+news_event = {
+	id = cwic_collapse.3
+	title = cwic_collapse.3.t
+	desc = cwic_collapse.3.d
+	picture = GFX_news_event_cwic_col_03_martial_law_1981
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.3.a
+		custom_effect_tooltip = cwic_collapse.3.a.tt
+		set_global_flag = CWIC_martial_law_done
+		set_global_flag = Solidarity_Crackdown
+		add_to_variable = { global.cwic_solidarity = -20 }
+		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
+		add_stability = 0.05
+		add_war_support = -0.05
+		news_event = cwic_collapse.4
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = cwic_collapse.3.b
+		custom_effect_tooltip = cwic_collapse.3.b.tt
+		set_global_flag = CWIC_martial_law_done
+		add_to_variable = { global.cwic_solidarity = 15 }
+		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
+		add_stability = -0.05
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { news_event = cwic_collapse.5 }
+		}
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+}
+
+# --- 4. Martial law (world) -----------------------------------------------------------
+# Written as of 13 December 1981. Sources: as cwic_collapse.3.
+news_event = {
+	id = cwic_collapse.4
+	title = cwic_collapse.4.t
+	desc = cwic_collapse.4.d
+	picture = GFX_news_event_cwic_col_04_martial_law_1981_b
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.4.a
+	}
+}
+
+# --- 5. Warsaw will not act (Soviet Union) ----------------------------------------------
+# Counterfactual throughout: it follows only cwic_collapse.3 option b. No sources; the text
+# states nothing about real deliberations in Moscow. Option b sends the existing "Solidarity
+# Crushed" page (Brezhnev_POL.1), as the focus SOV_FP_Intervene_Against_Solidarnosc does.
+news_event = {
+	id = cwic_collapse.5
+	title = cwic_collapse.5.t
+	desc = cwic_collapse.5.d
+	picture = GFX_Brezhnev_Pol_100
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.5.a
+		custom_effect_tooltip = cwic_collapse.5.a.tt
+		add_political_power = -25
+		ai_chance = { factor = 60 }
+	}
+	option = {
+		name = cwic_collapse.5.b
+		custom_effect_tooltip = cwic_collapse.5.b.tt
+		set_global_flag = Solidarity_Crushed
+		add_political_power = -50
+		add_war_support = -0.05
+		if = {
+			limit = { country_exists = POL }
+			POL = { add_stability = -0.15 }
+		}
+		news_event = Brezhnev_POL.1
+		ai_chance = { factor = 40 }
+	}
+}
+
+# --- 6. The Nobel Prize, October 1983 (Europe) ---------------------------------------
+# Written in October 1983. Solidarity's strength (+5) is added by the waiter.
+# Sources:
+#   Wikipedia, "Solidarity (Polish trade union)" (as above). Supports: "In 1983 Solidarity's
+#     leader Lech Walesa was awarded the Nobel Peace Prize".
+#   Wikipedia, "Martial law in Poland" (as above). Supports: martial law "formally lifted by a
+#     resolution of the Council of State on 22 July 1983".
+news_event = {
+	id = cwic_collapse.6
+	title = cwic_collapse.6.t
+	desc = cwic_collapse.6.d
+	picture = GFX_news_event_cwic_col_06_walesa_1983
+	major = yes
+	show_major = { CWIC_news_regional = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.6.a
+	}
+}
+
+# --- 10. The Round Table, from 6 February 1989 (Poland) -------------------------------
+# Written as of the opening of the talks. Needs a reformer in Moscow and a strong Solidarity.
+# Sources:
+#   Wikipedia, "Polish Round Table Agreement",
+#     https://en.wikipedia.org/wiki/Polish_Round_Table_Agreement (read 3 December 2026).
+#     Supports: the talks ran "from 6 February to 5 April 1989"; "The Round Table talks began on
+#     6 February 1989"; among the results, "Legalization of independent trade unions".
+# Option b is counterfactual: the talks were held.
+news_event = {
+	id = cwic_collapse.10
+	title = cwic_collapse.10.t
+	desc = cwic_collapse.10.d
+	picture = GFX_news_event_cwic_col_10_round_table_1989
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.10.a
+		custom_effect_tooltip = cwic_collapse.10.a.tt
+		set_global_flag = CWIC_round_table_opened
+		add_political_power = -25
+		cwic_collapse_kick_waiter = yes
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = cwic_collapse.10.b
+		custom_effect_tooltip = cwic_collapse.10.b.tt
+		add_stability = -0.05
+		add_to_variable = { global.cwic_solidarity = 5 }
+		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
+		set_global_flag = { flag = cwic_collapse_rt_cooldown value = 1 days = 180 }
+		clr_global_flag = cwic_collapse_armed_round_table
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+}
+
+# --- 11. The Round Table agreement, April 1989 (world) --------------------------------
+# Written as of the end of the talks.
+# Sources:
+#   Wikipedia, "Polish Round Table Agreement" (as above). Supports: "Legalization of
+#     independent trade unions"; "The formation of a Senate"; a President "who would be
+#     elected to a six-year term"; "Free election to 35% of the seats in Sejm and an entirely
+#     free election to the Senate was assured."
+#   Wikipedia, "1989 Polish parliamentary election",
+#     https://en.wikipedia.org/wiki/1989_Polish_parliamentary_election (read 3 December 2026).
+#     Supports: "The final agreement was signed on 4 April 1989" (the Round Table page gives
+#     5 or 6 April; the text names no day).
+news_event = {
+	id = cwic_collapse.11
+	title = cwic_collapse.11.t
+	desc = cwic_collapse.11.d
+	picture = GFX_news_event_cwic_col_10_round_table_1989
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.11.a
+	}
+}
+
+# --- 12. The vote, June 1989 (world) --------------------------------------------------
+# Written after the second round (18 June 1989).
+# Sources:
+#   Wikipedia, "1989 Polish parliamentary election" (as above). Supports: "elections were held
+#     in Poland on 4 June 1989", "with a second round on 18 June"; "Solidarity won all of the
+#     freely contested seats in the Sejm, and all but one seat in the Senate"; the infobox
+#     gives 161 of 161 contested Sejm seats and 99 of 100 Senate seats.
+news_event = {
+	id = cwic_collapse.12
+	title = cwic_collapse.12.t
+	desc = cwic_collapse.12.d
+	picture = GFX_news_event_cwic_col_12_vote_1989
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.12.a
+	}
+}
+
+# --- 13. A Solidarity premier, 24 August 1989 (Poland) --------------------------------
+# Written as of 24 August 1989. Mazowiecki is created without a portrait; the game gives him a
+# generic one until a portrait is added.
+# Sources:
+#   Wikipedia, "1989 Polish parliamentary election" (as above). Supports: "on 24 August
+#     Jaruzelski appointed Solidarity activist Tadeusz Mazowiecki as head of a Solidarity-led
+#     coalition".
+#   Wikipedia, "Revolutions of 1989", https://en.wikipedia.org/wiki/Revolutions_of_1989 (read
+#     3 December 2026). Supports: "Mazowiecki received 378 votes, with 4 against and 41
+#     abstentions" (not used in the text).
+#   Wikipedia, "Polish Round Table Agreement" (as above). Supports: "Solidarity became a
+#     legitimate and legal political party" (the party name set by option a).
+# Option b is counterfactual: Mazowiecki was appointed.
+news_event = {
+	id = cwic_collapse.13
+	title = cwic_collapse.13.t
+	desc = cwic_collapse.13.d
+	picture = GFX_news_event_cwic_col_13_mazowiecki_1989
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.13.a
+		custom_effect_tooltip = cwic_collapse.13.a.tt
+		set_global_flag = CWIC_poland_free
+		set_party_name = {
+			ideology = Christian_Democratic
+			long_name = "Solidarnosc"
+			name = "Solidarnosc"
+		}
+		add_popularity = { ideology = Christian_Democratic popularity = 0.30 }
+		set_politics = {
+			ruling_party = Christian_Democratic
+			elections_allowed = yes
+		}
+		create_country_leader = {
+			name = "Tadeusz Mazowiecki"
+			ideology = christian_democracy
+			traits = { }
+		}
+		add_stability = 0.05
+		cwic_collapse_kick_waiter = yes
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = cwic_collapse.13.b
+		custom_effect_tooltip = cwic_collapse.13.b.tt
+		add_stability = -0.10
+		add_to_variable = { global.cwic_solidarity = 10 }
+		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
+		set_global_flag = { flag = cwic_collapse_premier_cooldown value = 1 days = 120 }
+		clr_global_flag = cwic_collapse_armed_premier
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+}
+
+# --- 14. The Autumn of Nations, 30 December 1989 (world) ------------------------------
+# Written as of 30 December 1989; only sent before February 1990, because the text is about
+# that autumn. The flag CWIC_autumn_of_nations is set by the waiter.
+# Sources:
+#   Wikipedia, "Revolutions of 1989" (as above). Supports: "On 2 May 1989 ... Hungary began
+#     dismantling its 240-kilometre" border fence; "On 23 October 1989 ... the communist regime
+#     in Hungary was formally abolished"; East Germans allowed "to enter West Berlin and West
+#     Germany directly ... on 9 November 1989"; "on 10 November 1989 ... Todor Zhivkov was
+#     ousted by his Politburo"; "On 17 November 1989, riot police suppressed a peaceful student
+#     demonstration in Prague"; Havel elected "the president of Czechoslovakia on 29 December
+#     1989"; "Timisoara was the first city to react on 16 December"; "On Christmas Day,
+#     Romanian television showed the Ceausescus facing a hasty trial, and then being executed
+#     by firing squad."
+news_event = {
+	id = cwic_collapse.14
+	title = cwic_collapse.14.t
+	desc = cwic_collapse.14.d
+	picture = GFX_news_event_cwic_col_14_autumn_1989
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.14.a
+	}
+}
+
+# --- 20. Estonia, 16 November 1988 (Europe) ------------------------------------------
+# Written as of 16 November 1988. Needs a reformer in Moscow.
+# Sources:
+#   Wikipedia, "Estonian Sovereignty Declaration",
+#     https://en.wikipedia.org/wiki/Estonian_Sovereignty_Declaration (read 3 December 2026).
+#     Supports: it "was issued on 16 November 1988"; its heading, "DECLARATION OF THE SUPREME
+#     SOVIET OF THE ESTONIAN SOVIET SOCIALIST REPUBLIC".
+news_event = {
+	id = cwic_collapse.20
+	title = cwic_collapse.20.t
+	desc = cwic_collapse.20.d
+	picture = GFX_news_event_cwic_col_20_estonia_1988
+	major = yes
+	show_major = { CWIC_news_regional = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.20.a
+	}
+}
+
+# --- 21. Lithuania, 11 March 1990 (Soviet Union) ----------------------------------------
+# Written as of the night of 11 March 1990.
+# Sources:
+#   Wikipedia, "Act of the Re-Establishment of the State of Lithuania",
+#     https://en.wikipedia.org/wiki/Act_of_the_Re-Establishment_of_the_State_of_Lithuania (read
+#     3 December 2026). Supports: "adopted on 11 March 1990, signed by all members of the
+#     Supreme Council of the Republic of Lithuania"; "The act was approved at 10:44 pm by 124
+#     members of the council while six abstained"; "There were no votes against."
+#   Wikipedia, "Soviet economic blockade of Lithuania",
+#     https://en.wikipedia.org/wiki/Soviet_economic_blockade_of_Lithuania (read 3 December
+#     2026). Supports the tooltip of option a: the Kremlin launched a blockade "on 18 April".
+# Option b is counterfactual: Moscow did not recognise the act.
+news_event = {
+	id = cwic_collapse.21
+	title = cwic_collapse.21.t
+	desc = cwic_collapse.21.d
+	picture = GFX_news_event_cwic_col_21_lithuania_1990
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.21.a
+		custom_effect_tooltip = cwic_collapse.21.a.tt
+		set_global_flag = CWIC_lithuania_blockade
+		add_political_power = -25
+		cwic_collapse_kick_waiter = yes
+		ai_chance = { factor = 100 }
+	}
+	option = {
+		name = cwic_collapse.21.b
+		custom_effect_tooltip = cwic_collapse.21.b.tt
+		add_stability = -0.05
+		release = LIT
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+}
+
+# --- 22. Lithuania (world) ------------------------------------------------------------
+# Written as of 11 March 1990. Sources: as cwic_collapse.21.
+news_event = {
+	id = cwic_collapse.22
+	title = cwic_collapse.22.t
+	desc = cwic_collapse.22.d
+	picture = GFX_news_event_cwic_col_21_lithuania_1990
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.22.a
+	}
+}
+
+# --- 23. The blockade is lifted, 2 July 1990 (Europe) ----------------------------------
+# Written as of 2 July 1990; only after cwic_collapse.21 option a.
+# Sources:
+#   Wikipedia, "Soviet economic blockade of Lithuania" (as above). Supports: "on 18 April ...
+#     the Kremlin launched the blockade by stopping supplies to the Mazeikiai oil refinery";
+#     "on 29 June, the Supreme Council of Lithuania declared a 100-day moratorium on the 'legal
+#     actions arising from'" the act of 11 March; "Oil deliveries were resumed by the evening
+#     of 30 June, while on 2 July, the blockade was fully lifted".
+news_event = {
+	id = cwic_collapse.23
+	title = cwic_collapse.23.t
+	desc = cwic_collapse.23.d
+	picture = GFX_news_event_cwic_col_23_blockade_1990
+	major = yes
+	show_major = { CWIC_news_regional = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.23.a
+	}
+}
+
+# --- 24. Russia declares sovereignty, 12 June 1990 (world) ----------------------------
+# Written as of 12 June 1990. The flag CWIC_russia_sovereign is set by the waiter.
+# Sources:
+#   Wikipedia, "Declaration of State Sovereignty of the Russian SFSR",
+#     https://en.wikipedia.org/wiki/Declaration_of_State_Sovereignty_of_the_Russian_Soviet_Federative_Socialist_Republic
+#     (read 3 December 2026). Supports: "The Declaration was adopted by the First Congress of
+#     People's Deputies of the Russian SFSR on 12 June 1990."
+news_event = {
+	id = cwic_collapse.24
+	title = cwic_collapse.24.t
+	desc = cwic_collapse.24.d
+	picture = GFX_news_event_cwic_col_24_russia_1990
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_collapse.24.a
+	}
+}

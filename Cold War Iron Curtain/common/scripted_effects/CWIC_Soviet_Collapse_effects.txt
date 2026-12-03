@@ -1,0 +1,506 @@
+# =====================================================================
+# The road from Gdansk to the end of the Soviet Union.
+#
+# The Soviet Union only breaks up if Solidarity is born and survives. Every stage needs the
+# one before it; the dates are the earliest a stage can happen, never fixed dates:
+#
+#   1980.08.14  cwic_collapse.1   POL  the Lenin Shipyard strike      (b breaks it: the chain stops)
+#   1980.08.31  cwic_collapse.2   news the Gdansk Agreement            -> CWIC_solidarity_born
+#   1981.12.13  cwic_collapse.3   POL  martial law                     (a sets Solidarity_Crackdown)
+#                                 .4 news; .5 SOV if Warsaw will not act (b crushes Solidarity)
+#   1983.10.05  cwic_collapse.6   news the Nobel Prize for Walesa
+#   1988.11.16  cwic_collapse.20  news Estonia declares sovereignty    (needs a reformer in Moscow)
+#   1989.02.06  cwic_collapse.10  POL  the Round Table                 (needs a reformer and a strong Solidarity)
+#   1989.04.05  cwic_collapse.11  news the Round Table agreement
+#   1989.06.19  cwic_collapse.12  news the June vote
+#   1989.08.24  cwic_collapse.13  POL  a Solidarity premier            -> CWIC_poland_free
+#   1989.12.30  cwic_collapse.14  news the Autumn of Nations           -> CWIC_autumn_of_nations
+#   1990.03.11  cwic_collapse.21  SOV  Lithuania; .22 news; .23 news (the blockade ends, 1990.07.02)
+#   1990.06.12  cwic_collapse.24  news Russia declares sovereignty     -> CWIC_russia_sovereign
+#   1991.08.19  SOV_August_Coup.1 SOV  the coup                        -> SOV_august_coup_occurred
+#   1991.12.25  Soviet_End.1      news the end of the Soviet Union     -> Soviet_Dissolution
+#
+# What stops it:
+#   - the strike is broken in 1980 (cwic_collapse.1 option b): CWIC_collapse_halted;
+#   - Moscow crushes Solidarity (SOV_FP_Intervene_Against_Solidarnosc, or cwic_collapse.5
+#     option b): Solidarity_Crushed;
+#   - nobody reforms in Moscow (Gorbachev never comes to power): the chain waits at the
+#     Round Table for as long as that lasts.
+# If the chain stops, the coup and the dissolution never fire and the Soviet Union
+# goes on into the 1990s (CWIC_90S_CONTINUED_BIPOLAR_ORDER).
+#
+# How it runs: cwic_collapse_monthly_pulse (on_monthly, SOV) arms each stage about five
+# weeks before its earliest date by setting cwic_collapse_wait_<stage>; the hidden waiter
+# cwic_collapse.100 then checks every day and fires the stage on its day.
+# Global variable cwic_solidarity (0 to 100) is Solidarity's strength; the American
+# focuses add to it through increase_solidarity_modifier.
+# Effects are defined before the effects that call them.
+# =====================================================================
+
+# Starts the waiter if something is waiting and it is not already running. The running flag
+# lasts three days and every tick renews it, so a lost waiter is restarted by the next pulse.
+cwic_collapse_kick_waiter = {
+	if = {
+		limit = {
+			CWIC_collapse_anything_waiting = yes
+			NOT = { has_global_flag = cwic_collapse_waiter_running }
+		}
+		set_global_flag = { flag = cwic_collapse_waiter_running value = 1 days = 3 }
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { country_event = cwic_collapse.100 }
+		}
+		else = { country_event = cwic_collapse.100 }
+	}
+}
+
+cwic_collapse_monthly_pulse = {
+	# Gdansk: the strike begins on 14 August 1980
+	if = {
+		limit = {
+			NOT = { date < 1980.7.10 }
+			date < 1980.8.31
+			NOT = { has_global_flag = cwic_collapse_armed_gdansk }
+			NOT = { has_global_flag = CWIC_collapse_halted }
+		}
+		set_global_flag = cwic_collapse_armed_gdansk
+		set_global_flag = cwic_collapse_wait_gdansk
+	}
+	# martial law: 13 December 1981
+	if = {
+		limit = {
+			NOT = { date < 1981.11.8 }
+			CWIC_collapse_live = yes
+			NOT = { has_global_flag = cwic_collapse_armed_martial }
+		}
+		set_global_flag = cwic_collapse_armed_martial
+		set_global_flag = cwic_collapse_wait_martial
+	}
+	# the Nobel Peace Prize: October 1983
+	if = {
+		limit = {
+			NOT = { date < 1983.9.1 }
+			date < 1984.1.1
+			CWIC_collapse_live = yes
+			has_global_flag = CWIC_martial_law_done
+			NOT = { has_global_flag = cwic_collapse_armed_nobel }
+		}
+		set_global_flag = cwic_collapse_armed_nobel
+		set_global_flag = cwic_collapse_wait_nobel
+	}
+	# Estonia declares sovereignty: 16 November 1988
+	if = {
+		limit = {
+			NOT = { date < 1988.10.12 }
+			date < 1990.1.1
+			CWIC_collapse_live = yes
+			CWIC_collapse_reformer_in_moscow = yes
+			NOT = { has_global_flag = cwic_collapse_armed_estonia }
+		}
+		set_global_flag = cwic_collapse_armed_estonia
+		set_global_flag = cwic_collapse_wait_estonia
+	}
+	# the Round Table: from 6 February 1989, once Moscow has a reformer and Solidarity is strong
+	if = {
+		limit = {
+			NOT = { date < 1989.1.2 }
+			CWIC_collapse_live = yes
+			has_global_flag = CWIC_martial_law_done
+			CWIC_collapse_reformer_in_moscow = yes
+			CWIC_collapse_solidarity_strong = yes
+			NOT = { has_global_flag = CWIC_round_table_opened }
+			NOT = { has_global_flag = cwic_collapse_armed_round_table }
+			NOT = { has_global_flag = cwic_collapse_rt_cooldown }
+		}
+		set_global_flag = cwic_collapse_armed_round_table
+		set_global_flag = cwic_collapse_wait_round_table
+	}
+	# the Round Table agreement: early April 1989
+	if = {
+		limit = {
+			NOT = { date < 1989.3.1 }
+			has_global_flag = CWIC_round_table_opened
+			NOT = { has_global_flag = cwic_collapse_armed_rt_deal }
+		}
+		set_global_flag = cwic_collapse_armed_rt_deal
+		set_global_flag = cwic_collapse_wait_rt_deal
+	}
+	# the vote: June 1989
+	if = {
+		limit = {
+			NOT = { date < 1989.5.15 }
+			has_global_flag = CWIC_round_table_signed
+			NOT = { has_global_flag = cwic_collapse_armed_vote }
+		}
+		set_global_flag = cwic_collapse_armed_vote
+		set_global_flag = cwic_collapse_wait_vote
+	}
+	# a Solidarity premier: 24 August 1989
+	if = {
+		limit = {
+			NOT = { date < 1989.7.20 }
+			has_global_flag = CWIC_poland_voted
+			NOT = { has_global_flag = CWIC_poland_free }
+			NOT = { has_global_flag = cwic_collapse_armed_premier }
+			NOT = { has_global_flag = cwic_collapse_premier_cooldown }
+		}
+		set_global_flag = cwic_collapse_armed_premier
+		set_global_flag = cwic_collapse_wait_premier
+	}
+	# the Autumn of Nations: the year's end, 1989
+	if = {
+		limit = {
+			NOT = { date < 1989.11.25 }
+			has_global_flag = CWIC_poland_free
+			NOT = { has_global_flag = cwic_collapse_armed_autumn }
+		}
+		set_global_flag = cwic_collapse_armed_autumn
+		set_global_flag = cwic_collapse_wait_autumn
+	}
+	# Lithuania: 11 March 1990
+	if = {
+		limit = {
+			NOT = { date < 1990.2.4 }
+			has_global_flag = CWIC_autumn_of_nations
+			CWIC_collapse_reformer_in_moscow = yes
+			NOT = { has_global_flag = CWIC_lithuania_declared }
+			NOT = { has_global_flag = cwic_collapse_armed_lithuania }
+		}
+		set_global_flag = cwic_collapse_armed_lithuania
+		set_global_flag = cwic_collapse_wait_lithuania
+	}
+	# the blockade ends: 2 July 1990 (only after cwic_collapse.21 option a)
+	if = {
+		limit = {
+			NOT = { date < 1990.5.28 }
+			date < 1990.8.1	# the page is about that summer
+			has_global_flag = CWIC_lithuania_blockade
+			NOT = { has_global_flag = cwic_collapse_armed_blockade }
+		}
+		set_global_flag = cwic_collapse_armed_blockade
+		set_global_flag = cwic_collapse_wait_blockade
+	}
+	# Russia declares sovereignty: 12 June 1990
+	if = {
+		limit = {
+			NOT = { date < 1990.5.8 }
+			has_global_flag = CWIC_lithuania_declared
+			NOT = { has_global_flag = cwic_collapse_armed_russia }
+		}
+		set_global_flag = cwic_collapse_armed_russia
+		set_global_flag = cwic_collapse_wait_russia
+	}
+	# the coup: 19 August 1991
+	if = {
+		limit = {
+			NOT = { date < 1991.7.15 }
+			has_global_flag = CWIC_russia_sovereign
+			CWIC_collapse_reformer_in_moscow = yes
+			NOT = { has_global_flag = SOV_august_coup_occurred }
+			NOT = { has_global_flag = cwic_collapse_armed_coup }
+		}
+		set_global_flag = cwic_collapse_armed_coup
+		set_global_flag = cwic_collapse_wait_coup
+	}
+	# the end of the Soviet Union: 25 December 1991
+	if = {
+		limit = {
+			NOT = { date < 1991.11.20 }
+			has_global_flag = SOV_august_coup_occurred
+			NOT = { has_global_flag = Soviet_Dissolution }
+			NOT = { has_global_flag = Soviet_End_civil_war }
+			NOT = { has_global_flag = cwic_collapse_armed_end }
+		}
+		set_global_flag = cwic_collapse_armed_end
+		set_global_flag = cwic_collapse_wait_end
+	}
+	cwic_collapse_kick_waiter = yes
+}
+
+# One day of the waiter (cwic_collapse.100). Each stage fires on its day, after checking that
+# what it needs is still true.
+cwic_collapse_waiter_tick = {
+	# the strike
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_gdansk
+			NOT = { date < 1980.8.14 }
+		}
+		clr_global_flag = cwic_collapse_wait_gdansk
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=gdansk" }
+		if = {
+			limit = { CWIC_collapse_poland_communist = yes }
+			POL = { news_event = cwic_collapse.1 }
+		}
+	}
+	# the agreement (armed by cwic_collapse.1 option a)
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_agreement
+			NOT = { date < 1980.8.31 }
+		}
+		clr_global_flag = cwic_collapse_wait_agreement
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=agreement" }
+		set_global_flag = CWIC_solidarity_born
+		add_to_variable = { global.cwic_solidarity = 50 }
+		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
+		if = {
+			limit = { country_exists = POL }
+			POL = { news_event = cwic_collapse.2 }
+		}
+	}
+	# martial law
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_martial
+			NOT = { date < 1981.12.13 }
+		}
+		clr_global_flag = cwic_collapse_wait_martial
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=martial" }
+		if = {
+			limit = {
+				CWIC_collapse_live = yes
+				CWIC_collapse_poland_communist = yes
+			}
+			POL = { news_event = cwic_collapse.3 }
+		}
+		else = { set_global_flag = CWIC_martial_law_done }
+	}
+	# the Nobel Prize
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_nobel
+			NOT = { date < 1983.10.5 }
+		}
+		clr_global_flag = cwic_collapse_wait_nobel
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=nobel" }
+		if = {
+			limit = {
+				CWIC_collapse_live = yes
+				country_exists = POL
+			}
+			add_to_variable = { global.cwic_solidarity = 5 }
+			clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
+			POL = { news_event = cwic_collapse.6 }
+		}
+	}
+	# Estonia
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_estonia
+			NOT = { date < 1988.11.16 }
+		}
+		clr_global_flag = cwic_collapse_wait_estonia
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=estonia" }
+		if = {
+			limit = {
+				CWIC_collapse_live = yes
+				CWIC_collapse_reformer_in_moscow = yes
+			}
+			SOV = { news_event = cwic_collapse.20 }
+		}
+	}
+	# the Round Table opens
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_round_table
+			NOT = { date < 1989.2.6 }
+		}
+		clr_global_flag = cwic_collapse_wait_round_table
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=round_table" }
+		if = {
+			limit = {
+				CWIC_collapse_live = yes
+				CWIC_collapse_reformer_in_moscow = yes
+				CWIC_collapse_solidarity_strong = yes
+				country_exists = POL
+			}
+			POL = { news_event = cwic_collapse.10 }
+		}
+		else = { clr_global_flag = cwic_collapse_armed_round_table }	# the pulse tries again
+	}
+	# the Round Table agreement
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_rt_deal
+			NOT = { date < 1989.4.5 }
+			has_global_flag = { flag = CWIC_round_table_opened days > 50 }
+		}
+		clr_global_flag = cwic_collapse_wait_rt_deal
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=rt_deal" }
+		set_global_flag = CWIC_round_table_signed
+		if = {
+			limit = { country_exists = POL }
+			POL = { news_event = cwic_collapse.11 }
+		}
+	}
+	# the vote
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_vote
+			NOT = { date < 1989.6.19 }
+			has_global_flag = { flag = CWIC_round_table_signed days > 60 }
+		}
+		clr_global_flag = cwic_collapse_wait_vote
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=vote" }
+		set_global_flag = CWIC_poland_voted
+		if = {
+			limit = { country_exists = POL }
+			POL = { news_event = cwic_collapse.12 }
+		}
+	}
+	# a Solidarity premier
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_premier
+			NOT = { date < 1989.8.24 }
+			has_global_flag = { flag = CWIC_poland_voted days > 60 }
+		}
+		clr_global_flag = cwic_collapse_wait_premier
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=premier" }
+		if = {
+			limit = { country_exists = POL }
+			POL = { news_event = cwic_collapse.13 }
+		}
+	}
+	# the Autumn of Nations
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_autumn
+			NOT = { date < 1989.12.30 }
+			has_global_flag = { flag = CWIC_poland_free days > 90 }
+		}
+		clr_global_flag = cwic_collapse_wait_autumn
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=autumn" }
+		set_global_flag = CWIC_autumn_of_nations
+		if = {
+			limit = { date < 1990.2.1 }	# the page is about the autumn of 1989
+			if = {
+				limit = { country_exists = POL }
+				POL = { news_event = cwic_collapse.14 }
+			}
+			else = { news_event = cwic_collapse.14 }
+		}
+	}
+	# Lithuania
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_lithuania
+			NOT = { date < 1990.3.11 }
+			has_global_flag = { flag = CWIC_autumn_of_nations days > 60 }
+		}
+		clr_global_flag = cwic_collapse_wait_lithuania
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=lithuania" }
+		if = {
+			limit = {
+				country_exists = SOV
+				CWIC_collapse_reformer_in_moscow = yes
+			}
+			set_global_flag = CWIC_lithuania_declared
+			SOV = {
+				news_event = cwic_collapse.22
+				news_event = cwic_collapse.21
+			}
+		}
+		else = { clr_global_flag = cwic_collapse_armed_lithuania }
+	}
+	# the blockade ends
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_blockade
+			NOT = { date < 1990.7.2 }
+			has_global_flag = { flag = CWIC_lithuania_blockade days > 90 }
+		}
+		clr_global_flag = cwic_collapse_wait_blockade
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=blockade" }
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { news_event = cwic_collapse.23 }
+		}
+	}
+	# Russia declares sovereignty
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_russia
+			NOT = { date < 1990.6.12 }
+			has_global_flag = { flag = CWIC_lithuania_declared days > 60 }
+		}
+		clr_global_flag = cwic_collapse_wait_russia
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=russia" }
+		set_global_flag = CWIC_russia_sovereign
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { news_event = cwic_collapse.24 }
+		}
+	}
+	# the coup (SOV_August_Coup.1 shows the GKChP super event to every player)
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_coup
+			NOT = { date < 1991.8.19 }
+			has_global_flag = { flag = CWIC_russia_sovereign days > 300 }
+		}
+		clr_global_flag = cwic_collapse_wait_coup
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=coup" }
+		if = {
+			limit = {
+				country_exists = SOV
+				CWIC_collapse_reformer_in_moscow = yes
+				NOT = { has_global_flag = SOV_august_coup_occurred }
+			}
+			SOV = { country_event = SOV_August_Coup.1 }
+		}
+		else = { clr_global_flag = cwic_collapse_armed_coup }
+	}
+	# the end of the Soviet Union
+	if = {
+		limit = {
+			has_global_flag = cwic_collapse_wait_end
+			NOT = { date < 1991.12.25 }
+			has_global_flag = { flag = SOV_august_coup_occurred days > 90 }
+		}
+		clr_global_flag = cwic_collapse_wait_end
+		if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|COLLAPSE|date=[GetDateText]|stage=end" }
+		if = {
+			limit = {
+				country_exists = SOV
+				NOT = { has_global_flag = Soviet_Dissolution }
+				NOT = { has_global_flag = Soviet_End_civil_war }
+			}
+			SOV = { country_event = cwic_collapse.101 }	# plays the super event, then fires Soviet_End.1
+		}
+	}
+	# come back tomorrow while anything is still waiting
+	if = {
+		limit = { CWIC_collapse_anything_waiting = yes }
+		set_global_flag = { flag = cwic_collapse_waiter_running value = 1 days = 3 }
+		country_event = { id = cwic_collapse.100 days = 1 }
+	}
+	else = { clr_global_flag = cwic_collapse_waiter_running }
+}
+
+# Solidarity grows stronger. Called by the American focuses (USA80_Bankroll_Solidarity,
+# USA80_Provide_Technical_Support_for_Solidarity) in POL scope. Help sent before the 1980
+# strike is banked and counts once Solidarity exists; nothing is added once the chain has
+# been stopped.
+increase_solidarity_modifier = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = CWIC_collapse_halted }
+			NOT = { has_global_flag = Solidarity_Crushed }
+		}
+		add_to_variable = { global.cwic_solidarity = 10 }
+		clamp_variable = { var = global.cwic_solidarity min = 0 max = 100 }
+	}
+	custom_effect_tooltip = cwic_collapse_solidarity_up_tt
+}
+
+# The CIA's own network inside Solidarity (USA80_The_Polish_Regime_Change_Project): the union
+# grows stronger and the regime less steady.
+increase_solidarity_militancy_modifier = {
+	increase_solidarity_modifier = yes
+	if = {
+		limit = { country_exists = POL }
+		POL = { add_stability = -0.03 }
+	}
+}

@@ -1,0 +1,197 @@
+# Phan-Huy-Quat's Dai-Viet premiership: the appointment, the starting hand and the Party Unity meter.
+# Branch: common/national_focus/VIE_50s_Quat.txt. Events: events/VIE_Quat_Events.txt (namespace Quat).
+# No >= in check_variable - the engine does not accept it. Compare against one less.
+
+# Diem leaves office on routes 1 and 2 (Quat.1, Quat.2). The same steps as VIE_PMs.9, without its text,
+# which tells the referendum and dismissal story and does not fit these routes.
+VIE_Quat_remove_Diem = {
+	VIE_vacate_premiership = yes
+	set_politics = {
+		ruling_party = neutrality
+		elections_allowed = no
+	}
+	clr_country_flag = VIE_PM_Ngo_Dinh_Diem
+	set_country_flag = VIE_PM_Ngo_Dinh_Diem_Retired
+	# Diem's own standoff with General Hinh ends with his premiership: its events (Diem.22, Diem.23) are written for him.
+	if = {
+		limit = { has_country_flag = VIE_Hinh_Crisis }
+		hidden_effect = {
+			clr_country_flag = VIE_Hinh_Crisis
+			remove_mission = VIE_Hinh_Coup_Attempt
+		}
+	}
+}
+
+# Sources for PHAN_HUY_QUAT_PM_DESC and QUAT_MINIGAME_TT (localisation/english/VIE_DaiViet_l_english.yml):
+#   "Biographies of Phan Huy Quat and others", 12 Feb 1965, Wesley R. Fishel Papers, MSU Archives, Box 1191,
+#     Folder 40; Vietnam Center and Archive, Texas Tech, item 6-20-B9-116-UA17-95_000198, pp. 1-2:
+#     born 1909 in Ha Tinh province (1 July 1909; other works give 1901, 1908 or 1911 - only this one is
+#     primary); father "a wealthy landowner and a doctor of letters and a mandarin"; medical degree,
+#     University of Hanoi, 1937; refused a post under the Viet Minh in 1945; Undersecretary of State for
+#     Education 1949; Minister of National Defense January-March 1950 and 1953 to June 1954;
+#     "speaks fluent French"; "He is a Buddhist".
+#   FRUS 1952-54 XIII pt. 1, doc. 294, n. 2: "a leader of the Dai Viet Party".
+#   FRUS 1952-54 XIII pt. 2, doc. 1339 (Collins, 22-23 Nov 1954): Ely thought Quat "one of ablest men available".
+#   FRUS 1952-54 XIII pt. 2, doc. 1380 (14 Dec 1954): Collins "considers Quat most able Vietnamese he has encountered".
+#   FRUS 1952-54 XIII pt. 2, doc. 1395 (19 Dec 1954): the sects' feud dates from when Quat as Defence
+#     Minister "had tried abolish sects private armies".
+#   CIA Information Report, "The Dai Viet Party", 11 Sep 1953, CIA-RDP80-00810A002300140009-2, paras 1-8:
+#     "The rank of party leader is currently unfilled."
+#   FRUS 1955-57 I, doc. 132 (Sebald, 23 Apr 1955): Bao Dai's formula, a cabinet of technicians and a
+#     Council of National Union, both under his legal authority.
+VIE_Quat_take_office = {
+	add_country_leader_role = {
+		character = VIE_Phan_Huy_Quat
+		promote_leader = yes
+		country_leader = {
+			ideology = authoritarian_democracy
+			desc = PHAN_HUY_QUAT_PM_DESC
+		}
+	}
+	set_politics = {
+		ruling_party = neutrality
+		elections_allowed = no
+		long_name = VIE_PARTY_PHAN_HUY_QUAT_long
+		name = VIE_PARTY_PHAN_HUY_QUAT
+	}
+	clr_country_flag = VIE_No_Initial_PM
+	set_country_flag = VIE_PM_Phan_Huy_Quat
+	set_country_flag = VIE_Quat_Took_Office	# permanent: closes VIE_Assign_Quat_PM and the route events
+	reset_favoritism_minigame = yes
+	set_country_flag = VIE_Opposition_Phan_Huy_Quat
+	set_country_flag = {
+		flag = VIE_PM_Open
+		value = 1
+	}
+	hidden_effect = {
+		unlock_national_focus = VIE_PM_Quat
+		if = {
+			limit = { NOT = { has_character = VIE_Dang_Van_Sung } }
+			recruit_character = VIE_Dang_Van_Sung
+		}
+		if = {
+			limit = { NOT = { has_character = VIE_Nguyen_Ton_Hoan } }
+			recruit_character = VIE_Nguyen_Ton_Hoan
+		}
+		if = {
+			limit = { NOT = { has_character = VIE_Bui_Diem } }
+			recruit_character = VIE_Bui_Diem
+		}
+		if = {
+			limit = { NOT = { has_character = VIE_Tran_Van_Do } }
+			recruit_character = VIE_Tran_Van_Do
+		}
+		if = {
+			limit = { NOT = { has_character = VIE_Phan_Khac_Suu } }
+			recruit_character = VIE_Phan_Khac_Suu
+		}
+		if = {
+			limit = { NOT = { has_character = VIE_Le_Van_Hoach } }
+			recruit_character = VIE_Le_Van_Hoach
+		}
+		if = {
+			limit = { NOT = { has_character = VIE_Ha_Thuc_Ky } }
+			recruit_character = VIE_Ha_Thuc_Ky
+		}
+		# The Party Unity clock: a hidden event that ticks every 30 days while Quat holds the seat.
+		# One chain only: the flag is cleared when the chain stops.
+		if = {
+			limit = { NOT = { has_country_flag = VIE_Quat_Unity_Clock } }
+			set_country_flag = VIE_Quat_Unity_Clock
+			country_event = { id = Quat.90 days = 30 }
+		}
+	}
+	refresh_favoritism_minigame = yes
+	mark_focus_tree_layout_dirty = yes
+}
+
+# The starting hand, by route (design section 2). The caller sets the route flag before Quat.3:
+#   VIE_Quat_Route_Washington - Quat.1 (route 1, DaiViet.3 option a)
+#   VIE_Quat_Route_Army       - Quat.2 (route 2, counterfactual)
+#   VIE_Quat_Route_Throne     - VIE_Assign_Quat_PM (route 3); also the fallback.
+# Main_Favoritism is Bao-Dai's standing, Alt_Favoritism the premier's (both 0-100).
+# Sects: a POSITIVE stored change is hostile (displayed loyalty = 100 - stored).
+#   FRUS 1952-54 XIII pt. 2, doc. 1377 (Collins, 13 Dec 1954): the Cao Dai and Hoa Hao generals
+#   "threaten open rebellion if Quat appointed". Weaker on route 3 if Diem has already broken their front.
+VIE_Quat_starting_hand = {
+	if = {
+		limit = { has_country_flag = VIE_Quat_Route_Washington }
+		custom_effect_tooltip = VIE_Quat_Hand_Washington_tt
+		hidden_effect = {
+			set_variable = { Main_Favoritism = 60 }
+			set_variable = { Alt_Favoritism = 20 }
+			set_variable = { VIE_DaiViet_Unity = 50 }
+			set_country_flag = VIE_Quat_US_Backed
+			clr_country_flag = VIE_Quat_US_Cool
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = VIE_Quat_Route_Army }
+		custom_effect_tooltip = VIE_Quat_Hand_Army_tt
+		hidden_effect = {
+			set_variable = { Main_Favoritism = 30 }
+			set_variable = { Alt_Favoritism = 30 }
+			set_variable = { VIE_DaiViet_Unity = 65 }
+			set_country_flag = VIE_Quat_US_Cool
+			clr_country_flag = VIE_Quat_US_Backed
+		}
+	}
+	else = {
+		custom_effect_tooltip = VIE_Quat_Hand_Throne_tt
+		hidden_effect = {
+			set_variable = { Main_Favoritism = 75 }
+			set_variable = { Alt_Favoritism = 15 }
+			set_variable = { VIE_DaiViet_Unity = 45 }
+			set_country_flag = VIE_Quat_US_Cool
+			clr_country_flag = VIE_Quat_US_Backed
+		}
+	}
+	custom_effect_tooltip = VIE_Quat_Sects_Object_tt
+	if = {
+		limit = {
+			has_country_flag = VIE_Quat_Route_Throne
+			has_country_flag = VIE_Diem_United_Front_Dismantled
+		}
+		set_temp_variable = { cao_dai_loyalty_change = 5 }	# stored var rises, displayed loyalty falls
+		cao_dai_loyalty_change_tt = yes
+		set_temp_variable = { hoa_hao_loyalty_change = 5 }
+		hoa_hao_loyalty_change_tt = yes
+	}
+	else = {
+		set_temp_variable = { cao_dai_loyalty_change = 10 }	# stored var rises, displayed loyalty falls
+		cao_dai_loyalty_change_tt = yes
+		set_temp_variable = { hoa_hao_loyalty_change = 10 }
+		hoa_hao_loyalty_change_tt = yes
+	}
+	refresh_favoritism_minigame = yes
+}
+
+# --- Party Unity (VIE_DaiViet_Unity, 0-100) ----------------------------------------------------
+# Usage: set_temp_variable = { daiviet_unity_change = N }  VIE_daiviet_unity_change = yes
+VIE_daiviet_unity_change = {
+	add_to_variable = {
+		var = VIE_DaiViet_Unity
+		value = daiviet_unity_change
+		tooltip = VIE_DaiViet_Unity_Adj_tt
+	}
+	clamp_variable = {
+		var = VIE_DaiViet_Unity
+		min = 0
+		max = 100
+	}
+}
+
+# Monthly, from Quat.90. Falls by 1 while the Leader's chair is empty.
+#   CIA, "The Dai Viet Party", 11 Sep 1953, para. 8: "Without a leader, party discipline is nebulous".
+# VIE_DaiViet_Leader_Named is set by "Fill the Empty Chair" in stage 2; nothing sets it yet.
+# Stage 2 adds the "Southern Wing Conspires" mission below 35.
+VIE_daiviet_unity_tick = {
+	if = {
+		limit = {
+			has_country_flag = VIE_PM_Phan_Huy_Quat
+			NOT = { has_country_flag = VIE_DaiViet_Leader_Named }
+		}
+		set_temp_variable = { daiviet_unity_change = -1 }
+		VIE_daiviet_unity_change = yes
+	}
+}

@@ -1,0 +1,61 @@
+# =====================================================================
+# The road from Gdansk to the end of the Soviet Union - triggers.
+# The chain and its stages are described at the top of
+# common/scripted_effects/CWIC_Soviet_Collapse_effects.txt.
+# =====================================================================
+
+# Solidarity exists and nothing has stopped the chain: the strike was not broken in
+# 1980 (cwic_collapse.1 option b) and Moscow has not crushed the union (Solidarity_Crushed,
+# set by SOV_FP_Intervene_Against_Solidarnosc or cwic_collapse.5 option b).
+CWIC_collapse_live = {
+	has_global_flag = CWIC_solidarity_born
+	NOT = { has_global_flag = CWIC_collapse_halted }
+	NOT = { has_global_flag = Solidarity_Crushed }
+}
+
+# A reformer leads the Soviet Union. Gorbachev is created by name in soviet_leader_change.7
+# (after Chernenko) and in the Kaganovich chain; any other content that brings a reformer to
+# power can set the country flag CWIC_soviet_reformer on SOV.
+CWIC_collapse_reformer_in_moscow = {
+	country_exists = SOV
+	SOV = {
+		OR = {
+			has_country_leader = { name = "Mikhail Gorbachev" ruling_only = yes }
+			has_country_flag = CWIC_soviet_reformer
+		}
+	}
+}
+
+# Poland is still a communist-ruled state, so the 1980 strike can happen.
+CWIC_collapse_poland_communist = {
+	country_exists = POL
+	POL = { has_government = communism }
+}
+
+# Solidarity's strength (global variable cwic_solidarity, 0 to 100) is high enough
+# for the Party to negotiate. History: 50 at Gdansk, -20 under martial law, +5 with the
+# 1983 Nobel Prize = 35. The American focuses add 10 each.
+CWIC_collapse_solidarity_strong = {
+	check_variable = { global.cwic_solidarity > 29 }
+}
+
+# Something is waiting for its day in the waiter cwic_collapse.100.
+CWIC_collapse_anything_waiting = {
+	OR = {
+		has_global_flag = cwic_collapse_wait_gdansk
+		has_global_flag = cwic_collapse_wait_agreement
+		has_global_flag = cwic_collapse_wait_martial
+		has_global_flag = cwic_collapse_wait_nobel
+		has_global_flag = cwic_collapse_wait_estonia
+		has_global_flag = cwic_collapse_wait_round_table
+		has_global_flag = cwic_collapse_wait_rt_deal
+		has_global_flag = cwic_collapse_wait_vote
+		has_global_flag = cwic_collapse_wait_premier
+		has_global_flag = cwic_collapse_wait_autumn
+		has_global_flag = cwic_collapse_wait_lithuania
+		has_global_flag = cwic_collapse_wait_blockade
+		has_global_flag = cwic_collapse_wait_russia
+		has_global_flag = cwic_collapse_wait_coup
+		has_global_flag = cwic_collapse_wait_end
+	}
+}

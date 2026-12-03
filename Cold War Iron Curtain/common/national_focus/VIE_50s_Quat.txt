@@ -1,0 +1,128 @@
+# Phan-Huy-Quat's Dai-Viet premiership: shared focus branch for the State of Vietnam tree (VIE_Bao_Dai_50).
+# Attached by `shared_focus = VIE_PM_Quat` in common/national_focus/VIE_50s_Bao_Dai.txt.
+# Design: "The Dai Viet premiership: design for approval", 3 Dec 2026. Stage 1: the root and the opening.
+#
+# Placement. Every premier's root sits relative to VIE_Fly_to_France at x=0 y=2, which is x=25 y=13 in the
+# tree. Shared roots in this mod use absolute positions, so this one does too. The Diplo shared tree moves
+# down 16 rows while Quat is premier (offset in VIE_50s_Diplo.txt), as it does for Diem.
+#
+# The root is completed only by VIE_Quat_take_office (unlock_national_focus, which does not run the reward).
+# Quat takes office by three routes, all ending in Quat.3 (events/VIE_Quat_Events.txt).
+
+# Sources (VIE_PM_Quat_desc):
+#   FRUS 1952-54 XIII pt. 2, doc. 1339 (Collins, 22-23 Nov 1954): Ely thought Quat "one of ablest men available".
+#   FRUS 1952-54 XIII pt. 2, doc. 1380 (14 Dec 1954): Collins "considers Quat most able Vietnamese he has encountered".
+#   FRUS 1952-54 XIII pt. 2, doc. 1377 (Collins, 13 Dec 1954): the Cao Dai and Hoa Hao generals
+#     "threaten open rebellion if Quat appointed".
+#   CIA Information Report, "The Dai Viet Party", 11 Sep 1953, CIA-RDP80-00810A002300140009-2, paras 1-8:
+#     "The rank of party leader is currently unfilled."
+shared_focus = {
+	id = VIE_PM_Quat
+	icon = GFX_VIE_Reward_Loyal_Political_Parties
+	cost = 1.4
+	x = 25
+	y = 13
+	allow_branch = {
+		custom_trigger_tooltip = {
+			tooltip = VIE_PM_Quat_availability_tt
+			has_country_leader = {
+				character = VIE_Phan_Huy_Quat
+				ruling_only = yes
+			}
+		}
+	}
+	available = {
+		always = no
+	}
+	completion_reward = {
+		custom_effect_tooltip = autocompleted_by_event
+	}
+}
+
+# Sources (VIE_Quat_Council_of_National_Union_desc):
+#   FRUS 1955-57 I, doc. 132 (Sebald to Dulles, 23 Apr 1955), reporting Bao Dai's proposal of 21 Apr 1955:
+#     a "Council of National Union" of "eighteen or twenty members representing all Vietnamese factions and
+#     groups except the Communists"; the sects to sit in the Council, not in the cabinet, and to agree to
+#     the incorporation of their forces into the national army; the Council to last until a National Assembly.
+shared_focus = {
+	id = VIE_Quat_Council_of_National_Union
+	icon = GFX_VIE_Incorporate_Religious_Sects_BinhXuyen_Forces
+	cost = 2
+	relative_position_id = VIE_PM_Quat
+	prerequisite = {
+		focus = VIE_PM_Quat
+	}
+	x = -1
+	y = 1
+	ai_will_do = {
+		base = 1
+	}
+	completion_reward = {
+		set_temp_variable = { cao_dai_loyalty_change = -5 }	# stored var falls, displayed loyalty rises
+		cao_dai_loyalty_change_tt = yes
+		set_temp_variable = { hoa_hao_loyalty_change = -5 }
+		hoa_hao_loyalty_change_tt = yes
+		set_temp_variable = { favoritism_change = 5 }	# it is Bao-Dai's formula
+		VIE_Change_Main_Favoritism = yes
+		set_country_flag = VIE_Quat_Council_Formed
+		country_event = { id = Quat.5 days = 3 }
+	}
+}
+
+# Sources (VIE_Quat_Premier_and_Defence_desc). Type C: a plausible extension.
+#   1965 biography (Fishel Papers, Texas Tech item 6-20-B9-116-UA17-95_000198), p. 1: Minister of National
+#     Defense January-March 1950 and 1953 to June 1954.
+#   FRUS 1952-54 XIII pt. 2, doc. 1384 (16 Dec 1954): Diem would not make Quat Defence Minister;
+#     "unwillingness to delegate control of Vietnam armed forces to any strong man".
+shared_focus = {
+	id = VIE_Quat_Premier_and_Defence
+	icon = GFX_VIE_Organize_Vietnamese_BoQuocPhong
+	cost = 2
+	relative_position_id = VIE_PM_Quat
+	prerequisite = {
+		focus = VIE_PM_Quat
+	}
+	x = 1
+	y = 1
+	ai_will_do = {
+		base = 1
+	}
+	completion_reward = {
+		add_war_support = 0.03
+		set_temp_variable = { favoritism_change = 5 }
+		VIE_Change_Alt_Favoritism = yes
+		set_temp_variable = { daiviet_unity_change = 3 }	# a party man holds the army
+		VIE_daiviet_unity_change = yes
+		set_country_flag = VIE_Quat_Holds_Defence
+	}
+}
+
+# Sources (VIE_Quat_National_Union_Cabinet_desc). Type H/C: a real proposal of April 1955.
+#   FRUS 1955-57 I, doc. 132 (Sebald, 23 Apr 1955): a cabinet of "about twelve 'technicians' acceptable to
+#     all factions, anti-Communists and competent for their jobs".
+shared_focus = {
+	id = VIE_Quat_National_Union_Cabinet
+	icon = GFX_VIE_Diem_Second_Cabinet
+	cost = 2.8
+	relative_position_id = VIE_PM_Quat
+	prerequisite = {
+		focus = VIE_Quat_Council_of_National_Union
+	}
+	prerequisite = {
+		focus = VIE_Quat_Premier_and_Defence
+	}
+	x = 0
+	y = 2
+	ai_will_do = {
+		base = 1
+	}
+	completion_reward = {
+		add_stability = 0.05
+		add_political_power = 50
+		set_temp_variable = { influence_change = 5 }
+		VIE_Change_Domestic_Influence = yes
+		set_temp_variable = { daiviet_unity_change = -3 }	# a small Dai-Viet core: the party wanted more seats
+		VIE_daiviet_unity_change = yes
+		set_country_flag = VIE_Quat_Cabinet_Formed
+	}
+}
