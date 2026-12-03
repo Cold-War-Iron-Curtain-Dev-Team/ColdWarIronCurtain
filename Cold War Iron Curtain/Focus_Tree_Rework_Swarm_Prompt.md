@@ -111,7 +111,10 @@ Leave intelligence alone: no operative, operation, agency, decryption or intel-n
   - Triggers: `CWIC_is_sphere_leader`, `CWIC_sphere_leader_with_members`, `CWIC_sphere_can_leave`, `CWIC_sphere_request_valid`, `CWIC_sphere_route_locked` (true with the country flag `CWIC_sphere_route_locked`; set it to block the player's Sphere Alignment request/leave decisions while a scripted story controls the country's sphere).
   - Consent route: players ask a leader to take them in, or leave, through the Sphere Alignment decisions (`CWIC_Sphere_Decisions.txt`); the leader must accept. From script: `CWIC_sphere_send_request` (requester ROOT, leader FROM; leader answers `cwic_sphere.1`). This route may change; do not build on its internals.
   - Never set `Sphere_Leader`, `Is_In_Sphere` or `sphere_tag_list` by hand; replace hand-copied writes with these effects. Alignment focuses move a country into, out of, or between spheres through a two-ended exchange, and later content gates on membership.
-- **Volunteers** use native eligibility. `Volunteer_Allowance` grants are gone; AI intent is a sender flag `CWIC_volunteers_to_<TAG>` read by `common/ai_strategy/Volunteer.txt`, active only while the recipient fights. Set the flag; do not inject `send_volunteers_desire` strategies from focuses or events.
+- **Volunteers** (reworked December 2026). Who may send volunteers is the engine's own rule: there is no sphere or pair gate, and `Volunteer_Allowance`, `Special_Exception` and `Enable_*_Volunteers` tooltips are gone. Do not grant permission to send.
+  - AI intent: in the sender's scope, `set_country_flag = CWIC_volunteers_to_<TAG>`. A matching block in `common/ai_strategy/Volunteer.txt` gives the desire only while `<TAG>` is at war with that conflict's enemy, so the flag can stay set.
+  - Recipients with a block: CHA, CHI, CMR, COG, CSA, DML, DOC, DOM, FRO, GHA, KAG, KPA, MLI, MON, NGA, PRC, RIF, SIK, SKS, TZN, UGA, VIN, YEM. A new recipient needs a new block (shared file: ledger it, copying an existing block with the right enemies).
+  - Never `add_ai_strategy = { type = send_volunteers_desire ... }` from focuses or events. Keep `support`, lend-lease and refusals as they are.
 - **UN**: `UN_QUEUE_SCRIPTED_RESOLUTION` with `un_q_target`, `un_q_action` (0 to 19), `un_q_state`, `un_q_id`; see the comment above it in `UN_Scripted_Effects.txt`. Any focus about taking something to the UN should queue a real resolution.
 - **Organisations**: `NATO_join`, `NATO_leave`, `NATO_motion_to_join`; `COMECON_member_join`, `COMECON_member_leave`. Fix trees that add `nato_member` directly. SEATO, CENTO, Arab League, ECSC and Warsaw Pact: copy how the nearest tree joins.
 - **Struggles**: Indochina factions are `communist`, `pro_france`, `pro_independence`, `pro_ethnic`, `kuomintang`. `indochina_struggle_add_<faction>_military_points` / `_diplomatic_points` take no input (15 score, plus 50 escalation or de-escalation); `indochina_struggle_grant_<faction>` takes `ic_award`; `indochina_struggle_escalate` / `_deescalate` take `indochina_phase_amount`. All stop once `Indochina_War_Over` is set. Burma: `BUR_apply_group_delta` (`BUR_idx`, `BUR_d_str`, `BUR_d_burm`, `BUR_d_friend`). Every country with a stake feeds them.
@@ -195,6 +198,7 @@ Rules:
 - **Keep focus and tree ids.** If one must change, grep the mod, fix what you own, ledger the rest.
 - **Preserve intent.** Improve thin paths; do not delete them. List every cut or merge with a reason.
 - **Match the tier.** No growth without a named gap.
+- **No substantial new content.** Do not add new focus branches or new event chains. Fix, tighten and wire what exists; a single focus or event to close a named gap is fine. Put ideas for new branches or chains in the report as suggestions instead.
 - **Icons:** reuse defined sprites (the country's own first), list focuses needing art, never point at an undefined sprite.
 - **New ids and events** follow the family's prefix and namespace.
 - **New events** have a title, description, a visible effect, `ai_chance` where options differ, and a caller. Events sent abroad include a decline option and a result on both sides.
@@ -208,7 +212,9 @@ Rules:
 - hooks created or wanted;
 - cuts and merges; focuses needing art;
 - what you could not verify without the game, and historical doubts;
-- suggested mechanics.
+- suggested mechanics, and suggested new branches or event chains (not built).
+
+Keep the report specific and targeted: name focus ids, files and line numbers, say exactly what changed and why, one line per item. No general commentary, restated principles or padding.
 
 State plainly what is finished and what is not.
 
@@ -225,7 +231,7 @@ Fails on:
 - undefined ideas, opinion modifiers, dynamic modifiers, characters, technologies, decisions, buildings, tree ids;
 - modifier tokens that are neither in the hoi4doc list nor in `common/modifier_definitions`;
 - known effects called without their temp variables (per section 5);
-- flat-money calls, influence remnants, hand-set `set_state_category`, direct `Sphere_Leader` writes, and removed identifiers (`policy_*_temp_N`, `pop*dev*`, `Upgrade_*_State_effect`, `*_budget`, `Volunteer_Allowance`) in files a worker touched;
+- flat-money calls, influence remnants, hand-set `set_state_category`, direct `Sphere_Leader` writes, and removed identifiers (`policy_*_temp_N`, `pop*dev*`, `Upgrade_*_State_effect`, `*_budget`, `Volunteer_Allowance`, `Special_Exception`, `send_volunteers_desire` strategies) in files a worker touched;
 - duplicate loc keys; loc files missing the BOM or header;
 - focuses referenced by `has_completed_focus` or AI plans that no longer exist.
 
