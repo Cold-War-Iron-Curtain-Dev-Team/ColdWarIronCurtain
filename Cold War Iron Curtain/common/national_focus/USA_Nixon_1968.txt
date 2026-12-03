@@ -15,11 +15,12 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		x = 5
 		y = 0
 		completion_reward = {
-			add_political_power = 150
+			add_political_power = 25
+			custom_effect_tooltip = USA_agenda_open_tt
 		}
 	}
 	focus = {
@@ -29,7 +30,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_The_Nixon_Administration
 		}
@@ -37,6 +38,14 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			set_country_flag = Tax_Reform_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				if = {
+					limit = { check_variable = { lower_middle_tax_level_value > 1 } }
+					decrease_lower_middle_tax_rate = yes
+				}
+				else = { custom_effect_tooltip = USA_NIXON68_tax_floor_tt }
+			}
 		}
 	}
 	focus = {
@@ -46,18 +55,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
-			focus = USA_NIXON68_Tax_Reform_Act
+			focus = USA_NIXON68_The_Nixon_Administration
 		}
 		x = 1
 		y = 2
 		completion_reward = {
 			news_event = USAUrban.1
-			add_to_variable = {
-				segregationValue = 0.01
+			hidden_effect = {
+				add_to_variable = { segregationValue = -0.01 }
+				clamp_variable = { var = segregationValue min = -1 max = 0 }
 			}
-			add_stability = 0.03
+			custom_effect_tooltip = USA_NIXON68_urban_order_tt
+			if = {
+				limit = { check_variable = { policing_level_value < 20 } }
+				increase_cpi_policy = yes
+			}
+			else = { custom_effect_tooltip = USA_NIXON68_policing_cap_tt }
 		}
 	}
 	focus = {
@@ -67,7 +82,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_The_Nixon_Administration
 		}
@@ -75,6 +90,11 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			set_country_flag = Coal_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				custom_effect_tooltip = Resource_Efficiency_TT
+				add_timed_idea = { idea = Resource_Efficiency days = 540 }
+			}
 		}
 	}
 	focus = {
@@ -84,7 +104,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Tax_Reform_Act
 		}
@@ -95,6 +115,15 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			set_country_flag = Foriegn_Military_Sales_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				custom_effect_tooltip = USA_NIXON68_arms_passed_tt
+				if = {
+					limit = { check_variable = { strategic_forces_level_value < 20 } }
+					increase_strategic_forces_policy = yes
+				}
+				else = { custom_effect_tooltip = USA_NIXON68_strategic_cap_tt }
+			}
 		}
 	}
 	focus = {
@@ -104,17 +133,18 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
-			focus = USA_NIXON68_Restore_Order_to_Urban_Areas
-		}
-		prerequisite = {
-			focus = USA_NIXON68_Foriegn_Military_Sales_Act
+			focus = USA_NIXON68_The_Nixon_Administration
 		}
 		x = 3
 		y = 3
 		completion_reward = {
 			set_country_flag = Public_Health_Service_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				add_timed_idea = { idea = medical_investments days = 540 }
+			}
 		}
 	}
 	focus = {
@@ -124,7 +154,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Public_Health_Service_Act
 		}
@@ -132,6 +162,11 @@ focus_tree = {
 		y = 4
 		completion_reward = {
 			set_country_flag = Controlled_Substances_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				add_political_power = 30
+				add_timed_idea = { idea = Controlled_Substances_Act days = 540 }
+			}
 		}
 	}
 	focus = {
@@ -141,7 +176,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_The_Coal_Act
 		}
@@ -149,6 +184,12 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			set_country_flag = Postal_Reorganization_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				add_timed_idea = { idea = usa_postal_reorganization days = 540 }
+				add_political_power = 50
+				add_stability = 0.02
+			}
 		}
 	}
 	focus = {
@@ -158,7 +199,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = USA_NIXON68_Foriegn_Military_Sales_Act
 		}
@@ -169,6 +210,11 @@ focus_tree = {
 		y = 3
 		completion_reward = {
 			set_country_flag = National_Environmental_Policy_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				add_political_power = 30
+				add_timed_idea = { idea = enviromental_regulation days = 540 }
+			}
 		}
 	}
 	focus = {
@@ -178,7 +224,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Public_Health_Service_Act
 		}
@@ -198,14 +244,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_National_Environmental_Policy_Act
 		}
 		x = 8
 		y = 4
+		bypass = {
+			is_in_array = { array = usa_introduced_congress_bills value = token:Housing_and_Urban_Development_Act }
+		}
 		completion_reward = {
 			set_country_flag = Housing_and_Urban_Development_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				custom_effect_tooltip = USA_CONGRESS_EFFECTS_Housing_and_Urban_Development_Act
+			}
 		}
 	}
 	focus = {
@@ -215,7 +268,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Housing_and_Urban_Development_Act
 		}
@@ -228,7 +281,14 @@ focus_tree = {
 			set_country_flag = Organized_Crime_Control_Act_Vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = usa_organized_crime_control
+				if = {
+					limit = { has_idea = organized_crime_problem }
+					swap_ideas = { remove_idea = organized_crime_problem add_idea = usa_organized_crime_control }
+				}
+				else = {
+					add_timed_idea = { idea = usa_organized_crime_control days = 540 }
+				}
+				custom_effect_tooltip = USA_NIXON68_mafia_trials_tt
 			}
 		}
 	}
@@ -239,14 +299,18 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
-			focus = USA_NIXON68_Organized_Crime_Control_Act
+			focus = USA_NIXON68_Public_Health_Service_Act
 		}
 		x = 9
 		y = 6
 		completion_reward = {
-			add_research_slot = 1
+			if = {
+				limit = { check_variable = { healthcare_level_value < 20 } }
+				increase_healthcare_rate = yes
+			}
+			else = { custom_effect_tooltip = USA_NIXON68_health_cap_tt }
 		}
 	}
 	focus = {
@@ -256,17 +320,25 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
-			focus = USA_NIXON68_Declare_War_on_Cancer
-		}
-		prerequisite = {
-			focus = USA_NIXON68_Establish_the_Office_of_Minority_Business_Enterprise
+			focus = USA_NIXON68_Housing_and_Urban_Development_Act
 		}
 		x = 7
 		y = 7
 		completion_reward = {
 			set_country_flag = Urban_Mass_Transit_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				if = {
+					limit = { check_variable = { public_services_level_value < 20 } }
+					increase_service_policy = yes
+				}
+				else = { custom_effect_tooltip = USA_NIXON68_services_cap_tt }
+				add_timed_idea = { idea = usa_urban_transit days = 540 }
+				add_political_power = 25
+				custom_effect_tooltip = USA_NIXON68_transit_projects_tt
+			}
 		}
 	}
 	focus = {
@@ -276,7 +348,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Establish_OSHA
 		}
@@ -294,7 +366,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Native_Self_Determination
 		}
@@ -305,6 +377,17 @@ focus_tree = {
 		y = 7
 		completion_reward = {
 			set_country_flag = Equal_Employmeny_Opportunity_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				add_timed_idea = { idea = usa_equal_employment days = 540 }
+				if = {
+					limit = { check_variable = { segregationValue < 0 } }
+					add_to_variable = { segregationValue = 0.01 }
+					clamp_variable = { var = segregationValue max = 0 }
+					custom_effect_tooltip = USA_NIXON68_equality_improves_tt
+				}
+				add_political_power = 30
+			}
 		}
 	}
 	focus = {
@@ -314,7 +397,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = USA_NIXON68_Economic_Stabilization_Act
 		}
@@ -325,6 +408,10 @@ focus_tree = {
 		y = 5
 		completion_reward = {
 			set_country_flag = Occupational_Safety_and_Health_Act_Vote
+			custom_effect_tooltip = usa_act_if_passed_tt
+			effect_tooltip = {
+				add_timed_idea = { idea = safety_regulations days = 540 }
+			}
 		}
 	}
 	focus = {
@@ -334,7 +421,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Fight_Water_Pollution
 		}
@@ -354,7 +441,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Establish_OSHA
 		}
@@ -364,7 +451,7 @@ focus_tree = {
 		x = 5
 		y = 6
 		completion_reward = {
-			add_ideas = Office_of_Minority_Business_Enterprise
+			add_timed_idea = { idea = Office_of_Minority_Business_Enterprise days = 540 }
 		}
 	}
 	focus = {
@@ -374,14 +461,35 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
-			focus = USA_NIXON68_Equal_Employmeny_Opportunity_Act
+			focus = USA_NIXON68_National_Environmental_Policy_Act
 		}
 		x = 4
 		y = 8
 		completion_reward = {
-			add_ideas = enviromental_regulation
+			if = {
+				limit = { 395 = { is_owned_by = USA is_controlled_by = USA check_variable = { state_development < 5 } } }
+				custom_effect_tooltip = USA_NIXON68_water_projects_tt
+				hidden_effect = {
+					395 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+			else_if = {
+				limit = { any_owned_state = { is_core_of = USA is_owned_by = USA is_controlled_by = USA check_variable = { state_development < 5 } } }
+				custom_effect_tooltip = USA_NIXON68_water_fallback_tt
+				hidden_effect = {
+					random_owned_state = {
+						limit = { is_core_of = USA is_owned_by = USA is_controlled_by = USA check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+			else = { custom_effect_tooltip = USA_NIXON68_water_at_cap_tt }
 		}
 	}
 	focus = {
@@ -391,7 +499,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = USA_NIXON68_Urban_Mass_Transit_Act
 		}
