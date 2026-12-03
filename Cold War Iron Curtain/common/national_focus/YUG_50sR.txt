@@ -11,14 +11,25 @@ focus_tree = {
 	focus = {
 		id = YUG_informbiro_period
 		icon = GFX_Brotherhood_and_Unity
-		cost = 7
+		cost = 4
 		allow_branch = {
-			NOT = {
-				has_country_flag = YUG_tito_assasination
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_TITO_RETAINS_POWER
+				NOT = {
+					has_country_flag = YUG_tito_assasination
+				}
 			}
 		}
 		completion_reward = {
 			custom_effect_tooltip = YUG_localisation_focus_informbiro_period
+			if = {
+				limit = {
+					NOT = { has_country_flag = YUG_INFORMBIRO_OPENING_CREDITED }
+				}
+				set_country_flag = YUG_INFORMBIRO_OPENING_CREDITED
+				set_temp_variable = { yug_tempvar = 5 }
+				YUG_change_intdef_var = yes
+			}
 		}
 		x = 16
 		y = 0
@@ -67,6 +78,13 @@ focus_tree = {
 		relative_position_id = YUG_matters_of_internal_security		
 		x = -5
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 	}			
 		focus = {
 			id = YUG_undermine_udba
@@ -175,10 +193,11 @@ focus_tree = {
 				focus = YUG_gather_support_from_russophile_communists
 			}				
 			completion_reward = {
-				add_ideas = SOV_government_corruption
+				set_temp_variable = { corruption_change_temp = 0.02 }
+				cwic_change_corruption = yes
 				set_temp_variable = { yug_tempvar = -5 }
-				YUG_change_intdef_var = yes									
-				add_to_variable = { yug_cominformistplot = 1 }				
+				YUG_change_intdef_var = yes
+				add_to_variable = { yug_cominformistplot = 1 }
 			}
 			relative_position_id = YUG_matters_of_internal_security
 			x = -2
@@ -266,6 +285,13 @@ focus_tree = {
 		relative_position_id = YUG_matters_of_internal_security		
 		x = 5
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+		}
 	}
 		focus = {
 			id = YUG_take_care_of_hebrang_zujovic
@@ -311,55 +337,57 @@ focus_tree = {
 				focus = YUG_take_care_of_hebrang_zujovic
 			}				
 			completion_reward = {
-				add_ideas = YUG_goli_otok
-			    hidden_effect = {
-			        set_temp_variable = { yug_temp_opinion = 5 }
-			        subtract_from_variable = { yug_serbian_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_serbian_opinion 
-			           min = 0
-			           max = 100
-			        }
-			        subtract_from_variable = { yug_croatian_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_croatian_opinion 
-			           min = 0
-			           max = 100
-			        }
-			        subtract_from_variable = { yug_slovene_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_slovene_opinion 
-			           min = 0
-			           max = 100
-			        }
-			        subtract_from_variable = { yug_bosnian_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_bosnian_opinion 
-			           min = 0
-			           max = 100
-			        }
-			        subtract_from_variable = { yug_macedonian_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_macedonian_opinion 
-			           min = 0
-			           max = 100
-			        }
-			        subtract_from_variable = { yug_albanian_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_albanian_opinion 
-			           min = 0
-			           max = 100
-			        }		        		        		        		        
-			        subtract_from_variable = { yug_hungarian_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_hungarian_opinion 
-			           min = 0
-			           max = 100
-			        }			    
-		        }
-		    custom_effect_tooltip = YUG_localisation_everyone_opinion_negative		
-			set_temp_variable = { yug_tempvar = 5 }
-			YUG_change_intdef_var = yes			    
+				add_timed_idea = { idea = YUG_goli_otok days = 900 }
+				set_variable = { THIS.idea_len_@token:YUG_goli_otok = 900 }
+				set_variable = { THIS.idea_date_@token:YUG_goli_otok = global.num_days }
+				hidden_effect = {
+					set_temp_variable = { yug_temp_opinion = 5 }
+					subtract_from_variable = { yug_serbian_opinion = 5}
+					clamp_variable = {
+						var = yug_serbian_opinion
+						min = 0
+						max = 100
+					}
+					subtract_from_variable = { yug_croatian_opinion = 5}
+					clamp_variable = {
+						var = yug_croatian_opinion
+						min = 0
+						max = 100
+					}
+					subtract_from_variable = { yug_slovene_opinion = 5}
+					clamp_variable = {
+						var = yug_slovene_opinion
+						min = 0
+						max = 100
+					}
+					subtract_from_variable = { yug_bosnian_opinion = 5}
+					clamp_variable = {
+						var = yug_bosnian_opinion
+						min = 0
+						max = 100
+					}
+					subtract_from_variable = { yug_macedonian_opinion = 5}
+					clamp_variable = {
+						var = yug_macedonian_opinion
+						min = 0
+						max = 100
+					}
+					subtract_from_variable = { yug_albanian_opinion = 5}
+					clamp_variable = {
+						var = yug_albanian_opinion
+						min = 0
+						max = 100
+					}
+					subtract_from_variable = { yug_hungarian_opinion = 5}
+					clamp_variable = {
+						var = yug_hungarian_opinion
+						min = 0
+						max = 100
+					}
+				}
+				custom_effect_tooltip = YUG_localisation_everyone_opinion_negative
+				set_temp_variable = { yug_tempvar = 5 }
+				YUG_change_intdef_var = yes
 			}
 			relative_position_id = YUG_matters_of_internal_security		
 			x = 2
@@ -411,30 +439,30 @@ focus_tree = {
 				focus = YUG_establish_anti_cominformist_staff_in_udb
 			}				
 			completion_reward = {
-				country_event = CRO_insurgency_options.10
+				news_event = CRO_insurgency_options.10
 				clear_variable = crusader_insurgency
 				clr_country_flag = crusader_insurgency
 				set_country_flag = crusaders_crushed
-					163 = {
-						clr_state_flag = crusader_target
-						clr_state_flag = insurg_lvl1
-						remove_province_modifier = {
-							static_modifiers = { insurgency_tier1 }
-							province = {
-								all_provinces = yes
-							}
+				163 = {
+					clr_state_flag = crusader_target
+					clr_state_flag = insurg_lvl1
+					remove_province_modifier = {
+						static_modifiers = { insurgency_tier1 }
+						province = {
+							all_provinces = yes
 						}
-						add_state_modifier = { modifier = { local_factory_sabotage = -0.05 } }
-					}				
-				set_temp_variable = { yug_temp_opinion = 5 }				
-			    subtract_from_variable = { yug_croatian_opinion = 5}
-			        clamp_variable = { 
-			           var = yug_croatian_opinion 
-			           min = 0
-			           max = 100
-			        }			    
-			set_temp_variable = { yug_tempvar = 6 }
-			YUG_change_intdef_var = yes			    			    			
+					}
+					add_state_modifier = { modifier = { local_factory_sabotage = -0.05 } }
+				}
+				set_temp_variable = { yug_temp_opinion = 5 }
+				subtract_from_variable = { yug_croatian_opinion = 5}
+				clamp_variable = {
+					var = yug_croatian_opinion
+					min = 0
+					max = 100
+				}
+				set_temp_variable = { yug_tempvar = 6 }
+				YUG_change_intdef_var = yes
 			}
 			relative_position_id = YUG_matters_of_internal_security		
 			x = 8
@@ -584,6 +612,13 @@ focus_tree = {
 		relative_position_id = YUG_matters_of_external_security
 		x = -5
 		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+		}
 	}	
 		focus = {
 			id = YUG_receive_us_aid_for_fiveyearplan
@@ -593,19 +628,31 @@ focus_tree = {
 				focus = YUG_suspend_any_aid_to_dse
 			}			
 			completion_reward = {
-				add_timed_idea = {
-					idea = american_loans
-					days = 2250
+				if = {
+					limit = {
+						country_exists = USA
+						NOT = { has_war_with = USA }
+					}
+					USA = {
+						country_event = YUG_1950s.21
+					}
 				}
-				set_variable = { THIS.idea_len_@token:american_loans = 2250 }
-				set_variable = { THIS.idea_date_@token:american_loans = global.num_days }		
-				set_temp_variable = { yug_tempvar = 5 }
-				YUG_change_rof_var = yes											
+				custom_effect_tooltip = YUG_REWORK_LOAN_OFFER
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = -7
 			y = 2
-		}
+			available = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = USA }
+					has_war_with = USA
+				}
+			}
+	}
 		focus = {
 			id = YUG_establish_trade_agreements_with_western_europe
 			icon = GFX_YUG_Further_EEC_Deals
@@ -697,7 +744,8 @@ focus_tree = {
 				focus = YUG_establish_trade_agreements_with_western_europe
 			}				
 			completion_reward = {
-		    	set_temp_variable = { money_change_temp = -2.5 } cwic_change_money = yes			
+				set_temp_variable = { Credit_Progress_Adjuster = 10 }
+				increase_credit_rating_progress = yes
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = -2
@@ -708,72 +756,90 @@ focus_tree = {
 			icon = GFX_generic_focus_diplomacy_treaty_signing
 			cost = 7
 			prerequisite = {
-				focus = YUG_request_food_shipments
+				focus = YUG_suspend_any_aid_to_dse
 			}	
-			prerequisite = {
-				focus = YUG_mutual_assistance_agreement_with_usa
-			}				
+
 			bypass = {
-				NOT = {
-					country_exists = TUR
-					country_exists = GRE
+				OR = {
+					NOT = { country_exists = TUR }
+					has_war_with = TUR
+					NOT = { country_exists = GRE }
+					has_war_with = GRE
 				}
 			}			
 			completion_reward = {
-				if = {	
-					limit = { country_exists = TUR }
-					TUR = {
-						country_event = YUG_1950s.7
+				if = {
+					limit = {
+						country_exists = TUR
+						NOT = { has_war_with = TUR }
+						country_exists = GRE
+						NOT = { has_war_with = GRE }
 					}
+					TUR = { country_event = YUG_1950s.7 }
+					GRE = { country_event = YUG_1950s.7 }
+					custom_effect_tooltip = YUG_REWORK_ANKARA_OFFER
 				}
-				if = {	
-					limit = { country_exists = GRE }
-					GRE = {
-						country_event = YUG_1950s.7
-					}	
-				}	
-				set_temp_variable = { yug_tempvar = 5 }
-				YUG_change_mildef_var = yes						
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = -7
 			y = 4
-		}						
+			available = {
+				date > 1953.2.27
+				country_exists = TUR
+				NOT = { has_war_with = TUR }
+				country_exists = GRE
+				NOT = { has_war_with = GRE }
+			}
+	}
 		focus = {
 			id = YUG_1954_bled_agreement
 			icon = GFX_Begin_the_7_year_plan
 			cost = 7
 			prerequisite = {
-				focus = YUG_repay_prewar_loans_to_west
+				focus = YUG_1953_ankara_agreement
 			}	
-			prerequisite = {
-				focus = YUG_mutual_assistance_agreement_with_usa
-			}		
+
 			available = {
-				has_completed_focus = YUG_1953_ankara_agreement
-			}
-			bypass = {
-				NOT = {
-					country_exists = TUR
-					country_exists = GRE
-				}			
-			}									
-			completion_reward = {
-				if = {	
-					limit = { country_exists = TUR }
-					TUR = {
-						country_event = YUG_1950s.8
+				date > 1954.8.8
+				country_exists = TUR
+				NOT = { has_war_with = TUR }
+				country_exists = GRE
+				NOT = { has_war_with = GRE }
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_ANKARA_SIGNATURES
+					OR = {
+						has_country_flag = YUG_ANKARA_TUR_ACCEPTED
+						has_non_aggression_pact_with = TUR
+					}
+					OR = {
+						has_country_flag = YUG_ANKARA_GRE_ACCEPTED
+						has_non_aggression_pact_with = GRE
 					}
 				}
-				if = {	
-					limit = { country_exists = GRE }
-					GRE = {
-						country_event = YUG_1950s.8
-					}	
-				}					
-				set_temp_variable = { yug_tempvar = 10 }
-				YUG_change_mildef_var = yes
-				set_global_flag = balkan_pact_formed
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = TUR }
+					has_war_with = TUR
+					NOT = { country_exists = GRE }
+					has_war_with = GRE
+					has_country_flag = YUG_ANKARA_TUR_DECLINED
+					has_country_flag = YUG_ANKARA_GRE_DECLINED
+					has_global_flag = balkan_pact_formed
+				}
+			}									
+			completion_reward = {
+				if = {
+					limit = {
+						country_exists = TUR
+						NOT = { has_war_with = TUR }
+						country_exists = GRE
+						NOT = { has_war_with = GRE }
+					}
+					TUR = { country_event = YUG_1950s.8 }
+					GRE = { country_event = YUG_1950s.8 }
+					custom_effect_tooltip = YUG_REWORK_BLED_OFFER
+				}
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = -3
@@ -798,9 +864,10 @@ focus_tree = {
 			NOT = {
 				PDG = { is_puppet_of = SOV }
 			}
-			NOT = {
-				SOV = {
-					has_global_flag = PDG_INTERVENTION	# percentage agreement broken
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_GREEK_INTERVENTION_REQUIRED
+				NOT = {
+					SOV = { has_global_flag = PDG_INTERVENTION } # Percentage agreement broken.
 				}
 			}
 		}
@@ -1038,19 +1105,19 @@ focus_tree = {
 		icon = GFX_Anti_stalinism
 		cost = 7
 		prerequisite = {
-			focus = YUG_a_greco_yugoslavian_union
-			focus = YUG_1954_bled_agreement	
-			focus = YUG_1953_ankara_agreement
-					
+			focus = YUG_matters_of_external_security
 		}					
 		available = {
-			has_global_flag = stalin_dead
+			always = no
 		}
 		bypass = {
-			has_global_flag = stalin_dead		
+			OR = {
+				has_global_flag = stalin_dead
+				NOT = { country_exists = SOV }
+			}
 		}
 		completion_reward = {
-			add_political_power = 25
+			custom_effect_tooltip = YUG_REWORK_STALIN_MILESTONE
 		}
 		relative_position_id = YUG_matters_of_external_security
 		x = 0
@@ -1081,55 +1148,31 @@ focus_tree = {
 				focus = YUG_stalin_dead
 			}			
 			available = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
 				has_completed_focus = YUG_suspend_any_aid_to_dse
 			}							
 			completion_reward = {
-				SOV = {
-		        	set_variable = {
-						SOV.trade_embargo_check^YUG = 0
-					}	
+				if = {
+					limit = {
+						country_exists = SOV
+						NOT = { has_war_with = SOV }
+					}
+					set_country_flag = YUG_BELGRADE_PENDING
+					SOV = { country_event = YUG_1950s.20 }
+					custom_effect_tooltip = YUG_REWORK_BELGRADE_OFFER
 				}
-				every_country = {
-					limit = { is_puppet_of = SOV }
-					
-		        	set_variable = {
-						trade_embargo_check^YUG = 0
-					}	
-				}
-				YUG = {
-		        	set_variable = {
-						YUG.trade_embargo_check^SOV = 0
-					}
-		        	set_variable = {
-						YUG.trade_embargo_check^BUL = 0
-					}
-		        	set_variable = {
-						YUG.trade_embargo_check^ROM = 0
-					}
-			       	set_variable = {
-						YUG.trade_embargo_check^HUN = 0
-					}	
-			       	set_variable = {
-						YUG.trade_embargo_check^ALB = 0
-					}
-			       	set_variable = {
-						YUG.trade_embargo_check^CZE = 0
-					}
-			        set_variable = {
-						YUG.trade_embargo_check^POL = 0
-					}	
-			        set_variable = {
-						YUG.trade_embargo_check^DDR = 0
-					}
-				}
-				add_political_power = 25
-				add_stability = 0.025
-				custom_effect_tooltip = YUG_warsawpact_lift_embargo			
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = -2
 			y = 6
-		}	
+			bypass = {
+				OR = {
+					NOT = { country_exists = SOV }
+					has_war_with = SOV
+				}
+			}
+	}
 		focus = {
 			id = YUG_inbetween_the_east_and_west
 			icon = GFX_The_Road_to_Independence
@@ -1152,24 +1195,52 @@ focus_tree = {
 				focus = YUG_a_message_from_soviets
 			}					
 			completion_reward = {
-				add_stability = 0.02
-				YUG = {
-					add_opinion_modifier = {
-						target = SOV
-						modifier = small_increase
+				if = {
+					limit = {
+						country_exists = SOV
+						NOT = { has_war_with = SOV }
+						OR = {
+							has_country_flag = YUG_BELGRADE_CONSENT
+							AND = {
+								NOT = { has_country_flag = YUG_BELGRADE_PENDING }
+								NOT = { has_country_flag = YUG_BELGRADE_DECLINED }
+								NOT = { check_variable = { trade_embargo_check^SOV > 0 } }
+								SOV = { NOT = { check_variable = { trade_embargo_check^YUG > 0 } } }
+							}
+						}
 					}
+					add_stability = 0.02
+					add_opinion_modifier = { target = SOV modifier = small_increase }
+					SOV = { add_opinion_modifier = { target = YUG modifier = small_increase } }
 				}
-				SOV = {
-					add_opinion_modifier = {
-						target = YUG
-						modifier = small_increase
-					}
-				}			
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = -2
 			y = 7
-		}	
+			available = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_BELGRADE_CONSENT
+					OR = {
+						has_country_flag = YUG_BELGRADE_CONSENT
+						AND = {
+							NOT = { has_country_flag = YUG_BELGRADE_PENDING }
+							NOT = { has_country_flag = YUG_BELGRADE_DECLINED }
+							NOT = { check_variable = { trade_embargo_check^SOV > 0 } }
+							SOV = { NOT = { check_variable = { trade_embargo_check^YUG > 0 } } }
+						}
+					}
+				}
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = SOV }
+					has_war_with = SOV
+					has_country_flag = YUG_BELGRADE_DECLINED
+				}
+			}
+	}
 
 		focus = {
 			id = YUG_look_beyond_the_blocs
@@ -1194,20 +1265,31 @@ focus_tree = {
 				focus = YUG_stalin_dead
 			}					
 			available = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
 				has_completed_focus = YUG_direct_intervention_in_greek_civil_war
 			}
 			completion_reward = {
-				SOV = {
-					country_event = {
-						id = yug_annex.1
-						days = 2
+				if = {
+					limit = {
+						country_exists = SOV
+						NOT = { has_war_with = SOV }
+					}
+					SOV = {
+						country_event = { id = yug_annex.1 days = 2 }
 					}
 				}
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = 2
 			y = 6
-		}	
+			bypass = {
+				OR = {
+					NOT = { country_exists = SOV }
+					has_war_with = SOV
+				}
+			}
+	}
 		focus = {
 			id = YUG_plot_hoxhas_downfall
 			icon = GFX_albanian_agreement
@@ -1216,20 +1298,31 @@ focus_tree = {
 				focus = YUG_stalin_dead
 			}		
 			available = {
+				country_exists = ALB
+				NOT = { has_war_with = ALB }
 				has_completed_focus = YUG_direct_intervention_in_greek_civil_war
 			}						
 			completion_reward = {
-				ALB = {
-					country_event = { 
-						id = yug_annex.25
-						days = 20
+				if = {
+					limit = {
+						country_exists = ALB
+						NOT = { has_war_with = ALB }
+					}
+					ALB = {
+						country_event = { id = yug_annex.25 days = 20 }
 					}
 				}
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = 5
 			y = 6
-		}		
+			bypass = {
+				OR = {
+					NOT = { country_exists = ALB }
+					has_war_with = ALB
+				}
+			}
+	}
 		focus = {
 			id = YUG_the_real_yugoslavia
 			icon = GFX_Bulgarian_Friendship
@@ -1238,7 +1331,10 @@ focus_tree = {
 				focus = YUG_bargain_with_bear
 			}					
 			available = {
-				has_country_flag = YUG_BUL_wants_integration
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_BULGARIA_INTEGRATION_REQUIRED
+					has_country_flag = YUG_BUL_wants_integration
+				}
 			}
 			bypass = {
 				OR = {
@@ -1256,9 +1352,16 @@ focus_tree = {
 				}
 				country_event = yug.14
 				puppet = {
-				    target = BUL
-				    end_wars = yes
-				}				
+					target = BUL
+					end_wars = yes
+				}
+				custom_effect_tooltip = YUG_REWORK_BULGARIAN_NEWS
+				if = {
+					limit = {
+						has_country_flag = YUG_SOV_SETTLEMENT_ACCEPTED
+					}
+					custom_effect_tooltip = YUG_REWORK_SOV_SETTLED
+				}
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = 2
@@ -1272,7 +1375,10 @@ focus_tree = {
 				focus = YUG_plot_hoxhas_downfall
 			}				
 			available = {
-				has_country_flag = YUG_alb_couped
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_ALBANIA_COUP_REQUIRED
+					has_country_flag = YUG_alb_couped
+				}
 			}	
 			bypass = {
 				OR = {
@@ -1289,9 +1395,10 @@ focus_tree = {
 					news_event = YUG_INTEGRATION.2
 				}
 				puppet = {
-				    target = ALB
-				    end_wars = yes
-				}				
+					target = ALB
+					end_wars = yes
+				}
+				custom_effect_tooltip = YUG_REWORK_ALBANIAN_NEWS
 			}
 			relative_position_id = YUG_matters_of_external_security
 			x = 5
@@ -1336,23 +1443,37 @@ focus_tree = {
 		icon = GFX_DDR_Five_Year_Plan
 		cost = 7
 		allow_branch = {
-			NOT = {
-				has_country_flag = YUG_tito_assasination
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_TITO_RETAINS_POWER
+				NOT = {
+					has_country_flag = YUG_tito_assasination
+				}
 			}
 		}		
 		available = {
-			has_country_flag = YUG_first_fiveyearplan
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_PLAN_LIVE
+				has_country_flag = YUG_first_fiveyearplan
+			}
 		}
 		completion_reward = {
-			add_timed_idea = {
-				idea = DDR_idea_first_five_year_plan
-				days = 730
+			if = {
+				limit = {
+					check_variable = { development_level_value < 4 }
+				}
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
 			}
-			set_variable = { THIS.idea_len_@token:DDR_idea_first_five_year_plan = 730 }
-			set_variable = { THIS.idea_date_@token:DDR_idea_first_five_year_plan = global.num_days }		
 		}
 		x = 45
 		y = 0
+		bypass = {
+			OR = {
+				has_country_flag = YUG_FIRST_PLAN_RESOLVED
+				NOT = { has_country_flag = YUG_first_fiveyearplan }
+			}
+		}
 	}		
 	focus = {
 		id = YUG_the_agriculture_problem
@@ -1362,7 +1483,10 @@ focus_tree = {
 			focus = YUG_continue_first_fiveyearplan
 		}			
 		available = {
-			has_country_flag = YUG_first_fiveyearplan
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_PLAN_LIVE
+				has_country_flag = YUG_first_fiveyearplan
+			}
 		}			
 		completion_reward = {
 			add_political_power = 100
@@ -1372,6 +1496,12 @@ focus_tree = {
 		relative_position_id = YUG_continue_first_fiveyearplan
 		x = -5
 		y = 1
+		bypass = {
+			OR = {
+				has_country_flag = YUG_FIRST_PLAN_RESOLVED
+				NOT = { has_country_flag = YUG_first_fiveyearplan }
+			}
+		}
 	}	
 		focus = {
 			id = YUG_subsidize_drought-striken_soes
@@ -1381,7 +1511,10 @@ focus_tree = {
 				focus = YUG_the_agriculture_problem
 			}				
 			available = {
-				has_country_flag = YUG_first_fiveyearplan			
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 				has_idea = drought
 			}
 			completion_reward = {
@@ -1439,7 +1572,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = -4
 			y = 2
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_abandon_agricultural_collectivization
 			icon = GFX_Agricultural_Subsidies
@@ -1448,7 +1587,10 @@ focus_tree = {
 				focus = YUG_the_agriculture_problem
 			}			
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}					
 			completion_reward = {
 				remove_ideas = YUG_initial_phase_collectivization
@@ -1458,7 +1600,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = -7
 			y = 2
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_establish_gorenje_to_produce_agricultural_machinery
 			icon = GFX_Increase_agricultural_investments
@@ -1470,7 +1618,10 @@ focus_tree = {
 				focus = YUG_industrialisation_and_reconstruction_of_yugoslavia
 			}		
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}													
 			completion_reward = {
 				1495 = {
@@ -1497,7 +1648,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 0
 			y = 2
-		}			
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_scale_back_military_rations_of_food
 			icon = GFX_SOV_Decrease_The_Military_Numbers
@@ -1506,7 +1663,10 @@ focus_tree = {
 				focus = YUG_abandon_agricultural_collectivization
 			}		
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}						
 			completion_reward = {
 				add_stability = -0.1
@@ -1518,7 +1678,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = -7
 			y = 3
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_cultivise_plains_of_vojvodina_slavonia
 			icon = GFX_ColonizationVojvodina_Yugoslavia
@@ -1528,7 +1694,10 @@ focus_tree = {
 				focus = YUG_establish_gorenje_to_produce_agricultural_machinery
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}							
 			completion_reward = {
 				country_event = YUG_1950s.10
@@ -1599,7 +1768,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = -2
 			y = 3
-		}
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_forsee_better_greenhouse_development
 			icon = GFX_SOV_reorganise_sovnarkhoz
@@ -1611,7 +1786,10 @@ focus_tree = {
 				focus = YUG_cultivise_plains_of_vojvodina_slavonia
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}							
 			completion_reward = {
 					add_tech_bonus = {
@@ -1626,7 +1804,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = -4
 			y = 4
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 	focus = {
 		id = YUG_industrialisation_and_reconstruction_of_yugoslavia
 		icon = GFX_Industrial_Reconstruction_MLA
@@ -1635,7 +1819,10 @@ focus_tree = {
 			focus = YUG_continue_first_fiveyearplan
 		}	
 		available = {
-			has_country_flag = YUG_first_fiveyearplan
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_PLAN_LIVE
+				has_country_flag = YUG_first_fiveyearplan
+			}
 		}					
 		completion_reward = {
 			add_timed_idea = {
@@ -1649,6 +1836,12 @@ focus_tree = {
 		relative_position_id = YUG_continue_first_fiveyearplan
 		x = 7
 		y = 1
+		bypass = {
+			OR = {
+				has_country_flag = YUG_FIRST_PLAN_RESOLVED
+				NOT = { has_country_flag = YUG_first_fiveyearplan }
+			}
+		}
 	}	
 		focus = {
 			id = YUG_rebuild_beograd
@@ -1658,33 +1851,40 @@ focus_tree = {
 				focus = YUG_industrialisation_and_reconstruction_of_yugoslavia
 			}		
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}						
 			completion_reward = {
 				capital_scope = {
-					add_extra_state_shared_building_slots = 3
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
+					if = {
+						limit = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+						}
+						set_temp_variable = { development_progress_change = 20 }
+						cwic_add_development_progress = yes
 					}
 				}
-			    hidden_effect = {
-			        set_temp_variable = { yug_temp_opinion = 6 }
-			        add_to_variable = { yug_serbian_opinion = 6}
-			        clamp_variable = { 
-			           var = yug_serbian_opinion 
-			           min = 0
-			           max = 100
-			        }
-			    }
-			    custom_effect_tooltip = YUG_localisation_serbian_opinion_positive			
-
+				hidden_effect = {
+					set_temp_variable = { yug_temp_opinion = 6 }
+					add_to_variable = { yug_serbian_opinion = 6 }
+					clamp_variable = { var = yug_serbian_opinion min = 0 max = 100 }
+					YUG_calculate_ethnic_opinion_factor = yes
+				}
+				custom_effect_tooltip = YUG_localisation_serbian_opinion_positive
 			}
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 3
 			y = 2
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_establish_energoprojekt
 			icon = GFX_Generic_Construction
@@ -1693,15 +1893,26 @@ focus_tree = {
 				focus = YUG_industrialisation_and_reconstruction_of_yugoslavia
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}							
 			completion_reward = {
-				add_ideas = Energoprojekt
+				add_timed_idea = { idea = Energoprojekt days = 730 }
+				set_variable = { THIS.idea_len_@token:Energoprojekt = 730 }
+				set_variable = { THIS.idea_date_@token:Energoprojekt = global.num_days }
 			}
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 7
 			y = 2
-		}		
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_crush_illiteracy
 			icon = GFX_SOV_Make_Specialized_Education_Free
@@ -1710,10 +1921,18 @@ focus_tree = {
 				focus = YUG_industrialisation_and_reconstruction_of_yugoslavia
 			}		
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}						
 			completion_reward = {
-				add_stability = 0.05
+				if = {
+					limit = {
+						check_variable = { education_level_value < 20 }
+					}
+					increase_education_rate = yes
+				}
 				set_temp_variable = { tempvar = 5 }
 				set_temp_variable = { tempupperlimit = 70 }
 				increase_literacy_below_var = yes
@@ -1721,7 +1940,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 11
 			y = 2
-		}		
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_decentralize_ora_projects
 			icon = GFX_Pro_Working_Class
@@ -1730,7 +1955,10 @@ focus_tree = {
 				focus = YUG_rebuild_beograd
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}							
 			completion_reward = {
 				YUG_recover_from_ww2 = yes
@@ -1739,7 +1967,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 2
 			y = 3
-		}			
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_begin_operating_zagrebs_dalekovod
 			icon = GFX_Yugoslav_Industrialization
@@ -1749,7 +1983,10 @@ focus_tree = {
 				focus = YUG_establish_energoprojekt
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}							
 			completion_reward = {
 				109 = {
@@ -1775,7 +2012,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 5
 			y = 3
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_prva_petoletka_trstentik
 			icon = GFX_PPT_icon_yugoslavia
@@ -1787,7 +2030,10 @@ focus_tree = {
 				focus = YUG_crush_illiteracy
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}										
 			completion_reward = {
 				1500 = {
@@ -1813,7 +2059,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 9
 			y = 3
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_brcko_banovici_railway
 			icon = GFX_POR_Electrify_the_Railways
@@ -1822,7 +2074,10 @@ focus_tree = {
 				focus = YUG_decentralize_ora_projects
 			}		
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}						
 			completion_reward = {
 				923 = {
@@ -1853,7 +2108,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 0
 			y = 4
-		}
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_samac_sarajevo_railway
 			icon = GFX_FocusBuildRailroads
@@ -1862,7 +2123,10 @@ focus_tree = {
 				focus = YUG_decentralize_ora_projects
 			}		
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}						
 			completion_reward = {
 				build_railway = {
@@ -1900,7 +2164,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 4
 			y = 4
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_finish_brotherhood_and_unity_highway
 			icon = GFX_YUG_Brotherhood_Unity_Highway
@@ -1912,7 +2182,10 @@ focus_tree = {
 				focus = YUG_brcko_banovici_railway
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}														
 			completion_reward = {
 				YUG_recover_from_ww2 = yes
@@ -1976,7 +2249,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 2
 			y = 5
-		}																														
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_excavate_sevojno_copper_mines
 			icon = GFX_Expand_the_Sangong_Mines
@@ -1988,7 +2267,10 @@ focus_tree = {
 				focus = YUG_prva_petoletka_trstentik
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}				
 			completion_reward = {
 				1501 = {
@@ -2013,7 +2295,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 7
 			y = 4
-		}
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_establish_domestic_arms_industry_at_any_cost
 			icon = GFX_Construct_Munitions_Plants
@@ -2022,7 +2310,10 @@ focus_tree = {
 				focus = YUG_industrialisation_and_reconstruction_of_yugoslavia
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}							
 			completion_reward = {
 				1499 = {
@@ -2049,7 +2340,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 14
 			y = 2
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_found_yugoimport
 			icon = GFX_goal_generic_construct_civ_factory
@@ -2058,7 +2355,10 @@ focus_tree = {
 				focus = YUG_establish_domestic_arms_industry_at_any_cost
 			}		
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}						
 			completion_reward = {
 				107 = {
@@ -2083,7 +2383,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 12
 			y = 3
-		}	
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 		focus = {
 			id = YUG_establish_milanblagojevic_namenska
 			icon = GFX_generic_SRT_factory
@@ -2092,7 +2398,10 @@ focus_tree = {
 				focus = YUG_establish_domestic_arms_industry_at_any_cost
 			}	
 			available = {
-				has_country_flag = YUG_first_fiveyearplan
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_PLAN_LIVE
+					has_country_flag = YUG_first_fiveyearplan
+				}
 			}							
 			completion_reward = {
 				1501 = {
@@ -2119,7 +2428,13 @@ focus_tree = {
 			relative_position_id = YUG_continue_first_fiveyearplan
 			x = 16
 			y = 3
-		}									
+			bypass = {
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
+			}
+	}
 
 
 
@@ -2164,14 +2479,13 @@ focus_tree = {
 				focus = YUG_6th_congres_of_kpj			
 			}
 			completion_reward = {
-				hidden_effect = {
-					remove_ideas = policy_women_temp_0
-					remove_ideas = policy_women_temp_2
-					remove_ideas = policy_women_temp_1
-					remove_ideas = policy_women_temp_4
-					remove_ideas = policy_women_temp_4a
+				if = {
+					limit = {
+						check_variable = { current_womens_policy < 4 }
+					}
+					set_temp_variable = { policy_target_temp = 4 }
+					swap_womens_ideas = yes
 				}
-				add_ideas = policy_women_temp_3	
 			}			
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = -3
@@ -2297,10 +2611,13 @@ focus_tree = {
 			icon = GFX_YUG_Enshrine_the_Cult_of_Personality
 			cost = 7
 			allow_branch = {
-				NOT = {
-					OR = {
-						has_country_flag = YUG_djilas_accepted
-						has_country_flag = YUG_tito_assasination
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_CONSTITUTION_TITO_ROUTE
+					NOT = {
+						OR = {
+							has_country_flag = YUG_djilas_accepted
+							has_country_flag = YUG_tito_assasination
+						}
 					}
 				}
 			}	
@@ -2325,10 +2642,13 @@ focus_tree = {
 			icon = GFX_Relax_Political_Repression
 			cost = 7
 			allow_branch = {
-				NOT = {
-					OR = {
-						has_country_flag = YUG_djilas_accepted
-						has_country_flag = YUG_tito_assasination
+				custom_trigger_tooltip = {
+					tooltip = YUG_REWORK_CONSTITUTION_TITO_ROUTE
+					NOT = {
+						OR = {
+							has_country_flag = YUG_djilas_accepted
+							has_country_flag = YUG_tito_assasination
+						}
 					}
 				}
 			}	
@@ -2456,15 +2776,14 @@ focus_tree = {
 				focus = YUG_expand_titovi_pioniri
 			}
 			completion_reward = {
-				remove_ideas = YUG_goli_otok			
-				hidden_effect = {
-					remove_ideas = policy_media_temp_0
-					remove_ideas = policy_media_temp_1
-					remove_ideas = policy_media_temp_2
-					remove_ideas = policy_media_temp_3
-					remove_ideas = policy_media_temp_3a
+				remove_ideas = YUG_goli_otok
+				if = {
+					limit = {
+						check_variable = { current_media_policy < 4 }
+					}
+					set_temp_variable = { policy_target_temp = 4 }
+					swap_media_ideas = yes
 				}
-				add_ideas = policy_media_temp_2		
 			}			
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = -2
@@ -2573,7 +2892,15 @@ focus_tree = {
 				focus = YUG_found_universities_of_novisad_and_skopje				
 			}
 			completion_reward = {
-				remove_ideas = socialist_realism			
+				if = {
+					limit = { has_idea = socialist_realism }
+					remove_ideas = socialist_realism
+				}
+				if = {
+					limit = { check_variable = { current_media_policy < 4 } }
+					set_temp_variable = { policy_target_temp = 4 }
+					swap_media_ideas = yes
+				}
 			}			
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = 0
@@ -2632,12 +2959,31 @@ focus_tree = {
 				focus = YUG_play_both_sides	
 			}			
 			completion_reward = {
-		    	set_temp_variable = { money_change_temp = 5 } cwic_change_money = yes			
+				if = {
+					limit = {
+						country_exists = SOV
+						NOT = { has_war_with = SOV }
+					}
+					SOV = {
+						country_event = YUG_1950s.22
+					}
+				}
+				custom_effect_tooltip = YUG_REWORK_LOAN_OFFER
 			}			
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = 9
 			y = 6
-		}	
+			available = {
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = SOV }
+					has_war_with = SOV
+				}
+			}
+	}
 		focus = {
 			id = YUG_expand_trade_deals_with_we
 			icon = GFX_ESCS_trade_Deals
@@ -2696,9 +3042,16 @@ focus_tree = {
 				focus = YUG_expand_trade_deals_with_we	
 			}			
 			completion_reward = {
-				add_ideas = neutrality_idea
-				YUG_drift_to_neutrality = yes  # Fixed: YES -> yes (lowercase)
+				YUG_drift_to_neutrality = yes
 				add_stability = 0.025
+				if = {
+					limit = {
+						NOT = { check_variable = { Sphere_Leader = 0 } }
+						NOT = { check_variable = { Sphere_Leader = YUG.id } }
+					}
+					remove_from_sphere = yes
+					custom_effect_tooltip = YUG_REWORK_LEAVE_SPHERE
+				}
 			}			
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = 11
@@ -2712,23 +3065,29 @@ focus_tree = {
 				focus = YUG_embrace_positive_neutrality
 			}			
 			completion_reward = {
-				YUG = {
-					add_opinion_modifier = {
-						target = EGY
-						modifier = large_increase
+				if = {
+					limit = {
+						country_exists = EGY
+						NOT = { has_war_with = EGY }
 					}
+					add_opinion_modifier = { target = EGY modifier = small_increase }
+					EGY = { add_opinion_modifier = { target = YUG modifier = small_increase } }
 				}
-				EGY = {
-					add_opinion_modifier = {
-						target = YUG
-						modifier = large_increase
-					}
-				}			
 			}			
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = 8
 			y = 8
-		}																							
+			available = {
+				country_exists = EGY
+				NOT = { has_war_with = EGY }
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = EGY }
+					has_war_with = EGY
+				}
+			}
+	}
 		focus = {
 			id = YUG_expand_trade_with_developing_world
 			icon = GFX_African_Socialism
@@ -2791,23 +3150,29 @@ focus_tree = {
 				focus = YUG_embrace_positive_neutrality
 			}			
 			completion_reward = {
-				RAJ = {
-					add_opinion_modifier = {
-						target = YUG
-						modifier = large_increase
+				if = {
+					limit = {
+						country_exists = RAJ
+						NOT = { has_war_with = RAJ }
 					}
-				}
-				YUG = {
-					add_opinion_modifier = {
-						target = RAJ
-						modifier = large_increase
-					}
+					add_opinion_modifier = { target = RAJ modifier = small_increase }
+					RAJ = { add_opinion_modifier = { target = YUG modifier = small_increase } }
 				}
 			}			
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = 14
 			y = 8
-		}	 
+			available = {
+				country_exists = RAJ
+				NOT = { has_war_with = RAJ }
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = RAJ }
+					has_war_with = RAJ
+				}
+			}
+	}
 		focus = {
 			id = YUG_brijuni_islands_declaration
 			icon = GFX_Non_aligned_Movement
@@ -2822,12 +3187,43 @@ focus_tree = {
 				focus = YUG_state_visits_to_india
 			}									
 			completion_reward = {
-				custom_effect_tooltip = YUG_WIP
+				if = {
+					limit = {
+						country_exists = EGY
+						NOT = { has_war_with = EGY }
+						country_exists = RAJ
+						NOT = { has_war_with = RAJ }
+						NOT = { has_country_flag = YUG_SIGNED_BRIJUNI }
+						has_completed_focus = YUG_strengthen_ties_with_nasser
+						has_completed_focus = YUG_expand_trade_with_developing_world
+						has_completed_focus = YUG_state_visits_to_india
+					}
+					set_country_flag = YUG_SIGNED_BRIJUNI
+					add_opinion_modifier = { target = EGY modifier = small_increase }
+					EGY = { add_opinion_modifier = { target = YUG modifier = small_increase } }
+					add_opinion_modifier = { target = RAJ modifier = small_increase }
+					RAJ = { add_opinion_modifier = { target = YUG modifier = small_increase } }
+					custom_effect_tooltip = YUG_REWORK_BRIJUNI_SIGNED
+				}
 			}			
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = 11
 			y = 9
-		}							
+			available = {
+				country_exists = EGY
+				NOT = { has_war_with = EGY }
+				country_exists = RAJ
+				NOT = { has_war_with = RAJ }
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = EGY }
+					has_war_with = EGY
+					NOT = { country_exists = RAJ }
+					has_war_with = RAJ
+				}
+			}
+	}
 
 
 
@@ -2840,13 +3236,20 @@ focus_tree = {
 		icon = GFX_SOV_Analyse_the_results_of_the_Seventh_five_years_plan
 		cost = 7
 		allow_branch = {
-			NOT = {
-				has_country_flag = YUG_tito_assasination
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_TITO_RETAINS_POWER
+				NOT = {
+					has_country_flag = YUG_tito_assasination
+				}
 			}
 		}		
 		available = {
-			NOT = {
-				has_country_flag = YUG_first_fiveyearplan
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_PLAN_RESOLVED
+				OR = {
+					has_country_flag = YUG_FIRST_PLAN_RESOLVED
+					NOT = { has_country_flag = YUG_first_fiveyearplan }
+				}
 			}
 		}
 		completion_reward = {
@@ -2880,12 +3283,14 @@ focus_tree = {
 				focus = YUG_lessons_from_first_fiveyearplan
 			}
 			completion_reward = {
-				add_timed_idea = {
-					idea = urban_planning
-					days = 730
+				if = {
+					limit = {
+						check_variable = { development_level_value < 4 }
+					}
+					set_temp_variable = { policy_level_target_temp = development_level_value }
+					add_to_temp_variable = { policy_level_target_temp = 1 }
+					cwic_set_development_policy = yes
 				}
-				set_variable = { THIS.idea_len_@token:urban_planning = 730 }
-				set_variable = { THIS.idea_date_@token:urban_planning = global.num_days }					
 			}
 			relative_position_id = YUG_lessons_from_first_fiveyearplan			
 			x = 3
@@ -2997,9 +3402,64 @@ focus_tree = {
 				focus = YUG_build_an_industrial_basis_for_second_fiveyearplan
 			}
 			completion_reward = {
-				every_owned_state = {
-					add_extra_state_shared_building_slots = 2
-				}			
+				107 = {
+					if = {
+						limit = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+						}
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				109 = {
+					if = {
+						limit = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+						}
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				1495 = {
+					if = {
+						limit = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+						}
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = {
+						NOR = {
+							107 = {
+								is_owned_by = ROOT
+								is_controlled_by = ROOT
+							}
+							109 = {
+								is_owned_by = ROOT
+								is_controlled_by = ROOT
+							}
+							1495 = {
+								is_owned_by = ROOT
+								is_controlled_by = ROOT
+							}
+						}
+					}
+					capital_scope = {
+						if = {
+							limit = {
+								is_owned_by = ROOT
+								is_controlled_by = ROOT
+							}
+							set_temp_variable = { development_progress_change = 15 }
+							cwic_add_development_progress = yes
+						}
+					}
+				}
 			}
 			relative_position_id = YUG_lessons_from_first_fiveyearplan			
 			x = 3
@@ -3578,8 +4038,11 @@ focus_tree = {
 		icon = GFX_jna
 		cost = 7
 		allow_branch = {
-			NOT = {
-				has_country_flag = YUG_tito_assasination
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_TITO_RETAINS_POWER
+				NOT = {
+					has_country_flag = YUG_tito_assasination
+				}
 			}
 		}		
 		completion_reward = {
@@ -4039,9 +4502,12 @@ focus_tree = {
 	focus = {
 		id = YUG_ubijen_je_drug_tito
 		icon = GFX_YUG_Prepare_For_Post_Tito_Yugoslavia
-		cost = 7
+		cost = 3
 		allow_branch = {
-			has_country_flag = YUG_tito_assasination
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_AFTER_ASSASSINATION
+				has_country_flag = YUG_tito_assasination
+			}
 		}
 		completion_reward = {
 			country_event = {
@@ -4079,7 +4545,9 @@ focus_tree = {
 				focus = YUG_ubijen_je_drug_tito
 			}
 			completion_reward = {
-				add_ideas = leftwing_deathsquads		
+				add_timed_idea = { idea = leftwing_deathsquads days = 180 }
+				set_variable = { THIS.idea_len_@token:leftwing_deathsquads = 180 }
+				set_variable = { THIS.idea_date_@token:leftwing_deathsquads = global.num_days }
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 2
@@ -4115,6 +4583,8 @@ focus_tree = {
 				focus = YUG_emergency_6th_congress_of_kpj
 			}
 			completion_reward = {
+				set_temp_variable = { yug_tempvar = 5 }
+				YUG_change_intdef_var = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = -3
@@ -4128,6 +4598,7 @@ focus_tree = {
 				focus = YUG_emergency_6th_congress_of_kpj
 			}
 			completion_reward = {
+				add_stability = 0.02
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 0
@@ -4298,6 +4769,8 @@ focus_tree = {
 				focus = YUG_gosnjak_refuses_to_lose_ground
 			}			
 			completion_reward = {
+				set_temp_variable = { yug_tempvar = 5 }
+				YUG_change_mildef_var = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = -2
@@ -4311,6 +4784,8 @@ focus_tree = {
 				focus = YUG_gosnjak_refuses_to_lose_ground
 			}			
 			completion_reward = {
+				set_temp_variable = { corruption_change_temp = -0.01 }
+				cwic_change_corruption = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 2
@@ -4324,31 +4799,31 @@ focus_tree = {
 				focus = YUG_the_sacred_campaign
 			}			
 			completion_reward = {
-				country_event = CRO_insurgency_options.10
+				news_event = CRO_insurgency_options.10
 				clear_variable = crusader_insurgency
 				clr_country_flag = crusader_insurgency
 				set_country_flag = crusaders_crushed
-					163 = {
-						clr_state_flag = crusader_target
-						clr_state_flag = insurg_lvl1
-						remove_province_modifier = {
-							static_modifiers = { insurgency_tier1 }
-							province = {
-								all_provinces = yes
-							}
+				163 = {
+					clr_state_flag = crusader_target
+					clr_state_flag = insurg_lvl1
+					remove_province_modifier = {
+						static_modifiers = { insurgency_tier1 }
+						province = {
+							all_provinces = yes
 						}
-						add_state_modifier = { modifier = { local_factory_sabotage = -0.05 } }
-						add_core_of = YUG
-					}				
-				set_temp_variable = { yug_temp_opinion = 10 }				
-			    subtract_from_variable = { yug_croatian_opinion = 10}
-			        clamp_variable = { 
-			           var = yug_croatian_opinion 
-			           min = 0
-			           max = 100
-			        }			    
+					}
+					add_state_modifier = { modifier = { local_factory_sabotage = -0.05 } }
+					add_core_of = YUG
+				}
+				set_temp_variable = { yug_temp_opinion = 10 }
+				subtract_from_variable = { yug_croatian_opinion = 10}
+				clamp_variable = {
+					var = yug_croatian_opinion
+					min = 0
+					max = 100
+				}
 				set_temp_variable = { yug_tempvar = 5 }
-				YUG_change_intdef_var = yes			    			    			
+				YUG_change_intdef_var = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = -4
@@ -4398,6 +4873,7 @@ focus_tree = {
 				focus = YUG_sack_the_politburo
 			}			
 			completion_reward = {
+				army_experience = 10
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 4
@@ -4432,6 +4908,8 @@ focus_tree = {
 				focus = YUG_appoint_loyalists_in_the_army
 			}					
 			completion_reward = {
+				set_temp_variable = { yug_tempvar = 5 }
+				YUG_change_intdef_var = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 2
@@ -4528,6 +5006,8 @@ focus_tree = {
 				focus = YUG_rename_cities_in_titos_honour
 			}									
 			completion_reward = {
+				add_stability = 0.02
+				custom_effect_tooltip = YUG_REWORK_PRESIDENT_ADDRESS
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 0
@@ -4570,6 +5050,8 @@ focus_tree = {
 				focus = YUG_dilas_appointed_president
 			}		
 			completion_reward = {
+				set_temp_variable = { corruption_change_temp = -0.01 }
+				cwic_change_corruption = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 11
@@ -4583,6 +5065,7 @@ focus_tree = {
 				focus = YUG_dilas_appointed_president
 			}		
 			completion_reward = {
+				step_towards_public = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 15
@@ -4596,6 +5079,13 @@ focus_tree = {
 				focus = YUG_the_end_of_overbureaucratic_stalinism
 			}		
 			completion_reward = {
+				if = {
+					limit = {
+						check_variable = { current_media_policy < 3 }
+					}
+					set_temp_variable = { policy_target_temp = 3 }
+					swap_media_ideas = yes
+				}
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 11
@@ -4609,6 +5099,8 @@ focus_tree = {
 				focus = YUG_redirect_party_efforts_to_socialist_goals
 			}		
 			completion_reward = {
+				set_temp_variable = { Credit_Progress_Adjuster = 5 }
+				increase_credit_rating_progress = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 15
@@ -4617,7 +5109,7 @@ focus_tree = {
 		focus = {
 			id = YUG_include_intellectuals_and_experts_in_the_politburo
 			icon = GFX_Reshuffle_the_politburo
-			cost = 7
+			cost = 4
 			prerequisite = {
 				focus = YUG_introduce_term_limits_for_officials
 			}	
@@ -4625,6 +5117,7 @@ focus_tree = {
 				focus = YUG_push_for_intraparty_democracy
 			}			
 			completion_reward = {
+				add_political_power = 15
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 13
@@ -4638,6 +5131,13 @@ focus_tree = {
 				focus = YUG_include_intellectuals_and_experts_in_the_politburo
 			}				
 			completion_reward = {
+				if = {
+					limit = {
+						check_variable = { current_media_policy < 4 }
+					}
+					set_temp_variable = { policy_target_temp = 4 }
+					swap_media_ideas = yes
+				}
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 13
@@ -4651,6 +5151,8 @@ focus_tree = {
 				focus = YUG_the_reforms_towards_democratic_socialism
 			}				
 			completion_reward = {
+				set_temp_variable = { yug_tempvar = 5 }
+				YUG_change_intdef_var = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 7
@@ -4664,6 +5166,12 @@ focus_tree = {
 				focus = YUG_prepare_reconciliation_talks_with_seperatists
 			}				
 			completion_reward = {
+				hidden_effect = {
+					add_to_variable = { yug_slovene_opinion = 5 }
+					clamp_variable = { var = yug_slovene_opinion min = 0 max = 100 }
+					YUG_calculate_ethnic_opinion_factor = yes
+				}
+				custom_effect_tooltip = YUG_REWORK_OPINION_SLOVENE_UP
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 5
@@ -4677,6 +5185,12 @@ focus_tree = {
 				focus = YUG_prepare_reconciliation_talks_with_seperatists
 			}				
 			completion_reward = {
+				hidden_effect = {
+					add_to_variable = { yug_macedonian_opinion = 5 }
+					clamp_variable = { var = yug_macedonian_opinion min = 0 max = 100 }
+					YUG_calculate_ethnic_opinion_factor = yes
+				}
+				custom_effect_tooltip = YUG_REWORK_OPINION_MACEDONIAN_UP
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 7
@@ -4690,6 +5204,12 @@ focus_tree = {
 				focus = YUG_prepare_reconciliation_talks_with_seperatists
 			}				
 			completion_reward = {
+				hidden_effect = {
+					add_to_variable = { yug_serbian_opinion = 5 }
+					clamp_variable = { var = yug_serbian_opinion min = 0 max = 100 }
+					YUG_calculate_ethnic_opinion_factor = yes
+				}
+				custom_effect_tooltip = YUG_REWORK_OPINION_SERBIAN_UP
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 9
@@ -4709,6 +5229,12 @@ focus_tree = {
 				focus = YUG_brand_macek_a_ndh_traitor
 			}					
 			completion_reward = {
+				hidden_effect = {
+					add_to_variable = { yug_croatian_opinion = 5 }
+					clamp_variable = { var = yug_croatian_opinion min = 0 max = 100 }
+					YUG_calculate_ethnic_opinion_factor = yes
+				}
+				custom_effect_tooltip = YUG_REWORK_OPINION_CROATIAN_UP
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 6
@@ -4728,6 +5254,13 @@ focus_tree = {
 				focus = YUG_offer_macek_a_return_to_politics
 			}			
 			completion_reward = {
+				hidden_effect = {
+					add_to_variable = { yug_croatian_opinion = -5 }
+					clamp_variable = { var = yug_croatian_opinion min = 0 max = 100 }
+					YUG_calculate_ethnic_opinion_factor = yes
+				}
+				custom_effect_tooltip = YUG_REWORK_OPINION_CROATIAN_DOWN
+				add_political_power = 10
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 8
@@ -4741,6 +5274,12 @@ focus_tree = {
 				focus = YUG_the_reforms_towards_democratic_socialism
 			}				
 			completion_reward = {
+				if = {
+					limit = {
+						check_variable = { welfare_level_value < 20 }
+					}
+					increase_welfare_rate = yes
+				}
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 13
@@ -4754,6 +5293,7 @@ focus_tree = {
 				focus = YUG_empower_the_people
 			}				
 			completion_reward = {
+				step_towards_market = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 12
@@ -4770,6 +5310,13 @@ focus_tree = {
 				focus = YUG_empower_the_people
 			}					
 			completion_reward = {
+				if = {
+					limit = {
+						check_variable = { current_workers_policy < 5 }
+					}
+					set_temp_variable = { policy_target_temp = 5 }
+					swap_workers_ideas = yes
+				}
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 15
@@ -4783,6 +5330,19 @@ focus_tree = {
 				focus = YUG_allow_entrepreneurship_within_socialism
 			}				
 			completion_reward = {
+				if = {
+					limit = {
+						has_idea = leftwing_deathsquads
+					}
+					remove_ideas = leftwing_deathsquads
+				}
+				if = {
+					limit = {
+						check_variable = { current_media_policy < 5 }
+					}
+					set_temp_variable = { policy_target_temp = 5 }
+					swap_media_ideas = yes
+				}
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 12
@@ -4796,6 +5356,7 @@ focus_tree = {
 				focus = YUG_guarantee_workers_self_management
 			}				
 			completion_reward = {
+				step_towards_public = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 15
@@ -4809,6 +5370,54 @@ focus_tree = {
 				focus = YUG_the_reforms_towards_democratic_socialism
 			}				
 			completion_reward = {
+				102 = {
+					if = {
+						limit = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+							is_core_of = ROOT
+						}
+						set_temp_variable = { development_progress_change = 8 }
+						cwic_add_development_progress = yes
+					}
+				}
+				109 = {
+					if = {
+						limit = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+							is_core_of = ROOT
+						}
+						set_temp_variable = { development_progress_change = 8 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = {
+						NOR = {
+							102 = {
+								is_owned_by = ROOT
+								is_controlled_by = ROOT
+								is_core_of = ROOT
+							}
+							109 = {
+								is_owned_by = ROOT
+								is_controlled_by = ROOT
+								is_core_of = ROOT
+							}
+						}
+					}
+					capital_scope = {
+						if = {
+							limit = {
+								is_owned_by = ROOT
+								is_controlled_by = ROOT
+							}
+							set_temp_variable = { development_progress_change = 8 }
+							cwic_add_development_progress = yes
+						}
+					}
+				}
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 19
@@ -4825,6 +5434,12 @@ focus_tree = {
 				focus = YUG_empower_the_people
 			}	
 			completion_reward = {
+				if = {
+					limit = {
+						check_variable = { public_services_level_value < 20 }
+					}
+					increase_service_policy = yes
+				}
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 17
@@ -4838,6 +5453,8 @@ focus_tree = {
 				focus = YUG_begin_decentralising_the_state
 			}			
 			completion_reward = {
+				set_temp_variable = { corruption_change_temp = -0.02 }
+				cwic_change_corruption = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 20
@@ -4851,6 +5468,8 @@ focus_tree = {
 				focus = YUG_envision_direct_democracy_communal_level
 			}			
 			completion_reward = {
+				set_temp_variable = { Credit_Progress_Adjuster = 5 }
+				increase_credit_rating_progress = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 17
@@ -4864,6 +5483,8 @@ focus_tree = {
 				focus = YUG_tackle_bureaucratic_elite
 			}			
 			completion_reward = {
+				set_temp_variable = { corruption_change_temp = -0.01 }
+				cwic_change_corruption = yes
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 20
@@ -4883,6 +5504,13 @@ focus_tree = {
 				focus = YUG_transform_state_property_to_social_property
 			}										
 			completion_reward = {
+				if = {
+					limit = {
+						check_variable = { current_media_policy < 5 }
+					}
+					set_temp_variable = { policy_target_temp = 5 }
+					swap_media_ideas = yes
+				}
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 16
@@ -4900,6 +5528,8 @@ focus_tree = {
 				focus = YUG_offer_macek_a_return_to_politics
 			}
 			completion_reward = {
+				set_country_flag = YUG_DJILAS_ELECTION_READY
+				set_politics = { elections_allowed = yes election_frequency = 48 }
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 10
@@ -4916,6 +5546,8 @@ focus_tree = {
 				focus = YUG_ensure_a_transparent_decision_making_process
 			}					
 			completion_reward = {
+				set_party_name = { ideology = socialist long_name = "Demokratski Savez Socijaliste Jugoslavije" name = DSSJ }
+				add_popularity = { ideology = socialist popularity = 0.10 }
 			}
 			relative_position_id = YUG_ubijen_je_drug_tito
 			x = 13
@@ -4985,7 +5617,10 @@ focus_tree = {
 		icon = GFX_generic_focus_politics_parliament_handshake
 		cost = 7
 		allow_branch = {
-			has_country_flag = YUG_djilas_accepted
+			custom_trigger_tooltip = {
+				tooltip = YUG_REWORK_DJILAS_CRITIQUE
+				has_country_flag = YUG_djilas_accepted
+			}
 		}		
 		prerequisite = {
 			focus = YUG_finalize_1953_constitution
@@ -5192,14 +5827,13 @@ focus_tree = {
 				always = no
 			}					
 			completion_reward = {
-				hidden_effect = {
-					remove_ideas = policy_media_temp_0
-					remove_ideas = policy_media_temp_1
-					remove_ideas = policy_media_temp_2
-					remove_ideas = policy_media_temp_3
-					remove_ideas = policy_media_temp_3a
+				if = {
+					limit = {
+						check_variable = { current_media_policy < 3 }
+					}
+					set_temp_variable = { policy_target_temp = 3 }
+					swap_media_ideas = yes
 				}
-				add_ideas = policy_media_temp_2
 			}
 			relative_position_id = YUG_6th_congres_of_kpj
 			x = -1
