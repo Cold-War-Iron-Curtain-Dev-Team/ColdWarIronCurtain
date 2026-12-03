@@ -1,18 +1,21 @@
 """Generate the tech tree item frame textures in the mod's grey 'computer' style.
 
-Grey bevelled bezel (lit top-left, shadowed bottom-right, rounded corners) around a
+Flat uniform grey bezel around a
 black CRT screen with scanlines; state-coloured corner brackets in the nameplate, and
 researched techs get a green-glowing nameplate so finished techs read at a glance.
 
-Wide tiles (182x84): tech photo sits at (1,1) and covers 180x65; nameplate is rows 66-81.
-Square tiles (72x72, the tech_doctrine_* textures every *_small / doctrine / industry folder
-sprite points at): icon sits at (4,4) and covers 64x64, leaving an even 4px ring.
+3px uniform bezel on every side.
+Wide tiles (186x88): tech photo sits at (3,3) and covers 180x64(65); nameplate is rows 68-84,
+clear of the photo, with Name at y=68.
+Square tiles (76x76, the tech_doctrine_* textures every *_small / doctrine / industry folder
+sprite points at): icon sits at (6,6) and covers 64x64; brackets sit in the 3px ring around it.
+countrytechtreeview.gui item sizes/positions must match these numbers.
 Usage:  python -I tech_frames.py      (run from the mod root; writes uncompressed .dds)
 """
 import numpy as np
 from PIL import Image
 
-W, H = 182, 84
+W, H = 186, 88
 OUT = 'gfx/interface/techtree/technology_{}_item_bg.dds'
 SQ_OUT = {'available': 'gfx/interface/techtree/tech_doctrine_available_item_bg.dds',
           'researched': 'gfx/interface/techtree/tech_landdoctrine_researched_item_bg.dds',
@@ -20,24 +23,22 @@ SQ_OUT = {'available': 'gfx/interface/techtree/tech_doctrine_available_item_bg.d
 ACC = {'available': (99, 199, 206), 'researched': (150, 245, 200), 'unavailable': (215, 105, 105)}
 
 def bezel(a):
+    """Flat, uniform grey bezel: same tone on every side (directional 'lighting' reads
+    as lopsided at this size)."""
     h, w = a.shape[:2]
-    a[0, :] = a[:, 0] = (196, 198, 196)
-    a[1, 1:-1] = a[1:-1, 1] = (92, 95, 92)
-    a[-1, :] = a[:, -1] = (40, 42, 40)
-    a[-2, 1:-1] = a[1:-1, -2] = (62, 65, 62)
-    for y, x in ((0, 0), (0, w - 1), (h - 1, 0), (h - 1, w - 1)): a[y, x] = (20, 20, 20)
-    a[0, 1] = a[1, 0] = (120, 122, 120); a[0, -2] = a[1, -1] = (90, 92, 90)
-    a[-1, 1] = a[-2, 0] = (60, 62, 60); a[-1, -2] = a[-2, -1] = (30, 32, 30)
+    for i, col in enumerate(((128, 130, 128), (100, 103, 100), (66, 69, 66))):   # outer -> inner
+        a[i, i:w - i] = a[h - 1 - i, i:w - i] = a[i:h - i, i] = a[i:h - i, w - 1 - i] = col
+    for y, x in ((0, 0), (0, w - 1), (h - 1, 0), (h - 1, w - 1)): a[y, x] = (60, 62, 60)   # softened corners
 
-def square(state, S=72, arm=12):
+def square(state, S=76, arm=13):
     a = np.zeros((S, S, 3), float)
     a[:] = (14, 15, 14); a[::2] = (8, 10, 8)
     bezel(a)
     c = np.array(ACC[state], float)
     if state == 'researched':                                       # glowing ring, like the wide nameplate
-        a[2:-2, 2:-2] = c * 0.22; a[3:-2:2, 2:-2] = c * 0.16
-    # identical L-brackets in all four corners of the 2px screen ring (rows/cols 2-3)
-    for ys, xs in ((slice(2, 4), slice(2, 2 + arm)), (slice(2, 2 + arm), slice(2, 4))):
+        a[3:-3, 3:-3] = c * 0.22; a[4:-3:2, 3:-3] = c * 0.16
+    # identical L-brackets in all four corners of the screen ring (rows/cols 3-4; icon from 6)
+    for ys, xs in ((slice(3, 5), slice(3, 3 + arm)), (slice(3, 3 + arm), slice(3, 5))):
         for fy in (False, True):
             for fx in (False, True):
                 yy = slice(S - ys.stop, S - ys.start) if fy else ys
@@ -51,9 +52,9 @@ def frame(state):
     bezel(a)
     c = np.array(ACC[state], float)
     if state == 'researched':                                       # phosphor-lit nameplate
-        a[67:82, 2:-2] = c * 0.22; a[68:82:2, 2:-2] = c * 0.16
-    # corner brackets in the nameplate
-    top, bot, inset, n = 67, 80, 4, 4
+        a[68:85, 3:-3] = c * 0.22; a[69:85:2, 3:-3] = c * 0.16
+    # corner brackets in the nameplate (photo ends by row 67)
+    top, bot, inset, n = 69, 83, 5, 5
     for x0, dx in ((inset, 1), (W - 1 - inset, -1)):
         xs = [x0 + dx * i for i in range(n)]
         a[top, xs] = c; a[top:top + n, x0] = c
