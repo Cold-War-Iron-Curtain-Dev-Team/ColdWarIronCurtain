@@ -22,7 +22,8 @@ line art, about 1 px lines, with a soft glow, in the group's colour.
 
 Optional group header tiles (first tile of each group, not clickable), 73 x 49, one frame:
   cwic_tab_group_army, _navy, _air, _civilian, _special
-They have a faded group colour; an emblem for the group can be drawn on them in the same style.
+They are labels, not buttons: no slot, just the emblem on the panel with a group-colour bar
+on the left and a divider on the right. Keep that look so they are not mistaken for tabs.
 
 Do not re-run make_tab_group_art.py after hand-made icons are in: it overwrites these files
 (or remove those tabs from TABS in the script first).

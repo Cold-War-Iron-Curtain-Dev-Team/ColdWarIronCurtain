@@ -2,7 +2,7 @@
 
 Builds the parts that are not icons, so an artist only has to add glyphs:
   cwic_tab_panel_<group>.dds  group panel sized to its tiles, top bar colour (an icon: not clickable)
-  cwic_tab_group_<group>.dds  group header tile: top bar slot with a faded group tint
+  cwic_tab_group_<group>.dds  group header tile: emblem on the bare panel, not a slot (not clickable)
   cwic_tab_<name>.dds         blank tab per folder, 2 frames of TAB_W x TAB_H:
                               frame 1 = selected (teal hover fill, like the top bar buttons)
                               frame 2 = idle (plain recessed slot)
@@ -28,14 +28,7 @@ SS = 4
 # top bar colour (gfx/interface/topbar/background.dds)
 BAR = (24, 28, 24)
 
-# muted group tints for the header tiles, like the faded tiles in vanilla's research bar
-GROUPS = {  # group -> (tint, number of tabs after the header)
-    "army": ((96, 128, 72), 5),
-    "navy": ((70, 100, 140), 2),
-    "air": ((140, 82, 76), 3),
-    "civilian": ((138, 112, 74), 2),
-    "special": ((106, 84, 138), 2),
-}
+GROUPS = {"army": 5, "navy": 2, "air": 3, "civilian": 2, "special": 2}  # group -> tabs after the header
 STEP, PAD = 76, 5  # keep in step with the folder_tabs layout in countrytechtreeview.gui
 
 TABS = ["infantry", "support", "artillery", "armour", "armour_modules", "naval", "naval_modules",
@@ -86,7 +79,7 @@ def hover_fill(w, h):
 SCANLINE_DIM = 0.2  # odd rows of the selected fill keep this much of their alpha
 
 
-def slot(selected, tint=None, colour=None):
+def slot(selected, colour=None):
     im = topbar_slot()
     l, t, r, b = WELL_INSET
     box = (l, t, TAB_W - r, TAB_H - b)
@@ -99,10 +92,6 @@ def slot(selected, tint=None, colour=None):
         a[1::2] *= SCANLINE_DIM
         rgb = np.broadcast_to(np.array(colour or (66, 138, 115), float), (h, w, 3))
         fill = Image.fromarray(np.dstack([rgb, a]).astype("uint8"), "RGBA")
-    elif tint:  # header: the slot washed with a faded group colour, like the top bar hover but muted
-        fill = Image.new("RGBA", (w, h))
-        for y in range(h):
-            fill.paste(tint + (int(115 - 60 * y / h),), (0, y, w, y + 1))
     else:
         return im
     well = im.crop(box)
@@ -215,6 +204,18 @@ def tab(icon=None, colour=None):
     return out
 
 
+def header(colour, icon):
+    """Group label, not a button: no slot or bevel, so it can't be taken for a tab.
+    The emblem sits on the bare panel between a group-colour bar and a divider."""
+    im = Image.new("RGBA", (TAB_W, TAB_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for x, a in ((0, 255), (1, 255), (2, 110)):  # accent bar, soft inner edge like the icon glow
+        d.line((x, 4, x, TAB_H - 5), fill=colour + (a,))
+    d.line((TAB_W - 1, 8, TAB_W - 1, TAB_H - 9), fill=(70, 78, 70, 255))  # divider before the tabs
+    im.alpha_composite(icon, ((TAB_W + 3 - icon.size[0]) // 2, (TAB_H - icon.size[1]) // 2))
+    return im
+
+
 def panel(tiles):
     w, h = tiles * STEP - (STEP - TAB_W) + 2 * PAD, TAB_H + 2 * PAD
     im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
@@ -235,12 +236,9 @@ def template(img):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for g, (tint, n) in GROUPS.items():
+    for g, n in GROUPS.items():
         panel(n + 1).save(OUT / f"cwic_tab_panel_{g}.dds")
-        head = slot(False, tint)
-        icon = existing_icon(GROUP_COLOUR[g], *HEADER_ICONS[g])
-        head.alpha_composite(icon, ((TAB_W - icon.size[0]) // 2, (TAB_H - icon.size[1]) // 2))
-        head.save(OUT / f"cwic_tab_group_{g}.dds")
+        header(GROUP_COLOUR[g], existing_icon(GROUP_COLOUR[g], *HEADER_ICONS[g])).save(OUT / f"cwic_tab_group_{g}.dds")
     img = tab()
     for name in TABS:
         (tab(existing_icon(GROUP_COLOUR[TAB_GROUP[name]], *ICONS[name]), GROUP_COLOUR[TAB_GROUP[name]]) if name in ICONS else img).save(OUT / f"cwic_tab_{name}.dds")
