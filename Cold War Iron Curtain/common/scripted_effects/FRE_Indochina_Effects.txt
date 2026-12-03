@@ -680,13 +680,21 @@ fre_cefeo_initialize = {
 		set_variable = { FRE_Credit_Accrual_Counter = 0 }
 	}
 	if = {
-		limit = { NOT = { has_idea = FRE_Indochina_War_Credits } }
+		limit = {
+			NOT = { has_idea = FRE_Indochina_War_Credits }
+			NOT = { has_country_flag = FRE_CEFEO_Dissolved }	# CEFEO tree: a republic that outlived the corps stays dissolved after a save-load
+		}
 		add_ideas = FRE_Indochina_War_Credits
 	}
 	if = {
-		limit = { NOT = { has_idea = FRE_Under_Metropole_Command } }	# the corps stopped being a French puppet; this carries what that used to imply
+		limit = {
+			NOT = { has_idea = FRE_Under_Metropole_Command }	# the corps stopped being a French puppet; this carries what that used to imply
+			NOT = { has_country_flag = FRE_CEFEO_Command_Reformed }	# CEFEO tree: Propose a New Quoc-gia Solution replaced it with a dynamic modifier
+			NOT = { has_country_flag = FRE_CEFEO_Dissolved }
+		}
 		add_ideas = FRE_Under_Metropole_Command
 	}
+	fre_cefeo_init = yes	# CEFEO tree: the army spirit for saves made before the tree existed (FRE_CEFEO_tree_effects.txt)
 }
 
 # --- War Credits ------------------------------------------------------------
@@ -1961,7 +1969,13 @@ fre_dissolve_cefeo_to_vin = {
 }
 
 fre_dissolve_cefeo_auto = {
+	# CEFEO tree: a proclaimed or independent Extreme-Orient Republic that still
+	# holds Hanoi and did not lose the war stays on the map (FRE_CEFEO_tree_*.txt).
 	if = {
+		limit = { fre_cefeo_republic_can_survive = yes }
+		fre_cefeo_republic_survives = yes
+	}
+	else_if = {
 		limit = { country_exists = FRE }
 		if = {
 			limit = {
