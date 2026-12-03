@@ -2797,7 +2797,7 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_ideas = usa_historic_preservation
+					add_timed_idea = { idea = usa_historic_preservation days = 540 }
 					add_political_power = 125
 					add_stability = 0.01
 				}
@@ -2894,10 +2894,14 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_ideas = usa_higher_education
-					set_temp_variable = { money_change_temp = -1.5 }
-					cwic_change_money = yes
-					add_research_slot = 1
+					if = {
+						limit = { check_variable = { education_level_value < 20 } }
+						increase_education_rate = yes
+					}
+					else = { custom_effect_tooltip = USA_truman_budget_cap_tt }
+					set_temp_variable = { college_change = 0.5 }
+					nep_ed_increase_college = yes
+					add_timed_idea = { idea = usa_higher_education days = 540 }
 				}
 				else = {
 					country_event = { id = parliament.1 }
@@ -2943,7 +2947,7 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_ideas = usa_cuban_adjustment
+					add_timed_idea = { idea = usa_cuban_adjustment days = 540 }
 					366 = { add_manpower = 150000 }
 				}
 				else = {
@@ -2989,7 +2993,7 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_ideas = usa_foia
+					add_timed_idea = { idea = usa_foia days = 540 }
 					add_political_power = 100
 					add_stability = 0.01
 				}
@@ -3037,7 +3041,7 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_ideas = usa_national_park_foundation
+					add_timed_idea = { idea = usa_national_park_foundation days = 540 }
 					add_political_power = 100
 					add_stability = 0.01
 				}
@@ -3180,8 +3184,15 @@ CONGRESS_US = {
 					news_event = USA_CIVIL_RIGHTS.22
 					add_political_power = 100
 					add_stability = 0.01
-					add_to_variable = { segregationValue = -0.05 }
-					add_ideas = usa_civil_rights_1964
+					if = {
+						limit = { check_variable = { segregationValue < 0 } }
+						add_to_variable = { segregationValue = 0.05 }
+						clamp_variable = { var = segregationValue max = 0 }
+					}
+					if = {
+						limit = { NOT = { has_idea = usa_civil_rights_1968 } }
+						add_ideas = usa_civil_rights_1964
+					}
 				}
 				else = {
 					country_event = { id = parliament.1 }
@@ -3275,10 +3286,13 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					news_event = USA_CIVIL_RIGHTS.23
-					add_political_power = 100
-					add_stability = 0.01
-					add_to_variable = { segregationValue = -0.05 }
-					add_ideas = usa_voting_rights
+					if = {
+						limit = { check_variable = { segregationValue < 0 } }
+						add_to_variable = { segregationValue = 0.05 }
+						clamp_variable = { var = segregationValue max = 0 }
+					}
+					set_country_flag = USA_voting_rights_enacted
+					add_timed_idea = { idea = usa_voting_rights days = 540 }
 				}
 				else = {
 					country_event = { id = parliament.1 }
@@ -3322,9 +3336,12 @@ CONGRESS_US = {
 				USA_record_congress_vote = yes
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
-					add_political_power = 100
-					add_stability = 0.01
-					add_to_variable = { segregationValue = -0.015 }
+					if = {
+						limit = { check_variable = { segregationValue < 0 } }
+						add_to_variable = { segregationValue = 0.015 }
+						clamp_variable = { var = segregationValue max = 0 }
+					}
+					remove_ideas = usa_civil_rights_1964
 					add_ideas = usa_civil_rights_1968
 				}
 				else = {
@@ -3562,7 +3579,11 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_stability = 0.04
+					if = {
+						limit = { check_variable = { policing_level_value < 20 } }
+						increase_cpi_policy = yes
+					}
+					else = { custom_effect_tooltip = USA_truman_budget_cap_tt }
 				}
 				else = {
 					country_event = { id = parliament.1 }
@@ -4488,7 +4509,32 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					every_owned_state = { add_extra_state_shared_building_slots = 1 }
+					if = {
+						limit = { OR = { 357 = { is_owned_by = USA is_controlled_by = USA is_core_of = USA check_variable = { state_development < 5 } } 361 = { is_owned_by = USA is_controlled_by = USA is_core_of = USA check_variable = { state_development < 5 } } } }
+						357 = {
+							if = {
+								limit = { is_owned_by = USA is_controlled_by = USA is_core_of = USA check_variable = { state_development < 5 } }
+								set_temp_variable = { development_progress_change = 15 }
+								cwic_add_development_progress = yes
+							}
+						}
+						361 = {
+							if = {
+								limit = { is_owned_by = USA is_controlled_by = USA is_core_of = USA check_variable = { state_development < 5 } }
+								set_temp_variable = { development_progress_change = 15 }
+								cwic_add_development_progress = yes
+							}
+						}
+					}
+					else_if = {
+						limit = { any_owned_state = { is_owned_by = USA is_controlled_by = USA is_core_of = USA check_variable = { state_development < 5 } } }
+						random_owned_state = {
+							limit = { is_owned_by = USA is_controlled_by = USA is_core_of = USA check_variable = { state_development < 5 } }
+							set_temp_variable = { development_progress_change = 15 }
+							cwic_add_development_progress = yes
+						}
+					}
+					else = { custom_effect_tooltip = USA_transit_developed_tt }
 				}
 				else = {
 					country_event = { id = parliament.1 }
@@ -4586,10 +4632,14 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_ideas = usa_esea
-					set_temp_variable = { money_change_temp = -2.0 }
-					cwic_change_money = yes
-					add_research_slot = 1
+					if = {
+						limit = { check_variable = { education_level_value < 20 } }
+						increase_education_rate = yes
+					}
+					else = { custom_effect_tooltip = USA_truman_budget_cap_tt }
+					set_temp_variable = { secondary_change = 0.5 }
+					nep_ed_increase_secondary = yes
+					add_timed_idea = { idea = usa_esea days = 540 }
 				}
 				else = {
 					country_event = { id = parliament.1 }
@@ -4635,9 +4685,11 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_timed_idea = { idea = economic_growth days = 900 }
-					set_variable = { THIS.idea_len_@token:economic_growth = 900 }
-					set_variable = { THIS.idea_date_@token:economic_growth = global.num_days }
+					if = {
+						limit = { check_variable = { public_services_level_value < 20 } }
+						increase_service_policy = yes
+					}
+					else = { custom_effect_tooltip = USA_truman_budget_cap_tt }
 				}
 				else = {
 					country_event = { id = parliament.1 }
@@ -4683,13 +4735,17 @@ CONGRESS_US = {
 				if = {
 					limit = { check_variable = { usa_last_bill_result = 1 } }
 					country_event = { id = us_congress.100 }
-					add_political_power = 30
-					add_ideas = social_security_act_of_1965
 					remove_ideas = social_security_act
 					remove_ideas = social_security_act_1950
 					remove_ideas = social_security_act_1953
 					remove_ideas = privatized_social_security
 					remove_ideas = social_security_act_of_1964
+					add_ideas = social_security_act_of_1965
+					if = {
+						limit = { check_variable = { healthcare_level_value < 20 } }
+						increase_healthcare_rate = yes
+					}
+					else = { custom_effect_tooltip = USA_truman_budget_cap_tt }
 				}
 				else = {
 					country_event = { id = parliament.1 }
