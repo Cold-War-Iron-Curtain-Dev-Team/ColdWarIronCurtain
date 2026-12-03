@@ -529,9 +529,12 @@ country_event = {
 			clear_all_pms = yes
 		}
 		else = {
-			country_event = {
-				id = fra_crisis.2 #8 February 1958
-				days = 94
+			if = {
+				limit = { country_exists = TUN }
+				country_event = {
+					id = fra_crisis.2 #8 February 1958
+					days = 94
+				}
 			}
 			set_country_flag = no_more_pm
 		}
@@ -1810,6 +1813,7 @@ country_event = {
 	immediate = {
 	}
 	is_triggered_only = yes
+	trigger = { country_exists = TUN }
 	fire_only_once = yes
 	title = fra_crisis.2.t2	#Should we bomb the town ?
 	desc = fra_crisis.2.bombing_sakiet_sidi_desc	#The ALN raids from Tunisia get more and more intense and relations with Tunisia are getting worse, military ask if we should authorize a raid of the village
@@ -2635,6 +2639,15 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = ALG_Comp.7.a2
+		if = {
+			limit = { NOT = { has_country_flag = FRA_Fifth_Republic_Proclaimed } }
+			set_country_flag = FRA_Fifth_Republic_Proclaimed
+			if = {
+				limit = { has_idea = FRA_National_Assembly_Fragmentation }
+				swap_ideas = { remove_idea = FRA_National_Assembly_Fragmentation add_idea = FRA_Fifth_Republic_Stabilization }
+			}
+			else = { add_ideas = FRA_Fifth_Republic_Stabilization }
+		}
 	}
 }
 
@@ -3938,5 +3951,77 @@ news_event = {
 	fire_only_once = no
 	option = {
 		name = worldcup.13.a
+	}
+}
+
+country_event = {
+	id = FRA_FP.200
+	title = FRA_FP.200.t
+	desc = FRA_FP.200.d
+	picture = GFX_politics
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		country_exists = FRA
+		NOT = { has_war_with = FRA }
+	}
+	option = {
+		name = FRA_FP.200.a
+		ai_chance = { factor = 80 }
+		trigger = { NOT = { has_war_with = FRA } }
+		if = {
+			limit = { country_exists = FRA }
+			save_global_event_target_as = cwic_loan_lender
+			FRA = {
+				set_temp_variable = { purchase_amount_temp = 5 }
+				set_temp_variable = { lender_temp = 11 }
+				set_temp_variable = { loan_interest_temp = 2 }
+				set_temp_variable = { loan_years_temp = 10 }
+				set_temp_variable = { loan_no_payout_temp = 0 }
+				cwic_take_loan = yes
+				set_country_flag = FRA_US_Financial_Help_Accepted
+			}
+		}
+	}
+	option = {
+		name = FRA_FP.200.b
+		ai_chance = { factor = 20 }
+		if = {
+			limit = { country_exists = FRA }
+			FRA = { set_country_flag = FRA_US_Financial_Help_Declined }
+		}
+	}
+}
+
+country_event = {
+	id = FRA_FP.201
+	title = FRA_FP.201.t
+	desc = FRA_FP.201.d
+	picture = GFX_politics
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		country_exists = FRA
+		NOT = { has_war_with = FRA }
+		capital_scope = { is_owned_by = MAL is_controlled_by = MAL state_development_requirements_met = yes }
+	}
+	option = {
+		name = FRA_FP.201.a
+		ai_chance = { factor = 90 }
+		trigger = {
+			country_exists = FRA
+			NOT = { has_war_with = FRA }
+			capital_scope = { is_owned_by = MAL is_controlled_by = MAL state_development_requirements_met = yes }
+		}
+		capital_scope = {
+			set_temp_variable = { development_progress_change = 20 }
+			cwic_add_development_progress = yes
+		}
+		set_country_flag = FRA_Malaya_Reconstruction_Accepted
+		FRA = { set_country_flag = FRA_Malaya_Reconstruction_Accepted }
+	}
+	option = {
+		name = FRA_FP.201.b
+		ai_chance = { factor = 10 }
 	}
 }
