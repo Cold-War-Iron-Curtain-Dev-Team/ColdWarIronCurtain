@@ -33,36 +33,18 @@ shared_focus = {
 	prerequisite = {
 		focus = FRA_60s_Urbanization
 	}
-	available = {
-		has_completed_focus = FRA_60s_Total_Oil_Investments
-		has_completed_focus = FRA_60s_Increased_Standards_of_Living
-	}
 	x = 8
 	y = 1
 	completion_reward = {
-		USA = {
-			add_opinion_modifier = {
-				target = FRA
-				modifier = large_increase
-			}
+		if = {
+			limit = { country_exists = USA NOT = { has_war_with = USA } }
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			USA = { add_opinion_modifier = { target = FRA modifier = small_increase } }
 		}
-		FRA = {
-			add_opinion_modifier = {
-				target = USA
-				modifier = large_increase
-			}
-		}
-		ENG = {
-			add_opinion_modifier = {
-				target = FRA
-				modifier = large_increase
-			}
-		}
-		FRA = {
-			add_opinion_modifier = {
-				target = ENG
-				modifier = large_increase
-			}
+		if = {
+			limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+			add_opinion_modifier = { target = ENG modifier = small_increase }
+			ENG = { add_opinion_modifier = { target = FRA modifier = small_increase } }
 		}
 	}
 }
@@ -189,104 +171,11 @@ shared_focus = {
 	x = 7
 	y = 4
 	completion_reward = {
-		if = {
-			limit = {
-				NOT = {
-					any_owned_state = {
-						dockyard > 0
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-				}
-				any_owned_state = {
-					is_coastal = yes
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					is_coastal = yes
-					free_building_slots = {
-						building = dockyard
-						size > 2
-						include_locked = yes
-					}
-				}
-				add_extra_state_shared_building_slots = 3
-				add_building_construction = {
-					type = dockyard
-					level = 3
-					instant_build = yes
-				}
-			}
+		random_owned_controlled_state = {
+			limit = { is_core_of = FRA is_coastal = yes free_building_slots = { building = dockyard size > 0 include_locked = no } }
+			add_building_construction = { type = dockyard level = 1 instant_build = no }
 		}
-		if = {
-			limit = {
-				NOT = {
-					has_country_flag = naval_effort_built
-				}
-				any_owned_state = {
-					dockyard > 0
-					free_building_slots = {
-						building = dockyard
-						size > 2
-						include_locked = yes
-					}
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					dockyard > 0
-					free_building_slots = {
-						building = dockyard
-						size > 2
-						include_locked = yes
-					}
-				}
-				add_extra_state_shared_building_slots = 3
-				add_building_construction = {
-					type = dockyard
-					level = 3
-					instant_build = yes
-				}
-			}
-		}
-		if = {
-			limit = {
-				NOT = {
-					has_country_flag = naval_effort_built
-				}
-				NOT = {
-					any_owned_state = {
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-				}
-			}
-			random_state = {
-				limit = {
-					controller = {
-						tag = ROOT
-					}
-					free_building_slots = {
-						building = dockyard
-						size > 2
-						include_locked = yes
-					}
-				}
-				add_extra_state_shared_building_slots = 3
-				add_building_construction = {
-					type = dockyard
-					level = 3
-					instant_build = yes
-				}
-			}
-		}
+		if = { limit = { check_variable = { navy_level_value < 20 } } increase_navy_policy = yes }
 	}
 }
 
@@ -322,7 +211,7 @@ shared_focus = {
 	x = 5
 	y = 2
 	completion_reward = {
-		add_ideas = population_boom
+		add_timed_idea = { idea = population_boom days = 730 }
 	}
 }
 
@@ -339,10 +228,19 @@ shared_focus = {
 	x = 5
 	y = 3
 	completion_reward = {
-		add_resource = {
-			type = oil
-			amount = 50
-			state = 16
+		if = {
+			limit = { 16 = { is_owned_by = FRA is_controlled_by = FRA state_development_requirements_met = yes } }
+			16 = {
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
+			}
 		}
 	}
 }
@@ -385,98 +283,10 @@ shared_focus = {
 	x = 2
 	y = 1
 	completion_reward = {
-		every_owned_state = {
-			add_extra_state_shared_building_slots = 1
-		}
 		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
-		}
-		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
-		}
-		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
+			limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+			set_temp_variable = { development_progress_change = 20 }
+			cwic_add_development_progress = yes
 		}
 	}
 }
@@ -627,98 +437,10 @@ shared_focus = {
 	x = 2
 	y = 3
 	completion_reward = {
-		every_owned_state = {
-			add_extra_state_shared_building_slots = 1
-		}
 		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
-		}
-		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
-		}
-		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
+			limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+			set_temp_variable = { development_progress_change = 20 }
+			cwic_add_development_progress = yes
 		}
 	}
 }
@@ -763,99 +485,12 @@ shared_focus = {
 	x = 3
 	y = 2
 	completion_reward = {
-		every_owned_state = {
-			add_extra_state_shared_building_slots = 1
-		}
 		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
+			limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+			set_temp_variable = { development_progress_change = 20 }
+			cwic_add_development_progress = yes
 		}
-		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = arms_factory
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = arms_factory
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = arms_factory
-				level = 2
-				instant_build = yes
-			}
-		}
-		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = arms_factory
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = arms_factory
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = arms_factory
-				level = 2
-				instant_build = yes
-			}
-		}
+		if = { limit = { check_variable = { army_level_value < 20 } } increase_military_policy = yes }
 	}
 }
 
@@ -988,16 +623,13 @@ shared_focus = {
 	y = 5
 	completion_reward = {
 		16 = {
-			add_building_construction = {
-				type = infrastructure
-				level = 2
-				instant_build = yes
-			}
-			add_extra_state_shared_building_slots = 5
-			add_building_construction = {
-				type = industrial_complex
-				level = 5
-				instant_build = yes
+			if = {
+				limit = { is_owned_by = FRA is_controlled_by = FRA }
+				if = {
+					limit = { state_development_requirements_met = yes }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
@@ -1016,7 +648,7 @@ shared_focus = {
 	x = 5
 	y = 5
 	completion_reward = {
-		add_ideas = Increased_Consumer_Consumption
+		add_timed_idea = { idea = Increased_Consumer_Consumption days = 365 }
 	}
 }
 
@@ -1033,99 +665,12 @@ shared_focus = {
 	x = 9
 	y = 2
 	completion_reward = {
-		every_owned_state = {
-			add_extra_state_shared_building_slots = 1
-		}
 		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
+			limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+			set_temp_variable = { development_progress_change = 20 }
+			cwic_add_development_progress = yes
 		}
-		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = industrial_complex
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = industrial_complex
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = industrial_complex
-				level = 2
-				instant_build = yes
-			}
-		}
-		random_owned_controlled_state = {
-			limit = {
-				free_building_slots = {
-					building = arms_factory
-					size > 0
-					include_locked = yes
-				}
-				OR = {
-					is_in_home_area = yes
-					NOT = {
-						owner = {
-							any_owned_state = {
-								free_building_slots = {
-									building = arms_factory
-									size > 0
-									include_locked = yes
-								}
-								is_in_home_area = yes
-							}
-						}
-					}
-				}
-			}
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = arms_factory
-				level = 2
-				instant_build = yes
-			}
-		}
+		if = { limit = { check_variable = { air_level_value < 20 } } increase_air_policy = yes }
 	}
 }
 
