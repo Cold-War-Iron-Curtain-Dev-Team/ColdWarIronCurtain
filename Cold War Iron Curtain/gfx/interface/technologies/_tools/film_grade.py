@@ -1,10 +1,11 @@
 """Film-stock grade for tech tree images.
 
-Normalises every image toward one shared "faded 60s/70s colour print" look:
+Normalises every image toward one shared look: Fujifilm Natura 1600 (high-speed colour negative):
   - luminance CDF matched to a common target curve (exposure + contrast)
   - two-band detail normalisation (local contrast + sharpness)
   - colour cast removal, chroma normalised + soft-capped, hues pulled to a period palette
   - same split-tone + grain on every image, so B&W originals sit with colour ones
+  - flat graphics (diagrams, neon schematic icons, logos) are detected and left alone
 
 Usage:  python -I film_grade.py <folder>      (rewrites .dds/.png in place, keeps DXT format)
 Running it twice grades twice - only run on ungraded originals.
@@ -44,22 +45,26 @@ def blur(x, r):
     for i in range(2 * k + 1): z += w[i] * y[i:i + x.shape[0], :]
     return z
 
-# ---------- target "stock" ----------
-# Target L distribution: quantile function (toe lifted, shoulder rolled) = consistent exposure + contrast
+# ---------- target "stock": Fujifilm Natura 1600 ----------
+# Scanned high-speed colour negative: soft contrast, lifted green-cyan blacks, creamy highlights,
+# natural-but-rich colour (deep reds, teal-leaning greens and blues), visible fine grain with a
+# touch of colour grain.
 Q = np.linspace(0, 1, 257)
-TARGET_LQ = 9 + 80 * (0.5 - 0.5 * np.cos(np.pi * Q)) * 0.55 + 80 * Q * 0.45   # L 9..89
+TARGET_LQ = 8 + 85 * (0.5 - 0.5 * np.cos(np.pi * Q)) * 0.65 + 85 * Q * 0.35   # L 8..93
 TARGET_DETAIL = 3.4
 TARGET_HF = 2.2        # std of fine detail (sharpness)
-TARGET_C = 7.0         # mean chroma: muted so B&W sources can meet colour ones half-way
-C_MAX = 16.0          # soft ceiling on peak chroma (tames saturated subjects)
-MAX_SLOPE = 2.2       # max tone-curve steepness (contrast limit)
-GRAIN = 0.9           # grain strength in L units (was 1.6; DXT compression exaggerates it)
-HUE_ANCHORS = np.deg2rad([35, 85, 150, 225])   # brick red, ochre/khaki, olive, steel teal
-HUE_PULL = 0.35
+TARGET_C = 12.0        # mean chroma: natural colour negative saturation
+C_MAX = 26.0           # soft ceiling on peak chroma (tames saturated subjects)
+MAX_SLOPE = 1.9        # max tone-curve steepness (contrast limit)
+GRAIN = 0.8            # luminance grain, L units (DXT compression exaggerates it)
+CHROMA_GRAIN = 0.4     # colour grain, a/b units, strongest in shadows
+HUE_ANCHORS = np.deg2rad([25, 65, 160, 245])   # crimson red, warm skin/orange, teal-green, cyan-blue
+HUE_PULL = 0.25
+GRAPHIC_FLAT = 0.4     # share of pixels in the 6 commonest exact colours above which = artwork
 def tone(L):   # split-tone offsets applied to EVERY image, mono or colour -> shared "stock" tint
     s = np.clip(1 - L / 50, 0, 1) ** 1.5; h = np.clip((L - 50) / 50, 0, 1) ** 1.5
-    a = s * -2.0 + h * 2.5 + 1.0
-    b = s * -5.0 + h * 7.0 + 3.0
+    a = s * -3.0 + h * 1.5 - 0.5     # green shadows, faint magenta in highlights
+    b = s * -1.5 + h * 3.0 + 0.5     # cyan shadows, creamy highlights
     return a, b
 
 def stats(rgb, m):
@@ -92,33 +97,38 @@ def grade(img, rng):
 
     # 2) two-band detail normalisation: local contrast (r=6) and sharpness (r=1)
     base = blur(L, 6); mid = L - base
-    g = np.clip(TARGET_DETAIL / (mid[m].std() + 1e-3), 0.8, 1.15)
+    g = np.clip(TARGET_DETAIL / (mid[m].std() + 1e-3), 0.8, 1.1)
     L = base + mid * g
     fine_base = blur(L, 1.0); hf = L - fine_base
-    g = np.clip(TARGET_HF / (hf[m].std() + 1e-3), 0.45, 1.15)   # soften over-sharp / crisp up soft
+    soft_floor = 0.45 if L.shape[1] >= 100 else 0.9   # small square icons: barely soften
+    g = np.clip(TARGET_HF / (hf[m].std() + 1e-3), soft_floor, 1.05)   # soften over-sharp / crisp up soft
     L = fine_base + hf * g
 
-    # 3) colour: remove cast, normalise chroma, compress hues toward stock palette
+    # 3) colour: smooth source colour noise (JPEG/DXT blocks) first, so it isn't boosted into blotches
+    a = blur(a, 1.0); b = blur(b, 1.0); C = np.hypot(a, b)
+    # then remove cast, normalise chroma, compress hues toward stock palette
     if not mono:
         w = m & (C < 25)          # cast estimate from near-neutral pixels
         if w.sum() > 50:
             a = a - 0.85 * a[w].mean(); b = b - 0.85 * b[w].mean()
         C = np.hypot(a, b); h = np.arctan2(b, a)
-        C = C * np.clip(TARGET_C / (C[m].mean() + 1e-3), 0.3, 1.2)
+        C = C * np.clip(TARGET_C / (C[m].mean() + 1e-3), 0.4, 1.2)
         d = np.angle(np.exp(1j * (HUE_ANCHORS[None, None, :] - h[..., None])))
         k = np.argmin(np.abs(d), -1)
         h = h + HUE_PULL * np.take_along_axis(d, k[..., None], -1)[..., 0]
         C = C_MAX * np.tanh(C / C_MAX)
         a, b = C * np.cos(h), C * np.sin(h)
     else:
-        a = np.zeros_like(L); b = np.zeros_like(L)
-        a += 1.0; b += 4.0   # give mono a little "faded print" chroma so it sits with colour ones
+        a = np.zeros_like(L); b = np.zeros_like(L)   # B&W originals take only the stock tint
     ta, tb = tone(L); a = a + ta; b = b + tb
 
     # 4) grain: fine, luminance-weighted, slightly clumped, same for all
     n = rng.normal(0, 1, L.shape).astype(np.float32)
     n = 0.7 * n + 0.6 * blur(n, 0.7)
     L = L + n * GRAIN * (0.3 + 0.7 * np.clip(4 * (L / 100) * (1 - L / 100), 0, 1))
+    shadow = 0.4 + 0.6 * np.clip(1 - L / 60, 0, 1)
+    a = a + blur(rng.normal(0, 1, L.shape).astype(np.float32), 0.8) * CHROMA_GRAIN * 2 * shadow
+    b = b + blur(rng.normal(0, 1, L.shape).astype(np.float32), 0.8) * CHROMA_GRAIN * 2 * shadow
 
     out = lab2rgb(np.clip(L, 0, 100), a, b)
     return Image.fromarray((np.dstack([out, al]) * 255 + 0.5).astype(np.uint8), 'RGBA'), mono
@@ -126,15 +136,33 @@ def grade(img, rng):
 # ---------- batch ----------
 FMT = {b'DXT1': 'DXT1', b'DXT3': 'DXT3', b'DXT5': 'DXT5'}
 
+def is_graphic(rgba):
+    """Flat-colour artwork (flags, emblems, diagrams, neon schematic icons) rather than a photo.
+    A photo has a real subject: hundreds of distinct colours outside its few commonest ones,
+    even when it sits on a plain white/sky background."""
+    arr = np.asarray(rgba); m = arr[..., 3] > 127
+    cov = m.mean()
+    if cov < 0.05:
+        return True
+    px = arr[..., :3][m].astype(np.int32)
+    keys = (px[:, 0] << 16) | (px[:, 1] << 8) | px[:, 2]
+    u, counts = np.unique(keys, return_counts=True)
+    if cov < 0.6:                                  # cut-out / icon on transparency
+        return len(u) < 200
+    top = np.sort(counts)[::-1][:6].sum() / len(keys)
+    if top <= GRAPHIC_FLAT:                        # no dominant flat colours: photo
+        return False
+    return (1 - top) < 0.3 or len(u) < 200        # flat background with little/no photographic subject
+
 def process(path):
     try:
         im = Image.open(path)
-        if im.width < 100 or im.height < 40:
+        if im.width < 40 or im.height < 40:
             return 'skip_small'
         src_mode = im.mode
         rgba = im.convert('RGBA')
-        if (np.asarray(rgba)[..., 3] > 127).mean() < 0.05:
-            return 'skip_empty'
+        if is_graphic(rgba):
+            return 'skip_graphic'
         seed = zlib.crc32(os.path.basename(path).lower().encode())
         out, _ = grade(rgba, np.random.default_rng(seed))
         if path.lower().endswith('.dds'):
