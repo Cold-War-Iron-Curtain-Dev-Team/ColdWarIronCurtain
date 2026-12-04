@@ -8,7 +8,7 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 259. Source entries: 824. Prose notes: 6. Marked as invention: 56.
+Events with a sources comment: 277. Source entries: 835. Prose notes: 6. Marked as invention: 56.
 
 ## The Cultural and Technological Museum
 
@@ -1682,6 +1682,33 @@ Source notes written as prose:
 - `jap_1980.0`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
 - `jap_1980.1`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
 - `jap_1980.2`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
+
+### `Sweden_History_Events.txt`
+
+Events with a sources comment: 18.
+
+- Accounts of Digital Illusions' founding and of Pinball Dreams
+  - cited by: swe_hist.7
+- Contemporary Swedish reporting on the India howitzer contract
+  - cited by: swe_hist.4, swe_hist.104
+- DreamHack, the Swedish LAN festival at Elmia in Jonkoping
+  - cited by: swe_hist.8
+- Electronic Arts release of Battlefield 1942, developed by Digital Illusions CE
+  - cited by: swe_hist.9, swe_hist.109
+- Erik Mellgren, "Tredje gangen gillt for Harspranget", Ny Teknik, 28 July 2012
+  - cited by: swe_hist.2, swe_hist.102
+- Mojang, release of Minecraft 1.0 at MineCon
+  - cited by: swe_hist.11, swe_hist.111
+- SAS, corporate history of the consortium formed by ABA (Sweden), DDL (Denmark) and DNL (Norway)
+  - cited by: swe_hist.1, swe_hist.101
+- Statens Jarnvagar, introduction of the X2000 tilting train
+  - cited by: swe_hist.5
+- Strategy First press release, Montreal, 30 October 2002, as carried by Blue's News ("Hearts of Iron Goes Gold")
+  - cited by: swe_hist.10, swe_hist.110
+- Swedish Army introduction of the Stridsvagn 103, built by Bofors at Karlskoga to Sven Berge's design
+  - cited by: swe_hist.3, swe_hist.103
+- Vattenfall, history of the state power utility
+  - cited by: swe_hist.6
 
 ### `Sweden_SAAB_Events.txt`
 

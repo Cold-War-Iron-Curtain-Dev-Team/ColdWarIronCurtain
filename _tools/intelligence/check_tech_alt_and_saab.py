@@ -25,11 +25,17 @@ SCRIPT_FILES = [
     MOD / 'common/ideas/CWIC_Sweden_SAAB_ideas.txt',
     MOD / 'events/Sweden_SAAB_Events.txt',
     MOD / 'interface/CWIC_Sweden_SAAB_news.gfx',
+    MOD / 'common/on_actions/CWIC_Sweden_History_on_actions.txt',
+    MOD / 'common/scripted_effects/CWIC_Sweden_History_effects.txt',
+    MOD / 'common/ideas/CWIC_Sweden_History_ideas.txt',
+    MOD / 'events/Sweden_History_Events.txt',
+    MOD / 'interface/CWIC_Sweden_History_news.gfx',
 ]
 
 LOC_FILES = [
     MOD / 'localisation/english/CWIC_Tech_Alt_History_l_english.yml',
     MOD / 'localisation/english/CWIC_Sweden_SAAB_l_english.yml',
+    MOD / 'localisation/english/CWIC_Sweden_History_l_english.yml',
 ]
 
 GAMEPLAY_EFFECT_KEYS = {
@@ -84,15 +90,18 @@ class TechAltAndSaabVerificationTests(unittest.TestCase):
 
         cls.alt_ast = parse((MOD / 'events/CWIC_Tech_Alt_History_events.txt').read_text(encoding='utf-8'))
         cls.saab_ast = parse((MOD / 'events/Sweden_SAAB_Events.txt').read_text(encoding='utf-8'))
+        cls.hist_ast = parse((MOD / 'events/Sweden_History_Events.txt').read_text(encoding='utf-8'))
         cls.alt_fx_ast = parse((MOD / 'common/scripted_effects/CWIC_Tech_Alt_History_effects.txt').read_text(encoding='utf-8'))
         cls.saab_fx_ast = parse((MOD / 'common/scripted_effects/CWIC_Sweden_SAAB_effects.txt').read_text(encoding='utf-8'))
+        cls.hist_fx_ast = parse((MOD / 'common/scripted_effects/CWIC_Sweden_History_effects.txt').read_text(encoding='utf-8'))
         cls.tech_rev_ast = parse((MOD / 'common/scripted_effects/CWIC_Tech_Revolution_effects.txt').read_text(encoding='utf-8'))
         cls.alt_ideas_ast = parse((MOD / 'common/ideas/CWIC_Tech_Alt_History_ideas.txt').read_text(encoding='utf-8'))
         cls.saab_ideas_ast = parse((MOD / 'common/ideas/CWIC_Sweden_SAAB_ideas.txt').read_text(encoding='utf-8'))
+        cls.hist_ideas_ast = parse((MOD / 'common/ideas/CWIC_Sweden_History_ideas.txt').read_text(encoding='utf-8'))
 
         cls.all_news = {}
         cls.all_waiters = {}
-        for ast in (cls.alt_ast, cls.saab_ast):
+        for ast in (cls.alt_ast, cls.saab_ast, cls.hist_ast):
             for k, _op, val in ast:
                 if k == 'news_event' and isinstance(val, list):
                     cls.all_news[find_first(val, 'id')] = val
@@ -138,6 +147,7 @@ class TechAltAndSaabVerificationTests(unittest.TestCase):
         for label, fx_path, ev_path, ns in (
             ('tech_alt', MOD / 'common/scripted_effects/CWIC_Tech_Alt_History_effects.txt', MOD / 'events/CWIC_Tech_Alt_History_events.txt', 'cwic_tech_alt'),
             ('swe_saab', MOD / 'common/scripted_effects/CWIC_Sweden_SAAB_effects.txt', MOD / 'events/Sweden_SAAB_Events.txt', 'swe_saab'),
+            ('swe_hist', MOD / 'common/scripted_effects/CWIC_Sweden_History_effects.txt', MOD / 'events/Sweden_History_Events.txt', 'swe_hist'),
         ):
             fx = strip_comments(fx_path.read_text(encoding='utf-8'))
             ev = strip_comments(ev_path.read_text(encoding='utf-8'))
@@ -195,6 +205,7 @@ class TechAltAndSaabVerificationTests(unittest.TestCase):
         for ev_ast, ideas_ast, loc_file in (
             (self.alt_ast, self.alt_ideas_ast, LOC_FILES[0]),
             (self.saab_ast, self.saab_ideas_ast, LOC_FILES[1]),
+            (self.hist_ast, self.hist_ideas_ast, LOC_FILES[2]),
         ):
             required = set()
             defined_ideas = set()
@@ -293,7 +304,7 @@ class TechAltAndSaabVerificationTests(unittest.TestCase):
 
     def test_07_tech_categories_and_sources_present(self):
         used_cats = set()
-        for ast in (self.alt_ast, self.saab_ast):
+        for ast in (self.alt_ast, self.saab_ast, self.hist_ast):
             for k, _op, v in walk_nodes(ast):
                 if k == 'category' and isinstance(v, str):
                     used_cats.add(v)
@@ -306,7 +317,7 @@ class TechAltAndSaabVerificationTests(unittest.TestCase):
                 named.update(c for c in used_cats if re.search(r'(?m)^\s*%s:\d*\s+"' % re.escape(c), t))
         self.assertEqual(sorted(used_cats - named), [], 'Unnamed tech bonus categories')
 
-        for path in (MOD / 'events/CWIC_Tech_Alt_History_events.txt', MOD / 'events/Sweden_SAAB_Events.txt'):
+        for path in (MOD / 'events/CWIC_Tech_Alt_History_events.txt', MOD / 'events/Sweden_SAAB_Events.txt', MOD / 'events/Sweden_History_Events.txt'):
             lines = path.read_text(encoding='utf-8-sig', errors='replace').splitlines()
             missing = []
             for i, line in enumerate(lines):
