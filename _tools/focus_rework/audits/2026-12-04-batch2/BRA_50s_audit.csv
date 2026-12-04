@@ -1,0 +1,66 @@
+﻿#,Issue,Location,Fix,Status
+1,Tree never loads: country score add = 0 since 0680a001f4 'unfinished trees disabled'; Brazil gets empty_focus until brazil.16 loads BRA_60s,common/national_focus/BRA_50s.txt:6 country block,Set add = 0 -> add = 10 once the team signs off; date < 1959.12.1 added so the 1980 start never picks it,proposed
+2,Tree had no date gate in its country block,common/national_focus/BRA_50s.txt:8,Add date < 1959.12.1 to the BRA modifier,done
+3,36 focuses with empty completion_reward,common/national_focus/BRA_50s.txt,Every focus now has a reward (lint empty_rewards 36 -> 0),done
+4,"Missing desc loc: BRA_Kubitschek_Downsides, BRA_Machado_BNDE",BRA_focus_l_english.yml,"Write BRA_Kubitschek_Downsides_desc, BRA_Machado_BNDE_desc",done
+5,"Desc loc keys miscased: BRA_50s_Air_Force_Cas_desc, BRA_50s_Navy_Minas_desc",BRA_focus_l_english.yml,Replace with BRA_50s_Air_Force_CAS_desc and BRA_50s_Navy_Minas_Gerais_desc,done
+6,Arinos Law used removed policy_minorities_temp_1/2 ideas,common/national_focus/BRA_50s.txt:514 BRA_Vargas_Arinos_Law,set policy_target_temp = current_minorities_policy + 1 (cap 4; 3 if unset) then swap_minorities_ideas,done
+7,Join American Sphere wrote New_sphere_leader = USA (not .id) and joined without consent,common/national_focus/BRA_50s.txt:1882 BRA_Gomes_American_Companies,Send USA event brazil.23; on accept FROM sets New_sphere_leader = ROOT.id and add_to_sphere = yes; bypass if USA gone,done
+8,Rural Exodus mitigation touched only Bahia; Modifier1 is set in 10 Northeastern state histories,common/national_focus/BRA_50s.txt:373 BRA_Vargas_Rural_Exodus,BRA_ease_rural_exodus swaps Modifier1 -> Modifier2 in every owned state; +10 dev Pernambuco,done
+9,Rural Exodus modifiers used undefined sprite GFX_BRA_Rural_Exodus_Dynamic,"common/dynamic_modifiers/BRA_dynamic_modifiers.txt:3,9",icon = GFX_decision_generic_civil_support,done
+10,Rural Exodus modifiers had no loc names,BRA_focus_l_english.yml,Add BRA_Rural_Exodus_Modifier1/2 names,done
+11,SUDENE focus empty; exodus never ended,BRA_Kubitschek_Industry_Northeast,"BRA_end_rural_exodus removes both exodus modifiers; +15 dev Pernambuco, +10 Ceara",done
+12,"Brasilia lost at 1960 swap if focus not done (inaugurated Apr 1960, tree swaps ~1 Jan 1960)",events/Brazil.txt brazil.16,"If BRA_Plano_de_Metas and not BRA_Brasilia_Built, fire new brazil.19 after 111 days which calls BRA_move_capital_to_brasilia",done
+13,"Capital-move code duplicated (focus, commented Adhemar copy)",common/national_focus/BRA_50s.txt:3625 BRA_Kubitschek_Build_Brasilia,Move code to scripted effect BRA_move_capital_to_brasilia (new BRA_50s_effects.txt); sets BRA_Brasilia_Built; +20 dev Planaltina,done
+14,Brasilia focus not gated on owning Planaltina,common/national_focus/BRA_50s.txt:3625,available: 981 owned and controlled,done
+15,news.1647 trigger read has_completed_focus in recipient scope,events/Brazil.txt news.1647,trigger = BRA = { has_country_flag = BRA_Brasilia_Built },done
+16,Brasilia icon GFX_Kinderpanzer,common/national_focus/BRA_50s.txt:3625,icon = GFX_focus_BRA_new_capital,done
+17,Duplicate empty immediate blocks in brazil.1 and brazil.4,events/Brazil.txt,Remove the empty immediate = { },done
+18,"Election focuses (1950, 1955, candidates) could be clicked manually and had no reward","BRA_1950_Elections, BRA_1955_Elections and 5 candidate focuses",available custom_trigger_tooltip always = no (event-completed); cost 1; small reward/tooltip,done
+19,Tonelero and Vargas suicide focuses empty,"BRA_Vargas_Conspiration, BRA_Vargas_Suicide","Conspiracy -5% stability + 20-day tooltip; Suicide sets BRA_Vargas_Martyr, +10% Social Liberal, +5% stability, ends Estado Novo legacy",done
+20,Duplicate prerequisite blocks,"BRA_Vargas_BNDE, BRA_Machado_Steel_Mills",Deduplicated,done
+21,"Free instant factories, steel mills, refineries, dockyards, power plants (incl. 5x level-4 plants without checks)","SALTE, Rural Infra, Heavy Industry, Vargas Industry/Chemical, Kubitschek Heterodox/Ports/Electrification/Steel/Food, Machado Industrialization/Steel/Electrification, Tavora Agro/Sao Paulo/Docks",Replaced by named-state development progress (10-15) or one slot-checked building with dev fallback,done
+22,"Huge free resources (100 oil Petrobras, 75 oil, 60 rubber, 20 rubber)","Petrobras x2, Amoco, Kubitschek Oil/Agriculture, Tavora Agro",Oil +4 in Bahia (Reconcavo) when owned; rubber grants removed for development progress,done
+23,Research slots granted by focuses,"common/national_focus/BRA_50s.txt:672 BRA_Vargas_INPA, common/national_focus/BRA_50s.txt:1625 BRA_Gomes_US_Tech_Share",Removed slots; research spirits timed 730 days; INPA +10 dev Amazonas,done
+24,Petrobras and National Oil stacked two identical permanent fuel spirits,common/national_focus/BRA_50s.txt:641 BRA_Vargas_National_Oil,swap_ideas BRA_Petrobras -> BRA_National_Oil,done
+25,BNDE gave generic research; no development lever,common/national_focus/BRA_50s.txt:571 BRA_Vargas_BNDE / BRA_Machado_BNDE,BRA_raise_development_policy + BNDE spirit with infrastructure/power/steel build speed,done
+26,Plan SALTE and Target Plan did not touch development policy,"BRA_Push_Plan_SALTE, BRA_Kubitschek_50_Years",BRA_raise_development_policy; Target Plan also +3 inflation and sets BRA_Plano_de_Metas,done
+27,"Stability/PP lump rewards (100 PP x3, 50 PP x3, +10% stability x5)","Vargas, Goulart, 50 Years, Religion, Tax Cuts, SALTE, Popular Pressure",Removed PP; stability cut to 2-5% or replaced by policy levers,done
+28,Italy deal was one-sided large opinion,common/national_focus/BRA_50s.txt:1554 BRA_Deal_With_Italy,New ITA event brazil.20: accept gives both BRA_Italian_Trade_Accord 730 days; decline recorded; bypass if ITA gone,done
+29,US assistance focuses gave opinion only,"common/national_focus/BRA_50s.txt:459 BRA_Vargas_US_Assistance, BRA_Tavora_Trade_With_America",New USA event brazil.21: accept = 15-year 4% loan via cwic_take_loan lender 11,done
+30,Free US/French equipment from nothing,"common/national_focus/BRA_50s.txt:1721 BRA_Gomes_Buy_Weapons, BRA_Tavora_Army_Equipment",New USA event brazil.22: USA send_equipment 4000 infantry + 400 support from its stockpile,done
+31,Machado 'Alliance' forced NAP + guarantees on every South American country,common/national_focus/BRA_50s.txt:3291 BRA_Machado_Independent,BRA_invite_south_american_pact -> brazil.24 per country; accept signs NAP + flag BRA_South_American_Pact_member,done
+32,SADI empty,common/national_focus/BRA_50s.txt:3645 BRA_Tavora_SADI,BRA_invite_south_american_pact,done
+33,Tavora US Alignment gave opinion only,BRA_Tavora_US_Alignment,brazil.23 sphere request; bypass if USA gone,done
+34,Korea support gifted created rifles and two volunteer spirits,common/national_focus/BRA_50s.txt:1923 BRA_Gomes_Support_ROK,send_equipment 2000 from our stock; one timed spirit 730 days; bypass if KOR gone or after 1953-08-01,done
+35,Korea focus could softlock its children if war never/still running without flags,common/national_focus/BRA_50s.txt:1923,bypass adds date > 1953.8.1 and NOT country_exists KOR,done
+36,Close_NATO_Ally (+10% PP) given to non-NATO Brazil,BRA_Gomes_Align_US,Removed; flag BRA_Gomes_US_Alignment + opinion,done
+37,literacy_campaign with hand-set vars,BRA_Gomes_Education,increase_education_rate,done
+38,Tax cut spirit empty; tax cut flat PP,BRA_Machado_Tax_Cuts,decrease_corporate_tax_rate,done
+39,"Cut Spending, Privatization, Placate Army spirits had commented-out/no modifiers",common/ideas/brazil.txt,"public_services_spending_modifier/stability, productivity/workforce, army_spending/stability",done
+40,Gomes Banned Communism drift -1000,common/ideas/brazil.txt BRA_Gomes_Banned_Communism,"communism_drift -0.10, maoism_drift -0.05, drift_defence_factor 0.10",done
+41,"Wage, inflation, Goulart, syndicate spirits used consumer_goods_factor as catch-all",common/ideas/brazil.txt,"wage_factor, cg_demand_factor, workforce_ratio, productivity_factor",done
+42,Workers law untouched by union focuses,"BRA_Reorganize_Synd, BRA_Appoint_Goulart, BRA_Tavora_Oppose_Syndicates",swap_workers_ideas: to 5 / +1 (cap 6) / -1 (floor 3),done
+43,Economic model untouched,"Heavy Industry, Vargas Industry, Petrobras, Attract Foreign, Amoco, Privatization",step_towards_public / _market / _private,done
+44,Inflation focuses were spirits only,"BRA_Vargas_Inflation, BRA_Kubitschek_Downsides",cwic_modify_inflation_rate_effect -2 / -1; Downsides also +1 corporate tax,done
+45,Corruption focus empty,BRA_Kubitschek_Corruption; Appease Elites; Deal With Congress,cwic_change_corruption -0.03 / +0.02 / +0.01,done
+46,Automotive and consumer focuses spirit-only/empty,"BRA_Kubitschek_Automotive_Industry, BRA_Kubitschek_Technical",cwic_add_consumer_industry (ci_auto 2 + 0.04 vehicles; ci_elec 1 + 0.03 durable),done
+47,Dams/sanitation built 2 levels of water infra unconditionally in 3 states,"BRA_Kubitschek_Housing, BRA_Kubitschek_Electrification","1 level water_infrastructure in Bahia, Piaui, Minas Gerais with control checks",done
+48,Roads/Railways fork empty,BRA_Kubitschek_Build_Roads / BRA_Kubitschek_Railways,"Infrastructure +1 in 3 states each, remove BRA_Underdeveloped_Infrastructure, flag BRA_Interior_Link, AI historical = roads",done
+49,Weak Arms starting spirit never removed,BRA_Tavora_Army_Reform_Law,remove_ideas BRA_Weak_Arms; land doctrine bonus,done
+50,Air bases/AA added extra shared slots and ignored control,"BRA_50s_Air_Force_ADC, BRA_50s_Air_Force_Airfields",Drop add_extra_state_shared_building_slots; add owned+controlled checks,done
+51,14 empty military focuses,Army/Navy branches,"Tech bonuses (support_logistics, artillery, armor_medium, sf_forces, screen_tech, marine_tech, naval_antisub, naval_modules_general, carrier_tech, ss_tech, naval_air, naval_doctrine) or navy policy step",done
+52,Permanent shared-branch spirits,"Air Training, Military Police, Food Program, LATAM, Korean volunteers",Timed 730-1095 days,done
+53,Minas Gerais carrier available from 1949,BRA_50s_Navy_Minas_Gerais,available date > 1956.12.1,done
+54,No ai_will_do on 9 forks,common/national_focus/BRA_50s.txt,"hist_ai weights on all 9 forks (Vargas, Kubitschek, Roads, Light Tanks historical)",done
+55,Costs 10 everywhere (6425 days total),common/national_focus/BRA_50s.txt,"Narrative 3-5, industrial 7-8, Brasilia 10, election markers 1: 3630 days",done
+56,Placeholder/wrong icons,common/national_focus/BRA_50s.txt,30 icons swapped to defined GFX_focus_BRA_* sprites,done
+57,Adhemar de Barros 1955 win opens no branch (branch commented out),events/Brazil.txt brazil.4 option c,Build an Adhemar branch or route option c to Kubitschek-style focuses,proposed
+58,BRA starts with 10 permanent national spirits (target 3-4),history/countries/BRA - Brazil.txt:219,Drop BRA_Vale and BRA_Amazon_Frontier (empty modifiers) and merge Coffee_Economy/ISI,proposed
+59,BRA_60s reads nothing left by the 1950s tree,common/national_focus/BRA_60s.txt,"Read BRA_Vargas_Martyr, BRA_Brasilia_Built, BRA_Joined_US_Sphere, BRA_South_American_Pact_member (hooks in ledger)",proposed
+60,"Unused ideas BRA_Tax_Cut, BRA_Kubitschek_Downsides, BRA_Kubitschek_Downsides2, BRA_New_Vargas",common/ideas/brazil.txt,Delete once the Adhemar branch decision is made,proposed
+61,"Gloster Meteor, Gomes jets and frigates still created from nothing","BRA_50s_Air_Force_Gloster_Meteor, BRA_Gomes_Air_Force, BRA_Gomes_Navy",Convert to ENG/USA consent events,proposed
+62,check_generated_content.py crashes: ModuleNotFoundError check_unset,_tools/companies/build_companies.py:31,Tooling issue outside BRA files,blocked: outside owned files
+63,Promote Consumer Goods pairs ci_elec with ci_durable_out,BRA_50s.txt BRA_Kubitschek_Technical,ci_elec_out = 0.03,done
+64,Always with America gives the USA a medium opinion increase,BRA_50s.txt BRA_Gomes_Align_US,USA opinion small_increase,done
+65,"Join the American Sphere and Reinforce our American Ties bypass only if USA is gone, not at war",BRA_50s.txt BRA_Gomes_American_Companies BRA_Tavora_US_Alignment,bypass = { OR = { NOT = { country_exists = USA } has_war_with = USA } },done
