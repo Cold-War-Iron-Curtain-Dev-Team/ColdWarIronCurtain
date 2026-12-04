@@ -77,10 +77,17 @@ The pulse holds one block per exhibit, with a window of about three months aroun
   - Amounts are written in words: "400 million dollars", never a dollar sign. The game reads
     `$...$` as a reference to another key, so a text with two dollar signs loses everything
     between them (seen in game on 2 December 2026).
-- **Headlines.** The news window centres its headline on a 590 pixel line, but the masthead
-  art has a box at each end (ink at x = 132 and x = 482 of `gfx/interface/event_news_bg.dds`).
-  A centred headline must be at most 344 pixels wide; the museum keeps to 332 in
-  `cwic_event_poynter_20`, which is about 30 characters.
+- **Headlines.** Every `news_event` title MUST begin with `[GetNewspaperHeader]` (defined in
+  `common/scripted_localisation/EAW_newspaper_headers.txt`), which inserts the country's newspaper
+  masthead graphic plus newlines so the headline itself renders in the full-width 590-pixel strip
+  below the masthead boxes (`cwic_event_poynter_20`, kept within 560 pixels for margin).
+- **Alternate-history PC branching.** In January 1984, `cwic_resolve_pc_timeline` (invoked from
+  `IC_scripted_effects.txt` and `CWIC_Museum_on_actions.txt`) evaluates US and Soviet hardware
+  tech (`hardware_XI` checked before `hardware_IX`) to lock one of the four `usa_flavor.5`--`8`
+  timelines. On the three non-historical paths (`cwic_pc_timeline_apple_leap`,
+  `cwic_pc_timeline_soviet_surge`, `cwic_pc_timeline_macrosoft`), historical exhibits 50--59 and
+  `USA_TECH.8`--`9` step aside for the matching alternate-history exhibits in
+  `events/CWIC_Tech_Alt_History_events.txt` (`cwic_tech_alt`).
 - **Pictures.** Each picture is 185 x 460, the tall slot of this mod's news window: a
   photograph with caption and credit over a column of unreadable type.
   - Files are `gfx/event_pictures/cwic_news_<slug>.png`, with sprites in
@@ -173,7 +180,7 @@ python -I -B _tools/intelligence/sources_index.py     # rebuilds CWIC Backup/doc
 - effects, including the Dragon Quest III week;
 - audio and the radio station, including George Harrison's silence;
 - unique names across the mod;
-- that every headline fits between the masthead boxes;
+- that every headline begins with `[GetNewspaperHeader]` and fits cleanly in the headline strip;
 - waiter and pulse dates;
 - that every text fits its column;
 - the four computer exhibits' startup sounds;
@@ -273,6 +280,6 @@ The details are in the acceptance record.
   announced 10 July, so its text says only "this month". CD Projekt (204) arrives on 31 May
   1994: the firm's own report of 2010 gives May 1994 and no day, and Gambler's May issue already
   names it, so its text says "this spring".
-- **Headlines across the mod.** About 2,700 of the mod's 3,500 news headlines run over the
-  masthead boxes. The museum's do not. Fixing the rest means changing the shared
-  `interface/eventwindow.gui`.
+- **Headlines across the mod.** All Museum news titles (across English, French, Japanese, and
+  Russian) and the Silicon Valley / Commodore news titles now begin with `[GetNewspaperHeader]` so
+  every country's masthead prints above the headline in `EventWindow_News`.

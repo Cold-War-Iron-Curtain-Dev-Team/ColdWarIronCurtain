@@ -224,9 +224,33 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_Buy_American_Ship
 	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = INO_Soviet_Supplier_trigger_tt
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+	}
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			OR = {
+				has_government = communism
+				has_government = maoism
+				has_pki_majority_party = yes
+			}
+		}
+		modifier = {
+			factor = 0.3
+			is_historical_focus_on = yes
+		}
+	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -1.500 }
-        cwic_change_money = yes
+		increase_navy_policy = yes
+		SOV = {
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
 		set_temp_variable = {
 			var = INO_Navy_TNI_Temp
 			value = 0.15
@@ -305,16 +329,39 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_Buy_Soviet_Ships
 	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = INO_American_Supplier_trigger_tt
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+	}
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 0.3
+			OR = {
+				has_government = communism
+				has_government = maoism
+			}
+		}
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -1.500 }
-        cwic_change_money = yes
+		increase_navy_policy = yes
+		USA = {
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
 		set_temp_variable = {
 			var = INO_Navy_TNI_Temp
 			value = 0.15
 		}
 		INO_Armed_Forces_Capability_Change_Effect = yes 
 		create_equipment_variant = {	
-			name = "KRI Gadjah Mada"	#Riga Class
+			name = "Cannon class (ex-US)"	#US destroyer escort
 			type = screen_hull_medium_ww  
 			parent_version = 0
 			name_group = ENG_DE_HISTORICAL
@@ -330,7 +377,7 @@ shared_focus = {
 			}
 		}
 		create_equipment_variant = {
-			name = "Project 613" # Small-Single Submarine
+			name = "Balao class (ex-US)" # Small-Single Submarine
 			type = sub_hull_small_single_0
 			parent_version = 0
 			name_group = MTG_PLACEHOLDER_AQUATIC_CREATURES
@@ -469,24 +516,25 @@ shared_focus = {
 		focus = INO_Ground_Forces
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.250 }
-        cwic_change_money = yes
-		845 = {
-            add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-                type = industrial_complex
-                level = 2
-                instant_build = yes
-            }
+		custom_effect_tooltip = INO_Army_Industry_dev_tt
+		hidden_effect = {
+			if = {
+				limit = { 845 = { is_owned_and_controlled_by = ROOT } }
+				845 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { 844 = { is_owned_and_controlled_by = ROOT } }
+				844 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
-		844 = {
-            add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-                type = industrial_complex
-                level = 2
-                instant_build = yes
-            }
-		}
+		set_temp_variable = { corruption_change_temp = 0.01 }
+		cwic_change_corruption = yes
 	}
 	x = 22
 	y = 2
@@ -555,8 +603,6 @@ shared_focus = {
 		focus = INO_Ground_Forces
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.200 }
-        cwic_change_money = yes
 		add_doctrine_cost_reduction = {
 	        cost_reduction = 0.5
 	        uses = 2
@@ -585,8 +631,7 @@ shared_focus = {
 		focus = INO_The_Doctrine_Question
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.550 }
-        cwic_change_money = yes
+		increase_military_policy = yes
 		set_temp_variable = {
 			var = INO_Army_TNI_Temp
 			value = 0.20
@@ -646,6 +691,13 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_Once_Traitor_Always_Traitor
 	}
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+	}
 	completion_reward = {
 		set_temp_variable = {
 			var = INO_Army_TNI_Temp
@@ -653,8 +705,12 @@ shared_focus = {
 		}
 		INO_Armed_Forces_Capability_Change_Effect = yes 
 		custom_effect_tooltip = INO_Pardon_APRA_TT
-		add_manpower = INO_Approval_factor_var
-		add_political_power = INO_Approval_factor_var
+		add_manpower = 3000
+		set_temp_variable = {
+			var = INO_Approval_factor_var_temp
+			value = 0.05
+		}
+		Add_INO_Approval_factor_var = yes
 	}
 	x = 23
 	y = 4
@@ -669,6 +725,9 @@ shared_focus = {
 	}
 	mutually_exclusive = {
 		focus = INO_Pardon_APRA_Members
+	}
+	ai_will_do = {
+		factor = 1
 	}
 	completion_reward = {
 		custom_effect_tooltip = INO_Destroy_APRA_TT
@@ -724,8 +783,6 @@ shared_focus = {
 		focus = INO_Ground_Forces
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.050 }
-        cwic_change_money = yes
 		mio:INO_Leger_Productie_Bedrijven = {
 			add_mio_funds = 500
 			add_mio_funds_gain_factor = 0.2
@@ -894,12 +951,22 @@ shared_focus = {
 	id = INO_Death_of_Sudirman
 	icon = GFX_INO_Death_of_Sudirman
 	cost = 0.00
-	available = { always = no }
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = INO_Sudirman_Died_trigger_tt
+			date > 1950.2.1
+		}
+	}
 	prerequisite = {
 		focus = INO_APRI
 	}
 	completion_reward = {
-		
+		custom_effect_tooltip = INO_Death_of_Sudirman_effect_tt
+		set_temp_variable = {
+			var = INO_Army_TNI_Temp
+			value = -0.05
+		}
+		INO_Armed_Forces_Capability_Change_Effect = yes
 	}
 	x = 30
 	y = 1
@@ -917,6 +984,13 @@ shared_focus = {
 	}
 	mutually_exclusive = {
 		focus = INO_Appoint_Suryadarma
+	}
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
 	}
 	completion_reward = {
 		INO_T._B._Simatupang = {
@@ -939,14 +1013,16 @@ shared_focus = {
 	icon = GFX_usa_50_us_army
 	cost = 5
 	available = {
-		has_completed_focus = INO_The_Attempted_Coup
+		custom_trigger_tooltip = {
+			tooltip = INO_After_October_Affair_trigger_tt
+			has_completed_focus = INO_The_Attempted_Coup
+		}
 	}
 	prerequisite = {
 		focus = INO_Appoint_Simatupang
 	}
 	completion_reward = {
 		decrease_military_policy = yes
-		custom_effect_tooltip = Military_Minus_Army
 		set_temp_variable = {
 			var = INO_Army_TNI_Temp
 			value = -0.05
@@ -1000,7 +1076,7 @@ shared_focus = {
 			    add_maneuver = 1
 			}
 		}
-		add_war_support = 0.10
+		add_war_support = 0.03
 		army_experience = 5
 	}
 	x = 29
@@ -1034,6 +1110,9 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_Appoint_Simatupang
 	}
+	ai_will_do = {
+		factor = 1
+	}
 	completion_reward = {
 		set_temp_variable = {
 			var = INO_Air_TNI_Temp
@@ -1053,8 +1132,7 @@ shared_focus = {
 		focus = INO_Appoint_Suryadarma
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = 0.375 }
-        cwic_change_money = yes
+		increase_air_policy = yes
 		air_experience = 15
 		set_temp_variable = {
 			var = INO_Air_TNI_Temp
@@ -1102,6 +1180,13 @@ shared_focus = {
 	}
 	mutually_exclusive = {
 		focus = INO_Omar_Dhani
+	}
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
 	}
 	completion_reward = {
 		army_experience = 10
@@ -1159,8 +1244,6 @@ shared_focus = {
 		focus = INO_Air_Force
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.075 }
-        cwic_change_money = yes
 		842 = {
 			add_building_construction = {
                 type = air_base
@@ -1229,6 +1312,9 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_Appoint_Nasution
 	}
+	ai_will_do = {
+		factor = 1
+	}
 	completion_reward = {
 		air_experience = 10
 		army_experience = -10
@@ -1259,8 +1345,6 @@ shared_focus = {
 		focus = INO_Air_Force
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.080 }
-        cwic_change_money = yes
 		set_temp_variable = {
 			var = INO_Air_TNI_Temp
 			value = 0.05
@@ -1289,12 +1373,9 @@ shared_focus = {
 		focus = INO_Modernize_Adisutjipto_Base
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.020 }
-        cwic_change_money = yes
 		add_equipment_to_stockpile = {
             type = tac_bomber_equipment_1
             amount = 15
-            producer = USA
         }
 		set_temp_variable = {
 			var = INO_Air_TNI_Temp
@@ -1380,14 +1461,33 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_Soviet_MiGs
 	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = INO_American_Supplier_trigger_tt
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+	}
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 0.3
+			OR = {
+				has_government = communism
+				has_government = maoism
+			}
+		}
+	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.550 }
-        cwic_change_money = yes
+		increase_air_policy = yes
 		add_equipment_to_stockpile = {
             type = jet_light_equipment_1
-            amount = 150
+            amount = 60
             producer = USA
         }
+		USA = {
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
 		set_temp_variable = {
 			var = INO_Air_TNI_Temp
 			value = 0.15
@@ -1408,14 +1508,37 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_American_Sabres
 	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = INO_Soviet_Supplier_trigger_tt
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+	}
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+		modifier = {
+			factor = 3
+			OR = {
+				has_government = communism
+				has_government = maoism
+			}
+		}
+	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.500 }
-        cwic_change_money = yes
+		increase_air_policy = yes
 		add_equipment_to_stockpile = {
             type = jet_light_equipment_1
-            amount = 150
+            amount = 60
             producer = SOV
         }
+		SOV = {
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
 		set_temp_variable = {
 			var = INO_Air_TNI_Temp
 			value = 0.15
@@ -1434,15 +1557,25 @@ shared_focus = {
 		focus = INO_Utilize_M3_Stuart
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -0.300 }
-        cwic_change_money = yes
 		add_political_power = -15
-		add_war_support = 0.01
-		add_equipment_to_stockpile = {
-            type = infantry_equipment
-            amount = 5000
-            producer = USA
-        }
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 5000
+				producer = USA
+			}
+		}
+		else = {
+			custom_effect_tooltip = INO_No_US_Rifles_tt
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 2000
+			}
+		}
 		set_temp_variable = {
 			var = INO_Army_TNI_Temp
 			value = 0.10
@@ -1526,7 +1659,12 @@ shared_focus = {
 		focus = INO_American_Sabres
 	}
 	completion_reward = {
-		
+		air_experience = 15
+		set_temp_variable = {
+			var = INO_Air_TNI_Temp
+			value = 0.10
+		}
+		INO_Armed_Forces_Capability_Change_Effect = yes
 	}
 	x = 36
 	y = 6

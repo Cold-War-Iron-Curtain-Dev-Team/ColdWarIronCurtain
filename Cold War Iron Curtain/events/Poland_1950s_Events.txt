@@ -3,6 +3,7 @@ add_namespace = Wyszynski
 add_namespace = Gomulka
 add_namespace = POL_NATOLIN
 add_namespace = Polish_October
+add_namespace = POL_1950s
 country_event = {
 	id = Wyszynski.1 
  immediate = { }
@@ -32,8 +33,9 @@ country_event = {
 			ideology = marxism_leninism
 		}
 		hidden_effect = {
-			complete_national_focus = POL_Secretary_Ochab
 			set_global_flag = secretary_ochab
+			complete_national_focus = POL_The_Death_of_Bierut
+			complete_national_focus = POL_Secretary_Ochab
 		}
 	}
 }
@@ -117,6 +119,7 @@ news_event = {
 			picture = "Wladyslaw_Gomulka.dds"
 			ideology = marxism_leninism
 		}
+		set_country_flag = POL_october_leader_set
 		complete_national_focus = POL_Polish_October
 		complete_national_focus = POL_The_Gomulka_Thaw
 		news_event = Polish_October.2
@@ -142,6 +145,7 @@ news_event = {
 			picture = "Alexander_Zawadzki.dds"
 			ideology = marxism_leninism
 		}
+		set_country_flag = POL_october_leader_set
 		complete_national_focus = POL_Polish_October
 		complete_national_focus = POL_First_Secretary_Zawadzki
 		news_event = Polish_October.3
@@ -265,5 +269,143 @@ country_event = {
 
 	option = {
 		name = ZSL.2.a2
+	}
+}
+
+# Request Further Soviet Economic Aid: Moscow answers Warsaw's request for credits.
+country_event = {
+	id = POL_1950s.1
+	title = POL_1950s.1.t
+	desc = POL_1950s.1.d
+	picture = GFX_report_event_molotov_signing_pact
+	is_triggered_only = yes
+
+	option = { # Grant the credits
+		name = POL_1950s.1.a
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0.25 has_war_with = FROM }
+		}
+		FROM = {
+			set_country_flag = POL_soviet_credit_granted
+			if = {
+				limit = { NOT = { cwic_economy_disabled = yes } }
+				ROOT = { save_global_event_target_as = cwic_loan_lender }
+				set_temp_variable = { purchase_amount_temp = 0.5 }
+				set_temp_variable = { lender_temp = 11 }
+				set_temp_variable = { loan_interest_temp = 2 }
+				set_temp_variable = { loan_years_temp = 12 }
+				set_temp_variable = { loan_no_payout_temp = 0 }
+				cwic_take_loan = yes
+			}
+			if = {
+				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
+				COMECON_init_member_state = yes
+				add_to_variable = { COMECON_dependency = 10 }
+				clamp_variable = { var = COMECON_dependency min = 0 max = 100 }
+				custom_effect_tooltip = POL_comecon_dep_up_10_tt
+			}
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			country_event = { id = POL_1950s.2 days = 1 }
+		}
+	}
+	option = { # Refuse
+		name = POL_1950s.1.b
+		ai_chance = { factor = 20 }
+		FROM = {
+			set_country_flag = POL_soviet_credit_refused
+			if = {
+				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
+				COMECON_init_member_state = yes
+				add_to_variable = { COMECON_satisfaction = -5 }
+				clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
+				custom_effect_tooltip = POL_comecon_sat_down_5_tt
+			}
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = { id = POL_1950s.2 days = 1 }
+		}
+	}
+}
+
+# Warsaw learns Moscow's answer.
+country_event = {
+	id = POL_1950s.2
+	title = POL_1950s.2.t
+	desc = {
+		text = POL_1950s.2.d_yes
+		trigger = { has_country_flag = POL_soviet_credit_granted }
+	}
+	desc = {
+		text = POL_1950s.2.d_no
+		trigger = { NOT = { has_country_flag = POL_soviet_credit_granted } }
+	}
+	picture = GFX_report_event_molotov_signing_pact
+	is_triggered_only = yes
+
+	option = {
+		name = POL_1950s.2.a
+	}
+}
+
+# Expand Western Ties: Washington answers Warsaw's request for credits.
+country_event = {
+	id = POL_1950s.3
+	title = POL_1950s.3.t
+	desc = POL_1950s.3.d
+	picture = GFX_report_event_generic_usa_treaty
+	is_triggered_only = yes
+
+	option = { # Extend the credits
+		name = POL_1950s.3.a
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 2 is_historical_focus_on = yes }
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+		set_country_flag = USA_credits_to_POL
+		FROM = {
+			set_country_flag = POL_us_credit_granted
+			if = {
+				limit = { NOT = { cwic_economy_disabled = yes } }
+				ROOT = { save_global_event_target_as = cwic_loan_lender }
+				set_temp_variable = { purchase_amount_temp = 0.3 }
+				set_temp_variable = { lender_temp = 11 }
+				set_temp_variable = { loan_interest_temp = 3 }
+				set_temp_variable = { loan_years_temp = 15 }
+				set_temp_variable = { loan_no_payout_temp = 0 }
+				cwic_take_loan = yes
+			}
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			country_event = { id = POL_1950s.4 days = 1 }
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+	}
+	option = { # Refuse
+		name = POL_1950s.3.b
+		ai_chance = { factor = 40 }
+		FROM = {
+			set_country_flag = POL_us_credit_refused
+			country_event = { id = POL_1950s.4 days = 1 }
+		}
+	}
+}
+
+# Warsaw learns Washington's answer.
+country_event = {
+	id = POL_1950s.4
+	title = POL_1950s.4.t
+	desc = {
+		text = POL_1950s.4.d_yes
+		trigger = { has_country_flag = POL_us_credit_granted }
+	}
+	desc = {
+		text = POL_1950s.4.d_no
+		trigger = { NOT = { has_country_flag = POL_us_credit_granted } }
+	}
+	picture = GFX_report_event_generic_usa_treaty
+	is_triggered_only = yes
+
+	option = {
+		name = POL_1950s.4.a
 	}
 }

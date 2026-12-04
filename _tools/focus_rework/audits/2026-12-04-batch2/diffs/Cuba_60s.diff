@@ -1,0 +1,4702 @@
+diff --git a/Cold War Iron Curtain/common/ideas/cuba.txt b/Cold War Iron Curtain/common/ideas/cuba.txt
+index c2f0770709..db4b01f646 100644
+--- a/Cold War Iron Curtain/common/ideas/cuba.txt	
++++ b/Cold War Iron Curtain/common/ideas/cuba.txt	
+@@ -401,6 +401,56 @@ ideas = {
+ 
+ 			}
+ 		}
++		CUB_missile_crisis_alert = {
++			picture = generic_morale_bonus
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				war_support_factor = 0.05
++				stability_factor = -0.03
++				enemy_justify_war_goal_time = 0.25
++			}
++		}
++
++		CUB_alliance_for_progress = {
++			picture = idea_generic_foreign_capital
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				production_speed_infrastructure_factor = 0.1
++				production_speed_agri_industrial_complex_factor = 0.1
++			}
++		}
++
++		CUB_soviet_sugar_agreement = {
++			picture = CZE_Sugar_industry
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				country_resource_oil = 6
++				production_speed_agri_industrial_complex_factor = 0.05
++			}
++		}
++
++		CUB_internationalist_missions = {
++			picture = FRA_scw_intervention_nationalists_focus
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				send_volunteer_size = 1
++				send_volunteers_tension = -0.25
++			}
++		}
++
++		CUB_world_revolution = {
++			picture = home_of_the_revolution
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				master_ideology_drift = 0.03
++				justify_war_goal_time = -0.1
++			}
++		}
+ 	}
+ 	
+ }
+\ No newline at end of file
+diff --git a/Cold War Iron Curtain/common/national_focus/Cuba_60s.txt b/Cold War Iron Curtain/common/national_focus/Cuba_60s.txt
+index edafc52b43..2f57eeec02 100644
+--- a/Cold War Iron Curtain/common/national_focus/Cuba_60s.txt	
++++ b/Cold War Iron Curtain/common/national_focus/Cuba_60s.txt	
+@@ -11,6 +11,8 @@ focus_tree = {
+ 	focus = {
+ 		id = CUB_the_final_revoultion
+ 		completion_reward = {
++			set_country_flag = CUB_60s_route_counterrevolution
++			custom_effect_tooltip = CUB_60s_route_counterrevolution_tt
+ 		}
+ 		icon = GFX_BreaktheGermans
+ 		search_filters = {
+@@ -23,12 +25,25 @@ focus_tree = {
+ 		x = 47
+ 		y = 1
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CUB_60s_marker_event_tt
++				always = no
++			}
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+ 		id = CUB_bay_of_pigs_victory
+ 		completion_reward = {
++			set_country_flag = CUB_60s_route_exile_government
++			custom_effect_tooltip = CUB_60s_route_counterrevolution_tt
++			if = {
++				limit = { country_exists = USA NOT = { check_variable = { Sphere_Leader = USA.id } } }
++				set_temp_variable = { New_sphere_leader = USA.id }
++				add_to_sphere = yes
++			}
+ 		}
+ 		icon = GFX_MilitaryGovernment
+ 		search_filters = {
+@@ -41,14 +56,22 @@ focus_tree = {
+ 		x = 49
+ 		y = 1
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CUB_60s_marker_event_tt
++				always = no
++			}
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+ 		id = CUB_victorious_blaze
+ 		completion_reward = {
++			set_country_flag = CUB_60s_route_revolution
++			custom_effect_tooltip = CUB_60s_route_revolution_tt
+ 		}
+-		icon = GFX_BurningGlobe
++		icon = GFX_Castro_2
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+@@ -56,14 +79,20 @@ focus_tree = {
+ 		x = 90
+ 		y = 1
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CUB_60s_marker_event_tt
++				always = no
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CUB_the_cuban_missile_crisis
+ 		completion_reward = {
++			add_timed_idea = { idea = CUB_missile_crisis_alert days = 365 }
++			set_variable = { THIS.idea_len_@token:CUB_missile_crisis_alert = 365 }
++			set_variable = { THIS.idea_date_@token:CUB_missile_crisis_alert = global.num_days }
+ 		}
+-		icon = GFX_cuba_crisis
++		icon = GFX_Cuban_Missle_Crisis
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+@@ -71,16 +100,33 @@ focus_tree = {
+ 		x = 78
+ 		y = 1
+ 		available = {
+-			SOV = {
+-				has_country_flag = Cuban_Missiles
++			custom_trigger_tooltip = {
++				tooltip = CUB_60s_missiles_accepted_tt
++				OR = {
++					has_country_flag = CUB_accepted_soviet_missiles
++					AND = {
++						country_exists = SOV
++						SOV = { has_country_flag = Cuban_Missiles }
++					}
++				}
+ 			}
+ 		}
+ 		bypass = {
+-			NOT = {
+-				SOV = {
+-					has_country_leader = {
+-						name = "Nikita Khrushchev"
+-						ruling_only = yes
++			OR = {
++				NOT = { country_exists = SOV }
++				AND = {
++					NOT = { has_country_flag = CUB_accepted_soviet_missiles }
++					NOT = { SOV = { has_country_flag = Cuban_Missiles } }
++					OR = {
++						date > 1964.1.1
++						NOT = {
++							SOV = {
++								has_country_leader = {
++									name = "Nikita Khrushchev"
++									ruling_only = yes
++								}
++							}
++						}
+ 					}
+ 				}
+ 			}
+@@ -96,9 +142,13 @@ focus_tree = {
+ 		x = 64
+ 		y = 1
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CUB_60s_marker_event_tt
++				always = no
++			}
+ 		}
+ 		completion_reward = {
++			set_country_flag = CUB_60s_route_posadist
+ 			set_politics = {
+ 				ruling_party = trotskyism
+ 				elections_allowed = no
+@@ -107,6 +157,14 @@ focus_tree = {
+ 				ideology = trotskyism
+ 				popularity = 0.4
+ 			}
++			if = {
++				limit = { NOT = { has_country_leader = { name = "Juan Posadas" ruling_only = yes } } }
++				create_country_leader = {
++					name = "Juan Posadas"
++					picture = "posadas.dds"
++					ideology = posadism
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -115,7 +173,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 48
+ 		y = 2
+ 		available = {
+@@ -129,8 +187,9 @@ focus_tree = {
+ 			}
+ 		}
+ 		completion_reward = {
+-			add_political_power = 200
+-			army_experience = 20
++			add_political_power = 50
++			army_experience = 10
++			increase_cpi_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -146,12 +205,10 @@ focus_tree = {
+ 		x = 46
+ 		y = 3
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = anti_communist_propaganda
+-				days = 365
+-			}
++			add_timed_idea = { idea = anti_communist_propaganda days = 365 }
+ 			set_variable = { THIS.idea_len_@token:anti_communist_propaganda = 365 }
+ 			set_variable = { THIS.idea_date_@token:anti_communist_propaganda = global.num_days }
++			add_popularity = { ideology = communism popularity = -0.05 }
+ 		}
+ 	}
+ 	focus = {
+@@ -170,12 +227,9 @@ focus_tree = {
+ 			has_country_flag = CUB_1958_STERLING
+ 		}
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_stability = 0.05
+-			add_timed_idea = {
+-				idea = death_squads
+-				days = 365
+-			}
++			set_temp_variable = { corruption_change_temp = -0.02 }
++			cwic_change_corruption = yes
++			add_timed_idea = { idea = death_squads days = 365 }
+ 			set_variable = { THIS.idea_len_@token:death_squads = 365 }
+ 			set_variable = { THIS.idea_date_@token:death_squads = global.num_days }
+ 		}
+@@ -186,7 +240,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_anti_communist_rhetoric_1960
+ 			focus = CUB_prosecution_of_batistos
+@@ -197,19 +251,20 @@ focus_tree = {
+ 		x = 45
+ 		y = 4
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = large_increase
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			custom_effect_tooltip = CUB_60s_usa_deal_tt
++			if = {
++				limit = { country_exists = USA }
++				USA = { country_event = { id = cuba.4100 days = 1 } }
+ 			}
+ 		}
++		available = {
++			country_exists = USA
++			NOT = { has_war_with = USA }
++		}
++		ai_will_do = {
++			factor = 3
++			modifier = { factor = 0 USA = { has_war_with = ROOT } }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_strike_against_leftist_strongholds
+@@ -224,13 +279,10 @@ focus_tree = {
+ 		x = 46
+ 		y = 5
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = repression
+-				days = 365
+-			}
++			add_timed_idea = { idea = repression days = 365 }
+ 			set_variable = { THIS.idea_len_@token:repression = 365 }
+ 			set_variable = { THIS.idea_date_@token:repression = global.num_days }
+-			add_political_power = 200
++			increase_cpi_policy = yes
+ 			add_ideas = communism_banned
+ 		}
+ 	}
+@@ -240,7 +292,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_prosecution_of_batistos
+ 			focus = CUB_anti_communist_rhetoric_1960
+@@ -251,7 +303,16 @@ focus_tree = {
+ 		x = 51
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = neutrality_idea
++			if = {
++				limit = { NOT = { check_variable = { Sphere_Leader = 0 } } }
++				remove_from_sphere = yes
++			}
++			add_timed_idea = { idea = neutrality_idea days = 730 }
++			set_variable = { THIS.idea_len_@token:neutrality_idea = 730 }
++			set_variable = { THIS.idea_date_@token:neutrality_idea = global.num_days }
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -267,14 +328,9 @@ focus_tree = {
+ 		x = 50
+ 		y = 5
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_stability = 0.05
+-			add_timed_idea = {
+-				idea = repression
+-				days = 365
+-			}
+-			set_variable = { THIS.idea_len_@token:repression = 365 }
+-			set_variable = { THIS.idea_date_@token:repression = global.num_days }
++			set_temp_variable = { corruption_change_temp = -0.03 }
++			cwic_change_corruption = yes
++			add_stability = 0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -294,9 +350,27 @@ focus_tree = {
+ 		x = 51
+ 		y = 6
+ 		completion_reward = {
+-			add_stability = -0.1
+-			add_political_power = 200
+-			add_war_support = 0.05
++			if = {
++				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				315 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
++				}
++			}
++			set_temp_variable = { corruption_change_temp = 0.02 }
++			cwic_change_corruption = yes
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -305,59 +379,55 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_an_night_to_remember
+ 		}
+ 		x = 64
+ 		y = 2
+ 		completion_reward = {
+-			remove_ideas = SOV_government_corruption
+-			add_timed_idea = {
+-				idea = trotskyism_drift
+-				days = 500
+-			}
++			add_timed_idea = { idea = trotskyism_drift days = 500 }
+ 			set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
+ 			set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+-			BOL = {
+-				add_timed_idea = {
+-					idea = trotskyism_drift
+-					days = 500
++			if = {
++				limit = { country_exists = BOL NOT = { has_war_with = BOL } }
++				BOL = {
++					add_timed_idea = { idea = trotskyism_drift days = 500 }
++					set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++					set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 				}
+-				set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
+-				set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 			}
+-			ARG = {
+-				add_timed_idea = {
+-					idea = trotskyism_drift
+-					days = 500
++			if = {
++				limit = { country_exists = ARG NOT = { has_war_with = ARG } }
++				ARG = {
++					add_timed_idea = { idea = trotskyism_drift days = 500 }
++					set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++					set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 				}
+-				set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
+-				set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 			}
+-			BRA = {
+-				add_timed_idea = {
+-					idea = trotskyism_drift
+-					days = 500
++			if = {
++				limit = { country_exists = BRA NOT = { has_war_with = BRA } }
++				BRA = {
++					add_timed_idea = { idea = trotskyism_drift days = 500 }
++					set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++					set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 				}
+-				set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
+-				set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 			}
+-			CHL = {
+-				add_timed_idea = {
+-					idea = trotskyism_drift
+-					days = 500
++			if = {
++				limit = { country_exists = CHL NOT = { has_war_with = CHL } }
++				CHL = {
++					add_timed_idea = { idea = trotskyism_drift days = 500 }
++					set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++					set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 				}
+-				set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
+-				set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 			}
+-			PRU = {
+-				add_timed_idea = {
+-					idea = trotskyism_drift
+-					days = 500
++			if = {
++				limit = { country_exists = PRU NOT = { has_war_with = PRU } }
++				PRU = {
++					add_timed_idea = { idea = trotskyism_drift days = 500 }
++					set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++					set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 				}
+-				set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
+-				set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 			}
+ 		}
+ 	}
+@@ -374,8 +444,8 @@ focus_tree = {
+ 		x = 62
+ 		y = 3
+ 		completion_reward = {
+-			add_ideas = militarism_focus
+-			add_war_support = 0.1
++			add_popularity = { ideology = trotskyism popularity = 0.1 }
++			add_war_support = 0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -397,6 +467,9 @@ focus_tree = {
+ 			add_stability = 0.05
+ 			set_cosmetic_tag = CUB_AUTONOMIST
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_full_autonomous_juristriction
+@@ -411,7 +484,11 @@ focus_tree = {
+ 		x = 57
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = rights_for_people
++			if = {
++				limit = { check_variable = { current_workers_policy < 6 } }
++				set_temp_variable = { policy_target_temp = 6 }
++				swap_workers_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -430,8 +507,8 @@ focus_tree = {
+ 		x = 58
+ 		y = 6
+ 		completion_reward = {
+-			add_ideas = agrarian_reform
+-			add_ideas = Collectivize_the_Artisans
++			step_towards_planned = yes
++			step_towards_public = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -450,7 +527,9 @@ focus_tree = {
+ 		x = 59
+ 		y = 7
+ 		completion_reward = {
+-			add_ideas = political_commissars_focus
++			add_timed_idea = { idea = political_commissars_focus days = 730 }
++			set_variable = { THIS.idea_len_@token:political_commissars_focus = 730 }
++			set_variable = { THIS.idea_date_@token:political_commissars_focus = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -466,7 +545,9 @@ focus_tree = {
+ 		x = 66
+ 		y = 3
+ 		completion_reward = {
+-			add_ideas = ideological_fanaticism_focus
++			add_timed_idea = { idea = ideological_fanaticism_focus days = 730 }
++			set_variable = { THIS.idea_len_@token:ideological_fanaticism_focus = 730 }
++			set_variable = { THIS.idea_date_@token:ideological_fanaticism_focus = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -488,6 +569,9 @@ focus_tree = {
+ 			add_stability = 0.05
+ 			set_cosmetic_tag = CUB_UNION_STATE
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_the_posadist_fifth_international
+@@ -524,107 +608,8 @@ focus_tree = {
+ 		x = 62
+ 		y = 6
+ 		completion_reward = {
+-			navy_experience = 25
+-			if = {
+-				limit = {
+-					NOT = {
+-						any_owned_state = {
+-							dockyard > 0
+-							free_building_slots = {
+-								building = dockyard
+-								size > 2
+-								include_locked = yes
+-							}
+-						}
+-					}
+-					any_owned_state = {
+-						is_coastal = yes
+-					}
+-				}
+-				random_owned_controlled_state = {
+-					limit = {
+-						is_coastal = yes
+-						free_building_slots = {
+-							building = dockyard
+-							size > 2
+-							include_locked = yes
+-						}
+-					}
+-					add_extra_state_shared_building_slots = 3
+-					add_building_construction = {
+-						type = dockyard
+-						level = 3
+-						instant_build = yes
+-					}
+-				}
+-				set_country_flag = naval_effort_built
+-			}
+-			if = {
+-				limit = {
+-					NOT = {
+-						has_country_flag = naval_effort_built
+-					}
+-					any_owned_state = {
+-						dockyard > 0
+-						free_building_slots = {
+-							building = dockyard
+-							size > 2
+-							include_locked = yes
+-						}
+-					}
+-				}
+-				random_owned_controlled_state = {
+-					limit = {
+-						dockyard > 0
+-						free_building_slots = {
+-							building = dockyard
+-							size > 2
+-							include_locked = yes
+-						}
+-					}
+-					add_extra_state_shared_building_slots = 3
+-					add_building_construction = {
+-						type = dockyard
+-						level = 3
+-						instant_build = yes
+-					}
+-				}
+-				set_country_flag = naval_effort_built
+-			}
+-			if = {
+-				limit = {
+-					NOT = {
+-						has_country_flag = naval_effort_built
+-					}
+-					NOT = {
+-						any_owned_state = {
+-							free_building_slots = {
+-								building = dockyard
+-								size > 2
+-								include_locked = yes
+-							}
+-						}
+-					}
+-				}
+-				random_state = {
+-					limit = {
+-						controller = {
+-							tag = ROOT
+-						}
+-						free_building_slots = {
+-							building = dockyard
+-							size > 2
+-							include_locked = yes
+-						}
+-					}
+-					add_extra_state_shared_building_slots = 3
+-					add_building_construction = {
+-						type = dockyard
+-						level = 3
+-						instant_build = yes
+-					}
+-				}
+-			}
++			increase_navy_policy = yes
++			navy_experience = 15
+ 		}
+ 	}
+ 	focus = {
+@@ -643,6 +628,7 @@ focus_tree = {
+ 			add_tech_bonus = {
+ 				name = nuclear_bonus
+ 				bonus = 0.15
++				uses = 1
+ 				category = nuclear
+ 			}
+ 		}
+@@ -660,7 +646,10 @@ focus_tree = {
+ 		x = 71
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = gulag_politic
++			increase_cpi_policy = yes
++			add_timed_idea = { idea = gulag_politic days = 365 }
++			set_variable = { THIS.idea_len_@token:gulag_politic = 365 }
++			set_variable = { THIS.idea_date_@token:gulag_politic = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -679,8 +668,10 @@ focus_tree = {
+ 		x = 70
+ 		y = 6
+ 		completion_reward = {
+-			add_ideas = agrarian_reform
+-			add_ideas = death_squads
++			step_towards_public = yes
++			add_timed_idea = { idea = death_squads days = 365 }
++			set_variable = { THIS.idea_len_@token:death_squads = 365 }
++			set_variable = { THIS.idea_date_@token:death_squads = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -699,13 +690,7 @@ focus_tree = {
+ 		x = 68
+ 		y = 8
+ 		completion_reward = {
+-			add_ideas = KOR_education_reform
+-			# 2026-07-05: was add_tech_bonus category = space_research (tree deleted)
+-			add_breakthrough_points = {
+-				specialization = specialization_space
+-				value = 1
+-			}
+-			# 2026-07-05: was add_tech_bonus category = space_research (tree deleted)
++			increase_space_policy = yes
+ 			add_breakthrough_points = {
+ 				specialization = specialization_space
+ 				value = 1
+@@ -728,7 +713,12 @@ focus_tree = {
+ 		x = 69
+ 		y = 7
+ 		completion_reward = {
+-			add_research_slot = 1
++			add_tech_bonus = {
++				name = marine_communication_bonus
++				bonus = 0.25
++				uses = 1
++				category = maritime_sonar
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -737,17 +727,26 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_the_cuban_missile_crisis
+ 		}
+ 		x = 78
+ 		y = 2
+ 		completion_reward = {
+-			SOV = {
+-				give_guarantee = CUB
++			custom_effect_tooltip = CUB_60s_soviet_guarantee_tt
++			if = {
++				limit = { country_exists = SOV }
++				SOV = { country_event = { id = cuba.4102 days = 1 } }
+ 			}
+ 		}
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_cuban_missiles
+@@ -762,13 +761,18 @@ focus_tree = {
+ 		x = 78
+ 		y = 3
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_building_construction = {
+-					type = air_base
+-					level = 5
+-					instant_build = yes
++			set_country_flag = CUB_hosts_soviet_missiles
++			if = {
++				limit = { 315 = { is_controlled_by = ROOT } }
++				315 = {
++					add_building_construction = {
++						type = air_base
++						level = 2
++						instant_build = yes
++					}
+ 				}
+ 			}
++			increase_air_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -787,7 +791,13 @@ focus_tree = {
+ 		x = 76
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = military_expansion
++			add_timed_idea = { idea = military_expansion days = 730 }
++			set_variable = { THIS.idea_len_@token:military_expansion = 730 }
++			set_variable = { THIS.idea_date_@token:military_expansion = global.num_days }
++		}
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
+ 		}
+ 	}
+ 	focus = {
+@@ -809,10 +819,16 @@ focus_tree = {
+ 			}
+ 			DOM = {
+ 				every_owned_state = {
+-					add_core_of = CUB
++					add_claim_by = ROOT
+ 				}
+ 			}
+ 		}
++		available = {
++			country_exists = DOM
++		}
++		bypass = {
++			NOT = { country_exists = DOM }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_attack_haiti
+@@ -833,10 +849,16 @@ focus_tree = {
+ 			}
+ 			HAI = {
+ 				every_owned_state = {
+-					add_core_of = CUB
++					add_claim_by = ROOT
+ 				}
+ 			}
+ 		}
++		available = {
++			country_exists = HAI
++		}
++		bypass = {
++			NOT = { country_exists = HAI }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_prepare_for_an_us_counterattack
+@@ -854,7 +876,14 @@ focus_tree = {
+ 		x = 80
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = recruitment_propaganda
++			add_timed_idea = { idea = recruitment_propaganda days = 730 }
++			set_variable = { THIS.idea_len_@token:recruitment_propaganda = 730 }
++			set_variable = { THIS.idea_date_@token:recruitment_propaganda = global.num_days }
++			increase_military_policy = yes
++		}
++		ai_will_do = {
++			factor = 3
++			modifier = { factor = 10 is_historical_focus_on = yes }
+ 		}
+ 	}
+ 	focus = {
+@@ -870,38 +899,27 @@ focus_tree = {
+ 		x = 79
+ 		y = 5
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				limit = {
+-					free_building_slots = {
+-						building = anti_air_building
+-						size > 3
++			if = {
++				limit = { 315 = { is_controlled_by = ROOT } }
++				315 = {
++					add_building_construction = {
++						type = anti_air_building
++						level = 2
++						instant_build = yes
+ 					}
+ 				}
+-				add_building_construction = {
+-					type = anti_air_building
+-					level = 2
+-					instant_build = yes
+-				}
+-				ROOT = {
+-					set_country_flag = aviation_effort_2_AB
+-				}
+ 			}
+-			random_owned_controlled_state = {
+-				limit = {
+-					free_building_slots = {
+-						building = anti_air_building
+-						size > 3
++			if = {
++				limit = { 1111 = { is_controlled_by = ROOT } }
++				1111 = {
++					add_building_construction = {
++						type = anti_air_building
++						level = 2
++						instant_build = yes
+ 					}
+ 				}
+-				add_building_construction = {
+-					type = anti_air_building
+-					level = 2
+-					instant_build = yes
+-				}
+-				ROOT = {
+-					set_country_flag = aviation_effort_2_AB
+-				}
+ 			}
++			set_country_flag = aviation_effort_2_AB
+ 		}
+ 	}
+ 	focus = {
+@@ -931,15 +949,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_victorious_blaze
+ 		}
+ 		x = 90
+ 		y = 2
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_stability = 0.05
++			add_political_power = 50
++			add_stability = 0.03
+ 			country_event = cuba.1001
+ 		}
+ 	}
+@@ -961,7 +979,19 @@ focus_tree = {
+ 			}
+ 		}
+ 		completion_reward = {
+-			add_political_power = 200
++			if = {
++				limit = { has_idea = organized_crime_problem }
++				remove_ideas = organized_crime_problem
++			}
++			else = {
++				set_temp_variable = { corruption_change_temp = -0.02 }
++				cwic_change_corruption = yes
++			}
++			if = {
++				limit = { check_variable = { current_womens_policy < 3 } }
++				set_temp_variable = { policy_target_temp = 3 }
++				swap_womens_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -977,7 +1007,8 @@ focus_tree = {
+ 		x = 86
+ 		y = 4
+ 		completion_reward = {
+-			remove_ideas = SOV_government_corruption
++			set_temp_variable = { corruption_change_temp = -0.04 }
++			cwic_change_corruption = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -998,7 +1029,8 @@ focus_tree = {
+ 			}
+ 		}
+ 		completion_reward = {
+-			add_war_support = 0.1
++			increase_cpi_policy = yes
++			add_war_support = 0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -1007,7 +1039,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_the_shut_down_of_brothels
+ 		}
+@@ -1017,8 +1049,8 @@ focus_tree = {
+ 		x = 90
+ 		y = 4
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_stability = -0.05
++			add_popularity = { ideology = communism popularity = 0.05 }
++			add_stability = -0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -1034,7 +1066,9 @@ focus_tree = {
+ 		x = 94
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = KOR_education_reform
++			increase_education_rate = yes
++			set_temp_variable = { literate_change = 10 }
++			nep_ed_increase_literate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1056,7 +1090,7 @@ focus_tree = {
+ 		x = 90
+ 		y = 5
+ 		completion_reward = {
+-			add_political_power = 200
++			add_political_power = 50
+ 			add_stability = 0.05
+ 		}
+ 	}
+@@ -1073,13 +1107,10 @@ focus_tree = {
+ 		x = 85
+ 		y = 6
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = repression
+-				days = 365
+-			}
++			add_timed_idea = { idea = repression days = 365 }
+ 			set_variable = { THIS.idea_len_@token:repression = 365 }
+ 			set_variable = { THIS.idea_date_@token:repression = global.num_days }
+-			add_stability = -0.05
++			add_stability = -0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -1095,10 +1126,11 @@ focus_tree = {
+ 		x = 89
+ 		y = 6
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_popularity = {
+-				ideology = communism
+-				popularity = 0.2
++			add_popularity = { ideology = communism popularity = 0.1 }
++			if = {
++				limit = { check_variable = { current_media_policy > 2 } }
++				set_temp_variable = { policy_target_temp = 2 }
++				swap_media_ideas = yes
+ 			}
+ 		}
+ 	}
+@@ -1115,7 +1147,8 @@ focus_tree = {
+ 		x = 91
+ 		y = 6
+ 		completion_reward = {
+-			add_ideas = VIN_peoples_army
++			increase_military_policy = yes
++			army_experience = 15
+ 		}
+ 	}
+ 	focus = {
+@@ -1131,7 +1164,9 @@ focus_tree = {
+ 		x = 95
+ 		y = 6
+ 		completion_reward = {
+-			add_ideas = military_youth_focus
++			add_timed_idea = { idea = military_youth_focus days = 730 }
++			set_variable = { THIS.idea_len_@token:military_youth_focus = 730 }
++			set_variable = { THIS.idea_date_@token:military_youth_focus = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -1160,18 +1195,13 @@ focus_tree = {
+ 		y = 7
+ 		completion_reward = {
+ 			add_stability = 0.05
+-			add_popularity = {
+-				ideology = democratic
+-				popularity = 0.25
+-			}
+-			add_popularity = {
+-				ideology = socialist
+-				popularity = 0.25
+-			}
+-			add_popularity = {
+-				ideology = Social_Democratic
+-				popularity = 0.25
+-			}
++			add_popularity = { ideology = democratic popularity = 0.08 }
++			add_popularity = { ideology = socialist popularity = 0.08 }
++			add_popularity = { ideology = Social_Democratic popularity = 0.08 }
++		}
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
+ 		}
+ 	}
+ 	focus = {
+@@ -1199,7 +1229,12 @@ focus_tree = {
+ 		x = 87
+ 		y = 7
+ 		completion_reward = {
+-			add_ideas = paramilitarism_focus
++			add_popularity = { ideology = communism popularity = 0.1 }
++			step_towards_planned = yes
++		}
++		ai_will_do = {
++			factor = 2
++			modifier = { factor = 10 is_historical_focus_on = yes }
+ 		}
+ 	}
+ 	focus = {
+@@ -1229,6 +1264,10 @@ focus_tree = {
+ 				elections_allowed = no
+ 			}
+ 		}
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_state_visit_to_the_USA
+@@ -1236,7 +1275,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_one_party_socialism_in_the_cuban_state
+ 			focus = CUB_path_to_democracy
+@@ -1244,17 +1283,10 @@ focus_tree = {
+ 		x = 90
+ 		y = 8
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = small_increase
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = small_increase
+-				}
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_increase }
++				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+ 		}
+ 	}
+@@ -1279,17 +1311,14 @@ focus_tree = {
+ 				ruling_party = democratic
+ 				elections_allowed = yes
+ 			}
+-			add_popularity = {
+-				ideology = democratic
+-				popularity = 0.35
+-			}
+-			add_timed_idea = {
+-				idea = liberty_ethos_focus
+-				days = 600
+-			}
++			add_popularity = { ideology = democratic popularity = 0.2 }
++			add_timed_idea = { idea = liberty_ethos_focus days = 600 }
+ 			set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 600 }
+ 			set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_increase_wages_for_the_middle_class
+@@ -1304,7 +1333,11 @@ focus_tree = {
+ 		x = 93
+ 		y = 9
+ 		completion_reward = {
+-			add_ideas = increase_the_wages
++			if = {
++				limit = { check_variable = { current_workers_policy < 5 } }
++				set_temp_variable = { policy_target_temp = 5 }
++				swap_workers_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1320,7 +1353,8 @@ focus_tree = {
+ 		x = 92
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = the_american_welfare_state
++			increase_welfare_rate = yes
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1336,38 +1370,38 @@ focus_tree = {
+ 		x = 95
+ 		y = 10
+ 		completion_reward = {
+-			add_stability = -0.15
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
++			add_stability = -0.05
++			if = {
++				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				315 = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 20 }
++						cwic_add_development_progress = yes
+ 					}
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			}
++			if = {
++				limit = { 1114 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1114 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
+ 					}
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
+ 			}
+ 		}
+ 	}
+@@ -1387,8 +1421,14 @@ focus_tree = {
+ 		x = 94
+ 		y = 11
+ 		completion_reward = {
+-			add_political_power = 200
+-			add_stability = 0.1
++			if = {
++				limit = { 1113 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1113 = { terraforming_or_something_idk = yes }
++			}
++			else = {
++				capital_scope = { terraforming_or_something_idk = yes }
++			}
++			add_stability = 0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -1423,6 +1463,9 @@ focus_tree = {
+ 			set_variable = { THIS.idea_len_@token:socialism_drift = 600 }
+ 			set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_progressive_land_reform
+@@ -1438,7 +1481,23 @@ focus_tree = {
+ 		x = 97
+ 		y = 9
+ 		completion_reward = {
+-			add_ideas = land_reform
++			step_towards_public = yes
++			if = {
++				limit = { 1111 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1111 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1454,8 +1513,8 @@ focus_tree = {
+ 		x = 97
+ 		y = 11
+ 		completion_reward = {
+-			add_political_power = 120
+-			add_stability = 0.1
++			add_stability = 0.05
++			increase_service_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1474,7 +1533,10 @@ focus_tree = {
+ 		x = 93
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = embrace_free_trade
++			step_towards_market = yes
++			add_timed_idea = { idea = embrace_free_trade days = 730 }
++			set_variable = { THIS.idea_len_@token:embrace_free_trade = 730 }
++			set_variable = { THIS.idea_date_@token:embrace_free_trade = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -1490,7 +1552,9 @@ focus_tree = {
+ 		x = 90
+ 		y = 13
+ 		completion_reward = {
+-			add_ideas = Permament_Revolution
++			add_timed_idea = { idea = CUB_world_revolution days = 730 }
++			set_variable = { THIS.idea_len_@token:CUB_world_revolution = 730 }
++			set_variable = { THIS.idea_date_@token:CUB_world_revolution = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -1506,8 +1570,8 @@ focus_tree = {
+ 		x = 97
+ 		y = 15
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_ideas = increased_encryption
++			add_political_power = 50
++			add_war_support = 0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -1524,71 +1588,60 @@ focus_tree = {
+ 		y = 16
+ 		completion_reward = {
+ 			if = {
+-				limit = {
+-					has_government = communism
+-				}
+-				ARG = {
+-					add_timed_idea = {
+-						idea = internationalism
+-						days = 500
++				limit = { country_exists = ARG NOT = { has_war_with = ARG } }
++				if = {
++					limit = { has_government = communism }
++					ARG = {
++						add_timed_idea = { idea = internationalism days = 500 }
++						set_variable = { THIS.idea_len_@token:internationalism = 500 }
++						set_variable = { THIS.idea_date_@token:internationalism = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:internationalism = 500 }
+-					set_variable = { THIS.idea_date_@token:internationalism = global.num_days }
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = maoism
+ 				}
+-				ARG = {
+-					add_timed_idea = {
+-						idea = maoist_drift
+-						days = 500
++				else_if = {
++					limit = { has_government = maoism }
++					ARG = {
++						add_timed_idea = { idea = maoist_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:maoist_drift = 500 }
++						set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:maoist_drift = 500 }
+-					set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = socialist
+ 				}
+-				ARG = {
+-					add_timed_idea = {
+-						idea = socialism_drift
+-						days = 500
++				else_if = {
++					limit = { has_government = trotskyism }
++					ARG = {
++						add_timed_idea = { idea = trotskyism_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++						set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:socialism_drift = 500 }
+-					set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = Social_Democratic
+ 				}
+-				ARG = {
+-					add_timed_idea = {
+-						idea = Market_Socialist_Drift
+-						days = 500
++				else_if = {
++					limit = { has_government = socialist }
++					ARG = {
++						add_timed_idea = { idea = socialism_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:socialism_drift = 500 }
++						set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 500 }
+-					set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = democratic
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					ARG = {
++						add_timed_idea = { idea = Market_Socialist_Drift days = 500 }
++						set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 500 }
++						set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
++					}
+ 				}
+-				ARG = {
+-					add_timed_idea = {
+-						idea = liberty_ethos_focus
+-						days = 500
++				else_if = {
++					limit = { has_government = democratic }
++					ARG = {
++						add_timed_idea = { idea = liberty_ethos_focus days = 500 }
++						set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 500 }
++						set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 500 }
+-					set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = ARG }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_bolivian_socialism
+@@ -1604,71 +1657,60 @@ focus_tree = {
+ 		y = 16
+ 		completion_reward = {
+ 			if = {
+-				limit = {
+-					has_government = communism
+-				}
+-				BOL = {
+-					add_timed_idea = {
+-						idea = internationalism
+-						days = 500
++				limit = { country_exists = BOL NOT = { has_war_with = BOL } }
++				if = {
++					limit = { has_government = communism }
++					BOL = {
++						add_timed_idea = { idea = internationalism days = 500 }
++						set_variable = { THIS.idea_len_@token:internationalism = 500 }
++						set_variable = { THIS.idea_date_@token:internationalism = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:internationalism = 500 }
+-					set_variable = { THIS.idea_date_@token:internationalism = global.num_days }
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = maoism
+ 				}
+-				BOL = {
+-					add_timed_idea = {
+-						idea = maoist_drift
+-						days = 500
++				else_if = {
++					limit = { has_government = maoism }
++					BOL = {
++						add_timed_idea = { idea = maoist_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:maoist_drift = 500 }
++						set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:maoist_drift = 500 }
+-					set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = socialist
+ 				}
+-				BOL = {
+-					add_timed_idea = {
+-						idea = socialism_drift
+-						days = 500
++				else_if = {
++					limit = { has_government = trotskyism }
++					BOL = {
++						add_timed_idea = { idea = trotskyism_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++						set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:socialism_drift = 500 }
+-					set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = Social_Democratic
+ 				}
+-				BOL = {
+-					add_timed_idea = {
+-						idea = Market_Socialist_Drift
+-						days = 500
++				else_if = {
++					limit = { has_government = socialist }
++					BOL = {
++						add_timed_idea = { idea = socialism_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:socialism_drift = 500 }
++						set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 500 }
+-					set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = democratic
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					BOL = {
++						add_timed_idea = { idea = Market_Socialist_Drift days = 500 }
++						set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 500 }
++						set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
++					}
+ 				}
+-				BOL = {
+-					add_timed_idea = {
+-						idea = liberty_ethos_focus
+-						days = 500
++				else_if = {
++					limit = { has_government = democratic }
++					BOL = {
++						add_timed_idea = { idea = liberty_ethos_focus days = 500 }
++						set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 500 }
++						set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 500 }
+-					set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = BOL }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_racial_opptunity
+@@ -1683,7 +1725,11 @@ focus_tree = {
+ 		x = 100
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = rights_for_people
++			if = {
++				limit = { check_variable = { current_minorities_policy < 4 } }
++				set_temp_variable = { policy_target_temp = 4 }
++				swap_minorities_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1700,71 +1746,60 @@ focus_tree = {
+ 		y = 16
+ 		completion_reward = {
+ 			if = {
+-				limit = {
+-					has_government = communism
+-				}
+-				COL = {
+-					add_timed_idea = {
+-						idea = internationalism
+-						days = 500
++				limit = { country_exists = COL NOT = { has_war_with = COL } }
++				if = {
++					limit = { has_government = communism }
++					COL = {
++						add_timed_idea = { idea = internationalism days = 500 }
++						set_variable = { THIS.idea_len_@token:internationalism = 500 }
++						set_variable = { THIS.idea_date_@token:internationalism = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:internationalism = 500 }
+-					set_variable = { THIS.idea_date_@token:internationalism = global.num_days }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = maoism
+-				}
+-				COL = {
+-					add_timed_idea = {
+-						idea = maoist_drift
+-						days = 500
++				else_if = {
++					limit = { has_government = maoism }
++					COL = {
++						add_timed_idea = { idea = maoist_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:maoist_drift = 500 }
++						set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:maoist_drift = 500 }
+-					set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = socialist
+ 				}
+-				COL = {
+-					add_timed_idea = {
+-						idea = socialism_drift
+-						days = 500
++				else_if = {
++					limit = { has_government = trotskyism }
++					COL = {
++						add_timed_idea = { idea = trotskyism_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++						set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:socialism_drift = 500 }
+-					set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = Social_Democratic
+-				}
+-				COL = {
+-					add_timed_idea = {
+-						idea = Market_Socialist_Drift
+-						days = 500
++				else_if = {
++					limit = { has_government = socialist }
++					COL = {
++						add_timed_idea = { idea = socialism_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:socialism_drift = 500 }
++						set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 500 }
+-					set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = democratic
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					COL = {
++						add_timed_idea = { idea = Market_Socialist_Drift days = 500 }
++						set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 500 }
++						set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
++					}
+ 				}
+-				COL = {
+-					add_timed_idea = {
+-						idea = liberty_ethos_focus
+-						days = 500
++				else_if = {
++					limit = { has_government = democratic }
++					COL = {
++						add_timed_idea = { idea = liberty_ethos_focus days = 500 }
++						set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 500 }
++						set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 500 }
+-					set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = COL }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_social_democratism
+@@ -1798,6 +1833,9 @@ focus_tree = {
+ 			set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 600 }
+ 			set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_extensive_taxation
+@@ -1813,7 +1851,8 @@ focus_tree = {
+ 		x = 103
+ 		y = 9
+ 		completion_reward = {
+-			add_ideas = tax_increase
++			increase_tax_rate = yes
++			increase_corporate_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1829,7 +1868,11 @@ focus_tree = {
+ 		x = 103
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = increase_the_wages
++			if = {
++				limit = { check_variable = { current_workers_policy < 6 } }
++				set_temp_variable = { policy_target_temp = 6 }
++				swap_workers_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1848,19 +1891,25 @@ focus_tree = {
+ 		x = 100
+ 		y = 12
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = DDR
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = DDR }
++				add_opinion_modifier = { target = DDR modifier = medium_increase }
++				DDR = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+ 			}
+-			DDR = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			add_tech_bonus = {
++				name = industrial_bonus
++				bonus = 0.2
++				uses = 1
++				category = industry
+ 			}
+ 		}
++		available = {
++			country_exists = DDR
++			NOT = { has_war_with = DDR }
++		}
++		bypass = {
++			NOT = { country_exists = DDR }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_soviet_scientists
+@@ -1875,7 +1924,9 @@ focus_tree = {
+ 		x = 105
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = progress_cult_focus
++			add_timed_idea = { idea = progress_cult_focus days = 730 }
++			set_variable = { THIS.idea_len_@token:progress_cult_focus = 730 }
++			set_variable = { THIS.idea_date_@token:progress_cult_focus = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -1891,25 +1942,24 @@ focus_tree = {
+ 		x = 107
+ 		y = 9
+ 		completion_reward = {
+-			add_ideas = agrarian_reform
+-			add_stability = -0.05
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
+-					}
++			step_towards_public = yes
++			add_stability = -0.03
++			if = {
++				limit = { 1111 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1111 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
++					}
+ 				}
+ 			}
+-			add_political_power = -100
+ 		}
+ 	}
+ 	focus = {
+@@ -1927,8 +1977,8 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = jet_rocket_bonus
+-				bonus = 0.5
+-				uses = 2
++				bonus = 0.25
++				uses = 1
+ 				category = rocketry
+ 				category = fighter_multirole
+ 			}
+@@ -1942,37 +1992,46 @@ focus_tree = {
+ 		}
+ 		cost = 10
+ 		prerequisite = {
+-			focus = CUB_rally_for_rocketry
++			focus = CUB_equal_wages
+ 		}
+ 		prerequisite = {
+-			focus = CUB_equal_wages
++			focus = CUB_transfer_of_property
+ 		}
+ 		x = 107
+ 		y = 12
+ 		completion_reward = {
+-			add_stability = -0.1
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
++			step_towards_public = yes
++			add_stability = -0.05
++			if = {
++				limit = { 1113 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1113 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
+ 					}
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			}
++			if = {
++				limit = { 1111 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1111 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			every_owned_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 2
+-					instant_build = yes
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
+ 				}
+ 			}
+ 		}
+@@ -1993,8 +2052,22 @@ focus_tree = {
+ 		x = 106
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = city_economies
+-			add_ideas = urban_planning
++			if = {
++				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				315 = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 20 }
++						cwic_add_development_progress = yes
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -2013,24 +2086,27 @@ focus_tree = {
+ 		x = 56
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = embrace_free_trade
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
+-					}
++			step_towards_market = yes
++			if = {
++				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				315 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
+ 				}
+ 			}
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_private_land_ownership
+@@ -2045,7 +2121,23 @@ focus_tree = {
+ 		x = 45
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = capitalism
++			step_towards_private = yes
++			if = {
++				limit = { 1113 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1113 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -2061,7 +2153,7 @@ focus_tree = {
+ 		x = 39
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = access_to_health_care
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -2080,7 +2172,12 @@ focus_tree = {
+ 		x = 44
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = traditional_culture
++			add_timed_idea = { idea = traditional_culture days = 730 }
++			set_variable = { THIS.idea_len_@token:traditional_culture = 730 }
++			set_variable = { THIS.idea_date_@token:traditional_culture = global.num_days }
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -2099,7 +2196,14 @@ focus_tree = {
+ 		x = 40
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = Subjugation_of_the_Labour_Unions
++			if = {
++				limit = { check_variable = { current_workers_policy > 2 } }
++				set_temp_variable = { policy_target_temp = 2 }
++				swap_workers_ideas = yes
++			}
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -2115,7 +2219,9 @@ focus_tree = {
+ 		x = 48
+ 		y = 15
+ 		completion_reward = {
+-			add_ideas = The_Old_Order
++			add_timed_idea = { idea = The_Old_Order days = 730 }
++			set_variable = { THIS.idea_len_@token:The_Old_Order = 730 }
++			set_variable = { THIS.idea_date_@token:The_Old_Order = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -2131,22 +2237,27 @@ focus_tree = {
+ 		x = 43
+ 		y = 16
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				315 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = arms_factory
+-					level = 2
+-					instant_build = yes
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
+ 				}
+ 			}
++			if = {
++				limit = { country_exists = FRA }
++				add_opinion_modifier = { target = FRA modifier = small_increase }
++				FRA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -2155,48 +2266,27 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_stronghold_of_the_caribbean_right
+ 		}
+ 		x = 53
+ 		y = 16
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = MEX
+-					modifier = large_increase
+-				}
+-			}
+-			MEX = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
+-			}
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = VEN
+-					modifier = large_increase
+-				}
+-			}
+-			VEN = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = MEX }
++				add_opinion_modifier = { target = MEX modifier = small_increase }
++				MEX = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = BRA
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = VEN }
++				add_opinion_modifier = { target = VEN modifier = small_increase }
++				VEN = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+-			BRA = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = BRA }
++				add_opinion_modifier = { target = BRA modifier = small_increase }
++				BRA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+ 		}
+ 	}
+@@ -2206,29 +2296,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_ventures_in_europe
+ 		}
+ 		x = 40
+ 		y = 17
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = SPR
+-					modifier = large_decrease
+-				}
+-			}
+-			SPR = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_decrease
+-				}
+-			}
+-			create_wargoal = {
+-				type = annex_everything
+-				target = SPR
++			if = {
++				limit = { country_exists = SPR }
++				add_opinion_modifier = { target = SPR modifier = medium_decrease }
++				SPR = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+ 			}
++			add_stability = 0.02
+ 		}
+ 	}
+ 	focus = {
+@@ -2245,36 +2325,27 @@ focus_tree = {
+ 		y = 17
+ 		completion_reward = {
+ 			WGR = {
+-				random_owned_controlled_state = {
+-					add_extra_state_shared_building_slots = 2
+-					add_building_construction = {
+-						type = industrial_complex
+-						level = 2
+-						instant_build = yes
+-					}
+-				}
+-				random_owned_controlled_state = {
+-					add_extra_state_shared_building_slots = 2
+-					add_building_construction = {
+-						type = arms_factory
+-						level = 2
+-						instant_build = yes
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = WGR is_controlled_by = WGR }
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
+ 					}
+ 				}
+ 			}
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = WGR
+-					modifier = large_increase
+-				}
+-			}
+-			WGR = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = WGR }
++				add_opinion_modifier = { target = WGR modifier = medium_increase }
++				WGR = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+ 			}
+ 		}
++		available = {
++			country_exists = WGR
++			NOT = { has_war_with = WGR }
++		}
++		bypass = {
++			NOT = { country_exists = WGR }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_the_valparaiso_summit
+@@ -2282,48 +2353,27 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_helping_hand_of_the_americas
+ 		}
+ 		x = 50
+ 		y = 17
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = CHL
+-					modifier = large_increase
+-				}
+-			}
+-			CHL = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
+-			}
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = COL
+-					modifier = large_increase
+-				}
+-			}
+-			ARG = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = CHL }
++				add_opinion_modifier = { target = CHL modifier = small_increase }
++				CHL = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = ARG
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = COL }
++				add_opinion_modifier = { target = COL modifier = small_increase }
++				COL = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+-			COL = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = ARG }
++				add_opinion_modifier = { target = ARG modifier = small_increase }
++				ARG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+ 		}
+ 	}
+@@ -2340,20 +2390,36 @@ focus_tree = {
+ 		x = 56
+ 		y = 17
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 1114 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1114 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
++					}
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = arms_factory
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 1116 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1116 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
+ 				}
+ 			}
+ 		}
+@@ -2364,26 +2430,28 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_the_cuban_revoultionary_council
+ 		}
+ 		x = 42
+ 		y = 11
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = large_increase
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			set_temp_variable = { Credit_Progress_Adjuster = 10 }
++			increase_credit_rating_progress = yes
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_increase }
++				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+ 		}
++		available = {
++			country_exists = USA
++			NOT = { has_war_with = USA }
++		}
++		bypass = {
++			NOT = { country_exists = USA }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_request_guantamo_bay
+@@ -2391,17 +2459,27 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_the_militaristic_era
+ 		}
+ 		x = 54
+ 		y = 11
+ 		completion_reward = {
+-			USA = {
+-				country_event = cuba.1000
++			custom_effect_tooltip = CUB_60s_guantanamo_request_tt
++			if = {
++				limit = { country_exists = USA }
++				USA = { country_event = { id = cuba.1000 days = 1 } }
+ 			}
+ 		}
++		available = {
++			country_exists = USA
++			NOT = { has_war_with = USA }
++			889 = { is_owned_by = USA }
++		}
++		bypass = {
++			889 = { is_owned_by = ROOT }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_deal_with_hershey
+@@ -2422,39 +2500,27 @@ focus_tree = {
+ 		x = 42
+ 		y = 13
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
+-					}
+-				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			step_towards_private = yes
++			if = {
++				limit = { 315 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				315 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
+ 					}
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
+ 			}
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_a_new_competitor
+@@ -2477,39 +2543,27 @@ focus_tree = {
+ 		x = 54
+ 		y = 13
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
+-					}
+-				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			step_towards_public = yes
++			if = {
++				limit = { 1769 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1769 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
+ 					}
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
+ 			}
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_state_visit_to_paris
+@@ -2517,26 +2571,26 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_ventures_in_europe
+ 		}
+ 		x = 43
+ 		y = 17
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = FRA
+-					modifier = large_increase
+-				}
+-			}
+-			FRA = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = FRA }
++				add_opinion_modifier = { target = FRA modifier = medium_increase }
++				FRA = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+ 			}
+ 		}
++		available = {
++			country_exists = FRA
++			NOT = { has_war_with = FRA }
++		}
++		bypass = {
++			NOT = { country_exists = FRA }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_anarchist_state
+@@ -2554,12 +2608,16 @@ focus_tree = {
+ 		x = 60
+ 		y = 8
+ 		completion_reward = {
+-			add_ideas = TUR_mobilization_of_the_masses
++			if = {
++				limit = { check_variable = { current_workers_policy < 8 } }
++				set_temp_variable = { policy_target_temp = 8 }
++				swap_workers_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CUB_prime_minister_castro
+-		icon = GFX_RU_Prime_Minister_Question
++		icon = GFX_CUB_fidel_castro
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+@@ -2574,8 +2632,6 @@ focus_tree = {
+ 		x = 85
+ 		y = 8
+ 		completion_reward = {
+-			set_temp_variable = { New_sphere_leader = SOV.id }
+-			add_to_sphere = yes
+ 			set_party_name = {
+ 				ideology = communism
+ 				long_name = "Partido Comunista de Cuba"
+@@ -2591,6 +2647,10 @@ focus_tree = {
+ 				elections_allowed = no
+ 			}
+ 		}
++		ai_will_do = {
++			factor = 2
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_agarian_land_reform
+@@ -2606,7 +2666,39 @@ focus_tree = {
+ 		x = 83
+ 		y = 9
+ 		completion_reward = {
+-			add_ideas = agrarian_reform
++			step_towards_public = yes
++			if = {
++				limit = { 1111 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1111 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
++					}
++				}
++			}
++			if = {
++				limit = { 1112 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1112 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -2622,24 +2714,8 @@ focus_tree = {
+ 		x = 87
+ 		y = 9
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
+-					}
+-				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
+-			}
+-			add_political_power = 150
+-			add_stability = 0.05
++			increase_welfare_rate = yes
++			add_stability = 0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -2655,8 +2731,10 @@ focus_tree = {
+ 		x = 80
+ 		y = 9
+ 		completion_reward = {
+-			army_experience = 25
+-			add_ideas = neutrality_idea
++			army_experience = 15
++			add_timed_idea = { idea = neutrality_idea days = 730 }
++			set_variable = { THIS.idea_len_@token:neutrality_idea = 730 }
++			set_variable = { THIS.idea_date_@token:neutrality_idea = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -2672,20 +2750,19 @@ focus_tree = {
+ 		x = 75
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = chinese_advisors
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = PRC
+-					modifier = large_increase
+-				}
+-			}
+-			PRC = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			custom_effect_tooltip = CUB_60s_prc_ties_tt
++			if = {
++				limit = { country_exists = PRC }
++				PRC = { country_event = { id = cuba.4104 days = 1 } }
+ 			}
+ 		}
++		available = {
++			country_exists = PRC
++			NOT = { has_war_with = PRC }
++		}
++		bypass = {
++			NOT = { country_exists = PRC }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_closer_ties_with_the_USSR
+@@ -2700,24 +2777,27 @@ focus_tree = {
+ 		x = 85
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = soviet_advisors
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = SOV
+-					modifier = large_increase
+-				}
+-			}
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			custom_effect_tooltip = CUB_60s_soviet_ties_tt
++			if = {
++				limit = { country_exists = SOV }
++				SOV = { country_event = { id = cuba.4103 days = 1 } }
+ 			}
+ 		}
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_venture_in_africa
+ 		completion_reward = {
++			add_timed_idea = { idea = CUB_internationalist_missions days = 730 }
++			set_variable = { THIS.idea_len_@token:CUB_internationalist_missions = 730 }
++			set_variable = { THIS.idea_date_@token:CUB_internationalist_missions = global.num_days }
++			set_country_flag = CWIC_volunteers_to_COG
+ 		}
+ 		icon = GFX_AfricainFlames
+ 		search_filters = {
+@@ -2736,26 +2816,26 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_rebellion_in_the_americas
+ 		}
+ 		x = 92
+ 		y = 16
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = CHL
+-					modifier = large_increase
+-				}
+-			}
+-			CHL = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = CHL }
++				add_opinion_modifier = { target = CHL modifier = medium_increase }
++				CHL = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+ 			}
+ 		}
++		available = {
++			country_exists = CHL
++			NOT = { has_war_with = CHL }
++		}
++		bypass = {
++			NOT = { country_exists = CHL }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_the_shining_path
+@@ -2780,61 +2860,36 @@ focus_tree = {
+ 		y = 17
+ 		completion_reward = {
+ 			if = {
+-				limit = {
+-					has_government = communism
+-				}
+-				PRU = {
+-					start_civil_war = {
+-						ideology = communism
+-						size = 0.5
+-					}
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = maoism
++				limit = { country_exists = PRU PRU = { is_subject = no NOT = { has_war_with = ROOT } } }
++				if = {
++					limit = { has_government = communism }
++					PRU = { start_civil_war = { ideology = communism size = 0.3 } }
+ 				}
+-				PRU = {
+-					start_civil_war = {
+-						ideology = maoism
+-						size = 0.5
+-					}
++				else_if = {
++					limit = { has_government = maoism }
++					PRU = { start_civil_war = { ideology = maoism size = 0.3 } }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = socialist
++				else_if = {
++					limit = { has_government = trotskyism }
++					PRU = { start_civil_war = { ideology = trotskyism size = 0.3 } }
+ 				}
+-				PRU = {
+-					start_civil_war = {
+-						ideology = socialist
+-						size = 0.5
+-					}
++				else_if = {
++					limit = { has_government = socialist }
++					PRU = { start_civil_war = { ideology = socialist size = 0.3 } }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = Social_Democratic
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					PRU = { start_civil_war = { ideology = Social_Democratic size = 0.3 } }
+ 				}
+-				PRU = {
+-					start_civil_war = {
+-						ideology = Social_Democratic
+-						size = 0.5
+-					}
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = democratic
+-				}
+-				PRU = {
+-					start_civil_war = {
+-						ideology = democratic
+-						size = 0.5
+-					}
++				else_if = {
++					limit = { has_government = democratic }
++					PRU = { start_civil_war = { ideology = democratic size = 0.3 } }
+ 				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = PRU }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_the_angolan_civil_war
+@@ -2850,72 +2905,41 @@ focus_tree = {
+ 		y = 16
+ 		available = {
+ 			country_exists = ANG
+-			ANG = {
+-				NOT = {
+-					has_government = ROOT
+-				}
+-			}
+-			ANG = {
+-				is_subject = no
+-			}
++			ANG = { is_subject = no }
++			NOT = { has_war_with = ANG }
+ 		}
+ 		completion_reward = {
+ 			if = {
+-				limit = {
+-					has_government = communism
++				limit = { country_exists = ANG ANG = { is_subject = no NOT = { has_war_with = ROOT } } }
++				if = {
++					limit = { has_government = communism }
++					ANG = { start_civil_war = { ideology = communism size = 0.4 } }
+ 				}
+-				ANG = {
+-					start_civil_war = {
+-						ideology = communism
+-						size = 0.5
+-					}
++				else_if = {
++					limit = { has_government = maoism }
++					ANG = { start_civil_war = { ideology = maoism size = 0.4 } }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = maoism
++				else_if = {
++					limit = { has_government = trotskyism }
++					ANG = { start_civil_war = { ideology = trotskyism size = 0.4 } }
+ 				}
+-				ANG = {
+-					start_civil_war = {
+-						ideology = maoism
+-						size = 0.5
+-					}
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = socialist
+-				}
+-				ANG = {
+-					start_civil_war = {
+-						ideology = socialist
+-						size = 0.5
+-					}
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = Social_Democratic
++				else_if = {
++					limit = { has_government = socialist }
++					ANG = { start_civil_war = { ideology = socialist size = 0.4 } }
+ 				}
+-				ANG = {
+-					start_civil_war = {
+-						ideology = Social_Democratic
+-						size = 0.5
+-					}
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					ANG = { start_civil_war = { ideology = Social_Democratic size = 0.4 } }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = democratic
+-				}
+-				ANG = {
+-					start_civil_war = {
+-						ideology = democratic
+-						size = 0.5
+-					}
++				else_if = {
++					limit = { has_government = democratic }
++					ANG = { start_civil_war = { ideology = democratic size = 0.4 } }
+ 				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = ANG }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_the_six_days_war
+@@ -2930,16 +2954,26 @@ focus_tree = {
+ 		x = 88
+ 		y = 16
+ 		completion_reward = {
+-			EGY = {
+-				add_ideas = cuban_advisors
++			if = {
++				limit = { country_exists = EGY NOT = { has_war_with = EGY } }
++				EGY = { add_ideas = cuban_advisors }
+ 			}
+-			JOR = {
+-				add_ideas = cuban_advisors
++			if = {
++				limit = { country_exists = SYR NOT = { has_war_with = SYR } }
++				SYR = { add_ideas = cuban_advisors }
+ 			}
+-			SYR = {
+-				add_ideas = cuban_advisors
++			if = {
++				limit = { country_exists = JOR NOT = { has_war_with = JOR } }
++				JOR = { add_ideas = cuban_advisors }
+ 			}
+ 		}
++		available = {
++			date > 1967.6.1
++		}
++		bypass = {
++			NOT = { country_exists = EGY }
++			NOT = { country_exists = SYR }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_south_african_marxism
+@@ -2964,71 +2998,60 @@ focus_tree = {
+ 		y = 17
+ 		completion_reward = {
+ 			if = {
+-				limit = {
+-					has_government = communism
+-				}
+-				SAF = {
+-					add_timed_idea = {
+-						idea = internationalism
+-						days = 500
++				limit = { country_exists = SAF NOT = { has_war_with = SAF } }
++				if = {
++					limit = { has_government = communism }
++					SAF = {
++						add_timed_idea = { idea = internationalism days = 500 }
++						set_variable = { THIS.idea_len_@token:internationalism = 500 }
++						set_variable = { THIS.idea_date_@token:internationalism = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:internationalism = 500 }
+-					set_variable = { THIS.idea_date_@token:internationalism = global.num_days }
+-				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = maoism
+ 				}
+-				SAF = {
+-					add_timed_idea = {
+-						idea = maoist_drift
+-						days = 500
++				else_if = {
++					limit = { has_government = maoism }
++					SAF = {
++						add_timed_idea = { idea = maoist_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:maoist_drift = 500 }
++						set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:maoist_drift = 500 }
+-					set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = socialist
+-				}
+-				SAF = {
+-					add_timed_idea = {
+-						idea = socialism_drift
+-						days = 500
++				else_if = {
++					limit = { has_government = trotskyism }
++					SAF = {
++						add_timed_idea = { idea = trotskyism_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:trotskyism_drift = 500 }
++						set_variable = { THIS.idea_date_@token:trotskyism_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:socialism_drift = 500 }
+-					set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = Social_Democratic
+-				}
+-				SAF = {
+-					add_timed_idea = {
+-						idea = Market_Socialist_Drift
+-						days = 500
++				else_if = {
++					limit = { has_government = socialist }
++					SAF = {
++						add_timed_idea = { idea = socialism_drift days = 500 }
++						set_variable = { THIS.idea_len_@token:socialism_drift = 500 }
++						set_variable = { THIS.idea_date_@token:socialism_drift = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 500 }
+-					set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
+ 				}
+-			}
+-			if = {
+-				limit = {
+-					has_government = democratic
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					SAF = {
++						add_timed_idea = { idea = Market_Socialist_Drift days = 500 }
++						set_variable = { THIS.idea_len_@token:Market_Socialist_Drift = 500 }
++						set_variable = { THIS.idea_date_@token:Market_Socialist_Drift = global.num_days }
++					}
+ 				}
+-				SAF = {
+-					add_timed_idea = {
+-						idea = liberty_ethos_focus
+-						days = 500
++				else_if = {
++					limit = { has_government = democratic }
++					SAF = {
++						add_timed_idea = { idea = liberty_ethos_focus days = 500 }
++						set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 500 }
++						set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 					}
+-					set_variable = { THIS.idea_len_@token:liberty_ethos_focus = 500 }
+-					set_variable = { THIS.idea_date_@token:liberty_ethos_focus = global.num_days }
+ 				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = SAF }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_state_visit_to_algiers
+@@ -3036,26 +3059,26 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_venture_in_africa
+ 		}
+ 		x = 81
+ 		y = 16
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = ALG
+-					modifier = large_increase
+-				}
+-			}
+-			ALG = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = ALG }
++				add_opinion_modifier = { target = ALG modifier = medium_increase }
++				ALG = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+ 			}
+ 		}
++		available = {
++			country_exists = ALG
++			NOT = { has_war_with = ALG }
++		}
++		bypass = {
++			NOT = { country_exists = ALG }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_support_the_congo
+@@ -3070,16 +3093,22 @@ focus_tree = {
+ 		x = 78
+ 		y = 16
+ 		available = {
+-			COG = {
+-				exists = yes
+-				has_government = communism
+-			}
++			country_exists = COG
++			COG = { has_government = communism }
+ 		}
+ 		completion_reward = {
+-			COG = {
+-				add_manpower = 50000
+-				add_political_power = 200
+-				add_ideas = cuban_advisors
++			COG = { add_ideas = cuban_advisors }
++			set_country_flag = CWIC_volunteers_to_COG
++			if = {
++				limit = { country_exists = COG }
++				add_opinion_modifier = { target = COG modifier = small_increase }
++				COG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = COG }
++				COG = { NOT = { has_government = communism } }
+ 			}
+ 		}
+ 	}
+@@ -3096,8 +3125,8 @@ focus_tree = {
+ 		x = 88
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = city_economies
+-			add_ideas = urban_planning
++			add_popularity = { ideology = communism popularity = 0.1 }
++			add_political_power = 50
+ 		}
+ 	}
+ 	focus = {
+@@ -3113,14 +3142,25 @@ focus_tree = {
+ 		x = 80
+ 		y = 10
+ 		completion_reward = {
+-			YUG = {
+-				country_event = generic.8
++			if = {
++				limit = { NOT = { check_variable = { Sphere_Leader = 0 } } }
++				remove_from_sphere = yes
++			}
++			if = {
++				limit = { country_exists = YUG }
++				add_opinion_modifier = { target = YUG modifier = small_increase }
++				YUG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
++			if = {
++				limit = { country_exists = EGY }
++				add_opinion_modifier = { target = EGY modifier = small_increase }
++				EGY = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CUB_crackdown_on_infamous_corruption
+-		icon = GFX_crackdown_on_roma_people
++		icon = GFX_Cuban_Mafia
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+@@ -3132,7 +3172,14 @@ focus_tree = {
+ 		x = 48
+ 		y = 7
+ 		completion_reward = {
+-			remove_ideas = SOV_government_corruption
++			if = {
++				limit = { has_idea = organized_crime_problem }
++				remove_ideas = organized_crime_problem
++			}
++			else = {
++				set_temp_variable = { corruption_change_temp = -0.03 }
++				cwic_change_corruption = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -3152,8 +3199,12 @@ focus_tree = {
+ 		x = 45
+ 		y = 6
+ 		completion_reward = {
+-			add_stability = 0.05
+-			add_political_power = 100
++			set_temp_variable = { corruption_change_temp = -0.03 }
++			cwic_change_corruption = yes
++			add_stability = 0.02
++		}
++		ai_will_do = {
++			factor = 2
+ 		}
+ 	}
+ 	focus = {
+@@ -3169,7 +3220,9 @@ focus_tree = {
+ 		x = 52
+ 		y = 8
+ 		completion_reward = {
+-			add_research_slot = 1
++			increase_education_rate = yes
++			set_temp_variable = { literate_change = 5 }
++			nep_ed_increase_literate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -3185,9 +3238,9 @@ focus_tree = {
+ 		x = 44
+ 		y = 8
+ 		completion_reward = {
+-			add_political_power = 200
+-			add_war_support = 0.15
+-			add_stability = -0.1
++			add_war_support = 0.05
++			add_stability = -0.03
++			add_political_power = 50
+ 		}
+ 	}
+ 	focus = {
+@@ -3206,7 +3259,12 @@ focus_tree = {
+ 		x = 48
+ 		y = 9
+ 		completion_reward = {
+-			add_political_power = 200
++			add_stability = 0.05
++			if = {
++				limit = { check_variable = { current_media_policy < 3 } }
++				set_temp_variable = { policy_target_temp = 3 }
++				swap_media_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -3225,7 +3283,13 @@ focus_tree = {
+ 		x = 54
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = militarism_focus
++			add_timed_idea = { idea = militarism_focus days = 730 }
++			set_variable = { THIS.idea_len_@token:militarism_focus = 730 }
++			set_variable = { THIS.idea_date_@token:militarism_focus = global.num_days }
++			increase_military_policy = yes
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -3234,7 +3298,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CUB_the_cuban_revoultionary_council
+ 			focus = CUB_the_militaristic_era
+@@ -3242,19 +3306,19 @@ focus_tree = {
+ 		x = 48
+ 		y = 11
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = large_increase
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			custom_effect_tooltip = CUB_60s_alliance_for_progress_tt
++			if = {
++				limit = { country_exists = USA }
++				USA = { country_event = { id = cuba.4101 days = 1 } }
+ 			}
+ 		}
++		available = {
++			country_exists = USA
++			NOT = { has_war_with = USA }
++		}
++		bypass = {
++			NOT = { country_exists = USA }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_the_cuban_revoultionary_council
+@@ -3272,7 +3336,12 @@ focus_tree = {
+ 		x = 42
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = ideological_fanaticism_focus
++			add_timed_idea = { idea = ideological_fanaticism_focus days = 730 }
++			set_variable = { THIS.idea_len_@token:ideological_fanaticism_focus = 730 }
++			set_variable = { THIS.idea_date_@token:ideological_fanaticism_focus = global.num_days }
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -3288,7 +3357,9 @@ focus_tree = {
+ 		x = 57
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = recruitment_propaganda
++			add_timed_idea = { idea = recruitment_propaganda days = 730 }
++			set_variable = { THIS.idea_len_@token:recruitment_propaganda = 730 }
++			set_variable = { THIS.idea_date_@token:recruitment_propaganda = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -3304,7 +3375,9 @@ focus_tree = {
+ 		x = 51
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = militarized_schools
++			add_timed_idea = { idea = militarized_schools days = 730 }
++			set_variable = { THIS.idea_len_@token:militarized_schools = 730 }
++			set_variable = { THIS.idea_date_@token:militarized_schools = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -3323,7 +3396,13 @@ focus_tree = {
+ 		x = 52
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = national_corporations
++			add_timed_idea = { idea = national_corporations days = 730 }
++			set_variable = { THIS.idea_len_@token:national_corporations = 730 }
++			set_variable = { THIS.idea_date_@token:national_corporations = global.num_days }
++			step_towards_planned = yes
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -3368,6 +3447,10 @@ focus_tree = {
+ 			set_variable = { THIS.idea_len_@token:maoist_drift = 600 }
+ 			set_variable = { THIS.idea_date_@token:maoist_drift = global.num_days }
+ 		}
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_a_revoultionary_regiment
+@@ -3382,6 +3465,7 @@ focus_tree = {
+ 		x = 73
+ 		y = 9
+ 		completion_reward = {
++			custom_effect_tooltip = CUB_60s_revolutionary_regiment_tt
+ 			army_experience = 25
+ 			hidden_effect = {
+ 				CUB = {
+@@ -3425,7 +3509,9 @@ focus_tree = {
+ 		x = 72
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = PRC_cultural_revolution
++			add_timed_idea = { idea = PRC_cultural_revolution days = 365 }
++			set_variable = { THIS.idea_len_@token:PRC_cultural_revolution = 365 }
++			set_variable = { THIS.idea_date_@token:PRC_cultural_revolution = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -3442,12 +3528,13 @@ focus_tree = {
+ 		x = 77
+ 		y = 9
+ 		completion_reward = {
+-			add_stability = -0.05
+-			add_political_power = 300
+-			every_owned_state = {
+-				add_manpower = -1000
++			if = {
++				limit = { has_idea = organized_crime_problem }
++				remove_ideas = organized_crime_problem
+ 			}
+-			army_experience = 50
++			set_temp_variable = { corruption_change_temp = -0.04 }
++			cwic_change_corruption = yes
++			add_stability = -0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -3463,17 +3550,12 @@ focus_tree = {
+ 		x = 53
+ 		y = 17
+ 		completion_reward = {
+-			CUB = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = large_increase
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = CUB
+-					modifier = large_increase
+-				}
++			add_popularity = { ideology = communism popularity = -0.05 }
++			increase_cpi_policy = yes
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_increase }
++				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+ 		}
+ 	}
+@@ -3490,37 +3572,27 @@ focus_tree = {
+ 		x = 83
+ 		y = 11
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
+-					}
+-				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			step_towards_public = yes
++			if = {
++				limit = { 1113 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
++				1113 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
++			else = {
++				capital_scope = {
++					if = {
++						limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++						set_temp_variable = { development_progress_change = 15 }
++						cwic_add_development_progress = yes
+ 					}
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
++			}
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = medium_decrease }
++				USA = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+ 			}
+ 		}
+ 	}
+@@ -3540,23 +3612,19 @@ focus_tree = {
+ 		x = 86
+ 		y = 11
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				limit = {
+-					industrial_complex > 0
+-					free_building_slots = {
+-						building = industrial_complex
+-						size > 1
+-						include_locked = yes
+-					}
+-				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
++			custom_effect_tooltip = CUB_60s_sugar_oil_tt
++			if = {
++				limit = { country_exists = SOV }
++				SOV = { country_event = { id = cuba.4105 days = 1 } }
+ 			}
+ 		}
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_socialist_police_state
+@@ -3571,7 +3639,12 @@ focus_tree = {
+ 		x = 77
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = gulag_politic
++			increase_cpi_policy = yes
++			if = {
++				limit = { check_variable = { current_media_policy > 1 } }
++				set_temp_variable = { policy_target_temp = 1 }
++				swap_media_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -3592,7 +3665,8 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = agri_tech_bonus
+-				bonus = 1
++				bonus = 0.5
++				uses = 1
+ 				category = agriculture
+ 			}
+ 		}
+@@ -3611,12 +3685,14 @@ focus_tree = {
+ 		x = 80
+ 		y = 12
+ 		completion_reward = {
+-			add_political_power = 100
++			set_country_flag = CUB_hosted_olas_conference
++			add_political_power = 50
++			add_stability = 0.03
+ 		}
+ 	}
+ 	focus = {
+ 		id = CUB_comecon_support
+-		icon = GFX_comecon_goal
++		icon = GFX_Cuba_COMECON
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+@@ -3630,9 +3706,21 @@ focus_tree = {
+ 		x = 87
+ 		y = 12
+ 		completion_reward = {
+-			set_temp_variable = { New_sphere_leader = SOV.id }
+-			add_to_sphere = yes 
+-			add_ideas = comecon_member
++			custom_effect_tooltip = CUB_60s_comecon_tt
++			if = {
++				limit = { country_exists = SOV }
++				SOV = { country_event = { id = cuba.4106 days = 1 } }
++			}
++		}
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_idea = comecon_member
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -3643,8 +3731,9 @@ focus_tree = {
+ 		}
+ 		cost = 10
+ 		bypass = {
+-			PRC = {
+-				is_in_faction = yes
++			OR = {
++				NOT = { country_exists = PRC }
++				PRC = { is_in_faction = yes }
+ 			}
+ 		}
+ 		prerequisite = {
+@@ -3666,6 +3755,10 @@ focus_tree = {
+ 				country_event = generic.2
+ 			}
+ 		}
++		available = {
++			country_exists = PRC
++			NOT = { has_war_with = PRC }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_allegations_against_castro
+@@ -3683,8 +3776,8 @@ focus_tree = {
+ 		x = 64
+ 		y = 9
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_stability = -0.05
++			add_popularity = { ideology = trotskyism popularity = 0.05 }
++			add_stability = -0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -3706,12 +3799,6 @@ focus_tree = {
+ 		x = 64
+ 		y = 7
+ 		completion_reward = {
+-			# 2026-07-05: was add_tech_bonus category = space_research (tree deleted)
+-			add_breakthrough_points = {
+-				specialization = specialization_space
+-				value = 1
+-			}
+-			# 2026-07-05: was add_tech_bonus category = space_research (tree deleted)
+ 			add_breakthrough_points = {
+ 				specialization = specialization_space
+ 				value = 1
+@@ -3731,7 +3818,9 @@ focus_tree = {
+ 		x = 61
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = Permament_Revolution
++			add_timed_idea = { idea = Permament_Revolution days = 730 }
++			set_variable = { THIS.idea_len_@token:Permament_Revolution = 730 }
++			set_variable = { THIS.idea_date_@token:Permament_Revolution = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -3747,7 +3836,8 @@ focus_tree = {
+ 		x = 67
+ 		y = 10
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 50
++			add_war_support = 0.05
+ 		}
+ 	}
+ 	focus = {
+@@ -3763,13 +3853,41 @@ focus_tree = {
+ 		x = 63
+ 		y = 11
+ 		completion_reward = {
+-			SOV = {
+-				start_civil_war = {
+-					ideology = trotskyism
+-					size = 0.7
++			if = {
++				limit = { country_exists = SOV SOV = { is_subject = no NOT = { has_war_with = ROOT } } }
++				if = {
++					limit = { has_government = communism }
++					SOV = { start_civil_war = { ideology = communism size = 0.3 } }
++				}
++				else_if = {
++					limit = { has_government = maoism }
++					SOV = { start_civil_war = { ideology = maoism size = 0.3 } }
++				}
++				else_if = {
++					limit = { has_government = trotskyism }
++					SOV = { start_civil_war = { ideology = trotskyism size = 0.3 } }
++				}
++				else_if = {
++					limit = { has_government = socialist }
++					SOV = { start_civil_war = { ideology = socialist size = 0.3 } }
++				}
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					SOV = { start_civil_war = { ideology = Social_Democratic size = 0.3 } }
++				}
++				else_if = {
++					limit = { has_government = democratic }
++					SOV = { start_civil_war = { ideology = democratic size = 0.3 } }
+ 				}
+ 			}
+ 		}
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_destabilization_of_the_us
+@@ -3784,11 +3902,17 @@ focus_tree = {
+ 		x = 60
+ 		y = 11
+ 		completion_reward = {
+-			USA = {
+-				add_stability = -0.15
+-				add_political_power = -100
++			if = {
++				limit = { country_exists = USA }
++				USA = {
++					add_stability = -0.05
++					add_political_power = -50
++				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = USA }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_bring_posadas_to_argentina
+@@ -3803,13 +3927,37 @@ focus_tree = {
+ 		x = 65
+ 		y = 11
+ 		completion_reward = {
+-			ARG = {
+-				start_civil_war = {
+-					ideology = trotskyism
+-					size = 0.7
++			if = {
++				limit = { country_exists = ARG ARG = { is_subject = no NOT = { has_war_with = ROOT } } }
++				if = {
++					limit = { has_government = communism }
++					ARG = { start_civil_war = { ideology = communism size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = maoism }
++					ARG = { start_civil_war = { ideology = maoism size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = trotskyism }
++					ARG = { start_civil_war = { ideology = trotskyism size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = socialist }
++					ARG = { start_civil_war = { ideology = socialist size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					ARG = { start_civil_war = { ideology = Social_Democratic size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = democratic }
++					ARG = { start_civil_war = { ideology = democratic size = 0.4 } }
+ 				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = ARG }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_break_apart_brazil
+@@ -3824,13 +3972,37 @@ focus_tree = {
+ 		x = 68
+ 		y = 11
+ 		completion_reward = {
+-			BRA = {
+-				start_civil_war = {
+-					ideology = trotskyism
+-					size = 0.7
++			if = {
++				limit = { country_exists = BRA BRA = { is_subject = no NOT = { has_war_with = ROOT } } }
++				if = {
++					limit = { has_government = communism }
++					BRA = { start_civil_war = { ideology = communism size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = maoism }
++					BRA = { start_civil_war = { ideology = maoism size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = trotskyism }
++					BRA = { start_civil_war = { ideology = trotskyism size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = socialist }
++					BRA = { start_civil_war = { ideology = socialist size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = Social_Democratic }
++					BRA = { start_civil_war = { ideology = Social_Democratic size = 0.4 } }
++				}
++				else_if = {
++					limit = { has_government = democratic }
++					BRA = { start_civil_war = { ideology = democratic size = 0.4 } }
+ 				}
+ 			}
+ 		}
++		bypass = {
++			NOT = { country_exists = BRA }
++		}
+ 	}
+ 	focus = {
+ 		id = CUB_the_intergalatic_revolution
+@@ -3854,7 +4026,10 @@ focus_tree = {
+ 		x = 64
+ 		y = 12
+ 		completion_reward = {
+-			add_research_slot = 1
++			add_breakthrough_points = {
++				specialization = specialization_space
++				value = 1
++			}
+ 			add_war_support = 0.05
+ 		}
+ 	}
+@@ -3872,9 +4047,17 @@ focus_tree = {
+ 		y = 10
+ 		completion_reward = {
+ 			create_wargoal = {
+-				type = annex_everything
++				type = take_state_focus
+ 				target = USA
++				generator = { 889 }
+ 			}
+ 		}
++		available = {
++			country_exists = USA
++			889 = { is_owned_by = USA }
++		}
++		bypass = {
++			889 = { is_owned_by = ROOT }
++		}
+ 	}
+ }
+diff --git a/Cold War Iron Curtain/events/Cuba.txt b/Cold War Iron Curtain/events/Cuba.txt
+index 3a72232aa0..cee2af51f2 100644
+--- a/Cold War Iron Curtain/events/Cuba.txt	
++++ b/Cold War Iron Curtain/events/Cuba.txt	
+@@ -608,15 +608,23 @@ country_event = {
+ 
+ 	option = {
+ 		name = cuba.1000.a2
+-		CUB = { transfer_state = 889  }
++		if = {
++			limit = { 889 = { is_owned_by = ROOT } }
++			FROM = { transfer_state = 889 }
++		}
++		FROM = { country_event = cuba.4198 }
+ 		ai_chance = {
+-			base = 5
++			factor = 5
+ 		}
+ 	}
+ 	option = {
+ 		name = cuba.1000.b2
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = cuba.4199
++		}
+ 		ai_chance = {
+-			base = 95
++			factor = 95
+ 		}
+ 	}
+ }
+@@ -631,7 +639,7 @@ country_event = {
+ 	is_triggered_only = yes
+ 
+ 	option = {
+-		name = cuba.1001a
++		name = cuba.1001.a
+ 		ai_chance = {
+ 			modifier = { is_historical_focus_on = yes factor = 1 }
+ 			modifier = { is_historical_focus_on = no factor = 0.9 }
+@@ -1574,7 +1582,7 @@ country_event = {
+     id = CUB_Military_Rearmament.1
+ immediate = { }
+     title = CUB_Military_Rearmament.1.t2
+-    picture = GFX_CUB_Military_Rearmament.1
++    picture = GFX_report_event_soviet_soldiers
+     desc = CUB_Military_Rearmament.1.d
+ 
+     trigger = {
+@@ -1688,3 +1696,272 @@ news_event = {
+ 		name = che_death.2.a
+ 	}
+ }
++
++#################################################################
++# Cuba 1960s diplomacy (Cuba_60s focus tree). ROOT = partner, FROM = Cuba.
++# Every request has an accept and a decline; Cuba is told the answer
++# through cuba.4198 (accepted) or cuba.4199 (declined).
++#################################################################
++
++# Deal with the United States: Cuba asks to align with Washington
++country_event = {
++	id = cuba.4100
++	title = cuba.4100.t
++	desc = cuba.4100.d
++	picture = GFX_news_event_generic_handshake
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4100.a
++		FROM = {
++			set_country_flag = CUB_usa_deal_accepted
++			if = {
++				limit = { NOT = { check_variable = { Sphere_Leader = ROOT.id } } }
++				set_temp_variable = { New_sphere_leader = ROOT.id }
++				add_to_sphere = yes
++			}
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++			country_event = cuba.4198
++		}
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		ai_chance = {
++			factor = 90
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = {
++		name = cuba.4100.b
++		FROM = {
++			set_country_flag = CUB_usa_deal_refused
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = cuba.4199
++		}
++		ai_chance = { factor = 10 }
++	}
++}
++
++# Meeting in Washington: Alliance for Progress aid
++country_event = {
++	id = cuba.4101
++	title = cuba.4101.t
++	desc = cuba.4101.d
++	picture = GFX_report_event_germany_politician_handshake
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4101.a
++		FROM = {
++			add_timed_idea = { idea = CUB_alliance_for_progress days = 730 }
++			set_variable = { THIS.idea_len_@token:CUB_alliance_for_progress = 730 }
++			set_variable = { THIS.idea_date_@token:CUB_alliance_for_progress = global.num_days }
++			country_event = cuba.4198
++		}
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		ai_chance = {
++			factor = 80
++			modifier = { factor = 0 has_war_with = FROM }
++			modifier = { factor = 0.2 FROM = { has_government = communism } }
++		}
++	}
++	option = {
++		name = cuba.4101.b
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = cuba.4199
++		}
++		ai_chance = { factor = 20 }
++	}
++}
++
++# Soviet Guarantee
++country_event = {
++	id = cuba.4102
++	title = cuba.4102.t
++	desc = cuba.4102.d
++	picture = GFX_cubamc_2
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4102.a
++		give_guarantee = FROM
++		FROM = {
++			set_country_flag = CUB_soviet_guarantee_given
++			if = {
++				limit = { NOT = { check_variable = { Sphere_Leader = ROOT.id } } }
++				set_temp_variable = { New_sphere_leader = ROOT.id }
++				add_to_sphere = yes
++			}
++			country_event = cuba.4198
++		}
++		ai_chance = {
++			factor = 85
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = {
++		name = cuba.4102.b
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = medium_decrease }
++			country_event = cuba.4199
++		}
++		ai_chance = { factor = 15 }
++	}
++}
++
++# Closer Ties with the Soviet Union
++country_event = {
++	id = cuba.4103
++	title = cuba.4103.t
++	desc = cuba.4103.d
++	picture = GFX_report_event_soviet_finnish_pact
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4103.a
++		FROM = {
++			if = {
++				limit = { NOT = { check_variable = { Sphere_Leader = ROOT.id } } }
++				set_temp_variable = { New_sphere_leader = ROOT.id }
++				add_to_sphere = yes
++			}
++			add_timed_idea = { idea = soviet_advisors days = 730 }
++			set_variable = { THIS.idea_len_@token:soviet_advisors = 730 }
++			set_variable = { THIS.idea_date_@token:soviet_advisors = global.num_days }
++			add_opinion_modifier = { target = ROOT modifier = medium_increase }
++			country_event = cuba.4198
++		}
++		add_opinion_modifier = { target = FROM modifier = medium_increase }
++		ai_chance = {
++			factor = 90
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = {
++		name = cuba.4103.b
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = cuba.4199
++		}
++		ai_chance = { factor = 10 }
++	}
++}
++
++# Closer Ties with the People's Republic of China
++country_event = {
++	id = cuba.4104
++	title = cuba.4104.t
++	desc = cuba.4104.d
++	picture = GFX_report_event_chinese_japanese_handshake
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4104.a
++		FROM = {
++			add_timed_idea = { idea = chinese_advisors days = 730 }
++			set_variable = { THIS.idea_len_@token:chinese_advisors = 730 }
++			set_variable = { THIS.idea_date_@token:chinese_advisors = global.num_days }
++			add_opinion_modifier = { target = ROOT modifier = medium_increase }
++			country_event = cuba.4198
++		}
++		add_opinion_modifier = { target = FROM modifier = medium_increase }
++		ai_chance = {
++			factor = 80
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = {
++		name = cuba.4104.b
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = cuba.4199
++		}
++		ai_chance = { factor = 20 }
++	}
++}
++
++# Soviet Trade Deal: sugar for oil
++country_event = {
++	id = cuba.4105
++	title = cuba.4105.t
++	desc = cuba.4105.d
++	picture = GFX_report_event_soviet_japanese_pact
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4105.a
++		FROM = {
++			add_timed_idea = { idea = CUB_soviet_sugar_agreement days = 1095 }
++			set_variable = { THIS.idea_len_@token:CUB_soviet_sugar_agreement = 1095 }
++			set_variable = { THIS.idea_date_@token:CUB_soviet_sugar_agreement = global.num_days }
++			country_event = cuba.4198
++		}
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		ai_chance = {
++			factor = 85
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = {
++		name = cuba.4105.b
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = cuba.4199
++		}
++		ai_chance = { factor = 15 }
++	}
++}
++
++# Comecon Support: Cuba applies to join Comecon
++country_event = {
++	id = cuba.4106
++	title = cuba.4106.t
++	desc = cuba.4106.d
++	picture = GFX_report_event_generic_sign_treaty1
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4106.a
++		FROM = {
++			COMECON_member_join = yes
++			country_event = cuba.4198
++		}
++		ai_chance = {
++			factor = 80
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = {
++		name = cuba.4106.b
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = cuba.4199
++		}
++		ai_chance = { factor = 20 }
++	}
++}
++
++# Answer received: accepted
++country_event = {
++	id = cuba.4198
++	title = cuba.4198.t
++	desc = cuba.4198.d
++	picture = GFX_news_event_generic_handshake
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4198.a
++	}
++}
++
++# Answer received: declined
++country_event = {
++	id = cuba.4199
++	title = cuba.4199.t
++	desc = cuba.4199.d
++	picture = GFX_report_event_germany_politician_handshake
++	is_triggered_only = yes
++
++	option = {
++		name = cuba.4199.a
++	}
++}
+diff --git a/Cold War Iron Curtain/localisation/english/CUB_focus_l_english.yml b/Cold War Iron Curtain/localisation/english/CUB_focus_l_english.yml
+index 2a96f9be46..a000b65020 100644
+--- a/Cold War Iron Curtain/localisation/english/CUB_focus_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/CUB_focus_l_english.yml	
+@@ -44,25 +44,25 @@
+  CUB_a_new_competitor:0 "A New Competitor"
+  CUB_chinese_agriculture:0 "Chinese Agriculture"
+  CUB_socialist_police_state:0 "Socialist Police State"
+- CUB_nationalization_of_cuban_sugar:0 "Nationalize Cuban Sugar"
+- CUB_nationalization_of_cuban_sugar_desc:0 ""
++ CUB_nationalization_of_cuban_sugar:0 "Nationalise Cuban Sugar"
++ CUB_nationalization_of_cuban_sugar_desc:0 "The American-owned mills and plantations will be expropriated. Washington will answer with an embargo."
+  CUB_soviet_trade_deal:0 "Soviet Trade Deal"
+  CUB_comecon_support:0 "Comecon Support"
+- CUB_globalization_of_industries:0 "Globalization of Industry"
+- CUB_centralization_of_government:0 "Centralization of Government"
++ CUB_globalization_of_industries:0 "Open Industry to the World"
++ CUB_centralization_of_government:0 "Centralisation of Government"
+  CUB_workers_of_east_germany:0 "Workers of East Germany"
+  CUB_equal_wages:0 "Equal Wages"
+- CUB_social_democratism:0 "Social Democratism"
++ CUB_social_democratism:0 "Social Democracy"
+  CUB_soviet_scientists:0 "Soviet Scientists"
+  CUB_transfer_of_property:0 "Transfer of Property"
+- CUB_nationalization_of_suger_plantations:0 "Nationalization of Sugar Plantations"
+- CUB_social_characterization:0 "Social Characterization"
+- CUB_an_night_to_remember:0 "An Night to Remember"
++ CUB_nationalization_of_suger_plantations:0 "Nationalisation of the Sugar Plantations"
++ CUB_social_characterization:0 "Urban Renewal"
++ CUB_an_night_to_remember:0 "A Night to Remember"
+  CUB_tricontinental_congress:0 "Tricontinental Congress"
+  CUB_the_theoritical_rhetoric:0 "The Theoretical Rhetoric"
+  CUB_the_autonomist_region_of_free_cuba:0 "The Autonomist Region of Free Cuba"
+  CUB_full_autonomous_juristriction:0 "Full Autonomous Jurisdiction"
+- CUB_state_collectization:0 "State Collectivization"
++ CUB_state_collectization:0 "State Collectivisation"
+  CUB_political_seperatization:0 "Political Separation"
+  CUB_indoctrination_of_the_populace:0 "Indoctrination of the Populace"
+  CUB_the_cuban_union_state:0 "The Cuban Union State"
+@@ -79,9 +79,9 @@
+  CUB_universal_posadism:0 "Universal Posadism"
+  CUB_las_nuevas_americas:0 "Las Nuevas Americas"
+  CUB_the_soviet_revolution:0 "The Soviet Revolution"
+- CUB_destabilization_of_the_us:0 "Destabilization of the US"
++ CUB_destabilization_of_the_us:0 "Destabilisation of the United States"
+  CUB_bring_posadas_to_argentina:0 "Bring Posadas to Argentina"
+- CUB_break_apart_brazil:0 "Break Brazil"
++ CUB_break_apart_brazil:0 "Break Apart Brazil"
+  CUB_the_intergalatic_revolution:0 "The Intergalactic Revolution"
+  CUB_guantanamo_aggression:0 "Guantanamo Aggression"
+  CUB_The_Socarras_Administration:0 "The Socarras Administration"
+@@ -168,202 +168,202 @@
+  CUB_Crush_the_26th_of_July_Movement:0 "Crush the 26th of July Movement"
+  CUB_Implement_Land_Reform:0 "Implement Land Reform"
+  CUB_the_final_revoultion:0 "The Final Revolution"
+- CUB_the_final_revoultion_desc:0 "No longer will Cuba be witness to the corruption that Batista has bestowed onto the people of old Cuba."
++ CUB_the_final_revoultion_desc:0 "The rebels in the Sierra Maestra have been beaten and the government in Havana still stands. Victory over the 26th of July Movement settles nothing by itself: the officers, landowners and exiles who backed it all expect to be repaid."
+  CUB_bay_of_pigs_victory:0 "Bay of Pigs Victory"
+- CUB_bay_of_pigs_victory_desc:0 "The Socialist Government of Cuba is no more, up comes the liberation of Cuba's Great Problem."
++ CUB_bay_of_pigs_victory_desc:0 "The landing at Playa Giron has succeeded and the revolutionary government has fled to the hills. A new administration, recognised in Washington before it was recognised in Havana, must now prove it is more than a creature of the CIA."
+  CUB_victorious_blaze:0 "Victorious Blaze"
+- CUB_victorious_blaze_desc:0 "Batista had it coming for a long time, it was only a matter of effort."
++ CUB_victorious_blaze_desc:0 "Batista flew out of Havana on New Year's morning and the bearded columns entered the capital to cheering crowds. The revolution has won; now it must govern."
+  CUB_the_cuban_missile_crisis:0 "The Cuban Missile Crisis"
+- CUB_the_cuban_missile_crisis_desc:0 "The United States seeks to break apart Cuba with their filthy imperialism. Nikita Khrushchev shall aid Cuba in the fight against the imperialists."
++ CUB_the_cuban_missile_crisis_desc:0 "Soviet engineers are building missile sites in the hills of Pinar del Rio, and American spy planes have seen them. For thirteen days the island is the most dangerous place on earth."
+  CUB_the_provisional_cuban_government:0 "The Provisional Government of Cuba"
+- CUB_the_provisional_cuban_government_desc:0 "Cuba needs to reconcile itself for the duties that it has to upkeep."
+- CUB_the_shut_down_of_brothels:0 "The Shut Down of Brothels"
+- CUB_the_shut_down_of_brothels_desc:0 "Brothels are a symbol of corruption in Cuba's history from the Batista regime. Whether if this leaves people unemployed, the people will have to endure."
++ CUB_the_provisional_cuban_government_desc:0 "President Urrutia and Prime Minister Miro Cardona head a cabinet of liberal lawyers, but real power lies with the Rebel Army. The provisional government must keep order while the revolution decides what it will become."
++ CUB_the_shut_down_of_brothels:0 "Close the Brothels"
++ CUB_the_shut_down_of_brothels_desc:0 "Havana's brothels and casinos were the face of the old regime. They will be shut and the women who worked in them retrained through the new Federation of Cuban Women."
+  CUB_crusades_against_corruption:0 "Crusades Against Political Corruption"
+- CUB_crusades_against_corruption_desc:0 "The reason why Batista took power was all due to his desire of attacking the Cuban populace in the 1953 elections."
++ CUB_crusades_against_corruption_desc:0 "The Ministry for the Recovery of Misappropriated Assets will go after the fortunes made under Batista."
+  CUB_political_intensity:0 "Political Intensity"
+- CUB_political_intensity_desc:0 "The Fourth of July movement has shown to be aggressive in the long run as they are divided between Cuban Nationalism and Cuban Collectivism."
++ CUB_political_intensity_desc:0 "Committees for the Defence of the Revolution are being formed on every block. They will watch for saboteurs and mobilise the people."
+  CUB_governmental_resignation:0 "Governmental Resignation"
+- CUB_governmental_resignation_desc:0 "If the current regime were to stay, that would only intensify the political crisis. The government needs to step down."
+- CUB_educational_rehabilitation:0 "Educational Rehabilitation"
+- CUB_educational_rehabilitation_desc:0 "From Batista's Regime, Cuba had to sacrifice a lot to stay living. One of those things were the foundation of Cuban Education."
+- CUB_regime_stabilization:0 "Regime Stabilization"
+- CUB_regime_stabilization_desc:0 "The current regime is finally stabilization to the point of a governmental decision."
++ CUB_governmental_resignation_desc:0 "President Urrutia has resigned after clashing with Castro over communism, and the liberal ministers are following him out. The revolution is moving left."
++ CUB_educational_rehabilitation:0 "The Literacy Campaign"
++ CUB_educational_rehabilitation_desc:0 "Nineteen sixty-one is the Year of Education. A hundred thousand young volunteers will go into the countryside to teach every Cuban to read."
++ CUB_regime_stabilization:0 "Regime Stabilisation"
++ CUB_regime_stabilization_desc:0 "The counter-revolutionaries have been beaten back and the new institutions are working. The government can now choose its course."
+  CUB_execution_of_the_batista_era:0 "The Execution of the Batista Era"
+- CUB_execution_of_the_batista_era_desc:0 "Cuba has finally had it with Batista's nuisance, as it has had an negative affect on Cuba's history."
++ CUB_execution_of_the_batista_era_desc:0 "Revolutionary tribunals are trying Batista's torturers and executing the guilty. The trials are popular at home and condemned abroad."
+  CUB_public_persuadsion:0 "Public Persuasion"
+- CUB_public_persuadsion_desc:0 "In order for the next regime to take over, they'll need help in the stabilization of itself."
++ CUB_public_persuadsion_desc:0 "The independent newspapers have been taken over one by one. The press will now speak with the voice of the revolution."
+  CUB_che_in_the_barracks:0 "Guevara in the Barracks"
+- CUB_che_in_the_barracks_desc:0 "Ernesto Guevara has been put in charge of the Cuban barracks for a reason; and that reason is to get rid of any pro-Batista influence in the facility by any means necessary."
++ CUB_che_in_the_barracks_desc:0 "Che Guevara is turning the guerrilla columns into the Revolutionary Armed Forces. The army will be larger, better paid and politically reliable."
+  CUB_youth_indoctination:0 "Youth Indoctrination"
+- CUB_youth_indoctination_desc:0 "Youth has saved Cuba once again. They must continue to save it."
++ CUB_youth_indoctination_desc:0 "The Association of Young Rebels will drill, study and work. The next generation must be born revolutionaries."
+  CUB_path_to_democracy:0 "Path to Democratic Values"
+- CUB_path_to_democracy_desc:0 "Democracy, although it is not true to our ideals, must be secured for the protection of Cuba's people."
++ CUB_path_to_democracy_desc:0 "Many who fought Batista did so for the Constitution of 1940 and free elections. The revolution can still keep that promise."
+  CUB_one_party_socialism_in_the_cuban_state:0 "One Party Socialism in the Cuban State"
+- CUB_one_party_socialism_in_the_cuban_state_desc:0 "Cuba could only be fully secured by the ideals of Socialism through forceful means."
+- CUB_the_crazied_devil_che_guervara:0 "The Crazed Devil Che Guevara"
+- CUB_the_crazied_devil_che_guervara_desc:0 "Ernesto Guevara has the support of the Cuban people, he will have to lead us for now."
++ CUB_one_party_socialism_in_the_cuban_state_desc:0 "The 26th of July Movement, the Popular Socialist Party and the Revolutionary Directorate will merge into one organisation. Cuba will be a socialist state."
++ CUB_the_crazied_devil_che_guervara:0 "The Heroic Guerrilla"
++ CUB_the_crazied_devil_che_guervara_desc:0 "Che Guevara wants a revolution of moral incentives and guerrilla war on every continent. Under him Cuba will look to Mao rather than Moscow."
+  CUB_a_revoultionary_regiment:0 "A Revolutionary Regiment"
+- CUB_a_revoultionary_regiment_desc:0 "Guevara wishes for his own regiment of revolutionary followers which have been trained with former Republicans from dead Spain."
++ CUB_a_revoultionary_regiment_desc:0 "Che wants a regiment of the most committed volunteers, trained to fight anywhere the revolution calls."
+  CUB_cultural_revoultion:0 "Cultural Revolution"
+- CUB_cultural_revoultion_desc:0 "Cuba will always be settled with dirty imperialist, unless we do something about it."
++ CUB_cultural_revoultion_desc:0 "Like Mao's China, Cuba will purge bourgeois culture from its schools and arts."
+  CUB_the_soldier_raul_castro:0 "The Soldier Raul Castro"
+- CUB_the_soldier_raul_castro_desc:0 "Raul Castro has intentions to bring Cuba to an isolationist type of state."
++ CUB_the_soldier_raul_castro_desc:0 "Raul Castro commands the army and trusts the army. Under him Cuba will defend its revolution without bowing to Moscow or Beijing."
+  CUB_mafia_witch_hunts:0 "Mafia Witch Hunts"
+- CUB_mafia_witch_hunts_desc:0 "No matter in which part of the World, we will try our hardest to wipe the Mafia and all of their ideals from the face of the planet for what they did to Glorious Cuba."
++ CUB_mafia_witch_hunts_desc:0 "The mobsters who ran Havana's casinos have fled, but their collaborators remain. The security services will hunt them down."
+  CUB_state_visit_to_the_USA:0 "State Visit to the United States"
+- CUB_state_visit_to_the_USA_desc:0 "Cuba is secretly ran by a leftist regime under their noses, the current regime will have to take notice of this and plan a visit for Washington to avoid some suspicion from the U.S. Government."
++ CUB_state_visit_to_the_USA_desc:0 "Castro will visit the United States, speak to newspapers and laugh with American crowds. Washington may yet accept a revolutionary Cuba."
+  CUB_the_progressive_movement:0 "The Progressive Movement"
+- CUB_the_progressive_movement_desc:0 "The Progressive Movement is what the people of Cuba tried to recreate from the Authentic Party and the Orthodox party's destruction."
+- CUB_increase_wages_for_the_middle_class:0 "Increase Wages for the Middle Class."
+- CUB_increase_wages_for_the_middle_class_desc:0 "The Middle and Lower Classes need to be progressed into the foundation of the rich's place, for further improvement."
++ CUB_the_progressive_movement_desc:0 "The liberal wing of the revolution believes Cuba can have social justice and free elections. Its Progressive Movement will take the reins."
++ CUB_increase_wages_for_the_middle_class:0 "Increase Wages for the Middle Class"
++ CUB_increase_wages_for_the_middle_class_desc:0 "Teachers, clerks and skilled workers will get stronger wage protections and the right to bargain collectively."
+  CUB_introduce_a_welfare_state:0 "Introduce a Welfare State"
+- CUB_introduce_a_welfare_state_desc:0 "The Regime has sympathies for the ideals of a Welfare capital."
+- CUB_national_industrialization:0 "National Industrialization"
+- CUB_national_industrialization_desc:0 "Cuba seeks to be Industrialized badly as of late."
++ CUB_introduce_a_welfare_state_desc:0 "Pensions, rural clinics and family allowances will be extended to every Cuban."
++ CUB_national_industrialization:0 "National Industrialisation"
++ CUB_national_industrialization_desc:0 "Cuba cannot live on sugar alone. New industry in Havana and Las Villas will diversify the economy, though the disruption will be felt."
+  CUB_moderate_socialism:0 "Moderate Socialism"
+- CUB_moderate_socialism_desc:0 "Although it is not 'true' socialism, this might bring Cuba less controversy."
++ CUB_moderate_socialism_desc:0 "Socialism need not mean a single party. A democratic socialist government will nationalise the commanding heights while keeping elections."
+  CUB_progressive_land_reform:0 "Progressive Land Reform"
+- CUB_progressive_land_reform_desc:0 "A land reform will have to be established in order to compensate the amount of land Cuba possess in its grasp."
++ CUB_progressive_land_reform_desc:0 "The great estates of Oriente will be broken up and the land shared among those who work it, with compensation for the owners."
+  CUB_the_world_revoultion:0 "The World Revolution"
+- CUB_the_world_revoultion_desc:0 "If the World doesn't want to have a revolution, of our ideals, the revolution will have to come to the Globe."
++ CUB_the_world_revoultion_desc:0 "The revolution cannot survive alone. Cuba will train, arm and inspire revolutionaries across the world."
+  CUB_rebellion_in_the_americas:0 "Rebellion in the Americas"
+- CUB_rebellion_in_the_americas_desc:0 "The Americas will no longer be the U.S.A's playpin, it shall be a world of collectivized countries similar to our own Union."
++ CUB_rebellion_in_the_americas_desc:0 "From Venezuela to Bolivia, guerrillas are taking up arms. Havana will be their rear base."
+  CUB_cooperation_in_buenos_aires:0 "Co-operation in Buenos Aires"
+- CUB_cooperation_in_buenos_aires_desc:0 "Argentina's Peron left a mark in Argentine History with sympathies to both the left and the right, an economic alliance shall be sent from Havana to Buenos Aires."
++ CUB_cooperation_in_buenos_aires_desc:0 "Argentina's left is strong in the unions. Havana will work with it."
+  CUB_bolivian_socialism:0 "Bolivian Socialism"
+- CUB_bolivian_socialism_desc:0 "Bolivia seems to be extremely weak from especially from the amount of despair it had to endure from its neighbors and the United States."
+- CUB_racial_opptunity:0 "Racial Opportunity"
+- CUB_racial_opptunity_desc:0 "Cuba will be known as a hotspot for anti-racist ideals."
++ CUB_bolivian_socialism_desc:0 "Bolivia's mines and highlands are ripe for revolution. Cuba will help."
++ CUB_racial_opptunity:0 "Racial Equality"
++ CUB_racial_opptunity_desc:0 "Afro-Cubans were barred from beaches, clubs and many jobs before 1959. The government will outlaw discrimination and enforce it."
+  CUB_colombian_leftism:0 "Colombian Leftism"
+- CUB_colombian_leftism_desc:0 "Colombia is in ruin from both the left and the right, however Cuba only seeks out the left."
++ CUB_colombian_leftism_desc:0 "Colombia's guerrillas are already fighting. Cuba will give them support."
+  CUB_extensive_taxation:0 "Extensive Taxation"
+- CUB_extensive_taxation_desc:0 "Whether Rich or Poor, Cuba desires for the collectivization of all valuables to reconstruct our greatness."
++ CUB_extensive_taxation_desc:0 "Reform must be paid for. Taxes on the wealthy and on corporations will rise."
+  CUB_rally_for_rocketry:0 "Rally for Rocketry"
+- CUB_rally_for_rocketry_desc:0 "The only way to meet our heroes is to fly beyond the stars, if not today then tomorrow."
++ CUB_rally_for_rocketry_desc:0 "The space race has captured Cuban imaginations. Military engineers will study the rockets of both superpowers."
+  CUB_consolidation_of_power:0 "Consolidation of Power"
+- CUB_consolidation_of_power_desc:0 "Many regimes before us had failed miserably due to their failed action of political consolidation"
++ CUB_consolidation_of_power_desc:0 "Whoever governs Havana now inherits a broken police, a divided army and a country that has seen two governments fall in a decade. Order comes before reform, and order needs men with badges."
+  CUB_prosecution_of_batistos:0 "Prosecution of Loyal Batista Followers"
+- CUB_prosecution_of_batistos_desc:0 "Batista has followers of a crazed gesture, whether if their prosecution is violent or constitutional, Cuba cannot let them walk freely."
++ CUB_prosecution_of_batistos_desc:0 "Batista's police chiefs and enforcers are still drawing their pay. Tribunals will remove the worst of them, and the government will be seen to clean its own house."
+  CUB_deal_with_the_usa:0 "Deal with the United States"
+- CUB_deal_with_the_usa_desc:0 "The United States of America has aided our regime thus far, might as well continue the trend."
++ CUB_deal_with_the_usa_desc:0 "American sugar quotas, American capital and American warships have shaped every Cuban government since 1902. Havana will ask Washington for a formal understanding and take its place in the American camp."
+  CUB_strike_against_leftist_strongholds:0 "Strike Against Leftist Strongholds"
+- CUB_strike_against_leftist_strongholds_desc:0 "The Continuation of Leftist denunciation if hurting our predicament badly, perhaps a radical option could be the solution to their complaints."
++ CUB_strike_against_leftist_strongholds_desc:0 "The communist cells in the sugar mills and the university have gone underground, not away. The army and police will raid them, and the party will be outlawed outright."
+  CUB_cuban_isolationism:0 "Cuban Isolationism"
+- CUB_cuban_isolationism_desc:0 "Cuba's People are tired of the United States meddling in Cuban affairs, America's joyride can stop raiding on Cuba for a while after this."
++ CUB_cuban_isolationism_desc:0 "Too many Cuban governments have been made and unmade in Washington. Havana will stand apart from both blocs, trading with all and taking orders from none."
+  CUB_prosecution_against_batista:0 "Prosecution Against Batista"
+- CUB_prosecution_against_batista_desc:0 "With the United Nations on our side or not, Batista would have to come to justice in anyway possible."
+- CUB_allow_the_secular_clubs:0 "Allow Secular Clubs"
+- CUB_allow_the_secular_clubs_desc:0 "These Clubs promote unlawful behavior and were extremely encouraged during Batista's regime, however if we were to shut these down; peoples' jobs might be under siege."
+- CUB_ban_the_secular_clubs:0 "Ban Secular Clubs"
+- CUB_ban_the_secular_clubs_desc:0 "These Clubs promote unlawful behavior and were extremely encouraged during Batista's regime, however that doesn't matter; Cuba would have to endure the pain for a more civilized nation on the world stage."
++ CUB_prosecution_against_batista_desc:0 "Batista lives comfortably in exile on money taken from the Cuban treasury. Prosecuting him and recovering what he stole would show that no one is above the law."
++ CUB_allow_the_secular_clubs:0 "Allow the Social Clubs"
++ CUB_allow_the_secular_clubs_desc:0 "The casinos and nightclubs of Havana fill hotel rooms and pay wages. Licensing them openly brings money into the capital, along with the gangsters who run them."
++ CUB_ban_the_secular_clubs:0 "Ban the Social Clubs"
++ CUB_ban_the_secular_clubs_desc:0 "The clubs of the Batista years were where officials were bought and girls were sold. Closing them will cost Havana tourists but restore some faith in the government."
+  CUB_crackdown_on_infamous_corruption:0 "Crackdown on Infamous Corruption"
+- CUB_crackdown_on_infamous_corruption_desc:0 "Batista might've allowed the Mafia to roam around in Cuban Soil, however the Military Junta will not allow such a thing to happen again."
++ CUB_crackdown_on_infamous_corruption_desc:0 "Meyer Lansky's men ran the casinos, and the casinos ran the ministries. A special prosecutor and a reformed treasury police will finally go after the syndicate's money."
+  CUB_the_education_womb:0 "The Womb of Education"
+- CUB_the_education_womb_desc:0 "Education has been destroyed in Batista's regime, it is the up-most importance to destroy the brothels' place and construct schools instead."
++ CUB_the_education_womb_desc:0 "A quarter of Cubans cannot read, most of them in the countryside. New rural schools and a larger teaching corps will give the republic citizens instead of subjects."
+  CUB_soviet_guarentee:0 "Soviet Guarantee"
+- CUB_soviet_guarentee_desc:0 "Cuba possess Missiles harmful to the United States, whether to use them or not is up to the USSR, but what is known for Cuba would be our threatened independence from the United States's Imperialist Rhetoric."
++ CUB_soviet_guarentee_desc:0 "Moscow's missiles make Cuba a target. Havana will ask the Soviet Union for a formal guarantee and a place in its camp."
+  CUB_cuban_missiles:0 "Cuban Missiles"
+- CUB_cuban_missiles_desc:0 "These Soviet Missiles are what Cuban needed, although it is unknown to the USSR, Cuba shall take apart some of these missiles for our own guided gain."
++ CUB_cuban_missiles_desc:0 "The missile sites need airfields, radar and air cover. Havana's airbase will be expanded under Soviet direction."
+  CUB_consolidation_of_the_caribbean:0 "Consolidation of the Caribbean"
+- CUB_consolidation_of_the_caribbean_desc:0 "The United States has a scary stronghold in the Caribbean, depending on their influence they can get Haiti and the Dominican."
+- CUB_goal_against_the_domician:0 "Goal Against the Dominican"
+- CUB_goal_against_the_domician_desc:0 "The Dominican Republic is a threat to Cuban Marxism, the consolidation of Cuba is at way."
++ CUB_consolidation_of_the_caribbean_desc:0 "Under the Soviet umbrella, Cuba can afford to look outward. The army will be expanded for operations in the Caribbean."
++ CUB_goal_against_the_domician:0 "Move Against the Dominican Republic"
++ CUB_goal_against_the_domician_desc:0 "The Dominican regime shelters Batista's officers and plots against Havana. The revolution will carry the war to Santo Domingo."
+  CUB_attack_haiti:0 "Invasion of Haiti"
+- CUB_attack_haiti_desc:0 "Haiti shall be freed from American Imperialism"
++ CUB_attack_haiti_desc:0 "Duvalier rules Haiti through terror and American indulgence. Cuban troops will liberate the island next door."
+  CUB_prepare_for_an_us_counterattack:0 "Prepare for an American Invasion"
+- CUB_prepare_for_an_us_counterattack_desc:0 "The Filthy Imperialists think they can just waltz into Cuba without any resistance, they'll be expecting a fight."
+- CUB_anti_aircraft:0 "Anti-Aircraft"
+- CUB_anti_aircraft_desc:0 "Cuba needs to be protected from air invasions."
++ CUB_prepare_for_an_us_counterattack_desc:0 "Kennedy has promised not to invade, but promises are cheap. Every Cuban must be ready to defend the island."
++ CUB_anti_aircraft:0 "Air Defences"
++ CUB_anti_aircraft_desc:0 "American aircraft have flown over the island at will. Anti-aircraft batteries around Havana and Santiago will end that."
+  CUB_prime_minister_castro:0 "Prime Minister Fidel Castro"
+- CUB_prime_minister_castro_desc:0 "Fidel Castro has been leading this country already, why not officially?"
+- CUB_agarian_land_reform:0 "Agrarian Land Reform"
+- CUB_agarian_land_reform_desc:0 "The Land shall be divided equally between the masses."
+- CUB_finacial_distribution:0 "Financial Distribution"
+- CUB_finacial_distribution_desc:0 "All Cubans everywhere shall have equal opportunity."
++ CUB_prime_minister_castro_desc:0 "Fidel Castro has led the revolution since the Moncada barracks. He will lead the new Communist Party of Cuba as well."
++ CUB_agarian_land_reform:0 "Agrarian Reform Law"
++ CUB_agarian_land_reform_desc:0 "The Agrarian Reform Law caps estates at four hundred hectares. The rest will be given to tenants and co-operatives in Oriente and the Sierra Maestra."
++ CUB_finacial_distribution:0 "Urban Reform Law"
++ CUB_finacial_distribution_desc:0 "Rents will be halved and tenants given the right to buy their homes. The urban poor will remember who gave them a roof."
+  CUB_military_isolation:0 "Military Isolation"
+- CUB_military_isolation_desc:0 "Raul Castro is neither a puppet for the Soviet Union or the Peoples Republic of China."
+- CUB_closer_ties_with_the_prc:0 "Closer Ties with the Peoples' Republic of China"
+- CUB_closer_ties_with_the_prc_desc:0 "The PRC has some great ideals that Che shares, perhaps together the revolution can continue."
++ CUB_military_isolation_desc:0 "Raul Castro believes Cuba must defend itself alone. The army will be trained and the island will stand outside both blocs."
++ CUB_closer_ties_with_the_prc:0 "Closer Ties with the People's Republic of China"
++ CUB_closer_ties_with_the_prc_desc:0 "Beijing shares Che's view that revolution is made by peasants with rifles. Cuba will ask China for advisers and support."
+  CUB_closer_ties_with_the_USSR:0 "Closer Ties with the Soviet Union"
+- CUB_closer_ties_with_the_USSR_desc:0 "The Soviet Union is the biggest exporter of the Revolution, their goal is similar to ours, to rid ourselves of Western Imperialism."
++ CUB_closer_ties_with_the_USSR_desc:0 "The Soviet Union buys our sugar and sells us oil and arms. Havana will ask to join the socialist camp formally."
+  CUB_venture_in_africa:0 "Ventures in Africa"
+- CUB_venture_in_africa_desc:0 "Africa is the weakest link of Western Imperialism, our job is to liberate their populace from Oppression."
++ CUB_venture_in_africa_desc:0 "Africa is the weakest link of imperialism. Cuban doctors, teachers and soldiers will go where they are needed."
+  CUB_state_visit_to_santiago:0 "State Visit to Santiago"
+- CUB_state_visit_to_santiago_desc:0 "With the Success of Leftism winning in the one of the strongest in South America, the allied powers of this rebellion need to meet to discuss further developments of cooperative socialism."
++ CUB_state_visit_to_santiago_desc:0 "Chile's left is rising through elections. A Cuban visit will show solidarity."
+  CUB_the_shining_path:0 "The Shining Path"
+- CUB_the_shining_path_desc:0 "With the Success of the extreme left winning in Peru, our forces need to apply friendly relations with the country unless things will get messy."
++ CUB_the_shining_path_desc:0 "Peru's Maoists are ready to strike. With Cuban help they could start a civil war."
+  CUB_the_angolan_civil_war:0 "The Angolan Civil War"
+- CUB_the_angolan_civil_war_desc:0 "The Communist Rebels in Angola need Cuban Support to stay anti-imperialist."
++ CUB_the_angolan_civil_war_desc:0 "Angola's liberation movements are at war. Cuba will back its allies there."
+  CUB_the_six_days_war:0 "The Six Days War"
+- CUB_the_six_days_war_desc:0 "Egypt is under fire from western Imperialism, they need Cuba's help to liberate the Middle East from Western Imperialism."
++ CUB_the_six_days_war_desc:0 "Israel's victory has humiliated the Arab states. Cuba will send military advisers to Egypt, Syria and Jordan."
+  CUB_south_african_marxism:0 "South African Marxism"
+- CUB_south_african_marxism_desc:0 "Cuba shall start an operation to bring the revolution to South Africa with our support and ideals."
++ CUB_south_african_marxism_desc:0 "The ANC and the Communist Party of South Africa are fighting apartheid. Cuba will support them."
+  CUB_state_visit_to_algiers:0 "State Visit to Algiers"
+- CUB_state_visit_to_algiers_desc:0 "Algeria is under attack from Western Imperialism. We need to stand with them."
++ CUB_state_visit_to_algiers_desc:0 "Algeria's revolution is Cuba's sister. Havana will strengthen ties with Ben Bella."
+  CUB_support_the_congo:0 "Support the Congo"
+- CUB_support_the_congo_desc:0 "The Congo desperately need Cuban reinforcements to keep their independence."
++ CUB_support_the_congo_desc:0 "Lumumba's followers fight on in the Congo. Cuban volunteers will join them."
+  CUB_marxist_leninist_rhetoric:0 "Marxist-Leninist Rhetoric"
+- CUB_marxist_leninist_rhetoric_desc:0 "Only Marxist-Leninism can bring the people together in order to achieve 'real' communism."
++ CUB_marxist_leninist_rhetoric_desc:0 "Castro has declared that he is a Marxist-Leninist and will remain one until the end of his life. The revolution now names its ideology openly."
+  CUB_the_non_aligned_movement:0 "The Non-Aligned Movement"
+- CUB_the_non_aligned_movement_desc:0 "Cuba shall ally with Yugoslavia because we share the same ideals against both East and West."
++ CUB_the_non_aligned_movement_desc:0 "Cuba was present at the founding of the Non-Aligned Movement in Belgrade. Havana will stand with Tito and Nasser rather than either bloc."
+  CUB_incite_rallies_against_radicals:0 "Incite Rallies Against Radicals"
+- CUB_incite_rallies_against_radicals_desc:0 "The Radicals of Cuba involve those of the far-right and far-left factions, our government shall seize all political endeavors these factions may sought."
++ CUB_incite_rallies_against_radicals_desc:0 "Extremists of the left and right both want the republic to fail. Mass rallies in Havana and Santiago will show that the moderate centre has numbers of its own."
+  CUB_a_modern_constitution:0 "A Modern Constitution"
+- CUB_a_modern_constitution_desc:0 "Only a Constitution brought up by the Law can save Cuba for many other days to come."
++ CUB_a_modern_constitution_desc:0 "The Constitution of 1940 was one of the most progressive in the Americas and was suspended almost as soon as it was written. Restoring it, with a freer press, will give the government the legitimacy that force cannot."
+  CUB_the_militaristic_era:0 "The Militaristic Era"
+- CUB_the_militaristic_era_desc:0 "By popular vote, the Cuban people have decided to continue the Junta."
++ CUB_the_militaristic_era_desc:0 "The officers who saved the republic believe they should guard it. A larger army and a firmer hand will keep the guerrillas from returning."
+  CUB_the_washington_dc_meeting:0 "Meeting in Washington"
+- CUB_the_washington_dc_meeting_desc:0 "The Current President of the United States has invited us to a meeting in Washington D.C. to discuss our foreign policy."
++ CUB_the_washington_dc_meeting_desc:0 "President Kennedy's Alliance for Progress promises American money for Latin American reform. Havana will make its case in Washington for roads, schools and farm credit."
+  CUB_the_cuban_revoultionary_council:0 "The Cuban Revolutionary Council"
+- CUB_the_cuban_revoultionary_council_desc:0 "The Cuban Revolutionary Council shall take over due to popular vote from the populace; Their leader, José Cordona wishes to get back into Cuba after the forced resignation."
++ CUB_the_cuban_revoultionary_council_desc:0 "The exile leaders of the Cuban Revolutionary Council claim to speak for the democratic revolution Castro betrayed. Giving the Council a role in government will bind its supporters to the new order."
+  CUB_recruitment_propaganda:0 "Recruitment Propaganda"
+- CUB_recruitment_propaganda_desc:0 "The People of Cuba, will not want to join our cause from their own wills, so it a forced conscription has to be enforced by any means."
++ CUB_recruitment_propaganda_desc:0 "Posters, radio spots and school visits will tell young Cubans that the army is a career and a duty."
+  CUB_militaristic_rhetoric:0 "Militaristic Rhetoric"
+- CUB_militaristic_rhetoric_desc:0 "Cuba and its people both know that the only way to stay independent is to train until the battle shall take place."
++ CUB_militaristic_rhetoric_desc:0 "Cadet corps in the schools and drill in the universities will make discipline part of every Cuban's upbringing."
+  CUB_corporatist_economic_policies:0 "Corporatist Economic Policies"
+- CUB_corporatist_economic_policies_desc:0 "Only Corporatism can bring us wealth."
++ CUB_corporatist_economic_policies_desc:0 "Employers, unions and the state will sit at one table and set wages and output together. The arrangement keeps the peace in the factories at the cost of free bargaining."
+  CUB_civilian_economy:0 "Civilian Economy"
+- CUB_civilian_economy_desc:0 "Neo-Liberalism, although an experimental economic ideal, could be the path to revitalize our industry."
++ CUB_civilian_economy_desc:0 "Cuba needs investors, not barracks. Lower barriers and a stable currency will bring new firms to Havana."
+  CUB_private_land_ownership:0 "Private Land Ownership"
+- CUB_private_land_ownership_desc:0 "Collectivizing land is a cancer most of the far-left exhibit, it must be wiped out."
++ CUB_private_land_ownership_desc:0 "Cuban farmers want title to the land they work, not a co-operative run from Havana. Clear deeds and farm credit in Camaguey will create a class of smallholders with a stake in the republic."
+  CUB_medicine_through_virture:0 "Medicine Through Virtue"
+- CUB_medicine_through_virture_desc:0 "In order to heal Cuba's wounds, our religious ideals must be realized once more."
++ CUB_medicine_through_virture_desc:0 "The Catholic hospitals and charities kept the countryside alive while governments came and went. Public money will now extend their work across the island."
+  CUB_family_values:0 "Family Values"
+- CUB_family_values_desc:0 "We need our values so that Cuba can work better."
++ CUB_family_values_desc:0 "The family, the parish and the home are the foundations the revolution tried to tear down. The government will put them back at the centre of public life."
+  CUB_an_new_cuban_tradition:0 "A New Cuban Tradition"
+- CUB_an_new_cuban_tradition_desc:0 "Tis' the time for experimental ideals, our new tradition shall prove extremely effective in the near future."
++ CUB_an_new_cuban_tradition_desc:0 "The unions of the Batista years were run by gangsters and party bosses. A new labour code will bring them under state supervision and end the political strike."
+  CUB_stronghold_of_the_caribbean_right:0 "Stronghold of the Caribbean Right"
+- CUB_stronghold_of_the_caribbean_right_desc:0 "The Caribbean has finally been freed from extremist behavior, it is time for Cuba to assist our neighbors."
++ CUB_stronghold_of_the_caribbean_right_desc:0 "From Havana the republic can show the Caribbean that communism can be beaten. The old order of church, army and property will be its banner."
+  CUB_ventures_in_europe:0 "Ventures in Europe"
+- CUB_ventures_in_europe_desc:0 "Europe still resents feeble behavior and is prone to harmful ideologies from its own people, our representation might change that."
++ CUB_ventures_in_europe_desc:0 "Europe is rebuilt and looking for markets. Cuban sugar and tobacco can open doors in Paris and Bonn that do not lead through Washington."
+  CUB_helping_hand_of_the_americas:0 "Helping Hand of the Americas"
+- CUB_helping_hand_of_the_americas_desc:0 "The Americas have been as of late, extreme and resentful. Our representation might change that."
++ CUB_helping_hand_of_the_americas_desc:0 "Mexico, Venezuela and Brazil all face the same guerrillas Cuba defeated. Havana will offer its experience and its friendship."
+  CUB_denunciation_of_spains_legacy:0 "Denunciation of Spain's Legacy"
+- CUB_denunciation_of_spains_legacy_desc:0 "It is important to denounce the ways of fascism especially from Spain's history to incite anti-fascism against the continent."
++ CUB_denunciation_of_spains_legacy_desc:0 "Franco's Spain still speaks of Cuba as a lost province. Havana will reject that claim and condemn the dictatorship in Madrid."
+  CUB_aid_in_the_reconstruction_of_germany:0 "Aid in the Reconstruction of Germany"
+- CUB_aid_in_the_reconstruction_of_germany_desc:0 "Germany has been hurt hard from their war effort from the past, and they're still recovering, we shall lend a helping hand to Germany's broken heart."
++ CUB_aid_in_the_reconstruction_of_germany_desc:0 "West Germany has rebuilt itself and wants partners beyond NATO. Cuban investment in German industry will earn Havana a friend in Bonn."
+  CUB_the_valparaiso_summit:0 "The Valparaiso Summit"
+- CUB_the_valparaiso_summit_desc:0 "Valparaiso, Chile shall be the destination for discussing the plans of the Southern Cone of South America."
++ CUB_the_valparaiso_summit_desc:0 "Cuba will join Chile, Colombia and Argentina at Valparaiso to discuss hemispheric security and trade."
+  CUB_the_cuban_marshall_plan:0 "The Cuban Marshall Plan"
+- CUB_the_cuban_marshall_plan_desc:0 "With our influence in North America, Cuba's persuasion of a Americas-like Marshall Plan."
++ CUB_the_cuban_marshall_plan_desc:0 "The provinces outside Havana were neglected under Batista and fought over under Castro. A national development plan will send roads, power lines and schools to Las Villas and Pinar del Rio."
+  CUB_coastal_forts_across_cuba:0 "Coastal Forts Across Cuba"
+- CUB_coastal_forts_across_cuba_desc:0 "Cuba shall protect itself in a naval-invasion-like-state."
+- CUB_deal_with_hershey:0 "A Deal With Hershey"
++ CUB_coastal_forts_across_cuba_desc:0 "Any invasion will come from the sea. Bunkers and gun positions will cover every likely beach."
++ CUB_deal_with_hershey:0 "A Deal with Hershey"
+  CUB_washington_havana_joint_commission:0 "Washington Havana Joint Commission"
+- CUB_washington_havana_joint_commission_desc:0 "We should work together with the people in Washington."
+- CUB_state_visit_to_paris:0 "State Visit To Paris"
++ CUB_washington_havana_joint_commission_desc:0 "A joint commission will settle the claims of American companies whose property was seized after 1959. Settling the debts will reopen Cuba's access to American credit."
++ CUB_state_visit_to_paris:0 "State Visit to Paris"
+  CUB_expel_anti_american_influence:0 "Expel Anti-American Influence"
+  CUB_sino_cuban_pact:0 "Sino-Cuban Pact"
+  CUB_enviromental_supervision:0 "Environmental Supervision"
+- CUB_international_meeting_in_havana:0 "International Meeting in Havana"
++ CUB_international_meeting_in_havana:0 "The OLAS Conference"
+ 
+  # from harain_l_english.yml
+  Cuba_50s: "Cuba in the 1950s"
+  Cuba_60s: "Cuba in the 1960s"
+ 
+  # AUTO placeholder names: ids with no loc, generated from the id
+- CUB_anti_communist_rhetoric_1960:0 "Anti communist rhetoric 1960" # AUTO name from id
++ CUB_anti_communist_rhetoric_1960:0 "Anti-Communist Rhetoric"
+ 
+  # restored: pruned by the loc rework
+  CUB_50s_1945_the_1948_cuban_election:0 "The 1948 Cuban Election"
+@@ -540,3 +540,111 @@
+  CUB_Mass_Censorship_effects_tt:0 "The government will place the press under total state control."
+  CUB_election_unresolved_tt:0 "The 1958 election must still be unresolved."
+  CUB_corporate_tax_cut_available_tt:0 "The corporate tax rate must be above its minimum."
++
++ # Cuba_60s rework (2026-12-04)
++ CUB_an_night_to_remember_desc:0 "The workers' militias of the Partido Obrero Revolucionario have taken Havana in a single night. Juan Posadas promises a Cuba that will lead the Fourth International, and some say the stars themselves."
++ CUB_anti_communist_rhetoric_1960_desc:0 "The Popular Socialist Party survived Batista and is waiting for its chance. Radio Havana, the pulpits and the newspapers will remind every Cuban what became of Budapest."
++ CUB_request_guantamo_bay_desc:0 "The United States holds Guantanamo Bay under a lease Cuba signed while occupied. A friendly government in Havana can at least ask for it back."
++ CUB_deal_with_hershey_desc:0 "The Hershey Company built a sugar town east of Havana before the war. A new agreement will bring its capital back and put the mills to work again."
++ CUB_a_new_competitor_desc:0 "Cuban sugar should be refined and sold by Cubans. A national company in Matanzas will compete with the American firms on their own terms."
++ CUB_state_visit_to_paris_desc:0 "General de Gaulle wants a France independent of both superpowers, and so does Havana. A state visit will show that Cuba has friends in Europe."
++ CUB_expel_anti_american_influence_desc:0 "Agents of the old regime and the new left still preach against the United States in Cuban schools and unions. The police will remove them and Washington will take note."
++ CUB_tricontinental_congress_desc:0 "Delegates from Asia, Africa and Latin America have come to Havana to plan the world revolution. Posadas will make sure they leave as Trotskyists."
++ CUB_the_theoritical_rhetoric_desc:0 "Every militia post now has a reading circle and every circle studies Posadas. Theory, the party says, is a weapon."
++ CUB_the_autonomist_region_of_free_cuba_desc:0 "Power should belong to the workers' councils, not a central committee. Free Cuba will be a federation of self-governing communes."
++ CUB_full_autonomous_juristriction_desc:0 "Each factory and farm council will make its own rules and elect its own managers. The state's role will be to defend them."
++ CUB_state_collectization_desc:0 "Land and workshops will be pooled and planned in common. Private trade will wither as the communes take over."
++ CUB_political_seperatization_desc:0 "Party commissars will sit beside every commander and council chairman, keeping the revolution separate from those who would bend it."
++ CUB_indoctrination_of_the_populace_desc:0 "Every school, newspaper and radio station will teach the people the line of the Fourth International."
++ CUB_the_cuban_union_state_desc:0 "The revolution needs a single will. The Cuban Union State will centralise all power in the party and its leader."
++ CUB_the_posadist_fifth_international_desc:0 "Havana is now the capital of the world revolution. The International will gather every true Trotskyist party under Cuban protection."
++ CUB_consolidate_cuban_waters_desc:0 "A revolutionary island needs a navy that can keep the imperialists off its beaches. The fleet will be expanded and its crews trained."
++ CUB_uranium_fever_desc:0 "Posadas teaches that nuclear war will clear the way for socialism. Cuban physicists will be sent to study the atom."
++ CUB_posadist_authority_desc:0 "Doubters and deviationists will be sent to labour camps. The party's authority must be total."
++ CUB_extermination_of_private_property_desc:0 "The last shops, plots and workshops will be expropriated. Those who resist will be made examples."
++ CUB_extreme_ufologism_desc:0 "Posadas teaches that any civilisation advanced enough to cross the stars must be socialist. The state will fund rocketry and the search for our comrades among them."
++ CUB_marine_communication_desc:0 "Party scientists insist that the dolphins of the Caribbean can be taught to talk. The navy's sonar programme has quietly benefited."
++ CUB_anarchist_state_desc:0 "The councils have made the state almost unnecessary. The workers will now run every enterprise on the island directly."
++ CUB_allegations_against_castro_desc:0 "Fidel Castro still has followers in the army and the countryside. Posadas will expose him as a petty-bourgeois adventurer who betrayed the revolution."
++ CUB_extraterrisal_ambitions_desc:0 "If the revolution is universal it cannot stop at the atmosphere. Cuba will put its first resources into space."
++ CUB_universal_posadism_desc:0 "Permanent revolution means that Cuba cannot rest while capitalism survives anywhere. The International's cadres will be sent abroad."
++ CUB_las_nuevas_americas_desc:0 "The continent is ready to rise. Cuba will be the spark for a new America of workers' republics."
++ CUB_the_soviet_revolution_desc:0 "The Soviet bureaucracy has betrayed Lenin and Trotsky. Cuban cadres will help the Soviet workers overthrow it."
++ CUB_destabilization_of_the_us_desc:0 "American students, workers and Black Americans are already in revolt. Cuban radio and money will help them along."
++ CUB_bring_posadas_to_argentina_desc:0 "Posadas built his movement in Argentina's factories. His comrades there are ready to take up arms."
++ CUB_break_apart_brazil_desc:0 "Brazil's generals rule over a country of landless peasants. Cuban-trained cadres will start the insurrection."
++ CUB_the_intergalatic_revolution_desc:0 "With the Americas aflame, Posadas turns his gaze upward. The revolution's next frontier is beyond the sky."
++ CUB_guantanamo_aggression_desc:0 "The American base at Guantanamo is an insult on Cuban soil. The militias will prepare to take it."
++ CUB_enviromental_supervision_desc:0 "Drought has ruined harvests in Camaguey too often. New reservoirs and irrigation canals will bring water to the plains."
++ CUB_centralization_of_government_desc:0 "Ministries will be reorganised and public services extended to every province from Havana."
++ CUB_globalization_of_industries_desc:0 "Cuban firms will be opened to foreign partners and foreign markets. Trade will bring capital that the island cannot raise alone."
++ CUB_social_democratism_desc:0 "A social democratic government can bargain with unions and investors alike. It will build the welfare state without breaking with the West."
++ CUB_equal_wages_desc:0 "Wage scales will be standardised and workers given a guaranteed say in management."
++ CUB_workers_of_east_germany_desc:0 "East German engineers and planners have offered to help build Cuban industry. Their experience will be welcome."
++ CUB_soviet_scientists_desc:0 "Soviet scientists will help found Cuban research institutes and train the first generation of Cuban specialists."
++ CUB_transfer_of_property_desc:0 "Large properties owned by absentee landlords will be transferred to co-operatives in Oriente. The owners will protest."
++ CUB_nationalization_of_suger_plantations_desc:0 "The sugar estates of Camaguey and Oriente will pass into public ownership. Foreign owners will be compensated in bonds."
++ CUB_social_characterization_desc:0 "The slums around Havana will be replaced with housing, schools and clinics."
++ CUB_soviet_trade_deal_desc:0 "The Soviet Union has offered to buy Cuban sugar at a fixed price and supply oil in return. A long-term agreement will shield Cuba from the American embargo."
++ CUB_socialist_police_state_desc:0 "The Ministry of the Interior will expand and the last independent media will close."
++ CUB_chinese_agriculture_desc:0 "Chinese agronomists will bring new methods for rice and vegetables to Cuban farms."
++ CUB_international_meeting_in_havana_desc:0 "Havana will host the Organisation of Latin American Solidarity, where guerrilla movements from across the continent will plan their struggle."
++ CUB_comecon_support_desc:0 "Membership of Comecon would tie Cuba's economy to the socialist bloc. Havana will apply to join."
++ CUB_sino_cuban_pact_desc:0 "Che proposes a formal alliance with China. Beijing will be invited to join."
++ CUB_60s_marker_event_tt:0 "This milestone completes through an event."
++ CUB_60s_route_counterrevolution_tt:0 "Opens the post-revolutionary government's path through §YConsolidation of Power§!."
++ CUB_60s_route_revolution_tt:0 "Opens the revolutionary government's path through §YThe Provisional Government of Cuba§!."
++ CUB_60s_missiles_accepted_tt:0 "Cuba has agreed to host Soviet missiles."
++ CUB_60s_usa_deal_tt:0 "The §YUnited States§! will be asked to accept Cuba into its sphere. If it agrees, Cuba joins the American sphere and relations improve."
++ CUB_60s_alliance_for_progress_tt:0 "The §YUnited States§! will be asked for Alliance for Progress aid. If it agrees, Cuba gains §YAlliance for Progress§! for 730 days."
++ CUB_60s_guantanamo_request_tt:0 "The §YUnited States§! will be asked to return §YGuantanamo Bay§!. A refusal worsens relations."
++ CUB_60s_soviet_guarantee_tt:0 "The §YSoviet Union§! will be asked to guarantee Cuba. If it agrees, Cuba joins the Soviet sphere."
++ CUB_60s_soviet_ties_tt:0 "The §YSoviet Union§! will be asked to take Cuba into its sphere. If it agrees, Cuba also gains §YSoviet Advisors§! for 730 days."
++ CUB_60s_prc_ties_tt:0 "§YChina§! will be asked for support. If it agrees, Cuba gains §YChinese Advisors§! for 730 days."
++ CUB_60s_sugar_oil_tt:0 "The §YSoviet Union§! will be asked for a sugar-for-oil agreement. If it agrees, Cuba gains §YSoviet Sugar Agreement§! for 1095 days."
++ CUB_60s_comecon_tt:0 "The §YSoviet Union§! will be asked to admit Cuba to §YComecon§!."
++ CUB_60s_revolutionary_regiment_tt:0 "Creates two §YRevolutionary Guard Brigades§! in the capital."
++ CUB_missile_crisis_alert:0 "Missile Crisis Alert"
++ CUB_missile_crisis_alert_desc:0 "The island is on a war footing while Soviet missiles stand in its hills."
++ CUB_alliance_for_progress:0 "Alliance for Progress"
++ CUB_alliance_for_progress_desc:0 "American loans are paying for roads, farm credit and irrigation."
++ CUB_soviet_sugar_agreement:0 "Soviet Sugar Agreement"
++ CUB_soviet_sugar_agreement_desc:0 "Moscow buys Cuban sugar at a fixed price and pays in oil."
++ CUB_internationalist_missions:0 "Internationalist Missions"
++ CUB_internationalist_missions_desc:0 "Cuban volunteers serve with liberation movements abroad."
++ CUB_world_revolution:0 "Exporting the Revolution"
++ CUB_world_revolution_desc:0 "Havana trains and supplies revolutionaries across the world."
++ cuba.4100.t:0 "Havana Seeks an Understanding"
++ cuba.4100.d:0 "The new government in Havana asks for a formal understanding with Washington: sugar quotas restored, investment protected, and Cuba firmly in the American camp."
++ cuba.4100.a:0 "Welcome Cuba back."
++ cuba.4100.b:0 "We will keep our distance."
++ cuba.4101.t:0 "Cuba Requests Alliance for Progress Aid"
++ cuba.4101.d:0 "Cuban ministers in Washington ask for Alliance for Progress loans for roads, schools and farm credit."
++ cuba.4101.a:0 "Approve the programme."
++ cuba.4101.b:0 "Congress will not fund it."
++ cuba.4102.t:0 "Cuba Asks for a Guarantee"
++ cuba.4102.d:0 "Havana says that by hosting our missiles it has made itself a target. It asks for a formal Soviet guarantee of its independence."
++ cuba.4102.a:0 "Cuba is under our protection."
++ cuba.4102.b:0 "We make no such promise."
++ cuba.4103.t:0 "Cuba Seeks Closer Ties"
++ cuba.4103.d:0 "Fidel Castro asks to bring Cuba formally into the socialist camp, with Soviet advisers for the army and the ministries."
++ cuba.4103.a:0 "Welcome, comrades."
++ cuba.4103.b:0 "Cuba is too far and too unpredictable."
++ cuba.4104.t:0 "Cuba Seeks Chinese Support"
++ cuba.4104.d:0 "Che Guevara asks Beijing for advisers and support for Cuba's revolution."
++ cuba.4104.a:0 "Send advisers."
++ cuba.4104.b:0 "Decline."
++ cuba.4105.t:0 "Sugar for Oil"
++ cuba.4105.d:0 "Havana proposes a long-term agreement: Cuban sugar at a fixed price, paid in Soviet oil."
++ cuba.4105.a:0 "Sign the agreement."
++ cuba.4105.b:0 "We cannot spare the oil."
++ cuba.4106.t:0 "Cuba Applies to Comecon"
++ cuba.4106.d:0 "Cuba asks to join the Council for Mutual Economic Assistance."
++ cuba.4106.a:0 "Admit Cuba."
++ cuba.4106.b:0 "Not yet."
++ cuba.4198.t:0 "Our Proposal Is Accepted"
++ cuba.4198.d:0 "[From.GetNameDefCap] has accepted our proposal."
++ cuba.4198.a:0 "Excellent."
++ cuba.4199.t:0 "Our Proposal Is Declined"
++ cuba.4199.d:0 "[From.GetNameDefCap] has declined our proposal."
++ cuba.4199.a:0 "We will remember this."

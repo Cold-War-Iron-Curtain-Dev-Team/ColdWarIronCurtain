@@ -11,29 +11,35 @@ focus_tree = {
 	shared_focus = KOR_50s_the_war_of_625
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_chough_pyungok_administration
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_create_the_liberal_party
+		cost = 3
 		x = 1
 		y = 0
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 150
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
+			add_political_power = 50
 		}
 	}
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_deal_with_the_legacy_of_kim_koo
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_handshake
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			#news_event = our stance towards the leadership of kim koo
+			if = {
+				limit = { has_idea = KOR_kim_koo_thought }
+				remove_ideas = KOR_kim_koo_thought
+			}
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
+			add_stability = -0.03
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_RD_chough_pyungok_administration
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_RD_chough_pyungok_administration }
@@ -41,15 +47,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_resumption_of_anticommunist_rhetoric
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_anti_comintern_pact
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
+			add_war_support = 0.03
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_RD_chough_pyungok_administration
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_RD_chough_pyungok_administration }
@@ -58,14 +65,15 @@ focus_tree = {
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_take_charge_of_the_governing_party
 		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = 0.2
+			add_stability = 0.05
+			add_to_variable = { naseat = 3 tooltip = KOR_naseat_pos_tt }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_RD_deal_with_the_legacy_of_kim_koo
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_RD_deal_with_the_legacy_of_kim_koo }
@@ -74,19 +82,18 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_not_projap_but_projob
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_stall_the_investigation_of_projapanese_collaborators
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = 0.5
-			add_popularity = {
-				ideology = conservative
-				popularity = -0.1
-			}
+			add_stability = 0.05
+			set_temp_variable = { corruption_change_temp = 0.02 }
+			cwic_change_corruption = yes
+			add_popularity = { ideology = conservative popularity = -0.05 }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_RD_take_charge_of_the_governing_party
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_RD_take_charge_of_the_governing_party }
@@ -94,8 +101,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_win_the_favor_of_protestant_churches
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_support_democracy
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -111,17 +118,17 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_strengthen_grip_over_the_military
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_the_military_service_act
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_command_power = -50
+			add_stability = 0.03
+			add_war_support = 0.03
+			add_command_power = -25
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_RD_not_projap_but_projob
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_RD_not_projap_but_projob }
@@ -130,34 +137,35 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_proamerican_diplomacy
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_diplomatic_relations_with_the_usa
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 150
-			add_opinion_modifier = {
-				target = USA
-				modifier = large_increase
-			}
-			USA = {
-				add_opinion_modifier = {
-					target = KOR
-					modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = KOR_terms_us_econ_tt
+			USA = { country_event = { id = KOR_terms.1 days = 2 } }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_RD_strengthen_grip_over_the_military
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_RD_strengthen_grip_over_the_military }
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 	}
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_reign_in_the_police_force
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_beef_up_the_police_force
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -173,8 +181,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_allow_limited_press_freedom
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_printing_press
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -191,8 +199,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_empower_the_national_assembly
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_call_local_elections_ahead_of_time
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -209,19 +217,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_receive_support_from_rightwing_christian_sects
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_propaganda
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 50
-			add_popularity = {
-				ideology = conservative
-				popularity = 0.2
-			}
+			add_popularity = { ideology = conservative popularity = 0.1 }
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_RD_allow_limited_press_freedom
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_RD_allow_limited_press_freedom }
@@ -229,8 +234,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_prosecute_members_of_the_former_government
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_court
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -248,8 +253,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_RD_introduce_limited_judicial_reforms
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_court
+		cost = 4
 		x = 0
 		y = 1
 		ai_will_do = {

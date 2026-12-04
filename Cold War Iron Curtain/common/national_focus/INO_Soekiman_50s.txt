@@ -31,7 +31,7 @@ focus_tree = {
 				popularity = 0.10
 			}
 			every_owned_state = {
-                add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = 0.05 }
+                add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = 5 }
             }
 			custom_effect_tooltip = PNI_SUPPORT_TT_VAR_5
 		}
@@ -77,11 +77,14 @@ focus_tree = {
 		x = 0
 		y = 2
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.500 }
-            cwic_change_money = yes
-			add_ideas = INO_MIO_Increased_Funding
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
+			if = {
+				limit = { NOT = { has_idea = INO_MIO_Increased_Funding } }
+				add_ideas = INO_MIO_Increased_Funding
+			}
 			every_military_industrial_organization = {
-				add_mio_research_bonus = 0.3
+				add_mio_research_bonus = 0.1
 			}
 		}
 	}
@@ -98,9 +101,15 @@ focus_tree = {
 		x = 2
 		y = 2
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.173 }
-            cwic_change_money = yes
-			add_ideas = policy_union_temp_5
+			if = {
+				limit = { check_variable = { current_workers_policy < 6 } }
+				set_temp_variable = { policy_target_temp = 6 }
+				swap_workers_ideas = yes
+			}
+			else = {
+				custom_effect_tooltip = INO_Workers_Law_Already_tt
+				add_political_power = 25
+			}
 			add_popularity = {
 				ideology = communism
 				popularity = 0.02
@@ -137,12 +146,9 @@ focus_tree = {
 				Add_INO_Approval_factor_var = yes
 			}
 			every_owned_state = {
-                add_to_variable = { 
-				    var = INO_Party_SUPPORT_LOCAL^1 
-				    value = 0.05
-                    tooltip = PKI_SUPPORT_TT_VAR_5
-			    }
+                add_to_variable = { INO_Party_SUPPORT_LOCAL^1 = 5 }
 			}
+			custom_effect_tooltip = PKI_SUPPORT_TT_VAR_5
 			add_popularity = {
 				ideology = maoism 
 				popularity = 0.04
@@ -153,8 +159,6 @@ focus_tree = {
 			custom_effect_tooltip = Rich_Plus
 			decrease_lower_tax_rate = yes
 			custom_effect_tooltip = Poor_Minus
-			set_temp_variable = { money_change_temp = -0.312 }
-            cwic_change_money = yes
 		}
 	}
 	focus = {
@@ -189,7 +193,7 @@ focus_tree = {
 		    }
 			Add_INO_Approval_factor_var = yes
 			every_owned_state = {
-                add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = -0.05 }
+                add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = -5 }
             }
 			custom_effect_tooltip = PNI_SUPPORT_TT_DECREASE_VAR_5
 		}
@@ -207,11 +211,15 @@ focus_tree = {
 		x = 4
 		y = 2
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.100 }
-            cwic_change_money = yes
-			swap_ideas = {
-				remove_idea = INO_Diplomacy_the_Cure_of_Dishonesty
-				add_idea = INO_Free_and_Active_ideas
+			if = {
+				limit = { has_idea = INO_Diplomacy_the_Cure_of_Dishonesty }
+				swap_ideas = {
+					remove_idea = INO_Diplomacy_the_Cure_of_Dishonesty
+					add_idea = INO_Free_and_Active_ideas
+				}
+			}
+			else = {
+				add_ideas = INO_Free_and_Active_ideas
 			}
 		}
 	}
@@ -269,10 +277,17 @@ focus_tree = {
                 value = 0.10
             }
 		    Add_INO_Approval_factor_var = yes 
-			set_temp_variable = { money_change_temp = -0.573 }
-            cwic_change_money = yes
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 2
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				custom_effect_tooltip = INO_Dev_Policy_Up_TT
+				hidden_effect = {
+					set_temp_variable = { policy_level_target_temp = development_level_value }
+					add_to_temp_variable = { policy_level_target_temp = 1 }
+					cwic_set_development_policy = yes
+				}
+			}
+			else = {
+				add_political_power = 25
 			}
 		}
 	}
@@ -300,14 +315,23 @@ focus_tree = {
 				convert_to_normal_axis = yes
 				custom_effect_tooltip = INO_Economic_Change_TT
 			}
-			845 = {
-				add_extra_state_shared_building_slots = 4
+			custom_effect_tooltip = INO_Soekiman_Prosperity_dev_tt
+			hidden_effect = {
+				if = {
+					limit = { 845 = { is_owned_and_controlled_by = ROOT } }
+					845 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = { 846 = { is_owned_and_controlled_by = ROOT } }
+					846 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
-			846 = {
-				add_extra_state_shared_building_slots = 4
-			}
-			set_temp_variable = { money_change_temp = 0.073 }
-            cwic_change_money = yes
 			add_timed_idea = {
 				idea = INO_Indonesian_Economic_Boom
 				days = 150
@@ -366,7 +390,10 @@ focus_tree = {
 		icon = GFX_INO_Subarjo_Agreement
 		cost = 3.2
 		available = {
-			has_country_flag = INO_Subardjo_Agreement
+			custom_trigger_tooltip = {
+				tooltip = INO_Subardjo_Agreement_trigger_tt
+				has_country_flag = INO_Subardjo_Agreement
+			}
 		}
 		prerequisite = {
 			focus = INO_Irian_Again
@@ -395,7 +422,7 @@ focus_tree = {
 			custom_effect_tooltip = PNI_SUPPORT_TT_DECREASE_VAR_10
 			hidden_effect = {
 				every_owned_state = {
-					add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = -0.10 }
+					add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = -10 }
 				}
 				country_event = {
 					id = soekiman.4
@@ -417,9 +444,8 @@ focus_tree = {
 		x = 7
 		y = 1
 		completion_reward = {
-			add_stability = 0.05
-			set_temp_variable = { money_change_temp = -0.083 }
-            cwic_change_money = yes
+			add_stability = 0.02
+			increase_service_policy = yes
 			set_temp_variable = {
                 var = INO_Approval_factor_var_temp
                 value = 0.05
@@ -443,8 +469,6 @@ focus_tree = {
 		x = 8
 		y = 2
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.022 }
-            cwic_change_money = yes
 			add_tech_bonus = {
                 bonus = 0.75
                 uses = 2
@@ -478,7 +502,7 @@ focus_tree = {
 				popularity = 0.05
 			}
 			every_owned_state = {
-                add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = 0.05 }
+                add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = 5 }
             }
 			custom_effect_tooltip = PNI_SUPPORT_TT_VAR_5
 		}
@@ -488,7 +512,10 @@ focus_tree = {
 		icon = GFX_usa_80_cia_neutral
 		cost = 3.2
 		available = {
-			has_country_flag = INO_Stick_to_Bebas_Active
+			custom_trigger_tooltip = {
+				tooltip = INO_Stick_to_Bebas_Active_trigger_tt
+				has_country_flag = INO_Stick_to_Bebas_Active
+			}
 		}
 		prerequisite = {
 			focus = INO_Irian_Again
@@ -504,18 +531,25 @@ focus_tree = {
 		}
 		x = 6
 		y = 4
+		ai_will_do = {
+			factor = 1
+		}
 		completion_reward = {
 			custom_effect_tooltip = INO_NEUTRALITY_TT
-			hidden_effect = {
-				set_temp_variable = {
-                    var = INO_Approval_factor_var_temp
-                    value = 0.15
-			    }
-			    Add_INO_Approval_factor_var = yes
+			set_temp_variable = {
+                var = INO_Approval_factor_var_temp
+                value = 0.15
+		    }
+		    Add_INO_Approval_factor_var = yes
+			if = {
+				limit = { has_idea = INO_Free_and_Active_ideas }
 			    swap_ideas = {
                     remove_idea = INO_Free_and_Active_ideas
                     add_idea = INO_Free_and_Active_ideas_2
                 }
+			}
+			else = {
+				add_ideas = INO_Free_and_Active_ideas_2
 			}
 		}
 	}
@@ -556,8 +590,6 @@ focus_tree = {
 		x = 9
 		y = 3
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.200 }
-            cwic_change_money = yes
 			set_temp_variable = {
                 var = INO_Approval_factor_var_temp
                 value = 0.05
@@ -589,8 +621,8 @@ focus_tree = {
 		cost = 3.2
 		available = {
 			custom_trigger_tooltip = {
-				tooltip = INO_The_Fallout_trigger_tt
-				always = no
+				tooltip = INO_Fallout_Neutral_trigger_tt
+				has_completed_focus = INO_Seek_Neutrality
 			}
 		}
 		prerequisite = {
@@ -609,7 +641,11 @@ focus_tree = {
 		x = 5
 		y = 5
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = INO_The_Fallout_effect_tt
+			if = {
+				limit = { has_completed_focus = INO_Seek_Neutrality }
+				country_event = { id = soekiman.4 days = 1 }
+			}
 		}
 	}
 }

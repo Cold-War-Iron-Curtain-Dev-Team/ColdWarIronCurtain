@@ -632,14 +632,56 @@ class MuseumVerificationTests(unittest.TestCase):
                 too_long.append((eid, lines))
         self.assertEqual(too_long, [], f'Texts longer than the 23 lines the newspaper column holds: {too_long}')
 
-    def test_09_headlines_fit_between_the_masthead_boxes(self):
-        # The news window centres its headline (cwic_event_poynter_20) on x = 305 of a 590 pixel
-        # line, but the background prints a box at each end of the masthead: measured from
-        # gfx/interface/event_news_bg.dds, ink stops at x = 132 and starts again at x = 482 at
-        # the headline's height, so a centred headline wider than 344 pixels runs over a box
-        # (seen in game: "Human's Horror Game Clock Tower Goes on Sale", 448 pixels). With a
-        # margin of 6 pixels each side the limit is 332, about 30 characters. This holds for the
-        # exhibits and the world reports alike.
+    def test_09_headlines_have_newspaper_header_and_fit(self):
+        # EventWindow_News places Title at y = 60 across maxWidth = 590 (cwic_event_poynter_20).
+        # Every news_event title MUST start with [GetNewspaperHeader], which inserts the country's
+        # masthead banner plus four newlines so the headline itself renders in the full-width
+        # strip below the two masthead boxes (601 px of paper between the borders, 590 px box).
+        header = '[GetNewspaperHeader]'
+        missing_header = []
+        for eid, body in list(self.exhibits.items()) + list(self.world_news.items()):
+            key = find_first(body, 'title')
+            if key is None:
+                continue
+            text = self.loc_entries.get(key, '')
+            if not text.startswith(header):
+                missing_header.append((eid, key, text[:40]))
+        self.assertEqual(missing_header, [], f'News event titles missing {header}: {missing_header[:20]}')
+
+        # Verify all sibling Museum translations and Silicon Valley / Commodore news titles too.
+        title_pat = re.compile(r'^\s*([A-Za-z0-9_.-]+):\d*\s+"((?:\\.|[^"\\])*)"', re.M)
+        museum_title_keys = {
+            find_first(body, 'title')
+            for body in list(self.exhibits.values()) + list(self.world_news.values())
+            if find_first(body, 'title')
+        }
+        missing_i18n = []
+        for lang in ('french', 'japanese', 'russian'):
+            loc_path = MOD / f'localisation/{lang}/CWIC_Museum_l_{lang}.yml'
+            if not loc_path.is_file():
+                continue
+            entries = dict(title_pat.findall(loc_path.read_text(encoding='utf-8-sig', errors='replace')))
+            for k in sorted(museum_title_keys):
+                if k in entries and not entries[k].startswith(header):
+                    missing_i18n.append((lang, k))
+        self.assertEqual(missing_i18n, [], f'Non-English Museum titles missing {header}: {missing_i18n[:20]}')
+
+        sv_news_keys = {
+            'USA_TECH.101.t', 'USA_TECH.104.t', 'USA_TECH.106.t', 'USA_TECH.109.t',
+            'EUR_COMMODORE.101.t', 'EUR_COMMODORE.102.t', 'EUR_COMMODORE.104.t',
+            'EUR_COMMODORE.106.t', 'EUR_COMMODORE.107.t',
+        }
+        missing_sv = []
+        for lang in ('english', 'french'):
+            loc_path = MOD / f'localisation/{lang}/CWIC_Silicon_Valley_Commodore_l_{lang}.yml'
+            if not loc_path.is_file():
+                continue
+            entries = dict(title_pat.findall(loc_path.read_text(encoding='utf-8-sig', errors='replace')))
+            for k in sorted(sv_news_keys):
+                if k in entries and not entries[k].startswith(header):
+                    missing_sv.append((lang, k))
+        self.assertEqual(missing_sv, [], f'Silicon Valley/Commodore news titles missing {header}: {missing_sv}')
+
         sys.path.insert(0, str(HERE.parent / 'gui_preview'))
         from pdx_parse import VANILLA
         os.environ.setdefault('HOI4_DIR', str(VANILLA))
@@ -658,10 +700,11 @@ class MuseumVerificationTests(unittest.TestCase):
             if key is None:
                 continue
             text = self.loc_entries.get(key, '')
-            width = font.width(text)
-            if width > 332:
-                too_wide.append((eid, width, text))
-        self.assertEqual(too_wide, [], f'Headlines wider than the 332 pixels between the masthead boxes: {too_wide}')
+            headline = text[len(header):] if text.startswith(header) else text
+            width = font.width(headline)
+            if width > 560:
+                too_wide.append((eid, width, headline))
+        self.assertEqual(too_wide, [], f'Headlines wider than the 560-pixel headline strip: {too_wide}')
 
 
     # ------------------------------------------------------------------
