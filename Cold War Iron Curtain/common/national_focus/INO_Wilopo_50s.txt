@@ -20,7 +20,12 @@ focus_tree = {
 			factor = 999
 		}
 		completion_reward = {
-			
+			custom_effect_tooltip = INO_Aftermath_of_Soekiman_effect_tt
+			set_temp_variable = {
+                var = INO_Approval_factor_var_temp
+                value = 0.05
+            }
+		    Add_INO_Approval_factor_var = yes
 		}
 
 	}
@@ -78,7 +83,10 @@ focus_tree = {
 		icon = GFX_INO_Darul_Islam_Issue
 		cost = 0
 		available = {
-			has_country_flag = INO_Masyumi_Splits
+			custom_trigger_tooltip = {
+				tooltip = INO_Masyumi_Splits_trigger_tt
+				has_country_flag = INO_Masyumi_Splits
+			}
 		}
 		prerequisite = {
 			focus = INO_Another_Cabinet_Reform
@@ -89,9 +97,9 @@ focus_tree = {
 			factor = 999
 		}
 		completion_reward = {
-			add_political_power = -75
+			add_political_power = -50
 			add_stability = -0.05
-			add_war_support = -0.10
+			add_war_support = -0.05
 			set_party_name = {
 				ideology = radical_shiaism
 				name = "Nahdlatul Ulama"
@@ -202,16 +210,19 @@ focus_tree = {
             }
 			add_popularity = {
 				ideology = socialist
-				popularity = 0.10
+				popularity = 0.05
 			}
-			add_opinion_modifier = {
-				target = HOL
-				modifier = medium_decrease
-			}
-			HOL = {
+			if = {
+				limit = { country_exists = HOL }
 				add_opinion_modifier = {
-					target = INO
+					target = HOL
 					modifier = medium_decrease
+				}
+				HOL = {
+					add_opinion_modifier = {
+						target = INO
+						modifier = medium_decrease
+					}
 				}
 			}
 		}
@@ -229,8 +240,40 @@ focus_tree = {
 		ai_will_do = {
 			factor = 999
 		}
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = INO_Papua_Held_trigger_tt
+				669 = { is_owned_by = ROOT }
+			}
+		}
 		completion_reward = {
-			
+			set_country_flag = INO_Papua_Taken_To_UN
+			if = {
+				limit = {
+					cwic_un_votes_enabled = yes
+					669 = { NOT = { is_owned_by = ROOT } }
+				}
+				custom_effect_tooltip = INO_Papua_UN_tt
+				set_country_flag = {
+					flag = Recent_UN_Proposal
+					days = 548
+					value = 1
+				}
+				set_temp_variable = { un_q_target = ROOT.id }
+				set_temp_variable = { un_q_action = 9 }
+				set_temp_variable = { un_q_state = 669 }
+				set_temp_variable = { un_q_id = 0 }
+				UN_QUEUE_SCRIPTED_RESOLUTION = yes
+			}
+			else = {
+				custom_effect_tooltip = cwic_un_votes_disabled_focus_TT
+				add_political_power = 25
+			}
+			if = {
+				limit = { country_exists = HOL }
+				add_opinion_modifier = { target = HOL modifier = small_decrease }
+				HOL = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
 		}
 
 	}
@@ -247,19 +290,14 @@ focus_tree = {
 			factor = 999
 		}
 		completion_reward = {
-			add_stability = 0.05
+			add_stability = 0.02
 			set_temp_variable = {
                 var = INO_Approval_factor_var_temp
                 value = 0.05
             }
 		    Add_INO_Approval_factor_var = yes 
-			every_owned_state = {
-				add_building_construction = {
-                    type = office_park
-                    level = 1
-                    instant_build = yes
-                }
-			}
+			increase_service_policy = yes
+			custom_effect_tooltip = Service_Plus
 		}
 
 	}
@@ -368,7 +406,10 @@ focus_tree = {
 			focus = INO_Demobilize_The_Army
 		}
 		available = {
-			has_country_flag = INO_October_Coup
+			custom_trigger_tooltip = {
+				tooltip = INO_October_Coup_trigger_tt
+				has_country_flag = INO_October_Coup
+			}
 		}
 		x = 4
 		y = 7
@@ -445,14 +486,33 @@ focus_tree = {
 			factor = 999
 		}
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.100 }
-            cwic_change_money = yes
 			set_temp_variable = {
 	            Credit_Progress_Adjuster = 5
             }
-			Increase_credit_rating_progress = yes
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 2
+			increase_credit_rating_progress = yes
+			custom_effect_tooltip = INO_Wilopo_Agrarian_dev_tt
+			hidden_effect = {
+				if = {
+					limit = { 843 = { is_owned_and_controlled_by = ROOT } }
+					843 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = { 845 = { is_owned_and_controlled_by = ROOT } }
+					845 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = { 846 = { is_owned_and_controlled_by = ROOT } }
+					846 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
 		}
 
@@ -470,10 +530,8 @@ focus_tree = {
 			factor = 999
 		}
 		completion_reward = {
-			add_political_power = 25
-			add_stability = 0.05
-			set_temp_variable = { money_change_temp = 0.100 }
-            cwic_change_money = yes
+			add_political_power = 10
+			add_stability = 0.02
 			852 = {
 				set_temp_variable = { tourism_infrastructure_change = 5 }
 				cwic_add_tourism_infrastructure = yes
@@ -483,7 +541,7 @@ focus_tree = {
                     instant_build = yes
                 }
 			}
-			841 = {
+			851 = {
 				set_temp_variable = { tourism_infrastructure_change = 10 }
 				cwic_add_tourism_infrastructure = yes
 				add_building_construction = {
@@ -517,9 +575,9 @@ focus_tree = {
 			factor = 999
 		}
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.250 }
-            cwic_change_money = yes
-			add_stability = 0.20
+			increase_education_rate = yes
+			custom_effect_tooltip = Education_Plus
+			add_stability = 0.03
 			every_owned_state = {
 				set_temp_variable = { literate_change = 5 } nep_ed_decrease_literate = yes
 				set_temp_variable = { primary_change = 15 }
@@ -543,9 +601,7 @@ focus_tree = {
 			factor = 999
 		}
 		completion_reward = {
-			add_stability = 0.05
-			set_temp_variable = { money_change_temp = -0.100 }
-            cwic_change_money = yes
+			add_stability = 0.02
 			add_resource = {
                 type = rubber
                 amount = 3
@@ -584,7 +640,7 @@ focus_tree = {
 			set_temp_variable = {
 	            Credit_Progress_Adjuster = 15
             }
-			Increase_credit_rating_progress = yes
+			increase_credit_rating_progress = yes
 			add_popularity = {
                 ideology = communism
                 popularity = 0.05
@@ -624,7 +680,7 @@ focus_tree = {
 			set_temp_variable = {
 	            Credit_Progress_Adjuster = 15
             }
-			Increase_credit_rating_progress = yes
+			increase_credit_rating_progress = yes
 			add_popularity = {
                 ideology = communism
                 popularity = 0.05
@@ -637,7 +693,10 @@ focus_tree = {
 		icon = GFX_INO_The_Tanjung_Morawa_Incident
 		cost = 0
 		available = {
-			has_country_flag = INO_Tanjung_Morawa
+			custom_trigger_tooltip = {
+				tooltip = INO_Tanjung_Morawa_trigger_tt
+				has_country_flag = INO_Tanjung_Morawa
+			}
 		}
 		prerequisite = {
 			focus = INO_The_Attempted_Coup
@@ -663,7 +722,7 @@ focus_tree = {
 			factor = 999
 		}
 		completion_reward = {
-			
+			custom_effect_tooltip = INO_Tanjung_Morawa_effect_tt
 		}
 
 	}
@@ -732,7 +791,13 @@ focus_tree = {
 		icon = GFX_INO_Support_Hatta
 		cost = 3
 		available = {
-			has_country_flag = INO_Hatta_Chosen
+			custom_trigger_tooltip = {
+				tooltip = INO_Hatta_Chosen_trigger_tt
+				OR = {
+					has_country_flag = INO_Hatta_Chosen
+					has_country_flag = INO_Hatta_Chosen_decision
+				}
+			}
 		}
 		prerequisite = {
 			focus = INO_DPRS_Issue_of_No_Confidence
@@ -743,10 +808,14 @@ focus_tree = {
 		x = 3
 		y = 10 
 		ai_will_do = {
-			factor = 999
+			factor = 1
 		}
 		completion_reward = {
-			
+			custom_effect_tooltip = INO_Support_Hatta_effect_tt
+			every_owned_state = {
+				add_to_variable = { INO_Party_SUPPORT_LOCAL^4 = 5 }
+			}
+			custom_effect_tooltip = PSI_SUPPORT_TT_VAR_5
 		}
 
 	}
@@ -755,7 +824,13 @@ focus_tree = {
 		icon = GFX_INO_Support_Ali
 		cost = 3
 		available = {
-			has_country_flag = INO_Sostroamidjojo_Chosen
+			custom_trigger_tooltip = {
+				tooltip = INO_Sostroamidjojo_Chosen_trigger_tt
+				OR = {
+					has_country_flag = INO_Sostroamidjojo_Chosen
+					has_country_flag = INO_Sostroamidjojo_Chosen_decision
+				}
+			}
 		}
 		prerequisite = {
 			focus = INO_DPRS_Issue_of_No_Confidence
@@ -766,10 +841,18 @@ focus_tree = {
 		x = 7
 		y = 10
 		ai_will_do = {
-			factor = 999
+			factor = 1
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
 		}
 		completion_reward = {
-			
+			custom_effect_tooltip = INO_Support_Ali_effect_tt
+			every_owned_state = {
+				add_to_variable = { INO_Party_SUPPORT_LOCAL^6 = 5 }
+			}
+			custom_effect_tooltip = PNI_SUPPORT_TT_VAR_5
 		}
 
 	}
