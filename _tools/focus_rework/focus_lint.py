@@ -180,6 +180,17 @@ class Lint:
                 self.F(r, nd.line, "removed", f"removed identifier `{k if REMOVED_RE.match(k) else v}`")
             if k in OLD_SOCIAL_STEPS:
                 self.F(r, nd.line, "oldstep", f"old social-law step `{k}`; use policy_target_temp + swap_*_ideas")
+            if k == "cwic_take_loan" and v == "yes" and nd.parent is not None and not r.startswith("common/scripted_effects/"):
+                tv = {}
+                for sib in nd.parent.children:
+                    if sib is nd:
+                        break
+                    if sib.key == "set_temp_variable" and sib.children:
+                        for cc in sib.children:
+                            if cc.key:
+                                tv[cc.key] = cc.value
+                if tv.get("lender_temp") in ("1", "2") and tv.get("loan_no_payout_temp") != "1":
+                    self.F(r, nd.line, "money", "domestic cwic_take_loan pays the amount out as cash (set loan_no_payout_temp = 1 or use a spending/development step)")
             if k == "set_state_category":
                 self.F(r, nd.line, "statecat", "hand-set state category")
             if k == "add_ai_strategy" and nd.children and nd.scalar("type") == "send_volunteers_desire":
