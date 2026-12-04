@@ -608,15 +608,23 @@ country_event = {
 
 	option = {
 		name = cuba.1000.a2
-		CUB = { transfer_state = 889  }
+		if = {
+			limit = { 889 = { is_owned_by = ROOT } }
+			FROM = { transfer_state = 889 }
+		}
+		FROM = { country_event = cuba.4198 }
 		ai_chance = {
-			base = 5
+			factor = 5
 		}
 	}
 	option = {
 		name = cuba.1000.b2
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = cuba.4199
+		}
 		ai_chance = {
-			base = 95
+			factor = 95
 		}
 	}
 }
@@ -631,7 +639,7 @@ country_event = {
 	is_triggered_only = yes
 
 	option = {
-		name = cuba.1001a
+		name = cuba.1001.a
 		ai_chance = {
 			modifier = { is_historical_focus_on = yes factor = 1 }
 			modifier = { is_historical_focus_on = no factor = 0.9 }
@@ -761,14 +769,9 @@ news_event = {
 		name = cuba.3006.a2
 		set_country_flag = focus_tree_60_reset
 		load_focus_tree = Cuba_60s
-		complete_national_focus = CUB_an_night_to_remember
+		complete_national_focus = CUB_an_night_to_remember # the focus creates Juan Posadas
 		add_popularity = { ideology = trotskyism popularity = 0.35 }
 		set_politics = { ruling_party = trotskyism elections_allowed = no }
-		create_country_leader = {
-			name = "Juan Posadas"
-			picture = "posadas.dds"
-			ideology = posadism
-		}
 	}
 }
 news_event = {
@@ -1574,7 +1577,7 @@ country_event = {
     id = CUB_Military_Rearmament.1
 immediate = { }
     title = CUB_Military_Rearmament.1.t2
-    picture = GFX_CUB_Military_Rearmament.1
+    picture = GFX_report_event_soviet_soldiers
     desc = CUB_Military_Rearmament.1.d
 
     trigger = {
@@ -1686,5 +1689,274 @@ news_event = {
 
 	option = {
 		name = che_death.2.a
+	}
+}
+
+#################################################################
+# Cuba 1960s diplomacy (Cuba_60s focus tree). ROOT = partner, FROM = Cuba.
+# Every request has an accept and a decline; Cuba is told the answer
+# through cuba.4198 (accepted) or cuba.4199 (declined).
+#################################################################
+
+# Deal with the United States: Cuba asks to align with Washington
+country_event = {
+	id = cuba.4100
+	title = cuba.4100.t
+	desc = cuba.4100.d
+	picture = GFX_news_event_generic_handshake
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4100.a
+		FROM = {
+			set_country_flag = CUB_usa_deal_accepted
+			if = {
+				limit = { NOT = { check_variable = { Sphere_Leader = ROOT.id } } }
+				set_temp_variable = { New_sphere_leader = ROOT.id }
+				add_to_sphere = yes
+			}
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			country_event = cuba.4198
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		ai_chance = {
+			factor = 90
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = {
+		name = cuba.4100.b
+		FROM = {
+			set_country_flag = CUB_usa_deal_refused
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = cuba.4199
+		}
+		ai_chance = { factor = 10 }
+	}
+}
+
+# Meeting in Washington: Alliance for Progress aid
+country_event = {
+	id = cuba.4101
+	title = cuba.4101.t
+	desc = cuba.4101.d
+	picture = GFX_report_event_germany_politician_handshake
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4101.a
+		FROM = {
+			add_timed_idea = { idea = CUB_alliance_for_progress days = 730 }
+			set_variable = { THIS.idea_len_@token:CUB_alliance_for_progress = 730 }
+			set_variable = { THIS.idea_date_@token:CUB_alliance_for_progress = global.num_days }
+			country_event = cuba.4198
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0 has_war_with = FROM }
+			modifier = { factor = 0.2 FROM = { has_government = communism } }
+		}
+	}
+	option = {
+		name = cuba.4101.b
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = cuba.4199
+		}
+		ai_chance = { factor = 20 }
+	}
+}
+
+# Soviet Guarantee
+country_event = {
+	id = cuba.4102
+	title = cuba.4102.t
+	desc = cuba.4102.d
+	picture = GFX_cubamc_2
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4102.a
+		give_guarantee = FROM
+		FROM = {
+			set_country_flag = CUB_soviet_guarantee_given
+			if = {
+				limit = { NOT = { check_variable = { Sphere_Leader = ROOT.id } } }
+				set_temp_variable = { New_sphere_leader = ROOT.id }
+				add_to_sphere = yes
+			}
+			country_event = cuba.4198
+		}
+		ai_chance = {
+			factor = 85
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = {
+		name = cuba.4102.b
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = medium_decrease }
+			country_event = cuba.4199
+		}
+		ai_chance = { factor = 15 }
+	}
+}
+
+# Closer Ties with the Soviet Union
+country_event = {
+	id = cuba.4103
+	title = cuba.4103.t
+	desc = cuba.4103.d
+	picture = GFX_report_event_soviet_finnish_pact
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4103.a
+		FROM = {
+			if = {
+				limit = { NOT = { check_variable = { Sphere_Leader = ROOT.id } } }
+				set_temp_variable = { New_sphere_leader = ROOT.id }
+				add_to_sphere = yes
+			}
+			add_timed_idea = { idea = soviet_advisors days = 730 }
+			set_variable = { THIS.idea_len_@token:soviet_advisors = 730 }
+			set_variable = { THIS.idea_date_@token:soviet_advisors = global.num_days }
+			add_opinion_modifier = { target = ROOT modifier = medium_increase }
+			country_event = cuba.4198
+		}
+		add_opinion_modifier = { target = FROM modifier = medium_increase }
+		ai_chance = {
+			factor = 90
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = {
+		name = cuba.4103.b
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = cuba.4199
+		}
+		ai_chance = { factor = 10 }
+	}
+}
+
+# Closer Ties with the People's Republic of China
+country_event = {
+	id = cuba.4104
+	title = cuba.4104.t
+	desc = cuba.4104.d
+	picture = GFX_report_event_chinese_japanese_handshake
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4104.a
+		FROM = {
+			add_timed_idea = { idea = chinese_advisors days = 730 }
+			set_variable = { THIS.idea_len_@token:chinese_advisors = 730 }
+			set_variable = { THIS.idea_date_@token:chinese_advisors = global.num_days }
+			add_opinion_modifier = { target = ROOT modifier = medium_increase }
+			country_event = cuba.4198
+		}
+		add_opinion_modifier = { target = FROM modifier = medium_increase }
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = {
+		name = cuba.4104.b
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = cuba.4199
+		}
+		ai_chance = { factor = 20 }
+	}
+}
+
+# Soviet Trade Deal: sugar for oil
+country_event = {
+	id = cuba.4105
+	title = cuba.4105.t
+	desc = cuba.4105.d
+	picture = GFX_report_event_soviet_japanese_pact
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4105.a
+		FROM = {
+			add_timed_idea = { idea = CUB_soviet_sugar_agreement days = 1095 }
+			set_variable = { THIS.idea_len_@token:CUB_soviet_sugar_agreement = 1095 }
+			set_variable = { THIS.idea_date_@token:CUB_soviet_sugar_agreement = global.num_days }
+			country_event = cuba.4198
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		ai_chance = {
+			factor = 85
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = {
+		name = cuba.4105.b
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = cuba.4199
+		}
+		ai_chance = { factor = 15 }
+	}
+}
+
+# Comecon Support: Cuba applies to join Comecon
+country_event = {
+	id = cuba.4106
+	title = cuba.4106.t
+	desc = cuba.4106.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4106.a
+		FROM = {
+			COMECON_member_join = yes
+			country_event = cuba.4198
+		}
+		ai_chance = {
+			factor = 80
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = {
+		name = cuba.4106.b
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = cuba.4199
+		}
+		ai_chance = { factor = 20 }
+	}
+}
+
+# Answer received: accepted
+country_event = {
+	id = cuba.4198
+	title = cuba.4198.t
+	desc = cuba.4198.d
+	picture = GFX_news_event_generic_handshake
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4198.a
+	}
+}
+
+# Answer received: declined
+country_event = {
+	id = cuba.4199
+	title = cuba.4199.t
+	desc = cuba.4199.d
+	picture = GFX_report_event_germany_politician_handshake
+	is_triggered_only = yes
+
+	option = {
+		name = cuba.4199.a
 	}
 }
