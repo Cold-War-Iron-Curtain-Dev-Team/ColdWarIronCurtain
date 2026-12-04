@@ -32,6 +32,7 @@ add_namespace = ita_bas_attack
 add_namespace = ita_death_of_leader
 add_namespace = worldcup
 add_namespace = ita_diplo
+add_namespace = ita_60s
 
 country_event = {
 	id = ita_Gasperi_V.1
@@ -338,7 +339,8 @@ country_event = {
 	option = {
 		name = MSI.100.a2
 		ai_chance = { factor = 80 }
-		ITA = { transfer_state = 1494 transfer_state = 736 }
+		if = { limit = { 1494 = { is_owned_by = ROOT } } ITA = { transfer_state = 1494 } }
+		if = { limit = { 736 = { is_owned_by = ROOT } } ITA = { transfer_state = 736 } }
 	}
 	option = {
 		name = MSI.100.b2
@@ -356,7 +358,7 @@ country_event = {
 	option = {
 		name = MSI.101.a2
 		ai_chance = { factor = 80 }
-		ITA = { transfer_state = 1 }
+		if = { limit = { 1 = { is_owned_by = ROOT } } ITA = { transfer_state = 1 } }
 	}
 	option = {
 		name = MSI.101.b2
@@ -374,7 +376,7 @@ country_event = {
 	option = {
 		name = MSI.102.a2
 		ai_chance = { factor = 80 }
-		ITA = { transfer_state = 1074 }
+		if = { limit = { 1074 = { is_owned_by = ROOT } } ITA = { transfer_state = 1074 } }
 	}
 	option = {
 		name = MSI.102.b2
@@ -408,12 +410,15 @@ country_event = {
 	option = {
 		name = ITA_COM.3.a2
 		ai_chance = { factor = 80 }
-		add_political_power = 300
-		add_stability = 0.05
+		set_temp_variable = { policy_target_temp = 5 }
+		swap_religious_ideas = yes
+		add_stability = 0.03
 	}
 	option = {
 		name = ITA_COM.3.b2
 		ai_chance = { factor = 20 }
+		set_temp_variable = { policy_target_temp = 2 }
+		swap_religious_ideas = yes
 		add_stability = -0.05
 		create_wargoal = { type = annex_everything target = VTC }
 	}
@@ -609,6 +614,14 @@ country_event = {
 		}
 		set_country_flag = piano_solo
 		add_popularity = { ideology = neutrality popularity = 0.15 }
+		ai_chance = { factor = 10 }
+	}
+	option = {
+		name = Piano_Solo.1.b
+		ai_chance = { factor = 90 }
+		set_country_flag = ITA_60s_piano_solo_shelved
+		add_stability = -0.03
+		add_popularity = { ideology = socialist popularity = -0.02 }
 	}
 }
 
@@ -1323,5 +1336,260 @@ country_event = {
 	option = {
 		name = ita_diplo.12.a
 		add_popularity = { ideology = communism popularity = -0.02 }
+	}
+}
+
+### 1960s tree (ITA_1960s). ROOT = the country asked, FROM = Italy.
+
+# Arms and aid requests from the alignment branches. Each focus sets one ITA_60s_req_<patron>_<package> flag.
+country_event = {
+	id = ita_60s.1
+	title = ita_60s.1.t
+	desc = ita_60s.1.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = ita_60s.1.a
+		ai_chance = {
+			base = 85
+			modifier = {
+				factor = 0
+				OR = {
+					has_war_with = FROM
+					AND = { tag = SOV FROM = { OR = { is_nato_member = yes has_government = fascism } } }
+					AND = { tag = USA FROM = { OR = { has_government = communism has_government = trotskyism } } }
+				}
+			}
+		}
+		custom_effect_tooltip = ita_60s.1.a_tt
+		hidden_effect = {
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_sov_arms_1 } }
+				FROM = { clr_country_flag = ITA_60s_req_sov_arms_1 }
+				FROM = { add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 1500 producer = ROOT } }
+				if = {
+					limit = { has_dlc = "No Step Back" }
+					cwic_supply_mbt_equipment_3 = yes
+					if = { limit = { tag = SOV } FROM = { add_equipment_to_stockpile = { type = medium_tank_chassis_3 amount = 60 producer = ROOT variant_name = "T-55" } } }
+					else = { FROM = { add_equipment_to_stockpile = { type = medium_tank_chassis_3 amount = 60 producer = ROOT variant_name = "M47 Patton" } } }
+				}
+				else = {
+					FROM = { add_equipment_to_stockpile = { type = mbt_equipment_3 amount = 60 producer = ROOT } }
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_sov_arms_2 } }
+				FROM = { clr_country_flag = ITA_60s_req_sov_arms_2 }
+				FROM = { add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 1500 producer = ROOT } }
+				FROM = { add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 100 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_sov_fighters } }
+				FROM = { clr_country_flag = ITA_60s_req_sov_fighters }
+				FROM = { add_equipment_to_stockpile = { type = jet_multirole_equipment_3 amount = 80 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_sov_bombers } }
+				FROM = { clr_country_flag = ITA_60s_req_sov_bombers }
+				FROM = { add_equipment_to_stockpile = { type = jet_tac_bomber_equipment_3 amount = 40 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_sov_missiles } }
+				FROM = { clr_country_flag = ITA_60s_req_sov_missiles }
+				FROM = { add_equipment_to_stockpile = { type = cruisemissile_equipment_2 amount = 40 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_sov_tanks } }
+				FROM = { clr_country_flag = ITA_60s_req_sov_tanks }
+				if = {
+					limit = { has_dlc = "No Step Back" }
+					cwic_supply_mbt_equipment_3 = yes
+					if = { limit = { tag = SOV } FROM = { add_equipment_to_stockpile = { type = medium_tank_chassis_3 amount = 60 producer = ROOT variant_name = "T-55" } } }
+					else = { FROM = { add_equipment_to_stockpile = { type = medium_tank_chassis_3 amount = 60 producer = ROOT variant_name = "M47 Patton" } } }
+				}
+				else = {
+					FROM = { add_equipment_to_stockpile = { type = mbt_equipment_3 amount = 60 producer = ROOT } }
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_sov_apc } }
+				FROM = { clr_country_flag = ITA_60s_req_sov_apc }
+				if = {
+					limit = { has_dlc = "No Step Back" has_tech = nsb_apc_hulls0 }
+					cwic_supply_mechanized_equipment_3 = yes
+					if = { limit = { tag = SOV } FROM = { add_equipment_to_stockpile = { type = light_tank_apc_chassis_2 amount = 200 producer = ROOT variant_name = "BTR-40" } } }
+					else = { FROM = { add_equipment_to_stockpile = { type = light_tank_apc_chassis_2 amount = 200 producer = ROOT variant_name = "M3A1 Half-Track" } } }
+				}
+				else = {
+					FROM = { add_equipment_to_stockpile = { type = mechanized_equipment_3 amount = 200 producer = ROOT } }
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_arms_1 } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_arms_1 }
+				FROM = { add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 1500 producer = ROOT } }
+				if = {
+					limit = { has_dlc = "No Step Back" }
+					cwic_supply_mbt_equipment_3 = yes
+					if = { limit = { tag = SOV } FROM = { add_equipment_to_stockpile = { type = medium_tank_chassis_3 amount = 60 producer = ROOT variant_name = "T-55" } } }
+					else = { FROM = { add_equipment_to_stockpile = { type = medium_tank_chassis_3 amount = 60 producer = ROOT variant_name = "M47 Patton" } } }
+				}
+				else = {
+					FROM = { add_equipment_to_stockpile = { type = mbt_equipment_3 amount = 60 producer = ROOT } }
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_arms_2 } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_arms_2 }
+				FROM = { add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 1500 producer = ROOT } }
+				FROM = { add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 100 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_fighters } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_fighters }
+				FROM = { add_equipment_to_stockpile = { type = jet_multirole_equipment_3 amount = 80 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_bombers } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_bombers }
+				FROM = { add_equipment_to_stockpile = { type = jet_tac_bomber_equipment_3 amount = 40 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_missiles } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_missiles }
+				FROM = { add_equipment_to_stockpile = { type = cruisemissile_equipment_2 amount = 40 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_tanks } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_tanks }
+				if = {
+					limit = { has_dlc = "No Step Back" }
+					cwic_supply_mbt_equipment_3 = yes
+					if = { limit = { tag = SOV } FROM = { add_equipment_to_stockpile = { type = medium_tank_chassis_3 amount = 60 producer = ROOT variant_name = "T-55" } } }
+					else = { FROM = { add_equipment_to_stockpile = { type = medium_tank_chassis_3 amount = 60 producer = ROOT variant_name = "M47 Patton" } } }
+				}
+				else = {
+					FROM = { add_equipment_to_stockpile = { type = mbt_equipment_3 amount = 60 producer = ROOT } }
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_apc } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_apc }
+				if = {
+					limit = { has_dlc = "No Step Back" has_tech = nsb_apc_hulls0 }
+					cwic_supply_mechanized_equipment_3 = yes
+					if = { limit = { tag = SOV } FROM = { add_equipment_to_stockpile = { type = light_tank_apc_chassis_2 amount = 200 producer = ROOT variant_name = "BTR-40" } } }
+					else = { FROM = { add_equipment_to_stockpile = { type = light_tank_apc_chassis_2 amount = 200 producer = ROOT variant_name = "M3A1 Half-Track" } } }
+				}
+				else = {
+					FROM = { add_equipment_to_stockpile = { type = mechanized_equipment_3 amount = 200 producer = ROOT } }
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_sov_motor } }
+				FROM = { clr_country_flag = ITA_60s_req_sov_motor }
+				FROM = { add_equipment_to_stockpile = { type = motorized_equipment_2 amount = 300 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_arms_3 } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_arms_3 }
+				FROM = { add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 1000 producer = ROOT } }
+				FROM = { add_equipment_to_stockpile = { type = artillery_equipment_1 amount = 60 producer = ROOT } }
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_credit } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_credit }
+				FROM = {
+					set_temp_variable = { Credit_Progress_Adjuster = 15 }
+					increase_credit_rating_progress = yes
+				}
+			}
+			if = {
+				limit = { FROM = { has_country_flag = ITA_60s_req_usa_licences } }
+				FROM = { clr_country_flag = ITA_60s_req_usa_licences }
+				create_production_license = { target = FROM cost_factor = 1 equipment = { type = infantry_equipment_1 } }
+				create_production_license = { target = FROM cost_factor = 1 equipment = { type = jet_multirole_equipment_2 } }
+				if = {
+					limit = { has_dlc = "No Step Back" }
+					cwic_supply_mechanized_equipment_3 = yes
+					create_production_license = { target = FROM cost_factor = 1 equipment = { type = light_tank_apc_chassis_2 version_name = "M3A1 Half-Track" } }
+					cwic_supply_mbt_equipment_2 = yes
+					create_production_license = { target = FROM cost_factor = 1 equipment = { type = medium_tank_chassis_2 version_name = "M46 Patton" } }
+				}
+				else = {
+					create_production_license = { target = FROM cost_factor = 1 equipment = { type = mechanized_equipment_3 } }
+					create_production_license = { target = FROM cost_factor = 1 equipment = { type = mbt_equipment_2 } }
+				}
+			}
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+	}
+	option = {
+		name = ita_60s.1.b
+		ai_chance = {
+			base = 15
+			modifier = {
+				add = 100
+				OR = {
+					has_war_with = FROM
+					AND = { tag = SOV FROM = { OR = { is_nato_member = yes has_government = fascism } } }
+					AND = { tag = USA FROM = { OR = { has_government = communism has_government = trotskyism } } }
+				}
+			}
+		}
+		custom_effect_tooltip = ita_60s.1.b_tt
+		hidden_effect = {
+			FROM = { clr_country_flag = ITA_60s_req_sov_apc }
+			FROM = { clr_country_flag = ITA_60s_req_sov_arms_1 }
+			FROM = { clr_country_flag = ITA_60s_req_sov_arms_2 }
+			FROM = { clr_country_flag = ITA_60s_req_sov_bombers }
+			FROM = { clr_country_flag = ITA_60s_req_sov_fighters }
+			FROM = { clr_country_flag = ITA_60s_req_sov_missiles }
+			FROM = { clr_country_flag = ITA_60s_req_sov_motor }
+			FROM = { clr_country_flag = ITA_60s_req_sov_tanks }
+			FROM = { clr_country_flag = ITA_60s_req_usa_apc }
+			FROM = { clr_country_flag = ITA_60s_req_usa_arms_1 }
+			FROM = { clr_country_flag = ITA_60s_req_usa_arms_2 }
+			FROM = { clr_country_flag = ITA_60s_req_usa_arms_3 }
+			FROM = { clr_country_flag = ITA_60s_req_usa_bombers }
+			FROM = { clr_country_flag = ITA_60s_req_usa_credit }
+			FROM = { clr_country_flag = ITA_60s_req_usa_fighters }
+			FROM = { clr_country_flag = ITA_60s_req_usa_licences }
+			FROM = { clr_country_flag = ITA_60s_req_usa_missiles }
+			FROM = { clr_country_flag = ITA_60s_req_usa_tanks }
+		}
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+	}
+}
+
+# Strengthen Ties with Yugoslavia: a Communist Italy asks Belgrade for partnership.
+country_event = {
+	id = ita_60s.2
+	title = ita_60s.2.t
+	desc = ita_60s.2.d
+	picture = GFX_report_event_generic_sign_treaty3
+	is_triggered_only = yes
+
+	option = {
+		name = ita_60s.2.a
+		ai_chance = {
+			base = 80
+			modifier = { factor = 0 has_war_with = FROM }
+			modifier = { factor = 0.25 check_variable = { Sphere_Leader = SOV.id } }
+		}
+		set_country_flag = ITA_60s_yug_partner
+		FROM = { set_country_flag = ITA_60s_yug_partner }
+		add_opinion_modifier = { target = FROM modifier = medium_increase }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+	}
+	option = {
+		name = ita_60s.2.b
+		ai_chance = { base = 20 }
+		FROM = {
+			set_country_flag = ITA_60s_yug_refused
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+		}
 	}
 }
