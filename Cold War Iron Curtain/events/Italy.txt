@@ -31,13 +31,14 @@ add_namespace = aldo_moro_abduction
 add_namespace = ita_bas_attack
 add_namespace = ita_death_of_leader
 add_namespace = worldcup
+add_namespace = ita_diplo
 
 country_event = {
 	id = ita_Gasperi_V.1
 	immediate = { }
 	title = ita_Gasperi_V.1.t
 	desc = ita_Gasperi_V.1.d
-	picture = GFX_event_degasperi
+	picture = GFX_report_event_elections
 	is_triggered_only = yes
 	fire_only_once = yes
 	option = { name = ita_Gasperi_V.1.a }
@@ -110,7 +111,7 @@ country_event = {
 	immediate = { }
 	title = ita_bas_attack.1.t
 	desc = ita_bas_attack.1.d
-	picture = GFX_BAS_Attack
+	picture = GFX_report_event_generic_riot
 	is_triggered_only = yes
 	fire_only_once = yes
 	option = { name = ita_bas_attack.1.a }
@@ -803,7 +804,7 @@ country_event = {
 	fire_only_once = yes
 	option = {
 		name = ITA_spread.9.a2
-		set_autonomy = { target = SPA autonomy_state = autonomy_easternbloc end_wars = no end_civil_wars = no }
+		set_autonomy = { target = SPR autonomy_state = autonomy_easternbloc end_wars = no end_civil_wars = no }
 	}
 	option = { name = "It's too risky." add_war_support = -0.025 }
 }
@@ -1096,4 +1097,231 @@ news_event = {
 	is_triggered_only = yes
 	fire_only_once = no
 	option = { name = worldcup.11.a }
+}
+
+### Two-ended diplomacy for the 1950s tree (ITALY_1950s). FROM = Italy in the .1/.4/.7/.10 events.
+
+# Strengthen American Relations: Italy asks to join the American sphere.
+country_event = {
+	id = ita_diplo.1
+	title = ita_diplo.1.t
+	desc = ita_diplo.1.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.1.a
+		ai_chance = { base = 90 modifier = { factor = 0 FROM = { has_government = communism } } }
+		FROM = {
+			set_temp_variable = { New_sphere_leader = USA.id }
+			add_to_sphere = yes
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			country_event = { id = ita_diplo.2 }
+		}
+	}
+	option = {
+		name = ita_diplo.1.b
+		ai_chance = { base = 10 }
+		FROM = { country_event = { id = ita_diplo.3 } }
+	}
+}
+
+country_event = {
+	id = ita_diplo.2
+	title = ita_diplo.2.t
+	desc = ita_diplo.2.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.2.a
+		add_popularity = { ideology = Christian_Democratic popularity = 0.02 }
+	}
+}
+
+country_event = {
+	id = ita_diplo.3
+	title = ita_diplo.3.t
+	desc = ita_diplo.3.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.3.a
+		add_popularity = { ideology = Christian_Democratic popularity = -0.02 }
+	}
+}
+
+# State Visit to Washington: Scelba asks for aid and offshore procurement orders.
+country_event = {
+	id = ita_diplo.4
+	title = ita_diplo.4.t
+	desc = ita_diplo.4.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.4.a
+		ai_chance = { base = 85 modifier = { factor = 0 FROM = { has_government = communism } } }
+		FROM = {
+			if = {
+				limit = { NOT = { has_idea = american_aid } }
+				add_timed_idea = { idea = american_aid days = 365 }
+			}
+			else = {
+				set_temp_variable = { Credit_Progress_Adjuster = 15 }
+				increase_credit_rating_progress = yes
+			}
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			country_event = { id = ita_diplo.5 }
+		}
+	}
+	option = {
+		name = ita_diplo.4.b
+		ai_chance = { base = 15 }
+		FROM = { country_event = { id = ita_diplo.6 } }
+	}
+}
+
+country_event = {
+	id = ita_diplo.5
+	title = ita_diplo.5.t
+	desc = ita_diplo.5.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.5.a
+		add_stability = 0.01
+	}
+}
+
+country_event = {
+	id = ita_diplo.6
+	title = ita_diplo.6.t
+	desc = ita_diplo.6.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.6.a
+		add_stability = -0.01
+	}
+}
+
+# Call for Negotiations: the London Memorandum on the Free Territory of Trieste.
+country_event = {
+	id = ita_diplo.7
+	title = ita_diplo.7.t
+	desc = ita_diplo.7.d
+	picture = GFX_report_event_generic_sign_treaty3
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.7.a
+		ai_chance = {
+			base = 80
+			modifier = { factor = 0.25 has_opinion = { target = FROM value < -50 } }
+		}
+		FROM = {
+			if = {
+				limit = { country_exists = TRS 756 = { is_owned_by = TRS } }
+				transfer_state = 756
+				756 = { set_demilitarized_zone = no }
+				set_global_flag = ita_annexed_trieste
+			}
+			country_event = { id = ita_diplo.8 }
+		}
+		if = {
+			limit = { 1673 = { is_owned_by = TRS } }
+			transfer_state = 1673
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+	}
+	option = {
+		name = ita_diplo.7.b
+		ai_chance = { base = 20 }
+		add_opinion_modifier = { target = FROM modifier = small_decrease }
+		FROM = { country_event = { id = ita_diplo.9 } }
+	}
+}
+
+country_event = {
+	id = ita_diplo.8
+	title = ita_diplo.8.t
+	desc = ita_diplo.8.d
+	picture = GFX_report_event_generic_sign_treaty3
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.8.a
+		add_stability = 0.02
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+	}
+}
+
+country_event = {
+	id = ita_diplo.9
+	title = ita_diplo.9.t
+	desc = ita_diplo.9.d
+	picture = GFX_report_event_generic_soldiers
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.9.a
+		ai_chance = { base = 30 }
+		custom_effect_tooltip = ITA_press_trieste_claim_tt
+		set_country_flag = ITA_YUG_war
+		add_war_support = 0.03
+	}
+	option = {
+		name = ita_diplo.9.b
+		ai_chance = { base = 70 }
+		add_stability = -0.02
+	}
+}
+
+# Soviet Economic Aid: a Soviet credit and alignment with Moscow.
+country_event = {
+	id = ita_diplo.10
+	title = ita_diplo.10.t
+	desc = ita_diplo.10.d
+	picture = GFX_report_event_generic_communist_congress
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.10.a
+		ai_chance = { base = 80 modifier = { factor = 0.2 NOT = { FROM = { has_government = communism } } } }
+		save_global_event_target_as = cwic_loan_lender
+		FROM = {
+			set_temp_variable = { purchase_amount_temp = 1 }
+			set_temp_variable = { lender_temp = 11 }
+			set_temp_variable = { loan_interest_temp = 2 }
+			set_temp_variable = { loan_years_temp = 15 }
+			set_temp_variable = { loan_no_payout_temp = 0 }
+			cwic_take_loan = yes
+			set_temp_variable = { New_sphere_leader = SOV.id }
+			add_to_sphere = yes
+			country_event = { id = ita_diplo.11 }
+		}
+	}
+	option = {
+		name = ita_diplo.10.b
+		ai_chance = { base = 20 }
+		FROM = { country_event = { id = ita_diplo.12 } }
+	}
+}
+
+country_event = {
+	id = ita_diplo.11
+	title = ita_diplo.11.t
+	desc = ita_diplo.11.d
+	picture = GFX_report_event_generic_communist_congress
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.11.a
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+	}
+}
+
+country_event = {
+	id = ita_diplo.12
+	title = ita_diplo.12.t
+	desc = ita_diplo.12.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = ita_diplo.12.a
+		add_popularity = { ideology = communism popularity = -0.02 }
+	}
 }
