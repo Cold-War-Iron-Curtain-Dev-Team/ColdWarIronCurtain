@@ -109,26 +109,51 @@ country_event = {
 		name = SOV_Molotov.10.a
 	}
 }
-country_event = { 
+country_event = { #Cultural exchange offer (sent to PRC and ALB)
 	id = SOV_Molotov.11
 	immediate = { }
 	title = SOV_Molotov.11.t
 	desc = SOV_Molotov.11.desc
 	picture = GFX_SOV_GDR_NEG_4
 	is_triggered_only = yes
-	option = {
+	option = { # accept
 		name = SOV_Molotov.11.a
+		set_country_flag = SOV_MOL_cultural_exchange
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		add_popularity = { ideology = communism popularity = 0.02 }
+		ai_chance = { factor = 80 }
+	}
+	option = { # decline
+		name = SOV_Molotov.11.b
+		set_country_flag = SOV_MOL_cultural_exchange_refused
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+		ai_chance = { factor = 20 }
 	}
 }
-country_event = { 
+country_event = { #The Suslov Scandal
 	id = SOV_Molotov.12
 	immediate = { }
 	title = SOV_Molotov.12.t
 	desc = SOV_Molotov.12.desc
 	picture = GFX_SOV_GDR_NEG_4
 	is_triggered_only = yes
-	option = {
+	option = { # expose Suslov
 		name = SOV_Molotov.12.a
+		set_country_flag = SOV_MOL_suslov_exposed
+		add_stability = -0.04
+		add_to_variable = { cpsu_strength_stability = 0.02 tooltip = SOV_MOL_cpsu_stab_tt }
+		force_update_dynamic_modifier = yes
+		ai_chance = { factor = 60 }
+	}
+	option = { # bury the files
+		name = SOV_Molotov.12.b
+		set_country_flag = SOV_MOL_suslov_protected
+		set_temp_variable = { corruption_change_temp = 0.03 }
+		cwic_change_corruption = yes
+		add_to_variable = { cpsu_strength_pp = 0.02 tooltip = SOV_MOL_cpsu_pp_tt }
+		force_update_dynamic_modifier = yes
+		ai_chance = { factor = 40 }
 	}
 }
 country_event = { 
@@ -197,7 +222,7 @@ country_event = {
 		name = SOV_Molotov.17.a
 	}
 }
-country_event = { 
+country_event = { #Molotov's Vision
 	id = SOV_Molotov.18
 	immediate = { }
 	title = SOV_Molotov.18.t
@@ -208,59 +233,140 @@ country_event = {
 		name = SOV_Molotov.18.a
 	}
 }
-country_event = { 
+country_event = { #Soviet offer of fraternal support (sent to CUB)
 	id = SOV_Molotov.19
 	immediate = { }
 	title = SOV_Molotov.19.t
 	desc = SOV_Molotov.19.desc
 	picture = GFX_SOV_GDR_NEG_4
 	is_triggered_only = yes
-	option = {
+	option = { # accept
 		name = SOV_Molotov.19.a
+		if = {
+			limit = { NOT = { CWIC_sphere_route_locked = yes } }
+			set_temp_variable = { New_sphere_leader = FROM.id }
+			add_to_sphere = yes
+		}
+		set_country_flag = SOV_MOL_soviet_ally
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = SOV_MOL_cuba_patron
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			country_event = { id = SOV_Molotov.20 days = 1 }
+		}
+		ai_chance = { factor = 90 }
+	}
+	option = { # decline
+		name = SOV_Molotov.19.b
+		FROM = {
+			set_country_flag = SOV_MOL_cuba_refused
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			country_event = { id = SOV_Molotov.20 days = 1 }
+		}
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 }
-country_event = { 
+country_event = { #Havana answers
 	id = SOV_Molotov.20
 	immediate = { }
 	title = SOV_Molotov.20.t
-	desc = SOV_Molotov.20.desc
+	desc = {
+		text = SOV_Molotov.20.desc_yes
+		trigger = { has_country_flag = SOV_MOL_cuba_patron }
+	}
+	desc = {
+		text = SOV_Molotov.20.desc_no
+		trigger = { NOT = { has_country_flag = SOV_MOL_cuba_patron } }
+	}
 	picture = GFX_SOV_GDR_NEG_4
 	is_triggered_only = yes
 	option = {
 		name = SOV_Molotov.20.a
 	}
 }
-country_event = { 
+country_event = { #Moscow confronts the revisionists (sent to bloc members)
 	id = SOV_Molotov.21
 	immediate = { }
 	title = SOV_Molotov.21.t
 	desc = SOV_Molotov.21.desc
 	picture = GFX_SOV_GDR_NEG_4
 	is_triggered_only = yes
-	option = {
+	option = { # submit
 		name = SOV_Molotov.21.a
+		add_stability = -0.03
+		add_popularity = { ideology = communism popularity = 0.03 }
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		ai_chance = { factor = 75 }
+	}
+	option = { # defy
+		name = SOV_Molotov.21.b
+		set_country_flag = SOV_MOL_defied_molotov
+		add_stability = 0.02
+		add_opinion_modifier = { target = FROM modifier = medium_decrease }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+		ai_chance = {
+			factor = 25
+			modifier = { factor = 0.4 is_historical_focus_on = yes }
+		}
 	}
 }
-country_event = { 
+country_event = { #The Question of Yugoslavia (sent to YUG)
 	id = SOV_Molotov.22
 	immediate = { }
 	title = SOV_Molotov.22.t
 	desc = SOV_Molotov.22.desc
 	picture = GFX_SOV_GDR_NEG_4
 	is_triggered_only = yes
-	option = {
+	option = { # return to the camp
 		name = SOV_Molotov.22.a
+		if = {
+			limit = { NOT = { CWIC_sphere_route_locked = yes } }
+			set_temp_variable = { New_sphere_leader = FROM.id }
+			add_to_sphere = yes
+		}
+		set_global_flag = SOV_MOL_yugoslavia_reconciled
+		add_stability = -0.03
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		ai_chance = {
+			factor = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+	option = { # keep our own road
+		name = SOV_Molotov.22.b
+		set_global_flag = SOV_MOL_yugoslavia_condemned
+		add_war_support = 0.03
+		add_opinion_modifier = { target = FROM modifier = medium_decrease }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+		ai_chance = { factor = 90 }
 	}
 }
-country_event = { 
+country_event = { #Testing Shelepin
 	id = SOV_Molotov.23
 	immediate = { }
 	title = SOV_Molotov.23.t
 	desc = SOV_Molotov.23.desc
 	picture = GFX_SOV_GDR_NEG_4
 	is_triggered_only = yes
-	option = {
+	option = { # he passes
 		name = SOV_Molotov.23.a
+		set_country_flag = SOV_MOL_shelepin_loyal
+		add_to_variable = { cpsu_strength_stability = 0.01 tooltip = SOV_MOL_cpsu_stab_tt }
+		force_update_dynamic_modifier = yes
+		ai_chance = { factor = 70 }
+	}
+	option = { # remove him
+		name = SOV_Molotov.23.b
+		set_country_flag = SOV_MOL_shelepin_removed
+		SOV_sotu_sub_SOV_Shelepin_KGB = yes
+		add_stability = -0.03
+		set_temp_variable = { corruption_change_temp = -0.02 }
+		cwic_change_corruption = yes
+		ai_chance = { factor = 30 }
 	}
 }
 country_event = { 
