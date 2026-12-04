@@ -16,7 +16,7 @@ focus_tree = {
 		x = 21
 		y = 0
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
 			set_country_flag = FRE_RC4_Assessment_Complete
 			country_event = { id = FRE_Events.1 days = 1 }
 		}
@@ -236,22 +236,10 @@ focus_tree = {
 		completion_reward = {
 			add_manpower = 20000
 			army_experience = 40
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 15
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					add_to_variable = {
-						global.Indochina_War_Next_Phase_A_Points = 25
-						tooltip = Add_to_Escalation_Phase_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = 15 }
+			indochina_struggle_grant_pro_france = yes
+			set_temp_variable = { indochina_phase_amount = 25 }
+			indochina_struggle_escalate = yes
 			set_country_flag = FRE_German_FFL_Recruitment
 		}
 	}
@@ -278,22 +266,10 @@ focus_tree = {
 			add_political_power = 50
 			set_temp_variable = { fre_credit_amount = 150 }	# American money buys war, not politics
 			fre_change_war_credits = yes
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 15
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					add_to_variable = {
-						global.Indochina_War_Next_Phase_B_Points = 50
-						tooltip = Add_to_De_Escalation_Phase_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = 15 }
+			indochina_struggle_grant_pro_france = yes
+			set_temp_variable = { indochina_phase_amount = 50 }
+			indochina_struggle_deescalate = yes
 			if = {
 				limit = { country_exists = USA }
 				USA = {
@@ -885,6 +861,9 @@ focus_tree = {
 			focus = FRE_The_Geneva_Accords
 			focus = FRE_The_Fall_of_Saigon
 		}
+		ai_will_do = {
+			factor = 10
+		}
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = FRE_Proclaim_Victory_Available_tt
@@ -892,20 +871,10 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			add_stability = 0.20
-			add_war_support = 0.20
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 350
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			add_stability = 0.10
+			add_war_support = 0.10
+			set_temp_variable = { ic_award = 350 }
+			indochina_struggle_grant_pro_france = yes
 			if = {
 				limit = { country_exists = VIE }
 				VIE = {
@@ -930,6 +899,10 @@ focus_tree = {
 			focus = FRE_Proclaim_Victory_in_Indochina
 			focus = FRE_The_Fall_of_Saigon
 		}
+		ai_will_do = {
+			factor = 10
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = FRE_The_Geneva_Accords_Available_tt
@@ -937,45 +910,24 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 50
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					add_to_variable = {
-						global.Indochina_War_Next_Phase_B_Points = 175
-						tooltip = Add_to_De_Escalation_Phase_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = 50 }
+			indochina_struggle_grant_pro_france = yes
+			set_temp_variable = { indochina_phase_amount = 175 }
+			indochina_struggle_deescalate = yes
 			if = {
 				limit = {
 					geneva_conference_should_be_available_trigger = yes
 				}
-			set_variable = { global.Indochina_Geneva_Pursuit_Source = 1 }
-			set_global_flag = Geneva_Conference_Preparations
-			indochina_struggle_invite_countries_to_geneva = yes
+				set_variable = { global.Indochina_Geneva_Pursuit_Source = 1 }
+				set_global_flag = Geneva_Conference_Preparations
+				indochina_struggle_invite_countries_to_geneva = yes
 			}
 			else = {
 				set_variable = { global.Indochina_Geneva_Pursuit_Source = 1 }
 				set_global_flag = Indochina_Geneva_Pursuit
 				custom_effect_tooltip = FRE_Geneva_Pursuit_tt
-				if = {
-					limit = {
-						NOT = { has_global_flag = Indochina_War_Over }
-					}
-					FRA = {
-						add_to_variable = {
-							global.Indochina_War_Next_Phase_B_Points = 175
-							tooltip = Add_to_De_Escalation_Phase_TT
-						}
-					}
-				}
+				set_temp_variable = { indochina_phase_amount = 175 }
+				indochina_struggle_deescalate = yes
 			}
 			if = {
 				limit = { country_exists = VIE }
@@ -999,6 +951,9 @@ focus_tree = {
 			focus = FRE_The_Geneva_Accords
 			focus = FRE_Proclaim_Victory_in_Indochina
 		}
+		ai_will_do = {
+			factor = 10
+		}
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = FRE_The_Fall_of_Saigon_Available_tt
@@ -1008,18 +963,8 @@ focus_tree = {
 		completion_reward = {
 			add_stability = -0.30
 			add_war_support = -0.30
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = -350
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = -350 }
+			indochina_struggle_grant_pro_france = yes
 			set_global_flag = FRE_Defeat_in_Indochina
 			if = {
 				limit = { country_exists = VIE }
@@ -1124,18 +1069,8 @@ focus_tree = {
 					}
 				}
 			}
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 15
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = 15 }
+			indochina_struggle_grant_pro_france = yes
 		}
 	}
 	focus = {
@@ -1152,7 +1087,7 @@ focus_tree = {
 			focus = FRE_Court_the_American_Mission
 		}
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
 			set_temp_variable = { fre_patience_delta = 15 }
 			fre_metropole_patience_change = yes
 			if = {
@@ -1181,18 +1116,8 @@ focus_tree = {
 					add_stability = 0.05
 				}
 			}
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 15
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = 15 }
+			indochina_struggle_grant_pro_france = yes
 		}
 	}
 	focus = {
@@ -1206,6 +1131,9 @@ focus_tree = {
 			focus = FRE_Jaunissement
 		}
 		mutually_exclusive = { focus = FRE_Associated_State_Armies }
+		ai_will_do = {
+			factor = 10
+		}
 		available = {
 			country_exists = VIE
 			has_equipment = { infantry_equipment_1 > 10000 }
@@ -1228,18 +1156,8 @@ focus_tree = {
 			}
 			set_temp_variable = { fre_patience_delta = 3 }
 			fre_metropole_patience_change = yes
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 15
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = 15 }
+			indochina_struggle_grant_pro_france = yes
 			hidden_effect = {
 				if = {
 					limit = { country_exists = FRA }
@@ -1274,10 +1192,16 @@ focus_tree = {
 			is_ai = no
 			country_exists = LOS
 			country_exists = CAM
-			NOT = { has_global_flag = Indochina_War_Over }
-			NOT = { has_global_flag = geneva_conference_concluded }
-			check_variable = { global.Indochina_War_Active_Phase < 9 }
-			NOT = { check_variable = { FRE_War_Credits < 60 } }
+			custom_trigger_tooltip = {
+				tooltip = FRE_Indochina_War_Still_Open_tt
+				NOT = { has_global_flag = Indochina_War_Over }
+				NOT = { has_global_flag = geneva_conference_concluded }
+				check_variable = { global.Indochina_War_Active_Phase < 9 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FRE_Needs_Credits_60_tt
+				NOT = { check_variable = { FRE_War_Credits < 60 } }
+			}
 		}
 		completion_reward = {
 			custom_effect_tooltip = FRE_Associated_State_Armies_tt
@@ -1325,18 +1249,8 @@ focus_tree = {
 					}
 				}
 			}
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 15
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = 15 }
+			indochina_struggle_grant_pro_france = yes
 		}
 	}
 	focus = {
@@ -1357,26 +1271,16 @@ focus_tree = {
 				country_exists = THO
 			}
 		}
+		bypass = {
+			NOT = { country_exists = TAM }
+			NOT = { country_exists = TAI }
+			NOT = { country_exists = NUN }
+			NOT = { country_exists = THO }
+		}
 		completion_reward = {
-			add_to_variable = { FRE_GCMA_Network = 1 }
-			clamp_variable = {
-				var = FRE_GCMA_Network
-				min = 0
-				max = 4
-			}
-			custom_effect_tooltip = FRE_GCMA_Network_Grows_tt
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProEthnicScore = 50
-						tooltip = Add_to_Ethnic_Victory_Points_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			fre_gcma_expand_network = yes
+			set_temp_variable = { ic_award = 50 }
+			indochina_struggle_grant_pro_ethnic = yes
 		}
 	}
 	focus = {
@@ -1403,18 +1307,8 @@ focus_tree = {
 					add_stability = 0.03
 				}
 			}
-			if = {
-				limit = {
-					NOT = { has_global_flag = Indochina_War_Over }
-				}
-				FRA = {
-					add_to_variable = {
-						StruggleInvolvedNationsIndochinaProFranceScore = 15
-						tooltip = Add_to_French_Victory_Points_TT
-					}
-					indochina_struggle_recalculate_total_anti_communist_score = yes
-				}
-			}
+			set_temp_variable = { ic_award = 15 }
+			indochina_struggle_grant_pro_france = yes
 		}
 	}
 	focus = {
@@ -1488,7 +1382,10 @@ focus_tree = {
 			focus = FRE_ECO_Japanese_Bases_Gia_Lam
 		}
 		available = {
-			has_country_flag = FRE_ECO_Armorin_Investigated
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Armorin_Required_tt
+				has_country_flag = FRE_ECO_Armorin_Investigated
+			}
 		}
 		completion_reward = {
 			fre_eco_piastre_start = yes
@@ -1506,6 +1403,9 @@ focus_tree = {
 			focus = FRE_ECO_Piastre_Inflation
 		}
 		mutually_exclusive = { focus = FRE_ECO_Keep_Piastre }
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			fre_eco_piastre_improve = yes
 			fre_eco_dependency_worsen = yes
@@ -1523,6 +1423,10 @@ focus_tree = {
 			focus = FRE_ECO_Piastre_Inflation
 		}
 		mutually_exclusive = { focus = FRE_ECO_New_Currency }
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
 		completion_reward = {
 			fre_eco_piastre_worsen = yes
 			fre_eco_dependency_improve = yes
@@ -1564,6 +1468,9 @@ focus_tree = {
 			focus = FRE_ECO_Resume_Vidanges
 		}
 		mutually_exclusive = { focus = FRE_ECO_Resource_Exploitation }
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			fre_eco_piastre_improve = yes
 			fre_eco_dependency_worsen = yes
@@ -1596,8 +1503,11 @@ focus_tree = {
 			focus = FRE_ECO_Resume_Vidanges
 		}
 		completion_reward = {
-			add_resource = { type = steel amount = 10 state = 1761 }
-			add_resource = { type = tungsten amount = 5 state = 1761 }
+			if = {
+				limit = { 1761 = { is_owned_by = ROOT } }
+				add_resource = { type = steel amount = 10 state = 1761 }
+				add_resource = { type = tungsten amount = 5 state = 1761 }
+			}
 			add_tech_bonus = { bonus = 0.05 uses = 2 category = rgo }
 		}
 	}
@@ -1612,6 +1522,10 @@ focus_tree = {
 			focus = FRE_ECO_Resume_Vidanges
 		}
 		mutually_exclusive = { focus = FRE_ECO_Bourgoin_Report }
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
 		completion_reward = {
 			fre_eco_piastre_worsen = yes
 			fre_eco_dependency_improve = yes
@@ -1630,8 +1544,7 @@ focus_tree = {
 			focus = FRE_ECO_Bourgoin_Report
 		}
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.05 }
-			add_money_with_tooltip_effect = yes
+			increase_healthcare_rate = yes
 			1760 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -1654,8 +1567,9 @@ focus_tree = {
 			focus = FRE_ECO_Bourgoin_Report
 		}
 		completion_reward = {
-			set_temp_variable = { money_to_gain = 0.5 }
-			add_money_with_tooltip_effect = yes
+			step_towards_private = yes
+			set_temp_variable = { fre_credit_amount = 40 }
+			fre_change_war_credits = yes
 			every_owned_state = {
 				add_extra_state_shared_building_slots = 1
 			}
@@ -1674,7 +1588,11 @@ focus_tree = {
 		completion_reward = {
 			fre_eco_dependency_improve = yes
 			add_popularity = { ideology = communism popularity = 0.05 }
-			increase_union_policy = yes
+			if = {
+				limit = { NOT = { check_variable = { current_workers_policy > 3 } } }
+				set_temp_variable = { policy_target_temp = 4 }
+				swap_workers_ideas = yes
+			}
 			set_country_flag = FRE_SEOT_Company_Unlocked
 			custom_effect_tooltip = FRE_SEOT_Company_Unlocked_tt
 		}
@@ -1692,9 +1610,18 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Iron_Tungsten_Mines
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_30_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 30 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.3 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = -30 }
+			fre_change_war_credits = yes
 			1760 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -1725,9 +1652,18 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Resource_Exploitation
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_10_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 10 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.05 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = -10 }
+			fre_change_war_credits = yes
 			786 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -1749,8 +1685,8 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_stability = -0.05
-			set_temp_variable = { money_to_gain = 0.3 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = 30 }
+			fre_change_war_credits = yes
 			random_owned_controlled_state = {
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
@@ -1773,7 +1709,7 @@ focus_tree = {
 			focus = FRE_ECO_Resource_Exploitation
 		}
 		completion_reward = {
-			add_stability = 0.10
+			add_stability = 0.05
 			FRE_CEFEO_personnel_pay = yes
 			increase_military_policy = yes
 			fre_eco_piastre_worsen = yes
@@ -1791,8 +1727,6 @@ focus_tree = {
 		}
 		completion_reward = {
 			fre_eco_dependency_improve = yes
-			set_temp_variable = { money_to_gain = -0.02 }
-			add_money_with_tooltip_effect = yes
 			random_owned_controlled_state = {
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
@@ -1837,7 +1771,11 @@ focus_tree = {
 			focus = FRE_ECO_Sell_Wild_Lands
 		}
 		completion_reward = {
-			increase_minorities_policy = yes
+			if = {
+				limit = { NOT = { check_variable = { current_minorities_policy > 2 } } }
+				set_temp_variable = { policy_target_temp = 3 }
+				swap_minorities_ideas = yes
+			}
 			add_offsite_building = { type = industrial_complex level = 2 }
 			add_tech_bonus = { bonus = 0.05 uses = 2 category = industry }
 		}
@@ -1853,7 +1791,10 @@ focus_tree = {
 			focus = FRE_ECO_Bo_Ho_Power_Plant
 		}
 		completion_reward = {
-			add_resource = { type = coal amount = 10 state = 1281 }
+			if = {
+				limit = { 1281 = { is_owned_by = ROOT } }
+				add_resource = { type = coal amount = 10 state = 1281 }
+			}
 			set_country_flag = FRE_SFCT_Company_Unlocked
 			custom_effect_tooltip = FRE_SFCT_Company_Unlocked_tt
 			1281 = {
@@ -1862,8 +1803,6 @@ focus_tree = {
 					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
 				}
 			}
-			set_temp_variable = { money_to_gain = 0.1 }
-			add_money_with_tooltip_effect = yes
 		}
 	}
 	focus = {
@@ -1898,10 +1837,19 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Confiscate_Viet_Minh_Assets
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_10_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 10 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
 		completion_reward = {
 			add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 1000 producer = USA }
-			set_temp_variable = { money_to_gain = -0.05 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = -10 }
+			fre_change_war_credits = yes
 			random_owned_controlled_state = {
 				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
 			}
@@ -1935,11 +1883,20 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Raise_Salaries
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_10_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 10 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
 		completion_reward = {
 			fre_eco_exploitation_improve = yes
 			add_offsite_building = { type = agri_industrial_complex level = 2 }
-			set_temp_variable = { money_to_gain = -0.05 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = -10 }
+			fre_change_war_credits = yes
 		}
 	}
 	focus = {
@@ -1955,9 +1912,18 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Rice_Paddies
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_15_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 15 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = -15 }
+			fre_change_war_credits = yes
 			1760 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -2099,6 +2065,10 @@ focus_tree = {
 			focus = FRE_ECO_Reopen_University
 		}
 		mutually_exclusive = { focus = FRE_ECO_Vientiane_Tonkin_Railway }
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
 		completion_reward = {
 			add_equipment_to_stockpile = { type = train_equipment_1 amount = 10 producer = FRE }
 			fre_eco_dislocation_worsen = yes
@@ -2118,9 +2088,21 @@ focus_tree = {
 			focus = FRE_ECO_Reopen_University
 		}
 		mutually_exclusive = { focus = FRE_ECO_Tonkin_Railway_Company }
+		ai_will_do = {
+			factor = 5
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_30_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 30 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.25 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = -30 }
+			fre_change_war_credits = yes
 			build_railway = {
 				level = 2
 				build_only_on_allied = no
@@ -2154,9 +2136,18 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Gia_Lam_Airbase
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_15_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 15 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = -15 }
+			fre_change_war_credits = yes
 			for_loop_effect = {
 				end = 4
 				random_owned_controlled_state = {
@@ -2223,8 +2214,11 @@ focus_tree = {
 		completion_reward = {
 			fre_eco_exploitation_improve = yes
 			671 = {
-				add_building_construction = { type = bunker level = 4 province = 4529 instant_build = yes }
-				add_building_construction = { type = bunker level = 2 province = 13757 instant_build = yes }
+				if = {
+					limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+					add_building_construction = { type = bunker level = 4 province = 4529 instant_build = yes }
+					add_building_construction = { type = bunker level = 2 province = 13757 instant_build = yes }
+				}
 			}
 			fre_eco_piastre_worsen = yes
 		}
@@ -2256,9 +2250,18 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Import_Industrial_Tools
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_40_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 40 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.4 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { fre_credit_amount = -40 }
+			fre_change_war_credits = yes
 			786 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -2303,7 +2306,35 @@ focus_tree = {
 			focus = FRE_ECO_Invest_Ethnostates
 		}
 		mutually_exclusive = { focus = FRE_ECO_War_Loot_to_Metropole }
-		completion_reward = { }
+		ai_will_do = {
+			factor = 5
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_Needs_Credits_40_tt
+				OR = {
+					NOT = { check_variable = { FRE_War_Credits < 40 } }
+					has_global_flag = Indochina_War_Over
+				}
+			}
+		}
+		completion_reward = {
+			set_temp_variable = { fre_credit_amount = -40 }
+			fre_change_war_credits = yes
+			fre_eco_dependency_improve = yes
+			custom_effect_tooltip = FRE_ECO_Postwar_Reforms_dev_tt
+			hidden_effect = {
+				set_temp_variable = { development_progress_change = 20 }
+				every_owned_state = {
+					limit = {
+						OR = { state = 1760 state = 786 }
+						is_controlled_by = ROOT
+					}
+					cwic_add_development_progress = yes
+				}
+			}
+			set_country_flag = FRE_ECO_Postwar_Reforms_Drafted
+		}
 	}
 	focus = {
 		id = FRE_ECO_War_Loot_to_Metropole
@@ -2319,7 +2350,17 @@ focus_tree = {
 			focus = FRE_ECO_Invest_Saigon
 		}
 		mutually_exclusive = { focus = FRE_ECO_Postwar_Reforms }
-		completion_reward = { }
+		ai_will_do = {
+			factor = 5
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			set_temp_variable = { fre_patience_delta = 15 }
+			fre_metropole_patience_change = yes
+			fre_eco_dislocation_worsen = yes
+			fre_eco_dependency_worsen = yes
+			set_country_flag = FRE_ECO_War_Loot_Shipped
+		}
 	}
 	focus = {
 		id = FRE_ECO_End_of_the_War
@@ -2332,7 +2373,21 @@ focus_tree = {
 			focus = FRE_ECO_Postwar_Reforms
 			focus = FRE_ECO_War_Loot_to_Metropole
 		}
-		completion_reward = { }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRE_ECO_End_of_the_War_Available_tt
+				OR = {
+					has_global_flag = Indochina_War_Over
+					has_global_flag = geneva_conference_concluded
+					date > 1955.01.01
+				}
+			}
+		}
+		completion_reward = {
+			decrease_military_policy = yes
+			fre_eco_dislocation_improve = yes
+			fre_eco_piastre_improve = yes
+		}
 	}
 	focus = {
 		id = FRE_CEFEO_Propose_Quoc_Gia_Solution
