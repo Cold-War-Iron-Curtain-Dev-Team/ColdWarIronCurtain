@@ -11,34 +11,40 @@ focus_tree = {
 	shared_focus = KOR_50s_the_war_of_625
 	focus = {
 		id = KOR_KIMSEONGSU52_kim_seongsu_administration
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_election
+		cost = 3
 		x = 1
 		y = 0
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 150
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
+			add_political_power = 50
 		}
 	}
 
 	focus = {
 		id = KOR_KIMSEONGSU52_continue_the_land_redistribution
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_the_farmland_reform_act_of_1949
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			1358 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 752 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				752 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 			add_stability = 0.02
@@ -49,16 +55,22 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_maintain_anticommunist_stance
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_anti_comintern_pact
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			remove_ideas = communism_banned
-			add_ideas = KOR_anticommunist_sentiment
+			if = {
+				limit = { has_idea = communism_banned }
+				swap_ideas = { remove_idea = communism_banned add_idea = KOR_anticommunist_sentiment }
+			}
+			else_if = {
+				limit = { NOT = { has_idea = KOR_anticommunist_sentiment } }
+				add_ideas = KOR_anticommunist_sentiment
+			}
 		}
 		relative_position_id = KOR_KIMSEONGSU52_kim_seongsu_administration
 		prerequisite = { focus = KOR_KIMSEONGSU52_kim_seongsu_administration }
@@ -66,8 +78,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_guarantee_of_free_speech
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_printing_press
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -84,16 +96,18 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_efforts_to_narrow_education_gap
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_expand_educational_opportunities
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = 0.05
-			add_research_slot = 1
+			custom_effect_tooltip = KOR_terms_edu_tt
+			hidden_effect = { increase_education_rate = yes }
+			set_temp_variable = { literate_change = 3 }
+			nep_ed_increase_literate = yes
 		}
 		relative_position_id = KOR_KIMSEONGSU52_guarantee_of_free_speech
 		prerequisite = { focus = KOR_KIMSEONGSU52_guarantee_of_free_speech }
@@ -101,8 +115,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_revitalize_the_domestic_market
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_trade
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -118,23 +132,21 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_criticize_rhees_political_violance
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_court
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			remove_ideas = gulag_politic_expanded
-			add_popularity = {
-				ideology = conservative
-				popularity = -0.2
+			if = {
+				limit = { has_idea = gulag_politic_expanded }
+				remove_ideas = gulag_politic_expanded
 			}
-			add_popularity = {
-				ideology = Liberal_Conservatism
-				popularity = 0.1
-			}
+			add_popularity = { ideology = conservative popularity = -0.1 }
+			add_popularity = { ideology = Liberal_Conservatism popularity = 0.05 }
+			add_to_variable = { naseat = -2 tooltip = KOR_naseat_neg_tt }
 		}
 		relative_position_id = KOR_KIMSEONGSU52_revitalize_the_domestic_market
 		prerequisite = { focus = KOR_KIMSEONGSU52_efforts_to_narrow_education_gap }
@@ -143,15 +155,20 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_round_up_remaining_political_gangsters
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_utilize_political_gangs
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			remove_ideas = political_crackdown
+			if = {
+				limit = { has_idea = political_crackdown }
+				remove_ideas = political_crackdown
+			}
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 		}
 		relative_position_id = KOR_KIMSEONGSU52_criticize_rhees_political_violance
 		prerequisite = { focus = KOR_KIMSEONGSU52_criticize_rhees_political_violance }
@@ -159,31 +176,19 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_reemphasize_anticommunism
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_crackdown_on_the_workers_party_of_korea
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = 0.05
-			add_popularity = {
-				ideology = socialist
-				popularity = -0.2
-			}
-			add_popularity = {
-				ideology = communism
-				popularity = -0.1
-			}
-			add_popularity = {
-				ideology = trotskyism
-				popularity = -0.2
-			}
-			add_popularity = {
-				ideology = maoism
-				popularity = -0.1
-			}
+			add_stability = 0.03
+			add_popularity = { ideology = socialist popularity = -0.1 }
+			add_popularity = { ideology = communism popularity = -0.05 }
+			add_popularity = { ideology = trotskyism popularity = -0.05 }
+			add_popularity = { ideology = maoism popularity = -0.05 }
 		}
 		relative_position_id = KOR_KIMSEONGSU52_criticize_rhees_political_violance
 		prerequisite = { focus = KOR_KIMSEONGSU52_criticize_rhees_political_violance }
@@ -191,8 +196,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_introduce_new_election_law
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_election
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -209,19 +214,17 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_keep_an_eye_on_former_korean_provisional_government_members
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_NOR_secret_police
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = -0.05
-			add_popularity = {
-				ideology = nationalist
-				popularity = -0.1
-			}
+			custom_effect_tooltip = KOR_terms_police_up_tt
+			hidden_effect = { increase_cpi_policy = yes }
+			add_popularity = { ideology = nationalist popularity = -0.05 }
 		}
 		relative_position_id = KOR_KIMSEONGSU52_introduce_new_election_law
 		prerequisite = { focus = KOR_KIMSEONGSU52_introduce_new_election_law }
@@ -229,18 +232,15 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_rehabilitate_antirhee_judges
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_court
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_timed_idea = {
-				idea = KOR_returned_judges
-				days = 1460
-			}
+			add_timed_idea = { idea = KOR_returned_judges days = 730 }
 		}
 		relative_position_id = KOR_KIMSEONGSU52_introduce_new_election_law
 		prerequisite = { focus = KOR_KIMSEONGSU52_introduce_new_election_law }
@@ -248,8 +248,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_build_fortifications_in_the_border_area
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_fortify_city
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -266,22 +266,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_KIMSEONGSU52_establish_the_democratic_party
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_create_the_liberal_party
+		cost = 4
 		x = 0
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_popularity = {
-				ideology = conservative
-				popularity = 0.2
-			}
-			add_popularity = {
-				ideology = Liberal_Conservatism
-				popularity = 0.15
-			}
+			add_to_variable = { naseat = 4 tooltip = KOR_naseat_pos_tt }
+			add_popularity = { ideology = Liberal_Conservatism popularity = 0.1 }
 		}
 		relative_position_id = KOR_KIMSEONGSU52_build_fortifications_in_the_border_area
 		prerequisite = { focus = KOR_KIMSEONGSU52_build_fortifications_in_the_border_area }

@@ -11,40 +11,38 @@ focus_tree = {
 	shared_focus = KOR_50s_the_war_of_625
 	focus = {
 		id = KOR_CHANGMYON52_chang_myon_administration
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_create_the_liberal_party
+		cost = 3
 		x = 1
 		y = 0
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 100
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
+			add_political_power = 50
 		}
 	}
 
 	focus = {
 		id = KOR_CHANGMYON52_punishment_for_the_former_regime
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_court
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			remove_ideas = gulag_politic_expanded
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_manpower = -100
-			add_popularity = {
-				ideology = conservative
-				popularity = -0.2
+			if = {
+				limit = { has_idea = gulag_politic_expanded }
+				remove_ideas = gulag_politic_expanded
 			}
-			add_popularity = {
-				ideology = Liberal_Conservatism
-				popularity = 0.1
-			}
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
+			add_to_variable = { naseat = -2 tooltip = KOR_naseat_neg_tt }
+			add_popularity = { ideology = conservative popularity = -0.1 }
+			add_popularity = { ideology = Liberal_Conservatism popularity = 0.05 }
 		}
 		relative_position_id = KOR_CHANGMYON52_chang_myon_administration
 		prerequisite = { focus = KOR_CHANGMYON52_chang_myon_administration }
@@ -52,17 +50,17 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_ensure_political_neutrality_of_the_police_force
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_beef_up_the_police_force
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = 0.05
-			add_war_support = -0.05
-			add_political_power = -100
+			custom_effect_tooltip = KOR_terms_police_down_tt
+			hidden_effect = { decrease_cpi_policy = yes }
+			add_stability = 0.03
 		}
 		relative_position_id = KOR_CHANGMYON52_chang_myon_administration
 		prerequisite = { focus = KOR_CHANGMYON52_chang_myon_administration }
@@ -70,8 +68,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_efforts_for_national_reconstruction
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_basic_industry_development_plan
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -90,8 +88,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_reinforce_local_autonomy
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_call_local_elections_ahead_of_time
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -107,8 +105,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_judical_reform_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_court
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -124,18 +122,31 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_establish_the_national_reconstruction_center
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_korea_development_bank
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			remove_ideas = KOR_postwar_reconstruction
-			add_timed_idea = {
-				idea = KOR_rapid_postwar_reconstruction
-				days = 365
+			if = {
+				limit = { has_idea = KOR_postwar_reconstruction }
+				remove_ideas = KOR_postwar_reconstruction
+			}
+			add_timed_idea = { idea = KOR_rapid_postwar_reconstruction days = 365 }
+			if = {
+				limit = { 750 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				750 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 		relative_position_id = KOR_CHANGMYON52_reinforce_local_autonomy
@@ -145,8 +156,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_advocate_christian_democracy
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_support_democracy
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -157,6 +168,7 @@ focus_tree = {
 				limit = { has_country_leader = { name = "Chang Myon" } }
 				add_country_leader_trait = Christian_Democratic_reformer
 			}
+			add_popularity = { ideology = Christian_Democratic popularity = 0.05 }
 		}
 		relative_position_id = KOR_CHANGMYON52_establish_the_national_reconstruction_center
 		prerequisite = { focus = KOR_CHANGMYON52_establish_the_national_reconstruction_center }
@@ -164,50 +176,44 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_reinforce_the_alliance_with_the_usa
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_diplomatic_relations_with_the_usa
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = 0.05
-			add_war_support = 0.05
-			add_opinion_modifier = {
-				target = USA
-				modifier = large_increase
-			}
-			USA = {
-				add_opinion_modifier = {
-				target = KOR
-				modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = KOR_terms_us_econ_tt
+			USA = { country_event = { id = KOR_terms.1 days = 2 } }
 		}
 		relative_position_id = KOR_CHANGMYON52_establish_the_national_reconstruction_center
 		prerequisite = { focus = KOR_CHANGMYON52_establish_the_national_reconstruction_center }
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 	}
 
 	focus = {
 		id = KOR_CHANGMYON52_compensation_for_rhees_opponents
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_handshake
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 300
-			add_stability = 0.05
-			1358 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
-				}
-			}
+			custom_effect_tooltip = KOR_terms_welfare_tt
+			hidden_effect = { increase_welfare_rate = yes }
+			add_to_variable = { naseat = 3 tooltip = KOR_naseat_pos_tt }
 		}
 		relative_position_id = KOR_CHANGMYON52_reinforce_the_alliance_with_the_usa
 		prerequisite = { focus = KOR_CHANGMYON52_reinforce_the_alliance_with_the_usa }
@@ -216,15 +222,21 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_disarm_political_gangsters
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_utilize_political_gangs
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			remove_ideas = political_crackdown
+			if = {
+				limit = { has_idea = political_crackdown }
+				remove_ideas = political_crackdown
+			}
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
+			add_stability = 0.02
 		}
 		relative_position_id = KOR_CHANGMYON52_compensation_for_rhees_opponents
 		prerequisite = { focus = KOR_CHANGMYON52_compensation_for_rhees_opponents }
@@ -232,8 +244,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_settle_down_the_new_electoral_system
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_election
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -250,13 +262,16 @@ focus_tree = {
 	focus = {
 		id = KOR_CHANGMYON52_tensions_with_the_social_democrats_in_the_national_assembly
 		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_to_variable = { naseat = -3 tooltip = KOR_naseat_neg_tt }
+			add_political_power = 50
+			add_popularity = { ideology = Social_Democratic popularity = 0.03 }
 		}
 		relative_position_id = KOR_CHANGMYON52_disarm_political_gangsters
 		prerequisite = { focus = KOR_CHANGMYON52_disarm_political_gangsters }
@@ -265,18 +280,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGMYON52_take_control_of_the_democratic_party
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_create_the_liberal_party
+		cost = 4
 		x = 0
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_popularity = {
-				ideology = Liberal_Conservatism
-				popularity = 0.3
-			}
+			add_to_variable = { naseat = 4 tooltip = KOR_naseat_pos_tt }
+			add_popularity = { ideology = Liberal_Conservatism popularity = 0.1 }
 		}
 		relative_position_id = KOR_CHANGMYON52_tensions_with_the_social_democrats_in_the_national_assembly
 		prerequisite = { focus = KOR_CHANGMYON52_tensions_with_the_social_democrats_in_the_national_assembly }

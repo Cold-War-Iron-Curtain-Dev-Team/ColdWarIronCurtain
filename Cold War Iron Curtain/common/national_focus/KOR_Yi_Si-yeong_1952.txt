@@ -11,27 +11,33 @@ focus_tree = {
 	shared_focus = KOR_50s_the_war_of_625
 	focus = {
 		id = KOR_yi_siyeong_administration
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_election
+		cost = 3
 		x = 1
 		y = 0
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
+			add_political_power = 50
 		}
 	}
 
 	focus = {
 		id = KOR_reinvestigate_rhees_war_crimes
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_court
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
+			add_to_variable = { naseat = -2 tooltip = KOR_naseat_neg_tt }
+			add_stability = 0.02
 		}
 		relative_position_id = KOR_yi_siyeong_administration
 		prerequisite = { focus = KOR_yi_siyeong_administration }
@@ -39,14 +45,20 @@ focus_tree = {
 
 	focus = {
 		id = KOR_severe_punishment_for_the_criminals
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_arrest_the_investiagators
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			if = {
+				limit = { has_idea = gulag_politic_expanded }
+				remove_ideas = gulag_politic_expanded
+			}
+			add_stability = 0.03
+			add_to_variable = { naseat = -1 tooltip = KOR_naseat_neg_tt }
 		}
 		relative_position_id = KOR_yi_siyeong_administration
 		prerequisite = { focus = KOR_yi_siyeong_administration }
@@ -54,14 +66,17 @@ focus_tree = {
 
 	focus = {
 		id = KOR_compensation_for_the_victims
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_handshake
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			custom_effect_tooltip = KOR_terms_welfare_tt
+			hidden_effect = { increase_welfare_rate = yes }
+			add_stability = 0.03
 		}
 		relative_position_id = KOR_severe_punishment_for_the_criminals
 		prerequisite = { focus = KOR_severe_punishment_for_the_criminals }
@@ -70,14 +85,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_reward_independence_fighters
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_national_unity
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_war_support = 0.03
+			add_popularity = { ideology = nationalist popularity = 0.05 }
 		}
 		relative_position_id = KOR_compensation_for_the_victims
 		prerequisite = { focus = KOR_compensation_for_the_victims }
@@ -85,14 +102,20 @@ focus_tree = {
 
 	focus = {
 		id = KOR_antijapanese_diplomacy
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_antijapanese_diplomacy
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_war_support = 0.03
+			if = {
+				limit = { country_exists = JAP }
+				add_opinion_modifier = { target = JAP modifier = medium_decrease }
+				JAP = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+			}
 		}
 		relative_position_id = KOR_compensation_for_the_victims
 		prerequisite = { focus = KOR_compensation_for_the_victims }
@@ -100,14 +123,22 @@ focus_tree = {
 
 	focus = {
 		id = KOR_reaffirm_anticommunism
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_anti_comintern_pact
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			if = {
+				limit = { has_idea = communism_banned }
+				swap_ideas = { remove_idea = communism_banned add_idea = KOR_anticommunist_sentiment }
+			}
+			else_if = {
+				limit = { NOT = { has_idea = KOR_anticommunist_sentiment } }
+				add_ideas = KOR_anticommunist_sentiment
+			}
 		}
 		relative_position_id = KOR_antijapanese_diplomacy
 		prerequisite = { focus = KOR_reward_independence_fighters }
@@ -116,14 +147,15 @@ focus_tree = {
 
 	focus = {
 		id = KOR_reinstate_rhees_opponents_in_office
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_call_local_elections_ahead_of_time
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_to_variable = { naseat = 4 tooltip = KOR_naseat_pos_tt }
 		}
 		relative_position_id = KOR_reaffirm_anticommunism
 		prerequisite = { focus = KOR_reaffirm_anticommunism }
@@ -131,14 +163,22 @@ focus_tree = {
 
 	focus = {
 		id = KOR_war_against_political_gangsters
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_utilize_political_gangs
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			if = {
+				limit = { has_idea = political_crackdown }
+				remove_ideas = political_crackdown
+			}
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
+			custom_effect_tooltip = KOR_terms_police_up_tt
+			hidden_effect = { increase_cpi_policy = yes }
 		}
 		relative_position_id = KOR_reaffirm_anticommunism
 		prerequisite = { focus = KOR_reaffirm_anticommunism }
@@ -146,14 +186,18 @@ focus_tree = {
 
 	focus = {
 		id = KOR_emphasize_the_legacy_of_the_kpg
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_national_unity
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_stability = 0.03
+			add_popularity = { ideology = nationalist popularity = 0.05 }
+			set_country_flag = recognition_of_the_provisional_government_of_the_republic_of_korea_act_enabled
+			custom_effect_tooltip = kor.na.bill
 		}
 		relative_position_id = KOR_war_against_political_gangsters
 		prerequisite = { focus = KOR_war_against_political_gangsters }
@@ -162,14 +206,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_talk_with_the_social_democrats
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_handshake
+		cost = 4
 		x = 0
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_to_variable = { naseat = 3 tooltip = KOR_naseat_pos_tt }
+			add_popularity = { ideology = Social_Democratic popularity = 0.05 }
 		}
 		relative_position_id = KOR_emphasize_the_legacy_of_the_kpg
 		prerequisite = { focus = KOR_emphasize_the_legacy_of_the_kpg }
@@ -177,14 +223,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_enhance_labor_rights
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_labor_standards_act
+		cost = 4
 		x = 0
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			set_country_flag = labor_standards_act_enabled
+			custom_effect_tooltip = kor.na.bill
 		}
 		relative_position_id = KOR_talk_with_the_social_democrats
 		prerequisite = { focus = KOR_talk_with_the_social_democrats }
@@ -192,14 +240,17 @@ focus_tree = {
 
 	focus = {
 		id = KOR_prepare_nationwide_free_elections
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_election
+		cost = 4
 		x = 0
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_stability = 0.03
+			set_country_flag = reorganized_electoral_system_act_enabled
+			custom_effect_tooltip = kor.na.bill
 		}
 		relative_position_id = KOR_enhance_labor_rights
 		prerequisite = { focus = KOR_enhance_labor_rights }
