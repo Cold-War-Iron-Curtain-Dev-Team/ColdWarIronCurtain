@@ -8,7 +8,7 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 183. Source entries: 802. Prose notes: 6. Marked as invention: 0.
+Events with a sources comment: 259. Source entries: 824. Prose notes: 6. Marked as invention: 56.
 
 ## The Cultural and Technological Museum
 
@@ -1665,6 +1665,13 @@ Events with a sources comment: 14.
 - Wikipedia, "Soviet economic blockade of Lithuania" (as above)
   - cited by: cwic_collapse.23
 
+### `CWIC_Tech_Alt_History_events.txt`
+
+Events with a sources comment: 56.
+
+
+Marked as invention (no real person, body or date attached): `cwic_tech_alt.10`, `cwic_tech_alt.11`, `cwic_tech_alt.12`, `cwic_tech_alt.13`, `cwic_tech_alt.14`, `cwic_tech_alt.15`, `cwic_tech_alt.16`, `cwic_tech_alt.17`, `cwic_tech_alt.18`, `cwic_tech_alt.19`, `cwic_tech_alt.20`, `cwic_tech_alt.21`, `cwic_tech_alt.22`, `cwic_tech_alt.23`, `cwic_tech_alt.24`, `cwic_tech_alt.25`, `cwic_tech_alt.26`, `cwic_tech_alt.27`, `cwic_tech_alt.28`, `cwic_tech_alt.29`, `cwic_tech_alt.30`, `cwic_tech_alt.31`, `cwic_tech_alt.32`, `cwic_tech_alt.33`, `cwic_tech_alt.34`, `cwic_tech_alt.35`, `cwic_tech_alt.36`, `cwic_tech_alt.37`, `cwic_tech_alt.38`, `cwic_tech_alt.39`, `cwic_tech_alt.40`, `cwic_tech_alt.41`, `cwic_tech_alt.42`, `cwic_tech_alt.43`, `cwic_tech_alt.44`, `cwic_tech_alt.45`, `cwic_tech_alt.110`, `cwic_tech_alt.111`, `cwic_tech_alt.113`, `cwic_tech_alt.114`, `cwic_tech_alt.115`, `cwic_tech_alt.119`, `cwic_tech_alt.120`, `cwic_tech_alt.122`, `cwic_tech_alt.124`, `cwic_tech_alt.125`, `cwic_tech_alt.129`, `cwic_tech_alt.130`, `cwic_tech_alt.131`, `cwic_tech_alt.133`, `cwic_tech_alt.134`, `cwic_tech_alt.135`, `cwic_tech_alt.139`, `cwic_tech_alt.140`, `cwic_tech_alt.142`, `cwic_tech_alt.144`.
+
 ### `JAP_1980_events.txt`
 
 Events with a sources comment: 3.
@@ -1675,3 +1682,52 @@ Source notes written as prose:
 - `jap_1980.0`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
 - `jap_1980.1`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
 - `jap_1980.2`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
+
+### `Sweden_SAAB_Events.txt`
+
+Events with a sources comment: 20.
+
+- AutoIntell, "SAAB Automotive History -- Project 92 and the Saab 92"
+  - cited by: swe_saab.1
+- Aviation Week / Investor AB corporate history, May 1995 demerger
+  - cited by: swe_saab.11
+- CarLegends / 1Cars historical profiles of the Saab 92
+  - cited by: swe_saab.1
+- CBC News / Los Angeles Times (10 January 2000 buyout of remaining 50 percent of Saab Automobile AB by General Motors for 125 million dollars)
+  - cited by: swe_saab.112
+- CBC News / Los Angeles Times / Saab Museum, 10 January 2000 announcement
+  - cited by: swe_saab.12
+- Investor AB / Scania corporate history (1 September 1969 formation of Saab-Scania AB combining Saab AB and Scania-Vabis under Marcus Wallenberg)
+  - cited by: swe_saab.107
+- Investor AB / Scania / Saab-Scania corporate history
+  - cited by: swe_saab.7
+- Los Angeles Times / Saab Museum (15 December 1989 agreement for General Motors to buy a 50 percent stake in Saab Automobile AB for 600 million dollars)
+  - cited by: swe_saab.110
+- Los Angeles Times / Saab Museum, 15 December 1989 announcement
+  - cited by: swe_saab.10
+- Rallye Monte-Carlo 1962 historical results (20-25 January 1962, 31st Rallye Monte Carlo)
+  - cited by: swe_saab.4
+- Saab AB / aerospace archives on the JAS 39 Gripen
+  - cited by: swe_saab.9
+- Saab AB / aerospace archives on the JAS 39 Gripen (9 December 1988 maiden flight at Linkoping by pilot Stig Holmstrom)
+  - cited by: swe_saab.109
+- Saab AB corporate history / aviation reference on the J 29 Tunnan
+  - cited by: swe_saab.2
+- Saab AB / Datasaab historical archive on the D2 prototype and D21 computer (1962)
+  - cited by: swe_saab.5
+- Saab AB, "Saab 35 Draken" historical profile (maiden flight 25 October 1955 at Linkoping; Erik Bratt's double-delta supersonic wing)
+  - cited by: swe_saab.103
+- Saab AB, "Saab 35 Draken" historical profile (saab.com)
+  - cited by: swe_saab.3
+- Saab Museum / Frankfurt IAA 1977 coverage (debut of the Saab 99 Turbo bringing reliable turbocharging to mainstream family cars)
+  - cited by: swe_saab.108
+- Saab Museum / Saab 99 Turbo historical documentation
+  - cited by: swe_saab.8
+- Swedish Air Force Historic Flight (SwAFHF), "Saab J 29 Tunnan"
+  - cited by: swe_saab.2
+- Swedish Air Force Historic Flight (SwAFHF), "Saab J 29 Tunnan" (6 May 1954 world speed record of 977 km/h over a 500-kilometre closed circuit)
+  - cited by: swe_saab.102
+- Vintage Aviation News / Saab AB history, "Saab 37 Viggen"
+  - cited by: swe_saab.6
+- Vintage Aviation News / Saab AB history, "Saab 37 Viggen" (8 February 1967 maiden flight; canard-delta configuration, road-base operations, airborne digital central computer)
+  - cited by: swe_saab.106
