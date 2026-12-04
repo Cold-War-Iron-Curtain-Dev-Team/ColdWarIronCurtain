@@ -10,6 +10,7 @@ add_namespace = PHI_Timed
 add_namespace = PHI_Quirino
 add_namespace = PHI_Laurel
 add_namespace = PHI_Avelino
+add_namespace = PHI_Diplo
 country_event = {
 	id = HUK_insurgency.1 #Government Defended Manila
  immediate = { }
@@ -101,8 +102,8 @@ country_event = {
 				modifier = medium_increase
 			}
 			country_event = HUK_insurgency.61
+			cwic_cg_grant_aid_shipment = yes
 		}
-		set_temp_variable = { money_change_temp = -0.03 } cwic_change_money = yes
 		ai_chance = {
 			factor = 1
 			modifier = {
@@ -120,7 +121,6 @@ country_event = {
 			}
 			country_event = HUK_insurgency.62
 		}
-		set_temp_variable = { money_change_temp = -0.01 } cwic_change_money = yes
 		ai_chance = {
 			factor = 1
 		}
@@ -1915,6 +1915,41 @@ country_event = {
 		trigger = {
 			tag = JAP
 		}
+		add_opinion_modifier = { target = PHI modifier = small_increase }
+		PHI = {
+			set_country_flag = PHI_Japan_Cooperation_Agreed
+			add_opinion_modifier = { target = JAP modifier = small_increase }
+			if = {
+				limit = { 327 = { is_owned_and_controlled_by = PHI } }
+				327 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			country_event = { id = PHI_Diplo.11 days = 1 }
+		}
+		ai_chance = {
+			factor = 80
+		}
+	}
+	option = {
+		name = PHI_Laurel.2.c
+		trigger = {
+			tag = JAP
+		}
+		PHI = {
+			set_country_flag = PHI_Japan_Cooperation_Declined
+			country_event = { id = PHI_Diplo.12 days = 1 }
+		}
+		ai_chance = {
+			factor = 20
+		}
 	}
 }
 country_event = {
@@ -1967,5 +2002,266 @@ country_event = {
 
 	option = {
 		name = PHI_Avelino.3.a
+	}
+}
+
+# ---------------------------------------------------------------------------
+# Philippine diplomacy: requests sent by the 1950s focus tree and their answers
+# ---------------------------------------------------------------------------
+# Manila asks Washington for a mutual defence treaty
+# (American Security / American Mutual Defense Pact)
+country_event = {
+	id = PHI_Diplo.1
+	title = PHI_Diplo.1.t
+	desc = PHI_Diplo.1.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = PHI_Diplo.1.a
+		give_guarantee = PHI
+		PHI = {
+			set_country_flag = PHI_US_Mutual_Defense_Treaty
+			country_event = { id = PHI_Diplo.11 days = 1 }
+		}
+		ai_chance = {
+			factor = 90
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+		}
+	}
+	option = {
+		name = PHI_Diplo.1.b
+		PHI = {
+			set_country_flag = PHI_US_Defense_Declined
+			add_opinion_modifier = { target = USA modifier = small_decrease }
+			country_event = { id = PHI_Diplo.12 days = 1 }
+		}
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
+
+# Manila reaffirms the 1947 Military Bases Agreement
+# (Ensure American Military Access / Maintain Security Reliance on America)
+country_event = {
+	id = PHI_Diplo.2
+	title = PHI_Diplo.2.t
+	desc = PHI_Diplo.2.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = PHI_Diplo.2.a
+		diplomatic_relation = {
+			country = PHI
+			relation = docking_rights
+			active = yes
+		}
+		PHI = {
+			set_country_flag = PHI_US_Bases_Confirmed
+			if = {
+				limit = { 1952 = { is_owned_and_controlled_by = PHI } }
+				1952 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { 1948 = { is_owned_and_controlled_by = PHI } }
+				1948 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			country_event = { id = PHI_Diplo.11 days = 1 }
+		}
+		ai_chance = {
+			factor = 95
+		}
+	}
+	option = {
+		name = PHI_Diplo.2.b
+		PHI = {
+			set_country_flag = PHI_US_Bases_Declined
+			country_event = { id = PHI_Diplo.12 days = 1 }
+		}
+		ai_chance = {
+			factor = 5
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
+
+# Manila proposes the Laurel-Langley revision of the Bell Trade Act
+country_event = {
+	id = PHI_Diplo.3
+	title = PHI_Diplo.3.t
+	desc = PHI_Diplo.3.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = PHI_Diplo.3.a
+		add_ideas = trade_treaty_PHI
+		PHI = {
+			add_ideas = trade_treaty_USA
+			set_country_flag = PHI_Laurel_Langley_Signed
+			country_event = { id = PHI_Diplo.11 days = 1 }
+		}
+		ai_chance = {
+			factor = 80
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+		}
+	}
+	option = {
+		name = PHI_Diplo.3.b
+		PHI = {
+			set_country_flag = PHI_Laurel_Langley_Declined
+			country_event = { id = PHI_Diplo.12 days = 1 }
+		}
+		ai_chance = {
+			factor = 20
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
+
+# Manila asks for a shorter base lease (Bohlen-Serrano talks)
+country_event = {
+	id = PHI_Diplo.4
+	title = PHI_Diplo.4.t
+	desc = PHI_Diplo.4.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = PHI_Diplo.4.a
+		PHI = {
+			set_country_flag = PHI_Bases_Lease_Shortened
+			add_stability = 0.03
+			country_event = { id = PHI_Diplo.11 days = 1 }
+		}
+		ai_chance = {
+			factor = 70
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+		}
+	}
+	option = {
+		name = PHI_Diplo.4.b
+		PHI = {
+			set_country_flag = PHI_Bases_Lease_Refused
+			add_popularity = { ideology = nationalist popularity = 0.05 }
+			add_opinion_modifier = { target = USA modifier = small_decrease }
+			country_event = { id = PHI_Diplo.12 days = 1 }
+		}
+		ai_chance = {
+			factor = 30
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
+
+# Manila presses Tokyo for war reparations
+country_event = {
+	id = PHI_Diplo.5
+	title = PHI_Diplo.5.t
+	desc = PHI_Diplo.5.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = PHI_Diplo.5.a
+		add_political_power = -25
+		set_country_flag = JAP_Pays_PHI_Reparations
+		PHI = {
+			set_country_flag = PHI_Japan_Reparations_Agreed
+			capital_scope = {
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
+			}
+			country_event = { id = PHI_Diplo.11 days = 1 }
+		}
+		ai_chance = {
+			factor = 80
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+		}
+	}
+	option = {
+		name = PHI_Diplo.5.b
+		PHI = {
+			set_country_flag = PHI_Japan_Reparations_Refused
+			add_opinion_modifier = { target = JAP modifier = medium_decrease }
+			country_event = { id = PHI_Diplo.12 days = 1 }
+		}
+		ai_chance = {
+			factor = 20
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
+
+# Answers reported back to Manila
+country_event = {
+	id = PHI_Diplo.11
+	title = PHI_Diplo.11.t
+	desc = PHI_Diplo.11.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = PHI_Diplo.11.a
+	}
+}
+
+country_event = {
+	id = PHI_Diplo.12
+	title = PHI_Diplo.12.t
+	desc = PHI_Diplo.12.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = PHI_Diplo.12.a
 	}
 }
