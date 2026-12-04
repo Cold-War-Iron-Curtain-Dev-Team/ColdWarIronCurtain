@@ -8,6 +8,7 @@ list, removed paths still reached (flags, ideas, events, tree loads),
 and that CWIC_focus_tree_transitions.txt still loads every tree it loaded at HEAD.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 MOD = REPO / "Cold War Iron Curtain"
-B = HERE / "audits" / "2026-12-04-batch2"
+B = HERE / "audits" / os.environ.get("CWIC_BATCH", "2026-12-04-batch2")
 TRANS = "common/scripted_effects/CWIC_focus_tree_transitions.txt"
 
 

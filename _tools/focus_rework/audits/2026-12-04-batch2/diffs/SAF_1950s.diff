@@ -1,0 +1,3765 @@
+diff --git a/Cold War Iron Curtain/common/ideas/saf_ideas.txt b/Cold War Iron Curtain/common/ideas/saf_ideas.txt
+index fca5bdfe04..d2daa06604 100644
+--- a/Cold War Iron Curtain/common/ideas/saf_ideas.txt	
++++ b/Cold War Iron Curtain/common/ideas/saf_ideas.txt	
+@@ -85,7 +85,7 @@ ideas = {
+ 
+ 			modifier = { 
+ 				war_support_factor = 0.10
+-				MONTHLY_POPULATION = 0.02
++				monthly_population = 0.02
+ 				production_speed_buildings_factor = 0.05
+ 				industrial_capacity_factory = -0.05
+ 				production_factory_efficiency_gain_factor = 0.05
+@@ -103,11 +103,7 @@ ideas = {
+ 			removal_cost = -1
+ 
+ 			modifier = { 
+-				local_resources_steel_factor = 0.1
+-				local_resources_aluminium_factor = 0.1
+-				local_resources_chromium_factor = 0.1
+-				local_resources_tungsten_factor = 0.1
+-				local_resources_oil_factor = 0.1
++				local_resources_factor = 0.1
+ 				consumer_goods_factor = -0.02
+ 			}
+ 
+@@ -351,5 +347,62 @@ ideas = {
+ 				}
+ 			}
+ 		}
++
++		# SAF_1950s focus spirits (all timed)
++		SAF_ore_exports = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = generic_production_bonus
++			modifier = {
++				local_resources_factor = 0.05
++				resource_trade_cost_bonus_per_factory = -0.05
++				tax_rate_corporate = 0.01
++			}
++		}
++		SAF_forced_removals = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = Apartheid_System
++			modifier = {
++				stability_factor = -0.03
++				workforce_ratio = -0.02
++				policing_spending_modifier = 0.05
++			}
++		}
++		SAF_pass_laws = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = Apartheid_System
++			modifier = {
++				workforce_ratio = -0.03
++				policing_spending_modifier = 0.1
++				drift_defence_factor = 0.05
++			}
++		}
++		SAF_job_reservation = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = HOL_banned_unions
++			modifier = {
++				wage_factor = 0.03
++				productivity_factor = -0.03
++				nationalist_drift = 0.01
++			}
++		}
++		SAF_us_defence_assistance = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = generic_production_bonus
++			modifier = {
++				license_air_purchase_cost = -0.25
++				license_armor_purchase_cost = -0.15
++				air_spending_modifier = -0.05
++			}
++		}
+ 	}
+ }
+diff --git a/Cold War Iron Curtain/common/national_focus/SAF_1950s.txt b/Cold War Iron Curtain/common/national_focus/SAF_1950s.txt
+index 805da664b0..d3f1c61d60 100644
+--- a/Cold War Iron Curtain/common/national_focus/SAF_1950s.txt	
++++ b/Cold War Iron Curtain/common/national_focus/SAF_1950s.txt	
+@@ -14,24 +14,29 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		x = 3
+ 		y = 0
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 1233 = { is_owned_and_controlled_by = ROOT } }
++				1233 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			else = {
++				random_owned_controlled_state = {
++					limit = { is_core_of = ROOT }
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 681 = { is_owned_and_controlled_by = ROOT } }
++				681 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+@@ -42,11 +47,24 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 21
+ 		y = 0
+ 		completion_reward = {
+-			add_political_power = 50
++			add_political_power = 25
++			if = {
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
++				add_opinion_modifier = {
++					target = ENG
++					modifier = small_increase
++				}
++				ENG = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_increase
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -55,14 +73,28 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		x = 21
+ 		y = 1
+ 		available = {
+-			has_country_flag = Korean_War
++			custom_trigger_tooltip = {
++				tooltip = SAF_korean_war_begun_tt
++				has_global_flag = korean_war_begun
++			}
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = KOR }
++				has_global_flag = korean_war_peace
++				has_global_flag = korean_armistice_us
++				has_global_flag = korean_armistice_china
++				has_global_flag = korean_war_south_victory
++				has_global_flag = korean_war_north_victory
++				date > 1953.12.31
++			}
+ 		}
+ 		completion_reward = {
+-			add_war_support = 0.03
++			add_war_support = 0.02
+ 		}
+ 	}
+ 	focus = {
+@@ -71,11 +103,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 34
+ 		y = 0
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 25
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.02
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -84,12 +120,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 1
+ 		x = 34
+ 		y = 8
+ 		available = {
+ 			always = no
+ 		}
++		bypass = {
++			date > 1954.1.1
++		}
+ 		completion_reward = {
+ 			custom_effect_tooltip = saf.tt.1
+ 		}
+@@ -100,12 +139,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 1
+ 		x = 34
+ 		y = 18
+ 		available = {
+ 			always = no
+ 		}
++		bypass = {
++			date > 1959.1.1
++		}
+ 		completion_reward = {
+ 			custom_effect_tooltip = saf.tt.1
+ 		}
+@@ -116,14 +158,13 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 49
+ 		y = 0
+ 		completion_reward = {
+-			army_experience = 25
+-			air_experience = 25
+-			navy_experience = 25
+-
++			army_experience = 15
++			air_experience = 15
++			navy_experience = 15
+ 		}
+ 	}
+ 	focus = {
+@@ -132,7 +173,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_South_African_Economy
+ 		}
+@@ -145,6 +186,10 @@ focus_tree = {
+ 			}
+ 			set_variable = { THIS.idea_len_@token:common_farmer_help = 1825 }
+ 			set_variable = { THIS.idea_date_@token:common_farmer_help = global.num_days }
++			if = {
++				limit = { 1229 = { is_owned_and_controlled_by = ROOT } }
++				1229 = { terraforming_or_something_idk = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -153,21 +198,27 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_South_African_Economy
+ 		}
+ 		x = 3
+ 		y = 1
+ 		completion_reward = {
+-			capital_scope = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = office_park
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 1231 = { is_owned_and_controlled_by = ROOT } }
++				1231 = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
++			step_towards_market = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -176,19 +227,40 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_South_African_Economy
+ 		}
+ 		x = 6
+ 		y = 1
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = {
++					1232 = {
++						is_owned_and_controlled_by = ROOT
++						free_building_slots = { building = agri_industrial_complex size > 0 include_locked = no }
++					}
++				}
++				1232 = {
++					add_building_construction = {
++						type = agri_industrial_complex
++						level = 1
++						instant_build = no
++					}
++				}
++			}
++			else_if = {
++				limit = { 1232 = { is_owned_and_controlled_by = ROOT } }
++				1232 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { is_core_of = ROOT }
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+@@ -199,7 +271,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Foriegn_Investments
+ 		}
+@@ -212,13 +284,20 @@ focus_tree = {
+ 		x = 3
+ 		y = 2
+ 		completion_reward = {
+-			add_ideas = trade_treaty_USA
+-			add_ideas = trade_treaty_ENG
+-			USA = {
+-				add_ideas = trade_treaty_SAF
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				custom_effect_tooltip = SAF_uranium_request_tt
++				USA = { country_event = { id = SAF_event.10 days = 1 } }
+ 			}
+-			ENG = {
+-				add_ideas = trade_treaty_SAF
++			else = {
++				custom_effect_tooltip = SAF_uranium_no_partner_tt
++				if = {
++					limit = { 1233 = { is_owned_and_controlled_by = ROOT } }
++					1233 = {
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
++				}
+ 			}
+ 		}
+ 	}
+@@ -228,17 +307,23 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_US_Anglo_Uranium_Trade_Deal
+ 		}
+ 		x = 0
+ 		y = 3
++		available = {
++			1229 = { is_owned_and_controlled_by = ROOT }
++		}
++		bypass = {
++			NOT = { 1229 = { is_owned_by = ROOT } }
++		}
+ 		completion_reward = {
+ 			1229 = {
+ 				add_resource = {
+ 					type = steel
+-					amount = 25
++					amount = 10
+ 				}
+ 			}
+ 		}
+@@ -249,17 +334,40 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_US_Anglo_Uranium_Trade_Deal
+ 		}
+ 		x = 3
+ 		y = 3
+ 		completion_reward = {
+-			275 = {
+-				add_resource = {
+-					type = oil
+-					amount = 20
++			if = {
++				limit = {
++					1234 = {
++						is_owned_and_controlled_by = ROOT
++						free_building_slots = { building = fossil_fuel_powerplant size > 0 include_locked = no }
++					}
++				}
++				1234 = {
++					add_building_construction = {
++						type = fossil_fuel_powerplant
++						level = 1
++						instant_build = no
++					}
++				}
++			}
++			else_if = {
++				limit = { 1234 = { is_owned_and_controlled_by = ROOT } }
++				1234 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { is_core_of = ROOT }
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+@@ -276,15 +384,20 @@ focus_tree = {
+ 		}
+ 		x = 6
+ 		y = 3
++		available = {
++			1231 = { is_owned_and_controlled_by = ROOT }
++		}
++		bypass = {
++			NOT = { 1231 = { is_owned_by = ROOT } }
++		}
+ 		completion_reward = {
+ 			1231 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = fossil_fuel_powerplant
+-					level = 2
+-					instant_build = yes
++				add_resource = {
++					type = oil
++					amount = 8
+ 				}
+ 			}
++			step_towards_public = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -293,7 +406,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Increase_Coal_Production
+ 		}
+@@ -307,6 +420,12 @@ focus_tree = {
+ 		y = 4
+ 		completion_reward = {
+ 			set_country_flag = Mining_Bonus_Modifier
++			add_timed_idea = {
++				idea = SAF_ore_exports
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:SAF_ore_exports = 1095 }
++			set_variable = { THIS.idea_date_@token:SAF_ore_exports = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -315,7 +434,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Our_Place_in_the_World
+ 		}
+@@ -334,7 +453,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_Nambian_Question
+ 		}
+@@ -349,6 +468,13 @@ focus_tree = {
+ 		completion_reward = {
+ 			country_event = Namibia.10
+ 		}
++		ai_will_do = {
++			factor = 1
++			modifier = {
++				factor = 0
++				is_historical_focus_on = yes
++			}
++		}
+ 	}
+ 	focus = {
+ 		id = SAF_Request_10_Year_Trusteeship
+@@ -356,13 +482,16 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Bring_the_Problem_to_the_UN
+ 		}
+ 		available = {
+ 			cwic_wip_content_enabled = yes
+-			has_country_flag = SAF_namibia_10year
++			custom_trigger_tooltip = {
++				tooltip = SAF_namibia_10year_tt
++				has_country_flag = SAF_namibia_10year
++			}
+ 		}
+ 		bypass = {
+ 			has_country_flag = SAF_namibia_10year
+@@ -375,6 +504,9 @@ focus_tree = {
+ 		completion_reward = {
+ 			news_event = Namibia.11
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = SAF_Propose_an_Independent_Namibia
+@@ -382,13 +514,16 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Bring_the_Problem_to_the_UN
+ 		}
+ 		available = {
+ 			cwic_wip_content_enabled = yes
+-			has_country_flag = SAF_namibia_independent
++			custom_trigger_tooltip = {
++				tooltip = SAF_namibia_independent_tt
++				has_country_flag = SAF_namibia_independent
++			}
+ 		}
+ 		bypass = {
+ 			has_country_flag = SAF_namibia_independent
+@@ -401,6 +536,9 @@ focus_tree = {
+ 		completion_reward = {
+ 			news_event = Namibia.12
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = SAF_Formal_Annexation_of_South_West_Africa
+@@ -408,7 +546,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_Nambian_Question
+ 		}
+@@ -429,6 +567,13 @@ focus_tree = {
+ 			}
+ 			news_event = Namibia.2
+ 		}
++		ai_will_do = {
++			factor = 1
++			modifier = {
++				factor = 5
++				is_historical_focus_on = yes
++			}
++		}
+ 	}
+ 	focus = {
+ 		id = SAF_Implement_Apartheid_in_South_West_Africa
+@@ -436,25 +581,17 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Formal_Annexation_of_South_West_Africa
+ 		}
+ 		x = 15
+ 		y = 3
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
+-			}
+-			541 = {
+-				add_extra_state_shared_building_slots = 1
+-			}
+-			925 = {
+-				add_extra_state_shared_building_slots = 1
++			increase_cpi_policy = yes
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.01
+ 			}
+ 		}
+ 	}
+@@ -464,7 +601,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Formal_Annexation_of_South_West_Africa
+ 		}
+@@ -473,9 +610,9 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = repression
+-				days = 750
++				days = 365
+ 			}
+-			set_variable = { THIS.idea_len_@token:repression = 750 }
++			set_variable = { THIS.idea_len_@token:repression = 365 }
+ 			set_variable = { THIS.idea_date_@token:repression = global.num_days }
+ 			add_popularity = {
+ 				ideology = Social_Democratic
+@@ -489,7 +626,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Crush_the_Protesting_Unions
+ 		}
+@@ -499,16 +636,22 @@ focus_tree = {
+ 		x = 17
+ 		y = 4
+ 		completion_reward = {
+-			541 = {
+-				add_resource = {
+-					type = chromium
+-					amount = 10
++			if = {
++				limit = { 541 = { is_owned_and_controlled_by = ROOT } }
++				541 = {
++					add_resource = {
++						type = chromium
++						amount = 6
++					}
+ 				}
+ 			}
+-			925 = {
+-				add_resource = {
+-					type = tungsten
+-					amount = 8
++			if = {
++				limit = { 925 = { is_owned_and_controlled_by = ROOT } }
++				925 = {
++					add_resource = {
++						type = tungsten
++						amount = 4
++					}
+ 				}
+ 			}
+ 		}
+@@ -519,7 +662,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_The_Korean_War
+ 		}
+@@ -528,15 +671,42 @@ focus_tree = {
+ 		}
+ 		x = 20
+ 		y = 2
++		available = {
++			country_exists = KOR
++			NOT = { has_war_with = KOR }
++		}
++		bypass = {
++			NOT = { country_exists = KOR }
++		}
+ 		completion_reward = {
+-			KOR = {
+-				add_equipment_to_stockpile = {
+-					type = infantry_equipment_1
+-					amount = 10000
+-					producer = SAF
++			set_country_flag = SAF_korea_contribution
++			air_experience = 15
++			if = {
++				limit = {
++					KOR = { has_war = yes }
++					has_equipment = { infantry_equipment > 1999 }
++				}
++				send_equipment = {
++					equipment = infantry_equipment
++					amount = 2000
++					target = KOR
++				}
++			}
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				USA = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_increase
++					}
+ 				}
+-				army_experience = 15
+-				add_manpower = 5000
++			}
++		}
++		ai_will_do = {
++			factor = 3
++			modifier = {
++				factor = 5
++				is_historical_focus_on = yes
+ 			}
+ 		}
+ 	}
+@@ -546,7 +716,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = SAF_The_Korean_War
+ 		}
+@@ -557,6 +727,22 @@ focus_tree = {
+ 		y = 2
+ 		completion_reward = {
+ 			add_stability = 0.02
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				USA = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_decrease
++					}
++				}
++			}
++		}
++		ai_will_do = {
++			factor = 1
++			modifier = {
++				factor = 0
++				is_historical_focus_on = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -565,15 +751,28 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Our_Place_in_the_World
+ 		}
+ 		x = 27
+ 		y = 1
+ 		completion_reward = {
+-			add_political_power = 75
++			set_country_flag = SAF_defied_un
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.02
++			}
+ 			add_threat = 1
++			if = {
++				limit = { country_exists = RAJ NOT = { has_war_with = RAJ } }
++				RAJ = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_decrease
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -582,25 +781,31 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Defy_the_United_Nations
+ 		}
+ 		x = 25
+ 		y = 2
+ 		completion_reward = {
+-			SAF = {
++			set_country_flag = SAF_closed_soviet_consulates
++			if = {
++				limit = { country_exists = SOV }
+ 				add_opinion_modifier = {
+ 					target = SOV
+ 					modifier = large_decrease
+ 				}
+-			}
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = SAF
+-					modifier = large_decrease
++				SOV = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = large_decrease
++					}
+ 				}
+ 			}
++			add_popularity = {
++				ideology = communism
++				popularity = -0.01
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -609,25 +814,22 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Defy_the_United_Nations
+ 		}
+ 		x = 29
+ 		y = 2
++		available = {
++			country_exists = USA
++			NOT = { has_war_with = USA }
++		}
++		bypass = {
++			NOT = { country_exists = USA }
++		}
+ 		completion_reward = {
+-			SAF = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = large_increase
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = SAF
+-					modifier = large_increase
+-				}
+-			}
++			custom_effect_tooltip = SAF_mdaa_request_tt
++			USA = { country_event = { id = SAF_event.11 days = 1 } }
+ 		}
+ 	}
+ 	focus = {
+@@ -636,7 +838,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Increase_Relations_with_America
+ 		}
+@@ -646,7 +848,28 @@ focus_tree = {
+ 		x = 27
+ 		y = 3
+ 		completion_reward = {
+-			add_political_power = 100
++			increase_military_policy = yes
++			if = {
++				limit = {
++					1233 = {
++						is_owned_and_controlled_by = ROOT
++						free_building_slots = { building = arms_factory size > 0 include_locked = no }
++					}
++				}
++				1233 = {
++					add_building_construction = {
++						type = arms_factory
++						level = 1
++						instant_build = no
++					}
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -655,7 +878,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		mutually_exclusive = {
+ 			focus = SAF_National_Party_Victory
+ 		}
+@@ -665,10 +888,23 @@ focus_tree = {
+ 		x = 28
+ 		y = 9
+ 		available = {
+-			has_country_flag = up_victory
++			custom_trigger_tooltip = {
++				tooltip = SAF_up_won_1953_tt
++				OR = {
++					has_country_flag = up_victory
++					AND = {
++						NOT = { has_country_flag = np_victory }
++						date > 1954.1.1
++						has_government = Liberal_Conservatism
++					}
++				}
++			}
+ 		}
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 25
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -677,23 +913,25 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_United_Party_Victory
+ 		}
+ 		x = 28
+ 		y = 10
+ 		completion_reward = {
+-			SAF = {
++			set_country_flag = SAF_commonwealth_loyalty
++			if = {
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
+ 				add_opinion_modifier = {
+ 					target = ENG
+-					modifier = large_increase
++					modifier = medium_increase
+ 				}
+-			}
+-			ENG = {
+-				add_opinion_modifier = {
+-					target = SAF
+-					modifier = large_increase
++				ENG = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_increase
++					}
+ 				}
+ 			}
+ 		}
+@@ -704,14 +942,24 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Preserve_Ties_with_Britain
+ 		}
+ 		x = 26
+ 		y = 11
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_decrease_TT
++			if = {
++				limit = {
++					OR = {
++						NOT = { has_variable = current_minorities_policy }
++						check_variable = { current_minorities_policy < 2 }
++					}
++				}
++				set_temp_variable = { policy_target_temp = 2 }
++				swap_minorities_ideas = yes
++			}
++			custom_effect_tooltip = SAF_apartheid_rollback_tt
+ 			add_to_variable = {
+ 				apartheidValue = -0.025
+ 			}
+@@ -719,12 +967,12 @@ focus_tree = {
+ 				apartheidValueNeg = 0.025
+ 			}
+ 			add_popularity = {
+-				ideology = Social_Democratic
+-				popularity = 0.02
++				ideology = Liberal_Conservatism
++				popularity = 0.03
+ 			}
+ 			add_popularity = {
+-				ideology = Liberal_Conservatism
+-				popularity = 0.04
++				ideology = nationalist
++				popularity = -0.02
+ 			}
+ 		}
+ 	}
+@@ -734,25 +982,20 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Repeal_the_Seperation_of_Voters_Act
+ 		}
+ 		x = 27
+ 		y = 12
+ 		completion_reward = {
+-			add_political_power = 75
+-			add_popularity = {
+-				ideology = Social_Democratic
+-				popularity = 0.02
+-			}
+ 			add_popularity = {
+ 				ideology = Liberal_Conservatism
+-				popularity = 0.04
++				popularity = 0.03
+ 			}
+ 			add_popularity = {
+-				ideology = conservative
+-				popularity = 0.02
++				ideology = nationalist
++				popularity = -0.03
+ 			}
+ 		}
+ 	}
+@@ -762,14 +1005,21 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_End_Gerrymandering
+ 		}
+ 		x = 25
+ 		y = 13
+ 		completion_reward = {
+-			add_research_slot = 1
++			increase_education_rate = yes
++			if = {
++				limit = { 681 = { is_owned_and_controlled_by = ROOT } }
++				681 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -778,22 +1028,18 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Preserve_Ties_with_Britain
+ 		}
+ 		x = 30
+ 		y = 11
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_women_temp_0
+-				remove_ideas = policy_women_temp_2
+-				remove_ideas = policy_women_temp_1
+-				remove_ideas = policy_women_temp_3
+-				remove_ideas = policy_women_temp_4
+-				remove_ideas = policy_women_temp_4a
++			decrease_cpi_policy = yes
++			add_popularity = {
++				ideology = nationalist
++				popularity = -0.02
+ 			}
+-			add_ideas = policy_women_temp_3
+ 		}
+ 	}
+ 	focus = {
+@@ -802,20 +1048,31 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Repeal_the_Immorality_Amendment
+ 		}
+ 		x = 29
+ 		y = 12
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_decrease_TT
++			if = {
++				limit = {
++					OR = {
++						NOT = { has_variable = current_minorities_policy }
++						check_variable = { current_minorities_policy < 3 }
++					}
++				}
++				set_temp_variable = { policy_target_temp = 3 }
++				swap_minorities_ideas = yes
++			}
++			custom_effect_tooltip = SAF_apartheid_rollback_tt
+ 			add_to_variable = {
+ 				apartheidValue = -0.025
+ 			}
+ 			add_to_variable = {
+ 				apartheidValueNeg = 0.025
+ 			}
++			add_stability = -0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -824,7 +1081,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_End_Gerrymandering
+ 		}
+@@ -834,12 +1091,23 @@ focus_tree = {
+ 		x = 28
+ 		y = 13
+ 		completion_reward = {
+-			add_stability = 0.01
+-			add_political_power = 25
+ 			add_popularity = {
+ 				ideology = Liberal_Conservatism
+ 				popularity = 0.02
+ 			}
++			add_popularity = {
++				ideology = nationalist
++				popularity = -0.02
++			}
++			if = {
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
++				ENG = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_increase
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -848,7 +1116,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		mutually_exclusive = {
+ 			focus = SAF_National_Party_Victory_1958
+ 		}
+@@ -858,10 +1126,23 @@ focus_tree = {
+ 		x = 29
+ 		y = 19
+ 		available = {
+-			has_country_flag = up_victory_58
++			custom_trigger_tooltip = {
++				tooltip = SAF_up_won_1958_tt
++				OR = {
++					has_country_flag = up_victory_58
++					AND = {
++						NOT = { has_country_flag = np_victory_58 }
++						date > 1959.1.1
++						has_government = Liberal_Conservatism
++					}
++				}
++			}
+ 		}
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 25
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -870,35 +1151,26 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Allow_Interracial_Marriage
+ 		}
+ 		x = 31
+ 		y = 13
+ 		completion_reward = {
+-			1230 = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
+-				}
+-			}
+-			1229 = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
++			every_owned_state = {
++				limit = {
++					OR = {
++						state = 1230
++						state = 1229
++						state = 681
++					}
++					is_controlled_by = ROOT
+ 				}
+-			}
+-			681 = {
+-				add_extra_state_shared_building_slots = 1
+ 				add_building_construction = {
+ 					type = infrastructure
+ 					level = 1
+-					instant_build = yes
++					instant_build = no
+ 				}
+ 			}
+ 		}
+@@ -909,7 +1181,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Increase_Coastal_Infrastructure
+ 		}
+@@ -921,14 +1193,13 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = european_immigrants
+-				days = 2250
++				days = 1095
+ 			}
+-			set_variable = { THIS.idea_len_@token:european_immigrants = 2250 }
++			set_variable = { THIS.idea_len_@token:european_immigrants = 1095 }
+ 			set_variable = { THIS.idea_date_@token:european_immigrants = global.num_days }
+-			add_stability = -0.1
+ 			add_popularity = {
+ 				ideology = Liberal_Conservatism
+-				popularity = 0.1
++				popularity = 0.03
+ 			}
+ 			add_to_variable = { saf_white_growth = 0.02 }
+ 			add_to_variable = { saf_colored_growth = 0.01 }
+@@ -941,21 +1212,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Dr_Malans_Grand_Scheme
+ 		}
+ 		x = 34
+ 		y = 1
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_minorities_temp_0
+-				remove_ideas = policy_minorities_temp_1
+-				remove_ideas = policy_minorities_temp_2
+-				remove_ideas = policy_minorities_temp_3
+-				remove_ideas = policy_minorities_temp_3a
+-			}
+-			add_ideas = policy_minorities_temp_0
++			set_temp_variable = { policy_target_temp = 1 }
++			swap_minorities_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -964,19 +1229,20 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Population_Registration_Act
+ 		}
+ 		x = 34
+ 		y = 2
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.02
+ 			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
++			add_popularity = {
++				ideology = Liberal_Conservatism
++				popularity = -0.01
+ 			}
+ 		}
+ 	}
+@@ -986,7 +1252,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Prohibit_Mixed_Marriages
+ 		}
+@@ -994,6 +1260,16 @@ focus_tree = {
+ 		y = 3
+ 		completion_reward = {
+ 			add_ideas = communism_banned
++			add_popularity = {
++				ideology = communism
++				popularity = -0.01
++			}
++			add_timed_idea = {
++				idea = political_crackdown
++				days = 365
++			}
++			set_variable = { THIS.idea_len_@token:political_crackdown = 365 }
++			set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -1002,22 +1278,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Prohibit_Mixed_Marriages
+ 		}
+ 		x = 34
+ 		y = 3
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_women_temp_0
+-				remove_ideas = policy_women_temp_2
+-				remove_ideas = policy_women_temp_1
+-				remove_ideas = policy_women_temp_3
+-				remove_ideas = policy_women_temp_4
+-				remove_ideas = policy_women_temp_4a
+-			}
+-			add_ideas = policy_women_temp_2
++			increase_cpi_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1026,7 +1294,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Immorality_Amendment_Act
+ 		}
+@@ -1036,17 +1304,16 @@ focus_tree = {
+ 		x = 32
+ 		y = 4
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
+-			}
++			set_country_flag = SAF_coloured_vote_removed
+ 			add_popularity = {
+ 				ideology = nationalist
+ 				popularity = 0.02
+ 			}
++			add_popularity = {
++				ideology = Liberal_Conservatism
++				popularity = -0.02
++			}
++			add_stability = -0.02
+ 		}
+ 	}
+ 	focus = {
+@@ -1055,7 +1322,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Prohibit_Mixed_Marriages
+ 		}
+@@ -1066,13 +1333,7 @@ focus_tree = {
+ 				ideology = nationalist
+ 				popularity = 0.02
+ 			}
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
+-			}
++			SAF_refresh_forced_removals = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1081,7 +1342,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Group_Areas_Act
+ 		}
+@@ -1091,14 +1352,8 @@ focus_tree = {
+ 		x = 36
+ 		y = 4
+ 		completion_reward = {
+-			add_political_power = 75
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
+-			}
++			increase_cpi_policy = yes
++			SAF_refresh_forced_removals = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1107,7 +1362,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Prohibit_Illegal_Squatting
+ 		}
+@@ -1117,14 +1372,19 @@ focus_tree = {
+ 		x = 34
+ 		y = 5
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_union_temp_0
+-				remove_ideas = policy_union_temp_1
+-				remove_ideas = policy_union_temp_2
+-				remove_ideas = policy_union_temp_3
+-				remove_ideas = policy_union_temp_4
++			if = {
++				limit = {
++					OR = {
++						NOT = { has_variable = current_workers_policy }
++						check_variable = { current_workers_policy > 2 }
++					}
++				}
++				set_temp_variable = { policy_target_temp = 2 }
++				swap_workers_ideas = yes
++			}
++			else = {
++				custom_effect_tooltip = SAF_workers_already_low_tt
+ 			}
+-			add_ideas = policy_union_temp_0
+ 		}
+ 	}
+ 	focus = {
+@@ -1133,7 +1393,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		mutually_exclusive = {
+ 			focus = SAF_United_Party_Victory
+ 		}
+@@ -1143,10 +1403,23 @@ focus_tree = {
+ 		x = 39
+ 		y = 9
+ 		available = {
+-			has_country_flag = np_victory
++			custom_trigger_tooltip = {
++				tooltip = SAF_np_won_1953_tt
++				OR = {
++					has_country_flag = np_victory
++					AND = {
++						NOT = { has_country_flag = up_victory }
++						date > 1954.1.1
++						has_government = nationalist
++					}
++				}
++			}
+ 		}
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 25
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -1155,19 +1428,17 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_National_Party_Victory
+ 		}
+ 		x = 39
+ 		y = 10
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
++			increase_service_policy = yes
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.01
+ 			}
+ 		}
+ 	}
+@@ -1177,7 +1448,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Reservation_of_Supreme_Amenities_Act
+ 		}
+@@ -1186,9 +1457,10 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_popularity = {
+ 				ideology = nationalist
+-				popularity = 0.03
++				popularity = 0.02
+ 			}
+ 			add_ideas = Bantu_Education_Act
++			decrease_education_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1197,34 +1469,24 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Reservation_of_Supreme_Amenities_Act
+ 		}
+ 		x = 41
+ 		y = 11
+ 		completion_reward = {
+-			1232 = {
+-				add_extra_state_shared_building_slots = 2
+-			}
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
+-			}
++			increase_cpi_policy = yes
++			SAF_refresh_forced_removals = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = SAF_Malans_Resignation
+-		completion_reward = {
+-		}
+ 		icon = GFX_Combat_alchoholism
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 1
+ 		prerequisite = {
+ 			focus = SAF_Native_Resettlement_Act
+ 		}
+@@ -1236,6 +1498,12 @@ focus_tree = {
+ 		available = {
+ 			always = no
+ 		}
++		bypass = {
++			date > 1954.8.1
++		}
++		completion_reward = {
++			custom_effect_tooltip = saf.tt.1
++		}
+ 	}
+ 	focus = {
+ 		id = SAF_Stridjom_Takes_Over
+@@ -1243,7 +1511,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Malans_Resignation
+ 		}
+@@ -1253,10 +1521,24 @@ focus_tree = {
+ 		x = 36
+ 		y = 13
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = SAF_succession_fallback_tt
++				date > 1954.8.1
++			}
+ 		}
+ 		completion_reward = {
+ 			custom_effect_tooltip = saf.tt.1
++			if = {
++				limit = { NOT = { has_country_flag = SAF_succession_done } }
++				set_country_flag = SAF_succession_done
++				set_country_flag = saf_strijdom
++				clr_country_flag = malan
++				retire_character = SAF_D_F_Malan
++				promote_character = SAF_J_G_Strijdom
++			}
++		}
++		ai_will_do = {
++			factor = 3
+ 		}
+ 	}
+ 	focus = {
+@@ -1265,7 +1547,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Malans_Resignation
+ 		}
+@@ -1275,10 +1557,23 @@ focus_tree = {
+ 		x = 42
+ 		y = 13
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = SAF_succession_fallback_tt
++				date > 1954.8.1
++			}
+ 		}
+ 		completion_reward = {
+ 			custom_effect_tooltip = saf.tt.1
++			if = {
++				limit = { NOT = { has_country_flag = SAF_succession_done } }
++				set_country_flag = SAF_succession_done
++				clr_country_flag = malan
++				retire_character = SAF_D_F_Malan
++				promote_character = SAF_Nicolaas_Havenga
++			}
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -1287,7 +1582,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Havenga_Takes_Over
+ 			focus = SAF_Stridjom_Takes_Over
+@@ -1295,7 +1590,11 @@ focus_tree = {
+ 		x = 39
+ 		y = 14
+ 		completion_reward = {
+-			add_ideas = police_state
++			increase_cpi_policy = yes
++			add_popularity = {
++				ideology = Social_Democratic
++				popularity = -0.01
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1304,20 +1603,16 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Riotious_Assemblies_Act
+ 		}
+ 		x = 38
+ 		y = 15
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
+-			}
++			set_temp_variable = { corruption_change_temp = 0.01 }
++			cwic_change_corruption = yes
++			SAF_refresh_forced_removals = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1326,16 +1621,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Riotious_Assemblies_Act
+ 		}
+ 		x = 40
+ 		y = 15
+ 		completion_reward = {
+-			hidden_effect = {
++			add_timed_idea = {
++				idea = political_crackdown
++				days = 365
+ 			}
+-			set_temp_variable = { policy_level_target_temp = 4 } cwic_set_policing_level = yes
++			set_variable = { THIS.idea_len_@token:political_crackdown = 365 }
++			set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -1344,7 +1642,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_Public_Act
+ 		}
+@@ -1354,7 +1652,12 @@ focus_tree = {
+ 		x = 39
+ 		y = 16
+ 		completion_reward = {
+-			add_ideas = banned_strikes
++			add_timed_idea = {
++				idea = SAF_job_reservation
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:SAF_job_reservation = 1095 }
++			set_variable = { THIS.idea_date_@token:SAF_job_reservation = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -1363,7 +1666,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		mutually_exclusive = {
+ 			focus = SAF_United_Party_Victory_1958
+ 		}
+@@ -1373,10 +1676,23 @@ focus_tree = {
+ 		x = 39
+ 		y = 19
+ 		available = {
+-			has_country_flag = np_victory_58
++			custom_trigger_tooltip = {
++				tooltip = SAF_np_won_1958_tt
++				OR = {
++					has_country_flag = np_victory_58
++					AND = {
++						NOT = { has_country_flag = up_victory_58 }
++						date > 1959.1.1
++						has_government = nationalist
++					}
++				}
++			}
+ 		}
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 25
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -1385,36 +1701,39 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_The_Union_Defense_Force
+ 		}
+ 		x = 42
+ 		y = 1
+ 		completion_reward = {
+-			air_experience = 50
++			increase_air_policy = yes
++			air_experience = 25
+ 		}
+ 	}
+ 	focus = {
+ 		id = SAF_Surplus_American_Fighters
+-		available = {
+-			country_exists = USA
+-		}
+ 		icon = GFX_Aerial_Fleet
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_The_South_African_Air_Force
+ 		}
+ 		x = 40
+ 		y = 2
+ 		completion_reward = {
+-			add_equipment_to_stockpile = {
+-				type = fighter_equipment_3
+-				amount = 150
+-				producer = USA
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				set_country_flag = SAF_req_usa_mustang
++				custom_effect_tooltip = SAF_usa_arms_request_tt
++				USA = { country_event = { id = SAF_event.13 days = 1 } }
++			}
++			else = {
++				custom_effect_tooltip = SAF_no_supplier_tt
++				air_experience = 10
+ 			}
+ 		}
+ 	}
+@@ -1424,30 +1743,32 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_The_South_African_Air_Force
+ 		}
+ 		x = 44
+ 		y = 2
+ 		completion_reward = {
+-			add_equipment_to_stockpile = {
+-				type = jet_interceptor_equipment_1
+-				amount = 50
+-				producer = ENG
++			if = {
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
++				set_country_flag = SAF_req_eng_vampire
++				custom_effect_tooltip = SAF_eng_arms_request_tt
++				ENG = { country_event = { id = SAF_event.12 days = 1 } }
++			}
++			else = {
++				custom_effect_tooltip = SAF_no_supplier_tt
++				air_experience = 10
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = SAF_Import_F_86_Sabres
+-		available = {
+-			country_exists = USA
+-		}
+ 		icon = GFX_usa_50_super_sabre
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Purchase_British_Vampires
+ 		}
+@@ -1457,33 +1778,40 @@ focus_tree = {
+ 		x = 42
+ 		y = 3
+ 		completion_reward = {
+-			add_equipment_to_stockpile = {
+-				type = jet_multirole_equipment_2
+-				amount = 30
+-				producer = USA
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				set_country_flag = SAF_req_usa_sabre
++				custom_effect_tooltip = SAF_usa_arms_request_tt
++				USA = { country_event = { id = SAF_event.13 days = 1 } }
++			}
++			else = {
++				custom_effect_tooltip = SAF_no_supplier_tt
++				air_experience = 10
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = SAF_The_Sikorksy_Whirlwind
+-		available = {
+-			country_exists = USA
+-		}
+ 		icon = GFX_usa_50_naval_helicopters
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Import_F_86_Sabres
+ 		}
+ 		x = 42
+ 		y = 4
+ 		completion_reward = {
+-			add_equipment_to_stockpile = {
+-				type = utility_helicopter_equipment_1
+-				amount = 100
+-				producer = USA
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				set_country_flag = SAF_req_usa_whirlwind
++				custom_effect_tooltip = SAF_usa_arms_request_tt
++				USA = { country_event = { id = SAF_event.13 days = 1 } }
++			}
++			else = {
++				custom_effect_tooltip = SAF_no_supplier_tt
++				air_experience = 10
+ 			}
+ 		}
+ 	}
+@@ -1493,21 +1821,27 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Havenga_Takes_Over
+ 		}
+ 		x = 44
+ 		y = 14
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_minorities_temp_0
+-				remove_ideas = policy_minorities_temp_1
+-				remove_ideas = policy_minorities_temp_2
+-				remove_ideas = policy_minorities_temp_3
+-				remove_ideas = policy_minorities_temp_3a
++			if = {
++				limit = {
++					OR = {
++						NOT = { has_variable = current_minorities_policy }
++						check_variable = { current_minorities_policy < 2 }
++					}
++				}
++				set_temp_variable = { policy_target_temp = 2 }
++				swap_minorities_ideas = yes
++			}
++			add_popularity = {
++				ideology = nationalist
++				popularity = -0.02
+ 			}
+-			add_ideas = policy_minorities_temp_1
+ 		}
+ 	}
+ 	focus = {
+@@ -1516,17 +1850,25 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Help_the_Coloroud_Folks
+ 		}
+ 		x = 43
+ 		y = 15
+ 		completion_reward = {
+-			1232 = {
+-				add_resource = {
+-					type = tungsten
+-					amount = 10
++			if = {
++				limit = { 1231 = { is_owned_and_controlled_by = ROOT } }
++				1231 = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { is_core_of = ROOT }
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+@@ -1537,7 +1879,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Help_the_Coloroud_Folks
+ 		}
+@@ -1546,10 +1888,11 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = industrial_subsidies
+-				days = 1200
++				days = 1095
+ 			}
+-			set_variable = { THIS.idea_len_@token:industrial_subsidies = 1200 }
++			set_variable = { THIS.idea_len_@token:industrial_subsidies = 1095 }
+ 			set_variable = { THIS.idea_date_@token:industrial_subsidies = global.num_days }
++			increase_lower_middle_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1570,10 +1913,20 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = economic_growth
+-				days = 1625
++				days = 1095
+ 			}
+-			set_variable = { THIS.idea_len_@token:economic_growth = 1625 }
++			set_variable = { THIS.idea_len_@token:economic_growth = 1095 }
+ 			set_variable = { THIS.idea_date_@token:economic_growth = global.num_days }
++			set_temp_variable = { policy_level_target_temp = 2 }
++			if = {
++				limit = {
++					OR = {
++						NOT = { has_variable = development_level_value }
++						check_variable = { development_level_value < 2 }
++					}
++				}
++				cwic_set_development_policy = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1582,14 +1935,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_The_Union_Defense_Force
+ 		}
+ 		x = 49
+ 		y = 1
+ 		completion_reward = {
+-			army_experience = 50
++			increase_military_policy = yes
++			army_experience = 25
+ 		}
+ 	}
+ 	focus = {
+@@ -1598,7 +1952,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_South_African_Army
+ 		}
+@@ -1607,7 +1961,19 @@ focus_tree = {
+ 		completion_reward = {
+ 			remove_ideas = Anglo_Dominated_Military
+ 			army_experience = 10
+-			add_manpower = 15000
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.01
++			}
++			if = {
++				limit = { country_exists = ENG }
++				ENG = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_decrease
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1616,7 +1982,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_South_African_Army
+ 		}
+@@ -1632,7 +1998,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Enforce_Conscription
+ 		}
+@@ -1642,20 +2008,15 @@ focus_tree = {
+ 		x = 49
+ 		y = 3
+ 		completion_reward = {
+-			add_equipment_to_stockpile = {
+-				type = infantry_equipment_1
+-				amount = 25000
+-				producer = ENG
+-			}
+-			add_equipment_to_stockpile = {
+-				type = motorized_equipment_2
+-				amount = 500
+-				producer = ENG
++			if = {
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
++				set_country_flag = SAF_req_eng_army
++				custom_effect_tooltip = SAF_eng_arms_request_tt
++				ENG = { country_event = { id = SAF_event.12 days = 1 } }
+ 			}
+-			add_equipment_to_stockpile = {
+-				type = artillery_equipment_1
+-				amount = 500
+-				producer = ENG
++			else = {
++				custom_effect_tooltip = SAF_no_supplier_tt
++				army_experience = 10
+ 			}
+ 		}
+ 	}
+@@ -1665,7 +2026,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Acquire_British_Equipment
+ 		}
+@@ -1673,25 +2034,14 @@ focus_tree = {
+ 		y = 4
+ 		completion_reward = {
+ 			if = {
+-				limit = {
+-					has_dlc = "No Step Back"
+-				}
+-				ENG = {
+-					cwic_supply_mbt_equipment_2 = yes
+-				}
+-				add_equipment_to_stockpile = {
+-					type = medium_tank_chassis_2
+-					amount = 250
+-					producer = ENG
+-					variant_name = "A41A Centurion Mk.2"
+-				}
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
++				set_country_flag = SAF_req_eng_centurion
++				custom_effect_tooltip = SAF_eng_arms_request_tt
++				ENG = { country_event = { id = SAF_event.12 days = 1 } }
+ 			}
+ 			else = {
+-				add_equipment_to_stockpile = {
+-					type = mbt_equipment_2
+-					amount = 250
+-					producer = ENG
+-				}
++				custom_effect_tooltip = SAF_no_supplier_tt
++				army_experience = 10
+ 			}
+ 		}
+ 	}
+@@ -1701,14 +2051,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_The_Union_Defense_Force
+ 		}
+ 		x = 56
+ 		y = 1
+ 		completion_reward = {
+-			navy_experience = 50
++			increase_navy_policy = yes
++			navy_experience = 25
+ 		}
+ 	}
+ 	focus = {
+@@ -1717,7 +2068,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Establish_the_South_African_Navy
+ 		}
+@@ -1750,7 +2101,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Establish_the_South_African_Navy
+ 		}
+@@ -1783,7 +2134,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Acquire_the_SAS_Jan_van_Riebeeck
+ 		}
+@@ -1819,15 +2170,25 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_The_Simon_van_der_Stel
+ 		}
+ 		x = 56
+ 		y = 4
+ 		completion_reward = {
+-			news_event = SAF_event.1
+-			transfer_state = 1319
++			if = {
++				limit = {
++					country_exists = ENG
++					NOT = { has_war_with = ENG }
++				}
++				custom_effect_tooltip = SAF_simonstown_request_tt
++				ENG = { country_event = { id = SAF_event.15 days = 1 } }
++			}
++			else = {
++				custom_effect_tooltip = SAF_no_supplier_tt
++				navy_experience = 15
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1849,14 +2210,14 @@ focus_tree = {
+ 		x = 49
+ 		y = 5
+ 		completion_reward = {
+-			army_experience = 25
+-			navy_experience = 25
+-			air_experience = 25
++			army_experience = 15
++			navy_experience = 15
++			air_experience = 15
+ 			add_timed_idea = {
+ 				idea = military_expansion
+-				days = 1250
++				days = 730
+ 			}
+-			set_variable = { THIS.idea_len_@token:military_expansion = 1250 }
++			set_variable = { THIS.idea_len_@token:military_expansion = 730 }
+ 			set_variable = { THIS.idea_date_@token:military_expansion = global.num_days }
+ 		}
+ 	}
+@@ -1866,20 +2227,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Native_Labour_Act
+ 		}
+ 		x = 34
+ 		y = 6
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
+-			}
++			SAF_refresh_pass_laws = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1888,23 +2243,18 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Stridjom_Takes_Over
+ 		}
+ 		x = 34
+ 		y = 14
+ 		completion_reward = {
+-			719 = {
+-				add_extra_state_shared_building_slots = 2
+-			}
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.01
+ 			}
++			SAF_refresh_forced_removals = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1913,19 +2263,23 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Group_Areas_Development_Act
+ 		}
+ 		x = 35
+ 		y = 15
+ 		completion_reward = {
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
++			set_country_flag = SAF_senate_act_1955
++			set_country_flag = SAF_coloured_vote_removed
++			add_stability = -0.02
++			add_popularity = {
++				ideology = Liberal_Conservatism
++				popularity = -0.02
+ 			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.02
+ 			}
+ 		}
+ 	}
+@@ -1935,26 +2289,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Group_Areas_Development_Act
+ 		}
+ 		x = 33
+ 		y = 15
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = political_crackdown
+-				days = 750
+-			}
+-			set_variable = { THIS.idea_len_@token:political_crackdown = 750 }
+-			set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
+-			}
++			increase_cpi_policy = yes
++			SAF_refresh_pass_laws = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1963,7 +2306,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Stregthen_Apartheid
+ 		}
+@@ -1982,14 +2325,18 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_National_Party_Victory_1958
+ 		}
+ 		x = 36
+ 		y = 20
+ 		completion_reward = {
+-			add_research_slot = 1
++			increase_education_rate = yes
++			add_popularity = {
++				ideology = Liberal_Conservatism
++				popularity = -0.01
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1998,20 +2345,18 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_National_Party_Victory_1958
+ 		}
+ 		x = 39
+ 		y = 20
+ 		completion_reward = {
+-			add_political_power = 50
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
+-			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
++			set_country_flag = SAF_bantustan_policy
++			increase_service_policy = yes
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.02
+ 			}
+ 		}
+ 	}
+@@ -2021,22 +2366,26 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_National_Party_Victory_1958
+ 		}
+ 		x = 42
+ 		y = 20
+ 		completion_reward = {
+-			719 = {
+-				add_extra_state_shared_building_slots = 2
+-			}
+-			custom_effect_tooltip = apartheid_increase_TT
+-			add_to_variable = {
+-				apartheidValue = 0.025
++			if = {
++				limit = { 1230 = { is_owned_and_controlled_by = ROOT } }
++				1230 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+-			add_to_variable = {
+-				apartheidValueNeg = -0.025
++			if = {
++				limit = { 719 = { is_owned_and_controlled_by = ROOT } }
++				719 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+ 		}
+ 	}
+@@ -2053,29 +2402,17 @@ focus_tree = {
+ 		x = 32
+ 		y = 20
+ 		completion_reward = {
+-			1230 = {
+-				add_extra_state_shared_building_slots = 3
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
+-				}
+-			}
+-			1229 = {
+-				add_extra_state_shared_building_slots = 3
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
+-				}
+-			}
+-			681 = {
+-				add_extra_state_shared_building_slots = 3
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			every_owned_state = {
++				limit = {
++					OR = {
++						state = 1230
++						state = 1229
++						state = 681
++					}
++					is_controlled_by = ROOT
+ 				}
++				set_temp_variable = { development_progress_change = 10 }
++				cwic_add_development_progress = yes
+ 			}
+ 		}
+ 	}
+@@ -2085,16 +2422,22 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_United_Party_Victory_1958
+ 		}
+ 		x = 29
+ 		y = 20
+ 		completion_reward = {
+-			every_owned_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_manpower = 75000
++			custom_effect_tooltip = SAF_white_immigration_tt
++			add_to_variable = { quarterly_white_immigration_k = 3 }
++			add_to_variable = { quarterly_white_immigration = 3000 }
++			if = {
++				limit = { 1233 = { is_owned_and_controlled_by = ROOT } }
++				1233 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+ 		}
+ 	}
+@@ -2104,7 +2447,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_United_Party_Victory_1958
+ 		}
+@@ -2114,7 +2457,7 @@ focus_tree = {
+ 			add_stability = 0.02
+ 			add_popularity = {
+ 				ideology = Liberal_Conservatism
+-				popularity = 0.05
++				popularity = 0.03
+ 			}
+ 		}
+ 	}
+@@ -2124,7 +2467,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Condemn_Republicanism
+ 		}
+@@ -2134,21 +2477,18 @@ focus_tree = {
+ 		x = 26
+ 		y = 14
+ 		completion_reward = {
+-			add_ideas = trade_treaty_CAN
+-			add_ideas = trade_treaty_NZL
+-			add_ideas = trade_treaty_AST
+-			add_ideas = trade_treaty_ZIM
+-			CAN = {
+-				add_ideas = trade_treaty_SAF
+-			}
+-			NZL = {
+-				add_ideas = trade_treaty_SAF
+-			}
+-			AST = {
+-				add_ideas = trade_treaty_SAF
+-			}
+-			ZIM = {
+-				add_ideas = trade_treaty_SAF
++			custom_effect_tooltip = SAF_commonwealth_trade_tt
++			every_country = {
++				limit = {
++					OR = {
++						tag = CAN
++						tag = NZL
++						tag = AST
++						tag = ZIM
++					}
++					NOT = { has_war_with = ROOT }
++				}
++				country_event = { id = SAF_event.14 days = 1 }
+ 			}
+ 		}
+ 	}
+@@ -2158,7 +2498,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = SAF_Promote_European_Immigration
+ 		}
+@@ -2168,10 +2508,10 @@ focus_tree = {
+ 		x = 28
+ 		y = 15
+ 		completion_reward = {
+-			every_owned_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_manpower = 75000
+-			}
++			custom_effect_tooltip = SAF_white_immigration_tt
++			add_to_variable = { quarterly_white_immigration_k = 5 }
++			add_to_variable = { quarterly_white_immigration = 5000 }
++			increase_service_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -2180,17 +2520,21 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = SAF_Subsidize_British_and_Portuguese_Immigrants
+ 		}
+ 		x = 28
+ 		y = 16
+ 		completion_reward = {
+-			add_stability = 0.03
++			add_stability = 0.02
+ 			add_popularity = {
+ 				ideology = nationalist
+-				popularity = -0.05
++				popularity = -0.03
++			}
++			add_popularity = {
++				ideology = Liberal_Conservatism
++				popularity = 0.02
+ 			}
+ 		}
+ 	}
+diff --git a/Cold War Iron Curtain/common/scripted_effects/SAF_scripted_effects.txt b/Cold War Iron Curtain/common/scripted_effects/SAF_scripted_effects.txt
+index 65814a0a25..a3f3af8b0c 100644
+--- a/Cold War Iron Curtain/common/scripted_effects/SAF_scripted_effects.txt	
++++ b/Cold War Iron Curtain/common/scripted_effects/SAF_scripted_effects.txt	
+@@ -79,3 +79,32 @@ create_pie_chart_south_africa = {
+ 	clear_variable = ROOT.last_idx
+ 	add_to_variable = { pie_chart_dirty = 1 }
+ }
++
++# SAF_1950s: (re)start the timed Forced Removals spirit for 730 days. Each removal law
++# restarts the clock instead of stacking a second spirit.
++SAF_refresh_forced_removals = {
++	if = {
++		limit = { has_idea = SAF_forced_removals }
++		hidden_effect = { remove_ideas = SAF_forced_removals }
++	}
++	add_timed_idea = {
++		idea = SAF_forced_removals
++		days = 730
++	}
++	set_variable = { THIS.idea_len_@token:SAF_forced_removals = 730 }
++	set_variable = { THIS.idea_date_@token:SAF_forced_removals = global.num_days }
++}
++
++# SAF_1950s: (re)start the timed Pass Laws spirit for 1095 days.
++SAF_refresh_pass_laws = {
++	if = {
++		limit = { has_idea = SAF_pass_laws }
++		hidden_effect = { remove_ideas = SAF_pass_laws }
++	}
++	add_timed_idea = {
++		idea = SAF_pass_laws
++		days = 1095
++	}
++	set_variable = { THIS.idea_len_@token:SAF_pass_laws = 1095 }
++	set_variable = { THIS.idea_date_@token:SAF_pass_laws = global.num_days }
++}
+diff --git a/Cold War Iron Curtain/events/south_africa.txt b/Cold War Iron Curtain/events/south_africa.txt
+index 2cb8533dc2..86c145a438 100644
+--- a/Cold War Iron Curtain/events/south_africa.txt	
++++ b/Cold War Iron Curtain/events/south_africa.txt	
+@@ -8,7 +8,6 @@ add_namespace = Namibia
+ 
+ country_event = {
+ 	id = cw_saf.1 
+- immediate = { }
+ 	title = cw_saf.1.t
+ 	desc = cw_saf.1.d
+ 	picture = GFX
+@@ -190,7 +189,6 @@ country_event = {
+ 
+ country_event = {
+ 	id = cw_saf.20 
+-	immediate = { }
+ 	title = cw_saf.20.t2
+ 	desc = cw_saf.20.d2
+ 	picture = GFX
+@@ -209,6 +207,7 @@ country_event = {
+ 
+ 	option = {
+ 		name = cw_saf.20.a2
++		set_country_flag = up_victory_58
+ 		complete_national_focus = SAF_United_Party_Victory_1958
+ 		
+ 		set_politics = {
+@@ -267,6 +266,7 @@ country_event = {
+ 	
+ 	option = {
+ 		name = cw_saf.20.b2
++		set_country_flag = np_victory_58
+ 		complete_national_focus = SAF_National_Party_Victory_1958
+ 		
+ 		set_politics = {
+@@ -319,7 +319,9 @@ country_event = {
+ # Malan Resigns
+ country_event = {
+ 	id = cw_saf.2 
+- immediate = { }
++	immediate = {
++		complete_national_focus = SAF_Malans_Resignation
++	}
+ 	title = cw_saf.2.t
+ 	desc = cw_saf.2.d
+ 	picture = GFX
+@@ -336,6 +338,7 @@ country_event = {
+ 		name = cw_saf.2.a
+ 		set_country_flag = saf_strijdom
+ 		clr_country_flag = malan
++		set_country_flag = SAF_succession_done
+ 		complete_national_focus = SAF_Stridjom_Takes_Over
+ 		
+ 		retire_character = SAF_D_F_Malan
+@@ -355,6 +358,8 @@ country_event = {
+ 	
+ 	option = {
+ 		name = cw_saf.2.b
++		clr_country_flag = malan
++		set_country_flag = SAF_succession_done
+ 		complete_national_focus = SAF_Havenga_Takes_Over
+ 		
+ 		retire_character = SAF_D_F_Malan
+@@ -644,126 +649,541 @@ country_event = { #Movement Toward a Republic
+ 
+ 	option = {
+ 		name = "SAF_event.2.a"
++		set_country_flag = SAF_republic_movement
++		add_popularity = {
++			ideology = nationalist
++			popularity = 0.03
++		}
++		add_popularity = {
++			ideology = Liberal_Conservatism
++			popularity = -0.02
++		}
++		if = {
++			limit = { country_exists = ENG }
++			ENG = {
++				add_opinion_modifier = {
++					target = ROOT
++					modifier = small_decrease
++				}
++			}
++		}
+ 	}
+ }
+ 
+-#country_event = { #Namibian Question
+-#	id = Namibia.1 
+-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.1"}
+-#	title = Namibia.1.t
+-#	desc = Namibia.1.d
+-#	picture = GFX_Namibia_1
+-#	is_triggered_only = yes
+-#	fire_only_once = yes
+-#
+-#	option = {
+-#		name = "Namibia.1.a"
+-#	}
+-#}
+-#country_event = { #Bring Problem to UN
+-#	id = Namibia.10 
+-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.10"}
+-#	title = Namibia.10.t
+-#	desc = Namibia.10.d
+-#	picture = GFX_Namibia_10
+-#	is_triggered_only = yes
+-#	fire_only_once = yes
++### Namibia (South West Africa) question. The focus branch that fires these is still
++### gated behind cwic_wip_content_enabled; the events are defined so its calls resolve.
++country_event = { #Namibian Question
++	id = Namibia.1
++	title = Namibia.1.t
++	desc = Namibia.1.d
++	picture = GFX_report_event_generic_diplomacy
++	is_triggered_only = yes
++	fire_only_once = yes
+ 
+-#	option = {
+-#		name = "Namibia.10.a"
+-#		set_country_flag = SAF_namibia_10year
+-#		ai_chance = {
+-#			base = 10
+-#			modifier = {
+-#				has_game_rule = {
+-#					rule = SAF_future_of_namibia
+-#					option = SAF_NAMIBIA_INDEPENDENCE
+-#				}
+-#				factor = 0
+-#			}
+-#		}
+-#	}
+-#	option = {
+-#		name = "Namibia.10.b"
+-#		set_country_flag = SAF_namibia_independent
+-#		ai_chance = {
+-#			base = 10
+-#			modifier = {
+-#				has_game_rule = {
+-#					rule = SAF_future_of_namibia
+-#					option = SAF_NAMIBIA_TRUSTEE
+-#				}
+-#				factor = 0
+-#			}
+-#		}
+-#	}
+-#}
+-
+-#news_event = { #10-year Trustee
+-#	id = Namibia.11 
+-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.11"}
+-#	title = Namibia.11.t
+-#	desc = Namibia.11.d
+-#	picture = GFX_Namibia_11
+-#	is_triggered_only = yes
+-#	fire_only_once = yes
+-	
+-#	immediate = {
+-#		news_event = {
+-#			id = Namibia.13 
+-#			days = 3650
+-#		}
+-#	}
+-#	option = {
+-#		name = "Namibia.11.a"
+-#	}
+-#}
+-
+-#news_event = { #Independent Namibia
+-#	id = Namibia.12 
+- #immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.12"}
+-#	title = Namibia.12.t
+-#	desc = Namibia.12.d
+-#	picture = GFX_Namibia_12
+-#	is_triggered_only = yes
+-	
+-#	immediate = {
+-#		release = NMB
+-#	}
++	option = {
++		name = SAF_namibia.1.a
++		set_country_flag = SAF_namibia_question_opened
++	}
++}
+ 
+-#	option = {
+-#		name = "Namibia.12.a"
+-#	}
+-#}
+-#news_event = { #Annex South-West Africa
+-#	id = Namibia.2 
+-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.2"}
+-#	title = Namibia.2.t
+-#	desc = Namibia.2.d
+-#	picture = GFX_Namibia_2
+-#	is_triggered_only = yes
+-#	fire_only_once = yes
++country_event = { #Bring Problem to UN
++	id = Namibia.10
++	title = Namibia.10.t
++	desc = Namibia.10.d
++	picture = GFX_report_event_generic_conference
++	is_triggered_only = yes
++	fire_only_once = yes
+ 
+-#	option = {
+-#		name = "Namibia.2.a"
+-#	}
+-#}
+-#news_event = { #End of the 10-year Trusteeship
+-#	id = Namibia.13 
+-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.13"}
+-#	title = Namibia.13.t
+-#	desc = Namibia.13.d
+-#	picture = GFX_Namibia_13
+-#	is_triggered_only = yes
+-	
+-#	immediate = {
+-#		release = NMB
+-#	}
++	option = {
++		name = SAF_namibia.10.a
++		set_country_flag = SAF_namibia_10year
++		ai_chance = {
++			base = 10
++			modifier = {
++				has_game_rule = {
++					rule = SAF_future_of_namibia
++					option = SAF_NAMIBIA_INDEPENDENCE
++				}
++				factor = 0
++			}
++		}
++	}
++	option = {
++		name = SAF_namibia.10.b
++		set_country_flag = SAF_namibia_independent
++		ai_chance = {
++			base = 10
++			modifier = {
++				has_game_rule = {
++					rule = SAF_future_of_namibia
++					option = SAF_NAMIBIA_TRUSTEE
++				}
++				factor = 0
++			}
++		}
++	}
++}
+ 
+-#	option = {
+-#		name = "Namibia.13.a"
+-#	}
+-#}
++news_event = { #10-year Trustee
++	id = Namibia.11
++	title = Namibia.11.t
++	desc = Namibia.11.d
++	picture = GFX_namibia_independence
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	immediate = {
++		news_event = {
++			id = Namibia.13
++			days = 3650
++		}
++	}
++	option = {
++		name = SAF_namibia.11.a
++		set_country_flag = SAF_namibia_trusteeship
++	}
++}
++
++news_event = { #Independent Namibia
++	id = Namibia.12
++	title = Namibia.12.t
++	desc = Namibia.12.d
++	picture = GFX_namibia_independence
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = SAF_namibia.12.a
++		if = {
++			limit = { tag = SAF NOT = { country_exists = NMB } }
++			release = NMB
++		}
++	}
++}
++
++news_event = { #Annex South-West Africa
++	id = Namibia.2
++	title = Namibia.2.t
++	desc = Namibia.2.d
++	picture = GFX_report_event_generic_peaceful_annexation
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = SAF_namibia.2.a
++		set_country_flag = SAF_namibia_annexed
++	}
++}
++
++news_event = { #End of the 10-year Trusteeship
++	id = Namibia.13
++	title = Namibia.13.t
++	desc = Namibia.13.d
++	picture = GFX_namibia_independence
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = SAF_namibia.13.a
++		if = {
++			limit = { tag = SAF NOT = { country_exists = NMB } }
++			release = NMB
++		}
++	}
++}
++
++### SAF_1950s diplomacy. Each event is sent to another country (FROM = SAF) and has an
++### accept and a decline option with a result on both sides.
++
++# US Anglo Uranium Trade Deal: the USA (with Britain, through the Combined Development Agency)
++# answers South Africa's offer to sell uranium from the Rand.
++country_event = {
++	id = SAF_event.10
++	title = SAF_event.10.t
++	desc = SAF_event.10.d
++	picture = GFX_report_event_generic_factory
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = SAF_event.10.a
++		ai_chance = {
++			base = 90
++			modifier = {
++				factor = 0
++				has_war_with = FROM
++			}
++		}
++		add_ideas = trade_treaty_SAF
++		FROM = {
++			set_country_flag = SAF_uranium_deal_signed
++			add_ideas = trade_treaty_USA
++			if = {
++				limit = { 1233 = { is_owned_and_controlled_by = PREV } }
++				1233 = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
++			}
++		}
++		if = {
++			limit = {
++				country_exists = ENG
++				ENG = { NOT = { has_war_with = SAF } }
++			}
++			ENG = { add_ideas = trade_treaty_SAF }
++			FROM = { add_ideas = trade_treaty_ENG }
++		}
++	}
++	option = {
++		name = SAF_event.10.b
++		ai_chance = {
++			base = 10
++		}
++		FROM = {
++			set_country_flag = SAF_uranium_deal_refused
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_decrease
++			}
++		}
++	}
++}
++
++# Increase Relations with America: the 1951 Mutual Defense Assistance Agreement.
++country_event = {
++	id = SAF_event.11
++	title = SAF_event.11.t
++	desc = SAF_event.11.d
++	picture = GFX_news_event_generic_sign_treaty1
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = SAF_event.11.a
++		ai_chance = {
++			base = 85
++			modifier = {
++				factor = 0
++				has_war_with = FROM
++			}
++		}
++		add_opinion_modifier = {
++			target = FROM
++			modifier = small_increase
++		}
++		FROM = {
++			set_country_flag = SAF_us_mdaa
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_increase
++			}
++			add_timed_idea = {
++				idea = SAF_us_defence_assistance
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:SAF_us_defence_assistance = 1095 }
++			set_variable = { THIS.idea_date_@token:SAF_us_defence_assistance = global.num_days }
++		}
++	}
++	option = {
++		name = SAF_event.11.b
++		ai_chance = {
++			base = 15
++		}
++		FROM = {
++			set_country_flag = SAF_us_mdaa_refused
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_decrease
++			}
++		}
++	}
++}
++
++# British arms sales. FROM sets SAF_req_eng_<item> before sending; every pending request is
++# answered and cleared here.
++country_event = {
++	id = SAF_event.12
++	title = SAF_event.12.t
++	desc = SAF_event.12.d
++	picture = GFX_report_event_generic_lend_lease
++	is_triggered_only = yes
++
++	option = {
++		name = SAF_event.12.a
++		ai_chance = {
++			base = 90
++			modifier = {
++				factor = 0
++				has_war_with = FROM
++			}
++		}
++		FROM = {
++			if = {
++				limit = { has_country_flag = SAF_req_eng_vampire }
++				clr_country_flag = SAF_req_eng_vampire
++				set_country_flag = SAF_eng_vampires_sold
++				add_equipment_to_stockpile = {
++					type = jet_interceptor_equipment_1
++					amount = 40
++					producer = ENG
++				}
++				increase_air_policy = yes
++			}
++			if = {
++				limit = { has_country_flag = SAF_req_eng_army }
++				clr_country_flag = SAF_req_eng_army
++				set_country_flag = SAF_eng_army_equipment_sold
++				add_equipment_to_stockpile = {
++					type = infantry_equipment_1
++					amount = 10000
++					producer = ENG
++				}
++				add_equipment_to_stockpile = {
++					type = motorized_equipment_2
++					amount = 200
++					producer = ENG
++				}
++				add_equipment_to_stockpile = {
++					type = artillery_equipment_1
++					amount = 150
++					producer = ENG
++				}
++				increase_military_policy = yes
++			}
++			if = {
++				limit = { has_country_flag = SAF_req_eng_centurion }
++				clr_country_flag = SAF_req_eng_centurion
++				set_country_flag = SAF_eng_centurions_sold
++				if = {
++					limit = {
++						has_dlc = "No Step Back"
++					}
++					ENG = {
++						cwic_supply_mbt_equipment_2 = yes
++					}
++					add_equipment_to_stockpile = {
++						type = medium_tank_chassis_2
++						amount = 200
++						producer = ENG
++						variant_name = "A41A Centurion Mk.2"
++					}
++				}
++				else = {
++					add_equipment_to_stockpile = {
++						type = mbt_equipment_2
++						amount = 200
++						producer = ENG
++					}
++				}
++				increase_military_policy = yes
++			}
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_increase
++			}
++		}
++	}
++	option = {
++		name = SAF_event.12.b
++		ai_chance = {
++			base = 10
++		}
++		FROM = {
++			clr_country_flag = SAF_req_eng_vampire
++			clr_country_flag = SAF_req_eng_army
++			clr_country_flag = SAF_req_eng_centurion
++			set_country_flag = SAF_eng_arms_refused
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_decrease
++			}
++		}
++	}
++}
++
++# American arms sales. FROM sets SAF_req_usa_<item> before sending.
++country_event = {
++	id = SAF_event.13
++	title = SAF_event.13.t
++	desc = SAF_event.13.d
++	picture = GFX_report_event_generic_lend_lease
++	is_triggered_only = yes
++
++	option = {
++		name = SAF_event.13.a
++		ai_chance = {
++			base = 75
++			modifier = {
++				factor = 1.5
++				FROM = { has_country_flag = SAF_us_mdaa }
++			}
++			modifier = {
++				factor = 0
++				has_war_with = FROM
++			}
++		}
++		FROM = {
++			if = {
++				limit = { has_country_flag = SAF_req_usa_mustang }
++				clr_country_flag = SAF_req_usa_mustang
++				set_country_flag = SAF_usa_mustangs_sold
++				add_equipment_to_stockpile = {
++					type = fighter_equipment_3
++					amount = 50
++					producer = USA
++				}
++			}
++			if = {
++				limit = { has_country_flag = SAF_req_usa_sabre }
++				clr_country_flag = SAF_req_usa_sabre
++				set_country_flag = SAF_usa_sabres_sold
++				add_equipment_to_stockpile = {
++					type = jet_multirole_equipment_2
++					amount = 30
++					producer = USA
++				}
++				increase_air_policy = yes
++			}
++			if = {
++				limit = { has_country_flag = SAF_req_usa_whirlwind }
++				clr_country_flag = SAF_req_usa_whirlwind
++				set_country_flag = SAF_usa_helicopters_sold
++				add_equipment_to_stockpile = {
++					type = utility_helicopter_equipment_1
++					amount = 10
++					producer = USA
++				}
++			}
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_increase
++			}
++		}
++	}
++	option = {
++		name = SAF_event.13.b
++		ai_chance = {
++			base = 25
++		}
++		FROM = {
++			clr_country_flag = SAF_req_usa_mustang
++			clr_country_flag = SAF_req_usa_sabre
++			clr_country_flag = SAF_req_usa_whirlwind
++			set_country_flag = SAF_usa_arms_refused
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_decrease
++			}
++		}
++	}
++}
++
++# Encourage Commonwealth Trade: sent to each Commonwealth partner in turn.
++country_event = {
++	id = SAF_event.14
++	title = SAF_event.14.t
++	desc = SAF_event.14.d
++	picture = GFX_news_event_generic_sign_treaty1
++	is_triggered_only = yes
++
++	option = {
++		name = SAF_event.14.a
++		ai_chance = {
++			base = 80
++			modifier = {
++				factor = 0
++				has_war_with = FROM
++			}
++		}
++		add_ideas = trade_treaty_SAF
++		if = {
++			limit = { tag = CAN }
++			FROM = { add_ideas = trade_treaty_CAN }
++		}
++		else_if = {
++			limit = { tag = NZL }
++			FROM = { add_ideas = trade_treaty_NZL }
++		}
++		else_if = {
++			limit = { tag = AST }
++			FROM = { add_ideas = trade_treaty_AST }
++		}
++		else_if = {
++			limit = { tag = ZIM }
++			FROM = { add_ideas = trade_treaty_ZIM }
++		}
++	}
++	option = {
++		name = SAF_event.14.b
++		ai_chance = {
++			base = 20
++		}
++		FROM = {
++			set_country_flag = SAF_commonwealth_trade_refused
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_decrease
++			}
++		}
++	}
++}
++
++# The Simonstown Agreement (1955): Britain hands over the Simonstown naval base; South Africa
++# buys frigates and keeps the base open to the Royal Navy.
++country_event = {
++	id = SAF_event.15
++	title = SAF_event.15.t
++	desc = SAF_event.15.d
++	picture = GFX_SAF_event_1
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = SAF_event.15.a
++		ai_chance = {
++			base = 85
++			modifier = {
++				factor = 0
++				has_war_with = FROM
++			}
++		}
++		add_opinion_modifier = {
++			target = FROM
++			modifier = medium_increase
++		}
++		if = {
++			limit = { 1319 = { is_owned_by = ENG } }
++			FROM = { transfer_state = 1319 }
++		}
++		FROM = {
++			set_country_flag = SAF_simonstown_signed
++			increase_navy_policy = yes
++			news_event = SAF_event.1
++		}
++	}
++	option = {
++		name = SAF_event.15.b
++		ai_chance = {
++			base = 15
++		}
++		FROM = {
++			set_country_flag = SAF_simonstown_refused
++			navy_experience = 15
++			add_opinion_modifier = {
++				target = PREV
++				modifier = small_decrease
++			}
++		}
++	}
++}
+ 
+ ## LOAD IN SAF_1960s
+ #country_event = {
+diff --git a/Cold War Iron Curtain/localisation/english/SAF_focus_l_english.yml b/Cold War Iron Curtain/localisation/english/SAF_focus_l_english.yml
+index 1c31f901b8..e112d0aae0 100644
+--- a/Cold War Iron Curtain/localisation/english/SAF_focus_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/SAF_focus_l_english.yml	
+@@ -15,10 +15,10 @@
+  SAF_Help_the_Common_Farmer:0 "Help the Common Farmer"
+  SAF_Foriegn_Investments:0 "Foreign Investments"
+  SAF_Increase_Tobacco_Production:0 "Increase Tobacco Production"
+- SAF_US_Anglo_Uranium_Trade_Deal:0 "US Anglo Uranium Trade Deal"
++ SAF_US_Anglo_Uranium_Trade_Deal:0 "The Anglo-American Uranium Deal"
+  SAF_Expand_the_Manganese_Mines:0 "Expand the Manganese Mines"
+- SAF_Increase_Coal_Production:0 "Increase Coal Production"
+- SAF_Establish_Coal_to_Oil_Generator_in_the_Orange_Free_State:0 "Establish Coal to Oil Generator in the Orange Free State"
++ SAF_Increase_Coal_Production:0 "Expand the Eastern Transvaal Coalfields"
++ SAF_Establish_Coal_to_Oil_Generator_in_the_Orange_Free_State:0 "SASOL: Oil from Coal"
+  SAF_Dominate_the_Ore_Market:0 "Dominate the Ore Market"
+  SAF_The_Nambian_Question:0 "The Namibian Question"
+  SAF_Bring_the_Problem_to_the_UN:0 "Bring the Problem to the UN"
+@@ -38,11 +38,11 @@
+  SAF_Preserve_Ties_with_Britain:0 "Preserve Ties with Britain"
+  SAF_Repeal_the_Seperation_of_Voters_Act:0 "Repeal the Separation of Voters Act"
+  SAF_End_Gerrymandering:0 "End Gerrymandering"
+- SAF_Expand_Coloured_Education:0 "Expand Colored Education"
++ SAF_Expand_Coloured_Education:0 "Expand Coloured Education"
+  SAF_Repeal_the_Immorality_Amendment:0 "Repeal the Immorality Amendment"
+  SAF_Allow_Interracial_Marriage:0 "Allow Interracial Marriage"
+  SAF_Condemn_Republicanism:0 "Condemn Republicanism"
+- SAF_United_Party_Victory_1958:0 "United Party Victory 1958"
++ SAF_United_Party_Victory_1958:0 "United Party Victory (1958)"
+  SAF_Increase_Coastal_Infrastructure:0 "Increase Coastal Infrastructure"
+  SAF_Promote_European_Immigration:0 "Promote European Immigration"
+  SAF_Population_Registration_Act:0 "Population Registration Act"
+@@ -52,25 +52,25 @@
+  SAF_Seperation_of_Voters_Act:0 "Separation of Voters Act"
+  SAF_Group_Areas_Act:0 "Group Areas Act"
+  SAF_Prohibit_Illegal_Squatting:0 "Prohibit Illegal Squatting"
+- SAF_Native_Labour_Act:0 "Native Labor Act"
++ SAF_Native_Labour_Act:0 "Native Labour (Settlement of Disputes) Act"
+  SAF_National_Party_Victory:0 "National Party Victory"
+- SAF_Reservation_of_Supreme_Amenities_Act:0 "Reservation of Supreme Amenities Act"
++ SAF_Reservation_of_Supreme_Amenities_Act:0 "Reservation of Separate Amenities Act"
+  SAF_Bantu_Education_Act:0 "Bantu Education Act"
+  SAF_Native_Resettlement_Act:0 "Native Resettlement Act"
+  SAF_Malans_Resignation:0 "Malan's Resignation"
+- SAF_Stridjom_Takes_Over:0 "Stridjom Takes Over"
++ SAF_Stridjom_Takes_Over:0 "Strijdom Takes Over"
+  SAF_Havenga_Takes_Over:0 "Havenga Takes Over"
+  SAF_Riotious_Assemblies_Act:0 "Riotous Assemblies Act"
+  SAF_Prohibition_of_Interdicts_Act:0 "Prohibition of Interdicts Act"
+- SAF_The_Public_Act:0 "The Public Act"
++ SAF_The_Public_Act:0 "Public Safety Act"
+  SAF_Industrial_Concilation_Act:0 "Industrial Conciliation Act"
+- SAF_National_Party_Victory_1958:0 "National Party Victory 1958"
++ SAF_National_Party_Victory_1958:0 "National Party Victory (1958)"
+  SAF_The_South_African_Air_Force:0 "The South African Air Force"
+  SAF_Surplus_American_Fighters:0 "Surplus American Fighters"
+  SAF_Purchase_British_Vampires:0 "Purchase British Vampires"
+- SAF_Import_F_86_Sabres:0 "Import F 86 Sabres"
++ SAF_Import_F_86_Sabres:0 "Import F-86 Sabres"
+  SAF_The_Sikorksy_Whirlwind:0 "The Sikorsky Whirlwind"
+- SAF_Help_the_Coloroud_Folks:0 "Help the Colored Folks"
++ SAF_Help_the_Coloroud_Folks:0 "Relief for the Coloured Community"
+  SAF_Expand_the_Gold_Mines:0 "Expand the Gold Mines"
+  SAF_Promote_South_African_Goods:0 "Promote South African Goods"
+  SAF_Economic_Expansion:0 "Economic Expansion"
+@@ -85,13 +85,13 @@
+  SAF_The_Simon_van_der_Stel:0 "The Simon van der Stel"
+  SAF_The_Simonstown_Agreement:0 "The Simonstown Agreement"
+  SAF_Establish_the_South_African_Defense_Force:0 "Establish the South African Defense Force"
+- SAF_Full_Implementation_of_Apartheid:0 "Full Implementation of Apartheid"
++ SAF_Full_Implementation_of_Apartheid:0 "The Pass Laws"
+  SAF_Group_Areas_Development_Act:0 "Group Areas Development Act"
+- SAF_Stregthen_Apartheid:0 "Strengthen Apartheid"
+- SAF_Natives_Act:0 "Natives Act"
++ SAF_Stregthen_Apartheid:0 "The Senate Act"
++ SAF_Natives_Act:0 "Pass Books for Women"
+  SAF_Move_Towards_a_Republic:0 "Move Towards a Republic"
+  SAF_Extension_of_University_Education_Act:0 "Extension of University Education Act"
+- SAF_Promotion_of_Bantu_Self_Government_Act:0 "Promotion of Bantu Self Government Act"
++ SAF_Promotion_of_Bantu_Self_Government_Act:0 "Promotion of Bantu Self-Government Act"
+  SAF_Bantu_Investment_Act:0 "Bantu Investment Act"
+  SAF_Cape_Investment_Act:0 "Cape Investment Act"
+  SAF_Accomadate_European_Immigrants:0 "Accommodate European Immigrants"
+@@ -480,3 +480,165 @@
+ 
+  # restored: pruned by the loc rework
+  SAF_Good_Neighbourliness:0 "Good Neighborliness"
++
++ # SAF_1950s rework (2026-12-04): focus descriptions
++ SAF_The_South_African_Economy_desc:0 "The Union leaves the war with full order books, a strong gold price and a Witwatersrand that cannot house the workers it draws in. Pretoria intends to steer that growth: new townships, roads and power lines on the Rand and in the Cape before the boom outruns them."
++ SAF_Our_Place_in_the_World_desc:0 "Smuts helped write the preamble of the UN Charter; Malan sits uneasily at the Commonwealth table that India now shares as a republic. The Union must decide how it will deal with a world that is growing more critical of its racial policy, starting with London."
++ SAF_The_Korean_War_desc:0 "Communist forces have crossed the 38th parallel and the Security Council has called on members to help the Republic of Korea. Malan's cabinet, keen to show that it is a reliable anti-communist partner, must decide what the Union will offer."
++ SAF_Dr_Malans_Grand_Scheme_desc:0 "The National Party won the 1948 election on the promise of apartheid, a formal and total separation of the races. Dr. D. F. Malan now has to turn that slogan into statute, and the first sessions of his parliament will be spent doing so."
++ SAF_The_Elections_of_1953_desc:0 "The general election of April 1953 is the first test of the National Party in office. The United Party, the Labour Party and the Torch Commando campaign together against the attack on the Coloured franchise."
++ SAF_The_Elections_of_1958_desc:0 "In April 1958 the white electorate votes again. The result will decide whether the Union enters the new decade under the National Party's programme of separate development or under the United Party's slower course."
++ SAF_The_Union_Defense_Force_desc:0 "The Union Defence Force sent volunteers to East Africa, North Africa and Italy, and has since shrunk to a peacetime cadre. The government must decide what kind of armed forces a Commonwealth dominion at the tip of Africa needs in the age of the atom bomb."
++ SAF_Help_the_Common_Farmer_desc:0 "The platteland is the heartland of the National Party and it is short of water, credit and labour. Land Bank loans, maize price supports and the Vaal-Harts irrigation works in the Northern Cape are meant to keep white farmers on the land."
++ SAF_Foriegn_Investments_desc:0 "The new gold fields of the Orange Free State around Welkom need tens of millions of pounds before a single ounce is poured. British and American mining houses are willing to provide it if the Union keeps its exchange controls light."
++ SAF_Increase_Tobacco_Production_desc:0 "Rustenburg and the Magaliesberg valleys grow tobacco for the cigarette factories of the Rand. Processing and cold storage near the farms would let them supply the home market and the Commonwealth."
++ SAF_US_Anglo_Uranium_Trade_Deal_desc:0 "The slimes dams of the Rand gold mines contain uranium, and Washington and London want all they can get for their atomic programmes. The Combined Development Agency is ready to finance extraction plants in return for long-term contracts."
++ SAF_Expand_the_Manganese_Mines_desc:0 "The Postmasburg and Kalahari manganese fields of the Northern Cape hold one of the largest reserves in the world. Steelmakers in Europe and America need the ore; we need the railway sidings to move it."
++ SAF_Increase_Coal_Production_desc:0 "The Eastern Transvaal coalfields around Witbank lie close to the surface and are among the cheapest to work anywhere. A new power station there would carry the Rand's growing demand for electricity."
++ SAF_Establish_Coal_to_Oil_Generator_in_the_Orange_Free_State_desc:0 "The Union has coal but no oil. The South African Coal, Oil and Gas Corporation, founded with state money in 1950, will build a Fischer-Tropsch plant at Sasolburg in the Free State to make motor fuel from coal."
++ SAF_Dominate_the_Ore_Market_desc:0 "Gold, uranium, manganese, chrome and coal now leave Durban and Port Elizabeth in record tonnages. A marketing policy built on long contracts would let the Union set terms instead of taking them."
++ SAF_The_Nambian_Question_desc:0 "South West Africa was entrusted to the Union as a League of Nations mandate in 1920. The United Nations now insists that it be placed under trusteeship, while Pretoria treats it as a fifth province in all but name."
++ SAF_Bring_the_Problem_to_the_UN_desc:0 "Rather than defy New York, the government could put its own proposal before the General Assembly and accept international supervision of the territory's future."
++ SAF_Request_10_Year_Trusteeship_desc:0 "The Union will administer South West Africa under United Nations supervision for ten more years, after which the territory is to decide its own future."
++ SAF_Propose_an_Independent_Namibia_desc:0 "The Union will withdraw its administration and let South West Africa become an independent state."
++ SAF_Formal_Annexation_of_South_West_Africa_desc:0 "The territory already sends members to the Union parliament. Pretoria will declare the mandate ended and treat South West Africa as part of the Union, whatever the United Nations says."
++ SAF_Implement_Apartheid_in_South_West_Africa_desc:0 "Union laws on residence, movement and labour will be applied in full in South West Africa, with the police reinforced to enforce them."
++ SAF_Crush_the_Protesting_Unions_desc:0 "Contract workers in the Ovamboland labour system and their organisers are resisting the new controls. The administration will break the protests by arrest and banning."
++ SAF_Exploit_the_Riches_of_Namibia_desc:0 "Tsumeb's base metals and the territory's other deposits will be opened to Union mining houses."
++ SAF_Send_Aid_to_Korea_desc:0 "No. 2 Squadron of the South African Air Force, the 'Flying Cheetahs', will fly with the United States Fifth Air Force, and the Union will ship rifles from its own stocks to the Republic of Korea."
++ SAF_Ignore_the_War_desc:0 "Korea is half a world away and the Union has its own problems. The government will express support in New York and send nothing, at some cost to its standing in Washington."
++ SAF_Defy_the_United_Nations_desc:0 "The General Assembly condemns our treatment of South Africans of Indian descent and demands reports on South West Africa. The government will treat both as domestic matters and refuse to answer."
++ SAF_Cut_Ties_with_the_USSR_desc:0 "The Soviet consulate in Pretoria is suspected of contact with the banned Communist Party and the African National Congress. The government will close it and end consular relations with Moscow."
++ SAF_Increase_Relations_with_America_desc:0 "Washington wants Union uranium and a secure Cape sea route. A Mutual Defence Assistance Agreement would give us access to American equipment and training, if Congress and the State Department agree."
++ SAF_Forge_Our_Own_Path_desc:0 "Neither London nor Washington will always sell what we need. The Union will expand its own arms production on the Rand, at the cost of a larger defence budget."
++ SAF_United_Party_Victory_desc:0 "Against expectations the United Party has won the 1953 election. J. G. N. Strauss forms a government pledged to defend the Constitution and the entrenched Coloured franchise."
++ SAF_Preserve_Ties_with_Britain_desc:0 "The United Party sees the Commonwealth as the Union's surest protection. The government will reaffirm the British connection in defence, trade and the Crown."
++ SAF_Repeal_the_Seperation_of_Voters_Act_desc:0 "The Separate Representation of Voters Act removed Coloured voters in the Cape from the common roll and was struck down by the Appeal Court. The government will repeal it and restore their franchise."
++ SAF_End_Gerrymandering_desc:0 "The Delimitation Act allows rural constituencies to hold up to fifteen per cent fewer voters than urban ones, which favours the National Party. The government will move toward equal constituencies."
++ SAF_Expand_Coloured_Education_desc:0 "Coloured schools in the Cape are overcrowded and short of teachers. More money for schools and teacher training colleges will widen opportunity for the Coloured community."
++ SAF_Repeal_the_Immorality_Amendment_desc:0 "The 1950 amendment made all sexual relations across the colour line a crime and filled the courts with police informers' cases. The government will repeal it and withdraw the police from this work."
++ SAF_Allow_Interracial_Marriage_desc:0 "The Prohibition of Mixed Marriages Act of 1949 will be repealed. Many white voters will not forgive the government for it."
++ SAF_Condemn_Republicanism_desc:0 "The National Party's goal of a republic outside the Commonwealth would cut the Union off from its markets and its allies. The government will make the case for the Crown in every constituency."
++ SAF_United_Party_Victory_1958_desc:0 "The United Party has held power through a second election. Sir De Villiers Graaff's generation now leads a party that must decide how far reform should go."
++ SAF_Increase_Coastal_Infrastructure_desc:0 "The harbours and coastal railways of the Cape provinces are congested with exports. New sidings, roads and berths will be built in the Eastern, Western and Northern Cape."
++ SAF_Promote_European_Immigration_desc:0 "The National Party restricted immigration from Britain for fear of swamping the Afrikaner vote. The government will reopen the door to skilled settlers from Europe."
++ SAF_Population_Registration_Act_desc:0 "Every inhabitant of the Union will be classified by race and entered in a national register. The classification will decide where a person may live, work, study and vote."
++ SAF_Prohibit_Mixed_Marriages_desc:0 "The Prohibition of Mixed Marriages Act makes marriage between white and other South Africans illegal. Few such marriages take place, but the law is a statement of intent."
++ SAF_Ban_the_South_African_Communist_Party_desc:0 "The Suppression of Communism Act outlaws the Communist Party and defines communism so broadly that it can be used against any opponent of the government's racial policy."
++ SAF_Immorality_Amendment_Act_desc:0 "The Immorality Act of 1927 will be extended to forbid all sexual relations between white and other South Africans. Enforcement will fall to the police."
++ SAF_Seperation_of_Voters_Act_desc:0 "Coloured voters in the Cape will be taken off the common roll and given four white representatives instead. The entrenched clauses of the South Africa Act make this a constitutional fight with the courts."
++ SAF_Group_Areas_Act_desc:0 "Each racial group is to live and trade only in areas proclaimed for it. Entire communities in the cities will be moved."
++ SAF_Prohibit_Illegal_Squatting_desc:0 "The Prevention of Illegal Squatting Act lets officials evict and demolish informal settlements without a court order. The police will be needed to carry it out."
++ SAF_Native_Labour_Act_desc:0 "African trade unions will not be recognised and strikes by African workers will be a criminal offence. Disputes will go to state-appointed boards instead."
++ SAF_National_Party_Victory_desc:0 "The National Party has increased its majority in the 1953 election. Malan has a mandate to continue, and the party's younger leaders are impatient to go further."
++ SAF_Reservation_of_Supreme_Amenities_Act_desc:0 "Public buildings, transport, beaches and parks may be reserved for one racial group, and the courts may no longer demand that the separate facilities be equal. Running duplicate facilities will cost the state money."
++ SAF_Bantu_Education_Act_desc:0 "Mission schools will lose their subsidies and African schooling will pass to the Department of Native Affairs, with a curriculum and budget designed to prepare pupils for a subordinate place in the economy."
++ SAF_Native_Resettlement_Act_desc:0 "The African freehold suburbs west of Johannesburg, Sophiatown first, will be cleared and their residents moved to Meadowlands. The police will carry out the removals."
++ SAF_Malans_Resignation_desc:0 "Dr. Malan is eighty and intends to retire. The party must choose between his heir apparent, the moderate N. C. Havenga, and J. G. Strijdom, the 'Lion of the North'."
++ SAF_Stridjom_Takes_Over_desc:0 "J. G. Strijdom becomes Prime Minister. He has no patience for compromise on the Coloured vote or the republic."
++ SAF_Havenga_Takes_Over_desc:0 "N. C. Havenga, the Minister of Finance, becomes Prime Minister. He favours a slower course and a negotiated settlement on the Coloured franchise."
++ SAF_Riotious_Assemblies_Act_desc:0 "The Riotous Assemblies Act will be amended so the Minister of Justice may ban meetings and order individuals out of any area. The police budget will grow with it."
++ SAF_Prohibition_of_Interdicts_Act_desc:0 "Africans ordered to leave an area will no longer be able to obtain a court interdict to stop their removal. The courts lose one of the last checks on officials."
++ SAF_The_Public_Act_desc:0 "After the Defiance Campaign, the Public Safety Act lets the government declare a state of emergency and rule by proclamation, while the Criminal Law Amendment Act punishes protest by breaking the law."
++ SAF_Industrial_Concilation_Act_desc:0 "Registered trade unions must divide by race, and the Minister may reserve categories of work for white workers. Skilled labour will stay scarce and expensive."
++ SAF_National_Party_Victory_1958_desc:0 "The National Party wins its third election in a row, now with a majority of the votes cast as well as the seats. The road to separate development and a republic lies open."
++ SAF_The_South_African_Air_Force_desc:0 "The South African Air Force must replace its wartime piston aircraft with jets. That means larger budgets and new training schools."
++ SAF_Surplus_American_Fighters_desc:0 "Washington has surplus P-51 Mustangs in storage and may sell them cheaply to a friendly air force."
++ SAF_Purchase_British_Vampires_desc:0 "De Havilland's Vampire is a simple first-generation jet that the Royal Air Force is already replacing. A purchase from Britain would introduce our pilots to jet flying."
++ SAF_Import_F_86_Sabres_desc:0 "The Flying Cheetahs flew the F-86 Sabre over Korea and want it at home. A purchase would make the Sabre the backbone of our fighter force."
++ SAF_The_Sikorksy_Whirlwind_desc:0 "The Sikorsky S-55 helicopter can rescue crews at sea and move police and troops into the bush. A small number would give us the experience to use more."
++ SAF_Help_the_Coloroud_Folks_desc:0 "Havenga's government will look for a compromise with the Coloured community: a slower approach to the franchise and investment in housing and schools. Hardliners in the caucus will resent it."
++ SAF_Expand_the_Gold_Mines_desc:0 "The Orange Free State gold fields are entering full production. Towns, shafts and reduction works around Welkom will be built at speed."
++ SAF_Promote_South_African_Goods_desc:0 "Tariffs, state purchasing and a 'Buy South African' campaign will favour local manufacturers. The subsidies will be paid for by a higher tax on the middle class."
++ SAF_Economic_Expansion_desc:0 "With gold, uranium and local industry growing together, the government will commit a larger share of national income to development."
++ SAF_The_South_African_Army_desc:0 "The army needs modern equipment and a permanent force able to train the Active Citizen Force. Both will cost money."
++ SAF_Afrikanerisation_of_the_Army_desc:0 "Defence Minister F. C. Erasmus will replace English-speaking senior officers with Afrikaners, end the wearing of British-style ranks and insignia, and recast the forces' traditions. London will notice."
++ SAF_Enforce_Conscription_desc:0 "A ballot will send young white men into the Active Citizen Force for training. The army will gain a reserve; the economy will lose their labour for a time."
++ SAF_Acquire_British_Equipment_desc:0 "British rifles, trucks and guns remain the army's standard. A new order from London would re-equip the Permanent Force and the Citizen Force."
++ SAF_Import_Centurion_Tanks_desc:0 "The Centurion is the best tank in the Commonwealth. Britain is willing to sell around two hundred to the Union if the price is right."
++ SAF_Establish_the_South_African_Navy_desc:0 "The South African Naval Forces became the South African Navy in 1951. It needs ships, a dockyard and the budget to keep both."
++ SAF_Import_SAS_Vrystaat_desc:0 "A W-class destroyer will be bought from the Royal Navy and commissioned as SAS Vrystaat."
++ SAF_Acquire_the_SAS_Jan_van_Riebeeck_desc:0 "The W-class destroyer HMS Wessex will be bought from the Royal Navy and commissioned as SAS Jan van Riebeeck."
++ SAF_The_Simon_van_der_Stel_desc:0 "HMS Whelp will follow her sister into South African service as SAS Simon van der Stel."
++ SAF_The_Simonstown_Agreement_desc:0 "The Royal Navy's base at Simonstown is the last British garrison in the Union. Pretoria proposes to take it over, buy frigates for the South African Navy and keep the base open to British ships in war."
++ SAF_Establish_the_South_African_Defense_Force_desc:0 "With new equipment arriving for all three services, the Union's armed forces will be organised for the first time as a single South African Defence Force."
++ SAF_Full_Implementation_of_Apartheid_desc:0 "Every African man must carry a single reference book recording where he may live and work. Arrests for pass offences will run into hundreds of thousands each year."
++ SAF_Group_Areas_Development_Act_desc:0 "A Group Areas Development Board will buy, clear and redevelop proclaimed areas. District Six, Cato Manor and South End are on its list."
++ SAF_Stregthen_Apartheid_desc:0 "The Senate will be enlarged and packed with government members, and the Appeal Court bench expanded, to obtain the two-thirds majority needed to remove Coloured voters from the common roll. The constitutional crisis will end, but the opposition will not forget how."
++ SAF_Natives_Act_desc:0 "African women will be required to carry reference books from 1956. The Federation of South African Women has promised to march on the Union Buildings in protest."
++ SAF_Move_Towards_a_Republic_desc:0 "The National Party has always wanted a republic. The government will prepare a referendum among the white electorate."
++ SAF_Extension_of_University_Education_Act_desc:0 "The open universities of Cape Town and the Witwatersrand will be closed to black students, who will be sent to new ethnic colleges built and staffed by the state."
++ SAF_Promotion_of_Bantu_Self_Government_Act_desc:0 "African representation in parliament will end. Instead, eight 'national units' will be created as future self-governing homelands, and Africans will be citizens of those rather than of the Union."
++ SAF_Bantu_Investment_Act_desc:0 "A Bantu Investment Corporation will lend to African businesses in the homelands, in the Transkei and Zululand first, so that development there can absorb the people the government wants out of the cities."
++ SAF_Cape_Investment_Act_desc:0 "The United Party will invest in the Cape provinces, its own base and the heart of the old liberal tradition: ports, factories and housing in the Western, Eastern and Northern Cape."
++ SAF_Accomadate_European_Immigrants_desc:0 "Immigrants are arriving faster than the Rand can house them. Assisted housing schemes will settle them and keep them in the country."
++ SAF_Propose_Federalist_Reforms_desc:0 "Natal's Federal Party and many English-speakers want more provincial autonomy. A federal constitution would protect the provinces from a Nationalist majority in Pretoria."
++ SAF_Encourage_Commonwealth_Trade_desc:0 "Canada, Australia, New Zealand and Rhodesia buy our wine, fruit and minerals and sell us their manufactures. The government will offer each of them preferential trade terms."
++ SAF_Subsidize_British_and_Portuguese_Immigrants_desc:0 "Assisted passages for British, Dutch and Portuguese settlers will bring skilled workers to the Union, paid for out of the public purse."
++ SAF_Promote_an_Anglo_African_Identity_desc:0 "The government will promote a shared white South African identity, bilingual and Commonwealth-minded, to blunt Afrikaner nationalism."
++
++ # SAF_1950s rework: tooltips
++ SAF_korean_war_begun_tt:0 "The §YKorean War§! has begun."
++ SAF_namibia_10year_tt:0 "The United Nations proposed a §Y10-year trusteeship§!."
++ SAF_namibia_independent_tt:0 "The United Nations proposed §Yimmediate independence§!."
++ SAF_up_won_1953_tt:0 "The §YUnited Party§! won the 1953 election, or no election was held and the United Party governs after 1953."
++ SAF_np_won_1953_tt:0 "The §YNational Party§! won the 1953 election, or no election was held and the National Party governs after 1953."
++ SAF_up_won_1958_tt:0 "The §YUnited Party§! won the 1958 election, or no election was held and the United Party governs after 1958."
++ SAF_np_won_1958_tt:0 "The §YNational Party§! won the 1958 election, or no election was held and the National Party governs after 1958."
++ SAF_succession_fallback_tt:0 "Normally decided by §YMalan's retirement§! in mid-1954. If no successor was named, can be chosen from §Y1 August 1954§!."
++ SAF_uranium_request_tt:0 "The §YUnited States§! is asked to sign uranium purchase contracts. If it agrees, we and the USA (and Britain, if at peace with us) sign trade treaties and the Witwatersrand (Gauteng) gains §G20§! development progress. If it refuses, nothing is signed."
++ SAF_uranium_no_partner_tt:0 "With no American buyer, we build the uranium plants ourselves: Gauteng gains §G10§! development progress."
++ SAF_mdaa_request_tt:0 "The §YUnited States§! is asked to sign a Mutual Defence Assistance Agreement. If it agrees, we gain §YAmerican Defence Assistance§! for 3 years and both sides improve relations. If it refuses, relations worsen slightly."
++ SAF_eng_arms_request_tt:0 "§YBritain§! is asked to sell us the equipment. If it agrees, the equipment is delivered and our spending in that service rises one step. If it refuses, nothing is delivered."
++ SAF_usa_arms_request_tt:0 "The §YUnited States§! is asked to sell us the aircraft. If it agrees, they are delivered (the Sabres also raise air spending one step). It is more willing if we have a defence assistance agreement. If it refuses, nothing is delivered."
++ SAF_no_supplier_tt:0 "No willing supplier: the request is not sent and we gain a little experience instead."
++ SAF_simonstown_request_tt:0 "§YBritain§! is asked to hand over §YSimonstown§!. If it agrees, the base is transferred (if Britain still holds it), we buy four frigates and naval spending rises one step. If it refuses, we gain §Y15§! naval experience."
++ SAF_commonwealth_trade_tt:0 "§YCanada§!, §YAustralia§!, §YNew Zealand§! and §YRhodesia§! are each offered a trade treaty. Each that accepts signs one with us."
++ SAF_white_immigration_tt:0 "Raises the quarterly arrival of white immigrants in the §YSouth African demographics§! system."
++ SAF_apartheid_rollback_tt:0 "Rolls back §YApartheid§! law: the Apartheid modifier loses §R2.5%§! stability and war support, and its conscription penalty eases by §G2.5%§!."
++ SAF_workers_already_low_tt:0 "Our §YWorkers' Rights Policy§! is already at or below §YNo Legal Labour Protection§!."
++
++ # SAF_1950s rework: spirits
++ SAF_ore_exports:0 "Ore Export Contracts"
++ SAF_ore_exports_desc:0 "Long-term contracts for manganese, chrome and uranium let the Union set the terms of its mineral sales."
++ SAF_forced_removals:0 "Forced Removals"
++ SAF_forced_removals_desc:0 "Whole communities are being moved under the Group Areas and squatting laws. The removals cost police time, break up workforces and leave lasting anger."
++ SAF_pass_laws:0 "Pass Laws"
++ SAF_pass_laws_desc:0 "Every African adult must carry a reference book. Influx control keeps labour out of the cities and fills the courts and prisons with pass offenders."
++ SAF_job_reservation:0 "Job Reservation"
++ SAF_job_reservation_desc:0 "Skilled categories of work are reserved for white workers by ministerial order, raising wages and lowering productivity."
++ SAF_us_defence_assistance:0 "American Defence Assistance"
++ SAF_us_defence_assistance_desc:0 "Under the 1951 Mutual Defence Assistance Agreement the Union may buy American equipment on favourable terms."
++
++ # SAF_1950s rework: events
++ SAF_namibia.1.a:0 "The question must be settled."
++ SAF_namibia.10.a:0 "Accept a ten-year trusteeship."
++ SAF_namibia.10.b:0 "Agree to independence."
++ SAF_namibia.11.a:0 "The trusteeship begins."
++ SAF_namibia.12.a:0 "South West Africa is independent."
++ SAF_namibia.2.a:0 "South West Africa is part of the Union."
++ SAF_namibia.13.a:0 "The trusteeship has ended."
++ SAF_event.10.t:0 "South African Uranium Offer"
++ SAF_event.10.d:0 "[From.GetNameDefCap] offers long-term contracts for uranium extracted from the tailings of the Witwatersrand gold mines, in return for finance for the extraction plants. The Combined Development Agency, which we run with Britain, would take the output."
++ SAF_event.10.a:0 "Sign the contracts."
++ SAF_event.10.b:0 "We do not need their uranium."
++ SAF_event.11.t:0 "South Africa Seeks a Defence Agreement"
++ SAF_event.11.d:0 "[From.GetNameDefCap] asks for a Mutual Defence Assistance Agreement, which would let it buy American military equipment and send officers for training. Its racial policies are controversial, but it controls the Cape route and sells us uranium."
++ SAF_event.11.a:0 "Sign the agreement."
++ SAF_event.11.b:0 "Decline politely."
++ SAF_event.12.t:0 "South African Arms Order"
++ SAF_event.12.d:0 "[From.GetNameDefCap] wants to buy British military equipment: jet fighters, army equipment or tanks, according to its order. The sale would support our arms industry and keep the Union's forces on British standards."
++ SAF_event.12.a:0 "Approve the sale."
++ SAF_event.12.b:0 "Refuse the export licence."
++ SAF_event.13.t:0 "South African Aircraft Order"
++ SAF_event.13.d:0 "[From.GetNameDefCap] wants to buy American aircraft: surplus Mustangs, Sabres or Sikorsky helicopters, according to its order."
++ SAF_event.13.a:0 "Approve the sale."
++ SAF_event.13.b:0 "Refuse the sale."
++ SAF_event.14.t:0 "South African Trade Proposal"
++ SAF_event.14.d:0 "[From.GetNameDefCap] offers us a preferential trade agreement within the Commonwealth: lower duties on its wine, fruit and minerals in return for lower duties on our goods."
++ SAF_event.14.a:0 "Sign the agreement."
++ SAF_event.14.b:0 "Decline."
++ SAF_event.15.t:0 "The Simonstown Proposal"
++ SAF_event.15.d:0 "[From.GetNameDefCap] asks us to hand over the naval base at Simonstown. In return it will buy frigates from British yards and guarantee the Royal Navy the use of the base in war."
++ SAF_event.15.a:0 "Agree to the transfer."
++ SAF_event.15.b:0 "Simonstown stays British."

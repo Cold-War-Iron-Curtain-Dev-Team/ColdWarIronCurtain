@@ -1,0 +1,3444 @@
+diff --git a/Cold War Iron Curtain/common/decisions/UAR_Decisions.txt b/Cold War Iron Curtain/common/decisions/UAR_Decisions.txt
+index d274aa4840..aeb3551414 100644
+--- a/Cold War Iron Curtain/common/decisions/UAR_Decisions.txt	
++++ b/Cold War Iron Curtain/common/decisions/UAR_Decisions.txt	
+@@ -13,6 +13,8 @@ influence_desicions = {
+ 			
+ 		}
+ 		available = {
++			country_exists = JOR
++			JOR = { is_subject = no NOT = { has_war_with = EGY } }
+ 			tag = EGY
+ 			date > 1957.04.01
+ 		}
+@@ -30,7 +32,7 @@ influence_desicions = {
+ 		fire_only_once = yes
+ 
+ 		ai_will_do = {
+-			factor = 1000
++			factor = 10
+ 		}
+ 	}
+ 	Launch_Coup_SAU = {
+@@ -46,6 +48,8 @@ influence_desicions = {
+ 			}
+ 		}
+ 		available = {
++			country_exists = SAU
++			SAU = { is_subject = no NOT = { has_war_with = EGY } }
+ 			tag = EGY
+ 			date > 1958.05.01
+ 		}
+@@ -61,7 +65,11 @@ influence_desicions = {
+ 		fire_only_once = yes
+ 
+ 		ai_will_do = {
+-			factor = 1000
++			factor = 10
++			modifier = {
++				factor = 0
++				is_historical_focus_on = yes
++			}
+ 		}
+ 	}
+ 	Launch_Coup_YEM = {
+@@ -77,6 +85,8 @@ influence_desicions = {
+ 			}
+ 		}
+ 		available = {
++			country_exists = YEM
++			YEM = { is_subject = no NOT = { has_war_with = EGY } }
+ 			tag = EGY
+ 			date > 1962.09.01
+ 		}
+@@ -92,7 +102,7 @@ influence_desicions = {
+ 		fire_only_once = yes
+ 
+ 		ai_will_do = {
+-			factor = 1000
++			factor = 10
+ 		}
+ 	}
+ }
+\ No newline at end of file
+diff --git a/Cold War Iron Curtain/common/ideas/egypt.txt b/Cold War Iron Curtain/common/ideas/egypt.txt
+index d39f6dc8af..014aba4f30 100644
+--- a/Cold War Iron Curtain/common/ideas/egypt.txt	
++++ b/Cold War Iron Curtain/common/ideas/egypt.txt	
+@@ -540,7 +540,7 @@ ideas = {
+ 				production_speed_industrial_complex_factor = 0.05
+ 				production_speed_arms_factory_factor = 0.05
+ 				industrial_capacity_factory = 0.05
+-				MONTHLY_POPULATION = 0.05
++				monthly_population = 0.05
+ 				research_speed_factor = 0.02
+ 				political_power_factor = 0.35
+ 				conscription = 0.010
+@@ -727,7 +727,68 @@ ideas = {
+ 			}
+ 			picture = generic_production_bonus
+     	}
+-		
+-	
++
++		# UAR_60s tree. Arab socialism line: Nationalization Campaigns adds it,
++		# The National Charter upgrades it, Economic Liberalization retires it.
++		UAR_arab_socialism = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = Socialist_oriented_countries
++			modifier = {
++				tax_rate_corporate = 0.05
++				productivity_factor = -0.03
++				nationalist_drift = 0.02
++			}
++		}
++		UAR_arab_socialism_charter = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = Vanguard
++			modifier = {
++				tax_rate_corporate = 0.08
++				productivity_factor = -0.04
++				nationalist_drift = 0.03
++				education_gain_rate = 0.02
++			}
++		}
++		# Partial Liberation of Palestine (Six-Day War won).
++		UAR_pan_arab_leadership = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = arab_league
++			modifier = {
++				war_support_factor = 0.05
++				opinion_gain_monthly_same_ideology_factor = 0.2
++				drift_defence_factor = 0.15
++			}
++		}
++		# an-Naksah (Six-Day War lost). Timed; Sack the Military Ministers ends it early.
++		UAR_naksa = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = chi_crisis
++			modifier = {
++				stability_factor = -0.05
++				war_support_factor = -0.10
++				army_morale_factor = -0.10
++				political_power_factor = -0.10
++			}
++		}
++		# Soviet Aid accepted by Moscow (egypte.20). Timed.
++		UAR_soviet_technicians = {
++			allowed = { always = no }
++			allowed_civil_war = { always = yes }
++			removal_cost = -1
++			picture = Soviet_Technical_Advisors
++			modifier = {
++				research_speed_factor = 0.03
++				production_speed_industrial_complex_factor = 0.10
++				production_speed_infrastructure_factor = 0.10
++			}
++		}
+ 	}
+ }
+\ No newline at end of file
+diff --git a/Cold War Iron Curtain/common/national_focus/UAR_60s.txt b/Cold War Iron Curtain/common/national_focus/UAR_60s.txt
+index 766c0418b8..16baa7a60b 100644
+--- a/Cold War Iron Curtain/common/national_focus/UAR_60s.txt	
++++ b/Cold War Iron Curtain/common/national_focus/UAR_60s.txt	
+@@ -4,137 +4,181 @@ focus_tree = {
+ 		factor = 0
+ 	}
+ 	default = no
++	### Roots ###
+ 	focus = {
+ 		id = UAR_Economic_Affairs
+-		completion_reward = {
+-		}
+ 		icon = GFX_Gold
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		x = 5
+ 		y = 0
+ 		completion_reward = {
+-			add_offsite_building = {
+-				type = industrial_complex
+-				level = 2
++			if = {
++				limit = {
++					check_variable = { development_level_value < 4 }
++				}
++				set_temp_variable = { policy_level_target_temp = development_level_value }
++				add_to_temp_variable = { policy_level_target_temp = 1 }
++				custom_effect_tooltip = UAR_development_policy_step_tt
++				cwic_set_development_policy = yes
+ 			}
++			step_towards_planned = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_The_Nasser_Era
+-		completion_reward = {
+-		}
+ 		icon = GFX_nasser
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 21
+ 		y = 0
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 50
++			if = {
++				limit = { has_idea = illegitimate_government }
++				remove_ideas = illegitimate_government
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_The_United_Arab_Republic_Armed_Forces
+-		completion_reward = {
+-		}
+ 		icon = GFX_egy_eagle
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 42
+ 		y = 0
+ 		completion_reward = {
+-			army_experience = 25
+-			air_experience = 25
+-			navy_experience = 25
++			army_experience = 15
++			air_experience = 15
++			navy_experience = 15
+ 		}
+ 	}
++	# Completed by SIX_DAYS_WAR.207 / .208 when the border war starts. Takeable by hand only if Israel is gone.
+ 	focus = {
+ 		id = UAR_The_Six_Days_War
+-		completion_reward = {
+-		}
+ 		icon = GFX_Six_Days_War_Arab
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 21
+ 		y = 12
++		prerequisite = {
++			focus = UAR_Close_the_Straits_of_Tiran
++		}
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = UAR_israel_gone_tt
++				NOT = { country_exists = ISR }
++			}
++		}
++		completion_reward = {
++			add_war_support = 0.05
++			army_experience = 10
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
++	### Economy ###
+ 	focus = {
+ 		id = UAR_Establish_El_Nasr_Automotive_Manufacturing_Company
+-		completion_reward = {
+-		}
+ 		icon = GFX_Auto_Factories
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Economic_Affairs
+ 		}
+ 		x = 3
+ 		y = 1
+ 		completion_reward = {
+-			807 = {
+-				add_extra_state_shared_building_slots = 3
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 3
+-					instant_build = yes
++			set_temp_variable = { ci_auto = 2 }
++			set_temp_variable = { ci_vehicles_out = 0.03 }
++			cwic_add_consumer_industry = yes
++			if = {
++				limit = {
++					807 = { is_owned_by = ROOT is_controlled_by = ROOT }
++				}
++				807 = {
++					set_temp_variable = { development_progress_change = 10 }
++					custom_effect_tooltip = UAR_dev_giza_10_tt
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Helwan_Steelworks
+-		completion_reward = {
+-		}
+ 		icon = GFX_Communist_Steel_Mills
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Establish_El_Nasr_Automotive_Manufacturing_Company
+ 		}
+ 		x = 1
+ 		y = 2
+ 		completion_reward = {
+-			807 = {
+-				add_extra_state_shared_building_slots = 3
+-				add_building_construction = {
+-					type = steel_factory
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = {
++					807 = {
++						is_owned_by = ROOT
++						is_controlled_by = ROOT
++						free_building_slots = { building = steel_factory size > 0 include_locked = yes }
++					}
++				}
++				807 = {
++					add_building_construction = {
++						type = steel_factory
++						level = 1
++						instant_build = yes
++					}
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 15 }
++					custom_effect_tooltip = UAR_dev_capital_15_tt
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Agricultural_Modernization
+-		completion_reward = {
+-		}
+ 		icon = GFX_Irrigation_Pipes
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Economic_Affairs
+ 		}
+ 		x = 7
+ 		y = 1
+ 		completion_reward = {
++			custom_effect_tooltip = UAR_nile_water_tt
+ 			every_owned_state = {
++				limit = {
++					OR = {
++						state = 446
++						state = 447
++						state = 456
++						state = 806
++						state = 807
++						state = 1674
++					}
++					is_controlled_by = ROOT
++				}
+ 				add_building_construction = {
+ 					type = water_infrastructure
+ 					level = 1
+@@ -145,13 +189,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Expand_the_Middle_Class
+-		completion_reward = {
+-		}
+ 		icon = GFX_Cash_and_Carry
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Agricultural_Modernization
+ 		}
+@@ -161,31 +203,26 @@ focus_tree = {
+ 		x = 5
+ 		y = 2
+ 		completion_reward = {
+-			capital_scope = {
+-				add_building_construction = {
+-					type = office_park
+-					level = 2
+-					instant_build = yes
++			increase_service_policy = yes
++			if = {
++				limit = {
++					447 = { is_owned_by = ROOT is_controlled_by = ROOT }
+ 				}
+-			}
+-			447 = {
+-				add_building_construction = {
+-					type = office_park
+-					level = 2
+-					instant_build = yes
++				447 = {
++					set_temp_variable = { development_progress_change = 10 }
++					custom_effect_tooltip = UAR_dev_alexandria_10_tt
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Ensure_University_Access
+-		completion_reward = {
+-		}
+ 		icon = GFX_universities
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Expand_the_Middle_Class
+ 		}
+@@ -195,18 +232,18 @@ focus_tree = {
+ 		x = 2
+ 		y = 3
+ 		completion_reward = {
+-			add_research_slot = 1
++			increase_education_rate = yes
++			set_temp_variable = { college_change = 3 }
++			nep_ed_increase_college = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Soviet_Aid
+-		completion_reward = {
+-		}
+ 		icon = GFX_SOV_Technical_Aid
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Ensure_University_Access
+ 		}
+@@ -215,24 +252,28 @@ focus_tree = {
+ 		}
+ 		x = 4
+ 		y = 4
+-		completion_reward = {
+-			add_timed_idea = {
+-				idea = soviet_technical_advisors_PRC
+-				days = 1000
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
+ 			}
+-			set_variable = { THIS.idea_len_@token:soviet_technical_advisors_PRC = 1000 }
+-			set_variable = { THIS.idea_date_@token:soviet_technical_advisors_PRC = global.num_days }
++		}
++		completion_reward = {
++			custom_effect_tooltip = UAR_Soviet_Aid_tt
++			SOV = { country_event = egypte.20 }
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Economic_Growth
+-		completion_reward = {
+-		}
+ 		icon = GFX_PileofMoney
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Agricultural_Modernization
+ 		}
+@@ -241,21 +282,19 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = economic_growth
+-				days = 1625
++				days = 730
+ 			}
+-			set_variable = { THIS.idea_len_@token:economic_growth = 1625 }
++			set_variable = { THIS.idea_len_@token:economic_growth = 730 }
+ 			set_variable = { THIS.idea_date_@token:economic_growth = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Industrializaiton_Inititiative
+-		completion_reward = {
+-		}
+ 		icon = GFX_industrial_methods
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Expand_the_Middle_Class
+ 		}
+@@ -275,13 +314,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Expand_Housing
+-		completion_reward = {
+-		}
+ 		icon = GFX_Urbanisation
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Industrializaiton_Inititiative
+ 		}
+@@ -291,15 +328,23 @@ focus_tree = {
+ 		x = 6
+ 		y = 4
+ 		completion_reward = {
++			custom_effect_tooltip = UAR_dev_cities_10_tt
+ 			every_owned_state = {
+-				add_extra_state_shared_building_slots = 1
++				limit = {
++					OR = {
++						state = 446
++						state = 447
++						state = 807
++					}
++					is_controlled_by = ROOT
++				}
++				set_temp_variable = { development_progress_change = 10 }
++				cwic_add_development_progress = yes
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Complete_the_Aswan_Dam
+-		completion_reward = {
+-		}
+ 		icon = GFX_Aswan_Dam
+ 		search_filters = {
+ 			IC_FILTER
+@@ -313,63 +358,78 @@ focus_tree = {
+ 		}
+ 		x = 5
+ 		y = 5
++		available = {
++			date > 1964.5.14
++			456 = { is_owned_by = ROOT is_controlled_by = ROOT }
++		}
+ 		completion_reward = {
+ 			news_event = aswan.100
+ 			456 = {
+-				add_building_construction = { type = renewable_powerplant level = 5 instant_build = yes }
++				terraforming_or_something_idk = yes
+ 				add_building_construction = {
+ 					type = water_infrastructure
+-					level = 4
+-					instant_build = yes
+-				}
+-				add_building_construction = {
+-					type = infrastructure
+ 					level = 2
+ 					instant_build = yes
+ 				}
++				if = {
++					limit = {
++						free_building_slots = { building = renewable_powerplant size > 1 include_locked = yes }
++					}
++					add_building_construction = {
++						type = renewable_powerplant
++						level = 2
++						instant_build = yes
++					}
++				}
++				else = {
++					add_extra_state_shared_building_slots = 2
++					add_building_construction = {
++						type = renewable_powerplant
++						level = 2
++						instant_build = yes
++					}
++				}
+ 			}
+ 		}
+ 	}
++	### Nationalization ###
+ 	focus = {
+ 		id = UAR_The_Nationalization_Campaigns
+-		completion_reward = {
+-		}
+ 		icon = GFX_StateControl
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_The_Nasser_Era
+ 		}
+ 		x = 14
+ 		y = 1
+ 		completion_reward = {
+-			add_ideas = communism_intensifies
++			add_ideas = UAR_arab_socialism
++			step_towards_public = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Nationalize_Banking_Industry
+-		completion_reward = {
+-		}
+ 		icon = GFX_rebrandbanks
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_The_Nationalization_Campaigns
+ 		}
+ 		x = 12
+ 		y = 2
+ 		completion_reward = {
+-			add_ideas = nationalized_resources
++			step_towards_public = yes
++			set_temp_variable = { corruption_change_temp = -0.02 }
++			cwic_change_corruption = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Land_Reform
+-		completion_reward = {
+-		}
+ 		icon = GFX_wheat
+ 		search_filters = {
+ 			IC_FILTER
+@@ -381,78 +441,82 @@ focus_tree = {
+ 		x = 12
+ 		y = 3
+ 		completion_reward = {
++			custom_effect_tooltip = UAR_dev_rural_nile_10_tt
+ 			every_owned_state = {
+ 				limit = {
+-					NOT = {
+-						has_state_flag = desert
++					OR = {
++						state = 456
++						state = 806
++						state = 1674
+ 					}
++					is_controlled_by = ROOT
+ 				}
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 1
+-					instant_build = yes
+-				}
++				set_temp_variable = { development_progress_change = 10 }
++				cwic_add_development_progress = yes
++			}
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.03
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Seize_the_Cotton_Industry
+-		completion_reward = {
+-		}
+ 		icon = GFX_CottonFocus
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_The_Nationalization_Campaigns
+ 		}
+ 		x = 16
+ 		y = 2
+ 		completion_reward = {
++			step_towards_planned = yes
+ 			add_tech_bonus = {
+ 				name = agri_tech_bonus
+-				bonus = 1
+-				uses = 2
++				bonus = 0.5
++				uses = 1
+ 				category = agriculture
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Strengthen_Unions
+-		completion_reward = {
+-		}
+ 		icon = GFX_Workers_Councils
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Seize_the_Cotton_Industry
+ 		}
+ 		x = 16
+ 		y = 3
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_union_temp_0
+-				remove_ideas = policy_union_temp_1
+-				remove_ideas = policy_union_temp_2
+-				remove_ideas = policy_union_temp_3
+-				remove_ideas = policy_union_temp_4
++			if = {
++				limit = {
++					check_variable = { current_workers_policy < 4 }
++				}
++				set_temp_variable = { policy_target_temp = 4 }
++				swap_workers_ideas = yes
++			}
++			else = {
++				add_popularity = {
++					ideology = nationalist
++					popularity = 0.03
++				}
+ 			}
+-			add_ideas = policy_union_temp_3
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Eliminate_Interest_Rates_for_Farmers
+-		completion_reward = {
+-		}
+ 		icon = GFX_Agricultural_Mechanization
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Strengthen_Unions
+ 		}
+@@ -462,13 +526,18 @@ focus_tree = {
+ 		x = 14
+ 		y = 4
+ 		completion_reward = {
++			increase_welfare_rate = yes
++			custom_effect_tooltip = UAR_farm_complex_tt
+ 			every_owned_state = {
+ 				limit = {
+-					NOT = {
+-						has_state_flag = desert
++					OR = {
++						state = 456
++						state = 806
++						state = 1674
+ 					}
++					is_controlled_by = ROOT
++					free_building_slots = { building = agri_industrial_complex size > 0 include_locked = yes }
+ 				}
+-				add_extra_state_shared_building_slots = 1
+ 				add_building_construction = {
+ 					type = agri_industrial_complex
+ 					level = 1
+@@ -477,15 +546,15 @@ focus_tree = {
+ 			}
+ 		}
+ 	}
++	### Six-Day War: victory ###
++	# Completed by SIX_DAYS_WAR.24. Takeable by hand only if Israel is gone.
+ 	focus = {
+ 		id = UAR_The_Partial_Liberation_of_Palestine
+-		completion_reward = {
+-		}
+ 		icon = GFX_palestine
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		mutually_exclusive = {
+ 			focus = UAR_an_Naksah
+ 		}
+@@ -495,96 +564,113 @@ focus_tree = {
+ 		x = 15
+ 		y = 13
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = UAR_israel_gone_tt
++				NOT = { country_exists = ISR }
++			}
++		}
++		completion_reward = {
++			add_ideas = UAR_pan_arab_leadership
++		}
++		ai_will_do = {
++			factor = 10
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Expulsion_of_the_Jewish_Population
+-		completion_reward = {
+-		}
+ 		icon = GFX_pop_expulsion
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_Partial_Liberation_of_Palestine
+ 		}
+ 		x = 16
+ 		y = 14
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_war_support = 0.1
+-			755 = {
+-				set_state_name = "Umm al-rashrash"
+-				add_manpower = -50000
+-				add_core_of = EGY
+-			}
+-			ISR = {
+-				capital_scope = {
+-					add_manpower = 50000
++			add_war_support = 0.05
++			if = {
++				limit = {
++					755 = { is_owned_by = ROOT }
++				}
++				755 = {
++					set_state_name = "Umm al-rashrash"
++					add_manpower = -50000
++					add_core_of = ROOT
+ 				}
+-				every_owned_state = {
+-					add_core_of = EGY
++				if = {
++					limit = { country_exists = ISR }
++					ISR = {
++						capital_scope = {
++							add_manpower = 50000
++						}
++					}
++				}
++			}
++			if = {
++				limit = { country_exists = ISR }
++				ISR = {
++					every_owned_state = {
++						add_claim_by = EGY
++					}
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Destabilize_Saudi_Arabia
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_parliament_handshake
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Expulsion_of_the_Jewish_Population
+ 		}
+ 		x = 18
+ 		y = 15
++		available = {
++			country_exists = SAU
++		}
++		bypass = {
++			NOT = { country_exists = SAU }
++		}
+ 		completion_reward = {
+-			add_war_support = 0.05
+-			EGY = {
+-				SAU = {
+-					add_stability = -0.1
+-					add_war_support = -0.1
+-					add_popularity = {
+-						ideology = nationalist
+-						popularity = 0.15
+-					}
++			SAU = {
++				add_stability = -0.1
++				add_war_support = -0.05
++				add_popularity = {
++					ideology = nationalist
++					popularity = 0.10
+ 				}
+ 			}
+ 		}
+ 	}
++	### Syria and the union ###
+ 	focus = {
+ 		id = UAR_State_of_the_National_Union
+-		completion_reward = {
+-		}
+ 		icon = GFX_microphone
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_Nasser_Era
+ 		}
+ 		x = 21
+ 		y = 1
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 50
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Stack_the_Government_with_Egyptians
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_internal_dissent
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_State_of_the_National_Union
+ 		}
+@@ -593,47 +679,64 @@ focus_tree = {
+ 		}
+ 		x = 19
+ 		y = 2
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = UAR_holds_damascus_tt
++				owns_state = 554
++			}
++		}
+ 		completion_reward = {
+-			add_stability = 0.05
++			add_stability = 0.03
+ 			add_popularity = {
+ 				ideology = nationalist
+ 				popularity = 0.05
+ 			}
++			custom_effect_tooltip = UAR_Stack_the_Government_with_Egyptians_tt
++		}
++		ai_will_do = {
++			factor = 3
++			modifier = {
++				factor = 10
++				is_historical_focus_on = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Nationalize_Syrian_Assets
+-		completion_reward = {
+-		}
+ 		icon = GFX_Seize_Industry
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Stack_the_Government_with_Egyptians
+ 		}
+ 		x = 19
+ 		y = 3
+-		completion_reward = {
+-			add_offsite_building = {
+-				type = industrial_complex
+-				level = 2
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = UAR_holds_damascus_tt
++				owns_state = 554
+ 			}
++		}
++		bypass = {
++			NOT = { owns_state = 554 }
++		}
++		completion_reward = {
++			step_towards_public = yes
++			custom_effect_tooltip = UAR_Nationalize_Syrian_Assets_tt
+ 			hidden_effect = {
+-				country_event = Syria_Seccession.1
++				country_event = { id = Syria_Seccession.1 days = 30 }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Integrate_Baathist_Representation
+-		completion_reward = {
+-		}
+ 		icon = GFX_Baaths_UAR
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_State_of_the_National_Union
+ 		}
+@@ -642,23 +745,34 @@ focus_tree = {
+ 		}
+ 		x = 23
+ 		y = 2
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = UAR_holds_damascus_tt
++				owns_state = 554
++			}
++		}
+ 		completion_reward = {
+ 			add_popularity = {
+ 				ideology = fascism
+-				popularity = 0.15
++				popularity = 0.10
++			}
++			add_stability = -0.03
++		}
++		ai_will_do = {
++			factor = 1
++			modifier = {
++				factor = 0
++				is_historical_focus_on = yes
+ 			}
+-			add_political_power = 50
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Limit_Economic_Centralization_in_Syria
+-		completion_reward = {
+-		}
+ 		icon = GFX_syrian_economic_autonomy
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Integrate_Baathist_Representation
+ 		}
+@@ -667,17 +781,29 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_stability = 0.05
+ 			set_country_flag = syria_uar_final
++			custom_effect_tooltip = UAR_syria_stays_tt
++			every_owned_state = {
++				limit = {
++					OR = {
++						state = 554
++						state = 677
++						state = 893
++					}
++					is_controlled_by = ROOT
++				}
++				set_temp_variable = { development_progress_change = 10 }
++				cwic_add_development_progress = yes
++			}
+ 		}
+ 	}
++	### Faith and education ###
+ 	focus = {
+ 		id = UAR_Modernize_Al_Azhar
+-		completion_reward = {
+-		}
+ 		icon = GFX_Mosque_Icon
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_The_Nasser_Era
+ 		}
+@@ -689,49 +815,60 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Teach_Evolution_in_Schools
+-		completion_reward = {
+-		}
+ 		icon = GFX_prioritize_western_education
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Modernize_Al_Azhar
+ 		}
+ 		x = 26
+ 		y = 2
+ 		completion_reward = {
+-			add_ideas = more_escuelas
++			set_temp_variable = { secondary_change = 3 }
++			nep_ed_increase_secondary = yes
++			add_popularity = {
++				ideology = islamism
++				popularity = 0.02
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Establish_Coeducational_Education
+-		completion_reward = {
+-		}
+ 		icon = GFX_Brainpower
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Teach_Evolution_in_Schools
+ 		}
+ 		x = 26
+ 		y = 3
+ 		completion_reward = {
+-			add_ideas = gen_equal_1
++			if = {
++				limit = {
++					check_variable = { current_womens_policy < 3 }
++				}
++				set_temp_variable = { policy_target_temp = 3 }
++				swap_womens_ideas = yes
++			}
++			else = {
++				set_temp_variable = { secondary_change = 2 }
++				nep_ed_increase_secondary = yes
++			}
+ 		}
+ 	}
++	### Six-Day War: defeat ###
++	# Completed by SIX_DAYS_WAR.23, .27 and .28.
+ 	focus = {
+ 		id = UAR_an_Naksah
+-		completion_reward = {
+-		}
+ 		icon = GFX_BurningGlobe
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		mutually_exclusive = {
+ 			focus = UAR_The_Partial_Liberation_of_Palestine
+ 		}
+@@ -744,6 +881,7 @@ focus_tree = {
+ 			always = no
+ 		}
+ 		completion_reward = {
++			add_timed_idea = { idea = UAR_naksa days = 1095 }
+ 			custom_effect_tooltip = naksah_uar_dissolution_tt
+ 			hidden_effect = {
+ 				if = {
+@@ -779,53 +917,58 @@ focus_tree = {
+ 				release = LBA
+ 			}
+ 		}
++		ai_will_do = {
++			factor = 1
++		}
+ 	}
+ 	focus = {
+ 		id = UAR_Arrest_Egyptian_Jews
+-		completion_reward = {
+-		}
+ 		icon = GFX_DeathTracks
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = UAR_an_Naksah
+ 		}
+ 		x = 26
+ 		y = 14
+ 		completion_reward = {
+-			add_stability = 0.02
+ 			country_event = an_Naksah.1
++			if = {
++				limit = {
++					check_variable = { current_minorities_policy > 2 }
++				}
++				set_temp_variable = { policy_target_temp = 2 }
++				swap_minorities_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Encourage_Exports
+-		completion_reward = {
+-		}
+ 		icon = GFX_POR_Encourage_Cashew_Exports
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Arrest_Egyptian_Jews
+ 		}
+ 		x = 24
+ 		y = 15
+ 		completion_reward = {
+-			add_ideas = gen_openist_1
++			set_temp_variable = { Credit_Progress_Adjuster = 10 }
++			increase_credit_rating_progress = yes
++			step_towards_market = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Combat_Wahhabism
+-		completion_reward = {
+-		}
+ 		icon = GFX_Crush_the_Muslim_Brotherhood
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Modernize_Al_Azhar
+ 		}
+@@ -836,48 +979,54 @@ focus_tree = {
+ 				ideology = Salafism
+ 				popularity = -0.05
+ 			}
+-			EGY = {
++			if = {
++				limit = { country_exists = SAU }
+ 				add_opinion_modifier = {
+ 					target = SAU
+-					modifier = large_decrease
++					modifier = medium_decrease
+ 				}
+-			}
+-			SAU = {
+-				add_opinion_modifier = {
+-					target = EGY
+-					modifier = large_decrease
++				SAU = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_decrease
++					}
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Recognize_Alawites_Druze_and_Shia_as_Muslims
+-		completion_reward = {
+-		}
+ 		icon = GFX_Alawite_Icon
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Combat_Wahhabism
+ 		}
+ 		x = 30
+ 		y = 3
+ 		completion_reward = {
+-			add_political_power = 150
+ 			country_event = Al_Azhar.1
++			if = {
++				limit = {
++					check_variable = { current_minorities_policy < 3 }
++				}
++				set_temp_variable = { policy_target_temp = 3 }
++				swap_minorities_ideas = yes
++			}
++			else = {
++				add_political_power = 50
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Establish_the_Arab_Socialist_Union
+-		completion_reward = {
+-		}
+ 		icon = GFX_Arab_Socialist_Union
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Establish_Coeducational_Education
+ 		}
+@@ -893,110 +1042,138 @@ focus_tree = {
+ 				long_name = "al-Ittihad al-Istiraki al-'Arabi"
+ 				name = "ASU"
+ 			}
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.05
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Settle_Palestinian_Refugees
+-		completion_reward = {
+-		}
+ 		icon = GFX_Generic_Refugee_Focus
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_an_Naksah
+ 		}
+ 		x = 28
+ 		y = 14
+ 		completion_reward = {
+-			add_stability = 0.01
+ 			capital_scope = {
+ 				add_manpower = 60000
+ 			}
+-			447 = {
+-				add_manpower = 40000
++			if = {
++				limit = { 447 = { is_owned_by = ROOT } }
++				447 = {
++					add_manpower = 40000
++				}
+ 			}
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Economic_Liberalization
+-		completion_reward = {
+-		}
+ 		icon = GFX_Deregulation
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Settle_Palestinian_Refugees
+ 		}
+ 		x = 30
+ 		y = 15
+ 		completion_reward = {
+-			add_ideas = activate_capitalism
++			step_towards_private = yes
++			if = {
++				limit = { has_idea = UAR_arab_socialism_charter }
++				swap_ideas = {
++					remove_idea = UAR_arab_socialism_charter
++					add_idea = UAR_arab_socialism
++				}
++			}
++			else_if = {
++				limit = { has_idea = UAR_arab_socialism }
++				remove_ideas = UAR_arab_socialism
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Fortify_the_Suez_Frontlines
+-		completion_reward = {
+-		}
+ 		icon = GFX_Cash_for_Forts
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Economic_Liberalization
+ 		}
+ 		x = 31
+ 		y = 16
+ 		completion_reward = {
+-			743 = {
+-				add_building_construction = {
+-					type = bunker
+-					level = 4
+-					instant_build = yes
+-					province = {
+-						all_provinces = yes
+-						limit_to_border = yes
++			if = {
++				limit = {
++					743 = { is_owned_by = ROOT is_controlled_by = ROOT }
++				}
++				743 = {
++					add_building_construction = {
++						type = bunker
++						level = 3
++						instant_build = yes
++						province = {
++							all_provinces = yes
++							limit_to_border = yes
++						}
+ 					}
+ 				}
+ 			}
++			else = {
++				army_experience = 15
++			}
+ 		}
+ 	}
++	### Navy ###
+ 	focus = {
+ 		id = UAR_The_United_Arab_Republic_Navy
+-		completion_reward = {
+-		}
+ 		icon = GFX_egy_navy
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Armed_Forces
+ 		}
+ 		x = 35
+ 		y = 1
+ 		completion_reward = {
+-			navy_experience = 50
++			navy_experience = 25
++			increase_navy_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Purchase_Project_633_Class_Submarines
+-		completion_reward = {
+-		}
+ 		icon = GFX_Import_Project_633_Class
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Navy
+ 		}
+ 		x = 33
+ 		y = 2
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
++		}
+ 		completion_reward = {
+ 			if = {
+ 				limit = {
+@@ -1004,50 +1181,62 @@ focus_tree = {
+ 				}
+ 				load_oob = UAR_Submarine_Purchase_MTG
+ 			}
+-			if = {
+-				limit = {
+-					NOT = {
+-						has_dlc = "Man the Guns"
+-					}
+-				}
++			else = {
+ 				load_oob = UAR_Submarine_Purchase_Legacy
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Expand_Alexandrian_Shipyards
+-		completion_reward = {
+-		}
+ 		icon = GFX_NavalOperations
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Navy
+ 		}
+ 		x = 37
+ 		y = 2
+ 		completion_reward = {
+-			447 = {
+-				add_extra_state_shared_building_slots = 3
+-				add_building_construction = {
+-					type = dockyard
+-					level = 3
+-					instant_build = yes
++			if = {
++				limit = {
++					447 = {
++						is_owned_by = ROOT
++						is_controlled_by = ROOT
++						free_building_slots = { building = dockyard size > 1 include_locked = yes }
++					}
++				}
++				447 = {
++					add_building_construction = {
++						type = dockyard
++						level = 2
++						instant_build = yes
++					}
++				}
++			}
++			else_if = {
++				limit = {
++					447 = { is_owned_by = ROOT is_controlled_by = ROOT }
+ 				}
++				447 = {
++					set_temp_variable = { development_progress_change = 15 }
++					custom_effect_tooltip = UAR_dev_alexandria_15_tt
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				navy_experience = 25
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Invest_in_Anti_Ship_Missles
+-		completion_reward = {
+-		}
+ 		icon = GFX_Anti_Ship_Missles
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Purchase_Project_633_Class_Submarines
+ 		}
+@@ -1059,7 +1248,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = anti_ship_missle_bonus
+-				bonus = 1.75
++				bonus = 1
+ 				uses = 2
+ 				category = asw_tech
+ 			}
+@@ -1067,13 +1256,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Develop_Naval_Special_Forces
+-		completion_reward = {
+-		}
+ 		icon = GFX_Naval_Infantry
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Invest_in_Anti_Ship_Missles
+ 		}
+@@ -1088,41 +1275,46 @@ focus_tree = {
+ 			}
+ 		}
+ 	}
++	### Army ###
+ 	focus = {
+ 		id = UAR_The_United_Arab_Republic_Army
+-		completion_reward = {
+-		}
+ 		icon = GFX_egy_army
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Armed_Forces
+ 		}
+ 		x = 42
+ 		y = 1
+ 		completion_reward = {
+-			army_experience = 50
++			army_experience = 25
++			increase_military_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Import_PT_76s
+-		available = {
+-			country_exists = SOV
+-		}
+-		completion_reward = {
+-		}
+ 		icon = GFX_PT_76
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Army
+ 		}
+ 		x = 40
+ 		y = 2
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
++		}
+ 		completion_reward = {
+ 			if = {
+ 				limit = {
+@@ -1149,34 +1341,42 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Soviet_Adivsors
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_soviet_advisors
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Army
+ 		}
+ 		x = 44
+ 		y = 2
+-		completion_reward = {
+-			add_ideas = soviet_advisors
+-		}
+-	}
+-	focus = {
+-		id = UAR_Soviet_Weaponry
+ 		available = {
+ 			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
+ 		}
+ 		completion_reward = {
++			add_timed_idea = {
++				idea = soviet_advisors
++				days = 730
++			}
++			set_variable = { THIS.idea_len_@token:soviet_advisors = 730 }
++			set_variable = { THIS.idea_date_@token:soviet_advisors = global.num_days }
+ 		}
++	}
++	focus = {
++		id = UAR_Soviet_Weaponry
+ 		icon = GFX_FocusAK47s
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Soviet_Adivsors
+ 		}
+@@ -1185,6 +1385,16 @@ focus_tree = {
+ 		}
+ 		x = 42
+ 		y = 3
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
++		}
+ 		completion_reward = {
+ 			add_equipment_to_stockpile = {
+ 				type = infantry_equipment_2
+@@ -1195,21 +1405,26 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Import_Soviet_T54s
+-		available = {
+-			country_exists = SOV
+-		}
+-		completion_reward = {
+-		}
+ 		icon = GFX_T_55
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Soviet_Weaponry
+ 		}
+ 		x = 42
+ 		y = 4
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
++		}
+ 		completion_reward = {
+ 			if = {
+ 				limit = {
+@@ -1234,39 +1449,44 @@ focus_tree = {
+ 			}
+ 		}
+ 	}
++	### Air force ###
+ 	focus = {
+ 		id = UAR_The_United_Arab_Republic_Airforce
+-		completion_reward = {
+-		}
+ 		icon = GFX_egy_air
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Armed_Forces
+ 		}
+ 		x = 50
+ 		y = 1
+ 		completion_reward = {
+-			air_experience = 50
++			air_experience = 25
++			increase_air_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Soviet_MiG_17s
+-		completion_reward = {
+-		}
+ 		icon = GFX_UAR_MiG_17
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		available = {
+ 			country_exists = SOV
++			NOT = { has_war_with = SOV }
+ 			SOV = {
+ 				has_tech = jet_multirole3
+ 			}
+ 		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
++		}
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Airforce
+ 		}
+@@ -1282,19 +1502,24 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Soviet_Sukhoi_Su_7s
+-		completion_reward = {
+-		}
+ 		icon = GFX_Soviet_SU_9
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		available = {
+ 			country_exists = SOV
++			NOT = { has_war_with = SOV }
+ 			SOV = {
+ 				has_tech = jet_multirole4
+ 			}
+ 		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
++		}
+ 		prerequisite = {
+ 			focus = UAR_The_United_Arab_Republic_Airforce
+ 		}
+@@ -1310,19 +1535,24 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Import_MiG_21s
+-		completion_reward = {
+-		}
+ 		icon = GFX_Soviet_MiG_21
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		available = {
+ 			country_exists = SOV
++			NOT = { has_war_with = SOV }
+ 			SOV = {
+ 				has_tech = jet_multirole5
+ 			}
+ 		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
++		}
+ 		prerequisite = {
+ 			focus = UAR_Soviet_Sukhoi_Su_7s
+ 		}
+@@ -1341,24 +1571,25 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Expand_Anti_Air_Capabilitites
+-		completion_reward = {
+-		}
+ 		icon = GFX_Anti_Aircraft
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Import_MiG_21s
+ 		}
+ 		x = 50
+ 		y = 4
+ 		completion_reward = {
+-			447 = {
+-				add_building_construction = {
+-					type = anti_air_building
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 447 = { is_owned_by = ROOT } }
++				447 = {
++					add_building_construction = {
++						type = anti_air_building
++						level = 2
++						instant_build = yes
++					}
+ 				}
+ 			}
+ 			capital_scope = {
+@@ -1370,10 +1601,9 @@ focus_tree = {
+ 			}
+ 		}
+ 	}
++	### The National Charter ###
+ 	focus = {
+ 		id = UAR_The_National_Charter
+-		completion_reward = {
+-		}
+ 		icon = GFX_UAR
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1388,64 +1618,76 @@ focus_tree = {
+ 		x = 21
+ 		y = 5
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = tax_increase
+-				days = 1625
++			if = {
++				limit = { has_idea = UAR_arab_socialism }
++				swap_ideas = {
++					remove_idea = UAR_arab_socialism
++					add_idea = UAR_arab_socialism_charter
++				}
+ 			}
+-			set_variable = { THIS.idea_len_@token:tax_increase = 1625 }
+-			set_variable = { THIS.idea_date_@token:tax_increase = global.num_days }
+-			add_ideas = socialist_values
+-			add_popularity = {
+-				ideology = nationalist
+-				popularity = 0.1
++			else = {
++				add_ideas = UAR_arab_socialism_charter
+ 			}
++			increase_corporate_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Womens_Rights
+-		completion_reward = {
+-		}
+ 		icon = GFX_femicon
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_National_Charter
+ 		}
+ 		x = 19
+ 		y = 6
+ 		completion_reward = {
+-			add_ideas = womens_rights
++			if = {
++				limit = {
++					check_variable = { current_womens_policy < 4 }
++				}
++				set_temp_variable = { policy_target_temp = 4 }
++				swap_womens_ideas = yes
++			}
++			else = {
++				add_political_power = 50
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Increase_the_Minimum_Wage
+-		completion_reward = {
+-		}
+ 		icon = GFX_CIC_minimal_wages
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_National_Charter
+ 		}
+ 		x = 23
+ 		y = 6
+ 		completion_reward = {
+-			add_ideas = minimum_wages
++			if = {
++				limit = {
++					check_variable = { current_workers_policy < 5 }
++				}
++				set_temp_variable = { policy_target_temp = 5 }
++				swap_workers_ideas = yes
++			}
++			else = {
++				increase_welfare_rate = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Establish_Vocational_Schools
+-		completion_reward = {
+-		}
+ 		icon = GFX_Invest_in_Education
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Increase_the_Minimum_Wage
+ 		}
+@@ -1455,63 +1697,63 @@ focus_tree = {
+ 		x = 21
+ 		y = 7
+ 		completion_reward = {
++			set_temp_variable = { secondary_change = 5 }
++			nep_ed_increase_secondary = yes
+ 			add_tech_bonus = {
+ 				name = industrial_bonus
+-				bonus = 0.85
+-				uses = 2
++				bonus = 0.5
++				uses = 1
+ 				category = industry
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Family_Planning_Programs
+-		completion_reward = {
+-		}
+ 		icon = GFX_Family_Planning
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Womens_Rights
+ 		}
+ 		x = 17
+ 		y = 7
+ 		completion_reward = {
+-			add_stability = 0.02
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Repress_the_Muslim_Brotherhood
+-		completion_reward = {
+-		}
+ 		icon = GFX_Crush_the_Muslim_Brotherhood
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Increase_the_Minimum_Wage
+ 		}
+ 		x = 25
+ 		y = 7
+ 		completion_reward = {
+-			add_ideas = repression
++			increase_cpi_policy = yes
+ 			add_popularity = {
+-				ideology = Salafism
++				ideology = islamism
+ 				popularity = -0.05
+ 			}
++			add_popularity = {
++				ideology = Salafism
++				popularity = -0.03
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Strengthen_Soviet_Ties
+-		completion_reward = {
+-		}
+ 		icon = GFX_usa_continued_diplomatic_meetings
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Establish_Vocational_Schools
+ 		}
+@@ -1520,31 +1762,45 @@ focus_tree = {
+ 		}
+ 		x = 22
+ 		y = 8
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			OR = {
++				NOT = { country_exists = SOV }
++				has_war_with = SOV
++			}
++		}
+ 		completion_reward = {
+-			add_political_power = 50
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = EGY
+-					modifier = large_increase
++			if = {
++				limit = {
++					check_variable = { Sphere_Leader = SOV.id }
+ 				}
+-			}
+-			EGY = {
+ 				add_opinion_modifier = {
+ 					target = SOV
+-					modifier = large_increase
++					modifier = medium_increase
++				}
++				SOV = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_increase
++					}
+ 				}
+ 			}
++			else = {
++				custom_effect_tooltip = UAR_Strengthen_Soviet_Ties_tt
++				SOV = { country_event = egy_elect.20 }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Encourage_Secular_Values
+-		completion_reward = {
+-		}
+ 		icon = GFX_Islamic_Secularism
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Establish_Vocational_Schools
+ 		}
+@@ -1554,18 +1810,26 @@ focus_tree = {
+ 		x = 20
+ 		y = 8
+ 		completion_reward = {
+-			add_ideas = secular_influence
++			if = {
++				limit = {
++					check_variable = { current_religion_policy < 5 }
++				}
++				set_temp_variable = { policy_target_temp = 5 }
++				swap_religious_ideas = yes
++			}
++			add_popularity = {
++				ideology = islamism
++				popularity = -0.03
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Mandate_Profit_Sharing
+-		completion_reward = {
+-		}
+ 		icon = GFX_ReopentheStockMarkets
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Encourage_Secular_Values
+ 		}
+@@ -1575,18 +1839,23 @@ focus_tree = {
+ 		x = 18
+ 		y = 9
+ 		completion_reward = {
+-			add_ideas = profit_sharing
++			if = {
++				limit = {
++					check_variable = { current_workers_policy < 6 }
++				}
++				set_temp_variable = { policy_target_temp = 6 }
++				swap_workers_ideas = yes
++			}
++			increase_corporate_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Combat_Rural_Poverty
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_Urban_Development
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Strengthen_Soviet_Ties
+ 		}
+@@ -1598,57 +1867,69 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = rural_development_spirit
+-				days = 1625
++				days = 730
+ 			}
+-			set_variable = { THIS.idea_len_@token:rural_development_spirit = 1625 }
++			set_variable = { THIS.idea_len_@token:rural_development_spirit = 730 }
+ 			set_variable = { THIS.idea_date_@token:rural_development_spirit = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Execute_Sayyed_Qutb
+-		completion_reward = {
+-		}
+ 		icon = GFX_Camp_Rafidah
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = UAR_Combat_Rural_Poverty
+ 		}
+ 		x = 23
+ 		y = 10
++		available = {
++			date > 1965.8.1
++		}
+ 		completion_reward = {
+ 			country_event = Nasser.1
+-		}
+-	}
++			add_popularity = {
++				ideology = islamism
++				popularity = -0.03
++			}
++			add_popularity = {
++				ideology = Salafism
++				popularity = 0.02
++			}
++		}
++	}
+ 	focus = {
+ 		id = UAR_Increase_Political_Repression
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_arrests
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Mandate_Profit_Sharing
+ 		}
+ 		x = 19
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = gulag_politic
++			increase_cpi_policy = yes
++			if = {
++				limit = {
++					check_variable = { current_media_policy > 2 }
++				}
++				set_temp_variable = { policy_target_temp = 2 }
++				swap_media_ideas = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Close_the_Straits_of_Tiran
+-		completion_reward = {
+-		}
+ 		icon = GFX_Into_the_Flames_of_Glory
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Execute_Sayyed_Qutb
+ 		}
+@@ -1657,77 +1938,105 @@ focus_tree = {
+ 		}
+ 		x = 21
+ 		y = 11
++		available = {
++			date > 1966.6.1
++			country_exists = ISR
++		}
++		bypass = {
++			NOT = { country_exists = ISR }
++		}
+ 		completion_reward = {
++			custom_effect_tooltip = UAR_Close_the_Straits_of_Tiran_tt
+ 			set_country_flag = straits_of_tiran_closed
+ 			news_event = Tiran_Closing.1
+ 		}
++		ai_will_do = {
++			factor = 1
++			modifier = {
++				factor = 0
++				is_historical_focus_on = yes
++				date < 1967.5.1
++			}
++		}
+ 	}
+ 	focus = {
+ 		id = UAR_Universal_Health_Care
+-		completion_reward = {
+-		}
+ 		icon = GFX_healthcare
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Family_Planning_Programs
+ 		}
+ 		x = 15
+ 		y = 8
+ 		completion_reward = {
+-			add_ideas = socialism_healthcare
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Purge_The_Military
+-		completion_reward = {
+-		}
+ 		icon = GFX_Purge_Disloyal_Officers_1
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Repress_the_Muslim_Brotherhood
+ 		}
+ 		x = 27
+ 		y = 8
+ 		completion_reward = {
+-			add_stability = 0.05
+-			add_political_power = 100
+-			add_manpower = 5000
++			add_stability = 0.03
+ 			army_experience = -25
+ 		}
+ 	}
++	### Victory path ###
+ 	focus = {
+ 		id = UAR_Revitilize_the_Pan_Arabian_Movement
+-		completion_reward = {
+-		}
+ 		icon = GFX_Pan_arab_revitilized
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_Partial_Liberation_of_Palestine
+ 		}
+ 		x = 14
+ 		y = 14
+ 		completion_reward = {
+-			add_political_power = 300
++			custom_effect_tooltip = UAR_Revitilize_the_Pan_Arabian_Movement_tt
++			every_other_country = {
++				limit = {
++					OR = {
++						tag = SYR
++						tag = IRQ
++						tag = JOR
++						tag = LEB
++						tag = YEM
++						tag = DRY
++						tag = LBA
++						tag = ALG
++						tag = SUD
++						tag = KUW
++						tag = TUN
++						tag = MOR
++					}
++					is_subject = no
++					NOT = { has_war_with = ROOT }
++				}
++				country_event = { id = egypte.21 days = 1 }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_The_Integration_of_Liberated_Palestine
+-		completion_reward = {
+-		}
+ 		icon = GFX_PAL_Icon_Nakba
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Expulsion_of_the_Jewish_Population
+ 		}
+@@ -1737,46 +2046,56 @@ focus_tree = {
+ 		x = 15
+ 		y = 15
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_war_support = 0.1
+-			755 = {
+-				add_manpower = 100000
++			add_war_support = 0.05
++			if = {
++				limit = { 755 = { is_owned_by = ROOT } }
++				755 = {
++					add_manpower = 100000
++				}
+ 			}
+-			1296 = {
+-				add_manpower = 50000
++			if = {
++				limit = { 1296 = { is_owned_by = ROOT } }
++				1296 = {
++					add_manpower = 50000
++				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Undermine_the_Hashemites
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_other_intelligence_report
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Revitilize_the_Pan_Arabian_Movement
+ 		}
+ 		x = 12
+ 		y = 15
++		available = {
++			country_exists = JOR
++		}
++		bypass = {
++			NOT = { country_exists = JOR }
++		}
+ 		completion_reward = {
+-			add_political_power = 150
+ 			JOR = {
+ 				add_stability = -0.05
++				add_popularity = {
++					ideology = nationalist
++					popularity = 0.05
++				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Resettle_Palestinian_Refugees
+-		completion_reward = {
+-		}
+ 		icon = GFX_pop_expulsion
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_Integration_of_Liberated_Palestine
+ 		}
+@@ -1786,58 +2105,76 @@ focus_tree = {
+ 		x = 16
+ 		y = 16
+ 		completion_reward = {
+-			801 = {
+-				add_manpower = 125000
++			if = {
++				limit = { 801 = { is_owned_by = ROOT } }
++				801 = {
++					add_manpower = 125000
++				}
+ 			}
+-			755 = {
+-				add_manpower = 100000
++			if = {
++				limit = { 755 = { is_owned_by = ROOT } }
++				755 = {
++					add_manpower = 100000
++				}
+ 			}
+-			1296 = {
+-				add_manpower = 50000
++			if = {
++				limit = { 1296 = { is_owned_by = ROOT } }
++				1296 = {
++					add_manpower = 50000
++				}
+ 			}
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Preperations_for_an_Jordanian_Uprising
+-		completion_reward = {
+-		}
+ 		icon = GFX_Lionize_the_Spartakusbund
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Undermine_the_Hashemites
+ 		}
+ 		x = 11
+ 		y = 16
++		available = {
++			country_exists = JOR
++		}
++		bypass = {
++			NOT = { country_exists = JOR }
++		}
+ 		completion_reward = {
+-			EGY = {
+-				JOR = {
+-					add_stability = -0.15
+-					add_war_support = -0.05
+-					add_popularity = {
+-						ideology = nationalist
+-						popularity = 0.15
+-					}
++			JOR = {
++				add_stability = -0.10
++				add_war_support = -0.05
++				add_popularity = {
++					ideology = nationalist
++					popularity = 0.10
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_The_Liberation_of_Arabia
+-		completion_reward = {
+-		}
+ 		icon = GFX_Mythologize_the_Liberation_War
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Destabilize_Saudi_Arabia
+ 		}
+ 		x = 19
+ 		y = 16
++		available = {
++			country_exists = SAU
++			NOT = { has_war_with = SAU }
++			has_war = no
++		}
++		bypass = {
++			NOT = { country_exists = SAU }
++		}
+ 		completion_reward = {
+ 			declare_war_on = {
+ 				target = SAU
+@@ -1845,16 +2182,21 @@ focus_tree = {
+ 			}
+ 			country_event = nasser.10
+ 		}
++		ai_will_do = {
++			factor = 1
++			modifier = {
++				factor = 0
++				is_historical_focus_on = yes
++			}
++		}
+ 	}
+ 	focus = {
+ 		id = UAR_Encourage_Arab_Economic_Cooperation
+-		completion_reward = {
+-		}
+ 		icon = GFX_arab_league
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Combat_Rising_Unemployment
+ 		}
+@@ -1865,26 +2207,23 @@ focus_tree = {
+ 		y = 17
+ 		completion_reward = {
+ 			add_to_tech_sharing_group = uar_research
+-			SYR = {
+-				add_to_tech_sharing_group = uar_research
+-			}
+-			IRQ = {
+-				add_to_tech_sharing_group = uar_research
+-			}
+-			LBA = {
++			custom_effect_tooltip = UAR_Encourage_Arab_Economic_Cooperation_tt
++			every_other_country = {
++				limit = {
++					has_country_flag = UAR_pan_arab_partner
++					NOT = { has_war_with = ROOT }
++				}
+ 				add_to_tech_sharing_group = uar_research
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Remilitarize_Umm_al_rashrash
+-		completion_reward = {
+-		}
+ 		icon = GFX_FortificationEffort
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_The_Liberation_of_Arabia
+ 		}
+@@ -1893,11 +2232,17 @@ focus_tree = {
+ 		}
+ 		x = 17
+ 		y = 17
++		available = {
++			755 = { is_owned_by = ROOT }
++		}
++		bypass = {
++			NOT = { 755 = { is_owned_by = ROOT } }
++		}
+ 		completion_reward = {
+ 			755 = {
+ 				add_building_construction = {
+ 					type = bunker
+-					level = 4
++					level = 3
+ 					instant_build = yes
+ 					province = {
+ 						all_provinces = yes
+@@ -1909,13 +2254,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Nasserism_Triumphant
+-		completion_reward = {
+-		}
+ 		icon = GFX_Nasserism_Triumphant
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Encourage_Arab_Economic_Cooperation
+ 		}
+@@ -1927,51 +2270,23 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_popularity = {
+ 				ideology = nationalist
+-				popularity = 0.1
+-			}
+-			JOR = {
+-				add_popularity = {
+-					ideology = nationalist
+-					popularity = 0.05
+-				}
+-			}
+-			LEB = {
+-				add_popularity = {
+-					ideology = nationalist
+-					popularity = 0.05
+-				}
+-			}
+-			DRY = {
+-				add_popularity = {
+-					ideology = nationalist
+-					popularity = 0.05
+-				}
+-			}
+-			YEM = {
+-				add_popularity = {
+-					ideology = nationalist
+-					popularity = 0.05
+-				}
+-			}
+-			SAU = {
+-				add_popularity = {
+-					ideology = nationalist
+-					popularity = 0.05
+-				}
+-			}
+-			KUW = {
+-				add_popularity = {
+-					ideology = nationalist
+-					popularity = 0.05
+-				}
++				popularity = 0.05
+ 			}
+-			IRQ = {
+-				add_popularity = {
+-					ideology = nationalist
+-					popularity = 0.05
++			custom_effect_tooltip = UAR_Nasserism_Triumphant_tt
++			every_other_country = {
++				limit = {
++					OR = {
++						tag = JOR
++						tag = LEB
++						tag = DRY
++						tag = YEM
++						tag = SAU
++						tag = KUW
++						tag = IRQ
++						tag = LBA
++						tag = SYR
++					}
+ 				}
+-			}
+-			LBA = {
+ 				add_popularity = {
+ 					ideology = nationalist
+ 					popularity = 0.05
+@@ -1981,13 +2296,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = UAR_Appoint_Marshall_Amer_Vice_President
+-		completion_reward = {
+-		}
+ 		icon = GFX_President_Amer
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Nasserism_Triumphant
+ 		}
+@@ -1998,17 +2311,21 @@ focus_tree = {
+ 		y = 19
+ 		completion_reward = {
+ 			custom_effect_tooltip = Amer_TT
++			army_experience = 25
++			add_war_support = 0.03
++			set_country_flag = UAR_Amer_Vice_President
++		}
++		ai_will_do = {
++			factor = 2
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Appoint_Hafez_Assad_Vice_President
+-		completion_reward = {
+-		}
+ 		icon = GFX_Hafez_Assad_UAR
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Nasserism_Triumphant
+ 		}
+@@ -2019,17 +2336,36 @@ focus_tree = {
+ 		y = 19
+ 		completion_reward = {
+ 			custom_effect_tooltip = Hafez_Assad_TT
++			add_popularity = {
++				ideology = fascism
++				popularity = 0.05
++			}
++			set_country_flag = UAR_Assad_Vice_President
++			if = {
++				limit = { country_exists = SYR }
++				add_opinion_modifier = {
++					target = SYR
++					modifier = medium_increase
++				}
++				SYR = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_increase
++					}
++				}
++			}
++		}
++		ai_will_do = {
++			factor = 1
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Combat_Rising_Unemployment
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_endless_money
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_The_Integration_of_Liberated_Palestine
+ 		}
+@@ -2039,18 +2375,16 @@ focus_tree = {
+ 		x = 14
+ 		y = 16
+ 		completion_reward = {
+-			add_ideas = safety_net
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_The_Center_of_the_Arabic_World
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_big_news
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = UAR_Appoint_Hafez_Assad_Vice_President
+ 			focus = UAR_Appoint_Marshall_Amer_Vice_President
+@@ -2058,19 +2392,35 @@ focus_tree = {
+ 		x = 15
+ 		y = 20
+ 		completion_reward = {
+-			add_stability = 0.05
+-			add_research_slot = 1
++			if = {
++				limit = {
++					446 = { is_owned_by = ROOT is_controlled_by = ROOT }
++				}
++				446 = {
++					set_temp_variable = { development_progress_change = 20 }
++					custom_effect_tooltip = UAR_dev_cairo_20_tt
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 20 }
++					custom_effect_tooltip = UAR_dev_capital_20_tt
++					cwic_add_development_progress = yes
++				}
++			}
++			set_temp_variable = { ci_mgmt = 1 }
++			cwic_add_consumer_industry = yes
+ 		}
+ 	}
++	### Defeat path ###
+ 	focus = {
+ 		id = UAR_Purge_Amer
+-		completion_reward = {
+-		}
+ 		icon = GFX_UAR_Purge_Hakim_Amer
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = UAR_Political_Liberalization
+ 		}
+@@ -2081,17 +2431,37 @@ focus_tree = {
+ 		y = 16
+ 		completion_reward = {
+ 			country_event = Nasser.2
++			custom_effect_tooltip = UAR_officer_corps_step_tt
++			if = {
++				limit = { has_idea = EGY_incompetent_officer_corps_big }
++				swap_ideas = {
++					remove_idea = EGY_incompetent_officer_corps_big
++					add_idea = EGY_incompetent_officer_corps_normal
++				}
++			}
++			else_if = {
++				limit = { has_idea = EGY_incompetent_officer_corps_normal }
++				swap_ideas = {
++					remove_idea = EGY_incompetent_officer_corps_normal
++					add_idea = EGY_incompetent_officer_corps_low
++				}
++			}
++			else_if = {
++				limit = { has_idea = EGY_incompetent_officer_corps_low }
++				remove_ideas = EGY_incompetent_officer_corps_low
++			}
++			else = {
++				army_experience = 15
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Sack_the_Military_Ministers
+-		completion_reward = {
+-		}
+ 		icon = GFX_Army_disorder
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Purge_Amer
+ 		}
+@@ -2101,41 +2471,73 @@ focus_tree = {
+ 		x = 25
+ 		y = 17
+ 		completion_reward = {
+-			add_stability = 0.02
+-			add_political_power = 100
++			if = {
++				limit = { has_idea = UAR_naksa }
++				remove_ideas = UAR_naksa
++			}
++			increase_military_policy = yes
++			custom_effect_tooltip = UAR_officer_corps_step_tt
++			if = {
++				limit = { has_idea = EGY_incompetent_officer_corps_big }
++				swap_ideas = {
++					remove_idea = EGY_incompetent_officer_corps_big
++					add_idea = EGY_incompetent_officer_corps_normal
++				}
++			}
++			else_if = {
++				limit = { has_idea = EGY_incompetent_officer_corps_normal }
++				swap_ideas = {
++					remove_idea = EGY_incompetent_officer_corps_normal
++					add_idea = EGY_incompetent_officer_corps_low
++				}
++			}
++			else_if = {
++				limit = { has_idea = EGY_incompetent_officer_corps_low }
++				remove_ideas = EGY_incompetent_officer_corps_low
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Support_the_PLO
+-		completion_reward = {
+-		}
+ 		icon = GFX_palestine
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Encourage_Exports
+ 		}
+ 		x = 23
+ 		y = 16
+ 		completion_reward = {
+-			EGY = {
++			if = {
++				limit = { country_exists = PAL }
++				PAL = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_increase
++					}
++				}
++			}
++			if = {
++				limit = { country_exists = JOR }
+ 				JOR = {
+ 					add_stability = -0.05
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_decrease
++					}
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Reform_the_Arab_Socialist_Union
+-		completion_reward = {
+-		}
+ 		icon = GFX_paper
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Reduce_Political_Repression
+ 		}
+@@ -2145,18 +2547,24 @@ focus_tree = {
+ 		x = 29
+ 		y = 17
+ 		completion_reward = {
+-			remove_ideas = gulag_politic
++			if = {
++				limit = { has_idea = gulag_politic }
++				remove_ideas = gulag_politic
++			}
++			add_stability = 0.03
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.03
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Accept_the_Rogers_Plan
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_USA_deal
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Restore_Boghdadi_as_Vice_President
+ 			focus = UAR_Keep_Sadat_Vice_President
+@@ -2165,17 +2573,36 @@ focus_tree = {
+ 		y = 19
+ 		completion_reward = {
+ 			country_event = Rogers_Plan.1
++			if = {
++				limit = {
++					country_exists = ISR
++					NOT = { has_war_with = ISR }
++				}
++				custom_effect_tooltip = UAR_Accept_the_Rogers_Plan_tt
++				set_temp_variable = { un_q_target = ISR.id }
++				set_temp_variable = { un_q_action = 10 }
++				set_temp_variable = { un_q_state = 0 }
++				set_temp_variable = { un_q_id = 0 }
++				UN_QUEUE_SCRIPTED_RESOLUTION = yes
++			}
++			if = {
++				limit = { country_exists = USA }
++				USA = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_increase
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Political_Liberalization
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_petition
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Settle_Palestinian_Refugees
+ 		}
+@@ -2185,18 +2612,25 @@ focus_tree = {
+ 		x = 27
+ 		y = 15
+ 		completion_reward = {
+-			add_ideas = art_and_liberalization
++			if = {
++				limit = {
++					check_variable = { current_media_policy < 3 }
++				}
++				set_temp_variable = { policy_target_temp = 3 }
++				swap_media_ideas = yes
++			}
++			else = {
++				add_stability = 0.02
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Reduce_Political_Repression
+-		completion_reward = {
+-		}
+ 		icon = GFX_Close_Exile_Camps
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = UAR_Economic_Liberalization
+ 		}
+@@ -2206,18 +2640,24 @@ focus_tree = {
+ 		x = 28
+ 		y = 16
+ 		completion_reward = {
+-			remove_ideas = repression
++			decrease_cpi_policy = yes
++			if = {
++				limit = { has_idea = repression }
++				remove_ideas = repression
++			}
++			add_popularity = {
++				ideology = islamism
++				popularity = 0.03
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Keep_Sadat_Vice_President
+-		completion_reward = {
+-		}
+ 		icon = GFX_Sadat_VP
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = UAR_Reform_the_Arab_Socialist_Union
+ 		}
+@@ -2231,18 +2671,24 @@ focus_tree = {
+ 		y = 18
+ 		completion_reward = {
+ 			set_country_flag = Sadat_Successor
+-			add_political_power = 100
++			add_political_power = 50
++			add_stability = 0.02
++		}
++		ai_will_do = {
++			factor = 3
++			modifier = {
++				factor = 10
++				is_historical_focus_on = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = UAR_Restore_Boghdadi_as_Vice_President
+-		completion_reward = {
+-		}
+ 		icon = GFX_UAR_VP_Boghdadi
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = UAR_Reform_the_Arab_Socialist_Union
+ 		}
+@@ -2256,7 +2702,23 @@ focus_tree = {
+ 		y = 18
+ 		completion_reward = {
+ 			set_country_flag = Boghdadi_Successor
+-			add_political_power = 100
++			step_towards_market = yes
++			if = {
++				limit = { country_exists = USA }
++				USA = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_increase
++					}
++				}
++			}
++		}
++		ai_will_do = {
++			factor = 1
++			modifier = {
++				factor = 0
++				is_historical_focus_on = yes
++			}
+ 		}
+ 	}
+ }
+diff --git a/Cold War Iron Curtain/events/Egypt.txt b/Cold War Iron Curtain/events/Egypt.txt
+index b3b39fe206..a00bfdf680 100644
+--- a/Cold War Iron Curtain/events/Egypt.txt	
++++ b/Cold War Iron Curtain/events/Egypt.txt	
+@@ -923,3 +923,111 @@ news_event = {
+ 	}
+ }
+ 
++#UAR_60s: Soviet Aid. Moscow decides on industrial credits for the Five-Year Plan and the High Dam.
++country_event = {
++	id = egypte.20
++	title = egypte.20.t
++	desc = egypte.20.d
++	picture = GFX_Aswan_Dam_Built
++
++	is_triggered_only = yes
++
++	trigger = {
++		country_exists = EGY
++	}
++
++	option = {	#Extend the credits
++		name = egypte.20.a
++		ai_chance = {
++			factor = 85
++			modifier = {
++				factor = 0
++				has_war_with = EGY
++			}
++		}
++		if = {
++			limit = {
++				country_exists = EGY
++				NOT = { has_war_with = EGY }
++			}
++			custom_effect_tooltip = egypte.20.a_tt
++			save_global_event_target_as = cwic_loan_lender
++			EGY = {
++				set_temp_variable = { purchase_amount_temp = 1 }
++				set_temp_variable = { lender_temp = 11 }
++				set_temp_variable = { loan_interest_temp = 2.5 }
++				set_temp_variable = { loan_years_temp = 12 }
++				set_temp_variable = { loan_no_payout_temp = 0 }
++				cwic_take_loan = yes
++				add_timed_idea = { idea = UAR_soviet_technicians days = 730 }
++				set_country_flag = UAR_SOV_credit_accepted
++				country_event = egypte.2
++			}
++		}
++	}
++	option = {	#Refuse
++		name = egypte.20.b
++		ai_chance = {
++			factor = 15
++		}
++		if = {
++			limit = { country_exists = EGY }
++			EGY = {
++				set_country_flag = UAR_SOV_credit_declined
++				country_event = egypte.3
++			}
++		}
++	}
++}
++
++#UAR_60s: Revitalize the Pan-Arab Movement. Cairo asks each Arab state to stand with it.
++country_event = {
++	id = egypte.21
++	title = egypte.21.t
++	desc = egypte.21.d
++	picture = GFX_UAR_Unification_Generic
++
++	is_triggered_only = yes
++
++	trigger = {
++		country_exists = EGY
++		NOT = { has_war_with = EGY }
++	}
++
++	option = {	#Stand with Cairo
++		name = egypte.21.a
++		ai_chance = {
++			factor = 50
++			modifier = {
++				factor = 2
++				has_government = nationalist
++			}
++			modifier = {
++				factor = 0.2
++				has_government = monarchism
++			}
++			modifier = {
++				factor = 0.3
++				check_variable = { Sphere_Leader = USA.id }
++			}
++		}
++		custom_effect_tooltip = egypte.21.a_tt
++		set_country_flag = UAR_pan_arab_partner
++		add_opinion_modifier = { target = EGY modifier = small_increase }
++		EGY = {
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++			country_event = egypte.2
++		}
++	}
++	option = {	#Keep our distance
++		name = egypte.21.b
++		ai_chance = {
++			factor = 50
++		}
++		set_country_flag = UAR_pan_arab_refused
++		EGY = {
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = egypte.3
++		}
++	}
++}
+diff --git a/Cold War Iron Curtain/localisation/english/focus_UAR_60s_l_english.yml b/Cold War Iron Curtain/localisation/english/focus_UAR_60s_l_english.yml
+index f00f988376..aa3004c325 100644
+--- a/Cold War Iron Curtain/localisation/english/focus_UAR_60s_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/focus_UAR_60s_l_english.yml	
+@@ -1,7 +1,8 @@
+ ﻿l_english:
+ #Focusses
+- Launch_Coup_SAU_desc:0 "To §YGuarantee Success§! our §CInfluence§! on Saudi Arabia must be at least §Y75%§!"
+- Launch_Coup_JOR_desc:0 "To §YGuarantee Success§! our §CInfluence§! on Jordan must be at least §Y75%§!"
++ Launch_Coup_SAU_desc:0 "Officers in the Saudi army and air force look to Cairo. With our money and our radio behind them, they could bring down the House of Saud. Riyadh decides how it answers."
++ Launch_Coup_JOR_desc:0 "Free Officers in the Arab Legion want King Hussein gone. Encouraging them is a gamble: Amman decides whether the plot is crushed or the revolution wins."
++ Launch_Coup_YEM_desc:0 "Colonel al-Sallal and the Yemeni Free Officers are ready to move against the Imamate. Our backing could give Yemen a republic, and Egypt a war in the mountains."
+ #Economy
+  UAR_Economic_Affairs:0 "Economic Affairs"
+  UAR_Economic_Affairs_desc:0 "The Egyptian economy has significantly improved since the foundation of the the Republic, we should continue our Socialist minded policies and invest our new found wealth back into the economy."
+@@ -44,17 +45,16 @@
+  UAR_The_United_Arab_Republic_Airforce:0 "The United Arab Republic Air Force"
+  UAR_The_United_Arab_Republic_Airforce_desc:0 "The Air Force is a relatively new region of warfare, but the Germans in the Second World War showed the importance and strength of air power. We should invest in the development of a new and modern air force to secure victory in the skies."
+  UAR_Soviet_MiG_17s:0 "Purchase of Soviet MiG 17s"
+- UAR_Soviet_MiG_17s_desc:0 "The Soviets along with the Americans have been at the forefront of Rocket and Jet technology. We should important several dozen Soviet MiG 17s to ensure we have a well rounded modern air force"
++ UAR_Soviet_MiG_17s_desc:0 "The Soviets along with the Americans have been at the forefront of Rocket and Jet technology. We should import several dozen Soviet MiG 17s to ensure we have a well rounded modern air force"
+  UAR_Soviet_Sukhoi_Su_7s:0 "Purchase of Soviet Sukhoi Su 7s"
+- UAR_Soviet_Sukhoi_Su_7s_desc:0 "The Sukhoi Su 7 is one of the most advanced Multirole fighters of our time, we should important some of these from the Soviet Union to create the most advanced air force in the Arab world."
++ UAR_Soviet_Sukhoi_Su_7s_desc:0 "The Sukhoi Su 7 is one of the most advanced Multirole fighters of our time, we should import some of these from the Soviet Union to create the most advanced air force in the Arab world."
+  UAR_Import_MiG_21s:0 "Import MiG 21s"
+  UAR_Import_MiG_21s_desc:0 "The MiG 21 is an improvement on its predecessor the MiG 17 in almost every aspect, we should import a new batch of these jets from the Soviets so we don't continue to use outdated equipment."
+  UAR_Expand_Anti_Air_Capabilitites:0 "Expand the Anti-Air Capabilities"
+  UAR_Expand_Anti_Air_Capabilitites_desc:0 "While our troops in the sky can secure air superiority for our troops back on the homefront we are still vulnerable to air raids or enemy bombing runs. We should invest in our anti-air capabilities to protect our people who are behind the frontlines."
+- UAR_Purchase_Project_633_Class_Submarines:0 "Purchase Project-633 Class Submarines"
+- UAR_Ensure_University_Access:0 "Ensure University Access"
++ UAR_Purchase_Project_633_Class_Submarines:0 "Purchase Soviet Project 633 Submarines"
+  UAR_Import_Soviet_T54s:0 "Import Soviet T54s"
+- UAR_Soviet_Adivsors:0 "Soviet Advisors"
++ UAR_Soviet_Adivsors:0 "Invite Soviet Advisors"
+ 
+ #Political
+  UAR_The_Nasser_Era:0 "The Nasser Era"
+@@ -90,7 +90,7 @@
+  UAR_Combat_Wahhabism:0 "Combat Wahhabism"
+  UAR_Combat_Wahhabism_desc:0 "Of all the sects calling for the establishment of an Islamic state in Egypt, none are more radical than the Wahhabists. An ultraconservative restorationist sect, the Wahhabists seek to enforce a strict interpretation of Islamic teachings and adherence to Sharia law. In order for a Secular Arab dream to survive the Wahhabists must be countered at every opportunity and prevented from spreading their fundamentalist message, however this action will likely anger their greatest supporters, the Saudi monarchy."
+  UAR_Recognize_Alawites_Druze_and_Shia_as_Muslims:0 "Recognize Alawites, Druze and Shia as Muslims"
+- UAR_Recognize_Alawites_Druze_and_Shia_as_Muslims_desc:0 "Shaikh Mahmood Shaltoot the Grand Imam of Al-Azhar theological school has issued a Fatwa declaring Alawites, Shiites, and Druze to be mMuslims and should be treated with the same respect and without prejudice as other Muslims. Often considered fringe at best or heretics and heathens at worst, these religious minorities have been excluded from much of mainstream society. However with this new Fatwa could change this attitude and by formally supporting it could help integrate these religious minorities into Arab society."
++ UAR_Recognize_Alawites_Druze_and_Shia_as_Muslims_desc:0 "Shaikh Mahmood Shaltoot the Grand Imam of Al-Azhar theological school has issued a Fatwa declaring Alawites, Shiites, and Druze to be Muslims and should be treated with the same respect and without prejudice as other Muslims. Often considered fringe at best or heretics and heathens at worst, these religious minorities have been excluded from much of mainstream society. However with this new Fatwa could change this attitude and by formally supporting it could help integrate these religious minorities into Arab society."
+  UAR_Establish_the_Arab_Socialist_Union:0 "Establish the Arab Socialist Union"
+  UAR_Establish_the_Arab_Socialist_Union_desc:0 "Since the revolution, Egypt and then the United Arab Republic, has been a one party state under various different names. However today, President Nasser has announced the formation of the Arab Socialist Union and decreed it to be the sole legal party within the Republic."
+  UAR_The_National_Charter:0 "The National Charter"
+@@ -157,7 +157,7 @@
+  UAR_The_Center_of_the_Arabic_World:0 "The Center of the Arabic World"
+  UAR_The_Center_of_the_Arabic_World_desc:0 "Cairo has overshadowed the Holy city of Mecca as the center of the Arab world. Arabs across the region now look to Cairo and its government for leadership, and Cairo has become the gold standard for mainstream Arab culture. With Arabs flowing in everyday to live in the city it has become undeniable that Cairo is now the heart of the Arab world."
+ 
+-UAR_Undermine_the_Hashemites:0 "Undermine the Hashemites"
++ UAR_Undermine_the_Hashemites:0 "Undermine the Hashemites"
+  UAR_Appoint_Marshall_Amer_Vice_President:0 "Appoint Field Marshal Amer Vice President"
+  UAR_Appoint_Marshall_Amer_Vice_President_desc:0 "Field Marshal Amer is almost as celebrated a figure as President Nasser himself. A war hero who lead our victorious armed forces in the War against Israel his political influence continues to grow by the day. To ensure his loyalty to the Republic, and President Nasser, many in government have proposed appointing Field Marshal Amer as Vice-President of the United Arab Republic."
+  UAR_Appoint_Hafez_Assad_Vice_President:0 "Appoint Hafez Assad Vice President"
+@@ -173,7 +173,7 @@ UAR_Undermine_the_Hashemites:0 "Undermine the Hashemites"
+  UAR_Encourage_Exports:0 "Encourage Exports"
+  UAR_Encourage_Exports_desc:0 "President Nasser has decided to rebalance current Egyptian trade policy by increasing the amount of exports from our country in order to bring in greater wealth from our nation's resources."
+  UAR_Political_Liberalization:0 "Political Liberalization"
+- UAR_Political_Liberalization_desc:0 "With the defeat in the war President Nasser has received a significant hit to his prestige and reputation. In an effort to try and shore up popular support President Naser has decided to lift many of the previous restrictions of political activity and freedom of speech."
++ UAR_Political_Liberalization_desc:0 "With the defeat in the war President Nasser has received a significant hit to his prestige and reputation. In an effort to try and shore up popular support President Nasser has decided to lift many of the previous restrictions of political activity and freedom of speech."
+  UAR_Economic_Liberalization:0 "Economic Liberalization"
+  UAR_Economic_Liberalization_desc:0 "The Nationalization programs of years prior proved to be useful for the development of the Egyptian economy. However now that the economy is modernized and economic growth has begun to slow, President Nasser has decided to enact a program of economic liberalization to increase private enterprise and investment."
+  UAR_Support_the_PLO:0 "Support the PLO"
+@@ -230,15 +230,72 @@ UAR_Undermine_the_Hashemites:0 "Undermine the Hashemites"
+  SIX_DAYS_WAR.28.d:0 "After brief fighting, our forces are the undisputed masters of the Sinai and Gaza. In the Sinai we faced a sizeable Arab military opposition, however, their resistance and resolved collapsed very early on. Our troops and their officers were able to use speed and maneuverability to outflank, divide, and destroy enemy formations piecemeal. Our victories broke the resistance of our opponents who eventually fled, abandoning the Sinai which we now possess. Gaza, with its large, hostile Arab population was also quickly secured, with any resistance crushed almost immediately. It is now under military government to ensure peace. With the Sinai and Gaza under our occupation we now have a buffer to protect us from the Cairo threat and now control a hostile Arab population that can no longer be mobilized against us." #Israel Seizes the Sinai and Gaza (Israel Perspective)
+ 
+  # restored: pruned by the loc rework
+- UAR_Ensure_University_Acces:0 "Ensure University Access"
+- UAR_Ensure_University_Acces_desc:0 "If Egypt is to prosper then we will need the best and brightest our people can offer, it would be a great loss if bright individuals went unnoticed due to their wealth. By guaranteeing universal access to higher education we can ensure that everyone regardless of class has the opportunity to thrive and the geniuses of our country can go recognized."
+- UAR_Purchase_Project_663_Class_Submarines:0 "Purchase Of Soviet Project 633 Class Submarines"
+- UAR_Purchase_Project_663_Class_Submarines_desc:0 "Submersible naval vehicles have existed since the American's Civil War, during both World Wars the Germans showed just how devastating submarines can be on the battlefield. The Soviets have offered to sell us several of their old submarines which will help greatly in bolstering our navy."
+- UAR_Soviet_Advisors:0 "Invite Soviet Advisors"
+- UAR_Soviet_Advisors_desc:0 "We should invite advisors from the Soviet Union, with their expertise and experience from the Second World War they can help us quickly transform our army into a modern professional force."
+- UAR_Import_Soviet_Weaponry:0 "Import Soviet T54s"
+- UAR_Import_Soviet_Weaponry_desc:0 "The T54 is one of the greatest Soviet made tank model and the Soviet Union has agreed to export several hundred of their tanks to aid in modernizing our armored corps."
++ UAR_Ensure_University_Access:0 "Ensure University Access"
++ UAR_Ensure_University_Access_desc:0 "If Egypt is to prosper then we will need the best and brightest our people can offer, it would be a great loss if bright individuals went unnoticed due to their wealth. By guaranteeing universal access to higher education we can ensure that everyone regardless of class has the opportunity to thrive and the geniuses of our country can go recognized."
++ UAR_Purchase_Project_633_Class_Submarines_desc:0 "Submersible naval vehicles have existed since the American's Civil War, during both World Wars the Germans showed just how devastating submarines can be on the battlefield. The Soviets have offered to sell us several of their old submarines which will help greatly in bolstering our navy."
++ UAR_Soviet_Adivsors_desc:0 "We should invite advisors from the Soviet Union, with their expertise and experience from the Second World War they can help us quickly transform our army into a modern professional force."
++ UAR_Import_Soviet_T54s_desc:0 "The T54 is one of the greatest Soviet made tank model and the Soviet Union has agreed to export several hundred of their tanks to aid in modernizing our armored corps."
+  UAR_Sponsor_Regime_Change_in_Yemen:0 "Sponsor Regime Change in Yemen"
+  UAR_Sponsor_Regime_Change_in_Yemen_desc:0 "Supporters of pan-Arabism in Yemen have reached out to us looking for support in a potential coup against their tyrannical monarchy. President Nasser has shown interest in regime change in Yemen for some time now and by providing weapons, material, and even ground forces of our own, we could sponsor such a change and in the case of civil war ensure a nationalist victory."
+- UAR_Undermine_the_Hashmites:0 "Undermine the Hashemites"
+- UAR_Undermine_the_Hashmites_desc:0 "The Hashemites are staunch opponents of the Nasserist Pan-Arab movement, but with the fall of the monarchy in Iraq, Jordan stands alone. We should encourage dissent and anti-monarchy sentiment within the country to undermine the antiquated dynasty."
++ UAR_Undermine_the_Hashemites_desc:0 "The Hashemites are staunch opponents of the Nasserist Pan-Arab movement, but with the fall of the monarchy in Iraq, Jordan stands alone. We should encourage dissent and anti-monarchy sentiment within the country to undermine the antiquated dynasty."
++
++ # UAR_60s rework (2026-12-04): tooltips
++ UAR_israel_gone_tt:0 "Israel no longer exists. (Otherwise this completes when the war with Israel begins or ends.)"
++ UAR_holds_damascus_tt:0 "We hold §YDamascus§!: Syria is still part of the United Arab Republic."
++ UAR_development_policy_step_tt:0 "Raises §Ydevelopment spending§! by one level (up to level 4) for the First Five-Year Plan."
++ UAR_dev_giza_10_tt:0 "§YEl Giza§! gains §G10§! development progress."
++ UAR_dev_capital_15_tt:0 "Our capital gains §G15§! development progress."
++ UAR_dev_capital_20_tt:0 "Our capital gains §G20§! development progress."
++ UAR_dev_cairo_20_tt:0 "§YCairo§! gains §G20§! development progress."
++ UAR_dev_alexandria_10_tt:0 "§YAlexandria§! gains §G10§! development progress."
++ UAR_dev_alexandria_15_tt:0 "§YAlexandria§! gains §G15§! development progress."
++ UAR_dev_cities_10_tt:0 "§YCairo§!, §YAlexandria§! and §YEl Giza§! each gain §G10§! development progress, if we hold them."
++ UAR_dev_rural_nile_10_tt:0 "The rural Nile states (§YNile Delta§!, §YEl Minya§!, §YSohag§!) each gain §G10§! development progress, if we hold them."
++ UAR_nile_water_tt:0 "Every Nile state we hold (§YCairo§!, §YAlexandria§!, §YNile Delta§!, §YEl Giza§!, §YEl Minya§!, §YSohag§!) gains §G1§! level of water infrastructure."
++ UAR_farm_complex_tt:0 "Each rural Nile state we hold with a free slot gains an §Yagri-industrial complex§!."
++ UAR_Soviet_Aid_tt:0 "We ask §YMoscow§! for §Y1 billion§! in industrial credits over 12 years at 2.5%. If the Soviets agree, we take on the loan and Soviet technicians arrive for two years. They may refuse."
++ UAR_Stack_the_Government_with_Egyptians_tt:0 "§RSyrian officers and merchants will resent Cairo's grip on the union.§!"
++ UAR_Nationalize_Syrian_Assets_tt:0 "§RThe July Laws will be extended to Syria. Within weeks, Syrian officers are likely to break away from the union.§!"
++ UAR_syria_stays_tt:0 "Syria keeps its own economic policy and stays in the union. §YDamascus§!, §YAleppo§! and §YHoms§! each gain §G10§! development progress, if we hold them."
++ UAR_Strengthen_Soviet_Ties_tt:0 "We ask §YMoscow§! to take us into its sphere. The Soviets may refuse."
++ UAR_Close_the_Straits_of_Tiran_tt:0 "§RIsrael will very likely answer with war within days.§!"
++ UAR_Revitilize_the_Pan_Arabian_Movement_tt:0 "Every independent Arab state at peace with us is asked to stand with Cairo. Those who accept improve relations with us and can join our research sharing; those who refuse cool relations."
++ UAR_Encourage_Arab_Economic_Cooperation_tt:0 "Every Arab state that answered our call joins the §YUAR research sharing§! group."
++ UAR_Nasserism_Triumphant_tt:0 "Nasserist support grows by §G5%§! in Jordan, Lebanon, both Yemens, Saudi Arabia, Kuwait, Iraq, Libya and Syria, where they exist."
++ UAR_officer_corps_step_tt:0 "Our officer corps improves by one step (removing §YIncompetent Officer Corps§! at the last step)."
++ UAR_Accept_the_Rogers_Plan_tt:0 "We put a ceasefire with observers before the §YUnited Nations§!."
++ Amer_TT:0 "Field Marshal Amer becomes Vice-President. The army is his."
++ Hafez_Assad_TT:0 "Hafez al-Assad becomes Vice-President, binding the Syrian Ba'athists to Cairo."
++
++ # Spirits
++ UAR_arab_socialism:0 "Arab Socialism"
++ UAR_arab_socialism_desc:0 "The July Laws put banks, insurers, heavy industry and foreign trade in the hands of the state. Profits fund the plan, but managers answer to ministries instead of markets."
++ UAR_arab_socialism_charter:0 "The National Charter"
++ UAR_arab_socialism_charter_desc:0 "The Charter of 1962 makes Arab socialism the law of the land: half of every elected seat for workers and peasants, free education, and a public sector that leads the economy."
++ UAR_pan_arab_leadership:0 "Leader of the Arab Nation"
++ UAR_pan_arab_leadership_desc:0 "Cairo has beaten Israel. From Rabat to Baghdad, the Voice of the Arabs is heard as the voice of the whole nation."
++ UAR_naksa:0 "An-Naksa"
++ UAR_naksa_desc:0 "The setback of June 1967. The army is broken, Sinai is lost, and the people have learned that the communiques lied."
++ UAR_soviet_technicians:0 "Soviet Technicians"
++ UAR_soviet_technicians_desc:0 "Soviet engineers work beside ours at Aswan and Helwan, paid for by Moscow's credits."
++
++ # Events
++ egypte.2.t:0 "[FROM.GetName] Agrees"
++ egypte.2.d:0 "[FROM.GetNameDefCap] has accepted our proposal."
++ egypte.2.o1:0 "Excellent."
++ egypte.3.t:0 "[FROM.GetName] Declines"
++ egypte.3.d:0 "[FROM.GetNameDefCap] has turned our proposal down."
++ egypte.3.o1:0 "Then we go on without them."
++ egypte.20.t:0 "Cairo Asks for Credits"
++ egypte.20.d:0 "The Egyptian government asks for a billion roubles' worth of industrial credits, repayable over twelve years at two and a half percent, to finish the High Dam at Aswan and build the factories of its Five-Year Plan. Our engineers would follow the money."
++ egypte.20.a:0 "Extend the credits."
++ egypte.20.a_tt:0 "[EGY.GetNameDefCap] borrows §Y1 billion§! from us over 12 years at 2.5% and gains §YSoviet Technicians§! for two years."
++ egypte.20.b:0 "Cairo can pay its own way."
++ egypte.21.t:0 "Cairo Calls the Arabs"
++ egypte.21.d:0 "Flush with victory over Israel, President Nasser has called on every Arab government to stand with Cairo: to coordinate policy, share research and treat the Arab cause as one. Accepting ties us to Egypt's leadership. Refusing will be noticed in Cairo."
++ egypte.21.a:0 "We stand with Cairo."
++ egypte.21.a_tt:0 "Relations with [EGY.GetNameDef] improve, and we may join its research sharing group."
++ egypte.21.b:0 "We keep our own counsel."
++ egypte.4.a_tt:0 "We offer [ISR.GetNameDef] peace. If it accepts, it takes §YNorth Sinai§! and §YSouth Sinai§!."
++ egypte.6.a_tt:0 "We offer [ENG.GetNameDef] peace. If it accepts, the war ends."
++ egypte.8.a_tt:0 "We offer [ISR.GetNameDef] peace. If it accepts, the war ends."

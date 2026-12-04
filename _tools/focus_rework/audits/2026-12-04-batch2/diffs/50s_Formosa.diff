@@ -1,0 +1,2108 @@
+diff --git a/Cold War Iron Curtain/common/ideas/CHI_Ideas.txt b/Cold War Iron Curtain/common/ideas/CHI_Ideas.txt
+index 962bb051da..3c363cd8cd 100644
+--- a/Cold War Iron Curtain/common/ideas/CHI_Ideas.txt	
++++ b/Cold War Iron Curtain/common/ideas/CHI_Ideas.txt	
+@@ -1,5 +1,39 @@
+ ideas = {
+ 	country = {
++		# --- 50s_Formosa: one tiered Formosan identity spirit (Promote Formosan Culture -> One China One Formosa -> party identity focus) ---
++		CHI_Formosa_identity = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = traditional_culture
++			modifier = {
++				drift_defence_factor = 0.10
++				conscription_factor = 0.03
++				stability_factor = -0.03
++			}
++		}
++		CHI_Formosa_identity_2 = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = traditional_culture
++			modifier = {
++				drift_defence_factor = 0.15
++				conscription_factor = 0.03
++				war_support_factor = -0.05
++				trade_opinion_factor = 0.10
++			}
++		}
++		CHI_Formosa_identity_3 = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = traditional_culture
++			modifier = {
++				drift_defence_factor = 0.20
++				conscription_factor = 0.05
++				war_support_factor = -0.05
++				trade_opinion_factor = 0.15
++				research_speed_factor = 0.02
++			}
++		}
+ 		civil_war_fervor = {
+ 			allowed = { always = no }
+ 			allowed_civil_war = { }
+@@ -2035,7 +2069,7 @@ ideas = {
+ 				industrial_concern
+ 			}
+ 			modifier = {
+-				production_cost_industrial_complex_factor = -0.20
++				production_speed_industrial_complex_factor = 0.10
+ 			}
+ 		}
+ 		Continental_Engineering_Corporation = {
+diff --git a/Cold War Iron Curtain/common/national_focus/50s_Formosa.txt b/Cold War Iron Curtain/common/national_focus/50s_Formosa.txt
+index a2f6b841e6..b5c9d2d713 100644
+--- a/Cold War Iron Curtain/common/national_focus/50s_Formosa.txt	
++++ b/Cold War Iron Curtain/common/national_focus/50s_Formosa.txt	
+@@ -8,6 +8,10 @@ focus_tree = {
+ 	}
+ 	default = no
+ 
++	# Loaded only by KMT_Taiwan50s.55 (The Formosan Revolution), fired for CHI from IC_scripted_effects.txt
++	# when native unrest on Taiwan collapses, or for an AI Taiwan under the CHI_aftermath_of_defeat = ABANDON_HOPE rule.
++	# No later tree: CWIC_focus_tree_transitions.txt does not touch CHI.
++
+ 	focus = {
+ 
+ 		id = CHI_Elections_of_1954
+@@ -15,12 +19,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 58
+ 		y = 10
++		prerequisite = {
++			focus = CHI_One_China_One_Formosa
++		}
+ 		available = {
+ 			date > 1954.1.1
+-			has_completed_focus = CHI_One_China_One_Formosa
+ 		}
+ 		completion_reward = {
+ 			country_event = Taiwan_Elections.1
+@@ -32,12 +38,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 58
+ 		y = 16
+ 		available = {
+ 			date > 1958.1.1
+-			has_completed_focus = CHI_One_China_One_Formosa
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_after_1954_elections_tt
++				has_completed_focus = CHI_Elections_of_1954
++			}
+ 		}
+ 		completion_reward = {
+ 			country_event = Taiwan_Elections.2
+@@ -46,6 +55,8 @@ focus_tree = {
+ 	focus = {
+ 		id = CHI_Democratic_Progressive_Victory
+ 		completion_reward = {
++			custom_effect_tooltip = CHI_Formosa_election_marker_tt
++			set_country_flag = CHI_Formosa_DPP_1954
+ 		}
+ 		icon = GFX_focus_conservative
+ 		search_filters = {
+@@ -58,7 +69,10 @@ focus_tree = {
+ 		x = 47
+ 		y = 11
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_election_result_tt
++				always = no
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -67,14 +81,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Democratic_Progressive_Victory
+ 		}
+ 		x = 45
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = art_and_liberalization
++			CHI_Formosa_upgrade_identity_3 = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -83,14 +97,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_A_Formosan_Identity
+ 		}
+ 		x = 44
+ 		y = 13
+ 		completion_reward = {
+-			add_ideas = safety_net
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -99,23 +113,36 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Democratic_Progressive_Victory
+ 		}
+ 		x = 49
+ 		y = 12
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_KOR_gone_tt
++				OR = {
++					NOT = { country_exists = KOR }
++					has_war_with = KOR
++				}
++			}
++		}
+ 		completion_reward = {
+-			CHI = {
++			if = {
++				limit = {
++					country_exists = KOR
++					NOT = { has_war_with = KOR }
++				}
+ 				add_opinion_modifier = {
+ 					target = KOR
+-					modifier = large_increase
++					modifier = medium_increase
+ 				}
+-			}
+-			KOR = {
+-				add_opinion_modifier = {
+-					target = CHI
+-					modifier = large_increase
++				KOR = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_increase
++					}
+ 				}
+ 			}
+ 		}
+@@ -126,7 +153,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = CHI_Increase_Ties_to_South_Korea
+ 		}
+@@ -136,9 +163,15 @@ focus_tree = {
+ 		x = 47
+ 		y = 13
+ 		completion_reward = {
+-			add_offsite_building = {
+-				type = industrial_complex
+-				level = 2
++			if = {
++				limit = { has_country_flag = CHI_Formosa_JAP_normalized }
++				set_temp_variable = { ci_light = 2 }
++				set_temp_variable = { ci_basic_out = 0.03 }
++				cwic_add_consumer_industry = yes
++			}
++			else = {
++				custom_effect_tooltip = CHI_Formosa_no_japanese_capital_tt
++				CHI_Formosa_develop_taipei_10 = yes
+ 			}
+ 		}
+ 	}
+@@ -160,7 +193,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = industrial_expansion_effort
+-				days = 1625
++				days = 730
+ 			}
+ 		}
+ 	}
+@@ -170,17 +203,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Increase_Ties_to_South_Korea
+ 		}
+ 		x = 50
+ 		y = 13
+ 		completion_reward = {
+-			add_offsite_building = {
+-				type = arms_factory
+-				level = 2
+-			}
++			increase_military_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -189,7 +219,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Japanese_Investments
+ 		}
+@@ -201,7 +231,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = military_expansion
+-				days = 1625
++				days = 730
+ 			}
+ 		}
+ 	}
+@@ -211,7 +241,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = CHI_Naturalization_of_the_Military
+ 		}
+@@ -221,12 +251,16 @@ focus_tree = {
+ 		x = 47
+ 		y = 15
+ 		completion_reward = {
+-			add_political_power = 200
++			add_political_power = 50
++			set_temp_variable = { corruption_change_temp = -0.03 }
++			cwic_change_corruption = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CHI_Democratic_Progressive_Victory_1958
+ 		completion_reward = {
++			custom_effect_tooltip = CHI_Formosa_election_marker_tt
++			set_country_flag = CHI_Formosa_DPP_1958
+ 		}
+ 		icon = GFX_focus_conservative
+ 		search_filters = {
+@@ -239,33 +273,41 @@ focus_tree = {
+ 		x = 47
+ 		y = 17
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_election_result_tt
++				always = no
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CHI_Purchase_American_Weaponry
+ 		available = {
+ 			country_exists = USA
++			NOT = { has_war_with = USA }
++		}
++		bypass = {
++			NOT = { country_exists = USA }
+ 		}
+ 		icon = GFX_FocusM16s
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Democratic_Progressive_Victory_1958
+ 		}
+ 		x = 49
+ 		y = 18
+ 		completion_reward = {
++			increase_military_policy = yes
+ 			add_equipment_to_stockpile = {
+ 				type = infantry_equipment_0
+-				amount = 10000
++				amount = 5000
+ 				producer = USA
+ 			}
+ 			add_equipment_to_stockpile = {
+ 				type = motorized_equipment_2
+-				amount = 200
++				amount = 100
+ 				producer = USA
+ 			}
+ 		}
+@@ -276,19 +318,22 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Purchase_American_Weaponry
+ 		}
+ 		x = 50
+ 		y = 19
++		available = {
++			country_exists = INO
++			NOT = { has_war_with = INO }
++		}
++		bypass = {
++			NOT = { country_exists = INO }
++		}
+ 		completion_reward = {
+-			CHI = {
+-				add_ideas = trade_treaty_INO
+-			}
+-			INO = {
+-				add_ideas = trade_treaty_CHI
+-			}
++			custom_effect_tooltip = CHI_Formosa_INO_request_tt
++			INO = { country_event = { id = Formosa.22 days = 1 } }
+ 		}
+ 	}
+ 	focus = {
+@@ -297,17 +342,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 
+ 		available = {
+-			has_global_flag = ROC_taiwan
+-			is_ai = no
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_on_taiwan_tt
++				has_global_flag = ROC_taiwan
++			}
+ 		}
+ 		x = 58
+ 		y = 1
+ 		completion_reward = {
+ 			add_stability = -0.05
+-			add_political_power = -100
++			add_political_power = -50
+ 		}
+ 	}
+ 	focus = {
+@@ -316,14 +363,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Abandon_Hope
+ 		}
+ 		x = 56
+ 		y = 2
+ 		completion_reward = {
+-			add_stability = -0.15
++			add_stability = -0.10
+ 		}
+ 	}
+ 	focus = {
+@@ -332,16 +379,17 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Abandon_Hope
+ 		}
+ 		x = 60
+ 		y = 2
+ 		completion_reward = {
++			increase_cpi_policy = yes
+ 			add_timed_idea = {
+ 				idea = repression
+-				days = 1650
++				days = 730
+ 			}
+ 		}
+ 	}
+@@ -351,7 +399,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Increase_Taiwanese_Repression
+ 		}
+@@ -362,6 +410,10 @@ focus_tree = {
+ 		y = 3
+ 		completion_reward = {
+ 			news_event = Formosa.10
++			add_popularity = {
++				ideology = nationalist
++				popularity = 0.05
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -370,7 +422,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Legacy_of_the_228_Incident
+ 		}
+@@ -389,7 +441,7 @@ focus_tree = {
+ 			}
+ 			create_country_leader = {
+ 				name = "The Formosan League for Reemancipation"
+-				picture = "Council.dds"
++				picture = "gfx/leaders/KRD/Council.dds"
+ 				ideology = national_democrat
+ 			}
+ 		}
+@@ -400,7 +452,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_The_Formosan_Revolution
+ 		}
+@@ -408,7 +460,7 @@ focus_tree = {
+ 		y = 5
+ 		completion_reward = {
+ 			news_event = Formosa.12
+-			add_political_power = 150
++			add_political_power = 50
+ 			add_stability = 0.05
+ 			set_cosmetic_tag = ROC_formosa
+ 		}
+@@ -419,25 +471,25 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_The_Republic_of_Formosa_Provisional_Government
+ 		}
+ 		x = 53
+ 		y = 6
++		available = {
++			country_exists = JAP
++			NOT = { has_war_with = JAP }
++		}
++		bypass = {
++			NOT = { country_exists = JAP }
++		}
+ 		completion_reward = {
+-			CHI = {
+-				add_opinion_modifier = {
+-					target = JAP
+-					modifier = large_increase
+-				}
+-			}
+-			JAP = {
+-				add_opinion_modifier = {
+-					target = CHI
+-					modifier = large_increase
+-				}
+-			}
++			custom_effect_tooltip = CHI_Formosa_JAP_request_tt
++			JAP = { country_event = { id = Formosa.21 days = 1 } }
++		}
++		ai_will_do = {
++			base = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -446,7 +498,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_The_Republic_of_Formosa_Provisional_Government
+ 		}
+@@ -455,7 +507,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			create_country_leader = {
+ 				name = "Thomas Liao"
+-				picture = "Thomas_Liao.dds"
++				picture = "gfx/leaders/CHI/Thomas_Liao.dds"
+ 				ideology = national_democrat
+ 			}
+ 		}
+@@ -466,7 +518,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Restore_Japanese_Relations
+ 		}
+@@ -476,15 +528,13 @@ focus_tree = {
+ 		x = 54
+ 		y = 7
+ 		completion_reward = {
+-			remove_ideas = repression
+-			add_ideas = policy_minorities_temp_3
+-			hidden_effect = {
+-				remove_ideas = policy_minorities_temp_0
+-				remove_ideas = policy_minorities_temp_1
+-				remove_ideas = policy_minorities_temp_2
+-				remove_ideas = policy_minorities_temp_3
+-				remove_ideas = policy_minorities_temp_3a
++			if = {
++				limit = { has_idea = repression }
++				remove_ideas = repression
+ 			}
++			decrease_cpi_policy = yes
++			set_temp_variable = { policy_target_temp = 4 }
++			swap_minorities_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -493,7 +543,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_President_Thomas_Liao
+ 		}
+@@ -502,8 +552,8 @@ focus_tree = {
+ 		completion_reward = {
+ 			#news_event = Formosa.4
+ 			add_popularity = {
+-				ideology = nationalist
+-				popularity = 0.25
++				ideology = Social_Liberalism
++				popularity = 0.10
+ 			}
+ 		}
+ 	}
+@@ -513,14 +563,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_The_Republic_of_Formosa_Provisional_Government
+ 		}
+ 		x = 63
+ 		y = 6
+ 		completion_reward = {
+-			add_ideas = traditional_culture
++			add_ideas = CHI_Formosa_identity
+ 		}
+ 	}
+ 	focus = {
+@@ -529,7 +579,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_President_Thomas_Liao
+ 		}
+@@ -542,12 +592,15 @@ focus_tree = {
+ 		x = 59
+ 		y = 7
+ 		completion_reward = {
+-			remove_ideas = martial_law
++			if = {
++				limit = { has_idea = martial_law }
++				remove_ideas = martial_law
++			}
+ 			add_popularity = {
+-				ideology = conservative
+-				popularity = -0.5
++				ideology = Liberal_Conservatism
++				popularity = -0.10
+ 			}
+-			add_political_power = 150
++			add_political_power = 50
+ 		}
+ 	}
+ 	focus = {
+@@ -556,7 +609,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Formation_of_the_Democratic_Progressive_Party
+ 		}
+@@ -568,8 +621,19 @@ focus_tree = {
+ 		}
+ 		x = 56
+ 		y = 8
++		available = {
++			country_exists = USA
++			NOT = { has_war_with = USA }
++		}
++		bypass = {
++			NOT = { country_exists = USA }
++		}
+ 		completion_reward = {
+-			add_ideas = american_advisors
++			custom_effect_tooltip = CHI_Formosa_USA_request_tt
++			USA = { country_event = { id = Formosa.20 days = 1 } }
++		}
++		ai_will_do = {
++			base = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -578,7 +642,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Promote_Formosan_Culture
+ 		}
+@@ -588,7 +652,7 @@ focus_tree = {
+ 		x = 62
+ 		y = 7
+ 		completion_reward = {
+-			add_ideas = KOR_education_reform
++			increase_education_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -597,7 +661,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = CHI_Formation_of_the_Democratic_Progressive_Party
+ 		}
+@@ -610,7 +674,11 @@ focus_tree = {
+ 		x = 60
+ 		y = 8
+ 		completion_reward = {
+-			add_ideas = embrace_free_trade
++			step_towards_market = yes
++			add_timed_idea = {
++				idea = embrace_free_trade
++				days = 540
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -619,7 +687,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Free_Market_Reforms
+ 		}
+@@ -630,21 +698,37 @@ focus_tree = {
+ 		y = 9
+ 		completion_reward = {
+ 			news_event = Formosa.100
+-			PRC = {
+-				every_owned_state = {
+-					remove_core_of = CHI
++			swap_ideas = {
++				remove_idea = CHI_Formosa_identity
++				add_idea = CHI_Formosa_identity_2
++			}
++			if = {
++				limit = { country_exists = PRC }
++				custom_effect_tooltip = CHI_Formosa_renounce_mainland_tt
++				hidden_effect = {
++					PRC = {
++						every_owned_state = {
++							remove_core_of = CHI
++						}
++					}
++				}
++				if = {
++					limit = {
++						591 = { is_owned_by = ROOT }
++						NOT = { has_war_with = PRC }
++					}
++					PRC = {
++						transfer_state = 591
++					}
+ 				}
+ 			}
+-			PRC = {
+-
+-		         transfer_state = 591
+-
+-		    }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CHI_Taiwanese_Communist_Party_Victory
+ 		completion_reward = {
++			custom_effect_tooltip = CHI_Formosa_election_marker_tt
++			set_country_flag = CHI_Formosa_TCP_1954
+ 		}
+ 		icon = GFX_generic_focus_politics_hammer_and_sickle_wreath
+ 		search_filters = {
+@@ -657,7 +741,10 @@ focus_tree = {
+ 		x = 58
+ 		y = 11
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_election_result_tt
++				always = no
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -666,14 +753,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Taiwanese_Communist_Party_Victory
+ 		}
+ 		x = 60
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = rights_for_people
++			set_temp_variable = { policy_target_temp = 3 }
++			swap_media_ideas = yes
++			add_popularity = {
++				ideology = communism
++				popularity = 0.05
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -682,14 +774,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Emulate_the_Japanese_Communist_Party
+ 		}
+ 		x = 62
+ 		y = 13
+ 		completion_reward = {
+-			add_ideas = safety_net
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -698,14 +790,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Taiwanese_Communist_Party_Victory_58
+ 		}
+ 		x = 60
+ 		y = 18
+ 		completion_reward = {
+-			add_ideas = socialist_values
++			step_towards_public = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -714,14 +806,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Socialist_Values
+ 		}
+ 		x = 62
+ 		y = 19
+ 		completion_reward = {
+-			add_ideas = secular_influence
++			set_temp_variable = { policy_target_temp = 2 }
++			swap_religious_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -730,14 +823,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_China_Democratic_Socialist_Party_Victory
+ 		}
+ 		x = 71
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = womens_rights
++			set_temp_variable = { policy_target_temp = 4 }
++			swap_womens_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -746,14 +840,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Womens_Rights
+ 		}
+ 		x = 73
+ 		y = 13
+ 		completion_reward = {
+-			add_ideas = minimum_wages
++			set_temp_variable = { policy_target_temp = 6 }
++			swap_workers_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -762,7 +857,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_China_Democratic_Socialist_Party_Victory_1958
+ 		}
+@@ -771,8 +866,8 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_stability = 0.02
+ 			add_popularity = {
+-				ideology = conservative
+-				popularity = 0.15
++				ideology = Liberal_Conservatism
++				popularity = 0.10
+ 			}
+ 		}
+ 	}
+@@ -782,7 +877,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Womens_Rights
+ 		}
+@@ -792,7 +887,7 @@ focus_tree = {
+ 		x = 69
+ 		y = 13
+ 		completion_reward = {
+-			add_ideas = rights_for_people
++			CHI_Formosa_upgrade_identity_3 = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -801,15 +896,20 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = CHI_Infrastructure_Modernization
+ 		}
+ 		x = 65
+ 		y = 13
+ 		completion_reward = {
+-			every_owned_state = {
+-				add_extra_state_shared_building_slots = 3
++			CHI_Formosa_develop_taipei_10 = yes
++			if = {
++				limit = { 524 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				524 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+ 		}
+ 	}
+@@ -819,7 +919,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Promote_Democratic_Values
+ 		}
+@@ -829,7 +929,7 @@ focus_tree = {
+ 		x = 67
+ 		y = 14
+ 		completion_reward = {
+-			add_ideas = socialism_healthcare
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -838,7 +938,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Freedom_of_the_Press
+ 		}
+@@ -848,7 +948,8 @@ focus_tree = {
+ 		x = 69
+ 		y = 15
+ 		completion_reward = {
+-			add_ideas = strengthened_labor_unions
++			set_temp_variable = { policy_target_temp = 7 }
++			swap_workers_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -857,7 +958,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Establish_a_Minimum_Wage
+ 		}
+@@ -867,14 +968,8 @@ focus_tree = {
+ 		x = 71
+ 		y = 14
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_media_temp_0
+-				remove_ideas = policy_media_temp_1
+-				remove_ideas = policy_media_temp_2
+-				remove_ideas = policy_media_temp_3
+-				remove_ideas = policy_media_temp_3a
+-			}
+-			add_ideas = policy_media_temp_2
++			set_temp_variable = { policy_target_temp = 4 }
++			swap_media_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -891,9 +986,13 @@ focus_tree = {
+ 		y = 12
+ 		completion_reward = {
+ 			every_owned_state = {
++				limit = {
++					is_core_of = ROOT
++					is_controlled_by = ROOT
++				}
+ 				add_building_construction = {
+ 					type = infrastructure
+-					level = 2
++					level = 1
+ 					instant_build = yes
+ 				}
+ 			}
+@@ -902,6 +1001,8 @@ focus_tree = {
+ 	focus = {
+ 		id = CHI_China_Democratic_Socialist_Party_Victory_1958
+ 		completion_reward = {
++			custom_effect_tooltip = CHI_Formosa_election_marker_tt
++			set_country_flag = CHI_Formosa_CDSP_1958
+ 		}
+ 		icon = GFX_SocDemFocus
+ 		search_filters = {
+@@ -914,7 +1015,10 @@ focus_tree = {
+ 		x = 69
+ 		y = 17
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_election_result_tt
++				always = no
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -933,7 +1037,11 @@ focus_tree = {
+ 		x = 69
+ 		y = 21
+ 		completion_reward = {
+-			add_ideas = welfare_state
++			increase_welfare_rate = yes
++			add_timed_idea = {
++				idea = welfare_state
++				days = 730
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -942,7 +1050,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = CHI_Establish_Pensions
+ 		}
+@@ -952,7 +1060,7 @@ focus_tree = {
+ 		x = 69
+ 		y = 19
+ 		completion_reward = {
+-			add_ideas = socialized_health_care
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -961,14 +1069,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_China_Democratic_Socialist_Party_Victory_1958
+ 		}
+ 		x = 71
+ 		y = 18
+ 		completion_reward = {
+-			add_ideas = increased_pensions
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -977,7 +1085,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Lift_the_Ban_on_the_KMT
+ 		}
+@@ -985,8 +1093,7 @@ focus_tree = {
+ 		y = 19
+ 		completion_reward = {
+ 			add_threat = -5
+-			add_political_power = 100
+-			add_stability = 0.01
++			add_political_power = 25
+ 		}
+ 	}
+ 	focus = {
+@@ -995,27 +1102,30 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Establish_Pensions
+ 		}
+ 		x = 73
+ 		y = 19
+ 		completion_reward = {
+-			add_political_power = 50
+-			add_stability = 0.03
+-			CHI = {
++			if = {
++				limit = { country_exists = SOV }
+ 				add_opinion_modifier = {
+ 					target = SOV
+-					modifier = large_decrease
++					modifier = medium_decrease
+ 				}
+-			}
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = CHI
+-					modifier = large_decrease
++				SOV = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_decrease
++					}
+ 				}
+ 			}
++			add_popularity = {
++				ideology = communism
++				popularity = -0.05
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1024,7 +1134,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Socialized_Health_Care
+ 		}
+@@ -1034,7 +1144,8 @@ focus_tree = {
+ 		x = 67
+ 		y = 20
+ 		completion_reward = {
+-			add_ideas = gen_equal_2
++			set_temp_variable = { policy_target_temp = 5 }
++			swap_minorities_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1043,7 +1154,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = CHI_Socialized_Health_Care
+ 		}
+@@ -1053,15 +1164,27 @@ focus_tree = {
+ 		x = 71
+ 		y = 20
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = rural_development_spirit
+-				days = 1625
++			if = {
++				limit = { 1648 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1648 = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { is_core_of = ROOT }
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CHI_China_Democratic_Socialist_Party_Victory
+ 		completion_reward = {
++			custom_effect_tooltip = CHI_Formosa_election_marker_tt
++			set_country_flag = CHI_Formosa_CDSP_1954
+ 		}
+ 		icon = GFX_SocDemFocus
+ 		search_filters = {
+@@ -1074,7 +1197,10 @@ focus_tree = {
+ 		x = 69
+ 		y = 11
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_election_result_tt
++				always = no
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1083,17 +1209,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Democratic_Progressive_Victory_1958
+ 		}
+ 		x = 45
+ 		y = 18
+ 		completion_reward = {
+-			add_offsite_building = {
+-				type = dockyard
+-				level = 2
+-			}
++			increase_navy_policy = yes
+ 			navy_experience = 25
+ 		}
+ 	}
+@@ -1103,7 +1226,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Reform_the_Formosan_Navy
+ 		}
+@@ -1112,17 +1235,30 @@ focus_tree = {
+ 		}
+ 		x = 47
+ 		y = 19
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_VIE_gone_tt
++				OR = {
++					NOT = { country_exists = VIE }
++					has_war_with = VIE
++				}
++			}
++		}
+ 		completion_reward = {
+-			CHI = {
++			if = {
++				limit = {
++					country_exists = VIE
++					NOT = { has_war_with = VIE }
++				}
+ 				add_opinion_modifier = {
+ 					target = VIE
+-					modifier = large_increase
++					modifier = medium_increase
+ 				}
+-			}
+-			VIE = {
+-				add_opinion_modifier = {
+-					target = CHI
+-					modifier = large_increase
++				VIE = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_increase
++					}
+ 				}
+ 			}
+ 		}
+@@ -1133,7 +1269,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Trade_Deal_with_Indonesia
+ 		}
+@@ -1143,7 +1279,8 @@ focus_tree = {
+ 		x = 49
+ 		y = 20
+ 		completion_reward = {
+-			add_research_slot = 1
++			set_temp_variable = { policy_target_temp = 5 }
++			swap_minorities_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1152,7 +1289,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Attract_Formosan_Loyalists
+ 		}
+@@ -1162,7 +1299,8 @@ focus_tree = {
+ 		x = 47
+ 		y = 21
+ 		completion_reward = {
+-			add_ideas = for_the_people
++			army_experience = 25
++			add_war_support = 0.03
+ 		}
+ 	}
+ 	focus = {
+@@ -1171,7 +1309,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Relations_With_South_Vietnam
+ 		}
+@@ -1181,31 +1319,36 @@ focus_tree = {
+ 		x = 45
+ 		y = 20
+ 		completion_reward = {
+-			capital_scope = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			CHI_Formosa_develop_taipei_10 = yes
++			if = {
++				limit = {
++					326 = {
++						NOT = { is_owned_by = ROOT }
++						owner = { NOT = { has_war_with = ROOT } }
++					}
+ 				}
+-			}
+-			ENG = {
+ 				326 = {
+-					add_extra_state_shared_building_slots = 2
+-					add_building_construction = {
+-						type = industrial_complex
+-						level = 2
+-						instant_build = yes
++					owner = {
++						add_opinion_modifier = {
++							target = ROOT
++							modifier = small_increase
++						}
+ 					}
+ 				}
+ 			}
+-			POR = {
++			if = {
++				limit = {
++					729 = {
++						NOT = { is_owned_by = ROOT }
++						owner = { NOT = { has_war_with = ROOT } }
++					}
++				}
+ 				729 = {
+-					add_extra_state_shared_building_slots = 2
+-					add_building_construction = {
+-						type = industrial_complex
+-						level = 2
+-						instant_build = yes
++					owner = {
++						add_opinion_modifier = {
++							target = ROOT
++							modifier = small_increase
++						}
+ 					}
+ 				}
+ 			}
+@@ -1217,17 +1360,16 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = CHI_Reform_the_Formosan_Navy
+ 		}
+ 		x = 44
+ 		y = 19
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = tax_cuts
+-				days = 1625
+-			}
++			increase_tax_rate = yes
++			set_temp_variable = { corruption_change_temp = -0.02 }
++			cwic_change_corruption = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1236,7 +1378,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Emulate_the_Japanese_Communist_Party
+ 		}
+@@ -1246,14 +1388,8 @@ focus_tree = {
+ 		x = 58
+ 		y = 13
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_union_temp_0
+-				remove_ideas = policy_union_temp_1
+-				remove_ideas = policy_union_temp_2
+-				remove_ideas = policy_union_temp_3
+-				remove_ideas = policy_union_temp_4
+-			}
+-			add_ideas = policy_union_temp_4
++			set_temp_variable = { policy_target_temp = 7 }
++			swap_workers_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1262,25 +1398,28 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Ties_with_North_Korea
+ 		}
+ 		x = 54
+ 		y = 13
+ 		completion_reward = {
+-			add_political_power = 50
+-			add_stability = 0.03
+-			CHI = {
++			add_popularity = {
++				ideology = maoism
++				popularity = -0.05
++			}
++			if = {
++				limit = { country_exists = PRC }
+ 				add_opinion_modifier = {
+ 					target = PRC
+-					modifier = large_decrease
++					modifier = medium_decrease
+ 				}
+-			}
+-			PRC = {
+-				add_opinion_modifier = {
+-					target = CHI
+-					modifier = large_decrease
++				PRC = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_decrease
++					}
+ 				}
+ 			}
+ 		}
+@@ -1291,7 +1430,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Socialist_Unions
+ 		}
+@@ -1300,11 +1439,19 @@ focus_tree = {
+ 		}
+ 		x = 56
+ 		y = 14
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 		completion_reward = {
+-			add_offsite_building = {
+-				type = industrial_complex
+-				level = 3
+-			}
++			custom_effect_tooltip = CHI_Formosa_SOV_request_tt
++			SOV = { country_event = { id = Formosa.23 days = 1 } }
++		}
++		ai_will_do = {
++			base = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -1313,7 +1460,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Limited_Collectivization
+ 		}
+@@ -1323,7 +1470,7 @@ focus_tree = {
+ 		x = 58
+ 		y = 15
+ 		completion_reward = {
+-			add_political_power = 150
++			CHI_Formosa_upgrade_identity_3 = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1332,7 +1479,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = CHI_Socialist_Unions
+ 		}
+@@ -1342,7 +1489,7 @@ focus_tree = {
+ 		x = 60
+ 		y = 14
+ 		completion_reward = {
+-			add_ideas = agrarian_reform
++			step_towards_planned = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1351,23 +1498,36 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Taiwanese_Communist_Party_Victory
+ 		}
+ 		x = 56
+ 		y = 12
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_KPA_gone_tt
++				OR = {
++					NOT = { country_exists = KPA }
++					has_war_with = KPA
++				}
++			}
++		}
+ 		completion_reward = {
+-			CHI = {
++			if = {
++				limit = {
++					country_exists = KPA
++					NOT = { has_war_with = KPA }
++				}
+ 				add_opinion_modifier = {
+ 					target = KPA
+-					modifier = large_increase
++					modifier = medium_increase
+ 				}
+-			}
+-			KPA = {
+-				add_opinion_modifier = {
+-					target = CHI
+-					modifier = large_increase
++				KPA = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_increase
++					}
+ 				}
+ 			}
+ 		}
+@@ -1378,7 +1538,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Socialist_Values
+ 		}
+@@ -1388,7 +1548,8 @@ focus_tree = {
+ 		x = 58
+ 		y = 19
+ 		completion_reward = {
+-			add_ideas = Freedom_for_Minorities
++			set_temp_variable = { policy_target_temp = 5 }
++			swap_minorities_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1397,14 +1558,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Aid_the_Vietminh
+ 		}
+ 		x = 54
+ 		y = 19
+ 		completion_reward = {
+-			add_ideas = egalitarian_beliefs
++			set_temp_variable = { policy_target_temp = 5 }
++			swap_womens_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1413,7 +1575,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Encourage_Indigenous_Culture
+ 		}
+@@ -1423,7 +1585,20 @@ focus_tree = {
+ 		x = 56
+ 		y = 20
+ 		completion_reward = {
+-			add_ideas = soviet_advisors
++			if = {
++				limit = {
++					country_exists = SOV
++					check_variable = { Sphere_Leader = SOV.id }
++				}
++				add_timed_idea = {
++					idea = soviet_advisors
++					days = 730
++				}
++			}
++			else = {
++				custom_effect_tooltip = CHI_Formosa_no_soviet_advisors_tt
++				army_experience = 15
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1432,7 +1607,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Condemn_Maoism
+ 		}
+@@ -1441,8 +1616,26 @@ focus_tree = {
+ 		}
+ 		x = 58
+ 		y = 21
++		available = {
++			country_exists = SOV
++			NOT = { has_war_with = SOV }
++		}
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 		completion_reward = {
+-			add_ideas = comecon_member
++			if = {
++				limit = { check_variable = { Sphere_Leader = SOV.id } }
++				COMECON_member_join = yes
++			}
++			else = {
++				custom_effect_tooltip = CHI_Formosa_COMECON_request_tt
++				set_country_flag = CHI_Formosa_COMECON_requested
++				SOV = { country_event = { id = Formosa.23 days = 1 } }
++			}
++		}
++		ai_will_do = {
++			base = 1
+ 		}
+ 	}
+ 	focus = {
+@@ -1451,7 +1644,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Embrace_Secularism
+ 		}
+@@ -1461,16 +1654,21 @@ focus_tree = {
+ 		x = 60
+ 		y = 20
+ 		completion_reward = {
+-			CHI = {
++			add_popularity = {
++				ideology = maoism
++				popularity = -0.05
++			}
++			if = {
++				limit = { country_exists = PRC }
+ 				add_opinion_modifier = {
+ 					target = PRC
+-					modifier = large_decrease
++					modifier = medium_decrease
+ 				}
+-			}
+-			PRC = {
+-				add_opinion_modifier = {
+-					target = CHI
+-					modifier = large_decrease
++				PRC = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_decrease
++					}
+ 				}
+ 			}
+ 		}
+@@ -1481,17 +1679,42 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = CHI_Taiwanese_Communist_Party_Victory_58
+ 		}
+ 		x = 56
+ 		y = 18
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_VIN_gone_tt
++				NOT = { country_exists = VIN }
++			}
++		}
+ 		completion_reward = {
+-			VIN = {
+-				add_offsite_building = {
+-					type = arms_factory
+-					level = 2
++			if = {
++				limit = {
++					country_exists = VIN
++					NOT = { has_global_flag = Indochina_War_Over }
++				}
++				indochina_struggle_add_communist_military_points = yes
++				send_equipment = {
++					equipment = infantry_equipment_0
++					amount = 1000
++					target = VIN
++				}
++			}
++			else_if = {
++				limit = { country_exists = VIN }
++				add_opinion_modifier = {
++					target = VIN
++					modifier = small_increase
++				}
++				VIN = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = small_increase
++					}
+ 				}
+ 			}
+ 		}
+@@ -1499,6 +1722,8 @@ focus_tree = {
+ 	focus = {
+ 		id = CHI_Taiwanese_Communist_Party_Victory_58
+ 		completion_reward = {
++			custom_effect_tooltip = CHI_Formosa_election_marker_tt
++			set_country_flag = CHI_Formosa_TCP_1958
+ 		}
+ 		icon = GFX_generic_focus_politics_hammer_and_sickle_wreath
+ 		search_filters = {
+@@ -1511,7 +1736,10 @@ focus_tree = {
+ 		x = 58
+ 		y = 17
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CHI_Formosa_election_result_tt
++				always = no
++			}
+ 		}
+ 	}
+-}
+\ No newline at end of file
++}
+diff --git a/Cold War Iron Curtain/common/scripted_effects/KMT_China_scripted_effects.txt b/Cold War Iron Curtain/common/scripted_effects/KMT_China_scripted_effects.txt
+index 4e92200da3..eefd23c121 100644
+--- a/Cold War Iron Curtain/common/scripted_effects/KMT_China_scripted_effects.txt	
++++ b/Cold War Iron Curtain/common/scripted_effects/KMT_China_scripted_effects.txt	
+@@ -1228,5 +1228,46 @@
+ 		multiply_variable =  {var = "ProgressBar_var_influence"value = 100}
+ 		round_variable = ProgressBar_var_influence
+ 	}
+- 
+-  
+\ No newline at end of file
++
++# --- 50s_Formosa (Republic of Formosa) helpers ---
++
++# Scope: CHI. 10 development progress in Taipei, else Taichung, else a random core state we own and control.
++CHI_Formosa_develop_taipei_10 = {
++	if = {
++		limit = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++		593 = {
++			set_temp_variable = { development_progress_change = 10 }
++			cwic_add_development_progress = yes
++		}
++	}
++	else_if = {
++		limit = { 524 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++		524 = {
++			set_temp_variable = { development_progress_change = 10 }
++			cwic_add_development_progress = yes
++		}
++	}
++	else = {
++		random_owned_controlled_state = {
++			limit = { is_core_of = ROOT }
++			set_temp_variable = { development_progress_change = 10 }
++			cwic_add_development_progress = yes
++		}
++	}
++}
++
++# Scope: CHI. Raises the Formosan identity spirit to its third tier (Formosan Nationhood), whichever tier we hold.
++CHI_Formosa_upgrade_identity_3 = {
++	if = {
++		limit = { has_idea = CHI_Formosa_identity_2 }
++		swap_ideas = { remove_idea = CHI_Formosa_identity_2 add_idea = CHI_Formosa_identity_3 }
++	}
++	else_if = {
++		limit = { has_idea = CHI_Formosa_identity }
++		swap_ideas = { remove_idea = CHI_Formosa_identity add_idea = CHI_Formosa_identity_3 }
++	}
++	else_if = {
++		limit = { NOT = { has_idea = CHI_Formosa_identity_3 } }
++		add_ideas = CHI_Formosa_identity_3
++	}
++}
+diff --git a/Cold War Iron Curtain/events/KMT_China_Events.txt b/Cold War Iron Curtain/events/KMT_China_Events.txt
+index e88bd61e95..ccd5dc11c5 100644
+--- a/Cold War Iron Curtain/events/KMT_China_Events.txt	
++++ b/Cold War Iron Curtain/events/KMT_China_Events.txt	
+@@ -304,6 +304,135 @@ news_event = {
+ 		name = Formosa.100.a2
+ 	}
+ }
++
++# 50s_Formosa diplomacy. Sent by focuses in common/national_focus/50s_Formosa.txt; FROM is the Republic of Formosa (CHI).
++
++# Seek American Aid -> USA
++country_event = {
++	id = Formosa.20
++	title = Formosa.20.t
++	desc = Formosa.20.d
++	picture = GFX_report_event_generic_sign_treaty1
++	is_triggered_only = yes
++
++	option = { # recognise Formosa and extend aid
++		name = Formosa.20.a
++		trigger = { country_exists = FROM }
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		FROM = {
++			set_country_flag = CHI_Formosa_USA_aid_accepted
++			set_temp_variable = { New_sphere_leader = USA.id }
++			add_to_sphere = yes
++			add_timed_idea = { idea = american_advisors days = 730 }
++		}
++		ai_chance = {
++			factor = 75
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = { # decline
++		name = Formosa.20.b
++		FROM = {
++			set_country_flag = CHI_Formosa_USA_aid_declined
++			add_opinion_modifier = { target = USA modifier = small_decrease }
++		}
++		ai_chance = { factor = 25 }
++	}
++}
++
++# Restore Japanese Relations -> JAP
++country_event = {
++	id = Formosa.21
++	title = Formosa.21.t
++	desc = Formosa.21.d
++	picture = GFX_report_event_generic_sign_treaty2
++	is_triggered_only = yes
++
++	option = { # normalise relations
++		name = Formosa.21.a
++		trigger = { country_exists = FROM }
++		add_opinion_modifier = { target = FROM modifier = medium_increase }
++		FROM = {
++			set_country_flag = CHI_Formosa_JAP_normalized
++			add_opinion_modifier = { target = JAP modifier = medium_increase }
++		}
++		ai_chance = {
++			factor = 70
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = { # keep our distance
++		name = Formosa.21.b
++		FROM = { set_country_flag = CHI_Formosa_JAP_declined }
++		ai_chance = { factor = 30 }
++	}
++}
++
++# Trade Deal with Indonesia -> INO
++country_event = {
++	id = Formosa.22
++	title = Formosa.22.t
++	desc = Formosa.22.d
++	picture = GFX_report_event_generic_read_write
++	is_triggered_only = yes
++
++	option = { # sign the treaty
++		name = Formosa.22.a
++		trigger = { country_exists = FROM }
++		add_ideas = trade_treaty_CHI
++		FROM = {
++			set_country_flag = CHI_Formosa_INO_trade_signed
++			add_ideas = trade_treaty_INO
++		}
++		ai_chance = {
++			factor = 60
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++	}
++	option = { # decline
++		name = Formosa.22.b
++		FROM = { set_country_flag = CHI_Formosa_INO_trade_declined }
++		ai_chance = { factor = 40 }
++	}
++}
++
++# Soviet Aid / Join COMECON -> SOV
++country_event = {
++	id = Formosa.23
++	title = Formosa.23.t
++	desc = Formosa.23.d
++	picture = GFX_report_event_generic_sign_treaty1
++	is_triggered_only = yes
++
++	option = { # take Formosa into the Soviet sphere
++		name = Formosa.23.a
++		trigger = { country_exists = FROM }
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		FROM = {
++			set_country_flag = CHI_Formosa_SOV_aligned
++			set_temp_variable = { New_sphere_leader = SOV.id }
++			add_to_sphere = yes
++			CHI_Formosa_develop_taipei_10 = yes
++			if = {
++				limit = { has_country_flag = CHI_Formosa_COMECON_requested }
++				COMECON_member_join = yes
++			}
++		}
++		ai_chance = {
++			factor = 60
++			modifier = { factor = 0 has_war_with = FROM }
++			modifier = { factor = 0.3 FROM = { NOT = { has_government = communism } } }
++		}
++	}
++	option = { # decline
++		name = Formosa.23.b
++		FROM = {
++			set_country_flag = CHI_Formosa_SOV_declined
++			add_opinion_modifier = { target = SOV modifier = small_decrease }
++		}
++		ai_chance = { factor = 40 }
++	}
++}
+ news_event = {
+ 	id = KMT.110 
+  immediate = { }
+@@ -453,6 +582,10 @@ country_event = {
+ 			elections_allowed = no
+ 		}
+ 		ai_chance = {
++			modifier = { # incumbent party of 1954
++				factor = 2
++				has_country_flag = CHI_Formosa_DPP_1954
++			}
+ 			factor = 70
+ 			modifier = {
+ 				NOT = { has_game_rule = { rule = CHI_1958_taiwan_elections option = DPP_1958 } }
+@@ -482,6 +615,10 @@ country_event = {
+ 			elections_allowed = no
+ 		}
+ 		ai_chance = {
++			modifier = { # incumbent party of 1954
++				factor = 2
++				has_country_flag = CHI_Formosa_TCP_1954
++			}
+ 			factor = 15
+ 			modifier = {
+ 				NOT = { has_game_rule = { rule = CHI_1958_taiwan_elections option = TCP_1958 } }
+@@ -512,6 +649,10 @@ country_event = {
+ 			elections_allowed = no
+ 		}
+ 		ai_chance = {
++			modifier = { # incumbent party of 1954
++				factor = 2
++				has_country_flag = CHI_Formosa_CDSP_1954
++			}
+ 			factor = 15
+ 			modifier = {
+ 				NOT = { has_game_rule = { rule = CHI_1958_taiwan_elections option = SOCDEM_1958 } }
+@@ -926,7 +1067,7 @@ news_event = {
+  immediate = { }
+ 	title = chi.4.t2
+ 	desc = chi.4.d2
+-	picture = GFX_roc_army
++	picture = GFX_Korea_Soldiers_China
+ 
+ 	major = yes
+ 	show_major = { CWIC_news_world = yes }
+diff --git a/Cold War Iron Curtain/localisation/english/ROC_2_l_english.yml b/Cold War Iron Curtain/localisation/english/ROC_2_l_english.yml
+index 8deec634d2..5aae338491 100644
+--- a/Cold War Iron Curtain/localisation/english/ROC_2_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/ROC_2_l_english.yml	
+@@ -2427,3 +2427,43 @@
+  text_warlordism_explanation_loc:0 "§CClick here to open the Warlord User Interface§!"
+  POLITICS_CHIA_CHING_TEH_50s_WARLORDS_desc:0 "§gChia was born in Qinshui, Shanxi Province where he became first Secretary of the governor of Shanxi in 1912. Following position in Civil Persecution, Police and Political Affairs, he was integrated into the National Revolutionary Army Structure following Shanxis Allignment with the Kuomintang Government. He entered National Politics in the 1940s when he was appointed advisor of the Executive Yuan and worked in the Ministry of Harmony until 1948. He was appointed Vice Premier of the Republic in 1949, before returning to Shanxi Politics after the end of the Civil War. Now he took over the reigns from Yan Xishan as governor in Shanxi, hoping to improve the Province even further than Yan did during his governance.§!"
+  POLITICS_YINQING_TT:0 "§YHe Yingqin§!"
++
++ # --- 50s_Formosa (Republic of Formosa) ---
++ CHI_Formosa_on_taiwan_tt:0 "The government sits on Taiwan after the retreat from the mainland."
++ CHI_Formosa_after_1954_elections_tt:0 "The §Y1954 General Elections§! have been held."
++ CHI_Formosa_election_result_tt:0 "Completed by the result of the general elections."
++ CHI_Formosa_election_marker_tt:0 "The voters have chosen this party. Its programme opens in the branch below."
++ CHI_Formosa_KOR_gone_tt:0 "South Korea no longer exists or is at war with us."
++ CHI_Formosa_KPA_gone_tt:0 "North Korea no longer exists or is at war with us."
++ CHI_Formosa_VIE_gone_tt:0 "South Vietnam no longer exists or is at war with us."
++ CHI_Formosa_VIN_gone_tt:0 "The Viet Minh state no longer exists."
++ CHI_Formosa_USA_request_tt:0 "§YThe United States§! is asked to recognise Formosa.\nIf it agrees, we join the §YAmerican sphere§! and receive §YAmerican Advisors§! for 730 days. If it refuses, our opinion of Washington falls."
++ CHI_Formosa_JAP_request_tt:0 "§YJapan§! is asked to restore relations.\nIf it agrees, opinion rises on both sides and Japanese firms can invest in Formosa later."
++ CHI_Formosa_INO_request_tt:0 "§YIndonesia§! is offered a trade treaty.\nIf it signs, both countries gain a trade treaty with the other."
++ CHI_Formosa_SOV_request_tt:0 "§YThe Soviet Union§! is asked for aid.\nIf it agrees, we join the §YSoviet sphere§! and gain §Y10§! development progress in Taipei."
++ CHI_Formosa_COMECON_request_tt:0 "We are not yet in the Soviet sphere. §YThe Soviet Union§! is asked to take us in; if it agrees, we also join §YCOMECON§!."
++ CHI_Formosa_no_japanese_capital_tt:0 "Without normal relations with Japan, the money must come from home."
++ CHI_Formosa_no_soviet_advisors_tt:0 "We are not in the Soviet sphere, so no Soviet mission comes. Our own officers study the Soviet manuals instead."
++ CHI_Formosa_renounce_mainland_tt:0 "We give up our cores on every state the §YPeople's Republic of China§! owns. If we still hold §YHainan§! and are at peace with Beijing, it is handed over."
++ CHI_Formosa_identity:0 "Formosan Awakening"
++ CHI_Formosa_identity_desc:0 "For the first time the island's own people run its schools, papers and police. Islanders enlist willingly, but the mainlander minority watches the new order with fear."
++ CHI_Formosa_identity_2:0 "Sovereign Formosa"
++ CHI_Formosa_identity_2_desc:0 "Formosa has given up the dream of retaking the mainland. Few will now fight for Nanking, but traders find it easier to deal with an island that claims only itself."
++ CHI_Formosa_identity_3:0 "Formosan Nationhood"
++ CHI_Formosa_identity_3_desc:0 "A Formosan nation is no longer a slogan. The island's languages are taught in schools, its history is written by its own scholars, and its people see the state as theirs."
++ Formosa.20.t:0 "Formosa Asks for Recognition"
++ Formosa.20.d:0 "The provisional government in Taipei has asked Washington to recognise the Republic of Formosa and to continue the aid once given to the Kuomintang. Its envoys promise an island that will never again be a base for adventures on the mainland, and one that stands with the free world."
++ Formosa.20.a:0 "Recognise Formosa and send advisors."
++ Formosa.20.b:0 "We cannot abandon our old allies so quickly."
++ Formosa.21.t:0 "Taipei Seeks Normal Relations"
++ Formosa.21.d:0 "The new government of Formosa, many of whose leaders were educated in Japan, has asked Tokyo to restore full diplomatic relations. Japanese trading houses are eager to return to the island they left in 1945."
++ Formosa.21.a:0 "Restore relations."
++ Formosa.21.b:0 "It is too soon."
++ Formosa.22.t:0 "Formosa Proposes a Trade Treaty"
++ Formosa.22.d:0 "Taipei proposes a treaty trading Formosan textiles and consumer goods for Indonesian oil, rubber and palm oil."
++ Formosa.22.a:0 "Sign the treaty."
++ Formosa.22.b:0 "Decline."
++ Formosa.23.t:0 "Formosan Socialists Appeal to Moscow"
++ Formosa.23.d:0 "The socialist government of Formosa has asked for Soviet aid and a place among the people's democracies. It has kept its distance from Peking, which makes it both a useful friend and an awkward one."
++ Formosa.23.a:0 "Welcome our Formosan comrades."
++ Formosa.23.b:0 "We will not anger Peking over an island."
