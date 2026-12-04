@@ -157,27 +157,6 @@ replace them through `pictures.tsv` when a suitable free photograph is chosen. T
 | `cwic_news_m91_love_parade_1989.png` | A placard with the 1989 motto "Friede, Freude, Eierkuchen" | Drawn for the mod | Mod's own |
 | `cwic_news_m92_alone_in_the_dark_1992.png` | A flat-shaded room and figure in the style of Alone in the Dark (not a screenshot) | Drawn for the mod | Mod's own |
 
-## Sweden SAAB chain illustrations (12): mod's own
-
-Twelve 185 x 460 newspaper photo cards formatted by `_tools/assets/museum_news/make_photo_cards.ps1`
-from period-styled illustrations generated specifically for CWIC (`interface/CWIC_Sweden_SAAB_news.gfx`).
-They carry no third-party copyrighted material.
-
-| File | Shows | Made by | Licence |
-|---|---|---|---|
-| `cwic_news_saab_01_92_1949.png` | The Saab 92 on the Trollhattan assembly line | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_02_j29_tunnan_1954.png` | A Swedish Air Force Saab J 29 Tunnan | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_03_j35_draken_1955.png` | Saab 35 Draken double-delta prototype | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_04_96_montecarlo_1962.png` | A Saab 96 competing on icy Alpine roads | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_05_datasaab_d21_1962.png` | Datasaab D21 mainframe console in Linkoping | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_06_viggen_1967.png` | Saab 37 Viggen on a Swedish road runway | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_07_scania_merger_1969.png` | Scania commercial truck at Sodertalje | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_08_99_turbo_1977.png` | Saab 99 Turbo debut at the Frankfurt show | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_09_gripen_1988.png` | Saab JAS 39 Gripen climbing over Linkoping | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_10_gm_stake_1989.png` | Saab 900 Turbo outside the Trollhattan plant | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_11_split_1995.png` | Saab aircraft assembly hall in Linkoping | Illustration for CWIC | Mod's own |
-| `cwic_news_saab_12_gm_takeover_2000.png` | Saab 9-5 sedan in winter daylight | Illustration for CWIC | Mod's own |
-
 ## Notes
 
 - `news_event_windows_95.png` (the Windows 95 launch) was added to the mod before this work and is not

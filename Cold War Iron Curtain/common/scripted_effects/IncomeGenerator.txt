@@ -417,43 +417,44 @@ income_effect = {
 				set_temp_variable = { cwic_bilateral_payment_temp = { value = debtPaymentArray^i add = cwic_loan_interest } }
 				cwic_credit_bilateral_loan_lender = yes
 			}
-			else_if = {
-				limit = {
-					check_variable = { debtOwnerArray^i > 0 }
-					NOT = {
-						check_variable = {
-							debtOwnerArray^i = THIS.ID
-						}
-					}
-					NOT = {
-						check_variable = {
-							debtOwnerArray^i = GER.ID
-						}
+		}
+		if = {
+			limit = {
+				NOT = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } }
+				NOT = {
+					check_variable = {
+						debtOwnerArray^i = THIS.ID
 					}
 				}
-				var:debtOwnerArray^i = {
-					add_to_variable = {
-						currentMoney = debtPaymentArray^i
-					}
-				}
-			}
-			else_if = {
-				limit = {
+				NOT = {
 					check_variable = {
 						debtOwnerArray^i = GER.ID
 					}
 				}
-				var:debtOwnerArray^i = {
-					add_to_variable = {
-						currentMoney = debtPaymentArray^i
-					}
-					set_temp_variable = {
-						temp_debt_pay = debtPaymentArray^i
-					}
+			}
+			var:debtOwnerArray^i = {
+				add_to_variable = {
+					currentMoney = debtPaymentArray^i
 				}
 			}
-			loan_payoff_change_to_liquidity = yes
 		}
+		if = {
+			limit = {
+				NOT = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } }
+				check_variable = {
+					debtOwnerArray^i = GER.ID
+				}
+			}
+			var:debtOwnerArray^i = {
+				add_to_variable = {
+					currentMoney = debtPaymentArray^i
+				}
+				set_temp_variable = {
+					temp_debt_pay = debtPaymentArray^i
+				}
+			}
+		}
+		loan_payoff_change_to_liquidity = yes
 		if = {
 			limit = {
 				check_variable = {
@@ -768,7 +769,6 @@ income_effect = {
 	cwic_currency_monthly_cooldowns = yes
 	cwic_fx_regime_monthly = yes
 	cwic_inflation_monthly_pulse = yes
-	cwic_inflation_idea_monthly_sync = yes
 	cwic_calc_inflation_pressure_index = yes
 	cwic_reserve_currency_update = yes
 

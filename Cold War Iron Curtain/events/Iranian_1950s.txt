@@ -322,11 +322,8 @@ news_event = {
 	immediate = {
 		hidden_effect = {
 			complete_national_focus = PER_Operation_Ajax
-			if = {
-				limit = { has_global_flag = PER_ajax_us_backed country_exists = USA }
-				USA = {
-					complete_national_focus = USA_50s_A_Successful_Coup
-				}
+			USA = {
+				complete_national_focus = USA_50s_A_Successful_Coup
 			}
 		}
 	}
@@ -557,16 +554,8 @@ news_event = {
 	immediate = {
 		hidden_effect = {
 			complete_national_focus = PER_Operation_Ajax
-			set_global_flag = PER_ajax_launched
-			if = {
-				limit = {
-					country_exists = USA
-					USA = { NOT = { has_completed_focus = USA_50s_Ignore_MI6 } }
-				}
-				set_global_flag = PER_ajax_us_backed
-				USA = {
-					complete_national_focus = USA_50s_Operation_Ajax
-				}
+			USA = {
+				complete_national_focus = USA_50s_Operation_Ajax
 			}
 		}
 	}
@@ -581,10 +570,6 @@ news_event = {
 					option = REFUSE
 				}
 				factor = 0
-			}
-			modifier = {
-				is_historical_focus_on = yes
-				factor = 10
 			}
 		}
 	}
@@ -672,11 +657,8 @@ news_event = {
 	immediate = {
 		hidden_effect = {
 			complete_national_focus = PER_Operation_Ajax
-			if = {
-				limit = { has_global_flag = PER_ajax_us_backed country_exists = USA }
-				USA = {
-					complete_national_focus = USA_50s_Ajax_Fails
-				}
+			USA = {
+				complete_national_focus = USA_50s_Ajax_Fails
 			}
 		}
 	}
@@ -687,16 +669,7 @@ news_event = {
 }
 news_event = {
 	id = AJAX.300
-	immediate = {
-		hidden_effect = {
-			if = {
-				limit = { has_global_flag = PER_ajax_us_backed country_exists = USA }
-				USA = {
-					complete_national_focus = USA_50s_Ajax_Fails
-				}
-			}
-		}
-	}
+	immediate = { }
 	title = AJAX.300.t
 	desc = AJAX.300.d
 	picture = GFX_NEWS_REPORT
@@ -750,272 +723,5 @@ news_event = {
 
 	option = {
 		name = AJAX.911.a
-	}
-}
-
-# ---------------------------------------------------------------------------
-# Abadan crisis: two-ended exchanges with Britain (sent from 50s_PER.txt)
-# ---------------------------------------------------------------------------
-
-# ENG: Iran has nationalised the AIOC (from PER_Nationalize_the_AIOC). FROM = PER
-country_event = {
-	id = iran_oil.2
-	title = iran_oil.2.t
-	desc = iran_oil.2.d
-	picture = GFX_iranian_oil
-	is_triggered_only = yes
-
-	option = {	# boycott Iranian oil
-		name = iran_oil.2.a
-		ai_chance = {
-			base = 80
-			modifier = { factor = 10 is_historical_focus_on = yes }
-		}
-		set_global_flag = PER_abadan_boycott
-		add_opinion_modifier = { target = FROM modifier = trade_embargo }
-		custom_effect_tooltip = iran_oil.2.a_tt
-		FROM = { country_event = { id = iran_oil.4 days = 1 } }
-	}
-	option = {	# accept and negotiate compensation
-		name = iran_oil.2.b
-		ai_chance = {
-			base = 20
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		set_global_flag = PER_aioc_compensation_talks
-		add_political_power = -25
-		add_opinion_modifier = { target = FROM modifier = small_decrease }
-		FROM = { country_event = { id = iran_oil.5 days = 1 } }
-	}
-}
-
-# ENG: Iran offers a share of a new oil consortium. FROM = PER
-country_event = {
-	id = iran_oil.3
-	title = iran_oil.3.t
-	desc = iran_oil.3.d
-	picture = GFX_iranian_oil
-	is_triggered_only = yes
-
-	option = {	# accept
-		name = iran_oil.3.a
-		ai_chance = {
-			base = 80
-			modifier = { factor = 0 has_war_with = FROM }
-		}
-		set_global_flag = PER_oil_consortium
-		clr_global_flag = PER_abadan_boycott
-		remove_opinion_modifier = { target = FROM modifier = trade_embargo }
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = { country_event = { id = iran_oil.6 days = 1 } }
-	}
-	option = {	# refuse
-		name = iran_oil.3.b
-		ai_chance = {
-			base = 20
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		FROM = { country_event = { id = iran_oil.7 days = 1 } }
-	}
-}
-
-# PER: Britain boycotts Iranian oil
-country_event = {
-	id = iran_oil.4
-	title = iran_oil.4.t
-	desc = iran_oil.4.d
-	picture = GFX_iranian_oil
-	is_triggered_only = yes
-
-	option = {
-		name = iran_oil.4.a
-		add_timed_idea = { idea = PER_abadan_crisis days = 730 }
-	}
-}
-
-# PER: Britain accepts nationalisation and asks for compensation
-country_event = {
-	id = iran_oil.5
-	title = iran_oil.5.t
-	desc = iran_oil.5.d
-	picture = GFX_iranian_oil
-	is_triggered_only = yes
-
-	option = {
-		name = iran_oil.5.a
-		add_stability = 0.02
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-	}
-}
-
-# PER: the consortium is agreed
-country_event = {
-	id = iran_oil.6
-	title = iran_oil.6.t
-	desc = iran_oil.6.d
-	picture = GFX_iranian_oil
-	is_triggered_only = yes
-
-	option = {
-		name = iran_oil.6.a
-		remove_ideas = PER_abadan_crisis
-		if = {
-			limit = { 2061 = { is_owned_and_controlled_by = ROOT } }
-			2061 = {
-				set_temp_variable = { development_progress_change = 20 }
-				cwic_add_development_progress = yes
-			}
-		}
-		else = {
-			capital_scope = {
-				set_temp_variable = { development_progress_change = 20 }
-				cwic_add_development_progress = yes
-			}
-		}
-	}
-}
-
-# PER: Britain refuses the consortium
-country_event = {
-	id = iran_oil.7
-	title = iran_oil.7.t
-	desc = iran_oil.7.d
-	picture = GFX_iranian_oil
-	is_triggered_only = yes
-
-	option = {
-		name = iran_oil.7.a
-		add_opinion_modifier = { target = FROM modifier = small_decrease }
-	}
-}
-
-# ---------------------------------------------------------------------------
-# Alignment requests (sent from 50s_PER.txt)
-# ---------------------------------------------------------------------------
-
-# USA: Tehran asks to join the American sphere. FROM = PER
-country_event = {
-	id = iran_political.1600
-	title = iran_political.1600.t
-	desc = iran_political.1600.d
-	picture = GFX_AJAX_20
-	is_triggered_only = yes
-
-	option = {	# accept
-		name = iran_political.1600.a
-		ai_chance = {
-			base = 80
-			modifier = { factor = 0 has_war_with = FROM }
-			modifier = { factor = 0.25 FROM = { has_government = communism } }
-		}
-		FROM = {
-			set_temp_variable = { New_sphere_leader = ROOT.id }
-			add_to_sphere = yes
-			set_country_flag = PER_us_aligned
-			country_event = { id = iran_political.1601 days = 1 }
-		}
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-	}
-	option = {	# decline
-		name = iran_political.1600.b
-		ai_chance = { base = 20 }
-		FROM = {
-			set_country_flag = PER_us_alignment_refused
-			country_event = { id = iran_political.1602 days = 1 }
-		}
-	}
-}
-
-# PER: Washington accepts
-country_event = {
-	id = iran_political.1601
-	title = iran_political.1601.t
-	desc = iran_political.1601.d
-	picture = GFX_AJAX_20
-	is_triggered_only = yes
-
-	option = {
-		name = iran_political.1601.a
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-	}
-}
-
-# PER: Washington declines
-country_event = {
-	id = iran_political.1602
-	title = iran_political.1602.t
-	desc = iran_political.1602.d
-	picture = GFX_AJAX_20
-	is_triggered_only = yes
-
-	option = {
-		name = iran_political.1602.a
-		add_opinion_modifier = { target = FROM modifier = small_decrease }
-	}
-}
-
-# SOV: revolutionary Iran asks to join the socialist camp. FROM = PER
-country_event = {
-	id = tudeh.2
-	title = tudeh.2.t
-	desc = tudeh.2.d
-	picture = GFX_tudeh_tehran
-	is_triggered_only = yes
-
-	option = {	# accept
-		name = tudeh.2.a
-		ai_chance = {
-			base = 80
-			modifier = { factor = 0 has_war_with = FROM }
-		}
-		FROM = {
-			set_temp_variable = { New_sphere_leader = ROOT.id }
-			add_to_sphere = yes
-			COMECON_member_join = yes
-			set_country_flag = PER_soviet_bloc_member
-		}
-		if = {
-			limit = { is_faction_leader = yes FROM = { is_in_faction = no } }
-			add_to_faction = FROM
-		}
-		add_opinion_modifier = { target = FROM modifier = medium_increase }
-		FROM = { country_event = { id = tudeh.3 days = 1 } }
-	}
-	option = {	# decline
-		name = tudeh.2.b
-		ai_chance = { base = 20 }
-		FROM = {
-			set_country_flag = PER_soviet_bloc_refused
-			country_event = { id = tudeh.4 days = 1 }
-		}
-	}
-}
-
-# PER: Moscow accepts
-country_event = {
-	id = tudeh.3
-	title = tudeh.3.t
-	desc = tudeh.3.d
-	picture = GFX_tudeh_tehran
-	is_triggered_only = yes
-
-	option = {
-		name = tudeh.3.a
-		add_opinion_modifier = { target = FROM modifier = medium_increase }
-	}
-}
-
-# PER: Moscow declines
-country_event = {
-	id = tudeh.4
-	title = tudeh.4.t
-	desc = tudeh.4.d
-	picture = GFX_tudeh_tehran
-	is_triggered_only = yes
-
-	option = {
-		name = tudeh.4.a
-		add_opinion_modifier = { target = FROM modifier = small_decrease }
-		add_stability = -0.02
 	}
 }

@@ -10,6 +10,7 @@ add_namespace = news
 #Brazil Election 1950
 country_event = {
 	id = brazil.1
+ immediate = { }
 	title = brazil.1.t2
 	desc = brazil.1.d
 	picture = GFX_report_event_brazil_election_1950
@@ -157,6 +158,7 @@ country_event = {
 # Brazil Election 1955
 country_event = {
 	id = brazil.4
+immediate = { }
 	title = brazil.4.t
 	desc = brazil.4.d
 	picture = GFX_report_event_brazil_election_1955
@@ -460,18 +462,7 @@ country_event = {
 		tag = BRA
 	}
 
-	immediate = {
-		# Brasilia was inaugurated on 21 April 1960, after this tree swap. If Kubitschek's
-		# Target Plan is under way and the capital has not moved yet, finish the move then.
-		if = {
-			limit = {
-				has_country_flag = BRA_Plano_de_Metas
-				NOT = { has_country_flag = BRA_Brasilia_Built }
-			}
-			country_event = { id = brazil.19 days = 111 }
-		}
-		load_focus_tree = BRA_60s
-	}
+	immediate = { load_focus_tree = BRA_60s }
 
 }
 
@@ -485,7 +476,8 @@ news_event = {
 	show_major = { CWIC_news_regional = yes }
 	is_triggered_only = yes
 	trigger = {
-		BRA = { has_country_flag = BRA_Brasilia_Built }
+		has_country_flag = Kubitschek_55
+		has_completed_focus = BRA_Kubitschek_Build_Brasilia
 	}
 
 	option = {
@@ -601,197 +593,5 @@ news_event ={
 	option = {
 		name = brazil.18.a
 
-	}
-}
-
-# Brasilia inaugurated after the 1960 tree swap (fired by brazil.16)
-country_event = {
-	id = brazil.19
-	title = brazil.19.t
-	desc = brazil.19.d
-	picture = GFX_Brasilia
-	is_triggered_only = yes
-	fire_only_once = yes
-	trigger = {
-		tag = BRA
-		NOT = { has_country_flag = BRA_Brasilia_Built }
-		981 = { is_owned_by = ROOT is_controlled_by = ROOT }
-	}
-
-	option = {
-		name = brazil.19.a
-		BRA_move_capital_to_brasilia = yes
-	}
-}
-
-# Italy answers the Brazilian trade proposal (focus BRA_Deal_With_Italy). ROOT = Italy, FROM = Brazil.
-country_event = {
-	id = brazil.20
-	title = brazil.20.t
-	desc = brazil.20.d
-	picture = GFX_report_event_generic_sign_treaty1
-	is_triggered_only = yes
-
-	option = {
-		name = brazil.20.a
-		ai_chance = {
-			base = 80
-			modifier = { factor = 0.25 has_opinion = { target = FROM value < -25 } }
-			modifier = { factor = 0 has_war_with = FROM }
-		}
-		add_timed_idea = { idea = BRA_Italian_Trade_Accord days = 730 }
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = {
-			set_country_flag = BRA_Italy_Trade_Accord
-			add_timed_idea = { idea = BRA_Italian_Trade_Accord days = 730 }
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-		}
-	}
-	option = {
-		name = brazil.20.b
-		ai_chance = { base = 20 }
-		FROM = {
-			set_country_flag = BRA_Italy_Trade_Refused
-			add_opinion_modifier = { target = ROOT modifier = small_decrease }
-		}
-	}
-}
-
-# The United States answers a Brazilian request for development credit
-# (foci BRA_Vargas_US_Assistance, BRA_Tavora_Trade_With_America). ROOT = USA, FROM = Brazil.
-country_event = {
-	id = brazil.21
-	title = brazil.21.t
-	desc = brazil.21.d
-	picture = GFX_report_event_BRA_us_cooperation
-	is_triggered_only = yes
-
-	option = {
-		name = brazil.21.a
-		ai_chance = {
-			base = 70
-			modifier = { factor = 0.2 has_opinion = { target = FROM value < 0 } }
-			modifier = { factor = 0 has_war_with = FROM }
-		}
-		save_global_event_target_as = cwic_loan_lender
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = {
-			set_country_flag = BRA_US_Development_Loan
-			set_temp_variable = { purchase_amount_temp = 1 }
-			set_temp_variable = { lender_temp = 11 }
-			set_temp_variable = { loan_interest_temp = 4 }
-			set_temp_variable = { loan_years_temp = 15 }
-			set_temp_variable = { loan_no_payout_temp = 0 }
-			cwic_take_loan = yes
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-		}
-	}
-	option = {
-		name = brazil.21.b
-		ai_chance = { base = 30 }
-		FROM = {
-			set_country_flag = BRA_US_Development_Loan_Refused
-			add_opinion_modifier = { target = ROOT modifier = small_decrease }
-		}
-	}
-}
-
-# The United States answers a Brazilian request for military assistance
-# (foci BRA_Gomes_Buy_Weapons, BRA_Tavora_Army_Equipment). ROOT = USA, FROM = Brazil.
-country_event = {
-	id = brazil.22
-	title = brazil.22.t
-	desc = brazil.22.d
-	picture = GFX_report_event_generic_military_parade
-	is_triggered_only = yes
-
-	option = {
-		name = brazil.22.a
-		ai_chance = {
-			base = 70
-			modifier = { factor = 0.2 has_opinion = { target = FROM value < 0 } }
-			modifier = { factor = 0 has_war_with = FROM }
-		}
-		send_equipment = { equipment = infantry_equipment amount = 4000 target = FROM }
-		send_equipment = { equipment = support_equipment amount = 400 target = FROM }
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = {
-			set_country_flag = BRA_US_Military_Assistance
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-		}
-	}
-	option = {
-		name = brazil.22.b
-		ai_chance = { base = 30 }
-		FROM = {
-			set_country_flag = BRA_US_Military_Assistance_Refused
-		}
-	}
-}
-
-# The United States answers Brazil's request to join its sphere
-# (foci BRA_Gomes_American_Companies, BRA_Tavora_US_Alignment). ROOT = USA, FROM = Brazil.
-country_event = {
-	id = brazil.23
-	title = brazil.23.t
-	desc = brazil.23.d
-	picture = GFX_report_event_generic_sign_treaty1
-	is_triggered_only = yes
-
-	option = {
-		name = brazil.23.a
-		ai_chance = {
-			base = 80
-			modifier = { factor = 0.2 has_opinion = { target = FROM value < 0 } }
-			modifier = { factor = 0 has_war_with = FROM }
-		}
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = {
-			set_temp_variable = { New_sphere_leader = ROOT.id }
-			add_to_sphere = yes
-			set_country_flag = BRA_Joined_US_Sphere
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-		}
-	}
-	option = {
-		name = brazil.23.b
-		ai_chance = { base = 20 }
-		FROM = {
-			set_country_flag = BRA_US_Sphere_Refused
-			add_opinion_modifier = { target = ROOT modifier = small_decrease }
-		}
-	}
-}
-
-# A South American government answers Brazil's pact proposal
-# (BRA_invite_south_american_pact, foci BRA_Machado_Independent and BRA_Tavora_SADI). ROOT = invitee, FROM = Brazil.
-country_event = {
-	id = brazil.24
-	title = brazil.24.t
-	desc = brazil.24.d
-	picture = GFX_report_event_generic_sign_treaty1
-	is_triggered_only = yes
-
-	option = {
-		name = brazil.24.a
-		ai_chance = {
-			base = 50
-			modifier = { factor = 2 has_opinion = { target = FROM value > 25 } }
-			modifier = { factor = 0.2 has_opinion = { target = FROM value < 0 } }
-			modifier = { factor = 0 has_war_with = FROM }
-		}
-		diplomatic_relation = { country = FROM relation = non_aggression_pact }
-		set_country_flag = BRA_South_American_Pact_member
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = {
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-		}
-	}
-	option = {
-		name = brazil.24.b
-		ai_chance = { base = 40 }
-		FROM = {
-			add_opinion_modifier = { target = ROOT modifier = small_decrease }
-		}
 	}
 }

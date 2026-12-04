@@ -61,24 +61,11 @@ country_event = {
 		ai_chance = {
 			base = 65
 		}
-		add_war_support = -0.05
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = {
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-			set_country_flag = NGA_tshombe_talks_accepted
-			country_event = nga60.83
-		}
 	}
 	option = {
 		name = nga60.2.b2
 		ai_chance = {
 			base = 35
-		}
-		add_war_support = 0.03
-		FROM = {
-			set_country_flag = NGA_tshombe_talks_refused
-			add_opinion_modifier = { target = ROOT modifier = small_decrease }
-			country_event = nga60.84
 		}
 	}
 }
@@ -185,7 +172,7 @@ country_event = {
 			set_country_flag = the_coup_of_the_five_majors
 			add_country_leader_role = {
 				Character = NGA_Chukwuma_Kaduna_Nzeogwu
-				promote_leader = yes
+				Promote_leader = yes
 				Country_leader = {
 					desc = "POLITICS_CHUKWUMA_KADUNA_NZEOGWU_DESC"
 					ideology = military_junta
@@ -539,17 +526,14 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 	immediate = {
-		if = {
-			limit = { country_exists = FRA }
+		add_opinion_modifier = {
+			target = FRA
+			modifier = large_increase
+		}
+		FRA = {
 			add_opinion_modifier = {
-				target = FRA
-				modifier = medium_increase
-			}
-			FRA = {
-				add_opinion_modifier = {
-					target = NGA
-					modifier = medium_increase
-				}
+				target = NGA
+				modifier = large_increase
 			}
 		}
 	}
@@ -567,8 +551,7 @@ country_event = {
 	fire_only_once = yes
 	option = {
 		name = nga60.16.a2
-		set_temp_variable = { policy_target_temp = 4 }
-		swap_religious_ideas = yes
+		add_ideas = policy_religion_temp_3a
 		add_popularity = {
 			ideology = nationalist
 			popularity = 0.05
@@ -585,7 +568,7 @@ country_event = {
 	fire_only_once = yes
 	immediate = {
 		add_political_power = 15
-		add_stability = 0.05
+		add_stability = 0.15
 		add_popularity = {
 			ideology = nationalist
 			popularity = 0.05
@@ -1122,21 +1105,13 @@ country_event = {
 }
 country_event = {
 	id = nga60.27
+ 	immediate = { }
 	title = nga60.27.t2
 	desc = nga60.27.d
 
 	is_triggered_only = yes
 	fire_only_once = yes
-
-	option = {
-		name = nga60.27.accept
-		ai_chance = {
-			base = 30
-			modifier = {
-				factor = 2
-				FROM = { has_army_manpower = { size > 300000 } }
-			}
-		}
+	immediate = {
 		NGA = {
 			transfer_state = 1383
 			transfer_state = 1382
@@ -1159,13 +1134,13 @@ country_event = {
 			neutrality = 0
 			islamism = 6
 			radical_shiaism = 0
-		
+			
 			Social_Democratic = 0
 			Social_Liberalism = 0
 			Salafism = 0
-		
+			
 			Liberal_Conservatism = 22
-		
+			
 			conservative = 0
 			Christian_Democratic = 0
 			socialist = 66
@@ -1173,7 +1148,7 @@ country_event = {
 			liberal = 0
 			trotskyism = 0
 			maoism = 0
-		
+			
 
 		}
 
@@ -1183,22 +1158,10 @@ country_event = {
 			election_frequency = 48
 			elections_allowed = no
 		}
-		FROM = { country_event = nga60.83 }
 	}
+
 	option = {
-		name = nga60.27.refuse
-		ai_chance = {
-			base = 70
-		}
-		add_war_support = 0.05
-		FROM = {
-			set_country_flag = NGA_mauritania_refused_ultimatum
-			create_wargoal = {
-				type = annex_everything
-				target = ROOT
-			}
-			country_event = nga60.84
-		}
+		name = nga60.27.a2
 	}
 }
 country_event = {
@@ -1254,7 +1217,7 @@ country_event = {
 				}
 				add_country_leader_role = {
 					Character = NGA_Odumegwu_Ojukwu
-					promote_leader = yes
+					Promote_leader = yes
 					Country_leader = {
 						desc = "POLITICS_C_ODUMEGWU_OJUKWU_DESC"
 						traits = {
@@ -1546,7 +1509,7 @@ country_event = {
 		hidden_effect = {
 			add_country_leader_role = {
 				Character = NGA_Yakubu_Gowon
-				promote_leader = yes
+				Promote_leader = yes
 				Country_leader = {
 					ideology = military_junta
 					desc = "POLITICS_YAKUBU_GOWON_DESC"
@@ -1621,8 +1584,6 @@ country_event = {
 			}
 			clr_global_flag  = nigerian_civil_war
 		}
-		clr_country_flag = biafran_war
-		set_country_flag = NGA_biafra_reintegrated
 	}
 
 	is_triggered_only = yes
@@ -1645,14 +1606,6 @@ country_event = {
 				target = HAS
 				transfer_troops = no
 			}
-		}
-		clr_country_flag = hausaland_war
-		if = {
-			limit = {
-				NOT = { has_country_flag = biafran_war }
-				NOT = { has_country_flag = DLT_rebellion }
-			}
-			clr_global_flag = nigerian_civil_war
 		}
 	}
 
@@ -1986,7 +1939,7 @@ country_event = {
 				}
 				add_country_leader_role = {
 					Character = NGA_Johnson_Aguiyi_Ironsi
-					promote_leader = yes
+					Promote_leader = yes
 					Country_leader = {
 						desc = "POLITICS_JOHNSON_AGUIYI_IRONSI_DESC"
 						ideology = military_junta
@@ -2173,9 +2126,40 @@ country_event = {
 	option = {
 		name = nga60.67.a2
 		add_political_power = 10
-		add_stability = 0.03
-		set_temp_variable = { policy_target_temp = 4 }
-		swap_womens_ideas = yes
+		add_stability = 0.1
+		hidden_effect = {	
+			if = {
+				limit = {
+					has_idea = policy_saga_temp_0 
+				}
+				remove_ideas = policy_saga_temp_0
+			}
+			if = {
+				limit = {
+					has_idea = policy_saga_temp_1  
+				}
+				remove_ideas = policy_saga_temp_1 
+			}
+			if = {
+				limit = {
+					has_idea = policy_saga_temp_2   
+				}
+				remove_ideas = policy_saga_temp_2  
+			}
+			if = {
+				limit = {
+					has_idea = policy_saga_temp_3   
+				}
+				remove_ideas = policy_saga_temp_3  
+			}
+			if = {
+				limit = {
+					has_idea = policy_saga_temp_4a   
+				}
+				remove_ideas = policy_saga_temp_4a  
+			}
+		}
+		add_ideas = policy_saga_temp_4
 		add_popularity = {
 			ideology = socialist
 			popularity = 0.05
@@ -2229,10 +2213,9 @@ country_event = {
 
 	option = {
 		name = nga60.70.a2
-		add_political_power = 25
-		set_temp_variable = { policy_target_temp = 4 }
-		swap_media_ideas = yes
-		add_stability = 0.05
+		add_political_power = 100
+		add_ideas = policy_media_temp_3
+		add_stability = 0.25
 		add_popularity = {
 			ideology = nationalist
 			popularity = 0.05
@@ -2274,23 +2257,48 @@ country_event = {
 			add_stability = 0.02
 			add_research_slot = 1
 			if = {
-				limit = { has_idea = african_illiteracy_3 }
-				swap_ideas = { remove_idea = african_illiteracy_3 add_idea = african_illiteracy_2 }
-			}
-			else_if = {
-				limit = { has_idea = african_illiteracy_2 }
-				swap_ideas = { remove_idea = african_illiteracy_2 add_idea = african_illiteracy_1 }
-			}
-			else_if = {
-				limit = { has_idea = african_illiteracy_1 }
-				swap_ideas = { remove_idea = african_illiteracy_1 add_idea = african_illiteracy_0 }
-			}
-			else_if = {
-				limit = { has_idea = african_illiteracy_0 }
+				limit = {
+					has_idea = african_illiteracy_0
+				}
 				remove_ideas = african_illiteracy_0
 			}
+			if = {
+				limit = {
+					has_idea = african_illiteracy_1
+				}
+				remove_ideas = african_illiteracy_1
+			}
+			if = {
+				limit = {
+					has_idea = african_illiteracy_2
+				}
+				remove_ideas = african_illiteracy_2
+			}
+			if = {
+				limit = {
+					has_idea = african_illiteracy_3
+				}
+				remove_ideas = african_illiteracy_3
+			}
 			add_ideas = marxist_escuelas
-			increase_education_rate = yes
+			if = {
+				limit = {
+					check_variable = { education_level_value = 1 }
+				}
+				set_temp_variable = { policy_level_target_temp = 2 } cwic_set_education_level = yes
+			}
+			else_if = {
+				limit = {
+					check_variable = { education_level_value = 0 }
+				}
+				set_temp_variable = { policy_level_target_temp = 1 } cwic_set_education_level = yes
+			}
+			else_if = {
+				limit = {
+					check_variable = { education_level_value = 2 }
+				}
+				set_temp_variable = { policy_level_target_temp = 3 } cwic_set_education_level = yes
+			}
 			add_popularity = {
 				ideology = communism
 				popularity = 0.1
@@ -2418,300 +2426,5 @@ news_event = {
 	is_triggered_only = yes
 	option = {
 		name = nga60.76.a2
-	}
-}
-
-# ---------------------------------------------------------------------------
-# Focus rework (2026-12): answers sent abroad and Biafra-side notices
-# ---------------------------------------------------------------------------
-
-# Biafra: federal air raids on Enugu (from NGA_bomb_civilian_centers_in_enugu)
-country_event = {
-	id = nga60.77
-	title = nga60.77.t
-	desc = nga60.77.d
-
-	is_triggered_only = yes
-	fire_only_once = yes
-
-	immediate = {
-		1402 = {
-			damage_building = {
-				type = infrastructure
-				damage = 1
-			}
-			damage_building = {
-				type = industrial_complex
-				damage = 1
-			}
-			add_manpower = -12000
-		}
-	}
-
-	option = {
-		name = nga60.77.a
-		add_war_support = 0.03
-	}
-}
-
-# Turkey: Nigerian treaty of friendship (from NGA_treaty_of_friendship_turkey)
-country_event = {
-	id = nga60.78
-	title = nga60.78.t
-	desc = nga60.78.d
-
-	is_triggered_only = yes
-	fire_only_once = yes
-
-	option = {
-		name = nga60.78.a
-		ai_chance = {
-			base = 60
-			modifier = {
-				factor = 0
-				has_war_with = FROM
-			}
-		}
-		give_guarantee = FROM
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = {
-			give_guarantee = ROOT
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-			set_country_flag = NGA_turkey_treaty_signed
-			country_event = nga60.83
-		}
-	}
-	option = {
-		name = nga60.78.b
-		ai_chance = {
-			base = 40
-		}
-		FROM = {
-			set_country_flag = NGA_turkey_treaty_refused
-			country_event = nga60.84
-		}
-	}
-}
-
-# India: common front against apartheid (from NGA_align_india_against_south_africa)
-country_event = {
-	id = nga60.79
-	title = nga60.79.t
-	desc = nga60.79.d
-
-	is_triggered_only = yes
-	fire_only_once = yes
-
-	option = {
-		name = nga60.79.a
-		ai_chance = {
-			base = 60
-			modifier = {
-				factor = 0
-				has_war_with = FROM
-			}
-		}
-		give_guarantee = FROM
-		FROM = {
-			give_guarantee = ROOT
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-			set_country_flag = NGA_india_front_signed
-			country_event = nga60.83
-		}
-		if = {
-			limit = { country_exists = SAF }
-			add_opinion_modifier = { target = SAF modifier = medium_decrease }
-			SAF = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
-		}
-	}
-	option = {
-		name = nga60.79.b
-		ai_chance = {
-			base = 40
-		}
-		FROM = {
-			set_country_flag = NGA_india_front_refused
-			country_event = nga60.84
-		}
-	}
-}
-
-# Angola / Mozambique / Congo-Brazzaville: African socialist bloc (from NGA_african_socialist_bloc)
-country_event = {
-	id = nga60.80
-	title = nga60.80.t
-	desc = nga60.80.d
-
-	is_triggered_only = yes
-
-	option = {
-		name = nga60.80.a
-		ai_chance = {
-			base = 70
-			modifier = {
-				factor = 0
-				has_war_with = FROM
-			}
-		}
-		set_country_flag = NGA_african_socialist_bloc
-		give_guarantee = FROM
-		FROM = {
-			give_guarantee = ROOT
-			country_event = nga60.83
-		}
-	}
-	option = {
-		name = nga60.80.b
-		ai_chance = {
-			base = 30
-		}
-		FROM = {
-			add_opinion_modifier = { target = ROOT modifier = small_decrease }
-			country_event = nga60.84
-		}
-	}
-}
-
-# Soviet Union: Lagos asks to join the Soviet sphere (from NGA_full_moscow_alignment)
-country_event = {
-	id = nga60.81
-	title = nga60.81.t
-	desc = nga60.81.d
-
-	is_triggered_only = yes
-	fire_only_once = yes
-
-	option = {
-		name = nga60.81.a
-		ai_chance = {
-			base = 80
-			modifier = {
-				factor = 0
-				has_war_with = FROM
-			}
-		}
-		add_opinion_modifier = { target = FROM modifier = small_increase }
-		FROM = {
-			add_opinion_modifier = { target = ROOT modifier = small_increase }
-			set_country_flag = NGA_moscow_accepted
-			set_temp_variable = { New_sphere_leader = SOV.id }
-			add_to_sphere = yes
-			country_event = nga60.83
-		}
-	}
-	option = {
-		name = nga60.81.b
-		ai_chance = {
-			base = 20
-		}
-		FROM = {
-			set_country_flag = NGA_moscow_refused
-			country_event = nga60.84
-		}
-	}
-}
-
-# Soviet Union: Lagos asks to join the Warsaw Pact (from NGA_join_the_warsaw_pact)
-country_event = {
-	id = nga60.82
-	title = nga60.82.t
-	desc = nga60.82.d
-
-	is_triggered_only = yes
-	fire_only_once = yes
-
-	option = {
-		name = nga60.82.a
-		trigger = { is_faction_leader = yes }
-		ai_chance = {
-			base = 40
-			modifier = {
-				factor = 0
-				has_war_with = FROM
-			}
-		}
-		add_to_faction = FROM
-		FROM = {
-			set_country_flag = NGA_warsaw_pact_accepted
-			country_event = nga60.83
-		}
-	}
-	option = {
-		name = nga60.82.b
-		ai_chance = {
-			base = 60
-		}
-		FROM = {
-			set_country_flag = NGA_warsaw_pact_refused
-			country_event = nga60.84
-		}
-	}
-}
-
-# Reply to Lagos: proposal accepted
-country_event = {
-	id = nga60.83
-	title = nga60.83.t
-	desc = nga60.83.d
-
-	is_triggered_only = yes
-
-	option = {
-		name = nga60.83.a
-	}
-}
-
-# Reply to Lagos: proposal declined
-country_event = {
-	id = nga60.84
-	title = nga60.84.t
-	desc = nga60.84.d
-
-	is_triggered_only = yes
-
-	option = {
-		name = nga60.84.a
-	}
-}
-
-# Biafra: federal offer of a supervised relief corridor (from NGA_foreign_aid_for_famine_relief)
-country_event = {
-	id = nga60.85
-	title = nga60.85.t
-	desc = nga60.85.d
-
-	is_triggered_only = yes
-	fire_only_once = yes
-
-	option = {
-		name = nga60.85.a
-		ai_chance = {
-			base = 30
-		}
-		if = {
-			limit = { has_idea = famine }
-			remove_ideas = famine
-		}
-		add_war_support = -0.05
-		FROM = {
-			set_country_flag = NGA_relief_corridor_accepted
-			add_war_support = 0.03
-			country_event = nga60.83
-		}
-	}
-	option = {
-		name = nga60.85.b
-		ai_chance = {
-			base = 70
-			modifier = {
-				factor = 2
-				is_historical_focus_on = yes
-			}
-		}
-		add_war_support = 0.05
-		FROM = {
-			set_country_flag = NGA_relief_corridor_refused
-			country_event = nga60.84
-		}
 	}
 }

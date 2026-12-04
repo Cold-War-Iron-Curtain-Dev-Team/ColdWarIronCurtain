@@ -1,7 +1,7 @@
 add_namespace = influence
 add_namespace = trade
 add_namespace = resource
-# End subsidies between countries now at war
+# End subsidies and defence agreements between countries now at war
 country_event = {
 	id = influence.10
 	immediate = { }
@@ -46,6 +46,55 @@ country_event = {
 				}
 			}
 		}
+	# Mutual Defense Agreement
+		# same both ways
+		if = {
+			limit = {
+				OR = {
+					ROOT = { is_in_array = { array = cwic_mutual_defense_partners value = FROM.id } }
+					FROM = { is_in_array = { array = cwic_mutual_defense_partners value = ROOT.id } }
+				}
+			}
+			ROOT = { remove_from_array = { cwic_mutual_defense_partners = FROM.id } }
+			FROM = { remove_from_array = { cwic_mutual_defense_partners = ROOT.id } }
+			ROOT = {
+				diplomatic_relation = {
+					country = FROM
+					relation = guarantee
+					active = no
+				}
+				diplomatic_relation = {
+					country = FROM
+					relation = military_access
+					active = no
+				}
+				diplomatic_relation = {
+					country = FROM
+					relation = docking_rights
+					active = no
+				}
+			}
+			FROM = {
+				diplomatic_relation = {
+					country = ROOT
+					relation = guarantee
+					active = no
+				}
+				diplomatic_relation = {
+					country = ROOT
+					relation = military_access
+					active = no
+				}
+				diplomatic_relation = {
+					country = ROOT
+					relation = docking_rights
+					active = no
+				}
+			}
+		}
+		# Clear bilateral treaty opinions for agreements from before partner tracking as well.
+		FROM = { remove_opinion_modifier = { target = ROOT modifier = has_mdt } }
+		ROOT = { remove_opinion_modifier = { target = FROM modifier = has_mdt } }
 	}
 }
 # # Remove Influence actions if annexed

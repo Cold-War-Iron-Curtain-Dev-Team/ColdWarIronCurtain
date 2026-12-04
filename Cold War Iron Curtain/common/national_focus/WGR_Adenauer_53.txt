@@ -8,18 +8,18 @@ focus_tree = {
         }
     }
     default = no
-
+	
 	focus = {
         id = WGR_Adenauer_53_International_Affairs
         icon = GFX_Form_the_Ministry_of_Foreign_Affairs
         search_filters = {
             IC_FILTER
         }
-
+		
 		available = {
 			has_completed_focus = WGR_Adenauer_53_A_Second_Adenauer_Government
 		}
-
+		
         cost = 1
         x = 41
         y = 4
@@ -27,59 +27,54 @@ focus_tree = {
 			country_event = {
 				id = Adenauer53.1611
 				days = 2
-			}
+			}	
         }
     }
-
+	
 	focus = {
         id = WGR_Adenauer_53_EDC_Fate
+        completion_reward = {
+        }
         icon = GFX_WGR_Debate_EDC
         search_filters = {
             IC_FILTER
         }
-
+		
 		prerequisite = {
 			focus = WGR_Adenauer_53_International_Affairs
 		}
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_EDC_Fate_available_tt
-				OR = {
-					has_global_flag = edc_formed
-					has_global_flag = EDC_formed
-					has_global_flag = PARLIAMENT_REFUSE_EDC
-					NOT = { country_exists = FRA }
-					FRA = { has_completed_focus = FRA_Form_the_WEU }
-					date > 1955.1.1
-				}
+			OR = {
+				FRA = {has_completed_focus = FRA_Form_the_WEU}
+				FRA = {has_completed_focus = FRA_Ratification_of_the_EDC}
 			}
         }
-
+        bypass = {
+            OR = {
+                has_global_flag = edc_formed
+                has_global_flag = EDC_formed
+                FRA = { has_completed_focus = FRA_Form_the_WEU }
+            }
+        }
+		
         cost = 1
         x = 41
         y = 6
-        completion_reward = {
-			custom_effect_tooltip = WGR_A53_EDC_Fate_tt
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = -0.03
-				tooltip_side = WGR_opposition_confidence
-			}
-        }
     }
-
+	
 	focus = {
         id = WGR_Adenauer_53_EDC_Passes
         icon = GFX_European_Army
         search_filters = {
             IC_FILTER
         }
-
+		
+		
 		prerequisite = {
 			focus = WGR_Adenauer_53_EDC_Fate
 		}
-
+		
         cost = 0
         x = 38
         y = 7
@@ -87,26 +82,15 @@ focus_tree = {
             focus = WGR_Adenauer_53_EDC_Fails
         }
         available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_EDC_Passes_available_tt
-				OR = { has_global_flag = edc_formed has_global_flag = EDC_formed }
-			}
+            OR = { has_global_flag = edc_formed has_global_flag = EDC_formed }
         }
-        ai_will_do = {
-			factor = 1
-		}
+        #bypass = {
+        #    has_country_flag = edc_formed
+        #}
         completion_reward = {
-			if = {
-				limit = { has_idea = NATO_Military_Restrictions }
-				swap_ideas = {
-					remove_idea = NATO_Military_Restrictions
-					add_idea = Member_of_European_Defense_Community
-				}
-			}
-			else = {
-				add_ideas = Member_of_European_Defense_Community
-			}
-		}
+	
+			add_ideas = Member_of_European_Defense_Community
+		}	
     }
     focus = {
        id = WGR_Adenauer_53_EDC_Fails
@@ -117,24 +101,20 @@ focus_tree = {
         cost = 0
         x = 44
         y = 7
-
+		
 		prerequisite = {
 			focus = WGR_Adenauer_53_EDC_Fate
 		}
-
+		
         mutually_exclusive = {
             focus = WGR_Adenauer_53_EDC_Passes
         }
         available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_EDC_Fails_available_tt
-				NOT = { has_global_flag = edc_formed }
-				NOT = { has_global_flag = EDC_formed }
-			}
+            FRA = {has_completed_focus = FRA_Form_the_WEU}
         }
-        ai_will_do = {
-			factor = 1
-		}
+        #bypass = {
+        #    has_country_flag = EDC_Failed
+        #}
         completion_reward = {
 			add_stability = -0.02
 			add_political_power = -20
@@ -153,37 +133,32 @@ focus_tree = {
             focus = WGR_Adenauer_53_EDC_Passes
         }
         completion_reward = {
-			if = {
-				limit = { check_variable = { army_level_value < 20 } }
-				increase_military_policy = yes
-			}
-			if = {
-				limit = {
-					any_owned_state = {
-						is_core_of = WGR
-						is_controlled_by = WGR
-						free_building_slots = { building = arms_factory size > 0 include_locked = no }
-					}
-				}
-				random_owned_state = {
-					limit = {
-						is_core_of = WGR
-						is_controlled_by = WGR
-						free_building_slots = { building = arms_factory size > 0 include_locked = no }
-					}
-					add_building_construction = {
-						type = arms_factory
-						level = 1
-						instant_build = yes
-					}
+			52 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
 				}
 			}
-			else = {
-				capital_scope = {
-					set_temp_variable = { development_progress_change = 10 }
-					cwic_add_development_progress = yes
+			59 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
 				}
 			}
+			42 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
+			}
+		
+		
 		}
     }
     focus = {
@@ -192,30 +167,46 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 39
         y = 8
         prerequisite = {
             focus = WGR_Adenauer_53_EDC_Passes
         }
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_France_At_Peace_tt
-				country_exists = FRA
-				NOT = { has_war_with = FRA }
-			}
-		}
-		bypass = {
-			NOT = { country_exists = FRA }
-		}
         completion_reward = {
-			custom_effect_tooltip = WGR_A53_EDC_Aid_Request_tt
-			FRA = {
-				country_event = {
-					id = Adenauer53.130
-					days = 2
-				}
+		
+			add_equipment_to_stockpile = {
+					type = light_artillery_equipment_1
+					amount = 100
+					producer = FRA
+			}  
+			add_equipment_to_stockpile = {
+				type = support_equipment
+				amount = 100
+				producer = FRA
 			}
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 200
+				producer = FRA
+			}
+			add_equipment_to_stockpile = {
+					type = light_artillery_equipment_1
+					amount = 100
+					producer = HOL
+			}  
+			add_equipment_to_stockpile = {
+				type = support_equipment
+				amount = 100
+				producer = BEL
+			}
+			add_equipment_to_stockpile = {
+				type = motorized_equipment
+				amount = 200
+				producer = ITA
+			}
+		
+		
 		}
     }
     focus = {
@@ -224,83 +215,61 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 43
         y = 8
-
+        
         prerequisite = {
             focus = WGR_Adenauer_53_EDC_Fails
         }
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Britain_At_Peace_tt
-				country_exists = ENG
-				NOT = { has_war_with = ENG }
-			}
-		}
-		bypass = {
-			NOT = { country_exists = ENG }
-		}
         completion_reward = {
-			custom_effect_tooltip = WGR_A53_UK_Rearm_Request_tt
 			ENG = {
 				country_event = {
 					id = Adenauer53.102
 					days = 2
 				}
-			}
+			}	
+		
 		}
     }
-
-
+   
+	
 	focus = {
         id = WGR_Adenauer_53_Join_NATO
         icon = GFX_usa_50_expanding_nato
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 45
         y = 8
         prerequisite = {
             focus = WGR_Adenauer_53_EDC_Fails
         }
-		available = {
-			date > 1954.10.23
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Join_NATO_available_tt
-				country_exists = USA
-				NOT = { has_war_with = USA }
-			}
-		}
-
+        
 		bypass = {
-			OR = {
-				is_nato_member = yes
-				NOT = { country_exists = USA }
-				USA = { has_completed_focus = USA_50s_Invite_West_Germany }
-			}
+			USA = {has_completed_focus = USA_50s_Invite_West_Germany}
 		}
-
+  
         completion_reward = {
 			country_event = nato_expansion.9
         }
     }
-
+	
 	focus = {
         id = WGR_Adenauer_53_Receive_Full_Sovereignty_in_the_Paris_Conference
         icon = GFX_Sign_the_Bonn_Paris_Convention
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 41
         y = 9
-
+		
 		available = {
 			date > 1955.5.5
 		}
-
+		
         prerequisite = {
             focus = WGR_Adenauer_53_Seek_Further_Military_Aid_From_EDC_Countries
 			focus = WGR_Adenauer_53_Join_NATO
@@ -309,51 +278,38 @@ focus_tree = {
             focus = WGR_Adenauer_53_Work_With_the_UK_to_Rearm
 			focus = WGR_Adenauer_53_Begin_Rapid_Bundeswehr_Rearmament
         }
-
+        
         completion_reward = {
 			if = {
 				limit = {
 					has_idea = WGR_Western_Occupation
-				}
+				}	
 				remove_ideas = WGR_Western_Occupation
 			}
-			if = {
-				limit = { country_exists = USA }
-				USA = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_increase
-					}
-				}
-			}
-			if = {
-				limit = { country_exists = ENG }
-				ENG = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_increase
-					}
-				}
-			}
-			if = {
-				limit = { country_exists = FRA }
-				FRA = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_increase
-					}
-				}
-			}
-			if = {
-				limit = { country_exists = SOV }
-				SOV = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_decrease
-					}
-				}
-			}
-			custom_effect_tooltip = WGR_A53_Bundeswehr_Founding_tt
+            USA = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_increase
+                }
+            }
+            ENG = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_increase
+                }
+            }
+            FRA = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_increase
+                }
+            }
+            SOV = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_decrease
+                }
+            }
 			hidden_effect = {
 				country_event = {
 					id = Adenauer53.100
@@ -366,50 +322,45 @@ focus_tree = {
 			}
         }
     }
-
+	
 	focus = {
         id = WGR_Adenauer_53_Sign_the_Treaty_of_Rome
         icon = GFX_WGR_Treaty_of_Rome
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 41
         y = 10
-
+		
 		available = {
 			date > 1957.3.25
 		}
-
+		
         prerequisite = {
             focus = WGR_Adenauer_53_Receive_Full_Sovereignty_in_the_Paris_Conference
         }
         completion_reward = {
-			WGR_Increase_Wirtschaftswunder = yes
-			custom_effect_tooltip = WGR_Increase_Wirtschaftswunder_tt
             country_event = {
                 id = Adenauer53.11
                 days = 2
             }
         }
     }
-
+	
 	focus = {
         id = WGR_Adenauer_53_Introduce_the_Hallstein_Doctrine
         icon = GFX_Hallstein_Doctrine
         search_filters = {
             IC_FILTER
         }
-
+		
 		available = {
 			date > 1955.9.1
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_DDR_Exists_tt
-				country_exists = DDR
-			}
+			country_exists = DDR
 		}
-
-        cost = 5
+		
+        cost = 6
         x = 30
         y = 5
         prerequisite = {
@@ -420,9 +371,53 @@ focus_tree = {
                 id = Adenauer53.5
                 days = 2
             }
-			add_opinion_modifier = {
-				target = DDR
-				modifier = large_decrease
+			WGR = {
+				add_opinion_modifier = {
+					target = SOV
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = DDR
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = POL
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = CZE
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = HUN
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = BUL
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = ROM
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = YUG
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = ALB
+					modifier = large_decrease
+				}
+				add_opinion_modifier = {
+					target = PRC
+					modifier = large_decrease
+				}
+			}
+			SOV = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = large_decrease
+				}
 			}
 			DDR = {
 				add_opinion_modifier = {
@@ -430,26 +425,52 @@ focus_tree = {
 					modifier = large_decrease
 				}
 			}
-			if = {
-				limit = { country_exists = SOV }
+			POL = {
 				add_opinion_modifier = {
-					target = SOV
-					modifier = small_decrease
-				}
-				SOV = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = medium_decrease
-					}
+					target = WGR
+					modifier = large_decrease
 				}
 			}
-			if = {
-				limit = { country_exists = YUG }
-				YUG = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_decrease
-					}
+			CZE = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = large_decrease
+				}
+			}
+			HUN = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = large_decrease
+				}
+			}
+			BUL = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = large_decrease
+				}
+			}
+			ROM = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = large_decrease
+				}
+			}
+			YUG = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = large_decrease
+				}
+			}
+			ALB = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = large_decrease
+				}
+			}
+			PRC = {
+				add_opinion_modifier = {
+					target = WGR
+					modifier = large_decrease
 				}
 			}
         }
@@ -460,29 +481,21 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 30
         y = 7
         prerequisite = {
-            focus = WGR_Adenauer_53_Make_a_State_Visit_to_the_USSR
+            focus = WGR_Adenauer_53_Demand_the_Return_of_Otto_John_From_DDR
         }
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_POWs_available_tt
-				has_country_flag = WGR_1955_Moscow_Agreement
-			}
-		}
-		bypass = {
-			OR = {
-				has_country_flag = WGR_1955_Moscow_Refused
-				NOT = { country_exists = SOV }
-			}
-		}
+
+		prerequisite = {
+            focus = WGR_Adenauer_53_Denounce_the_Soviet_Two_State_German_Theory
+        }
         completion_reward = {
             country_event = {
 				days = 2
 				id = Adenauer53.1911
-			}
+			}	
 
         }
     }
@@ -492,48 +505,36 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 32
         y = 6
         prerequisite = {
             focus = WGR_Adenauer_53_Introduce_the_Hallstein_Doctrine
         }
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Anti_Communist_Campaign_tt
-				has_country_flag = Anti_Communist_Campaign
-			}
-		}
-
+		
+		available = { has_country_flag = Anti_Communist_Campaign }
+		
         completion_reward = {
-            add_popularity = {
-                ideology = communism
-                popularity = -0.01
+            add_opinion_modifier = {
+                target = SOV
+                modifier = small_decrease
             }
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = 0.02
-				tooltip_side = WGR_government_confidence
-			}
-			if = {
-				limit = { country_exists = SOV }
-				SOV = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_decrease
-					}
-				}
-			}
-			if = {
-				limit = { country_exists = DDR }
-				DDR = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_decrease
-					}
-				}
-			}
+            add_opinion_modifier = {
+                target = DDR
+                modifier = small_decrease
+            }
+            SOV = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_decrease
+                }
+            }
+            DDR = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_decrease
+                }
+            }
         }
     }
 	focus = {
@@ -542,24 +543,12 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 30
         y = 6
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Anti_Communist_Campaign_tt
-				has_country_flag = Anti_Communist_Campaign
-			}
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_DDR_Exists_tt
-				country_exists = DDR
-			}
-		}
-		bypass = {
-			NOT = { country_exists = DDR }
-		}
-
+		
+		available = { has_country_flag = Anti_Communist_Campaign }
+		
         prerequisite = {
             focus = WGR_Adenauer_53_Introduce_the_Hallstein_Doctrine
         }
@@ -576,57 +565,46 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 28
         y = 6
         prerequisite = {
             focus = WGR_Adenauer_53_Introduce_the_Hallstein_Doctrine
         }
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Soviets_At_Peace_tt
-				country_exists = SOV
-				NOT = { has_war_with = SOV }
-			}
-		}
-		bypass = {
-			NOT = { country_exists = SOV }
-		}
-
+        
         completion_reward = {
-			custom_effect_tooltip = WGR_A53_Moscow_Visit_tt
+            country_event = {
+                id = Adenauer53.6
+                days = 2
+            }
 			SOV = {
 				country_event = {
-					id = Adenauer53.131
+					id = Adenauer53.6
 					days = 2
 				}
 			}
         }
     }
-
-
-
+	
+	
+	
 	focus = {
        id = WGR_Adenauer_53_Return_to_the_Saar_Issue
         icon = GFX_Saar2
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 53
         y = 5
-
+		
 		available = {
-			date > 1955.10.23
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Saar_Exists_tt
-				country_exists = SAR
-			}
+			AND = {
+				FRA = {has_opinion = { target = WGR value > 130 }}
+				date > 1955.10.5
+			}	
 		}
-		bypass = {
-			NOT = { country_exists = SAR }
-		}
-
+		
         prerequisite = {
             focus = WGR_Adenauer_53_International_Affairs
         }
@@ -643,7 +621,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 52
         y = 6
         mutually_exclusive = {
@@ -652,47 +630,21 @@ focus_tree = {
         prerequisite = {
             focus = WGR_Adenauer_53_Return_to_the_Saar_Issue
         }
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Saar_Event_Only_tt
-				always = no
-			}
+			always = no
 		}
-		bypass = {
-			NOT = { country_exists = SAR }
-		}
-		ai_will_do = {
-			factor = 1
-			modifier = { factor = 10 is_historical_focus_on = yes }
-		}
-
+		
         completion_reward = {
-			add_political_power = -50
-			if = {
-				limit = {
-					country_exists = FRA
-					NOT = { has_war_with = FRA }
-				}
-				custom_effect_tooltip = WGR_A53_Saar_Treaty_France_tt
-				FRA = {
-					country_event = {
-						id = Adenauer53.132
-						days = 2
-					}
-				}
-			}
-			else_if = {
-				limit = { country_exists = SAR }
-				annex_country = {
-					target = SAR
-					transfer_troops = yes
-				}
-				add_stability = 0.02
-				news_event = {
-					id = Adenauer53.92
-					days = 2
-				}
+            annex_country = {
+                target = SAR
+                transfer_troops = yes
+            }
+            add_stability = 0.02
+            add_political_power = -50
+			country_event = {
+				id = Adenauer53.92
+				days = 2
 			}
         }
     }
@@ -702,78 +654,53 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 54
         y = 6
         mutually_exclusive = {
             focus = WGR_Adenauer_53_Sign_the_Saar_Treaty
         }
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Saar_Event_Only_tt
-				always = no
-			}
-		}
-		bypass = {
-			NOT = { country_exists = SAR }
-		}
-		ai_will_do = {
-			factor = 1
-			modifier = { factor = 0 is_historical_focus_on = yes }
+			always = no
 		}
         prerequisite = {
             focus = WGR_Adenauer_53_Return_to_the_Saar_Issue
         }
         completion_reward = {
             add_political_power = -50
-			add_war_support = -0.05
-			if = {
-				limit = { country_exists = SAR }
-				add_opinion_modifier = {
-					target = SAR
-					modifier = small_increase
+			add_war_support = -0.15
+            add_opinion_modifier = {
+                target = SAR
+                modifier = small_increase
+            }
+            SAR = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_increase
+                }
+            }
+			FRA = {
+				country_event = {
+					id = Adenauer53.90
+					days = 2
 				}
-				SAR = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_increase
-					}
-				}
-			}
-			if = {
-				limit = { country_exists = FRA }
-				FRA = {
-					country_event = {
-						id = Adenauer53.90
-						days = 2
-					}
-				}
-			}
+			}	
         }
     }
-
+	
 	focus = {
         id = WGR_Adenauer_53_Determine_the_Status_of_West_Berlin
         icon = GFX_Determine_Status_of_WBerlin
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 53
         y = 7
         prerequisite = {
             focus = WGR_Adenauer_53_Sign_the_Saar_Treaty
 			focus = WGR_Adenauer_53_Leave_the_Saar_Independent
         }
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_West_Berlin_tt
-				owns_state = 742
-			}
-		}
-		bypass = {
-			NOT = { owns_state = 742 }
-		}
         completion_reward = {
             country_event = {
                 id = Adenauer53.12
@@ -781,35 +708,31 @@ focus_tree = {
             }
         }
     }
-
+	
 	focus = {
        id = WGR_Adenauer_53_Debate_the_Suez_Crisis
         icon = GFX_suez_crisis
         search_filters = {
             IC_FILTER
         }
-
+		
 		prerequisite = {
             focus = WGR_Adenauer_53_International_Affairs
         }
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Suez_available_tt
-				country_exists = EGY
-				OR = {
-					ENG = {
-						has_war_with = EGY
-					}
-					FRA = {
-						has_war_with = EGY
-					}
+			OR = {
+				ENG = {
+					has_war_with = EGY
 				}
-			}
+				FRA = {
+					has_war_with = EGY
+				}
+			}	
 		}
-        cost = 3
+        cost = 6
         x = 48
         y = 5
-
+       
         completion_reward = {
             country_event = {
                 id = Adenauer53.8
@@ -823,49 +746,31 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 3
+        cost = 6
         x = 47
         y = 6
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Suez_Event_Only_tt
-				always = no
-			}
-		}
+			always = no
+		}	
         mutually_exclusive = {
             focus = WGR_Adenauer_53_Make_a_Statement_For_Nasser
         }
         prerequisite = {
             focus = WGR_Adenauer_53_Debate_the_Suez_Crisis
         }
-		ai_will_do = {
-			factor = 1
-			modifier = { factor = 10 is_historical_focus_on = yes }
-		}
         completion_reward = {
-			if = {
-				limit = { country_exists = ENG }
-				add_opinion_modifier = {
-					target = ENG
-					modifier = small_increase
-				}
-			}
-			if = {
-				limit = { country_exists = FRA }
-				add_opinion_modifier = {
-					target = FRA
-					modifier = small_increase
-				}
-			}
-			if = {
-				limit = { country_exists = EGY }
-				EGY = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = medium_decrease
-					}
-				}
-			}
+            add_opinion_modifier = {
+                target = ENG
+                modifier = small_increase
+            }
+            add_opinion_modifier = {
+                target = FRA
+                modifier = small_increase
+            }
+            add_opinion_modifier = {
+                target = EGY
+                modifier = medium_decrease
+            }
             WGR_Increase_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Increase_Party_Cooperation_tt
 			add_timed_idea = {
@@ -880,7 +785,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 3
+        cost = 6
         x = 49
         y = 6
         mutually_exclusive = {
@@ -890,118 +795,85 @@ focus_tree = {
             focus = WGR_Adenauer_53_Debate_the_Suez_Crisis
         }
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Suez_Event_Only_tt
-				always = no
-			}
-		}
-		ai_will_do = {
-			factor = 1
-			modifier = { factor = 0 is_historical_focus_on = yes }
+			always = no
 		}
         completion_reward = {
-			if = {
-				limit = { country_exists = EGY }
-				EGY = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = medium_increase
-					}
-				}
-			}
-			if = {
-				limit = { country_exists = ENG }
-				ENG = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_decrease
-					}
-				}
-			}
-			if = {
-				limit = { country_exists = FRA }
-				FRA = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_decrease
-					}
-				}
-			}
+            add_opinion_modifier = {
+                target = EGY
+                modifier = medium_increase
+            }
+            add_opinion_modifier = {
+                target = ENG
+                modifier = small_decrease
+            }
+            add_opinion_modifier = {
+                target = FRA
+                modifier = small_decrease
+            }
             WGR_Decrease_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Decrease_Party_Cooperation_tt
-			if = {
-				limit = { country_exists = FRA }
-				FRA = {
-					country_event = {
-						id = Adenauer53.81
-						days = 2
-					}
+			FRA = {
+				country_event = {
+					id = Adenauer53.81
+					days = 2
 				}
 			}
-			if = {
-				limit = { country_exists = ENG }
-				ENG = {
-					country_event = {
-						id = Adenauer53.81
-						days = 2
-					}
+			ENG = {
+				country_event = {
+					id = Adenauer53.81
+					days = 2
 				}
 			}
-			if = {
-				limit = { country_exists = ISR }
-				ISR = {
-					country_event = {
-						id = Adenauer53.81
-						days = 2
-					}
+			ISR = {
+				country_event = {
+					id = Adenauer53.81
+					days = 2
 				}
 			}
-			if = {
-				limit = { country_exists = EGY }
-				EGY = {
-					country_event = {
-						id = Adenauer53.81
-						days = 2
-					}
+			EGY = {
+				country_event = {
+					id = Adenauer53.81
+					days = 2
 				}
 			}
+			
         }
     }
-
+	
 	focus = {
         id = WGR_Adenauer_53_Conclude_a_Worker_Recruitment_Agreement_with_Italy
         icon = GFX_Workers_Agreement_Italy
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 35
         y = 5
         prerequisite = {
             focus = WGR_Adenauer_53_International_Affairs
         }
-		available = {
-			date > 1955.6.1
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Italy_At_Peace_tt
-				country_exists = ITA
-				NOT = { has_war_with = ITA }
-			}
-		}
-		bypass = {
-			NOT = { country_exists = ITA }
-		}
         completion_reward = {
-			custom_effect_tooltip = WGR_A53_Italy_Request_tt
+            add_opinion_modifier = {
+                target = ITA
+                modifier = small_increase
+            }
             ITA = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_increase
+                }
 				country_event = {
 					id = Adenauer53.121
 					days = 2
 				}
             }
+            add_timed_idea = {
+					idea = Gastarbeisters
+					days = 365
+			}
         }
     }
-
+	
     focus = {
         id = WGR_Adenauer_53_A_Second_Adenauer_Government
         icon = GFX_Bundeskanzler_Konrad_Adenauer
@@ -1011,32 +883,9 @@ focus_tree = {
         cost = 1
         x = 17
         y = 3
-
-
+		
+		
         completion_reward = {
-			if = {
-				limit = { NOT = { has_power_balance = { id = WGR_Government_Confidence } } }
-				set_power_balance = {
-					id = WGR_Government_Confidence
-					left_side = WGR_opposition_confidence
-					right_side = WGR_government_confidence
-				}
-			}
-			custom_effect_tooltip = WGR_A53_Second_Government_tt
-			hidden_effect = {
-				if = {
-					limit = { NOT = { has_dynamic_modifier = { modifier = WGR_Party_Cooperation } } }
-					add_dynamic_modifier = { modifier = WGR_Party_Cooperation }
-				}
-				if = {
-					limit = { NOT = { has_dynamic_modifier = { modifier = WGR_Wirtschaftswunder } } }
-					add_dynamic_modifier = { modifier = WGR_Wirtschaftswunder }
-				}
-				if = {
-					limit = { NOT = { has_dynamic_modifier = { modifier = WGR_Ex_Nazi_Influence } } }
-					add_dynamic_modifier = { modifier = WGR_Ex_Nazi_Influence }
-				}
-			}
             country_event = {
                 id = Adenauer53.1
                 days = 2
@@ -1056,43 +905,34 @@ focus_tree = {
             focus = WGR_Adenauer_53_A_Second_Adenauer_Government
         }
         completion_reward = {
-			if = {
-				limit = { controls_state = 56 }
-				build_railway = {
-					level = 1
-					build_only_on_allied = yes
-					fallback = yes
-					start_state = 56
-					target_state = 51
-				}
-				build_railway = {
-					level = 1
-					build_only_on_allied = yes
-					fallback = yes
-					start_state = 56
-					target_state = 54
-				}
-				build_railway = {
-					level = 1
-					build_only_on_allied = yes
-					fallback = yes
-					start_state = 56
-					target_state = 59
-				}
-				build_railway = {
-					level = 1
-					build_only_on_allied = yes
-					fallback = yes
-					start_state = 56
-					target_state = 1626
-				}
-			}
-			else = {
-				capital_scope = {
-					set_temp_variable = { development_progress_change = 10 }
-					cwic_add_development_progress = yes
-				}
-			}
+            build_railway = {
+                level = 1
+                build_only_on_allied = yes
+                fallback = yes
+                start_state = 56
+                target_state = 51
+            }
+            build_railway = {
+                level = 1
+                build_only_on_allied = yes
+                fallback = yes
+                start_state = 56
+                target_state = 54 
+            }
+            build_railway = {
+                level = 1
+                build_only_on_allied = yes
+                fallback = yes
+                start_state = 56
+                target_state = 59
+            }
+            build_railway = {
+                level = 1
+                build_only_on_allied = yes
+                fallback = yes
+                start_state = 56
+                target_state = 1626
+            }
         }
     }
     focus = {
@@ -1101,31 +941,21 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 16
         y = 6
         prerequisite = {
             focus = WGR_Adenauer_53_Revamp_Rail_Systems_in_Northern_Germany
         }
         completion_reward = {
-			if = {
-				limit = { controls_state = 1630 }
-				1630 = {
-					add_building_construction = {
-						type = air_base
-						level = 1
-						instant_build = yes
-					}
-					set_temp_variable = { development_progress_change = 10 }
-					cwic_add_development_progress = yes
-				}
-			}
-			else = {
-				capital_scope = {
-					set_temp_variable = { development_progress_change = 10 }
-					cwic_add_development_progress = yes
-				}
-			}
+            air_experience = 25
+			1630 = {
+				add_building_construction = {
+	            type = air_base
+	            level = 2
+             	instant_build = yes
+                }
+			}	
         }
     }
     focus = {
@@ -1134,31 +964,44 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 18
         y = 6
         prerequisite = {
             focus = WGR_Adenauer_53_Revamp_Rail_Systems_in_Northern_Germany
         }
         completion_reward = {
-			set_temp_variable = { ci_elec = 1 }
-			cwic_add_consumer_industry = yes
-			if = {
-				limit = {
-					country_exists = USA
-					NOT = { has_war_with = USA }
-				}
-				add_opinion_modifier = {
-					target = USA
-					modifier = small_increase
-				}
-				USA = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_increase
-					}
-				}
-			}
+            1628 = {
+                add_building_construction = {
+                    type = radar_station
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            52 = {
+                add_building_construction = {
+                    type = radar_station
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            55 = {
+                add_building_construction = {
+                    type = radar_station
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            add_opinion_modifier = {
+                target = USA
+                modifier = small_increase
+            }
+            USA = {
+                add_opinion_modifier = {
+                    target = WGR
+                    modifier = small_increase
+                }
+            }
         }
     }
     focus = {
@@ -1167,41 +1010,32 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 13
         y = 4
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_CDU_Majority_available_tt
+			AND = {
 				has_country_flag = WGR_1953_Adenauer_BHE_Joins_Coalition
 				has_country_flag = WGR_1953_Adenauer_DP_Joins_Coalition
 				has_country_flag = WGR_1953_Adenauer_FDP_NOT_Joins_Coalition
 				OR = {
 					has_country_flag = WGR_1953_Adenauer_SPD_Appeased
 					has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
-				}
+				}	
 			}
-		}
-
+		}	
+		
         prerequisite = {
             focus = WGR_Adenauer_53_A_Second_Adenauer_Government
         }
         mutually_exclusive = {
             focus = WGR_Adenauer_53_Form_an_FDP_Coalition
         }
-		ai_will_do = {
-			factor = 1
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
         completion_reward = {
 			custom_effect_tooltip = WGR_DP_enters_coalition_tt
 			custom_effect_tooltip = WGR_GB_enters_coalition_tt
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = 0.10
-				tooltip_side = WGR_government_confidence
-			}
+			add_political_power = 100
 			hidden_effect = {
 				WGR_Theodor_Oberlaender = {
 					add_corps_commander_role = {
@@ -1217,7 +1051,7 @@ focus_tree = {
                         id = Adenauer53.126
                         days = 2
                     }
-				}
+				} 
 			}
         }
     }
@@ -1227,32 +1061,22 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 12
         y = 5
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_SPD_Not_Appeased_tt
-				has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
-			}
+			has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
 		}
-
+		
         prerequisite = {
             focus = WGR_Adenauer_53_Form_CDU_Majority_in_Bundestag
         }
         mutually_exclusive = {
             focus = WGR_Adenauer_53_Seek_Cooperation_with_SPD_FDP_Members
         }
-		ai_will_do = {
-			factor = 1
-		}
         completion_reward = {
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = 0.05
-				tooltip_side = WGR_government_confidence
-			}
+            add_political_power = 50
             add_popularity = {
                 ideology = Social_Liberalism
                 popularity = -0.025
@@ -1267,32 +1091,22 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 14
         y = 5
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_SPD_Appeased_tt
-				has_country_flag = WGR_1953_Adenauer_SPD_Appeased
-			}
-		}
-
+			has_country_flag = WGR_1953_Adenauer_SPD_Appeased
+		}	
+		
         prerequisite = {
             focus = WGR_Adenauer_53_Form_CDU_Majority_in_Bundestag
         }
         mutually_exclusive = {
             focus = WGR_Adenauer_53_Consolidate_Sideline_Former_Coalition_Members
         }
-		ai_will_do = {
-			factor = 1
-		}
         completion_reward = {
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = -0.05
-				tooltip_side = WGR_opposition_confidence
-			}
+            add_political_power = -50
             add_popularity = {
                 ideology = Social_Liberalism
                 popularity = 0.025
@@ -1311,13 +1125,12 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 21
         y = 4
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_FDP_Coalition_available_tt
+			AND = {
 				has_country_flag = WGR_1953_Adenauer_BHE_Joins_Coalition
 				has_country_flag = WGR_1953_Adenauer_FDP_Joins_Coalition
 				has_country_flag = WGR_1953_Adenauer_DP_Joins_Coalition
@@ -1326,27 +1139,19 @@ focus_tree = {
 					has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
 				}
 			}
-		}
-
+		}	
+		
         prerequisite = {
             focus = WGR_Adenauer_53_A_Second_Adenauer_Government
         }
         mutually_exclusive = {
             focus = WGR_Adenauer_53_Form_CDU_Majority_in_Bundestag
         }
-		ai_will_do = {
-			factor = 1
-			modifier = { factor = 10 is_historical_focus_on = yes }
-		}
         completion_reward = {
+            
 			custom_effect_tooltip = WGR_FDP_enters_coalition_tt
 			custom_effect_tooltip = WGR_DP_enters_coalition_tt
 			custom_effect_tooltip = WGR_GB_enters_coalition_tt
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = 0.05
-				tooltip_side = WGR_government_confidence
-			}
 			hidden_effect = {
 				WGR_Franz_Bluecher = {
 					add_corps_commander_role = {
@@ -1362,7 +1167,7 @@ focus_tree = {
                         id = Adenauer53.125
                         days = 2
                     }
-				}
+				} 
 			}
         }
     }
@@ -1372,31 +1177,18 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 20
         y = 5
         prerequisite = {
             focus = WGR_Adenauer_53_Form_an_FDP_Coalition
         }
         completion_reward = {
-			if = {
-				limit = { check_variable = { public_services_level_value < 20 } }
-				increase_service_policy = yes
-			}
+            add_stability = 0.02
+            #set_temp_variable = { money_to_gain = -10 }
+			#add_money_with_tooltip_effect = yes
             WGR_Decrease_Ex_Nazi_Influence = yes
             custom_effect_tooltip = WGR_Decrease_Ex_Nazi_Influence_tt
-			if = {
-				limit = {
-					country_exists = ISR
-					NOT = { has_war_with = ISR }
-				}
-				ISR = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_increase
-					}
-				}
-			}
         }
     }
     focus = {
@@ -1405,31 +1197,29 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 22
         y = 5
         prerequisite = {
             focus = WGR_Adenauer_53_Form_an_FDP_Coalition
         }
         completion_reward = {
+            add_stability = 0.02
             add_popularity = {
                 ideology = Christian_Democratic
                 popularity = 0.02
             }
-			if = {
-				limit = { check_variable = { welfare_level_value < 20 } }
-				increase_welfare_rate = yes
-			}
+            increase_welfare_rate = yes
         }
     }
-
+   
     focus = {
         id = WGR_Adenauer_53_Experience_the_Miracle_of_Bern
         icon = GFX_Experience_Miracle_of_Bern
         search_filters = {
             IC_FILTER
         }
-        cost = 3
+        cost = 6
         x = 17
         y = 7
         prerequisite = {
@@ -1438,11 +1228,22 @@ focus_tree = {
 		prerequisite = {
             focus = WGR_Adenauer_53_Build_TV_RFE_Transmitters
         }
-
+		
+		
 		available = {
-			date > 1954.7.4
+			OR = {
+				AND = {
+					has_completed_focus = WGR_Adenauer_53_Pass_the_German_Restitution_Laws
+					has_completed_focus = WGR_Adenauer_53_Form_the_Federal_Ministry_of_Family_Affairs
+				}
+				
+				OR = {
+					has_completed_focus = WGR_Adenauer_53_Consolidate_Sideline_Former_Coalition_Members
+					has_completed_focus = WGR_Adenauer_53_Seek_Cooperation_with_SPD_FDP_Members
+				}
+			}	
 		}
-
+		
         completion_reward = {
             country_event = {
                 id = Adenauer53.3
@@ -1456,7 +1257,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 16
         y = 8
         prerequisite = {
@@ -1467,6 +1268,11 @@ focus_tree = {
                 bonus = 0.50
                 uses = 1
                 category = electronics
+            }
+            add_tech_bonus = {
+                bonus = 0.50
+                uses = 1
+                category = hardware_tech
             }
             WGR_Increase_Wirtschaftswunder = yes
             custom_effect_tooltip = WGR_Increase_Wirtschaftswunder_tt
@@ -1485,19 +1291,18 @@ focus_tree = {
             focus = WGR_Adenauer_53_Experience_the_Miracle_of_Bern
         }
         completion_reward = {
-			if = {
-				limit = { controls_state = 1628 }
-				1628 = {
-					set_temp_variable = { development_progress_change = 15 }
-					cwic_add_development_progress = yes
-				}
-			}
-			else = {
-				capital_scope = {
-					set_temp_variable = { development_progress_change = 15 }
-					cwic_add_development_progress = yes
-				}
-			}
+            1628 = {
+                add_building_construction = {
+                    type = industrial_complex
+                    level = 1
+                    instant_build = yes
+                }
+                add_building_construction = {
+                    type = synthetic_refinery
+                    level = 1
+                    instant_build = yes
+                }
+            }
         }
     }
     focus = {
@@ -1506,7 +1311,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 13
         y = 8
         prerequisite = {
@@ -1530,13 +1335,14 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 12
         y = 9
         prerequisite = {
             focus = WGR_Adenauer_53_Lobby_For_Release_of_Spandau_Seven
         }
         completion_reward = {
+            add_manpower = 2
             WGR_Decrease_Party_Cooperation = yes
             WGR_Increase_Ex_Nazi_Influence = yes
             custom_effect_tooltip = WGR_Decrease_Party_Cooperation_tt
@@ -1553,12 +1359,13 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 14
         y = 9
         prerequisite = {
-            focus = WGR_Adenauer_53_Petition_for_Neurath_and_Raeder_To_Be_Released
+            focus = WGR_Adenauer_53_Lobby_For_Release_of_Spandau_Seven
         }
+		available = {has_completed_focus = WGR_Adenauer_53_Petition_for_Neurath_and_Raeder_To_Be_Released}
         completion_reward = {
             country_event = {
                 id = Adenauer53.2
@@ -1568,25 +1375,25 @@ focus_tree = {
             custom_effect_tooltip = WGR_Decrease_Ex_Nazi_Influence_tt
         }
     }
-
-
+    
+   
     focus = {
         id = WGR_Adenauer_53_Form_the_Federal_Institute_For_Materials_Research_and_Testing
         icon = GFX_Fed_Institute_Materials_Research_Testing
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 17
         y = 9
-
+        
 		prerequisite = {
 			focus = WGR_Adenauer_53_Begin_BASF_Chemical_Production_in_North_Rhine
 		}
 		prerequisite = {
 			focus = WGR_Adenauer_53_Assist_Siemens_in_Developing_Prototype_Computers
-		}
-
+		}			
+		
         completion_reward = {
             add_tech_bonus = {
                 bonus = 0.50
@@ -1594,16 +1401,16 @@ focus_tree = {
                 category = material_sciences_materials
             }
             add_tech_bonus = {
-                bonus = 0.25
+                bonus = 0.50
                 uses = 1
                 category = chemistry
             }
-
+            
         }
     }
-
-
-
+    
+    
+    
     focus = {
         id = WGR_Adenauer_53_Found_the_Federal_Ministry_for_Atomic_Affairs
         icon = GFX_Nuclear_Energy
@@ -1616,9 +1423,18 @@ focus_tree = {
         prerequisite = {
             focus = WGR_Adenauer_53_Form_the_Federal_Institute_For_Materials_Research_and_Testing
         }
-		available = {
-			date > 1955.5.5
-		}
+		prerequisite = {
+            focus = WGR_Adenauer_53_Construct_Frankfurt_Egelsbach_Airport
+        }
+		prerequisite = {
+            focus = WGR_Adenauer_53_Face_International_Backlash_For_the_Release_of_Nazis
+        }
+		prerequisite = {
+            focus = WGR_Adenauer_53_Petition_for_Neurath_and_Raeder_To_Be_Released
+        }
+		prerequisite = {
+            focus = WGR_Adenauer_53_Standardize_the_German_School_System
+        }
         completion_reward = {
             add_tech_bonus = {
                 bonus = 0.50
@@ -1631,75 +1447,65 @@ focus_tree = {
             custom_effect_tooltip = WGR_Increase_Nuclear_Opinion_tt
         }
     }
-
+    
 	 focus = {
         id = WGR_Adenauer_53_Form_Appeal_Courts_For_Labor_and_Social_Disputes
         icon = GFX_Appeals_Courts
         search_filters = {
             IC_FILTER
         }
-
+		
 		prerequisite = {
 			focus = WGR_Adenauer_53_Experience_the_Miracle_of_Bern
 		}
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_SPD_Concessions_tt
-				has_country_flag = SPD_Concessions
-			}
+			has_country_flag = SPD_Concessions
 		}
 
 		bypass = {
 			has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
 		}
-
-        cost = 5
+		
+        cost = 6
         x = 21
         y = 8
-
+        
         completion_reward = {
+            add_stability = 0.02
             WGR_Increase_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Increase_Party_Cooperation_tt
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = -0.03
-				tooltip_side = WGR_opposition_confidence
-			}
+			custom_effect_tooltip = WGR_Adenauer_SPD_Focus_Bypass_tt
         }
     }
-
+	
     focus = {
         id = WGR_Adenauer_53_Standardize_the_German_School_System
         icon = GFX_School_is_in
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 22
         y = 9
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_SPD_Concessions_tt
-				has_country_flag = SPD_Concessions
-			}
+			has_country_flag = SPD_Concessions
 		}
-
+		
 		bypass = {
-			has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
+			has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased	
 		}
-
+		
         prerequisite = {
             focus = WGR_Adenauer_53_Form_Appeal_Courts_For_Labor_and_Social_Disputes
         }
         completion_reward = {
-			if = {
-				limit = { check_variable = { education_level_value < 20 } }
-				increase_education_rate = yes
-			}
             WGR_Increase_Wirtschaftswunder = yes
             custom_effect_tooltip = WGR_Increase_Wirtschaftswunder_tt
+            increase_education_rate = yes
+            add_political_power = 50
+			custom_effect_tooltip = WGR_Adenauer_SPD_Focus_Bypass_tt
         }
     }
     focus = {
@@ -1708,53 +1514,53 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 20
         y = 9
-
-
+			
+		
         prerequisite = {
             focus = WGR_Adenauer_53_Form_Appeal_Courts_For_Labor_and_Social_Disputes
         }
         completion_reward = {
-			if = {
-				limit = { controls_state = 1630 }
-				1630 = {
-					add_building_construction = {
-						type = air_base
-						level = 1
-						instant_build = yes
-					}
-				}
-			}
-			else = {
-				capital_scope = {
-					set_temp_variable = { development_progress_change = 5 }
-					cwic_add_development_progress = yes
-				}
-			}
+            1630 = {
+                add_building_construction = {
+                    type = air_base
+                    level = 1
+                    instant_build = yes
+                }
+            }
             air_experience = 10
-        }
+			
+        }	
     }
-
+    
     focus = {
         id = WGR_Adenauer_53_Host_the_1955_Hanover_Industrial_Fair
         icon = GFX_Hanover_Fair
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 17
         y = 12
-
+        
 		prerequisite = {
             focus = WGR_Adenauer_53_Found_the_Federal_Ministry_for_Atomic_Affairs
         }
-
-
+		
+       
         completion_reward = {
-			set_temp_variable = { ci_durable_out = 0.02 }
-			cwic_add_consumer_industry = yes
+            add_tech_bonus = {
+                bonus = 0.50
+                uses = 1
+                category = synth_resources
+            }
+            add_tech_bonus = {
+                bonus = 0.50
+                uses = 1
+                category = plastics
+            }
             add_tech_bonus = {
                 bonus = 0.50
                 uses = 1
@@ -1762,15 +1568,15 @@ focus_tree = {
             }
         }
     }
-
-
+    
+    
     focus = {
        id = WGR_Adenauer_53_Declare_Hitler_Officially_Dead
         icon = GFX_Declare_Hitler_Officially_Dead
         search_filters = {
             IC_FILTER
         }
-        cost = 3
+        cost = 6
         x = 13
         y = 13
         prerequisite = {
@@ -1786,7 +1592,7 @@ focus_tree = {
             custom_effect_tooltip = WGR_Increase_Party_Cooperation_tt
             custom_effect_tooltip = WGR_Decrease_Ex_Nazi_Influence_tt
 			news_event = {
-				id = Adenauer53.122
+				id = Adenauer53.122 
 				days = 3
 			}
         }
@@ -1797,7 +1603,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 11
         y = 14
         prerequisite = {
@@ -1819,11 +1625,11 @@ focus_tree = {
                         id = Adenauer53.124
                         days = 3
                     }
-				}
+				} 
 			}
             create_intelligence_agency = {
                 name = "Bundesnachrichtendienst"
-                icon = GFX_intelligence_agency_logo_wgr
+                icon = GFX_BND
             }
             WGR_Increase_Ex_Nazi_Influence = yes
             custom_effect_tooltip = WGR_Increase_Ex_Nazi_Influence_tt
@@ -1835,7 +1641,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 15
         y = 14
         prerequisite = {
@@ -1858,13 +1664,13 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 14
         y = 15
         prerequisite = {
             focus = WGR_Adenauer_53_Confirm_the_Lubeck_Judgement
         }
-
+        
         completion_reward = {
             country_event = {
                 id = Adenauer53.10
@@ -1875,25 +1681,20 @@ focus_tree = {
     focus = {
        id = WGR_Adenauer_53_Ban_the_Communist_KPD
         icon = GFX_Ban_Nazis_Commies
-
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_Anti_Communist_Campaign_tt
-				has_country_flag = Anti_Communist_Campaign
-			}
-		}
-
+		
+		available = { has_country_flag = Anti_Communist_Campaign }
+		
         search_filters = {
             IC_FILTER
         }
-        cost = 5
+        cost = 6
         x = 12
         y = 15
         prerequisite = {
             focus = WGR_Adenauer_53_Form_the_Federal_Intelligence_Service
         }
-
-
+		
+       
         completion_reward = {
 			hidden_effect = {
 				WGR_Maximillian_Reimann = {
@@ -1910,7 +1711,7 @@ focus_tree = {
                         id = Adenauer53.123
                         days = 3
                     }
-				}
+				} 
 			}
             add_popularity = {
                 ideology = communism
@@ -1919,26 +1720,24 @@ focus_tree = {
             add_stability = -0.025
             add_political_power = -100
             WGR_Decrease_Party_Cooperation = yes
-            custom_effect_tooltip = WGR_Decrease_Party_Cooperation_tt
+            custom_effect_tooltip = WGR_Decrease_Party_Cooperation_tt      
+			
         }
     }
+	
 
-
-
+	
     focus = {
        id = WGR_Adenauer_53_Attempt_to_Fracture_the_FDP
         icon = GFX_FDP_Crack
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 22
         y = 14
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_FDP_In_Coalition_tt
-				has_completed_focus = WGR_Adenauer_53_Form_an_FDP_Coalition
-			}
+			has_completed_focus = WGR_Adenauer_53_Form_an_FDP_Coalition
 		}
         mutually_exclusive = {
             focus = WGR_Adenauer_53_Keep_the_FDP_as_a_Coalition_Partner
@@ -1946,23 +1745,20 @@ focus_tree = {
         prerequisite = {
             focus = WGR_Adenauer_53_Host_the_1955_Hanover_Industrial_Fair
         }
-		ai_will_do = {
-			factor = 1
-			modifier = { factor = 10 is_historical_focus_on = yes }
-		}
-
+        
         completion_reward = {
             add_popularity = {
                 ideology = Social_Liberalism
                 popularity = -0.01
             }
             add_political_power = -50
+            add_stability = -0.01
             WGR_Decrease_Party_Cooperation = yes
             WGR_Decrease_Ex_Nazi_Influence = yes
             custom_effect_tooltip = WGR_Decrease_Party_Cooperation_tt
             custom_effect_tooltip = WGR_Decrease_Ex_Nazi_Influence_tt
 			country_event = {
-				id = Adenauer53.31
+				id = Adenauer53.31 
 				days = 3
 			}
         }
@@ -1973,20 +1769,17 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 19
         y = 14
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_CDU_Majority_Path_tt
-				has_completed_focus = WGR_Adenauer_53_Form_CDU_Majority_in_Bundestag
-			}
+			has_completed_focus = WGR_Adenauer_53_Form_CDU_Majority_in_Bundestag
 		}
-
+        
         prerequisite = {
             focus = WGR_Adenauer_53_Host_the_1955_Hanover_Industrial_Fair
         }
-
+        
         completion_reward = {
             WGR_Decrease_Party_Cooperation = yes
             WGR_Increase_Ex_Nazi_Influence = yes
@@ -2004,31 +1797,25 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 28
         y = 14
         mutually_exclusive = {
             focus = WGR_Adenauer_53_Attempt_to_Fracture_the_FDP
         }
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_FDP_In_Coalition_tt
-				has_completed_focus = WGR_Adenauer_53_Form_an_FDP_Coalition
-			}
+			has_completed_focus = WGR_Adenauer_53_Form_an_FDP_Coalition
 		}
         prerequisite = {
             focus = WGR_Adenauer_53_Host_the_1955_Hanover_Industrial_Fair
         }
-		ai_will_do = {
-			factor = 1
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-
+       
         completion_reward = {
             add_popularity = {
                 ideology = Social_Liberalism
                 popularity = 0.015
             }
+            add_political_power = 50
             add_stability = 0.02
             WGR_Increase_Party_Cooperation = yes
             WGR_Increase_Ex_Nazi_Influence = yes
@@ -2040,14 +1827,14 @@ focus_tree = {
 			}
         }
     }
-
+	
     focus = {
        id = WGR_Adenauer_53_Pass_the_Bundeswahlgesetz
         icon = GFX_usa_50_allow_unification_elections
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 21
         y = 15
         prerequisite = {
@@ -2064,11 +1851,7 @@ focus_tree = {
                 popularity = 0.015
             }
             add_stability = 0.02
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = 0.05
-				tooltip_side = WGR_government_confidence
-			}
+            add_political_power = 25
         }
     }
     focus = {
@@ -2077,7 +1860,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 3
+        cost = 6
         x = 23
         y = 15
         prerequisite = {
@@ -2093,11 +1876,6 @@ focus_tree = {
                 popularity = 0.025
             }
             add_stability = -0.025
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = -0.05
-				tooltip_side = WGR_opposition_confidence
-			}
             WGR_Decrease_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Decrease_Party_Cooperation_tt
         }
@@ -2108,31 +1886,20 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 27
         y = 15
         prerequisite = {
             focus = WGR_Adenauer_53_Keep_the_FDP_as_a_Coalition_Partner
         }
         completion_reward = {
+            add_stability = 0.01
+            add_opinion_modifier = {
+                target = DDR
+                modifier = small_increase
+            }
             WGR_Increase_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Increase_Party_Cooperation_tt
-			if = {
-				limit = {
-					country_exists = DDR
-					NOT = { has_war_with = DDR }
-				}
-				add_opinion_modifier = {
-					target = DDR
-					modifier = small_increase
-				}
-				DDR = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = small_increase
-					}
-				}
-			}
         }
     }
     focus = {
@@ -2141,7 +1908,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 29
         y = 15
         prerequisite = {
@@ -2158,36 +1925,35 @@ focus_tree = {
             custom_effect_tooltip = WGR_Increase_Ex_Nazi_Influence_tt
         }
     }
-
-
+    
+    
     focus = {
         id = WGR_Adenauer_53_Continue_to_Enforce_Section_175_Banning_Gay
         icon = GFX_60s_anti_lgbtq_1
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 18
         y = 16
-
+		
 		prerequisite = {
 			focus = WGR_Adenauer_53_Face_NATO_on_Nuclear_Warfare
+		}
+		prerequisite = {
+			focus = WGR_Adenauer_53_Ban_the_Communist_KPD
 		}
 		prerequisite = {
 			focus = WGR_Adenauer_53_Pass_the_Bundeswahlgesetz
 			focus = WGR_Adenauer_53_Hide_Allegations_of_Ex_Nazis_in_the_Coalition
 		}
-
-
+		
+       
         completion_reward = {
             WGR_Decrease_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Decrease_Party_Cooperation_tt
-			if = {
-				limit = { check_variable = { current_lgbt_policy > 2 } }
-				custom_effect_tooltip = WGR_A53_Section_175_tt
-				set_temp_variable = { policy_target_temp = 2 }
-				swap_lgbt_ideas = yes
-			}
+            reduce_saga_rights = yes
+            decrease_Religous_Upheaval = yes
         }
     }
     focus = {
@@ -2196,44 +1962,35 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 17
         y = 17
-
+        
         prerequisite = {
             focus = WGR_Adenauer_53_Continue_to_Enforce_Section_175_Banning_Gay
         }
         completion_reward = {
-			if = {
-				limit = { controls_state = 59 }
-				59 = {
-					add_building_construction = {
-						type = radar_station
-						level = 1
-						instant_build = yes
-					}
-				}
-			}
-			if = {
-				limit = { controls_state = 56 }
-				56 = {
-					add_building_construction = {
-						type = radar_station
-						level = 1
-						instant_build = yes
-					}
-				}
-			}
-			if = {
-				limit = { controls_state = 1629 }
-				1629 = {
-					add_building_construction = {
-						type = radar_station
-						level = 1
-						instant_build = yes
-					}
-				}
-			}
+            59 = {
+                add_building_construction = {
+                    type = radar_station
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            56 = {
+                add_building_construction = {
+                    type = radar_station
+                    level = 1
+                    instant_build = yes
+                }
+            }
+            1629 = {
+                add_building_construction = {
+                    type = radar_station
+                    level = 1
+                    instant_build = yes
+                }
+            }
         }
     }
     focus = {
@@ -2242,25 +1999,18 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 8
+        cost = 6
         x = 19
         y = 17
         prerequisite = {
             focus = WGR_Adenauer_53_Continue_to_Enforce_Section_175_Banning_Gay
         }
         completion_reward = {
-			if = {
-				limit = { check_variable = { welfare_level_value < 20 } }
-				increase_welfare_rate = yes
-			}
+            add_stability = 0.02
+            increase_welfare_rate = yes
             increase_tax_rate = yes
             WGR_Increase_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Increase_Party_Cooperation_tt
-			add_power_balance_value = {
-				id = WGR_Government_Confidence
-				value = 0.10
-				tooltip_side = WGR_government_confidence
-			}
         }
     }
     focus = {
@@ -2269,17 +2019,18 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 21
         y = 18
         prerequisite = {
             focus = WGR_Adenauer_53_Introduce_the_1957_Pension_Reform
         }
-
+		
         completion_reward = {
             WGR_Decrease_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Decrease_Party_Cooperation_tt
-			decrease_lower_middle_tax_rate = yes
+            #set_temp_variable = { money_to_gain = 10 }
+			#add_money_with_tooltip_effect = yes
             add_stability = -0.01
         }
     }
@@ -2289,18 +2040,15 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-
+		
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = WGR_A53_SPD_Concessions_tt
-				has_country_flag = SPD_Concessions
-			}
+			has_country_flag = SPD_Concessions
 		}
-
+		
 		bypass = {
-			has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
+			has_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased	
 		}
-
+		
         cost = 6
         x = 18
         y = 18
@@ -2313,10 +2061,9 @@ focus_tree = {
         completion_reward = {
             WGR_Increase_Wirtschaftswunder = yes
             custom_effect_tooltip = WGR_Increase_Wirtschaftswunder_tt
-			set_temp_variable = { inflation_rate_change_temp = -0.25 }
-			cwic_modify_inflation_rate_effect = yes
-			set_temp_variable = { Credit_Progress_Adjuster = 5 }
-			increase_credit_rating_progress = yes
+            set_temp_variable = { money_to_gain = 10 }
+			add_money_with_tooltip_effect = yes
+			custom_effect_tooltip = WGR_Adenauer_SPD_Focus_Bypass_tt
         }
     }
     focus = {
@@ -2331,9 +2078,9 @@ focus_tree = {
         prerequisite = {
             focus = WGR_Adenauer_53_Build_Radar_Stations_in_Northern_Germany
         }
-
+        
         completion_reward = {
-            step_towards_market = yes
+            increase_Free_Market_Economy = yes
             WGR_Decrease_Wirtschaftswunder = yes
             custom_effect_tooltip = WGR_Decrease_Wirtschaftswunder_tt
         }
@@ -2344,7 +2091,7 @@ focus_tree = {
         search_filters = {
             IC_FILTER
         }
-        cost = 4
+        cost = 6
         x = 18
         y = 19
         prerequisite = {
@@ -2356,18 +2103,11 @@ focus_tree = {
 		prerequisite = {
             focus = WGR_Adenauer_53_Reduce_Unemployment_Insurance_Contributions
         }
-
+		
 		available = {
-            date > 1957.8.15
-			custom_trigger_tooltip = {
-				tooltip = WGR_1957_Election_Preparation_Availability_TT
-				NOT = { has_country_flag = WGR_1957_Election_Dispatched }
-			}
+            date > 1957.9.6
         }
-		bypass = {
-			has_country_flag = WGR_1957_Election_Resolved
-		}
-
+		
         completion_reward = {
             add_popularity = {
                 ideology = Christian_Democratic
@@ -2376,8 +2116,16 @@ focus_tree = {
             add_political_power = 50
             WGR_Increase_Party_Cooperation = yes
             custom_effect_tooltip = WGR_Increase_Party_Cooperation_tt
-			set_country_flag = WGR_1957_Election_Dispatched
-			country_event = WGRElection.3
+			clr_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
+			clr_country_flag = WGR_1953_Adenauer_SPD_Appeased
+			clr_country_flag = WGR_1953_Adenauer_FDP_NOT_Joins_Coalition
+			clr_country_flag = WGR_1953_Adenauer_FDP_Joins_Coalition
+			clr_country_flag = WGR_1953_Adenauer_BHE_Joins_Coalition
+			clr_country_flag = WGR_1953_Adenauer_DP_Joins_Coalition
+			country_event = {
+				id = WGRElection.3
+				days = 3
+			}
         }
     }
 }

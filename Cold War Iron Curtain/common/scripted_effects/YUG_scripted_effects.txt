@@ -236,35 +236,15 @@ custom_effect_tooltip = YUG_localisation_drift_neutrality
 }
 
 YUG_improve_recession = {
-	if = {
-		limit = { has_dynamic_modifier = { modifier = YUG_Economic_Recession_dynamicmodifier } }
-		hidden_effect = {
-			add_to_variable = { YUG_Factory_Output_Penalty_Recession = 0.04 }
-			add_to_variable = { YUG_Dockyard_Output_Penalty_Recession = 0.04 }
-			add_to_variable = { YUG_Consumer_Goods_Penalty_Recession = -0.02 }
-			add_to_variable = { YUG_Prod_Max_Penalty_Recession = 0.04 }
-			add_to_variable = { YUG_Construction_Penalty_Recession = 0.05 }
-			add_to_variable = { YUG_Stability_Penalty_Recession = 0.02 }
-			# A penalty never turns into a bonus.
-			clamp_variable = { var = YUG_Factory_Output_Penalty_Recession max = 0 }
-			clamp_variable = { var = YUG_Dockyard_Output_Penalty_Recession max = 0 }
-			clamp_variable = { var = YUG_Consumer_Goods_Penalty_Recession min = 0 }
-			clamp_variable = { var = YUG_Prod_Max_Penalty_Recession max = 0 }
-			clamp_variable = { var = YUG_Construction_Penalty_Recession max = 0 }
-			clamp_variable = { var = YUG_Stability_Penalty_Recession max = 0 }
-		}
-		custom_effect_tooltip = YUG_localisation_improve_recession
-		if = {
-			limit = {
-				check_variable = { YUG_Factory_Output_Penalty_Recession > -0.01 }
-				check_variable = { YUG_Construction_Penalty_Recession > -0.01 }
-			}
-			remove_dynamic_modifier = { modifier = YUG_Economic_Recession_dynamicmodifier }
-		}
+	hidden_effect = {
+		add_to_variable = { YUG_Factory_Output_Penalty_Recession = 0.04 }
+		add_to_variable = { YUG_Dockyard_Output_Penalty_Recession = 0.04 }
+		add_to_variable = { YUG_Consumer_Goods_Penalty_Recession = -0.02 }
+		add_to_variable = { YUG_Prod_Max_Penalty_Recession = 0.04 }
+		add_to_variable = { YUG_Construction_Penalty_Recession = 0.05 }
+		add_to_variable = { YUG_Stability_Penalty_Recession = 0.02 }
 	}
-	else = {
-		custom_effect_tooltip = YUG_60s_recession_over_tt
-	}
+    custom_effect_tooltip = YUG_localisation_improve_recession    
 }
 
 YUG_calc_ROF_var2 = {
@@ -535,154 +515,4 @@ YUG_calculate_ethnic_opinion_factor = {
 	add_to_variable = { YUG_stability_opinion_factor = -0.075 }
 	multiply_variable = { YUG_stability_opinion_factor = 10 }
 	multiply_variable = { YUG_stability_weekly_factor = 0.01 }
-}
-
-
-# ---------------------------------------------------------------------------
-# 1960s tree helpers (60s_YUG). Scripted effects take no arguments: set the
-# temp variable first, then call the effect.
-# ---------------------------------------------------------------------------
-
-# State scope. Set development_progress_change first.
-YUG_60s_add_development = {
-	custom_effect_tooltip = YUG_60s_dev_progress_tt
-	hidden_effect = { cwic_add_development_progress = yes }
-}
-
-# Country scope. Set yug_temp_opinion first (negative lowers opinion).
-# Clamps to 0-100 and refreshes the ethnic opinion modifier.
-YUG_60s_change_serbian_opinion = {
-	hidden_effect = {
-		add_to_variable = { yug_serbian_opinion = yug_temp_opinion }
-		clamp_variable = { var = yug_serbian_opinion min = 0 max = 100 }
-	}
-	if = {
-		limit = { check_variable = { yug_temp_opinion > 0 } }
-		custom_effect_tooltip = YUG_localisation_serbian_opinion_positive
-	}
-	else = {
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-		custom_effect_tooltip = YUG_localisation_serbian_opinion_negative
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-	}
-	hidden_effect = { YUG_calculate_ethnic_opinion_factor = yes }
-}
-
-YUG_60s_change_croatian_opinion = {
-	hidden_effect = {
-		add_to_variable = { yug_croatian_opinion = yug_temp_opinion }
-		clamp_variable = { var = yug_croatian_opinion min = 0 max = 100 }
-	}
-	if = {
-		limit = { check_variable = { yug_temp_opinion > 0 } }
-		custom_effect_tooltip = YUG_localisation_croatian_opinion_positive
-	}
-	else = {
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-		custom_effect_tooltip = YUG_localisation_croatian_opinion_negative
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-	}
-	hidden_effect = { YUG_calculate_ethnic_opinion_factor = yes }
-}
-
-YUG_60s_change_bosnian_opinion = {
-	hidden_effect = {
-		add_to_variable = { yug_bosnian_opinion = yug_temp_opinion }
-		clamp_variable = { var = yug_bosnian_opinion min = 0 max = 100 }
-	}
-	if = {
-		limit = { check_variable = { yug_temp_opinion > 0 } }
-		custom_effect_tooltip = YUG_localisation_bosnian_opinion_positive
-	}
-	else = {
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-		custom_effect_tooltip = YUG_localisation_bosnian_opinion_negative
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-	}
-	hidden_effect = { YUG_calculate_ethnic_opinion_factor = yes }
-}
-
-YUG_60s_change_slovene_opinion = {
-	hidden_effect = {
-		add_to_variable = { yug_slovene_opinion = yug_temp_opinion }
-		clamp_variable = { var = yug_slovene_opinion min = 0 max = 100 }
-	}
-	if = {
-		limit = { check_variable = { yug_temp_opinion > 0 } }
-		custom_effect_tooltip = YUG_localisation_slovene_opinion_positive
-	}
-	else = {
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-		custom_effect_tooltip = YUG_localisation_slovene_opinion_negative
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-	}
-	hidden_effect = { YUG_calculate_ethnic_opinion_factor = yes }
-}
-
-YUG_60s_change_macedonian_opinion = {
-	hidden_effect = {
-		add_to_variable = { yug_macedonian_opinion = yug_temp_opinion }
-		clamp_variable = { var = yug_macedonian_opinion min = 0 max = 100 }
-	}
-	if = {
-		limit = { check_variable = { yug_temp_opinion > 0 } }
-		custom_effect_tooltip = YUG_localisation_macedonian_opinion_positive
-	}
-	else = {
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-		custom_effect_tooltip = YUG_localisation_macedonian_opinion_negative
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-	}
-	hidden_effect = { YUG_calculate_ethnic_opinion_factor = yes }
-}
-
-YUG_60s_change_albanian_opinion = {
-	hidden_effect = {
-		add_to_variable = { yug_albanian_opinion = yug_temp_opinion }
-		clamp_variable = { var = yug_albanian_opinion min = 0 max = 100 }
-	}
-	if = {
-		limit = { check_variable = { yug_temp_opinion > 0 } }
-		custom_effect_tooltip = YUG_localisation_albanian_opinion_positive
-	}
-	else = {
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-		custom_effect_tooltip = YUG_localisation_albanian_opinion_negative
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-	}
-	hidden_effect = { YUG_calculate_ethnic_opinion_factor = yes }
-}
-
-YUG_60s_change_hungarian_opinion = {
-	hidden_effect = {
-		add_to_variable = { yug_hungarian_opinion = yug_temp_opinion }
-		clamp_variable = { var = yug_hungarian_opinion min = 0 max = 100 }
-	}
-	if = {
-		limit = { check_variable = { yug_temp_opinion > 0 } }
-		custom_effect_tooltip = YUG_localisation_hungarian_opinion_positive
-	}
-	else = {
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-		custom_effect_tooltip = YUG_localisation_hungarian_opinion_negative
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-	}
-	hidden_effect = { YUG_calculate_ethnic_opinion_factor = yes }
-}
-
-YUG_60s_change_yugoslavian_opinion = {
-	hidden_effect = {
-		add_to_variable = { yug_yugoslavian_opinion = yug_temp_opinion }
-		clamp_variable = { var = yug_yugoslavian_opinion min = 0 max = 100 }
-	}
-	if = {
-		limit = { check_variable = { yug_temp_opinion > 0 } }
-		custom_effect_tooltip = YUG_localisation_yugoslavian_opinion_positive
-	}
-	else = {
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-		custom_effect_tooltip = YUG_localisation_yugoslavian_opinion_negative
-		multiply_temp_variable = { yug_temp_opinion = -1 }
-	}
-	hidden_effect = { YUG_calculate_ethnic_opinion_factor = yes }
 }

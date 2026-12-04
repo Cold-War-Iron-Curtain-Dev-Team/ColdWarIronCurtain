@@ -16,7 +16,7 @@ focus_tree = {
 		x = 21
 		y = 0
 		completion_reward = {
-			add_political_power = 50
+			add_political_power = 100
 			set_country_flag = FRE_RC4_Assessment_Complete
 			country_event = { id = FRE_Events.1 days = 1 }
 		}
@@ -236,10 +236,22 @@ focus_tree = {
 		completion_reward = {
 			add_manpower = 20000
 			army_experience = 40
-			set_temp_variable = { ic_award = 15 }
-			indochina_struggle_grant_pro_france = yes
-			set_temp_variable = { indochina_phase_amount = 25 }
-			indochina_struggle_escalate = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 15
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					add_to_variable = {
+						global.Indochina_War_Next_Phase_A_Points = 25
+						tooltip = Add_to_Escalation_Phase_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 			set_country_flag = FRE_German_FFL_Recruitment
 		}
 	}
@@ -266,10 +278,22 @@ focus_tree = {
 			add_political_power = 50
 			set_temp_variable = { fre_credit_amount = 150 }	# American money buys war, not politics
 			fre_change_war_credits = yes
-			set_temp_variable = { ic_award = 15 }
-			indochina_struggle_grant_pro_france = yes
-			set_temp_variable = { indochina_phase_amount = 50 }
-			indochina_struggle_deescalate = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 15
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					add_to_variable = {
+						global.Indochina_War_Next_Phase_B_Points = 50
+						tooltip = Add_to_De_Escalation_Phase_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 			if = {
 				limit = { country_exists = USA }
 				USA = {
@@ -861,9 +885,6 @@ focus_tree = {
 			focus = FRE_The_Geneva_Accords
 			focus = FRE_The_Fall_of_Saigon
 		}
-		ai_will_do = {
-			factor = 10
-		}
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = FRE_Proclaim_Victory_Available_tt
@@ -871,10 +892,20 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			add_stability = 0.10
-			add_war_support = 0.10
-			set_temp_variable = { ic_award = 350 }
-			indochina_struggle_grant_pro_france = yes
+			add_stability = 0.20
+			add_war_support = 0.20
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 350
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 			if = {
 				limit = { country_exists = VIE }
 				VIE = {
@@ -899,10 +930,6 @@ focus_tree = {
 			focus = FRE_Proclaim_Victory_in_Indochina
 			focus = FRE_The_Fall_of_Saigon
 		}
-		ai_will_do = {
-			factor = 10
-			modifier = { factor = 5 is_historical_focus_on = yes }
-		}
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = FRE_The_Geneva_Accords_Available_tt
@@ -910,24 +937,45 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			set_temp_variable = { ic_award = 50 }
-			indochina_struggle_grant_pro_france = yes
-			set_temp_variable = { indochina_phase_amount = 175 }
-			indochina_struggle_deescalate = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 50
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					add_to_variable = {
+						global.Indochina_War_Next_Phase_B_Points = 175
+						tooltip = Add_to_De_Escalation_Phase_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 			if = {
 				limit = {
 					geneva_conference_should_be_available_trigger = yes
 				}
-				set_variable = { global.Indochina_Geneva_Pursuit_Source = 1 }
-				set_global_flag = Geneva_Conference_Preparations
-				indochina_struggle_invite_countries_to_geneva = yes
+			set_variable = { global.Indochina_Geneva_Pursuit_Source = 1 }
+			set_global_flag = Geneva_Conference_Preparations
+			indochina_struggle_invite_countries_to_geneva = yes
 			}
 			else = {
 				set_variable = { global.Indochina_Geneva_Pursuit_Source = 1 }
 				set_global_flag = Indochina_Geneva_Pursuit
 				custom_effect_tooltip = FRE_Geneva_Pursuit_tt
-				set_temp_variable = { indochina_phase_amount = 175 }
-				indochina_struggle_deescalate = yes
+				if = {
+					limit = {
+						NOT = { has_global_flag = Indochina_War_Over }
+					}
+					FRA = {
+						add_to_variable = {
+							global.Indochina_War_Next_Phase_B_Points = 175
+							tooltip = Add_to_De_Escalation_Phase_TT
+						}
+					}
+				}
 			}
 			if = {
 				limit = { country_exists = VIE }
@@ -951,9 +999,6 @@ focus_tree = {
 			focus = FRE_The_Geneva_Accords
 			focus = FRE_Proclaim_Victory_in_Indochina
 		}
-		ai_will_do = {
-			factor = 10
-		}
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = FRE_The_Fall_of_Saigon_Available_tt
@@ -963,8 +1008,18 @@ focus_tree = {
 		completion_reward = {
 			add_stability = -0.30
 			add_war_support = -0.30
-			set_temp_variable = { ic_award = -350 }
-			indochina_struggle_grant_pro_france = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = -350
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 			set_global_flag = FRE_Defeat_in_Indochina
 			if = {
 				limit = { country_exists = VIE }
@@ -1069,8 +1124,18 @@ focus_tree = {
 					}
 				}
 			}
-			set_temp_variable = { ic_award = 15 }
-			indochina_struggle_grant_pro_france = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 15
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 		}
 	}
 	focus = {
@@ -1087,7 +1152,7 @@ focus_tree = {
 			focus = FRE_Court_the_American_Mission
 		}
 		completion_reward = {
-			add_political_power = 50
+			add_political_power = 100
 			set_temp_variable = { fre_patience_delta = 15 }
 			fre_metropole_patience_change = yes
 			if = {
@@ -1116,8 +1181,18 @@ focus_tree = {
 					add_stability = 0.05
 				}
 			}
-			set_temp_variable = { ic_award = 15 }
-			indochina_struggle_grant_pro_france = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 15
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 		}
 	}
 	focus = {
@@ -1131,9 +1206,6 @@ focus_tree = {
 			focus = FRE_Jaunissement
 		}
 		mutually_exclusive = { focus = FRE_Associated_State_Armies }
-		ai_will_do = {
-			factor = 10
-		}
 		available = {
 			country_exists = VIE
 			has_equipment = { infantry_equipment_1 > 10000 }
@@ -1156,8 +1228,18 @@ focus_tree = {
 			}
 			set_temp_variable = { fre_patience_delta = 3 }
 			fre_metropole_patience_change = yes
-			set_temp_variable = { ic_award = 15 }
-			indochina_struggle_grant_pro_france = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 15
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 			hidden_effect = {
 				if = {
 					limit = { country_exists = FRA }
@@ -1192,16 +1274,10 @@ focus_tree = {
 			is_ai = no
 			country_exists = LOS
 			country_exists = CAM
-			custom_trigger_tooltip = {
-				tooltip = FRE_Indochina_War_Still_Open_tt
-				NOT = { has_global_flag = Indochina_War_Over }
-				NOT = { has_global_flag = geneva_conference_concluded }
-				check_variable = { global.Indochina_War_Active_Phase < 9 }
-			}
-			custom_trigger_tooltip = {
-				tooltip = FRE_Needs_Credits_60_tt
-				NOT = { check_variable = { FRE_War_Credits < 60 } }
-			}
+			NOT = { has_global_flag = Indochina_War_Over }
+			NOT = { has_global_flag = geneva_conference_concluded }
+			check_variable = { global.Indochina_War_Active_Phase < 9 }
+			NOT = { check_variable = { FRE_War_Credits < 60 } }
 		}
 		completion_reward = {
 			custom_effect_tooltip = FRE_Associated_State_Armies_tt
@@ -1249,8 +1325,18 @@ focus_tree = {
 					}
 				}
 			}
-			set_temp_variable = { ic_award = 15 }
-			indochina_struggle_grant_pro_france = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 15
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 		}
 	}
 	focus = {
@@ -1271,16 +1357,26 @@ focus_tree = {
 				country_exists = THO
 			}
 		}
-		bypass = {
-			NOT = { country_exists = TAM }
-			NOT = { country_exists = TAI }
-			NOT = { country_exists = NUN }
-			NOT = { country_exists = THO }
-		}
 		completion_reward = {
-			fre_gcma_expand_network = yes
-			set_temp_variable = { ic_award = 50 }
-			indochina_struggle_grant_pro_ethnic = yes
+			add_to_variable = { FRE_GCMA_Network = 1 }
+			clamp_variable = {
+				var = FRE_GCMA_Network
+				min = 0
+				max = 4
+			}
+			custom_effect_tooltip = FRE_GCMA_Network_Grows_tt
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProEthnicScore = 50
+						tooltip = Add_to_Ethnic_Victory_Points_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 		}
 	}
 	focus = {
@@ -1307,8 +1403,18 @@ focus_tree = {
 					add_stability = 0.03
 				}
 			}
-			set_temp_variable = { ic_award = 15 }
-			indochina_struggle_grant_pro_france = yes
+			if = {
+				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
+				}
+				FRA = {
+					add_to_variable = {
+						StruggleInvolvedNationsIndochinaProFranceScore = 15
+						tooltip = Add_to_French_Victory_Points_TT
+					}
+					indochina_struggle_recalculate_total_anti_communist_score = yes
+				}
+			}
 		}
 	}
 	focus = {
@@ -1382,10 +1488,7 @@ focus_tree = {
 			focus = FRE_ECO_Japanese_Bases_Gia_Lam
 		}
 		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Armorin_Required_tt
-				has_country_flag = FRE_ECO_Armorin_Investigated
-			}
+			has_country_flag = FRE_ECO_Armorin_Investigated
 		}
 		completion_reward = {
 			fre_eco_piastre_start = yes
@@ -1403,9 +1506,6 @@ focus_tree = {
 			focus = FRE_ECO_Piastre_Inflation
 		}
 		mutually_exclusive = { focus = FRE_ECO_Keep_Piastre }
-		ai_will_do = {
-			factor = 5
-		}
 		completion_reward = {
 			fre_eco_piastre_improve = yes
 			fre_eco_dependency_worsen = yes
@@ -1423,10 +1523,6 @@ focus_tree = {
 			focus = FRE_ECO_Piastre_Inflation
 		}
 		mutually_exclusive = { focus = FRE_ECO_New_Currency }
-		ai_will_do = {
-			factor = 5
-			modifier = { factor = 4 is_historical_focus_on = yes }
-		}
 		completion_reward = {
 			fre_eco_piastre_worsen = yes
 			fre_eco_dependency_improve = yes
@@ -1468,9 +1564,6 @@ focus_tree = {
 			focus = FRE_ECO_Resume_Vidanges
 		}
 		mutually_exclusive = { focus = FRE_ECO_Resource_Exploitation }
-		ai_will_do = {
-			factor = 5
-		}
 		completion_reward = {
 			fre_eco_piastre_improve = yes
 			fre_eco_dependency_worsen = yes
@@ -1503,11 +1596,8 @@ focus_tree = {
 			focus = FRE_ECO_Resume_Vidanges
 		}
 		completion_reward = {
-			if = {
-				limit = { 1761 = { is_owned_by = ROOT } }
-				add_resource = { type = steel amount = 10 state = 1761 }
-				add_resource = { type = tungsten amount = 5 state = 1761 }
-			}
+			add_resource = { type = steel amount = 10 state = 1761 }
+			add_resource = { type = tungsten amount = 5 state = 1761 }
 			add_tech_bonus = { bonus = 0.05 uses = 2 category = rgo }
 		}
 	}
@@ -1522,10 +1612,6 @@ focus_tree = {
 			focus = FRE_ECO_Resume_Vidanges
 		}
 		mutually_exclusive = { focus = FRE_ECO_Bourgoin_Report }
-		ai_will_do = {
-			factor = 5
-			modifier = { factor = 4 is_historical_focus_on = yes }
-		}
 		completion_reward = {
 			fre_eco_piastre_worsen = yes
 			fre_eco_dependency_improve = yes
@@ -1544,14 +1630,15 @@ focus_tree = {
 			focus = FRE_ECO_Bourgoin_Report
 		}
 		completion_reward = {
-			increase_healthcare_rate = yes
+			set_temp_variable = { money_to_gain = -0.05 }
+			add_money_with_tooltip_effect = yes
 			1760 = {
 				if = {
 					limit = { is_owned_by = ROOT }
 					add_building_construction = { type = office_park level = 1 instant_build = yes }
 				}
 			}
-			FRE_CEFEO_personnel_health = yes
+			add_ideas = FRE_ECO_Infant_Illness_Prevention
 			set_country_flag = FRE_Institut_Pasteur_Company_Unlocked
 			custom_effect_tooltip = FRE_Institut_Pasteur_Company_Unlocked_tt
 		}
@@ -1567,9 +1654,8 @@ focus_tree = {
 			focus = FRE_ECO_Bourgoin_Report
 		}
 		completion_reward = {
-			step_towards_private = yes
-			set_temp_variable = { fre_credit_amount = 40 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = 0.5 }
+			add_money_with_tooltip_effect = yes
 			every_owned_state = {
 				add_extra_state_shared_building_slots = 1
 			}
@@ -1588,11 +1674,7 @@ focus_tree = {
 		completion_reward = {
 			fre_eco_dependency_improve = yes
 			add_popularity = { ideology = communism popularity = 0.05 }
-			if = {
-				limit = { NOT = { check_variable = { current_workers_policy > 3 } } }
-				set_temp_variable = { policy_target_temp = 4 }
-				swap_workers_ideas = yes
-			}
+			increase_union_policy = yes
 			set_country_flag = FRE_SEOT_Company_Unlocked
 			custom_effect_tooltip = FRE_SEOT_Company_Unlocked_tt
 		}
@@ -1610,18 +1692,9 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Iron_Tungsten_Mines
 		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_30_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 30 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
 		completion_reward = {
-			set_temp_variable = { fre_credit_amount = -30 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = -0.3 }
+			add_money_with_tooltip_effect = yes
 			1760 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -1652,18 +1725,9 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Resource_Exploitation
 		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_10_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 10 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
 		completion_reward = {
-			set_temp_variable = { fre_credit_amount = -10 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = -0.05 }
+			add_money_with_tooltip_effect = yes
 			786 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -1685,8 +1749,8 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_stability = -0.05
-			set_temp_variable = { fre_credit_amount = 30 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = 0.3 }
+			add_money_with_tooltip_effect = yes
 			random_owned_controlled_state = {
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
@@ -1709,8 +1773,8 @@ focus_tree = {
 			focus = FRE_ECO_Resource_Exploitation
 		}
 		completion_reward = {
-			add_stability = 0.05
-			FRE_CEFEO_personnel_pay = yes
+			add_stability = 0.10
+			add_ideas = FRE_ECO_CEFEO_Pay_Raise
 			increase_military_policy = yes
 			fre_eco_piastre_worsen = yes
 		}
@@ -1727,6 +1791,8 @@ focus_tree = {
 		}
 		completion_reward = {
 			fre_eco_dependency_improve = yes
+			set_temp_variable = { money_to_gain = -0.02 }
+			add_money_with_tooltip_effect = yes
 			random_owned_controlled_state = {
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
@@ -1771,11 +1837,7 @@ focus_tree = {
 			focus = FRE_ECO_Sell_Wild_Lands
 		}
 		completion_reward = {
-			if = {
-				limit = { NOT = { check_variable = { current_minorities_policy > 2 } } }
-				set_temp_variable = { policy_target_temp = 3 }
-				swap_minorities_ideas = yes
-			}
+			increase_minorities_policy = yes
 			add_offsite_building = { type = industrial_complex level = 2 }
 			add_tech_bonus = { bonus = 0.05 uses = 2 category = industry }
 		}
@@ -1791,10 +1853,7 @@ focus_tree = {
 			focus = FRE_ECO_Bo_Ho_Power_Plant
 		}
 		completion_reward = {
-			if = {
-				limit = { 1281 = { is_owned_by = ROOT } }
-				add_resource = { type = coal amount = 10 state = 1281 }
-			}
+			add_resource = { type = coal amount = 10 state = 1281 }
 			set_country_flag = FRE_SFCT_Company_Unlocked
 			custom_effect_tooltip = FRE_SFCT_Company_Unlocked_tt
 			1281 = {
@@ -1803,6 +1862,8 @@ focus_tree = {
 					add_building_construction = { type = infrastructure level = 1 instant_build = yes }
 				}
 			}
+			set_temp_variable = { money_to_gain = 0.1 }
+			add_money_with_tooltip_effect = yes
 		}
 	}
 	focus = {
@@ -1837,19 +1898,10 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Confiscate_Viet_Minh_Assets
 		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_10_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 10 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
 		completion_reward = {
 			add_equipment_to_stockpile = { type = motorized_equipment_1 amount = 1000 producer = USA }
-			set_temp_variable = { fre_credit_amount = -10 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = -0.05 }
+			add_money_with_tooltip_effect = yes
 			random_owned_controlled_state = {
 				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
 			}
@@ -1883,20 +1935,11 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Raise_Salaries
 		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_10_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 10 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
 		completion_reward = {
 			fre_eco_exploitation_improve = yes
 			add_offsite_building = { type = agri_industrial_complex level = 2 }
-			set_temp_variable = { fre_credit_amount = -10 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = -0.05 }
+			add_money_with_tooltip_effect = yes
 		}
 	}
 	focus = {
@@ -1912,18 +1955,9 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Rice_Paddies
 		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_15_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 15 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
 		completion_reward = {
-			set_temp_variable = { fre_credit_amount = -15 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = -0.1 }
+			add_money_with_tooltip_effect = yes
 			1760 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -2065,10 +2099,6 @@ focus_tree = {
 			focus = FRE_ECO_Reopen_University
 		}
 		mutually_exclusive = { focus = FRE_ECO_Vientiane_Tonkin_Railway }
-		ai_will_do = {
-			factor = 5
-			modifier = { factor = 4 is_historical_focus_on = yes }
-		}
 		completion_reward = {
 			add_equipment_to_stockpile = { type = train_equipment_1 amount = 10 producer = FRE }
 			fre_eco_dislocation_worsen = yes
@@ -2088,21 +2118,9 @@ focus_tree = {
 			focus = FRE_ECO_Reopen_University
 		}
 		mutually_exclusive = { focus = FRE_ECO_Tonkin_Railway_Company }
-		ai_will_do = {
-			factor = 5
-		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_30_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 30 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
 		completion_reward = {
-			set_temp_variable = { fre_credit_amount = -30 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = -0.25 }
+			add_money_with_tooltip_effect = yes
 			build_railway = {
 				level = 2
 				build_only_on_allied = no
@@ -2136,18 +2154,9 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Gia_Lam_Airbase
 		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_15_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 15 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
 		completion_reward = {
-			set_temp_variable = { fre_credit_amount = -15 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = -0.1 }
+			add_money_with_tooltip_effect = yes
 			for_loop_effect = {
 				end = 4
 				random_owned_controlled_state = {
@@ -2214,11 +2223,8 @@ focus_tree = {
 		completion_reward = {
 			fre_eco_exploitation_improve = yes
 			671 = {
-				if = {
-					limit = { is_owned_by = ROOT is_controlled_by = ROOT }
-					add_building_construction = { type = bunker level = 4 province = 4529 instant_build = yes }
-					add_building_construction = { type = bunker level = 2 province = 13757 instant_build = yes }
-				}
+				add_building_construction = { type = bunker level = 4 province = 4529 instant_build = yes }
+				add_building_construction = { type = bunker level = 2 province = 13757 instant_build = yes }
 			}
 			fre_eco_piastre_worsen = yes
 		}
@@ -2250,18 +2256,9 @@ focus_tree = {
 		prerequisite = {
 			focus = FRE_ECO_Import_Industrial_Tools
 		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_40_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 40 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
 		completion_reward = {
-			set_temp_variable = { fre_credit_amount = -40 }
-			fre_change_war_credits = yes
+			set_temp_variable = { money_to_gain = -0.4 }
+			add_money_with_tooltip_effect = yes
 			786 = {
 				if = {
 					limit = { is_owned_by = ROOT }
@@ -2306,35 +2303,7 @@ focus_tree = {
 			focus = FRE_ECO_Invest_Ethnostates
 		}
 		mutually_exclusive = { focus = FRE_ECO_War_Loot_to_Metropole }
-		ai_will_do = {
-			factor = 5
-		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_Needs_Credits_40_tt
-				OR = {
-					NOT = { check_variable = { FRE_War_Credits < 40 } }
-					has_global_flag = Indochina_War_Over
-				}
-			}
-		}
-		completion_reward = {
-			set_temp_variable = { fre_credit_amount = -40 }
-			fre_change_war_credits = yes
-			fre_eco_dependency_improve = yes
-			custom_effect_tooltip = FRE_ECO_Postwar_Reforms_dev_tt
-			hidden_effect = {
-				set_temp_variable = { development_progress_change = 20 }
-				every_owned_state = {
-					limit = {
-						OR = { state = 1760 state = 786 }
-						is_controlled_by = ROOT
-					}
-					cwic_add_development_progress = yes
-				}
-			}
-			set_country_flag = FRE_ECO_Postwar_Reforms_Drafted
-		}
+		completion_reward = { }
 	}
 	focus = {
 		id = FRE_ECO_War_Loot_to_Metropole
@@ -2350,17 +2319,7 @@ focus_tree = {
 			focus = FRE_ECO_Invest_Saigon
 		}
 		mutually_exclusive = { focus = FRE_ECO_Postwar_Reforms }
-		ai_will_do = {
-			factor = 5
-			modifier = { factor = 2 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			set_temp_variable = { fre_patience_delta = 15 }
-			fre_metropole_patience_change = yes
-			fre_eco_dislocation_worsen = yes
-			fre_eco_dependency_worsen = yes
-			set_country_flag = FRE_ECO_War_Loot_Shipped
-		}
+		completion_reward = { }
 	}
 	focus = {
 		id = FRE_ECO_End_of_the_War
@@ -2373,21 +2332,7 @@ focus_tree = {
 			focus = FRE_ECO_Postwar_Reforms
 			focus = FRE_ECO_War_Loot_to_Metropole
 		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = FRE_ECO_End_of_the_War_Available_tt
-				OR = {
-					has_global_flag = Indochina_War_Over
-					has_global_flag = geneva_conference_concluded
-					date > 1955.01.01
-				}
-			}
-		}
-		completion_reward = {
-			decrease_military_policy = yes
-			fre_eco_dislocation_improve = yes
-			fre_eco_piastre_improve = yes
-		}
+		completion_reward = { }
 	}
 	focus = {
 		id = FRE_CEFEO_Propose_Quoc_Gia_Solution
@@ -2871,13 +2816,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_TRI_Dai_Viet_Victorious_ls_tt
 			hidden_effect = {
 				fre_cefeo_ls_start = yes
-			}
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_ws = 0.05 tooltip = war_support_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
+				add_to_variable = { FRE_ls_ws = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -2893,12 +2835,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TRI_Dai_Viet_Victorious }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TRI_Thuc_the_Sinh_ton_ls_tt
-			add_to_variable = { FRE_ls_pp = 0.1 tooltip = political_power_factor_tt }
-			add_to_variable = { FRE_ls_drift = 0.15 tooltip = drift_defence_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pp = 0.1 }
+				add_to_variable = { FRE_ls_drift = 0.15 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -2914,12 +2855,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TRI_Thuc_the_Sinh_ton }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TRI_Con_duong_Thu_ba_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_cg = -0.03 tooltip = consumer_goods_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
+				add_to_variable = { FRE_ls_cg = -0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -2935,12 +2875,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TRI_Thuc_the_Sinh_ton }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TRI_Dan_toc_Sinh_Ton_ls_tt
-			add_to_variable = { FRE_ls_ws = 0.05 tooltip = war_support_factor_tt }
-			add_to_variable = { FRE_ls_rec = 0.05 tooltip = recruitable_population_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_ws = 0.05 }
+				add_to_variable = { FRE_ls_rec = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -2958,11 +2897,10 @@ focus_tree = {
 			set_temp_variable = { policy_target_temp = 1 }
 			swap_media_ideas = yes
 			custom_effect_tooltip = FRE_CEFEO_TRI_Bien_cai_Society_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -2985,11 +2923,10 @@ focus_tree = {
 				}
 			}
 			custom_effect_tooltip = FRE_CEFEO_TRI_Tu_cuong_Economy_ls_tt
-			add_to_variable = { FRE_ls_ind = 0.05 tooltip = industrial_capacity_factory_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_ind = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -3005,12 +2942,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TRI_Con_duong_Thu_ba focus = FRE_CEFEO_TRI_Dan_toc_Sinh_Ton }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TRI_Tranh_dau_Sinh_ton_ls_tt
-			add_to_variable = { FRE_ls_catk = 0.05 tooltip = army_core_attack_factor_tt }
-			add_to_variable = { FRE_ls_cdef = 0.05 tooltip = army_core_defence_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_catk = 0.05 }
+				add_to_variable = { FRE_ls_cdef = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -3027,11 +2963,10 @@ focus_tree = {
 		completion_reward = {
 			decrease_union_policy = yes
 			custom_effect_tooltip = FRE_CEFEO_TRI_Dan_toc_Above_Divisions_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -3047,12 +2982,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TRI_Bien_cai_Society }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TRI_Four_Ban_nang_ls_tt
-			add_to_variable = { FRE_ls_ws = 0.05 tooltip = war_support_factor_tt }
-			add_to_variable = { FRE_ls_trn = -0.05 tooltip = training_time_army_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_ws = 0.05 }
+				add_to_variable = { FRE_ls_trn = -0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -3069,12 +3003,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TRI_Tranh_dau_Sinh_ton }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TRI_Tu_luc_Canh_sinh_ls_tt
-			add_to_variable = { FRE_ls_bld = 0.05 tooltip = production_speed_buildings_factor_tt }
-			add_to_variable = { FRE_ls_cg = -0.02 tooltip = consumer_goods_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_bld = 0.05 }
+				add_to_variable = { FRE_ls_cg = -0.02 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -3091,12 +3024,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TRI_Four_Ban_nang }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TRI_Perfectness_ls_tt
-			add_to_variable = { FRE_ls_org = 0.05 tooltip = army_org_factor_tt }
-			add_to_variable = { FRE_ls_rec = 0.03 tooltip = recruitable_population_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_org = 0.05 }
+				add_to_variable = { FRE_ls_rec = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -3115,12 +3047,11 @@ focus_tree = {
 			add_popularity = { ideology = fascism popularity = 0.15 }
 			army_experience = 25
 			custom_effect_tooltip = FRE_CEFEO_TRI_Thang_hoa_ls_tt
-			add_to_variable = { FRE_ls_pp = 0.1 tooltip = political_power_factor_tt }
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pp = 0.1 }
+				add_to_variable = { FRE_ls_stab = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -3145,13 +3076,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_TAM_Viet_Quoc_Victorious_ls_tt
 			hidden_effect = {
 				fre_cefeo_ls_start = yes
-			}
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3168,11 +3096,10 @@ focus_tree = {
 		completion_reward = {
 			increase_media_rights = yes
 			custom_effect_tooltip = FRE_CEFEO_TAM_Tam_Dan_Manifesto_ls_tt
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3188,11 +3115,10 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TAM_Tam_Dan_Manifesto }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TAM_Dan_Quyen_ls_tt
-			add_to_variable = { FRE_ls_drift = 0.1 tooltip = drift_defence_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_drift = 0.1 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3208,12 +3134,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TAM_Tam_Dan_Manifesto }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TAM_Dan_Toc_ls_tt
-			add_to_variable = { FRE_ls_ws = 0.05 tooltip = war_support_factor_tt }
-			add_to_variable = { FRE_ls_cdef = 0.05 tooltip = army_core_defence_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_ws = 0.05 }
+				add_to_variable = { FRE_ls_cdef = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3230,11 +3155,10 @@ focus_tree = {
 		completion_reward = {
 			add_offsite_building = { type = industrial_complex level = 1 }
 			custom_effect_tooltip = FRE_CEFEO_TAM_Dan_sinh_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3251,11 +3175,10 @@ focus_tree = {
 		completion_reward = {
 			increase_women_policy = yes
 			custom_effect_tooltip = FRE_CEFEO_TAM_Liberate_Women_ls_tt
-			add_to_variable = { FRE_ls_res = 0.02 tooltip = research_speed_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_res = 0.02 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3271,11 +3194,10 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_TAM_Dan_Quyen focus = FRE_CEFEO_TAM_Dan_Toc }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_TAM_Tay_phuong_Customs_ls_tt
-			add_to_variable = { FRE_ls_res = 0.03 tooltip = research_speed_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_res = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3294,11 +3216,10 @@ focus_tree = {
 			set_temp_variable = { money_to_gain = -0.1 }
 			add_money_with_tooltip_effect = yes
 			custom_effect_tooltip = FRE_CEFEO_TAM_Better_Salaries_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3315,12 +3236,11 @@ focus_tree = {
 		completion_reward = {
 			add_stability = 0.05
 			custom_effect_tooltip = FRE_CEFEO_TAM_Dan_huu_Dien_dia_ls_tt
-			add_to_variable = { FRE_ls_pop = 0.05 tooltip = monthly_population_tt }
-			add_to_variable = { FRE_ls_rec = 0.03 tooltip = recruitable_population_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pop = 0.05 }
+				add_to_variable = { FRE_ls_rec = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3338,11 +3258,10 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = { ideology = Social_Liberalism popularity = 0.05 }
 			custom_effect_tooltip = FRE_CEFEO_TAM_Liberate_the_Toi_ls_tt
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3366,12 +3285,11 @@ focus_tree = {
 				}
 			}
 			custom_effect_tooltip = FRE_CEFEO_TAM_Modern_Housing_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_cg = -0.02 tooltip = consumer_goods_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.03 }
+				add_to_variable = { FRE_ls_cg = -0.02 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3389,12 +3307,11 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = { ideology = Social_Liberalism popularity = 0.15 }
 			custom_effect_tooltip = FRE_CEFEO_TAM_Tridemist_Democracy_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3419,13 +3336,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_HA_President_Nguyen_manh_Ha_ls_tt
 			hidden_effect = {
 				fre_cefeo_ls_start = yes
-			}
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3442,11 +3356,10 @@ focus_tree = {
 		completion_reward = {
 			increase_union_policy = yes
 			custom_effect_tooltip = FRE_CEFEO_HA_Caritas_and_Syndicalism_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3463,11 +3376,10 @@ focus_tree = {
 		completion_reward = {
 			increase_minorities_policy = yes
 			custom_effect_tooltip = FRE_CEFEO_HA_Cong_binh_Xa_hoi_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3483,12 +3395,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_HA_Caritas_and_Syndicalism }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_HA_Thanh_lao_Cong_ls_tt
-			add_to_variable = { FRE_ls_ind = 0.03 tooltip = industrial_capacity_factory_tt }
-			add_to_variable = { FRE_ls_bld = 0.05 tooltip = production_speed_buildings_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_ind = 0.03 }
+				add_to_variable = { FRE_ls_bld = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3504,11 +3415,10 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_HA_Caritas_and_Syndicalism }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_HA_Tinh_than_Lien_doi_ls_tt
-			add_to_variable = { FRE_ls_ws = 0.05 tooltip = war_support_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_ws = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3526,11 +3436,10 @@ focus_tree = {
 			increase_women_policy = yes
 			increase_minorities_policy = yes
 			custom_effect_tooltip = FRE_CEFEO_HA_Gender_Racial_Equality_ls_tt
-			add_to_variable = { FRE_ls_rec = 0.03 tooltip = recruitable_population_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_rec = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3546,12 +3455,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_HA_Cong_binh_Xa_hoi focus = FRE_CEFEO_HA_Thanh_lao_Cong }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_HA_Dao_duc_Quoc_gia_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_drift = 0.1 tooltip = drift_defence_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
+				add_to_variable = { FRE_ls_drift = 0.1 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3568,11 +3476,10 @@ focus_tree = {
 		completion_reward = {
 			add_offsite_building = { type = industrial_complex level = 2 }
 			custom_effect_tooltip = FRE_CEFEO_HA_Kinh_te_Cong_ich_ls_tt
-			add_to_variable = { FRE_ls_cg = -0.03 tooltip = consumer_goods_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_cg = -0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3592,11 +3499,10 @@ focus_tree = {
 				VIE = { add_opinion_modifier = { target = FRE modifier = FRE_CEFEO_National_Reconciliation } }
 			}
 			custom_effect_tooltip = FRE_CEFEO_HA_Hoa_hop_Dan_Toc_ls_tt
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3614,11 +3520,10 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = { ideology = socialist popularity = 0.05 }
 			custom_effect_tooltip = FRE_CEFEO_HA_Catholic_Progressive_Values_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3636,11 +3541,10 @@ focus_tree = {
 		completion_reward = {
 			increase_union_policy = yes
 			custom_effect_tooltip = FRE_CEFEO_HA_Hiep_tac_Can_lao_ls_tt
-			add_to_variable = { FRE_ls_ind = 0.05 tooltip = industrial_capacity_factory_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_ind = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3658,12 +3562,11 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = { ideology = socialist popularity = 0.15 }
 			custom_effect_tooltip = FRE_CEFEO_HA_Blessed_by_God_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3688,13 +3591,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_HAN_President_Huynh_xuan_Han_ls_tt
 			hidden_effect = {
 				fre_cefeo_ls_start = yes
-			}
-			add_to_variable = { FRE_ls_stab = 0.05 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_res = 0.03 tooltip = research_speed_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.05 }
+				add_to_variable = { FRE_ls_res = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3711,11 +3611,10 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = { name = FRE_CEFEO_HAN_Quoc_gia_Khai_minh bonus = 0.10 uses = 1 category = industry }
 			custom_effect_tooltip = FRE_CEFEO_HAN_Quoc_gia_Khai_minh_ls_tt
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3738,11 +3637,10 @@ focus_tree = {
 				}
 			}
 			custom_effect_tooltip = FRE_CEFEO_HAN_Ky_nghenization_ls_tt
-			add_to_variable = { FRE_ls_civ = 0.1 tooltip = production_speed_industrial_complex_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_civ = 0.1 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3758,12 +3656,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_HAN_Quoc_gia_Khai_minh }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_HAN_Cong_Quyen_ls_tt
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pp = 0.05 }
+				add_to_variable = { FRE_ls_stab = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3796,11 +3693,10 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = { name = FRE_CEFEO_HAN_Khoa_hoc_Books bonus = 0.10 uses = 1 category = electronics }
 			custom_effect_tooltip = FRE_CEFEO_HAN_Khoa_hoc_Books_ls_tt
-			add_to_variable = { FRE_ls_res = 0.03 tooltip = research_speed_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_res = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3816,12 +3712,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_HAN_Ky_nghenization focus = FRE_CEFEO_HAN_Cong_Quyen }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_HAN_Ky_tri_Administration_ls_tt
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
-			add_to_variable = { FRE_ls_stab = 0.02 tooltip = stability_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_pp = 0.05 }
+				add_to_variable = { FRE_ls_stab = 0.02 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3837,11 +3732,10 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_HAN_Cong_Quyen focus = FRE_CEFEO_HAN_Dan_quyen_Tu_do }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_HAN_Ky_tri_Economy_ls_tt
-			add_to_variable = { FRE_ls_ind = 0.05 tooltip = industrial_capacity_factory_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_ind = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3857,12 +3751,11 @@ focus_tree = {
 		prerequisite = { focus = FRE_CEFEO_HAN_Dan_quyen_Tu_do }
 		completion_reward = {
 			custom_effect_tooltip = FRE_CEFEO_HAN_Van_hoa_Quoc_dan_ls_tt
-			add_to_variable = { FRE_ls_stab = 0.03 tooltip = stability_factor_tt }
-			add_to_variable = { FRE_ls_ws = 0.03 tooltip = war_support_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_stab = 0.03 }
+				add_to_variable = { FRE_ls_ws = 0.03 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3901,11 +3794,10 @@ focus_tree = {
 		completion_reward = {
 			add_stability = 0.05
 			custom_effect_tooltip = FRE_CEFEO_HAN_Non_Partisan_Neutrality_ls_tt
-			add_to_variable = { FRE_ls_drift = 0.2 tooltip = drift_defence_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_drift = 0.2 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3923,12 +3815,11 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = { ideology = nationalist popularity = 0.15 }
 			custom_effect_tooltip = FRE_CEFEO_HAN_Technocratic_Patriotic_Modernity_ls_tt
-			add_to_variable = { FRE_ls_res = 0.04 tooltip = research_speed_factor_tt }
-			add_to_variable = { FRE_ls_pp = 0.05 tooltip = political_power_factor_tt }
 			hidden_effect = {
+				add_to_variable = { FRE_ls_res = 0.04 }
+				add_to_variable = { FRE_ls_pp = 0.05 }
 				fre_cefeo_ls_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3951,17 +3842,14 @@ focus_tree = {
 			hidden_effect = {
 				fre_cefeo_init = yes
 				set_variable = { FRE_cefeo_army_stage = 1 }
-			}
-			add_to_variable = { FRE_cefeo_army_rec = 0.2 tooltip = recruitable_population_factor_tt }
-			add_to_variable = { FRE_cefeo_army_org = 0.03 tooltip = army_org_factor_tt }
-			add_to_variable = { FRE_cefeo_army_mor = 0.03 tooltip = army_morale_factor_tt }
-			add_to_variable = { FRE_cefeo_army_xp = 0.05 tooltip = experience_gain_army_factor_tt }
-			add_to_variable = { FRE_cefeo_army_trn = -0.03 tooltip = training_time_army_factor_tt }
-			add_to_variable = { FRE_cefeo_army_plan = 0.03 tooltip = planning_speed_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_rec = 0.2 }
+				add_to_variable = { FRE_cefeo_army_org = 0.03 }
+				add_to_variable = { FRE_cefeo_army_mor = 0.03 }
+				add_to_variable = { FRE_cefeo_army_xp = 0.05 }
+				add_to_variable = { FRE_cefeo_army_trn = -0.03 }
+				add_to_variable = { FRE_cefeo_army_plan = 0.03 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -3984,13 +3872,10 @@ focus_tree = {
 			hidden_effect = {
 				fre_cefeo_init = yes
 				set_variable = { FRE_cefeo_army_stage = 2 }
-			}
-			add_to_variable = { FRE_cefeo_army_rec = 0.3 tooltip = recruitable_population_factor_tt }
-			add_to_variable = { FRE_cefeo_army_plan = 0.02 tooltip = planning_speed_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_rec = 0.3 }
+				add_to_variable = { FRE_cefeo_army_plan = 0.02 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -4012,15 +3897,12 @@ focus_tree = {
 			hidden_effect = {
 				fre_cefeo_init = yes
 				set_variable = { FRE_cefeo_army_stage = 3 }
-			}
-			add_to_variable = { FRE_cefeo_army_trn = -0.1 tooltip = training_time_army_factor_tt }
-			add_to_variable = { FRE_cefeo_army_org = 0.07 tooltip = army_org_factor_tt }
-			add_to_variable = { FRE_cefeo_army_atk = 0.05 tooltip = army_attack_factor_tt }
-			add_to_variable = { FRE_cefeo_army_xp = 0.05 tooltip = experience_gain_army_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_trn = -0.1 }
+				add_to_variable = { FRE_cefeo_army_org = 0.07 }
+				add_to_variable = { FRE_cefeo_army_atk = 0.05 }
+				add_to_variable = { FRE_cefeo_army_xp = 0.05 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4040,13 +3922,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Retain_CEFEO_Officers_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_org = 0.05 tooltip = army_org_factor_tt }
-			add_to_variable = { FRE_cefeo_army_atk = 0.05 tooltip = army_attack_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_org = 0.05 }
+				add_to_variable = { FRE_cefeo_army_atk = 0.05 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4069,12 +3948,9 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Promote_Dai_Viet_Comrades_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_rec = 0.2 tooltip = recruitable_population_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_rec = 0.2 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 25
@@ -4111,14 +3987,11 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Expand_GAMO_Cadres_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_sup = -0.1 tooltip = supply_consumption_factor_tt }
-			add_to_variable = { FRE_cefeo_army_plan = 0.05 tooltip = planning_speed_factor_tt }
-			add_to_variable = { FRE_cefeo_army_org = -0.03 tooltip = army_org_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_sup = -0.1 }
+				add_to_variable = { FRE_cefeo_army_plan = 0.05 }
+				add_to_variable = { FRE_cefeo_army_org = -0.03 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4142,12 +4015,9 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Merge_Paramilitaries_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_org = -0.03 tooltip = army_org_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_org = -0.03 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4172,13 +4042,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Recruit_Nguyen_Loc_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_mor = 0.02 tooltip = army_morale_factor_tt }
-			add_to_variable = { FRE_cefeo_army_org = 0.01 tooltip = army_org_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_mor = 0.02 }
+				add_to_variable = { FRE_cefeo_army_org = 0.01 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4196,13 +4063,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Militarize_Scouts_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_rec = 0.05 tooltip = recruitable_population_factor_tt }
-			add_to_variable = { FRE_cefeo_army_trn = -0.03 tooltip = training_time_army_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_rec = 0.05 }
+				add_to_variable = { FRE_cefeo_army_trn = -0.03 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4222,13 +4086,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Promote_FFL_Officers_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_org = 0.05 tooltip = army_org_factor_tt }
-			add_to_variable = { FRE_cefeo_army_atk = 0.05 tooltip = army_attack_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_org = 0.05 }
+				add_to_variable = { FRE_cefeo_army_atk = 0.05 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4250,12 +4111,9 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Reenlist_Veterans_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_rec = 0.15 tooltip = recruitable_population_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_rec = 0.15 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4279,13 +4137,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Raise_Penal_Units_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_mor = -0.03 tooltip = army_morale_factor_tt }
-			add_to_variable = { FRE_cefeo_army_atk = 0.05 tooltip = army_attack_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_mor = -0.03 }
+				add_to_variable = { FRE_cefeo_army_atk = 0.05 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4304,12 +4159,9 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Expand_Dam_Sat_Commandos_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_sf = 0.1 tooltip = special_forces_attack_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_sf = 0.1 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4328,13 +4180,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Found_Milices_Territoriales_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_cdef = 0.1 tooltip = army_core_defence_factor_tt }
-			add_to_variable = { FRE_cefeo_army_rec = 0.05 tooltip = recruitable_population_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_cdef = 0.1 }
+				add_to_variable = { FRE_cefeo_army_rec = 0.05 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4349,16 +4198,13 @@ focus_tree = {
 		relative_position_id = FRE_CEFEO_Recruit_Nguyen_Loc
 		prerequisite = { focus = FRE_CEFEO_Recruit_Nguyen_Loc focus = FRE_CEFEO_Militarize_Scouts focus = FRE_CEFEO_Expand_GAMO_Cadres focus = FRE_CEFEO_Merge_Paramilitaries focus = FRE_CEFEO_Expand_Dam_Sat_Commandos focus = FRE_CEFEO_Found_Milices_Territoriales }
 		completion_reward = {
-			FRE_CEFEO_personnel_academy = yes
+			add_ideas = FRE_CEFEO_Hanoi_Military_Academy_idea
 			custom_effect_tooltip = FRE_CEFEO_Hanoi_Military_Academy_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_xp = 0.05 tooltip = experience_gain_army_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_xp = 0.05 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4376,13 +4222,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Franco_Viet_Patriotism_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_cdef = 0.05 tooltip = army_core_defence_factor_tt }
-			add_to_variable = { FRE_cefeo_army_sup = -0.05 tooltip = supply_consumption_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_cdef = 0.05 }
+				add_to_variable = { FRE_cefeo_army_sup = -0.05 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -4400,13 +4243,10 @@ focus_tree = {
 			custom_effect_tooltip = FRE_CEFEO_Traditional_Tactics_army_tt
 			hidden_effect = {
 				fre_cefeo_init = yes
-			}
-			add_to_variable = { FRE_cefeo_army_terr = 0.05 tooltip = terrain_penalty_reduction_tt }
-			add_to_variable = { FRE_cefeo_army_mor = 0.05 tooltip = army_morale_factor_tt }
-			hidden_effect = {
+				add_to_variable = { FRE_cefeo_army_terr = 0.05 }
+				add_to_variable = { FRE_cefeo_army_mor = 0.05 }
 				fre_cefeo_army_refresh = yes
 			}
-			force_update_dynamic_modifier = yes
 		}
 		ai_will_do = {
 			factor = 10

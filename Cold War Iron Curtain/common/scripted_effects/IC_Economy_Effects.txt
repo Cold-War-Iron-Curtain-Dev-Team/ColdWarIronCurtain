@@ -16,11 +16,17 @@ Generate_Current_Creditor_List = {
             add_to_array = { currentDebtTotalsArray = debtTotalsArray^i }
             add_to_array = { currentDebtOwnerArray = debtOwnerArray^i }
             add_to_array = { currentDebtInterestArray = debtInterestArray^i }
-            set_temp_variable = { purchase_amount_temp = debtTotalsArray^i }
-            set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^i }
-            set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^i }
-            cwic_next_bilateral_payment = yes
-            add_to_array = { currentDebtPaymentArray = cwic_bilateral_payment_temp }
+            if = {
+                limit = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } }
+                set_temp_variable = { purchase_amount_temp = debtTotalsArray^i }
+                set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^i }
+                set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^i }
+                cwic_next_bilateral_payment = yes
+                add_to_array = { currentDebtPaymentArray = cwic_bilateral_payment_temp }
+            }
+            else = {
+                add_to_array = { currentDebtPaymentArray = debtPaymentArray^i }
+            }
         }
     }
 }
@@ -31,7 +37,6 @@ test_script_for_formatting = {
     clear_array = debtInterestArray
 }
 step_towards_planned = {
-    custom_effect_tooltip = cwic_step_towards_planned_tt
     if = {
     limit = { check_variable = { economic_y_axis > 0 } }
     add_to_variable = {
@@ -80,7 +85,6 @@ step_towards_planned = {
 }
 
 step_towards_market = {
-    custom_effect_tooltip = cwic_step_towards_market_tt
     if = {
     limit = { check_variable = { economic_y_axis < 18 } }
     add_to_variable = {
@@ -129,7 +133,6 @@ step_towards_market = {
 }
 
 step_towards_public = {
-    custom_effect_tooltip = cwic_step_towards_public_tt
     if = {
     limit = {
         check_variable = { economic_x_axis > 0 }
@@ -172,7 +175,6 @@ step_towards_public = {
 }
 
 step_towards_private = {
-    custom_effect_tooltip = cwic_step_towards_private_tt
     if = {
     limit = { check_variable = { economic_x_axis < 18 } }
     add_to_variable = {
@@ -785,7 +787,6 @@ cwic_clear_economic_variant = {
 
 cwic_seed_conventional_economy = {
 	cwic_seed_starting_inflation = yes
-	cwic_inflation_idea_seed = yes
 	CWIC_force_update_econ_drift_vars = yes
 	cwic_set_start_productivity = yes
 	income_effect = yes
