@@ -302,6 +302,35 @@ UN_RESOLVE_CURRENT_VOTE = {
     }
 }
 
+# Country scope: answers a UN coalition call with volunteers instead of
+# joining the UN faction, so it keeps its own alliances (NATO).
+UN_coalition_volunteer_join = {
+	set_country_flag = UN_Coalition_Volunteer
+	if = {
+		limit = { NOT = { has_idea = UN_Coalition_Volunteers } }
+		add_ideas = UN_Coalition_Volunteers
+	}
+	if = {
+		limit = { is_ai = yes has_global_flag = UN_Coalition_War }
+		every_country = {
+			limit = {
+				NOT = { tag = PREV }
+				has_war_with = event_target:UN_Coalition_Target
+			}
+			PREV = { add_ai_strategy = { type = send_volunteers_desire id = PREV value = 200 } }
+		}
+	}
+}
+
+# Any scope: ends the volunteer mandate when the coalition war ends.
+UN_coalition_release_volunteers = {
+	every_country = {
+		limit = { has_country_flag = UN_Coalition_Volunteer }
+		clr_country_flag = UN_Coalition_Volunteer
+		remove_ideas = UN_Coalition_Volunteers
+	}
+}
+
 UN_APPLY_RESOLUTION_EFFECT = {
     if = {
         limit = {
