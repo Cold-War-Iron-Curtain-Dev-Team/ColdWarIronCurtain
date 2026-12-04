@@ -205,6 +205,14 @@ cwic_inflation_monthly_pulse = {
 
    # Tag bias (can be negative for deflation-prone economies)
     add_to_temp_variable = { raw_infl = CWIC_inflation_bias_mom }
+
+	# Structural inflation behind the inflation ideas (CWIC_inflation_idea_ladder.txt), stored x10000
+	if = {
+		limit = { check_variable = { CWIC_inflation_structural_bp > 0 } }
+		set_temp_variable = { tmp = CWIC_inflation_structural_bp }
+		divide_temp_variable = { tmp = 10000 }
+		add_to_temp_variable = { raw_infl = tmp }
+	}
  
 	# clamp monthly inflation (gameplay safety)
 	if = { limit = { check_variable = { raw_infl < -0.02 } } set_temp_variable = { raw_infl = -0.02 } } # -2% / month floor
