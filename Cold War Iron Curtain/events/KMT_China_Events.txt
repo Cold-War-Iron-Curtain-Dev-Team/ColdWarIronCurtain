@@ -304,6 +304,135 @@ news_event = {
 		name = Formosa.100.a2
 	}
 }
+
+# 50s_Formosa diplomacy. Sent by focuses in common/national_focus/50s_Formosa.txt; FROM is the Republic of Formosa (CHI).
+
+# Seek American Aid -> USA
+country_event = {
+	id = Formosa.20
+	title = Formosa.20.t
+	desc = Formosa.20.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = { # recognise Formosa and extend aid
+		name = Formosa.20.a
+		trigger = { country_exists = FROM }
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = CHI_Formosa_USA_aid_accepted
+			set_temp_variable = { New_sphere_leader = USA.id }
+			add_to_sphere = yes
+			add_timed_idea = { idea = american_advisors days = 730 }
+		}
+		ai_chance = {
+			factor = 75
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = { # decline
+		name = Formosa.20.b
+		FROM = {
+			set_country_flag = CHI_Formosa_USA_aid_declined
+			add_opinion_modifier = { target = USA modifier = small_decrease }
+		}
+		ai_chance = { factor = 25 }
+	}
+}
+
+# Restore Japanese Relations -> JAP
+country_event = {
+	id = Formosa.21
+	title = Formosa.21.t
+	desc = Formosa.21.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = { # normalise relations
+		name = Formosa.21.a
+		trigger = { country_exists = FROM }
+		add_opinion_modifier = { target = FROM modifier = medium_increase }
+		FROM = {
+			set_country_flag = CHI_Formosa_JAP_normalized
+			add_opinion_modifier = { target = JAP modifier = medium_increase }
+		}
+		ai_chance = {
+			factor = 70
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = { # keep our distance
+		name = Formosa.21.b
+		FROM = { set_country_flag = CHI_Formosa_JAP_declined }
+		ai_chance = { factor = 30 }
+	}
+}
+
+# Trade Deal with Indonesia -> INO
+country_event = {
+	id = Formosa.22
+	title = Formosa.22.t
+	desc = Formosa.22.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = { # sign the treaty
+		name = Formosa.22.a
+		trigger = { country_exists = FROM }
+		add_ideas = trade_treaty_CHI
+		FROM = {
+			set_country_flag = CHI_Formosa_INO_trade_signed
+			add_ideas = trade_treaty_INO
+		}
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = { # decline
+		name = Formosa.22.b
+		FROM = { set_country_flag = CHI_Formosa_INO_trade_declined }
+		ai_chance = { factor = 40 }
+	}
+}
+
+# Soviet Aid / Join COMECON -> SOV
+country_event = {
+	id = Formosa.23
+	title = Formosa.23.t
+	desc = Formosa.23.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = { # take Formosa into the Soviet sphere
+		name = Formosa.23.a
+		trigger = { country_exists = FROM }
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = CHI_Formosa_SOV_aligned
+			set_temp_variable = { New_sphere_leader = SOV.id }
+			add_to_sphere = yes
+			CHI_Formosa_develop_taipei_10 = yes
+			if = {
+				limit = { has_country_flag = CHI_Formosa_COMECON_requested }
+				COMECON_member_join = yes
+			}
+		}
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0 has_war_with = FROM }
+			modifier = { factor = 0.3 FROM = { NOT = { has_government = communism } } }
+		}
+	}
+	option = { # decline
+		name = Formosa.23.b
+		FROM = {
+			set_country_flag = CHI_Formosa_SOV_declined
+			add_opinion_modifier = { target = SOV modifier = small_decrease }
+		}
+		ai_chance = { factor = 40 }
+	}
+}
 news_event = {
 	id = KMT.110 
  immediate = { }
@@ -453,6 +582,10 @@ country_event = {
 			elections_allowed = no
 		}
 		ai_chance = {
+			modifier = { # incumbent party of 1954
+				factor = 2
+				has_country_flag = CHI_Formosa_DPP_1954
+			}
 			factor = 70
 			modifier = {
 				NOT = { has_game_rule = { rule = CHI_1958_taiwan_elections option = DPP_1958 } }
@@ -482,6 +615,10 @@ country_event = {
 			elections_allowed = no
 		}
 		ai_chance = {
+			modifier = { # incumbent party of 1954
+				factor = 2
+				has_country_flag = CHI_Formosa_TCP_1954
+			}
 			factor = 15
 			modifier = {
 				NOT = { has_game_rule = { rule = CHI_1958_taiwan_elections option = TCP_1958 } }
@@ -512,6 +649,10 @@ country_event = {
 			elections_allowed = no
 		}
 		ai_chance = {
+			modifier = { # incumbent party of 1954
+				factor = 2
+				has_country_flag = CHI_Formosa_CDSP_1954
+			}
 			factor = 15
 			modifier = {
 				NOT = { has_game_rule = { rule = CHI_1958_taiwan_elections option = SOCDEM_1958 } }
@@ -926,7 +1067,7 @@ news_event = {
  immediate = { }
 	title = chi.4.t2
 	desc = chi.4.d2
-	picture = GFX_roc_army
+	picture = GFX_Korea_Soldiers_China
 
 	major = yes
 	show_major = { CWIC_news_world = yes }
