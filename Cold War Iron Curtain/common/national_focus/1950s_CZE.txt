@@ -14,11 +14,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 6 
 		y = 0
 		completion_reward = {
-			add_ideas = total_loyalty
+			add_ideas = CZE_stalinist_order
+			custom_effect_tooltip = CZE_comecon_sat_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -27,11 +32,11 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 21
 		y = 0
 		completion_reward = {
-			add_political_power = 150
+			add_political_power = 50
 		}
 	}
 	focus = {
@@ -40,13 +45,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 21
 		y = 11
 		available = {
-			has_global_flag = Twentieth_Congress_of_the_CPSU
+			custom_trigger_tooltip = {
+				tooltip = CZE_twentieth_congress_tt
+				OR = {
+					has_global_flag = Twentieth_Congress_of_the_CPSU
+					date > 1956.6.1
+					NOT = { country_exists = SOV }
+				}
+			}
 		}
 		completion_reward = {
+			custom_effect_tooltip = CZE_twentieth_congress_choice_tt
 			country_event = Czechoslovakia.2
 		}
 	}
@@ -56,12 +69,12 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 39
 		y = 0
 		completion_reward = {
-			army_experience = 50
-			air_experience = 50
+			army_experience = 25
+			air_experience = 25
 		}
 	}
 	focus = {
@@ -70,14 +83,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_The_Sovietization_of_Czechoslovakia
 		}
 		x = 2
 		y = 1
 		completion_reward = {
-			add_ideas = socialist_realism
+			add_timed_idea = {
+				idea = CZE_socialist_realism
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:CZE_socialist_realism = 730 }
+			set_variable = { THIS.idea_date_@token:CZE_socialist_realism = global.num_days }
 		}
 	}
 	focus = {
@@ -86,15 +104,38 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Embrace_Socialist_Realism
 		}
 		x = 0
 		y = 2
 		completion_reward = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
+			custom_effect_tooltip = CZE_dev_architecture_prague_tt
+			hidden_effect = {
+				if = {
+					limit = { 9 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					9 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+			custom_effect_tooltip = CZE_dev_architecture_ostrava_tt
+			hidden_effect = {
+				if = {
+					limit = { 74 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					74 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
 		}
 	}
@@ -104,18 +145,26 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_The_Twentieth_Congress_of_the_CPSU
 		}
 		x = 3
 		y = 12
 		available = {
-			has_completed_focus = CZE_Purge_Gottwald
+			custom_trigger_tooltip = {
+				tooltip = CZE_gottwald_purged_tt
+				has_completed_focus = CZE_Purge_Gottwald
+			}
 		}
 		completion_reward = {
-			add_stability = 0.05
-			add_political_power = 100
+			decrease_cpi_policy = yes
+			add_stability = 0.03
+			custom_effect_tooltip = CZE_comecon_sat_m5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -124,25 +173,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Rapid_Destalinization
 		}
 		x = 1
 		y = 13
+		bypass = {
+			OR = {
+				NOT = { country_exists = YUG }
+				has_war_with = YUG
+			}
+		}
 		completion_reward = {
-			CZE = {
-				add_opinion_modifier = {
-					target = YUG
-					modifier = large_increase
-				}
-			}
-			YUG = {
-				add_opinion_modifier = {
-					target = CZE
-					modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = CZE_tito_offer_tt
+			hidden_effect = { YUG = { country_event = Czechoslovakia.3 } }
 		}
 	}
 	focus = {
@@ -151,14 +196,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Rappoachment_with_Tito
 		}
 		x = 0
 		y = 14
 		completion_reward = {
-			remove_ideas = total_loyalty
+			CZE_end_personality_cult = yes
 		}
 	}
 	focus = {
@@ -167,14 +212,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Embrace_Socialist_Realism
 		}
 		x = 4
 		y = 2
 		completion_reward = {
-			add_ideas = secular_influence
+			add_timed_idea = {
+				idea = secular_influence
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:secular_influence = 730 }
+			set_variable = { THIS.idea_date_@token:secular_influence = global.num_days }
 		}
 	}
 	focus = {
@@ -183,7 +233,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Secular_Values
 		}
@@ -193,7 +243,12 @@ focus_tree = {
 		x = 2
 		y = 3
 		completion_reward = {
-			add_ideas = Czechoslovak_Pioneers
+			add_timed_idea = {
+				idea = Czechoslovak_Pioneers
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:Czechoslovak_Pioneers = 730 }
+			set_variable = { THIS.idea_date_@token:Czechoslovak_Pioneers = global.num_days }
 		}
 	}
 	focus = {
@@ -202,25 +257,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Rapid_Destalinization
 		}
 		x = 5
 		y = 13
+		bypass = {
+			OR = {
+				NOT = { country_exists = ISR }
+				has_war_with = ISR
+			}
+		}
 		completion_reward = {
-			CZE = {
-				add_opinion_modifier = {
-					target = ISR
-					modifier = large_increase
-				}
-			}
-			ISR = {
-				add_opinion_modifier = {
-					target = CZE
-					modifier = large_increase
-				}
-			}
+			set_country_flag = CZE_ISR_asked
+			custom_effect_tooltip = CZE_israel_offer_tt
+			hidden_effect = { ISR = { country_event = Czechoslovakia.4 } }
 		}
 	}
 	focus = {
@@ -229,7 +281,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Rappoachment_with_Tito
 		}
@@ -239,7 +291,11 @@ focus_tree = {
 		x = 3
 		y = 14
 		completion_reward = {
-			add_ideas = gen_workers_councils
+			if = {
+				limit = { NOT = { check_variable = { current_workers_policy > 4 } } }
+				set_temp_variable = { policy_target_temp = 5 }
+				swap_workers_ideas = yes
+			}
 		}
 	}
 	focus = {
@@ -248,7 +304,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Increase_Worker_Control_of_Industry
 		}
@@ -258,9 +314,25 @@ focus_tree = {
 		x = 2
 		y = 15
 		completion_reward = {
-			remove_ideas = peoples_communes
-			hidden_effect = {
-				remove_ideas = agricultural_mismanagement
+			if = {
+				limit = { has_idea = agricultural_mismanagement }
+				swap_ideas = { remove_idea = agricultural_mismanagement add_idea = CZE_cooperative_reform }
+			}
+			else_if = {
+				limit = { has_idea = peoples_communes }
+				swap_ideas = { remove_idea = peoples_communes add_idea = CZE_cooperative_reform }
+			}
+			else_if = {
+				limit = { has_idea = CZE_jzd_collectives }
+				swap_ideas = { remove_idea = CZE_jzd_collectives add_idea = CZE_cooperative_reform }
+			}
+			else_if = {
+				limit = { has_idea = CZE_jzd_consolidated }
+				swap_ideas = { remove_idea = CZE_jzd_consolidated add_idea = CZE_cooperative_reform }
+			}
+			else_if = {
+				limit = { NOT = { has_idea = CZE_cooperative_reform } }
+				add_ideas = CZE_cooperative_reform
 			}
 		}
 	}
@@ -270,16 +342,18 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Expand_Ties_to_Israel
 		}
 		x = 6
 		y = 14
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 2
+			step_towards_market = yes
+			custom_effect_tooltip = CZE_comecon_dep_m5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_dep_temp = -5 }
+				CZE_comecon_shift = yes
 			}
 		}
 	}
@@ -289,7 +363,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Increase_Worker_Control_of_Industry
 		}
@@ -298,27 +372,44 @@ focus_tree = {
 		}
 		x = 4
 		y = 15
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CZE_israel_ties_tt
+				has_country_flag = CZE_ISR_ties
+			}
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = ISR }
+				has_war_with = ISR
+				has_country_flag = CZE_ISR_refused
+				AND = {
+					has_completed_focus = CZE_Expand_Ties_to_Israel
+					NOT = { has_country_flag = CZE_ISR_asked }
+				}
+			}
+		}
 		completion_reward = {
-			add_offsite_building = {
-				type = arms_factory
-				level = 2
+			send_equipment = {
+				equipment = infantry_equipment
+				amount = 2000
+				target = ISR
 			}
-			CZE = {
-				add_opinion_modifier = {
-					target = ISR
-					modifier = small_increase
-				}
+			add_timed_idea = {
+				idea = CZE_arms_export_contracts
+				days = 730
 			}
-			ISR = {
-				add_opinion_modifier = {
-					target = CZE
-					modifier = small_increase
-				}
-				add_equipment_to_stockpile = {
-					type = fighter_equipment_3
-					amount = 350
-					producer = CZE
-				}
+			set_variable = { THIS.idea_len_@token:CZE_arms_export_contracts = 730 }
+			set_variable = { THIS.idea_date_@token:CZE_arms_export_contracts = global.num_days }
+			custom_effect_tooltip = CZE_comecon_sat_m5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -5 }
+				CZE_comecon_shift = yes
+			}
+			if = {
+				limit = { country_exists = EGY }
+				add_opinion_modifier = { target = EGY modifier = small_decrease }
+				EGY = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 			}
 		}
 	}
@@ -328,7 +419,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_The_Sovietization_of_Czechoslovakia
 		}
@@ -337,9 +428,8 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = {
 				ideology = communism
-				popularity = 0.1
+				popularity = 0.05
 			}
-			add_political_power = 100
 		}
 	}
 	focus = {
@@ -348,21 +438,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Enforce_The_Ninth_of_May_Constitution
 		}
 		x = 6
 		y = 3
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_media_temp_0
-				remove_ideas = policy_media_temp_1
-				remove_ideas = policy_media_temp_2
-				remove_ideas = policy_media_temp_3
-				remove_ideas = policy_media_temp_3a
-			}
-			add_ideas = policy_media_temp_0
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_media_ideas = yes
 		}
 	}
 	focus = {
@@ -371,19 +455,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_The_Sovietization_of_Czechoslovakia
 		}
 		x = 10
 		y = 1
 		completion_reward = {
-			add_popularity = {
-				ideology = communism
-				popularity = 0.05
-			}
-			add_political_power = 50
-			add_stability = -0.01
+			set_temp_variable = { policy_target_temp = 2 }
+			swap_religious_ideas = yes
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -392,7 +473,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Close_Religous_Organizations
 		}
@@ -408,14 +489,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Close_Religous_Organizations
 		}
 		x = 12
 		y = 2
 		completion_reward = {
-			add_ideas = socialist_values
+			add_timed_idea = {
+				idea = socialist_values
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:socialist_values = 730 }
+			set_variable = { THIS.idea_date_@token:socialist_values = global.num_days }
 		}
 	}
 	focus = {
@@ -424,7 +510,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Promote_Socialist_Values
 		}
@@ -434,7 +520,16 @@ focus_tree = {
 		x = 10
 		y = 3
 		completion_reward = {
-			add_ideas = state_atheism
+			add_timed_idea = {
+				idea = political_crackdown
+				days = 365
+			}
+			set_variable = { THIS.idea_len_@token:political_crackdown = 365 }
+			set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
+			add_popularity = {
+				ideology = Christian_Democratic
+				popularity = -0.03
+			}
 		}
 	}
 	focus = {
@@ -443,7 +538,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Increase_Censorship
 		}
@@ -456,12 +551,7 @@ focus_tree = {
 		x = 6
 		y = 4
 		completion_reward = {
-			add_timed_idea = {
-				idea = enforce_collecticization
-				days = 1250
-			}
-			set_variable = { THIS.idea_len_@token:enforce_collecticization = 1250 }
-			set_variable = { THIS.idea_date_@token:enforce_collecticization = global.num_days }
+			step_towards_planned = yes
 		}
 	}
 	focus = {
@@ -478,11 +568,12 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_timed_idea = {
-				idea = DDR_idea_first_five_year_plan
-				days = 1625
+				idea = CZE_first_five_year_plan
+				days = 1460
 			}
-			set_variable = { THIS.idea_len_@token:DDR_idea_first_five_year_plan = 1625 }
-			set_variable = { THIS.idea_date_@token:DDR_idea_first_five_year_plan = global.num_days }
+			set_variable = { THIS.idea_len_@token:CZE_first_five_year_plan = 1460 }
+			set_variable = { THIS.idea_date_@token:CZE_first_five_year_plan = global.num_days }
+			step_towards_planned = yes
 		}
 	}
 	focus = {
@@ -491,7 +582,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Begin_The_First_Five_Year_Plan
 		}
@@ -499,11 +590,11 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			add_timed_idea = {
-				idea = agrarian_reform
-				days = 1625
+				idea = enforce_collecticization
+				days = 730
 			}
-			set_variable = { THIS.idea_len_@token:agrarian_reform = 1625 }
-			set_variable = { THIS.idea_date_@token:agrarian_reform = global.num_days }
+			set_variable = { THIS.idea_len_@token:enforce_collecticization = 730 }
+			set_variable = { THIS.idea_date_@token:enforce_collecticization = global.num_days }
 		}
 	}
 	focus = {
@@ -512,14 +603,33 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Begin_Agricultural_Collectivization
 		}
 		x = 15
 		y = 3
 		completion_reward = {
-			add_ideas = peoples_communes
+			if = {
+				limit = { has_idea = agricultural_mismanagement }
+				swap_ideas = { remove_idea = agricultural_mismanagement add_idea = CZE_jzd_collectives }
+			}
+			else_if = {
+				limit = { has_idea = peoples_communes }
+				swap_ideas = { remove_idea = peoples_communes add_idea = CZE_jzd_collectives }
+			}
+			else_if = {
+				limit = { has_idea = CZE_jzd_consolidated }
+				swap_ideas = { remove_idea = CZE_jzd_consolidated add_idea = CZE_jzd_collectives }
+			}
+			else_if = {
+				limit = { has_idea = CZE_cooperative_reform }
+				swap_ideas = { remove_idea = CZE_cooperative_reform add_idea = CZE_jzd_collectives }
+			}
+			else_if = {
+				limit = { NOT = { has_idea = CZE_jzd_collectives } }
+				add_ideas = CZE_jzd_collectives
+			}
 		}
 	}
 	focus = {
@@ -528,14 +638,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Begin_The_First_Five_Year_Plan
 		}
 		x = 19
 		y = 2
 		completion_reward = {
-			add_ideas = nationalized_resources
+			step_towards_public = yes
 		}
 	}
 	focus = {
@@ -544,14 +654,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Nationalize_Industry
 		}
 		x = 19
 		y = 3
 		completion_reward = {
-			add_ideas = activate_communism
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	focus = {
@@ -560,7 +671,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Nationalize_Banks
 		}
@@ -570,7 +681,12 @@ focus_tree = {
 		x = 17
 		y = 4
 		completion_reward = {
-			add_ideas = land_reform
+			if = {
+				limit = { has_idea = enforce_collecticization }
+				remove_ideas = enforce_collecticization
+			}
+			step_towards_public = yes
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -579,14 +695,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_General_Secretary_Gottwald
 		}
 		x = 25
 		y = 1
 		completion_reward = {
-			add_political_power = 150
+			add_political_power = 50
 		}
 	}
 	focus = {
@@ -595,7 +711,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Organize_the_IX_Rally_of_the_KSC
 		}
@@ -603,6 +719,11 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			country_event = Czechoslovakia_Purge.3
+			add_popularity = {
+				ideology = communism
+				popularity = 0.03
+			}
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -611,7 +732,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Begin_the_Show_Trials
 		}
@@ -619,11 +740,11 @@ focus_tree = {
 		y = 3
 		completion_reward = {
 			army_experience = -10
-			add_popularity = {
-				ideology = communism
-				popularity = 0.02
+			custom_effect_tooltip = CZE_comecon_sat_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 5 }
+				CZE_comecon_shift = yes
 			}
-			add_political_power = 50
 		}
 	}
 	focus = {
@@ -632,14 +753,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Organize_the_IX_Rally_of_the_KSC
 		}
 		x = 27
 		y = 2
 		completion_reward = {
-			add_ideas = one_party_state
+			if = {
+				limit = { has_government = communism }
+				set_politics = {
+					ruling_party = communism
+					elections_allowed = no
+				}
+			}
+			add_popularity = {
+				ideology = communism
+				popularity = 0.05
+			}
 		}
 	}
 	focus = {
@@ -648,14 +779,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Liquidate_the_Opposing_Political_Parties
 		}
 		x = 27
 		y = 3
 		completion_reward = {
-			add_ideas = police_state
+			add_timed_idea = {
+				idea = repression
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:repression = 730 }
+			set_variable = { THIS.idea_date_@token:repression = global.num_days }
 		}
 	}
 	focus = {
@@ -664,7 +800,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Reform_the_Criminal_Code
 		}
@@ -680,9 +816,10 @@ focus_tree = {
 			}
 			set_variable = { THIS.idea_len_@token:political_crackdown = 365 }
 			set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
-			add_popularity = {
-				ideology = communism
-				popularity = 0.03
+			if = {
+				limit = { country_exists = ISR }
+				add_opinion_modifier = { target = ISR modifier = small_decrease }
+				ISR = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 			}
 		}
 	}
@@ -692,7 +829,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Crush_the_Kulaks
 		}
@@ -702,7 +839,7 @@ focus_tree = {
 		x = 21
 		y = 5
 		completion_reward = {
-			add_political_power = 100
+			add_stability = 0.02
 		}
 	}
 	focus = {
@@ -711,19 +848,57 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Establish_the_Presidium
 		}
 		x = 12
 		y = 6
+		mutually_exclusive = {
+			focus = CZE_The_Slansky_Trials
+		}
 		available = {
-			not = {
-				has_completed_focus = CZE_The_Slansky_Trials
-			}
+			date > 1951.9.1
 		}
 		completion_reward = {
 			news_event = Purge_Gottwald.1
+			custom_effect_tooltip = CZE_comecon_sat_m15_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -15 }
+				CZE_comecon_shift = yes
+			}
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = small_decrease }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
+		}
+		ai_will_do = {
+			factor = 3
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				NOT = {
+					has_game_rule = {
+						rule = CZE_establishment_of_presidium
+						option = CZE_GOTTWALD_PURGED
+					}
+				}
+			}
+			modifier = {
+				factor = 0
+				has_game_rule = {
+					rule = CZE_establishment_of_presidium
+					option = CZE_SLANSKY_TRIALS
+				}
+			}
+			modifier = {
+				factor = 100
+				has_game_rule = {
+					rule = CZE_establishment_of_presidium
+					option = CZE_GOTTWALD_PURGED
+				}
+			}
 		}
 	}
 	focus = {
@@ -732,15 +907,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Purge_Gottwald
 		}
 		x = 10
 		y = 7
 		completion_reward = {
-			army_experience = 15
-			add_manpower = 5000
+			army_experience = 25
 		}
 	}
 	focus = {
@@ -749,21 +923,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Rehabilitate_Veterans_of_the_Spanish_Civil_War
 		}
 		x = 9
 		y = 8
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
-			}
+			set_temp_variable = { ci_light = 2 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
@@ -772,7 +940,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Purge_Gottwald
 		}
@@ -781,9 +949,9 @@ focus_tree = {
 		completion_reward = {
 			add_timed_idea = {
 				idea = infrastructure_development
-				days = 1825
+				days = 730
 			}
-			set_variable = { THIS.idea_len_@token:infrastructure_development = 1825 }
+			set_variable = { THIS.idea_len_@token:infrastructure_development = 730 }
 			set_variable = { THIS.idea_date_@token:infrastructure_development = global.num_days }
 		}
 	}
@@ -793,14 +961,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Emphasize_Infrastructure_Construction
 		}
 		x = 15
 		y = 8
 		completion_reward = {
-			add_ideas = welfare_state_plus
+			increase_welfare_rate = yes
 		}
 	}
 	focus = {
@@ -809,19 +977,44 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Establish_the_Presidium
 		}
 		x = 30
 		y = 6
+		mutually_exclusive = {
+			focus = CZE_Purge_Gottwald
+		}
 		available = {
-			not = {
-				has_completed_focus = CZE_Purge_Gottwald
-			}
+			date > 1951.9.1
 		}
 		completion_reward = {
 			news_event = Czechoslovakia_Purge.1
+			custom_effect_tooltip = CZE_comecon_sat_p10_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 10 }
+				CZE_comecon_shift = yes
+			}
+			if = {
+				limit = { country_exists = ISR }
+				add_opinion_modifier = { target = ISR modifier = small_decrease }
+				ISR = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
+		}
+		ai_will_do = {
+			factor = 10
+			modifier = {
+				factor = 10
+				is_historical_focus_on = yes
+			}
+			modifier = {
+				factor = 0
+				has_game_rule = {
+					rule = CZE_establishment_of_presidium
+					option = CZE_GOTTWALD_PURGED
+				}
+			}
 		}
 	}
 	focus = {
@@ -830,20 +1023,41 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_The_Slansky_Trials
 		}
 		x = 28
 		y = 7
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CZE_pilsen_happened_tt
+				has_country_flag = CZE_pilsen_uprising
+			}
+		}
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = CZE_pilsen_never_happened_tt
+				NOT = { has_country_flag = CZE_pilsen_uprising }
+				date > 1954.1.1
+			}
+		}
 		completion_reward = {
-			country_event = Czechoslovakia.1
+			if = {
+				limit = { has_idea = CZE_pilsen_unrest }
+				remove_ideas = CZE_pilsen_unrest
+			}
 			add_timed_idea = {
 				idea = political_crackdown
 				days = 365
 			}
 			set_variable = { THIS.idea_len_@token:political_crackdown = 365 }
 			set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
+			custom_effect_tooltip = CZE_comecon_sat_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -852,32 +1066,40 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Crush_the_Pilsen_Uprising
 		}
 		x = 27
 		y = 8
 		completion_reward = {
-			add_ideas = communism_intensifies
+			step_towards_planned = yes
 		}
 	}
 	focus = {
 		id = CZE_Novotny_Consolidates_Power
-		completion_reward = {
-		}
 		icon = GFX_secretary_novotny
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_The_Twentieth_Congress_of_the_CPSU
 		}
 		x = 30
 		y = 12
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = CZE_chosen_at_congress_tt
+				always = no
+			}
+		}
+		completion_reward = {
+			custom_effect_tooltip = CZE_comecon_sat_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -886,14 +1108,49 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Novotny_Consolidates_Power
 		}
 		x = 28
 		y = 13
 		completion_reward = {
-			add_ideas = urban_planning
+			custom_effect_tooltip = CZE_dev_housing_prague_tt
+			hidden_effect = {
+				if = {
+					limit = { 9 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					9 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+			custom_effect_tooltip = CZE_dev_housing_ostrava_tt
+			hidden_effect = {
+				if = {
+					limit = { 74 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					74 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+			custom_effect_tooltip = CZE_dev_housing_bratislava_tt
+			hidden_effect = {
+				if = {
+					limit = { 1117 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					1117 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 		}
 	}
 	focus = {
@@ -902,30 +1159,43 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_The_Czechoslovak_Peoples_Army
 		}
 		x = 32
 		y = 1
 		completion_reward = {
-			air_experience = 50
+			increase_air_policy = yes
 		}
 	}
 	focus = {
 		id = CZE_Expand_the_Air_Defense_Network
 		icon = GFX_Anti_Aircraft
+		search_filters = {
+			IC_FILTER
+		}
 		prerequisite = {
 			focus = CZE_The_Czechoslovakian_Air_Force
 		}
 		x = 30
 		y = 2
 		completion_reward = {
-			random_owned_controlled_state = {
+			capital_scope = {
 				add_building_construction = {
 					type = anti_air_building
-					level = 2
-					instant_build = yes
+					level = 1
+					instant_build = no
+				}
+			}
+			if = {
+				limit = { 74 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				74 = {
+					add_building_construction = {
+						type = anti_air_building
+						level = 1
+						instant_build = no
+					}
 				}
 			}
 		}
@@ -936,14 +1206,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_The_Slansky_Trials
 		}
 		x = 32
 		y = 7
 		completion_reward = {
-			add_political_power = 75
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -952,7 +1223,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Purge_KSC_Membership
 		}
@@ -969,6 +1240,9 @@ focus_tree = {
 				ideology = stalinism
 			}
 		}
+		available = {
+			date > 1953.3.14
+		}
 	}
 	focus = {
 		id = CZE_Expand_the_Prison_Labor_Camps
@@ -976,7 +1250,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_General_Secretary_Novotny
 		}
@@ -986,7 +1260,12 @@ focus_tree = {
 		x = 29
 		y = 9
 		completion_reward = {
-			add_ideas = gulag_politic
+			add_timed_idea = {
+				idea = gulag_politic
+				days = 1095
+			}
+			set_variable = { THIS.idea_len_@token:gulag_politic = 1095 }
+			set_variable = { THIS.idea_date_@token:gulag_politic = global.num_days }
 		}
 	}
 	focus = {
@@ -995,14 +1274,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Purge_KSC_Membership
 		}
 		x = 33
 		y = 8
 		completion_reward = {
-			add_ideas = high_quotas
+			add_timed_idea = {
+				idea = high_quotas
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:high_quotas = 730 }
+			set_variable = { THIS.idea_date_@token:high_quotas = global.num_days }
 		}
 	}
 	focus = {
@@ -1011,7 +1295,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_General_Secretary_Novotny
 		}
@@ -1021,7 +1305,12 @@ focus_tree = {
 		x = 31
 		y = 9
 		completion_reward = {
-			add_ideas = patriotic_schools
+			add_timed_idea = {
+				idea = CZE_class_origin_admissions
+				days = 1095
+			}
+			set_variable = { THIS.idea_len_@token:CZE_class_origin_admissions = 1095 }
+			set_variable = { THIS.idea_date_@token:CZE_class_origin_admissions = global.num_days }
 		}
 	}
 	focus = {
@@ -1030,7 +1319,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Expand_the_Prison_Labor_Camps
 		}
@@ -1039,47 +1328,30 @@ focus_tree = {
 		}
 		x = 30
 		y = 10
+		available = {
+			date > 1955.1.1
+		}
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = CZE_no_arms_client_tt
+				NOT = {
+					AND = { country_exists = EGY NOT = { has_war_with = EGY } }
+				}
+				NOT = {
+					AND = { country_exists = SYR NOT = { has_war_with = SYR } }
+				}
+			}
+		}
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 1
-					}
+			custom_effect_tooltip = CZE_arms_deal_offer_tt
+			hidden_effect = {
+				if = {
+					limit = { country_exists = EGY NOT = { has_war_with = EGY } }
+					EGY = { country_event = Czechoslovakia.5 }
 				}
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 1
-					}
-				}
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 1
-					}
-				}
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
+				else_if = {
+					limit = { country_exists = SYR NOT = { has_war_with = SYR } }
+					SYR = { country_event = Czechoslovakia.5 }
 				}
 			}
 		}
@@ -1090,30 +1362,30 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_The_Czechoslovakian_Air_Force
 		}
 		x = 34
 		y = 2
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		completion_reward = {
 			add_equipment_to_stockpile = {
 				type = fighter_equipment_3
-				amount = 350
-				producer = POL
+				amount = 75
+				producer = SOV
 			}
 		}
 	}
 	focus = {
 		id = CZE_Purchase_MiG_15s
-		available = {
-			country_exists = SOV
-		}
 		icon = GFX_focus_soviet_mig_15
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Import_Lavochkin_La_9s
 		}
@@ -1122,11 +1394,24 @@ focus_tree = {
 		}
 		x = 32
 		y = 3
+		available = {
+			country_exists = SOV
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		completion_reward = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_2
-				amount = 200
+				amount = 50
 				producer = SOV
+			}
+			SOV = {
+				create_production_license = {
+					target = ROOT
+					equipment = { type = jet_multirole_equipment_2 }
+					cost_factor = 0
+				}
 			}
 		}
 	}
@@ -1136,7 +1421,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Purchase_MiG_15s
 		}
@@ -1145,7 +1430,7 @@ focus_tree = {
 		completion_reward = {
 			add_doctrine_cost_reduction = {
 				name = air_doc_bonus
-				cost_reduction = 0.3
+				cost_reduction = 0.25
 				uses = 1
 				category = air_doctrine
 			}
@@ -1157,14 +1442,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Novotny_Consolidates_Power
 		}
 		x = 32
 		y = 13
 		completion_reward = {
-			add_ideas = repression
+			add_timed_idea = {
+				idea = repression
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:repression = 730 }
+			set_variable = { THIS.idea_date_@token:repression = global.num_days }
+			custom_effect_tooltip = CZE_comecon_sat_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -1173,14 +1468,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Suppress_Liberal_Tendencies
 		}
 		x = 33
 		y = 14
 		completion_reward = {
-			add_ideas = gen_nationalist_1
+			add_timed_idea = {
+				idea = gen_nationalist_1
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:gen_nationalist_1 = 730 }
+			set_variable = { THIS.idea_date_@token:gen_nationalist_1 = global.num_days }
+			custom_effect_tooltip = CZE_comecon_dep_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_dep_temp = 5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -1189,14 +1494,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_The_Czechoslovak_Peoples_Army
 		}
 		x = 39
 		y = 1
 		completion_reward = {
-			army_experience = 50
+			increase_military_policy = yes
 		}
 	}
 	focus = {
@@ -1205,7 +1510,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Czechoslovakian_Ground_Forces
 		}
@@ -1214,38 +1519,40 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = motorized_bonus
-				bonus = 1.15
-				uses = 2
+				bonus = 0.25
+				uses = 1
 				category = motorized_equipment
 			}
 		}
 	}
 	focus = {
 		id = CZE_Soviet_T55_Tanks
-		available = {
-			country_exists = SOV
-		}
 		icon = GFX_T_55
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Czechoslovakian_Ground_Forces
 		}
 		x = 41
 		y = 2
+		available = {
+			country_exists = SOV
+			date > 1957.1.1
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		completion_reward = {
 			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
+				limit = { has_dlc = "No Step Back" }
 				SOV = {
 					cwic_supply_mbt_equipment_3 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_3
-					amount = 300
+					amount = 50
 					producer = SOV
 					variant_name = "T-55"
 				}
@@ -1253,8 +1560,15 @@ focus_tree = {
 			else = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_3
-					amount = 300
+					amount = 50
 					producer = SOV
+				}
+				SOV = {
+					create_production_license = {
+						target = ROOT
+						equipment = { type = mbt_equipment_3 }
+						cost_factor = 0
+					}
 				}
 			}
 		}
@@ -1265,7 +1579,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Soviet_T55_Tanks
 		}
@@ -1277,13 +1591,13 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = armor_bonus
-				bonus = 1.5
-				uses = 2
+				bonus = 0.25
+				uses = 1
 				category = armor
 			}
 			add_tech_bonus = {
 				name = infantry_weapons_bonus
-				bonus = 1.5
+				bonus = 0.25
 				uses = 1
 				category = infantry_weapons
 			}
@@ -1295,19 +1609,20 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Copy_Soviet_Designs
 		}
 		x = 39
 		y = 4
 		completion_reward = {
-			capital_scope = {
-				add_building_construction = {
-					type = arms_factory
-					level = 3
-					instant_build = yes
-				}
+			if = {
+				limit = { 1117 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = arms_factory size > 0 include_locked = no } } }
+				1117 = { add_building_construction = { type = arms_factory level = 1 instant_build = no } }
+			}
+			else_if = {
+				limit = { capital_scope = { free_building_slots = { building = arms_factory size > 0 include_locked = no } } }
+				capital_scope = { add_building_construction = { type = arms_factory level = 1 instant_build = no } }
 			}
 		}
 	}
@@ -1317,14 +1632,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_The_Czechoslovak_Peoples_Army
 		}
 		x = 46
 		y = 1
 		completion_reward = {
-			add_ideas = increased_encryption
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
@@ -1333,14 +1648,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_The_National_Security_Corps
 		}
 		x = 44
 		y = 2
 		completion_reward = {
-			add_ideas = soviet_advisors
+			add_timed_idea = {
+				idea = soviet_advisors
+				days = 1095
+			}
+			set_variable = { THIS.idea_len_@token:soviet_advisors = 1095 }
+			set_variable = { THIS.idea_date_@token:soviet_advisors = global.num_days }
+			custom_effect_tooltip = CZE_comecon_dep_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_dep_temp = 5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -1349,16 +1674,20 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_The_National_Security_Corps
 		}
 		x = 48
 		y = 2
 		completion_reward = {
-			add_ideas = political_commissars_focus
+			add_timed_idea = {
+				idea = political_commissars_focus
+				days = 1095
+			}
+			set_variable = { THIS.idea_len_@token:political_commissars_focus = 1095 }
+			set_variable = { THIS.idea_date_@token:political_commissars_focus = global.num_days }
 			army_experience = -10
-			add_manpower = -5000
 		}
 	}
 	focus = {
@@ -1367,7 +1696,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Finalize_the_Purge_of_Non_Communist_Officers
 		}
@@ -1377,7 +1706,7 @@ focus_tree = {
 		x = 46
 		y = 3
 		completion_reward = {
-			add_ideas = paramilitarism_focus
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
@@ -1386,7 +1715,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Empower_the_StB
 		}
@@ -1394,11 +1723,11 @@ focus_tree = {
 		y = 4
 		completion_reward = {
 			add_timed_idea = {
-				idea = fortification_build_up
+				idea = CZE_iron_curtain_border
 				days = 1825
 			}
-			set_variable = { THIS.idea_len_@token:fortification_build_up = 1825 }
-			set_variable = { THIS.idea_date_@token:fortification_build_up = global.num_days }
+			set_variable = { THIS.idea_len_@token:CZE_iron_curtain_border = 1825 }
+			set_variable = { THIS.idea_date_@token:CZE_iron_curtain_border = global.num_days }
 		}
 	}
 	focus = {
@@ -1407,7 +1736,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Expand_Weapon_Production
 		}
@@ -1417,7 +1746,12 @@ focus_tree = {
 		x = 21
 		y = 8
 		completion_reward = {
-			add_research_slot = 1
+			add_tech_bonus = {
+				name = CZE_pardubice_chemistry
+				bonus = 0.25
+				uses = 1
+				category = chemistry
+			}
 		}
 	}
 	focus = {
@@ -1435,9 +1769,9 @@ focus_tree = {
 		completion_reward = {
 			add_timed_idea = {
 				idea = industrial_development
-				days = 1625
+				days = 1095
 			}
-			set_variable = { THIS.idea_len_@token:industrial_development = 1625 }
+			set_variable = { THIS.idea_len_@token:industrial_development = 1095 }
 			set_variable = { THIS.idea_date_@token:industrial_development = global.num_days }
 		}
 	}
@@ -1454,21 +1788,25 @@ focus_tree = {
 		x = 20
 		y = 7
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = steel_factory
-					level = 2
-					instant_build = yes
+			custom_effect_tooltip = CZE_dev_ostrava_steel_tt
+			hidden_effect = {
+				if = {
+					limit = { 74 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					74 = {
+						set_temp_variable = { development_progress_change = 20 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 20 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = steel_factory
-					level = 2
-					instant_build = yes
-				}
+			if = {
+				limit = { 74 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = steel_factory size > 0 include_locked = no } } }
+				74 = { add_building_construction = { type = steel_factory level = 1 instant_build = no } }
 			}
 		}
 	}
@@ -1478,28 +1816,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Rapid_Industrialization
 		}
 		x = 22
 		y = 7
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
+			increase_military_policy = yes
+			if = {
+				limit = { 75 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = arms_factory size > 0 include_locked = no } } }
+				75 = { add_building_construction = { type = arms_factory level = 1 instant_build = no } }
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
+			else_if = {
+				limit = { capital_scope = { free_building_slots = { building = arms_factory size > 0 include_locked = no } } }
+				capital_scope = { add_building_construction = { type = arms_factory level = 1 instant_build = no } }
 			}
 		}
 	}
@@ -1509,7 +1840,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Agricultural_Mechanization
 		}
@@ -1519,22 +1850,22 @@ focus_tree = {
 		x = 21
 		y = 14
 		completion_reward = {
-			664 = {
-				add_resource = {
-					type = steel
-					amount = 10
+			if = {
+				limit = { 74 = { is_owned_by = ROOT } }
+				74 = {
+					add_resource = {
+						type = coal
+						amount = 4
+					}
 				}
 			}
-			9 = {
-				add_resource = {
-					type = steel
-					amount = 10
-				}
-			}
-			69 = {
-				add_resource = {
-					type = steel
-					amount = 10
+			if = {
+				limit = { 9 = { is_owned_by = ROOT } }
+				9 = {
+					add_resource = {
+						type = coal
+						amount = 2
+					}
 				}
 			}
 		}
@@ -1545,7 +1876,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Establish_The_University_of_Pardubice
 		}
@@ -1555,20 +1886,25 @@ focus_tree = {
 		x = 19
 		y = 9
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
+			custom_effect_tooltip = CZE_comecon_dep_p8_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_dep_temp = 8 }
+				CZE_comecon_shift = yes
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = CZE_dev_kosice_aid_tt
+			hidden_effect = {
+				if = {
+					limit = { 664 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					664 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -1579,30 +1915,27 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Expand_Construction_Metal_Production
 		}
 		x = 24
 		y = 14
 		completion_reward = {
-			664 = {
-				add_resource = {
-					type = chromium
-					amount = 5
+			custom_effect_tooltip = CZE_dev_jachymov_tt
+			hidden_effect = {
+				if = {
+					limit = { 72 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					72 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-			9 = {
-				add_resource = {
-					type = chromium
-					amount = 20
-				}
-			}
-			69 = {
-				add_resource = {
-					type = chromium
-					amount = 5
-				}
+			custom_effect_tooltip = CZE_comecon_sat_p8_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 8 }
+				CZE_comecon_shift = yes
 			}
 		}
 	}
@@ -1612,7 +1945,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Establish_The_University_of_Pardubice
 		}
@@ -1621,8 +1954,18 @@ focus_tree = {
 		}
 		x = 23
 		y = 9
+		available = {
+			date > 1953.5.1
+		}
 		completion_reward = {
-			remove_ideas = fiscal_collapse_1
+			if = {
+				limit = { has_idea = fiscal_collapse_1 }
+				remove_ideas = fiscal_collapse_1
+			}
+			set_temp_variable = { inflation_rate_change_temp = -2 }
+			cwic_modify_inflation_rate_effect = yes
+			custom_effect_tooltip = CZE_monetary_reform_pilsen_tt
+			hidden_effect = { country_event = { id = Czechoslovakia.1 days = 3 } }
 		}
 	}
 	focus = {
@@ -1631,14 +1974,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Metallurgy_Investments
 		}
 		x = 18
 		y = 8
 		completion_reward = {
-			add_ideas = marxist_escuelas
+			increase_education_rate = yes
 		}
 	}
 	focus = {
@@ -1647,7 +1990,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Monetary_Reform
 		}
@@ -1657,18 +2000,14 @@ focus_tree = {
 		x = 21
 		y = 10
 		completion_reward = {
-			hidden_effect = {
-				add_timed_idea = {
-					idea = Inflation_Crisis
-					days = 700
-				}
-				set_variable = { THIS.idea_len_@token:Inflation_Crisis = 700 }
-				set_variable = { THIS.idea_date_@token:Inflation_Crisis = global.num_days }
+			if = {
+				limit = { has_idea = CZE_first_five_year_plan }
+				remove_ideas = CZE_first_five_year_plan
 			}
 			add_tech_bonus = {
-				name = industrial_bonus
-				bonus = 1.5
-				uses = 2
+				name = CZE_first_plan_industry
+				bonus = 0.5
+				uses = 1
 				category = industry
 			}
 		}
@@ -1679,7 +2018,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Rehabilitate_Veterans_of_the_Spanish_Civil_War
 		}
@@ -1689,7 +2028,11 @@ focus_tree = {
 		x = 12
 		y = 8
 		completion_reward = {
-			add_ideas = gen_workers_councils
+			if = {
+				limit = { NOT = { check_variable = { current_workers_policy > 3 } } }
+				set_temp_variable = { policy_target_temp = 4 }
+				swap_workers_ideas = yes
+			}
 		}
 	}
 	focus = {
@@ -1698,7 +2041,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Empower_Workers_Councils
 		}
@@ -1708,7 +2051,20 @@ focus_tree = {
 		x = 11
 		y = 9
 		completion_reward = {
-			remove_ideas = high_quotas
+			if = {
+				limit = { has_idea = high_quotas }
+				remove_ideas = high_quotas
+			}
+			if = {
+				limit = { has_idea = CZE_pilsen_unrest }
+				remove_ideas = CZE_pilsen_unrest
+			}
+			add_timed_idea = {
+				idea = CZE_relaxed_work_norms
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:CZE_relaxed_work_norms = 730 }
+			set_variable = { THIS.idea_date_@token:CZE_relaxed_work_norms = global.num_days }
 		}
 	}
 	focus = {
@@ -1717,7 +2073,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Empower_Workers_Councils
 		}
@@ -1727,18 +2083,17 @@ focus_tree = {
 		x = 13
 		y = 9
 		completion_reward = {
-			add_political_power = 50
-			SOV = {
-				add_opinion_modifier = {
-					target = CZE
-					modifier = small_decrease
-				}
+			custom_effect_tooltip = CZE_comecon_sat_m5_tt
+			custom_effect_tooltip = CZE_comecon_dep_m10_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -5 }
+				set_temp_variable = { CZE_comecon_dep_temp = -10 }
+				CZE_comecon_shift = yes
 			}
-			CZE = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = small_decrease
-				}
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = small_decrease }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 			}
 		}
 	}
@@ -1748,7 +2103,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Reduce_Soviet_Dependence
 		}
@@ -1758,7 +2113,12 @@ focus_tree = {
 		x = 12
 		y = 10
 		completion_reward = {
-			add_ideas = gen_openist_2
+			add_timed_idea = {
+				idea = gen_openist_2
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:gen_openist_2 = 730 }
+			set_variable = { THIS.idea_date_@token:gen_openist_2 = global.num_days }
 		}
 	}
 	focus = {
@@ -1774,36 +2134,34 @@ focus_tree = {
 		x = 24
 		y = 8
 		completion_reward = {
-			70 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = CZE_dev_slovakia_west_tt
+			hidden_effect = {
+				if = {
+					limit = { 1117 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					1117 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-			664 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = CZE_dev_slovakia_central_tt
+			hidden_effect = {
+				if = {
+					limit = { 71 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					71 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-			1117 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
-				}
-			}
-			71 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = CZE_dev_slovakia_east_tt
+			hidden_effect = {
+				if = {
+					limit = { 664 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					664 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -1814,7 +2172,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Stabilize_the_Collectives
 		}
@@ -1823,6 +2181,9 @@ focus_tree = {
 		}
 		x = 29
 		y = 15
+		available = {
+			date > 1956.5.1
+		}
 		completion_reward = {
 			add_timed_idea = {
 				idea = political_crackdown
@@ -1830,17 +2191,10 @@ focus_tree = {
 			}
 			set_variable = { THIS.idea_len_@token:political_crackdown = 365 }
 			set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
-			SOV = {
-				add_opinion_modifier = {
-					target = CZE
-					modifier = small_increase
-				}
-			}
-			CZE = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = small_increase
-				}
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = small_increase }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
 		}
 	}
@@ -1850,7 +2204,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_Neo_Stalinism
 		}
@@ -1859,31 +2213,24 @@ focus_tree = {
 		}
 		x = 31
 		y = 15
+		available = {
+			date > 1956.10.23
+		}
 		completion_reward = {
-			add_political_power = 50
-			CZE = {
-				add_opinion_modifier = {
-					target = HUN
-					modifier = small_decrease
-				}
+			custom_effect_tooltip = CZE_comecon_sat_p10_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 10 }
+				CZE_comecon_shift = yes
 			}
-			HUN = {
-				add_opinion_modifier = {
-					target = CZE
-					modifier = small_decrease
-				}
+			if = {
+				limit = { country_exists = HUN }
+				add_opinion_modifier = { target = HUN modifier = small_decrease }
+				HUN = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 			}
-			CZE = {
-				add_opinion_modifier = {
-					target = YUG
-					modifier = large_decrease
-				}
-			}
-			YUG = {
-				add_opinion_modifier = {
-					target = CZE
-					modifier = large_decrease
-				}
+			if = {
+				limit = { country_exists = YUG }
+				add_opinion_modifier = { target = YUG modifier = small_decrease }
+				YUG = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 			}
 		}
 	}
@@ -1893,14 +2240,33 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Encourage_Urbanization
 		}
 		x = 27
 		y = 14
 		completion_reward = {
-			remove_ideas = agricultural_mismanagement
+			if = {
+				limit = { has_idea = agricultural_mismanagement }
+				swap_ideas = { remove_idea = agricultural_mismanagement add_idea = CZE_jzd_consolidated }
+			}
+			else_if = {
+				limit = { has_idea = peoples_communes }
+				swap_ideas = { remove_idea = peoples_communes add_idea = CZE_jzd_consolidated }
+			}
+			else_if = {
+				limit = { has_idea = CZE_jzd_collectives }
+				swap_ideas = { remove_idea = CZE_jzd_collectives add_idea = CZE_jzd_consolidated }
+			}
+			else_if = {
+				limit = { has_idea = CZE_cooperative_reform }
+				swap_ideas = { remove_idea = CZE_cooperative_reform add_idea = CZE_jzd_consolidated }
+			}
+			else_if = {
+				limit = { NOT = { has_idea = CZE_jzd_consolidated } }
+				add_ideas = CZE_jzd_consolidated
+			}
 		}
 	}
 	focus = {
@@ -1909,7 +2275,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Suppress_Liberal_Tendencies
 		}
@@ -1919,8 +2285,18 @@ focus_tree = {
 		x = 30
 		y = 14
 		completion_reward = {
-			remove_ideas = gulag_politic
-			add_ideas = gulag_politic_expanded
+			if = {
+				limit = { has_idea = CZE_stalinist_order }
+				swap_ideas = { remove_idea = CZE_stalinist_order add_idea = CZE_neo_stalinist_order }
+			}
+			else_if = {
+				limit = { NOT = { has_idea = CZE_neo_stalinist_order } }
+				add_ideas = CZE_neo_stalinist_order
+			}
+			if = {
+				limit = { has_idea = CZE_reform_socialism }
+				remove_ideas = CZE_reform_socialism
+			}
 		}
 	}
 	focus = {
@@ -1929,7 +2305,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Denounce_the_Hungarian_Revolution
 		}
@@ -1938,8 +2314,18 @@ focus_tree = {
 		}
 		x = 30
 		y = 16
+		available = {
+			date > 1959.6.1
+		}
 		completion_reward = {
-			add_political_power = 100
+			if = {
+				limit = { has_idea = slovak_autonomy }
+				swap_ideas = { remove_idea = slovak_autonomy add_idea = CZE_slovak_organs_curtailed }
+			}
+			add_popularity = {
+				ideology = communism
+				popularity = 0.03
+			}
 		}
 	}
 	focus = {
@@ -1948,7 +2334,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Expand_Israeli_Arms_Sales
 		}
@@ -1958,7 +2344,12 @@ focus_tree = {
 		x = 3
 		y = 16
 		completion_reward = {
-			add_political_power = 50
+			CZE_add_reform_socialism = yes
+			custom_effect_tooltip = CZE_comecon_sat_m10_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -10 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -1975,11 +2366,11 @@ focus_tree = {
 		y = 12
 		completion_reward = {
 			add_timed_idea = {
-				idea = DDR_idea_second_five_year_plan
-				days = 1625
+				idea = CZE_second_five_year_plan
+				days = 1460
 			}
-			set_variable = { THIS.idea_len_@token:DDR_idea_second_five_year_plan = 1625 }
-			set_variable = { THIS.idea_date_@token:DDR_idea_second_five_year_plan = global.num_days }
+			set_variable = { THIS.idea_len_@token:CZE_second_five_year_plan = 1460 }
+			set_variable = { THIS.idea_date_@token:CZE_second_five_year_plan = global.num_days }
 		}
 	}
 	focus = {
@@ -1988,7 +2379,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_The_Second_Five_Year_Plan
 		}
@@ -1996,8 +2387,8 @@ focus_tree = {
 		y = 13
 		completion_reward = {
 			add_tech_bonus = {
-				name = agri_tech_bonus
-				bonus = 1.25
+				name = CZE_agri_mechanisation
+				bonus = 0.25
 				uses = 1
 				category = agriculture
 			}
@@ -2009,28 +2400,20 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_The_Second_Five_Year_Plan
 		}
 		x = 22
 		y = 13
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = steel_factory
-					level = 2
-					instant_build = yes
-				}
+			if = {
+				limit = { 74 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = steel_factory size > 0 include_locked = no } } }
+				74 = { add_building_construction = { type = steel_factory level = 1 instant_build = no } }
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = steel_factory
-					level = 2
-					instant_build = yes
-				}
+			if = {
+				limit = { 664 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = steel_factory size > 0 include_locked = no } } }
+				664 = { add_building_construction = { type = steel_factory level = 1 instant_build = no } }
 			}
 		}
 	}
@@ -2040,28 +2423,26 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Agricultural_Mechanization
 		}
 		x = 18
 		y = 14
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = synthetic_refinery
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = CZE_dev_zaluzi_tt
+			hidden_effect = {
+				if = {
+					limit = { 70 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					70 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-			70 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = synthetic_refinery
-					level = 1
-					instant_build = yes
-				}
+			if = {
+				limit = { 70 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = synthetic_refinery size > 0 include_locked = no } } }
+				70 = { add_building_construction = { type = synthetic_refinery level = 1 instant_build = no } }
 			}
 		}
 	}
@@ -2071,7 +2452,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Uranium_Mining
 		}
@@ -2082,8 +2463,8 @@ focus_tree = {
 		y = 15
 		completion_reward = {
 			add_tech_bonus = {
-				name = construction_tech_bonus
-				bonus = 1.25
+				name = CZE_civil_engineering
+				bonus = 0.25
 				uses = 1
 				category = construction_tech
 			}
@@ -2105,21 +2486,25 @@ focus_tree = {
 		x = 19
 		y = 15
 		completion_reward = {
-			664 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = steel_factory
-					level = 2
-					instant_build = yes
+			custom_effect_tooltip = CZE_dev_vsz_kosice_tt
+			hidden_effect = {
+				if = {
+					limit = { 664 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					664 = {
+						set_temp_variable = { development_progress_change = 25 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 25 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-			70 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = steel_factory
-					level = 2
-					instant_build = yes
-				}
+			if = {
+				limit = { 664 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = steel_factory size > 0 include_locked = no } } }
+				664 = { add_building_construction = { type = steel_factory level = 1 instant_build = no } }
 			}
 		}
 	}
@@ -2129,7 +2514,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Expand_Slovakian_Steel_Production
 		}
@@ -2139,30 +2524,45 @@ focus_tree = {
 		x = 21
 		y = 16
 		completion_reward = {
-			add_timed_idea = {
-				idea = economic_growth
-				days = 1200
+			if = {
+				limit = { has_idea = CZE_second_five_year_plan }
+				remove_ideas = CZE_second_five_year_plan
 			}
-			set_variable = { THIS.idea_len_@token:economic_growth = 1200 }
-			set_variable = { THIS.idea_date_@token:economic_growth = global.num_days }
+			custom_effect_tooltip = CZE_dev_all_cores_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = { is_core_of = ROOT is_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 	}
 	focus = {
 		id = CZE_General_Secretary_Gustav_Husak
-		completion_reward = {
-		}
 		icon = GFX_generic_focus_politics_cabinet_meeting
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_The_Twentieth_Congress_of_the_CPSU
 		}
 		x = 12
 		y = 12
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = CZE_chosen_at_congress_tt
+				always = no
+			}
+		}
+		completion_reward = {
+			add_stability = 0.02
+			custom_effect_tooltip = CZE_comecon_sat_m5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -2171,14 +2571,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_General_Secretary_Gustav_Husak
 		}
 		x = 14
 		y = 13
 		completion_reward = {
-			remove_ideas = gulag_politic
+			if = {
+				limit = { has_idea = gulag_politic }
+				remove_ideas = gulag_politic
+			}
+			if = {
+				limit = { has_idea = gulag_politic_expanded }
+				remove_ideas = gulag_politic_expanded
+			}
+			decrease_cpi_policy = yes
 		}
 	}
 	focus = {
@@ -2187,14 +2595,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_General_Secretary_Gustav_Husak
 		}
 		x = 10
 		y = 13
 		completion_reward = {
-			remove_ideas = total_loyalty
+			CZE_end_personality_cult = yes
 		}
 	}
 	focus = {
@@ -2210,7 +2618,13 @@ focus_tree = {
 		x = 15
 		y = 14
 		completion_reward = {
-			add_ideas = liberalized_communism
+			CZE_add_reform_socialism = yes
+			step_towards_market = yes
+			custom_effect_tooltip = CZE_comecon_sat_m5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -5 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -2219,19 +2633,34 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_End_the_Personality_Cult2
 		}
 		x = 9
 		y = 14
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
+			custom_effect_tooltip = CZE_comecon_sat_p5_tt
+			custom_effect_tooltip = CZE_comecon_dep_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 5 }
+				set_temp_variable = { CZE_comecon_dep_temp = 5 }
+				CZE_comecon_shift = yes
+			}
+			custom_effect_tooltip = CZE_dev_brno_machinery_tt
+			hidden_effect = {
+				if = {
+					limit = { 75 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					75 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -2242,7 +2671,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = CZE_End_the_Personality_Cult2
 		}
@@ -2252,14 +2681,16 @@ focus_tree = {
 		x = 12
 		y = 14
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_media_temp_0
-				remove_ideas = policy_media_temp_1
-				remove_ideas = policy_media_temp_2
-				remove_ideas = policy_media_temp_3
-				remove_ideas = policy_media_temp_3a
+			if = {
+				limit = { NOT = { check_variable = { current_media_policy > 1 } } }
+				set_temp_variable = { policy_target_temp = 2 }
+				swap_media_ideas = yes
 			}
-			add_ideas = policy_media_temp_1
+			custom_effect_tooltip = CZE_comecon_sat_m3_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -3 }
+				CZE_comecon_shift = yes
+			}
 		}
 	}
 	focus = {
@@ -2268,7 +2699,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Moderate_Censorship
 		}
@@ -2278,12 +2709,9 @@ focus_tree = {
 		x = 11
 		y = 15
 		completion_reward = {
-			add_timed_idea = {
-				idea = Increased_Consumer_Consumption
-				days = 1625
-			}
-			set_variable = { THIS.idea_len_@token:Increased_Consumer_Consumption = 1625 }
-			set_variable = { THIS.idea_date_@token:Increased_Consumer_Consumption = global.num_days }
+			set_temp_variable = { ci_light = 1 }
+			set_temp_variable = { ci_auto = 1 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
@@ -2292,7 +2720,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Moderate_Censorship
 		}
@@ -2302,7 +2730,26 @@ focus_tree = {
 		x = 13
 		y = 15
 		completion_reward = {
-			add_ideas = agriculture
+			if = {
+				limit = { has_idea = agricultural_mismanagement }
+				swap_ideas = { remove_idea = agricultural_mismanagement add_idea = CZE_cooperative_reform }
+			}
+			else_if = {
+				limit = { has_idea = peoples_communes }
+				swap_ideas = { remove_idea = peoples_communes add_idea = CZE_cooperative_reform }
+			}
+			else_if = {
+				limit = { has_idea = CZE_jzd_collectives }
+				swap_ideas = { remove_idea = CZE_jzd_collectives add_idea = CZE_cooperative_reform }
+			}
+			else_if = {
+				limit = { has_idea = CZE_jzd_consolidated }
+				swap_ideas = { remove_idea = CZE_jzd_consolidated add_idea = CZE_cooperative_reform }
+			}
+			else_if = {
+				limit = { NOT = { has_idea = CZE_cooperative_reform } }
+				add_ideas = CZE_cooperative_reform
+			}
 		}
 	}
 	focus = {
@@ -2311,7 +2758,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = CZE_Reform_the_Communes
 		}
@@ -2321,8 +2768,41 @@ focus_tree = {
 		x = 12
 		y = 16
 		completion_reward = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
+			custom_effect_tooltip = CZE_dev_housing_prague_tt
+			hidden_effect = {
+				if = {
+					limit = { 9 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					9 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+			custom_effect_tooltip = CZE_dev_housing_brno_tt
+			hidden_effect = {
+				if = {
+					limit = { 75 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					75 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+			custom_effect_tooltip = CZE_dev_housing_bratislava_tt
+			hidden_effect = {
+				if = {
+					limit = { 1117 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					1117 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
 		}
 	}

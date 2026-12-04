@@ -63,6 +63,13 @@ country_event = {
 
 	option = {
 		name = Czechoslovakia.1.a2
+		set_country_flag = CZE_pilsen_uprising
+		add_timed_idea = {
+			idea = CZE_pilsen_unrest
+			days = 365
+		}
+		set_variable = { THIS.idea_len_@token:CZE_pilsen_unrest = 365 }
+		set_variable = { THIS.idea_date_@token:CZE_pilsen_unrest = global.num_days }
 	}
 }
 
@@ -70,7 +77,7 @@ country_event = {
 	id = Czechoslovakia.2 
  immediate = { }
 	title = Czechoslovakia.2.t2
-	desc = Czechoslovakia.2.d2
+	desc = Czechoslovakia.2.d3
 	picture = GFX_event_Czechoslovakia_1
 
 	is_triggered_only = yes
@@ -190,6 +197,8 @@ country_event = {
 	}
 	option = {
 		name = toufar.2.b2
+		add_stability = 0.01
+		add_political_power = -25
 	}
 }
 country_event = {
@@ -203,6 +212,7 @@ country_event = {
 
 	option = {
 		name = toufar.3.a2
+		add_stability = -0.01
 	}
 }
 country_event = {
@@ -216,6 +226,10 @@ country_event = {
 
 	option = {
 		name = toufar.4.a2
+		add_popularity = {
+			ideology = communism
+			popularity = 0.02
+		}
 		country_event = toufar.5
 	}
 }
@@ -230,6 +244,153 @@ country_event = {
 
 	option = {
 		name = toufar.5.a2
+	}
+}
+
+# Rapprochement with Tito: sent to YUG by CZE_Rappoachment_with_Tito
+country_event = {
+	id = Czechoslovakia.3
+	title = Czechoslovakia.3.t
+	desc = Czechoslovakia.3.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = Czechoslovakia.3.a
+		ai_chance = { base = 75 }
+		set_country_flag = CZE_YUG_rapprochement
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = CZE_YUG_rapprochement
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			custom_effect_tooltip = CZE_comecon_sat_m5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -5 }
+				CZE_comecon_shift = yes
+				country_event = { id = Czechoslovakia.6 days = 1 }
+			}
+		}
+	}
+	option = {
+		name = Czechoslovakia.3.b
+		ai_chance = { base = 25 }
+		FROM = {
+			set_country_flag = CZE_YUG_refused
+			hidden_effect = { country_event = { id = Czechoslovakia.7 days = 1 } }
+		}
+	}
+}
+
+# Expand Ties to Israel: sent to ISR by CZE_Expand_Ties_to_Israel
+country_event = {
+	id = Czechoslovakia.4
+	title = Czechoslovakia.4.t
+	desc = Czechoslovakia.4.d
+	picture = GFX_report_event_generic_sign_treaty2
+
+	is_triggered_only = yes
+
+	option = {
+		name = Czechoslovakia.4.a
+		ai_chance = { base = 60 }
+		set_country_flag = CZE_ISR_ties
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = CZE_ISR_ties
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			custom_effect_tooltip = CZE_comecon_sat_m5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = -5 }
+				CZE_comecon_shift = yes
+				country_event = { id = Czechoslovakia.6 days = 1 }
+			}
+		}
+	}
+	option = {
+		name = Czechoslovakia.4.b
+		ai_chance = { base = 40 }
+		FROM = {
+			set_country_flag = CZE_ISR_refused
+			hidden_effect = { country_event = { id = Czechoslovakia.7 days = 1 } }
+		}
+	}
+}
+
+# The Armory of the Communist World: arms deal offered to EGY (or SYR) by CZE_The_Armory_of_the_Communist_World
+country_event = {
+	id = Czechoslovakia.5
+	title = Czechoslovakia.5.t
+	desc = Czechoslovakia.5.d
+	picture = GFX_report_event_generic_sign_treaty3
+
+	is_triggered_only = yes
+
+	option = {
+		name = Czechoslovakia.5.a
+		ai_chance = { base = 80 }
+		set_country_flag = CZE_arms_deal_received
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = CZE_arms_deal_concluded
+			send_equipment = {
+				equipment = infantry_equipment
+				amount = 3000
+				target = ROOT
+			}
+			send_equipment = {
+				equipment = artillery_equipment
+				amount = 100
+				target = ROOT
+			}
+			add_timed_idea = {
+				idea = CZE_arms_export_contracts
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:CZE_arms_export_contracts = 730 }
+			set_variable = { THIS.idea_date_@token:CZE_arms_export_contracts = global.num_days }
+			custom_effect_tooltip = CZE_comecon_sat_p5_tt
+			hidden_effect = {
+				set_temp_variable = { CZE_comecon_sat_temp = 5 }
+				CZE_comecon_shift = yes
+				country_event = { id = Czechoslovakia.6 days = 1 }
+			}
+		}
+	}
+	option = {
+		name = Czechoslovakia.5.b
+		ai_chance = { base = 20 }
+		FROM = {
+			set_country_flag = CZE_arms_deal_refused
+			hidden_effect = { country_event = { id = Czechoslovakia.7 days = 1 } }
+		}
+	}
+}
+
+# Reply notices for Czechoslovakia.3-5 (FROM = the answering country)
+country_event = {
+	id = Czechoslovakia.6
+	title = Czechoslovakia.6.t
+	desc = Czechoslovakia.6.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = Czechoslovakia.6.a
+	}
+}
+
+country_event = {
+	id = Czechoslovakia.7
+	title = Czechoslovakia.7.t
+	desc = Czechoslovakia.7.d
+	picture = GFX_report_event_generic_sign_treaty2
+
+	is_triggered_only = yes
+
+	option = {
+		name = Czechoslovakia.7.a
 	}
 }
 
