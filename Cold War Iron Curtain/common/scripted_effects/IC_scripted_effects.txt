@@ -19,8 +19,141 @@ ic_financial_monthly_pulse = {
 
 ic_pulse_monthly = {
 	federation_calculator = yes
+	if = {
+		limit = { is_historical_focus_on = yes }
+		ic_historical_fallbacks_monthly = yes
+	}
 	monthly_infamy_calc = yes
 	add_nhan_van_minigame_to_ui = yes
+}
+
+ic_historical_fallbacks_monthly = {
+	if = {
+		limit = {
+			tag = DOC
+			has_global_flag = katanga_seceded
+			NOT = { has_global_flag = katanga_reintegrated }
+			date > 1962.12.01
+			date < 1963.02.01
+			country_exists = KAG
+		}
+		country_event = congo.19
+	}
+	else_if = {
+		limit = {
+			tag = YEM
+			has_global_flag = North_Yemen_Civil_War
+			NOT = { has_global_flag = north_yemen_reconciled }
+			date > 1969.12.01
+			date < 1970.02.01
+			country_exists = CSA
+		}
+		country_event = NYCW.12
+	}
+	else_if = {
+		limit = {
+			tag = OMA
+			NOT = { has_global_flag = jebel_akhdar_historical_end }
+			date > 1958.12.01
+			date < 1959.02.01
+			country_exists = SMI
+		}
+		country_event = OMA_Jebel_Adkhar.13
+		set_global_flag = jebel_akhdar_historical_end
+	}
+	else_if = {
+		limit = {
+			tag = CHA
+			has_global_flag = chadian_civil_war
+			NOT = { has_global_flag = chad_reconciliation_1988 }
+			date > 1988.01.01
+			date < 1989.02.01
+			country_exists = FRO
+		}
+		if = {
+			limit = { has_war_with = FRO }
+			white_peace = FRO
+		}
+		annex_country = { target = FRO transfer_troops = yes }
+		set_global_flag = chad_reconciliation_1988
+	}
+	else_if = {
+		limit = {
+			tag = PAK
+			has_global_flag = Balochi_Uprising
+			NOT = { has_global_flag = Baluchistan_Conflict_End }
+			date > 1977.06.01
+			date < 1978.01.01
+			country_exists = BAL
+		}
+		if = {
+			limit = { has_war_with = BAL }
+			white_peace = BAL
+		}
+		annex_country = { target = BAL transfer_troops = yes }
+		set_global_flag = Baluchistan_Conflict_End
+	}
+	else_if = {
+		limit = {
+			tag = ETH
+			NOT = { has_global_flag = afar_sultanate_abolished }
+			date > 1975.01.01
+			date < 1975.12.31
+			country_exists = AFR
+		}
+		annex_country = { target = AFR transfer_troops = yes }
+		set_global_flag = afar_sultanate_abolished
+	}
+	else_if = {
+		limit = {
+			tag = ALB
+			date > 1985.4.11
+			has_character = ALB_Enver_Hoxha
+			has_character = ALB_Ramiz_Alia
+			NOT = { has_country_flag = ALB_Hoxha_Succession }
+		}
+		set_country_flag = ALB_Hoxha_Succession
+		retire_character = ALB_Enver_Hoxha
+		promote_character = ALB_Ramiz_Alia
+	}
+	else_if = {
+		limit = {
+			tag = EGY
+			has_war_with = ISR
+		}
+		if = {
+			limit = {
+				date > 1956.12.01
+				date < 1958.01.01
+				NOT = { has_global_flag = Suez_Crisis_Over }
+			}
+			white_peace = ISR
+			every_country = {
+				limit = {
+					OR = { tag = ENG tag = FRA }
+					has_war_with = PREV
+				}
+				white_peace = PREV
+			}
+			clr_global_flag = Suez_Crisis
+			set_global_flag = Suez_Crisis_Over
+		}
+		else_if = {
+			limit = {
+				date > 1967.06.01
+				date < 1969.01.01
+			}
+			white_peace = ISR
+		}
+		else_if = {
+			limit = {
+				date > 1973.10.01
+				NOT = { has_global_flag = egypt_israel_1973_peace }
+			}
+			white_peace = ISR
+			set_global_flag = egypt_israel_1973_peace
+		}
+	}
 }
 
 ic_pulse = {
@@ -5598,7 +5731,7 @@ ic_pulse = {
 				tag = FRA
 				has_focus_tree = FRA_1960s
 				date > 1961.4.20
-				NOR = { has_country_flag = coup_fail has_country_flag = coup_success }
+				NOT = { has_country_flag = coup_fail has_country_flag = coup_success }
 				FRA_1960s_algerian_authority = yes
 			}
 			country_event = algeirs.2
@@ -5629,7 +5762,7 @@ ic_pulse = {
 				tag = FRA
 				has_focus_tree = FRA_1960s
 				date > 1965.12.4
-				NOR = { has_government = communism has_country_flag = french_elections_1965 }
+				NOT = { has_government = communism has_country_flag = french_elections_1965 }
 			}
 			country_event = french_elections.2
 		}
@@ -5638,7 +5771,7 @@ ic_pulse = {
 				tag = FRA
 				has_focus_tree = FRA_1960s
 				date > 1969.6.14
-				NOR = { has_government = communism has_country_flag = french_elections_1969 }
+				NOT = { has_government = communism has_country_flag = french_elections_1969 }
 			}
 			country_event = french_elections.3
 		}
