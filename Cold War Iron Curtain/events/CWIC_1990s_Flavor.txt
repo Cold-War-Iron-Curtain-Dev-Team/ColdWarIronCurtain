@@ -7,7 +7,6 @@ news_event = {
 	picture = GFX_WGR_Reunification_of_Germany
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = WGR } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -35,7 +34,6 @@ news_event = {
 	picture = GFX_news_event_generic_sign_treaty1
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = HOL } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -56,7 +54,6 @@ news_event = {
 	picture = GFX_news_event_generic_riot
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = USA } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -77,7 +74,6 @@ news_event = {
 	picture = GFX_news_event_generic_sign_treaty2
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = ENG original_tag = FRA } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -106,7 +102,6 @@ news_event = {
 	picture = GFX_news_event_generic_ruins
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = USA } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -127,7 +122,6 @@ news_event = {
 	picture = GFX_Hong_Kong
 	major = yes
 	show_major = { CWIC_news_local = yes }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -154,7 +148,6 @@ news_event = {
 	picture = GFX_report_event_europe_funeral
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = ENG } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -175,7 +168,6 @@ news_event = {
 	picture = GFX_news_event_cwic_o_millennium
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = USA } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -417,18 +409,28 @@ news_event = {
 	}
 }
 
-# Hidden: holds flavor90.10 for 19 April 1993 (the pulse runs about every 31 days), and plays
-# David Koresh's voice (sound/cwic_flavor_sounds.asset) once to the players the page is shown to.
-# The cue is here, not in the page, because a broadcast page's own effects run again for every
-# country that receives it; CWIC_news_relevant_to_ROOT is the page's show_major rule, with ROOT
-# the United States.
+# Hidden: on 19 April 1993 shows the Waco super event (no. 20, with its own song) to every player,
+# then a day later fires flavor90.10 and plays David Koresh's voice (sound/cwic_flavor_sounds.asset)
+# once to the players the page is shown to; the day between keeps the song and the voice apart.
+# The pulse runs about every 31 days, so this waiter holds the day. The cue is here, not in the
+# page, because a broadcast page's own effects run again for every country that receives it;
+# CWIC_news_relevant_to_ROOT is the page's show_major rule, with ROOT the United States.
 country_event = {
 	id = flavor90.110
 	hidden = yes
 	is_triggered_only = yes
 	immediate = {
 		if = {
-			limit = { date > 1993.04.19 }
+			limit = {
+				date > 1993.04.19
+				NOT = { has_country_flag = flavor90_waco_super_event }
+			}
+			set_country_flag = flavor90_waco_super_event
+			Super_Event_Waco_Play = yes
+			country_event = { id = flavor90.110 days = 1 }
+		}
+		else_if = {
+			limit = { has_country_flag = flavor90_waco_super_event }
 			news_event = { id = flavor90.10 }
 			every_country = {
 				limit = {

@@ -1,0 +1,384 @@
+# Selected explicitly by the 1980 history and the bookmark repair effect.
+focus_tree = {
+	id = JAP_1980
+	country = { factor = 0 }
+	default = no
+	continuous_focus_position = { x = 0 y = 700 }
+
+	# The Diet and administrative reform
+	focus = {
+		id = JAP_1980_the_late_showa_diet
+		icon = GFX_FocusJapaneseLibDem
+		x = 8
+		y = 0
+		cost = 5
+		ai_will_do = { factor = 3 }
+		completion_reward = {
+			add_political_power = 35
+			add_stability = 0.02
+		}
+	}
+
+	focus = {
+		id = JAP_1980_review_agency_budgets
+		icon = GFX_generic_focus_economics_yen_symbol
+		prerequisite = { focus = JAP_1980_the_late_showa_diet }
+		x = 8
+		y = 1
+		cost = 7
+		completion_reward = { add_political_power = 50 }
+	}
+
+	focus = {
+		id = JAP_1980_administrative_reform_commission
+		icon = GFX_generic_focus_politics_ministers_briefcase
+		prerequisite = { focus = JAP_1980_review_agency_budgets }
+		x = 8
+		y = 2
+		cost = 7
+		available = { date > 1981.1.1 }
+		completion_reward = {
+			add_stability = 0.02
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = JAP_1980_market_reform
+		icon = GFX_generic_focus_economics_rising_revenue
+		prerequisite = { focus = JAP_1980_administrative_reform_commission }
+		mutually_exclusive = { focus = JAP_1980_regional_compact }
+		x = 6
+		y = 3
+		cost = 8
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 3 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_timed_idea = { idea = JAP_1980_market_transition days = 720 }
+			add_stability = -0.03
+		}
+	}
+
+	focus = {
+		id = JAP_1980_regional_compact
+		icon = GFX_generic_focus_politics_parliament_handshake
+		prerequisite = { focus = JAP_1980_administrative_reform_commission }
+		mutually_exclusive = { focus = JAP_1980_market_reform }
+		x = 10
+		y = 3
+		cost = 8
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			add_timed_idea = { idea = JAP_1980_regional_investment days = 720 }
+			add_political_power = -35
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = JAP_1980_telecom_reorganization
+		icon = GFX_generic_focus_politics_paperwork_and_telephone
+		prerequisite = { focus = JAP_1980_market_reform focus = JAP_1980_regional_compact }
+		x = 8
+		y = 4
+		cost = 8
+		available = { date > 1983.1.1 }
+		completion_reward = {
+			add_tech_bonus = { name = JAP_1980_telecom_reorganization bonus = 0.35 uses = 1 category = electronics }
+		}
+	}
+
+	focus = {
+		id = JAP_1980_railway_reorganization
+		icon = GFX_Build_New_Railways
+		prerequisite = { focus = JAP_1980_telecom_reorganization }
+		x = 8
+		y = 5
+		cost = 8
+		available = { date > 1985.1.1 }
+		completion_reward = {
+			set_temp_variable = { development_progress_change = 12 }
+			every_owned_state = {
+				limit = { OR = { state = 282 state = 531 } is_controlled_by = ROOT }
+				cwic_add_development_progress = yes
+			}
+			add_political_power = 25
+		}
+	}
+
+	# Energy and industrial research
+	focus = {
+		id = JAP_1980_after_the_second_oil_shock
+		icon = GFX_Basic_Oil
+		x = 0
+		y = 0
+		cost = 5
+		ai_will_do = { factor = 3 }
+		completion_reward = { add_stability = 0.02 }
+	}
+
+	focus = {
+		id = JAP_1980_new_energy_development_organization
+		icon = GFX_generic_focus_research_nuclear_reactor
+		prerequisite = { focus = JAP_1980_after_the_second_oil_shock }
+		x = 0
+		y = 1
+		cost = 7
+		completion_reward = {
+			add_tech_bonus = { name = JAP_1980_new_energy_development_organization bonus = 0.35 uses = 1 category = industry }
+		}
+	}
+
+	focus = {
+		id = JAP_1980_factory_efficiency_standards
+		icon = GFX_generic_focus_production_factory_press
+		prerequisite = { focus = JAP_1980_new_energy_development_organization }
+		x = -2
+		y = 2
+		cost = 7
+		completion_reward = { add_timed_idea = { idea = JAP_1980_energy_conservation days = 720 } }
+	}
+
+	focus = {
+		id = JAP_1980_industrial_research_consortia
+		icon = GFX_generic_focus_research_flask_and_book
+		prerequisite = { focus = JAP_1980_new_energy_development_organization }
+		x = 2
+		y = 2
+		cost = 7
+		completion_reward = {
+			add_tech_bonus = { name = JAP_1980_industrial_research_consortia bonus = 0.35 uses = 1 category = electronics }
+		}
+	}
+
+	focus = {
+		id = JAP_1980_modernize_supply_chains
+		icon = GFX_generic_focus_production_crates_and_gears
+		prerequisite = { focus = JAP_1980_factory_efficiency_standards }
+		x = -2
+		y = 3
+		cost = 8
+		completion_reward = {
+			set_temp_variable = { development_progress_change = 12 }
+			every_owned_state = {
+				limit = { OR = { state = 282 state = 1609 } is_controlled_by = ROOT }
+				cwic_add_development_progress = yes
+			}
+		}
+	}
+
+	focus = {
+		id = JAP_1980_fifth_generation_computers
+		icon = GFX_generic_focus_production_electronics_workshop
+		prerequisite = { focus = JAP_1980_industrial_research_consortia }
+		x = 2
+		y = 3
+		cost = 8
+		available = { date > 1982.1.1 }
+		completion_reward = { add_timed_idea = { idea = JAP_1980_computing_consortium days = 720 } }
+	}
+
+	focus = {
+		id = JAP_1980_retool_the_export_economy
+		icon = GFX_generic_focus_trading_japanese_goods
+		prerequisite = { focus = JAP_1980_modernize_supply_chains }
+		prerequisite = { focus = JAP_1980_fifth_generation_computers }
+		x = 0
+		y = 4
+		cost = 8
+		completion_reward = { add_timed_idea = { idea = JAP_1980_export_retooling days = 540 } }
+	}
+
+	# Pacific diplomacy and trade
+	focus = {
+		id = JAP_1980_pacific_basin_cooperation
+		icon = GFX_generic_focus_diplomacy_japanese_delegation
+		x = 16
+		y = 0
+		cost = 5
+		ai_will_do = { factor = 2 }
+		completion_reward = { add_political_power = 35 }
+	}
+
+	focus = {
+		id = JAP_1980_consult_asean
+		icon = GFX_Asian_relations_warming
+		prerequisite = { focus = JAP_1980_pacific_basin_cooperation }
+		x = 14
+		y = 1
+		cost = 7
+		completion_reward = {
+			every_country = {
+				limit = {
+					OR = { tag = INO tag = MAL tag = PHI tag = SGP tag = SIA }
+					NOT = { has_war_with = ROOT }
+				}
+				add_opinion_modifier = { target = ROOT modifier = JAP_1980_regional_consultations }
+			}
+			add_political_power = 20
+		}
+	}
+
+	focus = {
+		id = JAP_1980_settle_auto_trade_friction
+		icon = GFX_Auto_Factories
+		prerequisite = { focus = JAP_1980_pacific_basin_cooperation }
+		x = 18
+		y = 1
+		cost = 7
+		available = { country_exists = USA NOT = { has_war_with = USA } }
+		bypass = { NOT = { country_exists = USA } }
+		completion_reward = {
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = { add_opinion_modifier = { target = ROOT modifier = JAP_1980_regional_consultations } }
+			}
+			add_timed_idea = { idea = JAP_1980_export_adjustment days = 365 }
+		}
+	}
+
+	focus = {
+		id = JAP_1980_open_pacific_research_links
+		icon = GFX_Invest_in_Science
+		prerequisite = { focus = JAP_1980_consult_asean }
+		x = 14
+		y = 2
+		cost = 7
+		completion_reward = {
+			add_tech_bonus = { name = JAP_1980_open_pacific_research_links bonus = 0.30 uses = 1 category = electronics }
+		}
+	}
+
+	focus = {
+		id = JAP_1980_diversify_export_markets
+		icon = GFX_generic_focus_trading_yen_trade
+		prerequisite = { focus = JAP_1980_settle_auto_trade_friction focus = JAP_1980_consult_asean }
+		x = 18
+		y = 2
+		cost = 7
+		completion_reward = {
+			add_political_power = 30
+			add_stability = 0.01
+		}
+	}
+
+	focus = {
+		id = JAP_1980_pacific_economic_cooperation
+		icon = GFX_generic_focus_diplomacy_globe_handshake
+		prerequisite = { focus = JAP_1980_open_pacific_research_links }
+		prerequisite = { focus = JAP_1980_diversify_export_markets }
+		x = 16
+		y = 3
+		cost = 8
+		available = { date > 1984.1.1 }
+		completion_reward = {
+			add_stability = 0.03
+			add_political_power = 40
+		}
+	}
+
+	# Self-defense within the postwar constitution
+	focus = {
+		id = JAP_1980_comprehensive_security
+		icon = GFX_generic_focus_diplomacy_situation_room_3
+		x = 24
+		y = 0
+		cost = 5
+		ai_will_do = { factor = 2 }
+		completion_reward = { add_war_support = 0.03 }
+	}
+
+	focus = {
+		id = JAP_1980_alliance_coordination
+		icon = GFX_focus_jap_america_deal
+		prerequisite = { focus = JAP_1980_comprehensive_security }
+		mutually_exclusive = { focus = JAP_1980_independent_procurement }
+		x = 22
+		y = 1
+		cost = 7
+		available = { country_exists = USA NOT = { has_war_with = USA } }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 4 is_historical_focus_on = yes }
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				USA = { add_opinion_modifier = { target = ROOT modifier = JAP_1980_regional_consultations } }
+			}
+			add_timed_idea = { idea = JAP_1980_joint_readiness days = 720 }
+		}
+	}
+
+	focus = {
+		id = JAP_1980_independent_procurement
+		icon = GFX_Japan_Ground_Self_Defense_Force
+		prerequisite = { focus = JAP_1980_comprehensive_security }
+		mutually_exclusive = { focus = JAP_1980_alliance_coordination }
+		x = 26
+		y = 1
+		cost = 7
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+		}
+		completion_reward = {
+			army_experience = 15
+			add_timed_idea = { idea = JAP_1980_domestic_procurement days = 720 }
+		}
+	}
+
+	focus = {
+		id = JAP_1980_maritime_patrol
+		icon = GFX_Japan_Maritime_Self-Defense_Force
+		prerequisite = { focus = JAP_1980_alliance_coordination focus = JAP_1980_independent_procurement }
+		x = 24
+		y = 2
+		cost = 7
+		completion_reward = { navy_experience = 25 }
+	}
+
+	focus = {
+		id = JAP_1980_airspace_surveillance
+		icon = GFX_Japan_Air_Self_Defense_Force
+		prerequisite = { focus = JAP_1980_maritime_patrol }
+		x = 22
+		y = 3
+		cost = 7
+		completion_reward = { air_experience = 25 }
+	}
+
+	focus = {
+		id = JAP_1980_civilian_disaster_planning
+		icon = GFX_generic_focus_construction_steel_crane
+		prerequisite = { focus = JAP_1980_maritime_patrol }
+		x = 26
+		y = 3
+		cost = 7
+		completion_reward = { add_stability = 0.04 }
+	}
+
+	focus = {
+		id = JAP_1980_protect_the_sea_lanes
+		icon = GFX_BluewaterNavy
+		prerequisite = { focus = JAP_1980_airspace_surveillance }
+		prerequisite = { focus = JAP_1980_civilian_disaster_planning }
+		x = 24
+		y = 4
+		cost = 8
+		completion_reward = {
+			navy_experience = 25
+			add_war_support = 0.02
+		}
+	}
+}

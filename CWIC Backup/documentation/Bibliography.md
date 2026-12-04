@@ -8,7 +8,7 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 152. Source entries: 706. Prose notes: 1. Marked as invention: 0.
+Events with a sources comment: 183. Source entries: 802. Prose notes: 6. Marked as invention: 0.
 
 ## The Cultural and Technological Museum
 
@@ -1432,3 +1432,246 @@ Events with a sources comment: 152.
 Source notes written as prose:
 
 - `cwic_museum.190`: as for cwic_museum.90 (Maher, 21 July 2017: contracts of 22 March 1989, Nintendo's worldwide-except-Japan console rights, Japan to Rogers, the $5 million guarantee; Computer History Museum: Hungarian versions; CNN: Game Boy bundling).
+
+## Other researched events
+
+### `CWIC_1980s_Flavor.txt`
+
+Events with a sources comment: 1.
+
+
+Source notes written as prose:
+
+- `flavor80.102`: (the super event's quotation and button): UPI, Paula Schwed, "John Lennon slain in New York", NEW YORK, 9 December 1980, https://www.upi.com/Archives/1980/12/09/John-Lennon-slain-in-New-York/4289411398271/ . CONTEMPORARY (the day after). The framing: "Hours before his death, Lennon was interviewed by David Sholin of RKO Radio Specials and talked about his life and his generation of '60's fans." The quoted paragraph, one paragraph in the article, verbatim: "We were the hip ones of the 60's, but the world is not like the 60's," Lennon said in the interview with RKO radio just hours before he was slain. "But we're still all here. While there's life, there's hope." The game text joins the two parts of the quotation and drops UPI's attribution between them; nothing else is changed. 26 words. The Nation, Jon Wiener, "Lennon's Last Interview: 'The Sixties Showed Us the Possibility'", 8 December 2010, https://www.thenation.com/article/archive/lennons-last-interview-sixties-showed-us-possibility/ (read). SECONDARY. Supports: the interview was taped by Dave Sholin of RKO radio in Lennon's apartment at the Dakota on 8 December 1980. (It quotes other passages, not this one.) Button: 21 characters. From Yoko Ono's statement as UPI reported it on 9 December 1980: "John loved and prayed for the human race. Please pray the same for him." Alternative: "Imagine..." (10), a song title only, not a lyric.
+
+### `CWIC_1990s_Flavor.txt`
+
+Events with a sources comment: 3.
+
+- AP, Laura Tolley, Waco, Texas, 19 April 1993, reprinted as "AP Was There: The fiery end of the standoff near Waco, Texas", Fox News, 19 April 2018, https://www.foxnews.com/us/ap-was-there-the-fiery-end-of-the-standoff-near-waco-texas , and by KPRC Click2Houston, 19 April 2020, https://www.click2houston.com/news/local/2020/04/19/on-this-day-in-texas-history-the-fiery-end-of-the-standoff-near-waco-texas/ CONTEMPORARY (the 1993 text, read through the fetch tool; the reprints add later notes that I did not use)
+  - cited by: flavor90.10
+- Federal Bureau of Investigation, UNABOM Task Force reward poster (a reward of up to 1 million dollars), c. 1995. Read in a reproduction, The Ted K Archive. https://www.thetedkarchive.com/library/fbi-million-dollar-unabomber-reward-poster.html. PRIMARY
+  - cited by: flavor90.11
+- Jim Camden, "Unabomber Suspect Charged; Recluse Is Accused Of Having Bomb Parts", The Spokesman-Review (Spokane), Friday 5 April 1996. https://spokesman.com/stories/1996/apr/05/unabomber-suspect-charged-recluse-is-accused-of. CONTEMPORARY
+  - cited by: flavor90.11
+- Kim Murphy, Amy Wallace and Ronald J. Ostrow, "Unabomber Suspect Is Charged", Los Angeles Times, dateline HELENA, Mont., 5 April 1996 (the reprint is dated only "April 1996"; the text says Kaczynski "appeared in federal court here yesterday", which fixes it to 5 April). Read in a reprint, The Ted K Archive (the latimes.com original was not found). https://www.thetedkarchive.com/library/kim-murphy-amy-wallace-and-ronald-j-ostrow-unabomber-suspect-is-charged.html. CONTEMPORARY
+  - cited by: flavor90.11
+- MacNeil/Lehrer NewsHour, interview with Attorney General Janet Reno, aired 6 p.m., 19 April 1993 (Reuter Transcript Report, held in the DOJ archive). https://www.justice.gov/archive/ag/speeches/1993/04-19-1993b.pdf . PRIMARY, CONTEMPORARY (text read)
+  - cited by: flavor90.10
+- NPR, All Things Considered, "Kaczynski Charged" (Howard Berkes), 4 April 1996; programme summary on WUSF. https://www.wusf.org/1996-04-04/kaczynski-charged. CONTEMPORARY
+  - cited by: flavor90.11
+- The Associated Press, "FBI to search residence of Unabomber suspect", dateline WASHINGTON, Arizona Daily Wildcat, 4 April 1996. https://wc.arizona.edu/papers/89/130/10_1_m.html. CONTEMPORARY
+  - cited by: flavor90.11
+- The Associated Press, "Investigators locate notes on explosives in Unabomber cabin", dateline HELENA, Mont., University Daily Kansan (Lawrence, Kansas), Friday 5 April 1996; OCR text. https://digital.lib.ku.edu/islandora/object/ku-udk%3A68052/datastream/OCR/download. CONTEMPORARY
+  - cited by: flavor90.11
+- The Associated Press, "Unabomber suspect charged with possession of bomb components", dateline HELENA, Mont., Arizona Daily Wildcat (Tucson), 5 April 1996 (the same AP story). https://wc.arizona.edu/papers/89/131/06_1_m.html. CONTEMPORARY
+  - cited by: flavor90.11
+- The Spokesman-Review, Bill Morlin, J. Todd Foster and Kevin Keating, "Authorities brace for long wait at Ruby Ridge as arms buildup continuing outside cabin", Sat., Aug. 22, 1992. https://www.spokesman.com/stories/1992/aug/22/authorities-brace-for-long-wait-at-ruby-ridge-as-a. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review, J. Todd Foster and Bill Morlin, "Weaver discusses surrender at Ruby Ridge", Naples, Idaho, Sat., Aug. 29, 1992. https://www.spokesman.com/stories/1992/aug/29/weaver-discusses-surrender-at-ruby-ridge. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review, Jess Walter and Bill Morlin, "Harris gives up, but Weavers remain at cabin", Aug. 30, 1992. https://spokesman.com/stories/1992/aug/30/harris-gives-up-but-weavers-remain-at-cabin. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review, Jess Walter and J. Todd Foster, "Negotiator Bo Gritz reports Vicki Weaver's death", archive date Aug. 28, 1992 (its text speaks of 10 p.m. Friday, so it is the Saturday 29 August paper). https://www.spokesman.com/stories/1992/aug/28/negotiator-bo-gritz-reports-vicki-weavers-death. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review, Kevin Keating, J. Todd Foster and Jess Walter, "Feds get first brief response from Randy Weaver", Wed., Aug. 26, 1992. https://spokesman.com/stories/1992/aug/26/feds-get-first-brief-response-from-randy-weaver. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review (Spokane), staff (contributors J. Todd Foster, Kevin Keating, Dean Miller, William Miller, Bill Morlin, Jess Walter), "Weaver surrenders at Ruby Ridge", dated Mon., Aug. 31, 1992. https://spokesman.com/stories/1992/aug/31/weaver-surrenders-at-ruby-ridge. CONTEMPORARY
+  - cited by: flavor90.9
+- The White House, Office of the Press Secretary, "Statement of President Clinton", 19 April 1993, released 19:45 EDT (archived e-mail header). https://clintonwhitehouse6.archives.gov/1993/04/1993-04-19-presidential-statement-on-waco.html PRIMARY, CONTEMPORARY (full text read)
+  - cited by: flavor90.10
+- The White House, "Press Briefing by Dee Dee Myers", 19 April 1993, 6:20 to 6:35 p.m. EDT. https://clintonwhitehouse6.archives.gov/1993/04/1993-04-19-pm-press-briefing-by-dee-dee-myers.html PRIMARY, CONTEMPORARY (full text read). Supports (context): the President was briefed by Reno the evening before, "He asked some questions about it, and then said okay"; a reporter's summary that Reno that afternoon said "the buck stops here with me; I made the decision"; "the President takes responsibility"; law-enforcement view that "kerosene or some other kind of highly flammable materials" were on the scene (not used)
+  - cited by: flavor90.10
+- TIME, "Out of the Woods", 14 September 1992. https://time.com/archive/6721143/out-of-the-woods/. CONTEMPORARY
+  - cited by: flavor90.9
+- "Unabomber Suspect in Custody", The Harvard Crimson, 4 April 1996 (date from the archive URL; no byline shown). https://www.thecrimson.com/article/1996/4/4/unabomber-suspect-in-custody-pthe-harvard/. CONTEMPORARY
+  - cited by: flavor90.11
+- United Press International, "Bo Gritz intevenes [sic] in Weaver standoff", Naples, Idaho, Aug. 26, 1992. https://www.upi.com/Archives/1992/08/26/Bo-Gritz-intevenes-in-Weaver-standoff/6996714801600/. CONTEMPORARY
+  - cited by: flavor90.9
+- United Press International, "Chronology of events in the UNABOM case", 26 May 1996. https://www.upi.com/Archives/1996/05/26/Chronology-of-events-in-the-UNABOM-case/3472833083200/. CONTEMPORARY (seven weeks after; used only for facts already public on 5 April)
+  - cited by: flavor90.11
+- United Press International, "U.S. marshal killed outside neo-Nazi's mountain home", Naples, Idaho, Aug. 21, 1992. https://www.upi.com/Archives/1992/08/21/US-marshal-killed-outside-neo-Nazis-mountain-home/8107714369600/. CONTEMPORARY
+  - cited by: flavor90.9
+- United States District Court, District of Montana, Helena Division, United States of America v. Theodore John Kaczynski: criminal complaint and affidavit of FBI Special Agent Donald J. Sachtleben, April 1996 (sworn 4 April: the affidavit says ATF searched the firearms register on 4 April 1996). Read in a reproduction, "4/96 Arrest Warrant/Affidavit For Alleged Unabomber Ted Kaczynski", UpCounsel. https://upcounsel.com/lectl-4-96-arrest-warrant-affidavit-for-alleged-unabomber-ted-kaczynski. PRIMARY
+  - cited by: flavor90.11
+- UPI, "Clinton says Waco raid decision wasn't his", Washington, 19 April 1993. https://www.upi.com/Archives/1993/04/19/Clinton-says-Waco-raid-decision-wasnt-his/4480735192000/ CONTEMPORARY (same tool)
+  - cited by: flavor90.10
+- UPI, Dick Kelsey, "Flames destroy Koresh compound, ending 51-day siege", Waco, Texas, 19 April 1993. https://www.upi.com/Archives/1993/04/19/Flames-destroy-Koresh-compound-ending-51-day-siege/2309735192000 CONTEMPORARY (read through a fetch tool that returns short quotations; direct download refused with 403)
+  - cited by: flavor90.10
+- UPI, "History of standoff at the Branch Davidian compound", Waco, 19 April 1993. https://www.upi.com/Archives/1993/04/19/History-of-standoff-at-the-Branch-Davidian-compound/7135039270090/ CONTEMPORARY (same tool)
+  - cited by: flavor90.10
+- US Department of Justice, "Press Conference on the Branch Davidians 4/19/93 Crisis, Attorney General Janet Reno", Washington, Monday 19 April 1993, 5:27 to 5:56 p.m. (transcript, Miller Reporting Co.). https://www.justice.gov/archive/ag/speeches/1993/04-19-1993a.pdf . PRIMARY, CONTEMPORARY (PDF opened, full text read)
+  - cited by: flavor90.10
+- US Department of Justice, "Report on Internal Review Regarding the Ruby Ridge Hostage Situation and Shootings by Law Enforcement Personnel" (1994), I. Executive Summary, as reproduced at https://famous-trials.com/rubyridge/1141-executivesummary. PRIMARY. Used only to confirm dates, not as content: "Harris and Weaver surrendered on August 30 and August 31 respectively"; the gun battle of 21 August at the "Y" in which "Deputy Marshal Degan and Sammy Weaver were killed"; Vicki Weaver killed on 22 August; "In October 1989, Randy Weaver sold illegal weapons to a BATF informant"; "After Weaver failed to appear for trial on February 20, the court issued a bench warrant for his arrest."
+  - cited by: flavor90.9
+
+### `CWIC_France_Flavor.txt`
+
+Events with a sources comment: 4.
+
+- Encyclopaedia Universalis, "1er-30 septembre 1986. France. Attentats terroristes a Paris et renforcement des mesures de securite". https://www.universalis.fr/evenement/1er-30-septembre-1986-attentats-terroristes-a-paris-et-renforcement-des-mesures-de-securite/. SECONDARY (chronology). Supports, as a check: 8 September Hotel de Ville post office (one dead, eighteen injured); 12 September the Casino cafeteria at La Defense (41 injured), both claimed by the CSPPA and the PDL; 14 September Pub Renault; 15 September prefecture of police; 17 September Tati, rue de Rennes (five dead, 53 injured as first reported)
+  - cited by: flavorfra.5
+- Encyclopaedia Universalis, "24-27 decembre 1994. France - Algerie. Prise d'otages a bord d'un Airbus d'Air France". https://www.universalis.fr/evenement/24-27-decembre-1994-prise-d-otages-a-bord-d-un-airbus-d-air-france/. SECONDARY (chronology)
+  - cited by: flavorfra.7
+- Encyclopaedia Universalis, "25-28 juillet 1995. France. Grave attentat a la bombe dans le R.E.R. parisien". https://www.universalis.fr/evenement/25-28-juillet-1995-grave-attentat-a-la-bombe-dans-le-r-e-r-parisien/. SECONDARY (chronology)
+  - cited by: flavorfra.8
+- Gulf News, "July 25, 1995: Four killed in Paris Metro station blast" (Today in history; the paper's report of the day, page last updated 15 September 2018). https://gulfnews.com/today-history/july-25-1995-four-killed-in-paris-metro-station-blast-1.1555462. CONTEMPORARY (reprinted report)
+  - cited by: flavorfra.8
+- INA, France 3 Marseille, "Le journal Provence Alpes", 26 December 1994, notice "Detournement d'un Airbus d'Air France" (Fresques Sudorama), with a context note by the historian Jean-Marie Guillon. https://fresques.ina.fr/sudorama/fiche-media/00000000313/detournement-d-un-airbus-d-air-france.html. CONTEMPORARY (broadcast of 26 December, as summarised by INA's notice); the context note is SECONDARY. Supports (notice): the plane landed at Marignane at 3.30 a.m. with 170 people still on board ("The 170 or so passengers and crew still on board"; "landed at Marignane at 3.30 a.m. on Monday"); the GIGN stormed the aircraft; the four members of the commando were shot dead; three crew members and nine gendarmes injured. Supports (context): a GIA commando seized the Air France Airbus A300 at Algiers airport on the morning of 24 December; the three hostages shot were an Algerian policeman, a Vietnamese diplomat and a young employee of the French embassy ("a Frenchman working at the French embassy"); the plane left Algiers at about 2 a.m. on 26 December and landed at Marignane to refuel; the assault "vers 17 h" under Commandant Favier
+  - cited by: flavorfra.7
+- Larousse, Journal de l'annee, edition 1996, chronology, July 1995. https://www.larousse.fr/archives/journaux_annee/1996/chrono/1995-07. SECONDARY (yearbook published 1996)
+  - cited by: flavorfra.8
+- Le Monde, no. 12950, dated Wednesday 17 September 1986, same archive.org item, OCR text read, p. 8, "Un mort et cinquante et un blesses a la prefecture de police". CONTEMPORARY
+  - cited by: flavorfra.5
+- Le Monde, no. 12952, dated Friday 19 September 1986 (published Thursday 18 September), archive.org item LeMondeDiplomatique1986FranceFrench (mislabelled there; it is the daily Le Monde), OCR text read. https://archive.org/details/LeMondeDiplomatique1986FranceFrench. CONTEMPORARY
+  - cited by: flavorfra.5
+- Le Monde, no. 12953, dated Saturday 20 September 1986, same archive.org item, OCR text read, p. 6 and p. 7. CONTEMPORARY
+  - cited by: flavorfra.5
+- Le Monde, no. 13004, dated Wednesday 19 November 1986 (published Tuesday 18 November), archive.org item LeMondeDiplomatique1986FranceFrench (mislabelled; it is the daily Le Monde), OCR text read. https://archive.org/details/LeMondeDiplomatique1986FranceFrench. CONTEMPORARY
+  - cited by: flavorfra.6
+- Los Angeles Times (no byline), "Paris Subway Bomb Kills 4; No One Claims Responsibility; Officials Have Theories, Fears", The Spokesman-Review (Spokane), Wednesday 26 July 1995. https://www.spokesman.com/stories/1995/jul/26/paris-subway-bomb-kills-4-no-one-claims. CONTEMPORARY (report of the evening of the bombing)
+  - cited by: flavorfra.8
+- The Associated Press, "Did hijackers plan to blow up plane?", Deseret News, 27 December 1994. https://www.deseret.com/1994/12/27/19150093/did-hijackers-plan-to-blow-up-plane/. CONTEMPORARY
+  - cited by: flavorfra.7
+- The Associated Press, "French forces storm hijacked plane", Deseret News, 26 December 1994. https://www.deseret.com/1994/12/26/19149985/french-forces-storm-hijacked-plane/. CONTEMPORARY (first same-day report; contains errors corrected later, see NOTES)
+  - cited by: flavorfra.7
+- The Associated Press, Paris, "Terrorists Bomb Store in Downtown Paris" (subhead "Fifth Attack Comes Despite Police Crackdown"), The Harvard Crimson, 18 September 1986 (date in the URL; the page shows none). https://thecrimson.com/article/1986/9/18/terrorists-bomb-store-in-downtown-paris. CONTEMPORARY (wire report of the evening of the bombing)
+  - cited by: flavorfra.5
+- Thomas A. Sancton, "Algeria: Anatomy of a Hijack", TIME, 9 January 1995. https://content.time.com/time/subscriber/article/0,33009,982288,00.html. CONTEMPORARY (weekly; only the first of six pages was available, no paywall bypassed)
+  - cited by: flavorfra.7
+
+### `CWIC_Germany_Flavor.txt`
+
+Events with a sources comment: 5.
+
+- Bundeszentrale fuer politische Bildung (bpb), Deutschland Archiv, Holger Kulick (compiler), "Was geschah 1992 in Rostock-Lichtenhagen?" (32 Jahre nach Rostock-Lichtenhagen), 2026. https://bpb.de/themen/deutschlandarchiv/512245/32-jahre-nach-rostock-lichtenhagen. SECONDARY. Confirmation: the building "das von ueber 100 Vietnamesen bewohnte Hochhaus" (the high-rise lived in by over 100 Vietnamese); attacked with stones and incendiaries "Unter dem Beifall von bis zu 3000 Schaulustigen" (to the applause of up to 3,000 onlookers); a resident who had to flee "in Panik auf das Dach des Gebaeudes" (in panic onto the roof of the building)
+  - cited by: flavorger.6
+- Bundeszentrale fuer politische Bildung (bpb), Deutschland-Chronik, "1. April 1991". https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132557/1-april-1991/. SECONDARY (federal agency). Supports (date and attribution, confirmation): "Treuhandchef Detlev Karsten Rohwedder wird von RAF-Terroristen in seiner Duesseldorfer Wohnung ermordet."
+  - cited by: flavorger.5
+- Bundeszentrale fuer politische Bildung (bpb), Deutschland-Chronik, "22. - 25. August 1992". https://bpb.de/geschichte/zeitgeschichte/deutschland-chronik/132454/22-25-august-1992. SECONDARY. Confirmation of dates: "In Rostock kommt es nachts zu den bisher schwersten Gewalttaten gegen Auslaender in Deutschland" (in Rostock the worst violence so far against foreigners in Germany takes place at night)
+  - cited by: flavorger.6
+- Bundeszentrale fuer politische Bildung (bpb), Deutschland-Chronik, "30. November 1989". https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/131993/30-november-1989/. SECONDARY (federal agency)
+  - cited by: flavorger.4
+- Bundeszentrale fuer politische Bildung (bpb), Redaktion, "29. Mai 1993: Brandanschlag in Solingen", 26 May 2023. https://www.bpb.de/kurz-knapp/hintergrund-aktuell/161980/29-mai-1993-brandanschlag-in-solingen/. SECONDARY (federal agency)
+  - cited by: flavorger.7
+- Bundeszentrale fuer politische Bildung (bpb), Redaktion, "Vor 30 Jahren: Ermordung von Alfred Herrhausen", 26 November 2019. https://www.bpb.de/kurz-knapp/hintergrund-aktuell/196955/vor-30-jahren-ermordung-von-alfred-herrhausen/. SECONDARY (federal agency). Supports (confirmation): "am Morgen des 30. November 1989"; Herrhausen "Vorstandssprecher der Deutschen Bank"; driven in his "gepanzerten Dienstwagen" (armoured company car); "Sein Fahrer wurde bei dem Attentat schwer verletzt"; the bomb "durch eine Lichtschranke gezuendet" (set off by a light barrier); a sheet with the RAF emblem and the words "Kommando Wolfgang Beer" found at the scene ("the group's emblem")
+  - cited by: flavorger.4
+- Bundeszentrale fuer politische Bildung (bpb), "Vor 30 Jahren: Die rassistisch motivierten Ausschreitungen von Rostock-Lichtenhagen", 17 August 2022 (first published 17 August 2017). https://www.bpb.de/kurz-knapp/hintergrund-aktuell/254347/vor-30-jahren-die-rassistisch-motivierten-ausschreitungen-von-rostock-lichtenhagen/. SECONDARY (federal agency)
+  - cited by: flavorger.6
+- Deseret News (Salt Lake City), "Tearful Kohl assails 'cowardly' murder of West German banker", 30 November 1989 (page credits "By Deseret News"; the text is a wire report, no agency named on the page). https://www.deseret.com/1989/11/30/18834643/tearful-kohl-assails-cowardly-murder-of-west-german-banker. CONTEMPORARY
+  - cited by: flavorger.4
+- die tageszeitung (taz), Bascha Mika, "Die Polizei ueberlaesst Brandstiftern das Feld", byline "AUS ROSTOCK BASCHA MIKA", 26 August 1992, Ausgabe 3792, Inland, p. 3. https://taz.de/Die-Polizei-ueberlaesst-Brandstiftern-das-Feld/!1655810/ (the same report is republished as "Die taz 1992 ueber Lichtenhagen: Das Haus brennt lustig weiter", 24 August 2012, https://taz.de/Die-taz-1992-ueber-Lichtenhagen/!5085782/). CONTEMPORARY
+  - cited by: flavorger.6
+- die tageszeitung (taz), "Mordanschlag auf Herrhausen: RAF-Kommando als Taeter vermutet", 1 December 1989, Ausgabe 2976. https://taz.de/Mordanschlag-auf-Herrhausen-RAF-Kommando-als-Taeter-vermutet/!1789246. CONTEMPORARY
+  - cited by: flavorger.4
+- die tageszeitung (taz), "RAF fand neues Opfer im Chef der Treuhand", 3 April 1991, Ausgabe 3371, Inland, p. 2. https://taz.de/RAF-fand-neues-Opfer-im-Chef-der-Treuhand/!1725447/. CONTEMPORARY
+  - cited by: flavorger.5
+- die tageszeitung (taz), "Rassisten greifen an - Bonn weicht Volkes Stimme: Schonzeit fuer Auslaenderfeinde", 25 August 1992, Ausgabe 3791, Inland, p. 2. https://taz.de/!1655971/. CONTEMPORARY (written on Monday 24 August)
+  - cited by: flavorger.6
+- die tageszeitung (taz), "Rohwedder wurde genug geschuetzt", 5 April 1991. https://taz.de/Rohwedder-wurde-genug-geschuetzt/!1725105/. CONTEMPORARY. Confirmation only: the last patrol passed the house "am Montag abend gegen 20 Uhr", and "Die toedlichen Schuesse fielen dreieinhalb Stunden spaeter" (the fatal shots came three and a half hours later, i.e. about 11.30 pm); the claim in the name of an RAF commando "Ulrich Wessel"
+  - cited by: flavorger.5
+- United Press International, "Bicycle bomb kills leading German banker", Bonn, Nov. 30, 1989. https://www.upi.com/Archives/1989/11/30/Bicycle-bomb-kills-leading-German-banker/4379628405200/. CONTEMPORARY. Supports (confirmation): "the 8:30 a.m. attack" "a few hundred yards from his house in Bad Homburg, just outside Frankfurt"; two bodyguard cars following; the driver badly hurt; a note found nearby with "Commando Wolfgang Beer" and symbols linked to the RAF; Herrhausen, 59, "chief executive of Deutsche Bank since 1988"; Schaeuble "interrupted a morning budget debate in parliament with news of Herrhausen's death" (he told the Bundestag); the explosive "attached to a parked bicycle" (see cut); the car an "armor-plated Mercedes-Benz" (see cut); Kohl called Herrhausen "one of the great men of our country" (not used)
+  - cited by: flavorger.4
+- United Press International, "Five killed in suspected neo-Nazi attack", Solingen, Germany, dated Saturday May 29, 1993. https://www.upi.com/Archives/1993/05/29/Five-killed-in-suspected-neo-Nazi-attack/7902738648000/. CONTEMPORARY
+  - cited by: flavorger.7
+- United Press International, "German official shot to death", Bonn, April 1, 1991. https://www.upi.com/Archives/1991/04/01/German-official-shot-to-death/9987670482000/. CONTEMPORARY
+  - cited by: flavorger.5
+- United Press International, "Right-wingers attack asylum-seekers", Berlin, Aug. 24, 1992. https://www.upi.com/Archives/1992/08/24/Right-wingers-attack-asylum-seekers/4715714628800/. CONTEMPORARY
+  - cited by: flavorger.6
+- United Press International, "Second night of race riots shock Germany after neo-Nazi killings", 1 June 1993. https://www.upi.com/Archives/1993/06/01/Second-night-of-race-riots-shock-Germany-after-neo-Nazi-killings/8923738907200/. CONTEMPORARY (two days later). Used only to fix the limit of the text: "A 16-year-old youth was arrested Sunday in connection with the arson attack" (so no arrest had been made on Saturday 29 May: "No arrest has been announced"); the dead again as "Three girls aged 4, 9, and 13, and two women, aged 18 and 26"
+  - cited by: flavorger.7
+- United Press International, "Three Turks killed in attack by neo-Nazis", Bonn, Nov. 23, 1992. https://www.upi.com/Archives/1992/11/23/Three-Turks-killed-in-attack-by-neo-Nazis/8414722494800/. CONTEMPORARY. Supports the Moelln sentence: the dead were "a 51-year-old woman, her 14-year-old niece and her 10-year-old granddaughter", all Turkish nationals ("a woman and two girls, all Turks")
+  - cited by: flavorger.7
+
+Source notes written as prose:
+
+- `flavorger.103`: (the super event's quotation and button): English: "Gunter Schabowski's Press Conference in the GDR International Press Center, 9 November 1989, 6:53-7:01 p.m.", Document No. 8, Cold War International History Project Bulletin, Issue 12/13, Woodrow Wilson International Center for Scholars, p. 157-158; "[Source: Author's transcript of television broadcast. Translated for CWIHP by Howard Sargeant.]" ("the author" is the author of the Bulletin article these documents accompany; the pages I read do not name him, but the previous document is credited to Hertle and Stephan's edition). Hosted by the National Security Archive, Electronic Briefing Book No. 490: https://nsarchive2.gwu.edu/NSAEBB/NSAEBB490/docs/1989-11-09%20Schabowski%20press%20conference.pdf (PDF opened, text extracted and read). PRIMARY (transcript of the live broadcast, published translation). Verbatim, p. 158: "Schabowski: (Looks through his papers...) That comes into effect, according to my information, immediately, without delay (looking through his papers further)." Preceded by "Question: When does it come into effect?"; followed by "Labs: (quietly) ...without delay." The stage directions are left out of the game text; nothing else is changed. German: Berliner Zeitung, Eva Maria Braungart, "Wer verkaufte den Schabowski-Zettel? Streit landet vor Gericht", 12 December 2025, https://www.berliner-zeitung.de/article/10009913 (read). SECONDARY. Quotes the answer as: "Das tritt nach meiner Kenntnis ... ist das sofort, unverzueglich". The same wording ("Das tritt nach meiner Kenntnis ist das sofort, unverzueglich", with Schabowski "blaettert in seinen Papieren") appears in the German federal government's transcript excerpt, "Ausschnitt aus der Pressekonferenz von SED-Politbuero-Mitglied Guenter Schabowski am 9. November 1989 in Berlin", bundesregierung.de, which cites Hertle's book; that page reset the connection twice, so I saw its wording only in a search-result extract and did not read the page. Hans-Hermann Hertle, Sofort, unverzueglich: Die Chronik des Mauerfalls (Berlin: Ch. Links, revised edition), preface, p. 9, sample pages published by the Bundeszentrale fuer politische Bildung, https://www.bpb.de/system/files/dokument_pdf/Leseprobe_Hertle%20Sofort%20unverz%C3%BCglich.pdf (PDF opened, text read). SECONDARY (the standard scholarly account; Hertle is at the Leibniz Centre for Contemporary History, Potsdam). Supports: time and setting, "Ost-Berlin, 9. November 1989, 18.53 Uhr"; "eine internationale Pressekonferenz, die vom DDR-Fernsehen live uebertragen wird"; "'Wann tritt das in Kraft?' fragen Journalisten. Schabowski wirft einen Blick auf seine Papiere, dann antwortet er: 'Sofort, unverzueglich!'" (a shortened rendering; the transcript wording above is the one to use). bpb, Deutschland-Chronik bis 2000, "9. November 1989" (read): "das trete nach seiner Kenntnis 'sofort, unverzueglich' in Kraft". Confirms the key words and "nach seiner Kenntnis". Button: 9 characters. German for "Madness!", the word of that night: Hertle, Sofort, unverzueglich, preface, p. 9: "'Wahnsinn!' war in dieser Nacht, in der sich Ost- und West-Berliner in den Armen lagen, das meistgebrauchte Wort." Note that Waco's button is "Madness...": if the two should not echo each other, use the alternative "Immediately, Without Delay" (26) or "The Gates Are Open" (18).
+
+### `CWIC_Media_Flavor.txt`
+
+Events with a sources comment: 1.
+
+- AP (Arthur Everett), "Beatles Land in New York", datelined "NEW YORK, Feb. 7 (AP)", same reprints. CONTEMPORARY
+  - cited by: flavormedia.5
+- AP (Cynthia Lowry), "Review: For Teenage Girls Only", datelined "NEW YORK, Feb. 10 (AP)", same reprints. CONTEMPORARY
+  - cited by: flavormedia.5
+- AP, "Ed Sullivan Appearance" [sic in the reprint], datelined "NEW YORK, Feb. 9 (AP)", reprinted in KSL.com, "AP WAS THERE: The Beatles invade America in 1964" (2014), https://www.ksl.com/article/28637374 , and in the Deseret News, "50 years ago the Beatles invaded America", 9 February 2014, https://www.deseret.com/2014/2/9/20462260/50-years-ago-the-beatles-invaded-america/ . CONTEMPORARY (1964 wire text; read through a fetch tool that gives short quotations only, as the reprint says it may not be redistributed)
+  - cited by: flavormedia.5
+- Christopher Porterfield, "Yeah, Yeah, Yeah!", Time, "80 Days That Changed the World", 31 March 2003, https://content.time.com/time/specials/packages/article/0,28804,1977881_1977891_1978443,00.html SECONDARY
+  - cited by: flavormedia.5
+- The Ed Sullivan Show (SOFA Entertainment), "The Beatles", https://www.edsullivan.com/artists/the-beatles/ (read). SECONDARY (the programme's rights holder)
+  - cited by: flavormedia.5
+
+### `CWIC_Soviet_Collapse.txt`
+
+Events with a sources comment: 14.
+
+- and when the couple were taken
+  - cited by: cwic_collapse.15
+- Option b is counterfactual: martial law was declared
+  - cited by: cwic_collapse.3
+- Option b is counterfactual: Mazowiecki was appointed
+  - cited by: cwic_collapse.13
+- Option b is counterfactual: Moscow did not recognise the act
+  - cited by: cwic_collapse.21
+- Option b is counterfactual: the strike was not broken
+  - cited by: cwic_collapse.1
+- Option b is counterfactual: the talks were held
+  - cited by: cwic_collapse.10
+- The capture is left out on purpose: the UPI reports of 25 and 26 December disagree on where
+  - cited by: cwic_collapse.15
+- The Romanian sentence is only in .d, shown when cwic_collapse.15 has fired; .d_b leaves it out
+  - cited by: cwic_collapse.14
+- UPI, Nesho Djuric, "Ousted Romanian president reported executed", 25 December 1989, https://www.upi.com/Archives/1989/12/25/Ousted-Romanian-president-reported-executed/1530630565200/ (read 3 December 2026)
+  - cited by: cwic_collapse.15
+- UPI, Nesho Djuric, "Pro-democracy group names new Romanian government", 26 December 1989, https://www.upi.com/Archives/1989/12/26/Pro-democracy-group-names-new-Romanian-government/5489630651600/ (read 3 December 2026)
+  - cited by: cwic_collapse.15
+- UPI, Nesho Djuric, "Romanian television says leader arrested", 23 December 1989, https://www.upi.com/Archives/1989/12/23/Romanian-television-says-leader-arrested/8604630392400/ (read 3 December 2026)
+  - cited by: cwic_collapse.15
+- UPI, William B. Ries, "Threat of loyalists prompted Ceausescu trial, execution", 4 January 1990, https://www.upi.com/Archives/1990/01/04/Threat-of-loyalists-prompted-Ceausescu-trial-execution/3015631429200 (read 3 December 2026)
+  - cited by: cwic_collapse.15
+- Wikipedia, "1989 Polish parliamentary election", https://en.wikipedia.org/wiki/1989_Polish_parliamentary_election (read 3 December 2026)
+  - cited by: cwic_collapse.11
+- Wikipedia, "1989 Polish parliamentary election" (as above)
+  - cited by: cwic_collapse.12, cwic_collapse.13
+- Wikipedia, "Act of the Re-Establishment of the State of Lithuania", https://en.wikipedia.org/wiki/Act_of_the_Re-Establishment_of_the_State_of_Lithuania (read 3 December 2026)
+  - cited by: cwic_collapse.21
+- Wikipedia, "August Agreements", https://en.wikipedia.org/wiki/Gda%C5%84sk_Agreement (read 3 December 2026)
+  - cited by: cwic_collapse.2
+- Wikipedia, "August Agreements" (redirected from "Gdansk Agreement"), https://en.wikipedia.org/wiki/Gda%C5%84sk_Agreement (read 3 December 2026)
+  - cited by: cwic_collapse.1
+- Wikipedia, "Declaration of State Sovereignty of the Russian SFSR", https://en.wikipedia.org/wiki/Declaration_of_State_Sovereignty_of_the_Russian_Soviet_Federative_Socialist_Republic (read 3 December 2026)
+  - cited by: cwic_collapse.24
+- Wikipedia, "Estonian Sovereignty Declaration", https://en.wikipedia.org/wiki/Estonian_Sovereignty_Declaration (read 3 December 2026)
+  - cited by: cwic_collapse.20
+- Wikipedia, "Martial law in Poland", https://en.wikipedia.org/wiki/Martial_law_in_Poland (read 3 December 2026)
+  - cited by: cwic_collapse.3
+- Wikipedia, "Martial law in Poland" (as above)
+  - cited by: cwic_collapse.6
+- Wikipedia, "Polish Round Table Agreement", https://en.wikipedia.org/wiki/Polish_Round_Table_Agreement (read 3 December 2026)
+  - cited by: cwic_collapse.10
+- Wikipedia, "Polish Round Table Agreement" (as above)
+  - cited by: cwic_collapse.11, cwic_collapse.13
+- Wikipedia, "Revolutions of 1989", https://en.wikipedia.org/wiki/Revolutions_of_1989 (read 3 December 2026)
+  - cited by: cwic_collapse.13
+- Wikipedia, "Revolutions of 1989" (as above)
+  - cited by: cwic_collapse.14
+- Wikipedia, "Solidarity (Polish trade union)", https://en.wikipedia.org/wiki/Solidarity_(Polish_trade_union) (read 3 December 2026)
+  - cited by: cwic_collapse.1
+- Wikipedia, "Solidarity (Polish trade union)" (as above)
+  - cited by: cwic_collapse.3, cwic_collapse.6
+- Wikipedia, "Soviet economic blockade of Lithuania", https://en.wikipedia.org/wiki/Soviet_economic_blockade_of_Lithuania (read 3 December 2026). Supports the tooltip of option a: the Kremlin launched a blockade "on 18 April"
+  - cited by: cwic_collapse.21
+- Wikipedia, "Soviet economic blockade of Lithuania" (as above)
+  - cited by: cwic_collapse.23
+
+### `JAP_1980_events.txt`
+
+Events with a sources comment: 3.
+
+
+Source notes written as prose:
+
+- `jap_1980.0`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
+- `jap_1980.1`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
+- `jap_1980.2`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html

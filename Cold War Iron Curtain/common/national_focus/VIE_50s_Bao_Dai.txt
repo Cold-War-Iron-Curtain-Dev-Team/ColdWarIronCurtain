@@ -728,6 +728,13 @@ focus_tree = {
 		y = 1
 		available = {
 			date > 1952.05.30
+			OR = {
+				has_character = VIE_PM_Nguyen_Van_Tam
+				AND = {
+					country_exists = FRE
+					FRE = { has_character = VIE_PM_Nguyen_Van_Tam }
+				}
+			}
 			custom_trigger_tooltip = {
 				tooltip = VIE_PM_Open_tt
 				has_country_flag = {
@@ -737,6 +744,7 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
+			fre_cefeo_recall_tam_to_saigon = yes
 			hidden_effect = {
 				unlock_national_focus = VIE_PM_Tam
 
@@ -1267,6 +1275,52 @@ focus_tree = {
 			}
 			refresh_favoritism_minigame = yes
 			mark_focus_tree_layout_dirty = yes
+		}
+	}
+	focus = {
+		id = VIE_Assign_Ha_Thuc_Ky_PM
+		icon = GFX_VIE_Diem_Legalize_the_Nationalists
+		cost = 1.4
+		relative_position_id = VIE_Recall_Diem
+		prerequisite = {
+			focus = VIE_Recall_Diem
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				has_game_rule = { rule = VIE_ai_pm_selection option = DEFAULT }
+				is_historical_focus_on = yes
+			}
+			modifier = {
+				factor = 0
+				has_game_rule = { rule = VIE_ai_pm_selection option = VIE_AI_PMSEL_HISTORICAL }
+			}
+			modifier = {
+				factor = 100
+				has_game_rule = { rule = VIE_ai_pm_selection option = VIE_AI_PMSEL_ALTERNATE }
+			}
+		}
+		x = 0
+		y = 1
+		available = {
+			has_country_flag = VIE_PM_Ngo_Dinh_Diem_Retired
+			NOT = { has_country_flag = VIE_DV_Took_Office }
+			NOT = { has_country_flag = VIE_DV_Sent_For }
+			NOT = { has_global_flag = VIE_Republic_Proclaimed }
+			custom_trigger_tooltip = {
+				tooltip = VIE_PM_Open_tt
+				has_country_flag = {
+					flag = VIE_PM_Open
+					value = 2
+				}
+			}
+		}
+		completion_reward = {
+			custom_effect_tooltip = VIE_Assign_Ha_Thuc_Ky_PM_tt
+			set_country_flag = VIE_DV_Route_Throne
+			set_country_flag = VIE_DV_Sent_For
+			country_event = { id = DaiVietPM.2 hours = 1 }
 		}
 	}
 	focus = {
@@ -3094,8 +3148,9 @@ focus_tree = {
 		    add_stability = -0.1
 
     		add_to_variable = { Toan_Radicalism = 1 }
-            add_to_variable = { DanXa_SF = 0.02 }
-    		add_to_variable = { DanXa_RP = 0.02 }
+            add_to_variable = { DanXa_SF = 0.02 tooltip = stability_factor_tt }
+    		add_to_variable = { DanXa_RP = 0.02 tooltip = recruitable_population_factor_tt }
+    		force_update_dynamic_modifier = yes
 			set_temp_variable = { corruption_change_temp = -0.02 }
 			cwic_change_corruption = yes
 		}
@@ -3115,8 +3170,9 @@ focus_tree = {
 			set_temp_variable = { favoritism_change = 5 }
 			VIE_Change_Main_Favoritism = yes
 			add_to_variable = { Toan_Radicalism = 1 }
-            add_to_variable = { DanXa_SF = 0.02 }
-    		add_to_variable = { DanXa_CG = -0.02 }
+            add_to_variable = { DanXa_SF = 0.02 tooltip = stability_factor_tt }
+    		add_to_variable = { DanXa_CG = -0.02 tooltip = consumer_goods_factor_tt }
+    		force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -3131,7 +3187,8 @@ focus_tree = {
 		y = 1
 		completion_reward = {
     		add_to_variable = { Toan_Radicalism = 1 }
-    		add_to_variable = { DanXa_RS = 0.02 }
+    		add_to_variable = { DanXa_RS = 0.02 tooltip = research_speed_factor_tt }
+    		force_update_dynamic_modifier = yes
             add_tech_bonus = {
                 name = industrial_bonus
 				bonus = 0.2
@@ -3229,8 +3286,9 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_political_power = 30
-			add_to_variable = { DanXa_SF = 0.02 }
-			add_to_variable = { DanXa_CG = -0.02 }
+			add_to_variable = { DanXa_SF = 0.02 tooltip = stability_factor_tt }
+			add_to_variable = { DanXa_CG = -0.02 tooltip = consumer_goods_factor_tt }
+			force_update_dynamic_modifier = yes
 			add_to_variable = { Toan_Radicalism = 1 }
 		}
 	}
@@ -3246,7 +3304,8 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_political_power = 25
-			add_to_variable = { DanXa_RP = 0.02 }
+			add_to_variable = { DanXa_RP = 0.02 tooltip = recruitable_population_factor_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -3300,7 +3359,8 @@ focus_tree = {
 			add_political_power = 30
 			set_temp_variable = { favoritism_change = 5 }
 			VIE_Change_Alt_Favoritism = yes
-			add_to_variable = { DanXa_PP = 0.02 }
+			add_to_variable = { DanXa_PP = 0.02 tooltip = political_power_gain_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -4255,9 +4315,9 @@ focus_tree = {
 			add_stability = 0.05
 			if = {
 				limit = { has_idea = VIE_Phong_Trao_Cach_Mang_Quoc_Gia }
-				swap_ideas = { remove_idea = VIE_Phong_Trao_Cach_Mang_Quoc_Gia add_idea = VIE_Can_Lao_Party }
+				remove_ideas = VIE_Phong_Trao_Cach_Mang_Quoc_Gia
 			}
-			else = { add_ideas = VIE_Can_Lao_Party }
+			VIE_regime_can_lao_party = yes
 			set_country_flag = VIE_Can_Lao_Founded
 			set_temp_variable = { favoritism_change = 10 }
 			VIE_Change_Alt_Favoritism = yes
@@ -5753,6 +5813,116 @@ focus_tree = {
 		completion_reward = {
 			country_event = BaoDai.9
 			news_event = { id = Diem.11 days = 2 random_hours = 12 }
+		}
+	}
+	focus = {
+		id = VIE_PM_Ha_Thuc_Ky
+		icon = GFX_VIE_Contact_DaiViet_War_Bases
+		cost = 1.4
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIE_PM_Ha_Thuc_Ky_availability_tt
+				has_country_leader = {
+					character = VIE_Ha_Thuc_Ky
+					ruling_only = yes
+				}
+			}
+		}
+		available = {
+			always = no
+		}
+		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
+		}
+	}
+	focus = {
+		id = VIE_DV_Reward_the_Officers
+		icon = GFX_VIE_Diem_Promote_Loyalist_Officers
+		cost = 2
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		relative_position_id = VIE_PM_Ha_Thuc_Ky
+		prerequisite = {
+			focus = VIE_PM_Ha_Thuc_Ky
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 2
+				has_country_flag = VIE_DV_Route_Coup
+			}
+		}
+		completion_reward = {
+			add_war_support = 0.03
+			army_experience = 10
+			set_temp_variable = { favoritism_change = 5 }
+			VIE_Change_Alt_Favoritism = yes
+		}
+	}
+	focus = {
+		id = VIE_DV_Party_in_the_Ministries
+		icon = GFX_VIE_Reward_Loyal_Political_Parties
+		cost = 2
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		relative_position_id = VIE_PM_Ha_Thuc_Ky
+		prerequisite = {
+			focus = VIE_PM_Ha_Thuc_Ky
+		}
+		ai_will_do = {
+			base = 1
+		}
+		completion_reward = {
+			add_political_power = 35
+			add_stability = -0.02
+		}
+	}
+	focus = {
+		id = VIE_DV_The_Chief_of_States_Premier
+		icon = GFX_VIE_Solidify_BaoDai_Authority
+		cost = 2
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		relative_position_id = VIE_PM_Ha_Thuc_Ky
+		prerequisite = {
+			focus = VIE_PM_Ha_Thuc_Ky
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 2
+				has_country_flag = VIE_DV_Route_Coup
+			}
+		}
+		completion_reward = {
+			add_stability = 0.03
+			set_temp_variable = { favoritism_change = 10 }
+			VIE_Change_Main_Favoritism = yes
+		}
+	}
+	focus = {
+		id = VIE_DV_Diems_People
+		icon = GFX_VIE_Contain_Diem_Socialist_Ambitions
+		cost = 2
+		relative_position_id = VIE_Fly_to_France
+		x = 0
+		y = 2
+		relative_position_id = VIE_PM_Ha_Thuc_Ky
+		prerequisite = {
+			focus = VIE_PM_Ha_Thuc_Ky
+		}
+		ai_will_do = {
+			base = 1
+		}
+		completion_reward = {
+			add_stability = 0.02
+			add_political_power = 25
 		}
 	}
 }

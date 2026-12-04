@@ -14,15 +14,13 @@ Generate_Current_Creditor_List = {
                 }
             }
             add_to_array = { currentDebtTotalsArray = debtTotalsArray^i }
-            add_to_array = { currentDebtPaymentArray = debtPaymentArray^i }
             add_to_array = { currentDebtOwnerArray = debtOwnerArray^i }
-            set_variable = {
-                interest_rate_array_adj = debtInterestArray^i
-            }
-            add_to_variable = {
-                interest_rate_array_adj = -1
-            }
-            add_to_array = { currentDebtInterestArray = interest_rate_array_adj }
+            add_to_array = { currentDebtInterestArray = debtInterestArray^i }
+            set_temp_variable = { purchase_amount_temp = debtTotalsArray^i }
+            set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^i }
+            set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^i }
+            cwic_next_bilateral_payment = yes
+            add_to_array = { currentDebtPaymentArray = cwic_bilateral_payment_temp }
         }
     }
 }
@@ -792,6 +790,15 @@ cwic_seed_conventional_economy = {
 	cwic_seed_starting_money = yes
 	cwic_seed_starting_fx_balance = yes
 	if = { limit = { date < 1949.7.1 } cwic_seed_starting_debt = yes }
+	else_if = {
+		limit = {
+			cwic_economy_enabled = yes
+			cwic_started_from_1980_bookmark = yes
+			date < 1980.1.2
+			NOT = { has_country_flag = cwic_opening_debt_1980_seeded }
+		}
+		cwic_seed_1980_starting_debt = yes
+	}
 	cwic_cg_monthly_master_tick = yes
 
 	CWIC_clean_initial_gdp_record = yes

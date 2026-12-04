@@ -1,7 +1,5 @@
-	#Misc
 	add_namespace = VIE_Mechanics
 
-	#Political
 	add_namespace = Elysee_Accord
 	add_namespace = CCC_Unification_Choices
 	add_namespace = CCC_Unification
@@ -10,6 +8,7 @@
 	add_namespace = Etat_du_Vietnam
 
 	add_namespace = BaoDai
+	add_namespace = DaiVietPM
 	add_namespace = HoangLienRevolt
 	add_namespace = French_Coup
 	add_namespace = French_Hinh
@@ -46,7 +45,6 @@
 	add_namespace = VIE_Lien_Minh
 	add_namespace = VIE_Sect_Intro
 
-	#Diplomacy
 	add_namespace = VIE_USA_Support
 	add_namespace = VIE_Chinese_Cooperation
 	add_namespace = VIE_Malaysia
@@ -58,23 +56,19 @@
 	add_namespace = Crown_Domains
 	add_namespace = VIE_Pulo_Condore
 
-	#Military
 	add_namespace = VNA
 	add_namespace = VIE_Sect_Militias
 	add_namespace = VIE_Leroy
 	add_namespace = VIE_PQC_Mil
 	add_namespace = VNG
 
-	#Economy
 	add_namespace = VIE_Econ_SelfDem
 	add_namespace = TruongSa_Islands
 	add_namespace = MayDay_Parade
 
-	#Wars
 	add_namespace = VIE_Northern_Question
 	add_namespace = VIE_China_Civil_War
 
-	#USA FP
 	add_namespace = USA_VIE
 	add_namespace = USA_VIE_CuongDe_Installation
 	add_namespace = USA_VIN_Reunification
@@ -1369,8 +1363,14 @@ country_event = {
 	option = {
 		name = Etat_du_Vietnam.6.a
 
-		VIE_Bao_Dai = { set_portraits = { civilian = { large = GFX_Bao_Dai_1950 } } }
-		FUL_Bao_Dai = { set_portraits = { civilian = { large = GFX_Bao_Dai_1950 } } }
+		if = {
+			limit = { has_character = VIE_Bao_Dai }
+			VIE_Bao_Dai = { set_portraits = { civilian = { large = GFX_Bao_Dai_1950 } } }
+		}
+		if = {
+			limit = { FUL = { has_character = FUL_Bao_Dai } }
+			FUL_Bao_Dai = { set_portraits = { civilian = { large = GFX_Bao_Dai_1950 } } }
+		}
 		set_country_flag = VIE_No_Initial_PM
 		set_country_flag = {
 			flag = VIE_PM_Open
@@ -1816,7 +1816,7 @@ country_event = {
 }
 
 country_event = {
-	id = BaoDai.16 #Cuongde death
+	id = BaoDai.16
 	immediate = {
 		hidden_effect = {
 			if = {
@@ -2038,12 +2038,12 @@ country_event = {
     		}
 			keep_current_politics = yes
 		}
-		add_ideas = VIE_Independent_Facade
+		VIE_regime_independent_facade = yes
 		add_stability = 0.05
 		set_country_flag = VIE_French_Self_Governance_End
 		news_event = { id = French_Hinh.0 hours = 12 }
 		hidden_effect = {
-			country_event = { id = Diem.62 days = 1 }	# the junta tree ends here too
+			country_event = { id = Diem.62 days = 1 }
 		}
 	}
 }
@@ -2068,12 +2068,12 @@ country_event = {
     		}
 			keep_current_politics = yes
 		}
-		add_ideas = VIE_French_Province
+		VIE_regime_french_province = yes
 		add_stability = -0.10
 		set_country_flag = VIE_French_Province_End
 		news_event = { id = French_Hinh.100 hours = 12 }
 		hidden_effect = {
-			country_event = { id = Diem.62 days = 1 }	# the junta tree ends here too
+			country_event = { id = Diem.62 days = 1 }
 		}
 	}
 }
@@ -2458,7 +2458,7 @@ country_event = {
 		VIE_Change_Main_Favoritism = yes
 		set_temp_variable = { influence_change = 10 }
 		VIE_Change_Domestic_Influence = yes
-		set_temp_variable = { daiviet_threat_change = 10 }	# the party had backed him, and his officers go where he goes
+		set_temp_variable = { daiviet_threat_change = 10 }
 		VIE_daiviet_threat_change = yes
 		add_opinion_modifier = {
 			target = FRA
@@ -2478,7 +2478,7 @@ country_event = {
 
 		add_political_power = -25
 		add_stability = 0.05
-		set_country_flag = VIE_Hinh_Bought_Off	# ends the coup risk, but the premier never gets the army
+		set_country_flag = VIE_Hinh_Bought_Off
 		clr_country_flag = VIE_Hinh_Crisis
 		set_temp_variable = { favoritism_change = 10 }
 		VIE_Change_Main_Favoritism = yes
@@ -2608,7 +2608,7 @@ country_event = {
 		set_country_flag = VIE_Diem_Referendum_Won
 		VIE_seat_national_revolution_committee = yes
 		news_event = { id = Diem.10 hours = 6 random_hours = 6 }
-		country_event = { id = BaoDai.9 days = 30 }	# fallback: VIE_Diem_Proclaim_the_Republic normally gets there first
+		country_event = { id = BaoDai.9 days = 30 }
 	}
 }
 
@@ -2640,7 +2640,7 @@ country_event = {
 		set_country_flag = VIE_Diem_Referendum_Won
 		VIE_seat_national_revolution_committee = yes
 		news_event = { id = Diem.10 hours = 6 random_hours = 6 }
-		country_event = { id = BaoDai.9 days = 45 }	# fallback: VIE_Diem_Proclaim_the_Republic normally gets there first
+		country_event = { id = BaoDai.9 days = 45 }
 	}
 }
 
@@ -2809,14 +2809,14 @@ country_event = {
 			VIE_calculate_referendum_score = yes
 			if = {
 				limit = { check_variable = { VIE_Referendum_Score > 119 } }
-				country_event = { id = Diem.4 hours = 6 }	# landslide
+				country_event = { id = Diem.4 hours = 6 }
 			}
 			else_if = {
 				limit = { check_variable = { VIE_Referendum_Score > 69 } }
-				country_event = { id = Diem.5 hours = 6 }	# contested win
+				country_event = { id = Diem.5 hours = 6 }
 			}
 			else = {
-				country_event = { id = Diem.6 hours = 6 }	# Bao Dai survives
+				country_event = { id = Diem.6 hours = 6 }
 			}
 		}
 		ai_chance = {
@@ -2975,7 +2975,7 @@ country_event = {
 			ideology = monarchism
 			popularity = -0.05
 		}
-		set_temp_variable = { favoritism_change = -25 }	# the throne loses its own regiment
+		set_temp_variable = { favoritism_change = -25 }
 		VIE_Change_Main_Favoritism = yes
 		set_temp_variable = { favoritism_change = 15 }
 		VIE_Change_Alt_Favoritism = yes
@@ -3310,7 +3310,7 @@ country_event = {
 		name = Diem.76.a
 
 		add_political_power = -35
-		add_ideas = VIE_Dac_Phu_Cong_Dan_Vu
+		VIE_regime_civil_action = yes
 		set_country_flag = VIE_Diem_Civil_Action_Founded
 		set_temp_variable = { money_to_gain = -0.3 }
 		add_money_with_tooltip_effect = yes
@@ -3427,7 +3427,7 @@ country_event = {
 		name = Diem.79.a
 
 		add_political_power = -25
-		add_ideas = VIE_Phu_Tong_Uy_Di_Cu
+		VIE_regime_refugee_commissariat = yes
 		set_temp_variable = { money_to_gain = -0.1 }
 		add_money_with_tooltip_effect = yes
 		set_temp_variable = { hinh_standoff_change = 10 }
@@ -3477,7 +3477,7 @@ country_event = {
 	option = {
 		name = Diem.80.b
 
-		add_ideas = VIE_Nhu_Political_Counsellor
+		VIE_regime_nhu_counsellor = yes
 		set_country_flag = VIE_Diem_Nhu_Deputy
 		set_temp_variable = { influence_change = 10 }
 		VIE_Change_Domestic_Influence = yes
@@ -4787,8 +4787,9 @@ country_event = {
 		set_temp_variable = { favoritism_change = 5 }
 		VIE_Change_Alt_Favoritism = yes
 		add_to_variable = { Toan_Radicalism = 1 }
-		add_to_variable = { DanXa_PP = 0.02 }
-		add_to_variable = { DanXa_SF = 0.02 }
+		add_to_variable = { DanXa_PP = 0.02 tooltip = political_power_gain_tt }
+		add_to_variable = { DanXa_SF = 0.02 tooltip = stability_factor_tt }
+		force_update_dynamic_modifier = yes
 		custom_effect_tooltip = toan_moderate_tt
 	}
 
@@ -4799,9 +4800,10 @@ country_event = {
 		set_temp_variable = { favoritism_change = -5 }
 		VIE_Change_Alt_Favoritism = yes
 		add_to_variable = { Toan_Radicalism = 2 }
-		add_to_variable = { DanXa_RS = 0.02 }
-		add_to_variable = { DanXa_RP = 0.02 }
-		add_to_variable = { DanXa_CG = -0.02 }
+		add_to_variable = { DanXa_RS = 0.02 tooltip = research_speed_factor_tt }
+		add_to_variable = { DanXa_RP = 0.02 tooltip = recruitable_population_factor_tt }
+		add_to_variable = { DanXa_CG = -0.02 tooltip = consumer_goods_factor_tt }
+		force_update_dynamic_modifier = yes
 		custom_effect_tooltip = toan_radical_tt
 	}
 }
@@ -4870,9 +4872,10 @@ country_event = {
 		add_stability = 0.05
 		set_temp_variable = { favoritism_change = -5 }
 		VIE_Change_Alt_Favoritism = yes
-		add_to_variable = { DanXa_PP = 0.02 }
-		add_to_variable = { DanXa_SF = 0.02 }
-		add_to_variable = { DanXa_RP = 0.02 }
+		add_to_variable = { DanXa_PP = 0.02 tooltip = political_power_gain_tt }
+		add_to_variable = { DanXa_SF = 0.02 tooltip = stability_factor_tt }
+		add_to_variable = { DanXa_RP = 0.02 tooltip = recruitable_population_factor_tt }
+		force_update_dynamic_modifier = yes
 		add_ideas = cach_mang_dan_toc
 		add_to_variable = { Toan_Radicalism = -1 }
 	}
@@ -4884,8 +4887,9 @@ country_event = {
 		add_war_support = 0.05
 		set_temp_variable = { favoritism_change = -10 }
 		VIE_Change_Alt_Favoritism = yes
-		add_to_variable = { DanXa_SF = 0.02 }
-		add_to_variable = { DanXa_RP = 0.04 }
+		add_to_variable = { DanXa_SF = 0.02 tooltip = stability_factor_tt }
+		add_to_variable = { DanXa_RP = 0.04 tooltip = recruitable_population_factor_tt }
+		force_update_dynamic_modifier = yes
 		add_ideas = cach_mang_dan_toc
 		add_to_variable = { Toan_Radicalism = 1 }
 	}
@@ -5297,7 +5301,6 @@ country_event = {
 	}
 }
 
-#1955 - Kiep-Hoa reaches Saigon
 country_event = {
 	id = VIE_Historical.11
 	immediate = { }
@@ -6202,7 +6205,7 @@ country_event = {
 }
 
 country_event = {
-	id = CuongDe.17 #Death of Nam-Hung
+	id = CuongDe.17
 	immediate = { }
 	title = CuongDe.17.t
 	desc = CuongDe.17.d
@@ -6245,7 +6248,7 @@ country_event = {
 }
 
 news_event = {
-	id = CuongDe.101 #Death of Nam-Hung
+	id = CuongDe.101
 	immediate = { }
 	title = CuongDe.101.t
 	desc = CuongDe.101.d
@@ -7712,7 +7715,7 @@ country_event = {
 	id = VIE_Saigon_Captured.1
 	title = VIE_Saigon_Captured.1.t
 	desc = VIE_Saigon_Captured.1.d
-	picture = GFX_Fall_of_Sichuan # placeholder for now while looking for better pic
+	picture = GFX_Fall_of_Sichuan
 
 	fire_only_once = yes
 
@@ -8384,7 +8387,7 @@ country_event = {
 				factor = 3
 				has_opinion = { target = VIE value > 0 }
 			}
-			modifier = {	# OTL Cambodia never renounced the claim
+			modifier = {
 				factor = 0.25
 				is_historical_focus_on = yes
 			}
@@ -9588,7 +9591,6 @@ country_event = {
 
 #END
 
-### NEWS EVENTS ###
 
 news_event = {
 	id = Etat_du_Vietnam.0
@@ -9949,7 +9951,6 @@ news_event = {
 }
 
 
-	#Political
 	add_namespace = QuyChe_16
 	add_namespace = BaoDai_Personality_Cult
 	add_namespace = FireWater_Kings
@@ -9962,17 +9963,14 @@ news_event = {
 	add_namespace = FUL_DanVuong_Model
 	add_namespace = CuongDe_Annexation
 
-	#Economic
 	add_namespace = FUL_Econ_Committee
 	add_namespace = Colonel_Massau
 	add_namespace = French_Econ_Aid
 	add_namespace = Central_Highland_Railway
 
-	#Military
 	add_namespace = FUL_Armed_Forces
 	add_namespace = Militarize_Viet_Border
 
-	#Diplomacy
 	add_namespace = DaLat_Question
 
 ### COUNTRY EVENTS ###
@@ -10120,7 +10118,7 @@ country_event = {
 	immediate = { }
 	title = Du_So_21.2.t
 	desc = Du_So_21.2.d
-	picture = GFX_Du_So_21.1 # Reusing due to similarity
+	picture = GFX_Du_So_21.1
 
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -10132,7 +10130,14 @@ country_event = {
 		if = {
 			limit = {
 				country_exists = FUL
-				FUL = { is_subject_of = ROOT }
+				FUL = {
+					NOT = { has_war_with = ROOT }
+					OR = {
+						is_subject_of = ROOT
+						is_subject = no
+						is_subject_of = FRA
+					}
+				}
 			}
 			annex_country = {
 				target = FUL
@@ -10166,7 +10171,7 @@ country_event = {
 	immediate = { }
 	title = Autonomous_FUL_Republic.2.t
 	desc = Autonomous_FUL_Republic.2.d
-	picture = GFX_Autonomous_FUL_Republic.1 # Reuses Autonomous_FUL_Republic.1 due to similarity
+	picture = GFX_Autonomous_FUL_Republic.1
 
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -10357,7 +10362,7 @@ country_event = {
 	immediate = { }
 	title = CuongDe_Annexation.1.t
 	desc = CuongDe_Annexation.1.d
-	picture = GFX_Du_So_21.1 # Reusing due to similarity
+	picture = GFX_Du_So_21.1
 
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -10374,7 +10379,7 @@ country_event = {
 	immediate = { }
 	title = CuongDe_Annexation.2.t
 	desc = CuongDe_Annexation.2.d
-	picture = GFX_Du_So_21.1 # Reusing due to similarity
+	picture = GFX_Du_So_21.1
 
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -12162,7 +12167,6 @@ country_event = {
 		indochina_struggle_american_north_vietnam = yes
 	}
 }
-### NEWS EVENTS ###
 
 news_event = {
 	id = Autonomous_FUL_Republic.0
@@ -12558,5 +12562,52 @@ country_event = {
 			limit = { country_exists = VIE }
 			VIE = { set_country_flag = VIE_US_industry_investment_resolved }
 		}
+	}
+}
+
+country_event = {
+	id = DaiVietPM.1
+	immediate = { }
+	title = DaiVietPM.1.t
+	desc = DaiVietPM.1.d
+	picture = GFX_DaiViet.2
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DaiVietPM.1.a
+		add_stability = -0.05
+		VIE_DV_remove_Diem = yes
+		set_country_flag = VIE_DV_Route_Coup
+		set_country_flag = VIE_DV_Sent_For
+		custom_effect_tooltip = VIE_DV_Coup_tt
+		hidden_effect = {
+			country_event = { id = DaiVietPM.2 days = 2 }
+		}
+	}
+}
+
+country_event = {
+	id = DaiVietPM.2
+	immediate = { }
+	title = DaiVietPM.2.t
+	desc = {
+		text = DaiVietPM.2.d_coup
+		trigger = { has_country_flag = VIE_DV_Route_Coup }
+	}
+	desc = {
+		text = DaiVietPM.2.d_throne
+		trigger = { NOT = { has_country_flag = VIE_DV_Route_Coup } }
+	}
+	picture = GFX_Generic_1950s_Saigon
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = DaiVietPM.2.a
+		VIE_Ha_Thuc_Ky_take_office = yes
+		VIE_DV_starting_hand = yes
 	}
 }

@@ -129,25 +129,23 @@ cwic_take_loan = {
 			limit = { check_variable = { purchase_amount_temp > 0 } }
 			if = {
 				limit = { check_variable = { lender_temp = 11 } }
-				set_temp_variable = { cwic_loan_total = loan_interest_temp }
-				divide_temp_variable = { cwic_loan_total = 100 }
-				multiply_temp_variable = { cwic_loan_total = loan_years_temp }
-				add_to_temp_variable = { cwic_loan_total = 1 }
-				multiply_temp_variable = { cwic_loan_total = purchase_amount_temp }
+				# New bilateral tranches use status 12. Keep saved status 11 contracts on their original schedule.
 				set_temp_variable = { cwic_loan_payment = loan_years_temp }
 				multiply_temp_variable = { cwic_loan_payment = 12 }
 				clamp_temp_variable = { var = cwic_loan_payment min = 1 }
-				set_temp_variable = { cwic_loan_payment_monthly = cwic_loan_total }
+				set_temp_variable = { cwic_loan_payment_monthly = purchase_amount_temp }
 				divide_temp_variable = { cwic_loan_payment_monthly = cwic_loan_payment }
+				clamp_temp_variable = { var = cwic_loan_payment_monthly min = 0.00001 max = purchase_amount_temp }
 				set_temp_variable = { cwic_loan_interest_frac = loan_interest_temp }
 				divide_temp_variable = { cwic_loan_interest_frac = 100 }
-				add_to_array = { debtTotalsArray = cwic_loan_total }
+				add_to_array = { debtTotalsArray = purchase_amount_temp }
 				add_to_array = { debtOwnerArray = event_target:cwic_loan_lender }
-				add_to_array = { debtOwnerDomesticStatusArray = 11 }
+				add_to_array = { debtOwnerDomesticStatusArray = 12 }
 				add_to_array = { debtInterestArray = cwic_loan_interest_frac }
 				add_to_array = { debtPaymentArray = cwic_loan_payment_monthly }
-				add_to_variable = { currentDebtPayments = cwic_loan_payment_monthly }
-				add_to_variable = { currentDebt = cwic_loan_total }
+				add_to_variable = { currentDebt = purchase_amount_temp }
+				cwic_next_bilateral_payment = yes
+				add_to_variable = { currentDebtPayments = cwic_bilateral_payment_temp }
 				event_target:cwic_loan_lender = {
 					if = {
 						limit = {
@@ -165,6 +163,36 @@ cwic_take_loan = {
 				limit = { NOT = { check_variable = { loan_no_payout_temp = 1 } } }
 				add_to_variable = { currentMoney = purchase_amount_temp }
 			}
+		}
+	}
+}
+
+# Inputs: outstanding principal, fixed monthly principal installment, annual interest fraction.
+# The ordinary service loop charges interest after taking this month's principal.
+cwic_next_bilateral_payment = {
+	set_temp_variable = {
+		cwic_bilateral_payment_temp = {
+			value = cwic_loan_payment_monthly
+			min = purchase_amount_temp
+		}
+	}
+	set_temp_variable = {
+		cwic_bilateral_payment_temp = {
+			value = purchase_amount_temp
+			subtract = cwic_bilateral_payment_temp
+			multiply = cwic_loan_interest_frac
+			divide = 12
+			add = cwic_bilateral_payment_temp
+		}
+	}
+}
+
+# Borrower scope; i is the live ledger entry and the payment is already debited.
+cwic_credit_bilateral_loan_lender = {
+	if = {
+		limit = { check_variable = { debtOwnerArray^i > 0 } }
+		var:debtOwnerArray^i = {
+			add_to_variable = { currentMoney = cwic_bilateral_payment_temp }
 		}
 	}
 }

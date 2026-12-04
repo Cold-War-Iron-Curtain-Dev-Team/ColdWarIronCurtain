@@ -541,11 +541,11 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
+	# Fired by the waiter of the Gdansk chain (CWIC_Soviet_Collapse_effects.txt) once Russia has
+	# declared sovereignty. The super event goes to every human player (the effect loops over
+	# them), so it is shown even when the Soviet Union is run by the AI.
 	immediate = {
-		if = {
-			limit = { is_ai = no }
-			Super_Event_GKCHP_Play = yes
-		}
+		Super_Event_GKCHP_Play = yes
 	}
 
 	option = {
@@ -567,14 +567,13 @@ news_event = {
 	show_major = { CWIC_news_world_fx = yes }
 
 	is_triggered_only = yes
+	# A major page runs its options again for every country that receives it, so the dissolution
+	# (option a) and the civil-war test (option b) are for the Soviet Union alone; everyone else
+	# gets option c, which does nothing. The super event is shown by cwic_collapse.101, which
+	# sends this page at the end of the Gdansk chain (CWIC_Soviet_Collapse_effects.txt).
 	option = {
 		name = Soviet_End.1.a
-        if = {
-            limit = {
-                is_ai = no
-            }
-            Super_Event_Fall_of_Soviet_Union_Play = yes
-        }
+		trigger = { original_tag = SOV }
 		SOV = {
 				release = EST
 				release = LAT
@@ -600,7 +599,6 @@ news_event = {
 				release = TAJ
 				release = BLR
 				release = KYR
-				release = ARM
 				release = AZR
 				release = KAZ
 				release = TMS
@@ -609,6 +607,14 @@ news_event = {
 				capital_scope = {
 					transfer_state_to = RUS
 				}
+			}
+			# A player of the Soviet Union moves to Russia before Russia annexes what is left of
+			# the Union, so the player is never left on a country that no longer exists.
+			if = {
+				limit = {
+					original_tag = SOV
+				}
+				RUS = { change_tag_from = SOV }
 			}
 			RUS = {
 				annex_country = {
@@ -827,12 +833,6 @@ news_event = {
 				add_stability = 0.35
 				add_war_support = 0.15
 			}
-			if = {
-				limit = {
-					original_tag = SOV
-				}   
-				RUS = { change_tag_from = SOV }
-			}
 			set_global_flag = Soviet_Dissolution
 			set_global_flag = CWIC_90S_POST_SOVIET_ORDER
 			clr_global_flag = CWIC_90S_CONTINUED_BIPOLAR_ORDER
@@ -851,15 +851,21 @@ news_event = {
 			}
 	}
 	option = {
+		name = Soviet_End.1.c
+		trigger = { NOT = { original_tag = SOV } }
+	}
+	# The civil-war test: only for a Soviet player who has switched on the USSR debug tools
+	# (ZZZ_USSR_debug_breakup.txt). Soviet_End_civil_war stops the page from being sent again.
+	option = {
 		name = Soviet_End.1.b
+		trigger = {
+			original_tag = SOV
+			has_country_flag = ussr_debug_tools_enabled
+		}
 		ai_chance = {
 			factor = 0
 		}
-        if = {
-            limit = {
-                is_ai = no
-            }
-        }
+		set_global_flag = Soviet_End_civil_war
 			RNU = {
 				transfer_state = 208
 			}
