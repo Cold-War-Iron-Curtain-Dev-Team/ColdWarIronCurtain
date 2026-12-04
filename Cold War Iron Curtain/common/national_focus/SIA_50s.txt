@@ -90,8 +90,7 @@ focus_tree = {
 		cost = 5
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.1 }
-			cwic_change_money = yes
+			increase_military_policy = yes
 			custom_effect_tooltip = SIA_Increase_Thai_Royal_Army_Budgets_Pol_tt
 			complete_national_focus = SIA_Increase_Thai_Royal_Army_Budgets
 		}
@@ -187,7 +186,10 @@ focus_tree = {
 			SIA_Diamond_Ring_Support_effect = yes
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -255,11 +257,23 @@ focus_tree = {
 		prerequisite = { focus = SIA_Reinstate_Former_Anti_Communist_Laws }
 
 		cost = 5
+		bypass = {
+			NOT = { country_exists = USA }
+		}
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.5 }
-			cwic_change_money = yes
-			add_offsite_building = { type = industrial_complex level = 1 }
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				set_temp_variable = { Credit_Progress_Adjuster = 10 }
+				increase_credit_rating_progress = yes
+				if = {
+					limit = { owns_state = 883 }
+					883 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 		}
 
 		ai_will_do = { factor = 1 }
@@ -286,7 +300,10 @@ focus_tree = {
 			custom_effect_tooltip = historical_choice_tt
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = SIA_The_Manhattan_Rebellion
@@ -301,6 +318,7 @@ focus_tree = {
 			has_country_flag = SIA_The_Manhattan_Rebellion_flag
 		}
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
 		}
 
 		ai_will_do = { factor = 1 }
@@ -323,27 +341,29 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -2 }
-			cwic_change_money = yes
+			increase_navy_policy = yes
 			navy_experience = 10
 			add_stability = 0.05
 			random_owned_state = {
 				limit = {
 					free_building_slots = {
 						building = dockyard
-						size > 1
+						size > 0
 						include_locked = no
 					}
 				}
 				add_building_construction = {
 					type = dockyard
-					level = 2
+					level = 1
 					instant_build = yes
 				}
 			}
 		}
 
-		ai_will_do = { factor = 1500 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -364,8 +384,7 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 5 }
-			cwic_change_money = yes
+			decrease_navy_policy = yes
 			every_owned_state = {
 				set_building_level = {
 					type = dockyard
@@ -389,7 +408,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 500 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -480,8 +502,13 @@ focus_tree = {
 		prerequisite = { focus = SIA_The_Radio_Coup }
 
 		cost = 7
+		available = {
+			always = no
+		}
 
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
+			effect_tooltip = { add_timed_idea = { idea = SIA_Phibuns_Gamble_idea days = 730 } }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -501,8 +528,13 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Sarit_Supremacy }
 
 		cost = 7
+		available = {
+			always = no
+		}
 
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
+			effect_tooltip = { add_timed_idea = { idea = SIA_Phaos_Scheme_idea days = 730 } }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -522,8 +554,13 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Phaos_Scheme }
 
 		cost = 7
+		available = {
+			always = no
+		}
 
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
+			effect_tooltip = { add_timed_idea = { idea = SIA_Sarit_Supremacy_idea days = 730 } }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -569,7 +606,7 @@ focus_tree = {
 
 		completion_reward = {
 			country_event = { id = SIA_POL.5 hours = 6 }
-			add_political_power = 150
+			add_political_power = 50
 			add_stability = 0.05
 		}
 
@@ -585,7 +622,7 @@ focus_tree = {
 
 		relative_position_id = SIA_Phibuns_Gamble
 
-		prerequisite = { focus = SIA_Tolerate_the_Isan_Culture }
+		prerequisite = { focus = SIA_Tolerate_the_Isan_Culture focus = SIA_Enforce_Thainess }
 
 		cost = 7
 
@@ -643,15 +680,23 @@ focus_tree = {
 
 		prerequisite = { focus = SIA_Purging_the_Sakdina_Clique }
 		mutually_exclusive = { focus = SIA_Maintain_US_CIA_Advisors }
-		prerequisite = { focus = SIA_Enforce_Thainess }
+		prerequisite = { focus = SIA_Enforce_Thainess focus = SIA_Tolerate_the_Isan_Culture }
 
 		cost = 7
 
 		completion_reward = {
 			add_ideas = SIA_neutrality_idea
+			if = {
+				limit = { country_exists = USA check_variable = { Sphere_Leader = USA.id } }
+				remove_from_sphere = yes
+			}
+			if = { limit = { country_exists = USA } reverse_add_opinion_modifier = { target = USA modifier = small_decrease } }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -665,17 +710,23 @@ focus_tree = {
 
 		prerequisite = { focus = SIA_Supress_the_Rajakru_and_Police_Clique }
 		mutually_exclusive = { focus = SIA_Return_to_Neutrality }
-		prerequisite = { focus = SIA_Enforce_Thainess }
+		prerequisite = { focus = SIA_Enforce_Thainess focus = SIA_Tolerate_the_Isan_Culture }
 
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.5 }
-			cwic_change_money = yes
-			add_offsite_building = { type = industrial_complex level = 2 }
+			increase_cpi_policy = yes
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				set_temp_variable = { Credit_Progress_Adjuster = 5 }
+				increase_credit_rating_progress = yes
+			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -712,7 +763,10 @@ focus_tree = {
 			add_stability = -0.05
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -781,7 +835,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -855,9 +912,12 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.5 }
-			cwic_change_money = yes
-			add_offsite_building = { type = industrial_complex level = 2 }
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				set_temp_variable = { Credit_Progress_Adjuster = 10 }
+				increase_credit_rating_progress = yes
+				reverse_add_opinion_modifier = { target = USA modifier = small_increase }
+			}
 		}
 
 		ai_will_do = { factor = 1 }
@@ -1163,7 +1223,7 @@ focus_tree = {
 			focus = SIA_Return_to_Neutrality
 		}
 		prerequisite = { focus = SIA_Influencing_Cambodge_and_Laos_Politics }
-		prerequisite = { focus = SIA_Tolerate_the_Isan_Culture }
+		prerequisite = { focus = SIA_Tolerate_the_Isan_Culture focus = SIA_Enforce_Thainess }
 
 		cost = 7
 
@@ -1265,9 +1325,15 @@ focus_tree = {
 
 		cost = 2.8
 
-		available = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SIA_CCW_Over_tt
+				has_global_flag = CCW_Over
+			}
+		}
 
 		completion_reward = {
+			custom_effect_tooltip = SIA_Fate_of_China_tt
 		}
 
 		ai_will_do = { factor = 1 }
@@ -1286,6 +1352,12 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Red_Star_above_China }
 
 		cost = 2.8
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SIA_White_Sun_tt
+				NOT = { PRC = { controls_state = 608 } }
+			}
+		}
 
 		completion_reward = {
 			reverse_add_opinion_modifier = {
@@ -1340,9 +1412,17 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_White_Sun_above_China }
 
 		cost = 2.8
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SIA_Red_Star_tt
+				country_exists = PRC
+				PRC = { controls_state = 608 }
+			}
+		}
 
 		completion_reward = {
-
+			increase_cpi_policy = yes
+			add_popularity = { ideology = communism popularity = -0.02 }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -1394,7 +1474,10 @@ focus_tree = {
 			SIA = { add_opinion_modifier = { target = CHI modifier = small_decrease } }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -1421,7 +1504,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -1462,8 +1548,7 @@ focus_tree = {
 		cost = 1.4
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.25 }
-			cwic_change_money = yes
+			step_towards_public = yes
 			reverse_add_opinion_modifier = {
 				target = CHI
 				modifier = medium_decrease
@@ -1552,13 +1637,15 @@ focus_tree = {
 		cost = 5.6
 
 		completion_reward = {
-			reverse_add_opinion_modifier = {
-				target = VIE
-				modifier = large_decrease
-			}
+			if = { limit = { country_exists = VIE } reverse_add_opinion_modifier = { target = VIE modifier = large_decrease } }
+			set_temp_variable = { indochina_phase_amount = 25 }
+			indochina_struggle_deescalate = yes
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -1576,10 +1663,14 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
-			VIE = { give_market_access = SIA }
+			indochina_struggle_add_pro_independence_diplomatic_points = yes
+			if = { limit = { country_exists = VIE } VIE = { give_market_access = SIA } }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -1596,7 +1687,20 @@ focus_tree = {
 		}
 
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = SIA_Bao_Dai_Collapsed_tt
+				OR = {
+					NOT = { country_exists = VIE }
+					AND = {
+						has_global_flag = Indochina_War_Over
+						286 = { NOT = { is_controlled_by = VIE } }
+					}
+					AND = {
+						date > 1955.10.26
+						286 = { NOT = { is_controlled_by = VIE } }
+					}
+				}
+			}
 		}
 
 		mutually_exclusive = { focus = SIA_Establish_Saigon_Embassy }
@@ -1624,7 +1728,15 @@ focus_tree = {
 		}
 
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = SIA_Bao_Dai_Survives_tt
+				country_exists = VIE
+				286 = { is_controlled_by = VIE }
+				OR = {
+					has_global_flag = Indochina_War_Over
+					date > 1955.10.26
+				}
+			}
 		}
 
 		mutually_exclusive = { focus = SIA_Collapse_of_Bao_Dais_Regime }
@@ -1666,7 +1778,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -1693,7 +1808,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -1814,8 +1932,7 @@ focus_tree = {
 		cost = 4.2
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.1 }
-			cwic_change_money = yes
+			increase_cpi_policy = yes
 			reverse_add_opinion_modifier = {
 				target = VIN
 				modifier = large_decrease
@@ -1862,14 +1979,24 @@ focus_tree = {
 		cost = 4.2
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.2 }
-			cwic_change_money = yes
-			YAN = {
-				add_offsite_building = { type = arms_factory level = 2 }
+			set_temp_variable = { corruption_change_temp = 0.02 }
+			cwic_change_corruption = yes
+			if = {
+				limit = { country_exists = YAN country_exists = BRM }
+				YAN = {
+					set_temp_variable = { BUR_idx = 11 }
+					set_temp_variable = { BUR_d_str = 5 }
+					set_temp_variable = { BUR_d_burm = 0 }
+					set_temp_variable = { BUR_d_friend = -2 }
+					BUR_apply_group_delta = yes
+				}
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -1888,14 +2015,25 @@ focus_tree = {
 		cost = 4.2
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.2 }
-			cwic_change_money = yes
-			KOK = {
-				add_offsite_building = { type = arms_factory level = 2 }
+			set_temp_variable = { corruption_change_temp = 0.01 }
+			cwic_change_corruption = yes
+			if = {
+				limit = { country_exists = KOK country_exists = BRM }
+				KOK = {
+					set_temp_variable = { BUR_idx = 8 }
+					set_temp_variable = { BUR_d_str = 5 }
+					set_temp_variable = { BUR_d_burm = 0 }
+					set_temp_variable = { BUR_d_friend = -2 }
+					BUR_apply_group_delta = yes
+				}
 			}
+			if = { limit = { country_exists = KOK } reverse_add_opinion_modifier = { target = KOK modifier = small_increase } }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -1968,7 +2106,13 @@ focus_tree = {
 		relative_position_id = SIA_Airdrop_Supplies_to_YANSA
 
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = SIA_Fate_of_YANSA_tt
+				OR = {
+					NOT = { country_exists = YAN }
+					date > 1953.4.23
+				}
+			}
 		}
 
 		prerequisite = { focus = SIA_Airdrop_Supplies_to_YANSA }
@@ -1999,6 +2143,9 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Intensify_YANSA_Support }
 
 		cost = 2.8
+		available = {
+			NOT = { country_exists = YAN }
+		}
 
 		completion_reward = {
 			country_event = { id = SIA_DIP_Yansa.3 hours = 6 }
@@ -2075,8 +2222,31 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Complete_Collapse_of_YANSA }
 
 		cost = 2.8
+		available = {
+			country_exists = YAN
+		}
 
 		completion_reward = {
+			set_temp_variable = { corruption_change_temp = 0.01 }
+			cwic_change_corruption = yes
+			if = {
+				limit = { country_exists = YAN country_exists = BRM }
+				YAN = {
+					set_temp_variable = { BUR_idx = 11 }
+					set_temp_variable = { BUR_d_str = 5 }
+					set_temp_variable = { BUR_d_burm = 0 }
+					set_temp_variable = { BUR_d_friend = -3 }
+					BUR_apply_group_delta = yes
+				}
+			}
+			if = {
+				limit = { country_exists = YAN }
+				send_equipment = {
+					equipment = infantry_equipment_0
+					amount = 2000
+					target = YAN
+				}
+			}
 		}
 
 		ai_will_do = { factor = 1 }
@@ -2106,7 +2276,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2133,7 +2306,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2200,9 +2376,14 @@ focus_tree = {
 		cost = 4.2
 
 		completion_reward = {
+			add_stability = 0.02
+			if = { limit = { country_exists = MAL } reverse_add_opinion_modifier = { target = MAL modifier = small_decrease } }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2244,14 +2425,17 @@ focus_tree = {
 		cost = 4.2
 
 		completion_reward = {
-			reverse_add_opinion_modifier = {
-				target = MAL
-				modifier = small_increase
+			if = {
+				limit = { country_exists = MAL }
+				reverse_add_opinion_modifier = { target = MAL modifier = small_increase }
+				MAL = { add_timed_idea = { idea = siamese_advisors days = 730 } }
 			}
-			MAL = { add_ideas = siamese_advisors }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2278,6 +2462,7 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
+			custom_effect_tooltip = SIA_Fate_of_Malaya_tt
 		}
 
 		ai_will_do = { factor = 1 }
@@ -2333,6 +2518,7 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
+			custom_effect_tooltip = SIA_Chin_Peng_Crushed_tt
 		}
 
 		ai_will_do = { factor = 1 }
@@ -2505,7 +2691,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2560,7 +2749,10 @@ focus_tree = {
 
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2575,6 +2767,15 @@ focus_tree = {
 		prerequisite = { focus = SIA_The_Continent_Erupts }
 
 		cost = 1.4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SIA_Manila_Pact_tt
+				OR = {
+					has_global_flag = SEATO_Founded
+					date > 1954.9.8
+				}
+			}
+		}
 
 		completion_reward = {
 			country_event = { id = SIA_DIP.2 hours = 6 }
@@ -2596,8 +2797,20 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Reject_the_Manila_Pact }
 
 		cost = 4.2
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SIA_SEATO_Exists_tt
+				has_global_flag = SEATO_Founded
+				NOT = { has_global_flag = SEATO_Dissolved }
+			}
+		}
 
 		completion_reward = {
+			if = {
+				limit = { NOT = { has_idea = SEATO_member } }
+				add_ideas = SEATO_member
+			}
+			if = { limit = { country_exists = USA } reverse_add_opinion_modifier = { target = USA modifier = small_increase } }
 			every_country = {
 				limit = {
 					southeastern_asia_trigger = yes
@@ -2609,7 +2822,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2627,9 +2843,18 @@ focus_tree = {
 		cost = 4.2
 
 		completion_reward = {
+			if = {
+				limit = { has_idea = SEATO_member }
+				remove_ideas = SEATO_member
+			}
+			if = { limit = { country_exists = USA } reverse_add_opinion_modifier = { target = USA modifier = small_decrease } }
+			if = { limit = { country_exists = PRC } reverse_add_opinion_modifier = { target = PRC modifier = small_increase } }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2650,23 +2875,20 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
-			LOS = {
-				add_ideas = siamese_advisors
-				add_opinion_modifier = {
-					target = SIA
-					modifier = small_increase
+			every_country = {
+				limit = {
+					OR = { tag = LOS tag = CAM }
 				}
+				add_timed_idea = { idea = siamese_advisors days = 730 }
+				add_opinion_modifier = { target = SIA modifier = small_increase }
 			}
-			CAM = {
-				add_ideas = siamese_advisors
-				add_opinion_modifier = {
-					target = SIA
-					modifier = small_increase
-				}
-			}
+			indochina_struggle_add_pro_france_military_points = yes
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2684,6 +2906,8 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
+			set_temp_variable = { indochina_phase_amount = 25 }
+			indochina_struggle_deescalate = yes
 			every_country = {
 				limit = {
 					has_country_flag = indochina_french_war
@@ -2695,7 +2919,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2717,10 +2944,17 @@ focus_tree = {
 		}
 
 		cost = 4.2
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SIA_SEATO_Exists_tt
+				has_global_flag = SEATO_Founded
+			}
+			OR = { country_exists = SWK country_exists = NBO }
+		}
 
 		completion_reward = {
-			SWK = { country_event = { id = SIA_DIP.3 hours = 6 } }
-			NBO = { country_event = { id = SIA_DIP.4 hours = 6 } }
+			if = { limit = { country_exists = SWK } SWK = { country_event = { id = SIA_DIP.3 hours = 6 } } }
+			if = { limit = { country_exists = NBO } NBO = { country_event = { id = SIA_DIP.4 hours = 6 } } }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -2742,6 +2976,13 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Invite_Sarawak_and_North_Borneo_to_SEATO }
 
 		cost = 2.8
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SIA_SEATO_Exists_tt
+				has_global_flag = SEATO_Founded
+			}
+			country_exists = SGP
+		}
 
 		completion_reward = {
 			SGP = { country_event = { id = SIA_DIP.5 hours = 6 } }
@@ -2762,10 +3003,18 @@ focus_tree = {
 		prerequisite = { focus = SIA_The_Continent_Erupts }
 
 		bypass = {
-			has_global_flag = korean_war
+			custom_trigger_tooltip = {
+				tooltip = SIA_Korean_War_Bypass_tt
+				NOT = { has_global_flag = korean_war }
+				date > 1953.7.27
+			}
 		}
+
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = SIA_Korean_War_Started_tt
+				has_global_flag = korean_war
+			}
 		}
 		cost = 2.8
 
@@ -2795,7 +3044,10 @@ focus_tree = {
 			country_event = { id = SIA_DIP_Korea.2 hours = 6 }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2838,12 +3090,25 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Military_Advisory_Mission_to_Seoul }
 
 		cost = 2.8
-
-		completion_reward = {
-			## I dont know what the fuck is this
+		available = {
+			country_exists = KOR
 		}
 
-		ai_will_do = { factor = 1 }
+		completion_reward = {
+			if = {
+				limit = { KOR = { has_war_with = KPA } }
+				add_manpower = -4000
+				KOR = { add_manpower = 4000 }
+				army_experience = 15
+			}
+			reverse_add_opinion_modifier = { target = KOR modifier = small_increase }
+			if = { limit = { country_exists = USA } reverse_add_opinion_modifier = { target = USA modifier = small_increase } }
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2860,16 +3125,22 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_National_Peace_Committee_of_Thailand }
 
 		cost = 2.8
+		available = {
+			country_exists = KOR
+		}
 
 		completion_reward = {
 			reverse_add_opinion_modifier = {
 				target = KOR
 				modifier = small_increase
 			}
-			KOR = { add_ideas = siamese_advisors }
+			KOR = { add_timed_idea = { idea = siamese_advisors days = 730 } }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2888,6 +3159,9 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Celebrate_Korean_Reunification }
 
 		cost = 2.8
+		available = {
+			country_exists = KOR
+		}
 
 		completion_reward = {
 			reverse_add_opinion_modifier = {
@@ -2897,7 +3171,10 @@ focus_tree = {
 			KOR = { give_market_access = SIA }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2913,6 +3190,13 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Begins_trading_to_Seoul }
 
 		cost = 1.4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SIA_Korea_South_Victory_tt
+				has_global_flag = korean_war_south_victory
+			}
+			country_exists = KOR
+		}
 
 		completion_reward = {
 			reverse_add_opinion_modifier = {
@@ -2921,7 +3205,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -2944,6 +3231,7 @@ focus_tree = {
 		cost = 1.4
 
 		completion_reward = {
+			custom_effect_tooltip = SIA_Collapse_of_South_Korea_tt
 		}
 
 		ai_will_do = { factor = 1 }
@@ -2967,6 +3255,9 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Remain_Neutral }
 
 		cost = 2.8
+		available = {
+			country_exists = KPA
+		}
 
 		completion_reward = {
 			reverse_add_opinion_modifier = {
@@ -2996,8 +3287,13 @@ focus_tree = {
 		mutually_exclusive = { focus = SIA_Remain_Neutral }
 
 		cost = 2.8
+		available = {
+			country_exists = KOR
+		}
 
 		completion_reward = {
+			reverse_add_opinion_modifier = { target = KOR modifier = small_increase }
+			if = { limit = { country_exists = KPA } reverse_add_opinion_modifier = { target = KPA modifier = small_decrease } }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -3024,6 +3320,7 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
+			add_stability = 0.02
 		}
 
 		ai_will_do = { factor = 1 }
@@ -3046,8 +3343,13 @@ focus_tree = {
 		}
 
 		cost = 2.8
+		available = {
+			NOT = { country_exists = KOR }
+		}
 
 		completion_reward = {
+			if = { limit = { country_exists = USA } reverse_add_opinion_modifier = { target = USA modifier = small_increase } }
+			if = { limit = { country_exists = KPA } reverse_add_opinion_modifier = { target = KPA modifier = small_decrease } }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -3070,6 +3372,8 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
+			add_popularity = { ideology = communism popularity = -0.03 }
+			add_war_support = 0.02
 		}
 
 		ai_will_do = { factor = 1 }
@@ -3090,8 +3394,13 @@ focus_tree = {
 		}
 
 		cost = 2.8
+		available = {
+			country_exists = KOR
+		}
 
 		completion_reward = {
+			KOR = { give_market_access = SIA }
+			reverse_add_opinion_modifier = { target = KOR modifier = small_increase }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -3137,9 +3446,9 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.2 }
-			cwic_change_money = yes
-			add_offsite_building = { type = industrial_complex level = 1 }
+			set_temp_variable = { Credit_Progress_Adjuster = 5 }
+			increase_credit_rating_progress = yes
+			if = { limit = { country_exists = ENG } reverse_add_opinion_modifier = { target = ENG modifier = small_increase } }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -3159,10 +3468,15 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
-			reverse_add_opinion_modifier = {
-				target = USA
-				modifier = large_increase
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+					NOT = { check_variable = { Sphere_Leader = USA.id } }
+				}
+				USA = { country_event = { id = SIA_DIP.6 days = 1 } }
 			}
+			custom_effect_tooltip = SIA_DIP_6_request_tt
 		}
 
 		ai_will_do = { factor = 1 }
@@ -3317,8 +3631,6 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.2 }
-			cwic_change_money = yes
 			add_equipment_to_stockpile = {
 				type = mechanized_equipment_1
 				amount = 1000
@@ -3339,7 +3651,10 @@ focus_tree = {
 			#Also a MIO idk effect or smth
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -3374,7 +3689,10 @@ focus_tree = {
 			SIA_Upgrade_Army_Prod = yes
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -3525,7 +3843,10 @@ focus_tree = {
 			SIA_Upgrade_Army = yes
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -3550,7 +3871,10 @@ focus_tree = {
 			SIA_Phibunsongkram_Support_effect = yes
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -4153,7 +4477,6 @@ focus_tree = {
 
 		relative_position_id = SIA_Employing_US_Helicopters
 
-		available = { always = no }
 
 		prerequisite = { focus = SIA_Employing_US_Helicopters }
 		mutually_exclusive = { focus = SIA_ImportM24_Chaffee }
@@ -4161,10 +4484,20 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-		    ## WIP
+			effect_tooltip = {
+				swap_ideas = {
+					remove_idea = SIA_army_dummy0
+					add_idea = SIA_army_dummy3
+				}
+			}
+			SIA_Upgrade_Army_Prod = yes
+			add_tech_bonus = { bonus = 0.1 uses = 2 category = infantry_weapons }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -4239,7 +4572,10 @@ focus_tree = {
 			SIA_Diamond_Ring_Support_effect = yes
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -4259,6 +4595,15 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			increase_military_policy = yes
+			effect_tooltip = {
+				swap_ideas = {
+					remove_idea = SIA_army_dummy0
+					add_idea = SIA_army_dummy1
+				}
+			}
+			SIA_Upgrade_Army = yes
+			army_experience = 10
 		}
 
 		ai_will_do = { factor = 1 }
@@ -4318,7 +4663,7 @@ focus_tree = {
 
 
 		available = {
-			has_completed_focus = SIA_The_Korean_War
+			date > 1950.7.1
 		}
 
 		cost = 7
@@ -4387,9 +4732,9 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			add_offsite_building = { type = industrial_complex level = 1 }
-			set_temp_variable = { money_change_temp = 10 }
-			cwic_change_money = yes
+			step_towards_public = yes
+			set_temp_variable = { corruption_change_temp = 0.01 }
+			cwic_change_corruption = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -4409,8 +4754,11 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 15 }
-			cwic_change_money = yes
+			set_temp_variable = { purchase_amount_temp = 1 }
+			set_temp_variable = { lender_temp = 10 }
+			set_temp_variable = { current_index_temp = 1 }
+			set_temp_variable = { loan_no_payout_temp = 0 }
+			cwic_take_loan = yes
 			country_event = { id = SIA_ECON.4 hours = 6 }
 		}
 
@@ -4451,11 +4799,17 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -15 }
-			cwic_change_money = yes
-			883 = {
-				cwic_development_level_up = yes
-				add_extra_state_shared_building_slots = 2
+			if = {
+				limit = { check_variable = { development_level_value < 2 } }
+				set_temp_variable = { policy_level_target_temp = 2 }
+				cwic_set_development_policy = yes
+			}
+			if = {
+				limit = { owns_state = 883 }
+				883 = {
+					set_temp_variable = { development_progress_change = 25 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 
@@ -4476,8 +4830,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -1 }
-			cwic_change_money = yes
+			increase_service_policy = yes
 			883 = {
 				add_building_construction = {
 					type = radar_station
@@ -4543,8 +4896,11 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -10 }
-			cwic_change_money = yes
+			set_temp_variable = { purchase_amount_temp = 1 }
+			set_temp_variable = { lender_temp = 2 }
+			set_temp_variable = { current_index_temp = 1 }
+			set_temp_variable = { loan_no_payout_temp = 1 }
+			cwic_take_loan = yes
 			every_owned_state = {
 				add_building_construction = {
 					type = water_infrastructure
@@ -4591,8 +4947,11 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -5 }
-			cwic_change_money = yes
+			set_temp_variable = { purchase_amount_temp = 0.5 }
+			set_temp_variable = { lender_temp = 2 }
+			set_temp_variable = { current_index_temp = 1 }
+			set_temp_variable = { loan_no_payout_temp = 1 }
+			cwic_take_loan = yes
 			883 = {
 				add_building_construction = {
 					type = infrastructure
@@ -4626,8 +4985,11 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -5 }
-			cwic_change_money = yes
+			set_temp_variable = { purchase_amount_temp = 0.5 }
+			set_temp_variable = { lender_temp = 2 }
+			set_temp_variable = { current_index_temp = 1 }
+			set_temp_variable = { loan_no_payout_temp = 1 }
+			cwic_take_loan = yes
 			build_railway = {
 				level = 1
 				build_only_on_allied = yes
@@ -4659,6 +5021,7 @@ focus_tree = {
 			has_country_flag = SIA_The_Isan_Famine_flag
 		}
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
 		}
 
 		ai_will_do = { factor = 1 }
@@ -4682,7 +5045,10 @@ focus_tree = {
 			country_event = { id = SIA_ECON.6 hours = 6 }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -4699,8 +5065,11 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -20 }
-			cwic_change_money = yes
+			set_temp_variable = { purchase_amount_temp = 2 }
+			set_temp_variable = { lender_temp = 2 }
+			set_temp_variable = { current_index_temp = 1 }
+			set_temp_variable = { loan_no_payout_temp = 1 }
+			cwic_take_loan = yes
 			882 = {
 				add_building_construction = {
 					type = steel_factory
@@ -4727,15 +5096,18 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -20 }
-			cwic_change_money = yes
+			set_temp_variable = { purchase_amount_temp = 2 }
+			set_temp_variable = { lender_temp = 2 }
+			set_temp_variable = { current_index_temp = 1 }
+			set_temp_variable = { loan_no_payout_temp = 1 }
+			cwic_take_loan = yes
 			1939 = {
 				add_building_construction = {
 					type = industrial_complex
-					level = 4
+					level = 2
 					instant_build = yes
 				}
-				add_extra_state_shared_building_slots = 5
+				add_extra_state_shared_building_slots = 2
 			}
 		}
 
@@ -4827,8 +5199,10 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 25 }
-			cwic_change_money = yes
+			if = {
+				limit = { owns_state = 1938 }
+				1938 = { add_resource = { type = oil amount = 4 } }
+			}
 			1938 = {
 				add_building_construction = {
 					type = synthetic_refinery
@@ -4878,11 +5252,11 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			##idk how to do this bro
-			set_temp_variable = { purchase_amount_temp = 10 }
+			set_temp_variable = { purchase_amount_temp = 1.5 }
 			set_temp_variable = { lender_temp = 10 }
 			set_temp_variable = { current_index_temp = 1 }
-			add_loans_effect = yes
+			set_temp_variable = { loan_no_payout_temp = 0 }
+			cwic_take_loan = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -4922,8 +5296,11 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -25 }
-			cwic_change_money = yes
+			set_temp_variable = { purchase_amount_temp = 2.5 }
+			set_temp_variable = { lender_temp = 10 }
+			set_temp_variable = { current_index_temp = 1 }
+			set_temp_variable = { loan_no_payout_temp = 1 }
+			cwic_take_loan = yes
 			883 = {
 				add_building_construction = {
 					type = dam
@@ -4956,7 +5333,10 @@ focus_tree = {
 			country_event = { id = SIA_ECON.8 hours = 6 }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -4994,8 +5374,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -3 }
-			cwic_change_money = yes
+			increase_cpi_policy = yes
 			add_stability = 0.05
 			1318 = {
 				add_building_construction = {
@@ -5025,8 +5404,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -5 }
-			cwic_change_money = yes
+			increase_welfare_rate = yes
 			random_owned_state = {
 				limit = {
 					free_building_slots = {
@@ -5225,6 +5603,9 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			set_temp_variable = { Credit_Progress_Adjuster = 10 }
+			increase_credit_rating_progress = yes
+			step_towards_market = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -5242,7 +5623,7 @@ focus_tree = {
 			has_completed_focus = SIA_Phibuns_Election_Aspirations
 		}
 		completion_reward = {
-
+			custom_effect_tooltip = autocompleted_by_event
 		}
 
 		ai_will_do = { factor = 1 }
@@ -5397,6 +5778,10 @@ focus_tree = {
 		cost = 2.8
 
 		completion_reward = {
+			add_popularity = { ideology = democratic popularity = 0.03 }
+			add_popularity = { ideology = Social_Liberalism popularity = 0.02 }
+			set_temp_variable = { SIA_Phibun_Support_temp = 3 }
+			SIA_Phibunsongkram_Support_effect = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -5542,6 +5927,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
 		}
 
 		ai_will_do = { factor = 1 }
@@ -5563,6 +5949,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
 		}
 
 		ai_will_do = { factor = 1 }
@@ -5650,9 +6037,19 @@ focus_tree = {
 		cost = 4.2
 
 		completion_reward = {
+			if = {
+				limit = { has_idea = SIA_Rama_IX }
+				remove_ideas = SIA_Rama_IX
+			}
+			add_popularity = { ideology = monarchism popularity = -0.1 }
+			add_popularity = { ideology = democratic popularity = 0.03 }
+			add_stability = -0.05
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -5670,9 +6067,17 @@ focus_tree = {
 		cost = 4.2
 
 		completion_reward = {
+			if = {
+				limit = { NOT = { has_idea = SIA_Rama_IX } }
+				add_ideas = SIA_Rama_IX
+			}
+			add_popularity = { ideology = monarchism popularity = 0.03 }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -5805,7 +6210,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -5833,7 +6241,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -6163,8 +6574,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.1 }
-			cwic_change_money = yes
+			increase_corporate_tax_rate = yes
 			add_stability = -0.05
 		}
 
@@ -6186,15 +6596,7 @@ focus_tree = {
 
 		completion_reward = {
 			country_event = { id = SIA_POL.7 hours = 6 }
-			hidden_effect = {
-				remove_ideas = policy_saga_temp_0
-				remove_ideas = policy_saga_temp_1
-				remove_ideas = policy_saga_temp_2
-				remove_ideas = policy_saga_temp_3
-				remove_ideas = policy_saga_temp_4
-				remove_ideas = policy_saga_temp_4a
-			}
-			add_ideas = policy_saga_temp_4
+			step_towards_planned = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -6249,7 +6651,10 @@ focus_tree = {
 			unlock_decision_category_tooltip = SIA_Land_Reform
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -6267,8 +6672,6 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.1 }
-			cwic_change_money = yes
 			add_stability = -0.05
 				883 = {
 					add_building_construction = {
@@ -6279,7 +6682,10 @@ focus_tree = {
 				}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -6299,6 +6705,8 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			increase_welfare_rate = yes
+			add_popularity = { ideology = Social_Democratic popularity = 0.02 }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -6390,9 +6798,13 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			increase_military_policy = yes
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -6411,9 +6823,15 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			set_temp_variable = { Credit_Progress_Adjuster = 5 }
+			increase_credit_rating_progress = yes
+			if = { limit = { country_exists = USA } reverse_add_opinion_modifier = { target = USA modifier = small_increase } }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -6430,6 +6848,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			increase_military_policy = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -6449,6 +6868,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			increase_cpi_policy = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -6541,6 +6961,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			increase_cpi_policy = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -6562,6 +6983,9 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			increase_cpi_policy = yes
+			set_temp_variable = { corruption_change_temp = 0.01 }
+			cwic_change_corruption = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -6580,6 +7004,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			step_towards_private = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -6599,6 +7024,7 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			step_towards_market = yes
 		}
 
 		ai_will_do = { factor = 1 }
@@ -6804,8 +7230,8 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
-			set_temp_variable = { money_change_temp = 0.1 }
-			cwic_change_money = yes
+			set_temp_variable = { corruption_change_temp = 0.03 }
+			cwic_change_corruption = yes
 			add_stability = -0.05
 			883 = {
 				add_building_construction = {
@@ -6816,7 +7242,10 @@ focus_tree = {
 			}
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -6847,7 +7276,10 @@ focus_tree = {
             }
 		}
 
-		ai_will_do = { factor = 1 }
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
@@ -6867,6 +7299,11 @@ focus_tree = {
 		cost = 7
 
 		completion_reward = {
+			if = {
+				limit = { has_idea = gulag_politic }
+				remove_ideas = gulag_politic
+			}
+			add_popularity = { ideology = democratic popularity = 0.02 }
 		}
 
 		ai_will_do = { factor = 1 }
