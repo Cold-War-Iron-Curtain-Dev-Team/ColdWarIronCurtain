@@ -172,6 +172,15 @@ country_event = {
 
 	option = {
 		name = spr.3.a2
+		add_popularity = {
+			ideology = fascism
+			popularity = -0.03
+		}
+		add_popularity = {
+			ideology = nationalist
+			popularity = 0.03
+		}
+		add_political_power = 25
 	}
 }
 
@@ -388,6 +397,7 @@ country_event = {
 
 	trigger = {
 		tag = SPR
+		OR = { is_ai = no is_historical_focus_on = no }
 		has_elections = no
 		OR = { has_government = fascism has_government = nationalist }
 		has_country_leader = { character = SPR_francisco_franco ruling_only = yes }
@@ -485,16 +495,13 @@ country_event = {
 		tag = SPR
 		has_elections = no
 		OR = { has_government = fascism has_government = nationalist }
-		OR = {
-			has_country_leader = { character = SPR_francisco_franco ruling_only = yes }
-			has_country_leader = { name = "Carlos Arias Navarro" ruling_only = yes }
-		}
+		NOT = { has_country_flag = SPR_Juan_Carlos_I }
 	}
 
 	immediate = {
 		hidden_effect = {
 			if = {
-				limit = { has_country_leader = { character = SPR_francisco_franco ruling_only = yes } }
+				limit = { NOT = { has_country_leader = { name = "Carlos Arias Navarro" ruling_only = yes } } }
 				if = {
 					limit = { has_government = fascism }
 					create_country_leader = {
@@ -729,5 +736,226 @@ news_event = {
 
 	option = {
 		name = worldcup.9.a
+	}
+}
+
+# Pact of Madrid: Spain asks the United States for a bases-for-aid agreement (fired by SPR_Pact_of_Madrid)
+country_event = {
+	id = spr.11
+	title = spr.11.t
+	desc = spr.11.d
+	picture = GFX_spain_madrid
+
+	is_triggered_only = yes
+
+	option = {
+		name = spr.11.a
+		ai_chance = {
+			base = 90
+		}
+		set_country_flag = USA_SPR_bases_agreement
+		news_event = spr.1
+		FROM = {
+			set_country_flag = SPR_pact_of_madrid_signed
+			give_military_access = USA
+			set_temp_variable = { New_sphere_leader = USA.id }
+			add_to_sphere = yes
+			add_timed_idea = {
+				idea = SPR_pact_of_madrid
+				days = 3650
+			}
+			custom_effect_tooltip = SPR_tt_loan_pact
+			hidden_effect = {
+				set_temp_variable = { purchase_amount_temp = 2 }
+				set_temp_variable = { lender_temp = 11 }
+				set_temp_variable = { loan_interest_temp = 2 }
+				set_temp_variable = { loan_years_temp = 20 }
+				set_temp_variable = { loan_no_payout_temp = 0 }
+				USA = { save_global_event_target_as = cwic_loan_lender }
+				cwic_take_loan = yes
+			}
+			country_event = spr.5
+		}
+	}
+	option = {
+		name = spr.11.b
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		FROM = {
+			set_country_flag = SPR_pact_of_madrid_refused
+			add_opinion_modifier = {
+				target = USA
+				modifier = medium_decrease
+			}
+			country_event = spr.15
+		}
+	}
+}
+
+# Export-Import Bank credit: Spain asks Washington for a discreet loan (fired by SPR_Discreet_American_Financial_Aid)
+country_event = {
+	id = spr.12
+	title = spr.12.t
+	desc = spr.12.d
+	picture = GFX_spain_madrid
+
+	is_triggered_only = yes
+
+	option = {
+		name = spr.12.a
+		ai_chance = {
+			base = 80
+		}
+		FROM = {
+			set_country_flag = SPR_exim_credit_granted
+			custom_effect_tooltip = SPR_tt_loan_exim
+			hidden_effect = {
+				set_temp_variable = { purchase_amount_temp = 1 }
+				set_temp_variable = { lender_temp = 11 }
+				set_temp_variable = { loan_interest_temp = 3 }
+				set_temp_variable = { loan_years_temp = 10 }
+				set_temp_variable = { loan_no_payout_temp = 0 }
+				USA = { save_global_event_target_as = cwic_loan_lender }
+				cwic_take_loan = yes
+			}
+			country_event = spr.16
+		}
+	}
+	option = {
+		name = spr.12.b
+		ai_chance = {
+			base = 20
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		FROM = {
+			set_country_flag = SPR_exim_credit_refused
+			country_event = spr.15
+		}
+	}
+}
+
+# Concordat: Spain asks the Holy See to sign a concordat (fired by SPR_Concordat_with_the_Vatican)
+country_event = {
+	id = spr.13
+	title = spr.13.t
+	desc = spr.13.d
+	picture = GFX_spain_madrid
+
+	is_triggered_only = yes
+
+	option = {
+		name = spr.13.a
+		ai_chance = {
+			base = 90
+		}
+		add_opinion_modifier = {
+			target = SPR
+			modifier = small_increase
+		}
+		FROM = {
+			set_country_flag = SPR_concordat_signed
+			add_timed_idea = {
+				idea = SPR_concordat
+				days = 1825
+			}
+			country_event = spr.14
+		}
+	}
+	option = {
+		name = spr.13.b
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		FROM = {
+			set_country_flag = SPR_concordat_refused
+			country_event = spr.15
+		}
+	}
+}
+
+# Spain: the Concordat is signed
+country_event = {
+	id = spr.14
+	title = spr.14.t
+	desc = spr.14.d
+	picture = GFX_spain_madrid
+
+	is_triggered_only = yes
+
+	option = {
+		name = spr.14.a
+	}
+}
+
+# Spain: a foreign government has turned down our request (FROM = the country that refused)
+country_event = {
+	id = spr.15
+	title = spr.15.t
+	desc = spr.15.d
+	picture = GFX_spain_madrid
+
+	is_triggered_only = yes
+
+	option = {
+		name = spr.15.a
+	}
+}
+
+# Spain: Washington opens a line of credit
+country_event = {
+	id = spr.16
+	title = spr.16.t
+	desc = spr.16.d
+	picture = GFX_spain_madrid
+
+	is_triggered_only = yes
+
+	option = {
+		name = spr.16.a
+	}
+}
+
+# Hidden: puts Spain's UN application to a vote once admission is possible (December 1955), rechecking every 90 days (fired by SPR_UN_Resolution_386)
+country_event = {
+	id = spr.17
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				has_country_flag = SPR_un_application_pending
+				has_idea = un_member
+			}
+			clr_country_flag = SPR_un_application_pending
+		}
+		else_if = {
+			limit = {
+				has_country_flag = SPR_un_application_pending
+				date > 1955.12.1
+			}
+			clr_country_flag = SPR_un_application_pending
+			set_temp_variable = { un_q_target = ROOT.id }
+			set_temp_variable = { un_q_action = 17 }
+			set_temp_variable = { un_q_state = 0 }
+			set_temp_variable = { un_q_id = 0 }
+			UN_QUEUE_SCRIPTED_RESOLUTION = yes
+		}
+		else_if = {
+			limit = { has_country_flag = SPR_un_application_pending }
+			country_event = { id = spr.17 days = 90 }
+		}
 	}
 }

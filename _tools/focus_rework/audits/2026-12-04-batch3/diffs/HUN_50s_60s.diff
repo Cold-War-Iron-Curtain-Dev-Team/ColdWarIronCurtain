@@ -1,0 +1,5686 @@
+diff --git a/Cold War Iron Curtain/common/decisions/Hungary_60s.txt b/Cold War Iron Curtain/common/decisions/Hungary_60s.txt
+index 772f32602f..4da651ae50 100644
+--- a/Cold War Iron Curtain/common/decisions/Hungary_60s.txt	
++++ b/Cold War Iron Curtain/common/decisions/Hungary_60s.txt	
+@@ -2,11 +2,13 @@ Western_Loans_category = {
+     Take_Small_Loan = {
+         icon = GFX_unknown
+         fire_only_once = no
++        days_re_enable = 365
++        cost = 50
+         allowed = {
+             tag = HUN
+         }
+         ai_will_do = {
+-            factor = 1
++            factor = 0.1
+         }
+         available = {
+             HUN = {
+@@ -14,17 +16,24 @@ Western_Loans_category = {
+             }
+         }
+         complete_effect = {
+-            set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes
++            # Western bank credit: paid out now, repaid monthly through the debt system
++            set_temp_variable = { purchase_amount_temp = 50 }
++            set_temp_variable = { lender_temp = 3 }
++            set_temp_variable = { current_index_temp = 0 }
++            set_temp_variable = { loan_no_payout_temp = 0 }
++            cwic_take_loan = yes
+         }
+     }
+     Take_Medium_Loan = {
+         icon = GFX_unknown
+         fire_only_once = no
++        days_re_enable = 365
++        cost = 50
+         allowed = {
+             tag = HUN
+         }
+         ai_will_do = {
+-            factor = 1
++            factor = 0.1
+         }
+         available = {
+             HUN = {
+@@ -32,17 +41,24 @@ Western_Loans_category = {
+             }
+         }
+         complete_effect = {
+-            set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
++            # Western bank credit: paid out now, repaid monthly through the debt system
++            set_temp_variable = { purchase_amount_temp = 100 }
++            set_temp_variable = { lender_temp = 3 }
++            set_temp_variable = { current_index_temp = 0 }
++            set_temp_variable = { loan_no_payout_temp = 0 }
++            cwic_take_loan = yes
+         }
+     }
+     Take_Large_Loan = {
+         icon = GFX_unknown
+         fire_only_once = no
++        days_re_enable = 365
++        cost = 50
+         allowed = {
+             tag = HUN
+         }
+         ai_will_do = {
+-            factor = 1
++            factor = 0.1
+         }
+         available = {
+             HUN = {
+@@ -50,7 +66,12 @@ Western_Loans_category = {
+             }
+         }
+         complete_effect = {
+-            set_temp_variable = { money_change_temp = 150 } cwic_change_money = yes
++            # Western bank credit: paid out now, repaid monthly through the debt system
++            set_temp_variable = { purchase_amount_temp = 150 }
++            set_temp_variable = { lender_temp = 3 }
++            set_temp_variable = { current_index_temp = 0 }
++            set_temp_variable = { loan_no_payout_temp = 0 }
++            cwic_take_loan = yes
+         }
+     }
+ }
+@@ -70,7 +91,6 @@ HUN_Agrarian_Reform_Decisions_OTL = {
+         remove_effect = {
+             clr_country_flag = Current_Agri_Decision_Loading
+             add_to_variable = { hun_agri_decisions_complete = 1}
+-            set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
+             add_popularity = {
+                 ideology = communism
+                 popularity = 0.10
+@@ -78,28 +98,25 @@ HUN_Agrarian_Reform_Decisions_OTL = {
+             add_to_variable = {
+                 food_bonus = 0.05
+             }
+-            1269 = {
+-                add_extra_state_shared_building_slots = 2
+-                add_building_construction = {
+-                    type = industrial_complex
+-                    level = 1
+-                    instant_build = yes
++            if = {
++                limit = { 1269 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++                1269 = {
++                    set_temp_variable = { development_progress_change = 10 }
++                    cwic_add_development_progress = yes
+                 }
+             }
+-            1479 = {
+-                add_extra_state_shared_building_slots = 2
+-                add_building_construction = {
+-                    type = industrial_complex
+-                    level = 1
+-                    instant_build = yes
++            if = {
++                limit = { 1479 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++                1479 = {
++                    set_temp_variable = { development_progress_change = 10 }
++                    cwic_add_development_progress = yes
+                 }
+             }
+-            154 = {
+-                add_extra_state_shared_building_slots = 2
+-                add_building_construction = {
+-                    type = industrial_complex
+-                    level = 1
+-                    instant_build = yes
++            if = {
++                limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++                154 = {
++                    set_temp_variable = { development_progress_change = 10 }
++                    cwic_add_development_progress = yes
+                 }
+             }
+         }
+@@ -221,7 +238,7 @@ HUN_Agrarian_Reform_Decisions_OTL = {
+             add_to_variable = {
+                 food_bonus = 0.05
+             }
+-            set_temp_variable = { money_change_temp = 150 } cwic_change_money = yes
++            step_towards_private = yes
+             add_popularity = {
+                 ideology = communism 
+                 popularity = -0.05
+@@ -246,7 +263,7 @@ HUN_Agrarian_Reform_Decisions_OTL = {
+             add_to_variable = {
+                 food_bonus = 0.05
+             }
+-            set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
++            step_towards_market = yes
+             add_popularity = {
+                 ideology = communism 
+                 popularity = 0.10
+@@ -321,7 +338,7 @@ HUN_Agrarian_Reform_Decisions_ATL = {
+             add_to_variable = {
+                 CG_farm_construction = 0.1
+             }
+-            set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
++            increase_welfare_rate = yes
+         }
+     }    
+     HUN_Fragment_the_Largest_Collective_Farms = {
+@@ -339,28 +356,25 @@ HUN_Agrarian_Reform_Decisions_ATL = {
+         remove_effect = {
+             clr_country_flag = Current_Agri_Decision_Loading
+             add_to_variable = { hun_agri_decisions_complete = 1 }
+-            1269 = {
+-                add_extra_state_shared_building_slots = 2
+-                add_building_construction = {
+-                    type = agri_industrial_complex
+-                    level = 2
+-                    instant_build = yes
++            if = {
++                limit = { 1269 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++                1269 = {
++                    set_temp_variable = { development_progress_change = 10 }
++                    cwic_add_development_progress = yes
+                 }
+             }
+-            1479 = {
+-                add_extra_state_shared_building_slots = 2
+-                add_building_construction = {
+-                    type = agri_industrial_complex
+-                    level = 2
+-                    instant_build = yes
++            if = {
++                limit = { 1479 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++                1479 = {
++                    set_temp_variable = { development_progress_change = 10 }
++                    cwic_add_development_progress = yes
+                 }
+             }
+-            154 = {
+-                add_extra_state_shared_building_slots = 2
+-                add_building_construction = {
+-                    type = agri_industrial_complex
+-                    level = 2
+-                    instant_build = yes
++            if = {
++                limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++                154 = {
++                    set_temp_variable = { development_progress_change = 10 }
++                    cwic_add_development_progress = yes
+                 }
+             }
+         }
+@@ -389,9 +403,9 @@ HUN_Agrarian_Reform_Decisions_ATL = {
+             add_to_variable = {
+                 CG_Research = -0.02
+             }
+-            custom_effect_tooltip = Decrease_CG_Spending_TT
++            custom_effect_tooltip = cg_spend_decrease_TT
+             add_stability = -0.05
+-            set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
++            step_towards_private = yes
+         }
+     }   
+     HUN_Decrease_the_States_Burden_in_Agriculture = {
+@@ -418,7 +432,7 @@ HUN_Agrarian_Reform_Decisions_ATL = {
+             add_to_variable = {
+                 CG_Research = -0.02
+             }
+-            custom_effect_tooltip = Decrease_CG_Spending_TT
++            custom_effect_tooltip = cg_spend_decrease_TT
+         }
+     }   
+     HUN_Allow_Farmers_to_Purchase_their_own_Equipment = {
+@@ -449,7 +463,7 @@ HUN_Agrarian_Reform_Decisions_ATL = {
+             add_to_variable = {
+                 CG_Research = -0.02
+             }
+-            custom_effect_tooltip = Decrease_CG_Spending_TT
++            custom_effect_tooltip = cg_spend_decrease_TT
+         }
+     }   
+     HUN_Increase_the_Autonomy_of_Private_Plots = {
+@@ -480,7 +494,7 @@ HUN_Agrarian_Reform_Decisions_ATL = {
+             add_to_variable = {
+                 CG_Research = -0.02
+             }
+-            custom_effect_tooltip = Decrease_CG_Spending_TT
++            custom_effect_tooltip = cg_spend_decrease_TT
+ 
+             add_to_variable = {
+                 food_bonus = 0.05
+@@ -488,7 +502,7 @@ HUN_Agrarian_Reform_Decisions_ATL = {
+             add_to_variable = {
+                 CG_farm_construction = 0.1
+             }
+-            set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
++            increase_welfare_rate = yes
+         }
+     }    
+ }
+\ No newline at end of file
+diff --git a/Cold War Iron Curtain/common/ideas/Hungarian_Ideas.txt b/Cold War Iron Curtain/common/ideas/Hungarian_Ideas.txt
+index 18c9f35144..7a0041d29c 100644
+--- a/Cold War Iron Curtain/common/ideas/Hungarian_Ideas.txt	
++++ b/Cold War Iron Curtain/common/ideas/Hungarian_Ideas.txt	
+@@ -9,7 +9,7 @@ ideas = {
+ 				army_org_factor = 0.025
+ 				political_power_factor = -0.2
+ 				stability_factor = 0.1
+-				MONTHLY_POPULATION = -0.05
++				monthly_population = -0.05
+ 				air_doctrine_cost_factor = -0.05
+ 				land_doctrine_cost_factor = -0.1
+ 				naval_doctrine_cost_factor = -0.05
+@@ -101,7 +101,7 @@ ideas = {
+ 			removal_cost = -1
+ 			picture = GFX_unknown
+ 			modifier = {
+-				stability_factor = -0.15
++				stability_factor = -0.05
+ 				conscription_factor = -0.05
+ 				production_factory_efficiency_gain_factor = -0.05
+ 			}
+@@ -112,7 +112,7 @@ ideas = {
+ 			removal_cost = -1
+ 			picture = GFX_unknown
+ 			modifier = {
+-				stability_factor = -0.15
++				stability_factor = -0.05
+ 				conscription_factor = -0.05
+ 				production_factory_efficiency_gain_factor = -0.05
+ 				monthly_population = 0.05
+@@ -170,6 +170,26 @@ ideas = {
+ 			}
+ 		}
+ 
++		Childrens_Railway = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = GFX_unknown
++			modifier = {
++				education_gain_rate = 0.05
++				production_speed_rail_way_factor = 0.10
++			}
++		}
++
++		HUN_Expanding_our_Infrasutructure = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = GFX_unknown
++			modifier = {
++				production_speed_infrastructure_factor = 0.15
++				production_speed_rail_way_factor = 0.10
++			}
++		}
++
+ 		HUN_Soviet_Educational_Assistance = {
+ 			allowed = { always = no }
+ 			removal_cost = -1
+@@ -389,7 +409,7 @@ ideas = {
+ 			traits = { CSEPEL_motorized }
+ 		}
+ 		
+-		FEG = {
++		HUN_FEG = {
+ 			
+ 			picture = FEG
+ 
+diff --git a/Cold War Iron Curtain/common/national_focus/1950s_Hungary.txt b/Cold War Iron Curtain/common/national_focus/1950s_Hungary.txt
+index 796ceaaefb..519c8469f8 100644
+--- a/Cold War Iron Curtain/common/national_focus/1950s_Hungary.txt	
++++ b/Cold War Iron Curtain/common/national_focus/1950s_Hungary.txt	
+@@ -32,11 +32,16 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 22
+ 		y = 0
+ 		completion_reward = {
+ 			country_event = Rajk.1
++			add_to_variable = { gulag_factor = 0.01 }
++			add_to_variable = { gulag_factor_neg = -0.01 }
++			add_to_variable = { gulag_factor_five = 0.05 }
++			add_to_variable = { gulag_factor_five_neg = -0.05 }
++			custom_effect_tooltip = gulag_factor_increase_TT
+ 		}
+ 	}
+ 	focus = {
+@@ -45,7 +50,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		x = 36
+ 		y = 0
+ 		completion_reward = {
+@@ -106,21 +111,21 @@ focus_tree = {
+ 		x = 4
+ 		y = 2
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				limit = {
+-					free_building_slots = {
+-						building = arms_factory
+-						size > 1
+-						include_locked = yes
+-					}
++			# Miskolc: the Diosgyor and Lenin metallurgical works
++			if = {
++				limit = { 1268 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1268 = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
+ 				}
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = arms_factory
+-					level = 2
+-					instant_build = yes
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
++			step_towards_planned = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -137,12 +142,8 @@ focus_tree = {
+ 		y = 3
+ 		completion_reward = {
+ 			capital_scope = {
+-				add_extra_state_shared_building_slots = 5
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
++				set_temp_variable = { development_progress_change = 25 }
++				cwic_add_development_progress = yes
+ 			}
+ 		}
+ 	}
+@@ -184,20 +185,30 @@ focus_tree = {
+ 		x = 4
+ 		y = 4
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 1269 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1269 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				154 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+@@ -237,9 +248,7 @@ focus_tree = {
+ 		x = 10
+ 		y = 1
+ 		completion_reward = {
+-			every_owned_state = {
+-				add_extra_state_shared_building_slots = 1
+-			}
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -255,11 +264,19 @@ focus_tree = {
+ 		x = 8
+ 		y = 2
+ 		completion_reward = {
++			# Pecs coal feeds the new thermal stations; fall back to any state with room
+ 			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
++				prioritize = { 1269 }
++				limit = {
++					free_building_slots = {
++						building = fossil_fuel_powerplant
++						size > 0
++						include_locked = no
++					}
++				}
+ 				add_building_construction = {
+ 					type = fossil_fuel_powerplant
+-					level = 2
++					level = 1
+ 					instant_build = yes
+ 				}
+ 			}
+@@ -278,14 +295,44 @@ focus_tree = {
+ 		x = 12
+ 		y = 2
+ 		completion_reward = {
+-			1268 = {
+-				cwic_development_level_up = yes
++			if = {
++				limit = { 1268 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1268 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+-			1269 = {
+-				cwic_development_level_up = yes
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+-			1246 = {
+-				cwic_development_level_up = yes
++			if = {
++				limit = { 1269 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1269 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				154 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+ 		}
+ 	}
+@@ -305,42 +352,28 @@ focus_tree = {
+ 		x = 10
+ 		y = 3
+ 		completion_reward = {
++			set_temp_variable = { inflation_rate_change_temp = -0.5 }
++			cwic_modify_inflation_rate_effect = yes
+ 			if = {
+-				limit = {
+-					has_idea = fiscal_collapse_5
+-				}
+-				remove_ideas = fiscal_collapse_5
+-				add_ideas = fiscal_collapse_4
++				limit = { has_idea = fiscal_collapse_5 }
++				swap_ideas = { remove_idea = fiscal_collapse_5 add_idea = fiscal_collapse_4 }
+ 			}
+ 			else_if = {
+-				limit = {
+-					has_idea = fiscal_collapse_4
+-				}
+-				remove_ideas = fiscal_collapse_4
+-				add_ideas = fiscal_collapse_3
++				limit = { has_idea = fiscal_collapse_4 }
++				swap_ideas = { remove_idea = fiscal_collapse_4 add_idea = fiscal_collapse_3 }
+ 			}
+ 			else_if = {
+-				limit = {
+-					has_idea = fiscal_collapse_3
+-				}
+-				remove_ideas = fiscal_collapse_3
+-				add_ideas = fiscal_collapse_2
++				limit = { has_idea = fiscal_collapse_3 }
++				swap_ideas = { remove_idea = fiscal_collapse_3 add_idea = fiscal_collapse_2 }
+ 			}
+ 			else_if = {
+-				limit = {
+-					has_idea = fiscal_collapse_2
+-				}
+-				remove_ideas = fiscal_collapse_2
+-				add_ideas = fiscal_collapse_1
++				limit = { has_idea = fiscal_collapse_2 }
++				swap_ideas = { remove_idea = fiscal_collapse_2 add_idea = fiscal_collapse_1 }
+ 			}
+ 			else_if = {
+-				limit = {
+-					has_idea = fiscal_collapse_1
+-				}
++				limit = { has_idea = fiscal_collapse_1 }
+ 				remove_ideas = fiscal_collapse_1
+ 			}
+-			else = {
+-			}
+ 		}
+ 	}
+ 	focus = {
+@@ -436,6 +469,7 @@ focus_tree = {
+ 			}
+ 			set_variable = { THIS.idea_len_@token:capitalism = 1250 }
+ 			set_variable = { THIS.idea_date_@token:capitalism = global.num_days }
++			step_towards_market = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -444,20 +478,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_A_Hungarian_New_Economic_Policy
+ 		}
+ 		x = 8
+ 		y = 8
+ 		completion_reward = {
+-			add_to_variable = {
+-				CG_Effiency = 0.1
+-			}
+-			add_to_variable = {
+-				CG_Research = 0.04
+-			}
+-			custom_effect_tooltip = cg_spend_increase_TT
++			decrease_lower_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -473,14 +501,21 @@ focus_tree = {
+ 		x = 11
+ 		y = 8
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 1
+-					instant_build = yes
++			# Szeged and the Great Plain smallholdings
++			if = {
++				limit = { 1479 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1479 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			step_towards_private = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -541,7 +576,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_A_Hungarian_New_Economic_Policy
+ 		}
+@@ -563,7 +598,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Allow_Cultivators_to_Leave_Cooperatives
+ 		}
+@@ -573,13 +608,7 @@ focus_tree = {
+ 		x = 12
+ 		y = 9
+ 		completion_reward = {
+-			add_to_variable = {
+-				CG_Effiency = 0.1
+-			}
+-			add_to_variable = {
+-				CG_Research = 0.04
+-			}
+-			custom_effect_tooltip = cg_spend_increase_TT
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -588,7 +617,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Imprisonment_of_Laszlo_Rajk
+ 		}
+@@ -604,7 +633,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Purge_Kadar_and_his_Ilk
+ 		}
+@@ -626,7 +655,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Denounce_Religous_Instruction
+ 		}
+@@ -645,10 +674,14 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_Dissolve_the_Last_of_the_Clergys_Institution
+ 		icon = GFX_Close_Monasteries
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Remove_Cults_from_Schools
+ 		}
+@@ -670,10 +703,14 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_Incorporate_the_Church_into_the_Regime
+ 		icon = GFX_christian_socialism
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Remove_Cults_from_Schools
+ 		}
+@@ -699,7 +736,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Incorporate_the_Church_into_the_Regime
+ 			focus = HUN_Dissolve_the_Last_of_the_Clergys_Institution
+@@ -717,7 +754,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Imprisonment_of_Laszlo_Rajk
+ 		}
+@@ -733,7 +770,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Cultivate_a_Cult_of_Personality
+ 		}
+@@ -743,10 +780,12 @@ focus_tree = {
+ 		x = 22
+ 		y = 2
+ 		completion_reward = {
+-			create_intelligence_agency = {
+-				name = "Államvédelmi Hatóság"
+-				icon = "GFX_intelligence_agency_logo_hun"
+-			}
++			increase_cpi_policy = yes
++			add_to_variable = { gulag_factor = 0.01 }
++			add_to_variable = { gulag_factor_neg = -0.01 }
++			add_to_variable = { gulag_factor_five = 0.05 }
++			add_to_variable = { gulag_factor_five_neg = -0.05 }
++			custom_effect_tooltip = gulag_factor_increase_TT
+ 		}
+ 	}
+ 	focus = {
+@@ -755,7 +794,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Create_the_State_Protection_Authority
+ 		}
+@@ -776,7 +815,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Create_the_State_Protection_Authority
+ 		}
+@@ -804,7 +843,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Open_Forced_Labor_Camps
+ 		}
+@@ -836,7 +875,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Encourage_Anti_Semetism
+ 		}
+@@ -865,14 +904,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Encourage_Anti_Semetism
+ 		}
+ 		x = 22
+ 		y = 5
+ 		completion_reward = {
+-			add_research_slot = 1
++			increase_education_rate = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -881,16 +920,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Encourage_Anti_Semetism
+ 		}
+ 		x = 25
+ 		y = 5
+ 		completion_reward = {
+-			hidden_effect = {
+-			}
+-			set_temp_variable = { policy_level_target_temp = 4 } cwic_set_policing_level = yes
++			increase_cpi_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -899,7 +936,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Promote_the_Golden_Team
+ 		}
+@@ -921,6 +958,10 @@ focus_tree = {
+ 				picture = "gfx/leaders/HUN/Prime_Ministers/Imre_Nagy_50s.dds"
+ 				ideology = marxism_leninism
+ 			}
++			if = {
++				limit = { has_idea = total_loyalty }
++				remove_ideas = total_loyalty
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -929,7 +970,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Appoint_Imre_Nagy_Prime_Minister
+ 		}
+@@ -957,26 +998,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Appoint_Imre_Nagy_Prime_Minister
+ 		}
+ 		x = 23
+ 		y = 7
+ 		completion_reward = {
+-			add_to_variable = {
+-				gulag_factor = -0.01
+-			}
+-			add_to_variable = {
+-				gulag_factor_neg = 0.01
+-			}
+-			add_to_variable = {
+-				gulag_factor_five = -0.05
+-			}
+-			add_to_variable = {
+-				gulag_factor_five_neg = 0.05
+-			}
++			add_to_variable = { gulag_factor = -0.01 }
++			add_to_variable = { gulag_factor_neg = 0.01 }
++			add_to_variable = { gulag_factor_five = -0.05 }
++			add_to_variable = { gulag_factor_five_neg = 0.05 }
+ 			custom_effect_tooltip = gulag_factor_decrease_TT
++			decrease_cpi_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -985,7 +1019,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Peoples_Army
+ 		}
+@@ -1004,7 +1038,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Ground_Forces
+ 		}
+@@ -1050,7 +1084,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Ground_Forces
+ 		}
+@@ -1069,7 +1103,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Political_Commissars
+ 		}
+@@ -1092,7 +1126,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Adopt_the_AK47
+ 		}
+@@ -1108,7 +1142,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Peoples_Army
+ 		}
+@@ -1124,7 +1158,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Air_Defense_Forces
+ 		}
+@@ -1147,7 +1181,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Air_Defense_Forces
+ 		}
+@@ -1168,7 +1202,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Rebuild_AA_Infrastructure
+ 		}
+@@ -1192,7 +1226,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Modernize_Anti_Air_Facilities
+ 		}
+@@ -1213,7 +1247,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Peoples_Army
+ 		}
+@@ -1229,7 +1263,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Peoples_Airforce
+ 		}
+@@ -1251,7 +1285,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Hungarian_Peoples_Airforce
+ 		}
+@@ -1260,8 +1294,8 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_equipment_to_stockpile = {
+ 				type = fighter_equipment_3
+-				amount = 350
+-				producer = POL
++				amount = 100
++				producer = SOV
+ 			}
+ 		}
+ 	}
+@@ -1274,7 +1308,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Surplus_Soviet_Lavochkin_LA_9
+ 		}
+@@ -1295,12 +1329,13 @@ focus_tree = {
+ 		id = HUN_Acquire_Mig_21s
+ 		available = {
+ 			country_exists = SOV
++			date > 1959.6.1
+ 		}
+ 		icon = GFX_Soviet_MiG_21
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Soviet_MiG_15s
+ 		}
+@@ -1320,7 +1355,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Appoint_Imre_Nagy_Prime_Minister
+ 		}
+@@ -1348,7 +1383,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Close_Down_the_Camps
+ 		}
+@@ -1370,10 +1405,16 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_Seek_Approval_from_Moscow
+ 		icon = GFX_American_Soviet_Outreach
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
++		available = {
++			country_exists = SOV
++		}
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Annul_AVH_Judiciary_Initiatives
+ 		}
+@@ -1383,9 +1424,8 @@ focus_tree = {
+ 		x = 22
+ 		y = 8
+ 		completion_reward = {
+-			SOV = {
+-				country_event = SOV_HUN.1
+-			}
++			SOV = { country_event = SOV_HUN.1 }
++			custom_effect_tooltip = HUN_Seek_Approval_from_Moscow_tt
+ 		}
+ 	}
+ 	focus = {
+@@ -1394,7 +1434,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Engage_in_Talks_with_the_Clergy
+ 		}
+@@ -1410,27 +1450,32 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Seek_Approval_from_Moscow
+ 		}
+ 		x = 21
+ 		y = 9
+ 		completion_reward = {
+-			add_political_power = 75
+-			add_stability = 0.05
++			add_political_power = 50
++			add_stability = 0.03
+ 		}
+ 	}
+ 	focus = {
+ 		id = HUN_Nagys_Falling_Out_From_Moscow
+ 		completion_reward = {
+-			custom_effect_tooltip = HUN_requires_revolution_tt 
++			custom_effect_tooltip = HUN_requires_revolution_tt
++			add_ideas = Full_Soviet_Occupation
+ 		}
+ 		icon = GFX_TheRussianBear
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Organize_a_Popular_Patriotic_Front
+ 		}
+@@ -1449,10 +1494,11 @@ focus_tree = {
+ 		x = 20
+ 		y = 10
+ 		available = {
+-			always = no
+-		}
+-		completion_reward = {
+-			add_ideas = Full_Soviet_Occupation
++			custom_trigger_tooltip = {
++				tooltip = HUN_revolution_fallback_crushed_tt
++				date > 1957.6.1
++				NOT = { has_government = trotskyism }
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1461,26 +1507,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Nagys_Falling_Out_From_Moscow
+ 		}
+ 		x = 18
+ 		y = 11
+ 		completion_reward = {
+-			add_to_variable = {
+-				gulag_factor = 0.02
+-			}
+-			add_to_variable = {
+-				gulag_factor_neg = -0.02
+-			}
+-			add_to_variable = {
+-				gulag_factor_five = 0.1
+-			}
+-			add_to_variable = {
+-				gulag_factor_five_neg = -0.1
+-			}
++			add_to_variable = { gulag_factor = 0.02 }
++			add_to_variable = { gulag_factor_neg = -0.02 }
++			add_to_variable = { gulag_factor_five = 0.1 }
++			add_to_variable = { gulag_factor_five_neg = -0.1 }
+ 			custom_effect_tooltip = gulag_factor_increase_TT
++			increase_cpi_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1489,7 +1528,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Nagys_Falling_Out_From_Moscow
+ 		}
+@@ -1513,6 +1552,10 @@ focus_tree = {
+ 		y = 12
+ 		completion_reward = {
+ 			add_ideas = communism_intensifies
++			if = {
++				limit = { NOT = { has_idea = peoples_communes } }
++				add_ideas = peoples_communes
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1521,19 +1564,16 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Reinstate_the_Cult_of_Personality
+ 		}
+ 		x = 22
+ 		y = 12
+ 		completion_reward = {
+-			add_to_variable = {
+-				CG_Effiency = -0.1
+-			}
+-			add_to_variable = {
+-				CG_Research = -0.04
+-			}
++			add_to_variable = { CG_Effiency = -0.1 }
++			add_to_variable = { CG_Research = -0.04 }
++			custom_effect_tooltip = cg_spend_decrease_TT
+ 		}
+ 	}
+ 	focus = {
+@@ -1542,7 +1582,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Reduce_Investments_in_Consumer_Spendings
+ 		}
+@@ -1561,10 +1601,14 @@ focus_tree = {
+ 			custom_effect_tooltip = HUN_requires_revolution_tt 
+ 		}
+ 		icon = GFX_Ease_up_on_collectivization
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Encourage_Limited_Private_Activity
+ 		}
+@@ -1583,7 +1627,11 @@ focus_tree = {
+ 		x = 11
+ 		y = 10
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = HUN_revolution_fallback_won_tt
++				date > 1957.6.1
++				has_government = trotskyism
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1592,7 +1640,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_The_Next_Stage_of_Liberalization
+ 		}
+@@ -1600,6 +1648,7 @@ focus_tree = {
+ 		y = 11
+ 		completion_reward = {
+ 			add_ideas = neutrality_idea
++			remove_from_sphere = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1608,20 +1657,18 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_The_Next_Stage_of_Liberalization
+ 		}
+ 		x = 13
+ 		y = 11
+ 		completion_reward = {
+-			add_to_variable = {
+-				clergy_persecution_factor = -0.1
+-			}
+-			add_to_variable = {
+-				clergy_persecution_negative = 0.1
+-			}
++			add_to_variable = { clergy_persecution_factor = -0.1 }
++			add_to_variable = { clergy_persecution_negative = 0.1 }
+ 			custom_effect_tooltip = clergy_persecution_decrease_TT
++			set_temp_variable = { policy_target_temp = 5 }
++			swap_religious_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1630,7 +1677,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Legalize_Opposition_Parties
+ 		}
+@@ -1639,7 +1686,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_popularity = {
+ 				ideology = trotskyism
+-				popularity = 0.25
++				popularity = 0.15
+ 			}
+ 			add_stability = 0.03
+ 		}
+@@ -1650,7 +1697,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Assure_Neutrality_of_Hungary
+ 		}
+@@ -1685,20 +1732,12 @@ focus_tree = {
+ 		x = 13
+ 		y = 12
+ 		completion_reward = {
+-			add_to_variable = {
+-				gulag_factor = -0.01
+-			}
+-			add_to_variable = {
+-				gulag_factor_neg = 0.01
+-			}
+-			add_to_variable = {
+-				gulag_factor_five = -0.05
+-			}
+-			add_to_variable = {
+-				gulag_factor_five_neg = 0.05
+-			}
++			add_to_variable = { gulag_factor = -0.01 }
++			add_to_variable = { gulag_factor_neg = 0.01 }
++			add_to_variable = { gulag_factor_five = -0.05 }
++			add_to_variable = { gulag_factor_five_neg = 0.05 }
+ 			custom_effect_tooltip = gulag_factor_decrease_TT
+-			add_political_power = 100
++			decrease_cpi_policy = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1707,7 +1746,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Abolish_the_AVH
+ 		}
+@@ -1745,14 +1784,11 @@ focus_tree = {
+ 		x = 3
+ 		y = 15
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
++			if = {
++				limit = { has_idea = peoples_communes }
++				remove_ideas = peoples_communes
+ 			}
++			step_towards_private = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1779,28 +1815,21 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_Outreach_to_Yugoslavia
+ 		icon = GFX_TensionsWithYug
++		bypass = {
++			NOT = { country_exists = YUG }
++		}
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Emulate_Tito
+ 		}
+ 		x = 11
+ 		y = 15
+ 		completion_reward = {
+-			HUN = {
+-				add_opinion_modifier = {
+-					target = YUG
+-					modifier = large_increase
+-				}
+-			}
+-			YUG = {
+-				add_opinion_modifier = {
+-					target = HUN
+-					modifier = large_increase
+-				}
+-			}
++			YUG = { country_event = { id = Nagy.2 days = 1 } }
++			custom_effect_tooltip = HUN_Outreach_to_Yugoslavia_tt
+ 		}
+ 	}
+ 	focus = {
+@@ -1853,14 +1882,9 @@ focus_tree = {
+ 		x = 13
+ 		y = 16
+ 		completion_reward = {
+-			capital_scope = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = office_park
+-					level = 2
+-					instant_build = yes
+-				}
+-			}
++			step_towards_market = yes
++			set_temp_variable = { Credit_Progress_Adjuster = 10 }
++			increase_credit_rating_progress = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1894,7 +1918,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Increase_Western_Trade
+ 		}
+@@ -1917,7 +1941,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_End_the_One_Party_State
+ 		}
+@@ -1937,15 +1961,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Increase_Western_Trade
+ 		}
+ 		x = 14
+ 		y = 17
+ 		completion_reward = {
+-			set_temp_variable = { money_to_gain = 100 }
+-			add_money_with_tooltip_effect = yes
++			# Western bank credit: paid out now, repaid monthly through the debt system
++			set_temp_variable = { purchase_amount_temp = 100 }
++			set_temp_variable = { lender_temp = 3 }
++			set_temp_variable = { current_index_temp = 0 }
++			set_temp_variable = { loan_no_payout_temp = 0 }
++			cwic_take_loan = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1954,7 +1982,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Seek_Foriegn_Funding
+ 		}
+@@ -1967,7 +1995,7 @@ focus_tree = {
+ 		x = 11
+ 		y = 18
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 50
+ 			add_stability = 0.05
+ 		}
+ 	}
+@@ -1993,14 +2021,31 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Outreach_to_Yugoslavia
+ 		}
+ 		x = 9
+ 		y = 16
+ 		completion_reward = {
+-			remove_ideas = one_party_state
++			if = {
++				limit = { has_idea = one_party_state }
++				remove_ideas = one_party_state
++			}
++			if = {
++				limit = { has_government = trotskyism }
++				set_politics = {
++					ruling_party = trotskyism
++					elections_allowed = yes
++				}
++			}
++			else_if = {
++				limit = { has_government = communism }
++				set_politics = {
++					ruling_party = communism
++					elections_allowed = yes
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -2038,7 +2083,11 @@ focus_tree = {
+ 		x = 3
+ 		y = 19
+ 		completion_reward = {
+-			remove_ideas = peoples_communes
++			if = {
++				limit = { has_idea = peoples_communes }
++				remove_ideas = peoples_communes
++			}
++			step_towards_market = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -2047,7 +2096,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Role_Out_Rakosi
+ 		}
+@@ -2110,7 +2159,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Kadars_Rule
+ 		}
+@@ -2152,7 +2201,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Gain_Hardliner_Support
+ 		}
+@@ -2172,7 +2221,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Gain_Hardliner_Support
+ 		}
+@@ -2225,7 +2274,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Strengthen_the_Hungarian_Socialist_Workers_Party
+ 		}
+@@ -2245,7 +2294,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Strengthen_the_Hungarian_Socialist_Workers_Party
+ 		}
+@@ -2261,25 +2310,22 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Incoporate_Former_AVH_Agents_into_the_Interior_Ministry
+ 		}
+ 		x = 31
+ 		y = 17
+ 		completion_reward = {
+-			add_political_power = 50
+-			HUN = {
+-				add_opinion_modifier = {
+-					target = SOV
+-					modifier = large_increase
+-				}
+-			}
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = HUN
+-					modifier = large_increase
+-				}
++			add_to_variable = { gulag_factor = 0.01 }
++			add_to_variable = { gulag_factor_neg = -0.01 }
++			add_to_variable = { gulag_factor_five = 0.05 }
++			add_to_variable = { gulag_factor_five_neg = -0.05 }
++			custom_effect_tooltip = gulag_factor_increase_TT
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = medium_increase }
++				SOV = { add_opinion_modifier = { target = HUN modifier = medium_increase } }
+ 			}
+ 		}
+ 	}
+@@ -2289,7 +2335,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Reassure_Moscow_of_our_Attentions
+ 		}
+@@ -2334,12 +2380,17 @@ focus_tree = {
+ 		x = 17
+ 		y = 18
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 1479 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1479 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 			add_tech_bonus = {
+@@ -2355,19 +2406,25 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_Incentives_for_Collective_Agriculture
+ 		}
+ 		x = 20
+ 		y = 18
+ 		completion_reward = {
+-			capital_scope = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = office_park
+-					level = 2
+-					instant_build = yes
++			# Lake Balaton resorts
++			if = {
++				limit = { 155 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				155 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+@@ -2385,12 +2442,17 @@ focus_tree = {
+ 		x = 23
+ 		y = 18
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				154 = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+@@ -2401,7 +2463,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_Stimulate_Intra_Bloc_Tourism
+ 		}
+diff --git a/Cold War Iron Curtain/common/national_focus/HUN_60s_Kadar.txt b/Cold War Iron Curtain/common/national_focus/HUN_60s_Kadar.txt
+index 8ec3eeb1aa..30d113a0bc 100644
+--- a/Cold War Iron Curtain/common/national_focus/HUN_60s_Kadar.txt	
++++ b/Cold War Iron Curtain/common/national_focus/HUN_60s_Kadar.txt	
+@@ -1,11 +1,9 @@
+ focus_tree = {
+ 	id = HUN_60s_Kadar
++	# Loaded on 1 January 1960 from 1950s_Hungary by cwic_update_scheduled_focus_tree.
++	# Weight 0 so the 1949 start always picks 1950s_Hungary.
+ 	country = {
+ 		factor = 0
+-		modifier = {
+-			add = 10
+-			tag = HUN
+-		}
+ 	}
+ 	default = no
+ 	focus = {
+@@ -23,35 +21,58 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_60s_Kadar_Solidify_Eastern_Ties
+ 		icon = GFX_NearEasternAffairs
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		cost = 1.00
+ 		mutually_exclusive = {
+ 			focus = HUN_60s_Kadar_The_Ferryman_of_Europe
+ 		}
+ 		x = 4
+ 		y = 0
+-			completion_reward = {
+-				}
++		completion_reward = {
++			custom_effect_tooltip = HUN_60s_Kadar_eastern_path_tt
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = small_increase }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
++		}
+ 			search_filters = { IC_FILTER }
+-			available = {
+-					has_completed_focus = HUN_60s_Kadar_Expanding_Goulash_Communism
+-				}
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = HUN_60s_Kadar_goulash_gate_tt
++				has_completed_focus = HUN_60s_Kadar_Expanding_Goulash_Communism
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_Ferryman_of_Europe
+ 		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		cost = 1.00
+ 		mutually_exclusive = {
+ 			focus = HUN_60s_Kadar_Solidify_Eastern_Ties
+ 		}
+ 		x = 12
+ 		y = 0
+-			completion_reward = {
+-				}
++		completion_reward = {
++			custom_effect_tooltip = HUN_60s_Kadar_western_path_tt
++			set_temp_variable = { Credit_Progress_Adjuster = 10 }
++			increase_credit_rating_progress = yes
++		}
+ 			search_filters = { IC_FILTER }
+-			available = {
+-					has_completed_focus = HUN_60s_Kadar_Expanding_Goulash_Communism
+-				}
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = HUN_60s_Kadar_goulash_gate_tt
++				has_completed_focus = HUN_60s_Kadar_Expanding_Goulash_Communism
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -64,9 +85,6 @@ focus_tree = {
+ 			available = {
+ 					date > 1970.1.1
+ 				}
+-			bypass = {
+-					date > 1970.1.1
+-				}
+ 			completion_reward = {
+ 					country_event = HUN_Kadar.6
+ 				}
+@@ -103,9 +121,12 @@ focus_tree = {
+ 		x = 39
+ 		y = 5
+ 			search_filters = { IC_FILTER }
+-			available = {
+-					has_completed_focus = HUN_60s_Kadar_Expanding_Goulash_Communism
+-				}
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = HUN_60s_Kadar_goulash_gate_tt
++				has_completed_focus = HUN_60s_Kadar_Expanding_Goulash_Communism
++			}
++		}
+ 			completion_reward = {
+ 					country_event = HUN_Kadar.13
+ 				}
+@@ -113,17 +134,19 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Reforming_the_Economic_Mechanism
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_economics_market_screen
+ 		cost = 2.00
+ 		x = 64
+ 		y = 0
+-			completion_reward = {
+-					add_political_power = 100
+-				}
++		completion_reward = {
++			add_political_power = 50
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_A_Planned_Economy_without_a_Plan
++		search_filters = { IC_FILTER }
+ 		icon = GFX_PlannedEconomy
+ 		cost = 4.00
+ 		x = 64
+@@ -139,8 +162,9 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_New_Economic_Mechanism
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_economics_market_screen
+-		cost = 14.00
++		cost = 10
+ 		x = 72
+ 		y = 9
+         available = {
+@@ -152,6 +176,7 @@ focus_tree = {
+                 modifier = HUN_New_Economic_Mechanism
+             }
+             country_event = HUN_KADAR_ECON.7
++            step_towards_market = yes
+             if = {
+                 limit = { has_idea = cwic_heavy_industry_first }
+                 remove_ideas = cwic_heavy_industry_first
+@@ -187,26 +212,27 @@ focus_tree = {
+ 		x = 1
+ 		y = 1
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = DDR
+-							modifier = medium_increase
+-						}
+-					add_offsite_building = {
+-							type = industrial_complex
+-							level = 1
+-						}
+-					DDR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-							add_offsite_building = {
+-									type = industrial_complex
+-									level = 1
+-								}
+-						}
++		completion_reward = {
++			if = {
++				limit = { country_exists = DDR }
++				add_opinion_modifier = { target = DDR modifier = medium_increase_trade }
++				DDR = { add_opinion_modifier = { target = ROOT modifier = medium_increase_trade } }
++			}
++			# Gyor: Raba vehicle works supplying the GDR
++			if = {
++				limit = { 1478 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1478 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -219,26 +245,27 @@ focus_tree = {
+ 		x = 0
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = CZE
+-							modifier = medium_increase
+-						}
+-					add_offsite_building = {
+-							type = industrial_complex
+-							level = 1
+-						}
+-					CZE = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-							add_offsite_building = {
+-									type = industrial_complex
+-									level = 1
+-								}
+-						}
++		completion_reward = {
++			if = {
++				limit = { country_exists = CZE }
++				add_opinion_modifier = { target = CZE modifier = medium_increase_trade }
++				CZE = { add_opinion_modifier = { target = ROOT modifier = medium_increase_trade } }
++			}
++			# Miskolc steel for Czechoslovak machine-building
++			if = {
++				limit = { 1268 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1268 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -251,26 +278,26 @@ focus_tree = {
+ 		x = 3
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = POL
+-							modifier = medium_increase
+-						}
+-					add_offsite_building = {
+-							type = industrial_complex
+-							level = 1
+-						}
+-					POL = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-							add_offsite_building = {
+-									type = industrial_complex
+-									level = 1
+-								}
+-						}
++		completion_reward = {
++			if = {
++				limit = { country_exists = POL }
++				add_opinion_modifier = { target = POL modifier = medium_increase_trade }
++				POL = { add_opinion_modifier = { target = ROOT modifier = medium_increase_trade } }
++			}
++			if = {
++				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				154 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -286,25 +313,25 @@ focus_tree = {
+ 		x = 1
+ 		y = 3
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.10
+-					add_opinion_modifier = {
+-							target = ROM
+-							modifier = large_increase
+-						}
+-					ROM = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = large_increase
+-								}
+-							add_stability = 0.05
+-						}
+-				}
++		completion_reward = {
++			add_stability = 0.03
++			if = {
++				limit = { country_exists = ROM }
++				add_opinion_modifier = { target = ROM modifier = medium_increase }
++				ROM = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Expand_Soviet_Aid
+ 		icon = GFX_Soviet_Industrial_Aid
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
++		available = {
++			country_exists = SOV
++		}
+ 		cost = 4.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Solidify_Eastern_Ties
+@@ -312,18 +339,18 @@ focus_tree = {
+ 		x = 6
+ 		y = 1
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					cwic_cg_grant_aid_shipment = yes
+-					add_timed_idea = {
+-							idea = Soviet_Aid
+-							days = 4200
+-						}
+-				}
++		completion_reward = {
++			SOV = { country_event = { id = HUN_Kadar.5 days = 1 } }
++			custom_effect_tooltip = HUN_60s_Kadar_soviet_aid_tt
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Reinvigorate_Soviet_Trade
+ 		icon = GFX_generic_focus_ussr_soviet_supplies
++		available = {
++			country_exists = SOV
++		}
+ 		cost = 4.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Expand_Soviet_Aid
+@@ -331,10 +358,19 @@ focus_tree = {
+ 		x = 6
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = { target = SOV modifier = medium_increase_trade }
+-					SOV = { add_opinion_modifier = { target = HUN modifier = medium_increase_trade } }
+-				}
++		completion_reward = {
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = medium_increase_trade }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = medium_increase_trade } }
++			}
++			add_timed_idea = {
++				idea = Reinvigorated_Soviet_Trade
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:Reinvigorated_Soviet_Trade = 1095 }
++			set_variable = { THIS.idea_date_@token:Reinvigorated_Soviet_Trade = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+@@ -347,9 +383,14 @@ focus_tree = {
+ 		x = 6
+ 		y = 3
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_ideas = COMECON_Integration
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = COMECON_Integration
++				days = 1825
++			}
++			set_variable = { THIS.idea_len_@token:COMECON_Integration = 1825 }
++			set_variable = { THIS.idea_date_@token:COMECON_Integration = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+@@ -362,20 +403,15 @@ focus_tree = {
+ 		x = 10
+ 		y = 1
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_ideas = semi_recognized_state
+-					add_political_power = 50
+-					add_opinion_modifier = {
+-							target = USA
+-							modifier = medium_increase
+-						}
+-					USA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			add_ideas = semi_recognized_state
++			add_political_power = 25
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_increase }
++				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -388,19 +424,14 @@ focus_tree = {
+ 		x = 10
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_political_power = 50
+-					add_opinion_modifier = {
+-							target = SOV
+-							modifier = medium_increase
+-						}
+-					SOV = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			add_political_power = 25
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = small_increase }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -413,127 +444,24 @@ focus_tree = {
+ 		x = 14
+ 		y = 1
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = ENG
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = FRA
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = WGR
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = ITA
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = BEL
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = HOL
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = LUX
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = SPR
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = POR
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = SWE
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = NOR
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = DEN
+-							modifier = medium_increase
+-						}
+-					ENG = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					FRA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					WGR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					ITA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					BEL = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					LUX = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					SPR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					POR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					SWE = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					NOR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					DEN = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			every_country = {
++				limit = { OR = { tag = ENG tag = FRA tag = WGR tag = ITA tag = BEL tag = HOL tag = LUX tag = SPR tag = POR tag = SWE tag = NOR tag = DEN } }
++				add_opinion_modifier = { target = ROOT modifier = small_increase }
++				ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Meet_with_De_Gaulle
+ 		icon = GFX_generic_focus_diplomacy_french_hotline
++		bypass = {
++			NOT = { country_exists = FRA }
++		}
++		available = {
++			country_exists = FRA
++		}
+ 		cost = 4.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Expand_Western_Diplomacy
+@@ -541,22 +469,15 @@ focus_tree = {
+ 		x = 14
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = FRA
+-							modifier = medium_increase
+-						}
+-					add_offsite_building = {
+-							type = industrial_complex
+-							level = 1
+-						}
+-					FRA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			if = {
++				limit = { country_exists = FRA }
++				add_opinion_modifier = { target = FRA modifier = medium_increase }
++				FRA = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
++			}
++			set_temp_variable = { Credit_Progress_Adjuster = 10 }
++			increase_credit_rating_progress = yes
++		}
+ 
+ 	}
+ 	focus = {
+@@ -587,9 +508,14 @@ focus_tree = {
+ 		x = 11
+ 		y = 4
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_ideas = Western_Trade
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = Western_Trade
++				days = 1825
++			}
++			set_variable = { THIS.idea_len_@token:Western_Trade = 1825 }
++			set_variable = { THIS.idea_date_@token:Western_Trade = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+@@ -617,10 +543,10 @@ focus_tree = {
+ 		x = 19
+ 		y = 1
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_political_power = 50
+-					add_stability = 0.05
+-				}
++		completion_reward = {
++			add_political_power = 50
++			add_stability = 0.03
++		}
+ 
+ 	}
+ 	focus = {
+@@ -633,69 +559,14 @@ focus_tree = {
+ 		x = 17
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_political_power = 100
+-					add_opinion_modifier = {
+-							target = SOV
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = DDR
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = POL
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = CZE
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = ROM
+-							modifier = medium_increase
+-						}
+-					add_opinion_modifier = {
+-							target = BUL
+-							modifier = medium_increase
+-						}
+-					SOV = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					DDR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					POL = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					CZE = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					ROM = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					BUL = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			add_political_power = 50
++			every_country = {
++				limit = { OR = { tag = SOV tag = DDR tag = POL tag = CZE tag = ROM tag = BUL } }
++				add_opinion_modifier = { target = ROOT modifier = small_increase }
++				ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -723,10 +594,10 @@ focus_tree = {
+ 		x = 21
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_political_power = -100
+-					add_stability = 0.05
+-				}
++		completion_reward = {
++			add_political_power = -50
++			add_stability = 0.03
++		}
+ 
+ 	}
+ 	focus = {
+@@ -786,16 +657,11 @@ focus_tree = {
+ 		x = 17
+ 		y = 6
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_political_power = 50
+-					add_to_variable = {
+-							gulag_factor_neg = 0.01
+-						}
+-					add_to_variable = {
+-							gulag_factor_five = -0.05
+-						}
+-					custom_effect_tooltip = gulag_factor_decrease_TT
+-				}
++		completion_reward = {
++			add_to_variable = { gulag_factor_neg = 0.01 }
++			add_to_variable = { gulag_factor_five = -0.05 }
++			custom_effect_tooltip = gulag_factor_decrease_TT
++		}
+ 
+ 	}
+ 	focus = {
+@@ -808,15 +674,12 @@ focus_tree = {
+ 		x = 18
+ 		y = 7
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_to_variable = {
+-							gulag_factor_neg = 0.01
+-						}
+-					add_to_variable = {
+-							gulag_factor_five = -0.05
+-						}
+-					custom_effect_tooltip = gulag_factor_decrease_TT
+-				}
++		completion_reward = {
++			add_to_variable = { gulag_factor_neg = 0.01 }
++			add_to_variable = { gulag_factor_five = -0.05 }
++			custom_effect_tooltip = gulag_factor_decrease_TT
++			decrease_cpi_policy = yes
++		}
+ 
+ 	}
+ 	focus = {
+@@ -865,22 +728,22 @@ focus_tree = {
+ 		x = 19
+ 		y = 10
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.15
+-					add_political_power = 150
+-					add_to_variable = {
+-							gulag_factor_neg = -0.01
+-						}
+-					add_to_variable = {
+-							gulag_factor_five = 0.05
+-						}
+-					custom_effect_tooltip = gulag_factor_increase_TT
+-				}
++		completion_reward = {
++			add_stability = 0.05
++			add_political_power = 50
++			add_to_variable = { gulag_factor_neg = -0.01 }
++			add_to_variable = { gulag_factor_five = 0.05 }
++			custom_effect_tooltip = gulag_factor_increase_TT
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Attempt_to_Cement_Kadars_Authority
+ 		icon = GFX_Primire_Jonas_Kadar
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		cost = 4.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Address_Growing_Party_Unrest
+@@ -891,10 +754,10 @@ focus_tree = {
+ 		x = 21
+ 		y = 11
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.15
+-					add_political_power = 150
+-				}
++		completion_reward = {
++			add_stability = 0.05
++			increase_cpi_policy = yes
++		}
+ 
+ 	}
+ 	focus = {
+@@ -973,29 +836,29 @@ focus_tree = {
+ 		x = 24
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					if = {
+-						limit = {
+-							has_dlc = "No Step Back"
+-						}
+-						SOV = {
+-							cwic_supply_mbt_equipment_3 = yes
+-						}
+-						add_equipment_to_stockpile = {
+-							type = medium_tank_chassis_3
+-							amount = 750
+-							producer = SOV
+-							variant_name = "T-55"
+-						}
+-					}
+-					else = {
+-						add_equipment_to_stockpile = {
+-							type = mbt_equipment_3
+-							amount = 750
+-							producer = SOV
+-						}
+-					}
++		completion_reward = {
++			if = {
++				limit = {
++					has_dlc = "No Step Back"
++				}
++				SOV = {
++					cwic_supply_mbt_equipment_3 = yes
++				}
++				add_equipment_to_stockpile = {
++					type = medium_tank_chassis_3
++					amount = 150
++					producer = SOV
++					variant_name = "T-55"
++				}
++			}
++			else = {
++				add_equipment_to_stockpile = {
++					type = mbt_equipment_3
++					amount = 150
++					producer = SOV
+ 				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1008,10 +871,10 @@ focus_tree = {
+ 		x = 24
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.10
+-					country_event = HUN_Kadar.28
+-				}
++		completion_reward = {
++			add_stability = 0.03
++			country_event = HUN_Kadar.27
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1051,19 +914,15 @@ focus_tree = {
+ 		x = 25
+ 		y = 9
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = DDR
+-							modifier = medium_increase
+-						}
+-					set_temp_variable = { money_change_temp = -100 } cwic_change_money = yes
+-					DDR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			if = {
++				limit = { country_exists = DDR }
++				add_opinion_modifier = { target = DDR modifier = small_increase_trade }
++				DDR = { add_opinion_modifier = { target = ROOT modifier = small_increase_trade } }
++				set_temp_variable = { ci_import_from = DDR.id }
++				cwic_import_consumer_vehicles = yes
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1091,16 +950,19 @@ focus_tree = {
+ 		x = 27
+ 		y = 1
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_command_power = 25
+-					army_experience = 25
+-					SOV = {
+-							set_autonomy = {
+-									target = HUN
+-									autonomy_state = autonomy_easternbloc
+-								}
+-						}
++		completion_reward = {
++			add_command_power = 25
++			army_experience = 25
++			if = {
++				limit = { is_subject_of = SOV }
++				SOV = {
++					set_autonomy = {
++						target = HUN
++						autonomy_state = autonomy_easternbloc
++					}
+ 				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1166,9 +1028,9 @@ focus_tree = {
+ 		x = 28
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					country_event = HUN_Kadar.27
+-				}
++		completion_reward = {
++			country_event = HUN_Kadar.28
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1196,14 +1058,25 @@ focus_tree = {
+ 		x = 30
+ 		y = 2
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					increase_Free_Market_Economy = yes
+-				}
++		completion_reward = {
++			step_towards_market = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Join_the_Soviets_in_Prague
+ 		icon = GFX_nato
++		bypass = {
++			OR = {
++				NOT = { country_exists = CZE }
++				NOT = { country_exists = SOV }
++			}
++		}
++		available = {
++			date > 1968.8.1
++			country_exists = CZE
++			country_exists = SOV
++		}
+ 		cost = 3.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Shifting_Our_Resources
+@@ -1211,28 +1084,19 @@ focus_tree = {
+ 		x = 29
+ 		y = 3
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = CZE
+-							modifier = medium_decrease
+-						}
+-					add_opinion_modifier = {
+-							target = SOV
+-							modifier = medium_increase
+-						}
+-					CZE = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_decrease
+-								}
+-						}
+-					SOV = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			set_country_flag = HUN_Joined_Prague_Intervention
++			if = {
++				limit = { country_exists = CZE }
++				add_opinion_modifier = { target = CZE modifier = medium_decrease }
++				CZE = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
++			}
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = medium_increase }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1251,21 +1115,24 @@ focus_tree = {
+ 		x = 27
+ 		y = 4
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					43 = {
+-							add_building_construction = {
+-									type = arms_factory
+-									level = 1
+-									instant_build = yes
+-								}
+-							add_building_construction = {
+-									type = arms_factory
+-									level = 1
+-									instant_build = yes
+-								}
+-							add_extra_state_shared_building_slots = 2
+-						}
++		completion_reward = {
++			army_experience = 25
++			random_owned_controlled_state = {
++				prioritize = { 43 }
++				limit = {
++					free_building_slots = {
++						building = arms_factory
++						size > 0
++						include_locked = no
++					}
+ 				}
++				add_building_construction = {
++					type = arms_factory
++					level = 1
++					instant_build = yes
++				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1278,16 +1145,15 @@ focus_tree = {
+ 		x = 33
+ 		y = 6
+ 			search_filters = { IC_FILTER }
+-			available = {
+-					has_completed_focus = HUN_60s_Kadar_Magyar_Radio_Es_Televizio
+-				}
+-			completion_reward = {
+-					add_tech_bonus = {
+-							bonus = 0.03
+-							uses = 1
+-							category = industry
+-						}
+-				}
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = HUN_60s_Kadar_mtv_gate_tt
++				has_completed_focus = HUN_60s_Kadar_Magyar_Radio_Es_Televizio
++			}
++		}
++		completion_reward = {
++			increase_education_rate = yes
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1398,6 +1264,10 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_60s_Kadar_Stay_the_Course
+ 		icon = GFX_Primire_Jonas_Kadar
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		cost = 4.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Expand_Capacity_of_Schools
+@@ -1408,15 +1278,24 @@ focus_tree = {
+ 		x = 32
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.10
+-					add_ideas = socialist_realism
+-				}
++		completion_reward = {
++			add_stability = 0.03
++			add_timed_idea = {
++				idea = socialist_realism
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:socialist_realism = 1095 }
++			set_variable = { THIS.idea_date_@token:socialist_realism = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Ideology_Doesnt_Belong_In_the_Classroom
+ 		icon = GFX_goal_ideology_social_democrat
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		cost = 4.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Expand_Capacity_of_Schools
+@@ -1427,9 +1306,14 @@ focus_tree = {
+ 		x = 34
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_ideas = HUN_Educational_Reform
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = HUN_Educational_Reform
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:HUN_Educational_Reform = 1095 }
++			set_variable = { THIS.idea_date_@token:HUN_Educational_Reform = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1477,9 +1361,14 @@ focus_tree = {
+ 		x = 33
+ 		y = 10
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_ideas = HUN_Rural_Education_Drive
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = HUN_Rural_Education_Drive
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:HUN_Rural_Education_Drive = 1095 }
++			set_variable = { THIS.idea_date_@token:HUN_Rural_Education_Drive = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1553,11 +1442,11 @@ focus_tree = {
+ 		x = 35
+ 		y = 7
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.05
+-					add_political_power = 50
+-					set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes
+-				}
++		completion_reward = {
++			add_stability = 0.03
++			add_to_variable = { CG_CG = 0.02 }
++			custom_effect_tooltip = cg_spend_increase_TT
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1611,10 +1500,10 @@ focus_tree = {
+ 		x = 39
+ 		y = 6
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.05
+-					add_political_power = 50
+-				}
++		completion_reward = {
++			add_stability = 0.03
++			add_political_power = 25
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1792,9 +1681,14 @@ focus_tree = {
+ 		x = 40
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_ideas = Indoctrinating_the_Peasants
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = Indoctrinating_the_Peasants
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:Indoctrinating_the_Peasants = 1095 }
++			set_variable = { THIS.idea_date_@token:Indoctrinating_the_Peasants = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1863,6 +1757,10 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_60s_Kadar_Magyar_Mothers_Nothing_More
+ 		icon = GFX_Fulvo_Golden_Magyars
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		cost = 2.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_The_Debate_of_Hungarian_Suffrage
+@@ -1873,18 +1771,11 @@ focus_tree = {
+ 		x = 44
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					hidden_effect = {
+-							remove_ideas = policy_women_temp_0
+-							remove_ideas = policy_women_temp_1
+-							remove_ideas = policy_women_temp_2
+-							remove_ideas = policy_women_temp_3
+-							remove_ideas = policy_women_temp_4
+-							remove_ideas = policy_women_temp_4a
+-						}
+-					add_ideas = policy_women_temp_2
+-					add_ideas = Magyar_Mothers_Nothing_More_1
+-				}
++		completion_reward = {
++			set_temp_variable = { policy_target_temp = 3 }
++			swap_womens_ideas = yes
++			add_ideas = Magyar_Mothers_Nothing_More_1
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1913,22 +1804,19 @@ focus_tree = {
+ 		x = 45
+ 		y = 9
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					hidden_effect = {
+-							remove_ideas = policy_women_temp_0
+-							remove_ideas = policy_women_temp_1
+-							remove_ideas = policy_women_temp_2
+-							remove_ideas = policy_women_temp_3
+-							remove_ideas = policy_women_temp_4
+-							remove_ideas = policy_women_temp_4a
+-						}
+-					add_ideas = policy_women_temp_1
+-				}
++		completion_reward = {
++			set_temp_variable = { policy_target_temp = 2 }
++			swap_womens_ideas = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_An_Equal_Counterpart
+ 		icon = GFX_femicon
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		cost = 2.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_The_Debate_of_Hungarian_Suffrage
+@@ -1939,9 +1827,11 @@ focus_tree = {
+ 		x = 48
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.05
+-				}
++		completion_reward = {
++			add_stability = 0.03
++			set_temp_variable = { policy_target_temp = 4 }
++			swap_womens_ideas = yes
++		}
+ 
+ 	}
+ 	focus = {
+@@ -1954,15 +1844,21 @@ focus_tree = {
+ 		x = 47
+ 		y = 9
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_ideas = Women_In_The_Factories
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = Women_In_The_Factories
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:Women_In_The_Factories = 1095 }
++			set_variable = { THIS.idea_date_@token:Women_In_The_Factories = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Reviewing_the_Status_of_Our_Infrastructure
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Denounce_austrian_division
+-		cost = 10.00
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Reforming_the_Economic_Mechanism
+ 		}
+@@ -1975,8 +1871,9 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Expanding_the_Budapest_Metro
++		search_filters = { IC_FILTER }
+ 		icon = GFX_metro_system
+-		cost = 10.00
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Reviewing_the_Status_of_Our_Infrastructure
+ 		}
+@@ -1995,8 +1892,9 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Expanding_the_Budapest_Nyugati_Tram_Line
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Disrupt_enemy_communication_lines
+-		cost = 10.00
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Expanding_the_Budapest_Metro
+ 		}
+@@ -2015,28 +1913,33 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Expand_the_Miskolc_Tram_System
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_construction_mining_tools
+-		cost = 10.00
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Expanding_the_Budapest_Nyugati_Tram_Line
+ 		}
+ 		x = 49
+ 		y = 4
+-			completion_reward = {
+-					1268 = {
+-							add_building_construction = {
+-									type = infrastructure
+-									level = 2
+-									instant_build = yes
+-								}
+-						}
++		completion_reward = {
++			if = {
++				limit = { 1268 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1268 = {
++					add_building_construction = {
++						type = infrastructure
++						level = 2
++						instant_build = yes
++					}
+ 				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Extend_Nagy_Lajos_Kiraly_Utjas_Side_Tracks
++		search_filters = { IC_FILTER }
+ 		icon = GFX_FocusBuildRailroads
+-		cost = 10.00
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Expanding_the_Budapest_Nyugati_Tram_Line
+ 		}
+@@ -2071,6 +1974,10 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_60s_Kadar_Maintain_the_Database
+ 		icon = GFX_Create_A_national_Database_of_untrustworthy_people
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		cost = 2.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Queer_Magyars
+@@ -2081,10 +1988,10 @@ focus_tree = {
+ 		x = 52
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = -0.10
+-					news_event = HUN_Kadar.17
+-				}
++		completion_reward = {
++			add_stability = -0.05
++			news_event = HUN_Kadar.17
++		}
+ 
+ 	}
+ 	focus = {
+@@ -2097,37 +2004,34 @@ focus_tree = {
+ 		x = 51
+ 		y = 9
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					hidden_effect = {
+-							remove_ideas = policy_saga_temp_0
+-							remove_ideas = policy_saga_temp_1
+-							remove_ideas = policy_saga_temp_2
+-							remove_ideas = policy_saga_temp_3
+-							remove_ideas = policy_saga_temp_4
+-							remove_ideas = policy_saga_temp_4a
+-						}
+-					add_ideas = policy_saga_temp_0
+-				}
++		completion_reward = {
++			set_temp_variable = { policy_target_temp = 1 }
++			swap_lgbt_ideas = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_NEw_Tram_Lines_in_Debrecen
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Disrupt_enemy_communication_lines
+-		cost = 10.00
++		cost = 5
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Expanding_the_Budapest_Nyugati_Tram_Line
+ 		}
+ 		x = 53
+ 		y = 4
+-			completion_reward = {
+-					154 = {
+-							add_building_construction = {
+-									type = infrastructure
+-									level = 2
+-									instant_build = yes
+-								}
+-						}
++		completion_reward = {
++			if = {
++				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				154 = {
++					add_building_construction = {
++						type = infrastructure
++						level = 2
++						instant_build = yes
++					}
+ 				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -2140,14 +2044,15 @@ focus_tree = {
+ 		x = 53
+ 		y = 9
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = -0.20
+-					add_political_power = 200
+-				}
++		completion_reward = {
++			add_stability = -0.05
++			add_political_power = 50
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_Childrens_Railway
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Modernize_Rail_Connections
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -2155,13 +2060,19 @@ focus_tree = {
+ 		}
+ 		x = 55
+ 		y = 2
+-			completion_reward = {
+-					add_ideas = Childrens_Railway
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = Childrens_Railway
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:Childrens_Railway = 1095 }
++			set_variable = { THIS.idea_date_@token:Childrens_Railway = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_New_Domestic_Engines
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_production_control_panel
+ 		cost = 2.00
+ 		prerequisite = {
+@@ -2180,6 +2091,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_MAV_Class_V43
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Promote_Class_Conflict
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -2196,41 +2108,55 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Expanding_Rural_Infrastructure
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Denounce_austrian_division
+-		cost = 10.00
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_MAV_Class_V43
+ 		}
+ 		x = 55
+ 		y = 5
+-			completion_reward = {
+-					154 = {
+-							add_building_construction = {
+-									type = state_infrastructure
+-									level = 1
+-									instant_build = yes
+-								}
+-						}
+-					1478 = {
+-							add_building_construction = {
+-									type = state_infrastructure
+-									level = 1
+-									instant_build = yes
+-								}
+-						}
+-					155 = {
+-							add_building_construction = {
+-									type = state_infrastructure
+-									level = 1
+-									instant_build = yes
+-								}
+-						}
++		completion_reward = {
++			if = {
++				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				154 = {
++					add_building_construction = {
++						type = state_infrastructure
++						level = 1
++						instant_build = yes
++					}
++				}
++			}
++			if = {
++				limit = { 1478 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1478 = {
++					add_building_construction = {
++						type = state_infrastructure
++						level = 1
++						instant_build = yes
++					}
++				}
++			}
++			if = {
++				limit = { 155 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				155 = {
++					add_building_construction = {
++						type = state_infrastructure
++						level = 1
++						instant_build = yes
++					}
+ 				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_A_United_Hungary
+ 		icon = GFX_HUM_Requesting_UN_Recognition
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		cost = 2.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Queer_Magyars
+@@ -2241,10 +2167,10 @@ focus_tree = {
+ 		x = 56
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_stability = 0.10
+-					add_political_power = 100
+-				}
++		completion_reward = {
++			add_stability = 0.03
++			add_political_power = 25
++		}
+ 
+ 	}
+ 	focus = {
+@@ -2272,21 +2198,15 @@ focus_tree = {
+ 		x = 57
+ 		y = 9
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					hidden_effect = {
+-							remove_ideas = policy_saga_temp_0
+-							remove_ideas = policy_saga_temp_1
+-							remove_ideas = policy_saga_temp_2
+-							remove_ideas = policy_saga_temp_3
+-							remove_ideas = policy_saga_temp_4
+-							remove_ideas = policy_saga_temp_4a
+-						}
+-					add_ideas = policy_saga_temp_4
+-				}
++		completion_reward = {
++			set_temp_variable = { policy_target_temp = 3 }
++			swap_lgbt_ideas = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Expanding_Hungarian_Infrastructure
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Denounce_austrian_division
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -2294,13 +2214,19 @@ focus_tree = {
+ 		}
+ 		x = 58
+ 		y = 2
+-			completion_reward = {
+-					add_ideas = HUN_Expanding_our_Infrasutructure
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = HUN_Expanding_our_Infrasutructure
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:HUN_Expanding_our_Infrasutructure = 1095 }
++			set_variable = { THIS.idea_date_@token:HUN_Expanding_our_Infrasutructure = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Construct_the_Arpad_Bridge
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_agriculture_rice_field_workers
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -2321,6 +2247,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_Erzsebet_Bridge
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_agriculture_rice_field_workers
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -2341,6 +2268,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_Salesman_of_the_Eastern_Bloc
++		search_filters = { IC_FILTER }
+ 		icon = GFX_liberalize_the_eastern_bloc
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -2348,14 +2276,15 @@ focus_tree = {
+ 		}
+ 		x = 59
+ 		y = 8
+-			completion_reward = {
+-					set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+-					custom_effect_tooltip = Add_100_Billion_TT
+-				}
++		completion_reward = {
++			set_temp_variable = { Credit_Progress_Adjuster = 15 }
++			increase_credit_rating_progress = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Unexpected_Recovery
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Recovery_Efforts_for_the_Sangwang_Tsho_Glacial_Flood
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -2379,6 +2308,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Loosening_the_Reigns
++		search_filters = { IC_FILTER }
+ 		icon = GFX_reign_of_abdullah
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -2399,6 +2329,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Consumer_Socialism
++		search_filters = { IC_FILTER }
+ 		icon = GFX_christian_socialism
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -2416,58 +2347,47 @@ focus_tree = {
+             add_to_variable = {
+                 CG_Research = 0.02
+             }
+-            custom_effect_tooltip = Increase_CG_Spending_TT
++            custom_effect_tooltip = cg_spend_increase_TT
+         }
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Self_Service_and_Retail_Expansion_Planning
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Housing_Expansion_in_Vienna
+-		cost = 10.00
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Consumer_Socialism
+ 		}
+ 		x = 60
+ 		y = 4
+-			completion_reward = {
+-					capital_scope = {
+-							add_building_construction = {
+-									type = office_park
+-									level = 2
+-									instant_build = yes
+-								}
+-							add_extra_state_shared_building_slots = 2
+-						}
+-				}
++		completion_reward = {
++			set_temp_variable = { ci_mgmt = 1 }
++			set_temp_variable = { ci_basic_out = 0.02 }
++			cwic_add_consumer_industry = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Expanding_our_Light_Industry
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Rebuild_light_industry
+-		cost = 10.00
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Loosening_the_Reigns
+ 		}
+ 		x = 64
+ 		y = 3
+-			completion_reward = {
+-					capital_scope = {
+-							add_building_construction = {
+-									type = industrial_complex
+-									level = 2
+-									instant_build = yes
+-								}
+-							add_building_construction = {
+-									type = infrastructure
+-									level = 2
+-									instant_build = yes
+-								}
+-						}
+-				}
++		completion_reward = {
++			set_temp_variable = { ci_light = 2 }
++			set_temp_variable = { ci_basic_out = 0.03 }
++			cwic_add_consumer_industry = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Abolish_the_Directories
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Bicameral_Legislature
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -2482,6 +2402,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Begin_Enterprise_Mergers
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Force_Left_wing_party_mergers
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -2489,20 +2410,27 @@ focus_tree = {
+ 		}
+ 		x = 64
+ 		y = 5
+-			completion_reward = {
+-					capital_scope = {
+-							add_building_construction = {
+-									type = steel_factory
+-									level = 5
+-									instant_build = yes
+-								}
+-							add_extra_state_shared_building_slots = 5
+-						}
++		completion_reward = {
++			step_towards_public = yes
++			if = {
++				limit = { 1268 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1268 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Goulash_Politics_for_Goulash_Communism
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_politics_revolutionary_vanguard
+ 		cost = 2.00
+ 		prerequisite = {
+@@ -2520,7 +2448,7 @@ focus_tree = {
+ 					add_to_variable = {
+ 							CG_Research = 0.02
+ 						}
+-					custom_effect_tooltip = Increase_CG_Spending_TT
++					custom_effect_tooltip = cg_spend_increase_TT
+ 					add_to_variable = {
+ 							gulag_factor_neg = 0.01
+ 						}
+@@ -2533,6 +2461,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Limit_the_Reach_of_Economic_Planning
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Planning_for_the_New_Economic_System
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -2547,6 +2476,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Refrigerator_Socialism
++		search_filters = { IC_FILTER }
+ 		icon = GFX_FocusTrueSocialismForMongolia
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -2554,46 +2484,35 @@ focus_tree = {
+ 		}
+ 		x = 64
+ 		y = 10
+-			completion_reward = {
+-					add_to_variable = {
+-							CG_CG = 0.02
+-						}
+-					add_to_variable = {
+-							CG_Effiency = 0.05
+-						}
+-					add_to_variable = {
+-							CG_Research = 0.02
+-						}
+-					custom_effect_tooltip = Increase_CG_Spending_TT
+-					capital_scope = {
+-							add_building_construction = {
+-									type = office_park
+-									level = 2
+-									instant_build = yes
+-								}
+-							add_extra_state_shared_building_slots = 2
+-						}
+-				}
++		completion_reward = {
++			add_to_variable = { CG_CG = 0.02 }
++			add_to_variable = { CG_Effiency = 0.05 }
++			add_to_variable = { CG_Research = 0.02 }
++			custom_effect_tooltip = cg_spend_increase_TT
++			set_temp_variable = { ci_durable_out = 0.03 }
++			cwic_add_consumer_industry = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Promote_Proper_Economic_Behavior
++		search_filters = { IC_FILTER }
+ 		icon = GFX_vegetable_gardens
+-		cost = 10.00
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Refrigerator_Socialism
+ 		}
+ 		x = 64
+ 		y = 12
+-			completion_reward = {
+-					step_towards_market = yes
+-					step_towards_market = yes
+-					step_towards_private = yes
+-				}
++		completion_reward = {
++			step_towards_market = yes
++			step_towards_private = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Bolstering_Ties
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Strengthen_ties_with_kim_and_mao
+ 		cost = 3.00
+ 		prerequisite = {
+@@ -2608,6 +2527,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_Trade_Deficit_Problem
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_economics_market_screen
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -2622,7 +2542,12 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Open_Trade_with_the_West
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_trading_dockside_crates
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		cost = 6.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_The_Trade_Deficit_Problem
+@@ -2632,77 +2557,39 @@ focus_tree = {
+ 		}
+ 		x = 67
+ 		y = 5
+-        available = {
+-            has_country_flag = HUN_Unlock_Western_Trade
+-        }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = USA
+-							modifier = medium_increase
+-						}
+-					USA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = WGR
+-							modifier = medium_increase
+-						}
+-					WGR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = ITA
+-							modifier = medium_increase
+-						}
+-					ITA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = FRA
+-							modifier = medium_increase
+-						}
+-					FRA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = ENG
+-							modifier = medium_increase
+-						}
+-					ENG = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					swap_ideas = {
+-							remove_idea = Trade_Based_Economy
+-							add_idea = Trade_Based_Economy_2
+-						}
+-					add_popularity = {
+-							ideology = conservative
+-							popularity = 0.05
+-						}
+-					add_popularity = {
+-							ideology = liberal
+-							popularity = 0.05
+-						}
+-				}
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = HUN_60s_Kadar_western_trade_flag_tt
++				has_country_flag = HUN_Unlock_Western_Trade
++			}
++		}
++		completion_reward = {
++			every_country = {
++				limit = { OR = { tag = USA tag = WGR tag = ITA tag = FRA tag = ENG } }
++				add_opinion_modifier = { target = ROOT modifier = medium_increase }
++				ROOT = { add_opinion_modifier = { target = PREV modifier = medium_increase } }
++			}
++			if = {
++				limit = { has_idea = Trade_Based_Economy }
++				swap_ideas = { remove_idea = Trade_Based_Economy add_idea = Trade_Based_Economy_2 }
++			}
++			else = {
++				add_ideas = Trade_Based_Economy_2
++			}
++			add_popularity = {
++				ideology = conservative
++				popularity = 0.05
++			}
++			add_popularity = {
++				ideology = liberal
++				popularity = 0.05
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Denounce_Capitalist_Consumerism
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Capitalism
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -2710,49 +2597,21 @@ focus_tree = {
+ 		}
+ 		x = 69
+ 		y = 8
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = USA
+-							modifier = medium_decrease
+-						}
+-					USA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_decrease
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = FRA
+-							modifier = medium_decrease
+-						}
+-					FRA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_decrease
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = ENG
+-							modifier = medium_decrease
+-						}
+-					ENG = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_decrease
+-								}
+-						}
+-					add_to_variable = {
+-							gulag_factor_neg = -0.01
+-						}
+-					add_to_variable = {
+-							gulag_factor_five = 0.05
+-						}
+-					custom_effect_tooltip = gulag_factor_increase_TT
+-				}
++		completion_reward = {
++			every_country = {
++				limit = { OR = { tag = USA tag = FRA tag = ENG } }
++				add_opinion_modifier = { target = ROOT modifier = small_decrease }
++				ROOT = { add_opinion_modifier = { target = PREV modifier = small_decrease } }
++			}
++			add_to_variable = { gulag_factor_neg = -0.01 }
++			add_to_variable = { gulag_factor_five = 0.05 }
++			custom_effect_tooltip = gulag_factor_increase_TT
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_A_Society_of_Consumers_Not_a_Society_of_Consumption
++		search_filters = { IC_FILTER }
+ 		icon = GFX_The_Great_Consumer_shift
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -2773,12 +2632,13 @@ focus_tree = {
+ 					add_to_variable = {
+ 							CG_Resource_Demand = -0.02
+ 						}
+-					custom_effect_tooltip = Increase_CG_Spending_TT
++					custom_effect_tooltip = cg_spend_increase_TT
+ 				}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_A_Proper_Member_of_Socialist_Society
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Appeal_for_recognition_across_the_socialist_world
+ 		cost = 2.00
+ 		prerequisite = {
+@@ -2810,6 +2670,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Welfare_Experimentation
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_agriculture_rice_field_workers
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -2825,7 +2686,12 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_No_Collusion_with_the_Enemy
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Assassinate_enemy_officers
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		cost = 10.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_The_Trade_Deficit_Problem
+@@ -2835,86 +2701,40 @@ focus_tree = {
+ 		}
+ 		x = 69
+ 		y = 5
+-        available = {
+-            has_country_flag = HUN_No_Collusion
+-        }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = SOV
+-							modifier = medium_increase
+-						}
+-					SOV = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = BUL
+-							modifier = medium_increase
+-						}
+-					BUL = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = POL
+-							modifier = medium_increase
+-						}
+-					POL = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = DDR
+-							modifier = medium_increase
+-						}
+-					DDR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = ROM
+-							modifier = medium_increase
+-						}
+-					ROM = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					add_opinion_modifier = {
+-							target = CZE
+-							modifier = medium_increase
+-						}
+-					CZE = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-					SOV = {
+-							country_event = HUN_KADAR_ECON.2
+-						}
+-					swap_ideas = {
+-							remove_idea = Trade_Based_Economy
+-							add_idea = Trade_Based_Economy_2a
+-						}
+-					add_popularity = {
+-							ideology = maoism
+-							popularity = 0.05
+-						}
+-				}
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = HUN_60s_Kadar_no_collusion_flag_tt
++				has_country_flag = HUN_No_Collusion
++			}
++		}
++		completion_reward = {
++			every_country = {
++				limit = { OR = { tag = SOV tag = DDR tag = POL tag = CZE tag = ROM tag = BUL } }
++				add_opinion_modifier = { target = ROOT modifier = medium_increase }
++				ROOT = { add_opinion_modifier = { target = PREV modifier = medium_increase } }
++			}
++			if = {
++				limit = { country_exists = SOV }
++				SOV = { country_event = { id = HUN_KADAR_ECON.2 days = 1 } }
++				custom_effect_tooltip = HUN_60s_Kadar_deficit_request_tt
++			}
++			if = {
++				limit = { has_idea = Trade_Based_Economy }
++				swap_ideas = { remove_idea = Trade_Based_Economy add_idea = Trade_Based_Economy_2a }
++			}
++			else = {
++				add_ideas = Trade_Based_Economy_2a
++			}
++			add_popularity = {
++				ideology = communism
++				popularity = 0.05
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_Business_of_Socialism
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Lucrative_Business
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -2937,6 +2757,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_A_Competitive_Market
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_economics_market_screen
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -2950,26 +2771,22 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Horizontal_Business_Integration
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Lucrative_Business
+-		cost = 10.00
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_A_Competitive_Market
+ 		}
+ 		x = 69
+ 		y = 12
+-        completion_reward = {
+-            every_owned_state = {
+-                add_extra_state_shared_building_slots = 1
+-                add_building_construction = {
+-                    type = industrial_complex
+-                    level = 1
+-                    instant_build = yes
+-                }            
+-            }
+-        }
++		completion_reward = {
++			add_to_variable = { CG_Effiency = 0.05 }
++			custom_effect_tooltip = cg_spend_increase_TT
++		}
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_Question_of_Agricultural_Collectivization
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_agriculture_farmer_in_the_field
+ 		cost = 1.00
+ 		prerequisite = {
+@@ -2984,7 +2801,12 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Continuing_the_Status_Quo
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Primire_Jonas_Kadar
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		cost = 10.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_The_Question_of_Agricultural_Collectivization
+@@ -2994,19 +2816,26 @@ focus_tree = {
+ 		}
+ 		x = 71
+ 		y = 2
+-        available = {
+-            has_country_flag = HUN_Status_Quo
+-        }
+-			completion_reward = {
+-					swap_ideas = {
+-							remove_idea = peoples_communes
+-							add_idea = peoples_communes_2a
+-						}
+-				}
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = HUN_60s_Kadar_status_quo_flag_tt
++				has_country_flag = HUN_Status_Quo
++			}
++		}
++		completion_reward = {
++			if = {
++				limit = { has_idea = peoples_communes }
++				swap_ideas = { remove_idea = peoples_communes add_idea = peoples_communes_2a }
++			}
++			else = {
++				add_ideas = peoples_communes_2a
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Khruschevs_Seven_Year_Plan
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Begin_the_7_year_plan
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3014,35 +2843,36 @@ focus_tree = {
+ 		}
+ 		x = 71
+ 		y = 3
+-			completion_reward = {
+-					add_ideas = agrarian_reform
+-					set_country_flag = HUN_Agrarian_Decisions_ATL
+-					custom_effect_tooltip = Enable_Hungarian_Communism_Agrarian_Decisions_TT
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = agrarian_reform
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:agrarian_reform = 1095 }
++			set_variable = { THIS.idea_date_@token:agrarian_reform = global.num_days }
++			set_country_flag = HUN_Agrarian_Decisions_ATL
++			custom_effect_tooltip = Enable_Hungarian_Communism_Agrarian_Decisions_TT
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Salesman_of_the_Peoples_Republic
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Rehabilitate_Kadar
+-		cost = 10.00
++		cost = 7
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_The_Business_of_Socialism
+ 		}
+ 		x = 72
+ 		y = 11
+-        completion_reward = {
+-            every_owned_state = {
+-                add_extra_state_shared_building_slots = 1
+-                add_building_construction = {
+-                    type = office_park
+-                    level = 1
+-                    instant_build = yes
+-                }            
+-            }
+-        }
++		completion_reward = {
++			add_to_variable = { CG_Resource_Demand = 0.02 }
++			custom_effect_tooltip = HUN_60s_Kadar_cg_exports_tt
++		}
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Competing_for_Consumeres
++		search_filters = { IC_FILTER }
+ 		icon = GFX_The_Great_Consumer_shift
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -3060,7 +2890,7 @@ focus_tree = {
+             add_to_variable = {
+                 CG_Research = 0.02
+             }
+-            custom_effect_tooltip = Increase_CG_Spending_TT
++            custom_effect_tooltip = cg_spend_increase_TT
+         }
+ 	}
+ 	focus = {
+@@ -3076,14 +2906,14 @@ focus_tree = {
+ 		x = 19
+ 		y = 8
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_political_power = 200
+-					add_stability = 0.15
+-					if = {
+-						limit = { has_idea = cwic_heavy_industry_first }
+-						swap_ideas = { remove_idea = cwic_heavy_industry_first add_idea = cwic_heavy_industry_first_reformed }
+-					}
+-				}
++		completion_reward = {
++			add_political_power = 50
++			add_stability = 0.05
++			if = {
++				limit = { has_idea = cwic_heavy_industry_first }
++				swap_ideas = { remove_idea = cwic_heavy_industry_first add_idea = cwic_heavy_industry_first_reformed }
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -3105,6 +2935,10 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_60s_Kadar_Promote_Reformers_to_High_Party_Positions
+ 		icon = GFX_generic_focus_politics_shift_in_the_assembly
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		cost = 4.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_Address_Growing_Party_Unrest
+@@ -3133,6 +2967,9 @@ focus_tree = {
+ 	focus = {
+ 		id = HUN_60s_Kadar_A_Letter_to_the_Soviets
+ 		icon = GFX_generic_focus_politics_sealed_letter
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 		cost = 10.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_The_Remaining_Hardliners
+@@ -3140,9 +2977,10 @@ focus_tree = {
+ 		x = 19
+ 		y = 13
+ 			search_filters = { IC_FILTER }
+-			available = {
+-					date > 1972.1.1
+-				}
++		available = {
++			date > 1972.1.1
++			country_exists = SOV
++		}
+ 			completion_reward = {
+ 					SOV = {
+ 							country_event = HUN_Kadar.8
+@@ -3160,17 +2998,11 @@ focus_tree = {
+ 		x = 49
+ 		y = 9
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					hidden_effect = {
+-							remove_ideas = policy_women_temp_0
+-							remove_ideas = policy_women_temp_1
+-							remove_ideas = policy_women_temp_2
+-							remove_ideas = policy_women_temp_3
+-							remove_ideas = policy_women_temp_4
+-							remove_ideas = policy_women_temp_4a
+-						}
+-					add_ideas = policy_women_temp_4
+-				}
++		completion_reward = {
++			set_temp_variable = { policy_target_temp = 5 }
++			swap_womens_ideas = yes
++			increase_welfare_rate = yes
++		}
+ 
+ 	}
+ 	focus = {
+@@ -3186,23 +3018,18 @@ focus_tree = {
+ 		x = 32
+ 		y = 11
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = SOV
+-							modifier = medium_increase
+-						}
+-					add_tech_bonus = {
+-							bonus = 0.50
+-							uses = 1
+-							category = industry
+-						}
+-					SOV = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = medium_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = small_increase }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
++			add_tech_bonus = {
++				bonus = 0.50
++				uses = 1
++				category = industry
++			}
++		}
+ 
+ 	}
+ 	focus = {
+@@ -3218,9 +3045,14 @@ focus_tree = {
+ 		x = 34
+ 		y = 11
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_ideas = HUN_Soviet_Educational_Assistance
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = HUN_Soviet_Educational_Assistance
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:HUN_Soviet_Educational_Assistance = 1095 }
++			set_variable = { THIS.idea_date_@token:HUN_Soviet_Educational_Assistance = global.num_days }
++		}
+ 
+ 	}
+ 	focus = {
+@@ -3233,126 +3065,18 @@ focus_tree = {
+ 		x = 27
+ 		y = 9
+ 			search_filters = { IC_FILTER }
+-			completion_reward = {
+-					add_opinion_modifier = {
+-							target = ENG
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = FRA
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = WGR
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = ITA
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = BEL
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = HOL
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = LUX
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = SPR
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = POR
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = SWE
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = NOR
+-							modifier = small_increase
+-						}
+-					add_opinion_modifier = {
+-							target = DEN
+-							modifier = small_increase
+-						}
+-					ENG = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					FRA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					WGR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					ITA = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					BEL = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					LUX = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					SPR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					POR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					SWE = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					NOR = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-					DEN = {
+-							add_opinion_modifier = {
+-									target = HUN
+-									modifier = small_increase
+-								}
+-						}
+-				}
++		completion_reward = {
++			every_country = {
++				limit = { OR = { tag = ENG tag = FRA tag = WGR tag = ITA tag = BEL tag = HOL tag = LUX tag = SPR tag = POR tag = SWE tag = NOR tag = DEN } }
++				add_opinion_modifier = { target = ROOT modifier = small_increase }
++				ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_Peoples_Advertising
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Kitchen_Cabinet
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -3360,15 +3084,16 @@ focus_tree = {
+ 		}
+ 		x = 61
+ 		y = 5
+-			completion_reward = {
+-					add_political_power = 50
+-					set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes
+-					custom_effect_tooltip = add_50_billion_TT
+-				}
++		completion_reward = {
++			add_political_power = 25
++			add_to_variable = { CG_CG = 0.02 }
++			custom_effect_tooltip = cg_spend_increase_TT
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Pricing_Reform
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Primire_Jonas_Kadar
+ 		cost = 2.00
+ 		prerequisite = {
+@@ -3386,7 +3111,12 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_A_New_Course
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_agriculture_farm_ledger
++		ai_will_do = {
++			base = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++		}
+ 		cost = 10.00
+ 		prerequisite = {
+ 			focus = HUN_60s_Kadar_The_Question_of_Agricultural_Collectivization
+@@ -3396,19 +3126,26 @@ focus_tree = {
+ 		}
+ 		x = 75
+ 		y = 2
+-        available = {
+-            has_country_flag = HUN_A_New_Course
+-        }
+-			completion_reward = {
+-					swap_ideas = {
+-							remove_idea = peoples_communes
+-							add_idea = peoples_communes_2b
+-						}
+-				}
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = HUN_60s_Kadar_new_course_flag_tt
++				has_country_flag = HUN_A_New_Course
++			}
++		}
++		completion_reward = {
++			if = {
++				limit = { has_idea = peoples_communes }
++				swap_ideas = { remove_idea = peoples_communes add_idea = peoples_communes_2b }
++			}
++			else = {
++				add_ideas = peoples_communes_2b
++			}
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Goulash_Communism_in_the_Fields
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_politics_revolutionary_vanguard
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3416,15 +3153,21 @@ focus_tree = {
+ 		}
+ 		x = 75
+ 		y = 3
+-			completion_reward = {
+-					add_ideas = agrarian_reform
+-					set_country_flag = HUN_Agrarian_Decisions_OTL
+-					custom_effect_tooltip = Enable_Goulash_Communism_Agrarian_Decisions_TT
+-				}
++		completion_reward = {
++			add_timed_idea = {
++				idea = agrarian_reform
++				days = 1095
++			}
++			set_variable = { THIS.idea_len_@token:agrarian_reform = 1095 }
++			set_variable = { THIS.idea_date_@token:agrarian_reform = global.num_days }
++			set_country_flag = HUN_Agrarian_Decisions_OTL
++			custom_effect_tooltip = Enable_Goulash_Communism_Agrarian_Decisions_TT
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_New_Economic_Mechanism_in_our_Fields
++		search_filters = { IC_FILTER }
+ 		icon = GFX_vegetable_gardens
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3433,19 +3176,18 @@ focus_tree = {
+ 		}
+ 		x = 73
+ 		y = 4
+-			bypass = {
+-					date > 1968.1.1
+-				}
+ 			available = {
+ 					date > 1968.1.1
+ 				}
+-			completion_reward = {
+-
+-}
++		completion_reward = {
++			add_to_variable = { CG_farm_construction = 0.1 }
++			custom_effect_tooltip = HUN_60s_Kadar_farm_construction_tt
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Consumer_Oriented_Agriculture
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_agriculture_farm_ledger
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3453,16 +3195,15 @@ focus_tree = {
+ 		}
+ 		x = 73
+ 		y = 5
+-			completion_reward = {
+-					custom_effect_tooltip = Increase_NEM_Consumer_Goods_TT
+-					add_to_variable = {
+-							NEM_CG = 0.02
+-						}
+-				}
++		completion_reward = {
++			add_to_variable = { CG_CG = 0.02 }
++			custom_effect_tooltip = cg_spend_increase_TT
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Permit_Private_Lots
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Generic_Food
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3470,36 +3211,53 @@ focus_tree = {
+ 		}
+ 		x = 73
+ 		y = 6
+-			completion_reward = {
+-					155 = {
+-                        add_extra_state_shared_building_slots = 2
+-                        add_building_construction = {
+-                            type = agri_industrial_complex
+-                            level = 2
+-                            instant_build = yes
+-                        }
+-                    }
+-					1269 = {
+-							add_extra_state_shared_building_slots = 2
+-							add_building_construction = {
+-									type = agri_industrial_complex
+-									level = 2
+-									instant_build = yes
+-								}
+-						}
+-					1478 = {
+-							add_extra_state_shared_building_slots = 2
+-							add_building_construction = {
+-									type = agri_industrial_complex
+-									level = 2
+-									instant_build = yes
+-								}
+-						}
++		completion_reward = {
++			if = {
++				limit = { 155 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				155 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 1269 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1269 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 1478 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1478 = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			step_towards_private = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Allow_Farmers_to_Purchase_their_own_Equipment
++		search_filters = { IC_FILTER }
+ 		icon = GFX_generic_focus_agriculture_farmer_in_the_field
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3517,7 +3275,7 @@ focus_tree = {
+ 					add_to_variable = {
+                         CG_Research = -0.02
+                     }
+-					custom_effect_tooltip = Decrease_CG_Spending_TT
++					custom_effect_tooltip = cg_spend_decrease_TT
+ 					add_to_variable = {
+ 							gulag_factor_neg = 0.01
+ 						}
+@@ -3530,6 +3288,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Wait_for_the_Results
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Primire_Jonas_Kadar
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -3558,13 +3317,12 @@ focus_tree = {
+                 else = {
+                     news_event = HUN_KADAR_ECON.11
+                 }
+-                add_political_power = 150
+-                add_stability = 0.10
+             }
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Allow_for_Private_Enterprises
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Allow_more_funds_for_Moskovitch
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3572,36 +3330,16 @@ focus_tree = {
+ 		}
+ 		x = 60
+ 		y = 9
+-			completion_reward = {
+-					1478 = {
+-							add_building_construction = {
+-									type = office_park
+-									level = 1
+-									instant_build = yes
+-								}
+-							add_extra_state_shared_building_slots = 1
+-						}
+-					154 = {
+-							add_building_construction = {
+-									type = office_park
+-									level = 1
+-									instant_build = yes
+-								}
+-							add_extra_state_shared_building_slots = 1
+-						}
+-					1268 = {
+-							add_building_construction = {
+-									type = office_park
+-									level = 1
+-									instant_build = yes
+-								}
+-							add_extra_state_shared_building_slots = 1
+-						}
+-				}
++		completion_reward = {
++			step_towards_private = yes
++			set_temp_variable = { ci_mgmt = 1 }
++			cwic_add_consumer_industry = yes
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Attempt_to_Out_Produce_Demand
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Produce_Anti_Emmigration_Propaganda
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3616,6 +3354,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Abandon_Restructuring_Producer_Prices
++		search_filters = { IC_FILTER }
+ 		icon = GFX_AbandonTheMBT70
+ 		cost = 4.00
+ 		prerequisite = {
+@@ -3623,15 +3362,15 @@ focus_tree = {
+ 		}
+ 		x = 62
+ 		y = 11
+-			completion_reward = {
+-					set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+-					custom_effect_tooltip = Add_100_Billion_TT
+-					add_stability = -0.15
+-				}
++		completion_reward = {
++			step_towards_planned = yes
++			add_stability = -0.05
++		}
+ 
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Raising_the_Standard_of_Living
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Focus_on_Improving_Living_Standards
+ 		cost = 10.00
+ 		prerequisite = {
+@@ -3639,24 +3378,17 @@ focus_tree = {
+ 		}
+ 		x = 75
+ 		y = 11
+-        completion_reward = {
+-            every_owned_state = {
+-                add_extra_state_shared_building_slots = 2
+-            }
+-            add_to_variable = {
+-                CG_CG = 0.02
+-            }
+-            add_to_variable = {
+-                CG_Effiency = 0.05
+-            }
+-            add_to_variable = {
+-                CG_Research = 0.02
+-            }
+-            custom_effect_tooltip = Increase_CG_Spending_TT
+-        }
++		completion_reward = {
++			add_to_variable = { CG_CG = 0.02 }
++			add_to_variable = { CG_Effiency = 0.05 }
++			add_to_variable = { CG_Research = 0.02 }
++			custom_effect_tooltip = cg_spend_increase_TT
++			increase_healthcare_rate = yes
++		}
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_Launch_New_Infrastructure_Projects
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Denounce_austrian_division
+ 		cost = 6.00
+ 		prerequisite = {
+@@ -3676,6 +3408,7 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = HUN_60s_Kadar_The_NEM_Golden_Age
++		search_filters = { IC_FILTER }
+ 		icon = GFX_Lucrative_Business
+ 		cost = 6.00
+ 		prerequisite = {
+diff --git a/Cold War Iron Curtain/events/HUN_60s.txt b/Cold War Iron Curtain/events/HUN_60s.txt
+index 84aab20f57..ee4fbca864 100644
+--- a/Cold War Iron Curtain/events/HUN_60s.txt	
++++ b/Cold War Iron Curtain/events/HUN_60s.txt	
+@@ -5,7 +5,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.1.t
+ 	desc = HUN_Kadar.1.d
+-	picture = GFX_HUN_Kadar.1
++	picture = GFX_report_event_Hungarian_Revolution_Four
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -19,7 +19,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.2.t
+ 	desc = HUN_Kadar.2.d
+-	picture = GFX_HUN_Kadar.2
++	picture = GFX_report_event_generic_diplomacy
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -33,7 +33,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.3.t
+ 	desc = HUN_Kadar.3.d
+-	picture = GFX_HUN_Kadar.3
++	picture = GFX_report_event_generic_communist_congress
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -47,17 +47,25 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.4.t
+ 	desc = HUN_Kadar.4.d
+-	picture = GFX_HUN_Kadar.4
++	picture = GFX_report_event_generic_conference
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_Kadar.4.a
++		ai_chance = {
++			base = 70
++			modifier = { factor = 3 is_historical_focus_on = yes }
++		}
+         complete_national_focus = HUN_60s_Kadar_The_Ferryman_of_Europe
+ 	}
+ 
+     option = {
+         name = HUN_Kadar.4.b
++		ai_chance = {
++			base = 30
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+         complete_national_focus = HUN_60s_Kadar_Solidify_Eastern_Ties
+     }
+ }
+@@ -67,21 +75,40 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.5.t
+ 	desc = HUN_Kadar.5.d
+-	picture = GFX_HUN_Kadar.5
++	picture = GFX_report_event_generic_sign_treaty2
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_Kadar.5.a
++		ai_chance = { base = 20 }
+         add_opinion_modifier = {
+ 			target = HUN
+ 			modifier = small_decrease
+ 		}
++		HUN = {
++			set_country_flag = HUN_Soviet_Aid_Refused
++			add_political_power = -25
++		}
+ 	}
+ 
+     option = {
+         name = HUN_Kadar.5.b
+-		add_ideas = Reinvigorated_Soviet_Trade
++		ai_chance = { base = 80 }
++		add_opinion_modifier = {
++			target = HUN
++			modifier = small_increase
++		}
++		HUN = {
++			set_country_flag = HUN_Soviet_Aid_Granted
++			cwic_cg_grant_aid_shipment = yes
++			add_timed_idea = {
++				idea = Soviet_Aid
++				days = 1460
++			}
++			set_variable = { THIS.idea_len_@token:Soviet_Aid = 1460 }
++			set_variable = { THIS.idea_date_@token:Soviet_Aid = global.num_days }
++		}
+     }
+ }
+ 
+@@ -90,7 +117,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.6.t
+ 	desc = HUN_Kadar.6.d
+-	picture = GFX_HUN_Kadar.6
++	picture = GFX_report_event_hungary_parliament
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -104,7 +131,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.7.t
+ 	desc = HUN_Kadar.7.d
+-	picture = GFX_HUN_Kadar.7
++	picture = GFX_report_event_generic_political
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -118,7 +145,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.8.t
+ 	desc = HUN_Kadar.8.d
+-	picture = GFX_HUN_Kadar.8
++	picture = GFX_report_event_soviet_purge_politicians
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -133,11 +160,14 @@ country_event = {
+ 	option = {
+ 		name = HUN_Kadar.8.b
+ 		ai_chance = { base = 10 }
+-		create_country_leader = {
++		HUN = {
++			set_country_flag = HUN_Biszku_Coup
++			create_country_leader = {
+ 				name = "Bela Biszku"
+ 				picture = "gfx/leaders/leader_unknown.dds"
+ 				ideology = marxism_leninism
+ 			}
++		}
+ 		news_event = HUN_Kadar.10
+ 	}
+ }
+@@ -147,7 +177,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.9.t
+ 	desc = HUN_Kadar.9.d
+-	picture = GFX_HUN_Kadar.9
++	picture = GFX_report_event_communist_leader
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -161,7 +191,7 @@ news_event = {
+  immediate = { }
+ 	title = HUN_Kadar.10.t
+ 	desc = HUN_Kadar.10.d
+-	picture = GFX_HUN_Kadar.10
++	picture = GFX_news_event_hungarian_soldiers
+ 	is_triggered_only = yes
+ 	major = yes
+ 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = HUN original_tag = SOV } }
+@@ -194,7 +224,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.11.t
+ 	desc = HUN_Kadar.11.d
+-	picture = GFX_HUN_Kadar.11
++	picture = GFX_report_event_military_planning
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -211,7 +241,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.12.t
+ 	desc = HUN_Kadar.12.d
+-	picture = GFX_HUN_Kadar.12
++	picture = GFX_report_event_airplane_factory
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -227,7 +257,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.13.t
+ 	desc = HUN_Kadar.13.d
+-	picture = GFX_HUN_Kadar.13
++	picture = GFX_report_event_communists_cheer
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -241,7 +271,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.14.t
+ 	desc = HUN_Kadar.14.d
+-	picture = GFX_HUN_Kadar.14
++	picture = GFX_report_event_generic_rally
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -255,17 +285,22 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.15.t
+ 	desc = HUN_Kadar.15.d
+-	picture = GFX_HUN_Kadar.15
++	picture = GFX_report_event_generic_rally2
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_Kadar.15.a
++		ai_chance = {
++			base = 30
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		complete_national_focus = HUN_60s_Kadar_Magyar_Mothers_Nothing_More
+ 	}
+ 
+ 	option = {
+ 		name = HUN_Kadar.15.b
++		ai_chance = { base = 70 }
+ 		complete_national_focus = HUN_60s_Kadar_An_Equal_Counterpart
+ 	}
+ }
+@@ -275,17 +310,22 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.16.t
+ 	desc = HUN_Kadar.16.d
+-	picture = GFX_HUN_Kadar.16
++	picture = GFX_report_event_journalists_speech
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_Kadar.16.a
++		ai_chance = {
++			base = 40
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		complete_national_focus = HUN_60s_Kadar_Maintain_the_Database
+ 	}
+ 
+ 	option = {
+ 		name = HUN_Kadar.16.b
++		ai_chance = { base = 60 }
+ 		complete_national_focus = HUN_60s_Kadar_A_United_Hungary
+ 	}
+ }
+@@ -295,7 +335,7 @@ news_event = {
+  immediate = { }
+ 	title = HUN_Kadar.17.t
+ 	desc = HUN_Kadar.17.d
+-	picture = GFX_HUN_Kadar.17
++	picture = GFX_news_event_generic_parliament
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 	major = yes
+@@ -311,7 +351,7 @@ news_event = {
+  immediate = { }
+ 	title = HUN_Kadar.18.t
+ 	desc = HUN_Kadar.18.d
+-	picture = GFX_HUN_Kadar.18
++	picture = GFX_news_event_generic_read_write
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 	major = yes
+@@ -327,7 +367,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.19.t
+ 	desc = HUN_Kadar.19.d
+-	picture = GFX_HUN_Kadar.19
++	picture = GFX_report_event_space_race_project_vanguard_tv4
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -341,7 +381,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.20.t
+ 	desc = HUN_Kadar.20.d
+-	picture = GFX_HUN_Kadar.20
++	picture = GFX_report_event_carol_party
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -357,7 +397,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.21.t
+ 	desc = HUN_Kadar.21.d
+-	picture = GFX_HUN_Kadar.21
++	picture = GFX_report_event_generic_read_write
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -376,7 +416,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.22.t
+ 	desc = HUN_Kadar.22.d
+-	picture = GFX_HUN_Kadar.22
++	picture = GFX_report_event_generic_rally_3
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -390,7 +430,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.23.t
+ 	desc = HUN_Kadar.23.d
+-	picture = GFX_HUN_Kadar.23
++	picture = GFX_report_event_generic_research_lab
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -409,12 +449,14 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.24.t
+ 	desc = HUN_Kadar.24.d
+-	picture = GFX_HUN_Kadar.24
++	picture = GFX_report_event_generic_read_write
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_Kadar.24.a
++		set_temp_variable = { secondary_change = 2 }
++		nep_ed_increase_secondary = yes
+ 	}
+ }
+ 
+@@ -423,7 +465,7 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.25.t
+ 	desc = HUN_Kadar.25.d
+-	picture = GFX_HUN_Kadar.25
++	picture = GFX_report_event_generic_factory
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -437,13 +479,14 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.26.t
+ 	desc = HUN_Kadar.26.d
+-	picture = GFX_HUN_Kadar.26
++	picture = GFX_report_event_carol_meeting
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_Kadar.26.a
+-		set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes
++		set_temp_variable = { inflation_rate_change_temp = -0.25 }
++		cwic_modify_inflation_rate_effect = yes
+ 	}
+ }
+ 
+@@ -452,15 +495,16 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.27.t
+ 	desc = HUN_Kadar.27.d
+-	picture = GFX_HUN_Kadar.27
++	picture = GFX_report_event_generic_truck
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_Kadar.27.a
+-		set_temp_variable = { money_change_temp = -25 } cwic_change_money = yes
+-		SOV = {
+-			set_temp_variable = { money_change_temp = 25 } cwic_change_money = yes
++		if = {
++			limit = { country_exists = SOV }
++			set_temp_variable = { ci_import_from = SOV.id }
++			cwic_import_consumer_vehicles = yes
+ 		}
+ 	}
+ }
+@@ -470,13 +514,15 @@ country_event = {
+  immediate = { }
+ 	title = HUN_Kadar.28.t
+ 	desc = HUN_Kadar.28.d
+-	picture = GFX_HUN_Kadar.28
++	picture = GFX_report_event_generic_factory
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_Kadar.28.a
+-		set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes
++		set_temp_variable = { ci_light = 1 }
++		set_temp_variable = { ci_durable_out = 0.02 }
++		cwic_add_consumer_industry = yes
+ 	}
+ }
+ 
+@@ -499,16 +545,24 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.1.t
+ 	desc = HUN_KADAR_ECON.1.d
+-	picture = GFX_HUN_KADAR_ECON_1
++	picture = GFX_report_event_generic_conference
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_KADAR_ECON.1.a
++		ai_chance = {
++			base = 70
++			modifier = { factor = 3 is_historical_focus_on = yes }
++		}
+ 		set_country_flag = HUN_Unlock_Western_Trade
+ 	}
+ 	option = {
+ 		name = HUN_KADAR_ECON.1.b
++		ai_chance = {
++			base = 30
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		set_country_flag = HUN_No_Collusion
+ 	}
+ }
+@@ -517,7 +571,7 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.2.t
+ 	desc = HUN_KADAR_ECON.2.d
+-	picture = GFX_HUN_KADAR_ECON_2
++	picture = GFX_report_event_generic_sign_treaty1
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 	#Add AI Weights
+@@ -527,7 +581,6 @@ country_event = {
+ 		HUN = {
+ 			country_event = HUN_KADAR_ECON.21
+ 		}
+-		set_temp_variable = { money_change_temp = -300 } cwic_change_money = yes
+ 	}
+ 	option = {
+ 		name = HUN_KADAR_ECON.2.b
+@@ -542,14 +595,24 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.21.t
+ 	desc = HUN_KADAR_ECON.21.d
+-	picture = GFX_HUN_KADAR_ECON_21
++	picture = GFX_report_event_generic_sign_treaty3
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_KADAR_ECON.21.a
+-		add_stability = 0.15
+-		set_temp_variable = { money_change_temp = 300 } cwic_change_money = yes
++		add_stability = 0.05
++		if = {
++			limit = { country_exists = SOV }
++			# Soviet credit covering the deficit: 300 over 20 years at 0.5%, paid from the Soviet treasury
++			SOV = { save_global_event_target_as = cwic_loan_lender }
++			set_temp_variable = { purchase_amount_temp = 300 }
++			set_temp_variable = { lender_temp = 11 }
++			set_temp_variable = { loan_interest_temp = 0.5 }
++			set_temp_variable = { loan_years_temp = 20 }
++			set_temp_variable = { loan_no_payout_temp = 0 }
++			cwic_take_loan = yes
++		}
+ 	}
+ }
+ country_event = {
+@@ -557,14 +620,14 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.22.t
+ 	desc = HUN_KADAR_ECON.22.d
+-	picture = GFX_HUN_KADAR_ECON_22
++	picture = GFX_report_event_hungary_refused
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_KADAR_ECON.22.a
+-		add_political_power = -300
+-		add_stability = -0.15
++		add_political_power = -100
++		add_stability = -0.05
+ 	}
+ }
+ country_event = {
+@@ -572,16 +635,24 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.3.t
+ 	desc = HUN_KADAR_ECON.3.d
+-	picture = GFX_HUN_KADAR_ECON_3
++	picture = GFX_report_event_generic_political
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+ 	option = {
+ 		name = HUN_KADAR_ECON.3.a
++		ai_chance = {
++			base = 70
++			modifier = { factor = 3 is_historical_focus_on = yes }
++		}
+ 		set_country_flag = HUN_A_New_Course
+ 	}
+ 	option = {
+ 		name = HUN_KADAR_ECON.3.b
++		ai_chance = {
++			base = 30
++			modifier = { factor = 0 is_historical_focus_on = yes }
++		}
+ 		set_country_flag = HUN_Status_Quo
+ 	}
+ }
+@@ -590,7 +661,7 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.10.t
+ 	desc = HUN_KADAR_ECON.10.d
+-	picture = GFX_HUN_KADAR_ECON_10
++	picture = GFX_report_event_communists_cheer
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -602,9 +673,8 @@ country_event = {
+ 			uses = 1
+ 			category = rgo
+ 		}
+-		set_temp_variable = { money_change_temp = 200 } cwic_change_money = yes
+-		add_political_power = 200
+-		add_stability = 0.15
++		add_political_power = 50
++		add_stability = 0.05
+ 	}
+ }
+ news_event = {
+@@ -612,7 +682,7 @@ news_event = {
+  immediate = { }
+ 	title = HUN_KADAR_ECON.11.t
+ 	desc = HUN_KADAR_ECON.11.d
+-	picture = GFX_HUN_KADAR_ECON_11
++	picture = GFX_news_event_generic_ruins
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 	major = yes
+@@ -633,9 +703,8 @@ news_event = {
+ 				set_variable = {
+ 					THIS.idea_date_@token:famine = global.num_days
+ 				}
+-				set_temp_variable = { money_change_temp = -150 } cwic_change_money = yes
+-				add_political_power = -300
+-				add_stability = -0.25
++				add_political_power = -100
++				add_stability = -0.10
+ 			}
+ 		}
+ 	}
+@@ -661,7 +730,7 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.6.t
+ 	desc = HUN_KADAR_ECON.6.d
+-	picture = GFX_HUN_KADAR_ECON_6
++	picture = GFX_report_event_generic_truck
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -681,7 +750,7 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.7.t
+ 	desc = HUN_KADAR_ECON.7.d
+-	picture = GFX_HUN_KADAR_ECON_7
++	picture = GFX_report_event_generic_factory
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+@@ -694,7 +763,7 @@ country_event = {
+  	immediate = { }
+ 	title = HUN_KADAR_ECON.8.t
+ 	desc = HUN_KADAR_ECON.8.d
+-	picture = GFX_HUN_KADAR_ECON_8
++	picture = GFX_report_event_communists_cheer
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+diff --git a/Cold War Iron Curtain/events/Hungarian_Events.txt b/Cold War Iron Curtain/events/Hungarian_Events.txt
+index 205ed6b079..197168c2f4 100644
+--- a/Cold War Iron Curtain/events/Hungarian_Events.txt	
++++ b/Cold War Iron Curtain/events/Hungarian_Events.txt	
+@@ -78,7 +78,7 @@ country_event = {
+ 	option = {
+ 		name = SOV_HUN.1.b2
+ 		ai_chance = { base = 15 }
+-		country_event = SOV_HUN.3
++		HUN = { country_event = SOV_HUN.3 }
+ 	}
+ }
+ country_event = {
+@@ -92,6 +92,8 @@ country_event = {
+ 
+ 	option = {
+ 		name = SOV_HUN.2.a2
++		set_country_flag = HUN_Moscow_Backs_New_Course
++		add_stability = 0.03
+ 	}
+ }
+ country_event = {
+@@ -105,6 +107,8 @@ country_event = {
+ 
+ 	option = {
+ 		name = SOV_HUN.3.a2
++		set_country_flag = HUN_Moscow_Rejects_New_Course
++		add_political_power = -50
+ 	}
+ }
+ country_event = {
+@@ -277,3 +281,60 @@ news_event = {
+ 		name = Nagy_Executed.1.a2
+ 	}
+ }
++
++# Outreach to Yugoslavia (1950s_Hungary): asked of Belgrade, answered back to Budapest
++country_event = {
++	id = Nagy.2
++	title = Nagy.2.t
++	desc = Nagy.2.d
++	picture = GFX_report_event_generic_diplomacy
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = Nagy.2.a
++		ai_chance = {
++			base = 80
++			modifier = { factor = 0.25 NOT = { has_government = trotskyism } }
++		}
++		set_country_flag = YUG_HUN_Rapprochement
++		add_opinion_modifier = { target = HUN modifier = medium_increase }
++		HUN = {
++			add_opinion_modifier = { target = YUG modifier = medium_increase }
++			country_event = { id = Nagy.3 days = 1 }
++		}
++	}
++	option = {
++		name = Nagy.2.b
++		ai_chance = { base = 20 }
++		HUN = { country_event = { id = Nagy.4 days = 1 } }
++	}
++}
++country_event = {
++	id = Nagy.3
++	title = Nagy.3.t
++	desc = Nagy.3.d
++	picture = GFX_report_event_generic_sign_treaty1
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = Nagy.3.a
++		set_country_flag = HUN_YUG_Rapprochement
++		set_temp_variable = { Credit_Progress_Adjuster = 5 }
++		increase_credit_rating_progress = yes
++	}
++}
++country_event = {
++	id = Nagy.4
++	title = Nagy.4.t
++	desc = Nagy.4.d
++	picture = GFX_report_event_hungary_refused
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = Nagy.4.a
++		set_country_flag = HUN_YUG_Rapprochement_Refused
++	}
++}
+diff --git a/Cold War Iron Curtain/localisation/english/HUN_events_l_english.yml b/Cold War Iron Curtain/localisation/english/HUN_events_l_english.yml
+index 211dc7c4c1..f959f8d738 100644
+--- a/Cold War Iron Curtain/localisation/english/HUN_events_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/HUN_events_l_english.yml	
+@@ -158,3 +158,15 @@
+ 
+  # from research_l_english.yml
+  rgo_bonus:0 "Resource Gathering Bonus"
++
++ # Outreach to Yugoslavia (focus rework)
++ Nagy.2.t:0 "Hungary Seeks Rapprochement"
++ Nagy.2.d:0 "Imre Nagy's government has written to Belgrade asking to put the bitter years of the Cominform split behind us. Budapest proposes regular consultations, more trade across the Danube and an end to hostile propaganda. Accepting would show that socialist states can choose their own road, but Moscow will be watching."
++ Nagy.2.a:0 "Welcome our Hungarian comrades."
++ Nagy.2.b:0 "We will not be drawn into Budapest's quarrels."
++ Nagy.3.t:0 "Belgrade Accepts"
++ Nagy.3.d:0 "Marshal Tito has welcomed our proposal. Delegations will meet in the spring, and Yugoslav banks have signalled they are ready to finance trade between our countries. For the first time since 1948, Hungary has a friend in Belgrade."
++ Nagy.3.a:0 "A good neighbour at last."
++ Nagy.4.t:0 "Belgrade Declines"
++ Nagy.4.d:0 "The Yugoslav government has politely refused our offer. Tito does not wish to anger Moscow on our behalf, and the old suspicions of the Rajk trial have not been forgotten."
++ Nagy.4.a:0 "We will manage alone."
+diff --git a/Cold War Iron Curtain/localisation/english/HUN_focus_l_english.yml b/Cold War Iron Curtain/localisation/english/HUN_focus_l_english.yml
+index 7853f997ac..0faacf79e3 100644
+--- a/Cold War Iron Curtain/localisation/english/HUN_focus_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/HUN_focus_l_english.yml	
+@@ -229,7 +229,7 @@
+  HUN_60s_Kadar_Begin_Enterprise_Mergers:0 "Begin Enterprise Mergers"
+  HUN_60s_Kadar_The_Trade_Deficit_Problem:0 "The Trade Deficit Problem"
+  HUN_60s_Kadar_Open_Trade_with_the_West:0 "Open Trade with the West"
+- HUN_60s_Kadar_No_Collusion_with_the_Enemy:0 "No COllusion with the Enemy!"
++ HUN_60s_Kadar_No_Collusion_with_the_Enemy:0 "No Collusion with the Enemy!"
+  HUN_60s_Kadar_Self_Service_and_Retail_Expansion_Planning:0 "Self Service and Retail Expansion Planning"
+  HUN_60s_Kadar_The_Peoples_Advertising:0 "The Peoples Advertising"
+  HUN_60s_Kadar_Pricing_Reform:0 "Pricing Reform"
+@@ -244,7 +244,7 @@
+  HUN_60s_Kadar_Allow_Farmers_to_Purchase_their_own_Equipment:0 "Allow Farmers to Purchase their own Equipment"
+  HUN_60s_Kadar_Wait_for_the_Results:0 "Wait for the Results"
+  HUN_60s_Kadar_A_Planned_Economy_without_a_Plan:0 "A Planned Economy without a Plan"
+- HUN_60s_Kadar_Goulash_Politics_for_Goulash_Communism:0 "Goulahs Politics for Goulash Communism"
++ HUN_60s_Kadar_Goulash_Politics_for_Goulash_Communism:0 "Goulash Politics for Goulash Communism"
+  HUN_60s_Kadar_Limit_the_Reach_of_Economic_Planning:0 "Limit the Reach of Economic Planning"
+  HUN_60s_Kadar_Refrigerator_Socialism:0 "Refrigerator Socialism"
+  HUN_60s_Kadar_Promote_Proper_Economic_Behavior:0 "Promote Proper Economic Behavior"
+@@ -465,9 +465,89 @@
+   HUN_Support_the_Soviet_Intervention_in_Hungary:0 "Support the Soviet Intervention in Hungary"
+ 
+  # AUTO placeholder names: ids with no loc, generated from the id
+- HUN_60s_Kadar_Unequal_Equality:0 "Kadar Unequal Equality" # AUTO name from id
++ HUN_60s_Kadar_Unequal_Equality:0 "Unequal Equality"
+ 
+  # restored: pruned by the loc rework
+- HUN_Denounce_Religous_Instruction_des: "Religion was always viewed as a bad thing in the Socialist world. For It divides people more than it brings them together, and was shown that it caused horrible wars in the past. In a society where all of us are equal, the Workers don't need Religion. The only person they need to put their faith in is Socialism!"
+- HUN_60s_Kadar_Unequal_Inequality:0 "Unequal Inequality"
+- HUN_60s_Kadar_Unequal_Inequality_desc:0 "In a state that professes unity, equality, and progress, it is not hard to see that some are more equal than others. Growing calls from homosexuals, as well as calls for female suffrage are ringing throughout the country, even if in small numbers. Regardless, we cannot simply ignore the issue and push it off for later; this must be addressed immediately."
++ HUN_Denounce_Religous_Instruction_desc:0 "Religion was always viewed as a bad thing in the Socialist world. For It divides people more than it brings them together, and was shown that it caused horrible wars in the past. In a society where all of us are equal, the Workers don't need Religion. The only person they need to put their faith in is Socialism!"
++ HUN_60s_Kadar_Unequal_Equality_desc:0 "In a state that professes unity, equality, and progress, it is not hard to see that some are more equal than others. Growing calls from homosexuals, as well as calls for female suffrage are ringing throughout the country, even if in small numbers. Regardless, we cannot simply ignore the issue and push it off for later; this must be addressed immediately."
++
++ # Focus tree rework (batch 3): descriptions and tooltips
++ HUN_Expand_the_AVH_Numbers_desc:0 "The State Protection Authority is still small for the task the Party has given it. New recruits, informers in every factory and office, and a larger budget for the Interior Ministry will let the AVH watch the whole country rather than only Budapest."
++ HUN_Rehabilitate_Liberal_Communists_desc:0 "Rakosi filled the prisons with communists whose only crime was to think for themselves. Men like Geza Losonczy and Ferenc Donath stood with Nagy in October. Restoring their party cards, and their places in public life, tells the country that the new Hungary has room for honest socialists."
++ HUN_Seek_Approval_from_Moscow_tt:0 "The Soviet Union will answer our request.\nIf Moscow approves the New Course: §G+3%§! stability.\nIf Moscow condemns it: §R-50§! political power."
++ HUN_revolution_fallback_crushed_tt:0 "The 1956 crisis has ended without a settlement (after 1 June 1957) and Nagy's revolutionary socialists do §Rnot§! hold power."
++ HUN_revolution_fallback_won_tt:0 "The 1956 crisis has ended without a settlement (after 1 June 1957) and Nagy's revolutionary socialists hold power."
++ HUN_Outreach_to_Yugoslavia_tt:0 "Yugoslavia will be asked to restore close relations.\nIf Belgrade agrees: opinion improves on both sides and our credit rating improves.\nIf it refuses: nothing changes."
++
++ HUN_60s_Kadar_The_Unexpected_Cultural_Impacts_of_Goulash_Communism_desc:0 "Fuller shops and a quieter police have changed more than the economy. Young people queue for records, crowd the dance halls and argue about films the censors once banned. The Party can either try to steer this new culture or be left behind by it."
++ HUN_60s_Kadar_Reforming_the_Economic_Mechanism_desc:0 "In 1964 the Central Committee admitted what every factory manager already knew: the plan sets targets nobody can meet and prices nobody believes. Rezso Nyers and a committee of economists have been asked to design a better mechanism before the next five-year plan."
++ HUN_60s_Kadar_A_Planned_Economy_without_a_Plan_desc:0 "The reformers' central idea is simple to state and hard to swallow. The state will still set the direction of the economy, but enterprises will no longer receive compulsory output targets. Prices, profits and credit will do the work that ministry orders used to do."
++ HUN_60s_Kadar_The_New_Economic_Mechanism_desc:0 "On 1 January 1968 the New Economic Mechanism takes effect. Enterprises choose what to produce and whom to sell to, many prices are freed, and managers are judged by profit instead of tonnage. No other country in the bloc has dared to go this far."
++ HUN_60s_Kadar_Reviewing_the_Status_of_Our_Infrastructure_desc:0 "Our roads are narrow, our railways still carry the scars of 1944, and Budapest's transport has barely grown since the war. Before the ministries promise new projects, engineers must tell us honestly what we have and what is failing."
++ HUN_60s_Kadar_Expanding_the_Budapest_Metro_desc:0 "Work on the Budapest metro stopped in 1954 with the tunnels half dug. Restarting the east-west line will link the Deak ter interchange with the new housing estates and take thousands of buses off the city's crowded streets."
++ HUN_60s_Kadar_Expanding_the_Budapest_Nyugati_Tram_Line_desc:0 "The Grand Boulevard trams past Nyugati station are the busiest in the country. Longer trains, new track and better junctions will let the line carry the commuters pouring in from the suburbs."
++ HUN_60s_Kadar_Expand_the_Miskolc_Tram_System_desc:0 "Miskolc has grown with its steelworks, and its workers now live far from the mills. Extending the tram network down the Szinva valley will bring the Diosgyor works within easy reach of the new estates."
++ HUN_60s_Kadar_Extend_Nagy_Lajos_Kiraly_Utjas_Side_Tracks_desc:0 "The tracks along Nagy Lajos kiraly utja serve the factories of Zuglo and Kobanya. New sidings will move goods off the roads and onto rail, where they belong."
++ HUN_60s_Kadar_NEw_Tram_Lines_in_Debrecen_desc:0 "Debrecen is the capital of the Great Plain and its university and industry are growing fast. New tram lines will connect the station, the centre and the new districts."
++ HUN_60s_Kadar_The_Childrens_Railway_desc:0 "The Pioneer Railway in the Buda hills is run by children under the eye of railwaymen. Expanding it gives thousands of young Hungarians their first taste of discipline, technology and a career on the State Railways."
++ HUN_60s_Kadar_New_Domestic_Engines_desc:0 "The Ganz-MAVAG works built locomotives for half of Europe before the war. With the right orders they can build modern engines for our own railways instead of waiting for imports."
++ HUN_60s_Kadar_MAV_Class_V43_desc:0 "The new V43 electric locomotive, designed with Western partners and built at home, can haul heavy trains on the newly electrified main lines. Each one replaces a smoky steam engine and saves coal we would rather sell."
++ HUN_60s_Kadar_Expanding_Rural_Infrastructure_desc:0 "Outside the cities, many villages are still a muddy track away from the nearest paved road. Roads, power lines and bus services for the countryside will bind the cooperative farms to the national economy."
++ HUN_60s_Kadar_Expanding_Hungarian_Infrastructure_desc:0 "Piecemeal repairs are no longer enough. A national programme for roads, rail and urban transport will let the ministries plan years ahead instead of patching what breaks."
++ HUN_60s_Kadar_Construct_the_Arpad_Bridge_desc:0 "The northern bridge over the Danube already carries far more traffic than it was built for. Widening it and its approaches will ease the bottleneck between Obuda and Angyalfold."
++ HUN_60s_Kadar_The_Erzsebet_Bridge_desc:0 "The Erzsebet Bridge was blown up by the retreating Germans in 1945 and its piers have stood empty ever since. A new cable-stayed span will restore the heart of Budapest and show what socialist engineering can do."
++ HUN_60s_Kadar_The_Salesman_of_the_Eastern_Bloc_desc:0 "Hungarian buses, pharmaceuticals and machine tools are respected across the socialist camp. If we sell them hard, in Moscow and in the West alike, our trade balance and our reputation with lenders will both improve."
++ HUN_60s_Kadar_Unexpected_Recovery_desc:0 "Few expected the economy to recover so quickly after 1956. Soviet credits, higher wages and the end of compulsory deliveries have filled the shops sooner than anyone predicted. The question now is how to keep the momentum."
++ HUN_60s_Kadar_Loosening_the_Reigns_desc:0 "Comrade Kadar has said that whoever is not against us is with us. Fewer controls on daily life, fewer meetings and fewer informers will win more loyalty than any campaign of terror ever did."
++ HUN_60s_Kadar_Consumer_Socialism_desc:0 "Socialism must prove itself in the kitchen as well as the factory. If workers can buy shoes, radios and a decent cut of meat, they will judge the system by what it delivers rather than by what it promised."
++ HUN_60s_Kadar_Self_Service_and_Retail_Expansion_Planning_desc:0 "The queue is the symbol of everything the people dislike about planned trade. Self-service shops and larger department stores will cut waiting times and teach the state retail chains to think about their customers."
++ HUN_60s_Kadar_Expanding_our_Light_Industry_desc:0 "For fifteen years heavy industry took every forint. Textiles, shoes, furniture and household goods have been neglected, and the shortages show it. It is time for light industry to have its turn."
++ HUN_60s_Kadar_Abolish_the_Directories_desc:0 "Between the ministries and the factories sits a layer of industrial directorates that pass on orders and add nothing. Abolishing them gives enterprises a direct line to the ministry and saves thousands of office jobs."
++ HUN_60s_Kadar_Begin_Enterprise_Mergers_desc:0 "Hundreds of small state firms make the same goods and compete for the same materials. Merging them into large national enterprises will give us the scale to export and the management to modernise."
++ HUN_60s_Kadar_Goulash_Politics_for_Goulash_Communism_desc:0 "A reformed economy needs a relaxed politics. The Party will stop demanding enthusiasm and settle for consent, and will judge citizens by their work rather than their opinions."
++ HUN_60s_Kadar_Limit_the_Reach_of_Economic_Planning_desc:0 "The planning office will concentrate on the few things only the state can do: energy, transport and the great investments. Everything else will be left to enterprises and the market."
++ HUN_60s_Kadar_Refrigerator_Socialism_desc:0 "Western journalists sneer at our refrigerator socialism. Let them. A family with a fridge, a washing machine and a television set has a stake in peace and stability that no slogan can buy."
++ HUN_60s_Kadar_Promote_Proper_Economic_Behavior_desc:0 "Managers who hoard materials, workers who moonlight on company time and shops that hide goods under the counter all cost the economy dearly. Clear incentives and clear rules will reward those who play fair."
++ HUN_60s_Kadar_Bolstering_Ties_desc:0 "Hungary has little coal, less oil and almost no iron ore. Everything we build depends on what we can buy and sell abroad, so our trade relationships must become a matter of state policy."
++ HUN_60s_Kadar_The_Trade_Deficit_Problem_desc:0 "Every year we import more than we export, and the gap is paid in hard currency we do not have. Either we look West for markets and credit, or we ask Moscow to carry the burden once more."
++ HUN_60s_Kadar_Open_Trade_with_the_West_desc:0 "Western firms want our goods, our labour and our market, and they will lend to win them. Opening our doors carries risks, but it is the fastest way to close the deficit and modernise our factories."
++ HUN_60s_Kadar_Denounce_Capitalist_Consumerism_desc:0 "Our consumer socialism must not be mistaken for capitalism. The press will remind the people that Western plenty is built on unemployment and exploitation, and that our goods serve needs rather than profits."
++ HUN_60s_Kadar_A_Society_of_Consumers_Not_a_Society_of_Consumption_desc:0 "We want a people who live well, not one that lives to buy. Durable goods, fair prices and less waste will set our consumer society apart from the throwaway markets of the West."
++ HUN_60s_Kadar_A_Proper_Member_of_Socialist_Society_desc:0 "The good citizen works hard, raises a family and keeps faith with the Party, even if he no longer marches on May Day out of enthusiasm. Schools, unions and the press will teach that this is what socialism asks of him."
++ HUN_60s_Kadar_Welfare_Experimentation_desc:0 "New pensions for cooperative farmers, wider sick pay and paid childcare leave are being tested in selected counties. If they work, they will become national policy."
++ HUN_60s_Kadar_No_Collusion_with_the_Enemy_desc:0 "Borrowing from Western banks would put our economy in the hands of our enemies. We will keep our trade within the socialist camp and ask our allies to stand by us as they did in 1956."
++ HUN_60s_Kadar_The_Business_of_Socialism_desc:0 "Under the New Economic Mechanism a socialist enterprise must earn its keep. Managers will be paid by results, profits will fund investment, and loss-making firms will no longer be rescued automatically."
++ HUN_60s_Kadar_A_Competitive_Market_desc:0 "Monopolies breed laziness, whoever owns them. Letting state enterprises and cooperatives compete for customers will drive quality up and prices down."
++ HUN_60s_Kadar_Horizontal_Business_Integration_desc:0 "Suppliers and producers that work together should plan together. Joint ventures between enterprises in the same trade will cut waste and let our factories use their machines to the full."
++ HUN_60s_Kadar_The_Question_of_Agricultural_Collectivization_desc:0 "The collectivisation drive of 1959 to 1961 brought almost every farmer into a cooperative. Now the Party must decide whether to run the farms by decree, or to give the cooperatives the freedom to farm as they see fit."
++ HUN_60s_Kadar_Continuing_the_Status_Quo_desc:0 "The cooperatives are working well enough, and experiments could undo what we have built. We will keep central control of agriculture and follow the Soviet model."
++ HUN_60s_Kadar_Khruschevs_Seven_Year_Plan_desc:0 "Comrade Khrushchev's Seven Year Plan promises the socialist camp more grain, meat and milk by 1965. Hungarian agriculture will follow its targets and its methods."
++ HUN_60s_Kadar_Salesman_of_the_Peoples_Republic_desc:0 "Ikarus buses in Cairo, Tungsram bulbs in Vienna, Hungarian salami in every European delicatessen. Our enterprises will be encouraged to sell abroad and keep part of what they earn."
++ HUN_60s_Kadar_Competing_for_Consumeres_desc:0 "Hungarian shoppers can now compare our goods with what they see in Vienna. If we want them to buy Hungarian, our products must be as good and as well presented as anything from the West."
++ HUN_60s_Kadar_The_Peoples_Advertising_desc:0 "Advertising was once a capitalist trick. Today the state trading companies use posters, cinema shorts and catchy jingles to tell people what is in the shops, and the people seem to like it."
++ HUN_60s_Kadar_Pricing_Reform_desc:0 "Our prices have not reflected real costs for twenty years. Bringing them closer to reality, step by step, will show enterprises where they make money and where they waste it."
++ HUN_60s_Kadar_A_New_Course_desc:0 "The cooperatives will be allowed to run their own affairs. Household plots, sideline businesses and fair pay for members will make the Hungarian cooperative a model for the whole bloc."
++ HUN_60s_Kadar_Goulash_Communism_in_the_Fields_desc:0 "What works in the city can work in the village. The cooperatives will be freed to plan their own production and to reward their members for what they produce."
++ HUN_60s_Kadar_The_New_Economic_Mechanism_in_our_Fields_desc:0 "The reforms of 1968 reach the farms. Cooperatives may buy machines, process their own produce and sell it on the open market."
++ HUN_60s_Kadar_Consumer_Oriented_Agriculture_desc:0 "Farms should grow what people want to eat, not what the plan says they must. More fruit, vegetables, poultry and pork will reach city tables."
++ HUN_60s_Kadar_Permit_Private_Lots_desc:0 "The household plot of half a hectare already produces a remarkable share of our meat and vegetables. Giving members larger plots and help to farm them will raise output at almost no cost to the state."
++ HUN_60s_Kadar_Allow_Farmers_to_Purchase_their_own_Equipment_desc:0 "The machine and tractor stations were built for a different era. Letting cooperatives and families buy their own machines will put the equipment where the work is."
++ HUN_60s_Kadar_Wait_for_the_Results_desc:0 "The reforms in the countryside are complete. Now we can only wait for the harvest and see whether the farms deliver what the reformers promised."
++ HUN_60s_Kadar_Allow_for_Private_Enterprises_desc:0 "Small private workshops, repairmen and family restaurants fill gaps that the state sector will never close. Licensing them properly brings them out of the shadows and into the tax system."
++ HUN_60s_Kadar_Attempt_to_Out_Produce_Demand_desc:0 "Shortage is the disease of planned economies. If we produce more than the people want to buy, prices will settle and the queues will disappear."
++ HUN_60s_Kadar_Abandon_Restructuring_Producer_Prices_desc:0 "The hardliners and the big industrial enterprises have had enough of market prices. Freezing producer prices and restoring central control will calm the Party, but it means admitting the reform has gone too far."
++ HUN_60s_Kadar_Raising_the_Standard_of_Living_desc:0 "Real wages, better clinics and longer holidays at Lake Balaton are the true measure of socialism. The fruits of the reform must reach every household."
++ HUN_60s_Kadar_Launch_New_Infrastructure_Projects_desc:0 "A growing economy needs roads, power lines and telephone exchanges. Profits from the reformed enterprises will pay for a new wave of public works across the country."
++ HUN_60s_Kadar_The_NEM_Golden_Age_desc:0 "The shops are full, the forint is stable and Western visitors call Hungary the happiest barracks in the camp. For a few years, at least, the reformers have been proved right."
++ HUN_60s_Kadar_eastern_path_tt:0 "Hungary binds its trade and diplomacy to the socialist camp."
++ HUN_60s_Kadar_western_path_tt:0 "Hungary opens cautiously to the West while staying in the Warsaw Pact."
++ HUN_60s_Kadar_goulash_gate_tt:0 "Has completed §YExpanding Goulash Communism§!"
++ HUN_60s_Kadar_mtv_gate_tt:0 "Has completed §YMagyar Radio es Televizio§!"
++ HUN_60s_Kadar_soviet_aid_tt:0 "The Soviet Union will decide whether to extend aid.\nIf Moscow agrees: §YSoviet Aid§! for 4 years and a consumer goods aid shipment.\nIf Moscow refuses: §R-25§! political power."
++ HUN_60s_Kadar_deficit_request_tt:0 "The Soviet Union will be asked to cover our trade deficit with a 20-year credit. A refusal costs §R100§! political power and §R5%§! stability."
++ HUN_60s_Kadar_western_trade_flag_tt:0 "Chose to open to the West in §YFilling the Deficit§!"
++ HUN_60s_Kadar_no_collusion_flag_tt:0 "Chose to rely on Moscow in §YFilling the Deficit§!"
++ HUN_60s_Kadar_status_quo_flag_tt:0 "Chose to keep central control of agriculture in §YA Course of Action§!"
++ HUN_60s_Kadar_new_course_flag_tt:0 "Chose to reform agriculture in §YA Course of Action§!"
++ HUN_60s_Kadar_farm_construction_tt:0 "Agricultural complexes are built §G10%§! faster."
++ HUN_60s_Kadar_cg_exports_tt:0 "Consumer goods exports rise by §G2%§! of output."
+diff --git a/Cold War Iron Curtain/localisation/english/HUN_ideas_l_english.yml b/Cold War Iron Curtain/localisation/english/HUN_ideas_l_english.yml
+index 44edd4c657..29deb7933a 100644
+--- a/Cold War Iron Curtain/localisation/english/HUN_ideas_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/HUN_ideas_l_english.yml	
+@@ -15,10 +15,10 @@ GMAVAG_naval_desc:0 ""
+ GMAVAG_desc:0 ""
+ GanzMAVAG_desc:0 ""
+ Magyar_VillamosAgi_Muvek_desc:0 ""
+-FEG_desc:0 ""
++ HUN_FEG_desc:0 ""
+ Motovilikha_Plants_desc:0 ""
+  HUN_Danuvia_Gepgyar: "Danuvia Gepgyar"
+- FEG: "Fegyver-es Gepgyar"
++ HUN_FEG:0 "Fegyver-es Gepgyar"
+  HUN_RABA_Automotive: "RABA Automotive"
+  HUN_MAVAG: "MAVAG"
+  HUN_Diosgyori_Gepgyar: "Diosgyori Gepgyar"
+@@ -45,3 +45,5 @@ HUN_exploit_idea_desc:0 ""
+  HUN_Rural_Education_Drive:0 "Rural Education Drive" # AUTO name from id
+  HUN_Soviet_Educational_Assistance:0 "Soviet Educational Assistance" # AUTO name from id
+  HUN_anti_air_defenses:0 "Anti air defenses" # AUTO name from id
++ Childrens_Railway_desc:0 "The Pioneer Railway gives thousands of children a practical schooling in engineering and discipline, and a steady stream of recruits to the State Railways."
++ HUN_Expanding_our_Infrasutructure_desc:0 "A national programme of roads, railways and urban transport keeps the construction trusts busy and the economy moving."

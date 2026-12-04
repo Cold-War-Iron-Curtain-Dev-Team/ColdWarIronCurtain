@@ -152,3 +152,165 @@ country_event = {
 		USA90_update_state_ideas = yes
 	}
 }
+
+# North Korea answers the funded Agreed Framework (sent by Fund the Framework).
+country_event = {
+	id = USA90D.24
+	title = USA90D.24.t
+	desc = USA90D.24.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = USA90D.24.a
+		add_timed_idea = { idea = USA90_kedo_fuel_oil days = 730 }
+		set_global_flag = USA90_nk_framework_holding
+		if = {
+			limit = { country_exists = USA }
+			USA = {
+				add_to_variable = { USA_90S_PUBLIC_MANDATE = 2 }
+				USA90_clamp_variables = yes
+				USA90_update_state_ideas = yes
+			}
+		}
+		ai_chance = {
+			base = 60
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+	option = {
+		name = USA90D.24.b
+		add_timed_idea = { idea = USA90_kedo_fuel_oil days = 365 }
+		set_country_flag = USA90_kpa_framework_cheating
+		if = {
+			limit = { country_exists = USA }
+			USA = { country_event = { id = USA90D.21 days = 70 } }
+		}
+		ai_chance = { base = 40 }
+	}
+}
+
+# Russia answers the US aid package (sent by Assist the Russian Transition).
+country_event = {
+	id = USA90D.30
+	title = USA90D.30.t
+	desc = USA90D.30.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = USA90D.30.a
+		set_country_flag = USA90_accepted_us_aid
+		if = {
+			limit = {
+				NOT = { cwic_economy_disabled = yes }
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+			USA = { save_global_event_target_as = cwic_loan_lender }
+			set_temp_variable = { purchase_amount_temp = 2.5 }
+			set_temp_variable = { lender_temp = 11 }
+			set_temp_variable = { loan_interest_temp = 2 }
+			set_temp_variable = { loan_years_temp = 15 }
+			set_temp_variable = { loan_no_payout_temp = 0 }
+			cwic_take_loan = yes
+		}
+		add_opinion_modifier = { target = USA modifier = small_increase }
+		if = {
+			limit = { country_exists = USA }
+			USA = {
+				set_country_flag = USA90_russia_aid_accepted
+				add_opinion_modifier = { target = RUS modifier = small_increase }
+				country_event = { id = USA90D.31 days = 1 }
+			}
+		}
+		ai_chance = {
+			base = 80
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+	}
+	option = {
+		name = USA90D.30.b
+		set_country_flag = USA90_refused_us_aid
+		add_political_power = 25
+		if = {
+			limit = { country_exists = USA }
+			USA = {
+				set_country_flag = USA90_russia_aid_refused
+				add_opinion_modifier = { target = RUS modifier = small_decrease }
+				country_event = { id = USA90D.31 days = 1 }
+			}
+		}
+		ai_chance = {
+			base = 20
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+}
+
+country_event = {
+	id = USA90D.31
+	title = USA90D.31.t
+	desc = {
+		trigger = { has_country_flag = USA90_russia_aid_accepted }
+		text = USA90D.31.d.accepted
+	}
+	desc = USA90D.31.d.refused
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = USA90D.31.a
+		if = {
+			limit = { has_country_flag = USA90_russia_aid_accepted }
+			add_to_variable = { USA_90S_PUBLIC_MANDATE = 2 }
+		}
+		else = { add_to_variable = { USA_90S_PUBLIC_MANDATE = -2 } }
+		USA90_clamp_variables = yes
+		USA90_update_state_ideas = yes
+	}
+}
+
+# A Central European candidate answers the NATO invitation (sent by NATO Enlargement).
+country_event = {
+	id = USA90D.40
+	title = USA90D.40.t
+	desc = USA90D.40.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+
+	option = {
+		name = USA90D.40.a
+		NATO_join = yes
+		set_country_flag = USA90_joined_nato_madrid
+		add_opinion_modifier = { target = USA modifier = small_increase }
+		if = {
+			limit = { country_exists = USA }
+			USA = {
+				set_country_flag = USA90_nato_enlarged
+				add_opinion_modifier = { target = ROOT modifier = small_increase }
+			}
+		}
+		if = {
+			limit = { country_exists = RUS }
+			RUS = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+		}
+		ai_chance = {
+			base = 85
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+	}
+	option = {
+		name = USA90D.40.b
+		set_country_flag = USA90_declined_nato_madrid
+		add_political_power = 25
+		if = {
+			limit = { country_exists = USA }
+			USA = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+		}
+		ai_chance = {
+			base = 15
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+}

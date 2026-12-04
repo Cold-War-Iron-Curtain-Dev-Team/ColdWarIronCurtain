@@ -3776,6 +3776,10 @@ ic_afk_validation_daily_tick = {
 		if = { limit = { country_exists = FRE } FRE = { log = "IC_AFK|METROPOLE|date=[GetDateText]|patience=[?FRE_Metropole_Patience|0]|war_credits=[?FRE_War_Credits|0]" } }
 		if = { limit = { country_exists = TAI } TAI = { log = "IC_AFK|FORCE_HEALTH|date=[GetDateText]|tag=TAI|divisions=[?num_divisions|0]" } }
 		else = { log = "IC_AFK|FORCE_HEALTH|date=[GetDateText]|tag=TAI|status=collapsed" }
+		if = { limit = { country_exists = FUL FUL = { is_subject_of = VIE } } log = "IC_AFK|FUL_OVERLORD|date=[GetDateText]|overlord=VIE" }
+		else_if = { limit = { country_exists = FUL FUL = { is_subject_of = FRA } } log = "IC_AFK|FUL_OVERLORD|date=[GetDateText]|overlord=FRA" }
+		else_if = { limit = { country_exists = FUL FUL = { is_subject = yes } } FUL = { log = "IC_AFK|FUL_OVERLORD|date=[GetDateText]|overlord=[This.Overlord.GetTag]" } }
+		else_if = { limit = { country_exists = FUL } log = "IC_AFK|FUL_OVERLORD|date=[GetDateText]|overlord=none" }
 		if = { limit = { country_exists = TAM } TAM = { log = "IC_AFK|FORCE_HEALTH|date=[GetDateText]|tag=TAM|divisions=[?num_divisions|0]" } }
 		else = { log = "IC_AFK|FORCE_HEALTH|date=[GetDateText]|tag=TAM|status=collapsed" }
 		if = { limit = { country_exists = NUN } NUN = { log = "IC_AFK|FORCE_HEALTH|date=[GetDateText]|tag=NUN|divisions=[?num_divisions|0]" } }
@@ -4404,10 +4408,7 @@ test_viet_bac_check = {
 		log = "VIET BAC: FAIL - region modifier missing on Cao Bang"
 	}
 	if = {
-		limit = {
-			NOT = { has_idea = VIN_highland_autonomy_compact }
-			NOT = { has_idea = VIN_highland_autonomy_compact_2 }
-		}
+		limit = { NOT = { check_variable = { VIN_highland_autonomy_regions > 0 } } }
 		log = "VIET BAC: FAIL - autonomy compact spirit missing"
 	}
 	log = "VIET BAC: check complete"
@@ -4425,12 +4426,12 @@ test_viet_bac_reset = {
 		limit = { has_dynamic_modifier = { modifier = VIN_highland_direct_rule_state } }
 		remove_dynamic_modifier = { modifier = VIN_highland_direct_rule_state }
 	}
-	if = { limit = { has_idea = VIN_highland_autonomy_compact } remove_ideas = VIN_highland_autonomy_compact }
-	if = { limit = { has_idea = VIN_highland_autonomy_compact_2 } remove_ideas = VIN_highland_autonomy_compact_2 }
-	if = { limit = { has_idea = VIN_highland_direct_rule } remove_ideas = VIN_highland_direct_rule }
-	if = { limit = { has_idea = VIN_highland_direct_rule_2 } remove_ideas = VIN_highland_direct_rule_2 }
+	if = { limit = { has_dynamic_modifier = { modifier = VIN_highland_policy } } remove_dynamic_modifier = { modifier = VIN_highland_policy } }
 	set_variable = { VIN_highland_autonomy_regions = 0 }
 	set_variable = { VIN_highland_direct_rule_regions = 0 }
+	set_variable = { VIN_M_HL_STB = 0 }
+	set_variable = { VIN_M_HL_PPG = 0 }
+	set_variable = { VIN_M_HL_WSF = 0 }
 	clr_country_flag = VIN_viet_bac_question_asked
 	clr_country_flag = VIN_viet_bac_zone_granted
 	clr_country_flag = VIN_viet_bac_zone_refused

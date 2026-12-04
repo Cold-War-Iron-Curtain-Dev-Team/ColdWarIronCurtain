@@ -8,7 +8,6 @@ add_namespace = Namibia
 
 country_event = {
 	id = cw_saf.1 
- immediate = { }
 	title = cw_saf.1.t
 	desc = cw_saf.1.d
 	picture = GFX
@@ -190,7 +189,6 @@ country_event = {
 
 country_event = {
 	id = cw_saf.20 
-	immediate = { }
 	title = cw_saf.20.t2
 	desc = cw_saf.20.d2
 	picture = GFX
@@ -209,6 +207,7 @@ country_event = {
 
 	option = {
 		name = cw_saf.20.a2
+		set_country_flag = up_victory_58
 		complete_national_focus = SAF_United_Party_Victory_1958
 		
 		set_politics = {
@@ -267,6 +266,7 @@ country_event = {
 	
 	option = {
 		name = cw_saf.20.b2
+		set_country_flag = np_victory_58
 		complete_national_focus = SAF_National_Party_Victory_1958
 		
 		set_politics = {
@@ -319,7 +319,9 @@ country_event = {
 # Malan Resigns
 country_event = {
 	id = cw_saf.2 
- immediate = { }
+	immediate = {
+		complete_national_focus = SAF_Malans_Resignation
+	}
 	title = cw_saf.2.t
 	desc = cw_saf.2.d
 	picture = GFX
@@ -336,6 +338,7 @@ country_event = {
 		name = cw_saf.2.a
 		set_country_flag = saf_strijdom
 		clr_country_flag = malan
+		set_country_flag = SAF_succession_done
 		complete_national_focus = SAF_Stridjom_Takes_Over
 		
 		retire_character = SAF_D_F_Malan
@@ -355,6 +358,8 @@ country_event = {
 	
 	option = {
 		name = cw_saf.2.b
+		clr_country_flag = malan
+		set_country_flag = SAF_succession_done
 		complete_national_focus = SAF_Havenga_Takes_Over
 		
 		retire_character = SAF_D_F_Malan
@@ -644,126 +649,544 @@ country_event = { #Movement Toward a Republic
 
 	option = {
 		name = "SAF_event.2.a"
+		set_country_flag = SAF_republic_movement
+		add_popularity = {
+			ideology = nationalist
+			popularity = 0.03
+		}
+		add_popularity = {
+			ideology = Liberal_Conservatism
+			popularity = -0.02
+		}
+		if = {
+			limit = { country_exists = ENG }
+			ENG = {
+				add_opinion_modifier = {
+					target = ROOT
+					modifier = small_decrease
+				}
+			}
+		}
 	}
 }
 
-#country_event = { #Namibian Question
-#	id = Namibia.1 
-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.1"}
-#	title = Namibia.1.t
-#	desc = Namibia.1.d
-#	picture = GFX_Namibia_1
-#	is_triggered_only = yes
-#	fire_only_once = yes
-#
-#	option = {
-#		name = "Namibia.1.a"
-#	}
-#}
-#country_event = { #Bring Problem to UN
-#	id = Namibia.10 
-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.10"}
-#	title = Namibia.10.t
-#	desc = Namibia.10.d
-#	picture = GFX_Namibia_10
-#	is_triggered_only = yes
-#	fire_only_once = yes
+### Namibia (South West Africa) question. The focus branch that fires these is still
+### gated behind cwic_wip_content_enabled; the events are defined so its calls resolve.
+country_event = { #Namibian Question
+	id = Namibia.1
+	title = Namibia.1.t
+	desc = Namibia.1.d
+	picture = GFX_report_event_generic_diplomacy
+	is_triggered_only = yes
+	fire_only_once = yes
 
-#	option = {
-#		name = "Namibia.10.a"
-#		set_country_flag = SAF_namibia_10year
-#		ai_chance = {
-#			base = 10
-#			modifier = {
-#				has_game_rule = {
-#					rule = SAF_future_of_namibia
-#					option = SAF_NAMIBIA_INDEPENDENCE
-#				}
-#				factor = 0
-#			}
-#		}
-#	}
-#	option = {
-#		name = "Namibia.10.b"
-#		set_country_flag = SAF_namibia_independent
-#		ai_chance = {
-#			base = 10
-#			modifier = {
-#				has_game_rule = {
-#					rule = SAF_future_of_namibia
-#					option = SAF_NAMIBIA_TRUSTEE
-#				}
-#				factor = 0
-#			}
-#		}
-#	}
-#}
+	option = {
+		name = SAF_namibia.1.a
+		set_country_flag = SAF_namibia_question_opened
+	}
+}
 
-#news_event = { #10-year Trustee
-#	id = Namibia.11 
-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.11"}
-#	title = Namibia.11.t
-#	desc = Namibia.11.d
-#	picture = GFX_Namibia_11
-#	is_triggered_only = yes
-#	fire_only_once = yes
-	
-#	immediate = {
-#		news_event = {
-#			id = Namibia.13 
-#			days = 3650
-#		}
-#	}
-#	option = {
-#		name = "Namibia.11.a"
-#	}
-#}
+country_event = { #Bring Problem to UN
+	id = Namibia.10
+	title = Namibia.10.t
+	desc = Namibia.10.d
+	picture = GFX_report_event_generic_conference
+	is_triggered_only = yes
+	fire_only_once = yes
 
-#news_event = { #Independent Namibia
-#	id = Namibia.12 
- #immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.12"}
-#	title = Namibia.12.t
-#	desc = Namibia.12.d
-#	picture = GFX_Namibia_12
-#	is_triggered_only = yes
-	
-#	immediate = {
-#		release = NMB
-#	}
+	option = {
+		name = SAF_namibia.10.a
+		set_country_flag = SAF_namibia_10year
+		ai_chance = {
+			base = 10
+			modifier = {
+				has_game_rule = {
+					rule = SAF_future_of_namibia
+					option = SAF_NAMIBIA_INDEPENDENCE
+				}
+				factor = 0
+			}
+		}
+	}
+	option = {
+		name = SAF_namibia.10.b
+		set_country_flag = SAF_namibia_independent
+		ai_chance = {
+			base = 10
+			modifier = {
+				has_game_rule = {
+					rule = SAF_future_of_namibia
+					option = SAF_NAMIBIA_TRUSTEE
+				}
+				factor = 0
+			}
+		}
+	}
+}
 
-#	option = {
-#		name = "Namibia.12.a"
-#	}
-#}
-#news_event = { #Annex South-West Africa
-#	id = Namibia.2 
-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.2"}
-#	title = Namibia.2.t
-#	desc = Namibia.2.d
-#	picture = GFX_Namibia_2
-#	is_triggered_only = yes
-#	fire_only_once = yes
+news_event = { #10-year Trustee
+	id = Namibia.11
+	title = Namibia.11.t
+	desc = Namibia.11.d
+	picture = GFX_namibia_independence
+	is_triggered_only = yes
+	fire_only_once = yes
 
-#	option = {
-#		name = "Namibia.2.a"
-#	}
-#}
-#news_event = { #End of the 10-year Trusteeship
-#	id = Namibia.13 
-# immediate = {log = "[GetDateText]: [Root.GetTag]: id = Namibia.13"}
-#	title = Namibia.13.t
-#	desc = Namibia.13.d
-#	picture = GFX_Namibia_13
-#	is_triggered_only = yes
-	
-#	immediate = {
-#		release = NMB
-#	}
+	immediate = {
+		if = {
+			limit = { tag = SAF }
+			news_event = {
+				id = Namibia.13
+				days = 3650
+			}
+		}
+	}
+	option = {
+		name = SAF_namibia.11.a
+		set_country_flag = SAF_namibia_trusteeship
+	}
+}
 
-#	option = {
-#		name = "Namibia.13.a"
-#	}
-#}
+news_event = { #Independent Namibia
+	id = Namibia.12
+	title = Namibia.12.t
+	desc = Namibia.12.d
+	picture = GFX_namibia_independence
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = SAF_namibia.12.a
+		if = {
+			limit = { tag = SAF NOT = { country_exists = NMB } }
+			release = NMB
+		}
+	}
+}
+
+news_event = { #Annex South-West Africa
+	id = Namibia.2
+	title = Namibia.2.t
+	desc = Namibia.2.d
+	picture = GFX_report_event_generic_peaceful_annexation
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = SAF_namibia.2.a
+		set_country_flag = SAF_namibia_annexed
+	}
+}
+
+news_event = { #End of the 10-year Trusteeship
+	id = Namibia.13
+	title = Namibia.13.t
+	desc = Namibia.13.d
+	picture = GFX_namibia_independence
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = SAF_namibia.13.a
+		if = {
+			limit = { tag = SAF NOT = { country_exists = NMB } }
+			release = NMB
+		}
+	}
+}
+
+### SAF_1950s diplomacy. Each event is sent to another country (FROM = SAF) and has an
+### accept and a decline option with a result on both sides.
+
+# US Anglo Uranium Trade Deal: the USA (with Britain, through the Combined Development Agency)
+# answers South Africa's offer to sell uranium from the Rand.
+country_event = {
+	id = SAF_event.10
+	title = SAF_event.10.t
+	desc = SAF_event.10.d
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = SAF_event.10.a
+		ai_chance = {
+			base = 90
+			modifier = {
+				factor = 0
+				has_war_with = FROM
+			}
+		}
+		add_ideas = trade_treaty_SAF
+		FROM = {
+			set_country_flag = SAF_uranium_deal_signed
+			add_ideas = trade_treaty_USA
+			if = {
+				limit = { 1233 = { is_owned_and_controlled_by = PREV } }
+				1233 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+		if = {
+			limit = {
+				country_exists = ENG
+				ENG = { NOT = { has_war_with = SAF } }
+			}
+			ENG = { add_ideas = trade_treaty_SAF }
+			FROM = { add_ideas = trade_treaty_ENG }
+		}
+	}
+	option = {
+		name = SAF_event.10.b
+		ai_chance = {
+			base = 10
+		}
+		FROM = {
+			set_country_flag = SAF_uranium_deal_refused
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_decrease
+			}
+		}
+	}
+}
+
+# Increase Relations with America: the 1951 Mutual Defense Assistance Agreement.
+country_event = {
+	id = SAF_event.11
+	title = SAF_event.11.t
+	desc = SAF_event.11.d
+	picture = GFX_news_event_generic_sign_treaty1
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = SAF_event.11.a
+		ai_chance = {
+			base = 85
+			modifier = {
+				factor = 0
+				has_war_with = FROM
+			}
+		}
+		add_opinion_modifier = {
+			target = FROM
+			modifier = small_increase
+		}
+		FROM = {
+			set_country_flag = SAF_us_mdaa
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_increase
+			}
+			add_timed_idea = {
+				idea = SAF_us_defence_assistance
+				days = 1095
+			}
+			set_variable = { THIS.idea_len_@token:SAF_us_defence_assistance = 1095 }
+			set_variable = { THIS.idea_date_@token:SAF_us_defence_assistance = global.num_days }
+		}
+	}
+	option = {
+		name = SAF_event.11.b
+		ai_chance = {
+			base = 15
+		}
+		FROM = {
+			set_country_flag = SAF_us_mdaa_refused
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_decrease
+			}
+		}
+	}
+}
+
+# British arms sales. FROM sets SAF_req_eng_<item> before sending; every pending request is
+# answered and cleared here.
+country_event = {
+	id = SAF_event.12
+	title = SAF_event.12.t
+	desc = SAF_event.12.d
+	picture = GFX_report_event_generic_lend_lease
+	is_triggered_only = yes
+
+	option = {
+		name = SAF_event.12.a
+		ai_chance = {
+			base = 90
+			modifier = {
+				factor = 0
+				has_war_with = FROM
+			}
+		}
+		FROM = {
+			if = {
+				limit = { has_country_flag = SAF_req_eng_vampire }
+				clr_country_flag = SAF_req_eng_vampire
+				set_country_flag = SAF_eng_vampires_sold
+				add_equipment_to_stockpile = {
+					type = jet_interceptor_equipment_1
+					amount = 40
+					producer = ENG
+				}
+				increase_air_policy = yes
+			}
+			if = {
+				limit = { has_country_flag = SAF_req_eng_army }
+				clr_country_flag = SAF_req_eng_army
+				set_country_flag = SAF_eng_army_equipment_sold
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 10000
+					producer = ENG
+				}
+				add_equipment_to_stockpile = {
+					type = motorized_equipment_2
+					amount = 200
+					producer = ENG
+				}
+				add_equipment_to_stockpile = {
+					type = artillery_equipment_1
+					amount = 150
+					producer = ENG
+				}
+				increase_military_policy = yes
+			}
+			if = {
+				limit = { has_country_flag = SAF_req_eng_centurion }
+				clr_country_flag = SAF_req_eng_centurion
+				set_country_flag = SAF_eng_centurions_sold
+				if = {
+					limit = {
+						has_dlc = "No Step Back"
+					}
+					ENG = {
+						cwic_supply_mbt_equipment_2 = yes
+					}
+					add_equipment_to_stockpile = {
+						type = medium_tank_chassis_2
+						amount = 200
+						producer = ENG
+						variant_name = "A41A Centurion Mk.2"
+					}
+				}
+				else = {
+					add_equipment_to_stockpile = {
+						type = mbt_equipment_2
+						amount = 200
+						producer = ENG
+					}
+				}
+				increase_military_policy = yes
+			}
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_increase
+			}
+		}
+	}
+	option = {
+		name = SAF_event.12.b
+		ai_chance = {
+			base = 10
+		}
+		FROM = {
+			clr_country_flag = SAF_req_eng_vampire
+			clr_country_flag = SAF_req_eng_army
+			clr_country_flag = SAF_req_eng_centurion
+			set_country_flag = SAF_eng_arms_refused
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_decrease
+			}
+		}
+	}
+}
+
+# American arms sales. FROM sets SAF_req_usa_<item> before sending.
+country_event = {
+	id = SAF_event.13
+	title = SAF_event.13.t
+	desc = SAF_event.13.d
+	picture = GFX_report_event_generic_lend_lease
+	is_triggered_only = yes
+
+	option = {
+		name = SAF_event.13.a
+		ai_chance = {
+			base = 75
+			modifier = {
+				factor = 1.5
+				FROM = { has_country_flag = SAF_us_mdaa }
+			}
+			modifier = {
+				factor = 0
+				has_war_with = FROM
+			}
+		}
+		FROM = {
+			if = {
+				limit = { has_country_flag = SAF_req_usa_mustang }
+				clr_country_flag = SAF_req_usa_mustang
+				set_country_flag = SAF_usa_mustangs_sold
+				add_equipment_to_stockpile = {
+					type = fighter_equipment_3
+					amount = 50
+					producer = USA
+				}
+			}
+			if = {
+				limit = { has_country_flag = SAF_req_usa_sabre }
+				clr_country_flag = SAF_req_usa_sabre
+				set_country_flag = SAF_usa_sabres_sold
+				add_equipment_to_stockpile = {
+					type = jet_multirole_equipment_2
+					amount = 30
+					producer = USA
+				}
+				increase_air_policy = yes
+			}
+			if = {
+				limit = { has_country_flag = SAF_req_usa_whirlwind }
+				clr_country_flag = SAF_req_usa_whirlwind
+				set_country_flag = SAF_usa_helicopters_sold
+				add_equipment_to_stockpile = {
+					type = utility_helicopter_equipment_1
+					amount = 10
+					producer = USA
+				}
+			}
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_increase
+			}
+		}
+	}
+	option = {
+		name = SAF_event.13.b
+		ai_chance = {
+			base = 25
+		}
+		FROM = {
+			clr_country_flag = SAF_req_usa_mustang
+			clr_country_flag = SAF_req_usa_sabre
+			clr_country_flag = SAF_req_usa_whirlwind
+			set_country_flag = SAF_usa_arms_refused
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_decrease
+			}
+		}
+	}
+}
+
+# Encourage Commonwealth Trade: sent to each Commonwealth partner in turn.
+country_event = {
+	id = SAF_event.14
+	title = SAF_event.14.t
+	desc = SAF_event.14.d
+	picture = GFX_news_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAF_event.14.a
+		ai_chance = {
+			base = 80
+			modifier = {
+				factor = 0
+				has_war_with = FROM
+			}
+		}
+		add_ideas = trade_treaty_SAF
+		if = {
+			limit = { tag = CAN }
+			FROM = { add_ideas = trade_treaty_CAN }
+		}
+		else_if = {
+			limit = { tag = NZL }
+			FROM = { add_ideas = trade_treaty_NZL }
+		}
+		else_if = {
+			limit = { tag = AST }
+			FROM = { add_ideas = trade_treaty_AST }
+		}
+		else_if = {
+			limit = { tag = ZIM }
+			FROM = { add_ideas = trade_treaty_ZIM }
+		}
+	}
+	option = {
+		name = SAF_event.14.b
+		ai_chance = {
+			base = 20
+		}
+		FROM = {
+			set_country_flag = SAF_commonwealth_trade_refused
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_decrease
+			}
+		}
+	}
+}
+
+# The Simonstown Agreement (1955): Britain hands over the Simonstown naval base; South Africa
+# buys frigates and keeps the base open to the Royal Navy.
+country_event = {
+	id = SAF_event.15
+	title = SAF_event.15.t
+	desc = SAF_event.15.d
+	picture = GFX_SAF_event_1
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = SAF_event.15.a
+		ai_chance = {
+			base = 85
+			modifier = {
+				factor = 0
+				has_war_with = FROM
+			}
+		}
+		add_opinion_modifier = {
+			target = FROM
+			modifier = medium_increase
+		}
+		if = {
+			limit = { 1319 = { is_owned_by = ENG } }
+			FROM = { transfer_state = 1319 }
+		}
+		FROM = {
+			set_country_flag = SAF_simonstown_signed
+			increase_navy_policy = yes
+			news_event = SAF_event.1
+		}
+	}
+	option = {
+		name = SAF_event.15.b
+		ai_chance = {
+			base = 15
+		}
+		FROM = {
+			set_country_flag = SAF_simonstown_refused
+			navy_experience = 15
+			add_opinion_modifier = {
+				target = PREV
+				modifier = small_decrease
+			}
+		}
+	}
+}
 
 ## LOAD IN SAF_1960s
 #country_event = {
