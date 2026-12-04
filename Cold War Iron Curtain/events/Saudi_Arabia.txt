@@ -71,10 +71,27 @@ country_event = {
 		ai_chance = {
 			base = 85
 		}
-		complete_national_focus = SAU_Dismantle_the_Saudi_Free_Officers
+		if = {
+			limit = {
+				has_focus_tree = SAU_1950s
+				NOT = { has_completed_focus = SAU_Dismantle_the_Saudi_Free_Officers }
+				NOT = { has_completed_focus = SAU_The_Saudi_Revolution }
+			}
+			complete_national_focus = SAU_Dismantle_the_Saudi_Free_Officers
+		}
+		set_country_flag = SAU_free_officers_purged
+		if = {
+			limit = { country_exists = EGY }
+			add_opinion_modifier = { target = EGY modifier = medium_decrease }
+		}
 	}
 	option = {
 		name = SAU_Focus_Events.401.b2
+		trigger = {
+			NOT = { has_country_flag = SAU_free_officers_purged }
+			NOT = { has_completed_focus = SAU_Dismantle_the_Saudi_Free_Officers }
+			NOT = { has_completed_focus = SAU_The_Saudi_Revolution }
+		}
 		ai_chance = {
 			base = 1
 			modifier = {
@@ -271,6 +288,307 @@ country_event = {
 
   	option = {
   		name = SAU_Focus_Events.15.a2
+	}
+}
+
+###########################
+# SAU_1950s diplomacy (two-ended)
+###########################
+
+# Jordan receives the Saudi offer to pay the Arab Legion (Subsidize the Jordanian Military)
+country_event = {
+	id = SAU_Focus_Events.20
+	title = SAU_Focus_Events.20.t
+	desc = SAU_Focus_Events.20.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.20.a
+		ai_chance = { base = 80 }
+		add_timed_idea = { idea = SAU_saudi_subsidy_to_jordan days = 1095 }
+		set_variable = { THIS.idea_len_@token:SAU_saudi_subsidy_to_jordan = 1095 }
+		set_variable = { THIS.idea_date_@token:SAU_saudi_subsidy_to_jordan = global.num_days }
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = SAU_jordan_subsidy_accepted
+			add_timed_idea = { idea = SAU_jordan_subsidy_burden days = 1095 }
+			set_variable = { THIS.idea_len_@token:SAU_jordan_subsidy_burden = 1095 }
+			set_variable = { THIS.idea_date_@token:SAU_jordan_subsidy_burden = global.num_days }
+			country_event = { id = SAU_Focus_Events.21 days = 1 }
+		}
+	}
+	option = {
+		name = SAU_Focus_Events.20.b
+		ai_chance = { base = 20 }
+		FROM = {
+			set_country_flag = SAU_jordan_subsidy_refused
+			country_event = { id = SAU_Focus_Events.21 days = 1 }
+		}
+	}
+}
+
+country_event = {
+	id = SAU_Focus_Events.21
+	title = SAU_Focus_Events.21.t
+	desc = {
+		text = SAU_Focus_Events.21.d_yes
+		trigger = { has_country_flag = SAU_jordan_subsidy_accepted }
+	}
+	desc = {
+		text = SAU_Focus_Events.21.d_no
+		trigger = { NOT = { has_country_flag = SAU_jordan_subsidy_accepted } }
+	}
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.21.a
+		trigger = { has_country_flag = SAU_jordan_subsidy_accepted }
+		if = {
+			limit = { country_exists = JOR }
+			add_opinion_modifier = { target = JOR modifier = small_increase }
+		}
+	}
+	option = {
+		name = SAU_Focus_Events.21.b
+		trigger = { NOT = { has_country_flag = SAU_jordan_subsidy_accepted } }
+		if = {
+			limit = { country_exists = JOR }
+			add_opinion_modifier = { target = JOR modifier = small_decrease }
+		}
+	}
+}
+
+# Yemen receives the Jeddah Pact proposal (The Jeddah Pact)
+country_event = {
+	id = SAU_Focus_Events.22
+	title = SAU_Focus_Events.22.t
+	desc = SAU_Focus_Events.22.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.22.a
+		ai_chance = { base = 80 }
+		set_country_flag = YEM_jeddah_pact_signed
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = SAU_jeddah_pact_signed
+			give_guarantee = PREV
+			country_event = { id = SAU_Focus_Events.23 days = 1 }
+		}
+	}
+	option = {
+		name = SAU_Focus_Events.22.b
+		ai_chance = { base = 20 }
+		FROM = {
+			set_country_flag = SAU_jeddah_pact_refused
+			country_event = { id = SAU_Focus_Events.23 days = 1 }
+		}
+	}
+}
+
+country_event = {
+	id = SAU_Focus_Events.23
+	title = SAU_Focus_Events.23.t
+	desc = {
+		text = SAU_Focus_Events.23.d_yes
+		trigger = { has_country_flag = SAU_jeddah_pact_signed }
+	}
+	desc = {
+		text = SAU_Focus_Events.23.d_no
+		trigger = { NOT = { has_country_flag = SAU_jeddah_pact_signed } }
+	}
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.23.a
+		trigger = { has_country_flag = SAU_jeddah_pact_signed }
+		if = {
+			limit = { country_exists = YEM }
+			add_opinion_modifier = { target = YEM modifier = small_increase }
+		}
+	}
+	option = {
+		name = SAU_Focus_Events.23.b
+		trigger = { NOT = { has_country_flag = SAU_jeddah_pact_signed } }
+		if = {
+			limit = { country_exists = YEM }
+			add_opinion_modifier = { target = YEM modifier = small_decrease }
+		}
+	}
+}
+
+# The Baghdad Pact's sponsor (Iraq, or Britain) receives the Saudi membership request (Join CENTO)
+country_event = {
+	id = SAU_Focus_Events.24
+	title = SAU_Focus_Events.24.t
+	desc = SAU_Focus_Events.24.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.24.a
+		ai_chance = { base = 90 }
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = SAU_cento_accepted
+			add_ideas = CENTO_member
+			country_event = { id = SAU_Focus_Events.25 days = 1 }
+		}
+	}
+	option = {
+		name = SAU_Focus_Events.24.b
+		ai_chance = { base = 10 }
+		FROM = {
+			set_country_flag = SAU_cento_refused
+			country_event = { id = SAU_Focus_Events.25 days = 1 }
+		}
+	}
+}
+
+country_event = {
+	id = SAU_Focus_Events.25
+	title = SAU_Focus_Events.25.t
+	desc = {
+		text = SAU_Focus_Events.25.d_yes
+		trigger = { has_country_flag = SAU_cento_accepted }
+	}
+	desc = {
+		text = SAU_Focus_Events.25.d_no
+		trigger = { NOT = { has_country_flag = SAU_cento_accepted } }
+	}
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.25.a
+		trigger = { has_country_flag = SAU_cento_accepted }
+		country_event = SAU_Focus_Events.9
+	}
+	option = {
+		name = SAU_Focus_Events.25.b
+		trigger = { NOT = { has_country_flag = SAU_cento_accepted } }
+		add_political_power = 25
+	}
+}
+
+# Jordan receives the offer of Saudi troops during the 1957 crisis (Stabilize Jordan)
+country_event = {
+	id = SAU_Focus_Events.26
+	title = SAU_Focus_Events.26.t
+	desc = SAU_Focus_Events.26.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.26.a
+		ai_chance = { base = 80 }
+		add_stability = 0.03
+		add_opinion_modifier = { target = FROM modifier = medium_increase }
+		FROM = {
+			set_country_flag = SAU_jordan_troops_accepted
+			give_guarantee = PREV
+			country_event = { id = SAU_Focus_Events.27 days = 1 }
+		}
+	}
+	option = {
+		name = SAU_Focus_Events.26.b
+		ai_chance = { base = 20 }
+		FROM = {
+			set_country_flag = SAU_jordan_troops_refused
+			country_event = { id = SAU_Focus_Events.27 days = 1 }
+		}
+	}
+}
+
+country_event = {
+	id = SAU_Focus_Events.27
+	title = SAU_Focus_Events.27.t
+	desc = {
+		text = SAU_Focus_Events.27.d_yes
+		trigger = { has_country_flag = SAU_jordan_troops_accepted }
+	}
+	desc = {
+		text = SAU_Focus_Events.27.d_no
+		trigger = { NOT = { has_country_flag = SAU_jordan_troops_accepted } }
+	}
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.27.a
+		trigger = { has_country_flag = SAU_jordan_troops_accepted }
+		army_experience = 5
+	}
+	option = {
+		name = SAU_Focus_Events.27.b
+		trigger = { NOT = { has_country_flag = SAU_jordan_troops_accepted } }
+		add_political_power = 25
+	}
+}
+
+# The USA receives the request to renew the Dhahran airfield lease (Renew American Military Access)
+country_event = {
+	id = SAU_Focus_Events.30
+	title = SAU_Focus_Events.30.t
+	desc = SAU_Focus_Events.30.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.30.a
+		ai_chance = { base = 90 }
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			clr_country_flag = SAU_dhahran_lease_pending
+			set_country_flag = SAU_dhahran_lease_renewed
+			give_military_access = PREV
+			add_timed_idea = { idea = SAU_dhahran_lease days = 1095 }
+			set_variable = { THIS.idea_len_@token:SAU_dhahran_lease = 1095 }
+			set_variable = { THIS.idea_date_@token:SAU_dhahran_lease = global.num_days }
+			country_event = { id = SAU_Focus_Events.31 days = 1 }
+		}
+	}
+	option = {
+		name = SAU_Focus_Events.30.b
+		ai_chance = { base = 10 }
+		FROM = {
+			clr_country_flag = SAU_dhahran_lease_pending
+			set_country_flag = SAU_dhahran_lease_refused
+			country_event = { id = SAU_Focus_Events.31 days = 1 }
+		}
+	}
+}
+
+country_event = {
+	id = SAU_Focus_Events.31
+	title = SAU_Focus_Events.31.t
+	desc = {
+		text = SAU_Focus_Events.31.d_yes
+		trigger = { has_country_flag = SAU_dhahran_lease_renewed }
+	}
+	desc = {
+		text = SAU_Focus_Events.31.d_no
+		trigger = { NOT = { has_country_flag = SAU_dhahran_lease_renewed } }
+	}
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = SAU_Focus_Events.31.a
+		trigger = { has_country_flag = SAU_dhahran_lease_renewed }
+		if = {
+			limit = { country_exists = USA }
+			add_opinion_modifier = { target = USA modifier = small_increase }
+		}
+	}
+	option = {
+		name = SAU_Focus_Events.31.b
+		trigger = { NOT = { has_country_flag = SAU_dhahran_lease_renewed } }
+		add_political_power = 25
 	}
 }
 

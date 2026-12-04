@@ -11,38 +11,34 @@ focus_tree = {
 	shared_focus = KOR_50s_the_war_of_625
 	focus = {
 		id = KOR_CHANGTAEKSANG56_chang_taeksang_administration
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_beef_up_the_police_force
+		cost = 3
 		x = 1
 		y = 0
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 120
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
+			add_political_power = 50
 		}
 	}
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_repair_relations_with_the_us
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_diplomatic_relations_with_the_usa
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = 0.05
-			add_opinion_modifier = {
-				target = USA
-				modifier = large_increase
-			}
-			USA = {
-				add_opinion_modifier = {
-				target = KOR
-				modifier = large_increase
-				}
+			add_stability = 0.03
+			if = {
+				limit = { country_exists = USA }
+				add_opinion_modifier = { target = USA modifier = small_increase }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
 		}
 		relative_position_id = KOR_CHANGTAEKSANG56_chang_taeksang_administration
@@ -52,13 +48,16 @@ focus_tree = {
 	focus = {
 		id = KOR_CHANGTAEKSANG56_empower_the_right_wing
 		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_to_variable = { naseat = 3 tooltip = KOR_naseat_pos_tt }
+			add_popularity = { ideology = conservative popularity = 0.05 }
+			add_stability = -0.02
 		}
 		relative_position_id = KOR_CHANGTAEKSANG56_chang_taeksang_administration
 		prerequisite = { focus = KOR_CHANGTAEKSANG56_chang_taeksang_administration }
@@ -66,8 +65,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_the_budgetary_reform_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_bank_of_korea
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -84,8 +83,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_the_antistriker_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_labor_standards_act
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -101,8 +100,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_the_decisive_press_censorship_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_printing_press
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -118,25 +117,36 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_state_visit_to_washington
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_koreaus_mutual_defense_treaty
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			#news_event = state visit to washington
+			custom_effect_tooltip = KOR_terms_us_econ_tt
+			USA = { country_event = { id = KOR_terms.1 days = 2 } }
 		}
 		relative_position_id = KOR_CHANGTAEKSANG56_the_antistriker_act
 		prerequisite = { focus = KOR_CHANGTAEKSANG56_the_antistriker_act }
 		prerequisite = { focus = KOR_CHANGTAEKSANG56_the_decisive_press_censorship_act }
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 	}
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_the_primary_industry_aid_and_reform_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_agricultural_subsidies
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -152,8 +162,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_police_modernization_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_beef_up_the_police_force
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -169,8 +179,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_condemn_soviet_and_chinese_aggression
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_anti_comintern_pact
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -179,6 +189,14 @@ focus_tree = {
 		completion_reward = {
 			set_country_flag = antinorth_korean_supporters_act_enabled
 			custom_effect_tooltip = kor.na.bill
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = small_decrease }
+			}
+			if = {
+				limit = { country_exists = PRC }
+				add_opinion_modifier = { target = PRC modifier = small_decrease }
+			}
 		}
 		relative_position_id = KOR_CHANGTAEKSANG56_the_primary_industry_aid_and_reform_act
 		prerequisite = { focus = KOR_CHANGTAEKSANG56_the_primary_industry_aid_and_reform_act }
@@ -187,8 +205,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_urban_planning_modernazation_and_employment_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_construct_civ_factory
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -204,8 +222,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_the_capiltalism_reform_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_positive_trade_relations
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -221,8 +239,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_mass_privatization_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_trade
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -239,8 +257,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHANGTAEKSANG56_grant_pardons_to_conspirators
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_handshake
+		cost = 4
 		x = 0
 		y = 1
 		ai_will_do = {

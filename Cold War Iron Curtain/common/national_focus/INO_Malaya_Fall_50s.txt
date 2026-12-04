@@ -15,6 +15,13 @@ shared_focus = {
 	x = 11
 	y = 9
 	completion_reward = {
+		set_country_flag = INO_Malaya_Has_Fallen
+		custom_effect_tooltip = INO_Fall_of_Malaya_effect_tt
+		set_temp_variable = {
+			var = INO_Army_TNI_Temp
+			value = 0.05
+		}
+		INO_Armed_Forces_Capability_Change_Effect = yes
 	}
 }
 shared_focus = {
@@ -27,6 +34,8 @@ shared_focus = {
 	x = 11
 	y = 10
 	completion_reward = {
+		custom_effect_tooltip = INO_Choice_of_Century_effect_tt
+		add_political_power = 15
 	}
 }
 shared_focus = {
@@ -45,6 +54,17 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_Support_White_Malaya
 	}
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			OR = {
+				has_government = communism
+				has_government = maoism
+				has_pki_majority_party = yes
+			}
+		}
+	}
 	x = 9
 	y = 11
 	completion_reward = {
@@ -53,41 +73,20 @@ shared_focus = {
             value = -0.10
         }
 		Add_INO_Approval_factor_var = yes 
-		INO = {
-			add_opinion_modifier = {
-                target = MLA
-                modifier = medium_increase
-            }
+		if = {
+			limit = { country_exists = MLA }
+			custom_effect_tooltip = INO_Recognize_Chin_Peng_effect_tt
+			MLA = { country_event = { id = ino_malaya.1 days = 1 } }
 		}
-		INO = {
-			add_opinion_modifier = {
-                target = SGP
-                modifier = medium_decrease
-            }
+		if = {
+			limit = { country_exists = SGP }
+			add_opinion_modifier = { target = SGP modifier = small_decrease }
+			SGP = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 		}
-		INO = {
-			add_opinion_modifier = {
-                target = MAL
-                modifier = medium_decrease
-            }
-		}
-		MLA = {
-			add_opinion_modifier = {
-                target = INO
-                modifier = medium_increase
-            }
-		}
-		SGP = {
-			add_opinion_modifier = {
-                target = INO
-                modifier = medium_decrease
-            }
-		}
-		MAL = {
-			add_opinion_modifier = {
-                target = INO
-                modifier = medium_decrease
-            }
+		if = {
+			limit = { country_exists = MAL }
+			add_opinion_modifier = { target = MAL modifier = small_decrease }
+			MAL = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 		}
 	}
 }
@@ -98,9 +97,30 @@ shared_focus = {
 	prerequisite = {
 		focus = INO_Recognize_Chin_Peng
 	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = INO_MLA_Recognition_Accepted_trigger_tt
+			has_country_flag = INO_MLA_Recognition_Accepted
+			country_exists = MLA
+			NOT = { has_war_with = MLA }
+		}
+	}
+	bypass = {
+		OR = {
+			has_country_flag = INO_MLA_Recognition_Refused
+			NOT = { country_exists = MLA }
+			has_war_with = MLA
+		}
+	}
 	x = 7
 	y = 12
 	completion_reward = {
+		add_timed_idea = { idea = INO_Malayan_Trade_Accord days = 730 }
+		MLA = {
+			add_timed_idea = { idea = INO_Malayan_Trade_Accord days = 730 }
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
+		custom_effect_tooltip = INO_Trade_Accord_both_tt
 	}
 }
 shared_focus = {
@@ -113,6 +133,20 @@ shared_focus = {
 	x = 9
 	y = 12
 	completion_reward = {
+		set_country_flag = INO_Azahari_Contacted
+		custom_effect_tooltip = INO_Azahari_effect_tt
+		if = {
+			limit = { country_exists = BRU }
+			BRU = {
+				add_popularity = { ideology = socialist popularity = 0.05 }
+				add_stability = -0.03
+				add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			}
+		}
+		if = {
+			limit = { country_exists = SWK }
+			SWK = { add_popularity = { ideology = socialist popularity = 0.03 } }
+		}
 	}
 }
 shared_focus = {
@@ -128,6 +162,13 @@ shared_focus = {
 	x = 9
 	y = 13
 	completion_reward = {
+		increase_military_policy = yes
+		add_war_support = 0.03
+		set_temp_variable = {
+			var = INO_Army_TNI_Temp
+			value = 0.05
+		}
+		INO_Armed_Forces_Capability_Change_Effect = yes
 	}
 }
 shared_focus = {
@@ -148,35 +189,37 @@ shared_focus = {
 	mutually_exclusive = {
 		focus = INO_Recognize_Chin_Peng
 	}
+	ai_will_do = {
+		factor = 2
+		modifier = {
+			factor = 0.2
+			OR = {
+				has_government = communism
+				has_government = maoism
+			}
+		}
+	}
 	x = 13
 	y = 11
 	completion_reward = {
 		set_temp_variable = {
             var = INO_Approval_factor_var_temp
-            value = 0.10
+            value = 0.05
         }
 		Add_INO_Approval_factor_var = yes 
-		INO = {
-			add_opinion_modifier = {
-                target = MAL
-                modifier = medium_increase
-            }
-			add_opinion_modifier = {
-                target = ENG
-                modifier = medium_increase
-            }
+		if = {
+			limit = { country_exists = MAL }
+			add_opinion_modifier = { target = MAL modifier = small_increase }
+			MAL = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 		}
-		ENG = {
-			add_opinion_modifier = {
-                target = INO
-                modifier = medium_increase
-            }
+		if = {
+			limit = { country_exists = ENG }
+			add_opinion_modifier = { target = ENG modifier = small_increase }
+			ENG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 		}
-		MAL = {
-			add_opinion_modifier = {
-                target = INO
-                modifier = medium_increase
-            }
+		if = {
+			limit = { country_exists = MLA }
+			MLA = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 		}
 	}
 }
@@ -189,59 +232,51 @@ shared_focus = {
 	}
 	x = 12
 	y = 12
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = INO_MAL_Exists_trigger_tt
+			country_exists = MAL
+			NOT = { has_war_with = MAL }
+		}
+	}
+	bypass = {
+		NOT = { country_exists = MAL }
+	}
 	completion_reward = {
-		set_temp_variable = { money_to_gain = -5 }
-        add_money_with_tooltip_effect = yes
+		custom_effect_tooltip = INO_Invest_Malaya_effect_tt
+		send_equipment = {
+			equipment = infantry_equipment
+			amount = 1000
+			target = MAL
+		}
 		MAL = {
 			if = {
 				limit = {
-					INO = {
+					ROOT = {
 						has_government = islamism
 					}
 				}
 				add_popularity = {
                     ideology = islamism
-                    popularity = 0.10
-                }
-			    add_popularity = {
-                    ideology = radical_shiaism
-                    popularity = 0.10
+                    popularity = 0.05
                 }
 			}
 			else_if = {
 				limit = {
-					INO = {
+					ROOT = {
 						has_government = socialist
 					}
 				}
 				add_popularity = {
                     ideology = socialist
-                    popularity = 0.10
-                }
-			    add_popularity = {
-                    ideology = Social_Democratic
-                    popularity = 0.10
+                    popularity = 0.05
                 }
 			}
-			MAL = {
-				add_opinion_modifier = {
-					target = INO
-					modifier = medium_increase
-				}
-				every_owned_state = {
-					add_extra_state_shared_building_slots = 4
-				    add_building_construction = {
-                        type = industrial_complex
-                        level = 2
-                        instant_build = yes
-                    }
-				    add_building_construction = {
-                        type = office_park
-                        level = 2
-                        instant_build = yes
-                    }
-				}
+			add_opinion_modifier = {
+				target = ROOT
+				modifier = medium_increase
 			}
+			add_war_support = 0.03
 		}
 	}
 }
@@ -259,32 +294,27 @@ shared_focus = {
 	}
 	x = 15
 	y = 11
+	bypass = {
+		NOT = { country_exists = SGP }
+	}
 	completion_reward = {
 		set_temp_variable = {
             var = INO_Approval_factor_var_temp
             value = 0.05
         }
 		Add_INO_Approval_factor_var = yes 
-		INO = {
-			add_opinion_modifier = {
-                target = SGP
-                modifier = medium_increase
-            }
+		add_opinion_modifier = {
+			target = SGP
+			modifier = small_increase
 		}
 		SGP = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-                    type = industrial_complex
-                    level = 2
-                    instant_build = yes
-                }
-			}
 			add_opinion_modifier = {
-                target = INO
-                modifier = medium_increase
+                target = ROOT
+                modifier = small_increase
             }
+			add_war_support = 0.05
 		}
+		set_country_flag = INO_Backs_British_Singapore
 	}
 }
 shared_focus = {
@@ -300,6 +330,25 @@ shared_focus = {
 	x = 14
 	y = 12
 	completion_reward = {
+		custom_effect_tooltip = INO_Protection_For_Money_effect_tt
+		if = {
+			limit = {
+				country_exists = ENG
+				NOT = { has_war_with = ENG }
+			}
+			set_temp_variable = { Credit_Progress_Adjuster = 15 }
+			increase_credit_rating_progress = yes
+			ENG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		else = {
+			set_temp_variable = { Credit_Progress_Adjuster = 5 }
+			increase_credit_rating_progress = yes
+		}
+		set_temp_variable = {
+			var = INO_Approval_factor_var_temp
+			value = -0.05
+		}
+		Add_INO_Approval_factor_var = yes
 	}
 }
 shared_focus = {
@@ -315,8 +364,19 @@ shared_focus = {
 	x = 13
 	y = 13
 	completion_reward = {
-		give_guarantee = SWK
-		give_guarantee = BRU
+		if = {
+			limit = { country_exists = NBO NOT = { has_war_with = NBO } }
+			give_guarantee = NBO
+		}
+		if = {
+			limit = { country_exists = BRU NOT = { has_war_with = BRU } }
+			give_guarantee = BRU
+		}
+		if = {
+			limit = { NOT = { country_exists = NBO } NOT = { country_exists = BRU } }
+			custom_effect_tooltip = INO_No_Borneo_Partner_tt
+			add_political_power = 15
+		}
 	}
 }
 shared_focus = {
@@ -332,6 +392,22 @@ shared_focus = {
 	x = 16
 	y = 12
 	completion_reward = {
+		custom_effect_tooltip = INO_Malay_Refugees_effect_tt
+		if = {
+			limit = { 903 = { is_owned_and_controlled_by = ROOT } }
+			903 = { add_manpower = 10000 }
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_manpower = 10000
+			}
+		}
+		add_stability = -0.02
+		if = {
+			limit = { country_exists = MAL }
+			MAL = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
 	}
 }
 shared_focus = {
@@ -347,6 +423,15 @@ shared_focus = {
 	x = 15
 	y = 13
 	completion_reward = {
+		if = {
+			limit = { country_exists = SWK NOT = { has_war_with = SWK } }
+			give_guarantee = SWK
+			SWK = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		else = {
+			custom_effect_tooltip = INO_No_Borneo_Partner_tt
+			add_political_power = 15
+		}
 	}
 }
 shared_focus = {
@@ -359,6 +444,24 @@ shared_focus = {
 	x = 9
 	y = 14
 	completion_reward = {
+		set_country_flag = INO_Supports_North_Kalimantan
+		custom_effect_tooltip = INO_North_Kalimantan_effect_tt
+		every_state = {
+			limit = {
+				OR = {
+					is_owned_by = SWK
+					is_owned_by = BRU
+					is_owned_by = NBO
+				}
+			}
+			add_claim_by = ROOT
+		}
+		add_war_support = 0.03
+		set_temp_variable = {
+			var = INO_Approval_factor_var_temp
+			value = 0.05
+		}
+		Add_INO_Approval_factor_var = yes
 	}
 }
 shared_focus = {
@@ -379,12 +482,22 @@ shared_focus = {
             value = -0.10
         }
 		Add_INO_Approval_factor_var = yes 
-		give_military_access = ENG
-		give_military_access = SWK 
+		if = {
+			limit = { country_exists = ENG }
+			give_military_access = ENG
+			ENG = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+		}
+		if = {
+			limit = { country_exists = SWK }
+			give_military_access = SWK
+		}
 		if = {
 			limit = {
 				country_exists = SGP
+				country_exists = MLA
+				NOT = { has_war_with = MLA }
 			}
+			custom_effect_tooltip = INO_British_Forces_war_tt
 			declare_war_on = {
                 target = MLA
                 type = annex_everything

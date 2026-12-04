@@ -1,0 +1,4731 @@
+diff --git a/Cold War Iron Curtain/common/ideas/CAN_ideas.txt b/Cold War Iron Curtain/common/ideas/CAN_ideas.txt
+new file mode 100644
+index 0000000000..c8e9963dee
+--- /dev/null
++++ b/Cold War Iron Curtain/common/ideas/CAN_ideas.txt	
+@@ -0,0 +1,115 @@
++ideas = {
++	country = {
++		# Party programme spirits (1950s_CAN). The election victory focuses hand one to the winner
++		# through CAN_adopt_<party>_programme (common/scripted_effects/CAN_focus_effects.txt),
++		# replacing another party's; a branch capstone upgrades it to level 2.
++		CAN_ccf_programme = {
++			picture = HUK_Commitee_of_Labor_Organizations
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				Social_Democratic_drift = 0.02
++				welfare_spending_modifier = 0.05
++				production_factory_efficiency_gain_factor = 0.03
++			}
++		}
++		CAN_ccf_programme_2 = {
++			picture = HUK_Commitee_of_Labor_Organizations
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				Social_Democratic_drift = 0.03
++				welfare_spending_modifier = 0.05
++				healthcare_spending_modifier = 0.05
++				production_factory_efficiency_gain_factor = 0.05
++				education_gain_rate = 0.05
++			}
++		}
++		CAN_liberal_programme = {
++			picture = can_wartime_prices_and_trade_board
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				Social_Liberalism_drift = 0.02
++				trade_opinion_factor = 0.1
++				production_speed_infrastructure_factor = 0.05
++			}
++		}
++		CAN_liberal_programme_2 = {
++			picture = can_wartime_prices_and_trade_board
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				Social_Liberalism_drift = 0.03
++				trade_opinion_factor = 0.15
++				production_speed_infrastructure_factor = 0.1
++				welfare_spending_modifier = 0.03
++			}
++		}
++		CAN_pc_programme = {
++			picture = generic_production_bonus
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				Liberal_Conservatism_drift = 0.02
++				public_services_spending_modifier = -0.03
++				local_resources_factor = 0.03
++			}
++		}
++		CAN_pc_programme_2 = {
++			picture = generic_production_bonus
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				Liberal_Conservatism_drift = 0.03
++				public_services_spending_modifier = -0.03
++				local_resources_factor = 0.05
++				production_speed_infrastructure_factor = 0.1
++			}
++		}
++
++		# External affairs (A Middle Power -> Pearsonian Peacekeeping).
++		CAN_middle_power = {
++			picture = generic_pp_unity_bonus
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				opinion_gain_monthly_factor = 0.15
++				guarantee_cost = -0.15
++			}
++		}
++		CAN_middle_power_2 = {
++			picture = ETH_peacekeeping_forces
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				opinion_gain_monthly_factor = 0.25
++				guarantee_cost = -0.25
++				send_volunteer_factor = 0.25
++				stability_factor = 0.02
++			}
++		}
++
++		# Timed spirits.
++		CAN_korea_force = {
++			picture = Korean_War_Volunteers_UN
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				experience_gain_army_factor = 0.1
++				army_morale_factor = 0.03
++				army_spending_modifier = 0.05
++			}
++		}
++		CAN_prairie_price_supports = {
++			picture = generic_agrarian_reform
++			allowed = { always = no }
++			removal_cost = -1
++			modifier = {
++				stability_factor = 0.02
++				cg_basic_output_factor = 0.05
++				welfare_spending_modifier = 0.03
++			}
++		}
++	}
++}
+diff --git a/Cold War Iron Curtain/common/national_focus/1950s_CAN.txt b/Cold War Iron Curtain/common/national_focus/1950s_CAN.txt
+index 2fdde8cb3c..53211a2e0e 100644
+--- a/Cold War Iron Curtain/common/national_focus/1950s_CAN.txt	
++++ b/Cold War Iron Curtain/common/national_focus/1950s_CAN.txt	
+@@ -14,8 +14,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Elections_1953
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_Elections
+ 		search_filters = {
+ 			IC_FILTER
+@@ -24,13 +22,17 @@ focus_tree = {
+ 		x = 20
+ 		y = 8
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			custom_effect_tooltip = CAN_election_result_tt
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Elections_of_1957
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_Elections
+ 		search_filters = {
+ 			IC_FILTER
+@@ -39,13 +41,17 @@ focus_tree = {
+ 		x = 20
+ 		y = 16
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			custom_effect_tooltip = CAN_election_result_tt
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Elections_of_1958
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_Elections
+ 		search_filters = {
+ 			IC_FILTER
+@@ -54,28 +60,46 @@ focus_tree = {
+ 		x = 20
+ 		y = 21
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			custom_effect_tooltip = CAN_election_result_tt
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_British_North_America_No_2_Act_1949
+-		completion_reward = {
+-		}
+ 		icon = GFX_o_canada_land_of_moose_and_maple
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 20
+ 		y = 0
+-		available = {
+-			always = no
++		completion_reward = {
++			if = {
++				limit = { 331 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				331 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 332 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				332 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			add_stability = 0.02
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_The_Canadian_Economy
+-		completion_reward = {
+-		}
+ 		icon = GFX_The_Canadian_Economy
+ 		search_filters = {
+ 			IC_FILTER
+@@ -84,37 +108,26 @@ focus_tree = {
+ 		x = 42
+ 		y = 0
+ 		completion_reward = {
+-			#create_intelligence_agency = yes
+-			create_operative_leader = {
+-				name = "Delta Team"
+-				GFX = GFX_portrait_jacques_duclos
+-				traits = { operative_infiltrator operative_natural_orator }
+-				bypass_recruitment = yes
+-				available_to_spy_master = no
+-				nationalities = { USA }
+-			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 682 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				682 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 1623 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1623 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_The_Canadian_Armed_Forces
+-		completion_reward = {
+-		}
+ 		icon = GFX_Commonwealth_Military_Collaboration
+ 		search_filters = {
+ 			IC_FILTER
+@@ -130,8 +143,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Elections_of_1949
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_Elections
+ 		search_filters = {
+ 			IC_FILTER
+@@ -143,13 +154,17 @@ focus_tree = {
+ 		x = 20
+ 		y = 1
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			custom_effect_tooltip = CAN_election_result_tt
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_CCF_Victory
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_ccf
+ 		search_filters = {
+ 			IC_FILTER
+@@ -161,13 +176,17 @@ focus_tree = {
+ 		x = 9
+ 		y = 2
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_ccf_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Enact_Socialized_Healthcare
+-		completion_reward = {
+-		}
+ 		icon = GFX_healthcare
+ 		search_filters = {
+ 			IC_FILTER
+@@ -179,13 +198,11 @@ focus_tree = {
+ 		x = 7
+ 		y = 3
+ 		completion_reward = {
+-			add_ideas = communism_healthcare
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Agricultural_Price_Controls
+-		completion_reward = {
+-		}
+ 		icon = GFX_Agriculture_2
+ 		search_filters = {
+ 			IC_FILTER
+@@ -197,13 +214,13 @@ focus_tree = {
+ 		x = 5
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = agrarian_reform
++			add_timed_idea = { idea = CAN_prairie_price_supports days = 1095 }
++			set_variable = { THIS.idea_len_@token:CAN_prairie_price_supports = 1095 }
++			set_variable = { THIS.idea_date_@token:CAN_prairie_price_supports = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Fund_Housing_Cooperatives
+-		completion_reward = {
+-		}
+ 		icon = GFX_gre_housing_1
+ 		search_filters = {
+ 			IC_FILTER
+@@ -215,13 +232,11 @@ focus_tree = {
+ 		x = 11
+ 		y = 3
+ 		completion_reward = {
+-			add_ideas = GRE_expanded_housing
++			CAN_city_housing_development = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Nationalize_the_Steel_Industry
+-		completion_reward = {
+-		}
+ 		icon = GFX_SouthernSteel
+ 		search_filters = {
+ 			IC_FILTER
+@@ -233,13 +248,15 @@ focus_tree = {
+ 		x = 10
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = nationalized_resources
++			step_towards_public = yes
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_decrease }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Increase_the_Minimum_Wage
+-		completion_reward = {
+-		}
+ 		icon = GFX_CIC_minimal_wages
+ 		search_filters = {
+ 			IC_FILTER
+@@ -254,13 +271,16 @@ focus_tree = {
+ 		x = 8
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = minimum_wages
++			if = {
++				limit = { check_variable = { current_workers_policy < 6 } }
++				set_temp_variable = { policy_target_temp = 6 }
++				swap_workers_ideas = yes
++			}
++			else = { custom_effect_tooltip = CAN_law_already_there_tt }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Defend_Canadian_Fisheries
+-		completion_reward = {
+-		}
+ 		icon = GFX_TheNewYacht
+ 		search_filters = {
+ 			IC_FILTER
+@@ -275,13 +295,27 @@ focus_tree = {
+ 		x = 6
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = gen_nationalist_1
++			increase_navy_policy = yes
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 331 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				331 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_National_Marketing_Act
+-		completion_reward = {
+-		}
+ 		icon = GFX_FocusSmallBusinesses
+ 		search_filters = {
+ 			IC_FILTER
+@@ -296,13 +330,11 @@ focus_tree = {
+ 		x = 9
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = Market_Based_Pricing
++			step_towards_planned = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_CCF_Victory_53
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_ccf
+ 		search_filters = {
+ 			IC_FILTER
+@@ -314,13 +346,17 @@ focus_tree = {
+ 		x = 9
+ 		y = 9
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_ccf_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Humanity_First
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_red_propaganda
+ 		search_filters = {
+ 			IC_FILTER
+@@ -332,13 +368,11 @@ focus_tree = {
+ 		x = 11
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = gen_equal_2
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_CCF_Victory_57
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_ccf
+ 		search_filters = {
+ 			IC_FILTER
+@@ -350,13 +384,17 @@ focus_tree = {
+ 		x = 9
+ 		y = 17
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_ccf_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Reduce_Inequality
+-		completion_reward = {
+-		}
+ 		icon = GFX_FocusFairTrials
+ 		search_filters = {
+ 			IC_FILTER
+@@ -368,13 +406,11 @@ focus_tree = {
+ 		x = 11
+ 		y = 18
+ 		completion_reward = {
+-			add_ideas = welfare_state_plus
++			increase_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_CCF_Victory_58
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_ccf
+ 		search_filters = {
+ 			IC_FILTER
+@@ -386,13 +422,17 @@ focus_tree = {
+ 		x = 9
+ 		y = 22
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_ccf_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Condemn_South_African_Apartheid
+-		completion_reward = {
+-		}
+ 		icon = GFX_anti_apartheid
+ 		search_filters = {
+ 			IC_FILTER
+@@ -404,24 +444,24 @@ focus_tree = {
+ 		x = 11
+ 		y = 23
+ 		completion_reward = {
+-			CAN = {
+-				add_opinion_modifier = {
+-					target = SAF
+-					modifier = large_decrease
+-				}
++			if = {
++				limit = { country_exists = SAF }
++				custom_effect_tooltip = CAN_un_condemn_SAF_tt
++				set_temp_variable = { un_q_target = SAF.id }
++				set_temp_variable = { un_q_action = 0 }
++				set_temp_variable = { un_q_state = 0 }
++				set_temp_variable = { un_q_id = 0 }
++				UN_QUEUE_SCRIPTED_RESOLUTION = yes
+ 			}
+-			SAF = {
+-				add_opinion_modifier = {
+-					target = CAN
+-					modifier = large_decrease
+-				}
++			if = {
++				limit = { country_exists = SAF }
++				add_opinion_modifier = { target = SAF modifier = small_decrease }
++				SAF = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Empower_the_Labor_Unions
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_workers_rights
+ 		search_filters = {
+ 			IC_FILTER
+@@ -433,18 +473,16 @@ focus_tree = {
+ 		x = 13
+ 		y = 4
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = strengthened_labor_unions
+-				days = 1625
++			if = {
++				limit = { check_variable = { current_workers_policy < 7 } }
++				set_temp_variable = { policy_target_temp = 7 }
++				swap_workers_ideas = yes
+ 			}
+-			set_variable = { THIS.idea_len_@token:strengthened_labor_unions = 1625 }
+-			set_variable = { THIS.idea_date_@token:strengthened_labor_unions = global.num_days }
++			else = { custom_effect_tooltip = CAN_law_already_there_tt }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Social_Ownership
+-		completion_reward = {
+-		}
+ 		icon = GFX_Workers_Councils
+ 		search_filters = {
+ 			IC_FILTER
+@@ -459,13 +497,11 @@ focus_tree = {
+ 		x = 12
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = gen_workers_councils
++			step_towards_public = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Nationalize_the_Banks
+-		completion_reward = {
+-		}
+ 		icon = GFX_rebrandbanks
+ 		search_filters = {
+ 			IC_FILTER
+@@ -480,13 +516,13 @@ focus_tree = {
+ 		x = 10
+ 		y = 6
+ 		completion_reward = {
+-			add_ideas = national_bank
++			step_towards_planned = yes
++			set_temp_variable = { Credit_Progress_Adjuster = -5 }
++			increase_credit_rating_progress = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Cut_Interest_Rates
+-		completion_reward = {
+-		}
+ 		icon = GFX_ISR_Focus_Tax_Cuts
+ 		search_filters = {
+ 			IC_FILTER
+@@ -498,18 +534,13 @@ focus_tree = {
+ 		x = 13
+ 		y = 11
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = tax_cuts
+-				days = 365
+-			}
+-			set_variable = { THIS.idea_len_@token:tax_cuts = 365 }
+-			set_variable = { THIS.idea_date_@token:tax_cuts = global.num_days }
++			set_temp_variable = { inflation_rate_change_temp = 0.5 }
++			cwic_modify_inflation_rate_effect = yes
++			CAN_city_housing_development = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Combat_Unemployment
+-		completion_reward = {
+-		}
+ 		icon = GFX_Monetary_Reform
+ 		search_filters = {
+ 			IC_FILTER
+@@ -521,18 +552,11 @@ focus_tree = {
+ 		x = 13
+ 		y = 24
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = full_employment
+-				days = 2250
+-			}
+-			set_variable = { THIS.idea_len_@token:full_employment = 2250 }
+-			set_variable = { THIS.idea_date_@token:full_employment = global.num_days }
++			increase_service_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Liberal_Victory
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+@@ -544,13 +568,17 @@ focus_tree = {
+ 		x = 20
+ 		y = 2
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_liberal_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Complete_Wartime_Debt_Repayment
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_endless_money
+ 		search_filters = {
+ 			IC_FILTER
+@@ -563,12 +591,12 @@ focus_tree = {
+ 		y = 3
+ 		completion_reward = {
+ 			remove_ideas = wartime_debts
++			set_temp_variable = { Credit_Progress_Adjuster = 10 }
++			increase_credit_rating_progress = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Increase_Family_Allowances
+-		completion_reward = {
+-		}
+ 		icon = GFX_Welfare_State
+ 		search_filters = {
+ 			IC_FILTER
+@@ -580,13 +608,11 @@ focus_tree = {
+ 		x = 16
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = basic_welfare_state
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Liberal_Victory_53
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+@@ -598,13 +624,17 @@ focus_tree = {
+ 		x = 20
+ 		y = 9
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_liberal_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Floor_Price_Legislation
+-		completion_reward = {
+-		}
+ 		icon = GFX_Prepare_Agrarian_Legislation
+ 		search_filters = {
+ 			IC_FILTER
+@@ -616,18 +646,13 @@ focus_tree = {
+ 		x = 18
+ 		y = 10
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = Price_Controls
+-				days = 1250
+-			}
+-			set_variable = { THIS.idea_len_@token:Price_Controls = 1250 }
+-			set_variable = { THIS.idea_date_@token:Price_Controls = global.num_days }
++			add_timed_idea = { idea = CAN_prairie_price_supports days = 1095 }
++			set_variable = { THIS.idea_len_@token:CAN_prairie_price_supports = 1095 }
++			set_variable = { THIS.idea_date_@token:CAN_prairie_price_supports = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Liberal_Victory_57
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+@@ -639,13 +664,17 @@ focus_tree = {
+ 		x = 20
+ 		y = 17
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_liberal_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Balance_the_Budget
+-		completion_reward = {
+-		}
+ 		icon = GFX_FocusFairTrials
+ 		search_filters = {
+ 			IC_FILTER
+@@ -657,13 +686,13 @@ focus_tree = {
+ 		x = 18
+ 		y = 18
+ 		completion_reward = {
+-			add_ideas = balanced_budget_amendment
++			set_temp_variable = { Credit_Progress_Adjuster = 10 }
++			increase_credit_rating_progress = yes
++			decrease_service_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Liberal_Victory_58
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+@@ -675,13 +704,17 @@ focus_tree = {
+ 		x = 20
+ 		y = 22
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_liberal_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Celebrate_First_Nation_Culture
+-		completion_reward = {
+-		}
+ 		icon = GFX_Literacy_Campaign
+ 		search_filters = {
+ 			IC_FILTER
+@@ -693,13 +726,16 @@ focus_tree = {
+ 		x = 18
+ 		y = 23
+ 		completion_reward = {
+-			add_ideas = gen_equal_1
++			if = {
++				limit = { check_variable = { current_minorities_policy < 3 } }
++				set_temp_variable = { policy_target_temp = 3 }
++				swap_minorities_ideas = yes
++			}
++			else = { custom_effect_tooltip = CAN_law_already_there_tt }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_The_London_Decleration
+-		completion_reward = {
+-		}
+ 		icon = GFX_Zurich_London
+ 		search_filters = {
+ 			IC_FILTER
+@@ -716,8 +752,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Expanded_University_Funding
+-		completion_reward = {
+-		}
+ 		icon = GFX_universities
+ 		search_filters = {
+ 			IC_FILTER
+@@ -732,13 +766,11 @@ focus_tree = {
+ 		x = 19
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = more_escuelas
++			increase_education_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Invest_in_the_Fisheries
+-		completion_reward = {
+-		}
+ 		icon = GFX_TheNewYacht
+ 		search_filters = {
+ 			IC_FILTER
+@@ -753,14 +785,27 @@ focus_tree = {
+ 		x = 17
+ 		y = 5
+ 		completion_reward = {
+-			add_political_power = 50
+-			add_stability = 0.05
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = {
++					custom_effect_tooltip = CAN_dev_5_tt
++					set_temp_variable = { development_progress_change = 5 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 331 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				331 = {
++					custom_effect_tooltip = CAN_dev_5_tt
++					set_temp_variable = { development_progress_change = 5 }
++					cwic_add_development_progress = yes
++				}
++			}
++			navy_experience = 10
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Invest_in_the_Maritime_Provinces
+-		completion_reward = {
+-		}
+ 		icon = GFX_Generic_Maritime_Trade
+ 		search_filters = {
+ 			IC_FILTER
+@@ -772,25 +817,30 @@ focus_tree = {
+ 		x = 21
+ 		y = 4
+ 		completion_reward = {
+-			464 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = {
++					custom_effect_tooltip = CAN_dev_15_tt
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 2
+-					instant_build = yes
++			}
++			if = {
++				limit = { 465 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				465 = {
++					custom_effect_tooltip = CAN_dev_15_tt
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
++			if = {
++				limit = { 465 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				465 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Expand_the_Trans_Canada_Airlines
+-		completion_reward = {
+-		}
+ 		icon = GFX_Travel_Modernization
+ 		search_filters = {
+ 			IC_FILTER
+@@ -857,8 +907,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Agricultural_Modernization
+-		completion_reward = {
+-		}
+ 		icon = GFX_Agricultural_Modernization
+ 		search_filters = {
+ 			IC_FILTER
+@@ -883,8 +931,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Expand_Free_Trade
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_positive_trade_relations
+ 		search_filters = {
+ 			IC_FILTER
+@@ -896,13 +942,11 @@ focus_tree = {
+ 		x = 22
+ 		y = 10
+ 		completion_reward = {
+-			add_ideas = gen_openist_2
++			step_towards_market = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Develop_the_Columbia_River
+-		completion_reward = {
+-		}
+ 		icon = GFX_SAU_develop_the_heavy_industry
+ 		search_filters = {
+ 			IC_FILTER
+@@ -914,21 +958,28 @@ focus_tree = {
+ 		x = 22
+ 		y = 18
+ 		completion_reward = {
+-			473 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = { type = renewable_powerplant level = 3 instant_build = yes }
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 473 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = renewable_powerplant size > 0 } } }
++				473 = { add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = renewable_powerplant size > 0 } }
++					add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
++				}
++			}
++			if = {
++				limit = { 473 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				473 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Social_Healthcare_System
+-		completion_reward = {
+-		}
+ 		icon = GFX_healthcare
+ 		search_filters = {
+ 			IC_FILTER
+@@ -940,13 +991,11 @@ focus_tree = {
+ 		x = 22
+ 		y = 23
+ 		completion_reward = {
+-			add_ideas = socialism_healthcare
++			increase_healthcare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Encourage_Trade_within_the_Commonwealth
+-		completion_reward = {
+-		}
+ 		icon = GFX_Commonwealth_Collaboration
+ 		search_filters = {
+ 			IC_FILTER
+@@ -958,24 +1007,25 @@ focus_tree = {
+ 		x = 24
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = trade_treaty_SAF
+-			add_ideas = trade_treaty_NZL
+-			add_ideas = trade_treaty_AST
+-			SAF = {
+-				add_ideas = trade_treaty_CAN
++			if = {
++				limit = { country_exists = AST NOT = { has_war_with = AST } }
++				custom_effect_tooltip = CAN_trade_offer_AST_tt
++				AST = { country_event = { id = canada.7 days = 1 } }
+ 			}
+-			NZL = {
+-				add_ideas = trade_treaty_CAN
++			if = {
++				limit = { country_exists = NZL NOT = { has_war_with = NZL } }
++				custom_effect_tooltip = CAN_trade_offer_NZL_tt
++				NZL = { country_event = { id = canada.7 days = 1 } }
+ 			}
+-			AST = {
+-				add_ideas = trade_treaty_CAN
++			if = {
++				limit = { country_exists = SAF NOT = { has_war_with = SAF } }
++				custom_effect_tooltip = CAN_trade_offer_SAF_tt
++				SAF = { country_event = { id = canada.7 days = 1 } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Increase_Pension_Payments
+-		completion_reward = {
+-		}
+ 		icon = GFX_Pension_Funding
+ 		search_filters = {
+ 			IC_FILTER
+@@ -990,18 +1040,11 @@ focus_tree = {
+ 		x = 23
+ 		y = 5
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = increased_pensions
+-				days = 1250
+-			}
+-			set_variable = { THIS.idea_len_@token:increased_pensions = 1250 }
+-			set_variable = { THIS.idea_date_@token:increased_pensions = global.num_days }
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Invest_in_Hydroelectric_Energy
+-		completion_reward = {
+-		}
+ 		icon = GFX_Hydroelectric_Dam_Development
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1016,28 +1059,30 @@ focus_tree = {
+ 		x = 21
+ 		y = 6
+ 		completion_reward = {
+-			470 = {
+-				add_building_construction = { type = renewable_powerplant level = 3 instant_build = yes }
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 470 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = renewable_powerplant size > 0 } } }
++				470 = { add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = renewable_powerplant size > 0 } }
++					add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
+ 				}
+ 			}
+-			469 = {
+-				add_building_construction = { type = renewable_powerplant level = 3 instant_build = yes }
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 469 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = renewable_powerplant size > 0 } } }
++				469 = { add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = renewable_powerplant size > 0 } }
++					add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Hospital_Insurance
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_research_hospital
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1052,18 +1097,12 @@ focus_tree = {
+ 		x = 20
+ 		y = 7
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = access_to_health_care
+-				days = 2250
+-			}
+-			set_variable = { THIS.idea_len_@token:access_to_health_care = 2250 }
+-			set_variable = { THIS.idea_date_@token:access_to_health_care = global.num_days }
++			increase_healthcare_rate = yes
++			CAN_upgrade_liberal_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Amend_the_National_Housing_Act
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_expand_Housing
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1075,13 +1114,11 @@ focus_tree = {
+ 		x = 24
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = GRE_expanded_housing
++			CAN_city_housing_development = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Strengthen_State_Security_Apparatus
+-		completion_reward = {
+-		}
+ 		icon = GFX_National_Security_Act
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1093,13 +1130,11 @@ focus_tree = {
+ 		x = 21
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = increased_encryption
++			increase_cpi_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Equal_Pay_for_Equal_Work
+-		completion_reward = {
+-		}
+ 		icon = GFX_femicon
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1114,13 +1149,16 @@ focus_tree = {
+ 		x = 23
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = womens_rights
++			if = {
++				limit = { check_variable = { current_womens_policy < 4 } }
++				set_temp_variable = { policy_target_temp = 4 }
++				swap_womens_ideas = yes
++			}
++			else = { custom_effect_tooltip = CAN_law_already_there_tt }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Seek_American_Investment
+-		completion_reward = {
+-		}
+ 		icon = GFX_InvestInNatal
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1132,28 +1170,34 @@ focus_tree = {
+ 		x = 24
+ 		y = 24
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 682 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = industrial_complex size > 0 } } }
++				682 = { add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = industrial_complex size > 0 } }
++					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 1623 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = industrial_complex size > 0 } } }
++				1623 = { add_building_construction = { type = industrial_complex level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = industrial_complex size > 0 } }
++					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+ 				}
+ 			}
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_increase }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Fund_the_Avro_Arrow_Project
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_military_aircraft_wreath
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1169,13 +1213,12 @@ focus_tree = {
+ 		y = 25
+ 		completion_reward = {
+ 			set_country_flag = Avro_Arrow_Funded
++			increase_air_policy = yes
+ 			country_event = AvroArrow.2
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Progressive_Conservative_Victory
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_progressive_conservative
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1187,13 +1230,17 @@ focus_tree = {
+ 		x = 31
+ 		y = 2
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_pc_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Reduce_Taxes
+-		completion_reward = {
+-		}
+ 		icon = GFX_ISR_Focus_Tax_Cuts
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1205,18 +1252,11 @@ focus_tree = {
+ 		x = 29
+ 		y = 3
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = tax_cuts
+-				days = 365
+-			}
+-			set_variable = { THIS.idea_len_@token:tax_cuts = 365 }
+-			set_variable = { THIS.idea_date_@token:tax_cuts = global.num_days }
++			lower_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Establish_a_National_Power_Authority
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_research_cooling_towers
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1228,28 +1268,30 @@ focus_tree = {
+ 		x = 27
+ 		y = 4
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = fossil_fuel_powerplant
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 682 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = fossil_fuel_powerplant size > 0 } } }
++				682 = { add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = fossil_fuel_powerplant size > 0 } }
++					add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes }
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = fossil_fuel_powerplant
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 1623 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = fossil_fuel_powerplant size > 0 } } }
++				1623 = { add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = fossil_fuel_powerplant size > 0 } }
++					add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Progressive_Conservative_Victory_53
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_progressive_conservative
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1261,13 +1303,17 @@ focus_tree = {
+ 		x = 31
+ 		y = 9
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_pc_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Crackdown_on_Government_Waste
+-		completion_reward = {
+-		}
+ 		icon = GFX_expand_legal_power
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1279,14 +1325,13 @@ focus_tree = {
+ 		x = 29
+ 		y = 10
+ 		completion_reward = {
+-			add_political_power = 75
+-			add_stability = 0.02
++			set_temp_variable = { corruption_change_temp = -0.03 }
++			cwic_change_corruption = yes
++			decrease_service_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Progressive_Conservative_Victory_57
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_progressive_conservative
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1298,13 +1343,17 @@ focus_tree = {
+ 		x = 31
+ 		y = 17
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_pc_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Raise_Government_Workers_Wages
+-		completion_reward = {
+-		}
+ 		icon = GFX_Money
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1316,18 +1365,11 @@ focus_tree = {
+ 		x = 29
+ 		y = 18
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = increase_the_wages
+-				days = 750
+-			}
+-			set_variable = { THIS.idea_len_@token:increase_the_wages = 750 }
+-			set_variable = { THIS.idea_date_@token:increase_the_wages = global.num_days }
++			increase_service_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Progressive_Conservative_Victory_58
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_progressive_conservative
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1339,13 +1381,17 @@ focus_tree = {
+ 		x = 31
+ 		y = 22
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = CAN_election_decides_tt
++				always = no
++			}
++		}
++		completion_reward = {
++			CAN_adopt_pc_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_One_Canada_Policy
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_renounce_the_treaty_of_triannon
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1357,17 +1403,16 @@ focus_tree = {
+ 		x = 29
+ 		y = 23
+ 		completion_reward = {
+-			add_stability = 0.05
+-			add_popularity = {
+-				ideology = conservative
+-				popularity = 0.01
++			if = {
++				limit = { check_variable = { current_minorities_policy < 4 } }
++				set_temp_variable = { policy_target_temp = 4 }
++				swap_minorities_ideas = yes
+ 			}
++			else = { custom_effect_tooltip = CAN_law_already_there_tt }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Increase_Veteran_Benefits
+-		completion_reward = {
+-		}
+ 		icon = GFX_middle_class_power
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1379,13 +1424,11 @@ focus_tree = {
+ 		x = 30
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = vet_aff_and_relief
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Economic_Freedom
+-		completion_reward = {
+-		}
+ 		icon = GFX_Freedom2
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1400,13 +1443,12 @@ focus_tree = {
+ 		x = 28
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = capitalism_intensifies
++			step_towards_market = yes
++			step_towards_private = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_New_Trade_Opportunities
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_trading_merchant_shipping
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1418,13 +1460,15 @@ focus_tree = {
+ 		x = 33
+ 		y = 3
+ 		completion_reward = {
+-			add_ideas = gen_globalist_1
++			if = {
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
++				custom_effect_tooltip = CAN_trade_offer_ENG_tt
++				ENG = { country_event = { id = canada.7 days = 1 } }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Abolish_Media_Fees
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_big_news
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1436,17 +1480,11 @@ focus_tree = {
+ 		x = 32
+ 		y = 4
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_popularity = {
+-				ideology = conservative
+-				popularity = 0.01
+-			}
++			decrease_lower_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Expanded_Oil_Drilling
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_Further_Oil
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1461,20 +1499,18 @@ focus_tree = {
+ 		x = 31
+ 		y = 5
+ 		completion_reward = {
+-			470 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = synthetic_refinery
+-					level = 2
+-					instant_build = yes
+-				}
++			if = {
++				limit = { 1618 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				add_resource = { type = oil amount = 6 state = 1618 }
++			}
++			else_if = {
++				limit = { 470 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				add_resource = { type = oil amount = 6 state = 470 }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Develop_Vancouver
+-		completion_reward = {
+-		}
+ 		icon = GFX_Various_Industries
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1489,25 +1525,22 @@ focus_tree = {
+ 		x = 30
+ 		y = 6
+ 		completion_reward = {
+-			740 = {
+-				add_extra_state_shared_building_slots = 5
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 473 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				473 = {
++					custom_effect_tooltip = CAN_dev_15_tt
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
++			if = {
++				limit = { 473 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				473 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Political_Censorship
+-		completion_reward = {
+-		}
+ 		icon = GFX_FocusCensorship
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1519,20 +1552,13 @@ focus_tree = {
+ 		x = 33
+ 		y = 10
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_media_temp_0
+-				remove_ideas = policy_media_temp_1
+-				remove_ideas = policy_media_temp_2
+-				remove_ideas = policy_media_temp_3
+-				remove_ideas = policy_media_temp_3a
+-			}
+-			add_ideas = policy_media_temp_1
++			set_temp_variable = { policy_target_temp = 3 }
++			swap_media_ideas = yes
++			add_stability = -0.02
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Implement_Tax_Cuts
+-		completion_reward = {
+-		}
+ 		icon = GFX_ISR_Focus_Tax_Cuts
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1544,18 +1570,11 @@ focus_tree = {
+ 		x = 33
+ 		y = 18
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = tax_cuts
+-				days = 365
+-			}
+-			set_variable = { THIS.idea_len_@token:tax_cuts = 365 }
+-			set_variable = { THIS.idea_date_@token:tax_cuts = global.num_days }
++			decrease_lower_middle_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Deficit_Spending
+-		completion_reward = {
+-		}
+ 		icon = GFX_Tribal_Subsidies
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1567,21 +1586,16 @@ focus_tree = {
+ 		x = 33
+ 		y = 23
+ 		completion_reward = {
+-			hidden_effect = {
+-				add_ideas = Inflation_Crisis
+-			}
+-			add_timed_idea = {
+-				idea = industrial_subsidies
+-				days = 1200
+-			}
+-			set_variable = { THIS.idea_len_@token:industrial_subsidies = 1200 }
++			increase_service_policy = yes
++			set_temp_variable = { inflation_rate_change_temp = 1 }
++			cwic_modify_inflation_rate_effect = yes
++			add_timed_idea = { idea = industrial_subsidies days = 730 }
++			set_variable = { THIS.idea_len_@token:industrial_subsidies = 730 }
+ 			set_variable = { THIS.idea_date_@token:industrial_subsidies = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Restoration_of_the_Wheat_Board_Act
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_agriculture_farm_ledger
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1593,28 +1607,30 @@ focus_tree = {
+ 		x = 35
+ 		y = 4
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 469 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = agri_industrial_complex size > 0 } } }
++				469 = { add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = agri_industrial_complex size > 0 } }
++					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 467 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = agri_industrial_complex size > 0 } } }
++				467 = { add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = agri_industrial_complex size > 0 } }
++					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Ban_Communism
+-		completion_reward = {
+-		}
+ 		icon = GFX_OustCommunists
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1629,13 +1645,13 @@ focus_tree = {
+ 		x = 34
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = communism_banned
++			add_timed_idea = { idea = communism_banned days = 1825 }
++			set_variable = { THIS.idea_len_@token:communism_banned = 1825 }
++			set_variable = { THIS.idea_date_@token:communism_banned = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Power_Development_in_the_Maritimes
+-		completion_reward = {
+-		}
+ 		icon = GFX_1st_Electric_Program
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1650,20 +1666,20 @@ focus_tree = {
+ 		x = 32
+ 		y = 6
+ 		completion_reward = {
+-			464 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = fossil_fuel_powerplant
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = fossil_fuel_powerplant size > 0 } } }
++				464 = { add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = fossil_fuel_powerplant size > 0 } }
++					add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Expand_Albertan_Oil_Production
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_oil_derrick
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1675,20 +1691,18 @@ focus_tree = {
+ 		x = 32
+ 		y = 11
+ 		completion_reward = {
+-			470 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = synthetic_refinery
+-					level = 2
+-					instant_build = yes
+-				}
++			if = {
++				limit = { 470 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				add_resource = { type = oil amount = 4 state = 470 }
++			}
++			if = {
++				limit = { 473 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				473 = { add_building_construction = { type = state_infrastructure level = 1 instant_build = yes } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Preserve_our_Naval_Heritage
+-		completion_reward = {
+-		}
+ 		icon = GFX_NavalOperations
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1736,8 +1750,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Munincipality_Tax_Exemption
+-		completion_reward = {
+-		}
+ 		icon = GFX_RootoutFunding
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1752,18 +1764,11 @@ focus_tree = {
+ 		x = 34
+ 		y = 12
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = rural_development_spirit
+-				days = 1250
+-			}
+-			set_variable = { THIS.idea_len_@token:rural_development_spirit = 1250 }
+-			set_variable = { THIS.idea_date_@token:rural_development_spirit = global.num_days }
++			decrease_lower_middle_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Inflationary_Concerns
+-		completion_reward = {
+-		}
+ 		icon = GFX_Fight_Hyperinflation
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1778,19 +1783,13 @@ focus_tree = {
+ 		x = 31
+ 		y = 24
+ 		completion_reward = {
+-			remove_ideas = Inflation_Crisis
+-			add_timed_idea = {
+-				idea = Inflation_Crisis2
+-				days = 450
+-			}
+-			set_variable = { THIS.idea_len_@token:Inflation_Crisis2 = 450 }
+-			set_variable = { THIS.idea_date_@token:Inflation_Crisis2 = global.num_days }
++			set_temp_variable = { inflation_rate_change_temp = -1 }
++			cwic_modify_inflation_rate_effect = yes
++			add_stability = -0.01
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Defend_South_Africa
+-		completion_reward = {
+-		}
+ 		icon = GFX_coop_with_saf
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1802,24 +1801,16 @@ focus_tree = {
+ 		x = 35
+ 		y = 24
+ 		completion_reward = {
+-			CAN = {
+-				add_opinion_modifier = {
+-					target = SAF
+-					modifier = large_increase
+-				}
+-			}
+-			SAF = {
+-				add_opinion_modifier = {
+-					target = CAN
+-					modifier = large_increase
+-				}
++			set_country_flag = CAN_defended_South_Africa
++			if = {
++				limit = { country_exists = SAF }
++				add_opinion_modifier = { target = SAF modifier = small_increase }
++				SAF = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Appoint_James_Gladstone_Senator
+-		completion_reward = {
+-		}
+ 		icon = GFX_Room_Meeting
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1839,8 +1830,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_develop_the_atlantic_provinces
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_Urban_Development
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1852,37 +1841,42 @@ focus_tree = {
+ 		x = 40
+ 		y = 1
+ 		completion_reward = {
+-			331 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+-			468 = {
+-				add_extra_state_shared_building_slots = 2
+-			}
+-			464 = {
+-				add_extra_state_shared_building_slots = 2
++			if = {
++				limit = { 465 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				465 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+-			465 = {
+-				add_extra_state_shared_building_slots = 2
++			if = {
++				limit = { 468 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				468 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+-			466 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 331 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				331 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_expand_oil_pipelines
+-		completion_reward = {
+-		}
+ 		icon = GFX_oil
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1919,8 +1913,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_open_more_libraries
+-		completion_reward = {
+-		}
+ 		icon = GFX_universities
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1935,13 +1927,11 @@ focus_tree = {
+ 		x = 39
+ 		y = 2
+ 		completion_reward = {
+-			add_research_slot = 1
++			increase_education_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_a_tv_for_every_home
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_tv
+ 		search_filters = {
+ 			IC_FILTER
+@@ -1956,14 +1946,12 @@ focus_tree = {
+ 		x = 45
+ 		y = 2
+ 		completion_reward = {
+-			add_stability = 0.02
+-			add_political_power = 100
++			set_temp_variable = { ci_elec = 2 }
++			cwic_add_consumer_industry = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_expand_the_sea_ways
+-		completion_reward = {
+-		}
+ 		icon = GFX_NavalEffort
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2046,8 +2034,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_dig_deeper_for_oil
+-		completion_reward = {
+-		}
+ 		icon = GFX_Goal_gre_oil_refinery
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2075,8 +2061,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_open_more_factories
+-		completion_reward = {
+-		}
+ 		icon = GFX_20_Industrial_Areas
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2104,8 +2088,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_a_prosperous_country
+-		completion_reward = {
+-		}
+ 		icon = GFX_Financial_Domination
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2130,8 +2112,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_The_Royal_Canadian_Air_Force
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_Royal_AF
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2148,8 +2128,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_paratrooping_effort
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_paratrooper
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2171,8 +2149,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_expand_radar_systems
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_radar
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2195,8 +2171,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_produce_more_transports
+-		completion_reward = {
+-		}
+ 		icon = GFX_douglas_a_20_transports
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2279,8 +2253,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_expand_canair
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_Air_Show
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2312,8 +2284,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_The_Canadian_Army
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_military_massed_infantry
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2330,8 +2300,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Invest_in_Colt
+-		completion_reward = {
+-		}
+ 		icon = GFX_Colt_Canada
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2363,8 +2331,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Professionalization_of_the_Army
+-		completion_reward = {
+-		}
+ 		icon = GFX_RecruitmentDrive
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2376,13 +2342,13 @@ focus_tree = {
+ 		x = 60
+ 		y = 2
+ 		completion_reward = {
+-			add_ideas = even_more_mil_staff
++			add_timed_idea = { idea = even_more_mil_staff days = 1825 }
++			set_variable = { THIS.idea_len_@token:even_more_mil_staff = 1825 }
++			set_variable = { THIS.idea_date_@token:even_more_mil_staff = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Lessons_from_World_War_II
+-		completion_reward = {
+-		}
+ 		icon = GFX_LessonsfromtheGreatWar
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2407,8 +2373,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_expand_the_royal_canadian_armored_forces
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_military_massed_infantry
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2430,8 +2394,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_The_Royal_Canadian_Navy
+-		completion_reward = {
+-		}
+ 		icon = GFX_NavalEffort
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2448,8 +2410,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_destroyer_effort
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_destroyer
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2471,8 +2431,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Anti_Submarine_Investments
+-		completion_reward = {
+-		}
+ 		icon = GFX_Anti_Ship_Missles
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2494,8 +2452,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_naval_bombers
+-		completion_reward = {
+-		}
+ 		icon = GFX_CAN_Naval_Bombers
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2520,8 +2476,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_maritime_interdiction
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_navy_doctrines_tactics
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2543,8 +2497,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Equalization_Payments
+-		completion_reward = {
+-		}
+ 		icon = GFX_industrial_subsidies
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2559,26 +2511,43 @@ focus_tree = {
+ 		x = 19
+ 		y = 13
+ 		completion_reward = {
+-			add_stability = -0.02
+-			466 = {
+-				add_extra_state_shared_building_slots = 5
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
++			}
++			if = {
++				limit = { 465 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				465 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 468 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				468 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 466 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				466 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
++			add_stability = -0.02
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_The_Canada_Council
+-		completion_reward = {
+-		}
+ 		icon = GFX_Adopt_New_Constitiution
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2593,13 +2562,15 @@ focus_tree = {
+ 		x = 20
+ 		y = 14
+ 		completion_reward = {
+-			add_ideas = The_Canada_Council
++			increase_education_rate = yes
++			add_timed_idea = { idea = The_Canada_Council days = 1825 }
++			set_variable = { THIS.idea_len_@token:The_Canada_Council = 1825 }
++			set_variable = { THIS.idea_date_@token:The_Canada_Council = global.num_days }
++			CAN_upgrade_liberal_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Compelte_the_Canso_Causeway
+-		completion_reward = {
+-		}
+ 		icon = GFX_FocusBuildRailroads
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2614,26 +2585,18 @@ focus_tree = {
+ 		x = 19
+ 		y = 11
+ 		completion_reward = {
+-			465 = {
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
+-				}
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+ 			}
+-			464 = {
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
+-				}
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = { add_building_construction = { type = state_infrastructure level = 1 instant_build = yes } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Fisherman_Indemnity_Fund
+-		completion_reward = {
+-		}
+ 		icon = GFX_Fishing_Industry
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2645,14 +2608,27 @@ focus_tree = {
+ 		x = 16
+ 		y = 11
+ 		completion_reward = {
+-			add_political_power = 50
+-			add_stability = 0.05
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = {
++					custom_effect_tooltip = CAN_dev_5_tt
++					set_temp_variable = { development_progress_change = 5 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 331 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				331 = {
++					custom_effect_tooltip = CAN_dev_5_tt
++					set_temp_variable = { development_progress_change = 5 }
++					cwic_add_development_progress = yes
++				}
++			}
++			add_stability = 0.01
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Increase_Unemployment_Benefits
+-		completion_reward = {
+-		}
+ 		icon = GFX_Generic_Working_Class_Family
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2667,13 +2643,11 @@ focus_tree = {
+ 		x = 21
+ 		y = 13
+ 		completion_reward = {
+-			add_ideas = safety_net
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Affordable_Housing_Expansion
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_public_housing
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2688,13 +2662,26 @@ focus_tree = {
+ 		x = 20
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = GRE_expanded_housing
++			if = {
++				limit = { 1623 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1623 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 466 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				466 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Strengthen_American_Canadian_Relations
+-		completion_reward = {
+-		}
+ 		icon = GFX_NATO_Canada
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2709,24 +2696,17 @@ focus_tree = {
+ 		x = 17
+ 		y = 12
+ 		completion_reward = {
+-			CAN = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = large_increase
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = CAN
+-					modifier = large_increase
+-				}
++			custom_effect_tooltip = CAN_usa_partnership_tt
++			set_country_flag = CAN_close_US_partnership
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = medium_increase }
++				USA = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Break_the_Monopolies
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_scales
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2741,13 +2721,15 @@ focus_tree = {
+ 		x = 8
+ 		y = 6
+ 		completion_reward = {
+-			remove_ideas = national_monopolies
++			if = {
++				limit = { has_idea = national_monopolies }
++				remove_ideas = national_monopolies
++			}
++			else = { step_towards_public = yes }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Tax_Reform
+-		completion_reward = {
+-		}
+ 		icon = GFX_PileofMoney
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2762,18 +2744,13 @@ focus_tree = {
+ 		x = 9
+ 		y = 7
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = crackdown_on_tax_fraud
+-				days = 1250
+-			}
+-			set_variable = { THIS.idea_len_@token:crackdown_on_tax_fraud = 1250 }
+-			set_variable = { THIS.idea_date_@token:crackdown_on_tax_fraud = global.num_days }
++			increase_tax_rate = yes
++			increase_corporate_tax_rate = yes
++			CAN_upgrade_ccf_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_The_South_Saskatchewan_Dam
+-		completion_reward = {
+-		}
+ 		icon = GFX_Hydroelectric_Dam_Development
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2788,20 +2765,28 @@ focus_tree = {
+ 		x = 10
+ 		y = 11
+ 		completion_reward = {
+-			469 = {
+-				add_building_construction = { type = renewable_powerplant level = 3 instant_build = yes }
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 469 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = renewable_powerplant size > 0 } } }
++				469 = { add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = renewable_powerplant size > 0 } }
++					add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
+ 				}
+ 			}
++			if = {
++				limit = { 469 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				469 = { add_building_construction = { type = water_infrastructure level = 1 instant_build = yes } }
++			}
++			if = {
++				limit = { 469 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				469 = { terraforming_or_something_idk = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Establish_an_Economic_Planning_Commission
+-		completion_reward = {
+-		}
+ 		icon = GFX_PlannedEconomy
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2813,13 +2798,11 @@ focus_tree = {
+ 		x = 8
+ 		y = 11
+ 		completion_reward = {
+-			add_ideas = liberalized_communism
++			step_towards_planned = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Preserve_our_Farms
+-		completion_reward = {
+-		}
+ 		icon = GFX_Agricultural_Mechanization
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2831,28 +2814,30 @@ focus_tree = {
+ 		x = 7
+ 		y = 10
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 469 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = agri_industrial_complex size > 0 } } }
++				469 = { add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = agri_industrial_complex size > 0 } }
++					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
+ 				}
+ 			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 467 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = agri_industrial_complex size > 0 } } }
++				467 = { add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = agri_industrial_complex size > 0 } }
++					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Emphasize_Conservation_Policies
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_construction_wind_turbines
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2874,8 +2859,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_More_Affordable_Housing
+-		completion_reward = {
+-		}
+ 		icon = GFX_gre_housing_1
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2890,13 +2873,11 @@ focus_tree = {
+ 		x = 12
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = GRE_expanded_housing
++			CAN_city_housing_development = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Reform_the_National_Labor_Code
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_workers_rights
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2911,13 +2892,17 @@ focus_tree = {
+ 		x = 9
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = socialist_state_unions
++			if = {
++				limit = { check_variable = { current_workers_policy < 7 } }
++				set_temp_variable = { policy_target_temp = 7 }
++				swap_workers_ideas = yes
++			}
++			else = { custom_effect_tooltip = CAN_law_already_there_tt }
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_A_War_Against_Poverty
+-		completion_reward = {
+-		}
+ 		icon = GFX_Business_Bills
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2932,18 +2917,11 @@ focus_tree = {
+ 		x = 6
+ 		y = 12
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = war_on_poverty
+-				days = 1250
+-			}
+-			set_variable = { THIS.idea_len_@token:war_on_poverty = 1250 }
+-			set_variable = { THIS.idea_date_@token:war_on_poverty = global.num_days }
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_A_New_Bill_of_Rights
+-		completion_reward = {
+-		}
+ 		icon = GFX_Industrial_Articles
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2958,13 +2936,16 @@ focus_tree = {
+ 		x = 8
+ 		y = 13
+ 		completion_reward = {
+-			add_ideas = gen_equal_1
++			if = {
++				limit = { check_variable = { current_minorities_policy < 4 } }
++				set_temp_variable = { policy_target_temp = 4 }
++				swap_minorities_ideas = yes
++			}
++			else = { custom_effect_tooltip = CAN_law_already_there_tt }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Expand_Provincial_Education_Funding
+-		completion_reward = {
+-		}
+ 		icon = GFX_prioritize_western_education
+ 		search_filters = {
+ 			IC_FILTER
+@@ -2979,13 +2960,11 @@ focus_tree = {
+ 		x = 10
+ 		y = 13
+ 		completion_reward = {
+-			add_research_slot = 1
++			increase_education_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Security_for_All
+-		completion_reward = {
+-		}
+ 		icon = GFX_RenewedArms
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3000,18 +2979,12 @@ focus_tree = {
+ 		x = 9
+ 		y = 14
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = military_investments
+-				days = 1200
+-			}
+-			set_variable = { THIS.idea_len_@token:military_investments = 1200 }
+-			set_variable = { THIS.idea_date_@token:military_investments = global.num_days }
++			increase_healthcare_rate = yes
++			CAN_upgrade_ccf_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Establish_A_National_Development_Advisory_Council
+-		completion_reward = {
+-		}
+ 		icon = GFX_Foriegn_Investment
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3026,19 +2999,21 @@ focus_tree = {
+ 		x = 31
+ 		y = 7
+ 		completion_reward = {
+-			capital_scope = {
+-				add_building_construction = {
+-					type = office_park
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 276 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = office_park size > 0 } } }
++				276 = { add_building_construction = { type = office_park level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = office_park size > 0 } }
++					add_building_construction = { type = office_park level = 1 instant_build = yes }
+ 				}
+ 			}
++			CAN_upgrade_pc_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Crush_the_Monopolies
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_economics_market_screen
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3050,13 +3025,15 @@ focus_tree = {
+ 		x = 7
+ 		y = 23
+ 		completion_reward = {
+-			remove_ideas = national_monopolies
++			if = {
++				limit = { has_idea = national_monopolies }
++				remove_ideas = national_monopolies
++			}
++			else = { step_towards_public = yes }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Reassert_our_Economic_Independence
+-		completion_reward = {
+-		}
+ 		icon = GFX_Economic_Protectionism
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3071,13 +3048,15 @@ focus_tree = {
+ 		x = 9
+ 		y = 24
+ 		completion_reward = {
+-			add_ideas = gen_nationalist_2
++			step_towards_public = yes
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_decrease }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Establish_National_Investment_and_Development_Bank
+-		completion_reward = {
+-		}
+ 		icon = GFX_rebrandbanks
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3092,18 +3071,49 @@ focus_tree = {
+ 		x = 6
+ 		y = 25
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = Central_Planning
+-				clear_variable = THIS.idea_len_@token:Central_Planning
+-				clear_variable = THIS.idea_date_@token:Central_Planning
++			if = {
++				limit = { check_variable = { development_level_value < 2 } }
++				custom_effect_tooltip = CAN_dev_policy_2_tt
++				set_temp_variable = { policy_level_target_temp = 2 }
++				cwic_set_development_policy = yes
++			}
++			else = { custom_effect_tooltip = CAN_dev_policy_kept_tt }
++			if = {
++				limit = { 464 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				464 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 465 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				465 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 468 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				468 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 331 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				331 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+-			add_ideas = Central_Planning
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Increase_Corporate_Taxes
+-		completion_reward = {
+-		}
+ 		icon = GFX_livestock_taxes
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3118,18 +3128,11 @@ focus_tree = {
+ 		x = 12
+ 		y = 25
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = tax_increase
+-				days = 800
+-			}
+-			set_variable = { THIS.idea_len_@token:tax_increase = 800 }
+-			set_variable = { THIS.idea_date_@token:tax_increase = global.num_days }
++			increase_corporate_tax_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Create_A_National_Investment_Board
+-		completion_reward = {
+-		}
+ 		icon = GFX_Seize_Industry
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3141,18 +3144,17 @@ focus_tree = {
+ 		x = 5
+ 		y = 24
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = Central_Planning
+-				days = 2250
++			if = {
++				limit = { check_variable = { development_level_value < 3 } }
++				custom_effect_tooltip = CAN_dev_policy_3_tt
++				set_temp_variable = { policy_level_target_temp = 3 }
++				cwic_set_development_policy = yes
+ 			}
+-			set_variable = { THIS.idea_len_@token:Central_Planning = 2250 }
+-			set_variable = { THIS.idea_date_@token:Central_Planning = global.num_days }
++			else = { custom_effect_tooltip = CAN_dev_policy_kept_tt }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Cut_the_Military_Budget
+-		completion_reward = {
+-		}
+ 		icon = GFX_Cut_Funding
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3167,13 +3169,12 @@ focus_tree = {
+ 		x = 8
+ 		y = 26
+ 		completion_reward = {
+-			add_ideas = budget_cuts
++			decrease_military_policy = yes
++			decrease_air_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Atomic_Energy_Initiative
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_research_nuclear_reactor
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3188,20 +3189,20 @@ focus_tree = {
+ 		x = 10
+ 		y = 26
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = nuclear_powerplant
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { 276 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = nuclear_powerplant size > 0 } } }
++				276 = { add_building_construction = { type = nuclear_powerplant level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = nuclear_powerplant size > 0 } }
++					add_building_construction = { type = nuclear_powerplant level = 1 instant_build = yes }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Abolish_the_Senate
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_parliament_handshake
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3216,17 +3217,13 @@ focus_tree = {
+ 		x = 9
+ 		y = 27
+ 		completion_reward = {
+-			add_political_power = 50
+-			add_popularity = {
+-				ideology = socialist
+-				popularity = 0.05
+-			}
++			add_popularity = { ideology = Social_Democratic popularity = 0.02 }
++			add_stability = -0.03
++			CAN_upgrade_ccf_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_The_Winnipeg_Decleration
+-		completion_reward = {
+-		}
+ 		icon = GFX_Generic_Market_Socialism
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3243,8 +3240,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_A_Mixed_Economy
+-		completion_reward = {
+-		}
+ 		icon = GFX_Centrally_Planned_Economy
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3259,13 +3254,12 @@ focus_tree = {
+ 		x = 9
+ 		y = 20
+ 		completion_reward = {
+-			add_ideas = activate_communism
++			step_towards_market = yes
++			CAN_upgrade_ccf_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_The_Immorality_of_Capitalism
+-		completion_reward = {
+-		}
+ 		icon = GFX_microphone
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3280,21 +3274,13 @@ focus_tree = {
+ 		x = 8
+ 		y = 19
+ 		completion_reward = {
+-			add_popularity = {
+-				ideology = socialist
+-				popularity = 0.05
+-			}
+-			add_political_power = 50
+-			add_popularity = {
+-				ideology = conservative
+-				popularity = -0.05
+-			}
++			add_popularity = { ideology = Social_Democratic popularity = 0.03 }
++			add_popularity = { ideology = Liberal_Conservatism popularity = -0.02 }
++			add_stability = -0.01
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Social_Planning
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_cabinet_meeting
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3309,18 +3295,17 @@ focus_tree = {
+ 		x = 10
+ 		y = 19
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = governmental_planning_and_management
+-				days = 2250
++			if = {
++				limit = { check_variable = { development_level_value < 2 } }
++				custom_effect_tooltip = CAN_dev_policy_2_tt
++				set_temp_variable = { policy_level_target_temp = 2 }
++				cwic_set_development_policy = yes
+ 			}
+-			set_variable = { THIS.idea_len_@token:governmental_planning_and_management = 2250 }
+-			set_variable = { THIS.idea_date_@token:governmental_planning_and_management = global.num_days }
++			else = { custom_effect_tooltip = CAN_dev_policy_kept_tt }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Encourage_British_Trade
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_ENG_deal
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3335,16 +3320,15 @@ focus_tree = {
+ 		x = 32
+ 		y = 19
+ 		completion_reward = {
+-			add_ideas = trade_treaty_ENG
+-			ENG = {
+-				add_ideas = trade_treaty_CAN
++			if = {
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
++				custom_effect_tooltip = CAN_trade_offer_ENG_tt
++				ENG = { country_event = { id = canada.7 days = 1 } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Increase_Pensions
+-		completion_reward = {
+-		}
+ 		icon = GFX_Pension_Funding
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3359,13 +3343,11 @@ focus_tree = {
+ 		x = 30
+ 		y = 19
+ 		completion_reward = {
+-			add_ideas = increased_pensions
++			increase_welfare_rate = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Open_up_Northern_Canada
+-		completion_reward = {
+-		}
+ 		icon = GFX_Mining_Pits
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3380,33 +3362,23 @@ focus_tree = {
+ 		x = 31
+ 		y = 20
+ 		completion_reward = {
+-			471 = {
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
+-				}
++			if = {
++				limit = { 471 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				471 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+ 			}
+-			472 = {
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
+-				}
++			if = {
++				limit = { 472 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				472 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+ 			}
+-			683 = {
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
+-				}
++			if = {
++				limit = { 683 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				683 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
+ 			}
++			CAN_upgrade_pc_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_An_American_Trade_Deal
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_USA_deal
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3421,16 +3393,15 @@ focus_tree = {
+ 		x = 19
+ 		y = 19
+ 		completion_reward = {
+-			add_ideas = trade_treaty_USA
+-			USA = {
+-				add_ideas = trade_treaty_CAN
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				custom_effect_tooltip = CAN_trade_offer_USA_tt
++				USA = { country_event = { id = canada.7 days = 1 } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Continued_Economic_Growth
+-		completion_reward = {
+-		}
+ 		icon = GFX_Gold
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3455,8 +3426,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Increase_Defense_Spending
+-		completion_reward = {
+-		}
+ 		icon = GFX_Mercenaries
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3471,13 +3440,11 @@ focus_tree = {
+ 		x = 21
+ 		y = 19
+ 		completion_reward = {
+-			add_ideas = National_Defense_Education_Act
++			increase_military_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_British_Colombian_Lumber
+-		completion_reward = {
+-		}
+ 		icon = GFX_Lumber_Industry
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3489,19 +3456,26 @@ focus_tree = {
+ 		x = 30
+ 		y = 11
+ 		completion_reward = {
+-			473 = {
+-				add_building_construction = {
+-					type = office_park
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 473 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				473 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			if = {
++				limit = { 1611 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				1611 = {
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Expand_Canadian_Port_Infrastructure
+-		completion_reward = {
+-		}
+ 		icon = GFX_NavalOperations
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3549,8 +3523,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Expand_Freight_Usage
+-		completion_reward = {
+-		}
+ 		icon = GFX_Generic_Arab_Infrastructure
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3590,8 +3562,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Senate_Reform
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_parliament_handshake
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3606,17 +3576,13 @@ focus_tree = {
+ 		x = 31
+ 		y = 12
+ 		completion_reward = {
+-			add_political_power = 100
+-			add_popularity = {
+-				ideology = conservative
+-				popularity = 0.02
+-			}
++			set_temp_variable = { corruption_change_temp = -0.02 }
++			cwic_change_corruption = yes
++			add_popularity = { ideology = Liberal_Conservatism popularity = 0.02 }
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Civil_Service_Reform
+-		completion_reward = {
+-		}
+ 		icon = GFX_StolenPapers
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3631,14 +3597,13 @@ focus_tree = {
+ 		x = 30
+ 		y = 13
+ 		completion_reward = {
+-			add_political_power = 75
+-			add_stability = 0.02
++			set_temp_variable = { corruption_change_temp = -0.02 }
++			cwic_change_corruption = yes
++			increase_service_policy = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Restoring_the_Supremacy_of_Parliament
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_parliament_handshake
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3653,13 +3618,12 @@ focus_tree = {
+ 		x = 31
+ 		y = 14
+ 		completion_reward = {
+-			add_ideas = centralization
++			add_stability = 0.02
++			CAN_upgrade_pc_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Relax_Housing_Regulations
+-		completion_reward = {
+-		}
+ 		icon = GFX_Deregulation
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3674,15 +3638,12 @@ focus_tree = {
+ 		x = 32
+ 		y = 13
+ 		completion_reward = {
+-			every_owned_state = {
+-				add_extra_state_shared_building_slots = 1
+-			}
++			CAN_city_housing_development = yes
++			step_towards_private = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Develop_British_Columbian_Highways
+-		completion_reward = {
+-		}
+ 		icon = GFX_Generic_Arab_Industry
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3710,8 +3671,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Further_Development_of_the_Columbia_River
+-		completion_reward = {
+-		}
+ 		icon = GFX_Hydroelectric_Dam_Development
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3723,21 +3682,35 @@ focus_tree = {
+ 		x = 20
+ 		y = 24
+ 		completion_reward = {
+-			473 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = { type = renewable_powerplant level = 3 instant_build = yes }
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				custom_effect_tooltip = CAN_columbia_treaty_tt
++				USA = { country_event = { id = canada.8 days = 1 } }
++			}
++			else = {
++				if = {
++					limit = { 473 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = renewable_powerplant size > 0 } } }
++					473 = { add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes } }
++				}
++				else = {
++					random_owned_controlled_state = {
++						limit = { free_building_slots = { building = renewable_powerplant size > 0 } }
++						add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
++					}
++				}
++				if = {
++					limit = { 473 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++					473 = {
++						custom_effect_tooltip = CAN_dev_10_tt
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Condemn_South_Africa
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_SAF_colonialist_crusade
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3752,24 +3725,24 @@ focus_tree = {
+ 		x = 17
+ 		y = 25
+ 		completion_reward = {
+-			CAN = {
+-				add_opinion_modifier = {
+-					target = SAF
+-					modifier = large_decrease
+-				}
++			if = {
++				limit = { country_exists = SAF }
++				custom_effect_tooltip = CAN_un_condemn_SAF_tt
++				set_temp_variable = { un_q_target = SAF.id }
++				set_temp_variable = { un_q_action = 0 }
++				set_temp_variable = { un_q_state = 0 }
++				set_temp_variable = { un_q_id = 0 }
++				UN_QUEUE_SCRIPTED_RESOLUTION = yes
+ 			}
+-			SAF = {
+-				add_opinion_modifier = {
+-					target = CAN
+-					modifier = large_decrease
+-				}
++			if = {
++				limit = { country_exists = SAF }
++				add_opinion_modifier = { target = SAF modifier = small_decrease }
++				SAF = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Accept_American_Nukes
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_american_advisors
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3784,19 +3757,27 @@ focus_tree = {
+ 		x = 21
+ 		y = 26
+ 		completion_reward = {
+-			473 = {
+-				add_building_construction = {
+-					type = rocket_site
+-					level = 2
+-					instant_build = yes
++			set_country_flag = CAN_accepted_US_nuclear_warheads
++			increase_strategic_forces_policy = yes
++			if = {
++				limit = { 1613 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = rocket_site size > 0 } } }
++				1613 = { add_building_construction = { type = rocket_site level = 1 instant_build = yes } }
++			}
++			else = {
++				random_owned_controlled_state = {
++					limit = { free_building_slots = { building = rocket_site size > 0 } }
++					add_building_construction = { type = rocket_site level = 1 instant_build = yes }
+ 				}
+ 			}
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_increase }
++				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Join_the_Organizaiton_of_American_States
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_diplomacy_latin_america
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3816,8 +3797,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Invest_in_Ottawa
+-		completion_reward = {
+-		}
+ 		icon = GFX_Encourage_Urbanization
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3833,24 +3812,16 @@ focus_tree = {
+ 		y = 27
+ 		completion_reward = {
+ 			capital_scope = {
+-				add_extra_state_shared_building_slots = 5
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 2
+-					instant_build = yes
+-				}
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 2
+-					instant_build = yes
+-				}
++				custom_effect_tooltip = CAN_dev_15_tt
++				set_temp_variable = { development_progress_change = 15 }
++				cwic_add_development_progress = yes
++				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+ 			}
++			CAN_upgrade_liberal_programme = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Object_to_British_Application_to_the_Common_Market
+-		completion_reward = {
+-		}
+ 		icon = GFX_Crush_England
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3870,8 +3841,6 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = CAN_Commonwealth_Trade_Proposal
+-		completion_reward = {
+-		}
+ 		icon = GFX_Commonwealth_Collaboration
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3883,17 +3852,15 @@ focus_tree = {
+ 		x = 27
+ 		y = 24
+ 		completion_reward = {
+-			ENG = {
+-				country_event = CanTrade.1
+-				#CanTrade.2	Accepted
+-				#CanTrade.3 Rejected
++			if = {
++				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
++				custom_effect_tooltip = CAN_commonwealth_conference_tt
++				ENG = { country_event = { id = CanTrade.1 days = 1 } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Cancel_the_Avro_Arrow
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_military_aircraft_wreath
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3908,17 +3875,12 @@ focus_tree = {
+ 		x = 30
+ 		y = 26
+ 		completion_reward = {
+-			add_offsite_building = {
+-				type = arms_factory
+-				level = 1
+-			}
++			decrease_air_policy = yes
+ 			country_event = AvroArrow.1
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Delay_American_Negotiaitons
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_renounce_the_treaty_of_triannon
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3933,25 +3895,16 @@ focus_tree = {
+ 		x = 32
+ 		y = 26
+ 		completion_reward = {
+-			add_political_power = 25
+-			CAN = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = small_decrease
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = CAN
+-					modifier = small_decrease
+-				}
++			set_country_flag = CAN_delayed_nuclear_warheads
++			if = {
++				limit = { country_exists = USA }
++				add_opinion_modifier = { target = USA modifier = small_decrease }
++				USA = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = CAN_Northern_Canadian_Resource_Exploitation
+-		completion_reward = {
+-		}
+ 		icon = GFX_Exploit_Resources
+ 		search_filters = {
+ 			IC_FILTER
+@@ -3967,12 +3920,220 @@ focus_tree = {
+ 		y = 27
+ 		completion_reward = {
+ 			custom_effect_tooltip = Resource_Efficiency_TT
+-			add_timed_idea = {
+-				idea = Resource_Efficiency
+-				days = 2250
+-			}
++			add_timed_idea = { idea = Resource_Efficiency days = 2250 }
+ 			set_variable = { THIS.idea_len_@token:Resource_Efficiency = 2250 }
+ 			set_variable = { THIS.idea_date_@token:Resource_Efficiency = global.num_days }
++			CAN_upgrade_pc_programme = yes
++		}
++	}
++	### External Affairs (Middle Power column) ###
++	focus = {
++		id = CAN_A_Middle_Power
++		icon = GFX_British_UN_Flag
++		search_filters = {
++			IC_FILTER
++		}
++		cost = 5
++		x = 73
++		y = 0
++		ai_will_do = {
++			factor = 10
++		}
++		completion_reward = {
++			add_ideas = CAN_middle_power
++		}
++	}
++	focus = {
++		id = CAN_Korea_Special_Force
++		icon = GFX_focus_korean_war
++		search_filters = {
++			IC_FILTER
++		}
++		cost = 7
++		prerequisite = {
++			focus = CAN_A_Middle_Power
++		}
++		x = 71
++		y = 1
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = CAN_korean_war_ongoing_tt
++				has_global_flag = korean_war
++				country_exists = KOR
++				KOR = { has_war_with = KPA }
++			}
++		}
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = CAN_korean_war_over_tt
++				OR = {
++					has_global_flag = KOREA_CEASEFIRE_UN
++					has_global_flag = korean_war_south_victory
++					has_global_flag = korean_war_north_victory
++					NOT = { country_exists = KOR }
++					AND = {
++						date > 1954.1.1
++						NOT = { has_global_flag = korean_war }
++					}
++				}
++			}
++		}
++		ai_will_do = {
++			factor = 10
++		}
++		completion_reward = {
++			custom_effect_tooltip = CAN_korea_offer_tt
++			KOR = { country_event = { id = canada.2 days = 1 } }
++			army_experience = 10
++		}
++	}
++	focus = {
++		id = CAN_Brigade_to_Germany
++		icon = GFX_NATO_Canada
++		search_filters = {
++			IC_FILTER
++		}
++		cost = 7
++		prerequisite = {
++			focus = CAN_A_Middle_Power
++		}
++		x = 73
++		y = 1
++		available = {
++			date > 1951.1.1
++			custom_trigger_tooltip = {
++				tooltip = CAN_is_nato_member_tt
++				is_nato_member = yes
++			}
++		}
++		ai_will_do = {
++			factor = 5
++		}
++		completion_reward = {
++			set_country_flag = CAN_NATO_brigade_in_Europe
++			increase_military_policy = yes
++			army_experience = 15
++			if = {
++				limit = { country_exists = WGR }
++				add_opinion_modifier = { target = WGR modifier = small_increase }
++				WGR = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++			}
++		}
++	}
++	focus = {
++		id = CAN_St_Lawrence_Seaway
++		icon = GFX_Generic_Maritime_Trade
++		search_filters = {
++			IC_FILTER
++		}
++		cost = 8
++		prerequisite = {
++			focus = CAN_A_Middle_Power
++		}
++		x = 75
++		y = 1
++		available = {
++			date > 1951.6.1
++		}
++		ai_will_do = {
++			factor = 5
++		}
++		completion_reward = {
++			if = {
++				limit = { country_exists = USA NOT = { has_war_with = USA } }
++				custom_effect_tooltip = CAN_seaway_offer_tt
++				USA = { country_event = { id = canada.3 days = 1 } }
++			}
++			else = {
++				custom_effect_tooltip = CAN_seaway_alone_tt
++				country_event = { id = canada.4 days = 1 }
++			}
++		}
++	}
++	focus = {
++		id = CAN_Pearson_Peacekeeping
++		icon = GFX_usa_50_un_police_action
++		search_filters = {
++			IC_FILTER
++		}
++		cost = 7
++		prerequisite = {
++			focus = CAN_Korea_Special_Force
++		}
++		x = 71
++		y = 2
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = CAN_suez_or_1957_tt
++				OR = {
++					has_global_flag = Suez_Crisis
++					date > 1957.1.1
++				}
++			}
++		}
++		ai_will_do = {
++			factor = 10
++		}
++		completion_reward = {
++			if = {
++				limit = { has_idea = CAN_middle_power }
++				swap_ideas = { remove_idea = CAN_middle_power add_idea = CAN_middle_power_2 }
++			}
++			else_if = {
++				limit = { NOT = { has_idea = CAN_middle_power_2 } }
++				add_ideas = CAN_middle_power_2
++			}
++			if = {
++				limit = {
++					has_global_flag = Suez_Crisis
++					NOT = { has_global_flag = Suez_Crisis_Over }
++					country_exists = EGY
++				}
++				custom_effect_tooltip = CAN_un_peacekeepers_EGY_tt
++				set_temp_variable = { un_q_target = EGY.id }
++				set_temp_variable = { un_q_action = 10 }
++				set_temp_variable = { un_q_state = 0 }
++				set_temp_variable = { un_q_id = 0 }
++				UN_QUEUE_SCRIPTED_RESOLUTION = yes
++				add_opinion_modifier = { target = EGY modifier = small_increase }
++				EGY = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
++				if = {
++					limit = { country_exists = ENG }
++					ENG = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
++				}
++				if = {
++					limit = { country_exists = FRA }
++					FRA = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
++				}
++			}
++		}
++	}
++	focus = {
++		id = CAN_NORAD_Agreement
++		icon = GFX_goal_generic_radar
++		search_filters = {
++			IC_FILTER
++		}
++		cost = 8
++		prerequisite = {
++			focus = CAN_A_Middle_Power
++		}
++		x = 74
++		y = 2
++		available = {
++			date > 1957.1.1
++			custom_trigger_tooltip = {
++				tooltip = CAN_usa_friendly_tt
++				country_exists = USA
++				NOT = { has_war_with = USA }
++			}
++		}
++		ai_will_do = {
++			factor = 10
++		}
++		completion_reward = {
++			custom_effect_tooltip = CAN_norad_offer_tt
++			USA = { country_event = { id = canada.5 days = 1 } }
+ 		}
+ 	}
+ }
+diff --git a/Cold War Iron Curtain/common/scripted_effects/CAN_focus_effects.txt b/Cold War Iron Curtain/common/scripted_effects/CAN_focus_effects.txt
+new file mode 100644
+index 0000000000..15586f4092
+--- /dev/null
++++ b/Cold War Iron Curtain/common/scripted_effects/CAN_focus_effects.txt	
+@@ -0,0 +1,79 @@
++# Canada 1950s tree (1950s_CAN) helpers. None take inputs.
++
++# Election victory focuses: the winning party's programme replaces any other party's.
++# A party that already holds its own programme (level 1 or 2) keeps it.
++CAN_adopt_ccf_programme = {
++	if = {
++		limit = { NOT = { has_idea = CAN_ccf_programme has_idea = CAN_ccf_programme_2 } }
++		remove_ideas = CAN_liberal_programme
++		remove_ideas = CAN_liberal_programme_2
++		remove_ideas = CAN_pc_programme
++		remove_ideas = CAN_pc_programme_2
++		add_ideas = CAN_ccf_programme
++	}
++}
++CAN_adopt_liberal_programme = {
++	if = {
++		limit = { NOT = { has_idea = CAN_liberal_programme has_idea = CAN_liberal_programme_2 } }
++		remove_ideas = CAN_ccf_programme
++		remove_ideas = CAN_ccf_programme_2
++		remove_ideas = CAN_pc_programme
++		remove_ideas = CAN_pc_programme_2
++		add_ideas = CAN_liberal_programme
++	}
++}
++CAN_adopt_pc_programme = {
++	if = {
++		limit = { NOT = { has_idea = CAN_pc_programme has_idea = CAN_pc_programme_2 } }
++		remove_ideas = CAN_ccf_programme
++		remove_ideas = CAN_ccf_programme_2
++		remove_ideas = CAN_liberal_programme
++		remove_ideas = CAN_liberal_programme_2
++		add_ideas = CAN_pc_programme
++	}
++}
++
++# Branch capstones: upgrade the party's programme if that party still holds it.
++CAN_upgrade_ccf_programme = {
++	if = {
++		limit = { has_idea = CAN_ccf_programme }
++		swap_ideas = { remove_idea = CAN_ccf_programme add_idea = CAN_ccf_programme_2 }
++	}
++	else_if = {
++		limit = { NOT = { has_idea = CAN_ccf_programme_2 } }
++		custom_effect_tooltip = CAN_programme_not_held_tt
++	}
++}
++CAN_upgrade_liberal_programme = {
++	if = {
++		limit = { has_idea = CAN_liberal_programme }
++		swap_ideas = { remove_idea = CAN_liberal_programme add_idea = CAN_liberal_programme_2 }
++	}
++	else_if = {
++		limit = { NOT = { has_idea = CAN_liberal_programme_2 } }
++		custom_effect_tooltip = CAN_programme_not_held_tt
++	}
++}
++CAN_upgrade_pc_programme = {
++	if = {
++		limit = { has_idea = CAN_pc_programme }
++		swap_ideas = { remove_idea = CAN_pc_programme add_idea = CAN_pc_programme_2 }
++	}
++	else_if = {
++		limit = { NOT = { has_idea = CAN_pc_programme_2 } }
++		custom_effect_tooltip = CAN_programme_not_held_tt
++	}
++}
++
++# Housing focuses: development progress in the three largest cities (Toronto, Montreal, Vancouver).
++CAN_city_housing_development = {
++	every_owned_state = {
++		limit = {
++			OR = { state = 682 state = 1623 state = 473 }
++			is_controlled_by = ROOT
++		}
++		custom_effect_tooltip = CAN_dev_10_tt
++		set_temp_variable = { development_progress_change = 10 }
++		cwic_add_development_progress = yes
++	}
++}
+diff --git a/Cold War Iron Curtain/events/Canadian_Events.txt b/Cold War Iron Curtain/events/Canadian_Events.txt
+index 9edd86ccfd..c2d8adb2b8 100644
+--- a/Cold War Iron Curtain/events/Canadian_Events.txt	
++++ b/Cold War Iron Curtain/events/Canadian_Events.txt	
+@@ -7,9 +7,9 @@ add_namespace = CanTrade
+ add_namespace = London_Decleration
+ add_namespace = canada
+ 
++# Maple Leaf flag (fired from IC_scripted_effects.txt, 1964)
+ country_event = {
+-	id = canada.1 
+- immediate = { }
++	id = canada.1
+ 	title = canada.1.t
+ 	desc = canada.1.d
+ 	picture = GFX_maple_flag_canada_event_picture
+@@ -25,9 +25,10 @@ country_event = {
+ 		name = canada.1.a
+ 	}
+ }
++
++# Commonwealth Trade and Economic Conference: received by ENG from Canada (focus CAN_Commonwealth_Trade_Proposal)
+ country_event = {
+-	id = CanTrade.1 
+- immediate = { }
++	id = CanTrade.1
+ 	title = CanTrade.1.t
+ 	picture = GFX_Commonwealth_Generic
+ 	desc = CanTrade.1.d
+@@ -35,13 +36,30 @@ country_event = {
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+-
+ 	option = {
+ 		name = CanTrade.1.a
++		ai_chance = { factor = 50 }
++		if = { limit = { NOT = { has_idea = trade_treaty_CAN } } add_ideas = trade_treaty_CAN }
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		FROM = {
++			if = { limit = { NOT = { has_idea = trade_treaty_ENG } } add_ideas = trade_treaty_ENG }
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++			set_country_flag = CAN_commonwealth_trade_accepted
++		}
++	}
++	option = {
++		name = CanTrade.1.b
++		ai_chance = { factor = 50 }
++		add_opinion_modifier = { target = FROM modifier = small_decrease }
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			set_country_flag = CAN_commonwealth_trade_refused
++		}
+ 	}
+-}country_event = {
+-	id = OrgAmer.1 
+- immediate = { }
++}
++
++country_event = {
++	id = OrgAmer.1
+ 	title = OrgAmer.1.t
+ 	picture = GFX_Organization_of_American_States
+ 	desc = OrgAmer.1.d
+@@ -49,14 +67,19 @@ country_event = {
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+-
+ 	option = {
+ 		name = OrgAmer.1.a
++		set_country_flag = CAN_joined_OAS
++		every_country = {
++			limit = { OR = { tag = USA tag = MEX } }
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++			ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
++		}
+ 	}
+ }
++
+ country_event = {
+-	id = Gladstone.1 
+- immediate = { }
++	id = Gladstone.1
+ 	title = Gladstone.1.t
+ 	picture = GFX_Senator_James_Gladstone
+ 	desc = Gladstone.1.d
+@@ -64,26 +87,40 @@ country_event = {
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+-
+ 	option = {
+ 		name = Gladstone.1.a
++		if = {
++			limit = { check_variable = { current_minorities_policy < 3 } }
++			set_temp_variable = { policy_target_temp = 3 }
++			swap_minorities_ideas = yes
++		}
++		else = { add_stability = 0.01 }
+ 	}
+-}country_event = {
+-	id = CanEuro.1 
+- immediate = { }
++}
++
++country_event = {
++	id = CanEuro.1
+ 	title = CanEuro.1.t
+ 	picture = GFX_Generic_Common_Market
+ 	desc = CanEuro.1.d
++
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+-
+ 	option = {
+ 		name = CanEuro.1.a
++		add_popularity = { ideology = Liberal_Conservatism popularity = 0.01 }
++		if = {
++			limit = { country_exists = ENG }
++			add_opinion_modifier = { target = ENG modifier = small_decrease }
++			ENG = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
++		}
+ 	}
+-}country_event = {
+-	id = CCF.1 
+- immediate = { }
++}
++
++# The Winnipeg Declaration (1956): the CCF moderates the Regina Manifesto, or keeps it
++country_event = {
++	id = CCF.1
+ 	title = CCF.1.t
+ 	picture = GFX_Winninpeg_Decleration
+ 	desc = CCF.1.d
+@@ -91,26 +128,41 @@ country_event = {
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+-
+ 	option = {
+-		name = CCF.1.a
++		name = CCF.1.moderate
++		ai_chance = { factor = 80 }
++		add_popularity = { ideology = Social_Democratic popularity = 0.03 }
++		step_towards_market = yes
+ 	}
+-}country_event = {
+-	id = London_Decleration.1 
+- immediate = { }
++	option = {
++		name = CCF.1.radical
++		ai_chance = { factor = 20 }
++		add_popularity = { ideology = Social_Democratic popularity = -0.02 }
++		step_towards_planned = yes
++	}
++}
++
++country_event = {
++	id = London_Decleration.1
+ 	title = London_Decleration.1.t
+ 	picture = GFX_London_Decleration
+ 	desc = London_Decleration.1.d
+ 	is_triggered_only = yes
+ 	fire_only_once = yes
+ 
+-
+ 	option = {
+ 		name = London_Decleration.1.a
++		every_country = {
++			limit = { OR = { tag = RAJ tag = PAK tag = SRL } }
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++			ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
++		}
+ 	}
+-}country_event = {
+-	id = AvroArrow.1 
+- immediate = { }
++}
++
++# Avro Arrow cancelled ("Black Friday", 20 February 1959)
++country_event = {
++	id = AvroArrow.1
+ 	title = AvroArrow.1.t
+ 	picture = GFX_Avro_Arrow_Cancelled
+ 	desc = AvroArrow.1.d
+@@ -120,10 +172,13 @@ country_event = {
+ 
+ 	option = {
+ 		name = AvroArrow.1.a
++		set_country_flag = CAN_Avro_Arrow_cancelled
++		add_stability = -0.02
+ 	}
+-}country_event = {
+-	id = AvroArrow.2 
+- immediate = { }
++}
++
++country_event = {
++	id = AvroArrow.2
+ 	title = AvroArrow.2.t
+ 	picture = GFX_Avro_Arrow_Funded
+ 	desc = AvroArrow.2.d
+@@ -133,5 +188,311 @@ country_event = {
+ 
+ 	option = {
+ 		name = AvroArrow.2.a
++		air_experience = 25
++	}
++}
++
++# Korea: South Korea receives Canada's offer of the Special Force (focus CAN_Korea_Special_Force)
++country_event = {
++	id = canada.2
++	title = canada.2.t
++	desc = canada.2.d
++	picture = GFX_report_event_canadian_soldiers
++
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = canada.2.a
++		ai_chance = { factor = 95 }
++		add_manpower = 6000
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		FROM = {
++			set_country_flag = CAN_korea_brigade_sent
++			add_timed_idea = { idea = CAN_korea_force days = 1095 }
++			set_variable = { THIS.idea_len_@token:CAN_korea_force = 1095 }
++			set_variable = { THIS.idea_date_@token:CAN_korea_force = global.num_days }
++		}
++	}
++	option = {
++		name = canada.2.b
++		ai_chance = { factor = 5 }
++		FROM = {
++			set_country_flag = CAN_korea_brigade_refused
++			add_political_power = 50
++		}
++	}
++}
++
++# St. Lawrence Seaway: the USA receives Canada's proposal (focus CAN_St_Lawrence_Seaway)
++country_event = {
++	id = canada.3
++	title = canada.3.t
++	desc = canada.3.d
++	picture = GFX_report_event_canada_treaty
++
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = canada.3.a
++		ai_chance = { factor = 80 }
++		set_country_flag = CAN_USA_seaway_partner
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		FROM = {
++			set_country_flag = CAN_seaway_joint
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++			1623 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					custom_effect_tooltip = CAN_dev_15_tt
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			682 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					custom_effect_tooltip = CAN_dev_15_tt
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++			276 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++			1623 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
++				}
++			}
++		}
++	}
++	option = {
++		name = canada.3.b
++		ai_chance = { factor = 20 }
++		FROM = {
++			custom_effect_tooltip = CAN_seaway_alone_tt
++			country_event = { id = canada.4 days = 1 }
++		}
++	}
++}
++
++# St. Lawrence Seaway: Canada builds alone (US refusal, or no USA)
++country_event = {
++	id = canada.4
++	title = canada.4.t
++	desc = canada.4.d
++	picture = GFX_report_event_canada_treaty
++
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = canada.4.a
++		set_country_flag = CAN_seaway_alone
++		if = {
++			limit = { check_variable = { development_level_value < 2 } }
++			custom_effect_tooltip = CAN_dev_policy_2_tt
++			set_temp_variable = { policy_level_target_temp = 2 }
++			cwic_set_development_policy = yes
++		}
++		else = { custom_effect_tooltip = CAN_dev_policy_kept_tt }
++		1623 = {
++			if = {
++				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++				custom_effect_tooltip = CAN_dev_15_tt
++				set_temp_variable = { development_progress_change = 15 }
++				cwic_add_development_progress = yes
++			}
++		}
++		682 = {
++			if = {
++				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++				custom_effect_tooltip = CAN_dev_15_tt
++				set_temp_variable = { development_progress_change = 15 }
++				cwic_add_development_progress = yes
++			}
++		}
++		276 = {
++			if = {
++				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++				custom_effect_tooltip = CAN_dev_10_tt
++				set_temp_variable = { development_progress_change = 10 }
++				cwic_add_development_progress = yes
++			}
++		}
++		1623 = {
++			if = {
++				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++				add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
++			}
++		}
++	}
++}
++
++# NORAD: the USA receives Canada's proposal (focus CAN_NORAD_Agreement)
++country_event = {
++	id = canada.5
++	title = canada.5.t
++	desc = canada.5.d
++	picture = GFX_report_event_canada_treaty
++
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = canada.5.a
++		ai_chance = { factor = 90 }
++		set_country_flag = CAN_USA_NORAD
++		add_opinion_modifier = { target = FROM modifier = medium_increase }
++		FROM = {
++			set_country_flag = CAN_USA_NORAD
++			add_opinion_modifier = { target = ROOT modifier = medium_increase }
++			increase_air_policy = yes
++			1617 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					add_building_construction = { type = radar_station level = 1 instant_build = yes }
++				}
++			}
++			472 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					add_building_construction = { type = radar_station level = 1 instant_build = yes }
++				}
++			}
++			683 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					add_building_construction = { type = radar_station level = 1 instant_build = yes }
++				}
++			}
++		}
++	}
++	option = {
++		name = canada.5.b
++		ai_chance = { factor = 10 }
++		FROM = { country_event = { id = canada.6 days = 1 } }
++	}
++}
++
++# NORAD refused: Canada builds the Mid-Canada Line alone
++country_event = {
++	id = canada.6
++	title = canada.6.t
++	desc = canada.6.d
++	picture = GFX_report_event_canada_treaty
++
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = canada.6.a
++		set_country_flag = CAN_NORAD_refused
++		increase_air_policy = yes
++		1617 = {
++			if = {
++				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
++				add_building_construction = { type = radar_station level = 1 instant_build = yes }
++			}
++		}
++		if = {
++			limit = { country_exists = USA }
++			add_opinion_modifier = { target = USA modifier = small_decrease }
++		}
++	}
++}
++
++# Trade offer: received by ENG, AST, NZL, SAF or USA from Canada (several focuses; not once-only)
++country_event = {
++	id = canada.7
++	title = canada.7.t
++	desc = canada.7.d
++	picture = GFX_report_event_canada_treaty
++
++	is_triggered_only = yes
++
++	option = {
++		name = canada.7.a
++		ai_chance = {
++			factor = 70
++			modifier = {
++				factor = 0.2
++				has_opinion = { target = FROM value < 0 }
++			}
++		}
++		if = { limit = { NOT = { has_idea = trade_treaty_CAN } } add_ideas = trade_treaty_CAN }
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		FROM = {
++			if = { limit = { ROOT = { tag = ENG } NOT = { has_idea = trade_treaty_ENG } } add_ideas = trade_treaty_ENG }
++			if = { limit = { ROOT = { tag = AST } NOT = { has_idea = trade_treaty_AST } } add_ideas = trade_treaty_AST }
++			if = { limit = { ROOT = { tag = NZL } NOT = { has_idea = trade_treaty_NZL } } add_ideas = trade_treaty_NZL }
++			if = { limit = { ROOT = { tag = SAF } NOT = { has_idea = trade_treaty_SAF } } add_ideas = trade_treaty_SAF }
++			if = { limit = { ROOT = { tag = USA } NOT = { has_idea = trade_treaty_USA } } add_ideas = trade_treaty_USA }
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++		}
++	}
++	option = {
++		name = canada.7.b
++		ai_chance = { factor = 30 }
++		add_opinion_modifier = { target = FROM modifier = small_decrease }
++		FROM = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+ 	}
+-}
+\ No newline at end of file
++}
++
++# Columbia River Treaty: the USA receives Canada's proposal (focus CAN_Further_Development_of_the_Columbia_River)
++country_event = {
++	id = canada.8
++	title = canada.8.t
++	desc = canada.8.d
++	picture = GFX_report_event_canada_treaty
++
++	is_triggered_only = yes
++	fire_only_once = yes
++
++	option = {
++		name = canada.8.a
++		ai_chance = { factor = 80 }
++		set_country_flag = CAN_USA_columbia_treaty
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++		FROM = {
++			set_country_flag = CAN_USA_columbia_treaty
++			473 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
++					if = {
++						limit = { free_building_slots = { building = renewable_powerplant size > 0 } }
++						add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
++					}
++					custom_effect_tooltip = CAN_dev_15_tt
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
++			}
++		}
++	}
++	option = {
++		name = canada.8.b
++		ai_chance = { factor = 20 }
++		FROM = {
++			set_country_flag = CAN_columbia_treaty_refused
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			473 = {
++				if = {
++					limit = { is_owned_by = CAN is_controlled_by = CAN }
++					custom_effect_tooltip = CAN_dev_10_tt
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
++			}
++		}
++	}
++}
+diff --git a/Cold War Iron Curtain/localisation/english/CAN_focus_l_english.yml b/Cold War Iron Curtain/localisation/english/CAN_focus_l_english.yml
+index 464d61f1a9..bae0b3d71c 100644
+--- a/Cold War Iron Curtain/localisation/english/CAN_focus_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/CAN_focus_l_english.yml	
+@@ -2,164 +2,421 @@
+ 
+  # from focus_CAN_50s_l_english.yml
+  CAN_Elections_1953:0 "Elections 1953"
++ CAN_Elections_1953_desc:0 "Parliament has run its course and the country goes to the polls in the summer of 1953. Whichever party Canadians return to Ottawa will set the course for the next four years."
+  CAN_Elections_of_1957:0 "Elections of 1957"
++ CAN_Elections_of_1957_desc:0 "After two decades of Liberal rule, the pipeline debate has left the government looking arrogant. The June 1957 election will test whether Canadians still trust the party of King and St. Laurent."
+  CAN_Elections_of_1958:0 "Elections of 1958"
++ CAN_Elections_of_1958_desc:0 "A minority parliament cannot last. Barely nine months after the last vote, Canadians are asked to return to the polls and give someone a working majority."
+  CAN_British_North_America_No_2_Act_1949:0 "British North America Act of 1949"
++ CAN_British_North_America_No_2_Act_1949_desc:0 "Newfoundland has joined Confederation as the tenth province, and Westminster has passed the act letting Ottawa amend the constitution in federal matters without asking London. Canada is becoming the master of its own house."
+  CAN_The_Canadian_Economy:0 "The Canadian Economy"
++ CAN_The_Canadian_Economy_desc:0 "The war turned Canada into an industrial power almost overnight. Peace must now find work for the factories of Ontario and Quebec before the soldiers' jobs run out."
+  CAN_The_Canadian_Armed_Forces:0 "The Canadian Armed Forces"
++ CAN_The_Canadian_Armed_Forces_desc:0 "Canada ended the war with one of the largest navies and air forces among the Allies, and has spent four years dismantling them. The Soviet bomb means the armed forces must be rebuilt as a standing peacetime force."
+  CAN_Elections_of_1949:0 "Elections of 1949"
++ CAN_Elections_of_1949_desc:0 "Louis St. Laurent has succeeded Mackenzie King and asks the country for a mandate of his own in June 1949. George Drew's Conservatives and the CCF both believe their moment has come."
+  CAN_CCF_Victory:0 "CCF Victory"
++ CAN_CCF_Victory_desc:0 "The Co-operative Commonwealth Federation has broken out of the prairies. M. J. Coldwell forms the first democratic socialist government in North America, pledged to the Regina Manifesto."
+  CAN_Enact_Socialized_Healthcare:0 "Enact Socialized Healthcare"
++ CAN_Enact_Socialized_Healthcare_desc:0 "Saskatchewan has shown that public hospital insurance works. A CCF government in Ottawa will extend the principle to every province, whether the doctors like it or not."
+  CAN_Agricultural_Price_Controls:0 "Agricultural Price Controls"
++ CAN_Agricultural_Price_Controls_desc:0 "Prairie farmers remember the Depression, when wheat fell below the cost of growing it. Guaranteed minimum prices will keep the family farm alive through the next slump."
+  CAN_Fund_Housing_Cooperatives:0 "Fund Housing Cooperatives"
++ CAN_Fund_Housing_Cooperatives_desc:0 "Returning veterans and their families are crowded into basements and converted barracks. Federal money for co-operative housing will let tenants build and own their homes together."
+  CAN_Nationalize_the_Steel_Industry:0 "Nationalize the Steel Industry"
++ CAN_Nationalize_the_Steel_Industry_desc:0 "Steel is the backbone of every other industry, and Hamilton's mills answer to a handful of shareholders. Under public ownership they will answer to the nation."
+  CAN_Increase_the_Minimum_Wage:0 "Increase the Minimum Wage"
++ CAN_Increase_the_Minimum_Wage_desc:0 "No full-time worker in Canada should live in poverty. A national wage floor in federally regulated industries sets the standard the provinces will be pressed to follow."
+  CAN_Defend_Canadian_Fisheries:0 "Defend Canadian Fisheries"
++ CAN_Defend_Canadian_Fisheries_desc:0 "Foreign trawlers are stripping the Grand Banks while Maritime fishermen struggle. The navy and fisheries patrols will assert Canada's right to its own coastal waters."
+  CAN_National_Marketing_Act:0 "National Marketing Act"
++ CAN_National_Marketing_Act_desc:0 "Marketing boards will sell Canadian produce collectively and cut out the middlemen. Producers, not grain merchants, will decide what their harvest is worth."
+  CAN_CCF_Victory_53:0 "CCF Victory"
++ CAN_CCF_Victory_53_desc:0 "The CCF has been returned to office. The task now is to show that democratic socialism can govern through good times as well as bad."
+  CAN_Humanity_First:0 "Humanity First"
++ CAN_Humanity_First_desc:0 "Coldwell's slogan is simple: human needs before profits. A second CCF term will spend on people first and balance the books second."
+  CAN_CCF_Victory_57:0 "CCF Victory"
++ CAN_CCF_Victory_57_desc:0 "Against every forecast, the CCF holds Ottawa again. Its leaders are already debating whether the party's founding programme still fits a prosperous country."
+  CAN_Reduce_Inequality:0 "Reduce Inequality"
++ CAN_Reduce_Inequality_desc:0 "The postwar boom has made some Canadians very rich and left others behind. Steeper taxes on the highest incomes will narrow the gap."
+  CAN_CCF_Victory_58:0 "CCF Victory"
++ CAN_CCF_Victory_58_desc:0 "A fourth CCF mandate. The movement that began in a Calgary hall in 1932 has become a natural party of government."
+  CAN_Condemn_South_African_Apartheid:0 "Condemn South African Apartheid"
++ CAN_Condemn_South_African_Apartheid_desc:0 "A Commonwealth country that strips citizens of their rights by race shames every member of the club. Canada will say so at the United Nations."
+  CAN_Empower_the_Labor_Unions:0 "Empower the Labor Unions"
++ CAN_Empower_the_Labor_Unions_desc:0 "The Rand formula has given unions security in the workplace; now they need the law on their side. Federal labour legislation will protect the right to organise and to strike."
+  CAN_Social_Ownership:0 "Social Ownership"
++ CAN_Social_Ownership_desc:0 "Railways, utilities and resources should belong to the people who depend on them. Crown corporations will take over where private monopoly has failed."
+  CAN_Nationalize_the_Banks:0 "Nationalize the Banks"
++ CAN_Nationalize_the_Banks_desc:0 "Five chartered banks decide who gets credit in Canada. Public ownership will direct capital toward the regions and industries that need it, though Bay Street and foreign lenders will not forgive it."
+  CAN_Cut_Interest_Rates:0 "Cut Interest Rates"
++ CAN_Cut_Interest_Rates_desc:0 "Tight money protects bondholders and strangles builders. Cheaper credit will put up houses and put people to work, at the price of rising prices."
+  CAN_Combat_Unemployment:0 "Combat Unemployment"
++ CAN_Combat_Unemployment_desc:0 "Winter unemployment still idles hundreds of thousands every year. Public works and better employment offices will keep Canadians working through the cold months."
+  CAN_Liberal_Victory:0 "Liberal Victory"
++ CAN_Liberal_Victory_desc:0 "Uncle Louis has won one of the largest majorities in Canadian history. The Liberal Party will manage the boom with a steady hand and a balanced ledger."
+  CAN_Complete_Wartime_Debt_Repayment:0 "Complete Wartime Debt Repayment"
++ CAN_Complete_Wartime_Debt_Repayment_desc:0 "Canada borrowed heavily to fight the war, and the debt still weighs on the treasury. Steady surpluses will pay it down and restore the country's standing with lenders."
+  CAN_Increase_Family_Allowances:0 "Increase Family Allowances"
++ CAN_Increase_Family_Allowances_desc:0 "The baby bonus reaches nearly every family in the country. Raising it keeps children fed and puts money into the shops of every small town."
+  CAN_Liberal_Victory_53:0 "Liberal Victory"
++ CAN_Liberal_Victory_53_desc:0 "The Liberals are returned with another majority. C. D. Howe's ministry of everything is ready to keep building."
+  CAN_Floor_Price_Legislation:0 "Floor Price Legislation"
++ CAN_Floor_Price_Legislation_desc:0 "Farm prices have slipped as Europe recovers. A legislated floor under key commodities will steady prairie incomes without the full machinery of price control."
+  CAN_Liberal_Victory_57:0 "Liberal Victory"
++ CAN_Liberal_Victory_57_desc:0 "The Liberals survive the pipeline storm, chastened. The government must show it still listens to Parliament and to the country."
+  CAN_Balance_the_Budget:0 "Balance the Budget"
++ CAN_Balance_the_Budget_desc:0 "Twenty years in power have bred some careless spending. Trimming the public service and posting surpluses will reassure the markets that Ottawa is still prudent."
+  CAN_Liberal_Victory_58:0 "Liberal Victory"
++ CAN_Liberal_Victory_58_desc:0 "Lester Pearson leads the Liberals back into government. The Nobel laureate brings a new generation of ideas to an old party."
+  CAN_Celebrate_First_Nation_Culture:0 "Celebrate First Nation Culture"
++ CAN_Celebrate_First_Nation_Culture_desc:0 "The 1951 Indian Act revisions lifted the ban on the potlatch and the sun dance. Ottawa will now go further and treat the First Nations as partners rather than wards."
+  CAN_The_London_Decleration:0 "The London Declaration"
++ CAN_The_London_Decleration_desc:0 "India wishes to become a republic yet remain in the Commonwealth. Canada will back a new formula that makes the King the symbol of a free association rather than its sovereign."
+  CAN_Expanded_University_Funding:0 "Expanded University Funding"
++ CAN_Expanded_University_Funding_desc:0 "The Massey Commission warns that Canadian universities are starved of money and Canadian minds are leaving for the United States. Direct federal grants will keep both at home."
+  CAN_Invest_in_the_Fisheries:0 "Invest in the Fisheries"
++ CAN_Invest_in_the_Fisheries_desc:0 "The Atlantic fishery feeds whole communities in Nova Scotia and Newfoundland. New plants, wharves and cold storage will bring it into the modern age."
+  CAN_Invest_in_the_Maritime_Provinces:0 "Invest in the Maritime Provinces"
++ CAN_Invest_in_the_Maritime_Provinces_desc:0 "The Maritimes have watched the industrial boom pass them by since Confederation. Federal investment in roads and industry will narrow the gap with central Canada."
+  CAN_Expand_the_Trans_Canada_Airlines:0 "Expand the Trans Canada Airlines"
++ CAN_Expand_the_Trans_Canada_Airlines_desc:0 "Trans-Canada Air Lines can tie the country together from Victoria to St. John's. New airports and routes will make the flight across the continent routine."
+  CAN_Agricultural_Modernization:0 "Agricultural Modernization"
++ CAN_Agricultural_Modernization_desc:0 "Tractors, combines and new strains of wheat are transforming the prairies. Federal research stations will make sure every farmer can use them."
+  CAN_Expand_Free_Trade:0 "Expand Free Trade"
++ CAN_Expand_Free_Trade_desc:0 "Canada lives by exporting. Lower tariffs under the General Agreement will open markets for Canadian wheat, lumber and metals."
+  CAN_Develop_the_Columbia_River:0 "Develop the Columbia River"
++ CAN_Develop_the_Columbia_River_desc:0 "The Columbia carries enormous power through British Columbia on its way to the Pacific. Harnessing it will light the growing cities of the west coast."
+  CAN_Social_Healthcare_System:0 "Social Healthcare System"
++ CAN_Social_Healthcare_System_desc:0 "Hospital insurance was the first step. A Liberal government will build toward a national health plan that pays the doctor as well as the hospital."
+  CAN_Encourage_Trade_within_the_Commonwealth:0 "Encourage Trade within the Commonwealth"
++ CAN_Encourage_Trade_within_the_Commonwealth_desc:0 "The old imperial preferences still link Canada to Australia, New Zealand and South Africa. Renewed agreements will keep those markets open as Britain looks elsewhere."
+  CAN_Increase_Pension_Payments:0 "Increase Pension Payments"
++ CAN_Increase_Pension_Payments_desc:0 "The Old Age Security Act will pay a universal pension to every Canadian over seventy. No means test, no shame, and no more poorhouses."
+  CAN_Invest_in_Hydroelectric_Energy:0 "Invest in Hydroelectric Energy"
++ CAN_Invest_in_Hydroelectric_Energy_desc:0 "The rivers of the prairies and the Rockies can power new industry in the west. Provincial utilities will build the dams with federal help."
+  CAN_Hospital_Insurance:0 "Hospital Insurance"
++ CAN_Hospital_Insurance_desc:0 "Ottawa will share the cost of any provincial plan that insures hospital care for all residents. The Hospital Insurance and Diagnostic Services Act makes a national system possible."
+  CAN_Amend_the_National_Housing_Act:0 "Amend the National Housing Act"
++ CAN_Amend_the_National_Housing_Act_desc:0 "Mortgage insurance under the National Housing Act will let the chartered banks lend to ordinary families. The suburbs will grow from it."
+  CAN_Strengthen_State_Security_Apparatus:0 "Strengthen State Security Apparatus"
++ CAN_Strengthen_State_Security_Apparatus_desc:0 "The Gouzenko affair showed how deep Soviet espionage reached into Ottawa. The RCMP needs the men and the mandate to keep watch."
+  CAN_Equal_Pay_for_Equal_Work:0 "Equal Pay for Equal Work"
++ CAN_Equal_Pay_for_Equal_Work_desc:0 "Women did a man's work in the war factories and were paid less for it. The Female Employees Equal Pay Act will end that in federal industries."
+  CAN_Seek_American_Investment:0 "Seek American Investment"
++ CAN_Seek_American_Investment_desc:0 "American capital is eager to build plants north of the border. Welcoming it brings jobs now, though some ask who will own Canada in twenty years."
+  CAN_Fund_the_Avro_Arrow_Project:0 "Fund the Avro Arrow Project"
++ CAN_Fund_the_Avro_Arrow_Project_desc:0 "The CF-105 Arrow is the most advanced interceptor in the world, designed and built in Malton, Ontario. Funding it to production will keep Canada in the front rank of aviation."
+  CAN_Progressive_Conservative_Victory:0 "Progressive Conservative Victory"
++ CAN_Progressive_Conservative_Victory_desc:0 "George Drew has brought the Conservatives back to power. The new government will cut taxes, restrain Ottawa, and stand by the British connection."
+  CAN_Reduce_Taxes:0 "Reduce Taxes"
++ CAN_Reduce_Taxes_desc:0 "Wartime tax rates have outlived the war. Returning money to taxpayers will let private enterprise drive the recovery."
+  CAN_Establish_a_National_Power_Authority:0 "Establish a National Power Authority"
++ CAN_Establish_a_National_Power_Authority_desc:0 "Industry in Ontario and Quebec is outgrowing the grid. A national authority will coordinate new generating stations across provincial lines."
+  CAN_Progressive_Conservative_Victory_53:0 "Progressive Conservative Victory"
++ CAN_Progressive_Conservative_Victory_53_desc:0 "The Progressive Conservatives keep their hold on Ottawa. The party can now turn from opposing Liberal excess to building its own record."
+  CAN_Crackdown_on_Government_Waste:0 "Crackdown on Government Waste"
++ CAN_Crackdown_on_Government_Waste_desc:0 "Wartime departments have lingered long after the war. A hard look at the books will cut the patronage and the padding."
+  CAN_Progressive_Conservative_Victory_57:0 "Progressive Conservative Victory"
++ CAN_Progressive_Conservative_Victory_57_desc:0 "John Diefenbaker has ended twenty-two years of Liberal rule with a minority. He governs as if he already had a majority, and dares the opposition to bring him down."
+  CAN_Raise_Government_Workers_Wages:0 "Raise Government Workers Wages"
++ CAN_Raise_Government_Workers_Wages_desc:0 "Civil servants have fallen behind private-sector pay. A raise will keep good people in the public service."
+  CAN_Progressive_Conservative_Victory_58:0 "Progressive Conservative Victory"
++ CAN_Progressive_Conservative_Victory_58_desc:0 "The Diefenbaker landslide gives the Conservatives 208 seats, the largest majority yet seen in the House. The Chief now has the power to make his vision real."
+  CAN_One_Canada_Policy:0 "One Canada Policy"
++ CAN_One_Canada_Policy_desc:0 "Diefenbaker speaks of one Canada, with no hyphenated citizens. A Bill of Rights will guarantee the same freedoms to every Canadian whatever their origin."
+  CAN_Increase_Veteran_Benefits:0 "Increase Veteran Benefits"
++ CAN_Increase_Veteran_Benefits_desc:0 "A million Canadians served in the war. Better pensions and services through Veterans Affairs repay a debt the country owes them."
+  CAN_Economic_Freedom:0 "Economic Freedom"
++ CAN_Economic_Freedom_desc:0 "Wartime controls on prices, wages and capital still hamper business. Lifting them will let the market do what bureaucrats cannot."
+  CAN_New_Trade_Opportunities:0 "New Trade Opportunities"
++ CAN_New_Trade_Opportunities_desc:0 "Canada sells too much to the United States and too little to everyone else. Britain remains the natural partner for a Conservative government."
+  CAN_Abolish_Media_Fees:0 "Abolish Media Fees"
++ CAN_Abolish_Media_Fees_desc:0 "Every household still pays an annual licence for its radio set. Ending the fee lifts a small tax that lands hardest on poorer families."
+  CAN_Expanded_Oil_Drilling:0 "Expanded Oil Drilling"
++ CAN_Expanded_Oil_Drilling_desc:0 "Leduc No. 1 proved that Alberta sits on a sea of oil. New fields around Edmonton can make Canada independent of imported crude."
+  CAN_Develop_Vancouver:0 "Develop Vancouver"
++ CAN_Develop_Vancouver_desc:0 "Vancouver is Canada's gateway to the Pacific. Its port and city need investment to match the trade that will come through them."
+  CAN_Political_Censorship:0 "Political Censorship"
++ CAN_Political_Censorship_desc:0 "Communist sympathisers are using the press and airwaves to undermine the country. Tighter oversight of broadcasting will curb them, though civil libertarians will protest."
+  CAN_Implement_Tax_Cuts:0 "Implement Tax Cuts"
++ CAN_Implement_Tax_Cuts_desc:0 "Diefenbaker promised relief for the ordinary taxpayer, not the corporations. Lower rates on middle incomes will put money into family budgets before the next election."
+  CAN_Deficit_Spending:0 "Deficit Spending"
++ CAN_Deficit_Spending_desc:0 "The 1957 recession has put half a million Canadians out of work. Ottawa will borrow to keep them employed and worry about the deficit later."
+  CAN_Restoration_of_the_Wheat_Board_Act:0 "Restoration of the Wheat Board Act"
++ CAN_Restoration_of_the_Wheat_Board_Act_desc:0 "The Canadian Wheat Board gives prairie growers a single seller and a fair price. Restoring its powers will win the west back to the Conservatives."
+  CAN_Ban_Communism:0 "Ban Communism"
++ CAN_Ban_Communism_desc:0 "The Labour-Progressive Party takes its orders from Moscow. Outlawing it again, as in the 1930s, will remove a fifth column from Canadian politics."
+  CAN_Power_Development_in_the_Maritimes:0 "Power Development in the Maritimes"
++ CAN_Power_Development_in_the_Maritimes_desc:0 "Maritime industry cannot grow on expensive power. Thermal stations burning Nova Scotia coal will give it cheap electricity."
+  CAN_Expand_Albertan_Oil_Production:0 "Expand Albertan Oil Production"
++ CAN_Expand_Albertan_Oil_Production_desc:0 "Alberta's oil needs a way to market. Pipelines east and west, with the Trans Mountain line to Vancouver, will carry it to refineries and ports."
+  CAN_Preserve_our_Naval_Heritage:0 "Preserve our Naval Heritage"
++ CAN_Preserve_our_Naval_Heritage_desc:0 "The Royal Canadian Navy won the Battle of the Atlantic with corvettes built in Canadian yards. Those yards must not be allowed to close."
+  CAN_Munincipality_Tax_Exemption:0 "Municipality Tax Exemption"
++ CAN_Munincipality_Tax_Exemption_desc:0 "Towns and cities carry the costs of growth with little help from Ottawa. Easing the tax burden on middle-income homeowners helps municipalities and their residents alike."
+  CAN_Inflationary_Concerns:0 "Inflationary Concerns"
++ CAN_Inflationary_Concerns_desc:0 "Borrowed money has bought jobs but also rising prices. The Bank of Canada insists on restraint, and the government must listen."
+  CAN_Defend_South_Africa:0 "Defend South Africa"
++ CAN_Defend_South_Africa_desc:0 "South Africa fought beside Canada in two world wars. Its internal affairs are its own business, and the Commonwealth should not become a court of judgement."
+  CAN_Appoint_James_Gladstone_Senator:0 "Appoint James Gladstone Senator"
++ CAN_Appoint_James_Gladstone_Senator_desc:0 "James Gladstone of the Kainai Nation has spent a lifetime speaking for Indigenous farmers and ranchers. Appointing him to the Senate gives the First Nations a voice in Parliament."
+  CAN_develop_the_atlantic_provinces:0 "Develop the Atlantic Provinces"
++ CAN_develop_the_atlantic_provinces_desc:0 "The Atlantic provinces lag behind the rest of the country in roads, industry and income. Development money will help them catch up."
+  CAN_expand_oil_pipelines:0 "Expand Oil Pipelines"
++ CAN_expand_oil_pipelines_desc:0 "Oil and gas from the west need pipelines to reach the markets of the east. The Trans-Canada pipeline will be the largest construction project in the country's history."
+  CAN_open_more_libraries:0 "Open More Libraries"
++ CAN_open_more_libraries_desc:0 "A modern country needs readers. Federal support for libraries and schools will put books within reach of every Canadian child."
+  CAN_a_tv_for_every_home:0 "A TV for Every Home"
++ CAN_a_tv_for_every_home_desc:0 "CBC Television went on the air in 1952. Canadian factories can build the sets that bring it into every living room."
+  CAN_expand_the_sea_ways:0 "Expand the Seaways"
++ CAN_expand_the_sea_ways_desc:0 "Canada's economy moves by water, from the Great Lakes to Halifax and Vancouver. Larger yards and harbours will carry the trade of a growing nation."
+  CAN_dig_deeper_for_oil:0 "Dig Deeper for Oil"
++ CAN_dig_deeper_for_oil_desc:0 "Geologists believe far more oil and minerals lie under the Canadian Shield and the western basin. New survey methods will find them."
+  CAN_open_more_factories:0 "Open More Factories"
++ CAN_open_more_factories_desc:0 "The factories that built Lancasters and Ram tanks can build cars and refrigerators. Encouraging new plants will keep the industrial heartland busy."
+  CAN_a_prosperous_country:0 "A Prosperous Nation"
++ CAN_a_prosperous_country_desc:0 "Canadians now enjoy one of the highest standards of living in the world. The task is to keep the boom going."
+  CAN_The_Royal_Canadian_Air_Force:0 "The Royal Canadian Air Force"
++ CAN_The_Royal_Canadian_Air_Force_desc:0 "The RCAF must become a jet force able to defend North American airspace and serve with NATO in Europe."
+  CAN_paratrooping_effort:0 "Paratrooper Effort"
++ CAN_paratrooping_effort_desc:0 "Airborne troops can reach the Arctic faster than any road. The Mobile Striking Force will train to defend the north from the air."
+  CAN_expand_radar_systems:0 "Expand Radar Systems"
++ CAN_expand_radar_systems_desc:0 "Soviet bombers would cross the Arctic to reach North American cities. Radar stations must watch the northern approaches."
+  CAN_produce_more_transports:0 "Produce More Transports"
++ CAN_produce_more_transports_desc:0 "Moving troops and supplies across a continent and an ocean needs ships and aircraft. Canada will build its own."
+  CAN_expand_canair:0 "Expand Canair"
++ CAN_expand_canair_desc:0 "Canadair in Montreal is building Sabres under licence for half of NATO. Expanding it makes Canada an arsenal of the alliance."
+  CAN_The_Canadian_Army:0 "The Canadian Army"
++ CAN_The_Canadian_Army_desc:0 "The army must be ready to fight in Europe or Korea at short notice. A professional regular force will replace the wartime citizen army."
+  CAN_Invest_in_Colt:0 "Invest in Colt"
++ CAN_Invest_in_Colt_desc:0 "Small arms production in Canada keeps the army independent of foreign suppliers. New contracts will expand the domestic arms industry."
+  CAN_Professionalization_of_the_Army:0 "Professionalization of the Army"
++ CAN_Professionalization_of_the_Army_desc:0 "Brooke Claxton's reforms are unifying training and command. A professional officer corps will make the most of a small army."
+  CAN_Lessons_from_World_War_II:0 "Lessons from World War II"
++ CAN_Lessons_from_World_War_II_desc:0 "From Dieppe to the Scheldt, Canadian soldiers learned hard lessons. They must be written into doctrine before they are forgotten."
+  CAN_expand_the_royal_canadian_armored_forces:0 "Expand the Royal Canadian Army"
++ CAN_expand_the_royal_canadian_armored_forces_desc:0 "The army needs more men and modern armour for its NATO commitments. Expanding the regular force will meet them."
+  CAN_The_Royal_Canadian_Navy:0 "The Royal Canadian Navy"
++ CAN_The_Royal_Canadian_Navy_desc:0 "The RCN will specialise in anti-submarine warfare, guarding the Atlantic convoy routes as it did in the last war."
+  CAN_Anti_Submarine_Investments:0 "Anti-Submarine Investments"
++ CAN_Anti_Submarine_Investments_desc:0 "Soviet submarines would cut the Atlantic lifeline in any war. New sonar and weapons will let Canada hunt them."
+  CAN_naval_bombers:0 "Naval Bombers"
++ CAN_naval_bombers_desc:0 "Maritime patrol aircraft can find submarines far beyond the reach of ships. Canada will build its own for the task."
+  CAN_maritime_interdiction:0 "Maritime Interdiction"
++ CAN_maritime_interdiction_desc:0 "Canadian naval doctrine will centre on controlling the North Atlantic and denying it to the enemy."
+  CAN_Equalization_Payments:0 "Equalization Payments"
++ CAN_Equalization_Payments_desc:0 "Some provinces can afford good schools and hospitals and some cannot. Federal equalization will let every province provide comparable services, though Ontario grumbles at the bill."
+  CAN_The_Canada_Council:0 "The Canada Council"
++ CAN_The_Canada_Council_desc:0 "Two great estates have left Ottawa a windfall in death duties. A Canada Council for the Arts will spend it on the writers, painters and scholars the Massey Commission said we lacked."
+  CAN_Compelte_the_Canso_Causeway:0 "Complete the Canso Causeway"
++ CAN_Compelte_the_Canso_Causeway_desc:0 "Cape Breton is still cut off from the mainland by the Strait of Canso. A causeway will carry road and rail across it."
+  CAN_Fisherman_Indemnity_Fund:0 "Fisherman Indemnity Fund"
++ CAN_Fisherman_Indemnity_Fund_desc:0 "A fisherman who loses his boat loses his living. A federal indemnity fund will insure the small boats the banks will not."
+  CAN_Increase_Unemployment_Benefits:0 "Increase Unemployment Benefits"
++ CAN_Increase_Unemployment_Benefits_desc:0 "Seasonal workers fall through the gaps in unemployment insurance. Extending benefits will carry them through the winter."
+  CAN_Affordable_Housing_Expansion:0 "Affordable Housing Expansion"
++ CAN_Affordable_Housing_Expansion_desc:0 "Montreal and Quebec City are short of decent homes for working families. Federal housing money will clear slums and build anew."
+  CAN_Strengthen_American_Canadian_Relations:0 "Strengthen American Canadian Relations"
++ CAN_Strengthen_American_Canadian_Relations_desc:0 "The United States is Canada's largest customer and closest ally. A good working relationship with Washington serves both countries."
+  CAN_Break_the_Monopolies:0 "Break the Monopolies"
++ CAN_Break_the_Monopolies_desc:0 "A few firms control too much of Canadian industry. Breaking their hold will open the market to co-operatives and public enterprise."
+  CAN_Tax_Reform:0 "Tax Reform"
++ CAN_Tax_Reform_desc:0 "The tax system still favours inherited wealth and corporate profits. Reform will make those who can pay most pay their share."
+  CAN_The_South_Saskatchewan_Dam:0 "The South Saskatchewan Dam"
++ CAN_The_South_Saskatchewan_Dam_desc:0 "A great dam on the South Saskatchewan will irrigate the dry belt and supply power and water to Saskatoon and Regina."
+  CAN_Establish_an_Economic_Planning_Commission:0 "Establish an Economic Planning Commission"
++ CAN_Establish_an_Economic_Planning_Commission_desc:0 "The market alone cannot plan a country's future. A commission will coordinate investment between Ottawa, the provinces and the Crown corporations."
+  CAN_Preserve_our_Farms:0 "Preserve our Farms"
++ CAN_Preserve_our_Farms_desc:0 "Farm families are leaving the land for the cities. Co-operative processing plants will keep more of the value of the harvest on the prairies."
+  CAN_Emphasize_Conservation_Policies:0 "Emphasize Conservation Policies"
++ CAN_Emphasize_Conservation_Policies_desc:0 "The Dust Bowl taught the prairies what careless farming costs. Shelterbelts, crop rotation and research will protect the soil."
+  CAN_More_Affordable_Housing:0 "More Affordable Housing"
++ CAN_More_Affordable_Housing_desc:0 "Cheaper credit is only half the answer. Public and co-operative housing will be built in the cities that need it most."
+  CAN_Reform_the_National_Labor_Code:0 "Reform the National Labor Code"
++ CAN_Reform_the_National_Labor_Code_desc:0 "Labour law is a patchwork of provincial and federal rules. A national code will guarantee bargaining rights and compensation for injured workers."
+  CAN_A_War_Against_Poverty:0 "A War Against Poverty"
++ CAN_A_War_Against_Poverty_desc:0 "Poverty persists in the Maritimes, on the reserves and in the city slums. A coordinated attack will reach those the boom has missed."
+  CAN_A_New_Bill_of_Rights:0 "A New Bill of Rights"
++ CAN_A_New_Bill_of_Rights_desc:0 "Saskatchewan passed North America's first bill of rights in 1947. A federal one will protect every Canadian from discrimination."
+  CAN_Expand_Provincial_Education_Funding:0 "Expand Provincial Education Funding"
++ CAN_Expand_Provincial_Education_Funding_desc:0 "Schools are crowded with the children of the baby boom. Federal grants will help the provinces build classrooms and train teachers."
+  CAN_Security_for_All:0 "Security for All"
++ CAN_Security_for_All_desc:0 "Security from the cradle to the grave was the promise of the Regina Manifesto. Universal medical care completes it."
+  CAN_Establish_A_National_Development_Advisory_Council:0 "Establish A National Development Advisory Council"
++ CAN_Establish_A_National_Development_Advisory_Council_desc:0 "Business, labour and government must plan the development of the north and the regions together. A national council will bring them to one table."
+  CAN_Crush_the_Monopolies:0 "Crush the Monopolies"
++ CAN_Crush_the_Monopolies_desc:0 "The trusts have grown fat on the boom. A CCF government will break them up or bring them into public ownership."
+  CAN_Reassert_our_Economic_Independence:0 "Reassert our Economic Independence"
++ CAN_Reassert_our_Economic_Independence_desc:0 "Americans now own much of Canada's oil, mining and manufacturing. Canadians must take back control of their own economy."
+  CAN_Establish_National_Investment_and_Development_Bank:0 "Establish National Investment and Development Bank"
++ CAN_Establish_National_Investment_and_Development_Bank_desc:0 "A public development bank will lend where private banks will not, starting with the Atlantic provinces."
+  CAN_Increase_Corporate_Taxes:0 "Increase Corporate Taxes"
++ CAN_Increase_Corporate_Taxes_desc:0 "Corporate profits have soared through the decade. A higher corporate rate will fund the social programmes the country needs."
+  CAN_Create_A_National_Investment_Board:0 "Create A National Investment Board"
++ CAN_Create_A_National_Investment_Board_desc:0 "A national investment board will direct savings into the industries and regions the plan identifies, not just those that promise the quickest return."
+  CAN_Cut_the_Military_Budget:0 "Cut the Military Budget"
++ CAN_Cut_the_Military_Budget_desc:0 "Canada spends more on defence than ever in peacetime. Some of that money would do more good in hospitals and schools."
+  CAN_Atomic_Energy_Initiative:0 "Atomic Energy Initiative"
++ CAN_Atomic_Energy_Initiative_desc:0 "Chalk River has made Canada a pioneer of nuclear research. A demonstration power reactor in Ontario will turn that science to peaceful use."
+  CAN_Abolish_the_Senate:0 "Abolish the Senate"
++ CAN_Abolish_the_Senate_desc:0 "The appointed Senate is a retirement home for party bagmen. The CCF has always promised to abolish it, and the provinces will fight the change."
+  CAN_The_Winnipeg_Decleration:0 "The Winnipeg Declaration"
++ CAN_The_Winnipeg_Decleration_desc:0 "The Regina Manifesto promised to eradicate capitalism. In Winnipeg the party must decide whether that promise still speaks to a prosperous Canada."
+  CAN_A_Mixed_Economy:0 "A Mixed Economy"
++ CAN_A_Mixed_Economy_desc:0 "Public and private enterprise each have their place. The CCF now governs for a mixed economy, with the state guiding rather than owning everything."
+  CAN_The_Immorality_of_Capitalism:0 "The Immorality of Capitalism"
++ CAN_The_Immorality_of_Capitalism_desc:0 "Profit without conscience has given us slums beside mansions. The government will make the moral case for socialism, even if it divides the country."
+  CAN_Social_Planning:0 "Social Planning"
++ CAN_Social_Planning_desc:0 "Social programmes need long-range planning, not annual improvisation. Ottawa will commit a steady share of national income to development."
+  CAN_Encourage_British_Trade:0 "Encourage British Trade"
++ CAN_Encourage_British_Trade_desc:0 "Diefenbaker has promised to divert fifteen per cent of Canada's imports from the United States to Britain. London must be asked to meet him halfway."
+  CAN_Increase_Pensions:0 "Increase Pensions"
++ CAN_Increase_Pensions_desc:0 "Inflation has eaten into the old age pension. Raising it was a campaign promise and a matter of simple fairness."
+  CAN_Open_up_Northern_Canada:0 "Open up Northern Canada"
++ CAN_Open_up_Northern_Canada_desc:0 "Roads to Resources: Diefenbaker's northern vision will open the Yukon and the Northwest Territories to development."
+  CAN_An_American_Trade_Deal:0 "An American Trade Deal"
++ CAN_An_American_Trade_Deal_desc:0 "Continental trade is a fact of geography. A formal agreement with Washington will lower barriers on both sides of the border."
+  CAN_Continued_Economic_Growth:0 "Continued Economic Growth"
++ CAN_Continued_Economic_Growth_desc:0 "The government must keep the boom going while guarding against inflation. Steady policy is the Liberal watchword."
+  CAN_Increase_Defense_Spending:0 "Increase Defense Spending"
++ CAN_Increase_Defense_Spending_desc:0 "The Soviet threat has not eased. Canada must pay its share of NATO's defence."
+  CAN_British_Colombian_Lumber:0 "British Colombian Lumber"
++ CAN_British_Colombian_Lumber_desc:0 "British Columbia's forests are among the richest in the world. New mills and pulp plants will turn them into prosperity for the interior."
+  CAN_Expand_Canadian_Port_Infrastructure:0 "Expand Canadian Port Infrastructure"
++ CAN_Expand_Canadian_Port_Infrastructure_desc:0 "Canadian harbours must handle more trade and larger ships. New port works will serve both commerce and the navy."
+  CAN_Expand_Freight_Usage:0 "Expand Freight Usage"
++ CAN_Expand_Freight_Usage_desc:0 "The railways carry most of Canada's freight. Better yards and connections will keep goods moving across the country."
+  CAN_Senate_Reform:0 "Senate Reform"
++ CAN_Senate_Reform_desc:0 "The Senate needs new blood and an end to purely partisan appointments. Reform will restore some of its dignity."
+  CAN_Civil_Service_Reform:0 "Civil Service Reform"
++ CAN_Civil_Service_Reform_desc:0 "Promotion in the public service still depends too much on connections. Merit-based reform will build a professional bureaucracy."
+  CAN_Restoring_the_Supremacy_of_Parliament:0 "Restoring the Supremacy of Parliament"
++ CAN_Restoring_the_Supremacy_of_Parliament_desc:0 "The Liberals rammed the pipeline bill through with closure. A Conservative government will restore the rights of the Commons."
+  CAN_Relax_Housing_Regulations:0 "Relax Housing Regulations"
++ CAN_Relax_Housing_Regulations_desc:0 "Red tape and zoning rules slow the building of homes. Loosening them will let private builders meet the demand."
+  CAN_Develop_British_Columbian_Highways:0 "Develop British Columbian Highways"
++ CAN_Develop_British_Columbian_Highways_desc:0 "The mountains of British Columbia have kept its interior isolated. New highways will open it to settlement and trade."
+  CAN_Further_Development_of_the_Columbia_River:0 "Further Development of the Columbia River"
++ CAN_Further_Development_of_the_Columbia_River_desc:0 "Storage dams on the Canadian Columbia would control floods and add power downstream in the United States. Washington must be asked to share the cost and the benefit."
+  CAN_Condemn_South_Africa:0 "Condemn South Africa"
++ CAN_Condemn_South_Africa_desc:0 "South Africa's racial laws grow harsher every year. Canada will raise the matter at the United Nations, whatever the cost to Commonwealth unity."
+  CAN_Accept_American_Nukes:0 "Accept American Nukes"
++ CAN_Accept_American_Nukes_desc:0 "The Bomarc missiles and the RCAF's interceptors are useless without nuclear warheads. Canada will honour its commitments and accept them."
+  CAN_Join_the_Organizaiton_of_American_States:0 "Join the Organization of American States"
++ CAN_Join_the_Organizaiton_of_American_States_desc:0 "Canada has long kept its distance from the inter-American system. Taking a seat in the OAS would make Canada a full partner in its own hemisphere."
+  CAN_Invest_in_Ottawa:0 "Invest in Ottawa"
++ CAN_Invest_in_Ottawa_desc:0 "Ottawa should be a capital worthy of the nation. The National Capital Commission will plan its parks, parkways and public buildings."
+  CAN_Object_to_British_Application_to_the_Common_Market:0 "Object to British Application to the Common Market"
++ CAN_Object_to_British_Application_to_the_Common_Market_desc:0 "Britain is turning toward Europe and away from the Commonwealth. Canada will make plain that it expects its preferences to be protected."
+  CAN_Commonwealth_Trade_Proposal:0 "Commonwealth Trade Proposal"
++ CAN_Commonwealth_Trade_Proposal_desc:0 "Canada will host a Commonwealth Trade and Economic Conference to strengthen the economic ties of the old Dominions with Britain."
+  CAN_Cancel_the_Avro_Arrow:0 "Cancel the Avro Arrow"
++ CAN_Cancel_the_Avro_Arrow_desc:0 "The Arrow's costs have spiralled and missiles may make interceptors obsolete. Cancelling it saves money and throws fourteen thousand people out of work."
+  CAN_Delay_American_Negotiaitons:0 "Delay American Negotiations"
++ CAN_Delay_American_Negotiaitons_desc:0 "Washington presses for nuclear warheads on Canadian soil. The government will take its time, and let the Americans wait."
+  CAN_Northern_Canadian_Resource_Exploitation:0 "Northern Canadian Resource Exploitation"
++ CAN_Northern_Canadian_Resource_Exploitation_desc:0 "Iron, nickel and uranium lie under the northern shield. The Northern Vision will put them to work for all Canadians."
+ 
+  # from focus_l_english.yml
+  CAN_destroyer_effort:0 "Destroyer Effort"
+  CAN_destroyer_effort_desc:0 "The threat of submarine attacks on supply and troop convoys requires us to focus on the construction of destroyers to hunt and kill these underwater dangers."
++
++ # New focuses (1950s_CAN rework)
++ CAN_A_Middle_Power:0 "A Middle Power"
++ CAN_A_Middle_Power_desc:0 "Canada is too large to ignore and too small to dominate. Under Pearson, External Affairs will make it the helpful fixer of the western alliance."
++ CAN_Korea_Special_Force:0 "The Korea Special Force"
++ CAN_Korea_Special_Force_desc:0 "North Korea has invaded the South and the United Nations has called on its members to resist. Canada will raise a special brigade for service in Korea."
++ CAN_Brigade_to_Germany:0 "A Brigade for Germany"
++ CAN_Brigade_to_Germany_desc:0 "NATO needs troops on the ground in Europe. Canada will station a brigade group in Germany for as long as the threat remains."
++ CAN_St_Lawrence_Seaway:0 "The St. Lawrence Seaway"
++ CAN_St_Lawrence_Seaway_desc:0 "A deep waterway from Montreal to the Great Lakes would carry ocean ships into the heart of the continent. Canada is ready to build it with Washington, or without it."
++ CAN_Pearson_Peacekeeping:0 "Pearson's Peacekeepers"
++ CAN_Pearson_Peacekeeping_desc:0 "When war breaks out over Suez, Canada can offer the United Nations something new: a force of neutral soldiers to stand between the armies."
++ CAN_NORAD_Agreement:0 "The NORAD Agreement"
++ CAN_NORAD_Agreement_desc:0 "Soviet bombers would cross Canadian skies to reach American cities. A joint command for the air defence of North America makes geographic sense, if not always political sense."
++
++ # Tooltips (1950s_CAN rework)
++ CAN_election_decides_tt:0 "Completed by the general election event."
++ CAN_election_result_tt:0 "The winning party's branch opens below."
++ CAN_programme_not_held_tt:0 "This party's programme spirit is upgraded only while the party holds it."
++ CAN_law_already_there_tt:0 "The law is already at or above this level."
++ CAN_dev_5_tt:0 "§Y[THIS.GetName]§!: development progress §G+5§!"
++ CAN_dev_10_tt:0 "§Y[THIS.GetName]§!: development progress §G+10§!"
++ CAN_dev_15_tt:0 "§Y[THIS.GetName]§!: development progress §G+15§!"
++ CAN_dev_20_tt:0 "§Y[THIS.GetName]§!: development progress §G+20§!"
++ CAN_dev_policy_2_tt:0 "Development spending rises to at least §Ylevel 2§!."
++ CAN_dev_policy_3_tt:0 "Development spending rises to at least §Ylevel 3§!."
++ CAN_dev_policy_kept_tt:0 "Development spending is already at or above this level."
++ CAN_un_condemn_SAF_tt:0 "Canada proposes a UN resolution condemning §YSouth Africa§!'s human rights violations."
++ CAN_un_peacekeepers_EGY_tt:0 "Canada proposes a UN peacekeeping force for §YEgypt§!."
++ CAN_usa_partnership_tt:0 "Sets the close US partnership flag."
++ CAN_trade_offer_ENG_tt:0 "§YThe United Kingdom§! is offered a trade agreement. If it accepts, both countries trade more cheaply with each other."
++ CAN_trade_offer_AST_tt:0 "§YAustralia§! is offered a trade agreement. If it accepts, both countries trade more cheaply with each other."
++ CAN_trade_offer_NZL_tt:0 "§YNew Zealand§! is offered a trade agreement. If it accepts, both countries trade more cheaply with each other."
++ CAN_trade_offer_SAF_tt:0 "§YSouth Africa§! is offered a trade agreement. If it accepts, both countries trade more cheaply with each other."
++ CAN_trade_offer_USA_tt:0 "§YThe United States§! is offered a trade agreement. If it accepts, both countries trade more cheaply with each other."
++ CAN_commonwealth_conference_tt:0 "§YThe United Kingdom§! decides whether to sign a trade agreement or counter with a free trade proposal."
++ CAN_columbia_treaty_tt:0 "§YThe United States§! is asked to share the Columbia River works. If it agrees, Vancouver gains water works, a dam and development progress §G+15§!; if not, Canada builds less on its own (§G+10§!)."
++ CAN_korea_offer_tt:0 "§YSouth Korea§! is offered a Canadian brigade. If it accepts, it gains §G6,000§! manpower and Canada gains §YThe Korea Special Force§! for three years."
++ CAN_seaway_offer_tt:0 "§YThe United States§! is asked to build the Seaway jointly. If it agrees, Montreal, the Golden Horseshoe and Ottawa develop. If it refuses, Canada builds alone and must raise development spending to at least §Ylevel 2§!."
++ CAN_seaway_alone_tt:0 "Canada builds the Seaway alone, paid for by raising development spending to at least §Ylevel 2§!."
++ CAN_norad_offer_tt:0 "§YThe United States§! is offered a joint air defence command. If it agrees, radar stations go up across the north. If it refuses, Canada builds a single radar line alone."
++ CAN_korean_war_ongoing_tt:0 "The Korean War is being fought: South Korea is at war with North Korea."
++ CAN_korean_war_over_tt:0 "The Korean War has ended, South Korea is gone, or no war broke out by 1954."
++ CAN_is_nato_member_tt:0 "Canada is a member of NATO."
++ CAN_suez_or_1957_tt:0 "The Suez Crisis has begun, or it is 1957 or later."
++ CAN_usa_friendly_tt:0 "The United States exists and is not at war with Canada."
++
++ # Spirits (common/ideas/CAN_ideas.txt)
++ CAN_ccf_programme:0 "The Regina Manifesto"
++ CAN_ccf_programme_desc:0 "The CCF's founding programme promises a co-operative commonwealth: planned production, public ownership of key industries and social security for all."
++ CAN_ccf_programme_2:0 "The Co-operative Commonwealth"
++ CAN_ccf_programme_2_desc:0 "Public health care, planned investment and a growing welfare state have turned the CCF's manifesto into the way Canada is governed."
++ CAN_liberal_programme:0 "The Liberal Ascendancy"
++ CAN_liberal_programme_desc:0 "The Liberals govern as managers of prosperity: open trade, public works and cautious social reform under a steady hand."
++ CAN_liberal_programme_2:0 "The Liberal Consensus"
++ CAN_liberal_programme_2_desc:0 "Pensions, hospital insurance and great public works have made the Liberal way the Canadian way."
++ CAN_pc_programme:0 "The National Policy Renewed"
++ CAN_pc_programme_desc:0 "The Progressive Conservatives promise lean government, development of the country's resources and loyalty to the British connection."
++ CAN_pc_programme_2:0 "The Northern Vision"
++ CAN_pc_programme_2_desc:0 "Roads to Resources: a Conservative Canada looks north, to the mines, oil and rivers of the Shield and the Arctic."
++ CAN_middle_power:0 "A Middle Power"
++ CAN_middle_power_desc:0 "Canada uses its standing in the United Nations, the Commonwealth and NATO to broker compromises the great powers cannot reach alone."
++ CAN_middle_power_2:0 "Pearsonian Peacekeeping"
++ CAN_middle_power_2_desc:0 "Canadian soldiers in blue berets have become a symbol of the country's place in the world, and a source of quiet national pride."
++ CAN_korea_force:0 "The Korea Special Force"
++ CAN_korea_force_desc:0 "A Canadian brigade fights under the United Nations flag in Korea, hardening a peacetime army in real combat at real cost."
++ CAN_prairie_price_supports:0 "Prairie Price Supports"
++ CAN_prairie_price_supports_desc:0 "Guaranteed minimum prices keep prairie farms solvent when world prices fall, paid for from the federal treasury."
++
++ # Events (events/Canadian_Events.txt)
++ CanTrade.1.b:0 "Offer a free trade area instead"
++ CCF.1.moderate:0 "Adopt the Winnipeg Declaration"
++ CCF.1.radical:0 "Stand by the Regina Manifesto"
++ canada.2.t:0 "Canada Offers a Brigade"
++ canada.2.d:0 "Ottawa has answered the United Nations' call. The Canadian government offers to send the 25th Canadian Infantry Brigade, with destroyers and transport aircraft, to fight beside our forces against the northern invasion."
++ canada.2.a:0 "We gratefully accept."
++ canada.2.b:0 "We do not need foreign troops."
++ canada.3.t:0 "Canada Proposes the St. Lawrence Seaway"
++ canada.3.d:0 "The Canadian government proposes a joint project to deepen the St. Lawrence and open the Great Lakes to ocean-going ships, with power dams at the International Rapids. Ottawa has made clear it will build the waterway alone if we decline."
++ canada.3.a:0 "Build it together."
++ canada.3.b:0 "Let the Canadians build it themselves."
++ canada.4.t:0 "An All-Canadian Seaway"
++ canada.4.d:0 "There will be no American partner. Canada will dig the channels, build the locks and raise the money on its own, and the Seaway will be entirely Canadian."
++ canada.4.a:0 "We will build it ourselves."
++ canada.5.t:0 "Canada Proposes a Joint Air Defence Command"
++ canada.5.d:0 "Ottawa proposes to integrate the air defences of our two countries under a single North American command, with a Canadian deputy commander and radar networks across the Canadian north."
++ canada.5.a:0 "Sign the NORAD agreement."
++ canada.5.b:0 "Continental air defence will remain an American affair."
++ canada.6.t:0 "Washington Declines a Joint Command"
++ canada.6.d:0 "The Americans have turned down a joint air defence command. Canada must watch its own northern skies, and the Mid-Canada Line will be built with Canadian money alone."
++ canada.6.a:0 "We will guard our own skies."
++ canada.7.t:0 "Canada Proposes a Trade Agreement"
++ canada.7.d:0 "The Canadian government proposes a bilateral agreement to lower tariffs on each other's goods, building on the old preferences between our countries."
++ canada.7.a:0 "Sign the agreement."
++ canada.7.b:0 "Decline politely."
++ canada.8.t:0 "Canada Proposes a Columbia River Treaty"
++ canada.8.d:0 "Ottawa proposes to build storage dams on the Canadian Columbia that would control floods and raise output at our dams downstream. In return it asks for a share of the extra power and help with the cost."
++ canada.8.a:0 "A fair bargain for both."
++ canada.8.b:0 "We will manage our own river."

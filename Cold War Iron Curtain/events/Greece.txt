@@ -744,27 +744,54 @@ option = {
 }
 
 
+# greece.10: South Korea answers Greece's offer of an expeditionary battalion (sent by GRE_Support_the_Korean_War). ROOT = KOR, FROM = GRE.
 country_event = {
 	id = greece.10
- immediate = { }
-    title = greece.10.t2
-	desc = "greece.10.d"
+	title = greece.10.title
+	desc = greece.10.desc
 	picture = GFX_korean_war_two
 
 	is_triggered_only = yes
 	fire_only_once = yes
 
 	option = {
-	   name = greece.10.a2
-	   ai_chance = { base = 95 }
-	   KOR = {
-	      add_manpower = 1000
-	    }
-    }
-    option = {
-    name = greece.10.b2
-    ai_chance = { base = 5 }
-    }
+		name = greece.10.accept
+		ai_chance = { base = 95 }
+		if = {
+			limit = {
+				FROM = {
+					has_manpower > 999
+					NOT = { has_war_with = ROOT }
+				}
+			}
+			add_manpower = 1000
+			add_opinion_modifier = {
+				target = FROM
+				modifier = small_increase
+			}
+			add_to_variable = { global.UNCOM_ground_count = 1 }
+			FROM = {
+				add_manpower = -1000
+				send_equipment = {
+					equipment = infantry_equipment
+					amount = 1000
+					target = ROOT
+				}
+				army_experience = 5
+				set_country_flag = UNCOM_ground_done
+				set_country_flag = GRE_Sparta_Battalion_sent
+			}
+		}
+		FROM = { country_event = { id = greece.26 days = 1 } }
+	}
+	option = {
+		name = greece.10.refuse
+		ai_chance = { base = 5 }
+		FROM = {
+			set_country_flag = GRE_korea_offer_refused
+			country_event = { id = greece.26 days = 1 }
+		}
+	}
 }
 
 country_event = {
@@ -1035,4 +1062,244 @@ country_event = {
 		news_event = greece_coup_1967_news.5
 		add_stability = 0.05
     }
+}
+
+###################################
+# 1950s diplomacy (50s_GRE focus tree)
+###################################
+
+# greece.20: Greece asks Washington to treat it as a firm ally (sphere request). Sent by GRE_Recognize_USA / GRE_fix_relations_USA. ROOT = USA, FROM = GRE.
+country_event = {
+	id = greece.20
+	title = greece.20.t
+	desc = greece.20.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = greece.20.a
+		ai_chance = {
+			base = 90
+			modifier = {
+				FROM = {
+					OR = {
+						has_government = communism
+						has_government = maoism
+					}
+				}
+				factor = 0
+			}
+		}
+		add_opinion_modifier = {
+			target = FROM
+			modifier = small_increase
+		}
+		FROM = {
+			set_country_flag = GRE_US_alignment_accepted
+			set_temp_variable = { New_sphere_leader = USA.id }
+			add_to_sphere = yes
+			country_event = { id = greece.21 days = 1 }
+		}
+	}
+	option = {
+		name = greece.20.b
+		ai_chance = { base = 10 }
+		FROM = {
+			set_country_flag = GRE_US_alignment_refused
+			country_event = { id = greece.21 days = 1 }
+		}
+	}
+}
+
+# greece.21: Washington's answer reaches Athens. ROOT = GRE.
+country_event = {
+	id = greece.21
+	title = greece.21.t
+	desc = {
+		text = greece.21.d_yes
+		trigger = { has_country_flag = GRE_US_alignment_accepted }
+	}
+	desc = {
+		text = greece.21.d_no
+		trigger = { NOT = { has_country_flag = GRE_US_alignment_accepted } }
+	}
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = greece.21.a
+		trigger = { has_country_flag = GRE_US_alignment_accepted }
+		add_stability = 0.02
+	}
+	option = {
+		name = greece.21.b
+		trigger = { NOT = { has_country_flag = GRE_US_alignment_accepted } }
+		add_opinion_modifier = {
+			target = USA
+			modifier = small_decrease
+		}
+	}
+}
+
+# greece.23: Greece offers the United States air and naval facilities (the October 1953 bases agreement). Sent by GRE_USA_bases_1 / GRE_USA_bases. ROOT = USA, FROM = GRE.
+country_event = {
+	id = greece.23
+	title = greece.23.t
+	desc = greece.23.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = greece.23.a
+		ai_chance = { base = 85 }
+		add_opinion_modifier = {
+			target = FROM
+			modifier = small_increase
+		}
+		FROM = {
+			set_country_flag = GRE_US_bases_agreed
+			give_military_access = USA
+			diplomatic_relation = {
+				country = USA
+				relation = docking_rights
+				active = yes
+			}
+		}
+		send_equipment = {
+			equipment = infantry_equipment
+			amount = 1000
+			target = FROM
+		}
+		FROM = { country_event = { id = greece.24 days = 1 } }
+	}
+	option = {
+		name = greece.23.b
+		ai_chance = { base = 15 }
+		FROM = {
+			set_country_flag = GRE_US_bases_refused
+			country_event = { id = greece.24 days = 1 }
+		}
+	}
+}
+
+# greece.24: The American answer on the bases. ROOT = GRE.
+country_event = {
+	id = greece.24
+	title = greece.24.t
+	desc = {
+		text = greece.24.d_yes
+		trigger = { has_country_flag = GRE_US_bases_agreed }
+	}
+	desc = {
+		text = greece.24.d_no
+		trigger = { NOT = { has_country_flag = GRE_US_bases_agreed } }
+	}
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = greece.24.a
+		trigger = { has_country_flag = GRE_US_bases_agreed }
+		add_stability = -0.02
+	}
+	option = {
+		name = greece.24.b
+		trigger = { NOT = { has_country_flag = GRE_US_bases_agreed } }
+		add_political_power = 25
+	}
+}
+
+# greece.26: Seoul's answer on the Greek expeditionary battalion. ROOT = GRE.
+country_event = {
+	id = greece.26
+	title = greece.26.t
+	desc = {
+		text = greece.26.d_yes
+		trigger = { has_country_flag = GRE_Sparta_Battalion_sent }
+	}
+	desc = {
+		text = greece.26.d_no
+		trigger = { NOT = { has_country_flag = GRE_Sparta_Battalion_sent } }
+	}
+	picture = GFX_korean_war_two
+
+	is_triggered_only = yes
+
+	option = {
+		name = greece.26.a
+		trigger = { has_country_flag = GRE_Sparta_Battalion_sent }
+		add_war_support = 0.02
+	}
+	option = {
+		name = greece.26.b
+		trigger = { NOT = { has_country_flag = GRE_Sparta_Battalion_sent } }
+		add_war_support = -0.02
+	}
+}
+
+# greece.28: Greece applies for association with the European Economic Community (the 1961 Athens Agreement). Sent by GRE_Gree_EEC to an EEC member. FROM = GRE.
+country_event = {
+	id = greece.28
+	title = greece.28.t
+	desc = greece.28.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = greece.28.a
+		ai_chance = { base = 80 }
+		add_opinion_modifier = {
+			target = FROM
+			modifier = small_increase
+		}
+		FROM = {
+			set_country_flag = GRE_EEC_association
+			add_opinion_modifier = {
+				target = ROOT
+				modifier = small_increase
+			}
+			country_event = { id = greece.29 days = 1 }
+		}
+	}
+	option = {
+		name = greece.28.b
+		ai_chance = { base = 20 }
+		FROM = {
+			set_country_flag = GRE_EEC_association_refused
+			country_event = { id = greece.29 days = 1 }
+		}
+	}
+}
+
+# greece.29: The Community's answer reaches Athens. ROOT = GRE.
+country_event = {
+	id = greece.29
+	title = greece.29.t
+	desc = {
+		text = greece.29.d_yes
+		trigger = { has_country_flag = GRE_EEC_association }
+	}
+	desc = {
+		text = greece.29.d_no
+		trigger = { NOT = { has_country_flag = GRE_EEC_association } }
+	}
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = {
+		name = greece.29.a
+		trigger = { has_country_flag = GRE_EEC_association }
+		add_political_power = 25
+	}
+	option = {
+		name = greece.29.b
+		trigger = { NOT = { has_country_flag = GRE_EEC_association } }
+		add_stability = -0.02
+	}
 }

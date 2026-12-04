@@ -15,6 +15,13 @@ focus_tree = {
 		position = { x = 2250 y = 20 }
 	}
 
+	# Loaded by soviet_leader_change.8 (fired from the Bulganin tree's Bulg.9). No successor tree.
+	# CPSU strength: the cpsu_party_strength dynamic modifier reads cpsu_strength_pp (daily political power)
+	# and cpsu_strength_stability (stability and drift defence). Focuses below move those two variables.
+
+	###################
+	##### OPENING #####
+	###################
 	focus = {
 		id = SOV_molotov_union
 		icon = GFX_SOV_Molotov_union
@@ -22,11 +29,13 @@ focus_tree = {
 		x = 15
 		y = 0
 		completion_reward = {
-			add_to_variable = {
-				party_strength = 0.03
-				tooltip = party_strength_tt
-			}
 			set_cosmetic_tag = SOV_FLAG
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = cpsu_party_strength } } }
+				if = { limit = { NOT = { has_variable = cpsu_strength_pp } } set_variable = { cpsu_strength_pp = 0 } }
+				if = { limit = { NOT = { has_variable = cpsu_strength_stability } } set_variable = { cpsu_strength_stability = 0 } }
+				add_dynamic_modifier = { modifier = cpsu_party_strength }
+			}
 		}
 	}
 	focus = {
@@ -36,12 +45,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_molotov_union
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			add_political_power = 50
-			add_stability = -0.05
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
+			add_stability = -0.03
 			country_event = SOV_Molotov.1
 		}
 	}
@@ -56,23 +66,17 @@ focus_tree = {
 		x = 0
 		y = 1
 		completion_reward = {
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = party_strength_tt
-			}
 			country_event = SOV_Molotov.2
-			set_variable = { cpsu_strength_pp = 0.15 }  
-			set_variable = { cpsu_strength_stability = 0.10 }
-
-			add_dynamic_modifier = {
-				modifier = cpsu_party_strength
-			}
-			hidden_effect = {
-            set_country_flag = SOV_sotu_SOV_Mass_reshuffles_and_dismissals_in_the_party_and_administrative_apparatus
-			}
-			SOV_sotu_sub_SOV_Mass_reshuffles_and_dismissals_in_the_party_and_administrative_apparatus = yes
+			add_to_variable = { cpsu_strength_pp = 0.10 tooltip = SOV_MOL_cpsu_pp_tt }
+			add_to_variable = { cpsu_strength_stability = 0.03 tooltip = SOV_MOL_cpsu_stab_tt }
+			force_update_dynamic_modifier = yes
+			SOV_sotu_add_SOV_Mass_reshuffles_and_dismissals_in_the_party_and_administrative_apparatus = yes
+			set_variable = { SOV_sotu_end_SOV_Mass_reshuffles_and_dismissals_in_the_party_and_administrative_apparatus = global.num_days }
+			add_to_variable = { SOV_sotu_end_SOV_Mass_reshuffles_and_dismissals_in_the_party_and_administrative_apparatus = 365 }
+			country_event = { id = SOV_sotu.10 days = 365 }
+			custom_effect_tooltip = SOV_MOL_reshuffle_end_tt
 		}
-	}	
+	}
 	focus = {
 		id = SOV_kaganovich_second_secretary
 		icon = GFX_SOV_kaga_chairman
@@ -80,16 +84,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reorganise_the_presidium
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
 			custom_effect_tooltip = SOV_mpres_reveal_kaganovich
-			add_political_power = 50
-			add_to_variable = {
-				kaganovich_support = 0.15
-				tooltip = hardline_strength_tt
-			}
+			add_to_variable = { cpsu_strength_pp = 0.03 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
 			country_event = SOV_Molotov.3
 		}
 	}
@@ -100,16 +101,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_kaganovich_second_secretary
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = revisionism_shift_tt
-			}
-			add_manpower = -2
-			add_stability = -0.05
+			set_country_flag = SOV_MOL_mikoyan_arrested
+			add_stability = -0.04
+			add_to_variable = { cpsu_strength_stability = 0.01 tooltip = SOV_MOL_cpsu_stab_tt }
+			force_update_dynamic_modifier = yes
 			country_event = SOV_Molotov.6
 		}
 	}
@@ -120,16 +119,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_kaganovich_second_secretary
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = revisionism_shift_tt
-			}
-			add_manpower = -2
-			add_stability = -0.05
+			set_country_flag = SOV_MOL_podgorny_arrested
+			add_stability = -0.04
+			add_to_variable = { cpsu_strength_stability = 0.01 tooltip = SOV_MOL_cpsu_stab_tt }
+			force_update_dynamic_modifier = yes
 			country_event = SOV_Molotov.7
 		}
 	}
@@ -141,19 +138,15 @@ focus_tree = {
 			focus = SOV_arrest_podgorny_kirichenko
 			focus = SOV_arrest_mikoyan_pospelov
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 2
 		completion_reward = {
 			custom_effect_tooltip = SOV_mpres_reveal_suslov
-			add_to_variable = {
-				ideology_strength = 0.15
-				tooltip = hardline_strength_tt
-			}
-			SOV_sotu_sub_SOV_Mass_reshuffles_and_dismissals_in_the_party_and_administrative_apparatus = no
-			add_to_variable = { cpsu_strength_stability = 0.05 }
-			add_to_variable = { cpsu_strength_pp = -0.05 }
-			add_political_power = 20
+			SOV_sotu_sub_SOV_Mass_reshuffles_and_dismissals_in_the_party_and_administrative_apparatus = yes
+			add_to_variable = { cpsu_strength_stability = 0.03 tooltip = SOV_MOL_cpsu_stab_tt }
+			add_to_variable = { cpsu_strength_pp = -0.05 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
 			country_event = SOV_Molotov.8
 		}
 	}
@@ -164,15 +157,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_finalize_the_cc_clean
 		}
-		cost = 8
+		cost = 5
 		x = 4
 		y = 0
 		completion_reward = {
 			custom_effect_tooltip = SOV_mpres_reveal_shelepin
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = revisionism_shift_tt
-			}
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -182,18 +173,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reorganise_kgb
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
 			SOV_sotu_add_SOV_Shelepin_KGB = yes
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = party_strength_tt
-			}
 			country_event = SOV_Molotov.5
 		}
-	}	
+	}
 	focus = {
 		id = SOV_release_vasily
 		icon = GFX_SOV_reorg_kgb
@@ -201,15 +188,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_shelepin_empower
 		}
-		cost = 8
+		cost = 3
 		x = -1
 		y = 2
 		completion_reward = {
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = hardline_strength_tt
-			}
-			add_stability = +0.03
+			add_stability = 0.02
+			add_war_support = 0.01
 			country_event = SOV_Molotov.9
 		}
 	}
@@ -220,13 +204,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_shelepin_empower
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 2
 		completion_reward = {
 			SOV_sotu_add_SOV_Kruglov_MVD = yes
 			custom_effect_tooltip = SOV_mpres_reveal_kruglov
-			add_stability = -0.015
+			add_stability = -0.02
 			country_event = SOV_Molotov.10
 		}
 	}
@@ -240,15 +224,16 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_release_vasily
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			add_manpower = -3000
 			add_timed_idea = {
 				idea = SOV_MGB_ongoing_Purge
 				days = 180
 			}
+			set_temp_variable = { corruption_change_temp = -0.03 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -258,19 +243,15 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_finalize_the_cc_clean
 		}
-		cost = 8
+		cost = 5
 		x = -4
 		y = 0
 		completion_reward = {
-			add_political_power = 50
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = party_strength_tt
-			}
 			SOV_sotu_add_recently_reshuffled_council_of_ministers = yes
 			set_variable = { SOV_sotu_end_recently_reshuffled_council_of_ministers = global.num_days }
-			add_to_variable = { SOV_sotu_end_recently_reshuffled_council_of_ministers = 2 }
-			country_event = { id = SOV_sotu.30 days = 2 }
+			add_to_variable = { SOV_sotu_end_recently_reshuffled_council_of_ministers = 180 }
+			country_event = { id = SOV_sotu.30 days = 180 }
+			custom_effect_tooltip = SOV_MOL_council_end_tt
 		}
 	}
 	focus = {
@@ -280,17 +261,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reorganise_ministers
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
 			SOV_sotu_add_SOV_Chairman_Malenkov = yes
 			custom_effect_tooltip = SOV_mpres_reveal_malenkov
-			add_stability = 0.05
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = revisionism_shift_tt
-			}
 		}
 	}
 	focus = {
@@ -300,16 +276,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reorganise_ministers
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
 			SOV_sotu_add_SOV_Gosplan_Bulganin = yes
 			custom_effect_tooltip = SOV_mpres_reveal_bulganin
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = party_strength_tt
-			}
+			step_towards_planned = yes
 		}
 	}
 	focus = {
@@ -322,16 +295,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_Malenkov_Chairman
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 2
 		completion_reward = {
 			SOV_sotu_add_SOV_Deputy_Chairman_Shepilov = yes
 			custom_effect_tooltip = SOV_mpres_reveal_shepilov
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = party_strength_tt
-			}
 			country_event = SOV_Molotov.15
 		}
 	}
@@ -342,15 +311,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_Shepilov_Deputy
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 3
 		completion_reward = {
 			custom_effect_tooltip = SOV_mpres_reveal_konev
-			add_to_variable = {
-				party_strength = 0.15
-				tooltip = hardline_strength_tt
-			}
+			add_stability = 0.02
+			add_war_support = -0.02
 			country_event = SOV_Molotov.16
 		}
 	}
@@ -387,9 +354,14 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			custom_effect_tooltip = SOV_mpres_reveal_generic
+			SOV_sotu_add_SOV_Chairman_Molotov = yes
 			country_event = SOV_Molotov.18
 		}
 	}
+
+	##########################
+	##### FOREIGN POLICY #####
+	##########################
 	focus = {
 		id = SOV_shock_brigade_of_the_world_proletariat
 		icon = GFX_generic_focus_military_massed_infantry
@@ -411,11 +383,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_Molotov_Vision
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			add_to_variable = { cpsu_strength_pp = 0.03 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
+			step_towards_planned = yes
 		}
 	}
 	focus = {
@@ -425,11 +399,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_Molotov_Vision
 		}
-		cost = 8
+		cost = 3
 		x = 4
 		y = 1
 		completion_reward = {
-			# placeholder
+			set_country_flag = SOV_MOL_peoples_commissariats
+			add_political_power = 25
+			add_stability = -0.01
 		}
 	}
 	focus = {
@@ -439,11 +415,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_Molotov_Vision
 		}
-		cost = 8
+		cost = 5
 		x = 8
 		y = 1
 		completion_reward = {
-			# placeholder
+			step_towards_public = yes
 		}
 	}
 	focus = {
@@ -453,11 +429,23 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_shock_brigade_of_the_world_proletariat
 		}
-		cost = 8
+		cost = 5
 		x = -2
 		y = 1
 		completion_reward = {
-			# placeholder
+			set_global_flag = SOV_MOL_peaceful_coexistence_denounced
+			if = {
+				limit = { check_variable = { army_level_value < 20 } }
+				increase_military_policy = yes
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
+			if = {
+				limit = { country_exists = PRC NOT = { has_war_with = PRC } }
+				PRC = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
 		}
 	}
 	focus = {
@@ -467,11 +455,15 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_shock_brigade_of_the_world_proletariat
 		}
-		cost = 8
+		cost = 5
 		x = 2
 		y = 1
+		bypass = { has_country_flag = SOV_comecon_audit_efficiency }
 		completion_reward = {
-			COMECON_audit_institute = yes
+			if = {
+				limit = { NOT = { has_country_flag = SOV_comecon_audit_efficiency } }
+				COMECON_audit_institute = yes
+			}
 		}
 	}
 	focus = {
@@ -481,11 +473,37 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_denounce_peaceful_coexistence_doctrine
 		}
-		cost = 8
+		available = {
+			date > 1959.1.2
+		}
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = {
+					country_exists = CUB
+					CUB = {
+						NOT = { has_war_with = ROOT }
+						OR = {
+							has_government = communism
+							has_government = maoism
+							has_government = trotskyism
+							has_government = socialist
+						}
+					}
+				}
+				custom_effect_tooltip = SOV_MOL_cuba_offer_tt
+				CUB = { country_event = SOV_Molotov.19 }
+			}
+			else_if = {
+				limit = { country_exists = CUB }
+				custom_effect_tooltip = SOV_MOL_cuba_underground_tt
+				CUB = { add_popularity = { ideology = communism popularity = 0.05 } }
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -495,11 +513,30 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_support_castros_revolution
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = { has_country_flag = SOV_MOL_cuba_patron country_exists = CUB }
+				add_political_power = -25
+				CUB = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 25 }
+						cwic_add_development_progress = yes
+					}
+					set_temp_variable = { ci_light = 1 }
+					cwic_add_consumer_industry = yes
+				}
+			}
+			else_if = {
+				limit = { country_exists = CUB }
+				custom_effect_tooltip = SOV_MOL_cuba_not_ally_tt
+				CUB = { add_popularity = { ideology = communism popularity = 0.03 } }
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -509,11 +546,21 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_support_castros_revolution
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = { has_country_flag = SOV_MOL_cuba_patron country_exists = CUB }
+				set_global_flag = SOV_MOL_cuba_fortified
+				send_equipment = { equipment = infantry_equipment amount = 3000 target = CUB }
+				send_equipment = { equipment = artillery_equipment amount = 100 target = CUB }
+				CUB = { add_war_support = 0.05 }
+			}
+			else = {
+				custom_effect_tooltip = SOV_MOL_cuba_not_ally_tt
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -526,11 +573,20 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_prepare_cuba_for_us_invasion
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 2
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = { country_exists = USA }
+				USA = {
+					add_popularity = { ideology = communism popularity = 0.01 }
+					add_opinion_modifier = { target = ROOT modifier = small_decrease }
+				}
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -540,11 +596,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_analyze_comecon_efficiency
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# placeholder
+			indochina_struggle_add_communist_military_points = yes
+			set_country_flag = CWIC_volunteers_to_VIN
+			set_country_flag = CWIC_volunteers_to_COG
+			custom_effect_tooltip = SOV_MOL_volunteer_intent_tt
 		}
 	}
 	focus = {
@@ -554,11 +613,31 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_analyze_comecon_efficiency
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = {
+					any_other_country = {
+						OR = { tag = POL tag = HUN tag = DDR tag = CZE tag = ROM tag = BUL }
+						check_variable = { Sphere_Leader = ROOT.id }
+						NOT = { has_war_with = ROOT }
+					}
+				}
+				custom_effect_tooltip = SOV_MOL_bloc_confront_tt
+				every_other_country = {
+					limit = {
+						OR = { tag = POL tag = HUN tag = DDR tag = CZE tag = ROM tag = BUL }
+						check_variable = { Sphere_Leader = ROOT.id }
+						NOT = { has_war_with = ROOT }
+					}
+					country_event = SOV_Molotov.21
+				}
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -571,11 +650,25 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_deal_with_eastern_bloc_revisionists
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 2
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = {
+					country_exists = YUG
+					YUG = { NOT = { has_war_with = ROOT } NOT = { check_variable = { Sphere_Leader = ROOT.id } } }
+				}
+				custom_effect_tooltip = SOV_MOL_yugoslavia_tt
+				YUG = { country_event = SOV_Molotov.22 }
+			}
+			else_if = {
+				limit = { country_exists = YUG YUG = { check_variable = { Sphere_Leader = ROOT.id } } }
+				YUG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -585,13 +678,19 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_the_question_of_yugoslavia
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			set_country_flag = SOV_Komintern_Reestablished
+			news_event = SOV_KAG.4
+			add_timed_idea = { idea = SOV_MOL_komintern_revived days = 730 }
 		}
 	}
+
+	#################
+	##### PARTY #####
+	#################
 	focus = {
 		id = SOV_reinforce_democratic_centralism
 		icon = GFX_Democratic_Centralism
@@ -599,11 +698,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_resume_zhdanov_and_stalins_proposals
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# placeholder
+			add_to_variable = { cpsu_strength_stability = 0.02 tooltip = SOV_MOL_cpsu_stab_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -613,11 +713,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_resume_zhdanov_and_stalins_proposals
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# placeholder
+			set_temp_variable = { corruption_change_temp = -0.04 }
+			cwic_change_corruption = yes
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -627,11 +729,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reinforce_democratic_centralism
 		}
-		cost = 8
+		cost = 3
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			add_to_variable = { cpsu_strength_pp = 0.03 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -641,11 +744,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reintroduce_party_bureaucrat_privilege_cuts
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			set_temp_variable = { corruption_change_temp = -0.03 }
+			cwic_change_corruption = yes
+			add_to_variable = { cpsu_strength_pp = -0.02 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -655,11 +761,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_simplify_order_of_party_conference_convocations
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			add_timed_idea = { idea = SOV_MOL_self_criticism days = 365 }
 		}
 	}
 	focus = {
@@ -669,11 +775,18 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_encourage_rank_and_file_criticism_of_bureaucrats
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = { check_variable = { education_level_value < 20 } }
+				increase_education_rate = yes
+			}
+			else = {
+				custom_effect_tooltip = SOV_MOL_spending_cap_tt
+			}
+			add_political_power = -25
 		}
 	}
 	focus = {
@@ -686,13 +799,19 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_mandatory_ideological_courses_for_all_officials
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 4
 		completion_reward = {
-			# placeholder
+			add_to_variable = { cpsu_strength_pp = 0.03 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
+			set_country_flag = SOV_MOL_young_cadres
 		}
 	}
+
+	####################
+	##### SECURITY #####
+	####################
 	focus = {
 		id = SOV_merge_mvd_and_kgb
 		icon = GFX_SOV_Replace_Fedorchuk_with_Chebrikov_as_Head_of_KGB
@@ -700,11 +819,17 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_rename_ministries_to_peoples_commissariats
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = { check_variable = { policing_level_value < 20 } }
+				increase_cpi_policy = yes
+			}
+			else = {
+				custom_effect_tooltip = SOV_MOL_spending_cap_tt
+			}
 		}
 	}
 	focus = {
@@ -714,11 +839,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_rename_ministries_to_peoples_commissariats
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# placeholder
+			add_to_variable = { cpsu_strength_stability = 0.02 tooltip = SOV_MOL_cpsu_stab_tt }
+			force_update_dynamic_modifier = yes
+			set_temp_variable = { corruption_change_temp = -0.01 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -735,7 +863,8 @@ focus_tree = {
 		x = 0
 		y = 2
 		completion_reward = {
-			# placeholder
+			set_country_flag = SOV_MOL_nkvd_reinstated
+			add_timed_idea = { idea = SOV_MOL_nkvd_restored days = 730 }
 		}
 	}
 	focus = {
@@ -745,11 +874,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reinstate_the_nkvd
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			custom_effect_tooltip = SOV_MOL_shelepin_test_tt
+			country_event = SOV_Molotov.23
 		}
 	}
 	focus = {
@@ -759,13 +889,19 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_test_shelepins_loyalty
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			set_temp_variable = { corruption_change_temp = -0.05 }
+			cwic_change_corruption = yes
+			add_stability = -0.01
 		}
 	}
+
+	###################
+	##### ECONOMY #####
+	###################
 	focus = {
 		id = SOV_reiterate_class_struggle_under_socialism
 		icon = GFX_FocusTrueSocialismForMongolia
@@ -773,11 +909,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_the_future_of_socialist_construction
 		}
-		cost = 8
+		cost = 3
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			add_to_variable = { cpsu_strength_stability = 0.01 tooltip = SOV_MOL_cpsu_stab_tt }
+			force_update_dynamic_modifier = yes
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -791,7 +929,15 @@ focus_tree = {
 		x = -1
 		y = 1
 		completion_reward = {
-			# placeholder
+			step_towards_planned = yes
+			if = {
+				limit = { NOT = { has_country_flag = SOV_sotu_five_year_plan } }
+				SOV_sotu_add_five_year_plan = yes
+				set_variable = { SOV_sotu_end_five_year_plan = global.num_days }
+				add_to_variable = { SOV_sotu_end_five_year_plan = 1825 }
+				country_event = { id = SOV_sotu.14 days = 1825 }
+				custom_effect_tooltip = SOV_MOL_fyp_end_tt
+			}
 		}
 	}
 	focus = {
@@ -801,11 +947,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reiterate_class_struggle_under_socialism
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# placeholder
+			set_country_flag = SOV_MOL_reforms_sidelined
+			add_timed_idea = { idea = SOV_MOL_reformists_sidelined days = 365 }
 		}
 	}
 	focus = {
@@ -818,11 +965,19 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_sideline_reformist_proposals
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 2
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = { check_variable = { current_media_policy > 2 } }
+				set_temp_variable = { policy_target_temp = 2 }
+				swap_media_ideas = yes
+			}
+			else = {
+				custom_effect_tooltip = SOV_MOL_media_already_tt
+			}
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -832,11 +987,20 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_bring_back_the_zhdanovshchina
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
+			else = {
+				custom_effect_tooltip = SOV_MOL_spending_cap_tt
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -858,14 +1022,20 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_draft_next_phase_in_building_socialism
 		}
-		cost = 8
+		available = {
+			date > 1961.10.1
+		}
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# placeholder
+			set_country_flag = SOV_MOL_XXII_congress
+			add_stability = 0.03
+			add_to_variable = { cpsu_strength_pp = 0.03 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
-		focus = {
+	focus = {
 		id = SOV_task_of_building_communism
 		icon = GFX_generic_focus_politics_revolutionary_vanguard
 		relative_position_id = SOV_xxii_congress_of_the_cpsu
@@ -876,9 +1046,20 @@ focus_tree = {
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { check_variable = { welfare_level_value < 20 } }
+				increase_welfare_rate = yes
+			}
+			else = {
+				custom_effect_tooltip = SOV_MOL_spending_cap_tt
+			}
+			add_stability = 0.02
 		}
 	}
+
+	######################
+	##### PHILOSOPHY #####
+	######################
 	focus = {
 		id = SOV_revive_1947_philosophy_discussion
 		icon = GFX_focus_generic_election
@@ -886,11 +1067,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_task_of_building_communism
 		}
-		cost = 8
+		cost = 3
 		x = -6
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_timed_idea = { idea = SOV_MOL_philosophy_discussion days = 365 }
 		}
 	}
 	focus = {
@@ -900,11 +1081,16 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_task_of_building_communism
 		}
-		cost = 8
+		cost = 5
 		x = -3
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			SOV_sotu_add_SOV_Stalinist_Cult = yes
+			add_war_support = 0.02
+			if = {
+				limit = { country_exists = ALB NOT = { has_war_with = ALB } }
+				ALB = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
 		}
 	}
 	focus = {
@@ -918,7 +1104,7 @@ focus_tree = {
 		x = 2
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_timed_idea = { idea = SOV_MOL_cultural_revolution days = 720 }
 		}
 	}
 	focus = {
@@ -932,7 +1118,16 @@ focus_tree = {
 		x = 7
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { NOT = { has_country_flag = SOV_sotu_Joint_Planning_Commission_Empowered } }
+				SOV_sotu_add_Joint_Planning_Commission = yes
+				set_variable = { SOV_sotu_end_Joint_Planning_Commission = global.num_days }
+				add_to_variable = { SOV_sotu_end_Joint_Planning_Commission = 1095 }
+				country_event = { id = SOV_sotu.5 days = 1095 }
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -942,11 +1137,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_revive_1947_philosophy_discussion
 		}
-		cost = 8
+		cost = 3
 		x = -1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_political_power = 25
 		}
 	}
 	focus = {
@@ -956,11 +1151,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_revive_1947_philosophy_discussion
 		}
-		cost = 8
+		cost = 3
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_popularity = { ideology = communism popularity = 0.02 }
 		}
 	}
 	focus = {
@@ -973,11 +1168,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_condemn_bourgeois_philosophy
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_temp_variable = { secondary_change = 0.3 }
+			nep_ed_increase_secondary = yes
 		}
 	}
 	focus = {
@@ -987,11 +1183,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reassert_dialectical_historical_materialism
 		}
-		cost = 8
+		cost = 3
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_political_power = 25
 		}
 	}
 	focus = {
@@ -1001,11 +1197,20 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_commission_new_philosophy_textbook
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { NOT = { has_country_flag = SOV_sotu_idea_SOV_Pavlovian_Session } }
+				SOV_sotu_add_idea_SOV_Pavlovian_Session = yes
+				set_variable = { SOV_sotu_end_idea_SOV_Pavlovian_Session = global.num_days }
+				add_to_variable = { SOV_sotu_end_idea_SOV_Pavlovian_Session = 365 }
+				country_event = { id = SOV_sotu.15 days = 365 }
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -1015,11 +1220,20 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_commission_new_philosophy_textbook
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { NOT = { has_country_flag = SOV_sotu_SOV_Updated_Curricula } }
+				SOV_sotu_add_SOV_Updated_Curricula = yes
+				set_variable = { SOV_sotu_end_SOV_Updated_Curricula = global.num_days }
+				add_to_variable = { SOV_sotu_end_SOV_Updated_Curricula = 730 }
+				country_event = { id = SOV_sotu.13 days = 730 }
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -1032,11 +1246,16 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_mandatory_dialectical_materialism_universities
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_tech_bonus = {
+				name = SOV_dialectical_materialism_foundation_of_science
+				bonus = 0.25
+				uses = 1
+				category = chemistry
+			}
 		}
 	}
 	focus = {
@@ -1046,11 +1265,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_dialectical_materialism_foundation_of_science
 		}
-		cost = 8
+		cost = 3
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_to_variable = { cpsu_strength_stability = 0.01 tooltip = SOV_MOL_cpsu_stab_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -1060,13 +1280,17 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_mandatory_study_modern_revisionism
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_timed_idea = { idea = SOV_MOL_workers_olympiad days = 365 }
 		}
 	}
+
+	###################
+	##### CULTURE #####
+	###################
 	focus = {
 		id = SOV_soviet_film_industry
 		icon = GFX_Beg_Soviets_to_return_industry
@@ -1074,11 +1298,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_continue_cult_of_lenin_stalin
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_temp_variable = { ci_light = 1 }
+			set_temp_variable = { ci_basic_out = 0.02 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
@@ -1088,11 +1314,30 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_soviet_film_industry
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = {
+					OR = {
+						AND = { country_exists = PRC PRC = { NOT = { has_war_with = ROOT } } }
+						AND = { country_exists = ALB ALB = { NOT = { has_war_with = ROOT } } }
+					}
+				}
+				custom_effect_tooltip = SOV_MOL_exchange_tt
+				if = {
+					limit = { country_exists = PRC PRC = { NOT = { has_war_with = ROOT } } }
+					PRC = { country_event = SOV_Molotov.11 }
+				}
+				if = {
+					limit = { country_exists = ALB ALB = { NOT = { has_war_with = ROOT } } }
+					ALB = { country_event = SOV_Molotov.11 }
+				}
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -1102,11 +1347,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_soviet_film_industry
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			capital_scope = {
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
+			}
 		}
 	}
 	focus = {
@@ -1116,11 +1364,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_cultural_exchange_china_albania
 		}
-		cost = 8
+		cost = 3
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_political_power = 25
 		}
 	}
 	focus = {
@@ -1130,11 +1378,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_return_socialist_realism_architecture
 		}
-		cost = 8
+		cost = 3
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_war_support = 0.02
 		}
 	}
 	focus = {
@@ -1142,16 +1390,16 @@ focus_tree = {
 		icon = GFX_SOV_encourage_production_of_cultural_and_household_goods
 		relative_position_id = SOV_new_decree_on_music
 		prerequisite = {
-			focus = SOV_new_decree_on_music	
+			focus = SOV_new_decree_on_music
 		}
 		prerequisite = {
 			focus = SOV_promote_mayakovski_poetry
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_timed_idea = { idea = SOV_MOL_socialist_realism days = 365 }
 		}
 	}
 	focus = {
@@ -1161,30 +1409,22 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_encourage_soviet_writers
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_tech_bonus = {
+				name = SOV_promote_cult_innovation_science
+				bonus = 0.2
+				uses = 1
+				category = electronics
+			}
 		}
 	}
-	focus = {
-		id = SOV_found_komintern_science_department
-		icon = GFX_focus_generic_democratic_science
-		relative_position_id = SOV_promote_cult_innovation_science
-		prerequisite = {
-			focus = SOV_invest_epigenetics
-		}
-		prerequisite = {
-			focus = SOV_send_soviet_doctors_abroad
-		}
-		cost = 8
-		x = 0
-		y = 2
-		completion_reward = {
-			# TODO: add effects for this focus
-		}
-	}
+
+	##################################
+	##### CULTURAL REVOLUTION #####
+	##################################
 	focus = {
 		id = SOV_empower_komsomol
 		icon = GFX_Empower_the_State_Security_Apparatus
@@ -1192,11 +1432,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_commence_soviet_cultural_revolution
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			SOV_sotu_add_soviet_planned_komsomol_reform_1 = yes
 		}
 	}
 	focus = {
@@ -1206,11 +1446,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_commence_soviet_cultural_revolution
 		}
-		cost = 8
+		cost = 3
 		x = 2
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_war_support = 0.02
 		}
 	}
 	focus = {
@@ -1220,11 +1460,23 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_empower_komsomol
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			custom_effect_tooltip = SOV_MOL_shock_brigades_tt
+			hidden_effect = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT check_variable = { state_development < 2 } }
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT check_variable = { state_development < 2 } }
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 	}
 	focus = {
@@ -1234,11 +1486,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_empower_komsomol
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
+			add_to_variable = { cpsu_strength_pp = -0.02 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -1248,11 +1503,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_lessons_from_the_past
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_temp_variable = { college_change = 0.3 }
+			nep_ed_increase_college = yes
 		}
 	}
 	focus = {
@@ -1262,11 +1518,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_send_cadres_down_to_masses
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_temp_variable = { corruption_change_temp = -0.04 }
+			cwic_change_corruption = yes
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -1286,7 +1544,15 @@ focus_tree = {
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { check_variable = { education_level_value < 20 } }
+				increase_education_rate = yes
+			}
+			else = {
+				custom_effect_tooltip = SOV_MOL_spending_cap_tt
+			}
+			set_temp_variable = { secondary_change = 0.5 }
+			nep_ed_increase_secondary = yes
 		}
 	}
 	focus = {
@@ -1296,11 +1562,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reform_education_system
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_timed_idea = { idea = SOV_MOL_study_and_production days = 730 }
 		}
 	}
 	focus = {
@@ -1310,11 +1576,19 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_reform_education_system
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { NOT = { check_variable = { current_religion_policy = 2 } } }
+				set_temp_variable = { policy_target_temp = 2 }
+				swap_religious_ideas = yes
+			}
+			else = {
+				add_political_power = 25
+			}
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -1324,11 +1598,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_combine_study_with_production
 		}
-		cost = 8
+		cost = 3
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_temp_variable = { ci_elec = 1 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
@@ -1338,11 +1613,20 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_scientific_atheism_campaign
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { NOT = { has_country_flag = SOV_sotu_SOV_State_Atheism } }
+				SOV_sotu_add_SOV_State_Atheism = yes
+				set_variable = { SOV_sotu_end_SOV_State_Atheism = global.num_days }
+				add_to_variable = { SOV_sotu_end_SOV_State_Atheism = 730 }
+				country_event = { id = SOV_sotu.12 days = 730 }
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -1355,13 +1639,18 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_revive_league_militant_atheists
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_popularity = { ideology = democratic popularity = -0.02 }
+			add_stability = -0.01
 		}
 	}
+
+	##########################
+	##### PLANNED ECONOMY #####
+	##########################
 	focus = {
 		id = SOV_invest_in_cybernetics
 		icon = GFX_generic_focus_economics_market_screen
@@ -1369,11 +1658,17 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_new_kind_of_planned_economy
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { NOT = { has_country_flag = SOV_sotu_investment_in_cybernetics_3 } }
+				SOV_sotu_add_investment_in_cybernetics_2 = yes
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -1387,7 +1682,9 @@ focus_tree = {
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			step_towards_planned = yes
+			step_towards_public = yes
+			add_stability = -0.03
 		}
 	}
 	focus = {
@@ -1397,11 +1694,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_invest_in_cybernetics
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_timed_idea = { idea = SOV_MOL_new_stakhanovites days = 730 }
 		}
 	}
 	focus = {
@@ -1411,11 +1708,18 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_new_stakhanovite_movement
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { check_variable = { current_workers_policy < 7 } }
+				set_temp_variable = { policy_target_temp = 7 }
+				swap_workers_ideas = yes
+			}
+			else = {
+				add_political_power = 25
+			}
 		}
 	}
 	focus = {
@@ -1425,11 +1729,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_allow_workers_participation_economy
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_timed_idea = { idea = SOV_MOL_research_drive days = 730 }
 		}
 	}
 	focus = {
@@ -1439,11 +1743,16 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_allow_workers_participation_economy
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_tech_bonus = {
+				name = SOV_encourage_technological_innovation
+				bonus = 0.25
+				uses = 1
+				category = production
+			}
 		}
 	}
 	focus = {
@@ -1453,11 +1762,14 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_intensify_scientific_research
 		}
-		cost = 8
+		cost = 3
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_breakthrough_points = {
+				specialization = specialization_space
+				value = 1
+			}
 		}
 	}
 	focus = {
@@ -1467,11 +1779,13 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_encourage_technological_innovation
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_temp_variable = { corruption_change_temp = -0.03 }
+			cwic_change_corruption = yes
+			add_stability = -0.02
 		}
 	}
 	focus = {
@@ -1488,9 +1802,17 @@ focus_tree = {
 		x = -1
 		y = 6
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_temp_variable = { ci_basic_out = 0.03 }
+			set_temp_variable = { ci_durable_out = 0.02 }
+			cwic_add_consumer_industry = yes
+			set_temp_variable = { inflation_rate_change_temp = -0.5 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
+
+	###################
+	##### SCIENCE #####
+	###################
 	focus = {
 		id = SOV_send_soviet_doctors_abroad
 		icon = GFX_SOV_Investigation_of_Abuses_in_the_Uzbek_Cotton_Industry
@@ -1498,11 +1820,21 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_promote_cult_innovation_science
 		}
-		cost = 8
+		cost = 5
 		x = -1
 		y = 2
 		completion_reward = {
-			# TODO: add effects for this focus
+			if = {
+				limit = { check_variable = { healthcare_level_value < 20 } }
+				increase_healthcare_rate = yes
+			}
+			custom_effect_tooltip = SOV_MOL_doctors_tt
+			hidden_effect = {
+				every_other_country = {
+					limit = { check_variable = { Sphere_Leader = ROOT.id } }
+					add_opinion_modifier = { target = ROOT modifier = small_increase }
+				}
+			}
 		}
 	}
 	focus = {
@@ -1512,13 +1844,39 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_promote_cult_innovation_science
 		}
-		cost = 8
+		cost = 5
 		x = 1
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			add_tech_bonus = {
+				name = SOV_invest_epigenetics
+				bonus = 0.25
+				uses = 1
+				category = agriculture
+			}
 		}
 	}
+	focus = {
+		id = SOV_found_komintern_science_department
+		icon = GFX_focus_generic_democratic_science
+		relative_position_id = SOV_promote_cult_innovation_science
+		prerequisite = {
+			focus = SOV_invest_epigenetics
+		}
+		prerequisite = {
+			focus = SOV_send_soviet_doctors_abroad
+		}
+		cost = 5
+		x = 0
+		y = 2
+		completion_reward = {
+			add_timed_idea = { idea = SOV_MOL_komintern_science days = 730 }
+		}
+	}
+
+	##################
+	##### FINALE #####
+	##################
 	focus = {
 		id = SOV_all_union_congress_of_youth
 		icon = GFX_KKE_Congress
@@ -1535,11 +1893,11 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_bring_back_workers_olympiad
 		}
-		cost = 8
+		cost = 5
 		x = -2
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			SOV_sotu_add_soviet_planned_komsomol_reform_2 = yes
 		}
 	}
 	focus = {
@@ -1549,11 +1907,17 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_all_union_congress_of_youth
 		}
-		cost = 8
+		available = {
+			date > 1966.3.1
+		}
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_country_flag = SOV_MOL_XXIII_congress
+			add_stability = 0.03
+			add_to_variable = { cpsu_strength_pp = 0.03 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -1563,11 +1927,15 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_xxiii_congress_of_the_cpsu
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			set_country_flag = SOV_MOL_malenkov_sidelined
+			SOV_sotu_sub_SOV_Chairman_Malenkov = yes
+			add_stability = -0.02
+			add_to_variable = { cpsu_strength_pp = 0.02 tooltip = SOV_MOL_cpsu_pp_tt }
+			force_update_dynamic_modifier = yes
 		}
 	}
 	focus = {
@@ -1577,11 +1945,12 @@ focus_tree = {
 		prerequisite = {
 			focus = SOV_sideline_malenkov
 		}
-		cost = 8
+		cost = 5
 		x = 0
 		y = 1
 		completion_reward = {
-			# TODO: add effects for this focus
+			custom_effect_tooltip = SOV_MOL_suslov_choice_tt
+			country_event = SOV_Molotov.12
 		}
 	}
-}\r\n
+}

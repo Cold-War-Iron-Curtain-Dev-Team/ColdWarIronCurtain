@@ -1,0 +1,2297 @@
+diff --git a/Cold War Iron Curtain/common/ideas/POL_ideas.txt b/Cold War Iron Curtain/common/ideas/POL_ideas.txt
+new file mode 100644
+index 0000000000..0fdb37f701
+--- /dev/null
++++ b/Cold War Iron Curtain/common/ideas/POL_ideas.txt	
+@@ -0,0 +1,46 @@
++ideas = {
++	country = {
++		# An Ideological Judiciary (replaces France's FRA_state_security_court)
++		POL_idea_peoples_courts = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = POL_ideology_drift_defence
++			modifier = {
++				drift_defence_factor = 0.10
++				political_power_cost = 0.05
++			}
++		}
++		# Currency Reform: food shortages of 1951-1953 (replaces a hidden generic famine)
++		POL_idea_meat_shortages = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = POL_looming_peasants_strike
++			modifier = {
++				stability_factor = -0.05
++				cg_demand_factor = 0.05
++			}
++		}
++		# Reintroduce Ration Stamps (replaces France's fra_rationing)
++		POL_idea_rationing = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = FRA_rationing
++			modifier = {
++				cg_demand_factor = -0.10
++				stability_factor = -0.03
++				political_power_cost = 0.05
++			}
++		}
++		# Abandon Collective Agriculture: replaces enforce_collecticization
++		POL_idea_private_peasant_farming = {
++			allowed = { always = no }
++			removal_cost = -1
++			picture = LIT_invested_in_farms
++			modifier = {
++				stability_factor = 0.03
++				production_speed_agri_industrial_complex_factor = 0.10
++				political_power_factor = -0.05
++			}
++		}
++	}
++}
+diff --git a/Cold War Iron Curtain/common/national_focus/Poland_1949.txt b/Cold War Iron Curtain/common/national_focus/Poland_1949.txt
+index e458285434..10fa4276b0 100644
+--- a/Cold War Iron Curtain/common/national_focus/Poland_1949.txt	
++++ b/Cold War Iron Curtain/common/national_focus/Poland_1949.txt	
+@@ -14,7 +14,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		x = 8
+ 		y = 0
+ 		completion_reward = {
+@@ -66,7 +66,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		x = 38
+ 		y = 0
+ 		completion_reward = {
+@@ -78,34 +78,49 @@ focus_tree = {
+ 	focus = {
+ 		id = POL_The_Death_of_Stalin
+ 		completion_reward = {
++			add_to_variable = { gulag_factor = -0.01 }
++			add_to_variable = { gulag_factor_neg = 0.01 }
++			add_to_variable = { gulag_factor_five = -0.05 }
++			add_to_variable = { gulag_factor_five_neg = 0.05 }
++			custom_effect_tooltip = gulag_factor_decrease_TT
+ 		}
+ 		icon = GFX_Stalin_Cult
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		x = 8
+ 		y = 8
+ 		available = {
+-			has_global_flag = stalin_dead
+-		}
+-		bypass = {
+-			has_global_flag = stalin_dead
++			custom_trigger_tooltip = {
++				tooltip = POL_stalin_dead_tt
++				OR = {
++					has_global_flag = stalin_dead
++					date > 1955.1.1
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = POL_Secretary_Ochab
+ 		completion_reward = {
++			increase_welfare_rate = yes
+ 		}
+ 		icon = GFX_POL_Ochab
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		x = 22
+ 		y = 11
+ 		available = {
+-			has_global_flag = secretary_ochab
++			custom_trigger_tooltip = {
++				tooltip = POL_ochab_tt
++				OR = {
++					has_global_flag = secretary_ochab
++					date > 1956.5.1
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -114,7 +129,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Sovietization_of_Poland
+ 		}
+@@ -139,7 +154,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Create_the_ZSL
+ 		}
+@@ -156,7 +171,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Create_the_ZSL
+ 		}
+@@ -178,7 +193,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Michejda_Support
+ 		}
+@@ -188,7 +203,7 @@ focus_tree = {
+ 		x = 3
+ 		y = 3
+ 		completion_reward = {
+-			add_political_power = 50
++			add_political_power = 25
+ 			add_stability = 0.02
+ 		}
+ 	}
+@@ -198,7 +213,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Death_of_Stalin
+ 		}
+@@ -221,7 +236,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Sovietization_of_Poland
+ 		}
+@@ -241,7 +256,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Begin_the_Purge
+ 		}
+@@ -269,7 +284,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Begin_the_Purge
+ 		}
+@@ -285,7 +300,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Eliminate_the_Nationalists
+ 		}
+@@ -310,7 +325,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Death_of_Stalin
+ 		}
+@@ -332,14 +347,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Sovietization_of_Poland
+ 		}
+ 		x = 13
+ 		y = 1
+ 		completion_reward = {
+-			add_ideas = Red_Churches
++			add_timed_idea = {
++				idea = Red_Churches
++				days = 1460
++			}
++			set_variable = { THIS.idea_len_@token:Red_Churches = 1460 }
++			set_variable = { THIS.idea_date_@token:Red_Churches = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -348,14 +368,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Patriot_Priests
+ 		}
+ 		x = 11
+ 		y = 2
+ 		completion_reward = {
+-			add_ideas = paramilitarism_focus
++			add_timed_idea = {
++				idea = paramilitarism_focus
++				days = 730
++			}
++			set_variable = { THIS.idea_len_@token:paramilitarism_focus = 730 }
++			set_variable = { THIS.idea_date_@token:paramilitarism_focus = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -364,7 +389,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Patriot_Priests
+ 		}
+@@ -380,7 +405,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Merge_the_Trade_Unions
+ 		}
+@@ -405,7 +430,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_A_Peoples_Democracy
+ 		}
+@@ -433,14 +458,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Begin_Drafting_the_Constitution
+ 		}
+ 		x = 5
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = FRA_state_security_court
++			add_ideas = POL_idea_peoples_courts
+ 		}
+ 	}
+ 	focus = {
+@@ -449,7 +474,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Begin_Drafting_the_Constitution
+ 		}
+@@ -493,7 +518,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Jaworzno_Electric_Plant
+ 		}
+@@ -519,7 +544,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Jaworzno_Electric_Plant
+ 		}
+@@ -545,7 +570,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Chemical_Institutes_in_Silesia
+ 		}
+@@ -571,7 +596,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = POL_Synthetic_Fiber_of_Gorzaw
+ 		}
+@@ -580,6 +605,10 @@ focus_tree = {
+ 		}
+ 		x = 15
+ 		y = 8
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 0.2 is_historical_focus_on = yes }
++		}
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = agri_tech_bonus
+@@ -603,7 +632,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = POL_Synthetic_Fiber_of_Gorzaw
+ 		}
+@@ -612,6 +641,10 @@ focus_tree = {
+ 		}
+ 		x = 19
+ 		y = 8
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 5 is_historical_focus_on = yes }
++		}
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = industrial_bonus
+@@ -635,7 +668,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Continue_the_3_Year_Plan
+ 		}
+@@ -662,7 +695,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Complete_the_Migrations
+ 		}
+@@ -683,17 +716,25 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = POL_Begin_the_6_Year_Plan
+ 		}
+ 		x = 22
+ 		y = 5
+ 		completion_reward = {
+-			remove_ideas = fiscal_collapse_1
+-			hidden_effect = {
+-				add_ideas = famine
++			if = {
++				limit = { has_idea = fiscal_collapse_1 }
++				remove_ideas = fiscal_collapse_1
+ 			}
++			set_temp_variable = { inflation_rate_change_temp = -1 }
++			cwic_modify_inflation_rate_effect = yes
++			add_timed_idea = {
++				idea = POL_idea_meat_shortages
++				days = 730
++			}
++			set_variable = { THIS.idea_len_@token:POL_idea_meat_shortages = 730 }
++			set_variable = { THIS.idea_date_@token:POL_idea_meat_shortages = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -702,7 +743,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Currency_Reform
+ 		}
+@@ -711,17 +752,20 @@ focus_tree = {
+ 		}
+ 		x = 20
+ 		y = 6
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 5 is_historical_focus_on = yes }
++		}
+ 		completion_reward = {
+-			remove_ideas = famine
+-			add_ideas = fra_rationing
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = agri_industrial_complex
+-					level = 1
+-					instant_build = yes
+-				}
++			if = {
++				limit = { has_idea = famine }
++				remove_ideas = famine
+ 			}
++			if = {
++				limit = { has_idea = POL_idea_meat_shortages }
++				remove_ideas = POL_idea_meat_shortages
++			}
++			add_ideas = POL_idea_rationing
+ 		}
+ 	}
+ 	focus = {
+@@ -730,29 +774,16 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = POL_Continue_the_3_Year_Plan
+ 		}
+ 		x = 24
+ 		y = 1
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
+-				}
+-			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
+-				}
+-			}
++			set_temp_variable = { ci_light = 2 }
++			set_temp_variable = { ci_basic_out = 0.03 }
++			cwic_add_consumer_industry = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -761,7 +792,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Increase_Civilian_Production
+ 		}
+@@ -782,7 +813,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Przodownik_Pracy
+ 		}
+@@ -804,7 +835,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Currency_Reform
+ 		}
+@@ -813,9 +844,25 @@ focus_tree = {
+ 		}
+ 		x = 24
+ 		y = 6
++		ai_will_do = {
++			factor = 1
++		}
+ 		completion_reward = {
+-			set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
+-			remove_ideas = famine
++			if = {
++				limit = { has_idea = famine }
++				remove_ideas = famine
++			}
++			if = {
++				limit = { has_idea = POL_idea_meat_shortages }
++				remove_ideas = POL_idea_meat_shortages
++			}
++			if = {
++				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++				COMECON_init_member_state = yes
++				add_to_variable = { COMECON_dependency = 8 }
++				clamp_variable = { var = COMECON_dependency min = 0 max = 100 }
++				custom_effect_tooltip = POL_comecon_dep_up_8_tt
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -824,7 +871,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Reitroduce_Ration_Stamps
+ 			focus = POL_Import_Food
+@@ -838,7 +885,11 @@ focus_tree = {
+ 			}
+ 			set_variable = { THIS.idea_len_@token:high_quotas = 1500 }
+ 			set_variable = { THIS.idea_date_@token:high_quotas = global.num_days }
+-			remove_ideas = fra_rationing
++
++			if = {
++				limit = { has_idea = POL_idea_rationing }
++				remove_ideas = POL_idea_rationing
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -857,12 +908,17 @@ focus_tree = {
+ 		y = 9
+ 		completion_reward = {
+ 			capital_scope = {
++				add_extra_state_shared_building_slots = 3
+ 				add_building_construction = {
+-					type = infrastructure
++					type = water_infrastructure
+ 					level = 1
+ 					instant_build = yes
+ 				}
+-				add_building_construction = { type = renewable_powerplant level = 5 instant_build = yes }
++				add_building_construction = {
++					type = renewable_powerplant
++					level = 2
++					instant_build = yes
++				}
+ 			}
+ 		}
+ 	}
+@@ -872,7 +928,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = POL_Begin_the_6_Year_Plan
+ 		}
+@@ -893,7 +949,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Invest_in_Heavy_Industry
+ 		}
+@@ -916,7 +972,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Invest_in_Heavy_Industry
+ 		}
+@@ -939,7 +995,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Lenins_Mill
+ 		}
+@@ -965,7 +1021,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Stalins_Mill
+ 		}
+@@ -986,7 +1042,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Ludowe_Wojsko_Polskie
+ 		}
+@@ -1002,7 +1058,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Marynarka_Wojenna
+ 		}
+@@ -1023,7 +1079,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Stalins_Mill
+ 		}
+@@ -1044,7 +1100,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = POL_Uranium_Mines
+ 		}
+@@ -1057,9 +1113,20 @@ focus_tree = {
+ 		x = 24
+ 		y = 9
+ 		completion_reward = {
+-			90 = {
+-				add_extra_state_shared_building_slots = 3
++			if = {
++				limit = { 90 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				90 = {
++					set_temp_variable = { development_progress_change = 25 }
++					cwic_add_development_progress = yes
++				}
+ 			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 25 }
++					cwic_add_development_progress = yes
++				}
++			}
++			custom_effect_tooltip = POL_nowa_huta_dev_tt
+ 		}
+ 	}
+ 	focus = {
+@@ -1068,7 +1135,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Marynarka_Wojenna
+ 		}
+@@ -1089,7 +1156,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Expand_the_Polish_Marines
+ 		}
+@@ -1113,7 +1180,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = POL_Naval_Modernization
+ 		}
+@@ -1136,7 +1203,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Ludowe_Wojsko_Polskie
+ 		}
+@@ -1155,18 +1222,28 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Wojska_Ladowe
+ 		}
+ 		x = 36
+ 		y = 2
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 		completion_reward = {
+ 			add_equipment_to_stockpile = {
+ 				type = infantry_equipment_1
+-				amount = 10000
++				amount = 5000
+ 				producer = SOV
+ 			}
++			SOV = {
++				create_production_license = {
++					target = ROOT
++					equipment = { type = infantry_equipment_1 }
++					cost_factor = 0
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1175,14 +1252,19 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Wojska_Ladowe
+ 		}
+ 		x = 40
+ 		y = 2
+ 		completion_reward = {
+-			add_ideas = more_mil_staff
++			add_timed_idea = {
++				idea = more_mil_staff
++				days = 730
++			}
++			set_variable = { THIS.idea_len_@token:more_mil_staff = 730 }
++			set_variable = { THIS.idea_date_@token:more_mil_staff = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -1194,7 +1276,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Reform_the_Officer_Corps
+ 		}
+@@ -1203,6 +1285,9 @@ focus_tree = {
+ 		}
+ 		x = 38
+ 		y = 3
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 		completion_reward = {
+ 			if = {
+ 				limit = {
+@@ -1233,7 +1318,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Import_the_T55
+ 		}
+@@ -1254,7 +1339,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Ludowe_Wojsko_Polskie
+ 		}
+@@ -1270,17 +1355,27 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Sily_Powietrzne
+ 		}
+ 		x = 43
+ 		y = 2
+ 		completion_reward = {
+-			add_equipment_to_stockpile = {
+-				type = jet_interceptor_equipment_1
+-				amount = 200
+-				producer = POL
++			if = {
++				limit = { country_exists = SOV }
++				add_equipment_to_stockpile = {
++					type = jet_interceptor_equipment_1
++					amount = 100
++					producer = SOV
++				}
++			}
++			else = {
++				add_equipment_to_stockpile = {
++					type = jet_interceptor_equipment_1
++					amount = 100
++					producer = POL
++				}
+ 			}
+ 		}
+ 	}
+@@ -1290,7 +1385,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Sily_Powietrzne
+ 		}
+@@ -1319,7 +1414,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Expand_Anti_Air_Defenses
+ 		}
+@@ -1329,10 +1424,20 @@ focus_tree = {
+ 		x = 45
+ 		y = 3
+ 		completion_reward = {
+-			add_equipment_to_stockpile = {
+-				type = jet_multirole_equipment_1
+-				amount = 200
+-				producer = POL
++			if = {
++				limit = { country_exists = SOV }
++				add_equipment_to_stockpile = {
++					type = jet_multirole_equipment_1
++					amount = 100
++					producer = SOV
++				}
++			}
++			else = {
++				add_equipment_to_stockpile = {
++					type = jet_multirole_equipment_1
++					amount = 100
++					producer = POL
++				}
+ 			}
+ 		}
+ 	}
+@@ -1345,18 +1450,28 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Yak_23s
+ 		}
+ 		x = 45
+ 		y = 4
++		bypass = {
++			NOT = { country_exists = SOV }
++		}
+ 		completion_reward = {
+ 			add_equipment_to_stockpile = {
+ 				type = jet_multirole_equipment_2
+-				amount = 200
++				amount = 50
+ 				producer = SOV
+ 			}
++			SOV = {
++				create_production_license = {
++					target = ROOT
++					equipment = { type = jet_multirole_equipment_2 }
++					cost_factor = 0
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1365,14 +1480,14 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Begin_Drafting_the_Constitution
+ 		}
+ 		x = 8
+ 		y = 5
+ 		completion_reward = {
+-			add_political_power = 100
++			add_political_power = 50
+ 		}
+ 	}
+ 	focus = {
+@@ -1381,7 +1496,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_An_Ideological_Judiciary
+ 		}
+@@ -1394,17 +1509,17 @@ focus_tree = {
+ 		x = 8
+ 		y = 6
+ 		completion_reward = {
+-			POL = {
+-				add_opinion_modifier = {
+-					target = SOV
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = small_increase }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = POL
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++				COMECON_init_member_state = yes
++				add_to_variable = { COMECON_satisfaction = 5 }
++				clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
++				custom_effect_tooltip = POL_comecon_sat_up_5_tt
+ 			}
+ 		}
+ 	}
+@@ -1414,21 +1529,16 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Seek_Soviet_Apporval
+ 		}
+ 		x = 8
+ 		y = 7
+ 		completion_reward = {
+-			add_to_variable = {
+-				cpsu_strength_stability = 0.02
+-			}
+-			add_to_variable = {
+-				cpsu_strength_pp = 0.05
+-			}
++			add_to_variable = { cpsu_strength_stability = 0.02 }
++			add_to_variable = { cpsu_strength_pp = 0.05 }
+ 			custom_effect_tooltip = cpsu_strength_increase_TT
+-			add_political_power = 50
+ 		}
+ 	}
+ 	focus = {
+@@ -1437,7 +1547,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Nowa_Huta
+ 		}
+@@ -1447,14 +1557,20 @@ focus_tree = {
+ 		x = 22
+ 		y = 10
+ 		completion_reward = {
+-			85 = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = dockyard
+-					level = 2
+-					instant_build = yes
++			if = {
++				limit = { 85 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++				85 = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
++			else = {
++				capital_scope = {
++					set_temp_variable = { development_progress_change = 20 }
++					cwic_add_development_progress = yes
++				}
++			}
++			custom_effect_tooltip = POL_gdansk_dev_tt
+ 		}
+ 	}
+ 	focus = {
+@@ -1463,7 +1579,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Reform_the_Party_Positions
+ 		}
+@@ -1473,7 +1589,7 @@ focus_tree = {
+ 		x = 8
+ 		y = 10
+ 		completion_reward = {
+-			add_political_power = 50
++			add_political_power = 25
+ 			add_popularity = {
+ 				ideology = communism
+ 				popularity = 0.03
+@@ -1483,19 +1599,28 @@ focus_tree = {
+ 	focus = {
+ 		id = POL_The_Death_of_Bierut
+ 		completion_reward = {
++			add_to_variable = { cpsu_strength_stability = -0.02 }
++			add_to_variable = { cpsu_strength_pp = -0.05 }
++			custom_effect_tooltip = cpsu_strength_decrease_TT
+ 		}
+ 		icon = GFX_POL_Bierut_Dead
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = POL_The_Fourth_Congress_of_the_PPR
+ 		}
+ 		x = 8
+ 		y = 11
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = POL_bierut_dead_tt
++				OR = {
++					has_global_flag = secretary_ochab
++					date > 1956.5.1
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1504,7 +1629,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Secretary_Ochab
+ 		}
+@@ -1520,21 +1645,15 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Embrace_Destalinization
+ 		}
+ 		x = 20
+ 		y = 13
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_media_temp_0
+-				remove_ideas = policy_media_temp_1
+-				remove_ideas = policy_media_temp_2
+-				remove_ideas = policy_media_temp_3
+-				remove_ideas = policy_media_temp_3a
+-			}
+-			add_ideas = policy_media_temp_2
++			set_temp_variable = { policy_target_temp = 2 }
++			swap_media_ideas = yes
+ 		}
+ 	}
+ 	focus = {
+@@ -1543,7 +1662,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Empower_the_Sejm
+ 		}
+@@ -1571,7 +1690,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Reduce_Press_Censorship
+ 		}
+@@ -1599,7 +1718,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Embrace_Destalinization
+ 		}
+@@ -1616,13 +1735,19 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = POL_The_Poznan_Uprising
++		bypass = {
++			NOT = { has_global_flag = poznan_uprising_1956 }
++			date > 1956.9.1
++		}
+ 		completion_reward = {
++			decrease_lower_tax_rate = yes
++			add_stability = -0.03
+ 		}
+ 		icon = GFX_focus_polish_uprising
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = POL_Curtail_the_Secret_Police
+ 		}
+@@ -1632,18 +1757,23 @@ focus_tree = {
+ 		x = 22
+ 		y = 15
+ 		available = {
+-			always = no			#Needs Event
++			custom_trigger_tooltip = {
++				tooltip = POL_poznan_tt
++				always = no
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = POL_Polish_October
+ 		completion_reward = {
++			add_stability = -0.02
++			add_war_support = 0.03
+ 		}
+ 		icon = GFX_POL_Polish_October
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = POL_Resist_Comecon_Demands
+ 		}
+@@ -1653,18 +1783,48 @@ focus_tree = {
+ 		x = 22
+ 		y = 17
+ 		available = {
+-			always = no			#Needs Event
++			custom_trigger_tooltip = {
++				tooltip = POL_october_no_moscow_tt
++				OR = {
++					NOT = { country_exists = SOV }
++					AND = {
++						date > 1957.1.1
++						NOT = { has_global_flag = COMECON_Poland_1956_Crisis }
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = POL_The_Gomulka_Thaw
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 10 is_historical_focus_on = yes }
++			modifier = {
++				factor = 0
++				has_game_rule = { rule = POL_polish_october option = POL_APPOINT_ZAWADZKI }
++			}
++		}
+ 		completion_reward = {
++			if = {
++				limit = { NOT = { has_country_flag = POL_october_leader_set } }
++				set_country_flag = POL_october_leader_set
++				create_country_leader = {
++					name = "Wladyslaw Gomulka"
++					picture = "Wladyslaw_Gomulka.dds"
++					ideology = marxism_leninism
++				}
++			}
++			set_temp_variable = { policy_target_temp = 3 }
++			swap_media_ideas = yes
++			set_temp_variable = { policy_target_temp = 5 }
++			swap_workers_ideas = yes
+ 		}
+ 		icon = GFX_Combat_alchoholism
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		mutually_exclusive = {
+ 			focus = POL_First_Secretary_Zawadzki
+ 		}
+@@ -1674,18 +1834,57 @@ focus_tree = {
+ 		x = 16
+ 		y = 18
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = POL_october_no_moscow_tt
++				OR = {
++					NOT = { country_exists = SOV }
++					AND = {
++						date > 1957.1.1
++						NOT = { has_global_flag = COMECON_Poland_1956_Crisis }
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = POL_First_Secretary_Zawadzki
++		ai_will_do = {
++			factor = 1
++			modifier = { factor = 0.1 is_historical_focus_on = yes }
++			modifier = {
++				factor = 0
++				has_game_rule = { rule = POL_polish_october option = POL_APPOINT_GOMULKA }
++			}
++		}
+ 		completion_reward = {
++			if = {
++				limit = { NOT = { has_country_flag = POL_october_leader_set } }
++				set_country_flag = POL_october_leader_set
++				create_country_leader = {
++					name = "Aleksander Zawadzki"
++					picture = "Alexander_Zawadzki.dds"
++					ideology = marxism_leninism
++				}
++			}
++			if = {
++				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++				COMECON_init_member_state = yes
++				add_to_variable = { COMECON_satisfaction = 10 }
++				clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
++				custom_effect_tooltip = POL_comecon_sat_up_10_tt
++			}
++
++			add_to_variable = { gulag_factor = 0.01 }
++			add_to_variable = { gulag_factor_neg = -0.01 }
++			add_to_variable = { gulag_factor_five = 0.05 }
++			add_to_variable = { gulag_factor_five_neg = -0.05 }
++			custom_effect_tooltip = gulag_factor_increase_TT
+ 		}
+ 		icon = GFX_POL_Aleksander_Zawadzki
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		mutually_exclusive = {
+ 			focus = POL_The_Gomulka_Thaw
+ 		}
+@@ -1695,7 +1894,16 @@ focus_tree = {
+ 		x = 28
+ 		y = 18
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = POL_october_no_moscow_tt
++				OR = {
++					NOT = { country_exists = SOV }
++					AND = {
++						date > 1957.1.1
++						NOT = { has_global_flag = COMECON_Poland_1956_Crisis }
++					}
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -1704,7 +1912,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Gomulka_Thaw
+ 		}
+@@ -1720,24 +1928,24 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Gomulka_Thaw
+ 		}
+ 		x = 17
+ 		y = 19
+ 		completion_reward = {
+-			POL = {
+-				add_opinion_modifier = {
+-					target = SOV
+-					modifier = small_increase
+-				}
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = small_increase }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = POL
+-					modifier = small_increase
+-				}
++			if = {
++				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++				COMECON_init_member_state = yes
++				add_to_variable = { COMECON_satisfaction = 8 }
++				clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
++				custom_effect_tooltip = POL_comecon_sat_up_8_tt
+ 			}
+ 		}
+ 	}
+@@ -1747,7 +1955,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Reduce_Soviet_Influence
+ 		}
+@@ -1775,7 +1983,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Decrease_Church_Persecutions
+ 		}
+@@ -1805,7 +2013,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Rehabilitate_the_Purged_Members
+ 		}
+@@ -1837,24 +2045,22 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Abandon_Collective_Agriculture
+ 		}
+ 		x = 12
+ 		y = 21
+ 		completion_reward = {
+-			795 = {
+-				add_manpower = 60000
+-			}
+-			66 = {
+-				add_manpower = 60000
+-			}
+-			68 = {
+-				add_manpower = 60000
++			if = {
++				limit = { country_exists = SOV }
++				795 = { add_manpower = 60000 }
++				66 = { add_manpower = 60000 }
++				68 = { add_manpower = 60000 }
++				63 = { add_manpower = 60000 }
+ 			}
+-			63 = {
+-				add_manpower = 60000
++			else = {
++				custom_effect_tooltip = POL_repatriation_no_sov_tt
+ 			}
+ 		}
+ 	}
+@@ -1864,7 +2070,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Decrease_Church_Persecutions
+ 		}
+@@ -1874,7 +2080,9 @@ focus_tree = {
+ 		x = 14
+ 		y = 22
+ 		completion_reward = {
+-			add_political_power = 100
++			add_to_variable = { cpsu_strength_stability = 0.02 }
++			add_to_variable = { cpsu_strength_pp = 0.05 }
++			custom_effect_tooltip = cpsu_strength_increase_TT
+ 			add_stability = 0.02
+ 		}
+ 	}
+@@ -1884,7 +2092,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Condemn_Factionalism
+ 		}
+@@ -1903,7 +2111,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Condemn_Nationalist_Rhetoric
+ 		}
+@@ -1913,41 +2121,23 @@ focus_tree = {
+ 		x = 17
+ 		y = 23
+ 		completion_reward = {
+-			POL = {
+-				add_opinion_modifier = {
+-					target = ENG
+-					modifier = large_increase
+-				}
+-			}
+-			ENG = {
+-				add_opinion_modifier = {
+-					target = POL
+-					modifier = large_increase
+-				}
+-			}
+-			POL = {
+-				add_opinion_modifier = {
+-					target = USA
+-					modifier = large_increase
+-				}
+-			}
+-			USA = {
+-				add_opinion_modifier = {
+-					target = POL
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = ENG }
++				add_opinion_modifier = { target = ENG modifier = small_increase }
++				ENG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+-			POL = {
+-				add_opinion_modifier = {
+-					target = FRA
+-					modifier = large_increase
+-				}
++			if = {
++				limit = { country_exists = FRA }
++				add_opinion_modifier = { target = FRA modifier = small_increase }
++				FRA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+ 			}
+-			FRA = {
+-				add_opinion_modifier = {
+-					target = POL
+-					modifier = large_increase
++			if = {
++				limit = {
++					country_exists = USA
++					NOT = { has_war_with = USA }
+ 				}
++				USA = { country_event = { id = POL_1950s.3 days = 1 } }
++				custom_effect_tooltip = POL_ask_us_credits_tt
+ 			}
+ 		}
+ 	}
+@@ -1957,7 +2147,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Cultural_Liberalization
+ 		}
+@@ -1989,14 +2179,23 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Dismiss_Rokossovsky
+ 		}
+ 		x = 13
+ 		y = 20
+ 		completion_reward = {
+-			remove_ideas = enforce_collecticization
++			if = {
++				limit = { has_idea = enforce_collecticization }
++				swap_ideas = {
++					remove_idea = enforce_collecticization
++					add_idea = POL_idea_private_peasant_farming
++				}
++			}
++			else = {
++				add_ideas = POL_idea_private_peasant_farming
++			}
+ 		}
+ 	}
+ 	focus = {
+@@ -2005,7 +2204,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Placate_Soviet_Fears
+ 		}
+@@ -2027,7 +2226,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Placate_Soviet_Fears
+ 		}
+@@ -2037,11 +2236,16 @@ focus_tree = {
+ 		x = 16
+ 		y = 20
+ 		completion_reward = {
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = POL
+-					modifier = large_decrease
+-				}
++			if = {
++				limit = { country_exists = SOV }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
++			}
++			if = {
++				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++				COMECON_init_member_state = yes
++				add_to_variable = { COMECON_dependency = -10 }
++				clamp_variable = { var = COMECON_dependency min = 0 max = 100 }
++				custom_effect_tooltip = POL_comecon_dep_down_10_tt
+ 			}
+ 		}
+ 	}
+@@ -2051,7 +2255,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_First_Secretary_Zawadzki
+ 		}
+@@ -2072,7 +2276,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_First_Secretary_Zawadzki
+ 		}
+@@ -2093,7 +2297,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Launch_Anti_Catholicism_Campaign
+ 		}
+@@ -2127,7 +2331,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Emulate_Soviet_Culture
+ 		}
+@@ -2155,7 +2359,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Empower_the_Natolin_Faction
+ 		}
+@@ -2174,7 +2378,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Arrest_Gomulka_Oncemore
+ 		}
+@@ -2184,12 +2388,14 @@ focus_tree = {
+ 		x = 30
+ 		y = 22
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = soviet_technical_advisors_PRC
+-				days = 1000
++			if = {
++				limit = {
++					country_exists = SOV
++					NOT = { has_war_with = SOV }
++				}
++				SOV = { country_event = { id = POL_1950s.1 days = 1 } }
++				custom_effect_tooltip = POL_ask_soviet_credits_tt
+ 			}
+-			set_variable = { THIS.idea_len_@token:soviet_technical_advisors_PRC = 1000 }
+-			set_variable = { THIS.idea_date_@token:soviet_technical_advisors_PRC = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+@@ -2198,7 +2404,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Reopen_the_Prison_Camps
+ 		}
+@@ -2222,7 +2428,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Request_Further_Soviet_Economic_Aid
+ 		}
+@@ -2230,7 +2436,7 @@ focus_tree = {
+ 		y = 23
+ 		completion_reward = {
+ 			set_country_flag = POL_Radical
+-			add_political_power = 75
++			add_political_power = 25
+ 			add_stability = -0.01
+ 			news_event = POL_NATOLIN.1
+ 		}
+@@ -2241,7 +2447,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Expand_the_Ludowe_Wojsko_Polskie
+ 		}
+@@ -2263,7 +2469,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = POL_Deny_the_Katyn_Massacre
+ 		}
+@@ -2273,9 +2479,24 @@ focus_tree = {
+ 		x = 28
+ 		y = 24
+ 		completion_reward = {
+-			add_offsite_building = {
+-				type = industrial_complex
+-				level = 2
++			if = {
++				limit = {
++					country_exists = SOV
++					NOT = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++					SOV = { has_government = communism }
++				}
++				COMECON_member_join = yes
++			}
++			else = {
++				if = {
++					limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++					COMECON_init_member_state = yes
++					add_to_variable = { COMECON_satisfaction = 10 }
++					clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
++					add_to_variable = { COMECON_dependency = 5 }
++					clamp_variable = { var = COMECON_dependency min = 0 max = 100 }
++					custom_effect_tooltip = POL_comecon_trade_tt
++				}
+ 			}
+ 		}
+ 	}
+@@ -2285,7 +2506,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Crush_the_Protests
+ 		}
+@@ -2301,7 +2522,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Empower_the_Natolin_Faction
+ 		}
+@@ -2329,7 +2550,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_Purge_the_Pulawowanie
+ 		}
+@@ -2345,7 +2566,7 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Poznan_Uprising
+ 		}
+@@ -2361,24 +2582,27 @@ focus_tree = {
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = POL_The_Poznan_Uprising
+ 		}
+ 		x = 23
+ 		y = 16
+ 		completion_reward = {
+-			POL = {
+-				add_opinion_modifier = {
+-					target = SOV
+-					modifier = small_decrease
+-				}
+-			}
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = POL
+-					modifier = small_decrease
+-				}
++			if = {
++				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++				COMECON_init_member_state = yes
++				add_to_variable = { COMECON_satisfaction = -10 }
++				clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
++				add_to_variable = { COMECON_dependency = -5 }
++				clamp_variable = { var = COMECON_dependency min = 0 max = 100 }
++				custom_effect_tooltip = POL_comecon_resist_tt
++			}
++
++			if = {
++				limit = { country_exists = SOV }
++				add_opinion_modifier = { target = SOV modifier = small_decrease }
++				SOV = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+ 			}
+ 		}
+ 	}
+diff --git a/Cold War Iron Curtain/events/Poland_1950s_Events.txt b/Cold War Iron Curtain/events/Poland_1950s_Events.txt
+index 413240c61a..c380096669 100644
+--- a/Cold War Iron Curtain/events/Poland_1950s_Events.txt	
++++ b/Cold War Iron Curtain/events/Poland_1950s_Events.txt	
+@@ -3,6 +3,7 @@ add_namespace = Wyszynski
+ add_namespace = Gomulka
+ add_namespace = POL_NATOLIN
+ add_namespace = Polish_October
++add_namespace = POL_1950s
+ country_event = {
+ 	id = Wyszynski.1 
+  immediate = { }
+@@ -32,8 +33,9 @@ country_event = {
+ 			ideology = marxism_leninism
+ 		}
+ 		hidden_effect = {
+-			complete_national_focus = POL_Secretary_Ochab
+ 			set_global_flag = secretary_ochab
++			complete_national_focus = POL_The_Death_of_Bierut
++			complete_national_focus = POL_Secretary_Ochab
+ 		}
+ 	}
+ }
+@@ -117,6 +119,7 @@ news_event = {
+ 			picture = "Wladyslaw_Gomulka.dds"
+ 			ideology = marxism_leninism
+ 		}
++		set_country_flag = POL_october_leader_set
+ 		complete_national_focus = POL_Polish_October
+ 		complete_national_focus = POL_The_Gomulka_Thaw
+ 		news_event = Polish_October.2
+@@ -142,6 +145,7 @@ news_event = {
+ 			picture = "Alexander_Zawadzki.dds"
+ 			ideology = marxism_leninism
+ 		}
++		set_country_flag = POL_october_leader_set
+ 		complete_national_focus = POL_Polish_October
+ 		complete_national_focus = POL_First_Secretary_Zawadzki
+ 		news_event = Polish_October.3
+@@ -267,3 +271,141 @@ country_event = {
+ 		name = ZSL.2.a2
+ 	}
+ }
++
++# Request Further Soviet Economic Aid: Moscow answers Warsaw's request for credits.
++country_event = {
++	id = POL_1950s.1
++	title = POL_1950s.1.t
++	desc = POL_1950s.1.d
++	picture = GFX_report_event_molotov_signing_pact
++	is_triggered_only = yes
++
++	option = { # Grant the credits
++		name = POL_1950s.1.a
++		ai_chance = {
++			factor = 80
++			modifier = { factor = 0.25 has_war_with = FROM }
++		}
++		FROM = {
++			set_country_flag = POL_soviet_credit_granted
++			if = {
++				limit = { NOT = { cwic_economy_disabled = yes } }
++				ROOT = { save_global_event_target_as = cwic_loan_lender }
++				set_temp_variable = { purchase_amount_temp = 0.5 }
++				set_temp_variable = { lender_temp = 11 }
++				set_temp_variable = { loan_interest_temp = 2 }
++				set_temp_variable = { loan_years_temp = 12 }
++				set_temp_variable = { loan_no_payout_temp = 0 }
++				cwic_take_loan = yes
++			}
++			if = {
++				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++				COMECON_init_member_state = yes
++				add_to_variable = { COMECON_dependency = 10 }
++				clamp_variable = { var = COMECON_dependency min = 0 max = 100 }
++				custom_effect_tooltip = POL_comecon_dep_up_10_tt
++			}
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++			country_event = { id = POL_1950s.2 days = 1 }
++		}
++	}
++	option = { # Refuse
++		name = POL_1950s.1.b
++		ai_chance = { factor = 20 }
++		FROM = {
++			set_country_flag = POL_soviet_credit_refused
++			if = {
++				limit = { check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } }
++				COMECON_init_member_state = yes
++				add_to_variable = { COMECON_satisfaction = -5 }
++				clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
++				custom_effect_tooltip = POL_comecon_sat_down_5_tt
++			}
++			add_opinion_modifier = { target = ROOT modifier = small_decrease }
++			country_event = { id = POL_1950s.2 days = 1 }
++		}
++	}
++}
++
++# Warsaw learns Moscow's answer.
++country_event = {
++	id = POL_1950s.2
++	title = POL_1950s.2.t
++	desc = {
++		text = POL_1950s.2.d_yes
++		trigger = { has_country_flag = POL_soviet_credit_granted }
++	}
++	desc = {
++		text = POL_1950s.2.d_no
++		trigger = { NOT = { has_country_flag = POL_soviet_credit_granted } }
++	}
++	picture = GFX_report_event_molotov_signing_pact
++	is_triggered_only = yes
++
++	option = {
++		name = POL_1950s.2.a
++	}
++}
++
++# Expand Western Ties: Washington answers Warsaw's request for credits.
++country_event = {
++	id = POL_1950s.3
++	title = POL_1950s.3.t
++	desc = POL_1950s.3.d
++	picture = GFX_report_event_generic_usa_treaty
++	is_triggered_only = yes
++
++	option = { # Extend the credits
++		name = POL_1950s.3.a
++		ai_chance = {
++			factor = 60
++			modifier = { factor = 2 is_historical_focus_on = yes }
++			modifier = { factor = 0 has_war_with = FROM }
++		}
++		set_country_flag = USA_credits_to_POL
++		FROM = {
++			set_country_flag = POL_us_credit_granted
++			if = {
++				limit = { NOT = { cwic_economy_disabled = yes } }
++				ROOT = { save_global_event_target_as = cwic_loan_lender }
++				set_temp_variable = { purchase_amount_temp = 0.3 }
++				set_temp_variable = { lender_temp = 11 }
++				set_temp_variable = { loan_interest_temp = 3 }
++				set_temp_variable = { loan_years_temp = 15 }
++				set_temp_variable = { loan_no_payout_temp = 0 }
++				cwic_take_loan = yes
++			}
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++			country_event = { id = POL_1950s.4 days = 1 }
++		}
++		add_opinion_modifier = { target = FROM modifier = small_increase }
++	}
++	option = { # Refuse
++		name = POL_1950s.3.b
++		ai_chance = { factor = 40 }
++		FROM = {
++			set_country_flag = POL_us_credit_refused
++			country_event = { id = POL_1950s.4 days = 1 }
++		}
++	}
++}
++
++# Warsaw learns Washington's answer.
++country_event = {
++	id = POL_1950s.4
++	title = POL_1950s.4.t
++	desc = {
++		text = POL_1950s.4.d_yes
++		trigger = { has_country_flag = POL_us_credit_granted }
++	}
++	desc = {
++		text = POL_1950s.4.d_no
++		trigger = { NOT = { has_country_flag = POL_us_credit_granted } }
++	}
++	picture = GFX_report_event_generic_usa_treaty
++	is_triggered_only = yes
++
++	option = {
++		name = POL_1950s.4.a
++	}
++}
+diff --git a/Cold War Iron Curtain/localisation/english/POL_focus_l_english.yml b/Cold War Iron Curtain/localisation/english/POL_focus_l_english.yml
+index 27fc00e5de..4343c810e7 100644
+--- a/Cold War Iron Curtain/localisation/english/POL_focus_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/POL_focus_l_english.yml	
+@@ -10,9 +10,9 @@
+  POL_Ludowe_Wojsko_Polskie:0 "Ludowe Wojsko Polskie"
+  POL_Ludowe_Wojsko_Polskie_desc:0 "The Polish People's Army is the result of the efforts by Joseph Stalin. Formed in 1943, it was founded in the Eastern Parts of Poland during Soviet Occupation, at a Single Force before being divided into two Armies. The many Veterans of World War Two are the going to help us reform our Armed Forces into a forced to be reckoned with!"
+  POL_The_Death_of_Stalin:0 "The Death of Stalin"
+- POL_The_Death_of_Stalin_desc:0 "With the death of the Man of Steel himself, our future is yet Unknown. One thing is for certain though. With Stalin's death, we will be able to loosen the grip on the Party from the Hardliners and begin to Liberalize the party!"
++ POL_The_Death_of_Stalin_desc:0 "Stalin is dead, and Bolesław Bierut has lost his patron. Moscow's new collective leadership expects its satellites to follow suit: Bierut must give up the premiership, and the Ministry of Public Security, shaken by Józef Światło's defection, will be broken up within two years."
+  POL_Secretary_Ochab:0 "Secretary Ochab"
+- POL_Secretary_Ochab_desc:0 "With the sudden Death of General Secretary Bierut, we will temporarily put Ochab as the head of State, until we can figure out who would be a worthy Successor to Bierut."
++ POL_Secretary_Ochab_desc:0 "With Bierut dead in a Moscow hospital, the Sixth Plenum hands the party to Edward Ochab, a compromise acceptable to Khrushchev. Ochab promises higher wages and pensions to calm a restless country while the factions fight over the succession."
+  POL_Create_the_ZSL:0 "Create the ZSL"
+  POL_Create_the_ZSL_desc:0 "The United People's Party was created as a result of Merging of two smaller communist parties. The party is based on Agrarianism an agrarian Socialism. It's yet not public that they are not completely Independent. A Satellite party of sorts, its task being to represent the Rural Workers of Poland."
+  POL_Michejda_Support:0 "Michejda Support"
+@@ -34,9 +34,9 @@
+  POL_Reform_the_Party_Positions:0 "Reform the Party Positions"
+  POL_Reform_the_Party_Positions_desc:0 "With Stalin gone, we can now finally begin to remove the hardline Stalinists in our Goverment and replacing them with Moderates and Reformists that won't try to shut down our future Laws and Policies."
+  POL_Patriot_Priests:0 "Patriot Priests"
+- POL_Patriot_Priests_desc:0 "Unlike other Socialist States, our nation's clergy is surprisingly very willing to cooperate with us. We have thus begun a a Program that funds so called Patriot Priests, that promote Christianity with Socialist Values!"
++ POL_Patriot_Priests_desc:0 "Priests willing to work with the people's state are organised into patriotic committees and given parishes and pulpits. The Church hierarchy calls them traitors; we call them allies."
+  POL_Merge_Combatant_Organizations:0 "Merge Combatant Organizations"
+- POL_Merge_Combatant_Organizations_desc:0 "Unsuprisingly there many Paramilitary Organizations in our nation, that are spread all over the country and disorganized. To increase efficiency and to properly train these Combatants, we'll Merge them all into one."
++ POL_Merge_Combatant_Organizations_desc:0 "The scattered veterans' and partisan associations are merged into one union under party control, and their members trained as reservists."
+  POL_Merge_the_Trade_Unions:0 "Merge the Trade Unions"
+  POL_Merge_the_Trade_Unions_desc:0 "Just like the Combatant Organizations, the Trade Unions are spread out all over Poland, rarely communicating with eachother, if at all. Seizing the State Unions and turning them into State Trade Unions, it will make it easier to listen to the Workers Wishes and Problems!"
+  POL_Church_State_Agreement:0 "Church State Agreement"
+@@ -44,7 +44,7 @@
+  POL_Begin_Drafting_the_Constitution:0 "Begin Drafting the Constitution"
+  POL_Begin_Drafting_the_Constitution_desc:0 "The early stages of Sovietization has been a great success. Only thing that still remains is to begin writing a Socialist Constitution, since we still use the Constitution of the former Polish Goverment."
+  POL_An_Ideological_Judiciary:0 "An Ideological Judiciary"
+- POL_An_Ideological_Judiciary_desc:0 "After much Discussion, it was decided that a Ideological Judiciary will be Established. Not only will it oversee the drafting of the Constitution but it will also server as a Supreme court of sorts, dealing with very Important cases and ensuring State Security."
++ POL_An_Ideological_Judiciary_desc:0 "Judges will be elected by the people's councils and bound by socialist legality. The courts become an arm of the state, not a check on it."
+  POL_Legislative_Powers:0 "Legislative Powers"
+  POL_Legislative_Powers_desc:0 "The old Constitution gave the provinces too much Freedom. The old Goverment preffered having the country decantralized. With this Constitution that will change, as we'll include Legislative Powers in the new Constitution, that will give the state more power and reduce the Indepence of each Province, centralizing the Goverment."
+  POL_Jaworzno_Electric_Plant:0 "Jaworzno Electric Plant"
+@@ -62,30 +62,30 @@
+  POL_The_Opening_of_W-Z:0 "The Opening of W-Z"
+  POL_The_Opening_of_W-Z_desc:0 "The W-Z will be opened, its task being the Coordination of Industry Planning and Production of Tools needed in factories and on Construction Sites."
+  POL_Currency_Reform:0 "Currency Reform"
+- POL_Currency_Reform_desc:0 "For a while now we've been suffering under High Inflation. Which Unsuprisingly isn't the greatest for our State and the common worker. Due to the Inflation, the workers cannot buy many goods, with the prices being so high. To fix this issue, we'll issue a currency Reform policy to fix the Inflation Problem."
++ POL_Currency_Reform_desc:0 "In October 1950 the old złoty is exchanged at a punitive rate, wiping out savings and the black market at a stroke. Inflation is tamed, but the peasants hold back their produce and the cities run short of meat."
+  POL_Reitroduce_Ration_Stamps:0 "Reintroduce Ration Stamps"
+- POL_Reitroduce_Ration_Stamps_desc:0 "Having Dealth with the Inflation, another problem arose. A Famine. We have to act quickly before the Famine gets worse. Instead of Buying food from Neighbors, we shall instead Reintroduce Food Stamps and build a additional Farm to help with the Food Situation."
++ POL_Reitroduce_Ration_Stamps_desc:0 "Meat and fats go back on the ration card. The queues get shorter, but nobody is happy about it."
+  POL_Increase_Civilian_Production:0 "Increase Civilian Production"
+- POL_Increase_Civilian_Production_desc:0 "During the war, many Important Civilian Industries that Produced a wide variety of Items, such as Consumer Goods. To make sure enough consumer goods are produced and our econmy grows further, we'll rebuild these factories and restore them to full function."
++ POL_Increase_Civilian_Production_desc:0 "Textile mills in Łódź, shoe factories and furniture workshops must be rebuilt after the war. Consumer goods keep the workers fed and clothed while heavy industry grows."
+  POL_Przodownik_Pracy:0 "Przodownik Pracy"
+  POL_Przodownik_Pracy_desc:0 "The Shock Worker in English, are highly Productive and Super Enthusiasthic workers that dedicate their lives to the Socialist Cause. These Workers are regularly promoted all across the Eastern Block, to motivate and let the rest of the Workforce learn from these Shock Workers, maybe one day becoming just like them!"
+  POL_Complete_the_3_Year_Plan:0 "Complete the 3 Year Plan"
+  POL_Complete_the_3_Year_Plan_desc:0 "Our hard work paid off! The destroyed Industries are booming again, our economy is Growing again and we can finally finish up Reconstruction, as well as the Third Year Plan."
+  POL_Import_Food:0 "Import Food"
+- POL_Import_Food_desc:0 "We are in the middle of a Famine and as much as we'd prefer to ration the food, that won't go down well with the Workers. So Instead we'll Import food From the Soviet Union and other Eastern Block Nations"
++ POL_Import_Food_desc:0 "Rather than ration, we buy grain and meat from the Soviet Union and our neighbours. The shops fill up, and Poland depends a little more on Moscow's goodwill."
+  POL_Increase_Prices:0 "Increase Prices"
+- POL_Increase_Prices_desc:0 "The Famine is slowly beginning to fade, we need to make sure this does not happen again. Incrasing the Prices of Products will help boost the Income of Farmers and Businesses, allowing them to gain more Profit and invest it into their Shops and Farms."
+- POL_Wistula_Dam:0 "Wistula Dam"
+- POL_Wistula_Dam_desc:0 "Warsaw, after being almost Completely destroyed by the Germans in World War Two, has been slowly rebuilding. With the reconstruction and expansion of Warsaw, we'll build the Wistula Dam to ensure power keeps flowing into the city and supply it with clean green energy!"
++ POL_Increase_Prices_desc:0 "In January 1953 rationing ends and prices rise sharply overnight, while wages are raised only in part. The state takes back what it spent on food, and the workers pay for it."
++ POL_Wistula_Dam:0 "Vistula Dam"
++ POL_Wistula_Dam_desc:0 "Floods on the Vistula have ruined the valley farms for centuries. Dams and embankments upstream of Warsaw will tame the river and give the rebuilt capital hydroelectric power."
+  POL_Invest_in_Heavy_Industry:0 "Invest in Heavy Industry"
+  POL_Expand_Bieruts_Mill:0 "Expand Bierut's Mill"
+  POL_Expand_Bieruts_Mill_desc:0 "Bierut's Mill, named after our comrade General Secretary is a Foundry District located in Warsaw. It was named after him as thanks for supporting the Workers and bringing the Socialist Revolution to Poland."
+  POL_Lenins_Mill:0 "Lenin's Mill"
+  POL_Lenins_Mill_desc:0 "Just Like Bierut's Mill, it is only natural that we also have a Mill named after the Hero of the Socialist Revolution Vladimir Lenin. Even if we had conflicts in the past, we are now Socialist brothers and Comrades. Though unlike Bierut's Mill, the Lenin Mill will be Constructed in Gdansk!"
+- POL_Stalins_Mill:0 "Stalins Mill"
++ POL_Stalins_Mill:0 "Stalin's Mill"
+  POL_Stalins_Mill_desc:0 "To complete the Trilogy, we have also now named a Mill after the Man of Steel Himself, Joseph Stalin. His Mill will be just like Lenins Mill constructed in Gdansk. Bieruts, Lenins and Stalins Mills. The heroes of Socialism that help expand the Socialist Revolution each day!"
+  POL_Uranium_Mines:0 "Uranium Mines"
+- POL_Uranium_Mines_desc:0 "While expanding Warsaws city borders and digging holes to prepare House Block Fundaments, Uranium was discovered! Obviously we cannot build houses on a Uranium deposit so instead we'll construct a Uranium Mine. Who knows when it will come in handy?"
++ POL_Uranium_Mines_desc:0 "Uranium ore has been found in the Sudetes around Kowary. The mines are run in secret, and the ore goes to the Soviet atomic programme."
+  POL_Marynarka_Wojenna:0 "Marynarka Wojenna"
+  POL_Marynarka_Wojenna_desc:0 "The Naval Forces of Poland. Even if our nation isn't generally known for many Naval Battles and Achievements, that does not mean it is obsolete! Our naval forces that protect our coasts and fought bitterly with the German fleet during World War Two are a core part of our Army!"
+  POL_Coastal_Defenses:0 "Coastal Defenses"
+@@ -93,7 +93,7 @@
+  POL_Expand_the_Mining_Sector:0 "Expand the Mining Sector"
+  POL_Expand_the_Mining_Sector_desc:0 "The Mining Sector has always been an Important Industrial Sector. Expanding it will only benefit us in the long term plan."
+  POL_Nowa_Huta:0 "Nowa Huta"
+- POL_Nowa_Huta_desc:0 "Nowa Huta will be a example of what housing will look like in the Socialist Utopia that is Poland. For now though, Nowa Huta will be a socrealistic district that will be made strictly for propaganda purposes"
++ POL_Nowa_Huta_desc:0 "Next to the Lenin Steelworks near Kraków rises Nowa Huta, a model socialist city for a hundred thousand workers. Its housing and services will make the Kraków region a showcase of the new Poland."
+  POL_Expand_the_Polish_Marines:0 "Expand the Polish Marines"
+  POL_Expand_the_Polish_Marines_desc:0 "The Polish Marine. They aren't used very often, as we don't exactly have a need for Naval Special Ops, but we'll keep them around and Invest a bit into them. They might be useful at some point in the future."
+  POL_Naval_Modernization:0 "Naval Modernization"
+@@ -103,77 +103,77 @@
+  POL_Wojska_Ladowe:0 "Wojska Ladowe"
+  POL_Wojska_Ladowe_desc:0 "The Wojska Ladowe is our Ground Forces. Consisting of many Veterans of World War Two, from Partisans to former Army Soldiers and Generals, they are the backbone of our nation, Protecting the Borders of our now Socialist State."
+  POL_Adopt_the_AK_47:0 "Adopt the AK-47"
+- POL_Adopt_the_AK_47_desc:0 "The AK-47 developed in the Soviet Union is a Superior design to anything that the West had to offer so far. It was advised that we should adopt this weapon as well, starting immidiate Production in our Factories."
++ POL_Adopt_the_AK_47_desc:0 "The Kalashnikov becomes the standard rifle of the Warsaw Pact. A Soviet licence lets the Radom arms factory build it at home."
+  POL_Reform_the_Officer_Corps:0 "Reform the Officer Corps"
+- POL_Reform_the_Officer_Corps_desc:0 "Our Current General Officer Corps is not as Organized as we'd like. They don't have any sort of Head of the Corps and the different Officers execute plans without communicating with others. With our Reform, we'll create a Large Military General Staff."
++ POL_Reform_the_Officer_Corps_desc:0 "Under Marshal Rokossovsky, pre-war officers are retired and Soviet-trained cadres take their place. A new general staff will plan on the Soviet model."
+  POL_Import_the_T55:0 "Import the T-55"
+  POL_Import_the_T55_desc:0 "Our Tank reserves aren't looking bright. Many of them consisting of Pre-War and Post-War tanks. To bolster and modernize the Stockpile we'll Import a bunch of Soviet T-55 Tanks from the Eastern Block"
+  POL_Embrace_Soviet_Doctrine:0 "Embrace Soviet Doctrine"
+  POL_Embrace_Soviet_Doctrine_desc:0 "The offensives of 1944 and 1945 carried out by the Red Army have proven the quality of their tactics. If we are to fight side by side, a logical step would be adopting similar battlefield philosophies"
+  POL_Yak_17s:0 "Surplus Soviet Fighters"
+- POL_Yak_17s_desc:0 "The Soviets have a bunch of of Surplus fighters laying around our Nation. We are sure that they won't mind if we take them and use them to bolster our own Air Force"
++ POL_Yak_17s_desc:0 "The Soviet Union is replacing its first jets. Its surplus Yak-17s will train our pilots for the jet age."
+  POL_Expand_Anti_Air_Defenses:0 "Expand Anti-Air Defenses"
+  POL_Expand_Anti_Air_Defenses_desc:0 "No one wants the nightmares of 1939 when German bombs destroyed our cities to return. We must invest in our stationary anti-aircraft defences, so that each city will become a deadly trap for enemy bombers in the future"
+  POL_Yak_23s:0 "Yak-23s"
+- POL_Yak_23s_desc:0 "The Yak-23s are our own First Jet Fighters that we have developed while occupied by the Soviets. We still have a bunch of them in our Hangars collecting dust. Instead of letting them rust away, we'll put them back into service!"
++ POL_Yak_23s_desc:0 "Soviet Yak-23 fighters are delivered to our first jet regiments, filling the gap until we can build our own."
+  POL_MiG_15:0 "MiG-15s"
+- POL_MiG_15_desc:0 "To finish up our restocking and Modernizing of the Polish Air Force, we'll Import some MiG-15s from the Eastern Block, making sure the West knows our Air Force is not to be messed with!"
++ POL_MiG_15_desc:0 "Moscow grants us a licence for the MiG-15. Built at WSK Mielec as the Lim-1, it will become the backbone of our air force."
+  POL_Debate_Executive_Powers:0 "Debate Executive Powers"
+- POL_Debate_Executive_Powers_desc:0 "Executive Powers are a hot topic. People generally don't like when they are enacted, since it Bypasses the democratic Aspects of Socialism and gives all Power to one person. We will include a section about it in our constitution, but Executive Powers will be only able to be enacted in Very dire Emergencies."
++ POL_Debate_Executive_Powers_desc:0 "The presidency is to be abolished. In its place a collective Council of State will hold the powers of the head of state between sessions of the Sejm."
+  POL_Seek_Soviet_Apporval:0 "Seek Soviet Approval"
+- POL_Seek_Soviet_Apporval_desc:0 "With our Constitution Draft finished, we'll ask the Soviet Union just to be sure there aren't any parts of it that might offend the Leadership"
++ POL_Seek_Soviet_Apporval_desc:0 "The draft constitution goes to Moscow, where Stalin himself reads it and returns it with some fifty corrections in his own hand. We accept them."
+  POL_Enact_the_Constitution:0 "Enact the Constitution"
+- POL_Enact_the_Constitution_desc:0 "Having recieved no Complaints from the Soviets, we can now Enact our Socialist Constitution and finally replace the old Constitution, finishing the long awaited Sovietization of Poland!"
++ POL_Enact_the_Constitution_desc:0 "On 22 July 1952 the Sejm adopts the constitution of the Polish People's Republic. The Sovietisation of Poland is written into law."
+  POL_Dockyards_in_Gdansk:0 "Dockyards in Gdansk"
+- POL_Dockyards_in_Gdansk_desc:0 "Gdansk returned to us destroyed after the war, and it is up to us to bring it back to its former glory. There is no better way for a coastal city to develop than shipbuilding industry, expanding of which should be our main priority"
+- POL_The_Fourth_Congress_of_the_PPR:0 "The Fourth Congress of the PPR"
+- POL_The_Fourth_Congress_of_the_PPR_desc:0 "With the death of Stalin and Reforming of Party Positions, we will hold the Fourth Congress of the PPR, deciding the Future Direction of our Party."
++ POL_Dockyards_in_Gdansk_desc:0 "Gdańsk came back to us in ruins. Rebuilding the old town and expanding the Lenin Shipyard will make it a great Polish port again."
++ POL_The_Fourth_Congress_of_the_PPR:0 "The Second Congress of the PZPR"
++ POL_The_Fourth_Congress_of_the_PPR_desc:0 "In March 1954 the Polish United Workers' Party meets for its second congress. Following the Soviet model of collective leadership, Bierut keeps the party and hands the premiership to Józef Cyrankiewicz."
+  POL_The_Death_of_Bierut:0 "The Death of Bierut"
+- POL_The_Death_of_Bierut_desc:0 "Unfortunately, after suffering of bad Health Conditions after the 20th Congress of the CPSU, General Secretary Bierut has passed away in a Moscow Hospital. This is an unfortunate and sudden tragedy. A funeral will be planned as quickly as possible and a time of Mourning has been announced across the nation."
++ POL_The_Death_of_Bierut_desc:0 "Bolesław Bierut has died in Moscow, days after hearing Khrushchev's secret speech against Stalin. The man who built People's Poland leaves no heir, and the party splits into the hardline Natolin group and the reformist Puławy group."
+  POL_Embrace_Destalinization:0 "Embrace Destalinization"
+  POL_Embrace_Destalinization_desc:0 "With Ochab as our General Secretary, it was announced that we would be embracing the Destalinization Policies that have been spreading across the Eastern Block after the death of Stalin."
+  POL_Reduce_Press_Censorship:0 "Reduce Press Censorship"
+- POL_Reduce_Press_Censorship_desc:0 "As part of Ochab's Liberalization efforts, it was decided to Reduce Censorship of the Press, to give the Workers a louder voice in the matters of the Goverment"
++ POL_Reduce_Press_Censorship_desc:0 "Khrushchev's secret speech circulates in Warsaw in thousands of copies. Ochab lets the weekly Po prostu and the writers' clubs speak more freely, hoping to steer the debate rather than be swept away by it."
+  POL_Mass_Amnesty:0 "Mass Amnesty"
+  POL_Mass_Amnesty_desc:0 "There are still many Political enemies locked up that were arrested during the Stalinist Regime. We will review these Political Enemies. Those who haven't committed any serious crimes will be released."
+  POL_Curtail_the_Secret_Police:0 "Curtail the Secret Police"
+  POL_Curtail_the_Secret_Police_desc:0 "The Secret Services have been given a free handed for too long. They have been brutal with their Operations under Bierut's goverment. We will Curtail them and put them on a leash. Those who refuse to follow new Guidelines will be suspended and removed from Office"
+  POL_Empower_the_Sejm:0 "Empower the Sejm"
+  POL_Empower_the_Sejm_desc:0 "To further Liberalize the goverment, we'll Empower the Sejm governing assembly. With this, there will be a more democratic approach to future Laws and Policies, as they'll have to be debated in the Sejm first!"
+- POL_The_Poznan_Uprising:0 "The Poznan Uprising"
+- POL_The_Poznan_Uprising_desc:0 "A mass scale Uprising has happened in the town of Poznan. We aren't aware of all the details but according to our intelligence, over 100,000 people gathered and are protesting our rule. The army and Security Corps have been informed and sent orders to hold back the Protestors. In case things get out of hand, use of lethal force is permitted."
++ POL_The_Poznan_Uprising:0 "The Poznań Uprising"
++ POL_The_Poznan_Uprising_desc:0 "Workers of the Stalin Works in Poznań, overtaxed for years by a clerical error nobody would fix, marched into the city centre demanding bread and freedom. The army has restored order at the cost of dozens of lives. The party now concedes the tax refunds the workers asked for."
+  POL_Polish_October:0 "Polish October"
+- POL_Polish_October_desc:0 "For the Polish People's Republic, 1956 was a year of transition. The international situation significantly weakened the hardline Stalinist faction in Poland, especially after the Polish communist leader Boleslaw Bierut died in March. Three years had passed since Joseph Stalin's death.  Protests by Poznan workers in June had highlighted the people's dissatisfaction with their situation. In October, the events resulted in the rise in popularity of the reformers' faction, led by Wladyslaw Gomulka."
++ POL_Polish_October_desc:0 "The Eighth Plenum is in session, Soviet tanks are moving on Warsaw and Khrushchev has flown in unannounced. Factory workers and students stand ready to defend the city. Whoever the plenum chooses, Poland will not be the same."
+  POL_The_Gomulka_Thaw:0 "The Gomulka Thaw"
+- POL_The_Gomulka_Thaw_desc:0 "It has been decided that the now free Gomulka, that had been before been Imprisoned by Bierut wil become the new General Secretary. Seen as a moderate, he was the best the Hardliners and Reformers could agree on."
++ POL_The_Gomulka_Thaw_desc:0 "Władysław Gomułka, released from prison months ago, is First Secretary. Workers' councils elected in the factories are made legal, and the censors loosen their grip on the press. Moscow watches, but has accepted him."
+  POL_First_Secretary_Zawadzki:0 "First Secretary Zawadzki"
+- POL_First_Secretary_Zawadzki_desc:0 "Alexander Zawadzki has managed to outbeat his enemy Gomulka and was able to secure the Leadership of Poland. Zawadzki is much different from his Opponent Gomulka. Where Gomulka is a more moderate personality, Zawadzki is a Hard Pro-Soviet Communist. He plans to allign the nation more to the Soviet Union while also adapting Soviet Culture into their Polish ones."
++ POL_First_Secretary_Zawadzki_desc:0 "The Natolin group has carried the plenum and Aleksander Zawadzki leads the party with Moscow's blessing. The concessions of the spring are over: order first, then reforms on the Soviet pattern."
+  POL_Dismiss_Rokossovsky:0 "Dismiss Rokossovsky"
+  POL_Dismiss_Rokossovsky_desc:0 "Rokossovsky, a Soviet General that is stationed in Poland, has violently surpressed the Poznan Uprising. Gomulka has decided to dismiss him and to send him back to the Soviet Union."
+  POL_Placate_Soviet_Fears:0 "Placate Soviet Fears"
+- POL_Placate_Soviet_Fears_desc:0 "The Soviets worry that just because we have Gomulka as our General Secretary, fearing that we will begin splitting away and letting Capitalists take over the nation. The soviets worry too much. We will Placate Soviet Fears and ensure them we are not planning to leave the Warsaw Pact anytime soon."
++ POL_Placate_Soviet_Fears_desc:0 "In November 1956 Gomułka goes to Moscow. Poland stays in the Warsaw Pact and Comecon, and Soviet troops stay in Poland. In exchange, Moscow writes off Polish debts and pays a fair price for coal."
+  POL_Decrease_Church_Persecutions:0 "Decrease Church Persecutions"
+  POL_Decrease_Church_Persecutions_desc:0 "The Persecutions of the Church done by the previous Goverment was brutal and done for no reason other than to try and push the nation to Atheism. Now that we are in charge though, we'll Decrease the Persecutions of the Church."
+  POL_Condemn_Nationalist_Rhetoric:0 "Condemn Nationalist Rhetoric"
+  POL_Condemn_Nationalist_Rhetoric_desc:0 "Even if there aren't many things that the Bierut Goverment did well, the Nationalists supression is one of the few. Nationalists, the ones that only a few years back almost Completely destroyed Warsaw during World War Two somehow still remain in our nation. We need to condemn this Ideology!"
+  POL_Allow_Moderate_Electoral_Freedom:0 "Allow Moderate Electoral Freedom"
+  POL_Allow_Moderate_Electoral_Freedom_desc:0 "If we aren't about to establish a full democracy, we will instead Allow Moderate Electoral Freedom, letting the workers have a wider choice of who to vote for while still retaining our grip of the Nation"
+- POL_Population_Reperation_Agreement_with_the_Soviets:0 "Population Reparation Agreement with the Soviets"
+- POL_Population_Reperation_Agreement_with_the_Soviets_desc:0 "Many of our Population have suffered greatly under the Soviet and German boot. Thus we will attempt to try and reach an Reparation Agreement with the Soviets, enticing the Population to move back into their former homeland."
++ POL_Population_Reperation_Agreement_with_the_Soviets:0 "Repatriation Agreement with the Soviets"
++ POL_Population_Reperation_Agreement_with_the_Soviets_desc:0 "Hundreds of thousands of Poles remain in the Soviet Union, deported or stranded since the war. A new agreement lets them come home to the western territories between 1955 and 1959."
+  POL_Condemn_Factionalism:0 "Condemn Factionalism"
+- POL_Condemn_Factionalism_desc:0 "Even if we have differences between other Party members, we still need to cooperate and Condemn Factionalism of the Party. Only united wil be able to truly achieve a Socialist Paradise!"
++ POL_Condemn_Factionalism_desc:0 "Natolin and Puławy still fight over every post. Gomułka condemns both: the party must speak with one voice if it is to keep Moscow's trust and the people's patience."
+  POL_Cultural_Liberalization:0 "Cultural Liberalization"
+  POL_Cultural_Liberalization_desc:0 "The Bierut Goverment has had quite a tight grip on the Polish Culture, restricting it and stopping people from seeing any sort of Western Media. Now though that the Stalinist Hardliners are gone, we can begin Implementation of Liberalization Policies."
+  POL_Expand_Western_Ties:0 "Expand Western Ties"
+- POL_Expand_Western_Ties_desc:0 "Having ties with the Eastern Block is simply not enough, we should Expand our Ties with the West, even if the Soviets might not be very happy about this. If we establish Ties with the West, we'll be able also acces Western markets."
++ POL_Expand_Western_Ties_desc:0 "Gomułka needs grain and machinery that the bloc cannot supply. Warsaw opens talks with London, Paris and Washington, and asks the Americans for credits to buy food."
+  POL_The_Little_Stabilization:0 "The Little Stabilization"
+  POL_The_Little_Stabilization_desc:0 "Our reforms are slowly settling into our Workers, embracing them and enjoying things that would never be able under Bierut. Our people are satisfied and everyone can tell that the Goverment is being more Liberal, more open and more friendly to the Workers wishes. This has cause the nation to experience some Stabilization."
+  POL_Abandon_Collective_Agriculture:0 "Abandon Collective Agriculture"
+- POL_Abandon_Collective_Agriculture_desc:0 "The Policy of Collective Agriculture is a policy that is cruel to the Rural Workers and Farmers. Forcing the people to fulfill Quotas and take away their land they owned for Centuries just for the state to use it is not fair and simply cannot Stand. We will Abandon this Policy and give the Farmers back their rights."
++ POL_Abandon_Collective_Agriculture_desc:0 "Within weeks of October most collective farms have dissolved themselves. The party accepts it: the peasant on his own land will feed the cities better than the cooperative ever did."
+  POL_Rehabilitate_the_Purged_Members:0 "Rehabilitate the Purged Members"
+  POL_Rehabilitate_the_Purged_Members_desc:0 "Many former members just like Gomulka were Purged due to ridiculous charges, because Bierut feared that there was a Conspiracy against him and the rest of the Communist Party. With Bierut being gone though, we'll now focus on Rehabilitating Purged Members."
+  POL_Reduce_Soviet_Influence:0 "Reduce Soviet Influence"
+- POL_Reduce_Soviet_Influence_desc:0 "The Soviets currently hold too much Control over our Nation. They Influence every bits of the nation from Politics to its army. If we ever we want gain our freedom from the Soviets, we will need to start reducing the Influence of the Soviets."
++ POL_Reduce_Soviet_Influence_desc:0 "Soviet advisers leave the ministries and Soviet officers leave the Polish army. The status-of-forces agreement puts the Red Army's garrisons under Polish law. Moscow is not pleased."
+  POL_Crush_the_Protests:0 "Crush the Protests"
+  POL_Crush_the_Protests_desc:0 "We cannot let these Traitors and Anti-Revolutionaries Riot in the streets. We will Crush these Traitos and enact Martial Law until the Situation calms down."
+  POL_Empower_the_Natolin_Faction:0 "Empower the Natolin Faction"
+@@ -185,15 +185,15 @@
+  POL_Launch_Anti_Catholicism_Campaign:0 "Launch Anti-Catholicism Campaign"
+  POL_Launch_Anti_Catholicism_Campaign_desc:0 "Beirut had at first the right idea with reaching a Agreement with the Church to stop them from spreading anti-Socialist propaganda. Though, it didn't go far enough. Instead of reaching another Agreement with the Church, we'll launch a Anti-Catholicism Campaign to once and for all get rid of the Church and establish a true Atheist Socialist Paradise!"
+  POL_Request_Further_Soviet_Economic_Aid:0 "Request Further Soviet Economic Aid"
+- POL_Request_Further_Soviet_Economic_Aid_desc:0 "Even as our Industry grows, it is not enough. We are missing something. Maybe one of our Policies isn't done correctly or we are using outdated methods? To solve this problem, there's a simply Solution. By inviting Soviet Economic Aid and Advisors, it'll boost our economy!"
++ POL_Request_Further_Soviet_Economic_Aid_desc:0 "The six-year plan has left gaps the Polish economy cannot close on its own. Zawadzki asks Moscow for long-term credits, binding Poland's economy ever closer to the Soviet Union's."
+  POL_Expand_the_Ludowe_Wojsko_Polskie:0 "Expand the Ludowe Wojsko Polskie"
+  POL_Expand_the_Ludowe_Wojsko_Polskie_desc:0 "Even if our Borders are secured, it wouldn't hurt to Expand our Ludowe Wojsko Polskie. With the Expansion, our borders will be secured even more. And if any other Invader should attempt to invade us, they'll be in for a nasty surprise."
+  POL_Deny_the_Katyn_Massacre:0 "Deny the Katyn Massacre"
+  POL_Deny_the_Katyn_Massacre_desc:0 "The Katyn massacre was a series of mass executions of nearly 22,000 Polish military officers and intelligentsia prisoners of war carried out by the Soviet Union, specifically the NKVD ("People's Commissariat for Internal Affairs", the Soviet secret police) in April and May 1940. Though the killings also occurred in the Kalinin and Kharkiv prisons and elsewhere, the massacre is named after the Katyn Forest, where some of the mass graves were first discovered by German forces. The massacre was initiated in NKVD chief Lavrentiy Beria's proposal to Joseph Stalin to execute all captive members of the Polish officer corps, which was approved by the Soviet Politburo led by Stalin.Of the total killed, about 8,000 were officers imprisoned during the 1939 Soviet invasion of Poland, another 6,000 were police officers, and the remaining 8,000 were Polish intelligentsia the Soviets deemed to be intelligence agents and gendarmes, spies and saboteurs, former landowners, factory owners and officials. The Polish Army officer class was representative of the multi-ethnic Polish state; the murdered included ethnic Poles, Ukrainians, Belarusians, and Jews including the chief Rabbi of the Polish Army, Baruch Steinberg."
+  POL_Launch_Anti_Semitic_Campaign:0 "Launch Anti-Semitic Campaign"
+- POL_Launch_Anti_Semitic_Campaign_desc:0 "Anti-Semetism? In Poland? Under Socialist Rule? Nope. Never. Fake news."
++ POL_Launch_Anti_Semitic_Campaign_desc:0 "The Natolin group blames Jewish communists for the crimes of the Stalinist years. Officials of Jewish origin are pushed out of the party, the army and the security service, and many leave the country. It is a shameful campaign, but it rallies the hardliners."
+  POL_Increase_Trade_within_the_East_Bloc:0 "Increase Trade within the East Bloc"
+- POL_Increase_Trade_within_the_East_Bloc_desc:0 "We don't need filthy Western Markets. We only need our comrades in the Eastern Block and The Soviet Union. Trading With other Socialist nations will be more than enough to get all the materials our nation needs!"
++ POL_Increase_Trade_within_the_East_Bloc_desc:0 "Poland's future lies with Comecon. Long-term delivery contracts with the Soviet Union, Czechoslovakia and East Germany will keep our mines and mills busy and our partners satisfied."
+  POL_Emulate_Soviet_Culture:0 "Emulate Soviet Culture"
+  POL_Emulate_Soviet_Culture_desc:0 "Zawadzki has for a long time loved the Soviet culture. Even before he became General Secretary. But now that he is in charge of the Nation, he can actually set the plans in motion and Start implementing Socialist and Soviet culture, making it a core of Socialist Poland."
+  POL_Purge_the_Pulawowanie:0 "Purge the Pulawianie"
+@@ -203,7 +203,7 @@
+  POL_Release_Gomulka:0 "Release Gomulka"
+  POL_Release_Gomulka_desc:0 "The Demonstarters Demand that we release Gomulka at once, caliming that we accused him of false charges and he is a Innocent man. Usually we'd ignore this demand. But with how the Situation is, the Smallest Spark could cause a Revolution that will give it all to remove us from Power."
+  POL_Resist_Comecon_Demands:0 "Resist Comecon Demands"
+- POL_Resist_Comecon_Demands_desc:0 "Another Demand is from the Demonstarters is, to reject the Soviet COMECON Demands. As much as we don't want to harm our relationship with the Soviets, It will have to be accepted. Otherwise the Strikers might make more harsh demands."
++ POL_Resist_Comecon_Demands_desc:0 "Poland sells its coal to the Soviet Union far below world prices while the shops stand empty. The workers demand an end to this tribute. Refusing Comecon's latest delivery quotas will anger Moscow, and may bring the crisis in the bloc to a head."
+  POL_Synthetic_Fiber_of_Gorzaw:0 "Synthetic Fiber of Gorzow"
+  POL_Synthetic_Fiber_of_Gorzaw_desc:0 "Gorzow is one ofthe few places in Poland that Synthetic Fiber is produced. To ensure the demands of the Workers are met, we'll open more Synthetic Fiber Factories!"
+  POL_Sily_Powietrzne:0 "Sily Powietrzne"
+@@ -575,4 +575,49 @@
+ 
+  # restored: pruned by the loc rework
+  PolandRel.2.d:0 "Professor and Cardinal Stefan Wyszynski was recently arrested following a crackdown of several elements of Polish society and is now imprisoned at Rywald; the Polish government cites treasonous behavior for the ongoing wave of arrests, followed by mass trials and imprisonments. He had been recently elevated to the rank of cardinal priest by the Pope and was an avid social worker and aided several Jews during the Nazi occupation of Poland, before heading a restoration project in Wloclawek post-war. Many are deeming this arrest a grave injustice against the Church and the people of Poland themselves."
+- POL_Invest_in_Heavy_Industry_des:0 "While we invest into Light Industry and Industrial parks, we cannot forget about our Heavy Industry that produces many of our nation's weapons among other things. Investing into this sector as well, will further boost our Industrial Development!"
++ POL_Invest_in_Heavy_Industry_desc:0 "The six-year plan pours most of its money into coal, steel and machinery. Light industry and the shops will have to wait."
++
++ # Poland_1949 rework (2026-12-04)
++ POL_stalin_dead_tt:0 "Stalin has died, or it is after §Y1 January 1955§!."
++ POL_ochab_tt:0 "Edward Ochab has taken over the party after Bierut's death (March 1956), or it is after §Y1 May 1956§!."
++ POL_bierut_dead_tt:0 "Bolesław Bierut has died (March 1956), or it is after §Y1 May 1956§!."
++ POL_poznan_tt:0 "Completed by the §YPoznań uprising§! event in June 1956. Bypassed if no uprising has broken out by §Y1 September 1956§!."
++ POL_october_no_moscow_tt:0 "Normally completed by Moscow's ruling on the Polish succession. Can be taken by hand only if the §YSoviet Union§! no longer exists, or Moscow has not ruled by §Y1 January 1957§!."
++ POL_comecon_sat_up_5_tt:0 "Our §YComecon satisfaction§! rises by §G5§!."
++ POL_comecon_sat_up_8_tt:0 "Our §YComecon satisfaction§! rises by §G8§!."
++ POL_comecon_sat_up_10_tt:0 "Our §YComecon satisfaction§! rises by §G10§!."
++ POL_comecon_sat_down_5_tt:0 "Poland's §YComecon satisfaction§! falls by §R5§!."
++ POL_comecon_resist_tt:0 "Our §YComecon satisfaction§! falls by §R10§! and §YComecon dependency§! falls by §G5§!. If satisfaction drops below 35 before December 1956, the §YComecon Polish crisis§! begins."
++ POL_comecon_dep_down_10_tt:0 "Our §YComecon dependency§! falls by §G10§!."
++ POL_comecon_dep_up_8_tt:0 "Our §YComecon dependency§! rises by §R8§!."
++ POL_comecon_dep_up_10_tt:0 "Poland's §YComecon dependency§! rises by §R10§!."
++ POL_comecon_trade_tt:0 "Our §YComecon satisfaction§! rises by §G10§! and §YComecon dependency§! rises by §R5§!. If we have left Comecon, we rejoin instead."
++ POL_nowa_huta_dev_tt:0 "§YKrakowskie§! (or our capital, if we do not hold it) gains §G25§! development progress."
++ POL_gdansk_dev_tt:0 "§YGdańskie§! (or our capital, if we do not hold it) gains §G20§! development progress."
++ POL_repatriation_no_sov_tt:0 "With the §YSoviet Union§! gone, there is no one to negotiate the return with."
++ POL_ask_us_credits_tt:0 "The §YUnited States§! is asked for food and machinery credits (§Y0.3§! billion, 3%, 15 years). It may refuse."
++ POL_ask_soviet_credits_tt:0 "The §YSoviet Union§! is asked for long-term credits (§Y0.5§! billion, 2%, 12 years). It may refuse."
++ POL_idea_peoples_courts:0 "People's Courts"
++ POL_idea_peoples_courts_desc:0 "Judges elected by the people's councils serve socialist legality before the letter of the law."
++ POL_idea_meat_shortages:0 "Meat Shortages"
++ POL_idea_meat_shortages_desc:0 "After the currency reform the peasants hold back their produce, and the city shops run out of meat."
++ POL_idea_rationing:0 "Ration Cards"
++ POL_idea_rationing_desc:0 "Meat, fats and sugar are sold only against ration cards."
++ POL_idea_private_peasant_farming:0 "Private Peasant Farming"
++ POL_idea_private_peasant_farming_desc:0 "Most collective farms dissolved themselves in 1956. The private smallholder is once again the backbone of Polish agriculture."
++ POL_1950s.1.t:0 "Poland Asks for Credits"
++ POL_1950s.1.d:0 "The Zawadzki government asks for long-term Soviet credits to finish the industrial projects of the six-year plan. The loan would tie Poland's economy still closer to ours."
++ POL_1950s.1.a:0 "Grant the credits."
++ POL_1950s.1.b:0 "We have nothing to spare."
++ POL_1950s.2.t:0 "Moscow Answers"
++ POL_1950s.2.d_yes:0 "Moscow has agreed to extend long-term credits. The money will flow, and so will Soviet advice on how to spend it."
++ POL_1950s.2.d_no:0 "Moscow has turned down our request. We will have to finish the plan with our own resources."
++ POL_1950s.2.a:0 "Understood."
++ POL_1950s.3.t:0 "Poland Asks for Credits"
++ POL_1950s.3.d:0 "Gomułka's government has approached us for credits to buy American grain and machinery. Helping Warsaw would loosen Moscow's hold on Eastern Europe, though some in Congress object to aiding a communist state."
++ POL_1950s.3.a:0 "Extend the credits."
++ POL_1950s.3.b:0 "We will not finance a communist regime."
++ POL_1950s.4.t:0 "Washington Answers"
++ POL_1950s.4.d_yes:0 "The United States has agreed to extend credits for grain and machinery. Moscow is watching closely."
++ POL_1950s.4.d_no:0 "Washington has refused our request for credits."
++ POL_1950s.4.a:0 "Understood."

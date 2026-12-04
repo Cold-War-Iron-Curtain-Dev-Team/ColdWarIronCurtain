@@ -11,7 +11,7 @@ focus_tree = {
 	focus = {
 		id = TIB_The_Dalai_Lamas_14th_Birthday
 		icon = GFX_generic_focus_politics_petition
-		cost = 10.00
+		cost = 3
 		x = 11
 		y = 0
 		completion_reward = {
@@ -26,30 +26,57 @@ focus_tree = {
 		y = 0
 		completion_reward = {
 			country_event = { id = TIB_MIL.1 hours = 6 }
-			army_experience = 100
+			army_experience = 50
 		}
 	}
 	focus = {
 		id = TIB_The_Great_Himalayan_War
 		icon = GFX_generic_focus_military_battle_honours
-		cost = 10.00
+		cost = 5
 		x = 26
 		y = 19
-		available = {
-			date > 1959.1.1
-			has_completed_focus = TIB_Officiate_the_Himalayan_Accords
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
 		}
 		bypass = {
 			has_war_with = PRC
-			date > 1959.1.1
 			has_completed_focus = TIB_Officiate_the_Himalayan_Accords
 		}
-		completion_reward = { }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_himalayan_accords
+				has_completed_focus = TIB_Officiate_the_Himalayan_Accords
+				OR = {
+					has_country_flag = TIB_Himalayan_Accords
+					has_country_flag = TIB_Himalayan_Accords_Refused
+					NOT = { country_exists = RAJ }
+				}
+			}
+			date > 1959.1.1
+			country_exists = PRC
+			is_subject = no
+		}
+		completion_reward = {
+			set_country_flag = TIB_Great_Himalayan_War
+			if = {
+				limit = { NOT = { has_war_with = PRC } }
+				custom_effect_tooltip = TIB_tt_ghw_war
+				declare_war_on = {
+					target = PRC
+					type = take_state_focus
+					generator = { 1926 1927 1928 1929 1930 1963 867 }
+				}
+			}
+		}
 	}
 	focus = {
 		id = TIB_The_Tibetan_Economy
 		icon = GFX_generic_focus_economics_sealed_ledger
-		cost = 10.00
+		cost = 3
 		x = 42
 		y = 0
 		completion_reward = {
@@ -67,57 +94,78 @@ focus_tree = {
 	focus = {
 		id = TIB_Seek_Global_Recognition
 		icon = GFX_generic_focus_diplomacy_treaty_signing
-		cost = 10.00
+		cost = 3
 		mutually_exclusive = {
 			focus = TIB_Continue_Regional_Isolation
 		}
 		x = 22
 		y = 23
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			add_stability = -0.05
-			add_political_power = -100
+			add_political_power = -50
 		}
 	}
 	focus = {
 		id = TIB_Continue_Regional_Isolation
 		icon = GFX_generic_focus_other_the_moon
-		cost = 10.00
+		cost = 3
 		mutually_exclusive = {
 			focus = TIB_Seek_Global_Recognition
 		}
 		x = 24
 		y = 23
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
-			add_stability = 0.05
-			add_political_power = 100
+			add_stability = 0.03
+			add_political_power = 50
 		}
 	}
 	focus = {
 		id = TIB_Outcome_of_the_Chinese_Civil_War
 		icon = GFX_generic_focus_diplomacy_italy_map
-		cost = 10.00
+		cost = 1
 		x = 35
 		y = 8
 		available = {
-			NOT = {
-				CHI = {
-					has_war_with = PRC
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_ccw_over
+				OR = {
+					has_global_flag = CCW_Over
+					NOT = {
+						CHI = {
+							has_war_with = PRC
+						}
+					}
 				}
 			}
 		}
-		bypass = {
-			NOT = {
-				CHI = {
-					has_war_with = PRC
+		completion_reward = {
+			set_country_flag = TIB_CCW_Decided
+			if = {
+				limit = { has_idea = TIB_Threatened_Existance }
+				swap_ideas = {
+					remove_idea = TIB_Threatened_Existance
+					add_idea = Chinese_Opposiiton_and_Threatened_Existence
 				}
 			}
+			else = {
+				add_ideas = Chinese_Opposiiton_and_Threatened_Existence
+			}
 		}
-		completion_reward = { }
 	}
 	focus = {
 		id = TIB_Stabilize_the_Kashag
 		icon = GFX_generic_focus_politics_revolutionary_torch
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Dalai_Lamas_14th_Birthday
 		}
@@ -125,14 +173,13 @@ focus_tree = {
 		y = 1
 		completion_reward = {
 			add_stability = 0.05
-			add_political_power = 100
-			set_country_flag = Enable_Kashag_UI
+			add_political_power = 50
 		}
 	}
 	focus = {
 		id = TIB_Root_Out_Corrpution_in_the_Kashag
 		icon = GFX_generic_focus_politics_identity_papers
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Stabilize_the_Kashag
 		}
@@ -141,6 +188,13 @@ focus_tree = {
 		}
 		x = 9
 		y = 2
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			swap_ideas = {
 				remove_idea = TIB_Kashag_Corruption
@@ -151,7 +205,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Codify_the_Law_of_Lhasa
 		icon = GFX_generic_focus_politics_signed_decree
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Root_Out_Corrpution_in_the_Kashag
 		}
@@ -167,7 +221,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Reaffirm_the_Kashags_Authority
 		icon = GFX_generic_focus_politics_newsstand
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Stabilize_the_Kashag
 		}
@@ -176,9 +230,12 @@ focus_tree = {
 		}
 		x = 13
 		y = 2
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			add_stability = 0.05
-			add_political_power = 100
+			add_political_power = 50
 			set_variable = { Kashag_Influence_Change = 10 }
 			Kashag_Conservative_Influence_Change = yes
 		}
@@ -186,7 +243,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Strengthen_the_Regency
 		icon = GFX_generic_focus_politics_red_microphone
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Reaffirm_the_Kashags_Authority
 			focus = TIB_Root_Out_Corrpution_in_the_Kashag
@@ -194,22 +251,37 @@ focus_tree = {
 		x = 11
 		y = 3
 		completion_reward = {
-			add_stability = 0.10
-			add_political_power = 200
+			add_stability = 0.05
+			increase_legal_modernization = yes
 		}
 	}
 	focus = {
 		id = TIB_Integrate_the_Monastic_Orders
 		icon = GFX_generic_focus_politics_backroom_deal
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Reaffirm_the_Kashags_Authority
 		}
 		x = 15
 		y = 3
 		completion_reward = {
-			puppet = SAG
-			add_ideas = TIB_Religious_Unity
+			if = {
+				limit = {
+					country_exists = SAG
+					SAG = { is_subject = no }
+				}
+				puppet = SAG
+			}
+			if = {
+				limit = { has_idea = TIB_Kashag_Corruption }
+				swap_ideas = {
+					remove_idea = TIB_Kashag_Corruption
+					add_idea = TIB_Religious_Unity
+				}
+			}
+			else = {
+				add_ideas = TIB_Religious_Unity
+			}
 			set_variable = { Kashag_Influence_Change = 5 }
 			Kashag_Monastic_Influence_Change = yes
 		}
@@ -217,7 +289,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Deal_with_the_Kham_Warlords
 		icon = GFX_generic_focus_military_armed_uprising
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Integrate_the_Monastic_Orders
 			focus = TIB_Codify_the_Law_of_Lhasa
@@ -234,7 +306,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Allow_Warlord_Autonomy
 		icon = GFX_generic_focus_military_deaths_head
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Deal_with_the_Kham_Warlords
 		}
@@ -243,6 +315,9 @@ focus_tree = {
 		}
 		x = 9
 		y = 5
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			every_owned_state = {
 				limit = {
@@ -258,13 +333,29 @@ focus_tree = {
 	focus = {
 		id = TIB_Khampa_Auxiliaries
 		icon = GFX_generic_focus_other_refugee_boat
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Allow_Warlord_Autonomy
 		}
 		x = 10
 		y = 6
 		completion_reward = {
+			if = {
+				limit = { NOT = { has_template = "Kham Irregulars" } }
+				division_template = {
+					name = "Kham Irregulars"
+					division_names_group = TIB_INF_01
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+					}
+					support = {
+						recon = { x = 0 y = 0 }
+					}
+				}
+			}
 			capital_scope = {
 				create_unit = {
 					division = "name = \"Kham Irregulars\" division_template = \"Kham Irregulars\" start_experience_factor = 0.5"
@@ -280,7 +371,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Shared_Authority_in_U_Tsang
 		icon = GFX_generic_focus_politics_worker_with_hammer_and_sickle
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Khampa_Auxiliaries
 		}
@@ -288,13 +379,13 @@ focus_tree = {
 		y = 7
 		completion_reward = {
 			add_stability = -0.05
-			army_experience = 100
+			army_experience = 50
 		}
 	}
 	focus = {
 		id = TIB_Oust_the_Warlords
 		icon = GFX_generic_focus_military_aircraft_wreath
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Deal_with_the_Kham_Warlords
 		}
@@ -303,6 +394,13 @@ focus_tree = {
 		}
 		x = 13
 		y = 5
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			country_event = TIB_KHAM.1
 			every_owned_state = {
@@ -319,7 +417,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Stabilize_Kham
 		icon = GFX_generic_focus_other_ban_fascism
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Oust_the_Warlords
 		}
@@ -328,13 +426,12 @@ focus_tree = {
 		completion_reward = {
 			add_stability = 0.05
 			add_manpower = 5000
-			add_command_power = 25
 		}
 	}
 	focus = {
 		id = TIB_Support_the_Keru_Kingdoms
 		icon = GFX_generic_focus_politics_hammer_and_sickle
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Stabilize_Kham
 			focus = TIB_Khampa_Auxiliaries
@@ -342,46 +439,11 @@ focus_tree = {
 		x = 11
 		y = 7
 		completion_reward = {
-			add_opinion_modifier = {
-				target = NAN
-				modifier = large_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = NAN
-				modifier = large_increase
-			}
-			add_opinion_modifier = {
-				target = LIN
-				modifier = large_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = LIN
-				modifier = large_increase
-			}
-			add_opinion_modifier = {
-				target = HOR
-				modifier = large_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = HOR
-				modifier = large_increase
-			}
-			add_opinion_modifier = {
-				target = DER
-				modifier = large_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = DER
-				modifier = large_increase
-			}
-			add_opinion_modifier = {
-				target = CHK
-				modifier = large_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = CHK
-				modifier = large_increase
-			}
+				every_country = {
+					limit = { OR = { tag = NAN tag = LIN tag = HOR tag = DER tag = CHK } }
+					add_opinion_modifier = { target = ROOT modifier = small_increase }
+					reverse_add_opinion_modifier = { target = ROOT modifier = small_increase }
+				}
 			1963 = {
 				set_demilitarized_zone = no
 			}
@@ -390,7 +452,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Reinforce_Kham
 		icon = GFX_generic_focus_other_time_bomb
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Stabilize_Kham
 		}
@@ -417,7 +479,8 @@ focus_tree = {
 					}
 				}
 			}
-			867 = {
+			random_owned_controlled_state = {
+				prioritize = { 867 }
 				create_unit = {
 					division = "name = \"Dmag-Sgar\" division_template = \"Kusung Dmag-Sgar\" start_experience_factor = 0.5"
 					owner = TIB
@@ -432,21 +495,21 @@ focus_tree = {
 	focus = {
 		id = TIB_Continue_the_Army_Reforms
 		icon = GFX_generic_focus_military_tank_and_jet
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Tibetan_Army
 		}
 		x = 20
 		y = 1
 		completion_reward = {
-			add_command_power = 30
-			army_experience = 100
+			army_experience = 50
+			add_command_power = 15
 		}
 	}
 	focus = {
 		id = TIB_Indian_Adivosrs
 		icon = GFX_generic_focus_diplomacy_north_korean_leader
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Continue_the_Army_Reforms
 		}
@@ -464,23 +527,22 @@ focus_tree = {
 	focus = {
 		id = TIB_Purchase_British_Equipment
 		icon = GFX_generic_focus_diplomacy_roc_leader
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Continue_the_Army_Reforms
 		}
 		x = 22
 		y = 2
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.005 }
-			add_money_with_tooltip_effect = yes
+			increase_military_policy = yes
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_0
-				amount = 5000
+				amount = 3000
 				producer = ENG
 			}
 			add_equipment_to_stockpile = {
 				type = artillery_equipment_1
-				amount = 500
+				amount = 200
 				producer = ENG
 			}
 		}
@@ -488,7 +550,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Joint_Training_Exercises_with_the_Tibetan_Kingdoms
 		icon = GFX_generic_focus_military_sword_and_shield
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Purchase_British_Equipment
 		}
@@ -498,52 +560,23 @@ focus_tree = {
 		x = 20
 		y = 3
 		completion_reward = {
-			#NAN = "countries/Nanchen.txt"
-			#LIN = "countries/Lingstang.txt"
-			#HOR = "countries/Hor.txt"
-			#DER = "countries/Derge.txt"
-			#CHK = "countries/Chakla.txt"
-			army_experience = 100
-			NAN = {
-				every_unit_leader = {
-					gain_xp	= 100
-				}
-				army_experience = 100
-			}
-			LIN = {
-				every_unit_leader = {
-					gain_xp	= 100
-				}
-				army_experience = 100
-			}
-			HOR = {
-				every_unit_leader = {
-					gain_xp	= 100
-				}
-				army_experience = 100
-			}
-			DER = {
-				every_unit_leader = {
-					gain_xp	= 100
-				}
-				army_experience = 100
-			}
-			CHK = {
-				every_unit_leader = {
-					gain_xp	= 100
-				}
-				army_experience = 100
-			}
+			army_experience = 50
 			every_unit_leader = {
-				gain_xp	= 100
+				gain_xp = 100
 			}
-
+			every_country = {
+				limit = { OR = { tag = NAN tag = LIN tag = HOR tag = DER tag = CHK } }
+				army_experience = 50
+				every_unit_leader = {
+					gain_xp = 100
+				}
+			}
 		}
 	}
 	focus = {
 		id = TIB_Abolish_Serfdom
 		icon = GFX_generic_focus_agriculture_rice_field_workers
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_Adopt_a_Semi_Constitutional_Monarchy
 		}
@@ -551,12 +584,13 @@ focus_tree = {
 		y = 17
 		completion_reward = {
 			remove_ideas = TIB_Feudal_Social_Structure
+			increase_social_modernization = yes
 		}
 	}
 	focus = {
 		id = TIB_End_Monastic_Privileges
 		icon = GFX_generic_focus_politics_scrutinised_document
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Abolish_Serfdom
 		}
@@ -568,10 +602,12 @@ focus_tree = {
 		completion_reward = {
 			set_variable = { Kashag_Influence_Change = -25 }
 			Kashag_Monastic_Influence_Change = yes
-			add_political_power = 100
-			SAG = {
-				1889 = {
-					set_demilitarized_zone = yes
+			if = {
+				limit = { country_exists = SAG }
+				SAG = {
+					1889 = {
+						set_demilitarized_zone = yes
+					}
 				}
 			}
 		}
@@ -579,22 +615,25 @@ focus_tree = {
 	focus = {
 		id = TIB_Establish_a_Modern_Civil_Code
 		icon = GFX_generic_focus_other_blindfolded_prisoner
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_End_Monastic_Privileges
 		}
 		x = 3
 		y = 19
 		completion_reward = {
-			add_ideas = policy_media_temp_3
-			add_ideas = policy_union_temp_2
-			add_ideas = policy_minorities_temp_3
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_media_ideas = yes
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_workers_ideas = yes
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_minorities_ideas = yes
 		}
 	}
 	focus = {
 		id = TIB_Restore_the_Ganden_Throne
 		icon = GFX_Restore_Egalitarianism
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Lamas_Ascension
 		}
@@ -602,7 +641,6 @@ focus_tree = {
 		y = 14
 		completion_reward = {
 			add_stability = 0.05
-			add_war_support = 0.10
 			add_popularity = {
 				ideology = monarchism
 				popularity = 0.10
@@ -612,7 +650,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Balance_the_Estates
 		icon = GFX_generic_focus_politics_banned_publication
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Restore_the_Ganden_Throne
 		}
@@ -632,7 +670,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Bridge_the_Monastic_Divide
 		icon = GFX_generic_focus_economics_yen_symbol
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Restore_the_Ganden_Throne
 		}
@@ -649,13 +687,12 @@ focus_tree = {
 				target = SAG
 				modifier = small_increase
 			}
-			add_political_power = 50
 		}
 	}
 	focus = {
 		id = TIB_Unify_Kashag_Authority
 		icon = GFX_generic_focus_politics_woman_in_red
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Bridge_the_Monastic_Divide
 		}
@@ -681,7 +718,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Enshrine_Spiritual_Unity
 		icon = GFX_generic_focus_politics_kmt_hammer_and_sickle
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Unify_Kashag_Authority
 		}
@@ -700,7 +737,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Reform_the_Ganden_Phodrang
 		icon = GFX_generic_focus_politics_scales_over_the_statute
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Adopt_Western_Reforms
 		}
@@ -709,14 +746,13 @@ focus_tree = {
 		completion_reward = {
 			set_variable = { Kashag_Influence_Change = 10 }
 			Kashag_Reformist_Influence_Change = yes
-			add_stability = 0.10
-			add_political_power = 100
+			increase_administration_modernization = yes
 		}
 	}
 	focus = {
 		id = TIB_Empower_the_Kashag_Reformists
 		icon = GFX_generic_focus_politics_ministers_briefcase
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Adopt_Western_Reforms
 		}
@@ -733,7 +769,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Reassure_Conservatives
 		icon = GFX_generic_focus_politics_the_purge_broom
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Adopt_Western_Reforms
 		}
@@ -748,7 +784,7 @@ focus_tree = {
 	focus = {
 		id = TIB_The_Progressive_Reformers
 		icon = GFX_generic_focus_politics_red_parliament
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Reassure_Conservatives
 		}
@@ -763,15 +799,19 @@ focus_tree = {
 		}
 		x = 2
 		y = 15
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
-			set_country_flag = Unlocked_Progressive_Western_Reform_Decisions
-			custom_effect_tooltip = Unlocked_Progressive_Western_Reform_Decisions_TT
+			set_variable = { Kashag_Influence_Change = 10 }
+			Kashag_Reformist_Influence_Change = yes
+			increase_education_rate = yes
 		}
 	}
 	focus = {
 		id = TIB_The_Radical_Modernizers
 		icon = GFX_generic_focus_politics_cabinet_meeting
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Reassure_Conservatives
 		}
@@ -786,15 +826,20 @@ focus_tree = {
 		}
 		x = 4
 		y = 15
+		ai_will_do = {
+			factor = 2
+		}
 		completion_reward = {
-			set_country_flag = Unlocked_Radical_Western_Reform_Decisions
-			custom_effect_tooltip = Unlocked_Radical_Western_Reform_Decisions_TT
+			set_variable = { Kashag_Influence_Change = 10 }
+			Kashag_Modernizer_Influence_Change = yes
+			increase_currency_modernization = yes
+			increase_conservative_backlash = yes
 		}
 	}
 	focus = {
 		id = TIB_Adopt_a_Semi_Constitutional_Monarchy
 		icon = GFX_generic_focus_politics_lady_justice
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_The_Radical_Modernizers
 			focus = TIB_The_Progressive_Reformers
@@ -809,14 +854,15 @@ focus_tree = {
 	focus = {
 		id = TIB_Women_in_Monasteries
 		icon = GFX_generic_focus_other_hand_in_chains
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Adopt_a_Semi_Constitutional_Monarchy
 		}
 		x = 1
 		y = 17
 		completion_reward = {
-			add_ideas = policy_women_temp_3
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_womens_ideas = yes
 			add_political_power = -50
 			set_variable = { Kashag_Influence_Change = -10 }
 			Kashag_Conservative_Influence_Change = yes
@@ -825,7 +871,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Continue_the_Dalai_Lamas_Education
 		icon = GFX_generic_focus_research_graduation
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Reinforce_Kham
 			focus = TIB_Shared_Authority_in_U_Tsang
@@ -843,7 +889,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Death_of_the_3rd_Taktra_Rinpoche
 		icon = GFX_generic_focus_other_broadcast_warning
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Continue_the_Dalai_Lamas_Education
 		}
@@ -865,21 +911,21 @@ focus_tree = {
 	focus = {
 		id = TIB_Safeguard_the_Regency
 		icon = GFX_generic_focus_politics_court_of_law
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Death_of_the_3rd_Taktra_Rinpoche
 		}
 		x = 13
 		y = 10
 		completion_reward = {
-			add_war_support = 0.10
-			add_political_power = 50
+			add_war_support = 0.05
+			add_political_power = 25
 		}
 	}
 	focus = {
 		id = TIB_Secure_Monastic_Support
 		icon = GFX_generic_focus_politics_decree_and_telephone
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Death_of_the_3rd_Taktra_Rinpoche
 		}
@@ -891,18 +937,18 @@ focus_tree = {
 			Kashag_Conservative_Influence_Change = yes
 			add_opinion_modifier = {
 				target = SAG
-				modifier = large_increase
+				modifier = small_increase
 			}
 			reverse_add_opinion_modifier = {
 				target = SAG
-				modifier = large_increase
+				modifier = small_increase
 			}
 		}
 	}
 	focus = {
 		id = TIB_Balance_the_Kashags_Factions
 		icon = GFX_generic_focus_politics_annulled_charter
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Safeguard_the_Regency
 		}
@@ -912,7 +958,7 @@ focus_tree = {
 		x = 11
 		y = 11
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
 			if = {
 				limit = {
 					check_variable = {
@@ -1046,7 +1092,7 @@ focus_tree = {
 	focus = {
 		id = TIB_The_Lamas_Ascension
 		icon = GFX_generic_focus_other_incitement_to_murder
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Balance_the_Kashags_Factions
 		}
@@ -1064,7 +1110,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Adopt_Western_Reforms
 		icon = GFX_generic_focus_diplomacy_singapore_harbour
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Lamas_Ascension
 		}
@@ -1073,21 +1119,26 @@ focus_tree = {
 		}
 		x = 3
 		y = 13
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
-			set_country_flag = Unlocked_Western_Reform_Decisions
-			custom_effect_tooltip = Unlocked_Western_Reform_Decisions_TT
+			increase_social_modernization = yes
 			add_trait = {
 				character = TIB_Tenzin_Gyatso
 				ideology = monarchist
 				trait = Reformist_Lama
 			}
-
 		}
 	}
 	focus = {
 		id = TIB_Invest_in_Oil_Lamp_Workshops
 		icon = GFX_generic_focus_economics_black_marketeer
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Electrification_Question
 		}
@@ -1096,6 +1147,9 @@ focus_tree = {
 		}
 		x = 43
 		y = 4
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			TIB_reduce_electricity_need = yes
 		}
@@ -1103,7 +1157,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Maintain_Traditional_Buddhist_Monastic_Education
 		icon = GFX_generic_focus_research_laboratory_clocks
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Illiteracy_Issuee
 		}
@@ -1112,9 +1166,12 @@ focus_tree = {
 		}
 		x = 44
 		y = 7
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			add_stability = 0.05
-			add_political_power = 100
+			add_political_power = 50
 			custom_effect_tooltip = Reduce_Education_Expenses_TT
 			add_to_variable = {
 				economic_modifier_education_spending = -0.15
@@ -1124,7 +1181,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Preserve_the_Agrarian_Order
 		icon = GFX_generic_focus_agriculture_grain_delivery
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Tibetan_Economy
 		}
@@ -1133,6 +1190,9 @@ focus_tree = {
 		}
 		x = 49
 		y = 1
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			decrease_conservative_backlash = yes
 			TIB_increase_palace_economy_benefits = yes
@@ -1141,7 +1201,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Empower_Monastic_Economic_Influence
 		icon = GFX_generic_focus_economics_mixed_indicators
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Preserve_the_Agrarian_Order
 		}
@@ -1165,7 +1225,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Codify_Serf_Obligations
 		icon = GFX_generic_focus_agriculture_farm_ledger
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Empower_Monastic_Economic_Influence
 		}
@@ -1178,7 +1238,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Subsidize_Nomadic_Herding
 		icon = GFX_generic_focus_agriculture_irrigation
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Empower_Monastic_Economic_Influence
 		}
@@ -1191,7 +1251,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Monastic_Trade_Monopolies
 		icon = GFX_generic_focus_economics_second_plan
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Empower_Monastic_Economic_Influence
 		}
@@ -1207,7 +1267,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Protect_Feudal_Economy
 		icon = GFX_generic_focus_economics_gold_reserves
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Subsidize_Nomadic_Herding
 		}
@@ -1226,7 +1286,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Expand_Monastic_Granaries
 		icon = GFX_generic_focus_economics_taking_the_cash
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Protect_Feudal_Economy
 		}
@@ -1243,7 +1303,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Empower_the_Aristocracy
 		icon = GFX_generic_focus_other_hands_releasing_doves
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Protect_Feudal_Economy
 		}
@@ -1259,7 +1319,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Reinforce_Local_Barter_Networks
 		icon = GFX_generic_focus_economics_ruined_investor
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Empower_the_Aristocracy
 		}
@@ -1276,7 +1336,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Intensify_Himalayan_Training
 		icon = GFX_generic_focus_military_south_korean_machine
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Joint_Training_Exercises_with_the_Tibetan_Kingdoms
 		}
@@ -1322,7 +1382,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Establish_the_Tibetan_Gurkhas
 		icon = GFX_generic_focus_diplomacy_singapore_crest
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Intensify_Himalayan_Training
 		}
@@ -1363,7 +1423,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Repurpose_Captured_Chinese_Equipment
 		icon = GFX_generic_focus_diplomacy_anti_mao
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Joint_Training_Exercises_with_the_Tibetan_Kingdoms
 		}
@@ -1372,7 +1432,7 @@ focus_tree = {
 		completion_reward = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_0
-				amount = 10000
+				amount = 3000
 				producer = CHI
 			}
 		}
@@ -1380,7 +1440,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Cooperate_with_the_CIA
 		icon = GFX_generic_focus_diplomacy_israeli_statesman
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Intensify_Himalayan_Training
 		}
@@ -1390,21 +1450,17 @@ focus_tree = {
 		x = 20
 		y = 5
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 5000
-				producer = CHI
-			}
-			add_offsite_building = {
-				type = arms_factory
-				level = 1
+			if = {
+				limit = { country_exists = USA }
+				custom_effect_tooltip = TIB_tt_cia_request
+				USA = { country_event = TIB_USA.8 }
 			}
 		}
 	}
 	focus = {
 		id = TIB_Mobilize_the_Dob_Dobs
 		icon = GFX_generic_focus_military_bombing_run
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Repurpose_Captured_Chinese_Equipment
 		}
@@ -1439,7 +1495,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Increase_Spending_on_Military_Research
 		icon = GFX_generic_focus_military_transport_aircraft
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Mobilize_the_Dob_Dobs
 		}
@@ -1452,25 +1508,24 @@ focus_tree = {
 		x = 20
 		y = 6
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.05 }
-			add_money_with_tooltip_effect = yes
+			increase_military_policy = yes
 			add_tech_bonus = {
 				name = special_forces_bonus
-				bonus = 2
-				uses = 2
+				bonus = 1
+				uses = 1
 				category = sf_forces
 			}
-            add_tech_bonus = {
-                bonus = 2
-                uses = 2
-                category = infantry_tech
-            }
+			add_tech_bonus = {
+				bonus = 0.5
+				uses = 2
+				category = infantry_tech
+			}
 		}
 	}
 	focus = {
 		id = TIB_Establish_the_Namtso_Lake_Navy
 		icon = GFX_generic_focus_military_rocket_artillery
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_The_Tibetan_Army
 		}
@@ -1483,21 +1538,22 @@ focus_tree = {
 	focus = {
 		id = TIB_Establish_the_Tibetan_Airforce
 		icon = GFX_generic_focus_military_massed_infantry
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Tibetan_Army
 		}
 		x = 28
 		y = 1
 		completion_reward = {
-			air_experience = 100
+			air_experience = 50
+			increase_air_policy = yes
 			country_event = { id = TIB_MIL.2 hours = 6 }
 		}
 	}
 	focus = {
 		id = TIB_Construct_the_Lhasa_Airbase
 		icon = GFX_generic_focus_military_helicopter_assault
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Establish_the_Tibetan_Airforce
 		}
@@ -1516,7 +1572,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Request_British_RAF_Advisors
 		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Establish_the_Tibetan_Airforce
 		}
@@ -1534,7 +1590,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Indo_Tibetan_Anti_Air_Initiative
 		icon = GFX_generic_focus_military_pile_of_skulls
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Request_British_RAF_Advisors
 		}
@@ -1556,7 +1612,6 @@ focus_tree = {
 					any_neighbor_state  = {
 						OR = {
 							is_owned_by = PRC
-							is_owned_by = ROC
 							is_owned_by = PAK
 							is_owned_by = TIB
 							is_owned_by = BHU
@@ -1575,7 +1630,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Mustang_Special_Forces_Military_Academy
 		icon = GFX_generic_focus_diplomacy_thai_hotline
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Indo_Tibetan_Anti_Air_Initiative
 		}
@@ -1591,28 +1646,27 @@ focus_tree = {
 	focus = {
 		id = TIB_Purchase_British_Aircraft
 		icon = GFX_generic_focus_diplomacy_malayan_federation
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Indo_Tibetan_Anti_Air_Initiative
 		}
 		x = 28
 		y = 5
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.075 }
-			add_money_with_tooltip_effect = yes
+			increase_air_policy = yes
 			add_equipment_to_stockpile = {
 				type = jet_interceptor_equipment_2
-				amount = 25
+				amount = 10
 				producer = ENG
 			}
 			add_equipment_to_stockpile = {
 				type = jet_CAS_equipment_1
-				amount = 50
+				amount = 20
 				producer = ENG
 			}
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_2
-				amount = 100
+				amount = 40
 				producer = ENG
 			}
 		}
@@ -1620,21 +1674,24 @@ focus_tree = {
 	focus = {
 		id = TIB_Tibetan_Flying_Ace_Program
 		icon = GFX_generic_focus_other_barbed_wire_and_blades
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Purchase_British_Aircraft
 		}
 		x = 28
 		y = 6
 		completion_reward = {
-			add_ideas = Tibetan_Flying_Ace_Program
-			air_experience = 200
+			add_timed_idea = {
+				idea = Tibetan_Flying_Ace_Program
+				days = 730
+			}
+			air_experience = 50
 		}
 	}
 	focus = {
 		id = TIB_Establish_the_Tibetan_Joint_Chief_of_Staff
 		icon = GFX_generic_focus_military_truck_convoy
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Tibetan_Flying_Ace_Program
 		}
@@ -1647,14 +1704,14 @@ focus_tree = {
 		x = 24
 		y = 7
 		completion_reward = {
-			army_experience = 100
-			air_experience = 100
+			army_experience = 50
+			air_experience = 50
 		}
 	}
 	focus = {
 		id = TIB_Reverse_Engineer_Chinese_Weaponry
 		icon = GFX_generic_focus_diplomacy_nato_megaphones
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Establish_the_Tibetan_Joint_Chief_of_Staff
 		}
@@ -1669,7 +1726,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Permit_RW_Fords_Modernization_Efforts
 		icon = GFX_generic_focus_politics_newspaper
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Tibetan_Economy
 		}
@@ -1678,15 +1735,22 @@ focus_tree = {
 		}
 		x = 35
 		y = 1
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			increase_conservative_backlash = yes
-			custom_effect_tooltip = Reduce_Palace_Economy_Economic_Penalties_TT
+			TIB_reform_palace_economy = yes
 		}
 	}
 	focus = {
 		id = TIB_Expand_RW_Fords_Radio_Stations
 		icon = GFX_generic_focus_construction_wind_turbines
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Permit_RW_Fords_Modernization_Efforts
 		}
@@ -1713,25 +1777,25 @@ focus_tree = {
 	focus = {
 		id = TIB_Rebuild_Zashi_Machine_City
 		icon = GFX_generic_focus_economics_briefcase_of_cash
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_Expand_RW_Fords_Radio_Stations
 		}
 		x = 32
 		y = 3
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
 			increase_conservative_backlash = yes
 			country_event = TIB_ECON.3	#Rebuilding Zashi Machine City
-			capital_scope = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
-			}
+				capital_scope = {
+					if = {
+						limit = { free_building_slots = { building = industrial_complex size > 0 include_locked = no } }
+						add_building_construction = { type = industrial_complex level = 1 }
+					}
+				}
 		}
 
 	}
@@ -1739,7 +1803,7 @@ focus_tree = {
     	focus = {
 		id = TIB_Formalize_the_Tsarong_Association_for_Learning_and_Application_of_Western_Ideals
 		icon = GFX_generic_focus_diplomacy_japanese_delegation
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Expand_RW_Fords_Radio_Stations
 		}
@@ -1753,35 +1817,30 @@ focus_tree = {
 	focus = {
 		id = TIB_Expand_the_Tapchi_Machinery_and_Electricity_Station
 		icon = GFX_generic_focus_economics_dollar_bill
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_Expand_RW_Fords_Radio_Stations
 		}
 		x = 38
 		y = 3
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
 			increase_conservative_backlash = yes
-			capital_scope = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = fossil_fuel_powerplant
-					level = 1
-					instant_build = yes
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+				capital_scope = {
+					if = {
+						limit = { free_building_slots = { building = fossil_fuel_powerplant size > 0 include_locked = no } }
+						add_building_construction = { type = fossil_fuel_powerplant level = 1 }
+					}
 				}
-			}
 		}
 	}
 	focus = {
 		id = TIB_Adopt_a_New_Currency
 		icon = GFX_generic_focus_economics_scattered_money
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_Expand_the_Tapchi_Machinery_and_Electricity_Station
 		}
@@ -1800,7 +1859,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Found_the_Tibetan_Red_Dorje_Association
 		icon = GFX_generic_focus_diplomacy_korean_relations
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Adopt_a_New_Currency
 		}
@@ -1814,7 +1873,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Westernize_the_Mentsikhang_Medicine_Academy
 		icon = GFX_generic_focus_diplomacy_prc_severs_taiwan_strait
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Adopt_a_New_Currency
 		}
@@ -1822,15 +1881,12 @@ focus_tree = {
 		y = 5
 		completion_reward = {
 			increase_healthcare_rate = yes
-			increase_healthcare_rate = yes
-
-			increase_education_rate = yes
 		}
 	}
 	focus = {
 		id = TIB_Import_Western_Modern_Machinery
 		icon = GFX_generic_focus_diplomacy_dprk
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Westernize_the_Mentsikhang_Medicine_Academy
 		}
@@ -1841,19 +1897,16 @@ focus_tree = {
 		y = 6
 		completion_reward = {
 			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
-				}
+				prioritize = { 1549 }
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
 	focus = {
 		id = TIB_Negotiate_with_the_Chinese_Mission
 		icon = GFX_generic_focus_diplomacy_east_west_europe_accord
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Outcome_of_the_Chinese_Civil_War
 		}
@@ -1866,7 +1919,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Expel_Chinese_Delegates_From_Lhasa
 		icon = GFX_generic_focus_diplomacy_world_map
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Negotiate_with_the_Chinese_Mission
 		}
@@ -1875,8 +1928,11 @@ focus_tree = {
 		}
 		x = 37
 		y = 10
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
-			add_manpower = -100
+			set_country_flag = TIB_Expelled_Chinese_Mission
 			add_war_support = 0.05
 			if = {
 				limit = {
@@ -1911,7 +1967,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Drafting_a_National_Trade_Way_System
 		icon = GFX_generic_focus_diplomacy_european_union
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Tibetan_Economy
 		}
@@ -1920,25 +1976,28 @@ focus_tree = {
 		}
 		x = 40
 		y = 2
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			increase_conservative_backlash = yes
-			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
+			increase_conservative_backlash = yes
+				capital_scope = {
+					if = {
+						limit = { free_building_slots = { building = office_park size > 0 include_locked = no } }
+						add_building_construction = { type = office_park level = 1 }
+					}
 				}
-			}
-			hidden_effect = {
-				increase_conservative_backlash = yes
-			}
 		}
 	}
 	focus = {
 		id = TIB_Maintain_the_Monastery_Trading_System
 		icon = GFX_generic_focus_politics_typewriter
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Tibetan_Economy
 		}
@@ -1947,6 +2006,9 @@ focus_tree = {
 		}
 		x = 44
 		y = 2
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			decrease_conservative_backlash = yes
 			TIB_monastery_trading_economy = yes
@@ -1955,7 +2017,7 @@ focus_tree = {
 	focus = {
 		id = TIB_The_Electrification_Question
 		icon = GFX_generic_focus_construction_mining_tools
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Maintain_the_Monastery_Trading_System
 			focus = TIB_Drafting_a_National_Trade_Way_System
@@ -1969,7 +2031,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Establish_a_National_Electricity_System
 		icon = GFX_generic_focus_economics_payout
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_The_Electrification_Question
 		}
@@ -1978,30 +2040,33 @@ focus_tree = {
 		}
 		x = 41
 		y = 4
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			increase_conservative_backlash = yes
-			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = fossil_fuel_powerplant
-					level = 1
-					instant_build = yes
+				capital_scope = {
+					if = {
+						limit = { free_building_slots = { building = fossil_fuel_powerplant size > 0 include_locked = no } }
+						add_building_construction = { type = fossil_fuel_powerplant level = 1 }
+					}
 				}
-			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = fossil_fuel_powerplant
-					level = 1
-					instant_build = yes
+				capital_scope = {
+					if = {
+						limit = { free_building_slots = { building = renewable_powerplant size > 0 include_locked = no } }
+						add_building_construction = { type = renewable_powerplant level = 1 }
+					}
 				}
-			}
 		}
 	}
 	focus = {
 		id = TIB_Build_the_Kyiuchu_Steel_Bridge
 		icon = GFX_generic_focus_economics_rising_revenue
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Electrification_Question
         }
@@ -2021,7 +2086,7 @@ focus_tree = {
 	focus = {
 		id = TIB_The_Illiteracy_Issuee
 		icon = GFX_generic_focus_research_hourglass
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Build_the_Kyiuchu_Steel_Bridge
 		}
@@ -2034,7 +2099,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Found_the_Lhasa_University_and_Establish_Secular_Schools
 		icon = GFX_generic_focus_research_medical_texts
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_The_Illiteracy_Issuee
 		}
@@ -2043,16 +2108,20 @@ focus_tree = {
 		}
 		x = 40
 		y = 7
-		completion_reward = {
-			add_political_power = -100
-			set_temp_variable = { money_to_gain = -2 }
-			add_money_with_tooltip_effect = yes
-			increase_education_rate = yes
-			increase_conservative_backlash = yes
-			hidden_effect = {
-				increase_conservative_backlash = yes
-				increase_conservative_backlash = yes
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
 			}
+		}
+		completion_reward = {
+			add_political_power = -50
+			increase_education_rate = yes
+			remove_ideas = TIB_Illiterate_Population
+			increase_conservative_backlash = yes
+			increase_conservative_backlash = yes
+			increase_conservative_backlash = yes
 			add_research_slot = 1
 		}
 	}
@@ -2060,148 +2129,30 @@ focus_tree = {
 	focus = {
 		id = TIB_Patron_of_the_Arts_and_Faith
 		icon = GFX_generic_focus_research_blueprints
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Enshrine_Spiritual_Unity
 		}
 		x = 10
 		y = 18
 		completion_reward = {
-			add_opinion_modifier = {
-				target = SAG
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = SAG
-				modifier = medium_increase
-			}
-
-			add_opinion_modifier = {
-				target = VIE
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = VIE
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = NAN
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = NAN
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = LIN
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = LIN
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = HOR
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = HOR
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = BHU
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = BHU
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = DER
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = DER
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = CHK
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = CHK
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = BRM
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = BRM
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = SIA
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = SIA
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = KOR
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = KOR
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = LOS
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = LOS
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = CAM
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = CAM
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = SRL
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = SRL
-				modifier = medium_increase
-			}
-			add_opinion_modifier = {
-				target = JAP
-				modifier = medium_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = JAP
-				modifier = medium_increase
+			every_country = {
+				limit = { OR = { tag = SAG tag = VIE tag = NAN tag = LIN tag = HOR tag = BHU tag = DER tag = CHK tag = BRM tag = SIA tag = KOR tag = LOS tag = CAM tag = SRL tag = JAP } }
+				add_opinion_modifier = { target = ROOT modifier = small_increase }
+				reverse_add_opinion_modifier = { target = ROOT modifier = small_increase }
 			}
 		}
 	}
 	focus = {
 		id = TIB_Appease_the_Protector_Deities
 		icon = GFX_generic_focus_politics_two_officials
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Enshrine_Spiritual_Unity
 		}
 		x = 7
 		y = 18
 		completion_reward = {
-			set_temp_variable = { money_to_gain = 0.01 }
-			add_money_with_tooltip_effect = yes
 			add_stability = 0.05
 		}
 
@@ -2209,20 +2160,29 @@ focus_tree = {
 	focus = {
 		id = TIB_Establish_the_Council_of_High_Lamas
 		icon = GFX_generic_focus_politics_document_under_the_lamp
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Unify_Kashag_Authority
 		}
 		x = 11
 		y = 17
 		completion_reward = {
-			add_ideas = TIB_Council_of_High_Lamas
+			if = {
+				limit = { has_idea = TIB_Religious_Unity }
+				swap_ideas = {
+					remove_idea = TIB_Religious_Unity
+					add_idea = TIB_Council_of_High_Lamas
+				}
+			}
+			else = {
+				add_ideas = TIB_Council_of_High_Lamas
+			}
 		}
 	}
 	focus = {
 		id = TIB_Strengthen_Monastic_Discipline
 		icon = GFX_generic_focus_politics_stamped_files
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Professionalize_the_Bureacracy
 		}
@@ -2237,24 +2197,21 @@ focus_tree = {
 	focus = {
 		id = TIB_Professionalize_the_Bureacracy
 		icon = GFX_generic_focus_politics_the_order
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Unify_Kashag_Authority
 		}
 		x = 14
 		y = 17
 		completion_reward = {
-			add_political_power = 100
 			add_stability = 0.05
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
-			}
+			increase_administration_modernization = yes
 		}
 	}
 	focus = {
 		id = TIB_Settle_Provincial_Grievances
 		icon = GFX_generic_focus_diplomacy_prc_invades_taiwan
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Professionalize_the_Bureacracy
 		}
@@ -2262,27 +2219,20 @@ focus_tree = {
 		y = 18
 		completion_reward = {
 			add_stability = 0.02
-			add_political_power = 50
-			set_temp_variable = { money_to_gain = -1 }
-			add_money_with_tooltip_effect = yes
 			every_owned_state = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+				limit = {
+					is_core_of = ROOT
+					is_controlled_by = ROOT
 				}
-				add_building_construction = {
-					type = state_infrastructure
-					level = 1
-					instant_build = yes
-				}
+				set_temp_variable = { development_progress_change = 5 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
 	focus = {
 		id = TIB_Unite_the_Sangha
 		icon = GFX_generic_focus_politics_countdown_three
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Strengthen_Monastic_Discipline
 		}
@@ -2308,7 +2258,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Preserve_Tibetan_Traditions
 		icon = GFX_generic_focus_politics_countdown_expired
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Lamas_Ascension
 		}
@@ -2317,8 +2267,11 @@ focus_tree = {
 		}
 		x = 19
 		y = 13
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
 			add_trait = {
 				character = TIB_Tenzin_Gyatso
 				ideology = monarchist
@@ -2332,7 +2285,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Strengthen_Serf_Obligations
 		icon = GFX_generic_focus_agriculture_combine_harvester
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Maintain_Feudalism
 		}
@@ -2348,7 +2301,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Empower_Lay_Elites
 		icon = GFX_generic_focus_politics_confidential_files
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Maintain_Feudalism
 			focus = TIB_A_Lighter_Hand_on_Feudalism
@@ -2363,7 +2316,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Benevolent_Lords
 		icon = GFX_generic_focus_politics_calling_the_ministry
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_A_Lighter_Hand_on_Feudalism
 		}
@@ -2379,7 +2332,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Maintain_Feudalism
 		icon = GFX_generic_focus_agriculture_crop_science
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Preserve_Tibetan_Traditions
 		}
@@ -2388,9 +2341,12 @@ focus_tree = {
 		}
 		x = 18
 		y = 14
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			add_stability = -0.10
-			add_political_power = 150
+			add_political_power = 75
 			set_variable = { Kashag_Influence_Change = -10 }
 			Kashag_Reformist_Influence_Change = yes
 		}
@@ -2398,7 +2354,7 @@ focus_tree = {
 	focus = {
 		id = TIB_A_Lighter_Hand_on_Feudalism
 		icon = GFX_generic_focus_agriculture_handful_of_grain
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Preserve_Tibetan_Traditions
 		}
@@ -2407,6 +2363,13 @@ focus_tree = {
 		}
 		x = 20
 		y = 14
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			add_stability = 0.05
 			set_variable = { Kashag_Influence_Change = 5 }
@@ -2416,7 +2379,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Enshrine_the_Vinaya_into_Law
 		icon = GFX_generic_focus_politics_red_telephone
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Strengthen_Serf_Obligations
 			focus = TIB_Benevolent_Lords
@@ -2428,13 +2391,14 @@ focus_tree = {
 		y = 16
 		completion_reward = {
 			add_ideas = Vinaya_Laws
-			add_ideas = policy_women_temp_0
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_womens_ideas = yes
 		}
 	}
 	focus = {
 		id = TIB_Suppress_Dissenting_Sects
 		icon = GFX_generic_focus_politics_scales_in_the_wreath
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Enshrine_the_Vinaya_into_Law
 		}
@@ -2444,16 +2408,19 @@ focus_tree = {
 			add_stability = -0.10
 			set_variable = { Kashag_Influence_Change = -10 }
 			Kashag_Monastic_Influence_Change = yes
-			annex_country = {
-				target = SAG
-				transfer_troops = yes
+			if = {
+				limit = { country_exists = SAG }
+				annex_country = {
+					target = SAG
+					transfer_troops = yes
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_Exile_the_Reformists
 		icon = GFX_generic_focus_politics_shift_in_the_assembly
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Enshrine_the_Vinaya_into_Law
 		}
@@ -2468,7 +2435,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Elevate_U_tsangs_Central_Authority
 		icon = GFX_generic_focus_politics_parliamentary_accord
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_The_Dharma_State
 		}
@@ -2528,7 +2495,7 @@ focus_tree = {
 	focus = {
 		id = TIB_The_Dharma_State
 		icon = GFX_generic_focus_politics_leaked_file
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Exile_the_Reformists
 		}
@@ -2538,13 +2505,14 @@ focus_tree = {
 		x = 19
 		y = 18
 		completion_reward = {
-			add_ideas = policy_religion_temp_1
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_religious_ideas = yes
 		}
 	}
 	focus = {
 		id = TIB_Safeguard_the_Tibetan_Realm
 		icon = GFX_generic_focus_politics_damage_control
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Establish_a_Modern_Civil_Code
 			focus = TIB_Elevate_U_tsangs_Central_Authority
@@ -2555,17 +2523,16 @@ focus_tree = {
 		x = 11
 		y = 20
 		completion_reward = {
-			give_guarantee = NAN
-			give_guarantee = LIN
-			give_guarantee = HOR
-			give_guarantee = DER
-			give_guarantee = CHK
+			every_country = {
+				limit = { OR = { tag = NAN tag = LIN tag = HOR tag = DER tag = CHK } }
+				ROOT = { give_guarantee = PREV }
+			}
 		}
 	}
 	focus = {
 		id = TIB_Pilgrimage_to_Lhasa
 		icon = GFX_generic_focus_agriculture_shield_and_grain_sack
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Safeguard_the_Tibetan_Realm
 		}
@@ -2585,21 +2552,22 @@ focus_tree = {
 	focus = {
 		id = TIB_Tibetan_Self_Reliance
 		icon = GFX_generic_focus_politics_anti_communist_pact
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Safeguard_the_Tibetan_Realm
 		}
 		x = 13
 		y = 21
 		completion_reward = {
-			remove_ideas = TIB_High_Anglo_Indian_Influence
-			Increase_Domestic_Influence_10 = yes # This is a VIE scripted effect, substitute for proper scripted effect
+			set_temp_variable = { ci_light = 1 }
+			set_temp_variable = { ci_basic_out = 0.02 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
 		id = TIB_Guardians_of_the_Dharma
 		icon = GFX_generic_focus_politics_the_evidence
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Tibetan_Self_Reliance
 		}
@@ -2609,13 +2577,22 @@ focus_tree = {
 		x = 11
 		y = 22
 		completion_reward = {
-			add_ideas = Guardians_of_Buddhism
+			if = {
+				limit = { has_idea = TIB_Council_of_High_Lamas }
+				swap_ideas = {
+					remove_idea = TIB_Council_of_High_Lamas
+					add_idea = Guardians_of_Buddhism
+				}
+			}
+			else = {
+				add_ideas = Guardians_of_Buddhism
+			}
 		}
 	}
 	focus = {
 		id = TIB_Refurbish_the_Tank_Factory
 		icon = GFX_generic_focus_economics_seized_wealth
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_Establish_the_Tibetan_Joint_Chief_of_Staff
 		}
@@ -2662,10 +2639,12 @@ focus_tree = {
 				}
 			}
 			capital_scope = {
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
+				if = {
+					limit = { free_building_slots = { building = arms_factory size > 0 include_locked = no } }
+					add_building_construction = {
+						type = arms_factory
+						level = 1
+					}
 				}
 			}
 		}
@@ -2673,7 +2652,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Purchase_American_Jet_Fighter_Blueprints
 		icon = GFX_generic_focus_diplomacy_asia_hotline
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Reverse_Engineer_Chinese_Weaponry
 		}
@@ -2691,7 +2670,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Modernize_Military_Tactics
 		icon = GFX_generic_focus_military_gun_truck
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Refurbish_the_Tank_Factory
 		}
@@ -2701,13 +2680,13 @@ focus_tree = {
 		x = 25
 		y = 9
 		completion_reward = {
-			army_experience = 500
+			army_experience = 100
 		}
 	}
 	focus = {
 		id = TIB_Modernize_the_Tibetan_Army
 		icon = GFX_generic_focus_military_field_orders
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_Modernize_Military_Tactics
 		}
@@ -2717,16 +2696,29 @@ focus_tree = {
 		x = 24
 		y = 10
 		completion_reward = {
-			swap_ideas = {
-				remove_idea = Tibetan_Army
-				add_idea = Tibetan_Army_of_the_Atomic_Age
+			if = {
+				limit = { has_idea = Mustang_Special_Forces_Military_Academy }
+				swap_ideas = {
+					remove_idea = Mustang_Special_Forces_Military_Academy
+					add_idea = Tibetan_Army_of_the_Atomic_Age
+				}
+			}
+			else_if = {
+				limit = { has_idea = Tibetan_Army }
+				swap_ideas = {
+					remove_idea = Tibetan_Army
+					add_idea = Tibetan_Army_of_the_Atomic_Age
+				}
+			}
+			else = {
+				add_ideas = Tibetan_Army_of_the_Atomic_Age
 			}
 		}
 	}
 	focus = {
 		id = TIB_Invoke_Article_3
 		icon = GFX_generic_focus_politics_surveillance_file
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_The_Great_Himalayan_War
 		}
@@ -2749,38 +2741,31 @@ focus_tree = {
 	focus = {
 		id = TIB_Approach_the_Kuomintang
 		icon = GFX_generic_focus_diplomacy_british_press
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Invoke_Article_3
 		}
 		x = 23
 		y = 21
 		completion_reward = {
-			CHI = {
-				country_event = GHW_TIB.1
+			if = {
+				limit = { country_exists = CHI }
+				CHI = { country_event = GHW_TIB.1 }
 			}
-			XSM = {
-				country_event = GHW_TIB.2
+			if = {
+				limit = { country_exists = XSM }
+				XSM = { country_event = GHW_TIB.2 }
 			}
-			YAN = {
-				country_event = GHW_TIB.3
-			}
-			RAJ = {
-				if = {
-					limit = { YAN = { is_in_faction = no } }
-					add_to_faction = YAN
-				}
-				if = {
-					limit = { XSM = { is_in_faction = no } }
-					add_to_faction = XSM
-				}
+			if = {
+				limit = { country_exists = YAN }
+				YAN = { country_event = GHW_TIB.3 }
 			}
 		}
 	}
 	focus = {
 		id = TIB_Lessons_from_the_Sino_Tibetan_War_of_1950
 		icon = GFX_generic_focus_military_airdropped_arms
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Invoke_Article_3
 		}
@@ -2788,78 +2773,54 @@ focus_tree = {
 		y = 21
 		completion_reward = {
 			army_experience = 50
+			add_doctrine_cost_reduction = {
+				cost_reduction = 0.25
+				uses = 1
+				category = land_doctrine
+			}
 		}
 	}
 	focus = {
 		id = TIB_Encourage_Tibetan_Uprisings_in_China
 		icon = GFX_generic_focus_diplomacy_kuomintang_salute
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Invoke_Article_3
 		}
 		x = 29
 		y = 21
 		completion_reward = {
-			#CHI = {
-			#	every_owned_state = {
-			#		limit = {
-			#			OR = {
-			#				check_variable = { culture^0 = 106 }
-			#				check_variable = { culture^0 = 106 }
-			#				check_variable = { culture^0 = 544 }
-			#				check_variable = { culture^0 = 545 }
-			#				check_variable = { culture^0 = 472 }	#Keru
-			#
-			#				check_variable = { culture^1 = 106 }
-			#				check_variable = { culture^1 = 106 }
-			#				check_variable = { culture^1 = 544 }
-			#				check_variable = { culture^1 = 545 }
-			#				check_variable = { culture^1 = 472 }	#Keru
-			#
-			#				is_core_of = TIB
-			#			}
-			#		}
-			#		remove_core_of = CHI
-			#		force_enable_resistance = TIB
-			#		start_resistance = yes
-			#		add_resistance = 30
-			#		add_resistance_target = 50
-			#		set_compliance = 0
-			#	}
-			#}
-			#PRC = {
-			#	every_owned_state = {
-			#		limit = {
-			#			OR = {
-			#				check_variable = { culture^0 = 106 }
-			#				check_variable = { culture^0 = 106 }
-			#				check_variable = { culture^0 = 544 }
-			#				check_variable = { culture^0 = 545 }
-			#				check_variable = { culture^0 = 472 }	#Keru
-			#
-			#				check_variable = { culture^1 = 106 }
-			#				check_variable = { culture^1 = 106 }
-			#				check_variable = { culture^1 = 544 }
-			#				check_variable = { culture^1 = 545 }
-			#				check_variable = { culture^1 = 472 }	#Keru
-			#
-			#				is_core_of = TIB
-			#			}
-			#		}
-			#		remove_core_of = PRC
-			#		force_enable_resistance = TIB
-			#		start_resistance = yes
-			#		add_resistance = 30
-			#		add_resistance_target = 50
-			#		set_compliance = 0
-			#	}
-			#}
+			custom_effect_tooltip = TIB_tt_kham_uprisings
+			hidden_effect = {
+				every_state = {
+					limit = {
+						OR = {
+							state = 1926
+							state = 1927
+							state = 1928
+							state = 1929
+							state = 1930
+							state = 1963
+							state = 1988
+							state = 1990
+							state = 1991
+							state = 1992
+						}
+						OR = {
+							is_owned_by = PRC
+							is_owned_by = CHI
+						}
+						NOT = { has_dynamic_modifier = { modifier = Kham_Warlords } }
+					}
+					add_dynamic_modifier = { modifier = Kham_Warlords }
+				}
+			}
 		}
 	}
 	focus = {
 		id = TIB_Defense_of_the_Kingdom
 		icon = GFX_generic_focus_military_global_arms
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Encourage_Tibetan_Uprisings_in_China
 		}
@@ -2872,13 +2833,16 @@ focus_tree = {
 		x = 26
 		y = 22
 		completion_reward = {
-			add_ideas = TIB_Defense_of_the_Kingdom
+			add_timed_idea = {
+				idea = TIB_Defense_of_the_Kingdom
+				days = 365
+			}
 		}
 	}
 	focus = {
 		id = TIB_Pivot_to_the_West
 		icon = GFX_generic_focus_diplomacy_watching_the_west
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Form_the_Tibetan_Ministry_of_Diplomacy
 		}
@@ -2907,7 +2871,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Send_Tibetan_Diplomats_Abroad
 		icon = GFX_generic_focus_diplomacy_east_meets_west
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Pivot_to_the_West
 		}
@@ -2932,35 +2896,41 @@ focus_tree = {
 	focus = {
 		id = TIB_Establish_Diplomatic_Relations_with_El_Salvador
 		icon = GFX_generic_focus_diplomacy_french_hotline
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Send_Tibetan_Diplomats_Abroad
 		}
 		x = 6
 		y = 27
 		completion_reward = {
-			reverse_add_opinion_modifier = {
-				target = ELS
-				modifier = TIB_Established_Ties
-			}
-			add_opinion_modifier = {
-				target = ELS
-				modifier = TIB_Established_Ties
+			if = {
+				limit = { country_exists = ELS }
+				reverse_add_opinion_modifier = {
+					target = ELS
+					modifier = TIB_Established_Ties
+				}
+				add_opinion_modifier = {
+					target = ELS
+					modifier = TIB_Established_Ties
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_A_Telegram_to_Washington
 		icon = GFX_generic_focus_diplomacy_dove_and_telephone
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Pivot_to_the_West
 		}
 		x = 10
 		y = 26
 		completion_reward = {
-			USA = {
-				country_event = TIB_USA.1	#Tibetan Telegram
+			if = {
+				limit = { country_exists = USA }
+				USA = {
+					country_event = TIB_USA.1	#Tibetan Telegram
+				}
 			}
 		}
 
@@ -2968,14 +2938,25 @@ focus_tree = {
 	focus = {
 		id = TIB_CIA_in_Lhasa
 		icon = GFX_generic_focus_diplomacy_microphone
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_A_Telegram_to_Washington
 		}
 		x = 10
 		y = 27
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_usa_contact
+				has_country_flag = TIB_USA_Contact
+			}
+		}
+		bypass = {
+			OR = {
+				has_country_flag = TIB_USA_Refused
+				NOT = { country_exists = USA }
+			}
+		}
 		completion_reward = {
-			add_political_power = 100
 			reverse_add_opinion_modifier = {
 				target = USA
 				modifier = TIB_Increased_Ties
@@ -2984,63 +2965,46 @@ focus_tree = {
 				target = USA
 				modifier = TIB_Increased_Ties
 			}
-			add_ideas = american_advisors
+			add_timed_idea = {
+				idea = american_advisors
+				days = 730
+			}
 		}
 	}
 	focus = {
 		id = TIB_American_Lend_Lease
 		icon = GFX_generic_focus_diplomacy_situation_terminal
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_CIA_in_Lhasa
 		}
 		x = 8
 		y = 28
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 10000
-				producer = USA
+			if = {
+				limit = { country_exists = USA }
+				USA = { country_event = TIB_USA.6 }
 			}
-			add_equipment_to_stockpile = {
-				type = artillery_equipment_1
-				amount = 5000
-				producer = USA
-			}
-			add_equipment_to_stockpile = {
-				type = auto_cannon_equipment_1
-				amount = 5000
-				producer = USA
-			}
-
 		}
 	}
 	focus = {
 		id = TIB_Survey_the_Plateau
 		icon = GFX_generic_focus_politics_watching_the_left
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_CIA_in_Lhasa
 		}
 		x = 12
 		y = 28
 		completion_reward = {
-			every_owned_state = {
-				add_resource = {
-					type = oil
-					amount = 2
-				}
+			capital_scope = {
 				add_resource = {
 					type = aluminium
-					amount = 3
+					amount = 2
 				}
 				add_resource = {
 					type = tungsten
 					amount = 1
-				}
-				add_resource = {
-					type = steel
-					amount = 2
 				}
 			}
 		}
@@ -3048,7 +3012,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Lhasa_Consulate_Proposal
 		icon = GFX_generic_focus_diplomacy_situation_terminal_2
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Survey_the_Plateau
 		}
@@ -3058,44 +3022,73 @@ focus_tree = {
 		x = 10
 		y = 29
 		completion_reward = {
-			USA = {
-				country_event = TIB_USA.2	#Tibet Requests Recognition
-				#country_event = TIB_USA.3
-				#country_event = TIB_USA.4
-				#news_event = TIB_USA.5
+			if = {
+				limit = { country_exists = USA }
+				USA = {
+					country_event = TIB_USA.2	#Tibet Requests Recognition
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_Join_the_United_Nations
 		icon = GFX_generic_focus_diplomacy_situation_terminal_3
-		cost = 10.00
-		prerequisite = {
-			focus = TIB_Observer_Status_in_the_Commonwealth
-		}
-		prerequisite = {
-			focus = TIB_Lhasa_Consulate_Proposal
-		}
+		cost = 7
 		x = 6
 		y = 31
 		bypass = {
 			has_idea = un_member
 		}
+		prerequisite = {
+			focus = TIB_Observer_Status_in_the_Commonwealth
+			focus = TIB_Lhasa_Consulate_Proposal
+		}
 		completion_reward = {
-			news_event = TIB_CCW.200 #Republic of China Vetoes Tibetan Membership
+			if = {
+				limit = {
+					country_exists = CHI
+					CHI = { has_idea = un_member }
+					NOT = { has_completed_focus = TIB_Seek_international_Recognition }
+				}
+				custom_effect_tooltip = TIB_tt_roc_veto
+				news_event = TIB_CCW.200 #Republic of China Vetoes Tibetan Membership
+			}
+			else_if = {
+				limit = { cwic_un_votes_enabled = yes }
+				set_temp_variable = { un_q_target = TIB.id }
+				set_temp_variable = { un_q_action = 17 }
+				set_temp_variable = { un_q_state = 0 }
+				set_temp_variable = { un_q_id = 0 }
+				UN_QUEUE_SCRIPTED_RESOLUTION = yes
+			}
+			else = {
+				custom_effect_tooltip = cwic_un_votes_disabled_focus_TT
+			}
 		}
 	}
 	focus = {
 		id = TIB_Observer_Status_in_the_Commonwealth
 		icon = GFX_generic_focus_diplomacy_un_approval
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Renew_the_Treaty_of_Lhasa
 		}
 		x = 2
 		y = 30
 		available = {
-			is_guaranteed_by = ENG
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_lhasa_convention
+				OR = {
+					is_guaranteed_by = ENG
+					has_country_flag = TIB_Lhasa_Convention_Renewed
+				}
+			}
+		}
+		bypass = {
+			OR = {
+				has_country_flag = TIB_Lhasa_Convention_Refused
+				NOT = { country_exists = ENG }
+			}
 		}
 		completion_reward = {
 			add_ideas = TIB_Commonwealth_Observer
@@ -3104,7 +3097,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Renew_the_Treaty_of_Lhasa
 		icon = GFX_generic_focus_diplomacy_un_rejection
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_LeveragE_Robert_W_Fords_Expertise
 		}
@@ -3114,18 +3107,18 @@ focus_tree = {
 		x = 2
 		y = 29
 		completion_reward = {
-			ENG = {
-				country_event = TIB_ENG.4	#Tibet Requests Renewal of the Treaty of Lhasa
-				#country_event = TIB_ENG.5
-				#country_event = TIB_ENG.6
-				#news_event = TIB_ENG.7
+			if = {
+				limit = { country_exists = ENG }
+				ENG = {
+					country_event = TIB_ENG.4	#Tibet Requests Renewal of the Treaty of Lhasa
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_Anglo_Tibetan_Training_Mission
 		icon = GFX_generic_focus_diplomacy_burning_roc_chess_piece
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Reopen_the_British_Expedition_to_Tibet
 		}
@@ -3160,21 +3153,13 @@ focus_tree = {
 					division = "name = \"Anglo-Tibetan Rifles\" division_template = \"Gurkha Division\" start_experience_factor = 1"
 					owner = TIB
 				}
-				create_unit = {
-					division = "name = \"Anglo-Tibetan Rifles\" division_template = \"Gurkha Division\" start_experience_factor = 1"
-					owner = TIB
-				}
-				create_unit = {
-					division = "name = \"Anglo-Tibetan Rifles\" division_template = \"Gurkha Division\" start_experience_factor = 1"
-					owner = TIB
-				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_LeveragE_Robert_W_Fords_Expertise
 		icon = GFX_generic_focus_politics_press_statement
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Reopen_the_British_Expedition_to_Tibet
 		}
@@ -3198,12 +3183,24 @@ focus_tree = {
 	focus = {
 		id = TIB_Reopen_the_British_Expedition_to_Tibet
 		icon = GFX_generic_focus_diplomacy_command_desk
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Lobby_for_British_Diplomatic_Support
 		}
 		x = 2
 		y = 27
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_british_backing
+				has_country_flag = TIB_British_Backing
+			}
+		}
+		bypass = {
+			OR = {
+				has_country_flag = TIB_British_Refused
+				NOT = { country_exists = ENG }
+			}
+		}
 		completion_reward = {
 			add_stability = 0.05
 			reverse_add_opinion_modifier = {
@@ -3219,93 +3216,58 @@ focus_tree = {
 	focus = {
 		id = TIB_Lobby_for_British_Diplomatic_Support
 		icon = GFX_generic_focus_diplomacy_chinese_hotline
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Pivot_to_the_West
 		}
 		x = 2
 		y = 26
 		completion_reward = {
-			ENG = {
-				country_event = TIB_ENG.1	#Tibet seeks our backing in international forums
-				#country_event = TIB_ENG.2
-				#country_event = TIB_ENG.3
+			if = {
+				limit = { country_exists = ENG }
+				ENG = {
+					country_event = TIB_ENG.1	#Tibet seeks our backing in international forums
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_Approach_the_Holy_See
 		icon = GFX_generic_focus_diplomacy_israeli_hotline
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Form_the_Tibetan_Ministry_of_Diplomacy
 		}
 		x = 13
 		y = 25
 		completion_reward = {
-			country_event = VTC_TIB.1 #Tibetan Diplomats arrives at the Vatican City
+			if = {
+				limit = { country_exists = VTC }
+				VTC = { country_event = VTC_TIB.1 } #Tibetan Diplomats arrive at the Vatican City
+			}
 		}
 	}
 	focus = {
 		id = TIB_Our_Himalayan_Brothers
 		icon = GFX_generic_focus_politics_revolutionary_vanguard
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Form_the_Tibetan_Ministry_of_Diplomacy
 		}
 		x = 23
 		y = 25
 		completion_reward = {
-			reverse_add_opinion_modifier = {
-				target = RAJ
-				modifier = TIB_Diplomatic_Campaign
-			}
-			add_opinion_modifier = {
-				target = RAJ
-				modifier = TIB_Diplomatic_Campaign
-			}
-
-			reverse_add_opinion_modifier = {
-				target = NEP
-				modifier = TIB_Diplomatic_Campaign
-			}
-			add_opinion_modifier = {
-				target = NEP
-				modifier = TIB_Diplomatic_Campaign
-			}
-
-			reverse_add_opinion_modifier = {
-				target = BHU
-				modifier = TIB_Diplomatic_Campaign
-			}
-			add_opinion_modifier = {
-				target = BHU
-				modifier = TIB_Diplomatic_Campaign
-			}
-
-			reverse_add_opinion_modifier = {
-				target = SIK
-				modifier = TIB_Diplomatic_Campaign
-			}
-			add_opinion_modifier = {
-				target = SIK
-				modifier = TIB_Diplomatic_Campaign
-			}
-
-			reverse_add_opinion_modifier = {
-				target = MUS
-				modifier = TIB_Diplomatic_Campaign
-			}
-			add_opinion_modifier = {
-				target = MUS
-				modifier = TIB_Diplomatic_Campaign
+			every_country = {
+				limit = { OR = { tag = RAJ tag = NEP tag = BHU tag = SKK tag = MUS } }
+				add_opinion_modifier = { target = ROOT modifier = TIB_Diplomatic_Campaign }
+				reverse_add_opinion_modifier = { target = ROOT modifier = TIB_Diplomatic_Campaign }
 			}
 		}
 	}
 	focus = {
 		id = TIB_Form_the_Tibetan_Ministry_of_Diplomacy
 		icon = GFX_generic_focus_politics_maoist_machete
-		cost = 10.00
+		cost = 5
 		available = {
 			is_subject = no
 		}
@@ -3335,33 +3297,37 @@ focus_tree = {
 	focus = {
 		id = TIB_Strengthen_Ties_with_Nepal_and_Mustang
 		icon = GFX_generic_focus_politics_armed_communism
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Our_Himalayan_Brothers
 		}
 		x = 16
 		y = 26
 		completion_reward = {
-			NEP = {
-				country_event = TIB_NEP.1 #Arrival of Tibetan Diplomats
-				#TIB_NEP.2
-				#TIB_NEP.3
+			if = {
+				limit = { country_exists = NEP }
+				NEP = {
+					country_event = TIB_NEP.1 #Arrival of Tibetan Diplomats
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_Buddhist_Pilgrim_Cooperation
 		icon = GFX_generic_focus_diplomacy_japanese_hotline
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Strengthen_Ties_with_Nepal_and_Mustang
 		}
 		x = 2
 		y = 1
-		available = {
-			has_country_flag = Nepal_Diplo_Yes
-		}
 		relative_position_id = TIB_Strengthen_Ties_with_Nepal_and_Mustang
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_nepal_yes
+				has_country_flag = Nepal_Diplo_Yes
+			}
+		}
 		completion_reward = {
 			add_stability = 0.05
 			NEP = {
@@ -3380,24 +3346,30 @@ focus_tree = {
 	focus = {
 		id = TIB_Revive_the_Pilgrimage_Routes
 		icon = GFX_generic_focus_agriculture_village_barn
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Strengthen_Ties_with_Nepal_and_Mustang
 		}
 		x = 14
 		y = 27
 		available = {
-			has_country_flag = Nepal_Diplo_Yes
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_nepal_yes
+				has_country_flag = Nepal_Diplo_Yes
+			}
 		}
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 1
+			capital_scope = {
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
 			}
-			NEP = {
-				add_offsite_building = {
-					type = industrial_complex
-					level = 1
+			if = {
+				limit = { country_exists = NEP }
+				NEP = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -3405,7 +3377,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Treaty_of_Lo_Manthang
 		icon = GFX_generic_focus_diplomacy_saudi_hotline
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Buddhist_Pilgrim_Cooperation
 		}
@@ -3436,70 +3408,76 @@ focus_tree = {
 	focus = {
 		id = TIB_Appeal_to_India
 		icon = GFX_generic_focus_diplomacy_situation_room
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Our_Himalayan_Brothers
 		}
 		x = 23
 		y = 26
 		completion_reward = {
-			RAJ = {
-				country_event = TIB_RAJ.1 #Tibetan Envoys Arrives at New Delhi
-				#TIB_RAJ.2
-				#TIB_RAJ.3
+			if = {
+				limit = { country_exists = RAJ }
+				RAJ = {
+					country_event = TIB_RAJ.1 #Tibetan Envoys Arrive in New Delhi
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_Indian_Trade_Mission
 		icon = GFX_generic_focus_diplomacy_situation_room_2
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Appeal_to_India
 		}
 		x = 22
 		y = 27
 		available = {
-			has_country_flag = India_Diplo_Yes
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_india_yes
+				has_country_flag = India_Diplo_Yes
+			}
 		}
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 1
+			capital_scope = {
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
 	focus = {
 		id = TIB_Demarcate_the_McMahon_Line
 		icon = GFX_generic_focus_politics_paperwork_and_telephone
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Appeal_to_India
 		}
 		x = 24
 		y = 27
 		available = {
-			has_country_flag = India_Diplo_Yes
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_india_yes
+				has_country_flag = India_Diplo_Yes
+			}
 		}
 		completion_reward = {
 			434 = {
 				remove_core_of = TIB
 			}
 			reverse_add_opinion_modifier = {
-				target = BHU
+				target = RAJ
 				modifier = TIB_Increased_Ties
 			}
 			add_opinion_modifier = {
-				target = BHU
+				target = RAJ
 				modifier = TIB_Increased_Ties
 			}
-
 		}
 	}
 	focus = {
 		id = TIB_The_Himalayan_Silk_Rooad
 		icon = GFX_generic_focus_politics_redrawing_the_map
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TIB_Demarcate_the_McMahon_Line
 		}
@@ -3538,7 +3516,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Indian_Cultural_Exchange
 		icon = GFX_generic_focus_diplomacy_situation_room_3
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Indian_Trade_Mission
 		}
@@ -3548,19 +3526,17 @@ focus_tree = {
 			add_stability = 0.05
 			add_tech_bonus = {
 				name = industrial_bonus
-				bonus = 0.75
-				uses = 2
+				bonus = 0.5
+				uses = 1
 				category = industry
 			}
-			RAJ = {
-				country_event = TIB_RAJ.5	#Tibetan monks tour Indian universities
-			}
+			news_event = TIB_RAJ.5	#Tibetan monks tour Indian universities
 		}
 	}
 	focus = {
 		id = TIB_Recognize_Indian_Claims_on_Kashmir
 		icon = GFX_generic_focus_diplomacy_situation_room_4
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Demarcate_the_McMahon_Line
 		}
@@ -3569,22 +3545,20 @@ focus_tree = {
 		completion_reward = {
 			reverse_add_opinion_modifier = {
 				target = RAJ
-				modifier = huge_increase
+				modifier = medium_increase
 			}
 			add_opinion_modifier = {
 				target = RAJ
-				modifier = huge_increase
+				modifier = medium_increase
 			}
-
 			reverse_add_opinion_modifier = {
 				target = PAK
-				modifier = huge_decrease
+				modifier = medium_decrease
 			}
 			add_opinion_modifier = {
 				target = PAK
-				modifier = huge_decrease
+				modifier = medium_decrease
 			}
-
 			1335 = {
 				remove_core_of = TIB
 			}
@@ -3596,7 +3570,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Sign_the_Delhi_Lhasa_Treaty
 		icon = GFX_generic_focus_diplomacy_global_hotline
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TIB_The_Himalayan_Silk_Rooad
 		}
@@ -3615,103 +3589,74 @@ focus_tree = {
 				country_event = TIB_RAJ.7
 				give_guarantee = TIB
 			}
-			news_event = TIB_RAJ.8
 		}
 	}
 	focus = {
 		id = TIB_Officiate_the_Himalayan_Accords
 		icon = GFX_generic_focus_diplomacy_australian_flag
-		cost = 10.00
-		prerequisite = {
-			focus = TIB_Treaty_of_Kula_Khari
-		}
-		prerequisite = {
-			focus = TIB_Treaty_of_Lo_Manthang
-		}
+		cost = 7
+		x = 23
+		y = 30
 		prerequisite = {
 			focus = TIB_Sign_the_Delhi_Lhasa_Treaty
 		}
-		x = 23
-		y = 30
+		prerequisite = {
+			focus = TIB_Treaty_of_Kula_Khari
+			focus = TIB_Treaty_of_Lo_Manthang
+		}
 		completion_reward = {
-			country_event = TIB_RAJ.8
-			SAG = {
-				country_event = TIB_RAJ.8
-			}
-			NEP = {
-				country_event = TIB_RAJ.9
-			}
-			MUS = {
-				country_event = TIB_RAJ.9
-			}
-			BHU = {
-				country_event = TIB_RAJ.9
-			}
-			SKK = {
-				country_event = TIB_RAJ.9
-			}
-			RAJ = {
-				if = {
-					limit = { is_in_faction = no }
-					create_faction_from_template = { template = faction_template_generic name = "Himalayan Accords" }
-					set_temp_variable = { coalition_new_objective = 0 }
-					set_temp_variable = { coalition_new_target = 0 }
-					set_temp_variable = { coalition_new_protected = 0 }
-					coalition_init = yes
-					set_temp_variable = { coalition_new_member = TIB.id }
-					coalition_add_member = yes
-					set_temp_variable = { coalition_new_member = NEP.id }
-					coalition_add_member = yes
-					set_temp_variable = { coalition_new_member = MUS.id }
-					coalition_add_member = yes
-					set_temp_variable = { coalition_new_member = BHU.id }
-					coalition_add_member = yes
-					set_temp_variable = { coalition_new_member = SKK.id }
-					coalition_add_member = yes
-					set_temp_variable = { coalition_new_member = SAG.id }
-					coalition_add_member = yes
-				}
+			if = {
+				limit = { country_exists = RAJ }
+				custom_effect_tooltip = TIB_tt_accords_offer
+				RAJ = { country_event = TIB_RAJ.10 }
 			}
 		}
 	}
 	focus = {
 		id = TIB_Friendship_with_Bhutan
 		icon = GFX_generic_focus_politics_infiltrated_ministry
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Our_Himalayan_Brothers
 		}
 		x = 30
 		y = 26
 		completion_reward = {
-			BHU = {
-				country_event = TIB_BHU.1 #Arrival of Tibetan Diplomats
-				#TIB_BHU.2
-				#TIB_BHU.3
+			if = {
+				limit = { country_exists = BHU }
+				BHU = {
+					country_event = TIB_BHU.1 #Arrival of Tibetan Diplomats
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_Bhutanese_Trade_Pact
 		icon = GFX_generic_focus_trading_dockside_crates
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Friendship_with_Bhutan
 		}
 		x = 28
 		y = 27
 		available = {
-			has_country_flag = Bhutan_Diplo_Yes
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_bhutan_yes
+				has_country_flag = Bhutan_Diplo_Yes
+			}
 		}
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 1
+			capital_scope = {
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
 			}
-			BHU = {
-				add_offsite_building = {
-					type = industrial_complex
-					level = 1
+			if = {
+				limit = { country_exists = BHU }
+				BHU = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -3719,14 +3664,17 @@ focus_tree = {
 	focus = {
 		id = TIB_Shared_Monastic_Ties
 		icon = GFX_generic_focus_politics_sealed_letter
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Friendship_with_Bhutan
 		}
 		x = 32
 		y = 27
 		available = {
-			has_country_flag = Bhutan_Diplo_Yes
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_bhutan_yes
+				has_country_flag = Bhutan_Diplo_Yes
+			}
 		}
 		completion_reward = {
 			add_stability = 0.05
@@ -3746,7 +3694,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Treaty_of_Kula_Khari
 		icon = GFX_generic_focus_diplomacy_peace_talks
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Shared_Monastic_Ties
 		}
@@ -3756,28 +3704,17 @@ focus_tree = {
 		x = 30
 		y = 28
 		completion_reward = {
-			give_guarantee = BHU
-			country_event = TIB_BHU.4 #Treaty of Kula Khari
-			transfer_state = 1898
-			set_temp_variable = { money_to_gain = -0.1 }
-			add_money_with_tooltip_effect = yes
-			1898 = {
-				add_core_of = TIB
-				remove_core_of = BHU
-			}
-			BHU = {
-				set_temp_variable = { money_to_gain = 0.1 }
-				add_money_with_tooltip_effect = yes
-				give_guarantee = TIB
-				country_event = TIB_BHU.5 #Treaty of Kula Khari
-				news_event = TIB_BHU.6 #Treaty of Kula Khari
+			if = {
+				limit = { country_exists = BHU }
+				custom_effect_tooltip = TIB_tt_kula_khari_offer
+				BHU = { country_event = TIB_BHU.5 } #Treaty of Kula Khari
 			}
 		}
 	}
 	focus = {
 		id = TIB_Outreach_to_our_Asian_Neighbors
 		icon = GFX_generic_focus_politics_torch_of_liberty
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Form_the_Tibetan_Ministry_of_Diplomacy
 		}
@@ -3790,147 +3727,33 @@ focus_tree = {
 	focus = {
 		id = TIB_Establish_Tibetan_Embassies_in_Buddhist_States
 		icon = GFX_generic_focus_diplomacy_united_nations_seal
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Outreach_to_our_Asian_Neighbors
 		}
 		x = 39
 		y = 26
 		completion_reward = {
-			add_political_power = 100
-			add_stability = 0.05
-			add_opinion_modifier = {
-				target = SAG
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = SAG
-				modifier = small_increase
-			}
-
-			add_opinion_modifier = {
-				target = VIE
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = VIE
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = NAN
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = NAN
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = LIN
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = LIN
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = HOR
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = HOR
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = BHU
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = BHU
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = DER
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = DER
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = CHK
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = CHK
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = BRM
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = BRM
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = SIA
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = SIA
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = KOR
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = KOR
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = LOS
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = LOS
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = CAM
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = CAM
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = SRL
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = SRL
-				modifier = small_increase
-			}
-			add_opinion_modifier = {
-				target = JAP
-				modifier = small_increase
-			}
-			reverse_add_opinion_modifier = {
-				target = JAP
-				modifier = small_increase
-			}
+			add_political_power = 25
+				every_country = {
+					limit = { OR = { tag = SAG tag = VIE tag = NAN tag = LIN tag = HOR tag = BHU tag = DER tag = CHK tag = BRM tag = SIA tag = KOR tag = LOS tag = CAM tag = SRL tag = JAP } }
+					add_opinion_modifier = { target = ROOT modifier = small_increase }
+					reverse_add_opinion_modifier = { target = ROOT modifier = small_increase }
+				}
 		}
 	}
 	focus = {
 		id = TIB_Approach_South_Vietnam
 		icon = GFX_generic_focus_politics_spy
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Outreach_to_our_Asian_Neighbors
 		}
 		x = 36
 		y = 26
+		available = {
+			country_exists = VIE
+		}
 		completion_reward = {
 			VIE = {
 				country_event = VIE_TIB.1	#Tibet asks for Establishment of Diplomatic Relationship
@@ -3940,29 +3763,39 @@ focus_tree = {
 	focus = {
 		id = TIB_Host_Coconut_Monk
 		icon = GFX_generic_focus_diplomacy_un_veto
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Approach_South_Vietnam
 		}
 		x = 35
 		y = 27
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_vie_yes
+				has_country_flag = TIB_VIE_Relations
+			}
+		}
 		completion_reward = {
-			country_event = VIE_TIB.3
-			set_temp_variable = { money_to_gain = 0.005 }
-			add_money_with_tooltip_effect = yes
+			add_stability = 0.02
+			VIE = { country_event = VIE_TIB.3 }
 		}
 	}
 	focus = {
 		id = TIB_A_Visit_to_Saigon
 		icon = GFX_generic_focus_diplomacy_latin_america
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Approach_South_Vietnam
 		}
 		x = 37
 		y = 27
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_vie_yes
+				has_country_flag = TIB_VIE_Relations
+			}
+		}
 		completion_reward = {
-			add_manpower = 3000
 			news_event = VIE_TIB.2	#Dalai Lama Visits Saigon
 			add_opinion_modifier = {
 				target = VIE
@@ -3977,7 +3810,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Establish_Trade_in_Saigon
 		icon = GFX_generic_focus_economics_banker
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_A_Visit_to_Saigon
 		}
@@ -3988,34 +3821,31 @@ focus_tree = {
 		y = 28
 		completion_reward = {
 			add_opinion_modifier = {
-				target = KOR
+				target = VIE
 				modifier = TIB_Increased_Ties
 			}
 			reverse_add_opinion_modifier = {
-				target = KOR
+				target = VIE
 				modifier = TIB_Increased_Ties
 			}
-			add_offsite_building = {
-				type = industrial_complex
-				level = 1
-			}
-			VIE = {
-				add_offsite_building = {
-					type = industrial_complex
-					level = 1
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
-			}
 		}
 	}
 	focus = {
 		id = TIB_Approach_the_Republic_of_Korea
 		icon = GFX_generic_focus_diplomacy_chinese_flag
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Outreach_to_our_Asian_Neighbors
 		}
 		x = 42
 		y = 26
+		available = {
+			country_exists = KOR
+		}
 		completion_reward = {
 			KOR = {
 				country_event = KOR_TIB.1	#Tibet asks for Establishment of Diplomatic Relationship
@@ -4025,15 +3855,20 @@ focus_tree = {
 	focus = {
 		id = TIB_Interact_with_Korean_Buddhist_Catholic_Groups
 		icon = GFX_generic_focus_diplomacy_eagle_and_bear
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Approach_the_Republic_of_Korea
 		}
 		x = 41
 		y = 27
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_kor_yes
+				has_country_flag = TIB_KOR_Relations
+			}
+		}
 		completion_reward = {
-			add_stability = 0.05
-			add_manpower = 1000
+			add_stability = 0.03
 			add_opinion_modifier = {
 				target = KOR
 				modifier = TIB_Established_Ties
@@ -4047,12 +3882,18 @@ focus_tree = {
 	focus = {
 		id = TIB_A_Delegation_to_South_Korea
 		icon = GFX_generic_focus_diplomacy_burning_dprk_flag
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Approach_the_Republic_of_Korea
 		}
 		x = 43
 		y = 27
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_kor_yes
+				has_country_flag = TIB_KOR_Relations
+			}
+		}
 		completion_reward = {
 			add_stability = 0.02
 			KOR = {
@@ -4063,28 +3904,30 @@ focus_tree = {
 	focus = {
 		id = TIB_Respond_to_Conflicts_within_the_Korean_Buddhist_Community
 		icon = GFX_generic_focus_production_factory_and_hardhat
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Interact_with_Korean_Buddhist_Catholic_Groups
 		}
 		x = 41
 		y = 28
 		completion_reward = {
-			country_event = KOR_TIB.3
+			if = {
+				limit = { country_exists = KOR }
+				KOR = { country_event = KOR_TIB.3 }
+			}
 		}
 	}
 	focus = {
 		id = TIB_Hold_Meetings_with_Korean_Educators
 		icon = GFX_generic_focus_production_crates_and_gears
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_A_Delegation_to_South_Korea
 		}
 		x = 43
 		y = 28
 		completion_reward = {
-			add_stability = 0.02
-			add_political_power = 75
+			add_political_power = 25
 			add_opinion_modifier = {
 				target = KOR
 				modifier = TIB_Increased_Ties
@@ -4093,15 +3936,18 @@ focus_tree = {
 				target = KOR
 				modifier = TIB_Increased_Ties
 			}
-			KOR = {
-				country_event = KOR_TIB.4
+			if = {
+				limit = { country_exists = KOR }
+				KOR = {
+					country_event = KOR_TIB.4
+				}
 			}
 		}
 	}
 	focus = {
 		id = TIB_Condemn_the_Democratic_Peoples_Republic_of_Korea
 		icon = GFX_generic_focus_production_worker_with_arrow
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Hold_Meetings_with_Korean_Educators
 		}
@@ -4124,7 +3970,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Make_Token_Gestures_Towards_Chinese_Demands
 		icon = GFX_generic_focus_ussr_moscow_handshake
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Negotiate_with_the_Chinese_Mission
 		}
@@ -4133,61 +3979,95 @@ focus_tree = {
 		}
 		x = 33
 		y = 10
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
-			add_stability = 0.10
+			set_country_flag = TIB_Token_Concessions
+			add_stability = 0.05
 			add_war_support = -0.05
 		}
 	}
 	focus = {
 		id = TIB_White_Sun_Over_China
 		icon = GFX_generic_focus_ussr_the_kremlin
-		cost = 10.00
+		cost = 1
 		prerequisite = {
 			focus = TIB_Make_Token_Gestures_Towards_Chinese_Demands
 			focus = TIB_Expel_Chinese_Delegates_From_Lhasa
-		}
-		available = {
-			CHI = { owns_state = 1569 }
 		}
 		mutually_exclusive = {
 			focus = TIB_Red_Star_Over_China
 		}
 		x = 30
 		y = 11
-		bypass = {
-			CHI = {
-				owns_state = 1569
+		ai_will_do = {
+			factor = 5
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_roc_holds_canton
+				CHI = { owns_state = 1569 }
 			}
 		}
-		completion_reward = {}
+		completion_reward = {
+			set_country_flag = TIB_Faces_ROC
+			add_opinion_modifier = {
+				target = CHI
+				modifier = small_increase
+			}
+			reverse_add_opinion_modifier = {
+				target = CHI
+				modifier = small_increase
+			}
+		}
 	}
 	focus = {
 		id = TIB_Red_Star_Over_China
 		icon = GFX_generic_focus_ussr_bread_and_emblem
-		cost = 10.00
+		cost = 1
 		prerequisite = {
 			focus = TIB_Expel_Chinese_Delegates_From_Lhasa
 			focus = TIB_Make_Token_Gestures_Towards_Chinese_Demands
-		}
-		available = {
-			PRC = { owns_state = 1569 }
 		}
 		mutually_exclusive = {
 			focus = TIB_White_Sun_Over_China
 		}
 		x = 40
 		y = 11
-		bypass = {
-			PRC = {
-				owns_state = 1569
+		ai_will_do = {
+			factor = 5
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_roc_lost_canton
+				NOT = { CHI = { owns_state = 1569 } }
 			}
 		}
-		completion_reward = {}
+		completion_reward = {
+			set_country_flag = TIB_Faces_PRC
+			add_war_support = 0.05
+			if = {
+				limit = { country_exists = PRC }
+				add_opinion_modifier = {
+					target = PRC
+					modifier = small_decrease
+				}
+				reverse_add_opinion_modifier = {
+					target = PRC
+					modifier = small_decrease
+				}
+			}
+		}
 	}
 	focus = {
 		id = TIB_Stress_our_Independence
 		icon = GFX_generic_focus_production_hammering_steel
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_White_Sun_Over_China
 		}
@@ -4196,30 +4076,33 @@ focus_tree = {
 		}
 		x = 29
 		y = 12
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			add_war_support = 0.05
 			reverse_add_opinion_modifier = {
 				target = ENG
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			add_opinion_modifier = {
 				target = ENG
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			reverse_add_opinion_modifier = {
 				target = RAJ
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			add_opinion_modifier = {
 				target = RAJ
-				modifier = medium_increase
+				modifier = small_increase
 			}
 		}
 	}
 	focus = {
 		id = TIB_Succesful_Negotiations_with_the_Republicans
 		icon = GFX_generic_focus_ussr_soldier_calling_to_action
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Stress_our_Independence
 			focus = TIB_Maintain_our_Prior_Demands
@@ -4229,15 +4112,19 @@ focus_tree = {
 		}
 		x = 29
 		y = 13
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			remove_ideas = Chinese_Opposiiton_and_Threatened_Existence
+			set_country_flag = TIB_ROC_Agreement
 			country_event = TIB_CCW.100	#Seventeen-Point Agreement Signed
 		}
 	}
 	focus = {
 		id = TIB_Maintain_our_Prior_Demands
 		icon = GFX_generic_focus_production_molten_pour
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_White_Sun_Over_China
 		}
@@ -4246,22 +4133,25 @@ focus_tree = {
 		}
 		x = 31
 		y = 12
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			add_stability = 0.05
 			reverse_add_opinion_modifier = {
 				target = USA
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			add_opinion_modifier = {
 				target = USA
-				modifier = medium_increase
+				modifier = small_increase
 			}
 		}
 	}
 	focus = {
 		id = TIB_Kuomintang_Demands_for_Complete_OBedience
 		icon = GFX_generic_focus_ussr_soviet_decree
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Maintain_our_Prior_Demands
 			focus = TIB_Stress_our_Independence
@@ -4271,6 +4161,9 @@ focus_tree = {
 		}
 		x = 31
 		y = 13
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			country_event = TIB_CCW.102
 		}
@@ -4278,37 +4171,47 @@ focus_tree = {
 	focus = {
 		id = TIB_Seek_international_Recognition
 		icon = GFX_generic_focus_usa_presidential_broadcast
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Succesful_Negotiations_with_the_Republicans
 		}
 		x = 27
 		y = 14
 		completion_reward = {
-			add_ideas = un_member
+			if = {
+				limit = { cwic_un_votes_enabled = yes }
+				set_temp_variable = { un_q_target = TIB.id }
+				set_temp_variable = { un_q_action = 17 }
+				set_temp_variable = { un_q_state = 0 }
+				set_temp_variable = { un_q_id = 0 }
+				UN_QUEUE_SCRIPTED_RESOLUTION = yes
+			}
+			else = {
+				custom_effect_tooltip = cwic_un_votes_disabled_focus_TT
+			}
 			add_stability = 0.05
 			reverse_add_opinion_modifier = {
 				target = ENG
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			add_opinion_modifier = {
 				target = ENG
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			reverse_add_opinion_modifier = {
 				target = RAJ
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			add_opinion_modifier = {
 				target = RAJ
-				modifier = medium_increase
+				modifier = small_increase
 			}
 		}
 	}
 	focus = {
 		id = TIB_Tour_Nanking
 		icon = GFX_generic_focus_ussr_moscow_line
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Seek_international_Recognition
 		}
@@ -4329,7 +4232,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Accept_the_Demands
 		icon = GFX_generic_focus_production_glowing_ingot
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Kuomintang_Demands_for_Complete_OBedience
 		}
@@ -4338,6 +4241,9 @@ focus_tree = {
 		}
 		x = 30
 		y = 14
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			remove_ideas = Chinese_Opposiiton_and_Threatened_Existence
 			country_event = TIB_CCW.105	#Seventeen-Point Agreement Signed
@@ -4347,7 +4253,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Condemn_Kuomintang_Provocations
 		icon = GFX_generic_focus_ussr_moscow_hotline
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Kuomintang_Demands_for_Complete_OBedience
 		}
@@ -4356,6 +4262,9 @@ focus_tree = {
 		}
 		x = 33
 		y = 14
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			CHI = {
 				country_event = TIB_CCW.107
@@ -4365,7 +4274,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Prepare_for_Resistance
 		icon = GFX_generic_focus_military_fortified_line
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Condemn_Kuomintang_Provocations
 		}
@@ -4380,7 +4289,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Appeal_to_the_International_Community
 		icon = GFX_generic_focus_usa_nixon
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Prepare_for_Resistance
 		}
@@ -4391,48 +4300,48 @@ focus_tree = {
 			add_war_support = 0.05
 			reverse_add_opinion_modifier = {
 				target = ENG
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			add_opinion_modifier = {
 				target = ENG
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			reverse_add_opinion_modifier = {
 				target = RAJ
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			add_opinion_modifier = {
 				target = RAJ
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			reverse_add_opinion_modifier = {
 				target = USA
-				modifier = medium_increase
+				modifier = small_increase
 			}
 			add_opinion_modifier = {
 				target = USA
-				modifier = medium_increase
+				modifier = small_increase
 			}
 		}
 	}
 	focus = {
 		id = TIB_Prevent_a_Chineses_Coup
 		icon = GFX_generic_focus_ussr_moscow_motorcade
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Condemn_Kuomintang_Provocations
 		}
 		x = 34
 		y = 15
 		completion_reward = {
-			add_political_power = 100
+			increase_cpi_policy = yes
 			#create_tibetan_intelligence_agency = yes # disabled with the espionage system
 		}
 	}
 	focus = {
 		id = TIB_Dissolve_the_Improvement_Party
 		icon = GFX_generic_focus_production_machine_part
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Prevent_a_Chineses_Coup
 		}
@@ -4450,7 +4359,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Deal_with_the_Panchen_Lama
 		icon = GFX_generic_focus_production_welding_mask
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Dissolve_the_Improvement_Party
 		}
@@ -4463,7 +4372,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Kuomintang_Coup
 		icon = GFX_generic_focus_ussr_soviet_military_map
-		cost = 10.00
+		cost = 1
 		prerequisite = {
 			focus = TIB_Appeal_to_the_International_Community
 			focus = TIB_Deal_with_the_Panchen_Lama
@@ -4476,6 +4385,9 @@ focus_tree = {
 			always = no
 		}
 		y = 18
+		ai_will_do = {
+			factor = 0
+		}
 		completion_reward = {
 			#load_focus_tree = TIB_KMT_50s
 			country_event = TIB_KMT_COUP.1
@@ -4494,7 +4406,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Chinese_Invasion
 		icon = GFX_generic_focus_ussr_stalin_and_the_decree
-		cost = 10.00
+		cost = 1
 		prerequisite = {
 			focus = TIB_Deal_with_the_Panchen_Lama
 			focus = TIB_Appeal_to_the_International_Community
@@ -4511,18 +4423,18 @@ focus_tree = {
 				has_war_with = CHI
 			}
 		}
-		bypass = {
-			OR = {
-				has_war_with = PRC
-				has_war_with = CHI
-			}
+		ai_will_do = {
+			factor = 10
 		}
-		completion_reward = { }
+		completion_reward = {
+			add_war_support = 0.05
+			increase_military_policy = yes
+		}
 	}
 	focus = {
 		id = TIB_Buying_Time
 		icon = GFX_generic_focus_production_factory_press
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Chinese_Invasion
 		}
@@ -4538,7 +4450,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Appeal_to_the_United_Nations
 		icon = GFX_generic_focus_usa_rejecting_uncle_sam
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Buying_Time
 		}
@@ -4572,7 +4484,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Engage_in_Mountain_Warfare
 		icon = GFX_generic_focus_military_charging_soldier
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Appeal_to_the_United_Nations
 		}
@@ -4588,7 +4500,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Seek_United_War_Effort
 		icon = GFX_generic_focus_military_armoured_assault
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Appeal_to_the_United_Nations
 		}
@@ -4603,7 +4515,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Organize_Resistance_in_Occupied_Territories
 		icon = GFX_generic_focus_military_field_manual
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Seek_United_War_Effort
 		}
@@ -4630,29 +4542,23 @@ focus_tree = {
 	focus = {
 		id = TIB_Approach_the_West
 		icon = GFX_generic_focus_usa_american_automobile
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Engage_in_Mountain_Warfare
 		}
 		x = 31
 		y = 22
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 5000
-				producer = ENG
-			}
-			add_equipment_to_stockpile = {
-				type = artillery_equipment_1
-				amount = 500
-				producer = ENG
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { country_event = TIB_ENG.8 }
 			}
 		}
 	}
 	focus = {
 		id = TIB_Purge_Collaborators
 		icon = GFX_generic_focus_production_mine_shaft
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Seek_United_War_Effort
 		}
@@ -4670,7 +4576,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Tibet_Defiant
 		icon = GFX_generic_focus_production_electronics_workshop
-		cost = 10.00
+		cost = 1
 		prerequisite = {
 			focus = TIB_Purge_Collaborators
 		}
@@ -4685,8 +4591,16 @@ focus_tree = {
 		}
 		x = 34
 		y = 23
+		ai_will_do = {
+			factor = 5
+		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_survived_invasion
+				is_subject = no
+				NOT = { has_war_with = PRC }
+				NOT = { has_war_with = CHI }
+			}
 		}
 		completion_reward = {
 			news_event = TIB_CCW.150	#Tibet Secures Independence (ROC and PRC Variants)
@@ -4695,7 +4609,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Annexation_of_Tibet
 		icon = GFX_generic_focus_production_fist_and_wrench
-		cost = 10.00
+		cost = 1
 		prerequisite = {
 			focus = TIB_Purge_Collaborators
 		}
@@ -4710,6 +4624,15 @@ focus_tree = {
 		}
 		x = 36
 		y = 23
+		ai_will_do = {
+			factor = 5
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TIB_tt_lost_invasion
+				is_subject = yes
+			}
+		}
 		completion_reward = {
 			news_event = TIB_CCW.151	#Annexation of Tibet by China (ROC and PRC Variants)
 		}
@@ -4717,7 +4640,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Fears_of_a_Chinese_Invasion
 		icon = GFX_generic_focus_ussr_soviet_aircraft
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Red_Star_Over_China
 		}
@@ -4730,7 +4653,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Assert_our_Commitment_to_Independence
 		icon = GFX_generic_focus_production_control_panel
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Red_Star_Over_China
 		}
@@ -4759,7 +4682,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Dispatch_Delegation_to_India
 		icon = GFX_generic_focus_usa_american_aid_crates
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Assert_our_Commitment_to_Independence
 		}
@@ -4779,7 +4702,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Respond_to_Border_Provocations
 		icon = GFX_generic_focus_production_spanners
-		cost = 10.00
+		cost = 3
 		prerequisite = {
 			focus = TIB_Dispatch_Delegation_to_India
 		}
@@ -4792,7 +4715,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Keep_the_Negotiations_Going
 		icon = GFX_generic_focus_production_computer_maintenance
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Respond_to_Border_Provocations
 		}
@@ -4801,6 +4724,9 @@ focus_tree = {
 		}
 		x = 39
 		y = 15
+		ai_will_do = {
+			factor = 10
+		}
 		completion_reward = {
 			add_to_variable = {
 				Tibet_Treaty_Chance = 0.25
@@ -4827,7 +4753,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Stall_the_Negotiations
 		icon = GFX_generic_focus_production_lathe
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TIB_Respond_to_Border_Provocations
 		}
@@ -4836,6 +4762,13 @@ focus_tree = {
 		}
 		x = 41
 		y = 15
+		ai_will_do = {
+			factor = 2
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			add_war_support = 0.05
 			add_manpower = 5000
@@ -4862,7 +4795,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Failed_Negotiations
 		icon = GFX_generic_focus_production_stacked_crates
-		cost = 10.00
+		cost = 1
 		prerequisite = {
 			focus = TIB_Stall_the_Negotiations
 			focus = TIB_Keep_the_Negotiations_Going
@@ -4872,6 +4805,9 @@ focus_tree = {
 		}
 		x = 40
 		y = 16
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
 			country_event = TIB_CCW.5	#Lacking Progress in Negotiations
 		}
@@ -4879,7 +4815,7 @@ focus_tree = {
 	focus = {
 		id = TIB_Compromise_Reached
 		icon = GFX_generic_focus_production_smokestack_worker
-		cost = 10.00
+		cost = 1
 		prerequisite = {
 			focus = TIB_Stall_the_Negotiations
 			focus = TIB_Keep_the_Negotiations_Going
@@ -4889,10 +4825,19 @@ focus_tree = {
 		}
 		x = 43
 		y = 16
+		ai_will_do = {
+			factor = 5
+		}
 		completion_reward = {
-			remove_ideas = Chinese_Opposiiton_and_Threatened_Existence
-			country_event = TIB_CCW.3 #Seventeen-Point Agreement Signed
-			news_event = TIB_CCW.4 #Seventeen-Point Agreement Signed
+			if = {
+				limit = { country_exists = PRC }
+				custom_effect_tooltip = TIB_tt_seventeen_point_prc
+				PRC = { country_event = TIB_CCW.6 }
+			}
+			else = {
+				remove_ideas = Chinese_Opposiiton_and_Threatened_Existence
+				country_event = TIB_CCW.3 #Seventeen-Point Agreement Signed
+			}
 		}
 	}
 }

@@ -632,13 +632,22 @@ country_event = {
 
 	option = {
 		name = nic.1.a2
-		retire_country_leader = yes
-		add_stability = -0.05
-		create_country_leader = {
-			name = "Anastasio Somoza García"
-			desc = "POLITICS_ANASTASIO_SOMOZA_GARCIA_DESC"
-			picture = "Anastasio_Somoza_Garcia.dds"
-			ideology = despotism
+		if = {
+			limit = {
+				OR = {
+					is_ai = no
+					is_historical_focus_on = no
+					date < 1956.09.21
+				}
+			}
+			retire_country_leader = yes
+			add_stability = -0.05
+			create_country_leader = {
+				name = "Anastasio Somoza García"
+				desc = "POLITICS_ANASTASIO_SOMOZA_GARCIA_DESC"
+				picture = "Anastasio_Somoza_Garcia.dds"
+				ideology = despotism
+			}
 		}
 	}
 }
@@ -976,6 +985,7 @@ country_event = {
 	option = {
 		name = nic.17.a2
 		complete_national_focus = NIC_repelled
+		ai_chance = { factor = 100 }
 	}
 	
 	option = {
@@ -992,5 +1002,206 @@ country_event = {
 			picture = "Council.dds"
 			ideology = military_junta
 		}
+		ai_chance = {
+			factor = 100
+			modifier = {
+				factor = 0
+				is_ai = yes
+				is_historical_focus_on = yes
+			}
+		}
+	}
+}
+
+country_event = {
+	id = nic.100
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { NOT = { date < 1950.05.21 } }
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					date < 1956.09.21
+					NOT = { has_completed_focus = NIC_1950_elections }
+					has_government = neutrality
+				}
+				retire_country_leader = yes
+				create_country_leader = {
+					name = "Anastasio Somoza Garcia"
+					desc = "POLITICS_ANASTASIO_SOMOZA_GARCIA_DESC"
+					picture = "Anastasio_Somoza_Garcia.dds"
+					ideology = despotism
+				}
+			}
+		}
+		else = { country_event = { id = nic.100 days = 1 } }
+	}
+}
+
+country_event = {
+	id = nic.101
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { NOT = { date < 1979.07.19 } }
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					date < 1990.04.25
+					has_government = neutrality
+				}
+				set_country_flag = NIC_historical_revolution
+				retire_country_leader = yes
+				create_country_leader = {
+					name = "Junta of National Reconstruction"
+					picture = "Council.dds"
+					ideology = sandanista
+				}
+				set_politics = {
+					ruling_party = trotskyism
+					elections_allowed = no
+				}
+			}
+		}
+		else = { country_event = { id = nic.101 days = 1 } }
+	}
+}
+
+country_event = {
+	id = nic.102
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { NOT = { date < 1981.11.23 } }
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					date < 1990.04.25
+					has_country_flag = NIC_historical_revolution
+					NOT = { has_country_flag = contra_insurgency }
+					NOT = { has_country_flag = contra_crushed }
+				}
+				country_event = contra.1
+			}
+		}
+		else = { country_event = { id = nic.102 days = 1 } }
+	}
+}
+
+country_event = {
+	id = nic.103
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { NOT = { date < 1985.01.10 } }
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					date < 1990.04.25
+					has_country_flag = NIC_historical_revolution
+					has_government = trotskyism
+				}
+				retire_country_leader = yes
+				create_country_leader = {
+					name = "Daniel Ortega"
+					picture = "Daniel_Ortega_80s.dds"
+					ideology = sandanista
+				}
+				set_politics = {
+					ruling_party = trotskyism
+					elections_allowed = no
+				}
+			}
+		}
+		else = { country_event = { id = nic.103 days = 1 } }
+	}
+}
+
+country_event = {
+	id = nic.104
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { NOT = { date < 1990.04.25 } }
+			if = {
+				limit = {
+					is_ai = yes
+					is_historical_focus_on = yes
+					has_country_flag = NIC_historical_revolution
+					has_government = trotskyism
+				}
+				retire_country_leader = yes
+				create_country_leader = {
+					name = "Violeta Chamorro"
+					picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
+					ideology = centrism
+				}
+				set_politics = {
+					ruling_party = centrist
+					elections_allowed = yes
+					last_election = "1990.02.25"
+					election_frequency = 72
+				}
+				if = {
+					limit = { has_country_flag = contra_insurgency }
+					clr_country_flag = contra_insurgency
+					clear_variable = contra_insurgency
+					set_country_flag = contra_crushed
+					every_owned_state = {
+						limit = { has_state_flag = contra_target }
+						clr_state_flag = contra_target
+						clr_state_flag = insurg_lvl1
+						remove_province_modifier = {
+							static_modifiers = { insurgency_tier1 }
+							province = { all_provinces = yes }
+						}
+						add_state_modifier = { modifier = { local_factory_sabotage = -0.05 } }
+					}
+				}
+			}
+		}
+		else = { country_event = { id = nic.104 days = 1 } }
+	}
+}
+
+country_event = {
+	id = nic.105
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { NOT = { date < 1956.09.21 } }
+			if = {
+				limit = { is_ai = yes is_historical_focus_on = yes has_government = neutrality date < 1967.05.01 }
+				country_event = nic.3
+			}
+		}
+		else = { country_event = { id = nic.105 days = 1 } }
+	}
+}
+
+country_event = {
+	id = nic.106
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { NOT = { date < 1967.05.01 } }
+			if = {
+				limit = { is_ai = yes is_historical_focus_on = yes has_government = neutrality date < 1979.07.19 }
+				country_event = nic.4
+			}
+		}
+		else = { country_event = { id = nic.106 days = 1 } }
 	}
 }
