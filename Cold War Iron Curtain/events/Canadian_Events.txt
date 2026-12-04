@@ -7,9 +7,9 @@ add_namespace = CanTrade
 add_namespace = London_Decleration
 add_namespace = canada
 
+# Maple Leaf flag (fired from IC_scripted_effects.txt, 1964)
 country_event = {
-	id = canada.1 
- immediate = { }
+	id = canada.1
 	title = canada.1.t
 	desc = canada.1.d
 	picture = GFX_maple_flag_canada_event_picture
@@ -25,9 +25,10 @@ country_event = {
 		name = canada.1.a
 	}
 }
+
+# Commonwealth Trade and Economic Conference: received by ENG from Canada (focus CAN_Commonwealth_Trade_Proposal)
 country_event = {
-	id = CanTrade.1 
- immediate = { }
+	id = CanTrade.1
 	title = CanTrade.1.t
 	picture = GFX_Commonwealth_Generic
 	desc = CanTrade.1.d
@@ -35,13 +36,30 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-
 	option = {
 		name = CanTrade.1.a
+		ai_chance = { factor = 50 }
+		if = { limit = { NOT = { has_idea = trade_treaty_CAN } } add_ideas = trade_treaty_CAN }
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			if = { limit = { NOT = { has_idea = trade_treaty_ENG } } add_ideas = trade_treaty_ENG }
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			set_country_flag = CAN_commonwealth_trade_accepted
+		}
 	}
-}country_event = {
-	id = OrgAmer.1 
- immediate = { }
+	option = {
+		name = CanTrade.1.b
+		ai_chance = { factor = 50 }
+		add_opinion_modifier = { target = FROM modifier = small_decrease }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			set_country_flag = CAN_commonwealth_trade_refused
+		}
+	}
+}
+
+country_event = {
+	id = OrgAmer.1
 	title = OrgAmer.1.t
 	picture = GFX_Organization_of_American_States
 	desc = OrgAmer.1.d
@@ -49,14 +67,19 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-
 	option = {
 		name = OrgAmer.1.a
+		set_country_flag = CAN_joined_OAS
+		every_country = {
+			limit = { OR = { tag = USA tag = MEX } }
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
+		}
 	}
 }
+
 country_event = {
-	id = Gladstone.1 
- immediate = { }
+	id = Gladstone.1
 	title = Gladstone.1.t
 	picture = GFX_Senator_James_Gladstone
 	desc = Gladstone.1.d
@@ -64,26 +87,40 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-
 	option = {
 		name = Gladstone.1.a
+		if = {
+			limit = { check_variable = { current_minorities_policy < 3 } }
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_minorities_ideas = yes
+		}
+		else = { add_stability = 0.01 }
 	}
-}country_event = {
-	id = CanEuro.1 
- immediate = { }
+}
+
+country_event = {
+	id = CanEuro.1
 	title = CanEuro.1.t
 	picture = GFX_Generic_Common_Market
 	desc = CanEuro.1.d
+
 	is_triggered_only = yes
 	fire_only_once = yes
 
-
 	option = {
 		name = CanEuro.1.a
+		add_popularity = { ideology = Liberal_Conservatism popularity = 0.01 }
+		if = {
+			limit = { country_exists = ENG }
+			add_opinion_modifier = { target = ENG modifier = small_decrease }
+			ENG = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+		}
 	}
-}country_event = {
-	id = CCF.1 
- immediate = { }
+}
+
+# The Winnipeg Declaration (1956): the CCF moderates the Regina Manifesto, or keeps it
+country_event = {
+	id = CCF.1
 	title = CCF.1.t
 	picture = GFX_Winninpeg_Decleration
 	desc = CCF.1.d
@@ -91,26 +128,41 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-
 	option = {
-		name = CCF.1.a
+		name = CCF.1.moderate
+		ai_chance = { factor = 80 }
+		add_popularity = { ideology = Social_Democratic popularity = 0.03 }
+		step_towards_market = yes
 	}
-}country_event = {
-	id = London_Decleration.1 
- immediate = { }
+	option = {
+		name = CCF.1.radical
+		ai_chance = { factor = 20 }
+		add_popularity = { ideology = Social_Democratic popularity = -0.02 }
+		step_towards_planned = yes
+	}
+}
+
+country_event = {
+	id = London_Decleration.1
 	title = London_Decleration.1.t
 	picture = GFX_London_Decleration
 	desc = London_Decleration.1.d
 	is_triggered_only = yes
 	fire_only_once = yes
 
-
 	option = {
 		name = London_Decleration.1.a
+		every_country = {
+			limit = { OR = { tag = RAJ tag = PAK tag = SRL } }
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
+		}
 	}
-}country_event = {
-	id = AvroArrow.1 
- immediate = { }
+}
+
+# Avro Arrow cancelled ("Black Friday", 20 February 1959)
+country_event = {
+	id = AvroArrow.1
 	title = AvroArrow.1.t
 	picture = GFX_Avro_Arrow_Cancelled
 	desc = AvroArrow.1.d
@@ -120,10 +172,13 @@ country_event = {
 
 	option = {
 		name = AvroArrow.1.a
+		set_country_flag = CAN_Avro_Arrow_cancelled
+		add_stability = -0.02
 	}
-}country_event = {
-	id = AvroArrow.2 
- immediate = { }
+}
+
+country_event = {
+	id = AvroArrow.2
 	title = AvroArrow.2.t
 	picture = GFX_Avro_Arrow_Funded
 	desc = AvroArrow.2.d
@@ -133,5 +188,311 @@ country_event = {
 
 	option = {
 		name = AvroArrow.2.a
+		air_experience = 25
+	}
+}
+
+# Korea: South Korea receives Canada's offer of the Special Force (focus CAN_Korea_Special_Force)
+country_event = {
+	id = canada.2
+	title = canada.2.t
+	desc = canada.2.d
+	picture = GFX_report_event_canadian_soldiers
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = canada.2.a
+		ai_chance = { factor = 95 }
+		add_manpower = 6000
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = CAN_korea_brigade_sent
+			add_timed_idea = { idea = CAN_korea_force days = 1095 }
+			set_variable = { THIS.idea_len_@token:CAN_korea_force = 1095 }
+			set_variable = { THIS.idea_date_@token:CAN_korea_force = global.num_days }
+		}
+	}
+	option = {
+		name = canada.2.b
+		ai_chance = { factor = 5 }
+		FROM = {
+			set_country_flag = CAN_korea_brigade_refused
+			add_political_power = 50
+		}
+	}
+}
+
+# St. Lawrence Seaway: the USA receives Canada's proposal (focus CAN_St_Lawrence_Seaway)
+country_event = {
+	id = canada.3
+	title = canada.3.t
+	desc = canada.3.d
+	picture = GFX_report_event_canada_treaty
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = canada.3.a
+		ai_chance = { factor = 80 }
+		set_country_flag = CAN_USA_seaway_partner
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = CAN_seaway_joint
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+			1623 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					custom_effect_tooltip = CAN_dev_15_tt
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			682 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					custom_effect_tooltip = CAN_dev_15_tt
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			276 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					custom_effect_tooltip = CAN_dev_10_tt
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			1623 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+	option = {
+		name = canada.3.b
+		ai_chance = { factor = 20 }
+		FROM = {
+			custom_effect_tooltip = CAN_seaway_alone_tt
+			country_event = { id = canada.4 days = 1 }
+		}
+	}
+}
+
+# St. Lawrence Seaway: Canada builds alone (US refusal, or no USA)
+country_event = {
+	id = canada.4
+	title = canada.4.t
+	desc = canada.4.d
+	picture = GFX_report_event_canada_treaty
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = canada.4.a
+		set_country_flag = CAN_seaway_alone
+		if = {
+			limit = { check_variable = { development_level_value < 2 } }
+			custom_effect_tooltip = CAN_dev_policy_2_tt
+			set_temp_variable = { policy_level_target_temp = 2 }
+			cwic_set_development_policy = yes
+		}
+		else = { custom_effect_tooltip = CAN_dev_policy_kept_tt }
+		1623 = {
+			if = {
+				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+				custom_effect_tooltip = CAN_dev_15_tt
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
+			}
+		}
+		682 = {
+			if = {
+				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+				custom_effect_tooltip = CAN_dev_15_tt
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
+			}
+		}
+		276 = {
+			if = {
+				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+				custom_effect_tooltip = CAN_dev_10_tt
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+			}
+		}
+		1623 = {
+			if = {
+				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+				add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# NORAD: the USA receives Canada's proposal (focus CAN_NORAD_Agreement)
+country_event = {
+	id = canada.5
+	title = canada.5.t
+	desc = canada.5.d
+	picture = GFX_report_event_canada_treaty
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = canada.5.a
+		ai_chance = { factor = 90 }
+		set_country_flag = CAN_USA_NORAD
+		add_opinion_modifier = { target = FROM modifier = medium_increase }
+		FROM = {
+			set_country_flag = CAN_USA_NORAD
+			add_opinion_modifier = { target = ROOT modifier = medium_increase }
+			increase_air_policy = yes
+			1617 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					add_building_construction = { type = radar_station level = 1 instant_build = yes }
+				}
+			}
+			472 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					add_building_construction = { type = radar_station level = 1 instant_build = yes }
+				}
+			}
+			683 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					add_building_construction = { type = radar_station level = 1 instant_build = yes }
+				}
+			}
+		}
+	}
+	option = {
+		name = canada.5.b
+		ai_chance = { factor = 10 }
+		FROM = { country_event = { id = canada.6 days = 1 } }
+	}
+}
+
+# NORAD refused: Canada builds the Mid-Canada Line alone
+country_event = {
+	id = canada.6
+	title = canada.6.t
+	desc = canada.6.d
+	picture = GFX_report_event_canada_treaty
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = canada.6.a
+		set_country_flag = CAN_NORAD_refused
+		increase_air_policy = yes
+		1617 = {
+			if = {
+				limit = { is_owned_by = ROOT is_controlled_by = ROOT }
+				add_building_construction = { type = radar_station level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { country_exists = USA }
+			add_opinion_modifier = { target = USA modifier = small_decrease }
+		}
+	}
+}
+
+# Trade offer: received by ENG, AST, NZL, SAF or USA from Canada (several focuses; not once-only)
+country_event = {
+	id = canada.7
+	title = canada.7.t
+	desc = canada.7.d
+	picture = GFX_report_event_canada_treaty
+
+	is_triggered_only = yes
+
+	option = {
+		name = canada.7.a
+		ai_chance = {
+			factor = 70
+			modifier = {
+				factor = 0.2
+				has_opinion = { target = FROM value < 0 }
+			}
+		}
+		if = { limit = { NOT = { has_idea = trade_treaty_CAN } } add_ideas = trade_treaty_CAN }
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			if = { limit = { ROOT = { tag = ENG } NOT = { has_idea = trade_treaty_ENG } } add_ideas = trade_treaty_ENG }
+			if = { limit = { ROOT = { tag = AST } NOT = { has_idea = trade_treaty_AST } } add_ideas = trade_treaty_AST }
+			if = { limit = { ROOT = { tag = NZL } NOT = { has_idea = trade_treaty_NZL } } add_ideas = trade_treaty_NZL }
+			if = { limit = { ROOT = { tag = SAF } NOT = { has_idea = trade_treaty_SAF } } add_ideas = trade_treaty_SAF }
+			if = { limit = { ROOT = { tag = USA } NOT = { has_idea = trade_treaty_USA } } add_ideas = trade_treaty_USA }
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
+	}
+	option = {
+		name = canada.7.b
+		ai_chance = { factor = 30 }
+		add_opinion_modifier = { target = FROM modifier = small_decrease }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+	}
+}
+
+# Columbia River Treaty: the USA receives Canada's proposal (focus CAN_Further_Development_of_the_Columbia_River)
+country_event = {
+	id = canada.8
+	title = canada.8.t
+	desc = canada.8.d
+	picture = GFX_report_event_canada_treaty
+
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = canada.8.a
+		ai_chance = { factor = 80 }
+		set_country_flag = CAN_USA_columbia_treaty
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = CAN_USA_columbia_treaty
+			473 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
+					if = {
+						limit = { free_building_slots = { building = renewable_powerplant size > 0 } }
+						add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
+					}
+					custom_effect_tooltip = CAN_dev_15_tt
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+	}
+	option = {
+		name = canada.8.b
+		ai_chance = { factor = 20 }
+		FROM = {
+			set_country_flag = CAN_columbia_treaty_refused
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+			473 = {
+				if = {
+					limit = { is_owned_by = CAN is_controlled_by = CAN }
+					custom_effect_tooltip = CAN_dev_10_tt
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+		}
 	}
 }
