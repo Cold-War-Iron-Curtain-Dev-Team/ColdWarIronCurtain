@@ -1856,6 +1856,51 @@ loan_payoff_change_to_liquidity = {
 	}
 }
 
+# Restores borrowable capacity / domestic debt ledger on early lump-sum payoff (index i still live).
+cwic_restore_loan_liquidity_on_payoff = {
+	if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 1 } }
+		add_to_variable = { CurrentReserveMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 2 } }
+		subtract_from_variable = { domesticTotalDebt = debtTotalsArray^i }
+		clamp_variable = { var = domesticTotalDebt min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 10 } }
+		add_to_variable = { CurrentWorldMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 8 } }
+		add_to_variable = { CurrentMorganMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 3 } }
+		add_to_variable = { CurrentParisMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 4 } }
+		add_to_variable = { CurrentBarclaysMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 5 } }
+		add_to_variable = { CurrentMitsubishiMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 7 } }
+		add_to_variable = { CurrentDeutscheMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 6 } }
+		add_to_variable = { CurrentSuisseMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 9 } }
+		add_to_variable = { CurrentIMFMaxBorrowable = debtTotalsArray^i }
+	}
+}
+
 get_decade_industrial_base_capita = {
 	if = {
 		limit = {
@@ -2259,7 +2304,11 @@ cwic_compact_debt_arrays = {
 		if = {
 			limit = {
 				OR = {
-					check_variable = { debtTotalsArray^cwic_debt_i <= 0 }
+					check_variable = {
+						var = debtTotalsArray^cwic_debt_i
+						value = 0
+						compare = less_than_or_equals
+					}
 					check_variable = { debtOwnerArray^cwic_debt_i = 0 }
 					AND = {
 						NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 12 } }

@@ -8,7 +8,7 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 182. Source entries: 802. Prose notes: 5. Marked as invention: 0.
+Events with a sources comment: 183. Source entries: 802. Prose notes: 6. Marked as invention: 0.
 
 ## The Cultural and Technological Museum
 
@@ -1667,10 +1667,11 @@ Events with a sources comment: 14.
 
 ### `JAP_1980_events.txt`
 
-Events with a sources comment: 2.
+Events with a sources comment: 3.
 
 
 Source notes written as prose:
 
+- `jap_1980.0`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
 - `jap_1980.1`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
 - `jap_1980.2`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
