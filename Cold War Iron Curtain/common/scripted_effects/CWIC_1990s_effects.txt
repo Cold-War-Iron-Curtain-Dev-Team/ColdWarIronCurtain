@@ -157,6 +157,71 @@ USA90_initialize = {
 	USA90_update_state_ideas = yes
 }
 
+# Budget levers used by the 1990s US trees, events and decisions. Each is one step of an
+# existing spending or tax policy (at the cap the step pays 50 political power instead).
+USA90_raise_healthcare = { custom_effect_tooltip = USA90_tt_healthcare_up hidden_effect = { increase_healthcare_rate = yes } }
+USA90_raise_education = { custom_effect_tooltip = USA90_tt_education_up hidden_effect = { increase_education_rate = yes } }
+USA90_raise_welfare = { custom_effect_tooltip = USA90_tt_welfare_up hidden_effect = { increase_welfare_rate = yes } }
+USA90_cut_welfare = { custom_effect_tooltip = USA90_tt_welfare_down hidden_effect = { reduce_welfare_rate = yes } }
+USA90_raise_policing = { custom_effect_tooltip = USA90_tt_policing_up hidden_effect = { increase_cpi_policy = yes } }
+USA90_raise_services = { custom_effect_tooltip = USA90_tt_services_up hidden_effect = { increase_service_policy = yes } }
+USA90_cut_services = { custom_effect_tooltip = USA90_tt_services_down hidden_effect = { decrease_service_policy = yes } }
+USA90_raise_army = { custom_effect_tooltip = USA90_tt_army_up hidden_effect = { increase_military_policy = yes } }
+USA90_cut_army = { custom_effect_tooltip = USA90_tt_army_down hidden_effect = { decrease_military_policy = yes } }
+USA90_raise_air = { custom_effect_tooltip = USA90_tt_air_up hidden_effect = { increase_air_policy = yes } }
+USA90_raise_strategic = { custom_effect_tooltip = USA90_tt_strategic_up hidden_effect = { increase_strategic_forces_policy = yes } }
+USA90_cut_strategic = { custom_effect_tooltip = USA90_tt_strategic_down hidden_effect = { decrease_strategic_forces_policy = yes } }
+USA90_raise_upper_tax = { custom_effect_tooltip = USA90_tt_upper_tax_up hidden_effect = { increase_tax_rate = yes } }
+USA90_cut_upper_tax = { custom_effect_tooltip = USA90_tt_upper_tax_down hidden_effect = { lower_tax_rate = yes } }
+USA90_cut_middle_tax = { custom_effect_tooltip = USA90_tt_middle_tax_down hidden_effect = { decrease_lower_middle_tax_rate = yes } }
+USA90_raise_development_policy = {
+	custom_effect_tooltip = USA90_tt_development_up
+	hidden_effect = {
+		if = {
+			limit = { check_variable = { development_level_value < 4 } }
+			set_temp_variable = { policy_level_target_temp = development_level_value }
+			add_to_temp_variable = { policy_level_target_temp = 1 }
+			cwic_set_development_policy = yes
+		}
+		else = { add_political_power = 50 }
+	}
+}
+
+# Raises NATO military cooperation by 3 if a NATO faction exists and the US is in it.
+USA90_nato_cooperation_up = {
+	if = {
+		limit = {
+			is_nato_member = yes
+			any_country = { has_faction_template = faction_template_nato is_faction_leader = yes }
+		}
+		custom_effect_tooltip = USA90_tt_nato_cooperation_up
+		hidden_effect = {
+			add_to_variable = { NAT.NATO_military_cooperation = 3 }
+			NATO_clamp_bars = yes
+		}
+	}
+}
+
+# NAFTA from the 1990s trees: sign at once if Canada and Mexico already agreed, otherwise
+# send them the existing NAFTA questions and count the answers 30 days later (USA90.40).
+USA90_nafta_push = {
+	if = {
+		limit = { check_variable = { NAFTA_Support_International > 1 } }
+		custom_effect_tooltip = USA90_tt_nafta_sign
+		hidden_effect = { news_event = NAFTA.9 }
+	}
+	else = {
+		custom_effect_tooltip = USA90_tt_nafta_negotiate
+		hidden_effect = {
+			set_variable = { NAFTA_Support_International = 0 }
+			news_event = NAFTA.1
+			if = { limit = { country_exists = CAN } CAN = { country_event = NAFTA.3 } }
+			if = { limit = { country_exists = MEX } MEX = { country_event = NAFTA.6 } }
+			country_event = { id = USA90.40 days = 30 }
+		}
+	}
+}
+
 USA90_clear_1992_dem_nominees = {
 	clr_global_flag = jackson_dem_nominee_92
 	clr_global_flag = gore_dem_nominee_92
@@ -197,14 +262,14 @@ USA90_clear_1996_nominees = {
 USA90_apply_congress_result = {
 	if = {
 		limit = { check_variable = { usa_last_bill_result = 1 } }
-		if = { limit = { check_variable = { usa_last_bill = token:Budget_Deficit_Reduction_Act_Vote } } add_ideas = USA90_deficit_reduction }
-		if = { limit = { check_variable = { usa_last_bill = token:Access_to_Affordable_Quality_Accountable_Health_Care_Act_Vote } } add_ideas = USA90_health_reform }
+		if = { limit = { check_variable = { usa_last_bill = token:Budget_Deficit_Reduction_Act_Vote } } add_timed_idea = { idea = USA90_deficit_reduction days = 730 } }
+		if = { limit = { check_variable = { usa_last_bill = token:Access_to_Affordable_Quality_Accountable_Health_Care_Act_Vote } } add_timed_idea = { idea = USA90_health_reform days = 730 } }
 		if = {
 			limit = { OR = {
 				check_variable = { usa_last_bill = token:Crime_Control_Act_Vote }
 				check_variable = { usa_last_bill = token:Comprehensive_Crime_Control_Act_Vote }
 			} }
-			add_ideas = USA90_crime_bill
+			add_timed_idea = { idea = USA90_crime_bill days = 730 }
 		}
 		if = {
 			limit = { OR = {
@@ -218,7 +283,7 @@ USA90_apply_congress_result = {
 				check_variable = { usa_last_bill = token:Personal_Responsibility_and_Work_Act_Vote }
 				check_variable = { usa_last_bill = token:State_Welfare_Devolution_Act_Vote }
 			} }
-			add_ideas = USA90_welfare_reform
+			add_timed_idea = { idea = USA90_welfare_reform days = 730 }
 		}
 		if = { limit = { check_variable = { usa_last_bill = token:Glass_Steagal_Repeal_Act_Vote } } add_ideas = USA90_financial_modernization }
 		add_to_variable = { USA_90S_PUBLIC_MANDATE = 4 }
@@ -335,6 +400,7 @@ USA90_monthly_historical_pulse = {
 		limit = {
 			date > 1995.11.21
 			NOT = { has_country_flag = USA90_dayton_accords_resolved }
+			NOT = { has_global_flag = USA90_bosnia_frozen }
 		}
 		country_event = USA_HIST90.11
 	}
