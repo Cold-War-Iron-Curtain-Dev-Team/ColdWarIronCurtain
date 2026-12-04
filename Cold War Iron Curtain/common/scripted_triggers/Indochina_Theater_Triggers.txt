@@ -1383,17 +1383,34 @@ ic_failsafe_militarily_decided_trigger = {
 	}
 }
 
+# Saigon attacked the North mid-war (VIE_Northern_Question.1.b). While that war
+# runs, VIN campaigns and FRE limited operations stand down and nothing in the
+# theatre scripts may white-peace it.
+indochina_northern_total_war_live_trigger = {
+	has_global_flag = Indochina_Northern_Total_War
+	NOT = { has_global_flag = Indochina_War_Over }
+	country_exists = VIE
+	country_exists = VIN
+	VIE = { has_war_with = VIN }
+}
+
 # VIN took the post-DBP escalation and suppressed Geneva on purpose. Until the
 # southern war ends, an empty Geneva latch is the chosen path, not a stall.
+# Saigon's northern total war is the same kind of chosen, Geneva-blocking war.
 ic_failsafe_vin_escalation_live_trigger = {
-	country_exists = VIN
-	VIN = {
-		has_country_flag = VIN_Post_DBP_Escalation_Chosen
-		NOT = { has_country_flag = VIN_Post_DBP_Southern_War_Ended }
-		has_capitulated = no
+	OR = {
+		AND = {
+			country_exists = VIN
+			VIN = {
+				has_country_flag = VIN_Post_DBP_Escalation_Chosen
+				NOT = { has_country_flag = VIN_Post_DBP_Southern_War_Ended }
+				has_capitulated = no
+			}
+			country_exists = VIE
+			VIE = { has_capitulated = no }
+		}
+		indochina_northern_total_war_live_trigger = yes
 	}
-	country_exists = VIE
-	VIE = { has_capitulated = no }
 }
 
 ic_failsafe_carrier_lost_trigger = {

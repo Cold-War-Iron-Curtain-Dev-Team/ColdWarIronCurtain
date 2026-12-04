@@ -7618,6 +7618,11 @@ vin_campaign_objective_tick = {
 
 vin_limited_campaign_close_spillover_wars = {
 	if = {
+		limit = { indochina_northern_total_war_live_trigger = yes }
+		log = "VIN_CAMPAIGN_TRACE: SPILLOVER yield_to_northern_total_war vin_campaign=[?VIN_camp_current|0]"
+		clr_country_flag = VIN_Limited_Campaign_Armistice_Pending
+	}
+	else_if = {
 		limit = {
 			country_exists = FRE
 			FRE = { has_country_flag = FRE_Limited_Operation_Active }
@@ -8110,6 +8115,16 @@ vin_campaign_resolve = {
 
 vin_northwest_recovery_close_owned_war = {
 	if = {
+		limit = { indochina_northern_total_war_live_trigger = yes }
+		log = "VIN_CAMPAIGN_TRACE: NW_RECOVERY yield_to_northern_total_war"
+		clr_country_flag = VIN_Campaign_Northwest_Recovery_Owns_War
+		clr_country_flag = VIN_Campaign_Northwest_Recovery_Armistice_Pending
+		set_country_flag = VIN_Campaign_Northwest_Recovery_Cleanup_Complete
+		clear_global_event_target = VIN_northwest_recovery_target
+		vin_northwest_recovery_clear_war_snapshot = yes
+	}
+	else = {
+	if = {
 		limit = {
 			has_country_flag = VIN_Campaign_Northwest_Recovery_Owns_War
 			event_target:VIN_northwest_recovery_target = { exists = yes }
@@ -8147,6 +8162,7 @@ vin_northwest_recovery_close_owned_war = {
 		vin_northwest_recovery_clear_war_snapshot = yes
 	}
 	indochina_limited_war_close_outsider_wars = yes
+	}
 }
 
 vin_campaign_finish = {
