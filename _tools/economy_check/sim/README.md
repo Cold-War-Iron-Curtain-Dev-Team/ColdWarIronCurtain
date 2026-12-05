@@ -10,7 +10,7 @@ Files: `params.py` (every [tune] value; `TUNABLE` lists the searched ones), `mod
 `out/yearly.csv` columns: gdp, gdp_pc, hdi, debt, debt_gdp, defaults (cumulative), inflation_pct, balance (per year), social/revenue/military % of GDP, debt service % of revenue. Stocks are 1 January values (1949 = start); flows are annualised over the months simulated that year.
 
 ## Data read from the mod
-- States (`history/states`): owner, manpower (thousands of people), category, buildings, resources, education shares, with dated blocks up to 1949.5.23 applied. `state_development = 1 + N` for `popXdevN`, 1 for plain `popX` (CWIC_state_category_cache).
+- States (`history/states`): owner, manpower (thousands of people), category, buildings, resources, education shares, with dated blocks up to 1949.5.23 applied. Development: `dev = 1 + state_development` from the history `set_variable` (the `development_jobs_mult` of CWIC_state_development.txt).
 - Countries (`history/countries`): economic_x_axis, set variables. 1949 GDP, HDI: runA2 log. Budget levels and land cost: runD 1950 CWIC_BUDGET. Debt ratios: StartupMoney overrides, else its generic HDI ladder.
 
 ## Approximations (known)

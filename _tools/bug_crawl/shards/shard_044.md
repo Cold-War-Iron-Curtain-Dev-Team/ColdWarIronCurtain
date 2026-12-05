@@ -1,0 +1,195 @@
+# shard_044
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/KOR_50s_Events.txt` lines 1-971
+- `events/KOR_50s_Flavor.txt` lines 1-796
+- `events/KOR_50s_Military.txt` lines 1-28
+- `events/KOR_60s_Events.txt` lines 1-331
+- `events/KOR_60s_Flavor.txt` lines 1-18
+- `events/KOR_70s_Events.txt` lines 1-98
+- `events/KOR_80s_Events.txt` lines 1-87
+- `events/KOR_Bad_End_Events.txt` lines 1-564
+- `events/KOR_DMZ_Conflict.txt` lines 1-219
+- `events/KOR_Election_Events.txt` lines 1-1665
+- `events/KOR_National_Assembly_Events.txt` lines 1-14
+- `events/KPA_50s_Events.txt` lines 1-54
+- `events/KPA_50s_Flavor.txt` lines 1-747
+- `events/KPA_Decision_Events.txt` lines 1-209
+- `events/KPA_Focus_Events.txt` lines 1-103
+- `events/KRD.txt` lines 1-769
+- `events/Kaiser.txt` lines 1-36
+- `events/Kenya.txt` lines 1-1816
+- `events/Khruschev_Events,txt.txt` lines 1-337
+- `events/Kingdom_of_Humanity.txt` lines 1-264
+- `events/Korean_War.txt` lines 1-2554
+- `events/LAR_occupation.txt` lines 1-575
+- `events/LaR_agent_events.txt` lines 1-81
+- `events/LaR_espionage_operations.txt` lines 1-70
+- `events/Later_Stalin_Events.txt` lines 1-317
+- `events/Lebanon.txt` lines 1-56
+- `events/Lebanon_1950s_Events.txt` lines 1-286
+- `events/Lebanon_Crisis.txt` lines 1-196
+- `events/Lesotho.txt` lines 1-205
+- `events/Liberian_Events.txt` lines 1-975
+- `events/Libya.txt` lines 1-58
+- `events/Libya70s.txt` lines 1-75
+- `events/Libya80s.txt` lines 1-21
+- `events/Libya_Focus_events.txt` lines 1-635
+- `events/LowCountries.txt` lines 1-171
+- `events/MEO.txt` lines 1-74
+- `events/MEO_50s_events.txt` lines 1-402
+- `events/MLA.txt` lines 1-1773
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `KOR_diplo50s.3` (country_event) defined `events/KOR_50s_Events.txt:132` — is_triggered_only
+- [Unknown `key = yes/no` (undefined scripted effect/trigger or silently ignored typo)] `original_recipient_only = yes/no` at `events/KOR_50s_Events.txt:684`
+- [country flags set but never checked] `kor_52coup` set at `events/KOR_50s_Events.txt:391`
+- [country flags set but never checked] `kor_52coup_dem` set at `events/KOR_50s_Events.txt:648`, `events/KOR_Election_Events.txt:194`, `events/KOR_Election_Events.txt:224`
+- [country flags set but never checked] `kor_kimkoo` set at `events/KOR_50s_Events.txt:626`, `events/KOR_Election_Events.txt:111`, `events/KOR_Election_Events.txt:142` (+1 more)
+- [Events defined but never fired] `kor.419.1` (news_event) defined `events/KOR_60s_Events.txt:23` — is_triggered_only
+- [Events defined but never fired] `kor.516.1` (country_event) defined `events/KOR_60s_Events.txt:156` — is_triggered_only
+- [Events defined but never fired] `kor.SCfNR.1` (news_event) defined `events/KOR_60s_Events.txt:305` — is_triggered_only
+- [Events defined but never fired] `kor.election.1` (country_event) defined `events/KOR_60s_Events.txt:7` — is_triggered_only
+- [country flags set but never checked] `kor_chang_countercoup` set at `events/KOR_60s_Events.txt:198`
+- [country flags set but never checked] `kor_lee_countercoup` set at `events/KOR_60s_Events.txt:214`
+- [Events defined but never fired] `KOR_60s_flavor.1` (news_event) defined `events/KOR_60s_Flavor.txt:3` — is_triggered_only
+- [Events defined but never fired] `kor.1026.1` (country_event) defined `events/KOR_70s_Events.txt:3` — is_triggered_only
+- [country flags set but never checked] `kor_kcia` set at `events/KOR_70s_Events.txt:43`
+- [country flags set but never checked] `kor_yushin` set at `events/KOR_70s_Events.txt:25`
+- [Events defined but never fired] `kor.517.1` (country_event) defined `events/KOR_80s_Events.txt:3` — is_triggered_only
+- [country flags set but never checked] `kor_anti-chun` set at `events/KOR_80s_Events.txt:85`
+- [Events fired but undefined] `Samoan_Proposal.7` fired at `events/KOR_Bad_End_Events.txt:65`
+- [Events defined but never fired] `KOR_Bad_End.10` (country_event) defined `events/KOR_Bad_End_Events.txt:396` — is_triggered_only
+- [Events defined but never fired] `KOR_Bad_End.2` (country_event) defined `events/KOR_Bad_End_Events.txt:172` — is_triggered_only
+- [Events defined but never fired] `KOR_Bad_End.3` (country_event) defined `events/KOR_Bad_End_Events.txt:200` — is_triggered_only
+- [Events defined but never fired] `KOR_Bad_End.4` (country_event) defined `events/KOR_Bad_End_Events.txt:228` — is_triggered_only
+- [Events defined but never fired] `KOR_Bad_End.5` (country_event) defined `events/KOR_Bad_End_Events.txt:256` — is_triggered_only
+- [Events defined but never fired] `KOR_Bad_End.6` (country_event) defined `events/KOR_Bad_End_Events.txt:284` — is_triggered_only
+- [Events defined but never fired] `KOR_Bad_End.7` (country_event) defined `events/KOR_Bad_End_Events.txt:312` — is_triggered_only
+- [Events defined but never fired] `KOR_Bad_End.8` (country_event) defined `events/KOR_Bad_End_Events.txt:340` — is_triggered_only
+- [Events defined but never fired] `KOR_Bad_End.9` (country_event) defined `events/KOR_Bad_End_Events.txt:368` — is_triggered_only
+- [Events defined but never fired] `Samoan_Proposal.4` (country_event) defined `events/KOR_Bad_End_Events.txt:40` — is_triggered_only
+- [Events defined but never fired] `dmz_conflict.2` (country_event) defined `events/KOR_DMZ_Conflict.txt:49` — is_triggered_only
+- [Events defined but never fired] `dmz_conflict.3` (country_event) defined `events/KOR_DMZ_Conflict.txt:79` — is_triggered_only
+- [Events defined but never fired] `dmz_conflict.4` (country_event) defined `events/KOR_DMZ_Conflict.txt:93` — is_triggered_only
+- [Events defined but never fired] `dmz_conflict.5` (country_event) defined `events/KOR_DMZ_Conflict.txt:107` — is_triggered_only
+- [Events defined but never fired] `dmz_conflict.6` (country_event) defined `events/KOR_DMZ_Conflict.txt:121` — is_triggered_only
+- [Events defined but never fired] `dmz_conflict.7` (country_event) defined `events/KOR_DMZ_Conflict.txt:151` — is_triggered_only
+- [Events defined but never fired] `dmz_conflict.8` (country_event) defined `events/KOR_DMZ_Conflict.txt:164` — is_triggered_only
+- [Events defined but never fired] `dmz_conflict.9` (country_event) defined `events/KOR_DMZ_Conflict.txt:191` — is_triggered_only
+- [Events defined but never fired] `KOR_election_02prepare.1` (country_event) defined `events/KOR_Election_Events.txt:732` — is_triggered_only
+- [Events defined but never fired] `KOR_election_07prepare.1` (country_event) defined `events/KOR_Election_Events.txt:1070` — is_triggered_only
+- [Events defined but never fired] `KOR_election_97prepare.1` (country_event) defined `events/KOR_Election_Events.txt:532` — is_triggered_only
+- [Event ids without add_namespace] `kor_election_97prepare.2` at `events/KOR_Election_Events.txt:570` — namespace `kor_election_97prepare` never declared
+- [country flags set but never checked] `kor_1971_election` set at `events/KOR_Election_Events.txt:356`
+- [country flags set but never checked] `kor_cho_bongam` set at `events/KOR_Election_Events.txt:195`
+- [country flags set but never checked] `KOR_cho_mansik_survived` set at `events/KPA_50s_Events.txt:52`
+- [Events defined but never fired] `KPA_50s_flavor.1` (news_event) defined `events/KPA_50s_Flavor.txt:3` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.10` (news_event) defined `events/KPA_50s_Flavor.txt:153` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.11` (news_event) defined `events/KPA_50s_Flavor.txt:169` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.12` (news_event) defined `events/KPA_50s_Flavor.txt:185` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.13` (news_event) defined `events/KPA_50s_Flavor.txt:201` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.14` (news_event) defined `events/KPA_50s_Flavor.txt:217` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.15` (news_event) defined `events/KPA_50s_Flavor.txt:233` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.16` (news_event) defined `events/KPA_50s_Flavor.txt:249` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.17` (news_event) defined `events/KPA_50s_Flavor.txt:265` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.18` (news_event) defined `events/KPA_50s_Flavor.txt:281` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.19` (news_event) defined `events/KPA_50s_Flavor.txt:297` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.2` (news_event) defined `events/KPA_50s_Flavor.txt:19` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.20` (news_event) defined `events/KPA_50s_Flavor.txt:313` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.21` (news_event) defined `events/KPA_50s_Flavor.txt:329` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.22` (news_event) defined `events/KPA_50s_Flavor.txt:345` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.23` (news_event) defined `events/KPA_50s_Flavor.txt:361` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.24` (news_event) defined `events/KPA_50s_Flavor.txt:377` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.25` (news_event) defined `events/KPA_50s_Flavor.txt:393` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.26` (news_event) defined `events/KPA_50s_Flavor.txt:409` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.27` (news_event) defined `events/KPA_50s_Flavor.txt:425` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.28` (news_event) defined `events/KPA_50s_Flavor.txt:441` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.29` (news_event) defined `events/KPA_50s_Flavor.txt:457` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.3` (news_event) defined `events/KPA_50s_Flavor.txt:35` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.30` (news_event) defined `events/KPA_50s_Flavor.txt:473` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.31` (news_event) defined `events/KPA_50s_Flavor.txt:489` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.32` (news_event) defined `events/KPA_50s_Flavor.txt:505` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.33` (news_event) defined `events/KPA_50s_Flavor.txt:521` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.34` (news_event) defined `events/KPA_50s_Flavor.txt:540` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.35` (news_event) defined `events/KPA_50s_Flavor.txt:556` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.36` (news_event) defined `events/KPA_50s_Flavor.txt:572` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.37` (news_event) defined `events/KPA_50s_Flavor.txt:588` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.38` (news_event) defined `events/KPA_50s_Flavor.txt:604` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.39` (news_event) defined `events/KPA_50s_Flavor.txt:620` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.4` (news_event) defined `events/KPA_50s_Flavor.txt:51` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.40` (news_event) defined `events/KPA_50s_Flavor.txt:636` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.41` (news_event) defined `events/KPA_50s_Flavor.txt:652` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.42` (news_event) defined `events/KPA_50s_Flavor.txt:668` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.43` (news_event) defined `events/KPA_50s_Flavor.txt:684` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.44` (news_event) defined `events/KPA_50s_Flavor.txt:700` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.45` (news_event) defined `events/KPA_50s_Flavor.txt:716` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.46` (news_event) defined `events/KPA_50s_Flavor.txt:732` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.5` (news_event) defined `events/KPA_50s_Flavor.txt:67` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.6` (news_event) defined `events/KPA_50s_Flavor.txt:86` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.7` (news_event) defined `events/KPA_50s_Flavor.txt:105` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.8` (news_event) defined `events/KPA_50s_Flavor.txt:121` — is_triggered_only
+- [Events defined but never fired] `KPA_50s_flavor.9` (news_event) defined `events/KPA_50s_Flavor.txt:137` — is_triggered_only
+- [Events defined but never fired] `KPA_flag.1` (country_event) defined `events/KPA_Decision_Events.txt:2` — is_triggered_only
+- [Events defined but never fired] `KPA.1000` (news_event) defined `events/KPA_Focus_Events.txt:4` — is_triggered_only
+- [Events defined but never fired] `KPA.2000` (news_event) defined `events/KPA_Focus_Events.txt:38` — is_triggered_only
+- [Events defined but never fired] `KPA.2001` (news_event) defined `events/KPA_Focus_Events.txt:24` — is_triggered_only
+- [Events defined but never fired] `Korean_UN.1` (news_event) defined `events/KPA_Focus_Events.txt:52` — is_triggered_only
+- [Events defined but never fired] `KRD.10` (news_event) defined `events/KRD.txt:136` — is_triggered_only
+- [Events defined but never fired] `KRD.11` (news_event) defined `events/KRD.txt:152` — is_triggered_only
+- [Events defined but never fired] `KRD.15` (country_event) defined `events/KRD.txt:230` — is_triggered_only
+- [Events defined but never fired] `KRD.29` (news_event) defined `events/KRD.txt:536` — is_triggered_only
+- [Events defined but never fired] `KRD.30` (news_event) defined `events/KRD.txt:552` — is_triggered_only
+- [Events defined but never fired] `KRD.7` (news_event) defined `events/KRD.txt:91` — is_triggered_only
+- [Events defined but never fired] `kaiser.1` (country_event) defined `events/Kaiser.txt:9` — is_triggered_only
+- [Events defined but never fired] `kenya_bw.1` (country_event) defined `events/Kenya.txt:8` — is_triggered_only
+- [Events defined but never fired] `kenya_bw.2` (country_event) defined `events/Kenya.txt:21` — is_triggered_only
+- [Events defined but never fired] `APG_Fail.1` (country_event) defined `events/Khruschev_Events,txt.txt:78` — is_triggered_only
+- [Events defined but never fired] `APG_Fail.2` (country_event) defined `events/Khruschev_Events,txt.txt:92` — is_triggered_only
+- [Events defined but never fired] `APG_Fail.3` (country_event) defined `events/Khruschev_Events,txt.txt:106` — is_triggered_only
+- [Events defined but never fired] `Baikonur.1` (country_event) defined `events/Khruschev_Events,txt.txt:239` — is_triggered_only
+- [Events defined but never fired] `Doctors_Plot.10` (country_event) defined `events/Khruschev_Events,txt.txt:122` — is_triggered_only
+- [Events defined but never fired] `KGB.1` (country_event) defined `events/Khruschev_Events,txt.txt:225` — is_triggered_only
+- [Events defined but never fired] `Khruschev.100` (country_event) defined `events/Khruschev_Events,txt.txt:325` — is_triggered_only
+- [Events defined but never fired] `KhruschevRel.1` (country_event) defined `events/Khruschev_Events,txt.txt:49` — is_triggered_only
+- [Events defined but never fired] `KhruschevRel.2` (country_event) defined `events/Khruschev_Events,txt.txt:63` — is_triggered_only
+- [Events defined but never fired] `Khruschev_Agri.1` (country_event) defined `events/Khruschev_Events,txt.txt:150` — is_triggered_only
+- [Events defined but never fired] `Khruschev_yug.1` (country_event) defined `events/Khruschev_Events,txt.txt:34` — is_triggered_only
+- [Events defined but never fired] `Lysenko.1` (country_event) defined `events/Khruschev_Events,txt.txt:297` — is_triggered_only
+- [Events defined but never fired] `SOV_ALG.1` (country_event) defined `events/Khruschev_Events,txt.txt:193` — is_triggered_only
+- [Events defined but never fired] `SOV_COL.1` (country_event) defined `events/Khruschev_Events,txt.txt:209` — is_triggered_only
+- [Events defined but never fired] `SovFlySub.1` (country_event) defined `events/Khruschev_Events,txt.txt:178` — is_triggered_only
+- [Events defined but never fired] `TU_114.1` (country_event) defined `events/Khruschev_Events,txt.txt:163` — is_triggered_only
+- [Events defined but never fired] `VLC.1` (country_event) defined `events/Khruschev_Events,txt.txt:283` — is_triggered_only
+- [Events defined but never fired] `destalinization.0` (country_event) defined `events/Khruschev_Events,txt.txt:311` — is_triggered_only
+- [Events defined but never fired] `destalinization.1` (country_event) defined `events/Khruschev_Events,txt.txt:269` — is_triggered_only
+- [Events defined but never fired] `destalinization.2` (country_event) defined `events/Khruschev_Events,txt.txt:254` — is_triggered_only
+- [Events defined but never fired] `sinosovietsplit.1` (country_event) defined `events/Khruschev_Events,txt.txt:19` — is_triggered_only
+- [Events defined but never fired] `Korean_War.50` (news_event) defined `events/Korean_War.txt:137` — is_triggered_only
+- [Events defined but never fired] `korea.10` (country_event) defined `events/Korean_War.txt:666` — is_triggered_only
+- [Events defined but never fired] `korea.13` (country_event) defined `events/Korean_War.txt:875` — is_triggered_only
+- [Events defined but never fired] `korea.21` (country_event) defined `events/Korean_War.txt:1109` — is_triggered_only
+- [Events defined but never fired] `korea.23` (country_event) defined `events/Korean_War.txt:1144` — is_triggered_only
+- [Events defined but never fired] `korea.24` (country_event) defined `events/Korean_War.txt:1171` — is_triggered_only
+- [Events defined but never fired] `korea.25` (country_event) defined `events/Korean_War.txt:1212` — is_triggered_only
+- [Events defined but never fired] `korea.29` (country_event) defined `events/Korean_War.txt:1360` — is_triggered_only
+- [Events defined but never fired] `korea.3` (country_event) defined `events/Korean_War.txt:205` — is_triggered_only
+- [Events defined but never fired] `korea.31` (country_event) defined `events/Korean_War.txt:1428` — is_triggered_only
+- [Events defined but never fired] `korea.33` (country_event) defined `events/Korean_War.txt:1579` — is_triggered_only
+- [Events defined but never fired] `korea.47` (news_event) defined `events/Korean_War.txt:2350` — is_triggered_only
+- [Events defined but never fired] `korea.5` (country_event) defined `events/Korean_War.txt:317` — is_triggered_only
+- [Events defined but never fired] `korea.9` (country_event) defined `events/Korean_War.txt:460` — is_triggered_only
+- [Events defined but never fired] `korean_surrender.1` (country_event) defined `events/Korean_War.txt:2365` — is_triggered_only
+- [Events defined but never fired] `korean_surrender.2` (country_event) defined `events/Korean_War.txt:2386` — is_triggered_only
+- [Events defined but never fired] `korean_surrender.3` (country_event) defined `events/Korean_War.txt:2441` — is_triggered_only
+- [Events defined but never fired] `macarthur_question.1` (country_event) defined `events/Korean_War.txt:31` — is_triggered_only
+- [country flags set but never checked] `Super_Event_Visible` set at `events/French_Elections.txt:620`, `events/Korean_War.txt:106`, `events/USA.txt:2294` (+11 more)
+- [country flags set but never checked] `korean_war_confirmed` set at `events/Korean_War.txt:191`, `events/Korean_War.txt:200`
+- [country flags set but never checked] `lost_in_korean_war` set at `events/Korean_War.txt:2516`
+- [global flags set but never checked] `annexation_of_north_korea` set at `events/Korean_War.txt:752`, `events/Korean_War.txt:1231`
+- [global flags set but never checked] `annexation_of_south_korea` set at `events/Korean_War.txt:557`, `events/Korean_War.txt:1191`
+- [global flags set but never checked] `korean_armistice_china` set at `events/Korean_War.txt:999`
+- [global flags set but never checked] `korean_armistice_us` set at `events/Korean_War.txt:890`
+- [global flags set but never checked] `korean_war_eng_enters` set at `events/Korean_War.txt:1519`

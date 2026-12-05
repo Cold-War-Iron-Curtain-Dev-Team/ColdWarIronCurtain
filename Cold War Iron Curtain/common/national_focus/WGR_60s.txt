@@ -6,8 +6,6 @@ focus_tree = {
 	default = no
 	focus = {
 		id = WGR_Establish_the_Ministry_of_Health
-		completion_reward = {
-		}
 		icon = GFX_healthcare
 		search_filters = {
 			IC_FILTER
@@ -16,30 +14,31 @@ focus_tree = {
 		x = 6
 		y = 0
 		completion_reward = {
-			add_stability = 0.02
-			add_political_power = 75
+			if = {
+				limit = { check_variable = { healthcare_level_value < 20 } }
+				increase_healthcare_rate = yes
+			}
 		}
 	}
 	focus = {
 		id = WGR_Elections_of_1961
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		x = 23
 		y = 0
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = WGR_1961_Election_Resolved
+		}
 	}
 	focus = {
 		id = WGR_Bundeswehr
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Form_Bundeswehr_Command_Staff_Academy
 		search_filters = {
 			IC_FILTER
 		}
@@ -54,48 +53,38 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Elections_of_1965
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		x = 23
 		y = 7
 		available = {
 			always = no
 		}
-		completion_reward = {
-			hidden_effect = {
-				add_timed_idea = {
-					idea = economic_recession
-					days = 2250
-				}
-				set_variable = { THIS.idea_len_@token:economic_recession = 2250 }
-				set_variable = { THIS.idea_date_@token:economic_recession = global.num_days }
-			}
+		bypass = {
+			has_country_flag = WGR_1965_Election_Resolved
 		}
 	}
 	focus = {
 		id = WGR_Elections_of_1969
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		x = 23
 		y = 14
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = WGR_1969_Election_Resolved
+		}
 	}
 	focus = {
 		id = WGR_Expand_the_Autobahn
-		completion_reward = {
-		}
 		icon = GFX_focus_auto_industry
 		search_filters = {
 			IC_FILTER
@@ -117,8 +106,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Expand_North_German_Infrastructure		#Region 6 
-		completion_reward = {
-		}
 		icon = GFX_Generic_Arab_Industry
 		search_filters = {
 			IC_FILTER
@@ -142,8 +129,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Haindl_Papier_GmbH
-		completion_reward = {
-		}
 		icon = GFX_Lumber_Industry
 		search_filters = {
 			IC_FILTER
@@ -167,8 +152,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Expand_the_Ritterstrasse
-		completion_reward = {
-		}
 		icon = GFX_FocusBuildRoads
 		search_filters = {
 			IC_FILTER
@@ -195,8 +178,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_North_German_Port_Expansions
-		completion_reward = {
-		}
 		icon = GFX_Generic_Maritime_Trade
 		search_filters = {
 			IC_FILTER
@@ -231,8 +212,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Gelsenkirchen_Buer_Nord_Marl_Lippe_Railway
-		completion_reward = {
-		}
 		icon = GFX_FocusBuildRailroads
 		search_filters = {
 			IC_FILTER
@@ -262,8 +241,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Establish_the_German_Development_Institute
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_computers
 		search_filters = {
 			IC_FILTER
@@ -275,7 +252,7 @@ focus_tree = {
 		x = 6
 		y = 3
 		completion_reward = {
-			6521 = {
+			742 = {
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = {
 					type = office_park
@@ -287,8 +264,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Water_Infrastructure_Investments
-		completion_reward = {
-		}
 		icon = GFX_Irrigation_Pipes
 		search_filters = {
 			IC_FILTER
@@ -302,20 +277,52 @@ focus_tree = {
 		}
 		x = 5
 		y = 4
+		bypass = {
+			NOT = {
+				OR = {
+					59 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = water_infrastructure size > 0 include_locked = no }
+					}
+					any_owned_state = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						is_core_of = ROOT
+						free_building_slots = { building = water_infrastructure size > 0 include_locked = no }
+					}
+				}
+			}
+		}
 		completion_reward = {
-			every_owned_state = {
-				add_building_construction = {
-					type = water_infrastructure
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = WGR_Water_Investment_tt
+			if = {
+				limit = {
+					59 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = water_infrastructure size > 0 include_locked = no }
+					}
+				}
+				59 = {
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_state = {
+					limit = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						is_core_of = ROOT
+						free_building_slots = { building = water_infrastructure size > 0 include_locked = no }
+					}
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = WGR_Hannover_Medical_School
-		completion_reward = {
-		}
 		icon = GFX_universities
 		search_filters = {
 			IC_FILTER
@@ -342,8 +349,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Tertiary_Sector_in_West_Berlin
-		completion_reward = {
-		}
 		icon = GFX_ReopentheStockMarkets
 		search_filters = {
 			IC_FILTER
@@ -367,8 +372,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Establish_Nature_Parks
-		completion_reward = {
-		}
 		icon = GFX_nature_preservation
 		search_filters = {
 			IC_FILTER
@@ -389,8 +392,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Roland_Berger_Strategy_Consultants
-		completion_reward = {
-		}
 		icon = GFX_industrial_methods
 		search_filters = {
 			IC_FILTER
@@ -417,8 +418,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Cosntruct_the_Stammheim_Supermax_Prison
-		completion_reward = {
-		}
 		icon = GFX_Prison_Camps
 		search_filters = {
 			IC_FILTER
@@ -438,8 +437,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_The_University_of_Ulm
-		completion_reward = {
-		}
 		icon = GFX_Literacy_Campaign
 		search_filters = {
 			IC_FILTER
@@ -459,9 +456,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_The_Effelsberg_Radio_Telescope
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_exile_haile_selassie
 		search_filters = {
 			IC_FILTER
 		}
@@ -487,8 +482,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_WDR_3_Public_Radio
-		completion_reward = {
-		}
 		icon = GFX_Improved_Electronics
 		search_filters = {
 			IC_FILTER
@@ -503,13 +496,11 @@ focus_tree = {
 		x = 10
 		y = 5
 		completion_reward = {
-			add_ideas = public_media
+			add_timed_idea = { idea = public_media days = 365 }
 		}
 	}
 	focus = {
 		id = WGR_European_Space_Operations_Centre
-		completion_reward = {
-		}
 		icon = GFX_soviet_space_shuttle
 		search_filters = {
 			IC_FILTER
@@ -533,22 +524,15 @@ focus_tree = {
 				specialization = specialization_space
 				value = 1
 			}
-			# 2026-07-05: was add_tech_bonus category = space_research (tree deleted)
-			add_breakthrough_points = {
-				specialization = specialization_space
-				value = 1
-			}
 		}
 	}
 	focus = {
 		id = WGR_CDU_Victory_1961
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		mutually_exclusive = {
 			focus = WGR_SDP_Victory_1961
 		}
@@ -560,16 +544,21 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = WGR_1961_CDU_Elected
+		}
+		ai_will_do = {
+			factor = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = WGR_Protest_the_Berlin_Wall
-		completion_reward = {
-		}
 		icon = GFX_tank_through_wall
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_CDU_Victory_1961
 		}
@@ -582,28 +571,32 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_The_Spiegal_Affair
-		completion_reward = {
-		}
 		icon = GFX_goal_freedom_of_the_press
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Protest_the_Berlin_Wall
 		}
 		x = 15
 		y = 3
+		completion_reward = {
+			if = {
+				limit = { check_variable = { current_media_policy < 4 } }
+				custom_effect_tooltip = WGR_The_Spiegal_Affair_effects_tt
+				set_temp_variable = { policy_target_temp = 4 }
+				swap_media_ideas = yes
+			}
+		}
 	}
 	focus = {
 		id = WGR_CDU_Victory_1965
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		mutually_exclusive = {
 			focus = WGR_SDP_Victory_1965
 		}
@@ -615,12 +608,17 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = WGR_1965_CDU_Elected
+		}
+		ai_will_do = {
+			factor = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = WGR_Ban_Student_Activism
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_crush_student_protestors
 		search_filters = {
 			IC_FILTER
 		}
@@ -641,54 +639,54 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Seek_Budgetary_Reforms
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_economics_market_screen
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = WGR_CDU_Victory_1965
 		}
 		x = 19
 		y = 9
 		completion_reward = {
-			add_timed_idea = {
-				idea = budget_cuts
-				days = 750
+			if = {
+				limit = { check_variable = { public_services_level_value > 1 } }
+				decrease_service_policy = yes
 			}
-			set_variable = { THIS.idea_len_@token:budget_cuts = 750 }
-			set_variable = { THIS.idea_date_@token:budget_cuts = global.num_days }
 		}
 	}
 	focus = {
 		id = WGR_The_Formation_of_the_First_Grand_Coalition
-		completion_reward = {
-		}
 		icon = GFX_microphone
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
-			focus = WGR_Ban_Student_Activism
-		}
-		prerequisite = {
-			focus = WGR_Seek_Budgetary_Reforms
+			focus = WGR_CDU_Victory_1965
 		}
 		x = 17
 		y = 10
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_The_Formation_of_the_First_Grand_Coalition_availability_tt
+				date > 1966.11.30
+			}
+		}
+		completion_reward = {
+			set_country_flag = WGR_1966_Grand_Coalition
+			custom_effect_tooltip = WGR_Coalition_Cooperation_tt
+			WGR_Increase_Party_Cooperation = yes
+		}
 	}
 	focus = {
 		id = WGR_Political_Mediation
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_goal_ghetto_nkvd
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Ban_Student_Activism
 		}
@@ -700,9 +698,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Establish_Sick_Pay
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_research_hospital
 		search_filters = {
 			IC_FILTER
 		}
@@ -715,14 +711,22 @@ focus_tree = {
 		}
 		x = 14
 		y = 11
+		bypass = {
+			has_country_flag = WGR_Sick_Pay_Enacted
+		}
 		completion_reward = {
-			add_ideas = welfare_state
+			if = {
+				limit = { NOT = { has_country_flag = WGR_Sick_Pay_Enacted } }
+				set_country_flag = WGR_Sick_Pay_Enacted
+				if = {
+					limit = { check_variable = { welfare_level_value < 20 } }
+					increase_welfare_rate = yes
+				}
+			}
 		}
 	}
 	focus = {
 		id = WGR_Strengthen_Regional_Economies
-		completion_reward = {
-		}
 		icon = GFX_RootoutFunding
 		search_filters = {
 			IC_FILTER
@@ -734,20 +738,26 @@ focus_tree = {
 		x = 17
 		y = 11
 		completion_reward = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 2
+			custom_effect_tooltip = WGR_Regional_Development_tt
+			random_owned_state = {
+				limit = {
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					is_core_of = ROOT
+					state_development_requirements_met = yes
+				}
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
 	focus = {
 		id = WGR_1960s_Economic_Recovery
-		completion_reward = {
-		}
 		icon = GFX_Cash_and_Carry
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = WGR_Strengthen_Regional_Economies
 		}
@@ -757,84 +767,82 @@ focus_tree = {
 		x = 16
 		y = 12
 		completion_reward = {
-			remove_ideas = economic_recession
-			add_timed_idea = {
-				idea = Economic_Recession1
-				days = 600
+			if = {
+				limit = { check_variable = { public_services_level_value < 20 } }
+				increase_service_policy = yes
 			}
-			set_variable = { THIS.idea_len_@token:economic_recession1 = 600 }
-			set_variable = { THIS.idea_date_@token:economic_recession1 = global.num_days }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_1960s_Economic_Recovery_availability_tt
+				CWIC_is_stagflation = yes
+			}
+		}
+		bypass = {
+			NOT = { CWIC_is_stagflation = yes }
 		}
 	}
 	focus = {
 		id = WGR_Deepen_ECSC_Integration
-		completion_reward = {
-		}
 		icon = GFX_goal_ECSC_unity
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_CDU_Victory_1961
 		}
 		x = 19
 		y = 2
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_Deepen_ECSC_Integration_availability_tt
+				has_global_flag = ECSC_Formed_Global
+				has_idea = cwic_ECSC_member
+			}
+		}
+		bypass = {
+			NOT = {
+				OR = {
+					FRA = { exists = yes has_idea = cwic_ECSC_member }
+					BEL = { exists = yes has_idea = cwic_ECSC_member }
+					HOL = { exists = yes has_idea = cwic_ECSC_member }
+					LUX = { exists = yes has_idea = cwic_ECSC_member }
+					ITA = { exists = yes has_idea = cwic_ECSC_member }
+				}
+			}
+		}
 		completion_reward = {
-			FRA = {
-				add_opinion_modifier = {
-					target = WGR
-					modifier = large_increase
-				}
-			}
-			BEL = {
-				add_opinion_modifier = {
-					target = WGR
-					modifier = large_increase
-				}
-			}
-			LUX = {
-				add_opinion_modifier = {
-					target = WGR
-					modifier = large_increase
-				}
-			}
-			HOL = {
-				add_opinion_modifier = {
-					target = WGR
-					modifier = large_increase
-				}
-			}
-			ITA = {
-				add_opinion_modifier = {
-					target = WGR
-					modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = WGR_ECSC_Wirtschaftswunder_tt
+			WGR_Increase_Wirtschaftswunder = yes
 		}
 	}
 	focus = {
 		id = WGR_The_Succession_of_Adeneaur
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Amend_the_Basic_Law_Line_of_Succession
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
-			focus = WGR_Deepen_ECSC_Integration
-		}
-		prerequisite = {
-			focus = WGR_Protest_the_Berlin_Wall
+			focus = WGR_CDU_Victory_1961
 		}
 		x = 18
 		y = 3
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_The_Succession_of_Adeneaur_availability_tt
+				date > 1963.10.15
+			}
+		}
+		completion_reward = {
+			set_country_flag = WGR_Adenauer_Succession_Resolved
+			custom_effect_tooltip = WGR_Coalition_Cooperation_tt
+			WGR_Increase_Party_Cooperation = yes
+		}
 	}
 	focus = {
 		id = WGR_Deepen_NATO_Integration
-		completion_reward = {
-		}
 		icon = GFX_goal_ger_join_nato
 		search_filters = {
 			IC_FILTER
@@ -855,18 +863,26 @@ focus_tree = {
 				uses = 1
 				category = land_doctrine
 			}
-			add_ideas = american_advisors
+			add_timed_idea = { idea = american_advisors days = 365 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_Deepen_NATO_Integration_availability_tt
+				is_nato_member = yes
+				country_exists = USA
+			}
+		}
+		bypass = {
+			NOT = { country_exists = USA }
 		}
 	}
 	focus = {
 		id = WGR_CDU_Victory_1969
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		mutually_exclusive = {
 			focus = WGR_1969_SDP_Victory
 		}
@@ -878,11 +894,16 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = WGR_1969_CDU_Elected
+		}
+		ai_will_do = {
+			factor = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = WGR_Aid_Unprofitable_Farmers
-		completion_reward = {
-		}
 		icon = GFX_Agricultural_Mechanization
 		search_filters = {
 			IC_FILTER
@@ -904,37 +925,36 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_The_Elysee_Treaty
-		completion_reward = {
-		}
 		icon = GFX_goal_FRA_deal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Deepen_ECSC_Integration
 		}
 		x = 21
 		y = 3
-		completion_reward = {
-			FRA = {
-				add_opinion_modifier = {
-					target = WGR
-					modifier = large_increase
-				}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_The_Elysee_Treaty_availability_tt
+				country_exists = FRA
+				NOT = { has_war_with = FRA }
 			}
-			WGR = {
-				add_opinion_modifier = {
-					target = FRA
-					modifier = large_increase
-				}
+		}
+		bypass = {
+			OR = { has_country_flag = WGR_Elysee_Ratified NOT = { country_exists = FRA } }
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = FRA NOT = { has_war_with = FRA } }
+				custom_effect_tooltip = WGR_Elysee_Offer_tt
+				FRA = { country_event = WGR_Diplomacy.2 }
 			}
 		}
 	}
 	focus = {
 		id = WGR_Strengthen_the_Economy
-		completion_reward = {
-		}
 		icon = GFX_Gold
 		search_filters = {
 			IC_FILTER
@@ -969,13 +989,17 @@ focus_tree = {
 				clr_country_flag = cg_strategy_cd
 			}
 			custom_effect_tooltip = CG_export_led_unlocked_tt
-			add_ideas = WGR_export_champion
+			if = {
+				limit = { has_idea = WGR_Western_Occupation }
+				swap_ideas = { remove_idea = WGR_Western_Occupation add_idea = WGR_export_champion }
+			}
+			else = {
+				add_timed_idea = { idea = WGR_export_champion days = 730 }
+			}
 		}
 	}
 	focus = {
 		id = WGR_Strengthen_American_Ties
-		completion_reward = {
-		}
 		icon = GFX_goal_USA_deal
 		search_filters = {
 			IC_FILTER
@@ -1006,13 +1030,11 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Promote_Eletoral_Reform
-		completion_reward = {
-		}
 		icon = GFX_Political_Support
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Seek_Budgetary_Reforms
 		}
@@ -1031,8 +1053,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_The_Stability_and_Growth_Law
-		completion_reward = {
-		}
 		icon = GFX_PileofMoney
 		search_filters = {
 			IC_FILTER
@@ -1057,9 +1077,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Invest_in_Bavaria
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Invest_in_Agriculture
 		search_filters = {
 			IC_FILTER
 		}
@@ -1069,34 +1087,38 @@ focus_tree = {
 		}
 		x = 21
 		y = 17
-		completion_reward = {
-			every_owned_state = {
-				limit = {
+		bypass = {
+			NOT = {
+				any_owned_state = {
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					is_core_of = ROOT
 					is_core_of = BAV
 				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			}
+		}
+		completion_reward = {
+			custom_effect_tooltip = WGR_Bavarian_Development_tt
+			random_owned_state = {
+				limit = {
+					is_owned_by = ROOT
+					is_controlled_by = ROOT
+					is_core_of = ROOT
+					is_core_of = BAV
+					state_development_requirements_met = yes
 				}
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
-				}
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
 	focus = {
 		id = WGR_SDP_Victory_1961
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		mutually_exclusive = {
 			focus = WGR_CDU_Victory_1961
 		}
@@ -1108,11 +1130,16 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = WGR_1961_SPD_Elected
+		}
+		ai_will_do = {
+			factor = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = WGR_Enact_the_Godesberger_Programm
-		completion_reward = {
-		}
 		icon = GFX_PlannedEconomy
 		search_filters = {
 			IC_FILTER
@@ -1124,13 +1151,11 @@ focus_tree = {
 		x = 27
 		y = 2
 		completion_reward = {
-			add_ideas = activate_communism
+			step_towards_market = yes
 		}
 	}
 	focus = {
 		id = WGR_Enact_Sick_Pay_Legislation
-		completion_reward = {
-		}
 		icon = GFX_Money
 		search_filters = {
 			IC_FILTER
@@ -1141,19 +1166,27 @@ focus_tree = {
 		}
 		x = 25
 		y = 3
+		bypass = {
+			has_country_flag = WGR_Sick_Pay_Enacted
+		}
 		completion_reward = {
-			add_ideas = welfare_state
+			if = {
+				limit = { NOT = { has_country_flag = WGR_Sick_Pay_Enacted } }
+				set_country_flag = WGR_Sick_Pay_Enacted
+				if = {
+					limit = { check_variable = { welfare_level_value < 20 } }
+					increase_welfare_rate = yes
+				}
+			}
 		}
 	}
 	focus = {
 		id = WGR_SDP_Victory_1965
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		mutually_exclusive = {
 			focus = WGR_CDU_Victory_1965
 		}
@@ -1165,12 +1198,17 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = WGR_1965_SPD_Elected
+		}
+		ai_will_do = {
+			factor = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = WGR_Allow_Student_Activism
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Allow_Allied_Supervision_of_the_Junta
 		search_filters = {
 			IC_FILTER
 		}
@@ -1190,13 +1228,11 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_1969_SDP_Victory
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		mutually_exclusive = {
 			focus = WGR_CDU_Victory_1969
 		}
@@ -1208,12 +1244,17 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		bypass = {
+			has_country_flag = WGR_1969_SPD_Elected
+		}
+		ai_will_do = {
+			factor = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = WGR_Federal_Training_Assistance_Act
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_Form_Federal_Ministry_for_Nuclear_Affairs
 		search_filters = {
 			IC_FILTER
 		}
@@ -1234,23 +1275,36 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Call_for_a_European_Nuclear_Free_Zone
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Form_Federal_Ministry_for_Nuclear_Affairs
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_SDP_Victory_1961
 		}
 		x = 29
 		y = 2
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_Call_for_a_European_Nuclear_Free_Zone_availability_tt
+				country_exists = POL
+				NOT = { has_war_with = POL }
+			}
+		}
+		bypass = {
+			OR = { NOT = { country_exists = POL } has_war_with = POL }
+		}
+		completion_reward = {
+			if = {
+				limit = { country_exists = POL NOT = { has_war_with = POL } }
+				custom_effect_tooltip = WGR_NFZ_Offer_tt
+				POL = { country_event = WGR_Diplomacy.5 }
+			}
+		}
 	}
 	focus = {
 		id = WGR_Steel_Subsidies
-		completion_reward = {
-		}
 		icon = GFX_SouthernSteel
 		search_filters = {
 			IC_FILTER
@@ -1258,9 +1312,6 @@ focus_tree = {
 		cost = 10
 		prerequisite = {
 			focus = WGR_Enact_the_Godesberger_Programm
-		}
-		prerequisite = {
-			focus = WGR_Call_for_a_European_Nuclear_Free_Zone
 		}
 		x = 28
 		y = 3
@@ -1285,8 +1336,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Expand_Healthcare_Access
-		completion_reward = {
-		}
 		icon = GFX_healthcare
 		search_filters = {
 			IC_FILTER
@@ -1301,18 +1350,14 @@ focus_tree = {
 		x = 26
 		y = 4
 		completion_reward = {
-			add_timed_idea = {
-				idea = access_to_health_care
-				days = 1250
+			if = {
+				limit = { check_variable = { healthcare_level_value < 20 } }
+				increase_healthcare_rate = yes
 			}
-			set_variable = { THIS.idea_len_@token:access_to_health_care = 1250 }
-			set_variable = { THIS.idea_date_@token:access_to_health_care = global.num_days }
 		}
 	}
 	focus = {
 		id = WGR_Expand_Welfare_Programs
-		completion_reward = {
-		}
 		icon = GFX_Welfare_State
 		search_filters = {
 			IC_FILTER
@@ -1324,18 +1369,19 @@ focus_tree = {
 		x = 31
 		y = 9
 		completion_reward = {
-			add_ideas = basic_welfare_state
+			if = {
+				limit = { check_variable = { welfare_level_value < 20 } }
+				increase_welfare_rate = yes
+			}
 		}
 	}
 	focus = {
 		id = WGR_Combat_the_Recession
-		completion_reward = {
-		}
 		icon = GFX_focus_economic_crash
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = WGR_Allow_Student_Activism
 		}
@@ -1345,13 +1391,23 @@ focus_tree = {
 		x = 29
 		y = 10
 		completion_reward = {
-			remove_ideas = economic_recession
+			if = {
+				limit = { check_variable = { public_services_level_value < 20 } }
+				increase_service_policy = yes
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_Combat_the_Recession_availability_tt
+				CWIC_is_stagflation = yes
+			}
+		}
+		bypass = {
+			NOT = { CWIC_is_stagflation = yes }
 		}
 	}
 	focus = {
 		id = WGR_Emphasize_Rehabilitative_Justice_System
-		completion_reward = {
-		}
 		icon = GFX_Court_Justice
 		search_filters = {
 			IC_FILTER
@@ -1368,9 +1424,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Empower_Unions
-		completion_reward = {
-		}
-		icon = GFX_SP_focus_trade_unions
+		icon = GFX_Empower_Workers_UnionsUK
 		search_filters = {
 			IC_FILTER
 		}
@@ -1381,25 +1435,21 @@ focus_tree = {
 		x = 31
 		y = 3
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_union_temp_0
-				remove_ideas = policy_union_temp_1
-				remove_ideas = policy_union_temp_2
-				remove_ideas = policy_union_temp_3
-				remove_ideas = policy_union_temp_4
+			if = {
+				limit = { check_variable = { current_workers_policy < 5 } }
+				custom_effect_tooltip = WGR_Empower_Unions_effects_tt
+				set_temp_variable = { policy_target_temp = 5 }
+				swap_workers_ideas = yes
 			}
-			add_ideas = policy_union_temp_4
 		}
 	}
 	focus = {
 		id = WGR_Seperate_the_Party_from_the_SDS
-		completion_reward = {
-		}
 		icon = GFX_Room_Meeting
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Steel_Subsidies
 		}
@@ -1417,8 +1467,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Urban_Development
-		completion_reward = {
-		}
 		icon = GFX_Urbanisation
 		search_filters = {
 			IC_FILTER
@@ -1433,36 +1481,30 @@ focus_tree = {
 		x = 28
 		y = 5
 		completion_reward = {
-			add_ideas = urban_planning
+			add_timed_idea = { idea = urban_planning days = 365 }
 		}
 	}
 	focus = {
 		id = WGR_Increase_Goverment_Spending
-		completion_reward = {
-		}
 		icon = GFX_goal_endless_money
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = WGR_1969_SDP_Victory
 		}
 		x = 31
 		y = 16
 		completion_reward = {
-			add_timed_idea = {
-				idea = increase_spending
-				days = 1250
+			if = {
+				limit = { check_variable = { public_services_level_value < 20 } }
+				increase_service_policy = yes
 			}
-			set_variable = { THIS.idea_len_@token:increase_spending = 1250 }
-			set_variable = { THIS.idea_date_@token:increase_spending = global.num_days }
 		}
 	}
 	focus = {
 		id = WGR_Increase_Living_Standards_for_Students
-		completion_reward = {
-		}
 		icon = GFX_wash_yer_damn_hands
 		search_filters = {
 			IC_FILTER
@@ -1484,13 +1526,11 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Seek_Rappoachment_with_the_East
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Seek_Correspondance_with_the_SPD
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Combat_the_Recession
 		}
@@ -1529,13 +1569,11 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Increase_Taxes
-		completion_reward = {
-		}
 		icon = GFX_goal_endless_money
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = WGR_Seek_Rappoachment_with_the_East
 		}
@@ -1545,52 +1583,35 @@ focus_tree = {
 		x = 30
 		y = 12
 		completion_reward = {
-			add_timed_idea = {
-				idea = tax_increase
-				days = 1250
+			if = {
+				limit = { check_variable = { upper_tax_level_value < 19 } }
+				increase_tax_rate = yes
 			}
-			set_variable = { THIS.idea_len_@token:tax_increase = 1250 }
-			set_variable = { THIS.idea_date_@token:tax_increase = global.num_days }
 		}
 	}
 	focus = {
 		id = WGR_Ostpolitik
-		completion_reward = {
-		}
 		icon = GFX_Ostpolitick
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Increase_Goverment_Spending
-		}
-		prerequisite = {
-			focus = WGR_Federal_Training_Assistance_Act
 		}
 		x = 29
 		y = 17
 		completion_reward = {
-			add_political_power = 50
-			add_threat = -5
-			SOV = {
-				add_opinion_modifier = {
-					target = WGR
-					modifier = small_increase
-				}
-			}
-			WGR = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = small_increase
-				}
+			set_country_flag = WGR_Ostpolitik_Opened
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				add_opinion_modifier = { target = SOV modifier = small_increase }
+				SOV = { add_opinion_modifier = { target = WGR modifier = small_increase } }
 			}
 		}
 	}
 	focus = {
 		id = WGR_Increase_Pension_Insurance
-		completion_reward = {
-		}
 		icon = GFX_Pension_Funding
 		search_filters = {
 			IC_FILTER
@@ -1602,32 +1623,48 @@ focus_tree = {
 		x = 33
 		y = 17
 		completion_reward = {
-			add_ideas = increased_pensions
+			if = {
+				limit = { check_variable = { welfare_level_value < 20 } }
+				increase_welfare_rate = yes
+			}
 		}
 	}
 	focus = {
 		id = WGR_The_Moscow_Treaty
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_diplomacy_treaty_signing
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Ostpolitik
 		}
-		prerequisite = {
-			focus = WGR_Increase_Pension_Insurance
-		}
 		x = 32
 		y = 18
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_The_Moscow_Treaty_availability_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					country_exists = SOV
+					NOT = { has_war_with = SOV }
+				}
+				custom_effect_tooltip = WGR_Moscow_Offer_tt
+				SOV = { set_country_flag = WGR_Moscow_Pending country_event = WGR_Diplomacy.3 }
+			}
+		}
 	}
 	focus = {
 		id = WGR_Bundesmarine
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_diplomacy_treaty_signing
 		search_filters = {
 			IC_FILTER
 		}
@@ -1643,9 +1680,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Order_Hamburg_Class_Destroyers
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_SpruanceClass
 		search_filters = {
 			IC_FILTER
 		}
@@ -1666,9 +1701,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Class_205_Submarines
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_naval_academy
 		search_filters = {
 			IC_FILTER
 		}
@@ -1705,9 +1738,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Cologne_Class_Frigates
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Acquire_The_Duarte_Frigate
 		search_filters = {
 			IC_FILTER
 		}
@@ -1747,9 +1778,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Lutjens_Class_Destroyers
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_SpruanceClass
 		search_filters = {
 			IC_FILTER
 		}
@@ -1786,9 +1815,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Heer
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_military_transport_aircraft
 		search_filters = {
 			IC_FILTER
 		}
@@ -1804,8 +1831,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Fortify_West_Berlin
-		completion_reward = {
-		}
 		icon = GFX_FortificationEffort
 		search_filters = {
 			IC_FILTER
@@ -1832,9 +1857,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Adopt_the_G3
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_military_massed_infantry
 		search_filters = {
 			IC_FILTER
 		}
@@ -1855,8 +1878,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Develop_the_Leopard
-		completion_reward = { }
-		icon = GFX_goal_unknown
+		icon = GFX_Tu_16
 		search_filters = {
 			IC_FILTER
 		}
@@ -1880,9 +1902,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_The_Marder_IFV
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_military_tank_and_jet
 		search_filters = {
 			IC_FILTER
 		}
@@ -1903,30 +1923,33 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_found_the_gsg9
-		completion_reward = {
-		}
 		icon = GFX_gsg9
 		search_filters = {
 			IC_FILTER
 		}
 		cost = 10
 		prerequisite = {
-			focus = WGR_The_Marder_IFV
-		}
-		available = {
-			has_country_flag = summergames72
+			focus = WGR_Bundeswehr
 		}
 		x = 43
 		y = 5
 		completion_reward = {
-			#coming soon
+			custom_effect_tooltip = WGR_found_the_gsg9_effects_tt
+			if = {
+				limit = { check_variable = { policing_level_value < 20 } }
+				increase_cpi_policy = yes
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_found_the_gsg9_availability_tt
+				OR = { has_country_flag = summergames72 date > 1972.9.26 }
+			}
 		}
 	}
 	focus = {
 		id = WGR_Luftwaffe
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_WGR_Luftwaffe
 		search_filters = {
 			IC_FILTER
 		}
@@ -1942,8 +1965,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Expand_Taktische_Luftgeschwader_Airbases
-		completion_reward = {
-		}
 		icon = GFX_Expand_Airfields
 		search_filters = {
 			IC_FILTER
@@ -1967,9 +1988,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Purchase_the_F104
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Purchase_Swedish_Vampires
 		search_filters = {
 			IC_FILTER
 		}
@@ -1979,19 +1998,32 @@ focus_tree = {
 		}
 		x = 52
 		y = 2
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_Purchase_the_F104_availability_tt
+				NOT = { OR = { has_country_flag = WGR_F104_Pending has_country_flag = WGR_F4_Pending } }
+			}
+		}
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = jet_multirole_equipment_4
-				amount = 150
-				producer = CAP
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				custom_effect_tooltip = WGR_F104_Offer_tt
+				set_country_flag = WGR_F104_Pending
+				USA = { country_event = WGR_Diplomacy.4 }
+			}
+			else = {
+				add_tech_bonus = {
+					name = WGR_Aircraft_Research_Fallback
+					bonus = 0.5
+					uses = 1
+					category = fighter_multirole
+				}
 			}
 		}
 	}
 	focus = {
 		id = WGR_Reduce_F104_Accident_Rates
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Exchange_Rate
 		search_filters = {
 			IC_FILTER
 		}
@@ -2004,37 +2036,54 @@ focus_tree = {
 		}
 		x = 50
 		y = 3
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_Reduce_F104_Accident_Rates_availability_tt
+				has_country_flag = WGR_F104_Acquired
+			}
+		}
 		completion_reward = {
-			add_ideas = Reduce_F104_Accident_Rates
+			add_timed_idea = { idea = Reduce_F104_Accident_Rates days = 365 }
 		}
 	}
 	focus = {
 		id = WGR_Import_F-4_Phantom_II
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_ImportBearcats
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
-			focus = WGR_Reduce_F104_Accident_Rates
+			focus = WGR_Purchase_the_F104
 		}
 		x = 50
 		y = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_Import_F-4_Phantom_II_availability_tt
+				NOT = { OR = { has_country_flag = WGR_F104_Pending has_country_flag = WGR_F4_Pending } }
+			}
+		}
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = jet_multirole_equipment_6
-				amount = 150
-				producer = CAP
+			if = {
+				limit = { country_exists = USA NOT = { has_war_with = USA } }
+				custom_effect_tooltip = WGR_F4_Offer_tt
+				set_country_flag = WGR_F4_Pending
+				USA = { country_event = WGR_Diplomacy.4 }
+			}
+			else = {
+				add_tech_bonus = {
+					name = WGR_Aircraft_Research_Fallback
+					bonus = 0.5
+					uses = 1
+					category = fighter_multirole
+				}
 			}
 		}
 	}
 	focus = {
 		id = WGR_Biblis_Nuclear_Plant		#55 
-		completion_reward = {
-		}
-		icon = GFX_2nd_Electric_Program
+		icon = GFX_Form_Federal_Ministry_for_Nuclear_Affairs
 		search_filters = {
 			IC_FILTER
 		}
@@ -2060,8 +2109,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Strengthen_Press_Freedom
-		completion_reward = {
-		}
 		icon = GFX_goal_big_news
 		search_filters = {
 			IC_FILTER
@@ -2073,20 +2120,16 @@ focus_tree = {
 		x = 18
 		y = 6
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_media_temp_0
-				remove_ideas = policy_media_temp_1
-				remove_ideas = policy_media_temp_2
-				remove_ideas = policy_media_temp_3
-				remove_ideas = policy_media_temp_3a
+			if = {
+				limit = { check_variable = { current_media_policy < 4 } }
+				custom_effect_tooltip = WGR_Strengthen_Press_Freedom_effects_tt
+				set_temp_variable = { policy_target_temp = 4 }
+				swap_media_ideas = yes
 			}
-			add_ideas = policy_media_temp_3
 		}
 	}
 	focus = {
 		id = WGR_Combat_Growing_Extremism
-		completion_reward = {
-		}
 		icon = GFX_Mongolian_Political_Investigations
 		search_filters = {
 			IC_FILTER
@@ -2114,9 +2157,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Persecute_the_German_Student_Movement
-		completion_reward = {
-		}
-		icon = GFX_Repress_Student_Protestors
+		icon = GFX_Call_for_German_Wide_Elections
 		search_filters = {
 			IC_FILTER
 		}
@@ -2137,13 +2178,11 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Appease_the_FDP
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_FDP
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = WGR_Aid_Unprofitable_Farmers
 		}
@@ -2153,23 +2192,19 @@ focus_tree = {
 		x = 17
 		y = 17
 		completion_reward = {
-			add_timed_idea = {
-				idea = reduce_spending
-				days = 2250
+			if = {
+				limit = { check_variable = { public_services_level_value > 1 } }
+				decrease_service_policy = yes
 			}
-			set_variable = { THIS.idea_len_@token:reduce_spending = 2250 }
-			set_variable = { THIS.idea_date_@token:reduce_spending = global.num_days }
 		}
 	}
 	focus = {
 		id = WGR_Cut_Taxes
-		completion_reward = {
-		}
 		icon = GFX_ISR_Focus_Tax_Cuts
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = WGR_Appease_the_FDP
 		}
@@ -2179,18 +2214,14 @@ focus_tree = {
 		x = 14
 		y = 18
 		completion_reward = {
-			add_timed_idea = {
-				idea = tax_cuts
-				days = 1250
+			if = {
+				limit = { check_variable = { upper_tax_level_value > 1 } }
+				lower_tax_rate = yes
 			}
-			set_variable = { THIS.idea_len_@token:tax_cuts = 1250 }
-			set_variable = { THIS.idea_date_@token:tax_cuts = global.num_days }
 		}
 	}
 	focus = {
 		id = WGR_Promote_Christian_Morality
-		completion_reward = {
-		}
 		icon = GFX_Catholicism
 		search_filters = {
 			IC_FILTER
@@ -2202,21 +2233,16 @@ focus_tree = {
 		x = 13
 		y = 17
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_saga_temp_0
-				remove_ideas = policy_saga_temp_1
-				remove_ideas = policy_saga_temp_2
-				remove_ideas = policy_saga_temp_3
-				remove_ideas = policy_saga_temp_4
-				remove_ideas = policy_saga_temp_4a
+			if = {
+				limit = { check_variable = { current_lgbt_policy > 2 } }
+				custom_effect_tooltip = WGR_Promote_Christian_Morality_effects_tt
+				set_temp_variable = { policy_target_temp = 2 }
+				swap_lgbt_ideas = yes
 			}
-			add_ideas = policy_saga_temp_1
 		}
 	}
 	focus = {
 		id = WGR_Economic_Deregulation
-		completion_reward = {
-		}
 		icon = GFX_Deregulation
 		search_filters = {
 			IC_FILTER
@@ -2231,13 +2257,11 @@ focus_tree = {
 		x = 20
 		y = 18
 		completion_reward = {
-			add_ideas = capitalism_intensifies
+			step_towards_market = yes
 		}
 	}
 	focus = {
 		id = WGR_Increase_Tensions_with_East_Germany
-		completion_reward = {
-		}
 		icon = GFX_BurningGlobe
 		search_filters = {
 			IC_FILTER
@@ -2267,8 +2291,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_The_Emergency_Acts
-		completion_reward = {
-		}
 		icon = GFX_EnlistthePolice
 		search_filters = {
 			IC_FILTER
@@ -2283,14 +2305,12 @@ focus_tree = {
 		x = 17
 		y = 13
 		completion_reward = {
-			add_ideas = centralization
+			add_timed_idea = { idea = centralization days = 365 }
 		}
 	}
 	focus = {
 		id = WGR_Reiterate_German_Claims_on_Poland
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Deutschebank
 		search_filters = {
 			IC_FILTER
 		}
@@ -2310,9 +2330,7 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Crackdown_on_the_Red_Army_Faction
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_usa80_hunt_down_the_red_army_faction
 		search_filters = {
 			IC_FILTER
 		}
@@ -2326,16 +2344,15 @@ focus_tree = {
 		x = 18
 		y = 19
 		completion_reward = {
-			custom_effect_tooltip = RAF.tt1
-			add_to_variable = {
-				red_army_faction_strength = -5
+			custom_effect_tooltip = WGR_Crackdown_on_the_Red_Army_Faction_effects_tt
+			if = {
+				limit = { check_variable = { policing_level_value < 20 } }
+				increase_cpi_policy = yes
 			}
 		}
 	}
 	focus = {
 		id = WGR_Restrict_Leftists_Employment_Opportunities
-		completion_reward = {
-		}
 		icon = GFX_StolenPapers
 		search_filters = {
 			IC_FILTER
@@ -2364,8 +2381,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Expand_Housing
-		completion_reward = {
-		}
 		icon = GFX_focus_expand_Housing
 		search_filters = {
 			IC_FILTER
@@ -2377,20 +2392,42 @@ focus_tree = {
 		x = 25
 		y = 17
 		completion_reward = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
+			custom_effect_tooltip = WGR_Housing_Development_tt
+			if = {
+				limit = {
+					capital_scope = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						is_core_of = ROOT
+						state_development_requirements_met = yes
+					}
+				}
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				random_owned_state = {
+					limit = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						is_core_of = ROOT
+						state_development_requirements_met = yes
+					}
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
 	focus = {
 		id = WGR_The_Warsaw_Treaty
-		completion_reward = {
-		}
-		icon = GFX_goal_POL_deal
+		icon = GFX_generic_focus_diplomacy_treaty_signing
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Ostpolitik
 		}
@@ -2399,60 +2436,88 @@ focus_tree = {
 		}
 		x = 26
 		y = 18
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_The_Warsaw_Treaty_availability_tt
+				country_exists = POL
+				NOT = { has_war_with = POL }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = POL }
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					country_exists = POL
+					NOT = { has_war_with = POL }
+				}
+				custom_effect_tooltip = WGR_Warsaw_Offer_tt
+				POL = { set_country_flag = WGR_Warsaw_Pending country_event = WGR_Diplomacy.3 }
+			}
+		}
 	}
 	focus = {
 		id = WGR_Reform_Section_175_of_the_Penal_Code
-		completion_reward = {
-		}
 		icon = GFX_gay_agenda
 		search_filters = {
 			IC_FILTER
 		}
 		cost = 10
 		prerequisite = {
-			focus = WGR_The_Erfurt_Summit
-		}
-		prerequisite = {
-			focus = WGR_The_Warsaw_Treaty
+			focus = WGR_1969_SDP_Victory
 		}
 		x = 28
 		y = 19
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_saga_temp_0
-				remove_ideas = policy_saga_temp_1
-				remove_ideas = policy_saga_temp_2
-				remove_ideas = policy_saga_temp_3
-				remove_ideas = policy_saga_temp_4
-				remove_ideas = policy_saga_temp_4a
+			if = {
+				limit = { check_variable = { current_lgbt_policy < 4 } }
+				custom_effect_tooltip = WGR_Reform_Section_175_of_the_Penal_Code_effects_tt
+				set_temp_variable = { policy_target_temp = 4 }
+				swap_lgbt_ideas = yes
 			}
-			add_ideas = policy_saga_temp_3
 		}
 	}
 	focus = {
 		id = WGR_The_Erfurt_Summit
-		completion_reward = {
-		}
 		icon = GFX_goal_DDR_deal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_Ostpolitik
 		}
 		x = 29
 		y = 18
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_The_Erfurt_Summit_availability_tt
+				country_exists = DDR
+				NOT = { has_war_with = DDR }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = DDR }
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					country_exists = DDR
+					NOT = { has_war_with = DDR }
+				}
+				custom_effect_tooltip = WGR_Erfurt_Offer_tt
+				DDR = { set_country_flag = WGR_Erfurt_Pending country_event = WGR_Diplomacy.3 }
+			}
+		}
 	}
 	focus = {
 		id = WGR_The_Transit_Agreement
-		completion_reward = {
-		}
 		icon = GFX_Generic_Arab_Infrastructure
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = WGR_The_Erfurt_Summit
 		}
@@ -2461,50 +2526,53 @@ focus_tree = {
 		}
 		x = 30
 		y = 19
-		completion_reward = {
-			DDR = {
-				744 = {
-					add_building_construction = {
-						type = infrastructure
-						level = 1
-						instant_build = yes
-					}
-				}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = WGR_The_Transit_Agreement_availability_tt
+				country_exists = DDR
+				NOT = { has_war_with = DDR }
+				has_country_flag = WGR_Moscow_Accepted
+				has_country_flag = WGR_Erfurt_Accepted
+				owns_state = 742
+				DDR = { owns_state = 744 }
 			}
-			742 = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+		}
+		bypass = {
+			NOT = { country_exists = DDR }
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					country_exists = DDR
+					NOT = { has_war_with = DDR }
+					has_country_flag = WGR_Moscow_Accepted
+					has_country_flag = WGR_Erfurt_Accepted
+					owns_state = 742
+					DDR = { owns_state = 744 }
 				}
+				custom_effect_tooltip = WGR_Transit_Offer_tt
+				DDR = { set_country_flag = WGR_Transit_Pending country_event = WGR_Diplomacy.3 }
 			}
 		}
 	}
 	focus = {
 		id = WGR_Radikalenerlass
-		completion_reward = {
-		}
 		icon = GFX_generic_arrests
 		search_filters = {
 			IC_FILTER
 		}
 		cost = 10
 		prerequisite = {
-			focus = WGR_The_Transit_Agreement
-		}
-		prerequisite = {
-			focus = WGR_Reform_Section_175_of_the_Penal_Code
+			focus = WGR_1969_SDP_Victory
 		}
 		x = 29
 		y = 20
 		completion_reward = {
-			add_ideas = anti_radical_legislation
+			add_timed_idea = { idea = anti_radical_legislation days = 365 }
 		}
 	}
 	focus = {
 		id = WGR_Nationalize_the_Mining_Industry
-		completion_reward = {
-		}
 		icon = GFX_Mining_Pits
 		search_filters = {
 			IC_FILTER
@@ -2516,14 +2584,12 @@ focus_tree = {
 		x = 28
 		y = 6
 		completion_reward = {
-			add_ideas = nationalized_resources
+			step_towards_public = yes
 		}
 	}
 	focus = {
 		id = WGR_Industrial_Subsidies
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_industrial_subsidies
 		search_filters = {
 			IC_FILTER
 		}
@@ -2547,8 +2613,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Withdraw_Aid_from_Vietnam
-		completion_reward = {
-		}
 		icon = GFX_goal_VIE_Crush
 		search_filters = {
 			IC_FILTER
@@ -2577,8 +2641,6 @@ focus_tree = {
 	}
 	focus = {
 		id = WGR_Pass_the_Emergency_Acts
-		completion_reward = {
-		}
 		icon = GFX_focus_police
 		search_filters = {
 			IC_FILTER
@@ -2593,14 +2655,12 @@ focus_tree = {
 		x = 29
 		y = 13
 		completion_reward = {
-			add_ideas = centralization
+			add_timed_idea = { idea = centralization days = 365 }
 		}
 	}
 	focus = {
 		id = WGR_Enact_Electoral_Reform
-		completion_reward = {
-		}
-		icon = GFX_Electoral_Reform
+		icon = GFX_Socialist_Electoral_Reform
 		search_filters = {
 			IC_FILTER
 		}

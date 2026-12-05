@@ -1,0 +1,52 @@
+[
+ {
+  "file": "common/decisions/SOV.txt",
+  "line": 907,
+  "category": "dead-end",
+  "summary": "Khrushchev Ukraine mission fires Khrushchev_Ukraine.2 (line 907) and Khrushchev_Ukraine.1 (line 966), but neither event nor the namespace exists anywhere in the mod.",
+  "evidence": "country_event = { id = Khrushchev_Ukraine.2 days = 5 } / country_event = { id = Khrushchev_Ukraine.1 days = 28 }; grep finds no definition of Khrushchev_Ukraine anywhere.",
+  "suggested_fix": null,
+  "shard": "shard_062",
+  "id": "C0578"
+ },
+ {
+  "file": "common/decisions/SSNP_Insurgency.txt",
+  "line": 28,
+  "category": "always-false",
+  "summary": "The SSNP_Coup mission puts all of its effects (the coup news event, LEB turning fascist, state cleanup) in complete_effect, but available = { always = no } means it can never complete. There is also no timeout_effect, so the coup never happens.",
+  "evidence": "available = { always = no } (line 6-8), days_mission_timeout = 90, complete_effect = { news_event = SSNP_insurgency_options.11 ... set_politics ... }, no timeout_effect.",
+  "suggested_fix": "Rename complete_effect to timeout_effect",
+  "shard": "shard_062",
+  "id": "C0581"
+ },
+ {
+  "file": "common/decisions/Somalia.txt",
+  "line": 6,
+  "category": "always-false",
+  "summary": "Onwards_to_Mogadishu requires tag = ETH AND tag = SOM in both allowed and visible (lines 21-24), so the decision can never be shown.",
+  "evidence": "allowed = { tag = ETH tag = SOM } and visible = { tag = ETH has_war_with = SOM tag = SOM has_war_with = ETH ... }. A country cannot have both tags. The available block (controls 954/269) matches the ETH side.",
+  "suggested_fix": "allowed = { tag = ETH }; in visible keep tag = ETH and has_war_with = SOM, and remove tag = SOM and has_war_with = ETH",
+  "shard": "shard_062",
+  "id": "C0580"
+ },
+ {
+  "file": "common/decisions/Swf_decisions.txt",
+  "line": 20,
+  "category": "dead-end",
+  "summary": "The ENG fleet-mobilisation decision fires eng_mobilization.1, which does not exist. Only eng_mobilization.2 is defined, in events/Recommission_the_Fleets.txt.",
+  "evidence": "news_event = eng_mobilization.1; Recommission_the_Fleets.txt defines usa_mobilization.1, usa_mobilization.2 and eng_mobilization.2 only.",
+  "suggested_fix": "news_event = eng_mobilization.2",
+  "shard": "shard_062",
+  "id": "C0579"
+ },
+ {
+  "file": "common/decisions/UN_Kashmir_Refferendum.txt",
+  "line": 130,
+  "category": "always-false",
+  "summary": "PAK_Kashmir_Refferendum_AI and RAJ_Kashmir_Refferendum_AI re-arm themselves in complete_effect (lines 130-132 and 186-188), but available is always = no. The loop therefore never repeats, and AI support rises only once per activation instead of every 15 days.",
+  "evidence": "available = { always = no } ... complete_effect = { activate_mission = PAK_Kashmir_Refferendum_AI } ... timeout_effect = { randomize ... add_to_variable PAK.kashmir_support }; the missions are activated once from events/Pakistan_60s_Foriegn_Event_Chains.txt:1388/1398.",
+  "suggested_fix": "Move activate_mission = <self> into timeout_effect in both missions; cancel_trigger already stops them when the referendum ends",
+  "shard": "shard_062",
+  "id": "C0582"
+ }
+]

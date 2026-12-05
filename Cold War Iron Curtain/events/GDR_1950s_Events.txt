@@ -220,16 +220,19 @@ country_event = {
 	is_triggered_only = yes
 
 	option = {
-		name = GDR_Initial.14.a
+		name = GDR_Initial.15.a
 		ai_chance = { base = 15 }
 		DDR = {
+			set_country_flag = DDR_Reparations_Refused
 			country_event = GDR_Initial.17
 		}
 	}
 	option = {
-		name = GDR_Initial.14.b
+		name = GDR_Initial.15.b
 		ai_chance = { base = 85 }
 		DDR = {
+			set_country_flag = DDR_Reparations_Relieved
+			remove_ideas = war_reparations
 			country_event = GDR_Initial.16
 		}
 	}
@@ -244,7 +247,6 @@ country_event = {
 
 	option = {
 		name = GDR_Initial.16.a
-		remove_ideas = war_reparations
 	}
 }
 country_event = {
@@ -365,6 +367,55 @@ news_event = {
 
 	option = {
 		name = GDR_Initial_Shared.4.a
+	}
+}
+
+country_event = {
+	id = GDR_Initial_Shared.40
+	title = GDR_Initial_Shared.40.t
+	desc = GDR_Initial_Shared.40.d
+	picture = GFX_GDR_Initial_Shared_4
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = GDR_Initial_Shared.40.a
+		trigger = {
+			country_exists = DDR
+			NOT = { has_war_with = DDR }
+			OR = {
+				795 = { is_owned_by = POL }
+				66 = { is_owned_by = POL }
+				68 = { is_owned_by = POL }
+				63 = { is_owned_by = POL }
+			}
+		}
+		ai_chance = { base = 4 }
+		set_country_flag = DDR_Zgorzelec_Ratified
+		DDR = {
+			set_country_flag = DDR_Zgorzelec_Ratified
+			news_event = GDR_Initial_Shared.4
+		}
+		795 = {
+			if = { limit = { is_owned_by = POL } remove_core_of = DDR }
+		}
+		66 = {
+			if = { limit = { is_owned_by = POL } remove_core_of = DDR }
+		}
+		68 = {
+			if = { limit = { is_owned_by = POL } remove_core_of = DDR }
+		}
+		63 = {
+			if = { limit = { is_owned_by = POL } remove_core_of = DDR }
+		}
+	}
+	option = {
+		name = GDR_Initial_Shared.40.b
+		ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
+		if = {
+			limit = { country_exists = DDR }
+			DDR = { set_country_flag = DDR_Zgorzelec_Declined }
+		}
 	}
 }
 
@@ -3081,11 +3132,14 @@ country_event = {
 
 	option = {
 		name = Wirth.15.a
+		set_global_flag = WGR_Accepted_Elections
+		FROM = { news_event = Wirth.18 }
 		ai_chance = { base = 15 }
 	}
 
 	option = {
 		name = Wirth.15.b
+		set_global_flag = WGR_Refused_Elections
 		ai_chance = { base = 85 }
 	}
 }

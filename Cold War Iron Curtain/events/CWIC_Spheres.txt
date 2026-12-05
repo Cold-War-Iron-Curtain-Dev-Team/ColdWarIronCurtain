@@ -1,0 +1,91 @@
+add_namespace = cwic_sphere
+
+# Patron receives a join/switch request. ROOT = patron, FROM = requester.
+# The first option is taken on timeout, so an unanswered request lapses as a refusal.
+country_event = {
+	id = cwic_sphere.1
+	title = cwic_sphere.1.t
+	desc = cwic_sphere.1.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	timeout_days = 30
+
+	option = {
+		name = cwic_sphere.1.b
+		ai_chance = {
+			base = 10
+			modifier = { factor = 3 has_opinion = { target = FROM value < 0 } }
+			modifier = { factor = 3 has_war_with = FROM }
+		}
+		FROM = { country_event = { id = cwic_sphere.4 } }
+	}
+	option = {
+		name = cwic_sphere.1.a
+		ai_chance = {
+			base = 10
+			modifier = { factor = 2 has_opinion = { target = FROM value > 25 } }
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+		FROM = { country_event = { id = cwic_sphere.2 } }
+	}
+}
+
+# Requester validates an acceptance. ROOT = requester, FROM = patron.
+country_event = {
+	id = cwic_sphere.2
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				has_country_flag = CWIC_sphere_request_pending
+				check_variable = { CWIC_sphere_request_target = FROM.id }
+				CWIC_sphere_request_valid = yes
+			}
+			CWIC_sphere_clear_request = yes
+			set_temp_variable = { New_sphere_leader = FROM.id }
+			add_to_sphere = yes
+			country_event = { id = cwic_sphere.3 }
+		}
+		else = {
+			CWIC_sphere_clear_request = yes
+			country_event = { id = cwic_sphere.5 }
+		}
+	}
+}
+
+country_event = {
+	id = cwic_sphere.3
+	title = cwic_sphere.3.t
+	desc = cwic_sphere.3.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = { name = cwic_sphere.3.a }
+}
+
+# Refused. ROOT = requester, FROM = patron.
+country_event = {
+	id = cwic_sphere.4
+	title = cwic_sphere.4.t
+	desc = cwic_sphere.4.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = { CWIC_sphere_clear_request = yes }
+	}
+	option = { name = cwic_sphere.4.a }
+}
+
+# Accepted but no longer valid; membership is unchanged.
+country_event = {
+	id = cwic_sphere.5
+	title = cwic_sphere.5.t
+	desc = cwic_sphere.5.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = { name = cwic_sphere.5.a }
+}

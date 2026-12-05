@@ -1,0 +1,95 @@
+# shard_053
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/Uganda.txt` lines 1-1477
+- `events/Ukraine1990s.txt` lines 1-34
+- `events/Ukranian_Insurgent_Army.txt` lines 1-167
+- `events/United Arab Emirates.txt` lines 1-22
+- `events/United_Nations.txt` lines 1-855
+- `events/Uruguay.txt` lines 1-558
+- `events/VIE_Border_Settlement.txt` lines 1-512
+- `events/VIE_Events.txt` lines 1-12463
+- `events/VIE_VIN_Reunification_50s_events.txt` lines 1-523
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `UGA_TAN_war.1` (country_event) defined `events/Uganda.txt:330` — is_triggered_only
+- [Events defined but never fired] `UGA_TAN_war.2` (country_event) defined `events/Uganda.txt:356` — is_triggered_only
+- [Events defined but never fired] `UGA_TAN_war.3` (country_event) defined `events/Uganda.txt:384` — is_triggered_only
+- [Events defined but never fired] `UGA_TAN_war_news.1` (news_event) defined `events/Uganda.txt:461` — is_triggered_only
+- [Events defined but never fired] `UGA_TAN_war_news.2` (news_event) defined `events/Uganda.txt:480` — is_triggered_only
+- [Events defined but never fired] `UGA_TAN_war_news.3` (news_event) defined `events/Uganda.txt:499` — is_triggered_only
+- [Events defined but never fired] `Ukraine.2` (country_event) defined `events/Ukraine1990s.txt:19` — is_triggered_only
+- [Events defined but never fired] `UIA_insurgency_options.1` (country_event) defined `events/Ukranian_Insurgent_Army.txt:12` — is_triggered_only
+- [Events defined but never fired] `UIA_insurgency_options.10` (news_event) defined `events/Ukranian_Insurgent_Army.txt:133` — is_triggered_only
+- [Events defined but never fired] `UIA_insurgency_options.11` (news_event) defined `events/Ukranian_Insurgent_Army.txt:149` — is_triggered_only
+- [Events defined but never fired] `UIA_insurgency_options.2` (country_event) defined `events/Ukranian_Insurgent_Army.txt:33` — is_triggered_only
+- [Events defined but never fired] `UIA_insurgency_options.3` (country_event) defined `events/Ukranian_Insurgent_Army.txt:53` — is_triggered_only
+- [Events defined but never fired] `UIA_insurgency_options.4` (country_event) defined `events/Ukranian_Insurgent_Army.txt:74` — is_triggered_only
+- [Events defined but never fired] `UIA_insurgency_options.5` (country_event) defined `events/Ukranian_Insurgent_Army.txt:92` — is_triggered_only
+- [Events defined but never fired] `UIA_insurgency_options.6` (country_event) defined `events/Ukranian_Insurgent_Army.txt:111` — is_triggered_only
+- [Events defined but never fired] `UN_RESOLUTION.100` (news_event) defined `events/United_Nations.txt:274` — is_triggered_only
+- [Events defined but never fired] `UN_RESOLUTION.101` (news_event) defined `events/United_Nations.txt:288` — is_triggered_only
+- [Events defined but never fired] `VIE_Border_Settlement.32` (country_event) defined `events/VIE_Border_Settlement.txt:368` — is_triggered_only
+- [Events defined but never fired] `VIE_Border_Settlement.33` (country_event) defined `events/VIE_Border_Settlement.txt:385` — is_triggered_only
+- [Events defined but never fired] `VIE_Border_Settlement.34` (country_event) defined `events/VIE_Border_Settlement.txt:401` — is_triggered_only
+- [Events defined but never fired] `Brevert_Lines.4` (country_event) defined `events/VIE_Events.txt:8547` — is_triggered_only
+- [Events defined but never fired] `Brevert_Lines.5` (country_event) defined `events/VIE_Events.txt:8571` — is_triggered_only
+- [Events defined but never fired] `Brevert_Lines.6` (country_event) defined `events/VIE_Events.txt:8630` — is_triggered_only
+- [Events defined but never fired] `Brevert_Lines.7` (country_event) defined `events/VIE_Events.txt:8665` — is_triggered_only
+- [Events defined but never fired] `Brevert_Lines.8` (country_event) defined `events/VIE_Events.txt:8684` — is_triggered_only
+- [Events defined but never fired] `French_Coup.1` (country_event) defined `events/VIE_Events.txt:1935` — is_triggered_only
+- [Events defined but never fired] `HoangLienRevolt.2` (country_event) defined `events/VIE_Events.txt:1908` — is_triggered_only
+- [Events defined but never fired] `VIE_PMs.10` (country_event) defined `events/VIE_Events.txt:2384` — is_triggered_only
+- [Events defined but never fired] `VIE_Sect_Militias.1` (country_event) defined `events/VIE_Events.txt:9071` — is_triggered_only
+- [Events defined but never fired] `VNA.6` (country_event) defined `events/VIE_Events.txt:9884` — is_triggered_only
+- [Events defined but never fired] `VNA.7` (country_event) defined `events/VIE_Events.txt:9898` — is_triggered_only
+- [Events defined but never fired] `VNG.0` (news_event) defined `events/VIE_Events.txt:9928` — is_triggered_only
+- [country flags set but never checked] `CCC_NamKy_Separatist_flag` set at `events/VIE_Events.txt:763`
+- [country flags set but never checked] `CCC_QuocGia_Claimant_flag` set at `events/VIE_Events.txt:770`
+- [country flags set but never checked] `CCC_VIE_Accepted_First_Offer` set at `events/VIE_Events.txt:441` (cleared too)
+- [country flags set but never checked] `CCC_VIE_Accepted_Ultimatum` set at `events/VIE_Events.txt:581` (cleared too)
+- [country flags set but never checked] `CCC_VIE_Refused_Ultimatum` set at `events/VIE_Events.txt:616` (cleared too)
+- [country flags set but never checked] `CD_Giao_No` set at `events/VIE_Events.txt:11138`
+- [country flags set but never checked] `CD_Giao_Yes` set at `events/VIE_Events.txt:11111`
+- [country flags set but never checked] `CD_Ty_No` set at `events/VIE_Events.txt:11596`
+- [country flags set but never checked] `CD_Ty_Yes` set at `events/VIE_Events.txt:11287`
+- [country flags set but never checked] `CD_Xuan_No` set at `events/VIE_Events.txt:11224`
+- [country flags set but never checked] `Easy_CCC_Unification` set at `events/VIE_Events.txt:523`
+- [country flags set but never checked] `VIE_Accepting_North_Reunification` set at `events/VIE_Events.txt:12026`
+- [country flags set but never checked] `VIE_DaiViet_Army_Compromised` set at `events/VIE_Events.txt:3686`
+- [country flags set but never checked] `VIE_Diem_Buu_Alliance` set at `events/VIE_Events.txt:3410`
+- [country flags set but never checked] `VIE_Diem_Can_Appointed` set at `events/VIE_Events.txt:3277`, `events/VIE_Events.txt:3298`
+- [country flags set but never checked] `VIE_Diem_Chuong_Deputy` set at `events/VIE_Events.txt:3474`
+- [country flags set but never checked] `VIE_Diem_Civil_Action_Founded` set at `events/VIE_Events.txt:3335`
+- [country flags set but never checked] `VIE_Diem_Multipartyism` set at `events/VIE_Events.txt:3250`
+- [country flags set but never checked] `VIE_Diem_Nhu_Deputy` set at `events/VIE_Events.txt:3502`
+- [country flags set but never checked] `VIE_Diem_Ong_Lem_Modernized` set at `events/VIE_Events.txt:3076`
+- [country flags set but never checked] `VIE_Diem_Soai_Deputy` set at `events/VIE_Events.txt:3521`
+- [country flags set but never checked] `VIE_Diem_Tho_Deputy` set at `events/VIE_Events.txt:3533`
+- [country flags set but never checked] `VIE_Diem_Tinh_Than` set at `events/VIE_Events.txt:3222`
+- [country flags set but never checked] `VIE_France_Abandons_the_Front` set at `events/VIE_Events.txt:3823`
+- [country flags set but never checked] `VIE_France_Backs_the_Front` set at `events/VIE_Events.txt:3792`
+- [country flags set but never checked] `VIE_French_Province_End` set at `events/VIE_Events.txt:2094`
+- [country flags set but never checked] `VIE_French_Self_Governance_End` set at `events/VIE_Events.txt:2060`
+- [country flags set but never checked] `VIE_Lien_Minh_Anti_Communist` set at `events/VIE_Events.txt:12277`
+- [country flags set but never checked] `VIE_Lien_Minh_Dossier` set at `events/VIE_Events.txt:12219`
+- [country flags set but never checked] `VIE_PM_Dinh_Xuan_Quang_Retired` set at `events/VIE_Events.txt:2418`
+- [country flags set but never checked] `VIE_PM_Ngo_Dinh_Diem_Retired` set at `events/VIE_Events.txt:2442`
+- [country flags set but never checked] `VIE_PM_NguyenPhuc_BuuLoc_Retired` set at `events/VIE_Events.txt:2330`
+- [country flags set but never checked] `VIE_PM_Nguyen_Bao_Toan_Retired` set at `events/VIE_Events.txt:2380`, `events/VIE_Events.txt:2399`, `events/VIE_Events.txt:4954`
+- [country flags set but never checked] `VIE_PM_Nguyen_Phan_Long_Retired` set at `events/VIE_Events.txt:2268`
+- [country flags set but never checked] `VIE_PM_Nguyen_Van_Tam_Retired` set at `events/VIE_Events.txt:2306`
+- [country flags set but never checked] `VIE_PM_Tran_Quang_Vinh_Retired` set at `events/VIE_Events.txt:2359`
+- [country flags set but never checked] `VIE_PM_Tran_Van_Huu_Retired` set at `events/VIE_Events.txt:2287`
+- [country flags set but never checked] `VIE_PQC_Back_Down` set at `events/VIE_Events.txt:9304`
+- [country flags set but never checked] `VIE_PQC_ROC_Refusal` set at `events/VIE_Events.txt:9195`
+- [country flags set but never checked] `VIE_PQC_Refuses` set at `events/VIE_Events.txt:9228`
+- [country flags set but never checked] `VIE_Resisting_North_Reunification` set at `events/VIE_Events.txt:12035`
+- [country flags set but never checked] `VIE_United_Front_Formed` set at `events/VIE_Events.txt:12418`
+- [country flags set but never checked] `VIN_Accepting_USA_Reunification` set at `events/VIE_Events.txt:11981`
+- [global flags set but never checked] `VIE_Toan_Coup_Success` set at `events/VIE_Events.txt:4931`
+- [state flags set but never checked] `VIE_Hoang_Lien_Son_Revolt` set at `events/VIE_Events.txt:1900` (cleared too)
+- [country flags set but never checked] `VIN_de_gaulle_reunification_talks` set at `events/VIE_VIN_Reunification_50s_events.txt:112`
+- [country flags set but never checked] `VIN_reunification_election_approved` set at `common/national_focus/VIE_50s_Bao_Dai.txt:5446`, `events/VIE_VIN_Reunification_50s_events.txt:45`, `events/VIE_VIN_Reunification_50s_events.txt:263` (+1 more)

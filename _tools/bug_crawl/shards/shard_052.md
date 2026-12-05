@@ -1,0 +1,177 @@
+# shard_052
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/USA_1980s_ForPol.txt` lines 1-8426
+- `events/USA_1980s_General_Events.txt` lines 1-2042
+- `events/USA_1980s_General_Political.txt` lines 1-1694
+- `events/USA_1990s_Desks.txt` lines 1-155
+- `events/USA_1990s_Historical.txt` lines 1-636
+- `events/USA_1990s_Politics.txt` lines 1-136
+- `events/USA_1990s_Shadow_Wars.txt` lines 1-421
+- `events/USA_50s_Flavor.txt` lines 1-389
+- `events/USA_60s_Extra.txt` lines 1-213
+- `events/USA_70s_Events.txt` lines 1-476
+- `events/USA_CCW_Expansion.txt` lines 1-235
+- `events/USA_Dole_Events.txt` lines 1-143
+- `events/USA_Election_Expansion.txt` lines 1-318
+- `events/USA_Larry_McDonald_Events.txt` lines 1-557
+- `events/USA_Primary_Events.txt` lines 1-274
+- `events/USA_Rockfeller_Later_Events.txt` lines 1-115
+- `events/USA_Silicon_Valley_Events.txt` lines 1-394
+- `events/USA_South_China_Sea.txt` lines 1-94
+- `events/USA_SpaceRace.txt` lines 1-617
+- `events/USA_watergate_nixon.txt` lines 1-686
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `LEB_USA.4` fired at `events/USA_1980s_ForPol.txt:639`
+- [Events defined but never fired] `Chernobyl_USA.2` (country_event) defined `events/USA_1980s_ForPol.txt:4783` — is_triggered_only
+- [Events defined but never fired] `Chernobyl_USA.3` (country_event) defined `events/USA_1980s_ForPol.txt:4797` — is_triggered_only
+- [Events defined but never fired] `DesertStorm.2` (news_event) defined `events/USA_1980s_ForPol.txt:3361` — is_triggered_only
+- [Events defined but never fired] `DesertStorm.8` (news_event) defined `events/USA_1980s_ForPol.txt:3374` — is_triggered_only
+- [Events defined but never fired] `FP_CONTRA.107` (news_event) defined `events/USA_1980s_ForPol.txt:1908` — is_triggered_only
+- [Events defined but never fired] `Falklands_USA.16` (country_event) defined `events/USA_1980s_ForPol.txt:5479` — is_triggered_only
+- [Events defined but never fired] `Falklands_USA.17` (country_event) defined `events/USA_1980s_ForPol.txt:5513` — is_triggered_only
+- [Events defined but never fired] `Falklands_USA.21` (news_event) defined `events/USA_1980s_ForPol.txt:5638` — is_triggered_only
+- [Events defined but never fired] `Grenada_Counter_Coup.1` (country_event) defined `events/USA_1980s_ForPol.txt:89` — is_triggered_only
+- [Events defined but never fired] `Grenada_Counter_Coup.2` (country_event) defined `events/USA_1980s_ForPol.txt:110` — is_triggered_only
+- [Events defined but never fired] `Grenada_Rescue.1` (country_event) defined `events/USA_1980s_ForPol.txt:137` — is_triggered_only
+- [Events defined but never fired] `Grenada_Rescue.2` (country_event) defined `events/USA_1980s_ForPol.txt:150` — is_triggered_only
+- [Events defined but never fired] `JAP_USA84.11` (news_event) defined `events/USA_1980s_ForPol.txt:3005` — is_triggered_only
+- [Events defined but never fired] `JAP_USA84.13` (news_event) defined `events/USA_1980s_ForPol.txt:3018` — is_triggered_only
+- [Events defined but never fired] `JAP_USA84.14` (news_event) defined `events/USA_1980s_ForPol.txt:3031` — is_triggered_only
+- [Events defined but never fired] `JAP_USA84.7` (news_event) defined `events/USA_1980s_ForPol.txt:2992` — is_triggered_only
+- [Events defined but never fired] `LBA_USA.13` (news_event) defined `events/USA_1980s_ForPol.txt:2830` — is_triggered_only
+- [Events defined but never fired] `LBA_USA.15` (news_event) defined `events/USA_1980s_ForPol.txt:2856` — is_triggered_only
+- [Events defined but never fired] `LEB_USA.6` (country_event) defined `events/USA_1980s_ForPol.txt:654` — is_triggered_only
+- [Events defined but never fired] `LIB_USA80.11` (news_event) defined `events/USA_1980s_ForPol.txt:2937` — is_triggered_only
+- [Events defined but never fired] `LIB_USA80.12` (news_event) defined `events/USA_1980s_ForPol.txt:2950` — is_triggered_only
+- [Events defined but never fired] `LIB_USA80.7` (news_event) defined `events/USA_1980s_ForPol.txt:2924` — is_triggered_only
+- [Events defined but never fired] `PRC_USA84.11` (news_event) defined `events/USA_1980s_ForPol.txt:2815` — is_triggered_only
+- [Events defined but never fired] `PinochetUSA.6` (news_event) defined `events/USA_1980s_ForPol.txt:4657` — is_triggered_only
+- [Events defined but never fired] `SAF_USA80.26` (news_event) defined `events/USA_1980s_ForPol.txt:7311` — is_triggered_only
+- [Events defined but never fired] `SOV_USA84.16` (country_event) defined `events/USA_1980s_ForPol.txt:5216` — is_triggered_only
+- [Events defined but never fired] `SOV_USA88.19` (country_event) defined `events/USA_1980s_ForPol.txt:2527` — is_triggered_only
+- [Events defined but never fired] `Toyota_War_USA.28` (news_event) defined `events/USA_1980s_ForPol.txt:2883` — is_triggered_only
+- [Events defined but never fired] `Toyota_War_USA.29` (news_event) defined `events/USA_1980s_ForPol.txt:2896` — is_triggered_only
+- [Events defined but never fired] `Toyota_War_USA.8` (news_event) defined `events/USA_1980s_ForPol.txt:2870` — is_triggered_only
+- [Events defined but never fired] `USA80CHINA.30` (country_event) defined `events/USA_1980s_ForPol.txt:8256` — is_triggered_only
+- [Events defined but never fired] `USA_IRQ88b.5` (news_event) defined `events/USA_1980s_ForPol.txt:3295` — is_triggered_only
+- [Events defined but never fired] `USA_SAF_Collapse.15` (country_event) defined `events/USA_1980s_ForPol.txt:7508` — is_triggered_only
+- [Events defined but never fired] `USA_SAF_Collapse.18` (country_event) defined `events/USA_1980s_ForPol.txt:7557` — is_triggered_only
+- [Events defined but never fired] `USA_SOL_CRACKDOWN.4` (country_event) defined `events/USA_1980s_ForPol.txt:6008` — is_triggered_only
+- [Events defined but never fired] `USA_SOV80.12` (country_event) defined `events/USA_1980s_ForPol.txt:5806` — is_triggered_only
+- [Events defined but never fired] `USA_SOV_NUKE.21` (news_event) defined `events/USA_1980s_ForPol.txt:1123` — is_triggered_only
+- [Events defined but never fired] `USA_Somalia88.23` (news_event) defined `events/USA_1980s_ForPol.txt:2317` — is_triggered_only
+- [Events defined but never fired] `USA_Somalia88.25` (news_event) defined `events/USA_1980s_ForPol.txt:2330` — is_triggered_only
+- [Events defined but never fired] `USA_Somalia88.26` (news_event) defined `events/USA_1980s_ForPol.txt:2343` — is_triggered_only
+- [Events defined but never fired] `US_LATAM84.5` (country_event) defined `events/USA_1980s_ForPol.txt:8215` — is_triggered_only
+- [Events defined but never fired] `Urgent_Fury.5` (news_event) defined `events/USA_1980s_ForPol.txt:327` — is_triggered_only
+- [Events defined but never fired] `Urgent_Fury.6` (news_event) defined `events/USA_1980s_ForPol.txt:339` — is_triggered_only
+- [Events defined but never fired] `panama_war.1` (country_event) defined `events/USA_1980s_ForPol.txt:8373` — is_triggered_only
+- [country flags set but never checked] `Angolan_Volunteers_Blocked` set at `events/USA_1980s_ForPol.txt:7126`
+- [country flags set but never checked] `Early_1980s_SALT_II_Success_Route` set at `events/USA_1980s_ForPol.txt:5832`
+- [country flags set but never checked] `Grenada_Counter_Coup_Missions_Unlocked` set at `events/USA_1980s_ForPol.txt:85`
+- [country flags set but never checked] `Grenada_Rescue_Missions_Unlocked` set at `events/USA_1980s_ForPol.txt:133`
+- [country flags set but never checked] `Operation_Praying_Mantis_Iraq_Raid_Enabled` set at `events/USA_1980s_ForPol.txt:4075`
+- [global flags set but never checked] `Poland_Solidatiry_Vatican_Cooperation` set at `events/USA_1980s_ForPol.txt:5895`
+- [global flags set but never checked] `US_Intervention_Somalia` set at `events/USA_1980s_ForPol.txt:2203`
+- [Idea references to undefined ideas] `Nuclear_Energy_Phaseout` (add_ideas) at `events/USA_1980s_ForPol.txt:4822`
+- [Events defined but never fired] `Anti_Apartheid84.2` (country_event) defined `events/USA_1980s_General_Events.txt:1399` — is_triggered_only
+- [Events defined but never fired] `Anti_Apartheid84.3` (country_event) defined `events/USA_1980s_General_Events.txt:1412` — is_triggered_only
+- [Events defined but never fired] `ETH_USA_FAMINE.10` (news_event) defined `events/USA_1980s_General_Events.txt:970` — is_triggered_only
+- [Events defined but never fired] `ETH_USA_FAMINE.8` (country_event) defined `events/USA_1980s_General_Events.txt:931` — is_triggered_only
+- [Events defined but never fired] `ETH_USA_FAMINE.9` (country_event) defined `events/USA_1980s_General_Events.txt:944` — is_triggered_only
+- [Events defined but never fired] `Mobutu84.11` (news_event) defined `events/USA_1980s_General_Events.txt:1203` — is_triggered_only
+- [Events defined but never fired] `Mobutu84.12` (news_event) defined `events/USA_1980s_General_Events.txt:1216` — is_triggered_only
+- [Events defined but never fired] `Mobutu84.14` (country_event) defined `events/USA_1980s_General_Events.txt:1241` — is_triggered_only
+- [Events defined but never fired] `Mobutu84.15` (country_event) defined `events/USA_1980s_General_Events.txt:1254` — is_triggered_only
+- [Events defined but never fired] `Mobutu84.17` (country_event) defined `events/USA_1980s_General_Events.txt:1280` — is_triggered_only
+- [Events defined but never fired] `Nuclear_Freeze.0` (country_event) defined `events/USA_1980s_General_Events.txt:434` — is_triggered_only
+- [Events defined but never fired] `PATCO_strike.1` (country_event) defined `events/USA_1980s_General_Events.txt:1822` — is_triggered_only
+- [Events defined but never fired] `USALARiots_news.1` (news_event) defined `events/USA_1980s_General_Events.txt:2031` — is_triggered_only
+- [Idea references to undefined ideas] `Renegotiated_Japanese_Trade_1` (add_ideas) at `events/USA_1980s_General_Events.txt:203`
+- [Idea references to undefined ideas] `Renegotiated_American_Trade_1` (add_ideas) at `events/USA_1980s_General_Events.txt:205`
+- [Idea references to undefined ideas] `Renegotiated_Japanese_Trade_2` (add_ideas) at `events/USA_1980s_General_Events.txt:220`
+- [Idea references to undefined ideas] `Renegotiated_American_Trade_2` (add_ideas) at `events/USA_1980s_General_Events.txt:222`
+- [Idea references to undefined ideas] `USA_Trade_Sanctions` (add_ideas) at `events/USA_1980s_General_Events.txt:286`
+- [Idea references to undefined ideas] `Nuclear_Freeze` (add_ideas) at `events/USA_1980s_General_Events.txt:444`
+- [Idea references to undefined ideas] `Nuclear_Freeze` (remove_ideas) at `events/USA_1980s_General_Events.txt:493`
+- [Events defined but never fired] `ADA_Veto.3` (news_event) defined `events/USA_1980s_General_Political.txt:446` — is_triggered_only
+- [Events defined but never fired] `ADA_Veto.4` (news_event) defined `events/USA_1980s_General_Political.txt:461` — is_triggered_only
+- [Events defined but never fired] `AbortionModGOP.2` (country_event) defined `events/USA_1980s_General_Political.txt:231` — is_triggered_only
+- [Events defined but never fired] `AbortionModGOP.3` (country_event) defined `events/USA_1980s_General_Political.txt:245` — is_triggered_only
+- [Events defined but never fired] `CAAA_Veto.3` (news_event) defined `events/USA_1980s_General_Political.txt:310` — is_triggered_only
+- [Events defined but never fired] `CAAA_Veto.4` (news_event) defined `events/USA_1980s_General_Political.txt:325` — is_triggered_only
+- [Events defined but never fired] `CRA90_Veto.3` (news_event) defined `events/USA_1980s_General_Political.txt:1089` — is_triggered_only
+- [Events defined but never fired] `CRA90_Veto.4` (news_event) defined `events/USA_1980s_General_Political.txt:1104` — is_triggered_only
+- [Events defined but never fired] `CRRA_Veto.3` (news_event) defined `events/USA_1980s_General_Political.txt:1147` — is_triggered_only
+- [Events defined but never fired] `CRRA_Veto.4` (news_event) defined `events/USA_1980s_General_Political.txt:1162` — is_triggered_only
+- [Events defined but never fired] `IRCA_Veto.3` (news_event) defined `events/USA_1980s_General_Political.txt:1031` — is_triggered_only
+- [Events defined but never fired] `IRCA_Veto.4` (news_event) defined `events/USA_1980s_General_Political.txt:1046` — is_triggered_only
+- [country flags set but never checked] `Alan_Greenspan_Federal_Reserve` set at `events/USA_1980s_General_Political.txt:887`
+- [country flags set but never checked] `Felix_Rohatyn_Federal_Reserve` set at `events/USA_1980s_General_Political.txt:892`
+- [country flags set but never checked] `Volcker_Federal_Reserve` set at `events/USA_1980s_General_Political.txt:882`
+- [country flags set but never checked] `USA90_27th_amendment_ratified` set at `events/USA_1990s_Historical.txt:123`
+- [country flags set but never checked] `USA90_ada_passed` set at `events/USA_1990s_Historical.txt:20`
+- [country flags set but never checked] `USA90_ada_watered_down` set at `events/USA_1990s_Historical.txt:30`
+- [country flags set but never checked] `USA90_battle_of_seattle_dialogue` set at `events/USA_1990s_Historical.txt:607`
+- [country flags set but never checked] `USA90_battle_of_seattle_suppressed` set at `events/USA_1990s_Historical.txt:597`
+- [country flags set but never checked] `USA90_columbine_gun_safety_call` set at `events/USA_1990s_Historical.txt:565`
+- [country flags set but never checked] `USA90_columbine_security_grants` set at `events/USA_1990s_Historical.txt:574`
+- [country flags set but never checked] `USA90_crime_bill_no_awb` set at `events/USA_1990s_Historical.txt:293`
+- [country flags set but never checked] `USA90_crime_bill_passed` set at `events/USA_1990s_Historical.txt:283`
+- [country flags set but never checked] `USA90_dadt_enacted` set at `events/USA_1990s_Historical.txt:145`
+- [country flags set but never checked] `USA90_dayton_accords_diplomatic_only` set at `events/USA_1990s_Historical.txt:361`
+- [country flags set but never checked] `USA90_dayton_accords_enforced` set at `events/USA_1990s_Historical.txt:351`
+- [country flags set but never checked] `USA90_desert_fox_conducted` set at `events/USA_1990s_Historical.txt:500`
+- [country flags set but never checked] `USA90_desert_fox_declined` set at `events/USA_1990s_Historical.txt:509`
+- [country flags set but never checked] `USA90_doma_signed` set at `events/USA_1990s_Historical.txt:443`
+- [country flags set but never checked] `USA90_doma_vetoed` set at `events/USA_1990s_Historical.txt:453`
+- [country flags set but never checked] `USA90_good_friday_agreement_passed` set at `events/USA_1990s_Historical.txt:477`
+- [country flags set but never checked] `USA90_kosovo_allied_force_joined` set at `events/USA_1990s_Historical.txt:531`
+- [country flags set but never checked] `USA90_kosovo_humanitarian_only` set at `events/USA_1990s_Historical.txt:541`
+- [country flags set but never checked] `USA90_la_riots_federal_force` set at `events/USA_1990s_Historical.txt:88`
+- [country flags set but never checked] `USA90_la_riots_reconciliation` set at `events/USA_1990s_Historical.txt:99`
+- [country flags set but never checked] `USA90_military_ban_retained` set at `events/USA_1990s_Historical.txt:166`
+- [country flags set but never checked] `USA90_military_full_integration` set at `events/USA_1990s_Historical.txt:156`
+- [country flags set but never checked] `USA90_republican_revolution_1994` set at `events/USA_1990s_Historical.txt:260`
+- [country flags set but never checked] `USA90_somalia_escalation` set at `events/USA_1990s_Historical.txt:237`
+- [country flags set but never checked] `USA90_somalia_withdrawn` set at `events/USA_1990s_Historical.txt:225`
+- [country flags set but never checked] `USA90_telecom_act_passed` set at `events/USA_1990s_Historical.txt:386`
+- [country flags set but never checked] `USA90_thomas_confirmed` set at `events/USA_1990s_Historical.txt:54`
+- [country flags set but never checked] `USA90_thomas_withdrawn` set at `events/USA_1990s_Historical.txt:64`
+- [country flags set but never checked] `USA90_waco_federal_defense` set at `events/USA_1990s_Historical.txt:190`
+- [country flags set but never checked] `USA90_waco_independent_inquiry` set at `events/USA_1990s_Historical.txt:201`
+- [country flags set but never checked] `USA90_welfare_reform_passed` set at `events/USA_1990s_Historical.txt:410`
+- [country flags set but never checked] `USA90_welfare_reform_vetoed` set at `events/USA_1990s_Historical.txt:420`
+- [country flags set but never checked] `USA90_y2k_smooth_transition` set at `events/USA_1990s_Historical.txt:631`
+- [country flags set but never checked] `USA90_budget_compromise` set at `events/USA_1990s_Politics.txt:50`
+- [country flags set but never checked] `USA90_impeachment_confrontation` set at `events/USA_1990s_Politics.txt:81`
+- [country flags set but never checked] `USA90_midterm_triangulation` set at `events/USA_1990s_Politics.txt:22`
+- [country flags set but never checked] `USA90_oversight_cooperation` set at `events/USA_1990s_Politics.txt:72`
+- [country flags set but never checked] `USA90_shutdown_confrontation` set at `events/USA_1990s_Politics.txt:41`
+- [country flags set but never checked] `USA90_bojinka_compartmentalized` set at `events/USA_1990s_Shadow_Wars.txt:301`
+- [country flags set but never checked] `USA90_bojinka_full_cooperation` set at `events/USA_1990s_Shadow_Wars.txt:293`
+- [country flags set but never checked] `USA90_bojinka_resolved` set at `events/USA_1990s_Shadow_Wars.txt:354`, `events/USA_1990s_Shadow_Wars.txt:375`, `events/USA_1990s_Shadow_Wars.txt:395`
+- [country flags set but never checked] `USA90_bojinka_score_locked` set at `events/USA_1990s_Shadow_Wars.txt:275`
+- [country flags set but never checked] `USA90_cole_full_investigation` set at `events/USA_1990s_Shadow_Wars.txt:202`
+- [country flags set but never checked] `USA90_expanded_covert_pursuit` set at `events/USA_1990s_Shadow_Wars.txt:133`
+- [country flags set but never checked] `USA90_landmarks_warning_missed` set at `events/USA_1990s_Shadow_Wars.txt:61`
+- [country flags set but never checked] `USA90_ramzi_yousef_at_large` set at `events/USA_1990s_Shadow_Wars.txt:377`, `events/USA_1990s_Shadow_Wars.txt:397` (cleared too)
+- [country flags set but never checked] `USA90_ramzi_yousef_captured` set at `common/decisions/USA_1990s_Shadow_Wars.txt:342`, `events/USA_1990s_Shadow_Wars.txt:356`
+- [country flags set but never checked] `USA90_retaliatory_strikes` set at `events/USA_1990s_Shadow_Wars.txt:122`
+- [country flags set but never checked] `USA90_legislative_defeat` set at `events/USA_50s_Flavor.txt:158`
+- [Events fired but undefined] `SOVUSA.6` fired at `events/USA_60s_Extra.txt:160`
+- [Events defined but never fired] `usanews.1` (news_event) defined `events/USA_70s_Events.txt:408` — is_triggered_only
+- [Events defined but never fired] `USA_CCWr.16` (country_event) defined `events/USA_CCW_Expansion.txt:167` — is_triggered_only
+- [global flags set but never checked] `USA_Pick_Chennault` set at `events/USA_CCW_Expansion.txt:104`
+- [Events defined but never fired] `Electoral_Campaign.1` (country_event) defined `events/USA_Election_Expansion.txt:3` — is_triggered_only
+- [country flags set but never checked] `GOP_1952_Nixon_VP_Nominee` set at `events/USA_Election_Expansion.txt:33`
+- [country flags set but never checked] `Playing_As_DEM_1952` set at `events/USA_Election_Expansion.txt:20`
+- [country flags set but never checked] `Playing_As_GOP_1952` set at `events/USA_Election_Expansion.txt:27`
+- [Events defined but never fired] `McDonald88.10` (news_event) defined `events/USA_Larry_McDonald_Events.txt:320` — is_triggered_only
+- [Events defined but never fired] `McDonald88.11` (news_event) defined `events/USA_Larry_McDonald_Events.txt:333` — is_triggered_only
+- [Events defined but never fired] `McDonald88.12` (news_event) defined `events/USA_Larry_McDonald_Events.txt:346` — is_triggered_only
+- [Events defined but never fired] `McDonald88.13` (news_event) defined `events/USA_Larry_McDonald_Events.txt:359` — is_triggered_only

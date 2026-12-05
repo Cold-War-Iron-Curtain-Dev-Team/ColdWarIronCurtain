@@ -1,0 +1,142 @@
+[
+ {
+  "file": "common/national_focus/Shared_MLA_MQJ.txt",
+  "line": 352,
+  "category": "other",
+  "summary": "MLA_The_Cambodian_Civil_War has a second empty available = { } that overrides the real available block (KMP exists + money > 25), removing the requirement.",
+  "evidence": "available = { country_exists = KMP custom_trigger_tooltip = { ... currentMoney > 25 } } at line 338, then 'available = { }' at line 352. Siblings (Laotian/Burmese civil war) have only one.",
+  "suggested_fix": "Delete the empty available = { } at line 352.",
+  "shard": "shard_109",
+  "id": "C1105"
+ },
+ {
+  "file": "common/national_focus/Shared_MLA_MQJ.txt",
+  "line": 1527,
+  "category": "copy-paste",
+  "summary": "MLA_Send_Portable_Anti-Aircraft_Equipment gives MLA +100 AA guns and sends LAO 100, in the North Vietnam branch; every sibling transfer subtracts from MLA and the branch targets VIN.",
+  "evidence": "add_equipment_to_stockpile = { type = auto_cannon_equipment_1 amount = 100 producer = MLA } LAO = { add_equipment_to_stockpile = { ... amount = 100 } } -- inside the VIN chain (Subsidize_Vietnamese_Militarization prerequisite); siblings use amount = -N for MLA.",
+  "suggested_fix": "amount = -100 for MLA and change LAO = { to VIN = {.",
+  "shard": "shard_109",
+  "id": "C1106"
+ },
+ {
+  "file": "common/national_focus/Shared_PRC_Military.txt",
+  "line": 680,
+  "category": "always-false",
+  "summary": "PRC_Oppose_the_Imperialist_Oppression reuses the naval_effort_built dockyard block; the flag was already set by PRC_Establish_the_Peoples_Liberation_Navy, so its 2nd and 3rd branches (NOT has_country_flag = naval_effort_built) never fire and no dockyards are built when PRC already has a dockyard.",
+  "evidence": "line 556/588 set_country_flag = naval_effort_built in the prerequisite focus; lines 680-683 and 712-714 require NOT = { has_country_flag = naval_effort_built }; the flag is never cleared.",
+  "suggested_fix": "Add clr_country_flag = naval_effort_built at the start (or end) of each focus's completion_reward, or use if/else_if chaining instead of the flag.",
+  "shard": "shard_109",
+  "id": "C1107"
+ },
+ {
+  "file": "common/national_focus/Simba_60s.txt",
+  "line": 989,
+  "category": "copy-paste",
+  "summary": "SIM_Solidfy_Soviet_Relations adds opinion with PRC (China) instead of the Soviet Union, duplicating SIM_Solidfy_Relations_with_Mao.",
+  "evidence": "ROOT = { add_opinion_modifier = { target = PRC ... } } PRC = { add_opinion_modifier = { target = ROOT ... } } -- identical to the Mao focus at lines 759-770; this is the Gbenye/Soviet branch.",
+  "suggested_fix": "Replace PRC with the Soviet tag (SOV, or CUM as used for Soviet producer elsewhere in this file) at lines 989 and 993.",
+  "shard": "shard_109",
+  "id": "C1108"
+ },
+ {
+  "file": "common/national_focus/Sov_Five_Year_Plan_Nine.txt",
+  "line": 615,
+  "category": "copy-paste",
+  "summary": "SOV_ECON_Use_the_Gossplan_Funds_for_Reform adds +200 money while showing the minus-200 tooltip, so either sign or tooltip is wrong.",
+  "evidence": "set_temp_variable = { money_change_temp = 200 } cwic_change_money = yes / custom_effect_tooltip = sov_minus_200_bil_tooltip",
+  "suggested_fix": "money_change_temp = -200 (or use a plus-200 tooltip if the gain is intended).",
+  "shard": "shard_109",
+  "id": "C1109"
+ },
+ {
+  "file": "common/national_focus/TIB_1950s.txt",
+  "line": 2325,
+  "category": "copy-paste",
+  "summary": "TIB_Preserve_Tibetan_Traditions adds the trait to a non-existent character 'Conservative_Lama' and grants Reformist_Lama instead of Conservative_Lama.",
+  "evidence": "add_trait = { character = Conservative_Lama ideology = monarchist trait = Reformist_Lama } -- the sibling TIB_Adopt_Western_Reforms (line 1081) uses character = TIB_Tenzin_Gyatso trait = Reformist_Lama; Conservative_Lama is a trait defined in common/country_leader/00_poli_traits.txt:193, not a character. Character and trait were swapped and copied.",
+  "suggested_fix": "character = TIB_Tenzin_Gyatso / trait = Conservative_Lama",
+  "shard": "shard_110",
+  "id": "C1110"
+ },
+ {
+  "file": "common/national_focus/TIB_1950s.txt",
+  "line": 3361,
+  "category": "always-false",
+  "summary": "Nepal/India/Bhutan follow-up focuses require *_Diplo_Yes flags that are never set anywhere, so six focuses can never be taken.",
+  "evidence": "available = { has_country_flag = Nepal_Diplo_Yes } (3361, 3389), India_Diplo_Yes (3462, 3481), Bhutan_Diplo_Yes (3704, 3729). Grep finds no set_country_flag for any of them; e.g. the accepting option TIB_RAJ.1.a (events/Tibet_Events.txt:749) only fires TIB_RAJ.2, whose option is empty. Also blocks TIB_Treaty_of_Lo_Manthang/Kula_Khari/Himalayan_Silk_Road/Officiate_the_Himalayan_Accords chain.",
+  "suggested_fix": "In the accept events TIB_NEP.2 / TIB_RAJ.2 / TIB_BHU.2 (fired to TIB), add set_country_flag = Nepal_Diplo_Yes / India_Diplo_Yes / Bhutan_Diplo_Yes respectively.",
+  "shard": "shard_110",
+  "id": "C1111"
+ },
+ {
+  "file": "common/national_focus/TIB_1950s.txt",
+  "line": 3554,
+  "category": "dead-end",
+  "summary": "TIB_Indian_Cultural_Exchange fires country_event TIB_RAJ.4, which is not defined (Tibet_Events.txt defines RAJ.1-3 and 5-10).",
+  "evidence": "country_event = TIB_RAJ.4 #Indian scholars come to Lhasa -- no 'id = TIB_RAJ.4' in events/.",
+  "suggested_fix": null,
+  "shard": "shard_110",
+  "id": "C1112"
+ },
+ {
+  "file": "common/national_focus/TIB_1950s.txt",
+  "line": 4804,
+  "category": "other",
+  "summary": "Treaty-chance logic is inverted: a higher Tibet_Treaty_Chance makes TIB_Failed_Negotiations more likely, so 'Keep the Negotiations Going' (+0.25) raises failure odds and 'Stall' (-0.1) lowers them.",
+  "evidence": "check_variable = { Tibet_Treaty_Chance > Tibet_Treaty_Chance_Actual } -> complete_national_focus = TIB_Failed_Negotiations, else TIB_Compromise_Reached (same at 4839). Chance starts 0.35 (4761); keeping talks going adds 0.25, stalling subtracts 0.1.",
+  "suggested_fix": "Swap the branches in both foci: if chance > random -> complete TIB_Compromise_Reached, else TIB_Failed_Negotiations.",
+  "shard": "shard_110",
+  "id": "C1113"
+ },
+ {
+  "file": "common/national_focus/UAR_60s.txt",
+  "line": 2043,
+  "category": "copy-paste",
+  "summary": "UAR_Nasserism_Triumphant applies the SAU popularity/influence block twice (2003 and 2043), likely meant for a different Arab country.",
+  "evidence": "SAU = { add_popularity ... change_influence_percentage = yes } appears at both 2003 and 2043 in the same completion_reward, doubling the effect on Saudi Arabia.",
+  "suggested_fix": null,
+  "shard": "shard_110",
+  "id": "C1116"
+ },
+ {
+  "file": "common/national_focus/UK_50.txt",
+  "line": 3426,
+  "category": "dead-end",
+  "summary": "UK50_Inaugurate_Premium_Bonds promises to unlock Premium Bonds but the flag Premium_Bonds is never checked anywhere, so the focus does nothing.",
+  "evidence": "set_country_flag = Premium_Bonds / custom_effect_tooltip = premium_bonds_tt (\"Will unlock Premium Bonds...\"); grep finds no has_country_flag = Premium_Bonds in common/ or events/.",
+  "suggested_fix": null,
+  "shard": "shard_110",
+  "id": "C1115"
+ },
+ {
+  "file": "common/national_focus/UK_50.txt",
+  "line": 4205,
+  "category": "copy-paste",
+  "summary": "UK50_Foudn_Bagdad_Pact gives CENTO_member to ENG twice and never to Iraq, a founding member of the Baghdad Pact.",
+  "evidence": "add_ideas = CENTO_member then ENG = { add_ideas = CENTO_member } followed by TUR/PER/PAK; ROOT is already ENG and IRQ is absent (block appears copied from the Iraqi tree where ENG was the external partner).",
+  "suggested_fix": "Replace the ENG = { add_ideas = CENTO_member } block with IRQ = { add_ideas = CENTO_member }.",
+  "shard": "shard_110",
+  "id": "C1114"
+ },
+ {
+  "file": "common/national_focus/USA_1950s_WW3.txt",
+  "line": 1079,
+  "category": "other",
+  "summary": "Round Up Suspected Soviet Agents is meant to reduce Soviet spy network strength in the USA, but it adds +0.75 instead.",
+  "evidence": "custom_effect_tooltip = Reduce_Soviet_Espionage_Strength_TT / add_to_variable = { SOV.network_strength^USA = 0.75 } followed by clamp min = 0. The clamp at 0 shows a negative value was intended.",
+  "suggested_fix": "SOV.network_strength^USA = -0.75",
+  "shard": "shard_111",
+  "id": "C1117"
+ },
+ {
+  "file": "common/national_focus/USA_1950s_WW3.txt",
+  "line": 1349,
+  "category": "copy-paste",
+  "summary": "Compel Franco fires USAww.7, the same news event fired by Withdraw from Korea (line 1323), instead of an event in its own chain.",
+  "evidence": "USAw_Withdraw_from_Korea: news_event = USAww.7; USAw_Compel_Franco: country_event = USAww.7, SPR gets USAww.8, then #news_event = USAww.9. Franco's own sequence looks like .7/.8/.9, so the two focuses collide on .7.",
+  "suggested_fix": null,
+  "shard": "shard_111",
+  "id": "C1118"
+ }
+]

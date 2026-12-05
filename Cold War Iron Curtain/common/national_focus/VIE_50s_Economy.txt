@@ -42,22 +42,25 @@ shared_focus = {
 	completion_reward = {
 		set_temp_variable = { ci_elec = 2 }
 		cwic_add_consumer_industry = yes
-		set_temp_variable = { money_to_gain = -5 }
-		add_money_with_tooltip_effect = yes
+
 		add_popularity = {
 			ideology = neutrality
 			popularity = 0.05
 		}
 		VIN = {
+			if = { limit = { country_exists = VIN }
 			add_popularity = {
 				ideology = neutrality
 				popularity = 0.05
 			}
+			}
 		}
 		NLF = {
+			if = { limit = { country_exists = NLF }
 			add_popularity = {
 				ideology = neutrality
 				popularity = 0.05
+			}
 			}
 		}
 		add_tech_bonus = {
@@ -103,8 +106,9 @@ shared_focus = {
 	y = 1
 	completion_reward = {
 		add_stability = -0.10
-		set_temp_variable = { money_to_gain = 5 }
-		add_money_with_tooltip_effect = yes
+
+		set_temp_variable = { Credit_Progress_Adjuster = 3 }
+		increase_credit_rating_progress = yes
 	}
 }
 
@@ -189,11 +193,13 @@ shared_focus = {
 	x = -2
 	y = 1
 	completion_reward = {
-		add_research_slot = 1
 		custom_effect_tooltip = VIE_Enable_Local_College_Companies_tt
 		set_country_flag = Saigon_TS_EMEI_Unlocked
-		set_temp_variable = { money_to_gain = -0.5 }
-		add_money_with_tooltip_effect = yes
+
+		if = {
+			limit = { check_variable = { education_level_value < 20 } }
+			increase_education_rate = yes
+		}
 	}
 }
 
@@ -369,10 +375,7 @@ shared_focus = {
 				level = 1
 				instant_build = yes
 			}
-			add_resource = {
-				type = coal
-				amount = 5
-			}
+			add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes }
 		}
 		1285 = {
 			add_building_construction = {
@@ -380,10 +383,7 @@ shared_focus = {
 				level = 1
 				instant_build = yes
 			}
-			add_resource = {
-				type = coal
-				amount = 5
-			}
+			add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes }
 		}
 	}
 }
@@ -453,7 +453,7 @@ shared_focus = {
 			idea = VIE_Poor_Infrastructure
 			days = 350
 		}
-		set_variable = { THIS.idea_len_@token:VIE_Poor_Infrastructure = 180 }
+		set_variable = { THIS.idea_len_@token:VIE_Poor_Infrastructure = 350 }
 		set_variable = { THIS.idea_date_@token:VIE_Poor_Infrastructure = global.num_days }
 		custom_effect_tooltip = VIE_Enable_PublicWorksTransport_Ministry_tt
 		set_country_flag = PublicWorksTransport_Ministry_Unlocked
@@ -508,9 +508,24 @@ shared_focus = {
 	x = 0
 	y = 1
 	completion_reward = {
-		add_stability = 0.05
-		set_temp_variable = { money_to_gain = 5 }
-		add_money_with_tooltip_effect = yes
+		add_stability = 0.02
+		if = {
+			limit = { any_owned_state = { is_controlled_by = ROOT is_core_of = ROOT NOT = { is_capital = yes } agri_industrial_complex > 0 } }
+			random_owned_state = {
+				limit = { is_controlled_by = ROOT is_core_of = ROOT NOT = { is_capital = yes } agri_industrial_complex > 0 }
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+			}
+		}
+		else = {
+			capital_scope = {
+				if = {
+					limit = { is_owned_and_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+		}
 	}
 }
 shared_focus = {
@@ -614,11 +629,10 @@ shared_focus = {
 		}
 		add_tech_bonus = {
 			bonus = 0.20
-			uses = 3
+			uses = 1
 			category = computing_tech
 		}
-		set_temp_variable = { money_to_gain = -1 }
-		add_money_with_tooltip_effect = yes
+
 	}
 }
 shared_focus = {
@@ -637,18 +651,15 @@ shared_focus = {
 	}
 	x = 0
 	y = 1
+	bypass = {
+		NOT = { owns_state = 286 }
+	}
 	completion_reward = {
-		capital_scope = {
-			add_extra_state_shared_building_slots = 1
-			add_building_construction = {
-				type = industrial_complex
-				level = 1
-				instant_build = yes
-			}
-			add_building_construction = {
-				type = infrastructure
-				level = 1
-				instant_build = yes
+		286 = {
+			if = {
+				limit = { is_owned_and_controlled_by = ROOT }
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
@@ -666,46 +677,19 @@ shared_focus = {
 	}
 	x = 0
 	y = 1
+	available = {
+		country_exists = USA
+		NOT = { has_war_with = USA }
+	}
+	bypass = {
+		OR = { NOT = { country_exists = USA } has_war_with = USA }
+	}
 	completion_reward = {
-		set_temp_variable = { ci_auto = 2 }
-		set_temp_variable = { ci_elec = 2 }
-		set_temp_variable = { ci_mgmt = 2 }
-		cwic_add_consumer_industry = yes
-		add_offsite_building = {
-			type = industrial_complex
-			level = 1
-		}
-		set_temp_variable = { money_to_gain = 10 }
-		add_money_with_tooltip_effect = yes
-		cwic_cg_grant_aid_shipment = yes
-		custom_effect_tooltip = VIE_Enable_American_Companies_tt
-		set_country_flag = American_Companies_Unlocked
 		if = {
-			limit = { has_dlc = "Arms Against Tyranny" }
-			unlock_military_industrial_organization_tooltip = mio:VIE_General_Electric_Material_mio
-			every_military_industrial_organization = {
-				limit = {
-					is_military_industrial_organization = VIE_General_Electric_Material_mio
-				}
-				add_mio_funds = 150
-				add_mio_funds_gain_factor = 0.1
-			}
-			unlock_military_industrial_organization_tooltip = mio:VIE_Ford_Material_mio
-			unlock_military_industrial_organization_tooltip = mio:VIE_Colt_Material_mio
-			every_military_industrial_organization = {
-				limit = {
-					OR = {
-						is_military_industrial_organization = VIE_General_Electric_Material_mio
-						is_military_industrial_organization = VIE_Ford_Material_mio
-						is_military_industrial_organization = VIE_Colt_Material_mio
-					}
-				}
-				add_mio_funds = 400
-				add_mio_funds_gain_factor = 0.25
-			}
+			limit = { country_exists = USA NOT = { has_war_with = USA } }
+			USA = { country_event = { id = VIE_Econ_SelfDem.101 hours = 12 } }
 		}
-		set_temp_variable = { influence_change = 10 }
-		VIE_Change_Domestic_Influence = yes
+		custom_effect_tooltip = VIE_US_Industry_Offer_tt
 	}
 }
 shared_focus = {
@@ -721,6 +705,21 @@ shared_focus = {
 	}
 	x = 0
 	y = 1
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = VIE_Enable_American_Companies_tt
+			has_country_flag = American_Companies_Unlocked
+		}
+		country_exists = USA
+		NOT = { has_war_with = USA }
+	}
+	bypass = {
+		OR = {
+			AND = { has_country_flag = VIE_US_industry_investment_resolved NOT = { has_country_flag = American_Companies_Unlocked } }
+			NOT = { country_exists = USA }
+			has_war_with = USA
+		}
+	}
 	completion_reward = {
 		set_temp_variable = { ci_precision = 3 }
 		set_temp_variable = { ci_mgmt = 2 }
@@ -778,21 +777,16 @@ shared_focus = {
 	x = 0
 	y = 1
 	completion_reward = {
-		set_temp_variable = { money_to_gain = -0.2 }
-		add_money_with_tooltip_effect = yes
+
 		country_event = {
 			id = VIE_Econ_SelfDem.3
 			hours = 12
 		}
-		286 = {
-			add_extra_state_shared_building_slots = 1
-			add_building_construction = {
-				type = office_park
-				level = 1
-				instant_build = yes
-			}
-		}
 		custom_effect_tooltip = VIE_Unlocks_Economic_Decisions_tt
+		if = {
+			limit = { check_variable = { public_services_level_value < 20 } }
+			increase_service_policy = yes
+		}
 	}
 }
 shared_focus = {
@@ -929,16 +923,18 @@ shared_focus = {
 		}
 		if = {
 			limit = { has_idea = Industrial_Reconstruction_3 }
-			swap_ideas = {
-				remove_idea = Industrial_Reconstruction_3
-				add_idea = Reconstruction_Progressing
-			}
+			swap_ideas = { remove_idea = Industrial_Reconstruction_3 add_idea = VIE_Reconstruction_Council }
+			add_timed_idea = { idea = Reconstruction_Progressing days = 365 }
 		}
-		else = {
-			swap_ideas = {
-				remove_idea = Industrial_Reconstruction_4
-				add_idea = Reconstruction_Progressing
-			}
+		else_if = {
+			limit = { has_idea = Industrial_Reconstruction_4 }
+			swap_ideas = { remove_idea = Industrial_Reconstruction_4 add_idea = VIE_Reconstruction_Council }
+			add_timed_idea = { idea = Reconstruction_Progressing days = 365 }
+		}
+		else_if = {
+			limit = { has_idea = Industrial_Reconstruction_5 }
+			swap_ideas = { remove_idea = Industrial_Reconstruction_5 add_idea = VIE_Reconstruction_Council }
+			add_timed_idea = { idea = Reconstruction_Progressing days = 365 }
 		}
 		custom_effect_tooltip = Reconstruction_Progressing_tt
 	}

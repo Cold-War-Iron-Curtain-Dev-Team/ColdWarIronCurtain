@@ -543,41 +543,20 @@ BUR_gui_sync_involvement = {
 	if = {
 		limit = { check_variable = { global.BUR_struggle_active = 1 } }
 		BUR_sync_display = yes
-		every_country = {
-			limit = {
-				OR = {
-					tag = BRM
-					tag = BCP
-					tag = CPB
-					tag = KAY
-					tag = KND
-					tag = KNN
-					tag = MNL
-					tag = SHA
-					tag = ARA
-					tag = ROH
-					tag = KOK
-					tag = KAC
-					tag = CHN
-					tag = YAN
-					tag = PAO
-					tag = PRC
-					tag = USA
-					tag = CHI
-					tag = PAK
-					tag = ENG
-					tag = RAJ
-				}
-				NOT = { is_in_array = { array = country_politics_list value = 32 } }
-			}
-			add_to_array = { country_politics_list = 32 }
-		}
 	}
-	else = {
-		every_country = {
+	every_country = {
+		if = {
+			limit = { BUR_can_access_struggle_gui = yes }
+			if = {
+				limit = { NOT = { is_in_array = { array = country_politics_list value = 32 } } }
+				add_to_array = { country_politics_list = 32 }
+			}
+		}
+		else_if = {
 			limit = { is_in_array = { array = country_politics_list value = 32 } }
 			remove_from_array = { array = country_politics_list value = 32 }
 			set_variable = { View_Burma_Struggle = 0 }
+			set_variable = { show_burma_end_gui = 0 }
 		}
 	}
 }

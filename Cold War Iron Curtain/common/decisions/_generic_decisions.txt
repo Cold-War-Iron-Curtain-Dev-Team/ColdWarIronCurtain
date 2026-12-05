@@ -633,7 +633,7 @@ variables_calculation_category = {
                     }
                 }
                 set_variable = {
-                    current_media_cycle_start_month = 7
+                    current_media_cycle_start_month = 4
                 }
                 add_to_variable = {
                     current_media_cycle_start = -90
@@ -793,7 +793,7 @@ variables_calculation_category = {
                     }
                 }
                 set_variable = {
-                    next_media_cycle_start_month = 7
+                    next_media_cycle_start_month = 4
                 }
                 add_to_variable = {
                     next_media_cycle_start = -90
@@ -953,7 +953,7 @@ variables_calculation_category = {
                     }
                 }
                 set_variable = {
-                    second_next_media_cycle_start_month = 7
+                    second_next_media_cycle_start_month = 4
                 }
                 add_to_variable = {
                     second_next_media_cycle_start = -90
@@ -1203,7 +1203,7 @@ variables_calculation_category = {
 						MLA.grossdomesticproduct > CAM.grossdomesticproduct
 					}
 					check_variable = {
-						MLA.grossdomesticproduct > CAM.grossdomesticproduct
+						MLA.grossdomesticproduct > INO.grossdomesticproduct
 					}
 				}
 				country_event = MLA.21
@@ -1457,42 +1457,6 @@ variables_calculation_category = {
 		}
 	}		
 
-	state_calculation = {
-
-		icon = generic_decision
-		visible = {
-			is_ai = no
-			has_tech = NBC_research
-		}
-		available = {
-			
-		}
-
-		#is_good = yes
-
-		selectable_mission = no
-
-		ai_will_do = {
-			factor = 0
-		}
-		fire_only_once = no
-		days_remove = 5
-		days_re_enable = 5
-		
-		fixed_random_seed = no
-		
-		cost = 0
-		
-		complete_effect = {
-			clear_array = WarCrimeTargetListChemical
-			distance_calculator_chemical_stateview = yes
-			set_variable = { ROOT.distance_check = 1 }
-		}
-		remove_effect = {
-			set_variable = { ROOT.distance_check = 0 }
-		}
-
-	}
 	
 	ic_pulse_one = {
 		activation = {
@@ -1555,96 +1519,6 @@ variables_calculation_category = {
 			}
 		}
 	}
-	ic_Financial_Start = {
-		allowed = {
-		}
-		visible = {
-			always = no
-		}
-		available = {
-			always = no
-		}
-		activation = {
-		}
-
-		fire_only_once = yes
-		selectable_mission = yes
-		days_mission_timeout = 1
-		
-		timeout_effect = {
-			hidden_effect = {
-				industrial_pulse = yes
-				monthly_power_projection_gain = yes
-				if = {	
-					limit = {
-						# is_ai = no
-						exists = yes
-					}
-					for_loop_effect = {
-						start = 0
-						end = 25
-						value = i
-						set_temp_variable = { new_income = random }
-						multiply_temp_variable = { new_income = 80 }
-						add_to_temp_variable = { new_income = 10 }
-						round_temp_variable = new_income
-						set_temp_variable = { new_food = random }
-						multiply_temp_variable = { new_food = 80 }
-						add_to_temp_variable = { new_food = 10 }
-						round_temp_variable = new_food
-						set_temp_variable = { new_debt = random }
-						multiply_temp_variable = { new_debt = 80 }
-						add_to_temp_variable = { new_debt = 10 }
-						round_temp_variable = new_debt
-						set_temp_variable = { new_electricity = random }
-						multiply_temp_variable = { new_electricity = 80 }
-						add_to_temp_variable = { new_coal = 10 }
-						round_temp_variable = new_electricity
-						set_temp_variable = { new_milexp = random }
-						multiply_temp_variable = { new_milexp = 80 }
-						add_to_temp_variable = { new_milexp = 10 }
-						round_temp_variable = new_milexp
-						resize_array = {
-							array = income_array
-							value = new_income
-							size = 25
-						}
-						remove_from_array = { array = income_array index = 0 }
-						resize_array = {
-							array = food_array
-							value = new_food
-							size = 25
-						}
-						remove_from_array = { array = food_array index = 0 }
-						resize_array = {
-							array = debt_array
-							value = new_debt
-							size = 25
-						}
-						remove_from_array = { array = debt_array index = 0 }
-						resize_array = {
-							array = electricity_array
-							value = new_electricity
-							size = 25
-						}
-						remove_from_array = { array = electricity_array index = 0 }
-						resize_array = {
-							array = milexp_array
-							value = new_milexp
-							size = 25
-						}
-						remove_from_array = { array = milexp_array index = 0 }
-					}
-					set_variable = { quarterly_report = 4 }
-					#add_to_variable = { currentDebt = debt_array^23 }
-				}
-			}
-		}
-		ai_will_do = {
-			factor = 100
-		}
-	}	
-	
 	transfer_crimea = {
 
 		icon = generic_industry
@@ -1785,10 +1659,12 @@ variables_calculation_category = {
 		visible = {
 			original_tag = USA
 			KOR = { has_war_with = KPA }
+			NOT = { cwic_nuclear_weapons_disabled = yes }
 
 		}
 		available = {
 			has_completed_focus = USA_50s_Implement_MacArthurs_Proposal
+			cwic_nuclear_use_allowed_tt = yes
 		}
 		fire_only_once = yes
 
@@ -2557,7 +2433,7 @@ operations = {
 	UN_CEASEFIRE_RAJ_1962 = {
 		icon = generic_prepare_civil_war
 		allowed = {
-			tag = PRC
+			tag = RAJ
 		}
 
 		available = {
@@ -2811,7 +2687,7 @@ operations = {
 			}
 			else = {
 				news_event = PRC_TIBETAN.5
-				white_peace = PRC
+				white_peace = TIB
 			}
 		}
 
@@ -2915,9 +2791,12 @@ operations = {
 			add_stability = 0.05
 			add_war_support = 0.05
 			750 = {
-				damage_building = {
-					type = infrastructure
-					damage = 10
+				if = {
+					limit = { infrastructure > 0 }
+					damage_building = {
+						type = infrastructure
+						damage = 10
+					}
 				}
 			}
 		}
@@ -3183,35 +3062,6 @@ operations = {
 				}
 			}
 		}
-		ai_will_do = {
-			factor = 1
-		}
-	}
-
-	diversify_special_forces = {
-
-		icon = GFX_decision_generic_military
-
-		allowed = {
-			OR = {
-				has_dlc = "No Compromise, No Surrender"
-				has_dlc = "Arms Against Tyranny"
-			}
-		}
-
-		visible = {
-			is_major = yes
-			NOT = { has_variable = sf_trees }
-		}
-
-		fire_only_once = yes
-
-		cost = 50
-
-		complete_effect = {
-			add_potential_special_forces_tree = yes
-		}
-
 		ai_will_do = {
 			factor = 1
 		}
@@ -3652,39 +3502,29 @@ foreign_politics = {
 	}
 
  
+	# AI superpower first strike on every enemy capital in reach
 	nuclear_war = {
 		icon = generic_industry
-		allowed = {
-		}
-
+		visible = { is_ai = yes }
 		available = {
 			is_ai = yes
-			has_war = yes
-			has_idea = defcon_system_1
-			check_variable = { num_of_nukes > 0 }
-			check_variable = { wmd_strike_ongoing < 1 }
-			check_variable = { wmd_strike_cooldown_var < 1 }
-			check_variable = { var = wmd_missiles_total value = var:missile_cost compare = greater_than_or_equals }
+			cwic_nuclear_use_allowed = yes
 			OR = {
 				original_tag = USA
 				original_tag = SOV
 			}
-		}
-		visible = {
-			is_ai = yes
+			has_war = yes
+			has_idea = defcon_system_1
+			wmd_can_launch_missiles = yes
+			check_variable = { wmd_strike_ongoing < 1 }
+			check_variable = { wmd_strike_cooldown_var < 1 }
 		}
 		cost = 0
-		ai_will_do = {
-			factor = 1000
-		}
+		days_re_enable = 30
+		ai_will_do = { factor = 1000 }
 		complete_effect = {
-			wmd_select_all_enemies = yes
-			wmd_distance_calculator = yes
-			wmd_check_strike_missiles = yes
-			if = {
-				limit = { check_variable = { WMD_target_states_array^num > 0 } }
-				wmd_nuke_launch = yes
-			}
+			set_temp_variable = { wmd_full_strike = 0 }
+			wmd_strike_all_enemies = yes
 		}
 	}
     COMECON_DOCKYARD_Investment = {
@@ -3872,7 +3712,7 @@ foreign_politics = {
 				}
 				custom_trigger_tooltip = {
 					tooltip = has_nukes_TT
-					check_variable = { num_of_nukes > 0 }
+					cwic_has_nuclear_arsenal = yes
 				}
 				has_war = no
 		}
@@ -3928,7 +3768,7 @@ foreign_politics = {
 				}
 				custom_trigger_tooltip = {
 					tooltip = has_nukes_TT
-					check_variable = { num_of_nukes > 0 }
+					cwic_has_nuclear_arsenal = yes
 				}
 				if = { limit = { has_idea = defcon_system_5 }
 					custom_trigger_tooltip = {

@@ -10,13 +10,13 @@ focus_tree = {
 		cost = 10
 		x = 10
 		y = 0
-		completion_reward = { 
+		completion_reward = {
 			add_stability = 0.05
 		}
 	}
 	focus = {
 		id = DRC_70s_Accelerate_Centralization
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_decree_and_telephone
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Continue_National_Stabilization_Efforts
@@ -33,14 +33,14 @@ focus_tree = {
 				popularity = 0.05
 			}
 			add_popularity = {
-				ideology = Maoism
+				ideology = maoism
 				popularity = 0.05
 			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Clamp_Down_on_Katangan_Independence_Parties
-		icon = GFX_goal_unknown
+		icon = GFX_The_Road_to_Independence
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Accelerate_Centralization
@@ -73,7 +73,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Fully_Integrate_Kasai_into_the_Country
-		icon = GFX_goal_unknown
+		icon = GFX_Fully_Collectivise_the_Farms
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Accelerate_Centralization
@@ -144,7 +144,7 @@ focus_tree = {
 				ideology = maoism
 				popularity = 0.05
 			}
-		}	
+		}
 	}
 	focus = {
 		id = DRC_70s_Keep_Regional_Dialects
@@ -296,7 +296,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Brotherhood_and_Unity_Policyv2
-		icon = GFX_goal_unknown
+		icon = GFX_Brotherhood_and_Unity
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Remove_References_to_Regional_Differences
@@ -316,7 +316,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Embrace_the_Soviet_Model
-		icon = GFX_unknown
+		icon = GFX_Emulate_the_Soviet_Model
 		cost = 10
 		mutually_exclusive = {
 			focus = DRC_70s_Accelerate_Centralization
@@ -343,7 +343,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Katanga_ASR
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_decree_and_telephone
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Embrace_the_Soviet_Model
@@ -364,7 +364,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Kasai_ASR
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_decree_and_telephone
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Embrace_the_Soviet_Model
@@ -377,11 +377,12 @@ focus_tree = {
 				ideology = nationalist
 				popularity = 0.05
 			}
+			add_state_core = 1207
 		}
 	}
 	focus = {
 		id = DRC_70s_Uele_ASR
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_decree_and_telephone
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Embrace_the_Soviet_Model
@@ -494,7 +495,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Kongo_ASR
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_parliament_handshake
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Keep_Regional_Dialectsv2
@@ -514,7 +515,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Appoint_Ethnic_Leaders_to_Positions_of_Power
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_cabinet_meeting
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_French_as_the_Official_Administrative_Language
@@ -566,11 +567,31 @@ focus_tree = {
 		x = 13
 		y = 5
 		completion_reward = {
+			add_stability = -0.02
+			add_war_support = -0.05
+			add_political_power = 50
+			every_state = {
+				limit = {
+					is_owned_by = DOC
+					OR = {
+						state = 538
+						state = 1428
+						state = 1429
+						state = 1430
+					}
+					state_population > 100000
+				}
+				set_variable = { blockade_loss_k = state_population_k }
+				multiply_variable = { blockade_loss_k = 0.01 }
+				round_variable = blockade_loss_k
+				multiply_variable = { blockade_loss_k = -1000 }
+				add_manpower = blockade_loss_k
+			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Begin_ASR_Population_Exchanges
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_other_refugee_boat
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Appoint_Ethnic_Leaders_to_Positions_of_Power
@@ -581,11 +602,29 @@ focus_tree = {
 		x = 17
 		y = 5
 		completion_reward = {
+			add_stability = 0.05
+			add_popularity = { ideology = communism popularity = 0.02 }
+			if = {
+				limit = {
+					538 = { is_owned_by = DOC state_population > 100000 }
+					1429 = { is_owned_by = DOC }
+				}
+				538 = {
+					set_variable = { DOC.exchange_move_k = state_population_k }
+					multiply_variable = { DOC.exchange_move_k = 0.02 }
+					round_variable = DOC.exchange_move_k
+					multiply_variable = { DOC.exchange_move_k = 1000 }
+					multiply_variable = { DOC.exchange_move_k = -1 }
+					add_manpower = DOC.exchange_move_k
+					multiply_variable = { DOC.exchange_move_k = -1 }
+				}
+				1429 = { add_manpower = DOC.exchange_move_k }
+			}
 		}
 	}
 	focus = {
 		id = DRC_70s_A_Tapestry_of_Peoples_Movement
-		icon = GFX_goal_unknown
+		icon = GFX_Appeal_for_recognition_across_the_socialist_world
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Cut_off_Food_Supplies_to_Separatist_Movements
@@ -605,7 +644,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Chairman_Gbeyne
-		icon = GFX_goal_unknown
+		icon = GFX_Sovietization_of_Austria
 		cost = 10
 		x = 32
 		y = 0
@@ -632,7 +671,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Create_the_Socialist_Autonomous_Republic_of_Katanga
-		icon = GFX_goal_unknown
+		icon = GFX_Socialist_Electoral_Reform
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_The_State_of_Katanga
@@ -689,17 +728,12 @@ focus_tree = {
 		x = 34
 		y = 3
 		completion_reward = {
-			add_manpower = -1
-			army_experience = -5
-			add_timed_idea = {
-				idea = CHI_incompetent_officers
-				days = 50
-			}
+			add_political_power = 50
 		}
 	}
 	focus = {
 		id = DRC_70s_Appoint_Loyal_Low-Level_Government_Officials
-		icon = GFX_goal_unknown
+		icon = GFX_Generic_Government
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Integrate_the_Region_into_the_Country
@@ -707,20 +741,28 @@ focus_tree = {
 		x = 30
 		y = 3
 		completion_reward = {
-			add_political_power = 50
+			add_manpower = -1
+			army_experience = -5
+			remove_ideas = CHI_incompetent_officers
+			add_timed_idea = {
+				idea = CHI_incompetent_officers
+				days = 50
+			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Merge_with_the_Republic_of_the_Congo
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_redrawing_the_map
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Found_the_Federal_Democratic_Republics_of_the_Congo
 		}
 		available = {
 			RCG = {
-				has_government = communism
-				has_government = maoism
+				OR = {
+					has_government = communism
+					has_government = maoism
+				}
 			}
 		}
 		x = 28
@@ -739,7 +781,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Found_the_Federal_Democratic_Republics_of_the_Congo
-		icon = GFX_unknown
+		icon = GFX_Found_the_Democratic_Republic_of_Austria
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Ensure_Minority_Rights
@@ -772,7 +814,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Consolidate_the_African_Revolution_at_Home
-		icon = GFX_goal_unknown
+		icon = GFX_NicaraguanRevolution
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Found_the_Federal_Democratic_Republics_of_the_Congo
@@ -789,7 +831,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Execute_Joseph_Kasa-Vubu
-		icon = GFX_goal_unknown
+		icon = GFX_Execute_Pak_Hon_Yong
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Consolidate_the_African_Revolution_at_Home
@@ -806,7 +848,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Begin_to_Crack_Down_on_Ethnic_Separatism
-		icon = GFX_goal_unknown
+		icon = GFX_Expand_Combat_Groups_of_the_Working_Class
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Consolidate_the_African_Revolution_at_Home
@@ -866,7 +908,7 @@ focus_tree = {
 		}
 	}
 	focus = {
-		id = DRC_70s_Assassinate_Ethnic_Nationalists
+		id = DRC_70s_Improve_Literacy_Rates
 		icon = GFX_Literacy_Campaign
 		cost = 10
 		prerequisite = {
@@ -887,7 +929,7 @@ focus_tree = {
 		icon = GFX_femelections
 		cost = 10
 		prerequisite = {
-			focus = DRC_70s_Assassinate_Ethnic_Nationalists
+			focus = DRC_70s_Improve_Literacy_Rates
 		}
 		x = 17
 		y = 10
@@ -913,7 +955,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Offer_Apolitical_Officers_Employment
-		icon = GFX_goal_unknown
+		icon = GFX_rise_of_the_free_officers
 		cost = 10
 		mutually_exclusive = {
 			focus = DRC_70s_Purge_the_Defeated_Congolese_Military
@@ -935,7 +977,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Purge_the_Defeated_Congolese_Military
-		icon = GFX_unknown
+		icon = GFX_purge_gottwald
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Launch_the_Show_Trials
@@ -950,6 +992,7 @@ focus_tree = {
 				ideology = communism
 				popularity = 0.1
 			}
+			remove_ideas = CHI_incompetent_officers
 			add_timed_idea = {
 				idea = CHI_incompetent_officers
 				days = 350
@@ -1070,8 +1113,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Outlaw_Female_Genital_Mutilation
-		icon = GFX_unknown
-		icon = GFX_
+		icon = GFX_Socialist_Electoral_Reform
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Embrace_State_Atheism
@@ -1082,6 +1124,9 @@ focus_tree = {
 		x = 27
 		y = 9
 		completion_reward = {
+			add_ideas = idea_young_pioneers
+			add_stability = 0.03
+			add_political_power = 50
 		}
 	}
 	focus = {
@@ -1161,7 +1206,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Bring_Power_Plants_Back_Online
-		icon = GFX_2nd_Electric_Program
+		icon = GFX_coking_plant
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Repair_Dirt_Roads_in_Local_Villages
@@ -1329,7 +1374,7 @@ focus_tree = {
 			}
 			HUN = {
 				add_opinion_modifier = {
-					target = PDG
+					target = ROOT
 					modifier = medium_increase
 				}
 			}
@@ -1339,7 +1384,7 @@ focus_tree = {
 			}
 			POL = {
 				add_opinion_modifier = {
-					target = PDG
+					target = ROOT
 					modifier = medium_increase
 				}
 			}
@@ -1349,7 +1394,7 @@ focus_tree = {
 			}
 			ROM = {
 				add_opinion_modifier = {
-					target = PDG
+					target = ROOT
 					modifier = medium_increase
 				}
 			}
@@ -1359,7 +1404,7 @@ focus_tree = {
 			}
 			CZE = {
 				add_opinion_modifier = {
-					target = PDG
+					target = ROOT
 					modifier = medium_increase
 				}
 			}
@@ -1369,7 +1414,7 @@ focus_tree = {
 			}
 			DDR = {
 				add_opinion_modifier = {
-					target = PDG
+					target = ROOT
 					modifier = medium_increase
 				}
 			}
@@ -1379,7 +1424,7 @@ focus_tree = {
 			}
 			BUL = {
 				add_opinion_modifier = {
-					target = PDG
+					target = ROOT
 					modifier = medium_increase
 				}
 			}
@@ -1409,7 +1454,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Rally_Obote_Supporters
-		icon = GFX_goal_unknown
+		icon = GFX_RU_Rally_Intelligenista_and_Military
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Consolidate_the_African_Revolution_Abroad
@@ -1451,7 +1496,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Attempt_to_Depose_the_Reactionary_Ugandan_Government
-		icon = GFX_goal_unknown
+		icon = GFX_Generic_Government
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Rally_Obote_Supporters
@@ -1499,13 +1544,8 @@ focus_tree = {
 						picture = "gfx/leaders/UGA/Milton_Obote.dds"
 						ideology = liberal_communism
 					}
-					SOV = {
-						add_to_array = { sphere_tag_list = UGA.id }
-					}
-					set_country_flag = Is_In_Sphere
-					set_variable = {
-						Sphere_Leader = SOV.id
-						}
+					set_temp_variable = { New_sphere_leader = SOV.id }
+					add_to_sphere = yes
 					add_ideas = Soaring_Criminality
 					add_ideas = Government_Extremely_Unpopular
 				}
@@ -1513,8 +1553,8 @@ focus_tree = {
 		}
 	}
 	focus = {
-		id = DRC_70s_Stabilize_Kampala 
-		icon = GFX_unknown
+		id = DRC_70s_Stabilize_Kampala
+		icon = GFX_Stabilize_the_Party
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Attempt_to_Depose_the_Reactionary_Ugandan_Government
@@ -1543,13 +1583,13 @@ focus_tree = {
 				idea = fortification_build_up
 				days = 1000
 			}
-			set_variable = { THIS.idea_len_@token:fortification_build_up = 100 }
+			set_variable = { THIS.idea_len_@token:fortification_build_up = 1000 }
 			set_variable = { THIS.idea_date_@token:fortification_build_up = global.num_days }
 		}
 	}
 	focus = {
 		id = DRC_70s_Invite_Nyrere_to_Kinshasa
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_diplomacy_flags_of_the_delegations
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Consolidate_the_African_Revolution_Abroad
@@ -1573,7 +1613,7 @@ focus_tree = {
 					target = DOC
 					modifier = large_increase
 				}
-			}		
+			}
 			TZN = {
 				add_popularity = {
 					ideology = communism
@@ -1584,7 +1624,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Demand_the_Creation_of_a_One_Party_State
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_annulled_charter
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Invite_Nyrere_to_Kinshasa
@@ -1624,13 +1664,8 @@ focus_tree = {
 						ideology = socialist
 						popularity = 0.5
 					}
-					SOV = {
-						add_to_array = { sphere_tag_list = TZN.id }
-					}
-					set_country_flag = Is_In_Sphere
-					set_variable = {
-						Sphere_Leader = SOV.id
-						}
+					set_temp_variable = { New_sphere_leader = SOV.id }
+					add_to_sphere = yes
 					add_ideas = Soaring_Criminality
 					add_ideas = Government_Extremely_Unpopular
 				}
@@ -1639,7 +1674,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Endorse_Ujamaa
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_diplomacy_globe_handshake
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Invite_Nyrere_to_Kinshasa
@@ -1691,7 +1726,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Cross_the_Rwandan_Border
-		icon = GFX_goal_unknown
+		icon = GFX_FadayeenIslamFocus
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Construct_Fortifications_in_Orientale
@@ -1716,7 +1751,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Annex_Burundi
-		icon = GFX_goal_unknown
+		icon = GFX_Annex_Namibia
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Cross_the_Rwandan_Border
@@ -1726,7 +1761,7 @@ focus_tree = {
 		completion_reward = {
 			annex_country = {
 				target = BRD
-				
+
 			}
 			every_state = {
 				limit = {
@@ -1738,7 +1773,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Intervene_in_the_Central_African_Republic
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_military_charging_soldier
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Consolidate_the_African_Revolution_Abroad
@@ -1756,7 +1791,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Pressure_FPP_to_Endorse_Marxism
-		icon = GFX_goal_unknown
+		icon = GFX_FPO_Victory_1956
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Intervene_in_the_Central_African_Republic
@@ -1774,7 +1809,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Demand_Zambian_Submission
-		icon = GFX_goal_unknown
+		icon = GFX_Demand_Ezurum
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Consolidate_the_African_Revolution_Abroad
@@ -1813,20 +1848,15 @@ focus_tree = {
 						ideology = socialist
 						popularity = 0.5
 					}
-					SOV = {
-						add_to_array = { sphere_tag_list = ZAM.id }
-					}
-					set_country_flag = Is_In_Sphere
-					set_variable = {
-						Sphere_Leader = SOV.id
-						}
+					set_temp_variable = { New_sphere_leader = SOV.id }
+					add_to_sphere = yes
 				}
 			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Exchange_Ethnic_Minorities
-		icon = GFX_goal_unknown
+		icon = GFX_Comrades_in_the_east
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Demand_Zambian_Submission
@@ -1838,7 +1868,7 @@ focus_tree = {
 			538 = {
 				add_manpower = -25436
 				set_variable = {
-					culture^0 = 78 
+					culture^0 = 78
 				}
 				set_variable = {
 					culture^1 = 0
@@ -1852,7 +1882,7 @@ focus_tree = {
 				random_owned_controlled_state = {
 					add_manpower = 25436
 					set_variable = {
-						culture^0 = 308 
+						culture^0 = 308
 					}
 					set_variable = {
 						culture^1 = 0
@@ -1866,7 +1896,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Allow_Kaunda_to_Stay_in_Power
-		icon = GFX_goal_unknown
+		icon = GFX_Allow_military_service_in_the_KGB
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Demand_Zambian_Submission
@@ -1915,20 +1945,29 @@ focus_tree = {
 			focus = DRC_70s_Consolidate_the_African_Revolution_Abroad
 		}
 		available = {
+			country_exists = SOV
 			country_exists = MZB
+		}
+		bypass = {
+			NOT = { country_exists = MZB }
 		}
 		x = 52
 		y = 7
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 7000
-				producer = CUM
+			MZB = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 7000
+					producer = SOV
+				}
 			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Request_Greater_Soviet_Aid
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_Rely_on_Soviet_Imports
 		cost = 10
 		prerequisite = {
@@ -1937,6 +1976,30 @@ focus_tree = {
 		x = 52
 		y = 8
 		completion_reward = {
+			add_political_power = 50
+			if = {
+				limit = {
+					country_exists = SOV
+				}
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 5000
+					producer = SOV
+				}
+				add_equipment_to_stockpile = {
+					type = artillery_equipment_1
+					amount = 300
+					producer = SOV
+				}
+				add_opinion_modifier = {
+					target = SOV
+					modifier = medium_increase
+				}
+			}
+			else = {
+				army_experience = 15
+				add_stability = 0.03
+			}
 		}
 	}
 	focus = {
@@ -1949,11 +2012,13 @@ focus_tree = {
 		x = 52
 		y = 9
 		completion_reward = {
+			add_ideas = volunteer_corps_focus
+			army_experience = 25
 		}
 	}
 	focus = {
 		id = DRC_70s_Invade_Malawi
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_production_factory_and_hardhat
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Found_the_Congolese_First_Volunteer_Corps
@@ -1980,7 +2045,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Redraw_the_Borders
-		icon = GFX_goal_unknown
+		icon = GFX_FadayeenIslamFocus
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Invade_Malawi
@@ -2015,7 +2080,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_The_Bulwark_Against_the_Reactionary_Apartheid_Governments.
-		icon = GFX_goal_unknown
+		icon = GFX_Enact_Apartheid
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Pressure_FPP_to_Endorse_Marxism
@@ -2028,7 +2093,7 @@ focus_tree = {
 		completion_reward = {
 			if = {
 				limit = { is_in_faction = no }
-				create_faction_from_template = { template = faction_template_generic name = "Kinshasa Treaty Organization" }
+				create_faction_from_template = { template = faction_template_generic name = "Kinshasa Pact" }
 				set_temp_variable = { coalition_new_objective = 0 }
 				set_temp_variable = { coalition_new_target = 0 }
 				coalition_init = yes
@@ -2089,7 +2154,7 @@ focus_tree = {
 					popularity = 0.03
 				}
 				add_popularity = {
-					ideology = social_democratic
+					ideology = Social_Democratic
 					popularity = 0.03
 				}
 				add_popularity = {
@@ -2116,7 +2181,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Begin_Joint_Military_Excersises
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_military_mig15
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Funnel_Heavy_Artillery_to_ZANU_Strongholds
@@ -2136,7 +2201,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Project_Kilimanjaro
-		icon = GFX_goal_unknown
+		icon = GFX_Abandon_Pharaonic_projects
 		cost = 10
 		available = {
 			has_stability > 0.75
@@ -2181,6 +2246,18 @@ focus_tree = {
 		x = 32
 		y = 13
 		completion_reward = {
+			add_tech_bonus = {
+				name = nuclear_bonus
+				bonus = 0.5
+				uses = 1
+				category = nuclear_weapons
+			}
+			add_tech_bonus = {
+				name = nuclear_power_bonus
+				bonus = 0.5
+				uses = 1
+				category = nuclear_reactor
+			}
 		}
 	}
 	focus = {
@@ -2240,7 +2317,7 @@ focus_tree = {
 					target = DOC
 					modifier = large_increase
 				}
-			}		
+			}
 			add_tech_bonus = {
 				name = "Nuclear Bonus"
 				bonus = 0.5
@@ -2295,7 +2372,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Begin_Constructing_Sankuru_Nuclear_Plant
-		icon = GFX_goal_unknown
+		icon = GFX_Expand_Funding_For_AB
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Collaborations_with_Yugoslavia
@@ -2327,19 +2404,23 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_First_Congress_of_the_Simbas
-		icon = GFX_goal_unknown
+		icon = GFX_KKE_Congress
 		cost = 10
 		x = 32
 		y = 16
 		available = {
-			date > 1972.1.1 
+			date > 1972.1.1
 		}
 		completion_reward = {
+			add_political_power = 75
+			add_stability = 0.05
+			army_experience = 15
+			country_event = { id = congo_70s_congress.1 }
 		}
 	}
 	focus = {
-		id = DRC_70s_Found_the_Congolese_People's_Army
-		icon = GFX_goal_unknown
+		id = DRC_70s_Found_the_Congolese_Peoples_Army
+		icon = GFX_Korean_Peoples_Army
 		cost = 10
 		x = 62
 		y = 0
@@ -2351,10 +2432,10 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_The_Congolese_Peoples_Ground_Force
-		icon = GFX_goal_unknown
+		icon = GFX_Austrian_Red_Ground_Force_50s
 		cost = 10
 		prerequisite = {
-			focus = DRC_70s_Found_the_Congolese_People's_Army
+			focus = DRC_70s_Found_the_Congolese_Peoples_Army
 		}
 		x = 62
 		y = 1
@@ -2364,6 +2445,9 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Buy_East_German_AK-47s
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_SOV_adopt_the_akm
 		cost = 10
 		prerequisite = {
@@ -2372,16 +2456,29 @@ focus_tree = {
 		x = 60
 		y = 2
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 10000
-				producer = DDR
+			if = {
+				limit = {
+					country_exists = DDR
+					DDR = { has_tech = infantry_equip_2 }
+				}
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 10000
+					producer = DDR
+				}
+			}
+			else = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 10000
+					producer = SOV
+				}
 			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Increase_Combat_Unit_Standards
-		icon = GFX_goal_unknown
+		icon = GFX_Combat_alchoholism
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_The_Congolese_Peoples_Ground_Force
@@ -2431,10 +2528,10 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_The_Congolese_Peoples_Air_Force
-		icon = GFX_goal_unknown
+		icon = GFX_bulgarian_air_force
 		cost = 10
 		prerequisite = {
-			focus = DRC_70s_Found_the_Congolese_People's_Army
+			focus = DRC_70s_Found_the_Congolese_Peoples_Army
 		}
 		x = 53
 		y = 1
@@ -2444,6 +2541,9 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Import_Soviet_Mig-15s
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_SOV_adopt_the_mig_15
 		cost = 10
 		prerequisite = {
@@ -2455,12 +2555,15 @@ focus_tree = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_2
 				amount = 200
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Convert_Agricultural_Crop_Dusters
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_goal_generic_air_production
 		cost = 10
 		prerequisite = {
@@ -2472,13 +2575,13 @@ focus_tree = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_1
 				amount = 100
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Construct_the_Kinshasa_National_Airport
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_military_transport_aircraft
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Import_Soviet_Mig-15s
@@ -2518,10 +2621,10 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_The_Congolese_Peoples_Navy
-		icon = GFX_goal_unknown
+		icon = GFX_NVN_Peoples_Navy
 		cost = 10
 		prerequisite = {
-			focus = DRC_70s_Found_the_Congolese_People's_Army
+			focus = DRC_70s_Found_the_Congolese_Peoples_Army
 		}
 		x = 71
 		y = 1
@@ -2591,7 +2694,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Begin_Torpedo_Research_and_Development
-		icon = GFX_goal_unknown
+		icon = GFX_establish_short_range_missile_research_facilities
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Construct_the_Moanda_Shipping_Complex
@@ -2609,22 +2712,31 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Continue_the_Path_of_Lumumba
-		icon = GFX_goal_unknown
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DRC_70s_route_lumumba_tt
+				has_country_flag = congo_70s_lumumbist_continuity
+				NOT = { has_country_flag = congo_70s_gizenga_continuity }
+			}
+		}		icon = GFX_generic_focus_politics_hammer_and_sickle_wreath
 		cost = 10
-		mutually_exclusive = {
-			focus = DRC_70s_The_Path_of_Antoine_Gizenga
-		}
 		prerequisite = {
 			focus = DRC_70s_First_Congress_of_the_Simbas
 		}
 		x = 45
 		y = 17
 		completion_reward = {
+			if = {
+				limit = { NOT = { has_country_leader_with_trait = boldy_resistant_to_belgian_imperialism } }
+				add_country_leader_trait = boldy_resistant_to_belgian_imperialism
+			}
+			add_popularity = { ideology = Social_Democratic popularity = 0.05 }
 		}
 	}
 	focus = {
 		id = DRC_70s_Purge_Kabila
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_other_intelligence_report
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Continue_the_Path_of_Lumumba
@@ -2641,7 +2753,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Appoint_Yhombi-Opango_First_General_Officer
-		icon = GFX_goal_unknown
+		icon = GFX_incorperate_Karan_Generals
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Continue_the_Path_of_Lumumba
@@ -2657,8 +2769,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Increase_Hostilities_with_Portugal
-		icon = GFX_unknown
-		icon = GFX_
+		icon = GFX_generic_focus_politics_backroom_deal
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Purge_Kabila
@@ -2680,22 +2791,41 @@ focus_tree = {
 					target = DOC
 					modifier = medium_decrease
 				}
-			}		
+			}
 		}
 	}
 	focus = {
 		id = DRC_70s_The_Path_of_Antoine_Gizenga
-		icon = GFX_goal_unknown
-		cost = 10
-		mutually_exclusive = {
-			focus = DRC_70s_Continue_the_Path_of_Lumumba
+
+		bypass = {
+			has_country_flag = congo_70s_gizenga_continuity
+			NOT = { has_character = DOC_Antoine_Gizenga }
 		}
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DRC_70s_route_gizenga_tt
+				has_country_flag = congo_70s_gizenga_continuity
+				has_character = DOC_Antoine_Gizenga
+			}
+		}		icon = GFX_generic_focus_politics_hammer_and_sickle_wreath
+		cost = 10
 		prerequisite = {
 			focus = DRC_70s_First_Congress_of_the_Simbas
 		}
 		x = 49
 		y = 17
 		completion_reward = {
+			set_politics = { ruling_party = socialist elections_allowed = no }
+			if = {
+				limit = { has_character = DOC_Antoine_Gizenga }
+				add_country_leader_role = {
+					character = DOC_Antoine_Gizenga
+					promote_leader = yes
+					country_leader = { ideology = democratic_socialist }
+				}
+			}
+			add_popularity = { ideology = socialist popularity = 0.05 }
 		}
 	}
 	focus = {
@@ -2759,12 +2889,12 @@ focus_tree = {
 					target = DOC
 					modifier = medium_decrease
 				}
-			}		
+			}
 		}
 	}
 	focus = {
 		id = DRC_70s_Expand_Funding_to_Pan-African_Parties
-		icon = GFX_goal_unknown
+		icon = GFX_Continue_Funding_the_Alliance_of_Germans_Party_for_Unity_Peace_and_Freedom
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Develop_Dar_Es_Salaam
@@ -2804,7 +2934,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Move_Troops_into_the_Kingdom_of_Kongo
-		icon = GFX_goal_unknown
+		icon = GFX_Persian_immigration
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Expand_Funding_to_Pan-African_Parties
@@ -2834,13 +2964,13 @@ focus_tree = {
 					target = DOC
 					modifier = medium_decrease
 				}
-			}		
+			}
 			annex_country = {
 				target = FNL
 			}
-			every_state = {
+			every_owned_state = {
 				limit = {
-					is_controlled_by = FNL
+					is_core_of = FNL
 				}
 				add_core_of = DOC
 			}
@@ -2866,15 +2996,23 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Begin_Congolese_Economic_Reform
-		icon = GFX_goal_unknown
+		icon = GFX_vegetable_gardens
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_Move_Troops_into_the_Kingdom_of_Kongo
 		}
-		
+
 		x = 47
 		y = 22
 		completion_reward = {
+			if = {
+				limit = { 902 = { NOT = { is_owned_by = ROOT } owner = { exists = yes } } }
+				902 = {
+					owner = {
+						ROOT = { create_wargoal = { type = annex_everything target = PREV } }
+					}
+				}
+			}
 		}
 	}
 	focus = {
@@ -2890,6 +3028,58 @@ focus_tree = {
 		x = 45
 		y = 23
 		completion_reward = {
+			add_political_power = 50
+			if = {
+				limit = {
+					cwic_economy_enabled = yes
+					country_exists = SOV
+				}
+				set_temp_variable = {
+					debt_forgive_found_temp = 0
+				}
+				for_each_loop = {
+					array = debtTotalsArray
+					index = i
+					if = {
+						limit = {
+							check_variable = {
+								debtOwnerArray^i = SOV.id
+							}
+							check_variable = {
+								debtTotalsArray^i > 0
+							}
+						}
+						set_temp_variable = {
+							debt_forgive_found_temp = 1
+						}
+					}
+				}
+				if = {
+					limit = {
+						check_variable = {
+							debt_forgive_found_temp = 1
+						}
+					}
+					set_temp_variable = {
+						debt_forgive_share_temp = 0.25
+					}
+					set_temp_variable = {
+						debt_forgive_lender_temp = SOV.id
+					}
+					set_temp_variable = {
+						debt_forgive_payer_temp = 0
+					}
+					cwic_forgive_debt = yes
+				}
+				else = {
+					add_stability = 0.03
+					army_experience = 10
+				}
+			}
+			else = {
+				add_stability = 0.03
+				army_experience = 10
+			}
 		}
 	}
 	focus = {
@@ -2919,9 +3109,8 @@ focus_tree = {
 					is_coastal = yes
 				}
 				custom_effect_tooltip = Red_Tourism_Huge_TT
-				add_to_variable = {
-					tourism_infrastructure = global.TIHistoricalSiteReligious
-				}
+				set_temp_variable = { tourism_infrastructure_change = global.TIHistoricalSiteReligious }
+				cwic_add_tourism_infrastructure = yes
 			}
 		}
 	}
@@ -2946,7 +3135,7 @@ focus_tree = {
 					target = DOC
 					modifier = medium_increase
 				}
-			}		
+			}
 		}
 	}
 	focus = {
@@ -2970,7 +3159,7 @@ focus_tree = {
 					target = DOC
 					modifier = medium_increase
 				}
-			}		
+			}
 		}
 	}
 	focus = {
@@ -2986,6 +3175,11 @@ focus_tree = {
 		x = 49
 		y = 23
 		completion_reward = {
+			if = {
+				limit = { cwic_economy_enabled = yes check_variable = { economic_y_axis < 18 } }
+				step_towards_market = yes
+			}
+			else = { add_stability = 0.03 }
 		}
 	}
 	focus = {
@@ -3001,6 +3195,16 @@ focus_tree = {
 		x = 47
 		y = 24
 		completion_reward = {
+			if = {
+				limit = {
+					cwic_economy_enabled = yes
+					check_variable = { CWIC_black_market_pressure > 0.45 }
+					NOT = { has_country_flag = Black_Market_Raids }
+				}
+				cwic_action_black_market_enforcement_campaign = yes
+				clamp_variable = { var = CWIC_black_market_pressure min = 0 max = 1 }
+			}
+			else = { add_stability = 0.03 add_political_power = 25 }
 		}
 	}
 	focus = {
@@ -3060,7 +3264,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_The_First_Seven_Year_Plan
-		icon = GFX_goal_unknown
+		icon = GFX_Begin_the_7_year_plan
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_First_Congress_of_the_Simbas
@@ -3246,9 +3450,8 @@ focus_tree = {
 			build_railway = {
 			    level = 2
 			    build_only_on_allied = yes
-			    path = { 14804 14811 14807 }
-			    start_province = 14727
-			    target_province = 14814
+			    start_province = 14678
+			    target_province = 13586
 			}
 		}
 	}
@@ -3488,25 +3691,32 @@ focus_tree = {
 		completion_reward = {
 			every_country = {
 				limit = {
+					NOT = { tag = DOC }
 					capital_scope = {
 						is_on_continent = africa
 					}
-					has_government = communism
-					has_government = socialist
+					OR = {
+						has_government = communism
+						has_government = socialist
+						has_government = maoism
+					}
 				}
 				add_offsite_building = {
 					type = agri_industrial_complex
 					level = 1
 				}
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = ROOT.id }
-				set_temp_variable = { influence_target = THIS.id }
 			}
 		}
 	}
 	focus = {
 		id = DRC_70s_The_Simba_Coup
-		icon = GFX_goal_unknown
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DRC_70s_route_simba_tt
+				has_country_flag = congo_70s_simba_radical
+			}
+		}		icon = GFX_Begin_infrastructure_efforts
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_First_Congress_of_the_Simbas
@@ -3514,10 +3724,31 @@ focus_tree = {
 		x = 16
 		y = 17
 		completion_reward = {
+			country_event = { id = congo_70s_successor.1 }
+			add_stability = -0.03
+			army_experience = 25
+			add_popularity = { ideology = maoism popularity = 0.05 }
 		}
 	}
 	focus = {
 		id = DRC_70s_Mulele
+
+		bypass = {
+			has_country_flag = congo_70s_mulele_successor
+			NOT = { has_character = DOC_pierre_mulele_doc }
+			NOT = { has_character = DOC_Pierre_Mulele }
+		}
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DRC_70s_successor_mulele_tt
+				has_country_flag = congo_70s_mulele_successor
+				OR = {
+					has_character = DOC_pierre_mulele_doc
+					has_character = DOC_Pierre_Mulele
+				}
+			}
+		}
 		icon = GFX_Maoism_Ideology
 		search_filters = {
 			IC_FILTER
@@ -3525,10 +3756,6 @@ focus_tree = {
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_The_Simba_Coup
-		}
-		mutually_exclusive = {
-			focus = DRC_70s_Kabila
-			focus = DRC_70s_Gaston_Soumialot
 		}
 		x = 10
 		y = 18
@@ -3541,11 +3768,31 @@ focus_tree = {
 				ideology = maoism
 				popularity = 0.33
 			}
-			create_country_leader = {
-				name = "Pierre Mulele"
-				picture = "Pierre_Mulele.dds"
-				ideology = maoist
+			if = {
+				limit = { has_character = DOC_pierre_mulele_doc }
+				add_country_leader_role = {
+					character = DOC_pierre_mulele_doc
+					promote_leader = yes
+					country_leader = { ideology = maoist }
+				}
+				set_portraits = {
+					character = DOC_pierre_mulele_doc
+					civilian = { large = "gfx/leaders/DOC/Pierre_Mulele_60s.dds" }
+				}
 			}
+			else_if = {
+				limit = { has_character = DOC_Pierre_Mulele }
+				add_country_leader_role = {
+					character = DOC_Pierre_Mulele
+					promote_leader = yes
+					country_leader = { ideology = maoist }
+				}
+				set_portraits = {
+					character = DOC_Pierre_Mulele
+					civilian = { large = "gfx/leaders/DOC/Pierre_Mulele_60s.dds" }
+				}
+			}
+
 		}
 	}
 	focus = {
@@ -3715,7 +3962,7 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Sacrifice_for_Progress
-		icon = GFX_Sacrifce_to_Progress
+		icon = GFX_generic_focus_politics_petition
 		search_filters = {
 			IC_FILTER
 		}
@@ -3751,17 +3998,25 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Kabila
-		icon = GFX_FocusLaurentDesireKabila
+
+		bypass = {
+			has_country_flag = congo_70s_kabila_successor
+			NOT = { has_character = DOC_Laurent_Desire_Kabila }
+		}
+
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DRC_70s_successor_kabila_tt
+				has_country_flag = congo_70s_kabila_successor
+				has_character = DOC_Laurent_Desire_Kabila
+			}
+		}		icon = GFX_FocusLaurentDesireKabila
 		search_filters = {
 			IC_FILTER
 		}
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_The_Simba_Coup
-		}
-		mutually_exclusive = {
-			focus = DRC_70s_Mulele
-			focus = DRC_70s_Gaston_Soumialot
 		}
 		x = 22
 		y = 18
@@ -3774,10 +4029,17 @@ focus_tree = {
 				ideology = socialist
 				popularity = 0.33
 			}
-			create_country_leader = {
-				name = "Laurent-Désiré Kabila"
-				picture = "Gaston_Soumialot.dds"
-				ideology = socialism
+			if = {
+				limit = { has_character = DOC_Laurent_Desire_Kabila }
+				add_country_leader_role = {
+					character = DOC_Laurent_Desire_Kabila
+					promote_leader = yes
+					country_leader = { desc = POLITICS_LAURENT_DESIRE_KABILA_DESC ideology = african_socialism }
+				}
+				set_portraits = {
+					character = DOC_Laurent_Desire_Kabila
+					civilian = { large = "gfx/leaders/DOC/Laurent-Desire_Kabila_90s.dds" }
+				}
 			}
 		}
 	}
@@ -4092,6 +4354,22 @@ focus_tree = {
 	}
 	focus = {
 		id = DRC_70s_Gaston_Soumialot
+		bypass = {
+			OR = {
+				AND = {
+					has_country_flag = congo_70s_soumialot_successor
+					NOT = { has_character = DOC_Gaston_Soumialot }
+				}
+				has_country_flag = congo_70s_incumbent_successor
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DRC_70s_successor_soumialot_tt
+				has_country_flag = congo_70s_soumialot_successor
+				has_character = DOC_Gaston_Soumialot
+			}
+		}
 		icon = GFX_Maos_Literary_Works
 		search_filters = {
 			IC_FILTER
@@ -4099,10 +4377,6 @@ focus_tree = {
 		cost = 10
 		prerequisite = {
 			focus = DRC_70s_The_Simba_Coup
-		}
-		mutually_exclusive = {
-			focus = DRC_70s_Kabila
-			focus = DRC_70s_Mulele
 		}
 		x = 16
 		y = 18
@@ -4115,11 +4389,15 @@ focus_tree = {
 				ideology = maoism
 				popularity = 0.33
 			}
-			create_country_leader = {
-				name = "Gaston Soumialot"
-				picture = "Gaston_Soumialot.dds"
-				ideology = maoist
+			if = {
+				limit = { has_character = DOC_Gaston_Soumialot }
+				add_country_leader_role = {
+					character = DOC_Gaston_Soumialot
+					promote_leader = yes
+					country_leader = { ideology = maoist }
+				}
 			}
+
 		}
 	}
 	focus = {

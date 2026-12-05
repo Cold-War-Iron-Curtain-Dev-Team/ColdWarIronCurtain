@@ -35,17 +35,55 @@ DIPLOMACY_GUARANTEE_ENABLE_TRIGGER_OVERRIDES_GAME = {
 		always = no
 	}
 }
+cwic_afghan_war_local = {
+	OR = { tag = AFG tag = AGN tag = SEE tag = TAL tag = LOP }
+}
+
+cwic_afghan_war_opposition_at_war = {
+	OR = { has_war_with = AGN has_war_with = SEE has_war_with = TAL has_war_with = LOP }
+}
+
+cwic_afghan_war_call_restricted = {
+	has_global_flag = AFGHANISTAN_SOV_WAR
+	OR = {
+		AND = {
+			cwic_afghan_war_local = yes
+			OR = { has_war_with = AFG cwic_afghan_war_opposition_at_war = yes }
+		}
+		AND = {
+			tag = SOV
+			cwic_afghan_war_opposition_at_war = yes
+		}
+	}
+}
+
 DIPLOMACY_JOIN_ALLY_ENABLE_TRIGGER = {
+	custom_trigger_tooltip = {
+		tooltip = CWIC_AFGHAN_WAR_ISOLATED_TT
+		NOT = {
+			OR = {
+				AND = {
+					FROM = { cwic_afghan_war_call_restricted = yes }
+					NOT = { cwic_afghan_war_local = yes }
+				}
+				AND = {
+					cwic_afghan_war_local = yes
+					cwic_afghan_war_call_restricted = yes
+					FROM = { NOT = { cwic_afghan_war_local = yes } }
+				}
+			}
+		}
+	}
 	OR = {
 		custom_trigger_tooltip = {
 			tooltip = NATO_ARTICLE_5_NO_TT
 			NOT = { is_in_faction_with = USA }
-			NOT = { has_idea = nato_member }
+			NOT = { is_nato_member = yes }
 		}
 		custom_trigger_tooltip = {
 			tooltip = NATO_ARTICLE_5_TT
 			is_in_faction_with = USA
-			has_idea = nato_member
+			is_nato_member = yes
 			OR = {
 				FROM = {
 					is_subject_of = ROOT
@@ -70,6 +108,21 @@ DIPLOMACY_JOIN_ALLY_ENABLE_TRIGGER = {
 	}
 }
 DIPLOMACY_CALL_ALLY_ENABLE_TRIGGER = {
+	custom_trigger_tooltip = {
+		tooltip = CWIC_AFGHAN_WAR_ISOLATED_TT
+		NOT = {
+			OR = {
+				AND = {
+					cwic_afghan_war_call_restricted = yes
+					FROM = { NOT = { cwic_afghan_war_local = yes } }
+				}
+				AND = {
+					NOT = { cwic_afghan_war_local = yes }
+					FROM = { cwic_afghan_war_local = yes cwic_afghan_war_call_restricted = yes }
+				}
+			}
+		}
+	}
 	NOT = {
 		AND = {
 			tag = WPA
@@ -81,12 +134,12 @@ DIPLOMACY_CALL_ALLY_ENABLE_TRIGGER = {
 		custom_trigger_tooltip = {
 			tooltip = NATO_ARTICLE_5_NO_TT
 			NOT = { is_in_faction_with = USA }
-			NOT = { has_idea = nato_member }
+			NOT = { is_nato_member = yes }
 		}
 		custom_trigger_tooltip = {
 			tooltip = NATO_ARTICLE_5_TT
 			is_in_faction_with = USA
-			has_idea = nato_member
+			is_nato_member = yes
 			OR = {
 				FROM = {
 					is_subject_of = ROOT
@@ -187,15 +240,7 @@ DIPLOMACY_LEND_LEASE_ENABLE_TRIGGER = {
 	# country with a nonzero Sphere_Leader passed against anyone).
 	custom_trigger_tooltip = {
 		tooltip = Same_Sphere_Requirement_TT
-		OR = {
-			check_variable = {
-				ROOT.Sphere_Leader = FROM.Sphere_Leader
-			}
-			AND = {
-				NOT = { check_variable = { ROOT.Sphere_Leader = 0 } }
-				FROM = { is_in_faction_with = ROOT }
-			}
-		}
+		CWIC_sphere_diplomacy_access = yes
 	}
 	# PERF: else_if chain instead of 5 independent ifs - evaluates
 	# has_game_rule once for the common FREE/LIMITED cases instead of 5 times.
@@ -261,15 +306,7 @@ DIPLOMACY_INCOMING_LEND_LEASE_ENABLE_TRIGGER = {
 	# AND nonzero sphere AND faction) - now matches outgoing trigger logic.
 	custom_trigger_tooltip = {
 		tooltip = Same_Sphere_Requirement_TT
-		OR = {
-			check_variable = {
-				ROOT.Sphere_Leader = FROM.Sphere_Leader
-			}
-			AND = {
-				NOT = { check_variable = { ROOT.Sphere_Leader = 0 } }
-				FROM = { is_in_faction_with = ROOT }
-			}
-		}
+		CWIC_sphere_diplomacy_access = yes
 	}
 	if = {
 		limit = {
@@ -410,26 +447,6 @@ DIPLOMACY_KICK_FROM_FACTION_ENABLE_TRIGGER = {
 }
 
 DIPLOMACY_SEND_VOLUNTEERS_ENABLE_TRIGGER = {
-	OR = {
-		custom_trigger_tooltip = {
-			tooltip = Same_Sphere_Requirement_TT
-			OR = {
-				check_variable = {
-					ROOT.Sphere_Leader = FROM.Sphere_Leader
-				}
-				AND = {
-					NOT = { check_variable = { ROOT.Sphere_Leader = 0 } }
-					FROM = { is_in_faction_with = ROOT }
-				}
-			}
-		}
-		custom_trigger_tooltip = {
-			tooltip = Special_Exception_TT
-			check_variable = {
-				ROOT.Volunteer_Allowance^FROM = 1
-			}
-		}
-	}
 }
 
 DIPLOMACY_JOIN_FACTION_ENABLE_TRIGGER = {

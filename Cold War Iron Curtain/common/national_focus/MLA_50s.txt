@@ -405,8 +405,10 @@ focus_tree = {
 					}
 				every_country = {
 					limit = {
-						tag = MAL
-						tag = SWK
+						OR = {
+							tag = MAL
+							tag = SWK
+						}
 					}
 					country_event = { id = MLA_Syndies.2 hours = 3 }
 				}
@@ -782,9 +784,11 @@ focus_tree = {
 			random_army_leader = {
 				limit = {
 					NOT = {
-						is_character = MLA_abdullah_cd
-						is_character = MLA_shamsiah_fakeh
-						is_character = MLA_chin_peng
+						OR = {
+							is_character = MLA_abdullah_cd
+							is_character = MLA_shamsiah_fakeh
+							is_character = MLA_chin_peng
+						}
 					}
 				}
 				retire = yes
@@ -1008,9 +1012,9 @@ focus_tree = {
 		x = 0
 		y = 2
 		completion_reward = {
-			add_opinion_modifier = {
-				target = MLA
-				modifier = socialist_unity
+			every_other_country = {
+				limit = { OR = { has_government = communism has_government = maoism has_government = trotskyism } }
+				add_opinion_modifier = { target = MLA modifier = socialist_unity }
 			}
 			if = {
 				limit = { has_global_flag = ROC_Victory }
@@ -1050,13 +1054,8 @@ focus_tree = {
 			else = {
 				MLA_chin_peng = { promote_character = chin_peng_thought_communist }
 			}
-			SOV = {
-				add_to_array = { sphere_tag_list = MLA.id }
-			}
-			set_country_flag = Is_In_Sphere
-			set_variable = {
-				Sphere_Leader = SOV.id
-				}
+			set_temp_variable = { New_sphere_leader = SOV.id }
+			add_to_sphere = yes
 			SOV = {
 				add_opinion_modifier = {
 					target = MLA
@@ -1094,9 +1093,11 @@ focus_tree = {
 			set_cosmetic_tag = MLA_Nanyang
 			every_state = {
 				limit = {
-					is_core_of = NBO
-					is_core_of = SWK
-					is_core_of = BRU
+					OR = {
+						is_core_of = NBO
+						is_core_of = SWK
+						is_core_of = BRU
+					}
 				}
 				add_core_of = MLA
 			}
@@ -1124,10 +1125,12 @@ focus_tree = {
 			hidden_effect = {
 				every_country = {
 					limit = {
-						original_tag = ENG
-						original_tag = SWK
-						original_tag = NBO
-						original_tag = BRU
+						OR = {
+							original_tag = ENG
+							original_tag = SWK
+							original_tag = NBO
+							original_tag = BRU
+						}
 					}
 					country_event = { id = MLA_PRC.2 hours = 3 }
 				}
@@ -1998,6 +2001,9 @@ focus_tree = {
 	}
 	focus = {
 		id = MLA_Import_Soviet_Yaks
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_Purchase_Soviet_Yaks
 		search_filters = {
 			IC_FILTER
@@ -2028,6 +2034,9 @@ focus_tree = {
 	}
 	focus = {
 		id = MLA_Purchase_Soviet_Migs
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_Buy_Soviet_MigsADR
 		search_filters = {
 			IC_FILTER
@@ -2043,7 +2052,7 @@ focus_tree = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_2
 				amount = 200
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -2135,7 +2144,7 @@ focus_tree = {
 	}
 	focus = {
 		id = MLA_Construct_Naval_Bases_in_Terengganu
-		icon = GFX_Expand_Wonson_Naval_Base
+		icon = GFX_Las_Calderas_Naval_Base
 		search_filters = {
 			IC_FILTER
 		}
@@ -4143,9 +4152,8 @@ focus_tree = {
 			}
 			custom_effect_tooltip = Red_Tourism_Huge_TT
 			784 = {
-				add_to_variable = {
-					tourism_infrastructure = global.TIHistoricalSiteReligious
-				}
+				set_temp_variable = { tourism_infrastructure_change = global.TIHistoricalSiteReligious }
+				cwic_add_tourism_infrastructure = yes
 			}
 		}
 	}

@@ -150,7 +150,7 @@ country_event = {
 			}
 			create_country_leader = {
 				name = "Emmanuel Bodjollé"
-				picture = "Emmanuel_Bodjolle.dds"
+				picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
 				desc = POLITICS_EMMANUEL_BODJOLLE_DESC
 				ideology = military_junta
 			}
@@ -316,7 +316,10 @@ country_event = {
 				un_member
 			}
 			convert_to_rentier = yes
-			retire_character = DOC_emile_janssens
+			if = {
+				limit = { has_character = DOC_emile_janssens }
+				retire_character = DOC_emile_janssens
+			}
 			remove_ideas = idea_force_publique
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = DOC_ROTC
@@ -352,37 +355,23 @@ country_event = {
 				long_name = "Congolese National Army"
 				name = "CNA"
 			}
-			create_country_leader = {
-				name = "Joseph-Désiré Mobutu"
-				picture = "Joseph-Desire_Mobutu_60s.dds"
-				desc = "POLITICS_JDMOBUTU_DESC"
-				ideology = military_junta
-				traits = {
-					ruthless_political_cut_throat
+			set_portraits = {
+				character = DOC_josephdésiré_mobutu
+				civilian = { large = "gfx/leaders/DOC/Mobutu_Sese_Seko_60sEarly.dds" }
+			}
+			if = {
+				limit = { NOT = { can_be_country_leader = DOC_josephdésiré_mobutu } }
+				add_country_leader_role = {
+					character = DOC_josephdésiré_mobutu
+					promote_leader = yes
+					country_leader = {
+						desc = "POLITICS_JDMOBUTU_DESC"
+						ideology = military_junta
+						traits = { ruthless_political_cut_throat }
+					}
 				}
 			}
-			create_country_leader = {
-				name = "Patrice Lumumba"
-				picture = "Patrice_Lumumba_60s.dds"
-				desc = POLITICS_LAMUMBA_DESC
-				ideology = lumumbism
-				traits = {
-					boldy_resistant_to_belgian_imperialism
-					humanist_egalitarian
-					vehemently_against_tribalism
-					isolated_political_maverick
-				}
-			}
-			init_influence = yes
-			set_variable = { var = domestic_influence_amount value = 1500 }
-			add_to_array = { influence_array = BEL.id }
-			add_to_array = { influence_array_val = 500 }
-			add_to_array = { influence_array = USA.id }
-			add_to_array = { influence_array_val = 400 }
-			add_to_array = { influence_array = SOV.id }
-			add_to_array = { influence_array_val = 200 }
-			add_to_array = { influence_array = PRC.id }
-			add_to_array = { influence_array_val = 50 }
+			promote_character = { character = DOC_Patrice_Lumumba ideology = lumumbism }
 		}
 		news_event = news.1882
 	}
@@ -917,28 +906,71 @@ country_event = {
 	title = decolonization.20.t
 	desc = decolonization.20.d
 	is_triggered_only = yes
-	fire_only_once = yes
 	hidden = yes
-	immediate = {
-		if = {
-			limit = { country_exists = CYP }
-			CYP = {
-				transfer_state = 183
-				transfer_state = 912
+	trigger = {
+		tag = ENG
+		NOT = { has_country_flag = cwic_cyprus_independence_done }
+		OR = {
+			has_game_rule = { rule = CYP_future_of_cyprus_50s option = INDEPENDENCE }
+			AND = {
+				is_historical_focus_on = yes
+				has_game_rule = { rule = CYP_future_of_cyprus_50s option = DEFAULT }
 			}
 		}
+		OR = {
+			NOT = { country_exists = CYP }
+			CYP = { is_subject_of = ENG }
+		}
+		183 = {
+			OR = { is_owned_by = ENG is_owned_by = CYP }
+			OR = { is_controlled_by = ENG is_controlled_by = CYP }
+		}
+		912 = {
+			OR = { is_owned_by = ENG is_owned_by = CYP }
+			OR = { is_controlled_by = ENG is_controlled_by = CYP }
+		}
+		915 = { is_owned_and_controlled_by = ENG }
+	}
+	immediate = {
 		915 = {
 			remove_core_of = CYP
 			remove_core_of = NCY
+			remove_claim_by = CYP
+			remove_claim_by = NCY
 		}
-		set_autonomy = {
-			target = CYP
-			autonomy_state = autonomy_free
+		if = {
+			limit = { NOT = { country_exists = CYP } }
+			release = CYP
 		}
-		CYP = {
-			leave_faction = yes
-			convert_to_rentier = yes
-			add_ideas = un_member
+		if = {
+			limit = { CYP = { is_subject_of = ENG } }
+			set_autonomy = {
+				target = CYP
+				autonomy_state = autonomy_free
+				end_wars = no
+				end_civil_wars = no
+				keep_subjects = yes
+			}
+		}
+		if = {
+			limit = {
+				country_exists = CYP
+				CYP = { is_subject = no }
+			}
+			CYP = {
+				if = {
+					limit = { 183 = { NOT = { is_owned_and_controlled_by = CYP } } }
+					transfer_state = 183
+				}
+				if = {
+					limit = { 912 = { NOT = { is_owned_and_controlled_by = CYP } } }
+					transfer_state = 912
+				}
+				leave_faction = yes
+				convert_to_rentier = yes
+				add_ideas = un_member
+			}
+			set_country_flag = cwic_cyprus_independence_done
 		}
 	}
 	option = {
@@ -1012,6 +1044,10 @@ country_event = {
 			target = ZAM
 			autonomy_state = autonomy_free
 		}
+		set_autonomy = {
+			target = BAR
+			autonomy_state = autonomy_free
+		}
 		ZAM = {
 			leave_faction = yes
 			convert_to_rentier = yes
@@ -1046,10 +1082,6 @@ country_event = {
 		BAR = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = BAR_ZAM
-		}
-		set_autonomy = {
-			target = BAR
-			autonomy_state = autonomy_free
 		}
 		news_event = news.1755
 	}
@@ -1890,6 +1922,9 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 	hidden = yes
+	trigger = {
+		country_exists = SUD
+	}
 	immediate = {
 		set_autonomy = {
 			target = SUD
@@ -2084,7 +2119,7 @@ country_event = {
 				elections_allowed = no
 			}
 			hidden_effect = {
-				set_portraits = { 
+				set_portraits = {
 					character = SWA_Sobhuza_II
 					civilian = { large = "gfx/leaders/SWA/Sobhuza_II_60s.dds" }
 				}
@@ -2117,19 +2152,8 @@ country_event = {
 			convert_to_rentier = yes
 		}
 		if = {
-			limit = { MOR = { is_subject_of = FRA } }
-			FRA = {
-				set_autonomy = {
-					target = MOR
-					autonomy_state = autonomy_free
-				}
-			}
-		}
-		else = {
-			set_autonomy = {
-				target = MOR
-				autonomy_state = autonomy_free
-			}
+			limit = { is_subject = yes }
+			overlord = { end_puppet = ROOT }
 		}
 	}
 	option = {
@@ -2165,21 +2189,21 @@ country_event = {
 					trotskyism = 0
 					socialist = 5
 					Social_Democratic = 35
-					
+
 					democratic = 0
 					Social_Liberalism = 0
 					liberal = 0
 					centrist = 29
-					
+
 					Liberal_Conservatism = 0
 					Christian_Democratic = 8
 					conservative = 8
-					
+
 					neutrality = 0
 					nationalist = 14
 					monarchism = 0
 					fascism = 0
-					
+
 					islamism = 0
 					radical_shiaism = 0
 					Salafism = 0
@@ -2295,10 +2319,6 @@ country_event = {
 				picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
 				ideology = military_junta
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		# BUG FIX: else blocks are now proper siblings to their if blocks
 		if = {
@@ -2323,10 +2343,6 @@ country_event = {
 			drop_cosmetic_tag = yes
 			convert_to_rentier = yes
 			set_cosmetic_tag = SUD_REP
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { socialist = 50 conservative = 25 nationalist = 25 }
 			set_politics = { ruling_party = socialist elections_allowed = no }
 			create_country_leader = {
@@ -2339,15 +2355,10 @@ country_event = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = MRT_FRA
 			convert_to_rentier = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { socialist = 20 conservative = 20 nationalist = 20 neutrality = 40 }
 			set_politics = { ruling_party = neutrality elections_allowed = no }
 			create_country_leader = {
 				name = "Henri Joseph Marie Bernard"
-				picture = "Henri_Joseph_Marie_Bernard_60s.dds"
 				ideology = colonial_regime
 			}
 			set_party_name = {
@@ -2360,10 +2371,6 @@ country_event = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = IVO_FRA
 			convert_to_rentier = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { communism = 20 nationalist = 20 conservative = 60 }
 			set_politics = { ruling_party = conservative elections_allowed = no }
 			create_country_leader = {
@@ -2377,10 +2384,6 @@ country_event = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = VOL_VOLTA_FRA
 			convert_to_rentier = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { socialist = 20 centrist = 20 Liberal_Conservatism = 20 nationalist = 40 }
 			set_politics = { ruling_party = nationalist last_election = "1960.8.5" election_frequency = 48 elections_allowed = no }
 		}
@@ -2388,10 +2391,6 @@ country_event = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = DAH_FRA
 			convert_to_rentier = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { democratic = 50 Social_Liberalism = 25 centrist = 25 }
 			set_politics = { ruling_party = democratic last_election = "1960.1.1" election_frequency = 48 elections_allowed = yes }
 		}
@@ -2399,10 +2398,6 @@ country_event = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = NGR_FRA
 			convert_to_rentier = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { socialist = 20 Social_Democratic = 20 Liberal_Conservatism = 20 nationalist = 40 }
 			set_politics = { ruling_party = nationalist elections_allowed = no }
 		}
@@ -2455,10 +2450,6 @@ country_event = {
 				desc = POLITICS_ALFRED_RAOUL_DESC
 				ideology = left_wing_dictatorship
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		# BUG FIX: else block is now a proper sibling to the if block for CHA/CAR/GAB/MAD
 		if = {
@@ -2478,10 +2469,6 @@ country_event = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = CHA_FRA
 			convert_to_rentier = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { centrist = 11 conservative = 22 nationalist = 67 }
 			set_politics = { ruling_party = nationalist last_election = "1945.1.1" election_frequency = 48 elections_allowed = no }
 		}
@@ -2489,10 +2476,6 @@ country_event = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = CAR_FRA
 			convert_to_rentier = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { democratic = 25 Social_Liberalism = 25 nationalist = 50 }
 			set_politics = { ruling_party = nationalist elections_allowed = no }
 		}
@@ -2500,10 +2483,6 @@ country_event = {
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = GAB_FRA
 			convert_to_rentier = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			set_popularities = { communism = 25 nationalist = 25 conservative = 50 }
 			set_politics = { ruling_party = conservative elections_allowed = no }
 		}
@@ -2514,10 +2493,6 @@ country_event = {
 			convert_to_rentier = yes
 			set_popularities = { socialist = 20 Social_Liberalism = 20 nationalist = 20 Social_Democratic = 40 }
 			set_politics = { ruling_party = Social_Democratic elections_allowed = no }
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		news_event = news.1858
 	}
@@ -3068,6 +3043,10 @@ country_event = {
 	fire_only_once = yes
 	hidden = yes
 	immediate = {
+		if = {
+			limit = { NOT = { country_exists = MZB } country_exists = DOC DOC = { has_completed_focus = DRC_70s_Drastically_Increase_Support_to_FREMLO } }
+			DOC = { uncomplete_national_focus = { focus = DRC_70s_Drastically_Increase_Support_to_FREMLO } }
+		}
 		if = {
 			limit = { MZB = { is_subject_of = ROOT } }
 			set_autonomy = { target = MZB autonomy_state = autonomy_free }

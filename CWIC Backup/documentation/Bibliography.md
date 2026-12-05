@@ -1,0 +1,1434 @@
+# Bibliography
+
+The sources behind the mod's researched events, gathered from the `# Sources:` comments above
+the events in `Cold War Iron Curtain/events/`. The comments are the record. This document is
+rebuilt from them and is never edited by hand:
+
+    python -I -B _tools/intelligence/sources_index.py
+
+The release test fails when this file no longer matches the comments.
+
+Events with a sources comment: 152. Source entries: 706. Prose notes: 1. Marked as invention: 0.
+
+## The Cultural and Technological Museum
+
+### `CWIC_Museum_events.txt`
+
+Events with a sources comment: 152.
+
+- Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
+  - cited by: cwic_museum.58
+- Adam Engst, "System 7.0 in 91", TidBITS, 17 September 1990. https://tidbits.com/1990/09/17/system-7-0-in-91/
+  - cited by: cwic_museum.55
+- Adam Engst, "System Version News", TidBITS, 13 May 1991. https://tidbits.com/1991/05/13/system-version-news/
+  - cited by: cwic_museum.55
+- Adok, "Interview with GORE / Future Crew", Hugi diskmag issue 24, dated 13 December 2001 (telephone interview with Samuli Syvahuoko). https://hugi.scene.org/online/hugi24/demoscene%20interviews%20adok%20interview%20with%20gore.htm. PRIMARY (the founder's own account, retrospective, set down by the interviewer)
+  - cited by: cwic_museum.208
+- Advanced Micro Devices, Inc., Annual Report on Form 10-K405 for fiscal 1999, filed with the US Securities and Exchange Commission 21 March 2000, Items 1 and 2. https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-001494.txt
+  - cited by: cwic_museum.6
+- Advanced Micro Devices, Inc., Form 8-K filed 21 April 2000, Exhibit 99.1 (press release of 12 April 2000 on first-quarter 2000 results). https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-002268.txt
+  - cited by: cwic_museum.6
+- Aketagawa Susumu (the film's sound director) with Iwata Mitsuo (the voice of Kaneda), "Oto Monogatari" column vol. 32, anime.eiga.com (Anime Hack), 2 January 2020, read 2026-12-02. https://anime.eiga.com/news/column/aketagawa_oto/110237/ . PRIMARY (a maker's own account, given in 2020)
+  - cited by: cwic_museum.98
+- Akihiro Yokoi (inventor), Bandai Co., Ltd. and Wiz KK (assignees), "Simulation device for fostering a virtual creature", United States Patent 5,966,526, filed 11 June 1997 (priority 18 March 1997), published 12 October 1999. https://patents.google.com/patent/US5966526A/en . PRIMARY (patent; filed after the launch)
+  - cited by: cwic_museum.78
+- Alain Legault and Janet Matey (Matrox Electronic Systems Ltd., Dorval), "Professional Video Under 32-bit Windows Operating Systems", SMPTE Journal, December 1996, pp. 760-767. https://journal.smpte.org/periodicals/SMPTE%20Journal/105/12/9/07243645.pdf
+  - cited by: cwic_museum.2
+- allcinema, "AKIRA" (Japanese), read 2026-12-02. https://www.allcinema.net/cinema/89993 . SECONDARY (film database)
+  - cited by: cwic_museum.98
+- allcinema, "Bishojo Senshi Sailor Moon" (TV, 1992), database entry, read 2026-12-02. https://www.allcinema.net/cinema/89060 . SECONDARY (film database). Supports (cross-check): "1992/03/07 - 1993/02/27 | Terebi Asahi" (TV Asahi); director Sato Jun'ichi (Junichi Sato)
+  - cited by: cwic_museum.97
+- "Amstrad man puts his stomach on the line for delivery", news item, Your Computer, June 1984, p. 47 (same scan)
+  - cited by: cwic_museum.20
+- Andrew S. Tanenbaum, "Some Notes on the 'Who wrote Linux' Kerfuffle", Release 1.5, Vrije Universiteit Amsterdam, 2004. https://www.cs.vu.nl/~ast/brown/
+  - cited by: cwic_museum.64
+- Andy Hertzfeld, "The Times They Are A-Changin'", folklore.org. https://www.folklore.org/The_Times_They_Are_A-Changin.html
+  - cited by: cwic_museum.150
+- Andy Hertzfeld, "The Times They Are A-Changin'", folklore.org (the Macintosh team member's own published account). https://www.folklore.org/The_Times_They_Are_A-Changin.html
+  - cited by: cwic_museum.50
+- Animate Times, "Bishojo Senshi Sailor Moon" series page (tag 1109), read 2026-12-02. https://www.animatetimes.com/tag/details.php?id=1109 . SECONDARY (anime trade news site)
+  - cited by: cwic_museum.97
+- Animate Times, "Kingyo Chuiho!" (Goldfish Warning!) series page (tag 9139), read 2026-12-02. https://www.animatetimes.com/tag/details.php?id=9139 . SECONDARY
+  - cited by: cwic_museum.97
+- anime.eiga.com, "AKIRA" film page (Japanese), read 2026-12-02. https://anime.eiga.com/movie/102514/ . SECONDARY (film database)
+  - cited by: cwic_museum.98
+- anime.eiga.com, "Meitantei Holmes Aoi Ruby no maki / Kaitei no Zaiho no maki" (Japanese), read 2026-12-02. https://anime.eiga.com/movie/102613/ . SECONDARY
+  - cited by: cwic_museum.94
+- Anime.eiga.com, "Sen to Chihiro no Kamikakushi" (Japanese), read 2026-12-02. https://anime.eiga.com/program/101064/ . SECONDARY
+  - cited by: cwic_museum.75
+- Anime News Network, "Miyazaki's latest film breaks box office records", 22 July 2001 (20:20 EDT). https://www.animenewsnetwork.com/news/2001-07-22/miyazaki's-latest-film-breaks-box-office-records . CONTEMPORARY
+  - cited by: cwic_museum.175
+- Anime News Network, "Sen To Chihiro Breaks Japanese Box Office Record", 25 July 2001. https://animenewsnetwork.com/news/2001-07-25/sen-to-chihiro-breaks-japanese-box-office-record . CONTEMPORARY
+  - cited by: cwic_museum.75
+- Anime News Network, "Sen To Chihiro Breaks Japanese Box Office Record", 25 July 2001. CONTEMPORARY
+  - cited by: cwic_museum.175
+- "AOU '91 Amyuuzumento Ekisupo PREVIEW", Game Machine No. 398, 1 March 1991, p. 12. https://onitama.tv/gamemachine/pdf/19910301p.pdf (PDF page 7). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.96
+- "AOU ekisupo 91: shutten 46-sha no koma kettei" (unsigned report), Game Machine No. 397, 15 February 1991, p. 2, with the floor plan headed "AOU ekisupo 91 kaijo, 2gatsu 26-27nichi, Nihon Konbenshon Sentaa (Makuhari Messe)". https://onitama.tv/gamemachine/pdf/19910215p.pdf (PDF page 2). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.96
+- "Ape Escape" (preview) and "Coming Soon" (release list compiled by Dan Peluso), Official U.S. PlayStation Magazine, vol. 2 no. 9, June 1999, Ziff Davis, as scanned at the Internet Archive (OCR text read). https://archive.org/details/Official_US_PlayStation_Magazine_Volume_2_Issue_9_1999-06_Ziff_Davis_US . CONTEMPORARY (US; the magazine is SCEA's licensed official magazine). Supports "the first PlayStation game that must be played with an analog controller": "Ape Escape is the first PlayStation game to require the use of a Dual Analog controller"; the controls: "The left stick is used to control Spike while the right stick is used to aim your gadgets and weapons"; "the slingshot is fired by pulling back on the right stick, then releasing"; "SCE's own developers in Japan spent more than two years on it": "Ape Escape has been secretly in development in Japan for more than two years"; the North American plan: "Coming Soon ... June ... Ape Escape / SonyCEA / Action"
+  - cited by: cwic_museum.200
+- "Ape Escape" (review, Finals section), NEXT Generation, issue 56, August 1999, Imagine Media, as scanned at the Internet Archive (OCR text read). https://archive.org/details/NextGeneration56Aug1999 . CONTEMPORARY (US)
+  - cited by: cwic_museum.200
+- Apple Computer (AppleLink), "Info on AV Mac", 28 August 1993. https://discmaster.textfiles.com/view/27145/BBS%20In%20A%20Box%20Volume%20X%20(AMUG)%20(January%201994).bin/AMUG%20Info/AppleLink/Info%20on%20AV%20Mac
+  - cited by: cwic_museum.51
+- Apple Computer, data sheet "Macintosh Quadra 840AV", July 1993, "29-July-93". https://discmaster.textfiles.com/view/13455/September%2093.iso/Apple/Apple%20Systems/Apple%20Releases%2093/Quadra%20840AV
+  - cited by: cwic_museum.151
+- Apple Computer, data sheet "Macintosh Quadra 840AV", literature no. L0512LL/A, marked "July 1993" and "29-July-93" (text on the CD-ROM "Ian & Stuart's Australian Mac 1993 September"). https://discmaster.textfiles.com/view/13455/September%2093.iso/Apple/Apple%20Systems/Apple%20Releases%2093/Quadra%20840AV
+  - cited by: cwic_museum.51
+- Apple Computer, Inc., "7.0 Q&A database" (text), dated 26 May 1991, as archived on the CD "BBS in a Box - Trilogy III". https://discmaster.textfiles.com/view/27149/BBS%20in%20a%20box%20-%20Trilogy%20III.iso/Files/System7%20tools/A/7.0%20Q&A%20database%20(text) . Supports (cross-check): "System 7 runs on all Macintosh computers with two megabytes of RAM and a hard drive"; virtual memory on 68030 machines or a 68020 with a PMMU; features including virtual memory, File Sharing, aliases, Balloon Help, TrueType, Publish and Subscribe, Apple events
+  - cited by: cwic_museum.55
+- Apple Computer, Inc., "Apple Board Announces the Resignation of Chairman and CEO Gil Amelio", press release, Cupertino, 9 July 1997, reprinted by MacTech. https://www.mactech.com/1997/07/09/md1-gil-amelio-resigns
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., "Apple Computer, Inc. Agrees to Acquire NeXT Software Inc.", press release, Cupertino, 20 December 1996, filed as Exhibit 99.1 to Apple's Form 8-K (date of report and filing 24 December 1996), SEC EDGAR. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.56
+- Apple Computer, Inc., "Apple Names Steve Jobs Interim CEO", press release, Cupertino, 16 September 1997, filed as Exhibit 99.1 to Apple's Form 8-K (date of report 24 September 1997, date of earliest event reported 16 September 1997, filed 25 September 1997; copy via EDGAR Online). https://d1lge852tjjqow.cloudfront.net/CIK-0000320193/d2292de7-8573-4ea6-b75d-af9235e2375a.pdf
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., keynote and board releases, Macworld Expo, Boston, 6 August 1997, reprinted by MacTech, "Microsoft and Apple Affirm Commitment to Build Next Generation Software for Macintosh". https://www.mactech.com/1997/08/07/md1-apple-keynote-ms-announcement/
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., press release "Apple Anuncia el Mac OS 9" (Spanish-language version for Latin America of Apple's announcement), dateline Cupertino, California, 5 October 1999, Apple Newsroom (Latin America). https://www.apple.com/la/newsroom/1999/10/05Apple-Announces-Mac-OS-9/ . Supports (my translation from the Spanish): "Las nueve poderosas herramientas para la Internet encabezan la lista de mas de 50 nuevas caracteristicas del Mac OS 9" (nine Internet tools head a list of more than 50 new features); Sherlock 2 searching news and people on the Web, with a Shopping channel comparing products and prices; "Diversos usuarios pueden compartir ahora un Macintosh" (several users can now share a Macintosh) with their own files and settings; Voiceprint Password (log in by speaking); Keychain (stores IDs and passwords); Encryption (protects files); Auto Updating (software updates over the Internet); File Sharing over the Internet; "Los requisitos minimos para ejecutar el Mac OS 9 son un computador Apple basado en PowerPC y 32 MB de RAM fisico" (minimum: a PowerPC-based Apple computer and 32 MB of physical RAM). Accents removed here for the ASCII rule
+  - cited by: cwic_museum.59
+- Apple Computer, Inc., press release "Apple Begins Shipping System 7: More Than 100 New Third-Party Products Announced", dateline San Jose, Calif., 13 May 1991, as posted in full to the Usenet group comp.sys.apple2 by Dave Whitney, 13 May 1991, 19:08 GMT (subject "Apple System 7"). https://utzoo.superglobalmegacorp.com/usenet/b220/comp/sys/apple2/16114.txt
+  - cited by: cwic_museum.55
+- Apple Computer, Inc., press release "Apple Introduces Mac OS 8 - Most Significant Macintosh Operating System Release Since 1984", dateline Cupertino, Calif., 22 July 1997, as reprinted by MacTech (MacTech Daily, MD1), 22 July 1997. https://www.mactech.com/1997/07/22/md1-mac-os-8-ships/
+  - cited by: cwic_museum.57
+- Apple Computer, Inc., press release "Apple's Mac OS 9 To Hit Store Shelves This Weekend", dateline Cupertino, California, 22 October 1999, as reprinted by MacTech (MacTech Daily, MD1), 23 October 1999. https://www.mactech.com/1999/10/23/md1-apples-mac-os-9-to-hit-store-shelves-this-weekend/
+  - cited by: cwic_museum.59
+- Apple Computer, Inc., press release, Cupertino, 20 December 1996, Exhibit 99.1 to Form 8-K filed 24 December 1996. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.154
+- Apple Computer, Inc., press release, Cupertino, 20 December 1996, Exhibit 99.1 to Form 8-K, SEC EDGAR. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.156
+- Apple Computer, Inc., "System 7 Upgrade kits" information sheet ("System 7 Information, Upgrade Information for Apple Products"), dated 10 May 1991, AppleLink, as archived on the CD "BBS in a Box - Macintosh - Volume IV" (January 1992). https://discmaster.textfiles.com/view/1963/BBS%20in%20a%20Box%20-%20Macintosh%20-%20Volume%20IV%20(January%201992)%20(BBS%20in%20a%20Box).iso/AMUG%20Info/AppleLink/System%207%20Upgrade%20kits%20for
+  - cited by: cwic_museum.55
+- Apple Computer, "Macintosh Quadra 840AV and Macintosh Centris 660AV", Noah Price, 29 July 1993. https://discmaster.textfiles.com/view/21175/Eagles_Nest_Mac_Collection_Disc_6.TOAST/Other%20Macintosh%20Text/AV_Info
+  - cited by: cwic_museum.151
+- Apple Computer, "Macintosh Quadra 840AV and Macintosh Centris 660AV", prepared by Noah Price, Hardware Design Team, 29 July 1993. https://discmaster.textfiles.com/view/21175/Eagles_Nest_Mac_Collection_Disc_6.TOAST/Other%20Macintosh%20Text/AV_Info
+  - cited by: cwic_museum.51
+- "Artificial Life" feature, Next Generation No. 23, November 1996, Imagine Media (Internet Archive scan, OCR text). https://archive.org/details/NextGeneration23Nov1996_2400
+  - cited by: cwic_museum.23
+- As for cwic_museum.18.d: eBay Inc. Form S-1 (15 July 1998: sole proprietorship formed in September 1995 in San Jose, California by Pierre M. Omidyar; Tufts computer science graduate; Ink Development Corp. co-founder; General Magic developer services engineer; person-to-person online trading); Verisign RDAP record for ebay.com (registered 4 August 1995); Lily Rothman, TIME, 3 September 2015, secondary (founded as AuctionWeb on 3 September 1995 from home); Wikipedia "eBay", secondary (broken laser pointer test listing)
+  - cited by: cwic_museum.118
+- As for cwic_museum.19.d: PayPal, Inc. Form S-1/A (14 February 2002: X.com Corporation incorporated March 1999 by Zip2 co-founder Elon Musk for Internet banking; Confinity, Inc. co-founded December 1998 by Peter Thiel and Max Levchin; PayPal launched October 1999 to send money to any email address from credit card, bank account or balance; 30 March 2000 merger in Palo Alto with X.com surviving, Musk, Thiel and Levchin on the board and Levchin as chief technology officer)
+  - cited by: cwic_museum.119
+- As for cwic_museum.200.d: Famitsu.com PlayStation schedule, June 1999 (Thursday, 24 June 1999; 5,800 yen before tax); SIE PlayStation Blog, 24 June 2019 (date; built for the DualShock; left and right sticks); SIE history page (DualShock: two analogue sticks, dual vibration motors); NEXT Generation, August 1999 ("Developer: SCEI"; "Publisher: SCEA"; "intelligence-increasing Peak Point Helmet"; "a band of minions with similar hats through the professor's time machine"; "snatching up monkeys with a net"); Official U.S. PlayStation Magazine, June 1999 ("the first PlayStation game to require the use of a Dual Analog controller"; left stick for the hero, right stick "to aim your gadgets and weapons"; the slingshot; "in development in Japan for more than two years"; "Coming Soon ... June ... Ape Escape / SonyCEA"); Official U.S. PlayStation Magazine, July 1999 ("the first game to require an analog controller")
+  - cited by: cwic_museum.300
+- As for cwic_museum.203.d: PlayStation Magazine (Japan), 29 October 1998 (on sale 3 September, 5,800 yen; two discs); Famitsu.com PS schedule (Thursday, 5,800 yen before tax); Konami's 25th anniversary pages (1998.9.3; Metal Gear 1987.7.13 on MSX2); Next Generation, April 1998 (Kojima producer and director; avoid being discovered; Alaska, Foxhound, Solid Snake; cinematic); Next Generation, December 1998 (cut sequences in the game engine)
+  - cited by: cwic_museum.303
+- As for cwic_museum.25.d: PayPal, Inc. Form 8-K Exhibit 99.1 (8 July 2002: stock-for-stock acquisition valued at 1.5 billion dollars at 0.39 eBay shares per PayPal share; 46 million eBay users; roughly 60 percent of PayPal volume on eBay; Billpoint phased out; PayPal kept as an independent brand; expected year-end close); PayPal, Inc. Rule 424(b)(1) Prospectus (28 June 2002: 38 countries; Thiel as CEO, Levchin as CTO, Musk as director); PayPal, Inc. Form S-1/A (14 February 2002: 2000 merger of Confinity and X.com); eBay Inc. Schedule 13D (17 July 2002: 7 July 2002 Stockholders Agreement signed by Thiel, Levchin and Musk); eBay Inc. Form S-1 (15 July 1998: Pierre Omidyar's September 1995 founding)
+  - cited by: cwic_museum.125
+- As for cwic_museum.3.d: UPI, Philadelphia, 17 February 1996 (venue, ACM sponsorship, date, ENIAC 1946, 400,000 and 100,000 dollar prizes); IBM History "Deep Blue" ("regular time controls"); Philadelphia Inquirer, 21 February 2025, secondary (37th move, New York State laboratory, IBM scientist relaying moves); Scientific American, 8 March 1996 (32-node parallel processor); Hsu, IEEE Micro 1999 (new chess chip designed at IBM Research; one refutation per bad move); Computer History Museum, "The Minimax Algorithm and Alpha-Beta Pruning"
+  - cited by: cwic_museum.103
+- As for cwic_museum.4.d: Hsu, IEEE Micro 1999 (11 May 1997 resignation, 3.5 to 2.5, RS/6000 SP with 480 chess chips, 200 million positions per second sustained, one refutation per bad move); AP via The Spokesman-Review, 5 May 1997 (Equitable Center in Manhattan, 700,000 dollars of a 1.1 million dollar purse, 200 million positions per second, game 1 and 2 results, 1996 Philadelphia match); IBM History "Deep Blue" (game results, 4 to 2 in 1996)
+  - cited by: cwic_museum.104
+- As for cwic_museum.7.d: Brin and Page, WWW7 / Computer Networks and ISDN Systems 30 (April 1998, Stanford copy: BackRub predecessor, googol name, at least 24 million indexed pages, PageRank link-based ranking); Google Form S-1 (29 April 2004: incorporated in California in September 1998, Stanford PageRank origins); About Google "Our story" (August 1998 100,000 dollar check from Sun co-founder Andy Bechtolsheim, Menlo Park garage); Encyclopaedia Britannica "Google" (4 September 1998 incorporation date)
+  - cited by: cwic_museum.107
+- As for cwic_museum.86.d: Nintendo hardware page (64-bit CPU, 3D Stick); GAME Watch, 23 June 2024 (date, 25,000 yen, the three launch titles and their publishers, successor to the Super Famicom); Famitsu.com N64 release schedule (Sunday, 23 June 1996); Famitsu.com, 23 June 2026 (ROM cartridges)
+  - cited by: cwic_museum.186
+- As for cwic_museum.96.d: Game Machine No. 398, 1 March 1991, p. 23 (Capcom of Osaka; on sale 21 February; board only, operator price 238,000 yen; six buttons for punch and kick at three strengths; eight-way lever; one of eight characters; two-player fights; a much upgraded Street Fighter); Capcom's advertisement, Game Machine No. 397, 15 February 1991, p. 13 (eight characters and their countries: Japan, America, China, Brazil, Russia, India)
+  - cited by: cwic_museum.196
+- As for cwic_museum.99.d: Billboard, 14 November 1992 (launch on 1 November; MZ-1 79,800 yen, MZ-2P 59,800 yen; Sony Music Entertainment (Japan) 88 titles on 1 November); Japan Economic Almanac 1993 (1 November); Focus Japan 1992 (64 mm disc in a protective cartridge); Sony Corporation of America advertisement, Stereo Review, November 1992 (up to 74 minutes of stereo sound; ATRAC bit reduction; "record and re-record again and again"; buffer memory: "music will continue to flow for up to ten seconds" when "shock and vibration" make the laser mistrack)
+  - cited by: cwic_museum.199
+- Asami Rina, "'NINTENDO 64' hatsubai 30-shunen ...", GAME Watch (Impress), 23 June 2026. https://game.watch.impress.co.jp/docs/kikaku/2117929.html . Supports (cross-check): released 23 June 1996; Super Mario 64 and Pilotwings 64 as launch titles; the controller's three grips (left, centre and right) and the 3D Stick on the centre grip
+  - cited by: cwic_museum.86
+- Assembly 1992 C64 results sheet. https://ftp.scene.org/pub/parties/1992/assembly92/info/assembly92_c64_results.txt. Undated archive compilation, SECONDARY
+  - cited by: cwic_museum.206
+- "assembly '92 PC results". https://ftp.scene.org/pub/parties/1992/assembly92/info/asm92res.txt. CONTEMPORARY (undated scene file)
+  - cited by: cwic_museum.206
+- Assembly '93 retrospective "minirep", scene.org, https://files.scene.org/view/mirrors/flerp/.s/Photo.'93/Assembly.'93/Report/minirep.txt. SECONDARY (later retrospective)
+  - cited by: cwic_museum.207
+- Assembly Organizing, "Assemblyn Historia", https://assembly.org/tietoa/historia (undated, read 2 December 2026). SECONDARY (organiser's own history)
+  - cited by: cwic_museum.206, cwic_museum.207
+- Associated Press, "Former Beatle George Harrison hospitalized after stabbing / Paul McCartney shocked by the attack", London, 30 December 1999, as printed in the Deseret News. https://www.deseret.com/1999/12/30/19483080/former-beatle-george-harrison-hospitalized-after-stabbing-br-paul-mccartney-shocked-by-the-attack
+  - cited by: cwic_museum.24
+- Associated Press, London, 30 December 1999, as printed in the Deseret News. https://www.deseret.com/1999/12/30/19483080/former-beatle-george-harrison-hospitalized-after-stabbing-br-paul-mccartney-shocked-by-the-attack
+  - cited by: cwic_museum.124
+- Associated Press, "Sony unveils robot dog", Tokyo, as printed in the Deseret News, 12 May 1999. https://www.deseret.com/1999/5/12/19444973/sony-unveils-robot-dog . CONTEMPORARY (foreign wire). Supports "sold only over the internet": "They will be sold only over the Internet."; cross-check of the 3,000 for Japan and 2,000 for the United States
+  - cited by: cwic_museum.69, cwic_museum.169
+- Associated Press, The Spokesman-Review, 18 August 1995; Microsoft corporate timeline; GCN, 28 August 1995 (URLs as in cwic_museum.52.d). Support: the Start button for launching programs, the taskbar, long file names, Plug and Play
+  - cited by: cwic_museum.152
+- Associated Press, "Windows Ready To Rock 'N' Roll With Stones: Microsoft Offers Mick Jagger Millions For 'Start Me Up'", The Spokesman-Review, 18 August 1995. https://www.spokesman.com/stories/1995/aug/18/windows-ready-to-rock-n-roll-with-stones/
+  - cited by: cwic_museum.52
+- ATI Technologies Inc., Annual Information Form, Exhibit 99.1 to Form 40-F filed with the US Securities and Exchange Commission, 2005, Item 1 "Corporate Structure". https://www.sec.gov/Archives/edgar/data/0001065331/000119439605000182/atiex1_42503.htm
+  - cited by: cwic_museum.1
+- ATI Technologies Inc., Renewal Annual Information Form for the year ended 31 August 2004, dated 14 January 2005, Item 1 (Corporate Structure), exhibit to Form 40-F filed with the US Securities and Exchange Commission. https://sec.gov/Archives/edgar/data/1065331/000119439605000004/ati_ex1.htm
+  - cited by: cwic_museum.72, cwic_museum.73
+- Ayumu Sugaya, "PS 'Silent Hill' ga hatsubai sareta hi", Famitsu.com, 4 March 2022. https://www.famitsu.com/news/202203/04253125.html
+  - cited by: cwic_museum.34
+- Ayumu Sugaya, "PS 'Silent Hill' ga hatsubai sareta hi. Kiri ni tsutsumareta sekai ga chinureta kyofu de yugande iku horror adventure", Famitsu.com, 4 March 2022. https://www.famitsu.com/news/202203/04253125.html
+  - cited by: cwic_museum.35
+- Bandai Co., Ltd. and BANDAI SPIRITS, corporate site, "Rekishi" (history), read 2026-12-02. https://www.bandai.co.jp/corporate/history/ . PRIMARY (maker)
+  - cited by: cwic_museum.78
+- Bandai Co., Ltd., press release "1996nen ni tanjo shita hentekode airashii ikimono 'Tamagotchi' minna ni osewa sare kokunaigai ruikei shukkasu 1-okko toppa" (Tamagotchi passes 100 million units shipped), 28 August 2025, with the attachment "Tamagotchi shinka no rekishi" (history of the Tamagotchi's evolution), p. 4. PDF: https://www.bandainamco.co.jp/files/E38090WEBE38091E38397E383ACE382B9E383AAE383AAE383B_2.pdf (text read from the PDF). PRIMARY (maker, retrospective)
+  - cited by: cwic_museum.78
+- Bandai Co., Ltd., "Tamagotchi" official site, history page ("Rekishi"), read 2026-12-02. https://tamagotchi-official.com/jp/history/ . PRIMARY (maker)
+  - cited by: cwic_museum.78
+- Barbara Rudolph, "Shaken to the Very Core: After months of anger and anguish, Steve Jobs resigns as Apple chairman", TIME, issue of 30 September 1985, Economy and Business. https://content.time.com/time/subscriber/article/0,33009,960002,00.html (full text opened; issue contents at https://content.time.com/time/magazine/0,9263,7601850930,00.html)
+  - cited by: cwic_museum.54
+- Barbara Rudolph, "Shaken to the Very Core", TIME, issue of 30 September 1985. https://content.time.com/time/subscriber/article/0,33009,960002,00.html
+  - cited by: cwic_museum.154
+- Barfly/Extend, "Assembly 1992 Party Report", 1992. https://ftp.scene.org/pub/parties/1992/assembly92/info/assembly92report01.txt. CONTEMPORARY
+  - cited by: cwic_museum.206
+- Beep (Nihon Softbank), August 1987 issue, on sale 8 July 1987 (it gives its October issue as on sale 8 September), present list. https://archive.org/details/beep-1987-08 (OCR text). CONTEMPORARY. Supports the price: "Metaru Gia / taio kishu: MSX2 / teikyo: Konami / teika: 5,800 en", and "tokushu butai no hitori ga Autaa Hebun ni shinnyu shi Metaru Gia o hakai suru" (a member of a special unit goes into Outer Heaven and destroys Metal Gear)
+  - cited by: cwic_museum.201
+- Berkeley Art Museum and Pacific Film Archive (BAMPFA), collection record for "Nausicaa of the Valley of the Wind", 35 mm print, read 2026-12-02. https://bampfa.org/node/183939 . SECONDARY (film archive catalogue)
+  - cited by: cwic_museum.94
+- Bibliotheque nationale de France, authority record "Another world (jeu video)", ark:/12148/cb169157795, updated 17 November 2013. https://catalogue.bnf.fr/ark:/12148/cb169157795
+  - cited by: cwic_museum.67
+- Billboard, 14 November 1992, item "First MD Units Shown" (Google Books volume QhAEAAAAMBAJ, search feed snippets). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.199
+- Bloomberg Business News, "'Geekfest 95' Will Celebrate Windows", The Spokesman-Review, 22 August 1995. https://www.spokesman.com/stories/1995/aug/22/geekfest-95-will-celebrate-windows/
+  - cited by: cwic_museum.152
+- Bloomberg Business News, "'Geekfest 95' Will Celebrate Windows", The Spokesman-Review (Spokane), 22 August 1995. https://www.spokesman.com/stories/1995/aug/22/geekfest-95-will-celebrate-windows/
+  - cited by: cwic_museum.52
+- Bloomberg LEI record (GLEIF data), "Sensori AB (Publ)", previous legal name "Paradox Entertainment AB (publ)", LEI 5493006P5IV3FI6LJQ30. https://lei.bloomberg.com/leis/view/5493006P5IV3FI6LJQ30. SECONDARY (taken from the register)
+  - cited by: cwic_museum.205
+- Blue Backs editorial department (Kodansha), "24-nen mae no kyo, sekaiju de boom ni natta ano petto ikusei game ga hatsubai saremashita" (Science 365 days), gendai.media, 23 November 2020. https://gendai.media/articles/-/76883 . SECONDARY
+  - cited by: cwic_museum.78
+- Blue Backs editorial department (Kodansha), "4 gatsu 21 nichi: Nintendo ga Game Boy wo hatsubai (1989 nen)", gendai.media, 21 April 2019. https://gendai.media/articles/-/64000
+  - cited by: cwic_museum.63
+- BnF authority record ark:/12148/cb169157795. https://catalogue.bnf.fr/ark:/12148/cb169157795
+  - cited by: cwic_museum.167
+- Brian Hoops, "Nostalgia Review: Wrestlemania 4", PWTorch.com (Pro Wrestling Torch, trade press), 3 March 2008. https://www.pwtorch.com/artman2/publish/The_Specialists_34/article_24720.shtml
+  - cited by: cwic_museum.10
+- Brian Nesbitt, "Coin-Operated Corkers!", The One (EMAP Images, London), No. 29, February 1991, p. 20. https://archive.org/details/theone-magazine-29 (OCR text file TheOne_29_Feb_1991_djvu.txt). CONTEMPORARY (British games press)
+  - cited by: cwic_museum.196
+- Brian Nesbitt, "Coin-Operated Corkers!", The One (EMAP Images, London), No. 29, February 1991, p. 20. Internet Archive OCR text: https://archive.org/details/theone-magazine-29 (file TheOne_29_Feb_1991_djvu.txt). CONTEMPORARY (British games press). Supports (cross-check): the game was among the machines at the Amusement Trade Exhibition International (ATEI); "CAPCOM'S eagerly-awaited sequel" to Street Fighter. The OCR is partly garbled; the words quoted here are legible as printed
+  - cited by: cwic_museum.96
+- Cabinet Office (Naikakufu), "Kokumin no shukujitsu ni tsuite" (on the national holidays), read 2026-12-02. https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html . PRIMARY (government)
+  - cited by: cwic_museum.78
+- Capcom Co., Ltd., advertisement for Street Fighter II (with Bowlingo), Game Machine No. 397, 15 February 1991, p. 13 (PDF page 7, left half); the same advertisement in No. 398, 1 March 1991, and No. 400, 1 April 1991, p. 20. https://onitama.tv/gamemachine/pdf/19910215p.pdf and https://onitama.tv/gamemachine/pdf/19910401p.pdf . PRIMARY (maker's advertisement)
+  - cited by: cwic_museum.96
+- Carleton University School of Computer Science, Vintage Computing collection, "Apple Macintosh Quadra 700" (secondary). https://carleton.ca/scs/vintage-computing/item/vin54/
+  - cited by: cwic_museum.51
+- CBR Staff Writer, "Apple Launches Audiovisual Macs, Caspar PlainTalk", Computergram International (now Tech Monitor), dated 28 July 1993. https://www.techmonitor.ai/?p=260387
+  - cited by: cwic_museum.51
+- CBR Staff Writer, "Apple Takes High Risk NeXTSTEP to Securing Its Future", Computer Business Review (Tech Monitor archive), 2 January 1997. https://techmonitor.ai/?p=217287 . Cross-check only: Apple 'gets Jobs as a part-time consultant'; price 'about $400m', with NeXT's '$50m of debt' paid off by Apple
+  - cited by: cwic_museum.56
+- CD Projekt, advertisement, Secret Service, July 1994; archive.org item secretservicemagazine-1994-07, OCR text read. https://archive.org/details/secretservicemagazine-1994-07. CONTEMPORARY, PRIMARY (the firm's own advertisement)
+  - cited by: cwic_museum.204
+- CD Projekt, advertisement, Secret Service (monthly, Warsaw), June 1994; archive.org item secretservicemagazine-1994-06, OCR text read. https://archive.org/details/secretservicemagazine-1994-06. CONTEMPORARY, PRIMARY (the firm's own advertisement)
+  - cited by: cwic_museum.204
+- CD PROJEKT S.A., "History" (English) and "Historia" (Polish), corporate website, section on the 1990s and 1994. https://www.cdprojekt.com/en/capital-group/history/ and https://www.cdprojekt.com/pl/grupa-kapitalowa/historia/. PRIMARY (company's own page, retrospective)
+  - cited by: cwic_museum.204
+- Centre for Computing History, "Sony launches PlayStation in Europe" (museum reference page, secondary). https://www.computinghistory.org.uk/det/57273/Sony-launches-PlayStation-in-Europe/
+  - cited by: cwic_museum.33
+- Centre national du cinema et de l'image animee (CNC), "Eric Chahi: J'avais envie de creer un rythme cinematographique pour Another World", 18 March 2021. https://www.cnc.fr/jeu-video/actualites/eric-chahi---javais-envie-de-creer-un-rythme-cinematographique-pour-another-world_932601
+  - cited by: cwic_museum.67
+- Charles Apple, "Game changer: PlayStation turns 25", The Spokesman-Review, 9 September 2020 (secondary). https://www.spokesman.com/stories/2020/sep/09/game-changer-playstation-turns-25/
+  - cited by: cwic_museum.32
+- Chris Priestman, "Hifumi Kono Is Making The J-Horror Game He Always Wanted To With Project Scissors", Siliconera, 22 October 2014. https://www.siliconera.com/hifumi-kono-making-j-horror-game-always-wanted-project-scissors/ . Supports, in Kono's own words: the original used a point-and-click interface ('We decided to go with a point-and-click interface like the original'); its central concept was running and hiding
+  - cited by: cwic_museum.80
+- Chris Taylor (manual author), Fallout Vault Dweller's Survival Guide (Interplay, 1997; Internet Archive item fallout-1-game-manual, a reissue copy with a Bethesda copyright line on the last page), credits pages A-4 and A-5 and opening pages. https://archive.org/details/fallout-1-game-manual
+  - cited by: cwic_museum.13
+- Christopher V. Sherman, "Movers and Breakers", Next Generation issue 11, November 1995 (contemporary trade press). https://archive.org/download/nextgen-issue-011/Next_Generation_Issue_011_November_1995_djvu.txt
+  - cited by: cwic_museum.32, cwic_museum.33
+- CNC, 18 March 2021. https://www.cnc.fr/jeu-video/actualites/eric-chahi---javais-envie-de-creer-un-rythme-cinematographique-pour-another-world_932601
+  - cited by: cwic_museum.167
+- CNN Style (Prisco, 2019), as above
+  - cited by: cwic_museum.90
+- COMPUTE!, "One Million Sold in One Day", News and Notes, issue 97, June 1988, p. 7 (contemporary). OCR text: https://archive.org/download/1988-JUn-compute-magazine/Compute_Issue_097_1988_JUn_djvu.txt (item https://archive.org/details/1988-JUn-compute-magazine)
+  - cited by: cwic_museum.30
+- Computer History Museum, "Microsoft Windows 95 launch, New York City", 1995-08-24. https://www.computerhistory.org/revolution/personal-computers/17/303/1209
+  - cited by: cwic_museum.152
+- Computer History Museum, "Microsoft Windows 95 launch, New York City", Revolution exhibition, dated 1995-08-24. https://www.computerhistory.org/revolution/personal-computers/17/303/1209
+  - cited by: cwic_museum.52
+- Computer History Museum, "Oral History of Benny Lau and Lee Lau", interviewed by Douglas Fairbairn, recorded 13 July 2021, CHM ref. X9500.2021, pp. 1-16, 18 and 30 (interviewee's note). https://archive.computerhistory.org/resources/access/text/2022/12/102792249-05-01-acc.pdf
+  - cited by: cwic_museum.1, cwic_museum.72
+- Computer History Museum, "Tetris game cartridge", Revolution exhibition. https://www.computerhistory.org/revolution/computer-games/16/194/811
+  - cited by: cwic_museum.90
+- Computer History Museum, "The Minimax Algorithm and Alpha-Beta Pruning", Mastering the Game exhibition. https://www.computerhistory.org/chess/the-minimax-algorithm-and-alphabeta-pruning/
+  - cited by: cwic_museum.3
+- Computer History Museum, "Warhol & The Computer". https://computerhistory.org/blog/warhol-the-computer/
+  - cited by: cwic_museum.160
+- Computer History Museum, "Warhol & The Computer", CHM blog (secondary, established institution). https://computerhistory.org/blog/warhol-the-computer/
+  - cited by: cwic_museum.60
+- "Computers: Shaking the Apple Tree", TIME, issue of 10 June 1985. https://content.time.com/time/subscriber/article/0,33009,958483,00.html
+  - cited by: cwic_museum.54, cwic_museum.154
+- Computerwoche, 23 November 1984. https://www.computerwoche.de/article/2843663/dafta-mit-lifetest-hacker-knacken-btx-system.html
+  - cited by: cwic_museum.166
+- Computerwoche, "Dafta mit Lifetest: Hacker knacken Btx-System", 23 November 1984 (Cologne dateline). https://www.computerwoche.de/article/2843663/dafta-mit-lifetest-hacker-knacken-btx-system.html
+  - cited by: cwic_museum.66
+- Counter-Strike site (Cliffe and Gooseman), main page with news of 9 April to 7 May 1999, planethalflife.com/counterstrike, archived 8 May 1999. http://web.archive.org/web/19990508130935/http://planethalflife.com/counterstrike/
+  - cited by: cwic_museum.43
+- Counter-Strike site, team page, archived 10 May 2000. http://web.archive.org/web/20000510125159/http://counter-strike.net:80/team.html
+  - cited by: cwic_museum.43, cwic_museum.44, cwic_museum.45
+- Counter-Strike Team and Valve, "Counter-Strike Team Partners with Valve - Version 1.0 to be included in Half-Life update", press release, Kirkland, WA, 12 April 2000, posted in full on counter-strike.net on Wednesday 12 April 2000 under "CS Team & Valve Software", archived 10 May 2000. http://web.archive.org/web/20000510065139/http://counter-strike.net:80/
+  - cited by: cwic_museum.44
+- "CP shisutemu de gureedo appu / Kakutogi 3-bon shobu / Kapukon 'Sutoriito Faitaa II'" (unsigned report), "Wadai no mashin" (machines in the news) column, Game Machine (Amusement Press, Inc., Osaka), No. 398, 1 March 1991, p. 23. https://onitama.tv/gamemachine/pdf/19910301p.pdf (PDF page 12, left half; page scan read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.96
+- Cross-check only: Kawaguchi Jun'ichiro, Mitsuda Kazuhisa, Murakami Hiroshi and Shimizu Toshifumi, "M-V mission no shokai (5-goki kara 8-goki made)", in JAXA special publication "M-V-gata roketto (5-goki kara 8-goki made)", February 2008. https://jaxa.repo.nii.ac.jp/record/5548/files/64112003.pdf . SECONDARY. "MUSES-C tansaki wa, 2003-nen 5-gatsu 9-ka 13-ji 29-fun (Nihon jikan) M-V-5 gouki ni yori wakuseikan kido ni tonyu sare, 'Hayabusa' to meimei sareta" (the MUSES-C probe was put into interplanetary orbit by M-V-5 at 13:29 Japan time on 9 May 2003 and named Hayabusa)
+  - cited by: cwic_museum.76
+- Cross-checks on the date (SECONDARY, retrospective, all read): Kondo Masataka, Bunshun Online, 30 October 2017, https://bunshun.jp/articles/-/4721 ("1987 (Showa 62) nen 10 gatsu 30 nichi, NEC Homu Erekutoronikusu ga ... 'PC Enjin' o hatsubai shita"; "teika wa 2-man 4800-en"; Hudson described as "gemu meka no Hadoson"); Uwaman, Famitsu.com, 30 October 2020, https://www.famitsu.com/news/202010/30208575.html ; Uwaman, Famitsu.com, 30 October 2025, https://www.famitsu.com/article/202510/56155 (HuCARD)
+  - cited by: cwic_museum.95
+- Crystal Dynamics, "Legacy of Kain: Soul Reaver" project page. http://crystaldynamics.com/projects/legacy-of-kain-soul-reaver/
+  - cited by: cwic_museum.115
+- Crystal Dynamics, "Legacy of Kain: Soul Reaver" project page, crystaldynamics.com (redirected from crystald.com). http://crystaldynamics.com/projects/legacy-of-kain-soul-reaver/
+  - cited by: cwic_museum.15
+- Cynthia Morgan, "What's really behind the Windows 95 curtain?", GCN (Government Computer News), 28 August 1995 (contemporary trade press; copy at Route Fifty). https://www.route-fifty.com/digital-government/1995/08/whats-really-behind-the-windows-95-curtain/307795/
+  - cited by: cwic_museum.52
+- Daily Lobo (University of New Mexico student newspaper), article on Atari's video game graveyard (title as given in the URL), January 2007. https://www.dailylobo.com/article/2007/01/ataris_video_game_graveyard_discovered_in_southern_new_mexico_city . SECONDARY (student newspaper, 2007), opened; cross-check only
+  - cited by: cwic_museum.8
+- Dan Alaimo, "Rental supply hurdle comes with Nintendo 64-bit game", Supermarket News, 3 June 1996. https://www.supermarketnews.com/grocery-operations/rental-supply-hurdle-comes-with-nintendo-64-bit-game . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.186
+- Dan Alaimo, "Sony and Sega Surprises Light Up Games Market", Supermarket News, 29 May 1995 (contemporary). https://www.supermarketnews.com/grocery-operations/sony-and-sega-surprises-light-up-games-market
+  - cited by: cwic_museum.32
+- David L. Craddock, "Pause Screen: Gold Standard - How Half-Life's Tech Evolved Shooters", Rocket Jump, serialized by Shacknews, 2017, page 19. https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=19
+  - cited by: cwic_museum.41
+- David L. Craddock, Rocket Jump, page 19, Shacknews, 2017. https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=19
+  - cited by: cwic_museum.42
+- Day of Defeat team, "About" page, dayofdefeatmod.com, archived 1 December 2001. http://web.archive.org/web/20011201164129/http://www.dayofdefeatmod.com/info/about/about.shtml
+  - cited by: cwic_museum.46
+- Day of Defeat team, FAQ, dayofdefeatmod.com, archived 16 December 2001. http://web.archive.org/web/20011216093608/http://www.dayofdefeatmod.com/info/faq/faq.shtml
+  - cited by: cwic_museum.46
+- Day of Defeat team, news posts on dayofdefeatmod.com, 14 and 15 January 2001 ("About DoD Beta 1.1": 'In the meantime, enjoy DoD Beta 1'; "DoD Reviewed!": reviews 'over the past few days'; "Linux Port Released!!!"), archived 13 February 2001. http://web.archive.org/web/20010213201649/http://dayofdefeatmod.com/
+  - cited by: cwic_museum.46
+- Dengeki Online, "Gundam W 30th anniversary project begins ... [Shin Kido Senki Gundam W (Wing)]", 1 April 2025. https://dengekionline.com/article/202504/38563
+  - cited by: cwic_museum.85
+- Dengeki Online, "Otomo Katsuhiro no 'AKIRA' wo rensaiji no jotai de fukkoku shita zenshuban ...", 21 August 2024, read 2026-12-02. https://dengekionline.com/article/202408/14353 . SECONDARY (press, quoting Kodansha's description of the Complete Works edition). Supports (cross-check of the magazine and year): "1982-1983-nen, 28-29-sai no koro no Otomo Katsuhiro ga seisaku shi, toji sokan 2-nenme no Yangu Magajin de hajimeta rensai 'AKIRA'" (the serial AKIRA, made by Otomo at 28 to 29 in 1982-83 and begun in Young Magazine, then in its second year)
+  - cited by: cwic_museum.98
+- Dengeki Online, "Silent Hill" 20th-anniversary column, 4 March 2019. https://dengekionline.com/elem/000/001/888/1888987/
+  - cited by: cwic_museum.34
+- Dengeki Online, "'Silent Hill' kiri to tetsusabi no sekai wo kyokugen no seishin jotai de susunda meisaku horror title kara 20 nen", 4 March 2019. https://dengekionline.com/elem/000/001/888/1888987/
+  - cited by: cwic_museum.35
+- Dengeki PlayStation, "Neptunia VS Sega Hard Girls" series part 3, "16-bit Mega Drive", Dengeki Online, 2 December 2015. https://dengekionline.com/elem/000/001/162/1162055/
+  - cited by: cwic_museum.82
+- Die Zeit no. 49, 30 November 1984, GHI translation. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
+  - cited by: cwic_museum.166
+- DIME editorial team, "36 nen mae ni Dorakue III ga okoshita shakai gensho wo furikaeru", DIME, 14 November 2024 (secondary, retrospective). https://dime.jp/genre/1882287/
+  - cited by: cwic_museum.30
+- "Dreamcast has landed", Intelligence (news) section, NEXT Generation, issue 50, February 1999, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/NextGeneration50Feb1999
+  - cited by: cwic_museum.87
+- "Dreamcast has landed", NEXT Generation, issue 50, February 1999, as scanned at the Internet Archive. https://archive.org/details/NextGeneration50Feb1999
+  - cited by: cwic_museum.187
+- "E3 '99: Back in Hollywood" and "Booth reports", NEXT Generation, issue 55, July 1999, Imagine Media, as scanned at the Internet Archive (OCR text read). https://archive.org/details/NextGeneration55Jul1999 . CONTEMPORARY (US)
+  - cited by: cwic_museum.300
+- E3 report, GameFan, vol. 6 no. 8, August 1998. https://archive.org/details/GamefanVolume6Issue08August1998 (OCR text read). CONTEMPORARY
+  - cited by: cwic_museum.203
+- "E3: That was the show that was" (Intelligence section) and show notes "Metal Gear Solid ... Publisher: Konami", Next Generation, issue 44, August 1998. https://archive.org/details/NextGeneration44Aug1998 (OCR text read). CONTEMPORARY
+  - cited by: cwic_museum.203
+- eBay Inc. and PayPal, Inc., Schedule 13D, filed with the US Securities and Exchange Commission 17 July 2002. https://www.sec.gov/Archives/edgar/data/1103415/000089161802003275/f82978sc13d.htm
+  - cited by: cwic_museum.25
+- eBay Inc., Registration Statement on Form S-1, filed with the US Securities and Exchange Commission 15 July 1998. https://www.sec.gov/Archives/edgar/data/1065088/0001012870-98-001814.txt
+  - cited by: cwic_museum.18, cwic_museum.25
+- eiga.com, "AKIRA" film page (Japanese), read 2026-12-02. https://eiga.com/movie/34459/ . SECONDARY (film database)
+  - cited by: cwic_museum.98
+- eiga.com, film page "Sen to Chihiro no Kamikakushi" (Japanese), read 2026-12-02. https://eiga.com/movie/1639/ . SECONDARY (film database)
+  - cited by: cwic_museum.75
+- eiga.com, "Kaze no Tani no Naushika" film page (Japanese), read 2026-12-02. https://eiga.com/movie/7917/ . SECONDARY (film database)
+  - cited by: cwic_museum.94
+- Emily Yoshida, Grantland, 24 September 2013. https://www.grantland.com/story/_/id/9713372/looking-back-game-myst-20th-anniversary
+  - cited by: cwic_museum.117
+- Emily Yoshida, "Looking back at the game Myst on its 20th anniversary", Grantland, 24 September 2013. https://www.grantland.com/story/_/id/9713372/looking-back-game-myst-20th-anniversary
+  - cited by: cwic_museum.17
+- Encyclopaedia Britannica, "Google". https://www.britannica.com/money/Google-Inc
+  - cited by: cwic_museum.7
+- Eric Chahi, Another World official site, "Genesis". https://www.anotherworld.fr/anotherworld_uk/page_genese.htm
+  - cited by: cwic_museum.67
+- Eric Chahi, Another World official site, "Realisation". https://www.anotherworld.fr/anotherworld_uk/page_realisation.htm
+  - cited by: cwic_museum.67
+- Eric Chahi, Another World official site, "Versions". https://www.anotherworld.fr/anotherworld_uk/page_versions.htm
+  - cited by: cwic_museum.67
+- Eric Chahi, Another World official site, "Versions", "Genesis" and "Realisation" pages. https://www.anotherworld.fr/anotherworld_uk/page_versions.htm, https://www.anotherworld.fr/anotherworld_uk/page_genese.htm, https://www.anotherworld.fr/anotherworld_uk/page_realisation.htm
+  - cited by: cwic_museum.167
+- Eric Talmadge (AP), "Asteroid Probe Launched", CBS News, 9 May 2003. https://www.cbsnews.com/news/asteroid-probe-launched/ . CONTEMPORARY. The samples are to be parachuted down "in a re-entry capsule that reaches the southern Australia town of Woomera two years later". Supports Australia and the capsule
+  - cited by: cwic_museum.76, cwic_museum.176
+- EVA-INFO (official Evangelion information site), works page. https://www.eva-info.jp/works
+  - cited by: cwic_museum.36, cwic_museum.37
+- Evangelion official site, home-video page. https://www.evangelion.jp/ng.html
+  - cited by: cwic_museum.36
+- Famicom Tsushin, No. 35, issue dated 30 October 1987, games feature on Shanghai (leaves 105-106 of the scan). https://archive.org/details/famitsu-0035 . Read in the archive.org OCR text only (not as an image). CONTEMPORARY
+  - cited by: cwic_museum.95
+- Famitsu.com game database, "Clock Tower [SFC]" (title page), Kadokawa Game Linkage, read 2026-12-01. https://www.famitsu.com/games/t/15473/
+  - cited by: cwic_museum.80
+- Famitsu.com, "'Kessen' 25 shunen ... [Kyo wa nan no hi?]", by Uwaman, 4 March 2025. https://www.famitsu.com/article/202503/35072 . SECONDARY (trade press, retrospective)
+  - cited by: cwic_museum.74
+- Famitsu.com, "Poketto Monsutaa Aka, Midori" (game database entry), read 2026-12-02. https://www.famitsu.com/games/t/10914/ . SECONDARY (publisher of Weekly Famitsu). Supports (cross-check): Game Boy, "1996nen 2gatsu 27nichi", "3,900-en + zei", maker Nintendo, RPG
+  - cited by: cwic_museum.77
+- Famitsu.com release schedule, Dreamcast, November 1998, read 2026-12-02. https://www.famitsu.com/schedule/dc/199811
+  - cited by: cwic_museum.87
+- Famitsu.com, release schedule for Nintendo 64, June 1996, read 2026-12-02. https://www.famitsu.com/schedule/n64 (month page famitsu.com/schedule/n64/199606)
+  - cited by: cwic_museum.86
+- Famitsu.com, release schedule for PlayStation, September 1998, read 2026-12-02. https://www.famitsu.com/schedule/ps/199809 . SECONDARY (the magazine publisher's release database)
+  - cited by: cwic_museum.203
+- Famitsu.com, release schedule for Super Famicom ("Hatsubai schedule: SFC"), read 2026-12-02. https://www.famitsu.com/schedule/sfc
+  - cited by: cwic_museum.83
+- Famitsu.com, release schedule for Super Famicom, read 2026-12-02. https://www.famitsu.com/schedule/sfc
+  - cited by: cwic_museum.183
+- Famitsu.com release schedule, Mega Drive, October 1988, read 2026-12-02. https://www.famitsu.com/schedule/md/198810
+  - cited by: cwic_museum.82
+- Famitsu.com release schedule, PlayStation, December 1994, read 2026-12-02. https://www.famitsu.com/schedule/ps/199412
+  - cited by: cwic_museum.88
+- Famitsu.com, release schedule, PlayStation, June 1999, read 2026-12-02. https://www.famitsu.com/schedule/ps/199906 . CONTEMPORARY TRADE PRESS (database)
+  - cited by: cwic_museum.200
+- Famitsu.com release schedule, Sega Saturn, November 1994, read 2026-12-02. https://www.famitsu.com/schedule/ss
+  - cited by: cwic_museum.84
+- Famitsu.com, Ripusaiton, "AC 'Street Fighter II' 35-shunen ... [Kyo wa nan no hi?]", 7 March 2026. https://www.famitsu.com/article/202603/67761 . SECONDARY. Supports only the alternative date (7 March 1991, start of operation in game centres) and that Ryu and Ken return from the first game; not used for the exhibit date
+  - cited by: cwic_museum.96
+- Famitsu, "Kyo wa nan no hi" feature, February 2025. https://www.famitsu.com/article/202502/32633
+  - cited by: cwic_museum.30
+- Famitsu, release schedule, Game Boy, April 1989. https://www.famitsu.com/schedule/gb/198904
+  - cited by: cwic_museum.63, cwic_museum.163
+- "FAN ATTACK: Soriddo Sunaku" (continued), MSX FAN, September 1990 issue, about p. 10 (OCR text). CONTEMPORARY, after the day; used only for the nature of the game sold that day: "Soriddo Sunaku to iu gemu wa, kihon-teki ni wa teki ni mitsukatte wa ikenai, to iu no ga daizentei da" (the basic premise of Solid Snake is that you must not be found by the enemy)
+  - cited by: cwic_museum.202
+- "FAN ATTACK: Soriddo Sunaku" (feature with preview, unsigned), MSX FAN, July 1990 issue, on sale 8 June 1990, pp. 8-13. https://archive.org/details/MSXFAN199007 (OCR text of the full scan; the feature's title page also rendered from MSXFAN199007_text.pdf and read as an image, where the data box reads "7-gatsu 20-nichi yotei"; the low-resolution text PDF does not allow the body to be read as an image). CONTEMPORARY. Supports the setting and the story (OCR, obvious errors corrected in square brackets): "1990-nendai kohan, kaku no jidai ga owari o tsugeyo to shite ita koro, ... no shokoku Zanjiba Rando ni totsuzen gunji seiken ga tanjo. Kakkoku no haiki tochu no kaku o ubai sekai de yuiitsu kaku buso shita Zanjiba Rando ni, toji wadai ni natta sekiyu o [seisei su]ru biseibutsu, OILIX o [kai]hatsu shita Kio Marufu hakase ga rachi sareta" (in the late 1990s, as the nuclear age was drawing to an end, a military regime suddenly came to power in the small country of Zanzibar Land. It seized the nuclear weapons that countries were in the course of scrapping and became the only nuclear-armed state in the world; Dr. Kio Marufu, who developed OILIX, a much-discussed microorganism that refines oil, was abducted to Zanzibar Land); "moto haiteku fuseiki-sen butai 'FOX HOUND' no ichiin de aru Soriddo Sunaku ni gokuhi ninmu ga kudatta" (a secret mission went to Solid Snake, formerly of the high-tech irregular warfare unit FOX HOUND); "Sunaku wa, tanshin Zanjiba Rando ni norikomu" (Snake goes into Zanzibar Land alone). The recap of the first game (box "Zensaku o chotto shokai", the previous game in brief): "1980-nendai kohan, Minami Afurika ni buso yosai-koku 'OUTER HEAVEN' ga okotta" (in the late 1980s the armed fortress state Outer Heaven arose in South Africa) and the nuclear-armed walking tank "Metaru Gia". The new features: crawling, "hofuku zenshin ga dekiru" and "sukima nado ni mogurikomu koto ga deki" (can crawl, and get into gaps); the radar, "Reda no yuko han'i wa, jibun o chushin to shita 3x3 gamen da" (the radar covers the 3 x 3 screens centred on you), with enemies as white dots; the radio, "aite ga ireba, gazo to onsei ga kaette kuru" (if someone is there, a picture and a voice come back); saving, "Shin 10-bai katorijji no SRAM, disuku, pasuwado de sebu, rodo ga dekiru" (you can save and load with the SRAM of the New 10x Cartridge, with disk or with a password); "4M ROM da mono" (it is a 4M ROM, after all)
+  - cited by: cwic_museum.202
+- Feng-hsiung Hsu, "IBM's Deep Blue Chess Grandmaster Chips", IEEE Micro, March-April 1999, pp. 70-81, via Computer History Museum archive. https://archive.computerhistory.org/projects/chess/related_materials/text/5-4.IBM's_deep_blue_chess_grandmaster_chips/5-4.IBM's_deep_blue_chess_grandmaster_chips.hsu-fh.1999.IEEE.062303055.sm.pdf
+  - cited by: cwic_museum.3, cwic_museum.4
+- Focus Japan, 1992 volume. Google Books volume bJETAQAAMAAJ, search feed snippet. CONTEMPORARY
+  - cited by: cwic_museum.99
+- For Land's post and book: see cwic_museum.21.d (Routledge catalogue for the 1992 book; Wikipedia "Nick Land", secondary, for "lecturer in continental philosophy"; the 1995 Times Higher report above places him in the Warwick group)
+  - cited by: cwic_museum.22
+- For the 1987 game in the second paragraph ("alone", "Outer Heaven", "South Africa", "destroy a weapon called Metal Gear"), see the sources of exhibit 201 (Konami's advertisement in MSX Magazine, June 1987: "hitori de himitsuri ni tekichi ni shinobikomi"; MSX FAN, July 1987; Technopolis, August 1987)
+  - cited by: cwic_museum.202
+- Frances Ann Burns, "Chess king Kasparov beats computer", United Press International, Philadelphia, 17 February 1996. https://www.upi.com/Archives/1996/02/17/Chess-king-Kasparov-beats-computer/8245824533200/
+  - cited by: cwic_museum.3
+- Fraunhofer IIS (Martina Spengler, corporate communications), press release "MP3 wird 10 Jahre", via idw Informationsdienst Wissenschaft, 12 July 2005. https://idw-online.de/de/news121083
+  - cited by: cwic_museum.65
+- Fraunhofer IIS, mp3-history.com Timeline and Technology pages. https://www.mp3-history.com/en/timeline.html and https://www.mp3-history.com/en/technology.html
+  - cited by: cwic_museum.165
+- Fraunhofer IIS, press release "MP3 wird 10 Jahre", idw, 12 July 2005. https://idw-online.de/de/news121083
+  - cited by: cwic_museum.165
+- Fraunhofer IIS, "The mp3 History: Development", mp3-history.com. https://www.mp3-history.com/en/development.html
+  - cited by: cwic_museum.65
+- Fraunhofer IIS, "The mp3 History: Technology", mp3-history.com. https://www.mp3-history.com/en/technology.html
+  - cited by: cwic_museum.65
+- Fraunhofer IIS, "The mp3 History: Timeline", mp3-history.com. https://www.mp3-history.com/en/timeline.html
+  - cited by: cwic_museum.65
+- Fredrik Wester interviewed by DFC Intelligence, "In Interview" (Paradox Interactive), 14 April 2015. https://www.dfcint.com/dossier/?p=13864. SECONDARY
+  - cited by: cwic_museum.205
+- "Full Assembly'92 results, taken from Exotica", https://ftp.scene.org/pub/parties/1992/assembly92/info/fullresults.txt. SECONDARY (compiled from the invitation texts and reports)
+  - cited by: cwic_museum.206
+- Funatsu and Furukawa, PC Watch (Impress), 27 November 1998. https://pc.watch.impress.co.jp/docs/article/981127/dc.htm
+  - cited by: cwic_museum.187
+- Funatsu and Furukawa, "Year-end special: Dreamcast launch! Buying and dismantling", PC Watch (Impress), 27 November 1998. https://pc.watch.impress.co.jp/docs/article/981127/dc.htm . Supports (cross-check from inside the machine on launch day): Hitachi SH4 CPU and NEC "Power VR2 DC" graphics; a Rockwell modem chip; the launch date had been put back a week
+  - cited by: cwic_museum.87
+- funatsu@impress.co.jp, "NTT DoCoMo, keitai kara Intanetto ni akusesu dekiru shin-sabisu o kaishi" (NTT DoCoMo starts a new service giving Internet access from mobile phones), PC Watch (Impress), 25 January 1999 (report of DoCoMo's announcement). https://pc.watch.impress.co.jp/docs/article/990125/docomo.htm . CONTEMPORARY
+  - cited by: cwic_museum.68
+- Funatsu Minoru, "Project Scissors, with the genes of Clock Tower, reveals a little of itself", GAME Watch (Impress), 10 November 2014, photo caption. https://game.watch.impress.co.jp/docs/news/20141110_675225.html
+  - cited by: cwic_museum.80
+- Funatsu, "Sega's Windows CE game machine Dreamcast, price 29,800 yen", PC Watch (Impress), 6 October 1998. https://pc.watch.impress.co.jp/docs/article/981006/sega.htm
+  - cited by: cwic_museum.87
+- Future Crew, README.1ST of Second Reality ('= Second Reality = Copyright (C) 1993 by the Future Crew'), shipped in 2NDREAL1.ZIP and 2NDREAL2.ZIP; text as reproduced by pouet.net, https://www.pouet.net/prod_nfo.php?which=63. PRIMARY
+  - cited by: cwic_museum.207
+- Future Crew, README.1ST of the "Assembly '93 Invitation Intro", 'Released: 15th of June 1993'; text as reproduced by pouet.net, https://www.pouet.net/prod_nfo.php?which=1281. PRIMARY
+  - cited by: cwic_museum.207
+- Future Crew, Second Reality source code and data, published on GitHub 1 August 2013 (public domain, Unlicense), https://github.com/mtuomi/SecondReality. PRIMARY (the group's own 1993 working files). Files read: CREDITS/MAIN.C, the end-credit screens: 'GRAPHICS - MARVEL', 'GRAPHICS - PIXEL', 'GRAPHICS - PIXEL, SKAVEN', 'MUSIC - SKAVEN', 'MUSIC - PURPLE MOTION', 'CODE - WILDFIRE', 'CODE - PSI', 'CODE - TRUG', 'ANIMATION - TRUG', 'RENDERING - TRUG'; DESIGN (Finnish design notes): 'A FUTURE CREW production / First presented at Assembly '93'; CODE: 'Unreal 2 - Coders Info'
+  - cited by: cwic_museum.207
+- G. Raymond, "Shodai Tamagotchi fukkatsu" (the first Tamagotchi revived), ASCII.jp, 15 November 2017. https://ascii.jp/elem/000/001/586/1586998/ . SECONDARY. Supports (cross-check): "Shodai Tamagotchi wa 1996nen 11gatsu 23nichi ni hatsubai" (the first Tamagotchi went on sale on 23 November 1996); "te no hira saizu no tamago-gata hontai no naka de kyarakuta ni gohan ya oyatsu wo agete sodateru osewa asobi" (care play, raising a character inside a palm-sized egg-shaped body by giving it meals and snacks); "osewa wo okotaru to kyarakuta ga shinu" (if care is neglected the character dies); the "(C)BANDAI, WiZ" credit
+  - cited by: cwic_museum.78
+- Game Machine (Amusement Press), No. 385, 1 August 1990, p. 3 (as for cwic_museum.83.d). https://onitama.tv/gamemachine/pdf/19900801p.pdf . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.183
+- Game Machine, No. 385, 1 August 1990, p. 3. https://onitama.tv/gamemachine/pdf/19900801p.pdf
+  - cited by: cwic_museum.186
+- Game Machine No. 399, 15 March 1991, p. 1 ("Medaru geemu-ki tasu") and No. 400, 1 April 1991, p. 10 ("AOU 91 Amyuuzumento Ekisupo shutten naiyo"). https://onitama.tv/gamemachine/pdf/19910315p.pdf , https://onitama.tv/gamemachine/pdf/19910401p.pdf . CONTEMPORARY TRADE PRESS, after the day. Supports (cross-check only, not used in the text): the Expo was held on 26-27 February at Makuhari Messe, Chiba, with 46 exhibitors; Capcom showed Street Fighter II, "'CP shisutemu' dai-juyon-dan to naru kakuto geemu de, kaijo de wa ninki wo hakushita" (a fighting game, CP System's fourteenth, popular at the show)
+  - cited by: cwic_museum.96
+- Game*Spark, "Game 19XX-20XX" 1988 retrospective, 30 April 2019 (secondary). https://www.gamespark.jp/article/2019/04/30/89321.html
+  - cited by: cwic_museum.30
+- GAME Watch (Impress), 21 April 2024. https://game.watch.impress.co.jp/docs/kikaku/1585845.html
+  - cited by: cwic_museum.163
+- Game Watch (Impress), 35th-anniversary feature on Dragon Quest III, 2023. https://game.watch.impress.co.jp/docs/kikaku/1477377.html
+  - cited by: cwic_museum.30
+- GAME Watch (Impress), "[Pure-Sute 2 hatsubai] Manga de furikaeru gemu gyokai: Pureisuteshon 2 ga hatsubai sareta hi (2000-nen 3-gatsu 4-ka)", by Shigihara Moriyuki, 4 March 2025. https://game.watch.impress.co.jp/docs/kikaku/1665494.html . SECONDARY. Corroboration only: launch titles "Rijji Resa V (Namuko)", "drummania (Konami)", "Etanaru Ringu (Furomu Sofutouea)", "A-ressha de Iko 6 (Atodinku)"
+  - cited by: cwic_museum.74
+- GameFan, August 1998, E3 report (archive.org GamefanVolume6Issue08August1998). CONTEMPORARY
+  - cited by: cwic_museum.303
+- GameFan, vol. 3 no. 1, January 1995, news column, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue01January1995
+  - cited by: cwic_museum.184
+- GameSpy, "Day of Defeat" preview, April 2003, archived 4 December 2003. http://web.archive.org/web/20031204165804/http://www.gamespy.com/previews/april03/dayofdefeat/
+  - cited by: cwic_museum.48
+- GameSpy, "Day of Defeat" preview, April 2003 (URL path previews/april03), archived 4 December 2003. http://web.archive.org/web/20031204165804/http://www.gamespy.com/previews/april03/dayofdefeat/
+  - cited by: cwic_museum.47
+- GameSpy, "Day of Defeat" preview (author not shown in the archived copy), April 2003. http://web.archive.org/web/20031204165804/http://www.gamespy.com/previews/april03/dayofdefeat/
+  - cited by: cwic_museum.46
+- GCC, "GCC Releases". https://gcc.gnu.org/releases.html
+  - cited by: cwic_museum.64
+- GDC Vault, "Classic Game Postmortem: Myst", Robyn Miller, GDC 2013. http://www.gdcvault.com/play/1018048/Classic-Game-Postmortem
+  - cited by: cwic_museum.17
+- Geoff Duncan, "Apple Double-Clicks Mac OS 8", TidBITS, 21 July 1997. https://tidbits.com/1997/07/21/apple-double-clicks-mac-os-8/ . Supports (cross-check): release expected that week; CD-ROM version "about $99"; $30 rebate certificate for Mac OS 7.6 owners in the package; 68040 or PowerPC processor and at least 12 MB of physical RAM; all 68030 Macs, including those with upgrade cards, left out; multithreaded Finder, spring-loaded folders, contextual menus, Personal Web Sharing
+  - cited by: cwic_museum.57
+- Geoff Duncan, article on Mac OS 9 installation and compatibility (exact title not recorded; URL slug "mac-os-9-installation-compatibility"), TidBITS, 25 October 1999. https://tidbits.com/1999/10/25/mac-os-9-installation-compatibility/
+  - cited by: cwic_museum.59
+- Geoff Duncan, "Kicking the Tires on Mac OS 8", TidBITS, 28 July 1997. https://tidbits.com/1997/07/28/kicking-the-tires-on-mac-os-8/
+  - cited by: cwic_museum.57
+- Geoff Duncan, "Major Features in Mac OS 9", TidBITS, 25 October 1999. https://tidbits.com/1999/10/25/major-features-in-mac-os-9/ . Supports (cross-check): Sherlock 2 channels including Shopping and News; Multiple Users; Voice Verification by a spoken passphrase; Keychain; Apple File Security encryption
+  - cited by: cwic_museum.59
+- Geoff Duncan, "What System Comes Next?", TidBITS, 6 January 1997. https://tidbits.com/1997/01/06/what-system-comes-next/
+  - cited by: cwic_museum.56, cwic_museum.156
+- George and Ben Beekman, "Myst 1.0", Macworld, March 1994, p. 76, with a mail-order advertisement in the same issue. https://archive.org/details/MacWorld_9403_March_1994
+  - cited by: cwic_museum.117
+- George and Ben Beekman, "Myst 1.0" (review), Macworld, vol. 11 no. 3, March 1994, p. 76; Internet Archive item MacWorld_9403_March_1994 (full text read). https://archive.org/details/MacWorld_9403_March_1994
+  - cited by: cwic_museum.17
+- GKIDS, film page "Nausicaa of the Valley of the Wind" (current North American distributor), read 2026-12-02. https://gkids.com/films/nausicaa-of-the-valley-of-the-wind/ . SECONDARY (licensee). Supports (cross-check of the synopsis): "A thousand years after the Seven Days of Fire destroyed civilization"; "gigantic insects"; "The peaceful Valley of the Wind is nestled on the edge of the Toxic Forest"
+  - cited by: cwic_museum.94
+- GNU Project, "Bash". https://www.gnu.org/software/bash/
+  - cited by: cwic_museum.64
+- GNU Project, Bash page, and GCC Releases. https://www.gnu.org/software/bash/ and https://gcc.gnu.org/releases.html
+  - cited by: cwic_museum.164
+- GOG.com store page, Baldur's Gate: Enhanced Edition. https://www.gog.com/en/game/baldurs_gate_enhanced_edition
+  - cited by: cwic_museum.114
+- GOG.com store page, Baldur's Gate: Enhanced Edition (Beamdog; footer '(c) 1998 BioWare Corp.'). https://www.gog.com/en/game/baldurs_gate_enhanced_edition
+  - cited by: cwic_museum.14
+- GOG.com store page, Fallout. https://www.gog.com/en/game/fallout
+  - cited by: cwic_museum.13
+- GOG.com store page, I Have No Mouth, and I Must Scream (current rights holders Nightdive Studios/Atari). https://www.gog.com/en/game/i_have_no_mouth_and_i_must_scream
+  - cited by: cwic_museum.12
+- GOG.com store page, Planescape: Torment: Enhanced Edition (Beamdog). https://www.gog.com/en/game/planescape_torment_enhanced_edition. Supports, verbatim: 'Sigil is a neutral ground where demons, devas, and races from across the multiverse gather' (quoted in part); 'You are the Nameless One, a hulking figure covered in scars and tattoos' (quoted in part); 'You are prodded awake by Morte, a floating skull and keeper of secrets' (quoted in part); 'What can change the nature of a man?'; the original released in 1999; trademark lines naming Black Isle Studios (Interplay) and 'the BioWare Infinity Engine'. Later storefront; secondary for anything beyond the quoted game text
+  - cited by: cwic_museum.16
+- Google Books record, The Thirst for Annihilation (Taylor & Francis, 1992). https://books.google.fr/books?id=ts7ixS9roP0C&redir_esc=y
+  - cited by: cwic_museum.21
+- Google Groups, comp.os.minix thread "What would you like to see most in minix?". https://groups.google.com/g/comp.os.minix/c/dlNtH7RRrGA
+  - cited by: cwic_museum.64
+- Google Inc., Registration Statement on Form S-1, filed with the US Securities and Exchange Commission 29 April 2004. https://www.sec.gov/Archives/edgar/data/1288776/000119312504073639/ds1.htm
+  - cited by: cwic_museum.7
+- Google, "Our story: From the garage to the Googleplex", About Google. https://about.google/company-info/our-story/
+  - cited by: cwic_museum.7
+- GORE / Future Crew, PANIC.NFO ("Panic", 1993; written before Assembly '93), as reproduced by pouet.net, https://www.pouet.net/prod_nfo.php?which=479. PRIMARY
+  - cited by: cwic_museum.207
+- Graham Kidd, editorial, CRASH, no. 28, May 1986, p. 7. http://www.crashonline.org.uk/28/editrl.htm
+  - cited by: cwic_museum.61, cwic_museum.161
+- Gregg Williams, "The Apple Macintosh Computer", BYTE, February 1984, p. 30. https://archive.org/stream/byte-magazine-1984-02/1984_02_BYTE_09-02_Benchmarks_djvu.txt
+  - cited by: cwic_museum.150
+- Gregg Williams, "The Apple Macintosh Computer", BYTE, vol. 9 no. 2, February 1984, p. 30 (contemporary trade press). https://archive.org/stream/byte-magazine-1984-02/1984_02_BYTE_09-02_Benchmarks_djvu.txt
+  - cited by: cwic_museum.50
+- Gry Komputerowe (Poland), July 2000, reviews section (Recenzje), review of "Dragonfire: The Well of Souls". https://archive.org/details/gry-komputerowe-2000-07. CONTEMPORARY
+  - cited by: cwic_museum.205
+- Gundam official site, "Shin Kido Senki Gundam W 30th anniversary project begins!", 1 April 2025. https://gundam-official.com/feature/gundam-w-30th/news/video-music/01_17044/
+  - cited by: cwic_museum.85
+- Hakuhodo, home page (Japanese), read 2026-12-02. https://www.hakuhodo.co.jp/ (article headline "Sogo kokoku gaisha dakara koso umidaseru ...", what only a general advertising company can create), and Hakuhodo global site https://www.hakuhodo-global.com/ ("Founded in 1895"; "the core agency of Hakuhodo DY Holdings"). PRIMARY
+  - cited by: cwic_museum.94
+- Hank Leukart, "Official" DOOM FAQ v6.666, 10 December 1994. https://stuff.mit.edu/afs/sipb.mit.edu/contrib/idgames/doc/dmfaq666.txt
+  - cited by: cwic_museum.111
+- Hank Leukart, "Official" DOOM FAQ, v6.666, 10 December 1994, idgames docs mirror at MIT. https://stuff.mit.edu/afs/sipb.mit.edu/contrib/idgames/doc/dmfaq666.txt
+  - cited by: cwic_museum.11
+- heise online, "40 years ago: the Btx hack celebrates a happy birthday", November 2024. https://heise.de/-10040281
+  - cited by: cwic_museum.66
+- Hideaki Anno, official biography and works list, khara.co.jp (the creator's own published account). https://www.khara.co.jp/hideakianno/ and https://www.khara.co.jp/hideakianno/works/
+  - cited by: cwic_museum.36
+- Hideaki Anno, official biography, khara.co.jp (creator's own published account). https://www.khara.co.jp/hideakianno/
+  - cited by: cwic_museum.37
+- Hikawa Ryusuke, "[Hikawa Ryusuke ni yoru sakuhin kaisetsu] Hito no no wo kasseika saseru 'AKIRA' no enerugi (zenpen)" (the energy of AKIRA that stimulates the human brain, part 1), Movie Walker Press, 18 May 2020, read 2026-12-02. https://press.moviewalker.jp/news/article/231213/ . SECONDARY (named anime historian)
+  - cited by: cwic_museum.98
+- Hirata Yusuke, interview with Kimura Yumi, Bunshun Online, 7 January 2022, pages 2 and 3. https://bunshun.jp/articles/-/51277?page=2 and ?page=3 . SECONDARY (press)
+  - cited by: cwic_museum.75
+- HISTORY.com Editors, "Apple's '1984' commercial airs during Super Bowl XVIII" (secondary). https://www.history.com/this-day-in-history/january-22/apple-1984-commercial-airs-during-super-bowl-xviii
+  - cited by: cwic_museum.150
+- HISTORY.com Editors, "Apple's '1984' commercial airs during Super Bowl XVIII", This Day in History, 22 January (secondary, established reference). https://www.history.com/this-day-in-history/january-22/apple-1984-commercial-airs-during-super-bowl-xviii
+  - cited by: cwic_museum.50
+- History (UK), "The history of Tetris". https://www.history.co.uk/articles/the-history-of-tetris
+  - cited by: cwic_museum.90
+- HomeLAN Federation, "Day Of Defeat Retail Interview" with John Morello II and Doug Lombardi, 30 April 2003, archived 3 December 2003. http://web.archive.org/web/20031203021850/http://www.homelanfed.com/index.php?id=13879
+  - cited by: cwic_museum.48
+- Hotta Junji, "<<Shuku 30-shunen!>> Tsuki no purinsesu densetsu 'Bishojo Senshi Sailor Moon' ga sekaiju de aisaretsuzukeru riyu to wa" (Celebrating 30 years! Why the legend of the Moon princess, Sailor Moon, goes on being loved around the world), nippon.com, 3 March 2022, read 2026-12-02. https://www.nippon.com/ja/japan-topics/g02035/ ; English version "'Sailor Moon' at 30: A Groundbreaking Series on an Interstellar Scale", 9 March 2022, https://www.nippon.com/en/articles/-/16129 . SECONDARY
+  - cited by: cwic_museum.97
+- IBM, "Deep Blue", IBM History. https://www.ibm.com/history/deep-blue
+  - cited by: cwic_museum.3, cwic_museum.4
+- Ichigaya Kenno, "AIBO EXPO '99 repoto", Impress Watch (mobile news), URL dated 2 November 1999 (no date printed). https://www.watch.impress.co.jp/mobile/news/1999/11/02/aibo.htm . CONTEMPORARY. Cross-check only: "6-gatsu 1-nichi no hatsubaibi ni wa, 25-man-en to iu hontai kakaku nagara, intanetto-jo de gentei hambai sareta 3000-dai o, 20-pun hodo de urikitte shimatte wadai ni natta" (on the day of sale, 1 June, despite a price of 250,000 yen, the 3,000 sold in a limited internet sale were sold out in about 20 minutes and became a talking point)
+  - cited by: cwic_museum.69
+- id Software, DOOM source code (1997), r_bsp.c, w_wad.c. https://github.com/id-Software/DOOM
+  - cited by: cwic_museum.111
+- id Software, DOOM source code (Linux DOOM 1.10, released 1997), files linuxdoom-1.10/r_bsp.c, r_defs.h and w_wad.c. https://github.com/id-Software/DOOM
+  - cited by: cwic_museum.11
+- id Software, DOOM v0.99 shareware distribution as released 10 December 1993 (doom1_0.zip), preserved with id Software's permission in the idgames archive, /idgames/historic/. https://mirrors.lug.mtu.edu/idgames/historic/doom1_0.zip (downloaded and read: FILE_ID.DIZ, SYSOP.DOC, DOOM1_0.DAT, ORDER.FRM, VENDOR.DOC, the DOOM1.WAD directory, and text strings in DOOM.EXE; file dates 10 December 1993)
+  - cited by: cwic_museum.11
+- id Software, DOOM v0.99 shareware release archive, 10 December 1993 (idgames /historic/doom1_0.zip; files read as listed under cwic_museum.11.d). https://mirrors.lug.mtu.edu/idgames/historic/doom1_0.zip
+  - cited by: cwic_museum.111
+- id Software, LICINFO.TXT, Quake shareware v0.91, file dated 21 June 1996. https://discmaster.textfiles.com/view/28849/Fun%20Clicp%20Art%205000.iso/dosprogs/quake/qsw_091.1/LICINFO.TXT
+  - cited by: cwic_museum.40
+- id Software, ORDER.TXT, Quake shareware v0.91, file dated 21 June 1996. https://discmaster.textfiles.com/view/28849/Fun%20Clicp%20Art%205000.iso/dosprogs/quake/qsw_091.1/ORDER.TXT
+  - cited by: cwic_museum.40
+- id Software, README.TXT, Quake shareware v0.91, file dated 21 June 1996, copy on the PC Home 48 cover disc. https://discmaster.textfiles.com/view/28849/Fun%20Clicp%20Art%205000.iso/dosprogs/quake/qsw_091.1/README.TXT
+  - cited by: cwic_museum.40
+- id Software, TECHINFO.TXT, Quake shareware v0.91, file dated 21 June 1996, section "Network Subsystem Documentation". https://discmaster.textfiles.com/view/28849/Fun%20Clicp%20Art%205000.iso/dosprogs/quake/qsw_091.1/TECHINFO.TXT
+  - cited by: cwic_museum.40
+- idgames archive index. https://mirrors.lug.mtu.edu/idgames/historic/00_index.txt
+  - cited by: cwic_museum.111
+- idgames archive index, /idgames/historic/00_index.txt and doom1_0.txt. https://mirrors.lug.mtu.edu/idgames/historic/00_index.txt
+  - cited by: cwic_museum.11
+- Ike Norihiko, "[PS Plus kurashikkusu rebyu] PS 'Saru Getchu'", GAME Watch (Impress), 2 June 2022. https://game.watch.impress.co.jp/docs/feature/1413885.html . SECONDARY (trade press, retrospective). Supports (cross-check): "1999-nen 6-gatsu 24-ka hatsubai"; "kakaku: 5,800-en (zeibetsu)" (price 5,800 yen before tax); "firudo no ido wa hidari no anarogu stikku o tsukatte okonau" (moving about the field is done with the left analog stick); "migi anarogu stikku wa, jissai ni aitemu o shiyo shite kogeki shitari, ami o furu baai ni shiyo suru" (the right analog stick is used to attack with items or swing the net); Kakeru and the time machine that sends him into the past
+  - cited by: cwic_museum.200
+- Inamoto Tetsuya, "Game Boy seitan 35 shunen", GAME Watch (Impress), 21 April 2024. https://game.watch.impress.co.jp/docs/kikaku/1585845.html
+  - cited by: cwic_museum.63
+- Inamoto Tetsuya, GAME Watch (Impress), 13 September 2025. https://game.watch.impress.co.jp/docs/kikaku/2046722.html
+  - cited by: cwic_museum.162
+- Inamoto Tetsuya, "Super Mario Bros. hatsubai 40 shunen", GAME Watch (Impress), 13 September 2025. https://game.watch.impress.co.jp/docs/kikaku/2046722.html
+  - cited by: cwic_museum.62
+- Inamoto Tetsuya, "'Zelda no Densetsu' hatsubai 40-shunen ...", GAME Watch (Impress), 21 February 2026. https://game.watch.impress.co.jp/docs/kikaku/2086758.html
+  - cited by: cwic_museum.81
+- Information Processing Society of Japan, Computer Museum, history page for personal computers, https://museum.ipsj.or.jp/computer/personal/history.html , and "HIT BIT HB-55", https://museum.ipsj.or.jp/computer/personal/0100.html . SECONDARY (learned society). Supports "1983-nen ni Asuki oyobi Maikurosofuto-sha ni yotte kateiyo 8-bitto pasokon no kyotsu kikaku MSX ga teian sare" (in 1983 ASCII and Microsoft proposed MSX, a common standard for 8-bit home computers). Also the Sony HB-55: "1983-nen 11-gatsu kara hatsubai" (on sale from November 1983), "Kakaku wa 54,800-en" (the price is 54,800 yen), CPU "Z-80A soto" (Z80A equivalent)
+  - cited by: cwic_museum.93
+- International Directory of Company Histories, entry "ATI Technologies Inc." (Gale), via Encyclopedia.com (undated online copy). https://www.encyclopedia.com/books/politics-and-business-magazines/ati-technologies-inc
+  - cited by: cwic_museum.72
+- INTERNET Watch (Impress), "Pureisuteshon dotto komu de kokyaku joho ryushutsu" (Customer data leaked at PlayStation.com), reported by okiyama@impress.co.jp, 2 March 2000. https://internet.watch.impress.co.jp/www/article/2000/0302/ps2.htm . CONTEMPORARY. Supports the design fault: the cause was "'gaibu kara no shinnyu' de wa naku, shisutemu sekkei-jo no mondai ni yoru mono" (not an intrusion from outside but a problem in the system design); by guessing the number at the end of an order page's address a customer could see another customer's name, address and order; card numbers were kept in a separate database; SCEI learned of it on the evening of 1 March and had identified those affected by 15.00 on 2 March (a Thursday)
+  - cited by: cwic_museum.74
+- INTERNET Watch (Impress), "Sega's Dreamcast: Web and mail for 29,800 yen", 6 October 1998. https://internet.watch.impress.co.jp/www/article/981006/segadc.htm
+  - cited by: cwic_museum.87
+- InternetNews, "Appeals Court Overturns Microsoft Injunction", 23 June 1998. https://www.internetnews.com/it-management/appeals-court-overturns-microsoft-injunction/
+  - cited by: cwic_museum.53, cwic_museum.153
+- InternetNews, "Complete Text Of DOJ/Microsoft Antitrust Suit", 18 May 1998. https://www.internetnews.com/it-management/complete-text-of-doj-microsoft-antitrust-suit/
+  - cited by: cwic_museum.153
+- InternetNews, "Complete Text Of DOJ/Microsoft Antitrust Suit", 18 May 1998 (text of the Department's announcement). https://www.internetnews.com/it-management/complete-text-of-doj-microsoft-antitrust-suit/
+  - cited by: cwic_museum.53
+- InternetNews, "Windows 98 Makes Commercial Debut", 25 June 1998. https://www.internetnews.com/it-management/windows-98-makes-commercial-debut/
+  - cited by: cwic_museum.53, cwic_museum.153
+- Interplay Productions, Fallout introduction narration, subtitle file NARRATE.TXT extracted from the game files, Internet Archive item fallout-title-sequence ('Fallout Title Sequence', Interplay MVE and subtitle files). https://archive.org/download/fallout-title-sequence/NARRATE.TXT. Supports, verbatim: 'War.' / 'War never changes.' (lines 1-2); petroleum and uranium as the spoils of 21st-century war (lines 7-9); 'For these resources, China would invade Alaska, the US would annex Canada' (line 10, quoted in part); 'In 2077, the storm of world war had come again.' and 'In two brief hours, most of the planet was reduced to cinders.' (lines 11-12); Vault Thirteen 'under a mountain of stone' (lines 15-16)
+  - cited by: cwic_museum.13
+- Interplay Productions, Reference and Troubleshooting Guide (Fallout box, 1997), Internet Archive. https://archive.org/details/fallout-interplay-productions-reference-and-troubleshooting-guide-pc-windows-english
+  - cited by: cwic_museum.16
+- Interplay Productions, Reference and Troubleshooting Guide (in the original Fallout box), Internet Archive item fallout-interplay-productions-reference-and-troubleshooting-guide-pc-windows-english
+  - cited by: cwic_museum.13
+- Ishii Hideo, "'PC Engine' seitan 37-shunen! ...", GAME Watch (Impress), 30 October 2024. https://game.watch.impress.co.jp/docs/kikaku/1634927.html . SECONDARY (trade press, retrospective)
+  - cited by: cwic_museum.95
+- Item signed at the end (the name cannot be read in the OCR), "'Hayabusa' to 'Toranoko'" (Hayabusa and Toranoko), ISAS News No. 267, June 2003, p. 6 (OCR text layer). CONTEMPORARY. It describes the mock sake label made for the launch's performance-calculation book, which gives "toshaku nengetsu 2005-nen 6-gatsu" (arrival June 2005) and "1998SF36 (mokuhyo no showakusei no na)" (1998SF36, the name of the target asteroid). Supports June 2005, with Spaceflight Now
+  - cited by: cwic_museum.76
+- Iwatani Masaki, "Studio Ghibli no creativity management" (Creativity Management at Studio Ghibli Inc.), Tokai Daigaku Kiyo Seiji Keizai Gakubu (Bulletin of Tokai University, School of Political Science and Economics), No. 44 (2012), from p. 179. https://www.u-tokai.ac.jp/uploads/sites/10/2021/03/16_iwatani.pdf . SECONDARY (university bulletin)
+  - cited by: cwic_museum.75
+- Iwatani Masaki, "Studio Ghibli no creativity management", Tokai Daigaku Kiyo Seiji Keizai Gakubu No. 44 (2012), note 5. https://www.u-tokai.ac.jp/uploads/sites/10/2021/03/16_iwatani.pdf . SECONDARY (university bulletin)
+  - cited by: cwic_museum.175
+- iXBT.com, Matrox G400: pervyi vzglyad (transliterated; in English, Matrox G400: a first look; Russian), dated 5 April 1999. https://www.ixbt.com/video/g400_preview.html
+  - cited by: cwic_museum.71
+- iXBT.com (Moscow hardware review site), preview article on the Matrox G200 (Russian), dated 26 May 1998, introduction and feature list. http://www.ixbt.com/video/matroxg200.html
+  - cited by: cwic_museum.70
+- Jacopo Prisco, "Tetris: The Soviet 'mind game' that took over the world", CNN Style, 2019. https://amp.cnn.com/cnn/style/article/tetris-video-game-history
+  - cited by: cwic_museum.89
+- Jane Lee, "Tetris marks 25 years of haunting gamers' dreams", Scientific American (news blog), 2 June 2009. https://www.scientificamerican.com/blog/news-blog/tetris-hits-25-years-of-geometric-d-2009-06-02/
+  - cited by: cwic_museum.89
+- "Japan [at press time]", PSM (Imagine Media, USA), issue 13, September 1998. https://archive.org/details/psm-1998-09-1998 (OCR text read). CONTEMPORARY, on sale before 3 September
+  - cited by: cwic_museum.203
+- Japan Economic Almanac 1993, chronology of 1992. Google Books volume YP4xAAAAMAAJ, search feed snippet. CONTEMPORARY (yearbook)
+  - cited by: cwic_museum.99
+- Japan Electronics Almanac 1992 ('92), Sony entry. Google Books volume Qx5NAQAAIAAJ, search feed snippet. CONTEMPORARY
+  - cited by: cwic_museum.99
+- Japan Media Arts Festival (Agency for Cultural Affairs), award page "METAL GEAR SOLID", 2nd festival, Digital Art (Interactive) division, Excellence Prize, read 2026-12-02. https://www.bunka.go.jp/j-mediaarts-festival/award/single/metal-gear-solid/index.html (English: https://www.bunka.go.jp/j-mediaarts-festival/en/award/single/metal-gear-solid/index-2.html). PRIMARY (government record). Supports only the credit "Kojima Hideo (kantoku / kikaku / kyakuhon)" (director / planning / script), i.e. "written and directed"; the award itself is later and not used
+  - cited by: cwic_museum.303
+- "Japan Now" column, GameFan, vol. 3 no. 2, February 1995, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue02February1995 . Supports (eyewitness): "After lunch on Nov. 22nd (the Saturn's release date), I headed into Akihabara, Tokyo's electronics district, only to find the entire first run of 100,000 Saturns was sold out!"
+  - cited by: cwic_museum.84, cwic_museum.188
+- Japanese Wikipedia, "Kurokku Tawa" (the 1995 game), read 2026-12-01. https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AD%E3%83%83%E3%82%AF%E3%82%BF%E3%83%AF%E3%83%BC . SECONDARY, used only as a cross-check: release date 14 September 1995; Human as developer and publisher; Kono as director; Jennifer directed indirectly through click points
+  - cited by: cwic_museum.80
+- Jeff Koke, "Myst", Pyramid no. 8, 1 August 1994. http://www.sjgames.com/pyramid/sample.html?id=801
+  - cited by: cwic_museum.117
+- Jeff Koke, "Myst" (review), Pyramid no. 8 (Steve Jackson Games), 1 August 1994. http://www.sjgames.com/pyramid/sample.html?id=801
+  - cited by: cwic_museum.17
+- Jeremy Peel, "Baldur's Gate: Enhanced Edition interview: Trent Oster on building 'BioWare 0.6 Mark 2'", PCGamesN, updated 29 May 2014. https://www.pcgamesn.com/baldur-s-gate-enhanced-edition-interview-trent-oster-building-bioware-06-mark-2
+  - cited by: cwic_museum.14
+- Jeremy Peel, PCGamesN, Trent Oster interview, 29 May 2014. https://www.pcgamesn.com/baldur-s-gate-enhanced-edition-interview-trent-oster-building-bioware-06-mark-2
+  - cited by: cwic_museum.114
+- Jess Cliffe, "Counter-Strike: A Retrospective In Pictures", copy hosted at web.unbc.ca. https://web.unbc.ca/~ho/Background/Background.htm
+  - cited by: cwic_museum.43
+- Jess Cliffe, "Counter-Strike Beta1 out!!", news post on the Counter-Strike site, Saturday 19 June 1999, as kept in the counter-strike.net news archive, archived 8 March 2001. http://web.archive.org/web/20010308221957/http://www.counter-strike.net/haxornews/arc.html
+  - cited by: cwic_museum.43
+- Jess Cliffe, "CS V1.0 Released!", counter-strike.net, Thursday 9 November 2000, with the text of Valve's announcement by Doug Lombardi; archived 1 December 2000. http://web.archive.org/web/20001201214200/http://counter-strike.net:80/
+  - cited by: cwic_museum.45
+- Jet Propulsion Laboratory, "New asteroid target chosen for Japanese-U.S. mission", news release, 7 August 2000. https://www.jpl.nasa.gov/news/new-asteroid-target-chosen-for-japanese-us-mission/ . PRIMARY (NASA), before the day; used only for the rover that NASA was to supply: "The NASA-built science payload is a rover that will gather and transmit science data to the Japanese spacecraft." The same release gives the target as 1998 SF36 and the return as June 2007
+  - cited by: cwic_museum.176
+- Jim Alley, "Quadra AV", Mac Monitor (newsletter of the Savannah Macintosh Users Group), 1993, written on the day of the announcement ("officially announced today by Apple"). https://discmaster.textfiles.com/view/27145/BBS%20In%20A%20Box%20Volume%20X%20(AMUG)%20(January%201994).bin/Files/Mag/P-S/Quadra%20AV.text!
+  - cited by: cwic_museum.51
+- Jim Alley, "Quadra AV", Mac Monitor, Savannah Macintosh Users Group, 1993. https://discmaster.textfiles.com/view/27145/BBS%20In%20A%20Box%20Volume%20X%20(AMUG)%20(January%201994).bin/Files/Mag/P-S/Quadra%20AV.text!
+  - cited by: cwic_museum.151
+- Jimmy Maher, "A Tale of the Mirror World, Part 6: Total War", The Digital Antiquarian, 21 July 2017. https://www.filfre.net/2017/07/21/
+  - cited by: cwic_museum.90
+- Jimmy Maher, "A Tale of the Mirror World", The Digital Antiquarian, July 2017 (tag archive). https://filfre.net/2017/07
+  - cited by: cwic_museum.90
+- Jimmy Maher, "Alone in the Dark", The Digital Antiquarian, August 2019. https://www.filfre.net/2019/08/alone-in-the-dark/
+  - cited by: cwic_museum.92
+- Jimmy Maher, "Another World", The Digital Antiquarian, June 2018. https://www.filfre.net/2018/06/another-world/
+  - cited by: cwic_museum.67
+- Joel Selvin, interview with Brian Eno, San Francisco Chronicle, 2 June 1996 (as reproduced at moredarkthanshark.org; the SFGate original returns "410 Gone"). https://moredarkthanshark.org/eno_int_sfc-jun96.html
+  - cited by: cwic_museum.52
+- John Carmack, .plan work log 1996 (entries February to June 1996, and 1 July 1996), as collected in the ESWAT john-carmack-plan-archive. https://raw.githubusercontent.com/ESWAT/john-carmack-plan-archive/master/by_year/johnc_plan_1996.txt
+  - cited by: cwic_museum.40
+- John Clute, "Kaze no Tani no Nausicaa", The Encyclopedia of Science Fiction, entry updated 25 May 2026, read 2026-12-02. https://sf-encyclopedia.com/entry/kaze_no_tani_no_nausicaa . SECONDARY (reference work)
+  - cited by: cwic_museum.94
+- John Horgan, "The Deep Blue Team Plots Its Next Move", Scientific American, 8 March 1996. https://www.scientificamerican.com/article/the-deep-blue-team-plots/
+  - cited by: cwic_museum.3
+- John Minson, news column, CRASH, no. 28, May 1986. http://www.crashonline.org.uk/28/news.htm
+  - cited by: cwic_museum.161
+- John Minson, news column, "Sir Clive Sinclair Resigns from the Home Computer Market", CRASH, no. 28, May 1986 (contemporary trade press, written on the day: "John Minson rushed off to the press conference"). http://www.crashonline.org.uk/28/news.htm
+  - cited by: cwic_museum.61
+- John Romero, quoted in David L. Craddock, Rocket Jump: Quake and the Golden Age of First-Person Shooters, chapter serialized by Shacknews, 4 December 2017, page 6 (section "Ecstatic"). https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=6
+  - cited by: cwic_museum.40
+- John S. Demott, reported by Michael Moritz and Adam Zagorin, "A New Pac-Man", TIME, issue of 16 July 1984. https://time.com/archive/6884324/a-new-pac-man/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.9
+- Jon Peddie, "ATI 3D Rage: One of the First 'Free-D' Chips", Electronic Design, 4 January 2021. https://www.electronicdesign.com/technologies/embedded/article/21149094/jon-peddie-research-ati-3d-rage-one-of-the-first-free-d-chips
+  - cited by: cwic_museum.72
+- Jonathan Mays, "October Anime Premieres: Day One", Anime News Network, 2 October 2002 (contemporary). https://www.animenewsnetwork.com/news/2002-10-02/october-anime-premieres-day-one
+  - cited by: cwic_museum.39
+- Jonne Valtonen, "Bio", https://jonnevaltonen.com/bio/ (read 2 December 2026). SECONDARY. Supports (picture and notes only): 'As a teenager Valtonen joined the PC demoscene under the name Purple Motion'; he wrote 'one of the two tracker tracks in Second Reality (1993)'; 'born in Turku in 1976 and grew up in Kaarina'
+  - cited by: cwic_museum.207
+- Jorudan Movie, "AKIRA" (Japanese), read 2026-12-02. https://movie.jorudan.co.jp/film/17979/ . SECONDARY (film database)
+  - cited by: cwic_museum.98
+- Jorudan Movie, film pages for "Kaze no Tani no Naushika" and "Meitantei Holmes 'Aoi Ruby no maki' 'Kaitei no Zaiho no maki'" (Japanese), read 2026-12-02. https://movie.jorudan.co.jp/film/17422/ and https://movie.jorudan.co.jp/film/17416/ . SECONDARY (film database)
+  - cited by: cwic_museum.94
+- Kamishima Masaaki, "The Internet functions of the Dreamcast, with mail and chat", INTERNET Watch (Impress), 30 November 1998. https://internet.watch.impress.co.jp/www/article/981130/dricas.htm
+  - cited by: cwic_museum.87
+- Kawachi, "Clock Tower 30th anniversary ... [What day is it today?]", Famitsu.com, 14 September 2025 (re-edit of a post of 14 September 2024). https://www.famitsu.com/article/202509/51962
+  - cited by: cwic_museum.80
+- Kawaguchi Jun'ichiro, "'Hayabusa' no ion enjin un'yo" (Operating Hayabusa's ion engines), "ISAS jijo" column, ISAS News No. 268, July 2003, p. 5 (page rendered and read as an image). CONTEMPORARY (published after the day; used only for the probe's equipment, which was fixed at launch). "Enjin wa zembu de 4-ki ari" (there are four engines in all); "doji ni unten suru daisu wa 3-dai" (three run at the same time)
+  - cited by: cwic_museum.76
+- Kawaguchi Jun'ichiro, "'Hayabusa' no kongo no sukejuru" (Hayabusa's schedule from now on), "ISAS jijo" column, ISAS News No. 267, June 2003, p. 6 (page rendered and read as an image). CONTEMPORARY (one month after the launch, by the project's leader). Supports the ion-engine figures. "'Hayabusa' no ion enjin no suiryoku wa, 1-en-dama de 2-mai-bun hodo no chikara de shika arimasen" (Hayabusa's ion engine thrust is only about the force of two one-yen coins). "1-nenkan kudo suru to, jisoku de 4500 km made no kasoku o suru koto ga dekimasu. Kore ni hitsuyo na 'nenryo' (moyasu wake de wa arimasen ga) wa, 20 kg hodo desu" (running for a year it can accelerate by up to 4,500 km an hour; the 'fuel' needed, though nothing is burnt, is about 20 kg). Not used: Hayabusa is about the size of a light car ("kei-jidosha kurai"); the engines will run almost continuously for about nine months, then stop around March and use Earth's gravity in May (2004)
+  - cited by: cwic_museum.76
+- Kawaguchi Jun'ichiro, "MUSES-C geppo 5: shajo de no junbi susumu" (MUSES-C monthly report 5: preparations advance at the range), ISAS News No. 266, May 2003, p. 6 (same PDF, page read as an image). PRIMARY, CONTEMPORARY (written before the launch). Supports "at Uchinoura": "MUSES-C tansaki ga Uchinoura-cho no KSC ni hannyu sarete" (since the MUSES-C probe was brought to the KSC in Uchinoura town). Supports xenon: "ion enjin de funsha gasu to shite tsukawareru Xe (kisenon) gasu" (xenon gas, used by the ion engines as the gas they expel)
+  - cited by: cwic_museum.76
+- Kazuya Tsurumaki, official works list, khara.co.jp. https://www.khara.co.jp/kazuyatsurumaki/works/
+  - cited by: cwic_museum.36
+- Kimikuni Yasumasa, "Sekai wo sekken shikaketa MD wa iPod no tojo de tsumazuita kanashiki media" (series "Betamax kara PS5 made! Sony seihin eiko seisui monogatari", 13), ASCII.jp, 6 February 2023. https://ascii.jp/elem/000/004/122/4122461/ . SECONDARY (retrospective). Supports (cross-check): "chokkei 6.4cm no chiisana disuku ni, CD to onaji 74-funkan no onsei wo kiroku dekiru 'MD'" (the MD, which records 74 minutes of sound, as a CD does, on a small disc 6.4 cm across); ATRAC ("Adaptive TRansform Acoustic Coding") digital audio compression; "handotai memori wo tsukatta 'shokku puruufu memori'" (the "shock-proof memory", using semiconductor memory); first products "MZ-1", the playback-only "MZ-2P" and the recordable disc "MDW-60"; "MD Walkman 'MZ-1' wa, 1992-nen 11-gatsu ni 8-man 2194-en de hatsubai" (the MZ-1 went on sale in November 1992 at 82,194 yen) and the MZ-2P "mo dojitsu ni 6-man 1594-en de hatsubai" (also on the same day, at 61,594 yen); 88 titles of music software released. 82,194 and 61,594 yen are exactly 79,800 and 59,800 yen with the 3 per cent consumption tax of 1992
+  - cited by: cwic_museum.99
+- Kodama Hiroshi and the editorial department ("Reported by Kodama Hiroshi/Henshubu"), "Keitai denwa de Intanetto! Ki ni naru i-modo to WAP joho" (The Internet on a mobile phone! What to know about i-mode and WAP), INTERNET Watch (Impress), dated ('99/2/22), i.e. 22 February 1999. https://internet.watch.impress.co.jp/www/article/1999/0222/special.htm . CONTEMPORARY (trade press, the day itself)
+  - cited by: cwic_museum.68
+- Kodansha Blue Backs, gendai.media, 21 April 2019. https://gendai.media/articles/-/64000
+  - cited by: cwic_museum.163
+- Kommersant-Vlast, no. 43, 10 November 1991, "Apple prislala velikolepnuyu semerku" (contemporary). https://www.kommersant.ru/doc/1349
+  - cited by: cwic_museum.51
+- Komoto Meiko, "'Bishojo Senshi Sailor Moon' ga anime-kai ni okoshita kakumei: muryo haishin o ki ni kangaeru" (The revolution Sailor Moon brought to the anime world: thoughts on the occasion of its free streaming), Real Sound, carried by Pia, 19 May 2020, read 2026-12-02. https://lp.p.pia.jp/article/news/112406/index.html . SECONDARY
+  - cited by: cwic_museum.97
+- Komoto Meiko, "'Street Fighter II' ga honjitsu de 32-shunen! ...", GAME Watch (Impress), 7 March 2023. https://game.watch.impress.co.jp/docs/kikaku/1483275.html . SECONDARY. Supports only the alternative date ("1991nen 3gatsu 7ka ... ippan kado ga kaishi sareta": general operation began on 7 March 1991) and eight player characters, against two in the first game
+  - cited by: cwic_museum.96
+- Konami Digital Entertainment, "METAL GEAR 25th ANNIVERSARY", page "METAL GEAR 2 SOLID SNAKE" in the section "truth", (c) 2012. https://www.konami.com/mg/archive/mg25th/truth/mg2.html . PRIMARY (the maker's own record), retrospective. Supports the day ("1990.7.20 MSX2") and that Kojima wrote the story: "Sono atsui omoi ni odoroita Kojima kantoku wa, sono hi no uchi ni zokuhen no sutori o kakiage, atarashii kikaku to shite kaisha ni teishutsu shita" (surprised by that passion, director Kojima wrote the sequel's story that same day and submitted it to the company as a new project); the ROM cartridge and sound chip: "ROM katorijji o kioku baitai ni tsukatte iru ... ongen chippu o tsumi" (it uses a ROM cartridge as its medium ... and carries a sound chip); OILIX: "tansaibo sorui OILIX (Oirikkusu)" (OILIX, a single-celled alga). The story's opening places it "21-seiki chokuzen" (just before the 21st century), which agrees with "late 1990s"
+  - cited by: cwic_museum.202
+- Konami Digital Entertainment, "METAL GEAR 25th ANNIVERSARY", page "METAL GEAR" in the section "truth", (c) 2012. https://www.konami.com/mg/archive/mg25th/truth/mg.html . PRIMARY (the maker's own record), retrospective
+  - cited by: cwic_museum.201
+- Konami Digital Entertainment, "METAL GEAR SOLID" page of the METAL GEAR 25th ANNIVERSARY special site (copyright 2012), read 2026-12-02. https://www.konami.com/mg/archive/mg25th/truth/mgs.html . PRIMARY (maker), retrospective
+  - cited by: cwic_museum.203
+- Konami Digital Entertainment, Silent Hill product page (Europe) (maker's own page). https://www.konami.com/games/eu/en/products/silenthill/
+  - cited by: cwic_museum.34
+- Konami Digital Entertainment, the same site, page "METAL GEAR" (2012). https://www.konami.com/mg/archive/mg25th/truth/mg.html . PRIMARY, retrospective. Supports "Hideo Kojima, who directed Metal Gear": "Soko de Kojima Hideo kantoku wa ... 'teki kara toso suru gemu' o kikaku shita" (so director Hideo Kojima planned a game of escaping from the enemy)
+  - cited by: cwic_museum.202
+- Konami Group, corporate history. https://www.konami.com/corporate/ja/history/ . PRIMARY (maker). Supports "of Kobe" (head office in Chuo-ku, Kobe from August 1986; see HOME)
+  - cited by: cwic_museum.201
+- Konami Group Corporation, "Kaisha enkaku" (corporate history), read 2026-12-02. https://www.konami.com/corporate/ja/history/ . PRIMARY
+  - cited by: cwic_museum.203
+- Konami K.K., advertisement, MSX FAN, September 1990 issue, on sale 8 August 1990. https://archive.org/details/msx-fan-1990-09 (OCR text). PRIMARY, CONTEMPORARY, after the day. Supports that the game was on sale: "2+ taio, SCC tosai, 4M ROM, kohyo hatsubai-chu"
+  - cited by: cwic_museum.202
+- Konami K.K. (Konami Kabushiki Kaisha), advertisement "METAL GEAR 2 SOLID SNAKE / Soriddo Sunaku Metaru Gia 2", MSX FAN (Tokuma Shoten Intermedia), August 1990 issue, on sale 8 July 1990 (MSX FAN is on sale on the 8th of each month: "maitsuki 8-ka ni hatsubai shiteru yo", September 1990 issue), inside front cover. https://archive.org/details/MSXFAN199008 (file MSXFAN199008_text.pdf, page 2 rendered and read as an image). PRIMARY (maker's advertisement), CONTEMPORARY. Supports the title, machines, chip, cartridge, day and price: "MSX2 MSX2+ taio / SCC tosai / 4M ROM / 7-gatsu 20-nichi hatsubai / 7,800 en (zeibetsu)" (for MSX2 and MSX2+; SCC on board; 4M ROM; on sale 20 July; 7,800 yen, tax extra); "(c) KONAMI 1990". The copy: "'Soriddo Sunaku' ni futatabi shirei ga hatsudo sareta. 'Sennyu sakusen' dokutoku no kinchokan to rinjokan ga, zenshin ni hajo shurai" (Solid Snake has been given orders again. The tension and sense of being there that belong to an infiltration mission strike the whole body in waves); "'Metaru Gia warudo' ga, futatabi chohatsu suru" (the world of Metal Gear challenges you again). The unit of "4M" as megabits follows Konami's own usage for the 1987 game ("1M bitto", MSX Magazine, June 1987; see exhibit 201)
+  - cited by: cwic_museum.202
+- Konami K.K. (Konami Kabushiki Kaisha), advertisement "Ukete miro!", panel "2. Shinnyu e no chosen", MSX Magazine (ASCII), June 1987 issue, on sale 8 May 1987 (MSX Magazine is "maitsuki 8-ka hatsubai", on sale on the 8th of each month), leaf 22 of the scan. https://archive.org/details/msx-magazine-1987 (file MsxMagazine198706_text.pdf, page 23 rendered and read as an image). PRIMARY (maker's advertisement), CONTEMPORARY. Supports the one-megabit cartridge and "alone": "2. Shinnyu e no chosen. Kinjitsu hatsubai yotei. Metaru Gia" (2. The challenge of infiltration. Coming soon. Metal Gear), with the badges "MSX2 taio" and "1M bitto" (for MSX2; 1 megabit); "Hade na kodo wa tsutsushime! Hitori de himitsuri ni tekichi ni shinobikomi, sumiyaka ni ninmu o suiko seyo! Moshi, kimi ga sonna meirei o kudasaretara do suru ka? Suriru to sasupensu ga uzumaku, masa ni hadoboirudo tatchi no kono issaku. Tatakau bakari ga gemu de wa nai" (No showy moves! Slip alone and in secret into enemy territory and carry out the mission quickly! What would you do if you were given such an order? A hard-boiled game full of thrills and suspense. A game is not only about fighting). The advertiser's block: "Konami Kabushiki Kaisha. Honsha: 101 Tokyo-to Chiyoda-ku Kanda Jimbocho 3-25", with an Osaka branch and a Fukuoka office (see HOME)
+  - cited by: cwic_museum.201
+- Konami (Konami Kogyo), "KONAMI NEWS STATION", a page supplied by the maker in the section "Software House Hot Information", Micom BASIC Magazine (Dempa Shimbunsha), August 1987 issue, on sale 8 July 1987 (the issue gives the September issue as on sale 8 August), p. 297 (leaf 304 of the scan). https://archive.org/details/basic-1987-08 (PDF page rendered and read as an image). PRIMARY (maker's page), CONTEMPORARY
+  - cited by: cwic_museum.201
+- Kuroda Mizuki, "[Impress e-sports club, women's retro game team] Kuroda Mizuki takes on the Super Famicom adventure Clock Tower", PC Watch (Impress), 11 September 2021. https://pc.watch.impress.co.jp/docs/column/retro-game-joshi/1350028.html
+  - cited by: cwic_museum.80
+- Kurt Kalata, "The History of Dragon Quest", Gamasutra / Game Developer, 4 February 2008 (secondary). https://www.gamedeveloper.com/game-platforms/the-history-of-dragon-quest
+  - cited by: cwic_museum.30
+- Kuwamoto Misuzu, "Sony, MD 10-shunen kinen pati wo kaisai", ASCII.jp, 2 September 2002. https://ascii.jp/elem/000/000/333/333155/ . SECONDARY. Supports (cross-check): Sony first sold MD equipment in November 1992 ("Sony ga 1992-nen 11-gatsu ni 'minidisuku (MD)' taio kiki wo hatsubai shite kara")
+  - cited by: cwic_museum.99
+- Laurence Boisson de Chazournes, "Kyoto Protocol to the United Nations Framework Convention on Climate Change", introductory note and procedural history, UN Audiovisual Library of International Law. https://legal.un.org/avl/ha/kpccc/kpccc.html . SECONDARY (UN legal library on a primary instrument)
+  - cited by: cwic_museum.179
+- Laurence Boisson de Chazournes (University of Geneva), introductory note and procedural history, "Kyoto Protocol to the United Nations Framework Convention on Climate Change", United Nations Audiovisual Library of International Law, read 2026-12-02. https://legal.un.org/avl/ha/kpccc/kpccc.html . SECONDARY (UN legal library, scholarly note on a primary instrument). Supports the conference in session on 10 December: the third session of the Conference of the Parties "was held in Kyoto from 1 to 11 December 1997"
+  - cited by: cwic_museum.79
+- Lev Grossman (interviewer), "Tetris at 30: Alexey Pajitnov", Time, 2014. https://time.com/2837390/tetris-at-30-pajitnov-interview/
+  - cited by: cwic_museum.89
+- Level (Romania), no. 33, June 2000, news section (about p. 10), "Airfix Dogfighter - Paradox/Octagon". https://archive.org/details/Level33iun-2000. CONTEMPORARY
+  - cited by: cwic_museum.205
+- Level (Romania), no. 34, July 2000, news section, p. 8, "Mutant Chronicles: Warzone Online - Paradox". https://archive.org/details/Level34iul-2000. CONTEMPORARY
+  - cited by: cwic_museum.205
+- Library of Congress, "Take a Fast Car to the 2025 National Recording Registry", Library of Congress Blog, April 2025. https://blogs.loc.gov/loc/2025/04/take-a-fast-car-to-the-2025-national-recording-registry/
+  - cited by: cwic_museum.52
+- Lily Rothman, "The Small-Scale Story Behind eBay's Big Bucks", TIME, 3 September 2015 (secondary). https://time.com/4013672/ebay-founded-story/
+  - cited by: cwic_museum.18
+- Linus Benedict Torvalds, "What would you like to see most in minix?", Usenet comp.os.minix, header date "25 Aug 91 20:57:08 GMT", from torvalds@klaava.Helsinki.FI; text as reproduced by LWN.net, 2001. https://lwn.net/2001/0823/a/lt-announcement.php3
+  - cited by: cwic_museum.64
+- LOGiN (ASCII), August 1987 issue, price list. https://archive.org/details/login-august-1987 (OCR text). CONTEMPORARY. Supports the cartridge and price: "Metaru Gia R5,800 en MSX2" (R: ROM)
+  - cited by: cwic_museum.201
+- Luc Sala, InfoWorld, 21 November 1983. https://archive.org/details/bub_gb_uy8EAAAAMBAJ . CONTEMPORARY. Supports Microsoft as a U.S. firm ("the U.S. microcomputer firms Microsoft and Spectavideo") and the BASIC ("MSX (Microsoft Extended BASIC) hardware/software standard")
+  - cited by: cwic_museum.193
+- Luc Sala, report from Data Show '83, InfoWorld, 21 November 1983. https://archive.org/details/bub_gb_uy8EAAAAMBAJ (OCR text). CONTEMPORARY. Supports Microsoft as American: "the U.S. microcomputer firms Microsoft and Spectavideo"
+  - cited by: cwic_museum.93
+- Maarten Goldstein, "Half-Life: Counter-Strike Announced", Shacknews, 31 August 2000. https://www.shacknews.com/article/8883/half-life-counter-strike-announced
+  - cited by: cwic_museum.45
+- MacRumors, "36 Years Ago Today, Steve Jobs Unveiled the First Macintosh", 24 January 2020 (secondary). https://www.macrumors.com/2020/01/24/macintosh-36th-anniversary/
+  - cited by: cwic_museum.50
+- MacTech reprint of the release, 21 December 1996. https://www.mactech.com/1996/12/21/md1-apple-acquires-next-software/
+  - cited by: cwic_museum.156
+- MacWEEK, issue of 2 August 1993 (Ric Ford, Special Report; Neil McManus, news). https://discmaster.textfiles.com/view/21176/Eagles_Nest_Mac_Collection_Disc_7.TOAST/MacWEEK/MacWEEK930802/MacWEEK%20News%2008.02.93
+  - cited by: cwic_museum.151
+- Maher, The Digital Antiquarian, June 2018. https://www.filfre.net/2018/06/another-world/
+  - cited by: cwic_museum.167
+- March Stepnik, review of Fallout, PC PowerPlay (Australia) no. 18, November 1997, Internet Archive item PCPowerplay018 (full text). https://archive.org/details/PCPowerplay018
+  - cited by: cwic_museum.13
+- Marcy Soltis, Associated Press, "Deep Blue beats chess master in second game", The Spokesman-Review, 5 May 1997. https://www.spokesman.com/stories/1997/may/05/deep-blue-beats-chess-master-in-second-game/
+  - cited by: cwic_museum.4
+- Mario, "Assembly '92" (Finnish-language report from a scene disk magazine, 1992; it says Assembly '93 will be held 'ensi vuonna' = next year). https://ftp.scene.org/pub/parties/1992/assembly92/info/asm92repsuomi.txt. CONTEMPORARY
+  - cited by: cwic_museum.206
+- Mark MacDonald, "Ape Escape: Sony quietly lets loose one of its best games" (review) and demo-disc page, Official U.S. PlayStation Magazine, vol. 2 no. 10, July 1999, as scanned at the Internet Archive (OCR text read). https://archive.org/details/Official_US_PlayStation_Magazine_Volume_2_Issue_10_1999-07_Ziff_Davis_US . CONTEMPORARY (US). Supports (cross-check): "the first game to require an analog controller"; "Availability Q2 99"; "Analog Compatible Only"; "One of Sony's A-list titles for the summer". Also (not used, for length): "more than 200 monkeys" to capture
+  - cited by: cwic_museum.200
+- Mark Schilling, "Miyazaki smashes own box office record in Japan", Screen Daily, 24 July 2001. CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.175
+- Mark Schilling, "Miyazaki smashes own box office record in Japan", Screen Daily (Screen International), 24 July 2001. https://www.screendaily.com/miyazaki-smashes-own-box-office-record-in-japan/406391.article . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.75
+- Markku Reunanen, "How Those Crackers Became Us Demosceners", WiderScreen 17 (1-2), 15 April 2014. http://widerscreen.fi/numerot/2014-1-2/crackers-became-us-demosceners/. SECONDARY (peer-reviewed journal). Supports the definition sentence: demos as 'graphic/sound demonstrations that showed off the computer they had just learned to program' (quoting Jim Leonard)
+  - cited by: cwic_museum.206, cwic_museum.207
+- Mary Tradii, "The 3DO Company", International Directory of Company Histories (reference work), via Encyclopedia.com. https://www.encyclopedia.com/books/politics-and-business-magazines/3do-company
+  - cited by: cwic_museum.31
+- masaka@impress.co.jp, "NTT Dokomo, keitai denwa tantai de riyo dekiru nettowaku sabisu 'i-modo' happyo" (NTT DoCoMo announces i-mode, a network service usable from a mobile phone alone), INTERNET Watch (Impress), dated ('99/1/22), i.e. 22 January 1999. https://internet.watch.impress.co.jp/www/article/1999/0122/imode.htm . CONTEMPORARY
+  - cited by: cwic_museum.68
+- Mateusz Kasperski, "Od handlu dyskietkami do sukcesu 'Wiedzmina'. Historia CD Projektu" (From trading floppy disks to the success of The Witcher: the story of CD Projekt), Forbes Polska, 28 August 2015. https://www.forbes.pl/przywodztwo/od-handlu-dyskietkami-do-sukcesu-wiedzmina-historia-cd-projektu/tvbtzsq. SECONDARY (business press, retrospective)
+  - cited by: cwic_museum.204
+- Matrox Electronic Systems Ltd., "Matrox Video Products Group Celebrates 25 Years of Success", press release, 16 April 2001, via Digital Broadcasting. https://www.digitalbroadcasting.com/doc/matrox-video-products-group-celebrates-25-yea-0001
+  - cited by: cwic_museum.2
+- Matrox Graphics Inc., Millennium G200 product data sheet, document GE-4895-D rev. 1, dated 17 August 1998. https://vgamuseum.info/images/doc/matrox/millg200_us.pdf
+  - cited by: cwic_museum.70
+- Matrox Graphics Inc., Millennium G200 product data sheet, GE-4895-D rev. 1, 17 August 1998. https://vgamuseum.info/images/doc/matrox/millg200_us.pdf
+  - cited by: cwic_museum.71
+- Matrox, "Matrox: Our Story", company web page (undated, read November 2026). https://video.matrox.com/en/about/matrox-our-story
+  - cited by: cwic_museum.70
+- Matrox Video, "About Matrox Video", company web page (undated, read November 2026). https://video.matrox.com/en/company/about/
+  - cited by: cwic_museum.71
+- Mel Odom, I Have No Mouth and I Must Scream: The Official Strategy Guide (Rocklin, Calif.: Prima Publishing, 1995; content copyright 1995 Cyberdreams, Inc. and The Kilimanjaro Corporation), Internet Archive item nomouth-hintbook, full text read. https://archive.org/details/nomouth-hintbook
+  - cited by: cwic_museum.12
+- Mellow-D/Deadline, "Party Report, ASSEMBLY 1992, organized by Rebels and Complex", 1992. https://ftp.scene.org/pub/parties/1992/assembly92/info/assembly92report.txt. CONTEMPORARY
+  - cited by: cwic_museum.206
+- "Metal Gear Solid" (NG Alphas lead preview, with sidebar on the earlier games) and "An interview with Hideo Kojima", Next Generation (Imagine Media, USA), issue 40, April 1998, pp. 52 onward. https://archive.org/details/NextGeneration40Apr1998 (OCR text read). CONTEMPORARY
+  - cited by: cwic_museum.203
+- Metal Gear Solid review, Next Generation, issue 48, December 1998, p. 118. https://archive.org/details/NextGeneration48Dec1998 (OCR text read). CONTEMPORARY (reviewing the US release; used only for what the game is)
+  - cited by: cwic_museum.203
+- "Metaru Gia Soriddo" in the reader sales ranking and the strategy guide, PlayStation Magazine (Japan), Vol. 4 No. 21, issue dated 29 October 1998. https://archive.org/details/PlayStation-Magazine-1998-10-29 . Read in the archive.org OCR text (djvu.txt; places checked by the hOCR page index), not as an image. CONTEMPORARY
+  - cited by: cwic_museum.203
+- Michael Hasday, "Kasparov should beat computer" (column), The Daily Pennsylvanian, February 1996. https://www.thedp.com/article/1996/02/column_kasparov_should_beat_computer
+  - cited by: cwic_museum.3
+- Michael Krantz, "Deeper in Thought", Time, 10 March 1997. https://time.com/archive/6730478/deeper-in-thought/
+  - cited by: cwic_museum.4
+- Micom BASIC Magazine, December 1983 issue, Dempa Shimbunsha, maker address list. https://archive.org/details/micom-basic-magazine-issue-18-december-1983 . CONTEMPORARY. Supports "of Tokyo": "Mitsubishi Denki: (postal mark) 100 Tokyo-to Chiyoda-ku Marunouchi 2-2-3 Pasonaru Konpyuta-bu" (Mitsubishi Electric, postcode 100, 2-2-3 Marunouchi, Chiyoda-ku, Tokyo, Personal Computer Department)
+  - cited by: cwic_museum.93
+- Micom BASIC Magazine, January 1984 issue, Dempa Shimbunsha, a shop's advertisement listing standard prices. https://archive.org/details/micom-basic-magazine-issue-19-january-1984 . CONTEMPORARY, after the day; used only for price and features. "Mitsubishi ML-8000 hyojun kakaku 59,800 en * 10-ki bokkusu (16-shin ki) setsuzoku kano * kakucho bokkusu o riyo sureba zosetsu RAM bodo, kanji ROM, FDD nado to setsuzoku kano" (standard price 59,800 yen; a ten-key box with hexadecimal keys can be connected; with the expansion box, extra RAM boards, a kanji ROM and floppy disk drives can be connected). "Sanyo WAVY10 (MPC-10) (raito pen, raito pen sofuto fuzoku) hyojun kakaku 74,800 en" (light pen and light-pen software included; standard price 74,800 yen)
+  - cited by: cwic_museum.93
+- Microsoft, "Device Types (Direct3D 9)", Microsoft Learn. https://learn.microsoft.com/windows/win32/direct3d9/device-types
+  - cited by: cwic_museum.5
+- Microsoft, "Launch of Windows 95", Microsoft corporate timeline (company source, retrospective). https://news.microsoft.com/announcement/launch-of-windows-95/
+  - cited by: cwic_museum.52
+- Microsoft, "Mathematics of Lighting (Direct3D 9)", Microsoft Learn. https://learn.microsoft.com/windows/win32/direct3d9/mathematics-of-lighting
+  - cited by: cwic_museum.5
+- Microsoft, "Microsoft Announces Immediate Availability of Windows 98 In More Than 40 Countries", press release, Redmond, Wash., 25 June 1998. https://news.microsoft.com/source/1998/06/25/microsoft-announces-immediate-availability-of-windows-98-in-more-than-40-countries/
+  - cited by: cwic_museum.53, cwic_museum.153
+- Microsoft, "Microsoft will Vigorously Defend Principle of Innovation", press release, Redmond, 18 May 1998. https://news.microsoft.com/source/1998/05/18/microsoft-will-vigorously-defend-principle-of-innovation/
+  - cited by: cwic_museum.53
+- Microsoft, "Transforms (Direct3D 9)", Microsoft Learn. https://learn.microsoft.com/windows/win32/direct3d9/transforms
+  - cited by: cwic_museum.5
+- "MiniDisc manufacturing plant opens", UPI, Terre Haute, Ind., 29 October 1992. https://www.upi.com/Archives/1992/10/29/MiniDisc-manufacturing-plant-opens/7294720334800/ . CONTEMPORARY (news agency)
+  - cited by: cwic_museum.199
+- Mixmag, "Love Parade '92: The sound of the family". https://mixmag.net/feature/love-parade-92-the-sound-of-the-family/4
+  - cited by: cwic_museum.91
+- Movie Walker Press (interviewer not named in what I read), conversation between Yamashiro Shoji and the sound engineer Nagura Yasushi, "Oto no purofesshonaru ga kataru eiga 'AKIRA' Yamashiro Shoji x Nagura Yasushi supesharu taidan (zenpen)", Movie Walker Press, 3 April 2020, read 2026-12-02. https://press.moviewalker.jp/news/article/228978/ . PRIMARY (the composer's own account, given in 2020)
+  - cited by: cwic_museum.98
+- MSX Association, ASCII.jp, 22 October 2013. https://weekly.ascii.jp/elem/000/002/618/2618888/ . SECONDARY. Supports "first" and the actual days: "10-gatsu 21-nichi wa MSX dai-ichi-goki, Mitsubishi 'ML-8000' no hatsubaibi, soshite 10-gatsu 25-nichi wa dai-ni-goki, Sanyo 'MPC-10' no hatsubaibi na no da" (21 October is the on-sale day of the first MSX machine, Mitsubishi's ML-8000, and 25 October that of the second, Sanyo's MPC-10)
+  - cited by: cwic_museum.193
+- MSX Association (text) and Kato-ani (editor), "MSX sannyu meka koborebanashi. NEC kara, ano Sanrio made!?: MSX 30-shunen" (Untold stories of the makers that joined MSX: from NEC to, of all firms, Sanrio!? MSX 30th anniversary), Weekly ASCII / ASCII.jp, 22 October 2013. https://weekly.ascii.jp/elem/000/002/618/2618888/ . SECONDARY, a retrospective by the body that carries on the standard, published by the standard's co-author's former magazine house. Supports the actual day and "first": "10-gatsu 21-nichi wa MSX dai-ichi-goki, Mitsubishi 'ML-8000' no hatsubaibi, soshite 10-gatsu 25-nichi wa dai-ni-goki, Sanyo 'MPC-10' no hatsubaibi na no da" (21 October is the on-sale day of the first MSX machine, Mitsubishi's ML-8000, and 25 October that of the second, Sanyo's MPC-10). Also "Ichiban-nori o hatashita no wa, Matsushita demo Soni demo Toshiba demo Yamaha demo naku, Mitsubishi na no deshita" (the first to market was not Matsushita, Sony, Toshiba or Yamaha but Mitsubishi), and the standard's press conference in June 1983: "MSX kikaku happyo no kisha kaiken ga 1983-nen 6-gatsu 16-nichi ni kaisai sareta" (the press conference announcing the MSX standard was held on 16 June 1983)
+  - cited by: cwic_museum.93
+- MSX Magazine, December 1983 (ASCII, dated 8 November 1983), Electronics Show '83 report. https://archive.org/details/msx-magazine-1983-12-ascii-jp . CONTEMPORARY
+  - cited by: cwic_museum.193
+- MSX Magazine, December 1983 issue (dated 8 November 1983), ASCII, "Erekutoronikusu Sho '83 Repoto" (Electronics Show '83 report). Read in the Internet Archive OCR text and OCR word positions: https://archive.org/details/msx-magazine-1983-12-ascii-jp . CONTEMPORARY. Supports the date and price. A caption on the page with the Mitsubishi stand reads "[Mitsu]bishi no MSX mashin hatsubai yotei wa 10-gatsu 21-nichi. Kakaku wa 59,800-en da" (Mitsubishi's MSX machine is due on 21 October; the price is 59,800 yen). Another caption, "Nashonaru no MSX wa, 10-gatsu matsu no hatsubai yotei. Kakaku wa 54,800-en" (National's MSX is due at the end of October, at 54,800 yen), supports the CF-2000. The report also gives the show as held in Osaka, 6 to 11 October, with 330,000 visitors; this is not used in the text
+  - cited by: cwic_museum.93
+- Museovirasto (Finnish Heritage Agency), Elavan perinnon wikiluettelo (Wiki-inventory for Living Heritage), "Demoskene", CC BY 4.0. https://wiki.aineetonkulttuuriperinto.fi/wiki/Demoskene. SECONDARY (national heritage body)
+  - cited by: cwic_museum.208
+- Museum Rotterdam object 78041, "Gele tamagotchi", on its Wikimedia Commons file page (see @@PICTURE). SECONDARY (museum record). Supports (cross-check of the key chain): an egg-shaped Bandai Tamagotchi of 1997 on a metal chain
+  - cited by: cwic_museum.78
+- Nakabayashi Akira, "Hoso 25-shunen no 'Bishojo Senshi Sailor Moon' ga Blu-ray-ka. R ya gekijoban mo junji" (Sailor Moon comes to Blu-ray 25 years after its broadcast; R and the films to follow), AV Watch (Impress), 25 January 2017, read 2026-12-02. https://av.watch.impress.co.jp/docs/news/1040848.html . SECONDARY. Supports (cross-check): aired March 1992 to February 1993 ("1992-nen 3-gatsu - 1993-nen 2-gatsu ni hoso sareta terebi anime shirizu" (a TV anime series broadcast from March 1992 to February 1993)); "shirizu direkuta o tsutometa Sato Jun'ichi" (Junichi Sato, who served as series director); based on the manga by Naoko Takeuchi
+  - cited by: cwic_museum.97
+- Natalie Crofts, "Atari games unearthed in dig may go to Smithsonian", KSL.com, 6 June 2014. https://www.ksl.com/article/news/utah/science-and-tech/atari-games-unearthed-in-dig-may-go-to-smithsonian/30199491 . SECONDARY (2014), opened; reports what the New York Times printed in 1983
+  - cited by: cwic_museum.8
+- NEC Home Electronics Ltd. (Nippon Denki Home Electronics K.K.), advertisement "Shin hatsubai / PC Engine / Hobby machine shinkaron", Famicom Tsushin, No. 36, issue dated 13 November 1987 (leaf 135 of the scan; by the archive.org OCR text the same advertisement is also at leaf 135 of No. 35, issue dated 30 October 1987). https://archive.org/details/famitsu-0036 (PDF page rendered and read as an image). PRIMARY (maker's advertisement), CONTEMPORARY
+  - cited by: cwic_museum.95
+- "NEC kara uwasa no gemu mashin PCEngine tojo" (news feature, unsigned), Famicom Tsushin, No. 32, issue dated 18 September 1987, p. 42. https://archive.org/details/famitsu-0032 (PDF page rendered and read as an image). CONTEMPORARY
+  - cited by: cwic_museum.95
+- Nemoto Yoshihisa, "'Ten yo sake, chi yo sakeyo, Hayabusa wa ikusenri no kanata ni tabidatsu'" (Let heaven split and earth split: Hayabusa sets out on a journey of thousands of leagues), ISAS News No. 268, July 2003, p. 2. PDF: https://www.isas.jaxa.jp/j/isasnews/backnumber/2003/ISASnews268.pdf (read in the PDF's OCR text layer, not as an image). CONTEMPORARY eyewitness account. Supports Friday and 1:29 p.m.: "Heisei 15-nen 5-gatsu 9-ka (kin) gogo 1-ji 29-fun". Supports the place: "Kagoshima Uchu Kukan Kansokujo (Kagoshima-ken Kimotsuki-gun Uchinoura-cho Osumi hanto no tonan-tan)". Supports NASA's part: "kono tansaki wa chokusetsu wakuseikan kido ni tonyu sareru tame, Nihon no motsu tsuibi nettowaku de wa bunri wa kakunin fukano de ari, Beikoku no NASA ni tsuibi ga takusareta" (the probe went straight into interplanetary orbit, so Japan's own tracking network could not confirm separation, and tracking was entrusted to NASA of the United States)
+  - cited by: cwic_museum.76
+- Next Generation issue 12, December 1995, PlayStation section of "Which Game System is the Best!?" (trade press). https://archive.org/download/nextgen-issue-012/Next_Generation_Issue_012_December_1995_djvu.txt
+  - cited by: cwic_museum.32
+- Next Generation, issue 12, December 1995, "Which Game System is the Best!?", 3DO section (trade press, two years after the event). OCR text: https://archive.org/download/nextgen-issue-012/Next_Generation_Issue_012_December_1995_djvu.txt (item https://archive.org/details/nextgen-issue-012)
+  - cited by: cwic_museum.31
+- "Nichibei no shin-geemu hiro: Oshu saidai no kokusai-ten dai-47-kai ATEI", Game Machine No. 397, 15 February 1991, pp. 8-9. https://onitama.tv/gamemachine/pdf/19910215p.pdf . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.196
+- "Nichibei no shin-geemu hiro: Oshu saidai no kokusai-ten dai-47-kai ATEI" (unsigned report, drawing on the paper's European correspondent Martin Dimsey), Game Machine No. 397, 15 February 1991, pp. 8-9. https://onitama.tv/gamemachine/pdf/19910215p.pdf (PDF page 5). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.96
+- Nintendo Co., Ltd., Company History. https://www.nintendo.co.jp/corporate/en/history/index.html
+  - cited by: cwic_museum.63, cwic_museum.162, cwic_museum.163
+- Nintendo Co., Ltd., Company History (English). https://www.nintendo.co.jp/corporate/en/history/index.html
+  - cited by: cwic_museum.62
+- Nintendo Co., Ltd., company history page (Japanese), read 2026-12-02. https://www.nintendo.co.jp/corporate/history/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.77
+- Nintendo Co., Ltd., "Disk System to wa?" (Famicom 40th anniversary site), read 2026-12-02. https://www.nintendo.com/jp/famicom/hardware/disksystem.html . PRIMARY (maker)
+  - cited by: cwic_museum.81
+- Nintendo Co., Ltd., "Famicom nempyo" (Famicom chronology, Famicom 40th anniversary site), read 2026-12-02. https://www.nintendo.com/jp/famicom/history/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.81
+- Nintendo Co., Ltd., Game Boy specification table. https://www.nintendo.co.jp/n02/dmg/hardware/gbtaihi/index.html
+  - cited by: cwic_museum.163
+- Nintendo Co., Ltd., "Game Boy zen kishu shiyo taihi hyo" (specification table for all Game Boy models), nintendo.co.jp. https://www.nintendo.co.jp/n02/dmg/hardware/gbtaihi/index.html. Supports for DMG-01: monochrome in 4 shades, about 220 g without batteries, 4 AA manganese or alkaline cells, about 35 hours on alkaline (about 15 on manganese). The price shown there (8,000 yen) is a later price, not the launch price
+  - cited by: cwic_museum.63
+- Nintendo Co., Ltd., Mario Portal, History, "Super Mario Bros." (Japanese). https://www.nintendo.com/jp/character/mario/history/smb/index.html
+  - cited by: cwic_museum.62, cwic_museum.162
+- Nintendo Co., Ltd., "NINTENDO64 hardware" product page (old nintendo.co.jp catalogue), read 2026-12-02. https://www.nintendo.co.jp/n01/n64/hardware/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.86
+- Nintendo Co., Ltd., "Poketto Monsutaa Aka, Midori" (Game Boy software page with package pictures), Nintendo Japanese website, undated (its note on overseas versions shows it was written in 1998 or later), read 2026-12-02. https://www.nintendo.co.jp/n02/dmg/apajapbj/index.html (the page is in Shift-JIS; it was decoded locally after a plain download, because the fetch tool showed it garbled). PRIMARY (maker)
+  - cited by: cwic_museum.77
+- Nintendo Co., Ltd., "Saishinban Pokemon nempyo: 1996nen" (latest Pokemon chronology, 1996), Nintendo website, "nom" online magazine section, issue 0006 (June 2000; Internet Archive capture of 21 June 2000). http://www.nintendo.co.jp/nom/0006/02/y1996.html (removed from Nintendo's site; read in the Internet Archive capture of 21 June 2000: http://web.archive.org/web/20000621023831/http://www.nintendo.co.jp:80/nom/0006/02/y1996.html). PRIMARY (maker)
+  - cited by: cwic_museum.77
+- Nintendo Co., Ltd., "Shacho ga kiku 'Poketto Monsutaa HaatoGoorudo, SouruShirubaa'" (Iwata Asks: Pocket Monsters HeartGold and SoulSilver), vol. 1, sections 1 and 3, 2009, with Tsunekazu Ishihara (The Pokemon Company) and Morimoto of Game Freak (given name not shown in the text read), read 2026-12-02. https://www.nintendo.co.jp/ds/interview/ipkj/vol1/index.html and .../index3.html (Shift-JIS, decoded locally). PRIMARY (maker's interview, after the day)
+  - cited by: cwic_museum.77
+- Nintendo Co., Ltd., Super Famicom product pages (old catalogue), read 2026-12-02. https://www.nintendo.co.jp/n02/shvc/index.html
+  - cited by: cwic_museum.183
+- Nintendo Co., Ltd., Super Famicom product pages (old nintendo.co.jp catalogue), read 2026-12-02: hardware https://www.nintendo.co.jp/n02/shvc/index.html ; Super Mario World https://www.nintendo.co.jp/n02/shvc/mw/index.html ; F-ZERO https://www.nintendo.co.jp/n02/shvc/fz/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.83
+- Nintendo Co., Ltd., "Super Mario Bros." (Mario history page, Japanese). https://www.nintendo.co.jp/ngc/sms/history/sm1/index.html
+  - cited by: cwic_museum.162
+- Nintendo Co., Ltd., "Super Mario Bros." (Mario history page, Japanese), nintendo.co.jp, undated. https://www.nintendo.co.jp/ngc/sms/history/sm1/index.html
+  - cited by: cwic_museum.62
+- "Nintendo 'Famicom'-yo no kyoryoku na Disk System hatsubai: 21-nichi kara, shin-game, Disk Writer doji tenkai" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 276, 15 January 1986, p. 2. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19860115p.pdf (page read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.81
+- Nintendo, Iwata Asks: Nintendo 3DS, Vol. 1, part 2, "Shigeru Miyamoto Talks Virtual Boy", footnote 4, 2011. https://www.nintendo.com/en-gb/Iwata-Asks/Iwata-Asks-Nintendo-3DS/Vol-1-And-That-s-How-the-Nintendo-3DS-Was-Made/2-Shigeru-Miyamoto-Talks-Virtual-Boy/2-Shigeru-Miyamoto-Talks-Virtual-Boy-229419.html
+  - cited by: cwic_museum.63
+- Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, "Original Super Mario Developers", part 1 (Iwata, Miyamoto, Tezuka, Nakago, Kondo), 2010. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0
+  - cited by: cwic_museum.62
+- Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, parts 1 and 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0 and https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
+  - cited by: cwic_museum.162
+- "Nintendo 'Super Famicom' 11-gatsu 21-nichi hatsubai ni kimaru: kakaku wa 25000-en, sofuto 3-bon doji hatsubai" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 385, 1 August 1990, p. 3. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19900801p.pdf (page read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.83
+- "Nippon Denki ga TV gemu ni sannyu / Katei-yo 'PC Enjin' / kogata, keiryoka de / sofuto wa Hadoson, Namuko ga kyokyu" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 317, 1 October 1987, p. 1. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19871001p.pdf (page rendered and read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.95
+- Nishi Mutsumi, "Game 19XX-20XX dai 22-kai: Super Famicom ga hatsubai ...", Game*Spark, 21 November 2020. https://www.gamespark.jp/article/2020/11/21/104048.html
+  - cited by: cwic_museum.83
+- Nishi Mutsumi, Game*Spark, 21 November 2020. https://www.gamespark.jp/article/2020/11/21/104048.html
+  - cited by: cwic_museum.183
+- Nishikawa Seiichi, "What was the scariest game on the Super Famicom? My answer is Clock Tower", ASCII.jp, 20 February 2026. https://ascii.jp/elem/000/004/374/4374594/
+  - cited by: cwic_museum.80
+- Not opened: Toei Animation's own series page, https://lineup.toei-anim.co.jp/ja/tv/sailor_moon/ , refused the fetch (HTTP 403; not worked around). A search-engine excerpt of it read "1992-nen (Heisei 4-nen) 3-gatsu 7-ka - 1993-nen 2-gatsu 27-nichi; hoei jikan: maishu doyobi 19:00 - 19:30; hoei washu: zen 46-wa; hoeikyoku: Terebi Asahi-kei" (7 March 1992 (Heisei 4) to 27 February 1993; broadcast time: every Saturday 19:00 to 19:30; episodes broadcast: 46 in all; broadcaster: TV Asahi network). Corroboration only; no statement rests on it alone
+  - cited by: cwic_museum.97
+- Note: some accounts (and Wikipedia) date the finished Electronika 60 version to 1985; 6 June 1984 is the date given by Reuters, CNN and Russian sources for the first playable build
+  - cited by: cwic_museum.89
+- NTT DoCoMo, "Kaisha no enkaku" (company history), read 2026-12-02. https://www.docomo.ne.jp/corporate/about/outline/history/ . PRIMARY (maker)
+  - cited by: cwic_museum.68
+- NTT DoCoMo Technical Journal, Vol. 9 No. 1 (2001), "Kokino i-modo keitaiki tokushu: sabisu gaiyo" (special on high-function i-mode handsets: outline of services). https://www.docomo.ne.jp/corporate/technology/rd/technical_journal/bn/vol9_1/006.html . PRIMARY (maker, retrospective). Supports the day only: "1999-nen 2-gatsu 22-nichi ni sabisu kaishi shita i-modo sabisu" (the i-mode service, which began on 22 February 1999). Its later subscriber figures are not used
+  - cited by: cwic_museum.68
+- NVIDIA, "Corporate Timeline". https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/
+  - cited by: cwic_museum.5
+- NVIDIA Corporation, Annual Report on Form 10-K405 for the fiscal year ended 30 January 2000, filed with the US Securities and Exchange Commission 13 March 2000. https://www.sec.gov/Archives/edgar/data/1045810/000101287000001346/0001012870-00-001346.txt
+  - cited by: cwic_museum.5
+- NVIDIA Corporation, Quarterly Report on Form 10-Q for the quarter ended 31 October 1999, filed 10 December 1999. https://www.sec.gov/Archives/edgar/data/1045810/0001012870-99-004592.txt
+  - cited by: cwic_museum.5
+- "OFFICIAL ASSEMBLY'93 COMPETITION RESULTS", scene.org party archive, https://ftp.scene.org/pub/parties/1993/assembly93/info/results1.1.txt. PRIMARY (undated; it says to 'Ignore all the anonymous 'result' files circulating lately around BBS'es')
+  - cited by: cwic_museum.207
+- Official Gazette of the United States Patent and Trademark Office, Patents, December 1993. Google Books volume s1YbAQAAMAAJ, search feed snippet
+  - cited by: cwic_museum.99
+- Official U.S. PlayStation Magazine, October 1998: "Metal Gear Solid / October / Konami"; PSM (USA), September 1998: "Can't wait the extra month for Konami to translate this one into English?". Together: an English version expected in North America in October
+  - cited by: cwic_museum.303
+- Official U.S. PlayStation Magazine, vol. 2 no. 1, October 1998. https://archive.org/details/official-u.-s.-play-station-magazine-volume-2-issue-1-october-1998 (OCR text read). CONTEMPORARY
+  - cited by: cwic_museum.203
+- okiyama@impress.co.jp and masaka@impress.co.jp, "'i-modo de Intanetto jinko wa fueru': NTT Dokomo getowei bijinesu bucho kataru" ('i-mode will increase the Internet population', says NTT DoCoMo's head of gateway business), INTERNET Watch (Impress), dated ('99/3/3), i.e. 3 March 1999. https://internet.watch.impress.co.jp/www/article/1999/0303/imode.htm . CONTEMPORARY (nine days after). Supports only: the service did start on the day ("2-gatsu 22-nichi kara sabisu o kaishi shita") and the Fujitsu F501i HYPER was the only model on sale ("genzai Fujitsu-sei no 1-kishu (Dejitaru Muba F501i HYPER) nomi desu"). Its first-week sales figure (about 5,000) is after the day and is not used
+  - cited by: cwic_museum.68
+- Olivier Montanuy and others, Unofficial Quake Specs 3.1, adapted for the Quake shareware release, 1996, page 1. https://discmaster.textfiles.com/file/32316/CDW0697.iso/Quake/NIVELES/QCSPEC34.ZIP/QKSPEC_1.HTM?html=true
+  - cited by: cwic_museum.40
+- Onoda Junjiro, ISAS News No. 266, May 2003, p. 7 (see cwic_museum.76.d). PRIMARY. Supports the failure of No. 4 on 10 February 2000, Goldstone 23 minutes after launch ("uchiage 23-fun go, NASA Goldstone-kyoku wa MUSES-C kara no denpa o jushin shi") and the naming ("MUSES-C wa 'Hayabusa' to meimei sareta")
+  - cited by: cwic_museum.176
+- Onoda Junjiro, "M-V-5 gouki / Hayabusa no uchiage seiko" (M-V-5 / Hayabusa launched successfully), ISAS News (ISAS Nyusu), No. 266, May 2003 issue, p. 7, Institute of Space and Astronautical Science (Monbu Kagakusho). PDF: https://www.isas.jaxa.jp/j/isasnews/backnumber/2003/ISASnews266.pdf (page rendered and read as an image). PRIMARY (the launching institute's own newsletter), CONTEMPORARY (the issue went to press after the launch). Supports the time, place, rocket, the earlier failure, NASA's tracking and the naming. "5-gatsu 9-ka 13-ji 29-fun 25-byo, Kagoshima Uchu Kukan Kansokujo kara kogaku jikken tansaki MUSES-C o noseta M-V-5 gouki ga uchiagerareta" (at 13:29:25 on 9 May the M-V-5, carrying the engineering test probe MUSES-C, was launched from the Kagoshima Space Center). "Uchiage 23-fun go, NASA Goldstone-kyoku wa MUSES-C kara no denpa o jushin shi, DSN (shin-uchu tsushin-mo) o tsujite okurarete kita deta kara ... tansaki ga shotei no wakuseikan kido ni tonyu sareta koto oyobi tansaki no kino ga seijo de aru koto ga kakunin sareta" (23 minutes after launch NASA's Goldstone station received the radio signal from MUSES-C, and the data sent through the DSN, the Deep Space Network, confirmed that the probe had been put into its planned interplanetary orbit and was working normally). "MUSES-C wa 'Hayabusa' to meimei sareta" (MUSES-C was named Hayabusa). "2000-nen 2-gatsu 10-ka no 4-goki no uchiage shippai irai, 3-nen 3-kagetsu buri no uchiage de atta" (it was the first launch in three years and three months, since the failure of No. 4 on 10 February 2000)
+  - cited by: cwic_museum.76
+- Open Library edition record, ISBN 0415056071. https://openlibrary.org/isbn/0415056071.json
+  - cited by: cwic_museum.21
+- Optimus S.A., "Sprawozdanie Zarzadu z dzialalnosci Grupy Kapitalowej OPTIMUS, okres 01.01.2010 - 31.12.2010" (management report of the Optimus group for 2010; Optimus S.A. is the listed company that took over the CD Projekt group in 2010 and later took its name), section "CD Projekt Sp. z o.o.", p. 2. https://www.cdprojekt.com/pl/wp-content/uploads-pl/2016/03/2010_RS_spraw_zarz.pdf. PRIMARY (company's own report, retrospective)
+  - cited by: cwic_museum.204
+- Organisers' results sheet, "ASSEMBLY '92, Rebels & Complex party results". https://ftp.scene.org/pub/parties/1992/assembly92/results.txt (identical copy .../info/asm92.res). PRIMARY
+  - cited by: cwic_museum.206
+- Ota Hiroyuki, "Miyazaki Hayao kantoku wa ikari kurutte shoseki wo hikichigitta ...", Bungei Shunju digital (bunshun.jp), 8 April 2024, page 2. https://bunshun.jp/articles/-/70102?page=2 . SECONDARY (press)
+  - cited by: cwic_museum.94
+- Otakuma Keizai Shimbun, "Bishojo Senshi Sailor Moon no nempyo | Anokoro Zukan" (Sailor Moon timeline | picture book of those days), undated timeline, read 2026-12-02. https://otakuma.net/anokoro/sailor-moon . SECONDARY (news site; timeline data credited to jinseilog.jp)
+  - cited by: cwic_museum.97
+- Paavo Ihalainen, "How did the 30-year-old Linux conquer the world?", University of Helsinki news, 6 October 2021. https://www.helsinki.fi/en/news/mathematics-and-science/how-did-30-year-old-linux-conquer-world
+  - cited by: cwic_museum.64
+- Paradox Entertainment AB (publ), "Arsredovisning 2005" (annual report for the financial year 2005), pp. 3, 9, 27 and 28. https://mb.cision.com/Public/15269/2149348/b7c061e72d748ba5.pdf. PRIMARY
+  - cited by: cwic_museum.205
+- Patentti- ja rekisterihallitus (Finnish Patent and Registration Office) and Verohallinto, YTJ open data API v3, company record for business ID 1017278-9, read 2 December 2026. https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId=1017278-9. PRIMARY (official register)
+  - cited by: cwic_museum.208
+- Patrick E. Cole, "The Next Magic Box?", Time, 18 January 1993 (contemporary). https://content.time.com/time/subscriber/article/0,33009,977505-2,00.html
+  - cited by: cwic_museum.31
+- PayPal, Inc., Amendment No. 8 to Form S-1 Registration Statement, filed with the US Securities and Exchange Commission 14 February 2002. https://www.sec.gov/Archives/edgar/data/1103415/000091205702005893/a2060419zs-1a.htm
+  - cited by: cwic_museum.19
+- PayPal, Inc., Current Report on Form 8-K, Exhibit 99.1 (joint press release of eBay Inc. and PayPal, Inc., datelined San Jose and Mountain View, CA, 8 July 2002), filed with the US Securities and Exchange Commission 8 July 2002. https://www.sec.gov/Archives/edgar/data/1103415/0000912057-02-026650.txt
+  - cited by: cwic_museum.25
+- PayPal, Inc., Rule 424(b)(1) Prospectus, filed with the US Securities and Exchange Commission 28 June 2002. https://www.sec.gov/Archives/edgar/data/1103415/000091205702025671/a2083393z424b1.htm
+  - cited by: cwic_museum.25
+- "PC Engine tsushin" column, Famicom Tsushin, No. 36, issue dated 13 November 1987 (leaf 63 of the scan). https://archive.org/details/famitsu-0036 (page rendered and read as an image). CONTEMPORARY
+  - cited by: cwic_museum.95
+- PC Player (Germany), June 2000, preview "Dragonfire - Der Brunnen der Seelen". https://archive.org/details/PC-Player-German-Magazine-2000-06. CONTEMPORARY. Supports (background, not stated in the text): a Swedish title, credited to "Target Games/Interactive Magic Deutschland" with the website www.drakar.net, which ties Dragonfire to the Drakar och Demoner game
+  - cited by: cwic_museum.205
+- PC Watch, "Gemu sofuto inpuresshon: Pureisuteshon 2 hatsubai kinen sofutouea rebyu", by Yamashiro Hiroshi, March 2000 (URL dated 10 March 2000; no date printed on the page). https://pc.watch.impress.co.jp/docs/article/20000310/game.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch (Impress), back-number index for June 1999. https://pc.watch.impress.co.jp/docs/article/backno/9906.htm . CONTEMPORARY. Supports the weekday: the AIBO item is listed under "6-gatsu 1-nichi (ka)" (1 June, Tuesday)
+  - cited by: cwic_museum.69
+- PC Watch (Impress Corporation, Tokyo), ATI shin-sedai bideo chippu RAGE 128 famiri happyo (transliterated; in English, ATI announces new-generation video chip RAGE 128 family; Japanese), dated 28 August 1998, credited to DOS/V POWER REPORT. https://pc.watch.impress.co.jp/docs/article/980828/ati.htm
+  - cited by: cwic_museum.73
+- PC Watch (Impress Corporation, Tokyo), news report on the Matrox G400 announcement (Japanese), reporter credit taira@impress.co.jp, dated 17 March 1999. https://pc.watch.impress.co.jp/docs/article/990317/matrox.htm
+  - cited by: cwic_museum.71
+- PC Watch (Impress), "Petto robotto 'AIBO' yoyaku uketsuke kaishi, sugu ni kambai" (Pet robot AIBO: orders open, sold out at once), reported by date@impress.co.jp, 1 June 1999. https://pc.watch.impress.co.jp/docs/article/990601/sony.htm . CONTEMPORARY
+  - cited by: cwic_museum.69
+- PC Watch (Impress), "Petto robotto 'AIBO' yoyaku uketsuke kaishi, sugu ni kambai", reported by date@impress.co.jp, 1 June 1999. https://pc.watch.impress.co.jp/docs/article/990601/sony.htm . CONTEMPORARY
+  - cited by: cwic_museum.169
+- PC Watch (Impress), "Pureisuteshon 2, shokai hanbai daisu wa 98-man-dai / Memori kado wa 3-gatsu matsu kara shukka saikai", reported by taira@impress.co.jp, 7 March 2000 (on SCEI's announcement of 6 March). https://pc.watch.impress.co.jp/docs/article/20000307/ps2.htm . CONTEMPORARY. Corroborates the figures: "yaku 26,400-ten no uriage ga 60-man-dai"; "intanetto ni yoru hanbai ga 2-shukan saki no haitatsu-bun made fukumete 38-man-dai"; "ruikei 72-man-dai"; "dokon no memori kado no buhin busoku ni yori 10-nichi teido okurete iru"; "3-gatsu 15-nichi ni wa 100-man-dai, 3-gatsu-matsu made ni 140-man-dai o koeru mikomi"
+  - cited by: cwic_museum.174
+- PC Watch (Impress), "RealVideo de miru, entateinmento robotto 'AIBO'" (AIBO in RealVideo), reported by taira@impress.co.jp, 26 May 1999. https://pc.watch.impress.co.jp/docs/article/990526/aibo.htm . CONTEMPORARY
+  - cited by: cwic_museum.69
+- PC Watch (Impress), "Sega announces Dreamcast, a new-generation game machine based on Windows CE", 21 May 1998. https://pc.watch.impress.co.jp/docs/article/980521/sega.htm
+  - cited by: cwic_museum.87
+- PC Watch (Impress), "Sony, petto robotto o seihinka. Intanetto de gentei hambai", reported by furukawa@impress.co.jp, 11 May 1999. https://pc.watch.impress.co.jp/docs/article/990511/sony.htm . CONTEMPORARY
+  - cited by: cwic_museum.169
+- PC Watch (Impress), "Sony, petto robotto o seihinka. Intanetto de gentei hambai" (Sony makes its pet robot a product, limited sale over the internet), reported by furukawa@impress.co.jp, 11 May 1999. https://pc.watch.impress.co.jp/docs/article/990511/sony.htm . CONTEMPORARY
+  - cited by: cwic_museum.69
+- PC Watch (Impress), "Yodobashi Kamera, Sakuraya wa hanbai jikan o kuriage" [Shinjuku report], reported by taira@impress.co.jp, 4 March 2000. https://pc.watch.impress.co.jp/docs/article/20000304/ps2_3.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch, "Pureisuteshon 2, Akihabara de wa 7-ji ni hanbai kaishi" [Akihabara report], reported by date@impress.co.jp, 4 March 2000. https://pc.watch.impress.co.jp/docs/article/20000304/ps2_1.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch, "'Pureisuteshon 2' DVD-Video mo saisei dekite 39,800-en", 13 September 1999. https://pc.watch.impress.co.jp/docs/article/990913/ps2.htm . CONTEMPORARY. Supports the price, DVD-Video playback and the older PlayStation games (quotations under cwic_museum.74.d)
+  - cited by: cwic_museum.174
+- PC Watch, "'Pureisuteshon 2' DVD-Video mo saisei dekite 39,800-en", reported by funatsu@impress.co.jp, 13 September 1999. https://pc.watch.impress.co.jp/docs/article/990913/ps2.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch, "Pureisuteshon 2 hatsubai kaishi" [Osaka report, Nipponbashi], by Nakajima Kazunori (Technido), 4 March 2000. https://pc.watch.impress.co.jp/docs/article/20000304/ps2_2.htm . CONTEMPORARY. Corroborates the overnight queues (not used, for length): at Sofmap's No. 4 shop "1,000-nin o kosu hito ga narande ita" (more than 1,000 people were queuing) around midnight, and numbered tickets "23-ji 30-pun goro kara kubarare hajime, 1,000-mai wa kubarareta yo da" (were handed out from about 23.30; some 1,000 appear to have been given out); at the No. 7 shop a sign read that the machines for sale were gone and the next delivery was undecided
+  - cited by: cwic_museum.74
+- PC Watch, "Pureisuteshon 2 hatsubai kaishi" [Shibuya report, Q FRONT], reported by usuda@impress.co.jp, 4 March 2000. https://pc.watch.impress.co.jp/docs/article/20000304/ps2_4.htm . CONTEMPORARY. Supports "before tax": "zeikomi kakaku wa 41,790-en" (the tax-inclusive price is 41,790 yen, i.e. 39,800 yen plus 5 per cent consumption tax). Also (not used, for length): over 300 queued, countdown at 6.59 and sales at 7.00, SCEI president Ken Kutaragi toured the shop, Street Fighter EX3 sold out at once ("Sutorito Faita EX3 wa soku nakunatta")
+  - cited by: cwic_museum.74
+- PC Watch, "Pureisuteshon dotto komu, 18-nichi 0:00 yori Playstation 2 yoyaku uketsuke kaishi", reported by funatsu@impress.co.jp, 17 February 2000. https://pc.watch.impress.co.jp/docs/article/20000217/ps2.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch, Shibuya report, 4 March 2000 (ps2_4.htm, see cwic_museum.74.d). Supports "before tax" (41,790 yen with tax)
+  - cited by: cwic_museum.174
+- PC Watch, "Sokuho: Pureisuteshon dotto komu, 1-ji-han genzai yoyaku dekizu" (Flash: PlayStation.com still cannot take orders at 1.30), reported by date@impress.co.jp, 18 February 2000. https://pc.watch.impress.co.jp/docs/article/20000218/ps2.htm . CONTEMPORARY. Supports "jammed": from about 23.00 on 17 February the server was hard to reach, then timed out; at 1.30 orders were still impossible; an e-mail from PlayStation.com Japan apologised that the entrance to the site was very congested
+  - cited by: cwic_museum.74
+- Peter Bathge, "Paradox Interactive im Report: Nischenspiele fuer den Massenmarkt", PC Games (Germany), 22 July 2016. https://www.pcgames.de/Paradox-Interactive-Firma-236209/Specials/Firmenportrait-Feature-Report-Interview-Nischenspiele-fuer-den-Massenmarkt-1202170/. SECONDARY
+  - cited by: cwic_museum.205
+- "PlayStation enters the home straight" (breaking news), NEXT Generation, issue 2, February 1995, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-002
+  - cited by: cwic_museum.88
+- "PlayStation" (hardware preview with tech specs), NEXT Generation, issue 1, January 1995, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-001
+  - cited by: cwic_museum.88
+- "Premiere" issue, AmigaWorld, vol. 1 no. 1, 1985. https://archive.org/stream/amiga-world-premiere-1985/Amiga_World_Vol_01_01_1985_Premiere_djvu.txt Supports (cross-check): Motorola 68000; "up to 4,096 colors"; four independently programmable hardware sound channels and two stereo jacks
+  - cited by: cwic_museum.60
+- Production I.G, Feature Films works list (English). https://www.production-ig.com/contents/works/02_/index.html
+  - cited by: cwic_museum.36, cwic_museum.39
+- Production I.G, Feature Films works list (maker's own page, English). https://www.production-ig.com/contents/works/02_/index.html
+  - cited by: cwic_museum.37, cwic_museum.38
+- Production I.G, same work, episodes page. https://www.production-ig.co.jp/works/ghost-in-the-shell-sac/episodes/index.html
+  - cited by: cwic_museum.39
+- Production I.G, same work, staff and cast page. https://www.production-ig.co.jp/works/ghost-in-the-shell-sac/staff-cast.html
+  - cited by: cwic_museum.39
+- Production I.G, TV Series works list (English). https://www.production-ig.com/contents/works/03_/index.html
+  - cited by: cwic_museum.39
+- Production I.G, works page "GHOST IN THE SHELL / Kokaku Kidotai" (maker's own page, Japanese). https://www.production-ig.co.jp/works/ghost-in-the-shell/
+  - cited by: cwic_museum.38
+- Production I.G, works page "Kokaku Kidotai STAND ALONE COMPLEX" (maker's own page, Japanese). https://www.production-ig.co.jp/works/ghost-in-the-shell-sac/
+  - cited by: cwic_museum.39
+- PS Blog staff, "Oiwai shite kudasaru? ..." [Saru Getchu 20th anniversary], PlayStation Blog (Japan), Sony Interactive Entertainment, 24 June 2019 (updated 14 April 2020). https://blog.ja.playstation.com/2019/06/24/20190624-piposaru/ . PRIMARY (maker), retrospective
+  - cited by: cwic_museum.200
+- Pyramid (Steve Jackson Games), review of Baldur's Gate, 12 February 1999. http://www.sjgames.com/pyramid/sample.html?id=593
+  - cited by: cwic_museum.114
+- Pyramid (Steve Jackson Games), review of Baldur's Gate, article publication date 12 February 1999. http://www.sjgames.com/pyramid/sample.html?id=593
+  - cited by: cwic_museum.14
+- Rachel Donnelly, "Harrison survives 'just by chance' with chest wounds", The Irish Times, 31 December 1999. https://www.irishtimes.com/news/harrison-survives-just-by-chance-with-chest-wounds-1.265770
+  - cited by: cwic_museum.24, cwic_museum.124
+- Rambler, "How a Soviet programmer invented Tetris" (Russian). https://weekend.rambler.ru/items/47323425-kak-sovetskiy-programmist-pridumal-tetris
+  - cited by: cwic_museum.89
+- Reaper/Digital Artists, "Assembly '92 Report", 1992. https://ftp.scene.org/pub/parties/1992/assembly92/info/assembly92reportblc.txt. CONTEMPORARY
+  - cited by: cwic_museum.206
+- Rebels and Complex, Assembly '92 invitation text ("HERE'S SOME INFORMATION FOR THE AMIGA FREAKS COMING TO THE ASSEMBLY"), header 'uploaded to TYPHOON +358-64-414 4469 on 24/05/92'. scene.org party archive, https://ftp.scene.org/pub/parties/1992/assembly92/info/asm92in2.txt (same text with BBS adverts: .../info/assembly.txt). PRIMARY
+  - cited by: cwic_museum.206
+- Regis McKenna Public Relations for Apple Computer, "Apple Introduces Macintosh Advanced Personal Computer", press release, Cupertino, 24 January 1984 (Apple Computer Inc. Papers, M1007, Stanford University Libraries, "Making the Macintosh"). https://web.stanford.edu/dept/SUL/sites/mac/primary/docs/pr1.html
+  - cited by: cwic_museum.50, cwic_museum.150
+- Remedy Entertainment Plc, Translation of the Listing Prospectus (listing on the Official List of Nasdaq Helsinki Ltd), 27 April 2022, p. 42 "Information About Remedy" and p. 37 (Board of Directors). https://investors.remedygames.com/files/documents/remedy-entertainment-oyj-main-list-transfer-prospectus.pdf. PRIMARY (the company's own prospectus, retrospective)
+  - cited by: cwic_museum.208
+- Remedy Entertainment, "We celebrate 30 years of making games with new merch, a new book, and new art", remedygames.com, 18.8.2025. https://remedygames.com/article/we-celebrate-30-years-of-making-games-with-new-merch-a-new-book-and-new-art. PRIMARY (the company's own statement, retrospective)
+  - cited by: cwic_museum.208
+- Rene Meyer, "In the shadow of the PlayStation: 30 years of the Sega Saturn", heise online (English), 22 November 2024. https://heise.de/-10108087 . Supports (cross-check): launched in Japan on 22 November 1994 with only five games, Virtua Fighter among them; two RISC chips from Hitachi
+  - cited by: cwic_museum.84
+- Retail advertisement, Next Generation, issue 45, September 1998. https://archive.org/details/NextGeneration45Sep1998 (OCR text read). CONTEMPORARY, on sale before 3 September
+  - cited by: cwic_museum.303
+- Review "Kongetsu no chumoku sofuto: Metaru Gia" (this month's notable software), Technopolis (Tokuma Shoten), Vol. 61, August 1987 issue (its on-sale day not checked). https://archive.org/details/technopolis-volume-61-august-1987 (OCR text). CONTEMPORARY. Supports the format and price and Fox Hound: "MSX2 / ROM / 5800 en", "hatsubaimoto Konami (03-264-5678)", "Gemu mokuteki wa, buso yosai-koku no saishu heiki Metaru Gia o hakai suru koto. Pureiya wa tokushu sakusen butai 'FOX HOUND' (Fokkusu Haundo) no menba to nari" (the object is to destroy Metal Gear, the ultimate weapon of the armed fortress state; the player becomes a member of the special operations unit FOX HOUND); "teki kyara ni mitsukatte wa ikenai ten ga meatarashii" (what is new is that you must not be found by the enemy); "musenki o tsukatte nakama to kontakuto o tori, joho o eru koto mo dekiru" (you can also contact comrades by radio and get information)
+  - cited by: cwic_museum.201
+- Review of The 7th Guest, Gambler, June 1994; archive.org item gambler_magazine-1994-06, OCR text read. https://archive.org/details/gambler_magazine-1994-06. CONTEMPORARY
+  - cited by: cwic_museum.204
+- Review of The 7th Guest, Gambler (monthly, Warsaw), no. 5 (6), May 1994; archive.org item gambler_magazine-1994-05, OCR text read. https://archive.org/details/gambler_magazine-1994-05. CONTEMPORARY
+  - cited by: cwic_museum.204
+- Ric Ford, "Special Report: The 840AV and 660AV: Giant steps", and Neil McManus, "MessagePad, AV Macs grab expo center stage", MacWEEK, issue of 2 August 1993 (text file dated 30 July 1993). https://discmaster.textfiles.com/view/21176/Eagles_Nest_Mac_Collection_Disc_7.TOAST/MacWEEK/MacWEEK930802/MacWEEK%20News%2008.02.93
+  - cited by: cwic_museum.51
+- Richard Stallman, "Initial Announcement" of the GNU Project, 27 September 1983. https://www.gnu.org/gnu/initial-announcement.html
+  - cited by: cwic_museum.64
+- Robert C. Wood, "Japanese seek to dominate home market", InfoWorld, 5 December 1983, pp. 157-158. https://archive.org/details/bub_gb_6C8EAAAAMBAJ . CONTEMPORARY. Supports "developed by Microsoft and its Japanese partner, ASCII"; "an operating system based on the Z80 microprocessor, standardized slots for plugging in either read-only-memory cartridges or interfaces for peripherals"; compatibility intended ("supposed to assure that every participating maker's MSX devices can be plugged into every other maker's MSX computers"); "Nippon Gakki (Yamaha)" and the phrase "have announced MSX machines for the Japanese market"
+  - cited by: cwic_museum.193
+- Robert C. Wood, "Japanese seek to dominate home market", InfoWorld, Vol. 5, No. 49, 5 December 1983, pp. 157-158. https://archive.org/details/bub_gb_6C8EAAAAMBAJ (OCR text of the Google Books scan). CONTEMPORARY. Supports the shared design and the intent of compatibility. "The MSX standard -- developed by Microsoft and its Japanese partner, ASCII". "The heart of the MSX system consists of an operating system based on the Z80 microprocessor, standardized slots for plugging in either read-only-memory cartridges or interfaces for peripherals and a standardized expansion module plug". ASCII coordinates "standards that are supposed to assure that every participating maker's MSX devices can be plugged into every other maker's MSX computers"
+  - cited by: cwic_museum.93
+- Roger Schreffler, "Toyota Prius Turns 10", Ward's, 1 January 2008 (see cwic_museum.79.d). SECONDARY
+  - cited by: cwic_museum.179
+- Roger Schreffler, "Toyota Prius Turns 10", Ward's (WardsAuto), 1 January 2008. https://www.wardsauto.com/news/archive-wards-toyota-prius-turns-10/771628/ . SECONDARY (trade press). Supports "before tax": "When the Prius went on sale, it listed for 2.15 million yen (19,150 dollars) excluding tax" (yen and dollar signs written out here); cross-checks the date "Dec. 10, 1997", the Kyoto timing ("Management had rushed the car's launch to take advantage of the publicity surrounding the Kyoto Conference") and the Takaoka plant
+  - cited by: cwic_museum.79
+- Routledge, catalogue page for Joan Broadhurst Dixon and Eric J. Cassidy (eds.), Virtual Futures: Cyberotics, Technology and Posthuman Pragmatism, editor biography. https://www.routledge.com/Virtual-Futures-Cyberotics-Technology-and-Posthuman-Pragmatism/Dixon-Cassidy/p/book/9780415133807
+  - cited by: cwic_museum.22
+- Routledge, catalogue page "The Thirst for Annihilation: Georges Bataille and Virulent Nihilism", Nick Land, 1st edition, copyright 1992. https://www.routledge.com/The-Thirst-for-Annihilation-Georges-Bataille-and-Virulent-Nihilism/Land/p/book/9780415056083
+  - cited by: cwic_museum.21
+- RTE News, "Man charged with attempted murder of George Harrison", 31 December 1999. https://www.rte.ie/news/1999/1231/4923-harrison/
+  - cited by: cwic_museum.24, cwic_museum.124
+- Sakifumi Denko, "Sega Saturn 30th anniversary! ...", GAME Watch (Impress), 22 November 2024. https://game.watch.impress.co.jp/docs/kikaku/1641452.html
+  - cited by: cwic_museum.84
+- Same interview, part 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
+  - cited by: cwic_museum.62
+- Same series, Vol. 1. https://iwataasks.nintendo.com/interviews/wii/mario25th/0/0
+  - cited by: cwic_museum.62
+- "Saturn at CSG show, launch date set", NEXT Generation, issue 1, January 1995 (went to press before the launch), as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-001
+  - cited by: cwic_museum.84
+- "Saturn: The real story behind the headlines" (hardware feature), NEXT Generation, issue 2, February 1995, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-002
+  - cited by: cwic_museum.84
+- Seattle Post-Intelligencer, "Microsoft To Launch Windows 95 Aug. 24", The Spokesman-Review, 19 May 1995. https://www.spokesman.com/stories/1995/may/19/microsoft-to-launch-windows-95-aug-24/
+  - cited by: cwic_museum.52
+- Seattle Post-Intelligencer via The Spokesman-Review, 19 May 1995. https://www.spokesman.com/stories/1995/may/19/microsoft-to-launch-windows-95-aug-24/
+  - cited by: cwic_museum.152
+- See cwic_museum.34.d and cwic_museum.35.d: Silent Hill Memories versions and credits pages; Famitsu.com, 4 March 2022; Dengeki Online, 4 March 2019; Konami Europe product page
+  - cited by: cwic_museum.134
+- See cwic_museum.36.d (EVA-INFO works page; khara.co.jp Anno biography and works; evangelion.jp home-video page; Production I.G works list; Wikipedia Japanese and English for date, slot and network, secondary and unconfirmed)
+  - cited by: cwic_museum.136
+- See cwic_museum.37.d (Production I.G works list; EVA-INFO works page; Anno biography on khara.co.jp). TV Tokyo as broadcaster: Wikipedia (secondary and unconfirmed), see cwic_museum.36.d
+  - cited by: cwic_museum.137
+- See cwic_museum.38.d: Production I.G works pages (Japanese and English); Wikipedia for "British" only (secondary and unconfirmed)
+  - cited by: cwic_museum.138
+- See cwic_museum.39.d (Production I.G Japanese works, staff-cast and episodes pages; Production I.G English TV Series and Feature Films lists; Anime News Network, 2 October 2002)
+  - cited by: cwic_museum.139
+- See cwic_museum.41.d: Valve press release on Steam, 19 November 2008 (date); Sierra On-Line press release 0056, 1997 (licensed Quake technology, character animation system, 32 players, 16-bit color, colored lighting, PC CD-ROM, Sierra in Bellevue, Valve in Kirkland); Valve "about Valve" page, archived 9 September 1999 (founders, Sierra Studios as publisher); Craddock, Rocket Jump page 19, Shacknews (skeletal animation in place of Quake's frames, scenes staged in the world without pre-rendered video, tram ride to Black Mesa, Gordon Freeman)
+  - cited by: cwic_museum.141
+- See cwic_museum.43.d: Cliffe, "Counter-Strike Beta1 out!!", 19 June 1999 (first public test version)
+  - cited by: cwic_museum.145
+- See cwic_museum.44.d: joint release of 12 April 2000 (Valve's support; Minh Le and Cliffe as creators)
+  - cited by: cwic_museum.145
+- See cwic_museum.45.d: Cliffe, "CS V1.0 Released!", counter-strike.net, 9 November 2000, with Valve's announcement by Doug Lombardi (date, sizes, weapons, models, Linux version, Valve's claim, box gone gold and due within days, box for those without Half-Life); Shacknews, 31 August 2000 (Sierra as publisher of the box)
+  - cited by: cwic_museum.145
+- See cwic_museum.46.d for Beta 1 in January 2001
+  - cited by: cwic_museum.48
+- See the sources of cwic_museum.84.d. In particular: GameFan, February 1995 ("Japan Now": Akihabara sold out after lunch on 22 November); GAME Watch, 22 November 2024 (44,800 yen; CD-ROM); NEXT Generation, February 1995 (500,000 before Christmas; twin Hitachi SH-2s; "on its way to the US and UK later this year"; "the Saturn conversion of Virtua Fighter"); NEXT Generation, January 1995 (Sony's launch moved to the end of November; "later in 1995"); Famitsu schedule (five launch games); Famitsu.com, 22 November 2020 (Virtua Fighter as a 3D fighting game)
+  - cited by: cwic_museum.184
+- See the sources of cwic_museum.87.d for price (INTERNET Watch, 6 October 1998), Microsoft and the hardware (PC Watch, 21 May 1998) and the modem
+  - cited by: cwic_museum.187
+- See the sources of cwic_museum.88.d: NEXT Generation, February 1995 (39,800 yen; 3 December; 4,000 outlets hoping to hold 100,000 machines by early December; one per buyer; Namco's Ridge Racer); NEXT Generation, January 1995 (32-bit R3000A processor; US launch "in the third quarter of 1995"); Sony's history page (CD-ROM; 32-bit CPU); Famitsu schedule (eight games on 3 December); GameFan, January 1995 (Sony's first game machine; Saturn "already sold out")
+  - cited by: cwic_museum.188
+- "Sen to Chihiro no Kamikakushi", Impress Watch, movie special pages, July 2001 (URL dated 2001/07/03; no date printed on the page; reviewer's note signed "(Major: Koyanagi-san)"). https://www.watch.impress.co.jp/movie/special/2001/07/03/010703_5.htm . CONTEMPORARY (pre-release)
+  - cited by: cwic_museum.75
+- Sergey Brin and Lawrence Page, "The Anatomy of a Large-Scale Hypertextual Web Search Engine", Computer Networks and ISDN Systems, Vol. 30, Nos. 1-7, April 1998, pp. 107-117 (Seventh International World-Wide Web Conference, Brisbane), via Stanford University SNAP. https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf
+  - cited by: cwic_museum.7
+- "Seta ga gyomuyo CG-ki ni 'Nintendo 64' wo riyo" (unsigned report), Game Machine (Amusement Press), No. 522, 15 July 1996, p. 1. https://onitama.tv/gamemachine/pdf/19960715p.pdf (page read as an image). CONTEMPORARY TRADE PRESS. Supports only the company form "Seta Corp." (kabushiki kaisha Seta) and its licence to use the Nintendo 64 hardware; it gives no launch figures
+  - cited by: cwic_museum.86
+- Shannon Appelcline, "The Target Connections", Designers and Dragons, 1 September 2020. https://designers-and-dragons.com/?p=509. SECONDARY
+  - cited by: cwic_museum.205
+- Sheldon Leemon, Creative Computing, November 1985, p. 92. https://www.atarimagazines.com/creative/v11n11/92_More_on_Amiga_software_.php
+  - cited by: cwic_museum.160
+- Sheldon Leemon, "More on Amiga software", Creative Computing, vol. 11 no. 11, November 1985, p. 92. https://www.atarimagazines.com/creative/v11n11/92_More_on_Amiga_software_.php
+  - cited by: cwic_museum.60
+- Shigihara Morihiro (text) and Tachibana Shino (drawings), "[Kyo wa nan no hi?] Manga de furikaeru game gyokai: Nintendo ga NINTENDO64 wo hatsubai (1996nen 6gatsu 23nichi)", GAME Watch (Impress), 23 June 2024. https://game.watch.impress.co.jp/docs/kikaku/1600196.html
+  - cited by: cwic_museum.86
+- "Shinsaku sofuto" preview of Metal Gear (unsigned), MSX FAN (Tokuma Shoten Intermedia), July 1987 issue, on sale about 8 June 1987 (the September issue gives itself as on sale 8 August), p. 122. https://archive.org/details/msx-fan-1987-07 (OCR text; obvious OCR errors corrected in square brackets). CONTEMPORARY. Supports South Africa, the madman, the rumour, Grey Fox and the task: "Minami Afurika no okuchi ni, kyojin-teki na hitori no heishi ni yotte [kizu]kareta buso yosai-koku ga atta. Uwasa de wa, soko de sensoshi-jo o nurikaeru hodo no [osoru]beki 'Metaru Gia' to iu [saishu] heiki ga kaihatsu sarete iru rashii. Joho shushu no tame sennyu shita heishi 'Gurei Fokkusu' wa, totsuzen shosoku o tatte shimatta. Kimi wa shujinko no 'Soriddo Suneiku' o sosa shi ... 'Metaru Gia' no shotai o tsukitomete [hakai] shinakereba ikenai. Musenki de tsushin shite joho o atsumetari" (deep in South Africa there is an armed fortress state built by a single, madman-like soldier. Rumour has it that a fearsome ultimate weapon called Metal Gear, enough to rewrite the history of war, is being developed there. The soldier Grey Fox, who went in to gather intelligence, has suddenly gone silent. You control the hero, Solid Snake ... and must find out what Metal Gear is and destroy it, gathering information by radio); "Konami 03-264-5678, 7-gatsu chujun hatsubai yotei" (planned for mid-July)
+  - cited by: cwic_museum.201
+- Shumatsu no Bangia and Ichino Rugia, "Pokemon to aruita 30-nen [1996-nen] shodai 'Aka, Midori' to maboroshi no Myuu, kohen", Dengeki Online, 28 February 2026. https://dengekionline.com/article/202602/67271 . SECONDARY. Supports (cross-check only): players enjoyed "onaji geemu wo tsushin kokan ya batoru wo shite" (trading and battling over a link with the same game)
+  - cited by: cwic_museum.77
+- Sierra On-Line, "Sierra On-Line Secures Rights for Half-Life", press release, Bellevue, Washington, 1997 (press release 0056), archived 14 February 1998. http://web.archive.org/web/19980214051042/http://sierra.com/info/press/0056.html
+  - cited by: cwic_museum.41
+- Sierra Studios, Team Fortress Classic news page, entry "[ April 7, 1999 ] Download Team Fortress Classic", archived 8 May 1999. http://web.archive.org/web/19990508090854/http://www.sierrastudios.com/games/tfclassic/news.html
+  - cited by: cwic_museum.42
+- Sierra Studios, Team Fortress Classic overview page, archived 8 May 1999. http://web.archive.org/web/19990508065502/http://www.sierrastudios.com/games/tfclassic/bot.html
+  - cited by: cwic_museum.42
+- SIGGRAPH History Archive, exhibitor entry "Matrox", SIGGRAPH 1996 exhibitor description. https://history.siggraph.org/exhibitor/matrox/
+  - cited by: cwic_museum.2
+- Silent Hill Memories, credits transcription (fan reference site, secondary and unconfirmed). https://www.silenthillmemories.net/sh1/credits_en.htm
+  - cited by: cwic_museum.35
+- Silent Hill Memories, Silent Hill credits transcription (fan reference site, secondary and unconfirmed). https://www.silenthillmemories.net/sh1/credits_en.htm
+  - cited by: cwic_museum.34
+- Silent Hill Memories, "Silent Hill: versions" (fan reference site, secondary and unconfirmed). https://www.silenthillmemories.net/sh1/versions_en.htm
+  - cited by: cwic_museum.34, cwic_museum.35
+- Simon Beesley, "Review: Amstrad", Your Computer, Vol. 4 No. 6, June 1984, pp. 70-72 (Internet Archive scan, OCR text). https://archive.org/details/your-computer-magazine-1984-06
+  - cited by: cwic_museum.20
+- Softimage (Microsoft Corp.), "Softimage Announces Additional Hardware-Vendor Support for Digital Studio", press release, New Orleans, 5 August 1996. https://news.microsoft.com/1996/08/05/softimage-announces-additional-hardware-vendor-support-for-digital-studio/
+  - cited by: cwic_museum.2
+- Sony Computer Entertainment Inc., press release "Jisedai Pureisuteshon-muke DRAM konsai purosesu o saiyo shita sekai saikosoku byoga purosessa o kaihatsu" (World's fastest drawing processor, with embedded DRAM, developed for the next-generation PlayStation), dated 2 March 1999. https://sonyinteractive.com/uploads/sites/5/2023/02/990302_2.pdf . PRIMARY
+  - cited by: cwic_museum.74
+- Sony Computer Entertainment Inc., press release "Jisedai Pureisuteshon-muke sekai saikosoku no 128-bitto CPU Emotion Engine o kaihatsu" (World's fastest 128-bit CPU, the Emotion Engine, developed for the next-generation PlayStation), dated 2 March 1999. SIE archive: https://sonyinteractive.com/uploads/sites/5/2023/02/990302_3.pdf (text extracted from the PDF). PRIMARY
+  - cited by: cwic_museum.74
+- Sony Computer Entertainment Inc., press release "'Jisedai Pureisuteshon' no kihon shiyo o kokai" (Basic specifications of the next-generation PlayStation made public), dated 2 March 1999. https://sonyinteractive.com/uploads/sites/5/2023/02/990302_4.pdf . PRIMARY
+  - cited by: cwic_museum.74
+- Sony Computer Entertainment Inc., press release of 2 March 1999 (990302_4.pdf, see cwic_museum.74.d). PRIMARY. Supports SCE's aim of an overseas launch in autumn 2000
+  - cited by: cwic_museum.174
+- Sony Computer Entertainment Inc., press release on PlayStation.com (Japan), 3 February 2000. https://sonyinteractive.com/uploads/sites/5/2023/02/000203.pdf (text read from the PDF). PRIMARY. Supports "of Tokyo": "SCEI: Tokyo, Minato-ku"
+  - cited by: cwic_museum.200
+- Sony Computer Entertainment Inc., press release on PlayStation.com (Japan) Inc. and its partners, 3 February 2000. https://sonyinteractive.com/uploads/sites/5/2023/02/000203.pdf . PRIMARY. Supports "SCE's internet shop": PlayStation.com (Japan) Inc. was set up by SCEI on 1 February 2000 (chairman Kutaragi Ken) and opens for business on 18 February 2000; also SCEI's head office in Minato-ku, Tokyo
+  - cited by: cwic_museum.74
+- Sony Computer Entertainment Inc., press release "'Pureisuteshon 2' shokai hanbai daisu 98-man-dai o tassei" (PlayStation 2 initial sales reach 980,000), 6 March 2000. https://sonyinteractive.com/uploads/sites/5/2023/02/000306.pdf . PRIMARY. Supports "Ten games went on sale with it": "3-gatsu 4-ka no hatsubai-bi ni 10 taitoru doji hatsubai" (ten titles released together on 4 March, the day of sale); "zenkoku-teki na hanbai" (sales nationwide)
+  - cited by: cwic_museum.74, cwic_museum.174
+- Sony Corporation of America, advertising section in Stereo Review, November 1992 (pages between printed pp. 82 and 92; PDF pages 87-94 of the same file): "MiniDisc: Digital Audio Gets Personal", "MiniDisc: Great Sound Wherever You Go", "At Long Last, You Can Record on a Disc", "Once a Dream. Now a Reality." PRIMARY (maker's advertisement), CONTEMPORARY
+  - cited by: cwic_museum.99
+- Sony Interactive Entertainment, "30 years of play" PlayStation history page (maker's own page). https://www.playstation.com/en-is/playstation-history
+  - cited by: cwic_museum.32, cwic_museum.33
+- Sony Interactive Entertainment, Expanded Company Timeline (maker's own page). https://sonyinteractive.com/our-company/expanded-company-timeline/
+  - cited by: cwic_museum.32, cwic_museum.33
+- Sony Interactive Entertainment, "PlayStation history: 1994, PS one" (Japanese), playstation.com, read 2026-12-02. https://www.playstation.com/ja-jp/playstation-history/1994-ps-one/
+  - cited by: cwic_museum.88, cwic_museum.200
+- Sony, Japanese product site sony.jp, "RECORDING MEDIA: kiroku media no rekishi" (history of recording media), https://www.sony.jp/products/Consumer/media/history/ , read 2026-12-02. PRIMARY (maker). The Japanese text arrived mis-encoded; the years, model names and the figure 74 were legible, and the gloss of the rest is the fetch tool's reading, so this is a cross-check only
+  - cited by: cwic_museum.99
+- Sony Music Japan, "80s Lovers" playback page for February 1988 (secondary). https://www.sonymusic.co.jp/Music/International/Special/80slover/music/playback/index7.html
+  - cited by: cwic_museum.30
+- "Sony premieres MiniDisc" (front-page item), The Hollywood Reporter, Friday 11 September 1992. Google Books volume bSwIAQAAMAAJ, search feed snippets. CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.199
+- "Sony's Mini Disc", Bulletin column, Stereo Review (Hachette Magazines, New York), vol. 57 no. 11, November 1992, p. 4. PDF of the issue at https://www.worldradiohistory.com/Archive-All-Audio/Archive-HiFI-Stereo/90s/Stereo-Review-1992-11.pdf (text extracted and read in full). CONTEMPORARY
+  - cited by: cwic_museum.99
+- "Sony's Mini Disc", Bulletin column, Stereo Review, November 1992, p. 4 (PDF read in full, URL in cwic_museum.99.d). CONTEMPORARY
+  - cited by: cwic_museum.199
+- spacetoday.net, "Japan launches MUSES-C asteroid mission", digest posted Friday 9 May 2003, 9:04 a.m. ET. https://spacetoday.net/Summary/1661 . CONTEMPORARY. It confirms same-day foreign coverage (it links AFP, AP, Reuters and BBC reports). It also gives the plan: an Earth flyby in 2004, arrival in mid-2005, and the sample's return to Earth in mid-2007 by a capsule landing in the Australian outback
+  - cited by: cwic_museum.176
+- "Special K's" import pages, GameFan, vol. 3 no. 1, January 1995, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue01January1995
+  - cited by: cwic_museum.88
+- Staff and wire reports, "Microsoft Launches Hard Sell Of Windows 95", The Spokesman-Review, 24 August 1995. https://www.spokesman.com/stories/1995/aug/24/microsoft-launches-hard-sell-of-windows-95/
+  - cited by: cwic_museum.152
+- Staff and wire reports, "Microsoft Launches Hard Sell Of Windows 95: Worldwide Marketing Drive For New Software Shifts Into High Gear", The Spokesman-Review, 24 August 1995. https://www.spokesman.com/stories/1995/aug/24/microsoft-launches-hard-sell-of-windows-95/
+  - cited by: cwic_museum.52
+- Staff of the Ontario Securities Commission, Statement of Allegations, In the Matter of ATI Technologies Inc. et al., 16 January 2003, paragraph 1, as published by the Capital Markets Tribunal. https://www.capitalmarketstribunal.ca/fr/instances/ati-technologies-inc-re/statement-allegations-matter-ati-technologies-inc-et-al
+  - cited by: cwic_museum.72
+- Steam store page, Fallout: A Post Nuclear Role Playing Game. https://store.steampowered.com/app/38400/. Gives release date '30 Sep, 1997' (see notes)
+  - cited by: cwic_museum.13
+- Stephen Clark, "Japan launches asteroid sample return mission", Spaceflight Now, 9 May 2003. https://spaceflightnow.com/news/n0305/09musesc/ . CONTEMPORARY. "After its arrival in June 2005, the satellite will orbit some 12 miles above the surface"; "before making a parachuted touchdown in Australia in June 2007". Supports June 2005 and Australia in June 2007
+  - cited by: cwic_museum.76, cwic_museum.176
+- Steve McClure (Tokyo bureau), report on the Japanese MiniDisc launch, Billboard, vol. 104 no. 46, 14 November 1992 (headline not seen). Google Books volume QhAEAAAAMBAJ (https://books.google.com/books?id=QhAEAAAAMBAJ), read only as the text snippets returned by the Google Books search feed (https://www.google.com/books/feeds/volumes?q=...), several overlapping queries; the book page itself was refused (see CUT). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.99
+- Stuart Burnside, "30 years of Wipeout: the futuristic racing game that caught rave music's slipstream", BFI, 29 September 2025 (secondary). https://www.bfi.org.uk/features/30-years-wipeout-futuristic-racing-game-that-caught-rave-musics-slipstream
+  - cited by: cwic_museum.33
+- Studio Ghibli, company profile (Japanese), read 2026-12-02. https://www.ghibli.jp/profile/ . PRIMARY
+  - cited by: cwic_museum.75
+- Studio Ghibli, "Ghibli nisshi" (studio diary), July 2001 (Japanese), entry of 21 July 2001, read 2026-12-02. https://www.ghibli.jp/storage/diary/000084/ . PRIMARY
+  - cited by: cwic_museum.75
+- Studio Ghibli, "Ghibli nisshi" (studio diary), June 2001 (Japanese), entry of 27 June 2001, read 2026-12-02. https://www.ghibli.jp/storage/diary/000083/ . PRIMARY
+  - cited by: cwic_museum.75
+- Studio Ghibli, "Ghibli no rekishi" (history page, Japanese), read 2026-12-02. https://www.ghibli.jp/history/ . PRIMARY (studio's own account; used only for facts of 1983-84)
+  - cited by: cwic_museum.94
+- Studio Ghibli, works page "Kaze no Tani no Naushika" (Japanese), read 2026-12-02. https://www.ghibli.jp/works/nausicaa/ . PRIMARY (rights holder)
+  - cited by: cwic_museum.94
+- Studio Ghibli works page (release 20 July 2001, Friday; about 125 minutes; distribution Toho) and eiga.com / Impress Watch 2001 for the story (Chihiro aged ten, the town where gods and ghosts live, parents turned into pigs, the witch Yubaba's bathhouse): see cwic_museum.75.d
+  - cited by: cwic_museum.175
+- Studio Ghibli, works page "Sen to Chihiro no Kamikakushi" (Japanese), read 2026-12-02. https://www.ghibli.jp/works/chihiro/ . PRIMARY (studio and rights holder)
+  - cited by: cwic_museum.75
+- Sugaya Ayumu, "'Saru Getchu' 25-shunen ... [Kyo wa nan no hi?]", Famitsu.com, 24 June 2024 (re-edit of 24 June 2023). https://www.famitsu.com/article/202406/8654 . SECONDARY (trade press, retrospective)
+  - cited by: cwic_museum.200
+- Sunrise, "Kido Butoden G Gundam" (Mobile Fighter G Gundam), works page, read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=64
+  - cited by: cwic_museum.85
+- Sunrise, "Mobile Suit Gundam" (1979), works page, read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=20
+  - cited by: cwic_museum.85
+- Sunrise, "Mobile Suit Gundam Wing", works page (international, English), read 2026-12-02. https://www.sunrise-inc.co.jp/international/work/detail.php?cid=88
+  - cited by: cwic_museum.85
+- Sunrise, "Shin Kido Senki Gundam W", works page (Japanese), read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=88
+  - cited by: cwic_museum.85
+- Susan Goldfarb, "SEC accuses two Atari execs of fraud", UPI, San Francisco, 27 September 1983. https://www.upi.com/Archives/1983/09/27/SEC-accuses-two-Atari-execs-of-fraud/8246433483200/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.8
+- Tagesspiegel, "Techno-Marsch", 2014. https://www.tagesspiegel.de/berlin/techno-marsch-3570403.html
+  - cited by: cwic_museum.91
+- Tanenbaum, "Some Notes on the 'Who wrote Linux' Kerfuffle". https://www.cs.vu.nl/~ast/brown/
+  - cited by: cwic_museum.164
+- Target Games AB, "Drakar och Demoner" (Chronopia edition) rulebook, copyright 1994: credits, foreword by Henrik Strandberg ("Stockholm, november 1994") and reader address. https://archive.org/details/Drakar_och_Demoner_Regler_-_Drakar_och_Demoner_5.0_Drakar_och_Demoner_Chronopia_Gothmog. PRIMARY
+  - cited by: cwic_museum.205
+- Technopolis (Tekunoporisu), Vol. 16, November 1983 issue, Tokuma Shoten. (a) A shop's advertisement with a price table headed "Chumoku no MSX taio kakusha pasokon" (MSX computers from each maker to watch). (b) A news column item on Nippon Gakki. Read in the Internet Archive OCR text: https://archive.org/details/technopolis-volume-16-november-1983 . CONTEMPORARY. The issue was on sale about 18 October 1983: the December issue gives its own on-sale day as 18 November, and this issue announces the January issue for 18 December
+  - cited by: cwic_museum.93
+- Technopolis, Vol. 16, November 1983 (Tokuma Shoten, on sale about 18 October 1983), shop price table "Chumoku no MSX taio kakusha pasokon" (MSX computers from each maker to watch). https://archive.org/details/technopolis-volume-16-november-1983 . CONTEMPORARY
+  - cited by: cwic_museum.193
+- Technopolis, Vol. 17, December 1983 issue (on sale 18 November 1983), Tokuma Shoten, MSX machine guide "Doitsu kikaku demo chigai wa aru. MSX-ki no tokucho wa?" (the same standard, but there are differences: what each MSX machine offers). https://archive.org/details/technopolis-volume-17-december-1983 . CONTEMPORARY, published after the day; used only for the features of machines already on sale or announced. Supports the ML-8000 options: "Kakucho bokkusu (betsubai) o kaiseba, zosetsu RAM bodo, kanji ROM bodo, FDD no setsuzoku mo kano ni naru. Mata opushon no tenki bokkusu (16-shin ki) o tsukeru to mashin-go no nyuryoku mo kantan ni dekiru yo ni naru" (through the expansion box, sold separately, extra RAM boards, a kanji ROM board and floppy disk drives can be connected; the optional ten-key box, with hexadecimal keys, makes machine-language input easy). MPC-10: "Dokuji no raito pen kino ga tsuite iru" (it has its own light pen function). "MSX-BASIC o tosai shita Nashonaru CF-2000" (the National CF-2000, with MSX-BASIC built in). Prices: ML-8000 "5-man 9800-en" (59,800 yen), CF-2000 "5-man 4800-en" (54,800 yen)
+  - cited by: cwic_museum.93
+- Text of the resignation letter, Mac History (mac-history.net), "'I am but 30 and want still to contribute and achieve.' - Steve Jobs' Resignation Letter (1985)". https://mac-history.net/?p=1382 . SECONDARY, cross-check only: the letter is dated September 17, 1985 and addressed "Dear Mike:" (A.C. Markkula, vice chairman); it confirms the wording of both quotations (it prints 'I am but 30 and want still...' without Time's comma; the text follows Time)
+  - cited by: cwic_museum.54
+- The Andy Warhol Museum, press release, 24 April 2014. https://press.warhol.org/?p=3252
+  - cited by: cwic_museum.60
+- The archaeological team of the 2014 dig (the article names itself as Andrew Reinhard, Richard Rothaus, Raiford Guins, Brett Weber and William Caraher), "Why We Dug Atari", The Atlantic, August 2014; saved copy at Zenodo, https://zenodo.org/record/571518/files/Why%20We%20Dug%20Atari%20-%20The%20Atlantic.pdf (original URL printed on it: https://www.theatlantic.com/technology/archive/2014/08/why-we-dug-atari/375702/). SECONDARY (2014), opened
+  - cited by: cwic_museum.8
+- The Irish Times, "Playstation2 mania upsets Japan's normal reserve", 4 March 2000 (see cwic_museum.74.d). CONTEMPORARY (foreign). Supports "The PlayStation2 is due to be released in the United States and Europe in the autumn."
+  - cited by: cwic_museum.174
+- The Irish Times, "Playstation2 mania upsets Japan's normal reserve", Saturday 4 March 2000 (no byline). https://www.irishtimes.com/business/playstation2-mania-upsets-japan-s-normal-reserve-1.252131 . CONTEMPORARY (foreign)
+  - cited by: cwic_museum.74
+- The Pokemon Company, "Poketto Monsutaa Aka, Midori" (official product page), Pokemon official website, read 2026-12-02. https://www.pokemon.co.jp/game/other/gb-rg/ . PRIMARY (rights holder)
+  - cited by: cwic_museum.77
+- The same release as reprinted by MacTech, "[MD1] Apple Acquires NeXT Software", 21 December 1996. https://www.mactech.com/1996/12/21/md1-apple-acquires-next-software/
+  - cited by: cwic_museum.56
+- The Strong National Museum of Play, "Tetris" (collection essay). https://www.museumofplay.org/?p=9145
+  - cited by: cwic_museum.89
+- The Strong National Museum of Play, World Video Game Hall of Fame, "Tamagotchi" (inducted 2025), read 2026-12-02. https://www.museumofplay.org/?p=27061 . SECONDARY (museum)
+  - cited by: cwic_museum.78
+- The Tetris Company, "About Tetris". https://tetris.com/about
+  - cited by: cwic_museum.89
+- Thomas von Randow, "Ein Schlag gegen das System", Die Zeit no. 49, 30 November 1984, English translation in German History Intersections (German Historical Institute Washington), document 22. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
+  - cited by: cwic_museum.66
+- TidBITS Staff, "Mac OS 9 to Be Released 23-Oct-99", TidBITS, 6 October 1999. https://tidbits.com/1999/10/06/mac-os-9-to-be-released-23-oct-99/ . Supports (English cross-check): stores in the United States and Canada on 23 October 1999; estimated retail price $99; Sherlock 2 with search "channels"; Keychain; built-in encryption; multi-user support; updates of system components over the Internet
+  - cited by: cwic_museum.59
+- TitanSports Publications, WrestleMania IV official program, 27 March 1988, Internet Archive item wrestlemania-4-program-1988-03-27 (read via the item page summary of its OCR text). https://archive.org/details/wrestlemania-4-program-1988-03-27
+  - cited by: cwic_museum.10
+- TMS Entertainment (formerly Tokyo Movie Shinsha), works page "AKIRA" (Japanese), read 2026-12-02. https://www.tms-e.co.jp/alltitles/1980s/059301.html . PRIMARY (the animation studio)
+  - cited by: cwic_museum.98
+- TMS Entertainment, press release "Sekai ga nekkyo! Otomo Katsuhiro kantoku no densetsuteki SF eiga 'AKIRA' YouTube 'TMS anime koshiki channeru' de muryo puremia kokai" (Japanese), 20 November 2024, read 2026-12-02. https://www.tms-e.co.jp/release/entry-26096.html . PRIMARY (the studio)
+  - cited by: cwic_museum.98
+- Toei Animation Co., Ltd., "Enkaku" (company history), corporate site, read 2026-12-02. https://corp.toei-anim.co.jp/ja/company/history.html . PRIMARY (maker)
+  - cited by: cwic_museum.97
+- Toei Video Co., Ltd., "Bishojo Senshi Sailor Moon Blu-ray COLLECTION 1", catalogue page, read 2026-12-02. https://www.toei-video.co.jp/catalog/bstd09668/ . PRIMARY (the rights holder's video label)
+  - cited by: cwic_museum.97
+- Toei Video Co., Ltd., "Bishojo Senshi Sailor Moon VOL.1", DVD catalogue page, read 2026-12-02. https://www.toei-video.co.jp/catalog/dstd06151/ . PRIMARY
+  - cited by: cwic_museum.97
+- Toei Video Co., Ltd., "<<Kikan gentei seisan>> 'Bishojo Senshi Sailor Moon' DVD-COLLECTION" (limited-period production), special page, read 2026-12-02. https://www.toei-video.co.jp/special/sailormooncollection/ . PRIMARY
+  - cited by: cwic_museum.97
+- Tokuma Shoten, magazine list, read 2026-12-02. https://www.tokuma.jp/company/cc1960.html . PRIMARY (publisher)
+  - cited by: cwic_museum.94
+- Tom R. Halfhill, "Amiga", COMPUTE!, issue 64, September 1985, p. 16 (contemporary trade press, written before final prices). https://www.atarimagazines.com/compute/issue64/amiga.php
+  - cited by: cwic_museum.60
+- Tom R. Halfhill, "Amiga", COMPUTE!, September 1985, p. 16. https://www.atarimagazines.com/compute/issue64/amiga.php
+  - cited by: cwic_museum.160
+- Tom R. Halfhill, "Amiga Goes IBM", COMPUTE!, issue 65, October 1985, p. 28 (contemporary trade press). https://www.atarimagazines.com/compute/issue65/amiga_goes_ibm.php
+  - cited by: cwic_museum.60
+- Tom R. Halfhill, "Amiga Goes IBM", COMPUTE!, October 1985, p. 28. https://www.atarimagazines.com/compute/issue65/amiga_goes_ibm.php
+  - cited by: cwic_museum.160
+- Tommy Rowan, "This week in Philly history, a man and a computer face off...", The Philadelphia Inquirer, 21 February 2025. https://www.inquirer.com/history/garry-kasparov-deep-blue-philadelphia-20250221.html. Supports (secondary): Kasparov resigned on the 37th move; the computer operated from a laboratory in New York State; an IBM scientist at the board relayed the moves
+  - cited by: cwic_museum.3
+- Tony Durham, "Cyber seers", Times Higher Education Supplement, 16 June 1995 (report from Virtual Futures '95). https://www.timeshighereducation.com/features/cyber-seers/98703.article
+  - cited by: cwic_museum.22
+- Tonya Engst, TidBITS, 23 August 1993, and Computergram International, 28 July 1993 (URLs as in cwic_museum.51.d). Support: recognition of North American (US) English only
+  - cited by: cwic_museum.151
+- Tonya Engst, "Two New Macs: A Quick Trip Around the AV Room", TidBITS, 23 August 1993. https://tidbits.com/1993/08/23/two-new-macs-a-quick-trip-around-the-av-room/
+  - cited by: cwic_museum.51
+- Torvalds, "What would you like to see most in minix?", comp.os.minix, 25 Aug 91 20:57:08 GMT, as reproduced by LWN.net. https://lwn.net/2001/0823/a/lt-announcement.php3
+  - cited by: cwic_museum.164
+- Toyota Motor Corporation, "75 Years of Toyota", Prius (NHW10) page (see cwic_museum.79.d). PRIMARY
+  - cited by: cwic_museum.179
+- Toyota Motor Corporation, "75 Years of Toyota", vehicle lineage, Prius (NHW10), read 2026-12-02. https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60012360/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.79
+- Toyota Motor Corporation, company overview, read 2026-12-02. https://global.toyota/en/company/profile/overview/ . PRIMARY. Supports "Toyota City, Aichi": head office "1 Toyota-Cho, Toyota City, Aichi Prefecture"
+  - cited by: cwic_museum.79
+- Toyota Motor Corporation, press release of 14 October 1997, https://global.toyota/en/detail/7905316 (see cwic_museum.79.d). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.179
+- Toyota Motor Corporation, "Shodai Prius 1997-2003" (The first Prius, 1997-2003), Prius 20th anniversary site, read 2026-12-02. https://global.toyota/jp/prius20th/evolution/1st/ . PRIMARY (maker), Japanese
+  - cited by: cwic_museum.79
+- Toyota Motor Corporation, "The Story Behind the Birth of the Prius, Part 2", 13 December 2017 (interview with engineer Satoshi Ogiso). https://global.toyota/en/prius20th/challenge/birth/02/ . PRIMARY (maker), RETROSPECTIVE
+  - cited by: cwic_museum.79
+- Toyota Motor Corporation (TMC), press release "Toyota Launches the Revolutionary PRIUS Hybrid Passenger Vehicle", Tokyo, 14 October 1997. https://global.toyota/en/detail/7905316 . PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.79
+- University of Helsinki, Ihalainen, 6 October 2021. https://www.helsinki.fi/en/news/mathematics-and-science/how-did-30-year-old-linux-conquer-world
+  - cited by: cwic_museum.164
+- University of Wisconsin-Madison Office of Strategic Communication, Clipsheet item, 8 December 2023 (reproducing a press article on DOOM's 30th anniversary; original outlet not named on the page). https://clipsheet.strategiccommunication.wisc.edu/?p=234631
+  - cited by: cwic_museum.11
+- Unsigned item, Billboard, 24 October 1992 (issue with Steve McClure's report on the Japan Audio Fair, Tokyo, 9-13 October). Google Books volume 2REEAAAAMBAJ, search feed snippets. CONTEMPORARY TRADE PRESS. Supports (cross-check on the memory): "Sony has expanded the shock-proof memory capacity of MiniDisc from the three-four seconds originally specified to 10 seconds of RAM"; "The four-megabit chip ..."
+  - cited by: cwic_museum.99
+- UPI, "Atari Inc., the video game giant, will lay off...", Sunnyvale, California, 23 February 1983. https://www.upi.com/Archives/1983/02/23/Atari-Inc-the-video-game-giant-will-lay-off/9993414824400/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.8
+- UPI, "New ownership for Atari -- but more layoffs likely", Sunnyvale, California, 3 July 1984. https://www.upi.com/Archives/1984/07/03/New-ownership-for-Atari-but-more-layoffs-likely/9578457675200/ (CONTEMPORARY, opened). Cross-check: the deal was announced on Monday ('Atari's arcade game division was not part of the deal, the companies said when they announced the deal Monday.'); '$240 million in notes'; Tramiel 'resigned as president and chief executive officer of Commodore in January'
+  - cited by: cwic_museum.9, cwic_museum.109
+- UPI, "Warner sells Atari operations", New York, 2 July 1984. https://www.upi.com/Archives/1984/07/02/Warner-sells-Atari-operations/2550457588800/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.9, cwic_museum.109
+- Urawa Kyosuke, "Mega Drive" anniversary article (kikaku the tower), Denfaminico Gamer, 29 October 2025. https://news.denfaminicogamer.jp/kikakuthetower/251029a
+  - cited by: cwic_museum.82
+- Urbanomic, "Fanged Noumena: Collected Writings 1987-2007" book page. https://www.urbanomic.com/book/fanged-noumena/
+  - cited by: cwic_museum.21
+- UW-Madison Office of Strategic Communication, Clipsheet, 8 December 2023. https://clipsheet.strategiccommunication.wisc.edu/?p=234631
+  - cited by: cwic_museum.111
+- Uwaman, "1986nen 2gatsu 21nichi Family Computer Disk System ga hatsubai [Kyo wa nan no hi?]", Famitsu.com, 21 February 2020. https://www.famitsu.com/news/202002/21193097.html . Supports (cross-check): 21 February 1986; disk card capacity about three times a cartridge; Zelda the main launch title; Murasame-jo originally planned for the launch, postponed twice and released in April
+  - cited by: cwic_museum.81
+- Uwaman, "1987-nen 7-gatsu 13-nichi, MSX2-yo 'Metaru Gia' ga hatsubai" (feature on the anniversary), Famitsu.com, 13 July 2022. https://www.famitsu.com/news/202207/13268024.html . SECONDARY. Supports the day only (see DATE)
+  - cited by: cwic_museum.201
+- Uwaman, "Nintendo 64 hatsubai 30-shunen ... [Kyo wa nan no hi?]", Famitsu.com, 23 June 2026 (re-edit of 23 June 2025). https://www.famitsu.com/article/202606/78829 . Supports (cross-check): 23 June 1996; 64-bit CPU; three-pronged grip; 3D Stick; games on ROM cartridges
+  - cited by: cwic_museum.86
+- Uwaman, "Shodai Game Boy 35 shunen", Famitsu, 21 April 2024. https://www.famitsu.com/article/202404/2467
+  - cited by: cwic_museum.63
+- Uwaman, "Super Famicom ga hatsubai 30-shunen ... [Kyo wa nan no hi?]", Famitsu.com, 21 November 2020. https://www.famitsu.com/news/202011/21209897.html . Supports (cross-check): 21 November 1990; launch titles only Super Mario World and F-ZERO; X, Y, L and R buttons added to the controller; enlargement, reduction and rotation functions
+  - cited by: cwic_museum.83
+- Uwaman, "The day the Mega Drive was released ... [What day is it today?]", Famitsu.com, 29 October 2024 (re-edit of a 2023 post). https://www.famitsu.com/article/202410/22208
+  - cited by: cwic_museum.82
+- Uwaman, "The day the PlayStation was released ... [What day is it today?]", Famitsu.com, 3 December 2021. https://www.famitsu.com/news/202112/03242787.html
+  - cited by: cwic_museum.88
+- Uwaman, "The day the Sega Saturn was released ... [What day is it today?]", Famitsu.com, 22 November 2020 (also the re-edit of 22 November 2026, https://www.famitsu.com/article/202611/94238). https://www.famitsu.com/news/202011/22209906.html
+  - cited by: cwic_museum.84
+- Valve, "about Valve" page, valvesoftware.com, archived 9 September 1999. http://web.archive.org/web/19990909203533/http://valvesoftware.com:80/about.htm
+  - cited by: cwic_museum.41
+- Valve and Sierra Studios, "Valve and Sierra Studios announce immediate availability of Half-Life update - Team Fortress Classic to be released for Half-Life at the end of January", press release, Kirkland, WA, 15 January 1999, archived 9 November 1999. http://web.archive.org/web/19991109052554/http://sierrastudios.com/games/half-life/pressroom/hl-update.html
+  - cited by: cwic_museum.42
+- Valve, contact page, valvesoftware.com, archived 11 January 1998. http://web.archive.org/web/19980111062543/http://valvesoftware.com:80/contact.htm
+  - cited by: cwic_museum.41
+- Valve, Day of Defeat news as kept on Steam, items dated 4 April 2003: "Gamespy previews DoD retail" (https://store.steampowered.com/oldnews/16) and "Gamespot peeks at new DoD" (https://store.steampowered.com/oldnews/17)
+  - cited by: cwic_museum.47
+- Valve, "DoD v1.0 mod release today", Day of Defeat news as kept on Steam, 1 May 2003. https://store.steampowered.com/oldnews/21
+  - cited by: cwic_museum.48
+- Valve, "Half-Life is 10 Today", press release on Steam, 19 November 2008. https://store.steampowered.com/oldnews/2039
+  - cited by: cwic_museum.41
+- Valve, projects page, valvesoftware.com, archived 1 March 2000. http://web.archive.org/web/20000301155724/http://www.valvesoftware.com/projects.htm
+  - cited by: cwic_museum.42
+- Verisign .com RDAP registry record for ebay.com (queried 2 December 2026). https://rdap.verisign.com/com/v1/domain/ebay.com
+  - cited by: cwic_museum.18
+- Vincent P. Pecora, "Bataille, Georges Albert Maurice Victor (1897-1962)", Routledge Encyclopedia of Modernism. https://doi.org/10.4324/9781135000356-REM362-1
+  - cited by: cwic_museum.21
+- Virtual Futures, "Conferences" page (the organisers' own archive), https://www.virtualfutures.co.uk/conferences
+  - cited by: cwic_museum.22
+- visitBerlin / berlin.de, "Loveparade: 25 Jahre dancing on the street" (interview with Dr. Motte), 2014. https://www.berlin.de/tourismus/insidertipps/3536967-2339440-loveparade-25-jahre-dancing-on-the-stree.html
+  - cited by: cwic_museum.91
+- Wau Holland Stiftung, "Btx-Hack" (countdown to the 30th anniversary, documents with transcriptions), 2014. https://www.wauland.de/de/btx-hack-30-jahrestag/
+  - cited by: cwic_museum.66
+- Wau Holland Stiftung, Btx-Hack documents. https://www.wauland.de/de/btx-hack-30-jahrestag/
+  - cited by: cwic_museum.166
+- Weekday: 23 November 1996 is a Saturday (calendar computation)
+  - cited by: cwic_museum.78
+- Weekday of 25 October 1983 (Tuesday) computed with Python datetime
+  - cited by: cwic_museum.193
+- Weekly ASCII editorial department, "Kyo wa nan no hi? Tamagotchi hatsubai (1996)", weekly.ascii.jp, 23 November 2013. https://weekly.ascii.jp/elem/000/002/619/2619601/ . SECONDARY
+  - cited by: cwic_museum.78
+- Weekly ASCII editorial staff, "What day is it today? Mega Drive released (1988)", Weekly ASCII, 29 October 2013. https://weekly.ascii.jp/elem/000/002/618/2618995/
+  - cited by: cwic_museum.82
+- Wikipedia, "Alone in the Dark (1992 video game)". https://en.wikipedia.org/wiki/Alone_in_the_Dark_(1992_video_game)
+  - cited by: cwic_museum.92
+- Wikipedia, "Atari video game burial" (read 2 December 2026). https://en.wikipedia.org/wiki/Atari_video_game_burial . SECONDARY, used only as a pointer to the 1983 reports. The onlookers detail it gives (E.T. and Pac-Man cartridges, from a Tribune Wires report of 27 September 1983 that could not be opened) was cut from the text
+  - cited by: cwic_museum.8
+- Wikipedia, "Baldur's Gate (video game)" and "BioWare". https://en.wikipedia.org/wiki/Baldur%27s_Gate_(video_game), https://en.wikipedia.org/wiki/BioWare. Secondary and unconfirmed for: release date 21 December 1998 (citing Interplay's press release '#1 MOST HIGHLY ANTICIPATED NEW GAME, BALDUR'S GATE, SHIPS!' of 21 December 1998 and RPG Vault 'Baldur's Gate Ships', 21 December 1998, neither of which I could open); BioWare based in Edmonton; founders as recent University of Alberta medical graduates (citing IGN 2010, which my tool cannot fetch); incorporation 1 February 1995; Gorion as a mage; pause at any time
+  - cited by: cwic_museum.14
+- Wikipedia, "Baldur's Gate (video game)" and "BioWare". Secondary and unconfirmed for: the 21 December 1998 ship date (Interplay press release and RPG Vault of that day, not opened); Edmonton base; founders as University of Alberta medical graduates; 1995 incorporation
+  - cited by: cwic_museum.114
+- Wikipedia, "BioWare" and PCGamesN (Trent Oster interview, 2014), as cited under cwic_museum.14.d. Supports (secondary): BioWare in Edmonton
+  - cited by: cwic_museum.16
+- Wikipedia, "Creatures (1996 video game)" (secondary, unconfirmed). https://en.wikipedia.org/wiki/Creatures_(1996_video_game)
+  - cited by: cwic_museum.23
+- Wikipedia, "Cybernetic Culture Research Unit" (secondary, unconfirmed). https://en.wikipedia.org/wiki/Cybernetic_Culture_Research_Unit
+  - cited by: cwic_museum.22
+- Wikipedia, "eBay" (read 2 December 2026, secondary, citing TIME and Forbes). https://en.wikipedia.org/wiki/EBay
+  - cited by: cwic_museum.18
+- Wikipedia, "Elorg". https://en.wikipedia.org/wiki/Elorg
+  - cited by: cwic_museum.90
+- Wikipedia, "Fallout (video game)". https://en.wikipedia.org/wiki/Fallout_(video_game). Pointer only, for the date: cites PC Gamer, "Fallout is Finished" (3 October 1997) and "Now Shipping" (10 October 1997), which I could not open (web.archive.org is not reachable from my fetch tool)
+  - cited by: cwic_museum.13
+- Wikipedia, "Georges Bataille". https://en.wikipedia.org/wiki/Georges_Bataille
+  - cited by: cwic_museum.21
+- Wikipedia, "Ghost in the Shell (1995 film)" (secondary and unconfirmed). https://en.wikipedia.org/wiki/Ghost_in_the_Shell_(1995_film). Supports only: Manga Entertainment as the British partner ("Japanese-British co-production"); used for the word "British"
+  - cited by: cwic_museum.38
+- Wikipedia, "I Have No Mouth, and I Must Scream (video game)". https://en.wikipedia.org/wiki/I_Have_No_Mouth,_and_I_Must_Scream_(video_game). Pointer only: gives November 1995 for North America (citing a 1997 GameSpot listing) and names The Dreamers Guild as co-developer
+  - cited by: cwic_museum.12
+- Wikipedia, "Information Society (band)". https://en.wikipedia.org/wiki/Information_Society_(band). Secondary and unconfirmed for: Don't Be Afraid released 1997 on Cleopatra Records, written and performed by Kurt Harland alone; its CD-ROM included Ozar Midrashim, 'later used as the main theme' of Soul Reaver
+  - cited by: cwic_museum.15
+- Wikipedia, "Legacy of Kain: Soul Reaver". https://en.wikipedia.org/wiki/Legacy_of_Kain:_Soul_Reaver. Secondary and unconfirmed for: PlayStation North America 16 August 1999 and Windows North America 10 September 1999 (citing GameSpot 'Shipping: Legacy of Kain: Soul Reaver', 10 September 1999, and the Gaming Intelligence Agency, 15 August 1999, neither of which I could open); Eidos Interactive as publisher; Amy Hennig as director; the voice cast (Michael Bell, Simon Templeman, Tony Jay); shifting between material and spectral realms with puzzles built on the difference; the team's own streaming technology to minimise load times; Nosgoth decaying; Kurt Harland composing most of the music
+  - cited by: cwic_museum.15
+- Wikipedia, "Legacy of Kain: Soul Reaver" and "Information Society (band)". https://en.wikipedia.org/wiki/Legacy_of_Kain:_Soul_Reaver, https://en.wikipedia.org/wiki/Information_Society_(band). Secondary and unconfirmed for: Eidos Interactive; the Windows version following (10 September 1999); the two realms and puzzles; own streaming technology to minimise loading; Kurt Harland's score; Michael Bell as Raziel's voice; Ozar Midrashim on the CD-ROM of Don't Be Afraid (1997) and its use as the main theme; voice cast
+  - cited by: cwic_museum.115
+- Wikipedia, "Love Parade". https://en.wikipedia.org/wiki/Love_Parade
+  - cited by: cwic_museum.91
+- Wikipedia, "Myst". https://en.wikipedia.org/wiki/Myst. Pointer and secondary for the date (see notes) and for the name Atrus (the 1994 Pyramid review misspells it)
+  - cited by: cwic_museum.17
+- Wikipedia, "Myst" (citing The Columbian, 23 September 1993, p. 13). https://en.wikipedia.org/wiki/Myst. Secondary and unconfirmed for: the IBM PC version reported for the following winter ('next winter for IBM PCs'); the end-of-September release
+  - cited by: cwic_museum.117
+- Wikipedia, "Nick Land" (secondary, unconfirmed): "lecturer in continental philosophy at the University of Warwick from 1987 until his resignation in 1998", citing Maya Kronic, "Nick Land - An Experiment in Inhumanism", Divus, 27 February 2013 (I could not open the Divus article; it survives only on web.archive.org, which this tool cannot reach). https://en.wikipedia.org/wiki/Nick_Land
+  - cited by: cwic_museum.21
+- Wikipedia, "Planescape: Torment". https://en.wikipedia.org/wiki/Planescape:_Torment. Secondary and unconfirmed for: developer Black Isle Studios, publisher Interplay; Infinity Engine first developed by BioWare for Baldur's Gate; Sigil in the Planescape setting; the Nameless One as an immortal amnesiac who wakes in a mortuary; Chris Avellone as lead designer and writer; the manual published at Irvine, California (Norton, Matt, Planescape: Torment Instruction Manual, Interplay, 1999); the North American release date (see notes)
+  - cited by: cwic_museum.16
+- Wikipedia, "Shinseiki Evangelion" (Japanese) and "Neon Genesis Evangelion" (English) (secondary and unconfirmed). https://ja.wikipedia.org/wiki/%E6%96%B0%E4%B8%96%E7%B4%80%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%B3%E3%82%B2%E3%83%AA%E3%82%AA%E3%83%B3 and https://en.wikipedia.org/wiki/Neon_Genesis_Evangelion. Support only: exact first broadcast 4 October 1995; Wednesday 18:30 to 19:00 slot; TV Tokyo and affiliates; animation by Tatsunoko Production and Gainax; Shiro Sagisu as composer of the TV music
+  - cited by: cwic_museum.36
+- Wikipedia, "Silent Hill (video game)" (pointer only). https://en.wikipedia.org/wiki/Silent_Hill_(video_game). Gives North America 23 February 1999, citing Konami of America press release "KONAMI OF AMERICA INTRODUCES GAMERS TO TERROR-FILLED TOWN OF SILENT HILL", 23 February 1999, archived at https://web.archive.org/web/19990502204654/http://konami.com/news/press/99/pr-990223.html (not opened, see notes)
+  - cited by: cwic_museum.34
+- William Poel, letter, Your Computer, June 1984, p. 42 (same scan)
+  - cited by: cwic_museum.20
+- WWE, "Saturday Night Main Event - Feb. 05, 1988", wwe.com. https://www.wwe.com/shows/snme/history/1985to1992/feb051988
+  - cited by: cwic_museum.10
+- WWE, "The epic history of WWE", entry for 5 February 1988 ("Double Crossed"), wwe.com. https://www.wwe.com/classics/history-of-wwe
+  - cited by: cwic_museum.10
+- WWE (the promoter), "Full WrestleMania IV results", wwe.com, results page for 27 March 1988. https://www.wwe.com/shows/wrestlemania/4/results
+  - cited by: cwic_museum.10
+- WWE, "WrestleMania IV" event page, wwe.com. https://www.wwe.com/shows/wrestlemania/4
+  - cited by: cwic_museum.10
+- WWE, "WrestleMania IV event venue: Trump Plaza", wwe.com. https://www.wwe.com/shows/wrestlemania/4/venue
+  - cited by: cwic_museum.10
+- "Yajiuma PC Watch", PC Watch (Impress), item of 22 September 1998. https://pc.watch.impress.co.jp/docs/article/yajiuma/9809_10.htm
+  - cited by: cwic_museum.87
+- Yoshikawa Makoto, JAXA, about 2004 (see cwic_museum.76.d). Supports "Hayabusa ... means 'falcon' in English"
+  - cited by: cwic_museum.176
+- Yoshikawa Makoto, "Voyage to the world of Le Petit Prince", JAXA, https://global.jaxa.jp/article/interview/no13/p3_e.html (undated; it describes the May 2004 swing-by as past, so it was written about 2004). SECONDARY (agency, near-contemporary). Supports "Japanese for falcon": "The name 'Hayabusa' means 'falcon' in English, and the probe was named after this bird because the way it takes materials is similar to the bird catching pray."
+  - cited by: cwic_museum.76
+- Yoshimitsu Tetsuo, "Atarashiki charenji: sekai-hatsu no showakusei tansa robaa 'MINERVA'" (A new challenge: MINERVA, the world's first asteroid exploration rover), research feature, ISAS News No. 267, June 2003. PDF: https://www.isas.jaxa.jp/j/isasnews/backnumber/2003/ISASnews267.pdf (read in the OCR text layer). CONTEMPORARY. Supports the mission plan and the rover. "Uchu Kagaku Kenkyusho wa, saru 2003-nen 5-gatsu 9-ka ni showakusei tansaki 'Hayabusa' (MUSES-C) o uchiageta" (on 9 May 2003 ISAS launched the asteroid probe Hayabusa (MUSES-C)). "'Hayabusa' wa 2-nenkan no wakuseikan kokai no nochi, kin-chikyu-gata showakusei 1998SF36 ni randebu suru. Sono go, su-kagetsu ni watatte showakusei no kimbo kara kansoku o okonai, showakusei ni tatchidaun shite sono hahen o shushu shi, chikyu ni mochikaeru" (after two years of flight between the planets Hayabusa will rendezvous with the near-Earth asteroid 1998SF36; it will then observe the asteroid from close by for several months, touch down on it, collect fragments and bring them back to Earth). The rover is released towards the surface when the probe descends to take samples, and moves about the surface observing for several days. The article also gives "wazuka 600 [g] no roba" (a rover of only 600 g), which is the basis for "small"
+  - cited by: cwic_museum.76
+- "Zapped", TIME, issue of 13 June 1983. https://time.com/archive/6697703/zapped/ (CONTEMPORARY, opened; content.time.com redirects here)
+  - cited by: cwic_museum.8
+
+Source notes written as prose:
+
+- `cwic_museum.190`: as for cwic_museum.90 (Maher, 21 July 2017: contracts of 22 March 1989, Nintendo's worldwide-except-Japan console rights, Japan to Rogers, the $5 million guarantee; Computer History Museum: Hungarian versions; CNN: Game Boy bundling).

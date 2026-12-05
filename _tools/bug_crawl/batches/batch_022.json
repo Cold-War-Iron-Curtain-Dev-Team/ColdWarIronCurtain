@@ -1,0 +1,122 @@
+[
+ {
+  "file": "common/national_focus/60s_MOR.txt",
+  "line": 566,
+  "category": "scope",
+  "summary": "Phase 1 confirmed: MOR_60s_PRINCE_ASSASSINATION checks has_global_flag hassan_assassination, but events/Morocco.txt:1575 sets it as a country flag, so the focus is never available or bypassed.",
+  "evidence": "has_global_flag = hassan_assassination (566, 569); events/Morocco.txt:1575 set_country_flag = hassan_assassination",
+  "suggested_fix": "Use has_country_flag = hassan_assassination.",
+  "shard": "shard_084",
+  "id": "C0779"
+ },
+ {
+  "file": "common/national_focus/60s_MOR.txt",
+  "line": 1422,
+  "category": "other",
+  "summary": "every_country has only a limit and no effects, so nothing happens to the Arab League countries; add_to_tech_sharing_group then applies only to ROOT. The same applies at lines 2477 and 3198.",
+  "evidence": "every_country = { limit = { has_idea = arab_league } } add_to_tech_sharing_group = uar_research",
+  "suggested_fix": null,
+  "shard": "shard_084",
+  "id": "C0780"
+ },
+ {
+  "file": "common/national_focus/60s_MOR.txt",
+  "line": 1595,
+  "category": "scope",
+  "summary": "RIF = { set_autonomy = { target = RIF ... } } runs in RIF's own scope, so RIF sets autonomy on itself instead of the overlord freeing it.",
+  "evidence": "RIF = { set_autonomy = { target = RIF autonomy_state = autonomy_free } ... }",
+  "suggested_fix": "Move set_autonomy out of the RIF block, into ROOT/overlord scope.",
+  "shard": "shard_084",
+  "id": "C0782"
+ },
+ {
+  "file": "common/national_focus/60s_MOR.txt",
+  "line": 2218,
+  "category": "scope",
+  "summary": "In MOR_60s_SUPPORT_OUFKIR, every_country (NATO, not FRA) has no effects, and the following add_opinion_modifier target = MOR runs in MOR's own scope, so Morocco gets an opinion modifier towards itself.",
+  "evidence": "every_country = { limit = { has_idea = nato_member NOT = { tag = FRA } } } add_opinion_modifier = { target = MOR modifier = small_decrease }",
+  "suggested_fix": "Move the add_opinion_modifier block inside the every_country block.",
+  "shard": "shard_084",
+  "id": "C0781"
+ },
+ {
+  "file": "common/national_focus/60s_MOR.txt",
+  "line": 4181,
+  "category": "copy-paste",
+  "summary": "MOR_60s_PROCLAIM_SOCIALIST_REPUBLIC sets communism as the ruling party but sets popularities to islamism = 100, which was copied from the Islamic Republic sibling; the new communist government has 0% support.",
+  "evidence": "set_politics = { ruling_party = communism } set_popularities = { islamism = 100 }",
+  "suggested_fix": "set_popularities = { communism = 100 }",
+  "shard": "shard_084",
+  "id": "C0783"
+ },
+ {
+  "file": "common/national_focus/60s_NGA.txt",
+  "line": 251,
+  "category": "other",
+  "summary": "NGA_expand_northern_islamic_schools cascades: illiteracy_2 is swapped to illiteracy_1, then the next if immediately removes illiteracy_1, so level 2 loses both tiers at once.",
+  "evidence": "if = { limit = { has_idea = african_illiteracy_2 } swap_ideas = { remove_idea = african_illiteracy_2 add_idea = african_illiteracy_1 } } if = { limit = { has_idea = african_illiteracy_1 } remove_ideas = african_illiteracy_1 }",
+  "suggested_fix": "Change the second if to else_if",
+  "shard": "shard_085",
+  "id": "C0797"
+ },
+ {
+  "file": "common/national_focus/60s_NGA.txt",
+  "line": 2427,
+  "category": "other",
+  "summary": "NGA_found_the_port_of_harcourt_university education ifs are ordered 1,0,2 without else, so a country at level 1 is set to 2 and then the level-2 check fires and sets 3 (double increase).",
+  "evidence": "if education_level_value = 1 -> target 2; if = 0 -> target 1; if = 2 -> target 3 (all plain ifs, evaluated sequentially)",
+  "suggested_fix": "Use if/else_if chain (or order 2,1,0)",
+  "shard": "shard_085",
+  "id": "C0798"
+ },
+ {
+  "file": "common/national_focus/60s_NGA.txt",
+  "line": 2961,
+  "category": "copy-paste",
+  "summary": "In NGA_african_socialist_bloc, MZB guarantees itself instead of RCG.",
+  "evidence": "MZB = { give_guarantee = NGA give_guarantee = MZB give_guarantee = ANG } ; other blocs each guarantee the three other members",
+  "suggested_fix": "MZB = { give_guarantee = NGA give_guarantee = RCG give_guarantee = ANG }",
+  "shard": "shard_085",
+  "id": "C0800"
+ },
+ {
+  "file": "common/national_focus/60s_NGA.txt",
+  "line": 3614,
+  "category": "other",
+  "summary": "NGA_attract_foreign_business_in_lagos tax ifs cascade (5->4, then 4->3, 3->2, 2->1), so any tax level 2-5 drops all the way to 1 instead of one step.",
+  "evidence": "if upper_tax_level_value = 5 -> 4; if = 4 -> 3; if = 3 -> 2; if = 2 -> 1 ; all plain sequential ifs",
+  "suggested_fix": "Convert to if/else_if chain",
+  "shard": "shard_085",
+  "id": "C0799"
+ },
+ {
+  "file": "common/national_focus/60s_NGA.txt",
+  "line": 4916,
+  "category": "typo",
+  "summary": "NGA_reconstruction records idea timer variables under token FRA_reconstruction while the idea added is FRA_Reconstruction (case mismatch), so the timer variables don't match the idea.",
+  "evidence": "idea = FRA_Reconstruction ... set_variable = { THIS.idea_len_@token:FRA_reconstruction = 365 }",
+  "suggested_fix": "Use @token:FRA_Reconstruction",
+  "shard": "shard_085",
+  "id": "C0801"
+ },
+ {
+  "file": "common/national_focus/60s_NGR.txt",
+  "line": 1192,
+  "category": "copy-paste",
+  "summary": "NGR_Strengthen_ties_to_America adds opinion between USA and FRA instead of between NGR and USA.",
+  "evidence": "USA = { add_opinion_modifier = { target = FRA ... } }  FRA = { add_opinion_modifier = { target = USA ... } } ; sibling foci use NGR = { target = X } / X = { target = NGR }",
+  "suggested_fix": "NGR = { add_opinion_modifier = { target = USA modifier = large_increase } } USA = { add_opinion_modifier = { target = NGR modifier = large_increase } }",
+  "shard": "shard_085",
+  "id": "C0795"
+ },
+ {
+  "file": "common/national_focus/60s_NIC_COM.txt",
+  "line": 454,
+  "category": "copy-paste",
+  "summary": "NICC_forceful_integration adds a 270-day timed idea but records idea_len as 1460, so the idea timer display is wrong.",
+  "evidence": "add_timed_idea = { idea = Resistance_Level_Widespread_Protests days = 270 } set_variable = { THIS.idea_len_@token:Resistance_Level_Widespread_Protests = 1460 }",
+  "suggested_fix": "set idea_len to 270",
+  "shard": "shard_085",
+  "id": "C0796"
+ }
+]

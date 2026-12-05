@@ -1264,10 +1264,6 @@ country_event = {
 					modifier = small_increase
 				}
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = USA.id }
-			set_temp_variable = { influence_target = VIE.id }
-			change_influence_percentage = yes
 			set_temp_variable = { money_to_gain = 1.0 }
 			add_money_with_tooltip_effect = yes
 		}
@@ -1433,7 +1429,7 @@ country_event = {
 		name = BaoDai.2.a
 
 		1757 = {
-			Upgrade_State_effect_0 = yes
+			cwic_development_level_up = yes
 			add_extra_state_shared_building_slots = 1
 			add_building_construction = {
 				type = office_park
@@ -1488,7 +1484,6 @@ country_event = {
 	picture = GFX_BaoDai.4
 
 	is_triggered_only = yes
-	fire_only_once = yes
 
 	option = {
 		name = BaoDai.4.a
@@ -1984,10 +1979,6 @@ country_event = {
     			popularity = 0.2
     		}
 			keep_current_politics = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		add_stability = -0.20
 		set_politics = {
@@ -2023,10 +2014,6 @@ country_event = {
 	option = {
 		name = French_Hinh.1.a
 		add_stability = 0.05
-		set_temp_variable = { percent_change = 50 }
-		set_temp_variable = { tag_index = FRA.id }
-		set_temp_variable = { influence_target = VIE.id }
-		change_influence_percentage = yes
 
 	}
 }
@@ -2050,10 +2037,6 @@ country_event = {
     			popularity = 0.25
     		}
 			keep_current_politics = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		add_ideas = VIE_Independent_Facade
 		add_stability = 0.05
@@ -2084,10 +2067,6 @@ country_event = {
     			popularity = 0.1
     		}
 			keep_current_politics = yes
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = FRA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		add_ideas = VIE_French_Province
 		add_stability = -0.10
@@ -3881,7 +3860,10 @@ country_event = {
 			}
 		}
 
-		VIE = { country_event = { id = VIE_Huu.2 days = 1 } }
+		if = {
+			limit = { country_exists = VIE NOT = { has_war_with = VIE } }
+			VIE = { country_event = { id = VIE_Huu.2 days = 1 } }
+		}
 	}
 
 	option = {
@@ -3890,7 +3872,10 @@ country_event = {
 			base = 85
 		}
 
-		VIE = { country_event = { id = VIE_Huu.3 days = 1 } }
+		if = {
+			limit = { country_exists = VIE NOT = { has_war_with = VIE } }
+			VIE = { country_event = { id = VIE_Huu.3 days = 1 } }
+		}
 	}
 }
 
@@ -3905,16 +3890,22 @@ country_event = {
 
 	option = {
 		name = VIE_Huu.2.a
-
-		set_temp_variable = { money_to_gain = 0.1 }
-		add_money_with_tooltip_effect = yes
-		add_opinion_modifier = {
-			target = JAP
-			modifier = small_decrease
-		}
-		reverse_add_opinion_modifier = {
-			target = JAP
-			modifier = small_decrease
+		if = {
+			limit = { country_exists = JAP NOT = { has_war_with = JAP } }
+			custom_effect_tooltip = VIE_Huu_Reparations_Result_tt
+			capital_scope = {
+				if = {
+					limit = { is_owned_and_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			set_temp_variable = { influence_change = 5 }
+			VIE_Change_Domestic_Influence = yes
+			set_temp_variable = { favoritism_change = -5 }
+			VIE_Change_Alt_Favoritism = yes
+			add_opinion_modifier = { target = JAP modifier = small_decrease }
+			reverse_add_opinion_modifier = { target = JAP modifier = small_decrease }
 		}
 	}
 }
@@ -3931,15 +3922,11 @@ country_event = {
 
 	option = {
 		name = VIE_Huu.3.a
-
 		add_stability = -0.05
-		add_opinion_modifier = {
-			target = JAP
-			modifier = medium_decrease
-		}
-		reverse_add_opinion_modifier = {
-			target = JAP
-			modifier = medium_decrease
+		if = {
+			limit = { country_exists = JAP }
+			add_opinion_modifier = { target = JAP modifier = medium_decrease }
+			reverse_add_opinion_modifier = { target = JAP modifier = medium_decrease }
 		}
 	}
 }
@@ -3988,8 +3975,7 @@ country_event = {
 		}
 
 		add_political_power = -25
-		set_temp_variable = { money_to_gain = -1 }
-		add_money_with_tooltip_effect = yes
+
 		effect_tooltip = {
 			add_opinion_modifier = {
 				target = VIE
@@ -4000,8 +3986,11 @@ country_event = {
 				modifier = medium_increase
 			}
 		}
-		VIE = {
-			country_event = { id = VIE_Huu.6 hours = 12 }
+		if = {
+			limit = { country_exists = VIE NOT = { has_war_with = VIE } }
+			VIE = {
+				country_event = { id = VIE_Huu.6 hours = 12 }
+			}
 		}
 	}
 
@@ -4012,8 +4001,11 @@ country_event = {
 		}
 
 		add_political_power = 15
-		VIE = {
-			country_event = { id = VIE_Huu.7 hours = 12 }
+		if = {
+			limit = { country_exists = VIE NOT = { has_war_with = VIE } }
+			VIE = {
+				country_event = { id = VIE_Huu.7 hours = 12 }
+			}
 		}
 	}
 }
@@ -4030,32 +4022,25 @@ country_event = {
 
 	option = {
 		name = VIE_Huu.6.a
-
-		add_political_power = 25
-		add_stability = 0.05
-		set_temp_variable = { money_to_gain = 0.5 }
-		add_money_with_tooltip_effect = yes
-		cwic_cg_grant_aid_shipment = yes
-		capital_scope = {
-			add_building_construction = {
-				type = office_park
-				level = 1
-				instant_build = yes
+		if = {
+			limit = { country_exists = FRA NOT = { has_war_with = FRA } }
+			set_country_flag = VIE_Huu_French_Aid_Accepted
+			cwic_cg_grant_aid_shipment = yes
+			set_temp_variable = { influence_change = 25 }
+			subtract_from_temp_variable = { var = influence_change value = VIE_Influence }
+			VIE_Change_Domestic_Influence = yes
+			add_political_power = 25
+			add_stability = 0.05
+			add_opinion_modifier = {
+				target = FRA
+				modifier = medium_increase
 			}
-			add_building_construction = {
-				type = infrastructure
-				level = 1
-				instant_build = yes
+			reverse_add_opinion_modifier = {
+				target = FRA
+				modifier = medium_increase
 			}
 		}
-		add_opinion_modifier = {
-			target = FRA
-			modifier = medium_increase
-		}
-		reverse_add_opinion_modifier = {
-			target = FRA
-			modifier = medium_increase
-		}
+		else = { set_country_flag = VIE_Huu_Aid_Declined }
 	}
 }
 
@@ -4205,6 +4190,7 @@ country_event = {
 			target = FRA
 			modifier = medium_decrease
 		}
+			set_country_flag = VIE_Huu_Aid_Declined
 	}
 }
 
@@ -4220,27 +4206,24 @@ country_event = {
 
 	option = {
 		name = VIE_Huu.12.a
-
-		add_political_power = -10
-		set_temp_variable = { money_to_gain = 0.25 }
-		add_money_with_tooltip_effect = yes
-		capital_scope = {
-			add_building_construction = {
-				type = infrastructure
-				level = 1
-				instant_build = yes
+		if = {
+			limit = { country_exists = FRA NOT = { has_war_with = FRA } }
+			set_country_flag = VIE_Huu_French_Aid_Accepted
+			cwic_cg_grant_aid_shipment = yes
+			set_temp_variable = { influence_change = 25 }
+			subtract_from_temp_variable = { var = influence_change value = VIE_Influence }
+			VIE_Change_Domestic_Influence = yes
+			add_political_power = -10
+			add_opinion_modifier = {
+				target = FRA
+				modifier = small_increase
+			}
+			reverse_add_opinion_modifier = {
+				target = FRA
+				modifier = small_increase
 			}
 		}
-		add_opinion_modifier = {
-			target = FRA
-			modifier = small_increase
-		}
-		reverse_add_opinion_modifier = {
-			target = FRA
-			modifier = small_increase
-		}
-		set_temp_variable = { influence_change = -5 }
-		VIE_Change_Domestic_Influence = yes
+		else = { set_country_flag = VIE_Huu_Aid_Declined }
 	}
 }
 
@@ -4256,32 +4239,24 @@ country_event = {
 
 	option = {
 		name = VIE_Huu.13.a
-
-		add_political_power = 10
-		set_temp_variable = { money_to_gain = 0.5 }
-		add_money_with_tooltip_effect = yes
-		capital_scope = {
-			add_building_construction = {
-				type = office_park
-				level = 1
-				instant_build = yes
+		if = {
+			limit = { country_exists = FRA NOT = { has_war_with = FRA } }
+			set_country_flag = VIE_Huu_French_Aid_Accepted
+			cwic_cg_grant_aid_shipment = yes
+			set_temp_variable = { influence_change = 25 }
+			subtract_from_temp_variable = { var = influence_change value = VIE_Influence }
+			VIE_Change_Domestic_Influence = yes
+			add_political_power = 10
+			add_opinion_modifier = {
+				target = FRA
+				modifier = small_increase
 			}
-			add_building_construction = {
-				type = infrastructure
-				level = 1
-				instant_build = yes
+			reverse_add_opinion_modifier = {
+				target = FRA
+				modifier = large_increase
 			}
 		}
-		add_opinion_modifier = {
-			target = FRA
-			modifier = small_increase
-		}
-		reverse_add_opinion_modifier = {
-			target = FRA
-			modifier = large_increase
-		}
-		set_temp_variable = { influence_change = -10 }
-		VIE_Change_Domestic_Influence = yes
+		else = { set_country_flag = VIE_Huu_Aid_Declined }
 	}
 }
 
@@ -4307,6 +4282,7 @@ country_event = {
 			target = FRA
 			modifier = large_decrease
 		}
+			set_country_flag = VIE_Huu_Aid_Declined
 	}
 }
 
@@ -4653,10 +4629,8 @@ country_event = {
 				level = 2
 				instant_build = yes
 			}
-			add_to_variable = {
-				tourism_infrastructure = 2
-				tooltip = tourism_infra_tt
-			}
+			set_temp_variable = { tourism_infrastructure_change = 2 }
+			cwic_add_tourism_infrastructure = yes
 		}
 	}
 }
@@ -5504,7 +5478,6 @@ country_event = {
 	desc = Initial_CuongDe.2.d
 
 	is_triggered_only = yes
-	fire_only_once = yes
 
 	option = {
 		name = Initial_CuongDe.2.a
@@ -5542,7 +5515,6 @@ country_event = {
 	picture = GFX_Initial_CuongDe.4
 
 	is_triggered_only = yes
-	fire_only_once = yes
 
 	option = {
 		name = Initial_CuongDe.4.a
@@ -6063,7 +6035,10 @@ country_event = {
 			level = 1
 		}
 		increase_union_policy = yes
-		remove_ideas = Poor_Worker_Rights
+		if = {
+			limit = { has_idea = Poor_Worker_Rights }
+			swap_ideas = { remove_idea = Poor_Worker_Rights add_idea = VIE_Labour_Institutions }
+		}
 	}
 }
 
@@ -6181,26 +6156,31 @@ country_event = {
 	picture = GFX_CuongDe.15
 
 	is_triggered_only = yes
-	fire_only_once = yes
 
 	option = {
 		name = CuongDe.15.a
 
 		add_political_power = 75
-		add_equipment_to_stockpile = {
-			type = infantry_equipment_0
-			amount = 500
-			producer = USA
+		if = {
+			limit = { FROM = { original_tag = USA } }
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 500
+				producer = USA
+			}
+			add_equipment_to_stockpile = {
+				type = motorized_equipment_1
+				amount = 50
+				producer = USA
+			}
 		}
-		add_equipment_to_stockpile = {
-			type = motorized_equipment_1
-			amount = 50
-			producer = USA
-		}
-		add_equipment_to_stockpile = {
-			type = infantry_equipment_0
-			amount = 2000
-			producer = JAP
+		else_if = {
+			limit = { FROM = { original_tag = JAP } }
+			add_equipment_to_stockpile = {
+				type = infantry_equipment_0
+				amount = 2000
+				producer = JAP
+			}
 		}
 		set_temp_variable = { favoritism_change = 10 }
 		VIE_Change_Alt_Favoritism = yes
@@ -7537,7 +7517,7 @@ country_event = {
 				level = 1
 				instant_build = yes
 			}
-			Upgrade_State_effect_0 = yes
+			cwic_development_level_up = yes
 		}
 		set_capital = {
 			state = 1758
@@ -7620,7 +7600,7 @@ country_event = {
 		add_political_power = 125
 		add_stability = 0.15
 		1758 = {
-			Upgrade_State_effect_1 = yes
+			cwic_development_level_up = yes
 			add_building_construction = {
 				type = infrastructure
 				level = 3
@@ -7691,10 +7671,8 @@ country_event = {
 		name = CD_Nhiep.10.a
 
 		1758 = {
-			add_to_variable = {
-				tourism_infrastructure = 2
-				tooltip = tourism_infra_tt
-			}
+			set_temp_variable = { tourism_infrastructure_change = 2 }
+			cwic_add_tourism_infrastructure = yes
 			add_extra_state_shared_building_slots = 1
 			add_victory_points = { province = 10309 value = 2 }
 		}
@@ -7935,12 +7913,8 @@ country_event = {
 	option = {
 		name = VIE_KOR.1.a
 
+		set_country_flag = CWIC_volunteers_to_KOR
 		hidden_effect = {
-			add_ai_strategy = {
-				type = send_volunteers_desire
-				id = "KOR"
-				value = 5000
-			}
 			add_ai_strategy = {
 				type = support
 				id = "KOR"
@@ -7951,13 +7925,6 @@ country_event = {
 				id = "KOR"
 				value = 5000
 			}
-		}
-		set_variable = {
-			Volunteer_Allowance^KOR = 1
-		}
-		set_rule = {
-			desc = VIE_Korean_War_Send_Volunteers_tt
-			can_send_volunteers = yes
 		}
 		army_experience = 15
 		air_experience = 15
@@ -8363,14 +8330,11 @@ country_event = {
 
 	option = {
 		name = VIE_PQC.3.a
-
 		complete_national_focus = VIE_Focus_on_Other_Matters
-		annex_country = {
-			target = PQC
-			transfer_troops = no
-		}
-		hidden_effect = {
-			add_state_core = 1753
+		if = {
+			limit = { country_exists = PQC }
+			annex_country = { target = PQC transfer_troops = no }
+			hidden_effect = { add_state_core = 1753 }
 		}
 	}
 }
@@ -8387,14 +8351,17 @@ country_event = {
 
 	option = {
 		name = VIE_PQC.4.a
-
-		complete_national_focus = VIE_PhuQuoc_Launch_Invasion
-		declare_war_on = {
-			target = PQC
-			type = annex_everything
+		if = {
+			limit = { country_exists = PQC NOT = { has_war_with = PQC } }
+			declare_war_on = { target = PQC type = annex_everything }
+			complete_national_focus = VIE_PhuQuoc_Launch_Invasion
+			set_temp_variable = { influence_change = 5 }
+			VIE_Change_Domestic_Influence = yes
 		}
-		set_temp_variable = { influence_change = 5 }
-		VIE_Change_Domestic_Influence = yes
+		else_if = {
+			limit = { NOT = { country_exists = PQC } }
+			complete_national_focus = VIE_Focus_on_Other_Matters
+		}
 	}
 }
 
@@ -8653,7 +8620,6 @@ country_event = {
 	picture = GFX_Brevert_Lines.6
 
 	is_triggered_only = yes
-	fire_only_once = yes
 
 	option = {
 		name = Brevert_Lines.6.a
@@ -9342,33 +9308,40 @@ country_event = {
 
 	option = {
 		name = VIE_Northern_Question.1.b
-
+		trigger = { country_exists = VIN NOT = { has_war_with = VIN } }
+		ai_chance = {
+					base = 20
+					modifier = {
+						is_historical_focus_on = yes
+						factor = 0
+					}
+					modifier = {
+					    strength_ratio = {
+							tag = VIN
+							ratio > 1.5
+						}
+						factor = 5
+					}
+				}
 		if = {
-			limit = { has_completed_focus = VIE_Northern_Question_CD }
-			complete_national_focus = VIE_Prepare_Army_CD
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+			declare_war_on = { target = VIN type = annex_everything }
+			if = {
+				limit = { has_completed_focus = VIE_Northern_Question_CD }
+				complete_national_focus = VIE_Prepare_Army_CD
+			}
+			else = { complete_national_focus = VIE_Prepare_Army }
+			set_temp_variable = { influence_change = 15 }
+			VIE_Change_Domestic_Influence = yes
 		}
 		else = {
-			complete_national_focus = VIE_Prepare_Army
-		}
-		declare_war_on = {
-			target = VIN
-			type = annex_everything
-		}
-		set_temp_variable = { influence_change = 15 }
-		VIE_Change_Domestic_Influence = yes
-		ai_chance = {
-			base = 20
-			modifier = {
-				is_historical_focus_on = yes
-				factor = 0
+			if = {
+				limit = { has_completed_focus = VIE_Northern_Question_CD }
+				complete_national_focus = VIE_Wait_It_Out_CD
 			}
-			modifier = {
-			    strength_ratio = {
-					tag = VIN
-					ratio > 1.5
-				}
-				factor = 5
-			}
+			else = { complete_national_focus = VIE_Wait_It_Out }
+			set_temp_variable = { influence_change = -15 }
+			VIE_Change_Domestic_Influence = yes
 		}
 	}
 }
@@ -9446,12 +9419,20 @@ country_event = {
 		name = VIE_Econ_SelfDem.2.a
 
 
+			if = {
+			limit = { country_exists = VIE NOT = { has_war_with = VIE } }
+			VIE = { set_country_flag = VIE_FRA_economic_terms_accepted }
+		}
 	}
 
 	option = {
 		name = VIE_Econ_SelfDem.2.b
 
 
+			if = {
+			limit = { country_exists = VIE NOT = { has_war_with = VIE } }
+			VIE = { set_country_flag = VIE_FRA_economic_terms_accepted }
+		}
 	}
 
 	option = {
@@ -11937,10 +11918,6 @@ country_event = {
 				modifier = VIE_CuongDe_USA
 			}
 		}
-		set_temp_variable = { percent_change = 20 }
-		set_temp_variable = { tag_index = USA.id }
-		set_temp_variable = { influence_target = VIE.id }
-		change_influence_percentage = yes
 	}
 }
 
@@ -12461,6 +12438,125 @@ country_event = {
 		else = {
 			add_political_power = -50
 			add_stability = -0.10
+		}
+	}
+}
+
+
+country_event = {
+	id = VIE_Huu.101
+	title = VIE_Huu.101.t
+	desc = VIE_Huu.101.d
+	is_triggered_only = yes
+	fire_only_once = yes
+	option = {
+		name = VIE_Huu.101.a
+		trigger = { country_exists = VIE NOT = { has_war_with = VIE } }
+		ai_chance = { base = 85 }
+		VIE = { country_event = { id = VIE_Huu.102 hours = 12 } }
+	}
+	option = {
+		name = VIE_Huu.101.b
+		ai_chance = { base = 15 }
+		if = {
+			limit = { country_exists = VIE }
+			VIE = { country_event = { id = VIE_Huu.103 hours = 12 } }
+		}
+	}
+}
+
+
+country_event = {
+	id = VIE_Huu.102
+	title = VIE_Huu.102.t
+	desc = VIE_Huu.102.d
+	is_triggered_only = yes
+	fire_only_once = yes
+	option = {
+		name = VIE_Huu.102.a
+		if = {
+			limit = { country_exists = USA NOT = { has_war_with = USA } }
+			set_country_flag = VIE_Huu_US_Aid_Accepted
+			cwic_cg_grant_aid_shipment = yes
+			set_temp_variable = { influence_change = 60 }
+			subtract_from_temp_variable = { var = influence_change value = VIE_Influence }
+			VIE_Change_Domestic_Influence = yes
+			set_temp_variable = { favoritism_change = 5 }
+			VIE_Change_Main_Favoritism = yes
+			set_temp_variable = { favoritism_change = -10 }
+			VIE_Change_Alt_Favoritism = yes
+		}
+		else = { set_country_flag = VIE_Huu_Aid_Declined }
+	}
+}
+
+
+country_event = {
+	id = VIE_Huu.103
+	title = VIE_Huu.103.t
+	desc = VIE_Huu.103.d
+	is_triggered_only = yes
+	fire_only_once = yes
+	option = {
+		name = VIE_Huu.103.a
+		set_country_flag = VIE_Huu_Aid_Declined
+	}
+}
+
+
+country_event = {
+	id = VIE_Econ_SelfDem.101
+	title = VIE_Econ_SelfDem.101.t
+	desc = VIE_Econ_SelfDem.101.d
+	is_triggered_only = yes
+	fire_only_once = yes
+	option = {
+		name = VIE_Econ_SelfDem.101.a
+		trigger = { country_exists = VIE NOT = { has_war_with = VIE } }
+		ai_chance = { base = 85 }
+		VIE = {
+			set_country_flag = VIE_US_industry_investment_resolved
+			set_temp_variable = { ci_auto = 2 }
+			set_temp_variable = { ci_elec = 2 }
+			set_temp_variable = { ci_mgmt = 2 }
+			cwic_add_consumer_industry = yes
+
+			custom_effect_tooltip = VIE_Enable_American_Companies_tt
+			set_country_flag = American_Companies_Unlocked
+			if = {
+				limit = { has_dlc = "Arms Against Tyranny" }
+				unlock_military_industrial_organization_tooltip = mio:VIE_General_Electric_Material_mio
+				every_military_industrial_organization = {
+					limit = {
+						is_military_industrial_organization = VIE_General_Electric_Material_mio
+					}
+					add_mio_funds = 150
+					add_mio_funds_gain_factor = 0.1
+				}
+				unlock_military_industrial_organization_tooltip = mio:VIE_Ford_Material_mio
+				unlock_military_industrial_organization_tooltip = mio:VIE_Colt_Material_mio
+				every_military_industrial_organization = {
+					limit = {
+						OR = {
+							is_military_industrial_organization = VIE_General_Electric_Material_mio
+							is_military_industrial_organization = VIE_Ford_Material_mio
+							is_military_industrial_organization = VIE_Colt_Material_mio
+						}
+					}
+					add_mio_funds = 400
+					add_mio_funds_gain_factor = 0.25
+				}
+			}
+			set_temp_variable = { influence_change = 10 }
+			VIE_Change_Domestic_Influence = yes
+		}
+	}
+	option = {
+		name = VIE_Econ_SelfDem.101.b
+		ai_chance = { base = 15 }
+		if = {
+			limit = { country_exists = VIE }
+			VIE = { set_country_flag = VIE_US_industry_investment_resolved }
 		}
 	}
 }

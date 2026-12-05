@@ -12,9 +12,12 @@ shared_focus = {
 	x = 29
 	y = 0
 	available = {
-		OR = {
-			date > 1953.1.1
-			has_completed_focus = USA_TRUMAN_Central_Intelligence_Agency_Act
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_cia_mandate_tt
+			OR = {
+				date > 1953.1.1
+				has_idea = Central_Intelligence_Agency
+			}
 		}
 		
 	}
@@ -100,9 +103,12 @@ shared_focus = {
 		}
 	}
 	available = {
-		OR = {
-			INO = {
-				has_country_flag = INO_Historical
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_The_Indonesia_Desk_availability_tt
+			OR = {
+				INO = {
+					has_country_flag = INO_Historical
+				}
 			}
 		}
 	}
@@ -134,8 +140,11 @@ shared_focus = {
 	x = 6
 	y = 2
 	available = {
-		INO = {
-			has_country_flag = PRRI_UPRISING
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_The_Sumatran_Revolt_availability_tt
+			INO = {
+				has_country_flag = PRRI_UPRISING
+			}
 		}
 	}
 	bypass = {
@@ -181,6 +190,9 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Back_Indonesian_Revolutionaries
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_cia_back_indonesian_revolutionaries
 	cost = 2
@@ -199,21 +211,27 @@ shared_focus = {
 		custom_effect_tooltip = Aid_Sumatra_TT
 		PRI = {
 			add_war_support = 0.05
-			set_temp_variable = { money_change_temp = 150 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = PRI
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 5000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -221,6 +239,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Discreet_Civilian_Bombing_Campaign
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_discreet_civilian_bombing
 	cost = 2
@@ -289,6 +308,7 @@ shared_focus = {
 				country_event = INO_CIA_EXPOSURE.0
 			}
 			else = {
+				complete_national_focus = USA_50s_Exposed
 				country_event = INO_CIA_EXPOSURE.1
 				news_event = INO_CIA_EXPOSURE.2
 			}
@@ -408,10 +428,6 @@ shared_focus = {
 	x = 10
 	y = 1
 	completion_reward = {
-		set_temp_variable = { percent_change = 15 }
-		set_temp_variable = { tag_index = ROOT.id }
-		set_temp_variable = { influence_target = JAP.id }
-		change_influence_percentage = yes
 
 		country_event = { id = USA_50s_Dip_Desks.5 hours = 6 }
 	}
@@ -445,6 +461,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Indirect_Involvement_CIA
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_cia_indirect_involvment
 	cost = 2
@@ -517,10 +534,13 @@ shared_focus = {
 		focus = USA_50s_Air_Drop_Supplies
 	}
 	available = {
-		INO = {
-			NOT = {
-			    has_country_flag = PRRI_UPRISING
-		    }
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_Instigate_a_Civil_War_availability_tt
+			INO = {
+				NOT = {
+				    has_country_flag = PRRI_UPRISING
+			    }
+			}
 		}
 	}
 	x = 10
@@ -539,6 +559,10 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Ad_the_Sumatran_Goverment
+	ai_will_do = { factor = 1 }
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_aid_sumatran_govt
 	cost = 2
@@ -558,21 +582,27 @@ shared_focus = {
 	y = 7
 	completion_reward = {
 		PRI = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = PRI
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -606,6 +636,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Direct_Intervention
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_direct_intervention
 	cost = 2
@@ -783,6 +814,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Listen_to_Zog
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 0
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_listen_to_zog
 	cost = 2
@@ -820,6 +858,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Follow_British_Intelligence
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_follow_british_intelligence
 	cost = 2
@@ -1016,16 +1061,15 @@ shared_focus = {
 	x = 19
 	y = 1
 	completion_reward = {
-		set_temp_variable = { percent_change = 15 }
-		set_temp_variable = { tag_index = ROOT.id }
-		set_temp_variable = { influence_target = HAI.id }
-		change_influence_percentage = yes
 		country_event = { id = USA_50s_Dip_Desks.7 hours = 6 }
 	}
 }
 
 shared_focus = {
 	id = USA_50s_Back_Papa_Doc
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_haiti_back_papa_doc
 	cost = 2
@@ -1043,26 +1087,28 @@ shared_focus = {
 	completion_reward = {
 		custom_effect_tooltip = increase_haiti_influence_TT
 		HAI = {
-			set_temp_variable = { percent_change = 15 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = HAI.id }
-			change_influence_percentage = yes
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = HAI
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_stability = 0.05
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 10000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -1092,6 +1138,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Work_with_MI6
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_work_with_mi6
 	cost = 2
@@ -1245,6 +1298,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Stick_To_Diplomatic_Objections
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_stick_to_diplo_objection
 	cost = 2
@@ -1270,6 +1324,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Ignore_MI6
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 0
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_ignore_mi6
 	cost = 2
@@ -1344,6 +1405,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Invade_Iran
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_invade_iran
 	cost = 2
@@ -1711,6 +1773,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_The_Failure_of_the_Monroe_Doctrine
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_failure_of_the_monroe_doctrine
 	cost = 2
@@ -1735,6 +1798,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Falsify_Intelligence
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_falsify_intel
 	cost = 2
@@ -1776,7 +1840,7 @@ shared_focus = {
 	y = 5
 	completion_reward = {
 		news_event = PBSUCCESS.50
-		EGY = {
+		GUA = {
 			set_country_flag = PBSUCCESS_Invasion_Outcome
 		}
 		declare_war_on = {
@@ -1835,23 +1899,23 @@ shared_focus = {
 	x = 39
 	y = 2
 	available = {
-		EGY = {
-			has_country_flag = Egy_Agrees
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_Farouk_Agrees_to_Reforms_availability_tt
+			EGY = {
+				has_country_flag = Egy_Agrees
+			}
 		}
 	}
 	completion_reward = {
 		EGY = {
 			country_event = Fat_Fucker.3
 		}
-		set_temp_variable = { percent_change = 15 }
-		set_temp_variable = { tag_index = ROOT.id }
-		set_temp_variable = { influence_target = EGY.id }
-		change_influence_percentage = yes
 	}
 }
 
 shared_focus = {
 	id = USA_50s_Embolden_the_Free_Officers
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_embolden_free_officers
 	cost = 2
@@ -1882,6 +1946,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Keep_Pressuring_Farouk
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_keep_pressure_farouk
 	cost = 2
@@ -1906,10 +1971,6 @@ shared_focus = {
 				ideology = monarchism
 				popularity = 0.05
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = EGY.id }
-			change_influence_percentage = yes		
 		}
 	}
 }
@@ -1967,7 +2028,9 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_A_Failed_Revolution
-	completion_reward = { }
+	completion_reward = {
+		custom_effect_tooltip = USA50_egypt_officers_arrested_tt
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_failed_revolution
 	cost = 1
@@ -1986,14 +2049,17 @@ shared_focus = {
 	x = 41
 	y = 4
 	available = {
-		#EGY = {
-		#	has_completed_focus = EGY_Arrest_the_Free_Officers
-		#}
+		always = no
+	}
+	bypass = {
+		country_exists = EGY
+		EGY = { has_completed_focus = EGY_Arrest_the_Free_Officers }
 	}
 }
 
 shared_focus = {
 	id = USA_50s_Falsify_Intelligence_on_Farouk
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_falsify_intel_on_farouk
 	cost = 2
@@ -2019,6 +2085,10 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Support_Anti_Egyptian_Nations
+	ai_will_do = { factor = 1 }
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_support_anti_egypt_nations
 	cost = 2
@@ -2038,57 +2108,75 @@ shared_focus = {
 	y = 5
 	completion_reward = {
 		JOR = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = JOR
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 		SAU = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = SAU
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 		ISR = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = ISR
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -2096,7 +2184,9 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_The_Egyptian_Revolution
-	completion_reward = { }
+	completion_reward = {
+		custom_effect_tooltip = USA50_egypt_officers_govern_tt
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_successful_revolution
 	cost = 1
@@ -2115,14 +2205,20 @@ shared_focus = {
 	x = 44
 	y = 4
 	available = {
-		EGY = {
-			has_completed_focus = EGY_The_Egyptian_Revolution
-		}
+		always = no
+	}
+	bypass = {
+		country_exists = EGY
+		EGY = { has_completed_focus = EGY_The_Egyptian_Revolution }
 	}
 }
 
 shared_focus = {
 	id = USA_50s_Support_the_New_Regime
+	available = {
+		country_exists = EGY
+		NOT = { has_war_with = EGY }
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_support_new_egypt
 	cost = 2
@@ -2138,23 +2234,35 @@ shared_focus = {
 	x = 44
 	y = 5
 	completion_reward = {
-		EGY = {
-			set_temp_variable = { money_change_temp = 500 } cwic_change_money = yes
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 25000
-				producer = CUM
+		if = {
+			limit = {
+				country_exists = EGY
+				NOT = { has_war_with = EGY }
 			}
-			add_equipment_to_stockpile = {
-				type = auto_cannon_equipment_2
-				amount = 1500
-				producer = CUM
+			EGY = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 25000
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = auto_cannon_equipment_2
+					amount = 1500
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = motorized_equipment_2
+					amount = 1500
+					producer = USA
+				}
+				cwic_cg_grant_aid_shipment = yes
 			}
-			add_equipment_to_stockpile = {
-				type = motorized_equipment_2
-				amount = 1500
-				producer = CUM
-			}
+		}
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = EGY }
+			has_war_with = EGY
 		}
 	}
 }
@@ -2210,6 +2318,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Abandon_the_Coup
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_abandon_coup
 	cost = 2
@@ -2234,6 +2349,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_A_Worthy_Risk
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 0
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_a_worthy_risk
 	cost = 2
@@ -2283,6 +2405,9 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Solidify_the_New_Regime
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_solidify_new_syrian_regime
 	cost = 2
@@ -2300,26 +2425,28 @@ shared_focus = {
 	completion_reward = {
 		custom_effect_tooltip = increase_syrian_influence_TT
 		SYR = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes		
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = SYR
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_stability = 0.05
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 10000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -2347,10 +2474,6 @@ shared_focus = {
 			modifier = large_increase
 		}
 		SYR = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes		
 			add_opinion_modifier = {
 				target = USA
 				modifier = large_increase
@@ -2386,6 +2509,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Abandon_Syrian_Plans
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_abandon_syrian_ops
 	cost = 2
@@ -2503,6 +2627,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Partition_inondesia
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_partiition_indonesia
 	cost = 2
@@ -2534,6 +2659,8 @@ shared_focus = {
 			add_state_core = 835
 			add_state_core = 672
 			add_state_core = 834
+			add_state_core = 1979
+			add_state_core = 1980
 			transfer_state = 952
 			transfer_state = 837
 			transfer_state = 830
@@ -2545,6 +2672,8 @@ shared_focus = {
 			transfer_state = 835
 			transfer_state = 672
 			transfer_state = 834
+			transfer_state = 1979
+			transfer_state = 1980
 		}
 		SMK = {
 			add_state_core = 738
@@ -2607,6 +2736,11 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Solidfy_Colonel_Husseins_Regime
+	ai_will_do = { factor = 1 }
+	available = {
+		country_exists = INO
+		NOT = { has_war_with = INO }
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_solidify_husseins_regime
 	cost = 2
@@ -2625,30 +2759,38 @@ shared_focus = {
 	x = 8
 	y = 9
 	completion_reward = {
-		news_event = INO_USA_WAR.6
-		custom_effect_tooltip = increase_indonesian_influence_TT
-		INO = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes		
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
-			add_stability = 0.05
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 10000
-				producer = CUM
+		if = {
+			limit = {
+				country_exists = INO
+				NOT = { has_war_with = INO }
 			}
-			add_equipment_to_stockpile = {
-				type = auto_cannon_equipment_2
-				amount = 500
-				producer = CUM
+			news_event = INO_USA_WAR.6
+			INO = {
+				add_stability = 0.05
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 10000
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = auto_cannon_equipment_2
+					amount = 500
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = motorized_equipment_2
+					amount = 500
+					producer = USA
+				}
+				cwic_cg_grant_aid_shipment = yes
 			}
-			add_equipment_to_stockpile = {
-				type = motorized_equipment_2
-				amount = 500
-				producer = CUM
-			}
+			custom_effect_tooltip = USA50_Hussein_aid_tt
+		}
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = INO }
+			has_war_with = INO
 		}
 	}
 }
@@ -2686,6 +2828,10 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Secure_Iran_in_the_Western_Sphere
+	available = {
+		country_exists = PER
+		NOT = { has_war_with = PER }
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_secure_iran_in_western_sphere
 	cost = 2
@@ -2701,34 +2847,45 @@ shared_focus = {
 	x = 19
 	y = 6
 	completion_reward = {
-		PER = {
-			set_temp_variable = { percent_change = 15 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes		
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
-			add_stability = 0.05
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 10000
-				producer = CUM
+		if = {
+			limit = {
+				country_exists = PER
+				NOT = { has_war_with = PER }
 			}
-			add_equipment_to_stockpile = {
-				type = auto_cannon_equipment_2
-				amount = 500
-				producer = CUM
+			PER = {
+				add_stability = 0.05
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 10000
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = auto_cannon_equipment_2
+					amount = 500
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = motorized_equipment_2
+					amount = 500
+					producer = USA
+				}
+				cwic_cg_grant_aid_shipment = yes
 			}
-			add_equipment_to_stockpile = {
-				type = motorized_equipment_2
-				amount = 500
-				producer = CUM
-			}
+		}
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = PER }
+			has_war_with = PER
 		}
 	}
 }
 
 shared_focus = {
 	id = USA_50s_Empower_the_Armas_Regime
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_empower_the_armas_regime
 	cost = 2
@@ -2745,26 +2902,28 @@ shared_focus = {
 	y = 4
 	completion_reward = {
 		GUA = {
-			set_temp_variable = { percent_change = 15 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes		
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = GUA
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_stability = 0.05
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 10000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -2787,7 +2946,6 @@ shared_focus = {
 	x = 40
 	y = 6
 	completion_reward = {
-		news_event = FF.10
 		EGY = {
 			set_country_flag = FF_Invasion_Outcome
 		}
@@ -2909,10 +3067,6 @@ shared_focus = {
 			modifier = large_increase
 		}
 		SYR = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes		
 			add_opinion_modifier = {
 				target = USA
 				modifier = large_increase
@@ -2978,6 +3132,9 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Increase_Arms_Shipments_to_Turkey_and_Iraq
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_increase_turk_iraq_weapons_sales
 	cost = 2
@@ -2994,39 +3151,51 @@ shared_focus = {
 	y = 8
 	completion_reward = {
 		IRQ = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = IRQ
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 		TUR = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = TUR
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -3034,6 +3203,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Invade_Syria
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_invade_syria
 	cost = 2
@@ -3051,18 +3221,25 @@ shared_focus = {
 	}
 	x = 50
 	y = 9
+	bypass = { NOT = { country_exists = SYR } }
 	completion_reward = {
-		news_event = Syria_CIA.10
-		SYR = {
-			set_country_flag = Syria_Invasion_Outcome
-		}
-		declare_war_on = {
-			target = SYR
-			type = puppet_wargoal_focus
-		}
-		add_named_threat = {
-			threat = 5
-			name = USA_invade_Syria
+		if = {
+			limit = { country_exists = SYR }
+			news_event = Syria_CIA.10
+			SYR = {
+				set_country_flag = Syria_Invasion_Outcome
+			}
+			if = {
+				limit = { NOT = { has_war_with = SYR } }
+				declare_war_on = {
+					target = SYR
+					type = puppet_wargoal_focus
+				}
+			}
+			add_named_threat = {
+				threat = 5
+				name = USA_invade_Syria
+			}
 		}
 	}
 }
@@ -3088,7 +3265,6 @@ shared_focus = {
 	}
 	completion_reward = {
 		white_peace = SYR
-		news_event = CIA_SYRIA.11
 		SYR = {
 			add_ideas = CENTO_member
 			add_popularity = {
@@ -3107,6 +3283,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Back_Down_CIA
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_back_down_syria
 	cost = 2
@@ -3131,6 +3308,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Contact_Iraq
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_contact_iraq
 	cost = 2
@@ -3157,6 +3335,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Contact_Turkey
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_contact_turkey
 	cost = 2
@@ -3315,6 +3494,9 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Support_the_Iraqi_Advance
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_support_iraqi_advance
 	cost = 2
@@ -3331,21 +3513,27 @@ shared_focus = {
 	y = 13
 	completion_reward = {
 		IRQ = {
-			set_temp_variable = { money_change_temp = 500 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = IRQ
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -3353,6 +3541,9 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Secure_Hashemite_Rule
+	available = {
+		country_exists = SOV
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_support_hashemite_rule
 	cost = 2
@@ -3372,39 +3563,51 @@ shared_focus = {
 	y = 14
 	completion_reward = {
 		SYR = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = SYR
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 		IRQ = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = IRQ
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 1500
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -3430,8 +3633,11 @@ shared_focus = {
 		NOT = {
 			has_completed_focus = USA_50s_Diplomatic_Refusals
 		}
-		TUR = {
-			has_country_flag = Agreed_Syria_Intervention
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_Ferment_Unrest_in_Northern_Syria_availability_tt
+			TUR = {
+				has_country_flag = Agreed_Syria_Intervention
+			}
 		}
 	}
 	completion_reward = {
@@ -3498,7 +3704,13 @@ shared_focus = {
 	y = 13
 	completion_reward = {
 		TUR = {
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
+			if = {
+				limit = {
+					country_exists = TUR
+					NOT = { has_war_with = ROOT }
+				}
+				cwic_cg_grant_aid_shipment = yes
+			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
@@ -3590,6 +3802,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Falsify_Intelligence_syr
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_falsify_syrian_intel
 	cost = 2

@@ -102,20 +102,15 @@ cwic_update_market_refunds = {
 	set_temp_variable = { cwic_mr_keep = 1 }
 	subtract_from_temp_variable = { cwic_mr_keep = cwic_mr_share }
 
-	set_variable = { cwic_mr_gross = 0 }
-	every_controlled_state = { add_to_variable = { PREV.cwic_mr_gross = resource@coal } }
-	set_temp_variable = { cwic_mr_base = cwic_mr_gross }
-	add_to_temp_variable = { cwic_mr_base = modifier@country_resource_coal }
-	subtract_from_temp_variable = { cwic_mr_base = cwic_coal_market_refund }
-	subtract_from_temp_variable = { cwic_mr_base = modifier@country_resource_cost_coal }
-	clamp_temp_variable = { var = cwic_mr_base min = 0 }
-	set_variable = { cwic_coal_market_refund = cwic_mr_base }
-	multiply_variable = { cwic_coal_market_refund = cwic_mr_share }
-	divide_variable = { cwic_coal_market_refund = cwic_mr_keep }
+	# Gross output of the refunded resources, one pass over controlled states
+	set_temp_variable = { cwic_mr_gross_rubber = 0 }
+	set_temp_variable = { cwic_mr_gross_chromium = 0 }
+	every_controlled_state = {
+		add_to_temp_variable = { cwic_mr_gross_rubber = resource@rubber }
+		add_to_temp_variable = { cwic_mr_gross_chromium = resource@chromium }
+	}
 
-	set_variable = { cwic_mr_gross = 0 }
-	every_controlled_state = { add_to_variable = { PREV.cwic_mr_gross = resource@rubber } }
-	set_temp_variable = { cwic_mr_base = cwic_mr_gross }
+	set_temp_variable = { cwic_mr_base = cwic_mr_gross_rubber }
 	add_to_temp_variable = { cwic_mr_base = modifier@country_resource_rubber }
 	subtract_from_temp_variable = { cwic_mr_base = cwic_rubber_market_refund }
 	subtract_from_temp_variable = { cwic_mr_base = modifier@country_resource_cost_rubber }
@@ -132,9 +127,7 @@ cwic_update_market_refunds = {
 	clamp_variable = { var = cwic_rubber_market_refund min = 0 }
 	divide_variable = { cwic_rubber_market_refund = cwic_mr_keep }
 
-	set_variable = { cwic_mr_gross = 0 }
-	every_controlled_state = { add_to_variable = { PREV.cwic_mr_gross = resource@chromium } }
-	set_temp_variable = { cwic_mr_base = cwic_mr_gross }
+	set_temp_variable = { cwic_mr_base = cwic_mr_gross_chromium }
 	add_to_temp_variable = { cwic_mr_base = modifier@country_resource_chromium }
 	subtract_from_temp_variable = { cwic_mr_base = cwic_chromium_market_refund }
 	subtract_from_temp_variable = { cwic_mr_base = modifier@country_resource_cost_chromium }
@@ -814,6 +807,7 @@ cwic_trade_startup_resync = {
 	add_to_variable = { display_income = cwic_resync_delta }
 	add_to_variable = { display_balance = cwic_resync_delta }
 	add_to_variable = { IncomeCheck = cwic_resync_delta }
+	cwic_update_display_millions = yes
 }
 cwic_sync_native_embargo = {
 	if = {
@@ -844,6 +838,7 @@ cwic_update_trade_civ_neutrality = {
 	add_to_temp_variable = { cwic_tn_units = resource_imported@tungsten }
 	add_to_temp_variable = { cwic_tn_units = resource_imported@chromium }
 	add_to_temp_variable = { cwic_tn_units = resource_imported@rubber }
+	add_to_temp_variable = { cwic_tn_units = resource_imported@coal }
 	multiply_temp_variable = { cwic_tn_units = 0.125 }
 	set_temp_variable = { cwic_tn_cg = resource_imported@cg_durable }
 	add_to_temp_variable = { cwic_tn_cg = resource_imported@cg_vehicles }
@@ -855,6 +850,30 @@ cwic_update_trade_civ_neutrality = {
 	add_to_temp_variable = { cwic_tn_units = cwic_tn_cg }
 	set_temp_variable = { cwic_tn_used = cwic_tn_units }
 	round_temp_variable = cwic_tn_used
+	set_variable = { cwic_tn_buffer = 0 }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { resource@oil < 0 }
+				check_variable = { resource@steel < 0 }
+				check_variable = { resource@aluminium < 0 }
+				check_variable = { resource@tungsten < 0 }
+				check_variable = { resource@chromium < 0 }
+				check_variable = { resource@rubber < 0 }
+				check_variable = { resource@coal < 0 }
+				check_variable = { cg_basic_monthly_balance < 0 }
+				check_variable = { cg_durable_monthly_balance < 0 }
+				check_variable = { cg_vehicles_monthly_balance < 0 }
+				check_variable = { cg_consumer_electronics_monthly_balance < 0 }
+			}
+		}
+		set_variable = { cwic_tn_buffer = 1 }
+		if = {
+			limit = { check_variable = { modifier@consumer_goods_factor > 0 } }
+			set_variable = { cwic_tn_buffer = 2 }
+		}
+	}
+	add_to_temp_variable = { cwic_tn_used = cwic_tn_buffer }
 
 	set_variable = { cwic_tn_export_civs = num_of_civilian_factories }
 	add_to_variable = { cwic_tn_export_civs = num_of_military_factories }
@@ -957,6 +976,8 @@ cwic_update_true_factory_display = {
 	subtract_from_variable = { cwic_true_extra = cwic_true_owned }
 	clamp_variable = { var = cwic_true_extra min = 0 }
 	set_variable = { cwic_true_avail = num_of_available_civilian_factories }
+	subtract_from_variable = { cwic_true_avail = cwic_tn_buffer }
+	clamp_variable = { var = cwic_true_avail min = 0 }
 	set_variable = { cwic_true_inuse = cwic_true_total }
 	subtract_from_variable = { cwic_true_inuse = cwic_true_avail }
 	clamp_variable = { var = cwic_true_inuse min = 0 }

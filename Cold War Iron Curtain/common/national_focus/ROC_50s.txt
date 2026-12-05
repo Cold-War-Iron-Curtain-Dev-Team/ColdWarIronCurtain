@@ -16,15 +16,16 @@ focus_tree = {
 	
 	focus = {
 		id = CHI_Republic_of_China_Armed_Forces
-		completion_reward = {
-		}
 		icon = GFX_KMT_ROCArF
 		search_filters = {
 			IC_FILTER
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Republic_of_China_Armed_Forces_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -43,15 +44,16 @@ focus_tree = {
 	}
 	focus = {
 		id = CHI_Republic_of_China_Air_Force
-		completion_reward = {
-		}
 		icon = GFX_ROCF_Emblem
 		search_filters = {
 			IC_FILTER
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Republic_of_China_Air_Force_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -101,7 +103,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Develop_Airbases_on_Kinmen_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		search_filters = {
@@ -118,8 +123,6 @@ focus_tree = {
 	}
 	focus = {
 		id = CHI_Re_Establish_the_Air_Force_Academy
-		completion_reward = {
-		}
 		icon = GFX_KMT_50s_Taiwan_Air_Force_Academy
 		search_filters = {
 			IC_FILTER
@@ -130,7 +133,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Re_Establish_the_Air_Force_Academy_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -140,20 +146,27 @@ focus_tree = {
 		x = 44
 		y = 2
 		completion_reward = {
-			add_ideas = CHI_reorganised_air_academy
+			add_timed_idea = { idea = CHI_reorganised_air_academy days = 1080 }
 		}
 	}
 	focus = {
 		id = CHI_Surplus_American_Aircraft
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -10 }
-			add_money_with_tooltip_effect = yes
-			add_equipment_to_stockpile = {
-			  type = fighter_equipment
-			  amount = 400
-			  producer = USA
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+					NOT = {
+						AND = {
+							OR = {
+								has_country_flag = CHI_US_aircraft_transfer_done
+								has_country_flag = CHI_US_aircraft_transfer_refused
+							}
+						}
+					}
+				}
+				USA = { country_event = { id = KMT_Taiwan50s.56 } }
 			}
-			
 		}
 		
 		cancel = {
@@ -161,7 +174,20 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Surplus_American_Aircraft_availability_tt
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_US_aircraft_transfer_done
+							has_country_flag = CHI_US_aircraft_transfer_refused
+						}
+					}
+				}
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
+			}
 		}
 		
 		icon = GFX_usa_50_begin_replacing_w_demons
@@ -177,16 +203,27 @@ focus_tree = {
 		}
 		x = 42
 		y = 3
-		
+		bypass = {
+			OR = {
+				NOT = {
+					AND = {
+						country_exists = USA
+						NOT = { has_war_with = USA }
+					}
+				}
+				OR = {
+					has_country_flag = CHI_US_aircraft_transfer_done
+					has_country_flag = CHI_US_aircraft_transfer_refused
+				}
+			}
+		}
 	}
 	
 	focus = {
 		id = CHI_black_bat_squadrons
 		completion_reward = {
-			swap_ideas = {
-				add_idea = CHI_reorganised_air_academy_2
-				remove_idea = CHI_reorganised_air_academy
-			}
+			remove_ideas = CHI_reorganised_air_academy
+			add_timed_idea = { idea = CHI_reorganised_air_academy_2 days = 1080 }
 		}
 		icon = GFX_BlackCatSquadron
 		search_filters = {
@@ -198,7 +235,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_black_bat_squadrons_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -220,10 +260,6 @@ focus_tree = {
 				uses = 1
 				category = air_doctrine
 			}
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
 		}
 		icon = GFX_usa_50_post_war_af
 		search_filters = {
@@ -231,7 +267,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_flying_with_the_usaf_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -251,8 +290,6 @@ focus_tree = {
 	
 	focus = {
 		id = CHI_Republic_of_China_Army
-		completion_reward = {
-		}
 		icon = GFX_ROCA_Emblem
 		search_filters = {
 			IC_FILTER
@@ -267,12 +304,16 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Republic_of_China_Army_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		x = 49
 		y = 1
 		completion_reward = {
+			custom_effect_tooltip = CHI_Republic_of_China_Army_effects_tt
 			army_experience = 25
 			add_doctrine_cost_reduction = {
 				cost_reduction = 0.5
@@ -286,19 +327,20 @@ focus_tree = {
 	}
 	focus = {
 		id = CHI_adopt_soviet_style_command_structure
-		completion_reward = {
-		}
 		
 		available = {
-			AND = {
-				NOT = {
-					has_country_leader = {
-						name = "Sun Li Jen"
-						ruling_only = yes
+			custom_trigger_tooltip = {
+				tooltip = CHI_adopt_soviet_style_command_structure_availability_tt
+				AND = {
+					NOT = {
+						has_country_leader = {
+							name = "Sun Li Jen"
+							ruling_only = yes
+						}
 					}
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
 				}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			}
 		}
 		
 		cancel = {
@@ -324,20 +366,18 @@ focus_tree = {
 		
 		
 		completion_reward = {
-			custom_effect_tooltip = decrease_us_influence_on_taiwan_tt 
-			hidden_effect = {
-				decrease_us_influence = yes
-			}
 			custom_effect_tooltip = increase_kmt_influence_tiny_bit_tt
 			increase_influence_normal = yes
-			add_ideas = CHI_soviet_style_army
+			add_timed_idea = { idea = CHI_soviet_style_army days = 1080 }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
 	}
 	
 	focus = {
 		id = CHI_listen_to_Sun_li_jen
-		completion_reward = {
-		}
 		icon = GFX_Listen_to_Sun_Li_Jen
 		search_filters = {
 			IC_FILTER
@@ -347,10 +387,13 @@ focus_tree = {
 		mutually_exclusive = {focus = CHI_adopt_soviet_style_command_structure}
 		
 		available = {
-			AND = {
-				NOT = {has_country_flag = sun_lijen_arrested}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			custom_trigger_tooltip = {
+				tooltip = CHI_listen_to_Sun_li_jen_availability_tt
+				AND = {
+					NOT = {has_completed_focus = CHI_Arrest_Sun_Li_jen}
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
+			}
 		} 
 		
 		cancel = {
@@ -363,20 +406,18 @@ focus_tree = {
 		x = 51
 		y = 2
 		completion_reward = {
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
 			custom_effect_tooltip = decrease_kmt_influence_tiny_bit_negative_tt
 			decrease_influence_normal = yes
-			add_ideas = CHI_usa_style_army
+			add_timed_idea = { idea = CHI_usa_style_army days = 1080 }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	
 	focus = {
 		id = CHI_American_Arms
-		completion_reward = {
-		}
 		icon = GFX_usa_50_ramp_up_equipment_shipments
 		search_filters = {
 			IC_FILTER
@@ -388,7 +429,12 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_American_Arms_availability_tt
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
+			}
 		}
 		
 		cancel = {
@@ -398,43 +444,53 @@ focus_tree = {
 		x = 49
 		y = 3
 		completion_reward = {
-			1648 = {
-				add_extra_state_shared_building_slots = 5
-				add_building_construction = {
-					type = arms_factory
-					level = 5
-					instant_build = yes
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+				if = {
+					limit = {
+						1648 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+					1648 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT }
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				if = {
+					limit = {
+						country_exists = USA
+						NOT = { has_war_with = USA }
+						has_country_flag = USA_defends_taiwan
+					}
+					add_equipment_to_stockpile = { type = infantry_equipment_0 amount = 1000 producer = USA }
+				}
+				add_tech_bonus = { uses = 1 bonus = 0.20 category = infantry_weapons }
+			}
+		}
+		bypass = {
+			NOT = {
+				AND = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
 				}
 			}
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 1000
-				producer = CAP
-			}
-			add_tech_bonus = {
-				uses = 2
-				bonus = 0.20
-				category = infantry_weapons
-			}
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
-			
 		}
 	}
 	
 	focus = {
 		id = CHI_empower_the_maag
 		completion_reward = {
-			swap_ideas = {
-				remove_idea = CHI_usa_style_army
-				add_idea = CHI_usa_style_army2
-			}
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
+			remove_ideas = CHI_usa_style_army
+			add_timed_idea = { idea = CHI_usa_style_army2 days = 1080 }
 		}
 		icon = GFX_United_States_Advisors_MAAG
 		search_filters = {
@@ -442,7 +498,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_empower_the_maag_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -464,10 +523,6 @@ focus_tree = {
 		completion_reward = {
 			custom_effect_tooltip = increase_kmt_influence_tiny_bit_tt
 			increase_influence_normal = yes
-			custom_effect_tooltip = decrease_us_influence_on_taiwan_tt 
-			hidden_effect = {
-				decrease_us_influence = yes
-			}
 			add_political_power = 150
 			army_experience = -50
 		}
@@ -481,7 +536,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_indoctrinate_officiers_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -497,14 +555,8 @@ focus_tree = {
 	focus = {
 		id = CHI_establish_the_china_youth_corps
 		completion_reward = {
-			swap_ideas = {
-				remove_idea = CHI_soviet_style_army
-				add_idea = CHI_soviet_style_army2
-			}
-			custom_effect_tooltip = decrease_us_influence_on_taiwan_tt 
-			hidden_effect = {
-				decrease_us_influence = yes
-			}
+			remove_ideas = CHI_soviet_style_army
+			add_timed_idea = { idea = CHI_soviet_style_army2 days = 1080 }
 		}
 		icon = GFX_China_Youth_League
 		search_filters = {
@@ -522,7 +574,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_establish_the_china_youth_corps_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		prerequisite = {
@@ -549,10 +604,6 @@ focus_tree = {
 				category = land_doctrine
 				}
 			}
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
 		}
 		
 		cancel = {
@@ -560,7 +611,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_further_excersises_with_us_troops_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_usa_50_recruit_volunteers
@@ -589,19 +643,15 @@ focus_tree = {
 				limit = {
 					has_completed_focus = CHI_adopt_soviet_style_command_structure
 				}
-				swap_ideas = {
-					remove_idea = CHI_soviet_style_army2
-					add_idea = CHI_soviet_style_army3
-				}
+				remove_ideas = CHI_soviet_style_army2
+				add_timed_idea = { idea = CHI_soviet_style_army3 days = 1080 }
 			}
 			if = {
 				limit = {
 					has_completed_focus = CHI_listen_to_Sun_li_jen
 				}
-				swap_ideas = {
-					remove_idea = CHI_usa_style_army2
-					add_idea = CHI_usa_style_army3
-				}
+				remove_ideas = CHI_usa_style_army2
+				add_timed_idea = { idea = CHI_usa_style_army3 days = 1080 }
 			}
 			if = {
 				limit = {
@@ -619,7 +669,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_amend_act_of_military_system_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -641,8 +694,6 @@ focus_tree = {
 	
 	focus = {
 		id = CHI_Republic_of_China_Navy
-		completion_reward = {
-		}
 		icon = GFX_KMT_ROCN
 		search_filters = {
 			IC_FILTER
@@ -653,7 +704,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Republic_of_China_Navy_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -668,8 +722,6 @@ focus_tree = {
 	}
 	focus = {
 		id = CHI_Develop_Taiwanese_Shipyards
-		completion_reward = {
-		}
 		icon = GFX_KitteryShipyardExpansion
 		search_filters = {
 			IC_FILTER
@@ -680,7 +732,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Develop_Taiwanese_Shipyards_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -702,16 +757,16 @@ focus_tree = {
 	}
 	focus = {
 		id = CHI_Commissioning_of_Former_IJN_Destroyers
-		completion_reward = {
-			custom_effect_tooltip = buying_japanese_ships_decision_tt
-		}
 		icon = GFX_Commison_old_idn_ships
 		search_filters = {
 			IC_FILTER
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Commissioning_of_Former_IJN_Destroyers_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -725,20 +780,20 @@ focus_tree = {
 		x = 58
 		y = 2
 		completion_reward = {
-			#	if = {
-			#		limit = { has_dlc = "Man the Guns" }
-			#		load_oob = CHI_IJN_MTG
-			#		else = {
-			#			load_oob = CHI_IJN_Legacy
-			#		}
-			#	}
+			custom_effect_tooltip = CHI_Commissioning_of_Former_IJN_Destroyers_effects_tt
+			if = {
+				limit = {
+					has_dlc = "Man the Guns"
+				}
+				load_oob = CHI_IJN_MTG
+			}
+			else = {
+				load_oob = CHI_IJN_Legacy
+			}
 		}
 	}
 	focus = {
 		id = CHI_Purchase_American_Destroyers
-		completion_reward = {
-			custom_effect_tooltip = buying_american_ships_decision_tt
-		}
 		icon = GFX_usa_50_charles_f_adams_class
 		search_filters = {
 			IC_FILTER
@@ -756,13 +811,17 @@ focus_tree = {
 			focus = CHI_Develop_Taiwanese_Shipyards
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Purchase_American_Destroyers_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		x = 56
 		y = 3
 		completion_reward = {
-			#if = {
+			unlock_decision_tooltip = buy_american_landing_ships
+			custom_effect_tooltip = CHI_Purchase_American_Destroyers_procurement_tt
 			#	limit = { has_dlc = "Man the Guns" }
 			#	load_oob = CHI_American_Destroyers_MTG
 			#	else = {
@@ -773,8 +832,6 @@ focus_tree = {
 	}
 	focus = {
 		id = CHI_Expand_the_Marine_Corps
-		completion_reward = {
-		}
 		
 		cancel = {
 			has_country_flag = First_Taiwan_strait_crisis
@@ -786,7 +843,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Expand_the_Marine_Corps_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -859,6 +919,10 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = CHI_Haikou_Kaohsiung_naval_route
@@ -898,7 +962,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Haikou_Kaohsiung_naval_route_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 8
@@ -935,7 +1002,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_rebuild_minery_industry_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -976,7 +1046,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_interconnect_hainan_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -1006,7 +1079,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_subsidize_rubber_farms_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_subsidize_rubber_farms
@@ -1044,7 +1120,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_expand_textile_industry_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -1060,15 +1139,15 @@ focus_tree = {
 		id = CHI_open_hainan_university
 		completion_reward = {
 			591 = {
-				set_state_category = pop4dev1
-				cwic_cache_state_category = yes
+				set_temp_variable = { development_level_target = 1 }
+				cwic_set_development_level = yes
 				add_extra_state_shared_building_slots = 1
 				add_building_construction = {
 					type = water_infrastructure
 					level = 1
 					instant_build = yes
 				}
-				set_variable = { college_change = 10 }
+				set_temp_variable = { college_change = 10 }
 				nep_ed_increase_college = yes
 			}	
 			add_tech_bonus = {
@@ -1088,7 +1167,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_open_hainan_university_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -1141,7 +1223,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_prevent_future_invasions_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -1185,7 +1270,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_purge_remaining_guerrillas_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -1215,7 +1303,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Sinification_campaigns_Hainan_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Sinification_campaigns_Hainan
@@ -1234,7 +1325,10 @@ focus_tree = {
 		}
 		x = 72
 		y = 12
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 1 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = CHI_Retaliate_with_Natives
@@ -1258,7 +1352,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Retaliate_with_Natives_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Retaliate_with_Natives
@@ -1278,7 +1375,10 @@ focus_tree = {
 		}
 		x = 74
 		y = 12
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 1 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = CHI_Send_Bai_chongxi_to_hainan
@@ -1297,7 +1397,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Send_Bai_chongxi_to_hainan_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Send_Bai_chongxi_to_hainan
@@ -1342,6 +1445,10 @@ focus_tree = {
 		available = {
 			always = no
 		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	
 	focus = {
@@ -1372,9 +1479,6 @@ focus_tree = {
 		id = CHI_the_Korean_War
 		completion_reward = {
 			country_event = KMT_Taiwan50s.53
-			set_variable = {
-				Volunteer_Allowance^SGP = 1
-			}
 			
 		}
 		icon = GFX_KMT_50s_Taiwan_the_Korean_War
@@ -1398,15 +1502,17 @@ focus_tree = {
 		x = 38
 		y = 7
 		available = {
-			
-			AND = {
-				country_exists = KOR
-				country_exists = KPA
-				KOR = {
-					has_war_with = KPA
+			custom_trigger_tooltip = {
+				tooltip = CHI_the_Korean_War_availability_tt
+				AND = {
+					country_exists = KOR
+					country_exists = KPA
+					KOR = {
+						has_war_with = KPA
+					}
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
 				}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			}
 		}
 		
 	}
@@ -1429,15 +1535,17 @@ focus_tree = {
 		}
 		
 		available = {
-			
-			AND = {
-				country_exists = KOR
-				country_exists = KPA
-				KOR = {
-					has_war_with = KPA
+			custom_trigger_tooltip = {
+				tooltip = CHI_Korean_War_Intervention_debate_availability_tt
+				AND = {
+					country_exists = KOR
+					country_exists = KPA
+					KOR = {
+						has_war_with = KPA
+					}
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
 				}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			}
 		}
 		
 		cost = 5.2
@@ -1488,7 +1596,10 @@ focus_tree = {
 		mutually_exclusive = {focus = CHI_Korean_War_listen_to_the_chief_of_staffs}
 		x = 40
 		y = 10
-
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	
 	
@@ -1529,7 +1640,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Korean_War_supply_south_korean_troops_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 5.2
@@ -1572,7 +1686,10 @@ focus_tree = {
 		
 		x = 36
 		y = 10
-
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = CHI_Korean_chinese_deserters
@@ -1590,12 +1707,15 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
-				KOR = {
-					has_war_with = PRC
+			custom_trigger_tooltip = {
+				tooltip = CHI_Korean_chinese_deserters_availability_tt
+				AND = {
+					KOR = {
+						has_war_with = PRC
+					}
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
 				}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			}
 		}
 		
 		bypass = {
@@ -1616,8 +1736,6 @@ focus_tree = {
 	}
 	focus = {
 		id = CHI_Reinforced_American_Ties
-		completion_reward = {
-		}
 		icon = GFX_usa_50_the_state_department
 		search_filters = {
 			IC_FILTER
@@ -1627,11 +1745,14 @@ focus_tree = {
 			focus = CHI_The_Fall_of_the_Mainland
 		}
 		available = {
-			OR = {
-				KOR = {
-					has_war_with = KPA
+			custom_trigger_tooltip = {
+				tooltip = CHI_Reinforced_American_Ties_availability_tt
+				OR = {
+					KOR = {
+						has_war_with = KPA
+					}
+					has_global_flag = USA_defends_taiwan
 				}
-				has_global_flag = USA_defends_taiwan
 			}
 		}
 		
@@ -1679,10 +1800,6 @@ focus_tree = {
 					instant_build = yes
 				}
 			}
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
 			custom_effect_tooltip = minor_increase_mutual_assistance_funding
 		}
 		icon = GFX_usa_50_send_reconstruction_funds
@@ -1705,9 +1822,12 @@ focus_tree = {
 		}
 		
 		available = {
-			OR = {
-				has_country_flag = First_Taiwan_strait_crisis
-				date > 1954.10.01
+			custom_trigger_tooltip = {
+				tooltip = CHI_request_american_protection_availability_tt
+				OR = {
+					has_country_flag = First_Taiwan_strait_crisis
+					date > 1954.10.01
+				}
 			}
 		}
 		
@@ -1732,10 +1852,6 @@ focus_tree = {
 		id = CHI_Sino_american_treaty
 		completion_reward = {
 			news_event = KMT_Taiwan50s.44
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
 			USA = {give_guarantee = CHI}
 			give_military_access = USA
 		}
@@ -1761,10 +1877,7 @@ focus_tree = {
 	focus = {
 		id = CHI_contain_american_political_influence
 		completion_reward = {
-			custom_effect_tooltip = decrease_us_influence_on_taiwan_tt
-			hidden_effect = {
-				decrease_us_influence = yes
-			}	
+			USA = { add_opinion_modifier = { target = CHI modifier = small_decrease } }
 		}
 		icon = GFX_focus_bulwark_against_nato
 		search_filters = {
@@ -1786,15 +1899,16 @@ focus_tree = {
 		mutually_exclusive = {focus = CHI_allign_closer_to_america}
 		x = 58
 		y = 11
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = CHI_allign_closer_to_america
 		completion_reward = {
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
+			add_opinion_modifier = { target = USA modifier = medium_increase }
+			USA = { add_opinion_modifier = { target = CHI modifier = medium_increase } }
 		}
 		icon = GFX_AmericanEagle
 		search_filters = {
@@ -1808,7 +1922,10 @@ focus_tree = {
 		
 		x = 60
 		y = 11
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = CHI_encourage_american_investment
@@ -1861,9 +1978,6 @@ focus_tree = {
 		
 		x = 61
 		y = 12
-		completion_reward = {
-			
-		}
 	}
 	focus = {
 		id = CHI_indochinese_policy
@@ -1881,7 +1995,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_indochinese_policy_availability_2_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		available = {
@@ -1904,20 +2021,54 @@ focus_tree = {
 	focus = {
 		id = CHI_establish_relations_with_south_vietnam
 		completion_reward = {
-			VIE = {add_political_power = 50}
+			if = {
+				limit = {
+					country_exists = VIE
+					NOT = { has_war_with = VIE }
+					NOT = {
+						AND = {
+							OR = {
+								has_country_flag = CHI_Saigon_contact_accepted
+								has_country_flag = CHI_Saigon_contact_refused
+							}
+						}
+					}
+				}
+				set_country_flag = { flag = CHI_Saigon_contact_pending days = 45 }
+				VIE = { country_event = { id = KMT_Taiwan50s.37 } }
+			}
 		}
 		
 		available = {
-			AND = {
+			custom_trigger_tooltip = {
+				tooltip = CHI_establish_relations_with_south_vietnam_availability_tt
 				country_exists = VIE
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				NOT = { has_war_with = VIE }
+				NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_Saigon_contact_accepted
+							has_country_flag = CHI_Saigon_contact_refused
+						}
+					}
+				}
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
 			}
-			VIE = {has_completed_focus = VIE_Vinh_Resign}
-
 		}
 		
 		bypass = {
-			NOT = {country_exists = VIE}
+			OR = {
+				NOT = {
+					AND = {
+						country_exists = VIE
+						NOT = { has_war_with = VIE }
+					}
+				}
+				OR = {
+					has_country_flag = CHI_Saigon_contact_accepted
+					has_country_flag = CHI_Saigon_contact_refused
+				}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_establish_relations_with_south_vietnam
@@ -1943,31 +2094,34 @@ focus_tree = {
 	focus = {
 		id = CHI_Allign_with_Saigon
 		completion_reward = {
-			CHI = {		
-				add_opinion_modifier = {
-						target = VIE
-						modifier = small_increase
+			if = {
+				limit = {
+					country_exists = VIE
+					NOT = { has_war_with = VIE }
+					has_country_flag = CHI_Saigon_contact_accepted
 				}
+				add_opinion_modifier = { target = VIE modifier = small_increase }
+				VIE = { add_opinion_modifier = { target = CHI modifier = small_increase } }
 			}
-			VIE = {		
-				add_opinion_modifier = {
-						target = CHI
-						modifier = small_increase
-				}
-			}
-			VIE = {country_event = KMT_Taiwan50s.37}
-			
 		}
 		
 		available = {
-			AND = {
+			custom_trigger_tooltip = {
+				tooltip = CHI_Allign_with_Saigon_availability_tt
 				country_exists = VIE
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				NOT = { has_war_with = VIE }
+				has_country_flag = CHI_Saigon_contact_accepted
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
 			}
 		}
 		
 		bypass = {
-			NOT = {country_exists = VIE}
+			NOT = {
+				AND = {
+					country_exists = VIE
+					NOT = { has_war_with = VIE }
+				}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_CHI_Allign_with_Saigon
@@ -1992,35 +2146,45 @@ focus_tree = {
 		
 		x = 68
 		y = 9
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = CHI_Denounce_Diems_Sinophoby
 		completion_reward = {
-			CHI = {		
-				add_opinion_modifier = {
-						target = VIE
-						modifier = small_decrease
+			if = {
+				limit = {
+					country_exists = VIE
+					NOT = { has_war_with = VIE }
 				}
+				add_opinion_modifier = { target = VIE modifier = small_decrease }
+				VIE = { add_opinion_modifier = { target = CHI modifier = small_decrease } }
 			}
-			VIE = {		
-				add_opinion_modifier = {
-						target = CHI
-						modifier = small_decrease
-				}
-			}
-			
 		}
 		
 		available = {
-			AND = {
+			custom_trigger_tooltip = {
+				tooltip = CHI_Denounce_Diems_Sinophoby_availability_tt
 				country_exists = VIE
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				NOT = { has_war_with = VIE }
+				OR = {
+					has_country_flag = CHI_Saigon_contact_refused
+					has_country_flag = CHI_Saigon_contact_accepted
+					NOT = { has_country_flag = CHI_Saigon_contact_pending }
+				}
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
 			}
 		}
 		
 		bypass = {
-			NOT = {country_exists = VIE}
+			NOT = {
+				AND = {
+					country_exists = VIE
+					NOT = { has_war_with = VIE }
+				}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_CHI_Denounce_Diems_Sinophoby
@@ -2044,12 +2208,21 @@ focus_tree = {
 		
 		x = 64
 		y = 9
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 1 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = CHI_state_visit_from_saigon
 		completion_reward = {
-			country_event = KMT_Taiwan50s.35
+			if = {
+				limit = {
+					country_exists = VIE
+					NOT = { has_war_with = VIE }
+				}
+				news_event = KMT_Taiwan50s.35
+			}
 		}
 		icon = GFX_KMT_50s_Taiwan_CHI_state_visit_from_saigon
 		search_filters = {
@@ -2058,9 +2231,12 @@ focus_tree = {
 		
 		
 		available = {
-			AND = {
-				country_exists = VIE
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_state_visit_from_saigon_availability_tt
+				AND = {
+					country_exists = VIE
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
 			}
 		}
 		
@@ -2076,15 +2252,9 @@ focus_tree = {
 		prerequisite = {
 			focus = CHI_Allign_with_Saigon
 		}
-		select_effect = {
-			VIE = {country_event = KMT_Taiwan50s.37}
-		}
 		
 		x = 69
 		y = 10
-		completion_reward = {
-			
-		}
 	}
 	
 	
@@ -2105,9 +2275,12 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
-				country_exists = VIE
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_fund_vnqdd_availability_tt
+				AND = {
+					country_exists = VIE
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
 			}
 		}
 		
@@ -2133,10 +2306,23 @@ focus_tree = {
 	focus = {
 		id = CHI_evacuate_Cho_Lon
 		completion_reward = {
-			add_manpower = 30000
-			set_temp_variable = { money_to_gain = 2 }
-			add_money_with_tooltip_effect = yes
-			
+			if = {
+				limit = {
+					country_exists = VIE
+				}
+				if = {
+					limit = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					593 = {
+						add_manpower = 10000
+					}
+				}
+				else_if = {
+					limit = { 524 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					524 = {
+						add_manpower = 10000
+					}
+				}
+			}
 		}
 		
 		cancel = {
@@ -2144,14 +2330,27 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
+			custom_trigger_tooltip = {
+				tooltip = CHI_evacuate_Cho_Lon_availability_tt
 				country_exists = VIE
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				OR = {
+					593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					524 = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
 			}
 		}
 		
 		bypass = {
-			NOT = {country_exists = VIE}
+			NOT = {
+				AND = {
+					country_exists = VIE
+					OR = {
+						593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						524 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+				}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_CHI_evacuate_Cho_Lon
@@ -2191,9 +2390,12 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
-				country_exists = VIE
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_provide_material_support_availability_tt
+				AND = {
+					country_exists = VIE
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
 			}
 		}
 		
@@ -2253,10 +2455,13 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
-				country_exists = YAN
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			custom_trigger_tooltip = {
+				tooltip = CHI_supply_yansa_availability_tt
+				AND = {
+					country_exists = YAN
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
+			}
 		}
 		
 		
@@ -2275,14 +2480,9 @@ focus_tree = {
 		
 		x = 50
 		y = 8
-		completion_reward = {
-			
-		}
 	}
 	focus = {
 		id = CHI_Support_Anti_Communist_Insurgents
-		completion_reward = {
-		}
 		icon = GFX_KMT_50s_Taiwan_Support_Anti_Communist_Insurgents
 		search_filters = {
 			IC_FILTER
@@ -2290,10 +2490,14 @@ focus_tree = {
 		
 		
 		available = {
-			AND = {
-				country_exists = YAN
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			custom_trigger_tooltip = {
+				tooltip = CHI_Support_Anti_Communist_Insurgents_availability_tt
+				country_exists = USA
+				AND = {
+					country_exists = YAN
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
+			}
 		}
 		
 		bypass = {
@@ -2319,29 +2523,34 @@ focus_tree = {
 				add_equipment_to_stockpile = {
 					type = infantry_equipment_0
 					amount = 10000
-					producer = CAP
+					producer = USA
 				}
 			}
 		}
 	}
 	focus = {
 		id = CHI_Continue_to_Support_Operations_in_Burma
-		completion_reward = {
-		}
 		icon = GFX_KMT_50s_Taiwan_Continue_to_Support_Operations_in_Burma
 		search_filters = {
 			IC_FILTER
 		}
 		
 		available = {
-			AND = {
+			custom_trigger_tooltip = {
+				tooltip = CHI_Continue_to_Support_Operations_in_Burma_availability_tt
 				country_exists = YAN
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+				country_exists = BRM
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
+			}
 		}
 		
 		bypass = {
-			NOT = {country_exists = YAN}
+			NOT = {
+				AND = {
+					country_exists = YAN
+					country_exists = BRM
+				}
+			}
 		}
 		
 		cancel = {
@@ -2355,16 +2564,20 @@ focus_tree = {
 		x = 51
 		y = 9
 		completion_reward = {
-			YAN = {
-				add_equipment_to_stockpile = {
-				  type = support_equipment
-				  amount = 400
-				  producer = CHI
+			custom_effect_tooltip = CHI_Continue_to_Support_Operations_in_Burma_effects_tt
+			if = {
+				limit = {
+					country_exists = YAN
+					country_exists = BRM
 				}
-				army_experience = 50
-				add_manpower = 5000
-				set_temp_variable = { money_to_gain = 10 }
-				add_money_with_tooltip_effect = yes
+				YAN = {
+					add_equipment_to_stockpile = { type = support_equipment amount = 400 producer = CHI }
+					set_temp_variable = { BUR_idx = 11 }
+					set_temp_variable = { BUR_d_str = 5 }
+					set_temp_variable = { BUR_d_burm = 0 }
+					set_temp_variable = { BUR_d_friend = -2 }
+					BUR_apply_group_delta = yes
+				}
 			}
 		}
 	}
@@ -2383,10 +2596,13 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
-				country_exists = YAN
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			custom_trigger_tooltip = {
+				tooltip = CHI_reaction_to_burmese_un_complaint_availability_tt
+				AND = {
+					country_exists = YAN
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
+			}
 		}
 		
 		bypass = {
@@ -2407,14 +2623,22 @@ focus_tree = {
 	focus = {
 		id = CHI_the_taiwan_strait
 		completion_reward = {
-			hidden_effect = { PRC = {country_event = { id = Strait_Crisis.2 days = 2 } } }
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.5 days = 136 } } }
-		    hidden_effect = { PRC = {country_event = { id = Strait_Crisis.5 days = 136 } } }	
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.6 days = 145 } } }
-			hidden_effect = { PRC = {country_event = { id = Strait_Crisis.6 days = 145 } } }
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.4 days = 239 } } }
-			hidden_effect = { PRC = {country_event = { id = Strait_Crisis.4 days = 239 } } }
-			set_country_flag = First_Taiwan_strait_crisis
+			custom_effect_tooltip = CHI_the_taiwan_strait_effects_tt
+			if = {
+				limit = {
+					country_exists = PRC
+					controls_state = 1006
+					OR = { PRC = { controls_state = 602 } PRC = { controls_state = 592 } }
+					NOT = { has_country_flag = First_Taiwan_strait_crisis }
+				}
+				hidden_effect = { PRC = { country_event = { id = Strait_Crisis.2 days = 2 } } }
+				hidden_effect = { CHI = { country_event = { id = Strait_Crisis.5 days = 136 } } }
+				hidden_effect = { PRC = { country_event = { id = Strait_Crisis.5 days = 136 } } }
+				hidden_effect = { CHI = { country_event = { id = Strait_Crisis.4 days = 239 } } }
+				hidden_effect = { PRC = { country_event = { id = Strait_Crisis.4 days = 239 } } }
+				set_country_flag = { flag = First_Taiwan_strait_crisis days = 250 }
+				set_country_flag = CHI_First_Strait_Crisis_started
+			}
 		}
 		icon = GFX_KMT_50s_Taiwan_the_taiwan_strait 
 		search_filters = {
@@ -2425,24 +2649,49 @@ focus_tree = {
 			focus = CHI_fortify_kinmen_matsu
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = CHI_the_taiwan_strait_availability_tt
+				date > 1954.9.2
+				country_exists = PRC
+				controls_state = 1006
+				OR = { PRC = { controls_state = 602 } PRC = { controls_state = 592 } }
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
+			}
 		}
 		
 		x = 55
 		y = 8
-		
+		bypass = {
+			OR = { NOT = { country_exists = PRC } NOT = { controls_state = 1006 } }
+		}
 	}
 	focus = {
 		id = CHI_evacuate_Dachen_islands
 		completion_reward = {
-			1666 = {
-				add_manpower = -40000
-			}
-			524 = {
-				add_manpower = 40000
-			}
-			PRC = {
-				transfer_state = 1666
+			custom_effect_tooltip = CHI_evacuate_Dachen_islands_effects_tt
+			if = {
+				limit = {
+					country_exists = PRC
+					1666 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					OR = {
+						524 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+				}
+				1666 = { add_manpower = -40000 }
+				if = {
+					limit = { 524 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					524 = {
+						add_manpower = 40000
+					}
+				}
+				else_if = {
+					limit = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					593 = {
+						add_manpower = 40000
+					}
+				}
+				PRC = { transfer_state = 1666 }
 			}
 		}
 		icon = GFX_KMT_50s_Taiwan_evacuate_Dachen_islands
@@ -2458,21 +2707,51 @@ focus_tree = {
 		}
 		x = 54
 		y = 10
-		
+		available = {
+			country_exists = PRC
+			1666 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			OR = {
+				524 = { is_owned_by = ROOT is_controlled_by = ROOT }
+				593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+			}
+		}
+		bypass = {
+			NOT = {
+				AND = {
+					country_exists = PRC
+					1666 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					OR = {
+						524 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
 		id = CHI_reject_evacuation_efforts_of_dachen
+		icon = GFX_KMT_50s_Taiwan_evacuate_Dachen_islands
 		completion_reward = {
-			custom_effect_tooltip = keep_dachen_islands_tt
-			hidden_effect = {
-				random_list = {
-     				50 = { country_event = { id = Strait_Crisis.19 days = 2}  }
-     				50 = { }
+			if = {
+				limit = {
+					country_exists = PRC
+					1666 = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+				custom_effect_tooltip = keep_dachen_islands_tt
+				hidden_effect = {
+					random_list = {
+					50 = { country_event = { id = Strait_Crisis.19 days = 2}  }
+					50 = { }
+					}
 				}
 			}
 		}
-		#icon = 
+		icon = GFX_KMT_50s_Taiwan_evacuate_Dachen_islands
 		search_filters = {
 			IC_FILTER
 		}
@@ -2485,26 +2764,58 @@ focus_tree = {
 		}
 		x = 56
 		y = 10
-		
+		available = {
+			country_exists = PRC
+			1666 = { is_owned_by = ROOT is_controlled_by = ROOT }
+		}
+		bypass = {
+			NOT = {
+				AND = {
+					country_exists = PRC
+					1666 = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 
 	focus = {
 		id = CHI_second_taiwan_strait
 		completion_reward = {
-			set_country_flag = First_Taiwan_strait_crisis
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.8 days = 5 } } } 
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.9 days = 5 } } } 
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.10 days = 5 } } } 
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.11 days = 24 } } } 
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.12 days = 17 } } } 
-			hidden_effect = { PRC = {country_event = { id = Strait_Crisis.8 days = 17 } } } 
+			custom_effect_tooltip = CHI_second_taiwan_strait_effects_tt
+			if = {
+				limit = {
+					date > 1958.8.1
+					country_exists = PRC
+					controls_state = 1006
+					OR = { PRC = { controls_state = 602 } PRC = { controls_state = 592 } }
+					NOT = { has_country_flag = First_Taiwan_strait_crisis }
+				}
+				set_country_flag = { flag = First_Taiwan_strait_crisis days = 125 }
+				hidden_effect = { CHI = {country_event = { id = Strait_Crisis.8 days = 5 } } }
+				hidden_effect = { CHI = {country_event = { id = Strait_Crisis.9 days = 5 } } }
+				hidden_effect = { CHI = {country_event = { id = Strait_Crisis.10 days = 5 } } }
+				hidden_effect = { CHI = {country_event = { id = Strait_Crisis.11 days = 24 } } }
+				hidden_effect = { CHI = {country_event = { id = Strait_Crisis.12 days = 17 } } }
+				hidden_effect = { PRC = {country_event = { id = Strait_Crisis.8 days = 17 } } }
+			}
 		}
 		icon = GFX_KMT_50s_Taiwan_Second_Strait_Crisis
 		search_filters = {
 			IC_FILTER
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = CHI_second_taiwan_strait_availability_tt
+				date > 1958.8.1
+				country_exists = PRC
+				controls_state = 1006
+				OR = { PRC = { controls_state = 602 } PRC = { controls_state = 592 } }
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
+			}
 		}
 		cost = 5.2
 		prerequisite = {
@@ -2512,20 +2823,34 @@ focus_tree = {
 		}
 		x = 55
 		y = 11
-		
+		bypass = {
+			OR = { NOT = { country_exists = PRC } NOT = { controls_state = 1006 } }
+		}
 	}
 
 	focus = {
 		id = CHI_Taiwan_strait_crisis_US_help
 		completion_reward = {
-			hidden_effect = { PRC = {country_event = { id = Strait_Crisis.3 days = 2 } } }
-			hidden_effect = { CHI = {country_event = { id = Strait_Crisis.3 days = 2 } } }
-			add_equipment_to_stockpile = {
-				type = convoy
-				amount = 100
+			custom_effect_tooltip = CHI_Taiwan_strait_crisis_US_help_effects_tt
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+					OR = {
+						has_country_flag = CHI_First_Strait_Crisis_started
+						has_country_flag = First_Taiwan_strait_crisis
+					}
+					NOT = {
+						AND = {
+							OR = {
+								has_country_flag = CHI_US_dachen_aid_done
+								has_country_flag = CHI_US_dachen_aid_declined
+							}
+						}
+					}
+				}
+				USA = { country_event = { id = Strait_Crisis.3 } }
 			}
-			navy_experience = 10
-			army_experience = 10
 		}
 		icon = GFX_KMT_50s_Taiwan_Taiwan_strait_crisis_US_help
 		search_filters = {
@@ -2537,28 +2862,73 @@ focus_tree = {
 		}
 		x = 55
 		y = 9
-		
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = CHI_Taiwan_strait_crisis_US_help_availability_tt
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				OR = {
+					has_country_flag = CHI_First_Strait_Crisis_started
+					has_country_flag = First_Taiwan_strait_crisis
+				}
+				NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_US_dachen_aid_done
+							has_country_flag = CHI_US_dachen_aid_declined
+						}
+					}
+				}
+			}
+		}
+		bypass = {
+			OR = {
+				NOT = {
+					AND = {
+						country_exists = USA
+						NOT = { has_war_with = USA }
+					}
+				}
+				OR = {
+					has_country_flag = CHI_US_dachen_aid_done
+					has_country_flag = CHI_US_dachen_aid_declined
+				}
+				AND = { has_completed_focus = CHI_the_taiwan_strait NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_First_Strait_Crisis_started
+							has_country_flag = First_Taiwan_strait_crisis
+						}
+					}
+				} }
+			}
+		}
 	}
 	focus = {
 		id = CHI_fortify_kinmen_matsu
 		completion_reward = {
-			1006 = {
-				add_building_construction = {
-					type = coastal_bunker
-					level = 2
-					province = 13542
-					instant_build = yes
+			if = {
+				limit = {
+					controls_state = 1006
 				}
-				
-			}
-			1006 = {
-				add_building_construction = {
-					type = coastal_bunker
-					level = 2
-					province = 13251
-					instant_build = yes
+				1006 = {
+					add_building_construction = {
+						type = coastal_bunker
+						level = 2
+						province = 13542
+						instant_build = yes
+					}
+
 				}
-				
+				1006 = {
+					add_building_construction = {
+						type = coastal_bunker
+						level = 2
+						province = 13251
+						instant_build = yes
+					}
+
+				}
 			}
 		}
 		icon = GFX_KMT_50s_Taiwan_fortify_kinmen_matsu
@@ -2571,7 +2941,9 @@ focus_tree = {
 		}
 		x = 55
 		y = 7
-		
+		bypass = {
+			NOT = { controls_state = 1006 }
+		}
 	}
 	focus = {
 		id = CHI_bomb_xiamen
@@ -2602,7 +2974,8 @@ focus_tree = {
 	focus = {
 		id = CHI_operation_black_magic
 		completion_reward = {
-			add_ideas = CHI_operation_black_magic_idea
+			custom_effect_tooltip = CHI_operation_black_magic_effects_tt
+			add_timed_idea = { idea = CHI_operation_black_magic_idea days = 120 }
 			hidden_effect = {CHI = {country_event = { id = Strait_Crisis.18 days = 103} } }
 			hidden_effect = {CHI = {country_event = { id = Strait_Crisis.13 days = 16} } }
 			hidden_effect = {PRC = {country_event = { id = Strait_Crisis.13 days = 16} } }
@@ -2661,7 +3034,7 @@ focus_tree = {
 				add_state_core = 287
 				create_corps_commander = {
 				name = "Ma Hushan"
-				picture = "Ma Hushan.png"
+				picture = "gfx/leaders/CHI/Ma_Hushan.dds"
 				traits = {
 				}
 				skill = 3
@@ -2672,7 +3045,7 @@ focus_tree = {
 				}
 				create_corps_commander = {
 				name = "Ma Yuanxiang"
-				picture = "Ma Yuanxiang.png"
+				picture = "gfx/leaders/CHI/Ma_Yuanxiang.dds"
 				traits = {
 					trickster
 				}
@@ -2691,7 +3064,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_islamic_insurgency_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Kuomintang_Islamic_Insurgency
@@ -2705,9 +3081,6 @@ focus_tree = {
 		
 		x = 44
 		y = 8
-		completion_reward = {
-			
-		}
 	}
 	focus = {
 		id = CHI_Aid_For_Ma_hushan
@@ -2731,7 +3104,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Aid_For_Ma_hushan_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Aid_For_Ma_hushan
@@ -2744,26 +3120,20 @@ focus_tree = {
 		}
 		x = 43
 		y = 9
-		completion_reward = {
-			
-			
-		}
 	}
 	focus = {
 		id = CHI_CIA_connections
 		completion_reward = {
-			
-			XSM = {
-				add_equipment_to_stockpile = {
-					type = transport_plane_equipment_1
-					amount = 50
-					producer = CAP
+			if = {
+				limit = {
+					country_exists = XSM
+					NOT = { has_war_with = XSM }
+					XSM = { capital_scope = { is_controlled_by = XSM } }
 				}
-				add_equipment_to_stockpile = {
-					type = support_equipment
-					amount = 100
-					producer = CHI
-				}
+				XSM = { capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				} }
 			}
 		}
 		
@@ -2773,10 +3143,16 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIA_connections_availability_tt
+				country_exists = XSM
+				NOT = { has_war_with = XSM }
+				XSM = { capital_scope = { is_controlled_by = XSM } }
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
+			}
 		}
 		
-		icon = GFX_usa_50_the_cia
+		icon = GFX_KMT_50s_Taiwan_Continue_to_Support_Operations_in_Burma
 		search_filters = {
 			IC_FILTER
 		}
@@ -2786,8 +3162,14 @@ focus_tree = {
 		}
 		x = 45
 		y = 9
-		completion_reward = {
-			
+		bypass = {
+			NOT = {
+				AND = {
+					country_exists = XSM
+					NOT = { has_war_with = XSM }
+					XSM = { capital_scope = { is_controlled_by = XSM } }
+				}
+			}
 		}
 	}
 	
@@ -2803,7 +3185,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_recalling_muslim_generals_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_recalling_muslim_generals
@@ -2819,9 +3204,6 @@ focus_tree = {
 		}
 		x = 44
 		y = 10
-		completion_reward = {
-			
-		}
 	}
 	
 	
@@ -2849,11 +3231,14 @@ focus_tree = {
 		
 		
 		available = {
-			AND = {
-				has_global_flag = ROC_taiwan
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-				has_completed_focus = CHI_The_Temporary_Provisions
-			}	
+			custom_trigger_tooltip = {
+				tooltip = CHI_Sinicization_of_taiwan_availability_tt
+				AND = {
+					has_global_flag = ROC_taiwan
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+					has_completed_focus = CHI_The_Temporary_Provisions
+				}
+			}
 		}
 		x = 9
 		y = 0
@@ -2870,10 +3255,8 @@ focus_tree = {
 				popularity = 0.02
 			}
 			add_war_support = 0.04
-			swap_ideas = {
-				remove_idea = CHI_calls_for_education_reforms
-				add_idea = CHI_calls_for_education_reforms2
-			}
+			remove_ideas = CHI_calls_for_education_reforms
+			add_timed_idea = { idea = CHI_calls_for_education_reforms2 days = 540 }
 		}
 		
 		cancel = {
@@ -2887,7 +3270,10 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_change_the_curriculum_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		prerequisite = {
@@ -2916,7 +3302,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_promote_mandarin_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -2925,9 +3314,6 @@ focus_tree = {
 		}
 		x = 3
 		y = 1
-		completion_reward = {
-			
-		}
 	}
 	
 	focus = {
@@ -2953,18 +3339,23 @@ focus_tree = {
 			focus = CHI_promote_mandarin
 		}
 		available = {
-		
-			AND = {
-				NOT = {
-					has_country_flag = wu_guozhen_vp
+			custom_trigger_tooltip = {
+				tooltip = CHI_Repress_Taiwanese_Activists_availability_tt
+				AND = {
+					NOT = {
+						has_country_flag = wu_guozhen_vp
+					}
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
 				}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			}
 		}
 		mutually_exclusive = {focus = CHI_tolerate_taiwanese_cultural_groups}
 		x = 1
 		y = 2
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	
 	focus = {
@@ -2987,7 +3378,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_tolerate_taiwanese_cultural_groups_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -2997,7 +3391,10 @@ focus_tree = {
 		mutually_exclusive = {focus = CHI_Repress_Taiwanese_Activists}
 		x = 5
 		y = 2
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	
 	
@@ -3014,7 +3411,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_teach_neo_confuzian_values_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Confucian_Learning_Ways
@@ -3049,7 +3449,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_expand_primary_and_higher_education_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3069,9 +3472,19 @@ focus_tree = {
 	focus = {
 		id = CHI_purge_japanese_teachers
 		completion_reward = {
-			remove_ideas = CHI_Taiwan_Japanese_remnants
-			decrease_service_policy = yes
-			custom_effect_tooltip = Service_Minus
+			if = {
+				limit = { has_idea = CHI_Taiwan_Japanese_remnants }
+				swap_ideas = { remove_idea = CHI_Taiwan_Japanese_remnants add_idea = CHI_Taiwan_Teacher_Training }
+			}
+			else = {
+				add_ideas = CHI_Taiwan_Teacher_Training
+			}
+			if = {
+				limit = {
+					check_variable = { public_services_level_value > 1 }
+				}
+				decrease_service_policy = yes
+			}
 		}
 		
 		cancel = {
@@ -3079,7 +3492,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_purge_japanese_teachers_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_PurgeJapanesebureaucracy
@@ -3113,7 +3529,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Rename_Street_Names_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_Rename_Streets_chinas
@@ -3152,7 +3571,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Anti_communist_propaganda_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3162,9 +3584,6 @@ focus_tree = {
 		
 		x = 13
 		y = 2
-		completion_reward = {
-			
-		}
 	}
 	
 	focus = {
@@ -3188,7 +3607,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Emphazise_Sanmin_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -3225,7 +3647,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_reopen_national_central_library_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3274,14 +3699,16 @@ focus_tree = {
 			}
 		}	
 		available = {
-		
-			AND = {
-				has_country_leader = {
-						name = "Chiang Kai-shek"
-						ruling_only = yes
+			custom_trigger_tooltip = {
+				tooltip = CHI_benevolent_leader_chiang_availability_tt
+				AND = {
+					has_country_leader = {
+							name = "Chiang Kai-shek"
+							ruling_only = yes
+					}
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
 				}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			}
 		}
 		
 	}
@@ -3302,7 +3729,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_launch_voice_of_free_china_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3336,15 +3766,21 @@ focus_tree = {
 		cost = 7
 		
 		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = CHI_The_Temporary_Provisions_branch_tt
 				NOT = {has_country_flag = CIA_Coup}
+			}
 		}
 		
 		available = {
-			AND = {
-				has_global_flag = ROC_taiwan
-				date > 1949.07.25
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			custom_trigger_tooltip = {
+				tooltip = CHI_The_Temporary_Provisions_availability_tt
+				AND = {
+					has_global_flag = ROC_taiwan
+					date > 1949.07.25
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
+			}
 		}
 		x = 27
 		y = 1
@@ -3366,7 +3802,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Reconstruct_the_KMT_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3390,7 +3829,10 @@ focus_tree = {
 		
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Isolate_Chiangs_enemies_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Isolate_Chiang_Enemies
@@ -3427,7 +3869,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Establish_the_Central_Reform_Committee_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3453,10 +3898,6 @@ focus_tree = {
 				}
 			custom_effect_tooltip = increase_kmt_influence_great_bit_tt
 			increase_influence_greatly = yes
-			custom_effect_tooltip = decrease_us_influence_on_taiwan_tt
-				hidden_effect = {
-					decrease_us_influence = yes
-				}	
 			}
 			
 			else_if = {
@@ -3465,10 +3906,6 @@ focus_tree = {
 				}
 				custom_effect_tooltip = decrease_kmt_influence_tiny_bit_negative_tt
 				decrease_influence_normal = yes
-				custom_effect_tooltip =  increase_us_influence_on_taiwan_tt
-				hidden_effect = {
-					increase_us_influence = yes
-				}
 			}
 		}
 		
@@ -3482,12 +3919,15 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
-				OR = {
-					has_completed_focus = CHI_listen_to_Sun_li_jen
-					has_completed_focus = CHI_adopt_soviet_style_command_structure
+			custom_trigger_tooltip = {
+				tooltip = CHI_create_advisory_group_availability_tt
+				AND = {
+					OR = {
+						has_completed_focus = CHI_listen_to_Sun_li_jen
+						has_completed_focus = CHI_adopt_soviet_style_command_structure
+					}
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
 				}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
 			}
 		}
 		cost = 7
@@ -3496,9 +3936,6 @@ focus_tree = {
 		}
 		x = 26
 		y = 4
-		completion_reward = {
-			
-		}
 	}
 	
 	focus = {
@@ -3518,7 +3955,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_declare_sanmin_doctrine_state_doctrine_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3548,7 +3988,10 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_The_Academy_for_the_Study_of_Carrying_out_Revolution_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		prerequisite = {
@@ -3578,7 +4021,10 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_end_party_factionalism_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		prerequisite = {
@@ -3612,7 +4058,10 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_encourage_neo_confucian_thinking_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		prerequisite = {
@@ -3645,7 +4094,10 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_recruit_former_party_members_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		prerequisite = {
@@ -3673,7 +4125,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_recruit_taiwanese_elites_into_party_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_Recluit_Elites_kmt
@@ -3712,7 +4167,10 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_seventh_national_congress_kmt_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		prerequisite = {
@@ -3745,7 +4203,12 @@ focus_tree = {
 		x = 26
 		y = 0
 		
-		allow_branch = {has_country_flag = CIA_Coup}
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = CHI_Sun_Li_Jen_Coup_branch_tt
+				has_country_flag = CIA_Coup
+			}
+		}
 		
 		completion_reward = {
 			
@@ -3763,7 +4226,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_purge_pro_chiang_loyalists_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Fate_of_CKS
@@ -3786,10 +4252,6 @@ focus_tree = {
 				days = 1250
 			}
 			
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
 		}
 		
 		cancel = {
@@ -3797,7 +4259,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_CIA_Observers_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_CIA_Advisors
@@ -3842,7 +4307,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_abolish_political_commissars_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -3882,7 +4350,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_the_vice_presidential_debate_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_New_VP
@@ -3925,7 +4396,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_release_white_terror_victims_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3959,7 +4433,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Reform_the_Secret_Police_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -3972,8 +4449,6 @@ focus_tree = {
 	}
 	focus = {
 		id = CHI_Reduce_Censorship
-		completion_reward = {
-		}
 		
 		cancel = {
 			has_country_flag = First_Taiwan_strait_crisis
@@ -3989,7 +4464,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Reduce_Censorship_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		prerequisite = {
@@ -3998,14 +4476,8 @@ focus_tree = {
 		x = 29
 		y = 3
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_media_temp_0
-				remove_ideas = policy_media_temp_1
-				remove_ideas = policy_media_temp_2
-				remove_ideas = policy_media_temp_3
-				remove_ideas = policy_media_temp_3a
-			}
-			add_ideas = policy_media_temp_2
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_media_ideas = yes
 		}
 	}
 	focus = {
@@ -4023,7 +4495,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_maintain_anti_communist_rhetoric_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Anti_CCP_Propaganda
@@ -4056,7 +4531,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Tolerate_Political_Dissenters_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Tolerate_Dissenters
@@ -4091,7 +4569,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_the_road_to_democracy_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Road_to_Democracy
@@ -4110,7 +4591,7 @@ focus_tree = {
 		
 		}
 		
-		x = 26
+		x = 21
 		y = 4
 		
 	}
@@ -4124,7 +4605,7 @@ focus_tree = {
 				popularity = 0.10
 			}
 			add_country_leader_role = {
-			  character = CHI_sun_fo
+			  character = CHI_Sun_Fo
 			  promote_leader = yes
 			  country_leader = {
 				ideology = Three_principles_of_people_progessive
@@ -4176,7 +4657,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Allow_Formation_of_New_Parties_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Allow_other_Parties
@@ -4187,12 +4671,14 @@ focus_tree = {
 		
 		prerequisite = {focus = CHI_the_road_to_democracy}
 		
-		x = 24
+		x = 20
 		y = 5
 		
 		mutually_exclusive = {focus = CHI_continue_dang_guo}
-		
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	
 	focus = {
@@ -4238,7 +4724,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_continue_dang_guo_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Continue_Dang_Guo
@@ -4253,8 +4742,10 @@ focus_tree = {
 		y = 5
 		
 		mutually_exclusive = {focus = CHI_Allow_Formation_of_New_Parties}
-		
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	
 	focus = {
@@ -4269,7 +4760,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = KMT_fortify_tridemism_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_tridemism
@@ -4284,7 +4778,7 @@ focus_tree = {
 			
 		}
 		
-		x = 29
+		x = 27
 		y = 6
 		
 	}
@@ -4308,7 +4802,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = KMT_Begin_Seperation_of_Party_and_state_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -4337,10 +4834,11 @@ focus_tree = {
 			custom_effect_tooltip = increase_kmt_unity_tiny_bit_tt
 			increase_unity_normal = yes
 			if = {
-				limit = {
-					has_idea = CHI_government_corruption
-				}
-				remove_ideas = CHI_government_corruption
+				limit = { has_idea = CHI_government_corruption }
+				swap_ideas = { remove_idea = CHI_government_corruption add_idea = CHI_government_corruption2 }
+			}
+			else = {
+				add_ideas = CHI_government_corruption2
 			}
 		}
 		
@@ -4349,7 +4847,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_anti_corruption_campaigns_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_anti_corruption_campaigns
@@ -4390,7 +4891,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_greater_local_democratic_reforms_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_LocalElections
@@ -4424,7 +4928,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_encourage_tangwai_washingren_cooperation_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -4446,7 +4953,7 @@ focus_tree = {
 		id = CHI_Lift_the_Martial_Law
 		completion_reward = {
 			news_event = CHI_MARTIAL_LAW.0
-			remove_ideas = CHI_Martial_law
+			remove_ideas = { CHI_Martial_law CHI_Martial_law2 }
 			custom_effect_tooltip = constitution_1947_reestablished_tt
 		}
 		icon = GFX_Lift_Martial_Law
@@ -4459,7 +4966,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Lift_the_Martial_Law_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -4494,7 +5004,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_rise_of_judicial_yuan_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -4547,7 +5060,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = KMT_Outlaw_Torture_Sun_Li_Jen_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Outlaw_Torture
@@ -4568,10 +5084,6 @@ focus_tree = {
 	focus = {
 		id = CHI_invite_US_observers
 		completion_reward = {
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			hidden_effect = {
-				increase_us_influence = yes
-			}
 			add_stability = 0.05
 			add_political_power = -100
 			add_war_support = -0.05
@@ -4583,7 +5095,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_invite_US_observers_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_invite_US_observers
@@ -4611,7 +5126,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_declare_end_of_military_rule_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -4683,7 +5201,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_electing_a_new_government_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_elect_new_government
@@ -4721,9 +5242,12 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			AND = {
-				date > 1954.01.01
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_presidential_election_taiwan_availability_tt
+				AND = {
+					date > 1954.01.01
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
 			}
 		} 
 		
@@ -4758,7 +5282,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_waishen_dominated_bureaucracy_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		
@@ -4785,7 +5312,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_ban_opposition_parties_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -4820,7 +5350,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_allow_local_elections_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		x = 24
@@ -4836,7 +5369,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_utilize_intellectuals_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -4873,7 +5409,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_appoint_chiang_ching_kuo_secret_police_director_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_CKS_Secret_Police
@@ -4909,7 +5448,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_establish_green_island_prison_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Lyudao_Prison
@@ -4940,7 +5482,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_postpone_elections_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Postpone_Legislative_Yuan_Elections
@@ -4980,7 +5525,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Investigate_Mainland_Refugees_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Launch_Full_Investigation
@@ -5007,10 +5555,6 @@ focus_tree = {
 			country_event = KMT_Taiwan50s.23
 			custom_effect_tooltip = increase_kmt_unity_tiny_bit_tt
 			increase_unity_normal = yes
-			custom_effect_tooltip = decrease_us_influence_on_taiwan_tt
-			hidden_effect = {
-				decrease_us_influence = yes
-			}
 		}
 		
 		cancel = {
@@ -5024,10 +5568,13 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			AND = {
-				date > 1955.01.01
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			custom_trigger_tooltip = {
+				tooltip = CHI_Arrest_Sun_Li_jen_availability_tt
+				AND = {
+					date > 1955.01.01
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
+			}
 		}
 		
 		prerequisite = {
@@ -5063,7 +5610,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_appoint_chen_cheng_vp_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_VicePresidentChenChengd
@@ -5089,20 +5639,15 @@ focus_tree = {
 	
 	focus = {
 		id = CHI_intensify_newspaper_censorship
-		completion_reward = { 
+		completion_reward = {
+			custom_effect_tooltip = CHI_intensify_newspaper_censorship_effects_tt
 			custom_effect_tooltip = increase_native_unrest_tiny_bit_tt
 			increase_unrest_normal = yes
 			custom_effect_tooltip = increase_kmt_influence_great_bit_tt
 			increase_influence_greatly = yes
-			hidden_effect = {
-				country_event = { id = KMT_Taiwan50s.15 days = 80 }
-				remove_ideas = policy_media_temp_0
-				remove_ideas = policy_media_temp_1
-				remove_ideas = policy_media_temp_2
-				remove_ideas = policy_media_temp_3
-				remove_ideas = policy_media_temp_3a
-			}
-			add_ideas = policy_media_temp_0
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_media_ideas = yes
+			hidden_effect = { country_event = { id = KMT_Taiwan50s.15 days = 80 } }
 		}
 		
 		cancel = {
@@ -5110,7 +5655,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_intensify_newspaper_censorship_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_BanOppositionParties
@@ -5128,7 +5676,10 @@ focus_tree = {
 		
 		x = 34
 		y = 10
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
 	}
 	
 	focus = {
@@ -5149,7 +5700,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_soft_grip_censorship_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Soft_Censorship
@@ -5167,7 +5721,10 @@ focus_tree = {
 		
 		x = 30
 		y = 10
-		
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	
 	focus = {
@@ -5181,7 +5738,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_expand_advisory_groups_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_AdvisoryGroupsExpansion
@@ -5213,7 +5773,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_supremacy_Chiang_availability_2_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_KMT_50s_Taiwan_Chiang_Family
@@ -5259,7 +5822,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_renew_temporary_provisions_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Commit_to_Reform
@@ -5297,10 +5863,13 @@ focus_tree = {
 		cost = 7
 		
 		available = {
-			AND = {
-				date > 1959.12.01
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-			}	
+			custom_trigger_tooltip = {
+				tooltip = CHI_formation_of_china_democratic_party_availability_tt
+				AND = {
+					date > 1959.12.01
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
+			}
 		}
 		
 		prerequisite = {
@@ -5323,7 +5892,8 @@ focus_tree = {
 		id = CHI_The_Economy_of_Taiwan
 		completion_reward = {
 			country_event = KMT_Taiwan50s.6
-			lower_inflation = yes
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 		
 		cancel = {
@@ -5331,8 +5901,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
-		
+			custom_trigger_tooltip = {
+				tooltip = CHI_The_Economy_of_Taiwan_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		
@@ -5349,7 +5921,17 @@ focus_tree = {
 	focus = {
 		id = CHI_Land_reform
 		completion_reward = {
-			add_ideas = CHI_land_reform1
+			if = {
+				limit = { has_idea = antiquated_agricultural_sector_2 }
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_2 add_idea = CHI_land_reform1 }
+			}
+			else_if = {
+				limit = { has_idea = antiquated_agricultural_sector_3 }
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_3 add_idea = CHI_land_reform1 }
+			}
+			else = {
+				add_timed_idea = { idea = CHI_land_reform1 days = 720 }
+			}
 		}
 		cancel = {
 			has_country_flag = First_Taiwan_strait_crisis
@@ -5359,12 +5941,10 @@ focus_tree = {
 			IC_FILTER
 		}
 		available = {
-			AND = {
-				has_completed_focus = CHI_Establish_the_Central_Reform_Committee
-				NOT = {
-					has_country_flag = chen_cheng_removed 
-				}
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Land_reform_availability_tt
+				NOT = { has_country_flag = chen_cheng_removed }
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
 			}
 		}
 		bypass = {has_country_flag = chen_cheng_removed}
@@ -5379,9 +5959,15 @@ focus_tree = {
 	focus = {
 		id = CHI_Land_reform_rent_cap
 		completion_reward = {
-			swap_ideas = {
-				remove_idea = antiquated_agricultural_sector_2
-				add_idea = antiquated_agricultural_sector_3
+			if = {
+				limit = {
+					has_idea = antiquated_agricultural_sector_2
+				}
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_2 add_idea = antiquated_agricultural_sector_3 }
+			}
+			else = {
+				custom_effect_tooltip = decrease_native_unrest_tiny_bit_tt
+				decrease_unrest_normal = yes
 			}
 		}
 		cancel = {
@@ -5393,7 +5979,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Land_reform_rent_cap_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		bypass = {has_country_flag = chen_cheng_removed}
@@ -5408,23 +5997,38 @@ focus_tree = {
 	focus = {
 		id = CHI_Land_reform_sell_public_land
 		completion_reward = {
-			random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-							type = agri_industrial_complex
-							level = 2
-							instant_build = yes
-					}
+			custom_effect_tooltip = CHI_Land_reform_sell_public_land_effects_tt
+			if = {
+				limit = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				593 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
-			set_temp_variable = { money_to_gain = 10 }
-			add_money_with_tooltip_effect = yes
+			else_if = {
+				limit = { 1547 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1547 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else_if = {
+				limit = { 524 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				524 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 		cancel = {
 			has_country_flag = First_Taiwan_strait_crisis
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Land_reform_sell_public_land_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon =  GFX_usa_truman_agri_act
@@ -5445,9 +6049,28 @@ focus_tree = {
 	focus = {
 		id = CHI_Land_reform_modernisation_funds_for_new_farmers
 		completion_reward = {
-			set_temp_variable = { money_to_gain = -1 }
-			add_money_with_tooltip_effect = yes
-			add_war_support = 0.05
+			custom_effect_tooltip = CHI_Land_reform_modernisation_funds_for_new_farmers_effects_tt
+			if = {
+				limit = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				593 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else_if = {
+				limit = { 1547 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1547 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else_if = {
+				limit = { 524 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				524 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
 			custom_effect_tooltip = decrease_native_unrest_tiny_bit_tt
 			decrease_unrest_normal = yes
 		}
@@ -5456,7 +6079,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Land_reform_modernisation_funds_for_new_farmers_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Compensate_Landowners
@@ -5475,23 +6101,33 @@ focus_tree = {
 	focus = {
 		id = CHI_Land_reform_land_to_the_tiller
 		completion_reward = {
-			swap_ideas = {
-				remove_idea = CHI_land_reform1
-				add_idea = CHI_land_reform2
+			if = {
+				limit = { has_idea = CHI_land_reform1 }
+				swap_ideas = { remove_idea = CHI_land_reform1 add_idea = CHI_land_reform2 }
+			}
+			else_if = {
+				limit = { has_idea = antiquated_agricultural_sector_2 }
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_2 add_idea = CHI_land_reform2 }
+			}
+			else_if = {
+				limit = { has_idea = antiquated_agricultural_sector_3 }
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_3 add_idea = CHI_land_reform2 }
 			}
 			custom_effect_tooltip = decrease_native_unrest_tiny_bit_tt
 			decrease_unrest_normal = yes
 			increase_lower_middle_tax_rate = yes
-			
 		}
 		cancel = {
 			has_country_flag = First_Taiwan_strait_crisis
 		}
 		
 		available = {
-			AND = {
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-				has_completed_focus = CHI_50s_Launch_of_the_first_four_year_plan
+			custom_trigger_tooltip = {
+				tooltip = CHI_Land_reform_land_to_the_tiller_availability_tt
+				AND = {
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+					has_completed_focus = CHI_50s_Launch_of_the_first_four_year_plan
+				}
 			}
 		}
 		
@@ -5519,9 +6155,12 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-				has_completed_focus = CHI_50s_Launch_of_the_first_four_year_plan
+			custom_trigger_tooltip = {
+				tooltip = CHI_Land_reform_establish_land_offices_availability_tt
+				AND = {
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+					has_completed_focus = CHI_50s_Launch_of_the_first_four_year_plan
+				}
 			}
 		}
 		
@@ -5567,7 +6206,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Land_reform_encourage_industrial_investment_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_EncourageIndustrialInvestment
@@ -5615,7 +6257,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_Establish_new_exchange_rates_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_EstablishNewForeignExchangeRates
@@ -5639,10 +6284,6 @@ focus_tree = {
 	focus = {
 		id = CHI_American_Foreign_Aid
 		completion_reward = {
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt 
-			hidden_effect = {
-				increase_us_influence = yes
-			}
 			add_offsite_building = {
 				type = industrial_complex
 				level = 2
@@ -5664,7 +6305,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_American_Foreign_Aid_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cost = 7
@@ -5688,7 +6332,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_protectonism_agenda_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_Protectionism
@@ -5723,7 +6370,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_emphazise_on_import_of_production_goods_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -5747,24 +6397,32 @@ focus_tree = {
 	focus = {
 		id = CHI_import_substitution
 		completion_reward = {
-			If = {
-				limit = {
-					 has_country_flag = chen_cheng_removed
-				}
-				
-				add_ideas = CHI_growing_light_industry
+			if = {
+				limit = { has_idea = CHI_land_reform1 }
+				swap_ideas = { remove_idea = CHI_land_reform1 add_idea = CHI_growing_light_industry }
+			}
+			else_if = {
+				limit = { has_idea = CHI_land_reform2 }
+				swap_ideas = { remove_idea = CHI_land_reform2 add_idea = CHI_growing_light_industry }
+			}
+			else_if = {
+				limit = { has_idea = antiquated_agricultural_sector_2 }
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_2 add_idea = CHI_growing_light_industry }
+			}
+			else_if = {
+				limit = { has_idea = antiquated_agricultural_sector_3 }
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_3 add_idea = CHI_growing_light_industry }
 			}
 			else = {
-				swap_ideas= {
-				remove_idea = CHI_land_reform2
-				add_idea = CHI_growing_light_industry
-				}
+				add_timed_idea = { idea = CHI_growing_light_industry days = 720 }
 			}
-			
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_import_substitution_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		cancel = {
@@ -5788,20 +6446,31 @@ focus_tree = {
 	focus = {
 		id = CHI_focus_on_agricultural_exports
 		completion_reward = {
-			1547 = {
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-							type = agri_industrial_complex
-							level = 1
-							instant_build = yes
-					}
+			if = {
+				limit = { 1547 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1547 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
 			}
-			set_temp_variable = { money_to_gain = 50 }
-			add_money_with_tooltip_effect = yes
+			else_if = {
+				limit = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				593 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_focus_on_agricultural_exports_availability_tt
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
+				OR = {
+					1547 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+				}
+			}
 		}
 		
 		cancel = {
@@ -5820,9 +6489,16 @@ focus_tree = {
 		prerequisite = {focus = CHI_emphazise_on_import_of_production_goods}
 		
 		prerequisite = {focus = CHI_protectonism_agenda}
-		
-		
-		
+		bypass = {
+			NOT = {
+				AND = {
+					OR = {
+						1547 = { is_owned_by = ROOT is_controlled_by = ROOT }
+						593 = { is_owned_by = ROOT is_controlled_by = ROOT }
+					}
+				}
+			}
+		}
 	}
 	
 	focus = {
@@ -5873,9 +6549,12 @@ focus_tree = {
 		y = 10
 		
 		available = {
-			AND = {
-				has_completed_focus = CHI_import_substitution
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_divert_labor_overflow_to_light_industries_availability_tt
+				AND = {
+					has_completed_focus = CHI_import_substitution
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+				}
 			}
 		}
 		
@@ -5913,7 +6592,10 @@ focus_tree = {
 		}
 		
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_promote_private_enterprises_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		
 		icon = GFX_PromotePrivateEnterprises
@@ -5948,10 +6630,13 @@ focus_tree = {
 		}
 		
 		available = {
-			AND = {
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-				has_completed_focus = CHI_50s_Launch_of_the_first_four_year_plan
-				has_country_flag = Require_finish_land_reform
+			custom_trigger_tooltip = {
+				tooltip = CHI_appoint_Yin_Zhongrong_minister_of_economic_affairs_availability_tt
+				AND = {
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+					has_completed_focus = CHI_50s_Launch_of_the_first_four_year_plan
+					has_country_flag = Require_finish_land_reform
+				}
 			}
 		}
 		
@@ -5981,7 +6666,10 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_Launch_of_the_first_four_year_plan_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
@@ -6011,7 +6699,10 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_electrify_the_island_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
@@ -6045,21 +6736,34 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_focus_on_the_textile_industrial_sector_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
 		completion_reward={
-			set_temp_variable = { money_to_gain = 10 }
-			add_money_with_tooltip_effect = yes
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+			if = {
+				limit = { any_owned_state = { is_controlled_by = ROOT NOT = { has_state_category = enclave } free_building_slots = { building = industrial_complex size > 1 include_locked = no } } }
+				random_owned_controlled_state = {
+					limit = { NOT = { has_state_category = enclave } free_building_slots = { building = industrial_complex size > 1 include_locked = no } }
+					add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
 				}
-				limit = { NOT = { has_state_category = enclave } }
+			}
+			else_if = {
+				limit = { any_owned_state = { is_controlled_by = ROOT NOT = { has_state_category = enclave } free_building_slots = { building = industrial_complex size > 0 include_locked = no } } }
+				random_owned_controlled_state = {
+					limit = { NOT = { has_state_category = enclave } free_building_slots = { building = industrial_complex size > 0 include_locked = no } }
+					add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT NOT = { has_state_category = enclave } }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 		cancel = {
@@ -6083,7 +6787,10 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_prioritize_the_fertilizer_industry_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
@@ -6130,17 +6837,55 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			AND = {
-				NOT = {has_country_flag = First_Taiwan_strait_crisis}
-				date > 1957.01.01
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_second_four_year_plan_availability_tt
+				AND = {
+					NOT = {has_country_flag = First_Taiwan_strait_crisis}
+					date > 1957.01.01
+				}
 			}
 		}
 		search_filters={
 		}
 		completion_reward={
-			add_war_support = 0.05
-			set_temp_variable = { money_to_gain = 10 }
-			add_money_with_tooltip_effect = yes
+			if = {
+				limit = {
+					check_variable = { development_level_value < 4 }
+				}
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
+			else = {
+				if = {
+					limit = { 593 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					593 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else_if = {
+					limit = { 1547 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					1547 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else_if = {
+					limit = { 524 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					524 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else_if = {
+					limit = { 1648 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					1648 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 		}
 		cancel = {
 			has_country_flag = First_Taiwan_strait_crisis
@@ -6162,28 +6907,38 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_invite_japanese_investors_availability_tt
+				country_exists = JAP
+				NOT = { has_war_with = JAP }
+				NOT = {
+					AND = {
+						OR = {
+							has_country_flag = CHI_JAP_investment_agreement
+							has_country_flag = CHI_JAP_investment_refused
+						}
+					}
+				}
+				NOT = { has_country_flag = First_Taiwan_strait_crisis }
+			}
 		}
 		search_filters={
 		}
 		completion_reward={
-			CHI = {
-				add_opinion_modifier = {
-					target = JAP
-					modifier = medium_increase
+			if = {
+				limit = {
+					country_exists = JAP
+					NOT = { has_war_with = JAP }
+					NOT = {
+						AND = {
+							OR = {
+								has_country_flag = CHI_JAP_investment_agreement
+								has_country_flag = CHI_JAP_investment_refused
+							}
+						}
+					}
 				}
-			}
-			JAP = {
-				add_opinion_modifier = {
-					target = CHI
-					modifier = medium_increase
-				}
-			}
-			add_tech_bonus = {
-				name = electronic_bonus
-				bonus = 1
-				uses = 2
-				category = electronics
+				JAP = { country_event = { id = KMT_Taiwan50s.57 } }
 			}
 		}
 		cancel = {
@@ -6191,7 +6946,20 @@ focus_tree = {
 		}
 		x = 9
 		y = 11
-
+		bypass = {
+			OR = {
+				NOT = {
+					AND = {
+						country_exists = JAP
+						NOT = { has_war_with = JAP }
+					}
+				}
+				OR = {
+					has_country_flag = CHI_JAP_investment_agreement
+					has_country_flag = CHI_JAP_investment_refused
+				}
+			}
+		}
 	}
 
 	focus = {
@@ -6205,7 +6973,10 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_appoint_educated_economists_and_professionals_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
@@ -6236,7 +7007,10 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_seek_technological_advancements_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
@@ -6268,7 +7042,10 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_develop_heavy_industry_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
@@ -6302,7 +7079,10 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_national_defense_industrial_expansion_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
@@ -6338,17 +7118,46 @@ focus_tree = {
 			factor=1
 		}
 		available = {
-			NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			custom_trigger_tooltip = {
+				tooltip = CHI_50s_manufacturing_hub_of_the_east_availability_tt
+				NOT = {has_country_flag = First_Taiwan_strait_crisis}
+			}
 		}
 		search_filters={
 		}
 		completion_reward={
-			set_temp_variable = { money_to_gain = 50 }
-			add_money_with_tooltip_effect = yes
-			swap_ideas= {
-					remove_idea = CHI_growing_light_industry3
-					add_idea = CHI_growing_tiger
-				}
+			if = {
+				limit = { has_idea = CHI_growing_light_industry }
+				swap_ideas = { remove_idea = CHI_growing_light_industry add_idea = CHI_growing_tiger }
+			}
+			else_if = {
+				limit = { has_idea = CHI_growing_light_industry2 }
+				swap_ideas = { remove_idea = CHI_growing_light_industry2 add_idea = CHI_growing_tiger }
+			}
+			else_if = {
+				limit = { has_idea = CHI_growing_light_industry3 }
+				swap_ideas = { remove_idea = CHI_growing_light_industry3 add_idea = CHI_growing_tiger }
+			}
+			else_if = {
+				limit = { has_idea = CHI_land_reform1 }
+				swap_ideas = { remove_idea = CHI_land_reform1 add_idea = CHI_growing_tiger }
+			}
+			else_if = {
+				limit = { has_idea = CHI_land_reform2 }
+				swap_ideas = { remove_idea = CHI_land_reform2 add_idea = CHI_growing_tiger }
+			}
+			else_if = {
+				limit = { has_idea = antiquated_agricultural_sector_2 }
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_2 add_idea = CHI_growing_tiger }
+			}
+			else_if = {
+				limit = { has_idea = antiquated_agricultural_sector_3 }
+				swap_ideas = { remove_idea = antiquated_agricultural_sector_3 add_idea = CHI_growing_tiger }
+			}
+			else = {
+				add_timed_idea = { idea = CHI_growing_tiger days = 720 }
+			}
+			remove_ideas = { CHI_growing_light_industry CHI_growing_light_industry2 CHI_growing_light_industry3 CHI_land_reform1 CHI_land_reform2 antiquated_agricultural_sector_2 antiquated_agricultural_sector_3 }
 		}
 		cancel = {
 			has_country_flag = First_Taiwan_strait_crisis

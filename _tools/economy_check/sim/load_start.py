@@ -73,12 +73,6 @@ def setvars(blk, into):
             into[v[0][0]] = num(v[0][1], v[0][1])
 
 
-def derive_development(cat):
-    """CWIC_state_category_cache: popN -> 1, popNdevM -> 1+M."""
-    m = re.search(r"dev(\d+)$", cat or "")
-    return 1 + int(m.group(1)) if m else 1
-
-
 def load_states():
     states = {}
     for f in glob.glob(os.path.join(MOD, "history", "states", "*.txt")):
@@ -96,11 +90,10 @@ def load_states():
                 if k in rec["r"]:
                     rec["r"][k] = num(v)
         hist = (pairs_of(st, "history") or [[]])[0]
+        level = 0
         for blk in [st] + [hb for hb in active_blocks(hist)]:
             for o in pairs_of(blk, "owner"):
                 rec["owner"] = o
-            for c in pairs_of(blk, "set_state_category"):
-                rec["category"] = c
             for a in pairs_of(blk, "add_manpower"):
                 rec["manpower"] += num(a)
             for fl in pairs_of(blk, "set_state_flag"):
@@ -116,7 +109,10 @@ def load_states():
                     rec["edu"][k] = vv[k]
             if "coal_amount" in vv:
                 rec["coal"] = vv["coal_amount"]
-        rec["dev"] = derive_development(rec["category"])
+            if "state_development" in vv:
+                level = vv["state_development"]
+        # Job density multiplier, development_jobs_mult in CWIC_state_development.txt: level 0-5 -> 1-6
+        rec["dev"] = 1 + int(level)
         if rec["owner"]:
             states[sid] = rec
     return states

@@ -1,0 +1,142 @@
+[
+ {
+  "file": "common/national_focus/PRC_50s_Shared_Focuses.txt",
+  "line": 12332,
+  "category": "other",
+  "summary": "PRC_Another_face_of_New_China has two available blocks; the second (empty) one at 12349 overrides the 'fixed' PRC_new_democracy_focus_var check. Same at PRC_G_Young_factions_take_over_government 12557/12583 and the GLF commune focuses 12056/12059 and 12097/12100, where the decision-flag requirement is shadowed.",
+  "evidence": "available = { check_variable = { var = PRC_new_democracy_focus_var value = 1 compare = equals } } ... available = { }. Likewise available = { has_country_flag = PRC_GLF_Return_to_the_Production_Team_System_decision } then a second available = { custom_trigger_tooltip ... }.",
+  "suggested_fix": "Merge each pair into a single available block.",
+  "shard": "shard_103",
+  "id": "C1036"
+ },
+ {
+  "file": "common/national_focus/PRC_60s_Shared_Focuses.txt",
+  "line": 1827,
+  "category": "always-true",
+  "summary": "Zhenbao follow-up focuses (Settle_the_Issue, Escalate_to_Global_Conflict, Issue_a_Ceasefire) check has_war_with = PRC inside PRC's own tree, so the bypass never fires and NOT has_war_with = PRC is always true.",
+  "evidence": "bypass = { has_war_with = PRC } / available = { NOT = { has_war_with = PRC } } at 1826-1841, 1862-1874, 2923-2935; these shared focuses are used by PRC trees (Mao_60s/Liu_60s) and Escalate declares war on SOV, so the opponent is SOV.",
+  "suggested_fix": "Replace has_war_with = PRC with has_war_with = SOV in the three focuses.",
+  "shard": "shard_104",
+  "id": "C1038"
+ },
+ {
+  "file": "common/national_focus/PRC_70s.txt",
+  "line": 396,
+  "category": "var-unset",
+  "summary": "cpc_bar_e is set from LinBiao_influence while the variable being incremented is Linbiao_influence (different case), so the bar reads an unset variable.",
+  "evidence": "add_to_variable = { Linbiao_influence = 5 } / set_variable = { cpc_bar_e = LinBiao_influence } (also 612-613 and throughout events/prc.txt); LinBiao_influence is never set anywhere.",
+  "suggested_fix": "Use one spelling, e.g. set_variable = { cpc_bar_e = Linbiao_influence }.",
+  "shard": "shard_104",
+  "id": "C1039"
+ },
+ {
+  "file": "common/national_focus/PRC_70s.txt",
+  "line": 2093,
+  "category": "copy-paste",
+  "summary": "construction_of_sanmenxia_dam builds its 5-level renewable powerplant in state 620 (Hubei, the Gezhouba state) instead of 607 (North Henan) where its other effect goes.",
+  "evidence": "607 = { ... water_infrastructure ... } then 620 = { add_building_construction = { type = renewable_powerplant level = 5 ... } } \u2014 identical to the Gezhouba focus line 2071.",
+  "suggested_fix": "Change 620 to 607 on line 2093.",
+  "shard": "shard_104",
+  "id": "C1040"
+ },
+ {
+  "file": "common/national_focus/PRC_70s.txt",
+  "line": 2117,
+  "category": "typo",
+  "summary": "add_resource uses state = random_owned_state, which is not a valid state id, so the rubber is not added.",
+  "evidence": "add_resource = { type = rubber amount = 15 state = random_owned_state } (2114-2123, twice).",
+  "suggested_fix": "Wrap in random_owned_state = { add_resource = { type = rubber amount = 15 } }.",
+  "shard": "shard_104",
+  "id": "C1041"
+ },
+ {
+  "file": "common/national_focus/PRC_70s.txt",
+  "line": 2613,
+  "category": "scope",
+  "summary": "support_the_afghan_maoist calls release_autonomy on AFG when AFG is a Soviet puppet, but ROOT (PRC) is not AFG's overlord, so it does nothing.",
+  "evidence": "if = { limit = { AFG = { is_puppet_of = SOV } } release_autonomy = { target = AFG ... } }",
+  "suggested_fix": "Run it as SOV = { release_autonomy = { target = AFG ... } } or use AFG = { set_autonomy ... } from SOV scope.",
+  "shard": "shard_104",
+  "id": "C1045"
+ },
+ {
+  "file": "common/national_focus/PRC_70s.txt",
+  "line": 2650,
+  "category": "always-true",
+  "summary": "send_advisors_to_the_republic_of_afghanistan available blocks only if AFG is both a SOV puppet and at war with SOV, which cannot happen, so it is always true.",
+  "evidence": "NOT = { AND = { AFG = { is_puppet_of = SOV } AFG = { has_war_with = SOV } } }",
+  "suggested_fix": "null",
+  "shard": "shard_104",
+  "id": "C1046"
+ },
+ {
+  "file": "common/national_focus/PRC_70s.txt",
+  "line": 3090,
+  "category": "copy-paste",
+  "summary": "import_power_station_equipment builds a fossil powerplant in state 88 (Rzeszowskie, Poland) twice, inside random_owned_state.",
+  "evidence": "88 = { add_building_construction = { type = fossil_fuel_powerplant level = 2 instant_build = yes } } at 3090 and 3098; state 88 is a Polish state.",
+  "suggested_fix": "Remove the 88 = {...} lines or replace with a Chinese state id.",
+  "shard": "shard_104",
+  "id": "C1042"
+ },
+ {
+  "file": "common/national_focus/PRC_70s.txt",
+  "line": 4169,
+  "category": "scope",
+  "summary": "prc_70s_national_symposium_on_steel_industry uses random_state with no limit, so factories can be built in any state in the world.",
+  "evidence": "random_state = { add_building_construction = { type = steel_factory ... } add_building_construction = { type = tungsten_factory ... } }",
+  "suggested_fix": "Use random_owned_controlled_state.",
+  "shard": "shard_104",
+  "id": "C1043"
+ },
+ {
+  "file": "common/national_focus/PRC_70s.txt",
+  "line": 4316,
+  "category": "copy-paste",
+  "summary": "prc_70s_rual_economic_mangement_reform_rejected and _adopted have their effects swapped relative to the industry pair: 'rejected' shows revolutionary_gain_influence_tt but lowers pie_popularity_2 by 6.",
+  "evidence": "rejected: custom_effect_tooltip = revolutionary_gain_influence_tt; pie_popularity_2 = -6; pie_popularity_1 = 3. adopted (4369-4374): pie_popularity_2 = 5, pie_popularity_1 = -2.5. Industry rejected (4207-4213) is +5/-2.5 and adopted is -6/+3.",
+  "suggested_fix": "Swap the add_to_variable values between the two rural reform focuses (and use revolutionary_lose_influence_tt on adopted).",
+  "shard": "shard_104",
+  "id": "C1044"
+ },
+ {
+  "file": "common/national_focus/PRC_SOV_50s.txt",
+  "line": 1957,
+  "category": "always-false",
+  "summary": "PRC_SOV_Begin_Modernization requires Clamp_Down_on_Anti-Soviet_Retoric, which is exclusive with Mao_Zedong_Returns_to_Power, so the Great Leap Forward branch can never fire.",
+  "evidence": "available = { has_completed_focus = PRC_SOV_Clamp_Down_on_Anti-Soviet_Retoric } and if = { limit = { has_completed_focus = PRC_SOV_Mao_Zedong_Returns_to_Power } add_timed_idea = prc_great_leap_forward }; Mao_Returns available = NOT Clamp_Down (2312-2316) and vice versa (2546-2550).",
+  "suggested_fix": "null",
+  "shard": "shard_104",
+  "id": "C1047"
+ },
+ {
+  "file": "common/national_focus/PRC_SOV_50s.txt",
+  "line": 2260,
+  "category": "scope",
+  "summary": "PRC_SOV_Tackle_the_Housing_Crisis uses every_state with no limit, adding 2 building slots to every state in the world.",
+  "evidence": "every_state = { add_extra_state_shared_building_slots = 2 }",
+  "suggested_fix": "Use every_owned_state.",
+  "shard": "shard_104",
+  "id": "C1048"
+ },
+ {
+  "file": "common/national_focus/PRC_SOV_60s.txt",
+  "line": 440,
+  "category": "always-false",
+  "summary": "Comecon integration loops limit to countries that are both is_subject_of = SOV and tag = SOV, which is impossible, so no country's non_prc_eastern_bloc idea is upgraded.",
+  "evidence": "every_country = { limit = { is_subject_of = SOV tag = SOV NOT = { tag = PRC } } ... } \u2014 same at lines 1999, 2136, 2273, 2425, 2640, 2765.",
+  "suggested_fix": "Wrap the first two conditions in OR = { is_subject_of = SOV tag = SOV }.",
+  "shard": "shard_104",
+  "id": "C1049"
+ },
+ {
+  "file": "common/national_focus/PRC_SOV_60s.txt",
+  "line": 3275,
+  "category": "copy-paste",
+  "summary": "PRC_SOV_Heavily_Support_North_Vietnam gives equipment and opinion to INO (Indonesia) instead of North Vietnam.",
+  "evidence": "INO = { add_opinion_modifier = { target = PRC ... } add_equipment_to_stockpile = { ... } } PRC = { add_opinion_modifier = { target = INO ... } }",
+  "suggested_fix": "Replace INO with VIN.",
+  "shard": "shard_104",
+  "id": "C1050"
+ }
+]

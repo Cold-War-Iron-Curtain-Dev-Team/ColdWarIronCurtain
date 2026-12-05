@@ -51,11 +51,11 @@ country_event = {
 		ai_chance = {
 			base = 1
 			modifier = {
-				has_game_rule = { rule = SOV_greek_civil_war option = SOV_GRE_INTERVENTION }
-				factor = 100
+				has_game_rule = { rule = SOV_austria_question option = SOV_AUT_SOCIALIST }
+				factor = 1000
 			}
 			modifier = {
-				has_game_rule = { rule = SOV_greek_civil_war option = SOV_GRE_PERCENTAGE }
+				has_game_rule = { rule = SOV_austria_question option = SOV_AUT_NEUTRAL }
 				factor = 0
 			}
 		}
@@ -75,16 +75,16 @@ country_event = {
 				autonomous_state = autonomy_easternbloc
 				freedom_level = 0.2
 			}
-			else = {
-				puppet = ADR
-			}
+		}
+		else = {
+			puppet = ADR
 		}
 		news_event = austria.4
 		USA = { country_event = austria.2 }
 		ENG = { country_event = austria.2 }
 		FRA = { country_event = austria.2 }
 		add_named_threat = { threat = 10 name = "Divided Austria" }
-		AUS = { add_ideas = nato_member }
+		AUS = { NATO_join = yes }
 	}
 
 	option = {
@@ -94,10 +94,15 @@ country_event = {
 			base = 1
 			modifier = {
 				is_historical_focus_on = yes
+				has_game_rule = { rule = SOV_austria_question option = DEFAULT }
 				factor = 100
 			}
 			modifier = {
-				has_game_rule = { rule = SOV_greek_civil_war option = SOV_GRE_INTERVENTION }
+				has_game_rule = { rule = SOV_austria_question option = SOV_AUT_NEUTRAL }
+				factor = 1000
+			}
+			modifier = {
+				has_game_rule = { rule = SOV_austria_question option = SOV_AUT_SOCIALIST }
 				factor = 0
 			}
 		}
@@ -288,12 +293,9 @@ country_event = { #Percentage go or not
 			add_manpower = 25000
 			remove_ideas = cold_war_civil_war_ideological_idea
 		}
-		add_to_array = { sphere_tag_list = PDG.id }
 		PDG = {
-			set_country_flag = Is_In_Sphere
-			set_variable = {
-				Sphere_Leader = SOV.id
-			}
+			set_temp_variable = { New_sphere_leader = SOV.id }
+			add_to_sphere = yes
 		}
 		set_global_flag = PDG_INTERVENTION
 	}
@@ -417,7 +419,7 @@ country_event = { #Percentage go or not
 	is_triggered_only = yes
 	option = {
 		name = sov_turkey_in_nato.2.a #Push for their removal
-		remove_ideas = nato_member
+		NATO_leave = yes
 		ai_chance = { factor = 1 }
 		leave_faction = yes
 		add_named_threat = {
@@ -576,11 +578,11 @@ news_event = { #Great Trials
 			base = 50
 			modifier = {
 				factor = 0
-				has_game_rule = { rule = SOV_INTERNAL_AI_BEHAVIOR option = HISTORICAL }
+				has_game_rule = { rule = SOV_internal_ai_behavior option = HISTORICAL }
 			}
 			modifier = {
 				factor = 0
-				has_game_rule = { rule = SOV_INTERNAL_AI_BEHAVIOR option = DEFAULT }
+				has_game_rule = { rule = SOV_internal_ai_behavior option = DEFAULT }
 				is_historical_focus_on = yes
 			}
 		}
@@ -1249,16 +1251,12 @@ country_event = {
 			target_state = 219
 		}
 		892 = {
-			add_to_variable = {
-				tourism_infrastructure = 3
-				tooltip = tourism_infra_tt
-			}
+			set_temp_variable = { tourism_infrastructure_change = 3 }
+			cwic_add_tourism_infrastructure = yes
 		}
 		13 = {
-			add_to_variable = {
-				tourism_infrastructure = 3
-				tooltip = tourism_infra_tt
-			}
+			set_temp_variable = { tourism_infrastructure_change = 3 }
+			cwic_add_tourism_infrastructure = yes
 		}
 	}
 	option = {
@@ -2228,6 +2226,10 @@ country_event = {
 			set_state_flag = uia_target
 			set_state_flag = insurg_lvl2
 			set_state_flag = actively_resisting_state
+			if = {
+				limit = { has_resistance = no }
+				start_resistance = yes
+			}
 			set_resistance = 50
 			add_resistance_target = 40
 			set_compliance = 0
@@ -2389,6 +2391,7 @@ country_event = {
 	option = {
 		name = COMECON.510.a
 		COMECON_grant_request = yes
+		COMECON_process_leave_queue = yes
 	}
 	option = {
 		name = COMECON.510.b

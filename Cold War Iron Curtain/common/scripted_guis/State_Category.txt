@@ -18,6 +18,7 @@ scripted_gui = {
 		triggers = {
 			religion_button_confirm_click_enabled = {
 				check_variable = { current_missionary_options_selected > 0 }
+				var:religion_conversion_state = { NOT = { state_has_religion_campaign = yes } }
 				NOT = { has_political_power < var:pros_cost_pp }
 				NOT = { check_variable = { currentMoney < pros_cost_money } }
 			}
@@ -90,19 +91,28 @@ scripted_gui = {
 			}
 			sd_open_click = {
 				if = {
-					limit = { has_state_flag = sd_auto_upgrade_paused }
-					clr_state_flag = sd_auto_upgrade_paused
-					set_variable = { sd_auto_upgrade_frame = 1 }
+					limit = { has_state_flag = development_paused }
+					clr_state_flag = development_paused
+					# Lit straight away only if it can develop; the monthly tick keeps it accurate after
+					if = {
+						limit = {
+							is_controlled_by = ROOT
+							state_development_requirements_met = yes
+						}
+						set_variable = { development_pause_frame = 1 }
+					}
+					else = { set_variable = { development_pause_frame = 2 } }
 				}
 				else = {
-					set_state_flag = sd_auto_upgrade_paused
-					set_variable = { sd_auto_upgrade_frame = 2 }
+					set_state_flag = development_paused
+					set_variable = { development_pause_frame = 2 }
 				}
+				add_to_variable = { sd_view_dirty = 1 }
 			}
 		}
         properties = {
 			sd_open = {
-				frame = sd_auto_upgrade_frame
+				frame = development_pause_frame
 			}
 			State_Development_Slot = {
                 image = "[DEVELOPMENT_PIC]"
@@ -123,14 +133,22 @@ scripted_gui = {
 
 		triggers = {
 			Religion_Prosyletizeb_visible = {
+				NOT = { state_has_religion_campaign = yes }
 				ROOT = {
 					has_idea = policy_religion_temp_0a
 				}
 			}
 			Religion_Prosyletizea_visible = {
+				NOT = { state_has_religion_campaign = yes }
 				ROOT = {
 					has_idea = policy_religion_temp_3
 				}
+			}
+			Religion_Prosyletize_visible = {
+				NOT = { state_has_religion_campaign = yes }
+			}
+			Religion_Campaign_Active_visible = {
+				state_has_religion_campaign = yes
 			}
 			Religion_Prosyletizeb_click_enabled = {
 				#State Atheism policy_religion_temp_0a
@@ -240,13 +258,25 @@ scripted_gui = {
 			land_pollution_campaign_visible = {
 				is_owned_by = ROOT
 				is_controlled_by = ROOT
+				NOT = { check_variable = { local_land_recovery_initiative > 0 } }
 			}
 			water_pollution_campaign_visible = {
 				is_owned_by = ROOT
 				is_controlled_by = ROOT
+				NOT = { check_variable = { local_water_recovery_initiative > 0 } }
+			}
+			land_pollution_campaign_active_visible = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				check_variable = { local_land_recovery_initiative > 0 }
+			}
+			water_pollution_campaign_active_visible = {
+				is_owned_by = ROOT
+				is_controlled_by = ROOT
+				check_variable = { local_water_recovery_initiative > 0 }
 			}
 			land_pollution_campaign_click_enabled = {
-				check_variable = { local_land_recovery_initiative < 2}
+				NOT = { check_variable = { local_land_recovery_initiative > 0 } }
 				OR = {
 					AND = {
 						has_state_flag = land_pollution_disturbed
@@ -276,7 +306,7 @@ scripted_gui = {
 				}
 			}
 			water_pollution_campaign_click_enabled = {
-				check_variable = { local_water_recovery_initiative < 2 }
+				NOT = { check_variable = { local_water_recovery_initiative > 0 } }
 				OR = {
 					AND = {
 						has_state_flag = water_pollution_disturbed
@@ -325,60 +355,11 @@ scripted_gui = {
 
 			#Older
 			sd_open_visible = {
+				cwic_economy_enabled = yes # CWIC_economy game rule: development does not progress
 				is_owned_by = ROOT
 				is_controlled_by = ROOT
-				OR = {
-					OR = {
-						has_state_category = pop1
-						has_state_category = pop2
-						has_state_category = pop3
-						has_state_category = pop4
-						has_state_category = pop5
-						has_state_category = pop7
-						has_state_category = pop10
-						has_state_category = pop15
-						has_state_category = pop20
-					}
-					AND = {
-						OR = {
-							has_state_category = pop1dev1
-							has_state_category = pop2dev1
-							has_state_category = pop3dev1
-							has_state_category = pop4dev1
-							has_state_category = pop5dev1
-							has_state_category = pop7dev1
-							has_state_category = pop10dev1
-							has_state_category = pop15dev1
-							has_state_category = pop20dev1
-						}
-					}
-					AND = {
-						OR = {
-							has_state_category = pop1dev2
-							has_state_category = pop2dev2
-							has_state_category = pop3dev2
-							has_state_category = pop4dev2
-							has_state_category = pop5dev2
-							has_state_category = pop7dev2
-							has_state_category = pop10dev2
-							has_state_category = pop15dev2
-							has_state_category = pop20dev2
-						}
-					}
-					AND = {
-						OR = {
-							has_state_category = pop1dev3
-							has_state_category = pop2dev3
-							has_state_category = pop3dev3
-							has_state_category = pop4dev3
-							has_state_category = pop5dev3
-							has_state_category = pop7dev3
-							has_state_category = pop10dev3
-							has_state_category = pop15dev3
-							has_state_category = pop20dev3
-						}
-					}
-				}
+				check_variable = { state_development < 4 }
+				check_variable = { development_rate > 0 }
 			}
 		}
 	}

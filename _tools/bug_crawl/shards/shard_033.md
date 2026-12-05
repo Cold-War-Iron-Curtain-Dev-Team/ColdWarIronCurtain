@@ -1,0 +1,102 @@
+# shard_033
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/scripted_triggers/Indochina_Theater_Triggers.txt` lines 1-1916
+- `common/scripted_triggers/MLA_scripted_triggers.txt` lines 1-893
+- `common/scripted_triggers/NATO_scripted_triggers.txt` lines 1-596
+- `common/scripted_triggers/Nepal_1961_scripted_triggers.txt` lines 1-118
+- `common/scripted_triggers/PRC_scripted_triggers.txt` lines 1-98
+- `common/scripted_triggers/PRC_system.txt` lines 1-77
+- `common/scripted_triggers/RCO_triggers.txt` lines 1-36
+- `common/scripted_triggers/Region_Triggers.txt` lines 1-408
+- `common/scripted_triggers/SOV_foreign_policy_goals_triggers.txt` lines 1-56
+- `common/scripted_triggers/SOV_scripted_triggers.txt` lines 1-15
+- `common/scripted_triggers/UN_resolution_triggers.txt` lines 1-76
+- `common/scripted_triggers/UN_vote_triggers.txt` lines 1-8
+- `common/scripted_triggers/USA_congress_gui_triggers.txt` lines 1-756
+- `common/scripted_triggers/USA_scripted_triggers.txt` lines 1-40
+- `common/scripted_triggers/VIE_Triggers.txt` lines 1-3686
+- `common/scripted_triggers/VIN_Triggers.txt` lines 1-1108
+- `common/scripted_triggers/WMD_triggers.txt` lines 1-75
+- `common/scripted_triggers/cwic_cg_unlocks_scripted_triggers.txt` lines 1-130
+- `common/scripted_triggers/cwic_mnc_triggers.txt` lines 1-49
+- `common/scripted_triggers/cwic_mnc_triggers_generated.txt` lines 1-2159
+- `common/scripted_triggers/diplomacy_scripted_triggers.txt` lines 1-508
+- `common/scripted_triggers/domestic_operation_scripted_triggers.txt` lines 1-118
+- `common/scripted_triggers/nato_trigger.txt` lines 1-46
+- `common/scripted_triggers/space_triggers.txt` lines 1-649
+- `common/scripted_triggers/unit_medals_scripted_triggers.txt` lines 1-51
+- `common/scripted_triggers/zz_scripted_triggers.txt` lines 1-85
+- `common/scripted_triggers/zzz_restored_vanilla_triggers.txt` lines 1-121
+
+## Phase 1 findings touching these files
+
+- [country flags checked but never set] `First_Iraqi_Kurdish_War` checked at `common/scripted_triggers/Region_Triggers.txt:15` — set as global flag instead
+- [country flags checked but never set] `North_Yemen_Civil_War` checked at `common/decisions/categories/00_decision_categories.txt:307`, `common/scripted_triggers/Region_Triggers.txt:14` — set as global flag instead
+- [country flags checked but never set] `fbk_target` checked at `common/scripted_triggers/Region_Triggers.txt:5` — set as state flag instead
+- [country flags checked but never set] `Agnew80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:64`
+- [country flags checked but never set] `AndersonGOP` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:230`
+- [country flags checked but never set] `AndersonIndA` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:442`
+- [country flags checked but never set] `AndersonIndB` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:453`
+- [country flags checked but never set] `AndersonIndC` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:464`
+- [country flags checked but never set] `Askew80s` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:475`
+- [country flags checked but never set] `Baker80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:120`
+- [country flags checked but never set] `Baker84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:341`
+- [country flags checked but never set] `Biden88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:359`
+- [country flags checked but never set] `Bradley88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:255`
+- [country flags checked but never set] `Brooke84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:237`
+- [country flags checked but never set] `Brown80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:377`
+- [country flags checked but never set] `Bush80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:198`
+- [country flags checked but never set] `Bush84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:127`
+- [country flags checked but never set] `Bush88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:486`
+- [country flags checked but never set] `Carey88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:388`
+- [country flags checked but never set] `Carter80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:500`
+- [country flags checked but never set] `Chaffee88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:244`
+- [country flags checked but never set] `Connally80s` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:205`
+- [country flags checked but never set] `Cronkite88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:395`
+- [country flags checked but never set] `Cuomo88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:280`
+- [country flags checked but never set] `Dole80s` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:134`
+- [country flags checked but never set] `DuPont88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:141`
+- [country flags checked but never set] `Dukakis88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:305`
+- [country flags checked but never set] `Ford80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:212`
+- [country flags checked but never set] `Gephardt88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:159`
+- [country flags checked but never set] `Gingrich88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:148`
+- [country flags checked but never set] `Glenn84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:514`
+- [country flags checked but never set] `Glenn88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:525`
+- [country flags checked but never set] `Gore88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:262`
+- [country flags checked but never set] `Haig84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:219`
+- [country flags checked but never set] `Haig88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:536`
+- [country flags checked but never set] `Hart80s` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:312`
+- [country flags checked but never set] `Iacocca88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:547`
+- [country flags checked but never set] `Inoyue88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:287`
+- [country flags checked but never set] `Jackson84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:558`
+- [country flags checked but never set] `Jackson88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:569`
+- [country flags checked but never set] `Kemp88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:71`
+- [country flags checked but never set] `Kerry88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:294`
+- [country flags checked but never set] `Kissinger88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:78`
+- [country flags checked but never set] `Landgrebe80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:591`
+- [country flags checked but never set] `Landgrebe84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:85`
+- [country flags checked but never set] `Laxalt88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:92`
+- [country flags checked but never set] `Lucey88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:366`
+- [country flags checked but never set] `McDonald84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:406`
+- [country flags checked but never set] `McGovern84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:602`
+- [country flags checked but never set] `Mondale80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:323`
+- [country flags checked but never set] `Mondale84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:424`
+- [country flags checked but never set] `Mondale84A` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:431`
+- [country flags checked but never set] `Muskie80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:330`
+- [country flags checked but never set] `Reagan80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:99`
+- [country flags checked but never set] `Reagan84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:106`
+- [country flags checked but never set] `Robertson88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:413`
+- [country flags checked but never set] `Rockefeller80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:613`
+- [country flags checked but never set] `Rumsfeld88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:348`
+- [country flags checked but never set] `Shriver80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:166`
+- [country flags checked but never set] `Simon88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:173`
+- [country flags checked but never set] `Stevenson84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:269`
+- [country flags checked but never set] `TedKennedy80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:580`
+- [country flags checked but never set] `Trump88` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:624`
+- [country flags checked but never set] `Udall84` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:180`
+- [country flags checked but never set] `Wallace80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:635`
+- [country flags checked but never set] `Wilson80` checked at `common/scripted_triggers/USA_congress_gui_triggers.txt:187`
+- [global flags checked but never set] `Article_5_Triggered` checked at `common/scripted_triggers/diplomacy_scripted_triggers.txt:92`, `common/scripted_triggers/diplomacy_scripted_triggers.txt:148`
+- [global flags checked but never set] `spanish_civil_war` checked at `common/scripted_triggers/zzz_restored_vanilla_triggers.txt:99`

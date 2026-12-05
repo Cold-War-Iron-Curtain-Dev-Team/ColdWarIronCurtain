@@ -1,181 +1,192 @@
+# CWIC Space Race decisions (design: Space_Race_Redesign.md)
+# - three repeatable launches: pay money, get a temporary bonus (stronger with each milestone)
+# - timed space goals started by national focuses (activate_mission = cwic_space_goal_<x>)
+# - Apollo-Soyuz: propose a joint mission to the other superpower
 space_missions = {
-	launch_mission = {
-		icon = GFX_earth
-		available = {
-			NOT = { has_country_flag = ongoing_flight }
-			amount_taken_ideas = {
-				amount > 2
-				slots = {
-					mission
-					booster
-					upper_stages
-				}
-			}
-			check_variable = {
-				modifier@space_mission_weight = modifier@space_mission_lift_capacity
-				compare = less_than_or_equals
-				tooltip = payload_req_tt
-			}
-			check_variable = { 
-				modifier@space_mission_cost = currentbudget
-				compare = less_than_or_equals
-				tooltip = cost_req_tt
-			}
-			check_variable = { 
-				modifier@space_mission_booster_reliability < 100
-				
-				tooltip = risk_booster_req_tt
-			}
-			check_variable = { 
-				modifier@space_mission_upper_stage_reliability < 100
-				
-				tooltip = risk_upper_stage_req_tt
-			}
-			check_variable = { 
-				modifier@space_mission_payload_reliability < 100
-				
-				tooltip = risk_payload_req_tt
+
+	# ---------------------------------------------------------------------
+	# Repeatable launches
+	# ---------------------------------------------------------------------
+	cwic_space_launch_satellite = {
+		icon = generic_intelligence_operation
+		allowed = { OR = { tag = USA tag = SOV } }
+		visible = { has_country_flag = cwic_sp_completed_sp_payload_early_satellite }
+		custom_cost_trigger = {
+			OR = {
+				cwic_economy_disabled = yes
+				check_variable = { currentMoney > cwic_space_cost_sat }
 			}
 		}
-		cost = 150
-		days_re_enable = 10
+		custom_cost_text = cwic_space_cost_sat_text
 		fire_only_once = no
-		visible = {
-			NOT = { has_country_flag = finished_unmanned_object_in_orbit }
-		}
+		days_re_enable = 365
 		complete_effect = {
-			calculate_mission_timers = yes
-			activate_mission = SPACE_MISSION_part1
-			set_country_flag = space_mission_ongoing_part1
-			set_country_flag = ongoing_flight
+			set_temp_variable = { cwic_space_launch_cost = cwic_space_cost_sat }
+			custom_effect_tooltip = cwic_space_cost_sat_tt
+			cwic_space_pay_launch = yes
+			cwic_space_update_launch_bonuses = yes
+			if = {
+				limit = { has_country_flag = cwic_sp_completed_sp_station_orbital_lab }
+				add_dynamic_modifier = { modifier = cwic_space_satellite_launch days = 270 }
+			}
+			else = { add_dynamic_modifier = { modifier = cwic_space_satellite_launch days = 180 } }
 		}
 		ai_will_do = {
-			base = 0
-			modifier = { add = 10 date > 1955.1.1 }
+			base = 1
+			modifier = { factor = 0 NOT = { cwic_can_afford_upkeep = yes } }
 		}
 	}
-	SPACE_MISSION_part1 = {
-		priority = 10
-		icon = generic_ignite_civil_war
-        days_mission_timeout = modifier@space_mission_building_length
-		fire_only_once = no
-		activation = {
-			has_country_flag = space_mission_ongoing_part1
-		}
-		# allowed = {
-			# has_country_flag = space_mission_ongoing_part1
-		# }
-		fixed_random_seed = no
-		available = {
-			always = no
-		}
-		is_good = yes
-		timeout_effect = {
-			random_list = {
-				inv_up_rel = {
-					activate_mission = SPACE_MISSION_part2
-					set_country_flag = space_mission_ongoing_part2
-					set_country_flag = {
-						flag = Space_Mission_Phase_1_Success
-						days = 14
-					}
-				}
-				up_rel = {
-					clr_country_flag = ongoing_flight
-					set_country_flag = {
-						flag = Space_Mission_Phase_1_Failure
-						days = 14
-					}
-				}
+
+	cwic_space_launch_crewed = {
+		icon = generic_political_rally
+		allowed = { OR = { tag = USA tag = SOV } }
+		visible = { has_country_flag = cwic_sp_completed_sp_crew_orbital_capsule }
+		custom_cost_trigger = {
+			OR = {
+				cwic_economy_disabled = yes
+				check_variable = { currentMoney > cwic_space_cost_crew }
 			}
-			clr_country_flag = space_mission_ongoing_part1
+		}
+		custom_cost_text = cwic_space_cost_crew_text
+		fire_only_once = no
+		days_re_enable = 365
+		complete_effect = {
+			set_temp_variable = { cwic_space_launch_cost = cwic_space_cost_crew }
+			custom_effect_tooltip = cwic_space_cost_crew_tt
+			cwic_space_pay_launch = yes
+			cwic_space_update_launch_bonuses = yes
+			if = {
+				limit = { has_country_flag = cwic_sp_completed_sp_station_orbital_lab }
+				add_dynamic_modifier = { modifier = cwic_space_crewed_launch days = 270 }
+			}
+			else = { add_dynamic_modifier = { modifier = cwic_space_crewed_launch days = 180 } }
+		}
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 NOT = { cwic_can_afford_upkeep = yes } }
 		}
 	}
-	SPACE_MISSION_part2 = {
-		priority = 10
-		icon = generic_ignite_civil_war
-        days_mission_timeout = 30
-		fire_only_once = no
-		activation = {
-			has_country_flag = space_mission_ongoing_part2
-		}
-		# allowed = {
-			# has_country_flag = space_mission_ongoing_part2
-		# }
-		available = {
-			always = no
-		}
-		is_good = yes
-		timeout_effect = {
-			random_list = {
-				inv_bo_rel = {
-					activate_mission = SPACE_MISSION_part3
-					set_country_flag = space_mission_ongoing_part3
-					set_country_flag = {
-						flag = Space_Mission_Phase_2_Success
-						days = 14
-					}
-					hidden_effect = {
-						space_mission_fire_first_event = yes
-					}
-				}
-				bo_rel = {
-					clr_country_flag = ongoing_flight
-					set_country_flag = {
-						flag = Space_Mission_Phase_2_Failure
-						days = 14
-					}
-					set_variable_to_random = {
-						var = Space_Mission_Event_Roll
-						min = 1
-						max = 5
-						integer = yes
-					}
-				}
+
+	cwic_space_launch_probe = {
+		icon = generic_research
+		allowed = { OR = { tag = USA tag = SOV } }
+		visible = { has_country_flag = cwic_sp_completed_sp_probe_lunar_flyby }
+		custom_cost_trigger = {
+			OR = {
+				cwic_economy_disabled = yes
+				check_variable = { currentMoney > cwic_space_cost_probe }
 			}
-			clr_country_flag = space_mission_ongoing_part2
+		}
+		custom_cost_text = cwic_space_cost_probe_text
+		fire_only_once = no
+		days_re_enable = 365
+		complete_effect = {
+			set_temp_variable = { cwic_space_launch_cost = cwic_space_cost_probe }
+			custom_effect_tooltip = cwic_space_cost_probe_tt
+			cwic_space_pay_launch = yes
+			cwic_space_update_launch_bonuses = yes
+			add_dynamic_modifier = { modifier = cwic_space_probe_launch days = 180 }
+		}
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 NOT = { cwic_can_afford_upkeep = yes } }
 		}
 	}
-	SPACE_MISSION_part3 = {
-		priority = 10
-		icon = generic_ignite_civil_war
-        days_mission_timeout = modifier@space_mission_mission_length
-		fire_only_once = no
-		activation = {
-			has_country_flag = space_mission_ongoing_part3
-		}
-		# allowed = {
-			# has_country_flag = space_mission_ongoing_part3
-		# }
-		available = {
-			always = no
-		}
+
+	# ---------------------------------------------------------------------
+	# Space goals: started by national focuses with activate_mission.
+	# Complete the project before the timer runs out, or lose face.
+	# ---------------------------------------------------------------------
+	cwic_space_goal_satellite = {
+		icon = generic_propaganda
+		allowed = { OR = { tag = USA tag = SOV } }
+		activation = { always = no }
+		available = { has_country_flag = cwic_sp_completed_sp_payload_early_satellite }
+		days_mission_timeout = 1095
 		is_good = yes
-		timeout_effect = {
-			random_list = {
-				inv_pa_rel = {
-					add_stability = 0.5
-					set_country_flag = {
-						flag = Space_Mission_Phase_3_Success
-						days = 14
-					}
+		fire_only_once = yes
+		complete_effect = { cwic_space_goal_met = yes }
+		timeout_effect = { cwic_space_goal_failed = yes }
+		ai_will_do = { base = 1 }
+	}
+
+	cwic_space_goal_man_in_orbit = {
+		icon = generic_propaganda
+		allowed = { OR = { tag = USA tag = SOV } }
+		activation = { always = no }
+		available = { has_country_flag = cwic_sp_completed_sp_crew_orbital_capsule }
+		days_mission_timeout = 1460
+		is_good = yes
+		fire_only_once = yes
+		complete_effect = { cwic_space_goal_met = yes }
+		timeout_effect = { cwic_space_goal_failed = yes }
+		ai_will_do = { base = 1 }
+	}
+
+	cwic_space_goal_moon_landing = {
+		icon = generic_propaganda
+		allowed = { OR = { tag = USA tag = SOV } }
+		activation = { always = no }
+		available = { has_country_flag = cwic_sp_completed_sp_crew_lunar_capsule }
+		days_mission_timeout = 2920
+		is_good = yes
+		fire_only_once = yes
+		complete_effect = { cwic_space_goal_met = yes }
+		timeout_effect = { cwic_space_goal_failed = yes }
+		ai_will_do = { base = 1 }
+	}
+
+	cwic_space_goal_space_station = {
+		icon = generic_propaganda
+		allowed = { OR = { tag = USA tag = SOV } }
+		activation = { always = no }
+		available = { has_country_flag = cwic_sp_completed_sp_station_orbital_lab }
+		days_mission_timeout = 1825
+		is_good = yes
+		fire_only_once = yes
+		complete_effect = { cwic_space_goal_met = yes }
+		timeout_effect = { cwic_space_goal_failed = yes }
+		ai_will_do = { base = 1 }
+	}
+
+	# ---------------------------------------------------------------------
+	# Apollo-Soyuz: a joint mission with the other superpower in a calm period
+	# ---------------------------------------------------------------------
+	cwic_space_propose_joint_mission = {
+		icon = generic_speech
+		allowed = { OR = { tag = USA tag = SOV } }
+		visible = {
+			has_country_flag = cwic_sp_completed_sp_crew_multi_person_module
+			NOT = { has_global_flag = cwic_space_joint_agreed }
+		}
+		available = {
+			threat < 0.5
+			custom_trigger_tooltip = {
+				tooltip = cwic_space_joint_rival_ready_tt
+				if = {
+					limit = { tag = USA }
+					SOV = { has_country_flag = cwic_sp_completed_sp_crew_multi_person_module }
+					NOT = { has_war_with = SOV }
 				}
-				pa_rel = {
-					add_manpower = 10000
-					set_country_flag = {
-						flag = Space_Mission_Phase_3_Failure
-						days = 14
-					}
-					set_variable_to_random = {
-						var = Space_Mission_Event_Roll
-						min = 1
-						max = 5
-						integer = yes
-					}
+				else = {
+					USA = { has_country_flag = cwic_sp_completed_sp_crew_multi_person_module }
+					NOT = { has_war_with = USA }
 				}
 			}
-			clr_country_flag = space_mission_ongoing_part3
-			clr_country_flag = ongoing_flight
+		}
+		cost = 50
+		days_re_enable = 365
+		fire_only_once = no
+		complete_effect = {
+			if = {
+				limit = { tag = USA }
+				SOV = { country_event = { id = cwic_space_joint.2 } }
+			}
+			else = { USA = { country_event = { id = cwic_space_joint.2 } } }
+		}
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 has_war = yes }
 		}
 	}
 }

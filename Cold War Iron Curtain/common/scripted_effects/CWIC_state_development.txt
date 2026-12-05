@@ -1,0 +1,219 @@
+# State development
+#
+# A state has two independent properties:
+#   size        - its state category, set from population: pastoral, rural, town, large_town,
+#                 city, large_city, metropolis, megalopolis (wasteland, enclave and remote_desert
+#                 are special and never change). The category sets the base building slots.
+#   development - state_development, 0-5 (Pre-Industrial .. Smart). It drives the
+#                 cwic_state_development dynamic modifier: +50% building slots per level and a
+#                 shrinking resource penalty.
+#
+# Development rises through development_progress (0-100), which fills monthly while the state
+# meets state_development_requirements_met. The country pays for it through the development
+# spending policy (development_level_value, 0-4): each level caps monthly spending at a share
+# of GDP, and the funding ratio (cap / what all eligible states need) scales progress.
+# Underfunding slows or stalls progress; it never goes backwards.
+
+# State scope. Initialize or refresh state development.
+cwic_state_development_init = {
+	cwic_state_development_refresh = yes
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = cwic_state_development } } }
+		add_dynamic_modifier = { modifier = cwic_state_development }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+# State scope. Recomputes every cached value that depends on size or development level.
+# Call after changing state_development or the state category.
+cwic_state_development_refresh = {
+	clamp_variable = { var = state_development min = 0 max = 5 }
+
+	# Size: work multiplier, progress per month at full funding, base food consumption
+	if = { limit = { has_state_category = pastoral } set_variable = { development_size_slots = 2 } set_variable = { development_size_cost = 1 } set_variable = { development_rate = 2 } set_temp_variable = { food_size = 0.5 } }
+	else_if = { limit = { has_state_category = rural } set_variable = { development_size_slots = 3 } set_variable = { development_size_cost = 1 } set_variable = { development_rate = 2 } set_temp_variable = { food_size = 0.5 } }
+	else_if = { limit = { has_state_category = town } set_variable = { development_size_slots = 5 } set_variable = { development_size_cost = 1.25 } set_variable = { development_rate = 2 } set_temp_variable = { food_size = 1 } }
+	else_if = { limit = { has_state_category = large_town } set_variable = { development_size_slots = 8 } set_variable = { development_size_cost = 1.6 } set_variable = { development_rate = 1.5 } set_temp_variable = { food_size = 1.75 } }
+	else_if = { limit = { has_state_category = city } set_variable = { development_size_slots = 11 } set_variable = { development_size_cost = 2 } set_variable = { development_rate = 1.5 } set_temp_variable = { food_size = 2.5 } }
+	else_if = { limit = { has_state_category = large_city } set_variable = { development_size_slots = 15 } set_variable = { development_size_cost = 2.25 } set_variable = { development_rate = 1.5 } set_temp_variable = { food_size = 3 } }
+	else_if = { limit = { has_state_category = metropolis } set_variable = { development_size_slots = 21 } set_variable = { development_size_cost = 3 } set_variable = { development_rate = 1 } set_temp_variable = { food_size = 4 } }
+	else_if = { limit = { has_state_category = megalopolis } set_variable = { development_size_slots = 36 } set_variable = { development_size_cost = 3.75 } set_variable = { development_rate = 0.5 } set_temp_variable = { food_size = 6.75 } }
+	else = { set_variable = { development_size_slots = 0 } set_variable = { development_size_cost = 0 } set_variable = { development_rate = 0 } set_temp_variable = { food_size = 0 } }
+
+	# Development level: resource penalty, food multiplier, work for the next level
+	if = { limit = { check_variable = { state_development = 0 } } set_variable = { development_resources_factor = -0.60 } set_temp_variable = { food_dev = 1 } set_variable = { development_level_cost = 1 } }
+	else_if = { limit = { check_variable = { state_development = 1 } } set_variable = { development_resources_factor = -0.50 } set_temp_variable = { food_dev = 2 } set_variable = { development_level_cost = 2 } }
+	else_if = { limit = { check_variable = { state_development = 2 } } set_variable = { development_resources_factor = -0.35 } set_temp_variable = { food_dev = 2 } set_variable = { development_level_cost = 3 } }
+	else_if = { limit = { check_variable = { state_development = 3 } } set_variable = { development_resources_factor = -0.20 } set_temp_variable = { food_dev = 4 } set_variable = { development_level_cost = 4 } }
+	else_if = { limit = { check_variable = { state_development = 4 } } set_variable = { development_resources_factor = -0.10 } set_temp_variable = { food_dev = 4 } set_variable = { development_level_cost = 0 } }
+	else = { set_variable = { development_resources_factor = 0 } set_temp_variable = { food_dev = 6.5 } set_variable = { development_level_cost = 0 } }
+
+	# Job density multiplier used by cwic_calc_state_output: 1 at Pre-Industrial .. 6 at Smart
+	set_variable = { development_jobs_mult = state_development }
+	add_to_variable = { development_jobs_mult = 1 }
+	set_variable = { development_slots_factor = state_development }
+	multiply_variable = { development_slots_factor = 0.5 }
+	set_variable = { development_slots_mult = development_slots_factor }
+	add_to_variable = { development_slots_mult = 1 }
+	set_variable = { food_consumption_base = food_size }
+	multiply_variable = { food_consumption_base = food_dev }
+
+	# Special categories keep only their own category values
+	if = {
+		limit = { check_variable = { development_rate = 0 } }
+		set_variable = { development_slots_factor = 0 }
+		set_variable = { development_slots_mult = 1 }
+		set_variable = { development_resources_factor = 0 }
+	}
+	add_to_variable = { sd_view_dirty = 1 }
+}
+
+# State scope. Instant level changes, used by the progress tick, focuses, events and damage.
+cwic_development_level_up = {
+	if = {
+		limit = { check_variable = { state_development < 5 } }
+		add_to_variable = { state_development = 1 }
+	}
+	set_variable = { development_progress = 0 }
+	cwic_state_development_refresh = yes
+}
+# State scope. Content API: set the development level.
+#	set_temp_variable = { development_level_target = 2 } cwic_set_development_level = yes
+cwic_set_development_level = {
+	set_variable = { state_development = development_level_target }
+	set_variable = { development_progress = 0 }
+	cwic_state_development_refresh = yes
+}
+
+# State scope. Content API: add development progress (0-100 per level); a full bar
+# levels the state up. Works with the economy simulation disabled too, since only
+# the monthly funded progress is part of the simulation.
+#	set_temp_variable = { development_progress_change = 10 } cwic_add_development_progress = yes
+cwic_add_development_progress = {
+	if = {
+		limit = { check_variable = { state_development < 5 } }
+		add_to_variable = { development_progress = development_progress_change }
+		if = {
+			limit = { check_variable = { development_progress > 99.99 } }
+			cwic_development_level_up = yes
+		}
+	}
+}
+
+cwic_development_level_down = {
+	if = {
+		limit = { check_variable = { state_development > 0 } }
+		subtract_from_variable = { state_development = 1 }
+	}
+	set_variable = { development_progress = 0 }
+	cwic_state_development_refresh = yes
+}
+
+# State scope, monthly, ROOT = owner. Keeps the size category in line with population and
+# advances development. Each eligible state adds what it needs this month to
+# ROOT.development_need_next and progresses at its rate times last month's funding ratio.
+cwic_development_state_tick = {
+	if = {
+		limit = { NOT = { has_variable = development_jobs_mult } }
+		cwic_state_development_init = yes
+	}
+	if = {
+		limit = { check_variable = { development_rate > 0 } }
+		if = { limit = { state_population_k < 500 NOT = { has_state_category = pastoral } } set_state_category = pastoral cwic_state_development_refresh = yes }
+		else_if = { limit = { state_population_k > 499 state_population_k < 2000 NOT = { has_state_category = rural } } set_state_category = rural cwic_state_development_refresh = yes }
+		else_if = { limit = { state_population_k > 1999 state_population_k < 3000 NOT = { has_state_category = town } } set_state_category = town cwic_state_development_refresh = yes }
+		else_if = { limit = { state_population_k > 2999 state_population_k < 5000 NOT = { has_state_category = large_town } } set_state_category = large_town cwic_state_development_refresh = yes }
+		else_if = { limit = { state_population_k > 4999 state_population_k < 7000 NOT = { has_state_category = city } } set_state_category = city cwic_state_development_refresh = yes }
+		else_if = { limit = { state_population_k > 6999 state_population_k < 10000 NOT = { has_state_category = large_city } } set_state_category = large_city cwic_state_development_refresh = yes }
+		else_if = { limit = { state_population_k > 9999 state_population_k < 15000 NOT = { has_state_category = metropolis } } set_state_category = metropolis cwic_state_development_refresh = yes }
+		else_if = { limit = { state_population_k > 14999 NOT = { has_state_category = megalopolis } } set_state_category = megalopolis cwic_state_development_refresh = yes }
+	}
+	if = {
+		limit = {
+			check_variable = { development_rate > 0 }
+			is_controlled_by = ROOT
+			NOT = { has_state_flag = development_paused }
+			state_development_requirements_met = yes
+		}
+		# Monthly need = level work x size multiplier x monthly rate / 100
+		set_temp_variable = { dev_need = development_level_cost }
+		multiply_temp_variable = { dev_need = development_size_cost }
+		multiply_temp_variable = { dev_need = development_rate }
+		divide_temp_variable = { dev_need = 100 }
+		add_to_variable = { ROOT.development_need_next = dev_need }
+
+		set_variable = { development_monthly_gain = development_rate }
+		multiply_variable = { development_monthly_gain = ROOT.development_funding }
+		add_to_variable = { development_progress = development_monthly_gain }
+		add_to_variable = { ROOT.development_states_active_next = 1 }
+		set_variable = { development_funding_seen = ROOT.development_funding }
+		if = {
+			limit = { check_variable = { development_progress > 99.99 } }
+			cwic_development_level_up = yes
+		}
+		# State screen toggle: lit only while this state is actually gaining development
+		if = {
+			limit = { check_variable = { development_monthly_gain > 0 } }
+			set_variable = { development_pause_frame = 1 }
+		}
+		else = { set_variable = { development_pause_frame = 2 } }
+		# Years to the next level at the current gain, for the state screen
+		set_variable = { development_eta_years = 0 }
+		if = {
+			limit = { check_variable = { development_monthly_gain > 0 } }
+			set_variable = { development_eta_years = 100 }
+			subtract_from_variable = { development_eta_years = development_progress }
+			divide_variable = { development_eta_years = development_monthly_gain }
+			divide_variable = { development_eta_years = 12 }
+		}
+	}
+	else_if = {
+		limit = { has_state_flag = development_paused }
+		add_to_variable = { ROOT.development_states_paused_next = 1 }
+		set_variable = { development_pause_frame = 2 }
+	}
+	else_if = {
+		limit = { check_variable = { state_development < 4 } check_variable = { development_rate > 0 } }
+		add_to_variable = { ROOT.development_states_blocked_next = 1 }
+		set_variable = { development_pause_frame = 2 }
+	}
+}
+
+# Country scope, monthly, after the state ticks. Pays for this month's progress, then sets the
+# funding ratio the states use next month.
+cwic_development_country_tick = {
+	set_variable = { development_expenditure = development_need_next }
+	multiply_variable = { development_expenditure = development_funding }
+
+	set_variable = { development_spending_cap = cwic_gdp_monthly }
+	if = { limit = { check_variable = { development_level_value = 1 } } multiply_variable = { development_spending_cap = global.development_policy_rate_1 } }
+	else_if = { limit = { check_variable = { development_level_value = 2 } } multiply_variable = { development_spending_cap = global.development_policy_rate_2 } }
+	else_if = { limit = { check_variable = { development_level_value = 3 } } multiply_variable = { development_spending_cap = global.development_policy_rate_3 } }
+	else_if = { limit = { check_variable = { development_level_value = 4 } } multiply_variable = { development_spending_cap = global.development_policy_rate_4 } }
+	else = { set_variable = { development_spending_cap = 0 } }
+
+	set_variable = { development_need = development_need_next }
+	set_variable = { development_need_next = 0 }
+	set_variable = { development_states_active = development_states_active_next }
+	set_variable = { development_states_paused = development_states_paused_next }
+	set_variable = { development_states_blocked = development_states_blocked_next }
+	set_variable = { development_states_active_next = 0 }
+	set_variable = { development_states_paused_next = 0 }
+	set_variable = { development_states_blocked_next = 0 }
+	set_variable = { development_funding = 0 }
+	if = {
+		limit = { check_variable = { development_need > 0 } }
+		set_variable = { development_funding = development_spending_cap }
+		divide_variable = { development_funding = development_need }
+		clamp_variable = { var = development_funding min = 0 max = 1 }
+	}
+}
+
+# Country scope. Sets the development spending policy to policy_level_target_temp (0-4).
+cwic_set_development_policy = {
+	set_variable = { development_level_value = policy_level_target_temp }
+	clamp_variable = { var = development_level_value min = 0 max = 4 }
+	set_variable = { development_slider_gui = development_level_value }
+	multiply_variable = { development_slider_gui = 40 }
+	add_to_variable = { development_slider_gui = 54 }
+}

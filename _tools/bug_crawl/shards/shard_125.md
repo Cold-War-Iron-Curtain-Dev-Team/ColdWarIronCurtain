@@ -1,0 +1,112 @@
+# shard_125
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/ai_strategy_plans/USA_alternate_strategy_plan.txt` lines 1-2081
+- `common/ai_strategy_plans/USA_historical_strategy_plan.txt` lines 1-518
+- `common/ai_strategy_plans/USA_strategy_plan.txt` lines 1-88
+- `common/ai_strategy_plans/VIE_historical_strategy_plan.txt` lines 1-66
+- `common/ai_strategy_plans/VIN_historical_strategy_plan.txt` lines 1-44
+- `common/ai_strategy_plans/WGR_strategy_plan.txt` lines 1-113
+- `common/ai_strategy_plans/YAN_strategy_plans.txt` lines 1-59
+- `common/ai_strategy_plans/YUG_strategy_plan.txt` lines 1-45
+- `common/ai_strategy_plans/_research_strategy_plans.txt` lines 1-32
+- `common/ai_templates/generic.txt` lines 1-611
+- `common/ai_templates/templates_USA.txt` lines 1-196
+- `common/ai_templates/templates_stellar.txt` lines 1-1034
+- `common/autonomous_states/China.txt` lines 1-81
+- `common/autonomous_states/Crown_Domain.txt` lines 1-73
+- `common/autonomous_states/Eastern_Bloc.txt` lines 1-114
+- `common/autonomous_states/Expeditionary_Force.txt` lines 1-63
+- `common/autonomous_states/Indon_Union.txt` lines 1-65
+- `common/autonomous_states/Protectorate.txt` lines 1-55
+- `common/autonomous_states/UN_Trust_Territory.txt` lines 1-54
+- `common/autonomous_states/associated_state.txt` lines 1-62
+- `common/autonomous_states/colony.txt` lines 1-68
+- `common/autonomous_states/dominion.txt` lines 1-42
+- `common/autonomous_states/indonesia_autonomy.txt` lines 1-72
+- `common/autonomous_states/integrated_puppet.txt` lines 1-51
+- `common/autonomous_states/lar_collaboration_government.txt` lines 1-46
+- `common/autonomous_states/nsb_personal_union.txt` lines 1-57
+- `common/autonomous_states/puppet.txt` lines 1-46
+- `common/autonomous_states/supervised_state.txt` lines 1-68
+- `common/autonomous_states/usa_major_non_nato_ally.txt` lines 1-42
+- `common/bookmarks/1980.txt` lines 1-190
+- `common/bookmarks/the_gathering_storm.txt` lines 1-543
+- `common/bop/DDR.txt` lines 1-114
+- `common/bop/FRA.txt` lines 1-114
+- `common/bop/ICE.txt` lines 1-44
+- `common/bop/INO.txt` lines 1-122
+- `common/bop/JAP.txt` lines 1-337
+- `common/bop/MAL.txt` lines 1-126
+- `common/bop/NEP.txt` lines 1-362
+- `common/bop/PRC.txt` lines 1-136
+- `common/bop/SOV.txt` lines 1-44
+- `common/bop/WGR.txt` lines 1-111
+- `common/buildings/00__societalbuildings.txt` lines 1-216
+- `common/buildings/00_buildings.txt` lines 1-744
+- `common/buildings/01_landmark_buildings.txt` lines 1-760
+- `common/characters/ABK.txt` lines 1-34
+- `common/characters/ACH.txt` lines 1-15
+- `common/characters/ADR.txt` lines 1-135
+- `common/characters/AFG.txt` lines 1-82
+- `common/characters/ALB.txt` lines 1-143
+- `common/characters/ALG.txt` lines 1-16
+- `common/characters/ANG.txt` lines 1-52
+- `common/characters/ANR.txt` lines 1-24
+- `common/characters/ARA.txt` lines 1-43
+- `common/characters/ARG.txt` lines 1-38
+- `common/characters/ARG_Naval_Leaders.txt` lines 1-19
+- `common/characters/ARM.txt` lines 1-26
+- `common/characters/ASS.txt` lines 1-15
+- `common/characters/AST.txt` lines 1-794
+- `common/characters/AST_Naval_Leaders.txt` lines 1-375
+- `common/characters/AZK.txt` lines 1-10
+- `common/characters/AZR.txt` lines 1-14
+- `common/characters/BAN.txt` lines 1-87
+- `common/characters/BAY.txt` lines 1-1
+- `common/characters/BCP.txt` lines 1-216
+- `common/characters/BEL.txt` lines 1-200
+- `common/characters/BEL_Naval_Leaders.txt` lines 1-75
+- `common/characters/BFR.txt` lines 1-55
+- `common/characters/BHU.txt` lines 1-35
+- `common/characters/BLR.txt` lines 1-26
+- `common/characters/BRA.txt` lines 1-235
+- `common/characters/BRA_Naval_Leaders.txt` lines 1-18
+- `common/characters/BRM.txt` lines 1-198
+- `common/characters/BRU.txt` lines 1-107
+- `common/characters/BUL_Army.txt` lines 1-121
+- `common/characters/BUT.txt` lines 1-17
+- `common/characters/CAM.txt` lines 1-211
+- `common/characters/CAN.txt` lines 1-135
+- `common/characters/CAR.txt` lines 1-39
+- `common/characters/CCC.txt` lines 1-173
+- `common/characters/CHE.txt` lines 1-14
+- `common/characters/CHI.txt` lines 1-2674
+- `common/characters/CHI_Naval_Leaders.txt` lines 1-219
+- `common/characters/CHL.txt` lines 1-212
+- `common/characters/CHN.txt` lines 1-43
+- `common/characters/CIS.txt` lines 1-14
+- `common/characters/COG.txt` lines 1-57
+- `common/characters/COL_CLL_CLM_FRC_ELN.txt` lines 1-97
+- `common/characters/COP.txt` lines 1-17
+- `common/characters/CPB.txt` lines 1-26
+- `common/characters/CPS.txt` lines 1-36
+- `common/characters/CRO.txt` lines 1-22
+- `common/characters/CUB_MIL.txt` lines 1-76
+- `common/characters/CWIC_USA_Utah_characters.txt` lines 1-50
+- `common/characters/DAR.txt` lines 1-58
+- `common/characters/DDR.txt` lines 1-423
+- `common/characters/DDR_Naval_Leaders.txt` lines 1-19
+
+## Phase 1 findings touching these files
+
+- [Unknown `key = yes/no` (undefined scripted effect/trigger or silently ignored typo)] `can_declare_war_without_wargoal_when_in_war = yes/no` at `common/autonomous_states/associated_state.txt:13`, `common/autonomous_states/colony.txt:13`, `common/autonomous_states/Crown_Domain.txt:22` (+5 more)
+- [Unknown `key = yes/no` (undefined scripted effect/trigger or silently ignored typo)] `can_occupy_non_war = yes/no` at `common/autonomous_states/associated_state.txt:22`, `common/autonomous_states/colony.txt:22`, `common/autonomous_states/Crown_Domain.txt:31` (+5 more)
+- [country flags set but never checked] `mal_ethnic_center_stability` set at `common/bop/MAL.txt:69` (cleared too)
+- [country flags set but never checked] `mal_ethnic_chinese_dominance` set at `common/bop/MAL.txt:91`
+- [country flags set but never checked] `mal_ethnic_malay_dominance` set at `common/bop/MAL.txt:24`
+- [country flags set but never checked] `nep_cpn_hegemony` set at `common/bop/NEP.txt:314`, `common/bop/NEP.txt:357` (cleared too)
+- [country flags set but never checked] `nep_dem_hegemony` set at `common/bop/NEP.txt:228`, `common/bop/NEP.txt:267` (cleared too)
+- [country flags set but never checked] `nep_rana_hegemony` set at `common/bop/NEP.txt:51`, `common/bop/NEP.txt:97` (cleared too)
+- [country flags set but never checked] `nep_shah_hegemony` set at `common/bop/NEP.txt:142`, `common/bop/NEP.txt:184` (cleared too)

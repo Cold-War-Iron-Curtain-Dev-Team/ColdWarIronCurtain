@@ -1,0 +1,135 @@
+# shard_040
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/Egypt_50s_Flavor.txt` lines 1-752
+- `events/ElectionEvents.txt` lines 1-723
+- `events/Eritrean_War.txt` lines 1-249
+- `events/Ethiopia 50s.txt` lines 1-556
+- `events/Ethiopia 60s.txt` lines 1-924
+- `events/Ethiopia 70s.txt` lines 1-237
+- `events/Ethiopia 80s.txt` lines 1-26
+- `events/Europe_Commodore_Events.txt` lines 1-403
+- `events/Eurovision.txt` lines 1-239
+- `events/FFL.txt` lines 1-1163
+- `events/FIN_1990s.txt` lines 1-391
+- `events/FRE_Atlante_Events.txt` lines 1-93
+- `events/FRE_Chanson_Events.txt` lines 1-28
+- `events/FRE_Dien_Bien_Response_Events.txt` lines 1-137
+- `events/FRE_Events.txt` lines 1-2954
+- `events/FRE_Highlands_Events.txt` lines 1-77
+- `events/FRE_Hoa_Binh_Response_Events.txt` lines 1-38
+- `events/FRE_Limited_Operation_Events.txt` lines 1-30
+- `events/FRE_Lower_Laos_Events.txt` lines 1-24
+- `events/FRE_Northwest_Response_Events.txt` lines 1-126
+- `events/FRE_Operation_Events.txt` lines 1-39
+- `events/FRE_Pollux_Events.txt` lines 1-150
+- `events/FRE_Preparation_Events.txt` lines 1-140
+- `events/Finland.txt` lines 1-2192
+- `events/First_Iraqi_Kurdish_War.txt` lines 1-502
+- `events/France.txt` lines 1-3966
+- `events/French_Communist.txt` lines 1-52
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `egypt_suez.1` (country_event) defined `events/Egypt_50s_Flavor.txt:725` — is_triggered_only
+- [Events defined but never fired] `farouk_gang.6` (country_event) defined `events/Egypt_50s_Flavor.txt:210` — is_triggered_only
+- [global flags set but never checked] `egypt_free_officer_coup` set at `events/Egypt_50s_Flavor.txt:299`
+- [global flags set but never checked] `negotiaiton_fail_suez` set at `events/Egypt_50s_Flavor.txt:745`
+- [Events defined but never fired] `ERI_Eritrean_War.3` (country_event) defined `events/Eritrean_War.txt:134` — is_triggered_only
+- [Events defined but never fired] `ERI_Eritrean_War.4` (country_event) defined `events/Eritrean_War.txt:150` — is_triggered_only
+- [Events defined but never fired] `ETH_Eritrean_War.3` (country_event) defined `events/Eritrean_War.txt:36` — is_triggered_only
+- [Events defined but never fired] `ETH_Eritrean_War.4` (country_event) defined `events/Eritrean_War.txt:52` — is_triggered_only
+- [country flags checked but never set] `has_prepared_famine_relief` checked at `events/Ethiopia 50s.txt:486`
+- [Events defined but never fired] `ethparty.1` (country_event) defined `events/Ethiopia 60s.txt:558` — is_triggered_only
+- [Events defined but never fired] `ethparty.2` (country_event) defined `events/Ethiopia 60s.txt:593` — is_triggered_only
+- [Events defined but never fired] `ffl.1` (country_event) defined `events/FFL.txt:3` — is_triggered_only
+- [Events defined but never fired] `ffl.10` (country_event) defined `events/FFL.txt:340` — is_triggered_only
+- [Events defined but never fired] `ffl.11` (country_event) defined `events/FFL.txt:382` — is_triggered_only
+- [Events defined but never fired] `ffl.12` (country_event) defined `events/FFL.txt:424` — is_triggered_only
+- [Events defined but never fired] `ffl.13` (country_event) defined `events/FFL.txt:466` — is_triggered_only
+- [Events defined but never fired] `ffl.14` (country_event) defined `events/FFL.txt:258` — is_triggered_only
+- [Events defined but never fired] `ffl.16` (country_event) defined `events/FFL.txt:940` — is_triggered_only
+- [Events defined but never fired] `ffl.17` (country_event) defined `events/FFL.txt:176` — is_triggered_only
+- [Events defined but never fired] `ffl.18` (country_event) defined `events/FFL.txt:217` — is_triggered_only
+- [Events defined but never fired] `ffl.19` (country_event) defined `events/FFL.txt:722` — is_triggered_only
+- [Events defined but never fired] `ffl.2` (country_event) defined `events/FFL.txt:49` — is_triggered_only
+- [Events defined but never fired] `ffl.20` (country_event) defined `events/FFL.txt:898` — is_triggered_only
+- [Events defined but never fired] `ffl.21` (country_event) defined `events/FFL.txt:856` — is_triggered_only
+- [Events defined but never fired] `ffl.22` (country_event) defined `events/FFL.txt:676` — is_triggered_only
+- [Events defined but never fired] `ffl.23` (country_event) defined `events/FFL.txt:814` — is_triggered_only
+- [Events defined but never fired] `ffl.24` (country_event) defined `events/FFL.txt:592` — is_triggered_only
+- [Events defined but never fired] `ffl.25` (country_event) defined `events/FFL.txt:982` — is_triggered_only
+- [Events defined but never fired] `ffl.3` (country_event) defined `events/FFL.txt:91` — is_triggered_only
+- [Events defined but never fired] `ffl.30` (country_event) defined `events/FFL.txt:1135` — is_triggered_only
+- [Events defined but never fired] `ffl.4` (country_event) defined `events/FFL.txt:133` — is_triggered_only
+- [Events defined but never fired] `ffl.5` (country_event) defined `events/FFL.txt:768` — is_triggered_only
+- [Events defined but never fired] `ffl.6` (country_event) defined `events/FFL.txt:634` — is_triggered_only
+- [Events defined but never fired] `ffl.7` (country_event) defined `events/FFL.txt:508` — is_triggered_only
+- [Events defined but never fired] `ffl.8` (country_event) defined `events/FFL.txt:550` — is_triggered_only
+- [Events defined but never fired] `ffl.9` (country_event) defined `events/FFL.txt:299` — is_triggered_only
+- [Events defined but never fired] `pmc.1` (country_event) defined `events/FFL.txt:1024` — is_triggered_only
+- [Events defined but never fired] `pmc.2` (country_event) defined `events/FFL.txt:1083` — is_triggered_only
+- [country flags set but never checked] `FIN90_aho_government` set at `common/national_focus/90s_FIN.txt:288`, `events/FIN_1990s.txt:81`
+- [country flags set but never checked] `FIN90_crossroads_opened` set at `common/national_focus/90s_FIN.txt:16`, `events/FIN_1990s.txt:13`
+- [country flags set but never checked] `FIN90_holkeri_continuity` set at `events/FIN_1990s.txt:93`
+- [country flags set but never checked] `FIN90_left_coalition` set at `events/FIN_1990s.txt:102`
+- [country flags set but never checked] `FIN90_lipponen_rainbow` set at `common/national_focus/90s_FIN.txt:356`, `events/FIN_1990s.txt:222`
+- [country flags set but never checked] `FIN90_nordic_coalition` set at `events/FIN_1990s.txt:236`
+- [country flags set but never checked] `FIN90_populist_coalition` set at `events/FIN_1990s.txt:111`
+- [country flags set but never checked] `FIN90_state_supported_demoscene` set at `events/FIN_1990s.txt:346`
+- [country flags set but never checked] `FRE_De_Lattre_Failure` set at `events/FRE_Events.txt:305`
+- [country flags set but never checked] `FRE_De_Lattre_Success` set at `events/FRE_Events.txt:258`
+- [country flags set but never checked] `FRE_RC4_Assessment_Failure` set at `events/FRE_Events.txt:135`
+- [country flags set but never checked] `FRE_RC4_Assessment_Success` set at `events/FRE_Events.txt:91`
+- [country flags set but never checked] `FRE_Revers_Report_Failure` set at `events/FRE_Events.txt:203`
+- [country flags set but never checked] `FRE_Revers_Report_Success` set at `events/FRE_Events.txt:167`
+- [Events defined but never fired] `fin.11` (news_event) defined `events/Finland.txt:291` — is_triggered_only
+- [Events defined but never fired] `fin.14` (country_event) defined `events/Finland.txt:371` — is_triggered_only
+- [Events defined but never fired] `fin.15` (country_event) defined `events/Finland.txt:383` — is_triggered_only
+- [Events defined but never fired] `fin.16` (country_event) defined `events/Finland.txt:395` — is_triggered_only
+- [Events defined but never fired] `fin.17` (country_event) defined `events/Finland.txt:407` — is_triggered_only
+- [Events defined but never fired] `fin.19` (country_event) defined `events/Finland.txt:441` — is_triggered_only
+- [Events defined but never fired] `fin.22` (country_event) defined `events/Finland.txt:509` — is_triggered_only
+- [Events defined but never fired] `fin.24` (country_event) defined `events/Finland.txt:575` — is_triggered_only
+- [Events defined but never fired] `fin.25` (country_event) defined `events/Finland.txt:594` — is_triggered_only
+- [Events defined but never fired] `fin.28` (news_event) defined `events/Finland.txt:633` — is_triggered_only
+- [Events defined but never fired] `fin.49` (country_event) defined `events/Finland.txt:1007` — is_triggered_only
+- [Events defined but never fired] `nfc.10` (country_event) defined `events/Finland.txt:1503` — is_triggered_only
+- [country flags set but never checked] `FIN_csce_completed` set at `events/Finland.txt:1321`
+- [country flags set but never checked] `FIN_loviisa_online` set at `events/Finland.txt:1381`
+- [country flags set but never checked] `FIN_poikkeuslaki_event_handled` set at `events/Finland.txt:1398`
+- [country flags set but never checked] `FIN_ustinov_rejected` set at `events/Finland.txt:1338`
+- [Events defined but never fired] `IRQ_Insurgency_Options.1` (country_event) defined `events/First_Iraqi_Kurdish_War.txt:42` — is_triggered_only
+- [Events defined but never fired] `IRQ_Insurgency_Options.2` (country_event) defined `events/First_Iraqi_Kurdish_War.txt:58` — is_triggered_only
+- [Events defined but never fired] `KURD_SIX_DAY.1` (news_event) defined `events/First_Iraqi_Kurdish_War.txt:447` — is_triggered_only
+- [Events defined but never fired] `KURD_SIX_DAY.2` (news_event) defined `events/First_Iraqi_Kurdish_War.txt:464` — is_triggered_only
+- [Events defined but never fired] `KURD_SIX_DAY.3` (news_event) defined `events/First_Iraqi_Kurdish_War.txt:485` — is_triggered_only
+- [Events defined but never fired] `KUR_Insurgency_Options.1` (country_event) defined `events/First_Iraqi_Kurdish_War.txt:139` — is_triggered_only
+- [Events defined but never fired] `KUR_Insurgency_Options.2` (country_event) defined `events/First_Iraqi_Kurdish_War.txt:155` — is_triggered_only
+- [Events defined but never fired] `Rawanduz_Campaign.2` (news_event) defined `events/First_Iraqi_Kurdish_War.txt:405` — is_triggered_only
+- [Events defined but never fired] `Rawanduz_Campaign.3` (news_event) defined `events/First_Iraqi_Kurdish_War.txt:426` — is_triggered_only
+- [Events defined but never fired] `ALG_Comp.5` (news_event) defined `events/France.txt:2620` — is_triggered_only
+- [Events defined but never fired] `algerian_war_news.1` (news_event) defined `events/France.txt:3102` — is_triggered_only
+- [Events defined but never fired] `algerian_war_news.2` (news_event) defined `events/France.txt:3117` — is_triggered_only
+- [Events defined but never fired] `fra.1` (news_event) defined `events/France.txt:2947` — is_triggered_only
+- [Events defined but never fired] `fra.10` (news_event) defined `events/France.txt:3040` — is_triggered_only
+- [Events defined but never fired] `fra.2` (country_event) defined `events/France.txt:2963` — is_triggered_only
+- [Events defined but never fired] `fra.23` (news_event) defined `events/France.txt:3816` — is_triggered_only
+- [Events defined but never fired] `fra.4` (country_event) defined `events/France.txt:2987` — is_triggered_only
+- [Events defined but never fired] `fra.7` (news_event) defined `events/France.txt:3000` — is_triggered_only
+- [Events defined but never fired] `fra.9` (news_event) defined `events/France.txt:3027` — is_triggered_only
+- [Events defined but never fired] `fra_crisis.171` (news_event) defined `events/France.txt:2253` — is_triggered_only
+- [Events defined but never fired] `fra_news.6` (news_event) defined `events/France.txt:3207` — is_triggered_only
+- [Events defined but never fired] `indochina_war.1` (country_event) defined `events/France.txt:2920` — is_triggered_only
+- [country flags checked but never set] `Communist_Coalition` checked at `common/scripted_effects/French_Scripted_Effects.txt:154`, `common/scripted_guis/Parliament.txt:251`, `events/France.txt:1317` (+2 more)
+- [country flags checked but never set] `Gaullist_Coalition` checked at `common/scripted_effects/French_Scripted_Effects.txt:145`, `common/scripted_guis/Parliament.txt:242`, `events/France.txt:1342` (+2 more)
+- [country flags checked but never set] `PMF_1953` checked at `events/France.txt:1709`, `events/France.txt:1719`, `events/French_Elections.txt:1676`
+- [country flags set but never checked] `PM_Daniel_Mayer` set at `events/France.txt:1193`
+- [country flags set but never checked] `PM_Paul_Ramadier` set at `events/France.txt:1182`
+- [country flags set but never checked] `PM_Portrait_Andre_Malraux` set at `events/France.txt:758`
+- [country flags set but never checked] `PM_Portrait_Michel_Debre` set at `events/France.txt:798`
+- [country flags set but never checked] `PM_Portrait_Rene_Coty` set at `events/France.txt:868`
+- [country flags set but never checked] `PM_Robert_Schuman` set at `events/France.txt:912`
+- [country flags set but never checked] `Pierre_PM` set at `events/France.txt:1968`
+- [country flags set but never checked] `sakiet_sidi_bombed` set at `events/France.txt:1822`

@@ -48,12 +48,7 @@ add_namespace = JAP_reconstruction
                 set_variable = { JAP_Latest_Elected_Government_Type = 2 }
                 JAP_Leader_Change = yes
                 JAP_National_Focus_Clean_Up = yes
-                add_country_leader_role = {
-                    character = JAP_ichiro_hatoyama
-                    promote_leader = yes
-                    country_leader = { ideology = boryu_conservatism }
-                }
-                promote_character = JAP_ichiro_hatoyama
+                promote_character = { character = JAP_ichiro_hatoyama ideology = boryu_conservatism }
                 set_country_flag = JAP_Ichiro_Hatoyama_Prime_Minister
                 mark_focus_tree_layout_dirty = yes
                 complete_national_focus = JAP_The_Hatoyama_Administration
@@ -74,12 +69,7 @@ add_namespace = JAP_reconstruction
                 set_variable = { JAP_Latest_Elected_Government_Type = 2 }
                 JAP_Leader_Change = yes
                 JAP_National_Focus_Clean_Up = yes
-                add_country_leader_role = {
-                    character = JAP_tanzan_ishibashi
-                    promote_leader = yes
-                    country_leader = { ideology = boryu_conservatism }
-                }
-                promote_character = JAP_tanzan_ishibashi
+                promote_character = { character = JAP_tanzan_ishibashi ideology = boryu_conservatism }
                 set_country_flag = JAP_Tanzan_Ishibashi_Prime_Minister
                 mark_focus_tree_layout_dirty = yes
                 complete_national_focus = JAP_The_Ishibashi_Administration
@@ -100,12 +90,7 @@ add_namespace = JAP_reconstruction
                 set_variable = { JAP_Latest_Elected_Government_Type = 2 }
                 JAP_Leader_Change = yes
                 JAP_National_Focus_Clean_Up = yes
-                add_country_leader_role = {
-                    character = JAP_nobusuke_kishi
-                    promote_leader = yes
-                    country_leader = { ideology = boryu_conservatism }
-                }
-                promote_character = JAP_nobusuke_kishi
+                promote_character = { character = JAP_nobusuke_kishi ideology = boryu_conservatism }
                 set_country_flag = JAP_Nobusuke_Kishi_Prime_Minister
                 mark_focus_tree_layout_dirty = yes
                 complete_national_focus = JAP_The_Kishi_Administration
@@ -126,12 +111,7 @@ add_namespace = JAP_reconstruction
                 set_variable = { JAP_Latest_Elected_Government_Type = 1 }
                 JAP_Leader_Change = yes
                 JAP_National_Focus_Clean_Up = yes
-                add_country_leader_role = {
-                    character = JAP_hayato_ikeda
-                    promote_leader = yes
-                    country_leader = { ideology = honryu_conservativism }
-                }
-                promote_character = JAP_hayato_ikeda
+                promote_character = { character = JAP_hayato_ikeda ideology = honryu_conservativism }
                 set_country_flag = JAP_Ikeda_Hayato_Prime_Minister
                 mark_focus_tree_layout_dirty = yes
                 complete_national_focus = JAP_The_Ikeda_Administration
@@ -152,12 +132,7 @@ add_namespace = JAP_reconstruction
                 set_variable = { JAP_Latest_Elected_Government_Type = 1 }
                 JAP_Leader_Change = yes
                 JAP_National_Focus_Clean_Up = yes
-                add_country_leader_role = {
-                    character = JAP_eisaku_sato
-                    promote_leader = yes
-                    country_leader = { ideology = honryu_conservativism }
-                }
-                promote_character = JAP_eisaku_sato
+                promote_character = { character = JAP_eisaku_sato ideology = honryu_conservativism }
                 set_country_flag = JAP_Eisaku_Sato_Prime_Minister
                 mark_focus_tree_layout_dirty = yes
                 complete_national_focus = JAP_Sato_Administration
@@ -333,12 +308,14 @@ add_namespace = JAP_reconstruction
                         set_variable = { BUL.trade_embargo_check^JAP = 1 }
                     }
                 }
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
-                JAP_Decrease_GHQ_Influence = yes
+                if = {
+                    limit = { tag = JAP }
+                    remove_ideas = {
+                        JAP_GHQ_Influence_1_idea JAP_GHQ_Influence_2_idea JAP_GHQ_Influence_3_idea
+                        JAP_GHQ_Influence_4_idea JAP_GHQ_Influence_5_idea
+                    }
+                    add_ideas = JAP_Post_Occupation_Readjustment
+                }
             }
         }
         option = {
@@ -417,10 +394,7 @@ add_namespace = JAP_reconstruction
         desc = jap_treaty.6.d
         picture = GFX_JAP_SOV_Event_6
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -731,9 +705,9 @@ add_namespace = JAP_reconstruction
         option = {
             name = jap_yoshida.4.a
                 custom_effect_tooltip = JAP_National_Diet_cabinet_approval_increase_1_tt
+                set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
                 Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
                 hidden_effect = {
-                    set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = 0.1 }
                     JAP_cabinet_approval_increase_1 = yes
                     country_event = { id = jap_yoshida.5 days = 55 }
                 }
@@ -872,7 +846,7 @@ add_namespace = JAP_reconstruction
 			set_temp_variable = { JAP_Peace_Deal_Mission_support_JAP_var_temp = -0.1 }
 			Add_JAP_Peace_Deal_Mission_support_JAP_var = yes
             hidden_effect = {
-                JAP_cabinet_approval_increase_1 = yes
+                JAP_cabinet_approval_decrease_1 = yes
                 country_event = { id = jap_yoshida.9 days = 55 }
             }
         }
@@ -919,18 +893,20 @@ add_namespace = JAP_reconstruction
         immediate = {}
         option = {
             name = jap_yoshida.10.a
-            complete_national_focus = JAP_ReMilitarisation_of_Japan
             hidden_effect = {
                 set_country_flag = JAP_Dulless_Request
                 mark_focus_tree_layout_dirty = yes
+                complete_national_focus = JAP_Dulless_Request
+                complete_national_focus = JAP_ReMilitarisation_of_Japan
             }
         }
         option = {
-            name = jap_yoshida.10.a
-            complete_national_focus = JAP_DeMilitarisation_of_Japan
+            name = jap_yoshida.10.b
             hidden_effect = {
                 set_country_flag = JAP_Dulless_Request
                 mark_focus_tree_layout_dirty = yes
+                complete_national_focus = JAP_Dulless_Request
+                complete_national_focus = JAP_DeMilitarisation_of_Japan
                 country_event = { id = jap_yoshida.11 days = 14 }
             }
         }
@@ -946,12 +922,14 @@ add_namespace = JAP_reconstruction
         immediate = {}
         option = { #Plan C
             name = jap_yoshida.11.a
+            ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
             complete_national_focus = JAP_Reject_US_Military_Base_in_Japan
             hidden_effect = {
             }
         }
         option = { #Plan D
-            name = jap_yoshida.11.a
+            name = jap_yoshida.11.b
+            ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
             complete_national_focus = JAP_Acknowledge_US_Military_Base_in_Japan
             hidden_effect = {
             }
@@ -993,7 +971,7 @@ add_namespace = JAP_reconstruction
         option = {
             name = jap_yoshida.13.a
             hidden_effect = {
-                complete_national_focus = JAP_Japan_Joins_United_Nations
+                complete_national_focus = JAP_Overall_Peace
             }
         }
 	}
@@ -1008,10 +986,11 @@ add_namespace = JAP_reconstruction
         immediate = {}
         option = {
             name = jap_yoshida.14.a
-            swap_ideas = {
-                remove_idea = unrecognized_state
-                add_idea = un_member
-            }
+            set_temp_variable = { un_q_target = JAP.id }
+            set_temp_variable = { un_q_action = 17 }
+            set_temp_variable = { un_q_state = 0 }
+            set_temp_variable = { un_q_id = 0 }
+            UN_QUEUE_SCRIPTED_RESOLUTION = yes
             hidden_effect = {
             }
         }
@@ -1139,11 +1118,12 @@ add_namespace = JAP_reconstruction
         immediate = {
             hidden_effect = {
                 set_country_flag = JAP_Formation_of_Kaishinto
-                add_to_variable = { Jiyuto_H_Seats = 7 }
-                add_to_variable = { Ronoto_Seats = -7 }
+                set_temp_variable = { ronoto_seats_to_transfer = Ronoto_Seats }
+                clamp_temp_variable = { var = ronoto_seats_to_transfer min = 0 max = 7 }
+                add_to_variable = { Jiyuto_H_Seats = ronoto_seats_to_transfer }
+                subtract_from_variable = { Ronoto_Seats = ronoto_seats_to_transfer }
                 set_variable = { Minshuto_Seats = 0 }
                 set_variable = { Kokukyoto_Seats = 0 }
-                set_variable = { Ronoto_Seats = 0 }
                 JAP_LHC_election_result_tier_effect = yes
             }
         }
@@ -1171,12 +1151,7 @@ add_namespace = JAP_reconstruction
         option = {
             name = jap_yoshida.22.a
             custom_effect_tooltip = JAP_1953_Election_Hatoyama_tt
-            add_country_leader_role = {
-                character = JAP_ichiro_hatoyama
-                promote_leader = yes
-                country_leader = { ideology = boryu_conservatism }
-            }
-            promote_character = JAP_ichiro_hatoyama
+            promote_character = { character = JAP_ichiro_hatoyama ideology = boryu_conservatism }
         }
 	}
 	country_event = { #25th Elections 1952 ### 順番が逆になってしまったTT
@@ -2429,12 +2404,6 @@ add_namespace = JAP_reconstruction
                     }
                     JAP_Big_Event_Hatoyama_Effect = yes
                 }
-                if = {
-                    limit = {
-                        JAP = { is_ai = no }
-                    }
-                    JAP_Big_Event_Hatoyama_Effect = yes
-                }
                 JAP_LHC_election_result_effect = yes
             }
         }
@@ -2452,12 +2421,23 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.2.d
         picture = GFX_JAP_Yoshida_Hatoyama_Event
         is_triggered_only = yes
-        fire_only_once = no
+        fire_only_once = yes
         immediate = {
         }
         option = {
             name = jap_hatoyama.2.a
-            add_ideas = JAP_Low_Keidanren_Support
+            trigger = { NOT = { has_country_flag = JAP_hatoyama_constitution_settled } }
+            ai_chance = { base = 1 modifier = { factor = 0 is_historical_focus_on = yes } }
+            set_country_flag = JAP_hatoyama_constitution_settled
+            complete_national_focus = JAP_Hatoyama_Constitution_Revised
+            add_timed_idea = { idea = JAP_Low_Keidanren_Support days = 180 }
+        }
+        option = {
+            name = jap_hatoyama.2.b
+            trigger = { NOT = { has_country_flag = JAP_hatoyama_constitution_settled } }
+            ai_chance = { base = 1 modifier = { factor = 10 is_historical_focus_on = yes } }
+            set_country_flag = JAP_hatoyama_constitution_settled
+            complete_national_focus = JAP_Hatoyama_Constitution_Protected
         }
     }
 
@@ -2877,10 +2857,7 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.32.d
         picture = GFX_JAP_SOV_Event_2
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -2907,10 +2884,7 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.33.d
         picture = GFX_JAP_SOV_Event_3
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -2960,10 +2934,7 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.35.d
         picture = GFX_JAP_SOV_Event_5
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -3007,10 +2978,7 @@ add_namespace = JAP_reconstruction
         desc = jap_hatoyama.37.d
         picture = GFX_JAP_SOV_Event_7
 
-        trigger = {
-            tag = JAP
-            tag = SOV
-        }
+        trigger = { OR = { tag = JAP tag = SOV } }
 
         is_triggered_only = yes
         fire_only_once = no
@@ -3567,12 +3535,9 @@ add_namespace = JAP_reconstruction
         desc = jap_kishi.12.d
         picture = GFX_JAP_Anpo_Event_2
 
-        trigger = {
-            tag = JAP
-        }
+        trigger = { OR = { tag = JAP tag = USA } }
 
         is_triggered_only = yes
-        fire_only_once = yes
         major = no
 
         option = {
@@ -4455,12 +4420,9 @@ add_namespace = JAP_reconstruction
         desc = jap_kishi.38.d
         picture = GFX_JAP_Anpo_Event_28
 
-        trigger = {
-            tag = JAP
-        }
+        trigger = { OR = { tag = JAP tag = USA } }
 
         is_triggered_only = yes
-        fire_only_once = yes
         major = no
 
         option = {
@@ -4490,6 +4452,7 @@ add_namespace = JAP_reconstruction
             if = {
                 limit = { tag = JAP }
                 JAP = {
+                    set_country_flag = LDP_Kishi_Retires
                     news_event = {
                         id = jap_ikeda.1
                         days = 5

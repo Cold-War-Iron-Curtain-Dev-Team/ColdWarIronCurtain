@@ -1,0 +1,152 @@
+[
+ {
+  "file": "events/aplwun.txt",
+  "line": 70,
+  "category": "other",
+  "summary": "aplwun.8 fires itself again after 1 day, so once started it repeats every day forever.",
+  "evidence": "news_event = { id = aplwun.8 ... option = { news_event = { id = aplwun.8 days = 1 } } }. It has no fire_only_once and no exit condition.",
+  "suggested_fix": "Remove the self-fire, or add fire_only_once = yes.",
+  "shard": "shard_056",
+  "id": "C0469"
+ },
+ {
+  "file": "events/aplwun.txt",
+  "line": 910,
+  "category": "copy-paste",
+  "summary": "aplwun.2 option b makes VIN declare war on itself.",
+  "evidence": "VIN = { declare_war_on = { target = VIN type = annex_everything } }",
+  "suggested_fix": null,
+  "shard": "shard_056",
+  "id": "C0470"
+ },
+ {
+  "file": "events/build_building.txt",
+  "line": 39,
+  "category": "copy-paste",
+  "summary": "build_building.10 builds a civilian factory in the scoped state and another in event_target:target. Its siblings build only in event_target:target.",
+  "evidence": "option = { add_building_construction = { type = industrial_complex ... } event_target:target = { add_building_construction = { type = industrial_complex ... } } }. Events .11, .12 and .13 only have the event_target block.",
+  "suggested_fix": "Delete the bare add_building_construction block (lines 39-43).",
+  "shard": "shard_056",
+  "id": "C0471"
+ },
+ {
+  "file": "events/chile.txt",
+  "line": 17,
+  "category": "typo",
+  "summary": "The chl events use the ideology key 'social_liberalism', but the ideology is defined as 'Social_Liberalism', so that share is likely ignored and popularities do not add up as intended.",
+  "evidence": "set_popularities = { social_liberalism = 15 ... } at lines 17, 56, 99, 148, 192, 231, 267, 312, 374, 412. common/ideologies/00_ideologies.txt:235 defines Social_Liberalism, and every other file uses that casing.",
+  "suggested_fix": "Rename to Social_Liberalism.",
+  "shard": "shard_056",
+  "id": "C0472"
+ },
+ {
+  "file": "events/chile.txt",
+  "line": 116,
+  "category": "other",
+  "summary": "chl.3 and chl.4 create leaders whose expire date is a month before the event's own date, so they are already expired when created.",
+  "evidence": "chl.3 (#1964.11.3): expire = \"1964.10.8\". chl.4 (#1970.11.3, line 165): expire = \"1970.10.8\".",
+  "suggested_fix": "Remove the expire lines or set them to the end of term (1970 / 1973).",
+  "shard": "shard_056",
+  "id": "C0473"
+ },
+ {
+  "file": "events/grenada.txt",
+  "line": 84,
+  "category": "copy-paste",
+  "summary": "grenada.3 (the 1983 crisis) fires news grenada.2, the fire_only_once Bishop-revolution news already fired by grenada.1, so no news appears for the crisis.",
+  "evidence": "grenada.1: news_event = grenada.2. grenada.3: news_event = grenada.2. grenada.2 has fire_only_once = yes and pictures the revolution.",
+  "suggested_fix": null,
+  "shard": "shard_056",
+  "id": "C0474"
+ },
+ {
+  "file": "events/prc.txt",
+  "line": 98,
+  "category": "other",
+  "summary": "prc.3 'give the states to North Korea' wraps the transfers in effect_tooltip, so no state is actually transferred. prc.2 does the South Korea transfer for real.",
+  "evidence": "option a: effect_tooltip = { KPA = { transfer_state = 750 ... } }. prc.2 option a: KOR = { transfer_state = 745 ... } with no tooltip wrapper.",
+  "suggested_fix": "Remove the effect_tooltip wrapper.",
+  "shard": "shard_056",
+  "id": "C0476"
+ },
+ {
+  "file": "events/prc.txt",
+  "line": 488,
+  "category": "always-false",
+  "summary": "prc.20 has trigger = { always = no }, so the leader-succession event can never fire and its three leader options are dead.",
+  "evidence": "trigger = { always = no }",
+  "suggested_fix": null,
+  "shard": "shard_056",
+  "id": "C0477"
+ },
+ {
+  "file": "events/prc.txt",
+  "line": 957,
+  "category": "var-unset",
+  "summary": "The Lin Biao events change 'Linbiao_influence' but copy 'LinBiao_influence' (different capitalisation) into cpc_bar_e, so the bar likely reads an unset variable.",
+  "evidence": "add_to_variable = { Linbiao_influence = 10 }  set_variable = { cpc_bar_e = LinBiao_influence }. The same pattern repeats through prc.206-214 and in PRC_70s.txt. Localisation reads [?Linbiao_influence].",
+  "suggested_fix": "set_variable = { cpc_bar_e = Linbiao_influence } everywhere.",
+  "shard": "shard_056",
+  "id": "C0479"
+ },
+ {
+  "file": "events/prc.txt",
+  "line": 1191,
+  "category": "copy-paste",
+  "summary": "prc.216 ('Mao criticises Lin Biao') shows a 'Lin Biao loses influence' tooltip but adds +4 influence. Its sibling prc.215 (Lin Biao wins) also adds +4.",
+  "evidence": "custom_effect_tooltip = LinBiao_lose_influence_tt  add_to_variable = { Linbiao_influence = 4 }",
+  "suggested_fix": "add_to_variable = { Linbiao_influence = -4 }",
+  "shard": "shard_056",
+  "id": "C0478"
+ },
+ {
+  "file": "events/researchboost.txt",
+  "line": 97,
+  "category": "copy-paste",
+  "summary": "researchboost.3 (the air boost) gives a land doctrine cost reduction. The naval event's matching entry gives naval_doctrine.",
+  "evidence": "researchboost.3: add_doctrine_cost_reduction = { name = land_doctrine_bonus ... category = land_doctrine }. researchboost.2 uses category = naval_doctrine.",
+  "suggested_fix": "category = air_doctrine",
+  "shard": "shard_056",
+  "id": "C0475"
+ },
+ {
+  "file": "events/saf.txt",
+  "line": 1011,
+  "category": "copy-paste",
+  "summary": "Venda bantustan event saf_skeleton.12 releases Ciskei (CSK) instead of Venda (VND).",
+  "evidence": "1453 = { add_core_of = VND } / release_puppet = CSK -- sibling saf_skeleton.14 releases CSK, and saf_skeleton.13 sets autonomy on VND, so VND is never released.",
+  "suggested_fix": "release_puppet = VND",
+  "shard": "shard_057",
+  "id": "C0480"
+ },
+ {
+  "file": "events/shanghai_communique.txt",
+  "line": 274,
+  "category": "always-false",
+  "summary": "Option a trigger ANDs three different has_government checks, so it can never be true. This affects Shanghai_Communique.13 and .14 (line 309).",
+  "evidence": "trigger = { has_government = communism has_government = maoism has_government = trotskyism } -- a country has one government; the .b option uses NOT{} of the same list, so communist countries get no valid option.",
+  "suggested_fix": "wrap the three checks in OR = { } at lines 274 and 309",
+  "shard": "shard_057",
+  "id": "C0483"
+ },
+ {
+  "file": "events/south_africa.txt",
+  "line": 338,
+  "category": "typo",
+  "summary": "cw_saf.2 clears saf_malan, but the flag actually set by cw_saf.1 is malan.",
+  "evidence": "line 120: set_country_flag = malan; line 338: clr_country_flag = saf_malan (never set anywhere).",
+  "suggested_fix": "clr_country_flag = malan",
+  "shard": "shard_057",
+  "id": "C0482"
+ },
+ {
+  "file": "events/south_africa.txt",
+  "line": 426,
+  "category": "always-false",
+  "summary": "saf_news.2 trigger requires the flag that only its own option sets, while the caller fires it only when that flag is absent, so the event never shows.",
+  "evidence": "trigger = { has_country_flag = saf_news_2 } ; option sets saf_news_2; IC_scripted_effects.txt:9650 fires it under NOT = { has_country_flag = saf_news_2 }.",
+  "suggested_fix": "trigger = { NOT = { has_country_flag = saf_news_2 } } (matching siblings saf_news.1/3/4...)",
+  "shard": "shard_057",
+  "id": "C0481"
+ }
+]

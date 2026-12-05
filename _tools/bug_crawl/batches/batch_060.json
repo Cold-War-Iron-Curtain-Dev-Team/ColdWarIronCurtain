@@ -1,0 +1,142 @@
+[
+ {
+  "file": "common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt",
+  "line": 69,
+  "category": "copy-paste",
+  "summary": "Rio Tinto level-5 presence is seeded in Austria (AUS) instead of Australia (AST).",
+  "evidence": "limit = { tag = AUS } ... corp_rio_tinto_presence_mining = 5 -- 00_countries.txt: AUS = Austria.txt, AST = Australia.txt.",
+  "suggested_fix": "limit = { tag = AST }",
+  "shard": "shard_006",
+  "id": "C0028"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt",
+  "line": 216,
+  "category": "typo",
+  "summary": "Japan seeds Mitsui Bussan under a variable name no other code reads, so the presence is lost.",
+  "evidence": "set_variable = { corp_mitsui_bussan_presence_agri = 4 } -- the corp id everywhere else is mitsui_bussan_agri (corp_mitsui_bussan_agri_presence_agri in CWIC_MNC_Generated_Effects.txt nationalize/recalc/rollup); this var is only referenced here.",
+  "suggested_fix": "set_variable = { corp_mitsui_bussan_agri_presence_agri = 4 }",
+  "shard": "shard_006",
+  "id": "C0027"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_MNC_Seed_1949_Presence.txt",
+  "line": 397,
+  "category": "copy-paste",
+  "summary": "Gecamines (Katanga copper) is seeded in ZAR, which is Transvaal in this mod, not Zaire/Congo.",
+  "evidence": "limit = { tag = ZAR } set_variable = { corp_gecamines_presence_mining = 4 } -- history/countries/ZAR - Transvaal.txt; Congo is DOC (already seeded with gecamines 5 at line ~90).",
+  "suggested_fix": null,
+  "shard": "shard_006",
+  "id": "C0029"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_Religion_GUI.txt",
+  "line": 110,
+  "category": "scope",
+  "summary": "Shinto missionary option checks PREV = { is_owned_by = JAP } in a country-scoped effect, so the state trigger is evaluated in a wrong/undefined scope.",
+  "evidence": "add_all_missionary_options is commented 'Fires from ROOT' (country) and every sibling check uses capital_scope; PREV = { is_owned_by = JAP } has no state PREV here, so the Shinto option fails or behaves arbitrarily.",
+  "suggested_fix": "replace PREV = { is_owned_by = JAP } with capital_scope = { is_owned_by = JAP } (or original_tag = JAP)",
+  "shard": "shard_006",
+  "id": "C0030"
+ },
+ {
+  "file": "common/scripted_effects/CWIC_focus_tree_transitions.txt",
+  "line": 209,
+  "category": "always-true",
+  "summary": "MOR 1960s tree swap is gated on global flag krim_won, which is never set anywhere in the mod, so the NOT check is always true.",
+  "evidence": "NOT = { has_global_flag = krim_won } -- grep finds krim_won only here and as a check at IC_scripted_effects.txt:14665; no set_global_flag = krim_won exists, so the guard never blocks MOR_60s.",
+  "suggested_fix": null,
+  "shard": "shard_007",
+  "id": "C0031"
+ },
+ {
+  "file": "common/scripted_effects/DDR_Map_Effects.txt",
+  "line": 390,
+  "category": "copy-paste",
+  "summary": "The per-capita sorting array german_gdp_capita_levels is filled with state_gdp (copied from the GDP block) instead of state_gdp_capita, so the capita cutoffs are total-GDP values while ger_state_level_gdp_sorting compares state_gdp_capita against them.",
+  "evidence": "Lines 390-433: add_to_array = { german_gdp_capita_levels = 892.state_gdp } (x44); line 495: check_variable = { state_gdp_capita > ROOT.german_gdp_level_1_capita_cutoff }. state_gdp_capita is set per state at line 605.",
+  "suggested_fix": "In lines 390-433 replace `.state_gdp }` with `.state_gdp_capita }`",
+  "shard": "shard_014",
+  "id": "C0033"
+ },
+ {
+  "file": "common/scripted_effects/French_Scripted_Effects.txt",
+  "line": 88,
+  "category": "copy-paste",
+  "summary": "eu_gdp_goal_calc assigns eu_gdp_goal to itself instead of to the freshly summed eu_gdp, so the goal is never derived from GDP (stays 0 / stale) and ECSC.txt's `eu_gdp > eu_gdp_goal` checks are effectively always true.",
+  "evidence": "set_variable = { eu_gdp_goal = eu_gdp_goal } followed by multiply_variable = { eu_gdp_goal = 1.1 }; eu_gdp is computed on lines 69-86 but never used. No other file sets eu_gdp_goal (grep).",
+  "suggested_fix": "set_variable = { eu_gdp_goal = eu_gdp }",
+  "shard": "shard_014",
+  "id": "C0032"
+ },
+ {
+  "file": "common/scripted_effects/French_Scripted_Effects.txt",
+  "line": 145,
+  "category": "always-false",
+  "summary": "refresh_french_gui branches on country flags Gaullist_Coalition (line 145) and Communist_Coalition (line 154), but no file in the mod ever sets these flags, so those parliamentary_support branches never run.",
+  "evidence": "has_country_flag = Gaullist_Coalition / has_country_flag = Communist_Coalition; grep across the mod finds no set_country_flag for either (only has_country_flag checks in this file, scripted_guis/Parliament.txt and events/France.txt).",
+  "suggested_fix": null,
+  "shard": "shard_014",
+  "id": "C0034"
+ },
+ {
+  "file": "common/scripted_effects/IC_Consumer_Goods.txt",
+  "line": 326,
+  "category": "cancel-out",
+  "summary": "cwic_apply_consumer_goods_pressure_master computes all CWIC_DM_CG_* modifier values from severity (lines 192-270) and then resets every one to 0 and rewrites them from tier tables, so the first computation is dead.",
+  "evidence": "Lines 192-270 set CWIC_DM_CG_STABILITY_FACTOR, _PRODUCTIVITY_FACTOR, _OTHER_RESOURCES_INCOME_BONUS, _INDUSTRIAL_PARK_INCOME_BONUS, _EDUCATION_GAIN_RATE etc.; lines 326-337 set all of them to 0 again before force_update_dynamic_modifier, and the tier blocks never restore OTHER_RESOURCES/INDUSTRIAL_PARK/EDUCATION.",
+  "suggested_fix": "Remove one of the two passes (keep whichever model is intended).",
+  "shard": "shard_015",
+  "id": "C0037"
+ },
+ {
+  "file": "common/scripted_effects/IC_Econ_2024.txt",
+  "line": 248,
+  "category": "var-unset",
+  "summary": "Policing expenditure adds a misspelled variable that is never set anywhere, so the black-ops cost is always 0.",
+  "evidence": "add_to_variable = { policing_expenditure = black_ops_expedntiture } -- 'black_ops_expedntiture' (and 'black_ops_expenditure') is not set anywhere in the mod.",
+  "suggested_fix": null,
+  "shard": "shard_015",
+  "id": "C0035"
+ },
+ {
+  "file": "common/scripted_effects/IC_Econ_2024.txt",
+  "line": 611,
+  "category": "always-false",
+  "summary": "calc_space_expenditure is gated on a country flag that is never set, so space expenditure/space_budget never accrue.",
+  "evidence": "has_country_flag = Space_Program_Active -- no set_country_flag = Space_Program_Active exists in the mod (also checked in IncomeGenerator.txt:1637).",
+  "suggested_fix": null,
+  "shard": "shard_015",
+  "id": "C0036"
+ },
+ {
+  "file": "common/scripted_effects/IC_Economic_Scripted_Effects.txt",
+  "line": 1511,
+  "category": "var-unset",
+  "summary": "In cwic_change_money's partial-debt branch, currentMoney is zeroed before it is copied for the tooltip, so the tooltip always shows 0 money spent from reserves.",
+  "evidence": "1490: set_variable = { currentMoney = 0 } ... 1511: set_temp_variable = { currentMoney_temp_mil = currentMoney }",
+  "suggested_fix": "Move the currentMoney_temp_mil assignment (and multiply) above line 1490.",
+  "shard": "shard_015",
+  "id": "C0038"
+ },
+ {
+  "file": "common/scripted_effects/IC_Economic_Scripted_Effects.txt",
+  "line": 1948,
+  "category": "other",
+  "summary": "automatic_loan_setting_spending clamps loan length to at least 10 years, overriding the 1-7 year terms the callers put in purchase_length (reserve 5/7, all banks 5, GER 1-4).",
+  "evidence": "set_variable = { potential_loan_monthly_length = purchase_length^current_index } clamp_variable = { var = potential_loan_monthly_length min = 10 }",
+  "suggested_fix": null,
+  "shard": "shard_015",
+  "id": "C0039"
+ },
+ {
+  "file": "common/scripted_effects/IC_Indonesia_Effects.txt",
+  "line": 358,
+  "category": "copy-paste",
+  "summary": "StateChristianTotal omits Catholics, so Catholic-majority states never map as Christian.",
+  "evidence": "set_variable = { StateChristianTotal = StateChristianityProtestant } then adds Orthodox, Oriental, ZionistChristian; StateChristianityCatholic (computed in GetReligionPercentages) is not added to any total.",
+  "suggested_fix": "add_to_variable = { StateChristianTotal = StateChristianityCatholic }",
+  "shard": "shard_015",
+  "id": "C0040"
+ }
+]

@@ -78,7 +78,10 @@ shared_focus = {
 		focus = USA_50s_Support_French_Allies
 	}
 	available = {
-		hidden_trigger = { USA_indochina_bilateral_track_open_trigger = yes }	# Washington's own Indochina policy closes once Geneva convenes
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_bilateral_track_tt
+			USA_indochina_bilateral_track_open_trigger = yes
+		}	# Washington's own Indochina policy closes once Geneva convenes
 		country_exists = VIN
 		country_exists = VIE
 		VIN = {
@@ -87,13 +90,16 @@ shared_focus = {
 				value > 20
 			}
 		}
-		VIE = {
-			OR = {
-				check_variable = { currentMoney < 0 }
-				check_variable = { surrender_progress > 0.3 }
-				has_capitulated = yes
-				check_variable = { stability < 0.2 }
-				check_variable = { war_support < 0.3 }
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_unconventional_viet_minh_gate_tt
+			VIE = {
+				OR = {
+					CWIC_is_fiscal_crisis = yes
+					check_variable = { surrender_progress > 0.3 }
+					has_capitulated = yes
+					check_variable = { stability < 0.2 }
+					check_variable = { war_support < 0.3 }
+				}
 			}
 		}
 	}
@@ -107,7 +113,11 @@ shared_focus = {
 	x = -4
 	y = 2
 	bypass = {
-		has_global_flag = Indochina_War_Over
+		OR = {
+			has_global_flag = Indochina_War_Over
+			NOT = { country_exists = VIN }
+			NOT = { country_exists = VIE }
+		}
 	}
 	completion_reward = {
 		add_political_power = 100
@@ -263,10 +273,6 @@ shared_focus = {
 				modifier = large_decrease
 			}
 		}
-		set_temp_variable = { percent_change = 35 }
-		set_temp_variable = { tag_index = USA.id }
-		set_temp_variable = { influence_target = VIE.id }
-		change_influence_percentage = yes
 		USA_indochina_cuongde_tier = yes
 	}
 	ai_will_do = {
@@ -295,56 +301,58 @@ shared_focus = {
 	y = 1
 	available = {
 		hidden_trigger = { USA_indochina_bilateral_track_open_trigger = yes }	# Washington's own Indochina policy closes once Geneva convenes
+		country_exists = VIE
+		NOT = { has_war_with = VIE }
 	}
 	bypass = {
-		has_global_flag = Indochina_War_Over
+		OR = { has_global_flag = Indochina_War_Over NOT = { country_exists = VIE } has_war_with = VIE }
 	}
 	completion_reward = {
-		VIE = {
-			set_temp_variable = { money_change_temp = 0.25 } cwic_change_money = yes
-			add_stability = 0.05
-			1758 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
+		if = {
+			limit = {
+				country_exists = VIE
+				NOT = { has_war_with = VIE }
+			}
+			VIE = {
+				add_stability = 0.05
+
+				if = {
+					limit = { 1758 = { is_owned_by = VIE is_controlled_by = VIE check_variable = { state_development < 5 } } }
+					1758 = { set_temp_variable = { development_progress_change = 10 } cwic_add_development_progress = yes }
 				}
 			}
-
-		}
-		USA = {
-			set_temp_variable = { money_change_temp = -0.25 } cwic_change_money = yes
-			send_equipment = {
-				equipment = infantry_equipment_0
-				amount = 2000
-				target = VIE
+			USA = {
+				send_equipment = {
+					equipment = infantry_equipment_0
+					amount = 2000
+					target = VIE
+				}
+				send_equipment = {
+					equipment = motorized_equipment_1
+					amount = 500
+					target = VIE
+				}
 			}
-			send_equipment = {
-				equipment = motorized_equipment_1
-				amount = 500
-				target = VIE
-			}
-		}
-		set_temp_variable = { usa_indo_score = 100 }
-		USA_indochina_add_proindependence_score = yes
-		set_temp_variable = { usa_indo_b_points = 50 }
-		USA_indochina_diplomatic_push = yes
-		set_temp_variable = { usa_indo_rapp = 50 }
-		USA_indochina_seed_rapprochement = yes
-		if = {
-			limit = { has_global_flag = USA_CuongDe_Early_Sponsorship }
-			custom_effect_tooltip = USA_50s_Stabilize_DanQuoc_early_bonus_TT
 			set_temp_variable = { usa_indo_score = 100 }
 			USA_indochina_add_proindependence_score = yes
+			set_temp_variable = { usa_indo_b_points = 50 }
+			USA_indochina_diplomatic_push = yes
 			set_temp_variable = { usa_indo_rapp = 50 }
 			USA_indochina_seed_rapprochement = yes
-		}
-		set_global_flag = geneva_usa_danquoc_applied	# paid in full here, so the daily pulse must not grant it again
-		set_temp_variable = { geneva_lev_amount = 125 }
-		geneva_add_proindependence_leverage = yes
-		country_event = {
-			id = USA_VIE.4
+			if = {
+				limit = { has_global_flag = USA_CuongDe_Early_Sponsorship }
+				custom_effect_tooltip = USA_50s_Stabilize_DanQuoc_early_bonus_TT
+				set_temp_variable = { usa_indo_score = 100 }
+				USA_indochina_add_proindependence_score = yes
+				set_temp_variable = { usa_indo_rapp = 50 }
+				USA_indochina_seed_rapprochement = yes
+			}
+			set_global_flag = geneva_usa_danquoc_applied	# paid in full here, so the daily pulse must not grant it again
+			set_temp_variable = { geneva_lev_amount = 125 }
+			geneva_add_proindependence_leverage = yes
+			country_event = {
+				id = USA_VIE.4
+			}
 		}
 	}
 	ai_will_do = {
@@ -377,10 +385,6 @@ shared_focus = {
 		country_event = {
 			id = USA_VIE.5
 		}
-		set_temp_variable = { percent_change = 10 }
-		set_temp_variable = { tag_index = USA.id }
-		set_temp_variable = { influence_target = VIN.id }
-		change_influence_percentage = yes
 		set_temp_variable = { usa_indo_score = 50 }
 		USA_indochina_add_communist_score = yes
 		set_temp_variable = { usa_indo_b_points = 50 }
@@ -768,7 +772,7 @@ shared_focus = {
 shared_focus = {
 	id = USA_50s_Withhold_American_Assent
 	text_icon = USA_focus_style
-	icon = GFX_usa_50_block_unification_elections
+	icon = GFX_American_M41s
 	cost = 2
 	relative_position_id = USA_50s_The_Geneva_Conferece
 	prerequisite = {
@@ -959,24 +963,25 @@ shared_focus = {
 		has_global_flag = Indochina_War_Over
 	}
 	completion_reward = {
-		custom_effect_tooltip = Aid_France_TT
-		FRE = {
-			set_temp_variable = { money_to_gain = 100 }
-			add_money_with_tooltip_effect = yes
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 25000
-				producer = CAP
-			}
-			add_equipment_to_stockpile = {
-				type = auto_cannon_equipment_2
-				amount = 1500
-				producer = CAP
-			}
-			add_equipment_to_stockpile = {
-				type = motorized_equipment_2
-				amount = 1500
-				producer = CAP
+		custom_effect_tooltip = USA50_France_guarded_aid_tt
+		if = {
+			limit = { country_exists = FRE NOT = { has_war_with = FRE } }
+			FRE = {
+				add_equipment_to_stockpile = {
+					type = infantry_equipment_1
+					amount = 25000
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = auto_cannon_equipment_2
+					amount = 1500
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = motorized_equipment_2
+					amount = 1500
+					producer = USA
+				}
 			}
 		}
 		set_temp_variable = { usa_indo_score = 100 }
@@ -1097,6 +1102,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_The_Fall_of_the_Viet_Minh
+	ai_will_do = { factor = 0 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_fall_of_viet_minh
 	cost = 3
@@ -1252,54 +1258,38 @@ shared_focus = {
 	x = -3
 	y = 1
 	available = {
-		OR = {
-			country_exists = VIE
-			country_exists = VIN
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_reconstruction_peace_gate_tt
+			has_global_flag = Indochina_War_Over
 		}
-		has_global_flag = Indochina_War_Over
+		OR = {
+			AND = { country_exists = VIE NOT = { has_war_with = VIE } }
+			AND = { country_exists = VIN NOT = { has_war_with = VIN } }
+		}
 	}
 	completion_reward = {
-		USA = {
-			set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes
-		}
+		custom_effect_tooltip = USA_50s_reconstruction_aid_tt
 		if = {
-			limit = {
-				NOT = { country_exists = VIN }
-			}
-		VIE = {
-			set_temp_variable = { money_change_temp = 0.5 } cwic_change_money = yes
-			add_offsite_building = {
-				type = office_park
-				level = 2
-			}
-		}
+			limit = { country_exists = VIE NOT = { has_war_with = VIE } }
+			VIE = { cwic_cg_grant_aid_shipment = yes }
 		}
 		else_if = {
-			limit = {
-				NOT = { country_exists = VIE }
-			}
-			VIN = {
-			set_temp_variable = { money_change_temp = 0.5 } cwic_change_money = yes
-			add_offsite_building = {
-				type = office_park
-				level = 2
-			}
-		}
-	}
-		else = {	# both Vietnams still standing: the money goes to our own client
-			VIE = {
-				set_temp_variable = { money_change_temp = 0.5 } cwic_change_money = yes
-				add_offsite_building = {
-					type = office_park
-					level = 2
-				}
-			}
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+			VIN = { cwic_cg_grant_aid_shipment = yes }
 		}
 		set_temp_variable = { usa_indo_score = 50 }
 		USA_indochina_add_proindependence_score = yes
 	}
 	ai_will_do = {
 		base = 15
+	}
+	bypass = {
+		NOT = {
+			OR = {
+				AND = { country_exists = VIE NOT = { has_war_with = VIE } }
+				AND = { country_exists = VIN NOT = { has_war_with = VIN } }
+			}
+		}
 	}
 }
 
@@ -1455,7 +1445,7 @@ shared_focus = {
 shared_focus = {
 	id = USA_50s_Block_Unification_Elections
 	text_icon = USA_focus_style
-	icon = GFX_usa_50_block_unification_elections
+	icon = GFX_usa_50_allow_unification_elections
 	cost = 2
 	relative_position_id = USA_50s_The_All_Vietnam_Ballot
 	prerequisite = {
@@ -1684,43 +1674,36 @@ shared_focus = {
 		}
 	}
 	completion_reward = {
-		USA = {
-			add_opinion_modifier = {
-				target = VIE
-				modifier = VIE_Permit_Diem
+		if = {
+			limit = {
+				country_exists = VIE
+				NOT = { has_war_with = VIE }
 			}
-			set_temp_variable = { money_change_temp = -0.25 } cwic_change_money = yes
-		}
-		VIE = {
-			add_opinion_modifier = {
-				target = USA
-				modifier = VIE_Permit_Diem
-			}
-			set_temp_variable = { money_change_temp = 0.25 } cwic_change_money = yes
-			if = {
-				limit = { owns_state = 286 }	# Saigon may have changed hands by the time Washington gets here
-			286 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
-				}
-				add_building_construction = {
-					type = naval_base
-					level = 1
-					instant_build = yes
+			USA = {
+				add_opinion_modifier = {
+					target = VIE
+					modifier = VIE_Permit_Diem
 				}
 			}
+			VIE = {
+				cwic_cg_grant_aid_shipment = yes
+				add_opinion_modifier = {
+					target = USA
+					modifier = VIE_Permit_Diem
+				}
+				if = {
+					limit = { 286 = { is_owned_by = VIE is_controlled_by = VIE check_variable = { state_development < 5 } } }
+					286 = { set_temp_variable = { development_progress_change = 10 } cwic_add_development_progress = yes }
+				}
+			}
+			set_temp_variable = { usa_indo_score = 100 }
+			USA_indochina_add_proindependence_score = yes
+			set_temp_variable = { usa_indo_score = -50 }
+			USA_indochina_add_profrance_score = yes
+			set_temp_variable = { geneva_lev_amount = 50 }
+			geneva_add_proindependence_leverage = yes
+			country_event = { id = USA_DiemRecog.1 hours = 6 }
 		}
-		}
-		set_temp_variable = { usa_indo_score = 100 }
-		USA_indochina_add_proindependence_score = yes
-		set_temp_variable = { usa_indo_score = -50 }
-		USA_indochina_add_profrance_score = yes
-		set_temp_variable = { geneva_lev_amount = 50 }
-		geneva_add_proindependence_leverage = yes
-		country_event = { id = USA_DiemRecog.1 hours = 6 }
 	}
 	ai_will_do = {
 		base = 10
@@ -1822,6 +1805,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Push_for_Decolonization
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_push_for_decolonization
 	cost = 3
@@ -1847,6 +1831,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_A_Return_to_Wilsonian_Diplomacy
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_a_return_to_wilsonian_diplo
 	cost = 3
@@ -1868,22 +1853,13 @@ shared_focus = {
 		news_event = Decolonization_USA.3
 		set_global_flag = American_Decolonization_Route_2
 		LIB = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
 		}
 		ETH = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
 		}
 		GHA = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
 		}
 		custom_effect_tooltip = American_Decolonization_Enable_TT
 	}
@@ -1936,6 +1912,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_For_the_Almighty_Dollar
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_for_the_almighty_dollar
 	cost = 3
@@ -1999,12 +1976,15 @@ shared_focus = {
 			navy_intel = 5
 			airforce_intel = 5
 		}
-		add_intel = {
-			target = ZAM
-			civilian_intel = 5
-			army_intel = 5
-			navy_intel = 5
-			airforce_intel = 5
+		if = {
+			limit = { country_exists = ZAM }
+			add_intel = {
+				target = ZAM
+				civilian_intel = 5
+				army_intel = 5
+				navy_intel = 5
+				airforce_intel = 5
+			}
 		}
 		add_intel = {
 			target = ZIM
@@ -2065,10 +2045,6 @@ shared_focus = {
 					has_government = maoism
 				}
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			capital_scope = {
 				add_extra_state_shared_building_slots = 2
 				add_building_construction = {
@@ -2109,10 +2085,6 @@ shared_focus = {
 					has_government = maoism
 				}
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			capital_scope = {
 				add_extra_state_shared_building_slots = 5
 				add_building_construction = {
@@ -2158,10 +2130,6 @@ shared_focus = {
 					has_government = maoism
 				}
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			add_popularity = {
 				ideology = communism
 				popularity = -0.02
@@ -2243,10 +2211,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		ZIM = {
 			add_timed_idea = {
@@ -2259,10 +2223,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		LIB = {
 			add_timed_idea = {
@@ -2275,10 +2235,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		DOC = {
 			add_timed_idea = {
@@ -2291,10 +2247,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -2327,10 +2279,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		ZIM = {
 			add_timed_idea = {
@@ -2343,10 +2291,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		LIB = {
 			add_timed_idea = {
@@ -2359,10 +2303,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		DOC = {
 			add_timed_idea = {
@@ -2375,10 +2315,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -2400,59 +2336,29 @@ shared_focus = {
 	x = 20
 	y = 3
 	completion_reward = {
-		SAF = {
-			custom_effect_tooltip = American_Funding_TT
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
-			add_opinion_modifier = {
-				target = USA
-				modifier = small_increase
-			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
+		custom_effect_tooltip = USA50_economic_loan_offer_tt
+		if = {
+			limit = { NOT = { cwic_economy_disabled = yes } country_exists = SAF NOT = { has_war_with = SAF } }
+			SAF = { country_event = USA_50s_Dip_Desks.101 }
 		}
-		ZIM = {
-			custom_effect_tooltip = American_Funding_TT
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
-			add_opinion_modifier = {
-				target = USA
-				modifier = small_increase
-			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
+		if = {
+			limit = { NOT = { cwic_economy_disabled = yes } country_exists = ZIM NOT = { has_war_with = ZIM } }
+			ZIM = { country_event = USA_50s_Dip_Desks.101 }
 		}
-		LIB = {
-			custom_effect_tooltip = American_Funding_TT
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
-			add_opinion_modifier = {
-				target = USA
-				modifier = small_increase
-			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
+		if = {
+			limit = { NOT = { cwic_economy_disabled = yes } country_exists = LIB NOT = { has_war_with = LIB } }
+			LIB = { country_event = USA_50s_Dip_Desks.101 }
 		}
-		DOC = {
-			custom_effect_tooltip = American_Funding_TT
-			set_temp_variable = { money_change_temp = 100 } cwic_change_money = yes
-			add_opinion_modifier = {
-				target = USA
-				modifier = small_increase
-			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
+		if = {
+			limit = { NOT = { cwic_economy_disabled = yes } country_exists = DOC NOT = { has_war_with = DOC } }
+			DOC = { country_event = USA_50s_Dip_Desks.101 }
 		}
 	}
 }
 
 shared_focus = {
 	id = USA_50s_Continue_the_Eurocentric_African_Policy
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_continue_eurocentric_colonization
 	cost = 3
@@ -2476,40 +2382,24 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		POR = {
 			add_opinion_modifier = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		BEL = {
 			add_opinion_modifier = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
-		POR = {
+		FRA = {
 			add_opinion_modifier = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -2536,10 +2426,6 @@ shared_focus = {
 				target = USA
 				modifier = medium_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		POR = {
 
@@ -2547,10 +2433,6 @@ shared_focus = {
 				target = USA
 				modifier = medium_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		BEL = {
 
@@ -2558,21 +2440,13 @@ shared_focus = {
 				target = USA
 				modifier = medium_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
-		POR = {
+		FRA = {
 
 			add_opinion_modifier = {
 				target = USA
 				modifier = medium_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -2599,10 +2473,6 @@ shared_focus = {
 				target = USA
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 7 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			add_stability = 0.02
 		}
 		USA = {
@@ -2616,10 +2486,6 @@ shared_focus = {
 				target = USA
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 7 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			add_stability = 0.02
 		}
 		USA = {
@@ -2633,10 +2499,6 @@ shared_focus = {
 				target = USA
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			add_stability = 0.02
 		}
 		USA = {
@@ -2650,6 +2512,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Promote_Progressive_Colonial_Reforms
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_progressive_colonialism
 	cost = 3
@@ -2674,10 +2537,6 @@ shared_focus = {
 					is_on_continent = africa
 				}
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			add_stability = 0.01
 		}
 	}
@@ -2716,6 +2575,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Invest_in_New_African_Experts
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_invest_in_new_african_experts
 	cost = 3
@@ -2890,23 +2750,33 @@ shared_focus = {
 	x = 33
 	y = 3
 	completion_reward = {
-		SOV = {
-			add_opinion_modifier = {
-				target = USA
-				modifier = large_decrease
+		if = {
+			limit = {
+				country_exists = SOV
 			}
-		}
-		USA = {
-			add_opinion_modifier = {
-				target = SOV
-				modifier = large_decrease
+			SOV = {
+				add_opinion_modifier = {
+					target = USA
+					modifier = large_decrease
+				}
 			}
+			USA = {
+				add_opinion_modifier = {
+					target = SOV
+					modifier = large_decrease
+				}
+			}
+			custom_effect_tooltip = autocompleted_by_event
 		}
+	}
+	available = {
+		always = no
 	}
 }
 
 shared_focus = {
 	id = USA_50s_Expose_Soviet_Aggression
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_expose_soviet_aggression
 	cost = 3
@@ -2931,6 +2801,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_International_Humanitarian_Aid_for_Hungarian_Refugees
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_international_aid_for_hungarian_refugees
 	cost = 3
@@ -2994,6 +2865,7 @@ shared_focus = {
 		always = no
 	}
 	completion_reward = {
+		custom_effect_tooltip = autocompleted_by_event
 	}
 }
 
@@ -3262,6 +3134,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Funding_the_Commonwealth
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_commonwealth_funding
 	cost = 3
@@ -3315,6 +3194,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Redirect_Aid_to_South_Asia
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 0
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_redirect_funding_to_south_asia
 	cost = 3
@@ -3407,6 +3293,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Continue_French_Fiscal_Aid
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_continue_french_aid
 	cost = 3
@@ -3436,6 +3329,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Redirect_Aid_to_Japan_and_Korea
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 0
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_redirect_funding_to_japan_korea
 	cost = 3
@@ -3601,9 +3501,6 @@ shared_focus = {
 				set_country_flag = marshall_plan_exp
 			}
 			PER = {
-				set_country_flag = marshall_plan_exp
-			}
-			JAP = {
 				set_country_flag = marshall_plan_exp
 			}
 			TUR = {
@@ -3941,7 +3838,7 @@ shared_focus = {
 
 	bypass = {
 		WGR = {
-			has_idea = nato_member
+			is_nato_member = yes
 		}
 	}
 
@@ -3951,15 +3848,18 @@ shared_focus = {
 			is_ai = no
 			date > 1955.05.01
 		}
-		NOT = {
-			OR = {
-				has_global_flag = Germany_Unified_Neutral
-				WGR = {has_government = communism}
-				WGR = {has_government = fascism}
-				WGR = {has_completed_focus = WGR_Ollenhauer_53_Continue_a_Neutral_FP_Agenda}
-				WGR = {has_completed_focus = WGR_Adenauer_53_Join_NATO}
-				WGR = {has_idea = nato_member}
-				WGR = {is_ai = no}
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_Invite_West_Germany_availability_tt
+			NOT = {
+				OR = {
+					has_global_flag = Germany_Unified_Neutral
+					WGR = {has_government = communism}
+					WGR = {has_government = fascism}
+					WGR = {has_completed_focus = WGR_Ollenhauer_53_Continue_a_Neutral_FP_Agenda}
+					WGR = {has_completed_focus = WGR_Adenauer_53_Join_NATO}
+					WGR = {is_nato_member = yes}
+					WGR = {is_ai = no}
+				}
 			}
 		}
 	}
@@ -4150,6 +4050,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Sign_the_Tripartite_Declaration
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_sign_the_tripart_agreement
 	cost = 3
@@ -4200,6 +4101,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Reject_the_Tripartite_Proposal
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_reject_tripart
 	cost = 3
@@ -4255,10 +4157,6 @@ shared_focus = {
 		ISR = {
 			army_experience = 50
 			add_ideas = american_advisors
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -4285,22 +4183,18 @@ shared_focus = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_1
 				amount = 1500
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_1
 				amount = 1500
-				producer = CAP
+				producer = USA
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -4327,10 +4221,6 @@ shared_focus = {
 				MutualAssistanceProgramFunding = 20
 			}
 			custom_effect_tooltip = moderately_increase_mutual_assistance_funding
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -4389,6 +4279,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Join_CENTO
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_join_cento
 	cost = 3
@@ -4427,6 +4318,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Bow_to_the_Israel_Lobby
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_bow_to_israel_lobby
 	cost = 3
@@ -4646,6 +4538,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Crash_the_British_Economy
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 0
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_crash_british_economy
 	cost = 0
@@ -4678,6 +4577,13 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_The_Twilight_of_the_Old_Order
+	ai_will_do = {
+		factor = 1
+		modifier = {
+			factor = 3
+			is_historical_focus_on = yes
+		}
+	}
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_twilight_of_the_old_order
 	cost = 0
@@ -4899,6 +4805,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Discount_Weapon_Sales
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_discount_weapons_sales
 	cost = 0
@@ -4922,17 +4829,17 @@ shared_focus = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_1
 				amount = 1500
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_1
 				amount = 1500
-				producer = CAP
+				producer = USA
 			}
 		}
 	}
@@ -4940,6 +4847,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Increase_Diplomatic_Coordination
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_increase_diplo_coordination
 	cost = 0
@@ -5088,10 +4996,6 @@ shared_focus = {
 				target = USA
 				modifier = small_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -5116,7 +5020,7 @@ shared_focus = {
 		every_country = {
 			limit = {
 				capital_scope = {
-					is_on_continent = africa
+					is_on_continent = asia
 				}
 				NOT = {
 					has_government = communism
@@ -5128,10 +5032,6 @@ shared_focus = {
 				target = USA
 				modifier = medium_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -5222,7 +5122,7 @@ shared_focus = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 1000
-				producer = CAP
+				producer = USA
 			}
 			country_event = USA_MAL.2
 			add_offsite_building = {
@@ -5250,30 +5150,44 @@ shared_focus = {
 	y = 4
 
 	completion_reward = {
-			set_temp_variable = { money_change_temp = -0.2 } cwic_change_money = yes
-		MAL = {
-			set_temp_variable = { money_change_temp = 0.15 } cwic_change_money = yes
-			791 = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+		if = {
+			limit = { country_exists = MAL NOT = { has_war_with = MAL } }
+			MAL = {
+				if = {
+					limit = { 791 = { is_owned_by = MAL is_controlled_by = MAL check_variable = { state_development < 5 } } }
+					791 = { set_temp_variable = { development_progress_change = 10 } cwic_add_development_progress = yes }
+				}
+				if = {
+					limit = { 1676 = { is_owned_by = MAL is_controlled_by = MAL check_variable = { state_development < 5 } } }
+					1676 = { set_temp_variable = { development_progress_change = 10 } cwic_add_development_progress = yes }
+				}
+				if = {
+					limit = { 792 = { is_owned_by = MAL is_controlled_by = MAL check_variable = { state_development < 5 } } }
+					792 = { set_temp_variable = { development_progress_change = 10 } cwic_add_development_progress = yes }
+				}
+				if = {
+					limit = { NOR = {
+							791 = { is_owned_by = MAL is_controlled_by = MAL check_variable = { state_development < 5 } }
+							1676 = { is_owned_by = MAL is_controlled_by = MAL check_variable = { state_development < 5 } }
+							792 = { is_owned_by = MAL is_controlled_by = MAL check_variable = { state_development < 5 } }
+					} }
+					random_owned_controlled_state = {
+						limit = { is_core_of = MAL check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-			1676 = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
-				}
-			}
-			792 = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
-				}
-			}
+		}
+	}
+	available = {
+		country_exists = MAL
+		NOT = { has_war_with = MAL }
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = MAL }
+			has_war_with = MAL
 		}
 	}
 }
@@ -5341,10 +5255,6 @@ shared_focus = {
 				}
 			}
 			custom_effect_tooltip = moderately_increase_mutual_assistance_funding
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -5378,6 +5288,7 @@ shared_focus = {
 }
 shared_focus = {
 	id = USA_50s_Redirect_Aid_to_Sarawak_and_North_Borneo
+	ai_will_do = { factor = 1 }
 	icon = GFX_usa_fp_generic_financial_aid
 	text_icon = USA_focus_style
 	cost = 3
@@ -5397,20 +5308,12 @@ shared_focus = {
 	}
 	completion_reward = {
 		NBO = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			add_to_variable = {
 				MutualAssistanceProgramFunding = 15
 			}
 			custom_effect_tooltip = moderately_increase_mutual_assistance_funding
 		}
 		SWK = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			add_to_variable = {
 				MutualAssistanceProgramFunding = 15
 			}
@@ -5443,37 +5346,37 @@ shared_focus = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_3
 				amount = 5
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 2000
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_1
 				amount = 250
-				producer = CAP
+				producer = USA
 			}
 			if = {
 				limit = {
 					has_dlc = "No Step Back"
 				}
-				CAP = {
+				USA = {
 					cwic_supply_mbt_equipment_1 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_1
 					amount = 20
-					producer = CAP
-					variant_name = "M26"
+					producer = USA
+					variant_name = "M26 Pershing"
 				}
 			}
 			else = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_1
 					amount = 20
-					producer = CAP
+					producer = USA
 				}
 			}
 		}
@@ -5485,37 +5388,37 @@ shared_focus = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_3
 				amount = 20
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 8000
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_1
 				amount = 350
-				producer = CAP
+				producer = USA
 			}
 			if = {
 				limit = {
 					has_dlc = "No Step Back"
 				}
-				CAP = {
+				USA = {
 					cwic_supply_mbt_equipment_1 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_1
 					amount = 80
-					producer = CAP
-					variant_name = "M26"
+					producer = USA
+					variant_name = "M26 Pershing"
 				}
 			}
 			else = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_1
 					amount = 80
-					producer = CAP
+					producer = USA
 				}
 			}
 		}
@@ -5523,6 +5426,7 @@ shared_focus = {
 }
 shared_focus = {
 	id = USA_50s_Fund_Tengku_Mahmuds_Revolt
+	ai_will_do = { factor = 1 }
 	icon = GFX_usa_80_insert_agents_in_south_mexico
 	text_icon = USA_focus_style
 	cost = 3
@@ -5584,6 +5488,7 @@ shared_focus = {
 }
 shared_focus = {
 	id = USA_50s_Intensify_Aid_Smuggling
+	ai_will_do = { factor = 1 }
 	icon = GFX_usa_fp80_share_intelligence_reports_with_iraq
 	text_icon = USA_focus_style
 	cost = 3
@@ -5606,37 +5511,37 @@ shared_focus = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_3
 				amount = 25
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 6000
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_1
 				amount = 500
-				producer = CAP
+				producer = USA
 			}
 			if = {
 				limit = {
 					has_dlc = "No Step Back"
 				}
-				CAP = {
+				USA = {
 					cwic_supply_mbt_equipment_1 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_1
 					amount = 100
-					producer = CAP
-					variant_name = "M26"
+					producer = USA
+					variant_name = "M26 Pershing"
 				}
 			}
 			else = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_1
 					amount = 100
-					producer = CAP
+					producer = USA
 				}
 			}
 		}
@@ -5644,6 +5549,7 @@ shared_focus = {
 }
 shared_focus = {
 	id = USA_50s_Permit_Thai_Intervention
+	ai_will_do = { factor = 1 }
 	icon = GFX_generic_focus_diplomacy_thai_hotline
 	text_icon = USA_focus_style
 	cost = 3
@@ -5685,16 +5591,15 @@ shared_focus = {
 	x = 108
 	y = 2
 	available = {
-		KOR = {
-			has_war_with = KPA
-		}
+		always = no
 	}
 	bypass = {
-		KOR = {
-			has_war_with = KPA
-		}
+		country_exists = KOR
+		country_exists = KPA
+		KOR = { has_war_with = KPA }
 	}
 	completion_reward = {
+		custom_effect_tooltip = USA_50s_korean_war_milestone_tt
 	}
 }
 
@@ -5715,34 +5620,32 @@ shared_focus = {
 	x = 108
 	y = 3
 	completion_reward = {
-		every_country = {
-			if = {
-				limit = {
-					OR = {
-						tag = BEL						#doesn't
-						tag = AST						#doesn't
-						tag = LUX						#doesn't
-						tag = CAN						#doesn't
-						tag = FRA						#sends
-						tag = HOL						#doesn't
-						tag = GRE						#doesn't
-						tag = TUR						#doesn't
-						tag = SAF						#sends
-						tag = COL						#dosen't
-						tag = SIA						#sends
-						tag = ETH						#sends sometimes
-						#tag = JAP						#doesn't DO NOT INCLUDE JAPAN HERE
-						tag = CHI						#sends
-						tag = SPR						#sends
-						tag = ENG						#sends
-						tag = USA						#sends
-						tag = NZL
-						tag = "PHI"
-					}
-				}
-				add_ideas = korean_war_volunteers
-				country_event = korea.48
+		if = {
+			limit = {
+				country_exists = KOR
+				country_exists = KPA
+				KOR = { has_war_with = KPA }
+				cwic_un_votes_enabled = yes
 			}
+			set_temp_variable = { un_q_target = KPA.id }
+			set_temp_variable = { un_q_action = 13 }
+			set_temp_variable = { un_q_state = 0 }
+			set_temp_variable = { un_q_id = 84 }
+			UN_QUEUE_SCRIPTED_RESOLUTION = yes
+		}
+	}
+	available = {
+		country_exists = KOR
+		country_exists = KPA
+		KOR = { has_war_with = KPA }
+		cwic_un_votes_enabled = yes
+	}
+	bypass = {
+		NOT = {
+			country_exists = KOR
+			country_exists = KPA
+			KOR = { has_war_with = KPA }
+			cwic_un_votes_enabled = yes
 		}
 	}
 }
@@ -5841,17 +5744,17 @@ shared_focus = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_0
 				amount = 25000
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = auto_cannon_equipment_1
 				amount = 500
-				producer = CAP
+				producer = USA
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_1
 				amount = 500
-				producer = CAP
+				producer = USA
 			}
 		}
 	}
@@ -5941,8 +5844,11 @@ shared_focus = {
 		KOR = {
 			has_war_with = KPA
 		}
-		has_global_flag = CCW_Over
-		has_global_flag = PRC_Victory
+		custom_trigger_tooltip = {
+			tooltip = USA_50s_Push_into_Manchuria_availability_tt
+			has_global_flag = CCW_Over
+			has_global_flag = PRC_Victory
+		}
 	}
 	completion_reward = {
 		news_event = USA_Korean_War.10
@@ -6059,6 +5965,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Back_Down
+	ai_will_do = { factor = 0 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_macarthur_you_madman
 	cost = 3
@@ -6283,6 +6190,7 @@ shared_focus = {
 
 shared_focus = {
 	id = USA_50s_Implement_MacArthurs_Proposal
+	ai_will_do = { factor = 1 }
 	text_icon = USA_focus_style
 		icon = GFX_usa_50_macarthurs_wild_ride
 	cost = 3
@@ -6307,7 +6215,17 @@ shared_focus = {
 	y = 9
 	completion_reward = {
 		set_country_flag = enable_korea_nukes
-		custom_effect_tooltip = enable_korea_nukes_TT
+		if = {
+			limit = { cwic_nuclear_use_allowed = yes }
+			custom_effect_tooltip = enable_korea_nukes_TT
+		}
+		# CWIC_nuclear_weapons game rule forbids the strike (Break the Stalemate
+		# decision), so MacArthur's plan becomes a conventional escalation.
+		else = {
+			custom_effect_tooltip = cwic_korea_nukes_blocked_TT
+			add_war_support = 0.05
+			army_experience = 15
+		}
 	}
 }
 
@@ -6335,30 +6253,29 @@ shared_focus = {
 	}
 	completion_reward = {
 		news_event = PRC_USA_KOR.10
-		FROM = {
-			news_event = korea.12
-			CHI = {
-				white_peace = PRC
-				white_peace = KPA
+		news_event = korea.12
+		CHI = {
+			white_peace = PRC
+			white_peace = KPA
+		}
+		USA = {
+			white_peace = PRC
+			white_peace = KPA
+		}
+		KOR = {
+			white_peace = PRC
+			white_peace = KPA
+			annex_country = {
+				target = KPA
+				transfer_troops = no
 			}
-			USA = {
-				white_peace = PRC
-				white_peace = KPA
-			}
-			KOR = {
-				white_peace = PRC
-				white_peace = KPA
-				annex_country = {
-					target = KPA
-					transfer_troops = no
-				}
-				every_owned_state = {
-					limit = { is_core_of = KPA }
-					add_core_of = KOR
-					remove_core_of = KPA
-				}
+			every_owned_state = {
+				limit = { is_core_of = KPA }
+				add_core_of = KOR
+				remove_core_of = KPA
 			}
 		}
+
 		USA = {
 			remove_ideas = korean_war_un_usa
 		}
@@ -6424,10 +6341,6 @@ shared_focus = {
 					has_government = maoism
 				}
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			capital_scope = {
 				add_extra_state_shared_building_slots = 4
 				add_building_construction = {
@@ -6473,40 +6386,24 @@ shared_focus = {
 				target = USA
 				modifier = large_decrease
 			}
-			set_temp_variable = { percent_change = -5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		SPR = {
 			add_opinion_modifier = {
 				target = USA
 				modifier = large_decrease
 			}
-			set_temp_variable = { percent_change = -5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		BEL = {
 			add_opinion_modifier = {
 				target = USA
 				modifier = large_decrease
 			}
-			set_temp_variable = { percent_change = -5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		POR = {
 			add_opinion_modifier = {
 				target = USA
 				modifier = large_decrease
 			}
-			set_temp_variable = { percent_change = -5 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 		every_country = {
 			limit = {
@@ -6519,10 +6416,6 @@ shared_focus = {
 					has_government = maoism
 				}
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 
 			add_opinion_modifier = {
 				target = USA
@@ -6555,6 +6448,13 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_Leave_it_to_Fate
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 3
+				is_historical_focus_on = yes
+			}
+		}
 		icon = GFX_usa_50_leave_it_to_fate
 		cost = 3.00
 		prerequisite = {
@@ -6600,6 +6500,7 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_Reassure_the_China_Lobby_Republicans
+		ai_will_do = { factor = 1 }
 		icon = GFX_generic_focus_usa_capitol_accord
 		cost = 3.00
 		prerequisite = {
@@ -6622,6 +6523,7 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_Publish_the_China_White_Paper
+		ai_will_do = { factor = 1 }
 		icon = GFX_Commit_to_Reform
 		cost = 3.00
 		prerequisite = {
@@ -6647,7 +6549,10 @@ shared_focus = {
 			focus = USA_50s_Reform_the_ROC_Military
 		}
 		available = {
-			has_global_flag = PRC_Victory
+			custom_trigger_tooltip = {
+				tooltip = USA_50s_Facing_the_Inevitable_availability_tt
+				has_global_flag = PRC_Victory
+			}
 		}
 		x = 7
 		y = 6
@@ -6727,14 +6632,19 @@ shared_focus = {
 					}
 				}
 			}
-			524 = {
-				create_unit = {
-					division = "name = \"Marine Division\" division_template = \"Marine Division\" start_experience_factor = 1"
-					owner = USA
-				}
-				create_unit = {
-					division = "name = \"Marine Division\" division_template = \"Marine Division\" start_experience_factor = 1"
-					owner = USA
+			USA = {
+				if = {
+					limit = { 524 = { is_controlled_by = USA } }
+					524 = {
+						create_unit = {
+							division = "name = \"Marine Division\" division_template = \"Marine Division\" start_experience_factor = 1"
+							owner = USA
+						}
+						create_unit = {
+							division = "name = \"Marine Division\" division_template = \"Marine Division\" start_experience_factor = 1"
+							owner = USA
+						}
+					}
 				}
 			}
 
@@ -6753,23 +6663,41 @@ shared_focus = {
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 		completion_reward = {
 			country_event = USA_CCWr.8	#Deciding the Governor of Taiwan
-			1006 = {
-				add_compliance = 40
+			if = {
+				limit = { 1006 = { has_resistance = yes } }
+				1006 = {
+					add_compliance = 40
+				}
 			}
-			1666 = {
-				add_compliance = 40
+			if = {
+				limit = { 1666 = { has_resistance = yes } }
+				1666 = {
+					add_compliance = 40
+				}
 			}
-			593 = {
-				add_compliance = 40
+			if = {
+				limit = { 593 = { has_resistance = yes } }
+				593 = {
+					add_compliance = 40
+				}
 			}
-			1648 = {
-				add_compliance = 40
+			if = {
+				limit = { 1648 = { has_resistance = yes } }
+				1648 = {
+					add_compliance = 40
+				}
 			}
-			1547 = {
-				add_compliance = 40
+			if = {
+				limit = { 1547 = { has_resistance = yes } }
+				1547 = {
+					add_compliance = 40
+				}
 			}
-			524 = {
-				add_compliance = 40
+			if = {
+				limit = { 524 = { has_resistance = yes } }
+				524 = {
+					add_compliance = 40
+				}
 			}
 		}
 
@@ -6878,6 +6806,14 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_Reinstate_the_Chinese_Aid_Act_of_1948
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				CHI = { has_war_with = PRC }
+			}
+		}
 		icon = GFX_usa_50_military_economic_assistance_to_taiwan
 		cost = 3.00
 		prerequisite = {
@@ -6890,15 +6826,31 @@ shared_focus = {
 		y = 1
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 		completion_reward = {
+		if = {
+			limit = {
+				country_exists = CHI
+				NOT = { has_war_with = CHI }
+			}
 			country_event = USA_CCWr.9
-			CHI = {
-				set_temp_variable = { money_to_gain = 5 }
-				add_money_with_tooltip_effect = yes
-				add_equipment_to_stockpile = {
-					type = infantry_equipment_0
-					amount = 10000
-					producer = USA
+				CHI = {
+					add_equipment_to_stockpile = {
+						type = infantry_equipment_0
+						amount = 10000
+						producer = USA
+					}
+				cwic_cg_grant_aid_shipment = yes
 				}
+			custom_effect_tooltip = USA50_China_aid_tt
+		}
+	}
+		available = {
+			country_exists = CHI
+			NOT = { has_war_with = CHI }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = CHI }
+				has_war_with = CHI
 			}
 		}
 	}
@@ -6922,6 +6874,7 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_Call_for_UN_Involvement
+		ai_will_do = { factor = 1 }
 		icon = GFX_usa_50_bring_the_issue_to_the_UN
 		cost = 3.00
 		prerequisite = {
@@ -6993,29 +6946,16 @@ shared_focus = {
 		x = -2
 		y = 5
 		available = {
-			NOT = {
-				has_global_flag = Soviet_Veto_China_UN_Police_Action
+			custom_trigger_tooltip = {
+				tooltip = USA_50s_UN_Military_Police_Action_availability_tt
+				NOT = {
+					has_global_flag = Soviet_Veto_China_UN_Police_Action
+				}
 			}
 		}
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 		completion_reward = {
 			news_event = CWC_Police_Action.5
-			every_country = {
-				limit = {
-					NOT = {
-						is_in_faction_with = SOV
-					}
-					OR = {
-						has_idea = UN_Security_Council_Member_Perm
-						has_idea = un_member
-					}
-				}
-				set_variable = {
-					Volunteer_Allowance^CHI = 1
-				}
-				custom_effect_tooltip = Enable_China_War_Volunteers_TT
-
-			}
 		}
 
 	}
@@ -7072,17 +7012,17 @@ shared_focus = {
 				add_equipment_to_stockpile = {
 					type = jet_multirole_equipment_1
 					amount = 100
-					producer = CAP
+					producer = USA
 				}
 				add_equipment_to_stockpile = {
 					type = fighter_equipment_3
 					amount = 50
-					producer = CAP
+					producer = USA
 				}
 				add_equipment_to_stockpile = {
 					type = motorized_equipment_1
 					amount = 5000
-					producer = CAP
+					producer = USA
 				}
 
 			}
@@ -7203,6 +7143,7 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_Together_to_Contain_the_Reds
+		ai_will_do = { factor = 1 }
 		icon = GFX_usa_50_direct_involvment
 		cost = 3.00
 		prerequisite = {
@@ -7216,10 +7157,6 @@ shared_focus = {
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 		completion_reward = {
 			news_event = USA_CCWr.11	#American Intervention in China
-			set_variable = {
-				Volunteer_Allowance^CHI = 1
-			}
-			custom_effect_tooltip = Enable_China_War_Volunteers_TT
 			add_threat = 5
 			add_political_power = 50
 			add_war_support = 0.05
@@ -7241,10 +7178,7 @@ shared_focus = {
 			give_guarantee = CHI
 			news_event = Formosa_Resolution.1
 			CHI = {
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = ROOT.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes
+				add_opinion_modifier = { target = ROOT modifier = small_increase }
 			}
 		}
 	}
@@ -7267,6 +7201,7 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_The_Kuomintang_Prevails
+		ai_will_do = { factor = 1 }
 		icon = GFX_usa_50_the_kmt_holds_on
 		cost = 3.00
 		prerequisite = {
@@ -7278,7 +7213,10 @@ shared_focus = {
 		x = -7
 		y = 7
 		available = {
-			has_global_flag = ROC_Victory
+			custom_trigger_tooltip = {
+				tooltip = USA_50s_The_Kuomintang_Prevails_availability_tt
+				has_global_flag = ROC_Victory
+			}
 		}
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 		completion_reward = {
@@ -7290,6 +7228,7 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_The_First_Domino
+		ai_will_do = { factor = 1 }
 		icon = GFX_usa_50_fall_of_the_mainland
 		cost = 3.00
 		prerequisite = {
@@ -7301,7 +7240,10 @@ shared_focus = {
 		x = 1
 		y = 7
 		available = {
-			has_global_flag = PRC_Victory
+			custom_trigger_tooltip = {
+				tooltip = USA_50s_The_First_Domino_availability_tt
+				has_global_flag = PRC_Victory
+			}
 		}
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 		completion_reward = {
@@ -7365,8 +7307,6 @@ shared_focus = {
 		y = 9
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 		completion_reward = {
-			custom_effect_tooltip = increase_us_influence_on_taiwan_tt
-			increase_us_influence = yes
 			add_threat = 1
 			CHI = { country_event = KMT_Taiwan50s.41 }
 			PRC = { country_event = KMT_Taiwan50s.41 }
@@ -7420,10 +7360,7 @@ shared_focus = {
 		completion_reward = {
 			set_country_flag = Enable_Sun_Li_Jen_Taiwan_Decisions
 			CHI = {
-				set_temp_variable = { percent_change = 10 }
-				set_temp_variable = { tag_index = ROOT.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes
+				add_opinion_modifier = { target = ROOT modifier = small_increase }
 			}
 		}
 	}
@@ -7538,7 +7475,7 @@ shared_focus = {
 			add_to_variable = {
 				MutualAssistanceProgramFunding = 50
 			}
-			custom_effect_tooltip = major_increase_mutual_assistance_funding
+			custom_effect_tooltip = large_increase_mutual_assistance_funding
 
 			capital_scope = {
 				add_extra_state_shared_building_slots = 5
@@ -7579,10 +7516,6 @@ shared_focus = {
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 	completion_reward = {
 		CHI = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ROOT.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			capital_scope = {
 				add_extra_state_shared_building_slots = 5
 				add_building_construction = {
@@ -7641,6 +7574,7 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_East_Turkestan_is_Nankings_Problem
+		ai_will_do = { factor = 1 }
 		icon = GFX_generic_focus_diplomacy_kuomintang_salute
 		cost = 0.20
 		prerequisite = {
@@ -7659,6 +7593,7 @@ shared_focus = {
 	}
 	shared_focus = {
 		id = USA_50s_Recognize_Masud_Sabris_Government
+		ai_will_do = { factor = 1 }
 		icon = GFX_generic_focus_diplomacy_treaty_signing
 		cost = 3.00
 		prerequisite = {
@@ -7687,10 +7622,6 @@ shared_focus = {
 			CHI = {
 				country_event = USA_ETR.1	#President [USA.GetLeader] Suggests Uyghur Seat at UN
 			}
-			set_variable = {
-				Volunteer_Allowance^SIK = 1
-				custom_effect_tooltip = Enable_East_Turkestan_Volunteers_TT
-			}
 		}
 	}
 	shared_focus = {
@@ -7707,10 +7638,6 @@ shared_focus = {
 			SIK = {
 				army_experience = 50
 				add_ideas = american_advisors
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = ROOT.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes
 			}
 		}
 	}
@@ -7725,19 +7652,35 @@ shared_focus = {
 		y = 9
 		relative_position_id = USA_50s_The_Chinese_Civil_War
 		completion_reward = {
-			CHI = {
-				set_temp_variable = { money_to_gain = 2 }
-				add_money_with_tooltip_effect = yes
-				add_equipment_to_stockpile = {
-					type = infantry_equipment_0
-					amount = 10000
-					producer = USA
+		if = {
+			limit = {
+				country_exists = SIK
+				NOT = { has_war_with = SIK }
+			}
+			SIK = {
+					add_equipment_to_stockpile = {
+						type = infantry_equipment_0
+						amount = 10000
+						producer = USA
+					}
+					add_equipment_to_stockpile = {
+						type = infantry_equipment_1
+						amount = 5000
+						producer = USA
+					}
+				cwic_cg_grant_aid_shipment = yes
 				}
-				add_equipment_to_stockpile = {
-					type = infantry_equipment_1
-					amount = 5000
-					producer = USA
-				}
+			custom_effect_tooltip = USA50_ETR_aid_tt
+		}
+	}
+		available = {
+			country_exists = SIK
+			NOT = { has_war_with = SIK }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = SIK }
+				has_war_with = SIK
 			}
 		}
 	}
@@ -7759,6 +7702,15 @@ shared_focus = {
 			always = no
 		}
 
+		bypass = {
+			date > 1950.3.1
+			country_exists = SIK
+			SIK = { owns_state = 617 }
+			NOT = { AND = { country_exists = PRC SIK = { is_subject_of = PRC } } }
+		}
+		completion_reward = {
+			custom_effect_tooltip = USA50_ETR_success_tt
+		}
 	}
 	shared_focus = {
 		id = USA_50s_Failure_in_East_Turkestan
@@ -7778,4 +7730,20 @@ shared_focus = {
 			always = no
 		}
 
+		bypass = {
+			date > 1950.3.1
+			OR = {
+				NOT = { country_exists = SIK }
+				AND = {
+					country_exists = SIK
+					OR = {
+						SIK = { NOT = { owns_state = 617 } }
+						AND = { country_exists = PRC SIK = { is_subject_of = PRC } }
+					}
+				}
+			}
+		}
+		completion_reward = {
+			custom_effect_tooltip = USA50_ETR_failure_tt
+		}
 	}

@@ -773,24 +773,37 @@ PRC_50s_The_Road_to_Socialism_categories = {
 				}
 			}
 			
-			FROM = {
-				free_building_slots = {
-					building = industrial_complex
-					size < 15
-				}
-			}
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
 	   	}
 		priority = 50
 		on_map_mode = map_only
 		available = {
 			num_of_civilian_factories_available_for_projects > 1
+			FROM = { is_owned_by = ROOT is_controlled_by = ROOT }
         }
         modifier = {
             civilian_factory_use = 1
         }
 	   	remove_effect = {
 			FROM = {
-				add_extra_state_shared_building_slots = 1
+				if = {
+					limit = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = water_infrastructure size > 0 include_locked = no }
+					}
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
+				}
+				else_if = {
+					limit = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						NOT = { development_level_five_check = yes }
+					}
+					custom_effect_tooltip = PRC_50s_water_development_12_tt
+					set_temp_variable = { development_progress_change = 12 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 		state_target = yes
@@ -890,8 +903,6 @@ PRC_50s_The_Road_to_Socialism_categories = {
 			add_to_variable = {
 				PRC_50s_socialist_transformation_re_time2 = -60
 			}
-			set_temp_variable = { temp_x = -1 }
-			PRC_socialist_transformation_update = yes
 		}
 		priority = 35
 	   	cost = 50
@@ -922,8 +933,6 @@ PRC_50s_The_Road_to_Socialism_categories = {
             set_temp_variable = { temp_y = 0.5 }
             PRC_faction_struggle_system_faction_influence_change = yes
 			custom_effect_tooltip = PRC_50s_socialist_transformation_effect_in
-			set_temp_variable = { temp_x = 1 }
-			PRC_socialist_transformation_update = yes
 		}
 		priority = 35
 	   	cost = 50
@@ -959,8 +968,6 @@ PRC_50s_The_Road_to_Socialism_categories = {
 			add_to_variable = {
 				PRC_50s_socialist_transformation_re_time2 = -60
 			}
-			set_temp_variable = { temp_x = -1 }
-			PRC_socialist_transformation_update = yes
 		}
 		priority = 30
 	   	cost = 50
@@ -993,8 +1000,6 @@ PRC_50s_The_Road_to_Socialism_categories = {
             set_temp_variable = { temp_y = 0.5 }
             PRC_faction_struggle_system_faction_influence_change = yes
 			custom_effect_tooltip = PRC_50s_socialist_transformation_effect_in
-			set_temp_variable = { temp_x = 1 }
-			PRC_socialist_transformation_update = yes
 		}
 		priority = 30
 	   	cost = 50
@@ -1024,8 +1029,6 @@ PRC_50s_The_Road_to_Socialism_categories = {
 			set_temp_variable = { temp_x = 1 }
             set_temp_variable = { temp_y = 2 }
             PRC_faction_struggle_system_faction_influence_change = yes
-			set_temp_variable = { temp_x = -2 }
-			PRC_socialist_transformation_update = yes
 		}
 		priority = 25
 	   	cost = 50
@@ -1055,8 +1058,6 @@ PRC_50s_The_Road_to_Socialism_categories = {
 			set_temp_variable = { temp_x = 2 }
             set_temp_variable = { temp_y = 2 }
             PRC_faction_struggle_system_faction_influence_change = yes
-			set_temp_variable = { temp_x = 2 }
-			PRC_socialist_transformation_update = yes
 		}
 		priority = 25
 	   	cost = 50
@@ -5281,7 +5282,7 @@ PRC_50s_Chinese_People_s_Liberation_Army_categories = {
 				modules = {
 					fixed_ship_surface_radar_slot = maritime_ta_fcs_0
 					fixed_sonar_slot = sonar_ww
-					fixed_ship_engine_slot = screen_engine_ww
+					fixed_ship_engine_slot = ship_engine_ww
 					fixed_ship_asw_slot = torpedo_ww
 					front_1_custom_slot = ship_armament_medium_ww
 					front_2_custom_slot = ship_AA_gun_1
@@ -5334,8 +5335,8 @@ PRC_50s_Chinese_People_s_Liberation_Army_categories = {
 					fixed_ship_surface_radar_slot = maritime_ta_fcs_0
 					fixed_sonar_slot = sonar_ww
 					fixed_ship_engine_slot = sub_engine_ww
-					front_1_custom_slot = sub_torpedo_ww
-					mid_1_custom_slot = sub_torpedo_ww
+					front_1_custom_slot = torpedo_ww
+					mid_1_custom_slot = torpedo_ww
 				}
 			}
 			create_ship = {

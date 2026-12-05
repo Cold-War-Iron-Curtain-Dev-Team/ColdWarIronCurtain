@@ -1,0 +1,108 @@
+# shard_037
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `events/Britain.txt` lines 1-1088
+- `events/Brunei.txt` lines 1-1007
+- `events/Bulgaria.txt` lines 1-102
+- `events/Bulgaria_1950s.txt` lines 1-378
+- `events/Burkina_Faso.txt` lines 1-302
+- `events/Burma_1950s_Focus.txt` lines 1-652
+- `events/Burma_Insurgencies.txt` lines 1-417
+- `events/Burma_Struggle.txt` lines 1-179
+- `events/Burundi.txt` lines 1-699
+- `events/CIA_1980s.txt` lines 1-2750
+- `events/CIS_1990s.txt` lines 1-336
+- `events/CMC_Expansion.txt` lines 1-1190
+- `events/CWIC_1980s_Flavor.txt` lines 1-174
+- `events/CWIC_1990s_Flavor.txt` lines 1-191
+- `events/CWIC_Britain_Flavor.txt` lines 1-86
+- `events/CWIC_CG_Crisis_Events.txt` lines 1-96
+- `events/CWIC_Economy_Guide.txt` lines 1-138
+- `events/CWIC_France_Flavor.txt` lines 1-86
+- `events/CWIC_Germany_Flavor.txt` lines 1-77
+- `events/CWIC_Italy_Flavor.txt` lines 1-86
+- `events/CWIC_Japan_Flavor.txt` lines 1-352
+- `events/CWIC_Media_Flavor.txt` lines 1-86
+- `events/CWIC_News_Relevance_Test.txt` lines 1-66
+- `events/CWIC_PRC_Flavor.txt` lines 1-86
+- `events/CWIC_SOV_Flavor.txt` lines 1-86
+
+## Phase 1 findings touching these files
+
+- [Events defined but never fired] `UKRadar.1` (country_event) defined `events/Britain.txt:1075` — is_triggered_only
+- [Events defined but never fired] `commonwealth.100` (country_event) defined `events/Britain.txt:12` — is_triggered_only
+- [Events defined but never fired] `coronation.100` (news_event) defined `events/Britain.txt:51` — is_triggered_only
+- [Events defined but never fired] `eng.2` (country_event) defined `events/Britain.txt:70` — is_triggered_only
+- [Events defined but never fired] `eng.3` (country_event) defined `events/Britain.txt:95` — is_triggered_only
+- [Events defined but never fired] `eng.4` (country_event) defined `events/Britain.txt:110` — is_triggered_only
+- [country flags set but never checked] `Edward_Heath_flag` set at `events/Britain.txt:671`
+- [country flags set but never checked] `Harold_Wilson_flag` set at `events/Britain.txt:656`
+- [global flags set but never checked] `pm_home` set at `events/Britain.txt:458`
+- [Events fired but undefined] `BRU_sultan.4` fired at `events/Brunei.txt:125`, `events/Brunei.txt:128`, `events/Brunei.txt:131` (+17 more)
+- [Events defined but never fired] `BRU_Econ.5` (country_event) defined `events/Brunei.txt:803` — is_triggered_only
+- [Events defined but never fired] `BRU_MacBryan.1` (country_event) defined `events/Brunei.txt:231` — is_triggered_only
+- [Events defined but never fired] `BRU_MacBryan.2` (country_event) defined `events/Brunei.txt:243` — is_triggered_only
+- [Events defined but never fired] `BRU_Rev.1` (country_event) defined `events/Brunei.txt:977` — is_triggered_only
+- [Events defined but never fired] `BRU_Rev.100` (news_event) defined `events/Brunei.txt:962` — is_triggered_only
+- [Events defined but never fired] `BRU_Rev.2` (country_event) defined `events/Brunei.txt:990` — is_triggered_only
+- [Events defined but never fired] `Bul_Purge.11` (country_event) defined `events/Bulgaria_1950s.txt:76` — is_triggered_only
+- [Events defined but never fired] `Bul_Purge.4` (country_event) defined `events/Bulgaria_1950s.txt:42` — is_triggered_only
+- [Events defined but never fired] `Bul_Purge.5` (country_event) defined `events/Bulgaria_1950s.txt:54` — is_triggered_only
+- [Events defined but never fired] `brk.7` (news_event) defined `events/Burkina_Faso.txt:209` — is_triggered_only
+- [Events defined but never fired] `brk.8` (country_event) defined `events/Burkina_Faso.txt:226` — is_triggered_only
+- [country flags set but never checked] `PAK_Cut_Rohingya_Funding` set at `events/Burma_1950s_Focus.txt:166`
+- [Events defined but never fired] `CIA_CHIAPAS.3` (country_event) defined `events/CIA_1980s.txt:2433` — is_triggered_only
+- [Events defined but never fired] `CIA_CHIAPAS.4` (country_event) defined `events/CIA_1980s.txt:2447` — is_triggered_only
+- [Events defined but never fired] `CIA_CONTRA80.12` (country_event) defined `events/CIA_1980s.txt:1790` — is_triggered_only
+- [Events defined but never fired] `CIA_CONTRA80.13` (country_event) defined `events/CIA_1980s.txt:1804` — is_triggered_only
+- [Events defined but never fired] `CIA_LATAMc.13` (country_event) defined `events/CIA_1980s.txt:1434` — is_triggered_only
+- [Events defined but never fired] `CIA_LATAMc.14` (country_event) defined `events/CIA_1980s.txt:1448` — is_triggered_only
+- [Events defined but never fired] `CIA_LATAMc.15` (news_event) defined `events/CIA_1980s.txt:1462` — is_triggered_only
+- [Events defined but never fired] `CIA_LATAMc.18` (country_event) defined `events/CIA_1980s.txt:1518` — is_triggered_only
+- [Events defined but never fired] `CIA_LATAMc.19` (country_event) defined `events/CIA_1980s.txt:1532` — is_triggered_only
+- [Events defined but never fired] `CIA_LATAMc.4` (country_event) defined `events/CIA_1980s.txt:1302` — is_triggered_only
+- [Events defined but never fired] `CIA_LATAMc.5` (country_event) defined `events/CIA_1980s.txt:1316` — is_triggered_only
+- [Events defined but never fired] `CIA_PERU.11` (country_event) defined `events/CIA_1980s.txt:2287` — is_triggered_only
+- [Events defined but never fired] `CIA_PERU.12` (country_event) defined `events/CIA_1980s.txt:2301` — is_triggered_only
+- [Events defined but never fired] `CIA_PERU.5` (country_event) defined `events/CIA_1980s.txt:2191` — is_triggered_only
+- [Events defined but never fired] `CIA_PERU.6` (country_event) defined `events/CIA_1980s.txt:2205` — is_triggered_only
+- [Events defined but never fired] `CIA_PERU.8` (country_event) defined `events/CIA_1980s.txt:2239` — is_triggered_only
+- [Events defined but never fired] `CIA_PERU.9` (country_event) defined `events/CIA_1980s.txt:2253` — is_triggered_only
+- [country flags set but never checked] `UN_Intervention_MEX` set at `events/CIA_1980s.txt:793`
+- [Idea references to undefined ideas] `IMF_Sanctions` (add_ideas) at `events/CIA_1980s.txt:70`
+- [Idea references to undefined ideas] `Tamil_Agitation` (add_ideas) at `events/CIA_1980s.txt:99`
+- [Idea references to undefined ideas] `Pakistani_Aid` (remove_ideas) at `events/CIA_1980s.txt:134`
+- [Idea references to undefined ideas] `American_Covert_Support` (add_ideas) at `events/CIA_1980s.txt:283`
+- [Idea references to undefined ideas] `Pakistani_Covert_Support` (add_ideas) at `events/CIA_1980s.txt:304`
+- [Idea references to undefined ideas] `Empowered_Muslim_Home_Guard` (add_ideas) at `events/CIA_1980s.txt:356`
+- [Idea references to undefined ideas] `American_Bombing_Campaign_Target` (add_ideas) at `events/CIA_1980s.txt:552`
+- [Idea references to undefined ideas] `Empowered_MAS` (add_ideas) at `events/CIA_1980s.txt:1045`
+- [Idea references to undefined ideas] `Expanded_Drug_Cartel_Support` (add_ideas) at `events/CIA_1980s.txt:1063`
+- [Idea references to undefined ideas] `Underworld_Support` (add_ideas) at `events/CIA_1980s.txt:1234`
+- [country flags set but never checked] `BLR_referendum_1995_passed` set at `events/CIS_1990s.txt:168`
+- [country flags set but never checked] `BLR_referendum_1995_rejected` set at `events/CIS_1990s.txt:177`
+- [country flags set but never checked] `KAZ_capital_remained_almaty` set at `events/CIS_1990s.txt:332`
+- [country flags set but never checked] `KAZ_capital_transferred_astana` set at `events/CIS_1990s.txt:326`
+- [country flags set but never checked] `UKR_kravchuk_reelected` set at `events/CIS_1990s.txt:116`
+- [country flags set but never checked] `UKR_kuchma_elected` set at `events/CIS_1990s.txt:109`
+- [Events defined but never fired] `CMC_Sino_India_War.27` (country_event) defined `events/CMC_Expansion.txt:649` — is_triggered_only
+- [Events defined but never fired] `CMC_Sino_India_War.35` (news_event) defined `events/CMC_Expansion.txt:940` — is_triggered_only
+- [Events defined but never fired] `CMC_Sino_India_War.36` (news_event) defined `events/CMC_Expansion.txt:954` — is_triggered_only
+- [Events defined but never fired] `PRC_Bangladesh_War.1` (country_event) defined `events/CMC_Expansion.txt:1092` — is_triggered_only
+- [Events defined but never fired] `PRC_Bangladesh_War.4` (news_event) defined `events/CMC_Expansion.txt:1161` — is_triggered_only
+- [Events defined but never fired] `PRC_Bangladesh_War.5` (news_event) defined `events/CMC_Expansion.txt:1175` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR_POSTAPOC.1` (country_event) defined `events/CMC_Expansion.txt:971` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR_POSTAPOC.2` (country_event) defined `events/CMC_Expansion.txt:989` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR_POSTAPOC.4` (news_event) defined `events/CMC_Expansion.txt:1031` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR_POSTAPOC.5` (news_event) defined `events/CMC_Expansion.txt:1045` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR_POSTAPOC.6` (news_event) defined `events/CMC_Expansion.txt:1059` — is_triggered_only
+- [Events defined but never fired] `SINO_INDIAN_WAR_POSTAPOC.7` (news_event) defined `events/CMC_Expansion.txt:1073` — is_triggered_only
+- [country flags set but never checked] `Naxalite_Civil_War` set at `events/CMC_Expansion.txt:1104`
+- [country flags set but never checked] `Operation_National_Glory` set at `events/CMC_Expansion.txt:910`, `events/CMC_Expansion.txt:913`
+- [global flags set but never checked] `End_Sino_Ceasefire_Mission` set at `events/CMC_Expansion.txt:190`, `events/CMC_Expansion.txt:251`, `events/CMC_Expansion.txt:371` (+12 more)
+- [global flags set but never checked] `Pakistani_Chinese_Intervention_1962` set at `events/CMC_Expansion.txt:1022`
+- [global flags set but never checked] `chinese_1962_capitulation` set at `events/CMC_Expansion.txt:620`
+- [global flags set but never checked] `chinese_1962_coalition_war` set at `events/CMC_Expansion.txt:707`, `events/CMC_Expansion.txt:752`, `events/CMC_Expansion.txt:818` (+1 more)
+- [global flags set but never checked] `chinese_1962_soviet_intervention` set at `events/CMC_Expansion.txt:189`, `events/CMC_Expansion.txt:250`, `events/CMC_Expansion.txt:370` (+2 more)
+- [Events defined but never fired] `cwic_news_test.1` (country_event) defined `events/CWIC_News_Relevance_Test.txt:8` — is_triggered_only

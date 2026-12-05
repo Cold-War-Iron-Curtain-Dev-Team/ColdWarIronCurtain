@@ -541,6 +541,28 @@ country_event = {
 
 	option = {
 		name = Tripura.1.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				tag = TWP
+				country_exists = RAJ
+				FROM = { tag = RAJ NOT = { has_war_with = ROOT } }
+				870 = { is_owned_by = ROOT }
+			}
+			FROM = {
+				annex_country = { target = TWP transfer_troops = yes }
+				if = {
+					limit = {
+						870 = { is_owned_by = FROM }
+					}
+					870 = { add_core_of = FROM }
+				}
+			}
+		}
+	}
+	option = {
+		name = Tripura.1.b
+		ai_chance = { factor = 10 }
 	}
 }
 
@@ -584,6 +606,29 @@ country_event = {
 
 	option = {
 		name = india.52.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				tag = PAK
+				country_exists = RAJ
+				FROM = { tag = RAJ NOT = { has_war_with = ROOT } }
+			}
+			add_opinion_modifier = { target = RAJ modifier = small_increase }
+			FROM = {
+				add_opinion_modifier = { target = PAK modifier = small_increase }
+				set_country_flag = RAJ_DELHI_PACT_ACCEPTED
+			}
+		}
+	}
+	option = {
+		name = india.52.b
+		ai_chance = { factor = 10 }
+		if = {
+			limit = {
+				FROM = { tag = RAJ }
+			}
+			FROM = { set_country_flag = RAJ_DELHI_PACT_DECLINED }
+		}
 	}
 }
 
@@ -641,6 +686,15 @@ country_event = {
 	desc = IND_BENGAL.1.d
 	picture = GFX_IND_BENGAL_1
 	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = RAJ
+		has_focus_tree = INDIA_60s
+		country_exists = PAK
+		country_exists = BAN
+		PAK = { has_country_flag = Mukti_Bahini_Insurgency }
+		NOT = { has_global_flag = Bangladesh_War_Ceasefire }
+	}
 
 	option = {
 		name = IND_BENGAL.1.a2
@@ -794,7 +848,13 @@ country_event = {
 	}
 	option = {
 		name = IND_BENGAL.5.b2
-		ai_chance = { base = 10 }
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		add_timed_idea = {
 			idea = Caved_In_PAK
 			days = 1825
@@ -1168,7 +1228,7 @@ country_event = {
 	option = {
 		name = Naxalbari.5.a2
 		swap_ideas = {
-			remove_idea = Peasant_Unrest1
+			remove_idea = Peasant_Unrest2
 			add_idea = Peasant_Unrest
 		}
 		set_country_flag = naxalbari_original_crisis_end
@@ -1698,8 +1758,8 @@ country_event = {
 
 	option = {
 		name = Pak_India_War_65.11.a2
+		set_country_flag = Operation_Grand_Slam
 		start_border_war = {
-			set_country_flag = Operation_Grand_Slam
 			change_state_after_war = no
 			attacker = {
 				state = 1144
@@ -1804,6 +1864,7 @@ country_event = {
 	}
 	option = {
 		name = Pak_India_War_65.14.b2
+		PAK = { set_country_flag = No_1965_War }
 		ai_chance = {
 			factor = 25
 			modifier = {
@@ -1824,6 +1885,7 @@ country_event = {
 	}
 	option = {
 		name = Pak_India_War_65.14.c2
+		PAK = { set_country_flag = No_1965_War }
 		news_event = Pak_India_War_65.15
 		ai_chance = {
 			factor = 25
@@ -1910,6 +1972,7 @@ country_event = {
 	}
 	option = {
 		name = Pak_India_War_65.16.b2
+		PAK = { set_country_flag = No_1965_War }
 		ai_chance = {
 			factor = 25
 			modifier = {
@@ -2195,38 +2258,38 @@ country_event = {
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_2
 			amount = 5000
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = artillery_equipment_3
 			amount = 150
-			producer = CAP
+			producer = USA
 		}
 		if = {
 			limit = {
 				has_dlc = "No Step Back"
 			}
-			CAP = {
+			USA = {
 				cwic_supply_mbt_equipment_5 = yes
 			}
 			add_equipment_to_stockpile = {
 				type = medium_tank_chassis_5
 				amount = 75
-				producer = CAP
-				variant_name = "Tank, Combat, Full Tracked: 105-mm Gun, M60"
+				producer = USA
+				variant_name = "M60 Patton"
 			}
 		}
 		else = {
 			add_equipment_to_stockpile = {
 				type = mbt_equipment_5
 				amount = 75
-				producer = CAP
+				producer = USA
 			}
 		}
 		add_equipment_to_stockpile = {
 			type = jet_multirole_equipment_2
 			amount = 50
-			producer = CAP
+			producer = USA
 		}
 		PAK = {
 			add_opinion_modifier = {
@@ -2290,38 +2353,38 @@ country_event = {
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_2
 			amount = 5000
-			producer = MAO
+			producer = PRC
 		}
 		add_equipment_to_stockpile = {
 			type = artillery_equipment_3
 			amount = 150
-			producer = MAO
+			producer = PRC
 		}
 		if = {
 			limit = {
 				has_dlc = "No Step Back"
 			}
-			MAO = {
+			PRC = {
 				cwic_supply_mbt_equipment_5 = yes
 			}
 			add_equipment_to_stockpile = {
 				type = medium_tank_chassis_5
 				amount = 75
-				producer = MAO
-				variant_name = "MBT IV"
+				producer = PRC
+				variant_name = "WZ121A (ZTZ-69-I)"
 			}
 		}
 		else = {
 			add_equipment_to_stockpile = {
 				type = mbt_equipment_5
 				amount = 75
-				producer = MAO
+				producer = PRC
 			}
 		}
 		add_equipment_to_stockpile = {
 			type = jet_multirole_equipment_2
 			amount = 50
-			producer = MAO
+			producer = PRC
 		}
 		PAK = {
 			add_opinion_modifier = {
@@ -3527,9 +3590,7 @@ news_event = {
 	show_major = { CWIC_news_regional = yes }
 	option = {
 		trigger = {
-			tag = PAK
-			tag = PRC
-			tag = USA
+			OR = { tag = PAK tag = PRC tag = USA }
 		}
 		name = CPI_FP.3.a2
 	}
@@ -3545,8 +3606,7 @@ news_event = {
 	}
 	option = {
 		trigger = {
-			tag = RAJ
-			tag = SOV
+			OR = { tag = RAJ tag = SOV }
 		}
 		name = CPI_FP.3.c2
 	}
@@ -3857,36 +3917,32 @@ country_event = {
 
 	option = {
 		name = USA_INDIA60s.3.a2
-		set_temp_variable = { percent_change = 5 }
-		set_temp_variable = { tag_index = USA.id }
-		set_temp_variable = { influence_target = THIS.id }
-		change_influence_percentage = yes
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_2
 			amount = 2000
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = motorized_equipment_2
 			amount = 750
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = artillery_equipment_3
 			amount = 150
-			producer = CAP
+			producer = USA
 		}
 		if = {
 			limit = {
 				has_dlc = "No Step Back"
 			}
-			CAP = {
+			USA = {
 				cwic_supply_mbt_equipment_2 = yes
 			}
 			add_equipment_to_stockpile = {
 				type = medium_tank_chassis_2
 				amount = 75
-				producer = CAP
+				producer = USA
 				variant_name = "M46 Patton"
 			}
 		}
@@ -3894,42 +3950,38 @@ country_event = {
 			add_equipment_to_stockpile = {
 				type = mbt_equipment_2
 				amount = 75
-				producer = CAP
+				producer = USA
 			}
 		}
 	}
 	option = {
 		name = USA_INDIA60s.3.b2
-		set_temp_variable = { percent_change = 10 }
-		set_temp_variable = { tag_index = USA.id }
-		set_temp_variable = { influence_target = THIS.id }
-		change_influence_percentage = yes
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_2
 			amount = 2000
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = motorized_equipment_2
 			amount = 750
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = artillery_equipment_3
 			amount = 150
-			producer = CAP
+			producer = USA
 		}
 		if = {
 			limit = {
 				has_dlc = "No Step Back"
 			}
-			CAP = {
+			USA = {
 				cwic_supply_mbt_equipment_2 = yes
 			}
 			add_equipment_to_stockpile = {
 				type = medium_tank_chassis_2
 				amount = 75
-				producer = CAP
+				producer = USA
 				variant_name = "M46 Patton"
 			}
 		}
@@ -3937,7 +3989,7 @@ country_event = {
 			add_equipment_to_stockpile = {
 				type = mbt_equipment_2
 				amount = 75
-				producer = CAP
+				producer = USA
 			}
 		}
 		add_tech_bonus = {
@@ -4105,7 +4157,7 @@ country_event = {
 		}
 		NEP = {
 			add_opinion_modifier = {
-				target = BHU
+				target = RAJ
 				modifier = large_decrease
 			}
 			country_event = INDIA_COM_NEP.2
@@ -4152,15 +4204,11 @@ country_event = {
 				modifier = large_increase
 			}
 		}
-		SRL = {
+		NEP = {
 			add_opinion_modifier = {
-				target = NEP
+				target = RAJ
 				modifier = large_increase
 			}
-		set_temp_variable = { percent_change = 10 }
-		set_temp_variable = { tag_index = RAJ.id }
-		set_temp_variable = { influence_target = THIS.id }
-		change_influence_percentage = yes
 		}
 	}
 	option = {
@@ -4171,7 +4219,7 @@ country_event = {
 	}
 	option = {
 		name = INDIA_COM_NEP.2.c2
-		USA = {
+		PRC = {
 			country_event = INDIA_COM_NEP.4
 		}
 	}
@@ -4187,25 +4235,18 @@ country_event = {
 
 	option = {
 		name = INDIA_COM_NEP.3.a2
-		give_guarantee = SRL
+		give_guarantee = NEP
 		USA = {
 			add_opinion_modifier = {
-				target = SRL
+				target = NEP
 				modifier = large_increase
 			}
 		}
-		SRL = {
+		NEP = {
 			add_opinion_modifier = {
 				target = USA
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = USA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
-		}
-		ENG = {
-			country_event = CPI_71.4
 		}
 	}
 	option = {
@@ -4227,25 +4268,18 @@ country_event = {
 
 	option = {
 		name = INDIA_COM_NEP.4.a2
-		give_guarantee = SRL
+		give_guarantee = NEP
 		PRC = {
 			add_opinion_modifier = {
-				target = SRL
+				target = NEP
 				modifier = large_increase
 			}
 		}
-		SRL = {
+		NEP = {
 			add_opinion_modifier = {
 				target = PRC
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = USA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
-		}
-		ENG = {
-			country_event = CPI_71.4
 		}
 	}
 	option = {
@@ -4587,13 +4621,9 @@ country_event = {
 		}
 		SRL = {
 			add_opinion_modifier = {
-				target = BHU
+				target = RAJ
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 5 }
-			set_temp_variable = { tag_index = RAJ.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 	option = {
@@ -4628,10 +4658,6 @@ country_event = {
 				target = USA
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = USA.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			diplomatic_relation = {
 				country = USA
 				relation = docking_rights
@@ -4685,10 +4711,6 @@ country_event = {
 				target = ENG
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = ENG.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 			diplomatic_relation = {
 				country = ENG
 				relation = docking_rights
@@ -4834,13 +4856,9 @@ country_event = {
 		}
 		SRL = {
 			add_opinion_modifier = {
-				target = BHU
+				target = RAJ
 				modifier = large_increase
 			}
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = RAJ.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 	option = {
@@ -4855,13 +4873,9 @@ country_event = {
 		}
 		SRL = {
 			add_opinion_modifier = {
-				target = BHU
+				target = RAJ
 				modifier = large_decrease
 			}
-			set_temp_variable = { percent_change = -10 }
-			set_temp_variable = { tag_index = RAJ.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
 		}
 	}
 }
@@ -4943,7 +4957,7 @@ country_event = {
 		}
 		USA = {
 			add_opinion_modifier = {
-				target = BHU
+				target = RAJ
 				modifier = medium_decrease
 			}
 		}
@@ -4963,5 +4977,58 @@ news_event = {
 
 	option = {
 		name = NCO_71.2.a2
+	}
+}
+
+country_event = {
+	id = india.102
+	title = india.102.t
+	desc = india.102.d
+	picture = GFX_delhi_pact
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { tag = NEP country_exists = RAJ }
+	option = {
+		name = india.102.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				tag = NEP
+				country_exists = RAJ
+				FROM = { tag = RAJ NOT = { has_war_with = ROOT } }
+			}
+			FROM = { give_guarantee = NEP }
+		}
+	}
+	option = {
+		name = india.102.b
+		ai_chance = { factor = 10 }
+	}
+}
+
+country_event = {
+	id = india.103
+	title = india.103.t
+	desc = india.103.d
+	picture = GFX_delhi_pact
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { tag = ENG country_exists = RAJ }
+	option = {
+		name = india.103.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				tag = ENG
+				country_exists = RAJ
+				FROM = { tag = RAJ NOT = { has_war_with = ROOT } }
+				733 = { is_owned_by = ROOT }
+			}
+			FROM = { transfer_state = 733 news_event = India.25 }
+		}
+	}
+	option = {
+		name = india.103.b
+		ai_chance = { factor = 10 }
 	}
 }

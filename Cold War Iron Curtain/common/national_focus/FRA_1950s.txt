@@ -10,10 +10,8 @@ focus_tree = {
 	default = no
 	focus = {
 		id = FRA_Quai_d_Orsay
-		completion_reward = {
-		}
-		icon = GFX_unknown
-		cost = 7
+		icon = GFX_generic_focus_politics_parliament_handshake
+		cost = 4
 		x = 20
 		y = 14
 		completion_reward = {
@@ -26,7 +24,8 @@ focus_tree = {
 	#### Foreign Affairs Branch 1
 	focus = {
 		id = FRA_Ratify_The_Atlantic_Pact
-		completion_reward = {
+		bypass = {
+			is_nato_member = yes
 		}
 		icon = GFX_usa_50_expanding_nato
 		search_filters = {
@@ -34,20 +33,18 @@ focus_tree = {
 		}
 		cancelable = no
 		relative_position_id = FRA_Quai_d_Orsay
-		cost = 12.8
+		cost = 4
 		prerequisite = {
 			focus = FRA_Quai_d_Orsay
 		}
 		x = -15
 		y = 1
 		completion_reward = {
-			add_ideas = nato_member
+			if = { limit = { NOT = { is_nato_member = yes } } NATO_join = yes }
 		}
 	}
 	focus = {
 		id = FRA_Form_Anti_gangs_Police
-		completion_reward = {
-		}
 		icon = GFX_FRA_Form_Anti_gangs_Police
 		search_filters = {
 			IC_FILTER
@@ -71,14 +68,12 @@ focus_tree = {
 				War_Exhaustion_Production = 0.05
 			}
 			add_political_power = -50
-			set_temp_variable = { money_to_gain = -100 }
-			add_money_with_tooltip_effect = yes
+
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
 		id = FRA_End_Rationing_System
-		completion_reward = {
-		}
 		icon = GFX_water_rationing
 		search_filters = {
 			IC_FILTER
@@ -101,14 +96,12 @@ focus_tree = {
 			add_to_variable = {
 				War_Exhaustion_CG = -0.05
 			}
-			set_temp_variable = { money_to_gain = 150 }
-			add_money_with_tooltip_effect = yes
+
+			if = { limit = { has_idea = fra_rationing } remove_ideas = fra_rationing }
 		}
 	}
 	focus = {
 		id = FRA_Create_The_SMIG
-		completion_reward = {
-		}
 		icon = GFX_Welfare_State
 		search_filters = {
 			IC_FILTER
@@ -146,8 +139,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Pass_Fiscal_Reform
-		completion_reward = {
-		}
 		icon = GFX_Emergency_Aid_to_Eastern_Anatolia
 		search_filters = {
 			IC_FILTER
@@ -176,14 +167,12 @@ focus_tree = {
 			add_to_variable = {
 				War_Exhaustion_Building_Speed = 0.10
 			}
-			set_temp_variable = { money_to_gain = 25 }
-			add_money_with_tooltip_effect = yes
+
+			increase_tax_rate = yes
 		}
 	}
 	focus = {
 		id = FRA_Reorganize_the_Budget
-		completion_reward = {
-		}
 		icon = GFX_usa_50_expand_foreign_aid_recipients
 		search_filters = {
 			IC_FILTER
@@ -229,8 +218,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Solve_the_Housing_Crisis
-		completion_reward = {
-		}
 		icon = GFX_GDR_Plattenbau_Housing
 		search_filters = {
 			IC_FILTER
@@ -265,15 +252,22 @@ focus_tree = {
 			add_to_variable = {
 				War_Exhaustion_Building_Speed = 0.05
 			}
-			set_temp_variable = { money_to_gain = -200 }
-			add_money_with_tooltip_effect = yes
-			remove_ideas = FRA_Housing_Crisis
+			if = {
+				limit = {
+					has_idea = FRA_Housing_Crisis
+				}
+				swap_ideas = { remove_idea = FRA_Housing_Crisis add_idea = FRA_Housing_Reconstruction }
+			}
+			else = { add_ideas = FRA_Housing_Reconstruction }
+			random_owned_controlled_state = {
+				limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
+			}
 		}
 	}
 	focus = {
 		id = FRA_Implement_National_Rail_Electrification
-		completion_reward = {
-		}
 		icon = GFX_FRA_Implement_National_Rail_Electrification
 		search_filters = {
 			IC_FILTER
@@ -301,12 +295,17 @@ focus_tree = {
 					instant_build = yes
 				}
 			}
+			if = {
+				limit = {
+					has_idea = FRA_Freight_Reconstruction
+				}
+				swap_ideas = { remove_idea = FRA_Freight_Reconstruction add_idea = FRA_Rail_Modernization }
+			}
+			else = { add_ideas = FRA_Rail_Modernization }
 		}
 	}
 	focus = {
 		id = FRA_Increase_Military_Service_Time
-		completion_reward = {
-		}
 		icon = GFX_send_soldiers_back_to_the_workplace
 		search_filters = {
 			IC_FILTER
@@ -314,12 +313,11 @@ focus_tree = {
 		cancelable = no
 		cost = 6
 		prerequisite = {
-			focus = FRA_Implement_National_Rail_Electrification
+			focus = FRA_Propose_Rearmement_policy
 		}
 		x = 5
 		y = 19
 		completion_reward = {
-			add_ideas = PAK_National_Strikes_1
 			custom_effect_tooltip = ttp_change_war_exhaustion
 			add_to_variable = {
 				War_Exhaustion_Stability = -0.05
@@ -347,8 +345,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Law_On_Connections
-		completion_reward = {
-		}
 		icon = GFX_usa_50_rig_vietnamese_elections
 		search_filters = {
 			IC_FILTER
@@ -374,8 +370,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Subsidize_Sidelor_Creation
-		completion_reward = {
-		}
 		icon = GFX_Sidelor
 		search_filters = {
 			IC_FILTER
@@ -388,22 +382,23 @@ focus_tree = {
 		x = 7
 		y = 19
 		completion_reward = {
-			20 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = steel_factory
-					level = 2
-					instant_build = yes
+			if = {
+				limit = {
+					20 = { is_owned_by = FRA is_controlled_by = FRA state_development_requirements_met = yes }
+				}
+				20 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
-			735 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = steel_factory
-					level = 1
-					instant_build = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
+			increase_service_policy = yes
 			custom_effect_tooltip = ttp_change_war_exhaustion
 			add_to_variable = {
 				War_Exhaustion_War_Support = 0.05
@@ -414,14 +409,10 @@ focus_tree = {
 			add_to_variable = {
 				War_Exhaustion_Production = 0.05
 			}
-			set_temp_variable = { money_to_gain = -100 }
-			add_money_with_tooltip_effect = yes
 		}
 	}
 	focus = {
 		id = FRA_Make_Striking_Rights_Fundamental
-		completion_reward = {
-		}
 		icon = GFX_usa_truman_propose_civil_rights
 		search_filters = {
 			IC_FILTER
@@ -461,8 +452,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Make_New_Vaccines_Mandatory
-		completion_reward = {
-		}
 		icon = GFX_Vaccines
 		search_filters = {
 			IC_FILTER
@@ -502,14 +491,18 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Form_CECA
-		completion_reward = {
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_no_ballot_ongoing_TT
+				NOT = { has_global_flag = ECSC_VOTE_ONGOING }
+			}
 		}
 		icon = GFX_ESCS_trade_Deals
 		search_filters = {
 			IC_FILTER
 		}
 		cancelable = no
-		cost = 11
+		cost = 4
 		prerequisite = {
 			focus = FRA_Make_Striking_Rights_Fundamental
 		}
@@ -518,13 +511,8 @@ focus_tree = {
 		}
 		x = 5
 		y = 21
-		select_effect = {
-			activate_mission = ECSC_VOTE_ON_CREATION
-			set_global_flag = VOTE_ON_ECSC
-			set_global_flag = ECSC_VOTE_ONGOING
-		}
 		completion_reward = {
-			custom_effect_tooltip = tooltip_ecsc
+			custom_effect_tooltip = FRA_propose_ecsc_ballot_TT
 			custom_effect_tooltip = FRA_CECA_1951_Elections_tt
 			set_country_flag = completed_first_tree
 			hidden_effect = {
@@ -533,13 +521,24 @@ focus_tree = {
 					days = 60
 				}
 			}
+			if = {
+				limit = {
+					NOT = { has_global_flag = ECSC_VOTE_ONGOING }
+				}
+				# Older saves can retain a type flag after the ballot closes.
+				clr_global_flag = VOTE_ON_ECSC
+				clr_global_flag = VOTE_ON_EDC
+				clr_global_flag = VOTE_ON_EPC
+				clr_global_flag = VOTE_ON_EEC
+				set_global_flag = VOTE_ON_ECSC
+				set_global_flag = ECSC_VOTE_ONGOING
+				activate_mission = ECSC_VOTE_ON_CREATION
+			}
 		}
 	}
 	#### Foreign Affairs Branch 2
 	focus = {
 		id = FRA_Ministry_Overseas_Territories_French_Union
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_political_pressure
 		cost = 7
 		relative_position_id = FRA_Quai_d_Orsay
@@ -557,9 +556,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Grant_Autonomy_Malagasy
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_politics_parliament_handshake
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -591,9 +592,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Wipe_Malagasy_Rebels
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_politics_parliament_handshake
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -649,9 +652,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Intensify_Franconization_Algeria
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_POR_Deepen_NATO_Integration
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -668,7 +669,9 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Internationalization_TAAF
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
 		icon = GFX_goal_generic_national_unity
 		cost = 7
@@ -694,9 +697,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Incorporate_TAAF
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_politics_annulled_charter
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -727,7 +732,13 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Fund_Economic_Social_Development
-		completion_reward = {
+		bypass = {
+			NOT = {
+				any_country = {
+					is_subject_of = FRA
+					capital_scope = { is_on_continent = africa is_controlled_by = PREV state_development_requirements_met = yes }
+				}
+			}
 		}
 		icon = GFX_generic_espionage
 		cost = 7
@@ -746,17 +757,29 @@ focus_tree = {
 		x = 0
 		y = 2
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes
-			every_subject_country = {
-				add_offsite_building = { type = industrial_complex level = 1 }
+			random_country = {
+				limit = {
+					is_subject_of = FRA
+					capital_scope = { is_on_continent = africa is_controlled_by = PREV state_development_requirements_met = yes }
+				}
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_Begin_Colonial_Modernization_Projects
-		completion_reward = {
+		bypass = {
+			NOT = {
+				any_country = {
+					is_subject_of = FRA
+					capital_scope = { is_on_continent = africa is_controlled_by = PREV state_development_requirements_met = yes }
+				}
+			}
 		}
-		icon = GFX_unknown
+		icon = GFX_redistribute_colonial_assets
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -765,31 +788,22 @@ focus_tree = {
 		x = -1
 		y = 3
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -5 } cwic_change_money = yes
-			every_subject_country = {
+			random_country = {
 				limit = {
-					capital_scope = {
-						is_on_continent = africa
-					}
+					is_subject_of = FRA
+					capital_scope = { is_on_continent = africa is_controlled_by = PREV state_development_requirements_met = yes }
 				}
-				# Fixed: add_extra_state_shared_building_slots must be used in state scope, not country scope
-				# Using every_owned_state to apply to all states of the subject country
 				capital_scope = {
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = industrial_complex
-						level = 1
-						instant_build = yes
-					}
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
+			increase_service_policy = yes
 		}
 	}
 	focus = {
 		id = FRA_Relaxing_Citizenships_Criteria
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_politics_annulled_charter
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -815,9 +829,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Casablanca_Riots
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_Begin_infrastructure_efforts
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -837,9 +849,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Tunisian_Morrocan_Independence
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_The_Road_to_Independence
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -862,8 +872,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Cameroon_War
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_demand_territory
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
@@ -881,9 +889,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Maintain_Colonial_Regime
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_Collaboration_with_the_French
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -920,9 +930,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Grant_Cameroon_Autonomy
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_Generic_Government
 		cost = 7
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
@@ -957,16 +969,25 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Prepare_Decolonization
-		completion_reward = {
-		}
-		icon = GFX_unknown
-		cost = 7
+		icon = GFX_generic_focus_politics_redrawing_the_map
+		cost = 4
 		relative_position_id = FRA_Ministry_Overseas_Territories_French_Union
 		prerequisite = {
 			focus = FRA_Cameroon_War
 		}
+		prerequisite = {
+			focus = FRA_Grant_Cameroon_Autonomy
+			focus = FRA_Maintain_Colonial_Regime
+		}
 		completion_reward = {
-
+			if = {
+				limit = {
+					country_exists = CMR
+					CMR = { is_subject_of = FRA }
+				}
+				add_autonomy_score = { target = CMR value = 100 }
+			}
+			custom_effect_tooltip = FRA_prepare_decolonization_TT
 		}
 		x = 0
 		y = 7
@@ -974,21 +995,25 @@ focus_tree = {
 	#### Foreign Affairs Branch 3
 	focus = {
 		id = FRA_Suez_Crisis
-		completion_reward = {
+		bypass = {
+			has_global_flag = Suez_Crisis_Over
 		}
 		icon = GFX_suez_crisis
-		cost = 7
+		cost = 4
 		relative_position_id = FRA_Quai_d_Orsay
 		prerequisite = {
 			focus = FRA_Quai_d_Orsay
 		}
 		available = {
-			has_global_flag = Suez_Crisis
+			custom_trigger_tooltip = {
+				tooltip = FRA_Suez_Crisis_availability_tt
+				has_global_flag = Suez_Crisis
+				country_exists = EGY
+			}
 		}
 		x = 5
 		y = 1
 		completion_reward = {
-			add_political_power = 100
 			country_event = {
 				id = FRA_FP.4
 			}
@@ -996,9 +1021,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Sign_Protocol_Sevres
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_autoroute_to_heck
 		cost = 7
 		relative_position_id = FRA_Suez_Crisis
 		prerequisite = {
@@ -1026,8 +1049,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Prepare_Invasion_Force
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_demand_territory
 		cost = 7
 		relative_position_id = FRA_Suez_Crisis
@@ -1047,9 +1068,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Accept_Post_Colonial_New_Order
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_Propose_Fleet_limit_treaty
 		cost = 7
 		relative_position_id = FRA_Suez_Crisis
 		prerequisite = {
@@ -1072,9 +1095,19 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Victoire
-		completion_reward = {
+		bypass = {
+			has_global_flag = Suez_Allied_Canal_Settlement
 		}
-		icon = GFX_unknown
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_suez_canal_settlement_TT
+				has_global_flag = Suez_Allied_Canal_Settlement
+			}
+		}
+		completion_reward = {
+			custom_effect_tooltip = FRA_suez_canal_settlement_TT
+		}
+		icon = GFX_generic_focus_military_massed_infantry
 		cost = 7
 		relative_position_id = FRA_Suez_Crisis
 		prerequisite = {
@@ -1094,9 +1127,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Sign_Ceasefire
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_Ceasefire_in_Karabach
 		cost = 7
 		relative_position_id = FRA_Suez_Crisis
 		prerequisite = {
@@ -1114,18 +1149,14 @@ focus_tree = {
 		x = 3
 		y = 2
 		completion_reward = {
-			FRA = {
-				white_peace = EGY
-			}
+			if = { limit = { country_exists = EGY has_war_with = EGY } white_peace = EGY }
 		}
 	}
 	#### Foreign Affairs Branch 5
 	focus = {
 		id = FRA_CEFEO_FarEast_Desk
-		completion_reward = {
-		}
-		icon = GFX_unknown
-		cost = 7
+		icon = GFX_NearEasternAffairs
+		cost = 4
 		relative_position_id = FRA_Quai_d_Orsay
 		prerequisite = {
 			focus = FRA_Quai_d_Orsay
@@ -1139,8 +1170,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Recognize_PRC
-		completion_reward = {
-		}
 		icon = GFX_Recognize_the_PRC
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
@@ -1148,7 +1177,10 @@ focus_tree = {
 			focus = FRA_CEFEO_FarEast_Desk
 		}
 		available = {
-			has_global_flag = PRC_Victory
+			custom_trigger_tooltip = {
+				tooltip = FRA_Recognize_PRC_availability_tt
+				has_global_flag = PRC_Victory
+			}
 		}
 		x = -5
 		y = 1
@@ -1165,9 +1197,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Enter_Dialogue_Zhou_Enlai
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_politics_parliament_handshake
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1181,8 +1211,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Maintain_Support_Kuomintang #Historical
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_construct_infrastructure
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
@@ -1204,7 +1232,9 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Begin_Economic_Cooperation_Nanking
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
 		icon = GFX_bag_of_money
 		cost = 7
@@ -1216,7 +1246,10 @@ focus_tree = {
 			focus = FRA_Maintain_ROC_Seat_UNSC
 		}
 		available = {
-			has_global_flag = ROC_Victory
+			custom_trigger_tooltip = {
+				tooltip = FRA_Begin_Economic_Cooperation_Nanking_availability_tt
+				has_global_flag = ROC_Victory
+			}
 		}
 		x = 3
 		y = 2
@@ -1247,9 +1280,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Maintain_ROC_Seat_UNSC
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_Generic_Nationalism
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1273,7 +1308,24 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Funding_Kampuchea_Laos
-		completion_reward = {
+		bypass = {
+			OR = {
+				has_global_flag = Indochina_War_Over
+				NOT = {
+					OR = {
+						AND = {
+							country_exists = CAM
+							NOT = { has_war_with = CAM }
+							CAM = { capital_scope = { is_owned_by = CAM is_controlled_by = CAM state_development_requirements_met = yes } }
+						}
+						AND = {
+							country_exists = LOS
+							NOT = { has_war_with = LOS }
+							LOS = { capital_scope = { is_owned_by = LOS is_controlled_by = LOS state_development_requirements_met = yes } }
+						}
+					}
+				}
+			}
 		}
 		icon = GFX_bag_of_money
 		cost = 7
@@ -1284,22 +1336,54 @@ focus_tree = {
 		x = 0
 		y = 2
 		completion_reward = {
-			every_country = {
+			if = {
 				limit = {
+					NOT = { has_global_flag = Indochina_War_Over }
 					OR = {
-						tag = CAM
-						tag = LOS
+						AND = {
+							country_exists = CAM
+							NOT = { has_war_with = CAM }
+							CAM = { capital_scope = { is_owned_by = CAM is_controlled_by = CAM state_development_requirements_met = yes } }
+						}
+						AND = {
+							country_exists = LOS
+							NOT = { has_war_with = LOS }
+							LOS = { capital_scope = { is_owned_by = LOS is_controlled_by = LOS state_development_requirements_met = yes } }
+						}
 					}
 				}
-				set_temp_variable = { money_change_temp = 0.5 } cwic_change_money = yes
-				add_offsite_building = { type = arms_factory level = 1 }
+				if = {
+					limit = {
+						country_exists = CAM
+						NOT = { has_war_with = CAM }
+						CAM = { capital_scope = { is_owned_by = CAM is_controlled_by = CAM state_development_requirements_met = yes } }
+					}
+					CAM = {
+						capital_scope = {
+							set_temp_variable = { development_progress_change = 15 }
+							cwic_add_development_progress = yes
+						}
+					}
+				}
+				if = {
+					limit = {
+						country_exists = LOS
+						NOT = { has_war_with = LOS }
+						LOS = { capital_scope = { is_owned_by = LOS is_controlled_by = LOS state_development_requirements_met = yes } }
+					}
+					LOS = {
+						capital_scope = {
+							set_temp_variable = { development_progress_change = 15 }
+							cwic_add_development_progress = yes
+						}
+					}
+				}
+				indochina_struggle_add_pro_france_diplomatic_points = yes
 			}
 		}
 	}
 	focus = {
 		id = FRA_Recognize_Cambodgian_Independence
-		completion_reward = {
-		}
 		icon = GFX_FRA_Protectorate
 		search_filters = {
 			IC_FILTER
@@ -1330,18 +1414,10 @@ focus_tree = {
 				LOS = {
 					keep_current_politics = yes
 					drop_cosmetic_tag = yes
-					set_temp_variable = { percent_change = 5 }
-					set_temp_variable = { tag_index = FRA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
 				}
 				CAM = {
 					keep_current_politics = yes
 					drop_cosmetic_tag = yes
-					set_temp_variable = { percent_change = 5 }
-					set_temp_variable = { tag_index = FRA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
 				}
 			}
 			set_autonomy = {
@@ -1366,8 +1442,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_First_Indochina_War
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_demand_territory
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
@@ -1409,9 +1483,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_South_China_Sea_Islands_Situation
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_Acquire_The_Duarte_Frigate
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1428,9 +1500,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_CEFEO_Manpower_Issue
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_FocusPLASecondArtilleryCorps
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1447,9 +1517,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Request_US_Intervention
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_usa_capitol_accord
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1468,9 +1536,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Encourage_Local_Recruitment_Indochinese
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_Expand_Military_Funding
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1498,9 +1568,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Send_Tirailleur_Reinforcements
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_send_soldiers_back_to_the_workplace
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1541,8 +1613,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Korean_War
-		completion_reward = {
-		}
 		icon = GFX_focus_korean_war
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
@@ -1560,9 +1630,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Advisory_Mission_Korea
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_PRC_50s_Send_Military_Advisory_Mission_to_PAVN
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1592,9 +1664,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Recognize_South_Korea
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_diplomacy_globe_handshake
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1625,9 +1699,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Form_BFONU
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_diplomacy_un_emblem
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1650,8 +1726,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Fund_South_Korean_Reconstruction
-		completion_reward = {
-		}
 		icon = GFX_bag_of_money
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
@@ -1682,9 +1756,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Malayan_Emergency
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_A_Review_of_Bodenreform
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1698,9 +1770,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Advisory_Mission_Malaya
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_PRC_50s_Send_Military_Advisory_Mission_to_PAVN
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1717,9 +1791,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Recognize_Malaya
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_Improve_relations_with_Libya
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1742,9 +1818,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Settle_Malayans_South_Vietnam
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_unknown
+		icon = GFX_Buddhist_Persicution_in_South_Vietnam
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1766,7 +1844,23 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Funding_Malayan_Reconstruction
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = MAL }
+				has_war_with = MAL
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_malaya_reconstruction_available_TT
+				country_exists = MAL
+				NOT = { has_war_with = MAL }
+				MAL = { capital_scope = { is_owned_by = MAL is_controlled_by = MAL state_development_requirements_met = yes } }
+			}
 		}
 		icon = GFX_bag_of_money
 		cost = 7
@@ -1781,30 +1875,20 @@ focus_tree = {
 			focus = FRA_Settle_Malayans_South_Vietnam
 		}
 		completion_reward = {
-			set_temp_variable = { money_change_temp = -5 } cwic_change_money = yes
-			MAL = {
-				every_owned_state = {
-					add_extra_state_shared_building_slots = 1
+			custom_effect_tooltip = FRA_malaya_reconstruction_TT
+			if = {
+				limit = {
+					country_exists = MAL
+					NOT = { has_war_with = MAL }
+					MAL = { capital_scope = { is_owned_by = MAL is_controlled_by = MAL state_development_requirements_met = yes } }
 				}
-				784 = {
-					add_building_construction = {
-						type = office_park
-						level = 1
-						instant_build = yes
-					}
-				}
-				set_temp_variable = { percent_change = 10 }
-				set_temp_variable = { tag_index = ROOT.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes
+				MAL = { country_event = FRA_FP.201 }
 			}
 		}
 	}
 	focus = {
 		id = FRA_Recognize_Sarawak_Borneo
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_Improve_relations_with_Libya
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		prerequisite = {
@@ -1839,9 +1923,7 @@ focus_tree = {
 	#### Foreign Affairs Branch 6
 	focus = {
 		id = FRA_Geneva_Peace_Conference
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_usa_50_geneva_conference
 		cost = 7
 		relative_position_id = FRA_CEFEO_FarEast_Desk
 		x = 0
@@ -1856,15 +1938,15 @@ focus_tree = {
 			}
 		}
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Geneva_Peace_Conference_outcome_TT
 		}
 	}
 	focus = {
 		id = FRA_Failed_State_Ending
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Failed_State_Ending_outcome_TT
 		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_diplomacy_treaty_signing
 		cost = 7
 		relative_position_id = FRA_Geneva_Peace_Conference
 		prerequisite = {
@@ -1884,9 +1966,9 @@ focus_tree = {
 	focus = {
 		id = FRA_Enforce_Federation_Proposal
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Enforce_Federation_Proposal_outcome_TT
 		}
-		icon = GFX_unknown
+		icon = GFX_Generic_Government
 		cost = 7
 		relative_position_id = FRA_Geneva_Peace_Conference
 		prerequisite = {
@@ -1906,9 +1988,9 @@ focus_tree = {
 	focus = {
 		id = FRA_Accept_Temporary_Partitions
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Accept_Temporary_Partitions_outcome_TT
 		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_diplomacy_treaty_signing
 		cost = 7
 		relative_position_id = FRA_Geneva_Peace_Conference
 		prerequisite = {
@@ -1928,7 +2010,7 @@ focus_tree = {
 	focus = {
 		id = FRA_Accept_Unified_Interim_Settlement
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Accept_Unified_Interim_Settlement_outcome_TT
 			add_stability = 0.02
 		}
 		icon = GFX_usa_50_allow_unification_elections
@@ -1951,7 +2033,7 @@ focus_tree = {
 	focus = {
 		id = FRA_The_Conference_Collapses
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_The_Conference_Collapses_outcome_TT
 			add_war_support = 0.05
 		}
 		icon = GFX_Vietnam_War
@@ -1969,10 +2051,10 @@ focus_tree = {
 	focus = {
 		id = FRA_Accept_Three_States_Settlement
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Accept_Three_States_Settlement_outcome_TT
 			add_political_power = 25
 		}
-		icon = GFX_geneva_conference
+		icon = GFX_Belovezh_Accords
 		cost = 7
 		relative_position_id = FRA_Geneva_Peace_Conference
 		prerequisite = {
@@ -1991,16 +2073,19 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Accept_Diems_Regime
-		completion_reward = {
+		mutually_exclusive = {
+			focus = FRA_Anti_Diem_Coup
 		}
-		icon = GFX_unknown
+		completion_reward = {
+			custom_effect_tooltip = FRA_accept_saigon_regime_TT
+		}
+		icon = GFX_generic_focus_diplomacy_globe_handshake
 		cost = 7
 		relative_position_id = FRA_Accept_Temporary_Partitions
 		prerequisite = {
 			focus = FRA_Accept_Temporary_Partitions
 		}
 		available = {
-			NOT = { has_completed_focus = FRA_Anti_Diem_Coup }
 			country_exists = VIE # any government in Saigon; the Diem coup branch below requires Diem himself
 		}
 		x = -2
@@ -2008,26 +2093,30 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Anti_Diem_Coup
-		completion_reward = {
+		mutually_exclusive = {
+			focus = FRA_Accept_Diems_Regime
 		}
-		icon = GFX_unknown
+		completion_reward = {
+			custom_effect_tooltip = FRA_back_anti_diem_TT
+			set_country_flag = FRA_PostGeneva_Back_Anti_Diem
+		}
+		icon = GFX_usa_50_fund_french_coup_against_diem
 		cost = 7
 		relative_position_id = FRA_Accept_Temporary_Partitions
 		prerequisite = {
 			focus = FRA_Accept_Temporary_Partitions
 		}
 		available = {
-			NOT = { has_completed_focus = FRA_Accept_Diems_Regime }
 			USA_indochina_diem_governs_trigger = yes
+			country_exists = VIE
+			VIE = { NOT = { has_country_flag = VIE_FRA_Coup } }
 		}
 		x = 2
 		y = 1
 	}
 	focus = {
 		id = FRA_Retreat_From_Indochina
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_Withdraw_The_366th_Guards_Motor_Rifle_Regiment
 		cost = 7
 		relative_position_id = FRA_Accept_Temporary_Partitions
 		prerequisite = {
@@ -2070,9 +2159,9 @@ focus_tree = {
 	focus = {
 		id = FRA_Total_Victory
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Total_Victory_outcome_TT
 		}
-		icon = GFX_unknown
+		icon = GFX_focus_generic_election
 		cost = 7
 		relative_position_id = FRA_Geneva_Peace_Conference
 		prerequisite = {
@@ -2092,9 +2181,9 @@ focus_tree = {
 	focus = {
 		id = FRA_Grant_Independence_Ethnostates
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Grant_Independence_Ethnostates_outcome_TT
 		}
-		icon = GFX_unknown
+		icon = GFX_The_Road_to_Independence
 		cost = 7
 		relative_position_id = FRA_Total_Victory
 		prerequisite = {
@@ -2110,9 +2199,9 @@ focus_tree = {
 	focus = {
 		id = FRA_Transfer_North_To_South
 		completion_reward = {
-			custom_effect_tooltip = autocompleted_by_event
+			custom_effect_tooltip = FRA_Transfer_North_To_South_outcome_TT
 		}
-		icon = GFX_unknown
+		icon = GFX_generic_focus_diplomacy_globe_handshake
 		cost = 7
 		relative_position_id = FRA_Total_Victory
 		prerequisite = {
@@ -2146,7 +2235,7 @@ focus_tree = {
 		id = FRA_SFIO_1953
 		completion_reward = {
 		}
-		icon = GFX_SFIO
+		icon = GFX_focus_generic_election
 		prerequisite = {
 			focus = FRA_1953_Presidential
 		}
@@ -2163,9 +2252,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Empower_Trade_Unions_1953
-		completion_reward = {
-		}
-		icon = GFX_French_Glory
+		icon = GFX_goal_workers_rights
 		prerequisite = {
 			focus = FRA_SFIO_1953
 		}
@@ -2180,12 +2267,16 @@ focus_tree = {
 		x = 8
 		y = 2
 		completion_reward = {
-			increase_union_policy = yes
+			if = {
+				limit = {
+					check_variable = { current_workers_policy < 6 }
+				}
+				set_temp_variable = { policy_target_temp = 6 }
+				swap_workers_ideas = yes
+			}
 			add_stability = 0.05
 			add_political_power = -50
-			increase_State_Directed_Economy = yes
-			set_temp_variable = { money_to_gain = -100 }
-			add_money_with_tooltip_effect = yes
+			step_towards_planned = yes
 		}
 	}
 	focus = {
@@ -2209,8 +2300,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Employers_Favors_1953
-		completion_reward = {
-		}
 		icon = GFX_usa_50_provide_econ_loans
 		prerequisite = {
 			focus = FRA_CNIP_1953
@@ -2223,10 +2312,8 @@ focus_tree = {
 		x = 12
 		y = 2
 		completion_reward = {
-			lower_tax_rate = yes
-			add_ideas = Free_Market_Economy0
-			set_temp_variable = { money_to_gain = 100 }
-			add_money_with_tooltip_effect = yes
+			decrease_lower_tax_rate = yes
+			step_towards_market = yes
 		}
 	}
 	focus = {
@@ -2250,9 +2337,7 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Deal_with_workers_and_employers_1953
-		completion_reward = {
-		}
-		icon = GFX_French_Glory
+		icon = GFX_generic_focus_agriculture_rice_field_workers
 		prerequisite = {
 			focus = FRA_RAD_1953
 		}
@@ -2289,8 +2374,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Callback_Degaulle
-		completion_reward = {
-		}
 		icon = GFX_FRA_Call_Back_De_Gaulle
 		search_filters = {
 			IC_FILTER
@@ -2311,8 +2394,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Take_a_New_Loan
-		completion_reward = {
-		}
 		icon = GFX_usa_50_provide_econ_loans
 		search_filters = {
 			IC_FILTER
@@ -2354,8 +2435,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Give_Muslim_Women_Right_to_Vote
-		completion_reward = {
-		}
 		icon = GFX_FRA_GIve_Muslim_Women_The_Right_To_Vote
 		search_filters = {
 			IC_FILTER
@@ -2374,8 +2453,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Marcoule_Nuclear_Reactor
-		completion_reward = {
-		}
 		icon = GFX_FRA_Nuclear_Five_year_Plan
 		search_filters = {
 			IC_FILTER
@@ -2383,21 +2460,23 @@ focus_tree = {
 		cancelable = no
 	cost = 4
 		prerequisite = {
-			focus = FRA_Give_Muslim_Women_Right_to_Vote
-		}
-		prerequisite = {
-			focus = FRA_Take_a_New_Loan
+			focus = FRA_1958_Crisis
 		}
 		x = 0
 		y = 3
 		completion_reward = {
-			add_country_leader_trait = nuclear_enthusiast
+			custom_effect_tooltip = FRA_marcoule_TT
+			if = {
+				limit = {
+					22 = { is_owned_by = FRA is_controlled_by = FRA free_building_slots = { building = commercial_nuclear_reactor size > 0 include_locked = no } }
+				}
+				22 = { add_building_construction = { type = commercial_nuclear_reactor level = 1 instant_build = yes } }
+			}
+			else = { add_tech_bonus = { name = nuclear_energy_bonus bonus = 0.25 uses = 1 category = nuclear_reactor } }
 		}
 	}
 	focus = {
 		id = FRA_Promise_African_freedom
-		completion_reward = {
-		}
 		icon = GFX_FRA_Promise_African_Freedom
 		search_filters = {
 			IC_FILTER
@@ -2419,8 +2498,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_propose_the_creation_of_a_tripartiteDirectorate
-		completion_reward = {
-		}
 		icon = GFX_FRA_Propose_The_Tripartile_Directorate
 		search_filters = {
 			IC_FILTER
@@ -2438,7 +2515,15 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_promulgate_the_new_constitution
-		completion_reward = {
+		bypass = {
+			has_country_flag = FRA_Fifth_Republic_Proclaimed
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_fifth_republic_available_TT
+				date > 1957.12.31
+				has_country_flag = Degaulle_called_back
+			}
 		}
 		icon = GFX_FRA_Promlugate_The_New_Constitution
 		search_filters = {
@@ -2447,21 +2532,17 @@ focus_tree = {
 		cancelable = no
 	cost = 2
 		prerequisite = {
-			focus = FRA_propose_the_creation_of_a_tripartiteDirectorate
-		}
-		prerequisite = {
-			focus = FRA_Promise_African_freedom
+			focus = FRA_Callback_Degaulle
 		}
 		x = 0
 		y = 5
 		completion_reward = {
+			custom_effect_tooltip = FRA_fifth_republic_handoff_TT
 			country_event = ALG_Comp.7
 		}
 	}
 	focus = {
 		id = FRA_Social_and_Monetary_reforms
-		completion_reward = {
-		}
 		icon = GFX_FRA_Monetary_Reform
 		search_filters = {
 			IC_FILTER
@@ -2479,8 +2560,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Algerian_Compromise
-		completion_reward = {
-		}
 		icon = GFX_FRA_Intenseifying_Algerian_Intergration
 		search_filters = {
 			IC_FILTER
@@ -2493,7 +2572,10 @@ focus_tree = {
 		x = 4
 		y = 1
 		available = {
-			has_country_flag = Algerian_Compromise
+			custom_trigger_tooltip = {
+				tooltip = FRA_Algerian_Compromise_availability_tt
+				has_country_flag = Algerian_Compromise
+			}
 		}
 		completion_reward = {
 			custom_effect_tooltip = FRAcrisis.tt.4
@@ -2501,8 +2583,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Foreign_Legion_Relocalization
-		completion_reward = {
-		}
 		icon = GFX_FRA_Sth_icon
 		search_filters = {
 			IC_FILTER
@@ -2524,8 +2604,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Demobilization
-		completion_reward = {
-		}
 		icon = GFX_Pardon_Soviet_Soldiers
 		search_filters = {
 			IC_FILTER
@@ -2543,8 +2621,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Pied_Noir_Referendum
-		completion_reward = {
-		}
 		icon = GFX_Pied_Noir_Elitism
 		search_filters = {
 			IC_FILTER
@@ -2562,8 +2638,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Mainland_Referendum
-		completion_reward = {
-		}
 		icon = GFX_usa_50_allow_free_elections
 		search_filters = {
 			IC_FILTER
@@ -2581,8 +2655,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Freedom_of_French_Algeria
-		completion_reward = {
-		}
 		icon = GFX_Enact_Martial_Law
 		search_filters = {
 			IC_FILTER
@@ -2628,8 +2700,9 @@ focus_tree = {
 					add_core_of = ALE
 				}
 				add_to_variable = {
-					FRA.FLN_insurgency = ALG.FLN_insurgency
+					FLN_insurgency = ALG.FLN_insurgency
 				}
+				add_to_variable = { FLN_insurgency = FRA.FLN_insurgency }
 				FRA = {
 					clear_variable = FLN_insurgency
 				}
@@ -2655,8 +2728,6 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_Cut_ties_with_French_Algeria
-		completion_reward = {
-		}
 		icon = GFX_Ankara_Riots
 		search_filters = {
 			IC_FILTER
@@ -2721,8 +2792,6 @@ focus = {
 
 focus = {
 	id = FRA_Propose_Rearmement_policy
-	completion_reward = {
-	}
 	icon = GFX_usa_50_money_and_guns
 	search_filters = {
 		IC_FILTER
@@ -2758,15 +2827,11 @@ focus = {
 			War_Exhaustion_Production = 0.05
 		}
 		increase_military_policy = yes
-		set_temp_variable = { money_to_gain = -100 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 
 focus = {
 	id = FRA_Scholarship_subsidies_for_private_School
-	completion_reward = {
-	}
 	icon = GFX_usa_truman_national_science_foundation
 	search_filters = {
 		IC_FILTER
@@ -2779,24 +2844,22 @@ focus = {
 	x = 23
 	y = 2
 		completion_reward = {
-		add_to_variable = {
-			War_Exhaustion_Research_Speed = 0.05
+			add_to_variable = {
+				War_Exhaustion_Research_Speed = 0.05
+			}
+			add_timed_idea = {
+				idea = FRA_school_reform
+				days = 250
+			}
+			set_variable = { THIS.idea_len_@token:FRA_school_reform = 250 }
+			set_variable = { THIS.idea_date_@token:FRA_school_reform = global.num_days }
+
+			increase_education_rate = yes
 		}
-		add_timed_idea = {
-			idea = FRA_school_reform
-			days = 250
-		}
-		set_variable = { THIS.idea_len_@token:FRA_school_reform = 250 }
-		set_variable = { THIS.idea_date_@token:FRA_school_reform = global.num_days }
-		set_temp_variable = { money_to_gain = -50 }
-		add_money_with_tooltip_effect = yes
-	}
 }
 
 focus = {
 	id = FRA_Natural_Gas_of_Lacq_Exploitation
-	completion_reward = {
-	}
 	icon = GFX_Rebuild_the_Coal_Sector
 	search_filters = {
 		IC_FILTER
@@ -2819,28 +2882,27 @@ focus = {
 		add_to_variable = {
 			War_Exhaustion_CG = -0.10
 		}
-		add_resource = {
-			type = oil
-			amount = 25
-			state = 19
-		}
-		19 = {
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = fossil_fuel_powerplant
-				level = 2
-				instant_build = yes
+		if = {
+			limit = {
+				19 = { is_owned_by = FRA is_controlled_by = FRA state_development_requirements_met = yes }
+			}
+			19 = {
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
 			}
 		}
-		set_temp_variable = { money_to_gain = -150 }
-		add_money_with_tooltip_effect = yes
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
+			}
+		}
 	}
 }
 
 focus = {
 	id = FRA_Tigne_Hydroelectric_Dam
-	completion_reward = {
-	}
 	icon = GFX_Hydroelectric_Dam_Development
 	search_filters = {
 		IC_FILTER
@@ -2856,23 +2918,28 @@ focus = {
 	x = 25
 	y = 4
 	completion_reward = {
-		21 = {
-			add_extra_state_shared_building_slots = 2
-			add_building_construction = {
-				type = renewable_powerplant
-				level = 2
-				instant_build = yes
+		if = {
+			limit = {
+				21 = { is_owned_by = FRA is_controlled_by = FRA state_development_requirements_met = yes }
+			}
+			21 = {
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
+				if = { limit = { free_building_slots = { building = water_infrastructure size > 0 include_locked = no } } add_building_construction = { type = water_infrastructure level = 1 instant_build = yes } }
 			}
 		}
-		set_temp_variable = { money_to_gain = -100 }
-		add_money_with_tooltip_effect = yes
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
+			}
+		}
 	}
 }
 
 focus = {
 	id = FRA_Nuclear_Energy_Five_Year_Plan
-	completion_reward = {
-	}
 	icon = GFX_FRA_Nuclear_Five_year_Plan
 	search_filters = {
 		IC_FILTER
@@ -2885,22 +2952,13 @@ focus = {
 	x = 24
 	y = 5
 	completion_reward = {
-		add_tech_bonus = {
-			name = nuclear_energy_bonus
-			bonus = 0.8
-			uses = 2
-			category = nuclear_reactor
-		}
-		increase_Inflation = yes
-		set_temp_variable = { money_to_gain = -250 }
-		add_money_with_tooltip_effect = yes
+		add_tech_bonus = { name = nuclear_energy_bonus bonus = 0.5 uses = 1 category = nuclear_reactor }
+		increase_strategic_forces_policy = yes
 	}
 }
 
 focus = {
 	id = FRA_First_Moselle_Channelization
-	completion_reward = {
-	}
 	icon = GFX_FRA_Mosele_Channelization
 	search_filters = {
 		IC_FILTER
@@ -2913,23 +2971,24 @@ focus = {
 	x = 26
 	y = 5
 	completion_reward = {
-		20 = {
-			add_extra_state_shared_building_slots = 1
-			add_building_construction = {
-				type = water_infrastructure
-				level = 1
-				instant_build = yes
+		if = {
+			limit = {
+				20 = { is_owned_by = FRA is_controlled_by = FRA free_building_slots = { building = water_infrastructure size > 0 include_locked = no } }
+			}
+			20 = { add_building_construction = { type = water_infrastructure level = 1 instant_build = yes } }
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
 			}
 		}
-		set_temp_variable = { money_to_gain = -50 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 
 focus = {
 	id = FRA_Economic_Centralization_of_the_government
-	completion_reward = {
-	}
 	icon = GFX_FRA_Economic_Centralization_Of_The_goverment
 	search_filters = {
 		IC_FILTER
@@ -2948,21 +3007,12 @@ focus = {
 		}
 		set_variable = { THIS.idea_len_@token:centralization = 250 }
 		set_variable = { THIS.idea_date_@token:centralization = global.num_days }
-		increase_State_Directed_Economy = yes
-		set_temp_variable = { money_to_gain = 150 }
-		add_money_with_tooltip_effect = yes
-		set_temp_variable = { purchase_amount_temp = 150 }
-		set_temp_variable = { lender_temp = 2 }
-		set_temp_variable = { current_index_temp = 0 }
-		set_temp_variable = { loan_no_payout_temp = 0 }
-		cwic_take_loan = yes
+		step_towards_planned = yes
 	}
 }
 
 focus = {
 	id = FRA_Donzere_Dam
-	completion_reward = {
-	}
 	icon = GFX_FRA_Donzere_Dam
 	search_filters = {
 		IC_FILTER
@@ -2975,22 +3025,27 @@ focus = {
 	x = 23
 	y = 6
 	completion_reward = {
-		32 = {
-			add_extra_state_shared_building_slots = 1
-			add_building_construction = {
-				type = renewable_powerplant
-				level = 1
-				instant_build = yes
+		if = {
+			limit = {
+				32 = { is_owned_by = FRA is_controlled_by = FRA state_development_requirements_met = yes }
+			}
+			32 = {
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
+				if = { limit = { free_building_slots = { building = water_infrastructure size > 0 include_locked = no } } add_building_construction = { type = water_infrastructure level = 1 instant_build = yes } }
 			}
 		}
-		set_temp_variable = { money_to_gain = -25 }
-		add_money_with_tooltip_effect = yes
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+				set_temp_variable = { development_progress_change = 20 }
+				cwic_add_development_progress = yes
+			}
+		}
 	}
 }
 focus = {
 	id = FRA_Full_Government_Economic_Power
-	completion_reward = {
-	}
 	icon = GFX_Economic_Protectionism
 	search_filters = {
 		IC_FILTER
@@ -3005,7 +3060,6 @@ focus = {
 	}
 	available = {
 		has_completed_focus = FRA_Economic_Centralization_of_the_government
-		has_completed_focus = FRA_Donzere_Dam
 	}
 	x = 25
 	y = 6
@@ -3029,15 +3083,13 @@ focus = {
 		add_to_variable = {
 			War_Exhaustion_CG = -0.10
 		}
-		set_temp_variable = { money_to_gain = 150 }
-		add_money_with_tooltip_effect = yes
+
+		step_towards_public = yes
 	}
 }
 
 focus = {
 	id = FRA_Courant_Plan
-	completion_reward = {
-	}
 	icon = GFX_Urbanisation
 	search_filters = {
 		IC_FILTER
@@ -3056,80 +3108,18 @@ focus = {
 	x = 25
 	y = 7
 	completion_reward = {
-		set_temp_variable = { money_to_gain = -150 }
-		add_money_with_tooltip_effect = yes
 		random_owned_controlled_state = {
-			limit = {
-				state_infrastructure > 0
-				is_in_home_area = yes
-				free_building_slots = {
-					building = state_infrastructure
-					size > 1
-				}
-			}
-			add_extra_state_shared_building_slots = 1
-			add_building_construction = {
-				type = state_infrastructure
-				level = 1
-				instant_build = yes
-			}
+			limit = { is_core_of = FRA is_on_continent = europe state_development_requirements_met = yes }
+			set_temp_variable = { development_progress_change = 20 }
+			cwic_add_development_progress = yes
 		}
-		random_owned_controlled_state = {
-			limit = {
-				state_infrastructure > 0
-				is_in_home_area = yes
-				free_building_slots = {
-					building = state_infrastructure
-					size > 1
-				}
-			}
-			add_extra_state_shared_building_slots = 1
-			add_building_construction = {
-				type = state_infrastructure
-				level = 1
-				instant_build = yes
-			}
-		}
-		random_owned_controlled_state = {
-			limit = {
-				state_infrastructure > 0
-				is_in_home_area = yes
-				free_building_slots = {
-					building = state_infrastructure
-					size > 1
-				}
-			}
-			add_extra_state_shared_building_slots = 1
-			add_building_construction = {
-				type = state_infrastructure
-				level = 1
-				instant_build = yes
-			}
-		}
-		random_owned_controlled_state = {
-			limit = {
-				state_infrastructure > 0
-				is_in_home_area = yes
-				free_building_slots = {
-					building = state_infrastructure
-					size > 1
-				}
-			}
-			add_extra_state_shared_building_slots = 1
-			add_building_construction = {
-				type = state_infrastructure
-				level = 1
-				instant_build = yes
-			}
-		}
+		increase_service_policy = yes
 	}
 }
 
 
 focus = {
 	id = FRA_Economic_Recovery_Plan
-	completion_reward = {
-	}
 	icon = GFX_Planning_for_the_New_Economic_System
 	search_filters = {
 		IC_FILTER
@@ -3164,21 +3154,20 @@ focus = {
 		add_to_variable = {
 			War_Exhaustion_Production = 0.05
 		}
-		custom_effect_tooltip = sov_plus_150_bil_tooltip
-		set_temp_variable = { money_to_gain = 75 }
-		add_money_with_tooltip_effect = yes
-		set_temp_variable = { purchase_amount_temp = 75 }
-		set_temp_variable = { lender_temp = 2 }
-		set_temp_variable = { current_index_temp = 0 }
-		set_temp_variable = { loan_no_payout_temp = 0 }
-		cwic_take_loan = yes
+
+		if = {
+			limit = {
+				check_variable = { development_level_value < 4 }
+			}
+			set_temp_variable = { policy_level_target_temp = development_level_value }
+			add_to_temp_variable = { policy_level_target_temp = 1 }
+			cwic_set_development_policy = yes
+		}
 	}
 }
 
 focus = {
 	id = FRA_Create_a_Manpower_reclassification_Fund
-	completion_reward = {
-	}
 	icon = GFX_Pardon_Soviet_Soldiers
 	search_filters = {
 		IC_FILTER
@@ -3202,15 +3191,11 @@ focus = {
 			War_Exhaustion_Mobilization = 0.05
 		}
 		increase_service_policy = yes
-		set_temp_variable = { money_to_gain = -25 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 
 focus = {
 	id = FRA_Finances_revision_decree
-	completion_reward = {
-	}
 	icon = GFX_usa_50_send_reconstruction_funds
 	search_filters = {
 		IC_FILTER
@@ -3242,15 +3227,13 @@ focus = {
 		set_variable = {
 			War_Exhaustion_Production = 0
 		}
-		set_temp_variable = { money_to_gain = 150 }
-		add_money_with_tooltip_effect = yes
+
+		increase_corporate_tax_rate = yes
 	}
 }
 
 focus = {
 	id = FRA_Austerity_Measure
-	completion_reward = {
-	}
 	icon = GFX_Austerity
 	search_filters = {
 		IC_FILTER
@@ -3287,14 +3270,10 @@ focus = {
 		set_variable = { THIS.idea_len_@token:british_austerity_idea = 250 }
 		set_variable = { THIS.idea_date_@token:british_austerity_idea = global.num_days }
 		increase_national_strikes = yes
-		set_temp_variable = { money_to_gain = 100 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 focus = {
 	id = FRA_Accord_Autonomy_to_Tunisia
-	completion_reward = {
-	}
 	icon = GFX_FRA_Accord_Autonomy_To_Tunisia
 	search_filters = {
 		IC_FILTER
@@ -3309,7 +3288,7 @@ focus = {
 	}
 	available = {
 		custom_trigger_tooltip = {
-			tooltip = "Completed 6 focus of the military branch"
+			tooltip = FRA_tunisia_military_programme_TT
 			check_variable = {
 				var = nums_of_military_focus_taken
 				value = 6
@@ -3351,8 +3330,6 @@ focus = {
 }
 focus = {
 	id = FRA_Form_EDC
-	completion_reward = {
-	}
 	icon = GFX_usa_50_a_british_counteroffer
 	search_filters = {
 		IC_FILTER
@@ -3372,12 +3349,11 @@ focus = {
 				days = 40
 			}
 		}
+		custom_effect_tooltip = FRA_Form_EDC_effects_tt
 	}
 }
 focus = {
 	id = FRA_Anti_Communism_1953
-	completion_reward = {
-	}
 	icon = GFX_Anti_stalinism
 	prerequisite = {
 		focus = FRA_Form_EDC
@@ -3406,8 +3382,6 @@ focus = {
 }
 focus = {
 	id = FRA_Extend_Welfare_1953
-	completion_reward = {
-	}
 	icon = GFX_Welfare_State
 	prerequisite = {
 		focus = FRA_Form_EDC
@@ -3421,14 +3395,10 @@ focus = {
 	y = 11
 	completion_reward = {
 		increase_welfare_rate = yes
-		set_temp_variable = { money_to_gain = -150 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 focus = {
 	id = FRA_Strategic_Nationalization_1953
-	completion_reward = {
-	}
 	icon = GFX_FRA_Stragetric_Nationalization
 	prerequisite = {
 		focus = FRA_Form_EDC
@@ -3454,7 +3424,9 @@ focus = {
 
 focus = {
 	id = FRA_Form_the_WEU
-	completion_reward = {
+	ai_will_do = {
+		factor = 1
+		modifier = { factor = 5 is_historical_focus_on = yes }
 	}
 	icon = GFX_usa_50_reaffirm_local_alliances
 	search_filters = {
@@ -3466,7 +3438,10 @@ focus = {
 	cancelable = no
 	available = {
 		has_completed_focus = FRA_Form_EDC
-		has_global_flag = PARLIAMENT_REFUSE_EDC
+		custom_trigger_tooltip = {
+			tooltip = FRA_Form_the_WEU_availability_tt
+			has_global_flag = PARLIAMENT_REFUSE_EDC
+		}
 	}
 	cost = 10.95
 	prerequisite = {
@@ -3480,8 +3455,6 @@ focus = {
 }
 focus = {
 	id = FRA_Deal_with_the_MTLD
-	completion_reward = {
-	}
 	icon = GFX_Launch_Full_Investigation
 	search_filters = {
 		IC_FILTER
@@ -3501,8 +3474,6 @@ focus = {
 }
 focus = {
 	id = FRA_Replace_the_Algeria_Governor
-	completion_reward = {
-	}
 	icon = GFX_usa_continued_diplomatic_meetings_suez
 	search_filters = {
 		IC_FILTER
@@ -3523,8 +3494,6 @@ focus = {
 }
 focus = {
 	id = FRA_Declare_States_of_emergency_in_Algeria
-	completion_reward = {
-	}
 	icon = GFX_Algeria_State_of_Emergency
 	search_filters = {
 		IC_FILTER
@@ -3544,8 +3513,6 @@ focus = {
 }
 focus = {
 	id = FRA_increase_Corporate_tax_rates
-	completion_reward = {
-	}
 	icon = GFX_usa_50_for_the_almighty_dollar
 	search_filters = {
 		IC_FILTER
@@ -3564,8 +3531,6 @@ focus = {
 }
 focus = {
 	id = FRA_create_the_FDES
-	completion_reward = {
-	}
 	icon = GFX_GDR_Plattenbau_Housing
 	search_filters = {
 		IC_FILTER
@@ -3630,7 +3595,9 @@ focus = {
 }
 focus = {
 	id = FRA_augment_military_presence_in_algeria
-	completion_reward = {
+	ai_will_do = {
+		factor = 1
+		modifier = { factor = 5 is_historical_focus_on = yes }
 	}
 	icon = GFX_usa_50_recruit_volunteers
 	search_filters = {
@@ -3719,8 +3686,6 @@ focus = {
 }
 focus = {
 	id = FRA_Dissolve_the_National_Assembly
-	completion_reward = {
-	}
 	icon = GFX_usa_50_promote_moderate_social_leaders
 	search_filters = {
 		IC_FILTER
@@ -3752,7 +3717,9 @@ focus = {
 #############
 	focus = {
 		id = FRA_Ratification_of_the_EDC
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
 		icon = GFX_usa_50_bow_to_israel_lobby
 		search_filters = {
@@ -3766,27 +3733,44 @@ focus = {
 		#}
 		available = {
 			has_completed_focus = FRA_Form_EDC
-			NOT = { has_global_flag = PARLIAMENT_REFUSE_EDC }
+			custom_trigger_tooltip = {
+				tooltip = FRA_Ratification_of_the_EDC_availability_tt
+				NOT = { has_global_flag = PARLIAMENT_REFUSE_EDC }
+			}
+			custom_trigger_tooltip = {
+				tooltip = FRA_no_ballot_ongoing_TT
+				NOT = { has_global_flag = ECSC_VOTE_ONGOING }
+			}
 		}
 		cancelable = no
 		cost = 10.95
 		prerequisite = {
 			focus = FRA_Troisieme_Force_Coalition_1951
 		}
-		select_effect = {
-			activate_mission = ECSC_VOTE_ON_CREATION
-			set_global_flag = ECSC_VOTE_ONGOING
-			set_global_flag = VOTE_ON_EDC
-		}
 		x = 16
 		y = 2
 		completion_reward = {
-			custom_effect_tooltip = tooltip_edc
+			custom_effect_tooltip = FRA_propose_edc_ballot_TT
+			if = {
+				limit = {
+					NOT = { has_global_flag = ECSC_VOTE_ONGOING }
+				}
+				# Older saves can retain a type flag after the ballot closes.
+				clr_global_flag = VOTE_ON_ECSC
+				clr_global_flag = VOTE_ON_EDC
+				clr_global_flag = VOTE_ON_EPC
+				clr_global_flag = VOTE_ON_EEC
+				set_global_flag = VOTE_ON_EDC
+				set_global_flag = ECSC_VOTE_ONGOING
+				activate_mission = ECSC_VOTE_ON_CREATION
+			}
 		}
 	}
 	focus = {
 		id = FRA_Ratify_the_European_Political_Community
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
 		icon = GFX_usa_50_increase_diplo_coordination
 		search_filters = {
@@ -3802,6 +3786,10 @@ focus = {
 		}
 		available = {
 			has_country_flag = EDC_formed
+			custom_trigger_tooltip = {
+				tooltip = FRA_no_ballot_ongoing_TT
+				NOT = { has_global_flag = ECSC_VOTE_ONGOING }
+			}
 		}
 		prerequisite = {
 			focus = FRA_create_the_FDES
@@ -3812,20 +3800,37 @@ focus = {
 		prerequisite = {
 			focus = FRA_Declare_States_of_emergency_in_Algeria
 		}
-		select_effect = {
-			activate_mission = ECSC_VOTE_ON_CREATION
-			set_global_flag = ECSC_VOTE_ONGOING
-			set_global_flag = VOTE_ON_EPC
-		}
 		x = 15
 		y = 5
 		completion_reward = {
-			custom_effect_tooltip = tooltip_epc
+			custom_effect_tooltip = FRA_propose_epc_ballot_TT
+			if = {
+				limit = {
+					NOT = { has_global_flag = ECSC_VOTE_ONGOING }
+				}
+				# Older saves can retain a type flag after the ballot closes.
+				clr_global_flag = VOTE_ON_ECSC
+				clr_global_flag = VOTE_ON_EDC
+				clr_global_flag = VOTE_ON_EPC
+				clr_global_flag = VOTE_ON_EEC
+				set_global_flag = VOTE_ON_EPC
+				set_global_flag = ECSC_VOTE_ONGOING
+				activate_mission = ECSC_VOTE_ON_CREATION
+			}
 		}
 	}
 focus = {
 	id = FRA_Propose_Saarbrucken_for_EPC
-	completion_reward = {
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = FRA_epc_saar_available_TT
+			has_global_flag = EPC_Formed_Global
+			country_exists = SAR
+			OR = {
+				53 = { is_owned_by = SAR }
+				53 = { is_owned_by = FRA is_controlled_by = FRA }
+			}
+		}
 	}
 	icon = GFX_usa_50_denounce_tripart_aggression
 	search_filters = {
@@ -3839,10 +3844,17 @@ focus = {
 	x = 15
 	y = 6
 	completion_reward = {
-		set_global_flag = Saarland_EUROPE
-		SAR = {
-			transfer_state = 53
-			set_cosmetic_tag = SAR_EUROPE
+		if = {
+			limit = {
+				has_global_flag = EPC_Formed_Global
+				country_exists = SAR
+				OR = {
+					53 = { is_owned_by = SAR }
+					53 = { is_owned_by = FRA is_controlled_by = FRA }
+				}
+			}
+			if = { limit = { 53 = { is_owned_by = FRA is_controlled_by = FRA } } SAR = { transfer_state = 53 } }
+			if = { limit = { 53 = { is_owned_by = SAR } } set_global_flag = Saarland_EUROPE SAR = { set_cosmetic_tag = SAR_EUROPE } }
 		}
 	}
 }
@@ -3850,7 +3862,8 @@ focus = {
 
 focus = {
 	id = FRA_Bring_back_Soustelle
-	completion_reward = {
+	ai_will_do = {
+		factor = 1
 	}
 	icon = GFX_FRA_Bring_back_soustelle
 	search_filters = {
@@ -3883,9 +3896,10 @@ focus = {
 
 focus = {
 	id = FRA_Lacoste_in_Algeria
-	completion_reward = {
+	ai_will_do = {
+		factor = 1
 	}
-	icon = GFX_unknown
+	icon = GFX_Algeria_Crushed
 	search_filters = {
 		IC_FILTER
 	}
@@ -3915,7 +3929,8 @@ focus = {
 }
 focus = {
 	id = FRA_Ceasefire_in_Algeria
-	completion_reward = {
+	ai_will_do = {
+		factor = 1
 	}
 	icon = GFX_usa_50_a_ceasefire
 	search_filters = {
@@ -3951,14 +3966,18 @@ focus = {
 
 focus = {
 	id = FRA_grant_independence_to_Tunisia
-	completion_reward = {
+	bypass = {
+		NOT = {
+			country_exists = TUN
+			TUN = { is_subject_of = FRA }
+		}
 	}
 	icon = GFX_usa_50_encourage_french_decolonization
 	search_filters = {
 		IC_FILTER
 	}
 	cancelable = no
-	cost = 8.6
+	cost = 5
 	prerequisite = {
 		focus = FRA_Bring_back_Soustelle
 		focus = FRA_Lacoste_in_Algeria
@@ -3967,25 +3986,27 @@ focus = {
 	x = 33
 	y = 4
 	completion_reward = {
-		add_war_support = 0.05
-		add_stability = -0.05
-		set_autonomy = {
-			target = TUN
-			autonomy_state = autonomy_free
+		if = {
+			limit = {
+				country_exists = TUN
+				TUN = { is_subject_of = FRA }
+			}
+			add_war_support = 0.05
+			add_stability = -0.05
+			set_autonomy = {
+				target = TUN
+				autonomy_state = autonomy_free
+			}
+			TUN = {
+				leave_faction = yes
+				drop_cosmetic_tag = yes
+			}
 		}
-		TUN = {
-			leave_faction = yes
-			drop_cosmetic_tag = yes
-		}
-		set_temp_variable = { money_to_gain = 100 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 focus = {
 	id = FRA_extend_conscription
 
-	completion_reward = {
-	}
 	icon = GFX_usa_50_recruit_volunteers
 	search_filters = {
 		IC_FILTER
@@ -4032,8 +4053,6 @@ focus = {
 focus = {
 	id = FRA_increase_taxes
 
-	completion_reward = {
-	}
 	icon = GFX_usa_truman_tax_relief_for_poor
 	search_filters = {
 		IC_FILTER
@@ -4053,8 +4072,6 @@ focus = {
 	focus = {
 		id = FRA_new_national_loan
 
-		completion_reward = {
-		}
 		icon = GFX_usa_50_provide_econ_loans
 		search_filters = {
 			IC_FILTER
@@ -4093,18 +4110,10 @@ focus = {
 			set_temp_variable = { loan_no_payout_temp = 0 }
 			cwic_take_loan = yes
 			increase_Inflation = yes
-			custom_effect_tooltip = sov_plus_50_bil_tooltip
-			set_temp_variable = { purchase_amount_temp = 50 }
-			set_temp_variable = { lender_temp = 2 }
-			set_temp_variable = { current_index_temp = 0 }
-			set_temp_variable = { loan_no_payout_temp = 0 }
-			cwic_take_loan = yes
 		}
 	}
 focus = {
 	id = FRA_Colonial_administration_reform
-	completion_reward = {
-	}
 	icon = GFX_usa_50_foster_happy_colonial_relationships
 	search_filters = {
 		IC_FILTER
@@ -4140,8 +4149,6 @@ focus = {
 
 focus = {
 	id = FRA_Begin_plan_hirsch
-	completion_reward = {
-	}
 	icon = GFX_usa_50_infrastructure_grants
 	search_filters = {
 		IC_FILTER
@@ -4155,8 +4162,6 @@ focus = {
 	y = 7
 	completion_reward = {
 		increase_service_policy = yes
-		set_temp_variable = { money_to_gain = -200 }
-		add_money_with_tooltip_effect = yes
 		add_power_balance_value = {
 			id = FRA_African_Independence_bop
 			value = -0.1
@@ -4166,8 +4171,6 @@ focus = {
 }
 focus = {
 	id = FRA_Arrest_FLN_Leaders
-	completion_reward = {
-	}
 	icon = GFX_FRA_arrest_FLN
 	search_filters = {
 		IC_FILTER
@@ -4192,8 +4195,6 @@ focus = {
 }
 focus = {
 	id = FRA_Send_General_Massu_to_Algeria
-	completion_reward = {
-	}
 	icon = GFX_usa_50_direct_intervention
 	select_effect = { activate_mission = Send_massu_to_algeria }
 	search_filters = {
@@ -4249,8 +4250,6 @@ focus = {
 }
 focus = {
 	id = FRA_Set_up_Partition_plan
-	completion_reward = {
-	}
 	icon = GFX_Launch_International_detente
 	search_filters = {
 		IC_FILTER
@@ -4270,10 +4269,6 @@ focus = {
 			ALG = {
 				keep_current_politics = yes
 				drop_cosmetic_tag = yes
-				set_temp_variable = { percent_change = 5 }
-					set_temp_variable = { tag_index = FRA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
 				set_cosmetic_tag = ALG_AUTONOMOUS
 				transfer_state = 1586
 				transfer_state = 1153
@@ -4309,8 +4304,6 @@ focus = {
 }
 focus = {
 	id = FRA_Establish_Sahara_Zone
-	completion_reward = {
-	}
 	icon = GFX_usa_50_falsify_syrian_intel
 	search_filters = {
 		IC_FILTER
@@ -4327,10 +4320,6 @@ focus = {
 			TAR = {
 				keep_current_politics = yes
 				drop_cosmetic_tag = yes
-				set_temp_variable = { percent_change = 5 }
-					set_temp_variable = { tag_index = FRA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
 				set_cosmetic_tag = TAR_ALGERIAN_FRENCH
 				transfer_state = 1154
 				transfer_state = 1156
@@ -4350,8 +4339,6 @@ focus = {
 }
 focus = {
 	id = FRA_create_SudAviation
-	completion_reward = {
-	}
 	icon = GFX_FRA_SudAviation
 	search_filters = {
 		IC_FILTER
@@ -4370,8 +4357,6 @@ focus = {
 
 focus = {
 	id = FRA_Rationing_of_Gasoline_56
-	completion_reward = {
-	}
 	icon = GFX_oil_rig_plan_1
 	search_filters = {
 		IC_FILTER
@@ -4390,16 +4375,10 @@ focus = {
 		}
 		set_variable = { THIS.idea_len_@token:Fuel_Rationing = 210 }
 		set_variable = { THIS.idea_date_@token:Fuel_Rationing = global.num_days }
-		add_stability = -0.1
-		add_war_support = 0.05
-		set_temp_variable = { money_to_gain = -25 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 focus = {
 	id = FRA_extend_paid_holidays_to_three_weeks_56
-	completion_reward = {
-	}
 	icon = GFX_Increase_Workers_Pay
 	search_filters = {
 		IC_FILTER
@@ -4417,8 +4396,6 @@ focus = {
 }
 focus = {
 	id = FRA_Intensify_integration_program
-	completion_reward = {
-	}
 	icon = GFX_FRA_Intensifying_Algerian_Intergration
 	search_filters = {
 		IC_FILTER
@@ -4473,8 +4450,6 @@ focus = {
 }
 focus = {
 	id = FRA_Promote_the_MNA
-	completion_reward = {
-	}
 	icon = GFX_FRA_Promote_the_MNA
 	search_filters = {
 		IC_FILTER
@@ -4497,7 +4472,15 @@ focus = {
 }
 focus = {
 	id = FRA_Sign_the_treaty_of_rome
-	completion_reward = {
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = FRA_no_ballot_ongoing_TT
+			NOT = { has_global_flag = ECSC_VOTE_ONGOING }
+		}
+		custom_trigger_tooltip = {
+			tooltip = FRA_treaty_rome_available_TT
+			has_global_flag = ECSC_Formed_Global
+		}
 	}
 	icon = GFX_usa_50_radio_free_europe
 	search_filters = {
@@ -4516,19 +4499,25 @@ focus = {
 	}
 	x = 33
 	y = 9
-	select_effect = {
-		activate_mission = ECSC_VOTE_ON_CREATION
-		set_global_flag = ECSC_VOTE_ONGOING
-		set_global_flag = VOTE_ON_EEC
-	}
 	completion_reward = {
-		custom_effect_tooltip = tooltip_eec
+		custom_effect_tooltip = FRA_propose_eec_ballot_TT
+		if = {
+			limit = {
+				NOT = { has_global_flag = ECSC_VOTE_ONGOING }
+			}
+			# Older saves can retain a type flag after the ballot closes.
+			clr_global_flag = VOTE_ON_ECSC
+			clr_global_flag = VOTE_ON_EDC
+			clr_global_flag = VOTE_ON_EPC
+			clr_global_flag = VOTE_ON_EEC
+			set_global_flag = VOTE_ON_EEC
+			set_global_flag = ECSC_VOTE_ONGOING
+			activate_mission = ECSC_VOTE_ON_CREATION
+		}
 	}
 }
 focus = {
 	id = FRA_Fight_against_the_deficit
-	completion_reward = {
-	}
 	icon = GFX_Money
 	search_filters = {
 		IC_FILTER
@@ -4552,8 +4541,6 @@ focus = {
 }
 focus = {
 	id = FRA_Operation_20Percent
-	completion_reward = {
-	}
 	icon = GFX_Monetary_stability
 	search_filters = {
 		IC_FILTER
@@ -4571,8 +4558,6 @@ focus = {
 }
 focus = {
 	id = FRA_Take_a_loan_at_the_BoF
-	completion_reward = {
-	}
 	icon = GFX_usa_50_provide_econ_loans
 	search_filters = {
 		IC_FILTER
@@ -4614,8 +4599,6 @@ focus = {
 }
 focus = {
 	id = FRA_Gaillard_Economic_reforms
-	completion_reward = {
-	}
 	icon = GFX_tilt_inflation
 	search_filters = {
 		IC_FILTER
@@ -4636,8 +4619,6 @@ focus = {
 }
 focus = {
 	id = FRA_Reduce_public_sector_expenditure
-	completion_reward = {
-	}
 	icon = GFX_usa_truman_mcguire_act
 	search_filters = {
 		IC_FILTER
@@ -4659,14 +4640,12 @@ focus = {
 }
 	focus = {
 		id = FRA_ask_for_american_financial_help
-		completion_reward = {
-		}
 		icon = GFX_usa_50_secure_american_economic
 		search_filters = {
 			IC_FILTER
 		}
 		cancelable = no
-		cost = 6.6
+		cost = 4
 		prerequisite = {
 			focus = FRA_Reduce_public_sector_expenditure
 		}
@@ -4674,37 +4653,29 @@ focus = {
 			focus = FRA_Gaillard_Economic_reforms
 		}
 		available = {
-			has_completed_focus = FRA_New_Transport_Planes
-			has_completed_focus = FRA_Reception_of_M47_Patton
-			has_completed_focus = FRA_Build_New_Destroyers
+			custom_trigger_tooltip = {
+				tooltip = FRA_peaceful_usa_TT
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
 		}
 		x = 33
 		y = 12
 		cancelable = no
-		select_effect = {
-			country_event = {
-				id = fra_crisis.2
-				days = 11
-			}
-		}
 		completion_reward = {
-			set_temp_variable = { percent_change = 5 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			custom_effect_tooltip = sov_plus_100_bil_tooltip
-			set_temp_variable = { percent_change = 5 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			set_temp_variable = { money_to_gain = 100 }
-			add_money_with_tooltip_effect = yes
+			custom_effect_tooltip = FRA_us_finance_TT
+			if = {
+				limit = {
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+				add_opinion_modifier = { target = USA modifier = small_increase }
+				USA = { country_event = FRA_FP.200 }
+			}
 		}
 	}
 	focus = {
 		id = FRA_Military_Reform
-		completion_reward = {
-		}
 		icon = GFX_usa_50_send_advisors_to_israel
 		search_filters = {
 			IC_FILTER
@@ -4729,8 +4700,6 @@ focus = {
 	}
 	focus = {
 		id = FRA_create_the_CHU
-		completion_reward = {
-		}
 		icon = GFX_usa_truman_propose_national_healthcare
 		search_filters = {
 			IC_FILTER
@@ -4748,7 +4717,9 @@ focus = {
 	}
 	focus = {
 		id = FRA_plan_challe
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 		icon = GFX_usa_50_push_into_manchuria
 		select_effect = {
@@ -4813,9 +4784,25 @@ focus = {
 	}
 	focus = {
 		id = FRA_Play_on_both_sides
-		completion_reward = {
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0.25 is_historical_focus_on = yes }
 		}
-		icon = GFX_TheDebate
+		bypass = {
+			NOT = {
+				OR = {
+					AND = {
+						country_exists = ALG
+						NOT = { has_war_with = ALG }
+					}
+					AND = {
+						country_exists = ALE
+						NOT = { has_war_with = ALE }
+					}
+				}
+			}
+		}
+		icon = GFX_generic_focus_diplomacy_globe_handshake
 		search_filters = {
 			IC_FILTER
 		}
@@ -4833,27 +4820,29 @@ focus = {
 		x = 16
 		y = 9
 		completion_reward = {
-			send_equipment = { target = ALG type = infantry_equipment_1 amount = 5000 }
-			send_equipment = { target = ALE type = infantry_equipment_1 amount = 5000 }
-			custom_effect_tooltip = sov_plus_100_bil_tooltip
-			ALE = {
-				set_temp_variable = { percent_change = 5 }
-					set_temp_variable = { tag_index = FRA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
+			if = {
+				limit = {
+					country_exists = ALG
+					NOT = { has_war_with = ALG }
+				}
+				send_equipment = { target = ALG type = infantry_equipment_1 amount = 500 }
+				ALG = { add_opinion_modifier = { target = FRA modifier = small_increase } }
 			}
-			ALG = {
-				set_temp_variable = { percent_change = 5 }
-					set_temp_variable = { tag_index = FRA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
+			if = {
+				limit = {
+					country_exists = ALE
+					NOT = { has_war_with = ALE }
+				}
+				send_equipment = { target = ALE type = infantry_equipment_1 amount = 500 }
+				ALE = { add_opinion_modifier = { target = FRA modifier = small_increase } }
 			}
-			set_temp_variable = { money_to_gain = 100 }
-			add_money_with_tooltip_effect = yes
 		}
 	}
 	focus = {
 		id = FRA_Call_for_UN_Police_Action
+		bypass = {
+			NOT = { country_exists = ALE }
+		}
 		icon = GFX_usa_50_un_police_action
 		search_filters = {
 			IC_FILTER
@@ -4862,28 +4851,33 @@ focus = {
 			focus = FRA_Play_on_both_sides
 		}
 		cancelable = no
-		cost = 11.6
+		cost = 4
 		x = 16
 		y = 10
 		completion_reward = {
-			ROOT = {
-				set_country_flag = {
-					flag = Recent_UN_Proposal
-					days = 548
-					value = 1
+			if = {
+				limit = { cwic_un_votes_enabled = yes country_exists = ALE }
+				ROOT = {
+					set_country_flag = {
+						flag = Recent_UN_Proposal
+						days = 548
+						value = 1
+					}
+					set_temp_variable = { un_q_target = ALE.id }
+					set_temp_variable = { un_q_action = 10 }
+					set_temp_variable = { un_q_state = 0 }
+					set_temp_variable = { un_q_id = 0 }
+					UN_QUEUE_SCRIPTED_RESOLUTION = yes
 				}
-				set_temp_variable = { un_q_target = ALE.id }
-				set_temp_variable = { un_q_action = 10 }
-				set_temp_variable = { un_q_state = 0 }
-				set_temp_variable = { un_q_id = 0 }
-				UN_QUEUE_SCRIPTED_RESOLUTION = yes
+			}
+			else_if = {
+				limit = { country_exists = ALE }
+				custom_effect_tooltip = cwic_un_votes_disabled_focus_TT
 			}
 		}
 	}
 	focus = {
 		id = FRA_Military_inspections_in_algeria
-		completion_reward = {
-		}
 		icon = GFX_usa_50_general_kabbanis_coup
 		search_filters = {
 			IC_FILTER
@@ -4905,8 +4899,6 @@ focus = {
 	}
 	focus = {
 		id = FRA_SEREB_Creation
-		completion_reward = {
-		}
 		icon = GFX_expand_ballistic_missile_funding
 		search_filters = {
 			IC_FILTER
@@ -4931,8 +4923,6 @@ focus = {
 	}
 	focus = {
 		id = FRA_Plan_Pinay_Rueff
-		completion_reward = {
-		}
 		icon = GFX_FRA_Pinay_Reuff_Economic_Plan
 		search_filters = {
 			IC_FILTER
@@ -4946,15 +4936,12 @@ focus = {
 		x = 15
 		y = 11
 		completion_reward = {
-			increase_Inflation = yes
-			set_temp_variable = { money_to_gain = 100 }
-			add_money_with_tooltip_effect = yes
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	focus = {
 		id = FRA_Create_Unemployment_benefits
-		completion_reward = {
-		}
 		icon = GFX_usa_truman_labor_relations_act
 		search_filters = {
 			IC_FILTER
@@ -4973,8 +4960,6 @@ focus = {
 	}
 	focus = {
 		id = FRA_Education_Reform
-		completion_reward = {
-		}
 		icon = GFX_FRA_Education_Reform
 		search_filters = {
 			IC_FILTER
@@ -4993,27 +4978,12 @@ focus = {
 		x = 17
 		y = 12
 		completion_reward = {
-			load_focus_tree = FRA_1960s
 			increase_education_rate = yes
-			# if = {
-				# limit = {
-					# has_completed_focus = FRA_Callback_Degaulle
-				# }
-				# load_focus_tree = FRA_1960s
-			# }
-			# else = {
-				# load_focus_tree = FRA_1960s_4th
-			# }
-			hidden_effect =  {
-				if = { limit = { has_dynamic_modifier = { modifier = War_Exhaustion_Modifier } } remove_dynamic_modifier = { modifier = War_Exhaustion_Modifier } }
-			}
 		}
 	}
 #####Military
 focus = {
 	id = FRA_Revers_Inspection
-	completion_reward = {
-	}
 	icon = GFX_usa_50_indochina_war
 	search_filters = {
 		IC_FILTER
@@ -5043,14 +5013,15 @@ focus = {
 }
 focus = {
 	id = FRA_Military_Assistance_Program
-	completion_reward = {
-	}
 	icon = GFX_usa_50_money_and_guns
 	search_filters = {
 		IC_FILTER
 	}
 	available = {
-		has_country_flag = completed_first_tree
+		custom_trigger_tooltip = {
+			tooltip = FRA_Military_Assistance_Program_availability_tt
+			has_country_flag = completed_first_tree
+		}
 	}
 	bypass = {
 		OR = {
@@ -5087,8 +5058,6 @@ focus = {
 }
 focus = {
 	id = FRA_Commission_aircraft_carrier
-	completion_reward = {
-	}
 	icon = GFX_Carrier_Power_Projection
 	search_filters = {
 		IC_FILTER
@@ -5129,8 +5098,6 @@ focus = {
 }
 focus = {
 	id = FRA_Commission_Destroyer_escort
-	completion_reward = {
-	}
 	bypass = {
 		OR = {
 			has_government = communism
@@ -5167,7 +5134,9 @@ focus = {
 }
 focus = {
 	id = FRA_Continue_Barjot_plan
-	completion_reward = {
+	ai_will_do = {
+		factor = 1
+		modifier = { factor = 0.25 is_historical_focus_on = yes }
 	}
 	icon = GFX_FRA_Continue_Barjot_plan
 	search_filters = {
@@ -5193,8 +5162,6 @@ focus = {
 	completion_reward = {
 		#Cost a lot but start production of 6 light carriers over the 50s
 		add_to_variable = { nums_of_military_focus_taken = 1 }
-		set_temp_variable = { money_to_gain = -800 }
-			add_money_with_tooltip_effect = yes
 		custom_effect_tooltip = tooltip_barjot_1_fra
 		hidden_effect = {
 			if = {
@@ -5207,11 +5174,14 @@ focus = {
 				load_oob = "FRA_barjot_1_naval_legacy"
 			}
 		}
+		increase_navy_policy = yes
 	}
 }
 focus = {
 	id = FRA_less_ambitious_plan
-	completion_reward = {
+	ai_will_do = {
+		factor = 1
+		modifier = { factor = 5 is_historical_focus_on = yes }
 	}
 	icon = GFX_FRA_less_ambitious_plan
 	search_filters = {
@@ -5237,8 +5207,6 @@ focus = {
 	completion_reward = {
 		#Cost less and produce only 4 light carriers over the 50s
 		add_to_variable = { nums_of_military_focus_taken = 1 }
-		set_temp_variable = { money_to_gain = -400 }
-			add_money_with_tooltip_effect = yes
 		custom_effect_tooltip = tooltip_barjot_2_fra
 		hidden_effect = {
 			if = {
@@ -5246,17 +5214,15 @@ focus = {
 					has_dlc = "Man the Guns"
 				}
 				load_oob = "FRA_barjot_2_naval_mtg"
-				else = {
-					load_oob = "FRA_barjot_2_naval_legacy"
-				}
+			}
+			else = {
+				load_oob = "FRA_barjot_2_naval_legacy"
 			}
 		}
 	}
 }
 focus = {
 	id = FRA_Build_New_Destroyers
-	completion_reward = {
-	}
 	icon = GFX_usa_50_cia_flex_naval_might
 	search_filters = {
 		IC_FILTER
@@ -5279,8 +5245,6 @@ focus = {
 	completion_reward = {
 		#produce only 18 destroyers over the 50s
 		add_to_variable = { nums_of_military_focus_taken = 1 }
-		set_temp_variable = { money_to_gain = -700 }
-			add_money_with_tooltip_effect = yes
 		custom_effect_tooltip = tooltip_destroyer_fra
 		hidden_effect = {
 			if = {
@@ -5288,16 +5252,22 @@ focus = {
 					has_dlc = "Man the Guns"
 				}
 				load_oob = "FRA_barjot_3_naval_mtg"
-				else = {
-					load_oob = "FRA_barjot_3_naval_legacy"
-				}
+			}
+			else = {
+				load_oob = "FRA_barjot_3_naval_legacy"
 			}
 		}
+		increase_navy_policy = yes
 	}
 }
 focus = {
 	id = FRA_Reception_of_US_Materials
-	completion_reward = {
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = FRA_peaceful_usa_TT
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
 	}
 	bypass = {
 		OR = {
@@ -5326,33 +5296,29 @@ focus = {
 	x = 31
 	y = 1
 	completion_reward = {
-		#Receive Equipment from the US
-		set_temp_variable = { money_to_gain = -7 }
-		add_money_with_tooltip_effect = yes
-		add_to_variable = { nums_of_military_focus_taken = 1 }
-		hidden_effect = {
-			set_temp_variable = { percent_change = 1 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			decrease_domestic_influence_1_percent = yes
-		}
-		add_equipment_to_stockpile = {
-			type = infantry_equipment
-			amount = 1000
-			producer = USA
-		}
-		add_equipment_to_stockpile = {
-			type = motorized_equipment
-			amount = 1500
-			producer = USA
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			#Receive Equipment from the US
+			add_to_variable = { nums_of_military_focus_taken = 1 }
+			add_equipment_to_stockpile = {
+				type = infantry_equipment
+				amount = 1000
+				producer = USA
+			}
+			add_equipment_to_stockpile = {
+				type = motorized_equipment
+				amount = 1500
+				producer = USA
+			}
 		}
 	}
 }
 focus = {
 	id = FRA_Reception_of_M46_Patton
-	completion_reward = {
-	}
 	bypass = {
 		OR = {
 			has_government = communism
@@ -5367,6 +5333,11 @@ focus = {
 	}
 	available = {
 		date > 1953.6.1
+		custom_trigger_tooltip = {
+			tooltip = FRA_peaceful_usa_TT
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
 	}
 	cancelable = no
 	cost = 5
@@ -5383,44 +5354,40 @@ focus = {
 	x = 30
 	y = 2
 	completion_reward = {
-		#Receive M46 Patton from the US
-		add_to_variable = { nums_of_military_focus_taken = 1 }
-		set_temp_variable = { money_to_gain = -7 }
-		add_money_with_tooltip_effect = yes
-		hidden_effect = {
-			set_temp_variable = { percent_change = 1 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			decrease_domestic_influence_1_percent = yes
-		}
 		if = {
 			limit = {
-				has_dlc = "No Step Back"
+				country_exists = USA
+				NOT = { has_war_with = USA }
 			}
-			USA = {
-				cwic_supply_mbt_equipment_2 = yes
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			#Receive M46 Patton from the US
+			add_to_variable = { nums_of_military_focus_taken = 1 }
+			if = {
+				limit = {
+					has_dlc = "No Step Back"
+				}
+				USA = {
+					cwic_supply_mbt_equipment_2 = yes
+				}
+				add_equipment_to_stockpile = {
+					type = medium_tank_chassis_2
+					amount = 200
+					producer = USA
+					variant_name = "M46 Patton"
+				}
 			}
-			add_equipment_to_stockpile = {
-				type = medium_tank_chassis_2
-				amount = 200
-				producer = USA
-				variant_name = "M46 Patton"
-			}
-		}
-		else = {
-			add_equipment_to_stockpile = {
-				type = mbt_equipment_2
-				amount = 200
-				producer = USA
+			else = {
+				add_equipment_to_stockpile = {
+					type = mbt_equipment_2
+					amount = 200
+					producer = USA
+				}
 			}
 		}
 	}
 }
 focus = {
 	id = FRA_Reception_of_M47_Patton
-	completion_reward = {
-	}
 	icon = GFX_usa_50_last_of_pattons_namesake
 	search_filters = {
 		IC_FILTER
@@ -5429,6 +5396,11 @@ focus = {
 	cost = 5
 	available = {
 		date > 1954.6.1
+		custom_trigger_tooltip = {
+			tooltip = FRA_peaceful_usa_TT
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
 	}
 	offset = {
 		x = -25
@@ -5446,45 +5418,41 @@ focus = {
 	x = 31
 	y = 3
 	completion_reward = {
-		#Receive M47 Patton from the US
-		add_to_variable = { nums_of_military_focus_taken = 1 }
-		hidden_effect = {
-			set_temp_variable = { percent_change = 1 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			decrease_domestic_influence_1_percent = yes
-		}
 		if = {
 			limit = {
-				has_dlc = "No Step Back"
+				country_exists = USA
+				NOT = { has_war_with = USA }
 			}
-			USA = {
-				cwic_supply_mbt_equipment_3 = yes
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			#Receive M47 Patton from the US
+			add_to_variable = { nums_of_military_focus_taken = 1 }
+			if = {
+				limit = {
+					has_dlc = "No Step Back"
+				}
+				USA = {
+					cwic_supply_mbt_equipment_3 = yes
+				}
+				add_equipment_to_stockpile = {
+					type = medium_tank_chassis_3
+					amount = 200
+					producer = USA
+					variant_name = "M47 Patton"
+				}
 			}
-			add_equipment_to_stockpile = {
-				type = medium_tank_chassis_3
-				amount = 856
-				producer = USA
-				variant_name = "M47 Patton"
+			else = {
+				add_equipment_to_stockpile = {
+					type = mbt_equipment_3
+					amount = 200
+					producer = USA
+				}
 			}
 		}
-		else = {
-			add_equipment_to_stockpile = {
-				type = mbt_equipment_3
-				amount = 856
-				producer = USA
-			}
-		}
-		set_temp_variable = { money_to_gain = -7 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 focus = {
 	id = FRA_Gendarmarie_National
 	icon = GFX_FRA_Gendarmarie_National
-	completion_reward = {
-	}
 	search_filters = {
 		IC_FILTER
 	}
@@ -5521,47 +5489,70 @@ focus = {
 				field_hospital = { x = 0 y = 4 }
                 }
 			}
-			760 = {
+		760 = {
+			if = {
+				limit = { is_controlled_by = ROOT }
 				create_unit = {
-                    division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
-                    owner = FRA
-                }
+					division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
+					owner = ROOT
+				}
 			}
-			816 = {
+		}
+		816 = {
+			if = {
+				limit = { is_controlled_by = ROOT }
 				create_unit = {
-                    division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
-                    owner = FRA
-                }
+					division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
+					owner = ROOT
+				}
 			}
-			769 = {
+		}
+		769 = {
+			if = {
+				limit = { is_controlled_by = ROOT }
 				create_unit = {
-                    division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
-                    owner = FRA
-                }
+					division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
+					owner = ROOT
+				}
 			}
-			458 = {
+		}
+		458 = {
+			if = {
+				limit = { is_controlled_by = ROOT }
 				create_unit = {
-                    division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
-                    owner = FRA
-                }
+					division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
+					owner = ROOT
+				}
 			}
-			461 = {
+		}
+		461 = {
+			if = {
+				limit = { is_controlled_by = ROOT }
 				create_unit = {
-                    division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
-                    owner = FRA
-                }
+					division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
+					owner = ROOT
+				}
 			}
-			761 = {
+		}
+		761 = {
+			if = {
+				limit = { is_controlled_by = ROOT }
 				create_unit = {
-                    division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
-                    owner = FRA
-                }
+					division = "name = \"Gendarmerie National\" division_template = \"Gendarmerie National\" start_experience_factor = 0.2 start_manpower_factor = 1"
+					owner = ROOT
+				}
 			}
+		}
 	}
 }
 focus = {
 	id = FRA_US_Liaison_Officers
-	completion_reward = {
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = FRA_peaceful_usa_TT
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
 	}
 	bypass = {
 		OR = {
@@ -5590,37 +5581,33 @@ focus = {
 	x = 32
 	y = 2
 	completion_reward = {
-		#Give buffs to the Vietnamese and French Armies
-		add_to_variable = { nums_of_military_focus_taken = 1 }
-		hidden_effect = {
-			set_temp_variable = { percent_change = 1 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			decrease_domestic_influence_1_percent = yes
-		}
-		add_timed_idea = {
-			idea = american_advisors
-			days = 1460
-		}
-		set_variable = { THIS.idea_len_@token:american_advisors = 1460 }
-		set_variable = { THIS.idea_date_@token:american_advisors = global.num_days }
-		VIE = {
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			#Give buffs to the Vietnamese and French Armies
+			add_to_variable = { nums_of_military_focus_taken = 1 }
 			add_timed_idea = {
 				idea = american_advisors
 				days = 1460
 			}
 			set_variable = { THIS.idea_len_@token:american_advisors = 1460 }
 			set_variable = { THIS.idea_date_@token:american_advisors = global.num_days }
+			VIE = {
+				add_timed_idea = {
+					idea = american_advisors
+					days = 1460
+				}
+				set_variable = { THIS.idea_len_@token:american_advisors = 1460 }
+				set_variable = { THIS.idea_date_@token:american_advisors = global.num_days }
+			}
 		}
-		set_temp_variable = { money_to_gain = -7 }
-		add_money_with_tooltip_effect = yes
 	}
 }
 focus = {
 	id = FRA_Dassault_Ouragan
-	completion_reward = {
-	}
 	icon = GFX_FRA_Dassault
 	search_filters = {
 		IC_FILTER
@@ -5646,26 +5633,23 @@ focus = {
 		}
 		#give Jet CAS equipment
 		add_to_variable = { nums_of_military_focus_taken = 1 }
-		set_temp_variable = { money_to_gain = -7 }
-		add_money_with_tooltip_effect = yes
-		hidden_effect = {
-			set_temp_variable = { percent_change = 1 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			decrease_domestic_influence_1_percent = yes
-		}
 		add_equipment_to_stockpile = {
 			type = jet_light_equipment
 			amount = 10
 			producer = FRA
 		}
+		increase_air_policy = yes
 	}
 }
 
 focus = {
 	id = FRA_Lend_American_Aircrafts
-	completion_reward = {
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = FRA_peaceful_usa_TT
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
 	}
 	bypass = {
 		OR = {
@@ -5694,27 +5678,30 @@ focus = {
 	x = 37
 	y = 2
 	completion_reward = {
-		#give bunch of US Aircraft equipment
-		add_to_variable = { nums_of_military_focus_taken = 1 }
-		hidden_effect = {
-			set_temp_variable = { percent_change = 1 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			decrease_domestic_influence_1_percent = yes
-		}
-		set_temp_variable = { money_to_gain = -7 }
-		add_money_with_tooltip_effect = yes
-		add_equipment_to_stockpile = {
-			type = jet_light_equipment
-			amount = 15
-			producer = USA
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			#give bunch of US Aircraft equipment
+			add_to_variable = { nums_of_military_focus_taken = 1 }
+			add_equipment_to_stockpile = {
+				type = jet_light_equipment
+				amount = 15
+				producer = USA
+			}
 		}
 	}
 }
 focus = {
 	id = FRA_American_Thunderjets
-	completion_reward = {
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = FRA_peaceful_usa_TT
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
 	}
 	bypass = {
 		OR = {
@@ -5743,28 +5730,24 @@ focus = {
 	x = 36
 	y = 3
 	completion_reward = {
-		#give US Thunderbolt Jets
-		add_to_variable = { nums_of_military_focus_taken = 1 }
-		hidden_effect = {
-			set_temp_variable = { percent_change = 1 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			decrease_domestic_influence_1_percent = yes
-		}
-		set_temp_variable = { money_to_gain = -7 }
-		add_money_with_tooltip_effect = yes
-		add_equipment_to_stockpile = {
-			type = jet_light_equipment
-			amount = 20
-			producer = USA
+		if = {
+			limit = {
+				country_exists = USA
+				NOT = { has_war_with = USA }
+			}
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			#give US Thunderbolt Jets
+			add_to_variable = { nums_of_military_focus_taken = 1 }
+			add_equipment_to_stockpile = {
+				type = jet_light_equipment
+				amount = 20
+				producer = USA
+			}
 		}
 	}
 }
 focus = {
 	id = FRA_Create_the_parachutiste_commandos
-	completion_reward = {
-	}
 	icon = GFX_Improve_Long_Range_Paratrooper_Capability
 	search_filters = {
 		IC_FILTER
@@ -5794,8 +5777,6 @@ focus = {
 }
 focus = {
 	id = FRA_New_Transport_Planes
-	completion_reward = {
-	}
 	icon = GFX_Scouting_aircraft
 	search_filters = {
 		IC_FILTER
@@ -5820,26 +5801,10 @@ focus = {
 	completion_reward = {
 		#give transports planes
 		add_to_variable = { nums_of_military_focus_taken = 1 }
-		hidden_effect = {
-			set_temp_variable = { percent_change = 1 }
-					set_temp_variable = { tag_index = USA.id }
-					set_temp_variable = { influence_target = THIS.id }
-					change_influence_percentage = yes
-			decrease_domestic_influence_1_percent = yes
-		}
 		if = {
 			limit = {
-				OR = {
-					FRA = {
-						has_tech = transport4
-					}
-					USA = {
-						has_tech = transport4
-					}
-				}
+				has_tech = transport4
 			}
-			set_temp_variable = { money_to_gain = -7 }
-			add_money_with_tooltip_effect = yes
 			add_equipment_to_stockpile = {
 				type = transport_plane_equipment_4
 				amount = 200
@@ -5852,9 +5817,7 @@ focus = {
 			}
 		}
 		else = {
-			custom_effect_tooltip = "This focus will change to give 200 N2501 if the USA or France researched planes level 4"
-			set_temp_variable = { money_to_gain = -25 }
-			add_money_with_tooltip_effect = yes
+			custom_effect_tooltip = FRA_transport_airframes_TT
 			add_equipment_to_stockpile = {
 				type = transport_plane_equipment
 				amount = 250

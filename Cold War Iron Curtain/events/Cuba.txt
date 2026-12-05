@@ -9,6 +9,7 @@ add_namespace = CubaSterling
 add_namespace = CubaTourism
 add_namespace = Cuban_Revolution
 add_namespace = cuban_uprising
+add_namespace = CUB_insurgency_bombing
 add_namespace = CUB_Military_Rearmament
 add_namespace = che_death
 
@@ -542,16 +543,16 @@ country_event = {
 		tag = CUB
 		date > 1952.1.1
 		date < 1953.1.1
+		NOT = { has_completed_focus = CUB_Batistas_Coup }
 	}
 
 	is_triggered_only = yes
+	fire_only_once = yes
 	immediate = {
 		#complete_national_focus = CUB_1952_elections
 	}
 	option = {
-	trigger = {
-			has_country_flag = CUB_agaramonte
-		}
+
 		name = cuba.25.a2
 
 		set_politics = {
@@ -574,9 +575,7 @@ country_event = {
 		}
 	}
 	option = {
-	trigger = {
-			has_country_flag = CUB_helia
-		}
+
 		name = cuba.25.b2
 
 		set_politics = {
@@ -699,7 +698,7 @@ news_event = {
 
 	option = {
 		name = cuba.3002.a2
-		news_event = cuba.3003
+		news_event = cuba.3004
 	}
 }
 news_event = {
@@ -1094,7 +1093,6 @@ country_event = {
 			add_stability = -0.1
 			#higuys insert insurgency mechanic
 			set_country_flag = CUB_uprising
-			activate_mission = The_26th_of_july_movemnt_Uprising
 			1111 = {
 				set_state_flag = CUB_target
 				set_state_flag = insurg_lvl2
@@ -1160,36 +1158,42 @@ country_event = {
 	option = {
 		name = M267_insurgency_options.1.a2
 		add_to_variable = { cuban_insurgency = -5 }
-		var:kna_current_country_state_decision = {
+		var:cub_current_country_state_decision = {
 			set_state_flag = insurgency_infilitrated
 		}
 	}
 }
 country_event = {
-	id = CubaSterling.1 
- immediate = { }
+	id = CubaSterling.1
 	title = CubaSterling.1.t2
 	desc = CubaSterling.1.d
 	picture = GFX_CubaSterling_1
-
 	is_triggered_only = yes
-
+	fire_only_once = yes
 
 	option = {
 		name = CubaSterling.1.a2
-		add_to_variable = { CUB.cuban_insurgency = -85 }
-		
+		trigger = { country_exists = CUB NOT = { has_war_with = CUB } }
+		FROM = {
+			add_to_variable = { cuban_insurgency = -15 }
+			clamp_variable = { var = cuban_insurgency min = 0 max = 100 }
+		}
+		ai_chance = { factor = 70 }
+	}
+	option = {
+		name = CubaSterling.1.b2
+		ai_chance = { factor = 30 }
 	}
 }
 
 country_event = {
 	id = CubaRepression.10 
- immediate = { }
 	title = CubaRepression.10.t2
 	desc = CubaRepression.10.d
 	picture = GFX_CubaRepression_10
 
 	is_triggered_only = yes
+	fire_only_once = yes
 
 	immediate = {
 		hidden_effect = {
@@ -1199,8 +1203,82 @@ country_event = {
 
 	option = {
 		name = CubaRepression.10.a2
+		set_country_flag = CUB_1958_REVOLUTION
 		complete_national_focus = CUB_The_Fall_of_the_Regime
 		complete_national_focus = CUB_The_Cuban_Revolution
+		set_politics = {
+			ruling_party = nationalist
+			elections_allowed = no
+		}
+		create_country_leader = {
+			name = "Fidel Castro"
+			picture = "Fidel_Castro_60s.dds"
+			expire = "1965.1.1"
+			ideology = left_nationalist
+		}
+		set_party_name = {
+			ideology = nationalist
+			long_name = "Movimiento 26 de Julio"
+			name = "M-26-7"
+		}
+		hidden_effect = {
+			drop_cosmetic_tag = yes
+			1111 = {
+				clr_state_flag = CUB_target
+				clr_state_flag = insurg_lvl2
+				remove_province_modifier = {
+					static_modifiers = {
+						insurgency_tier2
+					}
+					province = {
+						all_provinces = yes
+					}
+				}
+				add_state_modifier = {
+					modifier = {
+						local_factory_sabotage = -0.15
+					}
+				}
+			}
+			1112 = {
+				clr_state_flag = CUB_target
+				clr_state_flag = insurg_lvl2
+				remove_province_modifier = {
+					static_modifiers = {
+						insurgency_tier2
+					}
+					province = {
+						all_provinces = yes
+					}
+				}
+				add_state_modifier = {
+					modifier = {
+						local_factory_sabotage = -0.15
+					}
+				}
+			}
+			1113 = {
+				clr_state_flag = CUB_target
+				clr_state_flag = insurg_lvl2
+				remove_province_modifier = {
+					static_modifiers = {
+						insurgency_tier2
+					}
+					province = {
+						all_provinces = yes
+					}
+				}
+				add_state_modifier = {
+					modifier = {
+						local_factory_sabotage = -0.15
+					}
+				}
+			}
+		}
+		remove_ideas = { one_party_state repression rights_for_people }
+		add_timed_idea = { idea = revolutionary_fervor days = 365 }
+		set_variable = { THIS.idea_len_@token:revolutionary_fervor = 365 }
+		set_variable = { THIS.idea_date_@token:revolutionary_fervor = global.num_days }
 		add_corps_commander_role = { 
 			Character = CUB_Antonio_Nunez_Jimenez
 			skill = 2
@@ -1273,6 +1351,11 @@ country_event = {
 			planning_skill = 2
 			logistics_skill = 2
 		}  
+		cuban_revolution_super_event = yes
+		news_event = Cuban_Revolution.1
+		set_country_flag = focus_tree_60_reset
+		load_focus_tree = { tree = Cuba_60s keep_completed = yes }
+		complete_national_focus = CUB_victorious_blaze
 		ai_chance = {
 			factor = 10
 			modifier = {
@@ -1297,7 +1380,12 @@ country_event = {
 	}
 	option = {
 		name = CubaRepression.10.b2
+		set_country_flag = CUB_1958_AGUERO
 		complete_national_focus = CUB_President_Aguero
+		set_politics = {
+			ruling_party = neutrality
+			elections_allowed = no
+		}
 		create_country_leader = {
 			name = "Andres Rivero Aguero"
 			picture = "Aguero.dds"
@@ -1305,6 +1393,11 @@ country_event = {
 		}
 		ai_chance = {
 			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				has_game_rule = { rule = CUB_1958_elections option = DEFAULT }
+			}
 			modifier = {
 				has_game_rule = {
 					rule = CUB_1958_elections
@@ -1323,18 +1416,24 @@ country_event = {
 	}
 	option = {
 		name = CubaRepression.10.c2
+		set_country_flag = CUB_1958_STERLING
 		complete_national_focus = CUB_President_Sterling
 		set_politics = {
 			ruling_party = Social_Liberalism
 			elections_allowed = no
 		}
 		create_country_leader = {
-			name = "Andres Rivero Aguero"
-			picture = "Aguero.dds"
+			name = "Carlos Marquez Sterling"
+			picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
 			ideology = social_liberal
 		}
 		ai_chance = {
 			factor = 10
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+				has_game_rule = { rule = CUB_1958_elections option = DEFAULT }
+			}
 			modifier = {
 				has_game_rule = {
 					rule = CUB_1958_elections
@@ -1510,8 +1609,7 @@ country_event = {
     option = {
         name = cuban_uprising.2.a
 		set_country_flag = anti_castro_insurgency
-		set_variable = { crusader_insurgency = 20 }
-		set_country_flag = crusader_insurgency
+		set_variable = { anti_castro_insurgency = 20 }
 		1769 = {
 			set_state_flag = batista_loyalist_hideout
 			set_state_flag = insurg_lvl1
@@ -1522,6 +1620,37 @@ country_event = {
 				}
 			}
 			add_state_modifier = { modifier = { local_factory_sabotage = 0.05 } }
+		}
+	}
+}
+
+country_event = {
+	id = CUB_insurgency_bombing.1
+	title = CUB_insurgency_bombing.1.t
+	desc = CUB_insurgency_bombing.1.d
+	picture = GFX_Cuban_Revolution_0
+	is_triggered_only = yes
+
+	option = {
+		name = CUB_insurgency_bombing.1.a
+		add_to_variable = { anti_castro_insurgency = -8 }
+		air_experience = 5
+	}
+}
+
+country_event = {
+	id = CUB_insurgency_bombing.0
+	title = CUB_insurgency_bombing.0.t
+	desc = CUB_insurgency_bombing.0.d
+	picture = GFX_Cuban_Revolution_0
+	is_triggered_only = yes
+
+	option = {
+		name = CUB_insurgency_bombing.0.a
+		add_to_variable = { anti_castro_insurgency = 5 }
+		add_equipment_to_stockpile = {
+			type = jet_light_equipment
+			amount = -1
 		}
 	}
 }

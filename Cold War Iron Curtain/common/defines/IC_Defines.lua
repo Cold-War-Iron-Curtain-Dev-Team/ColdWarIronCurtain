@@ -122,8 +122,6 @@ NDefines.NDiplomacy.TENSION_TIME_SCALE_MIN = 0.0 -- Timed tension scale won't de
 NDefines.NDiplomacy.TENSION_TIME_SCALE_MONTHLY_FACTOR = 0.00 -- Timed tension scale will be modified by this amount starting with TENSION_TIME_SCALE_START_DATE
 NDefines.NDiplomacy.TENSION_TIME_SCALE_START_DATE = "1999.1.1.12" -- Starting at this date the tension values will be scaled down (will be equal to 1 before that)
 NDefines.NDiplomacy.VOLUNTEERS_DIVISIONS_REQUIRED = 1 -- This many divisons are required for the country to be able to send volunteers.
-NDefines.NDiplomacy.VOLUNTEERS_PER_COUNTRY_ARMY = 0.05 -- Each army unit owned by the source country contributes this amount of volunteers to the limit.
-NDefines.NDiplomacy.VOLUNTEERS_PER_TARGET_PROVINCE = 0.05 -- Each province owned by the target country contributes this amount of volunteers to the limit.
 NDefines.NDiplomacy.ASSUME_FACTION_LEADERSHIP_PP_COST = 5000 -- Each province owned by the target country contributes this amount of volunteers to the limit.
 
 NDefines.NDiplomacy.VOLUNTEERS_TRANSFER_SPEED = 7
@@ -163,8 +161,8 @@ NDefines.NTrade.RELATION_TRADE_FACTOR = 5 -- Trade factor is modified by Opinion
 NDefines.NFocus.FOCUS_POINT_DAYS = 5 -- Each point takes a week
 NDefines.NFocus.MAX_SAVED_FOCUS_PROGRESS = 10 -- This much progress can be saved while not having a focus selected
 
-NDefines.NGame.LAG_DAYS_FOR_LOWER_SPEED = 30
-NDefines.NGame.LAG_DAYS_FOR_PAUSE = 50
+NDefines.NGame.LAG_DAYS_FOR_LOWER_SPEED = 10
+NDefines.NGame.LAG_DAYS_FOR_PAUSE = 25
 
 NDefines.NAI.DIPLOMACY_SCARED_MINOR_EXTRA_RELUCTANCE = -50 -- extra reluctance to join stuff as scared minor
 NDefines.NAI.DIPLOMACY_BOOST_PARTY_COST_FACTOR = 0.0	-- Desire to boost party popularity subtracts the daily cost multiplied by this
@@ -178,6 +176,7 @@ NDefines.NGame.COMBAT_LOG_MAX_MONTHS = 6 -- Limit combat log retention to 6 mont
 NDefines.NProduction.MAX_EQUIPMENT_RESOURCES_NEED = 4
 NDefines.NProduction.MAX_CIV_FACTORIES_PER_LINE = 10
 NDefines.NProduction.BASE_FACTORY_SPEED_NAV = 2.5 -- Double construction time for ships, vanilla 25
+NDefines.NProduction.POWERED_FACTORY_SPEED_NAV = 3.125 -- keep vanilla +25% powered bonus on the halved base, vanilla 2.5
 NDefines.NProduction.INFRA_MAX_CONSTRUCTION_COST_EFFECT = 0.7
 NDefines.NProduction.EQUIPMENT_MODULE_ADD_XP_COST = 2.0
 NDefines.NProduction.EQUIPMENT_MODULE_REPLACE_XP_COST = 2.0

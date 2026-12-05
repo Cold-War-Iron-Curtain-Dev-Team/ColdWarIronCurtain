@@ -378,7 +378,17 @@ immediate = { }
 
 country_event = {
     id = WGRElection.2
-immediate = { }
+    immediate = {
+        if = {
+            limit = { has_focus_tree = WGR_Adenauer_49 }
+            set_country_flag = WGR_1953_Election_Dispatched
+            clr_country_flag = WGR_1949_Adenauer_SPD_Talks_Successful
+            clr_country_flag = WGR_1949_Adenauer_SPD_No_Talks
+            clr_country_flag = WGR_1949_Adenauer_DP_Joins_Coalition
+            clr_country_flag = WGR_1949_Adenauer_FDP_Joins_Coalition
+            clr_country_flag = cdu_wins
+        }
+    }
     title = WGRElection.2.t2
     picture = GFX_WGR_Bundeshaus_Bonn
     desc = {
@@ -400,13 +410,47 @@ immediate = { }
 
     option = {
         name = WGRElection.2.a2
+		set_country_flag = WGR_1953_Election_Resolved
+		if = { # game rule WGR_19xx_elections can force a CDU win for an AI West Germany
+			limit = { NOT = { has_government = Christian_Democratic } }
+			set_politics = { ruling_party = Christian_Democratic elections_allowed = yes }
+		}
 		load_focus_tree = WGR_Adenauer_53
-		trigger = {has_government = Christian_Democratic}	
+		trigger = { # game rule WGR_1953_elections
+        	OR = {
+        		AND = { is_ai = yes has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1953_elections option = WGR_OLLENHAUER_1953 } } } }
+		has_government = Christian_Democratic
+        		}
+        	}
+        }	
 		complete_national_focus = WGR_Adenauer_53_A_Second_Adenauer_Government
-	
-    }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule WGR_1953_elections
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = WGR_1953_elections option = WGR_OLLENHAUER_1953 }
+        		}
+        	}
+        	modifier = { # game rule WGR_1953_elections
+        		factor = 1000
+        		has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 }
+        	}
+        }
+       }
 	option = {
         name = WGRElection.2.b2
+		set_country_flag = WGR_1953_Election_Resolved
+		if = { # game rule WGR_19xx_elections can force an SPD win for an AI West Germany
+			limit = { has_government = Christian_Democratic }
+			set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
+		}
+		if = {
+			limit = { NOT = { has_country_flag = SPD_Ollenhauer } NOT = { has_country_flag = SPD_Franke } }
+			set_country_flag = SPD_Ollenhauer
+		}
         if = {
             limit = {
                 has_country_flag = SPD_Ollenhauer
@@ -419,14 +463,37 @@ immediate = { }
             }
             load_focus_tree = WGR_Franke_53
         }
-		trigger = {
-			AND = {
-				has_completed_focus = WGR_Schumacher_49_Prepare_For_the_1953_Federal_Election
-				NOT = {has_government = Christian_Democratic}
-			}
-			
-		}
-    }
+		trigger = { # game rule WGR_1953_elections
+        	OR = {
+        		AND = { is_ai = yes has_game_rule = { rule = WGR_1953_elections option = WGR_OLLENHAUER_1953 } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 } } } }
+					AND = {
+						OR = {
+                            has_focus_tree = WGR_Adenauer_49
+                            has_completed_focus = WGR_Schumacher_49_Prepare_For_the_1953_Federal_Election
+                        }
+						NOT = {has_government = Christian_Democratic}
+					}
+					
+				
+        		}
+        	}
+        }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule WGR_1953_elections
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 }
+        		}
+        	}
+        	modifier = { # game rule WGR_1953_elections
+        		factor = 1000
+        		has_game_rule = { rule = WGR_1953_elections option = WGR_OLLENHAUER_1953 }
+        	}
+        }
+       }
 }
 
 country_event = {
@@ -452,13 +519,45 @@ country_event = {
 
     option = {
         name = WGRElection.3.a2
-		trigger = {has_government = Christian_Democratic}
+		if = { # game rule WGR_19xx_elections can force a CDU win for an AI West Germany
+			limit = { NOT = { has_government = Christian_Democratic } }
+			set_politics = { ruling_party = Christian_Democratic elections_allowed = yes }
+		}
+		trigger = { # game rule WGR_1957_elections
+        	OR = {
+        		AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS } has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS } } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_OLLENHAUER_1957 } } } }
+		has_government = Christian_Democratic
+        		}
+        	}
+        }
 		load_focus_tree = WGR_Adenauer_57
 		complete_national_focus = WGR_Adenauer_57_A_Third_Adenauer_Government
-		
-    }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule WGR_1957_elections
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = WGR_1957_elections option = WGR_OLLENHAUER_1957 }
+        		}
+        	}
+        	modifier = { # game rule WGR_1957_elections
+        		factor = 1000
+        		OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS } has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS } }
+        	}
+        }
+       }
 	option = {
         name = WGRElection.3.b2
+		if = { # game rule WGR_19xx_elections can force an SPD win for an AI West Germany
+			limit = { has_government = Christian_Democratic }
+			set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
+		}
+		if = {
+			limit = { NOT = { has_country_flag = SPD_Ollenhauer } NOT = { has_country_flag = SPD_Franke } }
+			set_country_flag = SPD_Ollenhauer
+		}
         if = {
             limit = {
                 has_country_flag = SPD_Ollenhauer
@@ -471,17 +570,38 @@ country_event = {
             }
             load_focus_tree = WGR_Franke_57
         }
-		trigger = {
-			AND = {
-				OR = {
-				has_completed_focus = WGR_Ollenhauer_53_Prepare_For_the_1957_Federal_Election
-				has_completed_focus = WGR_Franke_53_Prepare_For_the_1957_Federal_Election
-				}
-				NOT = {has_government = Christian_Democratic}
-			}
-			
-		}
-    }
+		trigger = { # game rule WGR_1957_elections
+        	OR = {
+        		AND = { is_ai = yes has_game_rule = { rule = WGR_1957_elections option = WGR_OLLENHAUER_1957 } }
+        		AND = {
+        			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS } has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS } } } }
+					AND = {
+						OR = {
+						has_completed_focus = WGR_Ollenhauer_53_Prepare_For_the_1957_Federal_Election
+						has_completed_focus = WGR_Franke_53_Prepare_For_the_1957_Federal_Election
+						}
+						NOT = {has_government = Christian_Democratic}
+					}
+					
+				
+        		}
+        	}
+        }
+        ai_chance = {
+        	base = 1
+        	modifier = { # game rule WGR_1957_elections
+        		factor = 0
+        		OR = {
+        			has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS }
+        			has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS }
+        		}
+        	}
+        	modifier = { # game rule WGR_1957_elections
+        		factor = 1000
+        		has_game_rule = { rule = WGR_1957_elections option = WGR_OLLENHAUER_1957 }
+        	}
+        }
+       }
 }
 
 country_event = {
@@ -1127,7 +1247,7 @@ country_event = {
 		}
     }
 	option = {
-        name = Adenauer49.110.d
+        name = Adenauer49.110.d_option
 		trigger = {
 			AND = {
 				has_country_flag = WGR_Amnesty_Law_Illegals_Not_Allowed
@@ -1169,6 +1289,25 @@ country_event = {
 		}
     }
 	
+
+	option = {
+		name = Adenauer49.110.g
+		trigger = {
+			has_country_flag = WGR_Amnesty_Law_Illegals_Allowed
+			has_country_flag = WGR_Amnesty_Law_Wider_Range
+			has_country_flag = WGR_Amnesty_Law_Stacking_Penalties_Not_Allowed
+		}
+		add_timed_idea = { idea = WGR_Straffreiheitsgesetz_1 days = 180 }
+	}
+	option = {
+		name = Adenauer49.110.h
+		trigger = {
+			has_country_flag = WGR_Amnesty_Law_Illegals_Allowed
+			has_country_flag = WGR_Amnesty_Law_Regular_Range
+			has_country_flag = WGR_Amnesty_Law_Stacking_Penalties_Not_Allowed
+		}
+		add_timed_idea = { idea = WGR_Straffreiheitsgesetz_5 days = 180 }
+	}
 }
 
 country_event = {
@@ -1755,9 +1894,8 @@ immediate = { }
    
 	option = {
 		name = Adenauer49.33.a
+		set_country_flag = WGR_DDR_Coal_Suspended
 		add_stability = -0.01
-		add_offsite_building = { type = industrial_complex level = -1 }
-		
 	}
 }
 
@@ -1852,10 +1990,12 @@ immediate = { }
 
     option = {
         name = Adenauer49.8.a2
+		set_country_flag = WGR_Schuman_Accepted
 		complete_national_focus = WGR_Adenauer_49_Join_the_Agreement_with_France
     }
 	option = {
 		name = Adenauer49.8.b2
+		clr_country_flag = WGR_Schuman_Accepted
 		complete_national_focus = WGR_Adenauer_49_Face_Intense_SPD_Criticism_and_Delay
 	}
 }
@@ -2672,7 +2812,6 @@ country_event = {
     desc = Adenauer53.43.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
     option = {
         name = Adenauer53.43.a
@@ -4518,7 +4657,6 @@ country_event = {
     desc = Schumacher49.70.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
     option = {
         name = Schumacher49.70.a
@@ -4919,7 +5057,6 @@ country_event = {
     desc = Schumacher49.160.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
    
 
@@ -5623,7 +5760,9 @@ country_event = {
         name = SchuDeath.4.b
         trigger = {
             check_variable = {
-                Ollenhauer_Influence > Franke_Influence
+                var = Ollenhauer_Influence
+                value = Franke_Influence
+                compare = greater_than_or_equals
             }
         }
 		create_country_leader = {
@@ -7263,7 +7402,7 @@ country_event = {
 		trigger = {
 			WGR = {
 				NOT = {
-					has_idea = nato_member
+					is_nato_member = yes
 				}
 			}
 		}
@@ -7459,10 +7598,6 @@ country_event = {
         name = Reimann_SOV.0.a
         WGR = {
 			country_event = Reimann_SOV.1
-			set_temp_variable = { percent_change = 3 }
-			set_temp_variable = { tag_index = SOV.id }
-			set_temp_variable = { influence_target = THIS.id }
-			change_influence_percentage = yes
             add_opinion_modifier = {
                 target = SOV
                 modifier = small_increase
@@ -7528,13 +7663,13 @@ country_event = {
 				limit = {
 					has_dlc = "No Step Back"
 				}
-				CUM = {
+				SOV = {
 					cwic_supply_mbt_equipment_2 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_2
 					amount = 200
-					producer = CUM
+					producer = SOV
 					variant_name = "T-54"
 				}
 			}
@@ -7542,7 +7677,7 @@ country_event = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_2
 					amount = 200
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -7882,7 +8017,6 @@ country_event = {
                 modifier = medium_increase
             }
         }
-        WGR_Decrease_KPD_Approval = yes
         WGR_Increase_KPD_State_Control = yes
 		WGR_Increase_KPD_Approval = yes
         custom_effect_tooltip = WGR_Increase_KPD_Approval_tt
@@ -8050,15 +8184,18 @@ country_event = {
     desc = Reimann.152.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
     option = {
         name = Reimann.152.a
 		add_political_power = -100
 		WGR = {
-			add_popularity = {
-                ideology = nationalist
-                popularity = 0.05
+			if = {
+				limit = { NOT = { has_country_flag = cwic_reimann_152_wgr_reaction } }
+				set_country_flag = cwic_reimann_152_wgr_reaction
+				add_popularity = {
+	                ideology = nationalist
+	                popularity = 0.05
+				}
 			}
 		}
     }
@@ -8077,13 +8214,13 @@ country_event = {
     option = {
 		trigger = {tag = WGR}
         name = Reimann.171.a
+		DDR = { change_tag_from = WGR }
 		DDR = {
 			annex_country = {
 					target = WGR
 					transfer_troops = yes
 			}
 		}
-		DDR = { change_tag_from = WGR }
 		news_event = Reimann.172
 			
 		
@@ -8734,7 +8871,6 @@ country_event = {
     desc = Gehlen.121.d
 
     is_triggered_only = yes
-    fire_only_once = yes
 
     option = {
         name = Gehlen.121.a
@@ -9390,7 +9526,7 @@ country_event = {
 			factor = 0
 			modifier = {
 				check_variable = {
-					Nato_Trust > 70
+					WGR.Nato_Trust > 70
 				}
 				add = 100
 			}
@@ -9634,7 +9770,7 @@ country_event = {
 			factor = 0
 			modifier = {
 				check_variable = {
-					Nato_Trust > 60
+					WGR.Nato_Trust > 60
 				}
 				add = 100
 			}
@@ -9689,6 +9825,10 @@ country_event = {
         name = Gehlen.40.a
 		set_country_flag = WGR_Bielefeld_Conference_Harsh_Demands_Accepted
 		set_country_flag = WGR_Bielefeld_Conference_Successful
+		add_days_mission_timeout = {
+			mission = WGR_NATO_Bielefeld_Conference
+			days = -40
+		}
 		country_event = {
 				id = Gehlen.41
 				days = 2
@@ -10801,7 +10941,10 @@ news_event = {
 
     option = {
         name = Manstein.10.a
-		country_event = Speidel.0
+		if = {
+			limit = { tag = WGR }
+			country_event = Speidel.0
+		}
     }
 }
 
@@ -11003,7 +11146,7 @@ country_event = {
         }
         FRA = {
                 add_opinion_modifier = {
-                target = USA
+                target = WGR
                 modifier = small_increase
             }
         }
@@ -11045,7 +11188,7 @@ country_event = {
         }
         FRA = {
                 add_opinion_modifier = {
-                target = USA
+                target = WGR
                 modifier = small_increase
             }
         }
@@ -12394,5 +12537,121 @@ news_event = {
     fire_only_once = no
 	option = {
 		name = worldcup.15.a
+	}
+}
+
+country_event = {
+	id = WGRElection.60
+	title = WGRElection.60.t
+	desc = WGRElection.60.d
+	picture = GFX_WGR_Bundeshaus_Bonn
+	is_triggered_only = yes
+
+	option = {
+		name = WGRElection.60.1961_cdu
+		trigger = {
+			has_country_flag = WGR_1961_Election_Pending
+		}
+		set_country_flag = WGR_1961_Election_Resolved
+		set_country_flag = WGR_1961_CDU_Elected
+		complete_national_focus = WGR_Elections_of_1961
+		complete_national_focus = WGR_CDU_Victory_1961
+		clr_country_flag = WGR_1961_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Christian_Democratic last_election = "1961.9.17" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1961_spd
+		trigger = {
+			has_country_flag = WGR_1961_Election_Pending
+		}
+		set_country_flag = WGR_1961_Election_Resolved
+		set_country_flag = WGR_1961_SPD_Elected
+		complete_national_focus = WGR_Elections_of_1961
+		complete_national_focus = WGR_SDP_Victory_1961
+		clr_country_flag = WGR_1961_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Social_Democratic last_election = "1961.9.17" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1965_cdu
+		trigger = {
+			has_country_flag = WGR_1965_Election_Pending
+		}
+		set_country_flag = WGR_1965_Election_Resolved
+		set_country_flag = WGR_1965_CDU_Elected
+		complete_national_focus = WGR_Elections_of_1965
+		complete_national_focus = WGR_CDU_Victory_1965
+		clr_country_flag = WGR_1965_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Christian_Democratic last_election = "1965.9.19" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1965_spd
+		trigger = {
+			has_country_flag = WGR_1965_Election_Pending
+		}
+		set_country_flag = WGR_1965_Election_Resolved
+		set_country_flag = WGR_1965_SPD_Elected
+		complete_national_focus = WGR_Elections_of_1965
+		complete_national_focus = WGR_SDP_Victory_1965
+		clr_country_flag = WGR_1965_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Social_Democratic last_election = "1965.9.19" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1969_cdu
+		trigger = {
+			has_country_flag = WGR_1969_Election_Pending
+		}
+		set_country_flag = WGR_1969_Election_Resolved
+		set_country_flag = WGR_1969_CDU_Elected
+		complete_national_focus = WGR_Elections_of_1969
+		complete_national_focus = WGR_CDU_Victory_1969
+		clr_country_flag = WGR_1969_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Christian_Democratic last_election = "1969.9.28" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1969_spd
+		trigger = {
+			has_country_flag = WGR_1969_Election_Pending
+		}
+		set_country_flag = WGR_1969_Election_Resolved
+		set_country_flag = WGR_1969_SPD_Elected
+		complete_national_focus = WGR_Elections_of_1969
+		complete_national_focus = WGR_1969_SDP_Victory
+		clr_country_flag = WGR_1969_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Social_Democratic last_election = "1969.9.28" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
 	}
 }

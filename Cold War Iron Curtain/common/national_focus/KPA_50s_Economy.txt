@@ -111,12 +111,17 @@
 		x = 2
 		y = 1
 		completion_reward = {
-			set_temp_variable = { percent_change = 10 }
-			set_temp_variable = { tag_index = PRC.id }
-			set_temp_variable = { influence_target = KPA.id }
-			change_influence_percentage = yes
-			set_temp_variable = { money_change_temp = 50 } cwic_change_money = yes
-			custom_effect_tooltip = ADD_50_MIL_TT
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = KPA_Purge.102 }
+			}
+			else_if = {
+				limit = { country_exists = PRC NOT = { has_war_with = PRC } }
+				PRC = { country_event = KPA_Purge.102 }
+			}
+			else = {
+				custom_effect_tooltip = KPA_1950_no_aid_donor_tt
+			}
 		}
 		relative_position_id = KPA_50s_mobilize_labor
 	}
@@ -203,7 +208,7 @@
 				}
 				add_resource = {
 					type = coal
-					amount = 20
+					amount = 5
 				}
 			}
 			747 = {
@@ -214,7 +219,7 @@
 				}
 				add_resource = {
 					type = coal
-					amount = 20
+					amount = 5
 				}
 			}
 		}
@@ -223,6 +228,28 @@
 	shared_focus = {
 		id = KPA_50s_nationwide_reconstruction_of_infrastructure
 		completion_reward = {
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
+			else = {
+				if = {
+					limit = { 1779 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+					1779 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT is_in_home_area = yes check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 		}
 		icon = GFX_KPA_50s_nationwide_reconstruction_of_infrastructure
 		cost = 10
@@ -399,7 +426,7 @@
 			add_to_variable = {
 				CG_Research = 0.02
 			}
-			custom_effect_tooltip = Increase_CG_Spending_TT
+			custom_effect_tooltip = KPA_50s_chongjin_textile_mill_effects_tt
 		}
 		relative_position_id = KPA_50s_construct_the_pyongyang_theater_and_okryu_restaurant
 	}
@@ -430,7 +457,7 @@
 		x = 0
 		y = 1
 		completion_reward = {
-			remove_ideas = Inflation_Crisis
+			increase_education_rate = yes
 		}
 		relative_position_id = KPA_50s_complete_the_currency_reform
 	}

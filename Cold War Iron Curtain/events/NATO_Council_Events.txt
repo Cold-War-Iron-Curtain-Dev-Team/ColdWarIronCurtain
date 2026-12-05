@@ -1,0 +1,106 @@
+#########################################################################
+# North Atlantic Council voting (replaces the old NATO voting GUI)
+# NATO_council.1  - council member casts its vote on NAT.NATO_issue_id
+# NATO_council.10 - NAT counts the votes (NATO_resolve_vote)
+# NATO_council.11 - result sent to every council member
+#########################################################################
+add_namespace = NATO_council
+
+country_event = {
+	id = NATO_council.1
+	title = NATO_council.1.t
+	desc = NATO_council.1.d
+	picture = GFX_report_event_NATO_meeting
+
+	is_triggered_only = yes
+	fire_only_once = no
+
+	trigger = {
+		NAT = { has_variable = NATO_issue_id }
+		NOT = { has_variable = NATO_vote_value }
+	}
+
+	option = {
+		name = NATO_council.1.a # In favour
+		set_variable = { NATO_vote_value = 1 }
+		if = {
+			limit = { is_ai = no }
+			set_variable = { NATO_vote_intention = 5 }
+		}
+		ai_chance = {
+			base = 1
+			modifier = {
+				add = 100
+				check_variable = { NATO_vote_intention > 0.999 }
+			}
+		}
+	}
+
+	option = {
+		name = NATO_council.1.b # Against
+		set_variable = { NATO_vote_value = -1 }
+		if = {
+			limit = { is_ai = no }
+			set_variable = { NATO_vote_intention = -5 }
+		}
+		ai_chance = {
+			base = 1
+			modifier = {
+				add = 100
+				check_variable = { NATO_vote_intention < -0.999 }
+			}
+		}
+	}
+
+	option = {
+		name = NATO_council.1.c # Abstain
+		set_variable = { NATO_vote_value = 0 }
+		ai_chance = {
+			base = 1
+			modifier = {
+				add = 100
+				check_variable = { NATO_vote_intention > -1 }
+				check_variable = { NATO_vote_intention < 1 }
+			}
+		}
+	}
+}
+
+# Vote count
+country_event = {
+	id = NATO_council.10
+	hidden = yes
+
+	is_triggered_only = yes
+	fire_only_once = no
+
+	trigger = {
+		has_variable = NATO_issue_id
+	}
+
+	immediate = {
+		NATO_resolve_vote = yes
+	}
+}
+
+# Result
+country_event = {
+	id = NATO_council.11
+	title = NATO_council.11.t
+	desc = {
+		text = NATO_council.11.d_passed
+		trigger = { check_variable = { NAT.NATO_last_vote_passed = 1 } }
+	}
+	desc = {
+		text = NATO_council.11.d_failed
+		trigger = { NOT = { check_variable = { NAT.NATO_last_vote_passed = 1 } } }
+	}
+	picture = GFX_report_event_NATO_meeting
+
+	is_triggered_only = yes
+	fire_only_once = no
+
+	option = {
+		name = NATO_council.11.a
+	}
+}

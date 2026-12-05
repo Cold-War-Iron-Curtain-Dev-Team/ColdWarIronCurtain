@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/national_focus/WGR_Reimann_49.txt",
+  "line": 905,
+  "category": "copy-paste",
+  "summary": "Condemn_NATO applies WGR_Decrease_Ex_Nazi_Influence but shows the Increase tooltip.",
+  "evidence": "line 903 `WGR_Decrease_Ex_Nazi_Influence = yes` vs line 905 `custom_effect_tooltip = WGR_Increase_Ex_Nazi_Influence_tt`.",
+  "suggested_fix": null,
+  "shard": "shard_121",
+  "id": "C1228"
+ },
+ {
+  "file": "common/national_focus/WGR_Reimann_49.txt",
+  "line": 1473,
+  "category": "copy-paste",
+  "summary": "Ban_Religion_in_Schools effects and tooltips are inverted: increases KPD approval/decreases state control but tooltips say the opposite.",
+  "evidence": "`WGR_Increase_KPD_Approval = yes` / `WGR_Decrease_KPD_State_Control = yes` vs tooltips `WGR_Decrease_KPD_Approval_tt` / `WGR_Increase_KPD_State_Control_tt` (sibling Kulturkampf foci increase state control and decrease approval).",
+  "suggested_fix": "Swap effects to WGR_Decrease_KPD_Approval = yes and WGR_Increase_KPD_State_Control = yes (matching tooltips and siblings).",
+  "shard": "shard_121",
+  "id": "C1229"
+ },
+ {
+  "file": "common/national_focus/YAN_50s_Victory.txt",
+  "line": 869,
+  "category": "copy-paste",
+  "summary": "Mutually exclusive foci YAN_Sun_Du_Coup and YAN_Arrest_Sun_Du both require the same flag Sun_Du_Coup_Yes (which is never set), so neither branch is ever available.",
+  "evidence": "line 380 and line 869 both `has_country_flag = Sun_Du_Coup_Yes` with tooltip Sun_Du_Coup_Success_TT; flag set nowhere in the mod.",
+  "suggested_fix": null,
+  "shard": "shard_121",
+  "id": "C1232"
+ },
+ {
+  "file": "common/national_focus/YAN_50s_Victory.txt",
+  "line": 1177,
+  "category": "copy-paste",
+  "summary": "YAN_Meet_American_Diplomats fires YANSAb.2, the same event as YAN_The_Manpower_Issue (line 629); likewise YANSAb.7 is fired by both YAN_Li_Mi_Republic (789) and Announce_the_Burmese_Wing (821). None of the YANSA* events exist (Phase 1).",
+  "evidence": "line 629 `country_event = YANSAb.2`, line 1177 `country_event = YANSAb.2`; line 789 and 821 `country_event = YANSAb.7`.",
+  "suggested_fix": null,
+  "shard": "shard_121",
+  "id": "C1233"
+ },
+ {
+  "file": "common/national_focus/YEM_50s.txt",
+  "line": 528,
+  "category": "copy-paste",
+  "summary": "Invest_in_Al_Hudaydah builds in state 293 (Sanaa), same as Invest_in_Sanaa, instead of Al Hudaydah (state 1874).",
+  "evidence": "line 528 `293 = { ... industrial_complex ... dockyard }`; history/states/293-Sanaa.txt vs 1874-Al Hudaydeh.txt; line 304 Invest_in_Sanaa also targets 293.",
+  "suggested_fix": "Change `293 = {` to `1874 = {` at line 528.",
+  "shard": "shard_121",
+  "id": "C1230"
+ },
+ {
+  "file": "common/national_focus/YEM_50s.txt",
+  "line": 883,
+  "category": "copy-paste",
+  "summary": "Expand_Ties_with_the_Socialist_Bloc adds CZE<->SOV opinion instead of YEM<->CZE like the other pairs.",
+  "evidence": "CZE = { add_opinion_modifier = { target = SOV } } SOV = { add_opinion_modifier = { target = CZE } } after YEM/SOV, YEM/PRC, YEM/POL, YEM/DDR pairs.",
+  "suggested_fix": "YEM = { add_opinion_modifier = { target = CZE modifier = large_increase } } CZE = { add_opinion_modifier = { target = YEM modifier = large_increase } }",
+  "shard": "shard_121",
+  "id": "C1231"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 46,
+  "category": "always-false",
+  "summary": "The whole Cominformist-plot branch (9 focuses) is gated on country flag YUG_localisation_focus_informbiro_intsecinfo, which is only a loc key and is never set anywhere, so these focuses can never be taken.",
+  "evidence": "available = { has_country_flag = YUG_localisation_focus_informbiro_intsecinfo } (lines 46,79,100,125,152,190,210,234,259); grep finds the id only in localisation files (tooltip text 'This Focus will slowly be completed if our Interal Security grows too weak').",
+  "suggested_fix": null,
+  "shard": "shard_122",
+  "id": "C1234"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 380,
+  "category": "copy-paste",
+  "summary": "'Everyone opinion' blocks apply the yug_macedonian_opinion change twice (8th entry duplicates the 5th), double-counting Macedonia; same copy-pasted block recurs many times.",
+  "evidence": "subtract_from_variable = { yug_macedonian_opinion = 5} at 368 and again at 380; same duplicate at YUG_50sR 1506, 4257, 4587, 5147, 5414 and YUG_70s 775, 861, 937, 1075, 1411, 1839, 3219. No other per-nation var (e.g. montenegrin) exists, so the second entry is a pure duplicate.",
+  "suggested_fix": "Delete the second yug_macedonian_opinion add/subtract + clamp pair in each block.",
+  "shard": "shard_122",
+  "id": "C1235"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 1062,
+  "category": "copy-paste",
+  "summary": "YUG_a_greco_yugoslavian_union (annexes PDG) checks Albania's influence array instead of PDG's.",
+  "evidence": "tooltip = Integration_YUG_PDG; check_variable = { ALB.influence_array^0 = ROOT } / { ALB.influence_array_calc^0 > 0.49 }, followed by annex_country = { target = PDG }.",
+  "suggested_fix": "Replace ALB with PDG on lines 1062-1063.",
+  "shard": "shard_122",
+  "id": "C1237"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 1150,
+  "category": "scope",
+  "summary": "In YUG_a_message_from_soviets, the every_country (SOV puppets) loop sets ROOT.trade_embargo_check^YUG, i.e. on Yugoslavia itself, so the puppets' embargo on YUG is never lifted.",
+  "evidence": "every_country = { limit = { is_puppet_of = SOV } set_variable = { ROOT.trade_embargo_check^YUG = 0 } } - ROOT is YUG (the focus owner).",
+  "suggested_fix": "Use THIS.trade_embargo_check^YUG = 0 (or drop the ROOT. prefix).",
+  "shard": "shard_122",
+  "id": "C1238"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 1334,
+  "category": "copy-paste",
+  "summary": "YUG_unite_the_albanians_under_one_banner bypass checks whether BUL exists instead of ALB (copied from YUG_the_real_yugoslavia).",
+  "evidence": "bypass = { OR = { NOT = { country_exists = BUL } ALB = { is_puppet_of = YUG } } } while the focus puppets ALB.",
+  "suggested_fix": "NOT = { country_exists = ALB }",
+  "shard": "shard_122",
+  "id": "C1239"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 1494,
+  "category": "typo",
+  "summary": "YUG_subsidize_drought-striken_soes uses a malformed value '-' for Macedonian opinion (twice), so the change is broken/ignored instead of +5 like the other nations.",
+  "evidence": "add_to_variable = { yug_macedonian_opinion = -} at 1494 and 1506, while all siblings use = 5 under the 'everyone_opinion_positive' tooltip.",
+  "suggested_fix": "Change the first to add_to_variable = { yug_macedonian_opinion = 5 } and delete the duplicate at 1506.",
+  "shard": "shard_122",
+  "id": "C1236"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 2580,
+  "category": "copy-paste",
+  "summary": "YUG_found_universities_of_novisad_and_skopje adds to Serbian opinion but clamps Macedonian opinion, leaving yug_serbian_opinion unclamped.",
+  "evidence": "add_to_variable = { yug_serbian_opinion = 5} followed by clamp_variable = { var = yug_macedonian_opinion ... }",
+  "suggested_fix": "var = yug_serbian_opinion on line 2580.",
+  "shard": "shard_122",
+  "id": "C1240"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 3127,
+  "category": "typo",
+  "summary": "YUG_establish_pharmaceutical_soes clamps misspelled variable yugslovene_opinion, so yug_slovene_opinion is never clamped.",
+  "evidence": "add_to_variable = { yug_slovene_opinion = 3} / clamp_variable = { var = yugslovene_opinion ... }",
+  "suggested_fix": "var = yug_slovene_opinion",
+  "shard": "shard_122",
+  "id": "C1241"
+ },
+ {
+  "file": "common/national_focus/YUG_50sR.txt",
+  "line": 5182,
+  "category": "copy-paste",
+  "summary": "YUG_take_care_of_party_nepotism adds timed idea political_crackdown but writes the timer variables for american_loans, corrupting that idea's timer and leaving political_crackdown untracked.",
+  "evidence": "add_timed_idea = { idea = political_crackdown days = 720 } then set_variable = { THIS.idea_len_@token:american_loans = 720 } / idea_date_@token:american_loans",
+  "suggested_fix": "Use @token:political_crackdown on lines 5182-5183.",
+  "shard": "shard_122",
+  "id": "C1242"
+ }
+]

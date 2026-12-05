@@ -1,0 +1,77 @@
+# CWIC Space Race: joint programmes (design: Space_Race_Redesign.md)
+# .1 a superpower that put a man in orbit invites its faction allies (Interkosmos / allied astronauts)
+# .2 the other superpower receives an Apollo-Soyuz proposal
+# .3 / .4 the proposer hears the answer
+add_namespace = cwic_space_joint
+
+country_event = {
+	id = cwic_space_joint.1
+	title = cwic_space_joint.1.t
+	desc = cwic_space_joint.1.d
+	picture = GFX_report_event_generic_rally
+	is_triggered_only = yes
+
+	option = { # Join
+		name = cwic_space_joint.1.a
+		custom_effect_tooltip = cwic_space_costs_0_5_tt
+		hidden_effect = { set_temp_variable = { money_change_temp = -0.5 } cwic_change_money = yes }
+		add_tech_bonus = { name = cwic_space_joint_programme_bonus bonus = 0.5 uses = 1 category = electronics category = rocketry }
+		add_opinion_modifier = { target = FROM modifier = cwic_space_joint_programme }
+		reverse_add_opinion_modifier = { target = FROM modifier = cwic_space_joint_programme }
+		set_country_flag = cwic_space_guest_crew
+		FROM = { add_breakthrough_points = { specialization = specialization_space value = 1 } }
+		ai_chance = {
+			base = 3
+			modifier = { factor = 0 NOT = { cwic_can_afford_upkeep = yes } }
+		}
+	}
+	option = { # Decline
+		name = cwic_space_joint.1.b
+		ai_chance = { base = 1 }
+	}
+}
+
+country_event = {
+	id = cwic_space_joint.2
+	title = cwic_space_joint.2.t
+	desc = cwic_space_joint.2.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = { # Accept
+		name = cwic_space_joint.2.a
+		set_global_flag = cwic_space_joint_agreed
+		set_country_flag = cwic_space_joint_agreed
+		FROM = {
+			set_country_flag = cwic_space_joint_agreed
+			country_event = { id = cwic_space_joint.3 }
+		}
+		ai_chance = {
+			base = 1
+			modifier = { factor = 0 threat > 0.5 }
+		}
+	}
+	option = { # Refuse
+		name = cwic_space_joint.2.b
+		FROM = { country_event = { id = cwic_space_joint.4 } }
+		ai_chance = { base = 1 }
+	}
+}
+
+country_event = {
+	id = cwic_space_joint.3
+	title = cwic_space_joint.3.t
+	desc = cwic_space_joint.3.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	option = { name = cwic_space_joint.3.a }
+}
+
+country_event = {
+	id = cwic_space_joint.4
+	title = cwic_space_joint.4.t
+	desc = cwic_space_joint.4.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+	option = { name = cwic_space_joint.4.a }
+}

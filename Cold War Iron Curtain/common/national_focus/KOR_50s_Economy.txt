@@ -57,9 +57,24 @@ shared_focus = {
 		factor = 1
 	}
 	completion_reward = {
+		if = {
+			limit = { country_exists = USA NOT = { has_war_with = USA } }
+			USA = { country_event = KOR_econ50s.101 }
+		}
 	}
 	relative_position_id = KOR_50s_national_economy_reinvigoration_plan
 	prerequisite = { focus = KOR_50s_national_economy_reinvigoration_plan }
+	available = {
+		country_exists = USA
+		NOT = { has_war_with = USA }
+	}
+	bypass = {
+		OR = {
+			NOT = { country_exists = USA }
+			has_war_with = USA
+		}
+	}
+	cancel_if_invalid = yes
 }
 
 shared_focus = {
@@ -92,20 +107,21 @@ shared_focus = {
 		factor = 1
 	}
 	completion_reward = {
-		add_opinion_modifier = {
-			target = USA
-			modifier = large_increase
-			}
-			USA = {
-			add_opinion_modifier = {
-				target = KOR
-				modifier = large_increase
-				}
-			}
+		if = {
+			limit = { country_exists = USA NOT = { has_war_with = USA } }
+			add_opinion_modifier = { target = USA modifier = large_increase }
+			USA = { add_opinion_modifier = { target = KOR modifier = large_increase } }
+		}
 	}
 	relative_position_id = KOR_50s_meyers_agreement
 	prerequisite = { focus = KOR_50s_meyers_agreement }
 	prerequisite = { focus = KOR_50s_receive_economic_support_from_usa }
+	bypass = {
+		OR = {
+			NOT = { country_exists = USA }
+			has_war_with = USA
+		}
+	}
 }
 
 shared_focus = {
@@ -118,6 +134,7 @@ shared_focus = {
 		factor = 1
 	}
 	completion_reward = {
+		set_country_flag = KOR_kdb_act_enabled
 		custom_effect_tooltip = kor.na.bill
 	}
 	relative_position_id = KOR_50s_take_advices_from_american_advisors
@@ -186,7 +203,7 @@ shared_focus = {
 	}
 	completion_reward = {
 		set_country_flag = korean_stock_market_act_enabled
-		add_ideas = korean_stock_market
+		add_ideas = KOR_korean_stock_market
 		add_opinion_modifier = {
 			target = USA
 			modifier = small_increase
@@ -243,7 +260,7 @@ shared_focus = {
 
 shared_focus = {
 	id = KOR_50s_encourage_cultural_development
-	icon = GFX_unknown
+	icon = GFX_KOR_50s_facilitate_cultural_exchange
 	cost = 2
 	x = 0
 	y = 1
@@ -279,7 +296,24 @@ shared_focus = {
 		factor = 1
 	}
 	completion_reward = {
-		add_ideas = expand_cultural_facilities
+		if = {
+			limit = { check_variable = { public_services_level_value < 20 } }
+			increase_service_policy = yes
+		}
+		else_if = {
+			limit = { 750 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+			750 = {
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+			}
+		}
+		else_if = {
+			limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT } }
+			capital_scope = {
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+			}
+		}
 	}
 	relative_position_id = KOR_50s_encourage_cultural_development
 	prerequisite = { focus = KOR_50s_encourage_cultural_development }
@@ -473,7 +507,7 @@ shared_focus = {
 
 shared_focus = {
 	id = KOR_50s_expand_energy_supply_network
-	icon = GFX_unknown
+	icon = GFX_generic_focus_production_oil_barrel
 	cost = 2
 	x = -1
 	y = 1

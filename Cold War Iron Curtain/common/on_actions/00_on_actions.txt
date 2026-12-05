@@ -6,7 +6,10 @@ on_actions = {
 				cwic_update_trade_civ_neutrality = yes
 			}
 			if = {
-				limit = { is_ai = no }
+				limit = {
+					is_ai = no
+					cwic_economy_enabled = yes # CWIC_economy game rule
+				}
 				cwic_cg_sync_trade_display = yes
 			}
 		}
@@ -56,14 +59,17 @@ on_actions = {
 				coalition_recount_founders = yes
 			}
 			if = {
-				limit = { NOT = { has_global_flag = cwic_debug_skip_education } }
-				monthly_education_pulse = yes
-			}
-			if = {
 				limit = { NOT = { has_global_flag = cwic_debug_skip_econ } }
 				ic_financial_monthly_pulse = yes
 			}
 			cwic_disease_monthly_pulse = yes
+			if = {	# after the financial pulse: shares its AI throttle (cwic_econ_skip, see gdp_calculation_effect)
+				limit = {
+					NOT = { has_global_flag = cwic_debug_skip_education }
+					NOT = { check_variable = { cwic_econ_skip = 1 } }
+				}
+				monthly_education_pulse = yes
+			}
 			if = {
 				limit = { tag = MLA has_country_flag = active_insurgency }
 				MLA_insurgency_monthly_grant = yes
@@ -71,15 +77,19 @@ on_actions = {
 			if = {
 				limit = { tag = UNS }
 				treaty_lifecycle_monthly = yes
-				credit_calculation_work = yes
-				cwic_sync_trade_embargoes = yes
-				cwic_update_world_resource_market = yes
-				cwic_update_world_cg_market = yes
+				cwic_sync_trade_embargoes = yes	# vanilla embargoes, kept with the economy disabled
+				if = {
+					limit = { cwic_economy_enabled = yes } # CWIC_economy game rule
+					credit_calculation_work = yes
+					cwic_update_world_resource_market = yes
+					cwic_update_world_cg_market = yes
+				}
 			}
 			#gdp_calculation_effect = yes
-			if = {
+			if = {	# finance tab calendar and graphs
 				limit = {
 					is_ai = no
+					cwic_economy_enabled = yes # CWIC_economy game rule
 				}
 				add_to_variable = {
 					Current_Month = 1
@@ -195,8 +205,12 @@ on_actions = {
 			#	}
 			#}
 		}
+		# Syrian secession dispatch (EGY only; the event's trigger gates it)
+		random_events = {
+			1 = Syria_Seccession.4
+		}
 	}
-	#Country 
+	#Country
 	on_new_term_election = {
 		random_events = {
 			100 = usa.1002
@@ -228,8 +242,6 @@ on_actions = {
 			100 = cw_saf.1
 		}
 		random_events = {
-			100 = India_Elections.1
-			100 = India_Elections.2
 			100 = India_Elections.3
 			100 = India_Elections.4
 			100 = India_Elections.5
@@ -310,9 +322,6 @@ on_actions = {
 			100 = KOR_election.1952
 			100 = KOR_election.1956
 			100 = KOR_election.1960
-			100 = KOR_election.1963
-			100 = KOR_election.1967
-			100 = KOR_election.1971
 			100 = KOR_election.1972
 			100 = KOR_election.1978
 			100 = KOR_election.1979
@@ -386,30 +395,10 @@ on_actions = {
 			#		}
 			#	}
 			#}
-			if = {
-				limit = {
-					FROM = {
-						has_idea = nato_member
-					}
-				}
-				remove_ideas = nato_member
-			}
+			# NATO membership follows the faction (NATO_on_actions.txt)
 		}
 	}
 
-	#FROM is faction leader on join faction requests.
-	on_join_faction = {
-		effect = {
-			if = {
-				limit = {
-					FROM = {
-						has_idea = nato_member
-					}
-				}
-				add_ideas = nato_member
-			}
-		}
-	}
 	on_release_as_puppet = {
 		effect = {
 			if = {
@@ -533,12 +522,18 @@ on_actions = {
 			else_if = { limit = { FROM = { state = 37 } NOT = { has_global_flag = copenhagen_nuked } } news_event = nuke_dropped.12 } #Copenhagen
 			else_if = { limit = { FROM = { state = 141 } NOT = { has_global_flag = stockholm_nuked } } news_event = nuke_dropped.13 } #Stockholm
 			wmd_damage_loop_effect = yes
+			# Retaliation: the side that was hit and its faction leader
+			FROM = {
+				controller = {
+					wmd_queue_retaliation = yes
+					every_country = {
+						limit = { is_faction_leader = yes is_in_faction_with = PREV }
+						wmd_queue_retaliation = yes
+					}
+				}
+			}
 		}
 
-		random_events = {
-			# 100 = nuke_dropped.0
-			# 10000 = nuke_dropped.100
-		}
 	}
 	
 	#When characters level up

@@ -118,6 +118,8 @@ COUNTRY_TOLERANCE = 10
 ALTERNATE_WEIGHT = 0.5
 # Mozambique's sprites carry the prefix MBZ, but its country tag is MZB.
 SPRITE_TAG_ALIASES = {"MBZ": "MZB"}
+# Former manufacturer-bloc tags; their legacy sprites remain but the countries do not.
+REMOVED_TAGS = {"CAP", "CUM", "IND", "MAO"}
 
 HEADER = """\
 # Cold War Iron Curtain tank designer graphic database.
@@ -207,6 +209,7 @@ def build() -> str:
         }
         | {tag for tag, _ in models if tag != "default"}
     )
+    tags = [tag for tag in tags if tag not in REMOVED_TAGS]
 
     out = [HEADER]
     for tag in [None] + tags:

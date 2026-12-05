@@ -280,16 +280,31 @@ COMECON_monthly_upkeep = {
 		array = COMECON_MEMBERSHIP
 		COMECON_member_upkeep = yes
 	}
-	set_temp_variable = { money_change_temp = COMECON_cost } multiply_temp_variable = { money_change_temp = -1 } cwic_change_money = yes
+	set_temp_variable = { money_change_temp = COMECON_cost } multiply_temp_variable = { money_change_temp = -1 }
+	if = {
+		limit = { has_country_flag = SOV_comecon_audit_efficiency }
+		multiply_temp_variable = { money_change_temp = 0.75 }
+	}
+	cwic_change_money = yes
 	set_variable = { COMECON_RES_MALUS = COMECON_res_total }
 	multiply_variable = { COMECON_RES_MALUS = -0.0015 }
+	if = {
+		limit = { has_country_flag = SOV_comecon_audit_efficiency }
+		multiply_variable = { COMECON_RES_MALUS = 0.75 }
+	}
 	if = {
 		limit = { NOT = { has_dynamic_modifier = { modifier = comecon_sov_burden } } }
 		add_dynamic_modifier = { modifier = comecon_sov_burden }
 	}
 	force_update_dynamic_modifier = yes
+	set_temp_variable = { cu_guard = currentMoney }
 	if = {
-		limit = { check_variable = { currentMoney < 0 } }
+		limit = { has_country_flag = SOV_comecon_audit_efficiency }
+		add_to_temp_variable = { cu_guard = COMECON_cost }
+		add_to_temp_variable = { cu_guard = COMECON_cost }
+	}
+	if = {
+		limit = { check_variable = { cu_guard < 0 } }
 		random_scope_in_array = {
 			array = COMECON_MEMBERSHIP
 			limit = {
@@ -309,6 +324,25 @@ COMECON_monthly_upkeep = {
 			}
 		}
 	}
+}
+
+# SOV_analyze_comecon_efficiency - audit pack: permanent efficiency flag + one-time goodwill round
+COMECON_audit_institute = {
+	set_country_flag = SOV_comecon_audit_efficiency
+	custom_effect_tooltip = SOV_comecon_audit_tt_upkeep
+	custom_effect_tooltip = SOV_comecon_audit_tt_research
+	custom_effect_tooltip = SOV_comecon_audit_tt_grace
+	for_each_scope_loop = {
+		array = COMECON_MEMBERSHIP
+		add_to_variable = { COMECON_satisfaction = 5 }
+		clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
+		set_variable = { COMECON_PP_BONUS = 0.01 }
+		set_variable = { COMECON_STABILITY_BONUS = 0.01 }
+		force_update_dynamic_modifier = yes
+	}
+	custom_effect_tooltip = SOV_comecon_audit_tt_satisfaction
+	custom_effect_tooltip = SOV_comecon_audit_tt_stability
+	custom_effect_tooltip = SOV_comecon_audit_tt_pp
 }
 
 COMECON_member_join = {
@@ -1172,7 +1206,7 @@ COMECON_grant_request = {
 		}
 		if = {
 			limit = { check_variable = { COMECON_req_kind = 4 } }
-			COMECON_member_leave = yes
+			COMECON_queue_leave = yes
 		}
 		if = {
 			limit = { check_variable = { COMECON_req_kind < 4 } }

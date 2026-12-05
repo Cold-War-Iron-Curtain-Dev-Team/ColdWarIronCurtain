@@ -1,0 +1,122 @@
+# shard_124
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/ai_navy/goals/goals_FRA.txt` lines 1-98
+- `common/ai_navy/goals/goals_GER.txt` lines 1-98
+- `common/ai_navy/goals/goals_INO.txt` lines 1-20
+- `common/ai_navy/goals/goals_ITA.txt` lines 1-98
+- `common/ai_navy/goals/goals_JAP.txt` lines 1-109
+- `common/ai_navy/goals/goals_SOV.txt` lines 1-98
+- `common/ai_navy/goals/goals_USA.txt` lines 1-98
+- `common/ai_navy/goals/goals_generic.txt` lines 1-109
+- `common/ai_navy/taskforce/ENG_taskforce_templates.txt` lines 1-193
+- `common/ai_navy/taskforce/FRA_taskforce_templates.txt` lines 1-169
+- `common/ai_navy/taskforce/GER_taskforce_templates.txt` lines 1-200
+- `common/ai_navy/taskforce/INO_taskforce_templates.txt` lines 1-40
+- `common/ai_navy/taskforce/ITA_taskforce_templates.txt` lines 1-198
+- `common/ai_navy/taskforce/JAP_taskforce_templates.txt` lines 1-202
+- `common/ai_navy/taskforce/SOV_taskforce_templates.txt` lines 1-169
+- `common/ai_navy/taskforce/USA_taskforce_templates.txt` lines 1-169
+- `common/ai_navy/taskforce/generic_taskforce_templates.txt` lines 1-305
+- `common/ai_strategy/ARG.txt` lines 1-21
+- `common/ai_strategy/Africa.txt` lines 1-37
+- `common/ai_strategy/BEL.txt` lines 1-41
+- `common/ai_strategy/BRM.txt` lines 1-56
+- `common/ai_strategy/CAN.txt` lines 1-53
+- `common/ai_strategy/CCC_Binh_Xuyen.txt` lines 1-49
+- `common/ai_strategy/CHI.txt` lines 1-109
+- `common/ai_strategy/CWIC_building_strategies.txt` lines 1-274
+- `common/ai_strategy/CWIC_doctrines.txt` lines 1-479
+- `common/ai_strategy/CWIC_dynamic_building_targets.txt` lines 1-518
+- `common/ai_strategy/CZE.txt` lines 1-22
+- `common/ai_strategy/DEN.txt` lines 1-23
+- `common/ai_strategy/ENG.txt` lines 1-56
+- `common/ai_strategy/FRA.txt` lines 1-1237
+- `common/ai_strategy/GRE.txt` lines 1-175
+- `common/ai_strategy/HOL.txt` lines 1-39
+- `common/ai_strategy/INO.txt` lines 1-53
+- `common/ai_strategy/INS.txt` lines 1-5
+- `common/ai_strategy/ITA.txt` lines 1-56
+- `common/ai_strategy/JebelAdkharWar.txt` lines 1-75
+- `common/ai_strategy/KOR.txt` lines 1-65
+- `common/ai_strategy/KPA.txt` lines 1-159
+- `common/ai_strategy/MAL.txt` lines 1-24
+- `common/ai_strategy/PHI.txt` lines 1-17
+- `common/ai_strategy/POL.txt` lines 1-56
+- `common/ai_strategy/POR.txt` lines 1-12
+- `common/ai_strategy/PRC.txt` lines 1-230
+- `common/ai_strategy/SIK.txt` lines 1-69
+- `common/ai_strategy/SLO.txt` lines 1-5
+- `common/ai_strategy/SOM.txt` lines 1-129
+- `common/ai_strategy/SOV.txt` lines 1-390
+- `common/ai_strategy/SPR.txt` lines 1-12
+- `common/ai_strategy/TAJ_civil_war.txt` lines 1-74
+- `common/ai_strategy/USA.txt` lines 1-488
+- `common/ai_strategy/VIE.txt` lines 1-243
+- `common/ai_strategy/Volunteer.txt` lines 1-110
+- `common/ai_strategy/WGR.txt` lines 1-56
+- `common/ai_strategy/YUG.txt` lines 1-61
+- `common/ai_strategy/_NATO.txt` lines 1-72
+- `common/ai_strategy/_WarsawPact.txt` lines 1-61
+- `common/ai_strategy/default.txt` lines 1-604
+- `common/ai_strategy/indochina_communist.txt` lines 1-877
+- `common/ai_strategy/indochina_luang_prabang_all_in.txt` lines 1-33
+- `common/ai_strategy/indochina_western.txt` lines 1-118
+- `common/ai_strategy/operatives_default.txt` lines 1-66
+- `common/ai_strategy_plans/AFG_strategy_plan.txt` lines 1-51
+- `common/ai_strategy_plans/ALB_strategy_plan.txt` lines 1-49
+- `common/ai_strategy_plans/BCP_strategy_plan.txt` lines 1-228
+- `common/ai_strategy_plans/BEL_strategy_plan.txt` lines 1-107
+- `common/ai_strategy_plans/BHR_strategy_plan.txt` lines 1-52
+- `common/ai_strategy_plans/BRM_strategy_plan.txt` lines 1-416
+- `common/ai_strategy_plans/BUL_strategy_plan.txt` lines 1-51
+- `common/ai_strategy_plans/CAM_strategy_plan.txt` lines 1-51
+- `common/ai_strategy_plans/CHI_historical_strategy_plan.txt` lines 1-123
+- `common/ai_strategy_plans/CHI_strategy_plan.txt` lines 1-384
+- `common/ai_strategy_plans/COG_strategy_plan.txt` lines 1-130
+- `common/ai_strategy_plans/CWIC_1990s_strategy_plans.txt` lines 1-178
+- `common/ai_strategy_plans/CZE_strategy_plan.txt` lines 1-51
+- `common/ai_strategy_plans/DDR_strategy_plan.txt` lines 1-170
+- `common/ai_strategy_plans/DOM_strategy_plan.txt` lines 1-46
+- `common/ai_strategy_plans/EGY_historical_strategy_plan.txt` lines 1-42
+- `common/ai_strategy_plans/EGY_strategy_plan.txt` lines 1-262
+- `common/ai_strategy_plans/ENG_strategy_plan.txt` lines 1-49
+- `common/ai_strategy_plans/ETH_strategy_plan .txt` lines 1-157
+- `common/ai_strategy_plans/GRE_strategy_plan.txt` lines 1-53
+- `common/ai_strategy_plans/IRQ_strategy_plan.txt` lines 1-51
+- `common/ai_strategy_plans/ISR_strategy_plan.txt` lines 1-85
+- `common/ai_strategy_plans/ITA_strategy_plan.txt` lines 1-45
+- `common/ai_strategy_plans/KEN_strategy_plan.txt` lines 1-104
+- `common/ai_strategy_plans/LBA_strategy_plan.txt` lines 1-52
+- `common/ai_strategy_plans/LEB_strategy_plan.txt` lines 1-50
+- `common/ai_strategy_plans/MLA_strategy_plan.txt` lines 1-61
+- `common/ai_strategy_plans/MON_strategy_plan.txt` lines 1-52
+- `common/ai_strategy_plans/MOR_strategy_plan .txt` lines 1-51
+- `common/ai_strategy_plans/NGA_strategy_plan.txt` lines 1-320
+- `common/ai_strategy_plans/PDG_strategy_plan.txt` lines 1-267
+- `common/ai_strategy_plans/PER_strategy_plans.txt` lines 1-224
+- `common/ai_strategy_plans/PRC_historical_strategy_plan.txt` lines 1-133
+- `common/ai_strategy_plans/PRC_strategy_plan.txt` lines 1-381
+- `common/ai_strategy_plans/QAT_strategy_plan.txt` lines 1-58
+- `common/ai_strategy_plans/RAJ_strategy_plan.txt` lines 1-131
+- `common/ai_strategy_plans/ROM_strategy_plan.txt` lines 1-103
+- `common/ai_strategy_plans/SAF_strategy_plan.txt` lines 1-58
+- `common/ai_strategy_plans/SAU_strategy_plan.txt` lines 1-186
+- `common/ai_strategy_plans/SOV_alternate_strategy_plan.txt` lines 1-740
+- `common/ai_strategy_plans/SOV_historical_strategy_plan.txt` lines 1-311
+- `common/ai_strategy_plans/SPR_strategy_plan.txt` lines 1-139
+- `common/ai_strategy_plans/SWE_strategy_plan.txt` lines 1-78
+- `common/ai_strategy_plans/SYR_strategy_plan.txt` lines 1-99
+- `common/ai_strategy_plans/UGA_strategy_plan.txt` lines 1-182
+
+## Phase 1 findings touching these files
+
+- [global flags checked but never set] `sino_viet_split` checked at `common/ai_strategy/KPA.txt:151`
+- [global flags checked but never set] `Sino_Soviet_Split` checked at `common/ai_strategy/PRC.txt:42`, `common/ai_strategy/PRC.txt:55`, `common/ai_strategy/PRC.txt:68` (+2 more)
+- [country flags checked but never set] `Established_Nation_ETR` checked at `common/ai_strategy/SIK.txt:26`
+- [global flags checked but never set] `Operation_Firebird` checked at `common/ai_strategy/USA.txt:407`
+- [global flags checked but never set] `War_Against_the_Dragon` checked at `common/ai_strategy/USA.txt:408`
+- [global flags checked but never set] `american_withdrawal_vie` checked at `common/ai_strategy/Volunteer.txt:71`, `common/ai_strategy/Volunteer.txt:76`
+- [country flags checked but never set] `CHI_AI_RANDOM_HISTORICAL` checked at `common/ai_strategy_plans/CHI_historical_strategy_plan.txt:18`, `common/ai_strategy_plans/CHI_historical_strategy_plan.txt:87`, `common/ai_strategy_plans/CHI_strategy_plan.txt:16` (+2 more)
+- [country flags checked but never set] `SOV_Followed_Percentage_Agreements` checked at `common/ai_strategy_plans/SOV_historical_strategy_plan.txt:288`

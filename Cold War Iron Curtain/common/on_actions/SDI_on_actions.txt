@@ -28,17 +28,6 @@ on_actions = {
 			if = {
 				limit = {
 					USA = {
-						has_completed_focus	= USA80MIL_finish_final_report
-						NOT = {
-							has_country_flag = SDI_final_focus_check
-						}
-					} 
-				}
-				set_country_flag = SDI_final_focus_check
-			}
-			if = {
-				limit = {
-					USA = {
 						has_completed_focus = USA80MIL_finish_final_report
 					}
 				}
@@ -65,15 +54,6 @@ on_actions = {
 			if = {
 				limit = {
 					USA = {
-						has_completed_focus	= USA80MIL_finish_final_report
-					}
-					check_variable = { var = sdiProgress value = 100 compare = less_than }
-				}
-				set_country_flag = SDI_project_failed
-			}
-			if = {
-				limit = {
-					USA = {
 						has_tech = plastics_IV
 						NOT = {
 							has_country_flag = SDI_plastics_check
@@ -93,32 +73,6 @@ on_actions = {
 				}
 				USA = {
 					set_country_flag = SDI_FINISHED
-				}
-			}
-			if = {
-				limit = {
-					USA = {
-						has_country_flag = SDI_FINISHED
-						has_country_flag = SDI_final_focus_check
-					}
-				}
-
-				USA = {
-					country_event = USA80.13
-				}
-				#SUCEED CODE
-			}
-			if = {
-				limit = {
-					USA = {
-						has_country_flag = SDI_final_focus_check
-						has_country_flag = SDI_project_failed
-					}
-				}
-				# FAILURE CODE
-
-				USA = {
-					country_event = USA80.14
 				}
 			}
 			if = {
@@ -268,7 +222,23 @@ on_actions = {
 					sdiProgress = 2
 				}
 			}
-			### NEEDS MORE
+			if = {
+				limit = {
+					has_completed_focus = USA80MIL_finish_final_report
+					NOT = { has_country_flag = SDI_final_focus_check }
+				}
+				set_country_flag = SDI_final_focus_check
+				if = {
+					limit = { check_variable = { var = sdiProgress value = 100 compare = greater_than_or_equals } }
+					set_country_flag = SDI_FINISHED
+					clr_country_flag = SDI_project_failed
+					country_event = USA80.13
+				}
+				else = {
+					set_country_flag = SDI_project_failed
+					country_event = USA80.14
+				}
+			}
 		}
 	}
 }

@@ -1,0 +1,90 @@
+# shard_073
+
+Files (path relative to `Cold War Iron Curtain/`, line ranges inclusive):
+
+- `common/ideas/z_mechanics.txt` lines 1-331
+- `common/ideas/z_policy_ideas.txt` lines 1-270
+- `common/ideas/zim_ideas.txt` lines 1-578
+- `common/ideas/zimbabwe.txt` lines 1-50
+- `common/ideas/zz_cipher_schools.txt` lines 1-95
+- `common/ideas/zz_counter_intelligence.txt` lines 1-107
+- `common/ideas/zz_decision_build_speed_ideas.txt` lines 1-354
+- `common/ideas/zz_econ_laws.txt` lines 1-553
+- `common/ideas/zz_imperialism.txt` lines 1-23
+- `common/ideas/zzz_generic.txt` lines 1-2238
+- `common/scripted_guis/Arab_League_gui.txt` lines 1-2414
+- `common/scripted_guis/Burma_Struggle_Window.txt` lines 1-450
+- `common/scripted_guis/COL_PSG_GUIs.txt` lines 1-541
+- `common/scripted_guis/COMECON.txt` lines 1-1331
+- `common/scripted_guis/CWC_subids.txt` lines 1-23
+- `common/scripted_guis/CWIC Refferendum.txt` lines 1-92
+- `common/scripted_guis/CWIC_Central_America.txt` lines 1-145
+- `common/scripted_guis/CWIC_Dual_Faction_scripted_gui.txt` lines 1-17
+- `common/scripted_guis/CWIC_ECSC.txt` lines 1-97
+- `common/scripted_guis/CWIC_Geneva_Conference.txt` lines 1-1012
+- `common/scripted_guis/CWIC_Hog_gui.txt` lines 1-16
+- `common/scripted_guis/CWIC_Insurgency.txt` lines 1-167
+- `common/scripted_guis/CWIC_Opening_Screen_scripted_gui.txt` lines 1-229
+- `common/scripted_guis/CWIC_Russia.txt` lines 1-1422
+- `common/scripted_guis/CWIC_Space.txt` lines 1-29
+- `common/scripted_guis/CWIC_State_View_Sexoooo_scripted_gui.txt` lines 1-15
+- `common/scripted_guis/CWIC_Struggle.txt` lines 1-563
+- `common/scripted_guis/CWIC_Super_Event_News_gui.txt` lines 1-40
+- `common/scripted_guis/CWIC_Victory_GUI.txt` lines 1-174
+- `common/scripted_guis/CWIC_anarchism_gui.txt` lines 1-21
+- `common/scripted_guis/CWIC_countrydiplomacy_scripted_gui.txt` lines 1-40
+- `common/scripted_guis/CWIC_crisis_alert_gui.txt` lines 1-36
+- `common/scripted_guis/CWIC_division_limit_gui.txt` lines 1-53
+- `common/scripted_guis/CWIC_faction_icon_gui.txt` lines 1-38
+- `common/scripted_guis/CWIC_politics_gui.txt` lines 1-25
+- `common/scripted_guis/CWIC_super_events.txt` lines 1-69
+- `common/scripted_guis/CWIC_topbar_gui.txt` lines 1-19
+- `common/scripted_guis/Colombia_Map_GUI.txt` lines 1-9
+- `common/scripted_guis/Cuba_gui.txt` lines 1-16
+- `common/scripted_guis/East_Germany.txt` lines 1-300
+
+## Phase 1 findings touching these files
+
+- [Events fired but undefined] `political.1` fired at `common/ideas/zim_ideas.txt:519`
+- [Events fired but undefined] `political.13` fired at `common/ideas/zim_ideas.txt:369`
+- [Events fired but undefined] `political.7` fired at `common/ideas/zim_ideas.txt:500`
+- [country flags checked but never set] `ARAB_LEAGUE_VETO_ONGOING` checked at `common/scripted_guis/Arab_League_gui.txt:2053`, `common/scripted_guis/Arab_League_gui.txt:2058`, `common/scripted_guis/Arab_League_gui.txt:2130` (+3 more)
+- [country flags checked but never set] `COL_Button_Occupy_Done` checked at `common/scripted_guis/COL_PSG_GUIs.txt:215`
+- [country flags checked but never set] `COL_Button_Raid_Done` checked at `common/scripted_guis/COL_PSG_GUIs.txt:201`
+- [country flags checked but never set] `Soviet_building_Farms` checked at `common/scripted_guis/COMECON.txt:429`
+- [country flags set but never checked] `COMECON_ACCESS_PROMPT` set at `common/scripted_guis/COMECON.txt:1109`
+- [country flags set but never checked] `COMECON_ACCESS_PROMPT_RESPONSE_NO` set at `common/scripted_guis/COMECON.txt:1126`
+- [country flags set but never checked] `COMECON_ACCESS_PROMPT_RESPONSE_YES` set at `common/scripted_guis/COMECON.txt:1121`
+- [country flags set but never checked] `COMECON_ARMS_EMPHASIS_PROMPT` set at `common/scripted_guis/COMECON.txt:974`
+- [country flags set but never checked] `COMECON_ARMS_PROMPT` set at `common/decisions/_generic_decisions.txt:3703`, `common/scripted_guis/COMECON.txt:952`
+- [country flags set but never checked] `COMECON_ARMS_SEIZED_PROMPT` set at `common/scripted_guis/COMECON.txt:332`
+- [country flags set but never checked] `COMECON_DOCKYARD_EMPHASIS_PROMPT` set at `common/scripted_guis/COMECON.txt:1066`
+- [country flags set but never checked] `COMECON_DOCKYARD_SEIZED_PROMPT` set at `common/scripted_guis/COMECON.txt:82`
+- [country flags set but never checked] `COMECON_DOCKYARD_SEIZED_PROMPT_OFFER` set at `common/scripted_guis/COMECON.txt:111`
+- [country flags set but never checked] `COMECON_FACTORY_EMPHASIS_PROMPT` set at `common/scripted_guis/COMECON.txt:1017`
+- [country flags set but never checked] `COMECON_FACTORY_SEIZED_PROMPT` set at `common/scripted_guis/COMECON.txt:220`
+- [country flags set but never checked] `COMECON_FARM_EMPHASIS_PROMPT` set at `common/scripted_guis/COMECON.txt:925`
+- [country flags set but never checked] `COMECON_KICKED_PROMPT` set at `common/scripted_guis/COMECON.txt:1142`
+- [country flags set but never checked] `COMECON_SUBSIDY_PROMPT` set at `common/scripted_guis/COMECON.txt:1094`
+- [country flags set but never checked] `Seized_Dockyard` set at `common/scripted_guis/COMECON.txt:83`, `common/scripted_guis/COMECON.txt:112`
+- [country flags set but never checked] `Seized_Factory` set at `common/scripted_guis/COMECON.txt:221`
+- [country flags set but never checked] `Soviet_Building_Farms` set at `common/scripted_guis/COMECON.txt:911` (cleared too)
+- [country flags checked but never set] `Bouira_Operation` checked at `common/scripted_guis/CWIC_Insurgency.txt:120`, `common/scripted_localisation/IC_localisation.txt:727`
+- [country flags checked but never set] `Constatine_Operation` checked at `common/scripted_effects/Algerian_war_Scripted_Effects.txt:67`, `common/scripted_guis/CWIC_Insurgency.txt:113`, `common/scripted_localisation/IC_localisation.txt:721`
+- [country flags checked but never set] `Oran_Operation` checked at `common/scripted_effects/Algerian_war_Scripted_Effects.txt:59`, `common/scripted_guis/CWIC_Insurgency.txt:106`, `common/scripted_localisation/IC_localisation.txt:715`
+- [global flags checked but never set] `AH_Only` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:84`, `common/scripted_guis/CWIC_Victory_GUI.txt:93`, `common/scripted_guis/CWIC_Victory_GUI.txt:96` (+3 more)
+- [global flags checked but never set] `Albanian_Subversion_A` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:69`
+- [global flags checked but never set] `Cuban_Revolution_Batista_End` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:102`
+- [global flags checked but never set] `Cuban_Revolution_Castro_Death_End` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:45`
+- [global flags checked but never set] `Cuban_Revolution_Directorate_End` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:57`
+- [global flags checked but never set] `Cuban_Revolution_Frank_Pais_End` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:48`
+- [global flags checked but never set] `Cuban_Revolution_OTL_End` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:129`
+- [global flags checked but never set] `Greek_Civil_War_Communist_Victory` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:114`
+- [global flags checked but never set] `Indochina_War_French_Victory` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:90`
+- [global flags checked but never set] `KMT_Chinese_Civil_War_End` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:78`
+- [global flags checked but never set] `Suez_Crisis_Egypt_Victory` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:126`
+- [global flags checked but never set] `Suez_Crisis_Withdrawal_End` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:54`
+- [global flags checked but never set] `Yugoslavia_Join_Nato_B` checked at `common/scripted_guis/CWIC_Victory_GUI.txt:66`
+- [global flags set but never checked] `open_page_2` set at `common/scripted_guis/CWIC_Victory_GUI.txt:166` (cleared too)
+- [country flags checked but never set] `CWIC_ANARCHISM_UI_ENABLE` checked at `common/scripted_guis/CWIC_anarchism_gui.txt:9`
+- [Unknown `key = yes/no` (undefined scripted effect/trigger or silently ignored typo)] `add_card_id_[CURRENT_CARD_ID]_decisions = yes/no` at `common/scripted_guis/East_Germany.txt:253`

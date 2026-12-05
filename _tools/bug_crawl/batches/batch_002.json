@@ -1,0 +1,142 @@
+[
+ {
+  "file": "common/characters/VIN.txt",
+  "line": 438,
+  "category": "typo",
+  "summary": "Undefined traits 'invader' and 'amphibious' (vanilla naval_invader).",
+  "evidence": "traits = { young_officer infantry_leader infantry_expert invader amphibious } - neither defined.",
+  "suggested_fix": "replace 'invader amphibious' with 'naval_invader'",
+  "shard": "shard_127",
+  "id": "C1261"
+ },
+ {
+  "file": "common/characters/YUG.txt",
+  "line": 306,
+  "category": "typo",
+  "summary": "Undefined country leader trait 'HOS_only_in_name'.",
+  "evidence": "traits = { ideological_crusader HOS_only_in_name } - HOS_only_in_name not defined in common/country_leader.",
+  "suggested_fix": null,
+  "shard": "shard_127",
+  "id": "C1264"
+ },
+ {
+  "file": "common/decisions/Angola_Decisions.txt",
+  "line": 341,
+  "category": "copy-paste",
+  "summary": "NGA_Reform_the_Armed_Forces_vs_HAS complete_effect adds the province modifiers to cost_modifier_reform (the trigger temp var) instead of cost_modifier_reform_effect, so they have no effect on the cost.",
+  "evidence": "add_to_temp_variable = { cost_modifier_reform = 0.5 } at 341/351/361, but the multiply at 368 uses cost_modifier_reform_effect. The available block (236-282) also still checks BFR states 1402/1403/1122/1401/14332 copied from the BFR decision, while the effect uses HAS states 1166/1405, so the displayed and charged costs differ.",
+  "suggested_fix": "cost_modifier_reform_effect at 341/351/361; align the available block's state checks with the effect",
+  "shard": "shard_057",
+  "id": "C0486"
+ },
+ {
+  "file": "common/decisions/Angola_Decisions.txt",
+  "line": 510,
+  "category": "always-false",
+  "summary": "Secure_Our_Independence_BFR activation checks NGA flag biafra_war, but the flag that is actually set is biafran_war, so the mission never activates.",
+  "evidence": "NGA = { has_country_flag = biafra_war } (also clr at 530); events/Nigeria 60s.txt:1329 sets biafran_war, and 60s_NGA focus checks biafran_war.",
+  "suggested_fix": "use biafran_war at lines 510 and 530",
+  "shard": "shard_057",
+  "id": "C0485"
+ },
+ {
+  "file": "common/decisions/Angola_Decisions.txt",
+  "line": 1035,
+  "category": "scope",
+  "summary": "Raid_The_FNLA and Raid_The_MPLA (line 1373) check CARNATION_REV_SUCCESS on the decision taker instead of POR, unlike every sibling decision.",
+  "evidence": "OR = { NOT = { has_country_flag = CARNATION_REV_SUCCESS } NOT = { tag = POR } } -- the flag is set on POR (line 757), so for non-POR countries the OR is always true and for POR it checks correctly. The siblings use NOT = { POR = { has_country_flag = CARNATION_REV_SUCCESS } }.",
+  "suggested_fix": "NOT = { POR = { has_country_flag = CARNATION_REV_SUCCESS } }",
+  "shard": "shard_057",
+  "id": "C0488"
+ },
+ {
+  "file": "common/decisions/Angola_Decisions.txt",
+  "line": 1176,
+  "category": "copy-paste",
+  "summary": "Raid_UNITA targets Portuguese states and has border-war branches for UNT (not allowed) but none for POR (allowed). It is a copy of Raid_The_Portuguese_Angola and never raids UNITA.",
+  "evidence": "allowed = POR/ANG/FNL; any_neighbor_state = { is_owned_by = POR ... } and random_neighbor_state is_owned_by = POR; visible is_neighbor_of = POR; branches limit tag = UNT / ANG / FNL.",
+  "suggested_fix": "target UNT states (is_owned_by/controlled_by UNT, UNT divisions, is_neighbor_of = UNT) and replace the UNT branch with a POR branch",
+  "shard": "shard_057",
+  "id": "C0487"
+ },
+ {
+  "file": "common/decisions/Angola_Decisions.txt",
+  "line": 1981,
+  "category": "other",
+  "summary": "MPLA/UNITA/FNLA_External_Support timeouts apply army_experience and add_manpower twice.",
+  "evidence": "army_experience = var:army_xp_gain / add_manpower = var:manpower_gain at 1964-1965 and again at 1981-1982; same duplication at 2107/2121 and 2581/2595.",
+  "suggested_fix": "delete the second pair (1981-1982, 2121-2122, 2595-2596)",
+  "shard": "shard_057",
+  "id": "C0489"
+ },
+ {
+  "file": "common/decisions/Angola_Decisions.txt",
+  "line": 2030,
+  "category": "always-true",
+  "summary": "The UNITA/FNLA funding decisions use NOT = { war_end OR{communist} }, which is a NAND, so they stay visible after the war ends and to communist countries.",
+  "evidence": "NOT = { has_global_flag = ANGOLAN_WAR_END OR = { has_government = communism has_government = trotskyism } } -- the same pattern is at 2063, 2170 and 2537; the MPLA versions use separate conditions.",
+  "suggested_fix": "split into NOT = { has_global_flag = ANGOLAN_WAR_END } and NOT = { OR = { ... } }",
+  "shard": "shard_057",
+  "id": "C0490"
+ },
+ {
+  "file": "common/decisions/Beijing_pact_decisions.txt",
+  "line": 17,
+  "category": "always-false",
+  "summary": "PRC_Integrate_Back_Into_the_Eastern_Bloc needs the PRC_SOV_faction_leader flag, which nothing in the mod sets, so the decision is never visible.",
+  "evidence": "visible has_country_flag = PRC_SOV_faction_leader; Phase 1 found it checked but never set.",
+  "suggested_fix": null,
+  "shard": "shard_057",
+  "id": "C0494"
+ },
+ {
+  "file": "common/decisions/Beijing_pact_decisions.txt",
+  "line": 197,
+  "category": "always-false",
+  "summary": "PRC_Integrate_Cambodia requires KMP to have both the maoism and communism governments.",
+  "evidence": "has_government = maoism  OR = { has_government = communism } -- the two checks are implicitly ANDed.",
+  "suggested_fix": "OR = { has_government = maoism has_government = communism }",
+  "shard": "shard_057",
+  "id": "C0491"
+ },
+ {
+  "file": "common/decisions/Beijing_pact_decisions.txt",
+  "line": 352,
+  "category": "always-false",
+  "summary": "The PRC_Develope_Vietnam visible block requires PRC to be a subject of itself.",
+  "evidence": "allowed tag = PRC; visible = { VIN = { is_subject_of = PRC } is_subject_of = PRC } -- siblings use has_country_flag = PRC_SOV_Victory here.",
+  "suggested_fix": "replace is_subject_of = PRC with has_country_flag = PRC_SOV_Victory",
+  "shard": "shard_057",
+  "id": "C0492"
+ },
+ {
+  "file": "common/decisions/Beijing_pact_decisions.txt",
+  "line": 550,
+  "category": "copy-paste",
+  "summary": "PRC_Develope_Thailand is allowed only for TTM and checks VIN subject status, so PRC can never take it.",
+  "evidence": "allowed = { tag = TTM }; available VIN = { is_subject_of = PRC } (line 562), while the visible and effect blocks use TTM.",
+  "suggested_fix": "allowed = { tag = PRC }; line 562 TTM = { is_subject_of = PRC }",
+  "shard": "shard_057",
+  "id": "C0493"
+ },
+ {
+  "file": "common/decisions/CAM.txt",
+  "line": 217,
+  "category": "copy-paste",
+  "summary": "The Recruit Lon Nol decision gives the commander role to Lon Non instead of Lon Nol.",
+  "evidence": "CAM_Decision_Recruit_CAM_lon_nol visible checks CAM_lon_nol, but remove_effect scopes CAM_lon_non = { add_corps_commander_role ... }.",
+  "suggested_fix": "CAM_lon_nol = { ... }",
+  "shard": "shard_057",
+  "id": "C0495"
+ },
+ {
+  "file": "common/decisions/CWIC_Capital_Controls.txt",
+  "line": 484,
+  "category": "dead-end",
+  "summary": "CWIC_challenge_petrodollar fires CWIC_OIL_ORDER.1, which is not defined anywhere.",
+  "evidence": "country_event = CWIC_OIL_ORDER.1 -- grep finds no definition. The comment says 'USA trust hit', but it fires on SOV itself.",
+  "suggested_fix": null,
+  "shard": "shard_057",
+  "id": "C0496"
+ }
+]

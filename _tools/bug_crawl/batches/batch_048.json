@@ -1,0 +1,82 @@
+[
+ {
+  "file": "common/national_focus/USA_1988_Term_FP.txt",
+  "line": 13,
+  "category": "other",
+  "summary": "Seek a Peaceful Resolution has no prerequisite, so it can be taken from the start of the tree. Its siblings Support Israeli Actions and Decry Israeli Oppression both require The First Intifadah.",
+  "evidence": "USA_FP88_Seek_a_Peaceful_Resolution has no prerequisite block; siblings at 487/619 have prerequisite = { focus = USA_FP88_The_First_Intifadah }.",
+  "suggested_fix": "Add prerequisite = { focus = USA_FP88_The_First_Intifadah }",
+  "shard": "shard_111",
+  "id": "C1131"
+ },
+ {
+  "file": "common/national_focus/USA_1988_Term_FP.txt",
+  "line": 655,
+  "category": "copy-paste",
+  "summary": "Decry Israeli Oppression applies a USA opinion increase toward ISR (instead of PAL) and then a decrease toward ISR in the same block.",
+  "evidence": "PAL = {... target = USA medium_increase} add_opinion_modifier = { target = ISR modifier = medium_increase } ... add_opinion_modifier = { target = ISR modifier = medium_decrease }",
+  "suggested_fix": "line 655: target = PAL",
+  "shard": "shard_111",
+  "id": "C1132"
+ },
+ {
+  "file": "common/national_focus/USA_1988_Term_FP.txt",
+  "line": 718,
+  "category": "copy-paste",
+  "summary": "Call for a Free Palestine has the same mistake: it gives a large opinion increase toward ISR instead of PAL, cancelling the large decrease just before it.",
+  "evidence": "add_opinion_modifier = { target = ISR modifier = large_decrease } ... PAL = {...} add_opinion_modifier = { target = ISR modifier = large_increase }",
+  "suggested_fix": "line 718: target = PAL",
+  "shard": "shard_111",
+  "id": "C1133"
+ },
+ {
+  "file": "common/national_focus/USA_1988_Term_FP.txt",
+  "line": 849,
+  "category": "scope",
+  "summary": "Sanction Israel removes the American_Financing ideas from the USA (ROOT) instead of from Israel.",
+  "evidence": "ISR = { add_ideas = American_Sanctions } remove_ideas = American_Financing remove_ideas = American_Financing_Expanded. Both remove_ideas lines are outside the ISR block.",
+  "suggested_fix": "Move both remove_ideas lines inside ISR = { }",
+  "shard": "shard_111",
+  "id": "C1134"
+ },
+ {
+  "file": "common/national_focus/USA_1988_Term_FP.txt",
+  "line": 1229,
+  "category": "copy-paste",
+  "summary": "Rally International Support, Recognize the Secessionist Republics (line 1293) and Recognize Croatia (line 1427) set the YUG and CRO influence temp variables but overwrite them before the single change_influence_percentage call, so only SLO is applied.",
+  "evidence": "set_temp_variable percent_change -10 / YUG; set percent 10 / CRO; set percent 10 / SLO; change_influence_percentage = yes (once)",
+  "suggested_fix": "Add change_influence_percentage = yes after the YUG and CRO blocks in all three focuses",
+  "shard": "shard_111",
+  "id": "C1135"
+ },
+ {
+  "file": "common/national_focus/USA_1990s_Shared.txt",
+  "line": 588,
+  "category": "other",
+  "summary": "Peacekeeping Readiness adds USA90_peacekeeping_force, which Smaller Expeditionary Force (line 533) has already added on that path, so the reward does nothing there.",
+  "evidence": "USA90_MIL93_smaller_expeditionary_force: add_ideas = USA90_peacekeeping_force; USA90_MIL93_peacekeeping_readiness (downstream of both branches): add_ideas = USA90_peacekeeping_force",
+  "suggested_fix": null,
+  "shard": "shard_111",
+  "id": "C1136"
+ },
+ {
+  "file": "common/national_focus/USA_60s_Diplomatic.txt",
+  "line": 1354,
+  "category": "copy-paste",
+  "summary": "Deploy Advisors to the Alcora Exercise gives american_advisors to SAF twice and never to Rhodesia (ZIM).",
+  "evidence": "POR = { add_ideas = american_advisors } SAF = { add_ideas = american_advisors } SAF = { add_ideas = american_advisors } -- Alcora was Portugal/South Africa/Rhodesia; second SAF block is a duplicate.",
+  "suggested_fix": "Change the second `SAF = {` (line 1354) to `ZIM = {`.",
+  "shard": "shard_112",
+  "id": "C1137"
+ },
+ {
+  "file": "common/national_focus/USA_70s_Diplomacy.txt",
+  "line": 1588,
+  "category": "always-false",
+  "summary": "SOV joining the Iranian War is gated on global flag soviet_intervention_iran, which is never set anywhere.",
+  "evidence": "if = { limit = { has_global_flag = soviet_intervention_iran } SOV = { declare_war_on = { target = PER ... } } } -- grep finds no set_global_flag for it.",
+  "suggested_fix": null,
+  "shard": "shard_112",
+  "id": "C1139"
+ }
+]

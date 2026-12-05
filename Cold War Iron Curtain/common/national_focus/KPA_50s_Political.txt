@@ -89,7 +89,28 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			country_event = KPA_Purge.1
+			if = {
+				limit = {
+					country_exists = KOR
+					country_exists = SOV
+					SOV = {
+						NOT = { has_war_with = KPA }
+						NOT = { is_in_faction_with = KOR }
+					}
+				}
+				SOV = { country_event = KPA_Purge.101 }
+			}
+			if = {
+				limit = {
+					country_exists = KOR
+					country_exists = PRC
+					PRC = {
+						NOT = { has_war_with = KPA }
+						NOT = { is_in_faction_with = KOR }
+					}
+				}
+				PRC = { country_event = KPA_Purge.101 }
+			}
 		}
 		relative_position_id = KPA_50s_arrival_of_korean_troops_from_abroad
 	}
@@ -103,20 +124,25 @@ focus_tree = {
 		prerequisite = {
 			focus = KPA_50s_establish_the_fatherland_unification_democratic_front
 		}
+		prerequisite = { focus = KPA_50s_confirm_guarantee_of_war_support_from_stalin_and_mao }
 		x = 2
 		y = 1
 		ai_will_do = {
 			factor = 10
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { army_experience = 10 }
 		relative_position_id = KPA_50s_arrival_of_korean_troops_from_abroad
+		available = {
+			OR = {
+				has_country_flag = KPA_1950_war_sponsor_confirmed
+				date > 1950.6.20
+			}
+		}
 	}
 	focus = {
 		id = KPA_50s_integrate_the_workers_party_of_south_korea
 		icon = GFX_KPA_50s_integrate_the_workers_party_of_south_korea
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_establish_the_fatherland_unification_democratic_front
 		}
@@ -125,14 +151,7 @@ focus_tree = {
 		ai_will_do = {
 			factor = 10
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-			set_party_name = {
-				ideology = communism 
-				name = "Choson Rodongdang - Manjup'a" # ŏ
-				long_name = "Choson Rodongdang - Manjup'a" # ŏ
-			}
-		}
+		completion_reward = { add_political_power = 10 }
 		relative_position_id = KPA_50s_establish_the_fatherland_unification_democratic_front
 	}
 	focus = {
@@ -176,10 +195,10 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_to_variable = {
-				kwp_strength_stability = -0.025
+				kwp_party_strength_sf = -0.025
 			}
 			add_to_variable = {
-				kwp_strength_pp = -0.025
+				kwp_party_strength_pp = -0.025
 			}
 			add_to_variable = {
 				gulag_factor_neg = -0.01
@@ -229,8 +248,6 @@ focus_tree = {
 		completion_reward = {
 			country_event = KPA_Purge.2
 			custom_effect_tooltip = domestic_influence_gain
-			set_temp_variable = { percent_change = 15 }
-			change_domestic_influence_percentage = yes
 		}
 		relative_position_id = KPA_50s_finding_a_scapegoat
 	}
@@ -277,10 +294,6 @@ focus_tree = {
 		}
 		completion_reward = {
 			remove_unit_leader = 33003
-			set_temp_variable = { percent_change = -10 }
-			set_temp_variable = { tag_index = PRC.id }
-			set_temp_variable = { influence_target = KPA.id }
-			change_influence_percentage = yes
 			news_event = KPA_Purge.4
 		}
 		relative_position_id = KPA_50s_finding_a_scapegoat
@@ -288,6 +301,20 @@ focus_tree = {
 	focus = {
 		id = KPA_50s_administrative_district_reorganization
 		completion_reward = {
+			if = {
+				limit = { capital_scope = { is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 		icon = GFX_KPA_50s_administrative_district_reorganization
 		cost = 10
@@ -303,6 +330,14 @@ focus_tree = {
 			factor = 10
 		}
 		relative_position_id = KPA_50s_criticize_ho_kai
+		bypass = {
+			NOT = {
+				OR = {
+					capital_scope = { is_controlled_by = ROOT check_variable = { state_development < 5 } }
+					any_owned_state = { is_controlled_by = ROOT is_core_of = ROOT check_variable = { state_development < 5 } }
+				}
+			}
+		}
 	}
 	focus = {
 		id = KPA_50s_establish_the_national_academy_of_science
@@ -327,6 +362,7 @@ focus_tree = {
 	focus = {
 		id = KPA_50s_change_in_the_leadership_of_soviet_union
 		completion_reward = {
+			custom_effect_tooltip = KPA_50s_soviet_succession_tt
 		}
 		icon = GFX_KPA_50s_change_in_the_leadership_of_soviet_union
 		cost = 10
@@ -341,18 +377,26 @@ focus_tree = {
 		ai_will_do = {
 			factor = 10
 		}
-		available = {
-			has_global_flag = stalin_dead
-		}
+		available = { always = no }
 		bypass = {
-			has_global_flag = stalin_dead
+			OR = {
+				has_global_flag = stalin_dead
+				NOT = { country_exists = SOV }
+				AND = {
+					date > 1953.3.5
+					SOV = {
+						NOT = { has_country_leader = { character = SOV_Joseph_Stalin ruling_only = yes } }
+						NOT = { has_country_leader = { name = "Joseph Stalin" ruling_only = yes } }
+					}
+				}
+			}
 		}
 		relative_position_id = KPA_50s_establish_the_national_academy_of_science
 	}
 	focus = {
 		id = KPA_50s_the_6th_plenary_session_of_the_workers_party
 		icon = GFX_goal_generic_political_pressure
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_change_in_the_leadership_of_soviet_union
 		}
@@ -361,9 +405,7 @@ focus_tree = {
 		ai_will_do = {
 			factor = 10
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { add_political_power = 10 }
 		relative_position_id = KPA_50s_change_in_the_leadership_of_soviet_union
 	}
 	focus = {
@@ -400,7 +442,7 @@ focus_tree = {
 	}
 	focus = {
 		id = KPA_50s_promote_kims_supporters
-		icon = GFX_unknown
+		icon = GFX_Promote_stability
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_the_6th_plenary_session_of_the_workers_party
@@ -426,7 +468,7 @@ focus_tree = {
 	}
 	focus = {
 		id = KPA_50s_purge_pak_ilu
-		icon = GFX_unknown
+		icon = GFX_generic_focus_other_intelligence_report
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_expand_the_personality_cult
@@ -438,18 +480,14 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_political_power = 50
-			set_temp_variable = { percent_change = -10 }
-			set_temp_variable = { tag_index = PRC.id }
-			set_temp_variable = { influence_target = KPA.id }
-			change_influence_percentage = yes
 			news_event = KPA_Purge.9
 		}
 		relative_position_id = KPA_50s_expand_the_personality_cult
 	}
 	focus = {
 		id = KPA_50s_the_famine_of_1955
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_Deal_with_the_famine
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_expand_the_personality_cult
 		}
@@ -461,14 +499,12 @@ focus_tree = {
 		ai_will_do = {
 			factor = 10
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { add_timed_idea = { idea = KPA_1955_subsistence_crisis days = 730 } }
 		relative_position_id = KPA_50s_expand_the_personality_cult
 	}
 	focus = {
 		id = KPA_50s_execute_pak_honyong
-		icon = GFX_unknown
+		icon = GFX_Execute_Pak_Hon_Yong
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_promote_kims_supporters
@@ -504,7 +540,7 @@ focus_tree = {
 	}
 	focus = {
 		id = KPA_50s_establishing_juche
-		icon = GFX_unknown
+		icon = GFX_Establish_Juche
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_purge_pak_ilu
@@ -540,7 +576,7 @@ focus_tree = {
 	focus = {
 		id = KPA_50s_3rd_congress_of_the_workers_party_of_korea
 		icon = GFX_goal_support_democracy
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_the_famine_of_1955
 		}
@@ -552,14 +588,12 @@ focus_tree = {
 		ai_will_do = {
 			factor = 10
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { add_political_power = 10 }
 		relative_position_id = KPA_50s_the_famine_of_1955
 	}
 	focus = {
 		id = KPA_50s_tour_the_eastern_bloc
-		icon = GFX_unknown
+		icon = GFX_Tour_Eastern_Bloc_Red
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_establishing_juche
@@ -644,7 +678,7 @@ focus_tree = {
 	focus = {
 		id = KPA_50s_the_august_faction_incident
 		icon = GFX_August_Faction_Incident
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_tour_the_eastern_bloc
 		}
@@ -654,33 +688,31 @@ focus_tree = {
 			factor = 10
 		}
 		available = {
-			always = no
+			date > 1956.8.29
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { custom_effect_tooltip = KPA_1956_august_fork_tt }
 		relative_position_id = KPA_50s_tour_the_eastern_bloc
 	}
 	focus = {
 		id = KPA_50s_unwelcome_visit_of_mikoyan_and_peng
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_generic_focus_politics_parliament_handshake
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_the_august_faction_incident
 		}
-		x = -5
+		x = -4
 		y = 1
 		ai_will_do = {
-			factor = 10
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { custom_effect_tooltip = KPA_1956_kim_route_tt }
 		relative_position_id = KPA_50s_the_august_faction_incident
+		mutually_exclusive = { focus = KPA_50s_blistering_criticism_of_Kims_leadership }
 	}
 	focus = {
 		id = KPA_50s_purge_the_opposing_factions
-		icon = GFX_unknown
+		icon = GFX_Purge_the_Guerilla_Faction
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_unwelcome_visit_of_mikoyan_and_peng
@@ -691,67 +723,29 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			#legacy code from 'Purge the Yanan Faction'
-			custom_effect_tooltip = KPA_WPK_consolidation
-			set_temp_variable = { percent_change = -10 }
-			set_temp_variable = { tag_index = PRC.id }
-			set_temp_variable = { influence_target = KPA.id }
-			change_influence_percentage = yes
-			add_opinion_modifier = {
-				target = PRC
-				modifier = large_decrease
+			if = {
+				limit = { country_exists = PRC }
+				add_opinion_modifier = { target = PRC modifier = medium_decrease }
+				PRC = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
 			}
-			PRC = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_decrease
-				}
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = medium_decrease }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
 			}
+			custom_effect_tooltip = KPA_1956_purge_consolidation_tt
 			hidden_effect = {
-				add_to_variable = {
-					KPA_DPA_ddf = 0.1
-				}
-				add_to_variable = {
-					KPA_DPA_pp = 0.05
-				}
-				add_to_variable = {
-					KPA_KPA_DPA_sf = -0.1
-				}
-			}
-			#legacy code from 'Purge the Soviet Faction'
-			custom_effect_tooltip = KPA_WPK_consolidation
-			set_temp_variable = { percent_change = -10 }
-			set_temp_variable = { tag_index = SOV.id }
-			set_temp_variable = { influence_target = KPA.id }
-			change_influence_percentage = yes
-			add_opinion_modifier = {
-				target = SOV
-				modifier = large_decrease
-			}
-			SOV = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_decrease
-				}
-			}
-			hidden_effect = {
-				add_to_variable = {
-					KPA_DPA_ddf = 0.1
-				}
-				add_to_variable = {
-					KPA_DPA_pp = 0.05
-				}
-				add_to_variable = {
-					KPA_KPA_DPA_sf = -0.1
-				}
+				add_to_variable = { KPA_DPA_ddf = 0.05 }
+				add_to_variable = { KPA_DPA_pp = 0.02 }
+				add_to_variable = { KPA_KPA_DPA_sf = -0.05 }
 			}
 		}
 		relative_position_id = KPA_50s_unwelcome_visit_of_mikoyan_and_peng
 	}
 	focus = {
 		id = KPA_50s_receive_apology_from_moscow_and_beijing
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_generic_focus_ussr_moscow_handshake
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_unwelcome_visit_of_mikoyan_and_peng
 		}
@@ -761,7 +755,16 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			country_event = KPA_Purge.1
+			if = {
+				limit = { country_exists = PRC }
+				add_opinion_modifier = { target = PRC modifier = small_decrease }
+				PRC = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = small_decrease }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
 		}
 		relative_position_id = KPA_50s_unwelcome_visit_of_mikoyan_and_peng
 	}
@@ -779,44 +782,15 @@ focus_tree = {
 		}
 		completion_reward = {
 			country_event = Han_Sorya.2
-			custom_effect_tooltip = KPA_decrease_illiteracy
-			hidden_effect = {
-				if = {
-					limit = {
-						has_idea = asian_illiteracy_3
-					}
-					remove_ideas = asian_illiteracy_3
-					add_ideas = asian_illiteracy_2
-				}
-				else_if = {
-					limit = {
-						has_idea = asian_illiteracy_2
-					}
-					remove_ideas = asian_illiteracy_2
-					add_ideas = asian_illiteracy_1
-				}
-				else_if = {
-					limit = {
-						has_idea = asian_illiteracy_1
-					}
-					remove_ideas = asian_illiteracy_1
-					add_ideas = asian_illiteracy_0
-				}
-				else_if = {
-					limit = {
-						has_idea = asian_illiteracy_0
-					}
-					remove_ideas = asian_illiteracy_0
-				}
-				else = {
-				}
-			}
+			set_temp_variable = { literate_change = 2 }
+			nep_ed_increase_literate = yes
+			lighten_asian_illiteracy = yes
 		}
 		relative_position_id = KPA_50s_purge_the_opposing_factions
 	}
 	focus = {
 		id = KPA_50s_the_guerilla_faction_triumphant
-		icon = GFX_unknown
+		icon = GFX_Purge_the_Guerilla_Faction
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_purge_the_opposing_factions
@@ -831,7 +805,7 @@ focus_tree = {
 		}
 		completion_reward = {
 			custom_effect_tooltip = KPA_WPK_consolidation
-			custom_effect_tooltip = personality_cult_strength_increase
+			custom_effect_tooltip = personality_cult_strength_increase_TT
 			add_to_variable = {
 				personality_cult_pp = 0.05
 			}
@@ -874,10 +848,6 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			set_temp_variable = { percent_change = -10 }
-			set_temp_variable = { tag_index = SOV.id }
-			set_temp_variable = { influence_target = KPA.id }
-			change_influence_percentage = yes
 			custom_effect_tooltip = KPA_decrease_cultural_frag
 			hidden_effect = {
 				add_to_variable = {
@@ -929,14 +899,35 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			country_event = KPA_Purge.1
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
+			}
+			else = {
+				if = {
+					limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT is_in_home_area = yes check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 		}
 		relative_position_id = KPA_50s_the_guerilla_faction_triumphant
 	}
 	focus = {
 		id = KPA_50s_withdraw_peoples_republic_of_china_forces_in_korea
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_PRC_50s_Found_The_People_s_Republic_of_China
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_the_second_arduous_march
 		}
@@ -949,14 +940,17 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			country_event = KPA_Purge.1
+			if = {
+				limit = { country_exists = PRC NOT = { has_war_with = PRC } }
+				PRC = { country_event = KPA_Purge.104 }
+			}
 		}
 		relative_position_id = KPA_50s_begin_the_chollima_movement
 	}
 	focus = {
 		id = KPA_50s_begin_the_settlement_of_japanokoreans
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_KPA_Chinese_Financial_Grants
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_withdraw_peoples_republic_of_china_forces_in_korea
 		}
@@ -966,14 +960,20 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			country_event = KPA_Purge.1
+			capital_scope = {
+				if = {
+					limit = { is_controlled_by = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 		relative_position_id = KPA_50s_withdraw_peoples_republic_of_china_forces_in_korea
 	}
 	focus = {
 		id = KPA_50s_introduce_the_chongsanri_method
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_generic_focus_agriculture_farm_ledger
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_begin_the_settlement_of_japanokoreans
 		}
@@ -982,14 +982,12 @@ focus_tree = {
 		ai_will_do = {
 			factor = 10
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { step_towards_planned = yes }
 		relative_position_id = KPA_50s_begin_the_settlement_of_japanokoreans
 	}
 	focus = {
 		id = KPA_50s_the_consolidation_of_power
-		icon = GFX_unknown
+		icon = GFX_focus_generic_election
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_introduce_the_chongsanri_method
@@ -1002,32 +1000,30 @@ focus_tree = {
 		completion_reward = {
 			add_stability = 0.03
 			set_country_flag = kim_korea_solidified
-			set_temp_variable = { percent_change = 20 }
-			change_domestic_influence_percentage = yes
 		}
 		relative_position_id = KPA_50s_introduce_the_chongsanri_method
 	}
 	focus = {
 		id = KPA_50s_blistering_criticism_of_Kims_leadership
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_generic_focus_politics_cabinet_meeting
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_the_august_faction_incident
 		}
-		x = 5
+		x = 4
 		y = 1
 		ai_will_do = {
-			factor = 10
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { custom_effect_tooltip = KPA_1956_coalition_route_tt }
 		relative_position_id = KPA_50s_the_august_faction_incident
+		mutually_exclusive = { focus = KPA_50s_unwelcome_visit_of_mikoyan_and_peng }
 	}
 	focus = {
 		id = KPA_50s_resigning_of_kim_il_sung
 		icon = GFX_KPA_50s_premier_kim_il_sung
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_blistering_criticism_of_Kims_leadership
 		}
@@ -1036,15 +1032,13 @@ focus_tree = {
 		ai_will_do = {
 			factor = 10
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { set_country_flag = KPA_1956_kim_resigned }
 		relative_position_id = KPA_50s_blistering_criticism_of_Kims_leadership
 	}
 	focus = {
 		id = KPA_50s_political_support_from_miyokan_and_peng
 		icon = GFX_goal_generic_construct_infrastructure
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_blistering_criticism_of_Kims_leadership
 		}
@@ -1054,14 +1048,23 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			country_event = KPA_Purge.1
+			if = {
+				limit = { country_exists = PRC }
+				add_opinion_modifier = { target = PRC modifier = small_increase }
+				PRC = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = small_increase }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
 		}
 		relative_position_id = KPA_50s_blistering_criticism_of_Kims_leadership
 	}
 	focus = {
 		id = KPA_50s_formation_of_kimpakchoe_triumverate
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_Execute_Pak_Hon_Yong
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_resigning_of_kim_il_sung
 		}
@@ -1071,13 +1074,24 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			country_event = KPA_Purge.1
+			add_country_leader_role = {
+				character = KPA_kim_tubong
+				promote_leader = yes
+				country_leader = { ideology = maoist expire = "2999.1.1.1" }
+			}
+			set_politics = { ruling_party = maoism elections_allowed = no }
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_personality_cult_strength } }
+				remove_dynamic_modifier = { modifier = KPA_personality_cult_strength }
+			}
+			add_ideas = KPA_Collective_Leadership
 		}
 		relative_position_id = KPA_50s_resigning_of_kim_il_sung
+		available = { has_country_flag = KPA_1956_kim_resigned }
 	}
 	focus = {
 		id = KPA_50s_purge_the_manju_faction
-		icon = GFX_unknown
+		icon = GFX_Purge_the_Guerilla_Faction
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_resigning_of_kim_il_sung
@@ -1152,7 +1166,7 @@ focus_tree = {
 	}
 	focus = {
 		id = KPA_50s_weaken_the_personality_cult
-		icon = GFX_unknown
+		icon = GFX_End_Personality_Cult
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_formation_of_kimpakchoe_triumverate
@@ -1167,7 +1181,14 @@ focus_tree = {
 		}
 		completion_reward = {
 			news_event = PWK.20
-			if = { limit = { has_dynamic_modifier = { modifier = KPA_personality_cult_strength } } remove_dynamic_modifier = { modifier = KPA_personality_cult_strength } }
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_personality_cult_strength } }
+				remove_dynamic_modifier = { modifier = KPA_personality_cult_strength }
+			}
+			if = {
+				limit = { NOT = { has_idea = KPA_Collective_Leadership } }
+				add_ideas = KPA_Collective_Leadership
+			}
 		}
 		relative_position_id = KPA_50s_formation_of_kimpakchoe_triumverate
 	}
@@ -1205,7 +1226,7 @@ focus_tree = {
 	}
 	focus = {
 		id = KPA_50s_increase_chinese_cultural_influences
-		icon = GFX_unknown
+		icon = GFX_generic_focus_politics_petition
 		cost = 10
 		prerequisite = {
 			focus = KPA_50s_weaken_the_personality_cult
@@ -1219,10 +1240,6 @@ focus_tree = {
 			factor = 10
 		}
 		completion_reward = {
-			set_temp_variable = { percent_change = -10 }
-			set_temp_variable = { tag_index = SOV.id }
-			set_temp_variable = { influence_target = KPA.id }
-			change_influence_percentage = yes
 			custom_effect_tooltip = KPA_decrease_cultural_frag
 			hidden_effect = {
 				if = {
@@ -1294,10 +1311,10 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_to_variable = {
-				gulag_factor_neg = -0.02
+				gulag_factor_neg = 0.02
 			}
 			add_to_variable = {
-				gulag_factor_five = 0.1
+				gulag_factor_five = -0.1
 			}
 			custom_effect_tooltip = gulag_factor_decrease_TT
 		}
@@ -1305,8 +1322,8 @@ focus_tree = {
 	}
 	focus = {
 		id = KPA_50s_fracture_within_the_new_regime
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_FallOfTheSomozaRegime
+		cost = 3
 		prerequisite = {
 			focus = KPA_50s_embrace_destalinization
 		}
@@ -1315,9 +1332,7 @@ focus_tree = {
 		ai_will_do = {
 			factor = 10
 		}
-		completion_reward = {
-			country_event = KPA_Purge.1
-		}
+		completion_reward = { add_stability = -0.02 }
 		relative_position_id = KPA_50s_embrace_destalinization
 	}
 }

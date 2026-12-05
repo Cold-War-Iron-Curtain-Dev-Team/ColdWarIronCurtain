@@ -701,7 +701,7 @@ country_event = {
 	}
 
 	option = {
-		name = Nung_Independence.1.a
+		name = Nung_Independence.1.b
 
 		complete_national_focus = NUN_President_LinhQuangVien
 		NUN_Linh_Quang_Vien = {
@@ -1126,31 +1126,7 @@ country_event = {
 
 	option = {
 		name = VIN_Econ.2.a
-		if = {
-			limit = { owns_state = 881 }
-			881 = {
-				add_building_construction = {
-					type = water_infrastructure
-					level = 1
-					instant_build = yes
-				}
-			}
-		}
-		else_if = {
-			limit = { owns_state = 1280 }
-			1280 = {
-				add_building_construction = {
-					type = water_infrastructure
-					level = 1
-					instant_build = yes
-				}
-			}
-		}
-		add_tech_bonus = {
-			bonus = 0.15
-			uses = 1
-			category = water
-		}
+		add_tech_bonus = { bonus = 0.15 uses = 1 category = water }
 		add_stability = 0.02
 	}
 }
@@ -1209,51 +1185,55 @@ country_event = {
 	fire_only_once = yes
 
 	trigger = {
+		tag = SOV
+		country_exists = VIN NOT = { has_war_with = VIN }
 	}
 
 	option = {
 		name = VIN_Econ.5.a
-		ai_chance = {
-			factor = 80
-		}
-		VIN = {
-			set_temp_variable = { money_to_gain = 3 }
-			add_money_with_tooltip_effect = yes
-			if = {
-				limit = { country_exists = SOV }
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = SOV.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes
+		ai_chance = { factor = 80 }
+		if = {
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+			VIN = {
+				set_country_flag = VIN_Socialist_Aid_Accepted
+				cwic_cg_grant_aid_shipment = yes
+				add_timed_idea = { idea = VIN_Econ_Soviet_Aid days = 365 }
+				unlock_decision_tooltip = VIN_Accept_Foreign_Investments
+				add_opinion_modifier = { target = SOV modifier = small_increase }
+				if = {
+					limit = { has_idea = Industrial_Reconstruction_0 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_0 add_idea = Industrial_Reconstruction_1 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_1 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_1 add_idea = Industrial_Reconstruction_2 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_2 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_2 add_idea = Industrial_Reconstruction_3 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_3 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_3 add_idea = Industrial_Reconstruction_4 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_4 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_4 add_idea = Industrial_Reconstruction_5 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_5 }
+					remove_ideas = Industrial_Reconstruction_5
+				}
 			}
-			if = {
-				limit = { country_exists = PRC }
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = PRC.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes
-			}
-			add_timed_idea = {
-				idea = VIN_Econ_Soviet_Aid
-				days = 365
-			}
-		}
-		set_temp_variable = { money_to_gain = -0.3 }
-		add_money_with_tooltip_effect = yes
-		VIN = {
-			add_opinion_modifier = {
-				target = SOV
-				modifier = small_increase
-			}
+			add_opinion_modifier = { target = VIN modifier = small_increase }
 		}
 	}
 	option = {
 		name = VIN_Econ.5.b
-		ai_chance = {
-			factor = 20
-		}
-		VIN = {
-			add_stability = -0.03
+		ai_chance = { factor = 20 }
+		if = {
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+			VIN = { add_stability = -0.03 }
 		}
 	}
 }
@@ -1268,44 +1248,55 @@ country_event = {
 	fire_only_once = yes
 
 	trigger = {
+		tag = USA
+		country_exists = VIN NOT = { has_war_with = VIN }
 	}
 
 	option = {
 		name = VIN_Econ.6.a
-		ai_chance = {
-			factor = 40
-		}
-		VIN = {
-			set_temp_variable = { money_to_gain = 5 }
-			add_money_with_tooltip_effect = yes
-			if = {
-				limit = { country_exists = USA }
-				set_temp_variable = { percent_change = 5 }
-				set_temp_variable = { tag_index = USA.id }
-				set_temp_variable = { influence_target = THIS.id }
-				change_influence_percentage = yes
+		ai_chance = { factor = 40 }
+		if = {
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+			VIN = {
+				set_country_flag = VIN_American_Aid_Accepted
+				cwic_cg_grant_aid_shipment = yes
+				add_timed_idea = { idea = VIN_Econ_American_Aid days = 365 }
+				unlock_decision_tooltip = VIN_Accept_Foreign_Investments
+				add_opinion_modifier = { target = USA modifier = small_increase }
+				if = {
+					limit = { has_idea = Industrial_Reconstruction_0 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_0 add_idea = Industrial_Reconstruction_1 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_1 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_1 add_idea = Industrial_Reconstruction_2 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_2 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_2 add_idea = Industrial_Reconstruction_3 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_3 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_3 add_idea = Industrial_Reconstruction_4 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_4 }
+					swap_ideas = { remove_idea = Industrial_Reconstruction_4 add_idea = Industrial_Reconstruction_5 }
+				}
+				else_if = {
+					limit = { has_idea = Industrial_Reconstruction_5 }
+					remove_ideas = Industrial_Reconstruction_5
+				}
 			}
-			add_timed_idea = {
-				idea = VIN_Econ_American_Aid
-				days = 365
-			}
-		}
-		set_temp_variable = { money_to_gain = -0.3 }
-		add_money_with_tooltip_effect = yes
-		VIN = {
-			add_opinion_modifier = {
-				target = USA
-				modifier = small_increase
-			}
+			add_opinion_modifier = { target = VIN modifier = small_increase }
 		}
 	}
 	option = {
 		name = VIN_Econ.6.b
-		ai_chance = {
-			factor = 60
-		}
-		VIN = {
-			add_stability = -0.03
+		ai_chance = { factor = 60 }
+		if = {
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+			VIN = { add_stability = -0.03 }
 		}
 	}
 }
@@ -1432,17 +1423,6 @@ country_event = {
 
 	option = {
 		name = VIN_Econ.11.a
-		if = {
-			limit = { owns_state = 1760 }
-			1760 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
-				}
-				add_extra_state_shared_building_slots = 1
-			}
-		}
 	}
 }
 country_event = {
@@ -1539,26 +1519,6 @@ country_event = {
 
 	option = {
 		name = VIN_Econ.15.a
-		if = {
-			limit = { owns_state = 881 }
-			881 = {
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
-				}
-			}
-		}
-		else_if = {
-			limit = { owns_state = 1280 }
-			1280 = {
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
-				}
-			}
-		}
 		add_stability = 0.02
 	}
 }
@@ -1656,20 +1616,7 @@ country_event = {
 
 	option = {
 		name = VIN_Econ.19.a
-		add_timed_idea = {
-			idea = VIN_Econ_Cement_Supply
-			days = 730
-		}
-		if = {
-			limit = { owns_state = 786 }
-			786 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
-				}
-			}
-		}
+		add_timed_idea = { idea = VIN_Econ_Cement_Supply days = 730 }
 	}
 }
 country_event = {
@@ -1758,49 +1705,41 @@ country_event = {
 }
 country_event = {
 	id = VIN_Econ.23
-	immediate = { }
 	title = VIN_Econ.23.t
 	desc = VIN_Econ.23.d
 	picture = GFX_VIN_FORPOL.505
-
 	is_triggered_only = yes
+	fire_only_once = yes
 
 	trigger = {
+		tag = SOV
+		country_exists = VIN
+		NOT = { has_war_with = VIN }
 	}
 
 	option = {
 		name = VIN_Econ.23.a
-		trigger = { tag = VIN }
-		set_temp_variable = { money_to_gain = 0.5 }
-		add_money_with_tooltip_effect = yes
+		ai_chance = { base = 80 }
 		if = {
-			limit = { owns_state = 1760 }
-			1760 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+			VIN = {
+				if = {
+					limit = { NOT = { OR = { has_idea = comecon_member check_variable = { COMECON_MEMBERSHIP_STATUS = 1 } } } }
+					COMECON_member_join = yes
 				}
-				add_extra_state_shared_building_slots = 1
+				set_country_flag = Soviet_Subsidies
+				add_timed_idea = { idea = VIN_STL_COMECON_Member days = 365 }
+				add_opinion_modifier = { target = SOV modifier = small_increase }
 			}
+			add_opinion_modifier = { target = VIN modifier = small_increase }
 		}
-		add_tech_bonus = {
-			bonus = 0.15
-			uses = 1
-			category = industry
-		}
-		add_stability = 0.02
 	}
 	option = {
-		name = VIN_Econ.23.a
-		trigger = { NOT = { tag = VIN } }
-		set_temp_variable = { money_to_gain = -0.2 }
-		add_money_with_tooltip_effect = yes
-		VIN = {
-			add_opinion_modifier = {
-				target = ROOT
-				modifier = small_increase
-			}
+		name = VIN_Econ.23.b
+		ai_chance = { base = 20 modifier = { factor = 0 is_historical_focus_on = yes } }
+		if = {
+			limit = { country_exists = VIN }
+			VIN = { set_country_flag = VIN_COMECON_Application_Refused }
 		}
 	}
 }
@@ -1820,8 +1759,6 @@ country_event = {
 	option = {
 		name = VIN_Econ.24.a
 		VIN = {
-			set_temp_variable = { money_to_gain = 0.4 }
-			add_money_with_tooltip_effect = yes
 			add_opinion_modifier = {
 				target = USA
 				modifier = tiny_increase
@@ -2968,10 +2905,6 @@ country_event = {
 	option = {
 		name = VIN_FORPOL.101.a
 		add_political_power = 15
-		set_temp_variable = { percent_change = 2 }
-		set_temp_variable = { tag_index = VIN.id }
-		set_temp_variable = { influence_target = LOS.id }
-		change_influence_percentage = yes
 	}
 }
 
@@ -2989,10 +2922,6 @@ country_event = {
 			tag = VIN
 		}
 		add_political_power = 25
-		set_temp_variable = { percent_change = 2 }
-		set_temp_variable = { tag_index = VIN.id }
-		set_temp_variable = { influence_target = LOS.id }
-		change_influence_percentage = yes
 	}
 	option = {
 		name = VIN_FORPOL.102.b
@@ -3092,10 +3021,6 @@ country_event = {
 	option = {
 		name = VIN_FORPOL.115.a
 		add_political_power = 15
-		set_temp_variable = { percent_change = 2 }
-		set_temp_variable = { tag_index = VIN.id }
-		set_temp_variable = { influence_target = CAM.id }
-		change_influence_percentage = yes
 	}
 }
 
@@ -3515,6 +3440,39 @@ news_event = {
 		name = VIN_FORPOL.557.a
 	}
 }
+
+country_event = {
+	id = VIN_FORPOL.558
+	title = VIN_FORPOL.558.t
+	desc = VIN_FORPOL.558.d
+	picture = GFX_VIN_Econ.5
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	trigger = {
+		tag = CHI
+		country_exists = VIN
+		NOT = { has_war_with = VIN }
+	}
+
+	option = {
+		name = VIN_FORPOL.558.a
+		ai_chance = { base = 75 }
+		if = {
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+			add_opinion_modifier = { target = VIN modifier = small_increase }
+			VIN = {
+				add_timed_idea = { idea = trade_treaty_CHI days = 365 }
+				add_opinion_modifier = { target = CHI modifier = small_increase }
+			}
+		}
+	}
+	option = {
+		name = VIN_FORPOL.558.b
+		ai_chance = { base = 25 }
+	}
+}
+
 
 country_event = {
 	id = VIN_FORPOL.600
@@ -6410,45 +6368,25 @@ country_event = {
 
 	option = {
 		name = VIN_Danh.52.a
-		if = {
-			limit = { has_idea = VIN_STL_Hong_Ve_Army }
-			swap_ideas = {
-				remove_idea = VIN_STL_Hong_Ve_Army
-				add_idea = VIN_STL_Deep_Battle_Army
-			}
+		remove_ideas = {
+			VIN_STL_Hong_Ve_Army
+			VIN_peoples_army
+			VIN_Peoples_Army_Regularized
+			VIN_STL_Defence_In_Depth_Army
 		}
-		else_if = {
-			limit = { has_idea = VIN_peoples_army }
-			swap_ideas = {
-				remove_idea = VIN_peoples_army
-				add_idea = VIN_STL_Deep_Battle_Army
-			}
-		}
-		else = {
-			add_ideas = VIN_STL_Deep_Battle_Army
-		}
+		add_ideas = VIN_STL_Deep_Battle_Army
 		ai_chance = { base = 50 }
 	}
 
 	option = {
 		name = VIN_Danh.52.b
-		if = {
-			limit = { has_idea = VIN_STL_Hong_Ve_Army }
-			swap_ideas = {
-				remove_idea = VIN_STL_Hong_Ve_Army
-				add_idea = VIN_STL_Defence_In_Depth_Army
-			}
+		remove_ideas = {
+			VIN_STL_Hong_Ve_Army
+			VIN_peoples_army
+			VIN_Peoples_Army_Regularized
+			VIN_STL_Deep_Battle_Army
 		}
-		else_if = {
-			limit = { has_idea = VIN_peoples_army }
-			swap_ideas = {
-				remove_idea = VIN_peoples_army
-				add_idea = VIN_STL_Defence_In_Depth_Army
-			}
-		}
-		else = {
-			add_ideas = VIN_STL_Defence_In_Depth_Army
-		}
+		add_ideas = VIN_STL_Defence_In_Depth_Army
 		ai_chance = { base = 50 }
 	}
 }

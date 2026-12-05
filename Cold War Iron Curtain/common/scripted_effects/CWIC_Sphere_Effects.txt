@@ -1,0 +1,69 @@
+# Sphere membership. Sphere_Leader is authoritative; 0 means no sphere.
+# Scope: member country. add_to_sphere reads temp var New_sphere_leader (country id).
+
+d_add_to_sphere = {
+	set_temp_variable = { New_sphere_leader = FROM }
+	add_to_sphere = yes
+}
+
+remove_from_sphere = {
+	if = {
+		limit = {
+			NOT = { check_variable = { Sphere_Leader = 0 } }
+			var:Sphere_Leader = { is_in_array = { sphere_tag_list = PREV.id } }
+		}
+		var:Sphere_Leader = {
+			remove_from_array = { sphere_tag_list = PREV.id }
+		}
+	}
+	clr_country_flag = Is_In_Sphere
+	set_variable = {
+		Sphere_Leader = 0
+		tooltip = remove_from_sphere_tt
+	}
+}
+
+add_to_sphere = {
+	if = {
+		limit = {
+			NOT = { check_variable = { New_sphere_leader = 0 } }
+			NOT = { check_variable = { Sphere_Leader = New_sphere_leader } }
+		}
+		remove_from_sphere = yes
+		var:New_sphere_leader = {
+			add_to_array = { sphere_tag_list = PREV.id }
+		}
+		set_country_flag = Is_In_Sphere
+		set_variable = {
+			Sphere_Leader = New_sphere_leader
+			tooltip = add_to_sphere_tt
+		}
+	}
+}
+
+# Scope: the annexed country. Releases its members and drops its own membership.
+CWIC_sphere_dissolve_dead_country = {
+	every_country = {
+		limit = { check_variable = { Sphere_Leader = PREV.id } }
+		remove_from_sphere = yes
+	}
+	if = {
+		limit = { NOT = { check_variable = { Sphere_Leader = 0 } } }
+		remove_from_sphere = yes
+	}
+	clear_array = sphere_tag_list
+}
+
+# General request route. Scope: requester (ROOT), FROM = requested sphere leader.
+CWIC_sphere_send_request = {
+	set_country_flag = { flag = CWIC_sphere_request_pending days = 30 value = 1 }
+	set_country_flag = { flag = CWIC_sphere_request_cooldown days = 180 value = 1 }
+	set_variable = { CWIC_sphere_request_target = FROM.id }
+	FROM = { country_event = { id = cwic_sphere.1 } }
+}
+
+# Scope: requester. Clears the pending request without touching membership.
+CWIC_sphere_clear_request = {
+	clr_country_flag = CWIC_sphere_request_pending
+	clear_variable = CWIC_sphere_request_target
+}

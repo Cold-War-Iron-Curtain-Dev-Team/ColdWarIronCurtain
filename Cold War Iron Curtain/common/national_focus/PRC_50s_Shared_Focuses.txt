@@ -91,9 +91,9 @@ shared_focus = {
             #    controls_state = 1786
             #}
             CHI = { num_of_controlled_states < 40 }
-            NOT = {
+            custom_trigger_tooltip = { tooltip = PRC_50s_Liberate_The_Whole_of_China_availability_tt NOT = {
                 has_global_flag = roc_stalled_ccp
-            }
+            } }
         }
 	}
 	cancel_if_invalid = yes
@@ -122,6 +122,7 @@ shared_focus = {
                 }
             }
         }
+		custom_effect_tooltip = PRC_50s_Liberate_The_Whole_of_China_effects_tt
 	}
 	ai_will_do = {
 		factor = 1
@@ -138,8 +139,8 @@ shared_focus = {
 		focus = PRC_50s_Liberate_The_Whole_of_China
 	}
 	available = {
-		has_global_flag = CCW_Over
-		has_global_flag = ROC_taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_Launch_The_Chamdo_Battle_availability_tt has_global_flag = CCW_Over }
+		custom_trigger_tooltip = { tooltip = PRC_50s_Launch_The_Chamdo_Battle_availability_tt2 has_global_flag = ROC_taiwan }
 	}
 	completion_reward = {
         declare_war_on = {
@@ -227,20 +228,20 @@ shared_focus = {
         TIB = {
 			is_puppet_of = PRC
 		}
+		custom_trigger_tooltip = { tooltip = PRC_50s_tibet_aid_ready_tt country_exists = TIB NOT = { has_war_with = TIB } }
 	}
 	completion_reward = {
-		set_temp_variable = { temp_x = 5 }
-		PRC_50s_spend_money_tt = yes
-		TIB = {
-			add_stability = 0.05
-		}
-		country_event = {
-			id = PRC_50s_Rework_event.66
-			days = 10
+		if = {
+			limit = { country_exists = TIB NOT = { has_war_with = TIB } NOT = { has_country_flag = PRC_50s_tib_aid_sent } }
+			set_country_flag = PRC_50s_tib_aid_sent
+			TIB = { country_event = { id = PRC_50s_Rework_event.301 } }
 		}
 	}
 	ai_will_do = {
 		factor = 1
+	}
+	bypass = {
+		NOT = { country_exists = TIB }
 	}
 }
 shared_focus = {
@@ -324,12 +325,29 @@ shared_focus = {
 		focus = PRC_50s_Grant_Limited_Autonomy_to_Tibet
 	}
 	available = {
+		country_exists = TIB
+		TIB = { is_puppet_of = PRC }
 	}
 	completion_reward = {
-
+		if = {
+			limit = { country_exists = TIB TIB = { is_puppet_of = PRC } }
+			TIB = {
+				capital_scope = {
+					if = {
+						limit = { is_owned_by = TIB is_controlled_by = TIB NOT = { development_level_five_check = yes } }
+						custom_effect_tooltip = PRC_50s_tib_cpt_development_tt
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
+		}
 	}
 	ai_will_do = {
 		factor = 1
+	}
+	bypass = {
+		OR = { NOT = { country_exists = TIB } NOT = { TIB = { is_puppet_of = PRC } } }
 	}
 }
 shared_focus = {
@@ -343,8 +361,8 @@ shared_focus = {
 		focus = PRC_50s_Liberate_The_Whole_of_China
 	}
 	available = {
-		has_global_flag = CCW_Over
-		has_global_flag = ROC_taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_The_Last_Bastion_of_The_Kuomintang_availability_tt has_global_flag = CCW_Over }
+		custom_trigger_tooltip = { tooltip = PRC_50s_The_Last_Bastion_of_The_Kuomintang_availability_tt2 has_global_flag = ROC_taiwan }
 	}
 	completion_reward = {
 		add_timed_idea = {
@@ -367,8 +385,8 @@ shared_focus = {
 		focus = PRC_50s_The_Last_Bastion_of_The_Kuomintang
 	}
 	available = {
-		has_global_flag = CCW_Over
-		has_global_flag = ROC_taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_Request_for_Naval_Assistance_from_The_USSR_availability_tt has_global_flag = CCW_Over }
+		custom_trigger_tooltip = { tooltip = PRC_50s_Request_for_Naval_Assistance_from_The_USSR_availability_tt2 has_global_flag = ROC_taiwan }
 	}
 	completion_reward = {
 		SOV = {
@@ -397,8 +415,8 @@ shared_focus = {
 		focus = PRC_50s_The_Last_Bastion_of_The_Kuomintang
 	}
 	available = {
-		has_global_flag = CCW_Over
-		has_global_flag = ROC_taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_Prepare_Ships_for_Landing_availability_tt has_global_flag = CCW_Over }
+		custom_trigger_tooltip = { tooltip = PRC_50s_Prepare_Ships_for_Landing_availability_tt2 has_global_flag = ROC_taiwan }
 	}
 	completion_reward = {
 		add_equipment_to_stockpile = {
@@ -430,20 +448,16 @@ shared_focus = {
 	}
 	available = {
         always = no
-        has_global_flag = CCW_Over
-        has_global_flag = ROC_taiwan
+        custom_trigger_tooltip = { tooltip = PRC_50s_Launch_The_Taiwan_Campaign_availability_tt has_global_flag = CCW_Over }
+        custom_trigger_tooltip = { tooltip = PRC_50s_Launch_The_Taiwan_Campaign_availability_tt2 has_global_flag = ROC_taiwan }
 		#custom_trigger_tooltip = {
 		#	tooltip = prc_50s_No_defeat_at_the_Battle_of_Kinmen
 		#}
-        NOT = {
+        custom_trigger_tooltip = { tooltip = PRC_50s_Launch_The_Taiwan_Campaign_availability_tt3 NOT = {
             has_country_flag = PRC_prepare_for_Taiwan_liberation
-        }
+        } }
 	}
-	allow_branch = {
-		NOT = {
-			has_country_flag = prc_50s_Failure_of_the_Battle_of_Kinmen_flag
-		}
-	}
+
 	select_effect = {
 		hidden_effect = {
 			country_event = {
@@ -452,6 +466,7 @@ shared_focus = {
 		}
 	}
     allow_branch = {
+        NOT = { has_country_flag = prc_50s_Failure_of_the_Battle_of_Kinmen_flag }
         NOT = {
             check_variable = {
 				var = PRC_focus_tree_var
@@ -566,8 +581,6 @@ shared_focus = {
 				instant_build = yes
 			}
 		}
-		set_temp_variable = { temp_x = 1.5 }
-		PRC_50s_spend_money_tt = yes
 	}
 	ai_will_do = {
 		factor = 1
@@ -588,45 +601,47 @@ shared_focus = {
 	}
 	available = {
 		has_completed_focus = PRC_50s_Send_Spies_to_Infiltrate_Taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_taiwan_contact_tt country_exists = CHI }
 	}
 	allow_branch = {
 		has_country_flag = prc_50s_Failure_of_the_Battle_of_Kinmen_flag
 	}
 	completion_reward = {
-		CHI = {
-			add_popularity = {
-				ideology = maoism
-				popularity = 0.015
-			}
-		}
-		hidden_effect = {
-			if = {
-				limit = {
-					has_idea = PRC_50s_attack_kmt_2_t
+		if = {
+			limit = { country_exists = CHI }
+			CHI = {
+				add_popularity = {
+					ideology = maoism
+					popularity = 0.015
 				}
+			}
+			hidden_effect = {
+				if = {
+					limit = {
+						has_idea = PRC_50s_attack_kmt_2_t
+					}
+					swap_ideas = {
+						remove_idea = PRC_50s_attack_kmt_2_t
+						add_idea = PRC_50s_attack_kmt_3
+					}
+				}
+				else_if = {
+					limit = {
+						NOT = { has_idea = PRC_50s_attack_kmt_2_t }
+					}
+					add_timed_idea = {
+						idea = PRC_50s_attack_kmt_3
+						days = 50
+					}
+				}
+			}
+			effect_tooltip = {
 				swap_ideas = {
 					remove_idea = PRC_50s_attack_kmt_2_t
 					add_idea = PRC_50s_attack_kmt_3
 				}
 			}
-			else_if = {
-				limit = {
-					NOT = { has_idea = PRC_50s_attack_kmt_2_t }
-				}
-				add_timed_idea = {
-					idea = PRC_50s_attack_kmt_3
-					days = 50
-				}
-			}
 		}
-		effect_tooltip = {
-			swap_ideas = {
-				remove_idea = PRC_50s_attack_kmt_2_t
-				add_idea = PRC_50s_attack_kmt_3
-			}
-		}
-		set_temp_variable = { temp_x = 1.5 }
-		PRC_50s_spend_money_tt = yes
 	}
 	ai_will_do = {
 		base = 10
@@ -634,6 +649,9 @@ shared_focus = {
 			factor = 0
 			is_historical_focus_on = yes
 		}
+	}
+	bypass = {
+		NOT = { country_exists = CHI }
 	}
 }
 shared_focus = {
@@ -653,37 +671,46 @@ shared_focus = {
 		has_country_flag = prc_50s_Failure_of_the_Battle_of_Kinmen_flag
 	}
 	available = {
-
+		custom_trigger_tooltip = { tooltip = PRC_50s_taiwan_contact_tt country_exists = CHI }
 	}
 	completion_reward = {
-		hidden_effect = {
-			if = {
-				limit = {
-					has_idea = PRC_50s_attack_kmt
+		if = {
+			limit = { country_exists = CHI }
+			hidden_effect = {
+				if = {
+					limit = {
+						has_idea = PRC_50s_attack_kmt
+					}
+					swap_ideas = {
+						remove_idea = PRC_50s_attack_kmt
+						add_idea = PRC_50s_attack_kmt_2_t
+					}
 				}
+				else_if = {
+					limit = {
+						NOT = { has_idea = PRC_50s_attack_kmt }
+					}
+					add_timed_idea = {
+						idea = PRC_50s_attack_kmt_2_t
+						days = 50
+					}
+				}
+			}
+			effect_tooltip = {
 				swap_ideas = {
 					remove_idea = PRC_50s_attack_kmt
 					add_idea = PRC_50s_attack_kmt_2_t
 				}
 			}
-			else_if = {
-				limit = {
-					NOT = { has_idea = PRC_50s_attack_kmt }
-				}
-				add_timed_idea = {
-					idea = PRC_50s_attack_kmt_2_t
-					days = 50
+			if = {
+				limit = { 602 = { is_owned_by = ROOT is_controlled_by = ROOT NOT = { development_level_five_check = yes } } }
+				602 = {
+					custom_effect_tooltip = PRC_50s_core_development_10_tt
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
-		effect_tooltip = {
-			swap_ideas = {
-				remove_idea = PRC_50s_attack_kmt
-				add_idea = PRC_50s_attack_kmt_2_t
-			}
-		}
-		set_temp_variable = { temp_x = 1.5 }
-		PRC_50s_spend_money_tt = yes
 	}
 	ai_will_do = {
 		base = 10
@@ -691,6 +718,9 @@ shared_focus = {
 			factor = 0
 			is_historical_focus_on = yes
 		}
+	}
+	bypass = {
+		NOT = { country_exists = CHI }
 	}
 }
 shared_focus = {
@@ -710,20 +740,21 @@ shared_focus = {
 		focus = PRC_50s_Send_Spies_to_Infiltrate_Taiwan
 	}
 	available = {
-
+		custom_trigger_tooltip = { tooltip = PRC_50s_taiwan_contact_tt country_exists = CHI }
 	}
 	completion_reward = {
-		CHI = {
-			add_popularity = {
-				ideology = maoism
-				popularity = 0.035
+		if = {
+			limit = { country_exists = CHI }
+			CHI = {
+				add_popularity = {
+					ideology = maoism
+					popularity = 0.035
+				}
+			}
+			country_event = {
+				id = PRC_50s_Rework_event.4
 			}
 		}
-		country_event = {
-			id = PRC_50s_Rework_event.4
-		}
-		set_temp_variable = { temp_x = 1.5 }
-		PRC_50s_spend_money_tt = yes
 	}
 	ai_will_do = {
 		base = 10
@@ -731,6 +762,9 @@ shared_focus = {
 			factor = 0
 			is_historical_focus_on = yes
 		}
+	}
+	bypass = {
+		NOT = { country_exists = CHI }
 	}
 }
 shared_focus = {
@@ -786,63 +820,67 @@ shared_focus = {
         country_exists = SIK
         is_neighbor_of = SIK
 		OR = {
-			has_country_flag = PRC_Contact_the_three_district_government
-			has_global_flag = PRC_Victory
+			custom_trigger_tooltip = { tooltip = PRC_50s_Retain_Three_Regions_Revolution_Government_availability_tt2 has_country_flag = PRC_Contact_the_three_district_government }
+			custom_trigger_tooltip = { tooltip = PRC_50s_Retain_Three_Regions_Revolution_Government_availability_tt has_global_flag = PRC_Victory }
 		}
         has_completed_focus = PRC_50s_Found_The_People_s_Republic_of_China
+		NOT = { has_war_with = SIK }
 	}
 	completion_reward = {
-		add_political_power = 50
-		set_temp_variable = { temp_x = 11450 }
-		#PRC_50s_gain_money_tt = yes
-        PRC = {
-			set_autonomy = {
-                target = SIK
-                autonomous_state = autonomy_China_Local_Government
-            }
-		}
-        #PRC_Seypidin_Eziz = { set_nationality = SIK }
-        SIK = {
-            set_capital = {
-                state = 617
-                remember_old_capital = no
-            }
-            add_country_leader_role = {
-				character = PRC_Seypidin_Eziz
-				promote_leader = yes
-				country_leader = {
-					ideology = mao_zedong_thought
-					expire = "2003.11.14.1"
-					traits = {
+		if = {
+			limit = { country_exists = SIK NOT = { has_war_with = SIK } is_neighbor_of = SIK }
+			add_political_power = 50
+			set_temp_variable = { temp_x = 11450 }
+			#PRC_50s_gain_money_tt = yes
+	        PRC = {
+				set_autonomy = {
+	                target = SIK
+	                autonomous_state = autonomy_China_Local_Government
+	            }
+			}
+	        #PRC_Seypidin_Eziz = { set_nationality = SIK }
+	        SIK = {
+	            set_capital = {
+	                state = 617
+	                remember_old_capital = no
+	            }
+	            add_country_leader_role = {
+					character = PRC_Seypidin_Eziz
+					promote_leader = yes
+					country_leader = {
+						ideology = mao_zedong_thought
+						expire = "2003.11.14.1"
+						traits = {
 
+						}
 					}
 				}
-			}
-            transfer_state = 617
-            transfer_state = 1867
-            transfer_state = 1866
-            transfer_state = 1868
-            transfer_state = 1869
-            transfer_state = 1870
-            transfer_state = 619
-            transfer_state = 1871
-            transfer_state = 287
-            transfer_state = 1865
-            transfer_state = 873
-            set_cosmetic_tag = SIK_PRC_liberation
-        }
-        hidden_effect = {
-            SIK = {
-                set_popularities = {
-                    communism = 27
-                    islamism = 10
-                    radical_shiaism = 1
-                    Salafism = 3
-                    maoism = 59
-                }
-            }
-        }
-        clr_country_flag = PRC_Contact_the_three_district_government
+	            transfer_state = 617
+	            transfer_state = 1867
+	            transfer_state = 1866
+	            transfer_state = 1868
+	            transfer_state = 1869
+	            transfer_state = 1870
+	            transfer_state = 619
+	            transfer_state = 1871
+	            transfer_state = 287
+	            transfer_state = 1865
+	            transfer_state = 873
+	            set_cosmetic_tag = SIK_PRC_liberation
+	        }
+	        hidden_effect = {
+	            SIK = {
+	                set_popularities = {
+	                    communism = 27
+	                    islamism = 10
+	                    radical_shiaism = 1
+	                    Salafism = 3
+	                    maoism = 59
+	                }
+	            }
+	        }
+	        clr_country_flag = PRC_Contact_the_three_district_government
+		}
 	}
 	ai_will_do = {
 		factor = 0
@@ -850,6 +888,9 @@ shared_focus = {
         #    factor = 0
         #    is_historical_focus_on = yes
         #}
+	}
+	bypass = {
+		OR = { NOT = { country_exists = SIK } NOT = { is_neighbor_of = SIK } }
 	}
 }
 shared_focus = {
@@ -869,45 +910,63 @@ shared_focus = {
         country_exists = SIK
 		is_neighbor_of = SIK
 		OR = {
-			has_country_flag = PRC_Contact_the_three_district_government
-			has_global_flag = PRC_Victory
+			custom_trigger_tooltip = { tooltip = PRC_50s_Integrate_Three_Regions_Revolution_Government_availability_tt2 has_country_flag = PRC_Contact_the_three_district_government }
+			custom_trigger_tooltip = { tooltip = PRC_50s_Integrate_Three_Regions_Revolution_Government_availability_tt has_global_flag = PRC_Victory }
 		}
         has_completed_focus = PRC_50s_Found_The_People_s_Republic_of_China
+		NOT = { has_war_with = SIK }
 	}
     bypass = {
-        NOT = { country_exists = SIK }
-    }
+		OR = { NOT = { country_exists = SIK } NOT = { is_neighbor_of = SIK } }
+	}
 	completion_reward = {
-		annex_country = {
-			target = SIK
-			transfer_troops = yes
-		}
-        add_political_power = -50
-		set_temp_variable = { temp_x = 5 }
-		PRC_50s_spend_money_tt = yes
-		every_state = {
-			limit = {
-				OR = {
-                    state = 1864
-                    state = 1878
-                    state = 618
-                    state = 617
-                    state = 1867
-                    state = 1865
-                    state = 1866
-                    state = 1867
-                    state = 1868
-                    state = 287
-                    state = 1869
-                    state = 1870
-                    state = 619
-                    state = 1871
-                    state = 873
+		if = {
+			limit = { country_exists = SIK NOT = { has_war_with = SIK } is_neighbor_of = SIK }
+			annex_country = {
+				target = SIK
+				transfer_troops = yes
+			}
+	        add_political_power = -50
+			every_state = {
+				limit = {
+					OR = {
+	                    state = 1864
+	                    state = 1878
+	                    state = 618
+	                    state = 617
+	                    state = 1867
+	                    state = 1865
+	                    state = 1866
+	                    state = 1867
+	                    state = 1868
+	                    state = 287
+	                    state = 1869
+	                    state = 1870
+	                    state = 619
+	                    state = 1871
+	                    state = 873
+					}
+				}
+				add_dynamic_modifier = { modifier = PRC_Xinjiang_Separatists_1 }
+			}
+	        clr_country_flag = PRC_Contact_the_three_district_government
+			if = {
+				limit = { 617 = { is_owned_by = ROOT is_controlled_by = ROOT NOT = { development_level_five_check = yes } } }
+				617 = {
+					custom_effect_tooltip = PRC_50s_core_development_15_tt
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
-			add_dynamic_modifier = { modifier = PRC_Xinjiang_Separatists_1 }
+			else_if = {
+				limit = { 619 = { is_owned_by = ROOT is_controlled_by = ROOT NOT = { development_level_five_check = yes } } }
+				619 = {
+					custom_effect_tooltip = PRC_50s_core_development_15_tt
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
-        clr_country_flag = PRC_Contact_the_three_district_government
 	}
 	ai_will_do = {
 		factor = 1000
@@ -1039,8 +1098,6 @@ shared_focus = {
 				instant_build = yes
 			}
 		}
-		set_temp_variable = { temp_x = 2.5 }
-		PRC_50s_gain_money_tt = yes
 	}
     ai_will_do = {
 		factor = 1
@@ -1237,6 +1294,7 @@ shared_focus = {
 			}
             unlock_national_focus = PRC_50s_Found_The_People_s_Republic_of_China
         }
+		custom_effect_tooltip = PRC_50s_Foundation_of_the_People_s_Republic_of_China_effects_tt
 	}
 	ai_will_do = {
 		factor = 1
@@ -1251,11 +1309,11 @@ shared_focus = {
 shared_focus = {
 	id = PRC_50s_Found_The_People_s_Republic_of_China
 	icon = GFX_PRC_50s_Found_The_People_s_Republic_of_China
-	cost = 14
+	cost = 4
 	x = 47
 	y = 3
 	available = {
-
+		custom_trigger_tooltip = { tooltip = PRC_50s_foundation_ready_tt has_country_flag = PRC_Founding_of_New_China_flag }
 	}
     allow_branch = {
         NOT = {
@@ -1272,13 +1330,14 @@ shared_focus = {
         }
     }
 	completion_reward = {
-        effect_tooltip = {
-            set_cosmetic_tag = PRC
-
-            country_event = { id = PRC_50s_Rework_event.12 }
-
-            add_political_power = 100
-        }
+		capital_scope = {
+			if = {
+				limit = { is_owned_by = ROOT is_controlled_by = ROOT NOT = { development_level_five_check = yes } }
+				custom_effect_tooltip = PRC_50s_capital_development_10_tt
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+			}
+		}
 	}
 	ai_will_do = {
 		factor = 1
@@ -1349,14 +1408,10 @@ shared_focus = {
             set_variable = {
                 PRC_NER_production_speed_fossil_fuel_powerplant_factor = 0
             }
-            if = { limit = { has_dynamic_modifier = { modifier = resource_consumption } } remove_dynamic_modifier = { modifier = resource_consumption } }
             if = { limit = { has_dynamic_modifier = { modifier = food_negative_in_capital } } remove_dynamic_modifier = { modifier = food_negative_in_capital } }
             add_dynamic_modifier = {
                 modifier = PRC_50s_National_Economic_Recovery
                 days = 1200
-            }
-            add_dynamic_modifier = {
-                modifier = resource_consumption
             }
             add_dynamic_modifier = {
                 modifier = food_negative_in_capital
@@ -1382,8 +1437,8 @@ shared_focus = {
 		focus = PRC_50s_Heal_The_Wounds_of_War
 	}
 	available = {
-		has_global_flag = CCW_Over
-		has_global_flag = ROC_taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_The_Campaign_to_Suppress_Counterrevolutionaries_availability_tt has_global_flag = CCW_Over }
+		custom_trigger_tooltip = { tooltip = PRC_50s_The_Campaign_to_Suppress_Counterrevolutionaries_availability_tt2 has_global_flag = ROC_taiwan }
 	}
 	completion_reward = {
         custom_effect_tooltip = PRC_unlock_Suppress_Counterrevolutionaries_decision_category
@@ -1391,7 +1446,6 @@ shared_focus = {
         hidden_effect = {
             PRC_Suppress_Counterrevolutionaries_startup = yes
         }
-        PRC_class_status_change = yes
 	}
 	ai_will_do = {
 		factor = 1
@@ -1491,8 +1545,6 @@ shared_focus = {
 	}
 	completion_reward = {
 		PRC_50s_administration_integration_in = yes
-		set_temp_variable = { temp_x = 1.5 }
-		PRC_50s_spend_money_tt = yes
 	}
 	ai_will_do = {
 		factor = 10
@@ -1579,18 +1631,9 @@ shared_focus = {
 	}
 	completion_reward = {
 		PRC_50s_Imperialist_forces_swap = yes
-        swap_ideas = {
-            remove_idea = policy_media_temp_1
-            add_idea = policy_media_temp_0
-        }
-        hidden_effect = {
-            remove_ideas = {
-                policy_media_temp_1
-                policy_media_temp_2
-                policy_media_temp_3
-                policy_media_temp_3a
-            }
-        }
+
+		set_temp_variable = { policy_target_temp = 1 }
+		swap_media_ideas = yes
 	}
 	ai_will_do = {
 		factor = 10
@@ -1745,9 +1788,9 @@ shared_focus = {
 		PRC_50s_administration_integration_in = yes
 		add_political_power = -25
 		set_temp_variable = { temp_v = 3 }
-		set_temp_variable = { temp_y = 5 }
+		set_temp_variable = { temp_influence = 5 }
 		PRC_CCCPC_leaders_influence_update = yes
-        set_temp_variable = { temp_class = -2 }
+        set_temp_variable = { temp_class = 1 }
         set_temp_variable = { temp_weight = 2 }
         set_temp_variable = { temp_opinion = 2 }
         PRC_class_status_change = yes
@@ -1822,14 +1865,14 @@ shared_focus = {
 	}
 	completion_reward = {
 		PRC_50s_administration_integration_in = yes
-		set_temp_variable = { temp_x = 10 }
-		PRC_50s_spend_money_tt = yes
 		set_temp_variable = { temp_v = 1 }
 		set_temp_variable = { temp_influence = 0.5 }
 		PRC_CCCPC_leaders_influence_update = yes
         set_temp_variable = { temp_v = 2 }
 		set_temp_variable = { temp_influence = 0.5 }
 		PRC_CCCPC_leaders_influence_update = yes
+		set_temp_variable = { corruption_change_temp = -0.02 }
+		cwic_change_corruption = yes
 	}
 	ai_will_do = {
 		factor = 1
@@ -1853,11 +1896,13 @@ shared_focus = {
 
 	}
 	completion_reward = {
-		set_temp_variable = { temp_x = 5 }
-		PRC_50s_gain_money_tt = yes
 		set_temp_variable = { temp_v = 1 }
-		set_temp_variable = { temp_y = -5 }
+		set_temp_variable = { temp_influence = -5 }
 		PRC_CCCPC_leaders_influence_update = yes
+		if = {
+			limit = { check_variable = { welfare_level_value < 20 } }
+			increase_welfare_rate = yes
+		}
 	}
 	ai_will_do = {
 		factor = 1
@@ -1910,7 +1955,7 @@ shared_focus = {
         set_temp_variable = { temp_weight = 1 }
         set_temp_variable = { temp_opinion = 1 }
         PRC_class_status_change = yes
-		add_ideas = PRC_50s_Urban_and_Rural_Party_Organisations
+		add_timed_idea = { idea = PRC_50s_Urban_and_Rural_Party_Organisations days = 540 }
 	}
 	ai_will_do = {
 		factor = 1
@@ -1939,21 +1984,10 @@ shared_focus = {
         set_temp_variable = { temp_opinion = 1 }
         PRC_class_status_change = yes
 		if = {
-
-            limit = {
-                has_idea = PRC_50s_Improvement_of_the_Status_of_Workers
-            }
-            swap_ideas = {
-                remove_idea = PRC_50s_Improvement_of_the_Status_of_Workers
-                add_idea = PRC_50s_Improvement_of_the_Status_of_Workers2
-            }
-        }
-        if = {
-            limit = {
-                NOT = { has_idea = PRC_50s_Improvement_of_the_Status_of_Workers }
-            }
-            add_ideas = PRC_50s_Improvement_of_the_Status_of_Workers
-        }
+			limit = { check_variable = { current_workers_policy < 4 } }
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_workers_ideas = yes
+		}
 	}
 	ai_will_do = {
 		factor = 1
@@ -1973,7 +2007,7 @@ shared_focus = {
 
 	}
 	completion_reward = {
-		add_ideas = PRC_50s_New_Intellectuals
+		add_timed_idea = { idea = PRC_50s_New_Intellectuals days = 540 }
         set_temp_variable = { temp_class = 10 }
         set_temp_variable = { temp_weight = 2 }
         set_temp_variable = { temp_opinion = -2 }
@@ -2081,7 +2115,7 @@ shared_focus = {
 		focus = PRC_50s_National_Census
 	}
 	available = {
-        has_country_flag = PRC_50s_Rework_event.67.t
+        custom_trigger_tooltip = { tooltip = PRC_50s_Adopt_The_New_People_s_Constitution_availability_tt has_country_flag = PRC_50s_Rework_event.67.t }
 	}
 	completion_reward = {
 		add_political_power = 50
@@ -2799,7 +2833,7 @@ shared_focus = {
 		focus = PRC_50s_Launch_Electrification_Campaign
 	}
 	available = {
-		has_country_flag = PRC_50s_Solve_The_Food_Crisis
+		custom_trigger_tooltip = { tooltip = PRC_50s_Solve_The_Food_Crisis_availability_tt has_country_flag = PRC_50s_Solve_The_Food_Crisis }
 	}
 	bypass = {
 		hidden_trigger = {
@@ -2876,8 +2910,7 @@ shared_focus = {
 			}
 			remove_ideas = PRC_50s_Food_supply_crisis_2
 		}
-		set_temp_variable = { temp_x = 5 }
-		PRC_50s_gain_money_tt = yes
+		step_towards_public = yes
 	}
 	ai_will_do = {
 		factor = 10
@@ -2900,8 +2933,8 @@ shared_focus = {
 
 	}
 	completion_reward = {
-		set_temp_variable = { temp_x = 5 }
-		PRC_50s_gain_money_tt = yes
+		set_temp_variable = { inflation_rate_change_temp = -0.5 }
+		cwic_modify_inflation_rate_effect = yes
 	}
 	ai_will_do = {
 		factor = 10
@@ -2918,8 +2951,8 @@ shared_focus = {
 		focus = PRC_50s_Heal_The_Wounds_of_War
 	}
 	available = {
-		has_global_flag = CCW_Over
-		has_global_flag = ROC_taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_Land_Reform_availability_tt has_global_flag = CCW_Over }
+		custom_trigger_tooltip = { tooltip = PRC_50s_Land_Reform_availability_tt2 has_global_flag = ROC_taiwan }
 	}
 	completion_reward = {
         custom_effect_tooltip = PRC_unlock_Land_Reform_decision_category
@@ -2949,8 +2982,6 @@ shared_focus = {
 
 	}
 	completion_reward = {
-		set_temp_variable = { temp_x = 10 }
-		PRC_50s_spend_money_tt = yes
 	}
 	ai_will_do = {
 		factor = 1
@@ -3034,10 +3065,10 @@ shared_focus = {
         add_to_variable = { Land_Reform_decison_days_remove = -8 tooltip = PRC_decrease_land_reform_days_tt }
 
 		set_temp_variable = { temp_v = 2 }
-		set_temp_variable = { temp_y = 1.5 }
+		set_temp_variable = { temp_influence = 1.5 }
 		PRC_CCCPC_leaders_influence_update = yes
 		set_temp_variable = { temp_v = 3 }
-		set_temp_variable = { temp_y = 1.5 }
+		set_temp_variable = { temp_influence = 1.5 }
 		PRC_CCCPC_leaders_influence_update = yes
         set_temp_variable = { temp_class = 4 }
         set_temp_variable = { temp_weight = 1 }
@@ -3076,13 +3107,8 @@ shared_focus = {
             }
             force_update_dynamic_modifier = yes
         }
-        effect_tooltip = {
-            swap_ideas = {
-                remove_idea = PRC_50s_National_Economic_Recovery_2
-                add_idea = PRC_50s_National_Economic_Recovery_6
-            }
-        }
-		unlock_decision_tooltip = PRC_50s_socialist_transformation_Water_conservancy_construction
+
+		unlock_decision_tooltip = PRC_50s_Land_Reform_Water_conservancy_construction
 	}
 	ai_will_do = {
 		factor = 1
@@ -3129,7 +3155,7 @@ shared_focus = {
 		set_temp_variable = { temp_influence = 0.5 }
 		PRC_CCCPC_leaders_influence_update = yes
 		set_temp_variable = { temp_v = 2 }
-		set_temp_variable = { temp_y = 1.5 }
+		set_temp_variable = { temp_influence = 1.5 }
 		PRC_CCCPC_leaders_influence_update = yes
         set_temp_variable = { temp_class = 4 }
         set_temp_variable = { temp_weight = -2 }
@@ -3178,7 +3204,7 @@ shared_focus = {
 
 
 		set_temp_variable = { temp_v = 3 }
-		set_temp_variable = { temp_y = 1.5 }
+		set_temp_variable = { temp_influence = 1.5 }
 		PRC_CCCPC_leaders_influence_update = yes
         set_temp_variable = { temp_class = 4 }
         set_temp_variable = { temp_weight = -1 }
@@ -3226,7 +3252,7 @@ shared_focus = {
         add_to_variable = { Land_Reform_decison_days_remove = -12 tooltip = PRC_decrease_land_reform_days_tt }
 
 		set_temp_variable = { temp_v = 2 }
-		set_temp_variable = { temp_y = 1.5 }
+		set_temp_variable = { temp_influence = 1.5 }
 		PRC_CCCPC_leaders_influence_update = yes
 
 
@@ -3277,7 +3303,7 @@ shared_focus = {
         add_to_variable = { Land_Reform_decison_days_remove = 8 tooltip = PRC_decrease_land_reform_days_tt }
 
 		set_temp_variable = { temp_v = 2 }
-		set_temp_variable = { temp_y = 1.5 }
+		set_temp_variable = { temp_influence = 1.5 }
 		PRC_CCCPC_leaders_influence_update = yes
 		set_temp_variable = { temp_v = 1 }
 		set_temp_variable = { temp_influence = 0.5 }
@@ -3319,7 +3345,7 @@ shared_focus = {
 		}
 	}
 	available = {
-		has_country_flag = PRC_50s_Rework_event.15.t
+		custom_trigger_tooltip = { tooltip = PRC_50s_Co-operative_Transformation_of_Agriculture_availability_tt has_country_flag = PRC_50s_Rework_event.15.t }
 	}
 	completion_reward = {
 		custom_effect_tooltip = unlock_focuses
@@ -3637,7 +3663,7 @@ shared_focus = {
         }
     }
 	available = {
-        NOT = { has_country_flag = PRC_Socialist_Transformation_begun }
+        custom_trigger_tooltip = { tooltip = PRC_50s_Reconcile_Labour_Conflicts_availability_tt NOT = { has_country_flag = PRC_Socialist_Transformation_begun } }
 	}
 	completion_reward = {
         subtract_from_variable = {
@@ -3768,7 +3794,7 @@ shared_focus = {
 		focus = PRC_50s_Tilt_towards_Public_Ownership_in_Taxation
 	}
 	available = {
-        NOT = { has_country_flag = PRC_Socialist_Transformation_begun }
+        custom_trigger_tooltip = { tooltip = PRC_50s_Equal_Public_And_Private_Taxation_availability_tt NOT = { has_country_flag = PRC_Socialist_Transformation_begun } }
 	}
 	completion_reward = {
         subtract_from_variable = {
@@ -3802,7 +3828,7 @@ shared_focus = {
 			tooltip = PRC_50s_dm_office_park_income_bonus_in
 		}
 		set_temp_variable = { temp_v = 2 }
-		set_temp_variable = { temp_y = 1.5 }
+		set_temp_variable = { temp_influence = 1.5 }
 		PRC_CCCPC_leaders_influence_update = yes
 	}
 	ai_will_do = {
@@ -3854,6 +3880,7 @@ shared_focus = {
 				days = 20
 			}
 		}
+		custom_effect_tooltip = PRC_50s_Tilt_towards_Public_Ownership_in_Taxation_effects_tt
 	}
 	ai_will_do = {
 		factor = 1
@@ -3878,7 +3905,7 @@ shared_focus = {
 		focus = PRC_50s_Anti-Capitalist_Movement
 	}
 	available = {
-		has_country_flag = PRC_Socialist_Transformation_begun
+		custom_trigger_tooltip = { tooltip = PRC_50s_Peace_Redemption_of_Capitalist_Industry_And_Commerce_availability_tt has_country_flag = PRC_Socialist_Transformation_begun }
 	}
 	completion_reward = {
         subtract_from_variable = {
@@ -3924,7 +3951,7 @@ shared_focus = {
 		focus = PRC_50s_Peace_Redemption_of_Capitalist_Industry_And_Commerce
 	}
 	available = {
-		has_country_flag = PRC_Socialist_Transformation_begun
+		custom_trigger_tooltip = { tooltip = PRC_50s_Anti-Capitalist_Movement_availability_tt has_country_flag = PRC_Socialist_Transformation_begun }
 	}
 	completion_reward = {
         add_to_variable = {
@@ -3954,6 +3981,7 @@ shared_focus = {
 				PRC_50s_five_anti_movement2
 			}
 		}
+		custom_effect_tooltip = PRC_50s_Anti-Capitalist_Movement_effects_tt
 	}
 	ai_will_do = {
 		factor = 1
@@ -4041,7 +4069,7 @@ shared_focus = {
 
 	}
 	completion_reward = {
-		set_temp_variable = { temp_x = 0 }
+		set_temp_variable = { temp_v = 0 }
 		set_temp_variable = { temp_influence = 0.5 }
 		PRC_CCCPC_leaders_influence_update = yes
 		set_temp_variable = { temp_v = 2 }
@@ -4075,7 +4103,7 @@ shared_focus = {
 
 	}
 	completion_reward = {
-		set_temp_variable = { temp_x = 0 }
+		set_temp_variable = { temp_v = 0 }
 		set_temp_variable = { temp_influence = 0.5 }
 		PRC_CCCPC_leaders_influence_update = yes
 		set_temp_variable = { temp_v = 2 }
@@ -4151,7 +4179,7 @@ shared_focus = {
         PRC_class_status_change = yes
 		}
 
-		set_temp_variable = { temp_x = 0 }
+		set_temp_variable = { temp_v = 0 }
 		set_temp_variable = { temp_influence = 0.5 }
 		PRC_CCCPC_leaders_influence_update = yes
 		set_temp_variable = { temp_v = 2 }
@@ -4504,8 +4532,8 @@ shared_focus = {
                 add_idea = PRC_50s_PLA_Ground_Force_1
             }
         }
-        add_to_variable = { PLAN_experience_gain_army = 0.03 }
-        add_to_variable = { PLAN_land_doctrine_cost_factor = -0.1 }
+        add_to_variable = { PLAGF_experience_gain_army = 0.03 }
+        add_to_variable = { PLAGF_land_doctrine_cost_factor = -0.1 }
         force_update_dynamic_modifier = yes
 		country_event = {
 			id = PRC_50s_Rework_event.44
@@ -4624,7 +4652,7 @@ shared_focus = {
 		focus = PRC_50s_Establish_Force_Publique_And_Air_Defence_Forces
 	}
 	available = {
-		has_country_flag = PRC_50s_Rework_event.67.t
+		custom_trigger_tooltip = { tooltip = PRC_50s_Establish_The_Central_Military_Commission_availability_tt has_country_flag = PRC_50s_Rework_event.67.t }
 	}
 	completion_reward = {
         effect_tooltip = {
@@ -4785,7 +4813,7 @@ shared_focus = {
 		add_to_variable  = { PLAGF_mechanized_attack_factor = 0.025 }
 		add_to_variable  = { PLAGF_mechanized_defence_factor = 0.025 }
 		add_to_variable  = { PLAGF_army_artillery_attack_factor = 0.025 }
-		add_to_variable  = { PLAGF_army_artillery_attack_factor = 0.025 }
+		add_to_variable  = { PLAGF_army_artillery_defence_factor = 0.025 }
 		add_to_variable  = { PLAGF_army_infantry_attack_factor = 0.05 }
 		add_to_variable  = { PLAGF_army_infantry_defence_factor = 0.05 }
 		add_to_variable  = { PLAGF_max_planning_factor = 0.05 }
@@ -4832,7 +4860,7 @@ shared_focus = {
 		add_to_variable  = { PLAGF_coordination_bonus = 0.02 }
 		add_to_variable  = { PLAGF_planning_speed = 0.025 }
 		add_to_variable  = { PLAGF_combat_width_factor = -0.05 }
-		add_to_variable  = { PLAGF_PLAGF_army_morale_factor = -0.075 }
+		add_to_variable  = { PLAGF_army_morale_factor = -0.075 }
         force_update_dynamic_modifier = yes
 
 
@@ -5130,6 +5158,7 @@ shared_focus = {
 				days = 100
 			}
 		}
+		custom_effect_tooltip = PRC_50s_A_Leap_Forward_for_The_Aviation_Industry_effects_tt
 	}
 }
 ##军事线
@@ -5222,7 +5251,7 @@ shared_focus = {
     }
     available = {
         has_completed_focus = PRC_50s_Liberate_The_Whole_of_China
-        always = no
+        custom_trigger_tooltip = { tooltip = PRC_50s_western_alignment_tt has_country_flag = PRC_50s_western_alignment_chosen country_exists = USA NOT = { has_war_with = USA } }
     }
     completion_reward = {
 
@@ -5295,8 +5324,8 @@ shared_focus = {
         focus = PRC_50s_Establish_Contacts_With_the_Outside_World
     }
     available = {
-		has_global_flag = CCW_Over
-		has_global_flag = ROC_taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_Recognized_by_The_People_s_Democracies_of_Europe_availability_tt has_global_flag = CCW_Over }
+		custom_trigger_tooltip = { tooltip = PRC_50s_Recognized_by_The_People_s_Democracies_of_Europe_availability_tt2 has_global_flag = ROC_taiwan }
 	}
     completion_reward = {
         PRC_50s_dip_international_credibility_change = yes
@@ -5310,7 +5339,8 @@ shared_focus = {
             id = PRC_Focus.21
             days = 1
         }
-    }
+		custom_effect_tooltip = PRC_50s_Recognized_by_The_People_s_Democracies_of_Europe_effects_tt
+	}
     ai_will_do = {
         factor = 1
         modifier = {
@@ -5347,15 +5377,21 @@ shared_focus = {
         focus = PRC_50s_Recognized_by_The_People_s_Democracies_of_Europe
     }
     completion_reward = {
-        add_political_power = 100
-        add_power_balance_value = {
-            id = PRC_Sino_Soviet_relations_bop
-            value = 0.15
-        }
-    }
+		if = {
+			limit = { country_exists = SOV NOT = { has_war_with = SOV } NOT = { has_country_flag = PRC_SOV_treaty_requested } }
+			set_country_flag = PRC_SOV_treaty_requested
+			SOV = { country_event = { id = PRC_50s_Rework_event.306 } }
+		}
+	}
     ai_will_do = {
         base = 1
     }
+	available = {
+		custom_trigger_tooltip = { tooltip = PRC_50s_soviet_request_ready_tt country_exists = SOV NOT = { has_war_with = SOV } }
+	}
+	bypass = {
+		NOT = { country_exists = SOV }
+	}
 }
 shared_focus = {
     id = PRC_50s_Contact_with_Capitalist_Countries
@@ -5418,14 +5454,17 @@ shared_focus = {
                 name = "Nikita Khrushchev"
                 ruling_only = yes
             }
-            has_completed_focus = SOV_accept_bulganins_proposition_khrushchov_elected_as_fs
         }
-    }
+		country_exists = SOV
+	}
     completion_reward = {
-        add_power_balance_modifier = {
-            id = PRC_Sino_Soviet_relations_bop
-            modifier = PRC_Sino_Soviet_split
-        }
+        if = {
+	limit = { custom_trigger_tooltip = { tooltip = PRC_50s_soviet_treaty_required_tt has_country_flag = PRC_SOV_treaty_accepted } }
+	add_power_balance_modifier = {
+	            id = PRC_Sino_Soviet_relations_bop
+	            modifier = PRC_Sino_Soviet_split
+	        }
+}
     }
     ai_will_do = {
         base = 1
@@ -5484,7 +5523,7 @@ shared_focus = {
         set_temp_variable = { temp_v = 1 }
         set_temp_variable = { temp_influence = -2 }
         PRC_CCCPC_leaders_influence_update = yes
-        set_temp_variable = { temp_x = 0 }
+        set_temp_variable = { temp_v = 0 }
         set_temp_variable = { temp_influence = -2 }
         PRC_CCCPC_leaders_influence_update = yes
     }
@@ -5517,12 +5556,15 @@ shared_focus = {
                 name = "Lavrentiy Beria"
                 ruling_only = yes
             }
-            has_completed_focus = SOV_declare_state_of_emergency
         }
-    }
+		country_exists = SOV
+	}
     completion_reward = {
-
-    }
+		if = {
+			limit = { country_exists = SOV SOV = { has_country_leader = { name = "Lavrentiy Beria" ruling_only = yes } } }
+			add_political_power = 25
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -5552,12 +5594,15 @@ shared_focus = {
                 name = "Georgy Malenkov"
                 ruling_only = yes
             }
-            has_completed_focus = SOV_oppose_bulganins_proposition_malenkov_elected_as_fs
         }
-    }
+		country_exists = SOV
+	}
     completion_reward = {
-
-    }
+		if = {
+			limit = { country_exists = SOV SOV = { has_country_leader = { name = "Georgy Malenkov" ruling_only = yes } } }
+			add_political_power = 25
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -5576,11 +5621,17 @@ shared_focus = {
         focus = PRC_50s_Strengthen_Defence_Cooperation_with_USSR
     }
     completion_reward = {
-
-    }
+		if = {
+			limit = { check_variable = { welfare_level_value < 20 } }
+			increase_welfare_rate = yes
+		}
+	}
     ai_will_do = {
         base = 1
     }
+	bypass = {
+		check_variable = { welfare_level_value > 19 }
+	}
 }
 shared_focus = {
     id = PRC_50s_Denounce_the_Beria_Coup
@@ -5596,10 +5647,13 @@ shared_focus = {
         focus = PRC_50s_Ignore_Political_Changes_in_USSR
     }
     completion_reward = {
-        add_power_balance_modifier = {
-            id = PRC_Sino_Soviet_relations_bop
-            modifier = PRC_Sino_Soviet_split
-        }
+        if = {
+	limit = { custom_trigger_tooltip = { tooltip = PRC_50s_soviet_treaty_required_tt has_country_flag = PRC_SOV_treaty_accepted } }
+	add_power_balance_modifier = {
+	            id = PRC_Sino_Soviet_relations_bop
+	            modifier = PRC_Sino_Soviet_split
+	        }
+}
         add_political_power = 50
         set_temp_variable = { temp_v = 1 }
         set_temp_variable = { temp_influence = 2 }
@@ -5673,11 +5727,15 @@ shared_focus = {
             }
 
         }
-
-    }
+		country_exists = SOV
+	}
     completion_reward = {
-
-    }
+		if = {
+			limit = { country_exists = SOV OR = { SOV = { has_country_leader = { name = "Lazar Kaganovich" ruling_only = yes } } AND = { date > 1953.10.1 SOV = { has_country_leader = { name = "Joseph Stalin" ruling_only = yes } } } } }
+			add_political_power = 25
+			custom_effect_tooltip = PRC_50s_soviet_policy_continues_tt
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -5767,21 +5825,31 @@ shared_focus = {
         focus = PRC_50s_Learn_from_The_Soviet_s_Industrial_Management_Experience
     }
     available = {
-        always = no
+        date > 1956.2.24
+        country_exists = SOV
     }
     completion_reward = {
-        remove_power_balance_modifier = {
-            id = PRC_Sino_Soviet_relations_bop
-            modifier = PRC_Sino_Soviet_friendship
-        }
-        add_power_balance_modifier = {
-            id = PRC_Sino_Soviet_relations_bop
-            modifier = PRC_Sino_Soviet_The_Twentieth_Congress_of_CPSU
-        }
+        if = {
+	limit = { custom_trigger_tooltip = { tooltip = PRC_50s_soviet_treaty_required_tt has_country_flag = PRC_SOV_treaty_accepted } }
+	remove_power_balance_modifier = {
+	            id = PRC_Sino_Soviet_relations_bop
+	            modifier = PRC_Sino_Soviet_friendship
+	        }
+}
+        if = {
+	limit = { custom_trigger_tooltip = { tooltip = PRC_50s_soviet_treaty_required_tt has_country_flag = PRC_SOV_treaty_accepted } }
+	add_power_balance_modifier = {
+	            id = PRC_Sino_Soviet_relations_bop
+	            modifier = PRC_Sino_Soviet_The_Twentieth_Congress_of_CPSU
+	        }
+}
     }
     ai_will_do = {
         base = 1
     }
+	bypass = {
+		NOT = { country_exists = SOV }
+	}
 }
 shared_focus = {
     id = PRC_50s_Gradual_Gap
@@ -5905,17 +5973,25 @@ shared_focus = {
         focus = PRC_50s_The_Twentieth_Congress_of_CPSU
     }
     available = {
-        always = no
+        date > 1956.10.23
+        country_exists = SOV
+        OR = { country_exists = POL country_exists = HUN }
     }
     completion_reward = {
-        add_power_balance_modifier = {
-            id = PRC_Sino_Soviet_relations_bop
-            modifier = PRC_Sino_Soviet_Polish_And_Hungarian_Events
-        }
+        if = {
+	limit = { custom_trigger_tooltip = { tooltip = PRC_50s_soviet_treaty_required_tt has_country_flag = PRC_SOV_treaty_accepted } }
+	add_power_balance_modifier = {
+	            id = PRC_Sino_Soviet_relations_bop
+	            modifier = PRC_Sino_Soviet_Polish_And_Hungarian_Events
+	        }
+}
     }
     ai_will_do = {
         base = 1
     }
+	bypass = {
+		OR = { NOT = { country_exists = SOV } NOR = { country_exists = POL country_exists = HUN } }
+	}
 }
 shared_focus = {
     id = PRC_50s_Reflect_on_The_Implementation_of_Democratic_Centralism
@@ -6046,11 +6122,11 @@ shared_focus = {
         set_temp_variable = { temp_v = 1 }
         set_temp_variable = { temp_influence = -2 }
         PRC_CCCPC_leaders_influence_update = yes
-        set_temp_variable = { temp_x = 0 }
+        set_temp_variable = { temp_v = 0 }
         set_temp_variable = { temp_influence = -2 }
         PRC_CCCPC_leaders_influence_update = yes
         set_temp_variable = { temp_v = 3 }
-        set_temp_variable = { temp_y = 4 }
+        set_temp_variable = { temp_influence = 4 }
         PRC_CCCPC_leaders_influence_update = yes
     }
     ai_will_do = {
@@ -6068,7 +6144,10 @@ shared_focus = {
         focus = PRC_50s_Continue_Sino-Soviet_Honeymoon
     }
     completion_reward = {
-        unlock_decision_tooltip = PRC_Sino_Soviet_relations_bop_Dispatch_of_Chinese_labor
+        if = {
+            limit = { country_exists = SOV }
+            SOV = { add_ideas = PRC_Sino_Soviet_relations_bop_Dispatch_of_Chinese_labor }
+        }
     }
     ai_will_do = {
         base = 1
@@ -6140,8 +6219,8 @@ shared_focus = {
         focus = PRC_50s_Establish_Contacts_With_the_Outside_World
     }
     available = {
-		has_global_flag = CCW_Over
-		has_global_flag = ROC_taiwan
+		custom_trigger_tooltip = { tooltip = PRC_50s_Recognized_by_The_People_s_Democracies_of_Asia_availability_tt has_global_flag = CCW_Over }
+		custom_trigger_tooltip = { tooltip = PRC_50s_Recognized_by_The_People_s_Democracies_of_Asia_availability_tt2 has_global_flag = ROC_taiwan }
 	}
     completion_reward = {
         PRC_50s_dip_international_credibility_change = yes
@@ -6155,7 +6234,8 @@ shared_focus = {
             id = PRC_Focus.22
             days = 1
         }
-    }
+		custom_effect_tooltip = PRC_50s_Recognized_by_The_People_s_Democracies_of_Asia_effects_tt
+	}
     ai_will_do = {
         factor = 1
         modifier = {
@@ -6309,7 +6389,7 @@ shared_focus = {
         focus = PRC_50s_Refuse_to_Recognize_McMahon_Line
     }
     available = {
-        has_global_flag = Bandung_Conference_flag
+        custom_trigger_tooltip = { tooltip = PRC_50s_Conced_on_The_Border_Issue_availability_tt has_global_flag = Bandung_Conference_flag }
     }
     completion_reward = {
         set_temp_variable = { temp_v = 1 }
@@ -6319,7 +6399,7 @@ shared_focus = {
         set_temp_variable = { temp_influence = -2 }
         PRC_CCCPC_leaders_influence_update = yes
         add_political_power = -50
-        IND = {
+        RAJ = {
             add_opinion_modifier = {
                 target = PRC
                 modifier = prc_50s_relation_improvement
@@ -6335,7 +6415,8 @@ shared_focus = {
                 days = 30
             }
         }
-    }
+		custom_effect_tooltip = PRC_50s_Conced_on_The_Border_Issue_effects_tt
+	}
     ai_will_do = {
         base = 1
     }
@@ -6354,17 +6435,17 @@ shared_focus = {
         focus = PRC_50s_Conced_on_The_Border_Issue
     }
     available = {
-        has_global_flag = Bandung_Conference_flag
+        custom_trigger_tooltip = { tooltip = PRC_50s_Refuse_to_Recognize_McMahon_Line_availability_tt has_global_flag = Bandung_Conference_flag }
     }
     completion_reward = {
         set_temp_variable = { temp_v = 1 }
         set_temp_variable = { temp_influence = 1 }
         PRC_CCCPC_leaders_influence_update = yes
-        set_temp_variable = { temp_x = 0 }
+        set_temp_variable = { temp_v = 0 }
         set_temp_variable = { temp_influence = 1 }
         PRC_CCCPC_leaders_influence_update = yes
         add_political_power = 50
-        IND = {
+        RAJ = {
             add_opinion_modifier = {
                 target = PRC
                 modifier = prc_50s_relation_worsen
@@ -6533,7 +6614,7 @@ shared_focus = {
     }
     completion_reward = {
         PRC_50s_Economic_cooperation_among_Asian_countries_change = yes
-        IND = {
+        RAJ = {
             random_owned_state = {
                 limit = {
                     free_building_slots = {
@@ -6585,7 +6666,7 @@ shared_focus = {
         set_temp_variable = { temp_v = 1 }
         set_temp_variable = { temp_influence = 1 }
         PRC_CCCPC_leaders_influence_update = yes
-        set_temp_variable = { temp_x = 0 }
+        set_temp_variable = { temp_v = 0 }
         set_temp_variable = { temp_influence = 1 }
         PRC_CCCPC_leaders_influence_update = yes
         every_state = {
@@ -6595,7 +6676,7 @@ shared_focus = {
                     is_core_of = TIB
                 }
                 any_neighbor_state = {
-                    is_owned_by = IND
+                    is_owned_by = RAJ
                 }
             }
             add_building_construction = {
@@ -6627,7 +6708,7 @@ shared_focus = {
         focus = PRC_50s_Import_Pakistani_Cotton
     }
     available = {
-        has_global_flag = Bandung_Conference_flag
+        custom_trigger_tooltip = { tooltip = PRC_50s_Carry_forward_The_Spirit_of_Bandung_Conference_availability_tt has_global_flag = Bandung_Conference_flag }
     }
     mutually_exclusive = {
         focus = PRC_50s_Ask_for_Aksai_Chin
@@ -6652,30 +6733,28 @@ shared_focus = {
         focus = PRC_50s_Recognized_by_The_People_s_Democracies_of_Asia
     }
     completion_reward = {
-        set_temp_variable = { temp_x = 5 }
-        PRC_50s_spend_money_tt = yes
-        add_political_power = 40
-        every_country = {
-            limit = {
-                OR = {
-                    tag = VIN
-                    tag = CAM
-                    tag = LAO
-                }
-            }
-            add_opinion_modifier = {
-                target = PRC
-                modifier = prc_50s_relation_improvement
-            }
-            reverse_add_opinion_modifier = {
-                target = PRC
-                modifier = prc_50s_relation_improvement
-            }
-        }
-    }
+		if = {
+			limit = { country_exists = VIN NOT = { has_global_flag = Indochina_War_Over } }
+			indochina_struggle_add_communist_diplomatic_points = yes
+		}
+		else_if = {
+			limit = { country_exists = VIN has_global_flag = Indochina_War_Over }
+			VIN = {
+				add_opinion_modifier = { target = PRC modifier = small_increase }
+				reverse_add_opinion_modifier = { target = PRC modifier = small_increase }
+			}
+		}
+	}
     ai_will_do = {
         base = 1
     }
+	available = {
+		country_exists = VIN
+	}
+	bypass = {
+		has_global_flag = Indochina_War_Over
+		NOT = { country_exists = VIN }
+	}
 }
 shared_focus = {
     id = PRC_50s_Aid_to_the_Mongolian_People_s_Republic
@@ -6691,8 +6770,6 @@ shared_focus = {
         date > 1955.01.01
     }
     completion_reward = {
-        set_temp_variable = { temp_x = 5 }
-        PRC_50s_spend_money_tt = yes
         add_political_power = 40
         every_country = {
             limit = {
@@ -6711,7 +6788,17 @@ shared_focus = {
                 modifier = prc_50s_relation_improvement
             }
         }
-    }
+		if = {
+			limit = { country_exists = MON NOT = { has_war_with = MON } NOT = { has_country_flag = PRC_50s_mon_aid_sent } }
+			set_country_flag = PRC_50s_mon_aid_sent
+			MON = { country_event = { id = PRC_50s_Rework_event.302 } }
+		}
+		else_if = {
+			limit = { NOT = { country_exists = MON } country_exists = MEN NOT = { has_war_with = MEN } NOT = { has_country_flag = PRC_50s_mon_aid_sent } }
+			set_country_flag = PRC_50s_mon_aid_sent
+			MEN = { country_event = { id = PRC_50s_Rework_event.302 } }
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -6834,8 +6921,6 @@ shared_focus = {
         }
     }
     completion_reward = {
-        set_temp_variable = { temp_x = 5 }
-        PRC_50s_spend_money_tt = yes
         add_political_power = 40
         EGY = {
             add_opinion_modifier = {
@@ -6847,7 +6932,12 @@ shared_focus = {
                 modifier = prc_50s_relation_improvement
             }
         }
-    }
+		if = {
+			limit = { country_exists = EGY NOT = { has_war_with = EGY } NOT = { has_country_flag = PRC_50s_egy_aid_sent } }
+			set_country_flag = PRC_50s_egy_aid_sent
+			EGY = { country_event = { id = PRC_50s_Rework_event.303 } }
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -6900,13 +6990,12 @@ shared_focus = {
     }
     completion_reward = {
         add_political_power = 100
-        set_temp_variable = { temp_x = 10 }
-        PRC_50s_spend_money_tt = yes
-        VIN = {
-            set_temp_variable = { temp_x = 10 }
-            PRC_50s_gain_money_tt = yes
-        }
-    }
+		if = {
+			limit = { country_exists = VIN NOT = { has_war_with = VIN } NOT = { has_country_flag = PRC_50s_vin_aid_sent } }
+			set_country_flag = PRC_50s_vin_aid_sent
+			VIN = { country_event = { id = PRC_50s_Rework_event.304 } }
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -6969,17 +7058,32 @@ shared_focus = {
     id = PRC_50s_reach_border_treaties_with_neighboring_countries
     icon = GFX_PRC_50s_reach_border_treaties_with_neighboring_countries
     cost = 3.6
-    x = 0
+    x = 1
     y = 7
     relative_position_id = PRC_50s_Recognized_by_The_People_s_Democracies_of_Asia
     prerequisite = {
         focus = PRC_50s_Pan-Asian_Diplomacy
     }
     completion_reward = {
-    }
+		if = {
+			limit = { NOT = { has_country_flag = PRC_50s_border_pact_requested } any_neighbor_country = { exists = yes NOT = { has_war_with = ROOT } NOT = { has_non_aggression_pact_with = ROOT } } }
+			set_country_flag = PRC_50s_border_pact_requested
+			set_country_flag = PRC_50s_border_pact_pending
+			random_neighbor_country = {
+				limit = { exists = yes NOT = { has_war_with = ROOT } NOT = { has_non_aggression_pact_with = ROOT } }
+				country_event = { id = PRC_50s_Rework_event.308 }
+			}
+		}
+	}
     ai_will_do = {
         base = 1
     }
+	available = {
+		any_neighbor_country = { exists = yes NOT = { has_war_with = ROOT } NOT = { has_non_aggression_pact_with = ROOT } }
+	}
+	bypass = {
+		NOT = { any_neighbor_country = { exists = yes NOT = { has_war_with = ROOT } NOT = { has_non_aggression_pact_with = ROOT } } }
+	}
 }
 shared_focus = {
     id = PRC_50s_Turn_to_Revolutionary_Diplomacy
@@ -7015,11 +7119,12 @@ shared_focus = {
         set_temp_variable = { temp_v = 1 }
         set_temp_variable = { temp_influence = 1 }
         PRC_CCCPC_leaders_influence_update = yes
-        set_temp_variable = { temp_x = 0 }
+        set_temp_variable = { temp_v = 0 }
         set_temp_variable = { temp_influence = -1 }
         PRC_CCCPC_leaders_influence_update = yes
         PRC_50s_Economic_cooperation_among_Asian_countries_de = yes
-    }
+		custom_effect_tooltip = PRC_50s_Turn_to_Revolutionary_Diplomacy_effects_tt
+	}
     ai_will_do = {
         base = 1
     }
@@ -7120,7 +7225,7 @@ shared_focus = {
         has_completed_focus = PRC_50s_Pan-Asian_Diplomacy
     }
     completion_reward = {
-        set_temp_variable = { temp_x = 0 }
+        set_temp_variable = { temp_v = 0 }
         set_temp_variable = { temp_influence = 1 }
         PRC_CCCPC_leaders_influence_update = yes
         every_neighbor_country = {
@@ -7311,18 +7416,21 @@ shared_focus = {
     }
 
     completion_reward = {
-        KPA = {
-            give_military_access = PRC
-        }
-    }
+		if = {
+			limit = { country_exists = KPA country_exists = KOR KPA = { has_war_with = KOR } NOT = { has_country_flag = PRC_KPA_access_requested } }
+			set_country_flag = PRC_KPA_access_requested
+			KPA = { country_event = { id = PRC_50s_Rework_event.307 } }
+		}
+	}
     available = {
-        KPA = {
-                has_war_with = KOR
-        }
-    }
+		custom_trigger_tooltip = { tooltip = PRC_50s_korea_access_ready_tt country_exists = KPA country_exists = KOR KPA = { has_war_with = KOR } }
+	}
     ai_will_do = {
         base = 1000
     }
+	bypass = {
+		OR = { NOT = { country_exists = KPA } NOT = { country_exists = KOR } AND = { date > 1953.12.31 NOT = { KPA = { has_war_with = KOR } } } }
+	}
 }
 shared_focus = {
     id = PRC_50s_Adapt_to_The_Korean_Battlefield
@@ -7346,12 +7454,13 @@ shared_focus = {
     }
     completion_reward = {
         add_to_variable = {
-            equipment_capture_factor = 0.1
+            PLAGF_equipment_capture_factor = 0.1
             tooltip = PRC_50s_People_s_Liberation_Army_land_change
         }
         add_to_variable = {
-            supply_consumption_factor = -0.05
+            PLAGF_supply_consumption_factor = -0.05
         }
+        force_update_dynamic_modifier = yes
     }
     ai_will_do = {
         base = 1
@@ -7489,11 +7598,7 @@ shared_focus = {
         focus = PRC_50s_Sign_A_Ceasefire_Agreement
     }
     available = {
-        NOT = {
-        KOR = {
-            country_exists  = yes
-         }
-        }
+        NOT = { country_exists = KOR }
     }
     completion_reward = {
         KPA = {
@@ -7519,8 +7624,6 @@ shared_focus = {
         focus = PRC_50s_Reunification_of_The_Korean_Peninsula
     }
     completion_reward = {
-        set_temp_variable = { temp_x = 10 }
-        PRC_50s_spend_money_tt = yes
         add_political_power = 40
         KPA = {
             random_owned_state = {
@@ -7538,7 +7641,12 @@ shared_focus = {
                 }
             }
         }
-    }
+		if = {
+			limit = { country_exists = KPA NOT = { has_war_with = KPA } NOT = { has_country_flag = PRC_50s_kpa_aid_sent } }
+			set_country_flag = PRC_50s_kpa_aid_sent
+			KPA = { country_event = { id = PRC_50s_Rework_event.305 } }
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -7563,8 +7671,6 @@ shared_focus = {
         }
     }
     completion_reward = {
-        set_temp_variable = { temp_x = 10 }
-        PRC_50s_spend_money_tt = yes
         give_guarantee = KPA
         KPA = { give_guarantee = PRC }
         give_military_access = KPA
@@ -7584,10 +7690,12 @@ shared_focus = {
                     instant_build = yes
                 }
             }
-            set_temp_variable = { temp_x = 10 }
-            PRC_50s_gain_money_tt = yes
         }
-    }
+		if = {
+			limit = { country_exists = KPA NOT = { has_war_with = KPA } }
+			add_opinion_modifier = { target = KPA modifier = small_increase }
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -7615,8 +7723,6 @@ shared_focus = {
     available = {
     }
     completion_reward = {
-        set_temp_variable = { temp_x = 5 }
-        PRC_50s_spend_money_tt = yes
         KOR = {
             add_opinion_modifier = {
                 target = PRC
@@ -7640,10 +7746,12 @@ shared_focus = {
                     instant_build = yes
                 }
             }
-            set_temp_variable = { temp_v = 1 }
-            PRC_50s_gain_money_tt = yes
         }
-    }
+		if = {
+			limit = { country_exists = KOR NOT = { has_war_with = KOR } }
+			add_opinion_modifier = { target = KOR modifier = small_increase }
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -7701,8 +7809,6 @@ shared_focus = {
         focus = PRC_50s_Instigate_Yan_an_Faction_Coup
     }
     completion_reward = {
-        set_temp_variable = { temp_x = 5 }
-        PRC_50s_spend_money_tt = yes
         KPA = {
             add_opinion_modifier = {
                 target = PRC
@@ -7726,10 +7832,12 @@ shared_focus = {
                     instant_build = yes
                 }
             }
-            set_temp_variable = { temp_v = 1 }
-            PRC_50s_gain_money_tt = yes
         }
-    }
+		if = {
+			limit = { country_exists = KPA NOT = { has_war_with = KPA } }
+			add_opinion_modifier = { target = KPA modifier = small_increase }
+		}
+	}
     ai_will_do = {
         base = 1
     }
@@ -7758,7 +7866,7 @@ shared_focus = {
     }
     completion_reward = {
         #custom_effect_tooltip = PRC_50s_Instigate_Yan_an_Faction_Coup_tt
-        custom_effect_tooltip = WIP
+        custom_effect_tooltip = PRC_50s_Instigate_Yan_an_Faction_Coup_wip_tt
     }
 }
 ##外交线
@@ -7810,7 +7918,12 @@ shared_focus = {
         date > 1953.01.01
     }
     completion_reward = {
-        add_research_slot = 1
+        if = {
+	limit = { check_variable = { development_level_value < 4 } }
+	set_temp_variable = { policy_level_target_temp = development_level_value }
+	add_to_temp_variable = { policy_level_target_temp = 1 }
+	cwic_set_development_policy = yes
+}
         set_country_flag = PRC_The_First_Five-year_Plan_flag
         unlock_decision_category_tooltip = PRC_50s_The_First_Five-year_Plan_categories
         activate_mission = PRC_50s_The_First_Five-year_Plan_mission
@@ -7842,7 +7955,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
         unlock_decision_tooltip = PRC_1_FYP_develop_wasteland
         617 = {
             add_building_construction = {
@@ -7900,7 +8012,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -8 } cwic_change_money = yes
         614 = {
             add_building_construction = {
                 type = infrastructure
@@ -7977,7 +8088,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -15 } cwic_change_money = yes
         716 = {
             add_building_construction = {
                 type = industrial_complex
@@ -8025,7 +8135,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -22 } cwic_change_money = yes
         714 = {
             add_building_construction = {
                 type = arms_factory
@@ -8076,8 +8185,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -20 } cwic_change_money = yes
-        unlock_decision_tooltip = PRC_1_FYP_construction_of_thermal_power_plant
         614 = {
             add_building_construction = {
                 type = fossil_fuel_powerplant
@@ -8160,7 +8267,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -9 } cwic_change_money = yes
         597 = {
             add_building_construction = {
                 type = industrial_complex
@@ -8197,20 +8303,25 @@ shared_focus = {
         focus = PRC_50s_Construct_Chemical_Plants
     }
     available = {
-        has_country_flag = {  # Fixed: set_country_flag is an effect, not a trigger - changed into has_country_flag
-            flag = PRC_50s_first_fyp_flag
-        }
         custom_trigger_tooltip = {
             tooltip = PRC_50s_first_fyp_flag
             NOT = { has_country_flag = PRC_50s_first_fyp_flag }
         }
     }
     completion_reward = {
-
-    }
+		random_owned_state = {
+			limit = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT NOT = { development_level_five_check = yes } }
+			custom_effect_tooltip = PRC_50s_core_development_10_tt
+			set_temp_variable = { development_progress_change = 10 }
+			cwic_add_development_progress = yes
+		}
+	}
     ai_will_do = {
         base = 1
     }
+	bypass = {
+		NOT = { any_owned_state = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT NOT = { development_level_five_check = yes } } }
+	}
 }
 shared_focus = {
     id = PRC_50s_Mineral_Extraction
@@ -8352,7 +8463,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -12 } cwic_change_money = yes
         621 = {
             add_building_construction = {
                 type = steel_factory
@@ -8381,7 +8491,6 @@ shared_focus = {
                 instant_build = yes
             }
         }
-        unlock_decision_tooltip = PRC_1_FYP_Steel_Plant_Construction
     }
     ai_will_do = {
         base = 1
@@ -8409,7 +8518,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -12 } cwic_change_money = yes
         606 = {
             add_building_construction = {
                 type = tungsten_factory
@@ -8424,7 +8532,6 @@ shared_focus = {
                 instant_build = yes
             }
         }
-        unlock_decision_tooltip = PRC_1_FYP_non_ferrous_metal_processing_plants_construction
     }
     ai_will_do = {
         base = 1
@@ -8452,7 +8559,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -12 } cwic_change_money = yes
         283 = {
             add_building_construction = {
                 type = synthetic_refinery
@@ -8460,7 +8566,6 @@ shared_focus = {
                 instant_build = yes
             }
         }
-        unlock_decision_tooltip = PRC_1_FYP_Refinery_Construction
     }
     ai_will_do = {
         base = 1
@@ -8555,7 +8660,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -12 } cwic_change_money = yes
         328 = {
             add_building_construction = {
                 type = arms_factory
@@ -8593,7 +8697,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -12 } cwic_change_money = yes
         716 = {
             add_building_construction = {
                 type = arms_factory
@@ -8627,7 +8730,6 @@ shared_focus = {
             days = 50
             value = 1
         }
-        set_temp_variable = { money_change_temp = -6 } cwic_change_money = yes
         621 = {
             add_building_construction = {
                 type = arms_factory
@@ -8668,7 +8770,6 @@ shared_focus = {
             value = 1
         }
 		unlock_decision_tooltip = PRC_1_FYP_develop_wasteland
-        set_temp_variable = { money_change_temp = -5 } cwic_change_money = yes
         random_owned_state = {
             limit = {
                 state_population > 5000000
@@ -8745,9 +8846,12 @@ shared_focus = {
         set_temp_variable = { temp_class = 11 }
         set_temp_variable = { temp_weight = 10 }
         set_temp_variable = { temp_opinion = 10 }
+        PRC_class_status_change = yes
 
         set_temp_variable = { temp_class = 12 }
         set_temp_variable = { temp_weight = 10 }
+        set_temp_variable = { temp_opinion = 10 }
+        PRC_class_status_change = yes
         set_country_flag = {
             flag = PRC_50s_first_fyp_flag
             days = 50
@@ -8936,7 +9040,8 @@ shared_focus = {
         set_variable = { PRC_50s_The_Two_Hundred_Policy_open_var = 0 }
         unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_Praise_for_the_Communist_Party
         unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_Silence_on_key_issues
-    }
+		custom_effect_tooltip = PRC_50s_Establish_The_Two_Hundred_Policy_effects_tt
+	}
     ai_will_do = {
         base = 1
     }
@@ -9145,7 +9250,8 @@ shared_focus = {
         set_temp_variable = { temp_weight = 1 }
         set_temp_variable = { temp_opinion = 1 }
         PRC_class_status_change = yes
-    }
+		custom_effect_tooltip = PRC_50s_Adhere_to_Mass_Line_effects_tt
+	}
     ai_will_do = {
         base = 1
     }
@@ -9244,7 +9350,7 @@ shared_focus = {
         set_temp_variable = { temp_influence = -1 }
         PRC_CCCPC_leaders_influence_update = yes
 
-        set_temp_variable = { temp_x = 11450 }
+        set_temp_variable = { temp_x = 10 }
         PRC_50s_The_Two_Hundred_Policy_open_var_change = yes
         unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_Rewarding_innovative_inventions
         unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_Strengthen_the_knowledge_of_party_members
@@ -9267,7 +9373,8 @@ shared_focus = {
         unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_Establishment_of_a_vindication_committee
         unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_China_s_Secret_Report
         unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_Opposing_the_Party_World
-    }
+		custom_effect_tooltip = PRC_50s_Let_The_National_People_s_Congress_Go_effects_tt
+	}
     ai_will_do = {
         base = 1
     }
@@ -9638,7 +9745,8 @@ shared_focus = {
             unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_Prepare_expert_symposiums
             unlock_decision_tooltip = PRC_50s_The_Two_Hundred_Policy_Down_with_the_Zhang_Luo_League
         }
-    }
+		custom_effect_tooltip = PRC_50s_Prepare_to_Counter-offense_Against_The_Counter-revolutionaries_effects_tt
+	}
     ai_will_do = {
         base = 1
     }
@@ -10134,7 +10242,7 @@ shared_focus = {
     }
     completion_reward = {
         set_temp_variable = { temp_v = 2 }
-        set_temp_variable = { temp_y = -4 }
+        set_temp_variable = { temp_influence = -4 }
         PRC_CCCPC_leaders_influence_update = yes
         set_temp_variable = { temp_v = 3 }
         set_temp_variable = { temp_influence = -1 }
@@ -10856,8 +10964,9 @@ shared_focus = {
         }
     }
     completion_reward = {
-
-    }
+		custom_effect_tooltip = PRC_mitigate_famine_risk_tt
+		PRC_glf_mitigate_famine_effect = yes
+	}
     ai_will_do = {
         base = 1
     }
@@ -11577,11 +11686,9 @@ shared_focus = {
     y = 11
     relative_position_id = PRC_50s_Empower_Local_Governments
     prerequisite = {
-        focus = PRC_50s_Prioritise_Urban_Food_Supply
-    }
-    prerequisite = {
-        focus = PRC_50s_Campaign_to_Oppose_Share_out_in_Private_the_Harvests_They_Concealed
-    }
+		focus = PRC_50s_Prioritise_Urban_Food_Supply
+		focus = PRC_50s_Campaign_to_Oppose_Share_out_in_Private_the_Harvests_They_Concealed
+	}
     available = {
         custom_trigger_tooltip = {
             tooltip = PRC_GLF_focus_mission_tt1
@@ -11670,7 +11777,8 @@ shared_focus = {
         set_temp_variable = { temp_weight = -2 }
         set_temp_variable = { temp_opinion = -2 }
         PRC_class_status_change = yes
-        set_temp_variable = { PRC_party_unity = -1 }
+        set_temp_variable = { temp_party_unity = -1 }
+        PRC_CCCPC_party_unity_update = yes
     }
     ai_will_do = {
         base = 1
@@ -12058,9 +12166,7 @@ shared_focus = {
         focus = PRC_50s_Adhere_to_The_Commune_System
     }
     available = {
-        has_country_flag = PRC_GLF_Return_to_the_Production_Team_System_decision
-    }
-    available = {
+        custom_trigger_tooltip = { tooltip = PRC_50s_Weaken_Communal_Centralisation_availability_tt has_country_flag = PRC_GLF_Return_to_the_Production_Team_System_decision }
         custom_trigger_tooltip = {
             tooltip = PRC_GLF_focus_mission_tt1
             check_variable = {
@@ -12070,6 +12176,7 @@ shared_focus = {
             }
         }
     }
+
     completion_reward = {
 
     }
@@ -12099,9 +12206,7 @@ shared_focus = {
         focus = PRC_50s_Weaken_Communal_Centralisation
     }
     available = {
-        has_country_flag = PRC_GLF_Promote_Xushui-style_Communism_decision
-    }
-    available = {
+        custom_trigger_tooltip = { tooltip = PRC_50s_Adhere_to_The_Commune_System_availability_tt has_country_flag = PRC_GLF_Promote_Xushui-style_Communism_decision }
         custom_trigger_tooltip = {
             tooltip = PRC_GLF_focus_mission_tt1
             check_variable = {
@@ -12111,6 +12216,7 @@ shared_focus = {
             }
         }
     }
+
     completion_reward = {
 
     }
@@ -12144,7 +12250,7 @@ shared_focus = {
         }
     }
     available = {
-        has_country_flag = PRC_lushan_meeting_unlock_flag
+        custom_trigger_tooltip = { tooltip = PRC_50s_Lushan_Meeting_availability_tt has_country_flag = PRC_lushan_meeting_unlock_flag }
     }
     allow_branch = {
         NOT = {
@@ -12237,8 +12343,15 @@ shared_focus = {
 
     }
     completion_reward = {
-
-    }
+		random_owned_state = {
+			limit = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT NOT = { development_level_five_check = yes } }
+			custom_effect_tooltip = PRC_50s_core_development_15_tt
+			set_temp_variable = { development_progress_change = 15 }
+			cwic_add_development_progress = yes
+		}
+		custom_effect_tooltip = PRC_exacerbate_risk_of_famine_tt3
+		PRC_glf_exacerbate_famine_effect_3 = yes
+	}
     ai_will_do = {
         base = 1
     }
@@ -12258,8 +12371,9 @@ shared_focus = {
 
     }
     completion_reward = {
-
-    }
+		custom_effect_tooltip = PRC_mitigate_famine_risk_tt
+		PRC_glf_mitigate_famine_effect = yes
+	}
     ai_will_do = {
         base = 1
     }
@@ -12278,8 +12392,10 @@ shared_focus = {
 
     }
     completion_reward = {
-
-    }
+		custom_effect_tooltip = PRC_50s_end_overheating_tt
+		add_to_variable = { PRC_GLF_rash_advance_var = -5 }
+		clamp_variable = { var = PRC_GLF_rash_advance_var min = 0 }
+	}
     ai_will_do = {
         base = 1
     }
@@ -12301,8 +12417,9 @@ shared_focus = {
 
     }
     completion_reward = {
-
-    }
+		custom_effect_tooltip = PRC_exacerbate_risk_of_famine_tt3
+		PRC_glf_exacerbate_famine_effect_3 = yes
+	}
     ai_will_do = {
         base = 1
     }
@@ -12324,21 +12441,29 @@ shared_focus = {
 
     }
     completion_reward = {
-
-    }
+		random_owned_state = {
+			limit = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT NOT = { development_level_five_check = yes } OR = { state = 605 state = 601 state = 607 state = 606 state = 597 } }
+			custom_effect_tooltip = PRC_50s_core_development_10_tt
+			set_temp_variable = { development_progress_change = 10 }
+			cwic_add_development_progress = yes
+		}
+	}
+	bypass = {
+		NOT = { any_owned_state = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT NOT = { development_level_five_check = yes } OR = { state = 605 state = 601 state = 607 state = 606 state = 597 } } }
+	}
 }
 shared_focus = {
     id = PRC_Another_face_of_New_China
-    icon = GFX_unknown
+    icon = GFX_PRC_50s_Integrate_Three_Regions_Revolution_Government
     cost = 0.7
     x = 74
     y = 3
     available = {  # Fixed: changed from trigger (invalid) to available
-        check_variable = {
+        custom_trigger_tooltip = { tooltip = PRC_Another_face_of_New_China_availability_tt check_variable = {
             var = PRC_new_democracy_focus_var
             value = 1
             compare = equals
-        }
+        } }
     }
 
      allow_branch = {
@@ -12350,21 +12475,20 @@ shared_focus = {
 			}
         }
     }
-    available = {
 
-    }
     mutually_exclusive = {
 
     }
     completion_reward = {
-    }
+		add_stability = 0.02
+	}
     ai_will_do = {
         factor = 1
     }
 }
 shared_focus = {
     id = PRC_transfer_of_power_to_the_Supreme_Council_of_State
-    icon = GFX_unknown
+    icon = GFX_generic_focus_politics_parliament_handshake
     cost = 1.5
     x = 72
     y = 4
@@ -12387,7 +12511,7 @@ shared_focus = {
 }
 shared_focus = {
     id = PRC_regular_supreme_meeting
-    icon = GFX_unknown
+    icon = GFX_TheBurgosMeeting
     cost = 1.5
     x = 76
     y = 4
@@ -12564,6 +12688,7 @@ shared_focus = {
             value = 0
             compare = equals
         }
+        always = no
     }
     allow_branch = {
         NOT = {
@@ -12584,9 +12709,7 @@ shared_focus = {
             }
         }
     }
-    available = {
-        always = no
-    }
+
     mutually_exclusive = {
     }
     prerequisite = {
@@ -12610,8 +12733,8 @@ shared_focus = {
     allow_branch = {
     }
     available = {
-
-    }
+		custom_trigger_tooltip = { tooltip = PRC_50s_soviet_request_ready_tt country_exists = SOV NOT = { has_war_with = SOV } }
+	}
     mutually_exclusive = {
         focus = PRC_G_Put_aside_the_disputea_with_the_White_Area_Clique_Faction
     }
@@ -12622,10 +12745,18 @@ shared_focus = {
 
     }
     completion_reward = {
-    }
+		if = {
+			limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+			add_opinion_modifier = { target = SOV modifier = small_increase }
+			reverse_add_opinion_modifier = { target = SOV modifier = small_increase }
+		}
+	}
     ai_will_do = {
         factor = 1
     }
+	bypass = {
+		NOT = { country_exists = SOV }
+	}
 }
 shared_focus = {
     id = PRC_G_Put_aside_the_disputea_with_the_White_Area_Clique_Faction
@@ -12648,7 +12779,8 @@ shared_focus = {
 
     }
     completion_reward = {
-    }
+		add_stability = 0.02
+	}
     ai_will_do = {
         factor = 1
     }
@@ -12675,15 +12807,22 @@ shared_focus = {
 
     }
     completion_reward = {
-    }
+		if = {
+			limit = { check_variable = { army_level_value < 20 } }
+			increase_military_policy = yes
+		}
+	}
     ai_will_do = {
         factor = 1
     }
+	bypass = {
+		check_variable = { army_level_value > 19 }
+	}
 }
 shared_focus = {
     id = PRC_G_Carry_out_the_work_of_reconstructing_party_history
     icon = GFX_Generic_Construction
-    cost = 0.7
+    cost = 3
     x = 74
     y = 11
     allow_branch = {
@@ -12702,7 +12841,8 @@ shared_focus = {
 
     }
     completion_reward = {
-    }
+		add_political_power = 25
+	}
     ai_will_do = {
         factor = 1
     }
@@ -12729,10 +12869,19 @@ shared_focus = {
 
     }
     completion_reward = {
-    }
+		random_owned_state = {
+			limit = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT NOT = { development_level_five_check = yes } }
+			custom_effect_tooltip = PRC_50s_core_development_15_tt
+			set_temp_variable = { development_progress_change = 15 }
+			cwic_add_development_progress = yes
+		}
+	}
     ai_will_do = {
         factor = 1
     }
+	bypass = {
+		NOT = { any_owned_state = { is_owned_by = ROOT is_controlled_by = ROOT is_core_of = ROOT NOT = { development_level_five_check = yes } } }
+	}
 }
 shared_focus = {
     id = PRC_G_Review_the_work_status_of_cadres
@@ -12756,7 +12905,8 @@ shared_focus = {
         focus = PRC_G_Carry_out_the_work_of_reconstructing_party_history
     }
     completion_reward = {
-    }
+		add_stability = 0.01
+	}
     ai_will_do = {
         factor = 1
     }
@@ -12783,10 +12933,17 @@ shared_focus = {
         focus = PRC_G_Carry_out_the_work_of_reconstructing_party_history
     }
     completion_reward = {
-    }
+		if = {
+			limit = { check_variable = { education_level_value < 20 } }
+			increase_education_rate = yes
+		}
+	}
     ai_will_do = {
         factor = 1
     }
+	bypass = {
+		check_variable = { education_level_value > 19 }
+	}
 }
 shared_focus = {
     id = PRC_G_Take_down_China_Shvernik
@@ -12810,7 +12967,9 @@ shared_focus = {
         focus = PRC_G_Strengthen_professional_training_for_party_members
     }
     completion_reward = {
-    }
+		add_stability = 0.02
+		add_political_power = -25
+	}
     ai_will_do = {
         factor = 1
     }

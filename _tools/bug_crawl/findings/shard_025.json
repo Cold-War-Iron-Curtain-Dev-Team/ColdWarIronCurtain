@@ -1,0 +1,42 @@
+[
+  {
+    "file": "common/scripted_effects/USA_1980s_scripted_effects.txt",
+    "line": 292,
+    "category": "copy-paste",
+    "summary": "setup_USA_Modern_Racial_Discrimination adds War_on_Drugs_Modifier instead of the racism modifier, so the RACISM_* variables it sets are never applied.",
+    "evidence": "add_dynamic_modifier = { modifier = War_on_Drugs_Modifier } followed by set_variable RACISM_STAB_PENALTY/RACISM_PROD_PENALTY/RACISM_BUSINESS_BONUS. Those variables are read only by USA_racial_discrimination_dynamic_modifier (common/dynamic_modifiers/IC_dynamic_modifiers.txt:823), which nothing in the mod ever adds.",
+    "suggested_fix": "modifier = USA_racial_discrimination_dynamic_modifier"
+  },
+  {
+    "file": "common/scripted_effects/UN_Voting.txt",
+    "line": 312,
+    "category": "other",
+    "summary": "The monthly infamy 'decay' subtracts -0.25, which adds 0.25 badboy every month to every country instead of decaying it.",
+    "evidence": "subtract_from_variable = { badboy = -0.25 }. Every other term in monthly_infamy_calc adds to badboy and nothing else lowers it, so infamy only ratchets up to the clamp of 100. arab_league_voting_scripted_effects.txt:99-100 has the same pattern.",
+    "suggested_fix": "subtract_from_variable = { badboy = 0.25 } (and clamp after the additions)"
+  },
+  {
+    "file": "common/scripted_effects/Space_Equipment_Effects.txt",
+    "line": 230,
+    "category": "copy-paste",
+    "summary": "Solid Core Nuclear propulsion reuses propulsion_id 23, which Nuclear Pulse Sail already uses (line 222); id 22 is never used and Inertial Confinement Fusion Pulse jumps to 33.",
+    "evidence": "line 216 enable_inertial_confinement_fusion_pulse: propulsion_id = 33; line 222 enable_nuclear_pulse_sail_propulsion: propulsion_id = 23; line 230 enable_solid_core_nuclear_propulsion: propulsion_id = 23. The sequence otherwise runs 1-32, so the ids collide and lookups by id are ambiguous.",
+    "suggested_fix": "line 216 propulsion_id = 22; line 222 propulsion_id = 23 (unchanged); renumber the nuclear-thermal block so it has no duplicates, or ICF = 22 and Pulse Sail = 23 with Solid Core given a free id such as 33"
+  },
+  {
+    "file": "common/scripted_effects/UN_Scripted_Effects.txt",
+    "line": 528,
+    "category": "dead-end",
+    "summary": "Membership resolution (action 17) fires news_event UN_RESOLUTION.50, which is not defined, when the WIP content rule is on.",
+    "evidence": "if = { limit = { cwic_wip_content_enabled = yes } news_event = UN_RESOLUTION.50 }. No 'id = UN_RESOLUTION.50' exists in events/ (United_Nations.txt defines .40, .41, .1000 and so on). This confirms the Phase 1 finding.",
+    "suggested_fix": null
+  },
+  {
+    "file": "common/scripted_effects/USA_Indochina_Effects.txt",
+    "line": 111,
+    "category": "copy-paste",
+    "summary": "USA_indochina_negotiating_table_push gives 175 points in every branch, so the phase-based tiering the comment describes does nothing.",
+    "evidence": "phase 8 -> usa_indo_b_points = 175; phase 7 -> 175; else -> 175. The comment on line 110 says the push is 'worth most near the bottom of the ladder'.",
+    "suggested_fix": null
+  }
+]

@@ -1,0 +1,152 @@
+[
+ {
+  "file": "common/decisions/Cambodian_Civil_War.txt",
+  "line": 67,
+  "category": "copy-paste",
+  "summary": "KMP_External_Support reads VIN.kmp_funding for manpower and XP instead of KMP's own camp or funding value.",
+  "evidence": "set_temp_variable = { manpower_gain = VIN.kmp_funding } / army_xp_gain = VIN.kmp_funding",
+  "suggested_fix": "use global_kmp_funding (computed below) or KMP's own variable",
+  "shard": "shard_057",
+  "id": "C0498"
+ },
+ {
+  "file": "common/decisions/Cambodian_Civil_War.txt",
+  "line": 134,
+  "category": "always-true",
+  "summary": "The Increase/Decrease_CAM_Funding visible block uses OR of NOT government checks, which is always true, so communist countries see the anti-communist funding decisions too.",
+  "evidence": "OR = { NOT = { has_government = communism } NOT = { has_government = maoism } NOT = { has_government = trotskyism } } (also line 153).",
+  "suggested_fix": "NOT = { OR = { has_government = communism has_government = maoism has_government = trotskyism } }",
+  "shard": "shard_057",
+  "id": "C0499"
+ },
+ {
+  "file": "common/decisions/Cambodian_Civil_War.txt",
+  "line": 193,
+  "category": "var-unset",
+  "summary": "CAM_External_Support never resets global_cam_funding before summing, so the total grows every 30-day cycle.",
+  "evidence": "every_country = { add_to_variable = { CAM.global_cam_funding = cam_funding } } with no set_variable = { global_cam_funding = 0 }; KMP_External_Support resets its total at line 73.",
+  "suggested_fix": "add set_variable = { global_cam_funding = 0 } before every_country",
+  "shard": "shard_057",
+  "id": "C0500"
+ },
+ {
+  "file": "common/decisions/Contra_Insurgency.txt",
+  "line": 314,
+  "category": "copy-paste",
+  "summary": "The The_Contras mission re-activates The_SSNP instead of itself.",
+  "evidence": "complete_effect = { activate_mission = The_SSNP } inside The_Contras.",
+  "suggested_fix": "activate_mission = The_Contras",
+  "shard": "shard_057",
+  "id": "C0497"
+ },
+ {
+  "file": "common/decisions/Cuban_Insurgency.txt",
+  "line": 43,
+  "category": "copy-paste",
+  "summary": "crush_batista_loyalists was copied from the Croatian Crusader insurgency: checks crusader_insurgency and state 163 (Osijek) instead of anti_castro_insurgency and Cuban state 1769.",
+  "evidence": "has_country_flag = crusader_insurgency / check_variable = { crusader_insurgency < 5 } / divisions_in_state = { state = 163 } / 163 = { clr_state_flag = batista_loyalist_hideout ... }; 163-Osijek.txt, while anti_castro_revolt uses 1769 (Matanzas) and anti_castro_insurgency.",
+  "suggested_fix": "Replace crusader_insurgency with anti_castro_insurgency (lines 43-44) and state 163 with 1769 (lines 49, 65).",
+  "shard": "shard_058",
+  "id": "C0502"
+ },
+ {
+  "file": "common/decisions/Cuban_Insurgency.txt",
+  "line": 105,
+  "category": "dead-end",
+  "summary": "CUB_bomb_insurgents fires events CUB_insurgency_bombing.0/.1 which do not exist (no namespace defined anywhere).",
+  "evidence": "country_event = CUB_insurgency_bombing.1 / country_event = CUB_insurgency_bombing.0 (lines 105,108); grep finds no add_namespace or event definition.",
+  "suggested_fix": null,
+  "shard": "shard_058",
+  "id": "C0501"
+ },
+ {
+  "file": "common/decisions/Cyprus_Emergency.txt",
+  "line": 103,
+  "category": "copy-paste",
+  "summary": "EOKA cleanup scopes state 163 (Osijek, Croatia) instead of a Cyprus state (183 Greek Cyprus); same in Liquidate_The_EOKA at line 178.",
+  "evidence": "163 = { clr_state_flag = eoka_target remove_province_modifier = { static_modifiers = { insurgency_tier1 } ... } } at lines 103 and 178; EOKA decisions elsewhere use 183/912/915.",
+  "suggested_fix": "Change 163 to 183 at lines 103 and 178.",
+  "shard": "shard_058",
+  "id": "C0503"
+ },
+ {
+  "file": "common/decisions/Cyprus_Emergency.txt",
+  "line": 128,
+  "category": "copy-paste",
+  "summary": "Liquidate_The_EOKA requires >4 divisions in Ukrainian states 89, 243, 73, 80, 91 (copied from a UPA decision) instead of Cyprus states.",
+  "evidence": "divisions_in_state state = 89 / 243 / 73 / 80 / 91 -> 89-Stanislavskaya, 243-Ternopolskaya, 73-Zakarpatskaya, 80-Chernovitskaya, 91-Lvovskaya Oblast.",
+  "suggested_fix": "Use Cyprus states 183, 912, 915 (as in The_EOKA).",
+  "shard": "shard_058",
+  "id": "C0504"
+ },
+ {
+  "file": "common/decisions/DMC_Insurgency.txt",
+  "line": 13,
+  "category": "copy-paste",
+  "summary": "caamano_insurgency activation uses pro_bosch_insurgency < 99 (inverted vs the sibling pattern > 99), so the Bosch victory mission activates while the insurgency is low; cancel_trigger only = 100.",
+  "evidence": "activation: check_variable = { pro_bosch_insurgency < 99 }; cancel_trigger: check_variable = { pro_bosch_insurgency = 100 }. Cuban/Crusader equivalents use > 99 activation and < 100 cancel.",
+  "suggested_fix": "activation: check_variable = { pro_bosch_insurgency > 99 }; cancel_trigger: check_variable = { pro_bosch_insurgency < 100 }.",
+  "shard": "shard_058",
+  "id": "C0505"
+ },
+ {
+  "file": "common/decisions/DMC_Insurgency.txt",
+  "line": 72,
+  "category": "copy-paste",
+  "summary": "crush_caamano_rebels clears variable/flag caamano_insurgency (the decision name) instead of pro_bosch_insurgency, so the insurgency is never ended.",
+  "evidence": "clear_variable = caamano_insurgency / clr_country_flag = caamano_insurgency; caamano_insurgency is never set anywhere, all other decisions use pro_bosch_insurgency.",
+  "suggested_fix": "clear_variable = pro_bosch_insurgency; clr_country_flag = pro_bosch_insurgency.",
+  "shard": "shard_058",
+  "id": "C0506"
+ },
+ {
+  "file": "common/decisions/ECSC.txt",
+  "line": 221,
+  "category": "copy-paste",
+  "summary": "FRA gets country flag EPC_Formed while the other five members get EPC_formed, and IC_FRA scripted loc checks EPC_formed.",
+  "evidence": "FRA = { set_country_flag = EPC_Formed } vs BEL..ITA set_country_flag = EPC_formed; IC_FRA_localisation.txt:330,344 has_country_flag = EPC_formed.",
+  "suggested_fix": "set_country_flag = EPC_formed at line 221.",
+  "shard": "shard_058",
+  "id": "C0508"
+ },
+ {
+  "file": "common/decisions/ECSC.txt",
+  "line": 490,
+  "category": "always-false",
+  "summary": "ECSC miners decisions check global flag ECSC_formed which is never set; the vote sets ECSC_Formed_Global.",
+  "evidence": "visible = { has_global_flag = ECSC_formed } at lines 490 and 517; only set_global_flag = ECSC_Formed_Global (line 46) exists.",
+  "suggested_fix": "has_global_flag = ECSC_Formed_Global at lines 490 and 517.",
+  "shard": "shard_058",
+  "id": "C0507"
+ },
+ {
+  "file": "common/decisions/ECSC.txt",
+  "line": 878,
+  "category": "other",
+  "summary": "eu_political_power_stored and eu_military_training are never reset after their three-year missions, so once a threshold is reached every later rerolled mission auto-succeeds.",
+  "evidence": "Timeout effects at 693-893 and 1049-1189 only clear the global flag; grep shows no set_variable/clear_variable for either variable anywhere in the mod.",
+  "suggested_fix": "In each timeout_effect add FRA = { set_variable = { eu_political_power_stored = 0 } } / set_variable = { eu_military_training = 0 }.",
+  "shard": "shard_058",
+  "id": "C0510"
+ },
+ {
+  "file": "common/decisions/ECSC.txt",
+  "line": 937,
+  "category": "copy-paste",
+  "summary": "ECSC_Launch_Military_Excercise is gated on eu_political_power_stored < 2500 (copied from Contribute_Political_Power) instead of the military training counter.",
+  "evidence": "available = { check_variable = { FRA.eu_political_power_stored < 2500 } ... } while it adds to FRA.eu_military_training and the mission checks eu_military_training > 5.",
+  "suggested_fix": "Replace with check_variable = { FRA.eu_military_training < 6 } (or remove).",
+  "shard": "shard_058",
+  "id": "C0509"
+ },
+ {
+  "file": "common/decisions/ENG.txt",
+  "line": 1849,
+  "category": "always-false",
+  "summary": "H_Bomb_UK requires NOT atomic_weapons_armament_0, but A_Bomb_UK grants that tech, so the H-bomb is unavailable once the A-bomb is built; it should require it.",
+  "evidence": "available = { has_tech = atomic_weapons NOT = { has_tech = atomic_weapons_armament_I } NOT = { has_tech = atomic_weapons_armament_0 } }; A_Bomb_UK remove_effect: set_technology = {atomic_weapons_armament_0 = 1}.",
+  "suggested_fix": "Replace NOT = { has_tech = atomic_weapons_armament_0 } with has_tech = atomic_weapons_armament_0.",
+  "shard": "shard_058",
+  "id": "C0511"
+ }
+]

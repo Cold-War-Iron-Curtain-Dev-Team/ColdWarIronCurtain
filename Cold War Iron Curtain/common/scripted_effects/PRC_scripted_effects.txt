@@ -34,7 +34,7 @@ PRC_Lose_CCW = {
 			remove_ideas = CHI_Inflation_small
 			remove_ideas = CHI_Inflation_small2
 			remove_ideas = CHI_Inflation_small3
-			remove_ideas = CHI_Inflation_small2
+			remove_ideas = CHI_Inflation_small4
 			remove_ideas = CHI_disorganized_military_old
 			remove_ideas = CHI_disorganized_military_old2
 			remove_ideas = CHI_disorganized_military
@@ -46,13 +46,14 @@ PRC_Lose_CCW = {
 			remove_ideas = CHI_disorganized_military7
 			remove_ideas = CHI_disorganized_military8
 			remove_ideas = CHI_disorganized_military9
-			add_ideas = organized_crime_problem
-			add_ideas = banditry2
+			set_temp_variable = { corruption_change_temp = 0.03 }
+			cwic_change_corruption = yes
+			add_timed_idea = { idea = banditry2 days = 540 }
 			add_ideas = CHI_land_reform_issue_1
 			add_ideas = CHI_Disorganized_Kuomintang_1
 			add_ideas = CHI_Legacy_of_the_inadequate_US_Army_Structure_1
 			add_ideas = KMT_Economic_aftermath_of_civil_war_1
-			add_ideas = KMT_educational_Reform_5
+			add_timed_idea = { idea = KMT_educational_Reform_5 days = 540 }
 
 			country_event = { id = KMT_punishments.6 days = 3}
 
@@ -138,15 +139,8 @@ PRC_Lose_CCW = {
 		set_state_owner_to = MON
 	}
 	PRC = {
-		SOV = {
-			add_to_array = {
-				sphere_tag_list = PRC.id
-			}
-		}
-		set_country_flag = Is_In_Sphere
-		set_variable = {
-			Sphere_Leader = SOV.id
-		}
+		set_temp_variable = { New_sphere_leader = SOV.id }
+		add_to_sphere = yes
 		load_focus_tree = PRC_SOV_50s
 		hidden_effect = {
 			set_country_flag = PRC_SOV
@@ -551,12 +545,25 @@ ROC_lose_CCW = {
 		retire_character = CHI_Ma_Hongkui
 
 
-		set_capital = {
-			state = 593
+		if = {
+			limit = { owns_state = 593 controls_state = 593 }
+			set_capital = { state = 593 }
+		}
+		else_if = {
+			limit = { owns_state = 591 controls_state = 591 }
+			set_capital = { state = 591 }
 		}
 		hidden_effect = {
 
-			complete_national_focus = CHI_CIVILWAR_our_darkest_hour
+			if = {
+				limit = { has_focus_tree = ROC_50s_Civil_War }
+				if = {
+					limit = { NOT = { has_completed_focus = CHI_CIVILWAR_our_darkest_hour } }
+					complete_national_focus = CHI_CIVILWAR_our_darkest_hour
+				}
+				# A forced completion can fail on the defence route or an already bypassed focus.
+				CHI_CCW_queue_retreat = yes
+			}
 			remove_ideas = CHI_communist_uprisings
 			remove_ideas = CHI_disorganized_military_old
 			remove_ideas = CHI_disorganized_military_old2
@@ -572,12 +579,6 @@ ROC_lose_CCW = {
 			remove_ideas = CHI_Warlord_Armies
 		}
 		news_event = news.1009
-		every_owned_state = {
-			limit = {
-				is_owned_by = PRC
-			}
-			add_contested_owner = CHI
-		}
 		every_owned_state = {
 			limit = {
 				is_core_of = PRC
@@ -596,6 +597,7 @@ ROC_lose_CCW = {
 				}
 			}
 			transfer_state_to = PRC
+			add_contested_owner = CHI
 		}
 	}
 	hidden_effect = {

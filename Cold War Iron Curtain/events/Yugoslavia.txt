@@ -69,6 +69,104 @@ news_event = {
 	}
 }
 
+# Union proposal. ROOT = proposed partner, FROM = Yugoslavia.
+country_event = {
+	id = YUG_INTEGRATION.10
+	title = YUG_INTEGRATION.10.t
+	desc = YUG_INTEGRATION.10.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = YUG_INTEGRATION.10.a
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 has_opinion = { target = FROM value < 0 } }
+			modifier = { factor = 0.2 check_variable = { Sphere_Leader = SOV.id } }
+			modifier = { factor = 3 is_subject_of = FROM }
+		}
+		custom_effect_tooltip = YUG_INTEGRATION.10.a.tt
+		FROM = { country_event = { id = YUG_INTEGRATION.11 } }
+	}
+	option = {
+		name = YUG_INTEGRATION.10.b
+		ai_chance = { base = 50 }
+		FROM = { country_event = { id = YUG_INTEGRATION.12 } }
+	}
+}
+
+# Acceptance, rechecked before annexation. ROOT = Yugoslavia, FROM = partner.
+country_event = {
+	id = YUG_INTEGRATION.11
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = {
+				FROM = {
+					exists = yes
+					NOT = { has_war_with = ROOT }
+					OR = {
+						is_subject = no
+						is_subject_of = ROOT
+					}
+				}
+			}
+			if = {
+				limit = { FROM = { tag = PDG } }
+				news_event = YUG_INTEGRATION.1
+				set_cosmetic_tag = YUG_GRE_UNION
+			}
+			else = {
+				set_country_flag = YUG_union_with_@FROM
+			}
+			FROM = {
+				every_core_state = { add_core_of = ROOT }
+			}
+			annex_country = {
+				target = FROM
+				transfer_troops = yes
+			}
+			if = {
+				limit = {
+					NOT = { tag = PDG }
+					OR = {
+						has_country_flag = YUG_union_with_BUL
+						has_country_flag = YUG_union_with_ALB
+					}
+					OR = {
+						has_country_flag = YUG_union_with_BUL
+						NOT = { country_exists = BUL }
+					}
+					OR = {
+						has_country_flag = YUG_union_with_ALB
+						NOT = { country_exists = ALB }
+					}
+				}
+				news_event = yug.20
+				set_cosmetic_tag = YUG_Greater_Balkan
+				set_party_name = {
+					ideology = trotskyism
+					long_name = "Savez Komunista Balkana"
+					name = "SKB"
+				}
+			}
+		}
+	}
+}
+
+# Refused. ROOT = Yugoslavia, FROM = partner.
+country_event = {
+	id = YUG_INTEGRATION.12
+	title = YUG_INTEGRATION.12.t
+	desc = YUG_INTEGRATION.12.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = { name = YUG_INTEGRATION.12.a }
+}
+
 #tito grows old 1970
 
 country_event = {
@@ -465,12 +563,10 @@ country_event = {
 		ai_chance = {
 			factor = 5
 		}
-		effect_tooltip = {
-			create_country_leader = {
-				name = "Lazar Koliševski"
-				picture = "Lazar_Kolisevski.dds"
-				ideology = stalinism
-			}
+		create_country_leader = {
+			name = "Lazar Koliševski"
+			picture = "Lazar_Kolisevski.dds"
+			ideology = stalinism
 		}
 	}
 	option = {
@@ -1195,7 +1291,7 @@ country_event = {
 				yug_bosnian_opinion = 3
 			}
 			clamp_variable = {
-				var = yug_croatian_opinion
+				var = yug_bosnian_opinion
 				min = 0
 				max = 100
 			}
@@ -1426,8 +1522,8 @@ country_event = {
 			idea = drought
 			days = 60
 		}
-		set_variable = { THIS.idea_len_@token:DDR_idea_first_five_year_plan = 60 }
-		set_variable = { THIS.idea_date_@token:DDR_idea_first_five_year_plan = global.num_days }	
+		set_variable = { THIS.idea_len_@token:drought = 60 }
+		set_variable = { THIS.idea_date_@token:drought = global.num_days }
 		add_stability = -0.15
 		set_temp_variable = { yug_tempvar = -5 }
 		YUG_change_rof_var = yes							
@@ -1449,8 +1545,8 @@ country_event = {
 			idea = drought
 			days = 240
 		}
-		set_variable = { THIS.idea_len_@token:DDR_idea_first_five_year_plan = 240 }
-		set_variable = { THIS.idea_date_@token:DDR_idea_first_five_year_plan = global.num_days }	
+		set_variable = { THIS.idea_len_@token:drought = 240 }
+		set_variable = { THIS.idea_date_@token:drought = global.num_days }
 		add_stability = -0.2
 		set_temp_variable = { yug_tempvar = -55 }
 		YUG_change_rof_var = yes						
@@ -1496,62 +1592,150 @@ country_event = {
 
 country_event = {
 	id = YUG_1950s.7
-	immediate = {
-	}
 	title = YUG_1950s.7.t
 	desc = YUG_1950s.7.d
 	picture = GFX_report_BCR_Negotiations_of_berlin
 	is_triggered_only = yes
-	option = {
-		ai_chance = { base = 90 }
-		name = YUG_1950s.7.a		
-		diplomatic_relation = {
-		    country = YUG
-		    relation = non_aggression_pact
-		    active = yes
-		}
-		YUG = {
-			country_event = {
-				id = YUG_1950s.9
-			}
-		}	
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		OR = { tag = TUR tag = GRE }
 	}
 	option = {
+		name = YUG_1950s.7.a
+		ai_chance = { base = 90 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				OR = { tag = TUR tag = GRE }
+			}
+			diplomatic_relation = { country = YUG relation = non_aggression_pact active = yes }
+			YUG = {
+				if = {
+					limit = {
+						ROOT = { tag = TUR }
+					}
+					set_country_flag = YUG_ANKARA_TUR_ACCEPTED
+				}
+				if = {
+					limit = {
+						ROOT = { tag = GRE }
+					}
+					set_country_flag = YUG_ANKARA_GRE_ACCEPTED
+				}
+				country_event = YUG_1950s.9
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.7.b
 		ai_chance = { base = 10 }
-		name = YUG_1950s.7.b		
-	}	
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				OR = { tag = TUR tag = GRE }
+			}
+			YUG = {
+				if = {
+					limit = {
+						ROOT = { tag = TUR }
+					}
+					set_country_flag = YUG_ANKARA_TUR_DECLINED
+				}
+				if = {
+					limit = {
+						ROOT = { tag = GRE }
+					}
+					set_country_flag = YUG_ANKARA_GRE_DECLINED
+				}
+			}
+		}
+	}
 }
 
 country_event = {
 	id = YUG_1950s.8
-	immediate = {
-	}
 	title = YUG_1950s.8.t
 	desc = YUG_1950s.8.d
 	picture = GFX_report_BCR_Negotiations_of_berlin
 	is_triggered_only = yes
-	option = {
-		ai_chance = { base = 90 }
-		name = YUG_1950s.8.a		
-		diplomatic_relation = {
-		    country = YUG
-		    relation = guarantee
-		    active = yes
-		}
-		YUG = {
-			diplomatic_relation = {
-			    country = ROOT
-			    relation = guarantee
-			    active = yes
-			}		
-			country_event = {
-				id = YUG_1950s.9
-			}
-		}	
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		OR = { tag = TUR tag = GRE }
 	}
 	option = {
+		name = YUG_1950s.8.a
+		ai_chance = { base = 90 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				OR = { tag = TUR tag = GRE }
+			}
+			YUG = {
+				if = {
+					limit = {
+						ROOT = { tag = TUR }
+					}
+					set_country_flag = YUG_BLED_TUR_ACCEPTED
+				}
+				if = {
+					limit = {
+						ROOT = { tag = GRE }
+					}
+					set_country_flag = YUG_BLED_GRE_ACCEPTED
+				}
+				if = {
+					limit = {
+						country_exists = TUR
+						country_exists = GRE
+						NOT = { has_war_with = TUR }
+						NOT = { has_war_with = GRE }
+						has_country_flag = YUG_BLED_TUR_ACCEPTED
+						has_country_flag = YUG_BLED_GRE_ACCEPTED
+						NOT = { has_country_flag = YUG_BLED_SETTLED }
+						NOT = { has_global_flag = balkan_pact_formed }
+					}
+					set_country_flag = YUG_BLED_SETTLED
+					set_global_flag = balkan_pact_formed
+					diplomatic_relation = { country = TUR relation = guarantee active = yes }
+					TUR = { diplomatic_relation = { country = YUG relation = guarantee active = yes } }
+					diplomatic_relation = { country = GRE relation = guarantee active = yes }
+					GRE = { diplomatic_relation = { country = YUG relation = guarantee active = yes } }
+					set_temp_variable = { yug_tempvar = 10 }
+					YUG_change_mildef_var = yes
+					country_event = YUG_1950s.9
+				}
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.8.b
 		ai_chance = { base = 10 }
-		name = YUG_1950s.8.b		
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				OR = { tag = TUR tag = GRE }
+			}
+			YUG = {
+				if = {
+					limit = {
+						ROOT = { tag = TUR }
+					}
+					set_country_flag = YUG_BLED_TUR_DECLINED
+				}
+				if = {
+					limit = {
+						ROOT = { tag = GRE }
+					}
+					set_country_flag = YUG_BLED_GRE_DECLINED
+				}
+			}
+		}
 	}
 }
 
@@ -1656,7 +1840,7 @@ country_event = {
 	option = {
 		name = YUG_1950s.12.a	
 		add_popularity = {
-			ideology = social_democratic
+			ideology = Social_Democratic
 			popularity = -0.1
 		}		
 		add_popularity = {
@@ -1664,7 +1848,7 @@ country_event = {
 			popularity = -0.1
 		}		
 		add_popularity = {
-			ideology = liberal_conservatism
+			ideology = Liberal_Conservatism
 			popularity = -0.1
 		}																
 		add_popularity = {
@@ -1690,7 +1874,7 @@ country_event = {
 		name = YUG_NATO.1.a2
 		YUG = {
 			transfer_state = 756
-			add_ideas = nato_member
+			NATO_join = yes
 		}
 		756 = {
 			set_demilitarized_zone = no
@@ -1789,6 +1973,11 @@ country_event = {
 	desc = yug_annex.1.d
 	picture = GFX_YUG_NATO_3
 	is_triggered_only = yes
+	trigger = {
+		tag = SOV
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+	}
 	option = {
 		name = yug_annex.1.a2
 		ai_chance = {
@@ -1976,6 +2165,11 @@ country_event = {
 	desc = yug_annex.25.d
 	picture = GFX_YUG_NATO_3
 	is_triggered_only = yes
+	trigger = {
+		tag = ALB
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+	}
 	option = {
 		name = yug_annex.25.a
 		retire_character = ALB_Enver_Hoxha
@@ -2238,7 +2432,7 @@ country_event = {
 		news_event = YUG.59
 		every_country = {
 			limit = {
-				has_idea = nato_member
+				is_nato_member = yes
 			}
 			add_opinion_modifier = {
 				target = YUG
@@ -2530,7 +2724,7 @@ country_event = {
 		name = YUG.65.a
 		if = {
 			limit = {
-				has_idea = YUG_croatian_spring_1
+				has_idea = YUG_idea_croatian_spring_1
 			}
 			swap_ideas = {
 				remove_idea = YUG_idea_croatian_spring_1
@@ -3033,5 +3227,205 @@ country_event = {
 		ai_chance = {
 			factor = 0
 		}
+	}
+}
+
+country_event = {
+	id = YUG_1950s.20
+	title = YUG_1950s.20.t
+	desc = YUG_1950s.20.d
+	picture = GFX_report_BCR_Negotiations_of_berlin
+	is_triggered_only = yes
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		tag = SOV
+	}
+	option = {
+		name = YUG_1950s.20.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				tag = SOV
+			}
+			if = {
+				limit = {
+					YUG = { has_country_flag = YUG_BELGRADE_PENDING }
+				}
+				set_variable = { trade_embargo_check^YUG = 0 }
+				every_country = {
+					limit = {
+						is_puppet_of = SOV
+						OR = { tag = BUL tag = ROM tag = HUN tag = ALB tag = CZE tag = POL tag = DDR }
+					}
+					set_variable = { trade_embargo_check^YUG = 0 }
+				}
+				YUG = {
+					set_variable = { trade_embargo_check^SOV = 0 }
+					if = {
+						limit = {
+							country_exists = BUL
+							BUL = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^BUL = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = ROM
+							ROM = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^ROM = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = HUN
+							HUN = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^HUN = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = ALB
+							ALB = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^ALB = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = CZE
+							CZE = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^CZE = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = POL
+							POL = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^POL = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = DDR
+							DDR = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^DDR = 0 }
+					}
+					clr_country_flag = YUG_BELGRADE_PENDING
+					set_country_flag = YUG_BELGRADE_CONSENT
+					add_political_power = 25
+					add_stability = 0.025
+					custom_effect_tooltip = YUG_warsawpact_lift_embargo
+				}
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.20.b
+		ai_chance = { factor = 10 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				tag = SOV
+			}
+			YUG = {
+				if = {
+					limit = {
+						has_country_flag = YUG_BELGRADE_PENDING
+					}
+					clr_country_flag = YUG_BELGRADE_PENDING
+					set_country_flag = YUG_BELGRADE_DECLINED
+				}
+			}
+		}
+	}
+}
+
+country_event = {
+	id = YUG_1950s.21
+	title = YUG_1950s.21.t
+	desc = YUG_1950s.21.d
+	picture = GFX_report_BCR_Negotiations_of_berlin
+	is_triggered_only = yes
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		tag = USA
+	}
+	option = {
+		name = YUG_1950s.21.a
+		ai_chance = { factor = 80 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				tag = USA
+			}
+			if = {
+				limit = {
+					YUG = { NOT = { has_country_flag = YUG_USA_PLAN_LOAN_ACCEPTED } }
+				}
+				save_global_event_target_as = cwic_loan_lender
+				YUG = {
+					set_country_flag = YUG_USA_PLAN_LOAN_ACCEPTED
+					set_temp_variable = { purchase_amount_temp = 1 }
+					set_temp_variable = { lender_temp = 11 }
+					set_temp_variable = { loan_years_temp = 15 }
+					set_temp_variable = { loan_interest_temp = 3 }
+					set_temp_variable = { loan_no_payout_temp = 0 }
+					cwic_take_loan = yes
+				}
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.21.b
+		ai_chance = { factor = 20 }
+	}
+}
+
+country_event = {
+	id = YUG_1950s.22
+	title = YUG_1950s.22.t
+	desc = YUG_1950s.22.d
+	picture = GFX_report_BCR_Negotiations_of_berlin
+	is_triggered_only = yes
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		tag = SOV
+	}
+	option = {
+		name = YUG_1950s.22.a
+		ai_chance = { factor = 80 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				tag = SOV
+			}
+			if = {
+				limit = {
+					YUG = { NOT = { has_country_flag = YUG_SOV_PLAN_LOAN_ACCEPTED } }
+				}
+				save_global_event_target_as = cwic_loan_lender
+				YUG = {
+					set_country_flag = YUG_SOV_PLAN_LOAN_ACCEPTED
+					set_temp_variable = { purchase_amount_temp = 1 }
+					set_temp_variable = { lender_temp = 11 }
+					set_temp_variable = { loan_years_temp = 15 }
+					set_temp_variable = { loan_interest_temp = 2 }
+					set_temp_variable = { loan_no_payout_temp = 0 }
+					cwic_take_loan = yes
+				}
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.22.b
+		ai_chance = { factor = 20 }
 	}
 }
