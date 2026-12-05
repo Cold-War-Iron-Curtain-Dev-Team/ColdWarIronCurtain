@@ -1070,6 +1070,10 @@ COMECON_monthly_tick = {
 						is_ai = yes
 						check_variable = { COMECON_satisfaction < 50 }
 						NOT = { has_country_flag = COMECON_req_year }
+						OR = {
+							SOV = { is_ai = yes }
+							NOT = { SOV = { has_country_flag = COMECON_req_pending } }
+						}
 					}
 					random_list = {
 						60 = { }
@@ -1143,38 +1147,39 @@ COMECON_request_exit = {
 }
 
 COMECON_submit_request = {
-	save_global_event_target_as = COMECON_REQ_MEMBER
 	if = {
 		limit = { SOV = { is_ai = no } }
-		SOV = { country_event = { id = COMECON.510 } }
+		SOV = {
+			set_country_flag = { flag = COMECON_req_pending days = 75 }
+			country_event = { id = COMECON.510 }
+		}
 	}
-	if = {
-		limit = { SOV = { is_ai = yes } }
-		SOV = { COMECON_ai_resolve_request = yes }
+	else = {
+		COMECON_ai_resolve_request = yes
 	}
 }
 
 COMECON_ai_resolve_request = {
 	if = {
-		limit = { event_target:COMECON_REQ_MEMBER = { check_variable = { COMECON_req_kind = 1 } } }
+		limit = { check_variable = { COMECON_req_kind = 1 } }
 		if = {
-			limit = { check_variable = { currentMoney > 50 } event_target:COMECON_REQ_MEMBER = { check_variable = { COMECON_satisfaction < 40 } } }
+			limit = { check_variable = { SOV.currentMoney > 50 } check_variable = { COMECON_satisfaction < 40 } }
 			COMECON_grant_request = yes
 		}
 		else = { COMECON_refuse_request = yes }
 	}
 	else_if = {
-		limit = { event_target:COMECON_REQ_MEMBER = { check_variable = { COMECON_req_kind = 2 } } }
+		limit = { check_variable = { COMECON_req_kind = 2 } }
 		if = {
-			limit = { check_variable = { currentMoney > 0 } }
+			limit = { check_variable = { SOV.currentMoney > 0 } }
 			COMECON_grant_request = yes
 		}
 		else = { COMECON_refuse_request = yes }
 	}
 	else_if = {
-		limit = { event_target:COMECON_REQ_MEMBER = { check_variable = { COMECON_req_kind = 3 } } }
+		limit = { check_variable = { COMECON_req_kind = 3 } }
 		if = {
-			limit = { event_target:COMECON_REQ_MEMBER = { check_variable = { COMECON_satisfaction < 40 } } }
+			limit = { check_variable = { COMECON_satisfaction < 40 } }
 			COMECON_grant_request = yes
 		}
 		else = { COMECON_refuse_request = yes }
@@ -1182,10 +1187,8 @@ COMECON_ai_resolve_request = {
 	else = {
 		if = {
 			limit = {
-				event_target:COMECON_REQ_MEMBER = {
-					check_variable = { COMECON_satisfaction < 10 }
-					check_variable = { COMECON_dependency < 30 }
-				}
+				check_variable = { COMECON_satisfaction < 10 }
+				check_variable = { COMECON_dependency < 30 }
 			}
 			COMECON_grant_request = yes
 		}
@@ -1194,53 +1197,51 @@ COMECON_ai_resolve_request = {
 }
 
 COMECON_grant_request = {
-	event_target:COMECON_REQ_MEMBER = {
-		if = {
-			limit = { check_variable = { COMECON_req_kind = 1 } }
-			add_to_variable = { ECO_COMECON_RATE = 1 }
-			clamp_variable = { var = ECO_COMECON_RATE min = 0 max = 6 }
-		}
-		if = {
-			limit = { check_variable = { COMECON_req_kind = 2 } }
-			add_to_variable = { TRADE_COMECON_RATE = 1 }
-			clamp_variable = { var = TRADE_COMECON_RATE min = 0 max = 6 }
-		}
-		if = {
-			limit = { check_variable = { COMECON_req_kind = 3 } }
-			add_to_variable = { MIL_COMECON_RATE = -1 }
-			clamp_variable = { var = MIL_COMECON_RATE min = 0 max = 6 }
-		}
-		if = {
-			limit = { check_variable = { COMECON_req_kind = 4 } }
-			COMECON_queue_leave = yes
-		}
-		if = {
-			limit = { check_variable = { COMECON_req_kind < 4 } }
-			COMECON_apply_member_modifiers = yes
-		}
+	if = {
+		limit = { check_variable = { COMECON_req_kind = 1 } }
+		add_to_variable = { ECO_COMECON_RATE = 1 }
+		clamp_variable = { var = ECO_COMECON_RATE min = 0 max = 6 }
+	}
+	if = {
+		limit = { check_variable = { COMECON_req_kind = 2 } }
+		add_to_variable = { TRADE_COMECON_RATE = 1 }
+		clamp_variable = { var = TRADE_COMECON_RATE min = 0 max = 6 }
+	}
+	if = {
+		limit = { check_variable = { COMECON_req_kind = 3 } }
+		add_to_variable = { MIL_COMECON_RATE = -1 }
+		clamp_variable = { var = MIL_COMECON_RATE min = 0 max = 6 }
+	}
+	if = {
+		limit = { check_variable = { COMECON_req_kind = 4 } }
+		COMECON_queue_leave = yes
+	}
+	if = {
+		limit = { check_variable = { COMECON_req_kind < 4 } }
+		add_to_variable = { COMECON_satisfaction = 5 }
+		clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
+		COMECON_apply_member_modifiers = yes
 	}
 }
 
 COMECON_refuse_request = {
-	event_target:COMECON_REQ_MEMBER = {
-		if = {
-			limit = { check_variable = { COMECON_req_kind < 3 } }
-			add_to_variable = { COMECON_satisfaction = -5 }
-		}
-		if = {
-			limit = { check_variable = { COMECON_req_kind = 3 } }
-			add_to_variable = { COMECON_satisfaction = -8 }
-		}
-		if = {
-			limit = { check_variable = { COMECON_req_kind = 4 } }
-			add_to_variable = { COMECON_satisfaction = -10 }
-			add_stability = -0.05
-			if = {
-				limit = { check_variable = { COMECON_crisis_id = 0 } }
-				set_variable = { COMECON_crisis_id = 9 }
-				set_variable = { COMECON_crisis_days = 60 }
-			}
-		}
-		clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
+	if = {
+		limit = { check_variable = { COMECON_req_kind < 3 } }
+		add_to_variable = { COMECON_satisfaction = -5 }
 	}
+	if = {
+		limit = { check_variable = { COMECON_req_kind = 3 } }
+		add_to_variable = { COMECON_satisfaction = -8 }
+	}
+	if = {
+		limit = { check_variable = { COMECON_req_kind = 4 } }
+		add_to_variable = { COMECON_satisfaction = -10 }
+		add_stability = -0.05
+		if = {
+			limit = { check_variable = { COMECON_crisis_id = 0 } }
+			set_variable = { COMECON_crisis_id = 9 }
+			set_variable = { COMECON_crisis_days = 60 }
+		}
+	}
+	clamp_variable = { var = COMECON_satisfaction min = 0 max = 100 }
 }
