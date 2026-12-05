@@ -1,0 +1,49 @@
+cwic_onchocerciasis_response_category = {
+	cwic_onchocerciasis_launch_vector_control = {
+		cost = 25
+		state_target = any_owned_state
+		on_map_mode = map_and_decisions_view
+		target_root_trigger = { date > 1973.12.31 }
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				NOT = { has_state_flag = cwic_onchocerciasis_vector_control }
+				OR = {
+					check_variable = { CWIC_onchocerciasis_burden > 0 }
+					check_variable = { CWIC_onchocerciasis_healthcare_demand > 0 }
+				}
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = {
+				FROM = {
+					set_state_flag = cwic_onchocerciasis_vector_control
+					set_variable = { CWIC_onchocerciasis_vector_control_months = 0 }
+				}
+			}
+			custom_effect_tooltip = cwic_onchocerciasis_launch_vector_control_tt
+		}
+	}
+
+	cwic_onchocerciasis_launch_treatment_campaign = {
+		cost = 35
+		fire_only_once = no
+		# Provisional availability gate for community treatment with ivermectin.
+		visible = { date > 1986.12.31 }
+		available = {
+			OR = {
+				check_variable = { CWIC_onchocerciasis_national_burden > 0 }
+				check_variable = { CWIC_onchocerciasis_national_demand > 0 }
+			}
+			NOT = { has_country_flag = cwic_onchocerciasis_treatment_campaign }
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = { flag = cwic_onchocerciasis_treatment_campaign days = 365 value = 1 }
+			}
+			custom_effect_tooltip = cwic_onchocerciasis_launch_treatment_campaign_tt
+		}
+	}
+}

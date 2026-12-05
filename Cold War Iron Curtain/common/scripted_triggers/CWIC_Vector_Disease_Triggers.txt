@@ -1,0 +1,56 @@
+cwic_vector_record_active = {
+	OR = {
+		has_variable = $RECORD$_wave_onset
+		AND = { has_variable = $RECORD$_burden check_variable = { $RECORD$_burden > 0 } }
+		AND = { has_variable = $RECORD$_healthcare_demand check_variable = { $RECORD$_healthcare_demand > 0 } }
+	}
+}
+
+cwic_vector_state_has_record = {
+	OR = {
+		cwic_vector_record_active = { RECORD = CWIC_dengue }
+		cwic_vector_record_active = { RECORD = CWIC_yellow_fever }
+		cwic_vector_record_active = { RECORD = CWIC_chikungunya }
+	}
+}
+
+cwic_vector_neighbor_can_spread = {
+	has_variable = $RECORD$_wave_onset
+	check_variable = { $RECORD$_wave_onset < global.CWIC_influenza_calendar_month }
+	NOT = { check_variable = { $RECORD$_spread_end < global.CWIC_influenza_calendar_month } }
+}
+
+cwic_vector_lindi_wave_due = {
+	state = 1197
+	date > 1952.9.30
+	date < 1953.5.1
+	NOT = { has_state_flag = cwic_vector_lindi_wave_seen }
+}
+
+cwic_vector_manila_wave_due = {
+	state = 327
+	date > 1953.12.31
+	date < 1955.1.1
+	NOT = { has_state_flag = cwic_vector_manila_wave_seen }
+}
+
+cwic_vector_state_has_eligibility = {
+	OR = {
+		has_state_flag = cwic_dengue_outbreak_eligible
+		has_state_flag = cwic_yellow_fever_outbreak_eligible
+		AND = {
+			date > 1952.9.30
+			has_state_flag = cwic_chikungunya_outbreak_eligible
+		}
+		cwic_vector_lindi_wave_due = yes
+		cwic_vector_manila_wave_due = yes
+	}
+}
+
+cwic_vector_country_has_outbreak = {
+	OR = {
+		check_variable = { CWIC_dengue_national_burden > 0 }
+		check_variable = { CWIC_yellow_fever_national_burden > 0 }
+		check_variable = { CWIC_chikungunya_national_burden > 0 }
+	}
+}

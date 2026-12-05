@@ -1,0 +1,111 @@
+cwic_zoonoses_update_acute_records = {
+	if = {
+		limit = {
+			cwic_zoonoses_state_has_acute_record = yes
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = {
+				AND = {
+					has_variable = CWIC_zoonoses_last_update_month
+					check_variable = { CWIC_zoonoses_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_zoonoses_last_update_month = global.CWIC_influenza_calendar_month }
+		if = {
+			limit = {
+				has_state_flag = cwic_plague_natural_risk
+				NOT = { has_variable = CWIC_plague_burden }
+				NOT = { has_variable = CWIC_plague_healthcare_demand }
+			}
+			# Abstract scenario flare-up in the small set of designated historical states.
+			random = {
+				chance = 1
+				set_variable = { CWIC_plague_burden = 14 }
+				set_variable = { CWIC_plague_healthcare_demand = 11 }
+			}
+		}
+		else = {
+			cwic_zoonoses_recover_acute_record = { DISEASE = CWIC_plague RESPONSE = cwic_plague_response_active }
+		}
+		cwic_zoonoses_recover_acute_record = { DISEASE = CWIC_anthrax RESPONSE = cwic_zoonoses_emergency_treatment_active }
+		cwic_zoonoses_recover_acute_record = { DISEASE = CWIC_tularemia RESPONSE = cwic_zoonoses_emergency_treatment_active }
+	}
+}
+
+cwic_zoonoses_recover_acute_record = {
+	set_temp_variable = { cwic_zoonoses_remaining_share = 0.5 }
+	if = {
+		limit = { has_state_flag = $RESPONSE$ }
+		set_temp_variable = { cwic_zoonoses_remaining_share = 0.25 }
+	}
+	cwic_zoonoses_recover_acute_value = { VALUE = $DISEASE$_burden }
+	cwic_zoonoses_recover_acute_value = { VALUE = $DISEASE$_healthcare_demand }
+}
+
+cwic_zoonoses_recover_acute_value = {
+	if = {
+		limit = { has_variable = $VALUE$ }
+		multiply_variable = { $VALUE$ = cwic_zoonoses_remaining_share }
+		if = {
+			limit = { check_variable = { $VALUE$ < 0.25 } }
+			clear_variable = $VALUE$
+		}
+	}
+}
+
+cwic_brucellosis_update_and_rollup_state = {
+	add_to_temp_variable = { cwic_brucellosis_rollup_agriculture = building_level@agri_industrial_complex }
+	if = {
+		limit = {
+			OR = {
+				has_variable = CWIC_brucellosis_baseline_burden
+				has_variable = CWIC_brucellosis_burden
+				has_variable = CWIC_brucellosis_healthcare_demand
+				has_variable = CWIC_brucellosis_livestock_baseline
+			}
+		}
+		set_temp_variable = { cwic_brucellosis_advance = 0 }
+		if = {
+			limit = {
+				check_variable = { cwic_disease_advance_month = 1 }
+				NOT = {
+					AND = {
+						has_variable = CWIC_brucellosis_last_update_month
+						check_variable = { CWIC_brucellosis_last_update_month = global.CWIC_influenza_calendar_month }
+					}
+				}
+			}
+			set_variable = { CWIC_brucellosis_last_update_month = global.CWIC_influenza_calendar_month }
+			set_temp_variable = { cwic_brucellosis_advance = 1 }
+			cwic_brucellosis_update_targets = yes
+		}
+		cwic_endemic_update_record = { DISEASE = CWIC_brucellosis ADVANCE = cwic_brucellosis_advance }
+		if = {
+			limit = {
+				check_variable = { cwic_brucellosis_advance = 1 }
+				has_variable = CWIC_brucellosis_livestock_baseline
+			}
+			set_temp_variable = { cwic_endemic_target_multiplier = cwic_brucellosis_herd_multiplier }
+			cwic_endemic_advance_value = { LIVE = CWIC_brucellosis_livestock_burden BASELINE = CWIC_brucellosis_livestock_baseline }
+		}
+		if = {
+			limit = { has_variable = CWIC_brucellosis_livestock_burden }
+			set_temp_variable = { cwic_brucellosis_weighted_livestock = CWIC_brucellosis_livestock_burden }
+			multiply_temp_variable = { cwic_brucellosis_weighted_livestock = building_level@agri_industrial_complex }
+			add_to_variable = { PREV.CWIC_brucellosis_national_livestock_burden = cwic_brucellosis_weighted_livestock }
+		}
+	}
+}
+
+cwic_brucellosis_update_targets = {
+	set_temp_variable = { cwic_brucellosis_herd_multiplier = 1 }
+	if = {
+		limit = { PREV = { has_country_flag = cwic_brucellosis_herd_control } }
+		set_temp_variable = { cwic_brucellosis_herd_multiplier = 0.5 }
+	}
+	set_variable = { CWIC_brucellosis_equilibrium_multiplier = cwic_brucellosis_herd_multiplier }
+	if = {
+		limit = { PREV = { has_country_flag = cwic_brucellosis_dairy_safety } }
+		multiply_variable = { CWIC_brucellosis_equilibrium_multiplier = 0.5 }
+	}
+}

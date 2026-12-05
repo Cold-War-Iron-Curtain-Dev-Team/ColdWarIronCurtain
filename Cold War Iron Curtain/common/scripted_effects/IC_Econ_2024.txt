@@ -701,6 +701,20 @@ calc_welfare_expenditure = {
 }
 calc_healthcare_expenditure = {
 	set_temp_variable = { cwic_soc_m = modifier@healthcare_spending_modifier }
+	# Record policy spending for disease efficacy before applying the disease surcharge.
+	if = {
+		limit = { has_dynamic_modifier = { modifier = cwic_national_disease_impact } }
+		set_temp_variable = { cwic_healthcare_policy_rate = cwic_soc_m }
+		subtract_from_temp_variable = { cwic_healthcare_policy_rate = CWIC_disease_healthcare_spending_modifier }
+		clamp_temp_variable = { var = cwic_healthcare_policy_rate min = 0.001 }
+		set_variable = { CWIC_disease_policy_healthcare_expenditure = cwic_gdp_monthly }
+		multiply_variable = { CWIC_disease_policy_healthcare_expenditure = cwic_healthcare_policy_rate }
+		multiply_variable = { CWIC_disease_policy_healthcare_expenditure = 0.033 }
+	}
+	else_if = {
+		limit = { has_variable = CWIC_disease_policy_healthcare_expenditure }
+		clear_variable = CWIC_disease_policy_healthcare_expenditure
+	}
 	clamp_temp_variable = { var = cwic_soc_m min = 0.001 }
 	set_variable = { healthcare_expenditure = cwic_gdp_monthly }
 	multiply_variable = { healthcare_expenditure = cwic_soc_m }
@@ -1249,6 +1263,10 @@ biome_life_expectancy_adjustment = {
 	set_variable = { life_expectancy_biome_pollution_mod_stored = life_expectancy_biome_pollution_mod }
 	# Final application
 	add_to_variable = { state_life_expectancy = life_expectancy_biome_pollution_mod }
+	if = {
+		limit = { has_variable = CWIC_disease_life_expectancy_adjustment }
+		add_to_variable = { state_life_expectancy = CWIC_disease_life_expectancy_adjustment }
+	}
 
 }
 

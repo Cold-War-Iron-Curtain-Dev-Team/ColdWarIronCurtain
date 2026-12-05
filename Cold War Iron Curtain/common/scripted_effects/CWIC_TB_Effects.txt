@@ -1,0 +1,92 @@
+cwic_tb_prepare_country = {
+	cwic_tb_prepare_treatment_era = yes
+	set_temp_variable = { cwic_tb_monthly_treatment_gain = cwic_tb_routine_treatment_gain }
+	set_temp_variable = { cwic_tb_service_demand_factor = 0 }
+	set_temp_variable = { cwic_tb_isolation_multiplier = 1 }
+	if = {
+		limit = { has_country_flag = cwic_tb_case_finding_and_isolation }
+		set_temp_variable = { cwic_tb_isolation_multiplier = 0.82 }
+		add_to_temp_variable = { cwic_tb_service_demand_factor = cwic_tb_isolation_demand_factor }
+	}
+	if = {
+		limit = { has_country_flag = cwic_tb_treatment_program }
+		add_to_temp_variable = { cwic_tb_monthly_treatment_gain = cwic_tb_program_treatment_gain }
+		add_to_temp_variable = { cwic_tb_service_demand_factor = cwic_tb_treatment_demand_factor }
+	}
+}
+
+# The era gates represent access to care for now. Technology or a special
+# project can later supply these same treatment and capacity parameters.
+cwic_tb_prepare_treatment_era = {
+	set_temp_variable = { cwic_tb_routine_treatment_gain = 0 }
+	if = {
+		limit = { cwic_tb_treatment_available = yes }
+		set_temp_variable = { cwic_tb_routine_treatment_gain = CWIC_healthcare_effective_capacity }
+		divide_temp_variable = { cwic_tb_routine_treatment_gain = 20000 }
+	}
+	set_temp_variable = { cwic_tb_program_treatment_gain = CWIC_healthcare_effective_capacity }
+	divide_temp_variable = { cwic_tb_program_treatment_gain = 10000 }
+	add_to_temp_variable = { cwic_tb_program_treatment_gain = 0.006 }
+	set_temp_variable = { cwic_tb_isolation_demand_factor = 0.30 }
+	set_temp_variable = { cwic_tb_treatment_demand_factor = 0.24 }
+	if = {
+		limit = { cwic_tb_has_combination_treatment = yes }
+		multiply_temp_variable = { cwic_tb_program_treatment_gain = 1.35 }
+	}
+	if = {
+		limit = { date > 1958.12.31 }
+		set_temp_variable = { cwic_tb_isolation_demand_factor = 0.18 }
+		set_temp_variable = { cwic_tb_treatment_demand_factor = 0.14 }
+	}
+	if = {
+		limit = { date > 1969.12.31 }
+		multiply_temp_variable = { cwic_tb_routine_treatment_gain = 1.5 }
+		multiply_temp_variable = { cwic_tb_program_treatment_gain = 1.5 }
+		set_temp_variable = { cwic_tb_treatment_demand_factor = 0.08 }
+	}
+}
+
+cwic_tb_update_state_record = {
+	set_temp_variable = { cwic_tb_advance_equilibrium = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = {
+				AND = {
+					has_variable = CWIC_tb_last_update_month
+					check_variable = { CWIC_tb_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_tb_last_update_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_tb_advance_equilibrium = 1 }
+		cwic_tb_update_state_equilibrium = yes
+	}
+	cwic_endemic_update_record = { DISEASE = CWIC_tb ADVANCE = cwic_tb_advance_equilibrium }
+}
+
+cwic_tb_update_state_equilibrium = {
+	if = {
+		limit = { NOT = { has_variable = CWIC_tb_treatment_progress } }
+		set_variable = { CWIC_tb_treatment_progress = 0 }
+	}
+	add_to_variable = { CWIC_tb_treatment_progress = cwic_tb_monthly_treatment_gain }
+	clamp_variable = { var = CWIC_tb_treatment_progress min = 0 max = 0.8 }
+	set_variable = { CWIC_tb_equilibrium_multiplier = 1 }
+	subtract_from_variable = { CWIC_tb_equilibrium_multiplier = CWIC_tb_treatment_progress }
+	multiply_variable = { CWIC_tb_equilibrium_multiplier = cwic_tb_isolation_multiplier }
+}
+
+cwic_tb_rollup_state_care = {
+	if = {
+		limit = {
+			check_variable = { cwic_tb_service_demand_factor > 0 }
+			has_variable = CWIC_tb_burden
+			check_variable = { CWIC_tb_burden > 0 }
+		}
+		set_temp_variable = { cwic_tb_weighted_care_demand = CWIC_tb_burden }
+		multiply_temp_variable = { cwic_tb_weighted_care_demand = cwic_tb_service_demand_factor }
+		multiply_temp_variable = { cwic_tb_weighted_care_demand = state_population_k }
+		add_to_variable = { PREV.CWIC_tb_national_program_demand = cwic_tb_weighted_care_demand }
+	}
+}

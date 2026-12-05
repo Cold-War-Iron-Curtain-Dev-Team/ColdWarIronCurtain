@@ -1,0 +1,83 @@
+cwic_cholera_state_has_active_record = {
+	OR = {
+		has_variable = CWIC_cholera_wave_onset
+		AND = {
+			has_variable = CWIC_cholera_burden
+			check_variable = { CWIC_cholera_burden > 0 }
+		}
+		AND = {
+			has_variable = CWIC_cholera_healthcare_demand
+			check_variable = { CWIC_cholera_healthcare_demand > 0 }
+		}
+	}
+}
+
+cwic_cholera_neighbor_can_spread = {
+	has_variable = CWIC_cholera_spread_start
+	NOT = {
+		OR = {
+			check_variable = { CWIC_cholera_spread_start > global.CWIC_influenza_calendar_month }
+			check_variable = { CWIC_cholera_spread_end < global.CWIC_influenza_calendar_month }
+		}
+	}
+}
+
+cwic_cholera_historical_wave_due = {
+	NOT = { has_state_flag = cwic_cholera_historical_wave_started }
+	OR = {
+		AND = {
+			has_state_flag = cwic_cholera_seventh_pandemic_anchor
+			date > 1960.12.31
+			date < 1961.4.1
+		}
+		AND = { state = 1981 date > 1961.4.30 date < 1961.9.1 }
+		AND = { state = 1011 date > 1970.10.31 date < 1971.3.1 }
+		AND = { state = 1133 date > 1990.12.31 date < 1991.5.1 }
+	}
+}
+
+# These are broad windows for entry into the shared geographic regions.
+# The eastern Mediterranean flags also represent earlier local cholera risk.
+cwic_cholera_state_can_roll = {
+	state_population_k > 10
+	has_variable = CWIC_influenza_region
+	check_variable = { CWIC_influenza_region > 0 }
+	NOT = { has_state_flag = cwic_cholera_outbreak_cooldown }
+	OR = {
+		check_variable = { CWIC_influenza_region = 29 }
+		check_variable = { CWIC_influenza_region = 30 }
+		check_variable = { CWIC_influenza_region = 34 }
+		AND = {
+			has_state_flag = cwic_cholera_outbreak_eligible
+			OR = {
+				check_variable = { CWIC_influenza_region = 20 }
+				check_variable = { CWIC_influenza_region = 23 }
+			}
+		}
+		AND = {
+			date > 1960.12.31
+			check_variable = { CWIC_influenza_region = 35 }
+		}
+		AND = {
+			date > 1962.12.31
+			OR = {
+				check_variable = { CWIC_influenza_region = 31 }
+				check_variable = { CWIC_influenza_region = 32 }
+				check_variable = { CWIC_influenza_region = 33 }
+				check_variable = { CWIC_influenza_region = 36 }
+			}
+		}
+		AND = {
+			date > 1969.12.31
+			OR = {
+				check_variable = { CWIC_influenza_region = 1 }
+				check_variable = { CWIC_influenza_region = 37 }
+				AND = {
+					check_variable = { CWIC_influenza_region > 10 }
+					check_variable = { CWIC_influenza_region < 29 }
+				}
+			}
+		}
+		date > 1990.12.31
+	}
+}

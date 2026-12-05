@@ -1,0 +1,34 @@
+cwic_typhoid_state_has_active_record = {
+	OR = {
+		has_variable = CWIC_typhoid_wave_onset
+		AND = {
+			has_variable = CWIC_typhoid_burden
+			check_variable = { CWIC_typhoid_burden > 0 }
+		}
+		AND = {
+			has_variable = CWIC_typhoid_healthcare_demand
+			check_variable = { CWIC_typhoid_healthcare_demand > 0 }
+		}
+	}
+}
+
+cwic_typhoid_state_can_roll = {
+	OR = {
+		has_state_flag = cwic_typhoid_outbreak_eligible
+		state_population_k > 100
+	}
+	NOT = { has_state_flag = cwic_typhoid_outbreak_cooldown }
+}
+
+cwic_typhoid_neighbor_can_spread = {
+	has_variable = CWIC_typhoid_wave_onset
+	check_variable = { CWIC_typhoid_wave_onset < global.CWIC_influenza_calendar_month }
+	NOT = { check_variable = { CWIC_typhoid_spread_end < global.CWIC_influenza_calendar_month } }
+}
+
+cwic_waterborne_outbreak_active = {
+	OR = {
+		check_variable = { CWIC_cholera_national_burden > 0 }
+		check_variable = { CWIC_typhoid_national_burden > 0 }
+	}
+}

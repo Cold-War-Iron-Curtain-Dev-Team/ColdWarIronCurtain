@@ -1,0 +1,97 @@
+cwic_filovirus_update_state = {
+	if = {
+		limit = {
+			OR = {
+				cwic_filovirus_state_has_record = yes
+				cwic_filovirus_historical_wave_pending = yes
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_filovirus_last_update_month
+					check_variable = { CWIC_filovirus_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_filovirus_last_update_month = global.CWIC_influenza_calendar_month }
+		cwic_filovirus_start_historical_waves = yes
+		cwic_filovirus_advance_record = { RECORD = CWIC_ebola_zaire }
+		cwic_filovirus_advance_record = { RECORD = CWIC_ebola_bundibugyo }
+		cwic_filovirus_advance_record = { RECORD = CWIC_marburg }
+	}
+}
+
+cwic_filovirus_start_historical_waves = {
+	if = {
+		limit = { cwic_filovirus_historical_wave_due = { STATE = 64 AFTER = 1967.7.31 BEFORE = 1967.11.1 FLAG = cwic_filovirus_frankfurt_seen } }
+		cwic_filovirus_start_wave = { RECORD = CWIC_marburg FLAG = cwic_filovirus_frankfurt_seen BURDEN = 14 DEMAND = 14 EVENT = cwic_filovirus.1 }
+	}
+	else_if = {
+		limit = { cwic_filovirus_historical_wave_due = { STATE = 1427 AFTER = 1976.8.31 BEFORE = 1976.12.1 FLAG = cwic_filovirus_yambuku_seen } }
+		cwic_filovirus_start_wave = { RECORD = CWIC_ebola_zaire FLAG = cwic_filovirus_yambuku_seen BURDEN = 40 DEMAND = 36 EVENT = cwic_filovirus.2 }
+	}
+	else_if = {
+		limit = { cwic_filovirus_historical_wave_due = { STATE = 820 AFTER = 1995.4.30 BEFORE = 1995.8.1 FLAG = cwic_filovirus_kikwit_seen } }
+		cwic_filovirus_start_wave = { RECORD = CWIC_ebola_zaire FLAG = cwic_filovirus_kikwit_seen BURDEN = 38 DEMAND = 35 EVENT = cwic_filovirus.3 }
+	}
+	else_if = {
+		limit = { cwic_filovirus_historical_wave_due = { STATE = 979 AFTER = 2005.2.28 BEFORE = 2005.6.1 FLAG = cwic_filovirus_uige_seen } }
+		cwic_filovirus_start_wave = { RECORD = CWIC_marburg FLAG = cwic_filovirus_uige_seen BURDEN = 42 DEMAND = 38 EVENT = cwic_filovirus.4 }
+	}
+	else_if = {
+		limit = { cwic_filovirus_historical_wave_due = { STATE = 1968 AFTER = 2007.10.31 BEFORE = 2008.2.1 FLAG = cwic_filovirus_bundibugyo_seen } }
+		cwic_filovirus_start_wave = { RECORD = CWIC_ebola_bundibugyo FLAG = cwic_filovirus_bundibugyo_seen BURDEN = 25 DEMAND = 22 EVENT = cwic_filovirus.5 }
+	}
+}
+
+cwic_filovirus_start_wave = {
+	set_state_flag = $FLAG$
+	set_variable = { $RECORD$_wave_onset = global.CWIC_influenza_calendar_month }
+	set_variable = { $RECORD$_peak_burden = $BURDEN$ }
+	set_variable = { $RECORD$_peak_demand = $DEMAND$ }
+	cwic_filovirus_apply_wave_phase = { RECORD = $RECORD$ SHARE = 0.5 }
+	PREV = { if = { limit = { is_ai = no } country_event = { id = $EVENT$ } } }
+}
+
+cwic_filovirus_advance_record = {
+	if = {
+		limit = { cwic_filovirus_record_active = { RECORD = $RECORD$ } }
+		set_temp_variable = { cwic_filovirus_wave_age = global.CWIC_influenza_calendar_month }
+		subtract_from_temp_variable = { cwic_filovirus_wave_age = $RECORD$_wave_onset }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_filovirus_wave_age > 2 }
+					AND = {
+						check_variable = { cwic_filovirus_wave_age = 2 }
+						PREV = { has_country_flag = cwic_filovirus_emergency_response }
+					}
+				}
+			}
+			clear_variable = $RECORD$_wave_onset
+			clear_variable = $RECORD$_peak_burden
+			clear_variable = $RECORD$_peak_demand
+			clear_variable = $RECORD$_burden
+			clear_variable = $RECORD$_healthcare_demand
+		}
+		else_if = {
+			limit = { check_variable = { cwic_filovirus_wave_age = 2 } }
+			cwic_filovirus_apply_wave_phase = { RECORD = $RECORD$ SHARE = 0.45 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_filovirus_wave_age = 1 } }
+			cwic_filovirus_apply_wave_phase = { RECORD = $RECORD$ SHARE = 1 }
+		}
+	}
+}
+
+cwic_filovirus_apply_wave_phase = {
+	set_variable = { $RECORD$_burden = $RECORD$_peak_burden }
+	set_variable = { $RECORD$_healthcare_demand = $RECORD$_peak_demand }
+	multiply_variable = { $RECORD$_burden = $SHARE$ }
+	multiply_variable = { $RECORD$_healthcare_demand = $SHARE$ }
+	if = {
+		limit = { PREV = { has_country_flag = cwic_filovirus_emergency_response } }
+		multiply_variable = { $RECORD$_burden = 0.7 }
+		multiply_variable = { $RECORD$_healthcare_demand = 0.7 }
+	}
+}

@@ -1,0 +1,41 @@
+cwic_leishmaniasis_update_state_record = {
+	set_temp_variable = { cwic_leishmaniasis_advance_equilibrium = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = {
+				AND = {
+					has_variable = CWIC_leishmaniasis_last_update_month
+					check_variable = { CWIC_leishmaniasis_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_leishmaniasis_last_update_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_leishmaniasis_advance_equilibrium = 1 }
+		if = {
+			limit = { has_variable = CWIC_leishmaniasis_sand_fly_control_months }
+			cwic_leishmaniasis_advance_sand_fly_control = yes
+		}
+	}
+	cwic_endemic_update_record = { DISEASE = CWIC_leishmaniasis ADVANCE = cwic_leishmaniasis_advance_equilibrium }
+}
+
+cwic_leishmaniasis_advance_sand_fly_control = {
+	if = {
+		limit = { check_variable = { CWIC_leishmaniasis_sand_fly_control_months < 24 } }
+		add_to_variable = { CWIC_leishmaniasis_sand_fly_control_months = 1 }
+	}
+	set_temp_variable = { cwic_leishmaniasis_sand_fly_reduction = CWIC_leishmaniasis_sand_fly_control_months }
+	divide_temp_variable = { cwic_leishmaniasis_sand_fly_reduction = 48 }
+	set_variable = { CWIC_leishmaniasis_equilibrium_multiplier = 1 }
+	subtract_from_variable = { CWIC_leishmaniasis_equilibrium_multiplier = cwic_leishmaniasis_sand_fly_reduction }
+}
+
+cwic_leishmaniasis_update_life_expectancy = {
+	set_temp_variable = { cwic_leishmaniasis_life_expectancy_rate = -0.010 }
+	if = {
+		limit = { PREV = { has_country_flag = cwic_leishmaniasis_treatment_access } }
+		set_temp_variable = { cwic_leishmaniasis_life_expectancy_rate = -0.005 }
+	}
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_leishmaniasis_burden RATE = cwic_leishmaniasis_life_expectancy_rate }
+}

@@ -1,0 +1,37 @@
+cwic_polio_state_at_risk = {
+	OR = {
+		has_state_flag = cwic_polio_outbreak_eligible
+		state_population_k > 10
+	}
+}
+
+cwic_polio_state_has_active_record = {
+	OR = {
+		has_variable = CWIC_polio_wave_onset
+		AND = {
+			has_variable = CWIC_polio_burden
+			check_variable = { CWIC_polio_burden > 0 }
+		}
+		AND = {
+			has_variable = CWIC_polio_healthcare_demand
+			check_variable = { CWIC_polio_healthcare_demand > 0 }
+		}
+	}
+}
+
+cwic_polio_neighbor_can_spread = {
+	has_variable = CWIC_polio_spread_start
+	NOT = {
+		OR = {
+			check_variable = { CWIC_polio_spread_start > global.CWIC_influenza_calendar_month }
+			check_variable = { CWIC_polio_spread_end < global.CWIC_influenza_calendar_month }
+		}
+	}
+}
+
+cwic_polio_victoria_wave_due = {
+	state = 517
+	date > 1949.8.31
+	date < 1949.12.1
+	NOT = { has_state_flag = cwic_polio_victoria_wave_started }
+}

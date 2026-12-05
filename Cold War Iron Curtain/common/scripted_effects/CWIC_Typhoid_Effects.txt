@@ -1,0 +1,111 @@
+cwic_typhoid_update_state = {
+	if = {
+		limit = {
+			OR = {
+				cwic_typhoid_state_has_active_record = yes
+				cwic_typhoid_state_can_roll = yes
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_typhoid_last_update_month
+					check_variable = { CWIC_typhoid_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_typhoid_last_update_month = global.CWIC_influenza_calendar_month }
+		if = {
+			limit = { has_variable = CWIC_typhoid_wave_onset }
+			cwic_typhoid_advance_wave = yes
+		}
+		else_if = {
+			limit = { cwic_typhoid_state_has_active_record = yes }
+			cwic_typhoid_adopt_opening_wave = yes
+		}
+		else = { cwic_typhoid_roll_outbreak = yes }
+	}
+}
+
+cwic_typhoid_roll_outbreak = {
+	set_temp_variable = { cwic_typhoid_local_chance = 0 }
+	if = {
+		limit = { has_state_flag = cwic_typhoid_outbreak_eligible }
+		set_temp_variable = { cwic_typhoid_local_chance = 0.018 }
+	}
+	set_temp_variable = { cwic_typhoid_neighbor_chance = cwic_typhoid_local_chance }
+	add_to_temp_variable = { cwic_typhoid_neighbor_chance = 0.025 }
+	# Reject rolls above the maximum chance before inspecting neighbors.
+	set_temp_variable = { cwic_typhoid_roll = random }
+	if = {
+		limit = { check_variable = { cwic_typhoid_roll < cwic_typhoid_neighbor_chance } }
+		cwic_waterborne_calculate_sanitation = yes
+		multiply_temp_variable = { cwic_typhoid_local_chance = cwic_waterborne_risk_factor }
+		multiply_temp_variable = { cwic_typhoid_neighbor_chance = cwic_waterborne_risk_factor }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_typhoid_roll < cwic_typhoid_local_chance }
+					AND = {
+						check_variable = { cwic_typhoid_roll < cwic_typhoid_neighbor_chance }
+						any_neighbor_state = { cwic_typhoid_neighbor_can_spread = yes }
+					}
+				}
+			}
+			cwic_typhoid_set_wave_dates = yes
+			set_variable = { CWIC_typhoid_peak_burden = 10 }
+			set_variable = { CWIC_typhoid_peak_demand = 7 }
+			cwic_typhoid_apply_wave_phase = { SHARE = 0.5 }
+		}
+	}
+}
+
+cwic_typhoid_set_wave_dates = {
+	set_variable = { CWIC_typhoid_wave_onset = global.CWIC_influenza_calendar_month }
+	set_variable = { CWIC_typhoid_spread_end = CWIC_typhoid_wave_onset }
+	add_to_variable = { CWIC_typhoid_spread_end = 2 }
+}
+
+cwic_typhoid_adopt_opening_wave = {
+	cwic_typhoid_set_wave_dates = yes
+	set_variable = { CWIC_typhoid_peak_burden = 0 }
+	set_variable = { CWIC_typhoid_peak_demand = 0 }
+	if = {
+		limit = { has_variable = CWIC_typhoid_burden }
+		set_variable = { CWIC_typhoid_peak_burden = CWIC_typhoid_burden }
+	}
+	if = {
+		limit = { has_variable = CWIC_typhoid_healthcare_demand }
+		set_variable = { CWIC_typhoid_peak_demand = CWIC_typhoid_healthcare_demand }
+	}
+}
+
+cwic_typhoid_apply_wave_phase = {
+	set_temp_variable = { cwic_typhoid_wave_weight = cwic_waterborne_severity_factor }
+	multiply_temp_variable = { cwic_typhoid_wave_weight = $SHARE$ }
+	set_variable = { CWIC_typhoid_burden = CWIC_typhoid_peak_burden }
+	set_variable = { CWIC_typhoid_healthcare_demand = CWIC_typhoid_peak_demand }
+	multiply_variable = { CWIC_typhoid_burden = cwic_typhoid_wave_weight }
+	multiply_variable = { CWIC_typhoid_healthcare_demand = cwic_typhoid_wave_weight }
+}
+
+cwic_typhoid_advance_wave = {
+	set_temp_variable = { cwic_typhoid_wave_age = global.CWIC_influenza_calendar_month }
+	subtract_from_temp_variable = { cwic_typhoid_wave_age = CWIC_typhoid_wave_onset }
+	if = {
+		limit = { check_variable = { cwic_typhoid_wave_age > 2 } }
+		clear_variable = CWIC_typhoid_wave_onset
+		clear_variable = CWIC_typhoid_spread_end
+		clear_variable = CWIC_typhoid_peak_burden
+		clear_variable = CWIC_typhoid_peak_demand
+		clear_variable = CWIC_typhoid_burden
+		clear_variable = CWIC_typhoid_healthcare_demand
+		set_state_flag = { flag = cwic_typhoid_outbreak_cooldown days = 270 value = 1 }
+	}
+	else = {
+		cwic_waterborne_calculate_sanitation = yes
+		if = {
+			limit = { check_variable = { cwic_typhoid_wave_age = 2 } }
+			cwic_typhoid_apply_wave_phase = { SHARE = 0.4 }
+		}
+		else = { cwic_typhoid_apply_wave_phase = { SHARE = 1 } }
+	}
+}

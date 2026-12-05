@@ -1,0 +1,94 @@
+cwic_brucellosis_response_category = {
+	cwic_brucellosis_establish_herd_control = {
+		cost = 40
+		fire_only_once = yes
+		available = { check_variable = { CWIC_brucellosis_national_livestock_burden > 0 } }
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = { set_country_flag = cwic_brucellosis_herd_control }
+			custom_effect_tooltip = cwic_brucellosis_establish_herd_control_tt
+		}
+	}
+
+	cwic_brucellosis_improve_dairy_safety = {
+		cost = 25
+		fire_only_once = yes
+		available = { check_variable = { CWIC_brucellosis_national_burden > 0 } }
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = { set_country_flag = cwic_brucellosis_dairy_safety }
+			custom_effect_tooltip = cwic_brucellosis_improve_dairy_safety_tt
+		}
+	}
+}
+
+cwic_disease_incident_category = {
+	cwic_plague_deploy_local_response = {
+		cost = 20
+		fire_only_once = no
+		state_target = any_owned_state
+		on_map_mode = map_and_decisions_view
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				cwic_zoonoses_state_has_active_disease = { DISEASE = CWIC_plague }
+				NOT = { has_state_flag = cwic_plague_response_active }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = {
+				FROM = {
+					set_state_flag = { flag = cwic_plague_response_active days = 90 value = 1 }
+				}
+			}
+			custom_effect_tooltip = cwic_plague_deploy_local_response_tt
+		}
+	}
+
+	cwic_zoonoses_deploy_emergency_treatment = {
+		cost = 20
+		fire_only_once = no
+		state_target = any_owned_state
+		on_map_mode = map_and_decisions_view
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				cwic_zoonoses_state_needs_emergency_treatment = yes
+				NOT = { has_state_flag = cwic_zoonoses_emergency_treatment_active }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = {
+				FROM = {
+					set_state_flag = { flag = cwic_zoonoses_emergency_treatment_active days = 90 value = 1 }
+				}
+			}
+			custom_effect_tooltip = cwic_zoonoses_deploy_emergency_treatment_tt
+		}
+	}
+
+	cwic_disease_review_incident = {
+		cost = 15
+		state_target = any_owned_state
+		on_map_mode = map_and_decisions_view
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				has_variable = CWIC_disease_incident_reserve
+				NOT = { has_state_flag = cwic_disease_incident_reviewed }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = {
+				FROM = {
+					set_state_flag = cwic_disease_incident_reviewed
+					cwic_disease_review_incident_attribution = yes
+				}
+			}
+			custom_effect_tooltip = cwic_disease_review_incident_tt
+		}
+	}
+}

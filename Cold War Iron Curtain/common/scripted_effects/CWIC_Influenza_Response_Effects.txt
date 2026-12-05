@@ -1,0 +1,104 @@
+cwic_influenza_prepare_country_response = {
+	set_temp_variable = { cwic_influenza_country_new_month = 0 }
+	set_temp_variable = { cwic_influenza_school_population_k = 0 }
+	set_temp_variable = { cwic_influenza_vaccine_factor = 1 }
+	set_temp_variable = { cwic_influenza_epidemic_care_factor = CWIC_healthcare_effective_capacity }
+	multiply_temp_variable = { cwic_influenza_epidemic_care_factor = -0.003 }
+	add_to_temp_variable = { cwic_influenza_epidemic_care_factor = 1 }
+	if = {
+		limit = { has_country_flag = cwic_influenza_hospital_surge }
+		multiply_temp_variable = { cwic_influenza_epidemic_care_factor = 0.7 }
+	}
+	if = {
+		limit = {
+			NOT = {
+				AND = {
+					has_variable = CWIC_influenza_last_response_month
+					check_variable = { CWIC_influenza_last_response_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_influenza_last_response_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_influenza_country_new_month = 1 }
+		clr_country_flag = cwic_influenza_epidemic_alert
+		clr_country_flag = cwic_influenza_second_wave_alert
+		if = {
+			limit = {
+				has_global_flag = cwic_influenza_vaccine_available
+				has_variable = CWIC_influenza_vaccine_episode
+				check_variable = { CWIC_influenza_vaccine_episode = global.CWIC_influenza_episode }
+			}
+			set_temp_variable = { cwic_influenza_rollout_gain = CWIC_healthcare_effective_capacity }
+			divide_temp_variable = { cwic_influenza_rollout_gain = 500 }
+			clamp_temp_variable = { var = cwic_influenza_rollout_gain min = 0.05 max = 0.2 }
+			add_to_variable = { CWIC_influenza_vaccine_progress = cwic_influenza_rollout_gain }
+			clamp_variable = { var = CWIC_influenza_vaccine_progress min = 0 max = 0.45 }
+			subtract_from_temp_variable = { cwic_influenza_vaccine_factor = CWIC_influenza_vaccine_progress }
+		}
+	}
+}
+
+cwic_influenza_finish_country_response = {
+	if = {
+		limit = {
+			has_country_flag = cwic_influenza_epidemic_alert
+			NOT = {
+				AND = {
+					has_variable = CWIC_influenza_reported_episode
+					check_variable = { CWIC_influenza_reported_episode = global.CWIC_influenza_episode }
+				}
+			}
+		}
+		set_variable = { CWIC_influenza_reported_episode = global.CWIC_influenza_episode }
+		if = {
+			limit = { has_country_flag = cwic_influenza_second_wave_alert }
+			set_variable = { CWIC_influenza_reported_second_wave = global.CWIC_influenza_episode }
+		}
+		if = {
+			limit = { is_ai = no }
+			if = {
+				limit = { check_variable = { global.CWIC_influenza_episode = 1 } }
+				country_event = { id = cwic_influenza.1 }
+			}
+			else_if = {
+				limit = { check_variable = { global.CWIC_influenza_episode = 2 } }
+				country_event = { id = cwic_influenza.2 }
+			}
+			else = { country_event = { id = cwic_influenza.3 } }
+		}
+	}
+	else_if = {
+		limit = {
+			has_country_flag = cwic_influenza_second_wave_alert
+			NOT = {
+				AND = {
+					has_variable = CWIC_influenza_reported_second_wave
+					check_variable = { CWIC_influenza_reported_second_wave = global.CWIC_influenza_episode }
+				}
+			}
+		}
+		set_variable = { CWIC_influenza_reported_second_wave = global.CWIC_influenza_episode }
+		if = {
+			limit = { is_ai = no }
+			country_event = { id = cwic_influenza.4 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_influenza_school_population_k > 0 }
+			check_variable = { cwic_disease_rollup_population_k > 0 }
+		}
+		set_variable = { CWIC_influenza_education_penalty = cwic_influenza_school_population_k }
+		divide_variable = { CWIC_influenza_education_penalty = cwic_disease_rollup_population_k }
+		multiply_variable = { CWIC_influenza_education_penalty = -0.15 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = cwic_influenza_school_disruption } } }
+			add_dynamic_modifier = { modifier = cwic_influenza_school_disruption }
+		}
+	}
+	else_if = {
+		limit = { has_dynamic_modifier = { modifier = cwic_influenza_school_disruption } }
+		remove_dynamic_modifier = { modifier = cwic_influenza_school_disruption }
+		clear_variable = CWIC_influenza_education_penalty
+	}
+}

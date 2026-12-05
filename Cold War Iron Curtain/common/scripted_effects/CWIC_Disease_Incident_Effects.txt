@@ -1,0 +1,84 @@
+# State scope. Scenario scripts may register the response to an existing public health incident.
+cwic_disease_register_incident_response = {
+	if = {
+		limit = {
+			NOT = { has_variable = CWIC_disease_incident_reserve }
+			OR = {
+				cwic_smallpox_state_has_active_record = yes
+				check_variable = { CWIC_brucellosis_burden > 0 }
+				check_variable = { CWIC_plague_burden > 0 }
+				check_variable = { CWIC_anthrax_burden > 0 }
+				check_variable = { CWIC_tularemia_burden > 0 }
+			}
+		}
+		set_variable = { CWIC_disease_incident_reserve = 12 }
+		set_variable = { CWIC_disease_incident_last_update = global.CWIC_influenza_calendar_month }
+	}
+}
+
+cwic_disease_record_incident_evidence = {
+	if = {
+		limit = { has_variable = CWIC_disease_incident_reserve }
+		set_state_flag = cwic_disease_incident_evidence
+		cwic_disease_review_incident_attribution = yes
+	}
+}
+
+cwic_disease_review_incident_attribution = {
+	if = {
+		limit = {
+			has_state_flag = cwic_disease_incident_reviewed
+			has_state_flag = cwic_disease_incident_evidence
+		}
+		set_state_flag = cwic_disease_incident_confirmed
+	}
+}
+
+cwic_disease_update_incident_state = {
+	if = {
+		limit = { has_variable = CWIC_disease_incident_reserve }
+		if = {
+			limit = {
+				check_variable = { cwic_disease_advance_month = 1 }
+				NOT = { check_variable = { CWIC_disease_incident_last_update = global.CWIC_influenza_calendar_month } }
+			}
+			set_variable = { CWIC_disease_incident_last_update = global.CWIC_influenza_calendar_month }
+			# Last month's measured pressure sets this month's pace of recovery.
+			if = {
+				limit = { PREV = { check_variable = { CWIC_disease_healthcare_pressure > 1 } } }
+				subtract_from_variable = { CWIC_disease_incident_reserve = 1 }
+			}
+			else = { subtract_from_variable = { CWIC_disease_incident_reserve = 3 } }
+		}
+		if = {
+			limit = { check_variable = { CWIC_disease_incident_reserve > 0 } }
+			add_to_variable = { PREV.CWIC_disease_incident_demand = CWIC_disease_incident_reserve }
+			add_to_variable = { PREV.CWIC_disease_incident_states = 1 }
+			if = {
+				limit = { has_state_flag = cwic_disease_incident_confirmed }
+				add_to_variable = { PREV.CWIC_disease_incident_confirmed_states = 1 }
+			}
+			set_variable = { CWIC_disease_incident_construction_penalty = CWIC_disease_incident_reserve }
+			multiply_variable = { CWIC_disease_incident_construction_penalty = -0.005 }
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = cwic_disease_incident_disruption } } }
+				add_dynamic_modifier = { modifier = cwic_disease_incident_disruption }
+			}
+		}
+		else = {
+			clear_variable = CWIC_disease_incident_reserve
+			clear_variable = CWIC_disease_incident_last_update
+			clear_variable = CWIC_disease_incident_construction_penalty
+			clr_state_flag = cwic_disease_incident_reviewed
+			clr_state_flag = cwic_disease_incident_evidence
+			clr_state_flag = cwic_disease_incident_confirmed
+			remove_dynamic_modifier = { modifier = cwic_disease_incident_disruption }
+		}
+	}
+}
+
+cwic_disease_apply_incident_healthcare_demand = {
+	clamp_variable = { var = CWIC_disease_incident_demand min = 0 max = 30 }
+	add_to_variable = { CWIC_disease_healthcare_demand = CWIC_disease_incident_demand }
+	clamp_variable = { var = CWIC_disease_healthcare_demand min = 0 max = 100 }
+}

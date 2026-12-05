@@ -1,0 +1,520 @@
+# CWIC Disease Framework - State disease records and national impacts
+# Active burden and healthcare demand are stored in state scope.
+# Outbreak eligibility is separate from active records.
+#
+# MONTHLY ORDER
+# 1. Recalculate healthcare capacity from existing national inputs.
+# 2. Update contributions from persistent disease records.
+# 3. Reset and rebuild national totals from disease-record contributions.
+# 4. Calculate available healthcare capacity and healthcare pressure.
+#
+# CONTRACT FOR FUTURE DISEASE MODULES
+# Each disease behavior module owns its persistent contribution variables.
+# Contributions are 0-100 abstract national points, not case counts.
+# Burden (overall impact) and healthcare demand (capacity consumption)
+# are separate. Modules must set both to zero when a disease resolves.
+# Do not write directly to CWIC_disease_total_burden or
+# CWIC_disease_healthcare_demand; those are rebuilt every month.
+# Add state-based disease updates and sums inside the shared owned-state pass.
+# Normalize each disease's national results after that pass.
+
+cwic_disease_monthly_pulse = {
+	set_temp_variable = { cwic_disease_advance_month = 1 }
+	cwic_influenza_prepare_calendar = yes
+	cwic_influenza_prepare_epidemic_calendar = yes
+	cwic_smallpox_review_global_status = yes
+	cwic_hiv_announce_recognition = yes
+	cwic_disease_refresh = yes
+	set_temp_variable = { cwic_disease_advance_month = 0 }
+}
+
+cwic_disease_initialize = {
+	cwic_smallpox_initialize_bookmark = yes
+	set_temp_variable = { cwic_disease_advance_month = 0 }
+	cwic_disease_refresh = yes
+}
+
+cwic_disease_refresh = {
+	cwic_disease_calculate_healthcare_capacity = yes
+	cwic_disease_update_records = yes
+	cwic_disease_aggregate_national_burden = yes
+	cwic_disease_apply_incident_healthcare_demand = yes
+	cwic_disease_calculate_healthcare_pressure = yes
+	cwic_disease_update_national_modifier = yes
+}
+
+cwic_disease_calculate_healthcare_capacity = {
+	# Abstract capacity points; neither existing policy nor expenditure is overwritten.
+	# Budget input is normalized by monthly GDP to avoid favoring large countries.
+	set_variable = { CWIC_healthcare_effective_capacity = 10 }
+	set_temp_variable = { cwic_dis_spending = 0 }
+
+	if = {
+		limit = { has_variable = healthcare_level_value }
+		set_temp_variable = { cwic_dis_health_policy = healthcare_level_value }
+		clamp_temp_variable = { var = cwic_dis_health_policy min = 0 max = 20 }
+		multiply_temp_variable = { cwic_dis_health_policy = 3 }
+		add_to_variable = { CWIC_healthcare_effective_capacity = cwic_dis_health_policy }
+	}
+
+	if = {
+		limit = { has_variable = National_HDI }
+		set_temp_variable = { cwic_dis_hdi = National_HDI }
+		clamp_temp_variable = { var = cwic_dis_hdi min = 0 max = 1 }
+		multiply_temp_variable = { cwic_dis_hdi = 25 }
+		add_to_variable = { CWIC_healthcare_effective_capacity = cwic_dis_hdi }
+	}
+
+	if = {
+		limit = {
+			has_variable = healthcare_expenditure
+			has_variable = cwic_gdp_monthly
+			check_variable = { cwic_gdp_monthly > 0 }
+		}
+		set_temp_variable = { cwic_dis_spending = healthcare_expenditure }
+		if = {
+			limit = { has_variable = CWIC_disease_policy_healthcare_expenditure }
+			set_temp_variable = { cwic_dis_spending = CWIC_disease_policy_healthcare_expenditure }
+		}
+		divide_temp_variable = { cwic_dis_spending = cwic_gdp_monthly }
+		multiply_temp_variable = { cwic_dis_spending = 1000 }
+		clamp_temp_variable = { var = cwic_dis_spending min = 0 max = 30 }
+		add_to_variable = { CWIC_healthcare_effective_capacity = cwic_dis_spending }
+	}
+
+	clamp_variable = { var = CWIC_healthcare_effective_capacity min = 10 max = 125 }
+}
+
+cwic_disease_update_records = {
+	cwic_disease_reset_additional_rollups = yes
+	cwic_tb_prepare_country = yes
+	set_variable = { CWIC_polio_national_disability = 0 }
+	if = {
+		limit = { check_variable = { cwic_disease_advance_month = 1 } }
+		cwic_influenza_prepare_country_response = yes
+		cwic_polio_prepare_country = yes
+		cwic_smallpox_prepare_country = yes
+		cwic_schistosomiasis_prepare_country = yes
+		if = {
+			limit = { date > 1978.12.31 }
+			cwic_hiv_prepare_country = yes
+		}
+	}
+	set_variable = { CWIC_malaria_national_burden = 0 }
+	set_variable = { CWIC_malaria_national_demand = 0 }
+	clr_country_flag = cwic_malaria_active
+	set_temp_variable = { cwic_malaria_campaign_tick = 0 }
+	set_temp_variable = { cwic_malaria_advance_equilibrium = cwic_disease_advance_month }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			has_variable = CWIC_malaria_campaign_months_remaining
+		}
+		set_temp_variable = { cwic_malaria_campaign_tick = 1 }
+		set_temp_variable = { cwic_malaria_advance_equilibrium = 0 }
+		# The existing normalized spending score is capped at 30.
+		set_temp_variable = { cwic_malaria_healthcare_bonus = cwic_dis_spending }
+		divide_temp_variable = { cwic_malaria_healthcare_bonus = 120 }
+	}
+	if = {
+		limit = {
+			OR = {
+				any_owned_state = { cwic_disease_state_needs_update = yes }
+				any_owned_state = { cwic_hiv_state_can_initialize = yes }
+				AND = {
+					check_variable = { cwic_disease_advance_month = 1 }
+					any_owned_state = {
+						OR = {
+							cwic_measles_state_can_roll_outbreak = yes
+							cwic_influenza_state_is_eligible = yes
+							cwic_polio_state_at_risk = yes
+							cwic_cholera_historical_wave_due = yes
+							cwic_typhoid_state_can_roll = yes
+							cwic_vector_state_has_eligibility = yes
+							cwic_crop_rust_state_is_eligible = yes
+							cwic_filovirus_historical_wave_pending = yes
+							AND = {
+								cwic_smallpox_natural_circulation_allowed = yes
+								cwic_smallpox_state_needs_control = yes
+							}
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			cwic_measles_prepare_month = yes
+		}
+		set_temp_variable = { cwic_disease_rollup_population_k = 0 }
+		set_temp_variable = { cwic_crop_rust_rollup_agriculture = 0 }
+		set_temp_variable = { cwic_brucellosis_rollup_agriculture = 0 }
+		every_owned_state = {
+			# All owned states belong in the denominator, including zero-burden states.
+			add_to_temp_variable = { cwic_disease_rollup_population_k = state_population_k }
+			cwic_crop_rust_update_and_rollup_state = yes
+			cwic_brucellosis_update_and_rollup_state = yes
+			if = {
+				limit = { check_variable = { cwic_disease_advance_month = 1 } }
+				cwic_measles_update_state = yes
+				cwic_influenza_update_state = yes
+				cwic_polio_update_state = yes
+				cwic_cholera_update_state = yes
+				cwic_typhoid_update_state = yes
+				cwic_vector_update_state = yes
+				cwic_smallpox_update_state = yes
+				if = {
+					limit = { date > 1967.7.31 }
+					cwic_filovirus_update_state = yes
+				}
+			}
+			if = {
+				limit = { date > 1978.12.31 }
+				cwic_hiv_update_state = yes
+			}
+			if = {
+				limit = { cwic_disease_state_needs_update = yes }
+				cwic_endemic_update_state_records = yes
+				cwic_malaria_update_state_record = yes
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_tb_burden DEMAND = CWIC_tb_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_tb_national_burden NATIONAL_DEMAND = PREV.CWIC_tb_national_demand }
+				cwic_tb_rollup_state_care = yes
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_guinea_worm_burden DEMAND = CWIC_guinea_worm_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_guinea_worm_national_burden NATIONAL_DEMAND = PREV.CWIC_guinea_worm_national_demand }
+				cwic_guinea_worm_rollup_state_status = yes
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_onchocerciasis_burden DEMAND = CWIC_onchocerciasis_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_onchocerciasis_national_burden NATIONAL_DEMAND = PREV.CWIC_onchocerciasis_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_schistosomiasis_burden DEMAND = CWIC_schistosomiasis_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_schistosomiasis_national_burden NATIONAL_DEMAND = PREV.CWIC_schistosomiasis_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_measles_burden DEMAND = CWIC_measles_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_measles_national_burden NATIONAL_DEMAND = PREV.CWIC_measles_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_influenza_burden DEMAND = CWIC_influenza_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_influenza_national_burden NATIONAL_DEMAND = PREV.CWIC_influenza_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_polio_burden DEMAND = CWIC_polio_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_polio_national_burden NATIONAL_DEMAND = PREV.CWIC_polio_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_cholera_burden DEMAND = CWIC_cholera_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_cholera_national_burden NATIONAL_DEMAND = PREV.CWIC_cholera_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_typhoid_burden DEMAND = CWIC_typhoid_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_typhoid_national_burden NATIONAL_DEMAND = PREV.CWIC_typhoid_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_smallpox_burden DEMAND = CWIC_smallpox_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_smallpox_national_burden NATIONAL_DEMAND = PREV.CWIC_smallpox_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_dengue_burden DEMAND = CWIC_dengue_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_dengue_national_burden NATIONAL_DEMAND = PREV.CWIC_dengue_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_yellow_fever_burden DEMAND = CWIC_yellow_fever_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_yellow_fever_national_burden NATIONAL_DEMAND = PREV.CWIC_yellow_fever_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_chikungunya_burden DEMAND = CWIC_chikungunya_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_chikungunya_national_burden NATIONAL_DEMAND = PREV.CWIC_chikungunya_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_hiv_aids_burden DEMAND = CWIC_hiv_aids_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_hiv_aids_national_burden NATIONAL_DEMAND = PREV.CWIC_hiv_aids_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_ebola_bundibugyo_burden DEMAND = CWIC_ebola_bundibugyo_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_ebola_bundibugyo_national_burden NATIONAL_DEMAND = PREV.CWIC_ebola_bundibugyo_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_marburg_burden DEMAND = CWIC_marburg_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_marburg_national_burden NATIONAL_DEMAND = PREV.CWIC_marburg_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_ebola_zaire_burden DEMAND = CWIC_ebola_zaire_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_ebola_zaire_national_burden NATIONAL_DEMAND = PREV.CWIC_ebola_zaire_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_hiv_underlying_burden DEMAND = CWIC_hiv_detected_burden NATIONAL_BURDEN = PREV.CWIC_hiv_national_underlying_burden NATIONAL_DEMAND = PREV.CWIC_hiv_national_detected_burden }
+				cwic_polio_rollup_disability = yes
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_lymphatic_filariasis_burden DEMAND = CWIC_lymphatic_filariasis_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_lymphatic_filariasis_national_burden NATIONAL_DEMAND = PREV.CWIC_lymphatic_filariasis_national_demand }
+				cwic_lymphatic_filariasis_rollup_disability = yes
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_leishmaniasis_burden DEMAND = CWIC_leishmaniasis_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_leishmaniasis_national_burden NATIONAL_DEMAND = PREV.CWIC_leishmaniasis_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_sleeping_sickness_burden DEMAND = CWIC_sleeping_sickness_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_sleeping_sickness_national_burden NATIONAL_DEMAND = PREV.CWIC_sleeping_sickness_national_demand }
+				cwic_rinderpest_update_and_rollup_state = yes
+				cwic_zoonoses_update_acute_records = yes
+				cwic_disease_update_incident_state = yes
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_brucellosis_burden DEMAND = CWIC_brucellosis_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_brucellosis_national_burden NATIONAL_DEMAND = PREV.CWIC_brucellosis_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_plague_burden DEMAND = CWIC_plague_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_plague_national_burden NATIONAL_DEMAND = PREV.CWIC_plague_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_anthrax_burden DEMAND = CWIC_anthrax_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_anthrax_national_burden NATIONAL_DEMAND = PREV.CWIC_anthrax_national_demand }
+				cwic_disease_add_state_to_rollup = { BURDEN = CWIC_tularemia_burden DEMAND = CWIC_tularemia_healthcare_demand NATIONAL_BURDEN = PREV.CWIC_tularemia_national_burden NATIONAL_DEMAND = PREV.CWIC_tularemia_national_demand }
+				cwic_disease_sync_state_severity = yes
+				cwic_disease_update_state_life_expectancy = yes
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_rollup_population_k > 0 } }
+			divide_variable = { CWIC_malaria_national_burden = cwic_disease_rollup_population_k }
+			divide_variable = { CWIC_malaria_national_demand = cwic_disease_rollup_population_k }
+			divide_variable = { CWIC_polio_national_disability = cwic_disease_rollup_population_k }
+			cwic_disease_normalize_additional_rollups = yes
+		}
+		if = {
+			limit = { check_variable = { cwic_crop_rust_rollup_agriculture > 0 } }
+			divide_variable = { CWIC_crop_rust_national_burden = cwic_crop_rust_rollup_agriculture }
+		}
+		if = {
+			limit = { check_variable = { cwic_brucellosis_rollup_agriculture > 0 } }
+			divide_variable = { CWIC_brucellosis_national_livestock_burden = cwic_brucellosis_rollup_agriculture }
+		}
+	}
+	cwic_guinea_worm_refresh_country_status = yes
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			check_variable = { cwic_influenza_country_new_month = 1 }
+		}
+		cwic_influenza_finish_country_response = yes
+	}
+	if = {
+		limit = { has_country_flag = cwic_malaria_active }
+		cwic_malaria_update_campaign_cost = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_malaria_campaign_tick = 1 } }
+		subtract_from_variable = { CWIC_malaria_campaign_months_remaining = 1 }
+		if = {
+			limit = { check_variable = { CWIC_malaria_campaign_months_remaining = 0 } }
+			clear_variable = CWIC_malaria_campaign_months_remaining
+		}
+	}
+}
+
+cwic_malaria_update_state_record = {
+	if = {
+		limit = {
+			check_variable = { cwic_malaria_campaign_tick = 1 }
+			has_variable = CWIC_malaria_baseline_burden
+			OR = {
+				cwic_malaria_state_has_active_burden = yes
+				check_variable = { PREV.CWIC_malaria_campaign_months_remaining = 1 }
+			}
+		}
+		cwic_malaria_apply_campaign_to_state = yes
+	}
+	cwic_malaria_update_state_impact = yes
+	if = {
+		limit = { cwic_malaria_state_has_active_burden = yes }
+		PREV = { set_country_flag = cwic_malaria_active }
+		set_temp_variable = { cwic_malaria_weighted_burden = CWIC_malaria_burden }
+		multiply_temp_variable = { cwic_malaria_weighted_burden = state_population_k }
+		add_to_variable = { PREV.CWIC_malaria_national_burden = cwic_malaria_weighted_burden }
+		set_temp_variable = { cwic_malaria_weighted_demand = CWIC_malaria_healthcare_demand }
+		multiply_temp_variable = { cwic_malaria_weighted_demand = state_population_k }
+		add_to_variable = { PREV.CWIC_malaria_national_demand = cwic_malaria_weighted_demand }
+	}
+}
+
+cwic_malaria_apply_campaign_to_state = {
+	if = {
+		limit = { check_variable = { PREV.CWIC_malaria_campaign_months_remaining = 1 } }
+		set_variable = { CWIC_malaria_equilibrium_multiplier = 0 }
+		set_variable = { CWIC_malaria_burden = 0 }
+		set_variable = { CWIC_malaria_healthcare_demand = 0 }
+	}
+	else = {
+		# Water infrastructure contributes up to 25% at its state cap of 12.
+		set_temp_variable = { cwic_malaria_campaign_rate = building_level@water_infrastructure }
+		clamp_temp_variable = { var = cwic_malaria_campaign_rate min = 0 max = 12 }
+		divide_temp_variable = { cwic_malaria_campaign_rate = 48 }
+		add_to_temp_variable = { cwic_malaria_campaign_rate = cwic_malaria_healthcare_bonus }
+		add_to_temp_variable = { cwic_malaria_campaign_rate = 1 }
+		divide_temp_variable = { cwic_malaria_campaign_rate = PREV.CWIC_malaria_campaign_months_remaining }
+
+		# Apply the same share to each of the two independent records.
+		set_temp_variable = { cwic_malaria_remaining_share = 1 }
+		subtract_from_temp_variable = { cwic_malaria_remaining_share = cwic_malaria_campaign_rate }
+		multiply_variable = { CWIC_malaria_burden = cwic_malaria_remaining_share }
+		multiply_variable = { CWIC_malaria_healthcare_demand = cwic_malaria_remaining_share }
+	}
+}
+
+# Disease modules with no dedicated state record check must set cwic_state_has_other_diseases.
+# These are provisional game-balance values in years per state burden point.
+cwic_disease_update_state_life_expectancy = {
+	set_temp_variable = { cwic_state_disease_years = 0 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_malaria_burden RATE = -0.020 }
+	clamp_temp_variable = { var = cwic_state_disease_years min = -2 max = 0 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_tb_burden RATE = -0.025 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_measles_burden RATE = -0.015 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_influenza_burden RATE = -0.010 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_polio_burden RATE = -0.005 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_cholera_burden RATE = -0.020 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_typhoid_burden RATE = -0.012 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_smallpox_burden RATE = -0.035 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_hiv_aids_burden RATE = -0.050 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_schistosomiasis_burden RATE = -0.006 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_sleeping_sickness_burden RATE = -0.020 }
+	cwic_leishmaniasis_update_life_expectancy = yes
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_brucellosis_burden RATE = -0.002 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_plague_burden RATE = -0.030 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_anthrax_burden RATE = -0.020 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_tularemia_burden RATE = -0.005 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_ebola_bundibugyo_burden RATE = -0.030 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_marburg_burden RATE = -0.035 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_ebola_zaire_burden RATE = -0.040 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_dengue_burden RATE = -0.005 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_yellow_fever_burden RATE = -0.020 }
+	cwic_disease_add_state_life_expectancy = { BURDEN = CWIC_chikungunya_burden RATE = -0.002 }
+	if = {
+		limit = { check_variable = { cwic_state_disease_years < 0 } }
+		set_variable = { CWIC_disease_life_expectancy_adjustment = cwic_state_disease_years }
+	}
+	else = {
+		clear_variable = CWIC_disease_life_expectancy_adjustment
+	}
+}
+
+cwic_disease_add_state_life_expectancy = {
+	if = {
+		limit = {
+			has_variable = $BURDEN$
+			check_variable = { $BURDEN$ > 0 }
+		}
+		set_temp_variable = { cwic_state_disease_contribution = $BURDEN$ }
+		clamp_temp_variable = { var = cwic_state_disease_contribution min = 0 max = 100 }
+		multiply_temp_variable = { cwic_state_disease_contribution = $RATE$ }
+		add_to_temp_variable = { cwic_state_disease_years = cwic_state_disease_contribution }
+	}
+}
+
+cwic_malaria_update_state_impact = {
+	# State burden points are on the same scale as the historical seeds.
+	if = {
+		limit = {
+			OR = {
+				NOT = { has_variable = CWIC_malaria_burden }
+				check_variable = { CWIC_malaria_burden < 10 }
+			}
+		}
+		if = {
+			limit = { has_dynamic_modifier = { modifier = cwic_malaria_state_impact } }
+			remove_dynamic_modifier = { modifier = cwic_malaria_state_impact }
+			clear_variable = CWIC_malaria_local_construction_penalty
+		}
+	}
+	else = {
+		if = {
+			limit = { NOT = { check_variable = { CWIC_malaria_burden < 50 } } }
+			set_variable = { CWIC_malaria_local_construction_penalty = -0.10 }
+		}
+		else_if = {
+			limit = { NOT = { check_variable = { CWIC_malaria_burden < 25 } } }
+			set_variable = { CWIC_malaria_local_construction_penalty = -0.05 }
+		}
+		else = {
+			set_variable = { CWIC_malaria_local_construction_penalty = -0.02 }
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = cwic_malaria_state_impact } } }
+			add_dynamic_modifier = { modifier = cwic_malaria_state_impact }
+		}
+	}
+}
+
+cwic_malaria_update_campaign_cost = {
+	if = {
+		limit = { check_variable = { CWIC_malaria_national_burden > 30 } }
+		set_variable = { CWIC_malaria_campaign_pp_cost = 75 }
+		set_variable = { CWIC_malaria_campaign_money_cost = 0.150 }
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_malaria_national_burden > 10 } }
+		set_variable = { CWIC_malaria_campaign_pp_cost = 50 }
+		set_variable = { CWIC_malaria_campaign_money_cost = 0.075 }
+	}
+	else = {
+		set_variable = { CWIC_malaria_campaign_pp_cost = 25 }
+		set_variable = { CWIC_malaria_campaign_money_cost = 0.025 }
+	}
+}
+
+cwic_disease_aggregate_national_burden = {
+	# Derived national totals MUST be rebuilt every month; producer records persist.
+	set_variable = { CWIC_disease_total_burden = 0 }
+	set_variable = { CWIC_disease_healthcare_demand = 0 }
+
+	add_to_variable = { CWIC_disease_total_burden = CWIC_malaria_national_burden }
+	add_to_variable = { CWIC_disease_healthcare_demand = CWIC_malaria_national_demand }
+	cwic_disease_aggregate_additional_rollups = yes
+
+	# Each behavior has an independent burden and healthcare demand input.
+	# These inputs are intentionally absent until their modules are implemented.
+	if = {
+		limit = { has_variable = CWIC_disease_endemic_burden }
+		add_to_variable = { CWIC_disease_total_burden = CWIC_disease_endemic_burden }
+	}
+	if = {
+		limit = { has_variable = CWIC_disease_endemic_healthcare_demand }
+		add_to_variable = { CWIC_disease_healthcare_demand = CWIC_disease_endemic_healthcare_demand }
+	}
+	if = {
+		limit = { has_variable = CWIC_disease_outbreak_burden }
+		add_to_variable = { CWIC_disease_total_burden = CWIC_disease_outbreak_burden }
+	}
+	if = {
+		limit = { has_variable = CWIC_disease_outbreak_healthcare_demand }
+		add_to_variable = { CWIC_disease_healthcare_demand = CWIC_disease_outbreak_healthcare_demand }
+	}
+	if = {
+		limit = { has_variable = CWIC_disease_chronic_burden }
+		add_to_variable = { CWIC_disease_total_burden = CWIC_disease_chronic_burden }
+	}
+	if = {
+		limit = { has_variable = CWIC_disease_chronic_healthcare_demand }
+		add_to_variable = { CWIC_disease_healthcare_demand = CWIC_disease_chronic_healthcare_demand }
+	}
+
+	clamp_variable = { var = CWIC_disease_total_burden min = 0 max = 100 }
+	clamp_variable = { var = CWIC_disease_healthcare_demand min = 0 max = 100 }
+}
+
+cwic_disease_calculate_healthcare_pressure = {
+	set_variable = { CWIC_healthcare_available_capacity = CWIC_healthcare_effective_capacity }
+	subtract_from_variable = { CWIC_healthcare_available_capacity = CWIC_disease_healthcare_demand }
+	clamp_variable = { var = CWIC_healthcare_available_capacity min = 0 }
+
+	# Safe denominator: capacity was clamped to at least 10 above.
+	set_variable = { CWIC_disease_healthcare_pressure = CWIC_disease_healthcare_demand }
+	divide_variable = { CWIC_disease_healthcare_pressure = CWIC_healthcare_effective_capacity }
+	clamp_variable = { var = CWIC_disease_healthcare_pressure min = 0 max = 3 }
+}
+
+cwic_disease_update_national_modifier = {
+	# Agriculture and disability producers supply separate 0-100 national scores.
+	# Disability burden is incremental to general burden and demand.
+	set_temp_variable = { cwic_disease_disability = 0 }
+	if = {
+		limit = { has_variable = CWIC_disease_disability_burden }
+		set_temp_variable = { cwic_disease_disability = CWIC_disease_disability_burden }
+	}
+	add_to_temp_variable = { cwic_disease_disability = CWIC_polio_national_disability }
+	add_to_temp_variable = { cwic_disease_disability = CWIC_lymphatic_filariasis_national_disability }
+	clamp_temp_variable = { var = cwic_disease_disability min = 0 max = 100 }
+	set_variable = { CWIC_disease_agriculture_modifier = 0 }
+	if = {
+		limit = { has_variable = CWIC_disease_agricultural_burden }
+		set_variable = { CWIC_disease_agriculture_modifier = CWIC_disease_agricultural_burden }
+	}
+	add_to_variable = { CWIC_disease_agriculture_modifier = CWIC_rinderpest_national_burden }
+	add_to_variable = { CWIC_disease_agriculture_modifier = CWIC_crop_rust_national_burden }
+	add_to_variable = { CWIC_disease_agriculture_modifier = CWIC_brucellosis_national_livestock_burden }
+	clamp_variable = { var = CWIC_disease_agriculture_modifier min = 0 max = 100 }
+	multiply_variable = { CWIC_disease_agriculture_modifier = -0.002 }
+	set_variable = { CWIC_disease_workforce_modifier = CWIC_disease_total_burden }
+	add_to_variable = { CWIC_disease_workforce_modifier = cwic_disease_disability }
+	divide_variable = { CWIC_disease_workforce_modifier = -2000 }
+
+	set_variable = { CWIC_disease_healthcare_spending_modifier = CWIC_disease_healthcare_demand }
+	add_to_variable = { CWIC_disease_healthcare_spending_modifier = cwic_disease_disability }
+	divide_variable = { CWIC_disease_healthcare_spending_modifier = 400 }
+
+	set_variable = { CWIC_disease_welfare_spending_modifier = cwic_disease_disability }
+	multiply_variable = { CWIC_disease_welfare_spending_modifier = 0.002 }
+
+	# Optional 0-100 disruption scores from disease modules.
+	set_variable = { CWIC_disease_construction_modifier = 0 }
+	if = {
+		limit = { has_variable = CWIC_disease_construction_disruption }
+		set_variable = { CWIC_disease_construction_modifier = CWIC_disease_construction_disruption }
+		clamp_variable = { var = CWIC_disease_construction_modifier min = 0 max = 100 }
+		multiply_variable = { CWIC_disease_construction_modifier = -0.001 }
+	}
+	set_variable = { CWIC_disease_factory_efficiency_modifier = 0 }
+	if = {
+		limit = { has_variable = CWIC_disease_factory_disruption }
+		set_variable = { CWIC_disease_factory_efficiency_modifier = CWIC_disease_factory_disruption }
+		clamp_variable = { var = CWIC_disease_factory_efficiency_modifier min = 0 max = 100 }
+		multiply_variable = { CWIC_disease_factory_efficiency_modifier = -0.001 }
+	}
+
+	if = {
+		limit = {
+			OR = {
+				check_variable = { CWIC_disease_agriculture_modifier < 0 }
+				check_variable = { CWIC_disease_workforce_modifier < 0 }
+				check_variable = { CWIC_disease_healthcare_spending_modifier > 0 }
+				check_variable = { CWIC_disease_construction_modifier < 0 }
+				check_variable = { CWIC_disease_factory_efficiency_modifier < 0 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = cwic_national_disease_impact } } }
+			add_dynamic_modifier = { modifier = cwic_national_disease_impact }
+		}
+	}
+	else_if = {
+		limit = { has_dynamic_modifier = { modifier = cwic_national_disease_impact } }
+		remove_dynamic_modifier = { modifier = cwic_national_disease_impact }
+	}
+}

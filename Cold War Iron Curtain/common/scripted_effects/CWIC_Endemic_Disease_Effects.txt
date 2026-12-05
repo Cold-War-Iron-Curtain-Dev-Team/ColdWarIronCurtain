@@ -1,0 +1,146 @@
+# State history supplies the initial burden and demand. Each disease can lower
+# its future targets with a state equilibrium multiplier between 0 and 1.
+cwic_endemic_update_state_records = {
+	cwic_endemic_update_record = { DISEASE = CWIC_malaria ADVANCE = cwic_malaria_advance_equilibrium }
+	if = {
+		limit = {
+			OR = {
+				has_variable = CWIC_tb_baseline_burden
+				has_variable = CWIC_tb_burden
+				has_variable = CWIC_tb_healthcare_demand
+			}
+		}
+		cwic_tb_update_state_record = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = CWIC_sleeping_sickness_baseline_burden
+				has_variable = CWIC_sleeping_sickness_burden
+				has_variable = CWIC_sleeping_sickness_healthcare_demand
+			}
+		}
+		cwic_sleeping_sickness_update_state_record = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = CWIC_leishmaniasis_baseline_burden
+				has_variable = CWIC_leishmaniasis_burden
+				has_variable = CWIC_leishmaniasis_healthcare_demand
+			}
+		}
+		cwic_leishmaniasis_update_state_record = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = CWIC_schistosomiasis_baseline_burden
+				has_variable = CWIC_schistosomiasis_burden
+				has_variable = CWIC_schistosomiasis_healthcare_demand
+			}
+		}
+		cwic_schistosomiasis_update_state_record = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = CWIC_guinea_worm_baseline_burden
+				has_variable = CWIC_guinea_worm_burden
+				has_variable = CWIC_guinea_worm_healthcare_demand
+			}
+		}
+		cwic_guinea_worm_update_state_record = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = CWIC_onchocerciasis_baseline_burden
+				has_variable = CWIC_onchocerciasis_burden
+				has_variable = CWIC_onchocerciasis_healthcare_demand
+			}
+		}
+		cwic_onchocerciasis_update_state_record = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = CWIC_lymphatic_filariasis_baseline_burden
+				has_variable = CWIC_lymphatic_filariasis_burden
+				has_variable = CWIC_lymphatic_filariasis_healthcare_demand
+			}
+		}
+		cwic_lymphatic_filariasis_update_state_record = yes
+	}
+}
+
+cwic_endemic_update_record = {
+	if = {
+		limit = {
+			NOT = { has_variable = $DISEASE$_baseline_burden }
+			OR = {
+				AND = {
+					has_variable = $DISEASE$_burden
+					check_variable = { $DISEASE$_burden > 0 }
+				}
+				AND = {
+					has_variable = $DISEASE$_healthcare_demand
+					check_variable = { $DISEASE$_healthcare_demand > 0 }
+				}
+			}
+		}
+		cwic_endemic_capture_value = { LIVE = $DISEASE$_burden BASELINE = $DISEASE$_baseline_burden }
+		cwic_endemic_capture_value = { LIVE = $DISEASE$_healthcare_demand BASELINE = $DISEASE$_baseline_healthcare_demand }
+		set_state_flag = cwic_state_has_endemic_baseline
+	}
+	if = {
+		limit = {
+			check_variable = { $ADVANCE$ = 1 }
+			has_variable = $DISEASE$_baseline_burden
+		}
+		set_temp_variable = { cwic_endemic_target_multiplier = 1 }
+		if = {
+			limit = { has_variable = $DISEASE$_equilibrium_multiplier }
+			set_temp_variable = { cwic_endemic_target_multiplier = $DISEASE$_equilibrium_multiplier }
+			clamp_temp_variable = { var = cwic_endemic_target_multiplier min = 0 max = 1 }
+		}
+		cwic_endemic_advance_value = { LIVE = $DISEASE$_burden BASELINE = $DISEASE$_baseline_burden }
+		cwic_endemic_advance_value = { LIVE = $DISEASE$_healthcare_demand BASELINE = $DISEASE$_baseline_healthcare_demand }
+	}
+}
+
+cwic_endemic_capture_value = {
+	set_variable = { $BASELINE$ = 0 }
+	if = {
+		limit = { has_variable = $LIVE$ }
+		set_variable = { $BASELINE$ = $LIVE$ }
+	}
+}
+
+cwic_endemic_advance_value = {
+	set_temp_variable = { cwic_endemic_target = $BASELINE$ }
+	multiply_temp_variable = { cwic_endemic_target = cwic_endemic_target_multiplier }
+	set_temp_variable = { cwic_endemic_current = 0 }
+	if = {
+		limit = { has_variable = $LIVE$ }
+		set_temp_variable = { cwic_endemic_current = $LIVE$ }
+	}
+	set_temp_variable = { cwic_endemic_gap = cwic_endemic_target }
+	subtract_from_temp_variable = { cwic_endemic_gap = cwic_endemic_current }
+	# Close 20% of the gap each month and snap when close enough.
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_endemic_gap > 0.05 }
+				check_variable = { cwic_endemic_gap < -0.05 }
+			}
+		}
+		multiply_temp_variable = { cwic_endemic_gap = 0.2 }
+		add_to_temp_variable = { cwic_endemic_current = cwic_endemic_gap }
+		set_variable = { $LIVE$ = cwic_endemic_current }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { cwic_endemic_gap = 0 } } }
+		set_variable = { $LIVE$ = cwic_endemic_target }
+	}
+}

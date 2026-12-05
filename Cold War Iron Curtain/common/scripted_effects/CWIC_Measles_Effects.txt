@@ -1,0 +1,61 @@
+# Once vaccines are available, effective healthcare capacity stands in for
+# countries' ability to deliver routine immunization.
+cwic_measles_prepare_month = {
+	set_temp_variable = { cwic_measles_outbreak_multiplier = 1 }
+	if = {
+		limit = { date > 1963.12.31 }
+		set_temp_variable = { cwic_measles_capacity_reduction = CWIC_healthcare_effective_capacity }
+		divide_temp_variable = { cwic_measles_capacity_reduction = 125 }
+		subtract_from_temp_variable = { cwic_measles_outbreak_multiplier = cwic_measles_capacity_reduction }
+		clamp_temp_variable = { var = cwic_measles_outbreak_multiplier min = 0.1 max = 1 }
+	}
+}
+
+cwic_measles_update_state = {
+	if = {
+		limit = { cwic_measles_state_has_active_record = yes }
+		if = {
+			limit = { has_variable = CWIC_measles_burden }
+			multiply_variable = { CWIC_measles_burden = 0.65 }
+		}
+		if = {
+			limit = { has_variable = CWIC_measles_healthcare_demand }
+			multiply_variable = { CWIC_measles_healthcare_demand = 0.65 }
+		}
+		if = {
+			limit = {
+				NOR = {
+					AND = {
+						has_variable = CWIC_measles_burden
+						check_variable = { CWIC_measles_burden > 2 }
+					}
+					AND = {
+						has_variable = CWIC_measles_healthcare_demand
+						check_variable = { CWIC_measles_healthcare_demand > 2 }
+					}
+				}
+			}
+			clear_variable = CWIC_measles_burden
+			clear_variable = CWIC_measles_healthcare_demand
+			set_state_flag = { flag = cwic_measles_outbreak_cooldown days = 540 value = 1 }
+		}
+	}
+	else_if = {
+		limit = { cwic_measles_state_can_roll_outbreak = yes }
+		# Population and infrastructure weight the chance of a new wave.
+		set_temp_variable = { cwic_measles_outbreak_chance = state_population_k }
+		divide_temp_variable = { cwic_measles_outbreak_chance = 100000 }
+		clamp_temp_variable = { var = cwic_measles_outbreak_chance min = 0.004 max = 0.024 }
+		set_temp_variable = { cwic_measles_connectivity = building_level@infrastructure }
+		divide_temp_variable = { cwic_measles_connectivity = 1000 }
+		clamp_temp_variable = { var = cwic_measles_connectivity min = 0 max = 0.01 }
+		add_to_temp_variable = { cwic_measles_outbreak_chance = cwic_measles_connectivity }
+		multiply_temp_variable = { cwic_measles_outbreak_chance = cwic_measles_outbreak_multiplier }
+		set_temp_variable = { cwic_measles_outbreak_roll = random }
+		if = {
+			limit = { check_variable = { cwic_measles_outbreak_roll < cwic_measles_outbreak_chance } }
+			set_variable = { CWIC_measles_burden = 12 }
+			set_variable = { CWIC_measles_healthcare_demand = 7 }
+		}
+	}
+}

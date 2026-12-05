@@ -1,0 +1,52 @@
+cwic_crop_rust_update_and_rollup_state = {
+	# Agricultural capacity, including unaffected states, is the weight and denominator.
+	add_to_temp_variable = { cwic_crop_rust_rollup_agriculture = building_level@agri_industrial_complex }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			OR = {
+				has_variable = CWIC_crop_rust_burden
+				cwic_crop_rust_state_is_eligible = yes
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_crop_rust_last_update_month
+					check_variable = { CWIC_crop_rust_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_crop_rust_last_update_month = global.CWIC_influenza_calendar_month }
+		cwic_crop_rust_advance_state = yes
+	}
+	if = {
+		limit = { has_variable = CWIC_crop_rust_burden }
+		set_temp_variable = { cwic_crop_rust_weighted_burden = CWIC_crop_rust_burden }
+		multiply_temp_variable = { cwic_crop_rust_weighted_burden = building_level@agri_industrial_complex }
+		add_to_variable = { PREV.CWIC_crop_rust_national_burden = cwic_crop_rust_weighted_burden }
+	}
+}
+
+cwic_crop_rust_advance_state = {
+	if = {
+		limit = {
+			has_variable = CWIC_crop_rust_burden
+			check_variable = { CWIC_crop_rust_burden > 0 }
+		}
+		subtract_from_variable = { CWIC_crop_rust_burden = 4 }
+		if = {
+			limit = { check_variable = { CWIC_crop_rust_burden < 0.05 } }
+			clear_variable = CWIC_crop_rust_burden
+		}
+	}
+	else_if = {
+		limit = { cwic_crop_rust_state_is_eligible = yes }
+		random = {
+			chance = 1
+			set_variable = { CWIC_crop_rust_burden = 20 }
+			if = {
+				limit = { PREV = { has_country_flag = cwic_crop_rust_resistant_crops } }
+				multiply_variable = { CWIC_crop_rust_burden = 0.5 }
+			}
+		}
+	}
+}

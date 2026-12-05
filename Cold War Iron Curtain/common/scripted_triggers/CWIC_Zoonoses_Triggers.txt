@@ -1,0 +1,31 @@
+cwic_zoonoses_state_has_acute_record = {
+	OR = {
+		has_state_flag = cwic_plague_natural_risk
+		has_variable = CWIC_plague_burden
+		has_variable = CWIC_plague_healthcare_demand
+		has_variable = CWIC_anthrax_burden
+		has_variable = CWIC_anthrax_healthcare_demand
+		has_variable = CWIC_tularemia_burden
+		has_variable = CWIC_tularemia_healthcare_demand
+	}
+}
+
+cwic_zoonoses_state_has_active_disease = {
+	OR = {
+		AND = {
+			has_variable = $DISEASE$_burden
+			check_variable = { $DISEASE$_burden > 0 }
+		}
+		AND = {
+			has_variable = $DISEASE$_healthcare_demand
+			check_variable = { $DISEASE$_healthcare_demand > 0 }
+		}
+	}
+}
+
+cwic_zoonoses_state_needs_emergency_treatment = {
+	OR = {
+		cwic_zoonoses_state_has_active_disease = { DISEASE = CWIC_anthrax }
+		cwic_zoonoses_state_has_active_disease = { DISEASE = CWIC_tularemia }
+	}
+}

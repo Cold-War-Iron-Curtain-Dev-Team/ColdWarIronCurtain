@@ -1,0 +1,35 @@
+cwic_malaria_category = {
+	cwic_malaria_control_campaign = {
+		icon = GFX_decision_water_infrastructure
+		available = {
+			has_country_flag = cwic_malaria_active
+			custom_trigger_tooltip = {
+				tooltip = cwic_malaria_control_campaign_inactive_tt
+				NOT = { has_variable = CWIC_malaria_campaign_months_remaining }
+			}
+		}
+		cost = 0
+		custom_cost_trigger = {
+			has_variable = currentMoney
+			NOT = { check_variable = { currentMoney < CWIC_malaria_campaign_money_cost } }
+			NOT = { has_political_power < var:CWIC_malaria_campaign_pp_cost }
+		}
+		custom_cost_text = cwic_malaria_control_campaign_cost
+		fire_only_once = no
+		days_re_enable = 0
+		ai_will_do = { factor = 0 }
+
+		complete_effect = {
+			hidden_effect = {
+				set_temp_variable = { cwic_malaria_pp_payment = CWIC_malaria_campaign_pp_cost }
+				multiply_temp_variable = { cwic_malaria_pp_payment = -1 }
+				add_political_power = temp.cwic_malaria_pp_payment
+				set_temp_variable = { money_change_temp = CWIC_malaria_campaign_money_cost }
+				multiply_temp_variable = { money_change_temp = -1 }
+				cwic_change_money = yes
+				set_variable = { CWIC_malaria_campaign_months_remaining = 12 }
+			}
+			custom_effect_tooltip = cwic_malaria_control_campaign_tt
+		}
+	}
+}

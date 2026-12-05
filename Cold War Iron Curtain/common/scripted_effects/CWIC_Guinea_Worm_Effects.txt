@@ -1,0 +1,123 @@
+cwic_guinea_worm_update_state_record = {
+	set_temp_variable = { cwic_guinea_worm_advance_equilibrium = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = { has_state_flag = cwic_guinea_worm_state_eliminated }
+			NOT = {
+				AND = {
+					has_variable = CWIC_guinea_worm_last_update_month
+					check_variable = { CWIC_guinea_worm_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_guinea_worm_last_update_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_guinea_worm_advance_equilibrium = 1 }
+		cwic_guinea_worm_update_protection = yes
+	}
+	cwic_endemic_update_record = { DISEASE = CWIC_guinea_worm ADVANCE = cwic_guinea_worm_advance_equilibrium }
+	if = {
+		limit = {
+			check_variable = { cwic_guinea_worm_advance_equilibrium = 1 }
+			has_variable = CWIC_guinea_worm_baseline_burden
+		}
+		cwic_guinea_worm_review_state_elimination = yes
+	}
+}
+
+cwic_guinea_worm_update_protection = {
+	set_temp_variable = { cwic_guinea_worm_protection_target = building_level@water_infrastructure }
+	divide_temp_variable = { cwic_guinea_worm_protection_target = 12 }
+	if = {
+		limit = { PREV = { has_country_flag = cwic_guinea_worm_community_program } }
+		add_to_temp_variable = { cwic_guinea_worm_protection_target = 0.34 }
+	}
+	clamp_temp_variable = { var = cwic_guinea_worm_protection_target min = 0 max = 1 }
+	if = {
+		limit = { NOT = { has_variable = CWIC_guinea_worm_protection } }
+		set_variable = { CWIC_guinea_worm_protection = 0 }
+	}
+	# Access and community uptake lag behind changes in infrastructure.
+	set_temp_variable = { cwic_guinea_worm_protection_gap = cwic_guinea_worm_protection_target }
+	subtract_from_temp_variable = { cwic_guinea_worm_protection_gap = CWIC_guinea_worm_protection }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_guinea_worm_protection_gap > 0.03 }
+				check_variable = { cwic_guinea_worm_protection_gap < -0.03 }
+			}
+		}
+		multiply_temp_variable = { cwic_guinea_worm_protection_gap = 0.035 }
+		add_to_variable = { CWIC_guinea_worm_protection = cwic_guinea_worm_protection_gap }
+	}
+	else = { set_variable = { CWIC_guinea_worm_protection = cwic_guinea_worm_protection_target } }
+
+	set_variable = { CWIC_guinea_worm_equilibrium_multiplier = 1 }
+	subtract_from_variable = { CWIC_guinea_worm_equilibrium_multiplier = CWIC_guinea_worm_protection }
+	if = {
+		limit = {
+			check_variable = { CWIC_guinea_worm_protection > 0.899 }
+			check_variable = { cwic_guinea_worm_protection_target > 0.899 }
+		}
+		set_variable = { CWIC_guinea_worm_equilibrium_multiplier = 0 }
+	}
+}
+
+cwic_guinea_worm_review_state_elimination = {
+	if = {
+		limit = {
+			check_variable = { CWIC_guinea_worm_equilibrium_multiplier = 0 }
+			NOT = {
+				OR = {
+					AND = { has_variable = CWIC_guinea_worm_burden check_variable = { CWIC_guinea_worm_burden > 0 } }
+					AND = { has_variable = CWIC_guinea_worm_healthcare_demand check_variable = { CWIC_guinea_worm_healthcare_demand > 0 } }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { has_variable = CWIC_guinea_worm_clear_months } }
+			set_variable = { CWIC_guinea_worm_clear_months = 0 }
+		}
+		add_to_variable = { CWIC_guinea_worm_clear_months = 1 }
+		if = {
+			limit = { check_variable = { CWIC_guinea_worm_clear_months > 35 } }
+			set_state_flag = cwic_guinea_worm_state_eliminated
+		}
+	}
+	else_if = {
+		limit = { has_variable = CWIC_guinea_worm_clear_months }
+		clear_variable = CWIC_guinea_worm_clear_months
+	}
+}
+
+cwic_guinea_worm_rollup_state_status = {
+	if = {
+		limit = { has_variable = CWIC_guinea_worm_baseline_burden }
+		add_to_variable = { PREV.CWIC_guinea_worm_national_endemic_states = 1 }
+		if = {
+			limit = { NOT = { has_state_flag = cwic_guinea_worm_state_eliminated } }
+			add_to_variable = { PREV.CWIC_guinea_worm_national_remaining_states = 1 }
+		}
+	}
+}
+
+cwic_guinea_worm_refresh_country_status = {
+	if = {
+		limit = {
+			check_variable = { CWIC_guinea_worm_national_endemic_states > 0 }
+			check_variable = { CWIC_guinea_worm_national_remaining_states = 0 }
+		}
+		if = {
+			limit = { NOT = { has_country_flag = cwic_guinea_worm_national_elimination } }
+			set_country_flag = cwic_guinea_worm_national_elimination
+			if = {
+				limit = { is_ai = no check_variable = { cwic_disease_advance_month = 1 } }
+				country_event = { id = cwic_guinea_worm.1 }
+			}
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = cwic_guinea_worm_national_elimination }
+		clr_country_flag = cwic_guinea_worm_national_elimination
+	}
+}

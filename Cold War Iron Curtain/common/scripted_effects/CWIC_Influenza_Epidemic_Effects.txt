@@ -1,0 +1,204 @@
+cwic_influenza_prepare_epidemic_calendar = {
+	set_temp_variable = { cwic_influenza_current_episode = 0 }
+	if = {
+		limit = { date > 1957.1.31 date < 1958.8.1 }
+		set_temp_variable = { cwic_influenza_current_episode = 1 }
+	}
+	else_if = {
+		limit = { date > 1968.6.30 date < 1970.6.1 }
+		set_temp_variable = { cwic_influenza_current_episode = 2 }
+	}
+	else_if = {
+		limit = { date > 1977.4.30 date < 1978.9.1 }
+		set_temp_variable = { cwic_influenza_current_episode = 3 }
+	}
+	if = {
+		limit = { NOT = { has_global_flag = cwic_influenza_epidemic_initialized } }
+		set_global_flag = cwic_influenza_epidemic_initialized
+		set_variable = { global.CWIC_influenza_episode = 0 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { global.CWIC_influenza_episode = cwic_influenza_current_episode } } }
+		set_variable = { global.CWIC_influenza_episode = cwic_influenza_current_episode }
+		clr_global_flag = cwic_influenza_vaccine_available
+		if = {
+			limit = { check_variable = { cwic_influenza_current_episode > 0 } }
+			cwic_influenza_load_epidemic_schedule = yes
+		}
+	}
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					check_variable = { global.CWIC_influenza_episode = 1 }
+					date > 1957.8.31
+				}
+				AND = {
+					check_variable = { global.CWIC_influenza_episode = 2 }
+					date > 1968.10.31
+				}
+			}
+		}
+		set_global_flag = cwic_influenza_vaccine_available
+	}
+}
+
+cwic_influenza_load_epidemic_schedule = {
+	clear_array = global.CWIC_influenza_first_report
+	clear_array = global.CWIC_influenza_first_onset
+	clear_array = global.CWIC_influenza_first_severity
+	clear_array = global.CWIC_influenza_second_report
+	clear_array = global.CWIC_influenza_second_onset
+	clear_array = global.CWIC_influenza_second_severity
+	resize_array = { global.CWIC_influenza_first_report = 41 }
+	resize_array = { global.CWIC_influenza_first_onset = 41 }
+	resize_array = { global.CWIC_influenza_first_severity = 41 }
+	resize_array = { global.CWIC_influenza_second_report = 41 }
+	resize_array = { global.CWIC_influenza_second_onset = 41 }
+	resize_array = { global.CWIC_influenza_second_severity = 41 }
+	if = {
+		limit = { check_variable = { global.CWIC_influenza_episode = 1 } }
+		set_temp_variable = { cwic_influenza_epidemic_year_start = 1957 }
+		multiply_temp_variable = { cwic_influenza_epidemic_year_start = 12 }
+		cwic_influenza_define_1957 = yes
+	}
+	else_if = {
+		limit = { check_variable = { global.CWIC_influenza_episode = 2 } }
+		set_temp_variable = { cwic_influenza_epidemic_year_start = 1968 }
+		multiply_temp_variable = { cwic_influenza_epidemic_year_start = 12 }
+		cwic_influenza_define_1968 = yes
+	}
+	else = {
+		set_temp_variable = { cwic_influenza_epidemic_year_start = 1977 }
+		multiply_temp_variable = { cwic_influenza_epidemic_year_start = 12 }
+		cwic_influenza_define_1977 = yes
+	}
+}
+
+cwic_influenza_check_epidemic_state = {
+	set_temp_variable = { cwic_influenza_region_index = CWIC_influenza_region }
+	if = {
+		limit = {
+			check_variable = { global.CWIC_influenza_second_report^cwic_influenza_region_index > 0 }
+			NOT = { check_variable = { global.CWIC_influenza_calendar_month < global.CWIC_influenza_second_report^cwic_influenza_region_index } }
+		}
+		cwic_influenza_select_epidemic_wave = { WAVE = second SECOND_WAVE = yes }
+	}
+	else = {
+		cwic_influenza_select_epidemic_wave = { WAVE = first SECOND_WAVE = no }
+	}
+}
+
+cwic_influenza_select_epidemic_wave = {
+	set_temp_variable = { cwic_influenza_regional_onset = global.CWIC_influenza_$WAVE$_onset^cwic_influenza_region_index }
+	set_temp_variable = { cwic_influenza_regional_end = cwic_influenza_regional_onset }
+	add_to_temp_variable = { cwic_influenza_regional_end = 4 }
+	if = {
+		limit = {
+			NOT = {
+				OR = {
+					check_variable = { global.CWIC_influenza_calendar_month < global.CWIC_influenza_$WAVE$_report^cwic_influenza_region_index }
+					check_variable = { global.CWIC_influenza_calendar_month > cwic_influenza_regional_end }
+				}
+			}
+		}
+		PREV = { set_country_flag = cwic_influenza_epidemic_alert }
+		if = {
+			limit = { always = $SECOND_WAVE$ }
+			PREV = { set_country_flag = cwic_influenza_second_wave_alert }
+		}
+		if = {
+			limit = {
+				NOT = {
+					AND = {
+						has_variable = CWIC_influenza_epidemic_anchor
+						check_variable = { CWIC_influenza_epidemic_anchor = cwic_influenza_regional_onset }
+					}
+				}
+			}
+			set_variable = { CWIC_influenza_epidemic_anchor = cwic_influenza_regional_onset }
+			set_variable = { CWIC_influenza_epidemic_onset = cwic_influenza_regional_onset }
+			random_list = {
+				20 = { subtract_from_variable = { CWIC_influenza_epidemic_onset = 1 } }
+				60 = { }
+				20 = { add_to_variable = { CWIC_influenza_epidemic_onset = 1 } }
+			}
+		}
+		set_temp_variable = { cwic_influenza_epidemic_age = global.CWIC_influenza_calendar_month }
+		subtract_from_temp_variable = { cwic_influenza_epidemic_age = CWIC_influenza_epidemic_onset }
+		set_temp_variable = { cwic_influenza_epidemic_share = 0 }
+		if = {
+			limit = { check_variable = { cwic_influenza_epidemic_age = 0 } }
+			set_temp_variable = { cwic_influenza_epidemic_share = 0.5 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_influenza_epidemic_age = 1 } }
+			set_temp_variable = { cwic_influenza_epidemic_share = 1 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_influenza_epidemic_age = 2 } }
+			set_temp_variable = { cwic_influenza_epidemic_share = 0.7 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { cwic_influenza_epidemic_age = 3 }
+				check_variable = { global.CWIC_influenza_episode < 3 }
+			}
+			set_temp_variable = { cwic_influenza_epidemic_share = 0.35 }
+		}
+		set_temp_variable = { cwic_influenza_epidemic_weight = global.CWIC_influenza_$WAVE$_severity^cwic_influenza_region_index }
+		multiply_temp_variable = { cwic_influenza_epidemic_weight = cwic_influenza_epidemic_share }
+	}
+}
+
+# Restore the underlying seasonal record before advancing it. Only the combined
+# output goes to the national rollup and the state severity and impact effects.
+cwic_influenza_restore_seasonal_record = {
+	clr_state_flag = cwic_influenza_epidemic_output
+	cwic_influenza_restore_seasonal_value = { LIVE = CWIC_influenza_burden SAVED = CWIC_influenza_seasonal_burden }
+	cwic_influenza_restore_seasonal_value = { LIVE = CWIC_influenza_healthcare_demand SAVED = CWIC_influenza_seasonal_demand }
+}
+
+cwic_influenza_restore_seasonal_value = {
+	if = {
+		limit = { has_variable = $SAVED$ }
+		set_variable = { $LIVE$ = $SAVED$ }
+		clear_variable = $SAVED$
+	}
+	else = { clear_variable = $LIVE$ }
+}
+
+cwic_influenza_apply_epidemic_output = {
+	set_state_flag = cwic_influenza_epidemic_output
+	set_temp_variable = { cwic_influenza_epidemic_burden = 7 }
+	set_temp_variable = { cwic_influenza_epidemic_demand = 5 }
+	if = {
+		limit = { check_variable = { global.CWIC_influenza_episode = 3 } }
+		set_temp_variable = { cwic_influenza_epidemic_burden = 2 }
+		set_temp_variable = { cwic_influenza_epidemic_demand = 1.5 }
+		add_to_temp_variable = { cwic_influenza_school_population_k = state_population_k }
+	}
+	multiply_temp_variable = { cwic_influenza_epidemic_burden = cwic_influenza_epidemic_weight }
+	multiply_temp_variable = { cwic_influenza_epidemic_burden = cwic_influenza_vaccine_factor }
+	multiply_temp_variable = { cwic_influenza_epidemic_demand = cwic_influenza_epidemic_weight }
+	multiply_temp_variable = { cwic_influenza_epidemic_demand = cwic_influenza_vaccine_factor }
+	multiply_temp_variable = { cwic_influenza_epidemic_demand = cwic_influenza_epidemic_care_factor }
+	cwic_influenza_merge_epidemic_value = { LIVE = CWIC_influenza_burden SAVED = CWIC_influenza_seasonal_burden EPIDEMIC = cwic_influenza_epidemic_burden }
+	cwic_influenza_merge_epidemic_value = { LIVE = CWIC_influenza_healthcare_demand SAVED = CWIC_influenza_seasonal_demand EPIDEMIC = cwic_influenza_epidemic_demand }
+}
+
+cwic_influenza_merge_epidemic_value = {
+	if = {
+		limit = { has_variable = $LIVE$ }
+		set_variable = { $SAVED$ = $LIVE$ }
+		if = {
+			limit = { check_variable = { global.CWIC_influenza_episode = 3 } }
+			add_to_variable = { $LIVE$ = $EPIDEMIC$ }
+		}
+		else_if = {
+			limit = { check_variable = { $LIVE$ < $EPIDEMIC$ } }
+			set_variable = { $LIVE$ = $EPIDEMIC$ }
+		}
+	}
+	else = { set_variable = { $LIVE$ = $EPIDEMIC$ } }
+}

@@ -1,0 +1,36 @@
+cwic_onchocerciasis_update_state_record = {
+	set_temp_variable = { cwic_onchocerciasis_advance_equilibrium = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = {
+				AND = {
+					has_variable = CWIC_onchocerciasis_last_update_month
+					check_variable = { CWIC_onchocerciasis_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_onchocerciasis_last_update_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_onchocerciasis_advance_equilibrium = 1 }
+		cwic_onchocerciasis_calculate_equilibrium = yes
+	}
+	cwic_endemic_update_record = { DISEASE = CWIC_onchocerciasis ADVANCE = cwic_onchocerciasis_advance_equilibrium }
+}
+
+cwic_onchocerciasis_calculate_equilibrium = {
+	set_variable = { CWIC_onchocerciasis_equilibrium_multiplier = 1 }
+	if = {
+		limit = { has_state_flag = cwic_onchocerciasis_vector_control }
+		if = {
+			limit = { check_variable = { CWIC_onchocerciasis_vector_control_months < 12 } }
+			add_to_variable = { CWIC_onchocerciasis_vector_control_months = 1 }
+		}
+		set_temp_variable = { cwic_onchocerciasis_vector_reduction = CWIC_onchocerciasis_vector_control_months }
+		multiply_temp_variable = { cwic_onchocerciasis_vector_reduction = 0.0375 }
+		subtract_from_variable = { CWIC_onchocerciasis_equilibrium_multiplier = cwic_onchocerciasis_vector_reduction }
+	}
+	if = {
+		limit = { PREV = { has_country_flag = cwic_onchocerciasis_treatment_campaign } }
+		multiply_variable = { CWIC_onchocerciasis_equilibrium_multiplier = 0.5 }
+	}
+}

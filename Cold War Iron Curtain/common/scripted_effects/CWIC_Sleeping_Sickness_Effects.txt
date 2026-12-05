@@ -1,0 +1,48 @@
+cwic_sleeping_sickness_update_state_record = {
+	set_temp_variable = { cwic_sleeping_sickness_advance_equilibrium = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = {
+				AND = {
+					has_variable = CWIC_sleeping_sickness_last_update_month
+					check_variable = { CWIC_sleeping_sickness_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_sleeping_sickness_last_update_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_sleeping_sickness_advance_equilibrium = 1 }
+		cwic_sleeping_sickness_calculate_equilibrium = yes
+	}
+	cwic_endemic_update_record = { DISEASE = CWIC_sleeping_sickness ADVANCE = cwic_sleeping_sickness_advance_equilibrium }
+}
+
+cwic_sleeping_sickness_calculate_equilibrium = {
+	set_variable = { CWIC_sleeping_sickness_equilibrium_multiplier = 1 }
+	if = {
+		limit = { has_state_flag = cwic_sleeping_sickness_tsetse_control }
+		if = {
+			limit = { check_variable = { CWIC_sleeping_sickness_tsetse_control_months < 24 } }
+			add_to_variable = { CWIC_sleeping_sickness_tsetse_control_months = 1 }
+		}
+		set_temp_variable = { cwic_sleeping_sickness_tsetse_reduction = CWIC_sleeping_sickness_tsetse_control_months }
+		divide_temp_variable = { cwic_sleeping_sickness_tsetse_reduction = 40 }
+		subtract_from_variable = { CWIC_sleeping_sickness_equilibrium_multiplier = cwic_sleeping_sickness_tsetse_reduction }
+	}
+	if = {
+		limit = { PREV = { has_country_flag = cwic_sleeping_sickness_mobile_teams } }
+		multiply_variable = { CWIC_sleeping_sickness_equilibrium_multiplier = 0.5 }
+	}
+}
+
+# Screening changes the observed share. The rest of the framework uses underlying burden.
+cwic_sleeping_sickness_update_reported_burden = {
+	set_variable = { CWIC_sleeping_sickness_national_reported_burden = CWIC_sleeping_sickness_national_burden }
+	if = {
+		limit = { has_country_flag = cwic_sleeping_sickness_mobile_teams }
+		multiply_variable = { CWIC_sleeping_sickness_national_reported_burden = 0.8 }
+	}
+	else = {
+		multiply_variable = { CWIC_sleeping_sickness_national_reported_burden = 0.25 }
+	}
+}

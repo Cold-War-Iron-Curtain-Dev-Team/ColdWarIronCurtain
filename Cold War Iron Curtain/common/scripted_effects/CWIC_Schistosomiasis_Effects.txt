@@ -1,0 +1,50 @@
+cwic_schistosomiasis_prepare_country = {
+	set_temp_variable = { cwic_schistosomiasis_program_multiplier = 1 }
+	if = {
+		limit = { has_country_flag = cwic_schistosomiasis_sanitation_program }
+		multiply_temp_variable = { cwic_schistosomiasis_program_multiplier = 0.8 }
+	}
+	if = {
+		limit = { has_country_flag = cwic_schistosomiasis_treatment_campaign }
+		cwic_schistosomiasis_apply_treatment_era = yes
+	}
+}
+
+# The date gate can later be replaced with national technology availability.
+cwic_schistosomiasis_apply_treatment_era = {
+	if = {
+		limit = { date > 1979.12.31 }
+		multiply_temp_variable = { cwic_schistosomiasis_program_multiplier = 0.5 }
+	}
+	else = {
+		multiply_temp_variable = { cwic_schistosomiasis_program_multiplier = 0.72 }
+	}
+}
+
+cwic_schistosomiasis_update_state_record = {
+	set_temp_variable = { cwic_schistosomiasis_advance_equilibrium = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = {
+				AND = {
+					has_variable = CWIC_schistosomiasis_last_update_month
+					check_variable = { CWIC_schistosomiasis_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_schistosomiasis_last_update_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_schistosomiasis_advance_equilibrium = 1 }
+		cwic_schistosomiasis_calculate_equilibrium = yes
+	}
+	cwic_endemic_update_record = { DISEASE = CWIC_schistosomiasis ADVANCE = cwic_schistosomiasis_advance_equilibrium }
+}
+
+cwic_schistosomiasis_calculate_equilibrium = {
+	set_temp_variable = { cwic_schistosomiasis_water_reduction = building_level@water_infrastructure }
+	clamp_temp_variable = { var = cwic_schistosomiasis_water_reduction min = 0 max = 12 }
+	multiply_temp_variable = { cwic_schistosomiasis_water_reduction = 0.04 }
+	set_variable = { CWIC_schistosomiasis_equilibrium_multiplier = 1 }
+	subtract_from_variable = { CWIC_schistosomiasis_equilibrium_multiplier = cwic_schistosomiasis_water_reduction }
+	multiply_variable = { CWIC_schistosomiasis_equilibrium_multiplier = cwic_schistosomiasis_program_multiplier }
+}

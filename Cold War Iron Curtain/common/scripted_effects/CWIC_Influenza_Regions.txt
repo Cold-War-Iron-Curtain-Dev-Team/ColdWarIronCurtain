@@ -1,0 +1,454 @@
+# The current-year date checks work for either bookmark and for existing saves.
+cwic_influenza_prepare_calendar = {
+	if = {
+		limit = { NOT = { has_global_flag = cwic_influenza_calendar_initialized } }
+		resize_array = { global.CWIC_influenza_region_season = 41 }
+		resize_array = { global.CWIC_influenza_region_peak = 41 }
+		resize_array = { global.CWIC_influenza_region_severity = 41 }
+		set_variable = { global.CWIC_influenza_calendar_day = -1 }
+		set_global_flag = cwic_influenza_calendar_initialized
+	}
+	if = {
+		limit = { NOT = { check_variable = { global.CWIC_influenza_calendar_day = global.num_days } } }
+		set_variable = { global.CWIC_influenza_calendar_day = global.num_days }
+		meta_effect = {
+			text = {
+				if = { limit = { date < [YEAR].2.1 } set_temp_variable = { cwic_influenza_calendar_month = 0 } }
+				else_if = { limit = { date < [YEAR].3.1 } set_temp_variable = { cwic_influenza_calendar_month = 1 } }
+				else_if = { limit = { date < [YEAR].4.1 } set_temp_variable = { cwic_influenza_calendar_month = 2 } }
+				else_if = { limit = { date < [YEAR].5.1 } set_temp_variable = { cwic_influenza_calendar_month = 3 } }
+				else_if = { limit = { date < [YEAR].6.1 } set_temp_variable = { cwic_influenza_calendar_month = 4 } }
+				else_if = { limit = { date < [YEAR].7.1 } set_temp_variable = { cwic_influenza_calendar_month = 5 } }
+				else_if = { limit = { date < [YEAR].8.1 } set_temp_variable = { cwic_influenza_calendar_month = 6 } }
+				else_if = { limit = { date < [YEAR].9.1 } set_temp_variable = { cwic_influenza_calendar_month = 7 } }
+				else_if = { limit = { date < [YEAR].10.1 } set_temp_variable = { cwic_influenza_calendar_month = 8 } }
+				else_if = { limit = { date < [YEAR].11.1 } set_temp_variable = { cwic_influenza_calendar_month = 9 } }
+				else_if = { limit = { date < [YEAR].12.1 } set_temp_variable = { cwic_influenza_calendar_month = 10 } }
+				else = { set_temp_variable = { cwic_influenza_calendar_month = 11 } }
+			}
+			YEAR = "[GetYear]"
+		}
+		set_variable = { global.CWIC_influenza_calendar_month = global.year }
+		multiply_variable = { global.CWIC_influenza_calendar_month = 12 }
+		add_to_variable = { global.CWIC_influenza_calendar_month = cwic_influenza_calendar_month }
+	}
+}
+
+# Cached geographically, independent of owner. Peak month is zero-indexed.
+cwic_influenza_assign_region = {
+	# British Isles
+	if = {
+		limit = {
+			OR = {
+				region = 1 region = 2 region = 3 region = 4 region = 18 region = 43
+				region = 161 region = 45
+			}
+		}
+		cwic_influenza_set_region = { REGION = 1 PEAK_MONTH = 1 BROAD_WINDOW = 0 }
+	}
+	# Atlantic and northeastern North America
+	else_if = {
+		limit = {
+			OR = {
+				region = 55 region = 117 region = 121 region = 197 region = 353 region = 358
+				region = 54 region = 57
+			}
+		}
+		cwic_influenza_set_region = { REGION = 2 PEAK_MONTH = 1 BROAD_WINDOW = 0 }
+	}
+	# Great Lakes and central Canada
+	else_if = {
+		limit = {
+			OR = {
+				region = 198 region = 206 region = 381 region = 166
+			}
+		}
+		cwic_influenza_set_region = { REGION = 3 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# North American plains
+	else_if = {
+		limit = {
+			OR = {
+				region = 119 region = 120 region = 382 region = 357 region = 356
+			}
+		}
+		cwic_influenza_set_region = { REGION = 4 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Pacific Northwest and western Canada
+	else_if = {
+		limit = {
+			OR = {
+				region = 122 region = 171 region = 354 region = 355 region = 383
+			}
+		}
+		cwic_influenza_set_region = { REGION = 5 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Pacific US and interior southwest
+	else_if = {
+		limit = {
+			OR = {
+				region = 118 region = 199 region = 238 region = 384 region = 89
+			}
+		}
+		cwic_influenza_set_region = { REGION = 6 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# American South
+	else_if = {
+		limit = {
+			OR = {
+				region = 204 region = 170 region = 52
+			}
+		}
+		cwic_influenza_set_region = { REGION = 7 PEAK_MONTH = 1 BROAD_WINDOW = 0 }
+	}
+	# Alaska and Arctic North America
+	else_if = {
+		limit = {
+			OR = {
+				region = 33 region = 36 region = 88 region = 205 region = 389 region = 44
+				region = 334 region = 337
+			}
+		}
+		cwic_influenza_set_region = { REGION = 8 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Mexico and Central America
+	else_if = {
+		limit = {
+			OR = {
+				region = 34 region = 123 region = 306 region = 307 region = 308 region = 106
+				region = 107
+			}
+		}
+		cwic_influenza_set_region = { REGION = 9 PEAK_MONTH = 0 BROAD_WINDOW = 1 }
+	}
+	# Caribbean
+	else_if = {
+		limit = {
+			OR = {
+				region = 53
+			}
+		}
+		cwic_influenza_set_region = { REGION = 10 PEAK_MONTH = 8 BROAD_WINDOW = 1 }
+	}
+	# Northwestern Europe
+	else_if = {
+		limit = {
+			OR = {
+				region = 5 region = 6 region = 7 region = 8 region = 19 region = 202
+				region = 243 region = 16 region = 173
+			}
+		}
+		cwic_influenza_set_region = { REGION = 11 PEAK_MONTH = 1 BROAD_WINDOW = 0 }
+	}
+	# Nordic and Baltic regions
+	else_if = {
+		limit = {
+			OR = {
+				region = 9 region = 10 region = 11 region = 12 region = 13 region = 37
+				region = 132 region = 191 region = 192 region = 237 region = 247 region = 248
+				region = 258 region = 268 region = 346 region = 174
+			}
+		}
+		cwic_influenza_set_region = { REGION = 12 PEAK_MONTH = 1 BROAD_WINDOW = 0 }
+	}
+	# Iberia and the western Mediterranean
+	else_if = {
+		limit = {
+			OR = {
+				region = 41 region = 47 region = 48 region = 51 region = 68 region = 208
+				region = 309 region = 320 region = 42
+			}
+		}
+		cwic_influenza_set_region = { REGION = 13 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Alps and central Mediterranean
+	else_if = {
+		limit = {
+			OR = {
+				region = 20 region = 21 region = 23 region = 29 region = 169 region = 212
+				region = 214 region = 347 region = 348 region = 349 region = 390 region = 391
+				region = 392
+			}
+		}
+		cwic_influenza_set_region = { REGION = 14 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Poland and Central Europe
+	else_if = {
+		limit = {
+			OR = {
+				region = 22 region = 38 region = 39 region = 210 region = 211 region = 239
+				region = 262
+			}
+		}
+		cwic_influenza_set_region = { REGION = 15 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Balkans and lower Danube
+	else_if = {
+		limit = {
+			OR = {
+				region = 24 region = 25 region = 26 region = 27 region = 215 region = 216
+				region = 217 region = 218 region = 274 region = 288 region = 310 region = 326
+				region = 168
+			}
+		}
+		cwic_influenza_set_region = { REGION = 16 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Ukraine and western Russia
+	else_if = {
+		limit = {
+			OR = {
+				region = 30 region = 40 region = 130 region = 131 region = 133 region = 134
+				region = 135 region = 137 region = 150 region = 241 region = 249 region = 250
+				region = 359 region = 360 region = 362 region = 401
+			}
+		}
+		cwic_influenza_set_region = { REGION = 17 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Urals and Siberia
+	else_if = {
+		limit = {
+			OR = {
+				region = 14 region = 138 region = 147 region = 148 region = 149 region = 151
+				region = 252 region = 369 region = 370 region = 46 region = 335 region = 336
+			}
+		}
+		cwic_influenza_set_region = { REGION = 18 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Central Asian steppe
+	else_if = {
+		limit = {
+			OR = {
+				region = 136 region = 145 region = 152 region = 251 region = 328 region = 329
+				region = 361 region = 364 region = 365 region = 371 region = 402 region = 417
+				region = 418 region = 419 region = 269
+			}
+		}
+		cwic_influenza_set_region = { REGION = 19 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Anatolia, Levant, and Caucasus
+	else_if = {
+		limit = {
+			OR = {
+				region = 28 region = 69 region = 129 region = 203 region = 221 region = 222
+				region = 223 region = 224 region = 264 region = 265 region = 327 region = 350
+				region = 393 region = 394 region = 395 region = 70
+			}
+		}
+		cwic_influenza_set_region = { REGION = 20 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Iran and Mesopotamia
+	else_if = {
+		limit = {
+			OR = {
+				region = 15 region = 116 region = 219 region = 230 region = 233 region = 235
+				region = 236 region = 351 region = 352 region = 397 region = 398 region = 400
+				region = 234
+			}
+		}
+		cwic_influenza_set_region = { REGION = 21 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Arabian Peninsula
+	else_if = {
+		limit = {
+			OR = {
+				region = 196 region = 207 region = 245 region = 267 region = 317 region = 318
+				region = 100 region = 104
+			}
+		}
+		cwic_influenza_set_region = { REGION = 22 PEAK_MONTH = 1 BROAD_WINDOW = 0 }
+	}
+	# North Africa and the Sahara
+	else_if = {
+		limit = {
+			OR = {
+				region = 126 region = 127 region = 128 region = 140 region = 182 region = 220
+				region = 242 region = 263 region = 275 region = 283 region = 285 region = 286
+				region = 287
+			}
+		}
+		cwic_influenza_set_region = { REGION = 23 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# West Africa and Sahel
+	else_if = {
+		limit = {
+			OR = {
+				region = 61 region = 183 region = 194 region = 213 region = 229 region = 231
+				region = 257 region = 259 region = 281 region = 282 region = 284 region = 289
+				region = 290 region = 291 region = 298
+			}
+		}
+		cwic_influenza_set_region = { REGION = 24 PEAK_MONTH = 7 BROAD_WINDOW = 1 }
+	}
+	# Equatorial Central Africa
+	else_if = {
+		limit = {
+			OR = {
+				region = 62 region = 184 region = 228 region = 277 region = 278 region = 280
+				region = 292 region = 296
+			}
+		}
+		cwic_influenza_set_region = { REGION = 25 PEAK_MONTH = 4 BROAD_WINDOW = 1 }
+	}
+	# Nile and Horn of Africa
+	else_if = {
+		limit = {
+			OR = {
+				region = 17 region = 227 region = 240 region = 272 region = 273 region = 276
+				region = 279 region = 396 region = 409
+			}
+		}
+		cwic_influenza_set_region = { REGION = 26 PEAK_MONTH = 7 BROAD_WINDOW = 1 }
+	}
+	# Equatorial East Africa
+	else_if = {
+		limit = {
+			OR = {
+				region = 102 region = 226 region = 271 region = 301 region = 408
+			}
+		}
+		cwic_influenza_set_region = { REGION = 27 PEAK_MONTH = 4 BROAD_WINDOW = 1 }
+	}
+	# Southern Africa and southwestern Indian Ocean
+	else_if = {
+		limit = {
+			OR = {
+				region = 139 region = 181 region = 185 region = 246 region = 261 region = 270
+				region = 293 region = 294 region = 295 region = 297 region = 85 region = 103
+				region = 65
+			}
+		}
+		cwic_influenza_set_region = { REGION = 28 PEAK_MONTH = 6 BROAD_WINDOW = 0 }
+	}
+	# Pakistan and northwest South Asia
+	else_if = {
+		limit = {
+			OR = {
+				region = 153 region = 162 region = 190 region = 256 region = 316 region = 375
+				region = 376 region = 405 region = 406 region = 407
+			}
+		}
+		cwic_influenza_set_region = { REGION = 29 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# India, Bengal and Sri Lanka
+	else_if = {
+		limit = {
+			OR = {
+				region = 31 region = 60 region = 101 region = 141 region = 209 region = 244
+				region = 260 region = 312 region = 146 region = 366 region = 367
+			}
+		}
+		cwic_influenza_set_region = { REGION = 30 PEAK_MONTH = 6 BROAD_WINDOW = 1 }
+	}
+	# Northern and central China
+	else_if = {
+		limit = {
+			OR = {
+				region = 143 region = 144 region = 155 region = 200 region = 225 region = 232
+				region = 321 region = 363 region = 377 region = 385 region = 386 region = 399
+				region = 416
+			}
+		}
+		cwic_influenza_set_region = { REGION = 31 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Southern China and northern Indochina
+	else_if = {
+		limit = {
+			OR = {
+				region = 164 region = 165 region = 266 region = 315 region = 322 region = 323
+				region = 324
+			}
+		}
+		cwic_influenza_set_region = { REGION = 32 PEAK_MONTH = 2 BROAD_WINDOW = 1 }
+	}
+	# Korea, Japan and adjacent islands
+	else_if = {
+		limit = {
+			OR = {
+				region = 76 region = 77 region = 79 region = 87 region = 90 region = 154
+				region = 186 region = 368 region = 372 region = 373 region = 378 region = 379
+			}
+		}
+		cwic_influenza_set_region = { REGION = 33 PEAK_MONTH = 0 BROAD_WINDOW = 0 }
+	}
+	# Mainland Southeast Asia
+	else_if = {
+		limit = {
+			OR = {
+				region = 142 region = 189 region = 253 region = 311 region = 313 region = 314
+				region = 380 region = 73
+			}
+		}
+		cwic_influenza_set_region = { REGION = 34 PEAK_MONTH = 6 BROAD_WINDOW = 1 }
+	}
+	# Maritime Southeast Asia and the Philippines
+	else_if = {
+		limit = {
+			OR = {
+				region = 71 region = 72 region = 75 region = 78 region = 91 region = 93
+				region = 99 region = 158 region = 159 region = 160 region = 167 region = 187
+				region = 188 region = 319 region = 74 region = 80 region = 92
+			}
+		}
+		cwic_influenza_set_region = { REGION = 35 PEAK_MONTH = 7 BROAD_WINDOW = 1 }
+	}
+	# Oceania and tropical Pacific
+	else_if = {
+		limit = {
+			OR = {
+				region = 81 region = 83 region = 84 region = 94 region = 95 region = 97
+				region = 105 region = 172 region = 178 region = 179 region = 180 region = 82
+				region = 96 region = 110 region = 111 region = 113 region = 114 region = 115
+				region = 175 region = 176 region = 177
+			}
+		}
+		cwic_influenza_set_region = { REGION = 36 PEAK_MONTH = 6 BROAD_WINDOW = 1 }
+	}
+	# Australia and New Zealand
+	else_if = {
+		limit = {
+			OR = {
+				region = 86 region = 112 region = 156 region = 157 region = 193 region = 195
+				region = 374 region = 98
+			}
+		}
+		cwic_influenza_set_region = { REGION = 37 PEAK_MONTH = 6 BROAD_WINDOW = 0 }
+	}
+	# Northern South America and the Amazon
+	else_if = {
+		limit = {
+			OR = {
+				region = 109 region = 124 region = 163 region = 201 region = 255 region = 387
+				region = 388 region = 108
+			}
+		}
+		cwic_influenza_set_region = { REGION = 38 PEAK_MONTH = 4 BROAD_WINDOW = 1 }
+	}
+	# Eastern Brazil
+	else_if = {
+		limit = {
+			OR = {
+				region = 125 region = 305
+			}
+		}
+		cwic_influenza_set_region = { REGION = 39 PEAK_MONTH = 5 BROAD_WINDOW = 1 }
+	}
+	# Southern cone and Andes
+	else_if = {
+		limit = {
+			OR = {
+				region = 32 region = 35 region = 63 region = 64 region = 66 region = 67
+				region = 254 region = 299 region = 300 region = 302 region = 303 region = 304
+				region = 325 region = 403 region = 404 region = 410 region = 411 region = 412
+				region = 413 region = 414 region = 415
+			}
+		}
+		cwic_influenza_set_region = { REGION = 40 PEAK_MONTH = 6 BROAD_WINDOW = 0 }
+	}
+	else = { set_variable = { CWIC_influenza_region = 0 } }
+}
+
+cwic_influenza_set_region = {
+	set_variable = { CWIC_influenza_region = $REGION$ }
+	set_variable = { CWIC_influenza_typical_peak = $PEAK_MONTH$ }
+	set_variable = { CWIC_influenza_broad_window = $BROAD_WINDOW$ }
+}

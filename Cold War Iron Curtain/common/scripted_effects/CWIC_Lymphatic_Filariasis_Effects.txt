@@ -1,0 +1,89 @@
+cwic_lymphatic_filariasis_update_state_record = {
+	set_temp_variable = { cwic_lymphatic_filariasis_advance_equilibrium = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			NOT = {
+				AND = {
+					has_variable = CWIC_lymphatic_filariasis_last_update_month
+					check_variable = { CWIC_lymphatic_filariasis_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_lymphatic_filariasis_last_update_month = global.CWIC_influenza_calendar_month }
+		set_temp_variable = { cwic_lymphatic_filariasis_advance_equilibrium = 1 }
+		cwic_lymphatic_filariasis_update_prevention = yes
+	}
+	cwic_endemic_update_record = { DISEASE = CWIC_lymphatic_filariasis ADVANCE = cwic_lymphatic_filariasis_advance_equilibrium }
+	if = {
+		limit = { has_variable = CWIC_lymphatic_filariasis_baseline_burden }
+		cwic_lymphatic_filariasis_update_disability = yes
+	}
+}
+
+cwic_lymphatic_filariasis_update_prevention = {
+	if = {
+		limit = { PREV = { has_country_flag = cwic_lymphatic_filariasis_prevention_campaign } }
+		if = {
+			limit = { NOT = { has_variable = CWIC_lymphatic_filariasis_prevention_months } }
+			set_variable = { CWIC_lymphatic_filariasis_prevention_months = 0 }
+		}
+		if = {
+			limit = { check_variable = { CWIC_lymphatic_filariasis_prevention_months < 60 } }
+			add_to_variable = { CWIC_lymphatic_filariasis_prevention_months = 1 }
+		}
+	}
+	set_variable = { CWIC_lymphatic_filariasis_equilibrium_multiplier = 1 }
+	if = {
+		limit = { has_variable = CWIC_lymphatic_filariasis_prevention_months }
+		set_temp_variable = { cwic_lymphatic_filariasis_target_reduction = CWIC_lymphatic_filariasis_prevention_months }
+		divide_temp_variable = { cwic_lymphatic_filariasis_target_reduction = 80 }
+		subtract_from_variable = { CWIC_lymphatic_filariasis_equilibrium_multiplier = cwic_lymphatic_filariasis_target_reduction }
+	}
+}
+
+cwic_lymphatic_filariasis_update_disability = {
+	if = {
+		limit = { NOT = { has_variable = CWIC_lymphatic_filariasis_disability } }
+		set_variable = { CWIC_lymphatic_filariasis_disability = CWIC_lymphatic_filariasis_baseline_burden }
+		multiply_variable = { CWIC_lymphatic_filariasis_disability = 0.5 }
+	}
+	if = {
+		limit = {
+			check_variable = { cwic_lymphatic_filariasis_advance_equilibrium = 1 }
+			has_variable = CWIC_lymphatic_filariasis_burden
+		}
+		# Existing disability follows falling infection burden on a longer timescale.
+		set_temp_variable = { cwic_lymphatic_filariasis_disability_target = CWIC_lymphatic_filariasis_burden }
+		multiply_temp_variable = { cwic_lymphatic_filariasis_disability_target = 0.5 }
+		set_temp_variable = { cwic_lymphatic_filariasis_disability_gap = cwic_lymphatic_filariasis_disability_target }
+		subtract_from_temp_variable = { cwic_lymphatic_filariasis_disability_gap = CWIC_lymphatic_filariasis_disability }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_lymphatic_filariasis_disability_gap > 0.05 }
+					check_variable = { cwic_lymphatic_filariasis_disability_gap < -0.05 }
+				}
+			}
+			multiply_temp_variable = { cwic_lymphatic_filariasis_disability_gap = 0.02 }
+			add_to_variable = { CWIC_lymphatic_filariasis_disability = cwic_lymphatic_filariasis_disability_gap }
+		}
+		else = { set_variable = { CWIC_lymphatic_filariasis_disability = cwic_lymphatic_filariasis_disability_target } }
+	}
+}
+
+cwic_lymphatic_filariasis_rollup_disability = {
+	if = {
+		limit = {
+			has_variable = CWIC_lymphatic_filariasis_disability
+			check_variable = { CWIC_lymphatic_filariasis_disability > 0 }
+		}
+		set_temp_variable = { cwic_lymphatic_filariasis_weighted_disability = CWIC_lymphatic_filariasis_disability }
+		if = {
+			limit = { PREV = { has_country_flag = cwic_lymphatic_filariasis_long_term_care } }
+			multiply_temp_variable = { cwic_lymphatic_filariasis_weighted_disability = 0.5 }
+		}
+		multiply_temp_variable = { cwic_lymphatic_filariasis_weighted_disability = state_population_k }
+		add_to_variable = { PREV.CWIC_lymphatic_filariasis_national_disability = cwic_lymphatic_filariasis_weighted_disability }
+	}
+}

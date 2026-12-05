@@ -1,0 +1,189 @@
+cwic_influenza_update_state = {
+	if = {
+		limit = {
+			OR = {
+				cwic_influenza_state_has_record = yes
+				cwic_influenza_state_is_eligible = yes
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_influenza_last_update_month
+					check_variable = { CWIC_influenza_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_influenza_last_update_month = global.CWIC_influenza_calendar_month }
+		if = {
+			limit = { has_state_flag = cwic_influenza_epidemic_output }
+			cwic_influenza_restore_seasonal_record = yes
+		}
+		if = {
+			limit = { NOT = { has_variable = CWIC_influenza_region } }
+			cwic_influenza_assign_region = yes
+		}
+		if = {
+			limit = { has_variable = CWIC_influenza_wave_peak_month }
+			cwic_influenza_advance_wave = yes
+		}
+		else_if = {
+			limit = { cwic_influenza_state_has_record = yes }
+			cwic_influenza_fade_opening_wave = yes
+		}
+		else_if = {
+			limit = { check_variable = { CWIC_influenza_region > 0 } }
+			cwic_influenza_check_season = yes
+		}
+		if = {
+			limit = {
+				check_variable = { global.CWIC_influenza_episode > 0 }
+				check_variable = { CWIC_influenza_region > 0 }
+			}
+			set_temp_variable = { cwic_influenza_epidemic_weight = 0 }
+			cwic_influenza_check_epidemic_state = yes
+			if = {
+				limit = { check_variable = { cwic_influenza_epidemic_weight > 0 } }
+				cwic_influenza_apply_epidemic_output = yes
+			}
+		}
+	}
+}
+
+cwic_influenza_check_season = {
+	set_temp_variable = { cwic_influenza_region_index = CWIC_influenza_region }
+	# The season is keyed to the nearest typical peak so December and January
+	# can belong to the same season. The handoff is about six months from peak.
+	set_temp_variable = { cwic_influenza_season = global.CWIC_influenza_calendar_month }
+	subtract_from_temp_variable = { cwic_influenza_season = CWIC_influenza_typical_peak }
+	divide_temp_variable = { cwic_influenza_season = 12 }
+	round_temp_variable = cwic_influenza_season
+	if = {
+		limit = {
+			NOT = {
+				AND = {
+					has_variable = CWIC_influenza_scheduled_season
+					check_variable = { CWIC_influenza_scheduled_season = cwic_influenza_season }
+				}
+			}
+		}
+		if = {
+			limit = {
+				NOT = { check_variable = { global.CWIC_influenza_region_season^cwic_influenza_region_index = cwic_influenza_season } }
+			}
+			cwic_influenza_roll_region_season = yes
+		}
+		cwic_influenza_schedule_state = yes
+	}
+	if = {
+		limit = { check_variable = { CWIC_influenza_scheduled_start = global.CWIC_influenza_calendar_month } }
+		cwic_influenza_start_wave = yes
+	}
+}
+
+cwic_influenza_roll_region_season = {
+	set_variable = { global.CWIC_influenza_region_season^cwic_influenza_region_index = cwic_influenza_season }
+	set_temp_variable = { cwic_influenza_regional_peak = cwic_influenza_season }
+	multiply_temp_variable = { cwic_influenza_regional_peak = 12 }
+	add_to_temp_variable = { cwic_influenza_regional_peak = CWIC_influenza_typical_peak }
+	random_list = {
+		25 = { subtract_from_temp_variable = { cwic_influenza_regional_peak = 1 } }
+		50 = { }
+		25 = { add_to_temp_variable = { cwic_influenza_regional_peak = 1 } }
+	}
+	set_variable = { global.CWIC_influenza_region_peak^cwic_influenza_region_index = cwic_influenza_regional_peak }
+	random_list = {
+		25 = { set_variable = { global.CWIC_influenza_region_severity^cwic_influenza_region_index = 0.65 } }
+		55 = { set_variable = { global.CWIC_influenza_region_severity^cwic_influenza_region_index = 1 } }
+		20 = { set_variable = { global.CWIC_influenza_region_severity^cwic_influenza_region_index = 1.6 } }
+	}
+}
+
+cwic_influenza_schedule_state = {
+	set_variable = { CWIC_influenza_scheduled_season = cwic_influenza_season }
+	set_variable = { CWIC_influenza_scheduled_start = global.CWIC_influenza_region_peak^cwic_influenza_region_index }
+	subtract_from_variable = { CWIC_influenza_scheduled_start = 1 }
+	if = {
+		limit = { check_variable = { CWIC_influenza_broad_window = 1 } }
+		random_list = {
+			10 = { subtract_from_variable = { CWIC_influenza_scheduled_start = 2 } }
+			20 = { subtract_from_variable = { CWIC_influenza_scheduled_start = 1 } }
+			25 = { }
+			20 = { add_to_variable = { CWIC_influenza_scheduled_start = 1 } }
+			10 = { add_to_variable = { CWIC_influenza_scheduled_start = 2 } }
+			15 = { set_variable = { CWIC_influenza_scheduled_start = 0 } }
+		}
+	}
+	else = {
+		random_list = {
+			25 = { subtract_from_variable = { CWIC_influenza_scheduled_start = 1 } }
+			50 = { }
+			25 = { add_to_variable = { CWIC_influenza_scheduled_start = 1 } }
+		}
+		random = {
+			chance = 15
+			set_variable = { CWIC_influenza_scheduled_start = 0 }
+		}
+	}
+}
+
+cwic_influenza_start_wave = {
+	set_variable = { CWIC_influenza_wave_peak_month = global.CWIC_influenza_calendar_month }
+	add_to_variable = { CWIC_influenza_wave_peak_month = 1 }
+
+	set_temp_variable = { cwic_influenza_local_severity = random }
+	multiply_temp_variable = { cwic_influenza_local_severity = 0.4 }
+	add_to_temp_variable = { cwic_influenza_local_severity = 0.8 }
+	multiply_temp_variable = { cwic_influenza_local_severity = global.CWIC_influenza_region_severity^cwic_influenza_region_index }
+	set_variable = { CWIC_influenza_peak_burden = 7 }
+	multiply_variable = { CWIC_influenza_peak_burden = cwic_influenza_local_severity }
+
+	# Capacity cushions demand without changing the shared regional season.
+	set_temp_variable = { cwic_influenza_demand_factor = PREV.CWIC_healthcare_effective_capacity }
+	multiply_temp_variable = { cwic_influenza_demand_factor = -0.003 }
+	add_to_temp_variable = { cwic_influenza_demand_factor = 1 }
+	set_variable = { CWIC_influenza_peak_demand = 5 }
+	multiply_variable = { CWIC_influenza_peak_demand = cwic_influenza_local_severity }
+	multiply_variable = { CWIC_influenza_peak_demand = cwic_influenza_demand_factor }
+	cwic_influenza_apply_wave_phase = { SHARE = 0.5 }
+}
+
+cwic_influenza_advance_wave = {
+	set_temp_variable = { cwic_influenza_wave_age = global.CWIC_influenza_calendar_month }
+	subtract_from_temp_variable = { cwic_influenza_wave_age = CWIC_influenza_wave_peak_month }
+	if = {
+		limit = { check_variable = { cwic_influenza_wave_age > 1 } }
+		clear_variable = CWIC_influenza_burden
+		clear_variable = CWIC_influenza_healthcare_demand
+		clear_variable = CWIC_influenza_wave_peak_month
+		clear_variable = CWIC_influenza_peak_burden
+		clear_variable = CWIC_influenza_peak_demand
+	}
+	else_if = {
+		limit = { check_variable = { cwic_influenza_wave_age = 1 } }
+		cwic_influenza_apply_wave_phase = { SHARE = 0.45 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_influenza_wave_age = 0 } }
+		cwic_influenza_apply_wave_phase = { SHARE = 1 }
+	}
+}
+
+cwic_influenza_apply_wave_phase = {
+	set_variable = { CWIC_influenza_burden = CWIC_influenza_peak_burden }
+	set_variable = { CWIC_influenza_healthcare_demand = CWIC_influenza_peak_demand }
+	multiply_variable = { CWIC_influenza_burden = $SHARE$ }
+	multiply_variable = { CWIC_influenza_healthcare_demand = $SHARE$ }
+}
+
+cwic_influenza_fade_opening_wave = {
+	# A historical seed is already past peak. Keep one fading month.
+	if = {
+		limit = { has_variable = CWIC_influenza_burden }
+		multiply_variable = { CWIC_influenza_burden = 0.45 }
+	}
+	if = {
+		limit = { has_variable = CWIC_influenza_healthcare_demand }
+		multiply_variable = { CWIC_influenza_healthcare_demand = 0.45 }
+	}
+	set_variable = { CWIC_influenza_wave_peak_month = global.CWIC_influenza_calendar_month }
+	subtract_from_variable = { CWIC_influenza_wave_peak_month = 1 }
+}

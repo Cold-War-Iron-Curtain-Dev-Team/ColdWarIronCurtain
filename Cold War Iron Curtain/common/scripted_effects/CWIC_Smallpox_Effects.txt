@@ -1,0 +1,189 @@
+cwic_smallpox_initialize_bookmark = {
+	# A fresh 1980 start is already in the historical certification period.
+	if = {
+		limit = { date > 1979.12.31 date < 1980.1.2 }
+		set_global_flag = cwic_smallpox_historical_transmission_ended
+	}
+}
+
+cwic_smallpox_review_global_status = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = cwic_smallpox_eradicated }
+			date > 1966.12.31
+			NOT = {
+				AND = {
+					has_variable = global.CWIC_smallpox_last_review_month
+					check_variable = { global.CWIC_smallpox_last_review_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { global.CWIC_smallpox_last_review_month = global.CWIC_influenza_calendar_month }
+		if = {
+			limit = {
+				has_global_flag = cwic_smallpox_historical_transmission_ended
+				date > 1980.4.30
+			}
+			cwic_smallpox_certify_eradication = yes
+		}
+		else_if = {
+			limit = { cwic_smallpox_natural_circulation_allowed = yes }
+			if = {
+				limit = {
+					any_state = {
+						OR = {
+							cwic_smallpox_state_has_active_record = yes
+							cwic_smallpox_state_needs_control = yes
+						}
+					}
+				}
+				set_variable = { global.CWIC_smallpox_clean_reviews = 0 }
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_variable = global.CWIC_smallpox_clean_reviews } }
+					set_variable = { global.CWIC_smallpox_clean_reviews = 0 }
+				}
+				add_to_variable = { global.CWIC_smallpox_clean_reviews = 1 }
+				if = {
+					limit = { check_variable = { global.CWIC_smallpox_clean_reviews > 23 } }
+					cwic_smallpox_certify_eradication = yes
+				}
+			}
+		}
+	}
+}
+
+cwic_smallpox_certify_eradication = {
+	set_global_flag = cwic_smallpox_eradicated
+	news_event = { id = cwic_smallpox.1 }
+}
+
+cwic_smallpox_prepare_country = {
+	set_temp_variable = { cwic_smallpox_control_gain = 0.001 }
+	if = {
+		limit = { date > 1966.12.31 }
+		set_temp_variable = { cwic_smallpox_control_gain = CWIC_healthcare_effective_capacity }
+		divide_temp_variable = { cwic_smallpox_control_gain = 100000 }
+		add_to_temp_variable = { cwic_smallpox_control_gain = 0.0065 }
+	}
+	if = {
+		limit = { has_country_flag = cwic_smallpox_national_program }
+		set_temp_variable = { cwic_smallpox_program_bonus = CWIC_healthcare_effective_capacity }
+		divide_temp_variable = { cwic_smallpox_program_bonus = 10000 }
+		add_to_temp_variable = { cwic_smallpox_program_bonus = 0.012 }
+		add_to_temp_variable = { cwic_smallpox_control_gain = cwic_smallpox_program_bonus }
+	}
+}
+
+cwic_smallpox_update_state = {
+	if = {
+		limit = {
+			OR = {
+				cwic_smallpox_state_has_active_record = yes
+				AND = {
+					cwic_smallpox_natural_circulation_allowed = yes
+					cwic_smallpox_state_needs_control = yes
+				}
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_smallpox_last_update_month
+					check_variable = { CWIC_smallpox_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_smallpox_last_update_month = global.CWIC_influenza_calendar_month }
+		if = {
+			limit = { cwic_smallpox_state_needs_control = yes }
+			cwic_smallpox_update_state_control = yes
+		}
+		if = {
+			limit = { has_variable = CWIC_smallpox_wave_onset }
+			cwic_smallpox_advance_wave = yes
+		}
+		else_if = {
+			limit = { cwic_smallpox_state_has_active_record = yes }
+			cwic_smallpox_adopt_opening_wave = yes
+		}
+		else_if = {
+			limit = {
+				cwic_smallpox_natural_circulation_allowed = yes
+				cwic_smallpox_state_needs_control = yes
+				NOT = { has_state_flag = cwic_smallpox_cooldown }
+			}
+			cwic_smallpox_roll_wave = yes
+		}
+	}
+}
+
+cwic_smallpox_update_state_control = {
+	if = {
+		limit = { NOT = { has_variable = CWIC_smallpox_control_progress } }
+		set_variable = { CWIC_smallpox_control_progress = 0 }
+	}
+	add_to_variable = { CWIC_smallpox_control_progress = cwic_smallpox_control_gain }
+	clamp_variable = { var = CWIC_smallpox_control_progress min = 0 max = 1 }
+	if = {
+		limit = { check_variable = { CWIC_smallpox_control_progress > 0.899 } }
+		set_state_flag = cwic_smallpox_surveillance_ready
+	}
+}
+
+cwic_smallpox_roll_wave = {
+	set_temp_variable = { cwic_smallpox_risk = 1 }
+	subtract_from_temp_variable = { cwic_smallpox_risk = CWIC_smallpox_control_progress }
+	multiply_temp_variable = { cwic_smallpox_risk = 0.018 }
+	set_temp_variable = { cwic_smallpox_roll = random }
+	if = {
+		limit = { check_variable = { cwic_smallpox_roll < cwic_smallpox_risk } }
+		set_variable = { CWIC_smallpox_wave_onset = global.CWIC_influenza_calendar_month }
+		set_variable = { CWIC_smallpox_peak_burden = 18 }
+		set_variable = { CWIC_smallpox_peak_demand = 13 }
+		cwic_smallpox_apply_wave_phase = { SHARE = 0.5 }
+	}
+}
+
+cwic_smallpox_adopt_opening_wave = {
+	set_variable = { CWIC_smallpox_wave_onset = global.CWIC_influenza_calendar_month }
+	subtract_from_variable = { CWIC_smallpox_wave_onset = 1 }
+	set_variable = { CWIC_smallpox_peak_burden = 0 }
+	set_variable = { CWIC_smallpox_peak_demand = 0 }
+	if = {
+		limit = { has_variable = CWIC_smallpox_burden }
+		set_variable = { CWIC_smallpox_peak_burden = CWIC_smallpox_burden }
+	}
+	if = {
+		limit = { has_variable = CWIC_smallpox_healthcare_demand }
+		set_variable = { CWIC_smallpox_peak_demand = CWIC_smallpox_healthcare_demand }
+	}
+}
+
+cwic_smallpox_apply_wave_phase = {
+	set_variable = { CWIC_smallpox_burden = CWIC_smallpox_peak_burden }
+	set_variable = { CWIC_smallpox_healthcare_demand = CWIC_smallpox_peak_demand }
+	multiply_variable = { CWIC_smallpox_burden = $SHARE$ }
+	multiply_variable = { CWIC_smallpox_healthcare_demand = $SHARE$ }
+}
+
+cwic_smallpox_advance_wave = {
+	set_temp_variable = { cwic_smallpox_wave_age = global.CWIC_influenza_calendar_month }
+	subtract_from_temp_variable = { cwic_smallpox_wave_age = CWIC_smallpox_wave_onset }
+	if = {
+		limit = { check_variable = { cwic_smallpox_wave_age > 2 } }
+		clear_variable = CWIC_smallpox_wave_onset
+		clear_variable = CWIC_smallpox_peak_burden
+		clear_variable = CWIC_smallpox_peak_demand
+		clear_variable = CWIC_smallpox_burden
+		clear_variable = CWIC_smallpox_healthcare_demand
+		set_state_flag = { flag = cwic_smallpox_cooldown days = 540 value = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_smallpox_wave_age = 2 } }
+		cwic_smallpox_apply_wave_phase = { SHARE = 0.45 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_smallpox_wave_age = 1 } }
+		cwic_smallpox_apply_wave_phase = { SHARE = 1 }
+	}
+}

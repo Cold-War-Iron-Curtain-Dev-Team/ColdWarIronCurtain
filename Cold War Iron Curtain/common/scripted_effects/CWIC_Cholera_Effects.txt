@@ -1,0 +1,177 @@
+cwic_cholera_update_state = {
+	if = {
+		limit = {
+			OR = {
+				cwic_cholera_state_has_active_record = yes
+				cwic_cholera_historical_wave_due = yes
+				cwic_cholera_state_can_roll = yes
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_cholera_last_update_month
+					check_variable = { CWIC_cholera_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_cholera_last_update_month = global.CWIC_influenza_calendar_month }
+		cwic_waterborne_calculate_sanitation = yes
+		if = {
+			limit = { cwic_cholera_historical_wave_due = yes }
+			cwic_cholera_launch_historical_wave = yes
+		}
+		else_if = {
+			limit = { has_variable = CWIC_cholera_wave_onset }
+			cwic_cholera_advance_wave = yes
+		}
+		else_if = {
+			limit = { cwic_cholera_state_has_active_record = yes }
+			cwic_cholera_adopt_opening_wave = yes
+		}
+		else = {
+			cwic_cholera_roll_outbreak = yes
+		}
+	}
+}
+
+cwic_waterborne_calculate_sanitation = {
+	set_temp_variable = { cwic_waterborne_water_level = building_level@water_infrastructure }
+	clamp_temp_variable = { var = cwic_waterborne_water_level min = 0 max = 12 }
+	set_temp_variable = { cwic_waterborne_risk_factor = cwic_waterborne_water_level }
+	multiply_temp_variable = { cwic_waterborne_risk_factor = -0.075 }
+	add_to_temp_variable = { cwic_waterborne_risk_factor = 1 }
+	set_temp_variable = { cwic_waterborne_severity_factor = cwic_waterborne_water_level }
+	multiply_temp_variable = { cwic_waterborne_severity_factor = -0.05 }
+	add_to_temp_variable = { cwic_waterborne_severity_factor = 1 }
+	if = {
+		limit = { PREV = { has_country_flag = cwic_cholera_emergency_sanitation } }
+		multiply_temp_variable = { cwic_waterborne_risk_factor = 0.65 }
+		multiply_temp_variable = { cwic_waterborne_severity_factor = 0.85 }
+	}
+}
+
+cwic_cholera_roll_outbreak = {
+	set_temp_variable = { cwic_cholera_local_chance = 0 }
+	if = {
+		limit = {
+			OR = {
+				has_state_flag = cwic_cholera_outbreak_eligible
+				has_state_flag = cwic_cholera_previously_exposed
+			}
+		}
+		set_temp_variable = { cwic_cholera_local_chance = 0.014 }
+	}
+	else_if = {
+		limit = {
+			date > 1960.12.31
+			is_coastal = yes
+			state_population_k > 100
+		}
+		# A small background chance represents arrivals beyond adjacent states.
+		set_temp_variable = { cwic_cholera_local_chance = 0.003 }
+	}
+	set_temp_variable = { cwic_cholera_neighbor_chance = cwic_cholera_local_chance }
+	add_to_temp_variable = { cwic_cholera_neighbor_chance = 0.16 }
+	multiply_temp_variable = { cwic_cholera_local_chance = cwic_waterborne_risk_factor }
+	multiply_temp_variable = { cwic_cholera_neighbor_chance = cwic_waterborne_risk_factor }
+	set_temp_variable = { cwic_cholera_roll = random }
+	if = {
+		limit = { check_variable = { cwic_cholera_roll < cwic_cholera_local_chance } }
+		cwic_cholera_start_wave = { BURDEN = 16 DEMAND = 11 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { cwic_cholera_roll < cwic_cholera_neighbor_chance }
+			any_neighbor_state = { cwic_cholera_neighbor_can_spread = yes }
+		}
+		cwic_cholera_start_wave = { BURDEN = 16 DEMAND = 11 }
+	}
+}
+
+cwic_cholera_launch_historical_wave = {
+	set_state_flag = cwic_cholera_historical_wave_started
+	if = {
+		limit = { has_state_flag = cwic_cholera_seventh_pandemic_anchor }
+		cwic_cholera_start_wave = { BURDEN = 30 DEMAND = 21 }
+		PREV = {
+			if = {
+				limit = { is_ai = no }
+				country_event = { id = cwic_cholera.1 }
+			}
+		}
+	}
+	else = {
+		cwic_cholera_start_wave = { BURDEN = 24 DEMAND = 17 }
+	}
+}
+
+cwic_cholera_set_wave_dates = {
+	set_state_flag = cwic_cholera_previously_exposed
+	set_variable = { CWIC_cholera_wave_onset = global.CWIC_influenza_calendar_month }
+	set_variable = { CWIC_cholera_spread_start = CWIC_cholera_wave_onset }
+	add_to_variable = { CWIC_cholera_spread_start = 1 }
+	set_variable = { CWIC_cholera_spread_end = CWIC_cholera_wave_onset }
+	add_to_variable = { CWIC_cholera_spread_end = 3 }
+}
+
+cwic_cholera_start_wave = {
+	cwic_cholera_set_wave_dates = yes
+	set_variable = { CWIC_cholera_peak_burden = $BURDEN$ }
+	set_variable = { CWIC_cholera_peak_demand = $DEMAND$ }
+	cwic_cholera_apply_wave_phase = { SHARE = 0.45 }
+}
+
+cwic_cholera_adopt_opening_wave = {
+	cwic_cholera_set_wave_dates = yes
+	# The opening record represents a wave already at peak. Keep the first
+	# spread opportunity on the next tick, outside the current state's pass.
+	subtract_from_variable = { CWIC_cholera_wave_onset = 1 }
+	subtract_from_variable = { CWIC_cholera_spread_end = 1 }
+	set_variable = { CWIC_cholera_peak_burden = 0 }
+	set_variable = { CWIC_cholera_peak_demand = 0 }
+	if = {
+		limit = { has_variable = CWIC_cholera_burden }
+		set_variable = { CWIC_cholera_peak_burden = CWIC_cholera_burden }
+	}
+	if = {
+		limit = { has_variable = CWIC_cholera_healthcare_demand }
+		set_variable = { CWIC_cholera_peak_demand = CWIC_cholera_healthcare_demand }
+	}
+	cwic_cholera_apply_wave_phase = { SHARE = 1 }
+}
+
+cwic_cholera_apply_wave_phase = {
+	set_temp_variable = { cwic_cholera_wave_weight = cwic_waterborne_severity_factor }
+	multiply_temp_variable = { cwic_cholera_wave_weight = $SHARE$ }
+	set_variable = { CWIC_cholera_burden = CWIC_cholera_peak_burden }
+	set_variable = { CWIC_cholera_healthcare_demand = CWIC_cholera_peak_demand }
+	multiply_variable = { CWIC_cholera_burden = cwic_cholera_wave_weight }
+	multiply_variable = { CWIC_cholera_healthcare_demand = cwic_cholera_wave_weight }
+}
+
+cwic_cholera_advance_wave = {
+	set_temp_variable = { cwic_cholera_wave_age = global.CWIC_influenza_calendar_month }
+	subtract_from_temp_variable = { cwic_cholera_wave_age = CWIC_cholera_wave_onset }
+	if = {
+		limit = { check_variable = { cwic_cholera_wave_age > 3 } }
+		clear_variable = CWIC_cholera_wave_onset
+		clear_variable = CWIC_cholera_spread_start
+		clear_variable = CWIC_cholera_spread_end
+		clear_variable = CWIC_cholera_peak_burden
+		clear_variable = CWIC_cholera_peak_demand
+		clear_variable = CWIC_cholera_burden
+		clear_variable = CWIC_cholera_healthcare_demand
+		set_state_flag = { flag = cwic_cholera_outbreak_cooldown days = 360 value = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_cholera_wave_age = 3 } }
+		cwic_cholera_apply_wave_phase = { SHARE = 0.3 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_cholera_wave_age = 2 } }
+		cwic_cholera_apply_wave_phase = { SHARE = 0.6 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_cholera_wave_age = 1 } }
+		cwic_cholera_apply_wave_phase = { SHARE = 1 }
+	}
+}

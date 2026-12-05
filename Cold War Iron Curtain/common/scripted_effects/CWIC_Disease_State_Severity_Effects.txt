@@ -1,0 +1,138 @@
+# Called only from the shared monthly owned-state pass.
+cwic_disease_sync_state_severity = {
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_malaria_burden TIER = CWIC_malaria_applied_severity MODIFIER = cwic_malaria_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_tb_burden TIER = CWIC_tb_applied_severity MODIFIER = cwic_tb_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_measles_burden TIER = CWIC_measles_applied_severity MODIFIER = cwic_measles_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_influenza_burden TIER = CWIC_influenza_applied_severity MODIFIER = cwic_influenza_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_polio_burden TIER = CWIC_polio_applied_severity MODIFIER = cwic_polio_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_cholera_burden TIER = CWIC_cholera_applied_severity MODIFIER = cwic_cholera_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_typhoid_burden TIER = CWIC_typhoid_applied_severity MODIFIER = cwic_typhoid_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_smallpox_burden TIER = CWIC_smallpox_applied_severity MODIFIER = cwic_smallpox_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_hiv_aids_burden TIER = CWIC_hiv_aids_applied_severity MODIFIER = cwic_hiv_aids_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_ebola_bundibugyo_burden TIER = CWIC_ebola_bundibugyo_applied_severity MODIFIER = cwic_ebola_bundibugyo_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_marburg_burden TIER = CWIC_marburg_applied_severity MODIFIER = cwic_marburg_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_ebola_zaire_burden TIER = CWIC_ebola_zaire_applied_severity MODIFIER = cwic_ebola_zaire_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_dengue_burden TIER = CWIC_dengue_applied_severity MODIFIER = cwic_dengue_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_yellow_fever_burden TIER = CWIC_yellow_fever_applied_severity MODIFIER = cwic_yellow_fever_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_chikungunya_burden TIER = CWIC_chikungunya_applied_severity MODIFIER = cwic_chikungunya_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_schistosomiasis_burden TIER = CWIC_schistosomiasis_applied_severity MODIFIER = cwic_schistosomiasis_state_severity }
+	# These diseases have their own record checks, so their tiers need no shared flag.
+	set_temp_variable = { cwic_disease_has_local_tier = 0 }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_rinderpest_burden TIER = CWIC_rinderpest_applied_severity MODIFIER = cwic_rinderpest_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_crop_rust_burden TIER = CWIC_crop_rust_applied_severity MODIFIER = cwic_crop_rust_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_brucellosis_burden TIER = CWIC_brucellosis_applied_severity MODIFIER = cwic_brucellosis_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_plague_burden TIER = CWIC_plague_applied_severity MODIFIER = cwic_plague_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_anthrax_burden TIER = CWIC_anthrax_applied_severity MODIFIER = cwic_anthrax_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_tularemia_burden TIER = CWIC_tularemia_applied_severity MODIFIER = cwic_tularemia_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_onchocerciasis_burden TIER = CWIC_onchocerciasis_applied_severity MODIFIER = cwic_onchocerciasis_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_lymphatic_filariasis_burden TIER = CWIC_lymphatic_filariasis_applied_severity MODIFIER = cwic_lymphatic_filariasis_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_sleeping_sickness_burden TIER = CWIC_sleeping_sickness_applied_severity MODIFIER = cwic_sleeping_sickness_state_severity }
+	cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_leishmaniasis_burden TIER = CWIC_leishmaniasis_applied_severity MODIFIER = cwic_leishmaniasis_state_severity }
+	if = {
+		limit = {
+			OR = {
+				has_state_flag = cwic_state_has_other_diseases
+				has_state_flag = cwic_state_has_disease_severity
+			}
+		}
+		cwic_disease_sync_state_severity_tier = { BURDEN = CWIC_guinea_worm_burden TIER = CWIC_guinea_worm_applied_severity MODIFIER = cwic_guinea_worm_state_severity }
+	}
+	if = {
+		limit = { check_variable = { cwic_disease_has_local_tier = 1 } }
+		set_state_flag = cwic_state_has_disease_severity
+	}
+	else = {
+		clr_state_flag = cwic_state_has_disease_severity
+	}
+}
+
+cwic_disease_sync_state_severity_tier = {
+	if = {
+		limit = {
+			OR = { has_variable = $BURDEN$ has_variable = $TIER$ }
+		}
+		set_temp_variable = { cwic_disease_next_tier = 0 }
+		if = {
+			limit = { has_variable = $BURDEN$ }
+			if = {
+				limit = { NOT = { check_variable = { $BURDEN$ < 75 } } }
+				set_temp_variable = { cwic_disease_next_tier = 5 }
+			}
+			else_if = {
+				limit = { NOT = { check_variable = { $BURDEN$ < 50 } } }
+				set_temp_variable = { cwic_disease_next_tier = 4 }
+			}
+			else_if = {
+				limit = { NOT = { check_variable = { $BURDEN$ < 25 } } }
+				set_temp_variable = { cwic_disease_next_tier = 3 }
+			}
+			else_if = {
+				limit = { NOT = { check_variable = { $BURDEN$ < 10 } } }
+				set_temp_variable = { cwic_disease_next_tier = 2 }
+			}
+			else_if = {
+				limit = { check_variable = { $BURDEN$ > 0 } }
+				set_temp_variable = { cwic_disease_next_tier = 1 }
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_disease_next_tier > 0 } }
+			set_temp_variable = { cwic_disease_has_local_tier = 1 }
+		}
+		set_temp_variable = { cwic_disease_previous_tier = 0 }
+		if = {
+			limit = { has_variable = $TIER$ }
+			set_temp_variable = { cwic_disease_previous_tier = $TIER$ }
+		}
+		if = {
+			limit = { NOT = { check_variable = { cwic_disease_previous_tier = cwic_disease_next_tier } } }
+			if = {
+				limit = { check_variable = { cwic_disease_previous_tier = 1 } }
+				remove_dynamic_modifier = { modifier = $MODIFIER$_1 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_disease_previous_tier = 2 } }
+				remove_dynamic_modifier = { modifier = $MODIFIER$_2 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_disease_previous_tier = 3 } }
+				remove_dynamic_modifier = { modifier = $MODIFIER$_3 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_disease_previous_tier = 4 } }
+				remove_dynamic_modifier = { modifier = $MODIFIER$_4 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_disease_previous_tier = 5 } }
+				remove_dynamic_modifier = { modifier = $MODIFIER$_5 }
+			}
+			if = {
+				limit = { check_variable = { cwic_disease_next_tier = 1 } }
+				add_dynamic_modifier = { modifier = $MODIFIER$_1 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_disease_next_tier = 2 } }
+				add_dynamic_modifier = { modifier = $MODIFIER$_2 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_disease_next_tier = 3 } }
+				add_dynamic_modifier = { modifier = $MODIFIER$_3 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_disease_next_tier = 4 } }
+				add_dynamic_modifier = { modifier = $MODIFIER$_4 }
+			}
+			else_if = {
+				limit = { check_variable = { cwic_disease_next_tier = 5 } }
+				add_dynamic_modifier = { modifier = $MODIFIER$_5 }
+			}
+			if = {
+				limit = { check_variable = { cwic_disease_next_tier > 0 } }
+				set_variable = { $TIER$ = cwic_disease_next_tier }
+			}
+			else = {
+				clear_variable = $TIER$
+			}
+		}
+	}
+}

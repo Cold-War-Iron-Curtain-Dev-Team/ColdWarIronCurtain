@@ -1,0 +1,88 @@
+# Update livestock records in the shared state pass, including quiet months in endemic states.
+cwic_rinderpest_update_and_rollup_state = {
+	if = {
+		limit = {
+			check_variable = { cwic_disease_advance_month = 1 }
+			OR = {
+				has_variable = CWIC_rinderpest_burden
+				has_state_flag = cwic_rinderpest_natural_risk
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_rinderpest_last_update_month
+					check_variable = { CWIC_rinderpest_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_rinderpest_last_update_month = global.CWIC_influenza_calendar_month }
+		if = {
+			limit = { check_variable = { CWIC_rinderpest_burden > 0 } }
+			cwic_rinderpest_reduce_burden = yes
+		}
+		if = {
+			limit = { has_state_flag = cwic_rinderpest_natural_risk }
+			cwic_rinderpest_update_natural_risk = yes
+		}
+	}
+	if = {
+		limit = { has_state_flag = cwic_rinderpest_natural_risk }
+		add_to_variable = { PREV.CWIC_rinderpest_national_at_risk_states = 1 }
+	}
+	if = {
+		limit = {
+			has_variable = CWIC_rinderpest_burden
+			check_variable = { CWIC_rinderpest_burden > 0 }
+		}
+		set_temp_variable = { cwic_rinderpest_weighted_burden = CWIC_rinderpest_burden }
+		multiply_temp_variable = { cwic_rinderpest_weighted_burden = state_population_k }
+		add_to_variable = { PREV.CWIC_rinderpest_national_burden = cwic_rinderpest_weighted_burden }
+	}
+}
+
+cwic_rinderpest_update_natural_risk = {
+	if = {
+		limit = { PREV = { has_country_flag = cwic_rinderpest_veterinary_campaign } }
+		add_to_variable = { CWIC_rinderpest_vaccination_coverage = 3 }
+		clamp_variable = { var = CWIC_rinderpest_vaccination_coverage max = 100 }
+	}
+	else_if = {
+		limit = { check_variable = { CWIC_rinderpest_vaccination_coverage > 0 } }
+		subtract_from_variable = { CWIC_rinderpest_vaccination_coverage = 1 }
+	}
+	if = {
+		limit = {
+			check_variable = { CWIC_rinderpest_burden = 0 }
+			check_variable = { CWIC_rinderpest_vaccination_coverage > 79 }
+		}
+		add_to_variable = { CWIC_rinderpest_protected_clear_months = 1 }
+		if = {
+			limit = { check_variable = { CWIC_rinderpest_protected_clear_months > 23 } }
+			clr_state_flag = cwic_rinderpest_natural_risk
+		}
+	}
+	else = {
+		set_variable = { CWIC_rinderpest_protected_clear_months = 0 }
+		if = {
+			limit = { check_variable = { CWIC_rinderpest_burden = 0 } }
+			# Low-frequency recurrence in existing scenario risk areas.
+			random = {
+				chance = 1
+				set_variable = { CWIC_rinderpest_burden = 18 }
+			}
+		}
+	}
+}
+
+cwic_rinderpest_reduce_burden = {
+	if = {
+		limit = { PREV = { has_country_flag = cwic_rinderpest_veterinary_campaign } }
+		multiply_variable = { CWIC_rinderpest_burden = 0.7 }
+	}
+	else = {
+		multiply_variable = { CWIC_rinderpest_burden = 0.9 }
+	}
+	if = {
+		limit = { check_variable = { CWIC_rinderpest_burden < 0.05 } }
+		set_variable = { CWIC_rinderpest_burden = 0 }
+	}
+}

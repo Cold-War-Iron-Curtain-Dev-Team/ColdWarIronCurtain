@@ -1,0 +1,220 @@
+cwic_polio_prepare_country = {
+	set_temp_variable = { cwic_polio_susceptibility = 1 }
+	if = {
+		limit = { date > 1955.4.11 }
+		# Era and healthcare capacity approximate routine coverage, including on
+		# the 1980 bookmark. National campaigns can raise coverage above it.
+		set_variable = { CWIC_polio_routine_coverage = CWIC_healthcare_effective_capacity }
+		divide_variable = { CWIC_polio_routine_coverage = 125 }
+		if = {
+			limit = { date > 1974.12.31 }
+			multiply_variable = { CWIC_polio_routine_coverage = 0.9 }
+		}
+		else_if = {
+			limit = { date > 1961.12.31 }
+			multiply_variable = { CWIC_polio_routine_coverage = 0.65 }
+		}
+		else = { multiply_variable = { CWIC_polio_routine_coverage = 0.35 } }
+
+		set_temp_variable = { cwic_polio_coverage = CWIC_polio_routine_coverage }
+		if = {
+			limit = { has_country_flag = cwic_polio_vaccination_program }
+			if = {
+				limit = {
+					NOT = { check_variable = { CWIC_polio_vaccination_month = global.CWIC_influenza_calendar_month } }
+				}
+				set_variable = { CWIC_polio_vaccination_month = global.CWIC_influenza_calendar_month }
+				set_temp_variable = { cwic_polio_vaccination_gain = CWIC_healthcare_effective_capacity }
+				divide_temp_variable = { cwic_polio_vaccination_gain = 1400 }
+				clamp_temp_variable = { var = cwic_polio_vaccination_gain min = 0.015 max = 0.08 }
+				add_to_variable = { CWIC_polio_vaccination_coverage = cwic_polio_vaccination_gain }
+				clamp_variable = { var = CWIC_polio_vaccination_coverage min = 0 max = 0.985 }
+			}
+			if = {
+				limit = { check_variable = { CWIC_polio_vaccination_coverage > cwic_polio_coverage } }
+				set_temp_variable = { cwic_polio_coverage = CWIC_polio_vaccination_coverage }
+			}
+		}
+		subtract_from_temp_variable = { cwic_polio_susceptibility = cwic_polio_coverage }
+		multiply_temp_variable = { cwic_polio_susceptibility = cwic_polio_susceptibility }
+	}
+}
+
+cwic_polio_update_state = {
+	if = {
+		limit = {
+			OR = {
+				cwic_polio_state_at_risk = yes
+				cwic_polio_state_has_active_record = yes
+				has_variable = CWIC_polio_disability
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_polio_last_update_month
+					check_variable = { CWIC_polio_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_polio_last_update_month = global.CWIC_influenza_calendar_month }
+		if = {
+			limit = { has_variable = CWIC_polio_disability }
+			# Gradual turnover of the affected cohorts. Acute recovery leaves this intact.
+			multiply_variable = { CWIC_polio_disability = 0.997 }
+			if = {
+				limit = { check_variable = { CWIC_polio_disability < 0.02 } }
+				clear_variable = CWIC_polio_disability
+			}
+		}
+		if = {
+			limit = { cwic_polio_victoria_wave_due = yes }
+			set_state_flag = cwic_polio_victoria_wave_started
+			cwic_polio_start_wave = { BURDEN = 18 DEMAND = 12 }
+			PREV = {
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = cwic_polio.1 }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_variable = CWIC_polio_wave_onset }
+			cwic_polio_advance_wave = yes
+		}
+		else_if = {
+			limit = { cwic_polio_state_has_active_record = yes }
+			cwic_polio_adopt_opening_wave = yes
+		}
+		else_if = {
+			limit = {
+				cwic_polio_state_at_risk = yes
+				NOT = { has_state_flag = cwic_polio_outbreak_cooldown }
+				# The historical Victoria wave uses its documented date.
+				NOT = { AND = { state = 517 date < 1949.9.1 } }
+			}
+			cwic_polio_roll_outbreak = yes
+		}
+	}
+}
+
+cwic_polio_roll_outbreak = {
+	set_temp_variable = { cwic_polio_local_chance = 0 }
+	set_temp_variable = { cwic_polio_import_chance = 0.055 }
+	if = {
+		limit = { has_state_flag = cwic_polio_outbreak_eligible }
+		set_temp_variable = { cwic_polio_local_chance = 0.0025 }
+		if = {
+			limit = {
+				has_variable = CWIC_influenza_broad_window
+				check_variable = { CWIC_influenza_broad_window = 1 }
+			}
+			set_temp_variable = { cwic_polio_local_chance = 0.007 }
+		}
+		else_if = {
+			limit = { has_variable = CWIC_influenza_typical_peak }
+			# In temperate regions the higher-risk window is opposite winter flu.
+			set_temp_variable = { cwic_polio_season_offset = global.CWIC_influenza_calendar_month }
+			subtract_from_temp_variable = { cwic_polio_season_offset = CWIC_influenza_typical_peak }
+			modulo_temp_variable = { var = cwic_polio_season_offset value = 12 }
+			if = {
+				limit = {
+					check_variable = { cwic_polio_season_offset > 4 }
+					check_variable = { cwic_polio_season_offset < 9 }
+				}
+				set_temp_variable = { cwic_polio_local_chance = 0.017 }
+				set_temp_variable = { cwic_polio_import_chance = 0.09 }
+			}
+		}
+	}
+	multiply_temp_variable = { cwic_polio_local_chance = cwic_polio_susceptibility }
+	multiply_temp_variable = { cwic_polio_import_chance = cwic_polio_susceptibility }
+	add_to_temp_variable = { cwic_polio_import_chance = cwic_polio_local_chance }
+	set_temp_variable = { cwic_polio_roll = random }
+	if = {
+		limit = { check_variable = { cwic_polio_roll < cwic_polio_local_chance } }
+		cwic_polio_start_wave = { BURDEN = 10 DEMAND = 7 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { cwic_polio_roll < cwic_polio_import_chance }
+			any_neighbor_state = { cwic_polio_neighbor_can_spread = yes }
+		}
+		cwic_polio_start_wave = { BURDEN = 10 DEMAND = 7 }
+	}
+}
+
+cwic_polio_set_wave_dates = {
+	set_variable = { CWIC_polio_wave_onset = global.CWIC_influenza_calendar_month }
+	set_variable = { CWIC_polio_spread_start = CWIC_polio_wave_onset }
+	add_to_variable = { CWIC_polio_spread_start = 1 }
+	set_variable = { CWIC_polio_spread_end = CWIC_polio_wave_onset }
+	add_to_variable = { CWIC_polio_spread_end = 2 }
+}
+
+cwic_polio_start_wave = {
+	cwic_polio_set_wave_dates = yes
+	set_variable = { CWIC_polio_peak_burden = $BURDEN$ }
+	set_variable = { CWIC_polio_peak_demand = $DEMAND$ }
+	cwic_polio_apply_wave_phase = { SHARE = 0.45 }
+}
+
+cwic_polio_adopt_opening_wave = {
+	cwic_polio_set_wave_dates = yes
+	set_variable = { CWIC_polio_peak_burden = 0 }
+	set_variable = { CWIC_polio_peak_demand = 0 }
+	if = {
+		limit = { has_variable = CWIC_polio_burden }
+		set_variable = { CWIC_polio_peak_burden = CWIC_polio_burden }
+	}
+	if = {
+		limit = { has_variable = CWIC_polio_healthcare_demand }
+		set_variable = { CWIC_polio_peak_demand = CWIC_polio_healthcare_demand }
+	}
+}
+
+cwic_polio_apply_wave_phase = {
+	set_variable = { CWIC_polio_burden = CWIC_polio_peak_burden }
+	set_variable = { CWIC_polio_healthcare_demand = CWIC_polio_peak_demand }
+	multiply_variable = { CWIC_polio_burden = $SHARE$ }
+	multiply_variable = { CWIC_polio_healthcare_demand = $SHARE$ }
+}
+
+cwic_polio_advance_wave = {
+	set_temp_variable = { cwic_polio_age = global.CWIC_influenza_calendar_month }
+	subtract_from_temp_variable = { cwic_polio_age = CWIC_polio_wave_onset }
+	if = {
+		limit = { check_variable = { cwic_polio_age > 2 } }
+		set_temp_variable = { cwic_polio_new_disability = CWIC_polio_peak_burden }
+		multiply_temp_variable = { cwic_polio_new_disability = 0.08 }
+		if = {
+			limit = { NOT = { has_variable = CWIC_polio_disability } }
+			set_variable = { CWIC_polio_disability = 0 }
+		}
+		add_to_variable = { CWIC_polio_disability = cwic_polio_new_disability }
+		clamp_variable = { var = CWIC_polio_disability min = 0 max = 100 }
+		clear_variable = CWIC_polio_burden
+		clear_variable = CWIC_polio_healthcare_demand
+		clear_variable = CWIC_polio_wave_onset
+		clear_variable = CWIC_polio_spread_start
+		clear_variable = CWIC_polio_spread_end
+		clear_variable = CWIC_polio_peak_burden
+		clear_variable = CWIC_polio_peak_demand
+		set_state_flag = { flag = cwic_polio_outbreak_cooldown days = 540 value = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_polio_age = 2 } }
+		cwic_polio_apply_wave_phase = { SHARE = 0.5 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_polio_age = 1 } }
+		cwic_polio_apply_wave_phase = { SHARE = 1 }
+	}
+}
+
+cwic_polio_rollup_disability = {
+	if = {
+		limit = { has_variable = CWIC_polio_disability }
+		set_temp_variable = { cwic_polio_weighted_disability = CWIC_polio_disability }
+		multiply_temp_variable = { cwic_polio_weighted_disability = state_population_k }
+		add_to_variable = { PREV.CWIC_polio_national_disability = cwic_polio_weighted_disability }
+	}
+}

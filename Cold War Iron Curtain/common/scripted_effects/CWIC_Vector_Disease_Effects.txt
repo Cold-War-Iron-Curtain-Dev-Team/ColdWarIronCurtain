@@ -1,0 +1,166 @@
+cwic_vector_update_state = {
+	if = {
+		limit = {
+			OR = {
+				cwic_vector_state_has_record = yes
+				cwic_vector_state_has_eligibility = yes
+			}
+			NOT = {
+				AND = {
+					has_variable = CWIC_vector_last_update_month
+					check_variable = { CWIC_vector_last_update_month = global.CWIC_influenza_calendar_month }
+				}
+			}
+		}
+		set_variable = { CWIC_vector_last_update_month = global.CWIC_influenza_calendar_month }
+		cwic_vector_calculate_outbreak_risk = yes
+		cwic_vector_update_historical_waves = yes
+		cwic_vector_update_record = { DISEASE = dengue RECORD = CWIC_dengue LOCAL = 0.026 NEIGHBOR = 0.10 BURDEN = 12 DEMAND = 9 COOLDOWN = 270 START = 1948.12.31 }
+		cwic_vector_update_record = { DISEASE = yellow_fever RECORD = CWIC_yellow_fever LOCAL = 0.009 NEIGHBOR = 0.025 BURDEN = 22 DEMAND = 16 COOLDOWN = 540 START = 1948.12.31 }
+		cwic_vector_update_record = { DISEASE = chikungunya RECORD = CWIC_chikungunya LOCAL = 0.012 NEIGHBOR = 0.08 BURDEN = 10 DEMAND = 7 COOLDOWN = 360 START = 1952.9.30 }
+	}
+}
+
+cwic_vector_calculate_outbreak_risk = {
+	set_temp_variable = { cwic_vector_risk_factor = 1 }
+	if = {
+		limit = {
+			has_variable = CWIC_influenza_typical_peak
+			has_variable = CWIC_influenza_broad_window
+			check_variable = { CWIC_influenza_broad_window = 0 }
+		}
+		set_temp_variable = { cwic_vector_season_offset = global.CWIC_influenza_calendar_month }
+		subtract_from_temp_variable = { cwic_vector_season_offset = CWIC_influenza_typical_peak }
+		modulo_temp_variable = { var = cwic_vector_season_offset value = 12 }
+		set_temp_variable = { cwic_vector_risk_factor = 0.25 }
+		if = {
+			limit = {
+				check_variable = { cwic_vector_season_offset > 3 }
+				check_variable = { cwic_vector_season_offset < 10 }
+			}
+			set_temp_variable = { cwic_vector_risk_factor = 1 }
+		}
+	}
+	if = {
+		limit = { PREV = { has_country_flag = cwic_vector_mosquito_control } }
+		multiply_temp_variable = { cwic_vector_risk_factor = 0.55 }
+	}
+}
+
+cwic_vector_update_historical_waves = {
+	if = {
+		limit = { cwic_vector_lindi_wave_due = yes }
+		set_state_flag = cwic_vector_lindi_wave_seen
+		if = {
+			limit = { NOT = { cwic_vector_record_active = { RECORD = CWIC_chikungunya } } }
+			cwic_vector_start_wave = { RECORD = CWIC_chikungunya BURDEN = 17 DEMAND = 11 }
+			PREV = { if = { limit = { is_ai = no } country_event = { id = cwic_vector.1 } } }
+		}
+	}
+	if = {
+		limit = { cwic_vector_manila_wave_due = yes }
+		set_state_flag = cwic_vector_manila_wave_seen
+		if = {
+			limit = { NOT = { cwic_vector_record_active = { RECORD = CWIC_dengue } } }
+			cwic_vector_start_wave = { RECORD = CWIC_dengue BURDEN = 20 DEMAND = 17 }
+			PREV = { if = { limit = { is_ai = no } country_event = { id = cwic_vector.2 } } }
+		}
+	}
+}
+
+cwic_vector_update_record = {
+	if = {
+		limit = { has_variable = $RECORD$_wave_onset }
+		cwic_vector_advance_wave = { DISEASE = $DISEASE$ RECORD = $RECORD$ COOLDOWN = $COOLDOWN$ }
+	}
+	else_if = {
+		limit = { cwic_vector_record_active = { RECORD = $RECORD$ } }
+		cwic_vector_adopt_opening_wave = { RECORD = $RECORD$ }
+	}
+	else_if = {
+		limit = {
+			date > $START$
+			has_state_flag = cwic_$DISEASE$_outbreak_eligible
+			NOT = { has_state_flag = cwic_$DISEASE$_outbreak_cooldown }
+		}
+		cwic_vector_roll_wave = { RECORD = $RECORD$ LOCAL = $LOCAL$ NEIGHBOR = $NEIGHBOR$ BURDEN = $BURDEN$ DEMAND = $DEMAND$ }
+	}
+}
+
+cwic_vector_roll_wave = {
+	set_temp_variable = { cwic_vector_local_chance = $LOCAL$ }
+	multiply_temp_variable = { cwic_vector_local_chance = cwic_vector_risk_factor }
+	set_temp_variable = { cwic_vector_neighbor_chance = $NEIGHBOR$ }
+	multiply_temp_variable = { cwic_vector_neighbor_chance = cwic_vector_risk_factor }
+	add_to_temp_variable = { cwic_vector_neighbor_chance = cwic_vector_local_chance }
+	set_temp_variable = { cwic_vector_roll = random }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_vector_roll < cwic_vector_local_chance }
+				AND = {
+					check_variable = { cwic_vector_roll < cwic_vector_neighbor_chance }
+					any_neighbor_state = { cwic_vector_neighbor_can_spread = { RECORD = $RECORD$ } }
+				}
+			}
+		}
+		cwic_vector_start_wave = { RECORD = $RECORD$ BURDEN = $BURDEN$ DEMAND = $DEMAND$ }
+	}
+}
+
+cwic_vector_set_wave_dates = {
+	set_variable = { $RECORD$_wave_onset = global.CWIC_influenza_calendar_month }
+	set_variable = { $RECORD$_spread_end = $RECORD$_wave_onset }
+	add_to_variable = { $RECORD$_spread_end = 2 }
+}
+
+cwic_vector_start_wave = {
+	cwic_vector_set_wave_dates = { RECORD = $RECORD$ }
+	set_variable = { $RECORD$_peak_burden = $BURDEN$ }
+	set_variable = { $RECORD$_peak_demand = $DEMAND$ }
+	cwic_vector_apply_wave_phase = { RECORD = $RECORD$ SHARE = 0.5 }
+}
+
+cwic_vector_adopt_opening_wave = {
+	cwic_vector_set_wave_dates = { RECORD = $RECORD$ }
+	set_variable = { $RECORD$_peak_burden = 0 }
+	set_variable = { $RECORD$_peak_demand = 0 }
+	if = {
+		limit = { has_variable = $RECORD$_burden }
+		set_variable = { $RECORD$_peak_burden = $RECORD$_burden }
+	}
+	if = {
+		limit = { has_variable = $RECORD$_healthcare_demand }
+		set_variable = { $RECORD$_peak_demand = $RECORD$_healthcare_demand }
+	}
+}
+
+cwic_vector_apply_wave_phase = {
+	set_variable = { $RECORD$_burden = $RECORD$_peak_burden }
+	set_variable = { $RECORD$_healthcare_demand = $RECORD$_peak_demand }
+	multiply_variable = { $RECORD$_burden = $SHARE$ }
+	multiply_variable = { $RECORD$_healthcare_demand = $SHARE$ }
+}
+
+cwic_vector_advance_wave = {
+	set_temp_variable = { cwic_vector_wave_age = global.CWIC_influenza_calendar_month }
+	subtract_from_temp_variable = { cwic_vector_wave_age = $RECORD$_wave_onset }
+	if = {
+		limit = { check_variable = { cwic_vector_wave_age > 2 } }
+		clear_variable = $RECORD$_wave_onset
+		clear_variable = $RECORD$_spread_end
+		clear_variable = $RECORD$_peak_burden
+		clear_variable = $RECORD$_peak_demand
+		clear_variable = $RECORD$_burden
+		clear_variable = $RECORD$_healthcare_demand
+		set_state_flag = { flag = cwic_$DISEASE$_outbreak_cooldown days = $COOLDOWN$ value = 1 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vector_wave_age = 2 } }
+		cwic_vector_apply_wave_phase = { RECORD = $RECORD$ SHARE = 0.45 }
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vector_wave_age = 1 } }
+		cwic_vector_apply_wave_phase = { RECORD = $RECORD$ SHARE = 1 }
+	}
+}

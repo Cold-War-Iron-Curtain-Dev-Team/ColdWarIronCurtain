@@ -1,0 +1,36 @@
+cwic_leishmaniasis_response_category = {
+	cwic_leishmaniasis_establish_sand_fly_control = {
+		cost = 25
+		state_target = any_owned_state
+		on_map_mode = map_and_decisions_view
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				NOT = { has_variable = CWIC_leishmaniasis_sand_fly_control_months }
+				OR = {
+					check_variable = { CWIC_leishmaniasis_burden > 0 }
+					check_variable = { CWIC_leishmaniasis_healthcare_demand > 0 }
+				}
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = { FROM = { set_variable = { CWIC_leishmaniasis_sand_fly_control_months = 0 } } }
+			custom_effect_tooltip = cwic_leishmaniasis_establish_sand_fly_control_tt
+		}
+	}
+
+	cwic_leishmaniasis_expand_treatment_access = {
+		cost = 40
+		fire_only_once = yes
+		available = {
+			check_variable = { CWIC_leishmaniasis_national_burden > 0 }
+			NOT = { has_country_flag = cwic_leishmaniasis_treatment_access }
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = { set_country_flag = cwic_leishmaniasis_treatment_access }
+			custom_effect_tooltip = cwic_leishmaniasis_expand_treatment_access_tt
+		}
+	}
+}

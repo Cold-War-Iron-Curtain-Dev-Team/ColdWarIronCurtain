@@ -1,0 +1,44 @@
+cwic_sleeping_sickness_response_category = {
+	cwic_sleeping_sickness_deploy_mobile_teams = {
+		cost = 35
+		fire_only_once = no
+		available = {
+			OR = {
+				check_variable = { CWIC_sleeping_sickness_national_burden > 0 }
+				check_variable = { CWIC_sleeping_sickness_national_demand > 0 }
+			}
+			NOT = { has_country_flag = cwic_sleeping_sickness_mobile_teams }
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = { set_country_flag = { flag = cwic_sleeping_sickness_mobile_teams days = 365 value = 1 } }
+			custom_effect_tooltip = cwic_sleeping_sickness_deploy_mobile_teams_tt
+		}
+	}
+
+	cwic_sleeping_sickness_establish_tsetse_control = {
+		cost = 25
+		state_target = any_owned_state
+		on_map_mode = map_and_decisions_view
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				NOT = { has_state_flag = cwic_sleeping_sickness_tsetse_control }
+				OR = {
+					check_variable = { CWIC_sleeping_sickness_burden > 0 }
+					check_variable = { CWIC_sleeping_sickness_healthcare_demand > 0 }
+				}
+			}
+		}
+		ai_will_do = { factor = 1 }
+		complete_effect = {
+			hidden_effect = {
+				FROM = {
+					set_state_flag = cwic_sleeping_sickness_tsetse_control
+					set_variable = { CWIC_sleeping_sickness_tsetse_control_months = 0 }
+				}
+			}
+			custom_effect_tooltip = cwic_sleeping_sickness_establish_tsetse_control_tt
+		}
+	}
+}

@@ -1,0 +1,176 @@
+cwic_hiv_announce_recognition = {
+	if = {
+		limit = {
+			cwic_hiv_recognition_available = yes
+			NOT = { has_global_flag = cwic_hiv_first_aids_reports }
+		}
+		set_global_flag = cwic_hiv_first_aids_reports
+		if = {
+			limit = { date < 1982.1.1 }
+			news_event = { id = cwic_hiv.1 }
+		}
+	}
+}
+
+cwic_hiv_prepare_country = {
+	set_temp_variable = { cwic_hiv_prevention_factor = 1 }
+	if = {
+		limit = { has_country_flag = cwic_hiv_prevention_program }
+		set_temp_variable = { cwic_hiv_prevention_factor = 0.55 }
+	}
+	set_temp_variable = { cwic_hiv_detection_rate = 0 }
+	if = {
+		limit = { cwic_hiv_recognition_available = yes }
+		set_temp_variable = { cwic_hiv_detection_rate = 0.06 }
+		if = {
+			limit = { cwic_hiv_testing_available = yes }
+			set_temp_variable = { cwic_hiv_detection_rate = CWIC_healthcare_effective_capacity }
+			divide_temp_variable = { cwic_hiv_detection_rate = 1600 }
+			add_to_temp_variable = { cwic_hiv_detection_rate = 0.025 }
+		}
+		if = {
+			limit = { has_country_flag = cwic_hiv_surveillance_program }
+			add_to_temp_variable = { cwic_hiv_detection_rate = 0.10 }
+		}
+	}
+	cwic_hiv_prepare_treatment = yes
+}
+
+# Treatment availability and effectiveness are kept separate from the burden
+# model so technology or special projects can supply these parameters later.
+cwic_hiv_prepare_treatment = {
+	set_temp_variable = { cwic_hiv_treatment_access = 0 }
+	set_temp_variable = { cwic_hiv_treatment_efficacy = 0 }
+	if = {
+		limit = { cwic_hiv_treatment_available = yes }
+		set_temp_variable = { cwic_hiv_treatment_access = CWIC_healthcare_effective_capacity }
+		divide_temp_variable = { cwic_hiv_treatment_access = 250 }
+		set_temp_variable = { cwic_hiv_treatment_efficacy = 0.30 }
+		if = {
+			limit = { cwic_hiv_combination_treatment_available = yes }
+			add_to_temp_variable = { cwic_hiv_treatment_access = 0.12 }
+			set_temp_variable = { cwic_hiv_treatment_efficacy = 1 }
+		}
+		if = {
+			limit = { has_country_flag = cwic_hiv_treatment_program }
+			add_to_temp_variable = { cwic_hiv_treatment_access = 0.30 }
+		}
+		clamp_temp_variable = { var = cwic_hiv_treatment_access min = 0 max = 0.92 }
+	}
+}
+
+cwic_hiv_update_state = {
+	if = {
+		limit = { has_variable = CWIC_hiv_underlying_burden }
+		if = {
+			limit = {
+				check_variable = { cwic_disease_advance_month = 1 }
+				NOT = {
+					AND = {
+						has_variable = CWIC_hiv_last_update_month
+						check_variable = { CWIC_hiv_last_update_month = global.CWIC_influenza_calendar_month }
+					}
+				}
+			}
+			set_variable = { CWIC_hiv_last_update_month = global.CWIC_influenza_calendar_month }
+			cwic_hiv_advance_record = yes
+		}
+	}
+	else_if = {
+		limit = { cwic_hiv_state_can_initialize = yes }
+		cwic_hiv_initialize_state = yes
+		if = {
+			limit = { check_variable = { cwic_disease_advance_month = 1 } }
+			set_variable = { CWIC_hiv_last_update_month = global.CWIC_influenza_calendar_month }
+		}
+	}
+}
+
+cwic_hiv_initialize_state = {
+	# Starting values are game indices, not historical case estimates.
+	set_variable = { CWIC_hiv_underlying_burden = 0.30 }
+	if = {
+		limit = { cwic_hiv_early_central_africa_state = yes }
+		set_variable = { CWIC_hiv_underlying_burden = 3 }
+	}
+	else_if = {
+		limit = { cwic_hiv_early_atlantic_state = yes }
+		set_variable = { CWIC_hiv_underlying_burden = 1.5 }
+	}
+	else_if = {
+		limit = { cwic_hiv_regional_activation_available = yes }
+		set_variable = { CWIC_hiv_underlying_burden = 1 }
+	}
+	set_variable = { CWIC_hiv_detected_burden = 0 }
+	set_variable = { CWIC_hiv_aids_burden = 0 }
+	set_variable = { CWIC_hiv_aids_healthcare_demand = 0 }
+}
+
+cwic_hiv_advance_record = {
+	# Treatment can reach diagnosed patients. It never removes them from the
+	# underlying HIV record simply because their illness is controlled.
+	set_temp_variable = { cwic_hiv_treated_burden = CWIC_hiv_detected_burden }
+	multiply_temp_variable = { cwic_hiv_treated_burden = cwic_hiv_treatment_access }
+	set_temp_variable = { cwic_hiv_effectively_treated = cwic_hiv_treated_burden }
+	multiply_temp_variable = { cwic_hiv_effectively_treated = cwic_hiv_treatment_efficacy }
+	cwic_hiv_update_underlying_burden = yes
+	cwic_hiv_update_aids_burden = yes
+	cwic_hiv_update_detected_burden = yes
+
+	set_variable = { CWIC_hiv_aids_healthcare_demand = CWIC_hiv_aids_burden }
+	multiply_variable = { CWIC_hiv_aids_healthcare_demand = 0.9 }
+	multiply_temp_variable = { cwic_hiv_treated_burden = 0.08 }
+	add_to_variable = { CWIC_hiv_aids_healthcare_demand = cwic_hiv_treated_burden }
+}
+
+cwic_hiv_update_underlying_burden = {
+	set_temp_variable = { cwic_hiv_new_burden = CWIC_hiv_underlying_burden }
+	subtract_from_temp_variable = { cwic_hiv_new_burden = cwic_hiv_effectively_treated }
+	clamp_temp_variable = { var = cwic_hiv_new_burden min = 0 max = 100 }
+	multiply_temp_variable = { cwic_hiv_new_burden = 0.019 }
+	add_to_temp_variable = { cwic_hiv_new_burden = 0.006 }
+	multiply_temp_variable = { cwic_hiv_new_burden = cwic_hiv_prevention_factor }
+
+	set_temp_variable = { cwic_hiv_losses = CWIC_hiv_aids_burden }
+	multiply_temp_variable = { cwic_hiv_losses = 0.012 }
+	add_to_variable = { CWIC_hiv_underlying_burden = cwic_hiv_new_burden }
+	subtract_from_variable = { CWIC_hiv_underlying_burden = cwic_hiv_losses }
+	clamp_variable = { var = CWIC_hiv_underlying_burden min = 0 max = 100 }
+}
+
+cwic_hiv_update_aids_burden = {
+	set_temp_variable = { cwic_hiv_progression = CWIC_hiv_underlying_burden }
+	subtract_from_temp_variable = { cwic_hiv_progression = CWIC_hiv_aids_burden }
+	subtract_from_temp_variable = { cwic_hiv_progression = cwic_hiv_effectively_treated }
+	clamp_temp_variable = { var = cwic_hiv_progression min = 0 max = 100 }
+	multiply_temp_variable = { cwic_hiv_progression = 0.006 }
+
+	set_temp_variable = { cwic_hiv_clinical_relief = cwic_hiv_effectively_treated }
+	multiply_temp_variable = { cwic_hiv_clinical_relief = 0.003 }
+	add_to_variable = { CWIC_hiv_aids_burden = cwic_hiv_progression }
+	subtract_from_variable = { CWIC_hiv_aids_burden = cwic_hiv_losses }
+	subtract_from_variable = { CWIC_hiv_aids_burden = cwic_hiv_clinical_relief }
+	clamp_variable = { var = CWIC_hiv_aids_burden min = 0 max = CWIC_hiv_underlying_burden }
+}
+
+cwic_hiv_update_detected_burden = {
+	set_temp_variable = { cwic_hiv_detection_gap = CWIC_hiv_aids_burden }
+	if = {
+		limit = { cwic_hiv_testing_available = yes }
+		set_temp_variable = { cwic_hiv_detection_gap = CWIC_hiv_underlying_burden }
+	}
+	# Use net change in the detected burden. Testing never adds to prevalence.
+	if = {
+		limit = { check_variable = { CWIC_hiv_underlying_burden > 0 } }
+		set_temp_variable = { cwic_hiv_detected_losses = cwic_hiv_losses }
+		multiply_temp_variable = { cwic_hiv_detected_losses = CWIC_hiv_detected_burden }
+		divide_temp_variable = { cwic_hiv_detected_losses = CWIC_hiv_underlying_burden }
+		subtract_from_variable = { CWIC_hiv_detected_burden = cwic_hiv_detected_losses }
+	}
+	clamp_variable = { var = CWIC_hiv_detected_burden min = 0 max = CWIC_hiv_underlying_burden }
+	subtract_from_temp_variable = { cwic_hiv_detection_gap = CWIC_hiv_detected_burden }
+	clamp_temp_variable = { var = cwic_hiv_detection_gap min = 0 max = 100 }
+	multiply_temp_variable = { cwic_hiv_detection_gap = cwic_hiv_detection_rate }
+	add_to_variable = { CWIC_hiv_detected_burden = cwic_hiv_detection_gap }
+	clamp_variable = { var = CWIC_hiv_detected_burden min = 0 max = CWIC_hiv_underlying_burden }
+}
