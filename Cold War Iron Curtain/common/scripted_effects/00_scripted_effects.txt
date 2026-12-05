@@ -757,6 +757,44 @@ coalition_dissolve = {
 		clear_variable = coalition_protected
 		clear_variable = coalition_founders_total
 		clear_variable = coalition_founders_present
+		if = {
+			limit = {
+				OR = {
+					has_faction_template = faction_template_wartime_coalition
+					has_faction_template = faction_template_generic
+				}
+			}
+			cwic_dismantle_faction = yes
+		}
+	}
+}
+
+cwic_leave_faction = {
+	if = {
+		limit = {
+			is_in_faction = yes
+			is_faction_leader = no
+		}
+		if = {
+			limit = { is_nato_member = yes }
+			NATO_leave = yes
+		}
+		else = {
+			leave_faction = yes
+		}
+	}
+	else_if = {
+		limit = { is_faction_leader = yes }
+		cwic_dismantle_faction = yes
+	}
+}
+
+cwic_dismantle_faction = {
+	if = {
+		limit = {
+			is_faction_leader = yes
+			NOT = { cwic_faction_is_protected = yes }
+		}
 		dismantle_faction = yes
 	}
 }
