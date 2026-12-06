@@ -159,7 +159,7 @@ UN_DISPATCH_QUEUED_RESOLUTION = {
             # Re-check now: the target may have been annexed, or the sanction
             # applied or lifted, while the entry waited.
             if = {
-                limit = { UN_resolution_state_allows = yes }
+                limit = { UN_resolution_state_allows = yes UN_historical_resolution_conditions_hold = yes }
                 UN_BEGIN_VOTE = yes
             }
         }
@@ -506,9 +506,16 @@ UN_APPLY_RESOLUTION_EFFECT = {
         }
         every_country = {
             limit = {
-                NOT = {
-                    has_war_with = var:UNS.coalition_tag
+                NOT = { has_war_with = var:UNS.coalition_tag }
+                OR = {
+                    has_idea = un_member
+                    has_idea = UN_Security_Council_Member_Perm
                 }
+                NOT = { has_government = communism }
+                NOT = { tag = SOV }
+                NOT = { is_in_faction_with = SOV }
+                NOT = { has_country_flag = UN_Coalition_Target }
+                NOT = { is_in_faction_with = event_target:UN_Coalition_Target }
             }
             country_event = UN_RESOLUTION.22
         }

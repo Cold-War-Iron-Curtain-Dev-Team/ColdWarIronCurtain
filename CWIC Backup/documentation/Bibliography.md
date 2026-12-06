@@ -28,7 +28,7 @@ Events with a sources comment: 154.
   - cited by: cwic_museum.6
 - Advanced Micro Devices, Inc., Form 8-K filed 21 April 2000, Exhibit 99.1 (press release of 12 April 2000 on first-quarter 2000 results). https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-002268.txt
   - cited by: cwic_museum.6
-- Agency for Cultural Affairs, Media Arts Database, record M724625
+- Agency for Cultural Affairs, Media Arts Database, record M724625, "Zeruda no Densetsu Toki no Okarina". https://mediaarts-db.bunka.go.jp/id/M724625
   - cited by: cwic_museum.209
 - Aketagawa Susumu (the film's sound director) with Iwata Mitsuo (the voice of Kaneda), "Oto Monogatari" column vol. 32, anime.eiga.com (Anime Hack), 2 January 2020, read 2026-12-02. https://anime.eiga.com/news/column/aketagawa_oto/110237/ . PRIMARY (a maker's own account, given in 2020)
   - cited by: cwic_museum.98
@@ -116,7 +116,7 @@ Events with a sources comment: 154.
   - cited by: cwic_museum.300
 - As for cwic_museum.203.d: PlayStation Magazine (Japan), 29 October 1998 (on sale 3 September, 5,800 yen; two discs); Famitsu.com PS schedule (Thursday, 5,800 yen before tax); Konami's 25th anniversary pages (1998.9.3; Metal Gear 1987.7.13 on MSX2); Next Generation, April 1998 (Kojima producer and director; avoid being discovered; Alaska, Foxhound, Solid Snake; cinematic); Next Generation, December 1998 (cut sequences in the game engine)
   - cited by: cwic_museum.303
-- As for cwic_museum.209: Nintendo Online Magazine, November 1998 (Miyamoto; child Link; the ocarina taking the place of magic; Koji Kondo; the horse; Europe a little later); the CESA 1998 product page (21 November 1998, Nintendo 64, 6,800 yen before tax; the award is not used); Media Arts Database M724625 (Kyoto, cartridge, one player)
+- As for cwic_museum.209.d. The American date, the price of 69.95 dollars, the 256-megabit cartridge, one player, the count of deposits, Kyoto, and "the series' first for the Nintendo 64" are from the Nintendo of America press release of 16 November 1998. The Japanese date and the price of 6,800 yen before tax are from the Japan Game Award product line. Child Link's age, the ocarina standing in for magic, Koji Kondo, and Europe following are from Miyamoto's interview in NOM, November 1998
   - cited by: cwic_museum.309
 - As for cwic_museum.25.d: PayPal, Inc. Form 8-K Exhibit 99.1 (8 July 2002: stock-for-stock acquisition valued at 1.5 billion dollars at 0.39 eBay shares per PayPal share; 46 million eBay users; roughly 60 percent of PayPal volume on eBay; Billpoint phased out; PayPal kept as an independent brand; expected year-end close); PayPal, Inc. Rule 424(b)(1) Prospectus (28 June 2002: 38 countries; Thiel as CEO, Levchin as CTO, Musk as director); PayPal, Inc. Form S-1/A (14 February 2002: 2000 merger of Confinity and X.com); eBay Inc. Schedule 13D (17 July 2002: 7 July 2002 Stockholders Agreement signed by Thiel, Levchin and Musk); eBay Inc. Form S-1 (15 July 1998: Pierre Omidyar's September 1995 founding)
   - cited by: cwic_museum.125
@@ -232,7 +232,7 @@ Events with a sources comment: 154.
   - cited by: cwic_museum.90
 - COMPUTE!, "One Million Sold in One Day", News and Notes, issue 97, June 1988, p. 7 (contemporary). OCR text: https://archive.org/download/1988-JUn-compute-magazine/Compute_Issue_097_1988_JUn_djvu.txt (item https://archive.org/details/1988-JUn-compute-magazine)
   - cited by: cwic_museum.30
-- Computer Entertainment Supplier's Association, Japan Game Award 1998 product page for "Zeruda no Densetsu: Toki no Okarina". https://awards.cesa.or.jp/1998/zeld.html . The award itself is not used
+- Computer Entertainment Supplier's Association, Japan Game Award 1998, grand-prize page for "Zeruda no Densetsu Toki no Okarina". https://awards.cesa.or.jp/1998/zeld.html . The award itself is later than 21 November and is not used. The page's product line is used for the launch facts: platform NINTENDO64; seller Nintendo; "hatsubaibi 1998nen 11gatsu 21nichi"; "kakaku (zeibetsu) 6,800-en" (price before tax, 6,800 yen)
   - cited by: cwic_museum.209
 - Computer History Museum, "Microsoft Windows 95 launch, New York City", 1995-08-24. https://www.computerhistory.org/revolution/personal-computers/17/303/1209
   - cited by: cwic_museum.152
@@ -860,7 +860,7 @@ Events with a sources comment: 154.
   - cited by: cwic_museum.63
 - Nintendo Co., Ltd., Mario Portal, History, "Super Mario Bros." (Japanese). https://www.nintendo.com/jp/character/mario/history/smb/index.html
   - cited by: cwic_museum.62, cwic_museum.162
-- Nintendo Co., Ltd., "Miyamoto Shigeru intabyuu" (Shigeru Miyamoto interview), Nintendo Online Magazine, November 1998. https://web.archive.org/web/20080127133717/http://www.nintendo.co.jp/nom/9811/p06/ (Shift-JIS, decoded locally). PRIMARY (maker), on the Japanese release
+- Nintendo Co., Ltd., "Miyamoto Shigeru purodyusaa ga kataru 'Zeruda no Densetsu Toki no Okarina' no sekai" (producer Shigeru Miyamoto talks about the world of The Legend of Zelda: Ocarina of Time), NOM (Nintendo online magazine), November 1998 issue, interview by Kushida Michiko. https://web.archive.org/web/20080127133717/http://www.nintendo.co.jp/nom/9811/p06/ (Shift-JIS, decoded locally). PRIMARY (maker), CONTEMPORARY
   - cited by: cwic_museum.209
 - Nintendo Co., Ltd., "NINTENDO64 hardware" product page (old nintendo.co.jp catalogue), read 2026-12-02. https://www.nintendo.co.jp/n01/n64/hardware/index.html . PRIMARY (maker)
   - cited by: cwic_museum.86
@@ -886,7 +886,7 @@ Events with a sources comment: 154.
   - cited by: cwic_museum.62
 - Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, parts 1 and 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0 and https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
   - cited by: cwic_museum.162
-- Nintendo of America, press release, Redmond, 16 November 1998. https://web.archive.org/web/20001003020938/http://www.zelda64.com/hr_main_pr1.htm CONTEMPORARY
+- Nintendo of America, press release "Nintendo's 64-Bit Zelda Changes Meaning of Video Games", Redmond, Washington, 16 November 1998, on the official Zelda64 site (captured by the Internet Archive). https://web.archive.org/web/20001003020938/http://www.zelda64.com/hr_main_pr1.htm . PRIMARY (maker), CONTEMPORARY
   - cited by: cwic_museum.209, cwic_museum.309
 - "Nintendo 'Super Famicom' 11-gatsu 21-nichi hatsubai ni kimaru: kakaku wa 25000-en, sofuto 3-bon doji hatsubai" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 385, 1 August 1990, p. 3. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19900801p.pdf (page read as an image). CONTEMPORARY TRADE PRESS
   - cited by: cwic_museum.83

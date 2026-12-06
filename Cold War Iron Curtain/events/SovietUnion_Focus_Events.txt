@@ -238,8 +238,16 @@ country_event = { #Percentage go or not
 	}
 	option = {
 		name = sov_percentage_agreement.1.a
-		add_stability = 0.035
-		add_threat = -5
+		set_country_flag = SOV_Followed_Percentage_Agreements
+		mark_focus_tree_layout_dirty = yes
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Stalin_Follow_the_Percentage_Agreements
+		}
+		else = {
+			add_stability = 0.035
+			add_threat = -5
+		}
 		ai_chance = {
 			factor = 99
 			modifier = {
@@ -265,39 +273,47 @@ country_event = { #Percentage go or not
 				factor = 0
 			}
 		}
+		set_country_flag = SOV_Rejected_Percentage_Agreements
+		mark_focus_tree_layout_dirty = yes
 		if = {
-			limit = {
-				country_exists = PDG
-			}
-			every_country = {
-				limit = {
-					is_in_faction_with = SOV
-				}
-				add_to_war = {
-					targeted_alliance = PDG
-					enemy = GRE
-					hostility_reason = asked_to_join
-				}
-			}
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Stalin_Soviet_Intervention_in_the_Greek_Civil_War
 		}
 		else = {
-			declare_war_on = {
-				target = GRE
-				type = annex_everything
+			if = {
+				limit = {
+					country_exists = PDG
+				}
+				every_country = {
+					limit = {
+						is_in_faction_with = SOV
+					}
+					add_to_war = {
+						targeted_alliance = PDG
+						enemy = GRE
+						hostility_reason = asked_to_join
+					}
+				}
 			}
-			GRE = { 1672 = { transfer_state_to = PDG } }
+			else = {
+				declare_war_on = {
+					target = GRE
+					type = annex_everything
+				}
+				GRE = { 1672 = { transfer_state_to = PDG } }
+			}
+			add_to_faction = PDG
+			PDG = {
+				add_ideas = soviet_advisors
+				add_manpower = 25000
+				remove_ideas = cold_war_civil_war_ideological_idea
+			}
+			PDG = {
+				set_temp_variable = { New_sphere_leader = SOV.id }
+				add_to_sphere = yes
+			}
+			set_global_flag = PDG_INTERVENTION
 		}
-		add_to_faction = PDG
-		PDG = {
-			add_ideas = soviet_advisors
-			add_manpower = 25000
-			remove_ideas = cold_war_civil_war_ideological_idea
-		}
-		PDG = {
-			set_temp_variable = { New_sphere_leader = SOV.id }
-			add_to_sphere = yes
-		}
-		set_global_flag = PDG_INTERVENTION
 	}
 }
 
@@ -355,6 +371,18 @@ news_event = {
 
 # --- Branch flavour (news only, no choices) -------------------------------
 
+country_event = { #Percentage go or not
+	id = sov_german_question.1
+	immediate = { }
+	title = sov_german_question.1.t
+	desc = sov_german_question.1.desc
+	picture = GFX_WGR_Bundeshaus_Bonn
+	is_triggered_only = yes
+	option = {
+		name = sov_german_question.1.a
+		complete_national_focus = SOV_Stalin_The_German_Question
+	}
+}
 
 country_event = { #Percentage go or not
 	id = sov_turkey_in_nato.1
@@ -381,6 +409,10 @@ country_event = { #Percentage go or not
 				has_game_rule = { rule = SOV_turkey_question option = SOV_TUR_RELENT }
 			}
 		}
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Turkish_NATO_Application
+		}
 		TUR = {
 			country_event = sov_turkey_in_nato.2
 		}
@@ -402,6 +434,10 @@ country_event = { #Percentage go or not
 				factor = 1000
 				has_game_rule = { rule = SOV_turkey_question option = SOV_TUR_RELENT }
 			}
+		}
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Turkey_Defiance
 		}
 		add_stability = 0.05
 		add_named_threat = {
@@ -427,10 +463,16 @@ country_event = { #Percentage go or not
 				is_historical_focus_on = yes
 			}
 		}
-		leave_faction = yes
+		cwic_leave_faction = yes
 		add_named_threat = {
 			threat = -10
 			name = Deescalation
+		}
+		SOV = {
+			if = {
+				limit = { has_focus_tree = SOV_Stalin }
+				complete_national_focus = SOV_Turkey_Fold
+			}
 		}
 	}
 	option = {
@@ -467,7 +509,14 @@ country_event = { #Percentage go or not
 				has_game_rule = { rule = SOV_turkey_question option = SOV_TUR_RELENT }
 			}
 		}
-		TUR = { country_event = TUR_SOV.1 }
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Turkey_Fold
+			complete_national_focus = SOV_Demand_Turkish_Subordination
+		}
+		else = {
+			TUR = { country_event = TUR_SOV.1 }
+		}
 	}
 	option = {
 		name = sov_turkey_in_nato.3.b #Backdown
@@ -477,6 +526,10 @@ country_event = { #Percentage go or not
 				factor = 0
 				has_game_rule = { rule = SOV_turkey_question option = SOV_TUR_ULTIMATUM }
 			}
+		}
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Turkey_Defiance
 		}
 		add_named_threat = {
 			threat = -10
@@ -1570,7 +1623,7 @@ country_event = {
 	option = {
 		name = sov_ibm_purchase.1.a
 		set_temp_variable = { money_change_temp = -200 } cwic_change_money = yes
-		custom_effect_tooltip = sov_plus_-200_bil_tooltip
+		custom_effect_tooltip = sov_minus_200_bil_tooltip
 		
 	}
 }
@@ -1778,7 +1831,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.100.t
 	desc = COMECON.100.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -1805,7 +1858,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.101.t
 	desc = COMECON.101.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -1830,7 +1883,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.102.t
 	desc = COMECON.102.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -1855,7 +1908,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.103.t
 	desc = COMECON.103.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -1880,7 +1933,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.300.t
 	desc = COMECON.300.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -1904,7 +1957,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.301.t
 	desc = COMECON.301.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -1928,7 +1981,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.302.t
 	desc = COMECON.302.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -1952,7 +2005,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.303.t
 	desc = COMECON.303.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -1976,7 +2029,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.304.t
 	desc = COMECON.304.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -2000,7 +2053,7 @@ country_event = {
 	immediate = { }
 	title = COMECON.305.t
 	desc = COMECON.305.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -2025,7 +2078,7 @@ country_event = {
 	immediate = { }
 	title = sov.1.t
 	desc = sov.1.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
@@ -2061,13 +2114,13 @@ country_event = {
 	immediate = { }
 	title = sov.2.t
 	desc = sov.2.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 
 	is_triggered_only = yes
 
 	option = {
 		name = sov.2.a
-		add_to_Faction = FROM
+		add_to_faction = FROM
 		ai_chance = {
 			factor = 10
 		}
@@ -2337,7 +2390,7 @@ country_event = {
 			}
 			set_country_flag = SOV_Warsaw_Convert_Member
 		}
-		dismantle_faction = yes
+		cwic_dismantle_faction = yes
 		create_faction_from_template = faction_template_Warsaw_Treaty_Organization
 		every_country = {
 			limit = {
@@ -2355,7 +2408,7 @@ country_event = {
 	id = COMECON.400
 	title = COMECON.400.t
 	desc = COMECON.400.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 	is_triggered_only = yes
 
 	option = {
@@ -2367,7 +2420,7 @@ country_event = {
 	id = COMECON.500
 	title = COMECON.500.t
 	desc = COMECON.500.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 	is_triggered_only = yes
 
 	option = {
@@ -2379,7 +2432,7 @@ country_event = {
 	id = COMECON.501
 	title = COMECON.501.t
 	desc = COMECON.501.d
-	picture = GFX_report_event_help_PRC
+	picture = GFX_French_Communism_12
 	is_triggered_only = yes
 
 	option = {
@@ -2390,17 +2443,38 @@ country_event = {
 country_event = {
 	id = COMECON.510
 	title = COMECON.510.t
-	desc = COMECON.510.d
-	picture = GFX_report_event_help_PRC
+	desc = {
+		text = COMECON.510.d_subsidy
+		trigger = { FROM = { check_variable = { COMECON_req_kind = 1 } } }
+	}
+	desc = {
+		text = COMECON.510.d_trade
+		trigger = { FROM = { check_variable = { COMECON_req_kind = 2 } } }
+	}
+	desc = {
+		text = COMECON.510.d_troops
+		trigger = { FROM = { check_variable = { COMECON_req_kind = 3 } } }
+	}
+	desc = {
+		text = COMECON.510.d_exit
+		trigger = { FROM = { check_variable = { COMECON_req_kind = 4 } } }
+	}
+	picture = GFX_KagCOMECON
 	is_triggered_only = yes
 
 	option = {
 		name = COMECON.510.a
-		COMECON_grant_request = yes
+		trigger = { FROM = { check_variable = { COMECON_req_kind < 4 } } }
+		FROM = { COMECON_grant_request = yes }
+	}
+	option = {
+		name = COMECON.510.a_exit
+		trigger = { FROM = { check_variable = { COMECON_req_kind = 4 } } }
+		FROM = { COMECON_grant_request = yes }
 		COMECON_process_leave_queue = yes
 	}
 	option = {
 		name = COMECON.510.b
-		COMECON_refuse_request = yes
+		FROM = { COMECON_refuse_request = yes }
 	}
 }
