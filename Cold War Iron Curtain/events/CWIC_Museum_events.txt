@@ -11511,3 +11511,138 @@ news_event = {
 		}
 	}
 }
+
+# 21 November 1998: Nintendo puts The Legend of Zelda: Ocarina of Time on sale (JAP + World)
+# Hidden: holds the exhibit for 1998.11.21.
+country_event = {
+	id = cwic_museum.1209
+	hidden = yes
+	is_triggered_only = yes
+
+	immediate = {
+		if = {
+			limit = { date > 1998.11.21 }
+			news_event = { id = cwic_museum.209 }
+		}
+		else = {
+			country_event = { id = cwic_museum.1209 days = 1 }
+		}
+	}
+}
+
+# Sources:
+#   Nintendo Co., Ltd., "Miyamoto Shigeru intabyuu" (Shigeru Miyamoto interview), Nintendo
+#     Online Magazine, November 1998.
+#     https://web.archive.org/web/20080127133717/http://www.nintendo.co.jp/nom/9811/p06/
+#     (Shift-JIS, decoded locally). PRIMARY (maker), on the Japanese release. Supports: Miyamoto
+#     is producer and the creator of the series; the player is a child, Link, of about seven or
+#     eight; the camera changed from a top view to three dimensions; once the ocarina was
+#     included, music became the key and took the role magic had held; Koji Kondo directs the
+#     sound and has worked with Miyamoto since Super Mario Bros.; Link can ride a horse; Japan
+#     and America together, Europe a little later.
+#   Computer Entertainment Supplier's Association, Japan Game Award 1998 product page for
+#     "Zeruda no Densetsu: Toki no Okarina". https://awards.cesa.or.jp/1998/zeld.html . The award
+#     itself is not used. Supports: Nintendo 64; on sale 21 November 1998; 6,800 yen before tax.
+#   Agency for Cultural Affairs, Media Arts Database, record M724625. Supports: the date, the
+#     publisher, Kyoto, a Nintendo 64 cartridge, one player, and the 1998 copyright line.
+#   Nintendo of America, press release, Redmond, 16 November 1998.
+#     https://web.archive.org/web/20001003020938/http://www.zelda64.com/hr_main_pr1.htm
+#     CONTEMPORARY. Supports: United States release on 23 November, exclusively for the Nintendo
+#     64; 256-megabit cartridge; one player; 69.95 dollars; more than 325,000 deposits; Miyamoto,
+#     general manager of Entertainment Analysis and Development at Nintendo Company Limited,
+#     Kyoto; Peter Main: the fifth Zelda, and the series' first for the Nintendo 64; full 3-D.
+news_event = {
+	id = cwic_museum.209
+	title = cwic_museum.209.t
+	desc = cwic_museum.209.d
+	picture = GFX_news_event_cwic_m86_nintendo_64_1996
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_museum_seen_ocarina_1998
+			set_country_flag = cwic_heard_ocarina_cue
+			scoped_play_song = "cwic_ocarina"
+		}
+	}
+
+	option = {
+		name = cwic_museum.209.a
+		if = {
+			limit = {
+				owns_state = 1608
+				controls_state = 1608
+			}
+			1608 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = office_park
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = {
+					type = office_park
+					level = 1
+					instant_build = yes
+				}
+			}
+		}
+		add_political_power = 10
+		add_tech_bonus = {
+			name = cwic_museum_ocarina_1998_bonus
+			bonus = 0.5
+			uses = 1
+			category = software_tech
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_museum_news_309_sent } }
+			set_global_flag = cwic_museum_news_309_sent
+			news_event = { id = cwic_museum.309 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   As for cwic_museum.209: Nintendo Online Magazine, November 1998 (Miyamoto; child Link; the
+#     ocarina taking the place of magic; Koji Kondo; the horse; Europe a little later); the CESA
+#     1998 product page (21 November 1998, Nintendo 64, 6,800 yen before tax; the award is not
+#     used); Media Arts Database M724625 (Kyoto, cartridge, one player).
+#   Nintendo of America, press release, Redmond, 16 November 1998.
+#     https://web.archive.org/web/20001003020938/http://www.zelda64.com/hr_main_pr1.htm
+#     CONTEMPORARY. Supports: on sale in the United States on Monday, 23 November; 69.95 dollars;
+#     more than 325,000 deposits announced on 16 November; 256 megabits; one player; the fifth
+#     Zelda and the first for the Nintendo 64, in full 3-D; produced by Shigeru Miyamoto in Kyoto.
+news_event = {
+	id = cwic_museum.309
+	title = cwic_museum.309.t
+	desc = cwic_museum.309.d
+	picture = GFX_news_event_cwic_m86_nintendo_64_1996
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_museum_seen_ocarina_1998 }
+	}
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			every_country = {
+				limit = {
+					is_ai = no
+					NOT = { has_country_flag = cwic_heard_ocarina_cue }
+				}
+				scoped_play_song = "cwic_ocarina"
+			}
+		}
+	}
+
+	option = {
+		name = cwic_museum.309.a
+	}
+}

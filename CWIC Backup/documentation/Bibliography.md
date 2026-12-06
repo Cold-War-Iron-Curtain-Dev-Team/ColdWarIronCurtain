@@ -8,13 +8,13 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 259. Source entries: 824. Prose notes: 6. Marked as invention: 56.
+Events with a sources comment: 261. Source entries: 829. Prose notes: 6. Marked as invention: 56.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 152.
+Events with a sources comment: 154.
 
 - Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
   - cited by: cwic_museum.58
@@ -28,6 +28,8 @@ Events with a sources comment: 152.
   - cited by: cwic_museum.6
 - Advanced Micro Devices, Inc., Form 8-K filed 21 April 2000, Exhibit 99.1 (press release of 12 April 2000 on first-quarter 2000 results). https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-002268.txt
   - cited by: cwic_museum.6
+- Agency for Cultural Affairs, Media Arts Database, record M724625
+  - cited by: cwic_museum.209
 - Aketagawa Susumu (the film's sound director) with Iwata Mitsuo (the voice of Kaneda), "Oto Monogatari" column vol. 32, anime.eiga.com (Anime Hack), 2 January 2020, read 2026-12-02. https://anime.eiga.com/news/column/aketagawa_oto/110237/ . PRIMARY (a maker's own account, given in 2020)
   - cited by: cwic_museum.98
 - Akihiro Yokoi (inventor), Bandai Co., Ltd. and Wiz KK (assignees), "Simulation device for fostering a virtual creature", United States Patent 5,966,526, filed 11 June 1997 (priority 18 March 1997), published 12 October 1999. https://patents.google.com/patent/US5966526A/en . PRIMARY (patent; filed after the launch)
@@ -114,6 +116,8 @@ Events with a sources comment: 152.
   - cited by: cwic_museum.300
 - As for cwic_museum.203.d: PlayStation Magazine (Japan), 29 October 1998 (on sale 3 September, 5,800 yen; two discs); Famitsu.com PS schedule (Thursday, 5,800 yen before tax); Konami's 25th anniversary pages (1998.9.3; Metal Gear 1987.7.13 on MSX2); Next Generation, April 1998 (Kojima producer and director; avoid being discovered; Alaska, Foxhound, Solid Snake; cinematic); Next Generation, December 1998 (cut sequences in the game engine)
   - cited by: cwic_museum.303
+- As for cwic_museum.209: Nintendo Online Magazine, November 1998 (Miyamoto; child Link; the ocarina taking the place of magic; Koji Kondo; the horse; Europe a little later); the CESA 1998 product page (21 November 1998, Nintendo 64, 6,800 yen before tax; the award is not used); Media Arts Database M724625 (Kyoto, cartridge, one player)
+  - cited by: cwic_museum.309
 - As for cwic_museum.25.d: PayPal, Inc. Form 8-K Exhibit 99.1 (8 July 2002: stock-for-stock acquisition valued at 1.5 billion dollars at 0.39 eBay shares per PayPal share; 46 million eBay users; roughly 60 percent of PayPal volume on eBay; Billpoint phased out; PayPal kept as an independent brand; expected year-end close); PayPal, Inc. Rule 424(b)(1) Prospectus (28 June 2002: 38 countries; Thiel as CEO, Levchin as CTO, Musk as director); PayPal, Inc. Form S-1/A (14 February 2002: 2000 merger of Confinity and X.com); eBay Inc. Schedule 13D (17 July 2002: 7 July 2002 Stockholders Agreement signed by Thiel, Levchin and Musk); eBay Inc. Form S-1 (15 July 1998: Pierre Omidyar's September 1995 founding)
   - cited by: cwic_museum.125
 - As for cwic_museum.3.d: UPI, Philadelphia, 17 February 1996 (venue, ACM sponsorship, date, ENIAC 1946, 400,000 and 100,000 dollar prizes); IBM History "Deep Blue" ("regular time controls"); Philadelphia Inquirer, 21 February 2025, secondary (37th move, New York State laboratory, IBM scientist relaying moves); Scientific American, 8 March 1996 (32-node parallel processor); Hsu, IEEE Micro 1999 (new chess chip designed at IBM Research; one refutation per bad move); Computer History Museum, "The Minimax Algorithm and Alpha-Beta Pruning"
@@ -228,6 +232,8 @@ Events with a sources comment: 152.
   - cited by: cwic_museum.90
 - COMPUTE!, "One Million Sold in One Day", News and Notes, issue 97, June 1988, p. 7 (contemporary). OCR text: https://archive.org/download/1988-JUn-compute-magazine/Compute_Issue_097_1988_JUn_djvu.txt (item https://archive.org/details/1988-JUn-compute-magazine)
   - cited by: cwic_museum.30
+- Computer Entertainment Supplier's Association, Japan Game Award 1998 product page for "Zeruda no Densetsu: Toki no Okarina". https://awards.cesa.or.jp/1998/zeld.html . The award itself is not used
+  - cited by: cwic_museum.209
 - Computer History Museum, "Microsoft Windows 95 launch, New York City", 1995-08-24. https://www.computerhistory.org/revolution/personal-computers/17/303/1209
   - cited by: cwic_museum.152
 - Computer History Museum, "Microsoft Windows 95 launch, New York City", Revolution exhibition, dated 1995-08-24. https://www.computerhistory.org/revolution/personal-computers/17/303/1209
@@ -854,6 +860,8 @@ Events with a sources comment: 152.
   - cited by: cwic_museum.63
 - Nintendo Co., Ltd., Mario Portal, History, "Super Mario Bros." (Japanese). https://www.nintendo.com/jp/character/mario/history/smb/index.html
   - cited by: cwic_museum.62, cwic_museum.162
+- Nintendo Co., Ltd., "Miyamoto Shigeru intabyuu" (Shigeru Miyamoto interview), Nintendo Online Magazine, November 1998. https://web.archive.org/web/20080127133717/http://www.nintendo.co.jp/nom/9811/p06/ (Shift-JIS, decoded locally). PRIMARY (maker), on the Japanese release
+  - cited by: cwic_museum.209
 - Nintendo Co., Ltd., "NINTENDO64 hardware" product page (old nintendo.co.jp catalogue), read 2026-12-02. https://www.nintendo.co.jp/n01/n64/hardware/index.html . PRIMARY (maker)
   - cited by: cwic_museum.86
 - Nintendo Co., Ltd., "Poketto Monsutaa Aka, Midori" (Game Boy software page with package pictures), Nintendo Japanese website, undated (its note on overseas versions shows it was written in 1998 or later), read 2026-12-02. https://www.nintendo.co.jp/n02/dmg/apajapbj/index.html (the page is in Shift-JIS; it was decoded locally after a plain download, because the fetch tool showed it garbled). PRIMARY (maker)
@@ -878,6 +886,8 @@ Events with a sources comment: 152.
   - cited by: cwic_museum.62
 - Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, parts 1 and 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0 and https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
   - cited by: cwic_museum.162
+- Nintendo of America, press release, Redmond, 16 November 1998. https://web.archive.org/web/20001003020938/http://www.zelda64.com/hr_main_pr1.htm CONTEMPORARY
+  - cited by: cwic_museum.209, cwic_museum.309
 - "Nintendo 'Super Famicom' 11-gatsu 21-nichi hatsubai ni kimaru: kakaku wa 25000-en, sofuto 3-bon doji hatsubai" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 385, 1 August 1990, p. 3. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19900801p.pdf (page read as an image). CONTEMPORARY TRADE PRESS
   - cited by: cwic_museum.83
 - "Nippon Denki ga TV gemu ni sannyu / Katei-yo 'PC Enjin' / kogata, keiryoka de / sofuto wa Hadoson, Namuko ga kyokyu" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 317, 1 October 1987, p. 1. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19871001p.pdf (page rendered and read as an image). CONTEMPORARY TRADE PRESS
