@@ -40,6 +40,7 @@ As the United States, console:
 | `event cwic_psych_debug.4` | The Personnel File (file 21) |
 | `event cwic_psych_debug.5` | The folder closes |
 | Open the WMD window from the top bar | A "Case Files" tab hangs on its edge; clicking it opens and closes the same folder |
+| Close WMD and open Black Operations. Click "Case Files" on the right edge beside the agency header, open the Personnel File, then close the folder. | The tab opens the same register and Personnel File as above. Closing the folder returns to Black Operations. Closing Black Operations hides its tab. |
 
 Then `tag SOV` and:
 

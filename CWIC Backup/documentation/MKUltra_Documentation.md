@@ -196,12 +196,13 @@ Three pieces, all read-only; every action is a decision.
 | `USA_MKUltra_record_file_gui` | same | `USA_MKUltra_record_file_window` | child of the dashboard; the file sheet; evidence rows from `USA_mkultra_evidence_dimension_array` |
 | `USA_MKUltra_header_gui` | same | `USA_MKUltra_header_window` | `context_type = decision_category`; three bars and four status lines under the category |
 | `USA_MKUltra_wmd_tab_gui` | `WMD_Tab_case_files.txt` | `USA_MKUltra_wmd_tab_window` | child of `WMD_tab_menu` (`WMD_Tab.txt`); visible only while `show_wmd = 1`; toggles the folder |
+| `USA_MKUltra_black_ops_tab_gui` | `USA_MKUltra_gui.txt` | `USA_MKUltra_black_ops_tab_window` | opens or closes the same folder from the right edge of `paramilitary_tab_menu_window` |
 
 The folder also opens from the decision `USA_mkultra_open_dashboard` (AI weight 0).
 
 **Child GUIs and file order.** A child (`parent_scripted_gui`) is only attached if its file is
 read after the parent's, and files in `common/scripted_guis` are read in name order. That is
-why the tabs live in `WMD_Tab_case_files.txt`, which sorts after `WMD_Tab.txt`; read first,
+why the WMD tabs live in `WMD_Tab_case_files.txt`, which sorts after `WMD_Tab.txt`; read first,
 the engine logs "Parent window for ... is not found" and draws the tab loose (the comment at
 the top of that file). The record sheet's parent is defined above it in the same file.
 
