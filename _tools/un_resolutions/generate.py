@@ -6,6 +6,8 @@ Writes
   Cold War Iron Curtain/common/scripted_effects/UN_historical_schedule.txt
   the GENERATED UN HISTORICAL TITLES blocks in
   Cold War Iron Curtain/common/scripted_localisation/IC_localisation.txt
+  the GENERATED UN HISTORICAL CONDITIONS block in
+  Cold War Iron Curtain/common/scripted_triggers/UN_resolution_triggers.txt
 
 Each entry queues one vote through UN_QUEUE_SCRIPTED_RESOLUTION during an
 8-day window starting on its historical date. The weekly UNS tick lands in that
@@ -32,6 +34,7 @@ from pathlib import Path
 MOD = Path(__file__).resolve().parents[2] / 'Cold War Iron Curtain'
 SCHEDULE = MOD / 'common/scripted_effects/UN_historical_schedule.txt'
 SCRIPTED_LOC = MOD / 'common/scripted_localisation/IC_localisation.txt'
+TRIGGERS = MOD / 'common/scripted_triggers/UN_resolution_triggers.txt'
 
 APARTHEID = 'SAF = { check_variable = { apartheidValue > 0 } }'
 NO_APARTHEID = 'SAF = { NOT = { check_variable = { apartheidValue > 0 } } }'
@@ -93,7 +96,7 @@ res('1949.9.27', 1949075, 'UN Resolution on UN Commission Expenses for India-Pak
                       'NOT = { UNS = { has_country_flag = UN_Kashmir_Refferendum_Active } }'))
 res('1949.10.5', 1949076, 'UN Resolution on UN Observers in Indonesia', p(10, 'INO'))
 res('1949.11.18', ga(288), 'UNGA Resolution 288: Threats to the Independence of Greece',
-    p(2, 'ALB'), p(2, 'BUL'))
+    p(2, 'ALB', cond='country_exists = GRE'))
 res('1949.11.21', ga(289), 'UNGA Resolution 289: Independence of Libya', p(16, 'LBA'))
 res('1951.2.1', ga(498), 'UNGA Resolution 498: Chinese Intervention in Korea',
     p(2, 'PRC', cond=war_with('PRC', 'KOR')))
@@ -263,6 +266,7 @@ res('2008.6.2', sc(1816), 'UNSC Resolution 1816: Piracy off Somalia', p(12, 'SOM
 # titled from the schedule.)
 TITLES_ONLY = {
     1949001: 'UN Resolution on Dutch Military Action in Indonesia',  # Indonesian_Independence_War event
+    1100288: 'UNGA Resolution 288: Threats to the Independence of Greece',  # legacy BUL part, kept for old saves
 }
 
 ID_CAP = 2_147_483
@@ -363,10 +367,32 @@ def write_loc(es):
     SCRIPTED_LOC.write_bytes(s.replace('\n', nl).encode('utf-8'))
 
 
+def write_triggers(es):
+    raw = TRIGGERS.read_bytes().decode('utf-8')
+    nl = '\r\n' if '\r\n' in raw else '\n'
+    s = raw.replace('\r\n', '\n')
+    head = '# BEGIN GENERATED UN HISTORICAL CONDITIONS - _tools/un_resolutions/generate.py'
+    tail = '# END GENERATED UN HISTORICAL CONDITIONS'
+    rx = re.compile(re.escape(head) + r'\n.*?' + re.escape(tail) + r'\n', re.S)
+    if len(rx.findall(s)) != 1:
+        raise SystemExit('marker block UN HISTORICAL CONDITIONS not found exactly once')
+    lines = ['UN_historical_resolution_conditions_hold = {']
+    kw = 'if'
+    for _d, vid, _title, _a, _t, _s, cond, _p in es:
+        if not cond:
+            continue
+        lines.append(f'\t{kw} = {{ limit = {{ check_variable = {{ un_v_id = {vid} }} }} {cond} }}')
+        kw = 'else_if'
+    lines.append('}')
+    s = rx.sub(lambda _m: '\n'.join([head, *lines, tail]) + '\n', s)
+    TRIGGERS.write_bytes(s.replace('\n', nl).encode('utf-8'))
+
+
 def main():
     es = entries()
     SCHEDULE.write_bytes(schedule(es).replace('\n', '\r\n').encode('utf-8'))
     write_loc(es)
+    write_triggers(es)
     print(f'{len(R)} resolutions, {len(es)} queued votes')
 
 

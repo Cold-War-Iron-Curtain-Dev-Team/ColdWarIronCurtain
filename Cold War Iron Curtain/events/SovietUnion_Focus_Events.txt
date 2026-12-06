@@ -238,8 +238,16 @@ country_event = { #Percentage go or not
 	}
 	option = {
 		name = sov_percentage_agreement.1.a
-		add_stability = 0.035
-		add_threat = -5
+		set_country_flag = SOV_Followed_Percentage_Agreements
+		mark_focus_tree_layout_dirty = yes
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Stalin_Follow_the_Percentage_Agreements
+		}
+		else = {
+			add_stability = 0.035
+			add_threat = -5
+		}
 		ai_chance = {
 			factor = 99
 			modifier = {
@@ -265,39 +273,47 @@ country_event = { #Percentage go or not
 				factor = 0
 			}
 		}
+		set_country_flag = SOV_Rejected_Percentage_Agreements
+		mark_focus_tree_layout_dirty = yes
 		if = {
-			limit = {
-				country_exists = PDG
-			}
-			every_country = {
-				limit = {
-					is_in_faction_with = SOV
-				}
-				add_to_war = {
-					targeted_alliance = PDG
-					enemy = GRE
-					hostility_reason = asked_to_join
-				}
-			}
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Stalin_Soviet_Intervention_in_the_Greek_Civil_War
 		}
 		else = {
-			declare_war_on = {
-				target = GRE
-				type = annex_everything
+			if = {
+				limit = {
+					country_exists = PDG
+				}
+				every_country = {
+					limit = {
+						is_in_faction_with = SOV
+					}
+					add_to_war = {
+						targeted_alliance = PDG
+						enemy = GRE
+						hostility_reason = asked_to_join
+					}
+				}
 			}
-			GRE = { 1672 = { transfer_state_to = PDG } }
+			else = {
+				declare_war_on = {
+					target = GRE
+					type = annex_everything
+				}
+				GRE = { 1672 = { transfer_state_to = PDG } }
+			}
+			add_to_faction = PDG
+			PDG = {
+				add_ideas = soviet_advisors
+				add_manpower = 25000
+				remove_ideas = cold_war_civil_war_ideological_idea
+			}
+			PDG = {
+				set_temp_variable = { New_sphere_leader = SOV.id }
+				add_to_sphere = yes
+			}
+			set_global_flag = PDG_INTERVENTION
 		}
-		add_to_faction = PDG
-		PDG = {
-			add_ideas = soviet_advisors
-			add_manpower = 25000
-			remove_ideas = cold_war_civil_war_ideological_idea
-		}
-		PDG = {
-			set_temp_variable = { New_sphere_leader = SOV.id }
-			add_to_sphere = yes
-		}
-		set_global_flag = PDG_INTERVENTION
 	}
 }
 
@@ -355,6 +371,18 @@ news_event = {
 
 # --- Branch flavour (news only, no choices) -------------------------------
 
+country_event = { #Percentage go or not
+	id = sov_german_question.1
+	immediate = { }
+	title = sov_german_question.1.t
+	desc = sov_german_question.1.desc
+	picture = GFX_WGR_Bundeshaus_Bonn
+	is_triggered_only = yes
+	option = {
+		name = sov_german_question.1.a
+		complete_national_focus = SOV_Stalin_The_German_Question
+	}
+}
 
 country_event = { #Percentage go or not
 	id = sov_turkey_in_nato.1
@@ -381,6 +409,10 @@ country_event = { #Percentage go or not
 				has_game_rule = { rule = SOV_turkey_question option = SOV_TUR_RELENT }
 			}
 		}
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Turkish_NATO_Application
+		}
 		TUR = {
 			country_event = sov_turkey_in_nato.2
 		}
@@ -402,6 +434,10 @@ country_event = { #Percentage go or not
 				factor = 1000
 				has_game_rule = { rule = SOV_turkey_question option = SOV_TUR_RELENT }
 			}
+		}
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Turkey_Defiance
 		}
 		add_stability = 0.05
 		add_named_threat = {
@@ -431,6 +467,12 @@ country_event = { #Percentage go or not
 		add_named_threat = {
 			threat = -10
 			name = Deescalation
+		}
+		SOV = {
+			if = {
+				limit = { has_focus_tree = SOV_Stalin }
+				complete_national_focus = SOV_Turkey_Fold
+			}
 		}
 	}
 	option = {
@@ -467,7 +509,14 @@ country_event = { #Percentage go or not
 				has_game_rule = { rule = SOV_turkey_question option = SOV_TUR_RELENT }
 			}
 		}
-		TUR = { country_event = TUR_SOV.1 }
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Turkey_Fold
+			complete_national_focus = SOV_Demand_Turkish_Subordination
+		}
+		else = {
+			TUR = { country_event = TUR_SOV.1 }
+		}
 	}
 	option = {
 		name = sov_turkey_in_nato.3.b #Backdown
@@ -477,6 +526,10 @@ country_event = { #Percentage go or not
 				factor = 0
 				has_game_rule = { rule = SOV_turkey_question option = SOV_TUR_ULTIMATUM }
 			}
+		}
+		if = {
+			limit = { has_focus_tree = SOV_Stalin }
+			complete_national_focus = SOV_Turkey_Defiance
 		}
 		add_named_threat = {
 			threat = -10
@@ -1570,7 +1623,7 @@ country_event = {
 	option = {
 		name = sov_ibm_purchase.1.a
 		set_temp_variable = { money_change_temp = -200 } cwic_change_money = yes
-		custom_effect_tooltip = sov_plus_-200_bil_tooltip
+		custom_effect_tooltip = sov_minus_200_bil_tooltip
 		
 	}
 }
@@ -2067,7 +2120,7 @@ country_event = {
 
 	option = {
 		name = sov.2.a
-		add_to_Faction = FROM
+		add_to_faction = FROM
 		ai_chance = {
 			factor = 10
 		}
