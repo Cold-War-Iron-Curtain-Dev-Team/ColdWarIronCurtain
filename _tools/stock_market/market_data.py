@@ -10,6 +10,10 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent / "data"
 
 
+def load_catalog(directory=DATA):
+    return json.loads((directory / "catalog.json").read_text(encoding="utf-8"))
+
+
 def iso_date(value):
     parsed = date.fromisoformat(value)
     if parsed.isoformat() != value:
@@ -19,7 +23,7 @@ def iso_date(value):
 
 class MarketData:
     def __init__(self, directory=DATA):
-        self.catalog = json.loads((directory / "catalog.json").read_text(encoding="utf-8"))
+        self.catalog = load_catalog(directory)
         self.assets = self.catalog["assets"]
         self.coverage_start = iso_date(self.catalog["coverage_start"])
         self.validate_catalog()

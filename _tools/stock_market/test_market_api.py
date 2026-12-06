@@ -1,10 +1,12 @@
 import json
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from api import json_number, query
 from build_baselines import OUTPUT, render
+from build_catalog import render_catalog
+from export_history import weekly_rows
 from market_data import MarketData
 
 
@@ -15,8 +17,18 @@ class MarketApiTest(unittest.TestCase):
     def test_reopening(self):
         before = self.market.listings(date(1949, 5, 15))
         after = self.market.listings(date(1949, 5, 16))
-        self.assertEqual({row["asset"] for row in before}, {"nyse-basket", "ibm-common"})
-        self.assertEqual({row["asset"] for row in after}, {"nyse-basket", "ibm-common", "tokyo-basket"})
+        self.assertEqual({row["asset"] for row in before}, set(self.market.assets) - {"tokyo-basket"})
+        self.assertEqual({row["asset"] for row in after}, set(self.market.assets))
+
+    def test_saved_portfolio_slot_assignments(self):
+        # A slot written by a released catalogue must keep its underlying asset.
+        expected = (
+            "nyse-basket", "tokyo-basket", "ibm-common", "london-basket",
+            "bombay-basket", "johannesburg-basket", "sao-paulo-basket",
+        )
+        for slot, asset in enumerate(expected):
+            with self.subTest(asset=asset):
+                self.assertEqual(self.market.assets[asset]["slot"], slot)
 
     def test_rejects_an_ambiguous_game_slot(self):
         self.market.assets["ibm-common"]["slot"] = self.market.assets["nyse-basket"]["slot"]
@@ -40,11 +52,12 @@ class MarketApiTest(unittest.TestCase):
             self.assertEqual(rows[asset]["index_level"], 115.5)
             self.assertEqual(rows[asset]["return_percent"], -1.4)
             self.assertIn(rows[asset]["source"], self.market.catalog["sources"])
-        self.assertIsNone(rows["tokyo-basket"]["return_percent"])
-        self.assertEqual(rows["tokyo-basket"]["basis"], "simulation")
+        for asset in ["tokyo-basket", "london-basket", "bombay-basket", "johannesburg-basket", "sao-paulo-basket"]:
+            self.assertIsNone(rows[asset]["return_percent"])
+            self.assertEqual(rows[asset]["basis"], "simulation")
 
     def test_gaps_and_reported_zero(self):
-        for week in [date(1949, 4, 2), date(1949, 7, 9)]:
+        for week in [date(1949, 4, 2), date(1950, 1, 7)]:
             self.assertIsNone(self.market.baselines(week, "nyse-basket")[0]["return_percent"])
         self.assertEqual(self.market.baselines(date(1949, 4, 16), "nyse-basket")[0]["return_percent"], 0)
 
@@ -97,6 +110,56 @@ class MarketApiTest(unittest.TestCase):
         self.assertIn("cwic_stock_asset = 0 ", week)
         self.assertIn("cwic_stock_asset = 2 ", week)
         self.assertNotIn("cwic_stock_asset = 1 ", week)
+
+    def test_1949_composite_has_all_published_weeks(self):
+        rows = self.market.series_history("sec-nyse-composite")
+        first = date(1949, 4, 9)
+        self.assertEqual([r["week_ending"] for r in rows],
+                         [(first + timedelta(weeks=i)).isoformat() for i in range(39)])
+        self.assertEqual(rows[-2]["return_percent"], 0)
+        self.assertEqual((rows[-1]["index_level"], rows[-1]["return_percent"]),
+                         (Decimal("133.9"), Decimal("0.4")))
+        self.assertTrue(all(row["source"] in self.market.catalog["sources"] for row in rows))
+
+    def test_shipped_catalog_files(self):
+        outputs = dict(render_catalog(self.market, OUTPUT.parents[2]))
+        for path, content in outputs.items():
+            with self.subTest(path=path):
+                self.assertEqual(path.read_bytes().replace(b"\r\n", b"\n"), content)
+
+    def test_legacy_and_midchunk_upgrade(self):
+        # New assets begin at different points in the existing 512-week chunks.
+        count = 1026
+        first = [0, 0, 0, 511, 513, 514, 1024]
+        cells = {"cwic_stock_history_count": str(count)}
+        for week in range(count):
+            chunk, offset = divmod(week, 512)
+            cells[f"cwic_stock_archive_day_{chunk}^{offset}"] = str(date(1949, 5, 27).toordinal() - 1 + 7 * week)
+            for slot, start in enumerate(first):
+                if week < start:
+                    continue
+                chunk, offset = divmod(week - start, 512)
+                cell = f"{slot}_{chunk}^{offset}"
+                cells[f"cwic_stock_archive_close_{cell}"] = str(100 + slot + week)
+                cells[f"cwic_stock_archive_return_{cell}"] = "0"
+        legacy = weekly_rows(cells)
+        self.assertEqual(len(legacy), 3 * count)
+        cells.update({f"cwic_stock_archive_first^{i}": str(n) for i, n in enumerate(first)})
+        cells["cwic_stock_archive_first^num"] = "5"
+        rows = weekly_rows(cells)
+        legacy_names = {row[1] for row in legacy[:3]}
+        self.assertEqual([row for row in rows if row[1] in legacy_names], legacy)
+        cells["cwic_stock_archive_first^num"] = "7"
+        expanded = weekly_rows(cells)
+        former_names = {row[1] for row in rows}
+        self.assertEqual([row for row in expanded if row[1] in former_names], rows)
+        for key in ["london-basket", "bombay-basket", "johannesburg-basket", "sao-paulo-basket"]:
+            slot, name = self.market.assets[key]["slot"], self.market.assets[key]["name"]
+            prices = [int(r[2]) for r in expanded if r[1] == name]
+            self.assertEqual(prices, list(range(100 + slot + first[slot], 100 + slot + count)))
+        del cells["cwic_stock_archive_close_4_0^0"]
+        with self.assertRaises(KeyError):
+            weekly_rows(cells)
 
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
-# Portfolio and order arrays use the stable asset IDs in CWIC_Stock_Market_Quotes.
+# Portfolio and order arrays follow the stable slots in the stock market catalogue.
 cwic_stock_init_portfolio = {
 	if = {
-		limit = { NOT = { has_country_flag = cwic_stock_portfolio_ready } }
+		limit = { check_variable = { cwic_stock_lots^num < global.cwic_stock_quote^num } }
+		set_temp_variable = { cwic_stock_missing_slots = { value = global.cwic_stock_quote^num subtract = cwic_stock_lots^num } }
 		for_loop_effect = {
-			end = global.cwic_stock_quote^num
+			end = cwic_stock_missing_slots
 			value = cwic_stock_slot
 			add_to_array = { cwic_stock_lots = 0 }
 			add_to_array = { cwic_stock_pending = 0 }
@@ -116,15 +117,15 @@ cwic_stock_execute_order = {
 				set_variable = { cwic_stock_order_result^cwic_stock_asset = 6 }
 			}
 			if = {
-				limit = { check_variable = { cwic_stock_asset = 2 } }
+				limit = { check_variable = { global.cwic_stock_basket^cwic_stock_asset = 0 } }
 				# A position bought and sold within the week still qualifies.
-				set_global_flag = cwic_stock_ibm_held_this_week
+				set_variable = { global.cwic_stock_held^cwic_stock_asset = 1 }
 			}
 		}
 	}
 }
 
-# AI opens at most one position in the pilot. It uses the same execution path
+# AI opens at most one position. It uses the same execution path
 # as players, protects 90% of current cash, and tries to sell in fiscal distress.
 cwic_stock_ai_trade = {
 	if = {
@@ -148,36 +149,43 @@ cwic_stock_ai_trade = {
 		}
 	}
 	else_if = {
-		limit = {
-			check_variable = { currentMoney > 0 }
-			OR = {
-				NOT = { has_country_flag = cwic_stock_portfolio_ready }
-				AND = {
-					check_variable = { cwic_stock_lots^0 = 0 }
-					check_variable = { cwic_stock_lots^1 = 0 }
-					check_variable = { cwic_stock_lots^2 = 0 }
-				}
+		limit = { check_variable = { currentMoney > 0 } }
+		set_temp_variable = { cwic_stock_ai_has_position = 0 }
+		for_loop_effect = {
+			end = cwic_stock_lots^num
+			value = cwic_stock_slot
+			break = cwic_stock_ai_has_position
+			if = {
+				limit = { check_variable = { cwic_stock_lots^cwic_stock_slot > 0 } }
+				set_temp_variable = { cwic_stock_ai_has_position = 1 }
 			}
 		}
-		set_temp_variable = { cwic_stock_ai_budget = { value = currentMoney min = 10000 multiply = 100 } } # 10% of billions, in millions.
-		set_temp_variable = { cwic_stock_ai_pick = { value = THIS.id add = global.cwic_stock_day mod = global.cwic_stock_quote^num } }
-		set_temp_variable = { cwic_stock_ai_filled = 0 }
-		for_loop_effect = {
-			end = global.cwic_stock_quote^num
-			value = cwic_stock_choice
-			break = cwic_stock_ai_filled
-			set_temp_variable = { cwic_stock_asset = { value = cwic_stock_ai_pick add = cwic_stock_choice mod = global.cwic_stock_quote^num } }
-			if = {
-				limit = {
-					check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
-					NOT = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > cwic_stock_ai_budget } }
-					cwic_stock_venue_open = yes
-				}
-				cwic_stock_init_portfolio = yes
-				set_temp_variable = { cwic_stock_order = 1 }
-				cwic_stock_execute_order = yes
-				set_temp_variable = { cwic_stock_ai_filled = 1 }
+		if = {
+			limit = { check_variable = { cwic_stock_ai_has_position = 0 } }
+			cwic_stock_ai_choose_purchase = yes
+		}
+	}
+}
+
+cwic_stock_ai_choose_purchase = {
+	set_temp_variable = { cwic_stock_ai_budget = { value = currentMoney min = 10000 multiply = 100 } } # 10% of billions, in millions.
+	set_temp_variable = { cwic_stock_ai_pick = { value = THIS.id add = global.cwic_stock_day mod = global.cwic_stock_quote^num } }
+	set_temp_variable = { cwic_stock_ai_filled = 0 }
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_choice
+		break = cwic_stock_ai_filled
+		set_temp_variable = { cwic_stock_asset = { value = cwic_stock_ai_pick add = cwic_stock_choice mod = global.cwic_stock_quote^num } }
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
+				NOT = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > cwic_stock_ai_budget } }
+				cwic_stock_venue_open = yes
 			}
+			cwic_stock_init_portfolio = yes
+			set_temp_variable = { cwic_stock_order = 1 }
+			cwic_stock_execute_order = yes
+			set_temp_variable = { cwic_stock_ai_filled = 1 }
 		}
 	}
 }

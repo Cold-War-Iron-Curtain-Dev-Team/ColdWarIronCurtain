@@ -6,6 +6,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from market_data import MarketData
+from build_catalog import render_catalog
 
 
 OUTPUT = (Path(__file__).resolve().parents[2] / "Cold War Iron Curtain" / "common"
@@ -61,15 +62,18 @@ def render(market):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="check the shipped effect without writing")
+    parser.add_argument("--check", action="store_true", help="check the generated game files without writing")
     args = parser.parse_args()
-    content = render(MarketData())
+    market = MarketData()
+    outputs = [(OUTPUT, render(market).encode("utf-8")), *render_catalog(market, OUTPUT.parents[2])]
+    for path, content in outputs:
+        if args.check:
+            if not path.is_file() or path.read_bytes().replace(b"\r\n", b"\n") != content:
+                parser.exit(1, f"Regenerate {path.name} from the data pack.\n")
+        else:
+            path.write_bytes(content)
     if args.check:
-        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != content:
-            parser.exit(1, "Historical market effect needs regeneration.\n")
-        print("Historical market effect matches the data pack.")
-    else:
-        OUTPUT.write_bytes(content.encode("utf-8"))
+        print(f"All {len(outputs)} stock-market files match the data pack.")
 
 
 if __name__ == "__main__":

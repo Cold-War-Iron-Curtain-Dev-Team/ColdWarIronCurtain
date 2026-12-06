@@ -1,19 +1,5 @@
-# Stable asset IDs: 0 NYSE basket, 1 Tokyo basket, 2 IBM common stock.
 # Quotes are integer millions of dollars per lot. CWIC treasury is in billions.
 cwic_stock_init = {
-	add_to_array = { global.cwic_stock_quote = 100 }
-	add_to_array = { global.cwic_stock_quote = 0 } # Tokyo's first session is dated below.
-	add_to_array = { global.cwic_stock_quote = 50 }
-	add_to_array = { global.cwic_stock_host = USA }
-	add_to_array = { global.cwic_stock_host = JAP }
-	add_to_array = { global.cwic_stock_host = USA }
-	for_loop_effect = {
-		end = global.cwic_stock_quote^num
-		value = cwic_stock_slot
-		add_to_array = { global.cwic_stock_prior_close = 0 }
-		add_to_array = { global.cwic_stock_open_quote = 0 }
-		add_to_array = { global.cwic_stock_target_close = 0 }
-	}
 	set_variable = { global.cwic_stock_rng = { value = cwic_stock_cal_ordinal mod = 65521 } }
 	set_variable = { global.cwic_stock_history_count = 0 }
 	set_global_flag = cwic_stock_ready
@@ -27,19 +13,12 @@ cwic_stock_pulse = {
 		limit = { NOT = { has_global_flag = cwic_stock_ready } }
 		cwic_stock_init = yes
 	}
+	cwic_stock_sync_catalog = yes
 	if = {
 		limit = { NOT = { check_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal } } }
 		set_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal }
 		set_variable = { global.cwic_stock_weekday = cwic_stock_cal_weekday }
-		# JPX records the Tokyo Stock Exchange's reopening on 1949-05-16.
-		# https://www.jpx.co.jp/english/corporate/about-jpx/history/01-01.html
-		if = {
-			limit = {
-				NOT = { date < 1949.5.16 }
-				check_variable = { global.cwic_stock_quote^1 = 0 }
-			}
-			set_variable = { global.cwic_stock_quote^1 = 80 }
-		}
+		cwic_stock_activate_listings = yes
 		cwic_stock_market_day = yes
 	}
 }
@@ -52,15 +31,22 @@ cwic_stock_market_day = {
 			limit = { NOT = { has_global_flag = cwic_stock_week_active } }
 			set_global_flag = cwic_stock_week_active
 			set_temp_variable = { cwic_stock_new_week = 1 }
-			clr_global_flag = cwic_stock_ibm_held_this_week
-			if = {
-				limit = {
-					any_country = {
-						has_country_flag = cwic_stock_portfolio_ready
-						check_variable = { cwic_stock_lots^2 > 0 }
+			for_loop_effect = {
+				end = global.cwic_stock_quote^num
+				value = cwic_stock_asset
+				if = {
+					limit = { check_variable = { global.cwic_stock_basket^cwic_stock_asset = 0 } }
+					set_variable = { global.cwic_stock_held^cwic_stock_asset = 0 }
+					if = {
+						limit = {
+							any_country = {
+								has_country_flag = cwic_stock_portfolio_ready
+								check_variable = { cwic_stock_lots^cwic_stock_asset > 0 }
+							}
+						}
+						set_variable = { global.cwic_stock_held^cwic_stock_asset = 1 }
 					}
 				}
-				set_global_flag = cwic_stock_ibm_held_this_week
 			}
 		}
 		for_loop_effect = {

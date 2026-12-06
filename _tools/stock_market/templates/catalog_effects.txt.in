@@ -1,0 +1,52 @@
+# Generated from the stock market catalogue. Existing slots belong to saved campaigns.
+cwic_stock_sync_catalog = {
+	if = {
+		limit = { check_variable = { global.cwic_stock_archive_first^num < @count@ } }
+@each_asset@
+		if = {
+			limit = { check_variable = { global.cwic_stock_archive_first^num = @slot@ } }
+			set_temp_variable = { cwic_stock_first = 0 }
+			if = {
+				limit = { check_variable = { global.cwic_stock_quote^num = @slot@ } }
+				set_temp_variable = { cwic_stock_first = global.cwic_stock_history_count }
+				add_to_array = { global.cwic_stock_quote = 0 }
+				add_to_array = { global.cwic_stock_host = @host@ }
+				add_to_array = { global.cwic_stock_prior_close = 0 }
+				add_to_array = { global.cwic_stock_open_quote = 0 }
+				add_to_array = { global.cwic_stock_target_close = 0 }
+			}
+			add_to_array = { global.cwic_stock_archive_first = cwic_stock_first }
+			add_to_array = { global.cwic_stock_basket = @basket@ }
+			add_to_array = { global.cwic_stock_held = 0 }
+		}
+@end_asset@
+		# Preserve an IBM position that was sold earlier in a pilot save's current week.
+		if = {
+			limit = { has_global_flag = cwic_stock_ibm_held_this_week }
+			set_variable = { global.cwic_stock_held^2 = 1 }
+			clr_global_flag = cwic_stock_ibm_held_this_week
+		}
+		every_country = {
+			limit = { has_country_flag = cwic_stock_portfolio_ready }
+			cwic_stock_init_portfolio = yes
+		}
+	}
+}
+
+cwic_stock_activate_listings = {
+@each_asset@
+	if = {
+		limit = { check_variable = { global.cwic_stock_quote^@slot@ = 0 } NOT = { date < @from@ } }
+		set_variable = { global.cwic_stock_quote^@slot@ = @seed@ }
+	}
+@end_asset@
+}
+
+cwic_stock_read_history_assets = {
+@each_asset@
+	set_temp_variable = { cwic_stock_asset = @slot@ }
+	cwic_stock_read_asset_week = yes
+	set_variable = { cwic_stock_history_@id@_close = cwic_stock_record_close }
+	set_variable = { cwic_stock_history_@id@_return = cwic_stock_record_return }
+@end_asset@
+}

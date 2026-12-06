@@ -20,8 +20,8 @@ cwic_stock_archive_week = {
 				check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
 				check_variable = { global.cwic_stock_prior_close^cwic_stock_asset > 0 }
 				OR = {
-					check_variable = { cwic_stock_asset < 2 }
-					has_global_flag = cwic_stock_ibm_held_this_week
+					check_variable = { global.cwic_stock_basket^cwic_stock_asset = 1 }
+					check_variable = { global.cwic_stock_held^cwic_stock_asset = 1 }
 				}
 			}
 			set_temp_variable = { cwic_stock_record_close = global.cwic_stock_quote^cwic_stock_asset }
@@ -34,6 +34,9 @@ cwic_stock_archive_week = {
 				}
 			}
 		}
+		# Each asset's first stored week is its own offset zero on upgraded saves.
+		set_temp_variable = { cwic_stock_history_index = { value = global.cwic_stock_history_count subtract = global.cwic_stock_archive_first^cwic_stock_asset } }
+		cwic_stock_history_address = yes
 		meta_effect = {
 			text = {
 				add_to_array = { global.cwic_stock_archive_close_[ASSET]_[CHUNK] = cwic_stock_record_close }
@@ -57,14 +60,27 @@ cwic_stock_show_history_week = {
 	meta_effect = {
 		text = {
 			set_variable = { cwic_stock_history_date = global.cwic_stock_archive_date_[CHUNK]^cwic_stock_history_offset }
-			set_variable = { cwic_stock_history_nyse_close = global.cwic_stock_archive_close_0_[CHUNK]^cwic_stock_history_offset }
-			set_variable = { cwic_stock_history_nyse_return = global.cwic_stock_archive_return_0_[CHUNK]^cwic_stock_history_offset }
-			set_variable = { cwic_stock_history_tokyo_close = global.cwic_stock_archive_close_1_[CHUNK]^cwic_stock_history_offset }
-			set_variable = { cwic_stock_history_tokyo_return = global.cwic_stock_archive_return_1_[CHUNK]^cwic_stock_history_offset }
-			set_variable = { cwic_stock_history_ibm_close = global.cwic_stock_archive_close_2_[CHUNK]^cwic_stock_history_offset }
-			set_variable = { cwic_stock_history_ibm_return = global.cwic_stock_archive_return_2_[CHUNK]^cwic_stock_history_offset }
 		}
 		CHUNK = "[?cwic_stock_history_chunk|0]"
 	}
+	cwic_stock_read_history_assets = yes
 	country_event = { id = cwic_stock_market.2 }
+}
+
+cwic_stock_read_asset_week = {
+	set_temp_variable = { cwic_stock_record_close = 0 }
+	set_temp_variable = { cwic_stock_record_return = 0 }
+	set_temp_variable = { cwic_stock_history_index = { value = cwic_stock_history_selection subtract = global.cwic_stock_archive_first^cwic_stock_asset } }
+	if = {
+		limit = { NOT = { check_variable = { cwic_stock_history_index < 0 } } }
+		cwic_stock_history_address = yes
+		meta_effect = {
+			text = {
+				set_temp_variable = { cwic_stock_record_close = global.cwic_stock_archive_close_[ASSET]_[CHUNK]^cwic_stock_history_offset }
+				set_temp_variable = { cwic_stock_record_return = global.cwic_stock_archive_return_[ASSET]_[CHUNK]^cwic_stock_history_offset }
+			}
+			ASSET = "[?cwic_stock_asset|0]"
+			CHUNK = "[?cwic_stock_history_chunk|0]"
+		}
+	}
 }
