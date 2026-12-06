@@ -968,6 +968,33 @@
 		JAP_Liberal_Democratic_Party_dynamic_calculator = yes
 		LDP_fac_balancer_for_BOP = yes
 	}
+	JAP_update_LDP_Habatsu_Pie_Chart = {
+		if = {
+			limit = { NOT = { has_variable = JAP_LDP_Early_Honryu_Support } }
+			set_variable = { JAP_LDP_Early_Honryu_Support = 50 }
+		}
+		set_temp_variable = { early_honryu_percent = JAP_LDP_Early_Honryu_Support }
+		if = {
+			limit = { has_completed_focus = JAP_Strengthen_the_Boryu_Factions }
+			subtract_from_temp_variable = { early_honryu_percent = 5 }
+		}
+		clamp_temp_variable = { var = early_honryu_percent min = 0 max = 100 }
+		round_temp_variable = early_honryu_percent
+		set_variable = { JAP_LDP_Habatsu_Honryu_Percent = early_honryu_percent }
+		set_variable = { JAP_LDP_Habatsu_Boryu_Percent = 100 }
+		subtract_from_variable = { JAP_LDP_Habatsu_Boryu_Percent = early_honryu_percent }
+
+		# Frames are 1-indexed within each texture strip.
+		if = {
+			limit = { check_variable = { early_honryu_percent > 50 } }
+			subtract_from_temp_variable = { early_honryu_percent = 50 }
+		}
+		else = {
+			add_to_temp_variable = { early_honryu_percent = 1 }
+		}
+		set_variable = { JAP_LDP_Habatsu_Pie_Frame = early_honryu_percent }
+	}
+
 	LDP_fac_balancer_for_BOP = {
 		set_variable = { LDP_fac_balancer_for_BOP_var = LDP_fac_support_Tokakai_var }
 		add_to_variable = { LDP_fac_balancer_for_BOP_var = LDP_fac_support_Shunjukai_var }
