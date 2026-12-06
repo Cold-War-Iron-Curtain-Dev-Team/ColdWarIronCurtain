@@ -15,8 +15,6 @@ cwic_stock_init_portfolio = {
 }
 
 cwic_stock_submit_order = {
-	set_temp_variable = { cwic_stock_asset = $ASSET$ }
-	set_temp_variable = { cwic_stock_order = $ORDER$ }
 	if = {
 		limit = { cwic_stock_can_submit_order = yes }
 		cwic_stock_init_portfolio = yes
@@ -70,7 +68,7 @@ cwic_stock_execute_order = {
 		if = {
 			limit = {
 				OR = {
-					check_variable = { cwic_stock_price <= 0 }
+					NOT = { check_variable = { cwic_stock_price > 0 } }
 					NOT = { cwic_stock_venue_open = yes }
 				}
 			}
@@ -161,8 +159,9 @@ cwic_stock_ai_trade = {
 				}
 			}
 		}
-		set_temp_variable = { cwic_stock_ai_budget = { value = currentMoney multiply = 100 } } # 10% of billions, in millions.
+		set_temp_variable = { cwic_stock_ai_budget = { value = currentMoney min = 10000 multiply = 100 } } # 10% of billions, in millions.
 		set_temp_variable = { cwic_stock_ai_pick = { value = THIS.id add = global.cwic_stock_day mod = global.cwic_stock_quote^num } }
+		set_temp_variable = { cwic_stock_ai_filled = 0 }
 		for_loop_effect = {
 			end = global.cwic_stock_quote^num
 			value = cwic_stock_choice
@@ -171,7 +170,7 @@ cwic_stock_ai_trade = {
 			if = {
 				limit = {
 					check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
-					check_variable = { global.cwic_stock_quote^cwic_stock_asset <= cwic_stock_ai_budget }
+					NOT = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > cwic_stock_ai_budget } }
 					cwic_stock_venue_open = yes
 				}
 				cwic_stock_init_portfolio = yes

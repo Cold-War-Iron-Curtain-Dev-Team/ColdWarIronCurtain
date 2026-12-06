@@ -31,6 +31,15 @@ cwic_stock_pulse = {
 		limit = { NOT = { check_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal } } }
 		set_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal }
 		set_variable = { global.cwic_stock_weekday = cwic_stock_cal_weekday }
+		# JPX records the Tokyo Stock Exchange's reopening on 1949-05-16.
+		# https://www.jpx.co.jp/english/corporate/about-jpx/history/01-01.html
+		if = {
+			limit = {
+				NOT = { date < 1949.5.16 }
+				check_variable = { global.cwic_stock_quote^1 = 0 }
+			}
+			set_variable = { global.cwic_stock_quote^1 = 80 }
+		}
 		cwic_stock_market_day = yes
 	}
 }
@@ -53,15 +62,6 @@ cwic_stock_market_day = {
 				}
 				set_global_flag = cwic_stock_ibm_held_this_week
 			}
-		}
-		# JPX records the Tokyo Stock Exchange's reopening on 1949-05-16.
-		# https://www.jpx.co.jp/english/corporate/about-jpx/history/01-01.html
-		if = {
-			limit = {
-				NOT = { date < 1949.5.16.1 }
-				check_variable = { global.cwic_stock_quote^1 = 0 }
-			}
-			set_variable = { global.cwic_stock_quote^1 = 80 }
 		}
 		for_loop_effect = {
 			end = global.cwic_stock_quote^num

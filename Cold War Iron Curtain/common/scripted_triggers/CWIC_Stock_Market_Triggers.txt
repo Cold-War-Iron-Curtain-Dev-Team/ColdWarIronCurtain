@@ -7,12 +7,7 @@ cwic_stock_venue_open = {
 	}
 }
 
-cwic_stock_order_available = {
-	set_temp_variable = { cwic_stock_asset = $ASSET$ }
-	set_temp_variable = { cwic_stock_order = $ORDER$ }
-	cwic_stock_can_submit_order = yes
-}
-
+# This trigger reads the asset ID and signed lot set by the decision.
 cwic_stock_can_submit_order = {
 	cwic_economy_enabled = yes
 	has_global_flag = cwic_stock_ready
@@ -32,7 +27,7 @@ cwic_stock_can_submit_order = {
 			check_variable = { global.cwic_stock_weekday > 4 }
 			AND = {
 				set_temp_variable = { cwic_stock_cash_required = { value = global.cwic_stock_quote^cwic_stock_asset divide = 1000 } }
-				check_variable = { currentMoney >= cwic_stock_cash_required }
+				NOT = { check_variable = { currentMoney < cwic_stock_cash_required } }
 			}
 		}
 	}
