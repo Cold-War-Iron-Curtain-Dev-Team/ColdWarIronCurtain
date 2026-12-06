@@ -86,6 +86,7 @@ reaches them. For that, play a country that is not a host and let the day come (
 | Japan | `event cwic_museum.76` then `.176` | The asteroid probe Hayabusa (2003): an office park in the Tokyo Metropolitan Area and one electronics research bonus. It fires late in the museum's span (9 May 2003; the pulse stops after July 2003) (added 2 December 2026) |
 | Japan | `event cwic_museum.75` then `.175` | Spirited Away (2001): the 180-day spirit "Spirited Away in the Cinemas"; a world report (added 2 December 2026) |
 | Japan | `event cwic_museum.77` | Pocket Monsters Red and Green (1996): an office park in Keihanshin (Nintendo) and one software research bonus; no world report (added 2 December 2026) |
+| Japan | `event cwic_museum.209` then `.309` | The Legend of Zelda: Ocarina of Time (21 November 1998): an office park in Keihanshin and one software research bonus. The world report is the American release on 23 November. The picture is the Nintendo 64 card |
 | Japan | `event cwic_museum.78`, then `.68` | The Tamagotchi (1996) and i-mode (1999): each builds an office park in the Tokyo Metropolitan Area and gives one research bonus (consumer electronics, internet); no world reports (added 2 December 2026) |
 | Japan | `event cwic_museum.79` then `.179` | Toyota's Prius (1997): an office park in Chuo-Tokai (state 532) and one electronics research bonus (added 2 December 2026) |
 | Japan | `event cwic_museum.69` then `.169` | Sony's AIBO (1999): an office park in the Tokyo Metropolitan Area and one computing research bonus (added 2 December 2026) |
