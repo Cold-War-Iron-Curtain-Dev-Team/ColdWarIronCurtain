@@ -1,0 +1,122 @@
+# Country scope. Read the displayed date with date triggers so the calendar
+# does not depend on the internal numeric representation of global.date.
+# HOI4 skips February 29. The dates that do exist keep their Gregorian weekdays.
+cwic_stock_read_calendar = {
+	set_temp_variable = { cwic_stock_cal_month = 1 }
+	set_temp_variable = { cwic_stock_cal_before_month = 0 }
+	set_temp_variable = { cwic_stock_cal_high = 31 }
+	meta_effect = {
+		text = {
+			if = {
+				limit = { NOT = { date < [YEAR].12.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 12 }
+				set_temp_variable = { cwic_stock_cal_before_month = 334 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].11.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 11 }
+				set_temp_variable = { cwic_stock_cal_before_month = 304 }
+				set_temp_variable = { cwic_stock_cal_high = 30 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].10.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 10 }
+				set_temp_variable = { cwic_stock_cal_before_month = 273 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].9.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 9 }
+				set_temp_variable = { cwic_stock_cal_before_month = 243 }
+				set_temp_variable = { cwic_stock_cal_high = 30 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].8.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 8 }
+				set_temp_variable = { cwic_stock_cal_before_month = 212 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].7.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 7 }
+				set_temp_variable = { cwic_stock_cal_before_month = 181 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].6.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 6 }
+				set_temp_variable = { cwic_stock_cal_before_month = 151 }
+				set_temp_variable = { cwic_stock_cal_high = 30 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].5.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 5 }
+				set_temp_variable = { cwic_stock_cal_before_month = 120 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].4.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 4 }
+				set_temp_variable = { cwic_stock_cal_before_month = 90 }
+				set_temp_variable = { cwic_stock_cal_high = 30 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].3.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 3 }
+				set_temp_variable = { cwic_stock_cal_before_month = 59 }
+			}
+			else_if = {
+				limit = { NOT = { date < [YEAR].2.1.1 } }
+				set_temp_variable = { cwic_stock_cal_month = 2 }
+				set_temp_variable = { cwic_stock_cal_before_month = 31 }
+				set_temp_variable = { cwic_stock_cal_high = 28 }
+			}
+		}
+		YEAR = "[?global.year|0]"
+	}
+
+	# Find the displayed day of the month in at most five comparisons.
+	set_temp_variable = { cwic_stock_cal_day = 1 }
+	for_loop_effect = {
+		end = 5
+		value = cwic_stock_cal_step
+		set_temp_variable = {
+			cwic_stock_cal_mid = {
+				value = cwic_stock_cal_day
+				add = cwic_stock_cal_high
+				divide = 2
+				add = 0.25
+				round = yes
+			}
+		}
+		if = {
+			limit = {
+				meta_trigger = {
+					text = { NOT = { date < [YEAR].[MONTH].[DAY].1 } }
+					YEAR = "[?global.year|0]"
+					MONTH = "[?cwic_stock_cal_month|0]"
+					DAY = "[?cwic_stock_cal_mid|0]"
+				}
+			}
+			set_temp_variable = { cwic_stock_cal_day = cwic_stock_cal_mid }
+		}
+		else = {
+			set_temp_variable = { cwic_stock_cal_high = { value = cwic_stock_cal_mid subtract = 1 } }
+		}
+	}
+
+	# The Gregorian ordinal is zero on Monday, January 1, year 1.
+	# Include this year's leap day in the count only from March onward.
+	set_temp_variable = { cwic_stock_cal_prior_year = { value = global.year subtract = 1 } }
+	set_temp_variable = { cwic_stock_cal_leap_years = cwic_stock_cal_prior_year }
+	if = {
+		limit = { check_variable = { cwic_stock_cal_month > 2 } }
+		set_temp_variable = { cwic_stock_cal_leap_years = global.year }
+	}
+	set_temp_variable = { cwic_stock_cal_ordinal = { value = cwic_stock_cal_prior_year multiply = 365 } }
+	set_temp_variable = { cwic_stock_cal_rem = { value = cwic_stock_cal_leap_years mod = 4 } }
+	add_to_temp_variable = { cwic_stock_cal_ordinal = { value = cwic_stock_cal_leap_years subtract = cwic_stock_cal_rem divide = 4 } }
+	set_temp_variable = { cwic_stock_cal_rem = { value = cwic_stock_cal_leap_years mod = 100 } }
+	subtract_from_temp_variable = { cwic_stock_cal_ordinal = { value = cwic_stock_cal_leap_years subtract = cwic_stock_cal_rem divide = 100 } }
+	set_temp_variable = { cwic_stock_cal_rem = { value = cwic_stock_cal_leap_years mod = 400 } }
+	add_to_temp_variable = { cwic_stock_cal_ordinal = { value = cwic_stock_cal_leap_years subtract = cwic_stock_cal_rem divide = 400 } }
+	add_to_temp_variable = { cwic_stock_cal_ordinal = cwic_stock_cal_before_month }
+	add_to_temp_variable = { cwic_stock_cal_ordinal = { value = cwic_stock_cal_day subtract = 1 } }
+	set_temp_variable = { cwic_stock_cal_weekday = { value = cwic_stock_cal_ordinal mod = 7 } }
+}

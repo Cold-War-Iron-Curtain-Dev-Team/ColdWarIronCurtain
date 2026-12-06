@@ -1,0 +1,43 @@
+# All orders use the canonical asset quote. The pilot has one venue per asset.
+cwic_stock_venue_open = {
+	set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
+	var:cwic_stock_host_country = {
+		exists = yes
+		has_capitulated = no
+	}
+}
+
+cwic_stock_order_available = {
+	set_temp_variable = { cwic_stock_asset = $ASSET$ }
+	set_temp_variable = { cwic_stock_order = $ORDER$ }
+	cwic_stock_can_submit_order = yes
+}
+
+cwic_stock_can_submit_order = {
+	cwic_economy_enabled = yes
+	has_global_flag = cwic_stock_ready
+	check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
+	OR = {
+		NOT = { has_country_flag = cwic_stock_pending_orders }
+		check_variable = { cwic_stock_pending^cwic_stock_asset = 0 }
+	}
+	OR = {
+		check_variable = { global.cwic_stock_weekday > 4 }
+		cwic_stock_venue_open = yes
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_order > 0 } }
+		NOT = { has_country_flag = CWIC_DEFAULTED }
+		OR = {
+			check_variable = { global.cwic_stock_weekday > 4 }
+			AND = {
+				set_temp_variable = { cwic_stock_cash_required = { value = global.cwic_stock_quote^cwic_stock_asset divide = 1000 } }
+				check_variable = { currentMoney >= cwic_stock_cash_required }
+			}
+		}
+	}
+	else = {
+		has_country_flag = cwic_stock_portfolio_ready
+		check_variable = { cwic_stock_lots^cwic_stock_asset > 0 }
+	}
+}

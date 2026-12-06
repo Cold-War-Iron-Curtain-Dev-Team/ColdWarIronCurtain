@@ -1,0 +1,184 @@
+# Portfolio and order arrays use the stable asset IDs in CWIC_Stock_Market_Quotes.
+cwic_stock_init_portfolio = {
+	if = {
+		limit = { NOT = { has_country_flag = cwic_stock_portfolio_ready } }
+		for_loop_effect = {
+			end = global.cwic_stock_quote^num
+			value = cwic_stock_slot
+			add_to_array = { cwic_stock_lots = 0 }
+			add_to_array = { cwic_stock_pending = 0 }
+			add_to_array = { cwic_stock_order_result = 0 }
+			add_to_array = { cwic_stock_order_amount = 0 }
+		}
+		set_country_flag = cwic_stock_portfolio_ready
+	}
+}
+
+cwic_stock_submit_order = {
+	set_temp_variable = { cwic_stock_asset = $ASSET$ }
+	set_temp_variable = { cwic_stock_order = $ORDER$ }
+	if = {
+		limit = { cwic_stock_can_submit_order = yes }
+		cwic_stock_init_portfolio = yes
+		if = {
+			limit = { check_variable = { global.cwic_stock_weekday > 4 } }
+			set_variable = { cwic_stock_pending^cwic_stock_asset = cwic_stock_order }
+			set_country_flag = cwic_stock_pending_orders
+		}
+		else = {
+			cwic_stock_execute_order = yes
+		}
+	}
+}
+
+cwic_stock_cancel_orders = {
+	for_loop_effect = {
+		end = cwic_stock_pending^num
+		value = cwic_stock_asset
+		set_variable = { cwic_stock_pending^cwic_stock_asset = 0 }
+	}
+	clr_country_flag = cwic_stock_pending_orders
+}
+
+cwic_stock_settle_weekend_orders = {
+	# Remove the order before execution. Failed orders cannot reopen later.
+	clr_country_flag = cwic_stock_pending_orders
+	for_loop_effect = {
+		end = cwic_stock_pending^num
+		value = cwic_stock_asset
+		set_variable = { cwic_stock_order_result^cwic_stock_asset = 0 }
+		set_temp_variable = { cwic_stock_order = cwic_stock_pending^cwic_stock_asset }
+		if = {
+			limit = { NOT = { check_variable = { cwic_stock_order = 0 } } }
+			set_variable = { cwic_stock_pending^cwic_stock_asset = 0 }
+			cwic_stock_execute_order = yes
+		}
+	}
+	if = {
+		limit = { is_ai = no }
+		country_event = { id = cwic_stock_market.1 }
+	}
+}
+
+# Country scope. cwic_stock_order is +1 for one lot bought, -1 for one sold.
+# Called by player decisions, opening settlement and AI. It never borrows.
+cwic_stock_execute_order = {
+	if = {
+		limit = { cwic_economy_enabled = yes }
+		set_temp_variable = { cwic_stock_price = global.cwic_stock_quote^cwic_stock_asset }
+		set_temp_variable = { cwic_stock_price_billions = { value = cwic_stock_price divide = 1000 } }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_stock_price <= 0 }
+					NOT = { cwic_stock_venue_open = yes }
+				}
+			}
+			set_variable = { cwic_stock_order_result^cwic_stock_asset = 4 } # Venue unavailable.
+		}
+		else_if = {
+			limit = {
+				check_variable = { cwic_stock_order > 0 }
+				has_country_flag = CWIC_DEFAULTED
+			}
+			set_variable = { cwic_stock_order_result^cwic_stock_asset = 3 } # Default.
+		}
+		else_if = {
+			limit = {
+				check_variable = { cwic_stock_order > 0 }
+				check_variable = { currentMoney < cwic_stock_price_billions }
+			}
+			set_variable = {
+				cwic_stock_order_amount^cwic_stock_asset = {
+					value = currentMoney
+					max = 0
+					multiply = -1000
+					add = cwic_stock_price
+				}
+			}
+			set_variable = { cwic_stock_order_result^cwic_stock_asset = 2 } # Cash shortfall.
+		}
+		else_if = {
+			limit = {
+				check_variable = { cwic_stock_order < 0 }
+				check_variable = { cwic_stock_lots^cwic_stock_asset < 1 }
+			}
+			set_variable = { cwic_stock_order_result^cwic_stock_asset = 5 } # No lot to sell.
+		}
+		else = {
+			set_temp_variable = { money_change_temp = { value = cwic_stock_price_billions multiply = cwic_stock_order multiply = -1 } }
+			cwic_change_money = yes # Negative amounts reach this only after the full cash check.
+			add_to_variable = { cwic_stock_lots^cwic_stock_asset = cwic_stock_order }
+			set_variable = { cwic_stock_order_amount^cwic_stock_asset = cwic_stock_price }
+			if = {
+				limit = { check_variable = { cwic_stock_order > 0 } }
+				set_variable = { cwic_stock_order_result^cwic_stock_asset = 1 }
+			}
+			else = {
+				set_variable = { cwic_stock_order_result^cwic_stock_asset = 6 }
+			}
+			if = {
+				limit = { check_variable = { cwic_stock_asset = 2 } }
+				# A position bought and sold within the week still qualifies.
+				set_global_flag = cwic_stock_ibm_held_this_week
+			}
+		}
+	}
+}
+
+# AI opens at most one position in the pilot. It uses the same execution path
+# as players, protects 90% of current cash, and tries to sell in fiscal distress.
+cwic_stock_ai_trade = {
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = CWIC_DEFAULTED
+				check_variable = { display_balance < 0 }
+			}
+		}
+		if = {
+			limit = { has_country_flag = cwic_stock_portfolio_ready }
+			for_loop_effect = {
+				end = cwic_stock_lots^num
+				value = cwic_stock_asset
+				if = {
+					limit = { check_variable = { cwic_stock_lots^cwic_stock_asset > 0 } }
+					set_temp_variable = { cwic_stock_order = -1 }
+					cwic_stock_execute_order = yes
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			check_variable = { currentMoney > 0 }
+			OR = {
+				NOT = { has_country_flag = cwic_stock_portfolio_ready }
+				AND = {
+					check_variable = { cwic_stock_lots^0 = 0 }
+					check_variable = { cwic_stock_lots^1 = 0 }
+					check_variable = { cwic_stock_lots^2 = 0 }
+				}
+			}
+		}
+		set_temp_variable = { cwic_stock_ai_budget = { value = currentMoney multiply = 100 } } # 10% of billions, in millions.
+		set_temp_variable = { cwic_stock_ai_pick = { value = THIS.id add = global.cwic_stock_day mod = global.cwic_stock_quote^num } }
+		for_loop_effect = {
+			end = global.cwic_stock_quote^num
+			value = cwic_stock_choice
+			break = cwic_stock_ai_filled
+			set_temp_variable = { cwic_stock_asset = { value = cwic_stock_ai_pick add = cwic_stock_choice mod = global.cwic_stock_quote^num } }
+			if = {
+				limit = {
+					check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
+					check_variable = { global.cwic_stock_quote^cwic_stock_asset <= cwic_stock_ai_budget }
+					cwic_stock_venue_open = yes
+				}
+				cwic_stock_init_portfolio = yes
+				set_temp_variable = { cwic_stock_order = 1 }
+				cwic_stock_execute_order = yes
+				set_temp_variable = { cwic_stock_ai_filled = 1 }
+			}
+		}
+	}
+}

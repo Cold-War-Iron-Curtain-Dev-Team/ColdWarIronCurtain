@@ -1,0 +1,154 @@
+# Stable asset IDs: 0 NYSE basket, 1 Tokyo basket, 2 IBM common stock.
+# Quotes are integer millions of dollars per lot. CWIC treasury is in billions.
+cwic_stock_init = {
+	add_to_array = { global.cwic_stock_quote = 100 }
+	add_to_array = { global.cwic_stock_quote = 0 } # Tokyo's first session is dated below.
+	add_to_array = { global.cwic_stock_quote = 50 }
+	add_to_array = { global.cwic_stock_host = USA }
+	add_to_array = { global.cwic_stock_host = JAP }
+	add_to_array = { global.cwic_stock_host = USA }
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_slot
+		add_to_array = { global.cwic_stock_prior_close = 0 }
+		add_to_array = { global.cwic_stock_open_quote = 0 }
+		add_to_array = { global.cwic_stock_target_close = 0 }
+	}
+	set_variable = { global.cwic_stock_rng = { value = cwic_stock_cal_ordinal mod = 65521 } }
+	set_variable = { global.cwic_stock_history_count = 0 }
+	set_global_flag = cwic_stock_ready
+}
+
+# Called in country scope, including when adding the feature to an existing save.
+cwic_stock_pulse = {
+	set_variable = { global.cwic_stock_last_pulse = global.date }
+	cwic_stock_read_calendar = yes
+	if = {
+		limit = { NOT = { has_global_flag = cwic_stock_ready } }
+		cwic_stock_init = yes
+	}
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal } } }
+		set_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal }
+		set_variable = { global.cwic_stock_weekday = cwic_stock_cal_weekday }
+		cwic_stock_market_day = yes
+	}
+}
+
+cwic_stock_market_day = {
+	if = {
+		limit = { check_variable = { global.cwic_stock_weekday < 5 } }
+		set_temp_variable = { cwic_stock_new_week = 0 }
+		if = {
+			limit = { NOT = { has_global_flag = cwic_stock_week_active } }
+			set_global_flag = cwic_stock_week_active
+			set_temp_variable = { cwic_stock_new_week = 1 }
+			clr_global_flag = cwic_stock_ibm_held_this_week
+			if = {
+				limit = {
+					any_country = {
+						has_country_flag = cwic_stock_portfolio_ready
+						check_variable = { cwic_stock_lots^2 > 0 }
+					}
+				}
+				set_global_flag = cwic_stock_ibm_held_this_week
+			}
+		}
+		# JPX records the Tokyo Stock Exchange's reopening on 1949-05-16.
+		# https://www.jpx.co.jp/english/corporate/about-jpx/history/01-01.html
+		if = {
+			limit = {
+				NOT = { date < 1949.5.16.1 }
+				check_variable = { global.cwic_stock_quote^1 = 0 }
+			}
+			set_variable = { global.cwic_stock_quote^1 = 80 }
+		}
+		for_loop_effect = {
+			end = global.cwic_stock_quote^num
+			value = cwic_stock_asset
+			if = {
+				limit = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } }
+				cwic_stock_quote_session = yes
+			}
+		}
+		set_variable = { global.cwic_stock_last_session = global.date }
+		set_variable = { global.cwic_stock_last_session_day = global.cwic_stock_day }
+		if = {
+			limit = { check_variable = { cwic_stock_new_week = 1 } }
+			# Quotes are set for every asset before any order can change hands.
+			every_country = {
+				limit = { has_country_flag = cwic_stock_pending_orders }
+				cwic_stock_settle_weekend_orders = yes
+			}
+			every_country = {
+				limit = { is_ai = yes num_of_controlled_states > 0 }
+				cwic_stock_ai_trade = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { has_global_flag = cwic_stock_week_active }
+		clr_global_flag = cwic_stock_week_active
+		cwic_stock_archive_week = yes
+	}
+}
+
+# Dedicated saved random state. Orders do not read or advance it.
+cwic_stock_next_price_draw = {
+	multiply_variable = { global.cwic_stock_rng = 29 }
+	add_to_variable = { global.cwic_stock_rng = 103 }
+	modulo_variable = { global.cwic_stock_rng = 65521 }
+}
+
+cwic_stock_quote_session = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { cwic_stock_new_week = 1 }
+				check_variable = { global.cwic_stock_prior_close^cwic_stock_asset = 0 }
+			}
+		}
+		set_variable = { global.cwic_stock_prior_close^cwic_stock_asset = global.cwic_stock_quote^cwic_stock_asset }
+		cwic_stock_next_price_draw = yes
+		set_temp_variable = { cwic_stock_open_rate = { value = global.cwic_stock_rng mod = 5 add = 98 } }
+		cwic_stock_next_price_draw = yes
+		set_temp_variable = { cwic_stock_close_rate = { value = global.cwic_stock_rng mod = 9 add = 97 } }
+		set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
+		var:cwic_stock_host_country = {
+			if = {
+				limit = { has_war = yes }
+				subtract_from_temp_variable = { cwic_stock_close_rate = 1 }
+			}
+			if = {
+				limit = { has_country_flag = CWIC_DEFAULTED }
+				subtract_from_temp_variable = { cwic_stock_close_rate = 2 }
+			}
+		}
+		set_variable = {
+			global.cwic_stock_open_quote^cwic_stock_asset = {
+				value = global.cwic_stock_prior_close^cwic_stock_asset
+				multiply = cwic_stock_open_rate
+				divide = 100
+			}
+		}
+		set_variable = {
+			global.cwic_stock_target_close^cwic_stock_asset = {
+				value = global.cwic_stock_prior_close^cwic_stock_asset
+				multiply = cwic_stock_close_rate
+				divide = 100
+			}
+		}
+	}
+	set_temp_variable = {
+		cwic_stock_daily_quote = {
+			value = global.cwic_stock_target_close^cwic_stock_asset
+			subtract = global.cwic_stock_open_quote^cwic_stock_asset
+			multiply = global.cwic_stock_weekday
+			divide = 4
+			add = global.cwic_stock_open_quote^cwic_stock_asset
+			round = yes
+			clamp = { min = 5 max = 10000 }
+		}
+	}
+	set_variable = { global.cwic_stock_quote^cwic_stock_asset = cwic_stock_daily_quote }
+}
