@@ -31,3 +31,27 @@ Rebuild from `drafts/`: `python sched.py burma && python shape.py burma && pytho
 - New and not built: the Tatmadaw objectives, the coup record, the split event, every partner event marked "new" (PRC, CHI, USA, SIA, SOV, KAY, WGR).
 - Objective targets are proposals; progress numbers are samples. Group deltas are this draft's proposals.
 - Not checked in game. Dates of the Karen State, Operation Bayinnaung and the Thai visit are left undated.
+
+
+## Build report (MYR_50s built from this draft)
+
+| # | Issue | Location | Fix | Status |
+|---|---|---|---|---|
+| 1 | Date audit: 31 drafted floors checked against dated game script | `IC_scripted_effects.txt` BRM block, `on_actions`, partner focuses (`SOV_india_burma_afghanistan_visit`, `JAP_join_colombo_plan`, `KPA_50s_the_fatherland_liberation_war`, `Establish_SEATO.1`) | No game event or scripted effect dates any of the floored moments (`Burma_Elect.2` and `burma.1` date only EV56 and EVC, which are events). Every floor kept as drafted; F17a/F17b also need `korean_war`, F13b needs `SEATO_Founded`. | done |
+| 2 | 88 focus ids deleted (23 merged into kept ids, 65 dropped) | `_tools/focus_rework/drafts/burma/idmap.md` | Kept id is the first `was` id; merged ids listed per row in idmap.md | done |
+| 3 | Draft `was` collisions: E6 and F9 both claimed `MYR_Japanese_Reperations`; MD1 and B1 both claimed `MYR_Place_Officers_in_Charge_of_Economic_Sectors` | idmap.md | F9 and B1 keep the old ids; E6 is `MYR_Reparations_into_Industry`, MD1 is `MYR_DSI_Shops_and_Shipping` | done |
+| 4 | `Burma_Elect.2` completed three deleted focuses | `events/Burma_1950s_Focus.txt` | Options set `BRM_1956_AFPFL` / `BRM_1956_NUF`; the NUF branch roots (C1, C2) need `BRM_1956_NUF` | done |
+| 5 | AI plan referenced deleted ids | `common/ai_strategy_plans/BRM_strategy_plan.txt` | Remapped through idmap.md; `MYR_Cut_Rakhine_Supply_Lines`, the YANSA, Thai-border and Korea/Indochina/Malaya "remain neutral" ids had no successor and were removed; `BRM_neutral_asia` was left empty and was deleted | done |
+| 6 | New country variable `BRM_coup_record` (0-6) | `Burma_Effects.txt` `BRM_coup_record_up` / `_down`; `events/burma.txt` `burma.1` | +1: A11a, MD1, MZ, D22a (unless A15); -1: A15, B5; C7 sets 0. `burma.1` option a: base 20, x2 at >1, >3, >4 (x10 historical kept); option b: 15, x4 below 2. Non-historical AI: 25% coup at 0, 91% at 6 | done |
+| 7 | AFPFL split moved from a focus to an event | `events/Burma_Struggle.txt` `burma_struggle.26` | Fired by A9 after 365 days, 730 if A7 is done. AFPFL.6 kept defined but has no caller | done |
+| 8 | Partner events Burma sends abroad | `events/Burma_1950s_Focus.txt` `Burma_FP.2`-`.40` | 12 requests (CHI x2, USA x2, SIA x3, PRC x3, SOV, KAY, BCP, WGR), each accept/refuse with a result event back to BRM; a missing or hostile receiver applies the result directly | done |
+| 9 | New spirits | `common/ideas/burma.txt` | `BRM_G3_licence`, `BRM_reparations_industry(_2)`, `BRM_land_nationalisation`, `BRM_self_reliance` (timed); `BRM_defence_services_institute` -> `BRM_economic_development_corporation` (permanent, removed by A15) | done |
+| 10 | Layout: economy roots sat above their prerequisite A5a/A5b; F11, F23 shared a row with a parent | `MYR_50s.txt`, `data.py` | Both economy branches moved down 4 rows (E/U y+4); F11, F14, F23 down one row; F17a/F17b moved to row 2 at x 61.5/62.5, F20 and F22 down one row so the Blocs branch keeps width >= 2. `focus_inspect`: review (two long connectors from the socialist fork to the economy roots, by design) | done |
+| 11 | Mediation and aid decisions (F0, F14) not built | `MYR_50s.txt` F0/F14 | F0 sets `BRM_neutralist`, F14 sets `BRM_mediation_offers`; no decisions read them yet | open |
+| 12 | A1 cannot unhide `BUR_Union_Decisions` (category visible only while the struggle is active) | `00_decision_categories.txt` | Not changed; shared file | open |
+| 13 | D4 "unlocks BUR_integrate_group_2 early": no such unlock flag exists | `Burma_Conflicts.txt` | D4/`Burma_FP.33` raise Karen friendliness +25 instead | open |
+| 14 | A4 "E-branch costs -20%" not built | `MYR_50s.txt` A4 | No focus-cost lever used | open |
+| 15 | A7 delays the split to 1959 on the historical path (A7 is historical) | `burma_struggle.26` timing | As settled; A10a floor (1958-06-09) does not wait for the event | open |
+| 16 | `NUF_1958.2.d` still describes Ne Win's execution; C7 now retires him | `localisation` | Not changed (outside this tree's keys) | open |
+| 17 | Focuses needing art: 29 new ids reuse existing sprites; F23 (G3 licence) keeps a Malaysian Buddhism sprite | `MYR_50s.txt` | Reused defined sprites (lint: 0 undefined icons) | open |
+| 18 | Tooling: `focus_lint` flags `default = no` as undef_call; `script_guard` flags mod-defined `productivity_factor`, `wage_factor`, `army_spending_modifier`; `check_generated_content.py` needs `PYTHONPATH=_tools/companies` | tools | False positives / pre-existing import path | open |
