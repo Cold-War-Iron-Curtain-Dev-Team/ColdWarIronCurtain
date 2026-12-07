@@ -8,13 +8,13 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 261. Source entries: 829. Prose notes: 6. Marked as invention: 56.
+Events with a sources comment: 277. Source entries: 829. Prose notes: 22. Marked as invention: 56.
 
 ## The Cultural and Technological Museum
 
 ### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 154.
+Events with a sources comment: 170.
 
 - Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
   - cited by: cwic_museum.58
@@ -1442,6 +1442,22 @@ Events with a sources comment: 154.
 Source notes written as prose:
 
 - `cwic_museum.190`: as for cwic_museum.90 (Maher, 21 July 2017: contracts of 22 March 1989, Nintendo's worldwide-except-Japan console rights, Japan to Rogers, the $5 million guarantee; Computer History Museum: Hungarian versions; CNN: Game Boy bundling).
+- `cwic_museum.210`: The Tech, April 25, 1962, and the designers' accounts of the PDP-1 game. https://www.masswerk.at/spacewar/SpacewarOrigin.html
+- `cwic_museum.211`: Tezuka Productions, Astro Boy (1963), series credits and production history. https://tezukaosamu.net/en/anime/30.html
+- `cwic_museum.212`: Czech National Film Archive, Ikarie XB 1, film catalogue and release history. https://www.filmovyprehled.cz/en/film/396545/ikarie-xb-1
+- `cwic_museum.213`: Quino, Mafalda publication history. https://www.quino.com.ar/publicacioneshistoricasmafalda
+- `cwic_museum.214`: Schomburg Center, First World Festival of Negro Arts records and programmes. https://archives.nypl.org/scm/20629
+- `cwic_museum.314`: Schomburg Center, First World Festival of Negro Arts records and programmes. https://archives.nypl.org/scm/20629
+- `cwic_museum.215`: SRI, Computer mouse and interactive computing. https://www.sri.com/hoi/computer-mouse-and-interactive-computing/
+- `cwic_museum.216`: Bandai Namco, Pac-Man anniversary and Japanese series chronology. https://45th-anniversary.pacman.com/
+- `cwic_museum.217`: Centre for Computing History, Sinclair ZX Spectrum launched. https://www.computinghistory.org.uk/det/43781/Sinclair-ZX-Spectrum-Launched/
+- `cwic_museum.218`: Beijing Review, February 1983, holiday television. https://www.massline.org/PekingReview/PR1983/PR1983-08.pdf and CCTV gala archive. https://jishi.cntv.cn/program/chunwanzhengji/index.shtml
+- `cwic_museum.219`: The Telegraph, The soap that gripped the nation. https://www.telegraphindia.com/7-days/the-soap-that-gripped-the-nation/cid/558530
+- `cwic_museum.220`: Isha, Swami Gurubiksha's account of the July 1994 programme. https://isha.sadhguru.org/en/blog/article/path-of-divine-swami-gurubiksha and The Week, teaching in Mysore. https://www.theweek.in/theweek/cover/sadhgurus-isha-yoga-centre.html
+- `cwic_museum.221`: Isha, Swami Abhipada's account of the public opening. https://isha.sadhguru.org/en/blog/article/swami-abhipada-always-at-feet-of-guru and Auroville Earth Institute, dome construction. https://earth-auroville.com/dhyanalinga_en.php
+- `cwic_museum.222`: Isha, Forgiveness and Reconciliation, August 30, 2000. https://isha.sadhguru.org/en/sadhguru/mission/forgiveness-and-reconciliation and World Council of Religious Leaders, summit programme. https://wcorl.org/millennium-summit
+- `cwic_museum.322`: Isha, Forgiveness and Reconciliation, August 30, 2000. https://isha.sadhguru.org/en/sadhguru/mission/forgiveness-and-reconciliation and World Council of Religious Leaders, summit programme. https://wcorl.org/millennium-summit
+- `cwic_museum.223`: id Software, original Linux DOOM distribution and README. https://github.com/id-Software/DOOM and John Carmack's December 23 plan. https://github.com/ESWAT/john-carmack-plan-archive/blob/master/by_year/johnc_plan_1997.txt
 
 ## Other researched events
 
