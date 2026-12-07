@@ -291,7 +291,7 @@ def pretty(text):
             s, c = s.split('#', 1); s = s.strip(); out.append('\t' * depth + '#' + c.rstrip())
         if not s or s.startswith('#'):
             out.append('\t' * depth + s if s else ''); continue
-        toks = re.findall(r'"[^"]*"|[{}]|[^\s{}"]+(?:\s*[<>=]+\s*(?:"[^"]*"|[^\s{}"]+))?|[<>=]+', s)
+        toks = re.findall(r'"(?:[^"\\]|\\.)*"|[{}]|[^\s{}"]+(?:\s*[<>=]+\s*(?:"(?:[^"\\]|\\.)*"|[^\s{}"]+))?|[<>=]+', s)   # strings may hold \" (create_unit)
         cur = []
         def flush():
             if cur: out.append('\t' * depth + ' '.join(cur)); cur.clear()

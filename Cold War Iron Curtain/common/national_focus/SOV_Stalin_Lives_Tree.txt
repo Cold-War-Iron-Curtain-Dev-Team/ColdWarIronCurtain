@@ -11,6 +11,13 @@ focus_tree = {
 	}
 	shared_focus = SOV_st_m0
 	shared_focus = SOV_The_Fourth_and_Fifth_Five_Year_Plan
+	inlay_window = {
+		id = SOV_Stalin_presidium_inlay
+		position = {
+			x = 1180
+			y = 20
+		}
+	}
 	focus = {
 		id = SOV_sl_a0
 		icon = GFX_Prepare_the_Succession
@@ -22,9 +29,18 @@ focus_tree = {
 		x = 30
 		y = 1
 		completion_reward = {
-			add_ideas = SOV_sl_court
+			add_ideas = SOV_sl_last
+			if = {
+				limit = {
+					NOT = {
+						has_country_flag = SOV_pres_initialized
+					}
+				}
+				SOV_pres_init = yes
+			}
 			set_country_flag = SOV_sl_court_open
-			custom_effect_tooltip = SOV_sl_favour_tt
+			SOV_succession_count_seats = yes
+			custom_effect_tooltip = SOV_sl_count_tt
 		}
 		ai_will_do = {
 			factor = 10
@@ -44,14 +60,21 @@ focus_tree = {
 			focus = SOV_sl_a0
 		}
 		completion_reward = {
-			set_temp_variable = {
-				sl_d = -10
+			custom_effect_tooltip = SOV_sl_a1_tt
+			hidden_effect = {
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_saburov
+				}
+				SOV_pres_dismiss = yes
 			}
-			SOV_sl_mal_change = yes
-			set_temp_variable = {
-				sl_d = 5
+			add_to_variable = {
+				SOV_pres_malenkov_relation = -15
 			}
-			SOV_sl_kag_change = yes
+			clamp_variable = {
+				var = SOV_pres_malenkov_relation
+				min = -100
+				max = 100
+			}
 			set_country_flag = SOV_sl_golubtsova_open
 		}
 		ai_will_do = {
@@ -72,15 +95,28 @@ focus_tree = {
 			focus = SOV_sl_a0
 		}
 		completion_reward = {
-			add_political_power = 100
-			SOV_sotu_ensure = yes
-			add_to_variable = {
-				SOV_sotu_party_popularity_stability_factor = 0.05
-				tooltip = SOV_BRZ_sotu_party_popularity_stability_factor_tt
-			}
+			custom_effect_tooltip = SOV_sl_a2_tt
 			hidden_effect = {
-				force_update_dynamic_modifier = yes
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_second_secretary
+				}
+				SOV_pres_add_seat = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_suslov
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_second_secretary
+				}
+				SOV_pres_appoint = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_shepilov
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_ideology
+				}
+				SOV_pres_appoint = yes
 			}
+			add_political_power = 50
 		}
 		ai_will_do = {
 			factor = 10
@@ -100,6 +136,27 @@ focus_tree = {
 			focus = SOV_sl_a0
 		}
 		completion_reward = {
+			custom_effect_tooltip = SOV_sl_a3_tt
+			hidden_effect = {
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_deputy_premier
+				}
+				SOV_pres_add_seat = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_kosygin
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_deputy_premier
+				}
+				SOV_pres_appoint = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_pervukhin
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_light_industry
+				}
+				SOV_pres_appoint = yes
+			}
 			SOV_sotu_ensure = yes
 			add_to_variable = {
 				SOV_sotu_production_factory_efficiency_gain_factor = 0.05
@@ -127,11 +184,36 @@ focus_tree = {
 			focus = SOV_sl_a0
 		}
 		completion_reward = {
-			army_experience = 50
-			set_temp_variable = {
-				sl_d = 5
+			custom_effect_tooltip = SOV_sl_a4_tt
+			hidden_effect = {
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_war
+				}
+				SOV_pres_add_seat = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_zhukov
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_war
+				}
+				SOV_pres_appoint = yes
+				set_variable = {
+					SOV_pres_zhukov_faction = 4
+				}
 			}
-			SOV_sl_khr_change = yes
+			capital_scope = {
+				create_unit = {
+					division = "name = \"1-ya Gvardeyskaya Strelkovaya Diviziya\" division_template = \"Gvardeyskaya Strelkovaya Diviziya\" start_experience_factor = 0.5 start_equipment_factor = 1"
+					owner = SOV
+				}
+			}
+			capital_scope = {
+				create_unit = {
+					division = "name = \"2-ya Gvardeyskaya Strelkovaya Diviziya\" division_template = \"Gvardeyskaya Strelkovaya Diviziya\" start_experience_factor = 0.5 start_equipment_factor = 1"
+					owner = SOV
+				}
+			}
+			army_experience = 50
 		}
 		ai_will_do = {
 			factor = 10
@@ -158,17 +240,22 @@ focus_tree = {
 			focus = SOV_sl_a5c
 		}
 		completion_reward = {
-			set_temp_variable = {
-				sl_d = 15
+			set_variable = {
+				SOV_sl_fav = 1
 			}
-			SOV_sl_kag_change = yes
-			SOV_sotu_ensure = yes
-			add_to_variable = {
-				SOV_sotu_planning_speed = 0.1
-				tooltip = SOV_BRZ_sotu_planning_speed_tt
-			}
+			custom_effect_tooltip = SOV_sl_a5a_tt
 			hidden_effect = {
-				force_update_dynamic_modifier = yes
+				set_variable = {
+					SOV_pres_bulganin_faction = 1
+				}
+			}
+			add_to_variable = {
+				SOV_pres_kaganovich_relation = 25
+			}
+			clamp_variable = {
+				var = SOV_pres_kaganovich_relation
+				min = -100
+				max = 100
 			}
 		}
 		ai_will_do = {
@@ -177,7 +264,7 @@ focus_tree = {
 	}
 	focus = {
 		id = SOV_sl_a5b
-		icon = GFX_SOV_strengthen_the_presid_apparatus
+		icon = GFX_SOV_malenkov_premier
 		text_icon = Soviet_focus_style
 		search_filters = {
 			IC_FILTER
@@ -196,17 +283,30 @@ focus_tree = {
 			focus = SOV_sl_a5c
 		}
 		completion_reward = {
-			set_temp_variable = {
-				sl_d = 15
+			set_variable = {
+				SOV_sl_fav = 2
 			}
-			SOV_sl_mal_change = yes
-			SOV_sotu_ensure = yes
-			add_to_variable = {
-				SOV_sotu_consumer_goods_factor = -0.03
-				tooltip = SOV_BRZ_sotu_consumer_goods_factor_tt
-			}
+			custom_effect_tooltip = SOV_sl_a5b_tt
 			hidden_effect = {
-				force_update_dynamic_modifier = yes
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_first_deputy
+				}
+				SOV_pres_add_seat = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_gromyko
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_first_deputy
+				}
+				SOV_pres_appoint = yes
+			}
+			add_to_variable = {
+				SOV_pres_malenkov_relation = 25
+			}
+			clamp_variable = {
+				var = SOV_pres_malenkov_relation
+				min = -100
+				max = 100
 			}
 		}
 		ai_will_do = {
@@ -234,17 +334,22 @@ focus_tree = {
 			focus = SOV_sl_a5b
 		}
 		completion_reward = {
-			set_temp_variable = {
-				sl_d = 15
+			set_variable = {
+				SOV_sl_fav = 4
 			}
-			SOV_sl_khr_change = yes
-			SOV_sotu_ensure = yes
-			add_to_variable = {
-				SOV_sotu_modifier_agriculture_output = 0.05
-				tooltip = SOV_BRZ_sotu_modifier_agriculture_output_tt
-			}
+			custom_effect_tooltip = SOV_sl_a5c_tt
 			hidden_effect = {
-				force_update_dynamic_modifier = yes
+				set_variable = {
+					SOV_pres_mikoyan_faction = 4
+				}
+			}
+			add_to_variable = {
+				SOV_pres_khrushchev_relation = 25
+			}
+			clamp_variable = {
+				var = SOV_pres_khrushchev_relation
+				min = -100
+				max = 100
 			}
 		}
 		ai_will_do = {
@@ -268,10 +373,23 @@ focus_tree = {
 			focus = SOV_sl_a4
 		}
 		completion_reward = {
-			set_temp_variable = {
-				sl_d = 5
+			custom_effect_tooltip = SOV_sl_a6_tt
+			hidden_effect = {
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_dep_security
+				}
+				SOV_pres_add_seat = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_shelepin
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_dep_security
+				}
+				SOV_pres_appoint = yes
+				set_variable = {
+					SOV_pres_shelepin_faction = 4
+				}
 			}
-			SOV_sl_khr_change = yes
 			SOV_sotu_ensure = yes
 			add_to_variable = {
 				SOV_sotu_political_power_factor = 0.05
@@ -301,15 +419,18 @@ focus_tree = {
 			focus = SOV_sl_a5c
 		}
 		completion_reward = {
+			custom_effect_tooltip = SOV_sl_a7_tt
 			hidden_effect = {
-				remove_ideas = SOV_sl_court
-				remove_ideas = SOV_sl_court_3
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_andreyev
+				}
+				SOV_pres_dismiss = yes
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_kolkhoz
+				}
+				SOV_pres_remove_seat = yes
 			}
-			add_ideas = SOV_sl_court_2
-			set_temp_variable = {
-				sl_d = 5
-			}
-			SOV_sl_kag_change = yes
+			add_political_power = 75
 		}
 		ai_will_do = {
 			factor = 10
@@ -334,32 +455,9 @@ focus_tree = {
 			focus = SOV_sl_a6
 		}
 		completion_reward = {
-			if = {
-				limit = {
-					has_completed_focus = SOV_sl_a5a
-				}
-				set_temp_variable = {
-					sl_d = 10
-				}
-				SOV_sl_kag_change = yes
-			}
-			if = {
-				limit = {
-					has_completed_focus = SOV_sl_a5b
-				}
-				set_temp_variable = {
-					sl_d = 10
-				}
-				SOV_sl_mal_change = yes
-			}
-			if = {
-				limit = {
-					has_completed_focus = SOV_sl_a5c
-				}
-				set_temp_variable = {
-					sl_d = 10
-				}
-				SOV_sl_khr_change = yes
+			custom_effect_tooltip = SOV_sl_a8_tt
+			set_variable = {
+				SOV_pres_voroshilov_faction = SOV_sl_fav
 			}
 			add_stability = 0.05
 		}
@@ -387,11 +485,9 @@ focus_tree = {
 			date > 1955.12.21
 		}
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = SOV_sl_court
-				remove_ideas = SOV_sl_court_2
-			}
-			add_ideas = SOV_sl_court_3
+			remove_ideas = SOV_sl_last
+			SOV_succession_count_seats = yes
+			custom_effect_tooltip = SOV_sl_count_tt
 			news_event = {
 				id = Stalin.1
 				days = 1
@@ -418,6 +514,8 @@ focus_tree = {
 			date > 1956.02.14
 		}
 		completion_reward = {
+			SOV_succession_count_seats = yes
+			custom_effect_tooltip = SOV_sl_count_tt
 			country_event = {
 				id = sov_stalin_lives.20
 				days = 1
@@ -438,8 +536,22 @@ focus_tree = {
 		x = 44
 		y = 1
 		completion_reward = {
-			add_ideas = SOV_sl_gulag
 			set_country_flag = SOV_sl_projects_open
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = SOV
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
 		}
 		ai_will_do = {
 			factor = 10
@@ -489,10 +601,29 @@ focus_tree = {
 					instant_build = yes
 				}
 			}
-			set_temp_variable = {
-				sl_d = -5
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = SOV
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_building_construction = {
+					type = arms_factory
+					level = 1
+					instant_build = yes
+				}
 			}
-			SOV_sl_mal_change = yes
+			add_to_variable = {
+				SOV_pres_malenkov_relation = -20
+			}
+			clamp_variable = {
+				var = SOV_pres_malenkov_relation
+				min = -100
+				max = 100
+			}
 		}
 		ai_will_do = {
 			factor = 10
@@ -512,6 +643,16 @@ focus_tree = {
 			focus = SOV_sl_b0
 		}
 		completion_reward = {
+			custom_effect_tooltip = SOV_sl_b2_tt
+			hidden_effect = {
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_pervukhin
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_gosplan
+				}
+				SOV_pres_appoint = yes
+			}
 			SOV_sotu_ensure = yes
 			add_to_variable = {
 				SOV_sotu_planning_speed = 0.1
@@ -520,10 +661,8 @@ focus_tree = {
 			hidden_effect = {
 				force_update_dynamic_modifier = yes
 			}
-			set_temp_variable = {
-				sl_d = 5
-			}
-			SOV_sl_kag_change = yes
+			set_country_flag = SOV_sl_plan6
+			custom_effect_tooltip = SOV_sl_carry_plan_tt
 		}
 		ai_will_do = {
 			factor = 10
@@ -573,10 +712,23 @@ focus_tree = {
 					instant_build = yes
 				}
 			}
-			set_temp_variable = {
-				sl_d = 5
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = KAZ
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_building_construction = {
+					type = agri_industrial_complex
+					level = 1
+					instant_build = yes
+				}
 			}
-			SOV_sl_khr_change = yes
+			set_country_flag = SOV_sl_virgin
+			custom_effect_tooltip = SOV_sl_carry_virgin_tt
 		}
 		ai_will_do = {
 			factor = 10
@@ -641,10 +793,29 @@ focus_tree = {
 					instant_build = yes
 				}
 			}
-			set_temp_variable = {
-				sl_d = 5
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = SOV
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_building_construction = {
+					type = infrastructure
+					level = 1
+					instant_build = yes
+				}
 			}
-			SOV_sl_kag_change = yes
+			add_to_variable = {
+				SOV_pres_kaganovich_relation = 20
+			}
+			clamp_variable = {
+				var = SOV_pres_kaganovich_relation
+				min = -100
+				max = 100
+			}
 		}
 		ai_will_do = {
 			factor = 10
@@ -670,11 +841,37 @@ focus_tree = {
 			focus = SOV_sl_b5b
 		}
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = SOV_sl_gulag
-				remove_ideas = SOV_sl_gulag_3
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = SOV
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
 			}
-			add_ideas = SOV_sl_gulag_2
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = SOV
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_building_construction = {
+					type = industrial_complex
+					level = 1
+					instant_build = yes
+				}
+			}
+			add_stability = -0.05
 			add_ideas = Suchyi_voyny
 		}
 		ai_will_do = {
@@ -701,18 +898,10 @@ focus_tree = {
 			focus = SOV_sl_b5a
 		}
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = SOV_sl_gulag
-			}
-			hidden_effect = {
-				remove_ideas = SOV_sl_amnesty
-				remove_ideas = SOV_sl_amnesty_3
-			}
-			add_ideas = SOV_sl_amnesty_2
-			set_temp_variable = {
-				sl_d = 5
-			}
-			SOV_sl_khr_change = yes
+			add_manpower = 150000
+			add_stability = 0.05
+			set_country_flag = SOV_sl_amnesty
+			custom_effect_tooltip = SOV_sl_carry_amnesty_tt
 		}
 		ai_will_do = {
 			factor = 1
@@ -792,10 +981,33 @@ focus_tree = {
 			focus = SOV_sl_b4
 		}
 		completion_reward = {
-			add_tech_bonus = {
-				bonus = 0.5
-				uses = 1
-				category = rgo
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = SOV
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_resource = {
+					type = steel
+					amount = 8
+				}
+			}
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = SOV
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_resource = {
+					type = steel
+					amount = 8
+				}
 			}
 			random_owned_controlled_state = {
 				limit = {
@@ -812,10 +1024,6 @@ focus_tree = {
 					instant_build = yes
 				}
 			}
-			set_temp_variable = {
-				sl_d = 5
-			}
-			SOV_sl_kag_change = yes
 		}
 		ai_will_do = {
 			factor = 10
@@ -842,24 +1050,9 @@ focus_tree = {
 			date > 1955.10.01
 		}
 		completion_reward = {
-			if = {
-				limit = {
-					has_completed_focus = SOV_sl_b5b
-				}
-				hidden_effect = {
-					remove_ideas = SOV_sl_amnesty
-					remove_ideas = SOV_sl_amnesty_2
-				}
-				add_ideas = SOV_sl_amnesty_3
-			}
-			else = {
-				hidden_effect = {
-					remove_ideas = SOV_sl_gulag
-					remove_ideas = SOV_sl_gulag_2
-				}
-				add_ideas = SOV_sl_gulag_3
-			}
 			add_stability = 0.03
+			set_country_flag = SOV_sl_plan6
+			custom_effect_tooltip = SOV_sl_carry_plan_tt
 		}
 		ai_will_do = {
 			factor = 10
@@ -924,7 +1117,7 @@ focus_tree = {
 	}
 	focus = {
 		id = SOV_sl_c0
-		icon = GFX_generic_focus_politics_redrawing_the_map
+		icon = GFX_National_Populism
 		text_icon = Soviet_focus_style
 		search_filters = {
 			IC_FILTER
@@ -957,8 +1150,8 @@ focus_tree = {
 			focus = SOV_sl_c1b
 		}
 		completion_reward = {
-			add_ideas = SOV_sl_harsh
 			set_country_flag = SOV_sl_harsh
+			add_stability = -0.03
 		}
 		ai_will_do = {
 			factor = 10
@@ -981,7 +1174,6 @@ focus_tree = {
 			focus = SOV_sl_c1a
 		}
 		completion_reward = {
-			add_ideas = SOV_sl_lenient
 			set_country_flag = SOV_sl_lenient
 			add_to_variable = {
 				ukrainian_opinion = 3
@@ -1032,10 +1224,41 @@ focus_tree = {
 			add_to_variable = {
 				russian_opinion = 10
 			}
-			set_temp_variable = {
-				sl_d = 5
+			add_to_variable = {
+				SOV_pres_kaganovich_relation = 10
 			}
-			SOV_sl_kag_change = yes
+			clamp_variable = {
+				var = SOV_pres_kaganovich_relation
+				min = -100
+				max = 100
+			}
+			add_to_variable = {
+				ukrainian_opinion = -3
+			}
+			add_to_variable = {
+				uzbekistani_opinion = -3
+			}
+			add_to_variable = {
+				georgian_opinion = -3
+			}
+			add_to_variable = {
+				kazakhstani_opinion = -3
+			}
+			add_to_variable = {
+				estonian_opinion = -3
+			}
+			add_to_variable = {
+				latvian_opinion = -3
+			}
+			add_to_variable = {
+				lithuanian_opinion = -3
+			}
+			add_to_variable = {
+				armenian_opinion = -3
+			}
+			add_to_variable = {
+				azerbaijani_opinion = -3
+			}
 		}
 		ai_will_do = {
 			factor = 10
@@ -1185,20 +1408,15 @@ focus_tree = {
 		completion_reward = {
 			if = {
 				limit = {
-					has_completed_focus = SOV_sl_c1b
+					check_variable = {
+						SOV_sl_transfers > 4
+					}
 				}
-				hidden_effect = {
-					remove_ideas = SOV_sl_lenient
-				}
-				add_ideas = SOV_sl_lenient_2
+				add_stability = 0.10
 			}
 			else = {
-				hidden_effect = {
-					remove_ideas = SOV_sl_harsh
-				}
-				add_ideas = SOV_sl_harsh_2
+				add_stability = 0.03
 			}
-			add_stability = 0.03
 		}
 		ai_will_do = {
 			factor = 10
@@ -1215,7 +1433,13 @@ focus_tree = {
 		x = 68
 		y = 1
 		completion_reward = {
-			add_ideas = SOV_sl_terror
+			custom_effect_tooltip = SOV_sl_d0_tt
+			hidden_effect = {
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_kruglov
+				}
+				SOV_pres_dismiss = yes
+			}
 			set_country_flag = SOV_sl_trial14_open
 		}
 		ai_will_do = {
@@ -1236,8 +1460,25 @@ focus_tree = {
 			focus = SOV_sl_d0
 		}
 		completion_reward = {
+			custom_effect_tooltip = SOV_sl_d1_tt
+			hidden_effect = {
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_abakumov
+				}
+				SOV_pres_dismiss = yes
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_mgb
+				}
+				SOV_pres_remove_seat = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_ignatiev
+				}
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_mvd
+				}
+				SOV_pres_appoint = yes
+			}
 			add_command_power = 25
-			army_experience = 15
 		}
 		ai_will_do = {
 			factor = 10
@@ -1257,11 +1498,8 @@ focus_tree = {
 			focus = SOV_sl_d0
 		}
 		completion_reward = {
-			set_temp_variable = {
-				sl_d = -5
-			}
-			SOV_sl_mal_change = yes
-			add_political_power = 50
+			add_stability = -0.03
+			add_political_power = 100
 		}
 		ai_will_do = {
 			factor = 10
@@ -1281,23 +1519,22 @@ focus_tree = {
 			focus = SOV_sl_d0
 		}
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					is_core_of = SOV
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
+			capital_scope = {
+				create_unit = {
+					division = "name = \"MVD Pogranichnaya Diviziya 1\" division_template = \"Strelkovaya Diviziya\" start_experience_factor = 0.3 start_equipment_factor = 1"
+					owner = SOV
 				}
-				add_building_construction = {
-					type = bunker
-					level = 2
-					province = {
-						all_provinces = yes
-						limit_to_border = yes
-					}
-					instant_build = yes
+			}
+			capital_scope = {
+				create_unit = {
+					division = "name = \"MVD Pogranichnaya Diviziya 2\" division_template = \"Strelkovaya Diviziya\" start_experience_factor = 0.3 start_equipment_factor = 1"
+					owner = SOV
+				}
+			}
+			capital_scope = {
+				create_unit = {
+					division = "name = \"MVD Pogranichnaya Diviziya 3\" division_template = \"Strelkovaya Diviziya\" start_experience_factor = 0.3 start_equipment_factor = 1"
+					owner = SOV
 				}
 			}
 			random_owned_controlled_state = {
@@ -1319,7 +1556,25 @@ focus_tree = {
 					instant_build = yes
 				}
 			}
-			army_experience = 15
+			random_owned_controlled_state = {
+				limit = {
+					is_core_of = SOV
+					free_building_slots = {
+						building = industrial_complex
+						size > 0
+						include_locked = yes
+					}
+				}
+				add_building_construction = {
+					type = bunker
+					level = 2
+					province = {
+						all_provinces = yes
+						limit_to_border = yes
+					}
+					instant_build = yes
+				}
+			}
 		}
 		ai_will_do = {
 			factor = 10
@@ -1345,15 +1600,18 @@ focus_tree = {
 			focus = SOV_sl_d4b
 		}
 		completion_reward = {
+			custom_effect_tooltip = SOV_sl_d4a_tt
 			hidden_effect = {
-				remove_ideas = SOV_sl_terror
-				remove_ideas = SOV_sl_terror_3
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_molotov
+				}
+				SOV_pres_dismiss = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_mikoyan
+				}
+				SOV_pres_dismiss = yes
 			}
-			add_ideas = SOV_sl_terror_2
-			set_temp_variable = {
-				sl_d = 5
-			}
-			SOV_sl_kag_change = yes
+			add_stability = -0.10
 		}
 		ai_will_do = {
 			factor = 1
@@ -1379,14 +1637,23 @@ focus_tree = {
 			focus = SOV_sl_d4a
 		}
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = SOV_sl_terror
+			add_stability = 0.05
+			add_to_variable = {
+				SOV_pres_molotov_relation = 30
 			}
-			hidden_effect = {
-				remove_ideas = SOV_sl_law
-				remove_ideas = SOV_sl_law_3
+			clamp_variable = {
+				var = SOV_pres_molotov_relation
+				min = -100
+				max = 100
 			}
-			add_ideas = SOV_sl_law_2
+			add_to_variable = {
+				SOV_pres_mikoyan_relation = 30
+			}
+			clamp_variable = {
+				var = SOV_pres_mikoyan_relation
+				min = -100
+				max = 100
+			}
 		}
 		ai_will_do = {
 			factor = 10
@@ -1435,22 +1702,22 @@ focus_tree = {
 			focus = SOV_sl_d5
 		}
 		completion_reward = {
-			if = {
-				limit = {
-					has_completed_focus = SOV_sl_d4b
+			custom_effect_tooltip = SOV_sl_d6_tt
+			hidden_effect = {
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_kgb
 				}
-				hidden_effect = {
-					remove_ideas = SOV_sl_law
-					remove_ideas = SOV_sl_law_2
+				SOV_pres_add_seat = yes
+				set_temp_variable = {
+					pres_char = SOV_pres_char_id_ignatiev
 				}
-				add_ideas = SOV_sl_law_3
+				set_temp_variable = {
+					pres_min = SOV_pres_min_id_kgb
+				}
+				SOV_pres_appoint = yes
 			}
-			else = {
-				hidden_effect = {
-					remove_ideas = SOV_sl_terror
-					remove_ideas = SOV_sl_terror_2
-				}
-				add_ideas = SOV_sl_terror_3
+			set_variable = {
+				SOV_pres_ignatiev_faction = SOV_sl_fav
 			}
 		}
 		ai_will_do = {
@@ -1468,7 +1735,8 @@ focus_tree = {
 		x = 82
 		y = 0
 		completion_reward = {
-			add_ideas = SOV_sl_molotov
+			set_country_flag = SOV_sl_abroad_open
+			add_war_support = 0.03
 		}
 		ai_will_do = {
 			factor = 10
@@ -1488,7 +1756,10 @@ focus_tree = {
 			focus = SOV_sl_f0
 		}
 		completion_reward = {
-			navy_experience = 25
+			PRC = {
+				give_military_access = SOV
+			}
+			set_country_flag = SOV_sl_lushun
 			if = {
 				limit = {
 					country_exists = PRC
@@ -1496,10 +1767,11 @@ focus_tree = {
 				PRC = {
 					add_opinion_modifier = {
 						target = SOV
-						modifier = small_decrease
+						modifier = medium_decrease
 					}
 				}
 			}
+			navy_experience = 25
 		}
 		ai_will_do = {
 			factor = 10
@@ -1519,11 +1791,7 @@ focus_tree = {
 			focus = SOV_sl_f0
 		}
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = SOV_sl_molotov
-				remove_ideas = SOV_sl_molotov_3
-			}
-			add_ideas = SOV_sl_molotov_2
+			set_country_flag = SOV_sl_yug_open
 			if = {
 				limit = {
 					country_exists = YUG
@@ -1531,10 +1799,11 @@ focus_tree = {
 				YUG = {
 					add_opinion_modifier = {
 						target = SOV
-						modifier = medium_decrease
+						modifier = large_decrease
 					}
 				}
 			}
+			army_experience = 15
 		}
 		ai_will_do = {
 			factor = 10
@@ -1554,8 +1823,8 @@ focus_tree = {
 			focus = SOV_sl_f0
 		}
 		completion_reward = {
-			add_war_support = 0.03
-			set_country_flag = SOV_sl_austria_kept
+			set_global_flag = SOV_sl_austria_kept
+			set_country_flag = SOV_sl_austria_open
 		}
 		ai_will_do = {
 			factor = 10
@@ -1575,9 +1844,10 @@ focus_tree = {
 			focus = SOV_sl_f0
 		}
 		completion_reward = {
+			add_nuclear_bombs = 5
 			add_tech_bonus = {
 				bonus = 0.5
-				uses = 2
+				uses = 1
 				category = nuclear_reactor
 			}
 		}
@@ -1602,15 +1872,30 @@ focus_tree = {
 			focus = SOV_sl_f2
 		}
 		completion_reward = {
-			SOV_sotu_ensure = yes
-			add_to_variable = {
-				SOV_sotu_trade_opinion_factor = 0.1
-				tooltip = SOV_BRZ_sotu_trade_opinion_factor_tt
-			}
+			custom_effect_tooltip = SOV_sl_f5_tt
 			hidden_effect = {
-				force_update_dynamic_modifier = yes
+				set_temp_variable = {
+					New_sphere_leader = SOV.id
+				}
+				if = {
+					limit = {
+						country_exists = PRC
+						has_government = communism
+					}
+					PRC = {
+						add_to_sphere = yes
+					}
+				}
+				if = {
+					limit = {
+						country_exists = VIN
+						has_government = communism
+					}
+					VIN = {
+						add_to_sphere = yes
+					}
+				}
 			}
-			set_country_flag = SOV_sl_egypt_open
 		}
 		ai_will_do = {
 			factor = 10
@@ -1660,11 +1945,14 @@ focus_tree = {
 			focus = SOV_sl_f6
 		}
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = SOV_sl_molotov
-				remove_ideas = SOV_sl_molotov_2
+			every_country = {
+				limit = {
+					check_variable = {
+						Sphere_Leader = SOV.id
+					}
+				}
+				give_military_access = SOV
 			}
-			add_ideas = SOV_sl_molotov_3
 		}
 		ai_will_do = {
 			factor = 10
