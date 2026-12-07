@@ -119,7 +119,7 @@ n('W19','The Border Garrison',50,2,50,['W6a|W6b'],tag='lever',fx=['Divisions on 
 n('W20','Pact Armies on Alert',51.5,2,50,['W8'],tag='lever',fx=['Readiness +1'],was=['New'])
 n('W21','A Ring of Allies',50.25,3,50,['W19','W20'],tag='lever',fx=['Needs the border and the Pact settled: Readiness +1'],was=['New'])
 START, END = '1974.6.18', '1984.12.20'
-ORDER = ('W0 U1 E1 I1 H1 E2a U10 I2 I4 I10 W1 H2b E4 W2 H3 U2 W3 E3 E7 U5b I3 I5 U3 H7 H4 E8 W4 W17 U4 W15 U8 U11 I6a I7 E9 U9 I8 I9 W6a W18 W19 W5 E5 E6 W7a W13 H5 H6 W14 U6 W9 U7 W10 W8 W20 W21 W11 W12a').split()
+ORDER = ('W0 U1 E1 E2a E3 H1 H2b H7 H3 H4 W1 I1 E4 W2 U10 U2 W3 I2 I4 I10 E7 U5b U3 I3 I5 E8 W4 W17 U4 W15 U8 U11 I6a I7 E9 U9 I8 I9 W6a W18 W19 W5 E5 E6 W7a W13 H5 H6 W14 U6 W9 U7 W10 W8 W20 W21 W11 W12a').split()
 META = dict(
     out='ustinov_tree_draft.html', title='Ustinov Tree Draft',
     hero_h='Ustinov after Zhukov, 1974 to 1984: guns first, ready for any war',

@@ -24,13 +24,13 @@ GID = {x['id']: 'SOV_zh_' + x['id'].lower() for x in N}
 
 def tree_of(x):
     if x['k'] == 'obj': return 'plan_power' if x['x'] < 10.5 else 'plan_econ'
-    return 'union' if x['x'] >= 42 else 'coup'
+    return 'union' if x['x'] >= 46 else 'coup'
 TREES = {
     'coup': dict(id='SOV_Zhukov_Coup', file='SOV_Zhukov_Coup.txt'),
     'union': dict(id='SOV_Zhukov_Union', file='SOV_Zhukov_Union.txt'),
 }
 ROOT = {'plan_power': 'A0', 'plan_econ': 'B0'}
-XOFF = {'plan_power': 0, 'plan_econ': 0, 'coup': 0, 'union': -21}   # plans use game x 0-40; clicked focuses start at 44
+XOFF = {'plan_power': 0, 'plan_econ': 0, 'coup': 0, 'union': -25}   # plans use game x 0-40; clicked focuses start at 44
 
 # ---------- the forces and the Old Guard, read from the effect text ----------
 WORDS = [('Old Guard up', 'SOV_zh_old_guard_up'), ('Old Guard down', 'SOV_zh_old_guard_down')]
@@ -81,6 +81,11 @@ EXTRA = {
     'W6b': [OP('CZE', 'medium_increase')],
     'W7': [OP('RAJ', 'medium_increase')], 'W8': [OP('WGR', 'medium_increase')], 'W9': [OP('USA', 'small_increase')],
     'W10': [OP('EGY', 'medium_increase')],
+    'A8': ['army_experience = 25'], 'R5': ['add_to_variable = { russian_opinion = 5 }'],
+    'F10': [OP('PRC', 'small_increase')], 'W11': [OP('USA', 'small_increase')],
+    'W12': [OP('RAJ', 'small_increase'), OP('PAK', 'small_increase')], 'W13': [OP('VIN', 'small_increase'), OP('RAJ', 'small_increase')],
+    'W16': [OP('PRC', 'medium_increase')], 'W14': ['add_stability = 0.01'], 'W15': ['navy_experience = 15'],
+    'G6': ['add_political_power = 25'], 'G7': ['army_experience = 25'], 'S4': ['add_war_support = 0.02'], 'S7': ['add_manpower = 50000'],
 }
 OBJ_REWARD = {'AR': ['add_breakthrough_points = { specialization = specialization_space value = 1 }'], 'AN': ['navy_experience = 10'],
               'AV': ['air_experience = 10'], 'AG': ['army_experience = 10'], 'AW': ['army_experience = 10'],

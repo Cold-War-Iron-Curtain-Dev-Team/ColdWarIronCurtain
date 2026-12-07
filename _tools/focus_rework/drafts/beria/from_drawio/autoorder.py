@@ -14,15 +14,22 @@ while True:
     dated = sorted([x for x in av if x['f']], key=lambda x: D(x['f']))
     due = [x for x in dated if D(x['f']) <= t]
     pend = sorted([x for x in N if x['f'] and x['id'] not in done and x['id'] not in excl], key=lambda x: D(x['f']))
-    anc = set()
-    if pend:
-        st = [pend[0]['id']]
+    def ancestors(k):
+        out, st = set(), [k]
         while st:
-            k = st.pop()
-            for p in by[k]['pre'] if k in by else []:
-                q = p.split('|')[0]  # first alternative only
-                if q not in anc: anc.add(q); st.append(q)
-    und = sorted([x for x in av if not x['f']], key=lambda x: (x['id'] not in anc, x['y'], x['x']))
+            for g in by[st.pop()]['pre']:
+                alts = [q for q in g.split('|') if q in by and q not in excl]
+                if not alts or any(q in done for q in alts): continue
+                q = alts[0]
+                if q not in out: out.add(q); st.append(q)
+        return {a for a in out if a not in done}
+    # rank undated focuses by the most urgent dated focus they lead to (its date minus the work still needed)
+    urg = {}
+    for x in pend:
+        A = ancestors(x['id'])
+        s = (D(x['f']) - t).days - sum(by[a]['c'] for a in A)
+        for a in A: urg[a] = min(urg.get(a, 10**6), s)
+    und = sorted([x for x in av if not x['f']], key=lambda x: (urg.get(x['id'], 10**6), x['y'], x['x']))
     if due: c = due[0]
     elif und and not (dated and t + dt.timedelta(und[0]['c']) > D(dated[0]['f']) + dt.timedelta(20)): c = und[0]
     elif dated: c = dated[0]

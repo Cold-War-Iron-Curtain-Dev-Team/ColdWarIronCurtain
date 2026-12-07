@@ -129,7 +129,7 @@ n('W18','Comecon Discipline',51.5,2,50,['W6'],tag='lever',fx=['Bloc debts called
 n('W21','The Amur Border Treaty',49.5,3,50,['W14'],tag='initiative',fx=['The Zhenbao line settled with Beijing'],was=['SOV_Andropov: Prepare Arkhipov Delegation'],lk=[['Sends','event to PRC']])
 n('W19','A Bloc without Illusions',50.75,3,50,['W14','W18'],tag='lever',fx=['Needs the China line and Poland settled: bloc stability'],was=['New'])
 START, END = '1974.6.18', '1984.2.9'
-ORDER = ('W0 P0 C0 K0 R0 W13 C1 C2 C3 Q1 Q3 W1 K1 K2 W2 K3 R1a Q2 W4 D1 R2 C4 C5 C6 Q4 Q5 Q6 K1a K2b W3 K3a K4 W17 R3 D2a R4 W20 C7b C9 Q9 Q8 R5 W14 W21 C8 Q11 R8 K6 W5a W16 Q7 W7 W8 W6 W18 W9b D3 W19 R9 W10 Q10 W11 W12a').split()
+ORDER = ('W0 P0 K0 K1 K2 K3 K1a K2b K3a W13 Q3 W1 R0 D1 W2 D2a C0 Q2 W4 Q5 C1 C2 C3 Q1 R1a R2 C4 C5 C6 W3 W17 K4 Q4 Q6 R3 R4 W20 C7b C9 Q9 Q8 R5 W14 W21 C8 Q11 R8 K6 W5a W16 Q7 W7 W8 W6 W9b W18 D3 W19 R9 W10 Q10 W11 W12a').split()
 META = dict(
     out='andropov_tree_draft.html', title='Andropov Tree Draft',
     hero_h='Andropov after Zhukov, 1974 to 1984: discipline, reform and a new constitution',
