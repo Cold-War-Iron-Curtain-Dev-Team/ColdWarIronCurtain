@@ -11,7 +11,8 @@ Design drafts made with the method in `Cold War Iron Curtain/Focus_Tree_Rework_S
 | `ustinov/` | Jun 1974 to Dec 1984 (alternate history, after Zhukov) | 53 | 34 |
 | `andropov/` | Jun 1974 to Feb 1984 (alternate history, after Zhukov) | 52 | 34 |
 | `zhemchuzhina/` | Nov 1961 to Apr 1970 (alternate history: neo-Stalinist coup after Zhukov) | 62 | 34 |
-| `troika/` | Mar 1953 to Feb 1956 (historical succession, replaces SOV_Troika) | 71 | 34 |
+| `troika/` | Mar 1953 to Feb 1956 (historical succession: Beria arrested, Khrushchev against Malenkov; replaces SOV_Troika) | 69 | 34 |
+| `malenkov/` | Feb 1956 to Jan 1988 (alternate history: the European Socialist Union, replaces SOV_Beria_Malenkov) | 142 | 34 |
 | `beria/` | Jul 1953 to the XXIII Congress (alternate history, two chapters) | 118 | 51 |
 
 ## Making a draft
