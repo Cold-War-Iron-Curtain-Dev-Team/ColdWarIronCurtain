@@ -1,5 +1,47 @@
-const EV=[['1966.05','Beria retires after the XXIII Congress','Event; the Quadrumvirate tree loads','Beria draft: XXIII Congress'],['1967.06.05','The Six-Day War','Existing SIX_DAYS_WAR events','None'],['1968.04.05','The Prague Spring','Existing prague_spring events','None'],['1969.03.02','Zhenbao Island','Existing zhenbao_island event','None'],['1973.10.17','The oil embargo','Existing oil crisis content','None'],['1977.10.07','The 1977 Constitution: the first check','Focus with the Balance check; Razlatsky event if broken','None'],['1979.12','The Afghan revolution and war','Existing AFG_Revolution and AFG_War events','None'],['1980.08.14','The Gdansk strike','Existing cwic_collapse chain','None'],['1986.04.26','Chernobyl','Existing event','None'],['1987.11.07','The 1987 Union Congress: the second check','Focus; Bakatin or the violent collapse','Plan: Bakatin 1987']];
-const MV=[['1977 to 1991','Razlatsky\'s tree (if the balance breaks)','not drafted'],['1987 to 1991','Bakatin\'s tree, and the collapse wars','not drafted']];
-const DF=[['No Quadrumvirate content exists','No tree, leaders or events for Kruglov, Ryasnoy, Merkulov or Meshyk after 1965','This draft'],['Nothing follows Beria\'s Union','The Beria trees end at the XXIII Congress (1966)','The Quadrumvirate tree loads there']];
-const INB=[['Six-Day War','SIX_DAYS_WAR events','Arm the Arabs / Mediate in the Middle East'],['Prague Spring','prague_spring events','Let the Prague Spring Bloom / Operation Danube'],['Zhenbao clash','zhenbao_island','Talks after Zhenbao'],['WGR: Ostpolitik','WGR_60s focuses','The Moscow Treaty with Bonn'],['Solidarity: Warsaw will not act','cwic_collapse.5','Let Warsaw Handle It / Intervene Against Solidarity'],['Afghan revolution','AFG_Revolution events','Stay Out of / Intervene in Afghanistan']];
-const FLG=[['Indochina_War_Over','Indochina content','Aid to Hanoi'],['cwic_space_joint_agreed','space race content','Apollo-Soyuz'],['AFGHANISTAN_SOV_WAR','Afghanistan_War.txt','set by Intervene in Afghanistan'],['Solidarity_Crushed, CWIC_collapse_halted','CWIC_Soviet_Collapse','Intervene Against Solidarity stops the chain'],['CWIC_is_fiscal_crisis, CWIC_is_stagflation, CWIC_is_debt_trap','economy','The 1987 Union Congress check'],['russian_opinion','Troika and Beria content','The republics branches']];
+const EV=[
+['1966.05','Beria retires after the XXIII Congress','Event; the Quadrumvirate tree loads','Beria draft: XXIII Congress'],
+['1966.08.15','FIAT signs for the Volga car works','The Togliatti Deal (Italy gets an event)','SOV_Brezhnev: VAZ Automobile Plant'],
+['1967.06.05','The Six-Day War','Arm the Arabs / Mediate','SIX_DAYS_WAR events'],
+['1967.10','The Shchekino experiment','The Shchekino Method','SOV_Brezhnev: Spread the Shchekino Method'],
+['1968.06','Sakharov\'s Reflections circulate','Let Sakharov Speak / The Sakharov Question','Sakharov.1 (Brezhnev tree)'],
+['1968.04 to 08','The Prague Spring','Let It Bloom / Operation Danube','prague_spring events'],
+['1969.03.02','Zhenbao Island clash','Talks with China after Zhenbao','Zhenbao_Island_Incident.txt'],
+['1970.08.12','Moscow Treaty with West Germany','The Moscow Treaty with Bonn','WGR_60s Ostpolitik'],
+['1971.03.30','XXIV Congress, the Peace Programme','Resolutions of the XXIV Congress','SOV_Brezhnev: Resolutions of the XXIVth Congress'],
+['1971.07.29','Comecon Comprehensive Programme','Comecon Comprehensive Programme','SOV_Brezhnev focus of the same name'],
+['1972.05.26','Basic Principles and SALT I','The Basic Principles and SALT I','Breznev_Events SALT'],
+['1973.04.02','Production associations decree','Production Associations','SOV_Brezhnev: Production Associations Decree'],
+['1973.10.17','The oil embargo','Sell Oil in the Crisis','None'],
+['1975.07.15','Apollo-Soyuz','Apollo-Soyuz','cwic_space_joint_agreed'],
+['1975.08.01','Helsinki Final Act','The Helsinki Final Act','SOV_Brezhnev: Basket Three Commitments'],
+['1975.11.30','Leningrad reactor accident','The Leningrad Reactor Incident','SOV_Brezhnev: Assess the Leningrad Nuclear Incident'],
+['1976.02.24','XXV Congress','Report to the XXV Congress','SOV_Brezhnev: Report to the XXVth Congress'],
+['1976.05.12','Moscow Helsinki Group founded','The Helsinki Watch Groups','SOV_Brezhnev: Arrest the Helsinki Watch Groups'],
+['1977.07.06','Kruglov dies (real date)','Event: his seat is filled','soviet_leader_change pattern'],
+['1977.10.07','The new Constitution','The 1977 Constitution: first check','SOV_Brezhnev: The New Soviet Constitution'],
+['1978.04.14','Georgian language protests','The Georgian Language Protests','Tblisi events (later riots)'],
+['1979.12.12','Politburo decides on Afghanistan','Stay Out / Intervene','AFG_Revolution, AFGHANISTAN_SOV_WAR'],
+['1980.07.19','Moscow Olympics','The Moscow Olympics','SOV_Brezhnev: Prepare / Open the Moscow Olympics'],
+['1980.08.31','Gdansk Agreement','Let Warsaw Handle It / Intervene','CWIC_Soviet_Collapse Solidarity chain'],
+['1981.02.23','XXVI Congress','Resolutions of the XXVI Congress','SOV_Brezhnev: Resolutions of the XXVIth Congress'],
+['1981.11.20','Urengoy gas deal','The Urengoy Pipeline Deal','SOV_Brezhnev: The Urengoy Pipeline Deal'],
+['1981.11.30','Geneva INF talks open','The Euromissile Talks','SOV_Andropov: Open Geneva Talks (SOV_AND.10)'],
+['1982.05.24','The Food Programme','The Food Programme','SOV_Brezhnev: The Food Programme'],
+['1982.10','The Eliseevsky case','The Eliseevsky Case','SOV_Andropov decision SOV_Eliseevsky_Case'],
+['1982.12','Samantha Smith\'s letter; Shchelokov falls','Samantha Smith; The Shchelokov Case','SOV_SamanthaSmith.2; SOV_Shchelokov_Case'],
+['1983.06','Cotton affair; Law on Labour Collectives','The Cotton Affair; The Law on Labour Collectives','SOV_Andropov focuses'],
+['1983.09.01','KAL 007 shot down','Korean Air Lines Flight 007','Existing KAL events'],
+['1984.02.13','The ailing leadership (Chernenko years)','The Ailing Collective: Merkulov\'s seat','soviet_leader_change.6 and .7'],
+['1986.02.25','XXVII Congress','Resolutions of the XXVII Congress','SOV_Ogarkov: XXVIIth CPSU Congress'],
+['1986.04.26','Chernobyl','Chernobyl','flavorsov.3'],
+['1986.12.16','Alma-Ata protests','The Alma-Ata Protests','None'],
+['1987.11.07','The Union Congress','The 1987 Union Congress: second check','None']];
+const MV=[['1977 to 1991','Razlatsky\'s tree (if the balance breaks)','not drafted'],['1987 to 1991','Bakatin\'s tree, and the collapse wars','not drafted'],['Plan reviews','Reuse SOV_BRZ_fyp_score from the Brezhnev tree','game files']];
+const DF=[
+['Generic reform nodes','Draft 1 invented most of its reforms','Draft 2 takes them from the Brezhnev tree\'s real experiments, carried through instead of toned down'],
+['No historical calendar','Few dated focuses in chapter 2','Congresses, plans, Andropov\'s cases, KAL 007, Samantha Smith, Chernobyl and Alma-Ata keep their real dates'],
+['Members were abstract','One flat focus per member','Each member plays a real Politburo part (Kosygin, Andropov, Suslov, Shcherbytsky) with a two-step branch'],
+['No Chernenko parallel','Nothing for 1984-85','The Ailing Collective: Merkulov (born 1895) fails, as the old guard did'],
+['Plans unconnected','Objectives were invented','Objectives use the Brezhnev tree\'s real projects (VAZ, KamAZ, Tyumen, BAM, Kursk) and Ustinov\'s computerization']];
+const INB=[['Six-Day War','SIX_DAYS_WAR events','Arm the Arabs / Mediate'],['Prague Spring','prague_spring events','Let It Bloom / Operation Danube'],['Zhenbao clash','zhenbao_island','Talks with China'],['Ostpolitik','WGR_60s focuses','The Moscow Treaty with Bonn'],['Afghan revolution','AFG_Revolution events','Stay Out / Intervene'],['Solidarity','cwic_collapse.5','Let Warsaw Handle It / Intervene'],['US letter and Geneva','SOV_AND.10 to the USA','The Euromissile Talks'],['Samantha Smith','SOV_SamanthaSmith events','Samantha Smith']];
+const FLG=[['Indochina_War_Over','Indochina content','Missile Transfers to Vietnam'],['cwic_space_joint_agreed','space race content','Apollo-Soyuz'],['AFGHANISTAN_SOV_WAR','Afghanistan_War.txt','set by Intervene in Afghanistan'],['Solidarity_Crushed','CWIC_Soviet_Collapse','set by Intervene Against Solidarity'],['uzbekistani_opinion and other republic opinions','existing republic variables','moved by the cotton and republic focuses; read by the 1987 check']];

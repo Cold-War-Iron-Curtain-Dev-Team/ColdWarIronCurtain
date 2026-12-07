@@ -14,3 +14,13 @@ Kruglov, Ryasnoy, Merkulov and Meshyk after Beria's Union, from the team's leade
 
 - No game files. The two meters, the Razlatsky and Bakatin trees and the collapse wars are not built.
 - Objective targets are proposals; progress numbers are samples. Nothing was tested in game.
+
+## Draft 2 (7 Dec 2026)
+
+Rebuilt on the mod's own late-Soviet trees (`SOV_Brezhnev`, `SOV_Brezhnev_live`, `SOV_Andropov`, `SOV_Ustinov`, `SOV_Ogarkov`) and the Soviet historical events. Every `was` line names the existing focus a node continues.
+
+- Each member plays a real Politburo part: Kruglov as Kosygin, Ryasnoy as Andropov, Merkulov as Suslov, Meshyk as Shcherbytsky.
+- The reforms Brezhnev's tree offers and then tones down (Kosygin, Shchekino, Khudenko, family contracts, cooperative workshops, OGAS) are carried through here.
+- Chapter 2 keeps the real calendar: congresses, Andropov's corruption cases, the Law on Labour Collectives, Geneva, Samantha Smith, KAL 007, Chernobyl, Alma-Ata. "The Ailing Collective" is the Chernenko-years parallel.
+- Objectives use the Brezhnev tree's real projects (VAZ, KamAZ, Tyumen, BAM, Kursk) and the existing `computerization` variable.
+- `ORDER` comes from `../beria/from_drawio/autoorder.py data.py 1966.5.1 1987.12.31`.
