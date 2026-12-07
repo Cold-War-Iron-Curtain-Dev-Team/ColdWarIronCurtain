@@ -30,6 +30,8 @@ Read these files before judging anything else.
 - **Kaganovich and Khrushchev** (`SOV_Kaganovich.txt`, `SOV_Khruschev.txt`): a good standard that would be the best with more diplomacy. Thin foreign policy is the mod's most common weakness.
 - **The target** is the USA content (short per-president term trees such as `USA_Eisenhower_1952.txt` over shared `USA_FP_50s.txt`, `USA_50s_MIL.txt`, `USA_CIA_50s.txt`) and the depth of The New Order, built with our mechanics: a short tree telling the current government's story over long-lived shared branches, where focuses are story beats with an event or a real choice.
 
+- **The worked example** is the Stalin refactor draft in `_tools/focus_rework/stalin_draft/` (branch `focus-tree-experiments`): two objective plans (the existing Five-Year Plan and a new Arsenal of Socialism), a clicked political and foreign tree wired to other countries' requests and world flags, and a timing check of the historical path. Read its `README.md` and open `stalin_tree_draft.html` before reworking a Tier 1 family.
+
 Depth means every focus matters, not that every tree is large. Grow a tree only when it lacks a whole dimension, usually diplomacy.
 
 ## 3. Repository constraints
@@ -53,7 +55,27 @@ Rough baseline (crude parser; re-measure per unit): 7,000 focuses with empty or 
 
 ## 4. Design principles
 
-- **A focus is a decision or a story beat.** No tradeoff, no event, and a reward nobody would miss means filler: merge it or give it something to say. Chains of stability, political power and one factory are the main thing to remove.
+The tree has been doing every job at once: clock, history book, military progression, diplomacy and politics. Short focuses forced about 100 per tree, which forced filler; story that belonged in events went into focuses, so events were filled with trivia news. The rules below give each tool one job.
+
+- **One job per tool.**
+  - **Focus**: a commitment only this country makes. Slow, costly, closes something.
+  - **Decision**: something either side could start, or a repeatable lever.
+  - **Event chain**: what follows from a commitment, or what happens to the country anyway. Reactive, can branch, can fail, the other side answers.
+  - **News**: the world changed in a way that matters to the receiver.
+- **The initiative rule.** If one country takes the initiative toward another, the initiator gets **one** focus and the receiver gets events. If either country could start it, it is a decision on both sides; whoever takes it becomes the initiator and the same event chain runs. If nobody chooses it, it is an event (date, trigger or on_action). One initiative is at most one focus: a chain runs from the opening move to its result (accepted, refused, counter-offer, failure). An outcome that opens a genuinely new commitment is a new chain and may have its own focus. No mirror focuses: two trees must not both carry "Treaty with X".
+- **The focus pays for the commitment, the chain pays for the outcome.** A refused offer must not make a 50-day focus worthless: the focus reward is the stance, the mechanic shift or the unlocked decisions; the event chain grants the deal. If the deal is already impossible or already done, the focus bypasses.
+- **Story chains are events, not focus columns.** "Ask for aid → negotiate → sign → implement" is one focus and an event chain with AI responses, `random_days` timing and a failure branch. Convert such columns where you find them (section 8, Pass 2).
+- **History is delivered by events.** Things that happen whatever the player does fire as events; the tree holds the player's response. Never use a focus to announce history or to fill a date gap.
+- **A focus is a decision or a story beat.** Each focus must be a choice that closes options, a push on the country's central mechanic, or an unlock (decisions, missions, a branch). If deleting it would leave only a gap, it is filler: merge it or give it something to say. Chains of stability, political power and one factory are the main thing to remove.
+- **One central mechanic per country.** The political branch plays around one existing system (balance of power, Congress, Presidium, a struggle, the budget, a country-specific system): every political focus moves it, adds a lever to it, or commits to how it resolves. Flat bonuses and news-delivery focuses go. If the country has no fitting system, do not invent one (section 5): propose it in the report.
+- **Foreign policy answers the world.** Before writing a country's foreign branch, list what other content already asks of it and what it reacts to:
+  - requests: `grep -rnE "<TAG> = \{ country_event" common/national_focus events` lists every focus and event in other families that sends this country an event; note the asking focus, the event id and its options;
+  - situations: the global flags and loaded trees that describe the world it lives in (`korean_war`, `ROC_Victory`, `Germany_Unified_Neutral`, another country's revolution flag, `has_focus_tree` of a partner's alternate tree).
+  Under the initiative rule those requests stay events. The country's focuses decide how it answers: a stance focus sets a flag, and the partner's event options read it (availability and `ai_chance`), so the tree is about how this government responds, historically and off-history. Situational focuses open on the world flags (`available`) and close on them (`bypass`), including off-history situations other content can create (a Nationalist China, a unified Korea, a revolutionary Iran, a red France). Every foreign focus names its links in the audit (answers, reads, sends, feeds); one with no link to another country's content needs a reason. Editing the partner's event options is a shared-file change: ledger it as a hook with the flag name.
+- **Foreign policy is goals, not errands.** Write outward focuses as goals ("Secure the Canal"), with `bypass` when the world already matches and `bypass_effect` giving a smaller or different payoff. A stance focus ("Lean West") unlocks the diplomacy as decisions in an existing category, instead of a column of "Befriend X" focuses. Bypass on another country's flags links trees without a branch per pair.
+- **Objective branches for the plan and the army.** Economy and military branches may be objective branches, like the Soviet Five-Year Plan (`SOV_50s_Industry.txt`): every focus has `available` that never passes and a `bypass` of in-game targets (buildings, resources, equipment, divisions, technologies, flags set by other branches), and pays out through `bypass_effect`. They cost no focus time, so the clickable tree is left for internal and foreign policy. Lay an objective branch out like the Five-Year Plan: one always-bypassed root, one head per theme (army, air force, air defence, navy, allies...), the same number of objectives under each head grouped by theme, and one capstone that needs them all; symmetric, so the player reads the plan at a glance. Objectives may read flags that clicked focuses set (a political focus that founds a force opens the objective to arm it), and the capstone sets a flag later content reads. Each target must show its progress: a `custom_trigger_tooltip` per condition reading current against target from scripted localisation, variables refreshed by one monthly effect for human players, and, for a large plan, a progress inlay window like the Presidium panel. A met target sends the player a local news event naming the reward. Bloc leaders may add bloc objectives measured on their sphere members. Trees without an objective branch keep military branches short (about 8 to 12 focuses) and about supply: who the country arms itself from and what that dependency costs.
+- **The clicked tree is a real tree.** With the plan and army moved to objectives, internal and foreign policy carry the tree: several branches each, forks with three outcomes where history had them, sub-branches that read each other's flags, and off-history paths worth taking. Aim for roughly twice as many focuses as one playthrough can reach, so two games differ.
+- **Size follows content.** Clicked focuses: about 50 to 70 for Tier 1, 25 to 40 for Tier 2, 15 to 25 for Tier 3, plus any objective branches. Split a long era with the existing tree swaps, never by padding.
 - **Rewards move systems the player watches.** "Expand rural clinics" raises the healthcare spending level, not stability. Vanilla rewards are fine when they are the honest effect, wrong as the default.
 - **Money is a budget, not a price tag.** Focuses do not charge or hand out lump sums. A policy costs what it costs because it raises a spending level, changes a tax bracket, raises development spending, or takes on debt, and the player lives with that every month. Other prices: a spirit with a real malus, a sphere commitment, a rival's opinion, a closed branch.
 - **Conservative, still fun.** Small numbers, few of them. Political power, stability, war support and opinion are the easiest rewards to overdo: use them sparingly and never as the main payoff. One or two meaningful effects per focus beats six; a tree's total bonuses should not make the country a different size by the end. The fun comes from choices and consequences, not from stacking.
@@ -61,9 +83,10 @@ Rough baseline (crude parser; re-measure per unit): 7,000 focuses with empty or 
 - **No arbitrary cross-branch gates.** Do not lock a focus behind focuses in an unrelated branch (e.g. a party congress needing air-defence, submarine and fighter focuses; a purge needing the armed-forces focus). Gate within the branch through `prerequisite`, and on the world through dates, flags or situations. A cross-branch `has_completed_focus` is allowed only when the story needs it, and then it gets a `custom_trigger_tooltip`. Remove arbitrary ones you find.
 - **No surprises.** Anything player-visible shows in the tooltip. Meaningful `hidden_effect` gets a `custom_effect_tooltip`; non-obvious `available` conditions get a plain-language `custom_trigger_tooltip`; exclusive choices show where each leads.
 - **Survive an off-history game.** Gate on world state (who exists, who rules, which flag), with dates only as a floor. Give outward-looking focuses a `bypass` or alternate reward. A focus that can never unlock or bypass is a softlock.
-- **Pace to the tree's lifespan.** Read NDefines.NFocus.FOCUS_POINT_DAYS from common/defines/IC_Defines.lua (currently 5). Multiply each focus cost by that value and compare the playable core against the time before the next swap. Narrative focuses suit cost 3 to 5, big industrial or reform focuses 8 to 10.
+- **Fewer, longer focuses.** Read NDefines.NFocus.FOCUS_POINT_DAYS from common/defines/IC_Defines.lua (currently 5). Multiply each focus cost by that value and compare the playable core against the time before the next swap. The old 20 to 35 day norm (cost 4 to 7) made the trees long and thin; it existed because the mod was slow, and it no longer is. Bands: cost 7 (35 days) for reactive or minor steps, 10 (50 days) as the default, 15 (75 days) for major reforms and realignments. Length signals weight. Decisions, missions and the country's mechanic fill the time between focuses, not more focuses.
+- **Historical timing still holds.** Longer, fewer focuses must not push history off its dates. Fixed-date history (a death, an election, a treaty signed by others, a war starting) is an event on its date, never a focus the player must reach in time. A focus tied to a dated moment (a party congress, a plan launch, a treaty the country signs) uses the date as a floor in `available` and must be reachable by then: sum the costs along the historical path (`ai_will_do` with `is_historical_focus_on`) from tree start, add the expected idle days, and check that each dated focus becomes available within about a month of its date and is not reached long before it. If the path is too long, cut or shorten focuses ahead of it; if too short, the date floor holds it and the gap is filled by decisions or by the branch beside it, not by filler. Write the dated focuses and their target dates in the audit, and the walked timeline in the report.
 - **Layout is information.** Politics left, then economy, military, foreign policy right. Use `relative_position_id`, no overlaps, exclusive focuses adjacent. Leave a coherent layout alone.
-- **Diplomacy has two ends.** The focus sends an event, the other country answers, and the answer changes sphere membership, a treaty, aid, or a flag both trees read.
+- **Diplomacy has two ends.** Per the initiative rule: the initiator's focus sends an event, the other country answers with a real choice (accept, refuse, counter-offer; each with `ai_chance` an AI receiver would believably pick), and the answer changes sphere membership, a treaty, aid, or a flag both trees read. The chain ends with one news event, `local` tier unless it changes the balance of the Cold War.
 - **The AI plays too.** Every fork needs `ai_will_do` respecting `is_historical_focus_on` and game rules. `ai_national_focuses` in an AI plan overrides `ai_will_do`; AI-only limits go in `available` behind `is_ai = no`. Tree and `common/ai_strategy_plans/` must agree; `Historical_AI_Rework_Documentation.md` is the model.
 - **Text is content.** Every focus gets a title and a two-to-four sentence description in period voice that does not restate the reward. A short true description beats a long vague one.
 
@@ -121,7 +144,7 @@ Leave intelligence alone: no operative, operation, agency, decryption or intel-n
 - **Opinion**: `small_`, `medium_`, `large_`, `huge_` + `increase` / `decrease` (10/25/50/100). `large_increase` is used 1,700 times: default to `small_`, reserve `large_` and `huge_` for treaties and ruptures, and do not hand out opinion on every diplomatic focus.
 - **Equipment**: `send_equipment`, `add_equipment_to_stockpile`, `PRODUCER = { cwic_supply_<type>_equipment_<n> = yes }`.
 - **Space**: `add_breakthrough_points = { specialization = specialization_space value = N }`; replace leftover `add_tech_bonus` for the deleted category.
-- **News and super events**: plain `news_event`; a new `major = yes` one needs a row in `_tools/news_tiers/news_tiers.csv` (shared). Fire existing super events only.
+- **News and super events**: plain `news_event`; a new `major = yes` one needs a row in `_tools/news_tiers/news_tiers.csv` (shared). Fire existing super events only. Tiers (`CWIC_News_Relevance_Triggers.txt`): `world` for events that change the Cold War for everyone; `regional` (involved, or same continent) for bloc and regional events; `local` (involved only) for bilateral outcomes and domestic news. About 94% of tagged events are `regional` today, so a player still sees every story on their continent: pick the narrowest honest tier and do not default to `regional`. Cultural and trivia news (film releases, sports, celebrities) is `local` or cut. A popup must offer a choice, change something for the receiver, or warn about something that will reach them; if it does none, ledger it as a CSV retag or a cut. Never send story beats that belong to a chain as news.
 - **Balance of power**: exists for DDR, WGR, FRA, ICE, INO, JAP, MAL, NEP, PRC, SOV. Move it with `add_power_balance_value`. Create none.
 - **Country-specific systems** (US Congress, Soviet Presidium and Five-Year Plans, Japanese Diet, Wirtschaftswunder, Vietnamese campaigns...): list the country's files in `scripted_effects`, `scripted_triggers`, `scripted_guis`, `decisions`, `dynamic_modifiers`, `bop` first and use them. Never call one country's system from another.
 
@@ -134,7 +157,7 @@ DEFCON has no content effect. Dual Faction GUI is disabled. Espionage is under `
 Check five links per unit.
 
 1. **Readers.** About 115 files outside `national_focus` test `has_completed_focus` on about 360 ids. Grep the mod before touching an id.
-2. **Events.** A focus matching a scripted historical event fires it, is bypassed by it, or is gated behind it, never duplicates it.
+2. **Events.** A focus matching a scripted historical event fires it, is bypassed by it, or is gated behind it, never duplicates it. A focus that only announces history becomes that event (or is cut if the event exists).
 3. **Other trees.** For each focus naming another country, find the other end and connect them with a shared flag or event. If it is missing, log the hook (section 7); do not edit the other family.
 4. **Neighbours in time.** The next tree reads the flags, spirits and situations the old one left.
 5. **The world.** Existence-check every foreign scope and decide what happens if that country is gone or hostile.
@@ -146,7 +169,8 @@ Check five links per unit.
 - Build the manifest: live files grouped into families, each with a tier, owned files, and what loads it.
 - Write the lint (section 9) into `_tools/focus_rework/` and take a baseline.
 - Add the missing wrappers in one shared file, with tooltips: a named-sphere trigger (the rest of the sphere API exists, section 5); a step effect for development spending; a properly named water-tier effect that `terraforming_or_something_idk` forwards to. Wrappers only call existing code.
-- Fix shared conventions and append them to this document: search filters (nearly everything uses `IC_FILTER` today; check what the interface defines), cost bands, spending and tax step sizes by tier, loc file naming (most tags already have `<TAG>_focus_l_english.yml`; use it).
+- Fix shared conventions and append them to this document: search filters (nearly everything uses `IC_FILTER` today; check what the interface defines), cost bands (section 4 sets 7 / 10 / 15), spending and tax step sizes by tier, loc file naming (most tags already have `<TAG>_focus_l_english.yml`; use it).
+- Ask the human to run `event cwic_news_test.1` in game (`events/CWIC_News_Relevance_Test.txt`). The `regional` and `local` news tiers assume `FROM` is the firing country inside `show_major`; until confirmed, do not build on those tiers beyond tagging.
 
 **Tiers:**
 
@@ -162,7 +186,7 @@ Check five links per unit.
 
 **Commits:** workers do not commit. You commit one family at a time after review. No pull request unless asked.
 
-**Review:** a second agent sees only the diff and this document, and looks for nonexistent identifiers, broken references, softlocks, unexplained effects, mismatched rewards, inflated bonuses, flat money, influence remnants, hand-written sphere variables, volunteer strategy injections, intelligence calls, historical errors and unjustified removals.
+**Review:** a second agent sees only the diff and this document, and looks for nonexistent identifiers, broken references, softlocks, unexplained effects, mismatched rewards, inflated bonuses, flat money, influence remnants, hand-written sphere variables, volunteer strategy injections, intelligence calls, historical errors and unjustified removals. Also: filler left in, initiatives with more than one focus, mirror focuses across trees, receiver events with no real choice, focuses that only announce history, costs outside the section 4 bands without reason, dated focuses unreachable by their date on the historical path, and news defaulted to `regional`.
 
 **Ask the human** before deleting or replacing a tree, changing a referenced id, restructuring a Tier 1 family beyond its audit, or when two families' designs conflict.
 
@@ -176,38 +200,44 @@ You are reworking one focus tree family in CWIC; your files and tier are below. 
 - where the story has holes;
 - a 0 to 3 score with one line of evidence each for: tradeoffs, CWIC mechanics, modifier range, clarity, diplomacy, integration, AI, localisation and icons, layout, off-history robustness;
 - defects: empty rewards, stub or missing effects, flat money, influence calls, missing loc, undefined icons, softlocks, duplicate blocks;
+- every focus tagged as **choice**, **lever** (moves the central mechanic), **unlock**, **initiative** (opens a two-ended chain), **history delivery**, **generic bonus** or **filler**, with counts per tag. The last three are the cut, merge and convert list;
+- focus columns that are really event chains, and initiatives that use more than one focus;
+- the country's central mechanic, or that it has none;
+- inbound requests: every other family's focus or event that sends this country an event (asking focus, event id, current options), and the world flags it should react to;
+- the dated focuses and events on the historical path, each with its target date and the day the current tree actually reaches it;
 - a branch-by-branch plan with reasons.
 
-Wait for approval if the plan adds or removes more than a quarter of the tree or restructures it.
+Wait for approval if the plan adds or removes more than a quarter of the tree or restructures it. Under section 4 many weak trees will shrink by more than that: expect it, and show the tag counts that justify it.
 
 **Pass 2: rework, in priority order.**
 
 1. Fix what is broken.
-2. Replace generic rewards, flat money and influence calls with the fitting mechanic from section 5, setting every input.
-3. Give spirits modifiers that describe the policy, drawn from the full documented range (not intelligence), at modest values.
-4. Add tradeoffs through the budget, spirits and closed branches.
-5. Build diplomacy: patrons and spheres, aid, borders and claims, blocs, neighbours, the UN. Two-ended, not opinion alone.
-6. Connect per section 6.
-7. Make every lock and effect explain itself.
-8. Add `ai_will_do` to every fork; the AI follows history on historical mode.
-9. Fix costs against lifespan, and layout and filters to the shared conventions.
-10. Write titles and descriptions for every focus you own and everything you add.
+2. Apply section 4's tools: cut or merge filler; turn history-delivery focuses into events; collapse each multi-focus initiative into one focus plus an event chain (receiver events, decline option, result on both sides); replace "Befriend X" columns with a goal or stance focus that unlocks decisions; rewrite outward focuses with `bypass` and `bypass_effect`; move costs into the 7 / 10 / 15 bands, then re-time the historical path (section 4, Historical timing).
+3. Replace generic rewards, flat money and influence calls with the fitting mechanic from section 5, setting every input.
+4. Give spirits modifiers that describe the policy, drawn from the full documented range (not intelligence), at modest values.
+5. Add tradeoffs through the budget, spirits and closed branches.
+6. Build diplomacy: patrons and spheres, aid, borders and claims, blocs, neighbours, the UN. Two-ended, not opinion alone.
+7. Connect per section 6.
+8. Make every lock and effect explain itself.
+9. Add `ai_will_do` to every fork; the AI follows history on historical mode.
+10. Check costs against lifespan, and fix layout and filters to the shared conventions.
+11. Write titles and descriptions for every focus you own and everything you add.
 
 Rules:
 
 - **Keep focus and tree ids.** If one must change, grep the mod, fix what you own, ledger the rest.
 - **Preserve intent.** Improve thin paths; do not delete them. List every cut or merge with a reason.
 - **Match the tier.** No growth without a named gap.
-- **No substantial new content.** Do not add new focus branches or new event chains. Fix, tighten and wire what exists; a single focus or event to close a named gap is fine. Put ideas for new branches or chains in the report as suggestions instead.
+- **No substantial new content.** Do not add new focus branches or new event chains. Fix, tighten and wire what exists; a single focus or event to close a named gap is fine. Converting an existing focus column into one focus plus an event chain (section 4) is restructuring, not new content: the chain carries the same story beats. Put ideas for new branches or chains in the report as suggestions instead.
 - **Icons:** reuse defined sprites (the country's own first), list focuses needing art, never point at an undefined sprite.
 - **New ids and events** follow the family's prefix and namespace.
 - **New events** have a title, description, a visible effect, `ai_chance` where options differ, and a caller. Events sent abroad include a decline option and a result on both sides.
 - Follow the file's formatting.
 
-**Pass 3: verify and report.** Run the lint on touched files. Read each changed focus as a player, walk each exclusive path to its end, and walk the tree once with the country's main ally and enemy gone. Report:
+**Pass 3: verify and report.** Run the lint on touched files. Read each changed focus as a player, walk each exclusive path to its end, walk the historical path day by day against the target dates (`_tools/focus_rework/stalin_draft/sched.py` does this from a list of costs, floors and deadlines), and walk the tree once with the country's main ally and enemy gone. Report:
 
 - changes by branch;
-- before and after counts: focuses, days, empty rewards, missing loc, flat-money and influence calls, focuses using a CWIC mechanic, distinct modifiers in the family's spirits, permanent national spirits at start and at tree end on each main path, diplomacy focuses, forks with AI weighting;
+- before and after counts: focuses, days, empty rewards, missing loc, flat-money and influence calls, focuses using a CWIC mechanic, distinct modifiers in the family's spirits, permanent national spirits at start and at tree end on each main path, diplomacy focuses, forks with AI weighting, average focus length in days, focuses per section 4 tag, focuses converted to events or decisions, news events retagged or cut;
 - shared-file changes as exact edits;
 - hooks created or wanted;
 - cuts and merges; focuses needing art;
