@@ -34,4 +34,4 @@ It is a static pass: the sender is the nearest preceding `id`, scopes come from 
 
 ## Drafts
 
-- `drafts/burma/`: pilot, see its README.
+- `drafts/burma/`, `drafts/bcp/`, `drafts/yansa/`: the Burma family; how they fit together is in `burma.md`.

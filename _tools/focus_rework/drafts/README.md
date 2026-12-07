@@ -4,15 +4,11 @@ Design drafts made with the method in `Cold War Iron Curtain/Focus_Tree_Rework_S
 
 | Draft | Period | Clicked focuses | Objectives |
 |---|---|---|---|
-| `stalin/` | 23 May 1949 to 5 Mar 1953 | 73 | 30 |
-| `romania/` | 23 May 1949 to 5 Mar 1953 | 45 | 34 |
-| `quadrumvirate/` | May 1966 to Nov 1987 (alternate history, two chapters) | 96 | 34 |
-| `zhukov/` | Mar 1959 to Jun 1974 (alternate history: coup against Beria, two chapters) | 65 | 34 |
-| `ustinov/` | Jun 1974 to Dec 1984 (alternate history, after Zhukov) | 53 | 34 |
-| `andropov/` | Jun 1974 to Feb 1984 (alternate history, after Zhukov) | 52 | 34 |
-| `zhemchuzhina/` | Nov 1961 to Apr 1970 (alternate history: neo-Stalinist coup after Zhukov) | 62 | 34 |
-| `troika/` | Mar 1953 to Feb 1956 (historical succession, replaces SOV_Troika) | 71 | 34 |
-| `beria/` | Jul 1953 to the XXIII Congress (alternate history, two chapters) | 118 | 51 |
+| `burma/` | 23 May 1949 to 2 Mar 1962 (BRM, U Nu) | 88 | 34 |
+| `bcp/` | 23 May 1949 to 1 Jan 1960 (Burmese Communist Party) | 59 | 34 |
+| `yansa/` | 23 May 1949 to spring 1961 (KMT remnants in Burma) | 56 | 34 |
+
+The Soviet and Romanian drafts this method came from are on branch `focus-tree-experiments`.
 
 ## Making a draft
 
