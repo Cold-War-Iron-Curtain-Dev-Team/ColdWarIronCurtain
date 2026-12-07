@@ -51,6 +51,7 @@ h1,h2,h3{font-family:"Roboto Condensed",sans-serif;line-height:1.1;text-wrap:bal
 .showhist .node:not(.h):not(.obj){opacity:.35}
 .node.sel .plate{outline:2px solid #fff}
 .inlay{position:absolute;background:linear-gradient(#1c2328,#151a1e);border:2px solid #4b5d6a;box-shadow:0 6px 20px #000c;padding:10px 12px}
+.ff{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}.ff th,.ff td{border:1px solid #33424d;padding:4px 6px;text-align:left;vertical-align:top;white-space:normal!important}.ff th{color:#cfdbe3;font:700 13px 'Roboto Condensed'}.inlay p{font-size:13.5px;margin:6px 0 0}
 .inlay h3{font-size:17px;color:#cfdbe3;margin:0 0 2px}.inlay small{color:var(--mute);font-size:13px}
 .inlay .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px;margin-top:8px}
 .ir{display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;gap:6px;align-items:center;font-size:13px;cursor:pointer}
@@ -177,14 +178,15 @@ const pct=o=>o.reduce((a,[_,c,t])=>a+Math.min(1,c/t),0)/o.length;
 const ZONES=META.zones;
 const BR=META.branches;
 const cv=document.getElementById('cv'),ln=document.getElementById('ln'),tree=document.getElementById('tree'),tip=document.getElementById('tip');
-const W=META.cols*CW+20,H=TOP+8*RH+90;cv.style.width=W+'px';cv.style.height=H+'px';
+const W=META.cols*CW+20,H=TOP+(META.rows||8)*RH+90;cv.style.width=W+'px';cv.style.height=H+'px';
 const px=f=>[f.x*CW+10,TOP+f.y*RH];
 const ring=k=>({obj:'#33424d',ev:'#333'}[k]);
-const col=f=>f.k!=='focus'?ring(f.k):f.x<META.split?'#8e1b16':'#1f3d55';
-const glyph=f=>f.k==='obj'?'M-9 8v-9l5-3v3l5-3v3l5-3v-6h3v18z':f.k==='ev'?'M-8-8l16 16M8-8l-16 16':f.x<META.split?'M0-11l3 7h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z':'M0-11a11 11 0 1 0 .1 0zM-11 0h22M0-11c-6 6-6 16 0 22M0-11c6 6 6 16 0 22';
+const isF=f=>(META.foreign||[]).some(([a,b])=>f.x>=a&&f.x<=b)||(!!META.split&&f.x>=META.split);
+const col=f=>f.k!=='focus'?ring(f.k):isF(f)?'#1f3d55':'#8e1b16';
+const glyph=f=>f.k==='obj'?'M-9 8v-9l5-3v3l5-3v3l5-3v-6h3v18z':f.k==='ev'?'M-8-8l16 16M8-8l-16 16':!isF(f)?'M0-11l3 7h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z':'M0-11a11 11 0 1 0 .1 0zM-11 0h22M0-11c-6 6-6 16 0 22M0-11c6 6 6 16 0 22';
 let h=ZONES.map(([n,a,b])=>`<div class="zone" style="left:${a*CW+4}px;width:${(b-a+1)*CW-4}px">${n}</div>`).join('');
 h+=BR.map(([n,a,b,o])=>`<div class="bh${o?' o':''}" style="left:${a*CW+10}px;width:${(b-a+1)*CW-16}px">${n}</div>`).join('');
-h+=N.map(f=>{const [l,t]=px(f),p=f.obj?pct(f.obj):0,dn=f.obj&&p>=1,stroke=f.k==='focus'&&f.x>=META.split||f.k==='ev';
+h+=N.map(f=>{const [l,t]=px(f),p=f.obj?pct(f.obj):0,dn=f.obj&&p>=1,stroke=f.k==='focus'&&isF(f)||f.k==='ev';
 return `<button class="node${f.alt?' alt':''}${f.k==='obj'?' obj':''}${dn?' done':''}${f.k==='ev'?' ev':''}${f.h?' h':''}" id="n-${f.id}" style="left:${l}px;top:${t+26}px">
 <svg class="ic" viewBox="-29 -25 58 50" aria-hidden="true"><polygon points="-24,-20 24,-20 28,0 24,20 -24,20 -28,0" fill="${col(f)}" stroke="${f.k==='obj'?'#7f97a8':'#c9a45c'}" stroke-width="2"/><path d="${glyph(f)}" fill="${stroke?'none':'#f1dfb6'}" stroke="#f1dfb6" stroke-width="${stroke?1.8:0}"/></svg>
 <span class="plate">${esc(f.n)}</span>${f.obj?`<span class="pg"><i style="width:${Math.round(p*100)}%"></i></span>`:''}${f.c?`<span class="days">${f.c}d</span>`:''}${f.lk&&f.lk.length?`<span class="lkb" title="links to other content">⇄ ${f.lk.length}</span>`:''}<span class="ord">${f.h||''}</span></button>`}).join('');
@@ -192,6 +194,7 @@ return `<button class="node${f.alt?' alt':''}${f.k==='obj'?' obj':''}${dn?' done
 const objs=N.filter(f=>f.k==='obj'&&f.obj.length&&!/^(E0|M0)$/.test(f.id));
 const ir=f=>{const p=pct(f.obj);return `<div class="ir" data-id="${f.id}"><span>${esc(f.n)}</span><span class="pg" style="width:92px;margin:0"><i style="width:${Math.round(p*100)}%;${p>=1?'background:var(--ok)':''}"></i></span><b>${Math.round(p*100)}%</b></div>`};
 h+=`<div class="inlay" id="inlay" style="left:10px;top:${TOP+META.inlay[0]*RH+20}px;width:${META.inlay[1]*CW-20}px"><h3>Plan Fulfilment</h3><small>Inlay mock (focus_inlay_windows) · sample values · click a row</small><div class="g">${objs.map(ir).join('')}</div></div>`;
+if(META.panel){const P=META.panel;h+=`<div class="inlay" style="left:${P.x*CW+10}px;top:${TOP+P.y*RH}px;width:${P.w*CW-20}px">${P.html}</div>`}
 cv.insertAdjacentHTML('beforeend',h);
 // lines
 let s='';const cx=f=>px(f)[0]+52,top=f=>px(f)[1]+26,bot=f=>px(f)[1]+26+(f.obj?94:86);
@@ -205,7 +208,7 @@ const fmt=d=>{if(!d)return'';const [y,m,dd]=d.split('.').map(Number);return dd?n
 const num=v=>v<1&&v>0?v.toFixed(2):Number(v).toLocaleString('en-GB');
 const show=id=>{const f=by[id];document.querySelectorAll('.node.sel').forEach(n=>n.classList.remove('sel'));document.getElementById('n-'+id).classList.add('sel');
 let m=f.k==='obj'?'<span class="chip o">objective · no focus time</span>':f.k==='ev'?'<span class="chip">event</span>':`<span class="chip">${f.c} days · cost ${f.c/5}</span><span class="chip t">${f.t}</span>`;
-if(f.f)m+=`<span class="chip">from ${fmt(f.f)}</span>`;if(f.u)m+=`<span class="chip">until ${fmt(f.u)}</span>`;if(f.h)m+=`<span class="chip" style="background:#5b4520">historical step ${f.h}</span>`;if(f.alt)m+='<span class="chip">off-history</span>';
+if(f.f)m+=`<span class="chip">from ${fmt(f.f)}</span>`;if(f.u)m+=`<span class="chip">until ${fmt(f.u)}</span>`;if(f.h)m+=`<span class="chip" style="background:#5b4520">${META.path_label||'historical step'} ${f.h}</span>`;if(f.alt)m+='<span class="chip">off-history</span>';
 let c='';if(f.obj){c=`<h4>Objectives (bypass when all are met)</h4>`+f.obj.map(([l,v,t])=>{const ok=v>=t,w=Math.min(100,Math.round(v/t*100));return `<div class="cond"><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span><span>${esc(l)}: <b>${num(v)}</b> / ${num(t)}</span><span class="bx"><i class="${ok?'y':''}" style="width:${w}%"></i></span></div>`}).join('')}
 tip.innerHTML=`<h3>${esc(f.n)}</h3><div class="meta">${m}</div>${c}<h4>${f.obj?'Reward (bypass_effect)':'Effects'}</h4><ul>${f.fx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${f.lk&&f.lk.length?`<h4>Links to other countries' content</h4>`+f.lk.map(([k,v])=>`<div class="lkr"><span class="chip" style="background:${lkc[k]||'#2a221a'}">${esc(k)}</span><span>${esc(v)}</span></div>`).join(''):''}${f.w.length?`<h4>Current focus</h4><ul>${f.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`};
 cv.addEventListener('click',e=>{const b=e.target.closest('.node,.ir');if(b)show(b.dataset.id||b.id.slice(2))});

@@ -10,6 +10,7 @@ r = lambda *p: open(os.path.join(*p), encoding='utf-8').read()
 data = r(folder, 'data.json')
 meta = json.loads(data)['META']
 page = r(HERE, 'template.html')
+meta.setdefault('path_btn', 'Show historical path')
 meta['nav'] = ''.join(f'<button class="nav" data-x="{x}">{html.escape(n)}</button>' for n, x in meta['nav'])
 for k, v in meta.items():
     if isinstance(v, str):
