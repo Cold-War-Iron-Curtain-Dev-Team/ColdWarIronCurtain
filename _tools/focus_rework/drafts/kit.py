@@ -65,6 +65,12 @@ PLANS = {
         'E': (FOS(170), [('The Urengoy Pipeline', FOS(180)), ('Fast Reactors', NUC(9))]),
         'D': (MIL(110), [('Parity Kept', ICBM(1000)), ('The Tu-160', BOMB(100))]),
         'L': (WEL(12), [('The Shops Filled', STAB(75)), ('A Shorter Queue', WEL(13))])}),
+    12: ('The Twelfth Five-Year Plan', '1986.1.1', '1990.12.31', (0, 0), {
+        'I': (CIV(260), [('Acceleration', CIV(270)), ('Machine Building First', CIV(280))]),
+        'A': (AGR(750), [('Gosagroprom', AGR(775)), ('Family Leases', AGR(800))]),
+        'E': (FOS(180), [('Siberian Gas for Europe', FOS(190)), ('Safer Reactors', NUC(10))]),
+        'D': (MIL(110), [('Parity Kept', ICBM(1000)), ('Reasonable Sufficiency', NUKES(8000))]),
+        'L': (WEL(13), [('A Flat for Every Family by 2000', STAB(70)), ('The Shops Filled', WEL(14))])}),
 }
 FYP_COND, FYP_REWARD = {}, {}
 

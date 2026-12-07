@@ -7,13 +7,14 @@ missed, or the path runs past END. Usage: python sched.py stalin
 """
 import datetime as dt, json, os, sys
 
-SLIP = 35
+SLIP = 35  # a draft may set SLIP (the late trees share a dated world branch and allow 90)
 folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), sys.argv[1])
 src = os.path.join(folder, 'data.py')
 d = type('Draft', (), {})()
 ns = {}
 exec(compile(open(src, encoding='utf-8').read(), src, 'exec'), ns)  # no import: no stale .pyc
 d.__dict__.update(ns)
+SLIP = getattr(d, 'SLIP', SLIP)
 
 D = lambda s: dt.date(*map(int, s.split('.')))
 by = {x['id']: x for x in d.N}

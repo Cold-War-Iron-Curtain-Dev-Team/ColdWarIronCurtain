@@ -14,8 +14,8 @@ EXTRA = {'P14': ['country_event = { id = sov_molotov2.20 days = 1 }'], 'D3a': ['
 cfg = kit.kit_cfg(gg, N, 'SOV_mo_', EXTRA, meters=[CPSU])
 HEIR = lambda name, pic, ideo: 'retire_country_leader = yes ' + kit.leader(name, pic, ideo)
 CHOICES = {20: ('Molotov Retires', 'At ninety-four, Vyacheslav Molotov asks the Central Committee to release him. The last of Lenin\'s comrades leaves the Kremlin.',
-                [('Shepilov: spread communism.', HEIR('Dmitry Shepilov', 'Dmitry_Shepilov_80s.dds', 'SOV_stalinism'), 'has_country_flag = SOV_mo_heir_shepilov'),
-                 ('Kaganovich: improve the Union\'s image.', HEIR('Lazar Kaganovich', 'Lazar_Kaganovich_80s.dds', 'SOV_stalinism'), 'NOT = { has_country_flag = SOV_mo_heir_shepilov }')])}
+                [('Shepilov: spread communism.', HEIR('Dmitry Shepilov', 'Dmitry_Shepilov_80s.dds', 'SOV_stalinism') + ' SOV_sh_init = yes load_focus_tree = { tree = SOV_Shepilov keep_completed = no }', 'has_country_flag = SOV_mo_heir_shepilov'),
+                 ('Kaganovich: improve the Union\'s image.', HEIR('Lazar Kaganovich', 'Lazar_Kaganovich_80s.dds', 'SOV_stalinism') + ' SOV_k5_init = yes load_focus_tree = { tree = SOV_Kaganovich_Late keep_completed = no }', 'NOT = { has_country_flag = SOV_mo_heir_shepilov }')])}
 LOAD = ('country_event = {\n\tid = sov_molotov2.10\n\thidden = yes\n\ttrigger = { original_tag = SOV has_focus_tree = SOV_Molotov has_country_flag = SOV_MOL_XXIII_congress date > 1966.09.01 }\n'
         '\tmean_time_to_happen = { days = 1 }\n\tfire_only_once = yes\n\timmediate = { load_focus_tree = { tree = SOV_Molotov_Second keep_completed = yes } }\n}\n')
 INLAY = '\tinlay_window = {\n\t\tid = SOV_Molotov_presidium_inlay\n\t\tposition = { x = 2250 y = 20 }\n\t}\n'

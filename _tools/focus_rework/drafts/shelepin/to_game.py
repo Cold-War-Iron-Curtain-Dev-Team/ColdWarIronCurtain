@@ -26,11 +26,11 @@ def heir(name, pic):
     return 'retire_country_leader = yes ' + kit.leader(name, pic)
 CHOICES = {
     20: ('Egorychev Takes Over', 'The Congress is over and Shelepin asks to be released. Nikolai Egorychev, the Moscow party boss and his oldest ally, is the Komsomol group\'s candidate.',
-         [('The network delivers the vote.', heir('Nikolai Egorychev', 'Nikolai_Egorychev_80s.dds') + ' add_political_power = 100', 'check_variable = { SOV_sp_net > 49 }'),
-          ('The old guard names its price.', heir('Nikolai Egorychev', 'Nikolai_Egorychev_80s.dds') + ' add_stability = -0.05', 'check_variable = { SOV_sp_net < 50 }')]),
+         [('The network delivers the vote.', heir('Nikolai Egorychev', 'Nikolai_Egorychev_80s.dds') + ' add_political_power = 100 SOV_eg_init = yes load_focus_tree = { tree = SOV_Egorychev keep_completed = no }', 'check_variable = { SOV_sp_net > 49 }'),
+          ('The old guard names its price.', heir('Nikolai Egorychev', 'Nikolai_Egorychev_80s.dds') + ' add_stability = -0.05 SOV_eg_init = yes load_focus_tree = { tree = SOV_Egorychev keep_completed = no }', 'check_variable = { SOV_sp_net < 50 }')]),
     21: ('Semichastny Takes Over', 'Shelepin retires. Vladimir Semichastny, once his deputy at the Komsomol and the KGB, is the candidate of the network.',
-         [('The network delivers the vote.', heir('Vladimir Semichastny', 'Vladimir_Semichastny_80s.dds') + ' add_political_power = 100', 'check_variable = { SOV_sp_net > 49 }'),
-          ('The old guard names its price.', heir('Vladimir Semichastny', 'Vladimir_Semichastny_80s.dds') + ' add_stability = -0.05', 'check_variable = { SOV_sp_net < 50 }')]),
+         [('The network delivers the vote.', heir('Vladimir Semichastny', 'Vladimir_Semichastny_80s.dds') + ' add_political_power = 100 SOV_se_init = yes load_focus_tree = { tree = SOV_Semichastny keep_completed = no }', 'check_variable = { SOV_sp_net > 49 }'),
+          ('The old guard names its price.', heir('Vladimir Semichastny', 'Vladimir_Semichastny_80s.dds') + ' add_stability = -0.05 SOV_se_init = yes load_focus_tree = { tree = SOV_Semichastny keep_completed = no }', 'check_variable = { SOV_sp_net < 50 }')]),
 }
 if __name__ == '__main__':
     kit.write_shared_plans(gg)

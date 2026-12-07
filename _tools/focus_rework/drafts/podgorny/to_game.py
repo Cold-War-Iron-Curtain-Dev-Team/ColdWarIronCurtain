@@ -26,8 +26,8 @@ CHOICES = {
         [('Brezhnev keeps the Secretariat.', 'add_stability = 0.02'),
          ('Podgorny takes the Secretariat.', PODGORNY)]),
     20: ('Podgorny Retires', 'At eighty Nikolai Podgorny asks the Central Committee to release him. Andrei Gromyko, foreign minister for a quarter of a century, is the only candidate both the army and the ministries accept.',
-         [('Gromyko inherits a disciplined economy.', GROMYKO + ' add_political_power = 100', 'check_variable = { SOV_pg_disc > 59 }'),
-          ('Gromyko inherits a tired country.', GROMYKO + ' add_stability = -0.03', 'check_variable = { SOV_pg_disc < 60 }')]),
+         [('Gromyko inherits a disciplined economy.', GROMYKO + ' add_political_power = 100 SOV_gm_init = yes load_focus_tree = { tree = SOV_Gromyko keep_completed = no }', 'check_variable = { SOV_pg_disc > 59 }'),
+          ('Gromyko inherits a tired country.', GROMYKO + ' add_stability = -0.03 SOV_gm_init = yes load_focus_tree = { tree = SOV_Gromyko keep_completed = no }', 'check_variable = { SOV_pg_disc < 60 }')]),
 }
 if __name__ == '__main__':
     kit.write_shared_plans(gg)

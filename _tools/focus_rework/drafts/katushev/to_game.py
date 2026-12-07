@@ -32,7 +32,7 @@ CHOICES = {
          [('Gorbachev inherits a purged Party.', 'add_stability = 0.05 add_political_power = 100 set_country_flag = SOV_kt_clean_party', 'check_variable = { SOV_kt_kag < 20 }'),
           ('Gorbachev inherits a split Party.', 'add_stability = -0.03 set_country_flag = SOV_kt_split_party', 'check_variable = { SOV_kt_kag > 19 }')]),
 }
-GORB = 'retire_country_leader = yes ' + kit.leader('Mikhail Gorbachev', 'Mikhail_Gorbachev_80s_ML.dds', 'stalinism') + ' set_country_flag = SOV_gorbachev_stalinist'
+GORB = 'retire_country_leader = yes ' + kit.leader('Mikhail Gorbachev', 'Mikhail_Gorbachev_80s_ML.dds', 'stalinism') + ' set_country_flag = SOV_gorbachev_stalinist SOV_gs_init = yes load_focus_tree = { tree = SOV_Gorbachev_Stalinist keep_completed = no }'
 
 if __name__ == '__main__':
     kit.write_shared_plans(gg)
