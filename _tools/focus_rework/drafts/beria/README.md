@@ -1,6 +1,6 @@
 # Beria tree refactor draft (alternate history, 1953 to 1966)
 
-Beria in power from Stalin's death (5 March 1953) to the XXIII Congress. Open `beria_tree_draft.html`.
+Beria in power from Stalin's death (5 March 1953, when his faction leads the Presidium) to the XXIII Congress. Open `beria_tree_draft.html`.
 
 ## Sources
 
@@ -28,8 +28,8 @@ Beria in power from Stalin's death (5 March 1953) to the XXIII Congress. Open `b
 - `SOV_Beria_Struggle.txt` (chapter 1), `SOV_Beria_Union.txt` (chapter 2), `SOV_Beria_Plans.txt` (the three plans as shared focuses), `SOV_Zhukov_Coup.txt`.
 - The Four Forces: variables `SOV_beria_mvd` (1-4) and `SOV_beria_army`, `_people`, `_party` (0-3), effects in `SOV_Beria_Forces_Effects.txt`, the check trigger in `SOV_Beria_Forces_Triggers.txt`, the Four Forces decision category (Analyze, Fund Sergo's Projects).
 - Events `sov_beria.1` (housing), `.2` (Zhukov's coup, loads the coup tree), `.3` (XXI Congress, loads chapter 2); localisation in `SOV_Beria_l_english.yml`.
-- `events/SovietUnion_Historical_Events.txt`: Stalin's death (`soviet_leader_change.1`, first option) now makes Beria leader with State of Emergency, starts the Four Forces and loads `SOV_Beria_Struggle`.
-- `SOV_Stalin_tree.txt`: the Troika shared focus is commented out, so the old Troika tree is shelved. `SOV_Troika.txt` is back to its original text.
+- `events/SovietUnion_Historical_Events.txt`: Stalin's death has three outcomes. Arrest the Beria Clique: Stalin survives. Beria's faction holding at least as many Presidium seats as Malenkov's and Khrushchev's: Beria leads with State of Emergency, the Four Forces start and `SOV_Beria_Struggle` loads. Otherwise the historical Troika (`SOV_Troika.txt`, unchanged).
+- Seats come from the existing Stalin Presidium system. `SOV_Stalin_tree.txt` gains Elevate Malenkov / Lean on Beria after the Leningrad purge, and the Mingrelian Affair costs Beria Kruglov's seat. Beria wins with Lean on Beria and the JAC branch instead of the Mingrelian Affair (`common/scripted_effects/SOV_Stalin_Succession_Effects.txt`).
 - The Austrian State Treaty focus now opens with the Moscow Memorandum (15 Apr 1955), so it no longer collides with the Warsaw Treaty.
 
 ## Not done or not checked
