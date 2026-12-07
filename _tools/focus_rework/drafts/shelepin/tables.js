@@ -1,0 +1,5 @@
+const EV=[["1971.03.30", "Kaganovich line: XXIII Congress", "soviet_leader_change.9 B", "Kaganovich tree"], ["1971.09.11", "Khrushchev line: Khrushchev dies", "soviet_leader_change.10, Shelepin option", "IC_scripted_effects"], ["1977.10.07", "The new constitution", "Adopt the Constitution", "New"], ["1981.02.23", "Kaganovich line: Egorychev", "The 1981 Party Congress", "sov_shelepin.20"], ["1984.03.01", "Khrushchev line: Semichastny", "The Succession", "sov_shelepin.21"]];
+const MV=[["1981 to 1991", "Egorychev: self-management, reform the constitution", "not drafted"], ["1984 to 1991", "Semichastny: fix the Union", "not drafted"]];
+const DF=[["soviet_leader_change.9 B made Shelepin leader with no tree", "The Kaganovich line stopped in 1971", "Now loads this tree"], ["soviet_leader_change.10 had only Mikoyan", "Shelest and Shelepin were in the plan but not in game", "Two options added"]];
+const INB=[["Poland", "Solidarity events", "Let Jaruzelski Act"], ["Afghanistan", "AFG events", "Intervene in Afghanistan"]];
+const FLG=[["SOV_sp_khr / SOV_sp_kag", "the route", "set by the loading event"], ["SOV_sp_net", "the network", "read by the succession events"]];
