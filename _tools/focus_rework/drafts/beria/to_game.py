@@ -6,7 +6,6 @@ Reads beria/data.py and writes:
   common/national_focus/SOV_Beria_Struggle.txt   chapter 1 tree  (SOV_Beria_Struggle)
   common/national_focus/SOV_Beria_Union.txt      chapter 2 tree  (SOV_Beria_Union)
   common/national_focus/SOV_Beria_Plans.txt      the three objective plans (shared focuses)
-  common/national_focus/SOV_Zhukov_Coup.txt      the coup tree   (SOV_Zhukov_Coup)
   common/scripted_effects/SOV_Beria_Forces_Effects.txt
   common/scripted_triggers/SOV_Beria_Forces_Triggers.txt
   common/decisions/categories/SOV_Beria_Forces_Category.txt, common/decisions/SOV_Beria_Forces.txt
@@ -20,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = sys.argv[1]
 ns = {}
 exec(compile(open(os.path.join(HERE, 'data.py'), encoding='utf-8').read(), 'data.py', 'exec'), ns)
-N = [x for x in ns['N'] if x['k'] in ('focus', 'obj')]
+N = [x for x in ns['N'] if x['k'] in ('focus', 'obj') and not x['id'].startswith('Z')]  # the coup tree now comes from zhukov/to_game.py
 by = {x['id']: x for x in N}
 
 # ---------- ids ----------
@@ -40,7 +39,6 @@ def tree_of(x):
 TREES = {
     'struggle': dict(id='SOV_Beria_Struggle', file='SOV_Beria_Struggle.txt', shared=['plan_mil']),
     'union': dict(id='SOV_Beria_Union', file='SOV_Beria_Union.txt', shared=['plan_mil', 'plan_six', 'plan_seven']),
-    'coup': dict(id='SOV_Zhukov_Coup', file='SOV_Zhukov_Coup.txt', shared=[]),
 }
 ROOT = {'plan_mil': 'M0', 'plan_six': 'S0', 'plan_seven': 'T0'}
 # x offsets so every tree starts near 0 (game x is an integer: draft columns x2)
@@ -337,6 +335,7 @@ country_event = {	# Zhukov's coup
 		name = sov_beria.2.a
 		create_country_leader = { name = "Georgy Zhukov" picture = "Georgy_Zhukov_60s.dds" ideology = marxism_leninism }
 		set_country_flag = SOV_zhukov_coup
+		SOV_zh_init = yes
 		load_focus_tree = { tree = SOV_Zhukov_Coup keep_completed = no }
 	}
 }
