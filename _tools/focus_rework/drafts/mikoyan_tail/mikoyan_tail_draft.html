@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mikoyan 1975-78 Branch</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design review dressed as the game's own focus screen.
+   IDEA: the HOI4 national focus window: objectives on the left, the clickable tree on the right.
+   PICTURE: the whole draft tree, scrollable, with a Plan Fulfilment inlay; click any node for its tooltip.
+   COLOUR and TYPE: fixed night palette of the game UI, gold plates, steel plates for objectives; Roboto Condensed + PT Sans.
+   LAYOUT: game window, timeline check, then how objectives become readable and the change log. */
+:root{color-scheme:dark;--bg:#14171a;--panel:#1d2126;--edge:#3a3226;--gold:#c9a45c;--gold2:#8a6a32;--ink:#e8e2d4;--mute:#a59d8c;--red:#b3261e;--hist:#e0c060;--ok:#79b85f;--steel:#7f97a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Roboto Condensed",sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.scroll{overflow-x:auto}code{font-size:.9em;color:#e9c98a;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.win{margin:0 max(2vw,8px);border:2px solid var(--gold2);background:#0f1214;box-shadow:0 0 0 1px #000,0 12px 40px #0009}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:10px 16px;background:linear-gradient(#3a1512,#22100e);border-bottom:2px solid var(--gold2)}
+.bar h1{font-size:clamp(22px,3vw,32px);margin:0;color:#f1dfb6}
+.bar small{color:var(--mute);display:block;font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.ctrl button{font:700 15px "Roboto Condensed",sans-serif;color:#f1dfb6;background:#2a221a;border:1px solid var(--gold2);padding:0 14px;min-height:40px;cursor:pointer}
+.ctrl button[aria-pressed=true]{background:#5b4520;border-color:var(--gold)}
+.ctrl button:focus-visible,.node:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:min(80vh,860px)}
+.tree{overflow:auto;position:relative;background:radial-gradient(ellipse at 30% 0%,#1f2a2f 0,transparent 60%),repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 40px),#121619}
+.canvas{position:relative}
+.canvas svg.ln{position:absolute;inset:0;pointer-events:none}
+.zone{position:absolute;top:4px;font:700 13px "Roboto Condensed";color:var(--mute);text-align:center;border:1px solid #ffffff1a;border-bottom:0;padding:2px 0 26px}
+.bh{position:absolute;top:30px;font:700 15px "Roboto Condensed",sans-serif;color:var(--gold);text-align:center;border-bottom:1px solid var(--gold2);padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh.o{color:var(--steel);border-color:#4b5d6a}
+.node{position:absolute;width:104px;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.ic{width:58px;height:50px;filter:drop-shadow(0 3px 3px #000)}
+.plate{margin-top:-4px;width:104px;min-height:34px;display:grid;place-items:center;padding:3px 5px;font:700 12.5px/1.12 "Roboto Condensed",sans-serif;text-align:center;color:#2b1d08;background:linear-gradient(#e8cf8e,#b88f43);border:1px solid #5a3f14;box-shadow:inset 0 1px #fff6,0 2px 4px #000a}
+.node.alt .plate{background:linear-gradient(#cdbf9d,#9a8658)}
+.node.obj .plate{background:linear-gradient(#b9c6cf,#7d8e9a);color:#121a20;border-color:#33424d}
+.node.obj.done .plate{background:linear-gradient(#bfe0a8,#79a65c);border-color:#2f4a22}
+.node.ev .plate{background:linear-gradient(#5a6670,#36404a);color:#e8e2d4;border-style:dashed}
+.pg{width:96px;height:6px;margin-top:3px;background:#000a;border:1px solid #33424d}
+.pg i{display:block;height:100%;background:var(--steel)}.done .pg i{background:var(--ok)}
+.lkb{position:absolute;top:16px;left:0;font:700 11px "Roboto Condensed";color:#cfe6c0;background:#26381c;border:1px solid #4d6b3a;padding:0 4px;border-radius:2px}
+.lkr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:start;margin:5px 0;font-size:14.5px}.lkr .chip{text-align:center}
+.days{position:absolute;top:-2px;right:6px;font:700 11px "Roboto Condensed";color:#f1dfb6;background:#000a;padding:0 4px;border-radius:2px}
+.ord{position:absolute;top:-2px;left:4px;font:700 11px "Roboto Condensed";color:#1b1200;background:var(--hist);padding:0 5px;border-radius:9px;display:none}
+.showhist .node.h .ord{display:block}
+.showhist .node:not(.h):not(.obj){opacity:.35}
+.node.sel .plate{outline:2px solid #fff}
+.inlay{position:absolute;background:linear-gradient(#1c2328,#151a1e);border:2px solid #4b5d6a;box-shadow:0 6px 20px #000c;padding:10px 12px}
+.ff{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}.ff th,.ff td{border:1px solid #33424d;padding:4px 6px;text-align:left;vertical-align:top;white-space:normal!important}.ff th{color:#cfdbe3;font:700 13px 'Roboto Condensed'}.inlay p{font-size:13.5px;margin:6px 0 0}
+.inlay h3{font-size:17px;color:#cfdbe3;margin:0 0 2px}.inlay small{color:var(--mute);font-size:13px}
+.inlay .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px;margin-top:8px}
+.ir{display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.ir span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ir b{font-weight:400;text-align:right;color:var(--mute)}
+.tip{border-left:2px solid var(--gold2);background:linear-gradient(#241d16,#191512);padding:16px;overflow:auto}
+.tip h3{font-size:22px;color:#f1dfb6}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{font:700 12.5px "Roboto Condensed";padding:2px 8px;border:1px solid var(--gold2);color:#f1dfb6;white-space:nowrap}
+.chip.t{background:#3d2f17}.chip.o{border-color:#4b5d6a;background:#24303a}
+.tip h4{font:700 14px "Roboto Condensed";color:var(--gold);margin:12px 0 4px}
+.tip ul{margin:0;padding-left:18px}.tip li{margin:2px 0}
+.cond{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 6px;margin:6px 0;font-size:14.5px}
+.cond .bx{grid-column:2;height:6px;background:#000a}.cond .bx i{display:block;height:100%;background:var(--steel)}
+.cond .y{color:var(--ok)}.cond .n{color:#e07a6a}.cond .bx i.y{background:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 16px;font-size:14px;color:var(--mute);border-top:1px solid var(--edge)}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--gold);vertical-align:middle;margin-right:6px}
+.legend i.x{border-top:2px solid var(--red)}.legend i.d{border-top:2px dashed var(--gold)}.legend i.s{border-top:2px solid var(--steel)}
+@media(max-width:860px){.stage{grid-template-columns:1fr;height:auto}.tree{height:64vh}.tip{border-left:0;border-top:2px solid var(--gold2)}}
+</style>
+<div class="band" style="padding-bottom:12px">
+ <h2 style="font-size:clamp(28px,4vw,44px);color:#f1dfb6">Mikoyan's last years, 1975 to 1978</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0">An added branch for SOV_Mikoyan, which ran out around 1975.</p>
+</div>
+<div class="win">
+ <div class="bar">
+  <div><h1>Soviet Union · National Focus</h1><small>A. I. Mikoyan · 1975 to 1978</small></div>
+  <div class="ctrl"><button id="bh" aria-pressed="false">Show default path</button><button class="nav" data-x="0">Plans</button><button class="nav" data-x="19">Branch</button></div>
+ </div>
+ <div class="stage">
+  <div class="tree" id="tree"><div class="canvas" id="cv"><svg class="ln" id="ln"></svg></div></div>
+  <aside class="tip" id="tip" aria-live="polite"></aside>
+ </div>
+ <div class="legend"><span><i></i>prerequisite</span><span><i class="d"></i>either prerequisite</span><span><i class="x"></i>mutually exclusive</span><span><i class="s"></i>objective: never clicked, completes by bypass</span><span>pale plate: off-history choice</span><span>⇄ n: links to other countries' trees, events or flags</span></div>
+</div>
+
+<style>
+.row{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:center;gap:10px;font-size:14px;min-height:22px}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;height:16px;background:#ffffff08}
+.track b{position:absolute;top:2px;height:12px;background:var(--gold);border-radius:2px}
+.track b.late{background:var(--red)}
+.track em{position:absolute;top:0;width:2px;height:16px;background:#fff}
+.axis{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute)}
+.axis div{position:relative;height:18px}.axis s{position:absolute;text-decoration:none;transform:translateX(-50%)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi div{background:var(--panel);border-top:3px solid var(--gold2);padding:10px 12px}
+.kpi b{display:block;font:700 clamp(24px,3vw,34px) "Roboto Condensed";color:#f1dfb6}
+@media(max-width:600px){.row,.axis{grid-template-columns:120px minmax(0,1fr)}}
+</style>
+<section class="band">
+ <h2 style="font-size:clamp(24px,3vw,34px)">Timeline check: the default path against the dates</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0">This is the AI's order with historical focus on. Objectives cost no focus time, so they are not on it. White ticks are historical dates. A bar would turn red if it started more than 35 days after its date or missed a deadline.</p>
+ <div class="kpi" id="kpi"></div>
+ <div class="axis"><span></span><div id="ax"></div></div>
+ <div id="tl"></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font:700 14px "Roboto Condensed";color:var(--gold)}
+td:first-child{white-space:nowrap}
+.wrap td:first-child{white-space:normal}.wrap code{word-break:break-all}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:12px}
+.how div{background:var(--panel);border-left:3px solid var(--steel);padding:12px 14px}
+.how h3{font-size:18px;color:#cfdbe3}
+.how p{margin:0;font-size:15px}
+</style>
+<section class="band">
+ <h2 style="font-size:clamp(24px,3vw,34px)">How foreign policy plugs into other countries</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0"></p>
+ <div class="cols" style="margin-top:14px">
+  <div class="scroll"><table class="stack wrap"><thead><tr><th>Partner focus asks</th><th>Event sent</th><th>Answer set by</th></tr></thead><tbody id="inb"></tbody></table></div>
+  <div class="scroll"><table class="stack wrap"><thead><tr><th>World flag or tree</th><th>Set by</th><th>Focuses it opens or bypasses</th></tr></thead><tbody id="flg"></tbody></table></div>
+ </div>
+</section>
+<section class="band">
+ <h2 style="font-size:clamp(24px,3vw,34px)">Making objectives readable</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0">Today each objective hides behind <code>hidden_trigger = { always = no }</code>: the player sees a locked focus and a list of conditions, not how far along they are. Four changes, smallest first:</p>
+ <div class="how">
+  <div><h3>1. Numbers in the tooltip</h3><p>Each condition becomes a <code>custom_trigger_tooltip</code> whose text reads current against target, e.g. <code>Coal extracted: [?TAG_obj_coal|0] / 350</code>, with a tick when met.</p></div>
+  <div><h3>2. One monthly counter</h3><p>A scripted effect on the monthly on_action fills the <code>TAG_obj_*</code> variables: game values where they exist, <code>every_owned_state</code> counts where they don't. Human players only.</p></div>
+  <div><h3>3. A Plan Fulfilment inlay</h3><p>The same inlay technology as the Soviet Presidium panel (focus_inlay_windows), placed under the objective branches: every open objective with a bar, grouped by plan. Mocked in the tree above.</p></div>
+  <div><h3>4. A note when a target is met</h3><p>A local-tier news event to the player only ("Plan fulfilled ahead of schedule"), naming the reward, so a bypass is never silent.</p></div>
+ </div>
+</section>
+<section class="band">
+ <div class="cols">
+  <div><h2 style="font-size:26px">History that fires as events or decisions</h2>
+   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Beat</th><th>Becomes</th><th>Was</th></tr></thead><tbody id="evt"></tbody></table></div></div>
+  <div><h2 style="font-size:26px">Left for later</h2><p style="color:var(--mute);margin-top:0"></p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Focus</th><th>From</th></tr></thead><tbody id="mov"></tbody></table></div></div>
+ </div>
+</section>
+<section class="band">
+ <h2 style="font-size:26px">Defects in the current files that the draft removes</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Issue</th><th>Location</th><th>Fix in draft</th></tr></thead><tbody id="def"></tbody></table></div>
+ <p style="color:var(--mute);font-size:14px;max-width:80ch">Leaders plan (Newtrees.drawio) and the existing Soviet trees, 7 Dec 2026. The Five-Year Plans are shared by every tree of the period. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.</p>
+</section>
+
+<script>
+const DATA={"N": [{"lk": [], "id": "EV0", "n": "Comrade Mikoyan", "x": 25, "y": 0, "c": 0, "pre": [], "ex": [], "f": null, "u": null, "t": "event", "alt": 0, "hist": 0, "fx": ["SOV_Mikoyan"], "w": [], "obj": null, "k": "event"}, {"lk": [], "id": "C0", "n": "Cooperation", "x": 21, "y": 1, "c": 35, "pre": ["EV0"], "ex": [], "f": null, "u": null, "t": "unlock", "alt": 0, "hist": 1, "fx": ["The plan's foreign line: trade up"], "w": ["Plan: FP Cooperation"], "obj": null, "k": "focus"}, {"lk": [], "id": "C1", "n": "Nixon in Moscow", "x": 20, "y": 2, "c": 35, "pre": ["C0"], "ex": [], "f": "1972.05.22", "u": null, "t": "initiative", "alt": 0, "hist": 1, "fx": ["SALT I signed: USA opinion up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "C2", "n": "The Grain Deal", "x": 21.5, "y": 2, "c": 35, "pre": ["C0"], "ex": [], "f": "1972.07.08", "u": null, "t": "initiative", "alt": 0, "hist": 1, "fx": ["American wheat on credit: food up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "C3", "n": "Apollo-Soyuz", "x": 20.25, "y": 3, "c": 35, "pre": ["C1"], "ex": [], "f": "1975.07.15", "u": null, "t": "initiative", "alt": 0, "hist": 1, "fx": ["People content, USA opinion up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "C4", "n": "Helsinki with Basket Three", "x": 21.75, "y": 3, "c": 35, "pre": ["C1", "C2"], "ex": [], "f": "1975.08.01", "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Human rights signed and meant: people content, Party irritated"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "C5", "n": "Trade with the Common Market", "x": 20.5, "y": 4, "c": 50, "pre": ["C3", "C4"], "ex": [], "f": null, "u": null, "t": "initiative", "alt": 0, "hist": 1, "fx": ["Trade up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "C6", "n": "SALT II Negotiated", "x": 21.75, "y": 4, "c": 35, "pre": ["C4"], "ex": [], "f": "1977.09.01", "u": null, "t": "initiative", "alt": 0, "hist": 1, "fx": ["USA opinion up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "R0", "n": "Democratic Reforms", "x": 25, "y": 1, "c": 35, "pre": ["EV0"], "ex": [], "f": null, "u": null, "t": "unlock", "alt": 0, "hist": 1, "fx": ["The plan's second goal: people content"], "w": ["Plan: Democratic Reforms"], "obj": null, "k": "focus"}, {"lk": [], "id": "R1", "n": "Two Candidates per Seat", "x": 24, "y": 2, "c": 50, "pre": ["R0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Local soviets elected with a choice: people content, Party irritated"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "R2", "n": "The Helsinki Groups Tolerated", "x": 25.5, "y": 2, "c": 35, "pre": ["R0", "C4"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["People content"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "R3", "n": "Factory Councils", "x": 24.25, "y": 3, "c": 50, "pre": ["R1"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Productivity up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "R4", "n": "The 1977 Constitution", "x": 25.75, "y": 3, "c": 50, "pre": ["R1", "R2"], "ex": [], "f": "1977.10.07", "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Rights written in: stability up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "R5", "n": "Economic Reform Commission", "x": 24.5, "y": 4, "c": 50, "pre": ["R3", "R4"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Baibakov's Gosplan reformed: planning speed up"], "w": ["Plan: Economic Reforms"], "obj": null, "k": "focus"}, {"lk": [], "id": "R6", "n": "Baibakov Groomed", "x": 25.75, "y": 4, "c": 35, "pre": ["R4"], "ex": [], "f": "1978.06.01", "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Gosplan's chairman readied to take over: Party content"], "w": ["Plan: Nikolai Baibakov"], "obj": null, "k": "focus"}, {"lk": [], "id": "C7", "n": "The Vladivostok Accord", "x": 22.75, "y": 2, "c": 35, "pre": ["C0"], "ex": [], "f": "1974.11.23", "u": null, "t": "initiative", "alt": 0, "hist": 1, "fx": ["SALT II ceilings agreed with Ford: USA opinion up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "R7", "n": "Freedom of Emigration", "x": 26.75, "y": 3, "c": 35, "pre": ["R2"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Exit visas without a diploma tax: trade up, Party irritated"], "w": ["New"], "obj": null, "k": "focus"}], "H": ["C0", "R0", "R1", "R3", "C1", "C2", "C7", "C3", "C4", "R2", "R7", "C5", "C6", "R4", "R5", "R6"], "META": {"out": "mikoyan_tail_draft.html", "title": "Mikoyan 1975-78 Branch", "hero_h": "Mikoyan's last years, 1975 to 1978", "hero_p": "An added branch for SOV_Mikoyan, which ran out around 1975.", "window": "Soviet Union \u00b7 National Focus", "sub": "A. I. Mikoyan \u00b7 1975 to 1978", "nav": [["Plans", 0], ["Branch", 19]], "histx": 22, "first": "C0", "end_label": "Baibakov", "path_btn": "Show default path", "path_label": "default path step", "timeline_h": "Timeline check: the default path against the dates", "links_p": "", "moved_h": "Left for later", "moved_p": "", "note": "Leaders plan (Newtrees.drawio) and the existing Soviet trees, 7 Dec 2026. The Five-Year Plans are shared by every tree of the period. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.", "zones": [["Added branch", 19, 27]], "branches": [["Cooperation", 20, 22.75], ["Democratic Reforms", 24, 26.75]], "cols": 28, "split": 0, "foreign": [], "inlay": [9.2, 21], "rows": 6, "start": "1971.9.11", "end": "1978.10.21"}},META=DATA.META;
+const EV=[["1978.10.21", "Baibakov", "soviet_leader_change.11", "IC_scripted_effects"]];
+const MV=[];
+const DF=[];
+const INB=[];
+const FLG=[];
+
+{
+const CW=120,RH=132,TOP=64,N=DATA.N,HIST=DATA.H,by={};N.forEach(f=>by[f.id]=f);HIST.forEach((id,i)=>by[id].h=i+1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=o=>o.reduce((a,[_,c,t])=>a+Math.min(1,c/t),0)/o.length;
+const ZONES=META.zones;
+const BR=META.branches;
+const cv=document.getElementById('cv'),ln=document.getElementById('ln'),tree=document.getElementById('tree'),tip=document.getElementById('tip');
+const W=META.cols*CW+20,H=TOP+(META.rows||8)*RH+90;cv.style.width=W+'px';cv.style.height=H+'px';
+const px=f=>[f.x*CW+10,TOP+f.y*RH];
+const ring=k=>({obj:'#33424d',ev:'#333'}[k]);
+const isF=f=>(META.foreign||[]).some(([a,b])=>f.x>=a&&f.x<=b)||(!!META.split&&f.x>=META.split);
+const col=f=>f.k!=='focus'?ring(f.k):isF(f)?'#1f3d55':'#8e1b16';
+const glyph=f=>f.k==='obj'?'M-9 8v-9l5-3v3l5-3v3l5-3v-6h3v18z':f.k==='ev'?'M-8-8l16 16M8-8l-16 16':!isF(f)?'M0-11l3 7h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z':'M0-11a11 11 0 1 0 .1 0zM-11 0h22M0-11c-6 6-6 16 0 22M0-11c6 6 6 16 0 22';
+let h=ZONES.map(([n,a,b])=>`<div class="zone" style="left:${a*CW+4}px;width:${(b-a+1)*CW-4}px">${n}</div>`).join('');
+h+=BR.map(([n,a,b,o])=>`<div class="bh${o?' o':''}" style="left:${a*CW+10}px;width:${(b-a+1)*CW-16}px">${n}</div>`).join('');
+h+=N.map(f=>{const [l,t]=px(f),p=f.obj?pct(f.obj):0,dn=f.obj&&p>=1,stroke=f.k==='focus'&&isF(f)||f.k==='ev';
+return `<button class="node${f.alt?' alt':''}${f.k==='obj'?' obj':''}${dn?' done':''}${f.k==='ev'?' ev':''}${f.h?' h':''}" id="n-${f.id}" style="left:${l}px;top:${t+26}px">
+<svg class="ic" viewBox="-29 -25 58 50" aria-hidden="true"><polygon points="-24,-20 24,-20 28,0 24,20 -24,20 -28,0" fill="${col(f)}" stroke="${f.k==='obj'?'#7f97a8':'#c9a45c'}" stroke-width="2"/><path d="${glyph(f)}" fill="${stroke?'none':'#f1dfb6'}" stroke="#f1dfb6" stroke-width="${stroke?1.8:0}"/></svg>
+<span class="plate">${esc(f.n)}</span>${f.obj?`<span class="pg"><i style="width:${Math.round(p*100)}%"></i></span>`:''}${f.c?`<span class="days">${f.c}d</span>`:''}${f.lk&&f.lk.length?`<span class="lkb" title="links to other content">⇄ ${f.lk.length}</span>`:''}<span class="ord">${f.h||''}</span></button>`}).join('');
+// Plan Fulfilment inlay mock
+const objs=N.filter(f=>f.k==='obj'&&f.obj.length&&!/^(E0|M0)$/.test(f.id));
+const ir=f=>{const p=pct(f.obj);return `<div class="ir" data-id="${f.id}"><span>${esc(f.n)}</span><span class="pg" style="width:92px;margin:0"><i style="width:${Math.round(p*100)}%;${p>=1?'background:var(--ok)':''}"></i></span><b>${Math.round(p*100)}%</b></div>`};
+h+=`<div class="inlay" id="inlay" style="left:10px;top:${TOP+META.inlay[0]*RH+20}px;width:${META.inlay[1]*CW-20}px"><h3>Plan Fulfilment</h3><small>Inlay mock (focus_inlay_windows) · sample values · click a row</small><div class="g">${objs.map(ir).join('')}</div></div>`;
+if(META.panel){const P=META.panel;h+=`<div class="inlay" style="left:${P.x*CW+10}px;top:${TOP+P.y*RH}px;width:${P.w*CW-20}px">${P.html}</div>`}
+cv.insertAdjacentHTML('beforeend',h);
+// lines
+let s='';const cx=f=>px(f)[0]+52,top=f=>px(f)[1]+26,bot=f=>px(f)[1]+26+(f.obj?94:86);
+N.forEach(f=>f.pre.forEach(p=>{const or=p.includes('|');p.split('|').forEach(q=>{const a=by[q];if(!a)return;const ym=top(f)-16;
+s+=`<path d="M${cx(a)} ${bot(a)}V${ym}H${cx(f)}V${top(f)}" fill="none" stroke="${f.k==='obj'?'#7f97a8':'#c9a45c'}" stroke-width="2"${or?' stroke-dasharray="6 4"':''} opacity=".8"/>`})}));
+const at={};N.forEach(f=>at[f.x+','+f.y]=f);
+N.forEach(f=>f.ex.forEach(e=>{const b=by[e];if(!b||b.x<=f.x||b.y!==f.y)return;for(let x=f.x+1;x<b.x;x++)if(at[x+','+f.y]&&f.ex.includes(at[x+','+f.y].id))return;
+const y=px(f)[1]+26+24,m=(cx(f)+cx(b))/2;s+=`<line x1="${cx(f)+30}" y1="${y}" x2="${cx(b)-30}" y2="${y}" stroke="#b3261e" stroke-width="3"/><circle cx="${m}" cy="${y}" r="8" fill="#b3261e" stroke="#f1dfb6"/><text x="${m}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">!</text>`}));
+ln.setAttribute('viewBox',`0 0 ${W} ${H}`);ln.innerHTML=s;
+const fmt=d=>{if(!d)return'';const [y,m,dd]=d.split('.').map(Number);return dd?new Date(y,m-1,dd).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):d};
+const num=v=>v<1&&v>0?v.toFixed(2):Number(v).toLocaleString('en-GB');
+const show=id=>{const f=by[id];document.querySelectorAll('.node.sel').forEach(n=>n.classList.remove('sel'));document.getElementById('n-'+id).classList.add('sel');
+let m=f.k==='obj'?'<span class="chip o">objective · no focus time</span>':f.k==='ev'?'<span class="chip">event</span>':`<span class="chip">${f.c} days · cost ${f.c/5}</span><span class="chip t">${f.t}</span>`;
+if(f.f)m+=`<span class="chip">from ${fmt(f.f)}</span>`;if(f.u)m+=`<span class="chip">until ${fmt(f.u)}</span>`;if(f.h)m+=`<span class="chip" style="background:#5b4520">${META.path_label||'historical step'} ${f.h}</span>`;if(f.alt)m+='<span class="chip">off-history</span>';
+let c='';if(f.obj){c=`<h4>Objectives (bypass when all are met)</h4>`+f.obj.map(([l,v,t])=>{const ok=v>=t,w=Math.min(100,Math.round(v/t*100));return `<div class="cond"><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span><span>${esc(l)}: <b>${num(v)}</b> / ${num(t)}</span><span class="bx"><i class="${ok?'y':''}" style="width:${w}%"></i></span></div>`}).join('')}
+tip.innerHTML=`<h3>${esc(f.n)}</h3><div class="meta">${m}</div>${c}<h4>${f.obj?'Reward (bypass_effect)':'Effects'}</h4><ul>${f.fx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${f.lk&&f.lk.length?`<h4>Links to other countries' content</h4>`+f.lk.map(([k,v])=>`<div class="lkr"><span class="chip" style="background:${lkc[k]||'#2a221a'}">${esc(k)}</span><span>${esc(v)}</span></div>`).join(''):''}${f.w.length?`<h4>Current focus</h4><ul>${f.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`};
+cv.addEventListener('click',e=>{const b=e.target.closest('.node,.ir');if(b)show(b.dataset.id||b.id.slice(2))});
+const lkc={Answers:'#3d5a2a',Reads:'#24303a',Sends:'#5a2a1f',Feeds:'#3d2f17'};
+show(META.first);
+const bh=document.getElementById('bh');bh.onclick=()=>{const on=bh.getAttribute('aria-pressed')!=='true';bh.setAttribute('aria-pressed',on);tree.classList.toggle('showhist',on);if(on)tree.scrollTo({left:META.histx*CW-10,behavior:'smooth'})};
+for(const b of document.querySelectorAll('.ctrl .nav'))b.onclick=()=>tree.scrollTo({left:b.dataset.x*CW,behavior:'smooth'});
+// timeline
+const D=s=>{const [y,m,d]=s.split('.').map(Number);return new Date(y,m-1,d)},S=D(META.start),E=D(META.end),span=E-S,pc=d=>((d-S)/span*100).toFixed(2)+'%';
+const f2=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+let t=new Date(S),idle=0,late=0,ontime=0,dated=0,rows='';
+HIST.forEach((id,i)=>{const f=by[id];let st=new Date(t);if(f.f&&D(f.f)>st){idle+=(D(f.f)-st)/864e5;st=D(f.f)}const en=new Date(st.getTime()+f.c*864e5);t=en;let bad=false;
+ if(f.f){dated++;if((st-D(f.f))/864e5>35)bad=true;else ontime++}if(f.u){dated++;if(en>D(f.u))bad=true;else ontime++}if(bad)late++;
+ const mk=f.f?`<em style="left:${pc(D(f.f))}"></em>`:f.u?`<em style="left:${pc(D(f.u))}"></em>`:'';
+ rows+=`<div class="row"><span>${i+1}. ${esc(f.n)}</span><div class="track"><b class="${bad?'late':''}" style="left:${pc(st)};width:${((en-st)/span*100).toFixed(2)}%" title="${f2(st)} to ${f2(en)}"></b>${mk}</div></div>`});
+document.getElementById('tl').innerHTML=rows+`<div class="row"><span style="color:#e07a6a">${esc(META.end_label)}</span><div class="track"><em style="left:calc(100% - 3px);background:var(--red);width:3px"></em></div></div>`;
+document.getElementById('ax').innerHTML=Array.from({length:E.getFullYear()-S.getFullYear()},(_,i)=>S.getFullYear()+1+i).map(y=>`<s style="left:${pc(new Date(y,0,1))}">${y}</s>`).join('');
+const fc=N.filter(f=>f.k==='focus'),ob=N.filter(f=>f.k==='obj');
+document.getElementById('kpi').innerHTML=[[fc.length,'clickable focuses in politics and foreign policy'],[ob.length,'objectives in the two plans, completed by play'],[HIST.length,`focuses on the historical path, done ${f2(t)}`],[`${ontime} of ${dated}`,`dated focuses on time; ${late} late`],[`${Math.round((E-t)/864e5)} days`,`slack before ${f2(E)}; ${Math.round(idle)} days waiting on dates`]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+document.getElementById('evt').innerHTML=EV.map(r=>`<tr><td>${fmt(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+document.getElementById('mov').innerHTML=MV.map(r=>`<tr><td>${fmt(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('def').innerHTML=DF.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('inb').innerHTML=INB.map(r=>`<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('flg').innerHTML=FLG.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+}
+</script>
+</body></html>
