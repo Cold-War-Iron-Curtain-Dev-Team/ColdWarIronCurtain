@@ -13,7 +13,9 @@ Rebuild from `drafts/`: `python sched.py burma && python shape.py burma && pytho
 ## The design
 
 - **Central mechanic: the Burma struggle.** Every Union focus moves group meters through `BUR_apply_group_delta` (strength, burmanization, friendliness per `BUR_set_idx_from_tag` index) or resolves a group (`BUR_resolve_integrate`, `_autonomy`, `BUR_declare_war_on_group`). The repeatable levers stay the existing `BUR_Union_Decisions`. The last fork (Talks with the Federal Movement / A Unitary Union) leans the struggle's ending, not a new mechanic.
-- **Objectives for the plan and the army.** The Pyidawtha Plan (rice, transport, industry, power, welfare) and the Tatmadaw (army, river navy, air force, the Defence Services Institute, psychological warfare), each five themes of two objectives and a capstone. They replace about 40 clicked economy and military focuses.
+- **Two economy branches, one per socialist wing (kept from MYR_50s at the team's request).** Back the Educated Socialists opens the Pyidawtha branch (paddies, railways, the KTA report, reparations into industry, the Irrawaddy flotilla, Rangoon's mills, land nationalisation, reclamation); Back the Uneducated Socialists opens the land-first branch (radical reform, the peasants' organisation, cooperatives, collectivised plantations, irrigation, seized minority lands, self-reliance). Ten focuses each; picking one wing closes the other branch. The roots sit away from the fork, so each carries a tooltip naming it.
+- **The Tatmadaw as objectives** (army, river navy, air force, the Defence Services Institute, psychological warfare): five themes of two objectives and a capstone, replacing the military columns.
+- **Licence the G3** restores the Heckler & Koch focus as the 1960 deal it was: Fritz Werner, owned by the West German state, brokered a G3 licence and built Ka Pa Sa No. 1 near Inya Lake, which made the BA-63. It sends WGR an event and feeds the Defence Services Institute objective.
 - **The League** carries the domestic story: the AFPFL factions, the Synod, Ba Swe's year, the 1958 split with a three-way fork, the caretakers or not, the 1960 election, state religion. The NUF win (Burma_Elect.2 option b) loads an off-history branch built from the current NUF focuses.
 - **Ne Win's coup stays an event** (`burma.1`). A proposed coup record (the caretakers, the Tatmadaw plan's capstone, curbing the DSI, returning power, breaking the command) sets its chance instead of the fixed 70/30.
 - **Foreign policy answers what reaches Burma** (see the page's partner table): recognition of Beijing, the KMT at the UN, the Five Principles and the boundary treaty, Bandung, Japanese reparations, Tito and Israel, US aid ended and resumed, Soviet barter. The Korea, Indochina and Malaya columns (24 focuses) become one stance and a decision unlock.
@@ -25,7 +27,7 @@ Rebuild from `drafts/`: `python sched.py burma && python shape.py burma && pytho
 
 ## Not done or open
 
-- 88 clicked focuses is above the Tier 2 band (25 to 40). The NUF and caretaker branches are exclusive paths; the tier for Burma needs a decision.
-- New and not built: both objective plans, the coup record, the split event, every partner event marked "new" (PRC, CHI, USA, SIA, SOV, KAY).
+- 109 clicked focuses (68 on the historical path) is above the Tier 2 band. The NUF, caretaker and two economy branches are exclusive paths; the tier needs a decision.
+- New and not built: the Tatmadaw objectives, the coup record, the split event, every partner event marked "new" (PRC, CHI, USA, SIA, SOV, KAY, WGR).
 - Objective targets are proposals; progress numbers are samples. Group deltas are this draft's proposals.
 - Not checked in game. Dates of the Karen State, Operation Bayinnaung and the Thai visit are left undated.

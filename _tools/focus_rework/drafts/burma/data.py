@@ -6,24 +6,27 @@ def n(id,name,x,y,cost=50,pre=(),ex=(),f=None,u=None,tag='choice',alt=0,hist=0,f
 O='objective'
 G='BUR_apply_group_delta'  # BUR_idx: 1 communists, 2 Karen, 3 Karenni, 4 Mon, 5 Shan, 6 Rakhine, 7 Rohingya, 8 Kokang, 9 Kachin, 10 Chin, 11 KMT, 12 Pa-O
 
-# ---------- THE PYIDAWTHA PLAN (objectives) ----------
-n('E0','The Pyidawtha Plan',4.5,0,0,tag=O,obj=[['Pyidawtha Conference held (focus)',1,1]],fx=['Always bypassed once the conference meets; the KTA eight-year plan as five themes','Each objective pays through spending levels and buildings, never cash'],was=['MYR_The_Pyidawtha_Plan (fired Pyidawtha.1; root gated on Back the Educated Socialists)'])
-n('ER','Rice and Land',0.5,1,0,['E0'],tag=O,obj=[['Rice paddies restored (agriculture in Lower Burma states)',6,12]],fx=['Food; land redistribution spirit eased'],was=['MYR_Restore_Abandoned_Rice_Paddies'])
-n('ET','Rails and Rivers',2.5,1,0,['E0'],tag=O,obj=[['Railway level Rangoon to Mandalay',1,3]],fx=['Supply in the Irrawaddy valley'],was=['MYR_Rebuild_Railways'])
-n('EI','Industry',4.5,1,0,['E0'],tag=O,obj=[['Civilian factories',4,10]],fx=['Consumer goods; productivity_factor'],was=['MYR_Industrialize_Rangoon'])
-n('EP','Power',6.5,1,0,['E0'],tag=O,obj=[['Power plants',1,4]],fx=['Energy for Rangoon and Mandalay'],was=['New'])
-n('ES','Welfare',8.5,1,0,['E0'],tag=O,obj=[['Education spending level',3,6]],fx=['The Pyidawtha welfare state: education and health levels'],was=['MYR_Establish_New_Agricultural_Schools, MYR_Expand_Educational_Access'])
-n('ER1','Restore the Abandoned Paddies',0,2,0,['ER'],tag=O,obj=[['Delta states controlled (BUR communists cleared)',3,5]],fx=['Agriculture buildings in the delta'],was=['MYR_Restore_Abandoned_Rice_Paddies'])
-n('ER2','The Land Nationalisation Act',1,2,0,['ER'],tag=O,obj=[['Land Nationalisation in force (focus or decision)',0,1]],fx=['Communist strength down (BUR group 1)'],was=['MYR_Accerlate_Land_Redisribution_Progress'])
-n('ET1','Rebuild the Railways',2,2,0,['ET'],tag=O,obj=[['Infrastructure in Mandalay',3,5]],fx=['Supply'],was=['MYR_Rebuild_Railways'])
-n('ET2','The Irrawaddy Flotilla',3,2,0,['ET'],tag=O,obj=[['Naval bases or river ports',1,3]],fx=['River supply'],was=['MYR_Modernize_River_Infrastructure'])
-n('EI1','The Thamaing Spinning Mill',4,2,0,['EI'],tag=O,obj=[['Civilian factories in Rangoon',2,4]],fx=['Cotton strains bonus'],was=['MYR_Introduce_New_Cotton_Strains'])
-n('EI2','The Ywama Steel Mill',5,2,0,['EI'],tag=O,obj=[['Military factories',1,2]],fx=['Industry tech bonus'],was=['MYR_Industrialize_Rangoon'])
-n('EP1','The Baluchaung Dam',6,2,0,['EP'],tag=O,obj=[['Power plants in Karenni',0,1]],fx=['Karenni friendliness up (BUR group 3)'],was=['New'])
-n('EP2','Rangoon Electric Supply',7,2,0,['EP'],tag=O,obj=[['Power plants in Rangoon',1,2]],fx=['Services level step'],was=['New'])
-n('ES1','Village Schools',8,2,0,['ES'],tag=O,obj=[['Education spending level',3,5]],fx=['education_gain_rate'],was=['MYR_Expand_Educational_Access'])
-n('ES2','Rural Health Centres',9,2,0,['ES'],tag=O,obj=[['Healthcare spending level',2,4]],fx=['Healthcare step'],was=['New'])
-n('EZ','Pyidawtha Reviewed',4.5,3,0,['ER1','ER2','ET1','ET2','EI1','EI2','EP1','EP2','ES1','ES2'],tag=O,obj=[['Objectives fulfilled',3,10]],fx=['Read at the 1960 election: a good record helps the Clean AFPFL'],was=['MYR_Emphasize_Land_Reclamation_Developments'])
+# ---------- THE ECONOMY: two exclusive branches, opened by the League's socialist fork (team decision) ----------
+n('E1','The Pyidawtha Plan',2,0,35,['A5a'],tag='unlock',hist=1,fx=['Needs Back the Educated Socialists (custom_trigger_tooltip: the Socialist Party\'s planners write the programme); fires Pyidawtha.1','The Uneducated Socialists\' branch closes'],was=['MYR_The_Pyidawtha_Plan'])
+n('E2','Restore the Abandoned Paddies',1,1,50,['E1'],tag='lever',hist=1,fx=['Agriculture in the delta states; communist friendliness +5 (group 1)'],was=['MYR_Restore_Abandoned_Rice_Paddies'])
+n('E3','The KTA Report',2,1,35,['E1'],f='1953.08.01',tag='unlock',hist=1,fx=['The American engineers\' eight-year plan: development spending step; opens the industry focuses'],was=['New'])
+n('E4','Rebuild the Railways',3,1,50,['E1'],tag='lever',hist=1,fx=['Railway Rangoon to Mandalay; infrastructure'],was=['MYR_Rebuild_Railways'])
+n('E5','New Cotton Strains',0,2,35,['E2'],tag='lever',alt=1,fx=['Agriculture research bonus'],was=['MYR_Introduce_New_Cotton_Strains'])
+n('E6','Reparations into Industry',2,2,50,['E2','E4'],tag='lever',hist=1,fx=['Needs paddies and rails: the Japanese reparations (BRM F9) spent on plant; timed productivity modifier, doubled if F9 is done'],was=['MYR_Japanese_Reperations'],lk=[['Reads','BRM F9 Japanese Reparations']])
+n('E7','The Irrawaddy Flotilla',4,2,50,['E4'],tag='lever',hist=1,fx=['River ports; supply'],was=['MYR_Modernize_River_Infrastructure'])
+n('E8','Industrialise Rangoon',1,3,50,['E6','E5|E3'],tag='lever',hist=1,fx=['Thamaing spinning mill and the Ywama steel mill: civilian factories, productivity_factor'],was=['MYR_Industrialize_Rangoon'])
+n('E9','The Land Nationalisation Act',3,3,50,['E6','E7'],tag='lever',hist=1,fx=['Land to the tillers by statute: communist strength -40, landlords\' stability malus'],was=['MYR_Accerlate_Land_Redisribution_Progress'])
+n('E10','Land Reclamation',2,4,50,['E8','E9'],tag='lever',hist=1,fx=['Needs industry and land reform: shared building slots in core states; read by the 1960 election'],was=['MYR_Emphasize_Land_Reclamation_Developments'])
+n('U1','Improve Agricultural Production',7.5,0,35,['A5b'],tag='unlock',alt=1,fx=['Needs Back the Uneducated Socialists (custom_trigger_tooltip: Thakin Tin\'s peasant organisations set the programme); shared slots in core states','The Pyidawtha branch closes'],was=['MYR_Improve_Agricultural_Production'])
+n('U2','Radical Land Reform',6.5,1,50,['U1'],tag='lever',alt=1,fx=['Communist strength -60, landlords irritated'],was=['MYR_Enforce_Radical_Land_Reform'])
+n('U3','The Peasants\' Organisation',7.5,1,35,['U1'],tag='lever',alt=1,fx=['The All-Burma Peasants\' Organisation as a party machine: stability up, lower tax step'],was=['New'])
+n('U4','Disband Western Universities',8.5,1,50,['U1'],tag='choice',alt=1,fx=['Education spending down, popularity of socialists up; USA and ENG opinion down'],was=['MYR_Disband_Western_Universities'])
+n('U5','Agricultural Cooperatives',5.5,2,50,['U2'],tag='lever',alt=1,fx=['Agriculture buildings'],was=['MYR_Promote_Agricultural_Cooperatives'])
+n('U6','Collectivise the Plantations',7.5,2,50,['U2|U4','U3'],tag='lever',alt=1,fx=['Needs a reform and the peasants\' organisation: corporate tax up, foreign opinion down'],was=['MYR_Collectivize_the_Plantations'])
+n('U7','Expand the Irrigation Systems',9.5,2,50,['U4'],tag='lever',alt=1,fx=['Agriculture in the dry zone'],was=['MYR_Expand_the_Irrigation_Systems'])
+n('U8','Seize Minority Lands',6.5,3,50,['U5|U6'],tag='choice',alt=1,fx=['Karen, Shan and Kachin friendliness -15, burmanization +10'],was=['MYR_Seize_Minority_Lands'])
+n('U9','Youth Labour Organisations',8.5,3,35,['U6|U7'],tag='lever',alt=1,fx=['Manpower into public works'],was=['MYR_Form_Youth_Labour_Organizations'])
+n('U10','Economic Self-Reliance',7.5,4,50,['U8','U9'],tag='lever',alt=1,fx=['Needs both: autarky spirit, trade opinion down; the NUF\'s programme without the NUF'],was=['MYR_Economic_Self_Reliance'])
 # ---------- THE TATMADAW (objectives) ----------
 n('M0','The Tatmadaw',15.5,0,0,tag=O,obj=[['Ne Win commands the army',1,1]],fx=['Always bypassed; the army, navy and air force rebuilt after the 1949 mutinies'],was=['MYR_The_Tatmadaw (3 empty header focuses: Tatmadaw Kyi, Ye, Lay)'])
 n('MK','Tatmadaw Kyi',11.5,1,0,['M0'],tag=O,obj=[['Infantry divisions',8,14]],fx=['Army: counter-insurgency doctrine'],was=['MYR_Tatmadaw_Kyi'])
@@ -48,9 +51,9 @@ n('EV0','The Insurrections, 1949',24,0,0,tag='event',kind='event',fx=['Bookmark:
 n('A1','The U Nu Era',24,1,35,tag='unlock',hist=1,fx=['Opens the League, the Union and foreign policy','Unlocks the BUR_Union_Decisions category if hidden'],was=['MYR_The_U_Nu_Era (100 political power)'])
 n('A2','Purge the Red Unions',22.5,2,50,['A1'],tag='lever',hist=1,fx=['The AFPFL expels the Trades Union Congress (Burma) leftists: communist strength down, friendliness down (BUR group 1)','Policing step'],was=['MYR_Purge_Marxist_Elements','MYR_Purge_the_Trade_Union_Congress_from_the_AFPFL'],lk=[['Feeds','BUR group 1 (BCP)']])
 n('A3','Arm the Sitwundan',24,2,35,['A1'],tag='lever',hist=1,fx=['Auxiliary militias in the villages: communist and Karen strength down, Karen burmanization up','Army spending step; later disbanded or kept'],was=['MYR_Disband_the_Home_Guards (inverse)'])
-n('A4','The Pyidawtha Conference',25.5,2,50,['A1'],f='1952.08.04',tag='unlock',hist=1,fx=['Fires Pyidawtha.2; opens the Pyidawtha Plan objectives','Development and education spending step'],was=['MYR_The_Pyidawtha_Conference'])
-n('A5a','Back the Socialist Party',22.5,3,50,['A2'],ex=['A5b'],tag='choice',hist=1,fx=['Ba Swe and Kyaw Nyein hold the League\'s machine: the 1958 split comes from the Socialists','Read by the AFPFL split event'],was=['MYR_Back_the_Educated_Socialists'])
-n('A5b','Back U Nu\'s Thakins',23.5,3,50,['A2'],ex=['A5a'],tag='choice',alt=1,fx=['Thakin Tin and the peasant organisations: the split comes from the right, the Socialists leave','Read by the AFPFL split event'],was=['MYR_Back_the_Uneducated_Socialists'])
+n('A4','The Pyidawtha Conference',25.5,2,50,['A1'],f='1952.08.04',tag='unlock',hist=1,fx=['Fires Pyidawtha.2: the welfare state announced; education and healthcare steps','With the Pyidawtha branch: E-branch costs -20%'],was=['MYR_The_Pyidawtha_Conference'])
+n('A5a','Back the Educated Socialists',22.5,3,50,['A2'],ex=['A5b'],tag='choice',hist=1,fx=['Ba Swe and Kyaw Nyein hold the League\'s machine: opens the Pyidawtha economy branch','Read by the AFPFL split event'],was=['MYR_Back_the_Educated_Socialists'])
+n('A5b','Back the Uneducated Socialists',23.5,3,50,['A2'],ex=['A5a'],tag='choice',alt=1,fx=['Thakin Tin and Thakin Kyaw Tun\'s peasant wing: opens the land-first economy branch','Read by the AFPFL split event'],was=['MYR_Back_the_Uneducated_Socialists'])
 n('A6','The Sixth Buddhist Synod',25.5,3,50,['A4'],f='1954.05.17',tag='lever',hist=1,fx=['Fires Burmese_Buddhism.1; Kaba Aye pagoda','Burman friendliness up for Rakhine, down for Karen, Kachin and Chin (BUR groups 2, 6, 9, 10)'],was=['MYR_Organize_A_Great_Synod_of_Theraveda_Buddhism'])
 n('A7','Hold the Quadrumvirate Together',23,4,50,['A5a|A5b','A3'],tag='lever',hist=1,fx=['Needs a faction and the militias settled: U Nu, Ba Swe, Kyaw Nyein and Thakin Tin share power','Delays the split event by a year'],was=['MYR_Ease_the_Quadrumvirate_Tensions'])
 n('EV56','The 1956 Election',26.5,3,0,tag='event',kind='event',fx=['Burma_Elect.2 (Apr 1956): the AFPFL wins, the NUF takes a third of the vote; option b loads the NUF branch'],was=['MYR_The_Elections_of_1956, MYR_AFPFL_Victory (autocompleted)'])
@@ -144,21 +147,22 @@ n('F18b','Keep American Aid',59.5,2,35,['F0'],ex=['F18a'],tag='choice',alt=1,fx=
 n('F19','Close the British Services Mission',58.5,3,35,['F18a|F18b'],f='1954.01.08',tag='lever',hist=1,fx=['ENG opinion down; army spending step'],was=['MYR_Disband_the_British_Services_Mission'])
 n('F20','Rice for Soviet Machines',60.5,2,35,['F17a|F17b','F0'],f='1955.10.20',tag='initiative',hist=1,fx=['U Nu in Moscow; barter deal; answers Khrushchev and Bulganin\'s visit'],was=['MYR_Accept_Soviet_Aid','MYR_Visit_USSR'],lk=[['Answers','SOV_india_burma_afghanistan_visit'],['Sends','event to SOV (new)']])
 n('F21','Aid from Both Blocs',59.5,4,50,['F19','F20'],f='1957.06.01',tag='lever',hist=1,fx=['Needs the British gone and the Soviet deal: US loan and Soviet gifts together (the 1957 position)'],was=['MYR_Translate_Orwell_Animal_Farm','MYR_Meet_with_John_Foster_Dulles'])
+n('F23','Licence the G3',61,4,35,['F21'],f='1960.06.01',tag='initiative',hist=1,fx=['Fritz Werner, owned by Bonn, brokers a Heckler & Koch G3 licence (1960): event to WGR; Ka Pa Sa No. 1 near Inya Lake builds the BA-63','Reward: infantry equipment from WGR as the first 10,000 rifles, then a production licence (MIO if WGR gets one)','Feeds the Tatmadaw\'s Defence Services Institute objective'],was=['MYR_Collaborate_with_Heckler_and_Kochs'],lk=[['Sends','event to WGR (new)'],['Reads','WGR exists and is not hostile']])
 
 START, END = '1949.5.23', '1962.3.2'
-ORDER = ('A1 D0 D1b A2 F1a A3 F17a F0 D5 D6 D3 D7 D11a A5a A4 F18a F2 D12 F19 F8 A6 F3 F13a F9 F10 F11 F12 F20 F4 F15 '
-         'D14b A7 A8 A9 F21 D9 D17b D18 F22 A10a D8 A11a B1 B2 B6 B3 D13 B4 F5 A12 B5 D15 F7 D19 D20 D22a A14a').split()
+ORDER = ('A1 D0 D1b A2 F1a A3 F17a F0 D5 D6 D3 D7 D11a A5a E1 E2 E4 A4 E6 F18a F2 E3 D12 F19 E5 E8 F8 A6 F3 F13a F9 F10 F11 F12 F20 F4 F15 '
+         'D14b A7 A8 E7 E9 E10 A9 F21 D9 D17b D18 F22 A10a D8 A11a B1 B2 B6 B3 D13 B4 F5 A12 B5 F23 D15 F7 D19 D20 D22a A14a').split()
 META = dict(
     out='burma_tree_draft.html', title='Burma Tree Draft (pilot)',
     hero_h='Burma 1949 to 1962: the Union is played through the struggle, the League is clicked',
-    hero_p='Pilot for the Southeast Asia rework. The current MYR_50s has 186 focuses, all at 30 days, none with ai_will_do. Here the Pyidawtha Plan and the Tatmadaw become objective plans; the clicked tree is the AFPFL (U Nu, the 1958 split, the caretakers, the 1960 election), the Union (four fronts that move the existing Burma struggle meters) and a neutralist foreign policy that answers what China, the KMT, Japan, the USSR, Pakistan and Thailand already send Rangoon. Ne Win\'s coup stays an event whose chance the tree builds.',
+    hero_p='Pilot for the Southeast Asia rework. The current MYR_50s has 186 focuses, all at 30 days, none with ai_will_do. Here the Tatmadaw becomes an objective plan and the economy is two branches, one per socialist wing; the clicked tree is the AFPFL (U Nu, the 1958 split, the caretakers, the 1960 election), the Union (four fronts that move the existing Burma struggle meters) and a neutralist foreign policy that answers what China, the KMT, Japan, the USSR, Pakistan and Thailand already send Rangoon. Ne Win\'s coup stays an event whose chance the tree builds.',
     window='Union of Burma · National Focus', sub='U Nu · May 1949 to March 1962 · draft 1',
-    nav=[['Plans', 0], ['The League', 22], ['Caretakers and NUF', 27], ['The Union', 35], ['Foreign policy', 49]],
+    nav=[['Economy', 0], ['Tatmadaw', 11], ['The League', 22], ['Caretakers and NUF', 27], ['The Union', 35], ['Foreign policy', 49]],
     histx=22, first='A1', end_label='Ne Win\'s coup',
     timeline_h='Timeline check: the historical path against the dates',
     links_p='Burma is the most isolated country in the region: six events reach it from outside and it sends one (Rohingya.1). These are the other trees and events that touch Burma; each answering focus names the link.',
     moved_h='Left for other content', moved_p='Post-coup Burma has no tree; the BCP and YAN trees are partners, not drafted here.',
-    note='From a static parse of <code>development-branch</code> and <code>_tools/focus_rework/sea/hooks.md</code>, 7 Dec 2026. Group indices are BUR_set_idx_from_tag\'s. New and not built: both objective plans, the coup record, the split event, the partner events marked new. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.',
-    zones=[['Objectives: completed by playing, never clicked', 0, 20], ['Politics (clicked)', 22, 33], ['The Union: the Burma struggle (clicked)', 35, 47], ['Foreign policy (clicked)', 49, 61]],
-    branches=[['The Pyidawtha Plan', 0, 9, 1], ['The Tatmadaw', 11, 20, 1], ['The League', 22, 26.5], ['The Caretakers', 27, 30], ['The NUF (off-history)', 31, 33], ['Karen and the Communists', 35, 39], ['The Hills', 40, 43], ['Arakan', 45, 47], ['China and the KMT', 49.5, 52], ['Neutral Asia', 53, 57], ['The Blocs', 58.5, 60.5]],
+    note='From a static parse of <code>development-branch</code> and <code>_tools/focus_rework/sea/hooks.md</code>, 7 Dec 2026. Group indices are BUR_set_idx_from_tag\'s. The two socialist economy branches are kept from MYR_50s at the team\'s request. New and not built: the Tatmadaw objectives, the coup record, the split event, the partner events marked new. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.',
+    zones=[['Economy (clicked, one of two)', 0, 9.5], ['Objectives', 11, 20], ['Politics (clicked)', 22, 33], ['The Union: the Burma struggle (clicked)', 35, 47], ['Foreign policy (clicked)', 49, 61]],
+    branches=[['The Educated Socialists: Pyidawtha', 0, 4], ['The Uneducated Socialists: Land First', 5.5, 9.5], ['The Tatmadaw', 11, 20, 1], ['The League', 22, 26.5], ['The Caretakers', 27, 30], ['The NUF (off-history)', 31, 33], ['Karen and the Communists', 35, 39], ['The Hills', 40, 43], ['Arakan', 45, 47], ['China and the KMT', 49.5, 52], ['Neutral Asia', 53, 57], ['The Blocs', 58.5, 61]],
     cols=62, foreign=[[49, 61]], inlay=[4.2, 21], rows=11)

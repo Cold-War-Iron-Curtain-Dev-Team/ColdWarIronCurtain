@@ -13,14 +13,15 @@ const EV=[
 ['1962.03.02','Ne Win\'s coup','burma.1, chance from the coup record','burma.1 (fixed window, 70/30 ai_chance)']];
 const MV=[['1962 onwards','The Revolutionary Council and the Burmese Way to Socialism','no tree: burma.1 ends the line'],
 ['1949 to 1962','The BCP tree (BCP_50s, 122 focuses) as the struggle\'s other side','not drafted; same method next'],
-['1950 to 1961','The YANSA trees (KMT_Burma_50s, YAN_50s_Victory)','not drafted; their requests to SIA, USA, CHI listed in sea/hooks.md']];
+['1950 to 1961','The YANSA trees (KMT_Burma_50s, YAN_50s_Victory)','drafts/yansa and sea/burma.md']];
 const DF=[
-['One cost for everything','MYR_50s: 184 of 186 focuses cost 6 (30 days), two cost 3','Bands of 35 and 50 days; 88 clicked, 57 on the historical path'],
-['Tree longer than its era','186 focuses, 5,550 days; 4,666 days from the bookmark to the coup','Plan and army as objectives; the historical path ends 153 days before the coup'],
+['One cost for everything','MYR_50s: 184 of 186 focuses cost 6 (30 days), two cost 3','Bands of 35 and 50 days; 109 clicked, 68 on the historical path'],
+['Tree longer than its era','186 focuses, 5,550 days; 4,666 days from the bookmark to the coup','The army as objectives; the historical path ends 153 days before the coup'],
 ['No AI weighting','0 of 44 forks have ai_will_do; BRM_route_suppress forces six focuses','Every fork weighted; the AI plan rewritten to the new ids'],
 ['Flat-bonus focuses','35 focuses pay only political power, stability or war support, no event','Cut, merged or given a struggle delta'],
 ['Mirror columns','Korea, Indochina and Malaya: 3 identical columns of 8 (Condemn, Intervention, Neutral or Advisory, Coordinate or Support)','One stance focus and Mediation Offers decisions'],
-['Cross-branch gates','The Pyidawtha Plan needs Back the Educated Socialists; Improve Agricultural Production needs Back the Uneducated Socialists','The plan opens at the Pyidawtha Conference'],
+['Cross-branch gates','The Pyidawtha Plan needs Back the Educated Socialists; Improve Agricultural Production needs Back the Uneducated Socialists','Kept (team decision); each root gets a custom tooltip naming the League fork'],
+['Heckler & Koch focus','MYR_Collaborate_with_Heckler_and_Kochs: 2,000 rifles from WGR, no date, no event; the code comment notes WGR has no MIO','Licence the G3 (1960, Fritz Werner): event to WGR, then a licence'],
 ['Removed identifiers','MYR_50s.txt:572, 601: policy_religion_temp_1 / _3','swap_religious_ideas with the target variable'],
 ['Undefined icon','MYR_50s.txt:985, 1093: GFX_goal_generic_improve_relations','A defined Burmese or generic diplomacy sprite'],
 ['One-option events','32 events in Burma_1950s_Focus.txt carry 36 options','Partner events with accept, refuse and a result on both sides'],

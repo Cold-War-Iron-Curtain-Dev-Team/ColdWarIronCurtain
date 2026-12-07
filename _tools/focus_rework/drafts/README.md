@@ -4,9 +4,11 @@ Design drafts made with the method in `Cold War Iron Curtain/Focus_Tree_Rework_S
 
 | Draft | Period | Clicked focuses | Objectives |
 |---|---|---|---|
-| `burma/` | 23 May 1949 to 2 Mar 1962 (BRM, U Nu) | 88 | 34 |
+| `burma/` | 23 May 1949 to 2 Mar 1962 (BRM, U Nu) | 109 | 17 |
 | `bcp/` | 23 May 1949 to 1 Jan 1960 (Burmese Communist Party) | 59 | 34 |
+| `bcp60/` | 1 Jan 1960 to 1975 (Burmese Communist Party) | 74 | 34 |
 | `yansa/` | 23 May 1949 to spring 1961 (KMT remnants in Burma) | 56 | 34 |
+| `yanvic/` | 1951 to 1962 (off-history: a KMT Yunnan) | 56 | 34 |
 
 The Soviet and Romanian drafts this method came from are on branch `focus-tree-experiments`.
 
