@@ -243,3 +243,13 @@ def plan_roots(N):
 
 def tree_loc(cfg):
     return [l for l in cfg.loc_lines() if not l.startswith(' SOV_fyp')]
+
+def with_shared_plans(ns, plans):
+    """A draft's clicked focuses plus the shared Five-Year Plans in place of the draft's own objective plans."""
+    n, P = new(); fyp(n, plans)
+    return [x for x in ns['N'] if x['k'] == 'focus'] + P
+
+def death_event(ns_id, i, flag, date, effect):
+    """A hidden polling event that fires on a real death date for a route flag."""
+    return (f'country_event = {{\n\tid = {ns_id}.{i}\n\thidden = yes\n\ttrigger = {{ original_tag = SOV has_country_flag = {flag} date > {date} }}\n'
+            f'\tmean_time_to_happen = {{ days = 1 }}\n\tfire_only_once = yes\n\timmediate = {{ {effect} }}\n}}\n')
