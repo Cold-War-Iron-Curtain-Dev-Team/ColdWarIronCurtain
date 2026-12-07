@@ -1,0 +1,51 @@
+const EV=[
+['1949.05.23','Bookmark: the insurrections, Insein relieved','BUR_struggle_init (phase 2); the tree opens on it','history BRM, on_startup_defines'],
+['1950.01.01','The KMT remnants cross into the Shan State','BUR_kmt_pulse spawns YAN; Operation Bayinnaung and the UN case answer it','MYR_The_Kuomintang_Invasion (flat war support)'],
+['1951.06.12','The 1951-52 general election','Event; no focus','None'],
+['1953.04.23','UN General Assembly resolution 707 on the KMT','Event chain from Complain to the United Nations','BURMA_KMT_UN.1 (one option)'],
+['1953.11.07','First KMT evacuation (to May 1954)','Event chain: USA, CHI and SIA answer','MYR_Repatriate_the_Kuomintang_Soldiers'],
+['1955.12.01','Khrushchev and Bulganin in Rangoon','Soviet event; Rice for Soviet Machines answers it','SOV_india_burma_afghanistan_visit (Stalin tree)'],
+['1956.04.27','The 1956 general election','Burma_Elect.2 (kept): AFPFL or NUF','MYR_The_Elections_of_1956 (autocompleted)'],
+['1958.04.29','The AFPFL splits into Clean and Stable','New event reading Back the Socialist Party / U Nu\'s Thakins','AFPFL.6 fired by the Split the AFPFL focus'],
+['1960.10.01','Sino-Burmese Boundary Treaty signed','Event chain from The Boundary Treaty','MYR_Treaty_of_Friendship_with_Beijing (no date)'],
+['1961.02.05','Kachin Independence Organisation founded','Event when Kachin friendliness is low after the treaty','None'],
+['1961.03.17','Second KMT evacuation','Event chain from Operation Mekong','None'],
+['1962.03.02','Ne Win\'s coup','burma.1, chance from the coup record','burma.1 (fixed window, 70/30 ai_chance)']];
+const MV=[['1962 onwards','The Revolutionary Council and the Burmese Way to Socialism','no tree: burma.1 ends the line'],
+['1949 to 1962','The BCP tree (BCP_50s, 122 focuses) as the struggle\'s other side','not drafted; same method next'],
+['1950 to 1961','The YANSA trees (KMT_Burma_50s, YAN_50s_Victory)','not drafted; their requests to SIA, USA, CHI listed in sea/hooks.md']];
+const DF=[
+['One cost for everything','MYR_50s: 184 of 186 focuses cost 6 (30 days), two cost 3','Bands of 35 and 50 days; 88 clicked, 57 on the historical path'],
+['Tree longer than its era','186 focuses, 5,550 days; 4,666 days from the bookmark to the coup','Plan and army as objectives; the historical path ends 153 days before the coup'],
+['No AI weighting','0 of 44 forks have ai_will_do; BRM_route_suppress forces six focuses','Every fork weighted; the AI plan rewritten to the new ids'],
+['Flat-bonus focuses','35 focuses pay only political power, stability or war support, no event','Cut, merged or given a struggle delta'],
+['Mirror columns','Korea, Indochina and Malaya: 3 identical columns of 8 (Condemn, Intervention, Neutral or Advisory, Coordinate or Support)','One stance focus and Mediation Offers decisions'],
+['Cross-branch gates','The Pyidawtha Plan needs Back the Educated Socialists; Improve Agricultural Production needs Back the Uneducated Socialists','The plan opens at the Pyidawtha Conference'],
+['Removed identifiers','MYR_50s.txt:572, 601: policy_religion_temp_1 / _3','swap_religious_ideas with the target variable'],
+['Undefined icon','MYR_50s.txt:985, 1093: GFX_goal_generic_improve_relations','A defined Burmese or generic diplomacy sprite'],
+['One-option events','32 events in Burma_1950s_Focus.txt carry 36 options','Partner events with accept, refuse and a result on both sides'],
+['Execution as a focus','MYR_Execute_Ne_Win (NUF path)','Break the Tatmadaw\'s Command; the outcome in an event'],
+['Intelligence agency','MYR_Establish_the_Bureau_of_Special_Investigation: create_intelligence_agency','Policing step (espionage is disabled)'],
+['Lint noise','focus_lint flags instant_build, always = no, elections_allowed as undefined calls (33)','Fix the lint\'s known-token list before baselining Burma']];
+const INB=[
+['PRC: Establish Friendly Relations with the New Burmese Regime','PRC_50s_Shared_Focuses.txt','Recognise the People\'s Republic sets the flag it reads'],
+['PRC: Agreement with SEATO','PRC_50s_Shared_Focuses.txt','Stay Out of SEATO / Join SEATO'],
+['ROC: Continue to Support Operations in Burma','ROC_50s.txt','Keep Ties with Taipei; Complain to the United Nations'],
+['ROC: Supply YANSA (KMT_Taiwan50s.50 to YAN)','ROC_50s.txt','Operation Bayinnaung, Operation Mekong'],
+['KMT victory: KMT_mainlandburma.2','events/KMT_China_Events.txt','Keep Ties with Taipei (off-history)'],
+['JAP: Join the Colombo Plan (JAP_reconstruction.1)','JAP_national_focus.txt','Japanese Reparations'],
+['SOV Beria-Malenkov: Fund Burmese Shipyards (BERMAL_Renounce_Chinese_Border_Claims)','SOV_Beria_Malenkov.txt','The Boundary Treaty'],
+['SOV Stalin: India, Burma and Afghanistan visit','SOV_Stalin_tree.txt','Rice for Soviet Machines'],
+['SIA: Recognize KMT Burma, Fund YANSA Opium, Recognize Kokang','SIA_50s.txt','Friendship with Bangkok, Ask Bangkok to Seal the Border, the Kokang fork'],
+['IND: Support / Aid the KMT in Burma (off-history)','INDIA_50s.txt','The Colombo Powers; bypass of Friendship with Delhi wanted'],
+['PRC_SOV 60s: Support Communism in Southeast Asia','PRC_SOV_60s.txt','Struggle group 1 (BCP) strength']];
+const FLG=[
+['ROC_Victory','PRC_scripted_effects','bypasses Recognise the People\'s Republic'],
+['korean_war','KPA_50s_Korean_War','opens the Korean vote'],
+['SEATO_Founded','America_1950s_Expansion','opens the SEATO fork'],
+['Indochina_War_Over, Indochina_Geneva_Pursuit','Indochina content','Mediation Offers, The Colombo Powers'],
+['BUR_kmt_spawned','Burma_Effects BUR_kmt_pulse','Operation Bayinnaung, Close the Opium Roads'],
+['BUR_ne_win_coup','burma.1','set by the coup event'],
+['BRM_neutralist (new)','A Neutralist Foreign Policy','read by SEATO members\' and the blocs\' events to Burma'],
+['BRM_recognised_PRC, BRM_five_principles, BRM_PRC_border_treaty (new)','this tree','read by the PRC tree and The Kachin Hills after the Treaty'],
+['BRM coup record (new variable, 0-5)','A11a, the Tatmadaw plan, A15, B5, C7','read by burma.1\'s chance']];
