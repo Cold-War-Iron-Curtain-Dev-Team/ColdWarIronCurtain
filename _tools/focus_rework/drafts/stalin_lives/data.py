@@ -1,91 +1,77 @@
-# Stalin lives: the Doctors' Plot ends with Beria's clique arrested and Stalin survives his stroke (soviet_leader_change.1, option B,
-# 5 Mar 1953). To the XX Congress (14 Feb 1956), where Stalin retires. Replaces the SOV_Stalin_Lives.txt shared branch.
-# Leaders plan (Newtrees.drawio): Joseph Stalin (1953-1956), FP Molotov Doctrine; goals: prepare the succession, prepare the
-# economic plans. Then Lazar Kaganovich (1956-1971). The succession is a contest for Stalin's favour among three heirs: the plan's
-# Kaganovich, Malenkov and Khrushchev. The heir in favour at the XX Congress takes over: Kaganovich (SOV_Kaganovich), Malenkov
-# (SOV_Malenkov_Union) or Khrushchev (SOV_Khruschev). Old focuses kept: their rewards are copied (see to_game.py MAP).
-# The Five-Year Plan and the Arsenal objectives of the Stalin tree carry on as shared branches.
+# Stalin lives, version 2: soviet_leader_change.1 option B (5 Mar 1953) to the XX Congress (14 Feb 1956), where Stalin retires.
+# Leaders plan: Joseph Stalin (1953-1956), FP Molotov Doctrine; goals: prepare the succession, prepare the economic plans.
+# Then Kaganovich (the plan), or Malenkov or Khrushchev if Stalin's favour went to them.
+#
+# One job per tool (the review of 7 Dec 2026): focuses set long-term direction and grow a national spirit per branch;
+# one-off actions (trials, purges, population transfers, the great projects, arms deals) are DECISIONS; things that happen
+# on a date (East Berlin, the Korean armistice, the H-bomb, Geneva, the Warsaw Treaty) are EVENTS. See to_game.py.
 from kit import new, meta, auto_order
 n, N = new()
-n('EV0', 'Stalin Survives', 37, 0, 0, tag='event', kind='event', fx=['soviet_leader_change.1, option B: Beria\'s clique arrested before the stroke; Stalin recovers', 'Favour: Kaganovich 30, Malenkov 30, Khrushchev 20'], was=['soviet_leader_change.1 option B'])
-# ---------- PREPARE THE SUCCESSION ----------
-n('S0', 'Prepare the Succession', 15, 1, 35, ['EV0'], tag='unlock', fx=['The plan\'s first goal: Stalin will choose his heir himself. Political power up'], was=['Prepare the Succession'])
-n('S1', 'Investigate Malenkov over the March Incident', 12.5, 2, 35, ['S0'], tag='lever', fx=['Why did he wait to call the doctors? Malenkov -10, Kaganovich +5'], was=['Investigate Malenkov Over the March 1953 Incident'])
-n('S2', 'Welcome Suslov into the Inner Circle', 14, 2, 35, ['S0'], tag='lever', fx=['The ideologist joins the Bureau: Party content'], was=['Welcome Suslov Into Stalin\'s Inner Circle'])
-n('S3', 'The Khrushchev Trial', 15.5, 2, 50, ['S0'], tag='choice', fx=['His Ukrainian years examined: Khrushchev -15, stability down'], was=['The Khrushchev Trial'])
-n('S4', 'Kosygin in the Government', 17, 2, 35, ['S0'], tag='lever', fx=['The able manager made deputy premier: productivity up'], was=['Give Kosygin A Place in the Government'])
-n('S5a', 'Kaganovich, the Iron Commissar', 12.75, 3, 35, ['S1', 'S2'], ex=['S5b', 'S5c'], tag='choice', hist=1, fx=['Stalin\'s oldest lieutenant runs the Secretariat: Kaganovich +15'], was=['Plan: Lazar Kaganovich'])
-n('S5b', 'Malenkov, the Apparatus Man', 13.75, 3, 35, ['S1', 'S2'], ex=['S5a', 'S5c'], tag='choice', alt=1, fx=['Malenkov +15'], was=['New'])
-n('S5c', 'Khrushchev, the Farmer', 14.75, 3, 35, ['S1', 'S2'], ex=['S5a', 'S5b'], tag='choice', alt=1, fx=['Khrushchev +15'], was=['New'])
-n('S6', 'Shelepin into the Presidium', 16.25, 3, 35, ['S3', 'S4'], tag='lever', fx=['A young Komsomol leader: Khrushchev +5'], was=['Allow Shelepin Into the Presidium'])
-n('S7', 'Purge Gromyko and Ponomarenko', 13.25, 4, 50, ['S5a|S5b|S5c'], tag='lever', fx=['Political power up, Malenkov -5'], was=['Purge Gromyko and Ponomarenko'])
-n('S8', 'The Golubtsova Affair', 14.75, 4, 35, ['S5a|S5b|S5c', 'S6'], tag='lever', fx=['Malenkov\'s wife\'s circle investigated: Malenkov -10'], was=['The Golubtsova Affair'])
-n('S9', 'Zhukov to the Defence Ministry', 16.5, 4, 35, ['S6'], tag='lever', fx=['The marshal back from Odessa: army content, Khrushchev +5'], was=['Appoint Zhukov to the Defense Ministry'])
-n('S10', 'The Bureau of the Presidium', 13.75, 5, 35, ['S7', 'S8'], tag='lever', fx=['Whoever sits in it decides the succession: Kaganovich +5'], was=['New'])
-n('S11', 'Stalin\'s Testament', 15.5, 5, 50, ['S8', 'S9'], tag='lever', fx=['A letter to the Congress, as Lenin wrote: stability up'], was=['Prepare the Succession'])
-n('S12', 'Announce Stalin\'s Retirement', 14.75, 6, 35, ['S10', 'S11'], f='1955.12.21', tag='lever', fx=['On his 76th birthday: the heir in favour is named'], was=['Announce Stalin\'s Retirement'])
-n('S13', 'The XX Congress', 14.75, 7, 35, ['S12'], f='1956.02.14', tag='lever', fx=['Stalin retires: the heir with the most favour takes the Union (sov_stalin_lives.20)'], was=['SOV_Stalin_tree: The 20th Congress'])
-# ---------- PREPARE THE ECONOMIC PLANS ----------
-n('E0', 'Prepare the Economic Plans', 22, 1, 35, ['EV0'], tag='unlock', fx=['The plan\'s second goal: the Sixth Five-Year Plan drafted under Stalin. Planning speed up'], was=['Plan: Prepare Economic Plans'])
-n('E1', 'The Great Northern River Reversal', 19.5, 2, 50, ['E0'], tag='lever', fx=['Siberian rivers turned south: productivity up, Kaganovich +5'], was=['Begin Construction on the Great Northern River Reversal Project'])
-n('E2', 'Revitalise the Caspian Fisheries', 21, 2, 35, ['E0'], tag='lever', fx=['Food up'], was=['Revitalize the Caspian Fisheries'])
-n('E3', 'Heavy Industry First', 22.5, 2, 35, ['E0'], tag='lever', fx=['Malenkov\'s consumer turn refused: military production up, Malenkov -5'], was=['New'])
-n('E4', 'The Virgin Lands Debated', 24, 2, 35, ['E0'], tag='choice', fx=['Khrushchev\'s plan heard: food up, Khrushchev +5'], was=['New'])
-n('E5', 'Divert the Pechora into the Volga', 20, 3, 75, ['E1', 'E2'], tag='lever', fx=['The Volga basin refilled: productivity up'], was=['Divert the Pechora River into the Volga Basin'])
-n('E6', 'New Caspian Irrigation', 21.5, 3, 50, ['E2'], tag='lever', fx=['Food up'], was=['New Caspian Irrigation Schemes'])
-n('E7a', 'Expand the GULAG Economy', 22.75, 3, 50, ['E3'], ex=['E7b'], tag='choice', hist=1, fx=['Camp labour for the great projects: productivity up, stability down'], was=['Expand the GULAG System'])
-n('E7b', 'Release the Short Sentences', 23.75, 3, 35, ['E3', 'E4'], ex=['E7a'], tag='choice', alt=1, fx=['Stability up, Khrushchev +5'], was=['New'])
-n('E8', 'The Sixth Plan Drafted', 21, 4, 50, ['E5', 'E6'], tag='lever', fx=['Planning speed up, Kaganovich +5'], was=['SOV_50s_Industry: The Sixth Five-Year Plan'])
-n('E9', 'Railways and Canals', 23, 4, 50, ['E6', 'E7a|E7b'], tag='lever', fx=['Kaganovich\'s railways: productivity up, Kaganovich +5'], was=['New'])
-n('E10', 'The Plan for 1956-1960', 22, 5, 50, ['E8', 'E9'], f='1955.10.01', tag='lever', fx=['Ready for the Congress: stability up'], was=['New'])
-# ---------- THE NATIONALITIES ----------
-n('N0', 'The Nationalities Question', 29.5, 1, 35, ['EV0'], tag='unlock', fx=['Stalin, the old Commissar of Nationalities, redraws the map once more'], was=['New'])
-n('N1', 'Central Asian Transfers Prepared', 27, 2, 50, ['N0'], tag='lever', fx=['Stability down'], was=['Prepare Central Asian Population Transfers'])
-n('N2', 'The Armenian-Azeri Border', 29.5, 2, 35, ['N0'], tag='lever', fx=['Political power up'], was=['The Armenia-Azeri Border Problem'])
-n('N3', 'Restructure the Kazakh SSR', 32, 2, 50, ['N0'], tag='lever', fx=['Stability down'], was=['Restructuring the Kazakh SSR'])
-n('N4a', 'Deport Chechens to Tajikistan', 26.75, 3, 50, ['N1'], ex=['N4b'], tag='choice', alt=1, fx=['Stability down'], was=['Deport Chechens to Tajikistan'])
-n('N4b', 'The Korean SSR', 27.75, 3, 50, ['N1'], ex=['N4a'], tag='choice', hist=1, fx=['The Koryo-saram given a republic: people content'], was=['Establish the Korean SSR'])
-n('N5a', 'Karabakh to Armenia', 29, 3, 35, ['N2'], ex=['N5b'], tag='choice', hist=1, fx=['armenian_opinion up, azerbaijani_opinion down'], was=['Transfer Nagorno-Karabakh to Armenia'])
-n('N5b', 'Deport the Karabakh Armenians', 30, 3, 50, ['N2'], ex=['N5a'], tag='choice', alt=1, fx=['azerbaijani_opinion up, armenian_opinion down, stability down'], was=['Deport Armenians from Nagorno-Karabakh and Nakhchivan'])
-n('N6', 'Northeastern Kazakhstan to Russia', 31.5, 3, 35, ['N3'], tag='lever', fx=['kazakhstani_opinion down, russian_opinion up'], was=['Incorporate Northeastern Kazakhistan into Russia'])
-n('N7', 'Karakalpakia to Kazakhstan', 32.75, 3, 35, ['N3'], tag='lever', fx=['kazakhstani_opinion up'], was=['Transfer Karakalpak ASSR to Kazakh SSR'])
-n('N8', 'The Turkic SSR Mess', 27.5, 4, 50, ['N4a|N4b', 'N5a|N5b'], tag='lever', fx=['Stability up'], was=['Sorting Out the Turkic SSR Mess'])
-n('N9', 'Central Asian Ukrainians Home', 29.75, 4, 35, ['N5a|N5b', 'N6'], tag='lever', fx=['ukrainian_opinion up'], was=['Transfer Central Asian Ukrainians to Ukraine'])
-n('N10', 'Central Asian Armenians Home', 31.75, 4, 35, ['N6', 'N7'], tag='lever', fx=['armenian_opinion up'], was=['Send Central Asian Armenians to Armenia'])
-n('N11', 'A Settled Map', 29.5, 5, 50, ['N8', 'N9', 'N10'], tag='lever', fx=['Stability up'], was=['New'])
-# ---------- THE ORGANS ----------
-n('O0', 'After Beria', 36, 1, 35, ['EV0'], tag='unlock', fx=['Beria\'s clique in prison: KGB efficiency up'], was=['New'])
-n('O1', 'Merge the GVD and MVD', 35, 2, 35, ['O0'], tag='lever', fx=['KGB efficiency up'], was=['Merge the GVD and MVD'])
-n('O2', 'The Trial of the Fourteen', 36.5, 2, 50, ['O0'], tag='lever', fx=['Beria\'s men tried: Malenkov -5, stability down'], was=['Trial of the 14'])
-n('O3a', 'Finish the Doctors\' Case', 35, 3, 35, ['O1', 'O2'], ex=['O3b'], tag='choice', alt=1, fx=['Stability down, Kaganovich +5'], was=['SOV_Stalin_tree: Arrest the Treasonous Doctors'])
-n('O3b', 'Release the Doctors', 36, 3, 35, ['O1', 'O2'], ex=['O3a'], tag='choice', hist=1, fx=['The case was Beria\'s fabrication: stability up'], was=['New'])
-n('O4', 'Deport Traitors in Germany', 37.25, 3, 35, ['O2'], tag='lever', fx=['DDR opinion down'], was=['Deport Traitorous Elements in Germany'])
-n('O5', 'A Committee of State Security', 36, 4, 50, ['O3a|O3b', 'O4'], tag='lever', fx=['The KGB under the Party: KGB efficiency up'], was=['New'])
-n('O6', 'Abakumov Tried', 37.25, 4, 35, ['O4'], f='1954.12.19', tag='lever', fx=['The former MGB chief shot (real date): stability up'], was=['New'])
-# ---------- THE MOLOTOV DOCTRINE ----------
-n('F0', 'The Molotov Doctrine', 42.5, 0, 35, ['EV0'], tag='unlock', fx=['The plan\'s foreign line: no retreat anywhere'], was=['Plan: FP Molotov Doctrine'])
-n('F1', 'The Korean Armistice', 39.5, 1, 35, ['F0'], f='1953.07.27', tag='choice', fx=['Sign at Panmunjom or keep China fighting: stability up'], was=['New'])
-n('F2a', 'Tanks in East Berlin', 41, 1, 35, ['F0'], ex=['F2b'], f='1953.06.17', tag='choice', hist=1, fx=['The uprising crushed: DDR opinion down, stability up'], was=['New'], lk=[['Reads', 'cwu.1 (GDR uprising)']])
-n('F2b', 'A New Course for the GDR', 42, 1, 35, ['F0'], ex=['F2a'], f='1953.06.17', tag='choice', alt=1, fx=['Concessions: DDR opinion up'], was=['New'])
-n('F3', 'Port Arthur Kept', 43.5, 1, 35, ['F0'], tag='lever', fx=['No concessions to Mao: PRC opinion down'], was=['New'])
-n('F4', 'The Hydrogen Bomb', 45, 1, 35, ['F0'], f='1953.08.12', tag='lever', fx=['RDS-6s (real): war support up'], was=['New'])
-n('F5', 'Geneva on Indochina', 40, 2, 35, ['F1'], f='1954.04.26', tag='initiative', fx=['VIN opinion up'], was=['New'])
-n('F6', 'No Austrian Treaty', 41.5, 2, 35, ['F2a|F2b'], tag='lever', fx=['The Soviet zone stays: Kaganovich +5'], was=['SOV_Stalin_tree: Establish a Socialist Austria'])
-n('F7', 'Tito Isolated', 43.5, 2, 35, ['F3'], tag='lever', fx=['No Belgrade Declaration: YUG opinion down'], was=['New'])
-n('F8', 'The Warsaw Treaty', 41.75, 3, 35, ['F5', 'F6'], f='1955.02.01', tag='lever', fx=['A pact for the bloc (signed 14 May 1955 in reality): stability up'], was=['SOV_Stalin_tree: Establish the Warsaw Pact'])
-n('F9', 'Arms for Egypt', 43.75, 3, 35, ['F7', 'F4'], f='1955.09.27', tag='initiative', fx=['The Czech arms deal (real): EGY opinion up'], was=['New'])
-n('F10', 'The Camp Holds', 42.75, 4, 35, ['F8', 'F9'], tag='lever', fx=['Stability up'], was=['New'])
-n('EVX', 'The Heir Takes Over', 14.75, 8, 0, ['S13'], tag='event', kind='event', fx=['sov_stalin_lives.20: Kaganovich (the plan), Malenkov or Khrushchev'], was=['SOV_Stalin_tree: 20th Congress'])
+n('EV0', 'Stalin Survives', 28, 0, 0, tag='event', kind='event', fx=['soviet_leader_change.1, option B: Beria\'s clique arrested before the stroke; Stalin recovers', 'Favour: Kaganovich 30, Malenkov 30, Khrushchev 20'], was=['soviet_leader_change.1 option B'])
+# ---------- PREPARE THE SUCCESSION (spirit: Stalin's Court) ----------
+n('A0', 'Prepare the Succession', 15, 1, 35, ['EV0'], tag='unlock', fx=['Spirit Stalin\'s Court (political power +10%, stability -2%)', 'Decisions: Stalin\'s Court (trials and purges of the heirs\' men)'], was=['Prepare the Succession'])
+n('A1', 'Investigate Malenkov over the March Incident', 12.5, 2, 35, ['A0'], tag='lever', fx=['Why did he wait to call the doctors? Malenkov -10, Kaganovich +5', 'Opens the decision The Golubtsova Affair'], was=['Investigate Malenkov Over the March 1953 Incident'])
+n('A2', 'Suslov in the Inner Circle', 14, 2, 35, ['A0'], tag='lever', fx=['The ideologist joins the Bureau: political power +100, party popularity stabilises (+5%)'], was=['Welcome Suslov Into Stalin\'s Inner Circle'])
+n('A3', 'Kosygin in the Government', 15.5, 2, 35, ['A0'], tag='lever', fx=['The able manager made deputy premier: factory efficiency growth +5%'], was=['Give Kosygin A Place in the Government'])
+n('A4', 'Zhukov to the Defence Ministry', 17, 2, 35, ['A0'], tag='lever', fx=['The marshal back from Odessa: army experience +50, Khrushchev +5'], was=['Appoint Zhukov to the Defense Ministry'])
+n('A5a', 'Kaganovich, the Iron Commissar', 12.75, 3, 35, ['A1', 'A2'], ex=['A5b', 'A5c'], tag='choice', hist=1, fx=['Kaganovich +15; planning speed +10% (the railway man runs the Secretariat)'], was=['Plan: Lazar Kaganovich'])
+n('A5b', 'Malenkov, the Apparatus Man', 13.75, 3, 35, ['A1', 'A2'], ex=['A5a', 'A5c'], tag='choice', alt=1, fx=['Malenkov +15; consumer goods need -3%'], was=['New'])
+n('A5c', 'Khrushchev, the Farmer', 14.75, 3, 35, ['A1', 'A2'], ex=['A5a', 'A5b'], tag='choice', alt=1, fx=['Khrushchev +15; farm output +5%'], was=['New'])
+n('A6', 'Shelepin into the Presidium', 16.25, 3, 35, ['A3', 'A4'], tag='lever', fx=['A young Komsomol leader: Khrushchev +5, political power gain +5%'], was=['Allow Shelepin Into the Presidium'])
+n('A7', 'The Bureau of the Presidium', 13.25, 4, 50, ['A5a|A5b|A5c'], tag='lever', fx=['Stalin\'s Court II (political power +15%)', 'Kaganovich +5'], was=['New'])
+n('A8', 'Stalin\'s Testament', 15.5, 4, 50, ['A5a|A5b|A5c', 'A6'], tag='lever', fx=['A letter to the Congress, as Lenin wrote: the favourite +10, stability +5%'], was=['Prepare the Succession'])
+n('A9', 'Announce Stalin\'s Retirement', 14.5, 5, 35, ['A7', 'A8'], f='1955.12.21', tag='lever', fx=['On his 76th birthday. Stalin\'s Court III (political power +20%, stability +3%)'], was=['Announce Stalin\'s Retirement'])
+n('A10', 'The XX Congress', 14.5, 6, 35, ['A9'], f='1956.02.14', tag='lever', fx=['Stalin retires: the favourite takes the Union (sov_stalin_lives.20)'], was=['SOV_Stalin_tree: The 20th Congress'])
+# ---------- PREPARE THE ECONOMIC PLANS (spirit: The Great Construction Projects) ----------
+n('B0', 'Prepare the Economic Plans', 22, 1, 35, ['EV0'], tag='unlock', fx=['Spirit The Great Construction Projects (construction speed +5%)', 'Decisions: The Great Projects (river reversal, Pechora, Caspian)'], was=['Plan: Prepare Economic Plans'])
+n('B1', 'Heavy Industry First', 19.5, 2, 50, ['B0'], tag='lever', fx=['Two military factories; Malenkov\'s consumer turn refused: Malenkov -5'], was=['New'])
+n('B2', 'The Sixth Plan Commission', 21, 2, 35, ['B0'], tag='lever', fx=['Gosplan drafts 1956-1960: planning speed +10%, Kaganovich +5'], was=['SOV_50s_Industry: The Sixth Five-Year Plan'])
+n('B3', 'The Virgin Lands Debated', 22.5, 2, 50, ['B0'], tag='lever', fx=['Two agro-industrial complexes in Kazakhstan; Khrushchev +5'], was=['New'])
+n('B4', 'Kaganovich\'s Railways', 24, 2, 50, ['B0'], tag='lever', fx=['Infrastructure in three states; Kaganovich +5'], was=['New'])
+n('B5a', 'The GULAG Economy', 19.75, 3, 35, ['B1', 'B2'], ex=['B5b'], tag='choice', hist=1, fx=['The Great Construction Projects II: construction speed +15%, stability -5%'], was=['Expand the GULAG System'])
+n('B5b', 'Release the Short Sentences', 20.75, 3, 35, ['B1', 'B2'], ex=['B5a'], tag='choice', alt=1, fx=['The Great Construction Projects II (amnesty): construction speed +8%, stability +3%, manpower +5%; Khrushchev +5'], was=['New'])
+n('B6', 'Machine Building', 22.25, 3, 50, ['B2', 'B3'], tag='lever', fx=['Two civilian factories; industry research bonus'], was=['New'])
+n('B7', 'Coal and Steel for the Plan', 23.75, 3, 50, ['B3', 'B4'], tag='lever', fx=['Steel and coal extraction research bonus; a military factory; Kaganovich +5'], was=['New'])
+n('B8', 'The Plan for 1956-1960', 21, 4, 50, ['B5a|B5b', 'B6'], f='1955.10.01', tag='lever', fx=['The Great Construction Projects III; stability +3%'], was=['New'])
+n('B9', 'The Great Projects Programme', 23, 4, 50, ['B6', 'B7'], tag='lever', fx=['A dam and a power station built; energy research bonus'], was=['New'])
+# ---------- THE NATIONALITIES (spirit: Stalin's Map) ----------
+n('C0', 'The Nationalities Question', 28.25, 1, 35, ['EV0'], tag='unlock', fx=['Stalin, the old Commissar of Nationalities, redraws the map once more', 'Decisions: Population Transfers (the transfers and deportations of the old branch)'], was=['New'])
+n('C1a', 'Punish the Disloyal Peoples', 26.75, 2, 35, ['C0'], ex=['C1b'], tag='choice', hist=1, fx=['Spirit Stalin\'s Map (harsh): political power +5%, stability -3%; opens the deportation decisions'], was=['Deport Chechens to Tajikistan (as policy)'])
+n('C1b', 'Reward the Loyal Republics', 27.75, 2, 35, ['C0'], ex=['C1a'], tag='choice', alt=1, fx=['Spirit Stalin\'s Map (lenient): stability +3%; republic opinions up; opens the resettlement decisions'], was=['Establish the Korean SSR (as policy)'])
+n('C2', 'The Russian People First', 29.25, 2, 35, ['C0'], tag='lever', fx=['Stalin\'s 1945 toast made policy: russian_opinion up, Kaganovich +5'], was=['New'])
+n('C3', 'The Caucasus Borders', 30.5, 2, 35, ['C0'], tag='lever', fx=['Opens the Armenia-Azeri and Georgian decisions; political power +75'], was=['The Armenia-Azeri Border Problem'])
+n('C4', 'The Kazakh Question', 27.25, 3, 50, ['C1a|C1b', 'C2'], tag='lever', fx=['Opens the Kazakh decisions; two agro-industrial complexes in Kazakhstan'], was=['Restructuring the Kazakh SSR'])
+n('C5', 'Republic Cadres Rotated', 29.75, 3, 35, ['C2', 'C3'], tag='lever', fx=['First secretaries moved between republics: stability +3%, republic opinions down'], was=['New'])
+n('C6', 'A Settled Map', 28.5, 4, 50, ['C4', 'C5'], tag='lever', fx=['Stalin\'s Map II; stability +3%'], was=['New'])
+# ---------- THE ORGANS (spirit: The Organs) ----------
+n('D0', 'After Beria', 34, 1, 35, ['EV0'], tag='unlock', fx=['Spirit The Organs (encryption and decryption +10%)', 'Decision: The Trial of the Fourteen'], was=['New'])
+n('D1', 'Merge the GVD and MVD', 32.5, 2, 35, ['D0'], tag='lever', fx=['Command power +25; the internal troops under one ministry'], was=['Merge the GVD and MVD'])
+n('D2', 'Ignatiev\'s Purge of Beria\'s Men', 34, 2, 50, ['D0'], tag='lever', fx=['Malenkov -5; political power +50'], was=['New'])
+n('D3', 'Border Troops Reinforced', 35.5, 2, 35, ['D0'], tag='lever', fx=['Forts on two border states; army experience +15'], was=['New'])
+n('D4a', 'Finish the Doctors\' Case', 33, 3, 35, ['D1', 'D2'], ex=['D4b'], tag='choice', alt=1, fx=['The Organs II (terror): political power +10%, stability -5%; Kaganovich +5'], was=['SOV_Stalin_tree: Arrest the Treasonous Doctors'])
+n('D4b', 'Release the Doctors', 34, 3, 35, ['D1', 'D2'], ex=['D4a'], tag='choice', hist=1, fx=['The case was Beria\'s fabrication. The Organs II (law): stability +3%'], was=['New'])
+n('D5', 'Counter-Intelligence Abroad', 35.5, 3, 50, ['D3'], tag='lever', fx=['Decryption research bonus; opens the decision Deport Traitors in Germany'], was=['Deport Traitorous Elements in Germany'])
+n('D6', 'A Committee of State Security', 34.25, 4, 50, ['D4a|D4b', 'D5'], tag='lever', fx=['The KGB, under the Party: The Organs III'], was=['New'])
+# ---------- THE MOLOTOV DOCTRINE (spirit: The Molotov Doctrine) ----------
+n('F0', 'The Molotov Doctrine', 40.75, 0, 35, ['EV0'], tag='unlock', fx=['Spirit The Molotov Doctrine (war support +5%, opinion gain +10%)', 'Events: East Berlin, the Korean armistice, Geneva, the Warsaw Treaty'], was=['Plan: FP Molotov Doctrine'])
+n('F1', 'Port Arthur Kept', 38.25, 1, 35, ['F0'], tag='lever', fx=['No concessions to Mao: navy experience +25, PRC opinion down'], was=['New'])
+n('F2', 'Tito Isolated', 39.75, 1, 35, ['F0'], tag='lever', fx=['No Belgrade Declaration: YUG opinion down, The Molotov Doctrine II'], was=['New'])
+n('F3', 'Keep the Austrian Zone', 41.25, 1, 35, ['F0'], tag='lever', fx=['No State Treaty: Soviet troops stay in Vienna, war support +3%'], was=['SOV_Stalin_tree: Establish a Socialist Austria'])
+n('F4', 'The Hydrogen Bomb Programme', 42.75, 1, 50, ['F0'], tag='lever', fx=['Nuclear research bonus; the RDS-6s test is an event (12 Aug 1953)'], was=['New'])
+n('F5', 'A United Camp', 39, 2, 50, ['F1', 'F2'], tag='lever', fx=['Comecon tightened: trade opinion +10%; opens the decision Arms for Egypt'], was=['New'])
+n('F6', 'Missiles before Bombers', 42, 2, 50, ['F3', 'F4'], tag='lever', fx=['Rocket research bonus x2'], was=['New'])
+n('F7', 'The Doctrine Fulfilled', 40.5, 3, 50, ['F5', 'F6'], tag='lever', fx=['The Molotov Doctrine III'], was=['New'])
+n('EVX', 'The Heir Takes Over', 14.5, 7, 0, ['A10'], tag='event', kind='event', fx=['sov_stalin_lives.20: Kaganovich (the plan), Malenkov or Khrushchev'], was=['SOV_Stalin_tree: 20th Congress'])
 START, END = '1953.3.5', '1956.3.31'
 ORDER = auto_order(N, START, END)
-META = meta('stalin_lives_tree_draft.html', 'Stalin Lives Draft', 'Stalin lives, 1953 to 1956: the heir chosen by Stalin',
-    'If Beria\'s clique is arrested before the stroke, Stalin survives March 1953. The leaders plan gives him three more years, the Molotov Doctrine abroad and two goals: prepare the succession and prepare the economic plans. The succession is a contest for his favour among Kaganovich (the plan\'s heir), Malenkov and Khrushchev; at the XX Congress he retires and the favourite takes the Union into the Kaganovich, Malenkov or Khrushchev tree. The old Stalin-lives branch\'s great projects and population transfers are kept as focuses here.',
-    'J. V. Stalin · March 1953 to February 1956 · draft 1',
-    [['Succession', 12], ['Economy', 19], ['Nationalities', 26.5], ['Organs', 34.5], ['Abroad', 39]], 'S0', 'The XX Congress',
-    [['Prepare the Succession', 12.5, 17], ['Prepare the Economic Plans', 19.5, 24], ['The Nationalities', 26.75, 32.75], ['The Organs', 35, 37.25], ['The Molotov Doctrine', 39.5, 45]],
-    [], 46, rows=9, foreign=[[39, 45.5]], zones=[['Shared: the Five-Year Plan and the Arsenal (Stalin tree)', 0, 11], ['Clicked tree', 12, 45]],
-    panel='<h3>Stalin\'s favour (proposed mechanic)</h3><small>SOV_sl_kag, SOV_sl_mal, SOV_sl_khr</small><p>Kaganovich and Malenkov start at 30, Khrushchev at 20. Focuses raise and lower them; at the XX Congress the highest takes over (ties go to Kaganovich, the plan\'s heir).</p>')
-TABLES = dict(EV=[['1953.03.05', 'Stalin survives', 'soviet_leader_change.1 option B', 'Stalin tree'], ['1953.06.17', 'East Berlin', 'Tanks / New Course', 'cwu.1'],
-                  ['1953.07.27', 'Korean armistice', 'The Korean Armistice', 'New'], ['1955.05.14', 'Warsaw Treaty', 'The Warsaw Treaty', 'New'], ['1956.02.14', 'XX Congress', 'sov_stalin_lives.20', 'New']],
-              MV=[['1956', 'Kaganovich, Malenkov or Khrushchev', 'existing trees']], DF=[['The old branch always made Kaganovich leader at the retirement focus', 'The succession was decided by a hidden completed-focus check', 'Favour decides']],
-              INB=[], FLG=[['SOV_sl_route', 'this tree', 'set by option B']])
+META = meta('stalin_lives_tree_draft.html', 'Stalin Lives Draft', 'Stalin lives, 1953 to 1956 (version 2): focuses for direction, decisions for actions, events for history',
+    'If Beria\'s clique is arrested before the stroke, Stalin survives March 1953. The leaders plan gives him three more years, the Molotov Doctrine abroad and two goals: prepare the succession and prepare the economic plans. Version 2 follows the review: every branch grows a national spirit through three tiers; the trials, purges, population transfers, great projects and arms deals are decisions; East Berlin, the Korean armistice, the H-bomb, Geneva, Abakumov and the Warsaw Treaty are dated events. The favourite among Kaganovich, Malenkov and Khrushchev takes the Union at the XX Congress.',
+    'J. V. Stalin · March 1953 to February 1956 · draft 2',
+    [['Succession', 12], ['Economy', 19], ['Nationalities', 26.5], ['Organs', 32], ['Abroad', 38]], 'A0', 'The XX Congress',
+    [['Prepare the Succession', 12.5, 17], ['Prepare the Economic Plans', 19.5, 24], ['The Nationalities', 26.75, 30.5], ['The Organs', 32.5, 35.5], ['The Molotov Doctrine', 38.25, 42.75]],
+    [], 44, rows=8, foreign=[[38, 43.5]], zones=[['Shared: the Five-Year Plan and the Arsenal (Stalin tree)', 0, 11], ['Clicked tree', 12, 43]],
+    panel='<h3>Decisions and events (version 2)</h3><small>What left the focus tree</small><p><b>Stalin\'s Court</b> (decisions): the Khrushchev trial, the Golubtsova affair, the purge of Gromyko and Ponomarenko, the Trial of the Fourteen. <b>The Great Projects</b>: the Northern river reversal, the Pechora diversion, the Caspian fisheries and irrigation. <b>Population Transfers</b>: the transfers of the old branch, opened by the nationalities policy. <b>Abroad</b>: arms for Egypt, traitors in Germany. <b>Events</b>: East Berlin (17 Jun 1953), the Korean armistice (27 Jul 1953), the H-bomb (12 Aug 1953), Geneva (26 Apr 1954), Abakumov\'s trial (19 Dec 1954), the Warsaw Treaty (14 May 1955).</p>')
+TABLES = dict(EV=[['1953.06.17', 'East Berlin', 'event sov_stalin_lives.1', 'cwu.1'], ['1953.07.27', 'Korean armistice', 'event .2', 'New'], ['1953.08.12', 'The H-bomb', 'news event .3', 'New'],
+                  ['1954.04.26', 'Geneva', 'event .4', 'New'], ['1954.12.19', 'Abakumov tried', 'event .5', 'New'], ['1955.05.14', 'Warsaw Treaty', 'event .6', 'New'], ['1956.02.14', 'XX Congress', 'sov_stalin_lives.20', 'New']],
+              MV=[['Decisions', 'Trials, purges, transfers, projects, arms deals', 'three decision categories']],
+              DF=[['The old branch was 35 focuses of one-off actions', 'Transfers and trials as focuses, many with no lasting effect', 'Decisions; focuses grow national spirits']], INB=[], FLG=[['SOV_sl_route', 'this tree', 'set by option B']])
