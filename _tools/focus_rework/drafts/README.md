@@ -6,7 +6,8 @@ Design drafts made with the method in `Cold War Iron Curtain/Focus_Tree_Rework_S
 |---|---|---|---|
 | `stalin/` | 23 May 1949 to 5 Mar 1953 | 73 | 30 |
 | `romania/` | 23 May 1949 to 5 Mar 1953 | 45 | 34 |
-| `quadrumvirate/` | May 1966 to Nov 1987 (alternate history, two chapters) | 73 | 34 |
+| `quadrumvirate/` | May 1966 to Nov 1987 (alternate history, two chapters) | 96 | 34 |
+| `zhukov/` | Mar 1959 to Jun 1974 (alternate history: coup against Beria, two chapters) | 65 | 34 |
 | `beria/` | Jul 1953 to the XXIII Congress (alternate history, two chapters) | 118 | 51 |
 
 ## Making a draft
