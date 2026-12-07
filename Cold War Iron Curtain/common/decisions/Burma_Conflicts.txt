@@ -737,13 +737,26 @@ BUR_Union_Decisions = {
 			set_temp_variable = { BUR_idx = 2 }
 			BUR_group_tag_exists = yes
 			check_variable = { global.BUR_status^2 = 0 }
-			check_variable = { global.BUR_friendliness^2 > 69 }
+			OR = {
+				check_variable = { global.BUR_friendliness^2 > 69 }
+				AND = {
+					has_global_flag = BUR_integrate_unlocked_2
+					check_variable = { global.BUR_friendliness^2 > 49 }
+				}
+			}
 		}
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = BUR_can_integrate_tt
 				set_temp_variable = { BUR_idx = 2 }
-				BUR_group_can_integrate = yes
+				OR = {
+					BUR_group_can_integrate = yes
+					AND = {
+						has_global_flag = BUR_integrate_unlocked_2
+						check_variable = { global.BUR_status^2 = 0 }
+						check_variable = { global.BUR_friendliness^2 > 59 }
+					}
+				}
 			}
 		}
 		cost = 75
@@ -3040,5 +3053,59 @@ BUR_Union_Decisions = {
 				BUR_route_kmt = yes
 			}
 		}
+	}
+}
+
+foreign_politics = {
+	BRM_colombo_plan_assistance = {
+		icon = generic_political_actions
+		allowed = { original_tag = BRM }
+		visible = { has_country_flag = BRM_neutralist }
+		available = { has_completed_focus = MYR_Increase_Ties_with_the_Colombo_Powers }
+		cost = 50
+		fire_only_once = yes
+		complete_effect = {
+			set_temp_variable = { policy_level_target_temp = development_level_value }
+			add_to_temp_variable = { policy_level_target_temp = 1 }
+			cwic_set_development_policy = yes
+			RAJ = { add_opinion_modifier = { target = BRM modifier = small_increase } }
+		}
+		ai_will_do = { factor = 5 }
+	}
+	BRM_mediate_indochina = {
+		icon = generic_political_actions
+		allowed = { original_tag = BRM }
+		visible = { has_country_flag = BRM_mediation_offers }
+		available = { NOT = { has_global_flag = Indochina_War_Over } }
+		cost = 50
+		fire_only_once = no
+		days_re_enable = 365
+		complete_effect = {
+			set_temp_variable = { indochina_phase_amount = 25 }
+			indochina_struggle_deescalate = yes
+			PRC = { add_opinion_modifier = { target = BRM modifier = small_increase } }
+			RAJ = { add_opinion_modifier = { target = BRM modifier = small_increase } }
+		}
+		ai_will_do = { factor = 3 }
+	}
+	BRM_mediate_malaya = {
+		icon = generic_political_actions
+		allowed = { original_tag = BRM }
+		visible = { has_country_flag = BRM_mediation_offers }
+		available = {
+			country_exists = MLA
+			MLA = { has_war = yes }
+		}
+		cost = 50
+		fire_only_once = no
+		days_re_enable = 365
+		complete_effect = {
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = BRM modifier = small_increase } }
+			}
+			MLA = { add_opinion_modifier = { target = BRM modifier = small_increase } }
+		}
+		ai_will_do = { factor = 3 }
 	}
 }

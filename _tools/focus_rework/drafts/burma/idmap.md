@@ -128,6 +128,9 @@
 | F20 | MYR_Accept_Soviet_Aid | merged-from MYR_Visit_USSR |
 | F21 | MYR_Translate_Orwell_Animal_Farm | merged-from MYR_Meet_with_John_Foster_Dulles |
 | F23 | MYR_Collaborate_with_Heckler_and_Kochs | kept |
+| — | MYR_Chinese_Cross_Border | new (user) |
+| — | MYR_Korean_War_Begins | new (user) |
+| — | MYR_NUF_Victory | new (user) |
 
 ## Deleted ids (successor)
 
