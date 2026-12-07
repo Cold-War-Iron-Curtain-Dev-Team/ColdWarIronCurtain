@@ -50,15 +50,15 @@ n('EV0','Stalin Dies: the Troika',29.5,0,0,tag='event',kind='event',fx=['soviet_
 # The collective: Beria disposed of, then the leadership question
 n('T0','The Troika',29.5,1,35,['EV0'],tag='unlock',fx=['Collective leadership; Beria is the man the other two fear'],was=['SOV_Troika: Establishment of the Reformers Troika'])
 n('T1','Malenkov Gives Up the Secretariat',28,2,35,['T0'],tag='lever',fx=['14 Mar 1953 (real): Khrushchev\'s faction gains a seat'],was=['New'])
-n('BA','Arrest Beria',29.5,2,35,['T0'],f='1953.06.26',tag='lever',fx=['Malenkov and Khrushchev act together; Zhukov makes the arrest (real date): Beria\'s faction loses its seats'],was=['SOV_Troika: Arrest Beria'],lk=[['Fires','Beria_Arriest.1']])
+n('BAr','Arrest Beria',29.5,2,35,['T0'],f='1953.06.26',tag='lever',fx=['Malenkov and Khrushchev act together; Zhukov makes the arrest (real date): Beria\'s faction loses its seats'],was=['SOV_Troika: Arrest Beria'],lk=[['Fires','Beria_Arriest.1']])
 n('T3','Arrest Vasily Stalin',31,2,35,['T0'],tag='lever',fx=['Stalin\'s son jailed (28 Apr 1953)'],was=['SOV_Troika: Arrest Vasily Stalin (SOV_STL.1)'])
-n('BT','The Beria Trial',28.5,3,35,['BA'],tag='lever',fx=['Closed trial; Beria shot on 23 Dec 1953 (SOV_STL.13)'],was=['SOV_Troika: Execute Beria and His Adherents'])
-n('T5','The September Plenum',29.75,3,35,['BA','T1'],f='1953.09.03',tag='lever',fx=['Needs Beria gone and the Secretariat settled: who leads the Party (SOV_STL.6)'],was=['SOV_Troika: September Plenum of 1953'])
+n('BT','The Beria Trial',28.5,3,35,['BAr'],tag='lever',fx=['Closed trial; Beria shot on 23 Dec 1953 (SOV_STL.13)'],was=['SOV_Troika: Execute Beria and His Adherents'])
+n('T5','The September Plenum',29.75,3,35,['BAr','T1'],f='1953.09.03',tag='lever',fx=['Needs Beria gone and the Secretariat settled: who leads the Party (SOV_STL.6)'],was=['SOV_Troika: September Plenum of 1953'])
 n('T6','Cancel Stalin\'s Big Projects',31,3,35,['T3'],tag='lever',fx=['The Main Turkmen Canal and the forest belts stopped'],was=['SOV_Troika: Cancel Stalin\'s Big Projects'])
 n('T7a','Accept Bulganin\'s Proposition',29.25,4,35,['T5'],ex=['T7b'],tag='choice',hist=1,fx=['Khrushchev First Secretary (real): Khrushchev\'s faction gains a seat'],was=['SOV_Troika: Accept Bulganin\'s Proposition'])
 n('T7b','Oppose Bulganin\'s Proposition',30.25,4,35,['T5'],ex=['T7a'],tag='choice',alt=1,fx=['Malenkov keeps the Party\'s lead: Malenkov\'s faction gains a seat'],was=['SOV_Troika: Oppose Bulganin\'s Proposition'])
 n('BC','Clean Up Beria\'s Accomplices',27.75,4,35,['BT'],tag='lever',fx=['Merkulov, Kobulov, Dekanozov; Ryumin and Abakumov in 1954'],was=['SOV_Troika: Clean Up Beria\'s Accomplices, Execute Ryumin, Execute Abakumov'])
-n('T9','The KGB',31.5,4,35,['T6','BA'],tag='lever',fx=['Needs Beria gone: security split from the MVD (13 Mar 1954)'],was=['SOV_Troika: Reorganize Operational Security Departments'])
+n('T9','The KGB',31.5,4,35,['T6','BAr'],tag='lever',fx=['Needs Beria gone: security split from the MVD (13 Mar 1954)'],was=['SOV_Troika: Reorganize Operational Security Departments'])
 n('T8','Rehabilitate the Victims',28.25,5,35,['BC','T7a|T7b'],tag='lever',fx=['Needs the purge of Beria\'s men and a leader chosen: stability up'],was=['SOV_Troika: Start Repression Victims\' Rehabilitation'])
 n('T10','Downsize the KGB',31.5,5,35,['T9'],tag='lever',fx=['Fewer officers, fewer informers'],was=['SOV_Troika: Structural Reorganisation and Downsizing of KGB'])
 n('T4','The Cult of Personality Problem',29.75,5,35,['T7a|T7b'],tag='lever',fx=['Pravda stops quoting Stalin (SOV_STL.5)'],was=['SOV_Troika: Stalin\'s Cult of Personality Problem'])
@@ -123,7 +123,7 @@ n('Y4','The Belgrade Declaration',61,2,35,['Y2'],tag='initiative',fx=['The split
 n('Y5','Reconcile the Bloc',60.25,3,35,['Y3','Y4'],tag='lever',fx=['Needs Nagy and Belgrade: bloc stability'],was=['New'])
 n('Y6','Reorganise Comecon',61.75,3,35,['Y4'],tag='lever',fx=['Specialisation by country'],was=['New'])
 START, END = '1953.3.5', '1956.2.14'
-ORDER = ('T0 T1 K0 BA K1 T5 M0 M2 K2 M14 K4a BT BC T7a T8 T4 M12 K9 M4 T11 K3 M3 K2b M5 K5 M1 K6 M6 K7 M7').split()
+ORDER = ('T0 T1 K0 BAr K1 T5 M0 M2 K2 M14 K4a BT BC T7a T8 T4 M12 K9 M4 T11 K3 M3 K2b M5 K5 M1 K6 M6 K7 M7').split()
 META = dict(
     out='troika_tree_draft.html', title='Troika Tree Draft',
     hero_h='The Troika, 1953 to 1956: Beria disposed of, then Khrushchev against Malenkov',
