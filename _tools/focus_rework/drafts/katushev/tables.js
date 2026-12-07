@@ -1,0 +1,5 @@
+const EV=[["1966.04.01", "XXII Congress: Kaganovich resigns", "SOV_KAG.10 option b", "Kaganovich tree"], ["1968.08.20", "Prague", "Operation Danube / Let Dubcek Reform", "prague_spring"], ["1969.03.02", "Damansky Island", "Answer with Rockets / Talks", "New"], ["1971.03.30", "XXIII Congress", "The XXIII Congress", "New"], ["1975.08.01", "Helsinki", "Helsinki on Our Terms", "New"], ["1979.12.12", "Afghanistan", "Intervene / Advisers Only", "AFGHANISTAN_SOV_WAR"], ["1980.10.21", "October plenum: Gorbachev", "The October Plenum", "sov_katushev.20"]];
+const MV=[["1980 to 1991", "Gorbachev the Stalinist: restore true Stalinism", "not drafted"]];
+const DF=[["SOV_KAG.10 option b made Gorbachev leader in 1966", "No tree loaded; the plan has Katushev until 1980", "Option b now elects Katushev and loads this tree"]];
+const INB=[["Czechoslovakia", "prague_spring events", "Operation Danube"], ["Afghanistan", "AFG events", "Intervene in Afghanistan"]];
+const FLG=[["SOV_kt_route", "this tree", "set by SOV_KAG.10 option b"], ["SOV_kt_kag", "the network", "read by sov_katushev.20"]];
