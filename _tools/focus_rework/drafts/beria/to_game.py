@@ -372,6 +372,7 @@ def loc():
         L.append(f' SOV_beria_{v}_{b}_tt:0 "{name}: §G{"down" if v == "mvd" else "calmer"}§! (now [?SOV_beria_{v}])"')
     L += [' SOV_beria_republics_tt:0 "The republics gain at Russia\'s expense (§Yrussian_opinion§! falls)."',
           ' SOV_beria_struggle_begins_tt:0 "§YBeria\'s power struggle begins:§! the Four Forces open and the Beria tree loads."',
+          ' soviet_leader_change.1.o.Beria:0 "Comrade Beria takes charge of the state"',
           ' SOV_beria_coup_check_tt:0 "§YThe Four Forces are checked.§! If two or more of the Army, the People and the Party are irritated (2 or more), §RZhukov takes power§!."',
           ' SOV_beria_forces_status_tt:0 "MVD power: [?SOV_beria_mvd] of 4\\nArmy irritation: [?SOV_beria_army] of 3\\nPeople irritation: [?SOV_beria_people] of 3\\nParty irritation: [?SOV_beria_party] of 3\\nTwo forces at 2 or more at a check means Zhukov\'s coup."',
           ' SOV_beria_forces_category:0 "The Four Forces"', ' SOV_beria_forces_category_desc:0 "Beria rules through the MVD. The Army, the People and the Party must not turn against him together."',
