@@ -257,6 +257,27 @@ f('ab5', 'China in the Camp', 18, 15, ['ab1|ab2'], av=('China thinks well of us 
 f('ab6', 'The Warsaw Treaty', 22, 15, ['ab3|ab4'], av=DATE('1955.5.14', 'It is after 14 May 1955'), rew=[E_WARSAW], d='One treaty, one command.', say='Event: sign the Warsaw Treaty (the sphere grants military access; unlocks the Unified Command)')
 f('ab7', 'The Socialist Camp', 20, 17, ['ab5|ab6'], rew=[ADD('SOV_sl_camp'), f'set_variable = {{ New_sphere_leader = SOV.id }}'], d='From the Elbe to the Yalu.', say='State of the Union: The Socialist Camp')
 
+# Layout 5 (review of 7 Dec 2026, screenshot): the Presidium panel covers columns 11-21, rows 0-3, so nothing goes there.
+# Rows step by one, branches two columns apart, exclusives side by side, OR prerequisites only where an exclusive pair merges.
+LAYOUT = {   # id: (x, y, prerequisites)
+    'ar0': (5, 0, []), 'ar1': (3, 1, ['ar0']), 'ar2': (7, 1, ['ar0']), 'ar3': (1, 2, ['ar1']), 'ar4': (5, 2, ['ar1', 'ar2']), 'ar5': (9, 2, ['ar2']),
+    'ar6': (1, 3, ['ar3']), 'ar7': (5, 3, ['ar4']), 'ar8': (9, 3, ['ar5']), 'ar9': (3, 4, ['ar6', 'ar7']), 'ar10': (7, 4, ['ar7']), 'ar11': (5, 5, ['ar9', 'ar10']),
+    'ec0': (27, 0, []), 'ec1': (25, 1, ['ec0']), 'ec2': (27, 1, ['ec0']), 'ec3': (29, 1, ['ec0']), 'ec4': (25, 2, ['ec1']), 'ec5': (27, 2, ['ec2']), 'ec6': (29, 2, ['ec3']),
+    'ec7': (25, 3, ['ec4|ec5']), 'ec8': (27, 3, ['ec4|ec5']), 'ec9': (29, 3, ['ec6']), 'ec10': (26, 4, ['ec7', 'ec8']), 'ec11': (28, 5, ['ec10', 'ec9']),
+    'sp0': (16, 4, []), 'sp1': (16, 5, ['sp0']), 'sp2': (16, 6, ['sp1']),
+    'or0': (13, 7, ['sp2']), 'or1': (12, 8, ['or0']), 'or2': (10, 8, ['or0']), 'or3': (12, 9, ['or1']), 'or4': (14, 9, ['or1']), 'or5': (13, 10, ['or3|or4']),
+    'co0': (19, 7, ['sp2']), 'co1': (18, 8, ['co0']), 'co2': (20, 8, ['co0']), 'co3': (18, 9, ['co1']), 'co4': (20, 9, ['co2']), 'co5': (19, 10, ['co3', 'co4']),
+    'sp3': (16, 11, ['co5|or5']), 'sp4': (16, 12, ['sp3']), 'sp5': (16, 13, ['sp4']),
+    'nt0': (5, 7, []), 'nt3': (3, 8, ['nt0']), 'nt4': (7, 8, ['nt0']), 'nt5': (5, 9, ['nt3', 'nt4']), 'nt1': (4, 10, ['nt5']), 'nt2': (6, 10, ['nt5']), 'nt6': (5, 11, ['nt1|nt2']),
+    'ab0': (27, 7, []), 'ab2': (23, 8, ['ab0']), 'ab1': (25, 8, ['ab0']), 'ab3': (29, 8, ['ab0']), 'ab4': (31, 8, ['ab0']),
+    'ab5': (24, 9, ['ab1']), 'ab6': (30, 9, ['ab3', 'ab4']), 'ab7': (27, 10, ['ab5', 'ab6']),
+}
+assert set(LAYOUT) == {x['id'] for x in T}, set(LAYOUT) ^ {x['id'] for x in T}
+for x in T:
+    x['x'], x['y'], pre = LAYOUT[x['id']]; x['pre'] = [g.split('|') for g in pre]
+PANEL = (11, 21, 0, 3)   # columns and rows the Presidium panel covers
+assert not [x['id'] for x in T if PANEL[0] <= x['x'] <= PANEL[1] and x['y'] <= PANEL[3]], 'a focus sits under the Presidium panel'
+assert all(abs(a['x'] - b['x']) >= 2 for a in T for b in T if a is not b and a['y'] == b['y']), 'two focuses closer than two columns'
 BY = {x['id']: x for x in T}
 GID = lambda i: f'SOV_sl_{i}'
 assert all(p in BY for x in T for g in x['pre'] for p in g), 'unknown prerequisite'
@@ -307,20 +328,20 @@ def draft_html(path):
         for e in x['ex']:
             if e > x['id']:
                 q = BY[e]; svg.append(f'<line x1="{x["x"]*X+W+20}" y1="{x["y"]*Y+H/2+20}" x2="{q["x"]*X+20}" y2="{q["y"]*Y+H/2+20}" stroke="#d04040" stroke-width="3"/>')
-    boxes = []
+    boxes = [f'<div class="panel" style="left:{PANEL[0]*X+20}px;top:20px;width:{(PANEL[1]-PANEL[0])*X+W}px;height:{PANEL[3]*Y+H}px">Presidium panel</div>']
     for x in T:
         ev_ = ' ev' if f'country_event = {NS}.' in ' '.join(x['rew']) else ''
         av = f'<div class="av">Needs: {html.escape(x["av"][0])}</div>' if x['av'] else ''
         boxes.append(f'<div class="f{ev_}" style="left:{x["x"]*X+20}px;top:{x["y"]*Y+20}px;background:{col(x)}"><b>{html.escape(x["n"])}</b>'
                      f'<span class="c">{x["c"]} d</span>{av}<div class="s">{html.escape(x["say"])}</div></div>')
-    legend = ('<p>Spine (succession) in red down the middle; Court right, Organs left; Army far left; Economy far right; Nationalities bottom left; Abroad bottom right. '
+    legend = ('<p>The Presidium panel sits top centre; the succession spine (red) starts under it, Organs to its left, Court to its right. Army top left, Economy top right, Nationalities bottom left, Abroad bottom right. '
               'Gold border: the focus fires an event. Dashed line: either prerequisite. Red bar: mutually exclusive. '
               f'{len(T)} focuses, {sum(1 for x in T if f"country_event = {NS}." in " ".join(x["rew"]))} fire an event, {sum(1 for x in T if x["av"])} have a condition.</p>')
     page = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>Stalin Lives Tree Draft</title><style>
 body{{background:#1b1a17;color:#eee;font:13px system-ui,sans-serif;margin:0;padding:12px}} h1{{font-size:18px;margin:4px 0}} p{{max-width:1100px;color:#cfc6b0}}
 #t{{position:relative;width:{mx*X+W+40}px;height:{my*Y+H+40}px}} svg{{position:absolute;left:0;top:0}}
 .f{{position:absolute;width:{W}px;height:{H}px;box-sizing:border-box;border:2px solid #555;border-radius:4px;padding:4px 5px;overflow:hidden}}
-.f.ev{{border-color:#e0b040}} .f b{{display:block;font-size:12px;line-height:1.2;padding-right:30px}} .c{{position:absolute;right:4px;top:4px;font-size:10px;color:#ccc}}
+.f.ev{{border-color:#e0b040}} .panel{{position:absolute;border:2px dashed #777;color:#999;text-align:center;padding-top:40px;box-sizing:border-box;font-size:16px}} .f b{{display:block;font-size:12px;line-height:1.2;padding-right:30px}} .c{{position:absolute;right:4px;top:4px;font-size:10px;color:#ccc}}
 .s{{font-size:10.5px;line-height:1.25;color:#e8e2d0;margin-top:2px}} .av{{font-size:10px;color:#ffb0a0;margin-top:2px}}
 .f:hover{{height:auto;min-height:{H}px;z-index:5;box-shadow:0 0 0 2px #fff}}
 </style></head><body><h1>Stalin Lives (1953-1956), draft 4</h1>{legend}
@@ -329,7 +350,7 @@ body{{background:#1b1a17;color:#eee;font:13px system-ui,sans-serif;margin:0;padd
 
 if __name__ == '__main__':
     draft_html(os.path.join(HERE, 'stalin_lives_v4_draft.html'))
-    tree = ['focus_tree = {', '\tid = SOV_Stalin_Lives_Tree', '\tcountry = { factor = 0 }', '\tdefault = no', '\treset_on_civilwar = no', '\tinitial_show_position = { focus = SOV_sl_sp0 }',
+    tree = ['focus_tree = {', '\tid = SOV_Stalin_Lives_Tree', '\tcountry = { factor = 0 }', '\tdefault = no', '\treset_on_civilwar = no', '\tinitial_show_position = { x = 0 y = 0 }',
             '\tinlay_window = { id = SOV_Stalin_presidium_inlay position = { x = 1180 y = 20 } }'] + [block(x) for x in sorted(T, key=lambda x: (x['y'], x['x']))] + ['}']   # parents first: relative_position_id must point back
     gg.w('common/national_focus/SOV_Stalin_Lives_Tree.txt', gg.pretty('\n'.join(tree)) + '\n')
     gg.w('common/ideas/SOV_Stalin_Lives_ideas.txt', ideas_text())
