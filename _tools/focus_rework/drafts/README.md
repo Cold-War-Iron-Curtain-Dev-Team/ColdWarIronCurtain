@@ -21,3 +21,7 @@ Design drafts made with the method in `Cold War Iron Curtain/Focus_Tree_Rework_S
 5. Fill `tables.js` (history turned into events, focuses moved later, defects, partner requests, world flags), then `python build.py <draft>`.
 
 Python 3, no packages. `template.html` is shared by every draft.
+
+## Shape check
+
+`python shape.py <draft>` fails any clicked branch that is a straight line: longest run of only-children above 2, fewer than 2 focuses per row, or no merge (a focus needing two parents). The rule is "Wide, not long" in the swarm prompt. `ustinov/` and `andropov/` pass; the older drafts (stalin, romania, beria, quadrumvirate, zhukov) do not yet.
