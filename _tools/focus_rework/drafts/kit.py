@@ -121,6 +121,13 @@ def infer(text, meters=()):
         if w_ in low and e not in out: out.append(e)
     for tag, d in OPIN.findall(text):
         out.append(f'if = {{ limit = {{ country_exists = {tag} }} {tag} = {{ add_opinion_modifier = {{ target = SOV modifier = {"small_increase" if d == "up" else "small_decrease"} }} }} }}')
+    REP = ['ukrainian', 'uzbekistani', 'georgian', 'kazakhstani', 'estonian', 'latvian', 'lithuanian', 'armenian', 'azerbaijani']
+    for d in re.findall(r'[Rr]epublic opinions (up|down)', text):
+        out += [f'add_to_variable = {{ {r}_opinion = {3 if d == "up" else -3} }}' for r in REP]
+    for d in re.findall(r'Baltic opinions (up|down)', text):
+        out += [f'add_to_variable = {{ {r}_opinion = {3 if d == "up" else -3} }}' for r in ('estonian', 'latvian', 'lithuanian')]
+    for r, d in re.findall(r'\b([a-z]+_opinion) (up|down)', text):
+        out.append(f'add_to_variable = {{ {r} = {5 if d == "up" else -5} }}')
     for rx, fn in meters:
         for m in re.finditer(rx, text):
             out.append(fn(m))
@@ -144,14 +151,14 @@ def tables_js(EV=(), MV=(), DF=(), INB=(), FLG=()):
     return ''.join(f'const {k}={json.dumps(list(v), ensure_ascii=False)};\n' for k, v in (('EV', EV), ('MV', MV), ('DF', DF), ('INB', INB), ('FLG', FLG)))
 
 # ---------------- game files ----------------
-def kit_cfg(gamegen, N, prefix, extra, cond_extra=None, avail=None, meters=(), icon=None, obj_reward_extra=None):
+def kit_cfg(gamegen, N, prefix, extra, cond_extra=None, avail=None, meters=(), icon=None, obj_reward_extra=None, tree_of=None, xoff=None):
     """A gamegen.Cfg whose FYP nodes use the shared ids and whose rewards come from infer() plus extra."""
     cond = dict(FYP_COND); cond.update(cond_extra or {})
     rew = dict(FYP_REWARD); rew.update(obj_reward_extra or {})
     class KitCfg(gamegen.Cfg):
         def word_effects(self, x):
             return infer(' '.join(x['fx']), meters)
-    c = KitCfg(N, prefix, lambda x: 'plan' if x['id'].startswith('FYP') else 'main', {'main': 0, 'plan': 0}, [], extra, rew, cond,
+    c = KitCfg(N, prefix, tree_of or (lambda x: 'plan' if x['id'].startswith('FYP') else 'main'), xoff or {'main': 0, 'plan': 0}, [], extra, rew, cond,
                icon or default_icon, avail)
     for x in N:
         if x['id'].startswith('FYP'): c.gid[x['id']] = 'SOV_' + x['id'].lower()
