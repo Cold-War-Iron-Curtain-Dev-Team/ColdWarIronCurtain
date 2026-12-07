@@ -21,7 +21,15 @@ Beria in power from the Troika branch's pro-Beria path to the XXIII Congress. Op
 
 `from_drawio/` turns the outline into nodes: `parse_drawio.py <file> parsed.json`, then `gen.py parsed.json ann.json` prints the clicked nodes (`ann.json` holds this draft's costs, choices and force changes per focus), and `autoorder.py data.py START END` prints the default path. Then, from `drafts/`: `python sched.py beria && python build.py beria`.
 
-## Not done or not checked
+## In game (first pass)
 
-- No game files changed. Nothing loads a Beria tree after Declare State of Emergency today; the Four Forces, the coup tree and all three plans are not built.
+`to_game.py` writes the game files from `data.py` (run from `drafts/`: `python beria/to_game.py "../../../Cold War Iron Curtain"`; it overwrites its own files only):
+
+- `SOV_Beria_Struggle.txt` (chapter 1), `SOV_Beria_Union.txt` (chapter 2), `SOV_Beria_Plans.txt` (the three plans as shared focuses), `SOV_Zhukov_Coup.txt`.
+- The Four Forces: variables `SOV_beria_mvd` (1-4) and `SOV_beria_army`, `_people`, `_party` (0-3), effects in `SOV_Beria_Forces_Effects.txt`, the check trigger in `SOV_Beria_Forces_Triggers.txt`, the Four Forces decision category (Analyze, Fund Sergo's Projects).
+- Events `sov_beria.1` (housing), `.2` (Zhukov's coup, loads the coup tree), `.3` (XXI Congress, loads chapter 2); localisation in `SOV_Beria_l_english.yml`.
+- `SOV_Troika.txt`: the Merkulov Commission focus that follows Declare State of Emergency now starts the Four Forces and loads `SOV_Beria_Struggle`.
+
+## Not done or not checked
+- Descriptions are draft text (the focus's effects), partner events are flags and opinion only (no answers in other trees yet), objective rewards are modest placeholders, and the Four Forces have no GUI meter (the Analyze decision shows them).
 - Force changes per focus, objective targets and the 1953-59 foreign branch are this draft's proposals on top of the outline. Progress numbers are samples. Nothing was tested in game.
