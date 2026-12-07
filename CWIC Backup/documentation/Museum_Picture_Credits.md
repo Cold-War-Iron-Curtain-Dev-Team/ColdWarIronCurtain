@@ -3,12 +3,12 @@
 Every picture below is shown in the tall slot of the news window (185 x 460) or, for the five files
 named `cwic_report_...`, in the 210 x 176 frame of the telegram window. Each was made by
 `_tools/assets/museum_news/make_photo_cards.ps1` or `_tools/assets/event_pictures/eventpic.ps1` from one
-photograph or image taken from Wikimedia Commons or the English Wikipedia on 1 December 2026. A tall
+photograph or image taken from Wikimedia Commons or the English Wikipedia in December 2026. A tall
 picture prints a short credit under the photograph; a framed one has no room for it, so this list is
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (100)
+## Freely licensed (113)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -115,6 +115,19 @@ the licence name to travel with the picture.
 | `cwic_news_m18_ebay_1995.png` | Pierre Omidyar, founder of eBay | Joi | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Pomidyarji_(cropped).jpg |
 | `cwic_news_m19_paypal_2000.png` | Peter Thiel, co-founder of Confinity | Dan Taylor | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Peter_Thiel_(2014).jpg |
 | `cwic_news_m25_ebay_buys_paypal_2002.png` | eBay's headquarters in San Jose, California | Coolcaesar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:EBay_headquarters_2018.jpg |
+| `cwic_news_m210_spacewar.png` | Spacewar! on the round display of a preserved PDP-1. | Joi Ito from Inbamura, Japan | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Spacewar!-PDP-1-20070512.jpg |
+| `cwic_news_m211_atom.png` | Osamu Tezuka, the cartoonist behind Atom, photographed in 1951. | Unknown photographer | Public domain | https://commons.wikimedia.org/wiki/File:Osamu_Tezuka_1951_Scan10008-2.JPG |
+| `cwic_news_m212_ikarie.png` | The main building at the Barrandov film studios in Prague. | BarrandovStudio | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Barrandovstudio_mainbuilding.jpg |
+| `cwic_news_m213_mafalda.png` | A street in Buenos Aires in 1964, the year Mafalda entered print. | Unknown photographer | CC BY-SA 2.5 ar | https://commons.wikimedia.org/wiki/File:BMW_700_circulando_por_Buenos_Aires_en_1964.jpg |
+| `cwic_news_m214_dakar.png` | Senegalese president and poet Leopold Sedar Senghor during a visit to UNESCO. | Dominique Roger | CC BY-SA 3.0 igo | https://commons.wikimedia.org/wiki/File:UNESCO_History,_Visite_de_S._Exc._M._L%C3%A9opold_Sedar_Senghor,_Pr%C3%A9sident_de_la_R%C3%A9publique_du_S%C3%A9n%C3%A9gal_-_UNESCO_-_PHOTO0000002688_0001_(cropped).tiff |
+| `cwic_news_m215_mouse.png` | Douglas Engelbart rehearses at SRI for the San Francisco demonstration. | SRI International | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:SRI_Douglas_Engelbart_1968.jpg |
+| `cwic_news_m216_puckman.png` | Pac-Man on display in a later museum exhibition. | Blake Patterson from Alexandria, VA, USA | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:The_Art_of_Video_Games_2012_(6848237506).jpg |
+| `cwic_news_m217_spectrum.png` | Sinclair ZX Spectrum with its colour stripe and rubber keyboard. | Bill Bertram | CC BY-SA 2.5 | https://commons.wikimedia.org/wiki/File:ZXSpectrum48k.jpg |
+| `cwic_news_m218_gala.png` | A rotary dial, the link between viewers and the gala request lines. | R Sull / Dhscommtech at English Wikipedia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Rotarydial.JPG |
+| `cwic_news_m219_humlog.png` | Ashok Kumar in an early film portrait published in 1942. | FilmIndia magazine, February 1942 | Public domain | https://commons.wikimedia.org/wiki/File:Ashok_Kumar_Saab.jpg |
+| `cwic_news_m220_crossing.png` | The Velliangiri hills near Coimbatore. | Silvershocky | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Velliangiri_Mountains.jpg |
+| `cwic_news_m221_dome.png` | The brick dome over the Dhyanalinga meditation chamber. | Balajijagadesh | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dhyanalinga_Ellipsoidal_dome.JPG |
+| `cwic_news_m222_summit.png` | United Nations headquarters on the East River, where the summit opened. | Neptuul | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_in_New_York_City,_view_from_Roosevelt_Island.jpg |
 
 ## Not free (18): covers, posters and screenshots
 
@@ -177,6 +190,18 @@ They carry no third-party copyrighted material.
 | `cwic_news_saab_10_gm_stake_1989.png` | Saab 900 Turbo outside the Trollhattan plant | Illustration for CWIC | Mod's own |
 | `cwic_news_saab_11_split_1995.png` | Saab aircraft assembly hall in Linkoping | Illustration for CWIC | Mod's own |
 | `cwic_news_saab_12_gm_takeover_2000.png` | Saab 9-5 sedan in winter daylight | Illustration for CWIC | Mod's own |
+
+## DOOM source release
+
+The December 1997 card is an original typeset illustration of filenames in the published Linux engine. [id Software source tree](https://github.com/id-Software/DOOM/tree/master/linuxdoom-1.10)
+
+## Hungarian and Korean newspapers
+
+The Hungarian card uses the CWIC 1960s portrait of János Kádár. The Korean card is an original typeset illustration based on the title of the 1952 Pusan agreement. [US diplomatic record](https://history.state.gov/historicaldocuments/frus1952-54v15p1/d137)
+
+## Indian and Senegalese mastheads
+
+The museum uses original typesettings of the newspaper names. The Indian pages use The Hindu. The 1966 Senegalese page uses Dakar-Matin, which began on 1 April 1961 and was succeeded by Le Soleil on 20 May 1970. [Library of Congress](https://www.loc.gov/item/sn94049681/) · [Bibliothèque nationale de France](https://catalogue.bnf.fr/ark:/12148/cb344654067) · [Le Soleil](https://lesoleil.sn/actualites/il-y-a-55-ans-sur-les-cendres-de-dakar-matin-un-rayon-de-soleil/)
 
 ## Notes
 

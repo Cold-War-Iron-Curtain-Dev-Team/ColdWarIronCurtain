@@ -14,7 +14,11 @@ cwic_calc_state_output = {
 	set_variable = { cwic_pi = { value = 1.1 pow = cwic_Y multiply = cwic_base multiply = { value = building_level@state_infrastructure add = building_level@infrastructure add = building_level@water_infrastructure multiply = 0.05 add = 1 } } }
 	set_variable = { cwic_bld = { value = building_level@industrial_complex multiply = 2 multiply = ROOT.cwic_mciv add = { value = building_level@office_park multiply = 7 multiply = ROOT.cwic_mofp } add = { value = building_level@arms_factory multiply = 1.25 } add = { value = building_level@dockyard multiply = 2.5 } add = { value = building_level@steel_factory multiply = 1.75 } add = { value = building_level@tungsten_factory multiply = 1.75 } add = { value = building_level@agri_industrial_complex multiply = 3 } add = { value = resource@rubber multiply = 3 } add = { value = cwic_wf multiply = 0.02005722 } add = { value = cwic_ru multiply = 0.03 } } }
 	set_variable = { cwic_state_output = { value = cwic_pi multiply = cwic_E multiply = cwic_bld multiply = ROOT.cwic_start_productivity add = { value = cwic_idle multiply = 0.002 } } }
-	set_variable = { cwic_state_gdp_pc = { value = cwic_state_output multiply = 100 divide = { value = state_population_k max = 0.000001 } } }
+	set_variable = { cwic_state_gdp_pc = 0 }
+	if = {
+		limit = { check_variable = { state_population_k > 0 } }
+		set_variable = { cwic_state_gdp_pc = { value = cwic_state_output multiply = 100 divide = state_population_k } }
+	}
 	add_to_variable = { PREV.grossdomesticproduct = cwic_state_output }
 	set_temp_variable = { cwic_pe = { value = cwic_pi multiply = cwic_E multiply = ROOT.cwic_start_productivity } }
 	set_variable = { cwic_s_civ = { value = building_level@industrial_complex multiply = 2 multiply = ROOT.cwic_mciv multiply = cwic_pe } }
@@ -139,10 +143,10 @@ gdp_calculation_effect = {
 		}
 		cwic_track_state_gdp_for_growth = yes
 	}
-	set_variable = { average_development = cwic_development_sum }
-	divide_variable = { average_development = num_owned_states }
-	cwic_development_country_tick = yes
+	set_variable = { average_development = { value = cwic_development_sum divide = { value = num_owned_states max = 1 } } }
 	divide_variable = { grossdomesticproduct = 10 }
+	# State contributions are scaled by 1000. Credit ratings use HDI on the 0–1 scale.
+	divide_variable = { National_HDI = 1000 }
 	calculate_gdp_per_capita = yes
 	GDP_Extra_Calcs = yes
 	if = {
@@ -150,29 +154,33 @@ gdp_calculation_effect = {
 		credit_calculation_work = yes
 		set_interest_rates = yes
 	}
-	divide_variable = { National_HDI = 1000 }
 	cwic_store_gdp_and_monthly_growth = yes
 	set_variable = { cwic_gdp_monthly = grossdomesticproduct }
 	divide_variable = { cwic_gdp_monthly = 12 }
+	cwic_development_country_tick = yes
 	set_variable = { cwic_sector_total = civilian_sector }
 	add_to_variable = { cwic_sector_total = service_sector }
 	add_to_variable = { cwic_sector_total = mic_sector }
 	add_to_variable = { cwic_sector_total = mill_sector }
 	add_to_variable = { cwic_sector_total = rgo_sector }
 	add_to_variable = { cwic_sector_total = food_sector }
-	clamp_variable = { var = cwic_sector_total min = 0.000001 }
+	set_temp_variable = { cwic_sector_divisor = cwic_sector_total }
+	if = {
+		limit = { check_variable = { cwic_sector_divisor < 0.001 } }
+		set_temp_variable = { cwic_sector_divisor = 1 }
+	}
 	set_variable = { civilian_sector_calc = civilian_sector }
-	divide_variable = { civilian_sector_calc = cwic_sector_total }
+	divide_variable = { civilian_sector_calc = cwic_sector_divisor }
 	set_variable = { service_sector_calc = service_sector }
-	divide_variable = { service_sector_calc = cwic_sector_total }
+	divide_variable = { service_sector_calc = cwic_sector_divisor }
 	set_variable = { mic_sector_calc = mic_sector }
-	divide_variable = { mic_sector_calc = cwic_sector_total }
+	divide_variable = { mic_sector_calc = cwic_sector_divisor }
 	set_variable = { mill_sector_calc = mill_sector }
-	divide_variable = { mill_sector_calc = cwic_sector_total }
+	divide_variable = { mill_sector_calc = cwic_sector_divisor }
 	set_variable = { rgo_sector_calc = rgo_sector }
-	divide_variable = { rgo_sector_calc = cwic_sector_total }
+	divide_variable = { rgo_sector_calc = cwic_sector_divisor }
 	set_variable = { food_sector_calc = food_sector }
-	divide_variable = { food_sector_calc = cwic_sector_total }
+	divide_variable = { food_sector_calc = cwic_sector_divisor }
 	set_variable = { Rentier_Economic_Check = rgo_sector_calc }
 	set_variable = { pie_chart_sector_civ = civilian_sector_calc }
 	set_variable = { pie_chart_sector_srv = service_sector_calc }
@@ -613,9 +621,11 @@ calc_space_expenditure = {
 }
 #SWF Stuff
 calculate_gdp_per_capita = {
-	set_variable = { grossdomesticproductcapita = grossdomesticproduct }
-	multiply_variable = { grossdomesticproductcapita = 1000 }
-	divide_variable = { grossdomesticproductcapita = max_manpower_k }
+	set_variable = { grossdomesticproductcapita = 0 }
+	if = {
+		limit = { check_variable = { max_manpower_k > 0 } }
+		set_variable = { grossdomesticproductcapita = { value = grossdomesticproduct multiply = 1000 divide = max_manpower_k } }
+	}
 	if = {
 		limit = {
 			NOT = { has_country_flag = Expense_Policy_Setup_Check }
@@ -676,7 +686,11 @@ calculate_state_hdi = {
 	#Arithmetic Mean
 	set_variable = { State_HDI = { value = HDI_II add = HDI_LEI add = HDI_EDU divide = 3 } }
 
-	set_variable = { state_pop_percentage = { value = state_population_k divide = ROOT.max_manpower_k } }
+	set_variable = { state_pop_percentage = 0 }
+	if = {
+		limit = { check_variable = { ROOT.max_manpower_k > 0 } }
+		set_variable = { state_pop_percentage = { value = state_population_k divide = ROOT.max_manpower_k } }
+	}
 
 	set_variable = { State_HDI_1000 = { value = State_HDI multiply = 1000 multiply = state_pop_percentage } }
 	add_to_variable = { ROOT.National_HDI = State_HDI_1000 }

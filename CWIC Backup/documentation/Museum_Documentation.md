@@ -1,18 +1,17 @@
 # The Cultural and Technological Museum
 
-Dated newspaper events about computing, video games, anime and cyberculture, September 1983 to
+Dated newspaper events about computing, video games, film, broadcasting, arts and public life, April 1962 to
 July 2003. Each exhibit appears on its historical day as a newspaper page for its host country,
 with a photograph, a researched report and a small effect; the larger ones go out two days later
 as a world report to every other country.
 
-Branch: `museum`, cut from `development-branch`. It was built on `mkultra-dev` and moved to its
-own branch on 2 December 2026 so that it can be merged on its own.
+The museum is integrated on `development-branch`.
 
 ## Overview
 
-- **103 exhibits and 49 world reports**, in `events/CWIC_Museum_events.txt` (namespace
+- **118 exhibits and 52 world reports**, in `events/CWIC_Museum_events.txt` (namespace
   `cwic_museum`).
-- **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN, SOV, POL and SWE. A host is added to the
+- **Hosts:** USA, CAN, ENG, WGR, FRA, JAP, FIN, SOV, POL, SWE, CZE, ARG, SEN, PRC and RAJ. A host is added to the
   `on_monthly` hook's list in `common/on_actions/CWIC_Museum_on_actions.txt`; Poland and Sweden
   were added on 2 December 2026 for CD Projekt (204) and Paradox Entertainment (205).
 - **Sections of the events file:**
@@ -32,6 +31,11 @@ own branch on 2 December 2026 so that it can be merged on its own.
   | 89-92 | Tetris and Elorg (SOV), the first Love Parade (WGR), Alone in the Dark (FRA) |
   | 93-99, 74-79, 68-69 | Japan: the MSX, Nausicaa, the PC Engine, Street Fighter II, Sailor Moon, Akira, the MiniDisc, PlayStation 2, Spirited Away, Hayabusa, Pokemon Red and Green, the Tamagotchi, the Prius, i-mode and AIBO |
   | 200-208 | More exhibits, from 200: Ape Escape, Metal Gear, Metal Gear 2 and Metal Gear Solid (JAP); the founding of CD Projekt (POL); the founding of Paradox Entertainment (SWE); the first Assembly party, Future Crew's Second Reality and the founding of Remedy (FIN) |
+  | 209 | Japan, Ocarina of Time (1998) |
+  | 210–215 | Spacewar!, Astro Boy, Ikarie XB 1, Mafalda, the Dakar arts festival and Engelbart’s mouse demonstration |
+  | 216–219 | The Shibuya Puck Man test, the ZX Spectrum launch, CCTV’s Spring Festival Gala and Doordarshan’s Hum Log |
+  | 220–222 | Sadhguru in India and New York, with the 1994 crossing, the 1999 public opening of the Dhyanalinga and the 2000 peace summit |
+  | 223 | id Software releases the Linux DOOM engine source (1997) |
 
 - **No game rule.** The museum is always on. Its whole cost is one monthly check, which leaves
   at once for any country that is not a host.
@@ -40,9 +44,9 @@ own branch on 2 December 2026 so that it can be merged on its own.
 
 `common/on_actions/CWIC_Museum_on_actions.txt` runs `cwic_museum_monthly_pulse`
 (`common/scripted_effects/CWIC_Museum_effects.txt`) on the first of each month. It runs only
-for the hosts, and only between 1 September 1983 and 31 July 2003.
+for the hosts, and only between 1 April 1962 and 31 July 2003.
 
-The pulse holds one block per exhibit, with a window of about three months around its day:
+The pulse holds one block per exhibit, with a limited window around its day. Exhibits 210–223 use their calendar month:
 
 - **Before the day:** the block sets its flag (`cwic_museum_<slug>_<year>`) and starts the
   exhibit's hidden waiter (`cwic_museum.1NNN`, the exhibit id plus 1000). The waiter checks the
@@ -115,6 +119,7 @@ The pulse holds one block per exhibit, with a window of about three months aroun
   - An exhibit plays its cue and sets `cwic_heard_<cue>`, the cue's name without its `cwic_`
     prefix (`cwic_tetris_cue` sets `cwic_heard_tetris_cue`). The world report plays the same cue
     only to players who have not heard it.
+  - The December 1993 DOOM exhibit and its world report share the supplied 22.26-second E1M1 cue. The US hears it again for the separate December 1997 source release. The Sadhguru pages have no recorded cue yet.
   - The George Harrison events are silent by design.
   - The museum radio station has three tracks (`music/cwic_museum_music.asset`,
     `cwic_museum_songs.txt`, `interface/music_station_cwic_museum.*`).
