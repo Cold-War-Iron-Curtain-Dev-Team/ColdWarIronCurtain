@@ -10,6 +10,7 @@ Design drafts made with the method in `Cold War Iron Curtain/Focus_Tree_Rework_S
 | `zhukov/` | Mar 1959 to Jun 1974 (alternate history: coup against Beria, two chapters) | 65 | 34 |
 | `ustinov/` | Jun 1974 to Dec 1984 (alternate history, after Zhukov) | 53 | 34 |
 | `andropov/` | Jun 1974 to Feb 1984 (alternate history, after Zhukov) | 52 | 34 |
+| `zhemchuzhina/` | Nov 1961 to Apr 1970 (alternate history: neo-Stalinist coup after Zhukov) | 62 | 34 |
 | `beria/` | Jul 1953 to the XXIII Congress (alternate history, two chapters) | 118 | 51 |
 
 ## Making a draft
