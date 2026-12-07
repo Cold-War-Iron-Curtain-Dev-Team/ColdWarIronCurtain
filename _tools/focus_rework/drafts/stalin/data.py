@@ -46,24 +46,24 @@ n('C3a','Elevate Malenkov',19,3,35,['C2'],ex=['C3b'],tag='choice',hist=1,fx=['Ma
 n('C3b','Lean on Beria',21,3,35,['C2'],ex=['C3a'],tag='choice',alt=1,fx=['Beria\'s security empire grows; his faction gains seats'],was=['New'])
 n('C4a','The Mingrelian Affair',19,4,50,['C3a|C3b'],ex=['C4b'],f='1951.11.09',tag='choice',hist=1,fx=['Strike at Beria\'s Georgian network: Beria loses seats','Fires Stalin_Purge.2'],was=['Further Investigate the Mingrelian Affair'])
 n('C4b','Shield Beria',21,4,35,['C3a|C3b'],ex=['C4a'],f='1951.11.09',tag='choice',alt=1,fx=['The Georgian case is dropped; Beria owes Stalin'],was=['New'])
-n('C5','The 19th Party Congress',20,5,50,['C4a|C4b'],f='1952.10.05',tag='lever',hist=1,fx=['Presidium expanded to 25 seats: the old guard is diluted','Party renamed CPSU','Cost was 0: now 50 days'],was=['The 19th Congress of the Communist Party'])
-n('C7a','The Doctors\' Plot',19,6,35,['C5'],ex=['C7b','C7c'],f='1952.11.04',tag='choice',hist=1,fx=['Arrests begin; announced by event on 13 Jan 1953','Sets the flag the Troika branch reads'],was=['Arrest the Treasonous Doctors'])
-n('C7b','Arrest the Beria Clique',20,6,35,['C5'],ex=['C7a','C7c'],f='1952.11.04',tag='choice',alt=1,fx=['Beria removed before Stalin dies'],was=['Arrest The Beria Clique For Treason'])
-n('C7c','Name a Successor',21,6,35,['C5'],ex=['C7a','C7b'],f='1952.11.04',tag='choice',alt=1,fx=['The strongest faction in the Presidium inherits openly: the Troika opens settled'],was=['New'])
+n('C5','The 19th Party Congress',20,5,50,['C4a|C4b', 'C9|C10'],f='1952.10.05',tag='lever',hist=1,fx=['Presidium expanded to 25 seats: the old guard is diluted','Party renamed CPSU','Cost was 0: now 50 days'],was=['The 19th Congress of the Communist Party'])
+n('C7a','The Doctors\' Plot',19,6,35,['C5', 'C11|C12'],ex=['C7b','C7c'],f='1952.11.04',tag='choice',hist=1,fx=['Arrests begin; announced by event on 13 Jan 1953','Sets the flag the Troika branch reads'],was=['Arrest the Treasonous Doctors'])
+n('C7b','Arrest the Beria Clique',20,6,35,['C5', 'C11|C12'],ex=['C7a','C7c'],f='1952.11.04',tag='choice',alt=1,fx=['Beria removed before Stalin dies'],was=['Arrest The Beria Clique For Treason'])
+n('C7c','Name a Successor',21,6,35,['C5', 'C11|C12'],ex=['C7a','C7b'],f='1952.11.04',tag='choice',alt=1,fx=['The strongest faction in the Presidium inherits openly: the Troika opens settled'],was=['New'])
 n('I1','The Zhdanov Doctrine',23,1,35,['P0'],tag='unlock',hist=1,fx=['Communism drift up, research speed down','Fires sov_german_question.1'],was=['The Zhdanov Doctrine'])
 n('I2','The Anti-Cosmopolitan Campaign',22,2,35,['I1'],tag='lever',alt=1,fx=['Molotov\'s faction weakened through his wife\'s case','Israel opinion down'],was=['Part of Dismantle the JAC'])
 n('I3','The Pavlovian Session',23,2,50,['I1'],f='1950.06.28',tag='lever',hist=1,fx=['Timed idea idea_SOV_Pavlovian_Session'],was=['Hold The Pavlovian Session'])
 n('I4','The JAC Trial',22,3,35,['I2'],f='1952.05.08',tag='lever',alt=1,fx=['Fires Stalin_Jew.1'],was=['Dismantle The Jewish Anti-Fascist Committee'])
 n('I5a','Lysenko Triumphant',23,3,35,['I3'],ex=['I5b'],tag='choice',alt=1,fx=['Agriculture research slower, stability up'],was=['New'])
 n('I5b','Quietly Protect the Physicists',24,3,35,['I3'],ex=['I5a'],tag='choice',hist=1,fx=['The atomic project is spared ideological campaigns: nuclear research up'],was=['New'])
-n('I6','Economic Problems of Socialism',23,4,35,['I5a|I5b'],f='1952.09.01',tag='lever',hist=1,fx=['Stalin\'s last treatise sets the Congress line: planned economy step'],was=['New'])
+n('I6','Economic Problems of Socialism',23,4,35,['I5a|I5b', 'I7'],f='1952.09.01',tag='lever',hist=1,fx=['Stalin\'s last treatise sets the Congress line: planned economy step'],was=['New'])
 n('S1','The Organs',26,1,35,['P0'],tag='unlock',hist=1,fx=['Opens the security branch'],was=['New'])
 n('S2','Pacify Western Ukraine',25,2,50,['S1'],tag='lever',hist=1,fx=['Clears the remaining UPA bands: Ukrainian compliance up','If Shukhevych is still alive (off-history), sets Shukhevych_Eliminated_Token'],was=['New (Shukhevych\'s death is an event, 5 Mar 1950)'])
 n('S3','Crush the Forest Brothers',26,2,50,['S1'],tag='lever',hist=1,fx=['Baltic compliance up: feeds Invest in the Baltics'],was=['New'])
 n('S5','Arrest Abakumov',27,2,35,['S1'],f='1951.07.12',tag='lever',hist=1,fx=['MGB purged; Beria loses a protégé, Ignatiev rises'],was=['New'])
 n('S4a','The Great Construction Camps',25,3,35,['S2|S3'],ex=['S4b'],tag='choice',hist=1,fx=['Gulag labour: Don-Volga and power-plant objectives build faster','Stability down'],was=['Deport Black Sea Greeks and Operation North become events'])
 n('S4b','Release the Invalids',26,3,35,['S2|S3'],ex=['S4a'],tag='choice',alt=1,fx=['Stability up, construction slower'],was=['New'])
-n('S6','Reorganise the Organs',27,3,35,['S5'],tag='lever',alt=1,fx=['MGB and MVD balance decides who holds security when Stalin dies'],was=['New'])
+n('S6','Reorganise the Organs',27,3,35,['S5', 'S2|S3'],tag='lever',alt=1,fx=['MGB and MVD balance decides who holds security when Stalin dies'],was=['New'])
 
 # ---------- FOREIGN (clicked) ----------
 n('F0','The Two-Camp Doctrine',40,0,35,tag='unlock',hist=1,fx=['Opens East Asia, the bloc, the southern flank and the West','Decisions: Recognise the PRC, the GDR and the DRV on their founding'],was=['The Percentage Agreements (1944 history)'],lk=[['Reads','sov_german_question.1 opening event']])
@@ -75,7 +75,7 @@ n('G5a','Squeeze the Zone',30,2,35,['G3'],ex=['G5b'],tag='choice',hist=1,fx=['Re
 n('G5b','Ease the Reparations',31,2,35,['G3'],ex=['G5a'],tag='choice',alt=1,fx=['GDR stability up, Soviet income down'],was=['New'],lk=[['Answers','GDR_Initial.15 and GDR_Initial_Shared.5: accepted'],['Feeds','lower uprising risk in the GDR tree']])
 n('G4a','Let the Note Lie',32,2,35,['G3'],ex=['G4b'],f='1952.03.10',tag='choice',hist=1,fx=['The Western reply arrives by event, 25 Mar 1952'],was=['Let the Note Lie','The Note Rejected'],lk=[['Sets','SOV_german_question_historical']])
 n('G4b','Press the Stalin Note',33,2,50,['G3'],ex=['G4a'],f='1952.03.10',tag='initiative',alt=1,fx=['USA, UK, France and West Germany receive the offer and answer'],was=['Issue the Stalin Note'],lk=[['Sends','germanquestion events to the four powers'],['Can set','Germany_Unified_Neutral (read by 6 Soviet focuses and the German trees)']])
-n('G9','Build Socialism in the GDR',30,3,35,['G5a'],f='1952.07.09',tag='lever',alt=1,fx=['GDR economy toward planned; discontent up'],was=['New'],lk=[['Feeds','the GDR tree\'s 1953 unrest focuses (The Issue of Unrest)']])
+n('G9','Build Socialism in the GDR',30,3,35,['G5a', 'G6'],f='1952.07.09',tag='lever',alt=1,fx=['GDR economy toward planned; discontent up'],was=['New'],lk=[['Feeds','the GDR tree\'s 1953 unrest focuses (The Issue of Unrest)']])
 n('G7','The Barracked People\'s Police',31,3,35,['G5a|G5b'],f='1952.07.01',tag='unlock',hist=1,fx=['Founds the KVP: opens Arm the Barracked People\'s Police in the Arsenal'],was=['New'],lk=[['Answers','GDR focus Delay Militarization Efforts (Grotewohl_Initial.13): refused'],['Opens','Arsenal objective Arm the Barracked People\'s Police']])
 n('G6','Seal the Inner-German Border',32,3,35,['G4a'],f='1952.05.26',tag='lever',hist=1,fx=['GDR stability up; West German opinion down'],was=['New'],lk=[['Feeds','BerlinCrisis events']])
 n('G8','A Neutral Germany',33,3,50,['G4b'],tag='choice',alt=1,fx=['Only if Germany_Unified_Neutral is set; bypass_effect otherwise'],was=['A Reunified Germany','Guarantee the Neutrality','The Spirit of Rapallo'],lk=[['Reads','Germany_Unified_Neutral']])
@@ -93,7 +93,7 @@ n('K3b','Enter the War',38,3,50,['K1a|K1b'],ex=['K3a','K3c'],tag='choice',alt=1,
 n('K3c','Stay Out',39,3,35,['K1a|K1b'],ex=['K3a','K3b'],tag='choice',alt=1,fx=['Needs korean_war; threat down, PRC opinion down'],was=['New'],lk=[['Reads','korean_war']])
 n('K4a','Prolong the War',37,4,35,['K3a|K3b|K3c'],ex=['K4b'],f='1951.07.10',tag='choice',hist=1,fx=['Talks stall: US war support drained'],was=['New'],lk=[['Delays','korean_war_peace'],['Bypass','korean_war_north_victory or korean_war_south_victory']])
 n('K4b','Seek an Armistice',38,4,35,['K3a|K3b|K3c'],ex=['K4a'],f='1951.07.10',tag='choice',alt=1,fx=['UN resolution queued; the war can end early'],was=['New'],lk=[['Hastens','korean_war_peace']])
-n('K5','A Unified Korea',39,4,50,['K3a|K3b|K3c'],tag='choice',alt=1,fx=['Only with korean_war_north_victory: bases and sphere for a united Korea'],was=['New'],lk=[['Reads','korean_war_north_victory, annexation_of_south_korea']])
+n('K5','A Unified Korea',39,4,50,['K3a|K3b|K3c', 'A2'],tag='choice',alt=1,fx=['Only with korean_war_north_victory: bases and sphere for a united Korea'],was=['New'],lk=[['Reads','korean_war_north_victory, annexation_of_south_korea']])
 n('J1','Refuse the San Francisco Treaty',39,2,35,['F0'],f='1951.09.04',tag='choice',alt=1,fx=['No peace with Japan; Kuril claims kept'],was=['New'],lk=[['Reads','the Japanese treaty event']])
 # Bloc
 n('B1','Advisers for the People\'s Democracies',41,1,35,['F0'],tag='unlock',hist=1,fx=['Soviet advisers in satellite ministries; Rokossovsky to Warsaw is an event (7 Nov 1949)'],was=['New'],lk=[['Feeds','Arsenal: Rebuild the Polish Army'],['Reads','Poland_1949 and 1950s_Hungary trees']])
@@ -119,12 +119,21 @@ n('W1b','The Militant Line',52,1,50,['F0'],ex=['W1a'],tag='initiative',alt=1,fx=
 n('W2','If France Goes Red',52,2,50,['W1a|W1b'],tag='choice',alt=1,fx=['Only if France runs FRA_SOV_50s: sphere, COMECON, bases'],was=['New'],lk=[['Reads','has_focus_tree = FRA_SOV_50s']])
 n('U1a','Return to the Security Council',53,1,35,['F0'],ex=['U1b'],f='1950.08.01',tag='choice',alt=1,fx=['Ends the boycott that began on 13 Jan 1950; an event returns the AI on the historical date'],was=['New'],lk=[['Reads','UN_Scripted_Effects resolutions']])
 n('U1b','Leave the United Nations',54,1,50,['F0'],ex=['U1a'],f='1950.08.01',tag='choice',alt=1,fx=['UN resolutions pass without a Soviet veto'],was=['New'],lk=[['Reads','UN resolutions']])
+n('C8','The Malenkov Apparatus',21,1,35,['P0'],tag='lever',hist=1,fx=['Malenkov runs the Secretariat\'s cadres: Malenkov\'s faction gains a seat'],was=['New'])
+n('C10','Molotov in Disgrace',19,2,35,['C1'],tag='lever',hist=1,fx=['Molotov loses the Foreign Ministry after his wife\'s arrest (real, March 1949): the old guard loses a seat'],was=['New'])
+n('C9','Beria\'s Atomic Project',21,2,50,['C8'],tag='lever',hist=1,fx=['The first Soviet bomb (29 Aug 1949) is Beria\'s triumph: Beria\'s faction keeps its seats'],was=['New'])
+n('C11','The Presidium of Twenty-Five',19,5,35,['C4a|C4b'],tag='lever',hist=1,fx=['New men from the provinces dilute the old guard'],was=['The 19th Congress of the Communist Party'])
+n('C12','The Bureau of Nine',21,5,35,['C4a|C4b'],tag='lever',alt=1,fx=['The real inner circle: whoever sits in it decides the succession'],was=['New'])
+n('I7','Stalin\'s Seventieth Birthday',24,1,35,['P0'],f='1949.12.21',tag='lever',hist=1,fx=['The cult at its height: stability up'],was=['New'])
+n('I8','The Short Course Revised',22,4,35,['I4'],tag='lever',alt=1,fx=['Party history rewritten again'],was=['New'])
+n('B5','The Bloc against Tito',43.5,3,50,['B3','Y2a|Y2b|Y2c'],tag='lever',hist=1,fx=['Needs the Slánský purge and a Tito line: every satellite purges its Titoists'],was=['Steer Dissents within Yugoslav Leadership'])
+n('SF','The Straits and the Gulf',48,3,50,['T1','IRa|IRb'],tag='lever',alt=1,fx=['Needs the Straits question and an Iranian side: one southern policy'],was=['New'])
+n('W3','The World Peace Council',53.5,2,35,['W1a|W1b','U1a|U1b'],tag='lever',hist=1,fx=['Needs a peace line and a UN line: the peace movement as foreign policy'],was=['Moved from the Five-Year Plan branch'])
 n('EVD','Stalin dies, 5 Mar 1953',20,7,0,['C7a|C7b|C7c'],tag='event',kind='event',fx=['Funeral decisions and the Troika branch take over'],was=[])
 
 # ---------- timing and page ----------
 START, END = '1949.5.23', '1953.3.5'
-ORDER = ('G1 G2 P0 C1 F0 A1a C2 K1b K2 I1 S1 I3 C3a S2 K3a I5b Y1 G3 B1 K4a '
-         'S5 Y2b C4a B3 G5a G4a W1a G6 G7 B4a C5 C7a').split()
+ORDER = ('G1 G2 P0 C1 F0 A1a C2 K1b K2 I1 S1 I3 C3a S2 K3a I5b Y1 G3 B1 K4a S5 Y2b C4a B3 G5a G4a C10 G6 G7 C11 C5 C7a').split()
 META = dict(
     out='stalin_tree_draft.html', title='Stalin Tree Refactor Draft',
     hero_h='Stalin tree, draft 3: two clean plans, and a foreign policy wired to other countries',

@@ -24,4 +24,4 @@ Python 3, no packages. `template.html` is shared by every draft.
 
 ## Shape check
 
-`python shape.py <draft>` fails any clicked branch that is a straight line: longest run of only-children above 2, fewer than 2 focuses per row, or no merge (a focus needing two parents). The rule is "Wide, not long" in the swarm prompt. `ustinov/` and `andropov/` pass; the older drafts (stalin, romania, beria, quadrumvirate, zhukov) do not yet.
+`python shape.py <draft>` fails any clicked branch that is a straight line: longest run of only-children above 2, fewer than 2 focuses per row, or no merge (a focus needing two parents). The rule is "Wide, not long" in the swarm prompt. All drafts pass.

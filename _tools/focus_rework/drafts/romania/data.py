@@ -51,12 +51,12 @@ n('P5a','Purge the Muscovite Faction',22,3,35,['P3'],ex=['P5b'],f='1952.05.26',t
 n('P5b','Purge Gheorghiu-Dej',23,3,35,['P3'],ex=['P5a'],f='1952.05.26',tag='choice',alt=1,fx=['Ana Pauker leads the party'],was=['Purge Gheorghiu Dej'],lk=[['Sends','Romania_Purge.2']])
 n('P6a','Gheorghiu-Dej Takes the Government',22,4,35,['P5a'],f='1952.06.02',tag='lever',hist=1,fx=['Party and state in one hand; Groza moves to the presidency of the Assembly'],was=['New'])
 n('P6b','Pauker\'s Government',23,4,35,['P5b'],tag='lever',alt=1,fx=['Slower collectivisation, closer to Moscow\'s Muscovites'],was=['New'])
-n('P7','The 1952 Constitution',22.5,5,50,['P6a|P6b'],f='1952.09.24',tag='lever',hist=1,fx=['Soviet-model constitution; creates the Hungarian Autonomous Region','Softens hungarian_seperatism'],was=['New'],lk=[['Reads','hungarian_seperatism (Romania\'s starting idea)'],['Feeds','the Hungarian tree\'s minority events']])
+n('P7','The 1952 Constitution',22.5,5,50,['P6a|P6b', 'P4a|P4b'],f='1952.09.24',tag='lever',hist=1,fx=['Soviet-model constitution; creates the Hungarian Autonomous Region','Softens hungarian_seperatism'],was=['New'],lk=[['Reads','hungarian_seperatism (Romania\'s starting idea)'],['Feeds','the Hungarian tree\'s minority events']])
 n('S1','The Securitate\'s Mandate',27,1,35,['P0'],tag='unlock',hist=1,fx=['Opens repression; sets the flag The Party in the Army objective reads'],was=['Launch Raids on Fascist Resistance','Strengthen State Security'])
 n('S2','Hunt the Mountain Partisans',26,2,50,['S1'],tag='lever',hist=1,fx=['banditry weakened; the Făgăraș and Banat groups broken up'],was=['Strike the Bandits','Crush the Chiaburi (armed side)'])
 n('S3','The Pitești Experiment',27,2,35,['S1'],tag='lever',alt=1,fx=['Prisoner "re-education": stability down, resistance down; shut down in 1951'],was=['The Pitesti Prison','Establish Penal Prisons'])
 n('S4','The Canal Labour Camps',28,2,50,['S1'],tag='lever',hist=1,fx=['Opens the Danube-Black Sea Canal objective; stability down'],was=['Allow Extra Judicial Proceedings'])
-n('S5','The Bărăgan Deportations',26,3,35,['S2'],f='1951.06.18',tag='lever',hist=1,fx=['Banat border population deported: frontier objectives easier; Yugoslav opinion down'],was=['New'],lk=[['Feeds','The Western Frontier objectives'],['Reads','the Tito-Stalin split']])
+n('S5','The Bărăgan Deportations',26,3,35,['S2', 'S4'],f='1951.06.18',tag='lever',hist=1,fx=['Banat border population deported: frontier objectives easier; Yugoslav opinion down'],was=['New'],lk=[['Feeds','The Western Frontier objectives'],['Reads','the Tito-Stalin split']])
 n('S6a','Let the Jews Emigrate',27,3,35,['S1'],ex=['S6b'],f='1950.01.01',tag='choice',hist=1,fx=['About 100,000 leave for Israel by 1952; ISR opinion up, manpower down'],was=['Facilitate Jewish Emigration','Allow Jewish Emigration'],lk=[['Feeds','Israeli immigration events']])
 n('S6b','Close the Gates',28,3,35,['S1'],ex=['S6a'],tag='choice',alt=1,fx=['Emigration stopped; ISR opinion down'],was=['New'])
 n('S7','The Red Patriarch',29,1,35,['P0'],tag='lever',hist=1,fx=['Patriarch Justinian aligns the Orthodox Church; communist popularity up'],was=['The Red Patriarch','Increase Collaboration with the Orthodox Church'])
@@ -68,7 +68,7 @@ n('K1c','Limit Collectivization',32,2,35,['K0'],ex=['K1a','K1b'],tag='choice',al
 n('K2a','Mass Arrests of Chiaburi',30,3,50,['K1a'],tag='lever',alt=1,fx=['Kulak arrests and show trials: State Farms objective faster, stability down'],was=['Mass Arrest Chiaburs','Peasant Show Trials','Deport Unloyal Peasants','Denounce Class Enemies'])
 n('K2b','Convince the Peasants',31,3,35,['K1b'],tag='lever',hist=1,fx=['Propaganda and cadres in the villages'],was=['Convince the Peasants','Deploy Cadres to the Fields','Pro Collectivist Propaganda'])
 n('K2c','Permit Private Agriculture',32,3,35,['K1c'],tag='lever',alt=1,fx=['Food output up, collectives objective stalls'],was=['Permit Private Agriculture','Empower the Peasants Choice'])
-n('K3','Correct the Right Deviation',30.5,4,50,['K2a|K2b'],f='1952.07.01',tag='lever',hist=1,fx=['After the purge, collectivisation resumes at Moscow\'s pace','Sets the Collectives founded flag'],was=['Establish Collectives','Destroy the Traditional Village','Coerced Collectivization'])
+n('K3','Correct the Right Deviation',30.5,4,50,['K2a|K2b', 'P3'],f='1952.07.01',tag='lever',hist=1,fx=['After the purge, collectivisation resumes at Moscow\'s pace','Sets the Collectives founded flag'],was=['Establish Collectives','Destroy the Traditional Village','Coerced Collectivization'])
 n('K4','Disobey Stalin\'s Orders',32,4,50,['K2c'],tag='choice',alt=1,fx=['An early national road: Soviet opinion down, autonomy up'],was=['Disobey Stalins Orders','Halt the Collectivization'])
 # ---------- FOREIGN (clicked) ----------
 n('F0','Host the Cominform',39,0,35,tag='unlock',hist=1,fx=['Bucharest is the Cominform\'s seat: opens Moscow, Tito, the Balkans and the wider world'],was=['New'])
@@ -80,7 +80,7 @@ n('M4','The Bessarabian Question',36,1,50,['F0'],tag='initiative',alt=1,fx=['Ask
 n('T1','The Cominform Line on Tito',37,1,35,['F0'],tag='lever',hist=1,fx=['Embargo and propaganda against Yugoslavia'],was=['New'],lk=[['Answers','Soviet focus Tighten the Cominform Blockade']])
 n('T2a','Border Provocations',37,2,35,['T1'],ex=['T2b'],tag='choice',hist=1,fx=['Incidents on the Banat border; frontier objectives matter'],was=['New'],lk=[['Answers','Soviet focus Plan an Intervention: Romania joins the build-up'],['Feeds','The Western Frontier objectives']])
 n('T2b','A Quiet Frontier',38,2,35,['T1'],ex=['T2a'],tag='choice',alt=1,fx=['Refuse a front role: Soviet opinion down, Yugoslav opinion up'],was=['New'],lk=[['Answers','Soviet focus Plan an Intervention: refused']])
-n('T3','Normalise with Belgrade',38,3,35,['T2a|T2b'],tag='choice',alt=1,fx=['Only if Moscow has let Tito be'],was=['New'],lk=[['Reads','the Soviet Let Tito Be flag']])
+n('T3','Normalise with Belgrade',38,3,35,['T2a|T2b', 'G2'],tag='choice',alt=1,fx=['Only if Moscow has let Tito be'],was=['New'],lk=[['Reads','the Soviet Let Tito Be flag']])
 n('G1','Shelter the Greek Partisans',40,1,35,['F0'],u='1949.10.16',tag='initiative',hist=1,fx=['Hospitals and supplies for the Democratic Army; bypassed when the war ends'],was=['New'],lk=[['Reads','Greek Provisional Government at war'],['Answers','Soviet focus Throw Away the Agreements']])
 n('G2','Settle the Greek Exiles',40,2,35,['G1'],tag='lever',alt=1,fx=['Defeated partisans and evacuated children settled; manpower up'],was=['New'])
 n('Q1','Aid for Korea',41,1,35,['F0'],f='1950.07.01',tag='initiative',hist=1,fx=['Needs korean_war: medical teams and supplies to North Korea'],was=['New'],lk=[['Reads','korean_war'],['Sends','send_equipment to the KPA']])
@@ -90,6 +90,9 @@ n('U1','Apply to the United Nations',43,1,35,['F0'],tag='initiative',alt=1,fx=['
 n('EVD','Stalin dies, 5 Mar 1953',22.5,6,0,['P7'],tag='event',kind='event',fx=['The succession window: Pătrășcanu\'s execution, the Second Five-Year Plan, de-Stalinisation'],was=[])
 
 # ---------- timing and page ----------
+n('M5','Comecon Terms',35,3,35,['M2','M3'],tag='lever',hist=1,fx=['Needs the advisers and the uranium deal: Romania\'s place in the plan of the bloc'],was=['New'])
+n('U2','Bucharest Hosts the Peace Partisans',42.75,2,35,['H1','U1'],tag='lever',hist=1,fx=['Needs the Hungarian line and the UN application: Bucharest as a showcase'],was=['New'])
+n('G3','Macedonian Exiles in Romania',39.5,3,35,['G2'],tag='lever',hist=1,fx=['The Greek partisans\' children and fighters settled in Romanian towns'],was=['New'])
 START, END = '1949.5.23', '1953.3.5'
 ORDER = ('F0 G1 P0 S1 S4 T1 S6a K0 K1b P1 S3 Q1 M1a M2 S7 P2 S2 M3 T2a K2b S5 S8 G2 P4a Q2 P3 P5a P6a K3 P7').split()
 META = dict(
@@ -103,5 +106,5 @@ META = dict(
     moved_h='Moved to the succession window', moved_p='Dated after March 1953 in the current tree, so they belong in a later Romanian tree.',
     note='From a static parse of <code>development-branch</code>, 7 Dec 2026. New and not built: both objective plans, the progress counter and inlay, the party balance, and the Soviet events these focuses answer (they come from the Soviet draft). Objective trigger names and state names are proposals. Nothing was tested in game.',
     zones=[['Objectives: completed by playing, never clicked', 0, 20], ['Focus tree: what the player clicks', 22, 43]],
-    branches=[['The First Five-Year Plan', 0, 9, 1], ['The Romanian People\'s Army', 11, 20, 1], ['The Party', 22, 25], ['The Securitate', 26, 29], ['The Countryside', 30, 32], ['Moscow', 34, 36], ['Tito', 37, 38], ['Balkans and Korea', 40, 41], ['The Wider World', 42, 43]],
+    branches=[['The First Five-Year Plan', 0, 9, 1], ['The Romanian People\'s Army', 11, 20, 1], ['The Party', 22, 25], ['The Securitate', 26, 29], ['The Countryside', 30, 32], ['Moscow', 34, 36], ['Tito and the Balkans', 37, 40], ['Korea and the World', 41, 43]],
     cols=44, split=33, inlay=[4, 21])
