@@ -195,6 +195,14 @@ They carry no third-party copyrighted material.
 
 The December 1997 card is an original typeset illustration of filenames in the published Linux engine. [id Software source tree](https://github.com/id-Software/DOOM/tree/master/linuxdoom-1.10)
 
+## Hungarian and Korean newspapers
+
+The Hungarian card uses the CWIC 1960s portrait of János Kádár. The Korean card is an original typeset illustration based on the title of the 1952 Pusan agreement. [US diplomatic record](https://history.state.gov/historicaldocuments/frus1952-54v15p1/d137)
+
+## Indian and Senegalese mastheads
+
+The museum uses original typesettings of the newspaper names. The Indian pages use The Hindu. The 1966 Senegalese page uses Dakar-Matin, which began on 1 April 1961 and was succeeded by Le Soleil on 20 May 1970. [Library of Congress](https://www.loc.gov/item/sn94049681/) · [Bibliothèque nationale de France](https://catalogue.bnf.fr/ark:/12148/cb344654067) · [Le Soleil](https://lesoleil.sn/actualites/il-y-a-55-ans-sur-les-cendres-de-dakar-matin-un-rayon-de-soleil/)
+
 ## Notes
 
 - `news_event_windows_95.png` (the Windows 95 launch) was added to the mod before this work and is not
