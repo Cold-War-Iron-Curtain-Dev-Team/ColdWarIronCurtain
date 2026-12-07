@@ -120,3 +120,21 @@ n('W2','If France Goes Red',52,2,50,['W1a|W1b'],tag='choice',alt=1,fx=['Only if 
 n('U1a','Return to the Security Council',53,1,35,['F0'],ex=['U1b'],f='1950.08.01',tag='choice',alt=1,fx=['Ends the boycott that began on 13 Jan 1950; an event returns the AI on the historical date'],was=['New'],lk=[['Reads','UN_Scripted_Effects resolutions']])
 n('U1b','Leave the United Nations',54,1,50,['F0'],ex=['U1a'],f='1950.08.01',tag='choice',alt=1,fx=['UN resolutions pass without a Soviet veto'],was=['New'],lk=[['Reads','UN resolutions']])
 n('EVD','Stalin dies, 5 Mar 1953',20,7,0,['C7a|C7b|C7c'],tag='event',kind='event',fx=['Funeral decisions and the Troika branch take over'],was=[])
+
+# ---------- timing and page ----------
+START, END = '1949.5.23', '1953.3.5'
+ORDER = ('G1 G2 P0 C1 F0 A1a C2 K1b K2 I1 S1 I3 C3a S2 K3a I5b Y1 G3 B1 K4a '
+         'S5 Y2b C4a B3 G5a G4a W1a G6 G7 B4a C5 C7a').split()
+META = dict(
+    out='stalin_tree_draft.html', title='Stalin Tree Refactor Draft',
+    hero_h='Stalin tree, draft 3: two clean plans, and a foreign policy wired to other countries',
+    hero_p='The Arsenal of Socialism now has the Five-Year Plan\'s shape: one root, five themes, two objectives under each, one capstone. Foreign policy is rebuilt around what other countries\' trees already ask Moscow and the world flags they set: most foreign focuses decide how the USSR answers a partner\'s request, or open only when a situation arises. Click a foreign focus to see its links. Progress numbers are sample values.',
+    window='Soviet Union · National Focus', sub='J. V. Stalin · May 1949 to March 1953 · draft 3',
+    nav=[['Plans', 0], ['Politics', 19], ['Foreign policy', 29]], histx=19, first='E2', end_label='Stalin dies',
+    timeline_h='Timeline check: 32 clicked focuses, every dated one on time',
+    links_p='These requests already exist in other countries\' trees and arrive in Moscow as events. Under the initiative rule they stay events: the Soviet focus in the last column decides the answer, so the tree is about how Stalin\'s USSR responds, not about errands. World flags set by other content open or bypass the situational focuses.',
+    moved_h='Moved to the succession window', moved_p='Dated after 5 March 1953, so they belong beside the Troika branch.',
+    note='From a static parse of <code>development-branch</code>, 7 Dec 2026. New in this draft and not built: the Arsenal of Socialism objectives, the Eastern Bloc objectives, the progress counter and inlay, and Presidium factions that matter for the succession. Objective trigger names are proposals; check each against the engine. Nothing was tested in game.',
+    zones=[['Objectives: completed by playing, never clicked', 0, 17], ['Focus tree: what the player clicks', 19, 54]],
+    branches=[['Five-Year Plans', 0, 6, 1], ['Arsenal of Socialism', 8, 17, 1], ['Court and Succession', 19, 21], ['Ideology', 22, 24], ['The Organs', 25, 27], ['The German Question', 29, 33], ['East Asia', 34, 39], ['Bloc and Yugoslavia', 41, 45], ['Southern Flank', 46, 50], ['The West and the UN', 51, 54]],
+    cols=55, split=28, inlay=[4, 18])

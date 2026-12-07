@@ -30,7 +30,7 @@ Read these files before judging anything else.
 - **Kaganovich and Khrushchev** (`SOV_Kaganovich.txt`, `SOV_Khruschev.txt`): a good standard that would be the best with more diplomacy. Thin foreign policy is the mod's most common weakness.
 - **The target** is the USA content (short per-president term trees such as `USA_Eisenhower_1952.txt` over shared `USA_FP_50s.txt`, `USA_50s_MIL.txt`, `USA_CIA_50s.txt`) and the depth of The New Order, built with our mechanics: a short tree telling the current government's story over long-lived shared branches, where focuses are story beats with an event or a real choice.
 
-- **The worked example** is the Stalin refactor draft in `_tools/focus_rework/stalin_draft/` (branch `focus-tree-experiments`): two objective plans (the existing Five-Year Plan and a new Arsenal of Socialism), a clicked political and foreign tree wired to other countries' requests and world flags, and a timing check of the historical path. Read its `README.md` and open `stalin_tree_draft.html` before reworking a Tier 1 family.
+- **The worked example** is the Stalin refactor draft in `_tools/focus_rework/drafts/stalin/` (branch `focus-tree-experiments`; a Tier 2 example for Romania sits beside it): two objective plans (the existing Five-Year Plan and a new Arsenal of Socialism), a clicked political and foreign tree wired to other countries' requests and world flags, and a timing check of the historical path. Read `drafts/README.md` and the draft's own `README.md`, and open its page before reworking a Tier 1 family.
 
 Depth means every focus matters, not that every tree is large. Grow a tree only when it lacks a whole dimension, usually diplomacy.
 
@@ -234,7 +234,7 @@ Rules:
 - **New events** have a title, description, a visible effect, `ai_chance` where options differ, and a caller. Events sent abroad include a decline option and a result on both sides.
 - Follow the file's formatting.
 
-**Pass 3: verify and report.** Run the lint on touched files. Read each changed focus as a player, walk each exclusive path to its end, walk the historical path day by day against the target dates (`_tools/focus_rework/stalin_draft/sched.py` does this from a list of costs, floors and deadlines), and walk the tree once with the country's main ally and enemy gone. Report:
+**Pass 3: verify and report.** Run the lint on touched files. Read each changed focus as a player, walk each exclusive path to its end, walk the historical path day by day against the target dates (`_tools/focus_rework/drafts/sched.py <draft>` does this from the draft's costs, floors and deadlines), and walk the tree once with the country's main ally and enemy gone. Report:
 
 - changes by branch;
 - before and after counts: focuses, days, empty rewards, missing loc, flat-money and influence calls, focuses using a CWIC mechanic, distinct modifiers in the family's spirits, permanent national spirits at start and at tree end on each main path, diplomacy focuses, forks with AI weighting, average focus length in days, focuses per section 4 tag, focuses converted to events or decisions, news events retagged or cut;

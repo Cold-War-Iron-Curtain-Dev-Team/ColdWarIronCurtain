@@ -7,11 +7,9 @@ A design draft, not game code. It shows how `SOV_Stalin` (1949-05-23 to Stalin's
 | File | What it is |
 |---|---|
 | `data.py` | Every node: position, cost in days, prerequisites, exclusives, date floor (`f`) or deadline (`u`), effects, the current focuses it replaces (`w`), objectives with sample progress (`obj`), links to other countries' content (`lk`). |
-| `sched.py` | Walks the historical path (`ORDER`) day by day, fails if a dated focus starts more than 35 days late, misses a deadline or runs past Stalin's death; writes `data.json`. |
-| `build.py` | Builds the page from `template.html`, `data.json` and `tables.js`. |
-| `tables.js` | The page's tables: history turned into events, focuses moved after 1953, defects found. |
+| `tables.js` | The page's tables: history turned into events, focuses moved after 1953, defects found, partner requests and world flags. |
 
-Rebuild: `python sched.py && python build.py` (Python 3, no packages).
+The historical order, dates and page text are at the end of `data.py`. Rebuild from `drafts/`: `python sched.py stalin && python build.py stalin` (see `../README.md`).
 
 ## The design
 

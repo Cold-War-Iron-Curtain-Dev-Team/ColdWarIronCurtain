@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stalin Tree Refactor Draft</title>
+<title>{{title}}</title>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a design review dressed as the game's own focus screen.
@@ -72,13 +72,13 @@ h1,h2,h3{font-family:"Roboto Condensed",sans-serif;line-height:1.1;text-wrap:bal
 @media(max-width:860px){.stage{grid-template-columns:1fr;height:auto}.tree{height:64vh}.tip{border-left:0;border-top:2px solid var(--gold2)}}
 </style>
 <div class="band" style="padding-bottom:12px">
- <h2 style="font-size:clamp(28px,4vw,44px);color:#f1dfb6">Stalin tree, draft 3: two clean plans, and a foreign policy wired to other countries</h2>
- <p style="max-width:74ch;color:var(--mute);margin:0">The Arsenal of Socialism now has the Five-Year Plan's shape: one root, five themes, two objectives under each, one capstone. Foreign policy is rebuilt around what other countries' trees already ask Moscow and the world flags they set: most foreign focuses decide how the USSR answers a partner's request, or open only when a situation arises. Click a foreign focus to see its links. Progress numbers are sample values.</p>
+ <h2 style="font-size:clamp(28px,4vw,44px);color:#f1dfb6">{{hero_h}}</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0">{{hero_p}}</p>
 </div>
 <div class="win">
  <div class="bar">
-  <div><h1>Soviet Union · National Focus</h1><small>J. V. Stalin · May 1949 to March 1953 · draft 3</small></div>
-  <div class="ctrl"><button id="bh" aria-pressed="false">Show historical path</button><button id="go" data-x="0">Plans</button><button id="gp" data-x="19">Politics</button><button id="gf" data-x="29">Foreign policy</button></div>
+  <div><h1>{{window}}</h1><small>{{sub}}</small></div>
+  <div class="ctrl"><button id="bh" aria-pressed="false">Show historical path</button>{{nav}}</div>
  </div>
  <div class="stage">
   <div class="tree" id="tree"><div class="canvas" id="cv"><svg class="ln" id="ln"></svg></div></div>
@@ -102,7 +102,7 @@ h1,h2,h3{font-family:"Roboto Condensed",sans-serif;line-height:1.1;text-wrap:bal
 @media(max-width:600px){.row,.axis{grid-template-columns:120px minmax(0,1fr)}}
 </style>
 <section class="band">
- <h2 style="font-size:clamp(24px,3vw,34px)">Timeline check: 32 clicked focuses, every dated one on time</h2>
+ <h2 style="font-size:clamp(24px,3vw,34px)">{{timeline_h}}</h2>
  <p style="max-width:74ch;color:var(--mute);margin:0">This is the AI's order with historical focus on. Objectives cost no focus time, so they are not on it. White ticks are historical dates. A bar would turn red if it started more than 35 days after its date or missed a deadline.</p>
  <div class="kpi" id="kpi"></div>
  <div class="axis"><span></span><div id="ax"></div></div>
@@ -123,19 +123,19 @@ td:first-child{white-space:nowrap}
 </style>
 <section class="band">
  <h2 style="font-size:clamp(24px,3vw,34px)">How foreign policy plugs into other countries</h2>
- <p style="max-width:74ch;color:var(--mute);margin:0">These requests already exist in other countries' trees and arrive in Moscow as events. Under the initiative rule they stay events: the Soviet focus in the last column decides the answer, so the tree is about how Stalin's USSR responds, not about errands. World flags set by other content open or bypass the situational focuses.</p>
+ <p style="max-width:74ch;color:var(--mute);margin:0">{{links_p}}</p>
  <div class="cols" style="margin-top:14px">
-  <div class="scroll"><table class="stack wrap"><thead><tr><th>Partner focus asks</th><th>Event to SOV</th><th>Answer set by</th></tr></thead><tbody id="inb"></tbody></table></div>
-  <div class="scroll"><table class="stack wrap"><thead><tr><th>World flag or tree</th><th>Set by</th><th>Soviet focuses it opens or bypasses</th></tr></thead><tbody id="flg"></tbody></table></div>
+  <div class="scroll"><table class="stack wrap"><thead><tr><th>Partner focus asks</th><th>Event sent</th><th>Answer set by</th></tr></thead><tbody id="inb"></tbody></table></div>
+  <div class="scroll"><table class="stack wrap"><thead><tr><th>World flag or tree</th><th>Set by</th><th>Focuses it opens or bypasses</th></tr></thead><tbody id="flg"></tbody></table></div>
  </div>
 </section>
 <section class="band">
  <h2 style="font-size:clamp(24px,3vw,34px)">Making objectives readable</h2>
  <p style="max-width:74ch;color:var(--mute);margin:0">Today each objective hides behind <code>hidden_trigger = { always = no }</code>: the player sees a locked focus and a list of conditions, not how far along they are. Four changes, smallest first:</p>
  <div class="how">
-  <div><h3>1. Numbers in the tooltip</h3><p>Each condition becomes a <code>custom_trigger_tooltip</code> whose text reads current against target, e.g. <code>Coal extracted: [?SOV_obj_coal|0] / 350</code>, with a tick when met.</p></div>
-  <div><h3>2. One monthly counter</h3><p>A scripted effect on the monthly on_action fills the <code>SOV_obj_*</code> variables: game values where they exist, <code>every_owned_state</code> counts where they don't. Human players only.</p></div>
-  <div><h3>3. A Plan Fulfilment inlay</h3><p>The same inlay technology as the Presidium panel, placed under the objective branches: every open objective with a bar, grouped by plan. Mocked in the tree above.</p></div>
+  <div><h3>1. Numbers in the tooltip</h3><p>Each condition becomes a <code>custom_trigger_tooltip</code> whose text reads current against target, e.g. <code>Coal extracted: [?TAG_obj_coal|0] / 350</code>, with a tick when met.</p></div>
+  <div><h3>2. One monthly counter</h3><p>A scripted effect on the monthly on_action fills the <code>TAG_obj_*</code> variables: game values where they exist, <code>every_owned_state</code> counts where they don't. Human players only.</p></div>
+  <div><h3>3. A Plan Fulfilment inlay</h3><p>The same inlay technology as the Soviet Presidium panel (focus_inlay_windows), placed under the objective branches: every open objective with a bar, grouped by plan. Mocked in the tree above.</p></div>
   <div><h3>4. A note when a target is met</h3><p>A local-tier news event to the player only ("Plan fulfilled ahead of schedule"), naming the reward, so a bypass is never silent.</p></div>
  </div>
 </section>
@@ -143,41 +143,41 @@ td:first-child{white-space:nowrap}
  <div class="cols">
   <div><h2 style="font-size:26px">History that fires as events or decisions</h2>
    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Beat</th><th>Becomes</th><th>Was</th></tr></thead><tbody id="evt"></tbody></table></div></div>
-  <div><h2 style="font-size:26px">Moved to the succession window</h2><p style="color:var(--mute);margin-top:0">Dated after 5 March 1953, so they belong beside the Troika branch.</p>
+  <div><h2 style="font-size:26px">{{moved_h}}</h2><p style="color:var(--mute);margin-top:0">{{moved_p}}</p>
    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Focus</th><th>From</th></tr></thead><tbody id="mov"></tbody></table></div></div>
  </div>
 </section>
 <section class="band">
  <h2 style="font-size:26px">Defects in the current files that the draft removes</h2>
  <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Issue</th><th>Location</th><th>Fix in draft</th></tr></thead><tbody id="def"></tbody></table></div>
- <p style="color:var(--mute);font-size:14px;max-width:80ch">From a static parse of <code>development-branch</code>, 7 Dec 2026. New in this draft and not built: the Arsenal of Socialism objectives, the Eastern Bloc objectives, the progress counter and inlay, and Presidium factions that matter for the succession. Objective trigger names are proposals; check each against the engine. Nothing was tested in game.</p>
+ <p style="color:var(--mute);font-size:14px;max-width:80ch">{{note}}</p>
 </section>
 
 <script>
-const DATA=__DATA__;
+const DATA=__DATA__,META=DATA.META;
 __TABLES__
 {
 const CW=120,RH=132,TOP=64,N=DATA.N,HIST=DATA.H,by={};N.forEach(f=>by[f.id]=f);HIST.forEach((id,i)=>by[id].h=i+1);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=o=>o.reduce((a,[_,c,t])=>a+Math.min(1,c/t),0)/o.length;
-const ZONES=[['Objectives: completed by playing, never clicked',0,17],['Focus tree: what the player clicks',19,54]];
-const BR=[['Five-Year Plans',0,6,1],['Arsenal of Socialism',8,17,1],['Court and Succession',19,21],['Ideology',22,24],['The Organs',25,27],['The German Question',29,33],['East Asia',34,39],['Bloc and Yugoslavia',41,45],['Southern Flank',46,50],['The West and the UN',51,54]];
+const ZONES=META.zones;
+const BR=META.branches;
 const cv=document.getElementById('cv'),ln=document.getElementById('ln'),tree=document.getElementById('tree'),tip=document.getElementById('tip');
-const W=55*CW+20,H=TOP+8*RH+90;cv.style.width=W+'px';cv.style.height=H+'px';
+const W=META.cols*CW+20,H=TOP+8*RH+90;cv.style.width=W+'px';cv.style.height=H+'px';
 const px=f=>[f.x*CW+10,TOP+f.y*RH];
 const ring=k=>({obj:'#33424d',ev:'#333'}[k]);
-const col=f=>f.k!=='focus'?ring(f.k):f.x<28?'#8e1b16':'#1f3d55';
-const glyph=f=>f.k==='obj'?'M-9 8v-9l5-3v3l5-3v3l5-3v-6h3v18z':f.k==='ev'?'M-8-8l16 16M8-8l-16 16':f.x<28?'M0-11l3 7h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z':'M0-11a11 11 0 1 0 .1 0zM-11 0h22M0-11c-6 6-6 16 0 22M0-11c6 6 6 16 0 22';
+const col=f=>f.k!=='focus'?ring(f.k):f.x<META.split?'#8e1b16':'#1f3d55';
+const glyph=f=>f.k==='obj'?'M-9 8v-9l5-3v3l5-3v3l5-3v-6h3v18z':f.k==='ev'?'M-8-8l16 16M8-8l-16 16':f.x<META.split?'M0-11l3 7h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z':'M0-11a11 11 0 1 0 .1 0zM-11 0h22M0-11c-6 6-6 16 0 22M0-11c6 6 6 16 0 22';
 let h=ZONES.map(([n,a,b])=>`<div class="zone" style="left:${a*CW+4}px;width:${(b-a+1)*CW-4}px">${n}</div>`).join('');
 h+=BR.map(([n,a,b,o])=>`<div class="bh${o?' o':''}" style="left:${a*CW+10}px;width:${(b-a+1)*CW-16}px">${n}</div>`).join('');
-h+=N.map(f=>{const [l,t]=px(f),p=f.obj?pct(f.obj):0,dn=f.obj&&p>=1,stroke=f.k==='focus'&&f.x>=28||f.k==='ev';
+h+=N.map(f=>{const [l,t]=px(f),p=f.obj?pct(f.obj):0,dn=f.obj&&p>=1,stroke=f.k==='focus'&&f.x>=META.split||f.k==='ev';
 return `<button class="node${f.alt?' alt':''}${f.k==='obj'?' obj':''}${dn?' done':''}${f.k==='ev'?' ev':''}${f.h?' h':''}" id="n-${f.id}" style="left:${l}px;top:${t+26}px">
 <svg class="ic" viewBox="-29 -25 58 50" aria-hidden="true"><polygon points="-24,-20 24,-20 28,0 24,20 -24,20 -28,0" fill="${col(f)}" stroke="${f.k==='obj'?'#7f97a8':'#c9a45c'}" stroke-width="2"/><path d="${glyph(f)}" fill="${stroke?'none':'#f1dfb6'}" stroke="#f1dfb6" stroke-width="${stroke?1.8:0}"/></svg>
 <span class="plate">${esc(f.n)}</span>${f.obj?`<span class="pg"><i style="width:${Math.round(p*100)}%"></i></span>`:''}${f.c?`<span class="days">${f.c}d</span>`:''}${f.lk&&f.lk.length?`<span class="lkb" title="links to other content">⇄ ${f.lk.length}</span>`:''}<span class="ord">${f.h||''}</span></button>`}).join('');
 // Plan Fulfilment inlay mock
 const objs=N.filter(f=>f.k==='obj'&&f.obj.length&&!/^(E0|M0)$/.test(f.id));
 const ir=f=>{const p=pct(f.obj);return `<div class="ir" data-id="${f.id}"><span>${esc(f.n)}</span><span class="pg" style="width:92px;margin:0"><i style="width:${Math.round(p*100)}%;${p>=1?'background:var(--ok)':''}"></i></span><b>${Math.round(p*100)}%</b></div>`};
-h+=`<div class="inlay" id="inlay" style="left:10px;top:${TOP+4*RH+20}px;width:${18*CW-20}px"><h3>Plan Fulfilment</h3><small>Inlay mock, same technology as the Presidium panel · sample values · click a row</small><div class="g">${objs.map(ir).join('')}</div></div>`;
+h+=`<div class="inlay" id="inlay" style="left:10px;top:${TOP+META.inlay[0]*RH+20}px;width:${META.inlay[1]*CW-20}px"><h3>Plan Fulfilment</h3><small>Inlay mock (focus_inlay_windows) · sample values · click a row</small><div class="g">${objs.map(ir).join('')}</div></div>`;
 cv.insertAdjacentHTML('beforeend',h);
 // lines
 let s='';const cx=f=>px(f)[0]+52,top=f=>px(f)[1]+26,bot=f=>px(f)[1]+26+(f.obj?94:86);
@@ -196,26 +196,24 @@ let c='';if(f.obj){c=`<h4>Objectives (bypass when all are met)</h4>`+f.obj.map((
 tip.innerHTML=`<h3>${esc(f.n)}</h3><div class="meta">${m}</div>${c}<h4>${f.obj?'Reward (bypass_effect)':'Effects'}</h4><ul>${f.fx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${f.lk&&f.lk.length?`<h4>Links to other countries' content</h4>`+f.lk.map(([k,v])=>`<div class="lkr"><span class="chip" style="background:${lkc[k]||'#2a221a'}">${esc(k)}</span><span>${esc(v)}</span></div>`).join(''):''}${f.w.length?`<h4>Current focus</h4><ul>${f.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`};
 cv.addEventListener('click',e=>{const b=e.target.closest('.node,.ir');if(b)show(b.dataset.id||b.id.slice(2))});
 const lkc={Answers:'#3d5a2a',Reads:'#24303a',Sends:'#5a2a1f',Feeds:'#3d2f17'};
-show('E2');
-const bh=document.getElementById('bh');bh.onclick=()=>{const on=bh.getAttribute('aria-pressed')!=='true';bh.setAttribute('aria-pressed',on);tree.classList.toggle('showhist',on);if(on)tree.scrollTo({left:19*CW-10,behavior:'smooth'})};
-for(const b of ['go','gp','gf'].map(i=>document.getElementById(i)))b.onclick=()=>tree.scrollTo({left:b.dataset.x*CW,behavior:'smooth'});
+show(META.first);
+const bh=document.getElementById('bh');bh.onclick=()=>{const on=bh.getAttribute('aria-pressed')!=='true';bh.setAttribute('aria-pressed',on);tree.classList.toggle('showhist',on);if(on)tree.scrollTo({left:META.histx*CW-10,behavior:'smooth'})};
+for(const b of document.querySelectorAll('.ctrl .nav'))b.onclick=()=>tree.scrollTo({left:b.dataset.x*CW,behavior:'smooth'});
 // timeline
-const D=s=>{const [y,m,d]=s.split('.').map(Number);return new Date(y,m-1,d)},S=D('1949.05.23'),E=D('1953.03.05'),span=E-S,pc=d=>((d-S)/span*100).toFixed(2)+'%';
+const D=s=>{const [y,m,d]=s.split('.').map(Number);return new Date(y,m-1,d)},S=D(META.start),E=D(META.end),span=E-S,pc=d=>((d-S)/span*100).toFixed(2)+'%';
 const f2=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 let t=new Date(S),idle=0,late=0,ontime=0,dated=0,rows='';
 HIST.forEach((id,i)=>{const f=by[id];let st=new Date(t);if(f.f&&D(f.f)>st){idle+=(D(f.f)-st)/864e5;st=D(f.f)}const en=new Date(st.getTime()+f.c*864e5);t=en;let bad=false;
  if(f.f){dated++;if((st-D(f.f))/864e5>35)bad=true;else ontime++}if(f.u){dated++;if(en>D(f.u))bad=true;else ontime++}if(bad)late++;
  const mk=f.f?`<em style="left:${pc(D(f.f))}"></em>`:f.u?`<em style="left:${pc(D(f.u))}"></em>`:'';
  rows+=`<div class="row"><span>${i+1}. ${esc(f.n)}</span><div class="track"><b class="${bad?'late':''}" style="left:${pc(st)};width:${((en-st)/span*100).toFixed(2)}%" title="${f2(st)} to ${f2(en)}"></b>${mk}</div></div>`});
-document.getElementById('tl').innerHTML=rows+`<div class="row"><span style="color:#e07a6a">Stalin dies</span><div class="track"><em style="left:calc(100% - 3px);background:var(--red);width:3px"></em></div></div>`;
-document.getElementById('ax').innerHTML=[1950,1951,1952,1953].map(y=>`<s style="left:${pc(new Date(y,0,1))}">${y}</s>`).join('');
+document.getElementById('tl').innerHTML=rows+`<div class="row"><span style="color:#e07a6a">${esc(META.end_label)}</span><div class="track"><em style="left:calc(100% - 3px);background:var(--red);width:3px"></em></div></div>`;
+document.getElementById('ax').innerHTML=Array.from({length:E.getFullYear()-S.getFullYear()},(_,i)=>S.getFullYear()+1+i).map(y=>`<s style="left:${pc(new Date(y,0,1))}">${y}</s>`).join('');
 const fc=N.filter(f=>f.k==='focus'),ob=N.filter(f=>f.k==='obj');
-document.getElementById('kpi').innerHTML=[[fc.length,'clickable focuses in politics and foreign policy'],[ob.length,'objectives in the two plans, completed by play'],[HIST.length,`focuses on the historical path, done ${f2(t)}`],[`${ontime} of ${dated}`,`dated focuses on time; ${late} late`],[`${Math.round((E-t)/864e5)} days`,`slack before 5 Mar 1953; ${Math.round(idle)} days waiting on dates`]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+document.getElementById('kpi').innerHTML=[[fc.length,'clickable focuses in politics and foreign policy'],[ob.length,'objectives in the two plans, completed by play'],[HIST.length,`focuses on the historical path, done ${f2(t)}`],[`${ontime} of ${dated}`,`dated focuses on time; ${late} late`],[`${Math.round((E-t)/864e5)} days`,`slack before ${f2(E)}; ${Math.round(idle)} days waiting on dates`]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
 document.getElementById('evt').innerHTML=EV.map(r=>`<tr><td>${fmt(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
 document.getElementById('mov').innerHTML=MV.map(r=>`<tr><td>${fmt(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
 document.getElementById('def').innerHTML=DF.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
-const INB=[['GDR: Seek Re-Evaluation of Reparations','GDR_Initial.15','Squeeze the Zone / Ease the Reparations'],['GDR: Seek Concessions','GDR_Initial_Shared.5','Squeeze the Zone / Ease the Reparations / Credits for the Bloc'],['GDR: Delay Militarization Efforts','Grotewohl_Initial.13','The Barracked People\'s Police'],['PRC: Sino-Soviet treaty proposal','PRC_50s_Rework_event.306','A Hard Bargain / A Fraternal Treaty'],['PRC: Request for Naval Assistance','PRC_50s_Rework_event.3','Soviet Experts to China'],['KPA: Confirm Guarantee of War Support','KPA_Purge.101','Hold Kim Back / Green-Light Kim Il-sung'],['KPA: The Fatherland Liberation War','sov_jvs.2','The 64th Fighter Aviation Corps'],['VIN: The Beijing-Moscow Journey','SWF_VIN.1','Back Ho Directly (or Beijing by default)'],['VIN: Request USSR Volunteers','VIN_Danh.12','Back Ho Directly'],['POL: Request Further Soviet Economic Aid','POL_1950s.1','The Joint-Stock Companies / Credits for the Bloc'],['YUG: A message from the Soviets?','YUG_1950s.20','The Plot Against Tito / Let Tito Be'],['YUG: A bargain with the Bear','yug_annex.1','Plan an Intervention'],['YUG: Receive Aid from COMECON','YUG_1950s.22','The Joint-Stock Companies / Let Tito Be'],['KMT (off-history): Commence the Show Trials','KMT_punishments.1','If the Nationalists Win'],['PER (off-history): Join the Warsaw Pact','tudeh.2','Welcome Revolutionary Iran'],['ITA: Soviet Economic Aid','ita_diplo.10','The Militant Line']];
-const FLG=[['korean_war','KPA_50s_Korean_War','The 64th Fighter Aviation Corps, Enter the War, Stay Out'],['korean_war_peace / _north_victory / _south_victory','Korean War events','Prolong the War, Seek an Armistice, A Unified Korea'],['korean_war_soviets_enter','set by Enter the War','read by the existing Korean War events'],['ROC_Victory, CCW_Over','Chinese Civil War content','If the Nationalists Win; bypasses the China terms'],['Germany_Unified_Neutral','Stalin Note outcome','A Neutral Germany'],['DDR_Initial_Founding_Bookmark','GDR_Initial_Political','Build Up the GDR'],['PER_oil_nationalisation_movement, PER_AIOC_nationalized','50s_PER','The Iranian Oil Crisis'],['PER_tudeh_takeover, PER_ajax_succeeded','50s_PER','Welcome Revolutionary Iran, Back Mossadegh (bypass)'],['FRA_SOV_50s tree loaded','French_Elections','If France Goes Red'],['Turkey in NATO','Turkish events','The Straits Question (bypass)'],['Indochina_War_Over','Indochina struggle','Back Ho Directly (bypass)']];
 document.getElementById('inb').innerHTML=INB.map(r=>`<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
 document.getElementById('flg').innerHTML=FLG.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
 }
