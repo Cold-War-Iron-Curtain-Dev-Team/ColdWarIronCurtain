@@ -11,7 +11,7 @@ import json, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _IDX = json.load(open(os.path.join(HERE, 'icon_index.json')))
-STOP = {'gfx', 'focus', 'goal', 'goals', 'generic', 'the', 'of', 'and', 'a', 'to', 'in', 'on', 'for', 'icon', 'tt', 'new', 'with', 'by', 'from', 'at', 'is', 'up', 'down'}
+STOP = {'gfx', 'focus', 'goal', 'goals', 'generic', 'the', 'of', 'and', 'a', 'to', 'in', 'on', 'for', 'icon', 'tt', 'new', 'with', 'by', 'from', 'at', 'is', 'up', 'down', 'before', 'after', 'first', 'kept', 'over', 'into', 'only', 'more', 'less', 'old', 'our', 'its', 'his', 'all', 'one', 'two', 'three', 'make', 'take', 'last', 'great', 'big'}
 SYN = {'party': ['party', 'congress', 'presidium', 'kremlin', 'politburo', 'communist'], 'congress': ['congress', 'party', 'kremlin'],
        'army': ['army', 'soldier', 'military', 'tank', 'troops'], 'marshal': ['marshal', 'general', 'military', 'army'], 'defence': ['defense', 'military', 'army'],
        'kgb': ['kgb', 'nkvd', 'secret', 'police', 'spy', 'intelligence'], 'organs': ['nkvd', 'kgb', 'secret', 'police'], 'mvd': ['nkvd', 'police', 'kgb'],
@@ -21,7 +21,7 @@ SYN = {'party': ['party', 'congress', 'presidium', 'kremlin', 'politburo', 'comm
        'railway': ['railway', 'rail', 'train'], 'gulag': ['gulag', 'camp', 'prison', 'labor'], 'nationalities': ['ethnic', 'nation', 'people', 'deport'],
        'deport': ['deport', 'train', 'exile'], 'germany': ['german', 'germany', 'berlin'], 'berlin': ['berlin', 'german'], 'korea': ['korea', 'korean'],
        'china': ['china', 'chinese', 'mao'], 'egypt': ['egypt', 'arab'], 'bomb': ['nuclear', 'bomb', 'atom'], 'hydrogen': ['nuclear', 'bomb', 'atom'],
-       'stalin': ['stalin'], 'succession': ['succession', 'leader', 'kremlin'], 'testament': ['letter', 'document', 'decree'], 'tito': ['tito', 'yugoslav'],
+       'stalin': ['stalin'], 'port': ['naval', 'port', 'navy', 'harbor'], 'arthur': ['naval', 'port'], 'missiles': ['missile', 'rocket'], 'bombers': ['bomber'], 'doctors': ['doctor', 'medical', 'hospital'], 'russian': ['russian', 'russia'], 'tito': ['tito', 'yugoslavia', 'yugoslav'], 'succession': ['succession', 'leader', 'kremlin'], 'testament': ['letter', 'document', 'decree'], 'tito': ['tito', 'yugoslav'],
        'warsaw': ['warsaw', 'pact', 'alliance'], 'doctrine': ['diplomacy', 'foreign', 'treaty'], 'treaty': ['treaty', 'pact', 'agreement'], 'fisheries': ['fish', 'sea'],
        'irrigation': ['irrigation', 'water', 'farm'], 'heavy': ['heavy', 'industry', 'steel'], 'steel': ['steel', 'industry'], 'space': ['space', 'rocket', 'satellite'],
        'computer': ['computer', 'cybernetic', 'electronics'], 'reform': ['reform', 'economy'], 'constitution': ['constitution', 'law', 'decree']}
@@ -29,19 +29,27 @@ SYN = {'party': ['party', 'congress', 'presidium', 'kremlin', 'politburo', 'comm
 def _tok(s):
     s = re.sub(r'([a-z])([A-Z])', r'\1 \2', s)
     return [w for w in re.split(r'[^a-z0-9]+', s.lower()) if w and w not in STOP and not w.isdigit()]
-_ITOK = [(k, sov, set(w[:5] for w in _tok(k[4:]))) for k, sov in _IDX]
+FOREIGN = re.compile(r'^GFX_(?!SOV|USSR|ussr)([A-Z]{2,3}|usa\d*|us)_', re.I)
+_ITOK = [(k, sov, set(w[:5] for w in _tok(k[4:]))) for k, sov in _IDX if 'shine' not in k.lower()]
+import collections, math
+_DF = collections.Counter(w for _, _, ts in _ITOK for w in ts)
+_W = lambda w: 1 / math.log(2 + _DF.get(w, 0))   # rare words count more
 
-def pick_icon(name, text, used, fallback='GFX_generic_focus_ussr_the_kremlin'):
-    want = []
-    for w in _tok(name) * 2 + _tok(text):
-        want += [w] + SYN.get(w, [])
-    ws = [w[:5] for w in want]
+def pick_icon(name, text, used, fallback='GFX_generic_focus_ussr_the_kremlin', override=None):
+    if override:
+        used.add(override); return override
+    ws = {}
+    for w in _tok(name):
+        ws[w[:5]] = max(ws.get(w[:5], 0), 2.0)
+        for s in SYN.get(w, []): ws.setdefault(s[:5], 0.6)
+    for w in _tok(text):
+        ws.setdefault(w[:5], 0.5)
     best, bs = None, 0
     for k, sov, toks in _ITOK:
         if k in used: continue
-        s = sum(1 for w in ws if w in toks)
+        s = sum(v * _W(w) for w, v in ws.items() if w in toks)
         if not s: continue
-        s = s / (1 + 0.15 * len(toks)) + (0.6 if sov else 0)
+        s = s / (1 + 0.1 * len(toks)) + (0.15 if sov else 0) - (0.4 if FOREIGN.match(k) else 0)
         if s > bs: best, bs = k, s
     if best is None:
         pool = [k for k, sov, _ in _ITOK if sov and k not in used]

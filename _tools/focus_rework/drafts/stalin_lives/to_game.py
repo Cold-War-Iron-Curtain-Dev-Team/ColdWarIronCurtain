@@ -87,8 +87,12 @@ class Cfg(gg.Cfg):
     def word_effects(self, x): return []
 used = set()
 ICON = {}
+FIX = {'A10': 'GFX_twentieth_congress_of_the_cpsu', 'F2': 'GFX_Enact_A_Complete_Embargo_On_Yugoslavia', 'F1': 'GFX_BluewaterNavy',
+       'C4': 'GFX_Restructuring_the_Kazakh_SSR', 'C2': 'GFX_Encourage_Russian_Language_Education', 'C3': 'GFX_SOV_decree_lifting_restrictions_of_deported_caucasus_people',
+       'D5': 'GFX_Counter_Insurgency', 'F5': 'GFX_COMECON', 'F7': 'GFX_Launch_International_detente', 'F3': 'GFX_Austrian_Army',
+       'B0': 'GFX_SOV_sixth_five_year_plan', 'B2': 'GFX_generic_focus_ussr_soviet_ministry', 'A8': 'GFX_generic_focus_ussr_stalin_and_the_decree'}
 def icon(x, key):
-    if x['id'] not in ICON: ICON[x['id']] = rich.pick_icon(x['n'], ' '.join(x['fx']), used)
+    if x['id'] not in ICON: ICON[x['id']] = rich.pick_icon(x['n'], ' '.join(x['fx']), used, override=FIX.get(x['id']))
     return ICON[x['id']]
 cfg = Cfg(N, 'SOV_sl_', lambda x: 'main', {'main': 0}, [], R, {}, {}, icon)
 
