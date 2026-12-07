@@ -1,4 +1,4 @@
-"""Write Molotov chapter 2 (Stalin-lives line, 1966-1985) into game files. Usage (from drafts/): python molotov/to_game.py <mod folder>
+"""Write Molotov chapter 2 (Khrushchev line, 1966-1985) into game files. Usage (from drafts/): python molotov/to_game.py <mod folder>
 sov_molotov2.10 loads SOV_Molotov_Second half a year after the SOV_Molotov tree's XXIII Congress (flag SOV_MOL_XXIII_congress).
 Molotov Retires (1985) fires sov_molotov2.20: Shepilov (The Line Hardens) or Kaganovich."""
 import os, sys

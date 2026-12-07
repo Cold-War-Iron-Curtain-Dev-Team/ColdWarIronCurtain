@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stalin Lives Draft</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design review dressed as the game's own focus screen.
+   IDEA: the HOI4 national focus window: objectives on the left, the clickable tree on the right.
+   PICTURE: the whole draft tree, scrollable, with a Plan Fulfilment inlay; click any node for its tooltip.
+   COLOUR and TYPE: fixed night palette of the game UI, gold plates, steel plates for objectives; Roboto Condensed + PT Sans.
+   LAYOUT: game window, timeline check, then how objectives become readable and the change log. */
+:root{color-scheme:dark;--bg:#14171a;--panel:#1d2126;--edge:#3a3226;--gold:#c9a45c;--gold2:#8a6a32;--ink:#e8e2d4;--mute:#a59d8c;--red:#b3261e;--hist:#e0c060;--ok:#79b85f;--steel:#7f97a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Roboto Condensed",sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.scroll{overflow-x:auto}code{font-size:.9em;color:#e9c98a;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.win{margin:0 max(2vw,8px);border:2px solid var(--gold2);background:#0f1214;box-shadow:0 0 0 1px #000,0 12px 40px #0009}
+.bar{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:10px 16px;background:linear-gradient(#3a1512,#22100e);border-bottom:2px solid var(--gold2)}
+.bar h1{font-size:clamp(22px,3vw,32px);margin:0;color:#f1dfb6}
+.bar small{color:var(--mute);display:block;font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.ctrl button{font:700 15px "Roboto Condensed",sans-serif;color:#f1dfb6;background:#2a221a;border:1px solid var(--gold2);padding:0 14px;min-height:40px;cursor:pointer}
+.ctrl button[aria-pressed=true]{background:#5b4520;border-color:var(--gold)}
+.ctrl button:focus-visible,.node:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:min(80vh,860px)}
+.tree{overflow:auto;position:relative;background:radial-gradient(ellipse at 30% 0%,#1f2a2f 0,transparent 60%),repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 40px),#121619}
+.canvas{position:relative}
+.canvas svg.ln{position:absolute;inset:0;pointer-events:none}
+.zone{position:absolute;top:4px;font:700 13px "Roboto Condensed";color:var(--mute);text-align:center;border:1px solid #ffffff1a;border-bottom:0;padding:2px 0 26px}
+.bh{position:absolute;top:30px;font:700 15px "Roboto Condensed",sans-serif;color:var(--gold);text-align:center;border-bottom:1px solid var(--gold2);padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh.o{color:var(--steel);border-color:#4b5d6a}
+.node{position:absolute;width:104px;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.ic{width:58px;height:50px;filter:drop-shadow(0 3px 3px #000)}
+.plate{margin-top:-4px;width:104px;min-height:34px;display:grid;place-items:center;padding:3px 5px;font:700 12.5px/1.12 "Roboto Condensed",sans-serif;text-align:center;color:#2b1d08;background:linear-gradient(#e8cf8e,#b88f43);border:1px solid #5a3f14;box-shadow:inset 0 1px #fff6,0 2px 4px #000a}
+.node.alt .plate{background:linear-gradient(#cdbf9d,#9a8658)}
+.node.obj .plate{background:linear-gradient(#b9c6cf,#7d8e9a);color:#121a20;border-color:#33424d}
+.node.obj.done .plate{background:linear-gradient(#bfe0a8,#79a65c);border-color:#2f4a22}
+.node.ev .plate{background:linear-gradient(#5a6670,#36404a);color:#e8e2d4;border-style:dashed}
+.pg{width:96px;height:6px;margin-top:3px;background:#000a;border:1px solid #33424d}
+.pg i{display:block;height:100%;background:var(--steel)}.done .pg i{background:var(--ok)}
+.lkb{position:absolute;top:16px;left:0;font:700 11px "Roboto Condensed";color:#cfe6c0;background:#26381c;border:1px solid #4d6b3a;padding:0 4px;border-radius:2px}
+.lkr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:start;margin:5px 0;font-size:14.5px}.lkr .chip{text-align:center}
+.days{position:absolute;top:-2px;right:6px;font:700 11px "Roboto Condensed";color:#f1dfb6;background:#000a;padding:0 4px;border-radius:2px}
+.ord{position:absolute;top:-2px;left:4px;font:700 11px "Roboto Condensed";color:#1b1200;background:var(--hist);padding:0 5px;border-radius:9px;display:none}
+.showhist .node.h .ord{display:block}
+.showhist .node:not(.h):not(.obj){opacity:.35}
+.node.sel .plate{outline:2px solid #fff}
+.inlay{position:absolute;background:linear-gradient(#1c2328,#151a1e);border:2px solid #4b5d6a;box-shadow:0 6px 20px #000c;padding:10px 12px}
+.ff{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}.ff th,.ff td{border:1px solid #33424d;padding:4px 6px;text-align:left;vertical-align:top;white-space:normal!important}.ff th{color:#cfdbe3;font:700 13px 'Roboto Condensed'}.inlay p{font-size:13.5px;margin:6px 0 0}
+.inlay h3{font-size:17px;color:#cfdbe3;margin:0 0 2px}.inlay small{color:var(--mute);font-size:13px}
+.inlay .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 18px;margin-top:8px}
+.ir{display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.ir span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ir b{font-weight:400;text-align:right;color:var(--mute)}
+.tip{border-left:2px solid var(--gold2);background:linear-gradient(#241d16,#191512);padding:16px;overflow:auto}
+.tip h3{font-size:22px;color:#f1dfb6}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{font:700 12.5px "Roboto Condensed";padding:2px 8px;border:1px solid var(--gold2);color:#f1dfb6;white-space:nowrap}
+.chip.t{background:#3d2f17}.chip.o{border-color:#4b5d6a;background:#24303a}
+.tip h4{font:700 14px "Roboto Condensed";color:var(--gold);margin:12px 0 4px}
+.tip ul{margin:0;padding-left:18px}.tip li{margin:2px 0}
+.cond{display:grid;grid-template-columns:18px minmax(0,1fr);gap:2px 6px;margin:6px 0;font-size:14.5px}
+.cond .bx{grid-column:2;height:6px;background:#000a}.cond .bx i{display:block;height:100%;background:var(--steel)}
+.cond .y{color:var(--ok)}.cond .n{color:#e07a6a}.cond .bx i.y{background:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 16px;font-size:14px;color:var(--mute);border-top:1px solid var(--edge)}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid var(--gold);vertical-align:middle;margin-right:6px}
+.legend i.x{border-top:2px solid var(--red)}.legend i.d{border-top:2px dashed var(--gold)}.legend i.s{border-top:2px solid var(--steel)}
+@media(max-width:860px){.stage{grid-template-columns:1fr;height:auto}.tree{height:64vh}.tip{border-left:0;border-top:2px solid var(--gold2)}}
+</style>
+<div class="band" style="padding-bottom:12px">
+ <h2 style="font-size:clamp(28px,4vw,44px);color:#f1dfb6">Stalin lives, 1953 to 1956: the heir chosen by Stalin</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0">If Beria's clique is arrested before the stroke, Stalin survives March 1953. The leaders plan gives him three more years, the Molotov Doctrine abroad and two goals: prepare the succession and prepare the economic plans. The succession is a contest for his favour among Kaganovich (the plan's heir), Malenkov and Khrushchev; at the XX Congress he retires and the favourite takes the Union into the Kaganovich, Malenkov or Khrushchev tree. The old Stalin-lives branch's great projects and population transfers are kept as focuses here.</p>
+</div>
+<div class="win">
+ <div class="bar">
+  <div><h1>Soviet Union · National Focus</h1><small>J. V. Stalin · March 1953 to February 1956 · draft 1</small></div>
+  <div class="ctrl"><button id="bh" aria-pressed="false">Show default path</button><button class="nav" data-x="0">Plans</button><button class="nav" data-x="12">Succession</button><button class="nav" data-x="19">Economy</button><button class="nav" data-x="26.5">Nationalities</button><button class="nav" data-x="34.5">Organs</button><button class="nav" data-x="39">Abroad</button></div>
+ </div>
+ <div class="stage">
+  <div class="tree" id="tree"><div class="canvas" id="cv"><svg class="ln" id="ln"></svg></div></div>
+  <aside class="tip" id="tip" aria-live="polite"></aside>
+ </div>
+ <div class="legend"><span><i></i>prerequisite</span><span><i class="d"></i>either prerequisite</span><span><i class="x"></i>mutually exclusive</span><span><i class="s"></i>objective: never clicked, completes by bypass</span><span>pale plate: off-history choice</span><span>⇄ n: links to other countries' trees, events or flags</span></div>
+</div>
+
+<style>
+.row{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:center;gap:10px;font-size:14px;min-height:22px}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{position:relative;height:16px;background:#ffffff08}
+.track b{position:absolute;top:2px;height:12px;background:var(--gold);border-radius:2px}
+.track b.late{background:var(--red)}
+.track em{position:absolute;top:0;width:2px;height:16px;background:#fff}
+.axis{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute)}
+.axis div{position:relative;height:18px}.axis s{position:absolute;text-decoration:none;transform:translateX(-50%)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.kpi div{background:var(--panel);border-top:3px solid var(--gold2);padding:10px 12px}
+.kpi b{display:block;font:700 clamp(24px,3vw,34px) "Roboto Condensed";color:#f1dfb6}
+@media(max-width:600px){.row,.axis{grid-template-columns:120px minmax(0,1fr)}}
+</style>
+<section class="band">
+ <h2 style="font-size:clamp(24px,3vw,34px)">Timeline check: the default path against the dates</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0">This is the AI's order with historical focus on. Objectives cost no focus time, so they are not on it. White ticks are historical dates. A bar would turn red if it started more than 35 days after its date or missed a deadline.</p>
+ <div class="kpi" id="kpi"></div>
+ <div class="axis"><span></span><div id="ax"></div></div>
+ <div id="tl"></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font:700 14px "Roboto Condensed";color:var(--gold)}
+td:first-child{white-space:nowrap}
+.wrap td:first-child{white-space:normal}.wrap code{word-break:break-all}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:12px}
+.how div{background:var(--panel);border-left:3px solid var(--steel);padding:12px 14px}
+.how h3{font-size:18px;color:#cfdbe3}
+.how p{margin:0;font-size:15px}
+</style>
+<section class="band">
+ <h2 style="font-size:clamp(24px,3vw,34px)">How foreign policy plugs into other countries</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0"></p>
+ <div class="cols" style="margin-top:14px">
+  <div class="scroll"><table class="stack wrap"><thead><tr><th>Partner focus asks</th><th>Event sent</th><th>Answer set by</th></tr></thead><tbody id="inb"></tbody></table></div>
+  <div class="scroll"><table class="stack wrap"><thead><tr><th>World flag or tree</th><th>Set by</th><th>Focuses it opens or bypasses</th></tr></thead><tbody id="flg"></tbody></table></div>
+ </div>
+</section>
+<section class="band">
+ <h2 style="font-size:clamp(24px,3vw,34px)">Making objectives readable</h2>
+ <p style="max-width:74ch;color:var(--mute);margin:0">Today each objective hides behind <code>hidden_trigger = { always = no }</code>: the player sees a locked focus and a list of conditions, not how far along they are. Four changes, smallest first:</p>
+ <div class="how">
+  <div><h3>1. Numbers in the tooltip</h3><p>Each condition becomes a <code>custom_trigger_tooltip</code> whose text reads current against target, e.g. <code>Coal extracted: [?TAG_obj_coal|0] / 350</code>, with a tick when met.</p></div>
+  <div><h3>2. One monthly counter</h3><p>A scripted effect on the monthly on_action fills the <code>TAG_obj_*</code> variables: game values where they exist, <code>every_owned_state</code> counts where they don't. Human players only.</p></div>
+  <div><h3>3. A Plan Fulfilment inlay</h3><p>The same inlay technology as the Soviet Presidium panel (focus_inlay_windows), placed under the objective branches: every open objective with a bar, grouped by plan. Mocked in the tree above.</p></div>
+  <div><h3>4. A note when a target is met</h3><p>A local-tier news event to the player only ("Plan fulfilled ahead of schedule"), naming the reward, so a bypass is never silent.</p></div>
+ </div>
+</section>
+<section class="band">
+ <div class="cols">
+  <div><h2 style="font-size:26px">History that fires as events or decisions</h2>
+   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Beat</th><th>Becomes</th><th>Was</th></tr></thead><tbody id="evt"></tbody></table></div></div>
+  <div><h2 style="font-size:26px">Left for later</h2><p style="color:var(--mute);margin-top:0"></p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Focus</th><th>From</th></tr></thead><tbody id="mov"></tbody></table></div></div>
+ </div>
+</section>
+<section class="band">
+ <h2 style="font-size:26px">Defects in the current files that the draft removes</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Issue</th><th>Location</th><th>Fix in draft</th></tr></thead><tbody id="def"></tbody></table></div>
+ <p style="color:var(--mute);font-size:14px;max-width:80ch">Leaders plan (Newtrees.drawio) and the existing Soviet trees, 7 Dec 2026. The Five-Year Plans are shared by every tree of the period. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.</p>
+</section>
+
+<script>
+const DATA={"N": [{"lk": [], "id": "EV0", "n": "Stalin Survives", "x": 37, "y": 0, "c": 0, "pre": [], "ex": [], "f": null, "u": null, "t": "event", "alt": 0, "hist": 0, "fx": ["soviet_leader_change.1, option B: Beria's clique arrested before the stroke; Stalin recovers", "Favour: Kaganovich 30, Malenkov 30, Khrushchev 20"], "w": ["soviet_leader_change.1 option B"], "obj": null, "k": "event"}, {"lk": [], "id": "S0", "n": "Prepare the Succession", "x": 15, "y": 1, "c": 35, "pre": ["EV0"], "ex": [], "f": null, "u": null, "t": "unlock", "alt": 0, "hist": 1, "fx": ["The plan's first goal: Stalin will choose his heir himself. Political power up"], "w": ["Prepare the Succession"], "obj": null, "k": "focus"}, {"lk": [], "id": "S1", "n": "Investigate Malenkov over the March Incident", "x": 12.5, "y": 2, "c": 35, "pre": ["S0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Why did he wait to call the doctors? Malenkov -10, Kaganovich +5"], "w": ["Investigate Malenkov Over the March 1953 Incident"], "obj": null, "k": "focus"}, {"lk": [], "id": "S2", "n": "Welcome Suslov into the Inner Circle", "x": 14, "y": 2, "c": 35, "pre": ["S0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["The ideologist joins the Bureau: Party content"], "w": ["Welcome Suslov Into Stalin's Inner Circle"], "obj": null, "k": "focus"}, {"lk": [], "id": "S3", "n": "The Khrushchev Trial", "x": 15.5, "y": 2, "c": 50, "pre": ["S0"], "ex": [], "f": null, "u": null, "t": "choice", "alt": 0, "hist": 1, "fx": ["His Ukrainian years examined: Khrushchev -15, stability down"], "w": ["The Khrushchev Trial"], "obj": null, "k": "focus"}, {"lk": [], "id": "S4", "n": "Kosygin in the Government", "x": 17, "y": 2, "c": 35, "pre": ["S0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["The able manager made deputy premier: productivity up"], "w": ["Give Kosygin A Place in the Government"], "obj": null, "k": "focus"}, {"lk": [], "id": "S5a", "n": "Kaganovich, the Iron Commissar", "x": 12.75, "y": 3, "c": 35, "pre": ["S1", "S2"], "ex": ["S5b", "S5c"], "f": null, "u": null, "t": "choice", "alt": 0, "hist": 1, "fx": ["Stalin's oldest lieutenant runs the Secretariat: Kaganovich +15"], "w": ["Plan: Lazar Kaganovich"], "obj": null, "k": "focus"}, {"lk": [], "id": "S5b", "n": "Malenkov, the Apparatus Man", "x": 13.75, "y": 3, "c": 35, "pre": ["S1", "S2"], "ex": ["S5a", "S5c"], "f": null, "u": null, "t": "choice", "alt": 1, "hist": 0, "fx": ["Malenkov +15"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "S5c", "n": "Khrushchev, the Farmer", "x": 14.75, "y": 3, "c": 35, "pre": ["S1", "S2"], "ex": ["S5a", "S5b"], "f": null, "u": null, "t": "choice", "alt": 1, "hist": 0, "fx": ["Khrushchev +15"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "S6", "n": "Shelepin into the Presidium", "x": 16.25, "y": 3, "c": 35, "pre": ["S3", "S4"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["A young Komsomol leader: Khrushchev +5"], "w": ["Allow Shelepin Into the Presidium"], "obj": null, "k": "focus"}, {"lk": [], "id": "S7", "n": "Purge Gromyko and Ponomarenko", "x": 13.25, "y": 4, "c": 50, "pre": ["S5a|S5b|S5c"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Political power up, Malenkov -5"], "w": ["Purge Gromyko and Ponomarenko"], "obj": null, "k": "focus"}, {"lk": [], "id": "S8", "n": "The Golubtsova Affair", "x": 14.75, "y": 4, "c": 35, "pre": ["S5a|S5b|S5c", "S6"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Malenkov's wife's circle investigated: Malenkov -10"], "w": ["The Golubtsova Affair"], "obj": null, "k": "focus"}, {"lk": [], "id": "S9", "n": "Zhukov to the Defence Ministry", "x": 16.5, "y": 4, "c": 35, "pre": ["S6"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["The marshal back from Odessa: army content, Khrushchev +5"], "w": ["Appoint Zhukov to the Defense Ministry"], "obj": null, "k": "focus"}, {"lk": [], "id": "S10", "n": "The Bureau of the Presidium", "x": 13.75, "y": 5, "c": 35, "pre": ["S7", "S8"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Whoever sits in it decides the succession: Kaganovich +5"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "S11", "n": "Stalin's Testament", "x": 15.5, "y": 5, "c": 50, "pre": ["S8", "S9"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["A letter to the Congress, as Lenin wrote: stability up"], "w": ["Prepare the Succession"], "obj": null, "k": "focus"}, {"lk": [], "id": "S12", "n": "Announce Stalin's Retirement", "x": 14.75, "y": 6, "c": 35, "pre": ["S10", "S11"], "ex": [], "f": "1955.12.21", "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["On his 76th birthday: the heir in favour is named"], "w": ["Announce Stalin's Retirement"], "obj": null, "k": "focus"}, {"lk": [], "id": "S13", "n": "The XX Congress", "x": 14.75, "y": 7, "c": 35, "pre": ["S12"], "ex": [], "f": "1956.02.14", "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Stalin retires: the heir with the most favour takes the Union (sov_stalin_lives.20)"], "w": ["SOV_Stalin_tree: The 20th Congress"], "obj": null, "k": "focus"}, {"lk": [], "id": "E0", "n": "Prepare the Economic Plans", "x": 22, "y": 1, "c": 35, "pre": ["EV0"], "ex": [], "f": null, "u": null, "t": "unlock", "alt": 0, "hist": 1, "fx": ["The plan's second goal: the Sixth Five-Year Plan drafted under Stalin. Planning speed up"], "w": ["Plan: Prepare Economic Plans"], "obj": null, "k": "focus"}, {"lk": [], "id": "E1", "n": "The Great Northern River Reversal", "x": 19.5, "y": 2, "c": 50, "pre": ["E0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Siberian rivers turned south: productivity up, Kaganovich +5"], "w": ["Begin Construction on the Great Northern River Reversal Project"], "obj": null, "k": "focus"}, {"lk": [], "id": "E2", "n": "Revitalise the Caspian Fisheries", "x": 21, "y": 2, "c": 35, "pre": ["E0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Food up"], "w": ["Revitalize the Caspian Fisheries"], "obj": null, "k": "focus"}, {"lk": [], "id": "E3", "n": "Heavy Industry First", "x": 22.5, "y": 2, "c": 35, "pre": ["E0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Malenkov's consumer turn refused: military production up, Malenkov -5"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "E4", "n": "The Virgin Lands Debated", "x": 24, "y": 2, "c": 35, "pre": ["E0"], "ex": [], "f": null, "u": null, "t": "choice", "alt": 0, "hist": 0, "fx": ["Khrushchev's plan heard: food up, Khrushchev +5"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "E5", "n": "Divert the Pechora into the Volga", "x": 20, "y": 3, "c": 75, "pre": ["E1", "E2"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["The Volga basin refilled: productivity up"], "w": ["Divert the Pechora River into the Volga Basin"], "obj": null, "k": "focus"}, {"lk": [], "id": "E6", "n": "New Caspian Irrigation", "x": 21.5, "y": 3, "c": 50, "pre": ["E2"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Food up"], "w": ["New Caspian Irrigation Schemes"], "obj": null, "k": "focus"}, {"lk": [], "id": "E7a", "n": "Expand the GULAG Economy", "x": 22.75, "y": 3, "c": 50, "pre": ["E3"], "ex": ["E7b"], "f": null, "u": null, "t": "choice", "alt": 0, "hist": 1, "fx": ["Camp labour for the great projects: productivity up, stability down"], "w": ["Expand the GULAG System"], "obj": null, "k": "focus"}, {"lk": [], "id": "E7b", "n": "Release the Short Sentences", "x": 23.75, "y": 3, "c": 35, "pre": ["E3", "E4"], "ex": ["E7a"], "f": null, "u": null, "t": "choice", "alt": 1, "hist": 0, "fx": ["Stability up, Khrushchev +5"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "E8", "n": "The Sixth Plan Drafted", "x": 21, "y": 4, "c": 50, "pre": ["E5", "E6"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Planning speed up, Kaganovich +5"], "w": ["SOV_50s_Industry: The Sixth Five-Year Plan"], "obj": null, "k": "focus"}, {"lk": [], "id": "E9", "n": "Railways and Canals", "x": 23, "y": 4, "c": 50, "pre": ["E6", "E7a|E7b"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Kaganovich's railways: productivity up, Kaganovich +5"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "E10", "n": "The Plan for 1956-1960", "x": 22, "y": 5, "c": 50, "pre": ["E8", "E9"], "ex": [], "f": "1955.10.01", "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Ready for the Congress: stability up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "N0", "n": "The Nationalities Question", "x": 29.5, "y": 1, "c": 35, "pre": ["EV0"], "ex": [], "f": null, "u": null, "t": "unlock", "alt": 0, "hist": 0, "fx": ["Stalin, the old Commissar of Nationalities, redraws the map once more"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "N1", "n": "Central Asian Transfers Prepared", "x": 27, "y": 2, "c": 50, "pre": ["N0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Stability down"], "w": ["Prepare Central Asian Population Transfers"], "obj": null, "k": "focus"}, {"lk": [], "id": "N2", "n": "The Armenian-Azeri Border", "x": 29.5, "y": 2, "c": 35, "pre": ["N0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Political power up"], "w": ["The Armenia-Azeri Border Problem"], "obj": null, "k": "focus"}, {"lk": [], "id": "N3", "n": "Restructure the Kazakh SSR", "x": 32, "y": 2, "c": 50, "pre": ["N0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Stability down"], "w": ["Restructuring the Kazakh SSR"], "obj": null, "k": "focus"}, {"lk": [], "id": "N4a", "n": "Deport Chechens to Tajikistan", "x": 26.75, "y": 3, "c": 50, "pre": ["N1"], "ex": ["N4b"], "f": null, "u": null, "t": "choice", "alt": 1, "hist": 0, "fx": ["Stability down"], "w": ["Deport Chechens to Tajikistan"], "obj": null, "k": "focus"}, {"lk": [], "id": "N4b", "n": "The Korean SSR", "x": 27.75, "y": 3, "c": 50, "pre": ["N1"], "ex": ["N4a"], "f": null, "u": null, "t": "choice", "alt": 0, "hist": 0, "fx": ["The Koryo-saram given a republic: people content"], "w": ["Establish the Korean SSR"], "obj": null, "k": "focus"}, {"lk": [], "id": "N5a", "n": "Karabakh to Armenia", "x": 29, "y": 3, "c": 35, "pre": ["N2"], "ex": ["N5b"], "f": null, "u": null, "t": "choice", "alt": 0, "hist": 0, "fx": ["armenian_opinion up, azerbaijani_opinion down"], "w": ["Transfer Nagorno-Karabakh to Armenia"], "obj": null, "k": "focus"}, {"lk": [], "id": "N5b", "n": "Deport the Karabakh Armenians", "x": 30, "y": 3, "c": 50, "pre": ["N2"], "ex": ["N5a"], "f": null, "u": null, "t": "choice", "alt": 1, "hist": 0, "fx": ["azerbaijani_opinion up, armenian_opinion down, stability down"], "w": ["Deport Armenians from Nagorno-Karabakh and Nakhchivan"], "obj": null, "k": "focus"}, {"lk": [], "id": "N6", "n": "Northeastern Kazakhstan to Russia", "x": 31.5, "y": 3, "c": 35, "pre": ["N3"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["kazakhstani_opinion down, russian_opinion up"], "w": ["Incorporate Northeastern Kazakhistan into Russia"], "obj": null, "k": "focus"}, {"lk": [], "id": "N7", "n": "Karakalpakia to Kazakhstan", "x": 32.75, "y": 3, "c": 35, "pre": ["N3"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["kazakhstani_opinion up"], "w": ["Transfer Karakalpak ASSR to Kazakh SSR"], "obj": null, "k": "focus"}, {"lk": [], "id": "N8", "n": "The Turkic SSR Mess", "x": 27.5, "y": 4, "c": 50, "pre": ["N4a|N4b", "N5a|N5b"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Stability up"], "w": ["Sorting Out the Turkic SSR Mess"], "obj": null, "k": "focus"}, {"lk": [], "id": "N9", "n": "Central Asian Ukrainians Home", "x": 29.75, "y": 4, "c": 35, "pre": ["N5a|N5b", "N6"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["ukrainian_opinion up"], "w": ["Transfer Central Asian Ukrainians to Ukraine"], "obj": null, "k": "focus"}, {"lk": [], "id": "N10", "n": "Central Asian Armenians Home", "x": 31.75, "y": 4, "c": 35, "pre": ["N6", "N7"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["armenian_opinion up"], "w": ["Send Central Asian Armenians to Armenia"], "obj": null, "k": "focus"}, {"lk": [], "id": "N11", "n": "A Settled Map", "x": 29.5, "y": 5, "c": 50, "pre": ["N8", "N9", "N10"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Stability up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "O0", "n": "After Beria", "x": 36, "y": 1, "c": 35, "pre": ["EV0"], "ex": [], "f": null, "u": null, "t": "unlock", "alt": 0, "hist": 1, "fx": ["Beria's clique in prison: KGB efficiency up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "O1", "n": "Merge the GVD and MVD", "x": 35, "y": 2, "c": 35, "pre": ["O0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["KGB efficiency up"], "w": ["Merge the GVD and MVD"], "obj": null, "k": "focus"}, {"lk": [], "id": "O2", "n": "The Trial of the Fourteen", "x": 36.5, "y": 2, "c": 50, "pre": ["O0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["Beria's men tried: Malenkov -5, stability down"], "w": ["Trial of the 14"], "obj": null, "k": "focus"}, {"lk": [], "id": "O3a", "n": "Finish the Doctors' Case", "x": 35, "y": 3, "c": 35, "pre": ["O1", "O2"], "ex": ["O3b"], "f": null, "u": null, "t": "choice", "alt": 1, "hist": 0, "fx": ["Stability down, Kaganovich +5"], "w": ["SOV_Stalin_tree: Arrest the Treasonous Doctors"], "obj": null, "k": "focus"}, {"lk": [], "id": "O3b", "n": "Release the Doctors", "x": 36, "y": 3, "c": 35, "pre": ["O1", "O2"], "ex": ["O3a"], "f": null, "u": null, "t": "choice", "alt": 0, "hist": 0, "fx": ["The case was Beria's fabrication: stability up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "O4", "n": "Deport Traitors in Germany", "x": 37.25, "y": 3, "c": 35, "pre": ["O2"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["DDR opinion down"], "w": ["Deport Traitorous Elements in Germany"], "obj": null, "k": "focus"}, {"lk": [], "id": "O5", "n": "A Committee of State Security", "x": 36, "y": 4, "c": 50, "pre": ["O3a|O3b", "O4"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["The KGB under the Party: KGB efficiency up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "O6", "n": "Abakumov Tried", "x": 37.25, "y": 4, "c": 35, "pre": ["O4"], "ex": [], "f": "1954.12.19", "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["The former MGB chief shot (real date): stability up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "F0", "n": "The Molotov Doctrine", "x": 42.5, "y": 0, "c": 35, "pre": ["EV0"], "ex": [], "f": null, "u": null, "t": "unlock", "alt": 0, "hist": 1, "fx": ["The plan's foreign line: no retreat anywhere"], "w": ["Plan: FP Molotov Doctrine"], "obj": null, "k": "focus"}, {"lk": [], "id": "F1", "n": "The Korean Armistice", "x": 39.5, "y": 1, "c": 35, "pre": ["F0"], "ex": [], "f": "1953.07.27", "u": null, "t": "choice", "alt": 0, "hist": 1, "fx": ["Sign at Panmunjom or keep China fighting: stability up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [["Reads", "cwu.1 (GDR uprising)"]], "id": "F2a", "n": "Tanks in East Berlin", "x": 41, "y": 1, "c": 35, "pre": ["F0"], "ex": ["F2b"], "f": "1953.06.17", "u": null, "t": "choice", "alt": 0, "hist": 1, "fx": ["The uprising crushed: DDR opinion down, stability up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "F2b", "n": "A New Course for the GDR", "x": 42, "y": 1, "c": 35, "pre": ["F0"], "ex": ["F2a"], "f": "1953.06.17", "u": null, "t": "choice", "alt": 1, "hist": 0, "fx": ["Concessions: DDR opinion up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "F3", "n": "Port Arthur Kept", "x": 43.5, "y": 1, "c": 35, "pre": ["F0"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["No concessions to Mao: PRC opinion down"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "F4", "n": "The Hydrogen Bomb", "x": 45, "y": 1, "c": 35, "pre": ["F0"], "ex": [], "f": "1953.08.12", "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["RDS-6s (real): war support up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "F5", "n": "Geneva on Indochina", "x": 40, "y": 2, "c": 35, "pre": ["F1"], "ex": [], "f": "1954.04.26", "u": null, "t": "initiative", "alt": 0, "hist": 1, "fx": ["VIN opinion up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "F6", "n": "No Austrian Treaty", "x": 41.5, "y": 2, "c": 35, "pre": ["F2a|F2b"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["The Soviet zone stays: Kaganovich +5"], "w": ["SOV_Stalin_tree: Establish a Socialist Austria"], "obj": null, "k": "focus"}, {"lk": [], "id": "F7", "n": "Tito Isolated", "x": 43.5, "y": 2, "c": 35, "pre": ["F3"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["No Belgrade Declaration: YUG opinion down"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "F8", "n": "The Warsaw Treaty", "x": 41.75, "y": 3, "c": 35, "pre": ["F5", "F6"], "ex": [], "f": "1955.02.01", "u": null, "t": "lever", "alt": 0, "hist": 1, "fx": ["A pact for the bloc (signed 14 May 1955 in reality): stability up"], "w": ["SOV_Stalin_tree: Establish the Warsaw Pact"], "obj": null, "k": "focus"}, {"lk": [], "id": "F9", "n": "Arms for Egypt", "x": 43.75, "y": 3, "c": 35, "pre": ["F7", "F4"], "ex": [], "f": "1955.09.27", "u": null, "t": "initiative", "alt": 0, "hist": 0, "fx": ["The Czech arms deal (real): EGY opinion up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "F10", "n": "The Camp Holds", "x": 42.75, "y": 4, "c": 35, "pre": ["F8", "F9"], "ex": [], "f": null, "u": null, "t": "lever", "alt": 0, "hist": 0, "fx": ["Stability up"], "w": ["New"], "obj": null, "k": "focus"}, {"lk": [], "id": "EVX", "n": "The Heir Takes Over", "x": 14.75, "y": 8, "c": 0, "pre": ["S13"], "ex": [], "f": null, "u": null, "t": "event", "alt": 0, "hist": 0, "fx": ["sov_stalin_lives.20: Kaganovich (the plan), Malenkov or Khrushchev"], "w": ["SOV_Stalin_tree: 20th Congress"], "obj": null, "k": "event"}], "H": ["F0", "E0", "O0", "F2a", "F1", "F4", "E1", "S0", "O2", "S1", "E2", "F5", "O4", "S2", "E3", "S3", "F6", "O6", "F8", "E5", "S4", "E6", "S5a", "S6", "E7a", "S7", "E8"], "META": {"out": "stalin_lives_tree_draft.html", "title": "Stalin Lives Draft", "hero_h": "Stalin lives, 1953 to 1956: the heir chosen by Stalin", "hero_p": "If Beria's clique is arrested before the stroke, Stalin survives March 1953. The leaders plan gives him three more years, the Molotov Doctrine abroad and two goals: prepare the succession and prepare the economic plans. The succession is a contest for his favour among Kaganovich (the plan's heir), Malenkov and Khrushchev; at the XX Congress he retires and the favourite takes the Union into the Kaganovich, Malenkov or Khrushchev tree. The old Stalin-lives branch's great projects and population transfers are kept as focuses here.", "window": "Soviet Union \u00b7 National Focus", "sub": "J. V. Stalin \u00b7 March 1953 to February 1956 \u00b7 draft 1", "nav": [["Plans", 0], ["Succession", 12], ["Economy", 19], ["Nationalities", 26.5], ["Organs", 34.5], ["Abroad", 39]], "histx": 22, "first": "S0", "end_label": "The XX Congress", "path_btn": "Show default path", "path_label": "default path step", "timeline_h": "Timeline check: the default path against the dates", "links_p": "", "moved_h": "Left for later", "moved_p": "", "note": "Leaders plan (Newtrees.drawio) and the existing Soviet trees, 7 Dec 2026. The Five-Year Plans are shared by every tree of the period. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.", "zones": [["Shared: the Five-Year Plan and the Arsenal (Stalin tree)", 0, 11], ["Clicked tree", 12, 45]], "branches": [["Prepare the Succession", 12.5, 17], ["Prepare the Economic Plans", 19.5, 24], ["The Nationalities", 26.75, 32.75], ["The Organs", 35, 37.25], ["The Molotov Doctrine", 39.5, 45]], "cols": 46, "split": 0, "foreign": [[39, 45.5]], "inlay": [9.2, 21], "rows": 9, "panel": {"x": 0, "y": 8.4, "w": 21, "html": "<h3>Stalin's favour (proposed mechanic)<\/h3><small>SOV_sl_kag, SOV_sl_mal, SOV_sl_khr<\/small><p>Kaganovich and Malenkov start at 30, Khrushchev at 20. Focuses raise and lower them; at the XX Congress the highest takes over (ties go to Kaganovich, the plan's heir).<\/p>"}, "start": "1953.3.5", "end": "1956.3.31"}},META=DATA.META;
+const EV=[["1953.03.05", "Stalin survives", "soviet_leader_change.1 option B", "Stalin tree"], ["1953.06.17", "East Berlin", "Tanks / New Course", "cwu.1"], ["1953.07.27", "Korean armistice", "The Korean Armistice", "New"], ["1955.05.14", "Warsaw Treaty", "The Warsaw Treaty", "New"], ["1956.02.14", "XX Congress", "sov_stalin_lives.20", "New"]];
+const MV=[["1956", "Kaganovich, Malenkov or Khrushchev", "existing trees"]];
+const DF=[["The old branch always made Kaganovich leader at the retirement focus", "The succession was decided by a hidden completed-focus check", "Favour decides"]];
+const INB=[];
+const FLG=[["SOV_sl_route", "this tree", "set by option B"]];
+
+{
+const CW=120,RH=132,TOP=64,N=DATA.N,HIST=DATA.H,by={};N.forEach(f=>by[f.id]=f);HIST.forEach((id,i)=>by[id].h=i+1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=o=>o.reduce((a,[_,c,t])=>a+Math.min(1,c/t),0)/o.length;
+const ZONES=META.zones;
+const BR=META.branches;
+const cv=document.getElementById('cv'),ln=document.getElementById('ln'),tree=document.getElementById('tree'),tip=document.getElementById('tip');
+const W=META.cols*CW+20,H=TOP+(META.rows||8)*RH+90;cv.style.width=W+'px';cv.style.height=H+'px';
+const px=f=>[f.x*CW+10,TOP+f.y*RH];
+const ring=k=>({obj:'#33424d',ev:'#333'}[k]);
+const isF=f=>(META.foreign||[]).some(([a,b])=>f.x>=a&&f.x<=b)||(!!META.split&&f.x>=META.split);
+const col=f=>f.k!=='focus'?ring(f.k):isF(f)?'#1f3d55':'#8e1b16';
+const glyph=f=>f.k==='obj'?'M-9 8v-9l5-3v3l5-3v3l5-3v-6h3v18z':f.k==='ev'?'M-8-8l16 16M8-8l-16 16':!isF(f)?'M0-11l3 7h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z':'M0-11a11 11 0 1 0 .1 0zM-11 0h22M0-11c-6 6-6 16 0 22M0-11c6 6 6 16 0 22';
+let h=ZONES.map(([n,a,b])=>`<div class="zone" style="left:${a*CW+4}px;width:${(b-a+1)*CW-4}px">${n}</div>`).join('');
+h+=BR.map(([n,a,b,o])=>`<div class="bh${o?' o':''}" style="left:${a*CW+10}px;width:${(b-a+1)*CW-16}px">${n}</div>`).join('');
+h+=N.map(f=>{const [l,t]=px(f),p=f.obj?pct(f.obj):0,dn=f.obj&&p>=1,stroke=f.k==='focus'&&isF(f)||f.k==='ev';
+return `<button class="node${f.alt?' alt':''}${f.k==='obj'?' obj':''}${dn?' done':''}${f.k==='ev'?' ev':''}${f.h?' h':''}" id="n-${f.id}" style="left:${l}px;top:${t+26}px">
+<svg class="ic" viewBox="-29 -25 58 50" aria-hidden="true"><polygon points="-24,-20 24,-20 28,0 24,20 -24,20 -28,0" fill="${col(f)}" stroke="${f.k==='obj'?'#7f97a8':'#c9a45c'}" stroke-width="2"/><path d="${glyph(f)}" fill="${stroke?'none':'#f1dfb6'}" stroke="#f1dfb6" stroke-width="${stroke?1.8:0}"/></svg>
+<span class="plate">${esc(f.n)}</span>${f.obj?`<span class="pg"><i style="width:${Math.round(p*100)}%"></i></span>`:''}${f.c?`<span class="days">${f.c}d</span>`:''}${f.lk&&f.lk.length?`<span class="lkb" title="links to other content">⇄ ${f.lk.length}</span>`:''}<span class="ord">${f.h||''}</span></button>`}).join('');
+// Plan Fulfilment inlay mock
+const objs=N.filter(f=>f.k==='obj'&&f.obj.length&&!/^(E0|M0)$/.test(f.id));
+const ir=f=>{const p=pct(f.obj);return `<div class="ir" data-id="${f.id}"><span>${esc(f.n)}</span><span class="pg" style="width:92px;margin:0"><i style="width:${Math.round(p*100)}%;${p>=1?'background:var(--ok)':''}"></i></span><b>${Math.round(p*100)}%</b></div>`};
+h+=`<div class="inlay" id="inlay" style="left:10px;top:${TOP+META.inlay[0]*RH+20}px;width:${META.inlay[1]*CW-20}px"><h3>Plan Fulfilment</h3><small>Inlay mock (focus_inlay_windows) · sample values · click a row</small><div class="g">${objs.map(ir).join('')}</div></div>`;
+if(META.panel){const P=META.panel;h+=`<div class="inlay" style="left:${P.x*CW+10}px;top:${TOP+P.y*RH}px;width:${P.w*CW-20}px">${P.html}</div>`}
+cv.insertAdjacentHTML('beforeend',h);
+// lines
+let s='';const cx=f=>px(f)[0]+52,top=f=>px(f)[1]+26,bot=f=>px(f)[1]+26+(f.obj?94:86);
+N.forEach(f=>f.pre.forEach(p=>{const or=p.includes('|');p.split('|').forEach(q=>{const a=by[q];if(!a)return;const ym=top(f)-16;
+s+=`<path d="M${cx(a)} ${bot(a)}V${ym}H${cx(f)}V${top(f)}" fill="none" stroke="${f.k==='obj'?'#7f97a8':'#c9a45c'}" stroke-width="2"${or?' stroke-dasharray="6 4"':''} opacity=".8"/>`})}));
+const at={};N.forEach(f=>at[f.x+','+f.y]=f);
+N.forEach(f=>f.ex.forEach(e=>{const b=by[e];if(!b||b.x<=f.x||b.y!==f.y)return;for(let x=f.x+1;x<b.x;x++)if(at[x+','+f.y]&&f.ex.includes(at[x+','+f.y].id))return;
+const y=px(f)[1]+26+24,m=(cx(f)+cx(b))/2;s+=`<line x1="${cx(f)+30}" y1="${y}" x2="${cx(b)-30}" y2="${y}" stroke="#b3261e" stroke-width="3"/><circle cx="${m}" cy="${y}" r="8" fill="#b3261e" stroke="#f1dfb6"/><text x="${m}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">!</text>`}));
+ln.setAttribute('viewBox',`0 0 ${W} ${H}`);ln.innerHTML=s;
+const fmt=d=>{if(!d)return'';const [y,m,dd]=d.split('.').map(Number);return dd?new Date(y,m-1,dd).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):d};
+const num=v=>v<1&&v>0?v.toFixed(2):Number(v).toLocaleString('en-GB');
+const show=id=>{const f=by[id];document.querySelectorAll('.node.sel').forEach(n=>n.classList.remove('sel'));document.getElementById('n-'+id).classList.add('sel');
+let m=f.k==='obj'?'<span class="chip o">objective · no focus time</span>':f.k==='ev'?'<span class="chip">event</span>':`<span class="chip">${f.c} days · cost ${f.c/5}</span><span class="chip t">${f.t}</span>`;
+if(f.f)m+=`<span class="chip">from ${fmt(f.f)}</span>`;if(f.u)m+=`<span class="chip">until ${fmt(f.u)}</span>`;if(f.h)m+=`<span class="chip" style="background:#5b4520">${META.path_label||'historical step'} ${f.h}</span>`;if(f.alt)m+='<span class="chip">off-history</span>';
+let c='';if(f.obj){c=`<h4>Objectives (bypass when all are met)</h4>`+f.obj.map(([l,v,t])=>{const ok=v>=t,w=Math.min(100,Math.round(v/t*100));return `<div class="cond"><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span><span>${esc(l)}: <b>${num(v)}</b> / ${num(t)}</span><span class="bx"><i class="${ok?'y':''}" style="width:${w}%"></i></span></div>`}).join('')}
+tip.innerHTML=`<h3>${esc(f.n)}</h3><div class="meta">${m}</div>${c}<h4>${f.obj?'Reward (bypass_effect)':'Effects'}</h4><ul>${f.fx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${f.lk&&f.lk.length?`<h4>Links to other countries' content</h4>`+f.lk.map(([k,v])=>`<div class="lkr"><span class="chip" style="background:${lkc[k]||'#2a221a'}">${esc(k)}</span><span>${esc(v)}</span></div>`).join(''):''}${f.w.length?`<h4>Current focus</h4><ul>${f.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`};
+cv.addEventListener('click',e=>{const b=e.target.closest('.node,.ir');if(b)show(b.dataset.id||b.id.slice(2))});
+const lkc={Answers:'#3d5a2a',Reads:'#24303a',Sends:'#5a2a1f',Feeds:'#3d2f17'};
+show(META.first);
+const bh=document.getElementById('bh');bh.onclick=()=>{const on=bh.getAttribute('aria-pressed')!=='true';bh.setAttribute('aria-pressed',on);tree.classList.toggle('showhist',on);if(on)tree.scrollTo({left:META.histx*CW-10,behavior:'smooth'})};
+for(const b of document.querySelectorAll('.ctrl .nav'))b.onclick=()=>tree.scrollTo({left:b.dataset.x*CW,behavior:'smooth'});
+// timeline
+const D=s=>{const [y,m,d]=s.split('.').map(Number);return new Date(y,m-1,d)},S=D(META.start),E=D(META.end),span=E-S,pc=d=>((d-S)/span*100).toFixed(2)+'%';
+const f2=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+let t=new Date(S),idle=0,late=0,ontime=0,dated=0,rows='';
+HIST.forEach((id,i)=>{const f=by[id];let st=new Date(t);if(f.f&&D(f.f)>st){idle+=(D(f.f)-st)/864e5;st=D(f.f)}const en=new Date(st.getTime()+f.c*864e5);t=en;let bad=false;
+ if(f.f){dated++;if((st-D(f.f))/864e5>35)bad=true;else ontime++}if(f.u){dated++;if(en>D(f.u))bad=true;else ontime++}if(bad)late++;
+ const mk=f.f?`<em style="left:${pc(D(f.f))}"></em>`:f.u?`<em style="left:${pc(D(f.u))}"></em>`:'';
+ rows+=`<div class="row"><span>${i+1}. ${esc(f.n)}</span><div class="track"><b class="${bad?'late':''}" style="left:${pc(st)};width:${((en-st)/span*100).toFixed(2)}%" title="${f2(st)} to ${f2(en)}"></b>${mk}</div></div>`});
+document.getElementById('tl').innerHTML=rows+`<div class="row"><span style="color:#e07a6a">${esc(META.end_label)}</span><div class="track"><em style="left:calc(100% - 3px);background:var(--red);width:3px"></em></div></div>`;
+document.getElementById('ax').innerHTML=Array.from({length:E.getFullYear()-S.getFullYear()},(_,i)=>S.getFullYear()+1+i).map(y=>`<s style="left:${pc(new Date(y,0,1))}">${y}</s>`).join('');
+const fc=N.filter(f=>f.k==='focus'),ob=N.filter(f=>f.k==='obj');
+document.getElementById('kpi').innerHTML=[[fc.length,'clickable focuses in politics and foreign policy'],[ob.length,'objectives in the two plans, completed by play'],[HIST.length,`focuses on the historical path, done ${f2(t)}`],[`${ontime} of ${dated}`,`dated focuses on time; ${late} late`],[`${Math.round((E-t)/864e5)} days`,`slack before ${f2(E)}; ${Math.round(idle)} days waiting on dates`]].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+document.getElementById('evt').innerHTML=EV.map(r=>`<tr><td>${fmt(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+document.getElementById('mov').innerHTML=MV.map(r=>`<tr><td>${fmt(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('def').innerHTML=DF.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('inb').innerHTML=INB.map(r=>`<tr><td>${esc(r[0])}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('');
+document.getElementById('flg').innerHTML=FLG.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+}
+</script>
+</body></html>

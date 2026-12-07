@@ -292,7 +292,7 @@ spec(key='mazurov', prefix='SOV_mz_', tree='SOV_Mazurov', ns='sov_mazurov', titl
      fp=('Détente', [L('Détente', 'Stability up'), L('Geneva', 'USA opinion up'), L('Leave Afghanistan', 'Stability up'), L('Japan', 'JAP opinion up'), L('The INF Treaty', 'USA opinion up'),
         L('No Treaty', 'War support up'), L('Bonn', 'WGR opinion up'), L('The CFE Talks', 'Stability up'), L('Arms Cuts', 'Stability up'), L('Peace', 'Stability up')]))
 
-# ---------------- Stalin-lives line ----------------
+# ---------------- Khrushchev line, via Bulganin and Molotov ----------------
 spec(key='kaganovich85', prefix='SOV_k5_', tree='SOV_Kaganovich_Late', ns='sov_kag85', title='Kaganovich (1985)', plans=[11, 12], start='1985.03.01', end='1991.12.25',
      intro=('Molotov Retires: Kaganovich Elected', 'sov_molotov2.20 (1985)', 'sov_molotov2.20'),
      meter=('The Soviet image', 'SOV_k5_img', 20, 'how the Union is seen abroad; pseudo-reforms raise it without changing much.', 'Image'),

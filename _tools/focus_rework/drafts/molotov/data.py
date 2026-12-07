@@ -1,5 +1,5 @@
-# Vyacheslav Molotov, chapter 2: the XXIII Congress (SOV_xxiii_congress_of_the_cpsu, 1966) to March 1985. The Stalin-lives line:
-# Stalin -> Bulganin -> Molotov. The existing SOV_Molotov tree covers 1958-1966; this is its second chapter (SOV_Molotov_Second).
+# Vyacheslav Molotov, chapter 2: the XXIII Congress (SOV_xxiii_congress_of_the_cpsu, 1966) to March 1985. The Khrushchev line:
+# Khrushchev -> Bulganin -> Molotov. The existing SOV_Molotov tree covers 1958-1966; this is its second chapter (SOV_Molotov_Second).
 # Leaders plan (Newtrees.drawio): Molotov (1958-1985), FP Molotov Doctrine; goals: decide the economic direction, purge the Party.
 # Then Lazar Kaganovich (1985-1991, detente, improve the Soviet image, pseudo-reforms) or Dmitry Shepilov (1985-1991, confrontation,
 # spread communism). Mechanic: the existing CPSU strength (cpsu_strength_pp, cpsu_strength_stability) and the Molotov Presidium panel.
@@ -82,7 +82,7 @@ n('D5', 'The Grain Embargo', 57, 3, 35, ['D2'], f='1980.01.04', tag='lever', fx=
 START, END = '1966.3.15', '1985.4.30'
 ORDER = auto_order(N, START, END)
 META = meta('molotov_tree_draft.html', 'Molotov Chapter 2 Draft', 'Molotov\'s Union, chapter 2 (1966 to 1985): the economic direction decided, the Party purged',
-    'In the Stalin-lives line, Molotov succeeds Bulganin in 1958; his tree (SOV_Molotov) runs to the XXIII Congress of 1966. This second chapter runs to his retirement in March 1985, at ninety-four. The leaders plan gives him the Molotov Doctrine abroad and two goals: decide the economic direction and purge the Party. The direction is one choice of three programmes; the purge feeds the existing CPSU strength. The foreign line at the end picks the heir: Shepilov (confrontation) or Kaganovich (détente).',
+    'In the Khrushchev line, Molotov succeeds Bulganin in 1958; his tree (SOV_Molotov) runs to the XXIII Congress of 1966. This second chapter runs to his retirement in March 1985, at ninety-four. The leaders plan gives him the Molotov Doctrine abroad and two goals: decide the economic direction and purge the Party. The direction is one choice of three programmes; the purge feeds the existing CPSU strength. The foreign line at the end picks the heir: Shepilov (confrontation) or Kaganovich (détente).',
     'V. M. Molotov · March 1966 to March 1985 · draft 1',
     [['Economy', 22.5], ['Purge', 32], ['Organs and army', 39], ['Abroad', 45]], 'E0', 'Molotov Retires',
     [['Decide the Economic Direction', 23, 29.75], ['Purge the Party', 32.5, 36.75], ['Order in the Organs', 39.5, 42.75], ['The Bloc and Asia', 45.5, 47.75],
