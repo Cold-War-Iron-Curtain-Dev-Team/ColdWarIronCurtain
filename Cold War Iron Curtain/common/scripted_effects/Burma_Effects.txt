@@ -388,6 +388,71 @@ BUR_sync_dead_groups = {
 			clamp_variable = { var = global.BUR_burmanization^1 min = 0 max = 75 }
 		}
 	}
+	if = {
+		limit = {
+			check_variable = { global.BUR_status^1 = 0 }
+			country_exists = BCP
+			BCP = { has_country_flag = BCP_base_areas_held }
+		}
+		add_to_variable = { global.BUR_strength^1 = 5 }
+		BUR_clamp_meters = yes
+	}
+}
+
+BUR_historical_skeleton = {
+	if = {
+		limit = { date > 1963.11.14 NOT = { has_global_flag = BUR_hist_27 } BUR_skeleton_allowed = yes }
+		set_global_flag = BUR_hist_27
+		BRM = { country_event = { id = burma_struggle.27 } }
+	}
+	if = {
+		limit = { date > 1964.3.1 NOT = { has_global_flag = BUR_hist_28 } BUR_skeleton_allowed = yes }
+		set_global_flag = BUR_hist_28
+		BRM = { country_event = { id = burma_struggle.28 } }
+	}
+	if = {
+		limit = { date > 1967.6.26 NOT = { has_global_flag = BUR_hist_29 } BUR_skeleton_allowed = yes }
+		set_global_flag = BUR_hist_29
+		BRM = { country_event = { id = burma_struggle.29 } }
+	}
+	if = {
+		limit = { date > 1968.1.1 NOT = { has_global_flag = BUR_hist_30 } BUR_skeleton_allowed = yes }
+		set_global_flag = BUR_hist_30
+		BRM = { country_event = { id = burma_struggle.30 } }
+	}
+	if = {
+		limit = { date > 1975.3.15 NOT = { has_global_flag = BUR_hist_31 } BUR_skeleton_allowed = yes }
+		set_global_flag = BUR_hist_31
+		BRM = { country_event = { id = burma_struggle.31 } }
+	}
+}
+
+# Adds BCP_front_add to group BUR_idx's front level; the group joins the BCP war at 90.
+BCP_add_front = {
+	if = {
+		limit = { check_variable = { global.BUR_status^BUR_idx = 0 } }
+		add_to_variable = { global.BUR_front^BUR_idx = BCP_front_add }
+		BUR_clamp_meters = yes
+	}
+	if = {
+		limit = {
+			check_variable = { global.BUR_status^BUR_idx = 0 }
+			check_variable = { global.BUR_front^BUR_idx > 89 }
+		}
+		set_variable = { global.BUR_status^BUR_idx = 4 }
+		set_temp_variable = { BUR_front_joined = 1 }
+		BUR_group_join_bcp_war = yes
+		BUR_update_ending_available = yes
+	}
+}
+
+# BCP scope. The party goes legal: a human player continues as Burma, group 1 is integrated.
+BCP_go_legal = {
+	set_global_flag = BCP_went_legal
+	if = { limit = { is_ai = no country_exists = BRM } BRM = { change_tag_from = BCP } }
+	if = { limit = { country_exists = BRM } BRM = { add_popularity = { ideology = socialist popularity = 0.10 } } }
+	set_temp_variable = { BUR_idx = 1 }
+	BUR_resolve_integrate = yes
 }
 
 BUR_monthly_drift = {
@@ -1786,6 +1851,7 @@ BUR_bcp_action_recruit = {
 	add_to_variable = { global.BUR_bcp_cd_recruit = 44 }
 	add_command_power = -10
 	add_to_variable = { global.BUR_strength^1 = 50 }
+	if = { limit = { has_country_flag = BCP_recruit_bonus } add_to_variable = { global.BUR_strength^1 = 10 } }
 	add_to_variable = { global.BUR_escalation = 5 }
 	BUR_clamp_meters = yes
 }
@@ -1793,7 +1859,8 @@ BUR_bcp_action_recruit = {
 BUR_bcp_action_front = {
 	set_variable = { global.BUR_bcp_cd_front = global.num_days }
 	add_to_variable = { global.BUR_bcp_cd_front = 59 }
-	add_command_power = -10
+	if = { limit = { has_country_flag = BCP_front_bonus } add_command_power = -5 }
+	else = { add_command_power = -10 }
 	set_temp_variable = { BUR_idx = global.BUR_selected_group }
 	BUR_front_recruit = yes
 	BUR_clamp_meters = yes
@@ -1805,6 +1872,8 @@ BUR_bcp_action_agitate = {
 	add_command_power = -10
 	set_temp_variable = { BUR_idx = global.BUR_selected_group }
 	set_temp_variable = { BUR_d_friend = -8 }
+	if = { limit = { has_country_flag = BCP_agitate_bonus } set_temp_variable = { BUR_d_friend = -12 } }
+	add_to_variable = { BCP_agitations_done = 1 }
 	BUR_apply_group_delta = yes
 	add_to_variable = { global.BUR_escalation = 10 }
 	BUR_clamp_meters = yes
@@ -1816,6 +1885,8 @@ BUR_bcp_action_raid = {
 	add_command_power = -15
 	add_manpower = -1000
 	add_to_variable = { global.BUR_strength^1 = 20 }
+	if = { limit = { has_country_flag = BCP_raid_bonus } add_to_variable = { global.BUR_strength^1 = 10 } }
+	add_to_variable = { BCP_raids_done = 1 }
 	add_to_variable = { global.BUR_escalation = 15 }
 	subtract_from_variable = { global.BUR_deescalation = 15 }
 	if = { limit = { country_exists = BRM } BRM = { add_stability = -0.01 } }
@@ -1824,7 +1895,8 @@ BUR_bcp_action_raid = {
 
 BUR_bcp_action_aid = {
 	set_variable = { global.BUR_bcp_cd_aid = global.num_days }
-	add_to_variable = { global.BUR_bcp_cd_aid = 179 }
+	if = { limit = { has_country_flag = BCP_aid_bonus } add_to_variable = { global.BUR_bcp_cd_aid = 90 } }
+	else = { add_to_variable = { global.BUR_bcp_cd_aid = 179 } }
 	add_command_power = -25
 	add_to_variable = { global.BUR_strength^1 = 100 }
 	add_equipment_to_stockpile = { type = infantry_equipment_0 amount = 500 producer = PRC }

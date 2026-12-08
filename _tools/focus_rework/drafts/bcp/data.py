@@ -63,16 +63,16 @@ n('P7b','Lay Down Arms',23.5,6,50,['P5a'],ex=['P7a'],tag='choice',alt=1,fx=['BUR
 n('P8','The Yoma Bases',25,6,50,['P6','P5a|P5b|P5c'],tag='lever',hist=1,fx=['Needs the line settled and the Soviet question answered: base area objective progress, strength +30'],was=['BCP_50s_Promote_the_Legacy_of_Anti_Japanese_Resistance'])
 n('P9','A Party of Cadres',24,7,50,['P7a','P8'],tag='lever',hist=1,fx=['Read by BCP_60s: the cadre core that the 1967 purges will tear apart'],was=['BCP_50s_Promote_Party_Stability'])
 # ---------- ABOVE GROUND (the NUF) ----------
-n('U1','Cooperate with the NUF',28,3,35,['P4'],tag='unlock',hist=1,fx=['The front with the BWPP, students and unions; read by BRM\'s 1956 election'],was=['BCP_50s_Cooperate_with_the_National_United_Front'])
-n('U2','The Workers and Peasants Party',27.5,4,35,['U1'],tag='lever',hist=1,fx=['Thakin Chit Maung\'s BWPP as the legal arm: NUF popularity up'],was=['BCP_50s_Attempt_to_Co_opt_the_Burmese_Workers_Party'])
-n('U3','Students and Unions',29,4,35,['U1'],tag='lever',hist=1,fx=['RUSU and the TUC(B): Rangoon cells objective progress'],was=['BCP_50s_Appeal_to_Students'])
-n('U9','The Peace Movement',29.5,3,35,['P4'],tag='lever',hist=1,fx=['The Burma Peace Committee and the World Peace Council: de-escalation +25, NUF popularity up'],was=['New'],lk=[['Reads','World Peace Council content (SOV)']])
-n('U4a','A Clean Campaign',27.5,5,35,['U2','U3'],ex=['U4b'],f='1956.02.01',tag='choice',hist=1,fx=['Needs the party and the unions: NUF vote share up in Burma_Elect.2'],was=['BCP_50s_Rehabilitate_Party_Reputation'])
-n('U4b','Intimidate the Voters',28.5,5,35,['U2','U3'],ex=['U4a'],tag='choice',alt=1,fx=['NUF wins likelier, Tatmadaw irritated; BRM coup record +1'],was=['BCP_50s_Promote_Voter_Intimidation','BCP_50s_Tamper_with_Booths'])
-n('U5','Than Tun\'s Peace Letter',29.5,5,35,['U3'],tag='initiative',hist=1,fx=['Sends BRM an event: talks, refusal or an amnesty offer'],was=['BCP_50s_Denounce_Violent_Outbursts'],lk=[['Sends','event to BRM (new)']])
-n('U6','Prop Up U Nu',28.5,6,35,['U4a|U4b','U5'],f='1958.06.01',tag='choice',hist=1,fx=['Needs the vote and the letter: NUF deputies save U Nu on 9 Jun 1958; BRM A10a reads it'],was=['New'],lk=[['Feeds','BRM A10a Govern with the NUF\'s Votes']])
-n('U7','Combat Militarist Influence',27.5,7,35,['U6'],tag='lever',alt=1,fx=['Campaign against the caretakers: BRM coup record -1, group 1 escalation +25'],was=['BCP_50s_Combat_Growing_Military_Influence'])
-n('U8','The 1960 Election Boycott',29.5,7,35,['U6'],tag='choice',hist=1,fx=['The front\'s vote collapses; the Clean AFPFL wins'],was=['BCP_50s_The_1958_Elections'])
+n('U1','Cooperate with the NUF',28,5,35,['P4'],tag='unlock',hist=1,fx=['The front with the BWPP, students and unions; read by BRM\'s 1956 election'],was=['BCP_50s_Cooperate_with_the_National_United_Front'])
+n('U2','The Workers and Peasants Party',27.5,6,35,['U1'],tag='lever',hist=1,fx=['Thakin Chit Maung\'s BWPP as the legal arm: NUF popularity up'],was=['BCP_50s_Attempt_to_Co_opt_the_Burmese_Workers_Party'])
+n('U3','Students and Unions',29,6,35,['U1'],tag='lever',hist=1,fx=['RUSU and the TUC(B): Rangoon cells objective progress'],was=['BCP_50s_Appeal_to_Students'])
+n('U9','The Peace Movement',29.5,5,35,['P4'],tag='lever',hist=1,fx=['The Burma Peace Committee and the World Peace Council: de-escalation +25, NUF popularity up'],was=['New'],lk=[['Reads','World Peace Council content (SOV)']])
+n('U4a','A Clean Campaign',27.5,7,35,['U2','U3'],ex=['U4b'],f='1956.02.01',tag='choice',hist=1,fx=['Needs the party and the unions: NUF vote share up in Burma_Elect.2'],was=['BCP_50s_Rehabilitate_Party_Reputation'])
+n('U4b','Intimidate the Voters',28.5,7,35,['U2','U3'],ex=['U4a'],f='1956.02.01',tag='choice',alt=1,fx=['NUF wins likelier, Tatmadaw irritated; BRM coup record +1'],was=['BCP_50s_Promote_Voter_Intimidation','BCP_50s_Tamper_with_Booths'])
+n('U5','Than Tun\'s Peace Letter',29.5,7,35,['U3'],tag='initiative',hist=1,fx=['Sends BRM an event: talks, refusal or an amnesty offer'],was=['BCP_50s_Denounce_Violent_Outbursts'],lk=[['Sends','event to BRM (new)']])
+n('U6','Prop Up U Nu',28.5,8,35,['U4a|U4b','U5'],f='1958.06.01',tag='choice',hist=1,fx=['Needs the vote and the letter: NUF deputies save U Nu on 9 Jun 1958; BRM A10a reads it'],was=['New'],lk=[['Feeds','BRM A10a Govern with the NUF\'s Votes']])
+n('U7','Combat Militarist Influence',27.5,9,35,['U6'],tag='lever',alt=1,fx=['Campaign against the caretakers: BRM coup record -1, group 1 escalation +25'],was=['BCP_50s_Combat_Growing_Military_Influence'])
+n('U8','The 1960 Election Boycott',29.5,9,35,['U6'],tag='choice',hist=1,fx=['The front\'s vote collapses; the Clean AFPFL wins'],was=['BCP_50s_The_1958_Elections'])
 # ---------- PEOPLE'S BURMA (off-history) ----------
 n('EVN','The NUF Wins',32,4,0,tag='event',kind='event',fx=['Burma_Elect.2 option b then NUF_1958.0: completes BCP_50s_NUF_Victory'],was=['BCP_50s_NUF_Victory'])
 n('N1','Prime Minister Thakin Than Tun',32,5,50,tag='unlock',alt=1,fx=['Coalition government; BUR_ending_land_to_the_tillers path opens'],was=['BCP_50s_Prime_Minister_Thakin_Than_Tun'])
@@ -95,10 +95,10 @@ n('FP1','The White Band PVO',40,2,35,['F0'],tag='lever',hist=1,fx=['The PVO\'s r
 n('FP2','The Karenni Hills',41.5,2,35,['F0'],tag='initiative',alt=1,fx=['Event to KNN: front +15'],was=['New'],lk=[['Sends','event to KNN (new)']])
 n('FS','Bago Supply Line',40.5,3,50,['FP1','FP2|FM1'],tag='lever',alt=1,fx=['Needs the PVO and a second ally: raid action stronger'],was=['BCP_50s_Establish_the_Bago_Supply_Line'])
 n('FZ','The National Democratic United Front',38,4,50,['FK2a|FK2b','FM2','FS|FP1'],f='1959.05.01',tag='lever',hist=1,fx=['Needs the Karen, the Mon and a supply route: the NDUF with the KNUP, NMSP and KNPP; fronts persist into BCP_60s'],was=['BCP_50s_Ensure_Sovereignty_for_Minority_Groups','BCP_50s_Introduce_Extensive_Military_Coordination'])
-n('FL1','Attempt to Take Bago',43,2,50,['P5c'],tag='lever',alt=1,fx=['BUR_war_full_civil_war against BRM if strength > 700'],was=['BCP_50s_Attempt_to_Take_Bago'])
-n('FL2','Probe the Tatmadaw',44,2,35,['P5c'],tag='lever',alt=1,fx=['Raid action twice; escalation +50'],was=['BCP_50s_Run_Probing_Attacks_on_Burmese_Posions'])
-n('FL3','The March on Rangoon',43.5,3,50,['FL1','FL2'],tag='choice',alt=1,fx=['Unlocks BCP_Seize_Rangoon early'],was=['BCP_50s_Start_The_Liberation_War'])
-n('FL4','Fight the KMT First',44.5,3,35,['FL2'],tag='choice',alt=1,fx=['Truce offer to BRM against YAN; KMT strength -60'],was=['New'],lk=[['Reads','BUR_kmt_spawned']])
+n('FL1','Attempt to Take Bago',43,6,50,['P5c'],tag='lever',alt=1,fx=['BUR_war_full_civil_war against BRM if strength > 700'],was=['BCP_50s_Attempt_to_Take_Bago'])
+n('FL2','Probe the Tatmadaw',44,6,35,['P5c'],tag='lever',alt=1,fx=['Raid action twice; escalation +50'],was=['BCP_50s_Run_Probing_Attacks_on_Burmese_Posions'])
+n('FL3','The March on Rangoon',43.5,7,50,['FL1','FL2'],tag='choice',alt=1,fx=['Unlocks BCP_Seize_Rangoon early'],was=['BCP_50s_Start_The_Liberation_War'])
+n('FL4','Fight the KMT First',44.5,7,35,['FL2'],tag='choice',alt=1,fx=['Truce offer to BRM against YAN; KMT strength -60'],was=['New'],lk=[['Reads','BUR_kmt_spawned']])
 
 # ---------- FOREIGN ----------
 n('W0','Comrades Abroad',51,1,35,tag='unlock',hist=1,fx=['Opens contacts with Beijing, Moscow and the parties of the region'],was=['New'])
@@ -107,7 +107,7 @@ n('WB2','Request PLA Help in the North',47.5,3,50,['WB1'],tag='initiative',alt=1
 n('WB3','Small Arms from Yunnan',48.5,3,35,['WB1'],tag='lever',hist=1,fx=['BUR_bcp_action_aid cooldown halved'],was=['BCP_50s_Request_Small_Arms_Shipmants','BCP_50s_Secure_Chinese_Support_in_Northern_Burma'])
 n('WB4','Beijing Chooses Rangoon',48,4,35,['WB2|WB3'],f='1959.10.01',tag='choice',hist=1,fx=['The border talks with Ne Win: the party learns China will not help; reads BRM_PRC_border_treaty'],was=['BCP_50s_Outreach_to_Bejing'],lk=[['Reads','BRM F5 The Boundary Treaty']])
 n('WM1','Moscow\'s Line',50,2,35,['W0'],tag='choice',alt=1,fx=['Soviet advisers asked for; Moscow answers with a refusal or token aid'],was=['BCP_50s_Request_Soviet_Military_Advisors','BCP_50s_Purchase_Mig_15s'],lk=[['Sends','event to SOV (new)'],['Answers','SOV_Integrate_Asia_into_the_Eastern_Bloc']])
-n('WM2','Orthodox Marxism-Leninism',50,3,35,['WM1','P6'],tag='lever',alt=1,fx=['Needs Moscow and the Secret Speech answered: the Soviet line in the Yoma'],was=['BCP_50s_Officially_Endorse_Orthodox_Marxism_Leninism'])
+n('WM2','Orthodox Marxism-Leninism',50,5,35,['WM1','P6'],tag='lever',alt=1,fx=['Needs Moscow and the Secret Speech answered: the Soviet line in the Yoma'],was=['BCP_50s_Officially_Endorse_Orthodox_Marxism_Leninism'])
 n('WR1','The Calcutta Comrades',52,2,35,['W0'],tag='lever',hist=1,fx=['CPI contacts from the 1948 Calcutta line: India content reads it'],was=['New'],lk=[['Feeds','IND_60s_Hold_Discussion_With_Burmese_Groups']])
 n('WR2','The Viet Minh\'s Example',53.5,2,35,['W0'],tag='lever',hist=1,fx=['VIN opinion; guerrilla doctrine bonus'],was=['BCP_50s_Begin_Jungle_Training_Exercises'],lk=[['Reads','Indochina_War_Over']])
 n('WR3','Malayan Comrades',53,3,35,['WR2'],tag='initiative',alt=1,fx=['MLA event: shared couriers through Thailand'],was=['New'],lk=[['Answers','MLA_Establish_New_White_Flag_Faction_Cells'],['Sends','event to MLA (new)']])
@@ -130,4 +130,4 @@ META = dict(
     note='From a static parse of <code>development-branch</code> and <code>_tools/focus_rework/sea/hooks.md</code>, 7 Dec 2026. Group 1 is the BCP in BUR_set_idx_from_tag. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.',
     zones=[['Objectives: completed by playing, never clicked', 0, 20], ['The party (clicked)', 22, 33], ['The fronts: the Burma struggle (clicked)', 35, 44.5], ['Abroad (clicked)', 47.5, 53.5]],
     branches=[['The People\'s Army', 0, 9, 1], ['The Liberated Areas', 11, 20, 1], ['The Line', 22.5, 25.5], ['Above Ground', 27.5, 29.5], ['People\'s Burma (off-history)', 31, 33], ['The Democratic Front', 35.5, 41.5], ['Liberation War (off-history)', 43, 44.5], ['Abroad', 47.5, 53.5]],
-    cols=55, foreign=[[47.5, 54]], inlay=[4.2, 21], rows=9)
+    cols=55, foreign=[[47.5, 54]], inlay=[4.2, 21], rows=10)

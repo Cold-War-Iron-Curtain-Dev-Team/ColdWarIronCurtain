@@ -8,7 +8,13 @@ Burma_Communist_Conflict = {
 			country_exists = BRM
 			NOT = { has_war_with = BRM }
 			check_variable = { global.BUR_status^1 = 0 }
-			check_variable = { global.BUR_strength^1 > 799 }
+			OR = {
+				check_variable = { global.BUR_strength^1 > 799 }
+				AND = {
+					has_global_flag = BCP_liberation_war_opened
+					check_variable = { global.BUR_strength^1 > 499 }
+				}
+			}
 			check_variable = { global.BUR_phase < 3 }
 		}
 		fire_only_once = yes
@@ -374,6 +380,86 @@ Burma_Communist_Conflict = {
 		ai_will_do = {
 			base = 5
 		}
+	}
+	BCP_redistribute_land = {
+		icon = generic_political_actions
+		allowed = { tag = BCP }
+		visible = {
+			OR = {
+				has_completed_focus = BCP_50s_Begin_Elementary_Land_Reform
+			}
+		}
+		cost = 25
+		fire_only_once = no
+		days_re_enable = 90
+		complete_effect = {
+			add_to_variable = { BCP_land_redistributed = 1 }
+			if = {
+				limit = { check_variable = { global.BUR_struggle_active = 1 } OR = { check_variable = { global.BUR_status^1 = 0 } check_variable = { global.BUR_status^1 > 3 } } }
+				custom_effect_tooltip = BCP_FX_G1_S10_B0_F0
+				hidden_effect = {
+					set_temp_variable = { BUR_idx = 1 }
+					set_temp_variable = { BUR_d_str = 10 }
+					set_temp_variable = { BUR_d_burm = 0 }
+					set_temp_variable = { BUR_d_friend = 0 }
+					BUR_apply_group_delta = yes
+				}
+			}
+			else = {
+				custom_effect_tooltip = BRM_FX_GROUP_RESOLVED_1
+				add_political_power = 15
+			}
+		}
+		ai_will_do = { factor = 5 }
+	}
+	BCP_try_landlords = {
+		icon = generic_political_actions
+		allowed = { tag = BCP }
+		visible = {
+			OR = {
+				has_completed_focus = BCP_50s_Establish_Peoples_Courts
+			}
+		}
+		cost = 25
+		fire_only_once = no
+		days_re_enable = 180
+		complete_effect = {
+			add_to_variable = { BCP_landlords_tried = 1 }
+			if = {
+				limit = { check_variable = { global.BUR_struggle_active = 1 } OR = { check_variable = { global.BUR_status^1 = 0 } check_variable = { global.BUR_status^1 > 3 } } }
+				custom_effect_tooltip = BCP_FX_G1_S15_B0_F0
+				hidden_effect = {
+					set_temp_variable = { BUR_idx = 1 }
+					set_temp_variable = { BUR_d_str = 15 }
+					set_temp_variable = { BUR_d_burm = 0 }
+					set_temp_variable = { BUR_d_friend = 0 }
+					BUR_apply_group_delta = yes
+				}
+			}
+			else = {
+				custom_effect_tooltip = BRM_FX_GROUP_RESOLVED_1
+				add_political_power = 15
+			}
+			add_stability = -0.02
+		}
+		ai_will_do = { factor = 5 }
+	}
+	BCP_rice_levy = {
+		icon = generic_political_actions
+		allowed = { tag = BCP }
+		visible = {
+			OR = {
+				has_completed_focus = BCP_50s_Begin_Peasant_Taxation_Programs
+			}
+		}
+		cost = 15
+		fire_only_once = no
+		days_re_enable = 90
+		complete_effect = {
+			add_to_variable = { BCP_levies_collected = 1 }
+			add_manpower = 500
+		}
+		ai_will_do = { factor = 5 }
 	}
 }
 Karen_Conflict = {
