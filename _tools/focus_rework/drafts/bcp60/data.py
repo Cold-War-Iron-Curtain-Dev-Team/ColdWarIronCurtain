@@ -63,20 +63,20 @@ n('R6','The Rectification Campaign',23.5,6,50,['R5','R3b'],f='1965.06.01',tag='u
 n('R6b','Union with the Council',25,6,50,['R5b'],tag='lever',alt=1,fx=['The struggle\'s group 1 dissolves (proposal); BCP stays as a cosmetic party'],was=['New'])
 
 # ---------- THE CULTURAL REVOLUTION ----------
-n('C0','The Cultural Revolution in the Yoma',29,0,50,['R6'],f='1966.09.01',tag='unlock',hist=1,fx=['Fires BCP.8; PRC opinion up'],was=['BCP_60s_The_Burmese_Cultural_Revolution'])
-n('C1a','Intensify the Red Terror',27.5,1,35,['C0'],ex=['C1b'],tag='choice',hist=1,fx=['Stability down, party unity up, desertions'],was=['BCP_60s_Intensify_the_Red_Terror'])
-n('C1c','Than Tun Thought',29,1,35,['C0'],tag='lever',hist=1,fx=['Leader popularity'],was=['BCP_60s_Intensify_the_Personality_Cult'])
-n('C1b','Loosen Political Repression',30.5,1,35,['C0'],ex=['C1a'],tag='choice',alt=1,fx=['Front levels kept; Beijing cooler'],was=['BCP_60s_Loosen_Political_Repression'])
-n('C2','Try the Revisionists',27.5,2,35,['C1a'],f='1967.06.01',tag='lever',hist=1,fx=['Goshal and Yebaw Htay executed: Moscow-line cadres removed'],was=['BCP_60s_Begin_the_Anti_Intellectual_Crusade'])
-n('C2c','The Burmese Red Guards',29,2,35,['C1c','C1a|C1b'],tag='lever',hist=1,fx=['Needs Than Tun Thought and a line: recruits +60, stability down'],was=['BCP_60s_Establish_the_Burmese_Red_Guard','BCP_60s_Burn_Religious_Texts'])
-n('C2b','Self-Criticism Instead',30.5,2,35,['C1b'],tag='lever',alt=1,fx=['Party unity without executions'],was=['BCP_60s_Substitute_Repression_For_Self_Criticism'])
-n('C3','Purge the Army',28,3,35,['C2','C2c'],ex=['C3b'],tag='choice',hist=1,fx=['Officers purged: army experience down, loyalty up'],was=['BCP_60s_Begin_Military_Purges'])
-n('C3b','Turn a Blind Eye',30,3,35,['C2c|C2b'],ex=['C3'],tag='choice',alt=1,fx=['Officers kept; the assassination chance falls'],was=['BCP_60s_Turn_a_Blind_Eye_to_PLA_Disillusionment'])
+n('C0','The Cultural Revolution in the Yoma',29,7,50,['R6'],f='1966.09.01',tag='unlock',hist=1,fx=['Fires BCP.8; PRC opinion up'],was=['BCP_60s_The_Burmese_Cultural_Revolution'])
+n('C1a','Intensify the Red Terror',27.5,8,35,['C0'],ex=['C1b'],tag='choice',hist=1,fx=['Stability down, party unity up, desertions'],was=['BCP_60s_Intensify_the_Red_Terror'])
+n('C1c','Than Tun Thought',29,8,35,['C0'],tag='lever',hist=1,fx=['Leader popularity'],was=['BCP_60s_Intensify_the_Personality_Cult'])
+n('C1b','Loosen Political Repression',30.5,8,35,['C0'],ex=['C1a'],tag='choice',alt=1,fx=['Front levels kept; Beijing cooler'],was=['BCP_60s_Loosen_Political_Repression'])
+n('C2','Try the Revisionists',27.5,9,35,['C1a'],f='1967.06.01',tag='lever',hist=1,fx=['Goshal and Yebaw Htay executed: Moscow-line cadres removed'],was=['BCP_60s_Begin_the_Anti_Intellectual_Crusade'])
+n('C2c','The Burmese Red Guards',29,9,35,['C1c','C1a|C1b'],tag='lever',hist=1,fx=['Needs Than Tun Thought and a line: recruits +60, stability down'],was=['BCP_60s_Establish_the_Burmese_Red_Guard','BCP_60s_Burn_Religious_Texts'])
+n('C2b','Self-Criticism Instead',30.5,9,35,['C1b'],tag='lever',alt=1,fx=['Party unity without executions'],was=['BCP_60s_Substitute_Repression_For_Self_Criticism'])
+n('C3','Purge the Army',28,10,35,['C2','C2c'],ex=['C3b'],tag='choice',hist=1,fx=['Officers purged: army experience down, loyalty up'],was=['BCP_60s_Begin_Military_Purges'])
+n('C3b','Turn a Blind Eye',30,10,35,['C2c|C2b'],ex=['C3'],tag='choice',alt=1,fx=['Officers kept; the assassination chance falls'],was=['BCP_60s_Turn_a_Blind_Eye_to_PLA_Disillusionment'])
 n('EVT','Than Tun Is Killed',29,4,0,tag='event',kind='event',fx=['24 Sep 1968, by a defector in his camp: BCP.9; chance and outcome read C3 or C3b'],was=['BCP_60s_The_Assassination_of_Thakin_Than_Tun (BCP.9 from a focus)'])
-n('C5','Thakin Zin Takes the Chair',28,5,35,['C3|C3b'],f='1968.10.01',tag='lever',hist=1,fx=['After BCP.9: new leader traits'],was=['New'])
-n('C5b','Avenge the Chairman',30,5,35,['C3|C3b'],tag='lever',hist=1,fx=['Raid action stronger for a year'],was=['New'])
-n('C6a','Amnesty to the Red Flags',28,6,35,['C5','C5b'],ex=['C6b'],tag='choice',alt=1,fx=['CPB absorbed: strength +60'],was=['BCP_60s_Amnesty_to_the_Red_Flag_Faction','BCP_60s_Incorporate_the_Red_Flag_Faction'])
-n('C6b','Leave Thakin Soe to His Fate',30,6,35,['C5','C5b'],ex=['C6a'],f='1970.11.08',tag='choice',hist=1,fx=['Thakin Soe captured (Nov 1970): CPB weakens'],was=['BCP_60s_Purge_Thakin_Soe'])
+n('C5','Thakin Zin Takes the Chair',28,11,35,['C3|C3b'],f='1968.10.01',tag='lever',hist=1,fx=['After BCP.9: new leader traits'],was=['New'])
+n('C5b','Avenge the Chairman',30,11,35,['C3|C3b'],tag='lever',hist=1,fx=['Raid action stronger for a year'],was=['New'])
+n('C6a','Amnesty to the Red Flags',28,12,35,['C5','C5b'],ex=['C6b'],tag='choice',alt=1,fx=['CPB absorbed: strength +60'],was=['BCP_60s_Amnesty_to_the_Red_Flag_Faction','BCP_60s_Incorporate_the_Red_Flag_Faction'])
+n('C6b','Leave Thakin Soe to His Fate',30,12,35,['C5','C5b'],ex=['C6a'],f='1970.11.08',tag='choice',hist=1,fx=['Thakin Soe captured (Nov 1970): CPB weakens'],was=['BCP_60s_Purge_Thakin_Soe'])
 
 # ---------- THE FRONTS (the Burma struggle) ----------
 n('D0','The NDUF Holds',35.5,0,35,tag='unlock',hist=1,fx=['The National Democratic United Front of 1959 carries over: front levels kept'],was=['BCP_60s_Consolidate_the_Southern_Rebelions'])
@@ -96,18 +96,18 @@ n('D13','Move into Tanintharyi',36,5,35,['D10'],tag='lever',alt=1,fx=['Base area
 n('D14','Ignite the Civil War',35,6,50,['D12','D13'],tag='lever',alt=1,fx=['BCP.14; opens BCP_Seize_Rangoon'],was=['BCP_60s_Ignite_the_Burmese_Civil_War'])
 
 # ---------- THE NORTHEAST COMMAND ----------
-n('N0','Beijing\'s Voice',42,0,35,['X1a'],f='1967.06.28',tag='initiative',hist=1,fx=['Answers the Rangoon anti-Chinese riots (new PRC event): Beijing radio backs the party openly'],was=['New'],lk=[['Answers','event from PRC (new)']])
-n('N1','The Northeast Command',41,1,50,['N0'],f='1968.01.01',tag='initiative',hist=1,fx=['Forces from Yunnan cross at Mong Ko: event to PRC (new); Shan border states'],was=['BCP_60s_Request_Chinese_Supply_Airlifts'],lk=[['Sends','event to PRC (new)']])
-n('N1b','Naw Seng\'s Kachin',43,1,35,['N0'],tag='lever',hist=1,fx=['The 1949 rebel commander returns: Kachin front +15'],was=['New'])
-n('N2','Kokang Joins',40.5,2,35,['N1'],f='1968.03.01',tag='lever',hist=1,fx=['Pheung Kya-shin: Kokang strength to the party (group 8)'],was=['New'])
-n('N3','Mong Ko',42,2,35,['N1','N1b'],tag='lever',hist=1,fx=['Needs both: base area objective +1'],was=['New'])
-n('N4','The Wa Hills',43.5,2,50,['N1b'],f='1970.06.01',tag='lever',hist=1,fx=['Wa levies'],was=['New'])
-n('N5','Tax the Caravans',41,3,35,['N2|N3'],ex=['N5b'],tag='choice',hist=1,fx=['Opium levy decisions; KMT and SIA opinion down'],was=['BCP_60s_Loosen_Restrictions_on_the_Opium_Trade'])
-n('N5b','Ban the Poppy',43,3,35,['N3|N4'],ex=['N5'],tag='choice',alt=1,fx=['Clinics objective, levy smaller'],was=['BCP_60s_Establish_the_Anti_Narcotics_Desk'])
-n('N7','Panghsang',42,4,50,['N3','N4','N5|N5b'],f='1973.01.01',tag='lever',hist=1,fx=['The headquarters moves to the Wa hills'],was=['New'])
-n('N6','The Chinese Volunteers',40.5,4,35,['N2'],tag='lever',hist=1,fx=['Red Guards from Yunnan join, Lin Mingxian among them: recruits +40, PRC opinion up'],was=['New'])
-n('N8','The Yoma Falls',41,5,35,['N7'],ex=['N9'],f='1975.03.15',tag='choice',hist=1,fx=['Thakin Zin and Thakin Chit killed; Ba Thein Tin leads from Panghsang'],was=['New'])
-n('N9','Hold the Pegu Yoma',43,5,50,['N7'],ex=['N8'],tag='choice',alt=1,fx=['Needs the Pegu Yoma objective: the old base survives'],was=['New'])
+n('N0','Beijing\'s Voice',42,2,35,['X1a'],f='1967.06.28',tag='initiative',hist=1,fx=['Answers the Rangoon anti-Chinese riots (new PRC event): Beijing radio backs the party openly'],was=['New'],lk=[['Answers','event from PRC (new)']])
+n('N1','The Northeast Command',41,3,50,['N0'],f='1968.01.01',tag='initiative',hist=1,fx=['Forces from Yunnan cross at Mong Ko: event to PRC (new); Shan border states'],was=['BCP_60s_Request_Chinese_Supply_Airlifts'],lk=[['Sends','event to PRC (new)']])
+n('N1b','Naw Seng\'s Kachin',43,3,35,['N0'],tag='lever',hist=1,fx=['The 1949 rebel commander returns: Kachin front +15'],was=['New'])
+n('N2','Kokang Joins',40.5,4,35,['N1'],f='1968.03.01',tag='lever',hist=1,fx=['Pheung Kya-shin: Kokang strength to the party (group 8)'],was=['New'])
+n('N3','Mong Ko',42,4,35,['N1','N1b'],tag='lever',hist=1,fx=['Needs both: base area objective +1'],was=['New'])
+n('N4','The Wa Hills',43.5,4,50,['N1b'],f='1970.06.01',tag='lever',hist=1,fx=['Wa levies'],was=['New'])
+n('N5','Tax the Caravans',41.5,5,35,['N2|N3'],ex=['N5b'],tag='choice',hist=1,fx=['Opium levy decisions; KMT and SIA opinion down'],was=['BCP_60s_Loosen_Restrictions_on_the_Opium_Trade'])
+n('N5b','Ban the Poppy',43,5,35,['N3|N4'],ex=['N5'],tag='choice',alt=1,fx=['Clinics objective, levy smaller'],was=['BCP_60s_Establish_the_Anti_Narcotics_Desk'])
+n('N7','Panghsang',42,6,50,['N3','N4','N5|N5b'],f='1973.01.01',tag='lever',hist=1,fx=['The headquarters moves to the Wa hills'],was=['New'])
+n('N6','The Chinese Volunteers',40.5,5,35,['N2'],tag='lever',hist=1,fx=['Red Guards from Yunnan join, Lin Mingxian among them: recruits +40, PRC opinion up'],was=['New'])
+n('N8','The Yoma Falls',41,7,35,['N7'],ex=['N9'],f='1975.03.15',tag='choice',hist=1,fx=['Thakin Zin and Thakin Chit killed; Ba Thein Tin leads from Panghsang'],was=['New'])
+n('N9','Hold the Pegu Yoma',43,7,50,['N7'],ex=['N8'],tag='choice',alt=1,fx=['Needs the Pegu Yoma objective: the old base survives'],was=['New'])
 
 # ---------- ABROAD ----------
 n('X0','Comrades Abroad',48,0,35,tag='unlock',hist=1,fx=['Opens the split choice'],was=['New'])
@@ -149,4 +149,4 @@ META = dict(
     note='From a static parse of <code>development-branch</code> and <code>_tools/focus_rework/sea/hooks.md</code>, 7 Dec 2026. Group 1 is the BCP (and CPB) in BUR_set_idx_from_tag. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.',
     zones=[['Objectives: completed by playing, never clicked', 0, 20], ['The party (clicked)', 22, 31], ['The fronts: the Burma struggle (clicked)', 33, 38.5], ['Northeast and abroad (clicked)', 40, 50], ['After victory (off-history)', 52.5, 58]],
     branches=[['The People\'s Army', 0, 9, 1], ['The Liberated Areas', 11, 20, 1], ['The Line', 22.5, 25.5], ['The Cultural Revolution', 27.5, 30.5], ['The Fronts', 33.5, 38], ['The Northeast Command', 40.5, 43.5], ['Abroad', 46.5, 49.5], ['The People\'s Republic', 53, 57.5]],
-    cols=59, foreign=[[46, 50]], inlay=[4.2, 21], rows=8)
+    cols=59, foreign=[[46, 50]], inlay=[4.2, 21], rows=13)
