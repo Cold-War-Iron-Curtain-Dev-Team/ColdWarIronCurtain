@@ -436,6 +436,37 @@ cwic_update_scheduled_focus_tree = {
 			complete_national_focus = IND_70s_Raj_Narain_Verdict
 		}
 	}
+
+	# A campaign begun in 1949 that reaches 1980. The 1980 bookmark gets these
+	# trees and leaders from dated history blocks and the bridge repair, and a
+	# 1949 campaign never runs either, so hand them over here, once.
+	if = {
+		limit = {
+			OR = { tag = JAP tag = LIB }
+			date > 1979.12.31
+			cwic_started_from_1949_bookmark = yes
+			NOT = { has_country_flag = focus_tree_80_reset }
+		}
+		set_country_flag = focus_tree_80_reset
+		if = {
+			limit = { tag = JAP has_focus_tree = Japan_historical_focus_tree }
+			load_focus_tree = { tree = JAP_1980 keep_completed = yes }
+			JAP_National_Focus_Clean_Up = yes
+			# Only the 1980 history block recruits these three; jap_1980.1 and .2 promote them.
+			if = { limit = { NOT = { has_character = JAP_masayoshi_ohira } } recruit_character = JAP_masayoshi_ohira }
+			if = { limit = { NOT = { has_character = JAP_zenko_suzuki } } recruit_character = JAP_zenko_suzuki }
+			if = { limit = { NOT = { has_character = JAP_yasuhiro_nakasone } } recruit_character = JAP_yasuhiro_nakasone }
+			# Ohira led the LDP government from December 1978; the succession events wait on him.
+			if = {
+				limit = { has_government = Liberal_Conservatism }
+				promote_character = { character = JAP_masayoshi_ohira ideology = honryu_conservativism }
+			}
+		}
+		else_if = {
+			limit = { tag = LIB has_focus_tree = LIB_50s }
+			load_focus_tree = { tree = Liberia_Hist_80s keep_completed = yes }
+		}
+	}
 }
 
 # Repair countries caught by the former blanket January 1960 reset.

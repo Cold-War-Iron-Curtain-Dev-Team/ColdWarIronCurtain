@@ -1124,7 +1124,10 @@ on_actions = {
 				set_global_flag = Iran_Iraq_war_ended
 				FROM = {
 					white_peace = IRQ
-					puppet = IRQ
+					if = {
+						limit = { NOT = { IRQ = { is_subject = yes } } }
+						puppet = IRQ
+					}
 				}
 				IRQ = {
 					set_politics = {
@@ -1208,18 +1211,23 @@ on_actions = {
                         has_country_flag = Tibet_Invasion_1
 					}
 				}
+				FROM = {
+					if = {
+						limit = { NOT = { TIB = { is_subject = yes } } }
+						puppet = TIB
+					}
+					if = { limit = { has_war_with = RAJ } white_peace = RAJ }
+					if = { limit = { has_war_with = KAS } white_peace = KAS }
+				}
+				set_global_flag = TIB_Seventeen_Point_Signed
+				if = {
+					limit = { has_global_flag = Tibet_Indian_Intervention }
+					RAJ = { coalition_dissolve = yes }
+				}
                 TIB = {
                     country_event = PRC_Tibet.6
                     set_country_flag = Lhasa_Uprising_Precursor
                 }
-				FROM = {
-					white_peace = TIB
-					white_peace = RAJ
-					white_peace = KAS
-				}
-				RAJ = {
-					cwic_dismantle_faction = yes
-				}
 			}
 			if = {
 				limit = {
@@ -2457,6 +2465,20 @@ on_actions = {
 				}
 				reset_province_name = 12144
 				reset_province_name = 16476
+			}
+		}
+	}
+	on_puppet = {
+		effect = {
+			if = {
+				limit = {
+					has_global_flag = AFGHANISTAN_SOV_WAR
+					OR = { tag = AGN tag = SEE tag = TAL tag = LOP }
+					country_exists = AFG
+					NOT = { FROM = { tag = AFG } }
+				}
+				FROM = { end_puppet = ROOT }
+				AFG = { annex_country = { target = ROOT transfer_troops = yes } }
 			}
 		}
 	}
