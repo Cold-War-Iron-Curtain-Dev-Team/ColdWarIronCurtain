@@ -15,7 +15,7 @@ import calendar
 import csv
 import hashlib
 import json
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -29,6 +29,10 @@ REAIS_TO_OLD_CRUZEIROS = 2.75e15
 
 # series id -> (reader, relative file, reader argument)
 IMPORTS = {
+    "ibm-weekly-1959": ("ibm_weekly", "ibm_ir/ibm-stock1.txt", "ibm_ir/nyse-session-dates.json"),
+    "ibm-monthly-close": ("ibm", "ibm_ir/IBM_1962_1992.json", None),
+    "bea-gdp-deflator": ("fred", "fred_GDPDEF/GDPDEF.csv", 3),
+    "bea-gdp-nominal": ("fred", "fred_GDPA/GDPA.csv", 12),
     "nber-us-all-common": ("fred", "fred_M1125AUSM343NNBR/M1125AUSM343NNBR.csv", 1),
     "oecd-usa-share": ("fred", "fred_SPASTT01USM661N/SPASTT01USM661N.csv", 1),
     "oecd-gbr-share": ("fred", "fred_SPASTT01GBM661N/SPASTT01GBM661N.csv", 1),
@@ -109,7 +113,37 @@ def read_ipea_change(path, _):
         expected = (year + (month == 12), month % 12 + 1)
 
 
-READERS = {"fred": read_fred, "imf": read_imf, "ipea_level": read_ipea_level, "ipea_change": read_ipea_change}
+def read_ibm(path, _):
+    result = json.loads(path.read_bytes())["chart"]["result"][0]
+    if result["meta"]["symbol"] != "IBM" or result["meta"]["currency"] != "USD":
+        raise ValueError("Expected IBM common shares quoted in USD.")
+    closes = result["indicators"]["quote"][0]["close"]
+    stamps = result["timestamp"]
+    if len(stamps) != len(closes) or len(stamps) != 31 * 12:
+        raise ValueError("IBM needs one month-end close from January 1962 through December 1992.")
+    for i, (stamp, value) in enumerate(zip(stamps, closes)):
+        month = date(1970, 1, 1) + timedelta(days=stamp // 86400)
+        if month != date(1962 + i // 12, i % 12 + 1, 1) or value is None or value <= 0:
+            raise ValueError(f"Missing IBM close at {month}.")
+        yield (*period(month.year, month.month, 1), "close", number(value))
+
+
+def read_ibm_weekly(path, calendar_name):
+    session_file = path.parent.parent / calendar_name
+    calendar = json.loads(session_file.read_bytes())["chart"]["result"][0]
+    prices = path.read_text(encoding="ascii").split()
+    sessions = [date(1970, 1, 1) + timedelta(days=t // 86400) for t in calendar["timestamp"]]
+    days = [d for d in sessions if date(1959, 6, 29) <= d <= date(1960, 6, 30)]
+    if calendar["meta"]["symbol"] != "^GSPC" or len(days) != len(prices) or len(days) != 255:
+        raise ValueError("IBM 1959-60 sessions do not match the 255 published prices.")
+    last = {}
+    for day, price in zip(days, prices):
+        last[day.isocalendar()[:2]] = (day, price)
+    for day, price in last.values():
+        yield day, day, "close", price
+
+
+READERS = {"ibm_weekly": read_ibm_weekly, "ibm": read_ibm, "fred": read_fred, "imf": read_imf, "ipea_level": read_ipea_level, "ipea_change": read_ipea_change}
 
 
 def collect(downloads, catalog):
@@ -128,11 +162,14 @@ def collect(downloads, catalog):
         for start, end, kind, value in READERS[reader](path, argument):
             if kind != catalog["series"][series]["kind"]:
                 raise ValueError(f"{series} is catalogued as {catalog['series'][series]['kind']}.")
-            if FIRST <= start and end <= LAST:
+            if (date(1947, 1, 1) if series.startswith("bea-") else FIRST) <= start and end <= LAST:
                 rows.append((series, start.isoformat(), end.isoformat(), kind, value, source))
                 count += 1
         if not count:
             raise ValueError(f"No observations read for {series}.")
+    calendar = IMPORTS["ibm-weekly-1959"][2]
+    content = (downloads / calendar).read_bytes()
+    files[calendar] = {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
     return sorted(rows, key=lambda row: (row[0], row[2])), files
 
 

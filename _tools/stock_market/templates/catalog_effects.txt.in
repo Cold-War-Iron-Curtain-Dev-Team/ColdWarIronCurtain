@@ -80,11 +80,13 @@ cwic_stock_activate_listings = {
 	}
 }
 
-cwic_stock_read_history_assets = {
+# Recheck dates when a save comes from a catalogue with earlier listing dates.
+cwic_stock_read_listing_date = {
+	set_temp_variable = { cwic_stock_is_listed = 0 }
 @each_asset@
-	set_temp_variable = { cwic_stock_asset = @slot@ }
-	cwic_stock_read_asset_week = yes
-	set_variable = { cwic_stock_history_@id@_close = cwic_stock_record_close }
-	set_variable = { cwic_stock_history_@id@_return = cwic_stock_record_return }
+	if = {
+		limit = { check_variable = { cwic_stock_asset = @slot@ } check_variable = { global.cwic_stock_day > @before_listing@ } }
+		set_temp_variable = { cwic_stock_is_listed = 1 }
+	}
 @end_asset@
 }

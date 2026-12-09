@@ -1,0 +1,228 @@
+"""Render the three stock-market views with shipped sprites, fonts, layouts and localisation.
+Usage: py -3.9 _tools/gui_preview/render_stock_screen.py OUTPUT_DIRECTORY
+The example uses recorded weekly levels and an illustrative treasury portfolio.
+"""
+import os
+import re
+import sys
+from datetime import date
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', 'stock_market'))
+import guirender as G  # noqa: E402
+
+MONTHS = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+          'November', 'December')
+
+
+def long_date(d):
+    # The engine's own format for GetDateStringNoHourLong was not checked; this is close enough to size text.
+    return '%d %s, %d' % (d.day, MONTHS[d.month - 1], d.year) if d else '?'
+
+
+def game_date(day):
+    """The market's day number (Gregorian ordinal, zero on Monday 1 January of year 1) as a date."""
+    return date.fromordinal(int(day) + 1)
+
+
+class Ev(G.Eval):
+    def var(self, name, ctx):
+        name = str(name)
+        if name.upper().startswith(('ROOT.', 'THIS.')):
+            name = name[5:]
+        if name == 'v':
+            slots = ctx.arrays[self.row_array]
+            return slots[int(ctx.vars.get('i', 0))] if slots else 0
+        if name.endswith('^num'):
+            return len(ctx.arrays.get(name[:-4], []))
+        return G.Eval.var(self, name, ctx)
+
+    def text(self, key, ctx, literal=False):
+        s = key if literal else self.data.loc.get(key)
+        if s is not None and 'GetDateString' in s:
+            s = re.sub(r'\[\?([\w.]+?)\.GetDateStringNoHourLong\]',
+                       lambda m: long_date(getattr(self.st, 'dates', {}).get(m.group(1))), s)
+            return G.Eval.text(self, s, ctx, literal=True)
+        return G.Eval.text(self, key, ctx, literal)
+
+
+class R(G.Renderer):
+    def __init__(self, data, state, gui_file, sgui_file):
+        G.Renderer.__init__(self, data, state, gui_file, sgui_file)
+        self.ev = Ev(data, state)
+
+    def sprite(self, cv, name, x, y, w, h, clip, scale, elname, ctx):
+        if name and name.startswith('GFX_Line_Segment'):
+            return (10, 200)  # drawn afterwards as a line (see draw_chart)
+        if name:
+            sp = self.data.sprite(name)
+            if sp and sp['kind'] == 'corneredtilespritetype' and not (w and h):
+                tex = self.data.texture(sp.get('texturefile', ''))
+                size = sp.get('size', [])
+                w = int(G.num(G.get(size, 'x'))) or (tex[0] if tex else 0)
+                h = int(G.num(G.get(size, 'y'))) or (tex[1] if tex else 0)
+        return G.Renderer.sprite(self, cv, name, x, y, w, h, clip, scale, elname, ctx)
+
+def build_segments(values):
+    """finance_graph_build_segments (common/scripted_effects/line_graph_scripted_effects.txt)."""
+    top, low = max(values), min(values)
+    span = top - low
+    floor = max(abs(top), abs(low)) * 0.1 or 1.0
+    base = low
+    if span < floor:
+        base -= (floor - span) / 2
+        span = floor
+    offsets, slopes, ys = [], [], []
+    last = -1
+    for v in values:
+        y = int((v - base) / span * 80 + 10 + 0.5)
+        if last == -1:
+            last = y
+        offsets.append(-last)
+        slopes.append((y - last) / 2.0 + 50)
+        ys.append(y)
+        last = y
+    return offsets, slopes, ys, base, base + span
+
+
+def line_colour(data, sprite):
+    sp = data.sprite(sprite)
+    tex = data.texture(sp.get('texturefile1', '')) if sp else None
+    if not tex:
+        return (120, 200, 120)
+    w, h, px = tex
+    acc, n = [0, 0, 0], 0
+    for i in range(0, len(px), 4):
+        if px[i + 3] > 128:
+            acc[0] += px[i]
+            acc[1] += px[i + 1]
+            acc[2] += px[i + 2]
+            n += 1
+    return tuple(c // max(1, n) for c in acc)
+
+
+def plot(cv, x, y, col):
+    for dx in (0, 1):
+        for dy in (0, 1):
+            px, py = int(x) + dx, int(y) + dy
+            if 0 <= px < cv.w and 0 <= py < cv.h:
+                j = (py * cv.w + px) * 4
+                cv.d[j:j + 3] = bytes(col)
+
+
+def draw_chart(cv, child, ys, ox, oy):
+    """The line the segments draw: point k at the right end of segment k, 100 - y px below the grid's top."""
+    if not ys:
+        return
+    win = child.window('cwic_stock_screen_trading')
+    grid = next(el for kind, _, el in win if kind and kind.lower() == 'gridboxtype' and G.get(el, 'name') == 'stock_chart')
+    pos = G.get(grid, 'position')
+    gx, gy = ox + int(G.num(G.get(pos, 'x'))), oy + int(G.num(G.get(pos, 'y')))
+    entry = child.window('cwic_stock_chart_segment')
+    seg = next(el for kind, _, el in entry if kind and kind.lower() == 'icontype')
+    col = line_colour(child.data, G.get(seg, 'spriteType'))
+    pts = [(gx, gy + 100 - ys[0])] + [(gx + 10 * (k + 1), gy + 100 - y) for k, y in enumerate(ys)]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        steps = max(abs(x1 - x0), abs(y1 - y0), 1) * 2
+        for s in range(steps + 1):
+            t = s / float(steps)
+            plot(cv, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, col)
+
+
+
+def main():
+    from argparse import ArgumentParser
+    from datetime import timedelta
+    from pathlib import Path
+    import engine_reference as er
+    import fixedpoint as fp
+    from history_path import week_of
+    from market_data import MarketData
+
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--bookmark", type=int, choices=(1949, 1980), default=1980)
+    args = parser.parse_args()
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
+    data, market = G.Data(), MarketData()
+    start = date(1949, 5, 23) if args.bookmark == 1949 else date(1980, 1, 1)
+    last_day = date(args.bookmark, 12, 31)
+    end = last_day - timedelta(days=(last_day.weekday() - 5) % 7)
+    engine = er.Engine(market, fixed_seed=args.bookmark)
+    records = engine.run(start, end)
+    quotes = [asset.quote / fp.SCALE for asset in engine.assets]
+    chart = [r.close / fp.SCALE for r in records if r.slot == 0]
+    offsets, slopes, ys, bottom, top = build_segments(chart)
+    lots = [11, 0, 2, 0, 3, 0, 0]
+    k = market.conversion().level(week_of(end))
+    # Illustrative holdings bought at a 10 percent lower quote.
+    cost = [0.9 * q / 100 * k / fp.SCALE * n for q, n in zip(quotes, lots)]
+    values = [q / 100 * k / fp.SCALE * n / 1000 for q, n in zip(quotes, lots)]
+    ticket = er.fill_order(er.unit_price(engine.assets[0].quote, k), 11,
+                           er.fee_rate(market, "nyse-basket", end.toordinal()-1), 0, fp.raw("123"))
+    changes = [0.0] * len(quotes)
+    for record in records:
+        if record.week == week_of(end):
+            changes[record.slot] = record.change / fp.SCALE
+    gvars = {"cwic_stock_k": k / fp.SCALE, "cwic_stock_weekday": 5, "cwic_stock_history_count": len(chart)}
+    variables = {"currentMoney": 123, "cwic_stock_quantity": 11, "cwic_stock_step": 10,
+                 "cwic_stock_screen_slot": 0, "cwic_stock_chart_points": len(chart), "cwic_stock_chart_span": 52,
+                 "cwic_stock_axis_bottom": bottom, "cwic_stock_axis_top": top,
+                 "cwic_stock_ticket_usd": 11 * quotes[0] / 100, "cwic_stock_ticket_gross": ticket.gross / fp.SCALE / 1000,
+                 "cwic_stock_buy_fee": ticket.fee / fp.SCALE / 1000, "cwic_stock_sell_fee": ticket.fee / fp.SCALE / 1000,
+                 "cwic_stock_buy_cash": -ticket.whole / fp.SCALE / 1000,
+                 "cwic_stock_sell_cash": int((ticket.gross-ticket.fee) / fp.SCALE) / 1000,
+                 "cwic_stock_summary_value": sum(values), "cwic_stock_summary_cost": sum(cost)/1000,
+                 "cwic_stock_summary_gain": sum(values)-sum(cost)/1000,
+                 "cwic_stock_value_usd": sum(n*q/100 for n,q in zip(lots, quotes)),
+                 "cwic_stock_gain_usd": (sum(values)-sum(cost)/1000)*1000/(k/fp.SCALE),
+                 "cwic_stock_float_room": 2400, "cwic_stock_gdp_room": 650, "cwic_stock_screen_week": len(chart) - 1,
+                 "cwic_stock_gdp_used": sum(cost) / 1000 / (sum(cost) / 1000 + 650) * 100}
+    # Options view: the chain of the selected asset at 12 weeks, and two illustrative open contracts.
+    tables = er.build_option_tables(market.catalog["engine"])
+    sigma = fp.raw("0.03")
+    strikes = [round(quotes[0] * m, 3) for m in (0.9, 0.95, 1, 1.05, 1.1)]
+    days = 12 * er.SESSIONS + 4 - min(end.weekday(), 4)
+    price = lambda s, kind, d: er.price_option(engine.assets[0].quote, fp.raw(str(s)), kind, d, sigma, tables) / fp.SCALE
+    variables.update({"cwic_opt_screen_tenor": 12, "cwic_opt_screen_qty": 2, "cwic_opt_last_result": 1,
+                      "cwic_opt_last_amount": price(strikes[2], er.OPT_CALL, days), "cwic_opt_last_cash": 1.234,
+                      "cwic_opt_last_fee_units": 0.008, "cwic_opt_summary_value": 2.5, "cwic_opt_summary_cost": 2.1,
+                      "cwic_opt_summary_realised": 0.3})
+    opt_arrays = dict({"cwic_opt_chain_strikes": strikes,
+                   "cwic_opt_chain_calls": [price(s, er.OPT_CALL, days) for s in strikes],
+                   "cwic_opt_chain_puts": [price(s, er.OPT_PUT, days) for s in strikes],
+                   "cwic_opt_asset": [0, 0], "cwic_opt_type": [1, -1], "cwic_opt_strike": [strikes[2], strikes[1]],
+                   "cwic_opt_contracts": [2, 3], "cwic_opt_pos_wks": [11, 5],
+                   "cwic_opt_mark": [price(strikes[2], er.OPT_CALL, days - 5), price(strikes[1], er.OPT_PUT, 25)]})
+    arrays = {"global.cwic_stock_listed_slots": [asset.slot for asset in engine.assets if asset.quote > 0], "cwic_stock_lots": lots, "cwic_stock_quote": quotes,
+              "cwic_stock_positions": [i for i,n in enumerate(lots) if n], "cwic_stock_position_costs": [c/1000 for c in cost],
+              "cwic_stock_position_values": values, "cwic_stock_position_gains": [v-c/1000 for v,c in zip(values,cost)],
+              "cwic_stock_pending": [0]*7, "cwic_stock_screen_closes": quotes, "cwic_stock_chart_samples": chart,
+              "cwic_stock_chart_offsets": offsets, "cwic_stock_chart_slopes": slopes,
+              "cwic_stock_screen_returns": changes}
+    arrays["cwic_stock_position_gain_usd"] = [gain * 1000 / (k / fp.SCALE) for gain in arrays["cwic_stock_position_gains"]]
+    arrays["cwic_stock_week_changes"] = arrays["cwic_stock_screen_returns"]
+    arrays.update(opt_arrays)
+    for view in ("trading", "portfolio", "history", "options"):
+        state = G.State(vars=dict(variables), gvars=gvars, arrays=arrays)
+        state.dates = {"cwic_stock_screen_date": end - timedelta(days=1)}
+        renderer = R(data, state, "CWIC_Stock_Market_Screen.gui", "CWIC_Stock_Market_Screen.txt")
+        renderer.ev.row_array = "cwic_stock_positions" if view == "portfolio" else "global.cwic_stock_listed_slots"
+        renderer.scroll = {}
+        cv = G.Canvas(620, 630, (40,43,46,255))
+        for window in ("cwic_stock_screen", "cwic_stock_screen_" + view):
+            block = renderer.window(window)
+            renderer.ctx_sgui = renderer.sgui[window]
+            pos = G.get(block, "position")
+            x, y = (int(G.num(G.get(pos, key))) for key in ("x", "y")) if window.endswith(view) else (0, 0)
+            renderer.container(cv, block, x, y, (0,0,cv.w,cv.h), state)
+        if view == "trading":
+            draw_chart(cv, renderer, ys, x, y)
+        G.save_png(str(output / (view + ".png")), cv.w, cv.h, cv.d)
+        print(view, *renderer.report, sep="\n")
+
+
+if __name__ == "__main__":
+    main()

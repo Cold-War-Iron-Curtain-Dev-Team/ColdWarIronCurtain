@@ -18,8 +18,8 @@ class MarketApiTest(unittest.TestCase):
     def test_reopening(self):
         before = self.market.listings(date(1949, 5, 15))
         after = self.market.listings(date(1949, 5, 16))
-        self.assertEqual({row["asset"] for row in before}, set(self.market.assets) - {"tokyo-basket"})
-        self.assertEqual({row["asset"] for row in after}, set(self.market.assets))
+        self.assertEqual({row["asset"] for row in before}, set(self.market.assets) - {"tokyo-basket", "sao-paulo-basket"})
+        self.assertEqual({row["asset"] for row in after}, set(self.market.assets) - {"sao-paulo-basket"})
 
     def test_saved_portfolio_slot_assignments(self):
         # A slot written by a released catalogue must keep its underlying asset.
@@ -49,25 +49,25 @@ class MarketApiTest(unittest.TestCase):
         status, result = query(self.market, "/v1/baselines?week_ending=1949-05-28")
         self.assertEqual(status, 200)
         rows = {row["asset"]: row for row in json.loads(json.dumps(result, default=json_number))["data"]}
-        self.assertEqual(set(rows), set(self.market.assets))
+        self.assertEqual(set(rows), set(self.market.assets) - {"sao-paulo-basket"})
         for asset, row in rows.items():
             with self.subTest(asset=asset):
                 # Every lot is priced at its catalogued opening value in the week of the 1949 bookmark.
-                self.assertAlmostEqual(row["level_millions"], self.market.assets[asset]["initial_millions"], places=4)
+                self.assertAlmostEqual(row["level_points"], self.market.assets[asset]["initial_points"], places=4)
                 self.assertEqual(row["week_starting"], "1949-05-23")
         for asset in ("nyse-basket", "ibm-common"):
             self.assertTrue(rows[asset]["anchor"])
             self.assertEqual(rows[asset]["basis"], "comparable")
             self.assertEqual(rows[asset]["series"], "sec-nyse-composite")
             self.assertIn(rows[asset]["source"], self.market.catalog["sources"])
-        # Sao Paulo has no figure before 1968: the level is carried, and says so.
-        self.assertFalse(rows["sao-paulo-basket"]["anchor"])
-        self.assertIsNone(rows["sao-paulo-basket"]["source"])
+        self.assertNotIn("sao-paulo-basket", rows)
+        self.assertFalse(self.market.listings(date(1968, 2, 1), "sao-paulo-basket"))
+        self.assertTrue(self.market.listings(date(1968, 2, 2), "sao-paulo-basket"))
 
     def test_a_week_between_figures_is_marked_interpolated(self):
         row = self.market.baselines(date(1975, 6, 7), "london-basket")[0]
         self.assertEqual((row["basis"], row["anchor"], row["source"]), ("interpolated", False, None))
-        self.assertGreater(row["level_millions"], 0)
+        self.assertGreater(row["level_points"], 0)
 
     def test_series_range_preserves_the_original_observation_dates(self):
         path = "/v1/observations?series=sec-nyse-composite"

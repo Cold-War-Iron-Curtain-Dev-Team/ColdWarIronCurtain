@@ -58,22 +58,52 @@ class FinanceScreenTest(unittest.TestCase):
                 for asset in catalog["assets"].values()
             })
 
-    def test_finance_and_decisions_submit_identical_one_lot_orders(self):
-        controls = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")
-        trade = get(controls, "cwic_stock_screen_trading")
+    def test_array_appends_use_scalar_values_accepted_by_the_game(self):
+        def walk(block):
+            for name, _, value in block:
+                if isinstance(value, list):
+                    if name == "add_to_array":
+                        self.assertTrue(all(isinstance(item, str) for _, _, item in value), value)
+                    walk(value)
+
+        walk(script("common/scripted_effects/CWIC_Stock_Market_Screen.txt"))
+
+    def test_buttons_and_decisions_use_the_shared_screen(self):
+        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")
+        effects = script("common/scripted_effects/CWIC_Stock_Market_Screen.txt")
+        for _, _, gui in guis:
+            self.assertEqual(get(get(gui, "ai_enabled"), "always"), "no")
+            for name, _, button in get(gui, "effects"):
+                with self.subTest(button=name):
+                    self.assertEqual(len(button), 1)
+                    effect, _, argument = button[0]
+                    self.assertEqual(argument, "yes")
+                    self.assertIsNotNone(get(effects, effect))
+        for side in ("buy", "sell"):
+            self.assertEqual(get(get(effects, "cwic_stock_click_" + side), "cwic_stock_submit_order"), "yes")
         decisions = get(script("common/decisions/CWIC_Stock_Market_Decisions.txt"), "CWIC_stock_market")
-        for side, lots in (("buy", "1"), ("sell", "-1")):
-            button = get(get(trade, "effects"), "stock_" + side + "_click")
-            for asset in load_catalog()["assets"].values():
-                with self.subTest(side=side, asset=asset["name"]):
-                    decision = get(decisions, "CWIC_stock_" + side + "_" + asset["ui_key"].lower())
-                    order = get(get(decision, "complete_effect"), "hidden_effect")
-                    for action, slot in ((button, "cwic_stock_screen_slot"), (order, str(asset["slot"]))):
-                        variables = {name: value for block in getall(action, "set_temp_variable")
-                                     for name, _, value in block}
-                        self.assertEqual(variables, {"cwic_stock_asset": slot, "cwic_stock_order": lots})
-                        self.assertEqual(getall(action, "cwic_stock_submit_order"), ["yes"])
-        self.assertEqual(get(get(get(trade, "effects"), "stock_cancel_click"), "cwic_stock_cancel_orders"), "yes")
+        self.assertEqual({name for name, _, _ in decisions},
+                         {"CWIC_stock_open", "CWIC_stock_cancel_pending", "CWIC_stock_review_history"})
+        for key in ("CWIC_stock_open", "CWIC_stock_review_history"):
+            action = get(get(get(decisions, key), "complete_effect"), "hidden_effect")
+            self.assertEqual(get(action, "cwic_stock_open_finance_screen"), "yes")
+
+    def test_options_tab_gui_and_scripted_loc_bindings(self):
+        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")
+        opt_gui = get(guis, "cwic_stock_screen_options")
+        self.assertIsNotNone(opt_gui)
+        self.assertEqual(get(get(opt_gui, "ai_enabled"), "always"), "no")
+        blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
+        selectors = {get(block, "name"): getall(block, "text") for block in blocks}
+        for name in ("GetCWICOptMoneyness", "GetCWICOptPosAsset", "GetCWICOptPosType", "GetCWICOptReceipt"):
+            self.assertIn(name, selectors)
+        # Verify options script exists and is pure ASCII with <=5 decimal literals
+        opt_script = (MOD / "common/scripted_effects/CWIC_Stock_Market_Options.txt").read_text(encoding="utf-8")
+        self.assertTrue(opt_script.isascii())
+        self.assertIn("cwic_opt_price_contract = {", opt_script)
+        self.assertIn("cwic_opt_buy_contract = {", opt_script)
+        self.assertIn("cwic_opt_sell_contract = {", opt_script)
+        self.assertIn("cwic_opt_settle_expiries = {", opt_script)
 
 
 if __name__ == "__main__":

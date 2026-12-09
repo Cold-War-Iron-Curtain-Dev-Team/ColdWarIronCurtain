@@ -1,9 +1,11 @@
 """The price path, the engine's reference and the files compiled from them."""
 
 import random
+import math
 import re
 import unittest
 from datetime import date
+from statistics import NormalDist
 
 import build_baselines
 import engine_reference as er
@@ -94,7 +96,7 @@ class Paths(unittest.TestCase):
                     self.assertLess(knot.level // ONE, 2 ** 31)
                     build_baselines.literal(knot.level)
                     build_baselines.literal(knot.sigma)
-                self.assertEqual(path.level(week_of(START)), definition["initial_millions"] * ONE)
+                self.assertEqual(path.level(week_of(START)), definition["initial_points"] * ONE)
                 self.assertLess(path.fit, 1e-9)
 
     def test_sourced_weeks_and_averages(self):
@@ -129,6 +131,18 @@ class Campaigns(unittest.TestCase):
         for row in daily.records:
             self.assertEqual(row.close, closes[row.week, row.slot])
 
+    def test_friday_listing_agrees_with_the_daily_archive(self):
+        start, end = date(1968, 1, 22), date(1968, 2, 10)
+        daily = er.Engine(MARKET, fixed_seed=23).run(start, end)
+        weekly = er.Engine(MARKET, fixed_seed=23).run_weeks(start, end)
+        slot = MARKET.assets["sao-paulo-basket"]["slot"]
+        def closes(rows):
+            return [(r.week, r.close) for r in rows if r.slot == slot]
+
+        self.assertEqual(closes(daily), closes(weekly))
+        self.assertEqual([week for week, _ in closes(daily)],
+                         [week_of(date(1968, 2, 2)), week_of(date(1968, 2, 9))])
+
     def test_a_week_cut_short_by_29_february_still_closes(self):
         for leap in (date(1952, 2, 29), date(1980, 2, 29)):
             with self.subTest(day=leap):
@@ -136,7 +150,7 @@ class Campaigns(unittest.TestCase):
                 engine = er.Engine(MARKET, fixed_seed=3)
                 engine.run(date(leap.year, 2, 1), date(leap.year, 3, 15))
                 week = [row for row in engine.records if row.week == week_of(leap)]
-                self.assertEqual(len(week), len(MARKET.assets))
+                self.assertEqual(len(week), len(MARKET.listings(leap)))
                 for row in week:
                     self.assertEqual(row.day, er.game_day(leap) - 1)  # the last session is Thursday
 
@@ -173,9 +187,10 @@ class Orders(unittest.TestCase):
             if book.lots[slot] and chooser.random() < 0.5:
                 lots = -chooser.randint(1, book.lots[slot])
             cash = book.cash
-            result, fill = book.order(slot, lots, price, rate)
+            k = fp.raw(f"{chooser.uniform(3, 24):.5f}")
+            result, fill = book.order(slot, lots, price, rate, k)
             if result in (er.BOUGHT, er.SOLD):
-                gross = fp.multiply(price, abs(lots) * ONE)
+                gross = fp.multiply(er.unit_price(price, k), abs(lots) * ONE)
                 owed += gross + fill.fee if lots > 0 else -(gross - fill.fee)
                 paid += (cash - book.cash) * 1000
                 self.assertEqual(fp.mod(fill.whole, ONE), 0)  # the treasury moves in whole millions
@@ -190,23 +205,53 @@ class Orders(unittest.TestCase):
 
     def test_refusals(self):
         book = er.Portfolio(fp.raw("1"), 2)
-        price, rate = fp.raw("100"), fp.raw("0.01")
-        self.assertEqual(book.order(0, 1, price, rate, venue_open=False)[0], er.VENUE_SHUT)
-        self.assertEqual(book.order(0, 1, price, rate, in_default=True)[0], er.IN_DEFAULT)
-        self.assertEqual(book.order(0, -1, price, rate)[0], er.NO_LOTS)
-        self.assertEqual(book.order(0, 20, price, rate)[0], er.NO_CASH)  # 2,020 million against 1 billion
-        self.assertEqual(book.order(0, 5, price, rate, gdp_limit=fp.raw("500"))[0], er.OVER_GDP_CAP)
-        self.assertEqual(book.order(0, 5, price, rate, float_lots=30, lots_out=26)[0], er.OVER_ASSET_CAP)
+        price, rate, k = fp.raw("500"), fp.raw("0.01"), fp.raw("20")
+        self.assertEqual(book.order(0, 1, price, rate, k, venue_open=False)[0], er.VENUE_SHUT)
+        self.assertEqual(book.order(0, 1, price, rate, k, in_default=True)[0], er.IN_DEFAULT)
+        self.assertEqual(book.order(0, -1, price, rate, k)[0], er.NO_LOTS)
+        self.assertEqual(book.order(0, 20, price, rate, k)[0], er.NO_CASH)  # 2,020 million against 1 billion
+        self.assertEqual(book.order(0, 5, price, rate, k, gdp_limit=fp.raw("500"))[0], er.OVER_GDP_CAP)
+        self.assertEqual(book.order(0, 5, price, rate, k, float_lots=30, lots_out=26)[0], er.OVER_ASSET_CAP)
         self.assertEqual(book.cash, fp.raw("1"))
-        self.assertEqual(book.order(0, 5, price, rate, gdp_limit=fp.raw("505"), float_lots=30, lots_out=25)[0], er.BOUGHT)
+        self.assertEqual(book.order(0, 5, price, rate, k, gdp_limit=fp.raw("505"), float_lots=30, lots_out=25)[0], er.BOUGHT)
         # A sale is never refused by a cap, a default or a full float.
-        self.assertEqual(book.order(0, -5, price, rate, gdp_limit=0, float_lots=0, lots_out=99, in_default=True)[0], er.SOLD)
+        self.assertEqual(book.order(0, -5, price, rate, k, gdp_limit=0, float_lots=0, lots_out=99, in_default=True)[0], er.SOLD)
+
+    def test_migration_preserves_value_and_pays_unlisted_holdings(self):
+        quotes, k = [fp.raw("123.456"), fp.raw("94.001")], fp.raw("20.17")
+        book = er.Portfolio(fp.raw("1000"), 2)
+        book.lots = [31, 4]
+        book.cost = [fp.raw("1800"), fp.raw("390")]
+        book.cost_total = sum(book.cost)
+        before = book.cash * 1000 + sum(n * q for n, q in zip(book.lots, quotes))
+        book.migrate_lots(quotes, k, unlisted={1})
+        self.assertEqual(book.cash * 1000 + book.carry + book.value(quotes, k)[0], before)
+        self.assertEqual((book.lots[1], book.cost[1]), (0, 0))
+        self.assertEqual(book.cost_total, sum(book.cost))
+        self.assertTrue(0 <= book.carry < ONE)
+
+    def test_settlement_products_fit_the_native_signed_intermediate(self):
+        largest_unit = er.unit_price(er.LARGEST_PRICE, er.LARGEST_K)
+        for a, b in [(er.LARGEST_PRICE // 100, er.LARGEST_K),
+                     (largest_unit, er.LARGEST_ORDER * ONE),
+                     (er.LARGEST_GROSS, er.LARGEST_RATE),
+                     (fp.multiply(er.LARGEST_GROSS, er.LARGEST_RATE), 1000 * ONE)]:
+            self.assertLessEqual(a * b, (1 << 63) - 1)
+            self.assertEqual(fp.multiply(a, b), a * b // ONE)
+
+    def test_size_and_uninitialised_conversion_refusals(self):
+        book = er.Portfolio(fp.raw("50000"), 1)
+        for lots, quote, k, reason in [(1, ONE, 0, er.VENUE_SHUT),
+                                       (1001, ONE, ONE, er.TOO_LARGE),
+                                       (1000, er.LARGEST_PRICE, er.LARGEST_K, er.TOO_LARGE)]:
+            self.assertEqual(book.order(0, lots, quote, er.LARGEST_RATE, k)[0], reason)
+        self.assertEqual(er.fee_rate(MARKET, "london-basket", er.game_day(date(1974, 1, 1)), False), 0)
 
     def test_commissions_and_caps_from_the_catalogue(self):
         self.assertEqual(er.fee_rate(MARKET, "london-basket", er.game_day(date(1973, 12, 31))), fp.raw("0.01"))
         self.assertEqual(er.fee_rate(MARKET, "london-basket", er.game_day(date(1974, 1, 1))), fp.raw("0.02"))
         self.assertEqual(er.gdp_limit_factor(MARKET), fp.raw("100"))
-        self.assertIsNone(er.float_lots(MARKET, "ibm-common"))
+        self.assertGreater(er.float_lots(MARKET, "ibm-common"), 0)
         self.assertGreaterEqual(er.float_lots(MARKET, "nyse-basket"), 1)
 
 
@@ -244,13 +289,133 @@ class ShippedFiles(unittest.TestCase):
         # An array takes the whole part of its index; the fee and cap tables compare the asset with
         # whole numbers. The first AI code passed a slot with a fraction and traded free of both.
         text = (build_baselines.EFFECTS / "CWIC_Stock_Market_Orders.txt").read_text(encoding="utf-8")
-        order = text[text.index("cwic_stock_execute_order = {"):text.index("cwic_stock_fill_purchase = {")]
+        order = text[text.index("cwic_stock_price_order = {"):text.index("cwic_stock_fill_purchase = {")]
         cut = order.index("subtract_from_temp_variable = { cwic_stock_asset = cwic_stock_part }")
         self.assertLess(order.index("cwic_stock_part = { value = cwic_stock_asset mod = 1 }"), cut)
         self.assertLess(cut, order.index("^cwic_stock_asset"))
         self.assertLess(cut, order.index("cwic_stock_read_fee = yes"))
         tables = build_baselines.TABLES.read_text(encoding="utf-8")
         self.assertIn("check_variable = { cwic_stock_asset = 0 }", tables)
+
+
+class OptionsTrading(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tables = er.build_option_tables(MARKET.catalog["engine"])
+        cls.r_annual = MARKET.catalog["engine"]["options"]["risk_free_annual"]
+
+    def _exact_bs(self, spot, strike, opt_type, rem_days, sigma_w):
+        t_weeks = rem_days / 5.0
+        if t_weeks <= 0:
+            return max(spot - strike, 0.0) if opt_type > 0 else max(strike - spot, 0.0)
+        sigma = max(sigma_w, 0.01)
+        v = sigma * (t_weeks ** 0.5)
+        disc = math.exp(-self.r_annual * t_weeks / 52.0)
+        kpv = strike * disc
+        d1 = (math.log(spot / kpv) + 0.5 * v * v) / v
+        d2 = d1 - v
+        nd = NormalDist()
+        if opt_type > 0:
+            return max(spot * nd.cdf(d1) - kpv * nd.cdf(d2), 0.0)
+        return max(kpv * nd.cdf(-d2) - spot * nd.cdf(-d1), 0.0)
+
+    def test_black_scholes_accuracy_and_put_call_parity(self):
+        spot = fp.raw("100")
+        for moneyness in (0.6, 0.9, 0.95, 1.0, 1.05, 1.1, 1.5):
+            strike = fp.raw(f"{100 * moneyness:.3f}")
+            for rem_days in (5, 20, 60, 130):
+                for sigma_s in ("0.015", "0.03", "0.08"):
+                    sigma = fp.raw(sigma_s)
+                    call_fp = er.price_option(spot, strike, er.OPT_CALL, rem_days, sigma, self.tables) / ONE
+                    put_fp = er.price_option(spot, strike, er.OPT_PUT, rem_days, sigma, self.tables) / ONE
+                    call_ex = self._exact_bs(100.0, 100.0 * moneyness, 1, rem_days, float(sigma_s))
+                    put_ex = self._exact_bs(100.0, 100.0 * moneyness, -1, rem_days, float(sigma_s))
+                    self.assertAlmostEqual(call_fp, call_ex, delta=max(0.01, call_ex * 0.005))
+                    self.assertAlmostEqual(put_fp, put_ex, delta=max(0.01, put_ex * 0.005))
+                    disc = math.exp(-self.r_annual * (rem_days / 5.0) / 52.0)
+                    if call_ex > 0.01 and put_ex > 0.01:
+                        self.assertAlmostEqual(call_fp - put_fp, 100.0 - 100.0 * moneyness * disc, delta=0.02)
+
+    def test_boundary_and_overflow_safety(self):
+        # High spot, low spot, deep ITM/OTM, and expiry day (rem_days=0)
+        for spot_s, strike_s, rem_days in [
+            ("600000", "600000", 130),
+            ("0.001", "0.001", 20),
+            ("100", "30", 60),     # m > 2.5 deep ITM call / OTM put
+            ("100", "300", 60),    # m < 0.4 deep OTM call / ITM put
+            ("105.5", "100", 0),   # ITM expiry
+            ("95.5", "100", 0),    # OTM expiry
+        ]:
+            spot, strike = fp.raw(spot_s), fp.raw(strike_s)
+            c = er.price_option(spot, strike, er.OPT_CALL, rem_days, fp.raw("0.03"), self.tables)
+            p = er.price_option(spot, strike, er.OPT_PUT, rem_days, fp.raw("0.03"), self.tables)
+            self.assertGreaterEqual(c, 0)
+            self.assertGreaterEqual(p, 0)
+            if rem_days == 0:
+                self.assertEqual(c, max(fp.subtract(spot, strike), 0))
+                self.assertEqual(p, max(fp.subtract(strike, spot), 0))
+
+    def test_option_order_lifecycle_caps_and_expiry_settlement(self):
+        k = fp.raw("10")
+        rate = fp.raw("0.01")
+        sigma = fp.raw("0.03")
+        spot = fp.raw("100")
+        strike = fp.raw("100")
+        book = er.Portfolio(fp.raw("500"), 7)
+
+        # Weekend trading is refused
+        res, _ = book.buy_option(0, er.OPT_CALL, strike, 112, 2, spot, sigma, rate, k, 100, 5, self.tables)
+        self.assertEqual(res, er.WEEKEND_CLOSED)
+
+        # Defaulted buyer is refused
+        res, _ = book.buy_option(0, er.OPT_CALL, strike, 112, 2, spot, sigma, rate, k, 100, 1, self.tables, in_default=True)
+        self.assertEqual(res, er.IN_DEFAULT)
+
+        # Buy 2 calls, then buy 3 more identical calls -> merges into 1 row of 5 contracts
+        res1, f1 = book.buy_option(0, er.OPT_CALL, strike, 112, 2, spot, sigma, rate, k, 100, 0, self.tables)
+        res2, f2 = book.buy_option(0, er.OPT_CALL, strike, 112, 3, spot, sigma, rate, k, 100, 0, self.tables)
+        self.assertEqual((res1, res2), (er.BOUGHT, er.BOUGHT))
+        self.assertEqual(len(book.options), 1)
+        self.assertEqual(book.options[0].contracts, 5)
+
+        # Buy a put at same strike/expiry -> separate row
+        res3, f3 = book.buy_option(0, er.OPT_PUT, strike, 112, 2, spot, sigma, rate, k, 100, 0, self.tables)
+        self.assertEqual(res3, er.BOUGHT)
+        self.assertEqual(len(book.options), 2)
+
+        # Shared GDP cap rejects spot purchase if spot + options exceeds limit
+        tiny_cap = fp.add(book.opt_cost_total, fp.raw("1"))
+        spot_res, _ = book.order(0, 1, spot, rate, k, gdp_limit=tiny_cap)
+        self.assertEqual(spot_res, er.OVER_GDP_CAP)
+
+        # Sell 2 of the 5 calls early at higher spot (115)
+        sell_res, sf = book.sell_option(0, 2, fp.raw("115"), sigma, rate, k, 104, 2, self.tables)
+        self.assertEqual(sell_res, er.SOLD)
+        self.assertEqual(book.options[0].contracts, 3)
+
+        # Expire both remaining rows at week 112 with spot = 120:
+        # 3 calls settle ITM (20 pts each), 2 puts expire worthless (0 pts)
+        quotes = [fp.raw("120")] + [0] * 6
+        settled, payout, pnl = book.settle_expired_options(112, quotes, k)
+        self.assertEqual(settled, 2)
+        self.assertEqual(len(book.options), 0)
+        self.assertEqual(book.opt_cost_total, 0)
+        expected_payout = fp.multiply(er.unit_price(fp.raw("20"), k), 3 * ONE)
+        self.assertEqual(payout, expected_payout)
+
+        # Exact cash + carry conservation: final_cash + carry/1000 == initial_cash + realised/1000
+        net_treasury = fp.add(book.cash, fp.divide(book.carry, er.THOUSAND))
+        expected_treasury = fp.add(fp.raw("500"), fp.divide(book.opt_realised, er.THOUSAND))
+        self.assertAlmostEqual(net_treasury, expected_treasury, delta=2)
+
+    def test_max_open_positions_limit(self):
+        book = er.Portfolio(fp.raw("5000"), 7)
+        for i in range(er.OPT_MAX_POSITIONS):
+            strike = fp.raw(str(90 + i))
+            res, _ = book.buy_option(0, er.OPT_CALL, strike, 112, 1, fp.raw("100"), fp.raw("0.03"), fp.raw("0.01"), fp.raw("10"), 100, 0, self.tables)
+            self.assertEqual(res, er.BOUGHT)
+        res_extra, _ = book.buy_option(0, er.OPT_CALL, fp.raw("150"), 112, 1, fp.raw("100"), fp.raw("0.03"), fp.raw("0.01"), fp.raw("10"), 100, 0, self.tables)
+        self.assertEqual(res_extra, er.MAX_POSITIONS)
 
 
 if __name__ == "__main__":

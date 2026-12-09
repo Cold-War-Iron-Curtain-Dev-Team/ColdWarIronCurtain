@@ -106,7 +106,7 @@ def main() -> None:
 
     sys.stdout.reconfigure(encoding="utf-8")
     writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow(("week_closed", "asset", "closing_price_millions", "weekly_return_percent"))
+    writer.writerow(("week_closed", "asset", "closing_quote", "weekly_return_percent"))
     writer.writerows(rows)
 
 

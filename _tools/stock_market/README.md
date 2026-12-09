@@ -9,18 +9,18 @@ py -3.9 -m unittest discover -s _tools/stock_market      # about 40 seconds
 py -3.9 _tools/stock_market/fidelity_report.py --seeds 200
 ```
 
-Pack 2.0 holds six exchange baskets (New York, Tokyo, London, Bombay, Johannesburg, São Paulo) and IBM common stock, from 28 March 1949 to the end of 1992. Slots 0 to 6 are fixed: campaign saves store portfolios by slot.
+Pack 3.0 holds six exchange baskets (New York, Tokyo, London, Bombay, Johannesburg, São Paulo) and IBM common stock, from 28 March 1949 to the end of 1992. Slots 0 to 6 are fixed: campaign saves store portfolios by slot.
 
 
 ## Trading in Finance
 
-Open **Finance → Overview → Stock Market**. Select an exchange basket or IBM to see its venue, place a one-lot order, or read the last receipt. The treasury is in billions of US dollars and the quote is in millions per lot. Saturday and Sunday orders settle at the Monday opening quote if eligible. **Cancel all orders** withdraws every pending order for the country. The buy and sell decisions use the same portfolio and order book.
+Open **Finance → Overview → Stock Market**, or use **Open stock market** in Decisions. Select an asset, choose a step of 1, 10 or 100 lots, and use plus or minus to size the ticket. Shift-click moves ten steps. The ticket previews both commissions, treasury transfers and room under the position limits. Weekend orders settle at the next opening quote and can be cancelled before settlement.
 
-**Weekly History** opens on the most recent completed week. Move between weeks to compare closing prices and signed returns. A recorded flat week shows 0.000%. A company that was not held that week, or an asset added to an older campaign after that week, shows **No record**. The closing date and prices come from the same campaign archive as the decision report and CSV.
+The trading screen charts one year, five years or the whole archive. The portfolio shows paid cost, current value, gains and commissions. The weekly record includes a date, signed returns, and a jump to the latest week. The archive records IBM in weeks when a government holds it. Unsampled or unrecorded closes do not create price observations.
 
 ## How a price is made
 
-A quote is millions of dollars for one lot, to three decimals. Each Monday the game computes the week's close afresh from stored state:
+A quote is an index in points, to three decimals. Each point represents USD 10,000 per lot. Each Monday the game computes the week's close afresh from stored state:
 
 ```text
 close = level x lasting factor x (1 + passing factor) x (1 + deviation)
@@ -47,9 +47,17 @@ Currencies are converted at par values with their dated changes, then at monthly
 
 ## Orders
 
-Orders are whole lots, up to 1,000 at a time, at the current quote. A commission from the venue's dated schedule is charged on every trade. A purchase is refused if it would take the country's holdings at cost above 10 percent of its GDP, or all governments together above 2 percent of the asset's sourced market value; a sale is never refused by a cap. The treasury moves in whole millions after an exact cash check, and the fraction is carried to the country's next order, so no money is created or lost by rounding. An order never borrows.
+Each order covers 1 to 1,000 whole lots. The game prices one lot in treasury thousandths as (quote / 100) times the week's conversion factor. It multiplies this unit price by quantity, adds the buying charge or subtracts the selling charge, then applies the country's rounding carry. Both the ticket and the executor call the same pricing effect. The treasury settles in increments of 0.001 after checking cash. The AI uses the same price, charge and limits.
 
-AI governments trade through the same effect, so they pay the same commission under the same caps. The order effect cuts the asset slot to a whole number first: the fee and cap tables compare the slot with whole numbers, while an array takes the whole part of its index, and a slot with a fraction (the first AI code produced one) would trade free of both.
+The conversion factor multiplies CWIC's productivity scale (42.04 / 15.24) by the 2011 US GDP deflator divided by the historical price level. The quarterly BEA series supplies the fitted price-level knots. The fidelity report compares the result with USA bookmark GDP divided by nominal US GDP.
+
+A country can invest up to 10% of GDP at cost. Governments together can hold up to 2% of an asset's sourced market value where a figure exists. Engine 3 converts an existing position at its saved value, refunds the fraction left after buying whole new lots, and cancels pending orders. A position preceding a revised listing date is paid out in full. Archived quotes and asset slot numbers survive the change.
+
+## Options
+
+The screen's Options view sells European calls and puts on any listed asset. Tenors are 4, 12 or 26 weeks. Strikes sit at the quote and 5 and 10 percent either side. One contract covers one lot. The premium is Black-Scholes with the asset's current weekly volatility (at least 1 percent). The game reads it from four generated tables: the normal distribution, the logarithm, the square root of time and the discount. The risk-free rate is a flat 4 percent a year, a design value, not a sourced one.
+
+Premiums count toward the 10 percent cap at cost. They pay the venue's commission and settle through the same carry. A country holds at most 24 different contracts and buys at most 100 in one order. Options trade Monday to Friday and are not queued at weekends. On the Saturday of its expiry week a contract is settled at its intrinsic value at the Friday close, without commission, and the player receives a report. `CWIC_Stock_Market_Options.txt` holds the effects. Their twins are `price_option` and the `Portfolio` option methods in `engine_reference.py`.
 
 ## Files
 
@@ -64,7 +72,7 @@ AI governments trade through the same effect, so they pay the same commission un
 | `history_path.py` | Turns the figures into knots and volatilities |
 | `fixedpoint.py` | The game's arithmetic as measured on 1.20.1 (`data/engine_probe_*.csv`, `engine_probe.py`) |
 | `engine_reference.py` | The price engine and the order book, step for step as the game scripts run them |
-| `build_baselines.py`, `build_catalog.py`, `templates/` | The compiler. Generated game files (knots, tables, catalogue, random numbers, decisions, scripted localisation, English text, the Markets tab) are changed through the pack or a template, never by hand |
+| `build_baselines.py`, `build_catalog.py`, `templates/` | The compiler. Generated game files (knots, tables, catalogue, random numbers, decisions, scripted localisation, English text) are changed through the pack or a template, never by hand |
 | `fidelity_report.py` | The report described above |
 | `fixture.py` | The in-game test, below |
 | `export_history.py` | Exports a campaign's weekly archive from an HOI4 text save as CSV |
@@ -77,10 +85,12 @@ Hand-written game files (`CWIC_Stock_Market_Quotes.txt`, `_Orders.txt`, `_Histor
 ```powershell
 py -3.9 _tools/stock_market/fixture.py write <folder>     # a small test mod
 py -3.9 _tools/stock_market/fixture.py check <game.log>   # compares the log with the reference
-py -3.9 _tools/stock_market/fixture.py preview <folder>   # opens the Markets tab after some weeks, for a screenshot
+py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --bookmark 1949  # also accepts 1980
 ```
 
-Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The run leaves the campaign unusable.
+Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The final section drives the screen effects for ticket sizing, a purchase, a sale, a weekend queue, cancellation and navigation. The checker compares each ticket with its before-and-after books. The last part buys, sells and settles options at fixed quotes (a merged contract, refusals for size, weekend and expiry, the 26-week bound, a part sale, one call that pays and one that expires worthless) and replays each call against the reference book. Use a disposable campaign for this fixture.
+
+For offline previews, set `HOI4_DIR` to the directory containing `hoi4.exe` so the renderer can find the game fonts and button textures. Without it the renderer looks in the default Steam folder and silently leaves out every sprite only the game ships (the options view's buttons, for one). The previews use historical weekly data and an illustrative portfolio at the end of the selected bookmark year.
 
 ## Adding to the pack
 
@@ -102,12 +112,12 @@ py -3.9 _tools/stock_market/api.py
 
 An unknown asset, series or route returns 404; an invalid parameter returns 400.
 
-## Known gaps
+## Historical coverage
 
-- Commissions are provisional (1 percent, and 0.5 percent in New York from May 1975) except London's, which is the sourced stamp duty with year-only dates and no broker's commission.
-- IBM follows the New York index: no series of its own share price is in the pack.
-- São Paulo has no figure before 1968. Until then its level is flat in dollars and the deviation moves freely.
-- Market values for the 2 percent cap are sourced for New York, Tokyo, London and Johannesburg only. With the present lot sizes the cap allows very few lots (3 in Tokyo), and a Tokyo lot costs almost 19 billion dollars in 1989: lot sizes need a decision before the cap is useful.
-- AI trading is still the first engine's rule: every fourth week each AI government without a position tries to buy one lot of an asset picked from its id. Under the cap as it stands, the first few AI buyers fill a capped asset within a month of the start, and later orders for it, a player's included, are refused until one of them sells. The AI is to be replaced (a short list of investor governments); until then the game rule's "no AI trading" option avoids this.
-- The alternate-history shock sizes are proposals, not calibrated.
-- The licence terms of some sources have not been read in full; see the `terms` and `rights` entries of each source in the catalogue before the pack is published outside the team.
+IBM uses its own weekly closes from the week of 29 June 1959 through 30 June 1960, and split-adjusted month-end closes from January 1962 through December 1992. The New York benchmark covers the earlier and intervening periods. The monthly series excludes cash dividends. Its recorded splits are already reflected in the price.
+
+The Sao Paulo basket opens on 2 February 1968, the first weekly grid point of the Ibovespa series. Its market-value cap remains open pending an exchange-specific observation. The IFC country total includes other Brazilian exchanges. Bombay uses the IFC's 1990 BSE figure.
+
+London models buyer stamp duty. Tokyo models customer sales tax from August 1953. The available schedules exclude full broker charges in both venues. For New York in 1964–74 the model divides the exchange-wide effective commission between both sides. Other New York years, Tokyo before August 1953, Bombay, Johannesburg and Sao Paulo use the provisional rates marked in the catalogue.
+
+The alternate-history shock sizes remain proposals. Source and rights notes are recorded in the catalogue.

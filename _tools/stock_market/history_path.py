@@ -1,6 +1,6 @@
 """Turn the published observations into one weekly level path per asset.
 
-The game reads a path as knots: (week, level in millions of dollars per lot).
+The game reads a path as knots: (week, level in quote points).
 Between two knots the historical level is a straight line. A knot that comes
 from a published figure is an anchor: there the campaign's own random
 deviation is pinned to zero, so every campaign passes through it.
@@ -269,7 +269,7 @@ class AssetPath:
         exact = knot.week == week
         return {
             "week": week, "week_starting": monday(week).isoformat(),
-            "level_millions": self.level(week) / fp.SCALE,
+            "level_points": self.level(week) / fp.SCALE,
             "basis": knot.basis if exact else "interpolated",
             "anchor": exact and knot.anchor,
             "series": knot.series if exact else None, "source": knot.source if exact else None,
@@ -280,6 +280,16 @@ def level_in_segment(segment, week):
     rise = fp.subtract(segment.level1, segment.level0)
     run = fp.multiply(rise, (week - segment.week0) * fp.SCALE)
     return fp.add(segment.level0, fp.divide(run, (segment.week1 - segment.week0) * fp.SCALE))
+
+
+def conversion_path(market):
+    definition = market.catalog["conversion"]
+    rows = market.observations[definition["series"]]
+    periods = [(row.start, row.end, float(row.value), "direct", row.series, row.source) for row in rows]
+    factor = definition["reference_level"] * definition["treasury_scale"]
+    knots = [Knot(week_of(node.day), round(factor / node.value * fp.SCALE), "direct",
+                  False, 0, node.series, node.source) for node in solve_averages([], periods)]
+    return AssetPath("treasury-conversion", None, knots, {}, {}, set(), "Treasury conversion")
 
 
 def block_of(day, years):
@@ -404,7 +414,7 @@ def build_path(market, asset):
                 return local.value(first_local) / exchange.value(first_local)
             return local.value(day) / exchange.value(day)
 
-        scale = definition["initial_millions"] / dollars(base_day)
+        scale = definition["initial_points"] / dollars(base_day)
         points = []
         for day in sorted(days):
             node = days[day]

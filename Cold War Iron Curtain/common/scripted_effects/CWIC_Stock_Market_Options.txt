@@ -1,0 +1,537 @@
+# European cash-settled long options (Calls & Puts) priced by Black-Scholes lookup tables.
+# Every step has an exact fixed-point twin in _tools/stock_market/engine_reference.py.
+#
+# Per-country parallel arrays (one entry per distinct open contract):
+#   cwic_opt_asset      underlying asset slot (0..N-1)
+#   cwic_opt_type       1 = Call, -1 = Put
+#   cwic_opt_strike     strike price K in quote points
+#   cwic_opt_expiry     expiry week number (settles after Friday close of that week)
+#   cwic_opt_contracts  positive integer contract count (1 contract = 1 lot exposure)
+#   cwic_opt_cost       total cost basis in thousandths of a treasury unit (fee included)
+#   cwic_opt_mark       cached mark-to-market premium per contract in quote points
+#
+# Country scalars:
+#   cwic_opt_cost_total, cwic_opt_value, cwic_opt_realised, cwic_opt_fees_paid
+#   cwic_opt_last_result, cwic_opt_last_amount, cwic_opt_last_fee (thousandths), cwic_opt_last_fee_units, cwic_opt_last_cash
+#   cwic_opt_expiry_count, cwic_opt_expiry_payout, cwic_opt_expiry_pnl
+#
+# Result codes in cwic_opt_last_result:
+#   1 bought, 2 cash short, 3 buyer in default, 4 venue shut/invalid, 5 not held,
+#   6 sold, 7 over GDP cap, 9 order too large, 11 max open positions (24), 12 weekend closed.
+
+# Standard normal CDF N(cwic_opt_x) -> cwic_opt_p, using symmetry and linear interpolation.
+# Twin: opt_lookup_ncdf in _tools/stock_market/engine_reference.py.
+cwic_opt_lookup_ncdf = {
+	set_temp_variable = { cwic_opt_neg = 0 }
+	set_temp_variable = { cwic_opt_ax = cwic_opt_x }
+	if = {
+		limit = { check_variable = { cwic_opt_ax < 0 } }
+		set_temp_variable = { cwic_opt_neg = 1 }
+		set_temp_variable = { cwic_opt_ax = { value = 0 subtract = cwic_opt_ax } }
+	}
+	if = {
+		limit = { NOT = { check_variable = { cwic_opt_ax < 4 } } }
+		set_temp_variable = { cwic_opt_p = 1 }
+	}
+	else = {
+		set_temp_variable = { cwic_opt_pos = { value = cwic_opt_ax multiply = 50 } }
+		set_temp_variable = { cwic_opt_frac = { value = cwic_opt_pos mod = 1 } }
+		set_temp_variable = { cwic_opt_i0 = { value = cwic_opt_pos subtract = cwic_opt_frac } }
+		set_temp_variable = { cwic_opt_i1 = { value = cwic_opt_i0 add = 1 } }
+		set_temp_variable = { cwic_opt_y0 = global.cwic_stock_opt_ncdf^cwic_opt_i0 }
+		set_temp_variable = { cwic_opt_y1 = global.cwic_stock_opt_ncdf^cwic_opt_i1 }
+		set_temp_variable = {
+			cwic_opt_p = {
+				value = cwic_opt_y1
+				subtract = cwic_opt_y0
+				multiply = cwic_opt_frac
+				add = cwic_opt_y0
+			}
+		}
+	}
+	if = {
+		limit = { check_variable = { cwic_opt_neg = 1 } }
+		set_temp_variable = { cwic_opt_p = { value = 1 subtract = cwic_opt_p } }
+	}
+}
+
+# Natural logarithm ln(cwic_opt_m) -> cwic_opt_ln_m for m in [0.40, 2.50].
+# Twin: opt_lookup_ln in _tools/stock_market/engine_reference.py.
+cwic_opt_lookup_ln = {
+	set_temp_variable = { cwic_opt_pos = { value = cwic_opt_m subtract = 0.4 multiply = 100 } }
+	if = {
+		limit = { NOT = { check_variable = { cwic_opt_pos < 210 } } }
+		set_temp_variable = { cwic_opt_ln_m = global.cwic_stock_opt_ln^210 }
+	}
+	else = {
+		set_temp_variable = { cwic_opt_frac = { value = cwic_opt_pos mod = 1 } }
+		set_temp_variable = { cwic_opt_i0 = { value = cwic_opt_pos subtract = cwic_opt_frac } }
+		set_temp_variable = { cwic_opt_i1 = { value = cwic_opt_i0 add = 1 } }
+		set_temp_variable = { cwic_opt_y0 = global.cwic_stock_opt_ln^cwic_opt_i0 }
+		set_temp_variable = { cwic_opt_y1 = global.cwic_stock_opt_ln^cwic_opt_i1 }
+		set_temp_variable = {
+			cwic_opt_ln_m = {
+				value = cwic_opt_y1
+				subtract = cwic_opt_y0
+				multiply = cwic_opt_frac
+				add = cwic_opt_y0
+			}
+		}
+	}
+}
+
+# Remaining trading days until Friday close of cwic_opt_expiry_in -> cwic_opt_rem_days (0..134: 26 weeks and the rest of the week of purchase).
+# Twin: opt_remaining_days in _tools/stock_market/engine_reference.py.
+cwic_opt_calc_rem_days = {
+	set_temp_variable = { cwic_opt_day_in_wk = global.cwic_stock_weekday }
+	if = {
+		limit = { check_variable = { cwic_opt_day_in_wk > 4 } }
+		set_temp_variable = { cwic_opt_day_in_wk = 4 }
+	}
+	set_temp_variable = {
+		cwic_opt_rem_days = {
+			value = cwic_opt_expiry_in
+			subtract = global.cwic_stock_week
+			multiply = 5
+			add = 4
+			subtract = cwic_opt_day_in_wk
+		}
+	}
+	clamp_temp_variable = { var = cwic_opt_rem_days min = 0 max = 134 }
+}
+
+# Price one European option contract -> cwic_opt_price (in quote points).
+# Inputs: cwic_stock_asset, cwic_opt_type_in (1=Call, -1=Put), cwic_opt_strike_in, cwic_opt_expiry_in.
+# Twin: price_option in _tools/stock_market/engine_reference.py.
+cwic_opt_price_contract = {
+	set_temp_variable = { cwic_opt_spot = global.cwic_stock_quote^cwic_stock_asset }
+	set_temp_variable = { cwic_opt_price = 0 }
+	if = {
+		limit = {
+			check_variable = { cwic_opt_spot > 0 }
+			check_variable = { cwic_opt_strike_in > 0 }
+		}
+		if = {
+			limit = { check_variable = { cwic_opt_type_in > 0 } }
+			set_temp_variable = { cwic_opt_intrinsic = { value = cwic_opt_spot subtract = cwic_opt_strike_in max = 0 } }
+		}
+		else = {
+			set_temp_variable = { cwic_opt_intrinsic = { value = cwic_opt_strike_in subtract = cwic_opt_spot max = 0 } }
+		}
+		cwic_opt_calc_rem_days = yes
+		if = {
+			limit = { NOT = { check_variable = { cwic_opt_rem_days > 0 } } }
+			if = {
+				limit = { check_variable = { cwic_opt_intrinsic > 0 } }
+				set_temp_variable = {
+					cwic_opt_price = {
+						value = cwic_opt_intrinsic
+						min = 600000
+						multiply = 1000
+						round = yes
+						divide = 1000
+					}
+				}
+			}
+		}
+		else = {
+			set_temp_variable = { cwic_opt_vol = { value = global.cwic_stock_seg_sigma^cwic_stock_asset max = 0.01 } }
+			set_temp_variable = { cwic_opt_v = { value = cwic_opt_vol multiply = global.cwic_stock_opt_sqrt_t^cwic_opt_rem_days } }
+			set_temp_variable = { cwic_opt_disc = global.cwic_stock_opt_disc^cwic_opt_rem_days }
+			set_temp_variable = { cwic_opt_kpv = { value = cwic_opt_strike_in multiply = cwic_opt_disc } }
+			set_temp_variable = { cwic_opt_m = { value = cwic_opt_spot divide = cwic_opt_kpv } }
+			if = {
+				limit = {
+					OR = {
+						NOT = { check_variable = { cwic_opt_m > 0.4 } }
+						NOT = { check_variable = { cwic_opt_m < 2.5 } }
+					}
+				}
+				if = {
+					limit = { check_variable = { cwic_opt_type_in > 0 } }
+					set_temp_variable = { cwic_opt_val = { value = cwic_opt_spot subtract = cwic_opt_kpv max = 0 } }
+				}
+				else = {
+					set_temp_variable = { cwic_opt_val = { value = cwic_opt_kpv subtract = cwic_opt_spot max = 0 } }
+				}
+			}
+			else = {
+				cwic_opt_lookup_ln = yes
+				set_temp_variable = { cwic_opt_half_v2 = { value = cwic_opt_v multiply = cwic_opt_v multiply = 0.5 } }
+				set_temp_variable = { cwic_opt_d1 = { value = cwic_opt_ln_m add = cwic_opt_half_v2 divide = cwic_opt_v } }
+				set_temp_variable = { cwic_opt_d2 = { value = cwic_opt_d1 subtract = cwic_opt_v } }
+				set_temp_variable = { cwic_opt_x = cwic_opt_d1 }
+				cwic_opt_lookup_ncdf = yes
+				set_temp_variable = { cwic_opt_nd1 = cwic_opt_p }
+				set_temp_variable = { cwic_opt_x = cwic_opt_d2 }
+				cwic_opt_lookup_ncdf = yes
+				set_temp_variable = { cwic_opt_nd2 = cwic_opt_p }
+				if = {
+					limit = { check_variable = { cwic_opt_type_in > 0 } }
+					set_temp_variable = { cwic_opt_term1 = { value = cwic_opt_spot multiply = cwic_opt_nd1 } }
+					set_temp_variable = { cwic_opt_term2 = { value = cwic_opt_kpv multiply = cwic_opt_nd2 } }
+					set_temp_variable = { cwic_opt_val = { value = cwic_opt_term1 subtract = cwic_opt_term2 } }
+				}
+				else = {
+					set_temp_variable = { cwic_opt_nd1_neg = { value = 1 subtract = cwic_opt_nd1 } }
+					set_temp_variable = { cwic_opt_nd2_neg = { value = 1 subtract = cwic_opt_nd2 } }
+					set_temp_variable = { cwic_opt_term1 = { value = cwic_opt_kpv multiply = cwic_opt_nd2_neg } }
+					set_temp_variable = { cwic_opt_term2 = { value = cwic_opt_spot multiply = cwic_opt_nd1_neg } }
+					set_temp_variable = { cwic_opt_val = { value = cwic_opt_term1 subtract = cwic_opt_term2 } }
+				}
+			}
+			set_temp_variable = { cwic_stock_price = { value = cwic_opt_val max = 0 } }
+			cwic_stock_round_price = yes
+			set_temp_variable = { cwic_opt_price = cwic_stock_price }
+		}
+	}
+}
+
+# Buy-to-open long option contracts.
+# Inputs: cwic_stock_asset, cwic_opt_type_in (1/-1), cwic_opt_strike_in, cwic_opt_expiry_in, cwic_opt_qty.
+# Twin: Portfolio.buy_option in _tools/stock_market/engine_reference.py.
+cwic_opt_buy_contract = {
+	if = {
+		limit = { cwic_stock_enabled = yes }
+		cwic_stock_init_portfolio = yes
+		set_temp_variable = { cwic_stock_part = { value = cwic_stock_asset mod = 1 } }
+		subtract_from_temp_variable = { cwic_stock_asset = cwic_stock_part }
+		set_variable = { cwic_opt_last_amount = 0 }
+		set_variable = { cwic_opt_last_fee = 0 } set_variable = { cwic_opt_last_fee_units = 0 }
+		set_variable = { cwic_opt_last_cash = 0 }
+		set_variable = { cwic_opt_last_date = global.date }
+		set_temp_variable = { cwic_opt_spot = global.cwic_stock_quote^cwic_stock_asset }
+		cwic_opt_calc_rem_days = yes
+		if = {
+			limit = { check_variable = { global.cwic_stock_weekday > 4 } }
+			set_variable = { cwic_opt_last_result = 12 } # Weekend closed.
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { check_variable = { cwic_opt_spot > 0 } }
+					NOT = { check_variable = { cwic_opt_strike_in > 0 } }
+					NOT = { check_variable = { global.cwic_stock_k > 0 } }
+					NOT = { check_variable = { cwic_opt_rem_days > 0 } }
+					NOT = { cwic_stock_venue_open = yes }
+				}
+			}
+			set_variable = { cwic_opt_last_result = 4 } # Venue shut / invalid.
+		}
+		else_if = {
+			limit = { has_country_flag = CWIC_DEFAULTED }
+			set_variable = { cwic_opt_last_result = 3 } # Sovereign default.
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { check_variable = { cwic_opt_qty > 0 } }
+					check_variable = { cwic_opt_qty > 100 }
+				}
+			}
+			set_variable = { cwic_opt_last_result = 9 } # Too large.
+		}
+		else = {
+			# Check if an identical contract already exists to merge into.
+			set_temp_variable = { cwic_opt_match = -1 }
+			for_loop_effect = {
+				end = cwic_opt_asset^num
+				value = cwic_opt_i
+				if = {
+					limit = {
+						check_variable = { cwic_opt_match < 0 }
+						check_variable = { cwic_opt_asset^cwic_opt_i = cwic_stock_asset }
+						check_variable = { cwic_opt_type^cwic_opt_i = cwic_opt_type_in }
+						check_variable = { cwic_opt_strike^cwic_opt_i = cwic_opt_strike_in }
+						check_variable = { cwic_opt_expiry^cwic_opt_i = cwic_opt_expiry_in }
+					}
+					set_temp_variable = { cwic_opt_match = cwic_opt_i }
+				}
+			}
+			if = {
+				limit = {
+					check_variable = { cwic_opt_match < 0 }
+					NOT = { check_variable = { cwic_opt_asset^num < 24 } }
+				}
+				set_variable = { cwic_opt_last_result = 11 } # Max open positions.
+			}
+			else = {
+				cwic_opt_price_contract = yes
+				set_temp_variable = { cwic_opt_unit = { value = cwic_opt_price divide = 100 multiply = global.cwic_stock_k } }
+				set_temp_variable = { cwic_opt_gross = { value = cwic_opt_unit multiply = cwic_opt_qty } }
+				if = {
+					limit = { check_variable = { cwic_opt_gross > 9000000 } }
+					set_variable = { cwic_opt_last_result = 9 }
+				}
+				else = {
+					set_temp_variable = { cwic_stock_order = 1 }
+					cwic_stock_read_fee = yes
+					set_temp_variable = { cwic_opt_fee = { value = cwic_opt_gross multiply = cwic_stock_fee_rate multiply = 1000 round = yes divide = 1000 } }
+					set_temp_variable = { cwic_opt_cost_now = { value = cwic_opt_gross add = cwic_opt_fee } }
+					set_temp_variable = { cwic_opt_cost_after = { value = cwic_stock_cost_total add = cwic_opt_cost_total add = cwic_opt_cost_now } }
+					cwic_stock_read_gdp_limit = yes
+					set_temp_variable = { cwic_opt_need = { value = cwic_opt_cost_now subtract = cwic_stock_carry } }
+					set_temp_variable = { cwic_opt_whole = 0 }
+					if = {
+						limit = { check_variable = { cwic_opt_need > 0 } }
+						set_temp_variable = { cwic_opt_part = { value = cwic_opt_need mod = 1 } }
+						set_temp_variable = { cwic_opt_whole = { value = cwic_opt_need subtract = cwic_opt_part } }
+						if = {
+							limit = { check_variable = { cwic_opt_part > 0 } }
+							add_to_temp_variable = { cwic_opt_whole = 1 }
+						}
+					}
+					set_temp_variable = { cwic_opt_whole_units = { value = cwic_opt_whole divide = 1000 } }
+					if = {
+						limit = {
+							NOT = { check_variable = { cwic_stock_gdp_limit < 0 } }
+							check_variable = { cwic_opt_cost_after > cwic_stock_gdp_limit }
+						}
+						set_variable = { cwic_opt_last_result = 7 } # Over GDP cap.
+					}
+					else_if = {
+						limit = {
+							check_variable = { cwic_opt_whole > 0 }
+							OR = {
+								check_variable = { cwic_opt_whole_units > currentMoney }
+								NOT = { check_variable = { currentMoney > 0 } }
+							}
+						}
+						set_variable = { cwic_opt_last_amount = { value = currentMoney max = 0 multiply = -1000 add = cwic_opt_whole } }
+						set_variable = { cwic_opt_last_result = 2 } # Cash short.
+					}
+					else = {
+						if = {
+							limit = { check_variable = { cwic_opt_whole > 0 } }
+							set_temp_variable = { money_change_temp = { value = cwic_opt_whole_units multiply = -1 } }
+							cwic_change_money = yes
+						}
+						set_variable = { cwic_stock_carry = { value = cwic_opt_whole subtract = cwic_opt_need } }
+						if = {
+							limit = { NOT = { check_variable = { cwic_opt_match < 0 } } }
+							add_to_variable = { cwic_opt_contracts^cwic_opt_match = cwic_opt_qty }
+							add_to_variable = { cwic_opt_cost^cwic_opt_match = cwic_opt_cost_now }
+							set_variable = { cwic_opt_mark^cwic_opt_match = cwic_opt_price }
+						}
+						else = {
+							add_to_array = { cwic_opt_asset = cwic_stock_asset }
+							add_to_array = { cwic_opt_type = cwic_opt_type_in }
+							add_to_array = { cwic_opt_strike = cwic_opt_strike_in }
+							add_to_array = { cwic_opt_expiry = cwic_opt_expiry_in }
+							add_to_array = { cwic_opt_contracts = cwic_opt_qty }
+							add_to_array = { cwic_opt_cost = cwic_opt_cost_now }
+							add_to_array = { cwic_opt_mark = cwic_opt_price }
+						}
+						add_to_variable = { cwic_opt_cost_total = cwic_opt_cost_now }
+						add_to_variable = { cwic_opt_fees_paid = cwic_opt_fee }
+						set_country_flag = cwic_opt_has_positions
+						set_variable = { cwic_opt_last_amount = cwic_opt_price }
+						set_variable = { cwic_opt_last_fee = cwic_opt_fee }
+						set_variable = { cwic_opt_last_fee_units = { value = cwic_opt_fee divide = 1000 } }
+						set_variable = { cwic_opt_last_cash = cwic_opt_whole_units }
+						set_variable = { cwic_opt_last_result = 1 } # Bought.
+					}
+				}
+			}
+		}
+	}
+}
+
+# Sell-to-close open option contracts at mark-to-market.
+# Inputs: cwic_opt_index (position index), cwic_opt_qty (contracts to sell).
+# Twin: Portfolio.sell_option in _tools/stock_market/engine_reference.py.
+cwic_opt_sell_contract = {
+	if = {
+		limit = { cwic_stock_enabled = yes }
+		set_variable = { cwic_opt_last_amount = 0 }
+		set_variable = { cwic_opt_last_fee = 0 } set_variable = { cwic_opt_last_fee_units = 0 }
+		set_variable = { cwic_opt_last_cash = 0 }
+		set_variable = { cwic_opt_last_date = global.date }
+		if = {
+			limit = { check_variable = { global.cwic_stock_weekday > 4 } }
+			set_variable = { cwic_opt_last_result = 12 } # Weekend closed.
+		}
+		else_if = {
+			limit = {
+				OR = {
+					check_variable = { cwic_opt_index < 0 }
+					NOT = { check_variable = { cwic_opt_index < cwic_opt_asset^num } }
+					NOT = { check_variable = { cwic_opt_qty > 0 } }
+					check_variable = { cwic_opt_contracts^cwic_opt_index < cwic_opt_qty }
+				}
+			}
+			set_variable = { cwic_opt_last_result = 5 } # Not held.
+		}
+		else = {
+			set_temp_variable = { cwic_stock_asset = cwic_opt_asset^cwic_opt_index }
+			set_temp_variable = { cwic_opt_type_in = cwic_opt_type^cwic_opt_index }
+			set_temp_variable = { cwic_opt_strike_in = cwic_opt_strike^cwic_opt_index }
+			set_temp_variable = { cwic_opt_expiry_in = cwic_opt_expiry^cwic_opt_index }
+			set_temp_variable = { cwic_opt_spot = global.cwic_stock_quote^cwic_stock_asset }
+			if = {
+				limit = {
+					OR = {
+						NOT = { check_variable = { cwic_opt_spot > 0 } }
+						NOT = { check_variable = { global.cwic_stock_k > 0 } }
+						NOT = { cwic_stock_venue_open = yes }
+					}
+				}
+				set_variable = { cwic_opt_last_result = 4 } # Venue shut.
+			}
+			else = {
+				cwic_opt_price_contract = yes
+				set_temp_variable = { cwic_opt_unit = { value = cwic_opt_price divide = 100 multiply = global.cwic_stock_k } }
+				set_temp_variable = { cwic_opt_gross = { value = cwic_opt_unit multiply = cwic_opt_qty } }
+				set_temp_variable = { cwic_stock_order = -1 }
+				cwic_stock_read_fee = yes
+				set_temp_variable = { cwic_opt_fee = { value = cwic_opt_gross multiply = cwic_stock_fee_rate multiply = 1000 round = yes divide = 1000 } }
+				set_temp_variable = { cwic_opt_need = { value = cwic_opt_gross subtract = cwic_opt_fee add = cwic_stock_carry } }
+				set_temp_variable = { cwic_opt_part = { value = cwic_opt_need mod = 1 } }
+				set_temp_variable = { cwic_opt_whole = { value = cwic_opt_need subtract = cwic_opt_part } }
+				set_temp_variable = { cwic_opt_whole_units = { value = cwic_opt_whole divide = 1000 } }
+				if = {
+					limit = { check_variable = { cwic_opt_whole > 0 } }
+					set_temp_variable = { money_change_temp = cwic_opt_whole_units }
+					cwic_change_money = yes
+				}
+				set_variable = { cwic_stock_carry = cwic_opt_part }
+				set_temp_variable = { cwic_opt_basis = cwic_opt_cost^cwic_opt_index }
+				if = {
+					limit = { check_variable = { cwic_opt_qty < cwic_opt_contracts^cwic_opt_index } }
+					divide_temp_variable = { cwic_opt_basis = cwic_opt_contracts^cwic_opt_index }
+					multiply_temp_variable = { cwic_opt_basis = cwic_opt_qty }
+				}
+				subtract_from_variable = { cwic_opt_contracts^cwic_opt_index = cwic_opt_qty }
+				subtract_from_variable = { cwic_opt_cost^cwic_opt_index = cwic_opt_basis }
+				subtract_from_variable = { cwic_opt_cost_total = cwic_opt_basis }
+				add_to_variable = { cwic_opt_realised = { value = cwic_opt_gross subtract = cwic_opt_fee subtract = cwic_opt_basis } }
+				add_to_variable = { cwic_opt_fees_paid = cwic_opt_fee }
+				if = {
+					limit = { NOT = { check_variable = { cwic_opt_contracts^cwic_opt_index > 0 } } }
+					remove_from_array = { array = cwic_opt_asset index = cwic_opt_index }
+					remove_from_array = { array = cwic_opt_type index = cwic_opt_index }
+					remove_from_array = { array = cwic_opt_strike index = cwic_opt_index }
+					remove_from_array = { array = cwic_opt_expiry index = cwic_opt_index }
+					remove_from_array = { array = cwic_opt_contracts index = cwic_opt_index }
+					remove_from_array = { array = cwic_opt_cost index = cwic_opt_index }
+					remove_from_array = { array = cwic_opt_mark index = cwic_opt_index }
+				}
+				if = {
+					limit = { NOT = { check_variable = { cwic_opt_asset^num > 0 } } }
+					clr_country_flag = cwic_opt_has_positions
+				}
+				set_variable = { cwic_opt_last_amount = cwic_opt_price }
+				set_variable = { cwic_opt_last_fee = cwic_opt_fee }
+				set_variable = { cwic_opt_last_fee_units = { value = cwic_opt_fee divide = 1000 } }
+				set_variable = { cwic_opt_last_cash = cwic_opt_whole_units }
+				set_variable = { cwic_opt_last_result = 6 } # Sold.
+			}
+		}
+	}
+}
+
+# Settle all contracts expiring on or before global.cwic_stock_week at exact intrinsic value (no fee).
+# Called on Saturday close right after cwic_stock_archive_week pins quotes to target_close.
+# Twin: Portfolio.settle_expired_options in _tools/stock_market/engine_reference.py.
+cwic_opt_settle_expiries = {
+	set_variable = { cwic_opt_expiry_count = 0 }
+	set_variable = { cwic_opt_expiry_payout = 0 }
+	set_variable = { cwic_opt_expiry_pnl = 0 }
+	set_temp_variable = { cwic_opt_idx = cwic_opt_expiry^num }
+	subtract_from_temp_variable = { cwic_opt_idx = 1 }
+	while_loop_effect = {
+		limit = { NOT = { check_variable = { cwic_opt_idx < 0 } } }
+		if = {
+			limit = { NOT = { check_variable = { cwic_opt_expiry^cwic_opt_idx > global.cwic_stock_week } } }
+			set_temp_variable = { cwic_stock_asset = cwic_opt_asset^cwic_opt_idx }
+			set_temp_variable = { cwic_opt_spot = global.cwic_stock_quote^cwic_stock_asset }
+			set_temp_variable = { cwic_opt_strike_in = cwic_opt_strike^cwic_opt_idx }
+			set_temp_variable = { cwic_opt_qty = cwic_opt_contracts^cwic_opt_idx }
+			if = {
+				limit = { check_variable = { cwic_opt_type^cwic_opt_idx > 0 } }
+				set_temp_variable = { cwic_opt_intrinsic = { value = cwic_opt_spot subtract = cwic_opt_strike_in max = 0 } }
+			}
+			else = {
+				set_temp_variable = { cwic_opt_intrinsic = { value = cwic_opt_strike_in subtract = cwic_opt_spot max = 0 } }
+			}
+			set_temp_variable = { cwic_opt_settle_pts = 0 }
+			if = {
+				limit = { check_variable = { cwic_opt_intrinsic > 0 } }
+				set_temp_variable = {
+					cwic_opt_settle_pts = {
+						value = cwic_opt_intrinsic
+						min = 600000
+						multiply = 1000
+						round = yes
+						divide = 1000
+					}
+				}
+			}
+			set_temp_variable = { cwic_opt_unit = { value = cwic_opt_settle_pts divide = 100 multiply = global.cwic_stock_k } }
+			set_temp_variable = { cwic_opt_gross = { value = cwic_opt_unit multiply = cwic_opt_qty } }
+			if = {
+				limit = { check_variable = { cwic_opt_gross > 0 } }
+				set_temp_variable = { cwic_opt_total = { value = cwic_opt_gross add = cwic_stock_carry } }
+				set_temp_variable = { cwic_opt_part = { value = cwic_opt_total mod = 1 } }
+				set_temp_variable = { cwic_opt_whole = { value = cwic_opt_total subtract = cwic_opt_part } }
+				if = {
+					limit = { check_variable = { cwic_opt_whole > 0 } }
+					set_temp_variable = { money_change_temp = { value = cwic_opt_whole divide = 1000 } }
+					cwic_change_money = yes
+				}
+				set_variable = { cwic_stock_carry = cwic_opt_part }
+			}
+			set_temp_variable = { cwic_opt_basis = cwic_opt_cost^cwic_opt_idx }
+			set_temp_variable = { cwic_opt_pnl = { value = cwic_opt_gross subtract = cwic_opt_basis } }
+			subtract_from_variable = { cwic_opt_cost_total = cwic_opt_basis }
+			add_to_variable = { cwic_opt_realised = cwic_opt_pnl }
+			add_to_variable = { cwic_opt_expiry_count = 1 }
+			add_to_variable = { cwic_opt_expiry_payout = cwic_opt_gross }
+			add_to_variable = { cwic_opt_expiry_pnl = cwic_opt_pnl }
+			remove_from_array = { array = cwic_opt_asset index = cwic_opt_idx }
+			remove_from_array = { array = cwic_opt_type index = cwic_opt_idx }
+			remove_from_array = { array = cwic_opt_strike index = cwic_opt_idx }
+			remove_from_array = { array = cwic_opt_expiry index = cwic_opt_idx }
+			remove_from_array = { array = cwic_opt_contracts index = cwic_opt_idx }
+			remove_from_array = { array = cwic_opt_cost index = cwic_opt_idx }
+			remove_from_array = { array = cwic_opt_mark index = cwic_opt_idx }
+		}
+		subtract_from_temp_variable = { cwic_opt_idx = 1 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { cwic_opt_asset^num > 0 } } }
+		clr_country_flag = cwic_opt_has_positions
+	}
+	if = {
+		limit = {
+			is_ai = no
+			check_variable = { cwic_opt_expiry_count > 0 }
+		}
+		set_variable = { cwic_opt_expiry_payout_units = { value = cwic_opt_expiry_payout divide = 1000 } }
+		set_variable = { cwic_opt_expiry_pnl_units = { value = cwic_opt_expiry_pnl divide = 1000 } }
+		country_event = { id = cwic_stock_market.3 }
+	}
+}
+
+# Update mark-to-market values for all open options -> cwic_opt_value (thousandths of a treasury unit).
+# Twin: Portfolio.value_options in _tools/stock_market/engine_reference.py.
+cwic_opt_value_portfolio = {
+	set_variable = { cwic_opt_value = 0 }
+	for_loop_effect = {
+		end = cwic_opt_asset^num
+		value = cwic_opt_i
+		set_temp_variable = { cwic_stock_asset = cwic_opt_asset^cwic_opt_i }
+		set_temp_variable = { cwic_opt_type_in = cwic_opt_type^cwic_opt_i }
+		set_temp_variable = { cwic_opt_strike_in = cwic_opt_strike^cwic_opt_i }
+		set_temp_variable = { cwic_opt_expiry_in = cwic_opt_expiry^cwic_opt_i }
+		cwic_opt_price_contract = yes
+		set_variable = { cwic_opt_mark^cwic_opt_i = cwic_opt_price }
+		set_temp_variable = { cwic_opt_unit = { value = cwic_opt_price divide = 100 multiply = global.cwic_stock_k } }
+		add_to_variable = {
+			cwic_opt_value = {
+				value = cwic_opt_unit
+				multiply = cwic_opt_contracts^cwic_opt_i
+			}
+		}
+	}
+}

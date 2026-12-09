@@ -29,6 +29,8 @@ cwic_stock_venue_open = {
 cwic_stock_can_submit_order = {
 	cwic_stock_enabled = yes
 	has_global_flag = cwic_stock_ready
+	check_variable = { global.cwic_stock_engine = 3 }
+	check_variable = { global.cwic_stock_k > 0 }
 	check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
 	OR = {
 		NOT = { has_country_flag = cwic_stock_pending_orders }
@@ -41,13 +43,7 @@ cwic_stock_can_submit_order = {
 	if = {
 		limit = { check_variable = { cwic_stock_order > 0 } }
 		NOT = { has_country_flag = CWIC_DEFAULTED }
-		OR = {
-			check_variable = { global.cwic_stock_weekday > 4 }
-			AND = {
-				set_temp_variable = { cwic_stock_cash_required = { value = global.cwic_stock_quote^cwic_stock_asset multiply = cwic_stock_order divide = 1000 } }
-				NOT = { check_variable = { currentMoney < cwic_stock_cash_required } }
-			}
-		}
+
 	}
 	else = {
 		has_country_flag = cwic_stock_portfolio_ready

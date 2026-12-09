@@ -64,6 +64,13 @@ class MarketData:
             rows.sort(key=lambda item: item.end)
             if any(before.end >= after.start for before, after in zip(rows, rows[1:])):
                 raise ValueError(f"Overlapping periods in {rows[0].series}.")
+        for key, asset in self.assets.items():
+            if asset.get("list_from_first_close"):
+                from history_path import close_week, week_of
+                first = close_week(self.observations[asset["chain"][0]["series"]][0])
+                listing = next(row for row in self.catalog["listings"] if row["asset"] == key)
+                if min(week_of(iso_date(asset["base_week"])), week_of(iso_date(listing["from"]))) < first:
+                    raise ValueError(f"{key} opens before its first published close.")
         self._paths = {}
 
     def validate_catalog(self):
@@ -107,7 +114,7 @@ class MarketData:
             if not days or days != sorted(days) or days[0] > self.coverage_start:
                 raise ValueError(f"Fees for {key} must start by the coverage date and run in date order.")
             for item in venue["fees"]:
-                if not 0 <= item["percent"] <= 10 or item["status"] not in ("sourced", "provisional"):
+                if any(not 0 <= item[side] <= 10 for side in ("buy_percent", "sell_percent")) or item["status"] not in ("sourced", "provisional"):
                     raise ValueError(f"Invalid fee for {key}.")
                 if item["status"] == "sourced" and item.get("source") not in catalog["sources"]:
                     raise ValueError(f"A sourced fee for {key} needs its source.")
@@ -147,6 +154,12 @@ class MarketData:
             from history_path import build_path
             self._paths[asset] = build_path(self, asset)
         return self._paths[asset]
+
+    def conversion(self):
+        if "treasury-conversion" not in self._paths:
+            from history_path import conversion_path
+            self._paths["treasury-conversion"] = conversion_path(self)
+        return self._paths["treasury-conversion"]
 
     def baseline(self, asset, week_ending):
         from history_path import week_of

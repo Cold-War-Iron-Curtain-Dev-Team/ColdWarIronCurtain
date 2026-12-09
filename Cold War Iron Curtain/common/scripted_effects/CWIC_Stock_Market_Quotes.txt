@@ -1,5 +1,4 @@
-# Price engine 2. Quotes are millions of dollars per lot, to three decimals
-# (thousands of dollars). The CWIC treasury is in billions.
+# Price engine 3. Quotes are in points. One point buys USD 10,000 of nominal exposure per lot.
 #
 # Weekly close = level x lasting factor x (1 + passing factor) x (1 + deviation):
 #   level      the historical record, a straight line between two knots (CWIC_Stock_Market_Knots.txt);
@@ -12,7 +11,7 @@
 
 cwic_stock_init = {
 	set_variable = { global.cwic_stock_history_count = 0 }
-	set_variable = { global.cwic_stock_engine = 2 }
+	set_variable = { global.cwic_stock_engine = 3 }
 	set_global_flag = cwic_stock_ready
 }
 
@@ -30,6 +29,22 @@ cwic_stock_pulse = {
 		set_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal }
 		set_variable = { global.cwic_stock_weekday = cwic_stock_cal_weekday }
 		cwic_stock_run_day = yes
+		every_country = {
+			limit = { is_ai = no has_country_flag = cwic_stock_screen_open }
+			cwic_stock_screen_refresh = yes
+			if = {
+				limit = { check_variable = { global.cwic_stock_weekday = 5 } }
+				cwic_stock_screen_build_chart = yes
+			}
+			if = {
+				limit = { has_country_flag = cwic_stock_screen_options }
+				cwic_stock_screen_refresh_options = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { check_variable = { global.cwic_stock_engine < 3 } }
+		cwic_stock_prepare_day = yes
 	}
 }
 
@@ -37,6 +52,12 @@ cwic_stock_pulse = {
 # global.cwic_stock_weekday, so a fixture can step through days of its own.
 # Weeks are counted from Monday 21 May 1945, day 710171.
 cwic_stock_run_day = {
+	cwic_stock_prepare_day = yes
+	cwic_stock_activate_listings = yes
+	cwic_stock_market_day = yes
+}
+
+cwic_stock_prepare_day = {
 	set_variable = {
 		global.cwic_stock_week = {
 			value = global.cwic_stock_day
@@ -45,13 +66,29 @@ cwic_stock_run_day = {
 			divide = 7
 		}
 	}
+	cwic_stock_read_k = yes
 	cwic_stock_fill_tables = yes
 	if = {
-		limit = { NOT = { check_variable = { global.cwic_stock_engine = 2 } } }
+		limit = { check_variable = { global.cwic_stock_engine < 2 } }
 		cwic_stock_migrate = yes
 	}
-	cwic_stock_activate_listings = yes
-	cwic_stock_market_day = yes
+	if = {
+		limit = { check_variable = { global.cwic_stock_engine = 2 } }
+		cwic_stock_migrate_books = yes
+	}
+}
+
+# Look up the week once, including on a late bookmark start.
+cwic_stock_read_k = {
+	if = {
+		limit = { OR = { NOT = { has_variable = global.cwic_stock_k_week } NOT = { check_variable = { global.cwic_stock_k_week = global.cwic_stock_week } } } }
+		set_temp_variable = { cwic_stock_level_week = global.cwic_stock_week }
+		cwic_stock_load_conversion = yes
+		set_temp_variable = { cwic_stock_elapsed = { value = cwic_stock_level_week subtract = cwic_sk_w0 } }
+		set_temp_variable = { cwic_stock_span = { value = cwic_sk_w1 subtract = cwic_sk_w0 } }
+		set_variable = { global.cwic_stock_k = { value = cwic_sk_l1 subtract = cwic_sk_l0 multiply = cwic_stock_elapsed divide = cwic_stock_span add = cwic_sk_l0 } }
+		set_variable = { global.cwic_stock_k_week = global.cwic_stock_week }
+	}
 }
 
 # First quote of cwic_stock_asset: the historical level of the last close before today.
@@ -173,6 +210,10 @@ cwic_stock_market_day = {
 		limit = { has_global_flag = cwic_stock_week_active }
 		clr_global_flag = cwic_stock_week_active
 		cwic_stock_archive_week = yes
+		every_country = {
+			limit = { has_country_flag = cwic_opt_has_positions }
+			cwic_opt_settle_expiries = yes
+		}
 	}
 }
 

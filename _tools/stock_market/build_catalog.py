@@ -1,6 +1,7 @@
 """Render the HOI4 market entries from the same catalogue served over HTTP."""
 
 import re
+import unicodedata
 from pathlib import Path
 
 from engine_reference import generator
@@ -15,10 +16,11 @@ FILES = {
     "decisions.txt.in": "common/decisions/CWIC_Stock_Market_Decisions.txt",
     "scripted_loc.txt.in": "common/scripted_localisation/CWIC_Stock_Market_Loc.txt",
     "english.yml.in": "localisation/english/CWIC_Stock_Market_l_english.yml",
-    # Markets tab of the Finance window (preview); the scripted GUI must sort after Finance_Tab.txt.
-    "finance_markets.gui.in": "interface/Finance_Tab_Markets.gui",
-    "finance_markets_gui.txt.in": "common/scripted_guis/Finance_Tab_Markets.txt",
 }
+
+
+def game_name(text):
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
 
 
 def game_entries(market):
@@ -37,12 +39,13 @@ def game_entries(market):
         ui_keys.add(ui.lower())
         if asset["kind"] not in {"basket", "common_stock"}:
             raise ValueError(f"Unknown game asset kind for {key}.")
-        if type(asset["initial_millions"]) is not int or asset["initial_millions"] <= 0:
-            raise ValueError(f"Missing positive opening valuation for {key}.")
+        if type(asset["initial_points"]) is not int or asset["initial_points"] <= 0:
+            raise ValueError(f"Missing positive opening quote for {key}.")
+
         entries.append({
-            "slot": str(asset["slot"]), "id": ui.lower(), "ui": ui, "name": asset["name"],
+            "slot": str(asset["slot"]), "id": ui.lower(), "ui": ui, "name": game_name(asset["name"]),
             "host": market.catalog["venues"][listing["venue"]]["host"],
-            "venue_name": market.catalog["venues"][listing["venue"]]["name"],
+            "venue_name": game_name(market.catalog["venues"][listing["venue"]]["name"]),
             "basket": str(int(asset["kind"] == "basket")),
             "from": listing["from"],
             "before_listing": str(game_day(iso_date(listing["from"])) - 1),
@@ -59,7 +62,7 @@ def scalars(market, entries):
         values.update({f"{letter}_modulus": str(modulus), f"{letter}_multiplier": str(multiplier),
                        f"{letter}_quotient": str(quotient), f"{letter}_remainder": str(remainder),
                        f"{letter}_last": str(modulus - 1)})
-    values["orders"] = "".join(f"[GetCWICStock{e['ui']}Order]" for e in entries)
+    values["orders"] = "".join(f"[GetCWICStock{e['ui']}Report]" for e in entries)
     values["history"] = r"\n".join(f"[GetCWICStock{e['ui']}History]" for e in entries)
     return values
 

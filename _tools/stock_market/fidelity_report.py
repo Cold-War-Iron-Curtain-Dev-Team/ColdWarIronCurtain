@@ -176,16 +176,32 @@ def falls(market, runs):
 
 def terms(market):
     lines = ["6. LOTS, CAPS AND COMMISSIONS",
-             "   asset                 lot price in millions: 1949     highest (year)        lots all governments may hold"]
+             "   asset                 quote points: 1949     highest (year)        lots all governments may hold"]
     for key in keys(market):
         path = market.path(key)
         levels = [(path.level(week), week) for week in range(week_of(START), week_of(market.coverage_end) + 1)]
         top, week = max(levels)
         cap = er.float_lots(market, key)
-        lines.append(f"   {key:<22}{path.level(week_of(START)) / ONE:>26.3f}   {top / ONE:>12.3f} ({monday(week).year})   "
+        opening = f"{path.level(week_of(START)) / ONE:.3f}" if market.listings(START, key) else "unlisted"
+        lines.append(f"   {key:<22}{opening:>26}   {top / ONE:>12.3f} ({monday(week).year})   "
                      f"{cap if cap is not None else 'no sourced market value: no cap':>10}")
+    lines.append("   Treasury conversion and the nominal USD cost of one New York lot:")
+    for year in (1949, 1980, 1989):
+        week = week_of(date(year, 5, 23) if year == 1949 else date(year, 1, 1))
+        k = market.conversion().level(week)
+        quote = market.path("nyse-basket").level(week)
+        nominal = next(r.value for r in market.observations["bea-gdp-nominal"] if r.end.year == year)
+        lines.append(f"   {year}: k={k / ONE:.5f}, lot={quote / ONE / 100:.3f} million USD, "
+                     f"treasury debit before fees={er.unit_price(quote, k) / ONE / 1000:.5f}; "
+                     f"US nominal GDP={nominal} billion USD.")
+    # Compare the 1949 start target and the first 1980 monthly observation with BEA nominal GDP.
+    for year, game_gdp, evidence in [(1949, 6547.479, "opening GDP target in CWIC_Start_Productivity_Generated"),
+                                     (1980, 19832.226, "first monthly USA CWIC_ECON observation, 1 Feb 1980")]:
+        nominal = next(r.value for r in market.observations["bea-gdp-nominal"] if r.end.year == year)
+        lines.append(f"   {year} USA cross-check: {game_gdp} / {nominal} = {game_gdp / float(nominal):.3f} "
+                     f"treasury units per nominal billion ({evidence}).")
     for venue, definition in market.catalog["venues"].items():
-        steps = ", ".join(f"{fee['percent']}% from {fee['from']} ({fee['status']})" for fee in definition["fees"])
+        steps = ", ".join(f"buy {fee['buy_percent']}% / sell {fee['sell_percent']}% from {fee['from']} ({fee['status']})" for fee in definition["fees"])
         lines.append(f"   {venue}: {steps}")
     return lines
 

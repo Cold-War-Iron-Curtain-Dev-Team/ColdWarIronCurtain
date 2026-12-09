@@ -1,7 +1,11 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "coverage_start": "1945-05-23",
   "coverage_end": "1992-12-31",
+  "conversion": {
+    "series": "bea-gdp-deflator", "reference_level": 91.481, "reference_source": "bea-2011-deflator",
+    "treasury_scale": 2.75853, "derivation": "42.04 / 15.24 from gen_start_productivity.py, multiplied by the 2011 annual US GDP deflator divided by the fitted price level."
+  },
   "engine": {
     "epoch_monday": "1945-05-21",
     "quote_decimals": 3,
@@ -18,6 +22,15 @@
     "volatility_block_years": 5,
     "minimum_weekly_volatility": 0.004,
     "caps": {"gdp_share": 0.1, "asset_share": 0.02},
+    "options": {
+      "risk_free_annual": 0.04,
+      "min_weekly_vol": 0.01,
+      "max_tenor_weeks": 26,
+      "tenors_weeks": [4, 12, 26],
+      "moneyness_offsets": [-0.1, -0.05, 0.0, 0.05, 0.1],
+      "max_open_positions": 24,
+      "max_contracts_per_order": 100
+    },
     "shocks": {
       "default": {"persistent": 0.85, "transient": -0.2, "note": "Host government enters sovereign default (first proposal, tunable)."},
       "capitulation": {"persistent": 0.6, "transient": 0, "note": "Host capitulates. The venue is also suspended while it lasts (first proposal, tunable)."},
@@ -28,34 +41,52 @@
     "nyse": {
       "name": "New York Stock Exchange", "host": "USA", "source": "nyse-history",
       "fees": [
-        {"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "Fixed minimum commissions applied until 1 May 1975. The schedule itself has not been found in a primary source, so the rate is a placeholder."},
-        {"from": "1975-05-01", "percent": 0.5, "status": "provisional", "note": "Negotiated commissions. Placeholder rate."}
+        {"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 1.0, "status": "provisional", "note": "Provisional before the first year with a measured effective rate."},
+        {"from": "1964-01-01", "buy_percent": 0.695, "sell_percent": 0.695, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1965-01-01", "buy_percent": 0.75, "sell_percent": 0.75, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1966-01-01", "buy_percent": 0.68, "sell_percent": 0.68, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1967-01-01", "buy_percent": 0.74, "sell_percent": 0.74, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1968-01-01", "buy_percent": 0.785, "sell_percent": 0.785, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1969-01-01", "buy_percent": 0.695, "sell_percent": 0.695, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1970-01-01", "buy_percent": 0.755, "sell_percent": 0.755, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1971-01-01", "buy_percent": 0.76, "sell_percent": 0.76, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1972-01-01", "buy_percent": 0.695, "sell_percent": 0.695, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1973-01-01", "buy_percent": 0.665, "sell_percent": 0.665, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "Rough per-side share of the effective annual commission."},
+        {"from": "1974-01-01", "buy_percent": 0.815, "sell_percent": 0.815, "status": "sourced", "source": "nyse-effective", "date_precision": "year", "note": "1974 estimate, held through April 1975."},
+        {"from": "1975-05-01", "buy_percent": 0.5, "sell_percent": 0.5, "status": "provisional", "note": "Negotiated commissions. Placeholder rate."}
       ]
     },
     "tokyo": {
       "name": "Tokyo Stock Exchange", "host": "JAP", "source": "jpx-history",
-      "fees": [{"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+      "fees": [
+        {"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."},
+        {"from": "1953-08-01", "buy_percent": 0, "sell_percent": 0.15, "status": "sourced", "source": "jp-transfer-1953", "note": "Customer equity sale tax only. Broker commission is excluded."},
+        {"from": "1973-04-01", "buy_percent": 0, "sell_percent": 0.3, "status": "sourced", "source": "jsda-transfer", "note": "Customer equity sale tax only. Broker commission is excluded."},
+        {"from": "1978-04-01", "buy_percent": 0, "sell_percent": 0.45, "status": "sourced", "source": "jsda-transfer", "note": "Customer equity sale tax only. Broker commission is excluded."},
+        {"from": "1981-04-01", "buy_percent": 0, "sell_percent": 0.55, "status": "sourced", "source": "jsda-transfer", "note": "Customer equity sale tax only. Broker commission is excluded."},
+        {"from": "1989-04-01", "buy_percent": 0, "sell_percent": 0.3, "status": "sourced", "source": "jsda-transfer", "note": "Customer equity sale tax only. Broker commission is excluded."}
+      ]
     },
     "london": {
       "name": "London Stock Exchange", "host": "ENG", "source": "lse-history",
       "fees": [
-        {"from": "1945-05-23", "percent": 1.0, "status": "sourced", "source": "ifs-commentary-89", "note": "Stamp duty on share purchases, 1 percent before 1974. Brokers' commission is not included."},
-        {"from": "1974-01-01", "percent": 2.0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Stamp duty raised to 2 percent in 1974. The source gives the year only."},
-        {"from": "1984-01-01", "percent": 1.0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Reduced to 1 percent in the 1984 Budget. The source gives the year only."},
-        {"from": "1986-01-01", "percent": 0.5, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Reduced to 0.5 percent in 1986. The source gives the year only."}
+        {"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 0, "status": "sourced", "source": "ifs-commentary-89", "note": "Stamp duty on share purchases, 1 percent before 1974. Brokers' commission is not included."},
+        {"from": "1974-01-01", "buy_percent": 2.0, "sell_percent": 0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Stamp duty raised to 2 percent in 1974. The source gives the year only."},
+        {"from": "1984-01-01", "buy_percent": 1.0, "sell_percent": 0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Reduced to 1 percent in the 1984 Budget. The source gives the year only."},
+        {"from": "1986-01-01", "buy_percent": 0.5, "sell_percent": 0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Reduced to 0.5 percent in 1986. The source gives the year only."}
       ]
     },
     "bombay": {
       "name": "Bombay Stock Exchange", "host": "RAJ", "source": "sebi-history",
-      "fees": [{"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+      "fees": [{"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
     },
     "johannesburg": {
       "name": "Johannesburg Stock Exchange", "host": "SAF", "source": "jse-history",
-      "fees": [{"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+      "fees": [{"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
     },
     "sao-paulo": {
       "name": "Bolsa Oficial de Valores de São Paulo", "host": "BRA", "source": "sao-paulo-1949",
-      "fees": [{"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+      "fees": [{"from": "1945-05-23", "buy_percent": 1.0, "sell_percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
     }
   },
   "currencies": {
@@ -95,7 +126,7 @@
   },
   "assets": {
     "nyse-basket": {
-      "ui_key": "NYSE", "initial_millions": 100, "slot": 0, "kind": "basket", "name": "NYSE basket", "benchmarks": ["sec-nyse-composite"],
+      "ui_key": "NYSE", "initial_points": 100, "slot": 0, "kind": "basket", "name": "NYSE basket", "benchmarks": ["sec-nyse-composite"],
       "currency": "usd", "base_week": "1949-05-23", "volatility_scale": 1,
       "market_value": {"date": "1980-12-31", "usd_billions": 1359.8, "source": "world-bank-market-cap"},
       "chain": [
@@ -108,7 +139,7 @@
       ]
     },
     "tokyo-basket": {
-      "ui_key": "Tokyo", "initial_millions": 80, "slot": 1, "kind": "basket", "name": "Tokyo Stock Exchange basket", "benchmarks": [],
+      "ui_key": "Tokyo", "initial_points": 80, "slot": 1, "kind": "basket", "name": "Tokyo Stock Exchange basket", "benchmarks": [],
       "currency": "jpy", "base_week": "1949-05-23", "volatility_scale": 1, "unsourced": "flat-local",
       "market_value": {"date": "1980-12-31", "usd_billions": 379.2, "source": "world-bank-market-cap"},
       "chain": [
@@ -117,30 +148,33 @@
       ]
     },
     "ibm-common": {
-      "ui_key": "IBM", "initial_millions": 50, "slot": 2, "kind": "common_stock", "name": "IBM common stock", "benchmarks": ["sec-nyse-composite"],
+      "ui_key": "IBM", "initial_points": 50, "slot": 2, "kind": "common_stock", "name": "IBM common stock", "benchmarks": ["sec-nyse-composite"],
       "currency": "usd", "base_week": "1949-05-23", "volatility_scale": 1,
-      "market_value": null,
+      "market_value": {"date": "1990-12-31", "usd_billions": 64.59, "source": "ibm-1990-cap"},
       "chain": [
         {"series": "sec-nyse-composite", "until": "1950-01-01", "basis": "comparable"},
         {"series": "sec-composite-5759", "from": "1950-01-01", "until": "1952-07-01", "basis": "comparable", "link": ["1949-10-01", "1949-12-31"]},
         {"series": "nber-us-all-common", "from": "1952-07-01", "until": "1952-10-01", "basis": "comparable", "link": ["1952-01-01", "1952-06-30"]},
-        {"series": "sec-composite-5759", "from": "1952-10-01", "until": "1964-06-01", "basis": "comparable"},
-        {"series": "imf-usa-share", "from": "1964-06-01", "until": "1965-01-01", "basis": "comparable", "link": ["1963-06-01", "1964-05-31"]},
-        {"series": "oecd-usa-share", "from": "1965-01-01", "basis": "comparable", "link": ["1964-06-01", "1964-12-31"]}
+        {"series": "sec-composite-5759", "from": "1952-10-01", "until": "1959-06-29", "basis": "comparable"},
+        {"series": "ibm-weekly-1959", "from": "1959-06-29", "until": "1960-07-01", "basis": "direct", "link": ["1959-07-01", "1959-07-31"]},
+        {"series": "sec-composite-5759", "from": "1960-07-04", "until": "1962-01-01", "basis": "comparable", "link": ["1960-06-01", "1960-06-30"]},
+        {"series": "ibm-monthly-close", "from": "1962-01-01", "basis": "direct", "link": ["1962-01-01", "1962-01-31"]}
       ],
       "corporate_actions": {
         "source": "ibm-splits",
-        "note": "Record dates of stock dividends and splits, 1949 to 1991. Not used by the price engine until IBM has its own price series.",
+        "basis": "split-adjusted",
+        "note": "Monthly Close is already restated for splits. Cash dividends are excluded. No second split adjustment is applied. Corporate action dates below are ex-dates from the price feed rather than IBM record dates.",
         "events": [
-          ["1949-01-07", 1.05], ["1950-01-05", 1.05], ["1951-01-04", 1.05], ["1952-01-04", 1.05], ["1953-01-05", 1.05],
-          ["1954-01-04", 1.025], ["1954-05-07", 1.25], ["1956-01-04", 1.025], ["1956-05-04", 1.25], ["1957-05-07", 2],
-          ["1958-01-06", 1.025], ["1959-01-06", 1.025], ["1959-05-05", 1.5], ["1961-05-05", 1.5], ["1964-05-05", 1.25],
-          ["1966-05-03", 1.5], ["1967-05-04", 1.025], ["1968-05-09", 2], ["1973-05-10", 1.25], ["1979-05-10", 4]
+          {"ex_date": "1964-05-18", "factor": 1.25, "source": "ibm-monthly-yahoo"},
+          {"ex_date": "1966-05-18", "factor": 1.5, "source": "ibm-monthly-yahoo"},
+          {"ex_date": "1968-04-23", "factor": 2, "source": "ibm-monthly-yahoo"},
+          {"ex_date": "1973-05-29", "factor": 1.25, "source": "ibm-monthly-yahoo"},
+          {"ex_date": "1979-06-01", "factor": 4, "source": "ibm-monthly-yahoo"}
         ]
       }
     },
     "london-basket": {
-      "ui_key": "London", "initial_millions": 100, "slot": 3, "kind": "basket", "name": "London Stock Exchange basket", "benchmarks": [],
+      "ui_key": "London", "initial_points": 100, "slot": 3, "kind": "basket", "name": "London Stock Exchange basket", "benchmarks": [],
       "currency": "gbp", "base_week": "1949-05-23", "volatility_scale": 1,
       "market_value": {"date": "1981-12-31", "usd_billions": 189.6, "source": "world-bank-market-cap"},
       "chain": [
@@ -149,9 +183,9 @@
       ]
     },
     "bombay-basket": {
-      "ui_key": "Bombay", "initial_millions": 100, "slot": 4, "kind": "basket", "name": "Bombay Stock Exchange basket", "benchmarks": [],
+      "ui_key": "Bombay", "initial_points": 100, "slot": 4, "kind": "basket", "name": "Bombay Stock Exchange basket", "benchmarks": [],
       "currency": "inr", "base_week": "1949-05-23", "volatility_scale": 1, "unsourced": "flat-local",
-      "market_value": null,
+      "market_value": {"date": "1990-12-31", "usd_billions": 38.567, "source": "ifc-bombay-cap"},
       "chain": [
         {"series": "destatis-india-share", "until": "1956-12-01", "basis": "comparable"},
         {"series": "oecd-ind-share", "from": "1957-01-01", "until": "1973-04-01", "basis": "comparable", "link": "adjacent"},
@@ -159,7 +193,7 @@
       ]
     },
     "johannesburg-basket": {
-      "ui_key": "Johannesburg", "initial_millions": 100, "slot": 5, "kind": "basket", "name": "Johannesburg Stock Exchange basket", "benchmarks": [],
+      "ui_key": "Johannesburg", "initial_points": 100, "slot": 5, "kind": "basket", "name": "Johannesburg Stock Exchange basket", "benchmarks": [],
       "currency": "zar", "base_week": "1949-05-23", "volatility_scale": 1, "unsourced": "flat-local",
       "market_value": {"date": "1980-12-31", "usd_billions": 55.8, "source": "world-bank-market-cap"},
       "chain": [
@@ -168,8 +202,8 @@
       ]
     },
     "sao-paulo-basket": {
-      "ui_key": "SaoPaulo", "initial_millions": 100, "slot": 6, "kind": "basket", "name": "São Paulo Stock Exchange basket", "benchmarks": [],
-      "currency": "brl", "base_week": "1949-05-23", "volatility_scale": 1, "unsourced": "flat-usd",
+      "ui_key": "SaoPaulo", "initial_points": 100, "slot": 6, "kind": "basket", "name": "São Paulo Stock Exchange basket", "benchmarks": [],
+      "currency": "brl", "list_from_first_close": true, "base_week": "1968-01-29", "volatility_scale": 1, "unsourced": "flat-usd",
       "market_value": null,
       "chain": [
         {"series": "ipea-ibovespa", "from": "1968-01-01", "basis": "comparable"}
@@ -183,9 +217,13 @@
     {"asset": "london-basket", "venue": "london", "from": "1945-05-23", "source": "lse-history"},
     {"asset": "bombay-basket", "venue": "bombay", "from": "1945-05-23", "source": "sebi-history"},
     {"asset": "johannesburg-basket", "venue": "johannesburg", "from": "1945-05-23", "source": "jse-history"},
-    {"asset": "sao-paulo-basket", "venue": "sao-paulo", "from": "1945-05-23", "source": "sao-paulo-1949"}
+    {"asset": "sao-paulo-basket", "venue": "sao-paulo", "from": "1968-02-02", "source": "ipea-ibovespa-monthly"}
   ],
   "series": {
+    "ibm-weekly-1959": {"name": "IBM common stock, last session of the week", "kind": "close", "frequency": "weekly", "unit": "USD per contemporary share", "publisher": "Box, Jenkins and Reinsel via Purdue University", "source": "purdue-ibm-1959"},
+    "ibm-monthly-close": {"name": "IBM common stock month-end close", "kind": "close", "frequency": "monthly", "unit": "split-adjusted US dollars per share", "publisher": "Yahoo Finance", "source": "ibm-monthly-yahoo"},
+    "bea-gdp-deflator": {"name": "US GDP implicit price deflator", "kind": "average", "frequency": "quarterly", "unit": "index, 2017 = 100", "publisher": "US Bureau of Economic Analysis", "source": "fred-gdpdef"},
+    "bea-gdp-nominal": {"name": "US nominal gross domestic product", "kind": "average", "frequency": "annual", "unit": "billions of current US dollars", "publisher": "US Bureau of Economic Analysis", "source": "fred-gdpa"},
     "sec-nyse-composite": {
       "name": "SEC composite of selected NYSE common stocks",
       "frequency": "weekly", "kind": "close",
@@ -296,6 +334,16 @@
     }
   },
   "sources": {
+    "ifc-bombay-cap": {"title": "IFC Emerging Stock Markets Factbook 1995, India, end-of-period BSE capitalisation in millions of USD", "url": "https://documents1.worldbank.org/curated/en/372541468766178740/pdf/multi_page.pdf#page=172"},
+    "nyse-effective": {"title": "1974 address in the SEC historical collection, Some Aspects of the Capital Markets and the Securities Industry, exhibit 21", "url": "https://www.sec.gov/news/speech/1974/100074blanchard.pdf#page=41", "note": "Effective commission is total industry commission revenue per dollar of shares traded. Each trade has a buyer and a seller. Model half the aggregate rate on each side, without an order-size tariff."},
+    "purdue-ibm-1959": {"title": "Box, Jenkins and Reinsel, Series B prime, IBM common stock closing prices from June 29 1959 through June 30 1960", "url": "https://www.stat.purdue.edu/~chong/stat520/bjr-data/", "download": "https://www.stat.purdue.edu/~chong/stat520/bjr-data/ibm-stock1", "calendar": "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=-336960000&period2=-225849600&interval=1d", "note": "The 255 dated NYSE sessions match the number of daily closes. Last observed session of each week is used. No split occurred within this interval."},
+    "jp-transfer-1953": {"title": "Japan House of Representatives, Securities Transaction Tax Act 102, Article 10 and supplementary provisions", "url": "https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/houritsu/01619530731102.htm"},
+    "jsda-transfer": {"title": "Japan Securities Dealers Association, 50-year history, figure 8. Customer sales of shares", "url": "https://www.jsda.or.jp/about/gaiyou/20240626_50th_kinenshi.pdf#page=198"},
+    "ibm-monthly-yahoo": {"title": "Yahoo Finance, historical IBM monthly closes and split events", "url": "https://finance.yahoo.com/quote/IBM/history/", "download": "https://query1.finance.yahoo.com/v8/finance/chart/IBM?period1=-252460800&period2=725846400&interval=1mo&events=splits", "note": "Close uses a constant share basis. Adj Close includes cash distributions and is not used."},
+    "ibm-1990-cap": {"title": "Finhacker, IBM market capitalisation, December 31 1990, billions of USD", "url": "https://www.finhacker.cz/en/stocks/international-business-machines-market-cap/"},
+    "fred-gdpdef": {"title": "BEA via FRED, GDP implicit price deflator", "url": "https://fred.stlouisfed.org/series/GDPDEF"},
+    "fred-gdpa": {"title": "BEA via FRED, annual gross domestic product", "url": "https://fred.stlouisfed.org/series/GDPA"},
+    "bea-2011-deflator": {"title": "BEA via FRED, annual GDP implicit price deflator, 2011", "url": "https://fred.stlouisfed.org/series/A191RD3A086NBEA"},
     "jse-history": {"title": "Johannesburg Stock Exchange, overview and history", "url": "https://group.jse.co.za/group-overview/history"},
     "sao-paulo-1949": {"title": "São Paulo State, 1949 budget of the Bolsa Oficial de Valores de São Paulo", "url": "https://www.al.sp.gov.br/repositorio/legislacao/decreto/1949/decreto-18460-14.01.1949.html"},
     "lse-history": {"title": "London Stock Exchange, Our Story", "url": "https://www.londonstockexchange.com/en/our-story"},

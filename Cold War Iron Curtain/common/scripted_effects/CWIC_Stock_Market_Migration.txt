@@ -52,3 +52,70 @@ cwic_stock_migrate = {
 	set_variable = { global.cwic_stock_engine = 2 }
 	log = "CWIC_MKT_MIGRATED;[?global.cwic_stock_day|0]"
 }
+
+# Rebuild the exchange-wide float from the converted books. Positions in an asset
+# predating its new listing date settle entirely at their last saved value.
+cwic_stock_migrate_books = {
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_asset
+		set_variable = { global.cwic_stock_lots_out^cwic_stock_asset = 0 }
+	}
+	every_country = {
+		limit = { has_country_flag = cwic_stock_portfolio_ready }
+		cwic_stock_init_portfolio = yes
+		cwic_stock_cancel_orders = yes
+		cwic_stock_migrate_lots = yes
+	}
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_asset
+		cwic_stock_read_listing_date = yes
+		if = {
+			limit = { check_variable = { cwic_stock_is_listed = 0 } }
+			set_variable = { global.cwic_stock_quote^cwic_stock_asset = 0 }
+		}
+	}
+	cwic_stock_list_tradable_slots = yes
+	set_variable = { global.cwic_stock_engine = 3 }
+}
+
+cwic_stock_migrate_lots = {
+	set_temp_variable = { cwic_stock_refunds = cwic_stock_carry }
+	for_loop_effect = {
+		end = cwic_stock_lots^num
+		value = cwic_stock_asset
+		if = {
+			limit = { check_variable = { cwic_stock_lots^cwic_stock_asset > 0 } check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } }
+			set_temp_variable = { cwic_stock_old_value = { value = global.cwic_stock_quote^cwic_stock_asset multiply = cwic_stock_lots^cwic_stock_asset } }
+			set_temp_variable = { cwic_stock_unit = { value = global.cwic_stock_quote^cwic_stock_asset divide = 100 multiply = global.cwic_stock_k } }
+			set_temp_variable = { cwic_stock_new_lots = 0 }
+			cwic_stock_read_listing_date = yes
+			if = {
+				limit = { check_variable = { cwic_stock_is_listed = 1 } }
+				set_temp_variable = { cwic_stock_new_lots = { value = cwic_stock_old_value divide = cwic_stock_unit } }
+				set_temp_variable = { cwic_stock_fraction = { value = cwic_stock_new_lots mod = 1 } }
+				subtract_from_temp_variable = { cwic_stock_new_lots = cwic_stock_fraction }
+			}
+			set_temp_variable = { cwic_stock_refund = { value = cwic_stock_new_lots multiply = cwic_stock_unit multiply = -1 add = cwic_stock_old_value } }
+			set_temp_variable = { cwic_stock_basis = cwic_stock_cost^cwic_stock_asset }
+			if = {
+				limit = { check_variable = { cwic_stock_new_lots > 0 } }
+				divide_temp_variable = { cwic_stock_basis = cwic_stock_old_value }
+				multiply_temp_variable = { cwic_stock_basis = cwic_stock_refund }
+			}
+			set_variable = { cwic_stock_lots^cwic_stock_asset = cwic_stock_new_lots }
+			subtract_from_variable = { cwic_stock_cost^cwic_stock_asset = cwic_stock_basis }
+			subtract_from_variable = { cwic_stock_cost_total = cwic_stock_basis }
+			add_to_variable = { cwic_stock_realised = { value = cwic_stock_refund subtract = cwic_stock_basis } }
+			add_to_temp_variable = { cwic_stock_refunds = cwic_stock_refund }
+			add_to_variable = { global.cwic_stock_lots_out^cwic_stock_asset = cwic_stock_new_lots }
+		}
+	}
+	set_variable = { cwic_stock_carry = { value = cwic_stock_refunds mod = 1 } }
+	set_temp_variable = { money_change_temp = { value = cwic_stock_refunds subtract = cwic_stock_carry divide = 1000 } }
+	if = {
+		limit = { check_variable = { money_change_temp > 0 } }
+		cwic_change_money = yes
+	}
+}
