@@ -378,79 +378,197 @@ f('ec12', 'The March Price Cuts', 51, 5, ['ec10|SOV_Stalin_Hold_The_Pavlovian_Se
   d="Every first of March, the Council of Ministers lowers prices.",
   say="Event: State of the Union: The March Price Cuts (stability +5%); monthly expenses +2")
 
-# abroad (bottom, clear of the Troika branch)
+# abroad (bottom, clear of the Troika branch). Rewritten 9 Dec 2026 after review: new content, the old structure dropped;
+# only ids other files use are kept, with new names and rewards where nothing else depends on their effects.
+
+# events for the diplomacy branches
+E_BERLIN = ev(28, 'The Jessup-Malik Talks',
+    "At the United Nations, Ambassador Malik has told the American Jessup that the blockade could end if the Western powers postpone their West German state. The Americans fly 8,000 tonnes a day into Tempelhof; the blockade is costing us more than it costs them.",
+    CONGRESS,
+    [('Lift it on 12 May, and call it a victory.', 'add_political_power = 50 add_threat = -3 ' + OP('USA', 'small_increase')),
+     ('Hold on through another winter.', 'add_threat = 3 add_war_support = 0.03 ' + OP('USA', 'medium_decrease') + ' ' + OP('WGR', 'medium_decrease') + ' ' + COST(2))])
+E_GDR = ev(23, 'Ulbricht or Grotewohl',
+    "The new republic has a president, Pieck, a prime minister, Grotewohl of the old SPD, and a General Secretary, Walter Ulbricht, who spent the war in Moscow and answers to it. Karlshorst asks which of them should run the country.",
+    CONGRESS,
+    [("Ulbricht. He knows who saved him.", 'if = { limit = { country_exists = DDR } DDR = { increase_faction_influence_ULBRICHT_GRUPPE = yes increase_faction_influence_MOSCOW_FACTION = yes add_stability = -0.03 } }'),
+     ("Grotewohl. The Germans need a German face.", 'if = { limit = { country_exists = DDR } DDR = { increase_faction_influence_SPD = yes add_stability = 0.05 } } ' + OP('DDR', 'small_increase'))])
+E_KIM = ev(21, 'Kim Il Sung in Moscow',
+    "Kim has come to Moscow in secret. He swears the South will rise the moment his tanks cross the 38th parallel, and that the Americans will not come. The Leader has read the Acheson speech: Korea is outside the American perimeter.",
+    CONGRESS,
+    [('Yes, if Mao agrees. He will send the infantry, we will send the tanks.', 'set_country_flag = SOV_s49_kim_greenlit KPA = { army_experience = 25 add_equipment_to_stockpile = { type = infantry_equipment amount = 10000 producer = SOV } } ' + OP('KPA', 'large_increase')),
+     ('Not yet. Build the army first.', 'KPA = { add_stability = 0.05 } add_political_power = 25 ' + OP('KPA', 'small_decrease'))])
+E_ZHOU = ev(20, 'Zhou Enlai at Sochi',
+    "The Americans have landed at Inchon and are driving on the Yalu. Zhou Enlai has flown to the Leader's dacha at Sochi: China will send its volunteers only if Soviet aircraft cover them from the first day.",
+    PARADE,
+    [('The MiGs fly from the first day.', OP('PRC', 'large_increase') + ' add_threat = 2 set_country_flag = SOV_s49_air_cover'),
+     ('In two months. Not before.', OP('PRC', 'large_decrease') + ' add_political_power = 50')])
+E_HO = ev(22, "Ho Chi Minh's Long Walk",
+    "Ho Chi Minh has walked through the jungle to China and taken the train to Moscow. The Leader receives him once, and asks why the Vietnamese have not yet carried out a land reform.",
+    CONGRESS,
+    [('Vietnam is Mao\'s business. Let China arm him.', OP('PRC', 'small_increase') + ' ' + OP('VIN', 'small_increase')),
+     ('We will arm the Viet Minh ourselves.', 'if = { limit = { country_exists = VIN } VIN = { add_equipment_to_stockpile = { type = infantry_equipment amount = 5000 producer = SOV } } } ' + OP('VIN', 'large_increase') + ' ' + OP('FRA', 'medium_decrease'))])
+E_DRAVA = ev(24, 'Shots on the Drava',
+    "A Hungarian patrol has fired across the Drava; Yugoslav border guards answered with mortars. This year alone the border has seen more than two hundred incidents.",
+    PARADE,
+    [('Answer with artillery. Let Belgrade feel it.', OP('YUG', 'large_decrease') + ' add_war_support = 0.03 add_threat = 2 if = { limit = { country_exists = HUN } HUN = { army_experience = 10 } }'),
+     ('Tell Rakosi to keep his men in their trenches.', 'add_threat = -1 ' + OP('YUG', 'small_increase'))])
+E_ABADAN = ev(25, 'Tankers for Abadan',
+    "Mossadegh has nationalised the Anglo-Iranian Oil Company and the Royal Navy is stopping every tanker that leaves Abadan. His ambassador asks whether Soviet tankers would sail.",
+    CONGRESS,
+    [('They will sail.', OP('PER', 'large_increase') + ' ' + OP('ENG', 'medium_decrease') + ' add_threat = 1'),
+     ('The Caspian has no outlet to Abadan. Tell him so.', 'add_political_power = 25')])
+E_TUDEH_OK = ev(26, 'The Tudeh Rising',
+    "Tudeh crowds hold the centre of Tehran; officers of the party's secret military network have seized the radio station. The Shah has fled to Baghdad.",
+    PARADE, [('Recognise the new government.', 'if = { limit = { country_exists = PER } PER = { add_popularity = { ideology = communism popularity = 0.25 } add_stability = -0.15 } } ' + OP('PER', 'large_increase'))])
+E_TUDEH_BAD = ev(27, 'The Officers Are Caught',
+    "General Zahedi's police have found a list of six hundred Tudeh officers. The party is broken, and the Shah is stronger than before.",
+    PURGE, [('A pity.', 'if = { limit = { country_exists = PER } PER = { add_popularity = { ideology = communism popularity = -0.05 } } } ' + OP('PER', 'medium_decrease'))])
+E_DOCKERS = ev(29, 'The Marseille Docks',
+    "The CGT dockers of Marseille and Toulon refuse to load arms for Indochina. Maurice Thorez asks Moscow whether the party should call a general strike.",
+    CONGRESS,
+    [('A general strike.', 'if = { limit = { country_exists = FRA } FRA = { set_country_flag = SOV_DOCKER_STRIKES add_stability = -0.05 add_popularity = { ideology = communism popularity = 0.03 } } } ' + OP('FRA', 'medium_decrease')),
+     ('Keep to the peace campaign. No strikes.', 'if = { limit = { country_exists = FRA } FRA = { add_popularity = { ideology = communism popularity = 0.02 } } }')])
+
+# decisions: the purge trials across the camp, and the war plan against Yugoslavia
+TRIAL = lambda tag, i, name, desc: (f'SOV_s49_trial_{i}', name, desc, 50, f'country_exists = {tag}', f'{tag} = {{ check_variable = {{ Sphere_Leader = SOV.id }} }}',
+    f'{tag} = {{ add_stability = 0.05 add_popularity = {{ ideology = communism popularity = 0.03 }} }} {OP(tag, "medium_decrease")} add_to_variable = {{ SOV_s49_trials = 1 tooltip = SOV_s49_trials_tt }}', 3)
+DECISIONS = [
+    ('SOV_s49_titoists_cat', 'Titoists in the People\'s Democracies', 'generic_operation', F('SOV_s49_cominform'), [
+        TRIAL('HUN', 'rajk', 'The Rajk Trial', 'Laszlo Rajk, Hungary\'s foreign minister, confesses in Budapest to spying for Tito and the Americans.'),
+        TRIAL('BUL', 'kostov', 'The Kostov Trial', 'Traicho Kostov, Bulgaria\'s deputy premier, retracts his confession in court. He is hanged anyway.'),
+        TRIAL('ALB', 'xoxe', 'The Fall of Koci Xoxe', 'Hoxha\'s interior minister, the man of the Yugoslav connection, is shot in Tirana.'),
+        TRIAL('POL', 'gomulka', 'Arrest Gomulka', 'Wladyslaw Gomulka, Poland\'s \'national\' communist, is arrested. Bierut will not put him on trial.'),
+        TRIAL('ROM', 'patrascanu', 'The Patrascanu Case', 'Lucretiu Patrascanu, who led the Romanian party through the war, is held without trial as a Titoist.'),
+    ]),
+    ('SOV_s49_yugoslavia_cat', 'The Liberation of Yugoslavia', 'generic_operation', F('SOV_s49_yug_open'), [
+        ('SOV_s49_yug_buildup', 'Build Up on the Yugoslav Border', 'Hungary doubles its army; Soviet divisions move into Hungary, Romania and Bulgaria.', 75, None, 'country_exists = YUG',
+         ' '.join(f'if = {{ limit = {{ country_exists = {t} }} {t} = {{ army_experience = 10 capital_scope = {{ create_unit = {{ division = "division_template = \\"Strelkovaya Diviziya\\" start_experience_factor = 0.3" owner = SOV }} }} }} }}' for t in ('HUN', 'ROM', 'BUL'))
+         + ' set_country_flag = SOV_s49_yug_buildup add_war_support = 0.05 ' + OP('YUG', 'large_decrease'), 2),
+        ('SOV_s49_yug_war', 'Liberate Yugoslavia', 'The camp marches on Tito. Hungary, Romania and Bulgaria join the war.', 100, F('SOV_s49_yug_buildup'), 'country_exists = YUG NOT = { has_war_with = YUG }',
+         'declare_war_on = { target = YUG type = topple_government } ' + ' '.join(f'if = {{ limit = {{ country_exists = {t} }} {t} = {{ add_to_war = {{ targeted_alliance = SOV enemy = YUG }} }} }}' for t in ('HUN', 'ROM', 'BUL')), 0),
+    ]),
+]
+
+# Asia
 f('ab0', 'The Chinese Revolution', 36, 13, av=DATE('1949.10.1', 'The People\'s Republic has been proclaimed (1 October 1949)'), rew=[OP('PRC', 'medium_increase'), 'add_political_power = 25'],
   d="Mao has proclaimed the People's Republic from the Gate of Heavenly Peace. Six hundred million Chinese have joined the camp, and Mao is not a man who takes orders.",
   say="Chinese opinion up. Opens Asia")
-f('SOV_Stalin_The_Sino_Soviet_Treaty_of_Friendship_Alliance_and_Mutual_Assistance', 'The Sino-Soviet Treaty', 34, 14, ['ab0'], av=DATE('1950.2.14', 'It is after 14 February 1950'),
-  rew=[old_part('SOV_Stalin_Soviet_Loan_to_China', 'completion_reward'), 'news_event = { id = SOV_PRC_Treaty.1 days = 1 }', E_TREATY],
-  d="Thirty years of friendship, alliance and mutual assistance, and a loan of $300 million at one per cent.",
-  say="A loan to China (from the old tree). Event: keep Port Arthur and the Xinjiang companies (access, a refinery at Alma-Ata) or hand them back")
-f('SOV_Recognize_NV_Sovereignty', 'Recognise the Viet Minh', 36, 14, ['ab0'], days=35, av=DATE('1950.1.30', 'It is after 30 January 1950'), rew=[old_part('SOV_Recognize_NV_Sovereignty', 'completion_reward')],
-  d="Ho Chi Minh has walked to Moscow through China to ask for recognition.",
-  say="Kept from the old tree: recognition of the Democratic Republic of Vietnam")
-f('SOV_Stalin_Prepare_For_the_Korean_War', "Arm Kim Il Sung", 38, 14, ['ab0'], av=DATE('1950.1.30', 'It is after 30 January 1950'),
-  rew=[old_part('SOV_Stalin_Prepare_For_the_Korean_War', 'completion_reward')],
-  d="Kim has asked forty-eight times. On 30 January the Leader cables Pyongyang: he is ready to help.",
-  say="Kept from the old tree: money and buildings for North Korea")
-f('SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps', 'The 64th Fighter Aviation Corps', 38, 15, ['SOV_Stalin_Prepare_For_the_Korean_War'],
+f('SOV_Stalin_The_Sino_Soviet_Treaty_of_Friendship_Alliance_and_Mutual_Assistance', "Mao's Price", 34, 14, ['ab0'], av=DATE('1950.2.14', 'It is after 14 February 1950'),
+  rew=['news_event = { id = SOV_PRC_Treaty.1 days = 1 }', E_TREATY],
+  d="Thirty years of friendship, alliance and mutual assistance, signed after two months of haggling over a railway, two ports and the tungsten of Xinjiang.",
+  say="Event: keep Port Arthur and the Xinjiang companies (military access, a refinery at Alma-Ata, Chinese opinion down) or hand them back")
+f('a7', 'The 156 Projects', 34, 15, ['SOV_Stalin_The_Sino_Soviet_Treaty_of_Friendship_Alliance_and_Mutual_Assistance'],
+  rew=['if = { limit = { country_exists = PRC } PRC = { random_owned_controlled_state = { add_extra_state_shared_building_slots = 2 add_building_construction = { type = industrial_complex level = 2 instant_build = yes } } '
+       'random_owned_controlled_state = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = arms_factory level = 1 instant_build = yes } } add_tech_bonus = { name = SOV_s49_specialists bonus = 0.5 uses = 2 category = industry } } } ',
+       OP('PRC', 'large_increase'), COST(2)],
+  d="Soviet engineers will build China's first heavy industry: steel at Anshan, tractors at Luoyang, aircraft at Shenyang. 10,000 specialists go east.",
+  say="China gains two civilian factories, a military factory and an industry research bonus x2; Chinese opinion up; monthly expenses +2")
+f('SOV_Recognize_NV_Sovereignty', "Ho Chi Minh's Long Walk", 36, 14, ['ab0'], days=35, av=DATE('1950.1.30', 'It is after 30 January 1950'),
+  rew=[old_part('SOV_Recognize_NV_Sovereignty', 'completion_reward'), E_HO],
+  d="The Democratic Republic of Vietnam asks to be recognised. Its president has come to Moscow on foot and by train.",
+  say="Vietnam is recognised. Event: leave Vietnam to Mao, or arm the Viet Minh ourselves (5,000 rifles, French opinion down)")
+f('SOV_Stalin_Prepare_For_the_Korean_War', "Kim's Forty-Eight Telegrams", 38, 14, ['ab0'], av=DATE('1950.1.30', 'It is after 30 January 1950'),
+  rew=[old_part('SOV_Stalin_Prepare_For_the_Korean_War', 'completion_reward'), E_KIM],
+  d="Kim Il Sung has asked forty-eight times. On 30 January the Leader cables Pyongyang: he is ready to help.",
+  say="Money and buildings for North Korea. Event: yes, if Mao agrees (10,000 rifles, army experience), or not yet")
+f('SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps', 'Zhou Enlai at Sochi', 38, 15, ['SOV_Stalin_Prepare_For_the_Korean_War'], days=35,
   av=('The Korean War is being fought', 'has_global_flag = korean_war'),
-  rew=[old_part('SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps', 'completion_reward'), AT(408, 'air_base', 2)],
-  d="Soviet pilots in Chinese uniforms fly MiG-15s from Andong over 'MiG Alley'.",
-  say="Kept from the old tree (timed idea, volunteers); air bases +2 at Vladivostok. Needs the war")
-f('ab5', 'Prolong the War', 37, 16, ['SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps'], ex=['ab6'], days=35, av=DATE('1951.7.10', 'Armistice talks have opened at Kaesong (10 July 1951)'),
-  rew=['set_country_flag = SOV_st_prolong_korea', 'KPA = { add_equipment_to_stockpile = { type = infantry_equipment amount = 5000 producer = SOV } }', 'add_war_support = 0.03'],
-  d="Every month the Americans bleed in Korea is a month they are not in Europe.", say="5,000 rifles for the Korean army; war support +3%")
-f('ab6', 'Seek an Armistice', 39, 16, ['SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps'], ex=['ab5'], days=35, av=DATE('1951.7.10', 'Armistice talks have opened at Kaesong (10 July 1951)'),
-  rew=['set_country_flag = SOV_st_korea_armistice', 'add_political_power = 75', OP('PRC', 'small_increase')],
-  d="The front has not moved in a year. The Chinese want peace.", say="Political power +75; Chinese opinion up")
-f('ab7', 'Lift the Berlin Blockade', 44, 13, days=35, rew=['add_political_power = 50', 'add_threat = -3', OP('USA', 'small_increase')],
-  d="Eleven months of the airlift have broken nothing but our reputation. The barriers at Helmstedt go up on 12 May.",
-  say="Political power +50, world threat -3")
-f('SOV_Stalin_The_German_Question', 'The German Democratic Republic', 43, 14, ['ab7'], av=DATE('1949.10.7', 'It is after 7 October 1949'),
-  rew=[old_part('SOV_Stalin_Reinforce_Communist_Ideals_In_East_Germany', 'completion_reward'), 'add_faction_power_projection = 10'],
-  d="Pieck and Grotewohl proclaim a German state in the Soviet zone.", say="East German stability and communist popularity up; weapons for the GDR")
-f('SOV_Stalin_Interfere_in_the_1949_West_German_Election', 'The West German Elections', 45, 14, ['ab7'], days=35, rew=[old_part('SOV_Stalin_Interfere_in_the_1949_West_German_Election', 'completion_reward')],
+  rew=[old_part('SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps', 'completion_reward'), AT(408, 'air_base', 2), E_ZHOU],
+  d="China will fight in Korea, if we cover it from the air.",
+  say="The 64th Fighter Aviation Corps (timed idea, volunteers), air bases +2 at Vladivostok. Event: air cover from the first day (Chinese opinion up, threat +2) or in two months")
+f('ab5', 'Bleed the Americans', 37, 16, ['SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps'], ex=['ab6'], days=35, av=DATE('1951.7.10', 'Armistice talks have opened at Kaesong (10 July 1951)'),
+  rew=['set_country_flag = SOV_st_prolong_korea', 'KPA = { add_equipment_to_stockpile = { type = infantry_equipment amount = 5000 producer = SOV } }', 'if = { limit = { country_exists = USA } USA = { add_stability = -0.03 add_war_support = -0.05 } }', OP('PRC', 'small_decrease')],
+  d="Every month the Americans bleed in Korea is a month they are not in Europe. The prisoner question can be argued for years.",
+  say="5,000 rifles for Korea; American stability -3% and war support -5%; Chinese opinion down")
+f('ab6', 'The Panmunjom Talks', 39, 16, ['SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps'], ex=['ab5'], days=35, av=DATE('1951.7.10', 'Armistice talks have opened at Kaesong (10 July 1951)'),
+  rew=['set_country_flag = SOV_st_korea_armistice', 'add_political_power = 75', 'add_threat = -2', OP('PRC', 'medium_increase')],
+  d="The front has not moved in a year, and the Chinese want peace.", say="Political power +75, threat -2; Chinese opinion up")
+
+# Germany
+f('ab7', 'Lift the Berlin Blockade', 43, 13, days=35, rew=[E_BERLIN],
+  d="Eleven months of the airlift have broken nothing but our reputation.", say="Event: lift it on 12 May (threat -3) or hold on through another winter (threat +3, war support, expenses)")
+f('SOV_Stalin_The_German_Question', 'The German Democratic Republic', 42, 14, ['ab7'], av=DATE('1949.10.7', 'It is after 7 October 1949'),
+  rew=['add_faction_power_projection = 10', E_GDR],
+  d="Pieck and Grotewohl proclaim a German state in the Soviet zone.", say="Event: back Ulbricht (the Moscow faction gains in the SED) or Grotewohl (East German stability)")
+f('SOV_Stalin_Interfere_in_the_1949_West_German_Election', 'The West German Elections', 44, 14, ['ab7'], days=35, rew=[old_part('SOV_Stalin_Interfere_in_the_1949_West_German_Election', 'completion_reward')],
   d="Adenauer's Christian Democrats or Schumacher's Social Democrats: either way, the MGB has money for the KPD.",
-  say="Kept from the old tree: the MGB report on the West German elections (interfere or stay out)", ai=RULE('SOV_1949_german_election', 'SOV_GER49_INTERFERE', False))
+  say="The MGB report on the West German elections: interfere or stay out (game rule SOV_1949_german_election)", ai=RULE('SOV_1949_german_election', 'SOV_GER49_INTERFERE', False))
+f('g3', 'SAG Wismut', 41, 15, ['SOV_Stalin_The_German_Question'],
+  rew=['add_nuclear_bombs = 1', TB('nuclear_weapons'), 'if = { limit = { country_exists = DDR } DDR = { add_stability = -0.05 } } ' + OP('DDR', 'medium_decrease')],
+  d="200,000 Germans dig uranium in the Erzgebirge for the Soviet bomb, under armed guard, in mines with no ventilation.",
+  say="A nuclear bomb; nuclear weapons research bonus; East German stability -5%, opinion down")
 f('ab9', "The Barracked People's Police", 43, 15, ['SOV_Stalin_The_German_Question'], av=DATE('1952.7.1', 'It is after 1 July 1952'),
   rew=['set_country_flag = SOV_st_kvp_founded', 'if = { limit = { country_exists = DDR } DDR = { army_experience = 25 add_equipment_to_stockpile = { type = infantry_equipment amount = 5000 producer = SOV } } }'],
   d="An East German army in all but name: 50,000 men in barracks, in Soviet-pattern uniforms.", say="The GDR gains 5,000 rifles and army experience")
-f('ab10', 'The Slánský Trial', 45, 15, ['SOV_Stalin_Interfere_in_the_1949_West_German_Election|SOV_Stalin_The_German_Question'], days=35, av=DATE('1952.11.20', 'It is after 20 November 1952'), rew=[E_SLANSKY],
-  d="Prague prepares the largest show trial in the camp.", say="Event: eleven death sentences (camp stability) or prison terms")
-f('SOV_Stalin_The_Percentage_Agreement', 'The Percentage Agreements', 48, 13, rew=[old_part('SOV_Stalin_The_Percentage_Agreement', 'completion_reward')],
-  d="Ninety per cent for Britain in Greece, ninety per cent for us in Romania, as the Leader wrote on Churchill's napkin.",
-  say="Kept from the old tree: the Greek Civil War choice (follow the agreements or intervene)")
-f('SOV_yugoslavian_split', 'The Tito-Stalin Split', 52, 13, rew=[old_part('SOV_yugoslavian_split', 'completion_reward')],
-  d="'I will shake my little finger, and there will be no more Tito.' Tito is still there.", say="Kept from the old tree: the Yugoslav embargo")
-f('SOV_demand_tito_obediance', "Demand Tito's Obedience", 51, 14, ['SOV_yugoslavian_split'], ex=['SOV_lift_the_blockade'], rew=[old_part('SOV_demand_tito_obediance', 'completion_reward')],
-  d="One more letter from the Central Committee, one more chance to recant.", say="Kept from the old tree: an ultimatum to Belgrade", ai=RULE('SOV_yugoslavia_question', 'SOV_YUG_OBEDIENCE', True))
-f('SOV_lift_the_blockade', 'Lift the Yugoslav Blockade', 53, 14, ['SOV_yugoslavian_split'], ex=['SOV_demand_tito_obediance'], rew=[old_part('SOV_lift_the_blockade', 'completion_reward')],
-  d="The blockade has hurt Bulgaria and Hungary more than Yugoslavia.", say="Kept from the old tree: the embargo ends and Yugoslavia is invited back", ai=RULE('SOV_yugoslavia_question', 'SOV_YUG_RECONCILIATION', False))
-f('ab14', 'The Grigulevich Plan', 51, 15, ['SOV_demand_tito_obediance'], av=DATE('1952.6.1', 'It is after June 1952'), rew=[E_TITO],
+f('g5', 'Build Socialism in the GDR', 45, 15, ['SOV_Stalin_The_German_Question|SOV_Stalin_Interfere_in_the_1949_West_German_Election'], av=DATE('1952.7.9', 'It is after 9 July 1952'),
+  rew=['set_country_flag = SOV_s49_gdr_hardline', 'if = { limit = { country_exists = DDR } DDR = { add_popularity = { ideology = communism popularity = 0.05 } add_stability = -0.10 increase_faction_influence_ULBRICHT_GRUPPE = yes } }', 'add_faction_power_projection = 10'],
+  d="Ulbricht's Second Party Conference: collective farms, heavy industry, higher work norms, and the churches' youth groups banned.",
+  say="East German communist popularity +5%, stability -10%; the Ulbricht group gains")
+
+# the camp: Cominform discipline
+f('c0', 'The Cominform Resolution', 47, 13, av=DATE('1949.11.29', 'It is after 29 November 1949'),
+  rew=['set_country_flag = SOV_s49_cominform', 'add_political_power = 50', OP('YUG', 'medium_decrease')],
+  d="'The Yugoslav Communist Party in the power of murderers and spies.' Every party in the camp must now find its own Titoists.",
+  say="Opens the decisions Titoists in the People's Democracies: show trials in Hungary, Bulgaria, Albania, Poland and Romania")
+f('c1', 'The Sovroms', 46, 14, ['c0'],
+  rew=[COST(-3), 'if = { limit = { country_exists = ROM } ROM = { add_stability = -0.03 } } ' + OP('ROM', 'medium_decrease'), 'if = { limit = { country_exists = HUN } HUN = { add_stability = -0.02 } } ' + OP('HUN', 'small_decrease')],
+  d="Sovrompetrol, Sovromtransport, Sovromlemn: half-Soviet companies that take Romanian oil and Hungarian bauxite as reparations in all but name.",
+  say="Monthly expenses -3; Romanian and Hungarian stability and opinion down")
+f('ab10', 'The Slansky Trial', 48, 14, ['c0'], days=35, av=DATE('1952.11.20', 'It is after 20 November 1952'), rew=[E_SLANSKY, 'add_to_variable = { SOV_s49_trials = 1 tooltip = SOV_s49_trials_tt }'],
+  d="Prague prepares the largest show trial in the camp.", say="Counts as a trial. Event: eleven death sentences (camp stability) or prison terms")
+f('c3', 'The Camp Purged', 47, 15, ['c1|ab10'], av=('Three Titoists have been tried', 'check_variable = { SOV_s49_trials > 2 }'),
+  rew=['every_country = { limit = { check_variable = { Sphere_Leader = SOV.id } } add_stability = 0.05 add_popularity = { ideology = communism popularity = 0.05 } }', 'add_political_power = 100'],
+  d="From Tirana to Warsaw, every party has been cleansed of its 'national' communists. No one in the camp will follow Tito.",
+  say="Every sphere member: stability +5%, communist popularity +5%. Needs three trials")
+f('c4', 'The Stockholm Appeal', 49, 15, ['c0'], av=DATE('1950.3.19', 'It is after 19 March 1950'),
+  rew=[' '.join(f'if = {{ limit = {{ country_exists = {t} }} {t} = {{ add_popularity = {{ ideology = communism popularity = 0.02 }} }} }}' for t in ('FRA', 'ITA', 'BEL', 'HOL', 'ENG', 'WGR')), 'add_threat = -2', E_DOCKERS],
+  d="'We demand the outlawing of atomic weapons.' 500 million signatures, collected by the Partisans of Peace from Paris to Shanghai.",
+  say="Communist popularity +2% in six Western countries; threat -2. Event: the Marseille dockers (a general strike in France or the peace campaign)")
+
+# the Balkans: Greece (event-completed outcomes, kept) and Tito
+f('SOV_Stalin_The_Percentage_Agreement', 'The Greek Question', 51, 13, rew=[old_part('SOV_Stalin_The_Percentage_Agreement', 'completion_reward')],
+  d="Ninety per cent for Britain in Greece, as the Leader wrote on Churchill's napkin. The Democratic Army is retreating into Albania.",
+  say="The Greek Civil War choice: keep to the agreement or intervene (game rule SOV_greek_civil_war)")
+f('SOV_yugoslavian_split', 'The Cominform Embargo', 55, 13, rew=[old_part('SOV_yugoslavian_split', 'completion_reward')],
+  d="'I will shake my little finger, and there will be no more Tito.' Tito is still there.", say="Trade with Yugoslavia stops across the camp")
+f('SOV_demand_tito_obediance', 'The Hungarian Build-Up', 54, 14, ['SOV_yugoslavian_split'], ex=['SOV_lift_the_blockade'],
+  rew=['set_country_flag = SOV_s49_yug_open', 'if = { limit = { country_exists = HUN } HUN = { army_experience = 25 add_equipment_to_stockpile = { type = infantry_equipment amount = 10000 producer = SOV } } }', OP('YUG', 'large_decrease')],
+  d="Rakosi will raise Hungary's army to 200,000 men, and Soviet planners draw arrows to Belgrade.",
+  say="Hungary gains 10,000 rifles and army experience. Opens the decisions The Liberation of Yugoslavia (a build-up, then war with Hungary, Romania and Bulgaria)",
+  ai=RULE('SOV_yugoslavia_question', 'SOV_YUG_OBEDIENCE', True))
+f('SOV_lift_the_blockade', 'Make Peace with Belgrade', 56, 14, ['SOV_yugoslavian_split'], ex=['SOV_demand_tito_obediance'], rew=[old_part('SOV_lift_the_blockade', 'completion_reward')],
+  d="The embargo has hurt Bulgaria and Hungary more than Yugoslavia.", say="The embargo ends and Yugoslavia is invited back", ai=RULE('SOV_yugoslavia_question', 'SOV_YUG_RECONCILIATION', False))
+f('t3', 'Border Incidents', 53, 15, ['SOV_demand_tito_obediance'], days=35, rew=[E_DRAVA],
+  d="Patrols, mines and mortar fire along the Danube, the Drava and the Timok.", say="Event: answer with artillery (war support, threat +2) or restrain Rakosi")
+f('ab14', 'The Grigulevich Plan', 55, 15, ['SOV_demand_tito_obediance'], av=DATE('1952.6.1', 'It is after June 1952'), rew=[E_TITO],
   d="The MGB has a man in Belgrade.", say="Event: send the assassin (40%: Tito dies and Yugoslavia joins the sphere; 60%: exposed, threat +2) or recall him")
-f('ab18', 'The Iranian Oil Crisis', 52, 16, ['SOV_lift_the_blockade|SOV_demand_tito_obediance'], av=DATE('1951.5.1', 'Iran has nationalised its oil (May 1951)'),
-  rew=['add_political_power = 25'], d="Mossadegh has nationalised the Anglo-Iranian Oil Company. The Tudeh has 20,000 members in Tehran.", say="Opens the Iranian choice")
-f('ab19', 'Back Mossadegh', 51, 17, ['ab18'], ex=['ab20'], rew=[OP('PER', 'medium_increase'), 'add_political_power = 25'],
-  d="A bourgeois nationalist, but he is fighting the British.", say="Iranian opinion up")
-f('ab20', 'Back the Tudeh', 53, 17, ['ab18'], ex=['ab19'], rew=[OP('PER', 'small_decrease'), 'set_country_flag = SOV_st_backs_tudeh', 'if = { limit = { country_exists = PER } PER = { add_popularity = { ideology = communism popularity = 0.05 } add_stability = -0.05 } }'],
-  d="The Tudeh is our party. Mossadegh is not.", say="Communist popularity +5% in Iran, Iranian stability -5%")
+
+# Iran
+f('ab18', 'The Abadan Crisis', 57, 16, ['SOV_lift_the_blockade|ab14'], days=35, av=DATE('1951.5.1', 'Iran has nationalised its oil (May 1951)'), rew=[E_ABADAN],
+  d="Mossadegh against the Anglo-Iranian Oil Company, and the Royal Navy in the Gulf.", say="Event: send Soviet tankers (Iranian opinion up, British down) or not")
+f('ab19', 'Back Mossadegh', 56, 17, ['ab18'], ex=['ab20'], rew=[OP('PER', 'medium_increase'), 'add_political_power = 25', 'if = { limit = { country_exists = PER } PER = { add_stability = 0.05 } }'],
+  d="A bourgeois nationalist, but he is fighting the British.", say="Iranian opinion and stability up")
+f('ab20', 'The Tudeh Officers', 58, 17, ['ab18'], ex=['ab19'],
+  rew=['set_country_flag = SOV_st_backs_tudeh', 'if = { limit = { country_exists = PER } PER = { add_popularity = { ideology = communism popularity = 0.05 } add_stability = -0.05 } }',
+       GAMBLE(26, 27, 30, 240, tt('SOV_s49_ab20_tt', 'In eight months the Tudeh will rise, or be caught.'))],
+  d="Six hundred officers of the Iranian army belong to the Tudeh's secret military organisation. They are waiting for a signal.",
+  say="Communist popularity +5% in Iran. Eight months later: the Tudeh rising (30%: communists +25%, the Shah flees) or the network is caught")
 
 # outcomes completed by events in SovietUnion_Focus_Events.txt (sov_percentage_agreement.1, sov_turkey_in_nato.*): kept block for block
-keep('SOV_Stalin_Follow_the_Percentage_Agreements', 47, 14, ['SOV_Stalin_The_Percentage_Agreement'], name='Work within the Agreements', say='Completed by the Percentage Agreements event: kept from the old tree')
-keep('SOV_Stalin_Soviet_Intervention_in_the_Greek_Civil_War', 49, 14, ['SOV_Stalin_The_Percentage_Agreement'], name='Throw away the Agreements', say='Completed by the Percentage Agreements event: kept from the old tree')
-keep('SOV_Turkish_NATO_Application', 56, 13, name="Turkey's NATO Application", say='Kept from the old tree; the Turkish crisis events complete it and the four below')
-keep('SOV_Turkey_Fold', 55, 14, ['SOV_Turkish_NATO_Application'], name='Turkey Folds', say='Completed by event: kept from the old tree')
-keep('SOV_Turkey_Defiance', 57, 14, ['SOV_Turkish_NATO_Application'], name='Turkish Defiance', say='Completed by event: kept from the old tree')
-keep('SOV_Demand_Turkish_Subordination', 55, 15, ['SOV_Turkey_Fold'], name='Demand Turkish Subordination', say='Kept from the old tree (game rule SOV_turkey_question)')
-keep('SOV_Soviet_Turkish_Friendship_Treaty', 57, 15, ['SOV_Turkey_Defiance'], name='Soviet-Turkish Treaty of Friendship', say='Kept from the old tree: the claims on Kars and Ardahan dropped')
+keep('SOV_Stalin_Follow_the_Percentage_Agreements', 50, 14, ['SOV_Stalin_The_Percentage_Agreement'], name='Work within the Agreements', say='Completed by the Greek event')
+keep('SOV_Stalin_Soviet_Intervention_in_the_Greek_Civil_War', 52, 14, ['SOV_Stalin_The_Percentage_Agreement'], name='Throw away the Agreements', say='Completed by the Greek event')
+keep('SOV_Turkish_NATO_Application', 59, 13, name="Turkey's NATO Application", say='The Turkish crisis: completed by its events, with the four below')
+keep('SOV_Turkey_Fold', 58, 14, ['SOV_Turkish_NATO_Application'], name='Turkey Folds', say='Completed by event')
+keep('SOV_Turkey_Defiance', 60, 14, ['SOV_Turkish_NATO_Application'], name='Turkish Defiance', say='Completed by event')
+keep('SOV_Demand_Turkish_Subordination', 58, 15, ['SOV_Turkey_Fold'], name='Demand Turkish Subordination', say='Game rule SOV_turkey_question')
+keep('SOV_Soviet_Turkish_Friendship_Treaty', 60, 15, ['SOV_Turkey_Defiance'], name='Soviet-Turkish Treaty of Friendship', say='The claims on Kars and Ardahan dropped')
 
 # after Stalin: the Troika route's focuses in this tree, carried over block for block (they need stalin_dead)
 keep('SOV_krushchev_visit_china', 33, 18, ['SOV_Stalin_The_Sino_Soviet_Treaty_of_Friendship_Alliance_and_Mutual_Assistance'], name='[SOV.GetLeader] Visits China', say='After Stalin: kept from the old tree')
 keep('SOV_india_burma_afghanistan_visit', 35, 18, ['SOV_Recognize_NV_Sovereignty'], name='India, Burma, Afghanistan visit', say='After Stalin: kept from the old tree')
 keep('SOV_establish_the_warsaw_pact', 43, 18, ['ab9'], name='Establish the Warsaw Pact', say='After Stalin: kept from the old tree')
-keep('SOV_Stalin_Propose_a_neutral_unified_Austria', 45, 18, ['ab10'], name='Propose a Neutral Unified Austria', say='After 1954: kept from the old tree (game rule SOV_austria_question)')
-keep('SOV_Stalin_Delay_Austrian_Independence', 47, 18, ['ab10'], name='Establish a Socialist Austria', say='After 1954: kept from the old tree (game rule SOV_austria_question)')
+keep('SOV_Stalin_Propose_a_neutral_unified_Austria', 45, 18, ['g5'], name='Propose a Neutral Unified Austria', say='After 1954: kept from the old tree (game rule SOV_austria_question)')
+keep('SOV_Stalin_Delay_Austrian_Independence', 47, 18, ['g5'], name='Establish a Socialist Austria', say='After 1954: kept from the old tree (game rule SOV_austria_question)')
 
 BY = {x['id']: x for x in T}
 for x in T:
@@ -471,13 +589,15 @@ FIX = {'sp0': 'GFX_generic_focus_ussr_stalin', 'sp2': 'GFX_SOV_return_stalin_sta
        'SOV_Stalin_Further_Investigate_The_Mingrelian_Affair': 'GFX_Stalin_Further_Investigate_The_Mingrelian_Affair', 'SOV_Stalin_Lean_on_Beria': 'GFX_Establish_the_Malenkov_Khrushchev_and_Beria_Troika',
        'or6': 'GFX_SOV_reorg_kgb', 'co0': 'GFX_generic_focus_ussr_moscow_line', 'SOV_Stalin_Elevate_Malenkov': 'GFX_SOV_malenkov_premier', 'co2': 'GFX_SOV_development_of_virgin_and_fallow_lands',
        'co3': 'GFX_Replace_Molotov_With_Kosygin', 'co4': 'GFX_SOV_return_stalin_agroculture_methods', 'co5': 'GFX_Reshuffle_the_politburo',
-       'ar0': 'GFX_Generic_Stalin', 'ar1': 'GFX_Stalin_Catch_Up_with_Western_Atomic_Research', 'ar3': 'GFX_Tu_16', 'ar4': 'GFX_focus_soviet_mig_15', 'ar5': 'GFX_T_55', 'ar6': 'GFX_BluewaterNavy',
+       'ar0': 'GFX_Generic_Stalin', 'ar1': 'GFX_Nuclear_war', 'ar3': 'GFX_Tu_16', 'ar4': 'GFX_focus_soviet_mig_15', 'ar5': 'GFX_T_55', 'ar6': 'GFX_BluewaterNavy',
        'ar7': 'GFX_hydrogen_bomb', 'ar9': 'GFX_Purchase_BTR_60s', 'ar10': 'GFX_Battleship', 'ar11': 'GFX_SOV_Improve_Ground_Based_Air_Defence_Network', 'ar12': 'GFX_goal_ussr_comecon',
        'ec1': 'GFX_Irrigation_Canals', 'ec2': 'GFX_SOV_Continue_Stalins_Central_Asian_Canals', 'ec5': 'GFX_SOV_finish_the_volzhskaya_hydroelectric_power_station',
        'ec6': 'GFX_SOV_commission_more_hydroelectric_power_plants', 'ec7': 'GFX_karakum_canal', 'ec8': 'GFX_Hydroelectric_Dam_Development', 'ec9': 'GFX_Build_New_Railways',
-       'ec12': 'GFX_SOV_Analyse_the_results_of_stalin_five_years_plan', 'ab0': 'GFX_PRC_50s_Guaranteeing_the_leadership_of_the_USSR_in_the_socialist_camp',
+       'ec12': 'GFX_SOV_Analyse_the_results_of_stalin_five_years_plan', 'ab0': 'GFX_Sino_Korean_Deal',
        'SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps': 'GFX_SOV_adopt_the_mig_15', 'ab5': 'GFX_focus_korean_war', 'ab6': 'GFX_KoreanDMZCrisis', 'ab14': 'GFX_kill_tito',
-       'SOV_demand_tito_obediance': 'GFX_Crush_Yugoslavia', 'SOV_lift_the_blockade': 'GFX_Develop_Yugoslavia'}
+       'SOV_demand_tito_obediance': 'GFX_Crush_Yugoslavia', 'SOV_lift_the_blockade': 'GFX_Develop_Yugoslavia', 'a7': 'GFX_PRC_50s_Guaranteeing_the_leadership_of_the_USSR_in_the_socialist_camp',
+       'g3': 'GFX_Stalin_Catch_Up_with_Western_Atomic_Research', 'c0': 'GFX_SOV_dissolve_the_cominform', 'c3': 'GFX_Purge_Disloyal_Officers_1', 'c1': 'GFX_SOV_Overhual_Oil_Refineries_in_the_Caucasus',
+       'ab7': 'GFX_Accept_Free_City_of_Berlin', 't3': 'GFX_Yugoslav_Soldiers', 'ab20': 'GFX_TheIranianCrisis'}
 used = set(FIX.values())
 for x in T:
     oi = re.search(r'\n\t\ticon = (\w+)', OLD[x['id']]).group(1) if x['id'] in OLD else None
@@ -539,7 +659,7 @@ def ideas_text():
 def draft_html(path):
     X, Y, W, H = 92, 118, 168, 96
     x0 = 0; mx, my = max(x['x'] for x in T), max(x['y'] for x in T)
-    col = lambda x: '#555' if x.get('keep') else {'sp': '#7a1f1f', 'or': '#3a3a5c', 'co': '#6b4e16', 'ar': '#2f4f2f', 'ec': '#4b3a22', 'ab': '#1f4a5a'}.get(x['id'][:2], None) or {
+    col = lambda x: '#555' if x.get('keep') else '#1f4a5a' if x['y'] >= 12 and x['x'] != 39 else {'sp': '#7a1f1f', 'or': '#3a3a5c', 'co': '#6b4e16', 'ar': '#2f4f2f', 'ec': '#4b3a22', 'ab': '#1f4a5a'}.get(x['id'][:2], None) or {
         'SOV_Stalin_P': '#7a1f1f', 'SOV_Stalin_1': '#7a1f1f', 'SOV_Stalin_A': '#7a1f1f'}.get(x['id'][:12], '#1f4a5a' if x['y'] >= 12 else '#3a3a5c' if x['x'] < 39 else '#6b4e16' if x['x'] < 47 else '#4b3a22')
     px = lambda v: (v - x0) * X + 20
     svg = []
@@ -588,7 +708,13 @@ if __name__ == '__main__':
     gg.w('common/national_focus/SOV_Stalin_tree.txt', tree)
     gg.w('common/ideas/SOV_Stalin_1949_ideas.txt', ideas_text())
     gg.w('common/scripted_effects/SOV_Stalin_1949_Effects.txt', sotu_effects())
+    cats, decs, dloc = [], [], []
+    for cat, title, ic, vis, items in DECISIONS:
+        c_, d_, l_ = rich.decisions_text(cat, title, ic, vis, items); cats.append(c_); decs.append(d_); dloc += l_
+    gg.w('common/decisions/categories/SOV_Stalin_1949_categories.txt', '# Generated by stalin/v6.py.\n' + '\n'.join(cats))
+    gg.w('common/decisions/SOV_Stalin_1949_decisions.txt', '# Generated by stalin/v6.py.\n' + '\n'.join(decs))
     evt, eloc = events()
+    eloc += dloc
     gg.w('events/SOV_Stalin_1949_Tree.txt', evt)
     q = lambda s: s.replace('"', "'")
     loc = ['﻿l_english:', ' # The Stalin tree, 1949-1953. Generated by stalin/v6.py.']
@@ -609,6 +735,7 @@ if __name__ == '__main__':
     for n, (name, _, _) in SOTU_DEF.items(): loc += [f' {n}:0 "{q(name)}"', f' {n}_desc:0 ""']
     loc += [f' {k}:0 "{q(v)}"' for k, v in list(PTT.items()) + list(LATER_TT.items())] + [
         ' SOV_s49_count_tt:0 "§YPresidium seats§!: Malenkov\'s [?SOV_succ_seats_2], Beria\'s [?SOV_succ_seats_3], Khrushchev\'s [?SOV_succ_seats_4]. If Beria\'s faction holds the most when the Leader dies, Beria takes power."',
+        ' SOV_s49_trials_tt:0 "Titoists tried in the camp: $RIGHT|+=0$ (now [?SOV_s49_trials])."',
         ' SOV_s49_survives_tt:0 "§GWhen the Leader falls ill in March 1953, he survives.§!"']
     gg.w('localisation/english/SOV_Stalin_1949_l_english.yml', '\n'.join(loc) + '\n', bom=True)
     dup = [i for i in set(x['icon'] for x in T) if sum(1 for y in T if y['icon'] == i) > 1]; print('repeated icons:', dup, [y['id'] for y in T if y['icon'] in dup])
