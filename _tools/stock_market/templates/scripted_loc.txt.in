@@ -1,4 +1,202 @@
 defined_text = {
+	name = GetCWICScreenRowName
+@each_asset@
+	text = {
+		trigger = { check_variable = { v = @slot@ } }
+		localization_key = CWIC_stock_@id@_name
+	}
+@end_asset@
+	text = { localization_key = CWIC_stock_empty }
+}
+
+defined_text = {
+	name = GetCWICScreenHistoryName
+@each_asset@
+	text = {
+		trigger = { check_variable = { i = @slot@ } }
+		localization_key = CWIC_stock_@id@_name
+	}
+@end_asset@
+	text = { localization_key = CWIC_stock_empty }
+}
+
+defined_text = {
+	name = GetCWICScreenSelected
+@each_asset@
+	text = {
+		trigger = { check_variable = { cwic_stock_screen_slot = @slot@ } }
+		localization_key = CWIC_stock_@id@_name
+	}
+@end_asset@
+	text = { localization_key = CWIC_stock_empty }
+}
+
+defined_text = {
+	name = GetCWICScreenVenue
+@each_asset@
+	text = {
+		trigger = { check_variable = { cwic_stock_screen_slot = @slot@ } }
+		localization_key = CWIC_stock_@id@_venue
+	}
+@end_asset@
+	text = { localization_key = CWIC_stock_empty }
+}
+
+defined_text = {
+	name = GetCWICScreenReceipt
+	text = {
+		trigger = { NOT = { check_variable = { cwic_stock_order_result^num > cwic_stock_screen_slot } } }
+		localization_key = CWIC_stock_empty
+	}
+@each_asset@
+	text = {
+		trigger = { check_variable = { cwic_stock_screen_slot = @slot@ } }
+		localization_key = CWIC_stock_@id@_receipt
+	}
+@end_asset@
+	text = { localization_key = CWIC_stock_empty }
+}
+
+defined_text = {
+	name = GetCWICScreenPending
+	text = {
+		trigger = { check_variable = { cwic_stock_pending^num > v } check_variable = { cwic_stock_pending^v > 0 } }
+		localization_key = CWIC_stock_screen_pending_buy
+	}
+	text = {
+		trigger = { check_variable = { cwic_stock_pending^num > v } check_variable = { cwic_stock_pending^v < 0 } }
+		localization_key = CWIC_stock_screen_pending_sell
+	}
+	text = { localization_key = CWIC_stock_screen_dash }
+}
+
+defined_text = {
+	name = GetCWICScreenLots
+	text = {
+		trigger = { check_variable = { cwic_stock_lots^num > v } }
+		localization_key = CWIC_stock_screen_lot_count
+	}
+	text = { localization_key = CWIC_stock_zero_lots }
+}
+
+defined_text = {
+	name = GetCWICScreenQuoteStyle
+	text = {
+		trigger = { check_variable = { v = cwic_stock_screen_slot } }
+		localization_key = CWIC_stock_screen_selected_row
+	}
+	text = { localization_key = CWIC_stock_screen_regular_row }
+}
+
+defined_text = {
+	name = GetCWICScreenVenueStatus
+	text = {
+		trigger = { set_temp_variable = { cwic_stock_asset = cwic_stock_screen_slot } NOT = { cwic_stock_venue_open = yes } }
+		localization_key = CWIC_stock_screen_suspended
+	}
+	text = { localization_key = CWIC_stock_screen_listed }
+}
+
+defined_text = {
+	name = GetCWICScreenBuy
+	text = {
+		trigger = { check_variable = { global.cwic_stock_weekday > 4 } }
+		localization_key = CWIC_stock_screen_queue_buy
+	}
+	text = { localization_key = CWIC_stock_screen_buy_now }
+}
+
+defined_text = {
+	name = GetCWICScreenSell
+	text = {
+		trigger = { check_variable = { global.cwic_stock_weekday > 4 } }
+		localization_key = CWIC_stock_screen_queue_sale
+	}
+	text = { localization_key = CWIC_stock_screen_sell_now }
+}
+
+defined_text = {
+	name = GetCWICScreenSchedule
+	text = {
+		trigger = { check_variable = { global.cwic_stock_weekday > 4 } }
+		localization_key = CWIC_stock_screen_weekend
+	}
+	text = { localization_key = CWIC_stock_weekday }
+}
+
+defined_text = {
+	name = GetCWICScreenBuyTip
+	text = {
+		trigger = { has_country_flag = cwic_stock_pending_orders NOT = { check_variable = { cwic_stock_pending^cwic_stock_screen_slot = 0 } } }
+		localization_key = CWIC_stock_screen_already_pending
+	}
+	text = {
+		trigger = { has_country_flag = CWIC_DEFAULTED }
+		localization_key = CWIC_stock_screen_default
+	}
+	text = {
+		trigger = { check_variable = { global.cwic_stock_weekday > 4 } }
+		localization_key = CWIC_stock_screen_buy_weekend
+	}
+	text = {
+		trigger = { set_temp_variable = { cwic_stock_asset = cwic_stock_screen_slot } NOT = { cwic_stock_venue_open = yes } }
+		localization_key = CWIC_stock_screen_suspended
+	}
+	text = {
+		trigger = { NOT = { cwic_stock_screen_can_buy = yes } }
+		localization_key = CWIC_stock_screen_cash_short
+	}
+	text = { localization_key = CWIC_stock_screen_buy_today }
+}
+
+defined_text = {
+	name = GetCWICScreenSellTip
+	text = {
+		trigger = { has_country_flag = cwic_stock_pending_orders NOT = { check_variable = { cwic_stock_pending^cwic_stock_screen_slot = 0 } } }
+		localization_key = CWIC_stock_screen_already_pending
+	}
+	text = {
+		trigger = { OR = { NOT = { check_variable = { cwic_stock_lots^num > cwic_stock_screen_slot } } NOT = { check_variable = { cwic_stock_lots^cwic_stock_screen_slot > 0 } } } }
+		localization_key = CWIC_stock_screen_no_lots
+	}
+	text = {
+		trigger = { check_variable = { global.cwic_stock_weekday > 4 } }
+		localization_key = CWIC_stock_screen_sell_weekend
+	}
+	text = {
+		trigger = { set_temp_variable = { cwic_stock_asset = cwic_stock_screen_slot } NOT = { cwic_stock_venue_open = yes } }
+		localization_key = CWIC_stock_screen_suspended
+	}
+	text = { localization_key = CWIC_stock_screen_sell_today }
+}
+
+defined_text = {
+	name = GetCWICScreenClose
+	text = {
+		trigger = { check_variable = { cwic_stock_screen_closes^i > 0 } }
+		localization_key = CWIC_stock_screen_close_value
+	}
+	text = { localization_key = CWIC_stock_screen_no_record }
+}
+
+defined_text = {
+	name = GetCWICScreenReturn
+	text = {
+		trigger = { NOT = { check_variable = { cwic_stock_screen_closes^i > 0 } } }
+		localization_key = CWIC_stock_screen_dash
+	}
+	text = {
+		trigger = { check_variable = { cwic_stock_screen_returns^i > 0 } }
+		localization_key = CWIC_stock_screen_return_up
+	}
+	text = {
+		trigger = { check_variable = { cwic_stock_screen_returns^i < 0 } }
+		localization_key = CWIC_stock_screen_return_down
+	}
+	text = { localization_key = CWIC_stock_screen_return_flat }
+}
+
+defined_text = {
 	name = GetCWICStockSchedule
 	text = {
 		trigger = { check_variable = { global.cwic_stock_weekday > 4 } }
@@ -7,15 +205,55 @@ defined_text = {
 	text = { localization_key = CWIC_stock_weekday }
 }
 
+# Markets tab of the Finance window (preview). Reads the tab's snapshot (cwic_markets_refresh).
+defined_text = {
+	name = GetCWICMarketsStatus
+	text = {
+		trigger = { NOT = { check_variable = { cwic_markets_ready = 1 } } }
+		localization_key = CWIC_markets_status_none
+	}
+	text = {
+		trigger = { check_variable = { cwic_markets_weekday > 4 } }
+		localization_key = CWIC_markets_status_weekend
+	}
+	text = { localization_key = CWIC_markets_status_open }
+}
+
+defined_text = {
+	name = GetCWICMarketsUnrealised
+	text = {
+		trigger = { check_variable = { cwic_markets_unrealised > 0 } }
+		localization_key = CWIC_markets_unrealised_up
+	}
+	text = {
+		trigger = { check_variable = { cwic_markets_unrealised < 0 } }
+		localization_key = CWIC_markets_unrealised_down
+	}
+	text = { localization_key = CWIC_markets_zero_millions }
+}
+
+defined_text = {
+	name = GetCWICMarketsRealised
+	text = {
+		trigger = { check_variable = { cwic_markets_realised > 0 } }
+		localization_key = CWIC_markets_realised_up
+	}
+	text = {
+		trigger = { check_variable = { cwic_markets_realised < 0 } }
+		localization_key = CWIC_markets_realised_down
+	}
+	text = { localization_key = CWIC_markets_zero_millions }
+}
+
 @each_asset@
 defined_text = {
 	name = GetCWICStock@ui@Status
 	text = {
-		trigger = { check_variable = { cwic_stock_pending^@slot@ = 1 } }
+		trigger = { check_variable = { cwic_stock_pending^@slot@ > 0 } }
 		localization_key = CWIC_stock_queued_buy
 	}
 	text = {
-		trigger = { check_variable = { cwic_stock_pending^@slot@ = -1 } }
+		trigger = { check_variable = { cwic_stock_pending^@slot@ < 0 } }
 		localization_key = CWIC_stock_queued_sale
 	}
 	text = { localization_key = CWIC_stock_@id@_receipt }
@@ -64,6 +302,14 @@ defined_text = {
 	text = {
 		trigger = { check_variable = { cwic_stock_order_result^@slot@ = 6 } }
 		localization_key = CWIC_stock_@id@_order_sold
+	}
+	text = {
+		trigger = { check_variable = { cwic_stock_order_result^@slot@ = 7 } }
+		localization_key = CWIC_stock_@id@_order_gdp_cap
+	}
+	text = {
+		trigger = { check_variable = { cwic_stock_order_result^@slot@ = 8 } }
+		localization_key = CWIC_stock_@id@_order_asset_cap
 	}
 	text = { localization_key = CWIC_stock_empty }
 }

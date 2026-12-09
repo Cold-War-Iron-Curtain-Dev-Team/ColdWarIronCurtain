@@ -1,10 +1,11 @@
 on_actions = {
 	on_startup = {
 		effect = {
-			if = {
-				limit = { cwic_economy_enabled = yes }
-				# The startup action itself has no country scope.
-				random_country = { cwic_stock_pulse = yes }
+			# The startup action itself has no scope, and a trigger of more than
+			# one line fails there: the check is made inside a country.
+			random_country = {
+				limit = { cwic_stock_enabled = yes }
+				cwic_stock_pulse = yes
 			}
 		}
 	}
@@ -13,10 +14,30 @@ on_actions = {
 		effect = {
 			if = {
 				limit = {
-					cwic_economy_enabled = yes
+					cwic_stock_enabled = yes
 					NOT = { check_variable = { global.cwic_stock_last_pulse = global.date } }
 				}
 				cwic_stock_pulse = yes
+			}
+		}
+	}
+
+	# Each holder's portfolio joins the yearly campaign record in game.log, beside CWIC_ECON and CWIC_BUDGET
+	# (first monthly tick of the game year, as in CWIC_Economy_Log_on_actions.txt). Amounts are millions of dollars.
+	#   CWIC_PORT;year;tag;value at quotes;cost of holdings;realised gain;commissions paid;lots held
+	on_monthly = {
+		effect = {
+			if = {
+				limit = {
+					has_country_flag = cwic_stock_portfolio_ready
+					NOT = { check_variable = { cwic_stock_last_yearly_tick = global.year } }
+				}
+				set_variable = { cwic_stock_last_yearly_tick = global.year }
+				if = {
+					limit = { cwic_stock_enabled = yes }
+					cwic_stock_value_portfolio = yes
+					log = "CWIC_PORT;[GetYear];[ROOT.GetTag];[?cwic_stock_value|3];[?cwic_stock_cost_total|3];[?cwic_stock_realised|3];[?cwic_stock_fees_paid|3];[?cwic_stock_lots_total|0]"
+				}
 			}
 		}
 	}

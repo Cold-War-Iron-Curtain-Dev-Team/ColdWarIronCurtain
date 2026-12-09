@@ -3,13 +3,21 @@
 import re
 from pathlib import Path
 
+from engine_reference import generator
+from history_path import game_day
+from market_data import iso_date
+
 
 TEMPLATES = Path(__file__).parent / "templates"
 FILES = {
     "catalog_effects.txt.in": "common/scripted_effects/CWIC_Stock_Market_Catalog.txt",
+    "random.txt.in": "common/scripted_effects/CWIC_Stock_Market_Random.txt",
     "decisions.txt.in": "common/decisions/CWIC_Stock_Market_Decisions.txt",
     "scripted_loc.txt.in": "common/scripted_localisation/CWIC_Stock_Market_Loc.txt",
     "english.yml.in": "localisation/english/CWIC_Stock_Market_l_english.yml",
+    # Markets tab of the Finance window (preview); the scripted GUI must sort after Finance_Tab.txt.
+    "finance_markets.gui.in": "interface/Finance_Tab_Markets.gui",
+    "finance_markets_gui.txt.in": "common/scripted_guis/Finance_Tab_Markets.txt",
 }
 
 
@@ -34,14 +42,31 @@ def game_entries(market):
         entries.append({
             "slot": str(asset["slot"]), "id": ui.lower(), "ui": ui, "name": asset["name"],
             "host": market.catalog["venues"][listing["venue"]]["host"],
-            "basket": str(int(asset["kind"] == "basket")), "seed": str(asset["initial_millions"]),
-            "from": ".".join(str(int(part)) for part in listing["from"].split("-")),
+            "venue_name": market.catalog["venues"][listing["venue"]]["name"],
+            "basket": str(int(asset["kind"] == "basket")),
+            "from": listing["from"],
+            "before_listing": str(game_day(iso_date(listing["from"])) - 1),
         })
     return entries
 
 
+def scalars(market, entries):
+    """Single values the templates may name as @key@."""
+    engine = market.catalog["engine"]
+    values = {"count": str(len(entries)), "normal_size": str(engine["normal_table_size"])}
+    for letter, name in (("a", "weekly_a"), ("b", "weekly_b"), ("d", "daily")):
+        modulus, multiplier, quotient, remainder = generator(engine["generators"][name])
+        values.update({f"{letter}_modulus": str(modulus), f"{letter}_multiplier": str(multiplier),
+                       f"{letter}_quotient": str(quotient), f"{letter}_remainder": str(remainder),
+                       f"{letter}_last": str(modulus - 1)})
+    values["orders"] = "".join(f"[GetCWICStock{e['ui']}Order]" for e in entries)
+    values["history"] = r"\n".join(f"[GetCWICStock{e['ui']}History]" for e in entries)
+    return values
+
+
 def render_catalog(market, mod):
     entries = game_entries(market)
+    values = scalars(market, entries)
 
     def expand(match):
         return "".join(re.sub(r"@(\w+)@", lambda token: entry[token[1]], match[1]) for entry in entries)
@@ -49,8 +74,6 @@ def render_catalog(market, mod):
     for template, destination in FILES.items():
         source = (TEMPLATES / template).read_text(encoding="utf-8")
         result = re.sub(r"@each_asset@\n(.*?)@end_asset@\n", expand, source, flags=re.S)
-        result = result.replace("@count@", str(len(entries)))
-        result = result.replace("@orders@", "".join(f"[GetCWICStock{e['ui']}Order]" for e in entries))
-        result = result.replace("@history@", r"\n".join(f"[GetCWICStock{e['ui']}History]" for e in entries))
+        result = re.sub(r"@(\w+)@", lambda token: values[token[1]], result)
         encoding = "utf-8-sig" if destination.endswith(".yml") else "utf-8"
         yield mod / destination, result.encode(encoding)

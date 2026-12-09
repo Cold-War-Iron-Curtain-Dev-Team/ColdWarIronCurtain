@@ -1,22 +1,180 @@
 {
-  "version": "1949.2",
+  "version": "2.0",
   "coverage_start": "1945-05-23",
+  "coverage_end": "1992-12-31",
+  "engine": {
+    "epoch_monday": "1945-05-21",
+    "quote_decimals": 3,
+    "transient_decay": 0.96,
+    "bridge_table_weeks": 128,
+    "normal_table_size": 1024,
+    "generators": {
+      "weekly_a": {"modulus": 1999993, "multiplier": 1412},
+      "weekly_b": {"modulus": 1999979, "multiplier": 1412},
+      "daily": {"modulus": 1999969, "multiplier": 1413}
+    },
+    "knot_tolerance": 0.001,
+    "max_knot_gap_weeks": 52,
+    "volatility_block_years": 5,
+    "minimum_weekly_volatility": 0.004,
+    "caps": {"gdp_share": 0.1, "asset_share": 0.02},
+    "shocks": {
+      "default": {"persistent": 0.85, "transient": -0.2, "note": "Host government enters sovereign default (first proposal, tunable)."},
+      "capitulation": {"persistent": 0.6, "transient": 0, "note": "Host capitulates. The venue is also suspended while it lasts (first proposal, tunable)."},
+      "world_war": {"persistent": 0.8, "transient": -0.25, "note": "Global flag WW3_Started is set. Applies to every asset once (first proposal, tunable)."}
+    }
+  },
   "venues": {
-    "nyse": {"name": "New York Stock Exchange", "host": "USA", "source": "nyse-history"},
-    "tokyo": {"name": "Tokyo Stock Exchange", "host": "JAP", "source": "jpx-history"},
-    "london": {"name": "London Stock Exchange", "host": "ENG", "source": "lse-history"},
-    "bombay": {"name": "Bombay Stock Exchange", "host": "RAJ", "source": "sebi-history"},
-    "johannesburg": {"name": "Johannesburg Stock Exchange", "host": "SAF", "source": "jse-history"},
-    "sao-paulo": {"name": "Bolsa Oficial de Valores de São Paulo", "host": "BRA", "source": "sao-paulo-1949"}
+    "nyse": {
+      "name": "New York Stock Exchange", "host": "USA", "source": "nyse-history",
+      "fees": [
+        {"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "Fixed minimum commissions applied until 1 May 1975. The schedule itself has not been found in a primary source, so the rate is a placeholder."},
+        {"from": "1975-05-01", "percent": 0.5, "status": "provisional", "note": "Negotiated commissions. Placeholder rate."}
+      ]
+    },
+    "tokyo": {
+      "name": "Tokyo Stock Exchange", "host": "JAP", "source": "jpx-history",
+      "fees": [{"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+    },
+    "london": {
+      "name": "London Stock Exchange", "host": "ENG", "source": "lse-history",
+      "fees": [
+        {"from": "1945-05-23", "percent": 1.0, "status": "sourced", "source": "ifs-commentary-89", "note": "Stamp duty on share purchases, 1 percent before 1974. Brokers' commission is not included."},
+        {"from": "1974-01-01", "percent": 2.0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Stamp duty raised to 2 percent in 1974. The source gives the year only."},
+        {"from": "1984-01-01", "percent": 1.0, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Reduced to 1 percent in the 1984 Budget. The source gives the year only."},
+        {"from": "1986-01-01", "percent": 0.5, "status": "sourced", "source": "ifs-commentary-89", "date_precision": "year", "note": "Reduced to 0.5 percent in 1986. The source gives the year only."}
+      ]
+    },
+    "bombay": {
+      "name": "Bombay Stock Exchange", "host": "RAJ", "source": "sebi-history",
+      "fees": [{"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+    },
+    "johannesburg": {
+      "name": "Johannesburg Stock Exchange", "host": "SAF", "source": "jse-history",
+      "fees": [{"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+    },
+    "sao-paulo": {
+      "name": "Bolsa Oficial de Valores de São Paulo", "host": "BRA", "source": "sao-paulo-1949",
+      "fees": [{"from": "1945-05-23", "percent": 1.0, "status": "provisional", "note": "No schedule found yet. Placeholder rate."}]
+    }
+  },
+  "currencies": {
+    "usd": {"name": "United States dollar"},
+    "gbp": {
+      "name": "Pound sterling", "unit": "pounds per US dollar", "series": "oecd-fx-gbp",
+      "par_values": [
+        {"from": "1945-05-21", "units_per_usd": 0.248139, "source": "imf-ar-1950", "note": "4.03 dollars per pound."},
+        {"from": "1949-09-18", "units_per_usd": 0.357143, "source": "imf-ar-1950", "note": "2.80 dollars per pound. The Fund's report: the dollar rate was lowered from $4.03 to $2.80."},
+        {"from": "1967-11-18", "units_per_usd": 0.416667, "source": "imf-ar-1968", "note": "2.40 dollars per pound from 18 November 1967."}
+      ]
+    },
+    "jpy": {
+      "name": "Japanese yen", "unit": "yen per US dollar", "series": "oecd-fx-jpy",
+      "par_values": [
+        {"from": "1945-05-21", "units_per_usd": 360, "source": "imf-ar-1953", "note": "360 yen per dollar, the rate in effect since April 1949 and agreed as par value on 11 May 1953. No earlier rate is modelled because Tokyo is listed from 16 May 1949."}
+      ]
+    },
+    "inr": {
+      "name": "Indian rupee", "unit": "rupees per US dollar", "series": "oecd-fx-inr",
+      "par_values": [
+        {"from": "1945-05-21", "units_per_usd": 3.314793, "source": "frb-bms-supplement-15", "note": "30.1678 US cents per rupee, the certified New York rate for January to August 1949 (Table 10)."},
+        {"from": "1949-09-18", "units_per_usd": 4.7619, "source": "imf-ar-1967", "note": "Sterling-area devaluation of September 1949 (Table 10 of the Federal Reserve supplement shows the fall that month). Par value Rs 4.7619 per dollar as quoted in the Fund's 1967 report. The exact day for the rupee is not confirmed; the week of 19 September 1949 is used."},
+        {"from": "1966-06-06", "units_per_usd": 7.5, "source": "imf-ar-1967", "note": "Rs 7.5 per dollar, effective 6 June 1966."}
+      ]
+    },
+    "zar": {
+      "name": "South African pound, later rand", "unit": "rand per US dollar (two rand to one South African pound, the unit the OECD series uses before 1961)", "series": "oecd-fx-zar",
+      "par_values": [
+        {"from": "1945-05-21", "units_per_usd": 0.496168, "source": "frb-bms-supplement-15", "note": "400.75 US cents per South African pound, January to August 1949 (Table 10), scaled so the later level joins the OECD series: 0.714286 x 278.375 / 400.75."},
+        {"from": "1949-09-18", "units_per_usd": 0.714286, "source": "frb-bms-supplement-15", "note": "278.375 US cents per South African pound from October 1949 (Table 10). The exact day is not confirmed; the week of 19 September 1949 is used."}
+      ]
+    },
+    "brl": {
+      "name": "Brazilian cruzeiro and successors", "unit": "pre-1967 cruzeiros per US dollar", "series": "ipea-fx-brl", "par_values": []
+    }
   },
   "assets": {
-    "nyse-basket": {"ui_key": "NYSE", "initial_millions": 100, "slot": 0, "kind": "basket", "name": "NYSE basket", "benchmarks": ["sec-nyse-composite"]},
-    "tokyo-basket": {"ui_key": "Tokyo", "initial_millions": 80, "slot": 1, "kind": "basket", "name": "Tokyo Stock Exchange basket", "benchmarks": []},
-    "ibm-common": {"ui_key": "IBM", "initial_millions": 50, "slot": 2, "kind": "common_stock", "name": "IBM common stock", "benchmarks": ["sec-nyse-composite"]},
-    "london-basket": {"ui_key": "London", "initial_millions": 100, "slot": 3, "kind": "basket", "name": "London Stock Exchange basket", "benchmarks": []},
-    "bombay-basket": {"ui_key": "Bombay", "initial_millions": 100, "slot": 4, "kind": "basket", "name": "Bombay Stock Exchange basket", "benchmarks": []},
-    "johannesburg-basket": {"ui_key": "Johannesburg", "initial_millions": 100, "slot": 5, "kind": "basket", "name": "Johannesburg Stock Exchange basket", "benchmarks": []},
-    "sao-paulo-basket": {"ui_key": "SaoPaulo", "initial_millions": 100, "slot": 6, "kind": "basket", "name": "São Paulo Stock Exchange basket", "benchmarks": []}
+    "nyse-basket": {
+      "ui_key": "NYSE", "initial_millions": 100, "slot": 0, "kind": "basket", "name": "NYSE basket", "benchmarks": ["sec-nyse-composite"],
+      "currency": "usd", "base_week": "1949-05-23", "volatility_scale": 1,
+      "market_value": {"date": "1980-12-31", "usd_billions": 1359.8, "source": "world-bank-market-cap"},
+      "chain": [
+        {"series": "sec-nyse-composite", "until": "1950-01-01", "basis": "comparable"},
+        {"series": "sec-composite-5759", "from": "1950-01-01", "until": "1952-07-01", "basis": "comparable", "link": ["1949-10-01", "1949-12-31"]},
+        {"series": "nber-us-all-common", "from": "1952-07-01", "until": "1952-10-01", "basis": "comparable", "link": ["1952-01-01", "1952-06-30"]},
+        {"series": "sec-composite-5759", "from": "1952-10-01", "until": "1964-06-01", "basis": "comparable"},
+        {"series": "imf-usa-share", "from": "1964-06-01", "until": "1965-01-01", "basis": "comparable", "link": ["1963-06-01", "1964-05-31"]},
+        {"series": "oecd-usa-share", "from": "1965-01-01", "basis": "comparable", "link": ["1964-06-01", "1964-12-31"]}
+      ]
+    },
+    "tokyo-basket": {
+      "ui_key": "Tokyo", "initial_millions": 80, "slot": 1, "kind": "basket", "name": "Tokyo Stock Exchange basket", "benchmarks": [],
+      "currency": "jpy", "base_week": "1949-05-23", "volatility_scale": 1, "unsourced": "flat-local",
+      "market_value": {"date": "1980-12-31", "usd_billions": 379.2, "source": "world-bank-market-cap"},
+      "chain": [
+        {"series": "tse-fisher-index", "until": "1957-01-01", "basis": "comparable"},
+        {"series": "imf-jpn-share", "from": "1957-01-01", "basis": "comparable", "link": ["1957-01-01", "1957-12-31"]}
+      ]
+    },
+    "ibm-common": {
+      "ui_key": "IBM", "initial_millions": 50, "slot": 2, "kind": "common_stock", "name": "IBM common stock", "benchmarks": ["sec-nyse-composite"],
+      "currency": "usd", "base_week": "1949-05-23", "volatility_scale": 1,
+      "market_value": null,
+      "chain": [
+        {"series": "sec-nyse-composite", "until": "1950-01-01", "basis": "comparable"},
+        {"series": "sec-composite-5759", "from": "1950-01-01", "until": "1952-07-01", "basis": "comparable", "link": ["1949-10-01", "1949-12-31"]},
+        {"series": "nber-us-all-common", "from": "1952-07-01", "until": "1952-10-01", "basis": "comparable", "link": ["1952-01-01", "1952-06-30"]},
+        {"series": "sec-composite-5759", "from": "1952-10-01", "until": "1964-06-01", "basis": "comparable"},
+        {"series": "imf-usa-share", "from": "1964-06-01", "until": "1965-01-01", "basis": "comparable", "link": ["1963-06-01", "1964-05-31"]},
+        {"series": "oecd-usa-share", "from": "1965-01-01", "basis": "comparable", "link": ["1964-06-01", "1964-12-31"]}
+      ],
+      "corporate_actions": {
+        "source": "ibm-splits",
+        "note": "Record dates of stock dividends and splits, 1949 to 1991. Not used by the price engine until IBM has its own price series.",
+        "events": [
+          ["1949-01-07", 1.05], ["1950-01-05", 1.05], ["1951-01-04", 1.05], ["1952-01-04", 1.05], ["1953-01-05", 1.05],
+          ["1954-01-04", 1.025], ["1954-05-07", 1.25], ["1956-01-04", 1.025], ["1956-05-04", 1.25], ["1957-05-07", 2],
+          ["1958-01-06", 1.025], ["1959-01-06", 1.025], ["1959-05-05", 1.5], ["1961-05-05", 1.5], ["1964-05-05", 1.25],
+          ["1966-05-03", 1.5], ["1967-05-04", 1.025], ["1968-05-09", 2], ["1973-05-10", 1.25], ["1979-05-10", 4]
+        ]
+      }
+    },
+    "london-basket": {
+      "ui_key": "London", "initial_millions": 100, "slot": 3, "kind": "basket", "name": "London Stock Exchange basket", "benchmarks": [],
+      "currency": "gbp", "base_week": "1949-05-23", "volatility_scale": 1,
+      "market_value": {"date": "1981-12-31", "usd_billions": 189.6, "source": "world-bank-market-cap"},
+      "chain": [
+        {"series": "boe-uk-share", "until": "1958-01-01", "basis": "comparable"},
+        {"series": "oecd-gbr-share", "from": "1958-01-01", "basis": "comparable", "link": ["1958-01-01", "1958-12-31"]}
+      ]
+    },
+    "bombay-basket": {
+      "ui_key": "Bombay", "initial_millions": 100, "slot": 4, "kind": "basket", "name": "Bombay Stock Exchange basket", "benchmarks": [],
+      "currency": "inr", "base_week": "1949-05-23", "volatility_scale": 1, "unsourced": "flat-local",
+      "market_value": null,
+      "chain": [
+        {"series": "destatis-india-share", "until": "1956-12-01", "basis": "comparable"},
+        {"series": "oecd-ind-share", "from": "1957-01-01", "until": "1973-04-01", "basis": "comparable", "link": "adjacent"},
+        {"series": "oecd-ind-share", "from": "1973-04-01", "basis": "comparable", "link": "adjacent"}
+      ]
+    },
+    "johannesburg-basket": {
+      "ui_key": "Johannesburg", "initial_millions": 100, "slot": 5, "kind": "basket", "name": "Johannesburg Stock Exchange basket", "benchmarks": [],
+      "currency": "zar", "base_week": "1949-05-23", "volatility_scale": 1, "unsourced": "flat-local",
+      "market_value": {"date": "1980-12-31", "usd_billions": 55.8, "source": "world-bank-market-cap"},
+      "chain": [
+        {"series": "sarb-share-blend", "until": "1960-01-01", "basis": "comparable"},
+        {"series": "oecd-zaf-share", "from": "1960-01-01", "basis": "comparable", "link": ["1960-01-01", "1960-10-31"]}
+      ]
+    },
+    "sao-paulo-basket": {
+      "ui_key": "SaoPaulo", "initial_millions": 100, "slot": 6, "kind": "basket", "name": "São Paulo Stock Exchange basket", "benchmarks": [],
+      "currency": "brl", "base_week": "1949-05-23", "volatility_scale": 1, "unsourced": "flat-usd",
+      "market_value": null,
+      "chain": [
+        {"series": "ipea-ibovespa", "from": "1968-01-01", "basis": "comparable"}
+      ]
+    }
   },
   "listings": [
     {"asset": "nyse-basket", "venue": "nyse", "from": "1945-05-23", "source": "nyse-history"},
@@ -30,9 +188,111 @@
   "series": {
     "sec-nyse-composite": {
       "name": "SEC composite of selected NYSE common stocks",
-      "frequency": "weekly",
+      "frequency": "weekly", "kind": "close",
       "unit": "index points (January 1939 = 100)",
       "publisher": "U.S. Securities and Exchange Commission"
+    },
+    "sec-composite-5759": {
+      "name": "SEC index of weekly closing prices of 300 NYSE common stocks, composite (Federal Reserve supplement, Section 12, weekly table to May 1964)",
+      "frequency": "weekly", "kind": "close",
+      "unit": "index points (1957-59 = 100)",
+      "publisher": "U.S. Securities and Exchange Commission, as printed by the Board of Governors of the Federal Reserve System",
+      "source": "frb-bms-supplement-12",
+      "note": "Read from the page images and checked against the scan's text layer. The thirteen weeks from 5 July to 27 September 1952 are left out: the page prints the 1953 figures for those weeks a second time. Dates are the printed week-ending days (Saturdays to September 1953, then Fridays, or Thursdays before a holiday)."
+    },
+    "nber-us-all-common": {
+      "name": "Index of all common stock prices, Cowles Commission and Standard and Poor's (NBER series m11025a)",
+      "frequency": "monthly", "kind": "average", "kind_evidence": "Its monthly changes follow monthly averages of daily Dow closes (correlation 0.97) far better than month-end closes (0.61).",
+      "unit": "index points", "publisher": "National Bureau of Economic Research, Macrohistory Database", "source": "fred-m11025a"
+    },
+    "imf-usa-share": {
+      "name": "United States share prices, period average (IMF Monetary and Financial Statistics)",
+      "frequency": "monthly", "kind": "average", "kind_evidence": "Published as a period-average index. It equals the monthly average of daily Dow Jones industrial closes times a constant (correlation 1.0000).",
+      "unit": "index points", "publisher": "International Monetary Fund", "source": "imf-mfs-fmp"
+    },
+    "oecd-usa-share": {
+      "name": "United States share prices, all shares (OECD Main Economic Indicators, FRED series SPASTT01USM661N)",
+      "frequency": "monthly", "kind": "average", "kind_evidence": "Equals the IMF period-average series times a constant from 1957 to 1964.",
+      "unit": "index points (2015 = 100)", "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-share-usa"
+    },
+    "boe-uk-share": {
+      "name": "Share prices in the United Kingdom, quarterly average (Bank of England, A Millennium of Macroeconomic Data; FRED series SPPUKQ)",
+      "frequency": "quarterly", "kind": "average",
+      "unit": "index points (April 1962 = 100)", "publisher": "Bank of England", "source": "fred-sppukq"
+    },
+    "oecd-gbr-share": {
+      "name": "United Kingdom share prices, all shares (OECD Main Economic Indicators, FRED series SPASTT01GBM661N)",
+      "frequency": "monthly", "kind": "average", "kind_evidence": "Assumed by analogy with the other OECD share series. Not stated on the FRED page.",
+      "unit": "index points (2015 = 100)", "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-share-gbr"
+    },
+    "tse-fisher-index": {
+      "name": "Tokyo Stock Exchange stock price index, general, yearly average (Tokyo Statistical Yearbook 1961, table 127)",
+      "frequency": "yearly", "kind": "average",
+      "unit": "index points (August 1946 = 100), a chain index by Fisher's ideal formula weighted by shares sold",
+      "publisher": "Tokyo Stock Exchange, as printed by the Tokyo Metropolitan Government", "source": "tokyo-yearbook-1961",
+      "note": "A different index from the later monthly series: over 1957 to 1961 it rises faster (the ratio of the two goes from 169 to 286). It gives the shape of 1949 to 1956; the join in 1957 is approximate."
+    },
+    "sarb-share-blend": {
+      "name": "South African share prices, equal-weight mean of the gold mining index and the industrial and commercial index (South African Reserve Bank, Quarterly Bulletin, December 1960, table XX)",
+      "frequency": "yearly to 1958, monthly from 1959", "kind": "average",
+      "unit": "index points (1948 = 100)",
+      "publisher": "South African Reserve Bank; Bureau of Census and Statistics", "source": "sarb-bulletin-1960-12",
+      "note": "The blend is this pack's own construction. With equal weights it tracks the later all-share series within 3.3 percent over January to October 1960; either index alone is off by about 10 percent. The bulletin does not say whether figures are averages; they are treated as averages."
+    },
+    "destatis-india-share": {
+      "name": "India, index of share prices of 221 ordinary shares on the leading exchanges (Statistisches Bundesamt, Laenderberichte: Indien 1957, page 27)",
+      "frequency": "yearly to 1954, monthly from July 1955", "kind": "average",
+      "unit": "index points (1950 = 100, original base 1953)",
+      "publisher": "Statistisches Bundesamt", "source": "destatis-indien-1957",
+      "note": "Yearly and monthly averages of daily quotations. The first half of 1955 is derived from the yearly figure (116) and the six printed months. December 1956 is not printed, so the join with the later series assumes no change from November 1956 to January 1957."
+    },
+    "imf-jpn-share": {
+      "name": "Japan share prices, period average (IMF Monetary and Financial Statistics)",
+      "frequency": "monthly", "kind": "average",
+      "unit": "index points", "publisher": "International Monetary Fund", "source": "imf-mfs-fmp",
+      "exclude": [{"period_end": "1961-10-31", "reason": "The value for October 1961 (8.73) is 28 percent below September and 21 percent below November. The Tokyo Stock Exchange's own index, printed in the Tokyo Statistical Yearbook 1961, moves by -12.6 and +1.2 percent over the same months. The figure is treated as a fault in the published series and left out."}]
+    },
+    "oecd-ind-share": {
+      "name": "India share prices, all shares (OECD Main Economic Indicators, FRED series SPASTT01INM661N)",
+      "frequency": "monthly", "kind": "average", "kind_evidence": "Assumed by analogy with the other OECD share series. Not stated on the FRED page.",
+      "unit": "index points (2015 = 100)", "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-share-ind",
+      "note": "The published series falls from 0.628 in March 1973 to 0.322 in April 1973 and stays there, with no market event of that size. It is read as an unspliced change of base: the two parts are joined on the assumption of no change between those two months."
+    },
+    "oecd-zaf-share": {
+      "name": "South Africa share prices, all shares (OECD Main Economic Indicators, FRED series SPASTT01ZAM661N)",
+      "frequency": "monthly", "kind": "average", "kind_evidence": "Equals the IMF period-average series for South Africa times a constant.",
+      "unit": "index points (2015 = 100)", "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-share-zaf",
+      "exclude": [{"period_end": "1965-09-30", "reason": "The value for September 1965 (0.515) is 21 percent below August and 22 percent below October, a one-month dip with full recovery that the neighbouring months do not support. It is treated as a fault in the published series and left out. Not yet checked against a second source."}]
+    },
+    "ipea-ibovespa": {
+      "name": "Ibovespa, month-end level chained from monthly percentage changes (Ipeadata series GM12_IBVSP12)",
+      "frequency": "monthly", "kind": "close",
+      "unit": "index points (end of January 1968 = 100)", "publisher": "Instituto de Pesquisa Economica Aplicada, from ANBIMA", "source": "ipea-ibovespa-monthly"
+    },
+    "oecd-fx-gbp": {
+      "name": "Pounds per US dollar, monthly average of daily rates (OECD, FRED series CCUSMA02GBM618N)",
+      "frequency": "monthly", "kind": "average", "unit": "pounds per US dollar",
+      "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-fx-gbp"
+    },
+    "oecd-fx-jpy": {
+      "name": "Yen per US dollar, monthly average of daily rates (OECD, FRED series CCUSMA02JPM618N)",
+      "frequency": "monthly", "kind": "average", "unit": "yen per US dollar",
+      "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-fx-jpy"
+    },
+    "oecd-fx-inr": {
+      "name": "Rupees per US dollar, monthly average of daily rates (OECD, FRED series CCUSMA02INM618N)",
+      "frequency": "monthly", "kind": "average", "unit": "rupees per US dollar",
+      "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-fx-inr"
+    },
+    "oecd-fx-zar": {
+      "name": "Rand per US dollar, monthly average of daily rates (OECD, FRED series CCUSMA02ZAM618N)",
+      "frequency": "monthly", "kind": "average", "unit": "rand per US dollar",
+      "publisher": "Organisation for Economic Co-operation and Development", "source": "fred-oecd-fx-zar"
+    },
+    "ipea-fx-brl": {
+      "name": "Commercial exchange rate, sale, monthly average (Banco Central do Brasil through Ipeadata series BM12_ERV12)",
+      "frequency": "monthly", "kind": "average", "unit": "pre-1967 cruzeiros per US dollar (the published value in reais multiplied by 2.75e15)",
+      "publisher": "Instituto de Pesquisa Economica Aplicada, from Banco Central do Brasil", "source": "ipea-fx-brl-monthly"
     }
   },
   "sources": {
@@ -43,6 +303,7 @@
     "nyse-history": {"title": "NYSE history", "url": "https://www.nyse.com/history-of-nyse"},
     "jpx-history": {"title": "Japan Exchange Group, history of the Tokyo Stock Exchange", "url": "https://www.jpx.co.jp/english/corporate/about-jpx/history/01-01.html"},
     "ibm-nyse": {"title": "IBM Investor Relations, 90th anniversary of its NYSE listing", "url": "https://www.ibm.com/investor/att/pdf/ircorner/06-05-08-1.pdf"},
+    "ibm-splits": {"title": "IBM Investor Relations, stock splits and stock dividends", "url": "https://www.ibm.com/investor/att/pdf/IBM-Stock-Splits-and-Stock-Dividends.pdf"},
     "sec-1949-06": {"title": "SEC Statistical Bulletin, June 1949, printed page 14, composite row", "url": "https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1949v8n6.pdf#page=16", "rights": "https://fraser.stlouisfed.org/title/9137"},
     "sec-1949-07": {"title": "SEC Statistical Bulletin, July 1949, printed page 13, composite row", "url": "https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1949v8n7.pdf#page=15", "rights": "https://fraser.stlouisfed.org/title/9137"},
     "sec-1949-08": {"title": "SEC Statistical Bulletin, August 1949, printed page 22, composite row", "url": "https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1949v8n8.pdf#page=24", "rights": "https://fraser.stlouisfed.org/title/9137"},
@@ -51,6 +312,30 @@
     "sec-1949-11": {"title": "SEC Statistical Bulletin, November 1949, composite row", "url": "https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1949v8n11.pdf#page=12", "rights": "https://fraser.stlouisfed.org/title/9137"},
     "sec-1949-12": {"title": "SEC Statistical Bulletin, December 1949, composite row", "url": "https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1949v8n12.pdf#page=15", "rights": "https://fraser.stlouisfed.org/title/9137"},
     "sec-1950-01": {"title": "SEC Statistical Bulletin, January 1950, composite row", "url": "https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1950v9n1.pdf#page=15", "rights": "https://fraser.stlouisfed.org/title/9137"},
-    "sec-1950-02": {"title": "SEC Statistical Bulletin, February 1950, composite row", "url": "https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1950v9n2.pdf#page=23", "rights": "https://fraser.stlouisfed.org/title/9137"}
+    "sec-1950-02": {"title": "SEC Statistical Bulletin, February 1950, composite row", "url": "https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1950v9n2.pdf#page=23", "rights": "https://fraser.stlouisfed.org/title/9137"},
+    "fred-m11025a": {"title": "NBER Macrohistory Database, series m11025a, through FRED (M1125AUSM343NNBR)", "url": "https://fred.stlouisfed.org/series/M1125AUSM343NNBR", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=M1125AUSM343NNBR", "terms": "FRED marks the series: citation required."},
+    "imf-mfs-fmp": {"title": "International Monetary Fund, Monetary and Financial Statistics, Financial Market Prices (share prices, monthly)", "url": "https://data.imf.org/", "download": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_FMP/USA+GBR+JPN+IND+ZAF+BRA.EQTS..M", "rights": "https://www.imf.org/en/About/copyright-and-terms", "terms": "Reuse with attribution. The Fund asks to be contacted for commercial reuse and does not allow bulk automated downloading without permission."},
+    "fred-oecd-share-usa": {"title": "OECD Main Economic Indicators, share prices, United States, through FRED (SPASTT01USM661N)", "url": "https://fred.stlouisfed.org/series/SPASTT01USM661N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SPASTT01USM661N", "terms": "FRED marks the series: copyrighted, citation required. The OECD licence page has not been read."},
+    "fred-oecd-share-gbr": {"title": "OECD Main Economic Indicators, share prices, United Kingdom, through FRED (SPASTT01GBM661N)", "url": "https://fred.stlouisfed.org/series/SPASTT01GBM661N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SPASTT01GBM661N", "terms": "FRED marks the series: copyrighted, citation required. The OECD licence page has not been read."},
+    "fred-oecd-share-ind": {"title": "OECD Main Economic Indicators, share prices, India, through FRED (SPASTT01INM661N)", "url": "https://fred.stlouisfed.org/series/SPASTT01INM661N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SPASTT01INM661N", "terms": "FRED marks the series: copyrighted, citation required. The OECD licence page has not been read."},
+    "fred-oecd-share-zaf": {"title": "OECD Main Economic Indicators, share prices, South Africa, through FRED (SPASTT01ZAM661N)", "url": "https://fred.stlouisfed.org/series/SPASTT01ZAM661N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SPASTT01ZAM661N", "terms": "FRED marks the series: copyrighted, citation required. The OECD licence page has not been read."},
+    "fred-sppukq": {"title": "Bank of England, A Millennium of Macroeconomic Data, share prices, through FRED (SPPUKQ)", "url": "https://fred.stlouisfed.org/series/SPPUKQ", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SPPUKQ", "terms": "FRED notes that the Bank of England permits reproduction with the source cited."},
+    "fred-oecd-fx-gbp": {"title": "OECD, US dollar exchange rate, average of daily rates, United Kingdom, through FRED (CCUSMA02GBM618N)", "url": "https://fred.stlouisfed.org/series/CCUSMA02GBM618N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CCUSMA02GBM618N", "terms": "FRED marks the series: citation required."},
+    "fred-oecd-fx-jpy": {"title": "OECD, US dollar exchange rate, average of daily rates, Japan, through FRED (CCUSMA02JPM618N)", "url": "https://fred.stlouisfed.org/series/CCUSMA02JPM618N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CCUSMA02JPM618N", "terms": "FRED marks the series: citation required."},
+    "fred-oecd-fx-inr": {"title": "OECD, US dollar exchange rate, average of daily rates, India, through FRED (CCUSMA02INM618N)", "url": "https://fred.stlouisfed.org/series/CCUSMA02INM618N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CCUSMA02INM618N", "terms": "FRED marks the series: citation required."},
+    "fred-oecd-fx-zar": {"title": "OECD, US dollar exchange rate, average of daily rates, South Africa, through FRED (CCUSMA02ZAM618N)", "url": "https://fred.stlouisfed.org/series/CCUSMA02ZAM618N", "download": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CCUSMA02ZAM618N", "terms": "FRED marks the series: citation required."},
+    "ipea-ibovespa-monthly": {"title": "Ipeadata, Ibovespa monthly percentage change (GM12_IBVSP12)", "url": "http://www.ipeadata.gov.br/", "download": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='GM12_IBVSP12')", "terms": "The terms of use have not been read."},
+    "ipea-fx-brl-monthly": {"title": "Ipeadata, commercial exchange rate for sale, monthly average (BM12_ERV12)", "url": "http://www.ipeadata.gov.br/", "download": "https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='BM12_ERV12')", "terms": "The terms of use have not been read."},
+    "tokyo-yearbook-1961": {"title": "Tokyo Metropolitan Government, Tokyo Statistical Yearbook 1961, table 127: Stock price index (1949-1961), source Tokyo Stock Exchange", "url": "https://www.toukei.metro.tokyo.lg.jp/tnenkan/1961/tn61qa0121.pdf", "terms": "The terms of use have not been read."},
+    "sarb-bulletin-1960-12": {"title": "South African Reserve Bank, Quarterly Bulletin of Statistics, December 1960, statistical tables, table XX: Indices of stock exchange transactions and prices", "url": "https://www.resbank.co.za/content/dam/sarb/publications/quarterly-bulletins/quarterly-bulletin-publications/1960/5327/03Statistical-tables---December-1960.pdf", "terms": "The terms of use have not been read."},
+    "destatis-indien-1957": {"title": "Statistisches Bundesamt, Laenderberichte: Indien 1957, page 27, Geld und Kredit", "url": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/DEHeft_derivate_00035880/LB-Indien-1957.pdf", "terms": "The terms of use have not been read."},
+    "frb-bms-supplement-12": {"title": "Board of Governors of the Federal Reserve System, Supplement to Banking and Monetary Statistics, Section 12, stock market: SEC index of weekly closing prices of common stocks, weekly, 1939 to May 1964", "url": "https://fraser.stlouisfed.org/files/docs/publications/bms_supp/Section_12.pdf", "rights": "https://fraser.stlouisfed.org/terms-of-use"},
+    "frb-bms-supplement-15": {"title": "Board of Governors of the Federal Reserve System, Supplement to Banking and Monetary Statistics, Section 15, Table 10: Foreign exchange rates, by country, monthly, 1941-60", "url": "https://fraser.stlouisfed.org/files/docs/publications/bms_supp/Section_15.pdf", "rights": "https://fraser.stlouisfed.org/terms-of-use"},
+    "imf-ar-1950": {"title": "International Monetary Fund, Annual Report 1950", "url": "https://www.imf.org/external/pubs/ft/ar/archive/pdf/ar1950.pdf"},
+    "imf-ar-1953": {"title": "International Monetary Fund, Annual Report 1953", "url": "https://www.imf.org/external/pubs/ft/ar/archive/pdf/ar1953.pdf"},
+    "imf-ar-1967": {"title": "International Monetary Fund, Annual Report 1967", "url": "https://www.imf.org/external/pubs/ft/ar/archive/pdf/ar1967.pdf"},
+    "imf-ar-1968": {"title": "International Monetary Fund, Annual Report 1968", "url": "https://www.imf.org/external/pubs/ft/ar/archive/pdf/ar1968.pdf"},
+    "ifs-commentary-89": {"title": "Hawkins and McCrae, Stamp Duty on Share Transactions, Institute for Fiscal Studies Commentary 89", "url": "https://ifs.org.uk/sites/default/files/output_url_files/comm89.pdf"},
+    "world-bank-market-cap": {"title": "World Bank, World Development Indicators, market capitalisation of listed domestic companies, current US dollars (CM.MKT.LCAP.CD)", "url": "https://api.worldbank.org/v2/indicator/CM.MKT.LCAP.CD?format=json"}
   }
 }

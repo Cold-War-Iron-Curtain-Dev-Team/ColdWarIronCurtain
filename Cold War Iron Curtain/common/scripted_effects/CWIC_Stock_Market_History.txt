@@ -1,6 +1,27 @@
-# History is append-only in the save, with 512 weeks per array. Archive the
-# most recent actual session so a skipped leap day cannot lose the week's close.
+# History is append-only in the save, with 512 weeks per array. The week is
+# dated by its last actual session. When the calendar skips a Friday (29 February),
+# the quote is still brought to the week's close before it is recorded.
+# Each asset's week also goes to game.log:
+#   CWIC_MKT;week;day;slot;close;level;deviation;passing factor;lasting factor;weekly random states
+# With the CWIC_MKT_SEED lines this is enough to replay the campaign's prices outside the game.
 cwic_stock_archive_week = {
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_asset
+		if = {
+			limit = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } }
+			set_variable = { global.cwic_stock_quote^cwic_stock_asset = global.cwic_stock_target_close^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_slot = cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_close = global.cwic_stock_quote^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_level = global.cwic_stock_level^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_dev = global.cwic_stock_dev^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_alt_t = global.cwic_stock_alt_t^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_alt_p = global.cwic_stock_alt_p^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_a = global.cwic_stock_rng_a^cwic_stock_asset }
+			set_variable = { global.cwic_stock_log_b = global.cwic_stock_rng_b^cwic_stock_asset }
+			log = "CWIC_MKT;[?global.cwic_stock_week|0];[?global.cwic_stock_last_session_day|0];[?global.cwic_stock_log_slot|0];[?global.cwic_stock_log_close|3];[?global.cwic_stock_log_level|5];[?global.cwic_stock_log_dev|5];[?global.cwic_stock_log_alt_t|5];[?global.cwic_stock_log_alt_p|5];[?global.cwic_stock_log_a|0];[?global.cwic_stock_log_b|0]"
+		}
+	}
 	set_temp_variable = { cwic_stock_history_index = global.cwic_stock_history_count }
 	cwic_stock_history_address = yes
 	meta_effect = {
@@ -47,6 +68,13 @@ cwic_stock_archive_week = {
 		}
 	}
 	add_to_variable = { global.cwic_stock_history_count = 1 }
+	if = {
+		limit = { check_variable = { global.cwic_stock_history_count = 1 } }
+		every_country = {
+			limit = { has_country_flag = cwic_stock_screen_open has_country_flag = cwic_stock_screen_history }
+			cwic_stock_screen_latest_week = yes
+		}
+	}
 }
 
 cwic_stock_history_address = {
@@ -56,21 +84,32 @@ cwic_stock_history_address = {
 
 cwic_stock_show_history_week = {
 	set_temp_variable = { cwic_stock_history_index = cwic_stock_history_selection }
-	cwic_stock_history_address = yes
-	meta_effect = {
-		text = {
-			set_variable = { cwic_stock_history_date = global.cwic_stock_archive_date_[CHUNK]^cwic_stock_history_offset }
-		}
-		CHUNK = "[?cwic_stock_history_chunk|0]"
-	}
+	cwic_stock_read_week_date = yes
+	set_variable = { cwic_stock_history_date = cwic_stock_record_date }
 	cwic_stock_read_history_assets = yes
 	country_event = { id = cwic_stock_market.2 }
 }
 
+cwic_stock_read_week_date = {
+	cwic_stock_history_address = yes
+	meta_effect = {
+		text = {
+			set_temp_variable = { cwic_stock_record_date = global.cwic_stock_archive_date_[CHUNK]^cwic_stock_history_offset }
+		}
+		CHUNK = "[?cwic_stock_history_chunk|0]"
+	}
+}
+
 cwic_stock_read_asset_week = {
+	set_temp_variable = { cwic_stock_requested_week = cwic_stock_history_selection }
+	cwic_stock_read_asset_at_week = yes
+}
+
+# Both interfaces read the same saved cell. Only their callers own a week selection.
+cwic_stock_read_asset_at_week = {
 	set_temp_variable = { cwic_stock_record_close = 0 }
 	set_temp_variable = { cwic_stock_record_return = 0 }
-	set_temp_variable = { cwic_stock_history_index = { value = cwic_stock_history_selection subtract = global.cwic_stock_archive_first^cwic_stock_asset } }
+	set_temp_variable = { cwic_stock_history_index = { value = cwic_stock_requested_week subtract = global.cwic_stock_archive_first^cwic_stock_asset } }
 	if = {
 		limit = { NOT = { check_variable = { cwic_stock_history_index < 0 } } }
 		cwic_stock_history_address = yes

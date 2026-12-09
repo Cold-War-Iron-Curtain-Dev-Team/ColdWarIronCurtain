@@ -1,3 +1,20 @@
+# Game rules (common/game_rules/CWIC_Stock_Market_rules.txt). The global flags are switches for test fixtures.
+cwic_stock_enabled = {
+	cwic_economy_enabled = yes
+	NOT = { has_game_rule = { rule = CWIC_stock_market option = DISABLED } }
+}
+
+cwic_stock_ai_trading = {
+	NOT = { has_game_rule = { rule = CWIC_stock_market option = NO_AI } }
+	NOT = { has_global_flag = cwic_stock_ai_paused }
+}
+
+# Whether prices take their own course between sourced dates.
+cwic_stock_campaign_paths = {
+	NOT = { has_game_rule = { rule = CWIC_stock_market_paths option = HISTORICAL } }
+	NOT = { has_global_flag = cwic_stock_historical_only }
+}
+
 # All orders use the canonical asset quote. The pilot has one venue per asset.
 cwic_stock_venue_open = {
 	set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
@@ -7,9 +24,10 @@ cwic_stock_venue_open = {
 	}
 }
 
-# This trigger reads the asset ID and signed lot set by the decision.
+# This trigger reads the asset ID and the signed number of lots set by the decision.
+# The commission and the two caps are checked when the order is carried out.
 cwic_stock_can_submit_order = {
-	cwic_economy_enabled = yes
+	cwic_stock_enabled = yes
 	has_global_flag = cwic_stock_ready
 	check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
 	OR = {
@@ -26,13 +44,15 @@ cwic_stock_can_submit_order = {
 		OR = {
 			check_variable = { global.cwic_stock_weekday > 4 }
 			AND = {
-				set_temp_variable = { cwic_stock_cash_required = { value = global.cwic_stock_quote^cwic_stock_asset divide = 1000 } }
+				set_temp_variable = { cwic_stock_cash_required = { value = global.cwic_stock_quote^cwic_stock_asset multiply = cwic_stock_order divide = 1000 } }
 				NOT = { check_variable = { currentMoney < cwic_stock_cash_required } }
 			}
 		}
 	}
 	else = {
 		has_country_flag = cwic_stock_portfolio_ready
+		set_temp_variable = { cwic_stock_lots_required = { value = cwic_stock_order multiply = -1 } }
+		NOT = { check_variable = { cwic_stock_lots^cwic_stock_asset < cwic_stock_lots_required } }
 		check_variable = { cwic_stock_lots^cwic_stock_asset > 0 }
 	}
 }

@@ -1,0 +1,47 @@
+# Display indices are separate from save slots. A suspended venue keeps its quote and row.
+cwic_stock_list_tradable_slots = {
+	clear_array = global.cwic_stock_listed_slots
+	for_loop_effect = {
+		end = global.cwic_stock_quote^num
+		value = cwic_stock_slot
+		if = {
+			limit = { check_variable = { global.cwic_stock_quote^cwic_stock_slot > 0 } }
+			add_to_array = { global.cwic_stock_listed_slots = cwic_stock_slot }
+		}
+	}
+}
+
+cwic_stock_open_screen = {
+	cwic_stock_list_tradable_slots = yes
+	if = {
+		limit = { check_variable = { global.cwic_stock_listed_slots^num > 0 } }
+		set_variable = { cwic_stock_screen_slot = global.cwic_stock_listed_slots^0 }
+	}
+	set_country_flag = cwic_stock_screen_open
+	clr_country_flag = cwic_stock_screen_history
+}
+
+cwic_stock_screen_latest_week = {
+	set_country_flag = cwic_stock_screen_history
+	if = {
+		limit = { check_variable = { global.cwic_stock_history_count > 0 } }
+		set_variable = { cwic_stock_screen_week = { value = global.cwic_stock_history_count subtract = 1 } }
+		cwic_stock_screen_read_week = yes
+	}
+}
+
+cwic_stock_screen_read_week = {
+	set_temp_variable = { cwic_stock_history_index = cwic_stock_screen_week }
+	cwic_stock_read_week_date = yes
+	set_variable = { cwic_stock_screen_date = cwic_stock_record_date }
+	clear_array = cwic_stock_screen_closes
+	clear_array = cwic_stock_screen_returns
+	set_temp_variable = { cwic_stock_requested_week = cwic_stock_screen_week }
+	for_loop_effect = {
+		end = global.cwic_stock_archive_first^num
+		value = cwic_stock_asset
+		cwic_stock_read_asset_at_week = yes
+		add_to_array = { cwic_stock_screen_closes = cwic_stock_record_close }
+		add_to_array = { cwic_stock_screen_returns = cwic_stock_record_return }
+	}
+}

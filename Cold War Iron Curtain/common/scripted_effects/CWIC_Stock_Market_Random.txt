@@ -1,0 +1,92 @@
+# Generated from the stock market catalogue (engine.generators).
+# Each asset has three saved random states: two for its weekly close and one for
+# its daily sessions. Orders and the rest of the game never read or advance them.
+# One step is a Lehmer generator by Schrage's method, so no value passes two million.
+# The same steps are in _tools/stock_market/engine_reference.py.
+
+cwic_stock_step_a = {
+	set_temp_variable = { cwic_stock_rng_low = { value = cwic_stock_rng mod = 1416 } }
+	set_temp_variable = { cwic_stock_rng_high = { value = cwic_stock_rng subtract = cwic_stock_rng_low divide = 1416 multiply = 601 } }
+	set_temp_variable = { cwic_stock_rng = { value = cwic_stock_rng_low multiply = 1412 subtract = cwic_stock_rng_high } }
+	if = {
+		limit = { check_variable = { cwic_stock_rng < 0 } }
+		add_to_temp_variable = { cwic_stock_rng = 1999993 }
+	}
+}
+
+cwic_stock_step_b = {
+	set_temp_variable = { cwic_stock_rng_low = { value = cwic_stock_rng mod = 1416 } }
+	set_temp_variable = { cwic_stock_rng_high = { value = cwic_stock_rng subtract = cwic_stock_rng_low divide = 1416 multiply = 587 } }
+	set_temp_variable = { cwic_stock_rng = { value = cwic_stock_rng_low multiply = 1412 subtract = cwic_stock_rng_high } }
+	if = {
+		limit = { check_variable = { cwic_stock_rng < 0 } }
+		add_to_temp_variable = { cwic_stock_rng = 1999979 }
+	}
+}
+
+cwic_stock_step_d = {
+	set_temp_variable = { cwic_stock_rng_low = { value = cwic_stock_rng mod = 1415 } }
+	set_temp_variable = { cwic_stock_rng_high = { value = cwic_stock_rng subtract = cwic_stock_rng_low divide = 1415 multiply = 574 } }
+	set_temp_variable = { cwic_stock_rng = { value = cwic_stock_rng_low multiply = 1413 subtract = cwic_stock_rng_high } }
+	if = {
+		limit = { check_variable = { cwic_stock_rng < 0 } }
+		add_to_temp_variable = { cwic_stock_rng = 1999969 }
+	}
+}
+
+# A standard normal value for the weekly close of cwic_stock_asset, in cwic_stock_z.
+cwic_stock_draw_weekly = {
+	set_temp_variable = { cwic_stock_rng = global.cwic_stock_rng_a^cwic_stock_asset }
+	cwic_stock_step_a = yes
+	set_variable = { global.cwic_stock_rng_a^cwic_stock_asset = cwic_stock_rng }
+	set_temp_variable = { cwic_stock_draw = cwic_stock_rng }
+	set_temp_variable = { cwic_stock_rng = global.cwic_stock_rng_b^cwic_stock_asset }
+	cwic_stock_step_b = yes
+	set_variable = { global.cwic_stock_rng_b^cwic_stock_asset = cwic_stock_rng }
+	subtract_from_temp_variable = { cwic_stock_draw = cwic_stock_rng }
+	if = {
+		limit = { check_variable = { cwic_stock_draw < 1 } }
+		add_to_temp_variable = { cwic_stock_draw = 1999992 }
+	}
+	set_temp_variable = { cwic_stock_draw = { value = cwic_stock_draw mod = 1024 } }
+	set_temp_variable = { cwic_stock_z = global.cwic_stock_normal^cwic_stock_draw }
+}
+
+# The same for one daily session. It has its own state, so the weekly closes
+# do not depend on how many sessions a week had.
+cwic_stock_draw_daily = {
+	set_temp_variable = { cwic_stock_rng = global.cwic_stock_rng_d^cwic_stock_asset }
+	cwic_stock_step_d = yes
+	set_variable = { global.cwic_stock_rng_d^cwic_stock_asset = cwic_stock_rng }
+	set_temp_variable = { cwic_stock_draw = { value = cwic_stock_rng mod = 1024 } }
+	set_temp_variable = { cwic_stock_z = global.cwic_stock_normal^cwic_stock_draw }
+}
+
+# Seeds for cwic_stock_asset, once, when it is first quoted. A campaign differs
+# from every other; global.cwic_stock_fixed_seed (1 to 800000) is for test fixtures.
+cwic_stock_seed_asset = {
+	if = {
+		limit = { check_variable = { global.cwic_stock_fixed_seed > 0 } }
+		set_variable = { global.cwic_stock_rng_a^cwic_stock_asset = { value = cwic_stock_asset multiply = 1009 add = global.cwic_stock_fixed_seed add = 1 } }
+		set_variable = { global.cwic_stock_rng_b^cwic_stock_asset = { value = cwic_stock_asset multiply = 2003 add = global.cwic_stock_fixed_seed add = global.cwic_stock_fixed_seed add = 3 } }
+		set_variable = { global.cwic_stock_rng_d^cwic_stock_asset = { value = cwic_stock_asset multiply = 3001 add = global.cwic_stock_fixed_seed add = 5 } }
+	}
+	else = {
+		# One draw has 100,000 outcomes at most, so each seed is built from two.
+		set_variable_to_random = { var = global.cwic_stock_seed_high min = 0 max = 999 integer = yes }
+		set_variable_to_random = { var = global.cwic_stock_seed_low min = 0 max = 999 integer = yes }
+		set_variable = { global.cwic_stock_rng_a^cwic_stock_asset = { value = global.cwic_stock_seed_high multiply = 1000 add = global.cwic_stock_seed_low round = yes add = 1 } }
+		set_variable_to_random = { var = global.cwic_stock_seed_high min = 0 max = 999 integer = yes }
+		set_variable_to_random = { var = global.cwic_stock_seed_low min = 0 max = 999 integer = yes }
+		set_variable = { global.cwic_stock_rng_b^cwic_stock_asset = { value = global.cwic_stock_seed_high multiply = 1000 add = global.cwic_stock_seed_low round = yes add = 1 } }
+		set_variable_to_random = { var = global.cwic_stock_seed_high min = 0 max = 999 integer = yes }
+		set_variable_to_random = { var = global.cwic_stock_seed_low min = 0 max = 999 integer = yes }
+		set_variable = { global.cwic_stock_rng_d^cwic_stock_asset = { value = global.cwic_stock_seed_high multiply = 1000 add = global.cwic_stock_seed_low round = yes add = 1 } }
+	}
+	# The seeds are enough to replay the campaign's prices outside the game.
+	set_variable = { global.cwic_stock_log_slot = cwic_stock_asset }
+	set_variable = { global.cwic_stock_log_a = global.cwic_stock_rng_a^cwic_stock_asset }
+	set_variable = { global.cwic_stock_log_b = global.cwic_stock_rng_b^cwic_stock_asset }
+	set_variable = { global.cwic_stock_log_d = global.cwic_stock_rng_d^cwic_stock_asset }
+	log = "CWIC_MKT_SEED;[?global.cwic_stock_day|0];[?global.cwic_stock_log_slot|0];[?global.cwic_stock_log_a|0];[?global.cwic_stock_log_b|0];[?global.cwic_stock_log_d|0]"
+}

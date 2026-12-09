@@ -1,52 +1,113 @@
-# CWIC historical market API
+# CWIC stock market: data pack and compiler
 
-Run the following from the repository root with Python 3.9 or later. The server uses the standard library and listens on your computer's loopback interface. CWIC itself reads the compiled data pack and can run offline.
+Everything the game knows about share prices is compiled from this folder. The game reads only the generated script files and runs offline. Run every command from the repository root with Python 3.9 or later; nothing outside the standard library is needed.
+
+```powershell
+py -3.9 _tools/stock_market/build_baselines.py           # write the game files
+py -3.9 _tools/stock_market/build_baselines.py --check   # confirm they match the data pack
+py -3.9 -m unittest discover -s _tools/stock_market      # about 40 seconds
+py -3.9 _tools/stock_market/fidelity_report.py --seeds 200
+```
+
+Pack 2.0 holds six exchange baskets (New York, Tokyo, London, Bombay, Johannesburg, São Paulo) and IBM common stock, from 28 March 1949 to the end of 1992. Slots 0 to 6 are fixed: campaign saves store portfolios by slot.
+
+
+## Trading in Finance
+
+Open **Finance → Overview → Stock Market**. Select an exchange basket or IBM to see its venue, place a one-lot order, or read the last receipt. The treasury is in billions of US dollars and the quote is in millions per lot. Saturday and Sunday orders settle at the Monday opening quote if eligible. **Cancel all orders** withdraws every pending order for the country. The buy and sell decisions use the same portfolio and order book.
+
+**Weekly History** opens on the most recent completed week. Move between weeks to compare closing prices and signed returns. A recorded flat week shows 0.000%. A company that was not held that week, or an asset added to an older campaign after that week, shows **No record**. The closing date and prices come from the same campaign archive as the decision report and CSV.
+
+## How a price is made
+
+A quote is millions of dollars for one lot, to three decimals. Each Monday the game computes the week's close afresh from stored state:
+
+```text
+close = level x lasting factor x (1 + passing factor) x (1 + deviation)
+```
+
+- **Level** is the historical record: a straight line between two knots. Knots sit on every week with a published figure, on currency par-value changes and at the end of each five-year block, with more added until the line stays within 0.1 percent of constant growth and no stretch is longer than 52 weeks. `CWIC_Stock_Market_Knots.txt` holds them as one lookup tree per asset.
+- **Deviation** is the campaign's own course. With `r` weeks to the next sourced week it moves as `e = e - e/r + sigma x z x c(r) x (1 + e)`, where `c(r) = sqrt((r - 1) / r)`. In a sourced week `r` is 1 and the deviation is exactly zero, so every campaign differs between published figures and meets the record on them. The game rule Stock Market Prices, set to Historical record, holds it at zero.
+- **Lasting and passing factors** are alternate history. They are 1 and 0 until the campaign gives prices a reason to leave the record (a host's default or capitulation, a world war). The passing factor fades by 4 percent a week. The sizes are in `engine.shocks` in the catalogue and are first proposals.
+
+Within the week, each trading day's quote moves a fifth of the way from the last close to the week's close, with a small daily move of its own that is zero again on Friday. The Saturday archive writes one `CWIC_MKT` line per asset to `game.log`, and each holder gets a yearly `CWIC_PORT` line.
+
+Random numbers come from three Lehmer generators per asset (two combined for the week, one for the days), stepped by Schrage's method so that no intermediate value leaves the range the game computes exactly, and mapped through a 1,024-entry normal table. A campaign's seeds are logged as `CWIC_MKT_SEED` lines, so any campaign can be replayed.
+
+### What "follows history" means here
+
+`fidelity_report.py` measures it, and the unit tests assert the first three:
+
+1. A published **closing figure** is the level of its week, to the fifth decimal.
+2. A published **period average** (most monthly series) equals the mean of the game's own daily quotes over that period with record-only prices. The knots are solved for this; a plain line through the averages would not do it.
+3. The **weekly volatility** of simulated campaigns matches, per asset and five-year block, the volatility of the changes between published figures (averages corrected by Working's factor of 1.5). The deviation's own volatility is solved week by week so that it and the knot-to-knot line together give the target.
+4. The falls of 1962, 1973 to 1974 and 1987 in New York are printed for inspection.
+
+Currencies are converted at par values with their dated changes, then at monthly average rates. A week containing a par-value change is left out of the volatility figures.
+
+## Orders
+
+Orders are whole lots, up to 1,000 at a time, at the current quote. A commission from the venue's dated schedule is charged on every trade. A purchase is refused if it would take the country's holdings at cost above 10 percent of its GDP, or all governments together above 2 percent of the asset's sourced market value; a sale is never refused by a cap. The treasury moves in whole millions after an exact cash check, and the fraction is carried to the country's next order, so no money is created or lost by rounding. An order never borrows.
+
+AI governments trade through the same effect, so they pay the same commission under the same caps. The order effect cuts the asset slot to a whole number first: the fee and cap tables compare the slot with whole numbers, while an array takes the whole part of its index, and a slot with a fraction (the first AI code produced one) would trade free of both.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `data/catalog.json` | Assets, slots, venues and their commissions, currencies and par values, series, sources with links, engine constants |
+| `data/observations.csv` | Every published figure used: series, period, close or average, value, source |
+| `data/transcribed.csv` | Figures read by hand from scanned bulletins; copied into `observations.csv` unchanged |
+| `data/source_files.json` | Size and SHA-256 of each downloaded source file, to compare a later import with this one |
+| `import_sources.py` | Rebuilds `observations.csv` from the downloads (which are not in the repository) |
+| `market_data.py` | Loads and validates the pack |
+| `history_path.py` | Turns the figures into knots and volatilities |
+| `fixedpoint.py` | The game's arithmetic as measured on 1.20.1 (`data/engine_probe_*.csv`, `engine_probe.py`) |
+| `engine_reference.py` | The price engine and the order book, step for step as the game scripts run them |
+| `build_baselines.py`, `build_catalog.py`, `templates/` | The compiler. Generated game files (knots, tables, catalogue, random numbers, decisions, scripted localisation, English text, the Markets tab) are changed through the pack or a template, never by hand |
+| `fidelity_report.py` | The report described above |
+| `fixture.py` | The in-game test, below |
+| `export_history.py` | Exports a campaign's weekly archive from an HOI4 text save as CSV |
+| `api.py` | The pack as JSON on localhost |
+
+Hand-written game files (`CWIC_Stock_Market_Quotes.txt`, `_Orders.txt`, `_History.txt`, `_Migration.txt`, `_Calendar.txt`) hold the engine. Each step in them has a twin in `engine_reference.py` with the same operations in the same order: change both together.
+
+## Testing in the game
+
+```powershell
+py -3.9 _tools/stock_market/fixture.py write <folder>     # a small test mod
+py -3.9 _tools/stock_market/fixture.py check <game.log>   # compares the log with the reference
+py -3.9 _tools/stock_market/fixture.py preview <folder>   # opens the Markets tab after some weeks, for a screenshot
+```
+
+Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The run leaves the campaign unusable.
+
+## Adding to the pack
+
+Add the source (with its link) and the series to `data/catalog.json` and the figures to `data/observations.csv` (or `transcribed.csv` and the importer). Give each asset a `chain` of series with the dates each one covers and how it is linked to the one before. Keep existing slots; append new ones. Raise the pack version, rebuild, run the tests and read the fidelity report: a new series that cannot be fitted, or that breaks a volatility block, fails there.
+
+## Local API
 
 ```powershell
 py -3.9 _tools/stock_market/api.py
 ```
 
-In a second PowerShell window, query the week of the May 1949 bookmark.
-
-```powershell
-$market = 'http://127.0.0.1:8765/v1'
-(Invoke-RestMethod "$market/baselines?week_ending=1949-05-28").data
-(Invoke-RestMethod "$market/listings?on=1949-05-16").data
-(Invoke-RestMethod "$market/baselines?week_ending=1949-05-28&asset=sao-paulo-basket").data
-```
-
 | GET endpoint | Response |
 | --- | --- |
-| `/v1` | Routes, pack version and first covered campaign date |
-| `/v1/catalog` | Stable asset IDs, game slots, venues, listing windows, series and source links |
-| `/v1/listings?on=YYYY-MM-DD` | Listings eligible on that date. Opening dates are inclusive and an optional `until` date is exclusive. Campaign conditions such as capitulation can still suspend trading. |
-| `/v1/baselines?week_ending=YYYY-MM-DD` | One input per distinct asset listed at Friday's close. Supply the Saturday that labels the source week. |
-| `/v1/observations?series=sec-nyse-composite` | Original observations in date order. Optional `from` and `to` dates bound the range inclusively. Each row includes its bulletin source. |
+| `/v1` | Routes, pack version and first covered date |
+| `/v1/catalog` | The catalogue |
+| `/v1/listings?on=YYYY-MM-DD` | Listings eligible on that date; `asset` filters |
+| `/v1/baselines?week_ending=YYYY-MM-DD` | For the week labelled by that Saturday: each listed asset's level, whether the week is sourced, and the series and source if it is |
+| `/v1/observations?series=ID` | The published figures of a series; `from` and `to` bound the range |
 
-Listings and baselines accept an optional `asset` filter, such as `&asset=ibm-common`. A known asset outside its listing window returns an empty list. An unknown asset, series or route returns HTTP 404. Invalid parameters, listing queries before coverage begins and non-Saturday week labels return HTTP 400. Each successful response includes `pack_version` and `data`.
+An unknown asset, series or route returns 404; an invalid parameter returns 400.
 
-## What a weekly result means
+## Known gaps
 
-Pack 1949.2 has six exchange baskets and IBM common stock. New York, London, Bombay, Johannesburg, São Paulo and IBM are eligible from the catalogue's May 23, 1945 coverage boundary. Tokyo first opens on May 16, 1949. London, Bombay, Johannesburg and São Paulo each use a starting game valuation of 100 million dollars per lot. Venue names and country hosts are in the catalogue.
-
-The SEC series has 39 consecutive weekly observations from April 9 through December 31, 1949. Each row preserves the published composite index level, signed percentage change and source page. The May 28 composite stood at 115.5 (−1.4%). The December 31 composite stood at 133.9 (+0.4%). New York and IBM use it as a comparable. [May observations](https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1949v8n7.pdf#page=15) · [December observations](https://fraser.stlouisfed.org/files/docs/historical/sec/sec_statBulletin_1950v9n2.pdf#page=23) · [Source rights](https://fraser.stlouisfed.org/title/9137)
-
-London, Bombay, Johannesburg, São Paulo and Tokyo use the campaign simulation. The UK series is quarterly, the Indian index uses monthly averages and the Tokyo yearbook reports monthly data. Nikkei has separate redistribution terms. [UK series](https://fred.stlouisfed.org/series/SPPUKQ) · [India survey](https://digitallibrary.un.org/record/3940156/files/Survey1949.pdf#page=165) · [Tokyo yearbook](https://www.toukei.metro.tokyo.lg.jp/tnenkan/1961/tn61qa0121.pdf#page=13) · [Nikkei terms](https://indexes.nikkei.co.jp/nkave/data/index.en.html)
-
-The South African Reserve Bank's historical share-price tables give period averages. B3's downloadable quote history starts in 1986. Both venues appear in the 1949 catalogue with simulated weekly returns. [South African Reserve Bank tables](https://www.resbank.co.za/content/dam/sarb/publications/quarterly-bulletins/quarterly-bulletin-publications/1950/5376/03Statistical-tables---September-1950.pdf#page=9) · [B3 historical quotes](https://www.b3.com.br/en_us/market-data-and-indices/data-services/market-data/historical-data/equities/historical-quote-data/)
-
-A direct IBM weekly return requires two verified closing prices for comparable share units. The monthly quotation record alone cannot establish that return. [Bank and Quotation Record](https://fraser.stlouisfed.org/title/bank-quotation-record-5571)
-
-`basis` is `direct` for a matching asset series, `comparable` for a benchmark and `simulation` when CWIC must generate the return. Missing historical values are JSON `null`. A published flat week returns zero. The SEC index is measured in index points. The game applies its percentage change to the previous campaign quote, then applies the existing host-country adjustments and price rounding. Use `export_history.py` on an HOI4 text save to export the campaign history as UTF-8 CSV.
-
-On the next market pulse, an older campaign gains the new slots while keeping its treasury, positions, queued orders and dated archive. If the campaign has already processed that day's market update, the new quotes appear on the next daily update. New basket records start with their first eligible completed week. The exporter reads both the original three-slot format and later catalogues.
-
-## Updating the offline pack
-
-Add sources, series and listing information to `data/catalog.json` and sourced observations to `data/weekly.csv`. Update the pack version when changing historical inputs. Preserve existing asset slots because campaign saves use them. For a new basket, append a consecutive slot, a unique UI key, its initial game valuation, a venue with a CWIC country tag, and its dated listing. Each playable asset currently has one open-ended listing with a single host. The build generates the quote setup, buy and sell decisions, localisation, order receipts, history bindings and weekly pricing effects. For listings present before the pilot's coverage, `from` is the first supported campaign date. Run the compiler and tests from the repository root.
-
-```powershell
-py -3.9 _tools/stock_market/build_baselines.py
-py -3.9 _tools/stock_market/build_baselines.py --check
-py -3.9 -m unittest discover -s _tools/stock_market
-```
+- Commissions are provisional (1 percent, and 0.5 percent in New York from May 1975) except London's, which is the sourced stamp duty with year-only dates and no broker's commission.
+- IBM follows the New York index: no series of its own share price is in the pack.
+- São Paulo has no figure before 1968. Until then its level is flat in dollars and the deviation moves freely.
+- Market values for the 2 percent cap are sourced for New York, Tokyo, London and Johannesburg only. With the present lot sizes the cap allows very few lots (3 in Tokyo), and a Tokyo lot costs almost 19 billion dollars in 1989: lot sizes need a decision before the cap is useful.
+- AI trading is still the first engine's rule: every fourth week each AI government without a position tries to buy one lot of an asset picked from its id. Under the cap as it stands, the first few AI buyers fill a capped asset within a month of the start, and later orders for it, a player's included, are refused until one of them sells. The AI is to be replaced (a short list of investor governments); until then the game rule's "no AI trading" option avoids this.
+- The alternate-history shock sizes are proposals, not calibrated.
+- The licence terms of some sources have not been read in full; see the `terms` and `rights` entries of each source in the catalogue before the pack is published outside the team.

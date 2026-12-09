@@ -1,0 +1,229 @@
+"""How closely the compiled market follows its sources.
+
+  py -3.9 _tools/stock_market/fidelity_report.py [--seeds 200] [--out report.txt]
+
+1. Sourced weeks: the level the game computes against each published closing
+   figure, and the close of every campaign against the level of each sourced week.
+2. Averages: the mean of the game's own daily quotes over each period, with
+   record-only prices, against the published average of that period.
+3. Between knots: the path against a constant-growth line through the sources.
+4. Volatility: weekly changes of simulated campaigns against the target taken
+   from the sources, per asset and block of years.
+5. The falls of 1962, 1973 to 1974 and 1987 in New York.
+6. Lot prices, caps and commissions as the game will apply them.
+"""
+
+import argparse
+import math
+import sys
+from datetime import date, timedelta
+
+import engine_reference as er
+import fixedpoint as fp
+from history_path import (block_of, chain_observations, close_week, friday, monday, observed_volatility,
+                          session_value, trading_days, week_of)
+from market_data import MarketData, iso_date
+
+ONE = fp.SCALE
+START = date(1949, 5, 23)  # the campaign's first day; the report runs to the end of the data pack
+FALLS = [("1962", date(1961, 11, 1), date(1962, 7, 31)),
+         ("1973 to 1974", date(1972, 12, 1), date(1974, 12, 31)),
+         ("1987", date(1987, 7, 1), date(1987, 12, 31))]
+
+
+def keys(market):
+    return [key for _, key in sorted((definition["slot"], key) for key, definition in market.assets.items())]
+
+
+def anchors(market, runs):
+    lines = ["1. SOURCED WEEKS",
+             "   asset                 closing figures   level against the figure (worst)   sourced weeks   campaign closes off the level"]
+    first, last = week_of(START), week_of(market.coverage_end)
+    worst_all, off_all = 0.0, 0
+    for key in keys(market):
+        path = market.path(key)
+        closes, worst = 0, 0.0
+        for row, value, _ in chain_observations(market, key):
+            week = close_week(row)
+            if row.kind != "close" or not first <= week <= last:
+                continue
+            # The published figure itself: in dollars at the rate of its week, on the lot's scale.
+            dollars = value / path.exchange.value(friday(week)) if path.exchange else value
+            worst = max(worst, abs(path.level(week) / ONE / (dollars * path.scale) - 1))
+            closes += 1
+        weeks = {knot.week: er.round_price(knot.level) for knot in path.knots if knot.anchor and first <= knot.week <= last}
+        off = sum(1 for records in runs for record in records
+                  if record.slot == path.slot and record.week in weeks and record.close != weeks[record.week])
+        worst_all, off_all = max(worst_all, worst), off_all + off
+        lines.append(f"   {key:<22}{closes:>15}   {worst:>32.2e}   {len(weeks):>13}   {off:>29}")
+    lines.append(f"   Worst level error {worst_all:.2e} (the fifth decimal of a level); {off_all} closes off in {len(runs)} campaigns.")
+    lines.append("   A sourced week is the week of a closing figure or the week that carries a period average (section 2).")
+    return lines, worst_all < 1e-6 and off_all == 0
+
+
+def averages(market):
+    lines = ["2. PUBLISHED AVERAGES",
+             "   asset                 averages   mean of the game's daily quotes against each: worst   mean          left out"]
+    worst_all = 0.0
+    for key in keys(market):
+        path = market.path(key)
+        weeks, levels = path.weeks, [knot.level / ONE for knot in path.knots]
+        first_day, last_day = friday(weeks[0]), friday(weeks[-1])
+        errors, left_out = [], 0
+        for row, value, _ in chain_observations(market, key):
+            if row.kind != "average" or row.end < START or row.start > market.coverage_end:
+                continue
+            days = list(trading_days(row.start, row.end))
+            if any(week_of(day) + 1 in path.excluded_weeks or week_of(day) in path.excluded_weeks for day in days) \
+                    or not (row.start > first_day and row.end <= last_day):
+                left_out += 1  # a par-value step falls in the period, or the period reaches past the path
+                continue
+            rate = path.exchange.value if path.exchange else (lambda day: 1.0)
+            mean = sum(session_value(weeks, levels, day) * rate(day) for day in days) / len(days) / path.scale
+            errors.append(abs(mean / value - 1))
+        if errors:
+            worst_all = max(worst_all, max(errors))
+            lines.append(f"   {key:<22}{len(errors):>8}   {max(errors):>52.2e}   {sum(errors) / len(errors):.2e}   {left_out:>10}")
+        else:
+            lines.append(f"   {key:<22}{0:>8}   (closing figures only){'':>32}{left_out:>21}")
+    lines.append("   Daily quotes with record-only prices: from last week's close, a fifth of the way to this week's per session.")
+    lines.append("   Left out: periods with a par-value step of the currency, where the week's knots are set by the step.")
+    return lines, worst_all
+
+
+def between(market):
+    lines = ["3. BETWEEN KNOTS", "   asset                 knots   sourced   weeks   worst distance from the constant-growth line"]
+    for key in keys(market):
+        path = market.path(key)
+        worst = 0.0
+        for left, right in zip(path.knots, path.knots[1:]):
+            if right.week in path.excluded_weeks or right.week - left.week < 2:
+                continue
+            for week in range(left.week + 1, right.week):
+                share = (week - left.week) / (right.week - left.week)
+                growth = left.level * (right.level / left.level) ** share
+                worst = max(worst, abs(path.level(week) / growth - 1))
+        lines.append(f"   {key:<22}{len(path.knots):>5}   {len(path.anchors):>7}   {path.knots[-1].week - path.knots[0].week:>5}   {worst:.3%}")
+    return lines
+
+
+def volatility(market, runs):
+    years = market.catalog["engine"]["volatility_block_years"]
+    lines = ["4. WEEKLY VOLATILITY (standard deviation of weekly log changes)",
+             f"   {len(runs)} campaigns. Target: from the changes between published figures inside the campaign, per block of {years} years.",
+             "   asset                 block   target   campaigns   ratio   deviation's own   target from"]
+    worst, total, inside = 0.0, 0, 0
+    for key in keys(market):
+        path = market.path(key)
+        definition = market.assets[key]
+        window = observed_volatility(market, key, path.exchange, path.par_changes, START, market.coverage_end)
+        floor = market.catalog["engine"]["minimum_weekly_volatility"]
+        sums = {}
+        for records in runs:
+            previous = None
+            for record in records:
+                if record.slot != path.slot:
+                    continue
+                if previous is not None and record.week not in path.excluded_weeks:
+                    block = block_of(friday(record.week), years)
+                    cell = sums.setdefault(block, [0.0, 0])
+                    cell[0] += math.log(record.close / previous.close) ** 2
+                    cell[1] += 1
+                previous = record
+        for block in sorted(sums):
+            if block not in path.target_volatility or sums[block][1] < 26 * len(runs):
+                continue
+            realised = math.sqrt(sums[block][0] / sums[block][1])
+            own = block in window and window[block][1] >= 8
+            target = max(floor, definition["volatility_scale"] * window[block][0]) if own else path.target_volatility[block]
+            ratio = realised / target
+            total += 1
+            inside += abs(ratio - 1) <= 0.10
+            worst = max(worst, abs(ratio - 1))
+            note = f"{window[block][1]} changes" if own else "the nearest block with figures"
+            lines.append(f"   {key:<22}{block:>5}   {target:>6.4f}   {realised:>9.4f}   {ratio:>5.2f}   "
+                         f"{path.bridge_volatility[block]:>15.4f}   {note}")
+    lines.append(f"   {inside} of {total} blocks within 10 percent of target; worst {worst:.1%}.")
+    return lines, inside == total
+
+
+def falls(market, runs):
+    path = market.path("nyse-basket")
+    lines = ["5. NEW YORK: THE THREE FALLS (peak to trough of weekly closes inside the window)",
+             "   fall            record: peak        trough       change    campaigns: median   5th to 95th percentile"]
+    for name, start, end in FALLS:
+        first, last = week_of(start), week_of(end)
+
+        def drop(levels):
+            best, peak, peak_week = 0.0, levels[0], first
+            top = low = (first, levels[0])
+            for offset, level in enumerate(levels):
+                if level > peak:
+                    peak, peak_week = level, first + offset
+                if level / peak - 1 < best:
+                    best = level / peak - 1
+                    top, low = (peak_week, peak), (first + offset, level)
+            return best, top, low
+
+        record, top, low = drop([path.level(week) for week in range(first, last + 1)])
+        campaign = sorted(
+            drop([row.close for row in records if row.slot == path.slot and first <= row.week <= last])[0] for records in runs)
+        pick = lambda share: campaign[min(len(campaign) - 1, int(share * len(campaign)))]
+        lines.append(f"   {name:<14}  {monday(top[0]) + timedelta(days=4)}  {monday(low[0]) + timedelta(days=4)}  {record:>8.1%}"
+                     f"   {pick(0.5):>17.1%}   {pick(0.05):.1%} to {pick(0.95):.1%}")
+    return lines
+
+
+def terms(market):
+    lines = ["6. LOTS, CAPS AND COMMISSIONS",
+             "   asset                 lot price in millions: 1949     highest (year)        lots all governments may hold"]
+    for key in keys(market):
+        path = market.path(key)
+        levels = [(path.level(week), week) for week in range(week_of(START), week_of(market.coverage_end) + 1)]
+        top, week = max(levels)
+        cap = er.float_lots(market, key)
+        lines.append(f"   {key:<22}{path.level(week_of(START)) / ONE:>26.3f}   {top / ONE:>12.3f} ({monday(week).year})   "
+                     f"{cap if cap is not None else 'no sourced market value: no cap':>10}")
+    for venue, definition in market.catalog["venues"].items():
+        steps = ", ".join(f"{fee['percent']}% from {fee['from']} ({fee['status']})" for fee in definition["fees"])
+        lines.append(f"   {venue}: {steps}")
+    return lines
+
+
+def report(market, seeds):
+    runs = []
+    for seed in range(1, seeds + 1):
+        engine = er.Engine(market, fixed_seed=seed * 97)
+        runs.append(engine.run_weeks(START, market.coverage_end))
+    one, anchors_ok = anchors(market, runs)
+    two, worst_average = averages(market)
+    four, volatility_ok = volatility(market, runs)
+    lines = [f"CWIC market fidelity report: pack {market.catalog['version']}, {seeds} simulated campaigns, "
+             f"{START} to {market.coverage_end}.", ""]
+    for section in (one, two, between(market), four, falls(market, runs), terms(market)):
+        lines.extend(section + [""])
+    lines.append("RESULT")
+    averages_ok = worst_average < 1e-6
+    lines.append(f"   Published closing figures and sourced weeks reproduced exactly: {'yes' if anchors_ok else 'NO'}.")
+    lines.append(f"   Published averages reproduced by the daily quotes: {'yes' if averages_ok else 'NO'} "
+                 f"(worst difference {worst_average:.2e}).")
+    lines.append(f"   Volatility within 10 percent of target in every block: {'yes' if volatility_ok else 'NO'}.")
+    return lines, anchors_ok and averages_ok and volatility_ok
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--seeds", type=int, default=200)
+    parser.add_argument("--out")
+    args = parser.parse_args()
+    lines, passed = report(MarketData(), args.seeds)
+    text = "\n".join(lines) + "\n"
+    if args.out:
+        with open(args.out, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(text)
+    sys.stdout.write(text)
+    sys.exit(0 if passed else 1)
+
+
+if __name__ == "__main__":
+    main()

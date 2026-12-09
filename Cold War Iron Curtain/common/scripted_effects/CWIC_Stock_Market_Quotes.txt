@@ -1,7 +1,18 @@
-# Quotes are integer millions of dollars per lot. CWIC treasury is in billions.
+# Price engine 2. Quotes are millions of dollars per lot, to three decimals
+# (thousands of dollars). The CWIC treasury is in billions.
+#
+# Weekly close = level x lasting factor x (1 + passing factor) x (1 + deviation):
+#   level      the historical record, a straight line between two knots (CWIC_Stock_Market_Knots.txt);
+#   deviation  the campaign's own course. It is pulled to zero at every sourced week,
+#              so each campaign differs between sourced dates and meets the record on them;
+#   factors    alternate history: 1 and 0 while the campaign has given prices no reason to leave the record.
+#
+# Every step has a twin in _tools/stock_market/engine_reference.py, with the same
+# operations in the same order. Change both together; the fixture compares them.
+
 cwic_stock_init = {
-	set_variable = { global.cwic_stock_rng = { value = cwic_stock_cal_ordinal mod = 65521 } }
 	set_variable = { global.cwic_stock_history_count = 0 }
+	set_variable = { global.cwic_stock_engine = 2 }
 	set_global_flag = cwic_stock_ready
 }
 
@@ -18,8 +29,100 @@ cwic_stock_pulse = {
 		limit = { NOT = { check_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal } } }
 		set_variable = { global.cwic_stock_day = cwic_stock_cal_ordinal }
 		set_variable = { global.cwic_stock_weekday = cwic_stock_cal_weekday }
-		cwic_stock_activate_listings = yes
-		cwic_stock_market_day = yes
+		cwic_stock_run_day = yes
+	}
+}
+
+# One market day. Reads the day only from global.cwic_stock_day and
+# global.cwic_stock_weekday, so a fixture can step through days of its own.
+# Weeks are counted from Monday 21 May 1945, day 710171.
+cwic_stock_run_day = {
+	set_variable = {
+		global.cwic_stock_week = {
+			value = global.cwic_stock_day
+			subtract = global.cwic_stock_weekday
+			subtract = 710171
+			divide = 7
+		}
+	}
+	cwic_stock_fill_tables = yes
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_stock_engine = 2 } } }
+		cwic_stock_migrate = yes
+	}
+	cwic_stock_activate_listings = yes
+	cwic_stock_market_day = yes
+}
+
+# First quote of cwic_stock_asset: the historical level of the last close before today.
+cwic_stock_open_listing = {
+	cwic_stock_seed_asset = yes
+	set_variable = { global.cwic_stock_alt_p^cwic_stock_asset = 1 }
+	set_variable = { global.cwic_stock_alt_t^cwic_stock_asset = 0 }
+	set_variable = { global.cwic_stock_dev^cwic_stock_asset = 0 }
+	set_variable = { global.cwic_stock_intra^cwic_stock_asset = 0 }
+	set_variable = { global.cwic_stock_seg_w1^cwic_stock_asset = 0 } # Nothing loaded yet.
+	cwic_stock_read_last_close_level = yes
+	set_temp_variable = { cwic_stock_price = cwic_stock_level_value }
+	cwic_stock_round_price = yes
+	set_variable = { global.cwic_stock_quote^cwic_stock_asset = cwic_stock_price }
+	set_variable = { global.cwic_stock_target_close^cwic_stock_asset = cwic_stock_price }
+	set_variable = { global.cwic_stock_prior_close^cwic_stock_asset = cwic_stock_price }
+	set_variable = { global.cwic_stock_open_quote^cwic_stock_asset = cwic_stock_price }
+}
+
+# The level at the last close before today: this week's at a weekend, last week's otherwise.
+cwic_stock_read_last_close_level = {
+	set_temp_variable = { cwic_stock_level_week = global.cwic_stock_week }
+	if = {
+		limit = { check_variable = { global.cwic_stock_weekday < 5 } }
+		subtract_from_temp_variable = { cwic_stock_level_week = 1 }
+	}
+	cwic_stock_read_level = yes
+	set_variable = { global.cwic_stock_level^cwic_stock_asset = cwic_stock_level_value }
+}
+
+# The historical level of cwic_stock_asset at the close of cwic_stock_level_week, in cwic_stock_level_value.
+# The stretch between two knots stays loaded until the week passes its end.
+cwic_stock_read_level = {
+	if = {
+		limit = { check_variable = { global.cwic_stock_seg_w1^cwic_stock_asset < cwic_stock_level_week } }
+		cwic_stock_load_segment = yes
+	}
+	set_temp_variable = {
+		cwic_stock_level_value = {
+			value = global.cwic_stock_seg_l1^cwic_stock_asset
+			subtract = global.cwic_stock_seg_l0^cwic_stock_asset
+		}
+	}
+	set_temp_variable = {
+		cwic_stock_level_run = {
+			value = cwic_stock_level_week
+			subtract = global.cwic_stock_seg_w0^cwic_stock_asset
+		}
+	}
+	multiply_temp_variable = { cwic_stock_level_value = cwic_stock_level_run }
+	set_temp_variable = {
+		cwic_stock_level_run = {
+			value = global.cwic_stock_seg_w1^cwic_stock_asset
+			subtract = global.cwic_stock_seg_w0^cwic_stock_asset
+		}
+	}
+	divide_temp_variable = { cwic_stock_level_value = cwic_stock_level_run }
+	add_to_temp_variable = { cwic_stock_level_value = global.cwic_stock_seg_l0^cwic_stock_asset }
+}
+
+# cwic_stock_price to thousandths, between 0.001 and a ceiling that keeps every product in range.
+cwic_stock_round_price = {
+	set_temp_variable = {
+		cwic_stock_price = {
+			value = cwic_stock_price
+			min = 600000
+			multiply = 1000
+			round = yes
+			divide = 1000
+			max = 0.001
+		}
 	}
 }
 
@@ -31,29 +134,16 @@ cwic_stock_market_day = {
 			limit = { NOT = { has_global_flag = cwic_stock_week_active } }
 			set_global_flag = cwic_stock_week_active
 			set_temp_variable = { cwic_stock_new_week = 1 }
-			for_loop_effect = {
-				end = global.cwic_stock_quote^num
-				value = cwic_stock_asset
-				if = {
-					limit = { check_variable = { global.cwic_stock_basket^cwic_stock_asset = 0 } }
-					set_variable = { global.cwic_stock_held^cwic_stock_asset = 0 }
-					if = {
-						limit = {
-							any_country = {
-								has_country_flag = cwic_stock_portfolio_ready
-								check_variable = { cwic_stock_lots^cwic_stock_asset > 0 }
-							}
-						}
-						set_variable = { global.cwic_stock_held^cwic_stock_asset = 1 }
-					}
-				}
-			}
 		}
 		for_loop_effect = {
 			end = global.cwic_stock_quote^num
 			value = cwic_stock_asset
 			if = {
 				limit = { check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 } }
+				if = {
+					limit = { check_variable = { cwic_stock_new_week = 1 } }
+					cwic_stock_week_step = yes
+				}
 				cwic_stock_quote_session = yes
 			}
 		}
@@ -66,9 +156,16 @@ cwic_stock_market_day = {
 				limit = { has_country_flag = cwic_stock_pending_orders }
 				cwic_stock_settle_weekend_orders = yes
 			}
-			every_country = {
-				limit = { is_ai = yes num_of_controlled_states > 0 }
-				cwic_stock_ai_trade = yes
+			set_temp_variable = { cwic_stock_ai_week = { value = global.cwic_stock_week mod = 4 } }
+			if = {
+				limit = {
+					check_variable = { cwic_stock_ai_week = 0 }
+					cwic_stock_ai_trading = yes
+				}
+				every_country = {
+					limit = { is_ai = yes num_of_controlled_states > 0 }
+					cwic_stock_ai_trade = yes
+				}
 			}
 		}
 	}
@@ -79,63 +176,169 @@ cwic_stock_market_day = {
 	}
 }
 
-# Dedicated saved random state. Orders do not read or advance it.
-cwic_stock_next_price_draw = {
-	multiply_variable = { global.cwic_stock_rng = 29 }
-	add_to_variable = { global.cwic_stock_rng = 103 }
-	modulo_variable = { global.cwic_stock_rng = 65521 }
+# Monday, or the first session of a week that began on a holiday: set the week's close for cwic_stock_asset.
+cwic_stock_week_step = {
+	set_variable = { global.cwic_stock_prior_close^cwic_stock_asset = global.cwic_stock_quote^cwic_stock_asset }
+	set_variable = { global.cwic_stock_open_quote^cwic_stock_asset = global.cwic_stock_quote^cwic_stock_asset }
+	set_variable = { global.cwic_stock_intra^cwic_stock_asset = 0 }
+	# A company's week is recorded while any government holds it.
+	set_variable = { global.cwic_stock_held^cwic_stock_asset = 0 }
+	if = {
+		limit = { check_variable = { global.cwic_stock_lots_out^cwic_stock_asset > 0 } }
+		set_variable = { global.cwic_stock_held^cwic_stock_asset = 1 }
+	}
+
+	set_temp_variable = { cwic_stock_level_week = global.cwic_stock_week }
+	cwic_stock_read_level = yes
+	set_variable = { global.cwic_stock_level^cwic_stock_asset = cwic_stock_level_value }
+
+	# The deviation: with r weeks to the next sourced week, a share 1/r of it is
+	# given up and a fresh move is added, so that it is exactly zero when r is 1.
+	cwic_stock_draw_weekly = yes
+	set_temp_variable = { cwic_stock_longest = { value = global.cwic_stock_bridge^num subtract = 1 } }
+	set_temp_variable = { cwic_stock_r = cwic_stock_longest }
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_stock_seg_anchor^cwic_stock_asset < global.cwic_stock_week } } }
+		set_temp_variable = {
+			cwic_stock_r = {
+				value = global.cwic_stock_seg_anchor^cwic_stock_asset
+				subtract = global.cwic_stock_week
+				add = 1
+			}
+		}
+		if = {
+			limit = { check_variable = { cwic_stock_r > cwic_stock_longest } }
+			set_temp_variable = { cwic_stock_r = cwic_stock_longest }
+		}
+	}
+	if = {
+		limit = { cwic_stock_campaign_paths = yes }
+		set_temp_variable = { cwic_stock_pull = { value = global.cwic_stock_dev^cwic_stock_asset divide = cwic_stock_r } }
+		set_temp_variable = { cwic_stock_push = global.cwic_stock_seg_sigma^cwic_stock_asset }
+		multiply_temp_variable = { cwic_stock_push = cwic_stock_z }
+		multiply_temp_variable = { cwic_stock_push = global.cwic_stock_bridge^cwic_stock_r }
+		# The move is a share of the price, not of the record, so a week's change
+		# in percent does not depend on how far the campaign already stands from it.
+		set_temp_variable = { cwic_stock_factor = { value = global.cwic_stock_dev^cwic_stock_asset add = 1 } }
+		multiply_temp_variable = { cwic_stock_push = cwic_stock_factor }
+		set_temp_variable = {
+			cwic_stock_next = {
+				value = global.cwic_stock_dev^cwic_stock_asset
+				subtract = cwic_stock_pull
+				add = cwic_stock_push
+			}
+		}
+		clamp_temp_variable = { var = cwic_stock_next min = -0.9 max = 9 }
+		set_variable = { global.cwic_stock_dev^cwic_stock_asset = cwic_stock_next }
+	}
+	else = {
+		set_variable = { global.cwic_stock_dev^cwic_stock_asset = 0 }
+	}
+
+	# Alternate history.
+	cwic_stock_fade_transient = yes
+	cwic_stock_campaign_shocks = yes
+	set_temp_variable = { cwic_stock_next = global.cwic_stock_alt_p^cwic_stock_asset }
+	clamp_temp_variable = { var = cwic_stock_next min = 0.05 max = 20 }
+	set_variable = { global.cwic_stock_alt_p^cwic_stock_asset = cwic_stock_next }
+	set_temp_variable = { cwic_stock_next = global.cwic_stock_alt_t^cwic_stock_asset }
+	clamp_temp_variable = { var = cwic_stock_next min = -0.9 max = 9 }
+	set_variable = { global.cwic_stock_alt_t^cwic_stock_asset = cwic_stock_next }
+
+	set_temp_variable = { cwic_stock_price = global.cwic_stock_level^cwic_stock_asset }
+	multiply_temp_variable = { cwic_stock_price = global.cwic_stock_alt_p^cwic_stock_asset }
+	set_temp_variable = { cwic_stock_factor = { value = global.cwic_stock_alt_t^cwic_stock_asset add = 1 } }
+	multiply_temp_variable = { cwic_stock_price = cwic_stock_factor }
+	set_temp_variable = { cwic_stock_factor = { value = global.cwic_stock_dev^cwic_stock_asset add = 1 } }
+	multiply_temp_variable = { cwic_stock_price = cwic_stock_factor }
+	cwic_stock_round_price = yes
+	set_variable = { global.cwic_stock_target_close^cwic_stock_asset = cwic_stock_price }
 }
 
-cwic_stock_quote_session = {
+# What the campaign has done to the host of cwic_stock_asset since last week.
+# Each shock strikes once, in the week its condition first holds. The sizes are
+# catalogue values (engine.shocks), compiled into CWIC_Stock_Market_Tables.txt.
+cwic_stock_campaign_shocks = {
+	set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
+	set_temp_variable = { cwic_stock_now_default = 0 }
+	set_temp_variable = { cwic_stock_now_capitulated = 0 }
+	var:cwic_stock_host_country = {
+		if = {
+			limit = { has_country_flag = CWIC_DEFAULTED }
+			set_temp_variable = { cwic_stock_now_default = 1 }
+		}
+		if = {
+			limit = { has_capitulated = yes }
+			set_temp_variable = { cwic_stock_now_capitulated = 1 }
+		}
+	}
 	if = {
 		limit = {
-			OR = {
-				check_variable = { cwic_stock_new_week = 1 }
-				check_variable = { global.cwic_stock_prior_close^cwic_stock_asset = 0 }
+			check_variable = { cwic_stock_now_default = 1 }
+			check_variable = { global.cwic_stock_was_default^cwic_stock_asset = 0 }
+		}
+		cwic_stock_shock_default = yes
+	}
+	set_variable = { global.cwic_stock_was_default^cwic_stock_asset = cwic_stock_now_default }
+	if = {
+		limit = {
+			check_variable = { cwic_stock_now_capitulated = 1 }
+			check_variable = { global.cwic_stock_was_capitulated^cwic_stock_asset = 0 }
+		}
+		cwic_stock_shock_capitulation = yes
+	}
+	set_variable = { global.cwic_stock_was_capitulated^cwic_stock_asset = cwic_stock_now_capitulated }
+	if = {
+		limit = { has_global_flag = WW3_Started }
+		if = {
+			limit = { check_variable = { global.cwic_stock_was_world_war^cwic_stock_asset = 0 } }
+			cwic_stock_shock_world_war = yes
+		}
+		set_variable = { global.cwic_stock_was_world_war^cwic_stock_asset = 1 }
+	}
+	else = {
+		set_variable = { global.cwic_stock_was_world_war^cwic_stock_asset = 0 }
+	}
+}
+
+# One session of cwic_stock_asset. The quote walks from the week's opening to its
+# close with moves of its own, pinned to the close at the fifth session, so an
+# earlier session does not give the close away.
+cwic_stock_quote_session = {
+	cwic_stock_draw_daily = yes
+	set_temp_variable = { cwic_stock_step = { value = global.cwic_stock_weekday add = 1 } }
+	set_temp_variable = { cwic_stock_r = { value = 6 subtract = cwic_stock_step } }
+	if = {
+		limit = { cwic_stock_campaign_paths = yes }
+		set_temp_variable = { cwic_stock_pull = { value = global.cwic_stock_intra^cwic_stock_asset divide = cwic_stock_r } }
+		set_temp_variable = { cwic_stock_push = global.cwic_stock_seg_sigma^cwic_stock_asset }
+		multiply_temp_variable = { cwic_stock_push = 0.44721 } # A session carries a fifth of the week's variance.
+		multiply_temp_variable = { cwic_stock_push = cwic_stock_z }
+		multiply_temp_variable = { cwic_stock_push = global.cwic_stock_bridge^cwic_stock_r }
+		set_temp_variable = {
+			cwic_stock_next = {
+				value = global.cwic_stock_intra^cwic_stock_asset
+				subtract = cwic_stock_pull
+				add = cwic_stock_push
 			}
 		}
-		set_variable = { global.cwic_stock_prior_close^cwic_stock_asset = global.cwic_stock_quote^cwic_stock_asset }
-		cwic_stock_next_price_draw = yes
-		set_temp_variable = { cwic_stock_open_rate = { value = global.cwic_stock_rng mod = 5 add = 98 } }
-		cwic_stock_next_price_draw = yes
-		set_temp_variable = { cwic_stock_close_rate = { value = global.cwic_stock_rng mod = 9 add = 97 } }
-		cwic_stock_apply_historical_baseline = yes
-		set_temp_variable = { cwic_stock_host_country = global.cwic_stock_host^cwic_stock_asset }
-		var:cwic_stock_host_country = {
-			if = {
-				limit = { has_war = yes }
-				subtract_from_temp_variable = { cwic_stock_close_rate = 1 }
-			}
-			if = {
-				limit = { has_country_flag = CWIC_DEFAULTED }
-				subtract_from_temp_variable = { cwic_stock_close_rate = 2 }
-			}
-		}
-		set_variable = {
-			global.cwic_stock_open_quote^cwic_stock_asset = {
-				value = global.cwic_stock_prior_close^cwic_stock_asset
-				multiply = cwic_stock_open_rate
-				divide = 100
-			}
-		}
-		set_variable = {
-			global.cwic_stock_target_close^cwic_stock_asset = {
-				value = global.cwic_stock_prior_close^cwic_stock_asset
-				multiply = cwic_stock_close_rate
-				divide = 100
-			}
-		}
+		clamp_temp_variable = { var = cwic_stock_next min = -0.5 max = 0.5 }
+		set_variable = { global.cwic_stock_intra^cwic_stock_asset = cwic_stock_next }
+	}
+	else = {
+		set_variable = { global.cwic_stock_intra^cwic_stock_asset = 0 }
 	}
 	set_temp_variable = {
-		cwic_stock_daily_quote = {
+		cwic_stock_price = {
 			value = global.cwic_stock_target_close^cwic_stock_asset
 			subtract = global.cwic_stock_open_quote^cwic_stock_asset
-			multiply = global.cwic_stock_weekday
-			divide = 4
+			multiply = cwic_stock_step
+			divide = 5
 			add = global.cwic_stock_open_quote^cwic_stock_asset
-			round = yes
-			clamp = { min = 5 max = 10000 }
 		}
 	}
-	set_variable = { global.cwic_stock_quote^cwic_stock_asset = cwic_stock_daily_quote }
+	set_temp_variable = { cwic_stock_factor = { value = global.cwic_stock_intra^cwic_stock_asset add = 1 } }
+	multiply_temp_variable = { cwic_stock_price = cwic_stock_factor }
+	cwic_stock_round_price = yes
+	set_variable = { global.cwic_stock_quote^cwic_stock_asset = cwic_stock_price }
 }

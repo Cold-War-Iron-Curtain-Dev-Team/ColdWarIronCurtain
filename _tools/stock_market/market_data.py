@@ -2,12 +2,18 @@
 
 import csv
 import json
+from collections import namedtuple
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 
 DATA = Path(__file__).resolve().parent / "data"
+KINDS = ("close", "average")
+BASES = ("direct", "comparable")
+
+# One published figure. "close" is the value at period_end; "average" covers the whole period.
+Observation = namedtuple("Observation", "series start end kind value source")
 
 
 def load_catalog(directory=DATA):
@@ -26,37 +32,88 @@ class MarketData:
         self.catalog = load_catalog(directory)
         self.assets = self.catalog["assets"]
         self.coverage_start = iso_date(self.catalog["coverage_start"])
+        self.coverage_end = iso_date(self.catalog["coverage_end"])
         self.validate_catalog()
-        self.observations = {}
-        with (directory / "weekly.csv").open(encoding="utf-8", newline="") as stream:
+        self.observations = {series: [] for series in self.catalog["series"]}
+        # Published figures the catalogue names as faults: kept in the file, not used.
+        self.excluded = {(series, iso_date(item["period_end"])): item["reason"]
+                         for series, definition in self.catalog["series"].items()
+                         for item in definition.get("exclude", [])}
+        found = set()
+        seen = set()
+        with (directory / "observations.csv").open(encoding="utf-8", newline="") as stream:
             for row in csv.DictReader(stream):
-                week = iso_date(row["week_ending"])
-                key = (row["series"], week)
-                level, change = Decimal(row["index_level"]), Decimal(row["return_percent"])
-                if (week.weekday() != 5 or key in self.observations
-                        or row["series"] not in self.catalog["series"]
+                start, end = iso_date(row["period_start"]), iso_date(row["period_end"])
+                value = Decimal(row["value"])
+                key = (row["series"], end)
+                definition = self.catalog["series"].get(row["series"])
+                if (definition is None or key in seen or start > end
+                        or row["kind"] != definition["kind"]
                         or row["source"] not in self.catalog["sources"]
-                        or not level.is_finite() or level <= 0
-                        or not change.is_finite() or change < -100):
-                    raise ValueError(f"Invalid weekly observation: {key}")
-                self.observations[key] = {
-                    "series": row["series"], "source": row["source"],
-                    "index_level": level, "return_percent": change,
-                }
+                        or not value.is_finite() or value <= 0):
+                    raise ValueError(f"Invalid observation: {key}")
+                seen.add(key)
+                if key in self.excluded:
+                    found.add(key)
+                    continue
+                self.observations[row["series"]].append(
+                    Observation(row["series"], start, end, row["kind"], value, row["source"]))
+        if found != set(self.excluded):
+            raise ValueError("The catalogue excludes an observation that is not in the data.")
+        for rows in self.observations.values():
+            rows.sort(key=lambda item: item.end)
+            if any(before.end >= after.start for before, after in zip(rows, rows[1:])):
+                raise ValueError(f"Overlapping periods in {rows[0].series}.")
+        self._paths = {}
 
     def validate_catalog(self):
+        catalog = self.catalog
         slots = [asset["slot"] for asset in self.assets.values()]
         if any(type(slot) is not int or slot < 0 for slot in slots) or len(slots) != len(set(slots)):
             raise ValueError("Each underlying asset needs a unique nonnegative game slot.")
+        for key, definition in catalog["series"].items():
+            if definition.get("kind") not in KINDS:
+                raise ValueError(f"Series {key} must be catalogued as a close or an average.")
+            if "source" in definition and definition["source"] not in catalog["sources"]:
+                raise ValueError(f"Unknown source for series {key}.")
+        for key, currency in catalog["currencies"].items():
+            if key == "usd":
+                continue
+            if currency["series"] not in catalog["series"]:
+                raise ValueError(f"Unknown exchange-rate series for {key}.")
+            days = [iso_date(item["from"]) for item in currency["par_values"]]
+            if days != sorted(days) or any(item["source"] not in catalog["sources"] or item["units_per_usd"] <= 0
+                                           for item in currency["par_values"]):
+                raise ValueError(f"Par values for {key} need dates in order, a source and a positive rate.")
         for key, asset in self.assets.items():
-            series = set(asset["benchmarks"])
+            series = set(asset["benchmarks"]) | {item["series"] for item in asset["chain"]}
             if "series" in asset:
                 series.add(asset["series"])
-            if series.difference(self.catalog["series"]):
+            if series.difference(catalog["series"]):
                 raise ValueError(f"Unknown price series for {key}.")
-        for listing in self.catalog["listings"]:
-            if (listing["asset"] not in self.assets or listing["venue"] not in self.catalog["venues"]
-                    or listing["source"] not in self.catalog["sources"]):
+            if asset["currency"] not in catalog["currencies"]:
+                raise ValueError(f"Unknown currency for {key}.")
+            if not asset["chain"] or any(item["basis"] not in BASES for item in asset["chain"]):
+                raise ValueError(f"{key} needs a chain of series, each direct or comparable.")
+            edges = [(iso_date(item.get("from", "0001-01-01")), iso_date(item.get("until", "9999-12-31")))
+                     for item in asset["chain"]]
+            if any(start >= end for start, end in edges) or any(a[1] > b[0] for a, b in zip(edges, edges[1:])):
+                raise ValueError(f"The chain of {key} must run forward in time without overlap.")
+            value = asset.get("market_value")
+            if value is not None and (value["source"] not in catalog["sources"] or value["usd_billions"] <= 0):
+                raise ValueError(f"Market value of {key} needs a source and a positive amount.")
+        for key, venue in catalog["venues"].items():
+            days = [iso_date(item["from"]) for item in venue["fees"]]
+            if not days or days != sorted(days) or days[0] > self.coverage_start:
+                raise ValueError(f"Fees for {key} must start by the coverage date and run in date order.")
+            for item in venue["fees"]:
+                if not 0 <= item["percent"] <= 10 or item["status"] not in ("sourced", "provisional"):
+                    raise ValueError(f"Invalid fee for {key}.")
+                if item["status"] == "sourced" and item.get("source") not in catalog["sources"]:
+                    raise ValueError(f"A sourced fee for {key} needs its source.")
+        for listing in catalog["listings"]:
+            if (listing["asset"] not in self.assets or listing["venue"] not in catalog["venues"]
+                    or listing["source"] not in catalog["sources"]):
                 raise ValueError(f"Unknown asset, venue or source in listing: {listing}")
             start = iso_date(listing["from"])
             if "until" in listing and iso_date(listing["until"]) <= start:
@@ -78,27 +135,26 @@ class MarketData:
             raise LookupError(f"Unknown series: {series}")
         if start and end and start > end:
             raise ValueError("from must be on or before to.")
-        rows = []
-        for (series_id, week), observation in sorted(self.observations.items()):
-            if series_id == series and (start is None or start <= week) and (end is None or week <= end):
-                rows.append({"week_ending": week.isoformat(), **observation})
-        return rows
+        return [{"series": item.series, "period_start": item.start.isoformat(),
+                 "period_end": item.end.isoformat(), "kind": item.kind,
+                 "value": item.value, "source": item.source}
+                for item in self.observations[series]
+                if (start is None or start <= item.end) and (end is None or item.end <= end)]
 
-    def baseline(self, asset, week):
-        definition = self.assets[asset]
-        # A share price series can take precedence over one or more comparables.
-        candidates = ([("direct", definition["series"])] if "series" in definition else [])
-        candidates.extend(("comparable", series) for series in definition["benchmarks"])
-        for basis, series in candidates:
-            observation = self.observations.get((series, week))
-            if observation is not None:
-                return {"asset": asset, "basis": basis, **observation}
-        return {"asset": asset, "basis": "simulation", "series": None, "source": None,
-                "index_level": None, "return_percent": None}
+    def path(self, asset):
+        """The calibrated weekly level path of one asset (see history_path.py)."""
+        if asset not in self._paths:
+            from history_path import build_path
+            self._paths[asset] = build_path(self, asset)
+        return self._paths[asset]
 
-    def baselines(self, week, asset=None):
-        if week.weekday() != 5:
+    def baseline(self, asset, week_ending):
+        from history_path import week_of
+        return {"asset": asset, **self.path(asset).describe(week_of(week_ending))}
+
+    def baselines(self, week_ending, asset=None):
+        if week_ending.weekday() != 5:
             raise ValueError("week_ending must be the Saturday labelling the observation week.")
-        listings = self.listings(week - timedelta(days=1), asset)
-        # Two venues listing the same shares still have one underlying return.
-        return [self.baseline(key, week) for key in dict.fromkeys(item["asset"] for item in listings)]
+        listings = self.listings(week_ending - timedelta(days=1), asset)
+        # Two venues listing the same shares still have one underlying level.
+        return [self.baseline(key, week_ending) for key in dict.fromkeys(item["asset"] for item in listings)]
