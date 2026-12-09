@@ -14,7 +14,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10 
+		cost = 11 
 		x = 7
 		y = 0
 		completion_reward = {
@@ -32,11 +32,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 22
 		y = 0
 		completion_reward = {
 			country_event = Rajk.1
+			add_to_variable = { gulag_factor = 0.01 }
+			add_to_variable = { gulag_factor_neg = -0.01 }
+			add_to_variable = { gulag_factor_five = 0.05 }
+			add_to_variable = { gulag_factor_five_neg = -0.05 }
+			custom_effect_tooltip = gulag_factor_increase_TT
 		}
 	}
 	focus = {
@@ -45,7 +50,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		x = 36
 		y = 0
 		completion_reward = {
@@ -59,7 +64,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Embrace_Forced_Industrialization
 		}
@@ -80,7 +85,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Embrace_Forced_Industrialization
 		}
@@ -96,7 +101,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Force_Peasants_into_Collectives
 		}
@@ -106,21 +111,21 @@ focus_tree = {
 		x = 4
 		y = 2
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 1
-						include_locked = yes
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
+			# Miskolc: the Diosgyor and Lenin metallurgical works
+			if = {
+				limit = { 1268 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1268 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
 				}
 			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+			step_towards_planned = yes
 		}
 	}
 	focus = {
@@ -129,7 +134,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Fund_Heavy_Industry_Investments_with_Agricultural_Profits
 		}
@@ -137,12 +142,8 @@ focus_tree = {
 		y = 3
 		completion_reward = {
 			capital_scope = {
-				add_extra_state_shared_building_slots = 5
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
+				set_temp_variable = { development_progress_change = 25 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
@@ -152,7 +153,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Fund_Heavy_Industry_Investments_with_Agricultural_Profits
 		}
@@ -174,7 +175,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Connect_to_Eastern_Bloc_Railways
 		}
@@ -184,20 +185,30 @@ focus_tree = {
 		x = 4
 		y = 4
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 1269 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1269 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				154 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
@@ -208,9 +219,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Kickstart_Cement_Production
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = HUN_ration_food_farms_tt
+				check_variable = { agri_industrial_complex_quantity > 6 } # 1950 start has 4; counted by the monthly economy update
+			}
 		}
 		x = 4
 		y = 5
@@ -221,7 +238,7 @@ focus_tree = {
 			}
 			set_variable = { THIS.idea_len_@token:fra_rationing = 750 }
 			set_variable = { THIS.idea_date_@token:fra_rationing = global.num_days }
-			remove_ideas = food_shortages
+			remove_ideas = HUN_food_shortages
 		}
 	}
 	focus = {
@@ -230,16 +247,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Embrace_Forced_Industrialization
 		}
 		x = 10
 		y = 1
 		completion_reward = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
-			}
+			increase_welfare_rate = yes
 		}
 	}
 	focus = {
@@ -248,18 +263,26 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Expand_the_State_Owned_Housing_Industry
 		}
 		x = 8
 		y = 2
 		completion_reward = {
+			# Pecs coal feeds the new thermal stations; fall back to any state with room
 			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
+				prioritize = { 1269 }
+				limit = {
+					free_building_slots = {
+						building = fossil_fuel_powerplant
+						size > 0
+						include_locked = no
+					}
+				}
 				add_building_construction = {
 					type = fossil_fuel_powerplant
-					level = 2
+					level = 1
 					instant_build = yes
 				}
 			}
@@ -271,31 +294,61 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Expand_the_State_Owned_Housing_Industry
 		}
 		x = 12
 		y = 2
 		completion_reward = {
-			1268 = {
-				cwic_development_level_up = yes
+			if = {
+				limit = { 1268 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1268 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
 			}
-			1269 = {
-				cwic_development_level_up = yes
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
 			}
-			1246 = {
-				cwic_development_level_up = yes
+			if = {
+				limit = { 1269 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1269 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				154 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
 	focus = {
 		id = HUN_Set_Prices_to_Aid_Working_Families
-		icon = GFX_farmer_debt_relief
+		icon = GFX_Increase_Pensions_and_Reform_Working_Hours
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Concentrate_Our_Efforts_on_Urban_Accomodation
 		}
@@ -305,41 +358,27 @@ focus_tree = {
 		x = 10
 		y = 3
 		completion_reward = {
+			set_temp_variable = { inflation_rate_change_temp = -0.5 }
+			cwic_modify_inflation_rate_effect = yes
 			if = {
-				limit = {
-					has_idea = fiscal_collapse_5
-				}
-				remove_ideas = fiscal_collapse_5
-				add_ideas = fiscal_collapse_4
+				limit = { has_idea = fiscal_collapse_5 }
+				swap_ideas = { remove_idea = fiscal_collapse_5 add_idea = fiscal_collapse_4 }
 			}
 			else_if = {
-				limit = {
-					has_idea = fiscal_collapse_4
-				}
-				remove_ideas = fiscal_collapse_4
-				add_ideas = fiscal_collapse_3
+				limit = { has_idea = fiscal_collapse_4 }
+				swap_ideas = { remove_idea = fiscal_collapse_4 add_idea = fiscal_collapse_3 }
 			}
 			else_if = {
-				limit = {
-					has_idea = fiscal_collapse_3
-				}
-				remove_ideas = fiscal_collapse_3
-				add_ideas = fiscal_collapse_2
+				limit = { has_idea = fiscal_collapse_3 }
+				swap_ideas = { remove_idea = fiscal_collapse_3 add_idea = fiscal_collapse_2 }
 			}
 			else_if = {
-				limit = {
-					has_idea = fiscal_collapse_2
-				}
-				remove_ideas = fiscal_collapse_2
-				add_ideas = fiscal_collapse_1
+				limit = { has_idea = fiscal_collapse_2 }
+				swap_ideas = { remove_idea = fiscal_collapse_2 add_idea = fiscal_collapse_1 }
 			}
 			else_if = {
-				limit = {
-					has_idea = fiscal_collapse_1
-				}
+				limit = { has_idea = fiscal_collapse_1 }
 				remove_ideas = fiscal_collapse_1
-			}
-			else = {
 			}
 		}
 	}
@@ -349,7 +388,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Set_Prices_to_Aid_Working_Families
 		}
@@ -399,7 +438,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Ration_Food
 		}
@@ -423,7 +462,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Achieve_Early_Industrialization_Goals
 		}
@@ -436,6 +475,7 @@ focus_tree = {
 			}
 			set_variable = { THIS.idea_len_@token:capitalism = 1250 }
 			set_variable = { THIS.idea_date_@token:capitalism = global.num_days }
+			step_towards_market = yes
 		}
 	}
 	focus = {
@@ -444,43 +484,44 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_A_Hungarian_New_Economic_Policy
 		}
 		x = 8
 		y = 8
 		completion_reward = {
-			add_to_variable = {
-				CG_Effiency = 0.1
-			}
-			add_to_variable = {
-				CG_Research = 0.04
-			}
-			custom_effect_tooltip = cg_spend_increase_TT
+			decrease_lower_tax_rate = yes
 		}
 	}
 	focus = {
 		id = HUN_Allow_Cultivators_to_Leave_Cooperatives
-		icon = GFX_agricultural_banks
+		icon = GFX_generic_focus_agriculture_farmer_in_the_field
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_A_Hungarian_New_Economic_Policy
 		}
 		x = 11
 		y = 8
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+			# Szeged and the Great Plain smallholdings
+			if = {
+				limit = { 1479 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1479 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			step_towards_private = yes
 		}
 	}
 	focus = {
@@ -489,7 +530,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Allow_Cultivators_to_Leave_Cooperatives
 		}
@@ -541,7 +582,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_A_Hungarian_New_Economic_Policy
 		}
@@ -563,7 +604,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Allow_Cultivators_to_Leave_Cooperatives
 		}
@@ -573,13 +614,7 @@ focus_tree = {
 		x = 12
 		y = 9
 		completion_reward = {
-			add_to_variable = {
-				CG_Effiency = 0.1
-			}
-			add_to_variable = {
-				CG_Research = 0.04
-			}
-			custom_effect_tooltip = cg_spend_increase_TT
+			increase_healthcare_rate = yes
 		}
 	}
 	focus = {
@@ -588,7 +623,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Imprisonment_of_Laszlo_Rajk
 		}
@@ -604,7 +639,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Purge_Kadar_and_his_Ilk
 		}
@@ -626,7 +661,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Denounce_Religous_Instruction
 		}
@@ -645,10 +680,14 @@ focus_tree = {
 	focus = {
 		id = HUN_Dissolve_the_Last_of_the_Clergys_Institution
 		icon = GFX_Close_Monasteries
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Remove_Cults_from_Schools
 		}
@@ -670,10 +709,14 @@ focus_tree = {
 	focus = {
 		id = HUN_Incorporate_the_Church_into_the_Regime
 		icon = GFX_christian_socialism
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Remove_Cults_from_Schools
 		}
@@ -699,7 +742,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Incorporate_the_Church_into_the_Regime
 			focus = HUN_Dissolve_the_Last_of_the_Clergys_Institution
@@ -717,7 +760,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Imprisonment_of_Laszlo_Rajk
 		}
@@ -733,7 +776,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Cultivate_a_Cult_of_Personality
 		}
@@ -743,10 +786,12 @@ focus_tree = {
 		x = 22
 		y = 2
 		completion_reward = {
-			create_intelligence_agency = {
-				name = "Államvédelmi Hatóság"
-				icon = "GFX_intelligence_agency_logo_hun"
-			}
+			increase_cpi_policy = yes
+			add_to_variable = { gulag_factor = 0.01 }
+			add_to_variable = { gulag_factor_neg = -0.01 }
+			add_to_variable = { gulag_factor_five = 0.05 }
+			add_to_variable = { gulag_factor_five_neg = -0.05 }
+			custom_effect_tooltip = gulag_factor_increase_TT
 		}
 	}
 	focus = {
@@ -755,7 +800,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Create_the_State_Protection_Authority
 		}
@@ -776,7 +821,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Create_the_State_Protection_Authority
 		}
@@ -804,7 +849,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Open_Forced_Labor_Camps
 		}
@@ -836,7 +881,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Encourage_Anti_Semetism
 		}
@@ -865,14 +910,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Encourage_Anti_Semetism
 		}
 		x = 22
 		y = 5
 		completion_reward = {
-			add_research_slot = 1
+			increase_education_rate = yes
 		}
 	}
 	focus = {
@@ -881,16 +926,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Encourage_Anti_Semetism
 		}
 		x = 25
 		y = 5
 		completion_reward = {
-			hidden_effect = {
-			}
-			set_temp_variable = { policy_level_target_temp = 4 } cwic_set_policing_level = yes
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
@@ -899,7 +942,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Promote_the_Golden_Team
 		}
@@ -921,6 +964,10 @@ focus_tree = {
 				picture = "gfx/leaders/HUN/Prime_Ministers/Imre_Nagy_50s.dds"
 				ideology = marxism_leninism
 			}
+			if = {
+				limit = { has_idea = total_loyalty }
+				remove_ideas = total_loyalty
+			}
 		}
 	}
 	focus = {
@@ -929,7 +976,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Appoint_Imre_Nagy_Prime_Minister
 		}
@@ -953,30 +1000,23 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Annul_AVH_Judiciary_Initiatives
-		icon = GFX_Generic_Revolutionary_Government
+		icon = GFX_generic_focus_politics_court_of_law
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Appoint_Imre_Nagy_Prime_Minister
 		}
 		x = 23
 		y = 7
 		completion_reward = {
-			add_to_variable = {
-				gulag_factor = -0.01
-			}
-			add_to_variable = {
-				gulag_factor_neg = 0.01
-			}
-			add_to_variable = {
-				gulag_factor_five = -0.05
-			}
-			add_to_variable = {
-				gulag_factor_five_neg = 0.05
-			}
+			add_to_variable = { gulag_factor = -0.01 }
+			add_to_variable = { gulag_factor_neg = 0.01 }
+			add_to_variable = { gulag_factor_five = -0.05 }
+			add_to_variable = { gulag_factor_five_neg = 0.05 }
 			custom_effect_tooltip = gulag_factor_decrease_TT
+			decrease_cpi_policy = yes
 		}
 	}
 	focus = {
@@ -985,7 +1025,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Peoples_Army
 		}
@@ -997,11 +1037,14 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Soviet_Equipment
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_generic_focus_military_machine_gun_fire
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Ground_Forces
 		}
@@ -1011,24 +1054,24 @@ focus_tree = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_0
 				amount = 10000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 200
-				producer = CUM
+				producer = SOV
 			}
 			if = {
 				limit = {
 					has_dlc = "No Step Back"
 				}
-				CUM = {
+				SOV = {
 					cwic_supply_mbt_equipment_2 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_2
 					amount = 100
-					producer = CUM
+					producer = SOV
 					variant_name = "T-54"
 				}
 			}
@@ -1036,7 +1079,7 @@ focus_tree = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_2
 					amount = 100
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -1047,7 +1090,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Ground_Forces
 		}
@@ -1059,11 +1102,14 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Adopt_the_AK47
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_FocusAK47s
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Political_Commissars
 		}
@@ -1076,7 +1122,7 @@ focus_tree = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
 				amount = 25000
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -1086,7 +1132,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Adopt_the_AK47
 		}
@@ -1102,7 +1148,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Peoples_Army
 		}
@@ -1118,7 +1164,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Air_Defense_Forces
 		}
@@ -1141,7 +1187,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Air_Defense_Forces
 		}
@@ -1162,7 +1208,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Rebuild_AA_Infrastructure
 		}
@@ -1186,7 +1232,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Modernize_Anti_Air_Facilities
 		}
@@ -1207,7 +1253,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Peoples_Army
 		}
@@ -1223,7 +1269,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Peoples_Airforce
 		}
@@ -1245,7 +1291,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Hungarian_Peoples_Airforce
 		}
@@ -1254,18 +1300,21 @@ focus_tree = {
 		completion_reward = {
 			add_equipment_to_stockpile = {
 				type = fighter_equipment_3
-				amount = 350
-				producer = POL
+				amount = 100
+				producer = SOV
 			}
 		}
 	}
 	focus = {
 		id = HUN_Soviet_MiG_15s
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_focus_soviet_mig_15
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Surplus_Soviet_Lavochkin_LA_9
 		}
@@ -1278,17 +1327,21 @@ focus_tree = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_2
 				amount = 200
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
 	focus = {
 		id = HUN_Acquire_Mig_21s
+		available = {
+			country_exists = SOV
+			date > 1959.6.1
+		}
 		icon = GFX_Soviet_MiG_21
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Soviet_MiG_15s
 		}
@@ -1298,7 +1351,7 @@ focus_tree = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_5
 				amount = 150
-				producer = CUM
+				producer = SOV
 			}
 		}
 	}
@@ -1308,7 +1361,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Appoint_Imre_Nagy_Prime_Minister
 		}
@@ -1336,7 +1389,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Close_Down_the_Camps
 		}
@@ -1358,10 +1411,16 @@ focus_tree = {
 	focus = {
 		id = HUN_Seek_Approval_from_Moscow
 		icon = GFX_American_Soviet_Outreach
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
+		available = {
+			country_exists = SOV
+		}
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Annul_AVH_Judiciary_Initiatives
 		}
@@ -1371,9 +1430,8 @@ focus_tree = {
 		x = 22
 		y = 8
 		completion_reward = {
-			SOV = {
-				country_event = SOV_HUN.1
-			}
+			SOV = { country_event = SOV_HUN.1 }
+			custom_effect_tooltip = HUN_Seek_Approval_from_Moscow_tt
 		}
 	}
 	focus = {
@@ -1382,7 +1440,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Engage_in_Talks_with_the_Clergy
 		}
@@ -1398,27 +1456,32 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Seek_Approval_from_Moscow
 		}
 		x = 21
 		y = 9
 		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.05
+			add_political_power = 50
+			add_stability = 0.03
 		}
 	}
 	focus = {
 		id = HUN_Nagys_Falling_Out_From_Moscow
 		completion_reward = {
-			custom_effect_tooltip = HUN_requires_revolution_tt 
+			custom_effect_tooltip = HUN_requires_revolution_tt
+			add_ideas = Full_Soviet_Occupation
 		}
 		icon = GFX_TheRussianBear
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Organize_a_Popular_Patriotic_Front
 		}
@@ -1437,10 +1500,11 @@ focus_tree = {
 		x = 20
 		y = 10
 		available = {
-			always = no
-		}
-		completion_reward = {
-			add_ideas = Full_Soviet_Occupation
+			custom_trigger_tooltip = {
+				tooltip = HUN_revolution_fallback_crushed_tt
+				date > 1957.6.1
+				NOT = { has_government = trotskyism }
+			}
 		}
 	}
 	focus = {
@@ -1449,26 +1513,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Nagys_Falling_Out_From_Moscow
 		}
 		x = 18
 		y = 11
 		completion_reward = {
-			add_to_variable = {
-				gulag_factor = 0.02
-			}
-			add_to_variable = {
-				gulag_factor_neg = -0.02
-			}
-			add_to_variable = {
-				gulag_factor_five = 0.1
-			}
-			add_to_variable = {
-				gulag_factor_five_neg = -0.1
-			}
+			add_to_variable = { gulag_factor = 0.02 }
+			add_to_variable = { gulag_factor_neg = -0.02 }
+			add_to_variable = { gulag_factor_five = 0.1 }
+			add_to_variable = { gulag_factor_five_neg = -0.1 }
 			custom_effect_tooltip = gulag_factor_increase_TT
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
@@ -1477,7 +1534,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Nagys_Falling_Out_From_Moscow
 		}
@@ -1489,11 +1546,11 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Force_Collectivization
-		icon = GFX_agricultural_price_controls
+		icon = GFX_generic_focus_agriculture_farmer_in_the_field
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Give_Extended_Powers_to_the_AVH
 		}
@@ -1501,6 +1558,10 @@ focus_tree = {
 		y = 12
 		completion_reward = {
 			add_ideas = communism_intensifies
+			if = {
+				limit = { NOT = { has_idea = peoples_communes } }
+				add_ideas = peoples_communes
+			}
 		}
 	}
 	focus = {
@@ -1509,19 +1570,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Reinstate_the_Cult_of_Personality
 		}
 		x = 22
 		y = 12
 		completion_reward = {
-			add_to_variable = {
-				CG_Effiency = -0.1
-			}
-			add_to_variable = {
-				CG_Research = -0.04
-			}
+			add_to_variable = { CG_Effiency = -0.1 }
+			add_to_variable = { CG_Research = -0.04 }
+			custom_effect_tooltip = cg_spend_decrease_TT
 		}
 	}
 	focus = {
@@ -1530,7 +1588,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Reduce_Investments_in_Consumer_Spendings
 		}
@@ -1548,11 +1606,15 @@ focus_tree = {
 		completion_reward = {
 			custom_effect_tooltip = HUN_requires_revolution_tt 
 		}
-		icon = GFX_focus_peace_talks
+		icon = GFX_Ease_up_on_collectivization
+		ai_will_do = {
+			base = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Encourage_Limited_Private_Activity
 		}
@@ -1571,7 +1633,11 @@ focus_tree = {
 		x = 11
 		y = 10
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = HUN_revolution_fallback_won_tt
+				date > 1957.6.1
+				has_government = trotskyism
+			}
 		}
 	}
 	focus = {
@@ -1580,7 +1646,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_The_Next_Stage_of_Liberalization
 		}
@@ -1588,6 +1654,7 @@ focus_tree = {
 		y = 11
 		completion_reward = {
 			add_ideas = neutrality_idea
+			remove_from_sphere = yes
 		}
 	}
 	focus = {
@@ -1596,20 +1663,18 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_The_Next_Stage_of_Liberalization
 		}
 		x = 13
 		y = 11
 		completion_reward = {
-			add_to_variable = {
-				clergy_persecution_factor = -0.1
-			}
-			add_to_variable = {
-				clergy_persecution_negative = 0.1
-			}
+			add_to_variable = { clergy_persecution_factor = -0.1 }
+			add_to_variable = { clergy_persecution_negative = 0.1 }
 			custom_effect_tooltip = clergy_persecution_decrease_TT
+			set_temp_variable = { policy_target_temp = 5 }
+			swap_religious_ideas = yes
 		}
 	}
 	focus = {
@@ -1618,7 +1683,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Legalize_Opposition_Parties
 		}
@@ -1627,7 +1692,7 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = {
 				ideology = trotskyism
-				popularity = 0.25
+				popularity = 0.15
 			}
 			add_stability = 0.03
 		}
@@ -1638,7 +1703,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Assure_Neutrality_of_Hungary
 		}
@@ -1666,27 +1731,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_End_Church_Suppression
 		}
 		x = 13
 		y = 12
 		completion_reward = {
-			add_to_variable = {
-				gulag_factor = -0.01
-			}
-			add_to_variable = {
-				gulag_factor_neg = 0.01
-			}
-			add_to_variable = {
-				gulag_factor_five = -0.05
-			}
-			add_to_variable = {
-				gulag_factor_five_neg = 0.05
-			}
+			add_to_variable = { gulag_factor = -0.01 }
+			add_to_variable = { gulag_factor_neg = 0.01 }
+			add_to_variable = { gulag_factor_five = -0.05 }
+			add_to_variable = { gulag_factor_five_neg = 0.05 }
 			custom_effect_tooltip = gulag_factor_decrease_TT
-			add_political_power = 100
+			decrease_cpi_policy = yes
 		}
 	}
 	focus = {
@@ -1695,7 +1752,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Abolish_the_AVH
 		}
@@ -1722,34 +1779,31 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Reject_Collectivization_of_Agriculture
-		icon = GFX_Anti_Communist
+		icon = GFX_generic_focus_agriculture_farmer_in_the_field
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Emulate_Tito
 		}
 		x = 3
 		y = 15
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 2
-					instant_build = yes
-				}
+			if = {
+				limit = { has_idea = peoples_communes }
+				remove_ideas = peoples_communes
 			}
+			step_towards_private = yes
 		}
 	}
 	focus = {
 		id = HUN_Allow_Larger_Private_Plots
-		icon = GFX_support_tribal_farmer
+		icon = GFX_Invest_in_Agriculture
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Reject_Collectivization_of_Agriculture
 		}
@@ -1767,28 +1821,21 @@ focus_tree = {
 	focus = {
 		id = HUN_Outreach_to_Yugoslavia
 		icon = GFX_TensionsWithYug
+		bypass = {
+			NOT = { country_exists = YUG }
+		}
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Emulate_Tito
 		}
 		x = 11
 		y = 15
 		completion_reward = {
-			HUN = {
-				add_opinion_modifier = {
-					target = YUG
-					modifier = large_increase
-				}
-			}
-			YUG = {
-				add_opinion_modifier = {
-					target = HUN
-					modifier = large_increase
-				}
-			}
+			YUG = { country_event = { id = Nagy.2 days = 1 } }
+			custom_effect_tooltip = HUN_Outreach_to_Yugoslavia_tt
 		}
 	}
 	focus = {
@@ -1797,7 +1844,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Reject_Collectivization_of_Agriculture
 		}
@@ -1818,7 +1865,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Study_Yugoslavian_Economic_System
 		}
@@ -1830,25 +1877,20 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Increase_Western_Trade
-		icon = GFX_Euro_Communism
+		icon = GFX_generic_focus_trading_trade_agreement
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Outreach_to_Yugoslavia
 		}
 		x = 13
 		y = 16
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = office_park
-					level = 2
-					instant_build = yes
-				}
-			}
+			step_towards_market = yes
+			set_temp_variable = { Credit_Progress_Adjuster = 10 }
+			increase_credit_rating_progress = yes
 		}
 	}
 	focus = {
@@ -1857,7 +1899,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Allow_Larger_Private_Plots
 		}
@@ -1878,11 +1920,11 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Rehabilitate_Liberal_Communists
-		icon = GFX_Democratic_Socialism
+		icon = GFX_generic_focus_politics_decree_and_telephone
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Increase_Western_Trade
 		}
@@ -1901,11 +1943,11 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Tolerate_the_FKgP
-		icon = GFX_Agrarian_Collectivization
+		icon = GFX_generic_focus_politics_parliament_handshake
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_End_the_One_Party_State
 		}
@@ -1925,24 +1967,28 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Increase_Western_Trade
 		}
 		x = 14
 		y = 17
 		completion_reward = {
-			set_temp_variable = { money_to_gain = 100 }
-			add_money_with_tooltip_effect = yes
+			# Western bank credit: paid out now, repaid monthly through the debt system
+			set_temp_variable = { purchase_amount_temp = 100 }
+			set_temp_variable = { lender_temp = 3 }
+			set_temp_variable = { current_index_temp = 0 }
+			set_temp_variable = { loan_no_payout_temp = 0 }
+			cwic_take_loan = yes
 		}
 	}
 	focus = {
 		id = HUN_Constitutional_Reform
-		icon = GFX_nationalize_banks
+		icon = GFX_generic_focus_politics_parliament_handshake
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Seek_Foriegn_Funding
 		}
@@ -1955,7 +2001,7 @@ focus_tree = {
 		x = 11
 		y = 18
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
 			add_stability = 0.05
 		}
 	}
@@ -1965,7 +2011,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Study_Yugoslavian_Economic_System
 		}
@@ -1977,18 +2023,35 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_End_the_One_Party_State
-		icon = GFX_Socialist_Coalition
+		icon = GFX_Question_of_Party_and_state
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Outreach_to_Yugoslavia
 		}
 		x = 9
 		y = 16
 		completion_reward = {
-			remove_ideas = one_party_state
+			if = {
+				limit = { has_idea = one_party_state }
+				remove_ideas = one_party_state
+			}
+			if = {
+				limit = { has_government = trotskyism }
+				set_politics = {
+					ruling_party = trotskyism
+					elections_allowed = yes
+				}
+			}
+			else_if = {
+				limit = { has_government = communism }
+				set_politics = {
+					ruling_party = communism
+					elections_allowed = yes
+				}
+			}
 		}
 	}
 	focus = {
@@ -1997,7 +2060,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Study_Yugoslavian_Economic_System
 		}
@@ -2013,7 +2076,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Empower_Worker_Councils
 		}
@@ -2026,7 +2089,11 @@ focus_tree = {
 		x = 3
 		y = 19
 		completion_reward = {
-			remove_ideas = peoples_communes
+			if = {
+				limit = { has_idea = peoples_communes }
+				remove_ideas = peoples_communes
+			}
+			step_towards_market = yes
 		}
 	}
 	focus = {
@@ -2035,7 +2102,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Role_Out_Rakosi
 		}
@@ -2060,7 +2127,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Kadars_Rule
 		}
@@ -2082,7 +2149,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Form_a_Committee_to_Reform_the_Economy
 		}
@@ -2098,7 +2165,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Kadars_Rule
 		}
@@ -2114,11 +2181,11 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Abolish_Compulsory_Quotas
-		icon = GFX_Generic_Ripping_Papers
+		icon = GFX_generic_focus_politics_court_of_law
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Form_a_Committee_to_Reform_the_Economy
 		}
@@ -2136,11 +2203,11 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Strengthen_the_Hungarian_Socialist_Workers_Party
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_hammer_and_sickle_wreath
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Gain_Hardliner_Support
 		}
@@ -2160,7 +2227,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Gain_Hardliner_Support
 		}
@@ -2188,7 +2255,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Agree_to_Recollective_Agriculture
 		}
@@ -2213,7 +2280,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Strengthen_the_Hungarian_Socialist_Workers_Party
 		}
@@ -2229,11 +2296,11 @@ focus_tree = {
 	}
 	focus = {
 		id = HUN_Execute_Nagy
-		icon = GFX_goal_unknown
+		icon = GFX_Premire_Imre_Nagy
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Strengthen_the_Hungarian_Socialist_Workers_Party
 		}
@@ -2249,25 +2316,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Incoporate_Former_AVH_Agents_into_the_Interior_Ministry
 		}
 		x = 31
 		y = 17
 		completion_reward = {
-			add_political_power = 50
-			HUN = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = large_increase
-				}
-			}
-			SOV = {
-				add_opinion_modifier = {
-					target = HUN
-					modifier = large_increase
-				}
+			add_to_variable = { gulag_factor = 0.01 }
+			add_to_variable = { gulag_factor_neg = -0.01 }
+			add_to_variable = { gulag_factor_five = 0.05 }
+			add_to_variable = { gulag_factor_five_neg = -0.05 }
+			custom_effect_tooltip = gulag_factor_increase_TT
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = medium_increase }
+				SOV = { add_opinion_modifier = { target = HUN modifier = medium_increase } }
 			}
 		}
 	}
@@ -2277,7 +2341,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Reassure_Moscow_of_our_Attentions
 		}
@@ -2315,19 +2379,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Incentives_for_Collective_Agriculture
 		}
 		x = 17
 		y = 18
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 1479 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1479 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 			add_tech_bonus = {
@@ -2343,42 +2412,53 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = HUN_Incentives_for_Collective_Agriculture
 		}
 		x = 20
 		y = 18
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = office_park
-					level = 2
-					instant_build = yes
+			# Lake Balaton resorts
+			if = {
+				limit = { 155 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				155 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
 	}
 	focus = {
 		id = HUN_Encourage_Cooperation_Between_Public_and_Private_Farms
-		icon = GFX_SP_focus_trade_unions
+		icon = GFX_Fully_Collectivise_the_Farms
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 11
 		prerequisite = {
 			focus = HUN_Incentives_for_Collective_Agriculture
 		}
 		x = 23
 		y = 18
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 2
-					instant_build = yes
+			if = {
+				limit = { 154 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				154 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
@@ -2389,7 +2469,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = HUN_Stimulate_Intra_Bloc_Tourism
 		}

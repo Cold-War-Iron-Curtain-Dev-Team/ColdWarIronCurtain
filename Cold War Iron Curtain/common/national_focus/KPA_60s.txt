@@ -10,15 +10,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		mutually_exclusive = {
 			focus = KPA_Soviet_Backed_Military
 		}
 		x = 7
 		y = 0
 		completion_reward = {
-			add_political_power = 120
-			add_stability = 0.1
+			increase_military_policy = yes
+			army_experience = 10
 		}
 	}
 	focus = {
@@ -27,24 +31,29 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		mutually_exclusive = {
 			focus = KPA_Strengthen_The_Korean_Peoples_Army
 		}
 		x = 22
 		y = 0
 		completion_reward = {
-			KPA = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = large_increase
-				}
-			}
-			SOV = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
+			set_country_flag = KPA_60s_soviet_military_line
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = medium_increase }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
 			}
 		}
 	}
@@ -54,68 +63,23 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		x = 29
 		y = 0
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+			step_towards_planned = yes
+			if = {
+				limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
@@ -126,14 +90,25 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 5
+		cost = 3
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_vietnam_war_tt
+				country_exists = VIN
+				OR = {
+					date > 1964.8.2
+					VIN = { has_war = yes }
+				}
+			}
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+		}
 		x = 35
 		y = 0
-		available = {
-			country_exists = VIN
-		}
 		completion_reward = {
-			add_political_power = 200
+			set_country_flag = KPA_60s_vietnam_debate
+			add_war_support = 0.02
 		}
 	}
 	focus = {
@@ -142,11 +117,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 40
 		y = 0
 		completion_reward = {
-			add_political_power = 300
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_kwp_party_strength } }
+				custom_effect_tooltip = kwp_strength_increase_TT
+				add_to_variable = { kwp_party_strength_pp = 0.02 }
+				add_to_variable = { kwp_party_strength_sf = 0.02 }
+			}
 		}
 	}
 	focus = {
@@ -155,7 +135,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Strengthen_The_Korean_Peoples_Army
 		}
@@ -178,7 +158,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_army_effort
 		}
@@ -201,7 +181,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_equipment_effort
 		}
@@ -224,7 +204,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_equipment_effort_2
 		}
@@ -234,7 +214,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = infantry_artillery_bonus
-				bonus = 0.75
+				bonus = 0.2
 				uses = 1
 				category = infantry_weapons
 				category = artillery
@@ -247,7 +227,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_army_effort
 		}
@@ -255,7 +235,7 @@ focus_tree = {
 		y = 3
 		available_if_capitulated = yes
 		completion_reward = {
-			army_experience = 5
+			army_experience = 10
 			add_doctrine_cost_reduction = {
 				name = land_doc_bonus
 				cost_reduction = 0.1
@@ -270,7 +250,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_doctrine_effort
 		}
@@ -278,13 +258,7 @@ focus_tree = {
 		y = 5
 		available_if_capitulated = yes
 		completion_reward = {
-			army_experience = 5
-			add_doctrine_cost_reduction = {
-				name = land_doc_bonus
-				cost_reduction = 0.1
-				uses = 1
-				category = land_doctrine
-			}
+			add_dynamic_modifier = { modifier = KPA_60s_cadre_army days = 1095 }
 		}
 	}
 	focus = {
@@ -293,7 +267,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_army_effort
 		}
@@ -306,7 +280,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = motorized_bonus
-				bonus = 0.75
+				bonus = 0.5
 				technology = motorised_infantry
 			}
 		}
@@ -317,7 +291,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_motorization_effort
 		}
@@ -327,7 +301,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = motorized_bonus
-				bonus = 0.5
+				bonus = 0.25
 				uses = 1
 				category = motorized_equipment
 			}
@@ -339,7 +313,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_mechanization_effort
 		}
@@ -361,7 +335,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_armor_effort
 		}
@@ -371,9 +345,14 @@ focus_tree = {
 		x = 2
 		y = 7
 		completion_reward = {
-			army_experience = 50
-			navy_experience = 25
-			air_experience = 25
+			army_experience = 25
+			navy_experience = 10
+			air_experience = 10
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_kwp_party_strength } }
+				custom_effect_tooltip = kwp_strength_increase_TT
+				add_to_variable = { kwp_party_strength_ddf = 0.02 }
+			}
 		}
 	}
 	focus = {
@@ -382,14 +361,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Strengthen_The_Korean_Peoples_Army
 		}
 		x = 7
 		y = 1
 		completion_reward = {
-			add_ideas = PRC_peoples_army
+			add_dynamic_modifier = { modifier = KPA_60s_peoples_warfare days = 1825 }
 		}
 	}
 	focus = {
@@ -398,15 +377,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Embrace_Peoples_Warfare
 		}
 		x = 5
 		y = 2
 		completion_reward = {
-			add_ideas = paramilitarism_focus
-			army_experience = 25
+			add_dynamic_modifier = { modifier = KPA_60s_reserve_militia days = 1095 }
 		}
 	}
 	focus = {
@@ -415,14 +393,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_The_Paramilitaries
 		}
 		x = 4
 		y = 3
 		completion_reward = {
-			army_experience = 50
+			army_experience = 15
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_personality_cult_strength } }
+				custom_effect_tooltip = personality_cult_strength_increase_TT
+				add_to_variable = { personality_cult_wsf = 0.02 }
+			}
 		}
 	}
 	focus = {
@@ -431,14 +414,18 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_The_Paramilitaries
 		}
 		x = 6
 		y = 3
 		completion_reward = {
-			add_ideas = rural_vanguard
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_60s_reserve_militia } }
+				remove_dynamic_modifier = { modifier = KPA_60s_reserve_militia }
+			}
+			add_dynamic_modifier = { modifier = KPA_60s_red_guard days = 1825 }
 		}
 	}
 	focus = {
@@ -447,7 +434,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Expand_the_Workers_Peasents_Red_Guard
 		}
@@ -457,7 +444,7 @@ focus_tree = {
 		x = 5
 		y = 4
 		completion_reward = {
-			add_ideas = TUR_mobilization_of_the_masses
+			add_dynamic_modifier = { modifier = KPA_60s_fortify_the_country days = 730 }
 		}
 	}
 	focus = {
@@ -466,7 +453,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Embrace_Peoples_Warfare
 		}
@@ -487,13 +474,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_The_Special_Forces
 		}
 		x = 9
 		y = 3
 		completion_reward = {
+			set_country_flag = KPA_60s_unit_124_formed
+			custom_effect_tooltip = KPA_60s_unit_124_tt
 			add_tech_bonus = {
 				name = special_forces_bonus
 				bonus = 0.15
@@ -508,7 +497,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Commando_Training
 		}
@@ -529,7 +518,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Commando_Training
 		}
@@ -550,7 +539,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Marine_Training
 		}
@@ -560,8 +549,8 @@ focus_tree = {
 		x = 9
 		y = 5
 		completion_reward = {
-			army_experience = 25
-			add_war_support = 0.05
+			army_experience = 15
+			add_war_support = 0.02
 		}
 	}
 	focus = {
@@ -570,114 +559,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Strengthen_The_Korean_Peoples_Army
 		}
 		x = 12
 		y = 1
 		completion_reward = {
-			navy_experience = 50
-			if = {
-				limit = {
-					NOT = {
-						any_owned_state = {
-							dockyard > 0
-							free_building_slots = {
-								building = dockyard
-								size > 2
-								include_locked = yes
-							}
-						}
-					}
-					any_owned_state = {
-						is_coastal = yes
-					}
-				}
-				random_owned_controlled_state = {
-					limit = {
-						is_coastal = yes
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-					add_extra_state_shared_building_slots = 3
-					add_building_construction = {
-						type = dockyard
-						level = 3
-						instant_build = yes
-					}
-				}
-				set_country_flag = naval_effort_built
-			}
-			if = {
-				limit = {
-					NOT = {
-						has_country_flag = naval_effort_built
-					}
-					any_owned_state = {
-						dockyard > 0
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-				}
-				random_owned_controlled_state = {
-					limit = {
-						dockyard > 0
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-					add_extra_state_shared_building_slots = 3
-					add_building_construction = {
-						type = dockyard
-						level = 3
-						instant_build = yes
-					}
-				}
-				set_country_flag = naval_effort_built
-			}
-			if = {
-				limit = {
-					NOT = {
-						has_country_flag = naval_effort_built
-					}
-					NOT = {
-						any_owned_state = {
-							free_building_slots = {
-								building = dockyard
-								size > 2
-								include_locked = yes
-							}
-						}
-					}
-				}
-				random_state = {
-					limit = {
-						controller = {
-							tag = ROOT
-						}
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-					add_extra_state_shared_building_slots = 3
-					add_building_construction = {
-						type = dockyard
-						level = 3
-						instant_build = yes
-					}
-				}
-			}
+			increase_navy_policy = yes
+			navy_experience = 15
 		}
 	}
 	focus = {
@@ -686,7 +576,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Naval_Developments
 		}
@@ -708,7 +598,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Naval_Developments
 		}
@@ -730,7 +620,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = KPA_Submarine_Effort
 		}
@@ -740,105 +630,26 @@ focus_tree = {
 		x = 12
 		y = 3
 		completion_reward = {
-			navy_experience = 50
+			add_dynamic_modifier = { modifier = KPA_60s_shipyard_drive days = 730 }
 			if = {
-				limit = {
-					NOT = {
-						any_owned_state = {
-							dockyard > 0
-							free_building_slots = {
-								building = dockyard
-								size > 2
-								include_locked = yes
-							}
-						}
-					}
-					any_owned_state = {
-						is_coastal = yes
-					}
+				limit = { 1778 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				1778 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
-				random_owned_controlled_state = {
-					limit = {
-						is_coastal = yes
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-					add_extra_state_shared_building_slots = 3
-					add_building_construction = {
-						type = dockyard
-						level = 3
-						instant_build = yes
-					}
-				}
-				set_country_flag = naval_effort_built
 			}
-			if = {
-				limit = {
-					NOT = {
-						has_country_flag = naval_effort_built
-					}
-					any_owned_state = {
-						dockyard > 0
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
+			else_if = {
+				limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
-				random_owned_controlled_state = {
-					limit = {
-						dockyard > 0
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-					add_extra_state_shared_building_slots = 3
-					add_building_construction = {
-						type = dockyard
-						level = 3
-						instant_build = yes
-					}
-				}
-				set_country_flag = naval_effort_built
 			}
-			if = {
-				limit = {
-					NOT = {
-						has_country_flag = naval_effort_built
-					}
-					NOT = {
-						any_owned_state = {
-							free_building_slots = {
-								building = dockyard
-								size > 2
-								include_locked = yes
-							}
-						}
-					}
-				}
-				random_state = {
-					limit = {
-						controller = {
-							tag = ROOT
-						}
-						free_building_slots = {
-							building = dockyard
-							size > 2
-							include_locked = yes
-						}
-					}
-					add_extra_state_shared_building_slots = 3
-					add_building_construction = {
-						type = dockyard
-						level = 3
-						instant_build = yes
-					}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
@@ -849,82 +660,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Strengthen_The_Korean_Peoples_Army
 		}
 		x = 16
 		y = 1
 		available_if_capitulated = yes
-		complete_tooltip = {
-			air_experience = 25
-			if = {
-				limit = {
-					has_country_flag = aviation_effort_AB
-				}
-				add_building_construction = {
-					type = air_base
-					level = 2
-					instant_build = yes
-				}
-			}
-			add_doctrine_cost_reduction = {
-				name = air_doc_bonus
-				cost_reduction = 0.1
-				uses = 1
-				category = air_doctrine
-			}
-		}
 		completion_reward = {
-			air_experience = 25
-			if = {
-				limit = {
-					capital_scope = {
-						NOT = {
-							free_building_slots = {
-								building = air_base
-								size > 1
-							}
-						}
-					}
-				}
-				random_owned_controlled_state = {
-					limit = {
-						free_building_slots = {
-							building = air_base
-							size > 1
-						}
-					}
-					add_building_construction = {
-						type = air_base
-						level = 2
-						instant_build = yes
-					}
-					ROOT = {
-						set_country_flag = aviation_effort_AB
-					}
-				}
-			}
-			if = {
-				limit = {
-					capital_scope = {
-						free_building_slots = {
-							building = air_base
-							size > 1
-						}
-					}
-				}
-				capital_scope = {
-					add_building_construction = {
-						type = air_base
-						level = 2
-						instant_build = yes
-					}
-					ROOT = {
-						set_country_flag = aviation_effort_AB
-					}
-				}
-			}
+			increase_air_policy = yes
+			air_experience = 15
 			add_doctrine_cost_reduction = {
 				name = air_doc_bonus
 				cost_reduction = 0.1
@@ -939,7 +684,11 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_1960s_aviation_effort
 		}
@@ -970,7 +719,11 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_1960s_aviation_effort
 		}
@@ -996,7 +749,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_bomber_focus
 			focus = KPA_1960s_fighter_focus
@@ -1004,81 +757,8 @@ focus_tree = {
 		x = 16
 		y = 3
 		available_if_capitulated = yes
-		complete_tooltip = {
-			air_experience = 25
-			if = {
-				limit = {
-					has_country_flag = aviation_effort_2_AB
-				}
-				add_building_construction = {
-					type = air_base
-					level = 2
-					instant_build = yes
-				}
-			}
-			add_doctrine_cost_reduction = {
-				name = air_doc_bonus
-				cost_reduction = 0.1
-				uses = 1
-				category = air_doctrine
-			}
-		}
 		completion_reward = {
-			air_experience = 25
-			if = {
-				limit = {
-					capital_scope = {
-						OR = {
-							NOT = {
-								is_controlled_by = ROOT
-							}
-							NOT = {
-								free_building_slots = {
-									building = air_base
-									size > 1
-								}
-							}
-						}
-					}
-				}
-				random_owned_controlled_state = {
-					limit = {
-						free_building_slots = {
-							building = air_base
-							size > 1
-						}
-					}
-					add_building_construction = {
-						type = air_base
-						level = 2
-						instant_build = yes
-					}
-					ROOT = {
-						set_country_flag = aviation_effort_2_AB
-					}
-				}
-			}
-			if = {
-				limit = {
-					capital_scope = {
-						is_controlled_by = ROOT
-						free_building_slots = {
-							building = air_base
-							size > 1
-						}
-					}
-				}
-				capital_scope = {
-					add_building_construction = {
-						type = air_base
-						level = 2
-						instant_build = yes
-					}
-					ROOT = {
-						set_country_flag = aviation_effort_2_AB
-					}
-				}
-			}
+			air_experience = 15
 			add_doctrine_cost_reduction = {
 				name = air_doc_bonus
 				cost_reduction = 0.1
@@ -1093,7 +773,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_aviation_effort_2
 		}
@@ -1103,7 +783,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = CAS_bonus
-				bonus = 1
+				bonus = 0.25
 				uses = 1
 				category = cas_bomber
 			}
@@ -1115,7 +795,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_aviation_effort_2
 		}
@@ -1125,7 +805,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = nav_bomber_bonus
-				bonus = 1
+				bonus = 0.25
 				uses = 1
 				category = naval_bomber
 			}
@@ -1137,7 +817,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_CAS_effort
 		}
@@ -1150,7 +830,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = jet_rocket_bonus
-				bonus = 1
+				bonus = 0.25
 				uses = 1
 				category = rocketry
 				category = fighter_multirole
@@ -1163,14 +843,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_Soviet_Backed_Military
 		}
 		x = 20
 		y = 1
 		completion_reward = {
-			add_ideas = soviet_advisors
+			add_timed_idea = { idea = soviet_advisors days = 1095 }
 		}
 	}
 	focus = {
@@ -1179,81 +869,26 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_1960s_soviet_advisors
 		}
 		x = 19
 		y = 2
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 2000
-				producer = CUM
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_mbt_equipment_3 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_3
-					amount = 150
-					producer = CUM
-					variant_name = "T-55"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_3
-					amount = 150
-					producer = CUM
-				}
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_lt_equipment_2 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = light_tank_chassis_2
-					amount = 300
-					producer = CUM
-					variant_name = "T-70"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = lt_equipment_2
-					amount = 300
-					producer = CUM
-				}
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_ht_equipment_3 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = heavy_tank_chassis_3
-					amount = 100
-					producer = CUM
-					variant_name = "IS-4"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = ht_equipment_3
-					amount = 100
-					producer = CUM
-				}
-			}
+			set_country_flag = KPA_60s_req_sov_arms_1
+			custom_effect_tooltip = KPA_60s_req_sov_arms_1_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -1262,14 +897,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Soviet_Backed_Military
 		}
 		x = 24
 		y = 1
 		completion_reward = {
-			air_experience = 25
+			air_experience = 15
 		}
 	}
 	focus = {
@@ -1278,7 +913,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_soviet_trainer_pilots
 		}
@@ -1288,8 +923,9 @@ focus_tree = {
 		x = 22
 		y = 2
 		completion_reward = {
-			add_manpower = 50000
-			army_experience = 5
+			army_experience = 10
+			set_temp_variable = { college_change = 1 }
+			nep_ed_increase_college = yes
 		}
 	}
 	focus = {
@@ -1298,7 +934,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_personel_exchanges
 		}
@@ -1308,11 +944,11 @@ focus_tree = {
 		x = 21
 		y = 3
 		completion_reward = {
-			army_experience = 5
+			army_experience = 10
 			add_doctrine_cost_reduction = {
 				name = land_doc_bonus
-				cost_reduction = 0.40
-				uses = 2
+				cost_reduction = 0.2
+				uses = 1
 				category = land_doctrine
 			}
 		}
@@ -1323,81 +959,26 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_1960s_soviet_army_doctrine
 		}
 		x = 19
 		y = 4
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 2000
-				producer = CUM
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_mbt_equipment_3 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_3
-					amount = 150
-					producer = CUM
-					variant_name = "T-55"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_3
-					amount = 150
-					producer = CUM
-				}
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_lt_equipment_2 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = light_tank_chassis_2
-					amount = 300
-					producer = CUM
-					variant_name = "T-70"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = lt_equipment_2
-					amount = 300
-					producer = CUM
-				}
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_ht_equipment_3 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = heavy_tank_chassis_3
-					amount = 100
-					producer = CUM
-					variant_name = "IS-4"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = ht_equipment_3
-					amount = 100
-					producer = CUM
-				}
-			}
+			set_country_flag = KPA_60s_req_sov_arms_2
+			custom_effect_tooltip = KPA_60s_req_sov_arms_2_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -1406,23 +987,26 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_1960s_soviet_trainer_pilots
 		}
 		x = 25
 		y = 2
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = jet_CAS_equipment_5
-				amount = 200
-				producer = CUM
-			}
-			add_equipment_to_stockpile = {
-				type = jet_multirole_equipment_3
-				amount = 800
-				producer = CUM
-			}
+			set_country_flag = KPA_60s_req_sov_fighters
+			custom_effect_tooltip = KPA_60s_req_sov_fighters_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -1431,7 +1015,17 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_1960s_soviet_fighters
 		}
@@ -1441,16 +1035,9 @@ focus_tree = {
 		x = 23
 		y = 3
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = jet_strat_bomber_equipment_3
-				amount = 200
-				producer = CUM
-			}
-			add_equipment_to_stockpile = {
-				type = jet_tac_bomber_equipment_3
-				amount = 800
-				producer = CUM
-			}
+			set_country_flag = KPA_60s_req_sov_bombers
+			custom_effect_tooltip = KPA_60s_req_sov_bombers_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -1459,7 +1046,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_soviet_fighters
 		}
@@ -1472,7 +1059,7 @@ focus_tree = {
 			add_doctrine_cost_reduction = {
 				name = air_doc_bonus
 				cost_reduction = 0.1
-				uses = 3
+				uses = 2
 				category = air_doctrine
 			}
 		}
@@ -1483,7 +1070,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_soviet_air_doctrine
 		}
@@ -1493,58 +1080,31 @@ focus_tree = {
 		x = 23
 		y = 4
 		completion_reward = {
-			air_experience = 25
+			air_experience = 10
 			if = {
-				limit = {
-					capital_scope = {
-						OR = {
-							NOT = {
-								is_controlled_by = ROOT
-							}
-							NOT = {
-								free_building_slots = {
-									building = air_base
-									size > 1
-								}
-							}
-						}
-					}
-				}
+				limit = { 1779 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = air_base size > 1 include_locked = no } } }
+				1779 = { add_building_construction = { type = air_base level = 2 instant_build = yes } }
+			}
+			else_if = {
+				limit = { any_owned_state = { is_core_of = ROOT is_controlled_by = ROOT free_building_slots = { building = air_base size > 1 include_locked = no } } }
 				random_owned_controlled_state = {
-					limit = {
-						free_building_slots = {
-							building = air_base
-							size > 1
-						}
-					}
-					add_building_construction = {
-						type = air_base
-						level = 5
-						instant_build = yes
-					}
-					ROOT = {
-						set_country_flag = aviation_effort_2_AB
-					}
+					limit = { is_core_of = ROOT free_building_slots = { building = air_base size > 1 include_locked = no } }
+					add_building_construction = { type = air_base level = 2 instant_build = yes }
 				}
 			}
-			if = {
-				limit = {
+			else = {
+				if = {
+					limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
 					capital_scope = {
-						is_controlled_by = ROOT
-						free_building_slots = {
-							building = air_base
-							size > 1
-						}
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
 					}
 				}
-				capital_scope = {
-					add_building_construction = {
-						type = air_base
-						level = 5
-						instant_build = yes
-					}
-					ROOT = {
-						set_country_flag = aviation_effort_2_AB
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
 					}
 				}
 			}
@@ -1556,7 +1116,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_soviet_air_doctrine
 		}
@@ -1566,36 +1126,58 @@ focus_tree = {
 		x = 25
 		y = 4
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = anti_air_building
-						size > 3
-					}
-				}
-				add_building_construction = {
-					type = anti_air_building
-					level = 2
-					instant_build = yes
-				}
-				ROOT = {
-					set_country_flag = aviation_effort_2_AB
+			if = {
+				limit = { 1779 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = anti_air_building size > 1 include_locked = no } } }
+				1779 = { add_building_construction = { type = anti_air_building level = 2 instant_build = yes } }
+			}
+			else_if = {
+				limit = { any_owned_state = { is_core_of = ROOT is_controlled_by = ROOT free_building_slots = { building = anti_air_building size > 1 include_locked = no } } }
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT free_building_slots = { building = anti_air_building size > 1 include_locked = no } }
+					add_building_construction = { type = anti_air_building level = 2 instant_build = yes }
 				}
 			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = anti_air_building
-						size > 3
+			else = {
+				if = {
+					limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
 					}
 				}
-				add_building_construction = {
-					type = anti_air_building
-					level = 2
-					instant_build = yes
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
-				ROOT = {
-					set_country_flag = aviation_effort_2_AB
+			}
+			if = {
+				limit = { 1778 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = anti_air_building size > 0 include_locked = no } } }
+				1778 = { add_building_construction = { type = anti_air_building level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { any_owned_state = { is_core_of = ROOT is_controlled_by = ROOT free_building_slots = { building = anti_air_building size > 0 include_locked = no } } }
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT free_building_slots = { building = anti_air_building size > 0 include_locked = no } }
+					add_building_construction = { type = anti_air_building level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				if = {
+					limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -1606,7 +1188,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_soviet_airfield_development
 		}
@@ -1630,18 +1212,27 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_1960s_research_advances_air
 		}
 		x = 24
 		y = 6
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = cruisemissile_equipment_2
-				amount = 400
-				producer = CUM
-			}
+			increase_strategic_forces_policy = yes
+			set_country_flag = KPA_60s_req_sov_missiles
+			custom_effect_tooltip = KPA_60s_req_sov_missiles_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -1650,35 +1241,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = KPA_Complete_the_Five_Year_Plan
 		}
 		x = 27
 		y = 1
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = KPA_60s_infrastructure_tt
+			hidden_effect = {
+				if = {
+					limit = { 747 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					747 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
 				}
-			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
+				if = {
+					limit = { 746 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					746 = { add_building_construction = { type = infrastructure level = 1 instant_build = yes } }
 				}
 			}
 		}
@@ -1689,19 +1267,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Complete_the_Five_Year_Plan
 		}
 		x = 29
 		y = 1
 		completion_reward = {
-			add_stability = 0.05
 			add_tech_bonus = {
 				name = agri_tech_bonus
-				bonus = 1
+				bonus = 0.5
+				uses = 1
 				category = agriculture
 			}
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
@@ -1710,71 +1290,40 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = KPA_Complete_the_Five_Year_Plan
 		}
 		x = 31
 		y = 1
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
 			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
+			else = {
+				if = {
+					limit = { 746 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+					746 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
 					}
 				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+				else_if = {
+					limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
+				}
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -1785,7 +1334,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = KPA_State_Infrastructure
 		}
@@ -1798,66 +1347,8 @@ focus_tree = {
 		x = 29
 		y = 2
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
-			}
+			add_dynamic_modifier = { modifier = KPA_60s_seven_year_plan days = 2555 }
+			set_country_flag = KPA_60s_seven_year_plan_started
 		}
 	}
 	focus = {
@@ -1866,14 +1357,17 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = KPA_Begin_the_Seven_Year_Plan
 		}
 		x = 27
 		y = 3
 		completion_reward = {
-			add_research_slot = 1
+			increase_education_rate = yes
+			set_temp_variable = { secondary_change = 3 }
+			nep_ed_increase_secondary = yes
+			lighten_asian_illiteracy = yes
 		}
 	}
 	focus = {
@@ -1882,15 +1376,20 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Begin_the_Seven_Year_Plan
 		}
 		x = 29
 		y = 3
 		completion_reward = {
-			every_owned_state = {
-				add_manpower = 25000
+			if = {
+				limit = { country_exists = JAP NOT = { has_war_with = JAP } }
+				JAP = { country_event = { id = KPA_60s.3 days = 1 } }
+			}
+			else = {
+				custom_effect_tooltip = KPA_60s_zainichi_fallback_tt
+				hidden_effect = { capital_scope = { add_manpower = 5000 } }
 			}
 		}
 	}
@@ -1900,7 +1399,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = KPA_Return_of_the_Zainichi
 		}
@@ -1910,7 +1409,7 @@ focus_tree = {
 		x = 28
 		y = 4
 		completion_reward = {
-			add_ideas = access_to_health_care
+			increase_healthcare_rate = yes
 		}
 	}
 	focus = {
@@ -1919,15 +1418,33 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = KPA_Begin_the_Seven_Year_Plan
 		}
 		x = 31
 		y = 3
 		completion_reward = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
+			if = {
+				limit = { 1779 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				1779 = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else_if = {
+				limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+					set_temp_variable = { development_progress_change = 20 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
@@ -1937,7 +1454,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = KPA_The_Pyongyang_Housing_Plan
 		}
@@ -1947,28 +1464,31 @@ focus_tree = {
 		x = 30
 		y = 4
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = fossil_fuel_powerplant
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 1205 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = renewable_powerplant size > 0 include_locked = no } } }
+				1205 = { add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { any_owned_state = { is_core_of = ROOT is_controlled_by = ROOT free_building_slots = { building = renewable_powerplant size > 0 include_locked = no } } }
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT free_building_slots = { building = renewable_powerplant size > 0 include_locked = no } }
+					add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = fossil_fuel_powerplant
-					level = 1
-					instant_build = yes
+			else = {
+				if = {
+					limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
-			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = fossil_fuel_powerplant
-					level = 1
-					instant_build = yes
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -1979,7 +1499,13 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_date_1966_tt
+				date > 1966.1.1
+			}
+		}
 		prerequisite = {
 			focus = KPA_Electrification_Campaign
 		}
@@ -1989,9 +1515,8 @@ focus_tree = {
 		x = 29
 		y = 5
 		completion_reward = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
-			}
+			decrease_lower_tax_rate = yes
+			add_stability = 0.02
 		}
 	}
 	focus = {
@@ -2000,7 +1525,18 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = VIN
+			NOT = { has_war_with = VIN }
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_The_Vietnam_War
 		}
@@ -2010,10 +1546,9 @@ focus_tree = {
 		x = 34
 		y = 1
 		completion_reward = {
-			VIN = {
-				add_manpower = 50000
-				army_experience = 25
-			}
+			set_country_flag = CWIC_volunteers_to_VIN
+			custom_effect_tooltip = KPA_60s_vin_pilots_tt
+			VIN = { country_event = { id = KPA_60s.4 days = 1 } }
 		}
 	}
 	focus = {
@@ -2022,75 +1557,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		available = {
+			country_exists = VIN
+			NOT = { has_war_with = VIN }
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+		}
 		prerequisite = {
 			focus = KPA_Fighters_to_North_Vietnam
 		}
 		x = 34
 		y = 2
 		completion_reward = {
-			VIN = {
-				random_owned_controlled_state = {
-					limit = {
-						free_building_slots = {
-							building = industrial_complex
-							size > 0
-							include_locked = yes
-						}
-						OR = {
-							is_in_home_area = yes
-							NOT = {
-								owner = {
-									any_owned_state = {
-										free_building_slots = {
-											building = industrial_complex
-											size > 0
-											include_locked = yes
-										}
-										is_in_home_area = yes
-									}
-								}
-							}
-						}
-					}
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
-					}
-				}
-				random_owned_controlled_state = {
-					limit = {
-						free_building_slots = {
-							building = industrial_complex
-							size > 0
-							include_locked = yes
-						}
-						OR = {
-							is_in_home_area = yes
-							NOT = {
-								owner = {
-									any_owned_state = {
-										free_building_slots = {
-											building = industrial_complex
-											size > 0
-											include_locked = yes
-										}
-										is_in_home_area = yes
-									}
-								}
-							}
-						}
-					}
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
-					}
-				}
-			}
+			custom_effect_tooltip = KPA_60s_vin_aid_tt
+			VIN = { country_event = { id = KPA_60s.5 days = 1 } }
 		}
 	}
 	focus = {
@@ -2099,7 +1581,18 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = VIN
+			NOT = { has_war_with = VIN }
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_Development_Aid_to_North_Vietnam
 		}
@@ -2109,21 +1602,33 @@ focus_tree = {
 		x = 33
 		y = 3
 		completion_reward = {
-			VIN = {
-				add_manpower = 50000
-				army_experience = 25
+			army_experience = 5
+			VIN = { army_experience = 10 }
+			if = {
+				limit = { country_exists = VIN }
+				add_opinion_modifier = { target = VIN modifier = small_increase }
+				VIN = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
 		}
 	}
 	focus = {
 		id = KPA_Send_Expeditionary_Force
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_military_academy
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		available = {
+			country_exists = VIN
+			NOT = { has_war_with = VIN }
+		}
+		bypass = {
+			NOT = { country_exists = VIN }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_Development_Aid_to_North_Vietnam
 		}
@@ -2132,6 +1637,11 @@ focus_tree = {
 		}
 		x = 35
 		y = 3
+		completion_reward = {
+			set_country_flag = CWIC_volunteers_to_VIN
+			add_dynamic_modifier = { modifier = KPA_60s_expeditionary_corps days = 730 }
+			add_war_support = -0.02
+		}
 	}
 	focus = {
 		id = KPA_Stay_out_of_the_Conflict
@@ -2139,7 +1649,11 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_The_Vietnam_War
 		}
@@ -2149,7 +1663,11 @@ focus_tree = {
 		x = 36
 		y = 1
 		completion_reward = {
-			add_stability = 0.1
+			add_stability = 0.03
+			if = {
+				limit = { country_exists = VIN }
+				VIN = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
 		}
 	}
 	focus = {
@@ -2158,15 +1676,29 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_The_Path_to_Korean_Socialism
 		}
 		x = 38
 		y = 1
+		allow_branch = {
+			NOT = { has_country_flag = KPA_1956_kim_resigned }
+			OR = {
+				has_country_flag = kim_korea_solidified
+				has_country_leader = { character = KPA_kim_ilsung ruling_only = yes }
+			}
+		}
 		completion_reward = {
-			add_ideas = total_loyalty
-			add_political_power = 200
+			if = {
+				limit = { NOT = { has_dynamic_modifier = { modifier = KPA_personality_cult_strength } } }
+				add_dynamic_modifier = { modifier = KPA_personality_cult_strength }
+			}
+			custom_effect_tooltip = personality_cult_strength_increase_TT
+			add_to_variable = { personality_cult_pp = 0.05 }
+			add_to_variable = { personality_cult_ddf = 0.05 }
+			add_to_variable = { personality_cult_rsf = -0.01 }
+			add_to_variable = { personality_cult_wsf = 0.02 }
 		}
 	}
 	focus = {
@@ -2175,25 +1707,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = CUB
+			NOT = { has_war_with = CUB }
+		}
+		bypass = {
+			NOT = { country_exists = CUB }
+		}
 		prerequisite = {
 			focus = KPA_The_Path_to_Korean_Socialism
 		}
 		x = 40
 		y = 1
 		completion_reward = {
-			CUB = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = CUB
-					modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = KPA_60s_cuba_tt
+			CUB = { country_event = { id = KPA_60s.6 days = 1 } }
 		}
 	}
 	focus = {
@@ -2202,36 +1731,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_The_Path_to_Korean_Socialism
 		}
 		x = 42
 		y = 1
 		completion_reward = {
-			SOV = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = small_increase
-				}
+			custom_effect_tooltip = KPA_60s_treaties_tt
+			if = {
+				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
+				SOV = { country_event = { id = KPA_60s.7 days = 1 } }
 			}
-			KPA = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = small_increase
-				}
-			}
-			SOV = {
-				add_opinion_modifier = {
-					target = PRC
-					modifier = small_increase
-				}
-			}
-			PRC = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = small_increase
-				}
+			if = {
+				limit = { country_exists = PRC NOT = { has_war_with = PRC } }
+				PRC = { country_event = { id = KPA_60s.7 days = 2 } }
 			}
 		}
 	}
@@ -2241,12 +1755,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Emphasize_Neutrality_in_the_Sino_Soviet_Split
 		}
 		prerequisite = {
 			focus = KPA_Emphasize_the_Personality_Cult
+			focus = KPA_The_Path_to_Korean_Socialism
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_1960s_diplomatic_route_tt
+				OR = {
+					has_completed_focus = KPA_Emphasize_the_Personality_Cult
+					has_country_flag = KPA_1956_kim_resigned
+				}
+			}
 		}
 		prerequisite = {
 			focus = KPA_Ties_With_Cuba
@@ -2254,17 +1778,17 @@ focus_tree = {
 		x = 40
 		y = 2
 		completion_reward = {
-			SOV = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_decrease
-				}
+			news_event = KPA_POL.5
+			set_country_flag = KPA_60s_soviet_dispute
+			custom_effect_tooltip = KPA_60s_soviet_dispute_tt
+			if = {
+				limit = { has_idea = soviet_advisors }
+				remove_ideas = soviet_advisors
 			}
-			KPA = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = large_decrease
-				}
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = medium_decrease }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
 			}
 		}
 	}
@@ -2274,15 +1798,35 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Soviet_Korean_Dispute
 		}
 		x = 40
 		y = 3
 		completion_reward = {
-			add_ideas = Juche
-			add_war_support = 0.1
+			if = {
+				limit = { NOT = { has_idea = Juche } }
+				add_ideas = Juche
+			}
+			if = {
+				limit = { NOT = { has_completed_focus = KPA_50s_establishing_juche } }
+				news_event = Juche.1
+			}
+			add_war_support = 0.03
+			custom_effect_tooltip = KPA_decrease_cultural_frag
+			if = {
+				limit = { has_idea = cultural_fragmentation3 }
+				swap_ideas = { remove_idea = cultural_fragmentation3 add_idea = cultural_fragmentation2 }
+			}
+			else_if = {
+				limit = { has_idea = cultural_fragmentation2 }
+				swap_ideas = { remove_idea = cultural_fragmentation2 add_idea = cultural_fragmentation1 }
+			}
+			else_if = {
+				limit = { has_idea = cultural_fragmentation1 }
+				remove_ideas = cultural_fragmentation1
+			}
 		}
 	}
 	focus = {
@@ -2291,7 +1835,11 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_Emphasize_Juche
 		}
@@ -2301,26 +1849,38 @@ focus_tree = {
 		x = 38
 		y = 4
 		completion_reward = {
-			army_experience = -25
-			navy_experience = -25
-			add_political_power = 200
+			set_country_flag = KPA_60s_kapsan_purged
+			add_stability = -0.02
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_personality_cult_strength } }
+				custom_effect_tooltip = personality_cult_strength_increase_TT
+				add_to_variable = { personality_cult_pp = 0.05 }
+				add_to_variable = { personality_cult_ddf = 0.05 }
+				add_to_variable = { personality_cult_rsf = -0.01 }
+			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_kwp_party_strength } }
+				custom_effect_tooltip = kwp_strength_increase_TT
+				add_to_variable = { kwp_party_strength_sf = 0.02 }
+				add_to_variable = { kwp_party_strength_ddf = 0.03 }
+			}
 		}
 	}
 	focus = {
 		id = KPA_The_Southern_Problem
-		icon = GFX_goal_KOR_deal
+		icon = GFX_Appeal_to_Southern_Farmers
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_Purge_Anti_Juche_Officials
 		}
 		x = 32
 		y = 6
 		completion_reward = {
-			add_war_support = 0.05
-			add_political_power = 100
+			set_country_flag = KPA_60s_southern_strategy
+			add_war_support = 0.02
 		}
 	}
 	focus = {
@@ -2329,14 +1889,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Purge_Anti_Juche_Officials
 		}
 		x = 37
 		y = 5
 		completion_reward = {
-			add_ideas = military_youth_focus
+			add_timed_idea = { idea = military_youth_focus days = 1095 }
 		}
 	}
 	focus = {
@@ -2345,14 +1905,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = KPA_Purge_Anti_Juche_Officials
 		}
 		x = 39
 		y = 5
 		completion_reward = {
-			add_ideas = Excessive_Military_Expenditures
+			increase_military_policy = yes
+			add_dynamic_modifier = { modifier = KPA_60s_byungjin_line days = 1825 }
 		}
 	}
 	focus = {
@@ -2361,7 +1922,11 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_Emphasize_Juche
 		}
@@ -2371,6 +1936,7 @@ focus_tree = {
 		x = 45
 		y = 4
 		completion_reward = {
+			set_country_flag = KPA_60s_anti_juche_coup
 			retire_country_leader = yes
 			news_event = KPA_Coup.2
 			create_country_leader = {
@@ -2378,6 +1944,15 @@ focus_tree = {
 				picture = "Kim_Chang_bong.dds"
 				ideology = stalinism
 			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_personality_cult_strength } }
+				remove_dynamic_modifier = { modifier = KPA_personality_cult_strength }
+			}
+			if = {
+				limit = { NOT = { has_idea = KPA_Collective_Leadership } }
+				add_ideas = KPA_Collective_Leadership
+			}
+			add_stability = -0.05
 		}
 	}
 	focus = {
@@ -2386,14 +1961,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_Anti_Juche_Coup
 		}
 		x = 45
 		y = 5
 		completion_reward = {
-			add_political_power = 300
+			add_stability = -0.02
+			add_political_power = 50
 		}
 	}
 	focus = {
@@ -2402,7 +1978,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_The_Sino_Soviet_Split
 		}
@@ -2412,20 +1996,9 @@ focus_tree = {
 		x = 42
 		y = 6
 		completion_reward = {
-			set_temp_variable = { New_sphere_leader = SOV.id }
-			add_to_sphere = yes
-			SOV = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = large_increase
-				}
-			}
+			set_country_flag = KPA_60s_sided_with_soviets
+			custom_effect_tooltip = KPA_60s_align_tt
+			SOV = { country_event = { id = KPA_60s.2 days = 1 } }
 		}
 	}
 	focus = {
@@ -2434,7 +2007,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 1 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_The_Sino_Soviet_Split
 		}
@@ -2444,6 +2025,7 @@ focus_tree = {
 		x = 47
 		y = 6
 		completion_reward = {
+			set_country_flag = KPA_60s_sided_with_mao
 			create_country_leader = {
 				name = "Kim Chang-bong"
 				picture = "Kim_Chang_bong.dds"
@@ -2455,20 +2037,10 @@ focus_tree = {
 			}
 			add_popularity = {
 				ideology = maoism
-				popularity = 0.75
+				popularity = 0.3
 			}
-			PRC = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = PRC
-					modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = KPA_60s_align_tt
+			PRC = { country_event = { id = KPA_60s.2 days = 1 } }
 		}
 	}
 	focus = {
@@ -2477,24 +2049,17 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_Side_with_Mao
 		}
 		x = 47
 		y = 7
 		completion_reward = {
-			SOV = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_decrease
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = large_decrease
-				}
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = medium_decrease }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
 			}
 		}
 	}
@@ -2504,15 +2069,20 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Condemn_Soviet_Revisionism
 		}
 		x = 45
 		y = 8
 		completion_reward = {
-			army_experience = 50
-			add_manpower = 50000
+			army_experience = 10
+			add_doctrine_cost_reduction = {
+				name = land_doc_bonus
+				cost_reduction = 0.15
+				uses = 1
+				category = land_doctrine
+			}
 		}
 	}
 	focus = {
@@ -2521,24 +2091,18 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_Condemn_Soviet_Revisionism
 		}
 		x = 47
 		y = 8
 		completion_reward = {
-			ALB = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = ALB
-					modifier = large_increase
-				}
+			set_country_flag = KPA_60s_albania_ties
+			if = {
+				limit = { country_exists = ALB }
+				add_opinion_modifier = { target = ALB modifier = small_increase }
+				ALB = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
 		}
 	}
@@ -2548,14 +2112,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Condemn_Soviet_Revisionism
 		}
 		x = 49
 		y = 8
 		completion_reward = {
-			add_ideas = PRC_red_guards
+			add_timed_idea = { idea = PRC_red_guards days = 730 }
 		}
 	}
 	focus = {
@@ -2564,7 +2128,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Empower_the_Red_Guards
 		}
@@ -2577,7 +2141,7 @@ focus_tree = {
 		x = 47
 		y = 9
 		completion_reward = {
-			add_ideas = PRC_cultural_revolution
+			add_timed_idea = { idea = PRC_cultural_revolution days = 1095 }
 		}
 	}
 	focus = {
@@ -2586,15 +2150,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_Korean_Cultural_Revolution
 		}
 		x = 47
 		y = 10
 		completion_reward = {
-			add_stability = -0.25
-			add_political_power = 300
+			add_stability = -0.1
+			add_political_power = 100
 		}
 	}
 	focus = {
@@ -2603,14 +2167,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+		}
+		bypass = {
+			NOT = { country_exists = PRC }
+		}
 		prerequisite = {
 			focus = KPA_Korean_Cultural_Revolution
 		}
 		x = 49
 		y = 10
 		completion_reward = {
-			add_ideas = chinese_advisors
+			add_timed_idea = { idea = chinese_advisors days = 1095 }
 		}
 	}
 	focus = {
@@ -2619,14 +2190,23 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Korean_Cultural_Revolution
 		}
 		x = 45
 		y = 10
 		completion_reward = {
-			remove_ideas = total_loyalty
+			if = {
+				limit = { has_idea = total_loyalty }
+				remove_ideas = total_loyalty
+			}
+			add_stability = 0.03
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_kwp_party_strength } }
+				custom_effect_tooltip = kwp_strength_increase_TT
+				add_to_variable = { kwp_party_strength_sf = 0.02 }
+			}
 		}
 	}
 	focus = {
@@ -2635,7 +2215,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Chinese_Advisors
 		}
@@ -2648,8 +2228,15 @@ focus_tree = {
 		x = 47
 		y = 11
 		completion_reward = {
-			remove_ideas = PRC_cultural_revolution
-			add_stability = 0.1
+			if = {
+				limit = { has_idea = PRC_cultural_revolution }
+				remove_ideas = PRC_cultural_revolution
+			}
+			if = {
+				limit = { has_idea = PRC_red_guards }
+				remove_ideas = PRC_red_guards
+			}
+			add_stability = 0.05
 		}
 	}
 	focus = {
@@ -2658,14 +2245,15 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Scale_Back_the_Cultural_Revolution
 		}
 		x = 46
 		y = 12
 		completion_reward = {
-			add_ideas = military_expansion
+			increase_military_policy = yes
+			add_timed_idea = { idea = military_expansion days = 1095 }
 		}
 	}
 	focus = {
@@ -2674,65 +2262,23 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = PRC
+			NOT = { has_war_with = PRC }
+		}
+		bypass = {
+			NOT = { country_exists = PRC }
+		}
 		prerequisite = {
 			focus = KPA_Scale_Back_the_Cultural_Revolution
 		}
 		x = 48
 		y = 12
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 3000
-				producer = MAO
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				MAO = {
-					cwic_supply_mbt_equipment_2 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_2
-					amount = 50
-					producer = MAO
-					variant_name = "MBT I"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_2
-					amount = 50
-					producer = MAO
-				}
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				MAO = {
-					cwic_supply_lt_equipment_2 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = light_tank_chassis_2
-					amount = 100
-					producer = MAO
-					variant_name = "Gongchem"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = lt_equipment_2
-					amount = 100
-					producer = MAO
-				}
-			}
-			add_equipment_to_stockpile = {
-				type = artillery_equipment_1
-				amount = 150
-				producer = MAO
-			}
+			set_country_flag = KPA_60s_req_prc_arms
+			custom_effect_tooltip = KPA_60s_req_prc_arms_tt
+			PRC = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -2741,7 +2287,13 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = KOR
+		}
+		bypass = {
+			NOT = { country_exists = KOR }
+		}
 		prerequisite = {
 			focus = KPA_Further_Mobilization
 		}
@@ -2751,12 +2303,12 @@ focus_tree = {
 		x = 47
 		y = 13
 		completion_reward = {
-			KOR = {
-				add_stability = -0.1
-				add_war_support = -0.1
-				add_popularity = {
-					ideology = communism
-					popularity = 0.05
+			if = {
+				limit = { country_exists = KOR }
+				KOR = {
+					add_stability = -0.03
+					add_war_support = -0.03
+					add_popularity = { ideology = communism popularity = 0.02 }
 				}
 			}
 		}
@@ -2767,18 +2319,26 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_1960s_soviet_army_doctrine
 		}
 		x = 21
 		y = 4
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = motorized_equipment_2
-				amount = 500
-				producer = CUM
-			}
+			set_country_flag = KPA_60s_req_sov_motor
+			custom_effect_tooltip = KPA_60s_req_sov_motor_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -2787,7 +2347,17 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_1960s_soviet_motorization_aid
 		}
@@ -2797,69 +2367,9 @@ focus_tree = {
 		x = 19
 		y = 5
 		completion_reward = {
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_mbt_equipment_1 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_1
-					amount = 150
-					producer = CUM
-					variant_name = "T-44"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_1
-					amount = 150
-					producer = CUM
-				}
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_lt_equipment_1 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = light_tank_chassis_1
-					amount = 300
-					producer = CUM
-					variant_name = "T-60"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = lt_equipment_1
-					amount = 300
-					producer = CUM
-				}
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_ht_equipment_1 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = heavy_tank_chassis_1
-					amount = 100
-					producer = CUM
-					variant_name = "IS-2"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = ht_equipment_1
-					amount = 100
-					producer = CUM
-				}
-			}
+			set_country_flag = KPA_60s_req_sov_tanks
+			custom_effect_tooltip = KPA_60s_req_sov_tanks_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -2868,7 +2378,17 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_sov_partner_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_1960s_more_surplus_equipment
 		}
@@ -2878,27 +2398,9 @@ focus_tree = {
 		x = 21
 		y = 5
 		completion_reward = {
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_mechanized_equipment_3 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = light_tank_apc_chassis_2
-					amount = 500
-					producer = CUM
-					variant_name = "BTR-40"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = mechanized_equipment_3
-					amount = 500
-					producer = CUM
-				}
-			}
+			set_country_flag = KPA_60s_req_sov_apc
+			custom_effect_tooltip = KPA_60s_req_sov_apc_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -2907,7 +2409,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_soviet_mechanized_equipment
 		}
@@ -2917,7 +2419,7 @@ focus_tree = {
 		x = 20
 		y = 6
 		completion_reward = {
-			add_ideas = soviet_military_desgins
+			add_dynamic_modifier = { modifier = KPA_60s_soviet_licences days = 1095 }
 		}
 	}
 	focus = {
@@ -2926,7 +2428,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_1960s_backwards_engineer_soviet_designs
 		}
@@ -2936,8 +2438,16 @@ focus_tree = {
 		x = 22
 		y = 7
 		completion_reward = {
-			remove_ideas = incompetent_officer_corps
-			army_experience = 25
+			if = {
+				limit = { has_idea = incompetent_officer_corps }
+				remove_ideas = incompetent_officer_corps
+			}
+			army_experience = 15
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_kwp_party_strength } }
+				custom_effect_tooltip = kwp_strength_increase_TT
+				add_to_variable = { kwp_party_strength_ddf = 0.02 }
+			}
 		}
 	}
 	focus = {
@@ -2946,37 +2456,44 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_brezhnev_tt
+				date > 1964.10.14
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_Increase_Mining_Production
 		}
 		x = 38
 		y = 7
-		available = {
-			date > 1964.6.1
-		}
 		completion_reward = {
-			SOV = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = small_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = small_increase
-				}
+			set_country_flag = KPA_60s_brezhnev_noted
+			if = {
+				limit = { country_exists = SOV }
+				add_opinion_modifier = { target = SOV modifier = small_increase }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
 		}
 	}
 	focus = {
 		id = KPA_Soviet_Rappoachment
-		icon = GFX_goal_SOV_deal
+		icon = GFX_generic_focus_ussr_moscow_hotline
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_Reaction_to_Brezhnev_Coup
 			focus = KPA_Dismantle_the_Personality_Cult2
@@ -2984,18 +2501,8 @@ focus_tree = {
 		x = 39
 		y = 8
 		completion_reward = {
-			SOV = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = KPA_60s_kosygin_tt
+			SOV = { country_event = { id = KPA_60s.8 days = 1 } }
 		}
 	}
 	focus = {
@@ -3004,25 +2511,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
+		available = {
+			country_exists = ROM
+			NOT = { has_war_with = ROM }
+		}
+		bypass = {
+			NOT = { country_exists = ROM }
+		}
 		prerequisite = {
 			focus = KPA_Restore_Ties_to_the_Eastern_Bloc
 		}
 		x = 38
 		y = 10
 		completion_reward = {
-			ROM = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = ROM
-					modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = KPA_60s_rom_tt
+			ROM = { country_event = { id = KPA_60s.9 days = 1 } }
 		}
 	}
 	focus = {
@@ -3031,25 +2535,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
+		available = {
+			country_exists = DDR
+			NOT = { has_war_with = DDR }
+		}
+		bypass = {
+			NOT = { country_exists = DDR }
+		}
 		prerequisite = {
 			focus = KPA_Restore_Ties_to_the_Eastern_Bloc
 		}
 		x = 40
 		y = 10
 		completion_reward = {
-			DDR = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = DDR
-					modifier = large_increase
-				}
-			}
+			custom_effect_tooltip = KPA_60s_ddr_tt
+			DDR = { country_event = { id = KPA_60s.9 days = 1 } }
 		}
 	}
 	focus = {
@@ -3058,60 +2559,32 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Soviet_Rappoachment
 		}
 		x = 39
 		y = 9
 		completion_reward = {
-			MON = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = MON }
+				add_opinion_modifier = { target = MON modifier = small_increase }
+				MON = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			KPA = {
-				add_opinion_modifier = {
-					target = MON
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = POL }
+				add_opinion_modifier = { target = POL modifier = small_increase }
+				POL = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			POL = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = CZE }
+				add_opinion_modifier = { target = CZE modifier = small_increase }
+				CZE = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			KPA = {
-				add_opinion_modifier = {
-					target = POL
-					modifier = large_increase
-				}
-			}
-			CZE = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = CZE
-					modifier = large_increase
-				}
-			}
-			HUN = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_increase
-				}
-			}
-			KPA = {
-				add_opinion_modifier = {
-					target = HUN
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = HUN }
+				add_opinion_modifier = { target = HUN modifier = small_increase }
+				HUN = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
 		}
 	}
@@ -3121,65 +2594,23 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_Condemn_the_Cultural_Revolution
 		}
 		x = 39
 		y = 12
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 3000
-				producer = CUM
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_mbt_equipment_3 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_3
-					amount = 50
-					producer = CUM
-					variant_name = "T-55"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_3
-					amount = 50
-					producer = CUM
-				}
-			}
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_lt_equipment_2 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = light_tank_chassis_2
-					amount = 100
-					producer = CUM
-					variant_name = "T-70"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = lt_equipment_2
-					amount = 100
-					producer = CUM
-				}
-			}
-			add_equipment_to_stockpile = {
-				type = artillery_equipment_1
-				amount = 150
-				producer = CUM
-			}
+			set_country_flag = KPA_60s_req_sov_resume
+			custom_effect_tooltip = KPA_60s_req_sov_resume_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -3188,7 +2619,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = KPA_Excessive_Military_Expenditures
 		}
@@ -3198,14 +2629,15 @@ focus_tree = {
 		x = 38
 		y = 6
 		completion_reward = {
-			random_owned_state = {
-				add_resource = {
-					type = chromium
-					amount = 25
+			custom_effect_tooltip = KPA_60s_mining_tt
+			hidden_effect = {
+				if = {
+					limit = { 748 = { is_owned_by = ROOT } }
+					748 = { add_resource = { type = steel amount = 8 } }
 				}
-				add_resource = {
-					type = steel
-					amount = 25
+				if = {
+					limit = { 746 = { is_owned_by = ROOT } }
+					746 = { add_resource = { type = tungsten amount = 4 } }
 				}
 			}
 		}
@@ -3216,15 +2648,25 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Side_With_the_Soviets
 		}
 		x = 42
 		y = 7
 		completion_reward = {
-			remove_ideas = total_loyalty
-			add_ideas = for_the_people
+			if = {
+				limit = { has_idea = total_loyalty }
+				remove_ideas = total_loyalty
+			}
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_personality_cult_strength } }
+				remove_dynamic_modifier = { modifier = KPA_personality_cult_strength }
+			}
+			if = {
+				limit = { NOT = { has_idea = KPA_Collective_Leadership } }
+				add_ideas = KPA_Collective_Leadership
+			}
 		}
 	}
 	focus = {
@@ -3233,7 +2675,23 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_warsaw_av_tt
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+				SOV = { is_faction_leader = yes }
+				is_in_faction = no
+			}
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = SOV }
+				is_in_faction = yes
+				NOT = { SOV = { is_faction_leader = yes } }
+			}
+		}
 		prerequisite = {
 			focus = KPA_Accept_the_Partition_of_Korea
 		}
@@ -3243,9 +2701,8 @@ focus_tree = {
 		x = 42
 		y = 9
 		completion_reward = {
-			SOV = {
-				add_to_faction = KPA
-			}
+			custom_effect_tooltip = KPA_60s_warsaw_tt
+			SOV = { country_event = generic.8 }
 		}
 	}
 	focus = {
@@ -3254,17 +2711,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Dismantle_the_Personality_Cult2
 		}
 		x = 41
 		y = 8
 		completion_reward = {
-			add_threat = -10
-			KOR = {
-				every_owned_state = {
-					remove_core_of = KPA
+			set_country_flag = KPA_60s_accepted_partition
+			add_threat = -5
+			if = {
+				limit = { country_exists = KOR }
+				KOR = {
+					every_owned_state = {
+						limit = { is_core_of = KPA }
+						remove_core_of = KPA
+					}
 				}
 			}
 		}
@@ -3275,73 +2737,23 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		prerequisite = {
 			focus = KPA_Dismantle_the_Personality_Cult2
 		}
 		x = 43
 		y = 8
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = arms_factory
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = arms_factory
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
-				}
-			}
+			set_country_flag = KPA_60s_req_sov_econ
+			custom_effect_tooltip = KPA_60s_req_sov_econ_tt
+			SOV = { country_event = { id = KPA_60s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -3350,71 +2762,38 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = KPA_Abolish_Agricultural_Taxes
 		}
 		x = 29
 		y = 6
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = arms_factory
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
+			if = {
+				limit = { 748 = { is_owned_by = ROOT is_controlled_by = ROOT free_building_slots = { building = steel_factory size > 0 include_locked = no } } }
+				748 = { add_building_construction = { type = steel_factory level = 1 instant_build = yes } }
+			}
+			else_if = {
+				limit = { any_owned_state = { is_core_of = ROOT is_controlled_by = ROOT free_building_slots = { building = steel_factory size > 0 include_locked = no } } }
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT free_building_slots = { building = steel_factory size > 0 include_locked = no } }
+					add_building_construction = { type = steel_factory level = 1 instant_build = yes }
 				}
 			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = arms_factory
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
+			else = {
+				if = {
+					limit = { capital_scope = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
 					}
 				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT check_variable = { state_development < 5 } }
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
@@ -3425,7 +2804,13 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_date_1966b_tt
+				date > 1966.5.16
+			}
+		}
 		prerequisite = {
 			focus = KPA_Relations_With_East_Germany
 		}
@@ -3435,27 +2820,29 @@ focus_tree = {
 		x = 39
 		y = 11
 		completion_reward = {
-			KPA = {
-				add_opinion_modifier = {
-					target = PRC
-					modifier = large_decrease
-				}
-			}
-			PRC = {
-				add_opinion_modifier = {
-					target = KPA
-					modifier = large_decrease
-				}
+			set_country_flag = KPA_60s_condemned_cultural_revolution
+			if = {
+				limit = { country_exists = PRC }
+				add_opinion_modifier = { target = PRC modifier = medium_decrease }
+				PRC = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
 			}
 		}
 	}
 	focus = {
 		id = KPA_Initiate_DMZ_Conflicts
-		icon = GFX_goal_KOR_Crush
+		icon = GFX_Promote_Class_Conflict
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_dmz_tt
+				date > 1966.10.1
+				country_exists = KOR
+				NOT = { has_war_with = KOR }
+			}
+		}
 		prerequisite = {
 			focus = KPA_The_Southern_Problem
 		}
@@ -3479,16 +2866,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = KOR
+		}
+		bypass = {
+			NOT = { country_exists = KOR }
+		}
 		prerequisite = {
 			focus = KPA_Initiate_DMZ_Conflicts
 		}
 		x = 31
 		y = 8
 		completion_reward = {
-			KOR = {
-				add_war_support = -0.1
-				add_political_power = -100
+			if = {
+				limit = { country_exists = KOR }
+				KOR = { add_stability = -0.02 add_political_power = -25 }
 			}
 		}
 	}
@@ -3498,21 +2891,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = KOR
+		}
+		bypass = {
+			NOT = { country_exists = KOR }
+		}
 		prerequisite = {
 			focus = KPA_Initiate_DMZ_Conflicts
 		}
 		x = 33
 		y = 8
 		completion_reward = {
-			KOR = {
-				add_popularity = {
-					ideology = maoism
-					popularity = 0.05
-				}
-				add_popularity = {
-					ideology = socialist
-					popularity = 0.05
+			if = {
+				limit = { country_exists = KOR }
+				KOR = {
+					add_popularity = { ideology = maoism popularity = 0.02 }
+					add_popularity = { ideology = socialist popularity = 0.02 }
 				}
 			}
 		}
@@ -3523,7 +2919,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_date_1967_tt
+				date > 1967.1.1
+			}
+		}
+		bypass = {
+			NOT = { country_exists = KOR }
+		}
 		prerequisite = {
 			focus = KPA_Promote_Leftist_Movements
 		}
@@ -3532,18 +2937,9 @@ focus_tree = {
 		}
 		x = 32
 		y = 9
-		available = {
-			date > 1968.1.1
-			KOR = {
-				has_country_leader = {
-					ruling_only = yes
-					name = "Park Chung-hee"
-				}
-			}
-		}
 		completion_reward = {
-			add_war_support = 0.05
-			add_political_power = 200
+			set_country_flag = KPA_60s_southern_groups_failed
+			add_war_support = 0.02
 		}
 	}
 	focus = {
@@ -3552,23 +2948,31 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_kor_peace_tt
+				country_exists = KOR
+				NOT = { has_war_with = KOR }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = KOR }
+		}
 		prerequisite = {
 			focus = KPA_Failure_of_Domestic_Southern_Groups
 		}
 		x = 32
 		y = 10
 		completion_reward = {
+			custom_effect_tooltip = KPA_60s_blue_house_tt
 			random_list = {
 				75 = {
-					KOR = {
-						country_event = KOR_RAID.2
-					}
+					modifier = { factor = 0.8 has_country_flag = KPA_60s_unit_124_formed }
+					KOR = { country_event = KOR_RAID.2 }
 				}
 				25 = {
-					KOR = {
-						country_event = KOR_RAID.1
-					}
+					KOR = { country_event = KOR_RAID.1 }
 				}
 			}
 		}
@@ -3579,7 +2983,23 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = KPA_60s_kor_peace_tt
+				country_exists = KOR
+				NOT = { has_war_with = KOR }
+			}
+			has_war = no
+		}
+		bypass = {
+			NOT = { country_exists = KOR }
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+			modifier = { factor = 0 has_war_support < 0.6 }
+		}
 		prerequisite = {
 			focus = KPA_Southern_Guerilla_Recruitment
 		}
@@ -3590,7 +3010,7 @@ focus_tree = {
 				target = KOR
 				type = annex_everything
 			}
-			add_threat = 50
+			add_threat = 25
 		}
 	}
 	focus = {
@@ -3599,15 +3019,19 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
 		prerequisite = {
 			focus = KPA_Reaction_to_Brezhnev_Coup
 		}
 		x = 35
 		y = 8
 		completion_reward = {
-			add_ideas = gulag_politic
-			add_ideas = repression
+			increase_cpi_policy = yes
+			if = {
+				limit = { has_dynamic_modifier = { modifier = KPA_kwp_party_strength } }
+				custom_effect_tooltip = kwp_strength_increase_TT
+				add_to_variable = { kwp_party_strength_ddf = 0.03 }
+			}
 		}
 	}
 	focus = {
@@ -3616,14 +3040,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Continued_Repression
 		}
 		x = 34
 		y = 9
 		completion_reward = {
-			add_ideas = gulag_politic_expanded
+			add_dynamic_modifier = { modifier = KPA_60s_kwanliso_system days = 1825 }
 		}
 	}
 	focus = {
@@ -3632,16 +3056,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Continued_Repression
 		}
 		x = 36
 		y = 9
 		completion_reward = {
-			add_ideas = militarized_schools
-			add_ideas = militarism_focus
-			add_manpower = 50000
+			add_dynamic_modifier = { modifier = KPA_60s_garrison_state days = 1825 }
 		}
 	}
 	focus = {
@@ -3650,7 +3072,7 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_Continue_the_Militarization_of_Society
 		}
@@ -3660,7 +3082,14 @@ focus_tree = {
 		x = 35
 		y = 10
 		completion_reward = {
-			add_political_power = 200
+			custom_effect_tooltip = KPA_60s_plan_extension_tt
+			if = {
+				limit = {
+					has_country_flag = KPA_60s_seven_year_plan_started
+					NOT = { has_dynamic_modifier = { modifier = KPA_60s_seven_year_plan } }
+				}
+				add_dynamic_modifier = { modifier = KPA_60s_seven_year_plan days = 1095 }
+			}
 		}
 	}
 	focus = {
@@ -3669,7 +3098,11 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_Economic_Priorities
 		}
@@ -3679,66 +3112,8 @@ focus_tree = {
 		x = 34
 		y = 11
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = arms_factory
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = arms_factory
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = arms_factory
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
-				}
-			}
+			increase_military_policy = yes
+			add_dynamic_modifier = { modifier = KPA_60s_munitions_priority days = 1095 }
 		}
 	}
 	focus = {
@@ -3747,7 +3122,11 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		prerequisite = {
 			focus = KPA_Economic_Priorities
 		}
@@ -3757,66 +3136,8 @@ focus_tree = {
 		x = 36
 		y = 11
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
-			}
+			set_temp_variable = { ci_light = 2 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
@@ -3825,43 +3146,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Manufacture_Korean_Goods
 		}
 		x = 37
 		y = 12
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
-			}
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
+			add_stability = 0.02
 		}
 	}
 	focus = {
@@ -3870,43 +3164,16 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 6
 		prerequisite = {
 			focus = KPA_Economic_Stability
 		}
 		x = 36
 		y = 13
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = industrial_complex
-						size > 0
-						include_locked = yes
-					}
-					OR = {
-						is_in_home_area = yes
-						NOT = {
-							owner = {
-								any_owned_state = {
-									free_building_slots = {
-										building = industrial_complex
-										size > 0
-										include_locked = yes
-									}
-									is_in_home_area = yes
-								}
-							}
-						}
-					}
-				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
-				}
-			}
+			set_temp_variable = { ci_light = 1 }
+			set_temp_variable = { ci_precision = 1 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
@@ -3915,15 +3182,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = KPA_Economic_Destability
 		}
 		x = 34
 		y = 13
 		completion_reward = {
-			custom_effect_tooltip = Resource_Efficiency_TT
-			add_ideas = Resource_Efficiency
+			add_timed_idea = { idea = Resource_Efficiency days = 730 }
 		}
 	}
 	focus = {
@@ -3932,14 +3198,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = KPA_Militaristic_Endeavors
 		}
 		x = 33
 		y = 12
 		completion_reward = {
-			add_ideas = economic_inbalance
+			add_dynamic_modifier = { modifier = KPA_60s_economic_imbalance days = 730 }
 		}
 	}
 	focus = {
@@ -3948,14 +3214,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 4
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = SOV }
+				has_idea = comecon_member
+			}
+		}
 		prerequisite = {
 			focus = KPA_Join_the_Warsaw_Pact
 		}
 		x = 42
 		y = 10
 		completion_reward = {
-			add_ideas = comecon_member
+			COMECON_member_join = yes
 		}
 	}
 }

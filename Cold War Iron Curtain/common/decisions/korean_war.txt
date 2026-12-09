@@ -167,7 +167,7 @@ korean_war_prc_category = {
 		complete_effect = {
 			custom_effect_tooltip = resist_the_americans_aid_to_SK_TT
 			hidden_effect = {
-				KPA = { load_oob = PRC_communist_reinforcements_Korean_War_2 }
+				KPA = { if = { limit = { NOT = { has_global_flag = korean_war_prc_oob_2_loaded } } set_global_flag = korean_war_prc_oob_2_loaded load_oob = PRC_communist_reinforcements_Korean_War_2 } }
 			}
 			set_country_flag = KPA_INTERVENTION_2
 		}
@@ -199,7 +199,7 @@ korean_war_prc_category = {
 		complete_effect = {
 			custom_effect_tooltip = Keep_the_Capitalists_out_of_the_DMZ_TT
 			hidden_effect = {
-				KPA = { load_oob = PRC_communist_reinforcements_Korean_War_4 }
+				KPA = { if = { limit = { NOT = { has_global_flag = korean_war_prc_oob_4_loaded } } set_global_flag = korean_war_prc_oob_4_loaded load_oob = PRC_communist_reinforcements_Korean_War_4 } }
 			}
 			set_country_flag = KPA_INTERVENTION_3
 		}
@@ -232,7 +232,7 @@ korean_war_prc_category = {
 		complete_effect = {
 			custom_effect_tooltip = the_final_push_TT
 			hidden_effect = {
-				KPA = { load_oob = PRC_communist_reinforcements_Korean_War_3 }
+				KPA = { if = { limit = { NOT = { has_global_flag = korean_war_prc_oob_3_loaded } } set_global_flag = korean_war_prc_oob_3_loaded load_oob = PRC_communist_reinforcements_Korean_War_3 } }
 			}
 		}
 		remove_effect = {
@@ -282,10 +282,12 @@ korean_war_prc_category = {
 		}
 		activation = {
 			has_global_flag = korean_war
+			NOT = { has_global_flag = Korean_armistice_invitation_sent }
 		}
 		cancel_trigger = {
-			NOT = {
-				has_global_flag = korean_war
+			OR = {
+				NOT = { has_global_flag = korean_war }
+				has_global_flag = Korean_armistice_invitation_sent
 			}
 		}
 		is_good = no
@@ -294,42 +296,7 @@ korean_war_prc_category = {
 		days_mission_timeout = 1095
 
 		timeout_effect = {
-			CHI = {
-				white_peace = PRC
-				white_peace = KPA
-			}
-			USA = {
-				white_peace = PRC
-				white_peace = KPA
-				give_guarantee = KOR
-			}
-			SOV = { give_guarantee = KPA }
-			PRC = { give_guarantee = KPA }
-			KPA = {
-				# every_controlled_state = {
-					# remove_core_of = KOR
-					# transfer_state_to = KPA
-				# }
-				transfer_state = 525	
-				dismantle_faction = yes
-			}
-			KOR = {
-				# every_controlled_state = {
-					# remove_core_of = KPA
-					# transfer_state_to = KOR
-				# }
-				transfer_state = 866
-				white_peace = PRC
-				white_peace = KPA
-				country_event = korea.16
-				set_global_flag = KOREA_CEASEFIRE_UN
-			}
-			PRC = {
-				complete_national_focus = PRC_50s_Sign_A_Ceasefire_Agreement
-			}
-			USA = {
-				remove_ideas = korean_war_un_usa
-			}
+			Korean_armistice_open_talks = yes
 		}
 		complete_effect = {
 		}
@@ -358,6 +325,7 @@ korean_war_prc_category = {
 		}
 		cancel_trigger = {
 			OR = {
+				has_global_flag = Korean_armistice_invitation_sent
 				NOT = { KOR = { has_war_with = KPA } }
 				KPA = {
 					has_war_with = CHI

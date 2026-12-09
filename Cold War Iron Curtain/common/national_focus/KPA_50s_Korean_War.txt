@@ -2,7 +2,7 @@ shared_focus = {
 	id = KPA_50s_the_fatherland_liberation_war
 	icon = GFX_KPA_50s_the_fatherland_liberation_war
 	cost = 1
-	x = 25
+	x = 23
 	y = 0
 	ai_will_do = {
 		factor = 4000
@@ -25,8 +25,9 @@ shared_focus = {
 		}
 		create_faction_from_template = { template = faction_template_cominform name = "People's Defense Coalition" }
 		country_event = korea.1
+		custom_effect_tooltip = KPA_50s_the_fatherland_liberation_war_effects_tt
 		hidden_effect = {
-			USA = { add_ideas = korean_war_un_usa }
+			if = { limit = { country_exists = USA } USA = { add_ideas = korean_war_un_usa } }
 			set_global_flag = korean_war
 			add_ideas = korean_war
 			add_ideas = kpa_korean_war
@@ -36,19 +37,13 @@ shared_focus = {
 			}
 			set_country_flag = kor_war_clear
 			korean_war_super_event = yes
-			USA = { activate_mission = Korean_War_Ceasefire }
+			if = { limit = { country_exists = USA } USA = { activate_mission = Korean_War_Ceasefire } }
 			KOR = {
 				activate_mission = Korean_War_Ceasefire_show
 			}
-			SOV = {
-				activate_mission = Korean_War_Ceasefire_show
-			}
-			PRC = {
-				activate_mission = Korean_War_Ceasefire_show
-			}
-			CHI = {
-				activate_mission = Korean_War_Ceasefire_show
-			}
+			if = { limit = { country_exists = SOV } SOV = { activate_mission = Korean_War_Ceasefire_show } }
+			if = { limit = { country_exists = PRC } PRC = { activate_mission = Korean_War_Ceasefire_show } }
+			if = { limit = { country_exists = CHI } CHI = { activate_mission = Korean_War_Ceasefire_show } }
 			activate_mission = Korean_War_Ceasefire_show
 			every_country = {
 				if = {
@@ -69,11 +64,9 @@ shared_focus = {
 					}
 				}
 			}
-			SOV = {
-				country_event = {
-					id = sov_jvs.2
-					days = 50
-				}
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { country_event = { id = sov_jvs.2 days = 50 } }
 			}
 			KOR = { add_ideas = korean_war }
 			country_event = {
@@ -113,56 +106,73 @@ shared_focus = {
 	ai_will_do = {
 		factor = 4000
 	}
-	completion_reward = {
-	}
+	completion_reward = { custom_effect_tooltip = KPA_50s_seoul_capture_tt }
 	relative_position_id = KPA_50s_operation_storm
 	prerequisite = { focus = KPA_50s_operation_storm }
+	available = {
+		always = no
+	}
+	bypass = { 750 = { is_controlled_by = ROOT } }
 }
 
 shared_focus = {
 	id = KPA_50s_launch_the_new_show_trials
 	icon = GFX_KPA_50s_launch_the_new_show_trials
 	cost = 2
-	x = -2
+	x = -1
 	y = 1
 	ai_will_do = {
 		factor = 4000
 	}
 	completion_reward = {
+		add_stability = -0.03
+		750 = { if = { limit = { is_controlled_by = ROOT } add_resistance = 5 } }
 	}
 	relative_position_id = KPA_50s_occupy_seoul
 	prerequisite = { focus = KPA_50s_occupy_seoul }
+	available = {
+		country_exists = KOR
+		has_war_with = KOR
+		750 = { is_controlled_by = ROOT }
+	}
 }
 
 shared_focus = {
 	id = KPA_50s_enact_socialist_transformation_of_occupied_territories
 	icon = GFX_goal_generic_political_pressure
 	cost = 2
-	x = 2
+	x = 1
 	y = 1
 	ai_will_do = {
 		factor = 4000
 	}
-	completion_reward = {
-	}
+	completion_reward = { 750 = { if = { limit = { is_controlled_by = ROOT } add_compliance = 5 } } }
 	relative_position_id = KPA_50s_occupy_seoul
 	prerequisite = { focus = KPA_50s_occupy_seoul }
+	available = {
+		country_exists = KOR
+		has_war_with = KOR
+		750 = { is_controlled_by = ROOT }
+	}
 }
 
 shared_focus = {
 	id = KPA_50s_regroup_in_the_chinese_borders
 	icon = GFX_KPA_50s_regroup_in_the_chinese_borders
 	cost = 2
-	x = 2
+	x = 4
 	y = 1
 	ai_will_do = {
 		factor = 4000
 	}
-	completion_reward = {
+	completion_reward = { army_experience = 10 }
+	relative_position_id = KPA_50s_operation_storm
+	prerequisite = { focus = KPA_50s_operation_storm }
+	available = {
+		country_exists = KOR
+		has_war_with = KOR
+		NOT = { 750 = { is_controlled_by = ROOT } }
 	}
-	relative_position_id = KPA_50s_launch_the_new_show_trials
-	prerequisite = { focus = KPA_50s_launch_the_new_show_trials }
-	prerequisite = { focus = KPA_50s_enact_socialist_transformation_of_occupied_territories }
 }
 
 shared_focus = {
@@ -174,10 +184,16 @@ shared_focus = {
 	ai_will_do = {
 		factor = 4000
 	}
-	completion_reward = {
-	}
+	completion_reward = { if = { limit = { country_exists = PRC NOT = { has_war_with = PRC } } PRC = { country_event = KPA_Purge.103 } } }
 	relative_position_id = KPA_50s_regroup_in_the_chinese_borders
 	prerequisite = { focus = KPA_50s_regroup_in_the_chinese_borders }
+	available = {
+		country_exists = KOR
+		has_war_with = KOR
+		country_exists = PRC
+		NOT = { has_war_with = PRC }
+	}
+	bypass = { OR = { NOT = { country_exists = PRC } has_war_with = PRC } }
 }
 
 shared_focus = {
@@ -189,10 +205,21 @@ shared_focus = {
 	ai_will_do = {
 		factor = 4000
 	}
-	completion_reward = {
-	}
+	completion_reward = { add_command_power = 10 }
 	relative_position_id = KPA_50s_form_the_koreachina_joint_command
 	prerequisite = { focus = KPA_50s_form_the_koreachina_joint_command }
+	available = {
+		country_exists = KOR
+		has_war_with = KOR
+		NOT = { 750 = { is_controlled_by = ROOT } }
+	}
+	bypass = {
+		OR = {
+			has_global_flag = KOREA_CEASEFIRE_UN
+			NOT = { country_exists = KOR }
+			AND = { date > 1953.7.26 country_exists = KOR NOT = { has_war_with = KOR } }
+		}
+	}
 }
 
 shared_focus = {
@@ -204,10 +231,19 @@ shared_focus = {
 	ai_will_do = {
 		factor = 4000
 	}
-	completion_reward = {
-	}
+	completion_reward = { custom_effect_tooltip = KPA_50s_armistice_marker_tt }
 	relative_position_id = KPA_50s_tactical_retreat
-	prerequisite = { focus = KPA_50s_tactical_retreat }
+	prerequisite = { focus = KPA_50s_tactical_retreat focus = KPA_50s_operation_storm }
+	available = {
+		always = no
+	}
+	bypass = {
+		OR = {
+			has_global_flag = KOREA_CEASEFIRE_UN
+			NOT = { country_exists = KOR }
+			AND = { date > 1953.7.26 country_exists = KOR NOT = { has_war_with = KOR } }
+		}
+	}
 }
 
 shared_focus = {
@@ -217,12 +253,21 @@ shared_focus = {
 	x = -1
 	y = 1
 	ai_will_do = {
-		factor = 4000
+		factor = 1
+		modifier = { factor = 0 is_historical_focus_on = yes }
 	}
 	completion_reward = {
+		add_stability = -0.02
+		KOR = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
 	}
 	relative_position_id = KPA_50s_participate_in_the_armistice_talks
 	prerequisite = { focus = KPA_50s_participate_in_the_armistice_talks }
+	available = {
+		country_exists = KOR
+		NOT = { has_war_with = KOR }
+	}
+	bypass = { NOT = { country_exists = KOR } }
+	mutually_exclusive = { focus = KPA_50s_discuss_the_return_of_prisoners_of_war }
 }
 
 shared_focus = {
@@ -232,12 +277,24 @@ shared_focus = {
 	x = 1
 	y = 1
 	ai_will_do = {
-		factor = 4000
+		factor = 1
+		modifier = { factor = 10 is_historical_focus_on = yes }
 	}
 	completion_reward = {
+		if = {
+			limit = { country_exists = KOR }
+			add_opinion_modifier = { target = KOR modifier = small_increase }
+			KOR = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
 	}
 	relative_position_id = KPA_50s_participate_in_the_armistice_talks
 	prerequisite = { focus = KPA_50s_participate_in_the_armistice_talks }
+	available = {
+		country_exists = KOR
+		NOT = { has_war_with = KOR }
+	}
+	bypass = { NOT = { country_exists = KOR } }
+	mutually_exclusive = { focus = KPA_50s_reeducate_south_chosen_puppet_prisoners_of_war }
 }
 
 shared_focus = {
@@ -250,7 +307,16 @@ shared_focus = {
 		factor = 4000
 	}
 	completion_reward = {
+		PRC = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		set_country_flag = KPA_exile_contingency_prepared
 	}
 	relative_position_id = KPA_50s_regroup_in_the_chinese_borders
 	prerequisite = { focus = KPA_50s_regroup_in_the_chinese_borders }
+	available = {
+		country_exists = KOR
+		has_war_with = KOR
+		country_exists = PRC
+		NOT = { has_war_with = PRC }
+		NOT = { 1779 = { is_controlled_by = ROOT } }
+	}
 }

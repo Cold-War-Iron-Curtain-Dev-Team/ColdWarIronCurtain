@@ -1,0 +1,886 @@
+# Cold War Iron Curtain -- History of SAAB (Sweden, 1949-2000)
+# Twelve dated newspaper exhibits chronicling Svenska Aeroplan Aktiebolaget
+# across aviation (Linkoping, state 967), automobiles (Trollhattan, state 140),
+# computing (Datasaab, state 967), and the Saab-Scania conglomerate (Sodertalje,
+# state 972), with eight world reports for international milestones.
+#
+# Conventions match CWIC_Museum_events.txt:
+# - Every shown event is a news_event with [GetNewspaperHeader] and a 185x460 picture.
+# - Host exhibits (1-12) carry gameplay effects; world reports (100+N) are major,
+#   never set fire_only_once = yes, sit behind a global sent flag, and carry no effects.
+# - Waiters (1000+N) hold until the historical day itself (date > D).
+
+add_namespace = swe_saab
+
+# 12 December 1949: Saab 92 enters series production at Trollhattan (SWE)
+country_event = {
+	id = swe_saab.1001
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1949.12.12 }
+			news_event = { id = swe_saab.1 }
+		}
+		else = { country_event = { id = swe_saab.1001 days = 1 } }
+	}
+}
+
+# Sources:
+#   AutoIntell, "SAAB Automotive History -- Project 92 and the Saab 92".
+#     Supports: regular series production began on 12 December 1949 at Trollhattan;
+#     transition from wartime aircraft production to automobiles; Sixten Sason styling.
+#   CarLegends / 1Cars historical profiles of the Saab 92.
+#     Supports: lead engineer Gunnar Ljungstrom heading the 16-person aircraft-engineering
+#     team; teardrop aerodynamic body with drag coefficient of about 0.30; transverse
+#     25-horsepower two-cylinder two-stroke engine with front-wheel drive.
+news_event = {
+	id = swe_saab.1
+	title = swe_saab.1.t
+	desc = swe_saab.1.d
+	picture = GFX_news_event_cwic_saab_01_92_1949
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_1
+		}
+	}
+
+	option = {
+		name = swe_saab.1.a
+		add_timed_idea = {
+			idea = SWE_saab_automotive_birth
+			days = 365
+		}
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_swe_saab_92_bonus
+			bonus = 0.5
+			uses = 1
+			category = motorized_equipment
+		}
+		if = {
+			limit = { owns_state = 140 controls_state = 140 }
+			140 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 6 May 1954: Saab J 29B Tunnan sets world closed-circuit speed record (SWE + World)
+country_event = {
+	id = swe_saab.1002
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1954.05.06 }
+			news_event = { id = swe_saab.2 }
+		}
+		else = { country_event = { id = swe_saab.1002 days = 1 } }
+	}
+}
+
+# Sources:
+#   Swedish Air Force Historic Flight (SwAFHF), "Saab J 29 Tunnan".
+#     Supports: world speed record set on 6 May 1954 over a 500-kilometre closed circuit
+#     at an average speed of 977 km/h by a Saab J 29B Tunnan.
+#   Saab AB corporate history / aviation reference on the J 29 Tunnan.
+#     Supports: nicknamed Flygande Tunnan (The Flying Barrel); Western Europe's first
+#     swept-wing production jet fighter to enter service in May 1951.
+news_event = {
+	id = swe_saab.2
+	title = swe_saab.2.t
+	desc = swe_saab.2.d
+	picture = GFX_news_event_cwic_saab_02_j29_tunnan_1954
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_2
+		}
+	}
+
+	option = {
+		name = swe_saab.2.a
+		add_political_power = 15
+		air_experience = 15
+		add_tech_bonus = {
+			name = cwic_swe_saab_j29_bonus
+			bonus = 0.5
+			uses = 1
+			category = jet_technology
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_swe_saab_news_102_sent } }
+			set_global_flag = cwic_swe_saab_news_102_sent
+			news_event = { id = swe_saab.102 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Swedish Air Force Historic Flight (SwAFHF), "Saab J 29 Tunnan" (6 May 1954 world
+#     speed record of 977 km/h over a 500-kilometre closed circuit).
+news_event = {
+	id = swe_saab.102
+	title = swe_saab.102.t
+	desc = swe_saab.102.d
+	picture = GFX_news_event_cwic_saab_02_j29_tunnan_1954
+	major = yes
+	show_major = {
+		CWIC_news_regional = yes
+		NOT = { has_country_flag = cwic_swe_saab_seen_2 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = swe_saab.102.a
+	}
+}
+
+# 25 October 1955: Saab 35 Draken maiden flight at Linkoping (SWE + World)
+country_event = {
+	id = swe_saab.1003
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1955.10.25 }
+			news_event = { id = swe_saab.3 }
+		}
+		else = { country_event = { id = swe_saab.1003 days = 1 } }
+	}
+}
+
+# Sources:
+#   Saab AB, "Saab 35 Draken" historical profile (saab.com).
+#     Supports: maiden flight on 25 October 1955 at Linkoping; chief designer Erik Bratt;
+#     Sweden's first Mach 2 supersonic fighter and the world's first series-produced
+#     double-delta wing combat aircraft.
+news_event = {
+	id = swe_saab.3
+	title = swe_saab.3.t
+	desc = swe_saab.3.d
+	picture = GFX_news_event_cwic_saab_03_j35_draken_1955
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_3
+		}
+	}
+
+	option = {
+		name = swe_saab.3.a
+		add_timed_idea = {
+			idea = SWE_saab_aerospace_vanguard
+			days = 365
+		}
+		add_political_power = 20
+		air_experience = 20
+		add_tech_bonus = {
+			name = cwic_swe_saab_draken_bonus
+			bonus = 0.5
+			uses = 1
+			category = fighter_interceptor
+		}
+		if = {
+			limit = { owns_state = 967 controls_state = 967 }
+			967 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_swe_saab_news_103_sent } }
+			set_global_flag = cwic_swe_saab_news_103_sent
+			news_event = { id = swe_saab.103 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Saab AB, "Saab 35 Draken" historical profile (maiden flight 25 October 1955 at Linkoping;
+#     Erik Bratt's double-delta supersonic wing).
+news_event = {
+	id = swe_saab.103
+	title = swe_saab.103.t
+	desc = swe_saab.103.d
+	picture = GFX_news_event_cwic_saab_03_j35_draken_1955
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_swe_saab_seen_3 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = swe_saab.103.a
+	}
+}
+
+# 25 January 1962: Erik Carlsson wins the Monte Carlo Rally in a Saab 96 (SWE)
+country_event = {
+	id = swe_saab.1004
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1962.01.25 }
+			news_event = { id = swe_saab.4 }
+		}
+		else = { country_event = { id = swe_saab.1004 days = 1 } }
+	}
+}
+
+# Sources:
+#   Rallye Monte-Carlo 1962 historical results (20-25 January 1962, 31st Rallye Monte Carlo).
+#     Supports: overall victory by Swedish driver Erik Carlsson and co-driver Gunnar Haggbom
+#     in a two-stroke, three-cylinder, front-wheel-drive Saab 96.
+news_event = {
+	id = swe_saab.4
+	title = swe_saab.4.t
+	desc = swe_saab.4.d
+	picture = GFX_news_event_cwic_saab_04_96_montecarlo_1962
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_4
+		}
+	}
+
+	option = {
+		name = swe_saab.4.a
+		add_political_power = 20
+		add_stability = 0.01
+		add_tech_bonus = {
+			name = cwic_swe_saab_96_bonus
+			bonus = 0.5
+			uses = 1
+			category = motorized_equipment
+		}
+	}
+}
+
+# 15 May 1962: Datasaab launches the commercial transistorized D21 computer (SWE)
+country_event = {
+	id = swe_saab.1005
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1962.05.15 }
+			news_event = { id = swe_saab.5 }
+		}
+		else = { country_event = { id = swe_saab.1005 days = 1 } }
+	}
+}
+
+# Sources:
+#   Saab AB / Datasaab historical archive on the D2 prototype and D21 computer (1962).
+#     Supports: Linkoping computer division born from aircraft calculation requirements;
+#     introduction of the commercial transistorized D21 system in 1962 (the day is a
+#     scheduling choice; the text says "this spring").
+news_event = {
+	id = swe_saab.5
+	title = swe_saab.5.t
+	desc = swe_saab.5.d
+	picture = GFX_news_event_cwic_saab_05_datasaab_d21_1962
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_5
+		}
+	}
+
+	option = {
+		name = swe_saab.5.a
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_swe_saab_d21_bonus
+			bonus = 0.5
+			uses = 1
+			category = computing_tech
+		}
+		if = {
+			limit = { owns_state = 967 controls_state = 967 }
+			967 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 8 February 1967: Saab 37 Viggen maiden flight at Linkoping (SWE + World)
+country_event = {
+	id = swe_saab.1006
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1967.02.08 }
+			news_event = { id = swe_saab.6 }
+		}
+		else = { country_event = { id = swe_saab.1006 days = 1 } }
+	}
+}
+
+# Sources:
+#   Vintage Aviation News / Saab AB history, "Saab 37 Viggen".
+#     Supports: maiden flight on 8 February 1967 at Linkoping; canard-delta aerodynamic
+#     layout; thrust reverser for short dispersed road runways; CK 37 airborne digital
+#     central computer built by Datasaab.
+news_event = {
+	id = swe_saab.6
+	title = swe_saab.6.t
+	desc = swe_saab.6.d
+	picture = GFX_news_event_cwic_saab_06_viggen_1967
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_6
+		}
+	}
+
+	option = {
+		name = swe_saab.6.a
+		add_political_power = 20
+		air_experience = 20
+		add_tech_bonus = {
+			name = cwic_swe_saab_viggen_bonus
+			bonus = 0.5
+			uses = 1
+			category = fighter_multirole
+		}
+		if = {
+			limit = { owns_state = 967 controls_state = 967 }
+			967 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_swe_saab_news_106_sent } }
+			set_global_flag = cwic_swe_saab_news_106_sent
+			news_event = { id = swe_saab.106 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Vintage Aviation News / Saab AB history, "Saab 37 Viggen" (8 February 1967 maiden flight;
+#     canard-delta configuration, road-base operations, airborne digital central computer).
+news_event = {
+	id = swe_saab.106
+	title = swe_saab.106.t
+	desc = swe_saab.106.d
+	picture = GFX_news_event_cwic_saab_06_viggen_1967
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_swe_saab_seen_6 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = swe_saab.106.a
+	}
+}
+
+# 1 September 1969: Saab AB and Scania-Vabis merge into Saab-Scania AB (SWE + World)
+country_event = {
+	id = swe_saab.1007
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1969.09.01 }
+			news_event = { id = swe_saab.7 }
+		}
+		else = { country_event = { id = swe_saab.1007 days = 1 } }
+	}
+}
+
+# Sources:
+#   Investor AB / Scania / Saab-Scania corporate history.
+#     Supports: merger effective 1 September 1969 combining Linkoping's Saab AB with
+#     Sodertalje truck and bus manufacturer Scania-Vabis under Marcus Wallenberg's sphere
+#     to form Saab-Scania AB.
+news_event = {
+	id = swe_saab.7
+	title = swe_saab.7.t
+	desc = swe_saab.7.d
+	picture = GFX_news_event_cwic_saab_07_scania_merger_1969
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_7
+		}
+	}
+
+	option = {
+		name = swe_saab.7.a
+		add_timed_idea = {
+			idea = SWE_saab_scania_conglomerate
+			days = 365
+		}
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_swe_saab_scania_bonus
+			bonus = 0.5
+			uses = 1
+			category = industry
+		}
+		if = {
+			limit = { owns_state = 972 controls_state = 972 }
+			972 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_swe_saab_news_107_sent } }
+			set_global_flag = cwic_swe_saab_news_107_sent
+			news_event = { id = swe_saab.107 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Investor AB / Scania corporate history (1 September 1969 formation of Saab-Scania AB
+#     combining Saab AB and Scania-Vabis under Marcus Wallenberg).
+news_event = {
+	id = swe_saab.107
+	title = swe_saab.107.t
+	desc = swe_saab.107.d
+	picture = GFX_news_event_cwic_saab_07_scania_merger_1969
+	major = yes
+	show_major = {
+		CWIC_news_regional = yes
+		NOT = { has_country_flag = cwic_swe_saab_seen_7 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = swe_saab.107.a
+	}
+}
+
+# 15 September 1977: Saab unveils the Saab 99 Turbo at the Frankfurt Motor Show (SWE + World)
+country_event = {
+	id = swe_saab.1008
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1977.09.15 }
+			news_event = { id = swe_saab.8 }
+		}
+		else = { country_event = { id = swe_saab.1008 days = 1 } }
+	}
+}
+
+# Sources:
+#   Saab Museum / Saab 99 Turbo historical documentation.
+#     Supports: world premiere at the Frankfurt Motor Show (IAA) in September 1977;
+#     2.0-litre petrol engine fitted with a Garrett T3 turbocharger and electronic fuel
+#     injection, drawing on Scania diesel turbocharging experience for everyday family cars.
+news_event = {
+	id = swe_saab.8
+	title = swe_saab.8.t
+	desc = swe_saab.8.d
+	picture = GFX_news_event_cwic_saab_08_99_turbo_1977
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_8
+		}
+	}
+
+	option = {
+		name = swe_saab.8.a
+		add_timed_idea = {
+			idea = SWE_saab_turbo_pioneers
+			days = 365
+		}
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_swe_saab_turbo_bonus
+			bonus = 0.5
+			uses = 1
+			category = industry
+		}
+		if = {
+			limit = { owns_state = 140 controls_state = 140 }
+			140 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_swe_saab_news_108_sent } }
+			set_global_flag = cwic_swe_saab_news_108_sent
+			news_event = { id = swe_saab.108 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Saab Museum / Frankfurt IAA 1977 coverage (debut of the Saab 99 Turbo bringing reliable
+#     turbocharging to mainstream family cars).
+news_event = {
+	id = swe_saab.108
+	title = swe_saab.108.t
+	desc = swe_saab.108.d
+	picture = GFX_news_event_cwic_saab_08_99_turbo_1977
+	major = yes
+	show_major = {
+		CWIC_news_regional = yes
+		NOT = { has_country_flag = cwic_swe_saab_seen_8 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = swe_saab.108.a
+	}
+}
+
+# 9 December 1988: JAS 39 Gripen maiden flight at Linkoping (SWE + World)
+country_event = {
+	id = swe_saab.1009
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1988.12.09 }
+			news_event = { id = swe_saab.9 }
+		}
+		else = { country_event = { id = swe_saab.1009 days = 1 } }
+	}
+}
+
+# Sources:
+#   Saab AB / aerospace archives on the JAS 39 Gripen.
+#     Supports: maiden flight on 9 December 1988 from Saab's Linkoping airfield; test pilot
+#     Stig Holmstrom; lightweight multirole Jakt, Attack och Spaning (fighter, attack and
+#     reconnaissance) aircraft with digital fly-by-wire controls and canard-delta layout.
+news_event = {
+	id = swe_saab.9
+	title = swe_saab.9.t
+	desc = swe_saab.9.d
+	picture = GFX_news_event_cwic_saab_09_gripen_1988
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_9
+		}
+	}
+
+	option = {
+		name = swe_saab.9.a
+		add_timed_idea = {
+			idea = SWE_saab_gripen_program
+			days = 365
+		}
+		add_political_power = 20
+		air_experience = 25
+		add_tech_bonus = {
+			name = cwic_swe_saab_gripen_bonus
+			bonus = 0.5
+			uses = 1
+			category = air_equipment
+		}
+		if = {
+			limit = { owns_state = 967 controls_state = 967 }
+			967 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_swe_saab_news_109_sent } }
+			set_global_flag = cwic_swe_saab_news_109_sent
+			news_event = { id = swe_saab.109 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Saab AB / aerospace archives on the JAS 39 Gripen (9 December 1988 maiden flight at
+#     Linkoping by pilot Stig Holmstrom).
+news_event = {
+	id = swe_saab.109
+	title = swe_saab.109.t
+	desc = swe_saab.109.d
+	picture = GFX_news_event_cwic_saab_09_gripen_1988
+	major = yes
+	show_major = {
+		CWIC_news_world = yes
+		NOT = { has_country_flag = cwic_swe_saab_seen_9 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = swe_saab.109.a
+	}
+}
+
+# 15 December 1989: General Motors agrees to buy 50 percent of Saab Automobile (SWE + World)
+country_event = {
+	id = swe_saab.1010
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1989.12.15 }
+			news_event = { id = swe_saab.10 }
+		}
+		else = { country_event = { id = swe_saab.1010 days = 1 } }
+	}
+}
+
+# Sources:
+#   Los Angeles Times / Saab Museum, 15 December 1989 announcement.
+#     Supports: General Motors agreed on 15 December 1989 to pay 600 million dollars for a
+#     50 percent stake in the spun-off Saab Automobile AB passenger-car company, with
+#     management control and an option to purchase the remaining half within ten years.
+news_event = {
+	id = swe_saab.10
+	title = swe_saab.10.t
+	desc = swe_saab.10.d
+	picture = GFX_news_event_cwic_saab_10_gm_stake_1989
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_10
+		}
+	}
+
+	option = {
+		name = swe_saab.10.a
+		add_political_power = 10
+		add_tech_bonus = {
+			name = cwic_swe_saab_gm_1989_bonus
+			bonus = 0.25
+			uses = 1
+			category = industry
+		}
+		if = {
+			limit = { owns_state = 140 controls_state = 140 }
+			140 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		else = {
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT }
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_swe_saab_news_110_sent } }
+			set_global_flag = cwic_swe_saab_news_110_sent
+			news_event = { id = swe_saab.110 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   Los Angeles Times / Saab Museum (15 December 1989 agreement for General Motors to buy
+#     a 50 percent stake in Saab Automobile AB for 600 million dollars).
+news_event = {
+	id = swe_saab.110
+	title = swe_saab.110.t
+	desc = swe_saab.110.d
+	picture = GFX_news_event_cwic_saab_10_gm_stake_1989
+	major = yes
+	show_major = {
+		CWIC_news_regional = yes
+		NOT = { has_country_flag = cwic_swe_saab_seen_10 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = swe_saab.110.a
+	}
+}
+
+# 16 May 1995: Investor AB splits Saab-Scania into Saab AB and Scania AB (SWE)
+country_event = {
+	id = swe_saab.1011
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1995.05.16 }
+			news_event = { id = swe_saab.11 }
+		}
+		else = { country_event = { id = swe_saab.1011 days = 1 } }
+	}
+}
+
+# Sources:
+#   Aviation Week / Investor AB corporate history, May 1995 demerger.
+#     Supports: effective 16 May 1995, Investor AB split Saab-Scania AB back into two
+#     independent companies, Saab AB (aerospace and defence in Linkoping) and Scania AB
+#     (heavy trucks and buses in Sodertalje), ending the 1969 conglomerate.
+news_event = {
+	id = swe_saab.11
+	title = swe_saab.11.t
+	desc = swe_saab.11.d
+	picture = GFX_news_event_cwic_saab_11_split_1995
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_11
+		}
+	}
+
+	option = {
+		name = swe_saab.11.a
+		add_timed_idea = {
+			idea = SWE_saab_defence_focus
+			days = 365
+		}
+		add_political_power = 15
+		add_tech_bonus = {
+			name = cwic_swe_saab_split_1995_bonus
+			bonus = 0.5
+			uses = 1
+			category = electronics
+		}
+	}
+}
+
+# 10 January 2000: General Motors acquires remaining 50 percent of Saab Automobile (SWE + World)
+country_event = {
+	id = swe_saab.1012
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 2000.01.10 }
+			news_event = { id = swe_saab.12 }
+		}
+		else = { country_event = { id = swe_saab.1012 days = 1 } }
+	}
+}
+
+# Sources:
+#   CBC News / Los Angeles Times / Saab Museum, 10 January 2000 announcement.
+#     Supports: General Motors exercised its option on 10 January 2000 to acquire Investor AB's
+#     remaining 50 percent stake in Saab Automobile AB for 125 million dollars, making the
+#     Trollhattan carmaker a wholly owned GM subsidiary while Saab AB continues independently.
+news_event = {
+	id = swe_saab.12
+	title = swe_saab.12.t
+	desc = swe_saab.12.d
+	picture = GFX_news_event_cwic_saab_12_gm_takeover_2000
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			set_country_flag = cwic_swe_saab_seen_12
+		}
+	}
+
+	option = {
+		name = swe_saab.12.a
+		add_political_power = 10
+		add_tech_bonus = {
+			name = cwic_swe_saab_gm_2000_bonus
+			bonus = 0.25
+			uses = 1
+			category = air_equipment
+		}
+		if = {
+			limit = { NOT = { has_global_flag = cwic_swe_saab_news_112_sent } }
+			set_global_flag = cwic_swe_saab_news_112_sent
+			news_event = { id = swe_saab.112 days = 2 }
+		}
+	}
+}
+
+# Sources:
+#   CBC News / Los Angeles Times (10 January 2000 buyout of remaining 50 percent of Saab
+#     Automobile AB by General Motors for 125 million dollars).
+news_event = {
+	id = swe_saab.112
+	title = swe_saab.112.t
+	desc = swe_saab.112.d
+	picture = GFX_news_event_cwic_saab_12_gm_takeover_2000
+	major = yes
+	show_major = {
+		CWIC_news_regional = yes
+		NOT = { has_country_flag = cwic_swe_saab_seen_12 }
+	}
+	is_triggered_only = yes
+
+	option = {
+		name = swe_saab.112.a
+	}
+}

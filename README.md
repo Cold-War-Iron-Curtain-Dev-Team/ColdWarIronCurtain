@@ -1,6 +1,6 @@
 # Cold War: Iron Curtain
 
-<img src = https://i.imgur.com/HtdCckH.png />
+<img src = .github/readme/update_0.45.png />
 
 [![Steam Downloads](https://img.shields.io/steam/downloads/1458561226?logo=steam&label=Downloads)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Favorites](https://img.shields.io/steam/favorites/1458561226?logo=steam&label=Favorites)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Update Date](https://img.shields.io/steam/update-date/1458561226?logo=steam&label=Last%20updated)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![Steam Views](https://img.shields.io/steam/views/1458561226?logo=steam&label=Views)](https://steamcommunity.com/sharedfiles/filedetails/?id=1458561226) [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
 

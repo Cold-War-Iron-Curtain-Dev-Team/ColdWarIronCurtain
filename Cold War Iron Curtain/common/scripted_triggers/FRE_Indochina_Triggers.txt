@@ -365,6 +365,7 @@ FRE_limited_operation_window_trigger = {
 		NOT = { has_global_flag = geneva_conference_concluded }
 		NOT = { has_global_flag = Laos_Raid_Active }
 		check_variable = { global.Indochina_War_Active_Phase < 9 }
+		NOT = { indochina_northern_total_war_live_trigger = yes }
 		country_exists = VIN
 		NOT = { has_war_with = VIN }	# each renovated operation must own a fresh, isolated war
 		VIN = { VIN_no_campaign_running_trigger = yes }
@@ -450,6 +451,7 @@ fre_operation_theatre_closed = {
 		has_global_flag = geneva_conference_concluded
 		check_variable = { global.Indochina_War_Active_Phase > 8 }
 		NOT = { country_exists = VIN }
+		indochina_northern_total_war_live_trigger = yes
 	}
 }
 
@@ -564,4 +566,30 @@ FRE_hedgehog_network_available_trigger = {
 		671 = { indochina_french_held_state_trigger = yes }
 		check_variable = { FRE_War_Credits > 119 }
 	}
+}
+
+# --- CEFEO Tree -------------------------------------------------------------
+
+fre_cefeo_third_force_dominant = {
+	has_power_balance = { id = FRE_CEFEO_bop }
+	power_balance_value = { id = FRE_CEFEO_bop value < -0.79 }
+}
+
+fre_cefeo_collaborators_dominant = {
+	has_power_balance = { id = FRE_CEFEO_bop }
+	power_balance_value = { id = FRE_CEFEO_bop value > 0.79 }
+}
+
+fre_cefeo_republic_can_survive = {
+	has_global_flag = Indochina_War_Over
+	country_exists = FRE
+	FRE = {
+		OR = {
+			has_country_flag = FRE_CEFEO_Republic_Proclaimed
+			has_country_flag = FRE_CEFEO_Independence_Declared
+		}
+		owns_state = 1760
+		controls_state = 1760
+	}
+	NOT = { has_global_flag = FRE_Defeat_in_Indochina }
 }

@@ -1,7 +1,5 @@
 shared_focus = {	#These fucking focuses are outdated - from Taiga
 	id = PRC_60s_Total_Failure_of_the_Great_Leap_Forward
-	completion_reward = {
-	}
 	icon = GFX_Great_Leap_Forward_One
 	search_filters = {
 		IC_FILTER
@@ -10,18 +8,21 @@ shared_focus = {	#These fucking focuses are outdated - from Taiga
 	x = 11
 	y = 0
 	completion_reward = {
-		remove_ideas = prc_great_leap_forward
-		country_event = GLP.100
-		hidden_effect = {
+		if = {
+			limit = { OR = { has_idea = prc_great_leap_forward CWIC_is_famine_spiral = yes } }
+			set_country_flag = PRC_60s_Industrial_Recovery_Activated
 			complete_national_focus = PRC_60s_Industrial_Collapse
+			remove_ideas = prc_great_leap_forward
+			country_event = GLP.100
+		}
+		else = {
+			custom_effect_tooltip = PRC_60s_stable_leap_baseline_tt
 		}
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Diplomatic_Spell_in_the_Wildnerness
-	completion_reward = {
-	}
 	icon = GFX_goal_generic_neutrality_focus
 	search_filters = {
 		IC_FILTER
@@ -36,8 +37,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Peoples_Liberation_Army
-	completion_reward = {
-	}
 	icon = GFX_PRC_Military
 	search_filters = {
 		IC_FILTER
@@ -54,8 +53,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Try_To_Revert_All_Economic_Changes
-	completion_reward = {
-	}
 	icon = GFX_Market_Liberalization
 	search_filters = {
 		IC_FILTER
@@ -75,8 +72,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Dealing_with_the_Famine
-	completion_reward = {
-	}
 	icon = GFX_Starvation
 	search_filters = {
 		IC_FILTER
@@ -89,43 +84,14 @@ shared_focus = {
 	y = 2
 	completion_reward = {
 		if = {
-			limit = {
-				has_idea = famine5
-			}
-			remove_ideas = famine5
-			add_ideas = famine4
-		}
-		else_if = {
-			limit = {
-				has_idea = famine4
-			}
-			remove_ideas = famine4
-			add_ideas = famine3
-		}
-		else_if = {
-			limit = {
-				has_idea = famine3
-			}
-			remove_ideas = famine3
-			add_ideas = famine2
-		}
-		else_if = {
-			limit = {
-				has_idea = famine2
-			}
-			remove_ideas = famine2
-			add_ideas = famine
-		}
-		else = {
-			remove_ideas = famine
+			limit = { CWIC_is_famine_spiral = yes check_variable = { welfare_level_value < 20 } }
+			increase_welfare_rate = yes
 		}
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Ration_the_People
-	completion_reward = {
-	}
 	icon = GFX_Soviet_Agriculture
 	search_filters = {
 		IC_FILTER
@@ -142,43 +108,14 @@ shared_focus = {
 	completion_reward = {
 		add_political_power = -100
 		if = {
-			limit = {
-				has_idea = famine5
-			}
-			remove_ideas = famine5
-			add_ideas = famine4
-		}
-		else_if = {
-			limit = {
-				has_idea = famine4
-			}
-			remove_ideas = famine4
-			add_ideas = famine3
-		}
-		else_if = {
-			limit = {
-				has_idea = famine3
-			}
-			remove_ideas = famine3
-			add_ideas = famine2
-		}
-		else_if = {
-			limit = {
-				has_idea = famine2
-			}
-			remove_ideas = famine2
-			add_ideas = famine
-		}
-		else = {
-			remove_ideas = famine
+			limit = { CWIC_is_famine_spiral = yes check_variable = { welfare_level_value < 20 } }
+			increase_welfare_rate = yes
 		}
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Import_Wheat
-	completion_reward = {
-	}
 	icon = GFX_wheat
 	search_filters = {
 		IC_FILTER
@@ -193,50 +130,48 @@ shared_focus = {
 	x = 4
 	y = 4
 	available = {
-		check_variable = {
-			currentMoney > 50
-		}
+		custom_trigger_tooltip = { tooltip = PRC_60s_famine_required_tt OR = { CWIC_is_famine_spiral = yes OR = { has_idea = famine has_idea = famine2 has_idea = famine3 has_idea = famine4 has_idea = famine5 } } }
 	}
 	completion_reward = {
-		set_temp_variable = { money_change_temp = -50 } cwic_change_money = yes
 		if = {
-			limit = {
-				has_idea = famine5
+			limit = { OR = { has_idea = famine has_idea = famine2 has_idea = famine3 has_idea = famine4 has_idea = famine5 } }
+			lighten_famine = yes
+		}
+		if = {
+			limit = { CWIC_is_famine_spiral = yes }
+			if = {
+				limit = { check_variable = { public_services_level_value < 20 } }
+				increase_service_policy = yes
 			}
-			remove_ideas = famine5
-			add_ideas = famine4
-		}
-		else_if = {
-			limit = {
-				has_idea = famine4
+			set_temp_variable = { PRC_wheat_state_selected = 0 }
+			every_owned_state = {
+				limit = {
+					is_controlled_by = ROOT
+					is_core_of = ROOT
+					check_variable = { building_level@agri_industrial_complex > 0 }
+					NOT = { development_level_five_check = yes }
+				}
+				if = {
+					limit = { check_variable = { PRC_wheat_state_selected = 0 } }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+					set_temp_variable = { PRC_wheat_state_selected = 1 }
+				}
 			}
-			remove_ideas = famine4
-			add_ideas = famine3
 		}
-		else_if = {
-			limit = {
-				has_idea = famine3
-			}
-			remove_ideas = famine3
-			add_ideas = famine2
-		}
-		else_if = {
-			limit = {
-				has_idea = famine2
-			}
-			remove_ideas = famine2
-			add_ideas = famine
-		}
-		else = {
-			remove_ideas = famine
-		}
+	}
+	bypass = {
+		NOT = { CWIC_is_famine_spiral = yes }
+		NOT = { OR = { has_idea = famine has_idea = famine2 has_idea = famine3 has_idea = famine4 has_idea = famine5 } }
+	}
+	ai_will_do = {
+		base = 1
+		modifier = { factor = 10 is_historical_focus_on = yes OR = { CWIC_is_famine_spiral = yes OR = { has_idea = famine has_idea = famine2 has_idea = famine3 has_idea = famine4 has_idea = famine5 } } }
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Agricultural_Investments
-	completion_reward = {
-	}
 	icon = GFX_Irrigation_Pipes
 	search_filters = {
 		IC_FILTER
@@ -285,8 +220,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Develop_Fertilizers
-	completion_reward = {
-	}
 	icon = GFX_Agricultural_Mechanization
 	search_filters = {
 		IC_FILTER
@@ -309,8 +242,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Send_the_PLA_to_the_Fields
-	completion_reward = {
-	}
 	icon = GFX_focus_drought_relief
 	search_filters = {
 		IC_FILTER
@@ -323,44 +254,32 @@ shared_focus = {
 	y = 5
 	completion_reward = {
 		army_experience = -10
-		if = {
+		random_owned_state = {
 			limit = {
-				has_idea = famine5
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				check_variable = { building_level@agri_industrial_complex > 0 }
+				NOT = { development_level_five_check = yes }
 			}
-			remove_ideas = famine5
-			add_ideas = famine4
+			set_temp_variable = { development_progress_change = 15 }
+			cwic_add_development_progress = yes
 		}
-		else_if = {
-			limit = {
-				has_idea = famine4
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = PRC_60s_agriculture_project_required_tt
+			any_owned_state = {
+					is_controlled_by = ROOT
+				is_core_of = ROOT
+				check_variable = { building_level@agri_industrial_complex > 0 }
+				NOT = { development_level_five_check = yes }
 			}
-			remove_ideas = famine4
-			add_ideas = famine3
-		}
-		else_if = {
-			limit = {
-				has_idea = famine3
-			}
-			remove_ideas = famine3
-			add_ideas = famine2
-		}
-		else_if = {
-			limit = {
-				has_idea = famine2
-			}
-			remove_ideas = famine2
-			add_ideas = famine
-		}
-		else = {
-			remove_ideas = famine
 		}
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Reorganize_Popular_Communes
-	completion_reward = {
-	}
 	icon = GFX_CollectivizePastoralEconomies
 	search_filters = {
 		IC_FILTER
@@ -379,8 +298,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Give_Every_Farmer_a_Plot_of_Land
-	completion_reward = {
-	}
 	icon = GFX_ContinueCollectivizingPastoralEconomies
 	search_filters = {
 		IC_FILTER
@@ -392,44 +309,32 @@ shared_focus = {
 	x = 10
 	y = 4
 	completion_reward = {
-		if = {
+		random_owned_state = {
 			limit = {
-				has_idea = famine5
+				is_controlled_by = ROOT
+				is_core_of = ROOT
+				check_variable = { building_level@agri_industrial_complex > 0 }
+				NOT = { development_level_five_check = yes }
 			}
-			remove_ideas = famine5
-			add_ideas = famine4
+			set_temp_variable = { development_progress_change = 15 }
+			cwic_add_development_progress = yes
 		}
-		else_if = {
-			limit = {
-				has_idea = famine4
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = PRC_60s_agriculture_project_required_tt
+			any_owned_state = {
+					is_controlled_by = ROOT
+				is_core_of = ROOT
+				check_variable = { building_level@agri_industrial_complex > 0 }
+				NOT = { development_level_five_check = yes }
 			}
-			remove_ideas = famine4
-			add_ideas = famine3
-		}
-		else_if = {
-			limit = {
-				has_idea = famine3
-			}
-			remove_ideas = famine3
-			add_ideas = famine2
-		}
-		else_if = {
-			limit = {
-				has_idea = famine2
-			}
-			remove_ideas = famine2
-			add_ideas = famine
-		}
-		else = {
-			remove_ideas = famine
 		}
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Diminish_Working_Hours
-	completion_reward = {
-	}
 	icon = GFX_ReopentheStockMarkets
 	search_filters = {
 		IC_FILTER
@@ -447,8 +352,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Political_Hostility_Towards_Mao
-	completion_reward = {
-	}
 	icon = GFX_Mongolian_Political_Investigations
 	search_filters = {
 		IC_FILTER
@@ -466,8 +369,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Halt_Political_Violence
-	completion_reward = {
-	}
 	icon = GFX_Allow_Free_Speach
 	search_filters = {
 		IC_FILTER
@@ -488,8 +389,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Appoint_Jiang_Qing_Cultural_Minister
-	completion_reward = {
-	}
 	icon = GFX_Pro_Jing_Qiang
 	search_filters = {
 		IC_FILTER
@@ -507,8 +406,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Impose_Socialist_Realism
-	completion_reward = {
-	}
 	icon = GFX_focus_socialist_realism
 	search_filters = {
 		IC_FILTER
@@ -526,8 +423,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Take_Control_of_the_Beijing_Opera
-	completion_reward = {
-	}
 	icon = GFX_Communist_Opera
 	search_filters = {
 		IC_FILTER
@@ -545,8 +440,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Overrule_President_Lius_Opposition
-	completion_reward = {
-	}
 	icon = GFX_SP_focus_shadow_government
 	search_filters = {
 		IC_FILTER
@@ -568,8 +461,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Strip_Mao_of_Administrative_Power
-	completion_reward = {
-	}
 	icon = GFX_Puppet_President
 	search_filters = {
 		IC_FILTER
@@ -584,7 +475,7 @@ shared_focus = {
 		create_country_leader = {
 			name = "Liu Shaoqi"
 			desc = ""
-			picture = "Liu_Shaoqi_1960.png"
+			picture = "gfx/leaders/PRC/Liu_Shaoqi_1960.png"
 			ideology = maoist
 			traits = {
 			}
@@ -594,8 +485,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Denounce_Spotaneous_Capitalist_Tendencies
-	completion_reward = {
-	}
 	icon = GFX_FocusLandlordClassicide
 	search_filters = {
 		IC_FILTER
@@ -615,10 +504,7 @@ shared_focus = {
 	completion_reward = {
 		#Industrial Chaos Tick
 		add_to_variable = {
-			IndChaos1 = 0.1
-		}
-		add_to_variable = {
-			IndChaos2 = 0.05
+			IndChaos2 = -0.05
 		}
 		custom_effect_tooltip = industrial_chaos_increase_TT
 	}
@@ -626,8 +512,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Mobilize_the_Youth_to_Support_Mao
-	completion_reward = {
-	}
 	icon = GFX_PurgeKulaks
 	search_filters = {
 		IC_FILTER
@@ -665,17 +549,12 @@ shared_focus = {
 		add_to_variable = {
 			var_PolChaos = -0.1
 		}
-		add_to_variable = {
-			var_PolChaos2 = -0.05
-		}
 		custom_effect_tooltip = political_chaos_increase_TT
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Socialist_Education_Movement
-	completion_reward = {
-	}
 	icon = GFX_generic_atheist_science
 	search_filters = {
 		IC_FILTER
@@ -700,8 +579,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_The_Little_Red_Book
-	completion_reward = {
-	}
 	icon = GFX_Maos_Literary_Works
 	search_filters = {
 		IC_FILTER
@@ -736,8 +613,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Attempt_to_Restore_Mao_as_the_One_True_Leader
-	completion_reward = {
-	}
 	icon = GFX_Maoism_Ideology
 	search_filters = {
 		IC_FILTER
@@ -755,8 +630,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Party_Officials_Opposition
-	completion_reward = {
-	}
 	icon = GFX_prc_thing
 	search_filters = {
 		IC_FILTER
@@ -778,9 +651,7 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_PLA_Support
-	completion_reward = {
-	}
-	icon = GFX_WorkersSupport
+	icon = GFX_FocusPLASecondArtilleryCorps
 	search_filters = {
 		IC_FILTER
 	}
@@ -801,8 +672,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Purge_Senior_Members_of_the_CPC
-	completion_reward = {
-	}
 	icon = GFX_Purge_the_Revolution
 	search_filters = {
 		IC_FILTER
@@ -822,17 +691,12 @@ shared_focus = {
 		add_to_variable = {
 			var_PolChaos = -0.1
 		}
-		add_to_variable = {
-			var_PolChaos2 = -0.05
-		}
 		custom_effect_tooltip = political_chaos_increase_TT
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Increasing_Tensions_With_the_Bear
-	completion_reward = {
-	}
 	icon = GFX_TheRussianBear
 	search_filters = {
 		IC_FILTER
@@ -865,9 +729,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_The_Albanian_Satellite
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
-	}
 	icon = GFX_Sino_Albania_Deal
 	search_filters = {
 		IC_FILTER
@@ -879,6 +740,7 @@ shared_focus = {
 	x = 32
 	y = 2
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		ALB = {
 			add_offsite_building = {
 				type = industrial_complex
@@ -894,8 +756,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Fund_International_Maoist_Parties
-	completion_reward = {
-	}
 	icon = GFX_prc_influence
 	search_filters = {
 		IC_FILTER
@@ -930,9 +790,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Increase_Ties_with_North_Korea
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
-	}
 	icon = GFX_goal_KPA_Proclamation
 	search_filters = {
 		IC_FILTER
@@ -944,29 +801,22 @@ shared_focus = {
 	x = 32
 	y = 3
 	completion_reward = {
-		KPA = {
-			add_opinion_modifier = {
-				target = PRC
-				modifier = large_increase
-			}
+		if = {
+			limit = { cwic_prc_60s_korean_partner = yes }
+			custom_effect_tooltip = PRC_60s_korean_offer_tt
+			KPA = { country_event = PRC_60s_rework.1 }
 		}
-		PRC = {
-			add_opinion_modifier = {
-				target = KPA
-				modifier = large_increase
-			}
-		}
-		KPA = {
-			add_opinion_modifier = { target = PRC modifier = small_increase }
-		}
+	}
+	available = {
+		custom_trigger_tooltip = { tooltip = PRC_60s_korean_partner_required_tt cwic_prc_60s_korean_partner = yes }
+	}
+	bypass = {
+		NOT = { cwic_prc_60s_korean_partner = yes }
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Spread_Anti_Revisionist_Thought_to_Eastern_Europe
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
-	}
 	icon = GFX_Spread_Anti_Revisionist_Propaganda
 	search_filters = {
 		IC_FILTER
@@ -978,6 +828,7 @@ shared_focus = {
 	x = 35
 	y = 3
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		BUL = {
 			add_popularity = {
 				ideology = maoism
@@ -1039,8 +890,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_End_Soviet_Support_of_Xinjiang_Separatists
-	completion_reward = {
-	}
 	icon = GFX_Military_Mobilisation
 	search_filters = {
 		IC_FILTER
@@ -1064,8 +913,8 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Subsidize_the_Vietcong
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
+	available = {
+		country_exists = SOV
 	}
 	icon = GFX_Viet_Cong_Icon
 	search_filters = {
@@ -1078,6 +927,7 @@ shared_focus = {
 	x = 32
 	y = 5
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		NLF = {
 			add_opinion_modifier = {
 				target = PRC
@@ -1095,7 +945,7 @@ shared_focus = {
 				add_equipment_to_stockpile = {
 					type = infantry_equipment_1
 					amount = 15000
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -1104,9 +954,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Aid_the_Indonesian_Communists
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
-	}
 	icon = GFX_FocusJungleWarfare
 	search_filters = {
 		IC_FILTER
@@ -1118,6 +965,7 @@ shared_focus = {
 	x = 32
 	y = 6
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		INO = {
 			add_popularity = {
 				ideology = maoism
@@ -1130,9 +978,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Fund_the_Communist_Party_of_Kampuchea
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
-	}
 	icon = GFX_Indochinese_Guerillas
 	search_filters = {
 		IC_FILTER
@@ -1144,9 +989,11 @@ shared_focus = {
 	x = 35
 	y = 6
 	available = {
+		country_exists = SOV
 		country_exists = KMP
 	}
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		KMP = {
 			add_opinion_modifier = {
 				target = PRC
@@ -1164,7 +1011,7 @@ shared_focus = {
 				add_equipment_to_stockpile = {
 					type = infantry_equipment_1
 					amount = 15000
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -1173,8 +1020,8 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Infilitrate_Indochina
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
+	available = {
+		country_exists = SOV
 	}
 	icon = GFX_Communist_Spy
 	search_filters = {
@@ -1187,12 +1034,13 @@ shared_focus = {
 	x = 29
 	y = 6
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		PRC = {
 			VIN = {
 				add_equipment_to_stockpile = {
 					type = infantry_equipment_1
 					amount = 15000
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -1201,7 +1049,7 @@ shared_focus = {
 				add_equipment_to_stockpile = {
 					type = infantry_equipment_1
 					amount = 15000
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -1210,7 +1058,7 @@ shared_focus = {
 				add_equipment_to_stockpile = {
 					type = infantry_equipment_1
 					amount = 15000
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -1219,7 +1067,8 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Steal_Weapons_from_Soviet_Deliveries
-	completion_reward = {
+	available = {
+		country_exists = SOV
 	}
 	icon = GFX_Backstab
 	search_filters = {
@@ -1241,20 +1090,18 @@ shared_focus = {
 		add_equipment_to_stockpile = {
 			type = lt_equipment_3
 			amount = 200
-			producer = CUM
+			producer = SOV
 		}
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_1
 			amount = 5000
-			producer = CUM
+			producer = SOV
 		}
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Seek_African_Friends
-	completion_reward = {
-	}
 	icon = GFX_AfricainFlames
 	search_filters = {
 		IC_FILTER
@@ -1355,8 +1202,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Zhou_Enalis_Tour
-	completion_reward = {
-	}
 	icon = GFX_Travel_Modernization
 	search_filters = {
 		IC_FILTER
@@ -1482,9 +1327,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Become_the_Champion_of_the_Oppressed
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
-	}
 	icon = GFX_red_world
 	search_filters = {
 		IC_FILTER
@@ -1496,6 +1338,7 @@ shared_focus = {
 	x = 40
 	y = 3
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		OMA = {
 			add_stability = -0.03
 			add_to_variable = {
@@ -1513,12 +1356,12 @@ shared_focus = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_0
 				amount = 10000
-				producer = MAO
+				producer = PRC
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 250
-				producer = MAO
+				producer = PRC
 			}
 		}
 	}
@@ -1526,9 +1369,7 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Lobby_for_UN_Recognition_for_our_Friends
-	completion_reward = {
-	}
-	icon = GFX_un
+	icon = GFX_generic_focus_diplomacy_un_emblem
 	search_filters = {
 		IC_FILTER
 	}
@@ -1539,15 +1380,57 @@ shared_focus = {
 	x = 38
 	y = 4
 	completion_reward = {
-		news_event = PRCUN.1
-		add_political_power = 50
+		if = {
+			limit = { cwic_un_votes_enabled = yes }
+			set_temp_variable = { un_q_target = 0 }
+			if = {
+				limit = { ALG = { cwic_prc_60s_un_applicant = yes } }
+				set_temp_variable = { un_q_target = ALG.id }
+			}
+			else_if = {
+				limit = { GHA = { cwic_prc_60s_un_applicant = yes } }
+				set_temp_variable = { un_q_target = GHA.id }
+			}
+			else_if = {
+				limit = { SOM = { cwic_prc_60s_un_applicant = yes } }
+				set_temp_variable = { un_q_target = SOM.id }
+			}
+			if = {
+				limit = { check_variable = { un_q_target > 0 } }
+				custom_effect_tooltip = PRC_60s_un_application_tt
+				set_temp_variable = { un_q_action = 17 }
+				set_temp_variable = { un_q_state = 0 }
+				set_temp_variable = { un_q_id = 0 }
+				UN_QUEUE_SCRIPTED_RESOLUTION = yes
+				news_event = PRCUN.1
+			}
+		}
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = PRC_60s_un_application_available_tt
+			cwic_un_votes_enabled = yes
+			OR = {
+				ALG = { cwic_prc_60s_un_applicant = yes }
+				GHA = { cwic_prc_60s_un_applicant = yes }
+				SOM = { cwic_prc_60s_un_applicant = yes }
+			}
+		}
+	}
+	bypass = {
+		OR = {
+			NOT = { cwic_un_votes_enabled = yes }
+			NOT = {
+				ALG = { cwic_prc_60s_un_applicant = yes }
+				GHA = { cwic_prc_60s_un_applicant = yes }
+				SOM = { cwic_prc_60s_un_applicant = yes }
+			}
+		}
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Fund_Dhofar_and_Yemeni_Insurgencies
-	completion_reward = {
-	}
 	icon = GFX_Cash_and_Carry
 	search_filters = {
 		IC_FILTER
@@ -1576,8 +1459,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Sign_Economic_Arrangements
-	completion_reward = {
-	}
 	icon = GFX_Gold
 	search_filters = {
 		IC_FILTER
@@ -1622,8 +1503,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Aid_Eritrean_Militants
-	completion_reward = {
-	}
 	icon = GFX_Eritrean_Autonomy
 	search_filters = {
 		IC_FILTER
@@ -1649,9 +1528,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Increase_Ties_with_the_ANC
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
-	}
 	icon = GFX_ANC
 	search_filters = {
 		IC_FILTER
@@ -1663,6 +1539,7 @@ shared_focus = {
 	x = 43
 	y = 5
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		PRC = {
 			SAF = {
 				add_popularity = {
@@ -1677,8 +1554,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Develop_the_H_Bomb
-	completion_reward = {
-	}
 	icon = GFX_nuclear_detonation
 	search_filters = {
 		IC_FILTER
@@ -1707,8 +1582,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Ossouri_Border_Incidents
-	completion_reward = {
-	}
 	icon = GFX_TanksAcrosstheBorder
 	search_filters = {
 		IC_FILTER
@@ -1729,9 +1602,7 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Invade_Zhenbao
-	completion_reward = {
-	}
-	icon = GFX_IntotheFlames
+	icon = GFX_generic_focus_military_massed_infantry
 	search_filters = {
 		IC_FILTER
 	}
@@ -1776,9 +1647,7 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Settle_the_Issue
-	completion_reward = {
-	}
-	icon = GFX_focus_peace_talks
+	icon = GFX_Issue_of_Unrest
 	search_filters = {
 		IC_FILTER
 	}
@@ -1792,9 +1661,7 @@ shared_focus = {
 		has_war_with = SOV
 	}
 	available = {
-		NOT = {
-			has_global_flag = settled_prc_border
-		}
+		custom_trigger_tooltip = { tooltip = PRC_60s_Settle_the_Issue_availability_tt NOT = { has_global_flag = settled_prc_border } }
 		NOT = {
 			has_completed_focus = PRC_60s_Escalate_to_Global_Conflict
 		}
@@ -1812,8 +1679,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Escalate_to_Global_Conflict
-	completion_reward = {
-	}
 	icon = GFX_BurningGlobe
 	search_filters = {
 		IC_FILTER
@@ -1849,8 +1714,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Increasing_Tensions_with_the_Tiger
-	completion_reward = {
-	}
 	icon = GFX_Sino_Soviet_Split
 	search_filters = {
 		IC_FILTER
@@ -1862,25 +1725,20 @@ shared_focus = {
 	x = 46
 	y = 1
 	completion_reward = {
-		RAJ = {
-			add_opinion_modifier = {
-				target = PRC
-				modifier = large_decrease
-			}
+		if = {
+			limit = { cwic_prc_60s_can_open_indian_border_talks = yes }
+			custom_effect_tooltip = PRC_60s_indian_boundary_offer_tt
+			cwic_prc_60s_open_indian_border_talks = yes
+			RAJ = { country_event = SINO_INDIAN_WAR.901 }
 		}
-		PRC = {
-			add_opinion_modifier = {
-				target = RAJ
-				modifier = large_decrease
-			}
-		}
+	}
+	bypass = {
+		OR = { NOT = { country_exists = RAJ } cwic_prc_60s_indian_border_already_settled = yes }
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Strike_a_Deal_Over_the_Contested_Territories
-	completion_reward = {
-	}
 	icon = GFX_paper
 	search_filters = {
 		IC_FILTER
@@ -1910,12 +1768,20 @@ shared_focus = {
 			}
 		}
 	}
+	available = {
+		custom_trigger_tooltip = { tooltip = PRC_60s_indian_boundary_agreed_tt country_exists = RAJ has_country_flag = PRC_RAJ_boundary_agreed }
+	}
+	bypass = {
+		OR = { NOT = { country_exists = RAJ } cwic_prc_60s_indian_border_already_settled = yes }
+	}
+	ai_will_do = {
+		base = 1
+		modifier = { factor = 5 is_historical_focus_on = yes has_country_flag = PRC_RAJ_boundary_agreed }
+	}
 }
 
 shared_focus = {
 	id = PRC_60s_Reissue_a_Treaty_of_Friendship
-	completion_reward = {
-	}
 	icon = GFX_Sino_Indian_Deal
 	search_filters = {
 		IC_FILTER
@@ -1942,12 +1808,16 @@ shared_focus = {
 			}
 		}
 	}
+	available = {
+		custom_trigger_tooltip = { tooltip = PRC_60s_indian_boundary_agreed_tt country_exists = RAJ has_country_flag = PRC_RAJ_boundary_agreed }
+	}
+	bypass = {
+		OR = { NOT = { country_exists = RAJ } cwic_prc_60s_indian_border_already_settled = yes }
+	}
 }
 
 shared_focus = {
 	id = PRC_60s_Trigger_A_Border_Conflict_Over_the_Mac_Mahon_Line
-	completion_reward = {
-	}
 	icon = GFX_Sino_Indian_War
 	search_filters = {
 		IC_FILTER
@@ -1962,17 +1832,11 @@ shared_focus = {
 	x = 48
 	y = 2
 	completion_reward = {
-		news_event = SINO_INDIA.1
 		if = {
-			limit = {
-				1871 = { is_controlled_by = ROOT }
-				873 = { is_controlled_by = RAJ }
-				divisions_in_state = { state = 1871 size > 0 }
-				RAJ = {
-					NOT = { is_ally_with = ROOT }
-					divisions_in_state = { state = 873 size > 0 }
-				}
-			}
+			limit = { cwic_prc_60s_can_start_indian_border_conflict = yes }
+			news_event = SINO_INDIA.1
+			set_country_flag = { flag = PRC_RAJ_border_conflict_active days = 90 }
+			RAJ = { set_country_flag = { flag = PRC_RAJ_border_conflict_active days = 90 } }
 			start_border_war = {
 				change_state_after_war = no
 				attacker = {
@@ -1980,25 +1844,39 @@ shared_focus = {
 					num_provinces = 3
 					on_win = SINO_INDIA.10
 					on_lose = SINO_INDIA.11
-					on_cancel = Indochina_War.4
+					on_cancel = SINO_INDIA.14
 				}
 				defender = {
 					state = 873
 					num_provinces = 3
 					on_win = SINO_INDIA.12
 					on_lose = SINO_INDIA.13
-					on_cancel = Indochina_War.4
+					on_cancel = SINO_INDIA.14
 				}
 			}
 		}
+	}
+	available = {
+		custom_trigger_tooltip = {
+			tooltip = PRC_60s_indian_boundary_clash_required_tt
+			cwic_prc_60s_can_start_indian_border_conflict = yes
+		}
+	}
+	bypass = {
+		OR = { NOT = { country_exists = RAJ } cwic_prc_60s_indian_border_already_settled = yes }
+	}
+	ai_will_do = {
+		base = 1
+		modifier = { factor = 5 is_historical_focus_on = yes has_country_flag = PRC_RAJ_boundary_refused }
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Annex_Aksai_Chin_and_Declare_a_Ceasefire
 	completion_reward = {
+		custom_effect_tooltip = autocompleted_by_event
 	}
-	icon = GFX_SwingtheSword
+	icon = GFX_Ceasefire_in_Karabach
 	search_filters = {
 		IC_FILTER
 	}
@@ -2012,13 +1890,20 @@ shared_focus = {
 	x = 47
 	y = 3
 	available = {
-		always = no
+		custom_trigger_tooltip = {
+			tooltip = autocompleted_by_event
+			always = no
+		}
+	}
+	ai_will_do = {
+		base = 0
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Liberate_the_Indian_Peasentry
 	completion_reward = {
+		custom_effect_tooltip = autocompleted_by_event
 	}
 	icon = GFX_focus_yug_pan_slavic_congress
 	search_filters = {
@@ -2034,15 +1919,18 @@ shared_focus = {
 	x = 49
 	y = 3
 	available = {
-		always = no
+		custom_trigger_tooltip = {
+			tooltip = autocompleted_by_event
+			always = no
+		}
+	}
+	ai_will_do = {
+		base = 0
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Offer_Pakistan_Weapons_And_Loans
-	completion_reward = {
-		add_opinion_modifier = { target = PRC modifier = small_increase }
-	}
 	icon = GFX_PRC_Arm_Pakistan
 	search_filters = {
 		IC_FILTER
@@ -2055,16 +1943,17 @@ shared_focus = {
 	x = 48
 	y = 4
 	completion_reward = {
+		add_opinion_modifier = { target = PRC modifier = small_increase }
 		PAK = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_0
 				amount = 10000
-				producer = MAO
+				producer = PRC
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 250
-				producer = MAO
+				producer = PRC
 			}
 			add_offsite_building = {
 				type = industrial_complex
@@ -2080,8 +1969,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_PLA_Air_Force
-	completion_reward = {
-	}
 	icon = GFX_FocusPLAAirForce
 	search_filters = {
 		IC_FILTER
@@ -2099,8 +1986,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Invest_in_Missle_Technology
-	completion_reward = {
-	}
 	icon = GFX_SovietRocketry
 	search_filters = {
 		IC_FILTER
@@ -2123,8 +2008,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Produce_the_Chengdu_J_7
-	completion_reward = {
-	}
 	icon = GFX_Soviet_MiG_21
 	search_filters = {
 		IC_FILTER
@@ -2147,8 +2030,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Begin_Developing_our_First_Domestic_Jet_Fighter
-	completion_reward = {
-	}
 	icon = GFX_Invest_in_Supersonic
 	search_filters = {
 		IC_FILTER
@@ -2174,8 +2055,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Establish_the_Peoples_Liberation_Army_Rocket_Force
-	completion_reward = {
-	}
 	icon = GFX_FocusPLASecondArtilleryCorps
 	search_filters = {
 		IC_FILTER
@@ -2198,8 +2077,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_PLA_Ground_Forces
-	completion_reward = {
-	}
 	icon = GFX_FocusPeoplesLiberationArmy
 	search_filters = {
 		IC_FILTER
@@ -2217,8 +2094,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Learn_from_the_PLA_Campaign
-	completion_reward = {
-	}
 	icon = GFX_PRC_Legacy_of_the_Liberation_War
 	search_filters = {
 		IC_FILTER
@@ -2236,7 +2111,8 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Continue_Soviet_Weapon_Imports
-	completion_reward = {
+	available = {
+		custom_trigger_tooltip = { tooltip = PRC_60s_soviet_partner_required_tt cwic_prc_60s_soviet_partner = yes }
 	}
 	icon = GFX_FocusAK47s
 	search_filters = {
@@ -2249,28 +2125,19 @@ shared_focus = {
 	x = 63
 	y = 2
 	completion_reward = {
-		add_equipment_to_stockpile = {
-			type = lt_equipment_3
-			amount = 250
-			producer = CUM
+		if = {
+			limit = { cwic_prc_60s_soviet_partner = yes }
+			custom_effect_tooltip = PRC_60s_soviet_offer_tt
+			SOV = { country_event = PRC_60s_rework.2 }
 		}
-		add_equipment_to_stockpile = {
-			type = jet_multirole_equipment_3
-			amount = 150
-			producer = CUM
-		}
-		add_equipment_to_stockpile = {
-			type = infantry_equipment_1
-			amount = 2000
-			producer = CUM
-		}
+	}
+	bypass = {
+		NOT = { cwic_prc_60s_soviet_partner = yes }
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_The_Type_63_Tank
-	completion_reward = {
-	}
 	icon = GFX_PT_76
 	search_filters = {
 		IC_FILTER
@@ -2296,8 +2163,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Develop_the_Type_63_Assault_Rifle
-	completion_reward = {
-	}
 	icon = GFX_Type_63
 	search_filters = {
 		IC_FILTER
@@ -2320,8 +2185,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_PLA_Navy
-	completion_reward = {
-	}
 	icon = GFX_FocusPLANavy
 	search_filters = {
 		IC_FILTER
@@ -2339,9 +2202,7 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Naval_Buildup
-	completion_reward = {
-	}
-	icon = GFX_LargeNavy
+	icon = GFX_BAN_navy
 	search_filters = {
 		IC_FILTER
 	}
@@ -2464,8 +2325,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Invest_in_Naval_Aviation
-	completion_reward = {
-	}
 	icon = GFX_Shenyang_Aircraft_Cooperation
 	search_filters = {
 		IC_FILTER
@@ -2488,8 +2347,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Political_Commissars
-	completion_reward = {
-	}
 	icon = GFX_goal_generic_war_with_comintern
 	search_filters = {
 		IC_FILTER
@@ -2510,8 +2367,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Expand_Coastal_Fortifications
-	completion_reward = {
-	}
 	icon = GFX_focus_generic_coastal_fort
 	search_filters = {
 		IC_FILTER
@@ -2534,8 +2389,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Export_Wheat_to_Support_Industiral_Investments
-	completion_reward = {
-	}
 	icon = GFX_PRC_Wheat
 	search_filters = {
 		IC_FILTER
@@ -2550,17 +2403,25 @@ shared_focus = {
 	x = 0
 	y = 4
 	completion_reward = {
-		add_offsite_building = {
-			type = industrial_complex
-			level = 4
+		if = {
+			limit = { check_variable = { development_level_value < 4 } }
+			set_temp_variable = { policy_level_target_temp = development_level_value }
+			add_to_temp_variable = { policy_level_target_temp = 1 }
+			cwic_set_development_policy = yes
 		}
+		if = {
+			limit = { CWIC_is_famine_spiral = yes }
+			add_stability = -0.02
+		}
+	}
+	ai_will_do = {
+		base = 1
+		modifier = { factor = 0 is_historical_focus_on = yes CWIC_is_famine_spiral = yes }
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Declare_Lyssenkos_Theories_Quackery
-	completion_reward = {
-	}
 	icon = GFX_purge_lysenko
 	search_filters = {
 		IC_FILTER
@@ -2584,8 +2445,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Industrial_Collapse
-	completion_reward = {
-	}
 	icon = GFX_focus_economic_crash
 	search_filters = {
 		IC_FILTER
@@ -2594,17 +2453,26 @@ shared_focus = {
 	x = 6
 	y = 6
 	available = {
-		always = no
+		custom_trigger_tooltip = {
+			tooltip = autocompleted_by_event
+			always = no
+		}
 	}
 	completion_reward = {
-		add_ideas = Industrial_Reconstruction_3
+		if = {
+			limit = { has_country_flag = PRC_60s_Industrial_Recovery_Activated }
+			add_timed_idea = { idea = Industrial_Reconstruction_3 days = 720 }
+		}
+	}
+	bypass = {
+		has_completed_focus = PRC_60s_Total_Failure_of_the_Great_Leap_Forward
+		NOT = { has_country_flag = PRC_60s_Industrial_Recovery_Activated }
+		NOT = { has_idea = prc_great_leap_forward CWIC_is_famine_spiral = yes }
 	}
 }
 
 shared_focus = {
 	id = PRC_60s_Industrial_Recovery
-	completion_reward = {
-	}
 	icon = GFX_PRC_Reconstruction
 	search_filters = {
 		IC_FILTER
@@ -2622,8 +2490,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_End_the_Backyard_Furnances
-	completion_reward = {
-	}
 	icon = GFX_Backyard_Furnaces
 	search_filters = {
 		IC_FILTER
@@ -2641,8 +2507,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Invest_in_Light_Industry
-	completion_reward = {
-	}
 	icon = GFX_Generic_Arab_Industry
 	search_filters = {
 		IC_FILTER
@@ -2665,8 +2529,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Re_Equip_The_Households
-	completion_reward = {
-	}
 	icon = GFX_PRC_Fiscal
 	search_filters = {
 		IC_FILTER
@@ -2684,16 +2546,11 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_A_Return_to_the_Status_Quo
-	completion_reward = {
-	}
 	icon = GFX_Pro_Working_Class
 	search_filters = {
 		IC_FILTER
 	}
 	cost = 10
-	prerequisite = {
-		focus = PRC_60s_The_First_Chinese_Atomic_Bomb
-	}
 	prerequisite = {
 		focus = PRC_60s_Re_Equip_The_Households
 	}
@@ -2709,8 +2566,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Reorganize_Heavy_Industry
-	completion_reward = {
-	}
 	icon = GFX_Communist_Heavy_Industry
 	search_filters = {
 		IC_FILTER
@@ -2743,8 +2598,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Rebuild_Unmaintained_Infrasturcutre
-	completion_reward = {
-	}
 	icon = GFX_PRC_Railroad
 	search_filters = {
 		IC_FILTER
@@ -2767,8 +2620,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Try_To_Recover_From_Departure_of_PRC_Advisors
-	completion_reward = {
-	}
 	icon = GFX_PRC_Forced_Industrialization
 	search_filters = {
 		IC_FILTER
@@ -2781,6 +2632,7 @@ shared_focus = {
 	y = 7
 	completion_reward = {
 		add_research_slot = 1
+		custom_effect_tooltip = PRC_60s_Try_To_Recover_From_Departure_of_PRC_Advisors_effects_tt
 		hidden_effect = {
 			remove_ideas = soviet_technical_advisors_PRC
 		}
@@ -2789,8 +2641,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Educate_the_Young
-	completion_reward = {
-	}
 	icon = GFX_prioritize_western_education
 	search_filters = {
 		IC_FILTER
@@ -2808,9 +2658,7 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Chinese_Engineers
-	completion_reward = {
-	}
-	icon = GFX_PRC_Census
+	icon = GFX_PRC_Railroad
 	search_filters = {
 		IC_FILTER
 	}
@@ -2833,8 +2681,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_The_First_Chinese_Atomic_Bomb
-	completion_reward = {
-	}
 	icon = GFX_uranium_fever
 	search_filters = {
 		IC_FILTER
@@ -2857,8 +2703,6 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Open_the_Daqing_Oil_Fields
-	completion_reward = {
-	}
 	icon = GFX_oil
 	search_filters = {
 		IC_FILTER
@@ -2881,9 +2725,7 @@ shared_focus = {
 
 shared_focus = {
 	id = PRC_60s_Issue_a_Ceasefire
-	completion_reward = {
-	}
-	icon = GFX_focus_world_peace
+	icon = GFX_Ceasefire_in_Karabach
 	search_filters = {
 		IC_FILTER
 	}

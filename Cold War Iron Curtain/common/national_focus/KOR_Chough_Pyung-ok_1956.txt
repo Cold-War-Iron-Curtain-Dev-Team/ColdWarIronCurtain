@@ -11,21 +11,23 @@ focus_tree = {
 	shared_focus = KOR_50s_the_war_of_625
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_chough_pyungok_administration
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_create_the_liberal_party
+		cost = 3
 		x = 1
 		y = 0
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
+			add_political_power = 50
 		}
 	}
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_empower_the_police_force
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_beef_up_the_police_force
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -41,18 +43,17 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_decrease_the_income_tax
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_BRA_pro_business_taxes
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_timed_idea = {
-				idea = tax_cuts
-				days = 500
-			}
+			custom_effect_tooltip = KOR_terms_upper_tax_down_tt
+			hidden_effect = { lower_tax_rate = yes }
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_chough_pyungok_administration
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_chough_pyungok_administration }
@@ -60,8 +61,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_maintain_the_national_security_act
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_revise_the_national_security_act
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
@@ -78,19 +79,18 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_repress_the_leftists
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_crackdown_on_the_workers_party_of_korea
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_stability = -0.1
-			add_popularity = {
-				ideology = Social_Democratic
-				popularity = -0.2
-			}
+			custom_effect_tooltip = KOR_terms_police_up_tt
+			hidden_effect = { increase_cpi_policy = yes }
+			add_stability = -0.03
+			add_popularity = { ideology = Social_Democratic popularity = -0.1 }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_maintain_the_national_security_act
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_maintain_the_national_security_act }
@@ -98,8 +98,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_antiguerilla_campaigns
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_complete_eradication_campaign_in_jeju
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -107,8 +107,21 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_manpower = -500
-			add_stability = 0.15
-			add_war_support = 0.05
+			add_stability = 0.05
+			add_war_support = 0.03
+			if = {
+				limit = { 1360 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1360 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_maintain_the_national_security_act
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_maintain_the_national_security_act }
@@ -116,15 +129,18 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_increase_fund_for_universities
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_focus_generic_education
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_research_slot = 1
+			custom_effect_tooltip = KOR_terms_edu_tt
+			hidden_effect = { increase_education_rate = yes }
+			set_temp_variable = { college_change = 2 }
+			nep_ed_increase_college = yes
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_antiguerilla_campaigns
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_antiguerilla_campaigns }
@@ -133,23 +149,35 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_strengthen_economic_ties_with_usa
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_diplomatic_relations_with_the_usa
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
+			custom_effect_tooltip = KOR_terms_us_econ_tt
+			USA = { country_event = { id = KOR_terms.1 days = 2 } }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_increase_fund_for_universities
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_increase_fund_for_universities }
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 	}
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_fortify_major_cities
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_fortify_city
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -165,41 +193,45 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_request_for_more_us_military_support
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_take_advices_from_american_advisors
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			#USA = {
-				#news_event = Republic of Korea's Request for Additional Military Aid
-			#}
+			custom_effect_tooltip = KOR_terms_us_mil_tt
+			USA = { country_event = { id = KOR_terms.2 days = 2 } }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_fortify_major_cities
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_fortify_major_cities }
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_strengthen_economic_ties_with_usa }
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			OR = {
+				NOT = { country_exists = USA }
+				has_war_with = USA
+			}
+		}
 	}
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_increase_the_army_size
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_generic_allies_build_infantry
+		cost = 4
 		x = -1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			1358 = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
-			}
+			custom_effect_tooltip = KOR_terms_army_up_tt
+			hidden_effect = { increase_military_policy = yes }
+			add_manpower = 5000
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_request_for_more_us_military_support
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_request_for_more_us_military_support }
@@ -207,17 +239,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_promote_trustworthy_military_officials
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_the_military_service_act
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_war_support = 0.03
-			add_command_power = 0.75
-			add_political_power = 50
+			add_war_support = 0.02
+			add_command_power = 25
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_request_for_more_us_military_support
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_request_for_more_us_military_support }
@@ -225,8 +256,8 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_lobby_for_international_recognition
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_KOR_50s_ministry_of_foreign_affairs
+		cost = 4
 		x = 1
 		y = 1
 		ai_will_do = {
@@ -234,69 +265,36 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_stability = 0.03
-			add_popularity = {
-				ideology = conservative
-				popularity = 0.1
+			add_popularity = { ideology = conservative popularity = 0.05 }
+			if = {
+				limit = { country_exists = NOR }
+				add_opinion_modifier = { target = NOR modifier = small_increase }
+				NOR = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			add_opinion_modifier = {
-				target = NOR
-				modifier = large_increase
+			if = {
+				limit = { country_exists = DEN }
+				add_opinion_modifier = { target = DEN modifier = small_increase }
+				DEN = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			NOR = {
-				add_opinion_modifier = {
-					target = KOR
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = SWE }
+				add_opinion_modifier = { target = SWE modifier = small_increase }
+				SWE = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			add_opinion_modifier = {
-				target = DEN
-				modifier = large_increase
+			if = {
+				limit = { country_exists = ITA }
+				add_opinion_modifier = { target = ITA modifier = small_increase }
+				ITA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			DEN = {
-				add_opinion_modifier = {
-					target = KOR
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = WGR }
+				add_opinion_modifier = { target = WGR modifier = small_increase }
+				WGR = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
-			add_opinion_modifier = {
-				target = WGR
-				modifier = large_increase
-			}
-			WGR = {
-				add_opinion_modifier = {
-					target = KOR
-					modifier = large_increase
-				}
-			}
-			add_opinion_modifier = {
-				target = SWE
-				modifier = large_increase
-			}
-			SWE = {
-				add_opinion_modifier = {
-					target = KOR
-					modifier = large_increase
-				}
-			}
-			add_opinion_modifier = {
-				target = ITA
-				modifier = large_increase
-			}
-			ITA = {
-				add_opinion_modifier = {
-					target = KOR
-					modifier = large_increase
-				}
-			}
-			add_opinion_modifier = {
-				target = RAJ
-				modifier = large_increase
-			}
-			RAJ = {
-				add_opinion_modifier = {
-					target = KOR
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = RAJ }
+				add_opinion_modifier = { target = RAJ modifier = small_increase }
+				RAJ = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_increase_the_army_size
@@ -306,15 +304,16 @@ focus_tree = {
 
 	focus = {
 		id = KOR_CHOUGHPYUNGOK56_continue_anticommunist_rhetoric
-		icon = GFX_goal_generic_political_pressure
-		cost = 2
+		icon = GFX_goal_anti_comintern_pact
+		cost = 4
 		x = 0
 		y = 1
 		ai_will_do = {
 			factor = 1
 		}
 		completion_reward = {
-			add_political_power = 300
+			add_political_power = 50
+			add_to_variable = { naseat = 2 tooltip = KOR_naseat_pos_tt }
 		}
 		relative_position_id = KOR_CHOUGHPYUNGOK56_lobby_for_international_recognition
 		prerequisite = { focus = KOR_CHOUGHPYUNGOK56_lobby_for_international_recognition }

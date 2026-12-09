@@ -11,7 +11,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Armed_Forces
 		icon = GFX_pakistan_coat_of_arms
-		cost = 10
+		cost = 5
 		x = 29
 		y = 0
 		search_filters = {
@@ -26,20 +26,21 @@ focus_tree = {
 	focus = {
 		id = PAK_Quaid_e_Millat
 		icon = GFX_pm_liaquat_ali_khan
-		cost = 10
+		cost = 5
 		x = 15
 		y = 0
 		search_filters = {
 			IC_FILTER
 		}
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
+			increase_service_policy = yes
 		}
 	}
 	focus = {
 		id = PAK_1955_Constituent_Assembly
 		icon = GFX_Adopt_Enhanced_Majority_System
-		cost = 10
+		cost = 5
 		x = 15
 		y = 10
 		search_filters = {
@@ -52,20 +53,21 @@ focus_tree = {
 			date > 1955.1.1
 		}
 		completion_reward = {
+			custom_effect_tooltip = PAK_1955_Assembly_TT
 			country_event = PAK_1955.1
 		}
 	}
 	focus = {
 		id = PAK_Foreign_Policy
 		icon = GFX_BurningGlobe
-		cost = 10
+		cost = 5
 		x = 29
 		y = 6
 		search_filters = {
 			IC_FILTER
 		}
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
 		}
 	}
 	focus = {
@@ -102,28 +104,31 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					NOT = {
-						is_core_of = BAN
-					}
-				}
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = PAK_Six_Year_Plan_TT
+			if = {
+				limit = { 443 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				443 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
-			random_owned_controlled_state = {
-				limit = {
-					is_core_of = BAN
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			}
+			if = {
+				limit = { 430 = { is_owned_by = ROOT is_controlled_by = ROOT check_variable = { state_development < 5 } } }
+				430 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
@@ -170,7 +175,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Focus_on_Jute_or_Cotton
 		icon = GFX_CottonFocus
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Influx_of_Patriotic_Experts
 		}
@@ -216,7 +221,7 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_Expand_Civil_Service_Pakistan
-		icon = GFX_Public_Service_Funding
+		icon = GFX_Seperate_Civil_Service
 		cost = 10
 		prerequisite = {
 			focus = PAK_Emergency_Agricultural_Policies
@@ -241,7 +246,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Where_To_Expand_Banks
 		icon = GFX_Money
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Emergency_Agricultural_Policies
 		}
@@ -257,7 +262,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Develop_Lahore_or_Dacca
 		icon = GFX_Various_Industries
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Expand_Civil_Service_Pakistan
 		}
@@ -279,7 +284,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Develop_NWFP_Interior_Bengal
 		icon = GFX_industrial_methods
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Develop_Lahore_or_Dacca
 		}
@@ -297,7 +302,15 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_Triple_Alliance
+		mutually_exclusive = {
+			focus = PAK_United_Front
+			focus = PAK_Jamaat_i_Islami
+		}
+		ai_will_do = {
+			factor = 1
+		}
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
 		}
 		icon = GFX_triple_alliance
 		cost = 10
@@ -310,7 +323,10 @@ focus_tree = {
 			IC_FILTER
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = autocompleted_by_event
+				always = no
+			}
 		}
 	}
 	focus = {
@@ -359,7 +375,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Develop_Sindh_or_Coastal_Bengal
 		icon = GFX_industrial_subsidies
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Develop_Lahore_or_Dacca
 		}
@@ -411,25 +427,37 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		bypass = {
+			NOT = { country_exists = RAJ }
+		}
 		completion_reward = {
-			PAK = {
+			if = {
+				limit = {
+					country_exists = RAJ
+					NOT = { has_war_with = RAJ }
+				}
 				add_opinion_modifier = {
 					target = RAJ
 					modifier = small_increase
 				}
-			}
-			RAJ = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = small_increase
+				RAJ = {
+					add_opinion_modifier = {
+						target = PAK
+						modifier = small_increase
+					}
+				}
+				if = {
+					limit = { RAJ = { has_country_flag = RAJ_DELHI_PACT_ACCEPTED } }
+					custom_effect_tooltip = PAK_Delhi_Pact_Honoured_TT
+					add_stability = 0.02
 				}
 			}
 		}
 	}
 	focus = {
 		id = PAK_New_Constitution1
-		icon = GFX_unknown
-		cost = 10
+		icon = GFX_Concessions_for_the_Constitution
+		cost = 5
 		prerequisite = {
 			focus = PAK_Engage_India
 		}
@@ -443,6 +471,10 @@ focus_tree = {
 		}
 		completion_reward = {
 			country_event = PAK_Constitution.1
+			if = {
+				limit = { has_idea = Language_Debate }
+				remove_ideas = Language_Debate
+			}
 		}
 	}
 	focus = {
@@ -480,17 +512,18 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
-			add_political_power = 50
-			PAK = {
+			add_political_power = 25
+			if = {
+				limit = { country_exists = USA }
 				add_opinion_modifier = {
 					target = USA
 					modifier = small_increase
 				}
-			}
-			USA = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = small_increase
+				USA = {
+					add_opinion_modifier = {
+						target = PAK
+						modifier = small_increase
+					}
 				}
 			}
 		}
@@ -553,7 +586,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Basic_Principles
 		icon = GFX_goal_freedom_of_the_press
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Quaid_e_Millat
 		}
@@ -623,7 +656,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Rawalpindi_Conspiracy
 		icon = GFX_rawalpindi_conspiracy
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Quaid_e_Millat
 		}
@@ -638,7 +671,12 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_Shaheed_e_Millat
+		bypass = {
+			date > 1952.1.1
+			NOT = { has_government = communism }
+		}
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
 		}
 		icon = GFX_assasination_of_liaquat_ali_khan
 		cost = 10
@@ -657,14 +695,17 @@ focus_tree = {
 			IC_FILTER
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = autocompleted_by_event
+				always = no
+			}
 		}
 		#Fired by PAK_ASSASIN.1
 	}
 	focus = {
 		id = PAK_Nazimuddin_Becomes_PM
 		icon = GFX_pm_sir_khawaja_nazimuddin
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Shaheed_e_Millat
 		}
@@ -680,7 +721,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Language_Debate
 		icon = GFX_Upakistani_language_debate
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Nazimuddin_Becomes_PM
 		}
@@ -696,7 +737,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Lahore_Riots
 		icon = GFX_focus_rioting
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Nazimuddin_Becomes_PM
 		}
@@ -718,7 +759,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Dark_Horse_PM
 		icon = GFX_pm_mohammad_ali_bogra
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Language_Debate
 		}
@@ -760,7 +801,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Bogra_Formula
 		icon = GFX_Generic_Political
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Dark_Horse_PM
 		}
@@ -779,8 +820,8 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_Political_Infighting
-		icon = GFX_TheDebate
-		cost = 10
+		icon = GFX_generic_focus_politics_petition
+		cost = 5
 		prerequisite = {
 			focus = PAK_One_Unit
 		}
@@ -803,8 +844,8 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_PM_Dismissed
-		icon = GFX_Subterfuge
-		cost = 10
+		icon = GFX_Combat_alchoholism
+		cost = 5
 		prerequisite = {
 			focus = PAK_Political_Infighting
 		}
@@ -820,9 +861,17 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_United_Front
-		completion_reward = {
+		mutually_exclusive = {
+			focus = PAK_Triple_Alliance
+			focus = PAK_Jamaat_i_Islami
 		}
-		icon = GFX_united_front_government
+		ai_will_do = {
+			factor = 1
+		}
+		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
+		}
+		icon = GFX_Generic_Government
 		cost = 10
 		prerequisite = {
 			focus = PAK_1955_Constituent_Assembly
@@ -833,7 +882,10 @@ focus_tree = {
 			IC_FILTER
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = autocompleted_by_event
+				always = no
+			}
 		}
 	}
 	focus = {
@@ -866,13 +918,16 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_stability = 0.03
-			add_political_power = 50
+			add_popularity = {
+				ideology = Social_Liberalism
+				popularity = 0.03
+			}
 		}
 	}
 	focus = {
 		id = PAK_New_Constitution2
 		icon = GFX_paper
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Two_Languages
 		}
@@ -902,7 +957,13 @@ focus_tree = {
 		}
 		completion_reward = {
 			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
+				limit = {
+					is_core_of = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				}
+				set_temp_variable = { development_progress_change = 5 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
@@ -987,7 +1048,7 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_Order_Restored
-		icon = GFX_SwingtheSword
+		icon = GFX_generic_focus_politics_petition
 		cost = 1
 		prerequisite = {
 			focus = PAK_Martial_Law_Declared
@@ -1052,6 +1113,7 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
+			custom_effect_tooltip = PAK_Ayub_Balanced_Development_TT
 			country_event = Ayub_Khan.1
 		}
 	}
@@ -1073,6 +1135,9 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_British_Transports
+		available = {
+			country_exists = USA
+		}
 		icon = GFX_douglas_a_20_transports
 		cost = 10
 		prerequisite = {
@@ -1083,18 +1148,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		bypass = {
+			NOT = { country_exists = USA }
+		}
 		completion_reward = {
 			add_equipment_to_stockpile = {
 				type = transport_plane_equipment_4
 				amount = 200
-				producer = CAP
+				producer = USA
 			}
 		}
 	}
 	focus = {
 		id = PAK_Western_Neighbors
 		icon = GFX_Sunni
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Foreign_Policy
 		}
@@ -1104,13 +1172,13 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
 		}
 	}
 	focus = {
 		id = PAK_Respond_To_Afghan_Threats
 		icon = GFX_India_Subcontinent_Border_Conflicts
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Western_Neighbors
 		}
@@ -1125,7 +1193,15 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_Jamaat_i_Islami
+		mutually_exclusive = {
+			focus = PAK_Triple_Alliance
+			focus = PAK_United_Front
+		}
+		ai_will_do = {
+			factor = 1
+		}
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
 		}
 		icon = GFX_jamaat_i_islami_party
 		cost = 10
@@ -1138,12 +1214,15 @@ focus_tree = {
 			IC_FILTER
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = autocompleted_by_event
+				always = no
+			}
 		}
 	}
 	focus = {
 		id = PAK_Establish_Shariat_Court
-		icon = GFX_focus_sharia
+		icon = GFX_generic_focus_politics_court_of_law
 		cost = 10
 		prerequisite = {
 			focus = PAK_Jamaat_i_Islami
@@ -1171,6 +1250,7 @@ focus_tree = {
 		}
 		completion_reward = {
 			add_ideas = american_air_advisors
+			increase_air_policy = yes
 		}
 	}
 	focus = {
@@ -1199,6 +1279,9 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_Acquire_Sabres
+		available = {
+			country_exists = USA
+		}
 		icon = GFX_F_86_Sabres
 		cost = 10
 		prerequisite = {
@@ -1209,11 +1292,14 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		bypass = {
+			NOT = { country_exists = USA }
+		}
 		completion_reward = {
 			add_equipment_to_stockpile = {
 				type = jet_multirole_equipment_2
 				amount = 30
-				producer = CAP
+				producer = USA
 			}
 		}
 	}
@@ -1229,17 +1315,24 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		bypass = {
+			NOT = { country_exists = PER }
+		}
 		completion_reward = {
-			PAK = {
+			if = {
+				limit = {
+					country_exists = PER
+					NOT = { has_war_with = PER }
+				}
 				add_opinion_modifier = {
 					target = PER
-					modifier = small_increase
+					modifier = medium_increase
 				}
-			}
-			PER = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = small_increase
+				PER = {
+					add_opinion_modifier = {
+						target = PAK
+						modifier = medium_increase
+					}
 				}
 			}
 		}
@@ -1259,22 +1352,23 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		completion_reward = {
-			news_event = Gwadar.1
-			hidden_effect = {
-				PAK = {
-					transfer_state = 1169
-				}
-				1169 = {
-					remove_core_of = OMA
-				}
-				set_temp_variable = { money_to_gain = -20 }
-				add_money_with_tooltip_effect = yes
-				OMA = {
-					set_temp_variable = { money_to_gain = 20 }
-					add_money_with_tooltip_effect = yes
-				}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PAK_Gwadar_Available_TT
+				country_exists = OMA
+				1169 = { is_owned_by = OMA }
+				NOT = { has_war_with = OMA }
 			}
+		}
+		bypass = {
+			OR = {
+				1169 = { is_owned_by = PAK }
+				NOT = { country_exists = OMA }
+			}
+		}
+		completion_reward = {
+			custom_effect_tooltip = PAK_Gwadar_Offer_TT
+			OMA = { country_event = { id = PAK_50s.1 days = 1 } }
 		}
 	}
 	focus = {
@@ -1297,7 +1391,7 @@ focus_tree = {
 	focus = {
 		id = PAK_New_Constitution3
 		icon = GFX_Adopt_New_Constitiution
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Establish_Shariat_Court
 		}
@@ -1316,7 +1410,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Ahmedi_Question
 		icon = GFX_persecute_ahmadis
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_New_Constitution3
 		}
@@ -1342,65 +1436,31 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
-			JOR = {
+			every_country = {
+				limit = {
+					OR = {
+						tag = JOR
+						tag = INO
+						tag = PER
+						tag = SAU
+						tag = EGY
+					}
+					NOT = { has_war_with = ROOT }
+				}
 				add_opinion_modifier = {
-					target = PAK
-					modifier = large_increase
+					target = ROOT
+					modifier = small_increase
+				}
+				ROOT = {
+					add_opinion_modifier = {
+						target = PREV
+						modifier = small_increase
+					}
 				}
 			}
-			PAK = {
-				add_opinion_modifier = {
-					target = JOR
-					modifier = large_increase
-				}
-			}
-			INO = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = large_increase
-				}
-			}
-			PAK = {
-				add_opinion_modifier = {
-					target = INO
-					modifier = large_increase
-				}
-			}
-			PER = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = large_increase
-				}
-			}
-			PAK = {
-				add_opinion_modifier = {
-					target = PER
-					modifier = large_increase
-				}
-			}
-			SAU = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = large_increase
-				}
-			}
-			PAK = {
-				add_opinion_modifier = {
-					target = EGY
-					modifier = large_increase
-				}
-			}
-			EGY = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = large_increase
-				}
-			}
-			PAK = {
-				add_opinion_modifier = {
-					target = SAU
-					modifier = large_increase
-				}
+			add_popularity = {
+				ideology = islamism
+				popularity = 0.03
 			}
 		}
 	}
@@ -1420,20 +1480,14 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_minorities_temp_0
-				remove_ideas = policy_minorities_temp_1
-				remove_ideas = policy_minorities_temp_2
-				remove_ideas = policy_minorities_temp_3
-				remove_ideas = policy_minorities_temp_3a
-			}
-			add_ideas = policy_minorities_temp_1
+			set_temp_variable = { policy_target_temp = 2 }
+			swap_minorities_ideas = yes
 		}
 	}
 	focus = {
 		id = PAK_Expand_Imams_In_Uniform
 		icon = GFX_Sunni_Gov
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Restrict_Non_Muslims
 		}
@@ -1488,7 +1542,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Indian_Relations
 		icon = GFX_RiskyDeal
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Foreign_Policy
 		}
@@ -1498,13 +1552,13 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
 		}
 	}
 	focus = {
 		id = PAK_FM_Z_Khan_Dazzles_UN
 		icon = GFX_a_strong_united_nation
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Indian_Relations
 		}
@@ -1515,6 +1569,18 @@ focus_tree = {
 		}
 		completion_reward = {
 			news_event = Khan_PAK.1
+			if = {
+				limit = {
+					country_exists = RAJ
+					NOT = { has_war_with = RAJ }
+				}
+				custom_effect_tooltip = PAK_Kashmir_UN_Observers_TT
+				set_temp_variable = { un_q_target = RAJ.id }
+				set_temp_variable = { un_q_action = 10 }
+				set_temp_variable = { un_q_state = 0 }
+				set_temp_variable = { un_q_id = 0 }
+				UN_QUEUE_SCRIPTED_RESOLUTION = yes
+			}
 		}
 	}
 	focus = {
@@ -1623,7 +1689,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Gilgit_Balistan_Status
 		icon = GFX_CrushResistance
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_FM_Z_Khan_Dazzles_UN
 		}
@@ -1645,7 +1711,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Reject_No_War_Pact
 		icon = GFX_BullishDiplomacy
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Gilgit_Balistan_Status
 		}
@@ -1656,16 +1722,17 @@ focus_tree = {
 		}
 		completion_reward = {
 			news_event = PAK_INDIA.10
-			RAJ = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = large_decrease
+			if = {
+				limit = { country_exists = RAJ }
+				RAJ = {
+					add_opinion_modifier = {
+						target = PAK
+						modifier = medium_decrease
+					}
 				}
-			}
-			PAK = {
 				add_opinion_modifier = {
 					target = RAJ
-					modifier = large_decrease
+					modifier = medium_decrease
 				}
 			}
 		}
@@ -1715,17 +1782,21 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		available = {
+			NOT = { has_government = communism }
+		}
 		completion_reward = {
-			USA = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = large_increase
+			if = {
+				limit = { country_exists = USA }
+				USA = {
+					add_opinion_modifier = {
+						target = PAK
+						modifier = medium_increase
+					}
 				}
-			}
-			PAK = {
 				add_opinion_modifier = {
 					target = USA
-					modifier = large_increase
+					modifier = medium_increase
 				}
 			}
 		}
@@ -1733,7 +1804,7 @@ focus_tree = {
 	focus = {
 		id = PAK_State_Visit
 		icon = GFX_Travel_Modernization
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_American_Ties
 		}
@@ -1741,6 +1812,9 @@ focus_tree = {
 		y = 8
 		search_filters = {
 			IC_FILTER
+		}
+		bypass = {
+			NOT = { country_exists = USA }
 		}
 		completion_reward = {
 			news_event = USA_PAK.1
@@ -1851,8 +1925,12 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		available = {
+			NOT = { has_government = communism }
+		}
 		completion_reward = {
 			add_ideas = american_advisors
+			increase_military_policy = yes
 		}
 	}
 	focus = {
@@ -1870,9 +1948,32 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		available = {
+			date > 1954.9.8
+			NOT = { has_government = communism }
+		}
+		bypass = {
+			has_idea = CENTO_member
+			has_idea = SEATO_member
+		}
 		completion_reward = {
-			add_ideas = CENTO_member
-			add_ideas = SEATO_member
+			if = {
+				limit = { NOT = { has_idea = CENTO_member } }
+				custom_effect_tooltip = PAK_CENTO_Date_TT
+				if = {
+					limit = { date > 1955.9.23 }
+					add_ideas = CENTO_member
+				}
+				else = {
+					hidden_effect = {
+						country_event = { id = PAK_50s.7 days = 30 }
+					}
+				}
+			}
+			if = {
+				limit = { NOT = { has_idea = SEATO_member } }
+				add_ideas = SEATO_member
+			}
 		}
 	}
 	focus = {
@@ -1887,9 +1988,22 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PAK_USA_Friendly_TT
+				country_exists = USA
+				NOT = { has_war_with = USA }
+				NOT = { has_government = communism }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = USA }
+		}
 		completion_reward = {
-			USA = {
-				give_guarantee = PAK
+			custom_effect_tooltip = PAK_US_Defence_Request_TT
+			if = {
+				limit = { OR = { is_ai = no is_historical_focus_on = no } }
+				USA = { country_event = { id = PAK_50s.2 days = 1 } }
 			}
 		}
 	}
@@ -1906,7 +2020,10 @@ focus_tree = {
 			IC_FILTER
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = autocompleted_by_event
+				always = no
+			}
 		}
 		completion_reward = {
 			add_popularity = {
@@ -1929,7 +2046,10 @@ focus_tree = {
 			IC_FILTER
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = autocompleted_by_event
+				always = no
+			}
 		}
 		completion_reward = {
 			country_event = Bangladesh_Independence.1
@@ -1938,8 +2058,9 @@ focus_tree = {
 	focus = {
 		id = PAK_Leftist_Coup_Succeeds
 		completion_reward = {
+			custom_effect_tooltip = autocompleted_by_event
 		}
-		icon = GFX_unknown
+		icon = GFX_usa_50_guatemalan_coup_succeeds
 		cost = 10
 		x = 33
 		y = 12
@@ -1947,13 +2068,16 @@ focus_tree = {
 			IC_FILTER
 		}
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = autocompleted_by_event
+				always = no
+			}
 		}
 	}
 	focus = {
 		id = PAK_Consolidating_Power
 		icon = GFX_expand_legal_power
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Leftist_Coup_Succeeds
 		}
@@ -1963,7 +2087,8 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
-			add_political_power = 100
+			add_political_power = 50
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
@@ -2165,8 +2290,16 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
+			step_towards_planned = yes
+			step_towards_public = yes
 			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
+				limit = {
+					is_core_of = ROOT
+					is_controlled_by = ROOT
+					check_variable = { state_development < 5 }
+				}
+				set_temp_variable = { development_progress_change = 5 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
@@ -2225,25 +2358,39 @@ focus_tree = {
 			IC_FILTER
 		}
 		completion_reward = {
-			USA = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = large_decrease
-				}
+			if = {
+				limit = { check_variable = { Sphere_Leader = USA.id } }
+				remove_from_sphere = yes
 			}
-			PAK = {
+			if = {
+				limit = { has_idea = CENTO_member }
+				remove_ideas = CENTO_member
+			}
+			if = {
+				limit = { has_idea = SEATO_member }
+				remove_ideas = SEATO_member
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = {
+					add_opinion_modifier = {
+						target = PAK
+						modifier = large_decrease
+					}
+				}
 				add_opinion_modifier = {
 					target = USA
 					modifier = large_decrease
 				}
 			}
-			ENG = {
-				add_opinion_modifier = {
-					target = PAK
-					modifier = large_decrease
+			if = {
+				limit = { country_exists = ENG }
+				ENG = {
+					add_opinion_modifier = {
+						target = PAK
+						modifier = large_decrease
+					}
 				}
-			}
-			PAK = {
 				add_opinion_modifier = {
 					target = ENG
 					modifier = large_decrease
@@ -2263,12 +2410,26 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = PAK_SOV_Friendly_TT
+				country_exists = SOV
+				NOT = { has_war_with = SOV }
+			}
+		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		completion_reward = {
-			add_ideas = soviet_advisors
+			custom_effect_tooltip = PAK_SOV_Advisors_Request_TT
+			SOV = { country_event = { id = PAK_50s.5 days = 1 } }
 		}
 	}
 	focus = {
 		id = PAK_Soviet_Arms
+		available = {
+			country_exists = SOV
+		}
 		icon = GFX_FocusAK47s
 		cost = 10
 		prerequisite = {
@@ -2279,28 +2440,31 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
+		bypass = {
+			NOT = { country_exists = SOV }
+		}
 		completion_reward = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_0
 				amount = 10000
-				producer = CUM
+				producer = SOV
 			}
 			add_equipment_to_stockpile = {
 				type = motorized_equipment_2
 				amount = 200
-				producer = CUM
+				producer = SOV
 			}
 			if = {
 				limit = {
 					has_dlc = "No Step Back"
 				}
-				CUM = {
+				SOV = {
 					cwic_supply_mbt_equipment_1 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_1
 					amount = 100
-					producer = CUM
+					producer = SOV
 					variant_name = "T-44"
 				}
 			}
@@ -2308,7 +2472,7 @@ focus_tree = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_1
 					amount = 100
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -2316,7 +2480,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Gen_Akbar_Khan_Demands_Action
 		icon = GFX_strike_kashmir
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Soviet_Advisors
 		}
@@ -2335,7 +2499,7 @@ focus_tree = {
 	focus = {
 		id = PAK_Hold_All_India_Party_Conference
 		icon = GFX_unify_the_indian_and_pakistani_communist_parties
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Communist_Party_Rule_Secured
 		}
@@ -2366,7 +2530,7 @@ focus_tree = {
 	}
 	focus = {
 		id = PAK_An_Indian_Workers_Paradise
-		icon = GFX_WorkersSupport
+		icon = GFX_generic_focus_agriculture_rice_field_workers
 		cost = 10
 		prerequisite = {
 			focus = PAK_Hold_All_India_Party_Conference
@@ -2383,7 +2547,7 @@ focus_tree = {
 	focus = {
 		id = PAK_The_Bengal_Question
 		icon = GFX_Military_Debate
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = PAK_Export_Revolution
 		}

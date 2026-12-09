@@ -38,6 +38,16 @@ IFV = [("mechanized_heavy_infantry", 1947)] + [
     (f"mechanized_heavy_infantry{n}", y)
     for n, y in zip(range(2, 9), [1950, 1955, 1965, 1975, 1985, 1995, 2005])
 ]
+AMPHIBIOUS = [(f"amphibious{n}", y) for n, y in zip(range(1, 6), [1944, 1955, 1965, 1975, 1990])]
+
+# Extra art offered only in the alternates pool (never an Equipment Match), e.g. amphibious
+# tractor/carrier pictures (LVT, BTR-50, LVTP-7) for carrier hulls.
+EXTRA_ALTERNATES = {
+    "light_tank_apc_chassis": AMPHIBIOUS,
+    "medium_tank_apc_chassis": AMPHIBIOUS,
+    "light_tank_ifv_chassis": AMPHIBIOUS,
+    "medium_tank_ifv_chassis": AMPHIBIOUS,
+}
 
 # (role, art tiers, ladder). A ladder entry is the 1-based position in the art tiers of each
 # hull generation's Equipment Match: the legacy row the national names on that hull come from
@@ -118,6 +128,8 @@ COUNTRY_TOLERANCE = 10
 ALTERNATE_WEIGHT = 0.5
 # Mozambique's sprites carry the prefix MBZ, but its country tag is MZB.
 SPRITE_TAG_ALIASES = {"MBZ": "MZB"}
+# Former manufacturer-bloc tags; their legacy sprites remain but the countries do not.
+REMOVED_TAGS = {"CAP", "CUM", "IND", "MAO"}
 
 HEADER = """\
 # Cold War Iron Curtain tank designer graphic database.
@@ -207,18 +219,20 @@ def build() -> str:
         }
         | {tag for tag, _ in models if tag != "default"}
     )
+    tags = [tag for tag in tags if tag not in REMOVED_TAGS]
 
     out = [HEADER]
     for tag in [None] + tags:
         lines = []
         for role, tiers, ladder in ROLES:
             owned = [sprite(tag, tech) for tech, _ in tiers if sprite(tag, tech) in sprites]
+            extras = [sprite(tag, tech) for tech, _ in EXTRA_ALTERNATES.get(role, []) if sprite(tag, tech) in sprites]
             for generation, position in enumerate(ladder):
                 key = f"{role}_{generation}"
                 icons = []
                 match = art(tag, tiers, tiers[position - 1], sprites)
                 if match:
-                    icons = [match] + [icon for icon in owned if icon != match]
+                    icons = [match] + [icon for icon in owned if icon != match] + extras
                 pool_models = [m for m in models.get((tag or "default", key), []) if m in declared]
                 if tag and role in CARRIER_ART:
                     era_model = carrier_model(tag, role, generation, entities)

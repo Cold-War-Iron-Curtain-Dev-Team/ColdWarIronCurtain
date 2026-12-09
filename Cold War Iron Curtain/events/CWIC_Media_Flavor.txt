@@ -7,7 +7,6 @@ news_event = {
 	picture = GFX_Beat_Music_1
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = USA } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -28,7 +27,6 @@ news_event = {
 	picture = GFX_Woodstock_1
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = USA } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -49,7 +47,6 @@ news_event = {
 	picture = GFX_Beat_Music_1
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = USA } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -67,10 +64,9 @@ news_event = {
 	id = flavormedia.4
 	title = flavormedia.4.t
 	desc = flavormedia.4.d
-	picture = GFX_news_event_generic_read_write
+	picture = GFX_news_event_cwic_o_friends
 	major = yes
 	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = USA } }
-	fire_only_once = yes
 	is_triggered_only = yes
 
 	option = {
@@ -81,5 +77,89 @@ news_event = {
 	option = {
 		name = flavormedia.4.b
 		trigger = { NOT = { original_tag = USA } }
+	}
+}
+
+# 10 February 1964: The Beatles' first American television appearance, on The Ed Sullivan Show (CBS, live from Studio 50, New York, Sunday 9 February); the page is the next morning's
+# Sources:
+#   AP, "Ed Sullivan Appearance" [sic in the reprint], datelined "NEW YORK, Feb. 9 (AP)",
+#     reprinted in KSL.com, "AP WAS THERE: The Beatles invade America in 1964" (2014),
+#     https://www.ksl.com/article/28637374 , and in the Deseret News, "50 years ago the Beatles
+#     invaded America", 9 February 2014,
+#     https://www.deseret.com/2014/2/9/20462260/50-years-ago-the-beatles-invaded-america/ .
+#     CONTEMPORARY (1964 wire text; read through a fetch tool that gives short quotations only, as
+#     the reprint says it may not be redistributed). Supports: "made their American Television
+#     debut tonight"; "Columbia Broadcasting System studio"; "for a total of about 20 minutes on
+#     the hour-long show"; "Throughout their two appearances during the show"; "the 721 members of
+#     the audience - mostly young girls -"; the seats "were given more of a workout by jumping and
+#     squirming teenaged girls"; "hundreds of Manhattan Police, including mounted officers, shoved
+#     back the eager fans and cleared a path for the four entertainers"; "came here Friday from
+#     London"; "George Harrison, lead guitarist of the Beatles, was confined to the hotel with a
+#     sore throat" (Saturday); "fans gathered outside the Plaza Hotel" (the hotel); "Following the
+#     afternoon rehearsal, the Beatles recorded three numbers for an Ed Sullivan show to be aired
+#     Feb. 23"; "They will be on the show next Sunday, live from Miami Beach, Fla."; "the top
+#     selling album and the number one and three top selling single records, 'I Want to Hold Your
+#     Hand' and 'She Loves You'" (basis of "the best-selling single record in the country").
+#   AP (Arthur Everett), "Beatles Land in New York", datelined "NEW YORK, Feb. 7 (AP)", same
+#     reprints. CONTEMPORARY. Supports: "Britain's way out Beatles ... invaded the colonies
+#     today"; "they landed at Kennedy airport"; "shortly after noon"; "5,000 school-skipping
+#     American fans stormed police barricades"; "kept 100 policemen on edge at the airport" (not
+#     used).
+#   AP (Cynthia Lowry), "Review: For Teenage Girls Only", datelined "NEW YORK, Feb. 10 (AP)",
+#     same reprints. CONTEMPORARY. Supports: the date, "on Ed Sullivan's CBS show last night";
+#     tone of the next morning's coverage.
+#   The Ed Sullivan Show (SOFA Entertainment), "The Beatles",
+#     https://www.edsullivan.com/artists/the-beatles/ (read). SECONDARY (the programme's rights
+#     holder). Supports: the songs in order, opening with "All My Loving", "Till There Was You",
+#     closing the first set with "She Loves You", closing the broadcast with "I Saw Her Standing
+#     There" and "I Want to Hold Your Hand"; "The Ed Sullivan Show, which originated from CBS's TV
+#     Studio 50"; "over 50,000 requests for seats came into CBS".
+#   Christopher Porterfield, "Yeah, Yeah, Yeah!", Time, "80 Days That Changed the World", 31
+#     March 2003,
+#     https://content.time.com/time/specials/packages/article/0,28804,1977881_1977891_1978443,00.html
+#     SECONDARY. Supports: "performed their five songs in two sets"; crowds "in the street outside
+#     CBS's Studio 50"; the audience "screamed and squealed and wept and shrieked" (basis of
+#     "shrieked").
+news_event = {
+	id = flavormedia.5
+	title = flavormedia.5.t
+	desc = flavormedia.5.d
+	picture = GFX_news_event_cwic_media_5_ed_sullivan_1964
+	major = yes
+	show_major = { OR = { CWIC_news_regional_fx = yes original_tag = USA } }
+	is_triggered_only = yes
+
+	option = {
+		name = flavormedia.5.a
+		trigger = { original_tag = USA }
+		add_stability = 0.01
+	}
+	option = {
+		name = flavormedia.5.b
+		trigger = { NOT = { original_tag = USA } }
+	}
+}
+
+# Hidden: holds flavormedia.5 for 10 February 1964 (the pulse runs about every 31 days), and plays its sound
+# (sound/cwic_flavor_sounds.asset) once to the players the page is shown to. The cue is here, not in
+# the page, because a broadcast page's own effects run again for every country that receives it;
+# CWIC_news_relevant_to_ROOT is the page's show_major rule, with ROOT the country that fires it.
+country_event = {
+	id = flavormedia.105
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1964.02.10 }
+			news_event = { id = flavormedia.5 }
+			every_country = {
+				limit = {
+					is_ai = no
+					CWIC_news_relevant_to_ROOT = yes
+				}
+				scoped_sound_effect = cwic_ed_sullivan_cue
+			}
+		}
+		else = { country_event = { id = flavormedia.105 days = 1 } }
 	}
 }

@@ -1508,38 +1508,26 @@ set_reserve_rate = {
 }
 
 calculate_loan_details = {
+	set_variable = { potential_loan_total = purchase_amount }
+	set_temp_variable = { cwic_loan_term_years = { value = purchase_length^current_index max = 1 } }
+	cwic_price_standard_loan = yes
+}
+
+# Inputs are principal, term in years, and the selected annual percentage rate.
+cwic_price_standard_loan = {
+	set_variable = { potential_loan_interest = { value = currentInterestRateCalc^current_index divide = 100 } }
+	set_variable = { potential_loan_monthly_length = { value = cwic_loan_term_years multiply = 12 } }
+	set_variable = { potential_loan_installment = { value = potential_loan_total divide = potential_loan_monthly_length } }
+	# The monthly service loop applies the principal installment before charging interest.
 	set_variable = {
-		potential_loan_total = purchase_amount
+		potential_loan_monthly_cost = {
+			value = potential_loan_total
+			subtract = potential_loan_installment
+			multiply = potential_loan_interest
+			divide = 12
+			add = potential_loan_installment
+		}
 	}
-	set_variable = {
-		potential_loan_total_adj = purchase_amount
-	}
-	set_variable = {
-		potential_loan_interest = currentInterestRateCalc^current_index
-	}
-	divide_variable = {
-		potential_loan_interest = 100
-	}
-	multiply_variable = {
-		potential_loan_total_adj = potential_loan_interest
-	}
-	divide_variable = {
-		potential_loan_total_adj = 12
-	}
-	set_variable = {
-		potential_loan_monthly_length = purchase_length^current_index
-	}
-	multiply_variable = {
-		potential_loan_monthly_length = 12
-	}
-	set_variable = {
-		potential_loan_monthly_cost = potential_loan_total
-	}
-	divide_variable = {
-		potential_loan_monthly_cost = potential_loan_monthly_length
-	}
-	set_variable = { potential_loan_installment = potential_loan_monthly_cost }
-	add_to_variable = { potential_loan_monthly_cost = potential_loan_total_adj }
 }
 
 automatic_loan_setting = {
@@ -1547,56 +1535,15 @@ automatic_loan_setting = {
 	add_to_variable = {
 		currentMoney = pulse_deficit
 	}
-	#Debt Calc
-	set_variable = {
-		potential_loan_total = pulse_deficit
-	}
-	set_variable = {
-		potential_loan_total_adj = pulse_deficit
-	}
-	set_variable = {
-		potential_loan_interest = currentInterestRateCalc^current_index
-	}
-	divide_variable = {
-		potential_loan_interest = 100
-	}
-	multiply_variable = {
-		potential_loan_total_adj = potential_loan_interest
-	}
-	divide_variable = {
-		potential_loan_total_adj = 12
-	}
-	set_variable = {
-		potential_loan_monthly_length = purchase_length^current_index
-	}
-	clamp_variable = { var = potential_loan_monthly_length min = 10 }
-	multiply_variable = {
-		potential_loan_monthly_length = 12
-	}
-	set_variable = {
-		potential_loan_monthly_cost = potential_loan_total
-	}
-	divide_variable = {
-		potential_loan_monthly_cost = potential_loan_monthly_length
-	}
-	set_variable = { potential_loan_installment = potential_loan_monthly_cost }
-	add_to_variable = { potential_loan_monthly_cost = potential_loan_total_adj }
+	set_variable = { potential_loan_total = pulse_deficit }
+	set_temp_variable = { cwic_loan_term_years = { value = purchase_length^current_index max = 10 } }
+	cwic_price_standard_loan = yes
 	#Actual Setting
 	set_variable = {
 		loan_amount = potential_loan_total
 	}
 	add_to_variable = {
 		currentDebt = loan_amount
-	}
-	if = {
-		limit = {
-			check_variable = {
-				bank_name_prompt = 2
-			}
-		}
-		add_to_variable = {
-			domesticTotalDebt = loan_amount
-		}
 	}
 	add_to_array = {
 		debtTotalsArray = loan_amount
@@ -1641,7 +1588,8 @@ loan_set_assigning_borrowable = {
 		}
 		subtract_from_variable = {
 			available_liquidity = loan_amount
-		}			#9
+		}
+		add_to_variable = { domesticTotalDebt = loan_amount }
 	}
 	else_if = {
 		limit = {
@@ -1853,6 +1801,51 @@ loan_payoff_change_to_liquidity = {
 		add_to_variable = {
 			CurrentIMFMaxBorrowable = debtPaymentArray^i
 		}			#9
+	}
+}
+
+# Restores borrowable capacity / domestic debt ledger on early lump-sum payoff (index i still live).
+cwic_restore_loan_liquidity_on_payoff = {
+	if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 1 } }
+		add_to_variable = { CurrentReserveMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 2 } }
+		subtract_from_variable = { domesticTotalDebt = debtTotalsArray^i }
+		clamp_variable = { var = domesticTotalDebt min = 0 }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 10 } }
+		add_to_variable = { CurrentWorldMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 8 } }
+		add_to_variable = { CurrentMorganMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 3 } }
+		add_to_variable = { CurrentParisMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 4 } }
+		add_to_variable = { CurrentBarclaysMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 5 } }
+		add_to_variable = { CurrentMitsubishiMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 7 } }
+		add_to_variable = { CurrentDeutscheMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 6 } }
+		add_to_variable = { CurrentSuisseMaxBorrowable = debtTotalsArray^i }
+	}
+	else_if = {
+		limit = { check_variable = { debtOwnerDomesticStatusArray^i = 9 } }
+		add_to_variable = { CurrentIMFMaxBorrowable = debtTotalsArray^i }
 	}
 }
 
@@ -2248,6 +2241,8 @@ cwic_transfer_state_debt = {
 #  - folds a loan into an earlier one with the same lender, lender type and interest rate
 # The same index is removed from all five arrays so they stay aligned.
 cwic_compact_debt_arrays = {
+	# Rebuild the domestic subtotal from surviving loans, including old Finance Hub loans.
+	set_variable = { domesticTotalDebt = 0 }
 	set_temp_variable = { cwic_debt_n = debtTotalsArray^num }
 	for_loop_effect = {
 		end = cwic_debt_n
@@ -2259,13 +2254,23 @@ cwic_compact_debt_arrays = {
 		if = {
 			limit = {
 				OR = {
-					check_variable = { debtTotalsArray^cwic_debt_i < 0.001 }
+					check_variable = {
+						var = debtTotalsArray^cwic_debt_i
+						value = 0
+						compare = less_than_or_equals
+					}
 					check_variable = { debtOwnerArray^cwic_debt_i = 0 }
+					AND = {
+						NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 12 } }
+						check_variable = { debtTotalsArray^cwic_debt_i < 0.001 }
+					}
 				}
 			}
 			set_temp_variable = { cwic_debt_drop = 1 }
 		}
-		else = {
+		else_if = {
+			# Keep new bilateral contracts distinct so each keeps its own installment schedule.
+			limit = { NOT = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 12 } } }
 			for_loop_effect = {
 				end = cwic_debt_i
 				value = cwic_debt_j
@@ -2289,6 +2294,10 @@ cwic_compact_debt_arrays = {
 			remove_from_array = { array = debtOwnerArray index = cwic_debt_i }
 			remove_from_array = { array = debtOwnerDomesticStatusArray index = cwic_debt_i }
 			remove_from_array = { array = debtInterestArray index = cwic_debt_i }
+		}
+		else_if = {
+			limit = { check_variable = { debtOwnerDomesticStatusArray^cwic_debt_i = 2 } }
+			add_to_variable = { domesticTotalDebt = debtTotalsArray^cwic_debt_i }
 		}
 	}
 }

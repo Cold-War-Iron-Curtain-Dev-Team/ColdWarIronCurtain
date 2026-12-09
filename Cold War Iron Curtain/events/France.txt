@@ -522,16 +522,22 @@ country_event = {
 		}
 		else_if = {
 			limit = {
-				check_variable = { nbroffallofgovernment < 15 }
+				OR = {
+					check_variable = { nbroffallofgovernment < 15 }
+					date < 1957.11.5	# Fourth Republic only collapses into the May 1958 crisis
+				}
 			}
 			add_to_variable = { nbroffallofgovernment = 1 }
 			country_event = French_PMFall.2
 			clear_all_pms = yes
 		}
 		else = {
-			country_event = {
-				id = fra_crisis.2 #8 February 1958
-				days = 94
+			if = {
+				limit = { country_exists = TUN }
+				country_event = {
+					id = fra_crisis.2 #8 February 1958
+					days = 94
+				}
 			}
 			set_country_flag = no_more_pm
 		}
@@ -1810,6 +1816,7 @@ country_event = {
 	immediate = {
 	}
 	is_triggered_only = yes
+	trigger = { country_exists = TUN }
 	fire_only_once = yes
 	title = fra_crisis.2.t2	#Should we bomb the town ?
 	desc = fra_crisis.2.bombing_sakiet_sidi_desc	#The ALN raids from Tunisia get more and more intense and relations with Tunisia are getting worse, military ask if we should authorize a raid of the village
@@ -2635,6 +2642,15 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = ALG_Comp.7.a2
+		if = {
+			limit = { NOT = { has_country_flag = FRA_Fifth_Republic_Proclaimed } }
+			set_country_flag = FRA_Fifth_Republic_Proclaimed
+			if = {
+				limit = { has_idea = FRA_National_Assembly_Fragmentation }
+				swap_ideas = { remove_idea = FRA_National_Assembly_Fragmentation add_idea = FRA_Fifth_Republic_Stabilization }
+			}
+			else = { add_ideas = FRA_Fifth_Republic_Stabilization }
+		}
 	}
 }
 
@@ -2664,6 +2680,8 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = FRA_event.1.a
+		set_temp_variable = { inflation_rate_change_temp = 0.5 }
+		cwic_modify_inflation_rate_effect = yes
 	}
 }
 
@@ -2678,6 +2696,11 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = FRA_event.2.a
+		set_country_flag = FRA_70s_Gauche_Proletarienne_Dissolved
+		add_popularity = {
+			ideology = maoism
+			popularity = -0.03
+		}
 	}
 }
 
@@ -2692,6 +2715,28 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = FRA_event.3.a
+		set_country_flag = FRA_70s_Larzac_Extended
+		army_experience = 15
+		add_stability = -0.02
+		ai_chance = {
+			base = 50
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 10
+			}
+		}
+	}
+	option = {
+		name = FRA_70s_event_larzac_b
+		set_country_flag = FRA_70s_Larzac_Frozen
+		add_stability = 0.01
+		ai_chance = {
+			base = 50
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 0
+			}
+		}
 	}
 }
 
@@ -2776,11 +2821,15 @@ country_event = {
 	immediate = {
 	}
 	title = FRA_event.8.t
-	desc = FRA_event.8.d
+	desc = FRA_70s_event_UDF_d
 	picture = GFX_FRA_event_8
 	is_triggered_only = yes
 	option = {
 		name = FRA_event.8.a
+		add_popularity = {
+			ideology = centrist
+			popularity = 0.02
+		}
 	}
 }
 
@@ -2795,6 +2844,10 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = EEC_event.1.a
+		if = {
+			limit = { NOT = { has_idea = EEC_Currency } }
+			add_ideas = EEC_Currency
+		}
 	}
 }
 
@@ -2809,6 +2862,32 @@ country_event = {
 	is_triggered_only = yes
 	option = {
 		name = EEC_event.2.a
+		if = {
+			limit = { NOT = { has_idea = EEC_Currency } }
+			add_ideas = EEC_Currency
+		}
+		set_country_flag = FRA_70s_joined_EMS
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
+		ai_chance = {
+			base = 80
+			modifier = {
+				factor = 0.1
+				original_tag = ENG
+			}
+		}
+	}
+	option = {
+		name = EEC_event.2.b
+		set_country_flag = FRA_70s_refused_EMS
+		ai_chance = {
+			base = 20
+			modifier = {
+				factor = 4
+				original_tag = ENG
+			}
+		}
 	}
 }
 
@@ -2845,15 +2924,20 @@ country_event = {
 			}
 		}
 		add_ideas = Member_of_EEC
+		set_country_flag = FRA_70s_joined_EEC
 		if = {
 			limit = {
 				has_global_flag = EEC_currency_created
 			}
 			add_ideas = EEC_Currency
 		}
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
 	}
 	option = {
 		name = EEC_event.4.b
+		set_country_flag = FRA_70s_declined_EEC
 		ai_chance = {
 			base = 15
 			modifier = {
@@ -3938,5 +4022,77 @@ news_event = {
 	fire_only_once = no
 	option = {
 		name = worldcup.13.a
+	}
+}
+
+country_event = {
+	id = FRA_FP.200
+	title = FRA_FP.200.t
+	desc = FRA_FP.200.d
+	picture = GFX_politics
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		country_exists = FRA
+		NOT = { has_war_with = FRA }
+	}
+	option = {
+		name = FRA_FP.200.a
+		ai_chance = { factor = 80 }
+		trigger = { NOT = { has_war_with = FRA } }
+		if = {
+			limit = { country_exists = FRA }
+			save_global_event_target_as = cwic_loan_lender
+			FRA = {
+				set_temp_variable = { purchase_amount_temp = 5 }
+				set_temp_variable = { lender_temp = 11 }
+				set_temp_variable = { loan_interest_temp = 2 }
+				set_temp_variable = { loan_years_temp = 10 }
+				set_temp_variable = { loan_no_payout_temp = 0 }
+				cwic_take_loan = yes
+				set_country_flag = FRA_US_Financial_Help_Accepted
+			}
+		}
+	}
+	option = {
+		name = FRA_FP.200.b
+		ai_chance = { factor = 20 }
+		if = {
+			limit = { country_exists = FRA }
+			FRA = { set_country_flag = FRA_US_Financial_Help_Declined }
+		}
+	}
+}
+
+country_event = {
+	id = FRA_FP.201
+	title = FRA_FP.201.t
+	desc = FRA_FP.201.d
+	picture = GFX_politics
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		country_exists = FRA
+		NOT = { has_war_with = FRA }
+		capital_scope = { is_owned_by = MAL is_controlled_by = MAL state_development_requirements_met = yes }
+	}
+	option = {
+		name = FRA_FP.201.a
+		ai_chance = { factor = 90 }
+		trigger = {
+			country_exists = FRA
+			NOT = { has_war_with = FRA }
+			capital_scope = { is_owned_by = MAL is_controlled_by = MAL state_development_requirements_met = yes }
+		}
+		capital_scope = {
+			set_temp_variable = { development_progress_change = 20 }
+			cwic_add_development_progress = yes
+		}
+		set_country_flag = FRA_Malaya_Reconstruction_Accepted
+		FRA = { set_country_flag = FRA_Malaya_Reconstruction_Accepted }
+	}
+	option = {
+		name = FRA_FP.201.b
+		ai_chance = { factor = 10 }
 	}
 }

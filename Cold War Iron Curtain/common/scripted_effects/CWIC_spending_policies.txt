@@ -2,11 +2,25 @@
 # country dynamic modifier whose values are linear in the level. The increase/decrease names are
 # the ones content already calls; cwic_set_<policy>_level sets a level directly.
 
+cwic_refresh_spending_policy_rates = {
+	refresh_army_policy_rate = yes
+	refresh_navy_policy_rate = yes
+	refresh_air_policy_rate = yes
+	refresh_strategic_forces_policy_rate = yes
+	refresh_space_policy_rate = yes
+	refresh_healthcare_policy_rate = yes
+	refresh_welfare_policy_rate = yes
+	refresh_education_policy_rate = yes
+	refresh_services_policy_rate = yes
+	refresh_policing_policy_rate = yes
+	set_country_flag = cwic_spending_policy_floors_applied
+}
+
 refresh_army_policy_rate = {
 	clamp_variable = { var = army_level_value min = 0 max = 20 }
 	set_variable = { army_slider_gui = { value = army_level_value multiply = 8 add = 379 } }
 	set_variable = { pol_army_army_morale_factor = { value = army_level_value multiply = 0.01 add = -0.1 } }
-	set_variable = { pol_army_army_spending_modifier = { value = army_level_value multiply = 0.05 min = 0.001 } }
+	set_variable = { pol_army_army_spending_modifier = { value = army_level_value multiply = 0.05 max = 0.001 } }
 	set_variable = { pol_army_command_power_gain_mult = { value = army_level_value multiply = 0.05 add = -0.5 } }
 	set_variable = { pol_army_experience_gain_army_factor = { value = army_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_army_max_planning_factor = { value = army_level_value multiply = 0.025 add = -0.25 } }
@@ -14,11 +28,11 @@ refresh_army_policy_rate = {
 	force_update_dynamic_modifier = yes
 }
 increase_military_policy = {
-	if = { limit = { check_variable = { army_level_value < 20 } } add_to_variable = { army_level_value = 1 } refresh_army_policy_rate = yes }
+	if = { limit = { check_variable = { army_level_value < 20 } } custom_effect_tooltip = cwic_step_army_up_tt hidden_effect = { add_to_variable = { army_level_value = 1 } refresh_army_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 decrease_military_policy = {
-	if = { limit = { check_variable = { army_level_value > 0 } } subtract_from_variable = { army_level_value = 1 } refresh_army_policy_rate = yes }
+	if = { limit = { check_variable = { army_level_value > 0 } } custom_effect_tooltip = cwic_step_army_down_tt hidden_effect = { subtract_from_variable = { army_level_value = 1 } refresh_army_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -28,18 +42,18 @@ refresh_navy_policy_rate = {
 	set_variable = { pol_navy_convoy_escort_efficiency = { value = navy_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_navy_convoy_raiding_efficiency_factor = { value = navy_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_navy_experience_gain_navy_factor = { value = navy_level_value multiply = 0.01 add = -0.1 } }
-	set_variable = { pol_navy_navy_spending_modifier = { value = navy_level_value multiply = 0.05 min = 0.001 } }
+	set_variable = { pol_navy_navy_spending_modifier = { value = navy_level_value multiply = 0.05 max = 0.001 } }
 	set_variable = { pol_navy_refit_ic_cost = { value = navy_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_navy_refit_speed = { value = navy_level_value multiply = 0.025 add = -0.25 } }
 	add_dynamic_modifier = { modifier = cwic_policy_navy }
 	force_update_dynamic_modifier = yes
 }
 increase_navy_policy = {
-	if = { limit = { check_variable = { navy_level_value < 20 } } add_to_variable = { navy_level_value = 1 } refresh_navy_policy_rate = yes }
+	if = { limit = { check_variable = { navy_level_value < 20 } } custom_effect_tooltip = cwic_step_navy_up_tt hidden_effect = { add_to_variable = { navy_level_value = 1 } refresh_navy_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 decrease_navy_policy = {
-	if = { limit = { check_variable = { navy_level_value > 0 } } subtract_from_variable = { navy_level_value = 1 } refresh_navy_policy_rate = yes }
+	if = { limit = { check_variable = { navy_level_value > 0 } } custom_effect_tooltip = cwic_step_navy_down_tt hidden_effect = { subtract_from_variable = { navy_level_value = 1 } refresh_navy_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -49,18 +63,18 @@ refresh_air_policy_rate = {
 	set_variable = { pol_air_air_accidents_factor = { value = air_level_value multiply = -0.01 add = 0.1 } }
 	set_variable = { pol_air_air_ace_generation_chance_factor = { value = air_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_air_air_mission_efficiency = { value = air_level_value multiply = 0.01 add = -0.1 } }
-	set_variable = { pol_air_air_spending_modifier = { value = air_level_value multiply = 0.05 min = 0.001 } }
+	set_variable = { pol_air_air_spending_modifier = { value = air_level_value multiply = 0.05 max = 0.001 } }
 	set_variable = { pol_air_air_training_xp_gain_factor = { value = air_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_air_experience_gain_air_factor = { value = air_level_value multiply = 0.01 add = -0.1 } }
 	add_dynamic_modifier = { modifier = cwic_policy_air }
 	force_update_dynamic_modifier = yes
 }
 increase_air_policy = {
-	if = { limit = { check_variable = { air_level_value < 20 } } add_to_variable = { air_level_value = 1 } refresh_air_policy_rate = yes }
+	if = { limit = { check_variable = { air_level_value < 20 } } custom_effect_tooltip = cwic_step_air_up_tt hidden_effect = { add_to_variable = { air_level_value = 1 } refresh_air_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 decrease_air_policy = {
-	if = { limit = { check_variable = { air_level_value > 0 } } subtract_from_variable = { air_level_value = 1 } refresh_air_policy_rate = yes }
+	if = { limit = { check_variable = { air_level_value > 0 } } custom_effect_tooltip = cwic_step_air_down_tt hidden_effect = { subtract_from_variable = { air_level_value = 1 } refresh_air_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -69,34 +83,34 @@ refresh_strategic_forces_policy_rate = {
 	set_variable = { strategic_forces_slider_gui = { value = strategic_forces_level_value multiply = 8 add = 379 } }
 	set_variable = { pol_strategic_forces_nuclear_production_factor = { value = strategic_forces_level_value multiply = 0.05 add = -0.5 } }
 	set_variable = { pol_strategic_forces_rocket_attack_factor = { value = strategic_forces_level_value multiply = 0.025 add = -0.25 } }
-	set_variable = { pol_strategic_forces_strategic_forces_spending_modifier = { value = strategic_forces_level_value multiply = 0.05 min = 0.001 } }
+	set_variable = { pol_strategic_forces_strategic_forces_spending_modifier = { value = strategic_forces_level_value multiply = 0.05 max = 0.001 } }
 	add_dynamic_modifier = { modifier = cwic_policy_strategic_forces }
 	force_update_dynamic_modifier = yes
 }
 increase_strategic_forces_policy = {
-	if = { limit = { check_variable = { strategic_forces_level_value < 20 } } add_to_variable = { strategic_forces_level_value = 1 } refresh_strategic_forces_policy_rate = yes }
+	if = { limit = { check_variable = { strategic_forces_level_value < 20 } } custom_effect_tooltip = cwic_step_strategic_forces_up_tt hidden_effect = { add_to_variable = { strategic_forces_level_value = 1 } refresh_strategic_forces_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 decrease_strategic_forces_policy = {
-	if = { limit = { check_variable = { strategic_forces_level_value > 0 } } subtract_from_variable = { strategic_forces_level_value = 1 } refresh_strategic_forces_policy_rate = yes }
+	if = { limit = { check_variable = { strategic_forces_level_value > 0 } } custom_effect_tooltip = cwic_step_strategic_forces_down_tt hidden_effect = { subtract_from_variable = { strategic_forces_level_value = 1 } refresh_strategic_forces_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
 refresh_space_policy_rate = {
 	clamp_variable = { var = space_level_value min = 0 max = 20 }
 	set_variable = { space_slider_gui = { value = space_level_value multiply = 8 add = 379 } }
-	set_variable = { pol_space_space_spending_modifier = { value = space_level_value multiply = 0.05 min = 0.01 } }
+	set_variable = { pol_space_space_spending_modifier = { value = space_level_value multiply = 0.05 max = 0.01 } }
 	set_variable = { currentbudget = ROOT.amount_research_slots }
 	multiply_variable = { currentbudget = space_level_value }
 	add_dynamic_modifier = { modifier = cwic_policy_space }
 	force_update_dynamic_modifier = yes
 }
 increase_space_policy = {
-	if = { limit = { check_variable = { space_level_value < 20 } } add_to_variable = { space_level_value = 1 } refresh_space_policy_rate = yes }
+	if = { limit = { check_variable = { space_level_value < 20 } } custom_effect_tooltip = cwic_step_space_up_tt hidden_effect = { add_to_variable = { space_level_value = 1 } refresh_space_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 decrease_space_policy = {
-	if = { limit = { check_variable = { space_level_value > 0 } } subtract_from_variable = { space_level_value = 1 } refresh_space_policy_rate = yes }
+	if = { limit = { check_variable = { space_level_value > 0 } } custom_effect_tooltip = cwic_step_space_down_tt hidden_effect = { subtract_from_variable = { space_level_value = 1 } refresh_space_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -104,7 +118,7 @@ refresh_healthcare_policy_rate = {
 	clamp_variable = { var = healthcare_level_value min = 0 max = 20 }
 	set_variable = { healthcare_slider_gui = { value = healthcare_level_value multiply = 8 add = 54 } }
 	set_variable = { pol_healthcare_experience_loss_factor = { value = healthcare_level_value multiply = -0.01 add = 0.1 } }
-	set_variable = { pol_healthcare_healthcare_spending_modifier = { value = healthcare_level_value multiply = 0.05 min = 0.001 } }
+	set_variable = { pol_healthcare_healthcare_spending_modifier = { value = healthcare_level_value multiply = 0.05 max = 0.001 } }
 	set_variable = { pol_healthcare_monthly_population = { value = healthcare_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_healthcare_production_factory_efficiency_gain_factor = { value = healthcare_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_healthcare_production_factory_max_efficiency_factor = { value = healthcare_level_value multiply = 0.01 add = -0.1 } }
@@ -114,11 +128,11 @@ refresh_healthcare_policy_rate = {
 	force_update_dynamic_modifier = yes
 }
 increase_healthcare_rate = {
-	if = { limit = { check_variable = { healthcare_level_value < 20 } } add_to_variable = { healthcare_level_value = 1 } refresh_healthcare_policy_rate = yes }
+	if = { limit = { check_variable = { healthcare_level_value < 20 } } custom_effect_tooltip = cwic_step_healthcare_up_tt hidden_effect = { add_to_variable = { healthcare_level_value = 1 } refresh_healthcare_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 lower_healthcare_rate = {
-	if = { limit = { check_variable = { healthcare_level_value > 1 } } subtract_from_variable = { healthcare_level_value = 1 } refresh_healthcare_policy_rate = yes }
+	if = { limit = { check_variable = { healthcare_level_value > 1 } } custom_effect_tooltip = cwic_step_healthcare_down_tt hidden_effect = { subtract_from_variable = { healthcare_level_value = 1 } refresh_healthcare_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -130,16 +144,16 @@ refresh_welfare_policy_rate = {
 	set_variable = { pol_welfare_food_consumption_need = { value = welfare_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_welfare_office_park_income_bonus = { value = welfare_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_welfare_stability_factor = { value = welfare_level_value multiply = 0.01 add = -0.1 } }
-	set_variable = { pol_welfare_welfare_spending_modifier = { value = welfare_level_value multiply = 0.05 min = 0.01 } }
+	set_variable = { pol_welfare_welfare_spending_modifier = { value = welfare_level_value multiply = 0.05 max = 0.01 } }
 	add_dynamic_modifier = { modifier = cwic_policy_welfare }
 	force_update_dynamic_modifier = yes
 }
 increase_welfare_rate = {
-	if = { limit = { check_variable = { welfare_level_value < 20 } } add_to_variable = { welfare_level_value = 1 } refresh_welfare_policy_rate = yes }
+	if = { limit = { check_variable = { welfare_level_value < 20 } } custom_effect_tooltip = cwic_step_welfare_up_tt hidden_effect = { add_to_variable = { welfare_level_value = 1 } refresh_welfare_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 reduce_welfare_rate = {
-	if = { limit = { check_variable = { welfare_level_value > 1 } } subtract_from_variable = { welfare_level_value = 1 } refresh_welfare_policy_rate = yes }
+	if = { limit = { check_variable = { welfare_level_value > 1 } } custom_effect_tooltip = cwic_step_welfare_down_tt hidden_effect = { subtract_from_variable = { welfare_level_value = 1 } refresh_welfare_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -148,18 +162,18 @@ refresh_education_policy_rate = {
 	set_variable = { education_slider_gui = { value = education_level_value multiply = 8 add = 54 } }
 	set_variable = { pol_education_drift_defence_factor = { value = education_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_education_education_gain_rate = { value = education_level_value multiply = 0.01 } }
-	set_variable = { pol_education_education_spending_modifier = { value = education_level_value multiply = 0.05 min = 0.001 } }
+	set_variable = { pol_education_education_spending_modifier = { value = education_level_value multiply = 0.05 max = 0.001 } }
 	set_variable = { pol_education_monthly_population = { value = education_level_value multiply = -0.01 add = 0.1 } }
 	set_variable = { pol_education_research_speed_factor = { value = education_level_value multiply = 0.0025 add = -0.025 } }
 	add_dynamic_modifier = { modifier = cwic_policy_education }
 	force_update_dynamic_modifier = yes
 }
 increase_education_rate = {
-	if = { limit = { check_variable = { education_level_value < 20 } } add_to_variable = { education_level_value = 1 } refresh_education_policy_rate = yes }
+	if = { limit = { check_variable = { education_level_value < 20 } } custom_effect_tooltip = cwic_step_education_up_tt hidden_effect = { add_to_variable = { education_level_value = 1 } refresh_education_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 decrease_education_rate = {
-	if = { limit = { check_variable = { education_level_value > 1 } } subtract_from_variable = { education_level_value = 1 } refresh_education_policy_rate = yes }
+	if = { limit = { check_variable = { education_level_value > 1 } } custom_effect_tooltip = cwic_step_education_down_tt hidden_effect = { subtract_from_variable = { education_level_value = 1 } refresh_education_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -170,18 +184,18 @@ refresh_services_policy_rate = {
 	set_variable = { pol_services_industry_repair_factor = { value = public_services_level_value multiply = 0.025 add = -0.25 } }
 	set_variable = { pol_services_political_power_factor = { value = public_services_level_value multiply = 0.01 add = -0.1 } }
 	set_variable = { pol_services_production_speed_buildings_factor = { value = public_services_level_value multiply = 0.005 add = -0.05 } }
-	set_variable = { pol_services_public_services_spending_modifier = { value = public_services_level_value multiply = 0.05 min = 0.001 } }
+	set_variable = { pol_services_public_services_spending_modifier = { value = public_services_level_value multiply = 0.05 max = 0.001 } }
 	set_variable = { pol_services_resources_factor = { value = public_services_level_value multiply = 0.1 add = -0.1 } }
 	clamp_variable = { var = pol_services_resources_factor min = 0 max = 0.2 }
 	add_dynamic_modifier = { modifier = cwic_policy_services }
 	force_update_dynamic_modifier = yes
 }
 increase_service_policy = {
-	if = { limit = { check_variable = { public_services_level_value < 20 } } add_to_variable = { public_services_level_value = 1 } refresh_services_policy_rate = yes }
+	if = { limit = { check_variable = { public_services_level_value < 20 } } custom_effect_tooltip = cwic_step_public_services_up_tt hidden_effect = { add_to_variable = { public_services_level_value = 1 } refresh_services_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 decrease_service_policy = {
-	if = { limit = { check_variable = { public_services_level_value > 1 } } subtract_from_variable = { public_services_level_value = 1 } refresh_services_policy_rate = yes }
+	if = { limit = { check_variable = { public_services_level_value > 1 } } custom_effect_tooltip = cwic_step_public_services_down_tt hidden_effect = { subtract_from_variable = { public_services_level_value = 1 } refresh_services_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -189,18 +203,18 @@ refresh_policing_policy_rate = {
 	clamp_variable = { var = policing_level_value min = 0 max = 20 }
 	set_variable = { policing_slider_gui = { value = policing_level_value multiply = 8 add = 54 } }
 	set_variable = { pol_policing_party_popularity_stability_factor = { value = policing_level_value multiply = 0.025 add = -0.25 } }
-	set_variable = { pol_policing_policing_spending_modifier = { value = policing_level_value multiply = 0.05 min = 0.001 } }
+	set_variable = { pol_policing_policing_spending_modifier = { value = policing_level_value multiply = 0.05 max = 0.001 } }
 	set_variable = { pol_policing_resistance_damage_to_garrison_on_our_occupied_states = { value = policing_level_value multiply = -0.025 add = 0.25 } }
 	set_variable = { pol_policing_resistance_growth_on_our_occupied_states = { value = policing_level_value multiply = -0.025 add = 0.25 } }
 	add_dynamic_modifier = { modifier = cwic_policy_policing }
 	force_update_dynamic_modifier = yes
 }
 increase_cpi_policy = {
-	if = { limit = { check_variable = { policing_level_value < 20 } } add_to_variable = { policing_level_value = 1 } refresh_policing_policy_rate = yes }
+	if = { limit = { check_variable = { policing_level_value < 20 } } custom_effect_tooltip = cwic_step_policing_up_tt hidden_effect = { add_to_variable = { policing_level_value = 1 } refresh_policing_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 decrease_cpi_policy = {
-	if = { limit = { check_variable = { policing_level_value > 1 } } subtract_from_variable = { policing_level_value = 1 } refresh_policing_policy_rate = yes }
+	if = { limit = { check_variable = { policing_level_value > 1 } } custom_effect_tooltip = cwic_step_policing_down_tt hidden_effect = { subtract_from_variable = { policing_level_value = 1 } refresh_policing_policy_rate = yes } }
 	else = { add_political_power = 50 }
 }
 
@@ -230,10 +244,10 @@ refresh_upper_tax_rate = {
 	force_update_dynamic_modifier = yes
 }
 increase_tax_rate = {
-	if = { limit = { check_variable = { upper_tax_level_value < 19 } } add_to_variable = { upper_tax_level_value = 1 } refresh_upper_tax_rate = yes }
+	if = { limit = { check_variable = { upper_tax_level_value < 19 } } custom_effect_tooltip = cwic_step_upper_tax_up_tt hidden_effect = { add_to_variable = { upper_tax_level_value = 1 } refresh_upper_tax_rate = yes } }
 }
 lower_tax_rate = {
-	if = { limit = { check_variable = { upper_tax_level_value > 1 } } subtract_from_variable = { upper_tax_level_value = 1 } refresh_upper_tax_rate = yes }
+	if = { limit = { check_variable = { upper_tax_level_value > 1 } } custom_effect_tooltip = cwic_step_upper_tax_down_tt hidden_effect = { subtract_from_variable = { upper_tax_level_value = 1 } refresh_upper_tax_rate = yes } }
 }
 
 refresh_corporate_tax_rate = {
@@ -245,10 +259,10 @@ refresh_corporate_tax_rate = {
 	force_update_dynamic_modifier = yes
 }
 increase_corporate_tax_rate = {
-	if = { limit = { check_variable = { corporate_tax_level_value < 19 } } add_to_variable = { corporate_tax_level_value = 1 } refresh_corporate_tax_rate = yes }
+	if = { limit = { check_variable = { corporate_tax_level_value < 19 } } custom_effect_tooltip = cwic_step_corporate_tax_up_tt hidden_effect = { add_to_variable = { corporate_tax_level_value = 1 } refresh_corporate_tax_rate = yes } }
 }
 decrease_corporate_tax_rate = {
-	if = { limit = { check_variable = { corporate_tax_level_value > 1 } } subtract_from_variable = { corporate_tax_level_value = 1 } refresh_corporate_tax_rate = yes }
+	if = { limit = { check_variable = { corporate_tax_level_value > 1 } } custom_effect_tooltip = cwic_step_corporate_tax_down_tt hidden_effect = { subtract_from_variable = { corporate_tax_level_value = 1 } refresh_corporate_tax_rate = yes } }
 }
 
 refresh_lower_middle_tax_rate = {
@@ -260,10 +274,10 @@ refresh_lower_middle_tax_rate = {
 	force_update_dynamic_modifier = yes
 }
 increase_lower_middle_tax_rate = {
-	if = { limit = { check_variable = { lower_middle_tax_level_value < 19 } } add_to_variable = { lower_middle_tax_level_value = 1 } refresh_lower_middle_tax_rate = yes }
+	if = { limit = { check_variable = { lower_middle_tax_level_value < 19 } } custom_effect_tooltip = cwic_step_lower_middle_tax_up_tt hidden_effect = { add_to_variable = { lower_middle_tax_level_value = 1 } refresh_lower_middle_tax_rate = yes } }
 }
 decrease_lower_middle_tax_rate = {
-	if = { limit = { check_variable = { lower_middle_tax_level_value > 1 } } subtract_from_variable = { lower_middle_tax_level_value = 1 } refresh_lower_middle_tax_rate = yes }
+	if = { limit = { check_variable = { lower_middle_tax_level_value > 1 } } custom_effect_tooltip = cwic_step_lower_middle_tax_down_tt hidden_effect = { subtract_from_variable = { lower_middle_tax_level_value = 1 } refresh_lower_middle_tax_rate = yes } }
 }
 
 refresh_lower_tax_rate = {
@@ -275,10 +289,10 @@ refresh_lower_tax_rate = {
 	force_update_dynamic_modifier = yes
 }
 increase_lower_tax_rate = {
-	if = { limit = { check_variable = { lower_tax_level_value < 19 } } add_to_variable = { lower_tax_level_value = 1 } refresh_lower_tax_rate = yes }
+	if = { limit = { check_variable = { lower_tax_level_value < 19 } } custom_effect_tooltip = cwic_step_lower_tax_up_tt hidden_effect = { add_to_variable = { lower_tax_level_value = 1 } refresh_lower_tax_rate = yes } }
 }
 decrease_lower_tax_rate = {
-	if = { limit = { check_variable = { lower_tax_level_value > 1 } } subtract_from_variable = { lower_tax_level_value = 1 } refresh_lower_tax_rate = yes }
+	if = { limit = { check_variable = { lower_tax_level_value > 1 } } custom_effect_tooltip = cwic_step_lower_tax_down_tt hidden_effect = { subtract_from_variable = { lower_tax_level_value = 1 } refresh_lower_tax_rate = yes } }
 }
 
 # Startup: each country's *_startup_rate (set in on_startup_defines.txt) becomes its tax level

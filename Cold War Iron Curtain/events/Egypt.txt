@@ -246,7 +246,7 @@ country_event = {
 			SYR = {
 				if = {
 					limit = { is_in_faction_with = EGY }
-					leave_faction = yes
+					cwic_leave_faction = yes
 				}
 			}
 			declare_war_on = {
@@ -754,17 +754,30 @@ country_event = {
 
 	option = {	#We accept
 		name = egypte.10.a
-		SYR = {
-			every_owned_state = {
-				add_core_of = EGY
+		if = {
+			limit = {
+				tag = SYR
+				country_exists = EGY
+				is_subject = no
+				has_war = no
+				NOT = { has_war_with = EGY }
 			}
-			EGY = { change_tag_from = SYR }
+			SYR = {
+				every_owned_state = {
+					add_core_of = EGY
+				}
+				EGY = { change_tag_from = SYR }
+			}
+			EGY = {
+				set_country_flag = EGY_UAR_ACCEPTED
+				clr_country_flag = EGY_accepted_syrian_secession
+				set_cosmetic_tag = UAR
+				annex_country = { target = SYR transfer_troops = yes }
+				country_event = generic.3
+			}
 		}
-		EGY = {
-			clr_country_flag = EGY_accepted_syrian_secession
-			set_cosmetic_tag = UAR
-			annex_country = { target = SYR transfer_troops = yes }
-			country_event = generic.3
+		else = {
+			if = { limit = { country_exists = EGY } EGY = { set_country_flag = EGY_UAR_DECLINED } }
 		}
 		ai_chance = {
 			factor = 10
@@ -781,7 +794,7 @@ country_event = {
 
 	option = {	#We reject
 		name = egypte.10.b
-		EGY = { country_event = generic.4 }
+		if = { limit = { country_exists = EGY } EGY = { set_country_flag = EGY_UAR_DECLINED country_event = generic.4 } }
 		ai_chance = {
 			factor = 1
 			modifier = {
@@ -871,7 +884,7 @@ country_event = {
 		retire_country_leader = yes
 		create_country_leader = {
 			name = "Hosni Mubarak"
-			picture = "Hosni_Mubarak_90s.png"
+			picture = "gfx/leaders/EGY/Hosni_Mubarak_90s.png"
 			desc = POLITICS_HOSNI_MUBARAK_DESC
 			ideology = liberal_nationalism
 		}
@@ -910,3 +923,109 @@ news_event = {
 	}
 }
 
+#UAR_60s: Soviet Aid. Moscow decides on industrial credits for the Five-Year Plan and the High Dam.
+country_event = {
+	id = egypte.20
+	title = egypte.20.t
+	desc = egypte.20.d
+	picture = GFX_Aswan_Dam_Built
+
+	is_triggered_only = yes
+
+	trigger = {
+		country_exists = EGY
+	}
+
+	option = {	#Extend the credits
+		name = egypte.20.a
+		ai_chance = {
+			factor = 85
+			modifier = {
+				factor = 0
+				has_war_with = EGY
+			}
+		}
+		if = {
+			limit = {
+				country_exists = EGY
+				NOT = { has_war_with = EGY }
+			}
+			custom_effect_tooltip = egypte.20.a_tt
+			save_global_event_target_as = cwic_loan_lender
+			EGY = {
+				set_temp_variable = { purchase_amount_temp = 1 }
+				set_temp_variable = { lender_temp = 11 }
+				set_temp_variable = { loan_interest_temp = 2.5 }
+				set_temp_variable = { loan_years_temp = 12 }
+				set_temp_variable = { loan_no_payout_temp = 0 }
+				cwic_take_loan = yes
+				add_timed_idea = { idea = UAR_soviet_technicians days = 730 }
+				set_country_flag = UAR_SOV_credit_accepted
+				country_event = egypte.2
+			}
+		}
+	}
+	option = {	#Refuse
+		name = egypte.20.b
+		ai_chance = {
+			factor = 15
+		}
+		if = {
+			limit = { country_exists = EGY }
+			EGY = {
+				set_country_flag = UAR_SOV_credit_declined
+				country_event = egypte.3
+			}
+		}
+	}
+}
+
+#UAR_60s: Revitalize the Pan-Arab Movement. Cairo asks each Arab state to stand with it.
+country_event = {
+	id = egypte.21
+	title = egypte.21.t
+	desc = egypte.21.d
+	picture = GFX_UAR_Unification_Generic
+
+	is_triggered_only = yes
+
+	trigger = {
+		country_exists = EGY
+		NOT = { has_war_with = EGY }
+	}
+
+	option = {	#Stand with Cairo
+		name = egypte.21.a
+		ai_chance = {
+			factor = 50
+			modifier = {
+				factor = 2
+				has_government = nationalist
+			}
+			modifier = {
+				factor = 0.2
+				has_government = monarchism
+			}
+			modifier = {
+				factor = 0.3
+				check_variable = { Sphere_Leader = USA.id }
+			}
+		}
+		custom_effect_tooltip = egypte.21.a_tt
+		set_country_flag = UAR_pan_arab_partner
+		add_opinion_modifier = { target = EGY modifier = small_increase }
+		EGY = {
+			add_opinion_modifier = { target = ROOT modifier = small_increase }
+		}
+	}
+	option = {	#Keep our distance
+		name = egypte.21.b
+		ai_chance = {
+			factor = 50
+		}
+		set_country_flag = UAR_pan_arab_refused
+		EGY = {
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+		}
+	}
+}

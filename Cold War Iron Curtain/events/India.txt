@@ -500,18 +500,21 @@ country_event = {
 	option = {
 		name = india.3.a2
 		if = {
-			limit = {
-				has_country_leader = {
-					name = "Jawaharlal Nehru"
-					ruling_only = yes
+			limit = { OR = { is_ai = no is_historical_focus_on = no } }
+			if = {
+				limit = {
+					has_country_leader = {
+						name = "Jawaharlal Nehru"
+						ruling_only = yes
+					}
 				}
+				retire_country_leader = yes
 			}
-			retire_country_leader = yes
-		}
-		create_country_leader = {
-			name = "Lal Bahadur Shastri"
-			picture = "Lal_Bahadur_Shastri.dds"
-			ideology = social_democrat
+			create_country_leader = {
+				name = "Lal Bahadur Shastri"
+				picture = "Lal_Bahadur_Shastri.dds"
+				ideology = social_democrat
+			}
 		}
 	}
 }
@@ -541,6 +544,28 @@ country_event = {
 
 	option = {
 		name = Tripura.1.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				tag = TWP
+				country_exists = RAJ
+				FROM = { tag = RAJ NOT = { has_war_with = ROOT } }
+				870 = { is_owned_by = ROOT }
+			}
+			FROM = {
+				annex_country = { target = TWP transfer_troops = yes }
+				if = {
+					limit = {
+						870 = { is_owned_by = FROM }
+					}
+					870 = { add_core_of = FROM }
+				}
+			}
+		}
+	}
+	option = {
+		name = Tripura.1.b
+		ai_chance = { factor = 10 }
 	}
 }
 
@@ -584,6 +609,29 @@ country_event = {
 
 	option = {
 		name = india.52.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				tag = PAK
+				country_exists = RAJ
+				FROM = { tag = RAJ NOT = { has_war_with = ROOT } }
+			}
+			add_opinion_modifier = { target = RAJ modifier = small_increase }
+			FROM = {
+				add_opinion_modifier = { target = PAK modifier = small_increase }
+				set_country_flag = RAJ_DELHI_PACT_ACCEPTED
+			}
+		}
+	}
+	option = {
+		name = india.52.b
+		ai_chance = { factor = 10 }
+		if = {
+			limit = {
+				FROM = { tag = RAJ }
+			}
+			FROM = { set_country_flag = RAJ_DELHI_PACT_DECLINED }
+		}
 	}
 }
 
@@ -999,7 +1047,7 @@ country_event = {
 		}
 		create_country_leader = {
 			name = "Morarji Desai"
-			picture = "Morarji_Desai.dds"
+			picture = "desai.dds"
 			ideology = centrism
 		}
 	}
@@ -2213,38 +2261,38 @@ country_event = {
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_2
 			amount = 5000
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = artillery_equipment_3
 			amount = 150
-			producer = CAP
+			producer = USA
 		}
 		if = {
 			limit = {
 				has_dlc = "No Step Back"
 			}
-			CAP = {
+			USA = {
 				cwic_supply_mbt_equipment_5 = yes
 			}
 			add_equipment_to_stockpile = {
 				type = medium_tank_chassis_5
 				amount = 75
-				producer = CAP
-				variant_name = "Tank, Combat, Full Tracked: 105-mm Gun, M60"
+				producer = USA
+				variant_name = "M60 Patton"
 			}
 		}
 		else = {
 			add_equipment_to_stockpile = {
 				type = mbt_equipment_5
 				amount = 75
-				producer = CAP
+				producer = USA
 			}
 		}
 		add_equipment_to_stockpile = {
 			type = jet_multirole_equipment_2
 			amount = 50
-			producer = CAP
+			producer = USA
 		}
 		PAK = {
 			add_opinion_modifier = {
@@ -2308,38 +2356,38 @@ country_event = {
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_2
 			amount = 5000
-			producer = MAO
+			producer = PRC
 		}
 		add_equipment_to_stockpile = {
 			type = artillery_equipment_3
 			amount = 150
-			producer = MAO
+			producer = PRC
 		}
 		if = {
 			limit = {
 				has_dlc = "No Step Back"
 			}
-			MAO = {
+			PRC = {
 				cwic_supply_mbt_equipment_5 = yes
 			}
 			add_equipment_to_stockpile = {
 				type = medium_tank_chassis_5
 				amount = 75
-				producer = MAO
-				variant_name = "MBT IV"
+				producer = PRC
+				variant_name = "WZ121A (ZTZ-69-I)"
 			}
 		}
 		else = {
 			add_equipment_to_stockpile = {
 				type = mbt_equipment_5
 				amount = 75
-				producer = MAO
+				producer = PRC
 			}
 		}
 		add_equipment_to_stockpile = {
 			type = jet_multirole_equipment_2
 			amount = 50
-			producer = MAO
+			producer = PRC
 		}
 		PAK = {
 			add_opinion_modifier = {
@@ -3800,13 +3848,14 @@ country_event = {
 	immediate = { }
 	title = USA_INDIA60s.1.t2
 	desc = USA_INDIA60s.1.d
-	picture = GFX_USA_INDIA60s_1
+	picture = GFX_report_event_generic_army
 
 	is_triggered_only = yes
 
 	option = {
 		name = USA_INDIA60s.1.a2
 		ai_chance = { base = 75 }
+		RAJ = { country_event = { id = USA_INDIA60s.3 days = 30 } }
 		RAJ = {
 			add_opinion_modifier = {
 				target = USA
@@ -3823,6 +3872,7 @@ country_event = {
 	option = {
 		name = USA_INDIA60s.1.b2
 		ai_chance = { base = 25 }
+		RAJ = { country_event = USA_INDIA60s.2 }
 		RAJ = {
 			add_opinion_modifier = {
 				target = USA
@@ -3842,7 +3892,7 @@ country_event = {
 	immediate = { }
 	title = USA_INDIA60s.2.t2
 	desc = USA_INDIA60s.2.d
-	picture = GFX_USA_INDIA60s_2
+	picture = GFX_report_event_generic_soldiers
 
 	is_triggered_only = yes
 
@@ -3856,7 +3906,7 @@ country_event = {
 	immediate = { }
 	title = USA_INDIA60s.3.t2
 	desc = USA_INDIA60s.3.d
-	picture = GFX_USA_INDIA60s_3
+	picture = GFX_report_event_generic_military_parade
 
 	is_triggered_only = yes
 	immediate = {
@@ -3875,29 +3925,29 @@ country_event = {
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_2
 			amount = 2000
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = motorized_equipment_2
 			amount = 750
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = artillery_equipment_3
 			amount = 150
-			producer = CAP
+			producer = USA
 		}
 		if = {
 			limit = {
 				has_dlc = "No Step Back"
 			}
-			CAP = {
+			USA = {
 				cwic_supply_mbt_equipment_2 = yes
 			}
 			add_equipment_to_stockpile = {
 				type = medium_tank_chassis_2
 				amount = 75
-				producer = CAP
+				producer = USA
 				variant_name = "M46 Patton"
 			}
 		}
@@ -3905,7 +3955,7 @@ country_event = {
 			add_equipment_to_stockpile = {
 				type = mbt_equipment_2
 				amount = 75
-				producer = CAP
+				producer = USA
 			}
 		}
 	}
@@ -3914,29 +3964,29 @@ country_event = {
 		add_equipment_to_stockpile = {
 			type = infantry_equipment_2
 			amount = 2000
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = motorized_equipment_2
 			amount = 750
-			producer = CAP
+			producer = USA
 		}
 		add_equipment_to_stockpile = {
 			type = artillery_equipment_3
 			amount = 150
-			producer = CAP
+			producer = USA
 		}
 		if = {
 			limit = {
 				has_dlc = "No Step Back"
 			}
-			CAP = {
+			USA = {
 				cwic_supply_mbt_equipment_2 = yes
 			}
 			add_equipment_to_stockpile = {
 				type = medium_tank_chassis_2
 				amount = 75
-				producer = CAP
+				producer = USA
 				variant_name = "M46 Patton"
 			}
 		}
@@ -3944,19 +3994,19 @@ country_event = {
 			add_equipment_to_stockpile = {
 				type = mbt_equipment_2
 				amount = 75
-				producer = CAP
+				producer = USA
 			}
 		}
 		add_tech_bonus = {
 			name = special_forces_bonus
-			bonus = 1.75
-			uses = 4
+			bonus = 0.5
+			uses = 2
 			category = sf_forces
 		}
 		add_doctrine_cost_reduction = {
 			name = land_doctrine_bonus
-			cost_reduction = 1
-			uses = 2
+			cost_reduction = 0.5
+			uses = 1
 			category = land_doctrine
 		}
 		army_experience = 25
@@ -3968,7 +4018,7 @@ country_event = {
 	immediate = { }
 	title = USA_INDIA60s.4.t2
 	desc = USA_INDIA60s.4.d
-	picture = GFX_USA_INDIA60s_4
+	picture = GFX_report_event_gathering_protest
 
 	is_triggered_only = yes
 
@@ -4932,5 +4982,120 @@ news_event = {
 
 	option = {
 		name = NCO_71.2.a2
+	}
+}
+
+country_event = {
+	id = india.102
+	title = india.102.t
+	desc = india.102.d
+	picture = GFX_delhi_pact
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { tag = NEP country_exists = RAJ }
+	option = {
+		name = india.102.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				tag = NEP
+				country_exists = RAJ
+				FROM = { tag = RAJ NOT = { has_war_with = ROOT } }
+			}
+			FROM = { give_guarantee = NEP }
+		}
+	}
+	option = {
+		name = india.102.b
+		ai_chance = { factor = 10 }
+	}
+}
+
+country_event = {
+	id = india.103
+	title = india.103.t
+	desc = india.103.d
+	picture = GFX_delhi_pact
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { tag = ENG country_exists = RAJ }
+	option = {
+		name = india.103.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				tag = ENG
+				country_exists = RAJ
+				FROM = { tag = RAJ NOT = { has_war_with = ROOT } }
+				733 = { is_owned_by = ROOT }
+			}
+			FROM = { transfer_state = 733 news_event = India.25 }
+		}
+	}
+	option = {
+		name = india.103.b
+		ai_chance = { factor = 10 }
+	}
+}
+
+country_event = {
+	id = india.104
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { date > 1991.6.20 NOT = { has_country_flag = RAJ_hist_rao } }
+			set_country_flag = RAJ_hist_rao
+			create_country_leader = { name = "P. V. Narasimha Rao" picture = "Narasimha Rao.dds" ideology = social_democrat }
+			set_politics = { ruling_party = Social_Democratic }
+		}
+		else_if = {
+			limit = { date > 1990.11.9 date < 1991.6.21 NOT = { has_country_flag = RAJ_hist_shekhar } }
+			set_country_flag = RAJ_hist_shekhar
+			create_country_leader = { name = "Chandra Shekhar" picture = "Chandra_Shekhar.dds" ideology = centrism }
+			set_politics = { ruling_party = centrist }
+		}
+		else_if = {
+			limit = { date > 1989.12.1 date < 1990.11.10 NOT = { has_country_flag = RAJ_hist_vp_singh } }
+			set_country_flag = RAJ_hist_vp_singh
+			create_country_leader = { name = "V. P. Singh" picture = "Singh.dds" ideology = centrism }
+			set_politics = { ruling_party = centrist }
+		}
+		else_if = {
+			limit = { date > 1984.10.30 date < 1989.12.2 NOT = { has_country_flag = RAJ_hist_rajiv } }
+			set_country_flag = RAJ_hist_rajiv
+			create_country_leader = { name = "Rajiv Gandhi" picture = "Rajiv_gandhi.dds" ideology = social_democrat }
+			set_politics = { ruling_party = Social_Democratic }
+		}
+		else_if = {
+			limit = { date > 1980.1.13 date < 1984.10.31 NOT = { has_country_flag = RAJ_hist_indira_return } }
+			set_country_flag = RAJ_hist_indira_return
+			create_country_leader = { name = "Indira Gandhi" picture = "Indira_Gandhi.dds" ideology = social_democrat }
+			set_politics = { ruling_party = Social_Democratic }
+		}
+		else_if = {
+			limit = { date > 1979.7.27 date < 1980.1.14 NOT = { has_country_flag = RAJ_hist_charan } }
+			set_country_flag = RAJ_hist_charan
+			create_country_leader = { name = "Charan Singh" picture = "Charan_Singh_70s.dds" ideology = centrism }
+			set_politics = { ruling_party = centrist }
+		}
+		else_if = {
+			limit = { date > 1977.3.23 date < 1979.7.28 NOT = { has_country_flag = RAJ_hist_desai } }
+			set_country_flag = RAJ_hist_desai
+			create_country_leader = { name = "Morarji Desai" picture = "desai.dds" ideology = centrism }
+			set_politics = { ruling_party = centrist }
+		}
+		else_if = {
+			limit = { date > 1966.1.23 date < 1977.3.24 NOT = { has_country_flag = RAJ_hist_indira } }
+			set_country_flag = RAJ_hist_indira
+			create_country_leader = { name = "Indira Gandhi" picture = "Indira_Gandhi.dds" ideology = social_democrat }
+			set_politics = { ruling_party = Social_Democratic }
+		}
+		else_if = {
+			limit = { date > 1964.5.26 date < 1966.1.24 NOT = { has_country_flag = RAJ_hist_shastri } }
+			set_country_flag = RAJ_hist_shastri
+			create_country_leader = { name = "Lal Bahadur Shastri" picture = "Lal_Bahadur_Shastri.dds" ideology = social_democrat }
+			set_politics = { ruling_party = Social_Democratic }
+		}
 	}
 }

@@ -153,6 +153,10 @@ country_event = {			#April 1978
 	option = {
 		name = AFG_Revolution.9.b
 		set_country_flag = NO_AFG_WAR
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 }
 add_namespace = AFG_War
@@ -694,13 +698,17 @@ country_event = {
 		name = AFG_War.12.a
 		country_event = { id = AFG_War.13 days = 1 }
 		news_event = { id = SOV_AFG.1 days = 1 }
-		complete_national_focus = SOV_FP_Afghanistans_Intervention
+		if = { limit = { has_focus_tree = SOV_Brezhnevite } complete_national_focus = SOV_BRZ_xxv_afghan }
 		USA = {
 			complete_national_focus = USA_70s_The_Soviet_Invasion_of_Afghanistan
 		}
 	}
 	option = {
 		name = AFG_War.12.b
+		ai_chance = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 }country_event = {
 	id = AFG_War.13
@@ -797,7 +805,10 @@ country_event = {
 		}
 		AFG = {
 			add_manpower = 25000
-			country_event = { id = AFG_War.17 days = 50 }
+			if = {
+				limit = { OR = { is_ai = no is_historical_focus_on = no } }
+				country_event = { id = AFG_War.17 days = 50 }
+			}
 		}
 	}
 }
@@ -813,6 +824,7 @@ country_event = {
 
 	option = {
 		name = AFG_War.17.a
+		retire_country_leader = yes
 		create_country_leader = {
 			name = "Mohammad Najibullah"
 			picture = "Mohammad_Najibullah_80s.dds"
@@ -1119,6 +1131,7 @@ country_event = {
 		if = { limit = { has_war_with = AGN } white_peace = AGN }
 		if = { limit = { has_war_with = LOP } white_peace = LOP }
 		if = { limit = { AFG = { is_subject_of = SOV } } end_puppet = AFG }
+		set_global_flag = Afghan_Civil_War_Began	# opens USA80_The_Afghan_Civil_War (1980s CIA tree); nothing set this flag before
 		news_event = AFG_War.34
 	}
 }#Soviet Withdrawal Complete (Global)

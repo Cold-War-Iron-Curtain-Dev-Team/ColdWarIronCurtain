@@ -33,6 +33,10 @@ set_variable = { Progress_ROF_var = 30 }
 set_variable = { Progress_MILDEF_var = 40 }
 set_variable = { Progress_INTDEF_var = 30 }
 
+# The opener is historically precompleted, so seed its normal focus reward once.
+set_country_flag = YUG_INFORMBIRO_OPENING_CREDITED
+add_to_variable = { Progress_INTDEF_var = 5 }
+
 YUG_calc_informbiro_effects = yes
 YUG_calculate_ethnic_opinion_factor = yes
 
@@ -80,12 +84,17 @@ set_research_slots = 3
 add_ideas = {
     YUG_idea_scars_of_the_national_liberation_war_1
 	YUG_anti_soviet
-	YUG_ora
 	UDBA
-	YUG_initial_phase_collectivization
-	socialist_realism
 	YUG_idea_non_allignment_4
 }
+add_timed_idea = { idea = YUG_ora days = 730 }
+set_variable = { THIS.idea_len_@token:YUG_ora = 730 }
+set_variable = { THIS.idea_date_@token:YUG_ora = global.num_days }
+add_timed_idea = { idea = YUG_initial_phase_collectivization days = 600 }
+set_variable = { THIS.idea_len_@token:YUG_initial_phase_collectivization = 600 }
+set_variable = { THIS.idea_date_@token:YUG_initial_phase_collectivization = global.num_days }
+set_temp_variable = { policy_target_temp = 3 }
+swap_media_ideas = yes
 if = {
 	limit = {
 		not = { has_dlc = "Man the Guns"}
@@ -418,9 +427,38 @@ promote_character = {
 }
 
 1980.1.1 = {
+	# 1980 OOB equipment tech prerequisites
+	set_technology = {
+		atgm_0 = 1
+		atgm_1 = 1
+		sam_short_range_0 = 1
+		utility_helicopter_1 = 1
+		jet_CAS6 = 1
+		jet_light1 = 1
+		jet_light2 = 1
+		jet_light4 = 1
+		jet_multirole5 = 1
+		jet_multirole6 = 1
+		jet_recon1 = 1
+		transport4 = 1
+		transport5 = 1
+		popup = no
+	}
+	if = {
+		limit = { has_dlc = "No Step Back" }
+		set_technology = {
+			nsb_iw_armored_vehicles = 1
+			nsb_light_tanks1 = 1
+			nsb_light_tanks2 = 1
+			nsb_ifv_hulls1 = 1
+			popup = no
+		}
+		cwic_create_starting_tank_variants = yes
+	}
+
 	set_country_leader_portrait = {
 		ideology = trotskyism
-		portrait = "GFX/leaders/YUG/Josip_Broz_Tito_80s.dds"
+		portrait = "gfx/leaders/YUG/Josip_Broz_Tito_80s.dds"
 	}
 	oob = "YUG_1980"
 	set_air_oob = YUG_1980_air
@@ -537,10 +575,10 @@ promote_character = {
 			modules = {
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_3
 				fixed_sonar_slot = maritime_sonar_2
-				fixed_ship_engine_slot = sub_engine_alpha_1
+				fixed_ship_engine_slot = sub_engine_1
 				fixed_ship_countermeasure_slot = countermeasures_3
-				front_1_custom_slot = sub_torpedo_small_2
-				front_2_custom_slot = sub_torpedo_large_1
+				front_1_custom_slot = torpedo_small_2
+				front_2_custom_slot = torpedo_large_1
 				mid_1_custom_slot = ship_armament_heavyasm_2
 			}
 		}	
@@ -552,10 +590,10 @@ promote_character = {
 			modules = {
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_3
 				fixed_sonar_slot = maritime_sonar_2
-				fixed_ship_engine_slot = sub_engine_alpha_2
+				fixed_ship_engine_slot = sub_engine_2
 				fixed_ship_countermeasure_slot = countermeasures_3
-				front_1_custom_slot = sub_torpedo_small_1
-				front_2_custom_slot = sub_torpedo_small_1
+				front_1_custom_slot = torpedo_small_1
+				front_2_custom_slot = torpedo_small_1
 				mid_1_custom_slot = ship_armament_asm_1
 			}
 		}
@@ -567,9 +605,9 @@ promote_character = {
 			modules = {
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_3
 				fixed_sonar_slot = maritime_sonar_2
-				fixed_ship_engine_slot = sub_engine_alpha_3
+				fixed_ship_engine_slot = sub_engine_3
 				fixed_ship_countermeasure_slot = countermeasures_3
-				front_1_custom_slot = sub_torpedo_small_2
+				front_1_custom_slot = torpedo_small_2
 				front_2_custom_slot = ship_armament_asm_2
 				mid_1_custom_slot = ship_armament_heavyasm_2
 			}

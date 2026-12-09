@@ -39,7 +39,7 @@ def read_file(path):
     for i, ln in enumerate(lines):
         if not re.match(r'(country_event|news_event)\s*=\s*\{', ln):
             continue
-        ident = re.search(r'\bid\s*=\s*([A-Za-z_]+\.\d+)', '\n'.join(lines[i:i + 12]))
+        ident = re.search(r'\bid\s*=\s*([A-Za-z_][A-Za-z_0-9]*\.\d+)', '\n'.join(lines[i:i + 12]))
         k = i - 1
         com = []
         while k >= 0 and lines[k].lstrip().startswith('#'):

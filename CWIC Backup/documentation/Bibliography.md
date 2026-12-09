@@ -8,553 +8,1752 @@ rebuilt from them and is never edited by hand:
 
 The release test fails when this file no longer matches the comments.
 
-Events with a sources comment: 134. Source entries: 191. Prose notes: 60. Marked as invention: 2.
+Events with a sources comment: 277. Source entries: 829. Prose notes: 22. Marked as invention: 56.
 
-## MKUltra
+## The Cultural and Technological Museum
 
-### `USA_MKUltra_allied_events.txt`
+### `CWIC_Museum_events.txt`
 
-Events with a sources comment: 2.
+Events with a sources comment: 170.
+
+- Adam Engst, "Jobs Named Interim CEO", TidBITS, 22 September 1997. https://tidbits.com/1997/09/22/jobs-named-interim-ceo-2/ . Cross-check: Jobs named interim CEO 'until Apple's board can tap a new CEO, likely before year's end', after serving as 'special advisor' to the board and management for several months
+  - cited by: cwic_museum.58
+- Adam Engst, "System 7.0 in 91", TidBITS, 17 September 1990. https://tidbits.com/1990/09/17/system-7-0-in-91/
+  - cited by: cwic_museum.55
+- Adam Engst, "System Version News", TidBITS, 13 May 1991. https://tidbits.com/1991/05/13/system-version-news/
+  - cited by: cwic_museum.55
+- Adok, "Interview with GORE / Future Crew", Hugi diskmag issue 24, dated 13 December 2001 (telephone interview with Samuli Syvahuoko). https://hugi.scene.org/online/hugi24/demoscene%20interviews%20adok%20interview%20with%20gore.htm. PRIMARY (the founder's own account, retrospective, set down by the interviewer)
+  - cited by: cwic_museum.208
+- Advanced Micro Devices, Inc., Annual Report on Form 10-K405 for fiscal 1999, filed with the US Securities and Exchange Commission 21 March 2000, Items 1 and 2. https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-001494.txt
+  - cited by: cwic_museum.6
+- Advanced Micro Devices, Inc., Form 8-K filed 21 April 2000, Exhibit 99.1 (press release of 12 April 2000 on first-quarter 2000 results). https://www.sec.gov/Archives/edgar/data/2488/0001012870-00-002268.txt
+  - cited by: cwic_museum.6
+- Agency for Cultural Affairs, Media Arts Database, record M724625, "Zeruda no Densetsu Toki no Okarina". https://mediaarts-db.bunka.go.jp/id/M724625
+  - cited by: cwic_museum.209
+- Aketagawa Susumu (the film's sound director) with Iwata Mitsuo (the voice of Kaneda), "Oto Monogatari" column vol. 32, anime.eiga.com (Anime Hack), 2 January 2020, read 2026-12-02. https://anime.eiga.com/news/column/aketagawa_oto/110237/ . PRIMARY (a maker's own account, given in 2020)
+  - cited by: cwic_museum.98
+- Akihiro Yokoi (inventor), Bandai Co., Ltd. and Wiz KK (assignees), "Simulation device for fostering a virtual creature", United States Patent 5,966,526, filed 11 June 1997 (priority 18 March 1997), published 12 October 1999. https://patents.google.com/patent/US5966526A/en . PRIMARY (patent; filed after the launch)
+  - cited by: cwic_museum.78
+- Alain Legault and Janet Matey (Matrox Electronic Systems Ltd., Dorval), "Professional Video Under 32-bit Windows Operating Systems", SMPTE Journal, December 1996, pp. 760-767. https://journal.smpte.org/periodicals/SMPTE%20Journal/105/12/9/07243645.pdf
+  - cited by: cwic_museum.2
+- allcinema, "AKIRA" (Japanese), read 2026-12-02. https://www.allcinema.net/cinema/89993 . SECONDARY (film database)
+  - cited by: cwic_museum.98
+- allcinema, "Bishojo Senshi Sailor Moon" (TV, 1992), database entry, read 2026-12-02. https://www.allcinema.net/cinema/89060 . SECONDARY (film database). Supports (cross-check): "1992/03/07 - 1993/02/27 | Terebi Asahi" (TV Asahi); director Sato Jun'ichi (Junichi Sato)
+  - cited by: cwic_museum.97
+- "Amstrad man puts his stomach on the line for delivery", news item, Your Computer, June 1984, p. 47 (same scan)
+  - cited by: cwic_museum.20
+- Andrew S. Tanenbaum, "Some Notes on the 'Who wrote Linux' Kerfuffle", Release 1.5, Vrije Universiteit Amsterdam, 2004. https://www.cs.vu.nl/~ast/brown/
+  - cited by: cwic_museum.64
+- Andy Hertzfeld, "The Times They Are A-Changin'", folklore.org. https://www.folklore.org/The_Times_They_Are_A-Changin.html
+  - cited by: cwic_museum.150
+- Andy Hertzfeld, "The Times They Are A-Changin'", folklore.org (the Macintosh team member's own published account). https://www.folklore.org/The_Times_They_Are_A-Changin.html
+  - cited by: cwic_museum.50
+- Animate Times, "Bishojo Senshi Sailor Moon" series page (tag 1109), read 2026-12-02. https://www.animatetimes.com/tag/details.php?id=1109 . SECONDARY (anime trade news site)
+  - cited by: cwic_museum.97
+- Animate Times, "Kingyo Chuiho!" (Goldfish Warning!) series page (tag 9139), read 2026-12-02. https://www.animatetimes.com/tag/details.php?id=9139 . SECONDARY
+  - cited by: cwic_museum.97
+- anime.eiga.com, "AKIRA" film page (Japanese), read 2026-12-02. https://anime.eiga.com/movie/102514/ . SECONDARY (film database)
+  - cited by: cwic_museum.98
+- anime.eiga.com, "Meitantei Holmes Aoi Ruby no maki / Kaitei no Zaiho no maki" (Japanese), read 2026-12-02. https://anime.eiga.com/movie/102613/ . SECONDARY
+  - cited by: cwic_museum.94
+- Anime.eiga.com, "Sen to Chihiro no Kamikakushi" (Japanese), read 2026-12-02. https://anime.eiga.com/program/101064/ . SECONDARY
+  - cited by: cwic_museum.75
+- Anime News Network, "Miyazaki's latest film breaks box office records", 22 July 2001 (20:20 EDT). https://www.animenewsnetwork.com/news/2001-07-22/miyazaki's-latest-film-breaks-box-office-records . CONTEMPORARY
+  - cited by: cwic_museum.175
+- Anime News Network, "Sen To Chihiro Breaks Japanese Box Office Record", 25 July 2001. https://animenewsnetwork.com/news/2001-07-25/sen-to-chihiro-breaks-japanese-box-office-record . CONTEMPORARY
+  - cited by: cwic_museum.75
+- Anime News Network, "Sen To Chihiro Breaks Japanese Box Office Record", 25 July 2001. CONTEMPORARY
+  - cited by: cwic_museum.175
+- "AOU '91 Amyuuzumento Ekisupo PREVIEW", Game Machine No. 398, 1 March 1991, p. 12. https://onitama.tv/gamemachine/pdf/19910301p.pdf (PDF page 7). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.96
+- "AOU ekisupo 91: shutten 46-sha no koma kettei" (unsigned report), Game Machine No. 397, 15 February 1991, p. 2, with the floor plan headed "AOU ekisupo 91 kaijo, 2gatsu 26-27nichi, Nihon Konbenshon Sentaa (Makuhari Messe)". https://onitama.tv/gamemachine/pdf/19910215p.pdf (PDF page 2). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.96
+- "Ape Escape" (preview) and "Coming Soon" (release list compiled by Dan Peluso), Official U.S. PlayStation Magazine, vol. 2 no. 9, June 1999, Ziff Davis, as scanned at the Internet Archive (OCR text read). https://archive.org/details/Official_US_PlayStation_Magazine_Volume_2_Issue_9_1999-06_Ziff_Davis_US . CONTEMPORARY (US; the magazine is SCEA's licensed official magazine). Supports "the first PlayStation game that must be played with an analog controller": "Ape Escape is the first PlayStation game to require the use of a Dual Analog controller"; the controls: "The left stick is used to control Spike while the right stick is used to aim your gadgets and weapons"; "the slingshot is fired by pulling back on the right stick, then releasing"; "SCE's own developers in Japan spent more than two years on it": "Ape Escape has been secretly in development in Japan for more than two years"; the North American plan: "Coming Soon ... June ... Ape Escape / SonyCEA / Action"
+  - cited by: cwic_museum.200
+- "Ape Escape" (review, Finals section), NEXT Generation, issue 56, August 1999, Imagine Media, as scanned at the Internet Archive (OCR text read). https://archive.org/details/NextGeneration56Aug1999 . CONTEMPORARY (US)
+  - cited by: cwic_museum.200
+- Apple Computer (AppleLink), "Info on AV Mac", 28 August 1993. https://discmaster.textfiles.com/view/27145/BBS%20In%20A%20Box%20Volume%20X%20(AMUG)%20(January%201994).bin/AMUG%20Info/AppleLink/Info%20on%20AV%20Mac
+  - cited by: cwic_museum.51
+- Apple Computer, data sheet "Macintosh Quadra 840AV", July 1993, "29-July-93". https://discmaster.textfiles.com/view/13455/September%2093.iso/Apple/Apple%20Systems/Apple%20Releases%2093/Quadra%20840AV
+  - cited by: cwic_museum.151
+- Apple Computer, data sheet "Macintosh Quadra 840AV", literature no. L0512LL/A, marked "July 1993" and "29-July-93" (text on the CD-ROM "Ian & Stuart's Australian Mac 1993 September"). https://discmaster.textfiles.com/view/13455/September%2093.iso/Apple/Apple%20Systems/Apple%20Releases%2093/Quadra%20840AV
+  - cited by: cwic_museum.51
+- Apple Computer, Inc., "7.0 Q&A database" (text), dated 26 May 1991, as archived on the CD "BBS in a Box - Trilogy III". https://discmaster.textfiles.com/view/27149/BBS%20in%20a%20box%20-%20Trilogy%20III.iso/Files/System7%20tools/A/7.0%20Q&A%20database%20(text) . Supports (cross-check): "System 7 runs on all Macintosh computers with two megabytes of RAM and a hard drive"; virtual memory on 68030 machines or a 68020 with a PMMU; features including virtual memory, File Sharing, aliases, Balloon Help, TrueType, Publish and Subscribe, Apple events
+  - cited by: cwic_museum.55
+- Apple Computer, Inc., "Apple Board Announces the Resignation of Chairman and CEO Gil Amelio", press release, Cupertino, 9 July 1997, reprinted by MacTech. https://www.mactech.com/1997/07/09/md1-gil-amelio-resigns
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., "Apple Computer, Inc. Agrees to Acquire NeXT Software Inc.", press release, Cupertino, 20 December 1996, filed as Exhibit 99.1 to Apple's Form 8-K (date of report and filing 24 December 1996), SEC EDGAR. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.56
+- Apple Computer, Inc., "Apple Names Steve Jobs Interim CEO", press release, Cupertino, 16 September 1997, filed as Exhibit 99.1 to Apple's Form 8-K (date of report 24 September 1997, date of earliest event reported 16 September 1997, filed 25 September 1997; copy via EDGAR Online). https://d1lge852tjjqow.cloudfront.net/CIK-0000320193/d2292de7-8573-4ea6-b75d-af9235e2375a.pdf
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., keynote and board releases, Macworld Expo, Boston, 6 August 1997, reprinted by MacTech, "Microsoft and Apple Affirm Commitment to Build Next Generation Software for Macintosh". https://www.mactech.com/1997/08/07/md1-apple-keynote-ms-announcement/
+  - cited by: cwic_museum.58
+- Apple Computer, Inc., press release "Apple Anuncia el Mac OS 9" (Spanish-language version for Latin America of Apple's announcement), dateline Cupertino, California, 5 October 1999, Apple Newsroom (Latin America). https://www.apple.com/la/newsroom/1999/10/05Apple-Announces-Mac-OS-9/ . Supports (my translation from the Spanish): "Las nueve poderosas herramientas para la Internet encabezan la lista de mas de 50 nuevas caracteristicas del Mac OS 9" (nine Internet tools head a list of more than 50 new features); Sherlock 2 searching news and people on the Web, with a Shopping channel comparing products and prices; "Diversos usuarios pueden compartir ahora un Macintosh" (several users can now share a Macintosh) with their own files and settings; Voiceprint Password (log in by speaking); Keychain (stores IDs and passwords); Encryption (protects files); Auto Updating (software updates over the Internet); File Sharing over the Internet; "Los requisitos minimos para ejecutar el Mac OS 9 son un computador Apple basado en PowerPC y 32 MB de RAM fisico" (minimum: a PowerPC-based Apple computer and 32 MB of physical RAM). Accents removed here for the ASCII rule
+  - cited by: cwic_museum.59
+- Apple Computer, Inc., press release "Apple Begins Shipping System 7: More Than 100 New Third-Party Products Announced", dateline San Jose, Calif., 13 May 1991, as posted in full to the Usenet group comp.sys.apple2 by Dave Whitney, 13 May 1991, 19:08 GMT (subject "Apple System 7"). https://utzoo.superglobalmegacorp.com/usenet/b220/comp/sys/apple2/16114.txt
+  - cited by: cwic_museum.55
+- Apple Computer, Inc., press release "Apple Introduces Mac OS 8 - Most Significant Macintosh Operating System Release Since 1984", dateline Cupertino, Calif., 22 July 1997, as reprinted by MacTech (MacTech Daily, MD1), 22 July 1997. https://www.mactech.com/1997/07/22/md1-mac-os-8-ships/
+  - cited by: cwic_museum.57
+- Apple Computer, Inc., press release "Apple's Mac OS 9 To Hit Store Shelves This Weekend", dateline Cupertino, California, 22 October 1999, as reprinted by MacTech (MacTech Daily, MD1), 23 October 1999. https://www.mactech.com/1999/10/23/md1-apples-mac-os-9-to-hit-store-shelves-this-weekend/
+  - cited by: cwic_museum.59
+- Apple Computer, Inc., press release, Cupertino, 20 December 1996, Exhibit 99.1 to Form 8-K filed 24 December 1996. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.154
+- Apple Computer, Inc., press release, Cupertino, 20 December 1996, Exhibit 99.1 to Form 8-K, SEC EDGAR. https://www.sec.gov/Archives/edgar/data/0000320193/000032019396000027/0000320193-96-000027.txt
+  - cited by: cwic_museum.156
+- Apple Computer, Inc., "System 7 Upgrade kits" information sheet ("System 7 Information, Upgrade Information for Apple Products"), dated 10 May 1991, AppleLink, as archived on the CD "BBS in a Box - Macintosh - Volume IV" (January 1992). https://discmaster.textfiles.com/view/1963/BBS%20in%20a%20Box%20-%20Macintosh%20-%20Volume%20IV%20(January%201992)%20(BBS%20in%20a%20Box).iso/AMUG%20Info/AppleLink/System%207%20Upgrade%20kits%20for
+  - cited by: cwic_museum.55
+- Apple Computer, "Macintosh Quadra 840AV and Macintosh Centris 660AV", Noah Price, 29 July 1993. https://discmaster.textfiles.com/view/21175/Eagles_Nest_Mac_Collection_Disc_6.TOAST/Other%20Macintosh%20Text/AV_Info
+  - cited by: cwic_museum.151
+- Apple Computer, "Macintosh Quadra 840AV and Macintosh Centris 660AV", prepared by Noah Price, Hardware Design Team, 29 July 1993. https://discmaster.textfiles.com/view/21175/Eagles_Nest_Mac_Collection_Disc_6.TOAST/Other%20Macintosh%20Text/AV_Info
+  - cited by: cwic_museum.51
+- "Artificial Life" feature, Next Generation No. 23, November 1996, Imagine Media (Internet Archive scan, OCR text). https://archive.org/details/NextGeneration23Nov1996_2400
+  - cited by: cwic_museum.23
+- As for cwic_museum.18.d: eBay Inc. Form S-1 (15 July 1998: sole proprietorship formed in September 1995 in San Jose, California by Pierre M. Omidyar; Tufts computer science graduate; Ink Development Corp. co-founder; General Magic developer services engineer; person-to-person online trading); Verisign RDAP record for ebay.com (registered 4 August 1995); Lily Rothman, TIME, 3 September 2015, secondary (founded as AuctionWeb on 3 September 1995 from home); Wikipedia "eBay", secondary (broken laser pointer test listing)
+  - cited by: cwic_museum.118
+- As for cwic_museum.19.d: PayPal, Inc. Form S-1/A (14 February 2002: X.com Corporation incorporated March 1999 by Zip2 co-founder Elon Musk for Internet banking; Confinity, Inc. co-founded December 1998 by Peter Thiel and Max Levchin; PayPal launched October 1999 to send money to any email address from credit card, bank account or balance; 30 March 2000 merger in Palo Alto with X.com surviving, Musk, Thiel and Levchin on the board and Levchin as chief technology officer)
+  - cited by: cwic_museum.119
+- As for cwic_museum.200.d: Famitsu.com PlayStation schedule, June 1999 (Thursday, 24 June 1999; 5,800 yen before tax); SIE PlayStation Blog, 24 June 2019 (date; built for the DualShock; left and right sticks); SIE history page (DualShock: two analogue sticks, dual vibration motors); NEXT Generation, August 1999 ("Developer: SCEI"; "Publisher: SCEA"; "intelligence-increasing Peak Point Helmet"; "a band of minions with similar hats through the professor's time machine"; "snatching up monkeys with a net"); Official U.S. PlayStation Magazine, June 1999 ("the first PlayStation game to require the use of a Dual Analog controller"; left stick for the hero, right stick "to aim your gadgets and weapons"; the slingshot; "in development in Japan for more than two years"; "Coming Soon ... June ... Ape Escape / SonyCEA"); Official U.S. PlayStation Magazine, July 1999 ("the first game to require an analog controller")
+  - cited by: cwic_museum.300
+- As for cwic_museum.203.d: PlayStation Magazine (Japan), 29 October 1998 (on sale 3 September, 5,800 yen; two discs); Famitsu.com PS schedule (Thursday, 5,800 yen before tax); Konami's 25th anniversary pages (1998.9.3; Metal Gear 1987.7.13 on MSX2); Next Generation, April 1998 (Kojima producer and director; avoid being discovered; Alaska, Foxhound, Solid Snake; cinematic); Next Generation, December 1998 (cut sequences in the game engine)
+  - cited by: cwic_museum.303
+- As for cwic_museum.209.d. The American date, the price of 69.95 dollars, the 256-megabit cartridge, one player, the count of deposits, Kyoto, and "the series' first for the Nintendo 64" are from the Nintendo of America press release of 16 November 1998. The Japanese date and the price of 6,800 yen before tax are from the Japan Game Award product line. Child Link's age, the ocarina standing in for magic, Koji Kondo, and Europe following are from Miyamoto's interview in NOM, November 1998
+  - cited by: cwic_museum.309
+- As for cwic_museum.25.d: PayPal, Inc. Form 8-K Exhibit 99.1 (8 July 2002: stock-for-stock acquisition valued at 1.5 billion dollars at 0.39 eBay shares per PayPal share; 46 million eBay users; roughly 60 percent of PayPal volume on eBay; Billpoint phased out; PayPal kept as an independent brand; expected year-end close); PayPal, Inc. Rule 424(b)(1) Prospectus (28 June 2002: 38 countries; Thiel as CEO, Levchin as CTO, Musk as director); PayPal, Inc. Form S-1/A (14 February 2002: 2000 merger of Confinity and X.com); eBay Inc. Schedule 13D (17 July 2002: 7 July 2002 Stockholders Agreement signed by Thiel, Levchin and Musk); eBay Inc. Form S-1 (15 July 1998: Pierre Omidyar's September 1995 founding)
+  - cited by: cwic_museum.125
+- As for cwic_museum.3.d: UPI, Philadelphia, 17 February 1996 (venue, ACM sponsorship, date, ENIAC 1946, 400,000 and 100,000 dollar prizes); IBM History "Deep Blue" ("regular time controls"); Philadelphia Inquirer, 21 February 2025, secondary (37th move, New York State laboratory, IBM scientist relaying moves); Scientific American, 8 March 1996 (32-node parallel processor); Hsu, IEEE Micro 1999 (new chess chip designed at IBM Research; one refutation per bad move); Computer History Museum, "The Minimax Algorithm and Alpha-Beta Pruning"
+  - cited by: cwic_museum.103
+- As for cwic_museum.4.d: Hsu, IEEE Micro 1999 (11 May 1997 resignation, 3.5 to 2.5, RS/6000 SP with 480 chess chips, 200 million positions per second sustained, one refutation per bad move); AP via The Spokesman-Review, 5 May 1997 (Equitable Center in Manhattan, 700,000 dollars of a 1.1 million dollar purse, 200 million positions per second, game 1 and 2 results, 1996 Philadelphia match); IBM History "Deep Blue" (game results, 4 to 2 in 1996)
+  - cited by: cwic_museum.104
+- As for cwic_museum.7.d: Brin and Page, WWW7 / Computer Networks and ISDN Systems 30 (April 1998, Stanford copy: BackRub predecessor, googol name, at least 24 million indexed pages, PageRank link-based ranking); Google Form S-1 (29 April 2004: incorporated in California in September 1998, Stanford PageRank origins); About Google "Our story" (August 1998 100,000 dollar check from Sun co-founder Andy Bechtolsheim, Menlo Park garage); Encyclopaedia Britannica "Google" (4 September 1998 incorporation date)
+  - cited by: cwic_museum.107
+- As for cwic_museum.86.d: Nintendo hardware page (64-bit CPU, 3D Stick); GAME Watch, 23 June 2024 (date, 25,000 yen, the three launch titles and their publishers, successor to the Super Famicom); Famitsu.com N64 release schedule (Sunday, 23 June 1996); Famitsu.com, 23 June 2026 (ROM cartridges)
+  - cited by: cwic_museum.186
+- As for cwic_museum.96.d: Game Machine No. 398, 1 March 1991, p. 23 (Capcom of Osaka; on sale 21 February; board only, operator price 238,000 yen; six buttons for punch and kick at three strengths; eight-way lever; one of eight characters; two-player fights; a much upgraded Street Fighter); Capcom's advertisement, Game Machine No. 397, 15 February 1991, p. 13 (eight characters and their countries: Japan, America, China, Brazil, Russia, India)
+  - cited by: cwic_museum.196
+- As for cwic_museum.99.d: Billboard, 14 November 1992 (launch on 1 November; MZ-1 79,800 yen, MZ-2P 59,800 yen; Sony Music Entertainment (Japan) 88 titles on 1 November); Japan Economic Almanac 1993 (1 November); Focus Japan 1992 (64 mm disc in a protective cartridge); Sony Corporation of America advertisement, Stereo Review, November 1992 (up to 74 minutes of stereo sound; ATRAC bit reduction; "record and re-record again and again"; buffer memory: "music will continue to flow for up to ten seconds" when "shock and vibration" make the laser mistrack)
+  - cited by: cwic_museum.199
+- Asami Rina, "'NINTENDO 64' hatsubai 30-shunen ...", GAME Watch (Impress), 23 June 2026. https://game.watch.impress.co.jp/docs/kikaku/2117929.html . Supports (cross-check): released 23 June 1996; Super Mario 64 and Pilotwings 64 as launch titles; the controller's three grips (left, centre and right) and the 3D Stick on the centre grip
+  - cited by: cwic_museum.86
+- Assembly 1992 C64 results sheet. https://ftp.scene.org/pub/parties/1992/assembly92/info/assembly92_c64_results.txt. Undated archive compilation, SECONDARY
+  - cited by: cwic_museum.206
+- "assembly '92 PC results". https://ftp.scene.org/pub/parties/1992/assembly92/info/asm92res.txt. CONTEMPORARY (undated scene file)
+  - cited by: cwic_museum.206
+- Assembly '93 retrospective "minirep", scene.org, https://files.scene.org/view/mirrors/flerp/.s/Photo.'93/Assembly.'93/Report/minirep.txt. SECONDARY (later retrospective)
+  - cited by: cwic_museum.207
+- Assembly Organizing, "Assemblyn Historia", https://assembly.org/tietoa/historia (undated, read 2 December 2026). SECONDARY (organiser's own history)
+  - cited by: cwic_museum.206, cwic_museum.207
+- Associated Press, "Former Beatle George Harrison hospitalized after stabbing / Paul McCartney shocked by the attack", London, 30 December 1999, as printed in the Deseret News. https://www.deseret.com/1999/12/30/19483080/former-beatle-george-harrison-hospitalized-after-stabbing-br-paul-mccartney-shocked-by-the-attack
+  - cited by: cwic_museum.24
+- Associated Press, London, 30 December 1999, as printed in the Deseret News. https://www.deseret.com/1999/12/30/19483080/former-beatle-george-harrison-hospitalized-after-stabbing-br-paul-mccartney-shocked-by-the-attack
+  - cited by: cwic_museum.124
+- Associated Press, "Sony unveils robot dog", Tokyo, as printed in the Deseret News, 12 May 1999. https://www.deseret.com/1999/5/12/19444973/sony-unveils-robot-dog . CONTEMPORARY (foreign wire). Supports "sold only over the internet": "They will be sold only over the Internet."; cross-check of the 3,000 for Japan and 2,000 for the United States
+  - cited by: cwic_museum.69, cwic_museum.169
+- Associated Press, The Spokesman-Review, 18 August 1995; Microsoft corporate timeline; GCN, 28 August 1995 (URLs as in cwic_museum.52.d). Support: the Start button for launching programs, the taskbar, long file names, Plug and Play
+  - cited by: cwic_museum.152
+- Associated Press, "Windows Ready To Rock 'N' Roll With Stones: Microsoft Offers Mick Jagger Millions For 'Start Me Up'", The Spokesman-Review, 18 August 1995. https://www.spokesman.com/stories/1995/aug/18/windows-ready-to-rock-n-roll-with-stones/
+  - cited by: cwic_museum.52
+- ATI Technologies Inc., Annual Information Form, Exhibit 99.1 to Form 40-F filed with the US Securities and Exchange Commission, 2005, Item 1 "Corporate Structure". https://www.sec.gov/Archives/edgar/data/0001065331/000119439605000182/atiex1_42503.htm
+  - cited by: cwic_museum.1
+- ATI Technologies Inc., Renewal Annual Information Form for the year ended 31 August 2004, dated 14 January 2005, Item 1 (Corporate Structure), exhibit to Form 40-F filed with the US Securities and Exchange Commission. https://sec.gov/Archives/edgar/data/1065331/000119439605000004/ati_ex1.htm
+  - cited by: cwic_museum.72, cwic_museum.73
+- Ayumu Sugaya, "PS 'Silent Hill' ga hatsubai sareta hi", Famitsu.com, 4 March 2022. https://www.famitsu.com/news/202203/04253125.html
+  - cited by: cwic_museum.34
+- Ayumu Sugaya, "PS 'Silent Hill' ga hatsubai sareta hi. Kiri ni tsutsumareta sekai ga chinureta kyofu de yugande iku horror adventure", Famitsu.com, 4 March 2022. https://www.famitsu.com/news/202203/04253125.html
+  - cited by: cwic_museum.35
+- Bandai Co., Ltd. and BANDAI SPIRITS, corporate site, "Rekishi" (history), read 2026-12-02. https://www.bandai.co.jp/corporate/history/ . PRIMARY (maker)
+  - cited by: cwic_museum.78
+- Bandai Co., Ltd., press release "1996nen ni tanjo shita hentekode airashii ikimono 'Tamagotchi' minna ni osewa sare kokunaigai ruikei shukkasu 1-okko toppa" (Tamagotchi passes 100 million units shipped), 28 August 2025, with the attachment "Tamagotchi shinka no rekishi" (history of the Tamagotchi's evolution), p. 4. PDF: https://www.bandainamco.co.jp/files/E38090WEBE38091E38397E383ACE382B9E383AAE383AAE383B_2.pdf (text read from the PDF). PRIMARY (maker, retrospective)
+  - cited by: cwic_museum.78
+- Bandai Co., Ltd., "Tamagotchi" official site, history page ("Rekishi"), read 2026-12-02. https://tamagotchi-official.com/jp/history/ . PRIMARY (maker)
+  - cited by: cwic_museum.78
+- Barbara Rudolph, "Shaken to the Very Core: After months of anger and anguish, Steve Jobs resigns as Apple chairman", TIME, issue of 30 September 1985, Economy and Business. https://content.time.com/time/subscriber/article/0,33009,960002,00.html (full text opened; issue contents at https://content.time.com/time/magazine/0,9263,7601850930,00.html)
+  - cited by: cwic_museum.54
+- Barbara Rudolph, "Shaken to the Very Core", TIME, issue of 30 September 1985. https://content.time.com/time/subscriber/article/0,33009,960002,00.html
+  - cited by: cwic_museum.154
+- Barfly/Extend, "Assembly 1992 Party Report", 1992. https://ftp.scene.org/pub/parties/1992/assembly92/info/assembly92report01.txt. CONTEMPORARY
+  - cited by: cwic_museum.206
+- Beep (Nihon Softbank), August 1987 issue, on sale 8 July 1987 (it gives its October issue as on sale 8 September), present list. https://archive.org/details/beep-1987-08 (OCR text). CONTEMPORARY. Supports the price: "Metaru Gia / taio kishu: MSX2 / teikyo: Konami / teika: 5,800 en", and "tokushu butai no hitori ga Autaa Hebun ni shinnyu shi Metaru Gia o hakai suru" (a member of a special unit goes into Outer Heaven and destroys Metal Gear)
+  - cited by: cwic_museum.201
+- Berkeley Art Museum and Pacific Film Archive (BAMPFA), collection record for "Nausicaa of the Valley of the Wind", 35 mm print, read 2026-12-02. https://bampfa.org/node/183939 . SECONDARY (film archive catalogue)
+  - cited by: cwic_museum.94
+- Bibliotheque nationale de France, authority record "Another world (jeu video)", ark:/12148/cb169157795, updated 17 November 2013. https://catalogue.bnf.fr/ark:/12148/cb169157795
+  - cited by: cwic_museum.67
+- Billboard, 14 November 1992, item "First MD Units Shown" (Google Books volume QhAEAAAAMBAJ, search feed snippets). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.199
+- Bloomberg Business News, "'Geekfest 95' Will Celebrate Windows", The Spokesman-Review, 22 August 1995. https://www.spokesman.com/stories/1995/aug/22/geekfest-95-will-celebrate-windows/
+  - cited by: cwic_museum.152
+- Bloomberg Business News, "'Geekfest 95' Will Celebrate Windows", The Spokesman-Review (Spokane), 22 August 1995. https://www.spokesman.com/stories/1995/aug/22/geekfest-95-will-celebrate-windows/
+  - cited by: cwic_museum.52
+- Bloomberg LEI record (GLEIF data), "Sensori AB (Publ)", previous legal name "Paradox Entertainment AB (publ)", LEI 5493006P5IV3FI6LJQ30. https://lei.bloomberg.com/leis/view/5493006P5IV3FI6LJQ30. SECONDARY (taken from the register)
+  - cited by: cwic_museum.205
+- Blue Backs editorial department (Kodansha), "24-nen mae no kyo, sekaiju de boom ni natta ano petto ikusei game ga hatsubai saremashita" (Science 365 days), gendai.media, 23 November 2020. https://gendai.media/articles/-/76883 . SECONDARY
+  - cited by: cwic_museum.78
+- Blue Backs editorial department (Kodansha), "4 gatsu 21 nichi: Nintendo ga Game Boy wo hatsubai (1989 nen)", gendai.media, 21 April 2019. https://gendai.media/articles/-/64000
+  - cited by: cwic_museum.63
+- BnF authority record ark:/12148/cb169157795. https://catalogue.bnf.fr/ark:/12148/cb169157795
+  - cited by: cwic_museum.167
+- Brian Hoops, "Nostalgia Review: Wrestlemania 4", PWTorch.com (Pro Wrestling Torch, trade press), 3 March 2008. https://www.pwtorch.com/artman2/publish/The_Specialists_34/article_24720.shtml
+  - cited by: cwic_museum.10
+- Brian Nesbitt, "Coin-Operated Corkers!", The One (EMAP Images, London), No. 29, February 1991, p. 20. https://archive.org/details/theone-magazine-29 (OCR text file TheOne_29_Feb_1991_djvu.txt). CONTEMPORARY (British games press)
+  - cited by: cwic_museum.196
+- Brian Nesbitt, "Coin-Operated Corkers!", The One (EMAP Images, London), No. 29, February 1991, p. 20. Internet Archive OCR text: https://archive.org/details/theone-magazine-29 (file TheOne_29_Feb_1991_djvu.txt). CONTEMPORARY (British games press). Supports (cross-check): the game was among the machines at the Amusement Trade Exhibition International (ATEI); "CAPCOM'S eagerly-awaited sequel" to Street Fighter. The OCR is partly garbled; the words quoted here are legible as printed
+  - cited by: cwic_museum.96
+- Cabinet Office (Naikakufu), "Kokumin no shukujitsu ni tsuite" (on the national holidays), read 2026-12-02. https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html . PRIMARY (government)
+  - cited by: cwic_museum.78
+- Capcom Co., Ltd., advertisement for Street Fighter II (with Bowlingo), Game Machine No. 397, 15 February 1991, p. 13 (PDF page 7, left half); the same advertisement in No. 398, 1 March 1991, and No. 400, 1 April 1991, p. 20. https://onitama.tv/gamemachine/pdf/19910215p.pdf and https://onitama.tv/gamemachine/pdf/19910401p.pdf . PRIMARY (maker's advertisement)
+  - cited by: cwic_museum.96
+- Carleton University School of Computer Science, Vintage Computing collection, "Apple Macintosh Quadra 700" (secondary). https://carleton.ca/scs/vintage-computing/item/vin54/
+  - cited by: cwic_museum.51
+- CBR Staff Writer, "Apple Launches Audiovisual Macs, Caspar PlainTalk", Computergram International (now Tech Monitor), dated 28 July 1993. https://www.techmonitor.ai/?p=260387
+  - cited by: cwic_museum.51
+- CBR Staff Writer, "Apple Takes High Risk NeXTSTEP to Securing Its Future", Computer Business Review (Tech Monitor archive), 2 January 1997. https://techmonitor.ai/?p=217287 . Cross-check only: Apple 'gets Jobs as a part-time consultant'; price 'about $400m', with NeXT's '$50m of debt' paid off by Apple
+  - cited by: cwic_museum.56
+- CD Projekt, advertisement, Secret Service, July 1994; archive.org item secretservicemagazine-1994-07, OCR text read. https://archive.org/details/secretservicemagazine-1994-07. CONTEMPORARY, PRIMARY (the firm's own advertisement)
+  - cited by: cwic_museum.204
+- CD Projekt, advertisement, Secret Service (monthly, Warsaw), June 1994; archive.org item secretservicemagazine-1994-06, OCR text read. https://archive.org/details/secretservicemagazine-1994-06. CONTEMPORARY, PRIMARY (the firm's own advertisement)
+  - cited by: cwic_museum.204
+- CD PROJEKT S.A., "History" (English) and "Historia" (Polish), corporate website, section on the 1990s and 1994. https://www.cdprojekt.com/en/capital-group/history/ and https://www.cdprojekt.com/pl/grupa-kapitalowa/historia/. PRIMARY (company's own page, retrospective)
+  - cited by: cwic_museum.204
+- Centre for Computing History, "Sony launches PlayStation in Europe" (museum reference page, secondary). https://www.computinghistory.org.uk/det/57273/Sony-launches-PlayStation-in-Europe/
+  - cited by: cwic_museum.33
+- Centre national du cinema et de l'image animee (CNC), "Eric Chahi: J'avais envie de creer un rythme cinematographique pour Another World", 18 March 2021. https://www.cnc.fr/jeu-video/actualites/eric-chahi---javais-envie-de-creer-un-rythme-cinematographique-pour-another-world_932601
+  - cited by: cwic_museum.67
+- Charles Apple, "Game changer: PlayStation turns 25", The Spokesman-Review, 9 September 2020 (secondary). https://www.spokesman.com/stories/2020/sep/09/game-changer-playstation-turns-25/
+  - cited by: cwic_museum.32
+- Chris Priestman, "Hifumi Kono Is Making The J-Horror Game He Always Wanted To With Project Scissors", Siliconera, 22 October 2014. https://www.siliconera.com/hifumi-kono-making-j-horror-game-always-wanted-project-scissors/ . Supports, in Kono's own words: the original used a point-and-click interface ('We decided to go with a point-and-click interface like the original'); its central concept was running and hiding
+  - cited by: cwic_museum.80
+- Chris Taylor (manual author), Fallout Vault Dweller's Survival Guide (Interplay, 1997; Internet Archive item fallout-1-game-manual, a reissue copy with a Bethesda copyright line on the last page), credits pages A-4 and A-5 and opening pages. https://archive.org/details/fallout-1-game-manual
+  - cited by: cwic_museum.13
+- Christopher V. Sherman, "Movers and Breakers", Next Generation issue 11, November 1995 (contemporary trade press). https://archive.org/download/nextgen-issue-011/Next_Generation_Issue_011_November_1995_djvu.txt
+  - cited by: cwic_museum.32, cwic_museum.33
+- CNC, 18 March 2021. https://www.cnc.fr/jeu-video/actualites/eric-chahi---javais-envie-de-creer-un-rythme-cinematographique-pour-another-world_932601
+  - cited by: cwic_museum.167
+- CNN Style (Prisco, 2019), as above
+  - cited by: cwic_museum.90
+- COMPUTE!, "One Million Sold in One Day", News and Notes, issue 97, June 1988, p. 7 (contemporary). OCR text: https://archive.org/download/1988-JUn-compute-magazine/Compute_Issue_097_1988_JUn_djvu.txt (item https://archive.org/details/1988-JUn-compute-magazine)
+  - cited by: cwic_museum.30
+- Computer Entertainment Supplier's Association, Japan Game Award 1998, grand-prize page for "Zeruda no Densetsu Toki no Okarina". https://awards.cesa.or.jp/1998/zeld.html . The award itself is later than 21 November and is not used. The page's product line is used for the launch facts: platform NINTENDO64; seller Nintendo; "hatsubaibi 1998nen 11gatsu 21nichi"; "kakaku (zeibetsu) 6,800-en" (price before tax, 6,800 yen)
+  - cited by: cwic_museum.209
+- Computer History Museum, "Microsoft Windows 95 launch, New York City", 1995-08-24. https://www.computerhistory.org/revolution/personal-computers/17/303/1209
+  - cited by: cwic_museum.152
+- Computer History Museum, "Microsoft Windows 95 launch, New York City", Revolution exhibition, dated 1995-08-24. https://www.computerhistory.org/revolution/personal-computers/17/303/1209
+  - cited by: cwic_museum.52
+- Computer History Museum, "Oral History of Benny Lau and Lee Lau", interviewed by Douglas Fairbairn, recorded 13 July 2021, CHM ref. X9500.2021, pp. 1-16, 18 and 30 (interviewee's note). https://archive.computerhistory.org/resources/access/text/2022/12/102792249-05-01-acc.pdf
+  - cited by: cwic_museum.1, cwic_museum.72
+- Computer History Museum, "Tetris game cartridge", Revolution exhibition. https://www.computerhistory.org/revolution/computer-games/16/194/811
+  - cited by: cwic_museum.90
+- Computer History Museum, "The Minimax Algorithm and Alpha-Beta Pruning", Mastering the Game exhibition. https://www.computerhistory.org/chess/the-minimax-algorithm-and-alphabeta-pruning/
+  - cited by: cwic_museum.3
+- Computer History Museum, "Warhol & The Computer". https://computerhistory.org/blog/warhol-the-computer/
+  - cited by: cwic_museum.160
+- Computer History Museum, "Warhol & The Computer", CHM blog (secondary, established institution). https://computerhistory.org/blog/warhol-the-computer/
+  - cited by: cwic_museum.60
+- "Computers: Shaking the Apple Tree", TIME, issue of 10 June 1985. https://content.time.com/time/subscriber/article/0,33009,958483,00.html
+  - cited by: cwic_museum.54, cwic_museum.154
+- Computerwoche, 23 November 1984. https://www.computerwoche.de/article/2843663/dafta-mit-lifetest-hacker-knacken-btx-system.html
+  - cited by: cwic_museum.166
+- Computerwoche, "Dafta mit Lifetest: Hacker knacken Btx-System", 23 November 1984 (Cologne dateline). https://www.computerwoche.de/article/2843663/dafta-mit-lifetest-hacker-knacken-btx-system.html
+  - cited by: cwic_museum.66
+- Counter-Strike site (Cliffe and Gooseman), main page with news of 9 April to 7 May 1999, planethalflife.com/counterstrike, archived 8 May 1999. http://web.archive.org/web/19990508130935/http://planethalflife.com/counterstrike/
+  - cited by: cwic_museum.43
+- Counter-Strike site, team page, archived 10 May 2000. http://web.archive.org/web/20000510125159/http://counter-strike.net:80/team.html
+  - cited by: cwic_museum.43, cwic_museum.44, cwic_museum.45
+- Counter-Strike Team and Valve, "Counter-Strike Team Partners with Valve - Version 1.0 to be included in Half-Life update", press release, Kirkland, WA, 12 April 2000, posted in full on counter-strike.net on Wednesday 12 April 2000 under "CS Team & Valve Software", archived 10 May 2000. http://web.archive.org/web/20000510065139/http://counter-strike.net:80/
+  - cited by: cwic_museum.44
+- "CP shisutemu de gureedo appu / Kakutogi 3-bon shobu / Kapukon 'Sutoriito Faitaa II'" (unsigned report), "Wadai no mashin" (machines in the news) column, Game Machine (Amusement Press, Inc., Osaka), No. 398, 1 March 1991, p. 23. https://onitama.tv/gamemachine/pdf/19910301p.pdf (PDF page 12, left half; page scan read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.96
+- Cross-check only: Kawaguchi Jun'ichiro, Mitsuda Kazuhisa, Murakami Hiroshi and Shimizu Toshifumi, "M-V mission no shokai (5-goki kara 8-goki made)", in JAXA special publication "M-V-gata roketto (5-goki kara 8-goki made)", February 2008. https://jaxa.repo.nii.ac.jp/record/5548/files/64112003.pdf . SECONDARY. "MUSES-C tansaki wa, 2003-nen 5-gatsu 9-ka 13-ji 29-fun (Nihon jikan) M-V-5 gouki ni yori wakuseikan kido ni tonyu sare, 'Hayabusa' to meimei sareta" (the MUSES-C probe was put into interplanetary orbit by M-V-5 at 13:29 Japan time on 9 May 2003 and named Hayabusa)
+  - cited by: cwic_museum.76
+- Cross-checks on the date (SECONDARY, retrospective, all read): Kondo Masataka, Bunshun Online, 30 October 2017, https://bunshun.jp/articles/-/4721 ("1987 (Showa 62) nen 10 gatsu 30 nichi, NEC Homu Erekutoronikusu ga ... 'PC Enjin' o hatsubai shita"; "teika wa 2-man 4800-en"; Hudson described as "gemu meka no Hadoson"); Uwaman, Famitsu.com, 30 October 2020, https://www.famitsu.com/news/202010/30208575.html ; Uwaman, Famitsu.com, 30 October 2025, https://www.famitsu.com/article/202510/56155 (HuCARD)
+  - cited by: cwic_museum.95
+- Crystal Dynamics, "Legacy of Kain: Soul Reaver" project page. http://crystaldynamics.com/projects/legacy-of-kain-soul-reaver/
+  - cited by: cwic_museum.115
+- Crystal Dynamics, "Legacy of Kain: Soul Reaver" project page, crystaldynamics.com (redirected from crystald.com). http://crystaldynamics.com/projects/legacy-of-kain-soul-reaver/
+  - cited by: cwic_museum.15
+- Cynthia Morgan, "What's really behind the Windows 95 curtain?", GCN (Government Computer News), 28 August 1995 (contemporary trade press; copy at Route Fifty). https://www.route-fifty.com/digital-government/1995/08/whats-really-behind-the-windows-95-curtain/307795/
+  - cited by: cwic_museum.52
+- Daily Lobo (University of New Mexico student newspaper), article on Atari's video game graveyard (title as given in the URL), January 2007. https://www.dailylobo.com/article/2007/01/ataris_video_game_graveyard_discovered_in_southern_new_mexico_city . SECONDARY (student newspaper, 2007), opened; cross-check only
+  - cited by: cwic_museum.8
+- Dan Alaimo, "Rental supply hurdle comes with Nintendo 64-bit game", Supermarket News, 3 June 1996. https://www.supermarketnews.com/grocery-operations/rental-supply-hurdle-comes-with-nintendo-64-bit-game . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.186
+- Dan Alaimo, "Sony and Sega Surprises Light Up Games Market", Supermarket News, 29 May 1995 (contemporary). https://www.supermarketnews.com/grocery-operations/sony-and-sega-surprises-light-up-games-market
+  - cited by: cwic_museum.32
+- David L. Craddock, "Pause Screen: Gold Standard - How Half-Life's Tech Evolved Shooters", Rocket Jump, serialized by Shacknews, 2017, page 19. https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=19
+  - cited by: cwic_museum.41
+- David L. Craddock, Rocket Jump, page 19, Shacknews, 2017. https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=19
+  - cited by: cwic_museum.42
+- Day of Defeat team, "About" page, dayofdefeatmod.com, archived 1 December 2001. http://web.archive.org/web/20011201164129/http://www.dayofdefeatmod.com/info/about/about.shtml
+  - cited by: cwic_museum.46
+- Day of Defeat team, FAQ, dayofdefeatmod.com, archived 16 December 2001. http://web.archive.org/web/20011216093608/http://www.dayofdefeatmod.com/info/faq/faq.shtml
+  - cited by: cwic_museum.46
+- Day of Defeat team, news posts on dayofdefeatmod.com, 14 and 15 January 2001 ("About DoD Beta 1.1": 'In the meantime, enjoy DoD Beta 1'; "DoD Reviewed!": reviews 'over the past few days'; "Linux Port Released!!!"), archived 13 February 2001. http://web.archive.org/web/20010213201649/http://dayofdefeatmod.com/
+  - cited by: cwic_museum.46
+- Dengeki Online, "Gundam W 30th anniversary project begins ... [Shin Kido Senki Gundam W (Wing)]", 1 April 2025. https://dengekionline.com/article/202504/38563
+  - cited by: cwic_museum.85
+- Dengeki Online, "Otomo Katsuhiro no 'AKIRA' wo rensaiji no jotai de fukkoku shita zenshuban ...", 21 August 2024, read 2026-12-02. https://dengekionline.com/article/202408/14353 . SECONDARY (press, quoting Kodansha's description of the Complete Works edition). Supports (cross-check of the magazine and year): "1982-1983-nen, 28-29-sai no koro no Otomo Katsuhiro ga seisaku shi, toji sokan 2-nenme no Yangu Magajin de hajimeta rensai 'AKIRA'" (the serial AKIRA, made by Otomo at 28 to 29 in 1982-83 and begun in Young Magazine, then in its second year)
+  - cited by: cwic_museum.98
+- Dengeki Online, "Silent Hill" 20th-anniversary column, 4 March 2019. https://dengekionline.com/elem/000/001/888/1888987/
+  - cited by: cwic_museum.34
+- Dengeki Online, "'Silent Hill' kiri to tetsusabi no sekai wo kyokugen no seishin jotai de susunda meisaku horror title kara 20 nen", 4 March 2019. https://dengekionline.com/elem/000/001/888/1888987/
+  - cited by: cwic_museum.35
+- Dengeki PlayStation, "Neptunia VS Sega Hard Girls" series part 3, "16-bit Mega Drive", Dengeki Online, 2 December 2015. https://dengekionline.com/elem/000/001/162/1162055/
+  - cited by: cwic_museum.82
+- Die Zeit no. 49, 30 November 1984, GHI translation. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
+  - cited by: cwic_museum.166
+- DIME editorial team, "36 nen mae ni Dorakue III ga okoshita shakai gensho wo furikaeru", DIME, 14 November 2024 (secondary, retrospective). https://dime.jp/genre/1882287/
+  - cited by: cwic_museum.30
+- "Dreamcast has landed", Intelligence (news) section, NEXT Generation, issue 50, February 1999, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/NextGeneration50Feb1999
+  - cited by: cwic_museum.87
+- "Dreamcast has landed", NEXT Generation, issue 50, February 1999, as scanned at the Internet Archive. https://archive.org/details/NextGeneration50Feb1999
+  - cited by: cwic_museum.187
+- "E3 '99: Back in Hollywood" and "Booth reports", NEXT Generation, issue 55, July 1999, Imagine Media, as scanned at the Internet Archive (OCR text read). https://archive.org/details/NextGeneration55Jul1999 . CONTEMPORARY (US)
+  - cited by: cwic_museum.300
+- E3 report, GameFan, vol. 6 no. 8, August 1998. https://archive.org/details/GamefanVolume6Issue08August1998 (OCR text read). CONTEMPORARY
+  - cited by: cwic_museum.203
+- "E3: That was the show that was" (Intelligence section) and show notes "Metal Gear Solid ... Publisher: Konami", Next Generation, issue 44, August 1998. https://archive.org/details/NextGeneration44Aug1998 (OCR text read). CONTEMPORARY
+  - cited by: cwic_museum.203
+- eBay Inc. and PayPal, Inc., Schedule 13D, filed with the US Securities and Exchange Commission 17 July 2002. https://www.sec.gov/Archives/edgar/data/1103415/000089161802003275/f82978sc13d.htm
+  - cited by: cwic_museum.25
+- eBay Inc., Registration Statement on Form S-1, filed with the US Securities and Exchange Commission 15 July 1998. https://www.sec.gov/Archives/edgar/data/1065088/0001012870-98-001814.txt
+  - cited by: cwic_museum.18, cwic_museum.25
+- eiga.com, "AKIRA" film page (Japanese), read 2026-12-02. https://eiga.com/movie/34459/ . SECONDARY (film database)
+  - cited by: cwic_museum.98
+- eiga.com, film page "Sen to Chihiro no Kamikakushi" (Japanese), read 2026-12-02. https://eiga.com/movie/1639/ . SECONDARY (film database)
+  - cited by: cwic_museum.75
+- eiga.com, "Kaze no Tani no Naushika" film page (Japanese), read 2026-12-02. https://eiga.com/movie/7917/ . SECONDARY (film database)
+  - cited by: cwic_museum.94
+- Emily Yoshida, Grantland, 24 September 2013. https://www.grantland.com/story/_/id/9713372/looking-back-game-myst-20th-anniversary
+  - cited by: cwic_museum.117
+- Emily Yoshida, "Looking back at the game Myst on its 20th anniversary", Grantland, 24 September 2013. https://www.grantland.com/story/_/id/9713372/looking-back-game-myst-20th-anniversary
+  - cited by: cwic_museum.17
+- Encyclopaedia Britannica, "Google". https://www.britannica.com/money/Google-Inc
+  - cited by: cwic_museum.7
+- Eric Chahi, Another World official site, "Genesis". https://www.anotherworld.fr/anotherworld_uk/page_genese.htm
+  - cited by: cwic_museum.67
+- Eric Chahi, Another World official site, "Realisation". https://www.anotherworld.fr/anotherworld_uk/page_realisation.htm
+  - cited by: cwic_museum.67
+- Eric Chahi, Another World official site, "Versions". https://www.anotherworld.fr/anotherworld_uk/page_versions.htm
+  - cited by: cwic_museum.67
+- Eric Chahi, Another World official site, "Versions", "Genesis" and "Realisation" pages. https://www.anotherworld.fr/anotherworld_uk/page_versions.htm, https://www.anotherworld.fr/anotherworld_uk/page_genese.htm, https://www.anotherworld.fr/anotherworld_uk/page_realisation.htm
+  - cited by: cwic_museum.167
+- Eric Talmadge (AP), "Asteroid Probe Launched", CBS News, 9 May 2003. https://www.cbsnews.com/news/asteroid-probe-launched/ . CONTEMPORARY. The samples are to be parachuted down "in a re-entry capsule that reaches the southern Australia town of Woomera two years later". Supports Australia and the capsule
+  - cited by: cwic_museum.76, cwic_museum.176
+- EVA-INFO (official Evangelion information site), works page. https://www.eva-info.jp/works
+  - cited by: cwic_museum.36, cwic_museum.37
+- Evangelion official site, home-video page. https://www.evangelion.jp/ng.html
+  - cited by: cwic_museum.36
+- Famicom Tsushin, No. 35, issue dated 30 October 1987, games feature on Shanghai (leaves 105-106 of the scan). https://archive.org/details/famitsu-0035 . Read in the archive.org OCR text only (not as an image). CONTEMPORARY
+  - cited by: cwic_museum.95
+- Famitsu.com game database, "Clock Tower [SFC]" (title page), Kadokawa Game Linkage, read 2026-12-01. https://www.famitsu.com/games/t/15473/
+  - cited by: cwic_museum.80
+- Famitsu.com, "'Kessen' 25 shunen ... [Kyo wa nan no hi?]", by Uwaman, 4 March 2025. https://www.famitsu.com/article/202503/35072 . SECONDARY (trade press, retrospective)
+  - cited by: cwic_museum.74
+- Famitsu.com, "Poketto Monsutaa Aka, Midori" (game database entry), read 2026-12-02. https://www.famitsu.com/games/t/10914/ . SECONDARY (publisher of Weekly Famitsu). Supports (cross-check): Game Boy, "1996nen 2gatsu 27nichi", "3,900-en + zei", maker Nintendo, RPG
+  - cited by: cwic_museum.77
+- Famitsu.com release schedule, Dreamcast, November 1998, read 2026-12-02. https://www.famitsu.com/schedule/dc/199811
+  - cited by: cwic_museum.87
+- Famitsu.com, release schedule for Nintendo 64, June 1996, read 2026-12-02. https://www.famitsu.com/schedule/n64 (month page famitsu.com/schedule/n64/199606)
+  - cited by: cwic_museum.86
+- Famitsu.com, release schedule for PlayStation, September 1998, read 2026-12-02. https://www.famitsu.com/schedule/ps/199809 . SECONDARY (the magazine publisher's release database)
+  - cited by: cwic_museum.203
+- Famitsu.com, release schedule for Super Famicom ("Hatsubai schedule: SFC"), read 2026-12-02. https://www.famitsu.com/schedule/sfc
+  - cited by: cwic_museum.83
+- Famitsu.com, release schedule for Super Famicom, read 2026-12-02. https://www.famitsu.com/schedule/sfc
+  - cited by: cwic_museum.183
+- Famitsu.com release schedule, Mega Drive, October 1988, read 2026-12-02. https://www.famitsu.com/schedule/md/198810
+  - cited by: cwic_museum.82
+- Famitsu.com release schedule, PlayStation, December 1994, read 2026-12-02. https://www.famitsu.com/schedule/ps/199412
+  - cited by: cwic_museum.88
+- Famitsu.com, release schedule, PlayStation, June 1999, read 2026-12-02. https://www.famitsu.com/schedule/ps/199906 . CONTEMPORARY TRADE PRESS (database)
+  - cited by: cwic_museum.200
+- Famitsu.com release schedule, Sega Saturn, November 1994, read 2026-12-02. https://www.famitsu.com/schedule/ss
+  - cited by: cwic_museum.84
+- Famitsu.com, Ripusaiton, "AC 'Street Fighter II' 35-shunen ... [Kyo wa nan no hi?]", 7 March 2026. https://www.famitsu.com/article/202603/67761 . SECONDARY. Supports only the alternative date (7 March 1991, start of operation in game centres) and that Ryu and Ken return from the first game; not used for the exhibit date
+  - cited by: cwic_museum.96
+- Famitsu, "Kyo wa nan no hi" feature, February 2025. https://www.famitsu.com/article/202502/32633
+  - cited by: cwic_museum.30
+- Famitsu, release schedule, Game Boy, April 1989. https://www.famitsu.com/schedule/gb/198904
+  - cited by: cwic_museum.63, cwic_museum.163
+- "FAN ATTACK: Soriddo Sunaku" (continued), MSX FAN, September 1990 issue, about p. 10 (OCR text). CONTEMPORARY, after the day; used only for the nature of the game sold that day: "Soriddo Sunaku to iu gemu wa, kihon-teki ni wa teki ni mitsukatte wa ikenai, to iu no ga daizentei da" (the basic premise of Solid Snake is that you must not be found by the enemy)
+  - cited by: cwic_museum.202
+- "FAN ATTACK: Soriddo Sunaku" (feature with preview, unsigned), MSX FAN, July 1990 issue, on sale 8 June 1990, pp. 8-13. https://archive.org/details/MSXFAN199007 (OCR text of the full scan; the feature's title page also rendered from MSXFAN199007_text.pdf and read as an image, where the data box reads "7-gatsu 20-nichi yotei"; the low-resolution text PDF does not allow the body to be read as an image). CONTEMPORARY. Supports the setting and the story (OCR, obvious errors corrected in square brackets): "1990-nendai kohan, kaku no jidai ga owari o tsugeyo to shite ita koro, ... no shokoku Zanjiba Rando ni totsuzen gunji seiken ga tanjo. Kakkoku no haiki tochu no kaku o ubai sekai de yuiitsu kaku buso shita Zanjiba Rando ni, toji wadai ni natta sekiyu o [seisei su]ru biseibutsu, OILIX o [kai]hatsu shita Kio Marufu hakase ga rachi sareta" (in the late 1990s, as the nuclear age was drawing to an end, a military regime suddenly came to power in the small country of Zanzibar Land. It seized the nuclear weapons that countries were in the course of scrapping and became the only nuclear-armed state in the world; Dr. Kio Marufu, who developed OILIX, a much-discussed microorganism that refines oil, was abducted to Zanzibar Land); "moto haiteku fuseiki-sen butai 'FOX HOUND' no ichiin de aru Soriddo Sunaku ni gokuhi ninmu ga kudatta" (a secret mission went to Solid Snake, formerly of the high-tech irregular warfare unit FOX HOUND); "Sunaku wa, tanshin Zanjiba Rando ni norikomu" (Snake goes into Zanzibar Land alone). The recap of the first game (box "Zensaku o chotto shokai", the previous game in brief): "1980-nendai kohan, Minami Afurika ni buso yosai-koku 'OUTER HEAVEN' ga okotta" (in the late 1980s the armed fortress state Outer Heaven arose in South Africa) and the nuclear-armed walking tank "Metaru Gia". The new features: crawling, "hofuku zenshin ga dekiru" and "sukima nado ni mogurikomu koto ga deki" (can crawl, and get into gaps); the radar, "Reda no yuko han'i wa, jibun o chushin to shita 3x3 gamen da" (the radar covers the 3 x 3 screens centred on you), with enemies as white dots; the radio, "aite ga ireba, gazo to onsei ga kaette kuru" (if someone is there, a picture and a voice come back); saving, "Shin 10-bai katorijji no SRAM, disuku, pasuwado de sebu, rodo ga dekiru" (you can save and load with the SRAM of the New 10x Cartridge, with disk or with a password); "4M ROM da mono" (it is a 4M ROM, after all)
+  - cited by: cwic_museum.202
+- Feng-hsiung Hsu, "IBM's Deep Blue Chess Grandmaster Chips", IEEE Micro, March-April 1999, pp. 70-81, via Computer History Museum archive. https://archive.computerhistory.org/projects/chess/related_materials/text/5-4.IBM's_deep_blue_chess_grandmaster_chips/5-4.IBM's_deep_blue_chess_grandmaster_chips.hsu-fh.1999.IEEE.062303055.sm.pdf
+  - cited by: cwic_museum.3, cwic_museum.4
+- Focus Japan, 1992 volume. Google Books volume bJETAQAAMAAJ, search feed snippet. CONTEMPORARY
+  - cited by: cwic_museum.99
+- For Land's post and book: see cwic_museum.21.d (Routledge catalogue for the 1992 book; Wikipedia "Nick Land", secondary, for "lecturer in continental philosophy"; the 1995 Times Higher report above places him in the Warwick group)
+  - cited by: cwic_museum.22
+- For the 1987 game in the second paragraph ("alone", "Outer Heaven", "South Africa", "destroy a weapon called Metal Gear"), see the sources of exhibit 201 (Konami's advertisement in MSX Magazine, June 1987: "hitori de himitsuri ni tekichi ni shinobikomi"; MSX FAN, July 1987; Technopolis, August 1987)
+  - cited by: cwic_museum.202
+- Frances Ann Burns, "Chess king Kasparov beats computer", United Press International, Philadelphia, 17 February 1996. https://www.upi.com/Archives/1996/02/17/Chess-king-Kasparov-beats-computer/8245824533200/
+  - cited by: cwic_museum.3
+- Fraunhofer IIS (Martina Spengler, corporate communications), press release "MP3 wird 10 Jahre", via idw Informationsdienst Wissenschaft, 12 July 2005. https://idw-online.de/de/news121083
+  - cited by: cwic_museum.65
+- Fraunhofer IIS, mp3-history.com Timeline and Technology pages. https://www.mp3-history.com/en/timeline.html and https://www.mp3-history.com/en/technology.html
+  - cited by: cwic_museum.165
+- Fraunhofer IIS, press release "MP3 wird 10 Jahre", idw, 12 July 2005. https://idw-online.de/de/news121083
+  - cited by: cwic_museum.165
+- Fraunhofer IIS, "The mp3 History: Development", mp3-history.com. https://www.mp3-history.com/en/development.html
+  - cited by: cwic_museum.65
+- Fraunhofer IIS, "The mp3 History: Technology", mp3-history.com. https://www.mp3-history.com/en/technology.html
+  - cited by: cwic_museum.65
+- Fraunhofer IIS, "The mp3 History: Timeline", mp3-history.com. https://www.mp3-history.com/en/timeline.html
+  - cited by: cwic_museum.65
+- Fredrik Wester interviewed by DFC Intelligence, "In Interview" (Paradox Interactive), 14 April 2015. https://www.dfcint.com/dossier/?p=13864. SECONDARY
+  - cited by: cwic_museum.205
+- "Full Assembly'92 results, taken from Exotica", https://ftp.scene.org/pub/parties/1992/assembly92/info/fullresults.txt. SECONDARY (compiled from the invitation texts and reports)
+  - cited by: cwic_museum.206
+- Funatsu and Furukawa, PC Watch (Impress), 27 November 1998. https://pc.watch.impress.co.jp/docs/article/981127/dc.htm
+  - cited by: cwic_museum.187
+- Funatsu and Furukawa, "Year-end special: Dreamcast launch! Buying and dismantling", PC Watch (Impress), 27 November 1998. https://pc.watch.impress.co.jp/docs/article/981127/dc.htm . Supports (cross-check from inside the machine on launch day): Hitachi SH4 CPU and NEC "Power VR2 DC" graphics; a Rockwell modem chip; the launch date had been put back a week
+  - cited by: cwic_museum.87
+- funatsu@impress.co.jp, "NTT DoCoMo, keitai kara Intanetto ni akusesu dekiru shin-sabisu o kaishi" (NTT DoCoMo starts a new service giving Internet access from mobile phones), PC Watch (Impress), 25 January 1999 (report of DoCoMo's announcement). https://pc.watch.impress.co.jp/docs/article/990125/docomo.htm . CONTEMPORARY
+  - cited by: cwic_museum.68
+- Funatsu Minoru, "Project Scissors, with the genes of Clock Tower, reveals a little of itself", GAME Watch (Impress), 10 November 2014, photo caption. https://game.watch.impress.co.jp/docs/news/20141110_675225.html
+  - cited by: cwic_museum.80
+- Funatsu, "Sega's Windows CE game machine Dreamcast, price 29,800 yen", PC Watch (Impress), 6 October 1998. https://pc.watch.impress.co.jp/docs/article/981006/sega.htm
+  - cited by: cwic_museum.87
+- Future Crew, README.1ST of Second Reality ('= Second Reality = Copyright (C) 1993 by the Future Crew'), shipped in 2NDREAL1.ZIP and 2NDREAL2.ZIP; text as reproduced by pouet.net, https://www.pouet.net/prod_nfo.php?which=63. PRIMARY
+  - cited by: cwic_museum.207
+- Future Crew, README.1ST of the "Assembly '93 Invitation Intro", 'Released: 15th of June 1993'; text as reproduced by pouet.net, https://www.pouet.net/prod_nfo.php?which=1281. PRIMARY
+  - cited by: cwic_museum.207
+- Future Crew, Second Reality source code and data, published on GitHub 1 August 2013 (public domain, Unlicense), https://github.com/mtuomi/SecondReality. PRIMARY (the group's own 1993 working files). Files read: CREDITS/MAIN.C, the end-credit screens: 'GRAPHICS - MARVEL', 'GRAPHICS - PIXEL', 'GRAPHICS - PIXEL, SKAVEN', 'MUSIC - SKAVEN', 'MUSIC - PURPLE MOTION', 'CODE - WILDFIRE', 'CODE - PSI', 'CODE - TRUG', 'ANIMATION - TRUG', 'RENDERING - TRUG'; DESIGN (Finnish design notes): 'A FUTURE CREW production / First presented at Assembly '93'; CODE: 'Unreal 2 - Coders Info'
+  - cited by: cwic_museum.207
+- G. Raymond, "Shodai Tamagotchi fukkatsu" (the first Tamagotchi revived), ASCII.jp, 15 November 2017. https://ascii.jp/elem/000/001/586/1586998/ . SECONDARY. Supports (cross-check): "Shodai Tamagotchi wa 1996nen 11gatsu 23nichi ni hatsubai" (the first Tamagotchi went on sale on 23 November 1996); "te no hira saizu no tamago-gata hontai no naka de kyarakuta ni gohan ya oyatsu wo agete sodateru osewa asobi" (care play, raising a character inside a palm-sized egg-shaped body by giving it meals and snacks); "osewa wo okotaru to kyarakuta ga shinu" (if care is neglected the character dies); the "(C)BANDAI, WiZ" credit
+  - cited by: cwic_museum.78
+- Game Machine (Amusement Press), No. 385, 1 August 1990, p. 3 (as for cwic_museum.83.d). https://onitama.tv/gamemachine/pdf/19900801p.pdf . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.183
+- Game Machine, No. 385, 1 August 1990, p. 3. https://onitama.tv/gamemachine/pdf/19900801p.pdf
+  - cited by: cwic_museum.186
+- Game Machine No. 399, 15 March 1991, p. 1 ("Medaru geemu-ki tasu") and No. 400, 1 April 1991, p. 10 ("AOU 91 Amyuuzumento Ekisupo shutten naiyo"). https://onitama.tv/gamemachine/pdf/19910315p.pdf , https://onitama.tv/gamemachine/pdf/19910401p.pdf . CONTEMPORARY TRADE PRESS, after the day. Supports (cross-check only, not used in the text): the Expo was held on 26-27 February at Makuhari Messe, Chiba, with 46 exhibitors; Capcom showed Street Fighter II, "'CP shisutemu' dai-juyon-dan to naru kakuto geemu de, kaijo de wa ninki wo hakushita" (a fighting game, CP System's fourteenth, popular at the show)
+  - cited by: cwic_museum.96
+- Game*Spark, "Game 19XX-20XX" 1988 retrospective, 30 April 2019 (secondary). https://www.gamespark.jp/article/2019/04/30/89321.html
+  - cited by: cwic_museum.30
+- GAME Watch (Impress), 21 April 2024. https://game.watch.impress.co.jp/docs/kikaku/1585845.html
+  - cited by: cwic_museum.163
+- Game Watch (Impress), 35th-anniversary feature on Dragon Quest III, 2023. https://game.watch.impress.co.jp/docs/kikaku/1477377.html
+  - cited by: cwic_museum.30
+- GAME Watch (Impress), "[Pure-Sute 2 hatsubai] Manga de furikaeru gemu gyokai: Pureisuteshon 2 ga hatsubai sareta hi (2000-nen 3-gatsu 4-ka)", by Shigihara Moriyuki, 4 March 2025. https://game.watch.impress.co.jp/docs/kikaku/1665494.html . SECONDARY. Corroboration only: launch titles "Rijji Resa V (Namuko)", "drummania (Konami)", "Etanaru Ringu (Furomu Sofutouea)", "A-ressha de Iko 6 (Atodinku)"
+  - cited by: cwic_museum.74
+- GameFan, August 1998, E3 report (archive.org GamefanVolume6Issue08August1998). CONTEMPORARY
+  - cited by: cwic_museum.303
+- GameFan, vol. 3 no. 1, January 1995, news column, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue01January1995
+  - cited by: cwic_museum.184
+- GameSpy, "Day of Defeat" preview, April 2003, archived 4 December 2003. http://web.archive.org/web/20031204165804/http://www.gamespy.com/previews/april03/dayofdefeat/
+  - cited by: cwic_museum.48
+- GameSpy, "Day of Defeat" preview, April 2003 (URL path previews/april03), archived 4 December 2003. http://web.archive.org/web/20031204165804/http://www.gamespy.com/previews/april03/dayofdefeat/
+  - cited by: cwic_museum.47
+- GameSpy, "Day of Defeat" preview (author not shown in the archived copy), April 2003. http://web.archive.org/web/20031204165804/http://www.gamespy.com/previews/april03/dayofdefeat/
+  - cited by: cwic_museum.46
+- GCC, "GCC Releases". https://gcc.gnu.org/releases.html
+  - cited by: cwic_museum.64
+- GDC Vault, "Classic Game Postmortem: Myst", Robyn Miller, GDC 2013. http://www.gdcvault.com/play/1018048/Classic-Game-Postmortem
+  - cited by: cwic_museum.17
+- Geoff Duncan, "Apple Double-Clicks Mac OS 8", TidBITS, 21 July 1997. https://tidbits.com/1997/07/21/apple-double-clicks-mac-os-8/ . Supports (cross-check): release expected that week; CD-ROM version "about $99"; $30 rebate certificate for Mac OS 7.6 owners in the package; 68040 or PowerPC processor and at least 12 MB of physical RAM; all 68030 Macs, including those with upgrade cards, left out; multithreaded Finder, spring-loaded folders, contextual menus, Personal Web Sharing
+  - cited by: cwic_museum.57
+- Geoff Duncan, article on Mac OS 9 installation and compatibility (exact title not recorded; URL slug "mac-os-9-installation-compatibility"), TidBITS, 25 October 1999. https://tidbits.com/1999/10/25/mac-os-9-installation-compatibility/
+  - cited by: cwic_museum.59
+- Geoff Duncan, "Kicking the Tires on Mac OS 8", TidBITS, 28 July 1997. https://tidbits.com/1997/07/28/kicking-the-tires-on-mac-os-8/
+  - cited by: cwic_museum.57
+- Geoff Duncan, "Major Features in Mac OS 9", TidBITS, 25 October 1999. https://tidbits.com/1999/10/25/major-features-in-mac-os-9/ . Supports (cross-check): Sherlock 2 channels including Shopping and News; Multiple Users; Voice Verification by a spoken passphrase; Keychain; Apple File Security encryption
+  - cited by: cwic_museum.59
+- Geoff Duncan, "What System Comes Next?", TidBITS, 6 January 1997. https://tidbits.com/1997/01/06/what-system-comes-next/
+  - cited by: cwic_museum.56, cwic_museum.156
+- George and Ben Beekman, "Myst 1.0", Macworld, March 1994, p. 76, with a mail-order advertisement in the same issue. https://archive.org/details/MacWorld_9403_March_1994
+  - cited by: cwic_museum.117
+- George and Ben Beekman, "Myst 1.0" (review), Macworld, vol. 11 no. 3, March 1994, p. 76; Internet Archive item MacWorld_9403_March_1994 (full text read). https://archive.org/details/MacWorld_9403_March_1994
+  - cited by: cwic_museum.17
+- GKIDS, film page "Nausicaa of the Valley of the Wind" (current North American distributor), read 2026-12-02. https://gkids.com/films/nausicaa-of-the-valley-of-the-wind/ . SECONDARY (licensee). Supports (cross-check of the synopsis): "A thousand years after the Seven Days of Fire destroyed civilization"; "gigantic insects"; "The peaceful Valley of the Wind is nestled on the edge of the Toxic Forest"
+  - cited by: cwic_museum.94
+- GNU Project, "Bash". https://www.gnu.org/software/bash/
+  - cited by: cwic_museum.64
+- GNU Project, Bash page, and GCC Releases. https://www.gnu.org/software/bash/ and https://gcc.gnu.org/releases.html
+  - cited by: cwic_museum.164
+- GOG.com store page, Baldur's Gate: Enhanced Edition. https://www.gog.com/en/game/baldurs_gate_enhanced_edition
+  - cited by: cwic_museum.114
+- GOG.com store page, Baldur's Gate: Enhanced Edition (Beamdog; footer '(c) 1998 BioWare Corp.'). https://www.gog.com/en/game/baldurs_gate_enhanced_edition
+  - cited by: cwic_museum.14
+- GOG.com store page, Fallout. https://www.gog.com/en/game/fallout
+  - cited by: cwic_museum.13
+- GOG.com store page, I Have No Mouth, and I Must Scream (current rights holders Nightdive Studios/Atari). https://www.gog.com/en/game/i_have_no_mouth_and_i_must_scream
+  - cited by: cwic_museum.12
+- GOG.com store page, Planescape: Torment: Enhanced Edition (Beamdog). https://www.gog.com/en/game/planescape_torment_enhanced_edition. Supports, verbatim: 'Sigil is a neutral ground where demons, devas, and races from across the multiverse gather' (quoted in part); 'You are the Nameless One, a hulking figure covered in scars and tattoos' (quoted in part); 'You are prodded awake by Morte, a floating skull and keeper of secrets' (quoted in part); 'What can change the nature of a man?'; the original released in 1999; trademark lines naming Black Isle Studios (Interplay) and 'the BioWare Infinity Engine'. Later storefront; secondary for anything beyond the quoted game text
+  - cited by: cwic_museum.16
+- Google Books record, The Thirst for Annihilation (Taylor & Francis, 1992). https://books.google.fr/books?id=ts7ixS9roP0C&redir_esc=y
+  - cited by: cwic_museum.21
+- Google Groups, comp.os.minix thread "What would you like to see most in minix?". https://groups.google.com/g/comp.os.minix/c/dlNtH7RRrGA
+  - cited by: cwic_museum.64
+- Google Inc., Registration Statement on Form S-1, filed with the US Securities and Exchange Commission 29 April 2004. https://www.sec.gov/Archives/edgar/data/1288776/000119312504073639/ds1.htm
+  - cited by: cwic_museum.7
+- Google, "Our story: From the garage to the Googleplex", About Google. https://about.google/company-info/our-story/
+  - cited by: cwic_museum.7
+- GORE / Future Crew, PANIC.NFO ("Panic", 1993; written before Assembly '93), as reproduced by pouet.net, https://www.pouet.net/prod_nfo.php?which=479. PRIMARY
+  - cited by: cwic_museum.207
+- Graham Kidd, editorial, CRASH, no. 28, May 1986, p. 7. http://www.crashonline.org.uk/28/editrl.htm
+  - cited by: cwic_museum.61, cwic_museum.161
+- Gregg Williams, "The Apple Macintosh Computer", BYTE, February 1984, p. 30. https://archive.org/stream/byte-magazine-1984-02/1984_02_BYTE_09-02_Benchmarks_djvu.txt
+  - cited by: cwic_museum.150
+- Gregg Williams, "The Apple Macintosh Computer", BYTE, vol. 9 no. 2, February 1984, p. 30 (contemporary trade press). https://archive.org/stream/byte-magazine-1984-02/1984_02_BYTE_09-02_Benchmarks_djvu.txt
+  - cited by: cwic_museum.50
+- Gry Komputerowe (Poland), July 2000, reviews section (Recenzje), review of "Dragonfire: The Well of Souls". https://archive.org/details/gry-komputerowe-2000-07. CONTEMPORARY
+  - cited by: cwic_museum.205
+- Gundam official site, "Shin Kido Senki Gundam W 30th anniversary project begins!", 1 April 2025. https://gundam-official.com/feature/gundam-w-30th/news/video-music/01_17044/
+  - cited by: cwic_museum.85
+- Hakuhodo, home page (Japanese), read 2026-12-02. https://www.hakuhodo.co.jp/ (article headline "Sogo kokoku gaisha dakara koso umidaseru ...", what only a general advertising company can create), and Hakuhodo global site https://www.hakuhodo-global.com/ ("Founded in 1895"; "the core agency of Hakuhodo DY Holdings"). PRIMARY
+  - cited by: cwic_museum.94
+- Hank Leukart, "Official" DOOM FAQ v6.666, 10 December 1994. https://stuff.mit.edu/afs/sipb.mit.edu/contrib/idgames/doc/dmfaq666.txt
+  - cited by: cwic_museum.111
+- Hank Leukart, "Official" DOOM FAQ, v6.666, 10 December 1994, idgames docs mirror at MIT. https://stuff.mit.edu/afs/sipb.mit.edu/contrib/idgames/doc/dmfaq666.txt
+  - cited by: cwic_museum.11
+- heise online, "40 years ago: the Btx hack celebrates a happy birthday", November 2024. https://heise.de/-10040281
+  - cited by: cwic_museum.66
+- Hideaki Anno, official biography and works list, khara.co.jp (the creator's own published account). https://www.khara.co.jp/hideakianno/ and https://www.khara.co.jp/hideakianno/works/
+  - cited by: cwic_museum.36
+- Hideaki Anno, official biography, khara.co.jp (creator's own published account). https://www.khara.co.jp/hideakianno/
+  - cited by: cwic_museum.37
+- Hikawa Ryusuke, "[Hikawa Ryusuke ni yoru sakuhin kaisetsu] Hito no no wo kasseika saseru 'AKIRA' no enerugi (zenpen)" (the energy of AKIRA that stimulates the human brain, part 1), Movie Walker Press, 18 May 2020, read 2026-12-02. https://press.moviewalker.jp/news/article/231213/ . SECONDARY (named anime historian)
+  - cited by: cwic_museum.98
+- Hirata Yusuke, interview with Kimura Yumi, Bunshun Online, 7 January 2022, pages 2 and 3. https://bunshun.jp/articles/-/51277?page=2 and ?page=3 . SECONDARY (press)
+  - cited by: cwic_museum.75
+- HISTORY.com Editors, "Apple's '1984' commercial airs during Super Bowl XVIII" (secondary). https://www.history.com/this-day-in-history/january-22/apple-1984-commercial-airs-during-super-bowl-xviii
+  - cited by: cwic_museum.150
+- HISTORY.com Editors, "Apple's '1984' commercial airs during Super Bowl XVIII", This Day in History, 22 January (secondary, established reference). https://www.history.com/this-day-in-history/january-22/apple-1984-commercial-airs-during-super-bowl-xviii
+  - cited by: cwic_museum.50
+- History (UK), "The history of Tetris". https://www.history.co.uk/articles/the-history-of-tetris
+  - cited by: cwic_museum.90
+- HomeLAN Federation, "Day Of Defeat Retail Interview" with John Morello II and Doug Lombardi, 30 April 2003, archived 3 December 2003. http://web.archive.org/web/20031203021850/http://www.homelanfed.com/index.php?id=13879
+  - cited by: cwic_museum.48
+- Hotta Junji, "<<Shuku 30-shunen!>> Tsuki no purinsesu densetsu 'Bishojo Senshi Sailor Moon' ga sekaiju de aisaretsuzukeru riyu to wa" (Celebrating 30 years! Why the legend of the Moon princess, Sailor Moon, goes on being loved around the world), nippon.com, 3 March 2022, read 2026-12-02. https://www.nippon.com/ja/japan-topics/g02035/ ; English version "'Sailor Moon' at 30: A Groundbreaking Series on an Interstellar Scale", 9 March 2022, https://www.nippon.com/en/articles/-/16129 . SECONDARY
+  - cited by: cwic_museum.97
+- IBM, "Deep Blue", IBM History. https://www.ibm.com/history/deep-blue
+  - cited by: cwic_museum.3, cwic_museum.4
+- Ichigaya Kenno, "AIBO EXPO '99 repoto", Impress Watch (mobile news), URL dated 2 November 1999 (no date printed). https://www.watch.impress.co.jp/mobile/news/1999/11/02/aibo.htm . CONTEMPORARY. Cross-check only: "6-gatsu 1-nichi no hatsubaibi ni wa, 25-man-en to iu hontai kakaku nagara, intanetto-jo de gentei hambai sareta 3000-dai o, 20-pun hodo de urikitte shimatte wadai ni natta" (on the day of sale, 1 June, despite a price of 250,000 yen, the 3,000 sold in a limited internet sale were sold out in about 20 minutes and became a talking point)
+  - cited by: cwic_museum.69
+- id Software, DOOM source code (1997), r_bsp.c, w_wad.c. https://github.com/id-Software/DOOM
+  - cited by: cwic_museum.111
+- id Software, DOOM source code (Linux DOOM 1.10, released 1997), files linuxdoom-1.10/r_bsp.c, r_defs.h and w_wad.c. https://github.com/id-Software/DOOM
+  - cited by: cwic_museum.11
+- id Software, DOOM v0.99 shareware distribution as released 10 December 1993 (doom1_0.zip), preserved with id Software's permission in the idgames archive, /idgames/historic/. https://mirrors.lug.mtu.edu/idgames/historic/doom1_0.zip (downloaded and read: FILE_ID.DIZ, SYSOP.DOC, DOOM1_0.DAT, ORDER.FRM, VENDOR.DOC, the DOOM1.WAD directory, and text strings in DOOM.EXE; file dates 10 December 1993)
+  - cited by: cwic_museum.11
+- id Software, DOOM v0.99 shareware release archive, 10 December 1993 (idgames /historic/doom1_0.zip; files read as listed under cwic_museum.11.d). https://mirrors.lug.mtu.edu/idgames/historic/doom1_0.zip
+  - cited by: cwic_museum.111
+- id Software, LICINFO.TXT, Quake shareware v0.91, file dated 21 June 1996. https://discmaster.textfiles.com/view/28849/Fun%20Clicp%20Art%205000.iso/dosprogs/quake/qsw_091.1/LICINFO.TXT
+  - cited by: cwic_museum.40
+- id Software, ORDER.TXT, Quake shareware v0.91, file dated 21 June 1996. https://discmaster.textfiles.com/view/28849/Fun%20Clicp%20Art%205000.iso/dosprogs/quake/qsw_091.1/ORDER.TXT
+  - cited by: cwic_museum.40
+- id Software, README.TXT, Quake shareware v0.91, file dated 21 June 1996, copy on the PC Home 48 cover disc. https://discmaster.textfiles.com/view/28849/Fun%20Clicp%20Art%205000.iso/dosprogs/quake/qsw_091.1/README.TXT
+  - cited by: cwic_museum.40
+- id Software, TECHINFO.TXT, Quake shareware v0.91, file dated 21 June 1996, section "Network Subsystem Documentation". https://discmaster.textfiles.com/view/28849/Fun%20Clicp%20Art%205000.iso/dosprogs/quake/qsw_091.1/TECHINFO.TXT
+  - cited by: cwic_museum.40
+- idgames archive index. https://mirrors.lug.mtu.edu/idgames/historic/00_index.txt
+  - cited by: cwic_museum.111
+- idgames archive index, /idgames/historic/00_index.txt and doom1_0.txt. https://mirrors.lug.mtu.edu/idgames/historic/00_index.txt
+  - cited by: cwic_museum.11
+- Ike Norihiko, "[PS Plus kurashikkusu rebyu] PS 'Saru Getchu'", GAME Watch (Impress), 2 June 2022. https://game.watch.impress.co.jp/docs/feature/1413885.html . SECONDARY (trade press, retrospective). Supports (cross-check): "1999-nen 6-gatsu 24-ka hatsubai"; "kakaku: 5,800-en (zeibetsu)" (price 5,800 yen before tax); "firudo no ido wa hidari no anarogu stikku o tsukatte okonau" (moving about the field is done with the left analog stick); "migi anarogu stikku wa, jissai ni aitemu o shiyo shite kogeki shitari, ami o furu baai ni shiyo suru" (the right analog stick is used to attack with items or swing the net); Kakeru and the time machine that sends him into the past
+  - cited by: cwic_museum.200
+- Inamoto Tetsuya, "Game Boy seitan 35 shunen", GAME Watch (Impress), 21 April 2024. https://game.watch.impress.co.jp/docs/kikaku/1585845.html
+  - cited by: cwic_museum.63
+- Inamoto Tetsuya, GAME Watch (Impress), 13 September 2025. https://game.watch.impress.co.jp/docs/kikaku/2046722.html
+  - cited by: cwic_museum.162
+- Inamoto Tetsuya, "Super Mario Bros. hatsubai 40 shunen", GAME Watch (Impress), 13 September 2025. https://game.watch.impress.co.jp/docs/kikaku/2046722.html
+  - cited by: cwic_museum.62
+- Inamoto Tetsuya, "'Zelda no Densetsu' hatsubai 40-shunen ...", GAME Watch (Impress), 21 February 2026. https://game.watch.impress.co.jp/docs/kikaku/2086758.html
+  - cited by: cwic_museum.81
+- Information Processing Society of Japan, Computer Museum, history page for personal computers, https://museum.ipsj.or.jp/computer/personal/history.html , and "HIT BIT HB-55", https://museum.ipsj.or.jp/computer/personal/0100.html . SECONDARY (learned society). Supports "1983-nen ni Asuki oyobi Maikurosofuto-sha ni yotte kateiyo 8-bitto pasokon no kyotsu kikaku MSX ga teian sare" (in 1983 ASCII and Microsoft proposed MSX, a common standard for 8-bit home computers). Also the Sony HB-55: "1983-nen 11-gatsu kara hatsubai" (on sale from November 1983), "Kakaku wa 54,800-en" (the price is 54,800 yen), CPU "Z-80A soto" (Z80A equivalent)
+  - cited by: cwic_museum.93
+- International Directory of Company Histories, entry "ATI Technologies Inc." (Gale), via Encyclopedia.com (undated online copy). https://www.encyclopedia.com/books/politics-and-business-magazines/ati-technologies-inc
+  - cited by: cwic_museum.72
+- INTERNET Watch (Impress), "Pureisuteshon dotto komu de kokyaku joho ryushutsu" (Customer data leaked at PlayStation.com), reported by okiyama@impress.co.jp, 2 March 2000. https://internet.watch.impress.co.jp/www/article/2000/0302/ps2.htm . CONTEMPORARY. Supports the design fault: the cause was "'gaibu kara no shinnyu' de wa naku, shisutemu sekkei-jo no mondai ni yoru mono" (not an intrusion from outside but a problem in the system design); by guessing the number at the end of an order page's address a customer could see another customer's name, address and order; card numbers were kept in a separate database; SCEI learned of it on the evening of 1 March and had identified those affected by 15.00 on 2 March (a Thursday)
+  - cited by: cwic_museum.74
+- INTERNET Watch (Impress), "Sega's Dreamcast: Web and mail for 29,800 yen", 6 October 1998. https://internet.watch.impress.co.jp/www/article/981006/segadc.htm
+  - cited by: cwic_museum.87
+- InternetNews, "Appeals Court Overturns Microsoft Injunction", 23 June 1998. https://www.internetnews.com/it-management/appeals-court-overturns-microsoft-injunction/
+  - cited by: cwic_museum.53, cwic_museum.153
+- InternetNews, "Complete Text Of DOJ/Microsoft Antitrust Suit", 18 May 1998. https://www.internetnews.com/it-management/complete-text-of-doj-microsoft-antitrust-suit/
+  - cited by: cwic_museum.153
+- InternetNews, "Complete Text Of DOJ/Microsoft Antitrust Suit", 18 May 1998 (text of the Department's announcement). https://www.internetnews.com/it-management/complete-text-of-doj-microsoft-antitrust-suit/
+  - cited by: cwic_museum.53
+- InternetNews, "Windows 98 Makes Commercial Debut", 25 June 1998. https://www.internetnews.com/it-management/windows-98-makes-commercial-debut/
+  - cited by: cwic_museum.53, cwic_museum.153
+- Interplay Productions, Fallout introduction narration, subtitle file NARRATE.TXT extracted from the game files, Internet Archive item fallout-title-sequence ('Fallout Title Sequence', Interplay MVE and subtitle files). https://archive.org/download/fallout-title-sequence/NARRATE.TXT. Supports, verbatim: 'War.' / 'War never changes.' (lines 1-2); petroleum and uranium as the spoils of 21st-century war (lines 7-9); 'For these resources, China would invade Alaska, the US would annex Canada' (line 10, quoted in part); 'In 2077, the storm of world war had come again.' and 'In two brief hours, most of the planet was reduced to cinders.' (lines 11-12); Vault Thirteen 'under a mountain of stone' (lines 15-16)
+  - cited by: cwic_museum.13
+- Interplay Productions, Reference and Troubleshooting Guide (Fallout box, 1997), Internet Archive. https://archive.org/details/fallout-interplay-productions-reference-and-troubleshooting-guide-pc-windows-english
+  - cited by: cwic_museum.16
+- Interplay Productions, Reference and Troubleshooting Guide (in the original Fallout box), Internet Archive item fallout-interplay-productions-reference-and-troubleshooting-guide-pc-windows-english
+  - cited by: cwic_museum.13
+- Ishii Hideo, "'PC Engine' seitan 37-shunen! ...", GAME Watch (Impress), 30 October 2024. https://game.watch.impress.co.jp/docs/kikaku/1634927.html . SECONDARY (trade press, retrospective)
+  - cited by: cwic_museum.95
+- Item signed at the end (the name cannot be read in the OCR), "'Hayabusa' to 'Toranoko'" (Hayabusa and Toranoko), ISAS News No. 267, June 2003, p. 6 (OCR text layer). CONTEMPORARY. It describes the mock sake label made for the launch's performance-calculation book, which gives "toshaku nengetsu 2005-nen 6-gatsu" (arrival June 2005) and "1998SF36 (mokuhyo no showakusei no na)" (1998SF36, the name of the target asteroid). Supports June 2005, with Spaceflight Now
+  - cited by: cwic_museum.76
+- Iwatani Masaki, "Studio Ghibli no creativity management" (Creativity Management at Studio Ghibli Inc.), Tokai Daigaku Kiyo Seiji Keizai Gakubu (Bulletin of Tokai University, School of Political Science and Economics), No. 44 (2012), from p. 179. https://www.u-tokai.ac.jp/uploads/sites/10/2021/03/16_iwatani.pdf . SECONDARY (university bulletin)
+  - cited by: cwic_museum.75
+- Iwatani Masaki, "Studio Ghibli no creativity management", Tokai Daigaku Kiyo Seiji Keizai Gakubu No. 44 (2012), note 5. https://www.u-tokai.ac.jp/uploads/sites/10/2021/03/16_iwatani.pdf . SECONDARY (university bulletin)
+  - cited by: cwic_museum.175
+- iXBT.com, Matrox G400: pervyi vzglyad (transliterated; in English, Matrox G400: a first look; Russian), dated 5 April 1999. https://www.ixbt.com/video/g400_preview.html
+  - cited by: cwic_museum.71
+- iXBT.com (Moscow hardware review site), preview article on the Matrox G200 (Russian), dated 26 May 1998, introduction and feature list. http://www.ixbt.com/video/matroxg200.html
+  - cited by: cwic_museum.70
+- Jacopo Prisco, "Tetris: The Soviet 'mind game' that took over the world", CNN Style, 2019. https://amp.cnn.com/cnn/style/article/tetris-video-game-history
+  - cited by: cwic_museum.89
+- Jane Lee, "Tetris marks 25 years of haunting gamers' dreams", Scientific American (news blog), 2 June 2009. https://www.scientificamerican.com/blog/news-blog/tetris-hits-25-years-of-geometric-d-2009-06-02/
+  - cited by: cwic_museum.89
+- "Japan [at press time]", PSM (Imagine Media, USA), issue 13, September 1998. https://archive.org/details/psm-1998-09-1998 (OCR text read). CONTEMPORARY, on sale before 3 September
+  - cited by: cwic_museum.203
+- Japan Economic Almanac 1993, chronology of 1992. Google Books volume YP4xAAAAMAAJ, search feed snippet. CONTEMPORARY (yearbook)
+  - cited by: cwic_museum.99
+- Japan Electronics Almanac 1992 ('92), Sony entry. Google Books volume Qx5NAQAAIAAJ, search feed snippet. CONTEMPORARY
+  - cited by: cwic_museum.99
+- Japan Media Arts Festival (Agency for Cultural Affairs), award page "METAL GEAR SOLID", 2nd festival, Digital Art (Interactive) division, Excellence Prize, read 2026-12-02. https://www.bunka.go.jp/j-mediaarts-festival/award/single/metal-gear-solid/index.html (English: https://www.bunka.go.jp/j-mediaarts-festival/en/award/single/metal-gear-solid/index-2.html). PRIMARY (government record). Supports only the credit "Kojima Hideo (kantoku / kikaku / kyakuhon)" (director / planning / script), i.e. "written and directed"; the award itself is later and not used
+  - cited by: cwic_museum.303
+- "Japan Now" column, GameFan, vol. 3 no. 2, February 1995, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue02February1995 . Supports (eyewitness): "After lunch on Nov. 22nd (the Saturn's release date), I headed into Akihabara, Tokyo's electronics district, only to find the entire first run of 100,000 Saturns was sold out!"
+  - cited by: cwic_museum.84, cwic_museum.188
+- Japanese Wikipedia, "Kurokku Tawa" (the 1995 game), read 2026-12-01. https://ja.wikipedia.org/wiki/%E3%82%AF%E3%83%AD%E3%83%83%E3%82%AF%E3%82%BF%E3%83%AF%E3%83%BC . SECONDARY, used only as a cross-check: release date 14 September 1995; Human as developer and publisher; Kono as director; Jennifer directed indirectly through click points
+  - cited by: cwic_museum.80
+- Jeff Koke, "Myst", Pyramid no. 8, 1 August 1994. http://www.sjgames.com/pyramid/sample.html?id=801
+  - cited by: cwic_museum.117
+- Jeff Koke, "Myst" (review), Pyramid no. 8 (Steve Jackson Games), 1 August 1994. http://www.sjgames.com/pyramid/sample.html?id=801
+  - cited by: cwic_museum.17
+- Jeremy Peel, "Baldur's Gate: Enhanced Edition interview: Trent Oster on building 'BioWare 0.6 Mark 2'", PCGamesN, updated 29 May 2014. https://www.pcgamesn.com/baldur-s-gate-enhanced-edition-interview-trent-oster-building-bioware-06-mark-2
+  - cited by: cwic_museum.14
+- Jeremy Peel, PCGamesN, Trent Oster interview, 29 May 2014. https://www.pcgamesn.com/baldur-s-gate-enhanced-edition-interview-trent-oster-building-bioware-06-mark-2
+  - cited by: cwic_museum.114
+- Jess Cliffe, "Counter-Strike: A Retrospective In Pictures", copy hosted at web.unbc.ca. https://web.unbc.ca/~ho/Background/Background.htm
+  - cited by: cwic_museum.43
+- Jess Cliffe, "Counter-Strike Beta1 out!!", news post on the Counter-Strike site, Saturday 19 June 1999, as kept in the counter-strike.net news archive, archived 8 March 2001. http://web.archive.org/web/20010308221957/http://www.counter-strike.net/haxornews/arc.html
+  - cited by: cwic_museum.43
+- Jess Cliffe, "CS V1.0 Released!", counter-strike.net, Thursday 9 November 2000, with the text of Valve's announcement by Doug Lombardi; archived 1 December 2000. http://web.archive.org/web/20001201214200/http://counter-strike.net:80/
+  - cited by: cwic_museum.45
+- Jet Propulsion Laboratory, "New asteroid target chosen for Japanese-U.S. mission", news release, 7 August 2000. https://www.jpl.nasa.gov/news/new-asteroid-target-chosen-for-japanese-us-mission/ . PRIMARY (NASA), before the day; used only for the rover that NASA was to supply: "The NASA-built science payload is a rover that will gather and transmit science data to the Japanese spacecraft." The same release gives the target as 1998 SF36 and the return as June 2007
+  - cited by: cwic_museum.176
+- Jim Alley, "Quadra AV", Mac Monitor (newsletter of the Savannah Macintosh Users Group), 1993, written on the day of the announcement ("officially announced today by Apple"). https://discmaster.textfiles.com/view/27145/BBS%20In%20A%20Box%20Volume%20X%20(AMUG)%20(January%201994).bin/Files/Mag/P-S/Quadra%20AV.text!
+  - cited by: cwic_museum.51
+- Jim Alley, "Quadra AV", Mac Monitor, Savannah Macintosh Users Group, 1993. https://discmaster.textfiles.com/view/27145/BBS%20In%20A%20Box%20Volume%20X%20(AMUG)%20(January%201994).bin/Files/Mag/P-S/Quadra%20AV.text!
+  - cited by: cwic_museum.151
+- Jimmy Maher, "A Tale of the Mirror World, Part 6: Total War", The Digital Antiquarian, 21 July 2017. https://www.filfre.net/2017/07/21/
+  - cited by: cwic_museum.90
+- Jimmy Maher, "A Tale of the Mirror World", The Digital Antiquarian, July 2017 (tag archive). https://filfre.net/2017/07
+  - cited by: cwic_museum.90
+- Jimmy Maher, "Alone in the Dark", The Digital Antiquarian, August 2019. https://www.filfre.net/2019/08/alone-in-the-dark/
+  - cited by: cwic_museum.92
+- Jimmy Maher, "Another World", The Digital Antiquarian, June 2018. https://www.filfre.net/2018/06/another-world/
+  - cited by: cwic_museum.67
+- Joel Selvin, interview with Brian Eno, San Francisco Chronicle, 2 June 1996 (as reproduced at moredarkthanshark.org; the SFGate original returns "410 Gone"). https://moredarkthanshark.org/eno_int_sfc-jun96.html
+  - cited by: cwic_museum.52
+- John Carmack, .plan work log 1996 (entries February to June 1996, and 1 July 1996), as collected in the ESWAT john-carmack-plan-archive. https://raw.githubusercontent.com/ESWAT/john-carmack-plan-archive/master/by_year/johnc_plan_1996.txt
+  - cited by: cwic_museum.40
+- John Clute, "Kaze no Tani no Nausicaa", The Encyclopedia of Science Fiction, entry updated 25 May 2026, read 2026-12-02. https://sf-encyclopedia.com/entry/kaze_no_tani_no_nausicaa . SECONDARY (reference work)
+  - cited by: cwic_museum.94
+- John Horgan, "The Deep Blue Team Plots Its Next Move", Scientific American, 8 March 1996. https://www.scientificamerican.com/article/the-deep-blue-team-plots/
+  - cited by: cwic_museum.3
+- John Minson, news column, CRASH, no. 28, May 1986. http://www.crashonline.org.uk/28/news.htm
+  - cited by: cwic_museum.161
+- John Minson, news column, "Sir Clive Sinclair Resigns from the Home Computer Market", CRASH, no. 28, May 1986 (contemporary trade press, written on the day: "John Minson rushed off to the press conference"). http://www.crashonline.org.uk/28/news.htm
+  - cited by: cwic_museum.61
+- John Romero, quoted in David L. Craddock, Rocket Jump: Quake and the Golden Age of First-Person Shooters, chapter serialized by Shacknews, 4 December 2017, page 6 (section "Ecstatic"). https://www.shacknews.com/article/101156/rocket-jump-quake-and-the-golden-age-of-first-person-shooters?page=6
+  - cited by: cwic_museum.40
+- John S. Demott, reported by Michael Moritz and Adam Zagorin, "A New Pac-Man", TIME, issue of 16 July 1984. https://time.com/archive/6884324/a-new-pac-man/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.9
+- Jon Peddie, "ATI 3D Rage: One of the First 'Free-D' Chips", Electronic Design, 4 January 2021. https://www.electronicdesign.com/technologies/embedded/article/21149094/jon-peddie-research-ati-3d-rage-one-of-the-first-free-d-chips
+  - cited by: cwic_museum.72
+- Jonathan Mays, "October Anime Premieres: Day One", Anime News Network, 2 October 2002 (contemporary). https://www.animenewsnetwork.com/news/2002-10-02/october-anime-premieres-day-one
+  - cited by: cwic_museum.39
+- Jonne Valtonen, "Bio", https://jonnevaltonen.com/bio/ (read 2 December 2026). SECONDARY. Supports (picture and notes only): 'As a teenager Valtonen joined the PC demoscene under the name Purple Motion'; he wrote 'one of the two tracker tracks in Second Reality (1993)'; 'born in Turku in 1976 and grew up in Kaarina'
+  - cited by: cwic_museum.207
+- Jorudan Movie, "AKIRA" (Japanese), read 2026-12-02. https://movie.jorudan.co.jp/film/17979/ . SECONDARY (film database)
+  - cited by: cwic_museum.98
+- Jorudan Movie, film pages for "Kaze no Tani no Naushika" and "Meitantei Holmes 'Aoi Ruby no maki' 'Kaitei no Zaiho no maki'" (Japanese), read 2026-12-02. https://movie.jorudan.co.jp/film/17422/ and https://movie.jorudan.co.jp/film/17416/ . SECONDARY (film database)
+  - cited by: cwic_museum.94
+- Kamishima Masaaki, "The Internet functions of the Dreamcast, with mail and chat", INTERNET Watch (Impress), 30 November 1998. https://internet.watch.impress.co.jp/www/article/981130/dricas.htm
+  - cited by: cwic_museum.87
+- Kawachi, "Clock Tower 30th anniversary ... [What day is it today?]", Famitsu.com, 14 September 2025 (re-edit of a post of 14 September 2024). https://www.famitsu.com/article/202509/51962
+  - cited by: cwic_museum.80
+- Kawaguchi Jun'ichiro, "'Hayabusa' no ion enjin un'yo" (Operating Hayabusa's ion engines), "ISAS jijo" column, ISAS News No. 268, July 2003, p. 5 (page rendered and read as an image). CONTEMPORARY (published after the day; used only for the probe's equipment, which was fixed at launch). "Enjin wa zembu de 4-ki ari" (there are four engines in all); "doji ni unten suru daisu wa 3-dai" (three run at the same time)
+  - cited by: cwic_museum.76
+- Kawaguchi Jun'ichiro, "'Hayabusa' no kongo no sukejuru" (Hayabusa's schedule from now on), "ISAS jijo" column, ISAS News No. 267, June 2003, p. 6 (page rendered and read as an image). CONTEMPORARY (one month after the launch, by the project's leader). Supports the ion-engine figures. "'Hayabusa' no ion enjin no suiryoku wa, 1-en-dama de 2-mai-bun hodo no chikara de shika arimasen" (Hayabusa's ion engine thrust is only about the force of two one-yen coins). "1-nenkan kudo suru to, jisoku de 4500 km made no kasoku o suru koto ga dekimasu. Kore ni hitsuyo na 'nenryo' (moyasu wake de wa arimasen ga) wa, 20 kg hodo desu" (running for a year it can accelerate by up to 4,500 km an hour; the 'fuel' needed, though nothing is burnt, is about 20 kg). Not used: Hayabusa is about the size of a light car ("kei-jidosha kurai"); the engines will run almost continuously for about nine months, then stop around March and use Earth's gravity in May (2004)
+  - cited by: cwic_museum.76
+- Kawaguchi Jun'ichiro, "MUSES-C geppo 5: shajo de no junbi susumu" (MUSES-C monthly report 5: preparations advance at the range), ISAS News No. 266, May 2003, p. 6 (same PDF, page read as an image). PRIMARY, CONTEMPORARY (written before the launch). Supports "at Uchinoura": "MUSES-C tansaki ga Uchinoura-cho no KSC ni hannyu sarete" (since the MUSES-C probe was brought to the KSC in Uchinoura town). Supports xenon: "ion enjin de funsha gasu to shite tsukawareru Xe (kisenon) gasu" (xenon gas, used by the ion engines as the gas they expel)
+  - cited by: cwic_museum.76
+- Kazuya Tsurumaki, official works list, khara.co.jp. https://www.khara.co.jp/kazuyatsurumaki/works/
+  - cited by: cwic_museum.36
+- Kimikuni Yasumasa, "Sekai wo sekken shikaketa MD wa iPod no tojo de tsumazuita kanashiki media" (series "Betamax kara PS5 made! Sony seihin eiko seisui monogatari", 13), ASCII.jp, 6 February 2023. https://ascii.jp/elem/000/004/122/4122461/ . SECONDARY (retrospective). Supports (cross-check): "chokkei 6.4cm no chiisana disuku ni, CD to onaji 74-funkan no onsei wo kiroku dekiru 'MD'" (the MD, which records 74 minutes of sound, as a CD does, on a small disc 6.4 cm across); ATRAC ("Adaptive TRansform Acoustic Coding") digital audio compression; "handotai memori wo tsukatta 'shokku puruufu memori'" (the "shock-proof memory", using semiconductor memory); first products "MZ-1", the playback-only "MZ-2P" and the recordable disc "MDW-60"; "MD Walkman 'MZ-1' wa, 1992-nen 11-gatsu ni 8-man 2194-en de hatsubai" (the MZ-1 went on sale in November 1992 at 82,194 yen) and the MZ-2P "mo dojitsu ni 6-man 1594-en de hatsubai" (also on the same day, at 61,594 yen); 88 titles of music software released. 82,194 and 61,594 yen are exactly 79,800 and 59,800 yen with the 3 per cent consumption tax of 1992
+  - cited by: cwic_museum.99
+- Kodama Hiroshi and the editorial department ("Reported by Kodama Hiroshi/Henshubu"), "Keitai denwa de Intanetto! Ki ni naru i-modo to WAP joho" (The Internet on a mobile phone! What to know about i-mode and WAP), INTERNET Watch (Impress), dated ('99/2/22), i.e. 22 February 1999. https://internet.watch.impress.co.jp/www/article/1999/0222/special.htm . CONTEMPORARY (trade press, the day itself)
+  - cited by: cwic_museum.68
+- Kodansha Blue Backs, gendai.media, 21 April 2019. https://gendai.media/articles/-/64000
+  - cited by: cwic_museum.163
+- Kommersant-Vlast, no. 43, 10 November 1991, "Apple prislala velikolepnuyu semerku" (contemporary). https://www.kommersant.ru/doc/1349
+  - cited by: cwic_museum.51
+- Komoto Meiko, "'Bishojo Senshi Sailor Moon' ga anime-kai ni okoshita kakumei: muryo haishin o ki ni kangaeru" (The revolution Sailor Moon brought to the anime world: thoughts on the occasion of its free streaming), Real Sound, carried by Pia, 19 May 2020, read 2026-12-02. https://lp.p.pia.jp/article/news/112406/index.html . SECONDARY
+  - cited by: cwic_museum.97
+- Komoto Meiko, "'Street Fighter II' ga honjitsu de 32-shunen! ...", GAME Watch (Impress), 7 March 2023. https://game.watch.impress.co.jp/docs/kikaku/1483275.html . SECONDARY. Supports only the alternative date ("1991nen 3gatsu 7ka ... ippan kado ga kaishi sareta": general operation began on 7 March 1991) and eight player characters, against two in the first game
+  - cited by: cwic_museum.96
+- Konami Digital Entertainment, "METAL GEAR 25th ANNIVERSARY", page "METAL GEAR 2 SOLID SNAKE" in the section "truth", (c) 2012. https://www.konami.com/mg/archive/mg25th/truth/mg2.html . PRIMARY (the maker's own record), retrospective. Supports the day ("1990.7.20 MSX2") and that Kojima wrote the story: "Sono atsui omoi ni odoroita Kojima kantoku wa, sono hi no uchi ni zokuhen no sutori o kakiage, atarashii kikaku to shite kaisha ni teishutsu shita" (surprised by that passion, director Kojima wrote the sequel's story that same day and submitted it to the company as a new project); the ROM cartridge and sound chip: "ROM katorijji o kioku baitai ni tsukatte iru ... ongen chippu o tsumi" (it uses a ROM cartridge as its medium ... and carries a sound chip); OILIX: "tansaibo sorui OILIX (Oirikkusu)" (OILIX, a single-celled alga). The story's opening places it "21-seiki chokuzen" (just before the 21st century), which agrees with "late 1990s"
+  - cited by: cwic_museum.202
+- Konami Digital Entertainment, "METAL GEAR 25th ANNIVERSARY", page "METAL GEAR" in the section "truth", (c) 2012. https://www.konami.com/mg/archive/mg25th/truth/mg.html . PRIMARY (the maker's own record), retrospective
+  - cited by: cwic_museum.201
+- Konami Digital Entertainment, "METAL GEAR SOLID" page of the METAL GEAR 25th ANNIVERSARY special site (copyright 2012), read 2026-12-02. https://www.konami.com/mg/archive/mg25th/truth/mgs.html . PRIMARY (maker), retrospective
+  - cited by: cwic_museum.203
+- Konami Digital Entertainment, Silent Hill product page (Europe) (maker's own page). https://www.konami.com/games/eu/en/products/silenthill/
+  - cited by: cwic_museum.34
+- Konami Digital Entertainment, the same site, page "METAL GEAR" (2012). https://www.konami.com/mg/archive/mg25th/truth/mg.html . PRIMARY, retrospective. Supports "Hideo Kojima, who directed Metal Gear": "Soko de Kojima Hideo kantoku wa ... 'teki kara toso suru gemu' o kikaku shita" (so director Hideo Kojima planned a game of escaping from the enemy)
+  - cited by: cwic_museum.202
+- Konami Group, corporate history. https://www.konami.com/corporate/ja/history/ . PRIMARY (maker). Supports "of Kobe" (head office in Chuo-ku, Kobe from August 1986; see HOME)
+  - cited by: cwic_museum.201
+- Konami Group Corporation, "Kaisha enkaku" (corporate history), read 2026-12-02. https://www.konami.com/corporate/ja/history/ . PRIMARY
+  - cited by: cwic_museum.203
+- Konami K.K., advertisement, MSX FAN, September 1990 issue, on sale 8 August 1990. https://archive.org/details/msx-fan-1990-09 (OCR text). PRIMARY, CONTEMPORARY, after the day. Supports that the game was on sale: "2+ taio, SCC tosai, 4M ROM, kohyo hatsubai-chu"
+  - cited by: cwic_museum.202
+- Konami K.K. (Konami Kabushiki Kaisha), advertisement "METAL GEAR 2 SOLID SNAKE / Soriddo Sunaku Metaru Gia 2", MSX FAN (Tokuma Shoten Intermedia), August 1990 issue, on sale 8 July 1990 (MSX FAN is on sale on the 8th of each month: "maitsuki 8-ka ni hatsubai shiteru yo", September 1990 issue), inside front cover. https://archive.org/details/MSXFAN199008 (file MSXFAN199008_text.pdf, page 2 rendered and read as an image). PRIMARY (maker's advertisement), CONTEMPORARY. Supports the title, machines, chip, cartridge, day and price: "MSX2 MSX2+ taio / SCC tosai / 4M ROM / 7-gatsu 20-nichi hatsubai / 7,800 en (zeibetsu)" (for MSX2 and MSX2+; SCC on board; 4M ROM; on sale 20 July; 7,800 yen, tax extra); "(c) KONAMI 1990". The copy: "'Soriddo Sunaku' ni futatabi shirei ga hatsudo sareta. 'Sennyu sakusen' dokutoku no kinchokan to rinjokan ga, zenshin ni hajo shurai" (Solid Snake has been given orders again. The tension and sense of being there that belong to an infiltration mission strike the whole body in waves); "'Metaru Gia warudo' ga, futatabi chohatsu suru" (the world of Metal Gear challenges you again). The unit of "4M" as megabits follows Konami's own usage for the 1987 game ("1M bitto", MSX Magazine, June 1987; see exhibit 201)
+  - cited by: cwic_museum.202
+- Konami K.K. (Konami Kabushiki Kaisha), advertisement "Ukete miro!", panel "2. Shinnyu e no chosen", MSX Magazine (ASCII), June 1987 issue, on sale 8 May 1987 (MSX Magazine is "maitsuki 8-ka hatsubai", on sale on the 8th of each month), leaf 22 of the scan. https://archive.org/details/msx-magazine-1987 (file MsxMagazine198706_text.pdf, page 23 rendered and read as an image). PRIMARY (maker's advertisement), CONTEMPORARY. Supports the one-megabit cartridge and "alone": "2. Shinnyu e no chosen. Kinjitsu hatsubai yotei. Metaru Gia" (2. The challenge of infiltration. Coming soon. Metal Gear), with the badges "MSX2 taio" and "1M bitto" (for MSX2; 1 megabit); "Hade na kodo wa tsutsushime! Hitori de himitsuri ni tekichi ni shinobikomi, sumiyaka ni ninmu o suiko seyo! Moshi, kimi ga sonna meirei o kudasaretara do suru ka? Suriru to sasupensu ga uzumaku, masa ni hadoboirudo tatchi no kono issaku. Tatakau bakari ga gemu de wa nai" (No showy moves! Slip alone and in secret into enemy territory and carry out the mission quickly! What would you do if you were given such an order? A hard-boiled game full of thrills and suspense. A game is not only about fighting). The advertiser's block: "Konami Kabushiki Kaisha. Honsha: 101 Tokyo-to Chiyoda-ku Kanda Jimbocho 3-25", with an Osaka branch and a Fukuoka office (see HOME)
+  - cited by: cwic_museum.201
+- Konami (Konami Kogyo), "KONAMI NEWS STATION", a page supplied by the maker in the section "Software House Hot Information", Micom BASIC Magazine (Dempa Shimbunsha), August 1987 issue, on sale 8 July 1987 (the issue gives the September issue as on sale 8 August), p. 297 (leaf 304 of the scan). https://archive.org/details/basic-1987-08 (PDF page rendered and read as an image). PRIMARY (maker's page), CONTEMPORARY
+  - cited by: cwic_museum.201
+- Kuroda Mizuki, "[Impress e-sports club, women's retro game team] Kuroda Mizuki takes on the Super Famicom adventure Clock Tower", PC Watch (Impress), 11 September 2021. https://pc.watch.impress.co.jp/docs/column/retro-game-joshi/1350028.html
+  - cited by: cwic_museum.80
+- Kurt Kalata, "The History of Dragon Quest", Gamasutra / Game Developer, 4 February 2008 (secondary). https://www.gamedeveloper.com/game-platforms/the-history-of-dragon-quest
+  - cited by: cwic_museum.30
+- Kuwamoto Misuzu, "Sony, MD 10-shunen kinen pati wo kaisai", ASCII.jp, 2 September 2002. https://ascii.jp/elem/000/000/333/333155/ . SECONDARY. Supports (cross-check): Sony first sold MD equipment in November 1992 ("Sony ga 1992-nen 11-gatsu ni 'minidisuku (MD)' taio kiki wo hatsubai shite kara")
+  - cited by: cwic_museum.99
+- Laurence Boisson de Chazournes, "Kyoto Protocol to the United Nations Framework Convention on Climate Change", introductory note and procedural history, UN Audiovisual Library of International Law. https://legal.un.org/avl/ha/kpccc/kpccc.html . SECONDARY (UN legal library on a primary instrument)
+  - cited by: cwic_museum.179
+- Laurence Boisson de Chazournes (University of Geneva), introductory note and procedural history, "Kyoto Protocol to the United Nations Framework Convention on Climate Change", United Nations Audiovisual Library of International Law, read 2026-12-02. https://legal.un.org/avl/ha/kpccc/kpccc.html . SECONDARY (UN legal library, scholarly note on a primary instrument). Supports the conference in session on 10 December: the third session of the Conference of the Parties "was held in Kyoto from 1 to 11 December 1997"
+  - cited by: cwic_museum.79
+- Lev Grossman (interviewer), "Tetris at 30: Alexey Pajitnov", Time, 2014. https://time.com/2837390/tetris-at-30-pajitnov-interview/
+  - cited by: cwic_museum.89
+- Level (Romania), no. 33, June 2000, news section (about p. 10), "Airfix Dogfighter - Paradox/Octagon". https://archive.org/details/Level33iun-2000. CONTEMPORARY
+  - cited by: cwic_museum.205
+- Level (Romania), no. 34, July 2000, news section, p. 8, "Mutant Chronicles: Warzone Online - Paradox". https://archive.org/details/Level34iul-2000. CONTEMPORARY
+  - cited by: cwic_museum.205
+- Library of Congress, "Take a Fast Car to the 2025 National Recording Registry", Library of Congress Blog, April 2025. https://blogs.loc.gov/loc/2025/04/take-a-fast-car-to-the-2025-national-recording-registry/
+  - cited by: cwic_museum.52
+- Lily Rothman, "The Small-Scale Story Behind eBay's Big Bucks", TIME, 3 September 2015 (secondary). https://time.com/4013672/ebay-founded-story/
+  - cited by: cwic_museum.18
+- Linus Benedict Torvalds, "What would you like to see most in minix?", Usenet comp.os.minix, header date "25 Aug 91 20:57:08 GMT", from torvalds@klaava.Helsinki.FI; text as reproduced by LWN.net, 2001. https://lwn.net/2001/0823/a/lt-announcement.php3
+  - cited by: cwic_museum.64
+- LOGiN (ASCII), August 1987 issue, price list. https://archive.org/details/login-august-1987 (OCR text). CONTEMPORARY. Supports the cartridge and price: "Metaru Gia R5,800 en MSX2" (R: ROM)
+  - cited by: cwic_museum.201
+- Luc Sala, InfoWorld, 21 November 1983. https://archive.org/details/bub_gb_uy8EAAAAMBAJ . CONTEMPORARY. Supports Microsoft as a U.S. firm ("the U.S. microcomputer firms Microsoft and Spectavideo") and the BASIC ("MSX (Microsoft Extended BASIC) hardware/software standard")
+  - cited by: cwic_museum.193
+- Luc Sala, report from Data Show '83, InfoWorld, 21 November 1983. https://archive.org/details/bub_gb_uy8EAAAAMBAJ (OCR text). CONTEMPORARY. Supports Microsoft as American: "the U.S. microcomputer firms Microsoft and Spectavideo"
+  - cited by: cwic_museum.93
+- Maarten Goldstein, "Half-Life: Counter-Strike Announced", Shacknews, 31 August 2000. https://www.shacknews.com/article/8883/half-life-counter-strike-announced
+  - cited by: cwic_museum.45
+- MacRumors, "36 Years Ago Today, Steve Jobs Unveiled the First Macintosh", 24 January 2020 (secondary). https://www.macrumors.com/2020/01/24/macintosh-36th-anniversary/
+  - cited by: cwic_museum.50
+- MacTech reprint of the release, 21 December 1996. https://www.mactech.com/1996/12/21/md1-apple-acquires-next-software/
+  - cited by: cwic_museum.156
+- MacWEEK, issue of 2 August 1993 (Ric Ford, Special Report; Neil McManus, news). https://discmaster.textfiles.com/view/21176/Eagles_Nest_Mac_Collection_Disc_7.TOAST/MacWEEK/MacWEEK930802/MacWEEK%20News%2008.02.93
+  - cited by: cwic_museum.151
+- Maher, The Digital Antiquarian, June 2018. https://www.filfre.net/2018/06/another-world/
+  - cited by: cwic_museum.167
+- March Stepnik, review of Fallout, PC PowerPlay (Australia) no. 18, November 1997, Internet Archive item PCPowerplay018 (full text). https://archive.org/details/PCPowerplay018
+  - cited by: cwic_museum.13
+- Marcy Soltis, Associated Press, "Deep Blue beats chess master in second game", The Spokesman-Review, 5 May 1997. https://www.spokesman.com/stories/1997/may/05/deep-blue-beats-chess-master-in-second-game/
+  - cited by: cwic_museum.4
+- Mario, "Assembly '92" (Finnish-language report from a scene disk magazine, 1992; it says Assembly '93 will be held 'ensi vuonna' = next year). https://ftp.scene.org/pub/parties/1992/assembly92/info/asm92repsuomi.txt. CONTEMPORARY
+  - cited by: cwic_museum.206
+- Mark MacDonald, "Ape Escape: Sony quietly lets loose one of its best games" (review) and demo-disc page, Official U.S. PlayStation Magazine, vol. 2 no. 10, July 1999, as scanned at the Internet Archive (OCR text read). https://archive.org/details/Official_US_PlayStation_Magazine_Volume_2_Issue_10_1999-07_Ziff_Davis_US . CONTEMPORARY (US). Supports (cross-check): "the first game to require an analog controller"; "Availability Q2 99"; "Analog Compatible Only"; "One of Sony's A-list titles for the summer". Also (not used, for length): "more than 200 monkeys" to capture
+  - cited by: cwic_museum.200
+- Mark Schilling, "Miyazaki smashes own box office record in Japan", Screen Daily, 24 July 2001. CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.175
+- Mark Schilling, "Miyazaki smashes own box office record in Japan", Screen Daily (Screen International), 24 July 2001. https://www.screendaily.com/miyazaki-smashes-own-box-office-record-in-japan/406391.article . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.75
+- Markku Reunanen, "How Those Crackers Became Us Demosceners", WiderScreen 17 (1-2), 15 April 2014. http://widerscreen.fi/numerot/2014-1-2/crackers-became-us-demosceners/. SECONDARY (peer-reviewed journal). Supports the definition sentence: demos as 'graphic/sound demonstrations that showed off the computer they had just learned to program' (quoting Jim Leonard)
+  - cited by: cwic_museum.206, cwic_museum.207
+- Mary Tradii, "The 3DO Company", International Directory of Company Histories (reference work), via Encyclopedia.com. https://www.encyclopedia.com/books/politics-and-business-magazines/3do-company
+  - cited by: cwic_museum.31
+- masaka@impress.co.jp, "NTT Dokomo, keitai denwa tantai de riyo dekiru nettowaku sabisu 'i-modo' happyo" (NTT DoCoMo announces i-mode, a network service usable from a mobile phone alone), INTERNET Watch (Impress), dated ('99/1/22), i.e. 22 January 1999. https://internet.watch.impress.co.jp/www/article/1999/0122/imode.htm . CONTEMPORARY
+  - cited by: cwic_museum.68
+- Mateusz Kasperski, "Od handlu dyskietkami do sukcesu 'Wiedzmina'. Historia CD Projektu" (From trading floppy disks to the success of The Witcher: the story of CD Projekt), Forbes Polska, 28 August 2015. https://www.forbes.pl/przywodztwo/od-handlu-dyskietkami-do-sukcesu-wiedzmina-historia-cd-projektu/tvbtzsq. SECONDARY (business press, retrospective)
+  - cited by: cwic_museum.204
+- Matrox Electronic Systems Ltd., "Matrox Video Products Group Celebrates 25 Years of Success", press release, 16 April 2001, via Digital Broadcasting. https://www.digitalbroadcasting.com/doc/matrox-video-products-group-celebrates-25-yea-0001
+  - cited by: cwic_museum.2
+- Matrox Graphics Inc., Millennium G200 product data sheet, document GE-4895-D rev. 1, dated 17 August 1998. https://vgamuseum.info/images/doc/matrox/millg200_us.pdf
+  - cited by: cwic_museum.70
+- Matrox Graphics Inc., Millennium G200 product data sheet, GE-4895-D rev. 1, 17 August 1998. https://vgamuseum.info/images/doc/matrox/millg200_us.pdf
+  - cited by: cwic_museum.71
+- Matrox, "Matrox: Our Story", company web page (undated, read November 2026). https://video.matrox.com/en/about/matrox-our-story
+  - cited by: cwic_museum.70
+- Matrox Video, "About Matrox Video", company web page (undated, read November 2026). https://video.matrox.com/en/company/about/
+  - cited by: cwic_museum.71
+- Mel Odom, I Have No Mouth and I Must Scream: The Official Strategy Guide (Rocklin, Calif.: Prima Publishing, 1995; content copyright 1995 Cyberdreams, Inc. and The Kilimanjaro Corporation), Internet Archive item nomouth-hintbook, full text read. https://archive.org/details/nomouth-hintbook
+  - cited by: cwic_museum.12
+- Mellow-D/Deadline, "Party Report, ASSEMBLY 1992, organized by Rebels and Complex", 1992. https://ftp.scene.org/pub/parties/1992/assembly92/info/assembly92report.txt. CONTEMPORARY
+  - cited by: cwic_museum.206
+- "Metal Gear Solid" (NG Alphas lead preview, with sidebar on the earlier games) and "An interview with Hideo Kojima", Next Generation (Imagine Media, USA), issue 40, April 1998, pp. 52 onward. https://archive.org/details/NextGeneration40Apr1998 (OCR text read). CONTEMPORARY
+  - cited by: cwic_museum.203
+- Metal Gear Solid review, Next Generation, issue 48, December 1998, p. 118. https://archive.org/details/NextGeneration48Dec1998 (OCR text read). CONTEMPORARY (reviewing the US release; used only for what the game is)
+  - cited by: cwic_museum.203
+- "Metaru Gia Soriddo" in the reader sales ranking and the strategy guide, PlayStation Magazine (Japan), Vol. 4 No. 21, issue dated 29 October 1998. https://archive.org/details/PlayStation-Magazine-1998-10-29 . Read in the archive.org OCR text (djvu.txt; places checked by the hOCR page index), not as an image. CONTEMPORARY
+  - cited by: cwic_museum.203
+- Michael Hasday, "Kasparov should beat computer" (column), The Daily Pennsylvanian, February 1996. https://www.thedp.com/article/1996/02/column_kasparov_should_beat_computer
+  - cited by: cwic_museum.3
+- Michael Krantz, "Deeper in Thought", Time, 10 March 1997. https://time.com/archive/6730478/deeper-in-thought/
+  - cited by: cwic_museum.4
+- Micom BASIC Magazine, December 1983 issue, Dempa Shimbunsha, maker address list. https://archive.org/details/micom-basic-magazine-issue-18-december-1983 . CONTEMPORARY. Supports "of Tokyo": "Mitsubishi Denki: (postal mark) 100 Tokyo-to Chiyoda-ku Marunouchi 2-2-3 Pasonaru Konpyuta-bu" (Mitsubishi Electric, postcode 100, 2-2-3 Marunouchi, Chiyoda-ku, Tokyo, Personal Computer Department)
+  - cited by: cwic_museum.93
+- Micom BASIC Magazine, January 1984 issue, Dempa Shimbunsha, a shop's advertisement listing standard prices. https://archive.org/details/micom-basic-magazine-issue-19-january-1984 . CONTEMPORARY, after the day; used only for price and features. "Mitsubishi ML-8000 hyojun kakaku 59,800 en * 10-ki bokkusu (16-shin ki) setsuzoku kano * kakucho bokkusu o riyo sureba zosetsu RAM bodo, kanji ROM, FDD nado to setsuzoku kano" (standard price 59,800 yen; a ten-key box with hexadecimal keys can be connected; with the expansion box, extra RAM boards, a kanji ROM and floppy disk drives can be connected). "Sanyo WAVY10 (MPC-10) (raito pen, raito pen sofuto fuzoku) hyojun kakaku 74,800 en" (light pen and light-pen software included; standard price 74,800 yen)
+  - cited by: cwic_museum.93
+- Microsoft, "Device Types (Direct3D 9)", Microsoft Learn. https://learn.microsoft.com/windows/win32/direct3d9/device-types
+  - cited by: cwic_museum.5
+- Microsoft, "Launch of Windows 95", Microsoft corporate timeline (company source, retrospective). https://news.microsoft.com/announcement/launch-of-windows-95/
+  - cited by: cwic_museum.52
+- Microsoft, "Mathematics of Lighting (Direct3D 9)", Microsoft Learn. https://learn.microsoft.com/windows/win32/direct3d9/mathematics-of-lighting
+  - cited by: cwic_museum.5
+- Microsoft, "Microsoft Announces Immediate Availability of Windows 98 In More Than 40 Countries", press release, Redmond, Wash., 25 June 1998. https://news.microsoft.com/source/1998/06/25/microsoft-announces-immediate-availability-of-windows-98-in-more-than-40-countries/
+  - cited by: cwic_museum.53, cwic_museum.153
+- Microsoft, "Microsoft will Vigorously Defend Principle of Innovation", press release, Redmond, 18 May 1998. https://news.microsoft.com/source/1998/05/18/microsoft-will-vigorously-defend-principle-of-innovation/
+  - cited by: cwic_museum.53
+- Microsoft, "Transforms (Direct3D 9)", Microsoft Learn. https://learn.microsoft.com/windows/win32/direct3d9/transforms
+  - cited by: cwic_museum.5
+- "MiniDisc manufacturing plant opens", UPI, Terre Haute, Ind., 29 October 1992. https://www.upi.com/Archives/1992/10/29/MiniDisc-manufacturing-plant-opens/7294720334800/ . CONTEMPORARY (news agency)
+  - cited by: cwic_museum.199
+- Mixmag, "Love Parade '92: The sound of the family". https://mixmag.net/feature/love-parade-92-the-sound-of-the-family/4
+  - cited by: cwic_museum.91
+- Movie Walker Press (interviewer not named in what I read), conversation between Yamashiro Shoji and the sound engineer Nagura Yasushi, "Oto no purofesshonaru ga kataru eiga 'AKIRA' Yamashiro Shoji x Nagura Yasushi supesharu taidan (zenpen)", Movie Walker Press, 3 April 2020, read 2026-12-02. https://press.moviewalker.jp/news/article/228978/ . PRIMARY (the composer's own account, given in 2020)
+  - cited by: cwic_museum.98
+- MSX Association, ASCII.jp, 22 October 2013. https://weekly.ascii.jp/elem/000/002/618/2618888/ . SECONDARY. Supports "first" and the actual days: "10-gatsu 21-nichi wa MSX dai-ichi-goki, Mitsubishi 'ML-8000' no hatsubaibi, soshite 10-gatsu 25-nichi wa dai-ni-goki, Sanyo 'MPC-10' no hatsubaibi na no da" (21 October is the on-sale day of the first MSX machine, Mitsubishi's ML-8000, and 25 October that of the second, Sanyo's MPC-10)
+  - cited by: cwic_museum.193
+- MSX Association (text) and Kato-ani (editor), "MSX sannyu meka koborebanashi. NEC kara, ano Sanrio made!?: MSX 30-shunen" (Untold stories of the makers that joined MSX: from NEC to, of all firms, Sanrio!? MSX 30th anniversary), Weekly ASCII / ASCII.jp, 22 October 2013. https://weekly.ascii.jp/elem/000/002/618/2618888/ . SECONDARY, a retrospective by the body that carries on the standard, published by the standard's co-author's former magazine house. Supports the actual day and "first": "10-gatsu 21-nichi wa MSX dai-ichi-goki, Mitsubishi 'ML-8000' no hatsubaibi, soshite 10-gatsu 25-nichi wa dai-ni-goki, Sanyo 'MPC-10' no hatsubaibi na no da" (21 October is the on-sale day of the first MSX machine, Mitsubishi's ML-8000, and 25 October that of the second, Sanyo's MPC-10). Also "Ichiban-nori o hatashita no wa, Matsushita demo Soni demo Toshiba demo Yamaha demo naku, Mitsubishi na no deshita" (the first to market was not Matsushita, Sony, Toshiba or Yamaha but Mitsubishi), and the standard's press conference in June 1983: "MSX kikaku happyo no kisha kaiken ga 1983-nen 6-gatsu 16-nichi ni kaisai sareta" (the press conference announcing the MSX standard was held on 16 June 1983)
+  - cited by: cwic_museum.93
+- MSX Magazine, December 1983 (ASCII, dated 8 November 1983), Electronics Show '83 report. https://archive.org/details/msx-magazine-1983-12-ascii-jp . CONTEMPORARY
+  - cited by: cwic_museum.193
+- MSX Magazine, December 1983 issue (dated 8 November 1983), ASCII, "Erekutoronikusu Sho '83 Repoto" (Electronics Show '83 report). Read in the Internet Archive OCR text and OCR word positions: https://archive.org/details/msx-magazine-1983-12-ascii-jp . CONTEMPORARY. Supports the date and price. A caption on the page with the Mitsubishi stand reads "[Mitsu]bishi no MSX mashin hatsubai yotei wa 10-gatsu 21-nichi. Kakaku wa 59,800-en da" (Mitsubishi's MSX machine is due on 21 October; the price is 59,800 yen). Another caption, "Nashonaru no MSX wa, 10-gatsu matsu no hatsubai yotei. Kakaku wa 54,800-en" (National's MSX is due at the end of October, at 54,800 yen), supports the CF-2000. The report also gives the show as held in Osaka, 6 to 11 October, with 330,000 visitors; this is not used in the text
+  - cited by: cwic_museum.93
+- Museovirasto (Finnish Heritage Agency), Elavan perinnon wikiluettelo (Wiki-inventory for Living Heritage), "Demoskene", CC BY 4.0. https://wiki.aineetonkulttuuriperinto.fi/wiki/Demoskene. SECONDARY (national heritage body)
+  - cited by: cwic_museum.208
+- Museum Rotterdam object 78041, "Gele tamagotchi", on its Wikimedia Commons file page (see @@PICTURE). SECONDARY (museum record). Supports (cross-check of the key chain): an egg-shaped Bandai Tamagotchi of 1997 on a metal chain
+  - cited by: cwic_museum.78
+- Nakabayashi Akira, "Hoso 25-shunen no 'Bishojo Senshi Sailor Moon' ga Blu-ray-ka. R ya gekijoban mo junji" (Sailor Moon comes to Blu-ray 25 years after its broadcast; R and the films to follow), AV Watch (Impress), 25 January 2017, read 2026-12-02. https://av.watch.impress.co.jp/docs/news/1040848.html . SECONDARY. Supports (cross-check): aired March 1992 to February 1993 ("1992-nen 3-gatsu - 1993-nen 2-gatsu ni hoso sareta terebi anime shirizu" (a TV anime series broadcast from March 1992 to February 1993)); "shirizu direkuta o tsutometa Sato Jun'ichi" (Junichi Sato, who served as series director); based on the manga by Naoko Takeuchi
+  - cited by: cwic_museum.97
+- Natalie Crofts, "Atari games unearthed in dig may go to Smithsonian", KSL.com, 6 June 2014. https://www.ksl.com/article/news/utah/science-and-tech/atari-games-unearthed-in-dig-may-go-to-smithsonian/30199491 . SECONDARY (2014), opened; reports what the New York Times printed in 1983
+  - cited by: cwic_museum.8
+- NEC Home Electronics Ltd. (Nippon Denki Home Electronics K.K.), advertisement "Shin hatsubai / PC Engine / Hobby machine shinkaron", Famicom Tsushin, No. 36, issue dated 13 November 1987 (leaf 135 of the scan; by the archive.org OCR text the same advertisement is also at leaf 135 of No. 35, issue dated 30 October 1987). https://archive.org/details/famitsu-0036 (PDF page rendered and read as an image). PRIMARY (maker's advertisement), CONTEMPORARY
+  - cited by: cwic_museum.95
+- "NEC kara uwasa no gemu mashin PCEngine tojo" (news feature, unsigned), Famicom Tsushin, No. 32, issue dated 18 September 1987, p. 42. https://archive.org/details/famitsu-0032 (PDF page rendered and read as an image). CONTEMPORARY
+  - cited by: cwic_museum.95
+- Nemoto Yoshihisa, "'Ten yo sake, chi yo sakeyo, Hayabusa wa ikusenri no kanata ni tabidatsu'" (Let heaven split and earth split: Hayabusa sets out on a journey of thousands of leagues), ISAS News No. 268, July 2003, p. 2. PDF: https://www.isas.jaxa.jp/j/isasnews/backnumber/2003/ISASnews268.pdf (read in the PDF's OCR text layer, not as an image). CONTEMPORARY eyewitness account. Supports Friday and 1:29 p.m.: "Heisei 15-nen 5-gatsu 9-ka (kin) gogo 1-ji 29-fun". Supports the place: "Kagoshima Uchu Kukan Kansokujo (Kagoshima-ken Kimotsuki-gun Uchinoura-cho Osumi hanto no tonan-tan)". Supports NASA's part: "kono tansaki wa chokusetsu wakuseikan kido ni tonyu sareru tame, Nihon no motsu tsuibi nettowaku de wa bunri wa kakunin fukano de ari, Beikoku no NASA ni tsuibi ga takusareta" (the probe went straight into interplanetary orbit, so Japan's own tracking network could not confirm separation, and tracking was entrusted to NASA of the United States)
+  - cited by: cwic_museum.76
+- Next Generation issue 12, December 1995, PlayStation section of "Which Game System is the Best!?" (trade press). https://archive.org/download/nextgen-issue-012/Next_Generation_Issue_012_December_1995_djvu.txt
+  - cited by: cwic_museum.32
+- Next Generation, issue 12, December 1995, "Which Game System is the Best!?", 3DO section (trade press, two years after the event). OCR text: https://archive.org/download/nextgen-issue-012/Next_Generation_Issue_012_December_1995_djvu.txt (item https://archive.org/details/nextgen-issue-012)
+  - cited by: cwic_museum.31
+- "Nichibei no shin-geemu hiro: Oshu saidai no kokusai-ten dai-47-kai ATEI", Game Machine No. 397, 15 February 1991, pp. 8-9. https://onitama.tv/gamemachine/pdf/19910215p.pdf . CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.196
+- "Nichibei no shin-geemu hiro: Oshu saidai no kokusai-ten dai-47-kai ATEI" (unsigned report, drawing on the paper's European correspondent Martin Dimsey), Game Machine No. 397, 15 February 1991, pp. 8-9. https://onitama.tv/gamemachine/pdf/19910215p.pdf (PDF page 5). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.96
+- Nintendo Co., Ltd., Company History. https://www.nintendo.co.jp/corporate/en/history/index.html
+  - cited by: cwic_museum.63, cwic_museum.162, cwic_museum.163
+- Nintendo Co., Ltd., Company History (English). https://www.nintendo.co.jp/corporate/en/history/index.html
+  - cited by: cwic_museum.62
+- Nintendo Co., Ltd., company history page (Japanese), read 2026-12-02. https://www.nintendo.co.jp/corporate/history/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.77
+- Nintendo Co., Ltd., "Disk System to wa?" (Famicom 40th anniversary site), read 2026-12-02. https://www.nintendo.com/jp/famicom/hardware/disksystem.html . PRIMARY (maker)
+  - cited by: cwic_museum.81
+- Nintendo Co., Ltd., "Famicom nempyo" (Famicom chronology, Famicom 40th anniversary site), read 2026-12-02. https://www.nintendo.com/jp/famicom/history/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.81
+- Nintendo Co., Ltd., Game Boy specification table. https://www.nintendo.co.jp/n02/dmg/hardware/gbtaihi/index.html
+  - cited by: cwic_museum.163
+- Nintendo Co., Ltd., "Game Boy zen kishu shiyo taihi hyo" (specification table for all Game Boy models), nintendo.co.jp. https://www.nintendo.co.jp/n02/dmg/hardware/gbtaihi/index.html. Supports for DMG-01: monochrome in 4 shades, about 220 g without batteries, 4 AA manganese or alkaline cells, about 35 hours on alkaline (about 15 on manganese). The price shown there (8,000 yen) is a later price, not the launch price
+  - cited by: cwic_museum.63
+- Nintendo Co., Ltd., Mario Portal, History, "Super Mario Bros." (Japanese). https://www.nintendo.com/jp/character/mario/history/smb/index.html
+  - cited by: cwic_museum.62, cwic_museum.162
+- Nintendo Co., Ltd., "Miyamoto Shigeru purodyusaa ga kataru 'Zeruda no Densetsu Toki no Okarina' no sekai" (producer Shigeru Miyamoto talks about the world of The Legend of Zelda: Ocarina of Time), NOM (Nintendo online magazine), November 1998 issue, interview by Kushida Michiko. https://web.archive.org/web/20080127133717/http://www.nintendo.co.jp/nom/9811/p06/ (Shift-JIS, decoded locally). PRIMARY (maker), CONTEMPORARY
+  - cited by: cwic_museum.209
+- Nintendo Co., Ltd., "NINTENDO64 hardware" product page (old nintendo.co.jp catalogue), read 2026-12-02. https://www.nintendo.co.jp/n01/n64/hardware/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.86
+- Nintendo Co., Ltd., "Poketto Monsutaa Aka, Midori" (Game Boy software page with package pictures), Nintendo Japanese website, undated (its note on overseas versions shows it was written in 1998 or later), read 2026-12-02. https://www.nintendo.co.jp/n02/dmg/apajapbj/index.html (the page is in Shift-JIS; it was decoded locally after a plain download, because the fetch tool showed it garbled). PRIMARY (maker)
+  - cited by: cwic_museum.77
+- Nintendo Co., Ltd., "Saishinban Pokemon nempyo: 1996nen" (latest Pokemon chronology, 1996), Nintendo website, "nom" online magazine section, issue 0006 (June 2000; Internet Archive capture of 21 June 2000). http://www.nintendo.co.jp/nom/0006/02/y1996.html (removed from Nintendo's site; read in the Internet Archive capture of 21 June 2000: http://web.archive.org/web/20000621023831/http://www.nintendo.co.jp:80/nom/0006/02/y1996.html). PRIMARY (maker)
+  - cited by: cwic_museum.77
+- Nintendo Co., Ltd., "Shacho ga kiku 'Poketto Monsutaa HaatoGoorudo, SouruShirubaa'" (Iwata Asks: Pocket Monsters HeartGold and SoulSilver), vol. 1, sections 1 and 3, 2009, with Tsunekazu Ishihara (The Pokemon Company) and Morimoto of Game Freak (given name not shown in the text read), read 2026-12-02. https://www.nintendo.co.jp/ds/interview/ipkj/vol1/index.html and .../index3.html (Shift-JIS, decoded locally). PRIMARY (maker's interview, after the day)
+  - cited by: cwic_museum.77
+- Nintendo Co., Ltd., Super Famicom product pages (old catalogue), read 2026-12-02. https://www.nintendo.co.jp/n02/shvc/index.html
+  - cited by: cwic_museum.183
+- Nintendo Co., Ltd., Super Famicom product pages (old nintendo.co.jp catalogue), read 2026-12-02: hardware https://www.nintendo.co.jp/n02/shvc/index.html ; Super Mario World https://www.nintendo.co.jp/n02/shvc/mw/index.html ; F-ZERO https://www.nintendo.co.jp/n02/shvc/fz/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.83
+- Nintendo Co., Ltd., "Super Mario Bros." (Mario history page, Japanese). https://www.nintendo.co.jp/ngc/sms/history/sm1/index.html
+  - cited by: cwic_museum.162
+- Nintendo Co., Ltd., "Super Mario Bros." (Mario history page, Japanese), nintendo.co.jp, undated. https://www.nintendo.co.jp/ngc/sms/history/sm1/index.html
+  - cited by: cwic_museum.62
+- "Nintendo 'Famicom'-yo no kyoryoku na Disk System hatsubai: 21-nichi kara, shin-game, Disk Writer doji tenkai" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 276, 15 January 1986, p. 2. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19860115p.pdf (page read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.81
+- Nintendo, Iwata Asks: Nintendo 3DS, Vol. 1, part 2, "Shigeru Miyamoto Talks Virtual Boy", footnote 4, 2011. https://www.nintendo.com/en-gb/Iwata-Asks/Iwata-Asks-Nintendo-3DS/Vol-1-And-That-s-How-the-Nintendo-3DS-Was-Made/2-Shigeru-Miyamoto-Talks-Virtual-Boy/2-Shigeru-Miyamoto-Talks-Virtual-Boy-229419.html
+  - cited by: cwic_museum.63
+- Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, "Original Super Mario Developers", part 1 (Iwata, Miyamoto, Tezuka, Nakago, Kondo), 2010. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0
+  - cited by: cwic_museum.62
+- Nintendo, Iwata Asks: Super Mario Bros. 25th Anniversary, Vol. 5, parts 1 and 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/0 and https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
+  - cited by: cwic_museum.162
+- Nintendo of America, press release "Nintendo's 64-Bit Zelda Changes Meaning of Video Games", Redmond, Washington, 16 November 1998, on the official Zelda64 site (captured by the Internet Archive). https://web.archive.org/web/20001003020938/http://www.zelda64.com/hr_main_pr1.htm . PRIMARY (maker), CONTEMPORARY
+  - cited by: cwic_museum.209, cwic_museum.309
+- "Nintendo 'Super Famicom' 11-gatsu 21-nichi hatsubai ni kimaru: kakaku wa 25000-en, sofuto 3-bon doji hatsubai" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 385, 1 August 1990, p. 3. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19900801p.pdf (page read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.83
+- "Nippon Denki ga TV gemu ni sannyu / Katei-yo 'PC Enjin' / kogata, keiryoka de / sofuto wa Hadoson, Namuko ga kyokyu" (unsigned news report), Game Machine (Amusement Press, Osaka), No. 317, 1 October 1987, p. 1. PDF of the issue on the publisher's archive: https://onitama.tv/gamemachine/pdf/19871001p.pdf (page rendered and read as an image). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.95
+- Nishi Mutsumi, "Game 19XX-20XX dai 22-kai: Super Famicom ga hatsubai ...", Game*Spark, 21 November 2020. https://www.gamespark.jp/article/2020/11/21/104048.html
+  - cited by: cwic_museum.83
+- Nishi Mutsumi, Game*Spark, 21 November 2020. https://www.gamespark.jp/article/2020/11/21/104048.html
+  - cited by: cwic_museum.183
+- Nishikawa Seiichi, "What was the scariest game on the Super Famicom? My answer is Clock Tower", ASCII.jp, 20 February 2026. https://ascii.jp/elem/000/004/374/4374594/
+  - cited by: cwic_museum.80
+- Not opened: Toei Animation's own series page, https://lineup.toei-anim.co.jp/ja/tv/sailor_moon/ , refused the fetch (HTTP 403; not worked around). A search-engine excerpt of it read "1992-nen (Heisei 4-nen) 3-gatsu 7-ka - 1993-nen 2-gatsu 27-nichi; hoei jikan: maishu doyobi 19:00 - 19:30; hoei washu: zen 46-wa; hoeikyoku: Terebi Asahi-kei" (7 March 1992 (Heisei 4) to 27 February 1993; broadcast time: every Saturday 19:00 to 19:30; episodes broadcast: 46 in all; broadcaster: TV Asahi network). Corroboration only; no statement rests on it alone
+  - cited by: cwic_museum.97
+- Note: some accounts (and Wikipedia) date the finished Electronika 60 version to 1985; 6 June 1984 is the date given by Reuters, CNN and Russian sources for the first playable build
+  - cited by: cwic_museum.89
+- NTT DoCoMo, "Kaisha no enkaku" (company history), read 2026-12-02. https://www.docomo.ne.jp/corporate/about/outline/history/ . PRIMARY (maker)
+  - cited by: cwic_museum.68
+- NTT DoCoMo Technical Journal, Vol. 9 No. 1 (2001), "Kokino i-modo keitaiki tokushu: sabisu gaiyo" (special on high-function i-mode handsets: outline of services). https://www.docomo.ne.jp/corporate/technology/rd/technical_journal/bn/vol9_1/006.html . PRIMARY (maker, retrospective). Supports the day only: "1999-nen 2-gatsu 22-nichi ni sabisu kaishi shita i-modo sabisu" (the i-mode service, which began on 22 February 1999). Its later subscriber figures are not used
+  - cited by: cwic_museum.68
+- NVIDIA, "Corporate Timeline". https://www.nvidia.com/en-us/about-nvidia/corporate-timeline/
+  - cited by: cwic_museum.5
+- NVIDIA Corporation, Annual Report on Form 10-K405 for the fiscal year ended 30 January 2000, filed with the US Securities and Exchange Commission 13 March 2000. https://www.sec.gov/Archives/edgar/data/1045810/000101287000001346/0001012870-00-001346.txt
+  - cited by: cwic_museum.5
+- NVIDIA Corporation, Quarterly Report on Form 10-Q for the quarter ended 31 October 1999, filed 10 December 1999. https://www.sec.gov/Archives/edgar/data/1045810/0001012870-99-004592.txt
+  - cited by: cwic_museum.5
+- "OFFICIAL ASSEMBLY'93 COMPETITION RESULTS", scene.org party archive, https://ftp.scene.org/pub/parties/1993/assembly93/info/results1.1.txt. PRIMARY (undated; it says to 'Ignore all the anonymous 'result' files circulating lately around BBS'es')
+  - cited by: cwic_museum.207
+- Official Gazette of the United States Patent and Trademark Office, Patents, December 1993. Google Books volume s1YbAQAAMAAJ, search feed snippet
+  - cited by: cwic_museum.99
+- Official U.S. PlayStation Magazine, October 1998: "Metal Gear Solid / October / Konami"; PSM (USA), September 1998: "Can't wait the extra month for Konami to translate this one into English?". Together: an English version expected in North America in October
+  - cited by: cwic_museum.303
+- Official U.S. PlayStation Magazine, vol. 2 no. 1, October 1998. https://archive.org/details/official-u.-s.-play-station-magazine-volume-2-issue-1-october-1998 (OCR text read). CONTEMPORARY
+  - cited by: cwic_museum.203
+- okiyama@impress.co.jp and masaka@impress.co.jp, "'i-modo de Intanetto jinko wa fueru': NTT Dokomo getowei bijinesu bucho kataru" ('i-mode will increase the Internet population', says NTT DoCoMo's head of gateway business), INTERNET Watch (Impress), dated ('99/3/3), i.e. 3 March 1999. https://internet.watch.impress.co.jp/www/article/1999/0303/imode.htm . CONTEMPORARY (nine days after). Supports only: the service did start on the day ("2-gatsu 22-nichi kara sabisu o kaishi shita") and the Fujitsu F501i HYPER was the only model on sale ("genzai Fujitsu-sei no 1-kishu (Dejitaru Muba F501i HYPER) nomi desu"). Its first-week sales figure (about 5,000) is after the day and is not used
+  - cited by: cwic_museum.68
+- Olivier Montanuy and others, Unofficial Quake Specs 3.1, adapted for the Quake shareware release, 1996, page 1. https://discmaster.textfiles.com/file/32316/CDW0697.iso/Quake/NIVELES/QCSPEC34.ZIP/QKSPEC_1.HTM?html=true
+  - cited by: cwic_museum.40
+- Onoda Junjiro, ISAS News No. 266, May 2003, p. 7 (see cwic_museum.76.d). PRIMARY. Supports the failure of No. 4 on 10 February 2000, Goldstone 23 minutes after launch ("uchiage 23-fun go, NASA Goldstone-kyoku wa MUSES-C kara no denpa o jushin shi") and the naming ("MUSES-C wa 'Hayabusa' to meimei sareta")
+  - cited by: cwic_museum.176
+- Onoda Junjiro, "M-V-5 gouki / Hayabusa no uchiage seiko" (M-V-5 / Hayabusa launched successfully), ISAS News (ISAS Nyusu), No. 266, May 2003 issue, p. 7, Institute of Space and Astronautical Science (Monbu Kagakusho). PDF: https://www.isas.jaxa.jp/j/isasnews/backnumber/2003/ISASnews266.pdf (page rendered and read as an image). PRIMARY (the launching institute's own newsletter), CONTEMPORARY (the issue went to press after the launch). Supports the time, place, rocket, the earlier failure, NASA's tracking and the naming. "5-gatsu 9-ka 13-ji 29-fun 25-byo, Kagoshima Uchu Kukan Kansokujo kara kogaku jikken tansaki MUSES-C o noseta M-V-5 gouki ga uchiagerareta" (at 13:29:25 on 9 May the M-V-5, carrying the engineering test probe MUSES-C, was launched from the Kagoshima Space Center). "Uchiage 23-fun go, NASA Goldstone-kyoku wa MUSES-C kara no denpa o jushin shi, DSN (shin-uchu tsushin-mo) o tsujite okurarete kita deta kara ... tansaki ga shotei no wakuseikan kido ni tonyu sareta koto oyobi tansaki no kino ga seijo de aru koto ga kakunin sareta" (23 minutes after launch NASA's Goldstone station received the radio signal from MUSES-C, and the data sent through the DSN, the Deep Space Network, confirmed that the probe had been put into its planned interplanetary orbit and was working normally). "MUSES-C wa 'Hayabusa' to meimei sareta" (MUSES-C was named Hayabusa). "2000-nen 2-gatsu 10-ka no 4-goki no uchiage shippai irai, 3-nen 3-kagetsu buri no uchiage de atta" (it was the first launch in three years and three months, since the failure of No. 4 on 10 February 2000)
+  - cited by: cwic_museum.76
+- Open Library edition record, ISBN 0415056071. https://openlibrary.org/isbn/0415056071.json
+  - cited by: cwic_museum.21
+- Optimus S.A., "Sprawozdanie Zarzadu z dzialalnosci Grupy Kapitalowej OPTIMUS, okres 01.01.2010 - 31.12.2010" (management report of the Optimus group for 2010; Optimus S.A. is the listed company that took over the CD Projekt group in 2010 and later took its name), section "CD Projekt Sp. z o.o.", p. 2. https://www.cdprojekt.com/pl/wp-content/uploads-pl/2016/03/2010_RS_spraw_zarz.pdf. PRIMARY (company's own report, retrospective)
+  - cited by: cwic_museum.204
+- Organisers' results sheet, "ASSEMBLY '92, Rebels & Complex party results". https://ftp.scene.org/pub/parties/1992/assembly92/results.txt (identical copy .../info/asm92.res). PRIMARY
+  - cited by: cwic_museum.206
+- Ota Hiroyuki, "Miyazaki Hayao kantoku wa ikari kurutte shoseki wo hikichigitta ...", Bungei Shunju digital (bunshun.jp), 8 April 2024, page 2. https://bunshun.jp/articles/-/70102?page=2 . SECONDARY (press)
+  - cited by: cwic_museum.94
+- Otakuma Keizai Shimbun, "Bishojo Senshi Sailor Moon no nempyo | Anokoro Zukan" (Sailor Moon timeline | picture book of those days), undated timeline, read 2026-12-02. https://otakuma.net/anokoro/sailor-moon . SECONDARY (news site; timeline data credited to jinseilog.jp)
+  - cited by: cwic_museum.97
+- Paavo Ihalainen, "How did the 30-year-old Linux conquer the world?", University of Helsinki news, 6 October 2021. https://www.helsinki.fi/en/news/mathematics-and-science/how-did-30-year-old-linux-conquer-world
+  - cited by: cwic_museum.64
+- Paradox Entertainment AB (publ), "Arsredovisning 2005" (annual report for the financial year 2005), pp. 3, 9, 27 and 28. https://mb.cision.com/Public/15269/2149348/b7c061e72d748ba5.pdf. PRIMARY
+  - cited by: cwic_museum.205
+- Patentti- ja rekisterihallitus (Finnish Patent and Registration Office) and Verohallinto, YTJ open data API v3, company record for business ID 1017278-9, read 2 December 2026. https://avoindata.prh.fi/opendata-ytj-api/v3/companies?businessId=1017278-9. PRIMARY (official register)
+  - cited by: cwic_museum.208
+- Patrick E. Cole, "The Next Magic Box?", Time, 18 January 1993 (contemporary). https://content.time.com/time/subscriber/article/0,33009,977505-2,00.html
+  - cited by: cwic_museum.31
+- PayPal, Inc., Amendment No. 8 to Form S-1 Registration Statement, filed with the US Securities and Exchange Commission 14 February 2002. https://www.sec.gov/Archives/edgar/data/1103415/000091205702005893/a2060419zs-1a.htm
+  - cited by: cwic_museum.19
+- PayPal, Inc., Current Report on Form 8-K, Exhibit 99.1 (joint press release of eBay Inc. and PayPal, Inc., datelined San Jose and Mountain View, CA, 8 July 2002), filed with the US Securities and Exchange Commission 8 July 2002. https://www.sec.gov/Archives/edgar/data/1103415/0000912057-02-026650.txt
+  - cited by: cwic_museum.25
+- PayPal, Inc., Rule 424(b)(1) Prospectus, filed with the US Securities and Exchange Commission 28 June 2002. https://www.sec.gov/Archives/edgar/data/1103415/000091205702025671/a2083393z424b1.htm
+  - cited by: cwic_museum.25
+- "PC Engine tsushin" column, Famicom Tsushin, No. 36, issue dated 13 November 1987 (leaf 63 of the scan). https://archive.org/details/famitsu-0036 (page rendered and read as an image). CONTEMPORARY
+  - cited by: cwic_museum.95
+- PC Player (Germany), June 2000, preview "Dragonfire - Der Brunnen der Seelen". https://archive.org/details/PC-Player-German-Magazine-2000-06. CONTEMPORARY. Supports (background, not stated in the text): a Swedish title, credited to "Target Games/Interactive Magic Deutschland" with the website www.drakar.net, which ties Dragonfire to the Drakar och Demoner game
+  - cited by: cwic_museum.205
+- PC Watch, "Gemu sofuto inpuresshon: Pureisuteshon 2 hatsubai kinen sofutouea rebyu", by Yamashiro Hiroshi, March 2000 (URL dated 10 March 2000; no date printed on the page). https://pc.watch.impress.co.jp/docs/article/20000310/game.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch (Impress), back-number index for June 1999. https://pc.watch.impress.co.jp/docs/article/backno/9906.htm . CONTEMPORARY. Supports the weekday: the AIBO item is listed under "6-gatsu 1-nichi (ka)" (1 June, Tuesday)
+  - cited by: cwic_museum.69
+- PC Watch (Impress Corporation, Tokyo), ATI shin-sedai bideo chippu RAGE 128 famiri happyo (transliterated; in English, ATI announces new-generation video chip RAGE 128 family; Japanese), dated 28 August 1998, credited to DOS/V POWER REPORT. https://pc.watch.impress.co.jp/docs/article/980828/ati.htm
+  - cited by: cwic_museum.73
+- PC Watch (Impress Corporation, Tokyo), news report on the Matrox G400 announcement (Japanese), reporter credit taira@impress.co.jp, dated 17 March 1999. https://pc.watch.impress.co.jp/docs/article/990317/matrox.htm
+  - cited by: cwic_museum.71
+- PC Watch (Impress), "Petto robotto 'AIBO' yoyaku uketsuke kaishi, sugu ni kambai" (Pet robot AIBO: orders open, sold out at once), reported by date@impress.co.jp, 1 June 1999. https://pc.watch.impress.co.jp/docs/article/990601/sony.htm . CONTEMPORARY
+  - cited by: cwic_museum.69
+- PC Watch (Impress), "Petto robotto 'AIBO' yoyaku uketsuke kaishi, sugu ni kambai", reported by date@impress.co.jp, 1 June 1999. https://pc.watch.impress.co.jp/docs/article/990601/sony.htm . CONTEMPORARY
+  - cited by: cwic_museum.169
+- PC Watch (Impress), "Pureisuteshon 2, shokai hanbai daisu wa 98-man-dai / Memori kado wa 3-gatsu matsu kara shukka saikai", reported by taira@impress.co.jp, 7 March 2000 (on SCEI's announcement of 6 March). https://pc.watch.impress.co.jp/docs/article/20000307/ps2.htm . CONTEMPORARY. Corroborates the figures: "yaku 26,400-ten no uriage ga 60-man-dai"; "intanetto ni yoru hanbai ga 2-shukan saki no haitatsu-bun made fukumete 38-man-dai"; "ruikei 72-man-dai"; "dokon no memori kado no buhin busoku ni yori 10-nichi teido okurete iru"; "3-gatsu 15-nichi ni wa 100-man-dai, 3-gatsu-matsu made ni 140-man-dai o koeru mikomi"
+  - cited by: cwic_museum.174
+- PC Watch (Impress), "RealVideo de miru, entateinmento robotto 'AIBO'" (AIBO in RealVideo), reported by taira@impress.co.jp, 26 May 1999. https://pc.watch.impress.co.jp/docs/article/990526/aibo.htm . CONTEMPORARY
+  - cited by: cwic_museum.69
+- PC Watch (Impress), "Sega announces Dreamcast, a new-generation game machine based on Windows CE", 21 May 1998. https://pc.watch.impress.co.jp/docs/article/980521/sega.htm
+  - cited by: cwic_museum.87
+- PC Watch (Impress), "Sony, petto robotto o seihinka. Intanetto de gentei hambai", reported by furukawa@impress.co.jp, 11 May 1999. https://pc.watch.impress.co.jp/docs/article/990511/sony.htm . CONTEMPORARY
+  - cited by: cwic_museum.169
+- PC Watch (Impress), "Sony, petto robotto o seihinka. Intanetto de gentei hambai" (Sony makes its pet robot a product, limited sale over the internet), reported by furukawa@impress.co.jp, 11 May 1999. https://pc.watch.impress.co.jp/docs/article/990511/sony.htm . CONTEMPORARY
+  - cited by: cwic_museum.69
+- PC Watch (Impress), "Yodobashi Kamera, Sakuraya wa hanbai jikan o kuriage" [Shinjuku report], reported by taira@impress.co.jp, 4 March 2000. https://pc.watch.impress.co.jp/docs/article/20000304/ps2_3.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch, "Pureisuteshon 2, Akihabara de wa 7-ji ni hanbai kaishi" [Akihabara report], reported by date@impress.co.jp, 4 March 2000. https://pc.watch.impress.co.jp/docs/article/20000304/ps2_1.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch, "'Pureisuteshon 2' DVD-Video mo saisei dekite 39,800-en", 13 September 1999. https://pc.watch.impress.co.jp/docs/article/990913/ps2.htm . CONTEMPORARY. Supports the price, DVD-Video playback and the older PlayStation games (quotations under cwic_museum.74.d)
+  - cited by: cwic_museum.174
+- PC Watch, "'Pureisuteshon 2' DVD-Video mo saisei dekite 39,800-en", reported by funatsu@impress.co.jp, 13 September 1999. https://pc.watch.impress.co.jp/docs/article/990913/ps2.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch, "Pureisuteshon 2 hatsubai kaishi" [Osaka report, Nipponbashi], by Nakajima Kazunori (Technido), 4 March 2000. https://pc.watch.impress.co.jp/docs/article/20000304/ps2_2.htm . CONTEMPORARY. Corroborates the overnight queues (not used, for length): at Sofmap's No. 4 shop "1,000-nin o kosu hito ga narande ita" (more than 1,000 people were queuing) around midnight, and numbered tickets "23-ji 30-pun goro kara kubarare hajime, 1,000-mai wa kubarareta yo da" (were handed out from about 23.30; some 1,000 appear to have been given out); at the No. 7 shop a sign read that the machines for sale were gone and the next delivery was undecided
+  - cited by: cwic_museum.74
+- PC Watch, "Pureisuteshon 2 hatsubai kaishi" [Shibuya report, Q FRONT], reported by usuda@impress.co.jp, 4 March 2000. https://pc.watch.impress.co.jp/docs/article/20000304/ps2_4.htm . CONTEMPORARY. Supports "before tax": "zeikomi kakaku wa 41,790-en" (the tax-inclusive price is 41,790 yen, i.e. 39,800 yen plus 5 per cent consumption tax). Also (not used, for length): over 300 queued, countdown at 6.59 and sales at 7.00, SCEI president Ken Kutaragi toured the shop, Street Fighter EX3 sold out at once ("Sutorito Faita EX3 wa soku nakunatta")
+  - cited by: cwic_museum.74
+- PC Watch, "Pureisuteshon dotto komu, 18-nichi 0:00 yori Playstation 2 yoyaku uketsuke kaishi", reported by funatsu@impress.co.jp, 17 February 2000. https://pc.watch.impress.co.jp/docs/article/20000217/ps2.htm . CONTEMPORARY
+  - cited by: cwic_museum.74
+- PC Watch, Shibuya report, 4 March 2000 (ps2_4.htm, see cwic_museum.74.d). Supports "before tax" (41,790 yen with tax)
+  - cited by: cwic_museum.174
+- PC Watch, "Sokuho: Pureisuteshon dotto komu, 1-ji-han genzai yoyaku dekizu" (Flash: PlayStation.com still cannot take orders at 1.30), reported by date@impress.co.jp, 18 February 2000. https://pc.watch.impress.co.jp/docs/article/20000218/ps2.htm . CONTEMPORARY. Supports "jammed": from about 23.00 on 17 February the server was hard to reach, then timed out; at 1.30 orders were still impossible; an e-mail from PlayStation.com Japan apologised that the entrance to the site was very congested
+  - cited by: cwic_museum.74
+- Peter Bathge, "Paradox Interactive im Report: Nischenspiele fuer den Massenmarkt", PC Games (Germany), 22 July 2016. https://www.pcgames.de/Paradox-Interactive-Firma-236209/Specials/Firmenportrait-Feature-Report-Interview-Nischenspiele-fuer-den-Massenmarkt-1202170/. SECONDARY
+  - cited by: cwic_museum.205
+- "PlayStation enters the home straight" (breaking news), NEXT Generation, issue 2, February 1995, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-002
+  - cited by: cwic_museum.88
+- "PlayStation" (hardware preview with tech specs), NEXT Generation, issue 1, January 1995, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-001
+  - cited by: cwic_museum.88
+- "Premiere" issue, AmigaWorld, vol. 1 no. 1, 1985. https://archive.org/stream/amiga-world-premiere-1985/Amiga_World_Vol_01_01_1985_Premiere_djvu.txt Supports (cross-check): Motorola 68000; "up to 4,096 colors"; four independently programmable hardware sound channels and two stereo jacks
+  - cited by: cwic_museum.60
+- Production I.G, Feature Films works list (English). https://www.production-ig.com/contents/works/02_/index.html
+  - cited by: cwic_museum.36, cwic_museum.39
+- Production I.G, Feature Films works list (maker's own page, English). https://www.production-ig.com/contents/works/02_/index.html
+  - cited by: cwic_museum.37, cwic_museum.38
+- Production I.G, same work, episodes page. https://www.production-ig.co.jp/works/ghost-in-the-shell-sac/episodes/index.html
+  - cited by: cwic_museum.39
+- Production I.G, same work, staff and cast page. https://www.production-ig.co.jp/works/ghost-in-the-shell-sac/staff-cast.html
+  - cited by: cwic_museum.39
+- Production I.G, TV Series works list (English). https://www.production-ig.com/contents/works/03_/index.html
+  - cited by: cwic_museum.39
+- Production I.G, works page "GHOST IN THE SHELL / Kokaku Kidotai" (maker's own page, Japanese). https://www.production-ig.co.jp/works/ghost-in-the-shell/
+  - cited by: cwic_museum.38
+- Production I.G, works page "Kokaku Kidotai STAND ALONE COMPLEX" (maker's own page, Japanese). https://www.production-ig.co.jp/works/ghost-in-the-shell-sac/
+  - cited by: cwic_museum.39
+- PS Blog staff, "Oiwai shite kudasaru? ..." [Saru Getchu 20th anniversary], PlayStation Blog (Japan), Sony Interactive Entertainment, 24 June 2019 (updated 14 April 2020). https://blog.ja.playstation.com/2019/06/24/20190624-piposaru/ . PRIMARY (maker), retrospective
+  - cited by: cwic_museum.200
+- Pyramid (Steve Jackson Games), review of Baldur's Gate, 12 February 1999. http://www.sjgames.com/pyramid/sample.html?id=593
+  - cited by: cwic_museum.114
+- Pyramid (Steve Jackson Games), review of Baldur's Gate, article publication date 12 February 1999. http://www.sjgames.com/pyramid/sample.html?id=593
+  - cited by: cwic_museum.14
+- Rachel Donnelly, "Harrison survives 'just by chance' with chest wounds", The Irish Times, 31 December 1999. https://www.irishtimes.com/news/harrison-survives-just-by-chance-with-chest-wounds-1.265770
+  - cited by: cwic_museum.24, cwic_museum.124
+- Rambler, "How a Soviet programmer invented Tetris" (Russian). https://weekend.rambler.ru/items/47323425-kak-sovetskiy-programmist-pridumal-tetris
+  - cited by: cwic_museum.89
+- Reaper/Digital Artists, "Assembly '92 Report", 1992. https://ftp.scene.org/pub/parties/1992/assembly92/info/assembly92reportblc.txt. CONTEMPORARY
+  - cited by: cwic_museum.206
+- Rebels and Complex, Assembly '92 invitation text ("HERE'S SOME INFORMATION FOR THE AMIGA FREAKS COMING TO THE ASSEMBLY"), header 'uploaded to TYPHOON +358-64-414 4469 on 24/05/92'. scene.org party archive, https://ftp.scene.org/pub/parties/1992/assembly92/info/asm92in2.txt (same text with BBS adverts: .../info/assembly.txt). PRIMARY
+  - cited by: cwic_museum.206
+- Regis McKenna Public Relations for Apple Computer, "Apple Introduces Macintosh Advanced Personal Computer", press release, Cupertino, 24 January 1984 (Apple Computer Inc. Papers, M1007, Stanford University Libraries, "Making the Macintosh"). https://web.stanford.edu/dept/SUL/sites/mac/primary/docs/pr1.html
+  - cited by: cwic_museum.50, cwic_museum.150
+- Remedy Entertainment Plc, Translation of the Listing Prospectus (listing on the Official List of Nasdaq Helsinki Ltd), 27 April 2022, p. 42 "Information About Remedy" and p. 37 (Board of Directors). https://investors.remedygames.com/files/documents/remedy-entertainment-oyj-main-list-transfer-prospectus.pdf. PRIMARY (the company's own prospectus, retrospective)
+  - cited by: cwic_museum.208
+- Remedy Entertainment, "We celebrate 30 years of making games with new merch, a new book, and new art", remedygames.com, 18.8.2025. https://remedygames.com/article/we-celebrate-30-years-of-making-games-with-new-merch-a-new-book-and-new-art. PRIMARY (the company's own statement, retrospective)
+  - cited by: cwic_museum.208
+- Rene Meyer, "In the shadow of the PlayStation: 30 years of the Sega Saturn", heise online (English), 22 November 2024. https://heise.de/-10108087 . Supports (cross-check): launched in Japan on 22 November 1994 with only five games, Virtua Fighter among them; two RISC chips from Hitachi
+  - cited by: cwic_museum.84
+- Retail advertisement, Next Generation, issue 45, September 1998. https://archive.org/details/NextGeneration45Sep1998 (OCR text read). CONTEMPORARY, on sale before 3 September
+  - cited by: cwic_museum.303
+- Review "Kongetsu no chumoku sofuto: Metaru Gia" (this month's notable software), Technopolis (Tokuma Shoten), Vol. 61, August 1987 issue (its on-sale day not checked). https://archive.org/details/technopolis-volume-61-august-1987 (OCR text). CONTEMPORARY. Supports the format and price and Fox Hound: "MSX2 / ROM / 5800 en", "hatsubaimoto Konami (03-264-5678)", "Gemu mokuteki wa, buso yosai-koku no saishu heiki Metaru Gia o hakai suru koto. Pureiya wa tokushu sakusen butai 'FOX HOUND' (Fokkusu Haundo) no menba to nari" (the object is to destroy Metal Gear, the ultimate weapon of the armed fortress state; the player becomes a member of the special operations unit FOX HOUND); "teki kyara ni mitsukatte wa ikenai ten ga meatarashii" (what is new is that you must not be found by the enemy); "musenki o tsukatte nakama to kontakuto o tori, joho o eru koto mo dekiru" (you can also contact comrades by radio and get information)
+  - cited by: cwic_museum.201
+- Review of The 7th Guest, Gambler, June 1994; archive.org item gambler_magazine-1994-06, OCR text read. https://archive.org/details/gambler_magazine-1994-06. CONTEMPORARY
+  - cited by: cwic_museum.204
+- Review of The 7th Guest, Gambler (monthly, Warsaw), no. 5 (6), May 1994; archive.org item gambler_magazine-1994-05, OCR text read. https://archive.org/details/gambler_magazine-1994-05. CONTEMPORARY
+  - cited by: cwic_museum.204
+- Ric Ford, "Special Report: The 840AV and 660AV: Giant steps", and Neil McManus, "MessagePad, AV Macs grab expo center stage", MacWEEK, issue of 2 August 1993 (text file dated 30 July 1993). https://discmaster.textfiles.com/view/21176/Eagles_Nest_Mac_Collection_Disc_7.TOAST/MacWEEK/MacWEEK930802/MacWEEK%20News%2008.02.93
+  - cited by: cwic_museum.51
+- Richard Stallman, "Initial Announcement" of the GNU Project, 27 September 1983. https://www.gnu.org/gnu/initial-announcement.html
+  - cited by: cwic_museum.64
+- Robert C. Wood, "Japanese seek to dominate home market", InfoWorld, 5 December 1983, pp. 157-158. https://archive.org/details/bub_gb_6C8EAAAAMBAJ . CONTEMPORARY. Supports "developed by Microsoft and its Japanese partner, ASCII"; "an operating system based on the Z80 microprocessor, standardized slots for plugging in either read-only-memory cartridges or interfaces for peripherals"; compatibility intended ("supposed to assure that every participating maker's MSX devices can be plugged into every other maker's MSX computers"); "Nippon Gakki (Yamaha)" and the phrase "have announced MSX machines for the Japanese market"
+  - cited by: cwic_museum.193
+- Robert C. Wood, "Japanese seek to dominate home market", InfoWorld, Vol. 5, No. 49, 5 December 1983, pp. 157-158. https://archive.org/details/bub_gb_6C8EAAAAMBAJ (OCR text of the Google Books scan). CONTEMPORARY. Supports the shared design and the intent of compatibility. "The MSX standard -- developed by Microsoft and its Japanese partner, ASCII". "The heart of the MSX system consists of an operating system based on the Z80 microprocessor, standardized slots for plugging in either read-only-memory cartridges or interfaces for peripherals and a standardized expansion module plug". ASCII coordinates "standards that are supposed to assure that every participating maker's MSX devices can be plugged into every other maker's MSX computers"
+  - cited by: cwic_museum.93
+- Roger Schreffler, "Toyota Prius Turns 10", Ward's, 1 January 2008 (see cwic_museum.79.d). SECONDARY
+  - cited by: cwic_museum.179
+- Roger Schreffler, "Toyota Prius Turns 10", Ward's (WardsAuto), 1 January 2008. https://www.wardsauto.com/news/archive-wards-toyota-prius-turns-10/771628/ . SECONDARY (trade press). Supports "before tax": "When the Prius went on sale, it listed for 2.15 million yen (19,150 dollars) excluding tax" (yen and dollar signs written out here); cross-checks the date "Dec. 10, 1997", the Kyoto timing ("Management had rushed the car's launch to take advantage of the publicity surrounding the Kyoto Conference") and the Takaoka plant
+  - cited by: cwic_museum.79
+- Routledge, catalogue page for Joan Broadhurst Dixon and Eric J. Cassidy (eds.), Virtual Futures: Cyberotics, Technology and Posthuman Pragmatism, editor biography. https://www.routledge.com/Virtual-Futures-Cyberotics-Technology-and-Posthuman-Pragmatism/Dixon-Cassidy/p/book/9780415133807
+  - cited by: cwic_museum.22
+- Routledge, catalogue page "The Thirst for Annihilation: Georges Bataille and Virulent Nihilism", Nick Land, 1st edition, copyright 1992. https://www.routledge.com/The-Thirst-for-Annihilation-Georges-Bataille-and-Virulent-Nihilism/Land/p/book/9780415056083
+  - cited by: cwic_museum.21
+- RTE News, "Man charged with attempted murder of George Harrison", 31 December 1999. https://www.rte.ie/news/1999/1231/4923-harrison/
+  - cited by: cwic_museum.24, cwic_museum.124
+- Sakifumi Denko, "Sega Saturn 30th anniversary! ...", GAME Watch (Impress), 22 November 2024. https://game.watch.impress.co.jp/docs/kikaku/1641452.html
+  - cited by: cwic_museum.84
+- Same interview, part 2. https://iwataasks.nintendo.com/interviews/wii/mario25th/4/1
+  - cited by: cwic_museum.62
+- Same series, Vol. 1. https://iwataasks.nintendo.com/interviews/wii/mario25th/0/0
+  - cited by: cwic_museum.62
+- "Saturn at CSG show, launch date set", NEXT Generation, issue 1, January 1995 (went to press before the launch), as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-001
+  - cited by: cwic_museum.84
+- "Saturn: The real story behind the headlines" (hardware feature), NEXT Generation, issue 2, February 1995, Imagine Media, as scanned at the Internet Archive. https://archive.org/details/nextgen-issue-002
+  - cited by: cwic_museum.84
+- Seattle Post-Intelligencer, "Microsoft To Launch Windows 95 Aug. 24", The Spokesman-Review, 19 May 1995. https://www.spokesman.com/stories/1995/may/19/microsoft-to-launch-windows-95-aug-24/
+  - cited by: cwic_museum.52
+- Seattle Post-Intelligencer via The Spokesman-Review, 19 May 1995. https://www.spokesman.com/stories/1995/may/19/microsoft-to-launch-windows-95-aug-24/
+  - cited by: cwic_museum.152
+- See cwic_museum.34.d and cwic_museum.35.d: Silent Hill Memories versions and credits pages; Famitsu.com, 4 March 2022; Dengeki Online, 4 March 2019; Konami Europe product page
+  - cited by: cwic_museum.134
+- See cwic_museum.36.d (EVA-INFO works page; khara.co.jp Anno biography and works; evangelion.jp home-video page; Production I.G works list; Wikipedia Japanese and English for date, slot and network, secondary and unconfirmed)
+  - cited by: cwic_museum.136
+- See cwic_museum.37.d (Production I.G works list; EVA-INFO works page; Anno biography on khara.co.jp). TV Tokyo as broadcaster: Wikipedia (secondary and unconfirmed), see cwic_museum.36.d
+  - cited by: cwic_museum.137
+- See cwic_museum.38.d: Production I.G works pages (Japanese and English); Wikipedia for "British" only (secondary and unconfirmed)
+  - cited by: cwic_museum.138
+- See cwic_museum.39.d (Production I.G Japanese works, staff-cast and episodes pages; Production I.G English TV Series and Feature Films lists; Anime News Network, 2 October 2002)
+  - cited by: cwic_museum.139
+- See cwic_museum.41.d: Valve press release on Steam, 19 November 2008 (date); Sierra On-Line press release 0056, 1997 (licensed Quake technology, character animation system, 32 players, 16-bit color, colored lighting, PC CD-ROM, Sierra in Bellevue, Valve in Kirkland); Valve "about Valve" page, archived 9 September 1999 (founders, Sierra Studios as publisher); Craddock, Rocket Jump page 19, Shacknews (skeletal animation in place of Quake's frames, scenes staged in the world without pre-rendered video, tram ride to Black Mesa, Gordon Freeman)
+  - cited by: cwic_museum.141
+- See cwic_museum.43.d: Cliffe, "Counter-Strike Beta1 out!!", 19 June 1999 (first public test version)
+  - cited by: cwic_museum.145
+- See cwic_museum.44.d: joint release of 12 April 2000 (Valve's support; Minh Le and Cliffe as creators)
+  - cited by: cwic_museum.145
+- See cwic_museum.45.d: Cliffe, "CS V1.0 Released!", counter-strike.net, 9 November 2000, with Valve's announcement by Doug Lombardi (date, sizes, weapons, models, Linux version, Valve's claim, box gone gold and due within days, box for those without Half-Life); Shacknews, 31 August 2000 (Sierra as publisher of the box)
+  - cited by: cwic_museum.145
+- See cwic_museum.46.d for Beta 1 in January 2001
+  - cited by: cwic_museum.48
+- See the sources of cwic_museum.84.d. In particular: GameFan, February 1995 ("Japan Now": Akihabara sold out after lunch on 22 November); GAME Watch, 22 November 2024 (44,800 yen; CD-ROM); NEXT Generation, February 1995 (500,000 before Christmas; twin Hitachi SH-2s; "on its way to the US and UK later this year"; "the Saturn conversion of Virtua Fighter"); NEXT Generation, January 1995 (Sony's launch moved to the end of November; "later in 1995"); Famitsu schedule (five launch games); Famitsu.com, 22 November 2020 (Virtua Fighter as a 3D fighting game)
+  - cited by: cwic_museum.184
+- See the sources of cwic_museum.87.d for price (INTERNET Watch, 6 October 1998), Microsoft and the hardware (PC Watch, 21 May 1998) and the modem
+  - cited by: cwic_museum.187
+- See the sources of cwic_museum.88.d: NEXT Generation, February 1995 (39,800 yen; 3 December; 4,000 outlets hoping to hold 100,000 machines by early December; one per buyer; Namco's Ridge Racer); NEXT Generation, January 1995 (32-bit R3000A processor; US launch "in the third quarter of 1995"); Sony's history page (CD-ROM; 32-bit CPU); Famitsu schedule (eight games on 3 December); GameFan, January 1995 (Sony's first game machine; Saturn "already sold out")
+  - cited by: cwic_museum.188
+- "Sen to Chihiro no Kamikakushi", Impress Watch, movie special pages, July 2001 (URL dated 2001/07/03; no date printed on the page; reviewer's note signed "(Major: Koyanagi-san)"). https://www.watch.impress.co.jp/movie/special/2001/07/03/010703_5.htm . CONTEMPORARY (pre-release)
+  - cited by: cwic_museum.75
+- Sergey Brin and Lawrence Page, "The Anatomy of a Large-Scale Hypertextual Web Search Engine", Computer Networks and ISDN Systems, Vol. 30, Nos. 1-7, April 1998, pp. 107-117 (Seventh International World-Wide Web Conference, Brisbane), via Stanford University SNAP. https://snap.stanford.edu/class/cs224w-readings/Brin98Anatomy.pdf
+  - cited by: cwic_museum.7
+- "Seta ga gyomuyo CG-ki ni 'Nintendo 64' wo riyo" (unsigned report), Game Machine (Amusement Press), No. 522, 15 July 1996, p. 1. https://onitama.tv/gamemachine/pdf/19960715p.pdf (page read as an image). CONTEMPORARY TRADE PRESS. Supports only the company form "Seta Corp." (kabushiki kaisha Seta) and its licence to use the Nintendo 64 hardware; it gives no launch figures
+  - cited by: cwic_museum.86
+- Shannon Appelcline, "The Target Connections", Designers and Dragons, 1 September 2020. https://designers-and-dragons.com/?p=509. SECONDARY
+  - cited by: cwic_museum.205
+- Sheldon Leemon, Creative Computing, November 1985, p. 92. https://www.atarimagazines.com/creative/v11n11/92_More_on_Amiga_software_.php
+  - cited by: cwic_museum.160
+- Sheldon Leemon, "More on Amiga software", Creative Computing, vol. 11 no. 11, November 1985, p. 92. https://www.atarimagazines.com/creative/v11n11/92_More_on_Amiga_software_.php
+  - cited by: cwic_museum.60
+- Shigihara Morihiro (text) and Tachibana Shino (drawings), "[Kyo wa nan no hi?] Manga de furikaeru game gyokai: Nintendo ga NINTENDO64 wo hatsubai (1996nen 6gatsu 23nichi)", GAME Watch (Impress), 23 June 2024. https://game.watch.impress.co.jp/docs/kikaku/1600196.html
+  - cited by: cwic_museum.86
+- "Shinsaku sofuto" preview of Metal Gear (unsigned), MSX FAN (Tokuma Shoten Intermedia), July 1987 issue, on sale about 8 June 1987 (the September issue gives itself as on sale 8 August), p. 122. https://archive.org/details/msx-fan-1987-07 (OCR text; obvious OCR errors corrected in square brackets). CONTEMPORARY. Supports South Africa, the madman, the rumour, Grey Fox and the task: "Minami Afurika no okuchi ni, kyojin-teki na hitori no heishi ni yotte [kizu]kareta buso yosai-koku ga atta. Uwasa de wa, soko de sensoshi-jo o nurikaeru hodo no [osoru]beki 'Metaru Gia' to iu [saishu] heiki ga kaihatsu sarete iru rashii. Joho shushu no tame sennyu shita heishi 'Gurei Fokkusu' wa, totsuzen shosoku o tatte shimatta. Kimi wa shujinko no 'Soriddo Suneiku' o sosa shi ... 'Metaru Gia' no shotai o tsukitomete [hakai] shinakereba ikenai. Musenki de tsushin shite joho o atsumetari" (deep in South Africa there is an armed fortress state built by a single, madman-like soldier. Rumour has it that a fearsome ultimate weapon called Metal Gear, enough to rewrite the history of war, is being developed there. The soldier Grey Fox, who went in to gather intelligence, has suddenly gone silent. You control the hero, Solid Snake ... and must find out what Metal Gear is and destroy it, gathering information by radio); "Konami 03-264-5678, 7-gatsu chujun hatsubai yotei" (planned for mid-July)
+  - cited by: cwic_museum.201
+- Shumatsu no Bangia and Ichino Rugia, "Pokemon to aruita 30-nen [1996-nen] shodai 'Aka, Midori' to maboroshi no Myuu, kohen", Dengeki Online, 28 February 2026. https://dengekionline.com/article/202602/67271 . SECONDARY. Supports (cross-check only): players enjoyed "onaji geemu wo tsushin kokan ya batoru wo shite" (trading and battling over a link with the same game)
+  - cited by: cwic_museum.77
+- Sierra On-Line, "Sierra On-Line Secures Rights for Half-Life", press release, Bellevue, Washington, 1997 (press release 0056), archived 14 February 1998. http://web.archive.org/web/19980214051042/http://sierra.com/info/press/0056.html
+  - cited by: cwic_museum.41
+- Sierra Studios, Team Fortress Classic news page, entry "[ April 7, 1999 ] Download Team Fortress Classic", archived 8 May 1999. http://web.archive.org/web/19990508090854/http://www.sierrastudios.com/games/tfclassic/news.html
+  - cited by: cwic_museum.42
+- Sierra Studios, Team Fortress Classic overview page, archived 8 May 1999. http://web.archive.org/web/19990508065502/http://www.sierrastudios.com/games/tfclassic/bot.html
+  - cited by: cwic_museum.42
+- SIGGRAPH History Archive, exhibitor entry "Matrox", SIGGRAPH 1996 exhibitor description. https://history.siggraph.org/exhibitor/matrox/
+  - cited by: cwic_museum.2
+- Silent Hill Memories, credits transcription (fan reference site, secondary and unconfirmed). https://www.silenthillmemories.net/sh1/credits_en.htm
+  - cited by: cwic_museum.35
+- Silent Hill Memories, Silent Hill credits transcription (fan reference site, secondary and unconfirmed). https://www.silenthillmemories.net/sh1/credits_en.htm
+  - cited by: cwic_museum.34
+- Silent Hill Memories, "Silent Hill: versions" (fan reference site, secondary and unconfirmed). https://www.silenthillmemories.net/sh1/versions_en.htm
+  - cited by: cwic_museum.34, cwic_museum.35
+- Simon Beesley, "Review: Amstrad", Your Computer, Vol. 4 No. 6, June 1984, pp. 70-72 (Internet Archive scan, OCR text). https://archive.org/details/your-computer-magazine-1984-06
+  - cited by: cwic_museum.20
+- Softimage (Microsoft Corp.), "Softimage Announces Additional Hardware-Vendor Support for Digital Studio", press release, New Orleans, 5 August 1996. https://news.microsoft.com/1996/08/05/softimage-announces-additional-hardware-vendor-support-for-digital-studio/
+  - cited by: cwic_museum.2
+- Sony Computer Entertainment Inc., press release "Jisedai Pureisuteshon-muke DRAM konsai purosesu o saiyo shita sekai saikosoku byoga purosessa o kaihatsu" (World's fastest drawing processor, with embedded DRAM, developed for the next-generation PlayStation), dated 2 March 1999. https://sonyinteractive.com/uploads/sites/5/2023/02/990302_2.pdf . PRIMARY
+  - cited by: cwic_museum.74
+- Sony Computer Entertainment Inc., press release "Jisedai Pureisuteshon-muke sekai saikosoku no 128-bitto CPU Emotion Engine o kaihatsu" (World's fastest 128-bit CPU, the Emotion Engine, developed for the next-generation PlayStation), dated 2 March 1999. SIE archive: https://sonyinteractive.com/uploads/sites/5/2023/02/990302_3.pdf (text extracted from the PDF). PRIMARY
+  - cited by: cwic_museum.74
+- Sony Computer Entertainment Inc., press release "'Jisedai Pureisuteshon' no kihon shiyo o kokai" (Basic specifications of the next-generation PlayStation made public), dated 2 March 1999. https://sonyinteractive.com/uploads/sites/5/2023/02/990302_4.pdf . PRIMARY
+  - cited by: cwic_museum.74
+- Sony Computer Entertainment Inc., press release of 2 March 1999 (990302_4.pdf, see cwic_museum.74.d). PRIMARY. Supports SCE's aim of an overseas launch in autumn 2000
+  - cited by: cwic_museum.174
+- Sony Computer Entertainment Inc., press release on PlayStation.com (Japan), 3 February 2000. https://sonyinteractive.com/uploads/sites/5/2023/02/000203.pdf (text read from the PDF). PRIMARY. Supports "of Tokyo": "SCEI: Tokyo, Minato-ku"
+  - cited by: cwic_museum.200
+- Sony Computer Entertainment Inc., press release on PlayStation.com (Japan) Inc. and its partners, 3 February 2000. https://sonyinteractive.com/uploads/sites/5/2023/02/000203.pdf . PRIMARY. Supports "SCE's internet shop": PlayStation.com (Japan) Inc. was set up by SCEI on 1 February 2000 (chairman Kutaragi Ken) and opens for business on 18 February 2000; also SCEI's head office in Minato-ku, Tokyo
+  - cited by: cwic_museum.74
+- Sony Computer Entertainment Inc., press release "'Pureisuteshon 2' shokai hanbai daisu 98-man-dai o tassei" (PlayStation 2 initial sales reach 980,000), 6 March 2000. https://sonyinteractive.com/uploads/sites/5/2023/02/000306.pdf . PRIMARY. Supports "Ten games went on sale with it": "3-gatsu 4-ka no hatsubai-bi ni 10 taitoru doji hatsubai" (ten titles released together on 4 March, the day of sale); "zenkoku-teki na hanbai" (sales nationwide)
+  - cited by: cwic_museum.74, cwic_museum.174
+- Sony Corporation of America, advertising section in Stereo Review, November 1992 (pages between printed pp. 82 and 92; PDF pages 87-94 of the same file): "MiniDisc: Digital Audio Gets Personal", "MiniDisc: Great Sound Wherever You Go", "At Long Last, You Can Record on a Disc", "Once a Dream. Now a Reality." PRIMARY (maker's advertisement), CONTEMPORARY
+  - cited by: cwic_museum.99
+- Sony Interactive Entertainment, "30 years of play" PlayStation history page (maker's own page). https://www.playstation.com/en-is/playstation-history
+  - cited by: cwic_museum.32, cwic_museum.33
+- Sony Interactive Entertainment, Expanded Company Timeline (maker's own page). https://sonyinteractive.com/our-company/expanded-company-timeline/
+  - cited by: cwic_museum.32, cwic_museum.33
+- Sony Interactive Entertainment, "PlayStation history: 1994, PS one" (Japanese), playstation.com, read 2026-12-02. https://www.playstation.com/ja-jp/playstation-history/1994-ps-one/
+  - cited by: cwic_museum.88, cwic_museum.200
+- Sony, Japanese product site sony.jp, "RECORDING MEDIA: kiroku media no rekishi" (history of recording media), https://www.sony.jp/products/Consumer/media/history/ , read 2026-12-02. PRIMARY (maker). The Japanese text arrived mis-encoded; the years, model names and the figure 74 were legible, and the gloss of the rest is the fetch tool's reading, so this is a cross-check only
+  - cited by: cwic_museum.99
+- Sony Music Japan, "80s Lovers" playback page for February 1988 (secondary). https://www.sonymusic.co.jp/Music/International/Special/80slover/music/playback/index7.html
+  - cited by: cwic_museum.30
+- "Sony premieres MiniDisc" (front-page item), The Hollywood Reporter, Friday 11 September 1992. Google Books volume bSwIAQAAMAAJ, search feed snippets. CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.199
+- "Sony's Mini Disc", Bulletin column, Stereo Review (Hachette Magazines, New York), vol. 57 no. 11, November 1992, p. 4. PDF of the issue at https://www.worldradiohistory.com/Archive-All-Audio/Archive-HiFI-Stereo/90s/Stereo-Review-1992-11.pdf (text extracted and read in full). CONTEMPORARY
+  - cited by: cwic_museum.99
+- "Sony's Mini Disc", Bulletin column, Stereo Review, November 1992, p. 4 (PDF read in full, URL in cwic_museum.99.d). CONTEMPORARY
+  - cited by: cwic_museum.199
+- spacetoday.net, "Japan launches MUSES-C asteroid mission", digest posted Friday 9 May 2003, 9:04 a.m. ET. https://spacetoday.net/Summary/1661 . CONTEMPORARY. It confirms same-day foreign coverage (it links AFP, AP, Reuters and BBC reports). It also gives the plan: an Earth flyby in 2004, arrival in mid-2005, and the sample's return to Earth in mid-2007 by a capsule landing in the Australian outback
+  - cited by: cwic_museum.176
+- "Special K's" import pages, GameFan, vol. 3 no. 1, January 1995, as scanned at the Internet Archive. https://archive.org/details/GamefanVolume3Issue01January1995
+  - cited by: cwic_museum.88
+- Staff and wire reports, "Microsoft Launches Hard Sell Of Windows 95", The Spokesman-Review, 24 August 1995. https://www.spokesman.com/stories/1995/aug/24/microsoft-launches-hard-sell-of-windows-95/
+  - cited by: cwic_museum.152
+- Staff and wire reports, "Microsoft Launches Hard Sell Of Windows 95: Worldwide Marketing Drive For New Software Shifts Into High Gear", The Spokesman-Review, 24 August 1995. https://www.spokesman.com/stories/1995/aug/24/microsoft-launches-hard-sell-of-windows-95/
+  - cited by: cwic_museum.52
+- Staff of the Ontario Securities Commission, Statement of Allegations, In the Matter of ATI Technologies Inc. et al., 16 January 2003, paragraph 1, as published by the Capital Markets Tribunal. https://www.capitalmarketstribunal.ca/fr/instances/ati-technologies-inc-re/statement-allegations-matter-ati-technologies-inc-et-al
+  - cited by: cwic_museum.72
+- Steam store page, Fallout: A Post Nuclear Role Playing Game. https://store.steampowered.com/app/38400/. Gives release date '30 Sep, 1997' (see notes)
+  - cited by: cwic_museum.13
+- Stephen Clark, "Japan launches asteroid sample return mission", Spaceflight Now, 9 May 2003. https://spaceflightnow.com/news/n0305/09musesc/ . CONTEMPORARY. "After its arrival in June 2005, the satellite will orbit some 12 miles above the surface"; "before making a parachuted touchdown in Australia in June 2007". Supports June 2005 and Australia in June 2007
+  - cited by: cwic_museum.76, cwic_museum.176
+- Steve McClure (Tokyo bureau), report on the Japanese MiniDisc launch, Billboard, vol. 104 no. 46, 14 November 1992 (headline not seen). Google Books volume QhAEAAAAMBAJ (https://books.google.com/books?id=QhAEAAAAMBAJ), read only as the text snippets returned by the Google Books search feed (https://www.google.com/books/feeds/volumes?q=...), several overlapping queries; the book page itself was refused (see CUT). CONTEMPORARY TRADE PRESS
+  - cited by: cwic_museum.99
+- Stuart Burnside, "30 years of Wipeout: the futuristic racing game that caught rave music's slipstream", BFI, 29 September 2025 (secondary). https://www.bfi.org.uk/features/30-years-wipeout-futuristic-racing-game-that-caught-rave-musics-slipstream
+  - cited by: cwic_museum.33
+- Studio Ghibli, company profile (Japanese), read 2026-12-02. https://www.ghibli.jp/profile/ . PRIMARY
+  - cited by: cwic_museum.75
+- Studio Ghibli, "Ghibli nisshi" (studio diary), July 2001 (Japanese), entry of 21 July 2001, read 2026-12-02. https://www.ghibli.jp/storage/diary/000084/ . PRIMARY
+  - cited by: cwic_museum.75
+- Studio Ghibli, "Ghibli nisshi" (studio diary), June 2001 (Japanese), entry of 27 June 2001, read 2026-12-02. https://www.ghibli.jp/storage/diary/000083/ . PRIMARY
+  - cited by: cwic_museum.75
+- Studio Ghibli, "Ghibli no rekishi" (history page, Japanese), read 2026-12-02. https://www.ghibli.jp/history/ . PRIMARY (studio's own account; used only for facts of 1983-84)
+  - cited by: cwic_museum.94
+- Studio Ghibli, works page "Kaze no Tani no Naushika" (Japanese), read 2026-12-02. https://www.ghibli.jp/works/nausicaa/ . PRIMARY (rights holder)
+  - cited by: cwic_museum.94
+- Studio Ghibli works page (release 20 July 2001, Friday; about 125 minutes; distribution Toho) and eiga.com / Impress Watch 2001 for the story (Chihiro aged ten, the town where gods and ghosts live, parents turned into pigs, the witch Yubaba's bathhouse): see cwic_museum.75.d
+  - cited by: cwic_museum.175
+- Studio Ghibli, works page "Sen to Chihiro no Kamikakushi" (Japanese), read 2026-12-02. https://www.ghibli.jp/works/chihiro/ . PRIMARY (studio and rights holder)
+  - cited by: cwic_museum.75
+- Sugaya Ayumu, "'Saru Getchu' 25-shunen ... [Kyo wa nan no hi?]", Famitsu.com, 24 June 2024 (re-edit of 24 June 2023). https://www.famitsu.com/article/202406/8654 . SECONDARY (trade press, retrospective)
+  - cited by: cwic_museum.200
+- Sunrise, "Kido Butoden G Gundam" (Mobile Fighter G Gundam), works page, read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=64
+  - cited by: cwic_museum.85
+- Sunrise, "Mobile Suit Gundam" (1979), works page, read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=20
+  - cited by: cwic_museum.85
+- Sunrise, "Mobile Suit Gundam Wing", works page (international, English), read 2026-12-02. https://www.sunrise-inc.co.jp/international/work/detail.php?cid=88
+  - cited by: cwic_museum.85
+- Sunrise, "Shin Kido Senki Gundam W", works page (Japanese), read 2026-12-02. https://www.sunrise-inc.co.jp/work/detail.php?cid=88
+  - cited by: cwic_museum.85
+- Susan Goldfarb, "SEC accuses two Atari execs of fraud", UPI, San Francisco, 27 September 1983. https://www.upi.com/Archives/1983/09/27/SEC-accuses-two-Atari-execs-of-fraud/8246433483200/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.8
+- Tagesspiegel, "Techno-Marsch", 2014. https://www.tagesspiegel.de/berlin/techno-marsch-3570403.html
+  - cited by: cwic_museum.91
+- Tanenbaum, "Some Notes on the 'Who wrote Linux' Kerfuffle". https://www.cs.vu.nl/~ast/brown/
+  - cited by: cwic_museum.164
+- Target Games AB, "Drakar och Demoner" (Chronopia edition) rulebook, copyright 1994: credits, foreword by Henrik Strandberg ("Stockholm, november 1994") and reader address. https://archive.org/details/Drakar_och_Demoner_Regler_-_Drakar_och_Demoner_5.0_Drakar_och_Demoner_Chronopia_Gothmog. PRIMARY
+  - cited by: cwic_museum.205
+- Technopolis (Tekunoporisu), Vol. 16, November 1983 issue, Tokuma Shoten. (a) A shop's advertisement with a price table headed "Chumoku no MSX taio kakusha pasokon" (MSX computers from each maker to watch). (b) A news column item on Nippon Gakki. Read in the Internet Archive OCR text: https://archive.org/details/technopolis-volume-16-november-1983 . CONTEMPORARY. The issue was on sale about 18 October 1983: the December issue gives its own on-sale day as 18 November, and this issue announces the January issue for 18 December
+  - cited by: cwic_museum.93
+- Technopolis, Vol. 16, November 1983 (Tokuma Shoten, on sale about 18 October 1983), shop price table "Chumoku no MSX taio kakusha pasokon" (MSX computers from each maker to watch). https://archive.org/details/technopolis-volume-16-november-1983 . CONTEMPORARY
+  - cited by: cwic_museum.193
+- Technopolis, Vol. 17, December 1983 issue (on sale 18 November 1983), Tokuma Shoten, MSX machine guide "Doitsu kikaku demo chigai wa aru. MSX-ki no tokucho wa?" (the same standard, but there are differences: what each MSX machine offers). https://archive.org/details/technopolis-volume-17-december-1983 . CONTEMPORARY, published after the day; used only for the features of machines already on sale or announced. Supports the ML-8000 options: "Kakucho bokkusu (betsubai) o kaiseba, zosetsu RAM bodo, kanji ROM bodo, FDD no setsuzoku mo kano ni naru. Mata opushon no tenki bokkusu (16-shin ki) o tsukeru to mashin-go no nyuryoku mo kantan ni dekiru yo ni naru" (through the expansion box, sold separately, extra RAM boards, a kanji ROM board and floppy disk drives can be connected; the optional ten-key box, with hexadecimal keys, makes machine-language input easy). MPC-10: "Dokuji no raito pen kino ga tsuite iru" (it has its own light pen function). "MSX-BASIC o tosai shita Nashonaru CF-2000" (the National CF-2000, with MSX-BASIC built in). Prices: ML-8000 "5-man 9800-en" (59,800 yen), CF-2000 "5-man 4800-en" (54,800 yen)
+  - cited by: cwic_museum.93
+- Text of the resignation letter, Mac History (mac-history.net), "'I am but 30 and want still to contribute and achieve.' - Steve Jobs' Resignation Letter (1985)". https://mac-history.net/?p=1382 . SECONDARY, cross-check only: the letter is dated September 17, 1985 and addressed "Dear Mike:" (A.C. Markkula, vice chairman); it confirms the wording of both quotations (it prints 'I am but 30 and want still...' without Time's comma; the text follows Time)
+  - cited by: cwic_museum.54
+- The Andy Warhol Museum, press release, 24 April 2014. https://press.warhol.org/?p=3252
+  - cited by: cwic_museum.60
+- The archaeological team of the 2014 dig (the article names itself as Andrew Reinhard, Richard Rothaus, Raiford Guins, Brett Weber and William Caraher), "Why We Dug Atari", The Atlantic, August 2014; saved copy at Zenodo, https://zenodo.org/record/571518/files/Why%20We%20Dug%20Atari%20-%20The%20Atlantic.pdf (original URL printed on it: https://www.theatlantic.com/technology/archive/2014/08/why-we-dug-atari/375702/). SECONDARY (2014), opened
+  - cited by: cwic_museum.8
+- The Irish Times, "Playstation2 mania upsets Japan's normal reserve", 4 March 2000 (see cwic_museum.74.d). CONTEMPORARY (foreign). Supports "The PlayStation2 is due to be released in the United States and Europe in the autumn."
+  - cited by: cwic_museum.174
+- The Irish Times, "Playstation2 mania upsets Japan's normal reserve", Saturday 4 March 2000 (no byline). https://www.irishtimes.com/business/playstation2-mania-upsets-japan-s-normal-reserve-1.252131 . CONTEMPORARY (foreign)
+  - cited by: cwic_museum.74
+- The Pokemon Company, "Poketto Monsutaa Aka, Midori" (official product page), Pokemon official website, read 2026-12-02. https://www.pokemon.co.jp/game/other/gb-rg/ . PRIMARY (rights holder)
+  - cited by: cwic_museum.77
+- The same release as reprinted by MacTech, "[MD1] Apple Acquires NeXT Software", 21 December 1996. https://www.mactech.com/1996/12/21/md1-apple-acquires-next-software/
+  - cited by: cwic_museum.56
+- The Strong National Museum of Play, "Tetris" (collection essay). https://www.museumofplay.org/?p=9145
+  - cited by: cwic_museum.89
+- The Strong National Museum of Play, World Video Game Hall of Fame, "Tamagotchi" (inducted 2025), read 2026-12-02. https://www.museumofplay.org/?p=27061 . SECONDARY (museum)
+  - cited by: cwic_museum.78
+- The Tetris Company, "About Tetris". https://tetris.com/about
+  - cited by: cwic_museum.89
+- Thomas von Randow, "Ein Schlag gegen das System", Die Zeit no. 49, 30 November 1984, English translation in German History Intersections (German Historical Institute Washington), document 22. https://germanhistory-intersections.org/en/knowledge-and-education/ghis:document-22
+  - cited by: cwic_museum.66
+- TidBITS Staff, "Mac OS 9 to Be Released 23-Oct-99", TidBITS, 6 October 1999. https://tidbits.com/1999/10/06/mac-os-9-to-be-released-23-oct-99/ . Supports (English cross-check): stores in the United States and Canada on 23 October 1999; estimated retail price $99; Sherlock 2 with search "channels"; Keychain; built-in encryption; multi-user support; updates of system components over the Internet
+  - cited by: cwic_museum.59
+- TitanSports Publications, WrestleMania IV official program, 27 March 1988, Internet Archive item wrestlemania-4-program-1988-03-27 (read via the item page summary of its OCR text). https://archive.org/details/wrestlemania-4-program-1988-03-27
+  - cited by: cwic_museum.10
+- TMS Entertainment (formerly Tokyo Movie Shinsha), works page "AKIRA" (Japanese), read 2026-12-02. https://www.tms-e.co.jp/alltitles/1980s/059301.html . PRIMARY (the animation studio)
+  - cited by: cwic_museum.98
+- TMS Entertainment, press release "Sekai ga nekkyo! Otomo Katsuhiro kantoku no densetsuteki SF eiga 'AKIRA' YouTube 'TMS anime koshiki channeru' de muryo puremia kokai" (Japanese), 20 November 2024, read 2026-12-02. https://www.tms-e.co.jp/release/entry-26096.html . PRIMARY (the studio)
+  - cited by: cwic_museum.98
+- Toei Animation Co., Ltd., "Enkaku" (company history), corporate site, read 2026-12-02. https://corp.toei-anim.co.jp/ja/company/history.html . PRIMARY (maker)
+  - cited by: cwic_museum.97
+- Toei Video Co., Ltd., "Bishojo Senshi Sailor Moon Blu-ray COLLECTION 1", catalogue page, read 2026-12-02. https://www.toei-video.co.jp/catalog/bstd09668/ . PRIMARY (the rights holder's video label)
+  - cited by: cwic_museum.97
+- Toei Video Co., Ltd., "Bishojo Senshi Sailor Moon VOL.1", DVD catalogue page, read 2026-12-02. https://www.toei-video.co.jp/catalog/dstd06151/ . PRIMARY
+  - cited by: cwic_museum.97
+- Toei Video Co., Ltd., "<<Kikan gentei seisan>> 'Bishojo Senshi Sailor Moon' DVD-COLLECTION" (limited-period production), special page, read 2026-12-02. https://www.toei-video.co.jp/special/sailormooncollection/ . PRIMARY
+  - cited by: cwic_museum.97
+- Tokuma Shoten, magazine list, read 2026-12-02. https://www.tokuma.jp/company/cc1960.html . PRIMARY (publisher)
+  - cited by: cwic_museum.94
+- Tom R. Halfhill, "Amiga", COMPUTE!, issue 64, September 1985, p. 16 (contemporary trade press, written before final prices). https://www.atarimagazines.com/compute/issue64/amiga.php
+  - cited by: cwic_museum.60
+- Tom R. Halfhill, "Amiga", COMPUTE!, September 1985, p. 16. https://www.atarimagazines.com/compute/issue64/amiga.php
+  - cited by: cwic_museum.160
+- Tom R. Halfhill, "Amiga Goes IBM", COMPUTE!, issue 65, October 1985, p. 28 (contemporary trade press). https://www.atarimagazines.com/compute/issue65/amiga_goes_ibm.php
+  - cited by: cwic_museum.60
+- Tom R. Halfhill, "Amiga Goes IBM", COMPUTE!, October 1985, p. 28. https://www.atarimagazines.com/compute/issue65/amiga_goes_ibm.php
+  - cited by: cwic_museum.160
+- Tommy Rowan, "This week in Philly history, a man and a computer face off...", The Philadelphia Inquirer, 21 February 2025. https://www.inquirer.com/history/garry-kasparov-deep-blue-philadelphia-20250221.html. Supports (secondary): Kasparov resigned on the 37th move; the computer operated from a laboratory in New York State; an IBM scientist at the board relayed the moves
+  - cited by: cwic_museum.3
+- Tony Durham, "Cyber seers", Times Higher Education Supplement, 16 June 1995 (report from Virtual Futures '95). https://www.timeshighereducation.com/features/cyber-seers/98703.article
+  - cited by: cwic_museum.22
+- Tonya Engst, TidBITS, 23 August 1993, and Computergram International, 28 July 1993 (URLs as in cwic_museum.51.d). Support: recognition of North American (US) English only
+  - cited by: cwic_museum.151
+- Tonya Engst, "Two New Macs: A Quick Trip Around the AV Room", TidBITS, 23 August 1993. https://tidbits.com/1993/08/23/two-new-macs-a-quick-trip-around-the-av-room/
+  - cited by: cwic_museum.51
+- Torvalds, "What would you like to see most in minix?", comp.os.minix, 25 Aug 91 20:57:08 GMT, as reproduced by LWN.net. https://lwn.net/2001/0823/a/lt-announcement.php3
+  - cited by: cwic_museum.164
+- Toyota Motor Corporation, "75 Years of Toyota", Prius (NHW10) page (see cwic_museum.79.d). PRIMARY
+  - cited by: cwic_museum.179
+- Toyota Motor Corporation, "75 Years of Toyota", vehicle lineage, Prius (NHW10), read 2026-12-02. https://www.toyota-global.com/company/history_of_toyota/75years/vehicle_lineage/car/id60012360/index.html . PRIMARY (maker)
+  - cited by: cwic_museum.79
+- Toyota Motor Corporation, company overview, read 2026-12-02. https://global.toyota/en/company/profile/overview/ . PRIMARY. Supports "Toyota City, Aichi": head office "1 Toyota-Cho, Toyota City, Aichi Prefecture"
+  - cited by: cwic_museum.79
+- Toyota Motor Corporation, press release of 14 October 1997, https://global.toyota/en/detail/7905316 (see cwic_museum.79.d). PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.179
+- Toyota Motor Corporation, "Shodai Prius 1997-2003" (The first Prius, 1997-2003), Prius 20th anniversary site, read 2026-12-02. https://global.toyota/jp/prius20th/evolution/1st/ . PRIMARY (maker), Japanese
+  - cited by: cwic_museum.79
+- Toyota Motor Corporation, "The Story Behind the Birth of the Prius, Part 2", 13 December 2017 (interview with engineer Satoshi Ogiso). https://global.toyota/en/prius20th/challenge/birth/02/ . PRIMARY (maker), RETROSPECTIVE
+  - cited by: cwic_museum.79
+- Toyota Motor Corporation (TMC), press release "Toyota Launches the Revolutionary PRIUS Hybrid Passenger Vehicle", Tokyo, 14 October 1997. https://global.toyota/en/detail/7905316 . PRIMARY, CONTEMPORARY
+  - cited by: cwic_museum.79
+- University of Helsinki, Ihalainen, 6 October 2021. https://www.helsinki.fi/en/news/mathematics-and-science/how-did-30-year-old-linux-conquer-world
+  - cited by: cwic_museum.164
+- University of Wisconsin-Madison Office of Strategic Communication, Clipsheet item, 8 December 2023 (reproducing a press article on DOOM's 30th anniversary; original outlet not named on the page). https://clipsheet.strategiccommunication.wisc.edu/?p=234631
+  - cited by: cwic_museum.11
+- Unsigned item, Billboard, 24 October 1992 (issue with Steve McClure's report on the Japan Audio Fair, Tokyo, 9-13 October). Google Books volume 2REEAAAAMBAJ, search feed snippets. CONTEMPORARY TRADE PRESS. Supports (cross-check on the memory): "Sony has expanded the shock-proof memory capacity of MiniDisc from the three-four seconds originally specified to 10 seconds of RAM"; "The four-megabit chip ..."
+  - cited by: cwic_museum.99
+- UPI, "Atari Inc., the video game giant, will lay off...", Sunnyvale, California, 23 February 1983. https://www.upi.com/Archives/1983/02/23/Atari-Inc-the-video-game-giant-will-lay-off/9993414824400/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.8
+- UPI, "New ownership for Atari -- but more layoffs likely", Sunnyvale, California, 3 July 1984. https://www.upi.com/Archives/1984/07/03/New-ownership-for-Atari-but-more-layoffs-likely/9578457675200/ (CONTEMPORARY, opened). Cross-check: the deal was announced on Monday ('Atari's arcade game division was not part of the deal, the companies said when they announced the deal Monday.'); '$240 million in notes'; Tramiel 'resigned as president and chief executive officer of Commodore in January'
+  - cited by: cwic_museum.9, cwic_museum.109
+- UPI, "Warner sells Atari operations", New York, 2 July 1984. https://www.upi.com/Archives/1984/07/02/Warner-sells-Atari-operations/2550457588800/ (CONTEMPORARY, opened)
+  - cited by: cwic_museum.9, cwic_museum.109
+- Urawa Kyosuke, "Mega Drive" anniversary article (kikaku the tower), Denfaminico Gamer, 29 October 2025. https://news.denfaminicogamer.jp/kikakuthetower/251029a
+  - cited by: cwic_museum.82
+- Urbanomic, "Fanged Noumena: Collected Writings 1987-2007" book page. https://www.urbanomic.com/book/fanged-noumena/
+  - cited by: cwic_museum.21
+- UW-Madison Office of Strategic Communication, Clipsheet, 8 December 2023. https://clipsheet.strategiccommunication.wisc.edu/?p=234631
+  - cited by: cwic_museum.111
+- Uwaman, "1986nen 2gatsu 21nichi Family Computer Disk System ga hatsubai [Kyo wa nan no hi?]", Famitsu.com, 21 February 2020. https://www.famitsu.com/news/202002/21193097.html . Supports (cross-check): 21 February 1986; disk card capacity about three times a cartridge; Zelda the main launch title; Murasame-jo originally planned for the launch, postponed twice and released in April
+  - cited by: cwic_museum.81
+- Uwaman, "1987-nen 7-gatsu 13-nichi, MSX2-yo 'Metaru Gia' ga hatsubai" (feature on the anniversary), Famitsu.com, 13 July 2022. https://www.famitsu.com/news/202207/13268024.html . SECONDARY. Supports the day only (see DATE)
+  - cited by: cwic_museum.201
+- Uwaman, "Nintendo 64 hatsubai 30-shunen ... [Kyo wa nan no hi?]", Famitsu.com, 23 June 2026 (re-edit of 23 June 2025). https://www.famitsu.com/article/202606/78829 . Supports (cross-check): 23 June 1996; 64-bit CPU; three-pronged grip; 3D Stick; games on ROM cartridges
+  - cited by: cwic_museum.86
+- Uwaman, "Shodai Game Boy 35 shunen", Famitsu, 21 April 2024. https://www.famitsu.com/article/202404/2467
+  - cited by: cwic_museum.63
+- Uwaman, "Super Famicom ga hatsubai 30-shunen ... [Kyo wa nan no hi?]", Famitsu.com, 21 November 2020. https://www.famitsu.com/news/202011/21209897.html . Supports (cross-check): 21 November 1990; launch titles only Super Mario World and F-ZERO; X, Y, L and R buttons added to the controller; enlargement, reduction and rotation functions
+  - cited by: cwic_museum.83
+- Uwaman, "The day the Mega Drive was released ... [What day is it today?]", Famitsu.com, 29 October 2024 (re-edit of a 2023 post). https://www.famitsu.com/article/202410/22208
+  - cited by: cwic_museum.82
+- Uwaman, "The day the PlayStation was released ... [What day is it today?]", Famitsu.com, 3 December 2021. https://www.famitsu.com/news/202112/03242787.html
+  - cited by: cwic_museum.88
+- Uwaman, "The day the Sega Saturn was released ... [What day is it today?]", Famitsu.com, 22 November 2020 (also the re-edit of 22 November 2026, https://www.famitsu.com/article/202611/94238). https://www.famitsu.com/news/202011/22209906.html
+  - cited by: cwic_museum.84
+- Valve, "about Valve" page, valvesoftware.com, archived 9 September 1999. http://web.archive.org/web/19990909203533/http://valvesoftware.com:80/about.htm
+  - cited by: cwic_museum.41
+- Valve and Sierra Studios, "Valve and Sierra Studios announce immediate availability of Half-Life update - Team Fortress Classic to be released for Half-Life at the end of January", press release, Kirkland, WA, 15 January 1999, archived 9 November 1999. http://web.archive.org/web/19991109052554/http://sierrastudios.com/games/half-life/pressroom/hl-update.html
+  - cited by: cwic_museum.42
+- Valve, contact page, valvesoftware.com, archived 11 January 1998. http://web.archive.org/web/19980111062543/http://valvesoftware.com:80/contact.htm
+  - cited by: cwic_museum.41
+- Valve, Day of Defeat news as kept on Steam, items dated 4 April 2003: "Gamespy previews DoD retail" (https://store.steampowered.com/oldnews/16) and "Gamespot peeks at new DoD" (https://store.steampowered.com/oldnews/17)
+  - cited by: cwic_museum.47
+- Valve, "DoD v1.0 mod release today", Day of Defeat news as kept on Steam, 1 May 2003. https://store.steampowered.com/oldnews/21
+  - cited by: cwic_museum.48
+- Valve, "Half-Life is 10 Today", press release on Steam, 19 November 2008. https://store.steampowered.com/oldnews/2039
+  - cited by: cwic_museum.41
+- Valve, projects page, valvesoftware.com, archived 1 March 2000. http://web.archive.org/web/20000301155724/http://www.valvesoftware.com/projects.htm
+  - cited by: cwic_museum.42
+- Verisign .com RDAP registry record for ebay.com (queried 2 December 2026). https://rdap.verisign.com/com/v1/domain/ebay.com
+  - cited by: cwic_museum.18
+- Vincent P. Pecora, "Bataille, Georges Albert Maurice Victor (1897-1962)", Routledge Encyclopedia of Modernism. https://doi.org/10.4324/9781135000356-REM362-1
+  - cited by: cwic_museum.21
+- Virtual Futures, "Conferences" page (the organisers' own archive), https://www.virtualfutures.co.uk/conferences
+  - cited by: cwic_museum.22
+- visitBerlin / berlin.de, "Loveparade: 25 Jahre dancing on the street" (interview with Dr. Motte), 2014. https://www.berlin.de/tourismus/insidertipps/3536967-2339440-loveparade-25-jahre-dancing-on-the-stree.html
+  - cited by: cwic_museum.91
+- Wau Holland Stiftung, "Btx-Hack" (countdown to the 30th anniversary, documents with transcriptions), 2014. https://www.wauland.de/de/btx-hack-30-jahrestag/
+  - cited by: cwic_museum.66
+- Wau Holland Stiftung, Btx-Hack documents. https://www.wauland.de/de/btx-hack-30-jahrestag/
+  - cited by: cwic_museum.166
+- Weekday: 23 November 1996 is a Saturday (calendar computation)
+  - cited by: cwic_museum.78
+- Weekday of 25 October 1983 (Tuesday) computed with Python datetime
+  - cited by: cwic_museum.193
+- Weekly ASCII editorial department, "Kyo wa nan no hi? Tamagotchi hatsubai (1996)", weekly.ascii.jp, 23 November 2013. https://weekly.ascii.jp/elem/000/002/619/2619601/ . SECONDARY
+  - cited by: cwic_museum.78
+- Weekly ASCII editorial staff, "What day is it today? Mega Drive released (1988)", Weekly ASCII, 29 October 2013. https://weekly.ascii.jp/elem/000/002/618/2618995/
+  - cited by: cwic_museum.82
+- Wikipedia, "Alone in the Dark (1992 video game)". https://en.wikipedia.org/wiki/Alone_in_the_Dark_(1992_video_game)
+  - cited by: cwic_museum.92
+- Wikipedia, "Atari video game burial" (read 2 December 2026). https://en.wikipedia.org/wiki/Atari_video_game_burial . SECONDARY, used only as a pointer to the 1983 reports. The onlookers detail it gives (E.T. and Pac-Man cartridges, from a Tribune Wires report of 27 September 1983 that could not be opened) was cut from the text
+  - cited by: cwic_museum.8
+- Wikipedia, "Baldur's Gate (video game)" and "BioWare". https://en.wikipedia.org/wiki/Baldur%27s_Gate_(video_game), https://en.wikipedia.org/wiki/BioWare. Secondary and unconfirmed for: release date 21 December 1998 (citing Interplay's press release '#1 MOST HIGHLY ANTICIPATED NEW GAME, BALDUR'S GATE, SHIPS!' of 21 December 1998 and RPG Vault 'Baldur's Gate Ships', 21 December 1998, neither of which I could open); BioWare based in Edmonton; founders as recent University of Alberta medical graduates (citing IGN 2010, which my tool cannot fetch); incorporation 1 February 1995; Gorion as a mage; pause at any time
+  - cited by: cwic_museum.14
+- Wikipedia, "Baldur's Gate (video game)" and "BioWare". Secondary and unconfirmed for: the 21 December 1998 ship date (Interplay press release and RPG Vault of that day, not opened); Edmonton base; founders as University of Alberta medical graduates; 1995 incorporation
+  - cited by: cwic_museum.114
+- Wikipedia, "BioWare" and PCGamesN (Trent Oster interview, 2014), as cited under cwic_museum.14.d. Supports (secondary): BioWare in Edmonton
+  - cited by: cwic_museum.16
+- Wikipedia, "Creatures (1996 video game)" (secondary, unconfirmed). https://en.wikipedia.org/wiki/Creatures_(1996_video_game)
+  - cited by: cwic_museum.23
+- Wikipedia, "Cybernetic Culture Research Unit" (secondary, unconfirmed). https://en.wikipedia.org/wiki/Cybernetic_Culture_Research_Unit
+  - cited by: cwic_museum.22
+- Wikipedia, "eBay" (read 2 December 2026, secondary, citing TIME and Forbes). https://en.wikipedia.org/wiki/EBay
+  - cited by: cwic_museum.18
+- Wikipedia, "Elorg". https://en.wikipedia.org/wiki/Elorg
+  - cited by: cwic_museum.90
+- Wikipedia, "Fallout (video game)". https://en.wikipedia.org/wiki/Fallout_(video_game). Pointer only, for the date: cites PC Gamer, "Fallout is Finished" (3 October 1997) and "Now Shipping" (10 October 1997), which I could not open (web.archive.org is not reachable from my fetch tool)
+  - cited by: cwic_museum.13
+- Wikipedia, "Georges Bataille". https://en.wikipedia.org/wiki/Georges_Bataille
+  - cited by: cwic_museum.21
+- Wikipedia, "Ghost in the Shell (1995 film)" (secondary and unconfirmed). https://en.wikipedia.org/wiki/Ghost_in_the_Shell_(1995_film). Supports only: Manga Entertainment as the British partner ("Japanese-British co-production"); used for the word "British"
+  - cited by: cwic_museum.38
+- Wikipedia, "I Have No Mouth, and I Must Scream (video game)". https://en.wikipedia.org/wiki/I_Have_No_Mouth,_and_I_Must_Scream_(video_game). Pointer only: gives November 1995 for North America (citing a 1997 GameSpot listing) and names The Dreamers Guild as co-developer
+  - cited by: cwic_museum.12
+- Wikipedia, "Information Society (band)". https://en.wikipedia.org/wiki/Information_Society_(band). Secondary and unconfirmed for: Don't Be Afraid released 1997 on Cleopatra Records, written and performed by Kurt Harland alone; its CD-ROM included Ozar Midrashim, 'later used as the main theme' of Soul Reaver
+  - cited by: cwic_museum.15
+- Wikipedia, "Legacy of Kain: Soul Reaver". https://en.wikipedia.org/wiki/Legacy_of_Kain:_Soul_Reaver. Secondary and unconfirmed for: PlayStation North America 16 August 1999 and Windows North America 10 September 1999 (citing GameSpot 'Shipping: Legacy of Kain: Soul Reaver', 10 September 1999, and the Gaming Intelligence Agency, 15 August 1999, neither of which I could open); Eidos Interactive as publisher; Amy Hennig as director; the voice cast (Michael Bell, Simon Templeman, Tony Jay); shifting between material and spectral realms with puzzles built on the difference; the team's own streaming technology to minimise load times; Nosgoth decaying; Kurt Harland composing most of the music
+  - cited by: cwic_museum.15
+- Wikipedia, "Legacy of Kain: Soul Reaver" and "Information Society (band)". https://en.wikipedia.org/wiki/Legacy_of_Kain:_Soul_Reaver, https://en.wikipedia.org/wiki/Information_Society_(band). Secondary and unconfirmed for: Eidos Interactive; the Windows version following (10 September 1999); the two realms and puzzles; own streaming technology to minimise loading; Kurt Harland's score; Michael Bell as Raziel's voice; Ozar Midrashim on the CD-ROM of Don't Be Afraid (1997) and its use as the main theme; voice cast
+  - cited by: cwic_museum.115
+- Wikipedia, "Love Parade". https://en.wikipedia.org/wiki/Love_Parade
+  - cited by: cwic_museum.91
+- Wikipedia, "Myst". https://en.wikipedia.org/wiki/Myst. Pointer and secondary for the date (see notes) and for the name Atrus (the 1994 Pyramid review misspells it)
+  - cited by: cwic_museum.17
+- Wikipedia, "Myst" (citing The Columbian, 23 September 1993, p. 13). https://en.wikipedia.org/wiki/Myst. Secondary and unconfirmed for: the IBM PC version reported for the following winter ('next winter for IBM PCs'); the end-of-September release
+  - cited by: cwic_museum.117
+- Wikipedia, "Nick Land" (secondary, unconfirmed): "lecturer in continental philosophy at the University of Warwick from 1987 until his resignation in 1998", citing Maya Kronic, "Nick Land - An Experiment in Inhumanism", Divus, 27 February 2013 (I could not open the Divus article; it survives only on web.archive.org, which this tool cannot reach). https://en.wikipedia.org/wiki/Nick_Land
+  - cited by: cwic_museum.21
+- Wikipedia, "Planescape: Torment". https://en.wikipedia.org/wiki/Planescape:_Torment. Secondary and unconfirmed for: developer Black Isle Studios, publisher Interplay; Infinity Engine first developed by BioWare for Baldur's Gate; Sigil in the Planescape setting; the Nameless One as an immortal amnesiac who wakes in a mortuary; Chris Avellone as lead designer and writer; the manual published at Irvine, California (Norton, Matt, Planescape: Torment Instruction Manual, Interplay, 1999); the North American release date (see notes)
+  - cited by: cwic_museum.16
+- Wikipedia, "Shinseiki Evangelion" (Japanese) and "Neon Genesis Evangelion" (English) (secondary and unconfirmed). https://ja.wikipedia.org/wiki/%E6%96%B0%E4%B8%96%E7%B4%80%E3%82%A8%E3%83%B4%E3%82%A1%E3%83%B3%E3%82%B2%E3%83%AA%E3%82%AA%E3%83%B3 and https://en.wikipedia.org/wiki/Neon_Genesis_Evangelion. Support only: exact first broadcast 4 October 1995; Wednesday 18:30 to 19:00 slot; TV Tokyo and affiliates; animation by Tatsunoko Production and Gainax; Shiro Sagisu as composer of the TV music
+  - cited by: cwic_museum.36
+- Wikipedia, "Silent Hill (video game)" (pointer only). https://en.wikipedia.org/wiki/Silent_Hill_(video_game). Gives North America 23 February 1999, citing Konami of America press release "KONAMI OF AMERICA INTRODUCES GAMERS TO TERROR-FILLED TOWN OF SILENT HILL", 23 February 1999, archived at https://web.archive.org/web/19990502204654/http://konami.com/news/press/99/pr-990223.html (not opened, see notes)
+  - cited by: cwic_museum.34
+- William Poel, letter, Your Computer, June 1984, p. 42 (same scan)
+  - cited by: cwic_museum.20
+- WWE, "Saturday Night Main Event - Feb. 05, 1988", wwe.com. https://www.wwe.com/shows/snme/history/1985to1992/feb051988
+  - cited by: cwic_museum.10
+- WWE, "The epic history of WWE", entry for 5 February 1988 ("Double Crossed"), wwe.com. https://www.wwe.com/classics/history-of-wwe
+  - cited by: cwic_museum.10
+- WWE (the promoter), "Full WrestleMania IV results", wwe.com, results page for 27 March 1988. https://www.wwe.com/shows/wrestlemania/4/results
+  - cited by: cwic_museum.10
+- WWE, "WrestleMania IV" event page, wwe.com. https://www.wwe.com/shows/wrestlemania/4
+  - cited by: cwic_museum.10
+- WWE, "WrestleMania IV event venue: Trump Plaza", wwe.com. https://www.wwe.com/shows/wrestlemania/4/venue
+  - cited by: cwic_museum.10
+- "Yajiuma PC Watch", PC Watch (Impress), item of 22 September 1998. https://pc.watch.impress.co.jp/docs/article/yajiuma/9809_10.htm
+  - cited by: cwic_museum.87
+- Yoshikawa Makoto, JAXA, about 2004 (see cwic_museum.76.d). Supports "Hayabusa ... means 'falcon' in English"
+  - cited by: cwic_museum.176
+- Yoshikawa Makoto, "Voyage to the world of Le Petit Prince", JAXA, https://global.jaxa.jp/article/interview/no13/p3_e.html (undated; it describes the May 2004 swing-by as past, so it was written about 2004). SECONDARY (agency, near-contemporary). Supports "Japanese for falcon": "The name 'Hayabusa' means 'falcon' in English, and the probe was named after this bird because the way it takes materials is similar to the bird catching pray."
+  - cited by: cwic_museum.76
+- Yoshimitsu Tetsuo, "Atarashiki charenji: sekai-hatsu no showakusei tansa robaa 'MINERVA'" (A new challenge: MINERVA, the world's first asteroid exploration rover), research feature, ISAS News No. 267, June 2003. PDF: https://www.isas.jaxa.jp/j/isasnews/backnumber/2003/ISASnews267.pdf (read in the OCR text layer). CONTEMPORARY. Supports the mission plan and the rover. "Uchu Kagaku Kenkyusho wa, saru 2003-nen 5-gatsu 9-ka ni showakusei tansaki 'Hayabusa' (MUSES-C) o uchiageta" (on 9 May 2003 ISAS launched the asteroid probe Hayabusa (MUSES-C)). "'Hayabusa' wa 2-nenkan no wakuseikan kokai no nochi, kin-chikyu-gata showakusei 1998SF36 ni randebu suru. Sono go, su-kagetsu ni watatte showakusei no kimbo kara kansoku o okonai, showakusei ni tatchidaun shite sono hahen o shushu shi, chikyu ni mochikaeru" (after two years of flight between the planets Hayabusa will rendezvous with the near-Earth asteroid 1998SF36; it will then observe the asteroid from close by for several months, touch down on it, collect fragments and bring them back to Earth). The rover is released towards the surface when the probe descends to take samples, and moves about the surface observing for several days. The article also gives "wazuka 600 [g] no roba" (a rover of only 600 g), which is the basis for "small"
+  - cited by: cwic_museum.76
+- "Zapped", TIME, issue of 13 June 1983. https://time.com/archive/6697703/zapped/ (CONTEMPORARY, opened; content.time.com redirects here)
+  - cited by: cwic_museum.8
+
+Source notes written as prose:
+
+- `cwic_museum.190`: as for cwic_museum.90 (Maher, 21 July 2017: contracts of 22 March 1989, Nintendo's worldwide-except-Japan console rights, Japan to Rogers, the $5 million guarantee; Computer History Museum: Hungarian versions; CNN: Game Boy bundling).
+- `cwic_museum.210`: The Tech, April 25, 1962, and the designers' accounts of the PDP-1 game. https://www.masswerk.at/spacewar/SpacewarOrigin.html
+- `cwic_museum.211`: Tezuka Productions, Astro Boy (1963), series credits and production history. https://tezukaosamu.net/en/anime/30.html
+- `cwic_museum.212`: Czech National Film Archive, Ikarie XB 1, film catalogue and release history. https://www.filmovyprehled.cz/en/film/396545/ikarie-xb-1
+- `cwic_museum.213`: Quino, Mafalda publication history. https://www.quino.com.ar/publicacioneshistoricasmafalda
+- `cwic_museum.214`: Schomburg Center, First World Festival of Negro Arts records and programmes. https://archives.nypl.org/scm/20629
+- `cwic_museum.314`: Schomburg Center, First World Festival of Negro Arts records and programmes. https://archives.nypl.org/scm/20629
+- `cwic_museum.215`: SRI, Computer mouse and interactive computing. https://www.sri.com/hoi/computer-mouse-and-interactive-computing/
+- `cwic_museum.216`: Bandai Namco, Pac-Man anniversary and Japanese series chronology. https://45th-anniversary.pacman.com/
+- `cwic_museum.217`: Centre for Computing History, Sinclair ZX Spectrum launched. https://www.computinghistory.org.uk/det/43781/Sinclair-ZX-Spectrum-Launched/
+- `cwic_museum.218`: Beijing Review, February 1983, holiday television. https://www.massline.org/PekingReview/PR1983/PR1983-08.pdf and CCTV gala archive. https://jishi.cntv.cn/program/chunwanzhengji/index.shtml
+- `cwic_museum.219`: The Telegraph, The soap that gripped the nation. https://www.telegraphindia.com/7-days/the-soap-that-gripped-the-nation/cid/558530
+- `cwic_museum.220`: Isha, Swami Gurubiksha's account of the July 1994 programme. https://isha.sadhguru.org/en/blog/article/path-of-divine-swami-gurubiksha and The Week, teaching in Mysore. https://www.theweek.in/theweek/cover/sadhgurus-isha-yoga-centre.html
+- `cwic_museum.221`: Isha, Swami Abhipada's account of the public opening. https://isha.sadhguru.org/en/blog/article/swami-abhipada-always-at-feet-of-guru and Auroville Earth Institute, dome construction. https://earth-auroville.com/dhyanalinga_en.php
+- `cwic_museum.222`: Isha, Forgiveness and Reconciliation, August 30, 2000. https://isha.sadhguru.org/en/sadhguru/mission/forgiveness-and-reconciliation and World Council of Religious Leaders, summit programme. https://wcorl.org/millennium-summit
+- `cwic_museum.322`: Isha, Forgiveness and Reconciliation, August 30, 2000. https://isha.sadhguru.org/en/sadhguru/mission/forgiveness-and-reconciliation and World Council of Religious Leaders, summit programme. https://wcorl.org/millennium-summit
+- `cwic_museum.223`: id Software, original Linux DOOM distribution and README. https://github.com/id-Software/DOOM and John Carmack's December 23 plan. https://github.com/ESWAT/john-carmack-plan-archive/blob/master/by_year/johnc_plan_1997.txt
+
+## Other researched events
+
+### `CWIC_1980s_Flavor.txt`
+
+Events with a sources comment: 1.
 
 
 Source notes written as prose:
 
-- `cwic_mkultra.718`: House of Commons written answers, "LSD Experiments", 21 November 1994 (cc54-6W) and 7 December 1994 (cc239-41W); "LSD", 18 April 1996 (c578W). https://api.parliament.uk/historic-hansard/written-answers/1994/nov/21/lsd-experiments https://api.parliament.uk/historic-hansard/written_answers/1994/dec/07/lsd-experiments https://api.parliament.uk/historic-hansard/written-answers/1996/apr/18/lsd Historical: the United States supplied Porton Down with LSD from Edgewood Arsenal, ten grams in December 1965 and ten more in June 1966. Edgewood was an Army establishment. Option b is counterfactual.
-- `cwic_mkultra.722`: Huard v. Canada (Attorney General), 2007 FC 195, paras 2-3 and 60-69 (the mandate given to George Cooper, Q.C., in February 1986, his report of May 1986 and its conclusion that Canada bore no legal or moral responsibility). Orlikow v. United States, 682 F. Supp. 77 (D.D.C. 1988). Historical: Washington took no action on the opinion and the suit went on until 1988 (option a). Option b is counterfactual. Detail added from the English Wikipedia article "Montreal experiments" (read 2026-11-29), which cites Cooper (1986): Cooper was a lawyer and former member of Parliament for Halifax; he found the patients' allegations factual and the treatments "not based on sound principles", and that the department "conducted itself at all times in a prudent and professional manner"; Canadian federal grants of about $495,000 against an American grant put at $69,000 to $85,000. Secondary.
+- `flavor80.102`: (the super event's quotation and button): UPI, Paula Schwed, "John Lennon slain in New York", NEW YORK, 9 December 1980, https://www.upi.com/Archives/1980/12/09/John-Lennon-slain-in-New-York/4289411398271/ . CONTEMPORARY (the day after). The framing: "Hours before his death, Lennon was interviewed by David Sholin of RKO Radio Specials and talked about his life and his generation of '60's fans." The quoted paragraph, one paragraph in the article, verbatim: "We were the hip ones of the 60's, but the world is not like the 60's," Lennon said in the interview with RKO radio just hours before he was slain. "But we're still all here. While there's life, there's hope." The game text joins the two parts of the quotation and drops UPI's attribution between them; nothing else is changed. 26 words. The Nation, Jon Wiener, "Lennon's Last Interview: 'The Sixties Showed Us the Possibility'", 8 December 2010, https://www.thenation.com/article/archive/lennons-last-interview-sixties-showed-us-possibility/ (read). SECONDARY. Supports: the interview was taped by Dave Sholin of RKO radio in Lennon's apartment at the Dakota on 8 December 1980. (It quotes other passages, not this one.) Button: 21 characters. From Yoko Ono's statement as UPI reported it on 9 December 1980: "John loved and prayed for the human race. Please pray the same for him." Alternative: "Imagine..." (10), a song title only, not a lyric.
 
-### `USA_MKUltra_careers_events.txt`
+### `CWIC_1990s_Flavor.txt`
 
-Events with a sources comment: 15.
+Events with a sources comment: 3.
 
+- AP, Laura Tolley, Waco, Texas, 19 April 1993, reprinted as "AP Was There: The fiery end of the standoff near Waco, Texas", Fox News, 19 April 2018, https://www.foxnews.com/us/ap-was-there-the-fiery-end-of-the-standoff-near-waco-texas , and by KPRC Click2Houston, 19 April 2020, https://www.click2houston.com/news/local/2020/04/19/on-this-day-in-texas-history-the-fiery-end-of-the-standoff-near-waco-texas/ CONTEMPORARY (the 1993 text, read through the fetch tool; the reprints add later notes that I did not use)
+  - cited by: flavor90.10
+- Federal Bureau of Investigation, UNABOM Task Force reward poster (a reward of up to 1 million dollars), c. 1995. Read in a reproduction, The Ted K Archive. https://www.thetedkarchive.com/library/fbi-million-dollar-unabomber-reward-poster.html. PRIMARY
+  - cited by: flavor90.11
+- Jim Camden, "Unabomber Suspect Charged; Recluse Is Accused Of Having Bomb Parts", The Spokesman-Review (Spokane), Friday 5 April 1996. https://spokesman.com/stories/1996/apr/05/unabomber-suspect-charged-recluse-is-accused-of. CONTEMPORARY
+  - cited by: flavor90.11
+- Kim Murphy, Amy Wallace and Ronald J. Ostrow, "Unabomber Suspect Is Charged", Los Angeles Times, dateline HELENA, Mont., 5 April 1996 (the reprint is dated only "April 1996"; the text says Kaczynski "appeared in federal court here yesterday", which fixes it to 5 April). Read in a reprint, The Ted K Archive (the latimes.com original was not found). https://www.thetedkarchive.com/library/kim-murphy-amy-wallace-and-ronald-j-ostrow-unabomber-suspect-is-charged.html. CONTEMPORARY
+  - cited by: flavor90.11
+- MacNeil/Lehrer NewsHour, interview with Attorney General Janet Reno, aired 6 p.m., 19 April 1993 (Reuter Transcript Report, held in the DOJ archive). https://www.justice.gov/archive/ag/speeches/1993/04-19-1993b.pdf . PRIMARY, CONTEMPORARY (text read)
+  - cited by: flavor90.10
+- NPR, All Things Considered, "Kaczynski Charged" (Howard Berkes), 4 April 1996; programme summary on WUSF. https://www.wusf.org/1996-04-04/kaczynski-charged. CONTEMPORARY
+  - cited by: flavor90.11
+- The Associated Press, "FBI to search residence of Unabomber suspect", dateline WASHINGTON, Arizona Daily Wildcat, 4 April 1996. https://wc.arizona.edu/papers/89/130/10_1_m.html. CONTEMPORARY
+  - cited by: flavor90.11
+- The Associated Press, "Investigators locate notes on explosives in Unabomber cabin", dateline HELENA, Mont., University Daily Kansan (Lawrence, Kansas), Friday 5 April 1996; OCR text. https://digital.lib.ku.edu/islandora/object/ku-udk%3A68052/datastream/OCR/download. CONTEMPORARY
+  - cited by: flavor90.11
+- The Associated Press, "Unabomber suspect charged with possession of bomb components", dateline HELENA, Mont., Arizona Daily Wildcat (Tucson), 5 April 1996 (the same AP story). https://wc.arizona.edu/papers/89/131/06_1_m.html. CONTEMPORARY
+  - cited by: flavor90.11
+- The Spokesman-Review, Bill Morlin, J. Todd Foster and Kevin Keating, "Authorities brace for long wait at Ruby Ridge as arms buildup continuing outside cabin", Sat., Aug. 22, 1992. https://www.spokesman.com/stories/1992/aug/22/authorities-brace-for-long-wait-at-ruby-ridge-as-a. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review, J. Todd Foster and Bill Morlin, "Weaver discusses surrender at Ruby Ridge", Naples, Idaho, Sat., Aug. 29, 1992. https://www.spokesman.com/stories/1992/aug/29/weaver-discusses-surrender-at-ruby-ridge. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review, Jess Walter and Bill Morlin, "Harris gives up, but Weavers remain at cabin", Aug. 30, 1992. https://spokesman.com/stories/1992/aug/30/harris-gives-up-but-weavers-remain-at-cabin. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review, Jess Walter and J. Todd Foster, "Negotiator Bo Gritz reports Vicki Weaver's death", archive date Aug. 28, 1992 (its text speaks of 10 p.m. Friday, so it is the Saturday 29 August paper). https://www.spokesman.com/stories/1992/aug/28/negotiator-bo-gritz-reports-vicki-weavers-death. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review, Kevin Keating, J. Todd Foster and Jess Walter, "Feds get first brief response from Randy Weaver", Wed., Aug. 26, 1992. https://spokesman.com/stories/1992/aug/26/feds-get-first-brief-response-from-randy-weaver. CONTEMPORARY
+  - cited by: flavor90.9
+- The Spokesman-Review (Spokane), staff (contributors J. Todd Foster, Kevin Keating, Dean Miller, William Miller, Bill Morlin, Jess Walter), "Weaver surrenders at Ruby Ridge", dated Mon., Aug. 31, 1992. https://spokesman.com/stories/1992/aug/31/weaver-surrenders-at-ruby-ridge. CONTEMPORARY
+  - cited by: flavor90.9
+- The White House, Office of the Press Secretary, "Statement of President Clinton", 19 April 1993, released 19:45 EDT (archived e-mail header). https://clintonwhitehouse6.archives.gov/1993/04/1993-04-19-presidential-statement-on-waco.html PRIMARY, CONTEMPORARY (full text read)
+  - cited by: flavor90.10
+- The White House, "Press Briefing by Dee Dee Myers", 19 April 1993, 6:20 to 6:35 p.m. EDT. https://clintonwhitehouse6.archives.gov/1993/04/1993-04-19-pm-press-briefing-by-dee-dee-myers.html PRIMARY, CONTEMPORARY (full text read). Supports (context): the President was briefed by Reno the evening before, "He asked some questions about it, and then said okay"; a reporter's summary that Reno that afternoon said "the buck stops here with me; I made the decision"; "the President takes responsibility"; law-enforcement view that "kerosene or some other kind of highly flammable materials" were on the scene (not used)
+  - cited by: flavor90.10
+- TIME, "Out of the Woods", 14 September 1992. https://time.com/archive/6721143/out-of-the-woods/. CONTEMPORARY
+  - cited by: flavor90.9
+- "Unabomber Suspect in Custody", The Harvard Crimson, 4 April 1996 (date from the archive URL; no byline shown). https://www.thecrimson.com/article/1996/4/4/unabomber-suspect-in-custody-pthe-harvard/. CONTEMPORARY
+  - cited by: flavor90.11
+- United Press International, "Bo Gritz intevenes [sic] in Weaver standoff", Naples, Idaho, Aug. 26, 1992. https://www.upi.com/Archives/1992/08/26/Bo-Gritz-intevenes-in-Weaver-standoff/6996714801600/. CONTEMPORARY
+  - cited by: flavor90.9
+- United Press International, "Chronology of events in the UNABOM case", 26 May 1996. https://www.upi.com/Archives/1996/05/26/Chronology-of-events-in-the-UNABOM-case/3472833083200/. CONTEMPORARY (seven weeks after; used only for facts already public on 5 April)
+  - cited by: flavor90.11
+- United Press International, "U.S. marshal killed outside neo-Nazi's mountain home", Naples, Idaho, Aug. 21, 1992. https://www.upi.com/Archives/1992/08/21/US-marshal-killed-outside-neo-Nazis-mountain-home/8107714369600/. CONTEMPORARY
+  - cited by: flavor90.9
+- United States District Court, District of Montana, Helena Division, United States of America v. Theodore John Kaczynski: criminal complaint and affidavit of FBI Special Agent Donald J. Sachtleben, April 1996 (sworn 4 April: the affidavit says ATF searched the firearms register on 4 April 1996). Read in a reproduction, "4/96 Arrest Warrant/Affidavit For Alleged Unabomber Ted Kaczynski", UpCounsel. https://upcounsel.com/lectl-4-96-arrest-warrant-affidavit-for-alleged-unabomber-ted-kaczynski. PRIMARY
+  - cited by: flavor90.11
+- UPI, "Clinton says Waco raid decision wasn't his", Washington, 19 April 1993. https://www.upi.com/Archives/1993/04/19/Clinton-says-Waco-raid-decision-wasnt-his/4480735192000/ CONTEMPORARY (same tool)
+  - cited by: flavor90.10
+- UPI, Dick Kelsey, "Flames destroy Koresh compound, ending 51-day siege", Waco, Texas, 19 April 1993. https://www.upi.com/Archives/1993/04/19/Flames-destroy-Koresh-compound-ending-51-day-siege/2309735192000 CONTEMPORARY (read through a fetch tool that returns short quotations; direct download refused with 403)
+  - cited by: flavor90.10
+- UPI, "History of standoff at the Branch Davidian compound", Waco, 19 April 1993. https://www.upi.com/Archives/1993/04/19/History-of-standoff-at-the-Branch-Davidian-compound/7135039270090/ CONTEMPORARY (same tool)
+  - cited by: flavor90.10
+- US Department of Justice, "Press Conference on the Branch Davidians 4/19/93 Crisis, Attorney General Janet Reno", Washington, Monday 19 April 1993, 5:27 to 5:56 p.m. (transcript, Miller Reporting Co.). https://www.justice.gov/archive/ag/speeches/1993/04-19-1993a.pdf . PRIMARY, CONTEMPORARY (PDF opened, full text read)
+  - cited by: flavor90.10
+- US Department of Justice, "Report on Internal Review Regarding the Ruby Ridge Hostage Situation and Shootings by Law Enforcement Personnel" (1994), I. Executive Summary, as reproduced at https://famous-trials.com/rubyridge/1141-executivesummary. PRIMARY. Used only to confirm dates, not as content: "Harris and Weaver surrendered on August 30 and August 31 respectively"; the gun battle of 21 August at the "Y" in which "Deputy Marshal Degan and Sammy Weaver were killed"; Vicki Weaver killed on 22 August; "In October 1989, Randy Weaver sold illegal weapons to a BATF informant"; "After Weaver failed to appear for trial on February 20, the court issued a bench warrant for his arrest."
+  - cited by: flavor90.9
 
-Source notes written as prose:
+### `CWIC_France_Flavor.txt`
 
-- `cwic_mkultra.630`: Memorandum to the Director of Central Intelligence, "Two Extremely Sensitive Research Programs", 3 April 1953, with Tab A, and the Director's approval memorandum, as attached to the Inspector General's 1963 report (CIA release C06767515), PDF pp. 30-40. https://nsarchive.gwu.edu/document/32731-document-16-john-s-earman-inspector-general-us-central-intelligence-agency-report Book I, pp. 389-390: approved by the Director on 13 April 1953 "along the lines proposed by ADDP Helms". The memoranda were read as scanned text, so the event paraphrases them and quotes nothing. Historical: no contracts, payment on invoices certified by TSS, no regular audit, all documents kept by TSS (option a). Option b is counterfactual.
-- `cwic_mkultra.631`: CIA notice, "Appointment of Richard Helms to Deputy Director (Plans)", 1962 (vice Richard Bissell, who had submitted his resignation). https://www.cia.gov/readingroom/document/cia-rdp85b00803r000100150066-6 The dates of the post (17 February 1962 to 28 April 1965) are from a CIA reading-room list seen in search results, not from a document read in full. Historical: option a. The three descriptions follow what happened in this game at the Bay of Pigs, not the record.
-- `cwic_mkultra.632`: Department of State, Office of the Historian, "Richard McGarrah Helms" (Director of Central Intelligence from 30 June 1966). https://history.state.gov/departmenthistory/people/helms-richard-mcgarrah Historical: option a.
-- `cwic_mkultra.633`: J. S. Earman, Inspector General, memorandum for the record, 23 May 1967, filed with the "Report on Plots to Assassinate Fidel Castro" (record 104-10213-10101), read as a page image. https://www.maryferrell.org/showDoc.html?docId=9983 Foreign Relations of the United States, 1964-1968, vol. XXXII, doc. 315 (the President's request after the newspaper column of 7 March 1967). https://history.state.gov/historicaldocuments/frus1964-68v32/d315 Historical: the Director returned the report on 22 May 1967 with instructions to keep the ribbon copy and destroy the burn copy and all notes; this was done on 23 May (option a). Option b is counterfactual.
-- `cwic_mkultra.635`: Commission on CIA Activities within the United States (Rockefeller Commission), Report to the President, June 1975, ch. 14, p. 200. https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_Chap14_InvolveWH.pdf Vernon A. Walters, memorandum of 28 June 1972 (Senate Watergate Exhibit 130). Foreign Relations of the United States, 1969-1976, vol. II, doc. 284 (Helms resigned on 2 February 1973 and was appointed Ambassador to Iran on 8 February). https://history.state.gov/historicaldocuments/frus1969-76v02/d284 Historical: Helms said he knew of no CIA operation that might be affected (option a). The event does not say why he was replaced; the record does not settle it. Option b is counterfactual.
-- `cwic_mkultra.636`: Senate Committee on Foreign Relations, "Nomination of Richard Helms to be Ambassador to Iran and CIA International and Domestic Activities" (GPO, 1974), executive session of 7 February 1973, p. 47. The two questions in the description are Senator Symington's words as printed there (read as scanned text). https://archive.org/details/cia-readingroom-document-cia-rdp91-00901r000500130001-1 Office of Legal Counsel, Memorandum Opinion 77-62, 3 November 1977 (plea of nolo contendere to two counts under 2 U.S.C. 192). Historical: he answered "No, sir." to both (option a). Option b is counterfactual.
-- `cwic_mkultra.611`: Inspector General, "Report of Inspection of MKULTRA", 26 July 1963, paras 10-19 (illness and one hospitalisation among subjects; no records kept of the planning and approval of tests; termination recommended). Book I, p. 391 (Bureau of Narcotics officers acting for the CIA). "Human Drug Testing by the CIA, 1977", Senate hearings of 20-21 September 1977, pp. 177-178 (Gottlieb confirms the safehouses were started by him and George White). https://archive.org/details/human-drug-testing-by-the-cia-1977 The sources disagree on the year the safehouses began (1952 to 1955), so the text gives none. Historical: the testing ran with almost no supervision or record until the 1963 report (option a). Option b is counterfactual.
-- `cwic_mkultra.612`: Interim Report, pp. 13, 20-24, 29 (the cable of 19 September 1960; arrival reported on 26 September; departure on 5 October; lethal biological material chosen from a Fort Detrick list; the finding that there is no evidence the material was used). https://www.aarclibrary.org/publib/church/reports/ir/pdf/ChurchIR_3A_Congo.pdf "Joseph Scheider" is the Committee's name for the officer; that he was Gottlieb is from the National Security Archive's publication of his 1975 testimony. https://nsarchive.gwu.edu/briefing-book/dnsa-intelligence/2025-10-30/top-secret-testimony-cias-mkultra-chief-50-years-later Historical: he went (option a). The Committee found no evidence that the material was used, so neither option changes anything in the Congo. Option b is counterfactual.
-- `cwic_mkultra.613`: Interim Report, pp. 72-73 (the cigars), 80-82 and 84 (the pills), 85-86 (the diving suit and the seashell), read as page images. https://www.aarclibrary.org/publib/church/reports/ir/html/ChurchIR_0043b.htm Historical: Technical Services prepared them (option a). None is recorded as having reached Castro, and the diving suit never left the laboratory. Option b is counterfactual.
-- `cwic_mkultra.615`: J. S. Earman, memorandum for the record, 29 November 1963, read as a page image (who was present; Gottlieb's argument; General Carter's misgiving; testing held in abeyance since the report). https://nsarchive.gwu.edu/document/33577-document-18-cia-inspector-general-john-earman-memorandum-record-mkultra-program Book I, pp. 401-402 (Helms's memoranda of 17 December 1963, 9 June 1964 and 9 November 1964 asking that unwitting testing resume). The memorandum records no argument by Helms at the meeting, and the event gives him none. Historical: the testing stayed in abeyance and no decision to resume was ever taken (option b). Option a is counterfactual.
-- `cwic_mkultra.616`: Sidney Gottlieb, prepared statement, 21 September 1977, in "Human Drug Testing by the CIA, 1977", p. 170: chief of the division's research and development from late 1960, Deputy Chief of TSD in 1962, Chief from 1966 to 1973. https://archive.org/details/human-drug-testing-by-the-cia-1977 Historical: option a. The statement gives the year, not the month.
-- `cwic_mkultra.640`: Inspector General, memorandum to the Director, "Destruction of Records on Drugs and Toxins", 20 October 1975, read as page images (branch files and records recalled from the Archives destroyed on 30-31 January 1973). https://nsarchive.gwu.edu/document/32733-document-18-memorandum-donald-f-chamberlain-inspector-general-us-central "Project MKULTRA", joint Senate hearing, 3 August 1977, pp. 4-6 (the financial records, retired in 1970 by the Budget and Fiscal Section, escaped destruction). https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf Historical: option a. Option b is counterfactual.
-- `cwic_mkultra.641`: Book I, p. 389: the records were destroyed by Technical Services personnel on the verbal orders of Gottlieb, who was carrying out the verbal order of the Director; and pp. 403-404 (the Director's own account, and the note that at least one of Gottlieb's assistants protested). Historical: verbal at both levels (option a). Option b is counterfactual.
-- `cwic_mkultra.642`: Inspector General, memorandum of 20 October 1975, as for 640, p. 3: about one safe drawer of Gottlieb's personal files destroyed by his secretary at his order in June 1973; she had worked for him for six weeks; what she remembered of the contents. Historical: option b. Option a is counterfactual.
-- `cwic_mkultra.643`: Sidney Gottlieb, prepared statement, 21 September 1977, as for 616, pp. 170 and 173 (retired on 30 June 1973; later a volunteer at a missionary hospital in India). Stephen Kinzer, "Poisoner in Chief" (2019), for the ceremony at which he was given a medal for distinguished service. This is a secondary source and names no medal, so the text names none. Historical: option a, on Kinzer's account. Option b is counterfactual.
+Events with a sources comment: 4.
 
-### `USA_MKUltra_consequences_events.txt`
+- Encyclopaedia Universalis, "1er-30 septembre 1986. France. Attentats terroristes a Paris et renforcement des mesures de securite". https://www.universalis.fr/evenement/1er-30-septembre-1986-attentats-terroristes-a-paris-et-renforcement-des-mesures-de-securite/. SECONDARY (chronology). Supports, as a check: 8 September Hotel de Ville post office (one dead, eighteen injured); 12 September the Casino cafeteria at La Defense (41 injured), both claimed by the CSPPA and the PDL; 14 September Pub Renault; 15 September prefecture of police; 17 September Tati, rue de Rennes (five dead, 53 injured as first reported)
+  - cited by: flavorfra.5
+- Encyclopaedia Universalis, "24-27 decembre 1994. France - Algerie. Prise d'otages a bord d'un Airbus d'Air France". https://www.universalis.fr/evenement/24-27-decembre-1994-prise-d-otages-a-bord-d-un-airbus-d-air-france/. SECONDARY (chronology)
+  - cited by: flavorfra.7
+- Encyclopaedia Universalis, "25-28 juillet 1995. France. Grave attentat a la bombe dans le R.E.R. parisien". https://www.universalis.fr/evenement/25-28-juillet-1995-grave-attentat-a-la-bombe-dans-le-r-e-r-parisien/. SECONDARY (chronology)
+  - cited by: flavorfra.8
+- Gulf News, "July 25, 1995: Four killed in Paris Metro station blast" (Today in history; the paper's report of the day, page last updated 15 September 2018). https://gulfnews.com/today-history/july-25-1995-four-killed-in-paris-metro-station-blast-1.1555462. CONTEMPORARY (reprinted report)
+  - cited by: flavorfra.8
+- INA, France 3 Marseille, "Le journal Provence Alpes", 26 December 1994, notice "Detournement d'un Airbus d'Air France" (Fresques Sudorama), with a context note by the historian Jean-Marie Guillon. https://fresques.ina.fr/sudorama/fiche-media/00000000313/detournement-d-un-airbus-d-air-france.html. CONTEMPORARY (broadcast of 26 December, as summarised by INA's notice); the context note is SECONDARY. Supports (notice): the plane landed at Marignane at 3.30 a.m. with 170 people still on board ("The 170 or so passengers and crew still on board"; "landed at Marignane at 3.30 a.m. on Monday"); the GIGN stormed the aircraft; the four members of the commando were shot dead; three crew members and nine gendarmes injured. Supports (context): a GIA commando seized the Air France Airbus A300 at Algiers airport on the morning of 24 December; the three hostages shot were an Algerian policeman, a Vietnamese diplomat and a young employee of the French embassy ("a Frenchman working at the French embassy"); the plane left Algiers at about 2 a.m. on 26 December and landed at Marignane to refuel; the assault "vers 17 h" under Commandant Favier
+  - cited by: flavorfra.7
+- Larousse, Journal de l'annee, edition 1996, chronology, July 1995. https://www.larousse.fr/archives/journaux_annee/1996/chrono/1995-07. SECONDARY (yearbook published 1996)
+  - cited by: flavorfra.8
+- Le Monde, no. 12950, dated Wednesday 17 September 1986, same archive.org item, OCR text read, p. 8, "Un mort et cinquante et un blesses a la prefecture de police". CONTEMPORARY
+  - cited by: flavorfra.5
+- Le Monde, no. 12952, dated Friday 19 September 1986 (published Thursday 18 September), archive.org item LeMondeDiplomatique1986FranceFrench (mislabelled there; it is the daily Le Monde), OCR text read. https://archive.org/details/LeMondeDiplomatique1986FranceFrench. CONTEMPORARY
+  - cited by: flavorfra.5
+- Le Monde, no. 12953, dated Saturday 20 September 1986, same archive.org item, OCR text read, p. 6 and p. 7. CONTEMPORARY
+  - cited by: flavorfra.5
+- Le Monde, no. 13004, dated Wednesday 19 November 1986 (published Tuesday 18 November), archive.org item LeMondeDiplomatique1986FranceFrench (mislabelled; it is the daily Le Monde), OCR text read. https://archive.org/details/LeMondeDiplomatique1986FranceFrench. CONTEMPORARY
+  - cited by: flavorfra.6
+- Los Angeles Times (no byline), "Paris Subway Bomb Kills 4; No One Claims Responsibility; Officials Have Theories, Fears", The Spokesman-Review (Spokane), Wednesday 26 July 1995. https://www.spokesman.com/stories/1995/jul/26/paris-subway-bomb-kills-4-no-one-claims. CONTEMPORARY (report of the evening of the bombing)
+  - cited by: flavorfra.8
+- The Associated Press, "Did hijackers plan to blow up plane?", Deseret News, 27 December 1994. https://www.deseret.com/1994/12/27/19150093/did-hijackers-plan-to-blow-up-plane/. CONTEMPORARY
+  - cited by: flavorfra.7
+- The Associated Press, "French forces storm hijacked plane", Deseret News, 26 December 1994. https://www.deseret.com/1994/12/26/19149985/french-forces-storm-hijacked-plane/. CONTEMPORARY (first same-day report; contains errors corrected later, see NOTES)
+  - cited by: flavorfra.7
+- The Associated Press, Paris, "Terrorists Bomb Store in Downtown Paris" (subhead "Fifth Attack Comes Despite Police Crackdown"), The Harvard Crimson, 18 September 1986 (date in the URL; the page shows none). https://thecrimson.com/article/1986/9/18/terrorists-bomb-store-in-downtown-paris. CONTEMPORARY (wire report of the evening of the bombing)
+  - cited by: flavorfra.5
+- Thomas A. Sancton, "Algeria: Anatomy of a Hijack", TIME, 9 January 1995. https://content.time.com/time/subscriber/article/0,33009,982288,00.html. CONTEMPORARY (weekly; only the first of six pages was available, no paywall bypassed)
+  - cited by: flavorfra.7
 
-Events with a sources comment: 8.
+### `CWIC_Germany_Flavor.txt`
 
-- Advisory Committee on Human Radiation Experiments, Interim Report, 21 October 1994, Appendix E, "Summary of Agency Records Retrieval: Central Intelligence Agency" (National Security Archive copy: https://nsarchive2.gwu.edu/radiation/dir/mstreet/interim/intret.txt)
-  - cited by: cwic_mkultra.800
-- American Institutes for Research, "An Evaluation of Remote Viewing: Research and Applications", 29 September 1995 (CIA-RDP96-00791R000200180006-4, read in the Black Vault's copy of the CIA release: https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00791R000200180006-4.pdf), bibliography: SRI reports "SRI International, Menlo Park, CA". Supports the contractor's name and place
-  - cited by: cwic_mkultra.780, cwic_mkultra.790, cwic_mkultra.800, cwic_mkultra.810
-- Defense Intelligence Agency, "Controlled Offensive Behavior - USSR", ST-CS-01-169-72, July 1972 (prepared by the Army Office of the Surgeon General, Medical Intelligence Office; author Capt. John D. LaMothe); "Soviet and Czechoslovakian Parapsychology Research", DST-1810S-387-75, September 1975 (Louis F. Maire III and Maj. J. D. LaMothe); "Paraphysics R&D - Warsaw Pact", DST-1810S-202-78, March 1978 (Air Force Systems Command, Foreign Technology Division). Title pages read in the copies already downloaded for this project (Black Vault copies of CIA-RDP96-00788R001300020001-6 and CIA-RDP96-00787R000500420001-2, and the 1978 study). Supports the three titles and dates; the 1972 study: the USSR's "annual budget estimated in 1967 at over 12 million rubles" for parapsychology; the 1975 study: "Funds for research (reported at 20 million rubles in 1973) are believed to be primarily from military sources". (The 1978 study says the level of funding "is unknown at this time".)
-  - cited by: cwic_mkultra.780
-- Executive Order 11905, "United States Foreign Intelligence Activities", 18 February 1976, as printed by the American Presidency Project. https://www.presidency.ucsb.edu/documents/executive-order-11905-united-states-foreign-intelligence-activities
-  - cited by: cwic_mkultra.770
-- "Family Jewels", p. 00213: routing slip, Ben Evans to Mr. Colby, 8 May 1973 (scan read at https://nsarchive2.gwu.edu/NSAEBB/NSAEBB222/top04.pdf). Verbatim: "Carl Duckett brought this up and said he is very uncomfortable with what Sid Gottlieb is reporting and thinks the Director would be ill-advised to say he is acquainted with this program."
-  - cited by: cwic_mkultra.760
-- Federation of American Scientists, Intelligence Resource Program, "STAR GATE [Controlled Remote Viewing]", maintained by Steven Aftergood, updated 29 December 2005. https://irp.fas.org/program/collect/stargate.htm
-  - cited by: cwic_mkultra.780
-- Federation of American Scientists, "STAR GATE [Controlled Remote Viewing]", https://irp.fas.org/program/collect/stargate.htm
-  - cited by: cwic_mkultra.800
-- Federation of American Scientists, "STAR GATE [Controlled Remote Viewing]" (URL as for 780.d)
-  - cited by: cwic_mkultra.790
-- Federation of American Scientists, "STAR GATE [Controlled Remote Viewing]" (URL as for 800.d): "Their 29 September 1995 final report was released to the public 28 November 1995."
-  - cited by: cwic_mkultra.810
-- James A. Wilderotter, Associate Deputy Attorney General, Memorandum for the File, "CIA Matters", 3 January 1975, Ford Library (scan read at https://nsarchive2.gwu.edu/NSAEBB/NSAEBB222/family_jewels_wilderotter.pdf)
-  - cited by: cwic_mkultra.760
-- Joint hearing "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", Wednesday 3 August 1977 (title page of the hearing text read). Supports "the Senate's hearings of 1977"
-  - cited by: cwic_mkultra.780
-- National Research Act, Pub. L. 93-348, 12 July 1974, 88 Stat. 342, Title II, secs. 201-202. https://www.govinfo.gov/content/pkg/STATUTE-88/pdf/STATUTE-88-Pg342.pdf
-  - cited by: cwic_mkultra.770
-- National Security Archive, Electronic Briefing Book No. 222, "The CIA's Family Jewels", ed. Thomas Blanton, posted 21 June 2007, updated 26 June 2007. https://nsarchive2.gwu.edu/NSAEBB/NSAEBB222/index.htm
-  - cited by: cwic_mkultra.760
-- Open Library catalogue records (https://openlibrary.org): David Morehouse, Psychic Warrior (St. Martin's Press, 1996); Jim Schnabel, Remote Viewers: The Secret History of America's Psychic Spies (Dell, 1997). Supports authors, titles and years only
-  - cited by: cwic_mkultra.810
-- "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint hearing, Senate Select Committee on Intelligence and Subcommittee on Health and Scientific Research, 3 August 1977, Appendix B: memorandum to the Deputy Director of Central Intelligence, "Request for Guidance on Handling Recently Located MKULTRA Material", 22 June 1977 (read in the OCR text of the CIA-released copy of the hearing)
-  - cited by: cwic_mkultra.770
-- Rockefeller Commission report, June 1975, ch. 16, p. 228 (Internet Archive OCR text: https://archive.org/stream/reporttopresiden01unit/reporttopresiden01unit_djvu.txt)
-  - cited by: cwic_mkultra.770
-- "The Army declined to go further" is this game's state (event 400, option c), not history. Paragraphs 2 and 3 are invention in generic roles
-  - cited by: cwic_mkultra.700
-- US Army Operational Group, US Army Intelligence and Security Command, Fort George G. Meade, "Analysis and Assessment of Gateway Process", 9 June 1983, from the Commander, Detachment O (LTC, MI) to the Commander, US Army Operational Group (CIA-RDP96-00788R001700210016-5; read in the Black Vault copy of the CIA release: https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00788R001700210016-5.pdf)
-  - cited by: cwic_mkultra.700
+Events with a sources comment: 5.
 
-Marked as invention (no real person, body or date attached): `cwic_mkultra.880`.
-
-### `USA_MKUltra_events.txt`
-
-Events with a sources comment: 32.
-
-- American Institutes for Research, "An Evaluation of Remote Viewing: Research and Applications", by Michael D. Mumford, Andrew M. Rose and David A. Goslin, 29 September 1995, CIA-RDP96-00791R000200180006-4 (approved for release 2002/05/22). The CIA reading room served its home page instead of the file to my fetcher; read in the copy at https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00791R000200180006-4.pdf. Executive Summary pp. E-1 to E-5: the program review began "Prior to transferring this program to a new sponsoring organization"; Utts "has published articles that view paranormal interpretations positively", Hyman "was selected to represent a more skeptical position"; "A statistically significant laboratory effort has been demonstrated in the sense that hits occur more often than chance"; causes not shown to be paranormal; reports "inconsistent, inaccurate with regard to specifics"; "In no case had the information provided ever been used to guide intelligence operations. Thus, remote viewing failed to produce actionable intelligence." Chapter 1: "Star Gate" is "a Defense Intelligence Agency (DIA) program"; "In June of 1995, CIA's Office of Research and Development (ORD) then contracted with AIR". Chapter 3: operations "continued until the Spring of 1995, when the program was suspended"; interviews in July and August 1995 with "seven representatives of end-user groups, three remote viewers, and the incumbent Program Manager"
-  - cited by: cwic_mkultra.441
-- "Analysis and Assessment of Gateway Process", Department of the Army, US Army Operational Group, US Army Intelligence and Security Command, Fort George G. Meade, Maryland, 9 June 1983, signed by a lieutenant colonel (LTC, MI), CIA-RDP96-00788R001700210016-5, https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00788R001700210016-5.pdf. Para. 1 of the covering letter (assessment tasked by the Commander), body para. 1 and 5 (the Monroe Institute technique of "hemisphere synchronization or 'Hemi-sync'" delivered by tapes), para. 38 "Conclusion. There is a sound, rational basis in terms of physical science parameters for considering Gateway to be plausible in terms of its essential objectives."
-  - cited by: cwic_mkultra.506
-- Chamberlain memorandum, 20 October 1975 (URL under 320.d), para. 3
-  - cited by: cwic_mkultra.320
-- Chief, Information and Privacy Staff, CIA, memorandum "Release of MKULTRA Documents on 2 August 1977", 2 August 1977 (CIA-RDP81-00261R000300050017-0), archive.org copy: https://archive.org/details/CIA-RDP81-00261R000300050017-0
-  - cited by: cwic_mkultra.460
-- Chief, Inspection and Security Staff, to Director of Central Intelligence, "Project Bluebird", 5 April 1950, 12 pp. (CIA-RDP83-01042R000800010003-1), with the National Security Archive's document description: https://nsarchive.gwu.edu/media/32717 (PDF: https://nsarchive.gwu.edu/sites/default/files/documents/1950-04-05%20JM%20Box%209%20F5%20Replacement%20CIA%20FOIA-ocr.pdf)
-  - cited by: cwic_mkultra.101
-- Church Committee, "Alleged Assassination Plots Involving Foreign Leaders: An Interim Report" (S. Rep. 94-465, 1975), roster page: https://www.aarclibrary.org/publib/church/reports/ir/pdf/ChurchIR_0_Title.pdf
-  - cited by: cwic_mkultra.325
-- Church Committee, Book I, p. 387 n. 4 (reprint p. 67), archive.org scan cited under 100.d
-  - cited by: cwic_mkultra.325
-- Church Committee, Book I, p. 389 (reprint p. 69), archive.org scan cited under 100.d
-  - cited by: cwic_mkultra.320
-- Church Committee, Book I, p. 392 (reprint p. 72) and p. 408 (reprint p. 88), archive.org scan cited under 100.d
-  - cited by: cwic_mkultra.300
-- Church Committee, Book I, pp. 387-388 (reprinted in the 3 August 1977 hearing, Appendix A, pp. 67-68), archive.org scan cited under 100.d
-  - cited by: cwic_mkultra.101
-- Church Committee, Book I, pp. 392-393 (reprint pp. 72-73), archive.org scan cited under 100.d
-  - cited by: cwic_mkultra.220
-- Church Committee, Book I, pp. 403-404 (reprint pp. 83-84), archive.org scan cited under 100.d
-  - cited by: cwic_mkultra.320
-- Church Committee, Final Report, Book I (1976), read as reprinted in Appendix A of the 3 August 1977 joint Senate hearing (copy at https://www.andrew.cmu.edu/user/rp3h/lansberry/mkultra.pdf). Book I p. 390: "On November 25,1969, President Nixon renounced the use of any form of biological weapons that kill or incapacitate and ordered the disposal of existing stocks of bacteriological weapons"; toxins defined as "chemicals that are not living organisms but are produced by living organisms"; "a CIA scientist acquired approximately 11 grams of shellfish toxin from SOD personnel at Fort Detrick". Book I p. 408: "The Director, Mr. Helms, had instructed Mr. Karamessines, the Deputy Director of Plans, and Dr. Gottlieb, the Chief of Technical Services Division, to relinquish control to the Army of any chemical or biological agents being retained for the CIA at Fort Detrick"; the retention "may have resulted from the failure of the Director to issue written instructions to Agency officials"
-  - cited by: cwic_mkultra.365, cwic_mkultra.366
-- Church Committee, Final Report, Book I, ch. I "Introduction", p. 2: https://www.aarclibrary.org/publib/church/reports/book1/pdf/ChurchB1_1_Introduction.pdf
-  - cited by: cwic_mkultra.325
-- Church Committee, Final Report, Book I (S. Rep. 94-755, 1976), ch. XVII, read as reprinted in Appendix A of the same 1977 hearing (Book I page = Appendix page + 320): Book I p. 391 (MKULTRA approved by the DCI on 13 April 1953), pp. 402-403 (the IG recommended termination and "The project was suspended following the Inspector General's report"; June 1964, General Carter "then acting DCI" approved changes and added by hand that "unwitting testing will be subject to a separate decision"; on 9 November 1964 the DDP asked "for either resumption of the testing project or its definitive cancellation" and wrote "we have no answer to the moral issue")
-  - cited by: cwic_mkultra.340, cwic_mkultra.360, cwic_mkultra.390, cwic_mkultra.505
-- CIA Inspector General (Donald F. Chamberlain), memorandum to the DCI, "Destruction of Records on Drugs and Toxins", 20 October 1975, para. 3: https://nsarchive.gwu.edu/document/32733-document-18-memorandum-donald-f-chamberlain-inspector-general-us-central
-  - cited by: cwic_mkultra.320
-- CIA Inspector General (J. S. Earman), "Report of Inspection of MKULTRA/TSD", cover memorandum 26 July 1963, report para. 1 (CIA release C06767515, John Marks Collection), National Security Archive: https://nsarchive.gwu.edu/document/32731-document-16-john-s-earman-inspector-general-us-central-intelligence-agency-report
-  - cited by: cwic_mkultra.100
-- CIA Inspector General, "Report of Inspection of MKULTRA/TSD", 1963, report pp. 6 and 23 (URL under 300.d)
-  - cited by: cwic_mkultra.320
-- CIA Inspector General, "Report of Inspection of MKULTRA/TSD", 26 July 1963, para. 3 (report p. 2), National Security Archive (URL under 100.d)
-  - cited by: cwic_mkultra.230
-- CIA Inspector General, "Report of Inspection of MKULTRA/TSD", 26 July 1963 (URL under 300.d), report para. 2 ("The MKULTRA charter provides only a brief presentation of the rationale of the authorized activities") and para. 6 (search for materials through specialists in universities, pharmaceutical houses, hospitals and other institutions; annual grants made under ostensible research foundation auspices, which conceals CIA's interest from the institution; key individuals cleared and made witting; each specialist managed unilaterally and not witting of parallel MKULTRA research in his field). These describe the arrangement as it had run since 1953; the text states them as present practice without quoting the 1963 report
-  - cited by: cwic_mkultra.310
-- CIA Inspector General, "Report of Inspection of MKULTRA/TSD", 26 July 1963, with cover memorandum to the DCI (CIA release C06767515), National Security Archive document page and PDF: https://nsarchive.gwu.edu/document/32731-document-16-john-s-earman-inspector-general-us-central-intelligence-agency-report and https://nsarchive.gwu.edu/sites/default/files/documents/1963-07-26%20JM%20Box%208%20F2%20MKUltra-IG_Report-ocr.pdf
-  - cited by: cwic_mkultra.300
-- Commission on CIA Activities within the United States (Rockefeller Commission), Report to the President, June 1975, ch. 16, p. 227: https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_Chap16_Science.pdf
-  - cited by: cwic_mkultra.320
-- D. E. Cameron, "Psychic driving", American Journal of Psychiatry 112(7) (1956): 502-509, PubMed record 13283131, https://doi.org/10.1176/ajp.112.7.502
-  - cited by: cwic_mkultra.380
-- DAMI-ISH fact sheet, "GRILL FLAME (U)", 13 April 1979, CIA-RDP96-00788R001200210002-5, https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00788R001200210002-5.pdf: Army interest "goes back to 1972 and 1975 when the Surgeon General (MIIA), with DIA, published studies of Soviet/Bloc work"
-  - cited by: cwic_mkultra.395, cwic_mkultra.506
-- Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact (U)", DST-1810S-202-78, date of publication 30 March 1978, Change 1 of 4 February 1980, prepared by the Foreign Technology Division, Air Force Systems Command, approved by DIA's Assistant Vice Directorate for Science and Technology Intelligence. Read at https://documents.theblackvault.com/documents/dia/PARAPHYSICS_RD-WARSAW_PACT.pdf. Section I, Terminology ("Another term used by Warsaw Pact researchers is psychotronics; this is similar in meaning to psychoenergetics but is intended to emphasize instrumentation aspects"); Executive Summary pp. ix-x: "At least three and possibly more officially sponsored research groups exist in Moscow, Leningrad, and Alma-Ata"; "The level of funding and extent of research is unknown at this time"; "A major methodology for this study involved evaluating reliability and credibility of the Warsaw Pact paraphysics researcher. If the researcher is assessed to be responsible and reliable, then results of his work are considered likely to be valid"; "some of the research in paranormal phenomena in the USSR is assessed as highly significant"
-  - cited by: cwic_mkultra.395
-- Draft of the same report, 22 September 1995, CIA-RDP96-00791R000200180005-5, https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00791R000200180005-5.pdf (used only to confirm the wording above)
-  - cited by: cwic_mkultra.441
-- Everything in the first and third paragraphs is invention (script comment: "Original fictional/gameplay-abstraction consequence event")
-  - cited by: cwic_mkultra.220
-- Executive Order 11828, "Establishing a Commission on CIA Activities within the United States", 4 January 1975, and the President's statement of the same day, printed as Appendices I and II of the Rockefeller Commission's report: https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_App1_ExecOrder.pdf and https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_App2_Statement.pdf
-  - cited by: cwic_mkultra.325
-- Executive Order 12958, "Classified National Security Information", signed 17 April 1995, Federal Register vol. 60 no. 76 (20 April 1995), Sec. 3.4(a) ("within 5 years from the date of this order, all classified information contained in records that (1) are more than 25 years old, and (2) have been determined to have permanent historical value under title 44, United States Code, shall be automatically declassified whether or not the records have been reviewed", subject to paragraph (b), the exemptions) and Sec. 6.2 (effective 180 days after signature). https://www.govinfo.gov/content/pkg/FR-1995-04-20/html/95-9941.htm
-  - cited by: cwic_mkultra.500
-- Executive Order 13073, "Year 2000 Conversion", 4 February 1998, Federal Register vol. 63 no. 25 (6 February 1998). https://www.govinfo.gov/content/pkg/FR-1998-02-06/html/98-3229.htm
-  - cited by: cwic_mkultra.500
-- Foreign Relations of the United States, 1969-1976, vol. II, doc. 284 (editorial note): https://history.state.gov/historicaldocuments/frus1969-76v02/d284
-  - cited by: cwic_mkultra.320
-- Foreign Relations of the United States, 1969-1976, vol. II, doc. 284 (URL under 320.d)
-  - cited by: cwic_mkultra.320
-- Foreign Relations of the United States, 1969-1976, vol. XXXVIII, part 2, doc. 17 (editorial note): https://history.state.gov/historicaldocuments/frus1969-76v38p2/d17
-  - cited by: cwic_mkultra.325
-- "Human Drug Testing by the CIA, 1977", Senate Subcommittee on Health and Scientific Research, 20-21 September 1977, p. 2 (Senator Kennedy: "MK-SEARCH represented a continuation of a limited number of the ULTRA projects"). https://archive.org/details/human-drug-testing-by-the-cia-1977
-  - cited by: cwic_mkultra.340, cwic_mkultra.370
-- Kronisch v. United States, 150 F.3d 112 (2d Cir. 1998), n. 8 and the procedural history: https://law.resource.org/pub/us/case/reporter/F3/150/150.F3d.112.97-6116.html
-  - cited by: cwic_mkultra.460
-- Library catalogue record of the 1991 Norton reprint (archive.org): https://archive.org/details/searchformanchur0000mark
-  - cited by: cwic_mkultra.460
-- Lt. Col. Wayne M. McDonnell, MI, Commander, Det O, to Commander, US Army Operational Group, "Analysis and Assessment of Gateway Process", 9 June 1983, US Army Operational Group, US Army Intelligence and Security Command, Fort George G. Meade (CIA-RDP96-00788R001700210016-5, released 2003). The CIA Reading Room link redirected to its home page for an automated fetch; read from the archive.org copy of the same CREST release: https://archive.org/details/CIA-RDP96-00788R001700210016-5
-  - cited by: cwic_mkultra.400
-- McDonnell, "Analysis and Assessment of Gateway Process", 9 June 1983 (archive.org copy cited under 400.d)
-  - cited by: cwic_mkultra.405
-- McGill University Library, Archival Collections Catalogue, "Allan Memorial Institute", https://archivalcollections.library.mcgill.ca/index.php/allan-memorial-institute : the Institute is in Montreal
-  - cited by: cwic_mkultra.385
-- McGill University Library, Archival Collections Catalogue, "Allan Memorial Institute": "located at 1025 Pine Avenue West in Montreal, Canada"; renamed the Allan Memorial Institute in 1943. https://archivalcollections.library.mcgill.ca/index.php/allan-memorial-institute
-  - cited by: cwic_mkultra.380
-- Michael D. Mumford, Andrew M. Rose and David A. Goslin, "An Evaluation of Remote Viewing: Research and Applications", American Institutes for Research, 29 September 1995 (CIA-RDP96-00791R000200180006-4). CIA Reading Room links redirect for an automated fetch; read from the archive.org copy of the same release: https://archive.org/details/cia-readingroom-document-cia-rdp96-00791r000200180006-4
-  - cited by: cwic_mkultra.440
-- National Security Archive document page (above): the author is John S. Earman, Inspector General; cover memo dated 26 July 1963. Book I p. 389 n. 11 also cites "Memorandum from the CIA Inspector General to the Director, 7/26/63."
-  - cited by: cwic_mkultra.300
-- National Security Decision Memorandum 44, 20 February 1970, FRUS 1969-1976, vol. XXXIV, doc. 128. https://history.state.gov/historicaldocuments/frus1969-76v34/d128 Addressed among others to the Director of Central Intelligence; "The United States military program for toxins will be confined to research and development for defensive purposes only."
-  - cited by: cwic_mkultra.365
-- Orlikow v. United States, 682 F. Supp. 77 (D.D.C., 19 January 1988), Civ. A. No. 80-3163, Judge John Garrett Penn. Text from the Caselaw Access Project: https://static.case.law/f-supp/682/cases/0077-01.json (leagle.com and law.justia.com refused my fetcher). Background section: "In 1955, the CIA set up a secret front organization, known as the Society for the Investigation of Human Ecology (SIHE)"; a CIA employee read an article "written by Dr. Ewen Cameron from the Allan Memorial Institute of Psychiatry, and entitled Psychic Driving" and invited him to apply; "The application requested funds to improve the technique of heteropsychic driving"; the procedures "included the use of "particularly intensive" electroconvulsive shock, sensory isolation" and "drug induced continuous sleep for many days"; "Among the studies proposed was the use of chemical agents, including LSD, to depattern the individual"; "reduce defense mechanisms and "depattern" behavior"; "Depatterning is an integral component of psychic driving"; "On March 4, 1957, the CIA approved the Cameron grant as MKULTRA Subproject 68", "for the period of time from March 18, 1957 to June 30, 1960"
-  - cited by: cwic_mkultra.380
-- Orlikow v. United States, 682 F. Supp. 77 (D.D.C. 1988), https://static.case.law/f-supp/682/cases/0077-01.json : the SIHE front; Subproject 68 and its dates; the application's procedures and LSD "to depattern the individual"; "The CIA funding period had ended although Dr. Cameron continued his work"; Dr. Morrow "learned of the CIA funding in the summer of 1977" and her Canadian attorney sought CIA information from 1977 through 1979; the government's defenses included the foreign country exception ("The injuries undeniably occurred in Canada") and liability for an independent contractor
-  - cited by: cwic_mkultra.385
-- "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint hearing before the Select Committee on Intelligence and the Subcommittee on Health and Scientific Research of the Committee on Human Resources, U.S. Senate, 3 August 1977 (GPO, 1977). The Senate copy (https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf) returned HTTP 403 to an ordinary fetch; read from the archive.org scan of the GPO print: https://archive.org/details/project-mkultra-the-cias-program-of-research-in-behavioral-modification_202305 . - p. 1: met at 9:07 a.m. in room 1202, Dirksen Senate Office Building, Senator Inouye (chairman of the Select Committee) presiding, joined by the Subcommittee on Health chaired by Senator Kennedy; Inouye refers to "new documents supplied to the committee in the last week"
-  - cited by: cwic_mkultra.330
-- "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint Senate hearing, 3 August 1977, printed p. 170, "Material for the record: MKSEARCH, OFTEN/CHICKWIT" ("continuation of the MKULTRA program. Funding commenced in FY 1966, and ended in FY 1972"; purpose as quoted under event 340), and p. 40 (Geschickter's MKSEARCH research "through July 1967 at Georgetown University Hospital"). Read in the copy at https://www.andrew.cmu.edu/user/rp3h/lansberry/mkultra.pdf (official https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf returned 403)
-  - cited by: cwic_mkultra.345, cwic_mkultra.370, cwic_mkultra.385
-- Rockefeller Commission report, ch. 16, p. 227 (URL under 320.d)
-  - cited by: cwic_mkultra.320
-- Rockefeller Commission report, ch. 16, p. 229 (URL under 320.d)
-  - cited by: cwic_mkultra.400
-- Rockefeller Commission report, title pages and letter of transmittal (6 June 1975): https://www.fordlibrarymuseum.gov/library/exhibits/intelligence/RockComm_Title.pdf
-  - cited by: cwic_mkultra.325
-- Same, Book I p. 393 (reprint p. 73), quoting a memorandum from the Chief of the Medical Staff, 25 January 1952
-  - cited by: cwic_mkultra.100
-- Same, Book I p. 399 (reprint p. 79), quoting Helms to Dulles, 3 April 1953, Tab A, p. 2
-  - cited by: cwic_mkultra.100
-- Same, Book I pp. 403-404 (reprint pp. 83-84)
-  - cited by: cwic_mkultra.320
-- Same hearing, printed p. 13 (Admiral Turner: a $375,000 contribution "made through an intermediary, which made it appear to be a private donation") and p. 60 (John Gittinger: the Agency "provided the money" to the Society for the Investigation of Human Ecology, whose grantees "had no knowledge that they were getting CIA money")
-  - cited by: cwic_mkultra.505
-- Same, National Security Archive description: the addressee was DCI Roscoe Hillenkoetter and "a handwritten annotation indicates that Hillenkoetter authorized $65,515 for the project on April 20, 1950."
-  - cited by: cwic_mkultra.101
-- Senate Select Committee, Hearings vol. 1, "Unauthorized Storage of Toxic Agents", 16 September 1975, Colby statement p. 8: the 1970 branch chief "made this decision based on the fact that the cost and difficulty of isolating the shellfish toxin were so great that it simply made no sense to destroy it, particularly when there would be no future source of the toxin." OCR text: https://archive.org/details/ChurchCommittee (file "Church Committee Volume 1 - Hearings on Unauthorized Storage of Toxic Agents_djvu.txt")
-  - cited by: cwic_mkultra.365
-- Senate Select Committee on Intelligence and Subcommittee on Health and Scientific Research, "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint hearing, 3 August 1977 (GPO 1977). Official copy https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf refused my fetcher (HTTP 403); read in the copy at https://www.andrew.cmu.edu/user/rp3h/lansberry/mkultra.pdf. Printed p. 5 (Turner's letter: the 1963 report led to unwitting testing being "subsequently discontinued"), p. 9 (MKULTRA "a project which took place from 1953 to 1964"), p. 40 (Dr. Geschickter "continued his research for sleep- and amnesia-producing drugs under Project MKSEARCH through July 1967 at Georgetown University Hospital"), p. 170, "Material for the record: MKSEARCH, OFTEN/CHICKWIT" ("MKSEARCH was the name given to the continuation of the MKULTRA program. Funding commenced in FY 1966, and ended in FY 1972. Its purpose was to develop, test, and evaluate capabilities in the covert use of biological, chemical, and radioactive material systems and techniques for producing predictable human behavioral and/or physiological changes ...")
-  - cited by: cwic_mkultra.340
-- Senate Select Committee to Study Governmental Operations with Respect to Intelligence Activities (Church Committee), Final Report, Book I (S. Rep. 94-755, 1976), ch. XVII "Testing and Use of Chemical and Biological Agents by the Intelligence Community", pp. 389-390, as reprinted in Appendix A (pp. 65-102) of "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint hearing, 3 August 1977 (GPO, 1977). Read from the archive.org scan of the GPO print: https://archive.org/details/project-mkultra-the-cias-program-of-research-in-behavioral-modification_202305
-  - cited by: cwic_mkultra.100, cwic_mkultra.366
-- The comptroller's findings and the review itself are invention (script comment: "Original fictional/basic oversight beat")
-  - cited by: cwic_mkultra.230
-- The forty-five-day appraisal, the reviewers' verdict and the advocates' reading are the game's abstraction
-  - cited by: cwic_mkultra.395
-- The forty-five-day review and its finding are the game's abstraction (the "I&S Interrogation Review")
-  - cited by: cwic_mkultra.390
-- The forty-five-day review, its two folders and the consultants' memoranda are the game's abstraction
-  - cited by: cwic_mkultra.370
-- The press office's choice and the description of what circulates are the event's framing (script comment: "Cultural Afterlife: A File Outside Its Setting")
-  - cited by: cwic_mkultra.460
-- The report itself, its place on top of the file and its contents list are invention (the game's charter-ending report)
-  - cited by: cwic_mkultra.505
-- The second administrator, the second line of research and the review are invention (script comment: "Expanded Authorization: A Larger Remit (Section 12.3)")
-  - cited by: cwic_mkultra.310
-- The sixty-day review by the Agency's medical reviewers and its finding are the game's abstraction
-  - cited by: cwic_mkultra.380
-- The sixty-day review, its finding on the assays and the reviewers' request are the game's abstraction
-  - cited by: cwic_mkultra.360
-- The study's completion as an in-game dossier, and the choice between replication and filing, are the game's (script comment: "1983 Gateway Field Report Review")
-  - cited by: cwic_mkultra.405
-- The terminal, the migration team and the boxes are invention
-  - cited by: cwic_mkultra.500
-- Untitled INSCOM history of psychoenergetics, CIA-RDP96-00788R001100370005-6 (approved for release 2001/04/02). CIA reading room refused automated access; read at https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00788R001100370005-6.pdf. "The US Army's interest in psychoenergetics goes back to 1972, when the Surgeon General through the Medical Intelligence Information Agency (MIIA), together with DIA, published studies of Soviet Block work"; by spring 1978 the ACSI "placed a complete security envelope over Army's interest in psychoenergetics" under "the unclassified nickname GRILL FLAME"; "In October 1978, ACSI tasked INSCOM to establish a program using psychoenergetics for intelligence applications utilizing Remote Viewing."
-  - cited by: cwic_mkultra.395, cwic_mkultra.506
-- White House, "Highlights of the New Executive Order on Classified National Security Information", 17 April 1995. https://clintonwhitehouse6.archives.gov/1995/04/1995-04-17-highlights-of-exec-order-on-classified-information.html
-  - cited by: cwic_mkultra.500
-- White House press release, 14 February 1970, Foreign Relations of the United States 1969-1976, vol. E-2, doc. 189. https://history.state.gov/historicaldocuments/frus1969-76ve02/d189 "The United States renounces offensive preparations for and the use of toxins as a method of warfare"; military programs for toxins confined to defensive research; "The President has further directed the destruction of all existing toxin weapons and of all existing stocks of toxins" not required for a defensive research program
-  - cited by: cwic_mkultra.365
+- Bundeszentrale fuer politische Bildung (bpb), Deutschland Archiv, Holger Kulick (compiler), "Was geschah 1992 in Rostock-Lichtenhagen?" (32 Jahre nach Rostock-Lichtenhagen), 2026. https://bpb.de/themen/deutschlandarchiv/512245/32-jahre-nach-rostock-lichtenhagen. SECONDARY. Confirmation: the building "das von ueber 100 Vietnamesen bewohnte Hochhaus" (the high-rise lived in by over 100 Vietnamese); attacked with stones and incendiaries "Unter dem Beifall von bis zu 3000 Schaulustigen" (to the applause of up to 3,000 onlookers); a resident who had to flee "in Panik auf das Dach des Gebaeudes" (in panic onto the roof of the building)
+  - cited by: flavorger.6
+- Bundeszentrale fuer politische Bildung (bpb), Deutschland-Chronik, "1. April 1991". https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/132557/1-april-1991/. SECONDARY (federal agency). Supports (date and attribution, confirmation): "Treuhandchef Detlev Karsten Rohwedder wird von RAF-Terroristen in seiner Duesseldorfer Wohnung ermordet."
+  - cited by: flavorger.5
+- Bundeszentrale fuer politische Bildung (bpb), Deutschland-Chronik, "22. - 25. August 1992". https://bpb.de/geschichte/zeitgeschichte/deutschland-chronik/132454/22-25-august-1992. SECONDARY. Confirmation of dates: "In Rostock kommt es nachts zu den bisher schwersten Gewalttaten gegen Auslaender in Deutschland" (in Rostock the worst violence so far against foreigners in Germany takes place at night)
+  - cited by: flavorger.6
+- Bundeszentrale fuer politische Bildung (bpb), Deutschland-Chronik, "30. November 1989". https://www.bpb.de/themen/zeit-kulturgeschichte/deutschland-chronik/131993/30-november-1989/. SECONDARY (federal agency)
+  - cited by: flavorger.4
+- Bundeszentrale fuer politische Bildung (bpb), Redaktion, "29. Mai 1993: Brandanschlag in Solingen", 26 May 2023. https://www.bpb.de/kurz-knapp/hintergrund-aktuell/161980/29-mai-1993-brandanschlag-in-solingen/. SECONDARY (federal agency)
+  - cited by: flavorger.7
+- Bundeszentrale fuer politische Bildung (bpb), Redaktion, "Vor 30 Jahren: Ermordung von Alfred Herrhausen", 26 November 2019. https://www.bpb.de/kurz-knapp/hintergrund-aktuell/196955/vor-30-jahren-ermordung-von-alfred-herrhausen/. SECONDARY (federal agency). Supports (confirmation): "am Morgen des 30. November 1989"; Herrhausen "Vorstandssprecher der Deutschen Bank"; driven in his "gepanzerten Dienstwagen" (armoured company car); "Sein Fahrer wurde bei dem Attentat schwer verletzt"; the bomb "durch eine Lichtschranke gezuendet" (set off by a light barrier); a sheet with the RAF emblem and the words "Kommando Wolfgang Beer" found at the scene ("the group's emblem")
+  - cited by: flavorger.4
+- Bundeszentrale fuer politische Bildung (bpb), "Vor 30 Jahren: Die rassistisch motivierten Ausschreitungen von Rostock-Lichtenhagen", 17 August 2022 (first published 17 August 2017). https://www.bpb.de/kurz-knapp/hintergrund-aktuell/254347/vor-30-jahren-die-rassistisch-motivierten-ausschreitungen-von-rostock-lichtenhagen/. SECONDARY (federal agency)
+  - cited by: flavorger.6
+- Deseret News (Salt Lake City), "Tearful Kohl assails 'cowardly' murder of West German banker", 30 November 1989 (page credits "By Deseret News"; the text is a wire report, no agency named on the page). https://www.deseret.com/1989/11/30/18834643/tearful-kohl-assails-cowardly-murder-of-west-german-banker. CONTEMPORARY
+  - cited by: flavorger.4
+- die tageszeitung (taz), Bascha Mika, "Die Polizei ueberlaesst Brandstiftern das Feld", byline "AUS ROSTOCK BASCHA MIKA", 26 August 1992, Ausgabe 3792, Inland, p. 3. https://taz.de/Die-Polizei-ueberlaesst-Brandstiftern-das-Feld/!1655810/ (the same report is republished as "Die taz 1992 ueber Lichtenhagen: Das Haus brennt lustig weiter", 24 August 2012, https://taz.de/Die-taz-1992-ueber-Lichtenhagen/!5085782/). CONTEMPORARY
+  - cited by: flavorger.6
+- die tageszeitung (taz), "Mordanschlag auf Herrhausen: RAF-Kommando als Taeter vermutet", 1 December 1989, Ausgabe 2976. https://taz.de/Mordanschlag-auf-Herrhausen-RAF-Kommando-als-Taeter-vermutet/!1789246. CONTEMPORARY
+  - cited by: flavorger.4
+- die tageszeitung (taz), "RAF fand neues Opfer im Chef der Treuhand", 3 April 1991, Ausgabe 3371, Inland, p. 2. https://taz.de/RAF-fand-neues-Opfer-im-Chef-der-Treuhand/!1725447/. CONTEMPORARY
+  - cited by: flavorger.5
+- die tageszeitung (taz), "Rassisten greifen an - Bonn weicht Volkes Stimme: Schonzeit fuer Auslaenderfeinde", 25 August 1992, Ausgabe 3791, Inland, p. 2. https://taz.de/!1655971/. CONTEMPORARY (written on Monday 24 August)
+  - cited by: flavorger.6
+- die tageszeitung (taz), "Rohwedder wurde genug geschuetzt", 5 April 1991. https://taz.de/Rohwedder-wurde-genug-geschuetzt/!1725105/. CONTEMPORARY. Confirmation only: the last patrol passed the house "am Montag abend gegen 20 Uhr", and "Die toedlichen Schuesse fielen dreieinhalb Stunden spaeter" (the fatal shots came three and a half hours later, i.e. about 11.30 pm); the claim in the name of an RAF commando "Ulrich Wessel"
+  - cited by: flavorger.5
+- United Press International, "Bicycle bomb kills leading German banker", Bonn, Nov. 30, 1989. https://www.upi.com/Archives/1989/11/30/Bicycle-bomb-kills-leading-German-banker/4379628405200/. CONTEMPORARY. Supports (confirmation): "the 8:30 a.m. attack" "a few hundred yards from his house in Bad Homburg, just outside Frankfurt"; two bodyguard cars following; the driver badly hurt; a note found nearby with "Commando Wolfgang Beer" and symbols linked to the RAF; Herrhausen, 59, "chief executive of Deutsche Bank since 1988"; Schaeuble "interrupted a morning budget debate in parliament with news of Herrhausen's death" (he told the Bundestag); the explosive "attached to a parked bicycle" (see cut); the car an "armor-plated Mercedes-Benz" (see cut); Kohl called Herrhausen "one of the great men of our country" (not used)
+  - cited by: flavorger.4
+- United Press International, "Five killed in suspected neo-Nazi attack", Solingen, Germany, dated Saturday May 29, 1993. https://www.upi.com/Archives/1993/05/29/Five-killed-in-suspected-neo-Nazi-attack/7902738648000/. CONTEMPORARY
+  - cited by: flavorger.7
+- United Press International, "German official shot to death", Bonn, April 1, 1991. https://www.upi.com/Archives/1991/04/01/German-official-shot-to-death/9987670482000/. CONTEMPORARY
+  - cited by: flavorger.5
+- United Press International, "Right-wingers attack asylum-seekers", Berlin, Aug. 24, 1992. https://www.upi.com/Archives/1992/08/24/Right-wingers-attack-asylum-seekers/4715714628800/. CONTEMPORARY
+  - cited by: flavorger.6
+- United Press International, "Second night of race riots shock Germany after neo-Nazi killings", 1 June 1993. https://www.upi.com/Archives/1993/06/01/Second-night-of-race-riots-shock-Germany-after-neo-Nazi-killings/8923738907200/. CONTEMPORARY (two days later). Used only to fix the limit of the text: "A 16-year-old youth was arrested Sunday in connection with the arson attack" (so no arrest had been made on Saturday 29 May: "No arrest has been announced"); the dead again as "Three girls aged 4, 9, and 13, and two women, aged 18 and 26"
+  - cited by: flavorger.7
+- United Press International, "Three Turks killed in attack by neo-Nazis", Bonn, Nov. 23, 1992. https://www.upi.com/Archives/1992/11/23/Three-Turks-killed-in-attack-by-neo-Nazis/8414722494800/. CONTEMPORARY. Supports the Moelln sentence: the dead were "a 51-year-old woman, her 14-year-old niece and her 10-year-old granddaughter", all Turkish nationals ("a woman and two girls, all Turks")
+  - cited by: flavorger.7
 
 Source notes written as prose:
 
-- `cwic_mkultra.420`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_mkultra.421`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_mkultra.422`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_mkultra.235`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_mkultra.237`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
+- `flavorger.103`: (the super event's quotation and button): English: "Gunter Schabowski's Press Conference in the GDR International Press Center, 9 November 1989, 6:53-7:01 p.m.", Document No. 8, Cold War International History Project Bulletin, Issue 12/13, Woodrow Wilson International Center for Scholars, p. 157-158; "[Source: Author's transcript of television broadcast. Translated for CWIHP by Howard Sargeant.]" ("the author" is the author of the Bulletin article these documents accompany; the pages I read do not name him, but the previous document is credited to Hertle and Stephan's edition). Hosted by the National Security Archive, Electronic Briefing Book No. 490: https://nsarchive2.gwu.edu/NSAEBB/NSAEBB490/docs/1989-11-09%20Schabowski%20press%20conference.pdf (PDF opened, text extracted and read). PRIMARY (transcript of the live broadcast, published translation). Verbatim, p. 158: "Schabowski: (Looks through his papers...) That comes into effect, according to my information, immediately, without delay (looking through his papers further)." Preceded by "Question: When does it come into effect?"; followed by "Labs: (quietly) ...without delay." The stage directions are left out of the game text; nothing else is changed. German: Berliner Zeitung, Eva Maria Braungart, "Wer verkaufte den Schabowski-Zettel? Streit landet vor Gericht", 12 December 2025, https://www.berliner-zeitung.de/article/10009913 (read). SECONDARY. Quotes the answer as: "Das tritt nach meiner Kenntnis ... ist das sofort, unverzueglich". The same wording ("Das tritt nach meiner Kenntnis ist das sofort, unverzueglich", with Schabowski "blaettert in seinen Papieren") appears in the German federal government's transcript excerpt, "Ausschnitt aus der Pressekonferenz von SED-Politbuero-Mitglied Guenter Schabowski am 9. November 1989 in Berlin", bundesregierung.de, which cites Hertle's book; that page reset the connection twice, so I saw its wording only in a search-result extract and did not read the page. Hans-Hermann Hertle, Sofort, unverzueglich: Die Chronik des Mauerfalls (Berlin: Ch. Links, revised edition), preface, p. 9, sample pages published by the Bundeszentrale fuer politische Bildung, https://www.bpb.de/system/files/dokument_pdf/Leseprobe_Hertle%20Sofort%20unverz%C3%BCglich.pdf (PDF opened, text read). SECONDARY (the standard scholarly account; Hertle is at the Leibniz Centre for Contemporary History, Potsdam). Supports: time and setting, "Ost-Berlin, 9. November 1989, 18.53 Uhr"; "eine internationale Pressekonferenz, die vom DDR-Fernsehen live uebertragen wird"; "'Wann tritt das in Kraft?' fragen Journalisten. Schabowski wirft einen Blick auf seine Papiere, dann antwortet er: 'Sofort, unverzueglich!'" (a shortened rendering; the transcript wording above is the one to use). bpb, Deutschland-Chronik bis 2000, "9. November 1989" (read): "das trete nach seiner Kenntnis 'sofort, unverzueglich' in Kraft". Confirms the key words and "nach seiner Kenntnis". Button: 9 characters. German for "Madness!", the word of that night: Hertle, Sofort, unverzueglich, preface, p. 9: "'Wahnsinn!' war in dieser Nacht, in der sich Ost- und West-Berliner in den Armen lagen, das meistgebrauchte Wort." Note that Waco's button is "Madness...": if the two should not echo each other, use the alternative "Immediately, Without Delay" (26) or "The Gates Are Open" (18).
 
-### `USA_MKUltra_litigation_events.txt`
+### `CWIC_Media_Flavor.txt`
 
-Events with a sources comment: 7.
+Events with a sources comment: 1.
 
+- AP (Arthur Everett), "Beatles Land in New York", datelined "NEW YORK, Feb. 7 (AP)", same reprints. CONTEMPORARY
+  - cited by: flavormedia.5
+- AP (Cynthia Lowry), "Review: For Teenage Girls Only", datelined "NEW YORK, Feb. 10 (AP)", same reprints. CONTEMPORARY
+  - cited by: flavormedia.5
+- AP, "Ed Sullivan Appearance" [sic in the reprint], datelined "NEW YORK, Feb. 9 (AP)", reprinted in KSL.com, "AP WAS THERE: The Beatles invade America in 1964" (2014), https://www.ksl.com/article/28637374 , and in the Deseret News, "50 years ago the Beatles invaded America", 9 February 2014, https://www.deseret.com/2014/2/9/20462260/50-years-ago-the-beatles-invaded-america/ . CONTEMPORARY (1964 wire text; read through a fetch tool that gives short quotations only, as the reprint says it may not be redistributed)
+  - cited by: flavormedia.5
+- Christopher Porterfield, "Yeah, Yeah, Yeah!", Time, "80 Days That Changed the World", 31 March 2003, https://content.time.com/time/specials/packages/article/0,28804,1977881_1977891_1978443,00.html SECONDARY
+  - cited by: flavormedia.5
+- The Ed Sullivan Show (SOFA Entertainment), "The Beatles", https://www.edsullivan.com/artists/the-beatles/ (read). SECONDARY (the programme's rights holder)
+  - cited by: flavormedia.5
 
-Source notes written as prose:
-
-- `cwic_mkultra.820`: Office of Legal Counsel, letter and memorandum to the CIA General Counsel on the MKULTRA drug-testing program, 17 July 1978 (John M. Harmon). https://www.justice.gov/d9/pages/attachments/2022/09/02/la_19780717_mkultra_drug-testing_program_0_0.pdf Senate Select Committee on Intelligence and Subcommittee on Health and Scientific Research, "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint hearing, 3 August 1977 (the Director's undertaking to find and notify identifiable subjects). https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf Historical: the Justice Department advised that the Agency might have a duty to notify subjects whose health could still be affected, and that the effort should be limited and discreet. Options b and c are counterfactual. Detail added from the same memorandum (read as OCR text): addressed to Anthony A. Lapham, General Counsel; signed by John M. Harmon, Assistant Attorney General; the tort-law basis (Restatement (Second) of Torts, sections 321-22); few records identify subjects and many were destroyed; the institutions may decline to cooperate; the effort to be "limited and circumspect" and not covert.
-- `cwic_mkultra.822`: Orlikow v. United States, 682 F. Supp. 77 (D.D.C. 1988), Civil Action No. 80-3163 (nine former patients of the Allan Memorial Institute; filed 1980). Historical: the government contested the suit for eight years. Option b is counterfactual. The text does not say what the player did in 1977 (event 385 leaves no record of it). Detail added from secondary accounts, because the opinion itself could not be opened: the English Wikipedia articles "Montreal experiments", "Donald Ewen Cameron" and "David Orlikow" as read on 2026-11-29 (Velma Orlikow and her husband; counsel Joseph Rauh; the treatments, cited there to Cooper (1986) and to CBC reporting; the Society for the Investigation of Human Ecology, from 1957). Those articles disagree on the size of the American grant, so the text gives no figure.
-- `cwic_mkultra.826`: CIA v. Sims, 471 U.S. 159 (1985), decided 16 April 1985. https://www.law.cornell.edu/supremecourt/text/471/159 Historical: the request was filed on 22 August 1977; the Agency named 59 of the institutions and withheld the other 21 and every individual researcher; the Court held that it could. Option b is counterfactual. Detail added from the opinion: the requesters (John C. Sims, an attorney, and Sidney M. Wolfe, M.D., director of the Public Citizen Health Research Group); "at least 80 institutions and 185 private researchers"; many "were unaware that they were dealing with the Agency"; the two lower courts; the opinion by Chief Justice Burger and its definition of an intelligence source.
-- `cwic_mkultra.828`: United States v. Stanley, 483 U.S. 669 (1987), decided 25 June 1987. https://www.law.cornell.edu/supremecourt/text/483/669 Historical: an Army sergeant given LSD without his knowledge at Aberdeen in 1958 learned of it from an Army letter in 1975; the Court allowed him no damages remedy. This was an Army program, not the Agency's; it is on the docket because it set the rule for every serviceman's claim. Option b is counterfactual in 1987 (Congress did pay him later; see 834). Detail added from the opinions: a master sergeant stationed at Fort Knox; the Chemical Warfare Laboratories at Aberdeen Proving Grounds; LSD "four times that month"; discharged 1969, marriage dissolved a year later; the Army letter of 10 December 1975; opinion by Justice Scalia with four joining; Justice Brennan ("This is abdication, not hesitation") and the Nuremberg Code; Justice O'Connor ("so far beyond the bounds of human decency"). The text paraphrases both.
-- `cwic_mkultra.830`: General Accounting Office, "Human Experimentation: An Overview on Cold War Era Programs", testimony of Frank C. Conahan, GAO/T-NSIAD-94-266, 28 September 1994 (a suit by LSD test participants settled by the Justice Department for $750,000). https://www.gao.gov/assets/t-nsiad-94-266.pdf Huard v. Canada (Attorney General), 2007 FC 195 (payment to one of the plaintiffs in November 1988). Historical: settled in 1988 without an admission of liability. That the $750,000 suit in the GAO testimony is this one is an inference from the date and the plaintiffs. Option b is counterfactual. Detail added: GAO/T-NSIAD-94-266 (read as OCR text) for the $750,000 voted to the family of an LSD test participant in 1976 and the $750,000 settlement with "another group of LSD test participants". That Canadian federal grants to Cameron were several times the American one is from the Wikipedia article "Montreal experiments" (citing Cooper, 1986); it is secondary.
-- `cwic_mkultra.834`: General Accounting Office, GAO/T-NSIAD-94-266, 28 September 1994, as above (the Agency had made no effort to find subjects' names in its contractors' records; the names of 15 of about 80 organisations were still unreleased). Private relief for James B. Stanley: H.R. 808, 103rd Congress. https://www.govinfo.gov/content/pkg/BILLS-103hr808enr/pdf/BILLS-103hr808enr.pdf Historical: option a. Option b is counterfactual. Detail added from the testimony (read as OCR text): tests between 1940 and 1974 with "hundreds of thousands of people"; MKULTRA "from 1953 to about 1964", drugs given "without their knowledge or consent", names "not recorded or the records were subsequently destroyed", "no effort has been made by the CIA to determine if names are available in contractors' records"; 15 of about 80 organisations unnamed "because the organizations do not want to be identified".
-- `cwic_mkultra.840`: American Institutes for Research, "An Evaluation of Remote Viewing: Research and Applications" (Mumford, Rose and Goslin), 29 September 1995. https://www.cia.gov/readingroom/node/304501 Historical: the review was released and the program acknowledged in late 1995 (the day is not confirmed, so the text gives none). Option b is counterfactual.
-
-### `USA_MKUltra_people_events.txt`
-
-Events with a sources comment: 2.
-
-- Church Committee, Final Report, Book I (1976), ch. XVII, pp. 394-397 (Internet Archive OCR text, URL as for 600.d)
-  - cited by: cwic_mkultra.600
-- Church Committee, Final Report, Book I (1976), pp. 398-399 (Internet Archive OCR text)
-  - cited by: cwic_mkultra.605
-- Department of Justice (Assistant Attorney General Michael M. Uhlmann) to OMB, 1 October 1976, in the same S. 3035 folder: "the 22 years of misrepresentation that followed" (the basis for "twenty-two years")
-  - cited by: cwic_mkultra.605
-- Department of Justice, Civil Division memorandum attached to Richard Cheney's memorandum to Donald Rumsfeld of 11 July 1975, Gerald R. Ford Library, Cheney Files, Box 6, "Intelligence - Olson, Frank". https://www.fordlibrarymuseum.gov/library/document/0005/1561485.pdf
-  - cited by: cwic_mkultra.600
-- Justice Department memorandum attached to Cheney's memorandum of 11 July 1975 (Ford Library, URL as for 605.d): "To date $143,582.22 have been paid to the widow and three children"; "The CIA has never made any contact with the family"; the opinion that a tort action would be barred by the Federal Employees' Compensation Act. Cheney's covering memorandum: the risk of disclosing "highly classified national security information" in a suit or in hearings on a private bill, and the recommendation to offer an apology
-  - cited by: cwic_mkultra.605
-- Justice Department memorandum of 11 July 1975 (Ford Library, URL as for 600.d): "separate twin beds in the same room on the tenth floor"
-  - cited by: cwic_mkultra.600
-- Office of Management and Budget, enrolled-bill memorandum on S. 3035, 7 October 1976, Ford Library, White House Records Office Legislation Case Files, Box 62, folder "10/12/76 S3035 Relief of Alice W. Olson ...". https://www.fordlibrarymuseum.gov/library/document/0055/1669605.pdf
-  - cited by: cwic_mkultra.605
-- OMB enrolled-bill memorandum on S. 3035, 7 October 1976 (Ford Library, URL as for 605.d): learned in June 1975 from the report; "The family of Dr. Olson was led to believe he died as a result of an unexplained suicide"; "In December 1953, Mrs. Olson applied for and was awarded benefits under the Federal Employees Compensation Act"
-  - cited by: cwic_mkultra.605
-- Report to the President by the Commission on CIA Activities Within the United States (Rockefeller Commission), June 1975, letter of transmittal dated 6 June 1975, and ch. 16, pp. 226-227. Read as the Internet Archive OCR text: https://archive.org/stream/reporttopresiden01unit/reporttopresiden01unit_djvu.txt
-  - cited by: cwic_mkultra.605
-- Richard Cheney to Donald Rumsfeld, memorandum "The Olson Matter / CIA Suicide", 11 July 1975, with attached Justice Department memorandum, Ford Library, Cheney Files, Box 6. https://www.fordlibrarymuseum.gov/library/document/0005/1561485.pdf
-  - cited by: cwic_mkultra.605
-- Rockefeller Commission report, June 1975 (Internet Archive OCR text, URL as for 605.d), transmittal letter of 6 June 1975 and p. 227: the Army employee, the meeting with CIA personnel, "this individual was not made aware that he had been given LSD until about 20 minutes after it had been administered", New York "with a CIA escort for psychiatric treatment", "jumped from a tenth floor window"; footnote: "There are indications in the few remaining Agency records that this individual may have had a history of emotional instability."
-  - cited by: cwic_mkultra.605
-- Senate Select Committee to Study Governmental Operations with Respect to Intelligence Activities (Church Committee), Final Report, Book I, "Foreign and Military Intelligence", S. Rep. 94-755 (1976), ch. XVII, pp. 394-398 (section B.2, "The Death of Dr. Frank Olson"). Read as the Internet Archive OCR text: https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt
-  - cited by: cwic_mkultra.600
-
-### `USA_MKUltra_reckoning_events.txt`
-
-Events with a sources comment: 10.
-
-
-Source notes written as prose:
-
-- `cwic_mkultra.661`: Foreign Relations of the United States, 1969-1976, vol. XXXVIII, part 2, doc. 24: memorandum of conversation, President Ford and Ambassador Helms, 4 January 1975 (the "dead cats" remark, given here in reported speech). https://history.state.gov/historicaldocuments/frus1969-76v38p2/d24 Senate Select Committee, Hearings, vol. 1, contents: public testimony of "Ambassador Richard Helms", 17 September 1975. https://www.aarclibrary.org/publib/church/reports/vol1/contents.htm State Department, Office of the Historian: Ambassador to Iran, credentials presented 5 April 1973. Neither option is marked historical: what the administration did for him in 1975 was not established from what was read.
-- `cwic_mkultra.660`: Senate Select Committee, "Alleged Assassination Plots Involving Foreign Leaders: An Interim Report", S. Rep. 94-465 (1975), p. 2 n. 1 (the Committee's use of aliases) and pp. 20-29 (the Congo; evidence cited as "Scheider, 10/7/75" and "10/9/75"). "Human Drug Testing by the CIA, 1977", Senate hearings of 20-21 September 1977, pp. 110, 122-123: his counsel says he has been available to congressional committees "pursuant to a grant of immunity". https://archive.org/details/human-drug-testing-by-the-cia-1977 The 1975 immunity order itself was not seen; the text relies on counsel's 1977 statement. Historical: he testified, and the report called him Joseph Scheider (option a). Option b is counterfactual.
-- `cwic_mkultra.662`: "Project MKULTRA, the CIA's Program of Research in Behavioral Modification", joint Senate hearing, 3 August 1977: Admiral Turner's prepared statement, pp. 4-6 (his letter of 15 July 1977; seven boxes; sent to the Retired Records Center in 1970 by the Budget and Fiscal Section, so that they escaped the 1973 destruction; financial folders for 149 subprojects), his testimony, pp. 15-16 (found very late in March after Freedom of Information requests; 5,000 to 8,000 pages), and Appendix B, pp. 103-105. https://www.intelligence.senate.gov/sites/default/files/hearings/95mkultra.pdf Historical: the Director reported the find (option a). Option b is counterfactual.
-- `cwic_mkultra.663`: "Human Drug Testing by the CIA, 1977", Senate Subcommittee on Health and Scientific Research, 21 September 1977, pp. 169, 174-175 (he asks to testify in a less crowded room for medical reasons, which the subcommittee verified; the testimony is carried live into the hearing room), pp. 110, 122-123 (grant of immunity), pp. 177-178 (the safehouses were started by him and George White). https://archive.org/details/human-drug-testing-by-the-cia-1977 There is no choice to make here: the event records the hearing.
-- `cwic_mkultra.664`: Senate Committee on Foreign Relations, "Nomination of Richard Helms to be Ambassador to Iran and CIA International and Domestic Activities" (GPO, 1974), executive session of 7 February 1973, p. 47 (the two questions and his answers; see event 636). Office of Legal Counsel, Memorandum Opinion 77-62, 3 November 1977: "his plea of nolo contendere to two counts of violating 2 U.S.C. 192 in connection with appearances before the Senate Foreign Relations Committee on February 7 and March 6, 1973". https://www.justice.gov/file/148121-0/dl The plea date (31 October 1977) is from a contemporary newspaper account; the sentence is not stated in the text because only a secondary source gives it. Historical: the plea was taken (option a). Options b and c are counterfactual.
-- `cwic_mkultra.670`: Kronisch v. United States, 150 F.3d 112 (2d Cir. 1998): the allegation ("Gottlieb or some other agent of the United States government placed LSD in his drink in a Paris cafe in October 1952"); administrative claim of 22 December 1981, denied 1 December 1982; "Glickman filed this suit on March 30, 1983"; the complaint against Sidney Gottlieb and Richard Helms was filed on 13 September 1983, which is when the event fires. Paras. 12-15 give his account of the evening at the Cafe Select, the American Hospital of Paris (admitted 11 November 1952), his return to the United States in July 1953 and the years after ("never painted again"); para. 30 the question about a clubfoot in April 1981; para. 8 the defendants' answer that none of Gottlieb's trips abroad was to France. https://law.resource.org/pub/us/case/reporter/F3/150/150.F3d.112.97-6116.html Historical: the case was defended (option a). Option b is counterfactual.
-- `cwic_mkultra.671`: Olson v. United States, No. 12-1924 (D.D.C., 17 July 2013), p. 5, reciting the family's complaint: "Plaintiffs exhumed Dr. Olson's body in 1994"; an autopsy "revealed a hematoma on Olson's temple", from, "according to a forensic scientist", a blow to the head before the fall. https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_12-cv-01924/pdf/USCOURTS-dcd-1_12-cv-01924-0.pdf These are the family's allegations as a court summarised them, not findings, and the text attributes them. The month of the exhumation and the name of the examiner were not verified and are not given. Both options are the mod's: what the Agency did with the request in 1994 was not established.
-- `cwic_mkultra.672`: Kronisch v. United States, 150 F.3d 112 (2d Cir., decided 9 July 1998): Glickman "died on December 11, 1992" and his executrix continued the suit; the claims against the United States and the programme-level claims are out of time; the dismissal of the claim that "Gottlieb himself was the person who administered the LSD-laced drink" is vacated; a jury "would be permitted (but not required) to draw an adverse inference against Gottlieb" from the destroyed documents. How the case ended was not verified, so the text stops at the remand.
-- `cwic_mkultra.665`: Senate Select Committee, "Alleged Assassination Plots Involving Foreign Leaders: An Interim Report", S. Rep. 94-465, 20 November 1975: p. 13 ("lethal substances and instruments specifically intended for use in an assassination were delivered by the CIA to the Congo Station. There is no evidence that these instruments of assassination were actually used against Lumumba."), p. 4 (no evidence that the United States was involved in the killing), pp. 72-73, 80-86 (the devices the Technical Services Division made for use against Castro). https://www.aarclibrary.org/publib/church/reports/ir/html/ChurchIR_0008b.htm There is no choice to make: the report is the Senate's to publish.
-- `cwic_mkultra.673`: Olson v. United States, No. 12-1924 (D.D.C., 17 July 2013), p. 5, reciting the family's complaint: the New York District Attorney reopened the file in 1996, "eventually changing the cause of death from 'suicide' to 'unknown'". https://www.govinfo.gov/content/pkg/USCOURTS-dcd-1_12-cv-01924/pdf/USCOURTS-dcd-1_12-cv-01924-0.pdf As with event 671 these are the family's allegations as a court summarised them, and the text says so. Both options are the mod's.
-
-### `USA_MKUltra_subprojects_events.txt`
-
-Events with a sources comment: 2.
-
-- Church Committee, Final Report, Book I (1976), ch. XVII, pp. 387-388, section A.2 "Project BLUEBIRD/ARTICHOKE" (Internet Archive OCR text: https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt)
-  - cited by: cwic_mkultra.650
-- Church Committee, Final Report, Book I (1976), ch. XVII, pp. 390-392 (Internet Archive OCR text, URL as for 650.d)
-  - cited by: cwic_mkultra.655
-- Paragraph 2 (what the case reports record and omit) is the mod's invention, in generic terms, consistent with the card text (USA_mkultra_gui_x12_appraisal_*)
-  - cited by: cwic_mkultra.650
-- Paragraph 2 (what the station reports say) is the mod's invention in generic terms, consistent with USA_mkultra_gui_x13_appraisal_*. Church notes that because the records were destroyed "it is impossible to reconstruct the operational use of MKULTRA materials by the CIA overseas" (p. 392), so no real report contents are available to quote
-  - cited by: cwic_mkultra.655
-- Same report, p. 410: the Office of Security "consistently sought to bring TSD operations involving psychochemicals under the ARTICHOKE umbrella" (the security office's claim in paragraph 3)
-  - cited by: cwic_mkultra.655
-- Same report, pp. 409-410: "The Office of Security, which had been assigned responsibility for direction of ARTICHOKE, consistently sought to bring TSD operations involving psychochemicals under the ARTICHOKE umbrella"; no information went to Technical Services about ARTICHOKE operations run by the Office of Security (the rivalry behind the two options)
-  - cited by: cwic_mkultra.650
-
-## Warsaw Pact and Soviet psychotronics
-
-### `SOV_Psychotronics_events.txt`
-
-Events with a sources comment: 10.
-
-- Daily SNAP, 18 October 1991 (SNAP 911018), abstract of V. Volkov, Komsomolskaya Pravda, 27 September 1991, no. 222, p. 2, CIA-RDP96-00792R000500610004-2. https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610004-2.TXT
-  - cited by: cwic_sov_psych.9
-- Daily SNAP (US Air Force), 5 May 1992, abstract of I. Tsarev, Trud, 10 April 1992, no. 61, p. 4 (CIA-RDP96-00792R000500610013-2). https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610013-2.TXT
-  - cited by: cwic_sov_psych.2
-- Daily SNAP (US Air Force), 5 May 1992, p. 4 (SNAP 920505), CIA-RDP96-00792R000500610013-2. https://documents.theblackvault.com/documents/remoteviewing/stargate/STARGATE%20%232%20174/Part0002/CIA-RDP96-00792R000500610013-2.TXT
-  - cited by: cwic_sov_psych.9
-- H. Chua-Eoan, "Elvis" (subtitled "Spotted in Estonia!"), Time, 23 October 1989. https://content.time.com/time/subscriber/article/0,33009,958818-2,00.html
-  - cited by: cwic_sov_psych.8
-- K. Dukess, "Computers May Hold Key to Subconscious", The Moscow Times, 16 July 1994. https://www.themoscowtimes.com/archive/computers-may-hold-key-to-subconscious
-  - cited by: cwic_sov_psych.10
-- K. O. Lundberg, "Andropov's crackdown: Soviet workforce problems exposed", UPI, Volgograd, 11 February 1983. https://www.upi.com/Archives/1983/02/11/Andropovs-crackdown-Soviet-workforce-problems-exposed/1315413787600
-  - cited by: cwic_sov_psych.7
-- P. Kurtz, "Paranormal Pandemonium in the Soviet Union", Skeptical Inquirer vol. 14, Spring 1990, pp. 258, 260. https://cdn.centerforinquiry.org/wp-content/uploads/sites/29/1990/04/22165231/p40.pdf
-  - cited by: cwic_sov_psych.7, cwic_sov_psych.8
-- S. Kernbach, arXiv:1312.1148v2, 2013, p. 13. https://arxiv.org/abs/1312.1148
-  - cited by: cwic_sov_psych.9
-- S. Kernbach, arXiv:1312.1148v2, 2013, p. 14. https://arxiv.org/abs/1312.1148
-  - cited by: cwic_sov_psych.8
-- S. Kernbach, arXiv:1312.1148v2, 2013, p. 16. https://arxiv.org/abs/1312.1148
-  - cited by: cwic_sov_psych.10
-- S. Kernbach, arXiv:1312.1148v2, 2013, p. 8. https://arxiv.org/abs/1312.1148
-  - cited by: cwic_sov_psych.6
-- S. Kernbach, "Unconventional research in USSR and Russia: short overview", arXiv:1312.1148v2, 2013, pp. 11-12. https://arxiv.org/abs/1312.1148
-  - cited by: cwic_sov_psych.1, cwic_sov_psych.3, cwic_sov_psych.5
-- S. Ptichkin, "Dvadtsat let nazad v Genshtabe poyavilos odno iz samykh sekretnykh podrazdeleniy", Rossiyskaya Gazeta, 30 December 2009. https://rg.ru/2009/12/30/taina.html
-  - cited by: cwic_sov_psych.8
-- The Moscow Times, "Perestroika-Era Television Healer Dies at Age 82", 10 October 2017. https://www.themoscowtimes.com/2017/10/10/perestroika-era-television-healer-dies-at-age-82-a59221
-  - cited by: cwic_sov_psych.8
-- U.S. Defense Intelligence Agency, "Controlled Offensive Behavior - USSR", ST-CS-01-169-72, July 1972, pp. 23-25. https://www.cia.gov/readingroom/document/cia-rdp96-00788r001300020001-6
-  - cited by: cwic_sov_psych.2, cwic_sov_psych.6
-- U.S. Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact", DST-1810S-202-78, 30 March 1978 (with Change 1 of 4 February 1980), p. 14 and pp. 7-10. https://documents.theblackvault.com/documents/dia/PARAPHYSICS_RD-WARSAW_PACT.pdf
-  - cited by: cwic_sov_psych.6, cwic_sov_psych.7
-- U.S. Defense Intelligence Agency, "Soviet and Czechoslovakian Parapsychology Research", DST-1810S-387-75, September 1975, Part II "Psychotronic Generator Research", pp. 33-34, and p. 47 (the Figure 8 device and its spoked wheel). https://www.cia.gov/readingroom/document/cia-rdp96-00787r000500420001-2 (read from the release copy CIA-RDP96-00787R000500420001-2)
-  - cited by: cwic_sov_psych.1, cwic_sov_psych.2, cwic_sov_psych.5
-
-Source notes written as prose:
-
-- `cwic_sov_psych.4`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-
-### `WP_Psychotronics_directorate_events.txt`
+### `CWIC_Soviet_Collapse.txt`
 
 Events with a sources comment: 14.
 
+- and when the couple were taken
+  - cited by: cwic_collapse.15
+- Option b is counterfactual: martial law was declared
+  - cited by: cwic_collapse.3
+- Option b is counterfactual: Mazowiecki was appointed
+  - cited by: cwic_collapse.13
+- Option b is counterfactual: Moscow did not recognise the act
+  - cited by: cwic_collapse.21
+- Option b is counterfactual: the strike was not broken
+  - cited by: cwic_collapse.1
+- Option b is counterfactual: the talks were held
+  - cited by: cwic_collapse.10
+- The capture is left out on purpose: the UPI reports of 25 and 26 December disagree on where
+  - cited by: cwic_collapse.15
+- The Romanian sentence is only in .d, shown when cwic_collapse.15 has fired; .d_b leaves it out
+  - cited by: cwic_collapse.14
+- UPI, Nesho Djuric, "Ousted Romanian president reported executed", 25 December 1989, https://www.upi.com/Archives/1989/12/25/Ousted-Romanian-president-reported-executed/1530630565200/ (read 3 December 2026)
+  - cited by: cwic_collapse.15
+- UPI, Nesho Djuric, "Pro-democracy group names new Romanian government", 26 December 1989, https://www.upi.com/Archives/1989/12/26/Pro-democracy-group-names-new-Romanian-government/5489630651600/ (read 3 December 2026)
+  - cited by: cwic_collapse.15
+- UPI, Nesho Djuric, "Romanian television says leader arrested", 23 December 1989, https://www.upi.com/Archives/1989/12/23/Romanian-television-says-leader-arrested/8604630392400/ (read 3 December 2026)
+  - cited by: cwic_collapse.15
+- UPI, William B. Ries, "Threat of loyalists prompted Ceausescu trial, execution", 4 January 1990, https://www.upi.com/Archives/1990/01/04/Threat-of-loyalists-prompted-Ceausescu-trial-execution/3015631429200 (read 3 December 2026)
+  - cited by: cwic_collapse.15
+- Wikipedia, "1989 Polish parliamentary election", https://en.wikipedia.org/wiki/1989_Polish_parliamentary_election (read 3 December 2026)
+  - cited by: cwic_collapse.11
+- Wikipedia, "1989 Polish parliamentary election" (as above)
+  - cited by: cwic_collapse.12, cwic_collapse.13
+- Wikipedia, "Act of the Re-Establishment of the State of Lithuania", https://en.wikipedia.org/wiki/Act_of_the_Re-Establishment_of_the_State_of_Lithuania (read 3 December 2026)
+  - cited by: cwic_collapse.21
+- Wikipedia, "August Agreements", https://en.wikipedia.org/wiki/Gda%C5%84sk_Agreement (read 3 December 2026)
+  - cited by: cwic_collapse.2
+- Wikipedia, "August Agreements" (redirected from "Gdansk Agreement"), https://en.wikipedia.org/wiki/Gda%C5%84sk_Agreement (read 3 December 2026)
+  - cited by: cwic_collapse.1
+- Wikipedia, "Declaration of State Sovereignty of the Russian SFSR", https://en.wikipedia.org/wiki/Declaration_of_State_Sovereignty_of_the_Russian_Soviet_Federative_Socialist_Republic (read 3 December 2026)
+  - cited by: cwic_collapse.24
+- Wikipedia, "Estonian Sovereignty Declaration", https://en.wikipedia.org/wiki/Estonian_Sovereignty_Declaration (read 3 December 2026)
+  - cited by: cwic_collapse.20
+- Wikipedia, "Martial law in Poland", https://en.wikipedia.org/wiki/Martial_law_in_Poland (read 3 December 2026)
+  - cited by: cwic_collapse.3
+- Wikipedia, "Martial law in Poland" (as above)
+  - cited by: cwic_collapse.6
+- Wikipedia, "Polish Round Table Agreement", https://en.wikipedia.org/wiki/Polish_Round_Table_Agreement (read 3 December 2026)
+  - cited by: cwic_collapse.10
+- Wikipedia, "Polish Round Table Agreement" (as above)
+  - cited by: cwic_collapse.11, cwic_collapse.13
+- Wikipedia, "Revolutions of 1989", https://en.wikipedia.org/wiki/Revolutions_of_1989 (read 3 December 2026)
+  - cited by: cwic_collapse.13
+- Wikipedia, "Revolutions of 1989" (as above)
+  - cited by: cwic_collapse.14
+- Wikipedia, "Solidarity (Polish trade union)", https://en.wikipedia.org/wiki/Solidarity_(Polish_trade_union) (read 3 December 2026)
+  - cited by: cwic_collapse.1
+- Wikipedia, "Solidarity (Polish trade union)" (as above)
+  - cited by: cwic_collapse.3, cwic_collapse.6
+- Wikipedia, "Soviet economic blockade of Lithuania", https://en.wikipedia.org/wiki/Soviet_economic_blockade_of_Lithuania (read 3 December 2026). Supports the tooltip of option a: the Kremlin launched a blockade "on 18 April"
+  - cited by: cwic_collapse.21
+- Wikipedia, "Soviet economic blockade of Lithuania" (as above)
+  - cited by: cwic_collapse.23
 
-Source notes written as prose:
+### `CWIC_Tech_Alt_History_events.txt`
 
-- `cwic_wp_directorate.1`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.5`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.6`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.7`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.8`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.9`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.10`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.11`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.12`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.20`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.22`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.23`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.30`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_wp_directorate.31`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
+Events with a sources comment: 56.
 
-### `WP_Psychotronics_events.txt`
 
-Events with a sources comment: 9.
+Marked as invention (no real person, body or date attached): `cwic_tech_alt.10`, `cwic_tech_alt.11`, `cwic_tech_alt.12`, `cwic_tech_alt.13`, `cwic_tech_alt.14`, `cwic_tech_alt.15`, `cwic_tech_alt.16`, `cwic_tech_alt.17`, `cwic_tech_alt.18`, `cwic_tech_alt.19`, `cwic_tech_alt.20`, `cwic_tech_alt.21`, `cwic_tech_alt.22`, `cwic_tech_alt.23`, `cwic_tech_alt.24`, `cwic_tech_alt.25`, `cwic_tech_alt.26`, `cwic_tech_alt.27`, `cwic_tech_alt.28`, `cwic_tech_alt.29`, `cwic_tech_alt.30`, `cwic_tech_alt.31`, `cwic_tech_alt.32`, `cwic_tech_alt.33`, `cwic_tech_alt.34`, `cwic_tech_alt.35`, `cwic_tech_alt.36`, `cwic_tech_alt.37`, `cwic_tech_alt.38`, `cwic_tech_alt.39`, `cwic_tech_alt.40`, `cwic_tech_alt.41`, `cwic_tech_alt.42`, `cwic_tech_alt.43`, `cwic_tech_alt.44`, `cwic_tech_alt.45`, `cwic_tech_alt.110`, `cwic_tech_alt.111`, `cwic_tech_alt.113`, `cwic_tech_alt.114`, `cwic_tech_alt.115`, `cwic_tech_alt.119`, `cwic_tech_alt.120`, `cwic_tech_alt.122`, `cwic_tech_alt.124`, `cwic_tech_alt.125`, `cwic_tech_alt.129`, `cwic_tech_alt.130`, `cwic_tech_alt.131`, `cwic_tech_alt.133`, `cwic_tech_alt.134`, `cwic_tech_alt.135`, `cwic_tech_alt.139`, `cwic_tech_alt.140`, `cwic_tech_alt.142`, `cwic_tech_alt.144`.
 
-- Defense Intelligence Agency (Capt. J. D. LaMothe, Medical Intelligence Office, OTSG), "Controlled Offensive Behavior - USSR", ST-CS-01-169-72, July 1972, CIA Reading Room CIA-RDP96-00788R001300020001-6; read as the PDF of that release at https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00788R001300020001-6.pdf
-  - cited by: cwic_wp_psych.1
-- Defense Intelligence Agency (L. F. Maire III and Maj. J. D. LaMothe, U.S. Army Medical Intelligence and Information Agency), "Soviet and Czechoslovakian Parapsychology Research", DST-1810S-387-75, September 1975, released 2003, CIA Reading Room CIA-RDP96-00787R000500420001-2; read as the PDF of that release at https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00787R000500420001-2.pdf
-  - cited by: cwic_wp_psych.1
-- DIA 1972, CIA-RDP96-00788R001300020001-6, bibliography no. 104
-  - cited by: cwic_wp_psych.3
-- DIA 1972, CIA-RDP96-00788R001300020001-6, bibliography no. 174
-  - cited by: cwic_wp_psych.7
-- DIA 1972, CIA-RDP96-00788R001300020001-6, p. 48 (citing A. Borzymowski, "Parapsychology in Poland", International Journal of Parapsychology 4/4, 1962), repeated in DIA 1975, p. 30
-  - cited by: cwic_wp_psych.8
-- DIA 1972, CIA-RDP96-00788R001300020001-6, part on suggestology, pp. 53-55, with bibliography nos. 171-175
-  - cited by: cwic_wp_psych.6
-- DIA 1972, CIA-RDP96-00788R001300020001-6, pp. 54-55 and bibliography no. 175
-  - cited by: cwic_wp_psych.9
-- DIA 1975, CIA-RDP96-00787R000500420001-2, pp. 1-5 and 65
-  - cited by: cwic_wp_psych.4
-- DIA, "Controlled Offensive Behavior - USSR", ST-CS-01-169-72, July 1972, CIA-RDP96-00788R001300020001-6 (PDF of the release as above), part II, section on telepathy in man
-  - cited by: cwic_wp_psych.2
-- DIA, "Soviet and Czechoslovakian Parapsychology Research", DST-1810S-387-75, September 1975, CIA-RDP96-00787R000500420001-2 (PDF of the release as above)
-  - cited by: cwic_wp_psych.2
-- F. G. Mildenberger, "Otto Prokop, das Ministerium fur Staatssicherheit und die Parapsychologie", Zeitschrift fur Anomalistik 13 (2013), pp. 69-80, https://www.anomalistik.de/images/pdf/zfa/zfa2013_12_069_mildenberger.pdf
-  - cited by: cwic_wp_psych.5
-- G. Lozanov, interview (2007), https://www.litta.net/?p=168 (his own account)
-  - cited by: cwic_wp_psych.7
-- G. Lozanov, interview with Zlatka Dumeva (2007), "Establishing the Department of Suggestopedia", https://www.litta.net/?p=168 (the founder's own account, published by an organisation that teaches his method)
-  - cited by: cwic_wp_psych.6
-- G. Valtchinova, Balcanica 55 (2024), pp. 244-245
-  - cited by: cwic_wp_psych.7
-- G. Valtchinova, "From 'Religion' to 'Spirituality' in Socialist Bulgaria: Vanga, Nicholas Roerich, and the Mystique of History", Balcanica 55 (2024), pp. 241-264, https://balcanica.rs/index.php/journal/article/view/1382
-  - cited by: cwic_wp_psych.6
-- J. Haag, "Zhivkova, Lyudmila (1942-1981)", Women in World History: A Biographical Encyclopedia, via https://encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/zhivkova-lyudmila-1942-1981
-  - cited by: cwic_wp_psych.7
-- Kybernetika 10 (1974), no. 4, pp. 368-369, discussion note by T. Radil-Weiss, https://dml.cz/dmlcz/125694
-  - cited by: cwic_wp_psych.2
-- M. Bednarczuk, "Western Esotericism and Parapsychology in Socialist Poland: Between Censorship and the Official Culture", Zeitschrift fur Slavische Philologie 80/2 (2024), pp. 399-426, author's copy at https://repozytorium.uwb.edu.pl/jspui/bitstream/11320/19298/1/M_Bednarczuk_Western_Esotericism_and_Parapsychology_in_Socialist_Poland.pdf, p. 402 n. 7
-  - cited by: cwic_wp_psych.1
-- M. Bednarczuk, Zeitschrift fur Slavische Philologie 80/2 (2024), pp. 410-411 and n. 31
-  - cited by: cwic_wp_psych.8
-- M. Ryzl, "Report on the Situation in Parapsychology in Eastern Europe", summer 1967, CIA-RDP96-00787R000400010036-0, PDF page 38 (poor OCR)
-  - cited by: cwic_wp_psych.8, cwic_wp_psych.9
-- M. Ryzl, "Report on the Situation in Parapsychology in Eastern Europe", summer 1967, CIA Reading Room CIA-RDP96-00787R000400010036-0, read as the PDF of that release at https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00787R000400010036-0.pdf (poor OCR), PDF page 9. Supports, as his own account: after his return from India in July 1966 the Czechoslovak secret service asked him for information on parapsychological research abroad and pressed him from November 1966
-  - cited by: cwic_wp_psych.3
-- M. Willin, "Milan Ryzl", Psi Encyclopedia (Society for Psychical Research), 2026, https://psi-encyclopedia.spr.ac.uk/articles/ryzl-milan/
-  - cited by: cwic_wp_psych.3
-- O. Turecek, "Bemerkungen zum gegenwartigen tschechoslowakischen Kulturleben", Bohemia 8 (1967), pp. 397-401, https://doi.org/10.18447/BoZ-1967-2110 (PDF via bohemia-online.de)
-  - cited by: cwic_wp_psych.3
-- Office of the Historian, U.S. Department of State, "Soviet Invasion of Czechoslovakia, 1968", https://history.state.gov/milestones/1961-1968/soviet-invasion-czechoslavkia
-  - cited by: cwic_wp_psych.4
-- PAP / dzieje.pl (Muzeum Historii Polski), N. Nowotnik, "Dyskusja w IPN o WSW", 10 September 2019, https://dzieje.pl/node/108126
-  - cited by: cwic_wp_psych.8
+### `JAP_1980_events.txt`
 
-### `WP_Psychotronics_extra_events.txt`
-
-Events with a sources comment: 4.
-
-- Foreign Relations of the United States, 1964-1968, vol. XVII, Eastern Europe, doc. 169: telegram from the Embassy in Romania (Davis) to the Department of State, 6 September 1968, "Meeting with FonMin Manescu", https://history.state.gov/historicaldocuments/frus1964-68v17/d169
-  - cited by: cwic_wp_psych.21
-- M. Bednarczuk, Zeitschrift fur Slavische Philologie 80/2 (2024), pp. 410-411
-  - cited by: cwic_wp_psych.27
-- M. Ryzl, "Report on the Situation in Parapsychology in Eastern Europe", summer 1967, CIA-RDP96-00787R000400010036-0, PDF page 38 (poor OCR)
-  - cited by: cwic_wp_psych.27
-- MfS-Lexikon, "Hauptabteilung XX (Staatsapparat, Kultur, Kirchen, Untergrund/HA XX)", https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/hauptabteilung-xx-staatsapparat-kultur-kirchen-untergrundha-xx/
-  - cited by: cwic_wp_psych.25
-- MfS-Lexikon, "Hauptverwaltung A (HV A)", https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/hauptverwaltung-a-hv-a/
-  - cited by: cwic_wp_psych.25
-- Office of the Historian, U.S. Department of State, "Soviet Invasion of Czechoslovakia, 1968", https://history.state.gov/milestones/1961-1968/soviet-invasion-czechoslavkia
-  - cited by: cwic_wp_psych.21
-- Stasi-Unterlagen-Archiv (Bundesarchiv), MfS-Lexikon, "Hauptabteilung XVIII (Volkswirtschaft/HA XVIII)", https://www.bundesarchiv.de/im-archiv-recherchieren/stasi-unterlagen-einsehen/hinweise-zum-mfs/mfs-lexikon/detail/hauptabteilung-xviii-volkswirtschaftha-xviii/
-  - cited by: cwic_wp_psych.25
-
-Marked as invention (no real person, body or date attached): `cwic_wp_psych.20`.
-
-## East-West interplay and the allied programs
-
-### `CWIC_psych_interplay_events.txt`
-
-Events with a sources comment: 15.
-
-- A Chronicle of Current Events, no. 46, 15 August 1977, "Robert Toth" (as in 50.d)
-  - cited by: cwic_interplay.51
-- A Chronicle of Current Events, no. 46, 15 August 1977, section 5-2, "Robert Toth" (English translation online at https://chronicle-of-current-events.com/2024/03/02/helsinki-groups-investigated-aug-1977-46-5-2/)
-  - cited by: cwic_interplay.50
-- "A Stepchild Of Science Starts to Win Friends", U.S. News and World Report, 31 July 1978, p. 41 (copy in CIA records CIA-RDP96-00791R000200230036-3, pp. 72-75; Black Vault scan https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00791R000200230036-3.pdf)
-  - cited by: cwic_interplay.61
-- American Institutes for Research (M. D. Mumford, A. M. Rose, D. A. Goslin), "An Evaluation of Remote Viewing: Research and Applications", 29 September 1995, Chapter One, pp. 1-3 to 1-4 (CIA-RDP96-00791R000200180006-4; Black Vault scan: https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00791R000200180006-4.pdf)
-  - cited by: cwic_interplay.30
-- Clipping "Soviets Say U.S. Reporter Was Spy", Moscow, 12 July [1977] (CIA-RDP96-00787R000200080015-8, as in 50.d)
-  - cited by: cwic_interplay.51
-- D. Langbart, "Interrogated! Robert Toth in Moscow, June 1977", The Text Message (U.S. National Archives blog), 17 January 2023, https://text-message.blogs.archives.gov/2023/01/17/interrogated-robert-toth-in-moscow-june-1977/, summarizing State Department telegrams in the Central Foreign Policy Files (RG 59, NAID 654098)
-  - cited by: cwic_interplay.51
-- D. Langbart, "Interrogated! Robert Toth in Moscow, June 1977", U.S. National Archives, 17 January 2023 (as in 51.d_detained)
-  - cited by: cwic_interplay.51
-- Defense Intelligence Agency, "Controlled Offensive Behavior - USSR", July 1972, Summary p. xi and Part I para 1 (budget estimated at 21 million dollars, from a 1967 figure). As in 1.d
-  - cited by: cwic_interplay.3
-- Defense Intelligence Agency, "Controlled Offensive Behavior - USSR", ST-CS-01-169-72, July 1972, Part I, Section I, para 1, p. 1, and Bibliography, reference 1, p. 145 (Black Vault scan of CIA-RDP96-00788R001300020001-6)
-  - cited by: cwic_interplay.20, cwic_interplay.21
-- Defense Intelligence Agency, "Controlled Offensive Behavior - USSR (U)", ST-CS-01-169-72, July 1972, by Capt. John D. LaMothe, Medical Intelligence Office, Office of The Surgeon General, Department of the Army; CIA records CIA-RDP96-00788R001300020001-6. Read in the Black Vault scan: https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00788R001300020001-6.pdf (the CIA Reading Room returned only its home page to automated fetches)
-  - cited by: cwic_interplay.1
-- Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact (U)", 30 March 1978, Appendix II, pp. 118-119 (as in 50.d)
-  - cited by: cwic_interplay.51
-- Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact (U)", 30 March 1978, p. 54. Supports, as background for the directors' argument: Soviet official support changes with "Soviet perceptions of the corresponding degree of official support for paraphysics in the West"
-  - cited by: cwic_interplay.61
-- Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact (U)", DST-1810S-202-78, 30 March 1978, Appendix II, pp. 118-119 (Black Vault scan: https://documents.theblackvault.com/documents/dia/PARAPHYSICS_RD-WARSAW_PACT.pdf)
-  - cited by: cwic_interplay.50
-- Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact (U)", DST-1810S-202-78, 30 March 1978 (Chg 1, 4 February 1980), prepared by the Foreign Technology Division, Air Force Systems Command, pp. ix and 48 (Black Vault scan: https://documents.theblackvault.com/documents/dia/PARAPHYSICS_RD-WARSAW_PACT.pdf)
-  - cited by: cwic_interplay.3
-- Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact (U)", DST-1810S-202-78, 30 March 1978, p. 48 (Black Vault scan)
-  - cited by: cwic_interplay.20, cwic_interplay.40
-- Defense Intelligence Agency, "Paraphysics R&D - Warsaw Pact (U)", DST-1810S-202-78, 30 March 1978, Section VII, p. 48 (Black Vault scan)
-  - cited by: cwic_interplay.60
-- Defense Intelligence Agency, "Soviet and Czechoslovakian Parapsychology Research", DST-1810S-387-75, September 1975, Part I, Section I, p. 1 and Summary p. vii (Black Vault scan of CIA-RDP96-00787R000500420001-2: https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00787R000500420001-2.pdf)
-  - cited by: cwic_interplay.2
-- Defense Intelligence Agency, "Soviet and Czechoslovakian Parapsychology Research", September 1975, Part V, p. 59. Supports, as the American view the text echoes: Soviet researchers face "observed phenomena [that] are unstable and there is low probability of proving them in controlled tests"
-  - cited by: cwic_interplay.30
-- Esalen Institute, "Track Two: An Institute for Citizen Diplomacy", https://www.esalen.org/ctr/track-two-an-institute-for-citizen-diplomacy, and J. Montville, "Track II Diplomacy: The Citizen's Response When Leaders Falter", Esalen Journal, 1 November 2017
-  - cited by: cwic_interplay.60
-- Jewish Telegraphic Agency, 16 June 1977 (as in 51.d_detained)
-  - cited by: cwic_interplay.51
-- Jewish Telegraphic Agency, "Soviets Harassing Western Newsmen Who Report Activities of Jewish and Other Dissidents", 16 June 1977, https://www.jta.org/archive/soviets-harassing-western-newsmen-who-report-activities-of-jewish-and-other-dissidents
-  - cited by: cwic_interplay.51
-- Jewish Telegraphic Agency, "Toth: Charge of Treason Against Sharansky is 'a Lot of Baloney'", 29 June 1977, https://www.jta.org/archive/toth-charge-of-treason-against-sharansky-is-a-lot-of-baloney
-  - cited by: cwic_interplay.51
-- JTA, 29 June 1977 (as in 51.d_detained)
-  - cited by: cwic_interplay.51
-- K. A. Kress, "Parapsychology in Intelligence: A Personal Review and Conclusions", Studies in Intelligence, Winter 1977, p. 7 (CIA-RDP88G01116R000600690003-8; Black Vault scan: https://documents2.theblackvault.com/documents/cia/CIA-RDP88G01116R000600690003-8.pdf)
-  - cited by: cwic_interplay.30
-- none (invention)
-  - cited by: cwic_interplay.3, cwic_interplay.5
-- S. Kernbach, "Unconventional research in USSR and Russia: short overview", arXiv:1312.1148v2, 2013, Section VI, pp. 12-13. https://arxiv.org/abs/1312.1148
-  - cited by: cwic_interplay.30, cwic_interplay.61
-- S. Kernbach, "Unconventional research in USSR and Russia: short overview", arXiv:1312.1148v2, 5 December 2013, Section V, pp. 6-7. https://arxiv.org/abs/1312.1148
-  - cited by: cwic_interplay.21
-- S. Malcomson, "War Games", Carnegie Reporter (Carnegie Corporation of New York), published online 30 December 2019, https://carnegie.org/article/war-games/
-  - cited by: cwic_interplay.60
-- Same DIA study, Part II, Section V, p. 39
-  - cited by: cwic_interplay.21
-- Senate Select Committee (Church Committee), Final Report, Book I, S. Rep. 94-755, 26 April 1976, p. 387 (archive.org text: https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt). Supports, as background to the KGB's invented file: the "surreptitious administration of LSD to unwitting Americans", and "the possible compromise of the integrity of public and private institutions used as cover by intelligence agencies"
-  - cited by: cwic_interplay.5, cwic_interplay.20, cwic_interplay.41
-- Senate Select Committee (Church Committee), Final Report, Book I, S. Rep. 94-755, 26 April 1976, pp. 387-389. https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt
-  - cited by: cwic_interplay.2
-- Senate Select Committee to Study Governmental Operations with Respect to Intelligence Activities, Final Report, Book I, S. Rep. 94-755, 26 April 1976, pp. 387-389 ("Project BLUEBIRD/ARTICHOKE"). https://archive.org/stream/finalreportofsel01unit/finalreportofsel01unit_djvu.txt
-  - cited by: cwic_interplay.2
-- The MfS psychotronics review, its surveillance annex and the review's finding of no psychic method are the mod's own fiction (cwic_wp_psych.25.d in WP_Psychotronics_extra_l_english.yml); kept consistent with that text
-  - cited by: cwic_interplay.2
-- Unattributed news-dispatch clipping, "Soviets Say U.S. Reporter Was Spy", datelined Moscow, July 12 [1977], Washington newspaper (CIA records CIA-RDP96-00787R000200080015-8; Black Vault scan https://documents3.theblackvault.com/documents/stargate/pdfs/CIA-RDP96-00787R000200080015-8.pdf)
-  - cited by: cwic_interplay.50
-
-Source notes written as prose:
-
-- `cwic_interplay.10`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-- `cwic_interplay.11`: (invention: the statements of fact rest on the sources below; the frame is the mod's.) none (invention)
-
-### `CWIC_tripartite_events.txt`
-
-Events with a sources comment: 4.
+Events with a sources comment: 3.
 
 
 Source notes written as prose:
 
-- `cwic_tripartite.3`: Huard v. Canada (Attorney General), 2007 FC 195, paras 2-3 and 60-69: George Cooper, Q.C., was asked in February 1986 to advise the Minister of Justice; his opinion of May 1986 found that Canada bore no legal or moral responsibility for the treatment given at the Allan Memorial Institute. The opinion itself: "Opinion of George Cooper, Q.C., regarding Canadian Government funding of the Allan Memorial Institute in the 1950's and 1960's" (Ottawa: Department of Justice, May 1986). https://publications.gc.ca/site/eng/9.936220/publication.html Historical: the government accepted the opinion (option a). Option b is counterfactual. Detail added from the English Wikipedia article "Montreal experiments" (read 2026-11-29), citing Cooper (1986) and CBC reporting: the opinion was requested by the Minister of Justice in 1985; Cooper did not interview the patients (their lawyer's criticism). Secondary; the Cooper opinion itself has still not been read.
-- `cwic_tripartite.4`: Huard v. Canada (Attorney General), 2007 FC 195: the Allan Memorial Institute Depatterned Persons Assistance Order, P.C. 1992-2302 of 16 November 1992, an ex gratia payment of $100,000 to each eligible former patient. Historical: option a. Option b is counterfactual. Detail added from the same article, citing the CBC: each person paid gave up the right to sue; applicants without medical records were refused. Secondary.
-- `cwic_tripartite.10`: Reuters, 24 February 2006 (carried by NBC News): the Secret Intelligence Service settled with three former servicemen who said they had been given LSD without their consent in tests at Porton Down in 1953-54. https://www.nbcnews.com/news/amp/wbna11536508 Historical: the trials took place. What the men were told is their account, which the government disputed; the text attributes it and states neither version as fact. Option b is counterfactual.
-- `cwic_tripartite.11`: House of Commons written answers, "LSD Experiments", 21 November 1994 (cc54-6W) and 7 December 1994 (cc239-41W); corrected on 18 April 1996 (c578W), when the number of exposures was given as 136 instead of 72 volunteers. https://api.parliament.uk/historic-hansard/written-answers/1994/nov/21/lsd-experiments https://api.parliament.uk/historic-hansard/written_answers/1994/dec/07/lsd-experiments https://api.parliament.uk/historic-hansard/written-answers/1996/apr/18/lsd Historical: the first answer was given from the records to hand and later corrected (option a). Option b is counterfactual.
+- `jap_1980.0`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
+- `jap_1980.1`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
+- `jap_1980.2`: Prime Minister's Office of Japan, list of past cabinets, https://japan.kantei.go.jp/past_cabinet/index.html
+
+### `Sweden_SAAB_Events.txt`
+
+Events with a sources comment: 20.
+
+- AutoIntell, "SAAB Automotive History -- Project 92 and the Saab 92"
+  - cited by: swe_saab.1
+- Aviation Week / Investor AB corporate history, May 1995 demerger
+  - cited by: swe_saab.11
+- CarLegends / 1Cars historical profiles of the Saab 92
+  - cited by: swe_saab.1
+- CBC News / Los Angeles Times (10 January 2000 buyout of remaining 50 percent of Saab Automobile AB by General Motors for 125 million dollars)
+  - cited by: swe_saab.112
+- CBC News / Los Angeles Times / Saab Museum, 10 January 2000 announcement
+  - cited by: swe_saab.12
+- Investor AB / Scania corporate history (1 September 1969 formation of Saab-Scania AB combining Saab AB and Scania-Vabis under Marcus Wallenberg)
+  - cited by: swe_saab.107
+- Investor AB / Scania / Saab-Scania corporate history
+  - cited by: swe_saab.7
+- Los Angeles Times / Saab Museum (15 December 1989 agreement for General Motors to buy a 50 percent stake in Saab Automobile AB for 600 million dollars)
+  - cited by: swe_saab.110
+- Los Angeles Times / Saab Museum, 15 December 1989 announcement
+  - cited by: swe_saab.10
+- Rallye Monte-Carlo 1962 historical results (20-25 January 1962, 31st Rallye Monte Carlo)
+  - cited by: swe_saab.4
+- Saab AB / aerospace archives on the JAS 39 Gripen
+  - cited by: swe_saab.9
+- Saab AB / aerospace archives on the JAS 39 Gripen (9 December 1988 maiden flight at Linkoping by pilot Stig Holmstrom)
+  - cited by: swe_saab.109
+- Saab AB corporate history / aviation reference on the J 29 Tunnan
+  - cited by: swe_saab.2
+- Saab AB / Datasaab historical archive on the D2 prototype and D21 computer (1962)
+  - cited by: swe_saab.5
+- Saab AB, "Saab 35 Draken" historical profile (maiden flight 25 October 1955 at Linkoping; Erik Bratt's double-delta supersonic wing)
+  - cited by: swe_saab.103
+- Saab AB, "Saab 35 Draken" historical profile (saab.com)
+  - cited by: swe_saab.3
+- Saab Museum / Frankfurt IAA 1977 coverage (debut of the Saab 99 Turbo bringing reliable turbocharging to mainstream family cars)
+  - cited by: swe_saab.108
+- Saab Museum / Saab 99 Turbo historical documentation
+  - cited by: swe_saab.8
+- Swedish Air Force Historic Flight (SwAFHF), "Saab J 29 Tunnan"
+  - cited by: swe_saab.2
+- Swedish Air Force Historic Flight (SwAFHF), "Saab J 29 Tunnan" (6 May 1954 world speed record of 977 km/h over a 500-kilometre closed circuit)
+  - cited by: swe_saab.102
+- Vintage Aviation News / Saab AB history, "Saab 37 Viggen"
+  - cited by: swe_saab.6
+- Vintage Aviation News / Saab AB history, "Saab 37 Viggen" (8 February 1967 maiden flight; canard-delta configuration, road-base operations, airborne digital central computer)
+  - cited by: swe_saab.106

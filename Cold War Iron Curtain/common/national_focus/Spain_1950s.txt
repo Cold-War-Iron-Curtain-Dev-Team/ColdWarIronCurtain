@@ -8,73 +8,111 @@ focus_tree = {
 		}
 	}
 	default = no
+
+	########################################
+	# MILITARY: Army, Air Force and Navy
+	########################################
 	focus = {
 		id = SPR_The_State_of_the_Spanish_Armed_Forces
 		icon = GFX_Spain_Armed_Forces
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		x = 9
 		y = 0
 		completion_reward = {
-			air_experience = 50
-			navy_experience = 50
-			army_experience = 50
+			army_experience = 25
+			navy_experience = 25
+			air_experience = 25
 		}
 	}
 	focus = {
 		id = SPR_Caudillo_Franco
 		icon = GFX_focus_spa_caudillo_of_spain
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		x = 30
 		y = 0
 		completion_reward = {
-			add_political_power = 100
-			add_stability = 0.05
+			add_political_power = 50
+			add_stability = 0.02
 		}
 	}
 	focus = {
 		id = SPR_Overseas_Possesions
-		icon = GFX_goal_unknown
-		cost = 10
+		icon = GFX_generic_focus_diplomacy_situation_room
+		search_filters = { IC_FILTER }
+		cost = 5
 		x = 52
 		y = 0
 		completion_reward = {
-			add_political_power = 75
+			add_political_power = 30
 		}
 	}
 	focus = {
 		id = SPR_Aira
 		icon = GFX_Spain_Air_Force
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_The_State_of_the_Spanish_Armed_Forces
 		}
 		x = 2
 		y = 1
 		completion_reward = {
-			air_experience = 50
+			air_experience = 25
+			increase_air_policy = yes
 		}
 	}
 	focus = {
 		id = SPR_US_Surplus_Aircraft
 		icon = GFX_p_51_mustangs
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Aira
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SPR_tt_pact_answered
+				OR = {
+					has_country_flag = SPR_pact_of_madrid_signed
+					has_country_flag = SPR_pact_of_madrid_refused
+					NOT = { country_exists = USA }
+					has_war_with = USA
+				}
+			}
 		}
 		x = 0
 		y = 2
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = fighter_equipment_3
-				amount = 350
-				producer = CAP
+			if = {
+				limit = {
+					has_country_flag = SPR_pact_of_madrid_signed
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+				add_equipment_to_stockpile = {
+					type = fighter_equipment_3
+					amount = 100
+					producer = USA
+				}
+			}
+			else = {
+				custom_effect_tooltip = SPR_tt_no_us_aid
+				add_tech_bonus = {
+					name = light_air_bonus
+					bonus = 0.5
+					uses = 1
+					category = air_single_engine
+				}
 			}
 		}
 	}
 	focus = {
 		id = SPR_Spirit_of_Reform
 		icon = GFX_Jet_Research
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Aira
 		}
@@ -92,28 +130,53 @@ focus_tree = {
 	focus = {
 		id = SPR_Air_Base_Modernization
 		icon = GFX_Expand_Airfields
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Spirit_of_Reform
-		}
-		prerequisite = {
 			focus = SPR_US_Surplus_Aircraft
 		}
 		x = 2
 		y = 3
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_building_construction = {
-					type = air_base
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 166 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				166 = {
+					add_building_construction = {
+						type = air_base
+						level = 1
+						instant_build = yes
+					}
 				}
 			}
-			random_owned_controlled_state = {
-				add_building_construction = {
-					type = air_base
-					level = 1
-					instant_build = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_building_construction = {
+						type = air_base
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 1541 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				1541 = {
+					add_building_construction = {
+						type = air_base
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					add_building_construction = {
+						type = air_base
+						level = 1
+						instant_build = yes
+					}
 				}
 			}
 		}
@@ -121,7 +184,8 @@ focus_tree = {
 	focus = {
 		id = SPR_New_Aircraft_Investments
 		icon = GFX_douglas_a_20_transports
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Air_Base_Modernization
 		}
@@ -130,7 +194,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = light_air_bonus
-				bonus = 1.75
+				bonus = 1
 				uses = 1
 				category = air_single_engine
 			}
@@ -138,56 +202,86 @@ focus_tree = {
 	}
 	focus = {
 		id = SPR_Tierra
-		icon = GFX_Spain_Army
-		cost = 10
+		icon = GFX_generic_focus_agriculture_farm_ledger
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_The_State_of_the_Spanish_Armed_Forces
 		}
 		x = 9
 		y = 1
 		completion_reward = {
-			army_experience = 50
+			army_experience = 25
+			decrease_military_policy = yes
 		}
 	}
 	focus = {
 		id = SPR_US_Surplus_Weapons
 		icon = GFX_FocusM16s
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Tierra
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SPR_tt_pact_answered
+				OR = {
+					has_country_flag = SPR_pact_of_madrid_signed
+					has_country_flag = SPR_pact_of_madrid_refused
+					NOT = { country_exists = USA }
+					has_war_with = USA
+				}
+			}
 		}
 		x = 7
 		y = 2
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_0
-				amount = 10000
-				producer = CAP
-			}
-			add_equipment_to_stockpile = {
-				type = motorized_equipment_1
-				amount = 200
-				producer = CAP
-			}
 			if = {
 				limit = {
-					has_dlc = "No Step Back"
-				}
-				CAP = {
-					cwic_supply_mbt_equipment_0 = yes
+					has_country_flag = SPR_pact_of_madrid_signed
+					country_exists = USA
+					NOT = { has_war_with = USA }
 				}
 				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_0
+					type = infantry_equipment_0
+					amount = 6000
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = motorized_equipment_1
 					amount = 100
-					producer = CAP
-					variant_name = "M4 Sherman"
+					producer = USA
+				}
+				if = {
+					limit = {
+						has_dlc = "No Step Back"
+					}
+					USA = {
+						cwic_supply_mbt_equipment_0 = yes
+					}
+					add_equipment_to_stockpile = {
+						type = medium_tank_chassis_0
+						amount = 60
+						producer = USA
+						variant_name = "M4 Sherman"
+					}
+				}
+				else = {
+					add_equipment_to_stockpile = {
+						type = mbt_equipment_0
+						amount = 60
+						producer = USA
+					}
 				}
 			}
 			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_0
-					amount = 100
-					producer = CAP
+				custom_effect_tooltip = SPR_tt_no_us_aid
+				add_tech_bonus = {
+					name = SPR_domestic_arms_bonus
+					bonus = 0.5
+					uses = 1
+					category = infantry_weapons
 				}
 			}
 		}
@@ -195,24 +289,49 @@ focus_tree = {
 	focus = {
 		id = SPR_US_Army_Courses
 		icon = GFX_focus_american_advisors
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Tierra
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SPR_tt_pact_answered
+				OR = {
+					has_country_flag = SPR_pact_of_madrid_signed
+					has_country_flag = SPR_pact_of_madrid_refused
+					NOT = { country_exists = USA }
+					has_war_with = USA
+				}
+			}
 		}
 		x = 11
 		y = 2
 		completion_reward = {
-			add_ideas = american_advisors
+			if = {
+				limit = {
+					has_country_flag = SPR_pact_of_madrid_signed
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+				add_timed_idea = {
+					idea = american_advisors
+					days = 1095
+				}
+			}
+			else = {
+				custom_effect_tooltip = SPR_tt_no_us_aid
+				army_experience = 25
+			}
 		}
 	}
 	focus = {
 		id = SPR_CETME
 		icon = GFX_Brainpower
+		search_filters = { IC_FILTER }
 		cost = 10
 		prerequisite = {
 			focus = SPR_US_Army_Courses
-		}
-		prerequisite = {
 			focus = SPR_US_Surplus_Weapons
 		}
 		x = 9
@@ -224,42 +343,71 @@ focus_tree = {
 	focus = {
 		id = SPR_New_Arms_Shipments
 		icon = GFX_DarkArms
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_CETME
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = SPR_tt_pact_answered
+				OR = {
+					has_country_flag = SPR_pact_of_madrid_signed
+					has_country_flag = SPR_pact_of_madrid_refused
+					NOT = { country_exists = USA }
+					has_war_with = USA
+				}
+			}
 		}
 		x = 9
 		y = 4
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = infantry_equipment_1
-				amount = 10000
-				producer = CAP
-			}
-			add_equipment_to_stockpile = {
-				type = motorized_equipment_3
-				amount = 200
-				producer = CAP
-			}
 			if = {
 				limit = {
-					has_dlc = "No Step Back"
-				}
-				CAP = {
-					cwic_supply_mbt_equipment_2 = yes
+					has_country_flag = SPR_pact_of_madrid_signed
+					country_exists = USA
+					NOT = { has_war_with = USA }
 				}
 				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_2
+					type = infantry_equipment_1
+					amount = 6000
+					producer = USA
+				}
+				add_equipment_to_stockpile = {
+					type = motorized_equipment_3
 					amount = 100
-					producer = CAP
-					variant_name = "M46 Patton"
+					producer = USA
+				}
+				if = {
+					limit = {
+						has_dlc = "No Step Back"
+					}
+					USA = {
+						cwic_supply_mbt_equipment_2 = yes
+					}
+					add_equipment_to_stockpile = {
+						type = medium_tank_chassis_2
+						amount = 60
+						producer = USA
+						variant_name = "M46 Patton"
+					}
+				}
+				else = {
+					add_equipment_to_stockpile = {
+						type = mbt_equipment_2
+						amount = 60
+						producer = USA
+					}
 				}
 			}
 			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_2
-					amount = 100
-					producer = CAP
+				custom_effect_tooltip = SPR_tt_no_us_aid
+				army_experience = 25
+				add_tech_bonus = {
+					name = SPR_domestic_arms_bonus
+					bonus = 0.5
+					uses = 1
+					category = infantry_weapons
 				}
 			}
 		}
@@ -267,92 +415,106 @@ focus_tree = {
 	focus = {
 		id = SPR_Armada
 		icon = GFX_Spain_Navy
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_The_State_of_the_Spanish_Armed_Forces
 		}
 		x = 16
 		y = 1
 		completion_reward = {
-			navy_experience = 50
+			navy_experience = 25
+			increase_navy_policy = yes
 		}
 	}
 	focus = {
 		id = SPR_Dockyard_Modernization
 		icon = GFX_NavalEffort
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Armada
 		}
 		x = 14
 		y = 2
 		completion_reward = {
-			navy_experience = 10
 			if = {
 				limit = {
-					NOT = {
-						any_owned_state = {
-							dockyard > 0
-							free_building_slots = {
-								building = dockyard
-								size > 2
-								include_locked = yes
-							}
-						}
-					}
-					any_owned_state = {
-						is_coastal = yes
-					}
-				}
-				random_owned_controlled_state = {
-					limit = {
-						is_coastal = yes
+					171 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
 						free_building_slots = {
 							building = dockyard
-							size > 2
-							include_locked = yes
+							size > 0
+							include_locked = no
 						}
 					}
-					add_extra_state_shared_building_slots = 2
+				}
+				171 = {
 					add_building_construction = {
 						type = dockyard
-						level = 2
+						level = 1
 						instant_build = yes
 					}
 				}
-				set_country_flag = naval_effort_built
+			}
+			else_if = {
+				limit = { 171 = { is_owned_by = ROOT } }
+				171 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT is_coastal = yes }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
 	focus = {
 		id = SPR_Restore_Ties_with_the_Royal_Navy
 		icon = GFX_focus_generic_military_mission
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Armada
 		}
 		x = 18
 		y = 2
 		completion_reward = {
-			navy_experience = 10
-			ENG = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_increase
+			if = {
+				limit = {
+					country_exists = ENG
+					NOT = { has_war_with = ENG }
 				}
-			}
-			SPR = {
+				ENG = {
+					add_opinion_modifier = {
+						target = SPR
+						modifier = small_increase
+					}
+				}
 				add_opinion_modifier = {
 					target = ENG
-					modifier = large_increase
+					modifier = small_increase
 				}
+				add_timed_idea = {
+					idea = SPR_navy_advisors
+					days = 730
+				}
+			}
+			else = {
+				navy_experience = 25
 			}
 		}
 	}
 	focus = {
 		id = SPR_Logistics_for_Overseas_Possessions
 		icon = GFX_NavalOperations
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Restore_Ties_with_the_Royal_Navy
 		}
@@ -362,14 +524,23 @@ focus_tree = {
 		x = 16
 		y = 3
 		completion_reward = {
-			297 = {
-				add_building_construction = {
-					type = bunker
-					level = 2
-					instant_build = yes
-					province = {
-						all_provinces = yes
-						limit_to_naval_base = yes
+			if = {
+				limit = { 178 = { is_owned_by = ROOT } }
+				178 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 297 = { is_owned_by = ROOT } }
+				297 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
 					}
 				}
 			}
@@ -378,54 +549,58 @@ focus_tree = {
 	focus = {
 		id = SPR_Recovering_the_Armada
 		icon = GFX_BluewaterNavy
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Logistics_for_Overseas_Possessions
 		}
 		x = 16
 		y = 4
 		completion_reward = {
-			navy_experience = 10
 			if = {
 				limit = {
-					NOT = {
-						any_owned_state = {
-							dockyard > 0
-							free_building_slots = {
-								building = dockyard
-								size > 2
-								include_locked = yes
-							}
-						}
-					}
-					any_owned_state = {
-						is_coastal = yes
-					}
-				}
-				random_owned_controlled_state = {
-					limit = {
-						is_coastal = yes
+					168 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
 						free_building_slots = {
 							building = dockyard
-							size > 2
-							include_locked = yes
+							size > 0
+							include_locked = no
 						}
 					}
-					add_extra_state_shared_building_slots = 2
+				}
+				168 = {
 					add_building_construction = {
 						type = dockyard
-						level = 2
+						level = 1
 						instant_build = yes
 					}
 				}
-				set_country_flag = naval_effort_built
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT is_coastal = yes }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			add_tech_bonus = {
+				name = SPR_naval_bonus
+				bonus = 0.5
+				uses = 1
+				category = dd_tech
 			}
 		}
 	}
+
+	########################################
+	# REGIME AND FOREIGN POLICY
+	########################################
 	focus = {
 		id = SPR_Last_of_the_Old_Order
 		icon = GFX_focus_spa_unify_the_nationalist_front
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Caudillo_Franco
 		}
@@ -434,113 +609,163 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = {
 				ideology = fascism
-				popularity = 0.04
+				popularity = 0.03
 			}
-			add_ideas = total_loyalty
+			add_timed_idea = {
+				idea = total_loyalty
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:total_loyalty = 730 }
+			set_variable = { THIS.idea_date_@token:total_loyalty = global.num_days }
 		}
 	}
 	focus = {
 		id = SPR_Anti_Communist_Crusader
-		icon = GFX_Anti_Communist
-		cost = 10
+		icon = GFX_generic_focus_politics_petition
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Last_of_the_Old_Order
 		}
 		x = 21
 		y = 2
 		completion_reward = {
-			add_ideas = anti_communist_propaganda
+			add_timed_idea = {
+				idea = anti_communist_propaganda
+				days = 1095
+			}
+			set_variable = { THIS.idea_len_@token:anti_communist_propaganda = 1095 }
+			set_variable = { THIS.idea_date_@token:anti_communist_propaganda = global.num_days }
 		}
 	}
 	focus = {
 		id = SPR_Latin_American_Ties
 		icon = GFX_BullishDiplomacy
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Anti_Communist_Crusader
 		}
 		x = 21
 		y = 3
 		completion_reward = {
-			ARG = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_increase
+			if = {
+				limit = { country_exists = ARG }
+				ARG = {
+					add_opinion_modifier = {
+						target = SPR
+						modifier = small_increase
+					}
 				}
-			}
-			SPR = {
 				add_opinion_modifier = {
 					target = ARG
-					modifier = large_increase
+					modifier = small_increase
 				}
+			}
+			if = {
+				limit = { country_exists = DOM }
+				DOM = {
+					add_opinion_modifier = {
+						target = SPR
+						modifier = small_increase
+					}
+				}
+				add_opinion_modifier = {
+					target = DOM
+					modifier = small_increase
+				}
+			}
+			add_timed_idea = {
+				idea = SPR_hispanidad
+				days = 1095
 			}
 		}
 	}
 	focus = {
 		id = SPR_Middle_Eastern_Ties
 		icon = GFX_usa_continued_diplomatic_meetings
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Last_of_the_Old_Order
 		}
 		x = 25
 		y = 2
 		completion_reward = {
-			LEB = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_increase
+			every_country = {
+				limit = {
+					OR = {
+						tag = LEB
+						tag = EGY
+						tag = SYR
+						tag = IRQ
+						tag = JOR
+						tag = SAU
+					}
+					NOT = { has_war_with = ROOT }
 				}
-			}
-			SPR = {
 				add_opinion_modifier = {
-					target = LEB
-					modifier = large_increase
+					target = ROOT
+					modifier = small_increase
 				}
-			}
-			EGY = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_increase
-				}
-			}
-			SPR = {
-				add_opinion_modifier = {
-					target = EGY
-					modifier = large_increase
-				}
-			}
-			SYR = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_increase
-				}
-			}
-			SPR = {
-				add_opinion_modifier = {
-					target = SYR
-					modifier = large_increase
+				ROOT = {
+					add_opinion_modifier = {
+						target = PREV
+						modifier = small_increase
+					}
 				}
 			}
 		}
 	}
 	focus = {
 		id = SPR_Thaw_in_European_Relations
-		icon = GFX_europe_trade
-		cost = 10
+		icon = GFX_Improve_relations_with_Libya
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Middle_Eastern_Ties
+		}
+		available = {
+			date > 1950.11.4
 		}
 		x = 25
 		y = 3
 		completion_reward = {
-			news_event = spr.1
+			every_country = {
+				limit = {
+					OR = {
+						tag = FRA
+						tag = ITA
+						tag = POR
+						tag = WGR
+					}
+					NOT = { has_war_with = ROOT }
+				}
+				add_opinion_modifier = {
+					target = ROOT
+					modifier = small_increase
+				}
+				ROOT = {
+					add_opinion_modifier = {
+						target = PREV
+						modifier = small_increase
+					}
+				}
+			}
+			if = {
+				limit = { has_idea = closed_economy }
+				swap_ideas = {
+					remove_idea = closed_economy
+					add_idea = limited_exports
+				}
+			}
 		}
 	}
 	focus = {
 		id = SPR_Denounce_the_Judeo_Masonic_Conspiracy
 		icon = GFX_SPR_Jewish-Mason_Conspiracy
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 3
 		prerequisite = {
 			focus = SPR_Thaw_in_European_Relations
 		}
@@ -551,12 +776,17 @@ focus_tree = {
 		y = 4
 		completion_reward = {
 			news_event = IC_Franco.1
+			add_popularity = {
+				ideology = fascism
+				popularity = 0.02
+			}
 		}
 	}
 	focus = {
 		id = SPR_Sideline_the_Falangists
-		icon = GFX_Crackdown_on_Falangism
-		cost = 10
+		icon = GFX_Combat_alchoholism
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Caudillo_Franco
 		}
@@ -569,7 +799,8 @@ focus_tree = {
 	focus = {
 		id = SPR_Crackdown_on_Strikers
 		icon = GFX_StompouttheWeak
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Sideline_the_Falangists
 		}
@@ -578,506 +809,122 @@ focus_tree = {
 		completion_reward = {
 			add_timed_idea = {
 				idea = political_crackdown
-				days = 1250
+				days = 540
 			}
-			set_variable = { THIS.idea_len_@token:political_crackdown = 1250 }
+			set_variable = { THIS.idea_len_@token:political_crackdown = 540 }
 			set_variable = { THIS.idea_date_@token:political_crackdown = global.num_days }
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
 		id = SPR_Increase_Media_Censorship
 		icon = GFX_focus_internal_dissent
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Crackdown_on_Strikers
 		}
 		x = 28
 		y = 3
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_media_temp_0
-				remove_ideas = policy_media_temp_1
-				remove_ideas = policy_media_temp_2
-				remove_ideas = policy_media_temp_3
-				remove_ideas = policy_media_temp_3a
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_media_ideas = yes
+			custom_effect_tooltip = SPR_tt_propaganda_up
+			add_timed_idea = {
+				idea = SPR_press_law
+				days = 730
 			}
-			add_ideas = policy_media_temp_0
 		}
 	}
 	focus = {
 		id = SPR_Discreet_American_Financial_Aid
 		icon = GFX_Marshall_Plan_Funding
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Sideline_the_Falangists
+		}
+		available = {
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			NOT = { country_exists = USA }
 		}
 		x = 32
 		y = 2
 		completion_reward = {
-			add_timed_idea = {
-				idea = american_loans
-				days = 100
-			}
-			set_variable = { THIS.idea_len_@token:american_loans = 100 }
-			set_variable = { THIS.idea_date_@token:american_loans = global.num_days }
+			custom_effect_tooltip = SPR_tt_ask_exim
+			USA = { country_event = spr.12 }
 		}
 	}
 	focus = {
 		id = SPR_Continue_the_Castilization_Campaign
-		icon = GFX_goal_unknown
-		cost = 10
+		icon = GFX_focus_generic_election
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Discreet_American_Financial_Aid
 		}
 		x = 32
 		y = 3
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_minorities_temp_0
-				remove_ideas = policy_minorities_temp_1
-				remove_ideas = policy_minorities_temp_2
-				remove_ideas = policy_minorities_temp_3
-				remove_ideas = policy_minorities_temp_3a
-			}
-			add_ideas = policy_minorities_temp_0
+			set_temp_variable = { policy_target_temp = 1 }
+			swap_minorities_ideas = yes
 		}
 	}
 	focus = {
 		id = SPR_UN_Resolution_386
-		icon = GFX_un
-		cost = 10
+		icon = GFX_generic_focus_diplomacy_un_emblem
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Continue_the_Castilization_Campaign
 		}
 		prerequisite = {
 			focus = SPR_Increase_Media_Censorship
 		}
+		available = {
+			date > 1950.11.4
+		}
+		bypass = {
+			has_idea = un_member
+		}
 		x = 30
 		y = 4
 		completion_reward = {
-			news_event = spr.4
-		}
-	}
-	focus = {
-		id = SPR_Limited_Econmoic_Reforms
-		icon = GFX_Economic_Reconstruction_Generic
-		cost = 10
-		prerequisite = {
-			focus = SPR_Caudillo_Franco
-		}
-		x = 37
-		y = 1
-		completion_reward = {
-			add_ideas = Campaign_Finance_Reform
-		}
-	}
-	focus = {
-		id = SPR_Recover_Pre_Civil_War_Industrial_Output
-		icon = GFX_focus_legacy_of_the_spanish_civil_war
-		cost = 10
-		prerequisite = {
-			focus = SPR_Limited_Econmoic_Reforms
-		}
-		x = 35
-		y = 2
-		completion_reward = {
-			add_timed_idea = {
-				idea = industrial_subsidies
-				days = 1200
-			}
-			set_variable = { THIS.idea_len_@token:industrial_subsidies = 1200 }
-			set_variable = { THIS.idea_date_@token:industrial_subsidies = global.num_days }
-		}
-	}
-	focus = {
-		id = SPR_Employ_Expatriates
-		icon = GFX_industrial_methods
-		cost = 10
-		prerequisite = {
-			focus = SPR_Recover_Pre_Civil_War_Industrial_Output
-		}
-		x = 35
-		y = 3
-		#This focus is about fascist ustase and the co being employed by the gov not actual employment
-		completion_reward = {
-			army_experience = 25
-			add_manpower = 15000
-			set_country_flag = fascist_expats
-		}
-	}
-	focus = {
-		id = SPR_Found_SEAT
-		icon = GFX_Found_SEAT
-		cost = 10
-		prerequisite = {
-			focus = SPR_Limited_Econmoic_Reforms
-		}
-		x = 39
-		y = 2
-		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = industrial_complex
-					level = 3
-					instant_build = yes
-				}
-			}
-		}
-	}
-	focus = {
-		id = SPR_Combat_The_Black_Market
-		icon = GFX_integrate_the_black_market
-		cost = 10
-		prerequisite = {
-			focus = SPR_Found_SEAT
-		}
-		x = 39
-		y = 3
-		completion_reward = {
-			add_ideas = Fight_Crime
-		}
-	}
-	focus = {
-		id = SPR_Support_New_Business
-		icon = GFX_FocusSmallBusinesses
-		cost = 10
-		prerequisite = {
-			focus = SPR_Combat_The_Black_Market
-		}
-		prerequisite = {
-			focus = SPR_Employ_Expatriates
-		}
-		x = 37
-		y = 4
-		completion_reward = {
-			add_timed_idea = {
-				idea = business_growth
-				days = 365
-			}
-			set_variable = { THIS.idea_len_@token:business_growth = 365 }
-			set_variable = { THIS.idea_date_@token:business_growth = global.num_days }
-		}
-	}
-	focus = {
-		id = SPR_Spanish_Morocco
-		icon = GFX_goal_unknown
-		cost = 10
-		prerequisite = {
-			focus = SPR_Overseas_Possesions
-		}
-		x = 44
-		y = 1
-		completion_reward = {
-			every_owned_state = {
-				limit = {
-					is_core_of = MOR
-				}
-				add_extra_state_shared_building_slots = 1
-			}
-		}
-	}
-	focus = {
-		id = SPR_Resist_Calls_From_Morocco
-		icon = GFX_IntotheFlames
-		cost = 10
-		prerequisite = {
-			focus = SPR_Spanish_Morocco
-		}
-		mutually_exclusive = {
-			focus = SPR_Accept_the_End_of_the_Morroccan_Occupation
-		}
-		x = 42
-		y = 2
-		completion_reward = {
-			add_threat = 2
-			MOR = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_decrease
-				}
-			}
-			SPR = {
-				add_opinion_modifier = {
-					target = MOR
-					modifier = large_decrease
-				}
-			}
-		}
-	}
-	focus = {
-		id = SPR_Accept_the_End_of_the_Morroccan_Occupation
-		icon = GFX_Freedom
-		cost = 10
-		prerequisite = {
-			focus = SPR_Spanish_Morocco
-		}
-		mutually_exclusive = {
-			focus = SPR_Resist_Calls_From_Morocco
-		}
-		x = 46
-		y = 2
-		completion_reward = {
-			#Add News Event for the End of the Spanish Occupation of the Rif Maybe
-			#news_event = SPA_MOR.1
-			MOR = {
-				transfer_state = 290
-			}
-			add_stability = 0.02
-			add_threat = -1
-		}
-	}
-	focus = {
-		id = SPR_Resist_Pressure_on_Ifni
-		icon = GFX_FortificationEffort
-		cost = 10
-		prerequisite = {
-			focus = SPR_Accept_the_End_of_the_Morroccan_Occupation
-		}
-		mutually_exclusive = {
-			focus = SPR_Return_Ifni
-		}
-		x = 45
-		y = 3
-		completion_reward = {
-			add_threat = 2
-			add_war_support = 0.02
-			1003 = {
-				add_building_construction = {
-					type = bunker
-					level = 2
-					instant_build = yes
-					province = {
-						all_provinces = yes
-						limit_to_border = yes
-					}
-				}
-			}
-		}
-	}
-	focus = {
-		id = SPR_Return_Ifni
-		icon = GFX_unknown
-		cost = 10
-		prerequisite = {
-			focus = SPR_Accept_the_End_of_the_Morroccan_Occupation
-		}
-		mutually_exclusive = {
-			focus = SPR_Resist_Pressure_on_Ifni
-		}
-		x = 47
-		y = 3
-		completion_reward = {
-			news_event = SPA_MOR.1
-			MOR = {
-				transfer_state = 1003
-				transfer_state = 1942
-			}
-			add_stability = 0.02
-			add_threat = -1
-		}
-	}
-	focus = {
-		id = SPR_The_Spanish_Sahara
-		icon = GFX_goal_unknown
-		cost = 10
-		prerequisite = {
-			focus = SPR_Overseas_Possesions
-		}
-		x = 52
-		y = 1
-		completion_reward = {
-			699 = {
-				add_extra_state_shared_building_slots = 2
-			}
-		}
-	}
-	focus = {
-		id = SPR_Force_Nomadic_Settlement
-		icon = GFX_SkullNomads
-		cost = 10
-		prerequisite = {
-			focus = SPR_The_Spanish_Sahara
-		}
-		x = 50
-		y = 2
-		#should add more manpower in spanish moroccan colonies
-		completion_reward = {
-			699 = {
-				add_extra_state_shared_building_slots = 1
-				add_manpower = 25000
-			}
-		}
-	}
-	focus = {
-		id = SPR_Saharan_Infrastructure
-		icon = GFX_Generic_Arab_Infrastructure
-		cost = 10
-		prerequisite = {
-			focus = SPR_The_Spanish_Sahara
-		}
-		x = 54
-		y = 2
-		completion_reward = {
-			1002 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
-				}
-			}
-			1001 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
-				}
-			}
-			699 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
-				}
-			}
-		}
-	}
-	focus = {
-		id = SPR_Return_Cape_Juby_to_Morocco
-		icon = GFX_StolenPapers
-		cost = 10
-		prerequisite = {
-			focus = SPR_Force_Nomadic_Settlement
-		}
-		prerequisite = {
-			focus = SPR_Saharan_Infrastructure
-		}
-		mutually_exclusive = {
-			focus = SPR_Safeguard_Cape_Juby
-		}
-		x = 50
-		y = 3
-		completion_reward = {
-			MOR = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_increase
-				}
-			}
-			SPR = {
-				add_opinion_modifier = {
-					target = MOR
-					modifier = large_increase
-				}
-			}
-			add_threat = -2
-			news_event = Juby.1
-			MOR = {
-				transfer_state = 1002
-			}
-			add_stability = 0.03
-		}
-	}
-	focus = {
-		id = SPR_Safeguard_Cape_Juby
-		icon = GFX_goal_generic_fortify_city
-		cost = 10
-		prerequisite = {
-			focus = SPR_Saharan_Infrastructure
-		}
-		prerequisite = {
-			focus = SPR_Force_Nomadic_Settlement
-		}
-		mutually_exclusive = {
-			focus = SPR_Return_Cape_Juby_to_Morocco
-		}
-		x = 54
-		y = 3
-		completion_reward = {
-			1002 = {
-				add_building_construction = {
-					type = bunker
-					level = 2
-					instant_build = yes
-					province = {
-						all_provinces = yes
-						limit_to_border = yes
-					}
-				}
-			}
-		}
-	}
-	focus = {
-		id = SPR_Spanish_Guinea
-		icon = GFX_goal_unknown
-		cost = 10
-		prerequisite = {
-			focus = SPR_Overseas_Possesions
-		}
-		x = 59
-		y = 1
-		completion_reward = {
-			1250 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = infrastructure
-					level = 2
-					instant_build = yes
-				}
-			}
-			297 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = infrastructure
-					level = 2
-					instant_build = yes
-				}
-			}
-		}
-	}
-	focus = {
-		id = SPR_Invest_in_Plantations
-		icon = GFX_Coffee_Plantations
-		cost = 10
-		prerequisite = {
-			focus = SPR_Spanish_Guinea
-		}
-		x = 57
-		y = 2
-		completion_reward = {
-			297 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 2
-					instant_build = yes
-				}
+			add_stability = 0.01
+			custom_effect_tooltip = SPR_tt_un_application
+			set_country_flag = SPR_un_application_pending
+			hidden_effect = {
+				country_event = { id = spr.17 days = 1 }
 			}
 		}
 	}
 	focus = {
 		id = SPR_Concordat_with_the_Vatican
 		icon = GFX_Papal_Relations
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_UN_Resolution_386
+		}
+		available = {
+			date > 1952.1.1
 		}
 		x = 30
 		y = 5
 		completion_reward = {
-			VTC = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = VTC }
+				custom_effect_tooltip = SPR_tt_ask_vatican
+				VTC = { country_event = spr.13 }
 			}
-			SPR = {
-				add_opinion_modifier = {
-					target = VTC
-					modifier = large_increase
+			else = {
+				set_country_flag = SPR_concordat_signed
+				add_timed_idea = {
+					idea = SPR_concordat
+					days = 1825
 				}
 			}
 		}
@@ -1085,7 +932,8 @@ focus_tree = {
 	focus = {
 		id = SPR_Incorporate_International_Relations
 		icon = GFX_goal_SPR_deal
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Denounce_the_Judeo_Masonic_Conspiracy
 		}
@@ -1098,6 +946,7 @@ focus_tree = {
 	focus = {
 		id = SPR_Pact_of_Madrid
 		icon = GFX_Pact_of_Madrid
+		search_filters = { IC_FILTER }
 		cost = 10
 		prerequisite = {
 			focus = SPR_Concordat_with_the_Vatican
@@ -1108,18 +957,25 @@ focus_tree = {
 		prerequisite = {
 			focus = SPR_Incorporate_International_Relations
 		}
+		available = {
+			date > 1953.1.1
+			country_exists = USA
+			NOT = { has_war_with = USA }
+		}
+		bypass = {
+			NOT = { country_exists = USA }
+		}
 		x = 30
 		y = 6
 		completion_reward = {
-			give_military_access = USA
-			hidden_effect = {
-				country_event = spr.5
-			}
+			custom_effect_tooltip = SPR_tt_ask_pact
+			USA = { country_event = spr.11 }
 		}
 	}
 	focus = {
 		id = SPR_Start_Transition_from_Autarky
 		icon = GFX_backwards_feudal_economy
+		search_filters = { IC_FILTER }
 		cost = 10
 		prerequisite = {
 			focus = SPR_Support_New_Business
@@ -1133,7 +989,8 @@ focus_tree = {
 	focus = {
 		id = SPR_Control_the_Peseta
 		icon = GFX_Money
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Pact_of_Madrid
 		}
@@ -1146,25 +1003,36 @@ focus_tree = {
 			}
 			set_variable = { THIS.idea_len_@token:Currency_Devaluation = 365 }
 			set_variable = { THIS.idea_date_@token:Currency_Devaluation = global.num_days }
+			set_temp_variable = { inflation_rate_change_temp = 0.5 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	focus = {
 		id = SPR_Import_Foriegn_Goods
 		icon = GFX_Cash_and_Carry
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Pact_of_Madrid
 		}
 		x = 27
 		y = 7
 		completion_reward = {
-			add_ideas = National_Export_Import_Corporation			#may make a new idea for this
+			if = {
+				limit = { has_idea = closed_economy }
+				swap_ideas = {
+					remove_idea = closed_economy
+					add_idea = limited_exports
+				}
+			}
+			step_towards_market = yes
 		}
 	}
 	focus = {
 		id = SPR_Embrace_Foriegn_Capital
 		icon = GFX_Aristocracy
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Pact_of_Madrid
 		}
@@ -1177,12 +1045,14 @@ focus_tree = {
 			}
 			set_variable = { THIS.idea_len_@token:foreign_economic_growth = 365 }
 			set_variable = { THIS.idea_date_@token:foreign_economic_growth = global.num_days }
+			step_towards_private = yes
 		}
 	}
 	focus = {
 		id = SPR_The_Spanish_Question
 		icon = GFX_goal_SPR_Proclamation
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Embrace_Foriegn_Capital
 		}
@@ -1195,14 +1065,18 @@ focus_tree = {
 		x = 30
 		y = 8
 		completion_reward = {
-			add_political_power = 50
+			add_popularity = {
+				ideology = monarchism
+				popularity = 0.03
+			}
 			add_stability = 0.02
 		}
 	}
 	focus = {
 		id = SPR_Dissenters_in_the_Midst
 		icon = GFX_Monarchist_Reduce_Autonomy
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_The_Spanish_Question
 		}
@@ -1210,45 +1084,48 @@ focus_tree = {
 		y = 9
 		completion_reward = {
 			add_popularity = {
-				ideology = neutrality
-				popularity = 0.3
-			}
-			add_popularity = {
 				ideology = monarchism
-				popularity = 0.3
+				popularity = 0.03
 			}
+			add_political_power = 30
 		}
 	}
 	focus = {
 		id = SPR_Promote_Spanish_Culture
-		icon = GFX_traditional_gender_roles
-		cost = 10
+		icon = GFX_Creative_Substiutes_to_water
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Dissenters_in_the_Midst
 		}
 		x = 28
 		y = 10
 		completion_reward = {
-			add_ideas = una_grande_libre
+			increase_education_rate = yes
 		}
 	}
 	focus = {
 		id = SPR_Establish_TVE
 		icon = GFX_tve
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Dissenters_in_the_Midst
 		}
 		x = 32
 		y = 10
 		completion_reward = {
-			add_ideas = SPR_tve
+			add_timed_idea = {
+				idea = SPR_tve
+				days = 1095
+			}
 		}
 	}
 	focus = {
 		id = SPR_Suppress_Regionalist_Cultures
 		icon = GFX_RepressFreedom
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Establish_TVE
 		}
@@ -1258,41 +1135,48 @@ focus_tree = {
 		x = 30
 		y = 11
 		completion_reward = {
-			add_ideas = Expert_Guerilla_Fighters
+			add_timed_idea = {
+				idea = SPR_national_unity_campaign
+				days = 730
+			}
 		}
 	}
 	focus = {
 		id = SPR_Increase_Undercover_Surveilance
 		icon = GFX_generic_arrests
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Promote_Spanish_Culture
 		}
 		x = 27
 		y = 11
 		completion_reward = {
-			hidden_effect = {
-			}
-			set_temp_variable = { policy_level_target_temp = 4 } cwic_set_policing_level = yes
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
 		id = SPR_Monitor_Universities
 		icon = GFX_Mongolian_Political_Investigations
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Establish_TVE
 		}
 		x = 33
 		y = 11
 		completion_reward = {
-			add_ideas = edict_cpi_program_courts
+			add_timed_idea = {
+				idea = edict_cpi_program_courts
+				days = 730
+			}
 		}
 	}
 	focus = {
 		id = SPR_Appoint_Regional_Loyalists
 		icon = GFX_Army_Officers_Coup_Attempt
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Increase_Undercover_Surveilance
 		}
@@ -1302,14 +1186,16 @@ focus_tree = {
 		x = 29
 		y = 12
 		completion_reward = {
-			add_political_power = 50
-			add_stability = 0.05
+			add_stability = 0.03
+			set_temp_variable = { corruption_change_temp = 0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
 		id = SPR_Roman_Catholicism_Above_All
 		icon = GFX_SPR_NationalCatholicism
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Suppress_Regionalist_Cultures
 		}
@@ -1319,13 +1205,16 @@ focus_tree = {
 		x = 31
 		y = 12
 		completion_reward = {
-			add_ideas = catholic_missionaries
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_religious_ideas = yes
+			add_stability = 0.02
 		}
 	}
 	focus = {
 		id = SPR_Embrace_the_Opus_Dei
 		icon = GFX_SPR_OpusDei
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Roman_Catholicism_Above_All
 		}
@@ -1336,27 +1225,44 @@ focus_tree = {
 		y = 13
 		completion_reward = {
 			if = {
-				limit = { has_country_leader = { character = SPR_francisco_franco ruling_only = yes } }
-				set_country_leader_ideology = nationalist_ideology
-				promote_character = {
-					character = SPR_francisco_franco
-					ideology = nationalist_ideology
+				limit = {
+					NOT = { has_completed_focus = SPR_The_Fundamental_Principles_of_the_National_Movement }
+				}
+				if = {
+					limit = { has_country_leader = { character = SPR_francisco_franco ruling_only = yes } }
+					SPR_francisco_franco = {
+						promote_character = nationalist_ideology
+					}
+				}
+				else = {
+					set_country_leader_ideology = nationalist_ideology
+				}
+				set_politics = {
+					ruling_party = nationalist
+					elections_allowed = no
+				}
+				add_popularity = {
+					ideology = nationalist
+					popularity = 0.2
 				}
 			}
 			else = {
-				set_country_leader_ideology = nationalist_ideology
+				custom_effect_tooltip = SPR_tt_opus_under_falange
 			}
-			set_politics = {
-				ruling_party = nationalist
-				elections_allowed = no
-			}
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 			news_event = Opus_Dei.1
 		}
 	}
+
+	########################################
+	# TECHNOCRATS (Neo-Liberal path)
+	########################################
 	focus = {
 		id = SPR_Neo_Liberal_Reforms
 		icon = GFX_PileofMoney
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_The_Spanish_Question
 		}
@@ -1366,39 +1272,48 @@ focus_tree = {
 		x = 21
 		y = 9
 		completion_reward = {
-			add_ideas = Campaign_Finance_Reform
+			step_towards_market = yes
+			step_towards_private = yes
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
 		}
 	}
 	focus = {
 		id = SPR_Overhaul_Key_Ministries
 		icon = GFX_Military_Cabinet
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Neo_Liberal_Reforms
 		}
 		x = 20
 		y = 10
 		completion_reward = {
-			add_ideas = reformed_bureacracy
+			set_temp_variable = { corruption_change_temp = -0.03 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
 		id = SPR_Reform_the_OSE
 		icon = GFX_focus_internal_dissent
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Neo_Liberal_Reforms
 		}
 		x = 22
 		y = 10
-		#not sure for this
 		completion_reward = {
-			add_ideas = banned_strikes
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_workers_ideas = yes
 		}
 	}
 	focus = {
 		id = SPR_Form_Development_Plans
 		icon = GFX_20_Industrial_Areas
+		search_filters = { IC_FILTER }
 		cost = 10
 		prerequisite = {
 			focus = SPR_Overhaul_Key_Ministries
@@ -1409,26 +1324,30 @@ focus_tree = {
 		x = 21
 		y = 11
 		completion_reward = {
-			add_ideas = Central_Planning
+			set_temp_variable = { policy_level_target_temp = development_level_value }
+			add_to_temp_variable = { policy_level_target_temp = 1 }
+			cwic_set_development_policy = yes
 		}
 	}
 	focus = {
 		id = SPR_Adopt_a_Corporate_Tax_System
 		icon = GFX_Extravagance
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Overhaul_Key_Ministries
 		}
 		x = 18
 		y = 11
 		completion_reward = {
-			add_ideas = tax_increase
+			increase_corporate_tax_rate = yes
 		}
 	}
 	focus = {
 		id = SPR_Combat_Tax_Evasion
 		icon = GFX_Lucrative_Business
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Reform_the_OSE
 		}
@@ -1446,7 +1365,8 @@ focus_tree = {
 	focus = {
 		id = SPR_Cut_Government_Spending
 		icon = GFX_RootoutFunding
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Form_Development_Plans
 		}
@@ -1456,16 +1376,17 @@ focus_tree = {
 		x = 19
 		y = 12
 		completion_reward = {
-			add_timed_idea = {
-				idea = reduce_spending				#needs to reduce the maluses
-				days = 365
-			}
+			decrease_service_policy = yes
+			decrease_military_policy = yes
+			set_temp_variable = { inflation_rate_change_temp = -0.5 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	focus = {
 		id = SPR_Join_OEEC_as_an_Associate_Member
 		icon = GFX_goal_oil_derrick
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Combat_Tax_Evasion
 		}
@@ -1481,7 +1402,8 @@ focus_tree = {
 	focus = {
 		id = SPR_Enlist_the_Support_of_the_IMF
 		icon = GFX_Financial_Domination
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_Join_OEEC_as_an_Associate_Member
 		}
@@ -1491,12 +1413,15 @@ focus_tree = {
 		x = 21
 		y = 13
 		completion_reward = {
-			add_ideas = embrace_free_trade
+			set_country_flag = SPR_joined_IMF
+			set_temp_variable = { Credit_Progress_Adjuster = 10 }
+			increase_credit_rating_progress = yes
 		}
 	}
 	focus = {
 		id = SPR_Initiate_the_Stabilization_Plan
 		icon = GFX_paper
+		search_filters = { IC_FILTER }
 		cost = 10
 		prerequisite = {
 			focus = SPR_Embrace_the_Opus_Dei
@@ -1505,20 +1430,39 @@ focus_tree = {
 			focus = SPR_Enlist_the_Support_of_the_IMF
 			focus = SPR_Increase_Anti_Semitic_Rhetoric
 		}
+		available = {
+			date > 1958.6.1
+		}
 		x = 30
 		y = 14
 		completion_reward = {
 			add_timed_idea = {
-				idea = economic_growth
-				days = 750
+				idea = SPR_stabilization_plan
+				days = 540
 			}
-			set_variable = { THIS.idea_len_@token:economic_growth = 750 }
-			set_variable = { THIS.idea_date_@token:economic_growth = global.num_days }
+			step_towards_market = yes
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
+			if = {
+				limit = { has_idea = limited_exports }
+				swap_ideas = {
+					remove_idea = limited_exports
+					add_idea = export_focus
+				}
+			}
+			else_if = {
+				limit = { has_idea = closed_economy }
+				swap_ideas = {
+					remove_idea = closed_economy
+					add_idea = limited_exports
+				}
+			}
 		}
 	}
 	focus = {
 		id = SPR_The_Spanish_Economic_Miracle
 		icon = GFX_SPR_EconomicReconstructions
+		search_filters = { IC_FILTER }
 		cost = 10
 		prerequisite = {
 			focus = SPR_Initiate_the_Stabilization_Plan
@@ -1526,39 +1470,30 @@ focus_tree = {
 		x = 30
 		y = 15
 		completion_reward = {
-			add_ideas = ITA_italian_economic_miracle			#might need better loc i'm not sure
+			if = {
+				limit = { has_idea = SPR_OEEC_associate }
+				swap_ideas = {
+					remove_idea = SPR_OEEC_associate
+					add_idea = SPR_economic_miracle
+				}
+			}
+			else = {
+				add_ideas = SPR_economic_miracle
+			}
+			set_temp_variable = { policy_level_target_temp = development_level_value }
+			add_to_temp_variable = { policy_level_target_temp = 1 }
+			cwic_set_development_policy = yes
 		}
 	}
-	focus = {
-		id = SPR_Address_Labour_Issues
-		icon = GFX_Crush_Strikers
-		cost = 10
-		prerequisite = {
-			focus = SPR_Spanish_Guinea
-		}
-		x = 61
-		y = 2
-		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_union_temp_0
-				remove_ideas = policy_union_temp_1
-				remove_ideas = policy_union_temp_2
-				remove_ideas = policy_union_temp_3
-				remove_ideas = policy_union_temp_4
-			}
-			add_ideas = policy_union_temp_3
-			add_timed_idea = {
-				idea = martial_law
-				days = 365
-			}
-			set_variable = { THIS.idea_len_@token:martial_law = 365 }
-			set_variable = { THIS.idea_date_@token:martial_law = global.num_days }
-		}
-	}
+
+	########################################
+	# FALANGE (National Movement path)
+	########################################
 	focus = {
 		id = SPR_The_Fundamental_Principles_of_the_National_Movement
 		icon = GFX_Falange_Emblem
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 8
 		prerequisite = {
 			focus = SPR_The_Spanish_Question
 		}
@@ -1571,24 +1506,40 @@ focus_tree = {
 			add_ideas = one_party_state
 			news_event = Falange.1
 		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 	focus = {
 		id = SPR_Reduce_the_Influence_of_the_Church
 		icon = GFX_Enshrine_Secularism
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_The_Fundamental_Principles_of_the_National_Movement
 		}
 		x = 37
 		y = 10
 		completion_reward = {
-			remove_ideas = catholic_missionaries
+			set_temp_variable = { policy_target_temp = 4 }
+			swap_religious_ideas = yes
+			if = {
+				limit = { country_exists = VTC }
+				VTC = {
+					add_opinion_modifier = {
+						target = SPR
+						modifier = small_decrease
+					}
+				}
+			}
 		}
 	}
 	focus = {
 		id = SPR_Institutionalize_Francoism
 		icon = GFX_FascistTreaties
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_The_Fundamental_Principles_of_the_National_Movement
 		}
@@ -1597,13 +1548,15 @@ focus_tree = {
 		completion_reward = {
 			add_popularity = {
 				ideology = fascism
-				popularity = 0.05
+				popularity = 0.03
 			}
+			add_political_power = 25
 		}
 	}
 	focus = {
 		id = SPR_National_Syndicalist_Economic_Reforms
 		icon = GFX_NationalizeTrade
+		search_filters = { IC_FILTER }
 		cost = 10
 		prerequisite = {
 			focus = SPR_Institutionalize_Francoism
@@ -1611,21 +1564,17 @@ focus_tree = {
 		x = 42
 		y = 11
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_union_temp_0
-				remove_ideas = policy_union_temp_1
-				remove_ideas = policy_union_temp_2
-				remove_ideas = policy_union_temp_3
-				remove_ideas = policy_union_temp_4
-			}
-			add_ideas = policy_union_temp_4
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_workers_ideas = yes
 			add_ideas = national_syndicalist_unions
+			step_towards_public = yes
 		}
 	}
 	focus = {
 		id = SPR_Influence_Lebanese_Maronites
 		icon = GFX_Catholicism
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Reduce_the_Influence_of_the_Church
 		}
@@ -1635,29 +1584,53 @@ focus_tree = {
 		x = 39
 		y = 11
 		completion_reward = {
-			custom_effect_tooltip = Add_Hundred_Money
+			if = {
+				limit = {
+					country_exists = LEB
+					NOT = { has_war_with = LEB }
+				}
+				LEB = {
+					add_opinion_modifier = {
+						target = SPR
+						modifier = medium_increase
+					}
+				}
+				add_opinion_modifier = {
+					target = LEB
+					modifier = small_increase
+				}
+			}
+			add_timed_idea = {
+				idea = SPR_hispanidad
+				days = 730
+			}
 		}
 	}
 	focus = {
 		id = SPR_Strengthen_Ties_with_Portugal
 		icon = GFX_goal_POR_deal
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Reduce_the_Influence_of_the_Church
 		}
 		x = 36
 		y = 11
 		completion_reward = {
-			SPR = {
+			if = {
+				limit = {
+					country_exists = POR
+					NOT = { has_war_with = POR }
+				}
+				POR = {
+					add_opinion_modifier = {
+						target = SPR
+						modifier = medium_increase
+					}
+				}
 				add_opinion_modifier = {
 					target = POR
-					modifier = large_increase
-				}
-			}
-			POR = {
-				add_opinion_modifier = {
-					target = SPR
-					modifier = large_increase
+					modifier = medium_increase
 				}
 			}
 		}
@@ -1665,7 +1638,8 @@ focus_tree = {
 	focus = {
 		id = SPR_Honor_the_Blue_Legion
 		icon = GFX_Blue_Legion_Spain
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Influence_Lebanese_Maronites
 		}
@@ -1675,15 +1649,20 @@ focus_tree = {
 		x = 38
 		y = 12
 		completion_reward = {
-			add_war_support = 0.05
-			add_manpower = 5000
-			add_ideas = militarism_focus
+			add_war_support = 0.03
+			add_timed_idea = {
+				idea = militarism_focus
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:militarism_focus = 730 }
+			set_variable = { THIS.idea_date_@token:militarism_focus = global.num_days }
 		}
 	}
 	focus = {
 		id = SPR_Recruit_Fascist_Expatriates
 		icon = GFX_SPR_USTASE_Refugees
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Influence_Lebanese_Maronites
 		}
@@ -1693,11 +1672,13 @@ focus_tree = {
 		x = 40
 		y = 12
 		completion_reward = {
-			add_ideas = paramilitarism_focus
+			add_timed_idea = {
+				idea = paramilitarism_focus
+				days = 730
+			}
 			#Create Generals for https://en.wikipedia.org/wiki/Vjekoslav_Luburi%C4%87 https://en.wikipedia.org/wiki/Ljubo_Milo%C5%A1 https://en.wikipedia.org/wiki/Dinko_%C5%A0aki%C4%87
 			create_corps_commander = {
 				name = "Vjekoslav Luburic"
-				picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
 				skill = 5
 				attack_skill = 5
 				defense_skill = 4
@@ -1706,7 +1687,6 @@ focus_tree = {
 			}
 			create_corps_commander = {
 				name = "Leon Degrelle"
-				picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
 				skill = 4
 				attack_skill = 4
 				defense_skill = 2
@@ -1715,7 +1695,6 @@ focus_tree = {
 			}
 			create_corps_commander = {
 				name = "Dinko Sakic"
-				picture = "gfx/leaders/placeholders/placeholder_silhouette_1.dds"
 				skill = 3
 				attack_skill = 3
 				defense_skill = 2
@@ -1727,7 +1706,8 @@ focus_tree = {
 	focus = {
 		id = SPR_Increase_Anti_Semitic_Rhetoric
 		icon = GFX_Persecute_Jews
-		cost = 10
+		search_filters = { IC_FILTER }
+		cost = 5
 		prerequisite = {
 			focus = SPR_Recruit_Fascist_Expatriates
 		}
@@ -1738,18 +1718,617 @@ focus_tree = {
 		y = 13
 		completion_reward = {
 			news_event = SPA_ISR.1
-			add_political_power = 50
-			add_ideas = ideological_fanaticism_focus
-			ISR = {
+			add_timed_idea = {
+				idea = ideological_fanaticism_focus
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:ideological_fanaticism_focus = 730 }
+			set_variable = { THIS.idea_date_@token:ideological_fanaticism_focus = global.num_days }
+			if = {
+				limit = { country_exists = ISR }
+				ISR = {
+					add_opinion_modifier = {
+						target = SPR
+						modifier = large_decrease
+					}
+				}
+				add_opinion_modifier = {
+					target = ISR
+					modifier = large_decrease
+				}
+			}
+		}
+	}
+
+	########################################
+	# ECONOMY: from autarky to opening
+	########################################
+	focus = {
+		id = SPR_Limited_Econmoic_Reforms
+		icon = GFX_Economic_Reconstruction_Generic
+		search_filters = { IC_FILTER }
+		cost = 8
+		prerequisite = {
+			focus = SPR_Caudillo_Franco
+		}
+		x = 37
+		y = 1
+		completion_reward = {
+			step_towards_market = yes
+			set_temp_variable = { inflation_rate_change_temp = -0.5 }
+			cwic_modify_inflation_rate_effect = yes
+		}
+	}
+	focus = {
+		id = SPR_Recover_Pre_Civil_War_Industrial_Output
+		icon = GFX_generic_focus_production_factory_and_hardhat
+		search_filters = { IC_FILTER }
+		cost = 10
+		prerequisite = {
+			focus = SPR_Limited_Econmoic_Reforms
+		}
+		x = 35
+		y = 2
+		completion_reward = {
+			step_towards_public = yes
+			if = {
+				limit = { 173 = { is_owned_by = ROOT } }
+				173 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { 174 = { is_owned_by = ROOT } }
+				174 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = SPR_Employ_Expatriates
+		icon = GFX_industrial_methods
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Recover_Pre_Civil_War_Industrial_Output
+		}
+		x = 35
+		y = 3
+		#This focus is about fascist ustase and the co being employed by the gov not actual employment
+		completion_reward = {
+			army_experience = 25
+			add_tech_bonus = {
+				name = light_air_bonus
+				bonus = 0.5
+				uses = 1
+				category = air_single_engine
+			}
+			set_country_flag = fascist_expats
+		}
+	}
+	focus = {
+		id = SPR_Found_SEAT
+		icon = GFX_Found_SEAT
+		search_filters = { IC_FILTER }
+		cost = 10
+		prerequisite = {
+			focus = SPR_Limited_Econmoic_Reforms
+		}
+		x = 39
+		y = 2
+		completion_reward = {
+			set_temp_variable = { ci_auto = 2 }
+			set_temp_variable = { ci_vehicles_out = 0.03 }
+			cwic_add_consumer_industry = yes
+			if = {
+				limit = { 165 = { is_owned_by = ROOT } }
+				165 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = SPR_Combat_The_Black_Market
+		icon = GFX_integrate_the_black_market
+		search_filters = { IC_FILTER }
+		cost = 8
+		prerequisite = {
+			focus = SPR_Found_SEAT
+		}
+		x = 39
+		y = 3
+		completion_reward = {
+			set_temp_variable = { corruption_change_temp = -0.03 }
+			cwic_change_corruption = yes
+			set_temp_variable = { inflation_rate_change_temp = -0.5 }
+			cwic_modify_inflation_rate_effect = yes
+		}
+	}
+	focus = {
+		id = SPR_Support_New_Business
+		icon = GFX_FocusSmallBusinesses
+		search_filters = { IC_FILTER }
+		cost = 8
+		prerequisite = {
+			focus = SPR_Combat_The_Black_Market
+		}
+		prerequisite = {
+			focus = SPR_Employ_Expatriates
+		}
+		x = 37
+		y = 4
+		completion_reward = {
+			add_timed_idea = {
+				idea = business_growth
+				days = 365
+			}
+			set_variable = { THIS.idea_len_@token:business_growth = 365 }
+			set_variable = { THIS.idea_date_@token:business_growth = global.num_days }
+			step_towards_private = yes
+		}
+	}
+
+	########################################
+	# COLONIES: Morocco, Ifni, Sahara, Guinea
+	########################################
+	focus = {
+		id = SPR_Spanish_Morocco
+		icon = GFX_Sideline_Spanish_Civil_War_Veterans
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Overseas_Possesions
+		}
+		x = 44
+		y = 1
+		completion_reward = {
+			if = {
+				limit = { 290 = { is_owned_by = ROOT } }
+				290 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				add_political_power = 25
+			}
+		}
+	}
+	focus = {
+		id = SPR_Resist_Calls_From_Morocco
+		icon = GFX_Call_international_Volunteers
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Spanish_Morocco
+		}
+		mutually_exclusive = {
+			focus = SPR_Accept_the_End_of_the_Morroccan_Occupation
+		}
+		available = {
+			country_exists = MOR
+			owns_state = 290
+		}
+		x = 42
+		y = 2
+		completion_reward = {
+			set_country_flag = SPR_kept_northern_protectorate
+			add_threat = 2
+			increase_military_policy = yes
+			MOR = {
 				add_opinion_modifier = {
 					target = SPR
 					modifier = large_decrease
 				}
+				country_event = SPANISH_MOR.5
 			}
-			SPR = {
+			add_opinion_modifier = {
+				target = MOR
+				modifier = medium_decrease
+			}
+			news_event = SPANISH_MOR.4
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+	focus = {
+		id = SPR_Accept_the_End_of_the_Morroccan_Occupation
+		icon = GFX_Freedom
+		search_filters = { IC_FILTER }
+		cost = 8
+		prerequisite = {
+			focus = SPR_Spanish_Morocco
+		}
+		mutually_exclusive = {
+			focus = SPR_Resist_Calls_From_Morocco
+		}
+		available = {
+			country_exists = MOR
+			custom_trigger_tooltip = {
+				tooltip = SPR_tt_mor_independent
+				MOR = { is_subject = no }
+			}
+		}
+		bypass = {
+			OR = {
+				NOT = { owns_state = 290 }
+				NOT = { country_exists = MOR }
+			}
+		}
+		x = 46
+		y = 2
+		completion_reward = {
+			set_country_flag = SPR_rif_returned
+			MOR = {
+				transfer_state = 290
 				add_opinion_modifier = {
-					target = ISR
-					modifier = large_decrease
+					target = SPR
+					modifier = medium_increase
+				}
+				country_event = SPANISH_MOR.3
+			}
+			news_event = SPANISH_MOR.2
+			add_threat = -1
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+	}
+	focus = {
+		id = SPR_Resist_Pressure_on_Ifni
+		icon = GFX_FortificationEffort
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Accept_the_End_of_the_Morroccan_Occupation
+		}
+		mutually_exclusive = {
+			focus = SPR_Return_Ifni
+		}
+		available = {
+			owns_state = 1003
+		}
+		x = 45
+		y = 3
+		completion_reward = {
+			set_country_flag = SPR_holds_ifni
+			add_war_support = 0.02
+			1003 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = {
+						all_provinces = yes
+						limit_to_border = yes
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+	}
+	focus = {
+		id = SPR_Return_Ifni
+		icon = GFX_generic_focus_diplomacy_treaty_signing
+		search_filters = { IC_FILTER }
+		cost = 8
+		prerequisite = {
+			focus = SPR_Accept_the_End_of_the_Morroccan_Occupation
+		}
+		mutually_exclusive = {
+			focus = SPR_Resist_Pressure_on_Ifni
+		}
+		available = {
+			country_exists = MOR
+			custom_trigger_tooltip = {
+				tooltip = SPR_tt_mor_independent
+				MOR = { is_subject = no }
+			}
+		}
+		bypass = {
+			NOT = { owns_state = 1003 }
+		}
+		x = 47
+		y = 3
+		completion_reward = {
+			news_event = SPA_MOR.1
+			MOR = {
+				transfer_state = 1003
+				if = {
+					limit = { 1942 = { is_owned_by = SPR } }
+					transfer_state = 1942
+				}
+				add_opinion_modifier = {
+					target = SPR
+					modifier = medium_increase
+				}
+			}
+			add_stability = 0.02
+			add_threat = -1
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+	focus = {
+		id = SPR_The_Spanish_Sahara
+		icon = GFX_Sideline_Spanish_Civil_War_Veterans
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Overseas_Possesions
+		}
+		x = 52
+		y = 1
+		completion_reward = {
+			if = {
+				limit = { 699 = { is_owned_by = ROOT } }
+				699 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				add_political_power = 25
+			}
+		}
+	}
+	focus = {
+		id = SPR_Force_Nomadic_Settlement
+		icon = GFX_SkullNomads
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_The_Spanish_Sahara
+		}
+		x = 50
+		y = 2
+		completion_reward = {
+			add_manpower = 3000
+			if = {
+				limit = { 699 = { is_owned_by = ROOT } }
+				699 = {
+					set_temp_variable = { development_progress_change = 5 }
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = SPR_Saharan_Infrastructure
+		icon = GFX_Generic_Arab_Infrastructure
+		search_filters = { IC_FILTER }
+		cost = 8
+		prerequisite = {
+			focus = SPR_The_Spanish_Sahara
+		}
+		x = 54
+		y = 2
+		completion_reward = {
+			if = {
+				limit = { 1002 = { is_owned_by = ROOT } }
+				1002 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 1001 = { is_owned_by = ROOT } }
+				1001 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 699 = { is_owned_by = ROOT } }
+				699 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+		}
+	}
+	focus = {
+		id = SPR_Return_Cape_Juby_to_Morocco
+		icon = GFX_StolenPapers
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Force_Nomadic_Settlement
+		}
+		prerequisite = {
+			focus = SPR_Saharan_Infrastructure
+		}
+		mutually_exclusive = {
+			focus = SPR_Safeguard_Cape_Juby
+		}
+		available = {
+			country_exists = MOR
+			custom_trigger_tooltip = {
+				tooltip = SPR_tt_mor_independent
+				MOR = { is_subject = no }
+			}
+		}
+		bypass = {
+			NOT = { owns_state = 1002 }
+		}
+		x = 50
+		y = 3
+		completion_reward = {
+			news_event = Juby.1
+			MOR = {
+				transfer_state = 1002
+				add_opinion_modifier = {
+					target = SPR
+					modifier = medium_increase
+				}
+			}
+			add_opinion_modifier = {
+				target = MOR
+				modifier = small_increase
+			}
+			add_threat = -2
+			add_stability = 0.02
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 5 is_historical_focus_on = yes }
+		}
+	}
+	focus = {
+		id = SPR_Safeguard_Cape_Juby
+		icon = GFX_goal_generic_fortify_city
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Saharan_Infrastructure
+		}
+		prerequisite = {
+			focus = SPR_Force_Nomadic_Settlement
+		}
+		mutually_exclusive = {
+			focus = SPR_Return_Cape_Juby_to_Morocco
+		}
+		available = {
+			owns_state = 1002
+		}
+		x = 54
+		y = 3
+		completion_reward = {
+			1002 = {
+				add_building_construction = {
+					type = bunker
+					level = 2
+					instant_build = yes
+					province = {
+						all_provinces = yes
+						limit_to_border = yes
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			factor = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+	focus = {
+		id = SPR_Spanish_Guinea
+		icon = GFX_Sideline_Spanish_Civil_War_Veterans
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Overseas_Possesions
+		}
+		x = 59
+		y = 1
+		completion_reward = {
+			if = {
+				limit = { 1250 = { is_owned_by = ROOT } }
+				1250 = {
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			if = {
+				limit = { 297 = { is_owned_by = ROOT } }
+				297 = {
+					set_temp_variable = { development_progress_change = 5 }
+					cwic_add_development_progress = yes
+				}
+			}
+		}
+	}
+	focus = {
+		id = SPR_Invest_in_Plantations
+		icon = GFX_Coffee_Plantations
+		search_filters = { IC_FILTER }
+		cost = 8
+		prerequisite = {
+			focus = SPR_Spanish_Guinea
+		}
+		x = 57
+		y = 2
+		completion_reward = {
+			if = {
+				limit = {
+					297 = {
+						is_owned_by = ROOT
+						free_building_slots = {
+							building = agri_industrial_complex
+							size > 0
+							include_locked = no
+						}
+					}
+				}
+				297 = {
+					add_building_construction = {
+						type = agri_industrial_complex
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else_if = {
+				limit = { 297 = { is_owned_by = ROOT } }
+				297 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				add_political_power = 25
+			}
+		}
+	}
+	focus = {
+		id = SPR_Address_Labour_Issues
+		icon = GFX_Crush_Strikers
+		search_filters = { IC_FILTER }
+		cost = 5
+		prerequisite = {
+			focus = SPR_Spanish_Guinea
+		}
+		x = 61
+		y = 2
+		completion_reward = {
+			add_stability = 0.01
+			if = {
+				limit = { 297 = { is_owned_by = ROOT } }
+				297 = {
+					set_temp_variable = { development_progress_change = 5 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { 1250 = { is_owned_by = ROOT } }
+				1250 = {
+					set_temp_variable = { development_progress_change = 5 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}

@@ -10,67 +10,81 @@ focus_tree = {
 	default = no
 	focus = {
 		id = FRA_70s_The_French_Military
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_military_mig15
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 35
 		y = 0
 		completion_reward = {
-			air_experience = 25
-			navy_experience = 25
-			army_experience = 25
+			air_experience = 15
+			navy_experience = 15
+			army_experience = 15
 		}
 	}
 	focus = {
 		id = FRA_70s_Deal_with_stores_strikes
-		completion_reward = {
-		}
 		icon = GFX_Crush_Strikers
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 20
 		y = 0
 		completion_reward = {
+			custom_effect_tooltip = FRA_70s_tt_lower_middle_tax_down
 			hidden_effect = {
-				remove_ideas = policy_union_temp_0
-				remove_ideas = policy_union_temp_1
-				remove_ideas = policy_union_temp_2
-				remove_ideas = policy_union_temp_3
-				remove_ideas = policy_union_temp_4
+				decrease_lower_middle_tax_rate = yes
 			}
-			add_ideas = policy_union_temp_3
 		}
 	}
 	focus = {
 		id = FRA_70s_Election_1974
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 1
 		x = 20
 		y = 10
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Election_1974_available_tt
+				OR = {
+					has_country_flag = french_elections_1974
+					date > 1974.4.1
+				}
+			}
+		}
+		completion_reward = {
+			set_country_flag = FRA_70s_Election_1974_held
+			if = {
+				limit = {
+					NOT = { has_country_flag = french_elections_1974 }
+					date < 1975.1.1
+				}
+				custom_effect_tooltip = FRA_70s_Election_1974_fire_tt
+				country_event = french_elections.1
+			}
+			else_if = {
+				limit = {
+					NOT = { has_country_flag = french_elections_1974 }
+				}
+				custom_effect_tooltip = FRA_70s_Election_1974_late_tt
+			}
+			else = {
+				custom_effect_tooltip = FRA_70s_Election_1974_done_tt
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Trentes_Glorieuses_End
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_economics_market_screen
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 7
 		y = 0
 		completion_reward = {
@@ -79,36 +93,28 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Combat_Inflation
-		completion_reward = {
-		}
 		icon = GFX_Fight_Hyperinflation
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Trentes_Glorieuses_End
 		}
 		x = 5
 		y = 1
 		completion_reward = {
-			add_timed_idea = {
-				idea = combat_inflation
-				days = 2250
-			}
-			set_variable = { THIS.idea_len_@token:combat_inflation = 2250 }
-			set_variable = { THIS.idea_date_@token:combat_inflation = global.num_days }
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_Invest_in_Civil
-		completion_reward = {
-		}
 		icon = GFX_Support_Tourism
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Combat_Inflation
 		}
@@ -116,81 +122,83 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+				limit = { is_core_of = ROOT is_on_continent = europe state_development_requirements_met = yes }
+				prioritize = { 32 }
+				set_temp_variable = { development_progress_change = 15 }
+				cwic_add_development_progress = yes
+				if = {
+					limit = { free_building_slots = { building = industrial_complex size > 0 include_locked = no } }
+					add_building_construction = { type = industrial_complex level = 1 instant_build = no }
 				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Create_European_Monetary_System
-		completion_reward = {
-		}
 		icon = GFX_Monetary_Reform
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Invest_in_Civil
 		}
 		x = 1
 		y = 3
-		completion_reward = {
-			every_country = {
-				limit = {
-					has_idea = Member_of_EEC
-				}
-				add_ideas = EEC_Currency
-				country_event = EEC_event.2
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Create_European_Monetary_System_available_tt
+				date > 1978.7.1
+				country_exists = WGR
+				NOT = { has_war_with = WGR }
 			}
-			country_event = EEC_event.1
+		}
+		completion_reward = {
 			set_global_flag = EEC_currency_created
+			country_event = EEC_event.1
+			custom_effect_tooltip = FRA_70s_Create_European_Monetary_System_tt
+			hidden_effect = {
+				every_country = {
+					limit = {
+						NOT = { tag = ROOT }
+						OR = {
+							has_idea = Member_of_EEC
+							has_country_flag = EEC_Formed
+						}
+						NOT = { has_idea = EEC_Currency }
+						NOT = { has_war_with = ROOT }
+					}
+					country_event = EEC_event.2
+				}
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Reduce_Unemployment
-		completion_reward = {
-		}
 		icon = GFX_FocusSmallBusinesses
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Trentes_Glorieuses_End
 		}
 		x = 9
 		y = 1
 		completion_reward = {
-			add_timed_idea = {
-				idea = fight_unemployment
-				days = 1250
+			custom_effect_tooltip = FRA_70s_tt_services_up
+			hidden_effect = {
+				if = { limit = { check_variable = { public_services_level_value < 20 } } increase_service_policy = yes }
 			}
-			set_variable = { THIS.idea_len_@token:fight_unemployment = 1250 }
-			set_variable = { THIS.idea_date_@token:fight_unemployment = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Credits_Supervision
-		completion_reward = {
-		}
 		icon = GFX_ReopentheStockMarkets
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Reduce_Unemployment
 		}
@@ -200,28 +208,18 @@ focus_tree = {
 		x = 7
 		y = 2
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = office_park
-					level = 2
-					instant_build = yes
-				}
-			}
+			set_temp_variable = { inflation_rate_change_temp = -0.5 }
+			cwic_modify_inflation_rate_effect = yes
+			step_towards_planned = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_Expand_Television_Industry
-		completion_reward = {
-		}
 		icon = GFX_focus_tv
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
-		prerequisite = {
-			focus = FRA_70s_Invest_in_Civil
-		}
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Invest_in_Civil
 		}
@@ -231,27 +229,20 @@ focus_tree = {
 		x = 4
 		y = 3
 		completion_reward = {
-			add_tech_bonus = {
-				name = electronics_bonus
-				bonus = 1.5
-				uses = 1
-				category = electronics
-			}
+			set_temp_variable = { ci_elec = 1 }
+			set_temp_variable = { ci_elec_out = 0.03 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_Electro_Nuclear_Program
-		completion_reward = {
-		}
-		icon = GFX_2nd_Electric_Program
+		icon = GFX_Expand_Funding_For_AB
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Expand_Television_Industry
-		}
-		prerequisite = {
 			focus = FRA_70s_Create_European_Monetary_System
 		}
 		x = 2
@@ -259,7 +250,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = nuclear_power_bonus
-				bonus = 1.5
+				bonus = 0.5
 				uses = 1
 				category = nuclear_reactor
 			}
@@ -267,32 +258,37 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Leave_Snake_in_the_Tunnel
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_newspaper
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Credits_Supervision
 		}
 		x = 7
 		y = 3
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Leave_Snake_in_the_Tunnel_bypass_tt
+				has_global_flag = EEC_currency_created
+			}
+		}
 		completion_reward = {
-			remove_ideas = EEC_Currency
 			country_event = EEC_event.3
+			set_temp_variable = { inflation_rate_change_temp = 0.5 }
+			cwic_modify_inflation_rate_effect = yes
+			set_temp_variable = { Credit_Progress_Adjuster = 5 }
+			increase_credit_rating_progress = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_Military_Sector
-		completion_reward = {
-		}
 		icon = GFX_FRA_Dassault
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Reduce_Unemployment
 		}
@@ -300,24 +296,24 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
+				limit = { is_core_of = ROOT is_on_continent = europe state_development_requirements_met = yes }
+				prioritize = { 31 }
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+				if = {
+					limit = { free_building_slots = { building = arms_factory size > 0 include_locked = no } }
+					add_building_construction = { type = arms_factory level = 1 instant_build = no }
 				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Expand_Armement
-		completion_reward = {
-		}
 		icon = GFX_FRA_Production
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Military_Sector
 		}
@@ -327,29 +323,21 @@ focus_tree = {
 		x = 10
 		y = 3
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
-				}
+			custom_effect_tooltip = FRA_70s_tt_army_up
+			hidden_effect = {
+				if = { limit = { check_variable = { army_level_value < 20 } } increase_military_policy = yes }
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Test_High_Speed_Trains
-		completion_reward = {
-		}
 		icon = GFX_FocusBuildRailroads
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Leave_Snake_in_the_Tunnel
-		}
-		prerequisite = {
 			focus = FRA_70s_Expand_Armement
 		}
 		x = 8
@@ -357,128 +345,119 @@ focus_tree = {
 		completion_reward = {
 			add_timed_idea = {
 				idea = infrastructure_development
-				days = 1650
+				days = 730
 			}
-			set_variable = { THIS.idea_len_@token:infrastructure_development = 1650 }
+			set_variable = { THIS.idea_len_@token:infrastructure_development = 730 }
 			set_variable = { THIS.idea_date_@token:infrastructure_development = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Expand_Railways
-		completion_reward = {
-		}
 		icon = GFX_Generic_Arab_Infrastructure
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Military_Sector
 		}
 		x = 13
 		y = 3
 		completion_reward = {
-			every_owned_state = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = FRA_70s_Expand_Railways_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						OR = { state = 16 state = 32 state = 21 }
+						is_controlled_by = ROOT
+						free_building_slots = { building = infrastructure size > 0 include_locked = no }
+					}
+					add_building_construction = { type = infrastructure level = 1 instant_build = no }
 				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Start_Mining_Region_Reconversion
-		completion_reward = {
-		}
 		icon = GFX_Mining_Pits
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Expand_Railways
-		}
-		prerequisite = {
 			focus = FRA_70s_Expand_Armement
 		}
 		x = 12
 		y = 4
 		completion_reward = {
-			add_tech_bonus = {
-				name = rgo_bonus
-				bonus = 1.5
-				uses = 1
-				category = rgo
+			custom_effect_tooltip = FRA_70s_Start_Mining_Region_Reconversion_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						OR = { state = 20 state = 735 }
+						is_controlled_by = ROOT
+						state_development_requirements_met = yes
+					}
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
 			}
+			step_towards_public = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_Civilian_Nuclear_Program_I
-		completion_reward = {
-		}
 		icon = GFX_FRA_nuclear_power_1
 		search_filters = {
 			IC_FILTER
 		}
 		cost = 10
 		prerequisite = {
-			focus = FRA_70s_Expand_Railways
-		}
-		prerequisite = {
-			focus = FRA_70s_Expand_Armement
-		}
-		prerequisite = {
 			focus = FRA_70s_Leave_Snake_in_the_Tunnel
-		}
-		prerequisite = {
 			focus = FRA_70s_Expand_Television_Industry
 		}
 		x = 6
 		y = 4
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = nuclear_powerplant
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = FRA_70s_Civilian_Nuclear_Program_I_tt
+			hidden_effect = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_on_continent = europe
+						free_building_slots = { building = nuclear_powerplant size > 0 include_locked = no }
+					}
+					prioritize = { 28 15 32 }
+					add_building_construction = { type = nuclear_powerplant level = 1 instant_build = no }
 				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_Increase_Weapon_Exports
-		completion_reward = {
-		}
 		icon = GFX_Mercenaries
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Electro_Nuclear_Program
-		}
-		prerequisite = {
 			focus = FRA_70s_Civilian_Nuclear_Program_I
 		}
 		x = 3
 		y = 5
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
-				}
+			add_timed_idea = {
+				idea = FRA_70s_Arms_and_Reactor_Exports
+				days = 730
 			}
+			set_variable = { THIS.idea_len_@token:FRA_70s_Arms_and_Reactor_Exports = 730 }
+			set_variable = { THIS.idea_date_@token:FRA_70s_Arms_and_Reactor_Exports = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Civilian_Nuclear_Program_II
-		completion_reward = {
-		}
 		icon = GFX_FRA_nuclear_power_2
 		search_filters = {
 			IC_FILTER
@@ -486,114 +465,95 @@ focus_tree = {
 		cost = 10
 		prerequisite = {
 			focus = FRA_70s_Test_High_Speed_Trains
-		}
-		prerequisite = {
 			focus = FRA_70s_Civilian_Nuclear_Program_I
 		}
 		x = 7
 		y = 5
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = nuclear_powerplant
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = FRA_70s_Civilian_Nuclear_Program_II_tt
+			hidden_effect = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_on_continent = europe
+						free_building_slots = { building = nuclear_powerplant size > 0 include_locked = no }
+					}
+					prioritize = { 32 }
+					add_building_construction = { type = nuclear_powerplant level = 1 instant_build = no }
 				}
+			}
+			add_tech_bonus = {
+				name = nuclear_power_bonus
+				bonus = 0.5
+				uses = 1
+				category = nuclear_reactor
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Tiertary_Sector_Boom
-		completion_reward = {
-		}
 		icon = GFX_Foriegn_Investment
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Civilian_Nuclear_Program_II
-		}
-		prerequisite = {
 			focus = FRA_Increase_Weapon_Exports
 		}
 		x = 5
 		y = 6
 		completion_reward = {
+			set_temp_variable = { ci_mgmt = 1 }
+			cwic_add_consumer_industry = yes
 			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
-				}
+				limit = { is_core_of = ROOT is_on_continent = europe free_building_slots = { building = office_park size > 0 include_locked = no } }
+				prioritize = { 16 }
+				add_building_construction = { type = office_park level = 1 instant_build = no }
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_European_Agreement_on_International_Traffic_Arteries
-		completion_reward = {
-		}
-		icon = GFX_Jet_Travel
+		icon = GFX_European_Soldiers
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Test_High_Speed_Trains
-		}
-		prerequisite = {
 			focus = FRA_70s_Start_Mining_Region_Reconversion
 		}
 		x = 11
 		y = 5
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					free_building_slots = {
-						building = air_base
-						size > 1
+			custom_effect_tooltip = FRA_70s_European_Agreement_on_International_Traffic_Arteries_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						OR = { state = 28 state = 21 state = 735 }
+						is_controlled_by = ROOT
+						free_building_slots = { building = infrastructure size > 0 include_locked = no }
 					}
-				}
-				add_building_construction = {
-					type = air_base
-					level = 1
-					instant_build = yes
+					add_building_construction = { type = infrastructure level = 1 instant_build = no }
 				}
 			}
-			random_owned_controlled_state = {
+			every_country = {
 				limit = {
-					free_building_slots = {
-						building = air_base
-						size > 1
-					}
+					OR = { tag = WGR tag = BEL tag = ITA tag = SPR tag = SWI }
+					NOT = { has_war_with = ROOT }
 				}
-				add_building_construction = {
-					type = air_base
-					level = 1
-					instant_build = yes
-				}
+				add_opinion_modifier = { target = ROOT modifier = small_increase }
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_International_Nuclear_Contact
-		completion_reward = {
-		}
 		icon = GFX_French_Nuclear_Expertise
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_European_Agreement_on_International_Traffic_Arteries
 		}
@@ -603,21 +563,33 @@ focus_tree = {
 		x = 9
 		y = 6
 		completion_reward = {
-			add_offsite_building = {
-				type = office_park
-				level = 2
+			custom_effect_tooltip = FRA_70s_International_Nuclear_Contact_tt
+			hidden_effect = {
+				every_country = {
+					limit = {
+						OR = { tag = BEL tag = ITA tag = SPR }
+						NOT = { has_war_with = ROOT }
+					}
+					add_opinion_modifier = { target = ROOT modifier = small_increase }
+					ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
+				}
+				if = {
+					limit = { 32 = { is_owned_by = ROOT is_controlled_by = ROOT state_development_requirements_met = yes } }
+					32 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_VGE_74
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 1
 		prerequisite = {
 			focus = FRA_70s_Election_1974
 		}
@@ -628,139 +600,169 @@ focus_tree = {
 		x = 15
 		y = 11
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_VGE_74_available_tt
+				OR = {
+					has_country_flag = VGE_1974
+					has_country_flag = chabant_1974
+					AND = {
+						NOT = { has_country_flag = french_elections_1974 }
+						date > 1975.1.1
+						NOT = {
+							has_government = socialist
+							has_government = Social_Democratic
+							has_government = communism
+						}
+					}
+				}
+			}
+		}
+		completion_reward = {
+			step_towards_market = yes
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 10
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Dissolve_ORTF
-		completion_reward = {
-		}
-		icon = GFX_Press_Liberalization
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_VGE_74
 		}
 		x = 14
 		y = 12
 		completion_reward = {
-			remove_ideas = gaulist_media
+			if = {
+				limit = { has_idea = gaulist_media }
+				remove_ideas = gaulist_media
+			}
+			else = {
+				set_temp_variable = { ci_elec_out = 0.02 }
+				cwic_add_consumer_industry = yes
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Implement_Legislative_Reform
-		completion_reward = {
-		}
-		icon = GFX_Electoral_Reform
+		icon = GFX_generic_focus_politics_scales_over_the_statute
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Dissolve_ORTF
 		}
 		x = 14
 		y = 13
 		completion_reward = {
-			add_political_power = 75
-			add_stability = 0.01
+			set_temp_variable = { corruption_change_temp = -0.03 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_End_Press_Wiretapping
-		completion_reward = {
-		}
 		icon = GFX_Mongolian_Political_Investigations
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Implement_Legislative_Reform
 		}
 		x = 12
 		y = 14
 		completion_reward = {
-			hidden_effect = {
-				remove_ideas = policy_media_temp_0
-				remove_ideas = policy_media_temp_1
-				remove_ideas = policy_media_temp_2
-				remove_ideas = policy_media_temp_3
-				remove_ideas = policy_media_temp_3a
+			if = {
+				limit = { check_variable = { current_media_policy < 4 } }
+				set_temp_variable = { policy_target_temp = 4 }
+				swap_media_ideas = yes
 			}
-			add_ideas = policy_media_temp_2
+			else = {
+				set_temp_variable = { corruption_change_temp = -0.02 }
+				cwic_change_corruption = yes
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Take_Immigration_Measures
-		completion_reward = {
-		}
 		icon = GFX_CWIC_global_immigration
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_End_Press_Wiretapping
 		}
 		x = 13
 		y = 15
+		available = {
+			date > 1974.7.1
+		}
 		completion_reward = {
 			add_timed_idea = {
-				idea = encourage_expetriate_immigration
-				days = 2250
+				idea = FRA_70s_Immigration_Suspended
+				days = 730
 			}
-			set_variable = { THIS.idea_len_@token:encourage_expetriate_immigration = 2250 }
-			set_variable = { THIS.idea_date_@token:encourage_expetriate_immigration = global.num_days }
+			set_variable = { THIS.idea_len_@token:FRA_70s_Immigration_Suspended = 730 }
+			set_variable = { THIS.idea_date_@token:FRA_70s_Immigration_Suspended = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Reduce_Military_Service
-		completion_reward = {
-		}
-		icon = GFX_military_service_reduction
+		icon = GFX_Allow_military_service_in_the_KGB
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Deal_with_stores_strikes
 		}
 		x = 18
 		y = 1
 		completion_reward = {
-			add_ideas = volunteer_only
+			add_timed_idea = {
+				idea = FRA_70s_Debre_Service_Law
+				days = 730
+			}
+			set_variable = { THIS.idea_len_@token:FRA_70s_Debre_Service_Law = 730 }
+			set_variable = { THIS.idea_date_@token:FRA_70s_Debre_Service_Law = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Contraception_Decree
-		completion_reward = {
-		}
 		icon = GFX_femicon
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Reduce_Military_Service
 		}
 		x = 18
 		y = 2
 		completion_reward = {
-			add_ideas = FRA_contraception_legalization
+			custom_effect_tooltip = FRA_70s_tt_healthcare_up
+			hidden_effect = {
+				if = { limit = { check_variable = { healthcare_level_value < 20 } } increase_healthcare_rate = yes }
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Arrest_Maoists
-		completion_reward = {
-		}
 		icon = GFX_generic_arrests
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Deal_with_stores_strikes
 		}
@@ -772,13 +774,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Extend_Larzac_Camp
-		completion_reward = {
-		}
 		icon = GFX_Expand_Airfields
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Arrest_Maoists
 		}
@@ -786,21 +786,15 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			country_event = FRA_event.3
-			26 = {
-				add_manpower = 1000
-				add_extra_state_shared_building_slots = 1
-			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Ban_Extreme_leagues
-		completion_reward = {
-		}
 		icon = GFX_CrushResistance
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Contraception_Decree
 		}
@@ -810,86 +804,99 @@ focus_tree = {
 		x = 20
 		y = 3
 		completion_reward = {
-			add_timed_idea = {
-				idea = repression
-				days = 1250
+			add_popularity = {
+				ideology = trotskyism
+				popularity = -0.01
 			}
-			set_variable = { THIS.idea_len_@token:repression = 1250 }
-			set_variable = { THIS.idea_date_@token:repression = global.num_days }
+			add_popularity = {
+				ideology = fascism
+				popularity = -0.01
+			}
+			custom_effect_tooltip = FRA_70s_tt_policing_up
+			hidden_effect = {
+				if = { limit = { check_variable = { policing_level_value < 20 } } increase_cpi_policy = yes }
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Degaulle_Airport
-		completion_reward = {
-		}
 		icon = GFX_Travel_Modernization
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Ban_Extreme_leagues
 		}
 		x = 17
 		y = 4
 		completion_reward = {
-			capital_scope = {
-				add_building_construction = {
-					type = air_base
-					level = 2
-					instant_build = yes
+			custom_effect_tooltip = FRA_70s_Degaulle_Airport_tt
+			hidden_effect = {
+				if = {
+					limit = { 16 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					16 = {
+						if = {
+							limit = { state_development_requirements_met = yes }
+							set_temp_variable = { development_progress_change = 10 }
+							cwic_add_development_progress = yes
+						}
+						if = {
+							limit = { free_building_slots = { building = air_base size > 0 include_locked = no } }
+							add_building_construction = { type = air_base level = 1 instant_build = no }
+						}
+					}
 				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Pompidou_Giscard_law
-		completion_reward = {
-		}
 		icon = GFX_rebrandbanks
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Ban_Extreme_leagues
 		}
 		x = 23
 		y = 4
 		completion_reward = {
-			add_ideas = centralise_banks
+			set_temp_variable = { inflation_rate_change_temp = -0.5 }
+			cwic_modify_inflation_rate_effect = yes
+			set_temp_variable = { Credit_Progress_Adjuster = 5 }
+			increase_credit_rating_progress = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_Royer_Law
-		completion_reward = {
-		}
 		icon = GFX_focus_renounce_the_treaty_of_triannon
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Pompidou_Giscard_law
 		}
 		x = 23
 		y = 5
 		completion_reward = {
-			add_ideas = Loi_Royer
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
+			add_timed_idea = {
+				idea = Loi_Royer
+				days = 730
 			}
+			set_variable = { THIS.idea_len_@token:Loi_Royer = 730 }
+			set_variable = { THIS.idea_date_@token:Loi_Royer = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Marchais
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 1
 		prerequisite = {
 			focus = FRA_70s_Election_1974
 		}
@@ -900,18 +907,36 @@ focus_tree = {
 		x = 25
 		y = 11
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Marchais_available_tt
+				OR = {
+					has_country_flag = georges_marchais_1974
+					AND = {
+						NOT = { has_country_flag = french_elections_1974 }
+						date > 1975.1.1
+						has_government = communism
+					}
+				}
+			}
+		}
+		completion_reward = {
+			step_towards_planned = yes
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 0
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Mitterand_74
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_focus_generic_election
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 1
 		prerequisite = {
 			focus = FRA_70s_Election_1974
 		}
@@ -922,18 +947,42 @@ focus_tree = {
 		x = 20
 		y = 11
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Mitterand_74_available_tt
+				OR = {
+					has_country_flag = mitterand_1974
+					AND = {
+						NOT = { has_country_flag = french_elections_1974 }
+						date > 1975.1.1
+						OR = {
+							has_government = socialist
+							has_government = Social_Democratic
+						}
+					}
+				}
+			}
+		}
+		completion_reward = {
+			custom_effect_tooltip = FRA_70s_tt_welfare_up
+			hidden_effect = {
+				if = { limit = { check_variable = { welfare_level_value < 20 } } increase_welfare_rate = yes }
+			}
+		}
+		ai_will_do = {
+			base = 3
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 0
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Nationalization_Program
-		completion_reward = {
-		}
 		icon = GFX_Seize_Industry
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Marchais
 			focus = FRA_70s_Mitterand_74
@@ -941,54 +990,60 @@ focus_tree = {
 		x = 23
 		y = 12
 		completion_reward = {
-			add_ideas = activate_communism
+			step_towards_public = yes
+			random_owned_controlled_state = {
+				limit = { is_core_of = ROOT is_on_continent = europe state_development_requirements_met = yes }
+				prioritize = { 20 735 32 }
+				set_temp_variable = { development_progress_change = 10 }
+				cwic_add_development_progress = yes
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Create_Wealth_Tax
-		completion_reward = {
-		}
 		icon = GFX_RootoutFunding
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Nationalization_Program
 		}
 		x = 23
 		y = 13
 		completion_reward = {
-			add_ideas = wealth_tax
+			custom_effect_tooltip = FRA_70s_tt_corporate_tax_up
+			hidden_effect = {
+				increase_corporate_tax_rate = yes
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_French_Airforce
-		completion_reward = {
-		}
 		icon = GFX_FRA_le_airforce
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_The_French_Military
 		}
 		x = 28
 		y = 1
 		completion_reward = {
-			air_experience = 50
+			custom_effect_tooltip = FRA_70s_tt_air_up
+			hidden_effect = {
+				if = { limit = { check_variable = { air_level_value < 20 } } increase_air_policy = yes }
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Cargo_Helicopter_Development
-		completion_reward = {
-		}
 		icon = GFX_Helicoptor_Production
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_French_Airforce
 		}
@@ -996,8 +1051,8 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			add_tech_bonus = {
-				name = helicopter_naval_bonus
-				bonus = 1.5
+				name = helicopter_logistic_bonus
+				bonus = 1
 				uses = 1
 				category = helicopter_logistic
 			}
@@ -1005,114 +1060,75 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Europe_of_Workers
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_agriculture_rice_field_workers
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Marchais
 		}
 		x = 26
 		y = 12
 		completion_reward = {
-			add_timed_idea = {
-				idea = revolutionary_fervor
-				days = 2250
-			}
-			set_variable = { THIS.idea_len_@token:revolutionary_fervor = 2250 }
-			set_variable = { THIS.idea_date_@token:revolutionary_fervor = global.num_days }
-			DEN = {
-				add_popularity = {
-					ideology = communism
-					popularity = 0.02
+			custom_effect_tooltip = FRA_70s_Europe_of_Workers_tt
+			hidden_effect = {
+				every_country = {
+					limit = {
+						OR = { tag = ITA tag = SPR tag = POR tag = BEL tag = DEN tag = HOL tag = LUX tag = WGR }
+						NOT = { has_war_with = ROOT }
+					}
+					add_popularity = {
+						ideology = communism
+						popularity = 0.01
+					}
 				}
 			}
-			POR = {
-				add_popularity = {
-					ideology = communism
-					popularity = 0.02
-				}
-			}
-			SPR = {
-				add_popularity = {
-					ideology = communism
-					popularity = 0.02
-				}
-			}
-			ITA = {
-				add_popularity = {
-					ideology = communism
-					popularity = 0.02
-				}
-			}
-			WGR = {
-
-				add_popularity = {
-					ideology = communism
-					popularity = 0.02
-				}
-			}
-			BEL = {
-				add_popularity = {
-					ideology = communism
-					popularity = 0.02
-				}
-			}
-			LUX = {
-				add_popularity = {
-					ideology = communism
-					popularity = 0.02
-				}
-			}
-			HOL = {
-				add_popularity = {
-					ideology = communism
-					popularity = 0.02
-				}
+			add_popularity = {
+				ideology = communism
+				popularity = 0.02
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Distance_from_Soviet_Union
-		completion_reward = {
-		}
 		icon = GFX_TheRussianBearCurtailed
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Europe_of_Workers
 		}
 		x = 26
 		y = 13
 		completion_reward = {
-			FRA = {
+			if = {
+				limit = { country_exists = SOV }
 				add_opinion_modifier = {
 					target = SOV
-					modifier = large_decrease
+					modifier = medium_decrease
 				}
-			}
-			SOV = {
-				add_opinion_modifier = {
-					target = FRA
-					modifier = large_decrease
+				SOV = {
+					add_opinion_modifier = {
+						target = ROOT
+						modifier = medium_decrease
+					}
+				}
+				if = {
+					limit = { check_variable = { Sphere_Leader = SOV.id } }
+					remove_from_sphere = yes
 				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Tactical_Nuclear_Jaguar
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Expand_Funding_For_AB
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_French_Airforce
 		}
@@ -1121,7 +1137,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = missile_nuclear_bonus
-				bonus = 0.75
+				bonus = 0.5
 				uses = 2
 				category = missile_nuclear
 			}
@@ -1129,13 +1145,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Air_Doctrine
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_air_doctrine
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Cargo_Helicopter_Development
 		}
@@ -1155,13 +1169,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_SuperMirage_Development
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Continue_High_Speed_Bomber_Development
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Air_Doctrine
 		}
@@ -1178,13 +1190,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_ASW_Helicopter_Development
-		completion_reward = {
-		}
 		icon = GFX_Anti_Ship_Missles
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Air_Doctrine
 		}
@@ -1193,7 +1203,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = helicopter_naval_bonus
-				bonus = 1.5
+				bonus = 1
 				uses = 1
 				category = helicopter_naval
 			}
@@ -1201,13 +1211,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_AAM_Missiles
-		completion_reward = {
-		}
 		icon = GFX_Anti_Aircraft
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_ASW_Helicopter_Development
 		}
@@ -1219,7 +1227,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = rocketry_aam_bonus
-				bonus = 1.5
+				bonus = 1
 				uses = 1
 				category = rocketry_aam
 			}
@@ -1227,33 +1235,46 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Full_Withdrawal_from_NATO
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_LeaveNATO
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Distance_from_Soviet_Union
 		}
 		x = 28
 		y = 14
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Full_Withdrawal_from_NATO_available_tt
+				is_nato_member = yes
+			}
+			OR = { is_ai = no is_historical_focus_on = no }
+		}
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Full_Withdrawal_from_NATO_bypass_tt
+				is_nato_member = no
+			}
+		}
 		completion_reward = {
-			leave_faction = yes
+			if = {
+				limit = { is_nato_member = yes }
+				set_country_flag = NATO_exit_raw_focus
+				if = { limit = { has_global_flag = cwic_history_afk_enabled } log = "CWIC_HIST_AFK|NATO_EXIT|[This.GetTag]|raw_focus|[GetDateText]" }
+			}
 			NATO_leave = yes
 			news_event = FRA_event.4
 		}
 	}
 	focus = {
 		id = FRA_70s_Denuclearization
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_diplomacy_treaty_signing
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Full_Withdrawal_from_NATO
 		}
@@ -1261,36 +1282,44 @@ focus_tree = {
 		y = 15
 		completion_reward = {
 			add_ideas = Denuclearization
+			custom_effect_tooltip = FRA_70s_tt_strategic_zero
+			hidden_effect = {
+				set_temp_variable = { policy_level_target_temp = 0 }
+				cwic_set_strategic_forces_level = yes
+			}
 			country_event = FRA_event.5
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 0
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_French_Army
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_French_National_Army
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_The_French_Military
 		}
 		x = 35
 		y = 1
 		completion_reward = {
-			army_experience = 50
+			army_experience = 25
 		}
 	}
 	focus = {
 		id = FRA_70s_Improved_Equipment
-		completion_reward = {
-		}
 		icon = GFX_falisthicc
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_French_Army
 		}
@@ -1307,13 +1336,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Mechanized_Corps
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_army_motorized
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_French_Army
 		}
@@ -1330,13 +1357,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Exercises_in_Champagne
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_military_mission
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Improved_Equipment
 		}
@@ -1346,18 +1371,22 @@ focus_tree = {
 		x = 35
 		y = 3
 		completion_reward = {
-			army_experience = 50
+			army_experience = 25
+			add_timed_idea = {
+				idea = FRA_70s_Champagne_Manoeuvres
+				days = 365
+			}
+			set_variable = { THIS.idea_len_@token:FRA_70s_Champagne_Manoeuvres = 365 }
+			set_variable = { THIS.idea_date_@token:FRA_70s_Champagne_Manoeuvres = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Develop_Leclerc
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_goal_generic_army_tanks
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Exercises_in_Champagne
 		}
@@ -1366,7 +1395,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = armor_bonus
-				bonus = 1.5
+				bonus = 1
 				uses = 1
 				category = armor
 			}
@@ -1374,31 +1403,30 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_French_Navy
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_French_commie_navy
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_The_French_Military
 		}
 		x = 42
 		y = 1
 		completion_reward = {
-			navy_experience = 50
+			custom_effect_tooltip = FRA_70s_tt_navy_up
+			hidden_effect = {
+				if = { limit = { check_variable = { navy_level_value < 20 } } increase_navy_policy = yes }
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Continue_Submarine_Development
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_navy_submarine
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_French_Navy
 		}
@@ -1407,21 +1435,23 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = submarine_tech_bonus
-				bonus = 1.5
-				uses = 2
+				bonus = 1
+				uses = 1
 				category = submarine_tech
+			}
+			custom_effect_tooltip = FRA_70s_tt_strategic_up
+			hidden_effect = {
+				if = { limit = { check_variable = { strategic_forces_level_value < 20 } } increase_strategic_forces_policy = yes }
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Develop_New_Cruisers
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_navy_cruiser
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_French_Navy
 		}
@@ -1430,7 +1460,7 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = battle_hull_light_bonus
-				bonus = 1.5
+				bonus = 1
 				uses = 1
 				category = battle_hull_light
 			}
@@ -1438,13 +1468,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Naval_Doctrine
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_navy_doctrines_tactics
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Continue_Submarine_Development
 		}
@@ -1456,7 +1484,7 @@ focus_tree = {
 		completion_reward = {
 			add_doctrine_cost_reduction = {
 				name = naval_doc_bonus
-				cost_reduction = 0.75
+				cost_reduction = 0.5
 				uses = 1
 				category = naval_doctrine
 			}
@@ -1464,13 +1492,11 @@ focus_tree = {
 	}
 	focus = {
 		id = FRA_70s_Replace_Old_Carriers
-		completion_reward = {
-		}
 		icon = GFX_Nimitz_Supercarrier
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Naval_Doctrine
 		}
@@ -1479,142 +1505,168 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = carrier_tech_bonus
-				bonus = 1.5
-				uses = 3
+				bonus = 1
+				uses = 1
 				category = carrier_tech
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Create_new_Region
-		completion_reward = {
-		}
-		icon = GFX_unknown
+		icon = GFX_SOV_Create_Fortified_Region_North
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Ban_Extreme_leagues
 		}
 		x = 20
 		y = 4
 		completion_reward = {
-			every_owned_state = {
-				add_extra_state_shared_building_slots = 1
+			custom_effect_tooltip = FRA_70s_Create_new_Region_tt
+			hidden_effect = {
+				every_owned_state = {
+					limit = {
+						OR = { state = 32 state = 21 state = 735 }
+						is_controlled_by = ROOT
+						state_development_requirements_met = yes
+					}
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Legislative_Election
-		completion_reward = {
-		}
 		icon = GFX_new_democratic_elections
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = FRA_70s_Create_new_Region
 		}
 		x = 20
 		y = 5
+		available = {
+			date > 1973.3.1
+		}
 		completion_reward = {
-			add_political_power = 100
+			add_popularity = {
+				ideology = Social_Democratic
+				popularity = 0.03
+			}
+			add_popularity = {
+				ideology = communism
+				popularity = 0.01
+			}
+			add_political_power = 25
 		}
 	}
 	focus = {
 		id = FRA_70s_Montparnasse_tower
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_military_transport_aircraft
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Degaulle_Airport
 		}
 		x = 17
 		y = 5
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
+			set_temp_variable = { ci_mgmt = 1 }
+			cwic_add_consumer_industry = yes
+			if = {
+				limit = { 16 = { is_owned_by = ROOT is_controlled_by = ROOT state_development_requirements_met = yes } }
+				16 = {
+					set_temp_variable = { development_progress_change = 5 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Expansion_of_the_EEC
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_YUG_Increase_Exports_to_COMECON_and_EEC
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Montparnasse_tower
-		}
-		prerequisite = {
 			focus = FRA_70s_Legislative_Election
-		}
-		prerequisite = {
 			focus = FRA_70s_Royer_Law
 		}
 		x = 20
 		y = 6
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Expansion_of_the_EEC_bypass_tt
+				NOT = {
+					any_country = {
+						OR = { tag = DEN tag = NOR tag = ENG tag = IRE }
+						NOT = { has_idea = Member_of_EEC }
+						NOT = { has_war_with = ROOT }
+					}
+				}
+			}
+		}
 		completion_reward = {
-			DEN = {
-				country_event = EEC_event.4
-			}
-			NOR = {
-				country_event = EEC_event.4
-			}
-			ENG = {
-				country_event = EEC_event.4
-			}
-			IRE = {
-				country_event = EEC_event.4
+			custom_effect_tooltip = FRA_70s_Expansion_of_the_EEC_tt
+			hidden_effect = {
+				every_country = {
+					limit = {
+						OR = { tag = DEN tag = NOR tag = ENG tag = IRE }
+						NOT = { has_idea = Member_of_EEC }
+						NOT = { has_war_with = ROOT }
+					}
+					country_event = EEC_event.4
+				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_FECOM_Creation
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_parliament_handshake
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Expansion_of_the_EEC
 		}
 		x = 18
 		y = 7
 		completion_reward = {
-			add_timed_idea = {
-				idea = centralization
-				days = 1250
+			set_temp_variable = { Credit_Progress_Adjuster = 5 }
+			increase_credit_rating_progress = yes
+			custom_effect_tooltip = FRA_70s_FECOM_Creation_tt
+			hidden_effect = {
+				every_country = {
+					limit = {
+						NOT = { tag = ROOT }
+						OR = {
+							has_idea = Member_of_EEC
+							has_country_flag = EEC_Formed
+						}
+						NOT = { has_war_with = ROOT }
+					}
+					add_opinion_modifier = { target = ROOT modifier = small_increase }
+				}
 			}
-			set_variable = { THIS.idea_len_@token:centralization = 1250 }
-			set_variable = { THIS.idea_date_@token:centralization = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_European_Space_Agency
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Encourage_European_tech_transfer
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Expansion_of_the_EEC
 		}
@@ -1627,44 +1679,62 @@ focus_tree = {
 				specialization = specialization_space
 				value = 1
 			}
-			# 2026-07-05: was add_tech_bonus category = space_research (tree deleted)
-			add_breakthrough_points = {
-				specialization = specialization_space
-				value = 1
+			custom_effect_tooltip = FRA_70s_tt_space_up
+			hidden_effect = {
+				if = { limit = { check_variable = { space_level_value < 20 } } increase_space_policy = yes }
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Pompidou_death
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_French_commie_Death
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 1
 		prerequisite = {
 			focus = FRA_70s_FECOM_Creation
-		}
-		prerequisite = {
 			focus = FRA_70s_European_Space_Agency
 		}
 		x = 20
 		y = 8
 		available = {
-			has_country_flag = pompidou_1969
-			date > 1974.4.1
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Pompidou_death_available_tt
+				has_country_flag = pompidou_1969
+				date > 1974.4.1
+			}
+		}
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = FRA_70s_Pompidou_death_bypass_tt
+				OR = {
+					NOT = { has_country_flag = pompidou_1969 }
+					has_country_flag = french_elections_1974
+				}
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					NOT = { has_country_flag = french_elections_1974 }
+					date < 1975.1.1
+				}
+				custom_effect_tooltip = FRA_70s_Election_1974_fire_tt
+				country_event = french_elections.1
+			}
+			else = {
+				custom_effect_tooltip = FRA_70s_Pompidou_death_tt
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Stop_Atmospheric_Nuclear_Test
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Expand_Funding_For_AB
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_VGE_74
 			focus = FRA_70s_Mitterand_74
@@ -1673,17 +1743,25 @@ focus_tree = {
 		y = 12
 		completion_reward = {
 			country_event = FRA_event.6
+			custom_effect_tooltip = FRA_70s_Stop_Atmospheric_Nuclear_Test_tt
+			hidden_effect = {
+				every_country = {
+					limit = {
+						OR = { tag = NZL tag = AST }
+						NOT = { has_war_with = ROOT }
+					}
+					add_opinion_modifier = { target = ROOT modifier = medium_increase }
+				}
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Accelerate_the_Nuclear_Program
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_Expand_Funding_For_AB
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Stop_Atmospheric_Nuclear_Test
 		}
@@ -1692,62 +1770,72 @@ focus_tree = {
 		completion_reward = {
 			add_tech_bonus = {
 				name = nuclear_bonus
-				bonus = 1.5
-				uses = 2
+				bonus = 0.5
+				uses = 1
 				category = nuclear
+			}
+			custom_effect_tooltip = FRA_70s_tt_strategic_up
+			hidden_effect = {
+				if = { limit = { check_variable = { strategic_forces_level_value < 20 } } increase_strategic_forces_policy = yes }
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Estabish_ISF
-		completion_reward = {
-		}
 		icon = GFX_Money
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Mitterand_74
 		}
 		x = 20
 		y = 12
 		completion_reward = {
-			add_ideas = tax_increase
+			custom_effect_tooltip = FRA_70s_tt_upper_tax_up
+			hidden_effect = {
+				increase_tax_rate = yes
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Decentralization_of_France
-		completion_reward = {
-		}
 		icon = GFX_Adopt_New_Constitiution
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_Estabish_ISF
 		}
 		x = 20
 		y = 13
 		completion_reward = {
+			custom_effect_tooltip = FRA_70s_tt_development_up
+			hidden_effect = {
+				if = {
+					limit = { check_variable = { development_level_value < 4 } }
+					set_temp_variable = { policy_level_target_temp = development_level_value }
+					add_to_temp_variable = { policy_level_target_temp = 1 }
+					cwic_set_development_policy = yes
+				}
+			}
 			add_timed_idea = {
 				idea = decentralization
-				days = 2250
+				days = 730
 			}
-			set_variable = { THIS.idea_len_@token:decentralization = 2250 }
+			set_variable = { THIS.idea_len_@token:decentralization = 730 }
 			set_variable = { THIS.idea_date_@token:decentralization = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_IVG_Legalisation
-		completion_reward = {
-		}
 		icon = GFX_Family_Planning
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Rights_for_the_Disabled
 		}
@@ -1757,19 +1845,23 @@ focus_tree = {
 		x = 20
 		y = 17
 		completion_reward = {
-			add_political_power = 50
-			add_stability = 0.01
+			if = {
+				limit = { check_variable = { current_womens_policy < 5 } }
+				set_temp_variable = { policy_target_temp = 5 }
+				swap_womens_ideas = yes
+			}
+			else = {
+				add_stability = 0.02
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Lower_voting_Majority
-		completion_reward = {
-		}
 		icon = GFX_new_democratic_elections
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Decentralization_of_France
 			focus = FRA_70s_Accelerate_the_Nuclear_Program
@@ -1778,19 +1870,20 @@ focus_tree = {
 		x = 18
 		y = 14
 		completion_reward = {
-			add_stability = 0.02
-			add_political_power = 50
+			add_popularity = {
+				ideology = Social_Democratic
+				popularity = 0.02
+			}
+			add_stability = 0.01
 		}
 	}
 	focus = {
 		id = FRA_70s_Regulate_Private_Sector
-		completion_reward = {
-		}
 		icon = GFX_Deregulation
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Distance_from_Soviet_Union
 			focus = FRA_70s_Create_Wealth_Tax
@@ -1799,41 +1892,37 @@ focus_tree = {
 		x = 25
 		y = 14
 		completion_reward = {
-			add_ideas = financial_regulations
+			step_towards_planned = yes
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_Secu_Generalisation
-		completion_reward = {
-		}
 		icon = GFX_goal_BEL_WW2Weapons
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_IVG_Legalisation
 		}
 		x = 20
 		y = 18
 		completion_reward = {
-			add_timed_idea = {
-				idea = military_boost_general
-				days = 2250
+			custom_effect_tooltip = FRA_70s_tt_healthcare_up
+			hidden_effect = {
+				if = { limit = { check_variable = { healthcare_level_value < 20 } } increase_healthcare_rate = yes }
 			}
-			set_variable = { THIS.idea_len_@token:military_boost_general = 2250 }
-			set_variable = { THIS.idea_date_@token:military_boost_general = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Paris_Status_Reform
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_politics_sealed_letter
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Decentralization_of_France
 			focus = FRA_70s_Accelerate_the_Nuclear_Program
@@ -1842,20 +1931,27 @@ focus_tree = {
 		x = 15
 		y = 14
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 2
+			custom_effect_tooltip = FRA_70s_Paris_Status_Reform_tt
+			hidden_effect = {
+				if = {
+					limit = { 16 = { is_owned_by = ROOT is_controlled_by = ROOT state_development_requirements_met = yes } }
+					16 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
 		id = FRA_70s_Finish_Paris_Urbanization
-		completion_reward = {
-		}
 		icon = GFX_Urbanisation
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = FRA_70s_International_Nuclear_Contact
 		}
@@ -1865,63 +1961,77 @@ focus_tree = {
 		x = 7
 		y = 7
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 4
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
+			custom_effect_tooltip = FRA_70s_Finish_Paris_Urbanization_tt
+			hidden_effect = {
+				if = {
+					limit = { 16 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					16 = {
+						if = {
+							limit = { state_development_requirements_met = yes }
+							set_temp_variable = { development_progress_change = 20 }
+							cwic_add_development_progress = yes
+						}
+						if = {
+							limit = { free_building_slots = { building = office_park size > 0 include_locked = no } }
+							add_building_construction = { type = office_park level = 1 instant_build = no }
+						}
+					}
 				}
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+				else = {
+					random_owned_controlled_state = {
+						limit = { is_core_of = ROOT state_development_requirements_met = yes }
+						set_temp_variable = { development_progress_change = 20 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Support_the_PLO
-		completion_reward = {
-		}
 		icon = GFX_palestine
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Lower_voting_Majority
-		}
-		prerequisite = {
 			focus = FRA_70s_Paris_Status_Reform
 		}
 		x = 16
 		y = 15
 		completion_reward = {
 			country_event = FRA_event.7
-			FRA = {
-				add_opinion_modifier = {
-					target = ISR
-					modifier = large_decrease
+			custom_effect_tooltip = FRA_70s_Support_the_PLO_tt
+			hidden_effect = {
+				if = {
+					limit = { country_exists = ISR }
+					ISR = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				}
+				every_country = {
+					limit = {
+						OR = { tag = PAL tag = SAU tag = IRQ tag = EGY }
+						NOT = { has_war_with = ROOT }
+					}
+					add_opinion_modifier = { target = ROOT modifier = small_increase }
 				}
 			}
-			ISR = {
-				add_opinion_modifier = {
-					target = FRA
-					modifier = large_decrease
-				}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 2
 			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Fight_Against_Unemployment
-		completion_reward = {
-		}
 		icon = GFX_industrial_subsidies
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Expand_Agricultural_Credits
 			focus = FRA_70s_Lower_voting_Majority
@@ -1931,21 +2041,23 @@ focus_tree = {
 		completion_reward = {
 			add_timed_idea = {
 				idea = industrial_subsidies
-				days = 1250
+				days = 730
 			}
-			set_variable = { THIS.idea_len_@token:industrial_subsidies = 1250 }
+			set_variable = { THIS.idea_len_@token:industrial_subsidies = 730 }
 			set_variable = { THIS.idea_date_@token:industrial_subsidies = global.num_days }
+			custom_effect_tooltip = FRA_70s_tt_education_up
+			hidden_effect = {
+				if = { limit = { check_variable = { education_level_value < 20 } } increase_education_rate = yes }
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Divorce_Reform
-		completion_reward = {
-		}
 		icon = GFX_paper
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Fight_Against_Unemployment
 			focus = FRA_70s_Support_the_PLO
@@ -1954,18 +2066,17 @@ focus_tree = {
 		x = 19
 		y = 16
 		completion_reward = {
-			add_political_power = 100
+			add_stability = 0.02
+			add_political_power = 25
 		}
 	}
 	focus = {
 		id = FRA_70s_Rights_for_the_Disabled
-		completion_reward = {
-		}
 		icon = GFX_expand_legal_power
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = FRA_70s_Reduce_Working_Hours
 			focus = FRA_70s_Fight_Against_Unemployment
@@ -1974,18 +2085,19 @@ focus_tree = {
 		x = 21
 		y = 16
 		completion_reward = {
-			add_ideas = Rights_for_the_Disabled
+			custom_effect_tooltip = FRA_70s_tt_welfare_up
+			hidden_effect = {
+				if = { limit = { check_variable = { welfare_level_value < 20 } } increase_welfare_rate = yes }
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Reduce_Working_Hours
-		completion_reward = {
-		}
 		icon = GFX_Communist_Reduce_Working_Hours
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Regulate_Private_Sector
 		}
@@ -1995,46 +2107,47 @@ focus_tree = {
 		x = 24
 		y = 15
 		completion_reward = {
-			add_timed_idea = {
-				idea = Reduced_Working_Hours
-				days = 1250
+			if = {
+				limit = { check_variable = { current_workers_policy < 7 } }
+				set_temp_variable = { policy_target_temp = 7 }
+				swap_workers_ideas = yes
 			}
-			set_variable = { THIS.idea_len_@token:Reduced_Working_Hours = 1250 }
-			set_variable = { THIS.idea_date_@token:Reduced_Working_Hours = global.num_days }
+			else = {
+				add_stability = 0.02
+			}
 		}
 	}
 	focus = {
 		id = FRA_70s_Economic_Austerity
-		completion_reward = {
-		}
 		icon = GFX_Cut_Funding
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_End_Press_Wiretapping
 		}
 		x = 11
 		y = 15
+		available = {
+			date > 1976.8.1
+		}
 		completion_reward = {
-			add_timed_idea = {
-				idea = british_austerity_idea
-				days = 2250
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
+			custom_effect_tooltip = FRA_70s_tt_lower_middle_tax_up
+			hidden_effect = {
+				increase_lower_middle_tax_rate = yes
 			}
-			set_variable = { THIS.idea_len_@token:british_austerity_idea = 2250 }
-			set_variable = { THIS.idea_date_@token:british_austerity_idea = global.num_days }
 		}
 	}
 	focus = {
 		id = FRA_70s_Establish_the_UDF
-		completion_reward = {
-		}
-		icon = GFX_goal_unknown
+		icon = GFX_generic_focus_economics_fistful_of_dollars
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = FRA_70s_Economic_Austerity
 		}
@@ -2043,19 +2156,20 @@ focus_tree = {
 		}
 		x = 12
 		y = 16
+		available = {
+			date > 1978.1.1
+		}
 		completion_reward = {
 			country_event = FRA_event.8
 		}
 	}
 	focus = {
 		id = FRA_70s_Expand_Agricultural_Credits
-		completion_reward = {
-		}
-		icon = GFX_agricultural_banks
+		icon = GFX_Prepare_for_a_new_agricultural_era
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = FRA_70s_Decentralization_of_France
 			focus = FRA_70s_Create_Wealth_Tax
@@ -2066,9 +2180,9 @@ focus_tree = {
 		completion_reward = {
 			add_timed_idea = {
 				idea = agri_subsidies
-				days = 2250
+				days = 730
 			}
-			set_variable = { THIS.idea_len_@token:agri_subsidies = 2250 }
+			set_variable = { THIS.idea_len_@token:agri_subsidies = 730 }
 			set_variable = { THIS.idea_date_@token:agri_subsidies = global.num_days }
 		}
 	}

@@ -204,16 +204,11 @@ country_event = {
 #Titos Death Hidden Trigger
 country_event = {
 	id = yug.3
-	immediate = {
-	}
 	hidden = yes
 	is_triggered_only = yes
 	fire_only_once = yes	
 	immediate = {
 		#news_event = news.1024
-		hidden_effect = {
-			retire_character = YUG_josip_broz_tito_old
-		}
 		retire_character = YUG_josip_broz_tito
 		set_country_flag = tito_dead
 		country_event = YUG.79
@@ -1592,62 +1587,150 @@ country_event = {
 
 country_event = {
 	id = YUG_1950s.7
-	immediate = {
-	}
 	title = YUG_1950s.7.t
 	desc = YUG_1950s.7.d
 	picture = GFX_report_BCR_Negotiations_of_berlin
 	is_triggered_only = yes
-	option = {
-		ai_chance = { base = 90 }
-		name = YUG_1950s.7.a		
-		diplomatic_relation = {
-		    country = YUG
-		    relation = non_aggression_pact
-		    active = yes
-		}
-		YUG = {
-			country_event = {
-				id = YUG_1950s.9
-			}
-		}	
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		OR = { tag = TUR tag = GRE }
 	}
 	option = {
+		name = YUG_1950s.7.a
+		ai_chance = { base = 90 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				OR = { tag = TUR tag = GRE }
+			}
+			diplomatic_relation = { country = YUG relation = non_aggression_pact active = yes }
+			YUG = {
+				if = {
+					limit = {
+						ROOT = { tag = TUR }
+					}
+					set_country_flag = YUG_ANKARA_TUR_ACCEPTED
+				}
+				if = {
+					limit = {
+						ROOT = { tag = GRE }
+					}
+					set_country_flag = YUG_ANKARA_GRE_ACCEPTED
+				}
+				country_event = YUG_1950s.9
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.7.b
 		ai_chance = { base = 10 }
-		name = YUG_1950s.7.b		
-	}	
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				OR = { tag = TUR tag = GRE }
+			}
+			YUG = {
+				if = {
+					limit = {
+						ROOT = { tag = TUR }
+					}
+					set_country_flag = YUG_ANKARA_TUR_DECLINED
+				}
+				if = {
+					limit = {
+						ROOT = { tag = GRE }
+					}
+					set_country_flag = YUG_ANKARA_GRE_DECLINED
+				}
+			}
+		}
+	}
 }
 
 country_event = {
 	id = YUG_1950s.8
-	immediate = {
-	}
 	title = YUG_1950s.8.t
 	desc = YUG_1950s.8.d
 	picture = GFX_report_BCR_Negotiations_of_berlin
 	is_triggered_only = yes
-	option = {
-		ai_chance = { base = 90 }
-		name = YUG_1950s.8.a		
-		diplomatic_relation = {
-		    country = YUG
-		    relation = guarantee
-		    active = yes
-		}
-		YUG = {
-			diplomatic_relation = {
-			    country = ROOT
-			    relation = guarantee
-			    active = yes
-			}		
-			country_event = {
-				id = YUG_1950s.9
-			}
-		}	
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		OR = { tag = TUR tag = GRE }
 	}
 	option = {
+		name = YUG_1950s.8.a
+		ai_chance = { base = 90 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				OR = { tag = TUR tag = GRE }
+			}
+			YUG = {
+				if = {
+					limit = {
+						ROOT = { tag = TUR }
+					}
+					set_country_flag = YUG_BLED_TUR_ACCEPTED
+				}
+				if = {
+					limit = {
+						ROOT = { tag = GRE }
+					}
+					set_country_flag = YUG_BLED_GRE_ACCEPTED
+				}
+				if = {
+					limit = {
+						country_exists = TUR
+						country_exists = GRE
+						NOT = { has_war_with = TUR }
+						NOT = { has_war_with = GRE }
+						has_country_flag = YUG_BLED_TUR_ACCEPTED
+						has_country_flag = YUG_BLED_GRE_ACCEPTED
+						NOT = { has_country_flag = YUG_BLED_SETTLED }
+						NOT = { has_global_flag = balkan_pact_formed }
+					}
+					set_country_flag = YUG_BLED_SETTLED
+					set_global_flag = balkan_pact_formed
+					diplomatic_relation = { country = TUR relation = guarantee active = yes }
+					TUR = { diplomatic_relation = { country = YUG relation = guarantee active = yes } }
+					diplomatic_relation = { country = GRE relation = guarantee active = yes }
+					GRE = { diplomatic_relation = { country = YUG relation = guarantee active = yes } }
+					set_temp_variable = { yug_tempvar = 10 }
+					YUG_change_mildef_var = yes
+					country_event = YUG_1950s.9
+				}
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.8.b
 		ai_chance = { base = 10 }
-		name = YUG_1950s.8.b		
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				OR = { tag = TUR tag = GRE }
+			}
+			YUG = {
+				if = {
+					limit = {
+						ROOT = { tag = TUR }
+					}
+					set_country_flag = YUG_BLED_TUR_DECLINED
+				}
+				if = {
+					limit = {
+						ROOT = { tag = GRE }
+					}
+					set_country_flag = YUG_BLED_GRE_DECLINED
+				}
+			}
+		}
 	}
 }
 
@@ -1885,6 +1968,11 @@ country_event = {
 	desc = yug_annex.1.d
 	picture = GFX_YUG_NATO_3
 	is_triggered_only = yes
+	trigger = {
+		tag = SOV
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+	}
 	option = {
 		name = yug_annex.1.a2
 		ai_chance = {
@@ -2072,6 +2160,11 @@ country_event = {
 	desc = yug_annex.25.d
 	picture = GFX_YUG_NATO_3
 	is_triggered_only = yes
+	trigger = {
+		tag = ALB
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+	}
 	option = {
 		name = yug_annex.25.a
 		retire_character = ALB_Enver_Hoxha
@@ -2243,7 +2336,7 @@ news_event = {
 	immediate = {
 	}
 	title = YUG.53.t2
-	desc = YUG.53.d
+	desc = YUG_60s_ev.53.d
 	picture = GFX_Soviet_Nuclear_Test_1
 	major = yes
 	show_major = { CWIC_news_regional = yes }
@@ -2273,7 +2366,7 @@ news_event = {
 	immediate = {
 	}
 	title = YUG.55.t2
-	desc = YUG.55.d
+	desc = YUG_60s_ev.55.d
 	picture = GFX_news_event_tito_dead
 	major = yes
 	show_major = { CWIC_news_regional = yes }
@@ -2303,7 +2396,7 @@ news_event = {
 	immediate = {
 	}
 	title = YUG.57.t2
-	desc = YUG.57.d
+	desc = YUG_60s_ev.57.d
 	picture = GFX_roosevelt_tito
 	major = yes
 	show_major = { CWIC_news_regional = yes }
@@ -2318,7 +2411,7 @@ country_event = {
 	immediate = {
 	}
 	title = YUG.58.t2
-	desc = YUG.58.d
+	desc = YUG_60s_ev.58.d
 	picture = GFX_ENG_nuclear_4
 	is_triggered_only = yes
 	option = {
@@ -2330,7 +2423,7 @@ country_event = {
 		news_event = YUG.53
 	}
 	option = {
-		name = YUG.58.c2
+		name = YUG_60s_ev.58.c
 		news_event = YUG.59
 		every_country = {
 			limit = {
@@ -2349,7 +2442,7 @@ news_event = {
 	immediate = {
 	}
 	title = YUG.59.t2
-	desc = YUG.59.d
+	desc = YUG_60s_ev.59.d
 	picture = GFX_Soviet_Nuclear_Test_1
 	major = yes
 	show_major = { CWIC_news_regional = yes }
@@ -2392,11 +2485,12 @@ country_event = {
 	immediate = {
 	}
 	title = YUG.61.t2
-	desc = YUG.61.d
+	desc = YUG_60s_ev.61.d
 	picture = GFX_Yugov_1
 	is_triggered_only = yes
 	option = {
-		name = YUG.61.a2
+		name = YUG_60s_ev.61.a
+		custom_effect_tooltip = YUG_60s_future_fork_tt
 	}
 }
 
@@ -2577,7 +2671,15 @@ country_event = {
 			}
 		}
 		custom_effect_tooltip = YUG_localisation_croatian_opinion_positive
-		set_temp_variable = { money_change_temp = -25 } cwic_change_money = yes
+		# Paid for with domestic bonds instead of a lump sum.
+		custom_effect_tooltip = YUG_60s_road_bonds_tt
+		hidden_effect = {
+			set_temp_variable = { purchase_amount_temp = 25 }
+			set_temp_variable = { lender_temp = 2 }
+			set_temp_variable = { current_index_temp = 0 }
+			set_temp_variable = { loan_no_payout_temp = 1 }
+			cwic_take_loan = yes
+		}
 		ai_chance = {
 			factor = 30
 		}
@@ -3129,5 +3231,504 @@ country_event = {
 		ai_chance = {
 			factor = 0
 		}
+	}
+}
+
+country_event = {
+	id = YUG_1950s.20
+	title = YUG_1950s.20.t
+	desc = YUG_1950s.20.d
+	picture = GFX_report_BCR_Negotiations_of_berlin
+	is_triggered_only = yes
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		tag = SOV
+	}
+	option = {
+		name = YUG_1950s.20.a
+		ai_chance = { factor = 90 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				tag = SOV
+			}
+			if = {
+				limit = {
+					YUG = { has_country_flag = YUG_BELGRADE_PENDING }
+				}
+				set_variable = { trade_embargo_check^YUG = 0 }
+				every_country = {
+					limit = {
+						is_puppet_of = SOV
+						OR = { tag = BUL tag = ROM tag = HUN tag = ALB tag = CZE tag = POL tag = DDR }
+					}
+					set_variable = { trade_embargo_check^YUG = 0 }
+				}
+				YUG = {
+					set_variable = { trade_embargo_check^SOV = 0 }
+					if = {
+						limit = {
+							country_exists = BUL
+							BUL = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^BUL = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = ROM
+							ROM = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^ROM = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = HUN
+							HUN = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^HUN = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = ALB
+							ALB = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^ALB = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = CZE
+							CZE = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^CZE = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = POL
+							POL = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^POL = 0 }
+					}
+					if = {
+						limit = {
+							country_exists = DDR
+							DDR = { is_puppet_of = SOV }
+						}
+						set_variable = { trade_embargo_check^DDR = 0 }
+					}
+					clr_country_flag = YUG_BELGRADE_PENDING
+					set_country_flag = YUG_BELGRADE_CONSENT
+					add_political_power = 25
+					add_stability = 0.025
+					custom_effect_tooltip = YUG_warsawpact_lift_embargo
+				}
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.20.b
+		ai_chance = { factor = 10 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				tag = SOV
+			}
+			YUG = {
+				if = {
+					limit = {
+						has_country_flag = YUG_BELGRADE_PENDING
+					}
+					clr_country_flag = YUG_BELGRADE_PENDING
+					set_country_flag = YUG_BELGRADE_DECLINED
+				}
+			}
+		}
+	}
+}
+
+country_event = {
+	id = YUG_1950s.21
+	title = YUG_1950s.21.t
+	desc = YUG_1950s.21.d
+	picture = GFX_report_BCR_Negotiations_of_berlin
+	is_triggered_only = yes
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		tag = USA
+	}
+	option = {
+		name = YUG_1950s.21.a
+		ai_chance = { factor = 80 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				tag = USA
+			}
+			if = {
+				limit = {
+					YUG = { NOT = { has_country_flag = YUG_USA_PLAN_LOAN_ACCEPTED } }
+				}
+				save_global_event_target_as = cwic_loan_lender
+				YUG = {
+					set_country_flag = YUG_USA_PLAN_LOAN_ACCEPTED
+					set_temp_variable = { purchase_amount_temp = 1 }
+					set_temp_variable = { lender_temp = 11 }
+					set_temp_variable = { loan_years_temp = 15 }
+					set_temp_variable = { loan_interest_temp = 3 }
+					set_temp_variable = { loan_no_payout_temp = 0 }
+					cwic_take_loan = yes
+				}
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.21.b
+		ai_chance = { factor = 20 }
+	}
+}
+
+country_event = {
+	id = YUG_1950s.22
+	title = YUG_1950s.22.t
+	desc = YUG_1950s.22.d
+	picture = GFX_report_BCR_Negotiations_of_berlin
+	is_triggered_only = yes
+	trigger = {
+		country_exists = YUG
+		NOT = { has_war_with = YUG }
+		tag = SOV
+	}
+	option = {
+		name = YUG_1950s.22.a
+		ai_chance = { factor = 80 }
+		if = {
+			limit = {
+				country_exists = YUG
+				NOT = { has_war_with = YUG }
+				tag = SOV
+			}
+			if = {
+				limit = {
+					YUG = { NOT = { has_country_flag = YUG_SOV_PLAN_LOAN_ACCEPTED } }
+				}
+				save_global_event_target_as = cwic_loan_lender
+				YUG = {
+					set_country_flag = YUG_SOV_PLAN_LOAN_ACCEPTED
+					set_temp_variable = { purchase_amount_temp = 1 }
+					set_temp_variable = { lender_temp = 11 }
+					set_temp_variable = { loan_years_temp = 15 }
+					set_temp_variable = { loan_interest_temp = 2 }
+					set_temp_variable = { loan_no_payout_temp = 0 }
+					cwic_take_loan = yes
+				}
+			}
+		}
+	}
+	option = {
+		name = YUG_1950s.22.b
+		ai_chance = { factor = 20 }
+	}
+}
+
+#############################################################################
+# 1960s tree (60s_YUG): two-ended diplomacy events, YUG.300 to YUG.314.
+#############################################################################
+
+# Belgrade offers development aid. ROOT = recipient, FROM = YUG.
+country_event = {
+	id = YUG.300
+	title = YUG_60s_ev.300.t
+	desc = YUG_60s_ev.300.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.300.a
+		capital_scope = {
+			set_temp_variable = { development_progress_change = 10 }
+			YUG_60s_add_development = yes
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = { country_event = { id = YUG.301 days = 1 } }
+		ai_chance = {
+			base = 80
+			modifier = { factor = 0 has_war_with = FROM }
+			modifier = { factor = 0.25 has_opinion = { target = FROM value < -25 } }
+		}
+	}
+	option = {
+		name = YUG_60s_ev.300.b
+		FROM = { country_event = { id = YUG.302 days = 1 } }
+		ai_chance = { base = 20 }
+	}
+}
+
+# Aid accepted. ROOT = YUG, FROM = recipient.
+country_event = {
+	id = YUG.301
+	title = YUG_60s_ev.301.t
+	desc = YUG_60s_ev.301.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.301.a
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+	}
+}
+
+# Aid declined. ROOT = YUG, FROM = recipient.
+country_event = {
+	id = YUG.302
+	title = YUG_60s_ev.302.t
+	desc = YUG_60s_ev.302.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.302.a
+		add_political_power = 15
+	}
+}
+
+# Nuclear cooperation proposal. ROOT = partner, FROM = YUG.
+country_event = {
+	id = YUG.303
+	title = YUG_60s_ev.303.t
+	desc = YUG_60s_ev.303.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.303.a
+		add_tech_bonus = {
+			name = YUG_60s_nuclear_cooperation
+			bonus = 0.5
+			uses = 1
+			category = nuclear_reactor
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = { country_event = { id = YUG.304 days = 1 } }
+		ai_chance = {
+			base = 70
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = {
+		name = YUG_60s_ev.303.b
+		FROM = { country_event = { id = YUG.305 days = 1 } }
+		ai_chance = { base = 30 }
+	}
+}
+
+# Nuclear partner agreed. ROOT = YUG.
+country_event = {
+	id = YUG.304
+	title = YUG_60s_ev.304.t
+	desc = YUG_60s_ev.304.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.304.a
+		set_country_flag = YUG_60s_nuclear_partner
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		custom_effect_tooltip = YUG_60s_nuclear_partner_tt
+	}
+}
+
+# Nuclear partner refused. ROOT = YUG.
+country_event = {
+	id = YUG.305
+	title = YUG_60s_ev.305.t
+	desc = YUG_60s_ev.305.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.305.a
+		add_political_power = 15
+	}
+}
+
+# Belgrade asks to join the Warsaw Pact. ROOT = SOV, FROM = YUG.
+country_event = {
+	id = YUG.306
+	title = YUG_60s_ev.306.t
+	desc = YUG_60s_ev.306.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.306.a
+		if = {
+			limit = { is_faction_leader = yes FROM = { is_in_faction = no } }
+			add_to_faction = FROM
+		}
+		set_autonomy = {
+			target = FROM
+			autonomy_state = autonomy_easternbloc
+		}
+		FROM = {
+			COMECON_member_join = yes
+			set_temp_variable = { New_sphere_leader = SOV.id }
+			add_to_sphere = yes
+			set_country_flag = YUG_60s_in_warsaw_pact
+			country_event = { id = YUG.307 days = 1 }
+		}
+		ai_chance = {
+			base = 90
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+	}
+	option = {
+		name = YUG_60s_ev.306.b
+		FROM = { country_event = { id = YUG.308 days = 1 } }
+		ai_chance = { base = 10 }
+	}
+}
+
+# Warsaw Pact accepted. ROOT = YUG.
+country_event = {
+	id = YUG.307
+	title = YUG_60s_ev.307.t
+	desc = YUG_60s_ev.307.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.307.a
+		add_opinion_modifier = { target = SOV modifier = medium_increase }
+	}
+}
+
+# Warsaw Pact refused. ROOT = YUG.
+country_event = {
+	id = YUG.308
+	title = YUG_60s_ev.308.t
+	desc = YUG_60s_ev.308.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.308.a
+		set_country_flag = YUG_60s_warsaw_pact_refused
+		add_opinion_modifier = { target = FROM modifier = small_decrease }
+		add_stability = -0.03
+	}
+}
+
+# Invitation to the Belgrade Conference of Non-Aligned Countries. ROOT = invitee, FROM = YUG.
+country_event = {
+	id = YUG.309
+	title = YUG_60s_ev.309.t
+	desc = YUG_60s_ev.309.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.309.a
+		if = {
+			limit = { NOT = { has_idea = non_aligned_movement_member_idea } }
+			add_ideas = non_aligned_movement_member_idea
+		}
+		set_country_flag = non_aligned_movement_member
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = { country_event = { id = YUG.310 days = 1 } }
+		ai_chance = {
+			base = 70
+			modifier = { factor = 0 has_war_with = FROM }
+			modifier = { factor = 0.2 is_subject = yes }
+		}
+	}
+	option = {
+		name = YUG_60s_ev.309.b
+		FROM = { country_event = { id = YUG.311 days = 1 } }
+		ai_chance = { base = 30 }
+	}
+}
+
+# Invitee joined the movement. ROOT = YUG.
+country_event = {
+	id = YUG.310
+	title = YUG_60s_ev.310.t
+	desc = YUG_60s_ev.310.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.310.a
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		add_political_power = 10
+	}
+}
+
+# Invitee stayed away. ROOT = YUG.
+country_event = {
+	id = YUG.311
+	title = YUG_60s_ev.311.t
+	desc = YUG_60s_ev.311.d
+	picture = GFX_Yugov_1
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.311.a
+		add_opinion_modifier = { target = FROM modifier = small_decrease }
+	}
+}
+
+# Belgrade asks Washington for credit. ROOT = USA, FROM = YUG.
+country_event = {
+	id = YUG.312
+	title = YUG_60s_ev.312.t
+	desc = YUG_60s_ev.312.d
+	picture = GFX_roosevelt_tito
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.312.a
+		save_global_event_target_as = cwic_loan_lender
+		FROM = {
+			set_temp_variable = { purchase_amount_temp = 1 }
+			set_temp_variable = { lender_temp = 11 }
+			set_temp_variable = { loan_years_temp = 15 }
+			set_temp_variable = { loan_interest_temp = 2 }
+			set_temp_variable = { loan_no_payout_temp = 0 }
+			cwic_take_loan = yes
+			add_timed_idea = { idea = Extensive_American_Economic_Aid days = 365 }
+			set_variable = { THIS.idea_len_@token:Extensive_American_Economic_Aid = 365 }
+			set_variable = { THIS.idea_date_@token:Extensive_American_Economic_Aid = global.num_days }
+			set_country_flag = YUG_60s_us_credit_accepted
+			country_event = { id = YUG.313 days = 1 }
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		ai_chance = {
+			base = 80
+			modifier = { factor = 0 has_war_with = FROM }
+			modifier = { factor = 0.2 FROM = { check_variable = { Sphere_Leader = SOV.id } } }
+		}
+	}
+	option = {
+		name = YUG_60s_ev.312.b
+		FROM = { country_event = { id = YUG.314 days = 1 } }
+		ai_chance = { base = 20 }
+	}
+}
+
+# US credit granted. ROOT = YUG.
+country_event = {
+	id = YUG.313
+	title = YUG_60s_ev.313.t
+	desc = YUG_60s_ev.313.d
+	picture = GFX_roosevelt_tito
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.313.a
+		add_opinion_modifier = { target = USA modifier = small_increase }
+	}
+}
+
+# US credit refused. ROOT = YUG.
+country_event = {
+	id = YUG.314
+	title = YUG_60s_ev.314.t
+	desc = YUG_60s_ev.314.d
+	picture = GFX_roosevelt_tito
+	is_triggered_only = yes
+	option = {
+		name = YUG_60s_ev.314.a
+		set_country_flag = YUG_60s_us_credit_refused
+		add_political_power = 15
 	}
 }

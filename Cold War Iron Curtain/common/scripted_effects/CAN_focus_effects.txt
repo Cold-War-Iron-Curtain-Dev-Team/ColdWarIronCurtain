@@ -1,0 +1,79 @@
+# Canada 1950s tree (1950s_CAN) helpers. None take inputs.
+
+# Election victory focuses: the winning party's programme replaces any other party's.
+# A party that already holds its own programme (level 1 or 2) keeps it.
+CAN_adopt_ccf_programme = {
+	if = {
+		limit = { NOT = { has_idea = CAN_ccf_programme has_idea = CAN_ccf_programme_2 } }
+		remove_ideas = CAN_liberal_programme
+		remove_ideas = CAN_liberal_programme_2
+		remove_ideas = CAN_pc_programme
+		remove_ideas = CAN_pc_programme_2
+		add_ideas = CAN_ccf_programme
+	}
+}
+CAN_adopt_liberal_programme = {
+	if = {
+		limit = { NOT = { has_idea = CAN_liberal_programme has_idea = CAN_liberal_programme_2 } }
+		remove_ideas = CAN_ccf_programme
+		remove_ideas = CAN_ccf_programme_2
+		remove_ideas = CAN_pc_programme
+		remove_ideas = CAN_pc_programme_2
+		add_ideas = CAN_liberal_programme
+	}
+}
+CAN_adopt_pc_programme = {
+	if = {
+		limit = { NOT = { has_idea = CAN_pc_programme has_idea = CAN_pc_programme_2 } }
+		remove_ideas = CAN_ccf_programme
+		remove_ideas = CAN_ccf_programme_2
+		remove_ideas = CAN_liberal_programme
+		remove_ideas = CAN_liberal_programme_2
+		add_ideas = CAN_pc_programme
+	}
+}
+
+# Branch capstones: upgrade the party's programme if that party still holds it.
+CAN_upgrade_ccf_programme = {
+	if = {
+		limit = { has_idea = CAN_ccf_programme }
+		swap_ideas = { remove_idea = CAN_ccf_programme add_idea = CAN_ccf_programme_2 }
+	}
+	else_if = {
+		limit = { NOT = { has_idea = CAN_ccf_programme_2 } }
+		custom_effect_tooltip = CAN_programme_not_held_tt
+	}
+}
+CAN_upgrade_liberal_programme = {
+	if = {
+		limit = { has_idea = CAN_liberal_programme }
+		swap_ideas = { remove_idea = CAN_liberal_programme add_idea = CAN_liberal_programme_2 }
+	}
+	else_if = {
+		limit = { NOT = { has_idea = CAN_liberal_programme_2 } }
+		custom_effect_tooltip = CAN_programme_not_held_tt
+	}
+}
+CAN_upgrade_pc_programme = {
+	if = {
+		limit = { has_idea = CAN_pc_programme }
+		swap_ideas = { remove_idea = CAN_pc_programme add_idea = CAN_pc_programme_2 }
+	}
+	else_if = {
+		limit = { NOT = { has_idea = CAN_pc_programme_2 } }
+		custom_effect_tooltip = CAN_programme_not_held_tt
+	}
+}
+
+# Housing focuses: development progress in the three largest cities (Toronto, Montreal, Vancouver).
+CAN_city_housing_development = {
+	every_owned_state = {
+		limit = {
+			OR = { state = 682 state = 1623 state = 473 }
+			is_controlled_by = ROOT
+		}
+		custom_effect_tooltip = CAN_dev_10_tt
+		set_temp_variable = { development_progress_change = 10 }
+		cwic_add_development_progress = yes
+	}
+}

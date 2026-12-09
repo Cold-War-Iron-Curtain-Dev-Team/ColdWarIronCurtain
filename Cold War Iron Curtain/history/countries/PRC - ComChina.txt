@@ -158,6 +158,7 @@ recruit_character = PRC_Hu_Juewen
 recruit_character = PRC_Xu_Deheng
 recruit_character = PRC_CPC_Other_Factions
 recruit_character = PRC_Leaders_of_the_Democratic_Parties
+recruit_character = PRC_Deng_Liqun
 
 add_to_array = {
     array = SOV.disputed_countries
@@ -384,7 +385,7 @@ add_to_array = {
 	#PRC_Pop_Unlock_effect = yes
 }
 1950.2.1 = {
-	white_peace = CHI	#Superceding Comment: Was Causing a CTD in 1980 SWF # commented to avoid error in 1960 start ("white_peace: not valid before game start, such as in history scripts")
+	diplomatic_relation = { country = CHI relation = war_relation active = no }	# replaces white_peace (invalid in history scripts)
 	#solution method
 	#annex_country = {
 	#	target = CHI
@@ -509,9 +510,7 @@ add_to_array = {
 		chemistry_I = 1
 		ww_pc = 1
 		hardware_I = 1
-		hardware_II = 1
 		hardware_III = 1
-		software_I = 1
 		software_II = 1
 		radio = 1
 		radar_0 = 1
@@ -531,7 +530,6 @@ add_to_array = {
 		
 		advanced_rocket_engines = 1
 		srbm1 = 1
-		srbm2 = 1
 
 		## Space ##
 		#liquid_propelled_rocket = 1
@@ -1059,12 +1057,37 @@ add_to_array = {
 	}
 }
 1980.1.1 = {
+	# 1980 OOB equipment tech prerequisites
+	set_technology = {
+		jet_CAS2 = 1
+		jet_CAS3 = 1
+		jet_light2 = 1
+		jet_light3 = 1
+		jet_multirole5 = 1
+		jet_multirole6 = 1
+		jet_tactical_bomber3 = 1
+		jet_tactical_bomber4 = 1
+		popup = no
+	}
+
 	set_research_slots = 3
 	oob = "PRC_1980"
 	set_air_oob = PRC_1980_air
+	set_technology = {
+		ww_submarines = 1
+		sub_hull_small_single_2 = 1
+		sub_hull_large_single_2 = 1
+	}
 	if = {
 		limit = {
 			has_dlc = "Man the Guns"
+		}
+		set_technology = {
+			screen_hull_medium_0 = 1
+			screen_hull_medium_1 = 1
+			screen_hull_medium_2 = 1
+			screen_hull_heavy_1 = 1
+			popup = no
 		}
 		set_naval_oob = "PRC_1980_naval_mtg"
 		else = {
@@ -1084,7 +1107,7 @@ add_to_array = {
 				fixed_ship_air_radar_slot = A2A_navalradar_1
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_2
 				fixed_sonar_slot = maritime_sonar_1
-				fixed_ship_engine_slot = screen_engine_1
+				fixed_ship_engine_slot = ship_engine_1
 				fixed_ship_countermeasure_slot = countermeasures_1
 				front_1_custom_slot = ship_armament_asm_0
 				front_2_custom_slot = ship_SAM_mid_range_0
@@ -1102,7 +1125,7 @@ add_to_array = {
 				fixed_ship_air_radar_slot = A2A_navalradar_2
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_3
 				fixed_sonar_slot = maritime_sonar_2
-				fixed_ship_engine_slot = screen_engine_1
+				fixed_ship_engine_slot = ship_engine_1
 				fixed_ship_countermeasure_slot = countermeasures_2
 				front_1_custom_slot = ship_armament_asm_0
 				front_2_custom_slot = ship_SAM_mid_range_0
@@ -1120,7 +1143,7 @@ add_to_array = {
 				fixed_ship_air_radar_slot = A2A_navalradar_0
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_0
 				fixed_sonar_slot = sonar_ww
-				fixed_ship_engine_slot = screen_engine_ww
+				fixed_ship_engine_slot = ship_engine_ww
 				fixed_ship_asw_slot = torpedo_ww
 				front_1_custom_slot = ship_armament_medium_ww
 				front_2_custom_slot = ship_AA_gun_1
@@ -1137,7 +1160,7 @@ add_to_array = {
 				fixed_ship_air_radar_slot = A2A_navalradar_0
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_2
 				fixed_sonar_slot = maritime_sonar_0
-				fixed_ship_engine_slot = screen_engine_light_1
+				fixed_ship_engine_slot = ship_engine_1
 				fixed_ship_asw_slot = torpedo_ww
 				fixed_ship_countermeasure_slot = countermeasures_1
 				front_1_custom_slot = ship_armament_medium_1
@@ -1155,7 +1178,7 @@ add_to_array = {
 				fixed_ship_air_radar_slot = A2A_navalradar_1
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_2
 				fixed_sonar_slot = maritime_sonar_1
-				fixed_ship_engine_slot = screen_engine_light_1
+				fixed_ship_engine_slot = ship_engine_1
 				fixed_ship_asw_slot = torpedo_small_1
 				fixed_ship_countermeasure_slot = countermeasures_2
 				front_1_custom_slot = ship_armament_medium_2
@@ -1173,8 +1196,8 @@ add_to_array = {
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_1
 				fixed_sonar_slot = maritime_sonar_0
 				fixed_ship_engine_slot = sub_engine_ww
-				front_1_custom_slot = sub_torpedo_small_1
-				mid_1_custom_slot = sub_torpedo_small_1
+				front_1_custom_slot = torpedo_small_1
+				mid_1_custom_slot = torpedo_small_1
 			}
 		}
 		create_equipment_variant = {
@@ -1185,9 +1208,31 @@ add_to_array = {
 			modules = {
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_3
 				fixed_sonar_slot = maritime_sonar_1
-				fixed_ship_engine_slot = sub_engine_alpha_2
-				front_1_custom_slot = sub_torpedo_small_2
-				front_2_custom_slot = sub_torpedo_large_2
+				fixed_ship_engine_slot = sub_engine_2
+				front_1_custom_slot = torpedo_small_2
+				front_2_custom_slot = torpedo_large_2
+			}
+		}
+		create_equipment_variant = {
+			name = "Type 031"
+			type = sub_hull_large_single_2
+			parent_version = 0
+			modules = {
+				fixed_ship_surface_radar_slot = maritime_ta_fcs_2
+				fixed_sonar_slot = maritime_sonar_1
+				fixed_ship_engine_slot = sub_engine_2
+				front_1_custom_slot = torpedo_small_2
+			}
+		}
+		create_equipment_variant = {
+			name = "Type 091"
+			type = sub_hull_large_single_2
+			parent_version = 0
+			modules = {
+				fixed_ship_surface_radar_slot = maritime_ta_fcs_3
+				fixed_sonar_slot = maritime_sonar_2
+				fixed_ship_engine_slot = sub_nuclear_engine_0
+				front_1_custom_slot = torpedo_small_2
 			}
 		}
 
@@ -1200,7 +1245,7 @@ add_to_array = {
 				fixed_ship_air_radar_slot = A2A_navalradar_1
 				fixed_ship_surface_radar_slot = maritime_ta_fcs_3
 				fixed_sonar_slot = maritime_sonar_1
-				fixed_ship_engine_slot = screen_engine_light_1
+				fixed_ship_engine_slot = ship_engine_1
 				fixed_ship_asw_slot = torpedo_small_2
 				fixed_ship_countermeasure_slot = countermeasures_3
 				front_1_custom_slot = ship_armament_medium_2

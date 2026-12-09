@@ -38,9 +38,8 @@ country_event = { # Adopting the Rand
     }
 }
 
-country_event = { # The Monarchy Refferendum
+country_event = { # The Republic Referendum is called
     id = Refferendum_SAF.0
-    immediate = { }
     title = Refferendum_SAF.0.t
     desc = Refferendum_SAF.0.d
 
@@ -48,7 +47,21 @@ country_event = { # The Monarchy Refferendum
 
     option = {
         name = Refferendum_SAF.0.a
-        set_global_flag = SAF_Refferendum_Yes
+        custom_effect_tooltip = SAF_60s_ref_start_tt
+        hidden_effect = {
+            if = {
+                limit = { OR = { has_government = Liberal_Conservatism has_government = conservative } }
+                set_variable = { Refferendum_Support = 0.47 }
+            }
+            else = {
+                set_variable = { Refferendum_Support = 0.51 }
+            }
+            if = {
+                limit = { has_country_flag = SAF_republic_movement }
+                add_to_variable = { Refferendum_Support = 0.01 }
+            }
+            country_event = { id = Refferendum_SAF.12 days = 150 }
+        }
     }
 }
 
@@ -156,52 +169,112 @@ country_event = { # Arresting SWAPO Politicians
     }
 }
 
-country_event = { # The Economic Cooperation Promotion Loan Fund - Malawi
+country_event = { # The Economic Co-operation Promotion Loan Fund - Malawi
     id = SAF_ECON.1
-    immediate = { }
     title = SAF_ECON.1.t
     desc = SAF_ECON.1.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_ECON.1.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        capital_scope = {
+            set_temp_variable = { development_progress_change = 5 }
+            cwic_add_development_progress = yes
+        }
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+    }
+    option = { # decline
+        name = SAF_ECON.1.b
+        ai_chance = {
+            base = 30
+        }
+        add_opinion_modifier = { target = FROM modifier = small_decrease }
     }
 }
-country_event = { # The Economic Cooperation Promotion Loan Fund - Lesotho
+country_event = { # The Economic Co-operation Promotion Loan Fund - Lesotho
     id = SAF_ECON.2
-    immediate = { }
     title = SAF_ECON.2.t
     desc = SAF_ECON.2.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_ECON.2.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        capital_scope = {
+            set_temp_variable = { development_progress_change = 5 }
+            cwic_add_development_progress = yes
+        }
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+    }
+    option = { # decline
+        name = SAF_ECON.2.b
+        ai_chance = {
+            base = 30
+        }
+        add_opinion_modifier = { target = FROM modifier = small_decrease }
     }
 }
-country_event = { # The Economic Cooperation Promotion Loan Fund - Swaziland
+country_event = { # The Economic Co-operation Promotion Loan Fund - Swaziland
     id = SAF_ECON.3
-    immediate = { }
     title = SAF_ECON.3.t
     desc = SAF_ECON.3.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_ECON.3.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        capital_scope = {
+            set_temp_variable = { development_progress_change = 5 }
+            cwic_add_development_progress = yes
+        }
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+    }
+    option = { # decline
+        name = SAF_ECON.3.b
+        ai_chance = {
+            base = 30
+        }
+        add_opinion_modifier = { target = FROM modifier = small_decrease }
     }
 }
-country_event = { # The Economic Cooperation Promotion Loan Fund - Botswana
+country_event = { # The Economic Co-operation Promotion Loan Fund - Botswana
     id = SAF_ECON.4
-    immediate = { }
     title = SAF_ECON.4.t
     desc = SAF_ECON.4.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_ECON.4.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        capital_scope = {
+            set_temp_variable = { development_progress_change = 5 }
+            cwic_add_development_progress = yes
+        }
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+    }
+    option = { # decline
+        name = SAF_ECON.4.b
+        ai_chance = {
+            base = 30
+        }
+        add_opinion_modifier = { target = FROM modifier = small_decrease }
     }
 }
 country_event = { # The Economic Cooperation Promotion Loan Fund - South Africa
@@ -427,31 +500,34 @@ country_event = { # Re-Apply to the Commonwealth as a Republic
         name = SAF_Republic.2.a
     }
 }
-country_event = { # South Africa Applies to the Commonwealth - fires as england
+country_event = { # South Africa re-applies to the Commonwealth - fires as England
     id = SAF_Republic.3
-    immediate = { }
     title = SAF_Republic.3.t
     desc = SAF_Republic.3.d
 
     is_triggered_only = yes
 
-    option = {
-        name = SAF_Republic.3.a # accept
-        SAF = {
-            country_event = SAF_Republic.4 
-        }
+    option = { # accept
+        name = SAF_Republic.3.a
         ai_chance = {
             base = 10
         }
+        FROM = {
+            set_country_flag = SAF_60s_commonwealth_accepted
+            country_event = SAF_Republic.4
+        }
+        news_event = SAF_Republic.6
     }
-    option = {
-        name = SAF_republic.3.b # decline
+    option = { # decline
+        name = SAF_Republic.3.b
         ai_chance = {
             base = 90
         }
-        SAF = {
+        FROM = {
+            set_country_flag = SAF_60s_commonwealth_rejected
             country_event = SAF_Republic.5
         }
+        news_event = SAF_Republic.7
     }
 }
 country_event = { # South Africa Applies to the Commonwealth - England accepts
@@ -552,9 +628,8 @@ country_event = { # Condemning the Winds of Change Address
         name = Refferendum_SAF.4.a
     }
 }
-country_event = { # South Africa Condemns Our Government - fires as england
+country_event = { # South Africa condemns our government - fires as England
     id = Refferendum_SAF.5
-    immediate = { }
     title = Refferendum_SAF.5.t
     desc = Refferendum_SAF.5.d
 
@@ -562,6 +637,7 @@ country_event = { # South Africa Condemns Our Government - fires as england
 
     option = {
         name = Refferendum_SAF.5.a
+        add_opinion_modifier = { target = FROM modifier = small_decrease }
     }
 }
 country_event = { # Om Suid Afrika Blank te hou
@@ -797,9 +873,8 @@ country_event = { # Recognizing Rhodesia
         name = SAF_Rhodesia.3.a
     }
 }
-country_event = { # South Africa Recognizes Our Independence - fires as rhodesia
+country_event = { # South Africa recognises our independence - fires as Rhodesia
     id = SAF_Rhodesia.4
-    immediate = { }
     title = SAF_Rhodesia.4.t
     desc = SAF_Rhodesia.4.d
 
@@ -807,6 +882,9 @@ country_event = { # South Africa Recognizes Our Independence - fires as rhodesia
 
     option = {
         name = SAF_Rhodesia.4.a
+        set_country_flag = SAF_recognized_rhodesia
+        add_opinion_modifier = { target = FROM modifier = medium_increase }
+        FROM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
     }
 }
 country_event = { # South African Advisors Arrive - fires as rhodesia
@@ -882,16 +960,35 @@ country_event = { # The Portugese Colonial Wars
         name = SAF_Portugal.0.a
     }
 }
-country_event = { # South Africa Offers to Deploy Auxillary Military Police to Southern Mozambique - fires as portugal
+country_event = { # South Africa offers auxiliary police for southern Mozambique - fires as Portugal
     id = SAF_Portugal.1
-    immediate = { }
     title = SAF_Portugal.1.t
     desc = SAF_Portugal.1.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Portugal.1.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+        FROM = {
+            set_country_flag = SAF_60s_police_in_mozambique
+            army_experience = 5
+            country_event = SAF_Portugal.2
+        }
+    }
+    option = { # decline
+        name = SAF_Portugal.1.b
+        ai_chance = {
+            base = 30
+        }
+        FROM = {
+            set_country_flag = SAF_60s_por_police_refused
+            country_event = SAF_Portugal.3
+        }
     }
 }
 country_event = { # Portugal Accepts the Offer
@@ -918,16 +1015,35 @@ country_event = { # Portugal Declines
         name = SAF_Portugal.3.a
     }
 }
-country_event = { # South Africa Offers to Aid in Our Cause (Bombings, Intelligence Etc) - fires as portugal
+country_event = { # South Africa offers to aid our cause in Angola - fires as Portugal
     id = SAF_Portugal.4
-    immediate = { }
     title = SAF_Portugal.4.t
     desc = SAF_Portugal.4.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Portugal.4.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        army_experience = 5
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+        FROM = {
+            set_country_flag = SAF_60s_aid_angola
+            country_event = SAF_Portugal.5
+        }
+    }
+    option = { # decline
+        name = SAF_Portugal.4.b
+        ai_chance = {
+            base = 30
+        }
+        FROM = {
+            set_country_flag = SAF_60s_aid_angola_refused
+            country_event = SAF_Portugal.6
+        }
     }
 }
 country_event = { # Portugal Accepts Our Offer
@@ -991,9 +1107,8 @@ country_event = { # The Alcora Exercise
         name = Alcora_Exercise.0.a
     }
 }
-country_event = { # The Alcora Exercise (join or not) - fires as portugal and rhodesia
+country_event = { # The Alcora Exercise (join or not) - fires as Portugal and Rhodesia
     id = Alcora_Exercise.1
-    immediate = { }
     title = {
         text = Alcora_Exercise.1.t.a
         trigger = {
@@ -1003,7 +1118,7 @@ country_event = { # The Alcora Exercise (join or not) - fires as portugal and rh
     title = {
         text = Alcora_Exercise.1.t.b
         trigger = {
-            tag = ZIM
+            NOT = { tag = POR }
         }
     }
     desc = Alcora_Exercise.1.d
@@ -1011,50 +1126,58 @@ country_event = { # The Alcora Exercise (join or not) - fires as portugal and rh
     is_triggered_only = yes
 
     option = {
-        name = Alcora_Exercise.1.a # POR Accept
+        name = Alcora_Exercise.1.a # Portugal accepts
         trigger = {
             tag = POR
-        }
-        SAF = {
-            country_event = Alcora_Exercise.2
         }
         ai_chance = {
             base = 90
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        set_country_flag = SAF_alcora_member
+        give_military_access = FROM
+        FROM = {
+            give_military_access = ROOT
+            country_event = Alcora_Exercise.2
         }
     }
     option = {
-        name = Alcora_Exercise.1.b # POR decline
-        ai_chance = {
-            base = 10
-        }
+        name = Alcora_Exercise.1.b # Portugal declines
         trigger = {
             tag = POR
         }
-        SAF = {
+        ai_chance = {
+            base = 10
+        }
+        FROM = {
             country_event = Alcora_Exercise.3
         }
     }
     option = {
-        name = Alcora_Exercise.1.c # rhoedsia Accept
+        name = Alcora_Exercise.1.c # Rhodesia accepts
         trigger = {
-            tag = ZIM
-        }
-        SAF = {
-            country_event = Alcora_Exercise.4
+            NOT = { tag = POR }
         }
         ai_chance = {
             base = 90
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        set_country_flag = SAF_alcora_member
+        give_military_access = FROM
+        FROM = {
+            give_military_access = ROOT
+            country_event = Alcora_Exercise.4
         }
     }
     option = {
-        name = Alcora_Exercise.1.d # rhoedsia decline
+        name = Alcora_Exercise.1.e # Rhodesia declines
+        trigger = {
+            NOT = { tag = POR }
+        }
         ai_chance = {
             base = 10
         }
-        trigger = {
-            tag = ZIM
-        }
-        SAF = {
+        FROM = {
             country_event = Alcora_Exercise.5
         }
     }
@@ -1146,16 +1269,34 @@ country_event = { # Encouraging Israeli Trade Ties
         name = SAF_Six_Days_War.2.a
     }
 }
-country_event = { # An Offer from South Africa - fires as israel
+country_event = { # An offer of trade from South Africa - fires as Israel
     id = SAF_Six_Days_War.3
-    immediate = { }
     title = SAF_Six_Days_War.3.t
     desc = SAF_Six_Days_War.3.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Six_Days_War.3.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        add_ideas = trade_treaty_SAF
+        FROM = {
+            add_ideas = trade_treaty_ISR
+            set_country_flag = SAF_60s_israel_trade
+            country_event = SAF_Six_Days_War.4
+        }
+    }
+    option = { # decline
+        name = SAF_Six_Days_War.3.b
+        ai_chance = {
+            base = 30
+        }
+        FROM = {
+            country_event = SAF_Six_Days_War.5
+        }
     }
 }
 country_event = { # Israel accepts deeper trade ties
@@ -1194,16 +1335,35 @@ country_event = { # The French Connection (Using French Connections to Deepen Is
         name = SAF_Six_Days_War.6.a
     }
 }
-country_event = { # Military Cooperation offer with South Africa - fires as Israel
+country_event = { # An offer of military cooperation from South Africa - fires as Israel
     id = SAF_Six_Days_War.7
-    immediate = { }
     title = SAF_Six_Days_War.7.t
     desc = SAF_Six_Days_War.7.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Six_Days_War.7.a
+        ai_chance = {
+            base = 60
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        set_country_flag = SAF_60s_israel_military_ties
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+        FROM = {
+            set_country_flag = SAF_60s_israel_military_ties
+            navy_experience = 10
+            country_event = SAF_Six_Days_War.8
+        }
+    }
+    option = { # decline
+        name = SAF_Six_Days_War.7.b
+        ai_chance = {
+            base = 40
+        }
+        FROM = {
+            country_event = SAF_Six_Days_War.9
+        }
     }
 }
 country_event = { # Israel agrees to cooperation
@@ -1255,16 +1415,34 @@ country_event = { # Clandestine Cooperaiton with Swaziland
         name = SAF_Outward_Policy.7.a
     }
 }
-country_event = { # South Africa Proposes Clandestine Cooperation - fires as Swaziland
+country_event = { # South Africa proposes clandestine cooperation - fires as Swaziland
     id = SAF_Outward_Policy.8
-    immediate = { }
     title = SAF_Outward_Policy.8.t
     desc = SAF_Outward_Policy.8.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Outward_Policy.8.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        set_country_flag = SAF_60s_swaziland_pact
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+        FROM = {
+            set_country_flag = SAF_60s_swaziland_pact
+            country_event = SAF_Outward_Policy.9
+        }
+    }
+    option = { # decline
+        name = SAF_Outward_Policy.8.b
+        ai_chance = {
+            base = 30
+        }
+        FROM = {
+            country_event = SAF_Outward_Policy.10
+        }
     }
 }
 country_event = { # Swaziland Agrees
@@ -1303,16 +1481,40 @@ country_event = { # The Oxbow Malibamtso Proposal
         name = SAF_Outward_Policy.2.a
     }
 }
-country_event = { # South Africa Approves the Oxbow Malibamtso Proposal - fires as lesotho
+country_event = { # South Africa backs the Oxbow-Malibamatso scheme - fires as Lesotho
     id = SAF_Outward_Policy.3
-    immediate = { }
     title = SAF_Outward_Policy.3.t
     desc = SAF_Outward_Policy.3.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Outward_Policy.3.a
+        ai_chance = {
+            base = 70
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        capital_scope = {
+            set_temp_variable = { development_progress_change = 10 }
+            cwic_add_development_progress = yes
+        }
+        news_event = SAF_Outward_Policy.1
+        FROM = {
+            set_country_flag = SAF_60s_oxbow_agreed
+            if = {
+                limit = { 1233 = { is_owned_and_controlled_by = FROM } }
+                1233 = { terraforming_or_something_idk = yes }
+            }
+        }
+    }
+    option = { # decline
+        name = SAF_Outward_Policy.3.b
+        ai_chance = {
+            base = 30
+        }
+        FROM = {
+            set_country_flag = SAF_60s_oxbow_refused
+        }
     }
 }
 country_event = { # A Visit from Banda
@@ -1327,9 +1529,8 @@ country_event = { # A Visit from Banda
         name = SAF_Outward_Policy.4.a
     }
 }
-country_event = { # Visting South Africa - fires as malawi
+country_event = { # Visiting South Africa - fires as Malawi
     id = SAF_Outward_Policy.5
-    immediate = { }
     title = SAF_Outward_Policy.5.t
     desc = SAF_Outward_Policy.5.d
 
@@ -1337,6 +1538,9 @@ country_event = { # Visting South Africa - fires as malawi
 
     option = {
         name = SAF_Outward_Policy.5.a
+        set_country_flag = SAF_60s_banda_visit
+        add_opinion_modifier = { target = FROM modifier = small_increase }
+        FROM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
     }
 }
 country_event = { # The Southern African Customs Union Agreement
@@ -1351,28 +1555,63 @@ country_event = { # The Southern African Customs Union Agreement
         name = SAF_Outward_Policy.11.a
     }
 }
-country_event = { # The Southern African Customs Union Agreement - fires as Lesotho and Swaziland, No Choice of Declining
+country_event = { # The Southern African Customs Union Agreement - fires as Lesotho and Swaziland
     id = SAF_Outward_Policy.13
-    immediate = { }
     title = SAF_Outward_Policy.13.t
     desc = SAF_Outward_Policy.13.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Outward_Policy.13.a
+        ai_chance = {
+            base = 90
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        set_country_flag = SAF_SACU_member
+        add_ideas = trade_treaty_SAF
+        if = {
+            limit = { tag = LES }
+            FROM = { add_ideas = trade_treaty_LES }
+        }
+        else_if = {
+            limit = { tag = SWA }
+            FROM = { add_ideas = trade_treaty_SWA }
+        }
+    }
+    option = { # decline
+        name = SAF_Outward_Policy.13.b
+        ai_chance = {
+            base = 10
+        }
+        set_country_flag = SAF_SACU_refused
     }
 }
-country_event = { # The Southern African Customs Union Agreement - fires as botswana
+country_event = { # The Southern African Customs Union Agreement - fires as Botswana
     id = SAF_Outward_Policy.14
-    immediate = { }
     title = SAF_Outward_Policy.14.t
     desc = SAF_Outward_Policy.14.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Outward_Policy.14.a
+        ai_chance = {
+            base = 90
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        set_country_flag = SAF_SACU_member
+        add_ideas = trade_treaty_SAF
+        FROM = { add_ideas = trade_treaty_BOT }
+        FROM = { country_event = SAF_Outward_Policy.15 }
+    }
+    option = { # decline
+        name = SAF_Outward_Policy.14.b
+        ai_chance = {
+            base = 10
+        }
+        set_country_flag = SAF_SACU_refused
+        FROM = { country_event = SAF_Outward_Policy.16 }
     }
 }
 country_event = { # botswana joins
@@ -1435,28 +1674,55 @@ country_event = { # Portugal declines
         name = SAF_Outward_Policy.19.a
     }
 }
-country_event = { # The Customs Union and Rhodesia (Invite Rhodesia or Not)
+country_event = { # The Customs Union and Rhodesia (invite Rhodesia or not)
     id = SAF_Outward_Policy.20
-    immediate = { }
     title = SAF_Outward_Policy.20.t
     desc = SAF_Outward_Policy.20.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # invite
         name = SAF_Outward_Policy.20.a
+        ai_chance = { base = 30 }
+        if = {
+            limit = { country_exists = ZIM NOT = { has_war_with = ZIM } }
+            ZIM = { country_event = SAF_Outward_Policy.21 }
+        }
+        if = {
+            limit = { country_exists = ENG }
+            ENG = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+        }
+    }
+    option = { # keep Rhodesia out
+        name = SAF_Outward_Policy.20.b
+        ai_chance = { base = 70 }
     }
 }
-country_event = { # The Southern African Customs Union Agreement - fires as rhodesia, cant decline
+country_event = { # An invitation to the Customs Union - fires as Rhodesia
     id = SAF_Outward_Policy.21
-    immediate = { }
     title = SAF_Outward_Policy.21.t
     desc = SAF_Outward_Policy.21.d
 
     is_triggered_only = yes
 
-    option = {
+    option = { # accept
         name = SAF_Outward_Policy.21.a
+        ai_chance = {
+            base = 90
+            modifier = { factor = 0 has_war_with = FROM }
+        }
+        add_ideas = trade_treaty_SAF
+        FROM = {
+            add_ideas = trade_treaty_ZIM
+            country_event = SAF_Outward_Policy.22
+        }
+    }
+    option = { # decline
+        name = SAF_Outward_Policy.21.b
+        ai_chance = {
+            base = 10
+        }
+
     }
 }
 country_event = { # Rhoedsia joins
@@ -1823,48 +2089,48 @@ country_event = { # Joint Portugese-South African Air Operations - About Bombing
     id = SAF_Border_War.7
     immediate = { }
     title = SAF_Border_War.7.t
-    desc = SAF_Nuclear_Program.7.d
+    desc = SAF_Border_War.7.d
 
     is_triggered_only = yes
 
     option = {
-        name = SAF_Nuclear_Program.7.a
+        name = SAF_Border_War.7.a
     }
 }
 country_event = { # Launching Airstrikes on Sacatxai
     id = SAF_Border_War.8
     immediate = { }
     title = SAF_Border_War.8.t
-    desc = SAF_Nuclear_Program.8.d
+    desc = SAF_Border_War.8.d
 
     is_triggered_only = yes
 
     option = {
-        name = SAF_Nuclear_Program.8.a
+        name = SAF_Border_War.8.a
     }
 }
 country_event = { # South Africa Bombs Sacatxai - portugal perspective
     id = SAF_Border_War.9
     immediate = { }
     title = SAF_Border_War.9.t
-    desc = SAF_Nuclear_Program.9.d
+    desc = SAF_Border_War.9.d
 
     is_triggered_only = yes
 
     option = {
-        name = SAF_Nuclear_Program.9.a
+        name = SAF_Border_War.9.a
     }
 }
 country_event = { # South Africa Bombs Our Supply Routes in Sacatxai - SWAPO perspective
     id = SAF_Border_War.10
     immediate = { }
     title = SAF_Border_War.10.t
-    desc = SAF_Nuclear_Program.10.d
+    desc = SAF_Border_War.10.d
 
     is_triggered_only = yes
 
     option = {
-        name = SAF_Nuclear_Program.10.a
+        name = SAF_Border_War.10.a
     }
 }
 
@@ -2191,7 +2457,7 @@ news_event = { # A Federal South Africa?
     is_triggered_only = yes
 
     option = {
-        name = SAF_United66.4.a
+        name = SAF_United70.4.a
     }
 }
 
@@ -2241,5 +2507,127 @@ news_event = { # The Herstigte Nasionale Party
 
     option = {
         name = SAF_Nasionale66.9.a
+    }
+}
+
+country_event = { # Polling day: the Republic Referendum result
+    id = Refferendum_SAF.12
+    title = Refferendum_SAF.12.t
+    desc = Refferendum_SAF.12.d
+
+    is_triggered_only = yes
+
+    option = { # a republic
+        name = Refferendum_SAF.12.a
+        trigger = { check_variable = { Refferendum_Support > 0.5 } }
+        set_global_flag = SAF_Refferendum_Yes
+        set_country_flag = SAF_60s_referendum_held
+        custom_effect_tooltip = SAF_60s_ref_won_tt
+    }
+    option = { # the monarchy stays
+        name = Refferendum_SAF.12.b
+        trigger = { NOT = { check_variable = { Refferendum_Support > 0.5 } } }
+        set_country_flag = SAF_60s_referendum_held
+        set_country_flag = SAF_60s_referendum_failed
+        custom_effect_tooltip = SAF_60s_ref_lost_tt
+    }
+}
+
+country_event = { # The 1961 general election
+    id = SAF_POL60s.2
+    title = SAF_POL60s.2.t
+    desc = SAF_POL60s.2.d
+
+    is_triggered_only = yes
+
+    immediate = {
+        hidden_effect = {
+            if = {
+                limit = { OR = { has_government = Liberal_Conservatism has_government = conservative } }
+                set_country_flag = SAF_60s_up_leads
+            }
+            else = {
+                clr_country_flag = SAF_60s_up_leads
+            }
+        }
+    }
+
+    option = { # National Party returned
+        name = SAF_POL60s.2.a
+        trigger = { NOT = { has_country_flag = SAF_60s_up_leads } }
+        set_country_flag = SAF_60s_np_won_1961
+        custom_effect_tooltip = SAF_60s_np_wins_tt
+    }
+    option = { # United Party wins
+        name = SAF_POL60s.2.b
+        trigger = { has_country_flag = SAF_60s_up_leads }
+        set_country_flag = SAF_60s_up_won_1961
+        custom_effect_tooltip = SAF_60s_up_wins_tt
+    }
+}
+
+country_event = { # The 1966 general election
+    id = SAF_POL60s.3
+    title = SAF_POL60s.3.t
+    desc = SAF_POL60s.3.d
+
+    is_triggered_only = yes
+
+    immediate = {
+        hidden_effect = {
+            if = {
+                limit = { OR = { has_government = Liberal_Conservatism has_government = conservative } }
+                set_country_flag = SAF_60s_up_leads
+            }
+            else = {
+                clr_country_flag = SAF_60s_up_leads
+            }
+        }
+    }
+
+    option = { # National Party returned
+        name = SAF_POL60s.3.a
+        trigger = { NOT = { has_country_flag = SAF_60s_up_leads } }
+        set_country_flag = SAF_60s_np_won_1966
+        custom_effect_tooltip = SAF_60s_np_wins_tt
+    }
+    option = { # United Party wins
+        name = SAF_POL60s.3.b
+        trigger = { has_country_flag = SAF_60s_up_leads }
+        set_country_flag = SAF_60s_up_won_1966
+        custom_effect_tooltip = SAF_60s_up_wins_tt
+    }
+}
+
+country_event = { # The 1970 general election
+    id = SAF_POL60s.4
+    title = SAF_POL60s.4.t
+    desc = SAF_POL60s.4.d
+
+    is_triggered_only = yes
+
+    immediate = {
+        hidden_effect = {
+            if = {
+                limit = { OR = { has_government = Liberal_Conservatism has_government = conservative } }
+                set_country_flag = SAF_60s_up_leads
+            }
+            else = {
+                clr_country_flag = SAF_60s_up_leads
+            }
+        }
+    }
+
+    option = { # National Party returned
+        name = SAF_POL60s.4.a
+        trigger = { NOT = { has_country_flag = SAF_60s_up_leads } }
+        set_country_flag = SAF_60s_np_won_1970
+        custom_effect_tooltip = SAF_60s_np_wins_tt
+    }
+    option = { # United Party wins
+        name = SAF_POL60s.4.b
+        trigger = { has_country_flag = SAF_60s_up_leads }
+        set_country_flag = SAF_60s_up_won_1970
+        custom_effect_tooltip = SAF_60s_up_wins_tt
     }
 }

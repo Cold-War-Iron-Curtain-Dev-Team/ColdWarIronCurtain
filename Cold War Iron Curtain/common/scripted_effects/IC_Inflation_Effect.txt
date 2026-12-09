@@ -31,7 +31,6 @@ cwic_modify_inflation_rate_effect = {
 	}
 }
 cwic_inflation_monthly_pulse = {
-	set_variable = { CWIC_cpi_index_last = CWIC_cpi_index }
 	# ============================================================
 	# 0) Defaults / init safety
 	# ============================================================
@@ -40,9 +39,10 @@ cwic_inflation_monthly_pulse = {
 		limit = { check_variable = { CWIC_cpi_index < 0.01 } }
 		set_variable = { CWIC_cpi_index = 1 }
 	}
-	# stored monthly inflation starts at 0.2% if unset/zeroed
+	set_variable = { CWIC_cpi_index_last = CWIC_cpi_index }
+	# Only a missing rate needs a seed. Zero is a valid monthly rate.
 	if = {
-		limit = { check_variable = { CWIC_inflation_mom = 0 } }
+		limit = { NOT = { has_variable = CWIC_inflation_mom } }
 		set_variable = { CWIC_inflation_mom = 0.002 }
 	}
 	# Monetary policy multiplier default
@@ -54,12 +54,9 @@ cwic_inflation_monthly_pulse = {
 	# ============================================================
 	# 1) Clear temps
 	# ============================================================
-	clear_variable = gdp_tmp
 	clear_variable = cg_pressure
 	clear_variable = sp
-	clear_variable = def_ratio
 	clear_variable = fp
-	clear_variable = ds_ratio
 	clear_variable = dp
 	clear_variable = tight
 	clear_variable = td
@@ -82,17 +79,11 @@ cwic_inflation_monthly_pulse = {
 
 	set_temp_variable = { base_infl = 0.001 }   # baseline inflation (0.1% per month)
 
-	set_temp_variable = { def_cap = 0.20 }  # deficit ratio clamp
-	set_temp_variable = { ds_cap  = 0.20 }  # debt service clamp
+	set_temp_variable = { def_cap = 0.20 }  # annualized deficit share of GDP
+	set_temp_variable = { ds_cap  = 0.20 }  # annualized debt service share of GDP
 	set_temp_variable = { t_cap   = 10 }    # tightness clamp, points of Interest_Rate above neutral
 
 	set_temp_variable = { w_new = 0.25 }    # smoothing: how much new info affects inflation each month
-
-	# ============================================================
-	# 3) GDP guard
-	# ============================================================
-	set_temp_variable = { gdp_tmp = grossdomesticproduct }
-	if = { limit = { check_variable = { gdp_tmp < 0.1 } } set_temp_variable = { gdp_tmp = 0.1 } }
 
 	# ============================================================
 	# 4) Shortage pressure (SP)
@@ -111,32 +102,39 @@ cwic_inflation_monthly_pulse = {
 	multiply_temp_variable = { sp = k_sp }
 
 	# ============================================================
-	# 5) Fiscal pressure (FP) from pulse_deficit / GDP
+	# 5-6) Fiscal and debt-service pressures from the settled monthly budget.
+	# cwic_monthly_balance includes debt service already paid. New financing
+	# changes treasury and future installments after this balance is recorded.
+	# Annualize the flows for the ratio caps, then return monthly rate changes.
 	# ============================================================
-	set_temp_variable = { def_ratio = 0 }
+	set_temp_variable = { fp = 0 }
+	set_temp_variable = { dp = 0 }
 	if = {
-		limit = { check_variable = { pulse_deficit > 0 } }
-		set_temp_variable = { def_ratio = pulse_deficit }
-		divide_temp_variable = { def_ratio = gdp_tmp }
-		if = { limit = { check_variable = { def_ratio > def_cap } } set_temp_variable = { def_ratio = def_cap } }
+		limit = { check_variable = { grossdomesticproduct > 0 } }
+		set_temp_variable = {
+			fp = {
+				value = cwic_monthly_balance
+				multiply = -12
+				max = 0
+				divide = grossdomesticproduct
+				min = def_cap
+				multiply = k_fp
+				divide = 12
+			}
+		}
+		set_temp_variable = {
+			dp = {
+				value = IncomeCheck
+				subtract = cwic_monthly_balance
+				max = 0
+				multiply = 12
+				divide = grossdomesticproduct
+				min = ds_cap
+				multiply = k_dp
+				divide = 12
+			}
+		}
 	}
-
-	set_temp_variable = { fp = def_ratio }
-	multiply_temp_variable = { fp = k_fp }
-
-	# ============================================================
-	# 6) Debt stress pressure (DP) from debt service / GDP
-	# ============================================================
-	set_temp_variable = { ds_ratio = 0 }
-	if = {
-		limit = { check_variable = { currentDebtPayments > 0 } }
-		set_temp_variable = { ds_ratio = currentDebtPayments }
-		divide_temp_variable = { ds_ratio = gdp_tmp }
-		if = { limit = { check_variable = { ds_ratio > ds_cap } } set_temp_variable = { ds_ratio = ds_cap } }
-	}
-
-	set_temp_variable = { dp = ds_ratio }
-	multiply_temp_variable = { dp = k_dp }
 
 	# ============================================================
 	# 7) Policy drag (TD) from interest tightening
@@ -149,23 +147,6 @@ cwic_inflation_monthly_pulse = {
 
 	set_temp_variable = { td = tight }
 	multiply_temp_variable = { td = k_td }
-
-	# ============================================================
-	# 7b) Monetary transmission channel (second-order effect)
-	#     Higher rates suppress inflation further.
-	#     Lower-than-neutral rates mildly stimulate.
-	# ============================================================
-
-	#set_temp_variable = { rate_trans = Interest_Rate }
-	#subtract_from_temp_variable = { rate_trans = 1 }     # deviation from neutral
-
-	## clamp deviation (avoid extreme spiral)
-	#if = { limit = { check_variable = { rate_trans > 0.50 } } set_temp_variable = { rate_trans = 0.50 } }
-	#if = { limit = { check_variable = { rate_trans < -0.50 } } set_temp_variable = { rate_trans = -0.50 } }
-
-	## transmission strength tuning knob
-	#set_temp_variable = { k_trans = 0.50 }
-	#multiply_temp_variable = { rate_trans = k_trans }
 
 	# ============================================================
 	# 8) Expectations multiplier from Credit_Rating
@@ -195,7 +176,6 @@ cwic_inflation_monthly_pulse = {
 	multiply_temp_variable = { raw_infl = expect_mult }
 	add_to_temp_variable = { raw_infl = base_infl }
 	subtract_from_temp_variable = { raw_infl = td }
-	subtract_from_temp_variable = { raw_infl = rate_trans }
 	set_variable = { cwic_infl_sp = sp }
 	set_variable = { cwic_infl_fp = fp }
 	set_variable = { cwic_infl_dp = dp }
@@ -205,6 +185,14 @@ cwic_inflation_monthly_pulse = {
 
    # Tag bias (can be negative for deflation-prone economies)
     add_to_temp_variable = { raw_infl = CWIC_inflation_bias_mom }
+
+	# Structural inflation behind the inflation ideas (CWIC_inflation_idea_ladder.txt), stored x10000
+	if = {
+		limit = { check_variable = { CWIC_inflation_structural_bp > 0 } }
+		set_temp_variable = { tmp = CWIC_inflation_structural_bp }
+		divide_temp_variable = { tmp = 10000 }
+		add_to_temp_variable = { raw_infl = tmp }
+	}
  
 	# clamp monthly inflation (gameplay safety)
 	if = { limit = { check_variable = { raw_infl < -0.02 } } set_temp_variable = { raw_infl = -0.02 } } # -2% / month floor
@@ -226,6 +214,7 @@ cwic_inflation_monthly_pulse = {
 	add_to_temp_variable = { smooth_infl = tmp }
 
 	set_variable = { CWIC_inflation_mom = smooth_infl }
+	clamp_variable = { var = CWIC_inflation_mom min = -0.02 max = 0.20 }
 
 	# ============================================================
 	# 11) Update price level
@@ -236,11 +225,9 @@ cwic_inflation_monthly_pulse = {
 	multiply_variable = { CWIC_cpi_index = tmp }
 
 	# ============================================================
-	# 12) Convenience display variables (optional)
+	# 12) Annualized rate if this month's pace continues for 12 months.
 	# ============================================================
-	set_variable = { CWIC_inflation_yoy_display = CWIC_inflation_mom }
-	multiply_variable = { CWIC_inflation_yoy_display = 12 }     # rough YoY
-	multiply_variable = { CWIC_inflation_yoy_display = 100 }    # percent for GUI/loc
+	set_variable = { CWIC_inflation_yoy_display = { value = tmp pow = 12 subtract = 1 multiply = 100 } }
 }
 cwic_capital_controls_monthly_effects = {
 

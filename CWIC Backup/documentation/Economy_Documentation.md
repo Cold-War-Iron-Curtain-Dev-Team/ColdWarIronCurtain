@@ -625,26 +625,26 @@ writes `healthcare_spending_modifier` (`IC_dynamic_modifiers.txt:800`), which is
 File: `effects/IC_Consumer_Goods.txt`. Four goods (basic, durable, vehicles, electronics) are native trade
 resources. Quality tiers 0-5 (electronics 1-5) are unlocked by `cwic_can_produce_*` triggers.
 
-### 10.1 Monthly tick (`cwic_cg_monthly_master_tick`, `:1621`)
+### 10.1 Monthly tick (`cwic_cg_monthly_master_tick`, `:1557`)
 
 1. Heavy-industry priority idea for SOV/Comecon (removed by reform focuses).
 2. Strategy reset when `cg_strategy_cd` has expired.
-3. `cwic_cg_read_native_supply` (`:1428`): coverage and supplied tier per good from production and imports.
+3. `cwic_cg_read_native_supply` (`:1454`): coverage and supplied tier per good from production and imports.
 4. `cwic_cg_auto_import` (AI, or players with `trade_automation = 2`), section 11.5.
-5. `cwic_calculate_consumer_goods_monthly_demand` (`:424`): demand from core population, HDI and year,
+5. `cwic_calculate_consumer_goods_monthly_demand` (`:349`): demand from core population, HDI and year,
    × the per-country anchor and `global.cg_<good>_demand_scale`.
-6. `cwic_cg_monthly_production_and_allotment` (`:694`).
-7. `cwic_cg_calibrate_demand` (`:1906`) once per country, when the anchor is unset: anchors demand to
+6. `cwic_cg_monthly_production_and_allotment` (`:613`).
+7. `cwic_cg_calibrate_demand` (`:1842`) once per country, when the anchor is unset: anchors demand to
    produced output × 0.92 (0.80 if HDI > 0.499) × home share `clamp(1 − consumer_goods_export_rate, 0.1, 1)`.
-8. `cwic_cg_push_native_resources` (`:1554`): writes produced goods into the native resources.
+8. `cwic_cg_push_native_resources` (`:1490`): writes produced goods into the native resources.
 9. `cwic_apply_consumer_goods_pressure_master` (`:3`), 10.3.
 10. Black-market pressure +0.01 at severity 3, +0.02 at 4.
 11. Random `cwic_cg_crisis.1-4` events (weight lower with basic price controls).
 
 ### 10.2 Production
 
-- Civilian factories available: `calculate_civilian_factory_production_total_factories` (`:382`).
-- Points = civilian factories × `cg_points_per_factory` (25, hard-set at `:1806`).
+- Civilian factories available: `calculate_civilian_factory_production_total_factories` (`:307`).
+- Points = civilian factories × `cg_points_per_factory` (25, hard-set at `:1742`).
 - Allotment weights (normalised): basic `0.50 + shortage + (1 − HDI)`, durable `0.20 + shortage + 0.25·HDI`,
   vehicles `0.20 + shortage + 0.35·HDI` × office-park gate, electronics `0.10 + shortage + 0.80·HDI` × office
   gate × rare-earth gate, each × the strategy multiplier: Balanced/Basic (1.6, 1.2, 0.5, 0.5),
@@ -745,7 +745,7 @@ AI or `trade_automation = 2`. A good is imported when its monthly balance is bel
 4.99 (basic) / 3.99. Largest seller, amount `−balance / 5` (basic) or `/ 4`, booked into `cg_*_promised`;
 45-day cooldown per good (`cg_import_cd_<good>`).
 
-### 11.6 Civilian-factory neutrality (`cwic_update_trade_civ_neutrality`, `:839`, daily)
+### 11.6 Civilian-factory neutrality (`cwic_update_trade_civ_neutrality`, `:833`, daily)
 
 Native imports cost civilian factories. The effect counts traded units
 (`0.125 × raw imports + 0.25 × CG durable/vehicles/electronics + 0.2 × CG basic`) and adds or removes
@@ -754,9 +754,13 @@ offsite `industrial_complex` buildings so imports cost money only; exporters' tr
 (`cwic_tn_res_*`). `industrial_complex` max level was raised for this. `cwic_update_true_factory_display`
 drives the true-factory panel for players. The engine trade window still checks free civilian factories
 before the daily refund, so a deal it blocks can be placed the next day (explained in
-`CG_IMPORTED_TITLE_TT`). For players, `on_daily` also runs `cwic_cg_sync_trade_display`
-(`IC_Consumer_Goods.txt`), which copies native consumer-goods imports and exports into the Trade tab
-variables so new deals show the next day instead of at the monthly update.
+`CG_IMPORTED_TITLE_TT`).
+
+Trade fallback (`cwic_tn_buffer`): a country with a negative balance in any traded raw resource or consumer
+good keeps 1 settlement civ free for trade, 2 when `consumer_goods_factor > 0` (combined factor above 100%).
+This lets low-civ countries whose civs are all reserved by consumer goods and market contracts open one
+deal per day. The free civ also works construction when idle, so the leak is capped at 2 civs and only while
+in deficit. The true-factory panel subtracts it from available civs.
 
 ### 11.7 Embargoes
 

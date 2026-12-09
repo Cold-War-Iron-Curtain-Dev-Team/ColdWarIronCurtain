@@ -1,296 +1,679 @@
-USA_AIDS_Crisis_Setup = {
-    add_dynamic_modifier = {
-        modifier = AIDS_Crisis_Modifier
-    }
-    set_variable = {
-        AIDS_RECRUITABLE_PENATLY = -0.01
-    }
-    set_variable = {
-        AIDS_POP_PENATLY = -0.01
-    }
-    set_variable = {
-        AIDS_PP_COST = 0.15
-    }
-    set_variable = {
-        AIDS_STAB_PENALTY = -0.05
-    }
-}
-increase_AIDS_crisis = {
-    add_to_variable = {
-        AIDS_RECRUITABLE_PENATLY = -0.005
-    }
-    add_to_variable = {
-        AIDS_POP_PENATLY = -0.005
-    }
-    add_to_variable = {
-        AIDS_PP_COST = 0.05
-    }
-    add_to_variable = {
-        AIDS_STAB_PENALTY = -0.01
-    }
-}
-decrease_AIDS_crisis = {
-    add_to_variable = {
-        AIDS_RECRUITABLE_PENATLY = 0.005
-    }
-    add_to_variable = {
-        AIDS_POP_PENATLY = 0.005
-    }
-    add_to_variable = {
-        AIDS_PP_COST = -0.05
-    }
-    add_to_variable = {
-        AIDS_STAB_PENALTY = 0.01
-    }
-}
+# =============================================================================
+# The American crises of the 1980s
+# -----------------------------------------------------------------------------
+# Written January 2024 as eight sets of setup / increase / decrease effects that
+# drive dynamic modifiers in common/dynamic_modifiers/IC_dynamic_modifiers.txt.
+# Until December 2026 nothing called the setup effects, so about 230 calls to the
+# increase / decrease effects (most of them Congress bill outcomes in
+# common/decisions/US_HOUSE.txt) changed variables that no modifier displayed.
+#
+# How it works now
+#   - Each crisis has one severity level, USA_<key>_crisis_level, from 0 to 10.
+#     It opens at 5. The modifier variables are the level times a fixed step
+#     (USA_<key>_crisis_apply), so relief can never turn into a bonus.
+#   - The old effect names are kept. A whole step moves the level by 1, a
+#     "slight" step by 0.5. At level 0 the modifier is removed and the crisis is
+#     over for good (country flag USA_<key>_crisis_resolved).
+#   - Relief or aggravation before a crisis has begun is banked in
+#     USA_<key>_crisis_prevention (-3 to 3) and changes the level it opens at
+#     (never below 1). So an early clean-air act still counts.
+#   - Every step shows a custom tooltip; the arithmetic is hidden.
+#
+# When they begin (USA_1980s_crises_tick, monthly, and the 1980 history block)
+#   Stagflation, energy, crime, pollution: already under way when the 1980
+#     bookmark opens, so a 1949 campaign gets them on the first pulse of 1980.
+#     Consumer prices rose 13.5% in 1980 (BLS, CPI-U annual average); reported
+#     violent crime had risen to 596.6 per 100,000 in 1980 (FBI UCR).
+#   AIDS: 5 June 1981, the first CDC report (MMWR vol. 30 no. 21, "Pneumocystis
+#     Pneumonia - Los Angeles").
+#   Farm: 1982. US farmland values rose fourfold from 1971 to 1981 and then
+#     fell 30% in five years (Barkema, Federal Reserve Bank of Kansas City, 1987).
+#   War on Drugs: not a crisis but a policy. It starts the first time a focus
+#     or a bill steps it up, and ends if it is stepped all the way down.
+#
+# When they fade without help (half a level a month, so no crisis is permanent)
+#   Stagflation from 1984 (the CPI-U annual average rose 3.2% in 1983: index
+#   96.5 to 99.6, BLS); energy from March 1986 (crude fell from about 27 dollars
+#   a barrel in December 1985 to about 15 by April 1986, UPI 25 April 1986);
+#   farm from 6 January 1988 (the Agricultural Credit Act of 1987 was signed
+#   that day); pollution from 1991 (Clean Air Act Amendments, signed 15 November
+#   1990); crime from 1995 (the violent crime rate peaked in 1991 at 758.2 per
+#   100,000, CRS from FBI UCR); AIDS from 1997 (the age-adjusted death rate from
+#   HIV fell 47% from 1996 to 1997, CDC/NCHS, 7 October 1998). These dates are a
+#   floor for an inactive AI, not a script.
+#
+# Racial discrimination: the "later day" effects at the bottom used to feed a
+# second modifier that would have replaced the live segregation modifier. They
+# now move segregationValue, the variable the live modifier already reads, in
+# the same one-point steps the 1968 Nixon tree uses. setup_USA_Modern_Racial_
+# Discrimination is kept for reference and still has no caller.
+#
+# Balance: at level 5 the four opening crises together cost the USA about 5%
+# stability, 17.5% construction speed, 15% factory efficiency growth and 0.2
+# political power a day. The original untested figures were roughly three
+# times that. All of it wants a play-test.
+# =============================================================================
 
-USA_Crime_Crisis_Setup = {
-    add_dynamic_modifier = {
-        modifier = Crime_Crisis_Modifier
-    }
-    set_variable = {
-        CRIME_POP_PENATLY = -0.025
-    }
-    set_variable = {
-        CRIME_PROD_PENALTY = -0.05
-    }
-    set_variable = {
-        CRIME_BUILD_PENALTY = -0.15
-    }
-    set_variable = {
-        CRIME_STAB_PENALTY = -0.05
-    }
-}
-increase_crime_crisis = {
-    add_to_variable = {
-        CRIME_POP_PENATLY = -0.005
-    }
-    add_to_variable = {
-        CRIME_PROD_PENALTY = -0.01
-    }
-    add_to_variable = {
-        CRIME_BUILD_PENALTY = -0.025
-    }
-    add_to_variable = {
-        CRIME_STAB_PENALTY = -0.01
-    }
-}
-decrease_crime_crisis = {
-    add_to_variable = {
-        CRIME_POP_PENATLY = 0.005
-    }
-    add_to_variable = {
-        CRIME_PROD_PENALTY = 0.01
-    }
-    add_to_variable = {
-        CRIME_BUILD_PENALTY = 0.025
-    }
-    add_to_variable = {
-        CRIME_STAB_PENALTY = 0.01
-    }
-}
-
-USA_Pollution_Criss_Setup = {
-    add_dynamic_modifier = {
-        modifier = Pollution_Crisis
-    }
-    set_variable = {
-        POLLUTION_POP_PENALTY = -0.05
-    }
-    set_variable = {
-        POLLUTION_PROD_GAIN_PENALTY = -0.05
-    }
-    set_variable = {
-        POLLUTION_HEALTH_SPENDING_PENALTY = 0.15
-    }
-    set_variable = {
-        POLLUTION_BUILD_PENALTY = 0.05
-    }
-}
-increase_pollution_crisis = {
-    add_to_variable = {
-        POLLUTION_POP_PENALTY = -0.01
-    }
-    add_to_variable = {
-        POLLUTION_PROD_GAIN_PENALTY = -0.01
-    }
-    add_to_variable = {
-        POLLUTION_HEALTH_SPENDING_PENALTY = 0.025
-    }
-    add_to_variable = {
-        POLLUTION_BUILD_PENALTY = 0.01
-    }
-}
-decrease_pollution_crisis = {
-    add_to_variable = {
-        POLLUTION_POP_PENALTY = 0.01
-    }
-    add_to_variable = {
-        POLLUTION_PROD_GAIN_PENALTY = 0.01
-    }
-    add_to_variable = {
-        POLLUTION_HEALTH_SPENDING_PENALTY = -0.025
-    }
-    add_to_variable = {
-        POLLUTION_BUILD_PENALTY = -0.01
-    }
-}
-
+# --- Stagflation -----------------------------------------------------------
+# 0.01 efficiency growth, 0.01 efficiency cap, 0.01 construction speed and 0.02 political power a day per level.
 USA_Stagflation_Setup = {
-    add_dynamic_modifier = {
-        modifier = Stagflation_Modifier
+    if = {
+        limit = { NOT = { has_country_flag = USA_stagflation_crisis_started } }
+        set_country_flag = USA_stagflation_crisis_started
+        if = { limit = { NOT = { has_variable = USA_stagflation_crisis_prevention } } set_variable = { USA_stagflation_crisis_prevention = 0 } }
+        set_variable = { USA_stagflation_crisis_level = 5 }
+        subtract_from_variable = { USA_stagflation_crisis_level = USA_stagflation_crisis_prevention }
+        clamp_variable = { var = USA_stagflation_crisis_level min = 1 max = 10 }
+        add_dynamic_modifier = { modifier = Stagflation_Modifier }
+        USA_stagflation_crisis_apply = yes
     }
-    set_variable = {
-        STAGFLATION_PROD_GAIN_PENALTY = -0.075
+}
+USA_stagflation_crisis_apply = {
+    clamp_variable = { var = USA_stagflation_crisis_level min = 0 max = 10 }
+    set_variable = { STAGFLATION_PROD_GAIN_PENALTY = USA_stagflation_crisis_level }
+    multiply_variable = { STAGFLATION_PROD_GAIN_PENALTY = -0.01 }
+    set_variable = { STAGFLATION_PROD_MAX_PENALTY = USA_stagflation_crisis_level }
+    multiply_variable = { STAGFLATION_PROD_MAX_PENALTY = -0.01 }
+    set_variable = { STAGFLATION_BUILD_PENALTY = USA_stagflation_crisis_level }
+    multiply_variable = { STAGFLATION_BUILD_PENALTY = -0.01 }
+    set_variable = { STAGFLATION_PP_COST = USA_stagflation_crisis_level }
+    multiply_variable = { STAGFLATION_PP_COST = 0.02 }
+    if = {
+        limit = {
+            check_variable = { USA_stagflation_crisis_level < 0.01 }
+            has_dynamic_modifier = { modifier = Stagflation_Modifier }
+        }
+        remove_dynamic_modifier = { modifier = Stagflation_Modifier }
+        set_country_flag = USA_stagflation_crisis_resolved
     }
-    set_variable = {
-        STAGFLATION_PROD_MAX_PENALTY = -0.075
-    }
-    set_variable = {
-        STAGFLATION_BUILD_PENALTY = 0.25
-    }
-    set_variable = {
-        STAGFLATION_PP_COST = 0.25
+    else_if = {
+        limit = { has_dynamic_modifier = { modifier = Stagflation_Modifier } }
+        force_update_dynamic_modifier = yes
     }
 }
 Increase_USA_Inflation = {
-    add_to_variable = {
-        STAGFLATION_PROD_GAIN_PENALTY = -0.005
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Stagflation_Modifier } }
+        custom_effect_tooltip = USA_crisis_stagflation_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_stagflation_crisis_level = 1 }
+            USA_stagflation_crisis_apply = yes
+        }
     }
-    add_to_variable = {
-        STAGFLATION_PROD_MAX_PENALTY = -0.005
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_stagflation_crisis_started } }
+        custom_effect_tooltip = USA_crisis_stagflation_early_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_stagflation_crisis_prevention = -1 }
+            clamp_variable = { var = USA_stagflation_crisis_prevention min = -3 max = 3 }
+        }
     }
-    add_to_variable = {
-        STAGFLATION_BUILD_PENALTY = 0.05
-    }
-    add_to_variable = {
-        STAGFLATION_PP_COST = 0.05
-    }
+    else = { custom_effect_tooltip = USA_crisis_stagflation_over_tt }
 }
 Decrease_USA_Inflation = {
-    add_to_variable = {
-        STAGFLATION_PROD_GAIN_PENALTY = 0.005
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Stagflation_Modifier } }
+        custom_effect_tooltip = USA_crisis_stagflation_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_stagflation_crisis_level = -1 }
+            USA_stagflation_crisis_apply = yes
+        }
     }
-    add_to_variable = {
-        STAGFLATION_PROD_MAX_PENALTY = 0.005
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_stagflation_crisis_started } }
+        custom_effect_tooltip = USA_crisis_stagflation_early_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_stagflation_crisis_prevention = 1 }
+            clamp_variable = { var = USA_stagflation_crisis_prevention min = -3 max = 3 }
+        }
     }
-    add_to_variable = {
-        STAGFLATION_BUILD_PENALTY = -0.05
-    }
-    add_to_variable = {
-        STAGFLATION_PP_COST = -0.05
+    else = { custom_effect_tooltip = USA_crisis_stagflation_over_tt }
+}
+
+# --- Energy Crisis ---------------------------------------------------------
+# 0.5% stability, 0.01 construction speed, 0.01 on fuel gain and factory efficiency, 0.02 political power a day per level.
+USA_Energy_Crisis_Setup = {
+    if = {
+        limit = { NOT = { has_country_flag = USA_energy_crisis_started } }
+        set_country_flag = USA_energy_crisis_started
+        if = { limit = { NOT = { has_variable = USA_energy_crisis_prevention } } set_variable = { USA_energy_crisis_prevention = 0 } }
+        set_variable = { USA_energy_crisis_level = 5 }
+        subtract_from_variable = { USA_energy_crisis_level = USA_energy_crisis_prevention }
+        clamp_variable = { var = USA_energy_crisis_level min = 1 max = 10 }
+        add_dynamic_modifier = { modifier = USA_Energy_Crisis }
+        USA_energy_crisis_apply = yes
     }
 }
+USA_energy_crisis_apply = {
+    clamp_variable = { var = USA_energy_crisis_level min = 0 max = 10 }
+    set_variable = { ENERGY_CRISIS_STAB_PENALTY = USA_energy_crisis_level }
+    multiply_variable = { ENERGY_CRISIS_STAB_PENALTY = -0.005 }
+    set_variable = { ENERGY_CRISIS_BUILD_PENALTY = USA_energy_crisis_level }
+    multiply_variable = { ENERGY_CRISIS_BUILD_PENALTY = -0.01 }
+    set_variable = { ENERGY_CRISIS_PROD_PENALTY = USA_energy_crisis_level }
+    multiply_variable = { ENERGY_CRISIS_PROD_PENALTY = -0.01 }
+    set_variable = { ENERGY_CRISIS_PP_PENALTY = USA_energy_crisis_level }
+    multiply_variable = { ENERGY_CRISIS_PP_PENALTY = 0.02 }
+    if = {
+        limit = {
+            check_variable = { USA_energy_crisis_level < 0.01 }
+            has_dynamic_modifier = { modifier = USA_Energy_Crisis }
+        }
+        remove_dynamic_modifier = { modifier = USA_Energy_Crisis }
+        set_country_flag = USA_energy_crisis_resolved
+    }
+    else_if = {
+        limit = { has_dynamic_modifier = { modifier = USA_Energy_Crisis } }
+        force_update_dynamic_modifier = yes
+    }
+}
+Raised_USA_Oil_Prices = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = USA_Energy_Crisis } }
+        custom_effect_tooltip = USA_crisis_energy_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_energy_crisis_level = 1 }
+            USA_energy_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_energy_crisis_started } }
+        custom_effect_tooltip = USA_crisis_energy_early_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_energy_crisis_prevention = -1 }
+            clamp_variable = { var = USA_energy_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_energy_over_tt }
+}
+Lowered_USA_Oil_Prices = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = USA_Energy_Crisis } }
+        custom_effect_tooltip = USA_crisis_energy_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_energy_crisis_level = -1 }
+            USA_energy_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_energy_crisis_started } }
+        custom_effect_tooltip = USA_crisis_energy_early_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_energy_crisis_prevention = 1 }
+            clamp_variable = { var = USA_energy_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_energy_over_tt }
+}
+Stabilized_USA_Oil_Prices = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = USA_Energy_Crisis } }
+        custom_effect_tooltip = USA_crisis_energy_ease_half_tt
+        hidden_effect = {
+            add_to_variable = { USA_energy_crisis_level = -0.5 }
+            USA_energy_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_energy_crisis_started } }
+        custom_effect_tooltip = USA_crisis_energy_early_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_energy_crisis_prevention = 0.5 }
+            clamp_variable = { var = USA_energy_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_energy_over_tt }
+}
+
+# --- Crime Crisis ----------------------------------------------------------
+# 0.5% population growth, 0.5% efficiency growth, 0.01 construction speed and 0.5% stability per level.
+USA_Crime_Crisis_Setup = {
+    if = {
+        limit = { NOT = { has_country_flag = USA_crime_crisis_started } }
+        set_country_flag = USA_crime_crisis_started
+        if = { limit = { NOT = { has_variable = USA_crime_crisis_prevention } } set_variable = { USA_crime_crisis_prevention = 0 } }
+        set_variable = { USA_crime_crisis_level = 5 }
+        subtract_from_variable = { USA_crime_crisis_level = USA_crime_crisis_prevention }
+        clamp_variable = { var = USA_crime_crisis_level min = 1 max = 10 }
+        add_dynamic_modifier = { modifier = Crime_Crisis_Modifier }
+        USA_crime_crisis_apply = yes
+    }
+}
+USA_crime_crisis_apply = {
+    clamp_variable = { var = USA_crime_crisis_level min = 0 max = 10 }
+    set_variable = { CRIME_POP_PENATLY = USA_crime_crisis_level }
+    multiply_variable = { CRIME_POP_PENATLY = -0.005 }
+    set_variable = { CRIME_PROD_PENALTY = USA_crime_crisis_level }
+    multiply_variable = { CRIME_PROD_PENALTY = -0.005 }
+    set_variable = { CRIME_BUILD_PENALTY = USA_crime_crisis_level }
+    multiply_variable = { CRIME_BUILD_PENALTY = -0.01 }
+    set_variable = { CRIME_STAB_PENALTY = USA_crime_crisis_level }
+    multiply_variable = { CRIME_STAB_PENALTY = -0.005 }
+    if = {
+        limit = {
+            check_variable = { USA_crime_crisis_level < 0.01 }
+            has_dynamic_modifier = { modifier = Crime_Crisis_Modifier }
+        }
+        remove_dynamic_modifier = { modifier = Crime_Crisis_Modifier }
+        set_country_flag = USA_crime_crisis_resolved
+    }
+    else_if = {
+        limit = { has_dynamic_modifier = { modifier = Crime_Crisis_Modifier } }
+        force_update_dynamic_modifier = yes
+    }
+}
+increase_crime_crisis = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Crime_Crisis_Modifier } }
+        custom_effect_tooltip = USA_crisis_crime_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_crime_crisis_level = 1 }
+            USA_crime_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_crime_crisis_started } }
+        custom_effect_tooltip = USA_crisis_crime_early_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_crime_crisis_prevention = -1 }
+            clamp_variable = { var = USA_crime_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_crime_over_tt }
+}
+decrease_crime_crisis = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Crime_Crisis_Modifier } }
+        custom_effect_tooltip = USA_crisis_crime_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_crime_crisis_level = -1 }
+            USA_crime_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_crime_crisis_started } }
+        custom_effect_tooltip = USA_crisis_crime_early_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_crime_crisis_prevention = 1 }
+            clamp_variable = { var = USA_crime_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_crime_over_tt }
+}
+
+# --- Pollution Crisis ------------------------------------------------------
+# 0.5% population growth, 0.5% efficiency growth, 2% healthcare spending and 0.5% construction speed per level.
+USA_Pollution_Criss_Setup = {
+    if = {
+        limit = { NOT = { has_country_flag = USA_pollution_crisis_started } }
+        set_country_flag = USA_pollution_crisis_started
+        if = { limit = { NOT = { has_variable = USA_pollution_crisis_prevention } } set_variable = { USA_pollution_crisis_prevention = 0 } }
+        set_variable = { USA_pollution_crisis_level = 5 }
+        subtract_from_variable = { USA_pollution_crisis_level = USA_pollution_crisis_prevention }
+        clamp_variable = { var = USA_pollution_crisis_level min = 1 max = 10 }
+        add_dynamic_modifier = { modifier = Pollution_Crisis }
+        USA_pollution_crisis_apply = yes
+    }
+}
+USA_pollution_crisis_apply = {
+    clamp_variable = { var = USA_pollution_crisis_level min = 0 max = 10 }
+    set_variable = { POLLUTION_POP_PENALTY = USA_pollution_crisis_level }
+    multiply_variable = { POLLUTION_POP_PENALTY = -0.005 }
+    set_variable = { POLLUTION_PROD_GAIN_PENALTY = USA_pollution_crisis_level }
+    multiply_variable = { POLLUTION_PROD_GAIN_PENALTY = -0.005 }
+    set_variable = { POLLUTION_HEALTH_SPENDING_PENALTY = USA_pollution_crisis_level }
+    multiply_variable = { POLLUTION_HEALTH_SPENDING_PENALTY = 0.02 }
+    set_variable = { POLLUTION_BUILD_PENALTY = USA_pollution_crisis_level }
+    multiply_variable = { POLLUTION_BUILD_PENALTY = -0.005 }
+    if = {
+        limit = {
+            check_variable = { USA_pollution_crisis_level < 0.01 }
+            has_dynamic_modifier = { modifier = Pollution_Crisis }
+        }
+        remove_dynamic_modifier = { modifier = Pollution_Crisis }
+        set_country_flag = USA_pollution_crisis_resolved
+    }
+    else_if = {
+        limit = { has_dynamic_modifier = { modifier = Pollution_Crisis } }
+        force_update_dynamic_modifier = yes
+    }
+}
+increase_pollution_crisis = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Pollution_Crisis } }
+        custom_effect_tooltip = USA_crisis_pollution_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_pollution_crisis_level = 1 }
+            USA_pollution_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_pollution_crisis_started } }
+        custom_effect_tooltip = USA_crisis_pollution_early_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_pollution_crisis_prevention = -1 }
+            clamp_variable = { var = USA_pollution_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_pollution_over_tt }
+}
+decrease_pollution_crisis = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Pollution_Crisis } }
+        custom_effect_tooltip = USA_crisis_pollution_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_pollution_crisis_level = -1 }
+            USA_pollution_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_pollution_crisis_started } }
+        custom_effect_tooltip = USA_crisis_pollution_early_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_pollution_crisis_prevention = 1 }
+            clamp_variable = { var = USA_pollution_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_pollution_over_tt }
+}
+
+# --- AIDS Epidemic ---------------------------------------------------------
+# 0.2% recruitable population, 0.2% population growth, 0.01 political power a day and 0.5% stability per level.
+USA_AIDS_Crisis_Setup = {
+    if = {
+        limit = { NOT = { has_country_flag = USA_AIDS_crisis_started } }
+        set_country_flag = USA_AIDS_crisis_started
+        if = { limit = { NOT = { has_variable = USA_AIDS_crisis_prevention } } set_variable = { USA_AIDS_crisis_prevention = 0 } }
+        set_variable = { USA_AIDS_crisis_level = 5 }
+        subtract_from_variable = { USA_AIDS_crisis_level = USA_AIDS_crisis_prevention }
+        clamp_variable = { var = USA_AIDS_crisis_level min = 1 max = 10 }
+        add_dynamic_modifier = { modifier = AIDS_Crisis_Modifier }
+        USA_AIDS_crisis_apply = yes
+    }
+}
+USA_AIDS_crisis_apply = {
+    clamp_variable = { var = USA_AIDS_crisis_level min = 0 max = 10 }
+    set_variable = { AIDS_RECRUITABLE_PENATLY = USA_AIDS_crisis_level }
+    multiply_variable = { AIDS_RECRUITABLE_PENATLY = -0.002 }
+    set_variable = { AIDS_POP_PENATLY = USA_AIDS_crisis_level }
+    multiply_variable = { AIDS_POP_PENATLY = -0.002 }
+    set_variable = { AIDS_PP_COST = USA_AIDS_crisis_level }
+    multiply_variable = { AIDS_PP_COST = 0.01 }
+    set_variable = { AIDS_STAB_PENALTY = USA_AIDS_crisis_level }
+    multiply_variable = { AIDS_STAB_PENALTY = -0.005 }
+    if = {
+        limit = {
+            check_variable = { USA_AIDS_crisis_level < 0.01 }
+            has_dynamic_modifier = { modifier = AIDS_Crisis_Modifier }
+        }
+        remove_dynamic_modifier = { modifier = AIDS_Crisis_Modifier }
+        set_country_flag = USA_AIDS_crisis_resolved
+    }
+    else_if = {
+        limit = { has_dynamic_modifier = { modifier = AIDS_Crisis_Modifier } }
+        force_update_dynamic_modifier = yes
+    }
+}
+increase_AIDS_crisis = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = AIDS_Crisis_Modifier } }
+        custom_effect_tooltip = USA_crisis_AIDS_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_AIDS_crisis_level = 1 }
+            USA_AIDS_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_AIDS_crisis_started } }
+        custom_effect_tooltip = USA_crisis_AIDS_early_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_AIDS_crisis_prevention = -1 }
+            clamp_variable = { var = USA_AIDS_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_AIDS_over_tt }
+}
+decrease_AIDS_crisis = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = AIDS_Crisis_Modifier } }
+        custom_effect_tooltip = USA_crisis_AIDS_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_AIDS_crisis_level = -1 }
+            USA_AIDS_crisis_apply = yes
+        }
+    }
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_AIDS_crisis_started } }
+        custom_effect_tooltip = USA_crisis_AIDS_early_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_AIDS_crisis_prevention = 1 }
+            clamp_variable = { var = USA_AIDS_crisis_prevention min = -3 max = 3 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_AIDS_over_tt }
+}
+
+# --- Farm Crisis -----------------------------------------------------------
+# 0.5% stability, 3% farm output, 5% farm-complex construction speed and 0.01 political power a day per level.
 USA_Farm_Crisis_Setup = {
-    add_dynamic_modifier = {
-        modifier = Farm_Crisis_Modifier
+    if = {
+        limit = { NOT = { has_country_flag = USA_farm_crisis_started } }
+        set_country_flag = USA_farm_crisis_started
+        if = { limit = { NOT = { has_variable = USA_farm_crisis_prevention } } set_variable = { USA_farm_crisis_prevention = 0 } }
+        set_variable = { USA_farm_crisis_level = 5 }
+        subtract_from_variable = { USA_farm_crisis_level = USA_farm_crisis_prevention }
+        clamp_variable = { var = USA_farm_crisis_level min = 1 max = 10 }
+        add_dynamic_modifier = { modifier = Farm_Crisis_Modifier }
+        USA_farm_crisis_apply = yes
     }
-    set_variable = {
-        FARM_CRISIS_STAB_PENALTY = -0.05
+}
+USA_farm_crisis_apply = {
+    clamp_variable = { var = USA_farm_crisis_level min = 0 max = 10 }
+    set_variable = { FARM_CRISIS_STAB_PENALTY = USA_farm_crisis_level }
+    multiply_variable = { FARM_CRISIS_STAB_PENALTY = -0.005 }
+    set_variable = { FARM_CRISIS_OUTPUT_PENALTY = USA_farm_crisis_level }
+    multiply_variable = { FARM_CRISIS_OUTPUT_PENALTY = -0.03 }
+    set_variable = { FARM_CRISIS_BUILD_PENALTY = USA_farm_crisis_level }
+    multiply_variable = { FARM_CRISIS_BUILD_PENALTY = -0.05 }
+    set_variable = { FARM_CRISIS_PP_COST = USA_farm_crisis_level }
+    multiply_variable = { FARM_CRISIS_PP_COST = 0.01 }
+    if = {
+        limit = {
+            check_variable = { USA_farm_crisis_level < 0.01 }
+            has_dynamic_modifier = { modifier = Farm_Crisis_Modifier }
+        }
+        remove_dynamic_modifier = { modifier = Farm_Crisis_Modifier }
+        set_country_flag = USA_farm_crisis_resolved
     }
-    set_variable = {
-        FARM_CRISIS_OUTPUT_PENALTY = -0.15
-    }
-    set_variable = {
-        FARM_CRISIS_BUILD_PENALTY = 0.25
-    }
-    set_variable = {
-        FARM_CRISIS_PP_COST = 0.25
+    else_if = {
+        limit = { has_dynamic_modifier = { modifier = Farm_Crisis_Modifier } }
+        force_update_dynamic_modifier = yes
     }
 }
 Increase_Farm_Crisis = {
-    add_to_variable = {
-        FARM_CRISIS_STAB_PENALTY = -0.005
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Farm_Crisis_Modifier } }
+        custom_effect_tooltip = USA_crisis_farm_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_farm_crisis_level = 1 }
+            USA_farm_crisis_apply = yes
+        }
     }
-    add_to_variable = {
-        FARM_CRISIS_OUTPUT_PENALTY = -0.25
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_farm_crisis_started } }
+        custom_effect_tooltip = USA_crisis_farm_early_worsen_tt
+        hidden_effect = {
+            add_to_variable = { USA_farm_crisis_prevention = -1 }
+            clamp_variable = { var = USA_farm_crisis_prevention min = -3 max = 3 }
+        }
     }
-    add_to_variable = {
-        FARM_CRISIS_BUILD_PENALTY = 0.05
-    }
-    add_to_variable = {
-        FARM_CRISIS_PP_COST = 0.05
-    }
+    else = { custom_effect_tooltip = USA_crisis_farm_over_tt }
 }
 Decrease_Farm_Crisis = {
-    add_to_variable = {
-        FARM_CRISIS_STAB_PENALTY = 0.005
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Farm_Crisis_Modifier } }
+        custom_effect_tooltip = USA_crisis_farm_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_farm_crisis_level = -1 }
+            USA_farm_crisis_apply = yes
+        }
     }
-    add_to_variable = {
-        FARM_CRISIS_OUTPUT_PENALTY = 0.25
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_farm_crisis_started } }
+        custom_effect_tooltip = USA_crisis_farm_early_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_farm_crisis_prevention = 1 }
+            clamp_variable = { var = USA_farm_crisis_prevention min = -3 max = 3 }
+        }
     }
-    add_to_variable = {
-        FARM_CRISIS_BUILD_PENALTY = -0.05
-    }
-    add_to_variable = {
-        FARM_CRISIS_PP_COST = -0.05
-    }
+    else = { custom_effect_tooltip = USA_crisis_farm_over_tt }
 }
 Slight_Decrease_Farm_Crisis = {
-    add_to_variable = {
-        FARM_CRISIS_STAB_PENALTY = 0.0025
+    if = {
+        limit = { has_dynamic_modifier = { modifier = Farm_Crisis_Modifier } }
+        custom_effect_tooltip = USA_crisis_farm_ease_half_tt
+        hidden_effect = {
+            add_to_variable = { USA_farm_crisis_level = -0.5 }
+            USA_farm_crisis_apply = yes
+        }
     }
-    add_to_variable = {
-        FARM_CRISIS_OUTPUT_PENALTY = 0.125
+    else_if = {
+        limit = { NOT = { has_country_flag = USA_farm_crisis_started } }
+        custom_effect_tooltip = USA_crisis_farm_early_ease_tt
+        hidden_effect = {
+            add_to_variable = { USA_farm_crisis_prevention = 0.5 }
+            clamp_variable = { var = USA_farm_crisis_prevention min = -3 max = 3 }
+        }
     }
-    add_to_variable = {
-        FARM_CRISIS_BUILD_PENALTY = -0.025
-    }
-    add_to_variable = {
-        FARM_CRISIS_PP_COST = -0.025
+    else = { custom_effect_tooltip = USA_crisis_farm_over_tt }
+}
+
+# --- War on Drugs -------------------------------------------------------------
+# A policy, not a crisis: intensity 1 to 5. Per level: +0.5% stability, +1% office
+# park income, -0.5% construction speed, 0.02 political power a day.
+USA_War_on_Drugs_Setup = {
+    if = {
+        limit = { NOT = { has_dynamic_modifier = { modifier = War_on_Drugs_Modifier } } }
+        set_country_flag = USA_war_on_drugs_declared
+        set_variable = { USA_war_on_drugs_level = 1 }
+        add_dynamic_modifier = { modifier = War_on_Drugs_Modifier }
+        USA_war_on_drugs_apply = yes
     }
 }
-USA_War_on_Drugs_Setup = {
-    add_dynamic_modifier = {
-        modifier = War_on_Drugs_Modifier
+USA_war_on_drugs_apply = {
+    clamp_variable = { var = USA_war_on_drugs_level min = 0 max = 5 }
+    set_variable = { WAR_ON_DRUGS_STABILITY_GAIN = USA_war_on_drugs_level }
+    multiply_variable = { WAR_ON_DRUGS_STABILITY_GAIN = 0.005 }
+    set_variable = { WAR_ON_DRUGS_BUSINESS_BONUS = USA_war_on_drugs_level }
+    multiply_variable = { WAR_ON_DRUGS_BUSINESS_BONUS = 0.01 }
+    set_variable = { WAR_ON_DRUGS_BUILDING_PENALTY = USA_war_on_drugs_level }
+    multiply_variable = { WAR_ON_DRUGS_BUILDING_PENALTY = -0.005 }
+    set_variable = { WAR_ON_DRUGS_PP_COST = USA_war_on_drugs_level }
+    multiply_variable = { WAR_ON_DRUGS_PP_COST = 0.02 }
+    if = {
+        limit = {
+            check_variable = { USA_war_on_drugs_level < 0.01 }
+            has_dynamic_modifier = { modifier = War_on_Drugs_Modifier }
+        }
+        remove_dynamic_modifier = { modifier = War_on_Drugs_Modifier }
     }
-    set_variable = {
-        WAR_ON_DRUGS_STABILITY_GAIN = 0.05
-    }
-    set_variable = {
-        WAR_ON_DRUGS_BUSINESS_BONUS = 0.1
-    }
-    set_variable = {
-        WAR_ON_DRUGS_BUILDING_PENALTY = 0.05
-    }
-    set_variable = {
-        WAR_ON_DRUGS_PP_COST = 0.25
+    else_if = {
+        limit = { has_dynamic_modifier = { modifier = War_on_Drugs_Modifier } }
+        force_update_dynamic_modifier = yes
     }
 }
 increase_war_on_drugs = {
-    add_to_variable = {
-        WAR_ON_DRUGS_STABILITY_GAIN = 0.01
+    if = {
+        limit = { NOT = { has_dynamic_modifier = { modifier = War_on_Drugs_Modifier } } }
+        custom_effect_tooltip = USA_war_on_drugs_begin_tt
+        hidden_effect = { USA_War_on_Drugs_Setup = yes }
     }
-    add_to_variable = {
-        WAR_ON_DRUGS_BUSINESS_BONUS = 0.01
+    else_if = {
+        limit = { check_variable = { USA_war_on_drugs_level < 5 } }
+        custom_effect_tooltip = USA_war_on_drugs_up_tt
+        hidden_effect = {
+            add_to_variable = { USA_war_on_drugs_level = 1 }
+            USA_war_on_drugs_apply = yes
+        }
     }
-    add_to_variable = {
-        WAR_ON_DRUGS_BUILDING_PENALTY = 0.01
-    }
-    add_to_variable = {
-        WAR_ON_DRUGS_PP_COST = 0.125
-    }
+    else = { custom_effect_tooltip = USA_war_on_drugs_max_tt }
 }
 decrease_war_on_drugs = {
-    add_to_variable = {
-        WAR_ON_DRUGS_STABILITY_GAIN = -0.01
+    if = {
+        limit = { has_dynamic_modifier = { modifier = War_on_Drugs_Modifier } }
+        custom_effect_tooltip = USA_war_on_drugs_down_tt
+        hidden_effect = {
+            add_to_variable = { USA_war_on_drugs_level = -1 }
+            USA_war_on_drugs_apply = yes
+        }
     }
-    add_to_variable = {
-        WAR_ON_DRUGS_BUSINESS_BONUS = -0.01
-    }
-    add_to_variable = {
-        WAR_ON_DRUGS_BUILDING_PENALTY = -0.01
-    }
-    add_to_variable = {
-        WAR_ON_DRUGS_PP_COST = -0.125
-    }
+    else = { custom_effect_tooltip = USA_war_on_drugs_none_tt }
 }
 
+# --- Energy: decontrol ---------------------------------------------------------
+# Ends the energy crisis outright (oil price decontrol). Kept as written, plus the
+# resolved flag so the crisis cannot come back.
+Clear_USA_Oil_Prices_Controls = {
+    if = {
+        limit = { has_dynamic_modifier = { modifier = USA_Energy_Crisis } }
+        remove_dynamic_modifier = { modifier = USA_Energy_Crisis }
+        hidden_effect = {
+            set_variable = { USA_energy_crisis_level = 0 }
+            set_country_flag = USA_energy_crisis_resolved
+        }
+    }
+    else = { custom_effect_tooltip = USA_crisis_energy_over_tt }
+}
+
+# --- Racial discrimination ------------------------------------------------------
+# These move the live segregation penalty (segregationValue, 0 = none, negative =
+# penalty; modifier segregation_dynamic_modifier). One point = 0.01.
+increase_later_day_racial_modifier = {
+    custom_effect_tooltip = USA_racial_worsen_tt
+    hidden_effect = {
+        add_to_variable = { segregationValue = -0.01 }
+        clamp_variable = { var = segregationValue min = -1 max = 0 }
+    }
+}
+decrease_later_day_racial_modifier = {
+    if = {
+        limit = { check_variable = { segregationValue < 0 } }
+        custom_effect_tooltip = USA_racial_ease_tt
+        hidden_effect = {
+            add_to_variable = { segregationValue = 0.01 }
+            clamp_variable = { var = segregationValue min = -1 max = 0 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_racial_none_tt }
+}
+slight_decrease_later_day_racial_modifier = {
+    if = {
+        limit = { check_variable = { segregationValue < 0 } }
+        custom_effect_tooltip = USA_racial_ease_half_tt
+        hidden_effect = {
+            add_to_variable = { segregationValue = 0.005 }
+            clamp_variable = { var = segregationValue min = -1 max = 0 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_racial_none_tt }
+}
+major_decrease_later_day_racial_modifier = {
+    if = {
+        limit = { check_variable = { segregationValue < 0 } }
+        custom_effect_tooltip = USA_racial_ease_double_tt
+        hidden_effect = {
+            add_to_variable = { segregationValue = 0.02 }
+            clamp_variable = { var = segregationValue min = -1 max = 0 }
+        }
+    }
+    else = { custom_effect_tooltip = USA_racial_none_tt }
+}
+# Not called. Kept from the 2024 design: it would replace the segregation modifier.
 setup_USA_Modern_Racial_Discrimination = {
     if = { limit = { has_dynamic_modifier = { modifier = segregation_dynamic_modifier } } remove_dynamic_modifier = { modifier = segregation_dynamic_modifier } }
     add_dynamic_modifier = {
         modifier = USA_racial_discrimination_dynamic_modifier
-    }   
+    }
     set_variable = {
         RACISM_STAB_PENALTY = -0.1
     }
@@ -302,112 +685,53 @@ setup_USA_Modern_Racial_Discrimination = {
     }
 }
 
-increase_later_day_racial_modifier = {
-    add_to_variable = {
-        RACISM_STAB_PENALTY = -0.01
-    }
-    add_to_variable = {
-        RACISM_PROD_PENALTY = -0.005
-    }
-    add_to_variable = {
-        RACISM_BUSINESS_BONUS = 0.005
+# --- Starting and fading ----------------------------------------------------------
+# The four crises that are already under way when the 1980 bookmark opens. Called
+# from the 1980.1.1 block of the USA history file and from the tick below. Each
+# setup runs once only.
+USA_1980s_crises_start_1980 = {
+    USA_Stagflation_Setup = yes
+    USA_Energy_Crisis_Setup = yes
+    USA_Crime_Crisis_Setup = yes
+    USA_Pollution_Criss_Setup = yes
+}
+# Monthly, USA scope (common/on_actions/USA_1980s_crises_on_actions.txt).
+USA_1980s_crises_tick = {
+    if = {
+        limit = { date > 1979.12.31 }
+        USA_1980s_crises_start_1980 = yes
+        if = { limit = { date > 1981.6.4 } USA_AIDS_Crisis_Setup = yes }
+        if = { limit = { date > 1981.12.31 } USA_Farm_Crisis_Setup = yes }
+        # fading: half a level a month once history has moved on
+        if = {
+            limit = { date > 1984.1.1 has_dynamic_modifier = { modifier = Stagflation_Modifier } }
+            add_to_variable = { USA_stagflation_crisis_level = -0.5 }
+            USA_stagflation_crisis_apply = yes
+        }
+        if = {
+            limit = { date > 1986.3.1 has_dynamic_modifier = { modifier = USA_Energy_Crisis } }
+            add_to_variable = { USA_energy_crisis_level = -0.5 }
+            USA_energy_crisis_apply = yes
+        }
+        if = {
+            limit = { date > 1988.1.6 has_dynamic_modifier = { modifier = Farm_Crisis_Modifier } }
+            add_to_variable = { USA_farm_crisis_level = -0.5 }
+            USA_farm_crisis_apply = yes
+        }
+        if = {
+            limit = { date > 1991.1.1 has_dynamic_modifier = { modifier = Pollution_Crisis } }
+            add_to_variable = { USA_pollution_crisis_level = -0.5 }
+            USA_pollution_crisis_apply = yes
+        }
+        if = {
+            limit = { date > 1995.1.1 has_dynamic_modifier = { modifier = Crime_Crisis_Modifier } }
+            add_to_variable = { USA_crime_crisis_level = -0.5 }
+            USA_crime_crisis_apply = yes
+        }
+        if = {
+            limit = { date > 1997.1.1 has_dynamic_modifier = { modifier = AIDS_Crisis_Modifier } }
+            add_to_variable = { USA_AIDS_crisis_level = -0.5 }
+            USA_AIDS_crisis_apply = yes
+        }
     }
 }
-decrease_later_day_racial_modifier = {
-    add_to_variable = {
-        RACISM_STAB_PENALTY = 0.01
-    }
-    add_to_variable = {
-        RACISM_PROD_PENALTY = 0.005
-    }
-    add_to_variable = {
-        RACISM_BUSINESS_BONUS = -0.005
-    }
-}
-slight_decrease_later_day_racial_modifier = {
-    add_to_variable = {
-        RACISM_STAB_PENALTY = 0.005
-    }
-    add_to_variable = {
-        RACISM_PROD_PENALTY = 0.002
-    }
-    add_to_variable = {
-        RACISM_BUSINESS_BONUS = -0.002
-    }
-}
-major_decrease_later_day_racial_modifier = {
-    add_to_variable = {
-        RACISM_STAB_PENALTY = 0.02
-    }
-    add_to_variable = {
-        RACISM_PROD_PENALTY = 0.01
-    }
-    add_to_variable = {
-        RACISM_BUSINESS_BONUS = -0.01
-    }
-}
-
-
-USA_Energy_Crisis_Setup = {
-    add_dynamic_modifier = {
-        modifier = USA_Energy_Crisis
-    }
-    set_variable = {
-        ENERGY_CRISIS_STAB_PENALTY = -0.1
-    }
-    set_variable = {
-        ENERGY_CRISIS_BUILD_PENALTY = 0.1
-    }
-    set_variable = {
-        ENERGY_CRISIS_PROD_PENALTY = -0.1
-    }
-    set_variable = {
-        ENERGY_CRISIS_PP_PENALTY = 0.25
-    }
-}
-Raised_USA_Oil_Prices = {
-    add_to_variable = {
-        ENERGY_CRISIS_STAB_PENALTY = -0.01
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_BUILD_PENALTY = 0.01
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_PROD_PENALTY = -0.01
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_PP_PENALTY = 0.05
-    }
-}
-Lowered_USA_Oil_Prices = {
-    add_to_variable = {
-        ENERGY_CRISIS_STAB_PENALTY = 0.01
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_BUILD_PENALTY = -0.01
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_PROD_PENALTY = 0.01
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_PP_PENALTY = -0.05
-    }
-}
-Stabilized_USA_Oil_Prices = {   #Slight Decrease
-    add_to_variable = {
-        ENERGY_CRISIS_STAB_PENALTY = 0.005
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_BUILD_PENALTY = -0.005
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_PROD_PENALTY = 0.005
-    }
-    add_to_variable = {
-        ENERGY_CRISIS_PP_PENALTY = -0.025
-    }
-}   
-Clear_USA_Oil_Prices_Controls = {
-    if = { limit = { has_dynamic_modifier = { modifier = USA_Energy_Crisis } } remove_dynamic_modifier = { modifier = USA_Energy_Crisis } }
-}
-

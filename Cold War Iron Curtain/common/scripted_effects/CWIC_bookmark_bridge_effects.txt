@@ -37,6 +37,7 @@ cwic_bookmark_bridge_initialize = {
 			set_country_flag = cwic_bookmark_bridge_initialized
 			set_global_flag = cwic_historical_bridge_1980
 			set_global_flag = carter_76
+			set_global_flag = Paris_Peace_Accord
 
 			if = {
 				limit = {
@@ -47,6 +48,65 @@ cwic_bookmark_bridge_initialize = {
 				}
 				load_focus_tree = USA_Carter_1976
 			}
+		}
+	}
+}
+
+jap_repair_1980_focus_tree = {
+	if = {
+		limit = {
+			cwic_started_from_1980_bookmark = yes
+			has_focus_tree = Japan_historical_focus_tree
+		}
+		load_focus_tree = { tree = JAP_1980 keep_completed = yes }
+	}
+}
+
+irq_repair_1980_focus_tree = {
+	if = {
+		limit = {
+			cwic_started_from_1980_bookmark = yes
+			has_focus_tree = IRQ_1950s
+		}
+		load_focus_tree = { tree = IRQ_80s keep_completed = yes }
+	}
+}
+
+lib_repair_1980_focus_tree = {
+	if = {
+		limit = {
+			cwic_started_from_1980_bookmark = yes
+			has_focus_tree = LIB_50s
+		}
+		load_focus_tree = { tree = Liberia_Hist_80s keep_completed = yes }
+	}
+}
+
+cwic_1980_start_cleanup = {
+	if = {
+		limit = { cwic_started_from_1980_bookmark = yes }
+		# The First Indochina War has already ended when this bookmark opens.
+		if = {
+			limit = { NOT = { has_global_flag = Indochina_War_Over } }
+			set_global_flag = Indochina_War_Over
+			set_variable = { global.Indochina_War_Active_Phase = 100 }
+		}
+		if = {
+			limit = { has_global_flag = CCW_Started }
+			clr_global_flag = CCW_Started
+			set_global_flag = CCW_Over
+		}
+		if = {
+			limit = {
+				country_exists = PRC
+				country_exists = CHI
+				PRC = { has_war_with = CHI }
+			}
+			PRC = { white_peace = CHI }
+		}
+		every_country = {
+			limit = { NOT = { cwic_has_1980_era_focus_tree = yes } }
+			load_focus_tree = NO_FOCUS
 		}
 	}
 }

@@ -2,6 +2,7 @@ add_namespace = soekiman
 add_namespace = hatta
 add_namespace = ino_war
 add_namespace = wilopo
+add_namespace = ino_malaya
 
 country_event = {
 	id = wilopo.1
@@ -293,8 +294,8 @@ country_event = {
 	
 	option = {
 		name = soekiman.4.a
-		load_focus_tree = INO_Wilopo_50s
 		complete_national_focus = INO_The_Fallout
+		load_focus_tree = { tree = INO_Wilopo_50s keep_completed = yes }
 		complete_national_focus = INO_Aftermath_of_Soekiman
 		INO_Reset_Approval_Factor = yes
         set_variable = {
@@ -371,5 +372,67 @@ country_event = {
 				}
 			}
 		}
+	}
+}
+# Malaya branch: Indonesia offers recognition to Chin Peng's government (INO_Recognize_Chin_Peng)
+country_event = {
+	id = ino_malaya.1
+	title = ino_malaya.1.t
+	desc = ino_malaya.1.d
+	picture = GFX_Indonesian_National_Revolution_47
+
+	is_triggered_only = yes
+
+	option = { # accept
+		name = ino_malaya.1.a
+		ai_chance = { base = 85 }
+		trigger = { country_exists = INO NOT = { has_war_with = INO } }
+		diplomatic_relation = { country = INO relation = non_aggression_pact active = yes }
+		add_opinion_modifier = { target = INO modifier = medium_increase }
+		INO = {
+			set_country_flag = INO_MLA_Recognition_Accepted
+			add_opinion_modifier = { target = ROOT modifier = medium_increase }
+			country_event = ino_malaya.2
+		}
+	}
+	option = { # decline
+		name = ino_malaya.1.b
+		ai_chance = { base = 15 }
+		add_political_power = 15
+		if = {
+			limit = { country_exists = INO }
+			INO = {
+				set_country_flag = INO_MLA_Recognition_Refused
+				add_opinion_modifier = { target = ROOT modifier = small_decrease }
+				country_event = ino_malaya.3
+			}
+		}
+	}
+}
+country_event = {
+	id = ino_malaya.2
+	title = ino_malaya.2.t
+	desc = ino_malaya.2.d
+	picture = GFX_Indonesian_National_Revolution_47
+
+	is_triggered_only = yes
+
+	option = {
+		name = ino_malaya.2.a
+		custom_effect_tooltip = INO_MLA_Accepted_tt
+	}
+}
+country_event = {
+	id = ino_malaya.3
+	title = ino_malaya.3.t
+	desc = ino_malaya.3.d
+	picture = GFX_Indonesian_National_Revolution_47
+
+	is_triggered_only = yes
+
+	option = {
+		name = ino_malaya.3.a
+		custom_effect_tooltip = INO_MLA_Refused_tt
+		add_political_power = -10
 	}
 }

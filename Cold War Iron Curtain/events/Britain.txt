@@ -136,13 +136,17 @@ country_event = {
 
 	option = {
 		name = eng.9.a
+		ai_chance = { base = 90 }
 		WGR = {
-				If = {
+				if = {
 					limit = {
 						has_government = Christian_Democratic
+						NOT = { has_country_flag = WGR_London_Debt_Agreement }
+						NOT = { has_idea = WGR_debt }
 					}
 					complete_national_focus = WGR_Adenauer_49_Sign_the_London_Debt_Agreement
 				}
+				set_country_flag = WGR_London_Debt_Agreement
 				add_timed_idea = {
 					idea = WGR_debt
 					days = 365
@@ -150,12 +154,23 @@ country_event = {
 				set_variable = { THIS.idea_len_@token:WGR_debt = 365 }
 				set_variable = { THIS.idea_date_@token:WGR_debt = global.num_days }
 		}
-		USA = {country_event = eng.10}
-		FRA = {country_event = eng.10}
-		BEL = {country_event = eng.10}
-		HOL = {country_event = eng.10}
-		ENG = {country_event = eng.10}
-
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		every_country = {
+			limit = {
+				OR = { tag = USA tag = FRA tag = BEL tag = HOL tag = ENG }
+				NOT = { has_war_with = ROOT }
+			}
+			country_event = eng.10
+		}
+	}
+	option = {
+		name = eng.9.b
+		ai_chance = {
+			base = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		add_political_power = 50
+		FROM = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
 	}
 }
 
@@ -184,6 +199,127 @@ country_event = {
 
 
 
+####Baghdad Pact invitation (sent by ENG)########
+country_event = {
+	id = eng.50
+	title = eng.50.t
+	desc = eng.50.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = eng.50.a
+		ai_chance = {
+			base = 70
+			modifier = { factor = 2 is_historical_focus_on = yes }
+			modifier = { factor = 0 has_war_with = FROM }
+			modifier = { factor = 0.1 check_variable = { Sphere_Leader = SOV.id } }
+		}
+		if = {
+			limit = { NOT = { has_idea = CENTO_member } }
+			add_ideas = CENTO_member
+		}
+		add_opinion_modifier = { target = FROM modifier = medium_increase }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+	}
+	option = {
+		name = eng.50.b
+		ai_chance = { base = 30 }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+	}
+}
+
+####Request for American missile help (sent to USA by ENG)########
+country_event = {
+	id = eng.51
+	title = eng.51.t
+	desc = eng.51.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = eng.51.a
+		ai_chance = {
+			base = 80
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = {
+			set_country_flag = ENG_Polaris_Deal_Agreed
+			add_opinion_modifier = { target = ROOT modifier = medium_increase }
+		}
+	}
+	option = {
+		name = eng.51.b
+		ai_chance = { base = 20 }
+		FROM = {
+			set_country_flag = ENG_Polaris_Deal_Refused
+			add_opinion_modifier = { target = ROOT modifier = small_decrease }
+		}
+	}
+}
+
+####Closer ties with the Old Dominions (sent by ENG)########
+country_event = {
+	id = eng.52
+	title = eng.52.t
+	desc = eng.52.d
+	picture = GFX_news_event_generic_sign_treaty1
+	is_triggered_only = yes
+
+	option = {
+		name = eng.52.a
+		ai_chance = {
+			base = 70
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		if = {
+			limit = {
+				is_subject = no
+				CWIC_sphere_route_locked = no
+				CWIC_sphere_leader_with_members = no
+				check_variable = { Sphere_Leader = 0 }
+				FROM = { CWIC_is_sphere_leader = yes }
+			}
+			set_temp_variable = { New_sphere_leader = FROM.id }
+			add_to_sphere = yes
+		}
+	}
+	option = {
+		name = eng.52.b
+		ai_chance = { base = 30 }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+	}
+}
+
+####Commonwealth nuclear collaboration (sent by ENG)########
+country_event = {
+	id = eng.53
+	title = eng.53.t
+	desc = eng.53.d
+	picture = GFX_ENG_nuclear_3
+	is_triggered_only = yes
+
+	option = {
+		name = eng.53.a
+		ai_chance = {
+			base = 60
+			modifier = { factor = 0 has_war_with = FROM }
+		}
+		add_to_tech_sharing_group = COMMONWEALTH_NUCLEAR
+		add_opinion_modifier = { target = FROM modifier = small_increase }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+	}
+	option = {
+		name = eng.53.b
+		ai_chance = { base = 40 }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+	}
+}
+
+
 ##############################################################################################################
 # Cold War English Election Event File #
 ################################
@@ -197,7 +333,6 @@ add_namespace = CWelect
 
 country_event = {
 	id = CWelect.1
- immediate = { }
 	title = CWelect.1.t
 	desc = CWelect.1.d
 	picture = GFX_report_event_usa_election_generic
@@ -214,8 +349,9 @@ country_event = {
 	option = {
 
 		trigger = {
-			NOT = {
-				has_country_flag = Left_Victory_Labour_Possible
+			OR = {
+				NOT = { has_country_flag = Left_Victory_Labour_Possible }
+				has_completed_focus = UK50_Cap_NHS
 			}
 		}
 		name = CWelect.1.a

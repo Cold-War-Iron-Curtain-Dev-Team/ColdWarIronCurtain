@@ -212,6 +212,13 @@ immediate = { }
 		
 		ai_chance = {
 			factor = 45
+			modifier = {
+				factor = 0
+				OR = {
+					has_game_rule = { rule = WGR_1949_elections option = WGR_SCHUMACHER_1949_RESIGNS }
+					has_game_rule = { rule = WGR_1949_elections option = WGR_SCHUMACHER_1949_SOCIALIST_UNITY }
+				}
+			}
 		}
     }
 	option = {
@@ -247,6 +254,13 @@ immediate = { }
 						rule = WGR_1949_elections
 						option = DEFAULT
 					}
+				}
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					has_game_rule = { rule = WGR_1949_elections option = WGR_ADENEUER_1949_HISTORICAL }
+					has_game_rule = { rule = WGR_1949_elections option = WGR_ADENEUER_1949_ASSASSINATED }
 				}
 			}
 		}
@@ -372,13 +386,27 @@ immediate = { }
 					NOT = { has_country_flag = SOV_Intervention }
 				}
 			}
+			modifier = {
+				factor = 0
+				NOT = { has_game_rule = { rule = WGR_1949_elections option = DEFAULT } }
+			}
 		}
 	}
 }
 
 country_event = {
     id = WGRElection.2
-immediate = { }
+    immediate = {
+        if = {
+            limit = { has_focus_tree = WGR_Adenauer_49 }
+            set_country_flag = WGR_1953_Election_Dispatched
+            clr_country_flag = WGR_1949_Adenauer_SPD_Talks_Successful
+            clr_country_flag = WGR_1949_Adenauer_SPD_No_Talks
+            clr_country_flag = WGR_1949_Adenauer_DP_Joins_Coalition
+            clr_country_flag = WGR_1949_Adenauer_FDP_Joins_Coalition
+            clr_country_flag = cdu_wins
+        }
+    }
     title = WGRElection.2.t2
     picture = GFX_WGR_Bundeshaus_Bonn
     desc = {
@@ -400,6 +428,7 @@ immediate = { }
 
     option = {
         name = WGRElection.2.a2
+		set_country_flag = WGR_1953_Election_Resolved
 		if = { # game rule WGR_19xx_elections can force a CDU win for an AI West Germany
 			limit = { NOT = { has_government = Christian_Democratic } }
 			set_politics = { ruling_party = Christian_Democratic elections_allowed = yes }
@@ -431,6 +460,7 @@ immediate = { }
        }
 	option = {
         name = WGRElection.2.b2
+		set_country_flag = WGR_1953_Election_Resolved
 		if = { # game rule WGR_19xx_elections can force an SPD win for an AI West Germany
 			limit = { has_government = Christian_Democratic }
 			set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
@@ -457,7 +487,10 @@ immediate = { }
         		AND = {
         			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1953_elections option = WGR_ADENEUER_1953 } } } }
 					AND = {
-						has_completed_focus = WGR_Schumacher_49_Prepare_For_the_1953_Federal_Election
+						OR = {
+                            has_focus_tree = WGR_Adenauer_49
+                            has_completed_focus = WGR_Schumacher_49_Prepare_For_the_1953_Federal_Election
+                        }
 						NOT = {has_government = Christian_Democratic}
 					}
 					
@@ -483,7 +516,18 @@ immediate = { }
 
 country_event = {
     id = WGRElection.3
-	immediate = { }
+	immediate = {
+		set_country_flag = WGR_1957_Election_Dispatched
+		if = {
+			limit = { has_focus_tree = WGR_Adenauer_53 }
+			clr_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
+			clr_country_flag = WGR_1953_Adenauer_SPD_Appeased
+			clr_country_flag = WGR_1953_Adenauer_FDP_NOT_Joins_Coalition
+			clr_country_flag = WGR_1953_Adenauer_FDP_Joins_Coalition
+			clr_country_flag = WGR_1953_Adenauer_BHE_Joins_Coalition
+			clr_country_flag = WGR_1953_Adenauer_DP_Joins_Coalition
+		}
+	}
     title = WGRElection.3.t2
     picture = GFX_WGR_Bundeshaus_Bonn
     desc = {
@@ -504,6 +548,7 @@ country_event = {
 
     option = {
         name = WGRElection.3.a2
+		set_country_flag = WGR_1957_Election_Resolved
 		if = { # game rule WGR_19xx_elections can force a CDU win for an AI West Germany
 			limit = { NOT = { has_government = Christian_Democratic } }
 			set_politics = { ruling_party = Christian_Democratic elections_allowed = yes }
@@ -535,6 +580,7 @@ country_event = {
        }
 	option = {
         name = WGRElection.3.b2
+		set_country_flag = WGR_1957_Election_Resolved
 		if = { # game rule WGR_19xx_elections can force an SPD win for an AI West Germany
 			limit = { has_government = Christian_Democratic }
 			set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
@@ -562,7 +608,8 @@ country_event = {
         			NOT = { AND = { is_ai = yes OR = { has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_DROP_CLAIMS } has_game_rule = { rule = WGR_1957_elections option = WGR_ADENEUER_1957_KEEP_CLAIMS } } } }
 					AND = {
 						OR = {
-						has_completed_focus = WGR_Ollenhauer_53_Prepare_For_the_1957_Federal_Election
+							has_focus_tree = WGR_Adenauer_53
+							has_completed_focus = WGR_Ollenhauer_53_Prepare_For_the_1957_Federal_Election
 						has_completed_focus = WGR_Franke_53_Prepare_For_the_1957_Federal_Election
 						}
 						NOT = {has_government = Christian_Democratic}
@@ -848,7 +895,7 @@ country_event = {
     id = Adenauer49.1411
 immediate = { }
     title = Adenauer49.1411.t
-    picture = GFX_WGR_SPD_Explaination
+    picture = GFX_WGR_SPP_Explaination
     desc = Adenauer49.1411.d
 
     is_triggered_only = yes
@@ -1879,6 +1926,7 @@ immediate = { }
    
 	option = {
 		name = Adenauer49.33.a
+		set_country_flag = WGR_DDR_Coal_Suspended
 		add_stability = -0.01
 	}
 }
@@ -1974,10 +2022,12 @@ immediate = { }
 
     option = {
         name = Adenauer49.8.a2
+		set_country_flag = WGR_Schuman_Accepted
 		complete_national_focus = WGR_Adenauer_49_Join_the_Agreement_with_France
     }
 	option = {
 		name = Adenauer49.8.b2
+		clr_country_flag = WGR_Schuman_Accepted
 		complete_national_focus = WGR_Adenauer_49_Face_Intense_SPD_Criticism_and_Delay
 	}
 }
@@ -2351,10 +2401,18 @@ immediate = { }
         name = Adenauer53.1411.a
 		set_country_flag = WGR_1953_Adenauer_FDP_Joins_Coalition
 		add_political_power = -100
+		ai_chance = {
+			base = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
     }
 	option = {
         name = Adenauer53.1411.b
 		set_country_flag = WGR_1953_Adenauer_FDP_NOT_Joins_Coalition
+		ai_chance = {
+			base = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		
     }
 	
@@ -2364,7 +2422,7 @@ country_event = {
     id = Adenauer53.1511
 immediate = { }
     title = Adenauer53.1511.t
-    picture = GFX_WGR_SPD_Explaination
+    picture = GFX_WGR_SPP_Explaination
     desc = Adenauer53.1511.d
 
     is_triggered_only = yes
@@ -2373,6 +2431,10 @@ immediate = { }
     option = {
         name = Adenauer53.1511.a
 		set_country_flag = WGR_1953_Adenauer_SPD_Appeased
+		ai_chance = {
+			base = 1
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
 		WGR_Increase_Party_Cooperation = yes	
         custom_effect_tooltip = WGR_Increase_Party_Cooperation_tt
 		add_political_power = 50
@@ -2381,6 +2443,10 @@ immediate = { }
 	option = {
         name = Adenauer53.1511.b
 		set_country_flag = WGR_1953_Adenauer_SPD_Not_Appeased
+		ai_chance = {
+			base = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 		add_political_power = -100
 		add_war_support = 0.05
     }
@@ -2487,7 +2553,7 @@ immediate = { }
 
     option = {
         name = Adenauer53.1911.a
-		add_war_support = 0.1
+		add_war_support = 0.03
 		add_manpower = 10000
 		
     }
@@ -2509,39 +2575,12 @@ country_event = {
 
     option = {
         name = Adenauer53.2.a2
-        hidden_effect = {
-            USA = {
-                add_opinion_modifier = {
-                    target = WGR
-                    modifier = small_decrease
-                }
-            }
-            ENG = {
-                add_opinion_modifier = {
-                    target = WGR
-                    modifier = small_decrease
-                }
-            }
-            FRA = {
-                add_opinion_modifier = {
-                    target = WGR
-                    modifier = small_decrease
-                }
-            }
-            DDR = {
-                add_opinion_modifier = {
-                    target = WGR
-                    modifier = large_decrease
-                }
-            }
-            SOV = {
-                add_opinion_modifier = {
-                    target = WGR
-                    modifier = large_decrease
-                }
-            }
-            custom_effect_tooltip = WGR_Anger_Allies_tt
-        }
+        custom_effect_tooltip = WGR_Anger_Allies_tt
+        if = { limit = { country_exists = USA } USA = { add_opinion_modifier = { target = WGR modifier = small_decrease } } }
+        if = { limit = { country_exists = ENG } ENG = { add_opinion_modifier = { target = WGR modifier = small_decrease } } }
+        if = { limit = { country_exists = FRA } FRA = { add_opinion_modifier = { target = WGR modifier = small_decrease } } }
+        if = { limit = { country_exists = DDR } DDR = { add_opinion_modifier = { target = WGR modifier = medium_decrease } } }
+        if = { limit = { country_exists = SOV } SOV = { add_opinion_modifier = { target = WGR modifier = medium_decrease } } }
     }
 }
 
@@ -2628,8 +2667,8 @@ country_event = {
 
     option = {
         name = Adenauer53.31.a
-		add_stability = -0.10
-		add_political_power = -100
+		add_stability = -0.05
+		add_political_power = -50
 		add_popularity = {
                 ideology = Social_Liberalism
                 popularity = -0.07
@@ -3029,11 +3068,19 @@ country_event = {
         name = Adenauer53.8.a2
         complete_national_focus = WGR_Adenauer_53_Pledge_Support_for_Britain_and_France
         custom_effect_tooltip = WGR_Please_Allies_tt
+        ai_chance = {
+            base = 1
+            modifier = { factor = 10 is_historical_focus_on = yes }
+        }
     }
     option = {
         name = Adenauer53.8.b2
         complete_national_focus = WGR_Adenauer_53_Make_a_Statement_For_Nasser
         custom_effect_tooltip = WGR_Anger_Allies_tt
+        ai_chance = {
+            base = 1
+            modifier = { factor = 0 is_historical_focus_on = yes }
+        }
     }
 }
 
@@ -3082,10 +3129,18 @@ country_event = {
     option = {
         name = Adenauer53.9.a2
         complete_national_focus = WGR_Adenauer_53_Sign_the_Saar_Treaty
+        ai_chance = {
+            base = 1
+            modifier = { factor = 10 is_historical_focus_on = yes }
+        }
     }
     option = {
         name = Adenauer53.9.b2
         complete_national_focus = WGR_Adenauer_53_Leave_the_Saar_Independent
+        ai_chance = {
+            base = 1
+            modifier = { factor = 0 is_historical_focus_on = yes }
+        }
     }
 }
 
@@ -3101,10 +3156,11 @@ country_event = {
 
     option = {
         name = Adenauer53.90.a
-		FRA = {
+		if = {
+			limit = { country_exists = SAR }
 			annex_country = {
-					target = SAR
-					transfer_troops = yes
+				target = SAR
+				transfer_troops = yes
 			}
 		}	
 		country_event = {
@@ -3161,6 +3217,9 @@ country_event = {
 
     option = {
         name = Adenauer53.10.a2
+        add_war_support = -0.02
+        WGR_Decrease_Nuclear_Opinion = yes
+        custom_effect_tooltip = WGR_Decrease_Nuclear_Opinion_tt
     }
 }
 
@@ -3295,20 +3354,13 @@ country_event = {
 
     option = {
         name = Adenauer53.102.a
+		trigger = {
+			has_equipment = { light_artillery_equipment > 199 }
+		}
 		ai_chance = {
 			base = 80
 		}
-		army_experience = -50
-		add_equipment_to_stockpile = {
-				type = light_artillery_equipment_1
-				amount = -500
-				producer = ENG
-		}  
-		add_equipment_to_stockpile = {
-			type = support_equipment
-			amount = -100
-			producer = ENG
-		}
+		send_equipment = { target = WGR type = light_artillery_equipment amount = 200 }
 		WGR = {
 			country_event = {
                 id = Adenauer53.103
@@ -3343,17 +3395,8 @@ country_event = {
 
     option = {
         name = Adenauer53.103.a
-		army_experience = 50
-		add_equipment_to_stockpile = {
-				type = light_artillery_equipment_1
-				amount = 500
-				producer = ENG
-		}
-		add_equipment_to_stockpile = {
-				type = support_equipment
-				amount = 100
-				producer = ENG
-		}
+		army_experience = 25
+		add_opinion_modifier = { target = ENG modifier = small_increase }
     }
 }
 
@@ -3434,56 +3477,11 @@ country_event = {
 
     option = {
         name = Adenauer53.11.a2
-        add_opinion_modifier = {
-            target = BEL
-            modifier = medium_increase
-        }
-        add_opinion_modifier = {
-            target = FRA
-            modifier = medium_increase
-        }
-        add_opinion_modifier = {
-            target = ITA
-            modifier = medium_increase
-        }
-        add_opinion_modifier = {
-            target = LUX
-            modifier = medium_increase
-        }
-        add_opinion_modifier = {
-            target = HOL
-            modifier = medium_increase
-        }
-        BEL = {
-            add_opinion_modifier = {
-                target = WGR
-                modifier = medium_increase
-            }
-        }
-        FRA = {
-            add_opinion_modifier = {
-                target = WGR
-                modifier = medium_increase
-            }
-        }
-        ITA = {
-            add_opinion_modifier = {
-                target = WGR
-                modifier = medium_increase
-            }
-        }
-        LUX = {
-            add_opinion_modifier = {
-                target = WGR
-                modifier = medium_increase
-            }
-        }
-        HOL = {
-            add_opinion_modifier = {
-                target = WGR
-                modifier = medium_increase
-            }
-        }
+        if = { limit = { country_exists = BEL } add_opinion_modifier = { target = BEL modifier = small_increase } BEL = { add_opinion_modifier = { target = WGR modifier = small_increase } } }
+        if = { limit = { country_exists = FRA } add_opinion_modifier = { target = FRA modifier = small_increase } FRA = { add_opinion_modifier = { target = WGR modifier = small_increase } } }
+        if = { limit = { country_exists = ITA } add_opinion_modifier = { target = ITA modifier = small_increase } ITA = { add_opinion_modifier = { target = WGR modifier = small_increase } } }
+        if = { limit = { country_exists = LUX } add_opinion_modifier = { target = LUX modifier = small_increase } LUX = { add_opinion_modifier = { target = WGR modifier = small_increase } } }
+        if = { limit = { country_exists = HOL } add_opinion_modifier = { target = HOL modifier = small_increase } HOL = { add_opinion_modifier = { target = WGR modifier = small_increase } } }
         custom_effect_tooltip = WGR_Please_Allies_tt
     }
 }
@@ -3501,35 +3499,12 @@ country_event = {
 
     option = {
         name = Adenauer53.12.a2
-        WGR = {
-            add_opinion_modifier = {
-                target = SOV
-                modifier = small_decrease
-            }
-            add_opinion_modifier = {
-                target = DDR
-                modifier = large_decrease
-            }
-        }
+		if = { limit = { country_exists = SOV } add_opinion_modifier = { target = SOV modifier = small_decrease } SOV = { add_opinion_modifier = { target = WGR modifier = small_decrease } } }
+		if = { limit = { country_exists = DDR } add_opinion_modifier = { target = DDR modifier = medium_decrease } DDR = { add_opinion_modifier = { target = WGR modifier = medium_decrease } } }
 		742 = {
-			if = { limit = { has_dynamic_modifier = { modifier = WGR_Berlin_Sector_City } } remove_dynamic_modifier = { modifier = WGR_Berlin_Sector_City } }	
+			if = { limit = { has_dynamic_modifier = { modifier = WGR_Berlin_Sector_City } } remove_dynamic_modifier = { modifier = WGR_Berlin_Sector_City } }
+			if = { limit = { NOT = { has_dynamic_modifier = { modifier = WGR_Berlin_Sector_City_2 } } } add_dynamic_modifier = { modifier = WGR_Berlin_Sector_City_2 } }
 		}
-		742 = {
-			add_dynamic_modifier = { modifier = WGR_Berlin_Sector_City_2 }	
-		}
-			
-        SOV = {
-            add_opinion_modifier = {
-                target = WGR
-                modifier = small_decrease
-            }
-        }
-        DDR = {
-            add_opinion_modifier = {
-                target = WGR
-                modifier = large_decrease
-            }
-        }
     }
 }
 
@@ -3545,7 +3520,24 @@ country_event = {
 
     option = {
         name = Adenauer53.121.a
-		add_offsite_building = { type = industrial_complex level = 1 }
+		capital_scope = {
+			set_temp_variable = { development_progress_change = 10 }
+			cwic_add_development_progress = yes
+		}
+		add_opinion_modifier = { target = WGR modifier = small_increase }
+		if = {
+			limit = { country_exists = WGR }
+			WGR = {
+				add_opinion_modifier = { target = ITA modifier = small_increase }
+				add_timed_idea = { idea = Gastarbeisters days = 365 }
+			}
+		}
+		ai_chance = { base = 9 }
+    }
+    option = {
+        name = Adenauer53.121.b
+		custom_effect_tooltip = WGR_A53_Italy_Declines_tt
+		ai_chance = { base = 1 }
     }
 }
 
@@ -3562,7 +3554,6 @@ news_event = {
 
     option = {
         name = Adenauer53.122.a
-		WGR = {add_manpower = -1}
 		
     }
 }
@@ -7645,13 +7636,13 @@ country_event = {
 				limit = {
 					has_dlc = "No Step Back"
 				}
-				CUM = {
+				SOV = {
 					cwic_supply_mbt_equipment_2 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_2
 					amount = 200
-					producer = CUM
+					producer = SOV
 					variant_name = "T-54"
 				}
 			}
@@ -7659,7 +7650,7 @@ country_event = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_2
 					amount = 200
-					producer = CUM
+					producer = SOV
 				}
 			}
 		}
@@ -8437,7 +8428,7 @@ country_event = {
 		}
         create_country_leader = {
             name = "Erich von Manstein"
-            picture = "gfx/leaders/WGR/Erich_von_Manstein.dds"
+            picture = "gfx/leaders/WGR/Erich_Von_Manstein.dds"
             desc = "POLITICS_MANSTEIN_DESC"
             ideology = fascism_ideology
         }
@@ -8562,7 +8553,7 @@ country_event = {
     id = Gehlen.301
  immediate = { }
     title = Gehlen.301.t
-    picture = GFX_WGR_Petersberg
+    picture = GFX_WGR_Petersberg_Agreement
     desc = Gehlen.301.d
 
     is_triggered_only = yes
@@ -12332,7 +12323,7 @@ country_event = {
     id = Hellwege58.1
  immediate = { }
     title = Hellwege58.1.t
-    picture = GFX_Hellwege
+    picture = GFX_Hellwege_NEWS_EVENT
     desc = Hellwege58.1.d
 
     is_triggered_only = yes
@@ -12392,7 +12383,7 @@ country_event = {
     id = Hellwege58.3
  immediate = { }
     title = Hellwege58.3.t
-    picture = GFX_Hellwege
+    picture = GFX_Hellwege_NEWS_EVENT
     desc = Hellwege58.3.d
 
     is_triggered_only = yes
@@ -12519,5 +12510,242 @@ news_event = {
     fire_only_once = no
 	option = {
 		name = worldcup.15.a
+	}
+}
+
+country_event = {
+	id = WGRElection.60
+	title = WGRElection.60.t
+	desc = WGRElection.60.d
+	picture = GFX_WGR_Bundeshaus_Bonn
+	is_triggered_only = yes
+
+	option = {
+		name = WGRElection.60.1961_cdu
+		trigger = {
+			has_country_flag = WGR_1961_Election_Pending
+		}
+		set_country_flag = WGR_1961_Election_Resolved
+		set_country_flag = WGR_1961_CDU_Elected
+		complete_national_focus = WGR_Elections_of_1961
+		complete_national_focus = WGR_CDU_Victory_1961
+		clr_country_flag = WGR_1961_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Christian_Democratic last_election = "1961.9.17" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1961_spd
+		trigger = {
+			has_country_flag = WGR_1961_Election_Pending
+		}
+		set_country_flag = WGR_1961_Election_Resolved
+		set_country_flag = WGR_1961_SPD_Elected
+		complete_national_focus = WGR_Elections_of_1961
+		complete_national_focus = WGR_SDP_Victory_1961
+		clr_country_flag = WGR_1961_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Social_Democratic last_election = "1961.9.17" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1965_cdu
+		trigger = {
+			has_country_flag = WGR_1965_Election_Pending
+		}
+		set_country_flag = WGR_1965_Election_Resolved
+		set_country_flag = WGR_1965_CDU_Elected
+		complete_national_focus = WGR_Elections_of_1965
+		complete_national_focus = WGR_CDU_Victory_1965
+		clr_country_flag = WGR_1965_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Christian_Democratic last_election = "1965.9.19" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1965_spd
+		trigger = {
+			has_country_flag = WGR_1965_Election_Pending
+		}
+		set_country_flag = WGR_1965_Election_Resolved
+		set_country_flag = WGR_1965_SPD_Elected
+		complete_national_focus = WGR_Elections_of_1965
+		complete_national_focus = WGR_SDP_Victory_1965
+		clr_country_flag = WGR_1965_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Social_Democratic last_election = "1965.9.19" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1969_cdu
+		trigger = {
+			has_country_flag = WGR_1969_Election_Pending
+		}
+		set_country_flag = WGR_1969_Election_Resolved
+		set_country_flag = WGR_1969_CDU_Elected
+		complete_national_focus = WGR_Elections_of_1969
+		complete_national_focus = WGR_CDU_Victory_1969
+		clr_country_flag = WGR_1969_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Christian_Democratic last_election = "1969.9.28" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+
+	option = {
+		name = WGRElection.60.1969_spd
+		trigger = {
+			has_country_flag = WGR_1969_Election_Pending
+		}
+		set_country_flag = WGR_1969_Election_Resolved
+		set_country_flag = WGR_1969_SPD_Elected
+		complete_national_focus = WGR_Elections_of_1969
+		complete_national_focus = WGR_1969_SDP_Victory
+		clr_country_flag = WGR_1969_Election_Pending
+		clr_country_flag = WGR_1960s_Election_Pending
+		set_politics = { ruling_party = Social_Democratic last_election = "1969.9.28" elections_allowed = yes }
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 is_historical_focus_on = yes }
+		}
+	}
+}
+
+# West Germany asks France for EDC arms (focus Seek Further Military Aid From EDC Countries)
+country_event = {
+	id = Adenauer53.130
+	title = Adenauer53.130.t
+	desc = Adenauer53.130.d
+	picture = GFX_Adenauer53.100
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = Adenauer53.130.a
+		trigger = {
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+			has_equipment = { infantry_equipment > 499 }
+		}
+		send_equipment = { target = WGR type = infantry_equipment amount = 500 }
+		add_opinion_modifier = { target = WGR modifier = small_increase }
+		WGR = {
+			set_country_flag = WGR_1953_EDC_Aid_Received
+			add_opinion_modifier = { target = FRA modifier = small_increase }
+		}
+		ai_chance = { base = 75 }
+	}
+	option = {
+		name = Adenauer53.130.b
+		WGR = {
+			set_country_flag = WGR_1953_EDC_Aid_Refused
+			add_tech_bonus = {
+				name = WGR_A53_EDC_Aid_Fallback
+				bonus = 0.25
+				uses = 1
+				category = infantry_weapons
+			}
+		}
+		ai_chance = { base = 25 }
+	}
+}
+
+# Soviet answer to Adenauer's Moscow visit (focus Make a State Visit to the USSR)
+country_event = {
+	id = Adenauer53.131
+	title = Adenauer53.131.t
+	desc = Adenauer53.131.d
+	picture = GFX_Adenauer53.6
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = Adenauer53.131.a
+		trigger = {
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+		}
+		WGR = {
+			set_country_flag = WGR_1955_Moscow_Agreement
+			country_event = { id = Adenauer53.6 days = 2 }
+		}
+		ai_chance = {
+			base = 3
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
+	}
+	option = {
+		name = Adenauer53.131.b
+		add_opinion_modifier = { target = WGR modifier = small_decrease }
+		WGR = {
+			set_country_flag = WGR_1955_Moscow_Refused
+			add_opinion_modifier = { target = SOV modifier = small_decrease }
+		}
+		ai_chance = {
+			base = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+	}
+}
+
+# France answers the Saar Treaty (focus Sign the Saar Treaty)
+country_event = {
+	id = Adenauer53.132
+	title = Adenauer53.132.t
+	desc = Adenauer53.132.d
+	picture = GFX_Adenauer53.9
+	is_triggered_only = yes
+	fire_only_once = yes
+
+	option = {
+		name = Adenauer53.132.a
+		trigger = {
+			country_exists = WGR
+			NOT = { has_war_with = WGR }
+		}
+		add_opinion_modifier = { target = WGR modifier = small_increase }
+		WGR = {
+			set_country_flag = WGR_1956_Saar_Treaty_Ratified
+			if = {
+				limit = { country_exists = SAR }
+				annex_country = { target = SAR transfer_troops = yes }
+			}
+			add_stability = 0.02
+			add_opinion_modifier = { target = FRA modifier = small_increase }
+		}
+		news_event = { id = Adenauer53.92 days = 2 }
+		ai_chance = {
+			base = 3
+			modifier = { factor = 10 is_historical_focus_on = yes }
+		}
+	}
+	option = {
+		name = Adenauer53.132.b
+		WGR = {
+			set_country_flag = WGR_1956_Saar_Treaty_Refused
+			add_opinion_modifier = { target = FRA modifier = medium_decrease }
+		}
+		ai_chance = {
+			base = 1
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
 	}
 }

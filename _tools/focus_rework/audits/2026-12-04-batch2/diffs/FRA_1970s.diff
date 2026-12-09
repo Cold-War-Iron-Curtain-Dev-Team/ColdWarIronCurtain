@@ -1,0 +1,3296 @@
+diff --git a/Cold War Iron Curtain/common/ideas/france.txt b/Cold War Iron Curtain/common/ideas/france.txt
+index 38204f7ab6..d6782987a1 100644
+--- a/Cold War Iron Curtain/common/ideas/france.txt	
++++ b/Cold War Iron Curtain/common/ideas/france.txt	
+@@ -49,7 +49,7 @@ ideas = {
+ 				stability_factor = 0.05
+ 				repair_speed_factor = 0.15
+ 				industrial_capacity_factory = 0.2
+-				MONTHLY_POPULATION = 0.01
++				monthly_population = 0.01
+ 				conscription_factor = 0.03
+ 			}
+ 		}
+@@ -62,7 +62,7 @@ ideas = {
+ 			removal_cost = -1
+ 			modifier = {
+ 				conscription_factor = 0.04
+-				MONTHLY_POPULATION = 0.02
++				monthly_population = 0.02
+ 			}
+ 		}
+ 		Agricultural_Syndicalisation_Ukraine = {
+@@ -74,7 +74,7 @@ ideas = {
+ 			removal_cost = -1
+ 			modifier = {
+ 				conscription_factor = 0.07
+-				MONTHLY_POPULATION = 0.05
++				monthly_population = 0.05
+ 			}
+ 		}
+ 		Agricultural_Syndicalisation_Democratic = {
+@@ -86,7 +86,7 @@ ideas = {
+ 			removal_cost = -1
+ 			modifier = {
+ 				conscription_factor = 0.07
+-				MONTHLY_POPULATION = 0.07
++				monthly_population = 0.07
+ 				research_speed_factor = 0.01
+ 			}
+ 		}
+@@ -99,7 +99,7 @@ ideas = {
+ 			removal_cost = -1
+ 			modifier = {
+ 				stability_factor = 0.05
+-				MONTHLY_POPULATION = 0.01
++				monthly_population = 0.01
+ 			}
+ 		}
+ 		Maoist_Agrarian_Socialism_Urbanization = {
+@@ -196,7 +196,7 @@ ideas = {
+ 			picture = generic_disjointed_gov
+ 			modifier = {
+ 				political_power_gain = 0.1
+-				MONTHLY_POPULATION = -0.05
++				monthly_population = -0.05
+ 			}
+ 		}
+ 		minimum_wages = {
+@@ -722,7 +722,7 @@ ideas = {
+ 			}
+ 		}
+ 		FRA_French_Advisor = {
+-			picture = GFX_american_adviSOMs
++			picture = GFX_idea_british_advisors
+ 			allowed = {
+ 				always = no
+ 			}
+@@ -1161,5 +1161,51 @@ ideas = {
+ 				refinery_concern
+ 			}
+ 		}
++		# FRA_1970s focus spirits (all timed)
++		FRA_70s_Arms_and_Reactor_Exports = {
++			picture = generic_manpower_bonus
++			allowed = {
++				always = no
++			}
++			removal_cost = -1
++			modifier = {
++				production_speed_arms_factory_factor = 0.1
++				trade_opinion_factor = 0.15
++				license_air_purchase_cost = -0.1
++			}
++		}
++		FRA_70s_Immigration_Suspended = {
++			picture = generic_manpower_bonus
++			allowed = {
++				always = no
++			}
++			removal_cost = -1
++			modifier = {
++				monthly_population = -0.05
++				production_speed_buildings_factor = -0.03
++			}
++		}
++		FRA_70s_Debre_Service_Law = {
++			picture = generic_manpower_bonus
++			allowed = {
++				always = no
++			}
++			removal_cost = -1
++			modifier = {
++				conscription_factor = -0.05
++				training_time_army_factor = -0.05
++			}
++		}
++		FRA_70s_Champagne_Manoeuvres = {
++			picture = generic_manpower_bonus
++			allowed = {
++				always = no
++			}
++			removal_cost = -1
++			modifier = {
++				experience_gain_army_factor = 0.1
++				army_org_factor = 0.03
++			}
++		}
+ 	}
+ }
+diff --git a/Cold War Iron Curtain/common/national_focus/FRA_1970s.txt b/Cold War Iron Curtain/common/national_focus/FRA_1970s.txt
+index 33915ef135..68e9a9ec86 100644
+--- a/Cold War Iron Curtain/common/national_focus/FRA_1970s.txt	
++++ b/Cold War Iron Curtain/common/national_focus/FRA_1970s.txt	
+@@ -10,67 +10,81 @@ focus_tree = {
+ 	default = no
+ 	focus = {
+ 		id = FRA_70s_The_French_Military
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_military_mig15
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 35
+ 		y = 0
+ 		completion_reward = {
+-			air_experience = 25
+-			navy_experience = 25
+-			army_experience = 25
++			air_experience = 15
++			navy_experience = 15
++			army_experience = 15
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Deal_with_stores_strikes
+-		completion_reward = {
+-		}
+ 		icon = GFX_Crush_Strikers
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 20
+ 		y = 0
+ 		completion_reward = {
++			custom_effect_tooltip = FRA_70s_tt_lower_middle_tax_down
+ 			hidden_effect = {
+-				remove_ideas = policy_union_temp_0
+-				remove_ideas = policy_union_temp_1
+-				remove_ideas = policy_union_temp_2
+-				remove_ideas = policy_union_temp_3
+-				remove_ideas = policy_union_temp_4
++				decrease_lower_middle_tax_rate = yes
+ 			}
+-			add_ideas = policy_union_temp_3
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Election_1974
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 1
+ 		x = 20
+ 		y = 10
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Election_1974_available_tt
++				OR = {
++					has_country_flag = french_elections_1974
++					date > 1974.4.1
++				}
++			}
++		}
++		completion_reward = {
++			set_country_flag = FRA_70s_Election_1974_held
++			if = {
++				limit = {
++					NOT = { has_country_flag = french_elections_1974 }
++					date < 1975.1.1
++				}
++				custom_effect_tooltip = FRA_70s_Election_1974_fire_tt
++				country_event = french_elections.1
++			}
++			else_if = {
++				limit = {
++					NOT = { has_country_flag = french_elections_1974 }
++				}
++				custom_effect_tooltip = FRA_70s_Election_1974_late_tt
++			}
++			else = {
++				custom_effect_tooltip = FRA_70s_Election_1974_done_tt
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Trentes_Glorieuses_End
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_economics_market_screen
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		x = 7
+ 		y = 0
+ 		completion_reward = {
+@@ -79,36 +93,28 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Combat_Inflation
+-		completion_reward = {
+-		}
+ 		icon = GFX_Fight_Hyperinflation
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Trentes_Glorieuses_End
+ 		}
+ 		x = 5
+ 		y = 1
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = combat_inflation
+-				days = 2250
+-			}
+-			set_variable = { THIS.idea_len_@token:combat_inflation = 2250 }
+-			set_variable = { THIS.idea_date_@token:combat_inflation = global.num_days }
++			set_temp_variable = { inflation_rate_change_temp = -1 }
++			cwic_modify_inflation_rate_effect = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Invest_in_Civil
+-		completion_reward = {
+-		}
+ 		icon = GFX_Support_Tourism
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Combat_Inflation
+ 		}
+@@ -116,81 +122,83 @@ focus_tree = {
+ 		y = 2
+ 		completion_reward = {
+ 			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = office_park
+-					level = 1
+-					instant_build = yes
+-				}
+-			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++				limit = { is_core_of = ROOT is_on_continent = europe state_development_requirements_met = yes }
++				prioritize = { 32 }
++				set_temp_variable = { development_progress_change = 15 }
++				cwic_add_development_progress = yes
++				if = {
++					limit = { free_building_slots = { building = industrial_complex size > 0 include_locked = no } }
++					add_building_construction = { type = industrial_complex level = 1 instant_build = no }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Create_European_Monetary_System
+-		completion_reward = {
+-		}
+ 		icon = GFX_Monetary_Reform
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Invest_in_Civil
+ 		}
+ 		x = 1
+ 		y = 3
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Create_European_Monetary_System_available_tt
++				date > 1978.7.1
++				country_exists = WGR
++				NOT = { has_war_with = WGR }
++			}
++		}
+ 		completion_reward = {
+-			every_country = {
+-				limit = {
+-					has_idea = Member_of_EEC
++			set_global_flag = EEC_currency_created
++			country_event = EEC_event.1
++			custom_effect_tooltip = FRA_70s_Create_European_Monetary_System_tt
++			hidden_effect = {
++				every_country = {
++					limit = {
++						NOT = { tag = ROOT }
++						OR = {
++							has_idea = Member_of_EEC
++							has_country_flag = EEC_Formed
++						}
++						NOT = { has_idea = EEC_Currency }
++						NOT = { has_war_with = ROOT }
++					}
++					country_event = EEC_event.2
+ 				}
+-				add_ideas = EEC_Currency
+-				country_event = EEC_event.2
+ 			}
+-			country_event = EEC_event.1
+-			set_global_flag = EEC_currency_created
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Reduce_Unemployment
+-		completion_reward = {
+-		}
+ 		icon = GFX_FocusSmallBusinesses
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Trentes_Glorieuses_End
+ 		}
+ 		x = 9
+ 		y = 1
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = fight_unemployment
+-				days = 1250
++			custom_effect_tooltip = FRA_70s_tt_services_up
++			hidden_effect = {
++				if = { limit = { check_variable = { public_services_level_value < 20 } } increase_service_policy = yes }
+ 			}
+-			set_variable = { THIS.idea_len_@token:fight_unemployment = 1250 }
+-			set_variable = { THIS.idea_date_@token:fight_unemployment = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Credits_Supervision
+-		completion_reward = {
+-		}
+ 		icon = GFX_ReopentheStockMarkets
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Reduce_Unemployment
+ 		}
+@@ -200,28 +208,18 @@ focus_tree = {
+ 		x = 7
+ 		y = 2
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = office_park
+-					level = 2
+-					instant_build = yes
+-				}
+-			}
++			set_temp_variable = { inflation_rate_change_temp = -0.5 }
++			cwic_modify_inflation_rate_effect = yes
++			step_towards_planned = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Expand_Television_Industry
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_tv
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
+-		prerequisite = {
+-			focus = FRA_70s_Invest_in_Civil
+-		}
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Invest_in_Civil
+ 		}
+@@ -231,27 +229,20 @@ focus_tree = {
+ 		x = 4
+ 		y = 3
+ 		completion_reward = {
+-			add_tech_bonus = {
+-				name = electronics_bonus
+-				bonus = 1.5
+-				uses = 1
+-				category = electronics
+-			}
++			set_temp_variable = { ci_elec = 1 }
++			set_temp_variable = { ci_elec_out = 0.03 }
++			cwic_add_consumer_industry = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Electro_Nuclear_Program
+-		completion_reward = {
+-		}
+ 		icon = GFX_Expand_Funding_For_AB
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Expand_Television_Industry
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Create_European_Monetary_System
+ 		}
+ 		x = 2
+@@ -259,7 +250,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = nuclear_power_bonus
+-				bonus = 1.5
++				bonus = 0.5
+ 				uses = 1
+ 				category = nuclear_reactor
+ 			}
+@@ -267,32 +258,37 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Leave_Snake_in_the_Tunnel
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_newspaper
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Credits_Supervision
+ 		}
+ 		x = 7
+ 		y = 3
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Leave_Snake_in_the_Tunnel_bypass_tt
++				has_global_flag = EEC_currency_created
++			}
++		}
+ 		completion_reward = {
+-			remove_ideas = EEC_Currency
+ 			country_event = EEC_event.3
++			set_temp_variable = { inflation_rate_change_temp = 0.5 }
++			cwic_modify_inflation_rate_effect = yes
++			set_temp_variable = { Credit_Progress_Adjuster = 5 }
++			increase_credit_rating_progress = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Military_Sector
+-		completion_reward = {
+-		}
+ 		icon = GFX_FRA_Dassault
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Reduce_Unemployment
+ 		}
+@@ -300,24 +296,24 @@ focus_tree = {
+ 		y = 2
+ 		completion_reward = {
+ 			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = arms_factory
+-					level = 2
+-					instant_build = yes
++				limit = { is_core_of = ROOT is_on_continent = europe state_development_requirements_met = yes }
++				prioritize = { 31 }
++				set_temp_variable = { development_progress_change = 10 }
++				cwic_add_development_progress = yes
++				if = {
++					limit = { free_building_slots = { building = arms_factory size > 0 include_locked = no } }
++					add_building_construction = { type = arms_factory level = 1 instant_build = no }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Expand_Armement
+-		completion_reward = {
+-		}
+ 		icon = GFX_FRA_Production
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Military_Sector
+ 		}
+@@ -327,29 +323,21 @@ focus_tree = {
+ 		x = 10
+ 		y = 3
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = arms_factory
+-					level = 2
+-					instant_build = yes
+-				}
++			custom_effect_tooltip = FRA_70s_tt_army_up
++			hidden_effect = {
++				if = { limit = { check_variable = { army_level_value < 20 } } increase_military_policy = yes }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Test_High_Speed_Trains
+-		completion_reward = {
+-		}
+ 		icon = GFX_FocusBuildRailroads
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Leave_Snake_in_the_Tunnel
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Expand_Armement
+ 		}
+ 		x = 8
+@@ -357,128 +345,119 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = infrastructure_development
+-				days = 1650
++				days = 730
+ 			}
+-			set_variable = { THIS.idea_len_@token:infrastructure_development = 1650 }
++			set_variable = { THIS.idea_len_@token:infrastructure_development = 730 }
+ 			set_variable = { THIS.idea_date_@token:infrastructure_development = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Expand_Railways
+-		completion_reward = {
+-		}
+ 		icon = GFX_Generic_Arab_Infrastructure
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Military_Sector
+ 		}
+ 		x = 13
+ 		y = 3
+ 		completion_reward = {
+-			every_owned_state = {
+-				add_building_construction = {
+-					type = infrastructure
+-					level = 1
+-					instant_build = yes
++			custom_effect_tooltip = FRA_70s_Expand_Railways_tt
++			hidden_effect = {
++				every_owned_state = {
++					limit = {
++						OR = { state = 16 state = 32 state = 21 }
++						is_controlled_by = ROOT
++						free_building_slots = { building = infrastructure size > 0 include_locked = no }
++					}
++					add_building_construction = { type = infrastructure level = 1 instant_build = no }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Start_Mining_Region_Reconversion
+-		completion_reward = {
+-		}
+ 		icon = GFX_Mining_Pits
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Expand_Railways
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Expand_Armement
+ 		}
+ 		x = 12
+ 		y = 4
+ 		completion_reward = {
+-			add_tech_bonus = {
+-				name = rgo_bonus
+-				bonus = 1.5
+-				uses = 1
+-				category = rgo
++			custom_effect_tooltip = FRA_70s_Start_Mining_Region_Reconversion_tt
++			hidden_effect = {
++				every_owned_state = {
++					limit = {
++						OR = { state = 20 state = 735 }
++						is_controlled_by = ROOT
++						state_development_requirements_met = yes
++					}
++					set_temp_variable = { development_progress_change = 15 }
++					cwic_add_development_progress = yes
++				}
+ 			}
++			step_towards_public = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Civilian_Nuclear_Program_I
+-		completion_reward = {
+-		}
+ 		icon = GFX_FRA_nuclear_power_1
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+ 		cost = 10
+-		prerequisite = {
+-			focus = FRA_70s_Expand_Railways
+-		}
+-		prerequisite = {
+-			focus = FRA_70s_Expand_Armement
+-		}
+ 		prerequisite = {
+ 			focus = FRA_70s_Leave_Snake_in_the_Tunnel
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Expand_Television_Industry
+ 		}
+ 		x = 6
+ 		y = 4
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = nuclear_powerplant
+-					level = 1
+-					instant_build = yes
++			custom_effect_tooltip = FRA_70s_Civilian_Nuclear_Program_I_tt
++			hidden_effect = {
++				random_owned_controlled_state = {
++					limit = {
++						is_core_of = ROOT
++						is_on_continent = europe
++						free_building_slots = { building = nuclear_powerplant size > 0 include_locked = no }
++					}
++					prioritize = { 28 15 32 }
++					add_building_construction = { type = nuclear_powerplant level = 1 instant_build = no }
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_Increase_Weapon_Exports
+-		completion_reward = {
+-		}
+ 		icon = GFX_Mercenaries
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Electro_Nuclear_Program
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Civilian_Nuclear_Program_I
+ 		}
+ 		x = 3
+ 		y = 5
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 2
+-				add_building_construction = {
+-					type = arms_factory
+-					level = 2
+-					instant_build = yes
+-				}
++			add_timed_idea = {
++				idea = FRA_70s_Arms_and_Reactor_Exports
++				days = 730
+ 			}
++			set_variable = { THIS.idea_len_@token:FRA_70s_Arms_and_Reactor_Exports = 730 }
++			set_variable = { THIS.idea_date_@token:FRA_70s_Arms_and_Reactor_Exports = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Civilian_Nuclear_Program_II
+-		completion_reward = {
+-		}
+ 		icon = GFX_FRA_nuclear_power_2
+ 		search_filters = {
+ 			IC_FILTER
+@@ -486,114 +465,95 @@ focus_tree = {
+ 		cost = 10
+ 		prerequisite = {
+ 			focus = FRA_70s_Test_High_Speed_Trains
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Civilian_Nuclear_Program_I
+ 		}
+ 		x = 7
+ 		y = 5
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = nuclear_powerplant
+-					level = 1
+-					instant_build = yes
++			custom_effect_tooltip = FRA_70s_Civilian_Nuclear_Program_II_tt
++			hidden_effect = {
++				random_owned_controlled_state = {
++					limit = {
++						is_core_of = ROOT
++						is_on_continent = europe
++						free_building_slots = { building = nuclear_powerplant size > 0 include_locked = no }
++					}
++					prioritize = { 32 }
++					add_building_construction = { type = nuclear_powerplant level = 1 instant_build = no }
+ 				}
+ 			}
++			add_tech_bonus = {
++				name = nuclear_power_bonus
++				bonus = 0.5
++				uses = 1
++				category = nuclear_reactor
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Tiertary_Sector_Boom
+-		completion_reward = {
+-		}
+ 		icon = GFX_Foriegn_Investment
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Civilian_Nuclear_Program_II
+-		}
+-		prerequisite = {
+ 			focus = FRA_Increase_Weapon_Exports
+ 		}
+ 		x = 5
+ 		y = 6
+ 		completion_reward = {
++			set_temp_variable = { ci_mgmt = 1 }
++			cwic_add_consumer_industry = yes
+ 			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = office_park
+-					level = 1
+-					instant_build = yes
+-				}
+-			}
+-			random_owned_controlled_state = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = office_park
+-					level = 1
+-					instant_build = yes
+-				}
++				limit = { is_core_of = ROOT is_on_continent = europe free_building_slots = { building = office_park size > 0 include_locked = no } }
++				prioritize = { 16 }
++				add_building_construction = { type = office_park level = 1 instant_build = no }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_European_Agreement_on_International_Traffic_Arteries
+-		completion_reward = {
+-		}
+ 		icon = GFX_European_Soldiers
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Test_High_Speed_Trains
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Start_Mining_Region_Reconversion
+ 		}
+ 		x = 11
+ 		y = 5
+ 		completion_reward = {
+-			random_owned_controlled_state = {
+-				limit = {
+-					free_building_slots = {
+-						building = air_base
+-						size > 1
++			custom_effect_tooltip = FRA_70s_European_Agreement_on_International_Traffic_Arteries_tt
++			hidden_effect = {
++				every_owned_state = {
++					limit = {
++						OR = { state = 28 state = 21 state = 735 }
++						is_controlled_by = ROOT
++						free_building_slots = { building = infrastructure size > 0 include_locked = no }
+ 					}
+-				}
+-				add_building_construction = {
+-					type = air_base
+-					level = 1
+-					instant_build = yes
++					add_building_construction = { type = infrastructure level = 1 instant_build = no }
+ 				}
+ 			}
+-			random_owned_controlled_state = {
++			every_country = {
+ 				limit = {
+-					free_building_slots = {
+-						building = air_base
+-						size > 1
+-					}
+-				}
+-				add_building_construction = {
+-					type = air_base
+-					level = 1
+-					instant_build = yes
++					OR = { tag = WGR tag = BEL tag = ITA tag = SPR tag = SWI }
++					NOT = { has_war_with = ROOT }
+ 				}
++				add_opinion_modifier = { target = ROOT modifier = small_increase }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_International_Nuclear_Contact
+-		completion_reward = {
+-		}
+ 		icon = GFX_French_Nuclear_Expertise
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_European_Agreement_on_International_Traffic_Arteries
+ 		}
+@@ -603,21 +563,33 @@ focus_tree = {
+ 		x = 9
+ 		y = 6
+ 		completion_reward = {
+-			add_offsite_building = {
+-				type = office_park
+-				level = 2
++			custom_effect_tooltip = FRA_70s_International_Nuclear_Contact_tt
++			hidden_effect = {
++				every_country = {
++					limit = {
++						OR = { tag = BEL tag = ITA tag = SPR }
++						NOT = { has_war_with = ROOT }
++					}
++					add_opinion_modifier = { target = ROOT modifier = small_increase }
++					ROOT = { add_opinion_modifier = { target = PREV modifier = small_increase } }
++				}
++				if = {
++					limit = { 32 = { is_owned_by = ROOT is_controlled_by = ROOT state_development_requirements_met = yes } }
++					32 = {
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
++				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_VGE_74
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 1
+ 		prerequisite = {
+ 			focus = FRA_70s_Election_1974
+ 		}
+@@ -628,139 +600,169 @@ focus_tree = {
+ 		x = 15
+ 		y = 11
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_VGE_74_available_tt
++				OR = {
++					has_country_flag = VGE_1974
++					has_country_flag = chabant_1974
++					AND = {
++						NOT = { has_country_flag = french_elections_1974 }
++						date > 1975.1.1
++						NOT = {
++							has_government = socialist
++							has_government = Social_Democratic
++							has_government = communism
++						}
++					}
++				}
++			}
++		}
++		completion_reward = {
++			step_towards_market = yes
++		}
++		ai_will_do = {
++			base = 10
++			modifier = {
++				is_historical_focus_on = yes
++				factor = 10
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Dissolve_ORTF
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_VGE_74
+ 		}
+ 		x = 14
+ 		y = 12
+ 		completion_reward = {
+-			remove_ideas = gaulist_media
++			if = {
++				limit = { has_idea = gaulist_media }
++				remove_ideas = gaulist_media
++			}
++			else = {
++				set_temp_variable = { ci_elec_out = 0.02 }
++				cwic_add_consumer_industry = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Implement_Legislative_Reform
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_scales_over_the_statute
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Dissolve_ORTF
+ 		}
+ 		x = 14
+ 		y = 13
+ 		completion_reward = {
+-			add_political_power = 75
+-			add_stability = 0.01
++			set_temp_variable = { corruption_change_temp = -0.03 }
++			cwic_change_corruption = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_End_Press_Wiretapping
+-		completion_reward = {
+-		}
+ 		icon = GFX_Mongolian_Political_Investigations
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Implement_Legislative_Reform
+ 		}
+ 		x = 12
+ 		y = 14
+ 		completion_reward = {
+-			hidden_effect = {
+-				remove_ideas = policy_media_temp_0
+-				remove_ideas = policy_media_temp_1
+-				remove_ideas = policy_media_temp_2
+-				remove_ideas = policy_media_temp_3
+-				remove_ideas = policy_media_temp_3a
++			if = {
++				limit = { check_variable = { current_media_policy < 4 } }
++				set_temp_variable = { policy_target_temp = 4 }
++				swap_media_ideas = yes
++			}
++			else = {
++				set_temp_variable = { corruption_change_temp = -0.02 }
++				cwic_change_corruption = yes
+ 			}
+-			add_ideas = policy_media_temp_2
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Take_Immigration_Measures
+-		completion_reward = {
+-		}
+ 		icon = GFX_CWIC_global_immigration
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_End_Press_Wiretapping
+ 		}
+ 		x = 13
+ 		y = 15
++		available = {
++			date > 1974.7.1
++		}
+ 		completion_reward = {
+ 			add_timed_idea = {
+-				idea = encourage_expetriate_immigration
+-				days = 2250
++				idea = FRA_70s_Immigration_Suspended
++				days = 730
+ 			}
+-			set_variable = { THIS.idea_len_@token:encourage_expetriate_immigration = 2250 }
+-			set_variable = { THIS.idea_date_@token:encourage_expetriate_immigration = global.num_days }
++			set_variable = { THIS.idea_len_@token:FRA_70s_Immigration_Suspended = 730 }
++			set_variable = { THIS.idea_date_@token:FRA_70s_Immigration_Suspended = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Reduce_Military_Service
+-		completion_reward = {
+-		}
+ 		icon = GFX_Allow_military_service_in_the_KGB
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Deal_with_stores_strikes
+ 		}
+ 		x = 18
+ 		y = 1
+ 		completion_reward = {
+-			add_ideas = volunteer_only
++			add_timed_idea = {
++				idea = FRA_70s_Debre_Service_Law
++				days = 730
++			}
++			set_variable = { THIS.idea_len_@token:FRA_70s_Debre_Service_Law = 730 }
++			set_variable = { THIS.idea_date_@token:FRA_70s_Debre_Service_Law = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Contraception_Decree
+-		completion_reward = {
+-		}
+ 		icon = GFX_femicon
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Reduce_Military_Service
+ 		}
+ 		x = 18
+ 		y = 2
+ 		completion_reward = {
+-			add_ideas = FRA_contraception_legalization
++			custom_effect_tooltip = FRA_70s_tt_healthcare_up
++			hidden_effect = {
++				if = { limit = { check_variable = { healthcare_level_value < 20 } } increase_healthcare_rate = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Arrest_Maoists
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_arrests
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Deal_with_stores_strikes
+ 		}
+@@ -772,13 +774,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Extend_Larzac_Camp
+-		completion_reward = {
+-		}
+ 		icon = GFX_Expand_Airfields
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Arrest_Maoists
+ 		}
+@@ -786,21 +786,15 @@ focus_tree = {
+ 		y = 2
+ 		completion_reward = {
+ 			country_event = FRA_event.3
+-			26 = {
+-				add_manpower = 1000
+-				add_extra_state_shared_building_slots = 1
+-			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Ban_Extreme_leagues
+-		completion_reward = {
+-		}
+ 		icon = GFX_CrushResistance
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Contraception_Decree
+ 		}
+@@ -810,86 +804,99 @@ focus_tree = {
+ 		x = 20
+ 		y = 3
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = repression
+-				days = 1250
++			add_popularity = {
++				ideology = trotskyism
++				popularity = -0.01
++			}
++			add_popularity = {
++				ideology = fascism
++				popularity = -0.01
++			}
++			custom_effect_tooltip = FRA_70s_tt_policing_up
++			hidden_effect = {
++				if = { limit = { check_variable = { policing_level_value < 20 } } increase_cpi_policy = yes }
+ 			}
+-			set_variable = { THIS.idea_len_@token:repression = 1250 }
+-			set_variable = { THIS.idea_date_@token:repression = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Degaulle_Airport
+-		completion_reward = {
+-		}
+ 		icon = GFX_Travel_Modernization
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Ban_Extreme_leagues
+ 		}
+ 		x = 17
+ 		y = 4
+ 		completion_reward = {
+-			capital_scope = {
+-				add_building_construction = {
+-					type = air_base
+-					level = 2
+-					instant_build = yes
++			custom_effect_tooltip = FRA_70s_Degaulle_Airport_tt
++			hidden_effect = {
++				if = {
++					limit = { 16 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++					16 = {
++						if = {
++							limit = { state_development_requirements_met = yes }
++							set_temp_variable = { development_progress_change = 10 }
++							cwic_add_development_progress = yes
++						}
++						if = {
++							limit = { free_building_slots = { building = air_base size > 0 include_locked = no } }
++							add_building_construction = { type = air_base level = 1 instant_build = no }
++						}
++					}
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Pompidou_Giscard_law
+-		completion_reward = {
+-		}
+ 		icon = GFX_rebrandbanks
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Ban_Extreme_leagues
+ 		}
+ 		x = 23
+ 		y = 4
+ 		completion_reward = {
+-			add_ideas = centralise_banks
++			set_temp_variable = { inflation_rate_change_temp = -0.5 }
++			cwic_modify_inflation_rate_effect = yes
++			set_temp_variable = { Credit_Progress_Adjuster = 5 }
++			increase_credit_rating_progress = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Royer_Law
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_renounce_the_treaty_of_triannon
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Pompidou_Giscard_law
+ 		}
+ 		x = 23
+ 		y = 5
+ 		completion_reward = {
+-			add_ideas = Loi_Royer
+-			every_owned_state = {
+-				add_extra_state_shared_building_slots = 1
++			add_timed_idea = {
++				idea = Loi_Royer
++				days = 730
+ 			}
++			set_variable = { THIS.idea_len_@token:Loi_Royer = 730 }
++			set_variable = { THIS.idea_date_@token:Loi_Royer = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Marchais
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 1
+ 		prerequisite = {
+ 			focus = FRA_70s_Election_1974
+ 		}
+@@ -900,18 +907,36 @@ focus_tree = {
+ 		x = 25
+ 		y = 11
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Marchais_available_tt
++				OR = {
++					has_country_flag = georges_marchais_1974
++					AND = {
++						NOT = { has_country_flag = french_elections_1974 }
++						date > 1975.1.1
++						has_government = communism
++					}
++				}
++			}
++		}
++		completion_reward = {
++			step_towards_planned = yes
++		}
++		ai_will_do = {
++			base = 1
++			modifier = {
++				is_historical_focus_on = yes
++				factor = 0
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Mitterand_74
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_election
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 1
+ 		prerequisite = {
+ 			focus = FRA_70s_Election_1974
+ 		}
+@@ -922,18 +947,42 @@ focus_tree = {
+ 		x = 20
+ 		y = 11
+ 		available = {
+-			always = no
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Mitterand_74_available_tt
++				OR = {
++					has_country_flag = mitterand_1974
++					AND = {
++						NOT = { has_country_flag = french_elections_1974 }
++						date > 1975.1.1
++						OR = {
++							has_government = socialist
++							has_government = Social_Democratic
++						}
++					}
++				}
++			}
++		}
++		completion_reward = {
++			custom_effect_tooltip = FRA_70s_tt_welfare_up
++			hidden_effect = {
++				if = { limit = { check_variable = { welfare_level_value < 20 } } increase_welfare_rate = yes }
++			}
++		}
++		ai_will_do = {
++			base = 3
++			modifier = {
++				is_historical_focus_on = yes
++				factor = 0
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Nationalization_Program
+-		completion_reward = {
+-		}
+ 		icon = GFX_Seize_Industry
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Marchais
+ 			focus = FRA_70s_Mitterand_74
+@@ -941,54 +990,60 @@ focus_tree = {
+ 		x = 23
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = activate_communism
++			step_towards_public = yes
++			random_owned_controlled_state = {
++				limit = { is_core_of = ROOT is_on_continent = europe state_development_requirements_met = yes }
++				prioritize = { 20 735 32 }
++				set_temp_variable = { development_progress_change = 10 }
++				cwic_add_development_progress = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Create_Wealth_Tax
+-		completion_reward = {
+-		}
+ 		icon = GFX_RootoutFunding
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Nationalization_Program
+ 		}
+ 		x = 23
+ 		y = 13
+ 		completion_reward = {
+-			add_ideas = wealth_tax
++			custom_effect_tooltip = FRA_70s_tt_corporate_tax_up
++			hidden_effect = {
++				increase_corporate_tax_rate = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_French_Airforce
+-		completion_reward = {
+-		}
+ 		icon = GFX_FRA_le_airforce
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_The_French_Military
+ 		}
+ 		x = 28
+ 		y = 1
+ 		completion_reward = {
+-			air_experience = 50
++			custom_effect_tooltip = FRA_70s_tt_air_up
++			hidden_effect = {
++				if = { limit = { check_variable = { air_level_value < 20 } } increase_air_policy = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Cargo_Helicopter_Development
+-		completion_reward = {
+-		}
+ 		icon = GFX_Helicoptor_Production
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_French_Airforce
+ 		}
+@@ -996,8 +1051,8 @@ focus_tree = {
+ 		y = 2
+ 		completion_reward = {
+ 			add_tech_bonus = {
+-				name = helicopter_naval_bonus
+-				bonus = 1.5
++				name = helicopter_logistic_bonus
++				bonus = 1
+ 				uses = 1
+ 				category = helicopter_logistic
+ 			}
+@@ -1005,114 +1060,75 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Europe_of_Workers
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_agriculture_rice_field_workers
+-		search_filters = {
+-			IC_FILTER
+-		}
+-		cost = 10
+-		prerequisite = {
+-			focus = FRA_70s_Marchais
+-		}
+-		x = 26
+-		y = 12
+-		completion_reward = {
+-			add_timed_idea = {
+-				idea = revolutionary_fervor
+-				days = 2250
+-			}
+-			set_variable = { THIS.idea_len_@token:revolutionary_fervor = 2250 }
+-			set_variable = { THIS.idea_date_@token:revolutionary_fervor = global.num_days }
+-			DEN = {
+-				add_popularity = {
+-					ideology = communism
+-					popularity = 0.02
+-				}
+-			}
+-			POR = {
+-				add_popularity = {
+-					ideology = communism
+-					popularity = 0.02
+-				}
+-			}
+-			SPR = {
+-				add_popularity = {
+-					ideology = communism
+-					popularity = 0.02
+-				}
+-			}
+-			ITA = {
+-				add_popularity = {
+-					ideology = communism
+-					popularity = 0.02
+-				}
+-			}
+-			WGR = {
+-
+-				add_popularity = {
+-					ideology = communism
+-					popularity = 0.02
+-				}
+-			}
+-			BEL = {
+-				add_popularity = {
+-					ideology = communism
+-					popularity = 0.02
+-				}
+-			}
+-			LUX = {
+-				add_popularity = {
+-					ideology = communism
+-					popularity = 0.02
++		search_filters = {
++			IC_FILTER
++		}
++		cost = 5
++		prerequisite = {
++			focus = FRA_70s_Marchais
++		}
++		x = 26
++		y = 12
++		completion_reward = {
++			custom_effect_tooltip = FRA_70s_Europe_of_Workers_tt
++			hidden_effect = {
++				every_country = {
++					limit = {
++						OR = { tag = ITA tag = SPR tag = POR tag = BEL tag = DEN tag = HOL tag = LUX tag = WGR }
++						NOT = { has_war_with = ROOT }
++					}
++					add_popularity = {
++						ideology = communism
++						popularity = 0.01
++					}
+ 				}
+ 			}
+-			HOL = {
+-				add_popularity = {
+-					ideology = communism
+-					popularity = 0.02
+-				}
++			add_popularity = {
++				ideology = communism
++				popularity = 0.02
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Distance_from_Soviet_Union
+-		completion_reward = {
+-		}
+ 		icon = GFX_TheRussianBearCurtailed
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Europe_of_Workers
+ 		}
+ 		x = 26
+ 		y = 13
+ 		completion_reward = {
+-			FRA = {
++			if = {
++				limit = { country_exists = SOV }
+ 				add_opinion_modifier = {
+ 					target = SOV
+-					modifier = large_decrease
++					modifier = medium_decrease
+ 				}
+-			}
+-			SOV = {
+-				add_opinion_modifier = {
+-					target = FRA
+-					modifier = large_decrease
++				SOV = {
++					add_opinion_modifier = {
++						target = ROOT
++						modifier = medium_decrease
++					}
++				}
++				if = {
++					limit = { check_variable = { Sphere_Leader = SOV.id } }
++					remove_from_sphere = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Tactical_Nuclear_Jaguar
+-		completion_reward = {
+-		}
+ 		icon = GFX_Expand_Funding_For_AB
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_French_Airforce
+ 		}
+@@ -1121,7 +1137,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = missile_nuclear_bonus
+-				bonus = 0.75
++				bonus = 0.5
+ 				uses = 2
+ 				category = missile_nuclear
+ 			}
+@@ -1129,13 +1145,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Air_Doctrine
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_air_doctrine
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Cargo_Helicopter_Development
+ 		}
+@@ -1155,13 +1169,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_SuperMirage_Development
+-		completion_reward = {
+-		}
+ 		icon = GFX_Continue_High_Speed_Bomber_Development
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Air_Doctrine
+ 		}
+@@ -1178,13 +1190,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_ASW_Helicopter_Development
+-		completion_reward = {
+-		}
+ 		icon = GFX_Anti_Ship_Missles
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Air_Doctrine
+ 		}
+@@ -1193,7 +1203,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = helicopter_naval_bonus
+-				bonus = 1.5
++				bonus = 1
+ 				uses = 1
+ 				category = helicopter_naval
+ 			}
+@@ -1201,13 +1211,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_AAM_Missiles
+-		completion_reward = {
+-		}
+ 		icon = GFX_Anti_Aircraft
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_ASW_Helicopter_Development
+ 		}
+@@ -1219,7 +1227,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = rocketry_aam_bonus
+-				bonus = 1.5
++				bonus = 1
+ 				uses = 1
+ 				category = rocketry_aam
+ 			}
+@@ -1227,33 +1235,40 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Full_Withdrawal_from_NATO
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_LeaveNATO
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Distance_from_Soviet_Union
+ 		}
+ 		x = 28
+ 		y = 14
++		available = {
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Full_Withdrawal_from_NATO_available_tt
++				is_nato_member = yes
++			}
++		}
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Full_Withdrawal_from_NATO_bypass_tt
++				is_nato_member = no
++			}
++		}
+ 		completion_reward = {
+-			leave_faction = yes
+ 			NATO_leave = yes
+ 			news_event = FRA_event.4
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Denuclearization
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_diplomacy_treaty_signing
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Full_Withdrawal_from_NATO
+ 		}
+@@ -1261,36 +1276,44 @@ focus_tree = {
+ 		y = 15
+ 		completion_reward = {
+ 			add_ideas = Denuclearization
++			custom_effect_tooltip = FRA_70s_tt_strategic_zero
++			hidden_effect = {
++				set_temp_variable = { policy_level_target_temp = 0 }
++				cwic_set_strategic_forces_level = yes
++			}
+ 			country_event = FRA_event.5
+ 		}
++		ai_will_do = {
++			base = 1
++			modifier = {
++				is_historical_focus_on = yes
++				factor = 0
++			}
++		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_French_Army
+-		completion_reward = {
+-		}
+ 		icon = GFX_French_National_Army
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_The_French_Military
+ 		}
+ 		x = 35
+ 		y = 1
+ 		completion_reward = {
+-			army_experience = 50
++			army_experience = 25
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Improved_Equipment
+-		completion_reward = {
+-		}
+ 		icon = GFX_falisthicc
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_French_Army
+ 		}
+@@ -1307,13 +1330,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Mechanized_Corps
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_army_motorized
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_French_Army
+ 		}
+@@ -1330,13 +1351,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Exercises_in_Champagne
+-		completion_reward = {
+-		}
+ 		icon = GFX_focus_generic_military_mission
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Improved_Equipment
+ 		}
+@@ -1346,18 +1365,22 @@ focus_tree = {
+ 		x = 35
+ 		y = 3
+ 		completion_reward = {
+-			army_experience = 50
++			army_experience = 25
++			add_timed_idea = {
++				idea = FRA_70s_Champagne_Manoeuvres
++				days = 365
++			}
++			set_variable = { THIS.idea_len_@token:FRA_70s_Champagne_Manoeuvres = 365 }
++			set_variable = { THIS.idea_date_@token:FRA_70s_Champagne_Manoeuvres = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Develop_Leclerc
+-		completion_reward = {
+-		}
+-		icon = GFX_Develop_Black_Sea_resorts
++		icon = GFX_goal_generic_army_tanks
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Exercises_in_Champagne
+ 		}
+@@ -1366,7 +1389,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = armor_bonus
+-				bonus = 1.5
++				bonus = 1
+ 				uses = 1
+ 				category = armor
+ 			}
+@@ -1374,31 +1397,30 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_French_Navy
+-		completion_reward = {
+-		}
+ 		icon = GFX_French_commie_navy
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_The_French_Military
+ 		}
+ 		x = 42
+ 		y = 1
+ 		completion_reward = {
+-			navy_experience = 50
++			custom_effect_tooltip = FRA_70s_tt_navy_up
++			hidden_effect = {
++				if = { limit = { check_variable = { navy_level_value < 20 } } increase_navy_policy = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Continue_Submarine_Development
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_navy_submarine
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_French_Navy
+ 		}
+@@ -1407,21 +1429,23 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = submarine_tech_bonus
+-				bonus = 1.5
+-				uses = 2
++				bonus = 1
++				uses = 1
+ 				category = submarine_tech
+ 			}
++			custom_effect_tooltip = FRA_70s_tt_strategic_up
++			hidden_effect = {
++				if = { limit = { check_variable = { strategic_forces_level_value < 20 } } increase_strategic_forces_policy = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Develop_New_Cruisers
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_navy_cruiser
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_French_Navy
+ 		}
+@@ -1430,7 +1454,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = battle_hull_light_bonus
+-				bonus = 1.5
++				bonus = 1
+ 				uses = 1
+ 				category = battle_hull_light
+ 			}
+@@ -1438,13 +1462,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Naval_Doctrine
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_generic_navy_doctrines_tactics
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Continue_Submarine_Development
+ 		}
+@@ -1456,7 +1478,7 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_doctrine_cost_reduction = {
+ 				name = naval_doc_bonus
+-				cost_reduction = 0.75
++				cost_reduction = 0.5
+ 				uses = 1
+ 				category = naval_doctrine
+ 			}
+@@ -1464,13 +1486,11 @@ focus_tree = {
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Replace_Old_Carriers
+-		completion_reward = {
+-		}
+ 		icon = GFX_Nimitz_Supercarrier
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Naval_Doctrine
+ 		}
+@@ -1479,142 +1499,168 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = carrier_tech_bonus
+-				bonus = 1.5
+-				uses = 3
++				bonus = 1
++				uses = 1
+ 				category = carrier_tech
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Create_new_Region
+-		completion_reward = {
+-		}
+ 		icon = GFX_SOV_Create_Fortified_Region_North
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Ban_Extreme_leagues
+ 		}
+ 		x = 20
+ 		y = 4
+ 		completion_reward = {
+-			every_owned_state = {
+-				add_extra_state_shared_building_slots = 1
++			custom_effect_tooltip = FRA_70s_Create_new_Region_tt
++			hidden_effect = {
++				every_owned_state = {
++					limit = {
++						OR = { state = 32 state = 21 state = 735 }
++						is_controlled_by = ROOT
++						state_development_requirements_met = yes
++					}
++					set_temp_variable = { development_progress_change = 10 }
++					cwic_add_development_progress = yes
++				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Legislative_Election
+-		completion_reward = {
+-		}
+ 		icon = GFX_new_democratic_elections
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = FRA_70s_Create_new_Region
+ 		}
+ 		x = 20
+ 		y = 5
++		available = {
++			date > 1973.3.1
++		}
+ 		completion_reward = {
+-			add_political_power = 100
++			add_popularity = {
++				ideology = Social_Democratic
++				popularity = 0.03
++			}
++			add_popularity = {
++				ideology = communism
++				popularity = 0.01
++			}
++			add_political_power = 25
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Montparnasse_tower
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_military_transport_aircraft
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Degaulle_Airport
+ 		}
+ 		x = 17
+ 		y = 5
+ 		completion_reward = {
+-			capital_scope = {
+-				add_extra_state_shared_building_slots = 1
+-				add_building_construction = {
+-					type = office_park
+-					level = 1
+-					instant_build = yes
++			set_temp_variable = { ci_mgmt = 1 }
++			cwic_add_consumer_industry = yes
++			if = {
++				limit = { 16 = { is_owned_by = ROOT is_controlled_by = ROOT state_development_requirements_met = yes } }
++				16 = {
++					set_temp_variable = { development_progress_change = 5 }
++					cwic_add_development_progress = yes
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Expansion_of_the_EEC
+-		completion_reward = {
+-		}
+ 		icon = GFX_YUG_Increase_Exports_to_COMECON_and_EEC
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Montparnasse_tower
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Legislative_Election
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Royer_Law
+ 		}
+ 		x = 20
+ 		y = 6
+-		completion_reward = {
+-			DEN = {
+-				country_event = EEC_event.4
+-			}
+-			NOR = {
+-				country_event = EEC_event.4
+-			}
+-			ENG = {
+-				country_event = EEC_event.4
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Expansion_of_the_EEC_bypass_tt
++				NOT = {
++					any_country = {
++						OR = { tag = DEN tag = NOR tag = ENG tag = IRE }
++						NOT = { has_idea = Member_of_EEC }
++						NOT = { has_war_with = ROOT }
++					}
++				}
+ 			}
+-			IRE = {
+-				country_event = EEC_event.4
++		}
++		completion_reward = {
++			custom_effect_tooltip = FRA_70s_Expansion_of_the_EEC_tt
++			hidden_effect = {
++				every_country = {
++					limit = {
++						OR = { tag = DEN tag = NOR tag = ENG tag = IRE }
++						NOT = { has_idea = Member_of_EEC }
++						NOT = { has_war_with = ROOT }
++					}
++					country_event = EEC_event.4
++				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_FECOM_Creation
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_parliament_handshake
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Expansion_of_the_EEC
+ 		}
+ 		x = 18
+ 		y = 7
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = centralization
+-				days = 1250
++			set_temp_variable = { Credit_Progress_Adjuster = 5 }
++			increase_credit_rating_progress = yes
++			custom_effect_tooltip = FRA_70s_FECOM_Creation_tt
++			hidden_effect = {
++				every_country = {
++					limit = {
++						NOT = { tag = ROOT }
++						OR = {
++							has_idea = Member_of_EEC
++							has_country_flag = EEC_Formed
++						}
++						NOT = { has_war_with = ROOT }
++					}
++					add_opinion_modifier = { target = ROOT modifier = small_increase }
++				}
+ 			}
+-			set_variable = { THIS.idea_len_@token:centralization = 1250 }
+-			set_variable = { THIS.idea_date_@token:centralization = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_European_Space_Agency
+-		completion_reward = {
+-		}
+ 		icon = GFX_Encourage_European_tech_transfer
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Expansion_of_the_EEC
+ 		}
+@@ -1627,44 +1673,62 @@ focus_tree = {
+ 				specialization = specialization_space
+ 				value = 1
+ 			}
+-			# 2026-07-05: was add_tech_bonus category = space_research (tree deleted)
+-			add_breakthrough_points = {
+-				specialization = specialization_space
+-				value = 1
++			custom_effect_tooltip = FRA_70s_tt_space_up
++			hidden_effect = {
++				if = { limit = { check_variable = { space_level_value < 20 } } increase_space_policy = yes }
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Pompidou_death
+-		completion_reward = {
+-		}
+ 		icon = GFX_French_commie_Death
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 1
+ 		prerequisite = {
+ 			focus = FRA_70s_FECOM_Creation
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_European_Space_Agency
+ 		}
+ 		x = 20
+ 		y = 8
+ 		available = {
+-			has_country_flag = pompidou_1969
+-			date > 1974.4.1
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Pompidou_death_available_tt
++				has_country_flag = pompidou_1969
++				date > 1974.4.1
++			}
++		}
++		bypass = {
++			custom_trigger_tooltip = {
++				tooltip = FRA_70s_Pompidou_death_bypass_tt
++				OR = {
++					NOT = { has_country_flag = pompidou_1969 }
++					has_country_flag = french_elections_1974
++				}
++			}
++		}
++		completion_reward = {
++			if = {
++				limit = {
++					NOT = { has_country_flag = french_elections_1974 }
++					date < 1975.1.1
++				}
++				custom_effect_tooltip = FRA_70s_Election_1974_fire_tt
++				country_event = french_elections.1
++			}
++			else = {
++				custom_effect_tooltip = FRA_70s_Pompidou_death_tt
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Stop_Atmospheric_Nuclear_Test
+-		completion_reward = {
+-		}
+ 		icon = GFX_Expand_Funding_For_AB
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_VGE_74
+ 			focus = FRA_70s_Mitterand_74
+@@ -1673,17 +1737,25 @@ focus_tree = {
+ 		y = 12
+ 		completion_reward = {
+ 			country_event = FRA_event.6
++			custom_effect_tooltip = FRA_70s_Stop_Atmospheric_Nuclear_Test_tt
++			hidden_effect = {
++				every_country = {
++					limit = {
++						OR = { tag = NZL tag = AST }
++						NOT = { has_war_with = ROOT }
++					}
++					add_opinion_modifier = { target = ROOT modifier = medium_increase }
++				}
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Accelerate_the_Nuclear_Program
+-		completion_reward = {
+-		}
+ 		icon = GFX_Expand_Funding_For_AB
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Stop_Atmospheric_Nuclear_Test
+ 		}
+@@ -1692,62 +1764,72 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_tech_bonus = {
+ 				name = nuclear_bonus
+-				bonus = 1.5
+-				uses = 2
++				bonus = 0.5
++				uses = 1
+ 				category = nuclear
+ 			}
++			custom_effect_tooltip = FRA_70s_tt_strategic_up
++			hidden_effect = {
++				if = { limit = { check_variable = { strategic_forces_level_value < 20 } } increase_strategic_forces_policy = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Estabish_ISF
+-		completion_reward = {
+-		}
+ 		icon = GFX_Money
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Mitterand_74
+ 		}
+ 		x = 20
+ 		y = 12
+ 		completion_reward = {
+-			add_ideas = tax_increase
++			custom_effect_tooltip = FRA_70s_tt_upper_tax_up
++			hidden_effect = {
++				increase_tax_rate = yes
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Decentralization_of_France
+-		completion_reward = {
+-		}
+ 		icon = GFX_Adopt_New_Constitiution
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_Estabish_ISF
+ 		}
+ 		x = 20
+ 		y = 13
+ 		completion_reward = {
++			custom_effect_tooltip = FRA_70s_tt_development_up
++			hidden_effect = {
++				if = {
++					limit = { check_variable = { development_level_value < 4 } }
++					set_temp_variable = { policy_level_target_temp = development_level_value }
++					add_to_temp_variable = { policy_level_target_temp = 1 }
++					cwic_set_development_policy = yes
++				}
++			}
+ 			add_timed_idea = {
+ 				idea = decentralization
+-				days = 2250
++				days = 730
+ 			}
+-			set_variable = { THIS.idea_len_@token:decentralization = 2250 }
++			set_variable = { THIS.idea_len_@token:decentralization = 730 }
+ 			set_variable = { THIS.idea_date_@token:decentralization = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_IVG_Legalisation
+-		completion_reward = {
+-		}
+ 		icon = GFX_Family_Planning
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Rights_for_the_Disabled
+ 		}
+@@ -1757,19 +1839,23 @@ focus_tree = {
+ 		x = 20
+ 		y = 17
+ 		completion_reward = {
+-			add_political_power = 50
+-			add_stability = 0.01
++			if = {
++				limit = { check_variable = { current_womens_policy < 5 } }
++				set_temp_variable = { policy_target_temp = 5 }
++				swap_womens_ideas = yes
++			}
++			else = {
++				add_stability = 0.02
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Lower_voting_Majority
+-		completion_reward = {
+-		}
+ 		icon = GFX_new_democratic_elections
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Decentralization_of_France
+ 			focus = FRA_70s_Accelerate_the_Nuclear_Program
+@@ -1778,19 +1864,20 @@ focus_tree = {
+ 		x = 18
+ 		y = 14
+ 		completion_reward = {
+-			add_stability = 0.02
+-			add_political_power = 50
++			add_popularity = {
++				ideology = Social_Democratic
++				popularity = 0.02
++			}
++			add_stability = 0.01
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Regulate_Private_Sector
+-		completion_reward = {
+-		}
+ 		icon = GFX_Deregulation
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Distance_from_Soviet_Union
+ 			focus = FRA_70s_Create_Wealth_Tax
+@@ -1799,41 +1886,37 @@ focus_tree = {
+ 		x = 25
+ 		y = 14
+ 		completion_reward = {
+-			add_ideas = financial_regulations
++			step_towards_planned = yes
++			set_temp_variable = { corruption_change_temp = -0.02 }
++			cwic_change_corruption = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Secu_Generalisation
+-		completion_reward = {
+-		}
+ 		icon = GFX_goal_BEL_WW2Weapons
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_IVG_Legalisation
+ 		}
+ 		x = 20
+ 		y = 18
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = military_boost_general
+-				days = 2250
++			custom_effect_tooltip = FRA_70s_tt_healthcare_up
++			hidden_effect = {
++				if = { limit = { check_variable = { healthcare_level_value < 20 } } increase_healthcare_rate = yes }
+ 			}
+-			set_variable = { THIS.idea_len_@token:military_boost_general = 2250 }
+-			set_variable = { THIS.idea_date_@token:military_boost_general = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Paris_Status_Reform
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_politics_sealed_letter
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Decentralization_of_France
+ 			focus = FRA_70s_Accelerate_the_Nuclear_Program
+@@ -1842,20 +1925,27 @@ focus_tree = {
+ 		x = 15
+ 		y = 14
+ 		completion_reward = {
+-			capital_scope = {
+-				add_extra_state_shared_building_slots = 2
++			custom_effect_tooltip = FRA_70s_Paris_Status_Reform_tt
++			hidden_effect = {
++				if = {
++					limit = { 16 = { is_owned_by = ROOT is_controlled_by = ROOT state_development_requirements_met = yes } }
++					16 = {
++						set_temp_variable = { development_progress_change = 10 }
++						cwic_add_development_progress = yes
++					}
++				}
+ 			}
++			set_temp_variable = { corruption_change_temp = -0.02 }
++			cwic_change_corruption = yes
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Finish_Paris_Urbanization
+-		completion_reward = {
+-		}
+ 		icon = GFX_Urbanisation
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 8
+ 		prerequisite = {
+ 			focus = FRA_70s_International_Nuclear_Contact
+ 		}
+@@ -1865,63 +1955,77 @@ focus_tree = {
+ 		x = 7
+ 		y = 7
+ 		completion_reward = {
+-			capital_scope = {
+-				add_extra_state_shared_building_slots = 4
+-				add_building_construction = {
+-					type = office_park
+-					level = 1
+-					instant_build = yes
++			custom_effect_tooltip = FRA_70s_Finish_Paris_Urbanization_tt
++			hidden_effect = {
++				if = {
++					limit = { 16 = { is_owned_by = ROOT is_controlled_by = ROOT } }
++					16 = {
++						if = {
++							limit = { state_development_requirements_met = yes }
++							set_temp_variable = { development_progress_change = 20 }
++							cwic_add_development_progress = yes
++						}
++						if = {
++							limit = { free_building_slots = { building = office_park size > 0 include_locked = no } }
++							add_building_construction = { type = office_park level = 1 instant_build = no }
++						}
++					}
+ 				}
+-				add_building_construction = {
+-					type = industrial_complex
+-					level = 1
+-					instant_build = yes
++				else = {
++					random_owned_controlled_state = {
++						limit = { is_core_of = ROOT state_development_requirements_met = yes }
++						set_temp_variable = { development_progress_change = 20 }
++						cwic_add_development_progress = yes
++					}
+ 				}
+ 			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Support_the_PLO
+-		completion_reward = {
+-		}
+ 		icon = GFX_palestine
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Lower_voting_Majority
+-		}
+-		prerequisite = {
+ 			focus = FRA_70s_Paris_Status_Reform
+ 		}
+ 		x = 16
+ 		y = 15
+ 		completion_reward = {
+ 			country_event = FRA_event.7
+-			FRA = {
+-				add_opinion_modifier = {
+-					target = ISR
+-					modifier = large_decrease
++			custom_effect_tooltip = FRA_70s_Support_the_PLO_tt
++			hidden_effect = {
++				if = {
++					limit = { country_exists = ISR }
++					ISR = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+ 				}
+-			}
+-			ISR = {
+-				add_opinion_modifier = {
+-					target = FRA
+-					modifier = large_decrease
++				every_country = {
++					limit = {
++						OR = { tag = PAL tag = SAU tag = IRQ tag = EGY }
++						NOT = { has_war_with = ROOT }
++					}
++					add_opinion_modifier = { target = ROOT modifier = small_increase }
+ 				}
+ 			}
+ 		}
++		ai_will_do = {
++			base = 1
++			modifier = {
++				is_historical_focus_on = yes
++				factor = 2
++			}
++		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Fight_Against_Unemployment
+-		completion_reward = {
+-		}
+ 		icon = GFX_industrial_subsidies
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Expand_Agricultural_Credits
+ 			focus = FRA_70s_Lower_voting_Majority
+@@ -1931,21 +2035,23 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = industrial_subsidies
+-				days = 1250
++				days = 730
+ 			}
+-			set_variable = { THIS.idea_len_@token:industrial_subsidies = 1250 }
++			set_variable = { THIS.idea_len_@token:industrial_subsidies = 730 }
+ 			set_variable = { THIS.idea_date_@token:industrial_subsidies = global.num_days }
++			custom_effect_tooltip = FRA_70s_tt_education_up
++			hidden_effect = {
++				if = { limit = { check_variable = { education_level_value < 20 } } increase_education_rate = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Divorce_Reform
+-		completion_reward = {
+-		}
+ 		icon = GFX_paper
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Fight_Against_Unemployment
+ 			focus = FRA_70s_Support_the_PLO
+@@ -1954,18 +2060,17 @@ focus_tree = {
+ 		x = 19
+ 		y = 16
+ 		completion_reward = {
+-			add_political_power = 100
++			add_stability = 0.02
++			add_political_power = 25
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Rights_for_the_Disabled
+-		completion_reward = {
+-		}
+ 		icon = GFX_expand_legal_power
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 5
+ 		prerequisite = {
+ 			focus = FRA_70s_Reduce_Working_Hours
+ 			focus = FRA_70s_Fight_Against_Unemployment
+@@ -1974,18 +2079,19 @@ focus_tree = {
+ 		x = 21
+ 		y = 16
+ 		completion_reward = {
+-			add_ideas = Rights_for_the_Disabled
++			custom_effect_tooltip = FRA_70s_tt_welfare_up
++			hidden_effect = {
++				if = { limit = { check_variable = { welfare_level_value < 20 } } increase_welfare_rate = yes }
++			}
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Reduce_Working_Hours
+-		completion_reward = {
+-		}
+ 		icon = GFX_Communist_Reduce_Working_Hours
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Regulate_Private_Sector
+ 		}
+@@ -1995,46 +2101,47 @@ focus_tree = {
+ 		x = 24
+ 		y = 15
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = Reduced_Working_Hours
+-				days = 1250
++			if = {
++				limit = { check_variable = { current_workers_policy < 7 } }
++				set_temp_variable = { policy_target_temp = 7 }
++				swap_workers_ideas = yes
++			}
++			else = {
++				add_stability = 0.02
+ 			}
+-			set_variable = { THIS.idea_len_@token:Reduced_Working_Hours = 1250 }
+-			set_variable = { THIS.idea_date_@token:Reduced_Working_Hours = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Economic_Austerity
+-		completion_reward = {
+-		}
+ 		icon = GFX_Cut_Funding
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_End_Press_Wiretapping
+ 		}
+ 		x = 11
+ 		y = 15
++		available = {
++			date > 1976.8.1
++		}
+ 		completion_reward = {
+-			add_timed_idea = {
+-				idea = british_austerity_idea
+-				days = 2250
++			set_temp_variable = { inflation_rate_change_temp = -1 }
++			cwic_modify_inflation_rate_effect = yes
++			custom_effect_tooltip = FRA_70s_tt_lower_middle_tax_up
++			hidden_effect = {
++				increase_lower_middle_tax_rate = yes
+ 			}
+-			set_variable = { THIS.idea_len_@token:british_austerity_idea = 2250 }
+-			set_variable = { THIS.idea_date_@token:british_austerity_idea = global.num_days }
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Establish_the_UDF
+-		completion_reward = {
+-		}
+ 		icon = GFX_generic_focus_economics_fistful_of_dollars
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 3
+ 		prerequisite = {
+ 			focus = FRA_70s_Economic_Austerity
+ 		}
+@@ -2043,19 +2150,20 @@ focus_tree = {
+ 		}
+ 		x = 12
+ 		y = 16
++		available = {
++			date > 1978.1.1
++		}
+ 		completion_reward = {
+ 			country_event = FRA_event.8
+ 		}
+ 	}
+ 	focus = {
+ 		id = FRA_70s_Expand_Agricultural_Credits
+-		completion_reward = {
+-		}
+ 		icon = GFX_Prepare_for_a_new_agricultural_era
+ 		search_filters = {
+ 			IC_FILTER
+ 		}
+-		cost = 10
++		cost = 7
+ 		prerequisite = {
+ 			focus = FRA_70s_Decentralization_of_France
+ 			focus = FRA_70s_Create_Wealth_Tax
+@@ -2066,9 +2174,9 @@ focus_tree = {
+ 		completion_reward = {
+ 			add_timed_idea = {
+ 				idea = agri_subsidies
+-				days = 2250
++				days = 730
+ 			}
+-			set_variable = { THIS.idea_len_@token:agri_subsidies = 2250 }
++			set_variable = { THIS.idea_len_@token:agri_subsidies = 730 }
+ 			set_variable = { THIS.idea_date_@token:agri_subsidies = global.num_days }
+ 		}
+ 	}
+diff --git a/Cold War Iron Curtain/events/France.txt b/Cold War Iron Curtain/events/France.txt
+index 34a8bd3d5e..37eb2abc8b 100644
+--- a/Cold War Iron Curtain/events/France.txt	
++++ b/Cold War Iron Curtain/events/France.txt	
+@@ -2677,6 +2677,8 @@ country_event = {
+ 	is_triggered_only = yes
+ 	option = {
+ 		name = FRA_event.1.a
++		set_temp_variable = { inflation_rate_change_temp = 0.5 }
++		cwic_modify_inflation_rate_effect = yes
+ 	}
+ }
+ 
+@@ -2691,6 +2693,11 @@ country_event = {
+ 	is_triggered_only = yes
+ 	option = {
+ 		name = FRA_event.2.a
++		set_country_flag = FRA_70s_Gauche_Proletarienne_Dissolved
++		add_popularity = {
++			ideology = maoism
++			popularity = -0.03
++		}
+ 	}
+ }
+ 
+@@ -2705,6 +2712,28 @@ country_event = {
+ 	is_triggered_only = yes
+ 	option = {
+ 		name = FRA_event.3.a
++		set_country_flag = FRA_70s_Larzac_Extended
++		army_experience = 15
++		add_stability = -0.02
++		ai_chance = {
++			base = 50
++			modifier = {
++				is_historical_focus_on = yes
++				factor = 10
++			}
++		}
++	}
++	option = {
++		name = FRA_70s_event_larzac_b
++		set_country_flag = FRA_70s_Larzac_Frozen
++		add_stability = 0.01
++		ai_chance = {
++			base = 50
++			modifier = {
++				is_historical_focus_on = yes
++				factor = 0
++			}
++		}
+ 	}
+ }
+ 
+@@ -2789,11 +2818,15 @@ country_event = {
+ 	immediate = {
+ 	}
+ 	title = FRA_event.8.t
+-	desc = FRA_event.8.d
++	desc = FRA_70s_event_UDF_d
+ 	picture = GFX_FRA_event_8
+ 	is_triggered_only = yes
+ 	option = {
+ 		name = FRA_event.8.a
++		add_popularity = {
++			ideology = centrist
++			popularity = 0.02
++		}
+ 	}
+ }
+ 
+@@ -2808,6 +2841,10 @@ country_event = {
+ 	is_triggered_only = yes
+ 	option = {
+ 		name = EEC_event.1.a
++		if = {
++			limit = { NOT = { has_idea = EEC_Currency } }
++			add_ideas = EEC_Currency
++		}
+ 	}
+ }
+ 
+@@ -2822,6 +2859,32 @@ country_event = {
+ 	is_triggered_only = yes
+ 	option = {
+ 		name = EEC_event.2.a
++		if = {
++			limit = { NOT = { has_idea = EEC_Currency } }
++			add_ideas = EEC_Currency
++		}
++		set_country_flag = FRA_70s_joined_EMS
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++		}
++		ai_chance = {
++			base = 80
++			modifier = {
++				factor = 0.1
++				original_tag = ENG
++			}
++		}
++	}
++	option = {
++		name = EEC_event.2.b
++		set_country_flag = FRA_70s_refused_EMS
++		ai_chance = {
++			base = 20
++			modifier = {
++				factor = 4
++				original_tag = ENG
++			}
++		}
+ 	}
+ }
+ 
+@@ -2858,15 +2921,20 @@ country_event = {
+ 			}
+ 		}
+ 		add_ideas = Member_of_EEC
++		set_country_flag = FRA_70s_joined_EEC
+ 		if = {
+ 			limit = {
+ 				has_global_flag = EEC_currency_created
+ 			}
+ 			add_ideas = EEC_Currency
+ 		}
++		FROM = {
++			add_opinion_modifier = { target = ROOT modifier = small_increase }
++		}
+ 	}
+ 	option = {
+ 		name = EEC_event.4.b
++		set_country_flag = FRA_70s_declined_EEC
+ 		ai_chance = {
+ 			base = 15
+ 			modifier = {
+diff --git a/Cold War Iron Curtain/localisation/english/FRA_focus_l_english.yml b/Cold War Iron Curtain/localisation/english/FRA_focus_l_english.yml
+index a1c2c584a5..5e3fc99c39 100644
+--- a/Cold War Iron Curtain/localisation/english/FRA_focus_l_english.yml	
++++ b/Cold War Iron Curtain/localisation/english/FRA_focus_l_english.yml	
+@@ -1205,92 +1205,241 @@
+  FRA_Transfer_North_To_South_desc:0 "Victory has brought the northern territories under the authority of the government in Saigon, establishing a unified anti-communist Vietnam. France must now conduct its relations with a government whose reach extends beyond the former southern zone. This focus is completed automatically by reunification under Saigon, not by a separate French order to transfer the north."
+ 
+  # from __UNSORTED_l_english.yml
+- FRA_70s_The_French_Military: "The French Military"
+- FRA_70s_Deal_with_stores_strikes: "Deal with stores strikes"
+- FRA_70s_Election_1974: "Election of 1974"
+- FRA_70s_Trentes_Glorieuses_End: "Trente Glorieuses End"
+- FRA_70s_Combat_Inflation: "Combat Inflation"
+- FRA_70s_Invest_in_Civil: "Invest in Civil"
+- FRA_70s_Create_European_Monetary_System: "Create European Monetary System"
+- FRA_70s_Reduce_Unemployment: "Reduce Unemployment"
+- FRA_70s_Credits_Supervision: "Credits Supervision"
+- FRA_70s_Expand_Television_Industry: "Expand Television Industry"
+- FRA_70s_Electro_Nuclear_Program: "Electro Nuclear Program"
+- FRA_70s_Leave_Snake_in_the_Tunnel: "Leave Snake in the Tunnel"
+- FRA_70s_Military_Sector: "Military Sector"
+- FRA_70s_Expand_Armement: "Expand Armament"
+- FRA_70s_Test_High_Speed_Trains: "Test High Speed Trains"
+- FRA_70s_Expand_Railways: "Expand Railways"
+- FRA_70s_Start_Mining_Region_Reconversion: "Start Mining Region Reconversion"
+- FRA_70s_Civilian_Nuclear_Program_I: "Civilian Nuclear Program I"
+- FRA_Increase_Weapon_Exports: "Increase Weapon Exports"
+- FRA_70s_Civilian_Nuclear_Program_II: "Civilian Nuclear Program II"
+- FRA_70s_Tiertary_Sector_Boom: "Tertiary Sector Boom"
+- FRA_70s_European_Agreement_on_International_Traffic_Arteries: "European Agreement on International Traffic Arteries"
+- FRA_70s_International_Nuclear_Contact: "International Nuclear Contact"
+- FRA_70s_VGE_74: "VGE Victory"
+- FRA_70s_Dissolve_ORTF: "Dissolve ORTF"
+- FRA_70s_Implement_Legislative_Reform: "Implement Legislative Reform"
+- FRA_70s_End_Press_Wiretapping: "End Press Wiretapping"
+- FRA_70s_Take_Immigration_Measures: "Take Immigration Measures"
+- FRA_70s_Reduce_Military_Service: "Reduce Military Service"
+- FRA_70s_Contraception_Decree: "Contraception Decree"
+- FRA_70s_Arrest_Maoists: "Arrest Maoists"
+- FRA_70s_Extend_Larzac_Camp: "Extend Larzac Camp"
+- FRA_70s_Ban_Extreme_leagues: "Ban Extreme leagues"
+- FRA_70s_Degaulle_Airport: "De Gaulle Airport"
+- FRA_70s_Pompidou_Giscard_law: "Pompidou Giscard law"
+- FRA_70s_Royer_Law: "Royer Law"
+- FRA_70s_Marchais: "Marchais Victory"
+- FRA_70s_Mitterand_74: "Mitterrand Victory"
+- FRA_70s_Nationalization_Program: "Nationalization Program"
+- FRA_70s_Create_Wealth_Tax: "Create Wealth Tax"
+- FRA_70s_French_Airforce: "French Air Force"
+- FRA_70s_Cargo_Helicopter_Development: "Cargo Helicopter Development"
+- FRA_70s_Europe_of_Workers: "Europe of Workers"
+- FRA_70s_Distance_from_Soviet_Union: "Distance from Soviet Union"
+- FRA_70s_Tactical_Nuclear_Jaguar: "Tactical Nuclear Jaguar"
+- FRA_70s_Air_Doctrine: "Air Doctrine"
+- FRA_70s_SuperMirage_Development: "SuperMirage Development"
+- FRA_70s_ASW_Helicopter_Development: "ASW Helicopter Development"
+- FRA_70s_AAM_Missiles: "AAM Missiles"
+- FRA_70s_Full_Withdrawal_from_NATO: "Full Withdrawal from NATO"
+- FRA_70s_Denuclearization: "Denuclearization"
+- FRA_70s_French_Army: "French Army"
+- FRA_70s_Improved_Equipment: "Improved Equipment"
+- FRA_70s_Mechanized_Corps: "Mechanized Corps"
+- FRA_70s_Exercises_in_Champagne: "Exercises in Champagne"
+- FRA_70s_Develop_Leclerc: "Develop Leclerc"
+- FRA_70s_French_Navy: "French Navy"
+- FRA_70s_Continue_Submarine_Development: "Continue Submarine Development"
+- FRA_70s_Develop_New_Cruisers: "Develop New Cruisers"
+- FRA_70s_Naval_Doctrine: "Naval Doctrine"
+- FRA_70s_Replace_Old_Carriers: "Replace Old Carriers"
+- FRA_70s_Create_new_Region: "Create new Region"
+- FRA_70s_Legislative_Election: "Legislative Election"
+- FRA_70s_Montparnasse_tower: "Montparnasse tower"
+- FRA_70s_Expansion_of_the_EEC: "Expansion of the EEC"
+- FRA_70s_FECOM_Creation: "FECOM Creation"
+- FRA_70s_European_Space_Agency: "European Space Agency"
+- FRA_70s_Pompidou_death: "Pompidou death"
+- FRA_70s_Stop_Atmospheric_Nuclear_Test: "Stop Atmospheric Nuclear Test"
+- FRA_70s_Accelerate_the_Nuclear_Program: "Accelerate the Nuclear Program"
+- FRA_70s_Estabish_ISF: "Establish ISF"
+- FRA_70s_Decentralization_of_France: "Decentralization of France"
+- FRA_70s_IVG_Legalisation: "IVG Legalization"
+- FRA_70s_Lower_voting_Majority: "Lower voting Majority"
+- FRA_70s_Regulate_Private_Sector: "Regulate Private Sector"
+- FRA_70s_Secu_Generalisation: "Secu Generalization"
+- FRA_70s_Paris_Status_Reform: "Paris Status Reform"
+- FRA_70s_Finish_Paris_Urbanization: "Finish Paris Urbanization"
+- FRA_70s_Support_the_PLO: "Support the PLO"
+- FRA_70s_Fight_Against_Unemployment: "Fight Against Unemployment"
+- FRA_70s_Divorce_Reform: "Divorce Reform"
+- FRA_70s_Rights_for_the_Disabled: "Rights for the Disabled"
+- FRA_70s_Reduce_Working_Hours: "Reduce Working Hours"
+- FRA_70s_Economic_Austerity: "Economic Austerity"
+- FRA_70s_Establish_the_UDF: "Establish the UDF"
+- FRA_70s_Expand_Agricultural_Credits: "Expand Agricultural Credits"
++ FRA_70s_The_French_Military:0 "The French Military"
++ FRA_70s_The_French_Military_desc:0 "The armed forces that returned from Algeria are now an instrument of deterrence and national independence rather than empire. Their three services must be modernised together if France is to defend its own policy outside the integrated NATO command."
++ FRA_70s_Deal_with_stores_strikes:0 "Answer the Shopkeepers' Revolt"
++ FRA_70s_Deal_with_stores_strikes_desc:0 "Small traders and artisans, led by Gerard Nicoud's CID-UNATI, have been closing their shutters and blockading tax offices across the provinces. They blame supermarkets and the tax inspector in equal measure. A lighter burden on the small middle classes may quiet the revolt before it spreads."
++ FRA_70s_Election_1974:0 "Presidential Election of 1974"
++ FRA_70s_Election_1974_desc:0 "The presidency falls vacant and the country must choose a successor. The Gaullists are divided, the centre senses its chance and the united left believes its hour has come. Whoever wins will set the course of the rest of the decade."
++ FRA_70s_Trentes_Glorieuses_End:0 "End of the Trente Glorieuses"
++ FRA_70s_Trentes_Glorieuses_End_desc:0 "Thirty years of rapid growth are drawing to a close. Prices are climbing faster than wages, the dollar no longer anchors the franc and the cheap oil that fuelled French industry cannot be taken for granted."
++ FRA_70s_Combat_Inflation:0 "Combat Inflation"
++ FRA_70s_Combat_Inflation_desc:0 "Rising prices are eating into savings and wages alike. The Ministry of Finance proposes tighter control of public spending and price agreements with industry to bring inflation back under control."
++ FRA_70s_Invest_in_Civil:0 "Invest in Civilian Industry"
++ FRA_70s_Invest_in_Civil_desc:0 "The Sixth Plan calls for France to become an industrial power of the first rank. Lyon and the provincial cities are to receive new plants so that growth is not concentrated around Paris alone."
++ FRA_70s_Create_European_Monetary_System:0 "Create the European Monetary System"
++ FRA_70s_Create_European_Monetary_System_desc:0 "After the failure of the snake, Paris and Bonn are ready to try again. A European Monetary System with a common unit of account would tie the currencies of the Community together, but every member must agree to join."
++ FRA_70s_Reduce_Unemployment:0 "Reduce Unemployment"
++ FRA_70s_Reduce_Unemployment_desc:0 "Unemployment, almost unknown in the 1960s, is rising for the first time in a generation. The National Employment Agency must be expanded so that job seekers can be matched with work and retrained."
++ FRA_70s_Credits_Supervision:0 "Credit Supervision"
++ FRA_70s_Credits_Supervision_desc:0 "The Banque de France will impose ceilings on bank lending to cool an overheating economy. Encadrement du credit gives the state a firm hand on the money supply at the cost of freedom for the banks."
++ FRA_70s_Expand_Television_Industry:0 "Expand the Television Industry"
++ FRA_70s_Expand_Television_Industry_desc:0 "Colour television in the SECAM standard is spreading through French homes. Thomson and the electronics firms can build a domestic industry that supplies France and exports across the francophone world."
++ FRA_70s_Electro_Nuclear_Program:0 "Electro-Nuclear Programme"
++ FRA_70s_Electro_Nuclear_Program_desc:0 "The French gas-graphite reactors are being abandoned in favour of the pressurised water design licensed by Framatome. The Commissariat a l'energie atomique must master the new technology before construction begins in earnest."
++ FRA_70s_Leave_Snake_in_the_Tunnel:0 "Leave the Snake in the Tunnel"
++ FRA_70s_Leave_Snake_in_the_Tunnel_desc:0 "The franc can no longer hold its place in the European currency snake without draining our reserves. Floating the franc preserves our gold and dollars, but it will push up the price of everything we import."
++ FRA_70s_Military_Sector:0 "The Military Sector"
++ FRA_70s_Military_Sector_desc:0 "Dassault, the arsenals and the state aerospace firms employ hundreds of thousands. Investment in the arms industry keeps the regions of the south-west working and France independent of foreign suppliers."
++ FRA_70s_Expand_Armement:0 "Expand Armaments"
++ FRA_70s_Expand_Armement_desc:0 "The military programming law commits the state to steady procurement for the army. Higher spending will buy new equipment and keep the production lines open."
++ FRA_70s_Test_High_Speed_Trains:0 "Test High-Speed Trains"
++ FRA_70s_Test_High_Speed_Trains_desc:0 "SNCF's experimental turbotrain has reached over 300 kilometres an hour. The results justify a programme of new high-speed lines, beginning with the saturated route between Paris and Lyon."
++ FRA_70s_Expand_Railways:0 "Expand Rail Links"
++ FRA_70s_Expand_Railways_desc:0 "The regional express network under Paris and new links to Lyon and Marseille will ease the congestion of the main corridors. The works will take years, but every city they reach will grow."
++ FRA_70s_Start_Mining_Region_Reconversion:0 "Reconvert the Mining Regions"
++ FRA_70s_Start_Mining_Region_Reconversion_desc:0 "The coal pits of the Nord and the steelworks of Lorraine are closing one after another. The state will take a larger share of the steel industry and fund the conversion of these regions before they collapse."
++ FRA_70s_Civilian_Nuclear_Program_I:0 "Civilian Nuclear Programme I"
++ FRA_70s_Civilian_Nuclear_Program_I_desc:0 "The oil shock has shown how dependent France is on imported fuel. Pierre Messmer's government proposes an unprecedented programme of nuclear power stations to make the country self-sufficient in electricity."
++ FRA_Increase_Weapon_Exports:0 "Arms and Reactor Exports"
++ FRA_Increase_Weapon_Exports_desc:0 "Mirage fighters, Exocet missiles and complete nuclear plants have found eager buyers in the Middle East and beyond. Exports keep our factories busy and our influence wide, though not every customer is one we would choose."
++ FRA_70s_Civilian_Nuclear_Program_II:0 "Civilian Nuclear Programme II"
++ FRA_70s_Civilian_Nuclear_Program_II_desc:0 "The first wave of reactors is rising along the Rhone and the Rhine. A second wave, crowned by the Superphenix fast breeder at Creys-Malville, would make France the world's leading nuclear power producer."
++ FRA_70s_Tiertary_Sector_Boom:0 "Tertiary Sector Boom"
++ FRA_70s_Tiertary_Sector_Boom_desc:0 "Banks, insurers and service firms are now the fastest-growing employers in the country. The office towers of La Defense mark a new France of managers and clerks rather than miners and peasants."
++ FRA_70s_European_Agreement_on_International_Traffic_Arteries:0 "European Road Agreement"
++ FRA_70s_European_Agreement_on_International_Traffic_Arteries_desc:0 "The European agreement on main international traffic arteries will number and standardise the great roads of the continent. France must build its share of the network through Alsace, the Nord and the Riviera."
++ FRA_70s_International_Nuclear_Contact:0 "Eurodif Consortium"
++ FRA_70s_International_Nuclear_Contact_desc:0 "France proposes a European enrichment consortium with Belgium, Italy and Spain, based at Tricastin. Eurodif would give the partners secure nuclear fuel and France a central place in European atomic industry."
++ FRA_70s_VGE_74:0 "Giscard d'Estaing Victory"
++ FRA_70s_VGE_74_desc:0 "The young Minister of Finance has won the presidency on a promise of change without risk. Valery Giscard d'Estaing intends to build an advanced liberal society, freer markets and freer mores."
++ FRA_70s_Dissolve_ORTF:0 "Dissolve the ORTF"
++ FRA_70s_Dissolve_ORTF_desc:0 "The state broadcasting office has long been the voice of the government. Splitting it into independent companies will end the era of the minister's telephone call to the newsroom."
++ FRA_70s_Implement_Legislative_Reform:0 "Constitutional Council Reform"
++ FRA_70s_Implement_Legislative_Reform_desc:0 "From now on sixty deputies or senators will be able to refer a law to the Constitutional Council. The opposition gains a real check on the majority, and the law gains new respect."
++ FRA_70s_End_Press_Wiretapping:0 "End Press Wiretapping"
++ FRA_70s_End_Press_Wiretapping_desc:0 "The discovery of microphones at Le Canard enchaine has embarrassed the government. Ending the surveillance of journalists would show that the new presidency respects a free press."
++ FRA_70s_Take_Immigration_Measures:0 "Suspend Labour Immigration"
++ FRA_70s_Take_Immigration_Measures_desc:0 "With unemployment rising, the government proposes to suspend the recruitment of foreign workers and encourage those already here to return home. Industry will lose cheap labour; the nationalist right will be quieted."
++ FRA_70s_Reduce_Military_Service:0 "Reduce Military Service"
++ FRA_70s_Reduce_Military_Service_desc:0 "The Debre law cuts national service from sixteen months to twelve. Young Frenchmen will spend less time in barracks, and the army must train them faster."
++ FRA_70s_Contraception_Decree:0 "Contraception Decrees"
++ FRA_70s_Contraception_Decree_desc:0 "The Neuwirth law of 1967 legalised the pill, but its decrees were never applied. Publishing them and reimbursing contraception through social security will finally make the law real."
++ FRA_70s_Arrest_Maoists:0 "Dissolve the Gauche Proletarienne"
++ FRA_70s_Arrest_Maoists_desc:0 "The Maoist Gauche Proletarienne preaches revolution in the factories and its militants clash with police across the country. The Minister of the Interior proposes to dissolve it and imprison its leaders."
++ FRA_70s_Extend_Larzac_Camp:0 "Extend the Larzac Camp"
++ FRA_70s_Extend_Larzac_Camp_desc:0 "The army wants to enlarge its training ground on the Larzac plateau, expropriating the farms around it. The local sheep farmers refuse to leave, and activists from all over France are coming to support them."
++ FRA_70s_Ban_Extreme_leagues:0 "Ban the Extreme Leagues"
++ FRA_70s_Ban_Extreme_leagues_desc:0 "Street battles between the Trotskyist Ligue communiste and the far-right Ordre Nouveau have left Paris in shock. Dissolving both and reinforcing the police will restore order to the streets."
++ FRA_70s_Degaulle_Airport:0 "Charles de Gaulle Airport"
++ FRA_70s_Degaulle_Airport_desc:0 "The new airport at Roissy will relieve Orly and give Paris a gateway worthy of a world capital. Its bold concrete terminal is already a symbol of French modernity."
++ FRA_70s_Pompidou_Giscard_law:0 "Law of 3 January 1973"
++ FRA_70s_Pompidou_Giscard_law_desc:0 "The Banque de France will no longer lend directly to the Treasury. The state must borrow on the markets like anyone else, a discipline that should restrain inflation and reassure creditors."
++ FRA_70s_Royer_Law:0 "Royer Law"
++ FRA_70s_Royer_Law_desc:0 "Jean Royer's law requires official permission before any new supermarket can open. The small shopkeepers have won their protection; the big retailers and their customers will pay for it."
++ FRA_70s_Marchais:0 "Marchais Victory"
++ FRA_70s_Marchais_desc:0 "Against every prediction, the Communist candidate has won the presidency. Georges Marchais promises a democratic road to socialism, and the world watches to see whether France remains in the West."
++ FRA_70s_Mitterand_74:0 "Mitterrand Victory"
++ FRA_70s_Mitterand_74_desc:0 "The Common Programme of the left has carried Francois Mitterrand to the Elysee. The new president must deliver the social reforms he promised without frightening the markets or his allies."
++ FRA_70s_Nationalization_Program:0 "Nationalisation Programme"
++ FRA_70s_Nationalization_Program_desc:0 "The Common Programme names the great industrial groups and banks to be brought under public ownership. Nationalisation will give the state the levers of the economy and the bill for its losses."
++ FRA_70s_Create_Wealth_Tax:0 "Tax Corporate Wealth"
++ FRA_70s_Create_Wealth_Tax_desc:0 "Profits have grown faster than wages for a decade. A heavier levy on companies will help pay for the new social programmes, even if the employers' federation warns of an investment strike."
++ FRA_70s_French_Airforce:0 "The French Air Force"
++ FRA_70s_French_Airforce_desc:0 "The Armee de l'air must carry both conventional and nuclear missions. Steady funding will keep Dassault's aircraft flowing to the squadrons."
++ FRA_70s_Cargo_Helicopter_Development:0 "Transport Helicopters"
++ FRA_70s_Cargo_Helicopter_Development_desc:0 "Aerospatiale's Puma has proven itself in Chad and beyond. A new generation of transport helicopters will give the army mobility wherever France is called to intervene."
++ FRA_70s_Europe_of_Workers:0 "A Europe of Workers"
++ FRA_70s_Europe_of_Workers_desc:0 "A communist France can show its neighbours that socialism and democracy are compatible. Paris will reach out to the parties of Rome, Madrid and Lisbon to build a Eurocommunist movement."
++ FRA_70s_Distance_from_Soviet_Union:0 "Distance from Moscow"
++ FRA_70s_Distance_from_Soviet_Union_desc:0 "French communism will not take its orders from the Kremlin. Breaking with Moscow's line will anger the Soviet leadership but reassure French voters."
++ FRA_70s_Tactical_Nuclear_Jaguar:0 "Tactical Nuclear Jaguar"
++ FRA_70s_Tactical_Nuclear_Jaguar_desc:0 "The Jaguar strike aircraft armed with the AN-52 bomb gives France a pre-strategic warning shot. Integrating it into the force will require new research into delivery systems."
++ FRA_70s_Air_Doctrine:0 "Air Doctrine"
++ FRA_70s_Air_Doctrine_desc:0 "The air force must decide how it will fight alongside, but not under, NATO's air command. A doctrine of its own will define its role in deterrence and conventional war."
++ FRA_70s_SuperMirage_Development:0 "Super Mirage Development"
++ FRA_70s_SuperMirage_Development_desc:0 "Dassault proposes a twin-engined Super Mirage and a lighter Mirage 2000 to succeed the Mirage III and F1. The choice will shape the air force into the next century."
++ FRA_70s_ASW_Helicopter_Development:0 "Anti-Submarine Helicopters"
++ FRA_70s_ASW_Helicopter_Development_desc:0 "Soviet submarines threaten the routes of our ballistic missile fleet out of Brest. Naval helicopters with dipping sonar will hunt them before they can reach open water."
++ FRA_70s_AAM_Missiles:0 "Air-to-Air Missiles"
++ FRA_70s_AAM_Missiles_desc:0 "Matra's Magic and Super 530 missiles will free our fighters from foreign weapons. A domestic missile industry is the last link in an independent air force."
++ FRA_70s_Full_Withdrawal_from_NATO:0 "Full Withdrawal from NATO"
++ FRA_70s_Full_Withdrawal_from_NATO_desc:0 "De Gaulle left the integrated command; a communist France will leave the Alliance altogether. The Americans will be furious and the Germans alarmed."
++ FRA_70s_Denuclearization:0 "Denuclearisation"
++ FRA_70s_Denuclearization_desc:0 "The force de frappe was de Gaulle's creation, not the people's. Dismantling it, and the nuclear industry with it, will fulfil the promise to the peace movement at the cost of France's great-power status."
++ FRA_70s_French_Army:0 "The French Army"
++ FRA_70s_French_Army_desc:0 "The army is being reorganised around armoured divisions able to fight in Germany and a rapid intervention force for Africa. Its officers need experience with both."
++ FRA_70s_Improved_Equipment:0 "Improved Equipment"
++ FRA_70s_Improved_Equipment_desc:0 "The FAMAS bullpup rifle will replace the ageing MAS 49 and give the infantry a weapon of its own design. The rest of the infantry's kit is to follow."
++ FRA_70s_Mechanized_Corps:0 "Mechanised Corps"
++ FRA_70s_Mechanized_Corps_desc:0 "The AMX-10P infantry fighting vehicle will carry our infantry alongside the tanks. A fully mechanised corps can hold the line in Germany beside our allies."
++ FRA_70s_Exercises_in_Champagne:0 "Manoeuvres in Champagne"
++ FRA_70s_Exercises_in_Champagne_desc:0 "Large-scale exercises on the plains of Champagne will test the new divisions and their commanders. Lessons learned there may save lives on a real battlefield."
++ FRA_70s_Develop_Leclerc:0 "Next-Generation Tank"
++ FRA_70s_Develop_Leclerc_desc:0 "The AMX-30 is already ageing. Studies for a successor, which will become the Leclerc, must begin now if it is to be ready before the Soviet T-80 reaches the front."
++ FRA_70s_French_Navy:0 "The French Navy"
++ FRA_70s_French_Navy_desc:0 "The Marine nationale carries the nation's most survivable deterrent and protects its interests from the Indian Ocean to the Pacific. It needs steady funding to remain a blue-water fleet."
++ FRA_70s_Continue_Submarine_Development:0 "Ballistic Missile Submarines"
++ FRA_70s_Continue_Submarine_Development_desc:0 "Le Redoutable and her sisters form the oceanic arm of the deterrent. More boats and the first nuclear attack submarines will keep at least one on patrol at all times."
++ FRA_70s_Develop_New_Cruisers:0 "New Escort Ships"
++ FRA_70s_Develop_New_Cruisers_desc:0 "The Tourville-class destroyers and the new frigates will protect the carriers and submarines. Modern escorts are the backbone of any fleet."
++ FRA_70s_Naval_Doctrine:0 "Naval Doctrine"
++ FRA_70s_Naval_Doctrine_desc:0 "With the fleet now centred on deterrence, the navy must rethink how it protects the missile submarines and projects force overseas."
++ FRA_70s_Replace_Old_Carriers:0 "Replace the Old Carriers"
++ FRA_70s_Replace_Old_Carriers_desc:0 "Clemenceau and Foch will not last forever. Studies for a nuclear-powered successor will keep France among the few nations able to send air power across the oceans."
++ FRA_70s_Create_new_Region:0 "Create the Regions"
++ FRA_70s_Create_new_Region_desc:0 "The 1972 law turns the old planning districts into regional public bodies with their own councils and budgets. Lyon, Marseille and Lille can begin to plan their own development."
++ FRA_70s_Legislative_Election:0 "Legislative Elections of 1973"
++ FRA_70s_Legislative_Election_desc:0 "The majority faces the newly united left at the polls. The government may hold on, but the Common Programme has given the opposition a credible alternative."
++ FRA_70s_Montparnasse_tower:0 "Montparnasse Tower"
++ FRA_70s_Montparnasse_tower_desc:0 "The tallest building in Europe has risen over the Left Bank. Parisians call it an eyesore, but its offices are full of the new service economy."
++ FRA_70s_Expansion_of_the_EEC:0 "Enlargement of the EEC"
++ FRA_70s_Expansion_of_the_EEC_desc:0 "With de Gaulle gone, France can lift its veto on British membership. The United Kingdom, Ireland, Denmark and Norway are invited to join the Community, and each must decide for itself."
++ FRA_70s_FECOM_Creation:0 "European Monetary Cooperation Fund"
++ FRA_70s_FECOM_Creation_desc:0 "The Community will create a fund to support its members' currencies and settle their debts with one another. It is a first step toward monetary union and a reassurance to the markets."
++ FRA_70s_European_Space_Agency:0 "European Space Agency"
++ FRA_70s_European_Space_Agency_desc:0 "France will lead the merger of the European launcher and research agencies into a single space agency. The Ariane rocket will give Europe its own road to orbit."
++ FRA_70s_Pompidou_death:0 "Death of Pompidou"
++ FRA_70s_Pompidou_death_desc:0 "President Pompidou has died in office after a long illness he hid from the nation. Alain Poher takes the interim, and a presidential election must be held within weeks."
++ FRA_70s_Stop_Atmospheric_Nuclear_Test:0 "End Atmospheric Testing"
++ FRA_70s_Stop_Atmospheric_Nuclear_Test_desc:0 "Australia and New Zealand have taken France to the International Court of Justice over the fallout from Mururoa. Moving the tests underground will defuse the dispute without giving up the deterrent."
++ FRA_70s_Accelerate_the_Nuclear_Program:0 "Modernise the Deterrent"
++ FRA_70s_Accelerate_the_Nuclear_Program_desc:0 "Underground testing frees the engineers to develop smaller warheads for the new missiles. The strategic forces will need more funding to field them."
++ FRA_70s_Estabish_ISF:0 "Tax on Great Fortunes"
++ FRA_70s_Estabish_ISF_desc:0 "The left promised that the richest would pay their share. A tax on large fortunes will raise revenue and make a political point, though capital may well cross the border."
++ FRA_70s_Decentralization_of_France:0 "Decentralise France"
++ FRA_70s_Decentralization_of_France_desc:0 "Gaston Defferre's reforms will hand power from the prefects to elected regional and departmental councils. The regions will gain budgets of their own, and Paris will lose its monopoly on decisions."
++ FRA_70s_IVG_Legalisation:0 "Legalise Abortion"
++ FRA_70s_IVG_Legalisation_desc:0 "Simone Veil will defend before a hostile Assembly a law allowing the voluntary termination of pregnancy. Its passage would end the era of back-street abortions and mark a decisive step for women's rights."
++ FRA_70s_Lower_voting_Majority:0 "Vote at Eighteen"
++ FRA_70s_Lower_voting_Majority_desc:0 "Lowering the age of majority to eighteen will bring two million young people into the electorate. They are restless, and many of them vote left."
++ FRA_70s_Regulate_Private_Sector:0 "Regulate the Private Sector"
++ FRA_70s_Regulate_Private_Sector_desc:0 "Workers' councils and stricter oversight will bring the private sector into line with the national plan. Employers will complain, but corruption and speculation will have fewer places to hide."
++ FRA_70s_Secu_Generalisation:0 "Universal Social Security"
++ FRA_70s_Secu_Generalisation_desc:0 "Social security still leaves farmers, artisans and the self-employed outside its protection. Extending it to every French citizen will complete the work begun in 1945."
++ FRA_70s_Paris_Status_Reform:0 "Mayor of Paris"
++ FRA_70s_Paris_Status_Reform_desc:0 "For the first time since the Commune, Paris will elect its own mayor. The capital gains a voice of its own and its administration a new accountability."
++ FRA_70s_Finish_Paris_Urbanization:0 "Complete the Paris Projects"
++ FRA_70s_Finish_Paris_Urbanization_desc:0 "La Defense, the RER and the new towns around the capital are nearing completion. Finishing them will give Paris the infrastructure of a modern metropolis."
++ FRA_70s_Support_the_PLO:0 "Open Talks with the PLO"
++ FRA_70s_Support_the_PLO_desc:0 "France will recognise the Palestinian right to a homeland and allow the PLO to open an office in Paris. The Arab capitals will welcome it; Israel will not forgive it soon."
++ FRA_70s_Fight_Against_Unemployment:0 "Employment Pacts"
++ FRA_70s_Fight_Against_Unemployment_desc:0 "Subsidies to industry and training places for the young will be paid for by the state. The aim is to keep the factories hiring until the economy recovers."
++ FRA_70s_Divorce_Reform:0 "Divorce Reform"
++ FRA_70s_Divorce_Reform_desc:0 "Divorce by mutual consent will replace the old system of proven fault. Families will be spared humiliating trials and the courts a mountain of cases."
++ FRA_70s_Rights_for_the_Disabled:0 "Rights for the Disabled"
++ FRA_70s_Rights_for_the_Disabled_desc:0 "The orientation law of 1975 will guarantee disabled citizens education, work and an allowance. It is a debt the nation has long owed."
++ FRA_70s_Reduce_Working_Hours:0 "Reduce Working Hours"
++ FRA_70s_Reduce_Working_Hours_desc:0 "A thirty-nine-hour week and a fifth week of paid holiday were the heart of the left's promise. Workers will welcome them; employers will count the cost."
++ FRA_70s_Economic_Austerity:0 "Barre Plan"
++ FRA_70s_Economic_Austerity_desc:0 "Raymond Barre, the best economist in France according to the President, proposes a price freeze, wage restraint and higher taxes. The plan will be unpopular, but inflation must be beaten."
++ FRA_70s_Establish_the_UDF:0 "Found the UDF"
++ FRA_70s_Establish_the_UDF_desc:0 "The President's friends from the Republicans, the centrists and the Radicals will unite in a Union for French Democracy. It will give Giscard a party to match Chirac's RPR."
++ FRA_70s_Expand_Agricultural_Credits:0 "Expand Agricultural Credits"
++ FRA_70s_Expand_Agricultural_Credits_desc:0 "Farm incomes have fallen behind those of the cities. Cheap credit through the Credit agricole will help farmers modernise and stay on the land."
++ FRA_70s_tt_lower_middle_tax_down:0 "Lowers the §Ylower-middle-class tax rate§! by one step."
++ FRA_70s_tt_lower_middle_tax_up:0 "Raises the §Ylower-middle-class tax rate§! by one step."
++ FRA_70s_tt_upper_tax_up:0 "Raises the §Yupper-class tax rate§! by one step."
++ FRA_70s_tt_corporate_tax_up:0 "Raises the §Ycorporate tax rate§! by one step."
++ FRA_70s_tt_services_up:0 "Raises §Ypublic services spending§! by one step (if below the maximum)."
++ FRA_70s_tt_army_up:0 "Raises §Yarmy spending§! by one step (if below the maximum)."
++ FRA_70s_tt_air_up:0 "Raises §Yair force spending§! by one step (if below the maximum)."
++ FRA_70s_tt_navy_up:0 "Raises §Ynavy spending§! by one step (if below the maximum)."
++ FRA_70s_tt_strategic_up:0 "Raises §Ystrategic forces spending§! by one step (if below the maximum)."
++ FRA_70s_tt_strategic_zero:0 "Sets §Ystrategic forces spending§! to its minimum."
++ FRA_70s_tt_space_up:0 "Raises §Yspace spending§! by one step (if below the maximum)."
++ FRA_70s_tt_healthcare_up:0 "Raises §Yhealthcare spending§! by one step (if below the maximum)."
++ FRA_70s_tt_welfare_up:0 "Raises §Ywelfare spending§! by one step (if below the maximum)."
++ FRA_70s_tt_education_up:0 "Raises §Yeducation spending§! by one step (if below the maximum)."
++ FRA_70s_tt_policing_up:0 "Raises §Ypolicing spending§! by one step (if below the maximum)."
++ FRA_70s_tt_development_up:0 "Raises §Ydevelopment spending§! by one step (if below the maximum)."
++ FRA_70s_Election_1974_available_tt:0 "The 1974 presidential election has been called, or it is after §Y1 April 1974§!."
++ FRA_70s_Election_1974_fire_tt:0 "The §Y1974 presidential election§! is held now."
++ FRA_70s_Election_1974_late_tt:0 "The election window has passed: the result focus matching the party in power becomes available."
++ FRA_70s_Election_1974_done_tt:0 "The result of the 1974 presidential election decides which result focus becomes available."
++ FRA_70s_VGE_74_available_tt:0 "Giscard d'Estaing or Chaban-Delmas won the 1974 election, or no election was held and neither the left nor the communists are in power after §Y1 January 1975§!."
++ FRA_70s_Mitterand_74_available_tt:0 "Mitterrand won the 1974 election, or no election was held and the socialists or social democrats are in power after §Y1 January 1975§!."
++ FRA_70s_Marchais_available_tt:0 "Marchais won the 1974 election, or no election was held and the communists are in power after §Y1 January 1975§!."
++ FRA_70s_Pompidou_death_available_tt:0 "Georges Pompidou won the 1969 election and it is after §Y1 April 1974§!."
++ FRA_70s_Pompidou_death_bypass_tt:0 "Pompidou is not president, or the 1974 election has already been held."
++ FRA_70s_Pompidou_death_tt:0 "The succession is already settled."
++ FRA_70s_Create_European_Monetary_System_available_tt:0 "It is after §Y1 July 1978§! and West Germany exists and is not at war with us."
++ FRA_70s_Create_European_Monetary_System_tt:0 "Every other EEC member at peace with us is invited to join the monetary system. Those that accept gain §YEEC Currency§!."
++ FRA_70s_Leave_Snake_in_the_Tunnel_bypass_tt:0 "The European Monetary System already exists."
++ FRA_70s_Expand_Railways_tt:0 "Queues one level of §Yinfrastructure§! in Ile-de-France, Rhone-Alpes and Provence, where we own and control the state and it has room."
++ FRA_70s_Start_Mining_Region_Reconversion_tt:0 "Lorraine and Nord-Pas-de-Calais each gain §Y15§! development progress, if we own and control them."
++ FRA_70s_Civilian_Nuclear_Program_I_tt:0 "Queues a §Ynuclear power plant§! in a European core state with room, preferring Alsace, Basse-Normandie or Rhone-Alpes."
++ FRA_70s_Civilian_Nuclear_Program_II_tt:0 "Queues a §Ynuclear power plant§! in a European core state with room, preferring Rhone-Alpes."
++ FRA_70s_European_Agreement_on_International_Traffic_Arteries_tt:0 "Queues one level of §Yinfrastructure§! in Alsace, Provence and Nord-Pas-de-Calais, where we own and control the state and it has room."
++ FRA_70s_International_Nuclear_Contact_tt:0 "Belgium, Italy and Spain, if they exist and are at peace with us, join the consortium: small mutual opinion boost. Rhone-Alpes gains §Y10§! development progress if we hold it."
++ FRA_70s_Europe_of_Workers_tt:0 "Communist popularity rises by §Y1%§! in Italy, Spain, Portugal, Belgium, Denmark, the Netherlands, Luxembourg and West Germany, where they are at peace with us."
++ FRA_70s_Full_Withdrawal_from_NATO_available_tt:0 "We are a member of NATO."
++ FRA_70s_Full_Withdrawal_from_NATO_bypass_tt:0 "We are not a member of NATO."
++ FRA_70s_Degaulle_Airport_tt:0 "If we own and control Ile-de-France: §Y10§! development progress there and one §Yair base§! level queued if there is room."
++ FRA_70s_Create_new_Region_tt:0 "Rhone-Alpes, Provence and Nord-Pas-de-Calais each gain §Y10§! development progress, if we own and control them."
++ FRA_70s_Expansion_of_the_EEC_bypass_tt:0 "None of the United Kingdom, Ireland, Denmark or Norway can still be invited."
++ FRA_70s_Expansion_of_the_EEC_tt:0 "The United Kingdom, Ireland, Denmark and Norway, where they exist, are not yet members and are at peace with us, are invited to join the EEC. Each may accept or decline."
++ FRA_70s_FECOM_Creation_tt:0 "Every other EEC member at peace with us gains a small opinion boost toward us."
++ FRA_70s_Stop_Atmospheric_Nuclear_Test_tt:0 "New Zealand and Australia, if at peace with us, gain a medium opinion boost toward us."
++ FRA_70s_Paris_Status_Reform_tt:0 "Ile-de-France gains §Y10§! development progress, if we own and control it."
++ FRA_70s_Finish_Paris_Urbanization_tt:0 "Ile-de-France gains §Y20§! development progress and queues an §Yoffice park§! if there is room. If we do not hold Paris, another core state gains the progress."
++ FRA_70s_Support_the_PLO_tt:0 "Israel's opinion of us falls (medium). Palestine, Saudi Arabia, Iraq and Egypt, if at peace with us, gain a small opinion boost toward us."
++ FRA_70s_event_larzac_b:0 "Freeze the extension"
++ FRA_70s_event_UDF_d:0 "The supporters of President Giscard d'Estaing have united the Republicans, the centrists of the CDS and the Radicals in a new confederation, the Union for French Democracy. The UDF gives the President a party of his own to stand beside, and against, Jacques Chirac's Gaullist RPR in the legislative elections."
++ EEC_event.1.t:0 "The European Monetary System"
++ EEC_event.1.d:0 "After months of negotiation led by Paris and Bonn, the members of the Community have agreed to found a European Monetary System. Their currencies will be bound together around a new European Currency Unit, the ECU, with support for any member under pressure."
++ EEC_event.1.a:0 "A step toward a common currency."
++ EEC_event.2.t:0 "Invitation to the European Monetary System"
++ EEC_event.2.d:0 "[From.GetName] has proposed a European Monetary System that would bind the currencies of the Community together around a common unit. Joining would bring stability to our exchange rate but limit our freedom to set our own monetary policy."
++ EEC_event.2.a:0 "We will join."
++ EEC_event.2.b:0 "We will keep our currency free."
++ EEC_event.3.t:0 "France Leaves the Snake"
++ EEC_event.3.d:0 "Unable to defend the franc's place in the European currency snake, the government has allowed it to float. Our reserves are safe, but imports will cost more and our partners are dismayed."
++ EEC_event.3.a:0 "The franc must look after itself."
++ EEC_event.4.t:0 "Invitation to the European Community"
++ EEC_event.4.d:0 "[From.GetName] has lifted its objections to the enlargement of the European Economic Community, and we have been invited to join. Membership would open the common market to our goods, but bind us to the Community's rules."
++ EEC_event.4.a:0 "We accept."
++ EEC_event.4.b:0 "We will stay outside."
+ 
+  # from harain_l_english.yml
+  FRA_1970s: "France in the 1970s"

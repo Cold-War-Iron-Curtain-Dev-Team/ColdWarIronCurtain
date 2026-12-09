@@ -14,11 +14,12 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 5
+		cost = 3
 		x = 5
 		y = 0
 		completion_reward = {
-			add_political_power = 200
+			add_political_power = 25
+			custom_effect_tooltip = USA_agenda_open_tt
 		}
 	}
 	focus = {
@@ -34,13 +35,27 @@ focus_tree = {
 		}
 		x = 3
 		y = 1
-		completion_reward = {
-			add_timed_idea = {
-				idea = balanced_budget_amendment
-				days = 900
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = USA_EISENHOWER_budget_gate_tt
+				check_variable = { public_services_level_value > 1 }
+				CWIC_is_fiscal_crisis = yes
 			}
-			set_variable = { THIS.idea_len_@token:balanced_budget_amendment = 900 }
-			set_variable = { THIS.idea_date_@token:balanced_budget_amendment = global.num_days }
+		}
+		bypass = {
+			OR = {
+				NOT = { check_variable = { public_services_level_value > 1 } }
+				NOT = { CWIC_is_fiscal_crisis = yes }
+			}
+		}
+		completion_reward = {
+			if = {
+				limit = {
+					check_variable = { public_services_level_value > 1 }
+					CWIC_is_fiscal_crisis = yes
+				}
+				decrease_service_policy = yes
+			}
 		}
 	}
 	focus = {
@@ -50,12 +65,12 @@ focus_tree = {
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 5
+		cost = 3
 		prerequisite = {
-			focus = USA_EISENHOWER_Balance_the_Budget
+			focus = USA_EISENHOWER_The_Eisenhower_Administration
 		}
-		x = 1
-		y = 2
+		x = -1
+		y = 1
 		completion_reward = {
 			set_country_flag = refugee_relief_act_Vote
 			custom_effect_tooltip = usa.t52.3
@@ -78,7 +93,14 @@ focus_tree = {
 			set_country_flag = social_security_act_1953_Vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				swap_ideas = { remove_idea = social_security_act_1950 add_idea = social_security_act_1953 }
+				if = {
+					limit = { has_idea = social_security_act_1950 }
+					swap_ideas = { remove_idea = social_security_act_1950 add_idea = social_security_act_1953 }
+				}
+				else = {
+					remove_ideas = social_security_act
+					add_ideas = social_security_act_1953
+				}
 			}
 			custom_effect_tooltip = usa.t52.2
 		}
@@ -128,7 +150,14 @@ focus_tree = {
 			set_country_flag = National_Firearms_Act_vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = usa_national_firearms
+				add_timed_idea = { idea = usa_national_firearms days = 540 }
+				if = {
+					limit = { has_idea = National_Firearms_Act }
+					swap_ideas = { remove_idea = National_Firearms_Act add_idea = National_Firearms_Act2 }
+				}
+				else = {
+					add_ideas = National_Firearms_Act2
+				}
 			}
 			custom_effect_tooltip = usa.e52.2
 		}
@@ -170,7 +199,7 @@ focus_tree = {
 			set_country_flag = Small_Buisness_Act_vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = usa_small_business
+				add_timed_idea = { idea = usa_small_business days = 540 }
 			}
 			custom_effect_tooltip = usa.t52.4
 		}
@@ -242,7 +271,11 @@ focus_tree = {
 			set_country_flag = Federal_National_Mortgage_Association_Charter_Act_vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = usa_fannie_mae
+				add_timed_idea = { idea = usa_fannie_mae days = 540 }
+				if = {
+					limit = { check_variable = { public_services_level_value < 20 } }
+					increase_service_policy = yes
+				}
 			}
 			custom_effect_tooltip = usa.t52.6
 		}
@@ -256,18 +289,29 @@ focus_tree = {
 		}
 		cost = 5
 		prerequisite = {
-			focus = USA_EISENHOWER_Federal_National_Mortgage_Association_Charter_Act
+			focus = USA_EISENHOWER_The_Eisenhower_Administration
 		}
-		prerequisite = {
-			focus = USA_EISENHOWER_Agricultural_Act_of_1954
+		x = 11
+		y = 3
+		available = {
+			date > 1954.5.16
+			custom_trigger_tooltip = {
+				tooltip = USA_EISENHOWER_brown_gate_tt
+				check_variable = { segregationValue < 0 }
+			}
 		}
-		x = 7
-		y = 5
+		bypass = {
+			NOT = { check_variable = { segregationValue < 0 } }
+		}
 		completion_reward = {
 			custom_effect_tooltip = usa.brown_v_board2
-			hidden_effect = {
-				news_event = brown_v_board.2
+			if = {
+				limit = { check_variable = { segregationValue < 0 } }
+				add_to_variable = { segregationValue = 0.01 }
+				clamp_variable = { var = segregationValue max = 0 }
+				custom_effect_tooltip = USA_TRUMAN_equal_protection_tt
 			}
+			hidden_effect = { news_event = brown_v_board.2 }
 		}
 	}
 	focus = {
@@ -287,7 +331,11 @@ focus_tree = {
 			set_country_flag = National_Housing_Act_of_1955
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = usa_national_housing_1955
+				add_timed_idea = { idea = usa_national_housing_1955 days = 540 }
+				if = {
+					limit = { check_variable = { public_services_level_value < 20 } }
+					increase_service_policy = yes
+				}
 			}
 			custom_effect_tooltip = usa.e52.5
 		}
@@ -350,13 +398,13 @@ focus_tree = {
 		prerequisite = {
 			focus = USA_EISENHOWER_The_Space_Race
 		}
-		x = 4
-		y = 8
+		x = 1
+		y = 2
 		completion_reward = {
 			set_country_flag = Fish_and_Wildlife_Act_vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = usa_fish_wildlife
+				add_timed_idea = { idea = usa_fish_wildlife days = 540 }
 			}
 			custom_effect_tooltip = usa.e52.7
 		}
@@ -364,24 +412,25 @@ focus_tree = {
 	focus = {
 		id = USA_EISENHOWER_Interstate_Highway_Act_of_1955
 		text_icon = USA_focus_style
-		icon = GFX_focus_interstate
+		icon = GFX_generic_focus_construction_road_contract
 		search_filters = {
 			IC_FILTER
 		}
 		cost = 5
 		prerequisite = {
-			focus = USA_EISENHOWER_Fish_and_Wildlife_Act
+			focus = USA_EISENHOWER_Federal_National_Mortgage_Association_Charter_Act
 		}
-		prerequisite = {
-			focus = USA_EISENHOWER_Air_Pollution_Control_Act
-		}
-		x = 5
-		y = 9
+		x = 8
+		y = 5
 		completion_reward = {
 			set_country_flag = Interstate_Highway_Act_of_1955_vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = usa_interstate_highway
+				add_timed_idea = { idea = usa_interstate_highway days = 540 }
+				if = {
+					limit = { check_variable = { public_services_level_value < 20 } }
+					increase_service_policy = yes
+				}
 			}
 			custom_effect_tooltip = usa.e52.8
 		}
@@ -425,13 +474,13 @@ focus_tree = {
 		prerequisite = {
 			focus = USA_EISENHOWER_Internal_Revenue_Code_of_1954
 		}
-		x = 5
+		x = 6
 		y = 6
 		completion_reward = {
 			set_country_flag = Health_Research_Facilities_Act_vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = Health_Research_Facilities_Act
+				add_timed_idea = { idea = Health_Research_Facilities_Act days = 540 }
 			}
 			custom_effect_tooltip = usa.e52.9
 		}
@@ -445,13 +494,11 @@ focus_tree = {
 		}
 		cost = 5
 		prerequisite = {
-			focus = USA_EISENHOWER_Health_Research_Facilities_Act
+			focus = USA_EISENHOWER_The_Eisenhower_Administration
 		}
-		prerequisite = {
-			focus = USA_EISENHOWER_Career_Incentive_Act
-		}
-		x = 3
-		y = 7
+		x = 1
+		y = 1
+		available = { date > 1955.1.1 }
 		completion_reward = {
 			# 2026-07-05: was add_tech_bonus category = space_research (tree deleted)
 			add_breakthrough_points = {
@@ -463,7 +510,7 @@ focus_tree = {
 	focus = {
 		id = USA_EISENHOWER_Air_Pollution_Control_Act
 		text_icon = USA_focus_style
-		icon = GFX_unknown
+		icon = GFX_generic_focus_military_transport_aircraft
 		search_filters = {
 			IC_FILTER
 		}
@@ -471,13 +518,13 @@ focus_tree = {
 		prerequisite = {
 			focus = USA_EISENHOWER_Modernize_the_Postal_Service
 		}
-		x = 6
+		x = 7
 		y = 8
 		completion_reward = {
 			set_country_flag = Air_Pollution_Control_Act_vote
 			custom_effect_tooltip = usa_act_if_passed_tt
 			effect_tooltip = {
-				add_ideas = usa_air_pollution_control
+				add_timed_idea = { idea = usa_air_pollution_control days = 540 }
 			}
 			custom_effect_tooltip = usa.e52.10
 		}

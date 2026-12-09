@@ -1,0 +1,224 @@
+add_namespace = jap_rework
+
+country_event = {
+	id = jap_rework.1
+	title = jap_rework.1.t
+	desc = jap_rework.1.d
+	is_triggered_only = yes
+	option = {
+		name = jap_rework.1.accept
+		trigger = {
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+		}
+		ai_chance = { base = 1 modifier = { factor = 0.25 NOT = { has_opinion = { target = JAP value > 0 } } } }
+		JAP = {
+			add_timed_idea = { idea = Extensive_American_Economic_Aid days = 540 }
+			JAP_Increase_GHQ_Influence = yes
+		}
+	}
+	option = {
+		name = jap_rework.1.decline
+		ai_chance = { base = 1 }
+		JAP = { set_country_flag = JAP_US_economic_aid_refused }
+	}
+}
+
+country_event = {
+	id = jap_rework.2
+	title = jap_rework.2.t
+	desc = jap_rework.2.d
+	is_triggered_only = yes
+	option = {
+		name = jap_rework.2.accept
+		trigger = {
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+			NOT = { has_country_flag = JAP_PRC_LT_trade_signed }
+		}
+		ai_chance = { base = 1 modifier = { factor = 0.25 NOT = { has_opinion = { target = JAP value > 0 } } } }
+		set_country_flag = JAP_PRC_LT_trade_signed
+		JAP = {
+			clr_country_flag = JAP_PRC_LT_trade_refused
+			set_country_flag = JAP_PRC_LT_trade_signed
+			JAP_Japan_PRC_LT_Trade_Agreement = yes
+		}
+	}
+	option = {
+		name = jap_rework.2.decline
+		ai_chance = { base = 1 }
+		JAP = { set_country_flag = JAP_PRC_LT_trade_refused }
+	}
+}
+
+country_event = {
+	id = jap_rework.3
+	title = jap_rework.3.t
+	desc = jap_rework.3.d
+	is_triggered_only = yes
+	option = {
+		name = jap_rework.3.accept
+		trigger = {
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+			capital_scope = { is_owned_by = VIE is_controlled_by = VIE check_variable = { state_development < 5 } }
+		}
+		ai_chance = { base = 1 modifier = { factor = 0.25 NOT = { has_opinion = { target = JAP value > 0 } } } }
+		capital_scope = {
+			set_temp_variable = { development_progress_change = 12 }
+			cwic_add_development_progress = yes
+		}
+		JAP = {
+			if = { limit = { check_variable = { public_services_level_value < 20 } } increase_service_policy = yes }
+			set_country_flag = JAP_VIE_reparations_accepted
+		}
+	}
+	option = {
+		name = jap_rework.3.decline
+		ai_chance = { base = 1 }
+		JAP = { set_country_flag = JAP_VIE_reparations_refused }
+	}
+}
+
+country_event = {
+	id = jap_rework.4
+	title = jap_rework.4.t
+	desc = jap_rework.4.d
+	is_triggered_only = yes
+	option = {
+		name = jap_rework.4.accept
+		trigger = {
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+			capital_scope = { is_owned_by = INO is_controlled_by = INO check_variable = { state_development < 5 } }
+		}
+		ai_chance = { base = 1 modifier = { factor = 0.25 NOT = { has_opinion = { target = JAP value > 0 } } } }
+		capital_scope = {
+			set_temp_variable = { development_progress_change = 12 }
+			cwic_add_development_progress = yes
+		}
+		JAP = {
+			if = { limit = { check_variable = { public_services_level_value < 20 } } increase_service_policy = yes }
+			set_country_flag = JAP_INO_reparations_accepted
+		}
+	}
+	option = {
+		name = jap_rework.4.decline
+		ai_chance = { base = 1 }
+		JAP = { set_country_flag = JAP_INO_reparations_refused }
+	}
+}
+
+country_event = {
+	id = jap_rework.5
+	title = jap_rework.5.t
+	desc = jap_rework.5.d
+	is_triggered_only = yes
+	option = {
+		name = jap_rework.5.accept
+		trigger = {
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+			country_exists = RYU
+			RYU = { is_subject_of = USA }
+			526 = { is_owned_by = RYU }
+		}
+		ai_chance = { base = 1 modifier = { factor = 0.25 NOT = { has_opinion = { target = JAP value > 0 } } } }
+		if = {
+			limit = { JAP = { has_country_flag = JAP_sato_okinawa_private_terms } }
+			custom_effect_tooltip = jap_rework.5.private
+		}
+		if = {
+			limit = { JAP = { has_country_flag = JAP_sato_okinawa_public_terms } }
+			custom_effect_tooltip = jap_rework.5.public
+		}
+		if = {
+			limit = { JAP = { has_country_flag = JAP_sato_base_status_abolish } }
+			custom_effect_tooltip = jap_rework.5.withdrawal
+		}
+		else_if = {
+			limit = { JAP = { has_country_flag = JAP_sato_base_status_accept } }
+			custom_effect_tooltip = jap_rework.5.administration
+		}
+		if = {
+			limit = { JAP = { has_country_flag = JAP_sato_okinawa_compensation_accepted } }
+			custom_effect_tooltip = jap_rework.5.compensation
+		}
+		else_if = {
+			limit = { JAP = { has_country_flag = JAP_sato_okinawa_compensation_refused } }
+			custom_effect_tooltip = jap_rework.5.no_compensation
+		}
+		JAP = {
+			set_country_flag = JAP_okinawa_return_accepted
+			clr_country_flag = JAP_sato_okinawa_private_terms
+			clr_country_flag = JAP_sato_okinawa_public_terms
+		}
+		RYU = { set_country_flag = JAP_okinawa_return_accepted }
+	}
+	option = {
+		name = jap_rework.5.decline
+		ai_chance = { base = 1 }
+		JAP = {
+			set_country_flag = JAP_okinawa_return_failed
+			clr_country_flag = JAP_sato_okinawa_private_terms
+			clr_country_flag = JAP_sato_okinawa_public_terms
+		}
+	}
+}
+
+country_event = {
+	id = jap_rework.6
+	title = jap_rework.6.t
+	desc = jap_rework.6.d
+	is_triggered_only = yes
+	option = {
+		name = jap_rework.6.accept
+		trigger = {
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+			645 = { is_owned_by = USA is_core_of = JAP }
+		}
+		ai_chance = { base = 1 modifier = { factor = 0.25 NOT = { has_opinion = { target = JAP value > 0 } } } }
+		JAP = { transfer_state = 645 set_country_flag = JAP_ogasawara_reversion_accepted }
+	}
+	option = {
+		name = jap_rework.6.decline
+		ai_chance = { base = 1 }
+		JAP = { set_country_flag = JAP_ogasawara_reversion_refused }
+	}
+}
+
+country_event = {
+	id = jap_rework.7
+	title = jap_rework.7.t
+	desc = jap_rework.7.d
+	is_triggered_only = yes
+	option = { name = jap_rework.7.a }
+}
+
+country_event = {
+	id = jap_rework.8
+	title = jap_rework.8.t
+	desc = jap_rework.8.d
+	is_triggered_only = yes
+	option = {
+		name = jap_rework.8.accept
+		trigger = {
+			country_exists = JAP
+			NOT = { has_war_with = JAP }
+			NOT = { has_country_flag = JAP_KOR_basic_relations_normalized }
+		}
+		ai_chance = { base = 1 modifier = { factor = 0.25 NOT = { has_opinion = { target = JAP value > 0 } } } }
+		set_country_flag = JAP_KOR_basic_relations_normalized
+		add_opinion_modifier = { target = JAP modifier = small_increase }
+		JAP = {
+			set_country_flag = JAP_KOR_basic_relations_normalized
+			add_opinion_modifier = { target = KOR modifier = small_increase }
+		}
+	}
+	option = {
+		name = jap_rework.8.decline
+		ai_chance = { base = 1 }
+		JAP = { set_country_flag = JAP_KOR_basic_relations_refused }
+	}
+}

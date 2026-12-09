@@ -61,6 +61,10 @@ soviet_historical_internal = {
 		SOV_stalins_cult_of_personality_problem
 		SOV_september_plenum_of_1953
 		SOV_accept_bulganins_proposition_khrushchov_elected_as_fs
+		SOV_krushchev_visit_china
+		SOV_establish_the_warsaw_pact
+		SOV_belgrade_declaration
+		SOV_india_burma_afghanistan_visit
 		SOV_introduce_kozlov_into_supreme_soviet_presidium
 		SOV_cancel_malenkovs_cuts_on_rewards_for_party_members
 		SOV_forse_malenkov_resignation
@@ -135,6 +139,7 @@ soviet_historical_khrushchev_internal = {
 	# When this plan is enabled. Requires Khrushchev to have won the succession struggle.
 	enable = {
 		has_global_flag = gensec_khrushev
+		has_focus_tree = SOV_Khruschev
 		OR = {
 			AND = {
 				is_historical_focus_on = yes
@@ -150,9 +155,12 @@ soviet_historical_khrushchev_internal = {
 		}
 	}
 
-	# When this plan is aborted. Khrushchev is removed in October 1964 (soviet_leader_change.2).
+	# Stop this plan when Khrushchev leaves this focus tree or its era ends.
 	abort = {
-		date > 1965.01.01
+		OR = {
+			date > 1965.01.01
+			NOT = { has_focus_tree = SOV_Khruschev }
+		}
 	}
 
 	# Defines which national focuses the AI picks first during this plan.
@@ -258,6 +266,12 @@ soviet_historical_khrushchev_internal = {
 		SOV_review_khrushchev_plans
 	}
 
+	focus_factors = {
+		SOV_restart_the_flying_submarine_program = 0
+		SOV_adopt_the_mig_15 = 0
+		SOV_focus_on_jet_interceptors = 0
+	}
+
 	# Keep weighting the FYP-mission tech categories through the Khrushchev era
 	# (several 4th/5th plan techs only unlock from 1955).
 	research = {
@@ -274,26 +288,43 @@ soviet_historical_khrushchev_internal = {
 		}
 	}
 }
-
-
-# Greek Civil War - historical arm. The Percentage Agreement is honoured and
-# the KKE is abandoned (SOV_Greek_Civil_War_Branch.txt, SOV_gpa_* focuses).
-soviet_greek_percentage = {
-	name = "Soviet Greek Question - Honour the Percentage Agreement"
-	desc = "Historical handling of Greece: the KKE is left to its fate and relations with Athens are repaired"
+sov_german_question_division = {
+	name = "Soviet German Question - Manage the Division"
+	desc = "Historical handling of the German question: the Note is not seriously pursued"
 	allowed = {
 		original_tag = SOV
 	}
 	enable = {
-		has_country_flag = SOV_Followed_Percentage_Agreements
+		has_country_flag = SOV_german_question_active
+		OR = {
+			AND = {
+				is_historical_focus_on = yes
+				has_game_rule = {
+					rule = SOV_german_question
+					option = DEFAULT
+				}
+			}
+			has_game_rule = {
+				rule = SOV_german_question
+				option = SOV_GQ_DIVISION
+			}
+		}
 	}
-
 	abort = {
 		date > 1957.01.01
 	}
 
 	ai_national_focuses = {
-		SOV_gpa_deport_the_black_sea_greeks
+		SOV_sn_the_german_question
+		SOV_sn_manage_the_division
+		SOV_sn_the_new_course
+		SOV_sn_crush_the_june_uprising
+		SOV_sn_adenauer_in_moscow
+		SOV_sn_treaty_on_relations
+	}
+
+	focus_factors = {
+		SOV_sn_pursue_the_note = 0
 	}
 
 	weight = {
@@ -303,8 +334,146 @@ soviet_greek_percentage = {
 		}
 	}
 }
-
-
-
-
-
+soviet_historical_peaceful = {
+	name = "Soviet Historical foreign"	   # Name of the plan
+	desc = "historical Behavior for the Soviet Union"	   # Description of the plan
+	allowed = {
+		original_tag = SOV
+	}
+	# When this plan is enabled. The old SOV_foreign_ai_behavior rule was replaced
+	# by individual per-branch rules (SOV_greek_civil_war, SOV_1949_german_election,
+	# SOV_austria_question, SOV_french_communists, SOV_yugoslavia_question,
+	# SOV_turkey_question). Fork focuses are steered by ai_will_do in the tree and
+	# are deliberately NOT listed below so the rules always win.
+	enable = {
+		is_historical_focus_on = yes
+	}
+	
+	# When this plan is aborted.
+	abort = {
+		date > 1957.01.01
+	}
+	
+	# Defines which national focuses the AI picks first during this plan.
+	ai_national_focuses = {
+		SOV_Stalin_Save_Northwestern_China
+		SOV_Stalin_Military_Bases_in_East_Turkestan
+		SOV_Stalin_Provide_Guns_To_the_Military_Cliques
+		# SOV_Stalin_Expand_the_North_Chinese_Industrial_Base  # Focus exists only in outdated "Trees for 0.35" folder
+		# SOV_Stalin_Send_The_Armed_Forces  # Focus exists only in outdated "Trees for 0.35" folder
+		# SOV_Stalin_Send_Surplus_Tanks_To_the_North_Koreans  # Focus exists only in outdated "Trees for 0.35" folder
+		# SOV_Stalin_Smuggle_Guns_To_the_Vietnamese  # Focus exists only in outdated "Trees for 0.35" folder
+		SOV_Integrate_Asia_into_the_Eastern_Bloc
+		SOV_Stalin_The_Zhdanov_Doctrine
+		SOV_Stalin_The_Percentage_Agreement
+		# SOV_Stalin_Follow_the_Percentage_Agreements  # fork - driven by SOV_greek_civil_war rule via ai_will_do
+		SOV_Stalin_The_German_Question
+		# SOV_Stalin_Reinforce_Communist_Ideals_In_East_Germany  # fork - driven by SOV_1949_german_election rule via ai_will_do
+		# SOV_Stalin_Enact_a_Complete_Embargo_on_Yugoslavia  # Focus exists only in outdated "Trees for 0.35" folder
+		SOV_Stalin_Deport_Black_Sea_Greeks
+		SOV_Stalin_Prepare_For_the_Korean_War
+		# SOV_Stalin_Allow_Kim_to_Invade_the_South  # Focus exists only in outdated "Trees for 0.35" folder
+		SOV_Stalin_Deal_with_the_Chinese
+		SOV_Stalin_Recognize_the_Peoples_Republic_of_China
+		SOV_Stalin_Soviet_Loan_to_China
+		# SOV_Stalin_Soviet_Specialists  # Focus exists only in outdated "Trees for 0.35" folder
+		SOV_Stalin_Send_Infantry_Equipment
+		SOV_Stalin_Establish_the_64th_Fighter_Aviation_Corps
+		# SOV_Stalin_Increase_Funding_for_Western_Communist_Parties  # Focus exists only in outdated "Trees for 0.35" folder
+		# SOV_Stalin_Suspend_Claims_on_Turkish_Lands  # Focus exists only in outdated "Trees for 0.35" folder
+		SOV_Stalin_The_Sino_Soviet_Treaty_of_Friendship_Alliance_and_Mutual_Assistance
+		# SOV_Stalin_Recognize_Vietnams_Independence  # Focus exists only in outdated "Trees for 0.35" folder
+		SOV_Stalin_Provide_Material_Assistance_to_the_Volkspolizei
+		# SOV_Stalin_Propose_a_neutral_unified_Austria  # fork - driven by SOV_austria_question rule via ai_will_do
+	}
+	
+	# Defines which technology categories the AI has weighting towards/against during this plan.
+	# research = {
+		# <category> = <weight>
+	# }
+	
+	# Defines which ideas the AI has weighting towards/against during this plan.
+	# ideas = {
+		# <idea> = <weight>
+	# }
+	
+	# Defines which traits the AI has weighting towards/against during this plan.
+	# traits = {
+		# <trait> = <weight>
+	# }
+	
+	# Defines AI strategies to apply during this plan. 
+	# ai_strategy = {
+		# <strategy attributes>
+	# }
+	
+	# Defines pick weights for specific focuses during this plan.
+	# focus_factors = {
+		# <focus> = <weight>
+	# }
+	
+	# Keep small, as it is used as a factor for some things (such as research needs)
+	# Recommended around 1.0. Useful for relation between plans
+	weight = {
+		factor = 1.0
+		modifier = {
+			factor = 1.0
+		}
+	}
+}
+soviet_interfere_in_west_germany = {
+	name = "Soviet Interference in West Germany"	   # Name of the plan
+	desc = "Gamerule set behavior for Soviet interference in west german elecitons"	   # Description of the plan
+	allowed = {
+		original_tag = SOV
+	}
+	enable = {
+		is_historical_focus_on = yes
+		has_game_rule = { rule = SOV_1949_german_election option = SOV_GER49_INTERFERE }
+	}
+	
+	# When this plan is aborted.
+	abort = {
+		has_completed_focus = SOV_Stalin_Interfere_in_the_1949_West_German_Election
+	}
+	
+	# Defines which national focuses the AI picks first during this plan.
+	ai_national_focuses = {
+		SOV_Stalin_The_Percentage_Agreement
+		SOV_Stalin_Interfere_in_the_1949_West_German_Election
+	}
+	
+	# Defines which technology categories the AI has weighting towards/against during this plan.
+	# research = {
+		# <category> = <weight>
+	# }
+	
+	# Defines which ideas the AI has weighting towards/against during this plan.
+	# ideas = {
+		# <idea> = <weight>
+	# }
+	
+	# Defines which traits the AI has weighting towards/against during this plan.
+	# traits = {
+		# <trait> = <weight>
+	# }
+	
+	# Defines AI strategies to apply during this plan. 
+	# ai_strategy = {
+		# <strategy attributes>
+	# }
+	
+	# Defines pick weights for specific focuses during this plan.
+	# focus_factors = {
+		# <focus> = <weight>
+	# }
+	
+	# Keep small, as it is used as a factor for some things (such as research needs)
+	# Recommended around 1.0. Useful for relation between plans
+	weight = {
+		factor = 1.0
+		modifier = {
+			factor = 1.0
+		}
+	}
+}

@@ -10,43 +10,44 @@ focus_tree = {
 	default = no
 	focus = {
 		id = TUR_Armed_Forces
- completion_reward = { }
 		icon = GFX_Turkish_National_Workers_Army
-		cost = 10.00
+		cost = 5
 		x = 35
 		y = 0
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				army_experience = 25
-				navy_experience = 25
-				air_experience = 25
+				increase_military_policy = yes
+				army_experience = 10
 }
 
 	}
 	focus = {
 		id = TUR_Foreign_Policy
- completion_reward = { }
 		icon = GFX_usa_50_contact_turkey
-		cost = 10.00
+		cost = 5
 		x = 35
 		y = 6
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_political_power = 100
+				add_political_power = 50
+				add_opinion_modifier = { target = USA modifier = small_increase }
 }
 
 	}
 	focus = {
 		id = TUR_Cyprus_Crisis
- completion_reward = { }
 		icon = GFX_Cyprus_question
-		cost = 10.00
+		cost = 5
 		x = 25
 		y = 11
 			search_filters = { IC_FILTER }
 			available = {
-				ENG = {
-					has_country_flag = eoka_insurgency
+				custom_trigger_tooltip = {
+					tooltip = TUR_cyprus_question_open_tt
+					OR = {
+						has_global_flag = cyprus_emergency
+						date > 1955.4.1
+					}
 				}
 			}
 			completion_reward = {
@@ -56,9 +57,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Kurdish_Question
- completion_reward = { }
 		icon = GFX_the_Kurdish_Question
-		cost = 10.00
+		cost = 5
 		x = 42
 		y = 11
 			search_filters = { IC_FILTER }
@@ -69,59 +69,88 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_1950_General_Elections
- completion_reward = { }
 		icon = GFX_usa_50_allow_unification_elections
-		cost = 10.00
+		cost = 1
 		x = 16
 		y = 0
 			search_filters = { IC_FILTER }
 			available = {
-				always = no
+				custom_trigger_tooltip = {
+					tooltip = TUR_1950_election_held_tt
+					OR = {
+						has_country_flag = DP_victory_1950
+						has_country_flag = CHP_victory_1950
+						date > 1950.6.1
+					}
+				}
 			}
-
+			completion_reward = {
+				if = {
+					limit = { has_idea = TUR_peker_legacy }
+					remove_ideas = TUR_peker_legacy
+				}
+				if = {
+					limit = { has_country_flag = CHP_victory_1950 }
+					custom_effect_tooltip = TUR_1950_result_chp_tt
+					country_event = TUR_1950_ELECTIONS.1
+				}
+				else = {
+					custom_effect_tooltip = TUR_1950_result_dp_tt
+					country_event = TUR_1950_ELECTIONS.2
+				}
+			}
+			ai_will_do = { base = 100 }
 	}
 	focus = {
 		id = TUR_1954_General_Elections
- completion_reward = { }
 		icon = GFX_usa_50_allow_free_elections
-		cost = 10.00
+		cost = 1
 		x = 16
 		y = 6
 			search_filters = { IC_FILTER }
 			available = {
-				always = no
+				custom_trigger_tooltip = {
+					tooltip = TUR_election_by_event_tt
+					always = no
+				}
 			}
 			completion_reward = {
-
+				set_country_flag = TUR_1954_election_held
+				custom_effect_tooltip = TUR_election_result_tt
 }
 
 	}
 	focus = {
 		id = TUR_1957_General_Elections
- completion_reward = { }
 		icon = GFX_usa_50_allow_free_elections
-		cost = 10.00
+		cost = 1
 		x = 16
 		y = 12
 			search_filters = { IC_FILTER }
 			available = {
-				always = no
+				custom_trigger_tooltip = {
+					tooltip = TUR_election_by_event_tt
+					always = no
+				}
 			}
 			completion_reward = {
-
+				set_country_flag = TUR_1957_election_held
+				custom_effect_tooltip = TUR_election_result_tt
 }
 
 	}
 	focus = {
 		id = TUR_The_Pan_Arab_Threat
- completion_reward = { }
 		icon = GFX_pan_arab_threat
-		cost = 10.00
+		cost = 5
 		x = 32
 		y = 11
+		search_filters = { IC_FILTER }
 		available = {
-			EGY = {
-				owns_state = 554
+			custom_trigger_tooltip = {
+				tooltip = TUR_uar_exists_tt
+				country_exists = EGY
+				EGY = { owns_state = 554 }
 			}
 		}
 		completion_reward = {
@@ -130,11 +159,11 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_The_Turkish_Economy
- completion_reward = { }
 		icon = GFX_Confescate_the_Turkish_Gold_Reserves
-		cost = 10.00
+		cost = 5
 		x = 3
 		y = 0
+		search_filters = { IC_FILTER }
 		completion_reward = {
 			add_timed_idea = {
 				idea = economic_growth
@@ -146,70 +175,83 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_The_Sickness_and_Maternity_Insurance_Law
- completion_reward = { }
 		icon = GFX_usa_truman_propose_national_healthcare
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_The_Turkish_Economy
 		}
 		x = 2
 		y = 1
+		search_filters = { IC_FILTER }
 		completion_reward = {
 			increase_welfare_rate = yes
 		}
 	}
 	focus = {
 		id = TUR_Encourage_Tourism
- completion_reward = { }
 		icon = GFX_Support_Tourism
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_The_Sickness_and_Maternity_Insurance_Law
 		}
 		x = 0
 		y = 2
+		search_filters = { IC_FILTER }
 		completion_reward = {
-			341 = {
-				set_temp_variable = { tourism_infrastructure_change = 5 }
-				cwic_add_tourism_infrastructure = yes
-				custom_effect_tooltip = Large_Tourism_Boost_TT
+			if = {
+				limit = { 341 = { is_owned_by = ROOT } }
+				341 = {
+					set_temp_variable = { tourism_infrastructure_change = 5 }
+					cwic_add_tourism_infrastructure = yes
+					custom_effect_tooltip = Large_Tourism_Boost_TT
+				}
 			}
-			347 = {
-				set_temp_variable = { tourism_infrastructure_change = 2 }
-				cwic_add_tourism_infrastructure = yes
-				custom_effect_tooltip = Minor_Tourism_Boost_TT
+			if = {
+				limit = { 339 = { is_owned_by = ROOT } }
+				339 = {
+					set_temp_variable = { tourism_infrastructure_change = 2 }
+					cwic_add_tourism_infrastructure = yes
+					custom_effect_tooltip = Minor_Tourism_Boost_TT
+				}
 			}
-			354 = {
-				set_temp_variable = { tourism_infrastructure_change = 2 }
-				cwic_add_tourism_infrastructure = yes
-				custom_effect_tooltip = Minor_Tourism_Boost_TT
+			if = {
+				limit = { 342 = { is_owned_by = ROOT } }
+				342 = {
+					set_temp_variable = { tourism_infrastructure_change = 2 }
+					cwic_add_tourism_infrastructure = yes
+					custom_effect_tooltip = Minor_Tourism_Boost_TT
+				}
 			}
-
 		}
 	}
 	focus = {
 		id = TUR_Expand_the_Garzan_Oil_Firleds
- completion_reward = { }
 		icon = GFX_usa_50_object_to_iran_oil_nationalization
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_The_Turkish_Economy
 		}
 		x = 4
 		y = 1
+		search_filters = { IC_FILTER }
 		completion_reward = {
-			add_resource = {
-				type = oil
-				amount = 25
-				state = 352
+			if = {
+				limit = { 2050 = { is_owned_by = ROOT } }
+				add_resource = {
+					type = oil
+					amount = 6
+					state = 2050
+				}
+			}
+			else = {
+				custom_effect_tooltip = TUR_garzan_lost_tt
 			}
 		}
 	}
 	focus = {
 		id = TUR_Electrification_of_the_Railways
- completion_reward = { }
-		icon = GFX_2nd_Electric_Program
-		cost = 10.00
+		icon = GFX_Guangxi_Railway
+		cost = 8
 		prerequisite = {
 			focus = TUR_The_Sickness_and_Maternity_Insurance_Law
 		}
@@ -218,8 +260,17 @@ focus_tree = {
 		}
 		x = 3
 		y = 2
+		search_filters = { IC_FILTER }
 		completion_reward = {
 			every_owned_state = {
+				limit = {
+					OR = {
+						state = 341
+						state = 347
+						state = 49
+					}
+					is_controlled_by = ROOT
+				}
 				add_building_construction = {
 					type = infrastructure
 					level = 1
@@ -230,9 +281,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Foriegn_Capital_Incentives
- completion_reward = { }
 		icon = GFX_usa_50_expand_foreign_aid_recipients
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Electrification_of_the_Railways
 		}
@@ -241,6 +291,7 @@ focus_tree = {
 		}
 		x = 1
 		y = 3
+		search_filters = { IC_FILTER }
 		completion_reward = {
 			add_timed_idea = {
 				idea = Foriegn_Capital_Incentives
@@ -252,32 +303,32 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Expand_the_Port_of_Haydarpasa
- completion_reward = { }
 		icon = GFX_Drydock_Construction
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Foriegn_Capital_Incentives
 		}
 		x = 2
 		y = 4
+		search_filters = { IC_FILTER }
 		completion_reward = {
-			341 = {
-				add_building_construction = {
-					type = naval_base
-					level = 1
-					instant_build = yes
-					province = 9833
+			if = {
+				limit = { 341 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				341 = {
+					add_building_construction = {
+						type = naval_base
+						level = 1
+						instant_build = yes
+						province = 9833
+					}
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = office_park
-					level = 1
-					instant_build = yes
-				}
-				add_building_construction = {
-					type = dockyard
-					level = 1
-					instant_build = yes
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
@@ -285,23 +336,26 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Remove_State_Monopolies
- completion_reward = { }
-		icon = GFX_crush_monopolies
-		cost = 10.00
+		icon = GFX_generic_focus_economics_market_screen
+		cost = 7
 		prerequisite = {
 			focus = TUR_Expand_the_Garzan_Oil_Firleds
 		}
 		x = 6
 		y = 2
+		search_filters = { IC_FILTER }
 		completion_reward = {
-			remove_ideas = national_monopolies
+			if = {
+				limit = { has_idea = national_monopolies }
+				remove_ideas = national_monopolies
+			}
+			step_towards_private = yes
 		}
 	}
 	focus = {
 		id = TUR_Establish_the_Turkish_Petroleum_Cooperation
- completion_reward = { }
 		icon = GFX_Turkish_Petro
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Electrification_of_the_Railways
 		}
@@ -310,36 +364,60 @@ focus_tree = {
 		}
 		x = 5
 		y = 3
+		search_filters = { IC_FILTER }
 		completion_reward = {
-			add_ideas = Turkish_Petroleum_Company
+			add_timed_idea = {
+				idea = Turkish_Petroleum_Company
+				days = 1825
+			}
+			set_variable = { THIS.idea_len_@token:Turkish_Petroleum_Company = 1825 }
+			set_variable = { THIS.idea_date_@token:Turkish_Petroleum_Company = global.num_days }
 		}
 	}
 	focus = {
 		id = TUR_Petrol_Ofisi_Reorganization
- completion_reward = { }
 		icon = GFX_Oil_Profits
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Establish_the_Turkish_Petroleum_Cooperation
 		}
 		x = 4
 		y = 4
+		search_filters = { IC_FILTER }
 		completion_reward = {
-			341 = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = synthetic_refinery
-					level = 2
-					instant_build = yes
+			if = {
+				limit = { 347 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				347 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+					if = {
+						limit = {
+							free_building_slots = {
+								building = synthetic_refinery
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = synthetic_refinery
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+			}
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
 		}
 	}
 	focus = {
 		id = TUR_Increase_Educational_Funding
- completion_reward = { }
 		icon = GFX_usa_50_provide_edu_adi
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Petrol_Ofisi_Reorganization
 		}
@@ -348,15 +426,15 @@ focus_tree = {
 		}
 		x = 3
 		y = 5
+		search_filters = { IC_FILTER }
 		completion_reward = {
-			add_research_slot = 1
+			increase_education_rate = yes
 		}
 	}
 	focus = {
 		id = TUR_CHP_Victory
- completion_reward = { }
 		icon = GFX_CHP_Win
-		cost = 10.00
+		cost = 1
 		mutually_exclusive = {
 			focus = TUR_Democratic_Party_Victory
 		}
@@ -366,19 +444,29 @@ focus_tree = {
 		x = 11
 		y = 1
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = TUR_election_by_event_tt
+				always = no
+			}
 		}
 			search_filters = { IC_FILTER }
 			completion_reward = {
-
+				add_ideas = Divided_National_Assembly3
+				add_ideas = Kemalism
+				add_timed_idea = {
+					idea = autarky
+					days = 1460
+				}
+				set_variable = { THIS.idea_len_@token:autarky = 1460 }
+				set_variable = { THIS.idea_date_@token:autarky = global.num_days }
 }
+			ai_will_do = { base = 1 }
 
 	}
 	focus = {
 		id = TUR_Political_Polarization
- completion_reward = { }
 		icon = GFX_Ankara_Riots
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_CHP_Victory
 		}
@@ -388,15 +476,17 @@ focus_tree = {
 			completion_reward = {
 				#Divided National Assembly
 				decrease_divided_national_assembly = yes
-
+				if = {
+					limit = { has_idea = TUR_election_anger }
+					remove_ideas = TUR_election_anger
+				}
 }
 
 	}
 	focus = {
 		id = TUR_Expand_Kardemir_Steel
- completion_reward = { }
 		icon = GFX_slovakian_steel_production
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Political_Polarization
 		}
@@ -404,22 +494,41 @@ focus_tree = {
 		y = 3
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				347 = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = steel_factory
-						level = 2
-						instant_build = yes
+				if = {
+					limit = { 347 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					347 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+						if = {
+							limit = {
+								free_building_slots = {
+									building = steel_factory
+									size > 0
+									include_locked = no
+								}
+							}
+							add_building_construction = {
+								type = steel_factory
+								level = 1
+								instant_build = yes
+							}
+						}
 					}
 				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				step_towards_public = yes
 }
 
 	}
 	focus = {
 		id = TUR_CHP_Triumphs
- completion_reward = { }
 		icon = GFX_CHP_Win
-		cost = 10.00
+		cost = 1
 		mutually_exclusive = {
 			focus = TUR_Democratic_Party_Triumphs
 		}
@@ -430,18 +539,28 @@ focus_tree = {
 		y = 7
 			search_filters = { IC_FILTER }
 			available = {
-				always = no
+				custom_trigger_tooltip = {
+					tooltip = TUR_election_by_event_tt
+					always = no
+				}
 			}
 			completion_reward = {
-
+				increase_divided_national_assembly = yes
+				set_temp_variable = { inflation_rate_change_temp = 1 }
+				cwic_modify_inflation_rate_effect = yes
+				step_towards_planned = yes
+				if = {
+					limit = { has_completed_focus = TUR_Democratic_Party_Victory }
+					TUR_remove_dp_spirits = yes
+				}
 }
+			ai_will_do = { base = 1 }
 
 	}
 	focus = {
 		id = TUR_Modernize_Universities
- completion_reward = { }
 		icon = GFX_universities
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_CHP_Triumphs
 		}
@@ -455,9 +574,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_CHP_Wins
- completion_reward = { }
 		icon = GFX_CHP_Win
-		cost = 10.00
+		cost = 1
 		mutually_exclusive = {
 			focus = TUR_Democratic_Party_Wins
 		}
@@ -468,18 +586,28 @@ focus_tree = {
 		y = 13
 			search_filters = { IC_FILTER }
 			available = {
-				always = no
+				custom_trigger_tooltip = {
+					tooltip = TUR_election_by_event_tt
+					always = no
+				}
 			}
 			completion_reward = {
-
+				increase_TUR_Bloated_Military_Bureaucracy = yes
+				increase_TUR_Bloated_Military_Bureaucracy = yes
+				step_towards_planned = yes
+				add_ideas = TUR_Leftist_Unrest
+				if = {
+					limit = { has_completed_focus = TUR_Democratic_Party_Triumphs }
+					TUR_remove_dp_spirits = yes
+				}
 }
+			ai_will_do = { base = 1 }
 
 	}
 	focus = {
 		id = TUR_Reform_Conscription
- completion_reward = { }
 		icon = GFX_mass_conscription
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_CHP_Wins
 		}
@@ -488,9 +616,12 @@ focus_tree = {
 			search_filters = { IC_FILTER }
 			completion_reward = {
 				decrease_TUR_Bloated_Military_Bureaucracy = yes
-				swap_ideas = {
-					remove_idea = TUR_Leftist_Unrest
-					add_idea = TUR_Leftist_Unrest2
+				if = {
+					limit = { has_idea = TUR_Leftist_Unrest }
+					swap_ideas = {
+						remove_idea = TUR_Leftist_Unrest
+						add_idea = TUR_Leftist_Unrest2
+					}
 				}
 
 }
@@ -498,9 +629,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Affirm_Kemalism
- completion_reward = { }
 		icon = GFX_Turkish_Nationalism
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_CHP_Victory
 		}
@@ -508,18 +638,24 @@ focus_tree = {
 		y = 2
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				swap_ideas = {
-					remove_idea = Kemalism
-					add_idea = Kemalism2
+				if = {
+					limit = { has_idea = Kemalism }
+					swap_ideas = {
+						remove_idea = Kemalism
+						add_idea = Kemalism2
+					}
+				}
+				else_if = {
+					limit = { NOT = { has_idea = Kemalism2 } }
+					add_ideas = Kemalism
 				}
 }
 
 	}
 	focus = {
 		id = TUR_Etatism
- completion_reward = { }
 		icon = GFX_SAF_The_Happiest_Police_State
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Political_Polarization
 		}
@@ -530,15 +666,15 @@ focus_tree = {
 		y = 3
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				increase_cpi_policy = yes
+				step_towards_planned = yes
+				step_towards_public = yes
 }
 
 	}
 	focus = {
 		id = TUR_Ankara_Agricultural_Project
- completion_reward = { }
 		icon = GFX_usa_truman_agri_act
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Etatism
 		}
@@ -550,11 +686,21 @@ focus_tree = {
 			search_filters = { IC_FILTER }
 			completion_reward = {
 				capital_scope = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = agri_industrial_complex
-						level = 2
-						instant_build = yes
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+					if = {
+						limit = {
+							free_building_slots = {
+								building = agri_industrial_complex
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = agri_industrial_complex
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
 }
@@ -562,9 +708,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Kardemir_Power_Stations
- completion_reward = { }
 		icon = GFX_powerhouse_of_the_levant
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Affirm_Kemalism
 		}
@@ -572,12 +717,30 @@ focus_tree = {
 		y = 3
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				347 = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = fossil_fuel_powerplant
-						level = 2
-						instant_build = yes
+				if = {
+					limit = {
+						347 = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+							free_building_slots = {
+								building = fossil_fuel_powerplant
+								size > 0
+								include_locked = no
+							}
+						}
+					}
+					347 = {
+						add_building_construction = {
+							type = fossil_fuel_powerplant
+							level = 1
+							instant_build = yes
+						}
+					}
+				}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
 					}
 				}
 }
@@ -585,9 +748,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Subsidize_Local_Arms_Industry
- completion_reward = { }
 		icon = GFX_usa_50_turkish_arms_shipments
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Kardemir_Power_Stations
 		}
@@ -598,30 +760,39 @@ focus_tree = {
 		y = 4
 			search_filters = { IC_FILTER }
 			completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
+			capital_scope = {
+				if = {
+					limit = {
+						free_building_slots = {
+							building = arms_factory
+							size > 0
+							include_locked = no
+						}
+					}
+					add_building_construction = {
+						type = arms_factory
+						level = 1
+						instant_build = yes
+					}
+				}
+				else = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
+			add_tech_bonus = {
+				name = TUR_mke_bonus
+				bonus = 0.5
+				uses = 1
+				category = infantry_weapons
 			}
 }
 
 	}
 	focus = {
 		id = TUR_Political_Unease
- completion_reward = { }
 		icon = GFX_focus_rioting
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Ankara_Agricultural_Project
 		}
@@ -638,9 +809,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Political_Frustration
- completion_reward = { }
 		icon = GFX_Greece_Start_of_Political_Instability
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_CHP_Triumphs
 		}
@@ -654,9 +824,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Expand_Adult_Literacy_Centers
- completion_reward = { }
 		icon = GFX_Invest_in_Education
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_CHP_Wins
 		}
@@ -675,9 +844,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Military_Exercises
- completion_reward = { }
 		icon = GFX_conduct_extensive_military_drills
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Political_Frustration
 		}
@@ -686,7 +854,6 @@ focus_tree = {
 			search_filters = { IC_FILTER }
 			completion_reward = {
 				army_experience = 10
-				add_command_power = 25
 				add_doctrine_cost_reduction = {
 					name = land_doc_bonus
 					cost_reduction = 0.65
@@ -698,9 +865,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Slight_Ease_Tariffs
- completion_reward = { }
 		icon = GFX_ESCS_trade_Deals
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Expand_Adult_Literacy_Centers
 		}
@@ -714,9 +880,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Democratic_Party_Victory
- completion_reward = { }
 		icon = GFX_TUR_democrat_Victory
-		cost = 10.00
+		cost = 1
 		mutually_exclusive = {
 			focus = TUR_CHP_Victory
 		}
@@ -726,19 +891,25 @@ focus_tree = {
 		x = 21
 		y = 1
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = TUR_election_by_event_tt
+				always = no
+			}
 		}
 			search_filters = { IC_FILTER }
 			completion_reward = {
-
+				add_ideas = Military_Unease
+				add_ideas = Free_Market_Economy
+				set_temp_variable = { inflation_rate_change_temp = 1 }
+				cwic_modify_inflation_rate_effect = yes
 }
+			ai_will_do = { base = 1 }
 
 	}
 	focus = {
 		id = TUR_Restore_Arabic_Call_Prayer
- completion_reward = { }
 		icon = GFX_Islamic_Secularism
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Democratic_Party_Victory
 		}
@@ -746,8 +917,7 @@ focus_tree = {
 		y = 2
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_stability = 0.04
-				add_political_power = 75
+				add_stability = 0.03
 				add_popularity = {
 					ideology = conservative
 					popularity = 0.04
@@ -758,9 +928,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Invest_Agriculture
- completion_reward = { }
 		icon = GFX_Invest_in_Agricultural_Modernization
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Restore_Arabic_Call_Prayer
 		}
@@ -770,27 +939,30 @@ focus_tree = {
 			completion_reward = {
 			add_tech_bonus = {
 				name = agri_tech_bonus
-				bonus = 1.25
+				bonus = 0.5
 				uses = 1
 				category = agriculture
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 344 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				344 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
 			}
-
+			else = {
+				capital_scope = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
 }
 
 	}
 	focus = {
 		id = TUR_Democratic_Party_Triumphs
- completion_reward = { }
 		icon = GFX_TUR_democrat_Victory
-		cost = 10.00
+		cost = 1
 		mutually_exclusive = {
 			focus = TUR_CHP_Triumphs
 		}
@@ -801,18 +973,28 @@ focus_tree = {
 		y = 7
 			search_filters = { IC_FILTER }
 			available = {
-				always = no
+				custom_trigger_tooltip = {
+					tooltip = TUR_election_by_event_tt
+					always = no
+				}
 			}
 			completion_reward = {
-
+				step_towards_market = yes
+				set_temp_variable = { inflation_rate_change_temp = 1 }
+				cwic_modify_inflation_rate_effect = yes
+				increase_Military_Unease = yes
+				if = {
+					limit = { has_completed_focus = TUR_CHP_Victory }
+					TUR_remove_chp_spirits = yes
+				}
 }
+			ai_will_do = { base = 1 }
 
 	}
 	focus = {
 		id = TUR_Expand_Religious_Schools
- completion_reward = { }
 		icon = GFX_GDR_Tolerate_Organized_Religion
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Democratic_Party_Triumphs
 		}
@@ -820,21 +1002,19 @@ focus_tree = {
 		y = 8
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_political_power = 75
 				add_stability = 0.02
 				add_popularity = {
 					ideology = conservative
 					popularity = 0.03
 				}
-			increase_Military_Unease = yes
+				increase_Military_Unease = yes
 }
 
 	}
 	focus = {
 		id = TUR_Democratic_Party_Wins
- completion_reward = { }
 		icon = GFX_TUR_democrat_Victory
-		cost = 10.00
+		cost = 1
 		mutually_exclusive = {
 			focus = TUR_CHP_Wins
 		}
@@ -845,18 +1025,28 @@ focus_tree = {
 		y = 13
 			search_filters = { IC_FILTER }
 			available = {
-				always = no
+				custom_trigger_tooltip = {
+					tooltip = TUR_election_by_event_tt
+					always = no
+				}
 			}
 			completion_reward = {
-
+				increase_Military_Unease = yes
+				step_towards_market = yes
+				set_temp_variable = { policy_target_temp = 2 }
+				swap_media_ideas = yes
+				if = {
+					limit = { has_completed_focus = TUR_CHP_Triumphs }
+					TUR_remove_chp_spirits = yes
+				}
 }
+			ai_will_do = { base = 1 }
 
 	}
 	focus = {
 		id = TUR_Send_Students_Abroad
- completion_reward = { }
 		icon = GFX_Travel_Modernization
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Democratic_Party_Wins
 		}
@@ -875,9 +1065,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Peaceful_Transition_Power
- completion_reward = { }
-		icon = GFX_focus_world_peace
-		cost = 10.00
+		icon = GFX_Peaceful_struggle
+		cost = 5
 		prerequisite = {
 			focus = TUR_Democratic_Party_Victory
 		}
@@ -892,14 +1081,15 @@ focus_tree = {
 				}
 				set_variable = { THIS.idea_len_@token:Peaceful_Transfer_of_Power = 90 }
 				set_variable = { THIS.idea_date_@token:Peaceful_Transfer_of_Power = global.num_days }
+				set_temp_variable = { policy_target_temp = 3 }
+				swap_media_ideas = yes
 }
 
 	}
 	focus = {
 		id = TUR_Liberalize_Trade
- completion_reward = { }
 		icon = GFX_Integrate_illegal_traders_into_the_party
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Restore_Arabic_Call_Prayer
 		}
@@ -910,23 +1100,27 @@ focus_tree = {
 		y = 3
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = office_park
-						level = 1
-						instant_build = yes
+				step_towards_market = yes
+				if = {
+					limit = { 339 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					339 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
 					}
 				}
-				increase_Free_Market_Economy = yes
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
 			}
 
 	}
 	focus = {
 		id = TUR_Begin_National_Highway
- completion_reward = { }
 		icon = GFX_usa_50_infrastructure_grants
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Liberalize_Trade
 		}
@@ -948,9 +1142,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Encourage_Private_Industry
- completion_reward = { }
 		icon = GFX_allow_private_plots
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Peaceful_Transition_Power
 		}
@@ -958,15 +1151,15 @@ focus_tree = {
 		y = 3
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				increase_Free_Market_Economy = yes
+				step_towards_private = yes
+				decrease_corporate_tax_rate = yes
 }
 
 	}
 	focus = {
 		id = TUR_Visit_America
- completion_reward = { }
 		icon = GFX_Embrace_American_Influence
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Encourage_Private_Industry
 		}
@@ -976,6 +1169,19 @@ focus_tree = {
 		x = 22
 		y = 4
 			search_filters = { IC_FILTER }
+			available = {
+				custom_trigger_tooltip = {
+					tooltip = TUR_usa_friendly_tt
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = USA }
+					has_war_with = USA
+				}
+			}
 			completion_reward = {
 				country_event = DP_1950.1
 }
@@ -983,9 +1189,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Economic_Overheating
- completion_reward = { }
 		icon = GFX_GDR_Economic_Failure
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Begin_National_Highway
 		}
@@ -1002,9 +1207,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Crackdown_Critical_Media
- completion_reward = { }
 		icon = GFX_Utilize_Mass_Media_For_Propaganda
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Democratic_Party_Triumphs
 		}
@@ -1012,15 +1216,16 @@ focus_tree = {
 		y = 8
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				reduce_media_rights = yes
+				set_temp_variable = { policy_target_temp = 2 }
+				swap_media_ideas = yes
+				increase_Military_Unease = yes
 }
 
 	}
 	focus = {
 		id = TUR_Critical_Newspapers_Shuttered
- completion_reward = { }
-		icon = GFX_Press_Censorship
-		cost = 10.00
+		icon = GFX_Loosen_Political_Censorship
+		cost = 5
 		prerequisite = {
 			focus = TUR_Democratic_Party_Wins
 		}
@@ -1028,15 +1233,15 @@ focus_tree = {
 		y = 14
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				reduce_media_rights = yes
+				increase_cpi_policy = yes
+				increase_Military_Unease = yes
 }
 
 	}
 	focus = {
 		id = TUR_Open_Private_Mines
- completion_reward = { }
 		icon = GFX_KMT_50s_Taiwan_rebuild_minery_industry
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Crackdown_Critical_Media
 		}
@@ -1044,22 +1249,21 @@ focus_tree = {
 		y = 9
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				339 = {
+				step_towards_private = yes
+				if = {
+					limit = { 1765 = { is_owned_by = ROOT } }
 					add_resource = {
-						type = tungsten
-						amount = 10
+						type = chromium
+						amount = 5
+						state = 1765
 					}
 				}
-				340 = {
+				if = {
+					limit = { 931 = { is_owned_by = ROOT } }
 					add_resource = {
-						type = tungsten
-						amount = 10
-					}
-				}
-				344 = {
-					add_resource = {
-						type = tungsten
-						amount = 10
+						type = chromium
+						amount = 3
+						state = 931
 					}
 				}
 }
@@ -1067,9 +1271,8 @@ focus_tree = {
 	}
 	focus = {
 		id = TUR_Rebuild_Ottoman_Sites
- completion_reward = { }
 		icon = GFX_GDR_Cultural_Policies
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Critical_Newspapers_Shuttered
 		}
@@ -1077,20 +1280,26 @@ focus_tree = {
 		y = 15
 			search_filters = { IC_FILTER }
 			completion_reward = {
-			341 = {
-				set_temp_variable = { tourism_infrastructure_change = 2 }
-				cwic_add_tourism_infrastructure = yes
-				custom_effect_tooltip = Tourism_Boost_TT
+			if = {
+				limit = { 341 = { is_owned_by = ROOT } }
+				341 = {
+					set_temp_variable = { tourism_infrastructure_change = 2 }
+					cwic_add_tourism_infrastructure = yes
+					custom_effect_tooltip = Tourism_Boost_TT
+				}
 			}
-increase_Military_Unease = yes
+			add_popularity = {
+				ideology = conservative
+				popularity = 0.02
+			}
+			increase_Military_Unease = yes
 }
 
 	}
 	focus = {
 		id = TUR_Air_Force
- completion_reward = { }
 		icon = GFX_Turkish_Airforce
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Armed_Forces
 		}
@@ -1098,15 +1307,15 @@ increase_Military_Unease = yes
 		y = 1
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				air_experience = 50
+				increase_air_policy = yes
+				air_experience = 15
 }
 
 	}
 	focus = {
 		id = TUR_Update_Academy_Curriculum
- completion_reward = { }
 		icon = GFX_School_is_in
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Air_Force
 		}
@@ -1126,62 +1335,54 @@ increase_Military_Unease = yes
 	focus = {
 		id = TUR_NATO_Ties
 		icon = GFX_usa_50_expanding_nato
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Foreign_Policy
 		}
 		x = 28
 		y = 7
 			search_filters = { IC_FILTER }
+			available = {
+				custom_trigger_tooltip = {
+					tooltip = TUR_nato_can_apply_tt
+					OR = {
+						is_nato_member = yes
+						NATO_council_free = yes
+					}
+				}
+			}
+			bypass = {
+				custom_trigger_tooltip = {
+					tooltip = TUR_no_nato_tt
+					NOT = {
+						any_country = {
+							has_faction_template = faction_template_nato
+							is_faction_leader = yes
+						}
+					}
+				}
+			}
 			completion_reward = {
-				custom_effect_tooltip = Increase_Western_Influence_TT
-				add_opinion_modifier = { target = USA modifier = small_increase }
-				TUR = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = medium_increase
-					}
+				set_country_flag = TUR_applied_to_NATO
+				if = {
+					limit = { is_nato_member = yes }
+					custom_effect_tooltip = TUR_already_in_nato_tt
 				}
-				WGR = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
+				else = {
+					NATO_motion_to_join = yes
 				}
-				TUR = {
-					add_opinion_modifier = {
-						target = ENG
-						modifier = medium_increase
+				every_country = {
+					limit = {
+						OR = {
+							tag = USA
+							tag = ENG
+							tag = FRA
+						}
+						NOT = { has_war_with = ROOT }
 					}
-				}
-				ENG = {
 					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = FRA
-						modifier = medium_increase
-					}
-				}
-				FRA = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = USA
-						modifier = medium_increase
-					}
-				}
-				USA = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
+						target = ROOT
+						modifier = small_increase
 					}
 				}
 }
@@ -1189,9 +1390,14 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Import_Thunderstreaks
- completion_reward = { }
+		available = {
+			TUR_us_arms_ready = yes
+		}
+		bypass = {
+			TUR_us_arms_closed = yes
+		}
 		icon = GFX_usa_50_strat_air_command_in_the_jet_age
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_NATO_Ties
 		}
@@ -1201,19 +1407,16 @@ increase_Military_Unease = yes
 			completion_reward = {
 				add_equipment_to_stockpile = {
 					type = jet_CAS_equipment_3
-					amount = 150
+					amount = 75
 					producer = USA
 				}
-
-
 }
 
 	}
 	focus = {
 		id = TUR_Condemn_EOKA
- completion_reward = { }
 		icon = GFX_Purge_Hardliners
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Cyprus_Crisis
 		}
@@ -1221,46 +1424,50 @@ increase_Military_Unease = yes
 		y = 12
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				TUR = {
+				if = {
+					limit = { country_exists = GRE }
 					add_opinion_modifier = {
 						target = GRE
-						modifier = medium_decrease
+						modifier = small_decrease
+					}
+					GRE = {
+						add_opinion_modifier = {
+							target = ROOT
+							modifier = small_decrease
+						}
 					}
 				}
-				GRE = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_decrease
-					}
-				}
-				add_to_variable = {
-					tmt_insurgency = 10
-				}
-				custom_effect_tooltip = SMALL_AID_TMT_TT
+				TUR_aid_tmt_small = yes
 }
 
 	}
 	focus = {
 		id = TUR_Send_Pilots_Jet_Training
- completion_reward = { }
 		icon = GFX_Evaluate_the_Vietnam_Air_Experience
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Air_Force
 		}
 		x = 30
 		y = 2
 			search_filters = { IC_FILTER }
+			bypass = {
+				NOT = { country_exists = USA }
+			}
 			completion_reward = {
-				add_ideas = american_air_advisors
+				add_timed_idea = {
+					idea = american_air_advisors
+					days = 1095
+				}
+				set_variable = { THIS.idea_len_@token:american_air_advisors = 1095 }
+				set_variable = { THIS.idea_date_@token:american_air_advisors = global.num_days }
 }
 
 	}
 	focus = {
 		id = TUR_Expand_Strategic_Air_Fields
- completion_reward = { }
 		icon = GFX_Construct_air_strips_on_the_west_austrian_border
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Update_Academy_Curriculum
 		}
@@ -1304,9 +1511,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Acquire_New_Radar
- completion_reward = { }
 		icon = GFX_Construct_radio_towers
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Expand_Strategic_Air_Fields
 		}
@@ -1314,19 +1520,20 @@ increase_Military_Unease = yes
 		y = 4
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				793 = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = radar_station
-						level = 2
-						instant_build = yes
+				if = {
+					limit = { 793 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					793 = {
+						add_building_construction = {
+							type = radar_station
+							level = 2
+							instant_build = yes
+						}
 					}
 				}
 				capital_scope = {
-					add_extra_state_shared_building_slots = 2
 					add_building_construction = {
 						type = radar_station
-						level = 2
+						level = 1
 						instant_build = yes
 					}
 				}
@@ -1335,9 +1542,14 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Import_Pattons
- completion_reward = { }
+		available = {
+			TUR_us_arms_ready = yes
+		}
+		bypass = {
+			TUR_us_arms_closed = yes
+		}
 		icon = GFX_usa_50_last_of_pattons_namesake
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_NATO_Ties
 		}
@@ -1349,21 +1561,21 @@ increase_Military_Unease = yes
 				limit = {
 					has_dlc = "No Step Back"
 				}
-				CAP = {
+				USA = {
 					cwic_supply_mbt_equipment_4 = yes
 				}
 				add_equipment_to_stockpile = {
 					type = medium_tank_chassis_4
-					amount = 250
-					producer = CAP
-					variant_name = "Tank, Combat, Full Tracked: 90-mm Gun, M48"
+					amount = 150
+					producer = USA
+					variant_name = "M48 Patton"
 				}
 			}
 			else = {
 				add_equipment_to_stockpile = {
 					type = mbt_equipment_4
-					amount = 250
-					producer = CAP
+					amount = 150
+					producer = USA
 				}
 			}
 		}
@@ -1371,9 +1583,14 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_New_Rifles
- completion_reward = { }
+		available = {
+			TUR_us_arms_ready = yes
+		}
+		bypass = {
+			TUR_us_arms_closed = yes
+		}
 		icon = GFX_usa_50_extensive_military_aid_to_israel
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Import_Thunderstreaks
 		}
@@ -1386,23 +1603,26 @@ increase_Military_Unease = yes
 		completion_reward = {
 			add_equipment_to_stockpile = {
 				type = infantry_equipment_1
-				amount = 20000
-				producer = CAP
+				amount = 10000
+				producer = USA
 			}
 		}
 
 	}
 	focus = {
 		id = TUR_Normalize_Greece_Relations
- completion_reward = { }
 		icon = GFX_usa_50_nato_invite_greece
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_New_Rifles
 		}
 		x = 28
 		y = 10
 			search_filters = { IC_FILTER }
+			bypass = {
+				NOT = { country_exists = GRE }
+				NOT = { country_exists = PDG }
+			}
 			completion_reward = {
 				country_event = TUR_FOR.15
 }
@@ -1410,9 +1630,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Recognize_TMT
- completion_reward = { }
 		icon = GFX_usa_50_recognize_territorial_gains
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Cyprus_Crisis
 		}
@@ -1420,18 +1639,15 @@ increase_Military_Unease = yes
 		y = 12
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_to_variable = {
-					tmt_insurgency = 50
-				}
-				custom_effect_tooltip = AID_TMT_TT
+				TUR_aid_tmt_large = yes
+				set_country_flag = TUR_recognized_TMT
 }
 
 	}
 	focus = {
 		id = TUR_Respond_Enosis
- completion_reward = { }
 		icon = GFX_usa_truman_crackdown_on_strikers
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Condemn_EOKA
 		}
@@ -1444,27 +1660,36 @@ increase_Military_Unease = yes
 		x = 24
 		y = 13
 		available = {
-			OR = {
-				GRE = {
-					owns_state = 183
+			custom_trigger_tooltip = {
+				tooltip = TUR_enosis_declared_tt
+				OR = {
+					GRE = {
+						owns_state = 183
+					}
+					PDG = {
+						owns_state = 183
+					}
 				}
-				PDG = {
-					owns_state = 183
-				}
+				has_country_flag = Enosis_Route_Unlocked
 			}
-			has_country_flag = Enosis_Route_Unlocked
 		}
 		search_filters = { IC_FILTER }
 		completion_reward = {
 			news_event = THIRD_BALKAN_WAR.0
 			set_global_flag = Third_Balkan_War
 		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 0
+			}
+		}
 	}
 	focus = {
 		id = TUR_The_Army
- completion_reward = { }
 		icon = GFX_usa_50_call_for_military_intervention
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Armed_Forces
 		}
@@ -1472,15 +1697,14 @@ increase_Military_Unease = yes
 		y = 1
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				army_experience = 50
+				army_experience = 25
 }
 
 	}
 	focus = {
 		id = TUR_Adopt_WWII_Lessons
- completion_reward = { }
 		icon = GFX_Continue_the_conventional_war
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_The_Army
 		}
@@ -1499,9 +1723,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Middle_East_Ties
- completion_reward = { }
 		icon = GFX_usa_50_working_with_middle_eastern_allies
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Foreign_Policy
 		}
@@ -1515,9 +1738,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Establish_Legation_Israel
- completion_reward = { }
 		icon = GFX_usa_50_legacy_of_armistice_agreements
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Middle_East_Ties
 		}
@@ -1527,30 +1749,35 @@ increase_Military_Unease = yes
 		x = 33
 		y = 8
 		available = {
-			has_country_flag = Enabled_Building_the_Legation
+			custom_trigger_tooltip = {
+				tooltip = TUR_legation_course_tt
+				has_country_flag = Enabled_Building_the_Legation
+			}
+		}
+		bypass = {
+			NOT = { country_exists = ISR }
 		}
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				TUR = {
-					add_opinion_modifier = {
-						target = ISR
-						modifier = large_increase
-					}
+				set_country_flag = TUR_legation_in_israel
+				add_opinion_modifier = {
+					target = ISR
+					modifier = medium_increase
 				}
 				ISR = {
 					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
+						target = ROOT
+						modifier = medium_increase
 					}
 				}
 }
+			ai_will_do = { base = 1 }
 
 	}
 	focus = {
 		id = TUR_Cordial_Ties_With_Arab_States
- completion_reward = { }
 		icon = GFX_Pan_arab_revitilized
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Establish_Legation_Israel
 		}
@@ -1558,16 +1785,16 @@ increase_Military_Unease = yes
 		y = 9
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				EGY = {
-					country_event = TUR_FOR.2
-				}
-				SAU = {
-					country_event = TUR_FOR.2
-				}
-				IRQ = {
-					country_event = TUR_FOR.2
-				}
-				SYR = {
+				every_country = {
+					limit = {
+						OR = {
+							tag = EGY
+							tag = SAU
+							tag = IRQ
+							tag = SYR
+						}
+						NOT = { has_war_with = ROOT }
+					}
 					country_event = TUR_FOR.2
 				}
 }
@@ -1575,15 +1802,27 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Peripheral_Pact
- completion_reward = { }
 		icon = GFX_usa_50_farouk_agrees
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Establish_Legation_Israel
 		}
 		x = 34
 		y = 9
 			search_filters = { IC_FILTER }
+			available = {
+				custom_trigger_tooltip = {
+					tooltip = TUR_isr_reachable_tt
+					country_exists = ISR
+					NOT = { has_war_with = ISR }
+				}
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = ISR }
+					has_war_with = ISR
+				}
+			}
 			completion_reward = {
 				ISR = {
 					country_event = TUR_FOR.11
@@ -1593,9 +1832,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Expand_Army_War_College
- completion_reward = { }
 		icon = GFX_usa_50_embolden_free_officers
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_The_Army
 		}
@@ -1603,15 +1841,15 @@ increase_Military_Unease = yes
 		y = 2
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_research_slot = 1
+				army_experience = 30
+				increase_military_policy = yes
 }
 
 	}
 	focus = {
 		id = TUR_Fortify_The_East
- completion_reward = { }
 		icon = GFX_usa_50_fortify_taiwan
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Adopt_WWII_Lessons
 		}
@@ -1622,10 +1860,17 @@ increase_Military_Unease = yes
 		y = 3
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				793 = {
+				every_owned_state = {
+					limit = {
+						OR = {
+							state = 793
+							state = 1671
+						}
+						is_controlled_by = ROOT
+					}
 					add_building_construction = {
 						type = bunker
-						level = 5
+						level = 3
 						instant_build = yes
 						province = {
 							all_provinces = yes
@@ -1633,25 +1878,19 @@ increase_Military_Unease = yes
 						}
 					}
 				}
-				354 = {
-					add_building_construction = {
-						type = bunker
-						level = 5
-						instant_build = yes
-						province = {
-							all_provinces = yes
-							limit_to_border = yes
-						}
-					}
-				}
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Purchase_US_Artillery
- completion_reward = { }
+		available = {
+			TUR_us_arms_ready = yes
+		}
+		bypass = {
+			TUR_us_arms_closed = yes
+		}
 		icon = GFX_Gun_ATGMs_for_AT_guns
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Fortify_The_East
 		}
@@ -1661,17 +1900,16 @@ increase_Military_Unease = yes
 			completion_reward = {
 				add_equipment_to_stockpile = {
 					type = artillery_equipment_2
-					amount = 1500
-					producer = CAP
+					amount = 600
+					producer = USA
 				}
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Rescind_Recognition
- completion_reward = { }
-		icon = GFX_Generic_Ripping_Papers
-		cost = 10.00
+		icon = GFX_generic_focus_politics_parliament_handshake
+		cost = 5
 		prerequisite = {
 			focus = TUR_Middle_East_Ties
 		}
@@ -1681,120 +1919,66 @@ increase_Military_Unease = yes
 		x = 37
 		y = 8
 		available = {
-			has_country_flag = Pro_Arab_Foriegn_Policy_Pivot
+			custom_trigger_tooltip = {
+				tooltip = TUR_pro_arab_course_tt
+				has_country_flag = Pro_Arab_Foriegn_Policy_Pivot
+			}
 		}
 			search_filters = { IC_FILTER }
 			completion_reward = {
 				news_event = TUR_FOR.14
-				TUR = {
+				set_country_flag = TUR_downgraded_israel_ties
+				every_country = {
+					limit = {
+						OR = {
+							tag = EGY
+							tag = IRQ
+							tag = JOR
+							tag = SYR
+							tag = SAU
+							tag = YEM
+							tag = LEB
+						}
+						NOT = { has_war_with = ROOT }
+					}
 					add_opinion_modifier = {
-						target = EGY
-						modifier = medium_increase
+						target = ROOT
+						modifier = small_increase
+					}
+					ROOT = {
+						add_opinion_modifier = {
+							target = PREV
+							modifier = small_increase
+						}
 					}
 				}
-				EGY = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = IRQ
-						modifier = medium_increase
-					}
-				}
-				IRQ = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = JOR
-						modifier = medium_increase
-					}
-				}
-				JOR = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = SYR
-						modifier = medium_increase
-					}
-				}
-				SYR = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = SAU
-						modifier = medium_increase
-					}
-				}
-				SAU = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = YEM
-						modifier = medium_increase
-					}
-				}
-				YEM = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = LEB
-						modifier = medium_increase
-					}
-				}
-				LEB = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_increase
-					}
-				}
-
-				TUR = {
+				if = {
+					limit = { country_exists = ISR }
 					add_opinion_modifier = {
 						target = ISR
-						modifier = large_decrease
+						modifier = medium_decrease
+					}
+					ISR = {
+						add_opinion_modifier = {
+							target = ROOT
+							modifier = medium_decrease
+						}
 					}
 				}
-				ISR = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_decrease
-					}
+			}
+			ai_will_do = {
+				base = 1
+				modifier = {
+					is_historical_focus_on = yes
+					factor = 0
 				}
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Send_Advisors_to_Arab_States
 		icon = GFX_Union_of_Arab_Republics
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Rescind_Recognition
 		}
@@ -1802,46 +1986,53 @@ increase_Military_Unease = yes
 		y = 9
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				EGY = {
-					add_ideas = Turkish_Advisors
+				custom_effect_tooltip = TUR_offer_advisors_tt
+				every_country = {
+					limit = {
+						OR = {
+							tag = EGY
+							tag = LEB
+							tag = SYR
+							tag = IRQ
+							tag = JOR
+							tag = SAU
+						}
+						NOT = { has_war_with = ROOT }
+						NOT = { has_idea = Turkish_Advisors }
+					}
+					country_event = TUR_FOR.22
 				}
-				LEB = {
-					add_ideas = Turkish_Advisors
-				}
-				SYR = {
-					add_ideas = Turkish_Advisors
-				}
-				IRQ = {
-					add_ideas = Turkish_Advisors
-				}
-				JOR = {
-					add_ideas = Turkish_Advisors
-				}
-				SAU = {
-					add_ideas = Turkish_Advisors
-				}
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Launch_Border_Clashes_with_Syria
- completion_reward = { }
 		icon = GFX_Strike_Vieth_Minh_Positions
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_The_Pan_Arab_Threat
 		}
 		x = 32
 		y = 12
+		search_filters = { IC_FILTER }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TUR_uar_exists_tt
+				country_exists = EGY
+				EGY = { owns_state = 554 }
+			}
+		}
+		bypass = {
+			NOT = { EGY = { owns_state = 554 } }
+		}
 		completion_reward = {
 			country_event = TUR_ARAB.2
 		}
 	}
 	focus = {
 		id = TUR_Recognize_the_UAR
- completion_reward = { }
 		icon = GFX_UAR
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Launch_Border_Clashes_with_Syria
 		}
@@ -1850,132 +2041,85 @@ increase_Military_Unease = yes
 		}
 		x = 30
 		y = 13
+		search_filters = { IC_FILTER }
+		ai_will_do = {
+			base = 1
+			modifier = {
+				has_game_rule = { rule = TUR_relations_with_uar option = RECOGNIZE_UAR }
+				factor = 10
+			}
+		}
 		completion_reward = {
 			news_event = TUR_ARAB.3
 		}
 	}
 	focus = {
 		id = TUR_Condemn_Israeli_Aggression
- completion_reward = { }
 		icon = GFX_Six_Days_War_Arab
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Rescind_Recognition
 		}
 		x = 38
 		y = 9
 			search_filters = { IC_FILTER }
+			available = {
+				custom_trigger_tooltip = {
+					tooltip = TUR_israel_at_war_tt
+					OR = {
+						date > 1956.10.29
+						AND = {
+							country_exists = ISR
+							ISR = { has_war_with = EGY }
+						}
+					}
+				}
+			}
 			completion_reward = {
-				TUR = {
+				every_country = {
+					limit = {
+						OR = {
+							tag = EGY
+							tag = IRQ
+							tag = JOR
+							tag = SYR
+							tag = SAU
+							tag = YEM
+							tag = LEB
+						}
+						NOT = { has_war_with = ROOT }
+					}
 					add_opinion_modifier = {
-						target = EGY
-						modifier = large_increase
+						target = ROOT
+						modifier = small_increase
+					}
+					ROOT = {
+						add_opinion_modifier = {
+							target = PREV
+							modifier = small_increase
+						}
 					}
 				}
-				EGY = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = IRQ
-						modifier = large_increase
-					}
-				}
-				IRQ = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = JOR
-						modifier = large_increase
-					}
-				}
-				JOR = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = SYR
-						modifier = large_increase
-					}
-				}
-				SYR = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = SAU
-						modifier = large_increase
-					}
-				}
-				SAU = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-
-				TUR = {
-					add_opinion_modifier = {
-						target = YEM
-						modifier = large_increase
-					}
-				}
-				YEM = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = LEB
-						modifier = large_increase
-					}
-				}
-				LEB = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-
-				TUR = {
+				if = {
+					limit = { country_exists = ISR }
 					add_opinion_modifier = {
 						target = ISR
-						modifier = medium_decrease
+						modifier = small_decrease
+					}
+					ISR = {
+						add_opinion_modifier = {
+							target = ROOT
+							modifier = small_decrease
+						}
 					}
 				}
-				ISR = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = medium_decrease
-					}
-				}
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Escalate_the_Clashes
- completion_reward = { }
 		icon = GFX_counter_the_uar
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Launch_Border_Clashes_with_Syria
 		}
@@ -1984,15 +2128,29 @@ increase_Military_Unease = yes
 		}
 		x = 34
 		y = 13
+		search_filters = { IC_FILTER }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TUR_uar_exists_tt
+				country_exists = EGY
+				EGY = { owns_state = 554 }
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 0
+			}
+		}
 		completion_reward = {
 			country_event = TUR_ARAB.6
 		}
 	}
 	focus = {
 		id = TUR_Push_for_Regime_Change
- completion_reward = { }
 		icon = GFX_Remove_Nasser
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Escalate_the_Clashes
 		}
@@ -2001,6 +2159,22 @@ increase_Military_Unease = yes
 		}
 		x = 33
 		y = 14
+		search_filters = { IC_FILTER }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TUR_uar_exists_tt
+				country_exists = EGY
+				EGY = { owns_state = 554 }
+			}
+			NOT = { has_war_with = EGY }
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				has_game_rule = { rule = TUR_relations_with_uar option = ANNEX_NORTH_SYRIA }
+				factor = 0
+			}
+		}
 		completion_reward = {
 			set_country_flag = Syrian_Intervention_TUR
 			activate_mission = Intervention_into_Syria_TUR	#30 Days
@@ -2014,9 +2188,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Navy
- completion_reward = { }
 		icon = GFX_Turkish_Navy
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Armed_Forces
 		}
@@ -2024,15 +2197,15 @@ increase_Military_Unease = yes
 		y = 1
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				navy_experience = 50
-}
+				increase_navy_policy = yes
+				navy_experience = 15
+			}
 
 	}
 	focus = {
 		id = TUR_New_Dockyards
- completion_reward = { }
 		icon = GFX_modernize_ports
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Navy
 		}
@@ -2040,75 +2213,97 @@ increase_Military_Unease = yes
 		y = 2
 			search_filters = { IC_FILTER }
 		completion_reward = {
-			random_owned_controlled_state = {
-				limit = {
-					is_coastal = yes
+				if = {
+					limit = {
+						341 = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+							free_building_slots = {
+								building = dockyard
+								size > 0
+								include_locked = no
+							}
+						}
+					}
+					341 = {
+						add_building_construction = {
+							type = dockyard
+							level = 1
+							instant_build = yes
+						}
+					}
 				}
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = dockyard
-					level = 2
-					instant_build = yes
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-		}
 	}
 	focus = {
 		id = TUR_American_Ties
 		icon = GFX_USA_army
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Foreign_Policy
 		}
 		x = 42
 		y = 7
 			search_filters = { IC_FILTER }
+			available = {
+				custom_trigger_tooltip = {
+					tooltip = TUR_usa_friendly_tt
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = USA }
+					has_war_with = USA
+				}
+			}
 			completion_reward = {
 				add_opinion_modifier = { target = USA modifier = small_increase }
-				custom_effect_tooltip = Increase_Western_Influence_TT
-				TUR = {
-					add_opinion_modifier = {
-						target = USA
-						modifier = large_increase
-					}
-				}
-				USA = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-}
+				custom_effect_tooltip = TUR_ask_us_alignment_tt
+				USA = { country_event = TUR_FOR.19 }
+			}
 
 	}
 	focus = {
 		id = TUR_US_Bases_For_Protection
 		icon = GFX_FortifyTheBorder
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_American_Ties
 		}
 		x = 40
 		y = 8
 			search_filters = { IC_FILTER }
+			available = {
+				custom_trigger_tooltip = {
+					tooltip = TUR_usa_friendly_tt
+					country_exists = USA
+					NOT = { has_war_with = USA }
+				}
+			}
+			bypass = {
+				OR = {
+					NOT = { country_exists = USA }
+					has_war_with = USA
+				}
+			}
 			completion_reward = {
-				USA = {
-					give_guarantee = TUR
-				}
-				custom_effect_tooltip = Increase_Western_Influence_TT
-				give_military_access = USA
-				diplomatic_relation = {
-					country = USA
-					relation = docking_rights
-					active = yes
-				}
-}
+				custom_effect_tooltip = TUR_offer_us_bases_tt
+				USA = { country_event = TUR_FOR.20 }
+			}
 
 	}
 	focus = {
 		id = TUR_Seize_Northern_Syria
 		icon = GFX_Take_Northern_Syria
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Escalate_the_Clashes
 		}
@@ -2117,36 +2312,50 @@ increase_Military_Unease = yes
 		}
 		x = 35
 		y = 14
-		completion_reward = {
-			news_event = CIA_SYRIA.60
-			add_opinion_modifier = { target = USA modifier = small_increase }
-			894 = {
-				add_core_of = TUR
+		search_filters = { IC_FILTER }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TUR_uar_exists_tt
+				country_exists = EGY
+				EGY = { owns_state = 554 }
 			}
-			677 = {
-				add_core_of = TUR
-			}
-			810 = {
-				add_core_of = TUR
-			}
-			777 = {
-				add_core_of = TUR
-			}
-			680 = {
-				add_core_of = TUR
-			}
-			transfer_state = 894
-			transfer_state = 677
-			transfer_state = 810
-			transfer_state = 777
-			transfer_state = 680
+			NOT = { has_war_with = EGY }
 		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				has_game_rule = { rule = TUR_relations_with_uar option = CLASH_UAR }
+				factor = 0
+			}
+		}
+		completion_reward = {
+				set_country_flag = Syrian_Intervention_TUR
+				every_state = {
+					limit = {
+						OR = {
+							state = 894
+							state = 677
+							state = 810
+							state = 777
+							state = 680
+						}
+						NOT = { is_claimed_by = ROOT }
+					}
+					add_claim_by = ROOT
+				}
+				declare_war_on = {
+					target = EGY
+					type = take_state_focus
+					generator = { 894 677 810 777 680 }
+				}
+				activate_mission = Intervention_into_Syria_TUR
+				news_event = TUR_ARAB.8
+			}
 	}
 	focus = {
 		id = TUR_Expand_Black_Sea_Port
- completion_reward = { }
-		icon = GFX_Expand_Wonson_Naval_Base
-		cost = 10.00
+		icon = GFX_Develop_Black_Sea_resorts
+		cost = 7
 		prerequisite = {
 			focus = TUR_Navy
 		}
@@ -2154,28 +2363,32 @@ increase_Military_Unease = yes
 		y = 2
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				347 = {
-					add_building_construction = {
-						type = naval_base
-						level = 3
-						instant_build = yes
-						province = 904
-					}
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = dockyard
-						level = 1
-						instant_build = yes
+				if = {
+					limit = { 354 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					354 = {
+						add_building_construction = {
+							type = naval_base
+							level = 2
+							instant_build = yes
+							province = 9932
+						}
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
 					}
 				}
-}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 
 	}
 	focus = {
 		id = TUR_Fortify_Bosphorus
- completion_reward = { }
 		icon = GFX_Build_forts_along_the_West_Austrian_Border
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_New_Dockyards
 		}
@@ -2186,32 +2399,34 @@ increase_Military_Unease = yes
 		y = 3
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				341 = {
-					add_building_construction = {
-						type = coastal_bunker
-						level = 5
-						instant_build = yes
-						province = {
-							all_provinces = yes
+				if = {
+					limit = { 341 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					341 = {
+						add_building_construction = {
+							type = coastal_bunker
+							level = 3
+							instant_build = yes
+							province = {
+								all_provinces = yes
+							}
 						}
-					}
-					add_building_construction = {
-						type = bunker
-						level = 5
-						instant_build = yes
-						province = {
-							all_provinces = yes
+						add_building_construction = {
+							type = bunker
+							level = 2
+							instant_build = yes
+							province = {
+								all_provinces = yes
+							}
 						}
 					}
 				}
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Send_Officers_Abroad
- completion_reward = { }
 		icon = GFX_usa_50_generals_coup
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Fortify_Bosphorus
 		}
@@ -2219,20 +2434,20 @@ increase_Military_Unease = yes
 		y = 4
 			search_filters = { IC_FILTER }
 			completion_reward = {
-			add_doctrine_cost_reduction = {
-				name = naval_doctrine_bonus
-				cost_reduction = 1
-				uses = 2
-				category = naval_doctrine
+				add_doctrine_cost_reduction = {
+					name = naval_doctrine_bonus
+					cost_reduction = 0.5
+					uses = 1
+					category = naval_doctrine
+				}
+				navy_experience = 15
 			}
-			navy_experience = 25
-}
 
 	}
 	focus = {
 		id = TUR_Assert_Sovereignty
 		icon = GFX_The_Road_to_Independence
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_American_Ties
 		}
@@ -2240,17 +2455,16 @@ increase_Military_Unease = yes
 		y = 8
 			search_filters = { IC_FILTER }
 			completion_reward = {
+				set_country_flag = TUR_asserted_sovereignty
 				add_war_support = 0.03
-				custom_effect_tooltip = Increase_Domestic_Influence_TT
-				add_political_power = 50
-}
+				add_political_power = 25
+			}
 
 	}
 	focus = {
 		id = TUR_Treaties_of_Cooperation
- completion_reward = { }
 		icon = GFX_usa_50_encourage_american_corporate_investment
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_US_Bases_For_Protection
 		}
@@ -2260,22 +2474,39 @@ increase_Military_Unease = yes
 		x = 42
 		y = 9
 			search_filters = { IC_FILTER }
-			completion_reward = {
-				add_timed_idea = {
-					idea = American_Corporate_Investment
-					days = 3650
+			bypass = {
+				OR = {
+					NOT = { country_exists = USA }
+					has_war_with = USA
 				}
-				set_variable = { THIS.idea_len_@token:American_Corporate_Investment = 3650 }
-				set_variable = { THIS.idea_date_@token:American_Corporate_Investment = global.num_days }
-				add_research_slot = 1
-}
+			}
+			completion_reward = {
+				if = {
+					limit = { has_country_flag = TUR_US_bases_agreed }
+					add_timed_idea = {
+						idea = American_Corporate_Investment
+						days = 1825
+					}
+					set_variable = { THIS.idea_len_@token:American_Corporate_Investment = 1825 }
+					set_variable = { THIS.idea_date_@token:American_Corporate_Investment = global.num_days }
+					add_research_slot = 1
+				}
+				else = {
+					custom_effect_tooltip = TUR_no_bases_deal_tt
+					add_timed_idea = {
+						idea = American_Corporate_Investment
+						days = 730
+					}
+					set_variable = { THIS.idea_len_@token:American_Corporate_Investment = 730 }
+					set_variable = { THIS.idea_date_@token:American_Corporate_Investment = global.num_days }
+				}
+			}
 
 	}
 	focus = {
 		id = TUR_Join_CENTO
- completion_reward = { }
 		icon = GFX_usa_50_join_cento
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Treaties_of_Cooperation
 		}
@@ -2285,17 +2516,61 @@ increase_Military_Unease = yes
 			bypass = {
 				has_idea = CENTO_member
 			}
+			available = {
+				custom_trigger_tooltip = {
+					tooltip = TUR_pact_date_tt
+					date > 1954.4.1
+				}
+			}
 			completion_reward = {
-				add_ideas = CENTO_member
-}
+				set_country_flag = TUR_proposed_baghdad_pact
+				if = {
+					limit = {
+						any_country = {
+							has_idea = CENTO_member
+							NOT = { has_war_with = ROOT }
+						}
+					}
+					custom_effect_tooltip = TUR_ask_cento_member_tt
+					random_country = {
+						limit = {
+							has_idea = CENTO_member
+							NOT = { has_war_with = ROOT }
+						}
+						country_event = TUR_FOR.18
+					}
+				}
+				else_if = {
+					limit = {
+						country_exists = IRQ
+						IRQ = {
+							NOT = { has_war_with = ROOT }
+							NOT = { has_government = communism }
+						}
+					}
+					IRQ = { country_event = TUR_FOR.18 }
+				}
+				else_if = {
+					limit = {
+						country_exists = PAK
+						PAK = {
+							NOT = { has_war_with = ROOT }
+							NOT = { has_government = communism }
+						}
+					}
+					PAK = { country_event = TUR_FOR.18 }
+				}
+				else = {
+					custom_effect_tooltip = TUR_no_pact_partner_tt
+				}
+			}
 
 	}
 
 	focus = {
 		id = TUR_Mountain_Turks
- completion_reward = { }
 		icon = GFX_Liquidate_the_Greek_Mafia
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Kurdish_Question
 		}
@@ -2307,15 +2582,22 @@ increase_Military_Unease = yes
 
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_political_power = 75
-}
+				increase_cpi_policy = yes
+				Increase_Kurdish_Tensions = yes
+			}
+			ai_will_do = {
+				base = 1
+				modifier = {
+					has_game_rule = { rule = TUR_kurdish_question option = KURDISH_TOLERATION }
+					factor = 0
+				}
+			}
 
 	}
 	focus = {
 		id = TUR_New_Roads
- completion_reward = { }
 		icon = GFX_Pave_every_road
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Mountain_Turks
 		}
@@ -2326,6 +2608,7 @@ increase_Military_Unease = yes
 				every_owned_state = {
 					limit = {
 						has_dynamic_modifier = { modifier = kurdish_agitation }
+						is_controlled_by = ROOT
 					}
 					add_building_construction = {
 						type = state_infrastructure
@@ -2338,15 +2621,13 @@ increase_Military_Unease = yes
 						instant_build = yes
 					}
 				}
-
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Encouraged_Migration
- completion_reward = { }
 		icon = GFX_allow_jews_into_east_jerusalem
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Mountain_Turks
 		}
@@ -2356,19 +2637,18 @@ increase_Military_Unease = yes
 			completion_reward = {
 				add_timed_idea = {
 					idea = Encourage_Internal_Kurdish_Migration
-					days = 3650
+					days = 1825
 				}
-				set_variable = { THIS.idea_len_@token:Encourage_Internal_Kurdish_Migration = 3650 }
+				set_variable = { THIS.idea_len_@token:Encourage_Internal_Kurdish_Migration = 1825 }
 				set_variable = { THIS.idea_date_@token:Encourage_Internal_Kurdish_Migration = global.num_days }
 				Increase_Kurdish_Tensions = yes
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Suppressed_Kurdish_Identity
- completion_reward = { }
 		icon = GFX_Abolish_tribal_function
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_New_Roads
 		}
@@ -2387,9 +2667,8 @@ increase_Military_Unease = yes
 
 	focus = {
 		id = TUR_Contact_Kurdish_Leaders
- completion_reward = { }
 		icon = GFX_Normalize_the_system_KRD
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Kurdish_Question
 		}
@@ -2401,14 +2680,21 @@ increase_Military_Unease = yes
 			search_filters = { IC_FILTER }
 			completion_reward = {
 				add_stability = 0.02
-}
+				Decrease_Kurdish_Tensions = yes
+			}
+			ai_will_do = {
+				base = 1
+				modifier = {
+					has_game_rule = { rule = TUR_kurdish_question option = MOUNTAIN_TURKS }
+					factor = 0
+				}
+			}
 
 	}
 	focus = {
 		id = TUR_Tolerate_Local_Customs
- completion_reward = { }
 		icon = GFX_focus_tribal_politics
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Contact_Kurdish_Leaders
 		}
@@ -2423,9 +2709,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Prevent_Migration
- completion_reward = { }
 		icon = GFX_Take_out_local_collaborators
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Contact_Kurdish_Leaders
 		}
@@ -2435,19 +2720,18 @@ increase_Military_Unease = yes
 			completion_reward = {
 				add_timed_idea = {
 					idea = Prevent_Internal_Kurdish_Migration
-					days = 3650
+					days = 1825
 				}
-				set_variable = { THIS.idea_len_@token:Prevent_Internal_Kurdish_Migration = 3650 }
+				set_variable = { THIS.idea_len_@token:Prevent_Internal_Kurdish_Migration = 1825 }
 				set_variable = { THIS.idea_date_@token:Prevent_Internal_Kurdish_Migration = global.num_days }
 				Decrease_Kurdish_Tensions = yes
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Tolerated_Kurdish_Identity
- completion_reward = { }
 		icon = GFX_Legitimize_the_kurdish_state
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Tolerate_Local_Customs
 		}
@@ -2465,9 +2749,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Respond_Treaty_Guarantee
- completion_reward = { }
 		icon = GFX_cyprus_london_success
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Condemn_EOKA
 		}
@@ -2488,14 +2771,14 @@ increase_Military_Unease = yes
 			search_filters = { IC_FILTER }
 			completion_reward = {
 				country_event = TUR_CYPRUS.2
-}
+			}
+			ai_will_do = { base = 1 }
 
 	}
 	focus = {
 		id = TUR_Raise_Tariffs
- completion_reward = { }
 		icon = GFX_raise_terifs
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Modernize_Universities
 		}
@@ -2506,21 +2789,24 @@ increase_Military_Unease = yes
 		y = 9
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_timed_idea = {
-					idea = autarky
-					days = 1460
+				if = {
+					limit = { has_idea = autarky }
+					remove_ideas = autarky
 				}
-				set_variable = { THIS.idea_len_@token:autarky = 1460 }
-				set_variable = { THIS.idea_date_@token:autarky = global.num_days }
-				increase_tax_rate = yes
-}
+				add_timed_idea = {
+					idea = autarky2
+					days = 1095
+				}
+				set_variable = { THIS.idea_len_@token:autarky2 = 1095 }
+				set_variable = { THIS.idea_date_@token:autarky2 = global.num_days }
+				increase_corporate_tax_rate = yes
+			}
 
 	}
 	focus = {
 		id = TUR_Invest_New_Industries
- completion_reward = { }
 		icon = GFX_Modernize_Tooling
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Modernize_Universities
 		}
@@ -2528,29 +2814,33 @@ increase_Military_Unease = yes
 		y = 9
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = industrial_complex
-						level = 2
-						instant_build = yes
+				if = {
+					limit = { 340 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					340 = {
+						set_temp_variable = { development_progress_change = 15 }
+						cwic_add_development_progress = yes
 					}
 				}
-			add_tech_bonus = {
-				name = industrial_bonus
-				bonus = 1.5
-				uses = 2
-				category = industry
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+				add_tech_bonus = {
+					name = industrial_bonus
+					bonus = 0.5
+					uses = 1
+					category = industry
+				}
 			}
-}
 
 	}
 
 	focus = {
 		id = TUR_Upgrade_Ankara_Infrastructure
- completion_reward = { }
 		icon = GFX_Generic_Arab_Infrastructure
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Invest_New_Industries
 		}
@@ -2583,9 +2873,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Invest_Local_Arms_Industry
- completion_reward = { }
 		icon = GFX_Strip_Ankara_Arms_Industry
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Military_Exercises
 		}
@@ -2596,30 +2885,30 @@ increase_Military_Unease = yes
 		y = 10
 			search_filters = { IC_FILTER }
 			completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
+				increase_military_policy = yes
+				capital_scope = {
+					if = {
+						limit = {
+							free_building_slots = {
+								building = arms_factory
+								size > 0
+								include_locked = no
+							}
+						}
+						add_building_construction = {
+							type = arms_factory
+							level = 1
+							instant_build = yes
+						}
+					}
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
-			}
-}
 
 	}
 	focus = {
 		id = TUR_Currency_Issues
- completion_reward = { }
 		icon = GFX_usa_50_crash_british_economy
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Upgrade_Ankara_Infrastructure
 		}
@@ -2636,9 +2925,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Reduce_Tariffs
- completion_reward = { }
 		icon = GFX_lower_terifs
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Expand_Religious_Schools
 		}
@@ -2649,17 +2937,16 @@ increase_Military_Unease = yes
 		y = 9
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				increase_Inflation = yes
-
-	increase_Free_Market_Economy = yes
-}
+				set_temp_variable = { inflation_rate_change_temp = 1 }
+				cwic_modify_inflation_rate_effect = yes
+				step_towards_market = yes
+			}
 
 	}
 	focus = {
 		id = TUR_Complete_National_Highway
- completion_reward = { }
 		icon = GFX_usa_50_infrastructure_grants
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Expand_Religious_Schools
 		}
@@ -2667,21 +2954,24 @@ increase_Military_Unease = yes
 		y = 9
 			search_filters = { IC_FILTER }
 		completion_reward = {
-			every_owned_state = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+				every_owned_state = {
+					limit = {
+						is_core_of = ROOT
+						is_controlled_by = ROOT
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
 				}
 			}
-		}
 
 	}
 	focus = {
 		id = TUR_Import_New_Tractors
- completion_reward = { }
 		icon = GFX_Transform_machine_tractor_stations
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Complete_National_Highway
 		}
@@ -2692,28 +2982,21 @@ increase_Military_Unease = yes
 		y = 10
 			search_filters = { IC_FILTER }
 			completion_reward = {
-			add_tech_bonus = {
-				name = agri_tech_bonus
-				bonus = 1.25
-				uses = 1
-				category = agriculture
-			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+				add_tech_bonus = {
+					name = agri_tech_bonus
+					bonus = 0.5
+					uses = 1
+					category = agriculture
 				}
+				set_temp_variable = { food_production_factor_change = 0.05 }
+				cwic_add_food_production_factor = yes
 			}
-}
 
 	}
 	focus = {
 		id = TUR_New_Universities
- completion_reward = { }
 		icon = GFX_usa_50_provide_edu_adi
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Open_Private_Mines
 		}
@@ -2730,9 +3013,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Cash_Reserves_Dropping
- completion_reward = { }
 		icon = GFX_focus_economic_crash
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Import_New_Tractors
 		}
@@ -2749,9 +3031,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Economic_Planning_Board
- completion_reward = { }
 		icon = GFX_Planning_for_the_New_Economic_System
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Reform_Conscription
 		}
@@ -2762,15 +3043,20 @@ increase_Military_Unease = yes
 		y = 15
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_ideas = TUR_Economic_Planning_Board
-}
+				add_timed_idea = {
+					idea = TUR_Economic_Planning_Board
+					days = 1095
+				}
+				set_variable = { THIS.idea_len_@token:TUR_Economic_Planning_Board = 1095 }
+				set_variable = { THIS.idea_date_@token:TUR_Economic_Planning_Board = global.num_days }
+				step_towards_planned = yes
+			}
 
 	}
 	focus = {
 		id = TUR_Expand_Golcuk_Shipyards
- completion_reward = { }
 		icon = GFX_Drydock_Construction
-		cost = 10.00
+		cost = 8
 		prerequisite = {
 			focus = TUR_Reform_Conscription
 		}
@@ -2778,22 +3064,40 @@ increase_Military_Unease = yes
 		y = 15
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				340 = {
-					add_extra_state_shared_building_slots = 2
-					add_building_construction = {
-						type = dockyard
-						level = 2
-						instant_build = yes
+				if = {
+					limit = { 347 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					347 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+						if = {
+							limit = {
+								free_building_slots = {
+									building = dockyard
+									size > 0
+									include_locked = no
+								}
+							}
+							add_building_construction = {
+								type = dockyard
+								level = 1
+								instant_build = yes
+							}
+						}
 					}
 				}
-}
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
+				}
+			}
 
 	}
 	focus = {
 		id = TUR_Western_Europe_Tour
- completion_reward = { }
-		icon = GFX_Heal_European_relations
-		cost = 10.00
+		icon = GFX_western_cars
+		cost = 5
 		prerequisite = {
 			focus = TUR_Expand_Golcuk_Shipyards
 		}
@@ -2804,86 +3108,37 @@ increase_Military_Unease = yes
 		y = 16
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				TUR = {
+				every_country = {
+					limit = {
+						OR = {
+							tag = BEL
+							tag = HOL
+							tag = FRA
+							tag = ENG
+							tag = ITA
+							tag = WGR
+						}
+						NOT = { has_war_with = ROOT }
+					}
 					add_opinion_modifier = {
-						target = BEL
-						modifier = large_increase
+						target = ROOT
+						modifier = small_increase
+					}
+					ROOT = {
+						add_opinion_modifier = {
+							target = PREV
+							modifier = small_increase
+						}
 					}
 				}
-				BEL = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = HOL
-						modifier = large_increase
-					}
-				}
-				HOL = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = FRA
-						modifier = large_increase
-					}
-				}
-				FRA = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = ENG
-						modifier = large_increase
-					}
-				}
-				ENG = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = ITA
-						modifier = large_increase
-					}
-				}
-				ITA = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = WGR
-						modifier = large_increase
-					}
-				}
-				WGR = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-}
+				increase_credit_rating_progress = yes
+			}
 
 	}
 	focus = {
 		id = TUR_New_Power_Stations
- completion_reward = { }
 		icon = GFX_1st_Electric_Program
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Slight_Ease_Tariffs
 		}
@@ -2894,30 +3149,39 @@ increase_Military_Unease = yes
 		y = 16
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = fossil_fuel_powerplant
-						level = 1
-						instant_build = yes
+				if = {
+					limit = {
+						341 = {
+							is_owned_by = ROOT
+							is_controlled_by = ROOT
+							free_building_slots = {
+								building = fossil_fuel_powerplant
+								size > 0
+								include_locked = no
+							}
+						}
+					}
+					341 = {
+						add_building_construction = {
+							type = fossil_fuel_powerplant
+							level = 1
+							instant_build = yes
+						}
 					}
 				}
-				random_owned_controlled_state = {
-					add_extra_state_shared_building_slots = 1
-					add_building_construction = {
-						type = fossil_fuel_powerplant
-						level = 1
-						instant_build = yes
+				else = {
+					capital_scope = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
 					}
 				}
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Socialists_Growing
- completion_reward = { }
 		icon = GFX_Build_up_the_turkish_state
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Western_Europe_Tour
 		}
@@ -2934,9 +3198,8 @@ increase_Military_Unease = yes
 	}
 	focus = {
 		id = TUR_Rise_Political_Violence
- completion_reward = { }
-		icon = GFX_generic_violent_coup
-		cost = 10.00
+		icon = GFX_Loosen_Political_Censorship
+		cost = 5
 		prerequisite = {
 			focus = TUR_Send_Students_Abroad
 		}
@@ -2947,21 +3210,20 @@ increase_Military_Unease = yes
 		y = 15
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				add_political_power = 75
 				add_popularity = {
 					ideology = conservative
 					popularity = 0.03
 				}
 				add_war_support = 0.03
+				add_stability = -0.03
 				increase_Military_Unease = yes
-}
+			}
 
 	}
 	focus = {
 		id = TUR_New_Agricultural_Projects
- completion_reward = { }
 		icon = GFX_Increase_agricultural_investments
-		cost = 10.00
+		cost = 7
 		prerequisite = {
 			focus = TUR_Send_Students_Abroad
 		}
@@ -2969,38 +3231,26 @@ increase_Military_Unease = yes
 		y = 15
 			search_filters = { IC_FILTER }
 			completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+				if = {
+					limit = { 346 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					346 = {
+						terraforming_or_something_idk = yes
+					}
+				}
+				if = {
+					limit = { 344 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+					344 = {
+						set_temp_variable = { development_progress_change = 10 }
+						cwic_add_development_progress = yes
+					}
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
-				}
-			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
-				}
-			}
-}
 
 	}
 	focus = {
 		id = TUR_Loosen_Banking_Regulations
- completion_reward = { }
-		icon = GFX_nationalize_banks
-		cost = 10.00
+		icon = GFX_generic_focus_economics_market_screen
+		cost = 7
 		prerequisite = {
 			focus = TUR_New_Agricultural_Projects
 		}
@@ -3011,19 +3261,22 @@ increase_Military_Unease = yes
 		y = 16
 			search_filters = { IC_FILTER }
 		completion_reward = {
-			add_timed_idea = {
-				idea = PAK_Deregulation	#which should slightly increase construction speed of civil factories/infra
-				days = 1460
+				add_timed_idea = {
+					idea = PAK_Deregulation
+					days = 1460
+				}
+				set_variable = { THIS.idea_len_@token:PAK_Deregulation = 1460 }
+				set_variable = { THIS.idea_date_@token:PAK_Deregulation = global.num_days }
+				set_temp_variable = { inflation_rate_change_temp = 1 }
+				cwic_modify_inflation_rate_effect = yes
 			}
-		}
 
 
 	}
 	focus = {
 		id = TUR_Visit_Friendly_Muslim_States
- completion_reward = { }
 		icon = GFX_the_arab_federation
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Rebuild_Ottoman_Sites
 		}
@@ -3034,50 +3287,33 @@ increase_Military_Unease = yes
 		y = 16
 			search_filters = { IC_FILTER }
 			completion_reward = {
-				TUR = {
+				every_country = {
+					limit = {
+						OR = {
+							tag = PER
+							tag = OMA
+							tag = PAK
+						}
+						NOT = { has_war_with = ROOT }
+					}
 					add_opinion_modifier = {
-						target = PER
-						modifier = large_increase
+						target = ROOT
+						modifier = small_increase
+					}
+					ROOT = {
+						add_opinion_modifier = {
+							target = PREV
+							modifier = small_increase
+						}
 					}
 				}
-				PER = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = OMA
-						modifier = large_increase
-					}
-				}
-				OMA = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-				TUR = {
-					add_opinion_modifier = {
-						target = PAK
-						modifier = large_increase
-					}
-				}
-				PAK = {
-					add_opinion_modifier = {
-						target = TUR
-						modifier = large_increase
-					}
-				}
-}
+			}
 
 	}
 	focus = {
 		id = TUR_Send_Army_Against_Opposition
- completion_reward = { }
 		icon = GFX_usa_50_us_army
-		cost = 10.00
+		cost = 5
 		prerequisite = {
 			focus = TUR_Loosen_Banking_Regulations
 		}
@@ -3093,4 +3329,66 @@ increase_Military_Unease = yes
 
 	}
 
+	focus = {
+		id = TUR_Korean_Brigade
+		icon = GFX_Gre_send_support_Korea
+		cost = 5
+		prerequisite = {
+			focus = TUR_Foreign_Policy
+		}
+		x = 31
+		y = 7
+		search_filters = { IC_FILTER }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = TUR_uncom_open_tt
+				has_global_flag = UNCOM_active
+				has_country_flag = UNCOM_participant
+				country_exists = KOR
+			}
+			NOT = { has_war_with = KOR }
+			has_manpower > 4999
+			has_equipment = { infantry_equipment > 1999 }
+		}
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = TUR_korea_contingent_moot_tt
+				OR = {
+					has_country_flag = UNCOM_ground_done
+					has_global_flag = UNCOM_closed
+					AND = {
+						date > 1953.7.27
+						NOT = { has_global_flag = UNCOM_active }
+					}
+				}
+			}
+		}
+		completion_reward = {
+			set_country_flag = UNCOM_ground_done
+			set_country_flag = TUR_Korean_Brigade_Sent
+			add_to_variable = { global.UNCOM_ground_count = 1 }
+			add_manpower = -5000
+			KOR = {
+				add_manpower = 5000
+			}
+			send_equipment = {
+				equipment = infantry_equipment
+				amount = 2000
+				target = KOR
+			}
+			army_experience = 10
+			if = {
+				limit = { country_exists = USA }
+				USA = {
+					add_opinion_modifier = {
+						target = ROOT
+						modifier = small_increase
+					}
+				}
+			}
+		}
+		ai_will_do = {
+			base = 10
+		}
+	}
 }

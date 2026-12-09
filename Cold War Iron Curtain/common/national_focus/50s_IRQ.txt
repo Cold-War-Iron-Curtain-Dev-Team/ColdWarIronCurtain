@@ -10,13 +10,11 @@ focus_tree = {
 	default = no
 	focus = {
 		id = IRQ_the_hashemite_soveriegnty
-		completion_reward = {
-		}
 		icon = GFX_hashemite_iraq_goal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 8
 		y = 0
 		completion_reward = {
@@ -27,36 +25,36 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_exodus_of_the_jews
-		completion_reward = {
-		}
 		icon = GFX_Crackdown_on_Israeli_Emmigration
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 16
 		y = 0
 		available = {
-			always = no
+			date > 1950.3.1
 		}
 		completion_reward = {
-			add_political_power = 50
-			add_stability = -0.05
+			add_stability = -0.02
+			add_popularity = { ideology = nationalist popularity = 0.02 }
+			if = {
+				limit = { country_exists = ISR }
+				ISR = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
 		}
 	}
 	focus = {
 		id = IRQ_parliamentary_election
-		completion_reward = {
-		}
 		icon = GFX_new_democratic_elections
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 24
 		y = 0
 		available = {
-			date > 1953.05.02
+			date > 1953.1.1
 		}
 		completion_reward = {
 			add_timed_idea = {
@@ -69,84 +67,64 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_financial_managment
-		completion_reward = {
-		}
 		icon = GFX_ISR_Focus_Tax_Cuts
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		x = 48
 		y = 0
 		completion_reward = {
-			add_tech_bonus = {
-				bonus = 1
-				uses = 2
-				category = industry
+			if = {
+				limit = { check_variable = { development_level_value < 4 } }
+				set_temp_variable = { policy_level_target_temp = development_level_value }
+				add_to_temp_variable = { policy_level_target_temp = 1 }
+				cwic_set_development_policy = yes
 			}
 		}
 	}
 	focus = {
 		id = IRQ_increase_troops_in_palestine
-		completion_reward = {
-		}
 		icon = GFX_mass_conscription
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		x = 63
 		y = 0
 		completion_reward = {
-			781 = {
-				1303 = {
-					add_building_construction = {
-						type = bunker
-						level = 2
-						province = 7107
-						instant_build = yes
-					}
-				}
-				add_building_construction = {
-					type = bunker
-					level = 2
-					province = 1086
-					instant_build = yes
-				}
+			increase_military_policy = yes
+			if = {
+				limit = { country_exists = JOR }
+				JOR = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = JOR modifier = small_increase }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_unpopular_rule
-		completion_reward = {
-		}
-		icon = GFX_IntotheFlames
+		icon = GFX_generic_focus_politics_backroom_deal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_the_hashemite_soveriegnty
 		}
 		x = 5
 		y = 1
 		completion_reward = {
-			add_stability = -0.02
-			add_popularity = {
-				ideology = monarchism
-				popularity = 0.03
-			}
+			increase_cpi_policy = yes
+			add_popularity = { ideology = monarchism popularity = 0.03 }
 		}
 	}
 	focus = {
 		id = IRQ_denounce_the_constitution_union_party
-		completion_reward = {
-		}
 		icon = GFX_microphone
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_unpopular_rule
 		}
@@ -155,6 +133,13 @@ focus_tree = {
 		}
 		x = 0
 		y = 2
+		ai_will_do = {
+			base = 1
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 0.1
+			}
+		}
 		completion_reward = {
 			country_event = {
 				id = IRQ.9998
@@ -163,13 +148,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_support_the_constitutional_union_party
-		completion_reward = {
-		}
 		icon = GFX_new_democratic_elections
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_unpopular_rule
 		}
@@ -178,6 +161,13 @@ focus_tree = {
 		}
 		x = 4
 		y = 2
+		ai_will_do = {
+			base = 3
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 10
+			}
+		}
 		completion_reward = {
 			add_stability = 0.02
 			add_popularity = {
@@ -188,13 +178,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_crackdown_on_terrorism
-		completion_reward = {
-		}
-		icon = GFX_crackdown_on_terrorism
+		icon = GFX_crackdown_on_roma_people
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_unpopular_rule
 		}
@@ -202,47 +190,36 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			remove_ideas = idea_shia_revolts
+			add_popularity = { ideology = radical_shiaism popularity = -0.02 }
 		}
 	}
 	focus = {
 		id = IRQ_maintain_british_relations
-		completion_reward = {
-		}
 		icon = GFX_goal_ENG_deal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_the_hashemite_soveriegnty
 		}
 		x = 8
 		y = 1
 		completion_reward = {
-			ENG = {
-				add_opinion_modifier = {
-					target = IRQ
-					modifier = large_increase
-				}
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = ROOT modifier = medium_increase } }
+				add_opinion_modifier = { target = ENG modifier = medium_increase }
 			}
-			IRQ = {
-				add_opinion_modifier = {
-					target = ENG
-					modifier = large_increase
-				}
-			}
-			add_stability = .05
 		}
 	}
 	focus = {
 		id = IRQ_condemn_the_1949_agreements
-		completion_reward = {
-		}
-		icon = GFX_SwingtheSword
+		icon = GFX_Condemn_the_ottoman_empire
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = IRQ_maintain_british_relations
 		}
@@ -250,97 +227,77 @@ focus_tree = {
 		y = 2
 		completion_reward = {
 			add_threat = 1
-			add_war_support = 0.05
-			add_popularity = {
-				ideology = fascism
-				popularity = 0.02
-			}
-			add_popularity = {
-				ideology = nationalist
-				popularity = 0.02
-			}
+			add_war_support = 0.03
+			add_popularity = { ideology = nationalist popularity = 0.02 }
 		}
 	}
 	focus = {
 		id = IRQ_restrict_israeli_recognition
-		completion_reward = {
-		}
 		icon = GFX_goal_ISR_Crush
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = IRQ_condemn_the_1949_agreements
 		}
 		x = 7
 		y = 3
 		completion_reward = {
-			ISR = {
-				add_opinion_modifier = {
-					target = IRQ
-					modifier = condemn_aggression
-				}
-			}
-			IRQ = {
-				add_opinion_modifier = {
-					target = ISR
-					modifier = condemn_aggression
-				}
+			if = {
+				limit = { country_exists = ISR }
+				ISR = { add_opinion_modifier = { target = ROOT modifier = condemn_aggression } }
+				add_opinion_modifier = { target = ISR modifier = condemn_aggression }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_negotiate_with_the_populace
-		completion_reward = {
-		}
 		icon = GFX_Protest_in_favor_of_Cyprus
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_condemn_the_1949_agreements
 		}
 		x = 9
 		y = 3
 		completion_reward = {
-			add_political_power = 100
+			increase_welfare_rate = yes
 			add_stability = 0.02
 		}
 	}
 	focus = {
 		id = IRQ_sign_oil_agreements
-		completion_reward = {
-		}
 		icon = GFX_NorthernGas
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = IRQ_the_hashemite_soveriegnty
 		}
 		x = 11
 		y = 1
 		completion_reward = {
-			813 = {
-				add_resource = {
-					type = oil
-					amount = 15
+			custom_effect_tooltip = IRQ_fifty_fifty_tt
+			increase_corporate_tax_rate = yes
+			if = {
+				limit = { 813 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				813 = {
+					add_resource = { type = oil amount = 6 }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_host_the_iraqi_central_league_game
-		completion_reward = {
-		}
 		icon = GFX_iraqsoccer
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = IRQ_sign_oil_agreements
 		}
@@ -354,31 +311,29 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_establish_the_university_of_baghdad
-		completion_reward = {
-		}
 		icon = GFX_Found_IKY
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_sign_oil_agreements
 		}
 		x = 12
 		y = 2
 		completion_reward = {
-			add_research_slot = 1
+			increase_education_rate = yes
+			set_temp_variable = { college_change = 2 }
+			nep_ed_increase_college = yes
 		}
 	}
 	focus = {
 		id = IRQ_arabize_kirkuk
-		completion_reward = {
-		}
 		icon = GFX_focus_internal_dissent
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_host_the_iraqi_central_league_game
 			focus = IRQ_establish_the_university_of_baghdad
@@ -386,93 +341,118 @@ focus_tree = {
 		x = 11
 		y = 3
 		completion_reward = {
-			811 = {
-				add_manpower = 25000
+			if = {
+				limit = { 811 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				811 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
-			add_political_power = 100
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			add_stability = -0.02
 		}
 	}
 	focus = {
 		id = IRQ_force_civil_service
-		completion_reward = {
-		}
-		icon = GFX_ISR_rotary_phones
+		icon = GFX_Seperate_Civil_Service
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_arabize_kirkuk
 		}
 		x = 11
 		y = 4
 		completion_reward = {
-			add_ideas = idea_forced_labor_in_kirkuk
+			add_timed_idea = { idea = idea_forced_labor_in_kirkuk days = 730 }
+			set_variable = { THIS.idea_len_@token:idea_forced_labor_in_kirkuk = 730 }
+			set_variable = { THIS.idea_date_@token:idea_forced_labor_in_kirkuk = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_countering_operation_ezrah
-		completion_reward = {
-		}
 		icon = GFX_FocusFairTrials
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_exodus_of_the_jews
 		}
 		x = 16
 		y = 1
 		completion_reward = {
-			add_ideas = idea_countering_operation_ezrah
+			add_timed_idea = { idea = idea_countering_operation_ezrah days = 365 }
+			set_variable = { THIS.idea_len_@token:idea_countering_operation_ezrah = 365 }
+			set_variable = { THIS.idea_date_@token:idea_countering_operation_ezrah = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_financial_gains_from_AJJDC
-		completion_reward = {
-		}
 		icon = GFX_Business_Bills
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_countering_operation_ezrah
 		}
 		x = 14
 		y = 2
 		completion_reward = {
-			add_ideas = idea_AJJDC_gains
+			custom_effect_tooltip = IRQ_frozen_assets_tt
+			if = {
+				limit = { 291 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				291 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { country_exists = ISR }
+				ISR = { add_opinion_modifier = { target = ROOT modifier = small_decrease } }
+			}
 		}
 	}
 	focus = {
 		id = IRQ_crackdown_on_airlift_operations
-		completion_reward = {
-		}
 		icon = GFX_operationezrainiraq
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_countering_operation_ezrah
 		}
 		x = 16
 		y = 2
 		completion_reward = {
-			add_ideas = idea_air_crackdowns
+			add_timed_idea = { idea = idea_air_crackdowns days = 365 }
+			set_variable = { THIS.idea_len_@token:idea_air_crackdowns = 365 }
+			set_variable = { THIS.idea_date_@token:idea_air_crackdowns = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_reverse_ban_on_jewish_emmigration
-		completion_reward = {
-		}
 		icon = GFX_Freedom2
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_financial_gains_from_AJJDC
 			focus = IRQ_crackdown_on_airlift_operations
@@ -480,38 +460,42 @@ focus_tree = {
 		x = 15
 		y = 3
 		completion_reward = {
-			291 = {
-				add_manpower = -120000
+			291 = { add_manpower = -120000 }
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+			}
+			if = {
+				limit = { country_exists = ISR }
+				ISR = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_mass_arrests
-		completion_reward = {
-		}
-		icon = GFX_LittleGreenMen
+		icon = GFX_SOV_Mass_Arrests_of_Corrupted_Officials
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_countering_operation_ezrah
 		}
 		x = 18
 		y = 2
 		completion_reward = {
-			add_ideas = gulag_politic
+			add_timed_idea = { idea = gulag_politic days = 365 }
+			set_variable = { THIS.idea_len_@token:gulag_politic = 365 }
+			set_variable = { THIS.idea_date_@token:gulag_politic = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_iraqi_secret_services
-		completion_reward = {
-		}
 		icon = GFX_detective_iraq
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_crackdown_on_airlift_operations
 			focus = IRQ_mass_arrests
@@ -519,18 +503,18 @@ focus_tree = {
 		x = 17
 		y = 3
 		completion_reward = {
-			add_ideas = police_state
+			add_timed_idea = { idea = police_state days = 730 }
+			set_variable = { THIS.idea_len_@token:police_state = 730 }
+			set_variable = { THIS.idea_date_@token:police_state = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_denounce_israeli_spying_activities
-		completion_reward = {
-		}
 		icon = GFX_Crush_Israel
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = IRQ_iraqi_secret_services
 			focus = IRQ_reverse_ban_on_jewish_emmigration
@@ -538,24 +522,15 @@ focus_tree = {
 		x = 16
 		y = 4
 		completion_reward = {
-			ISR = {
-				add_opinion_modifier = {
-					target = IRQ
-					modifier = condemn_aggression
-				}
-			}
-			IRQ = {
-				add_opinion_modifier = {
-					target = ISR
-					modifier = condemn_aggression
-				}
+			if = {
+				limit = { country_exists = ISR }
+				ISR = { add_opinion_modifier = { target = ROOT modifier = condemn_aggression } }
+				add_opinion_modifier = { target = ISR modifier = condemn_aggression }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_coronation_of_faisal_ii
-		completion_reward = {
-		}
 		icon = GFX_Guy_coronation
 		search_filters = {
 			IC_FILTER
@@ -567,20 +542,23 @@ focus_tree = {
 		x = 24
 		y = 1
 		available = {
-			always = no
+			custom_trigger_tooltip = {
+				tooltip = autocompleted_by_event
+				always = no
+			}
 		}
 		completion_reward = {
+			add_stability = 0.03
+			add_popularity = { ideology = monarchism popularity = 0.03 }
 		}
 	}
 	focus = {
 		id = IRQ_the_journey_of_al_ayoubi
-		completion_reward = {
-		}
 		icon = GFX_alyoubimisiion
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_coronation_of_faisal_ii
 		}
@@ -594,108 +572,96 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_founding_of_the_baghdad_pact
-		completion_reward = {
-		}
 		icon = GFX_baghdad_pact
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_the_journey_of_al_ayoubi
 		}
 		x = 21
 		y = 3
+		available = {
+			date > 1955.2.1
+		}
+		bypass = {
+			has_idea = CENTO_member
+		}
 		completion_reward = {
 			set_global_flag = Baghdad_Pact_Founded
-			country_event = CENTO.1
 			add_ideas = CENTO_member
-			ENG = {
-				add_ideas = CENTO_member
-			}
-			TUR = {
-				add_ideas = CENTO_member
-			}
-			PER = {
-				add_ideas = CENTO_member
-			}
-			PAK = {
-				add_ideas = CENTO_member
+			country_event = CENTO.1
+			custom_effect_tooltip = IRQ_baghdad_pact_invite_tt
+			every_country = {
+				limit = {
+					OR = {
+						tag = TUR
+						tag = ENG
+						tag = PAK
+						tag = PER
+					}
+					NOT = { has_idea = CENTO_member }
+					NOT = { has_war_with = ROOT }
+				}
+				country_event = { id = IRQ.9971 days = 3 }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_purge_soviet_influence
-		completion_reward = {
-		}
 		icon = GFX_goal_SOV_Crush
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_founding_of_the_baghdad_pact
 		}
 		x = 20
 		y = 4
 		completion_reward = {
-			SOV = {
-				add_opinion_modifier = {
-					target = IRQ
-					modifier = condemn_aggression
-				}
+			set_country_flag = IRQ_broke_with_moscow
+			custom_effect_tooltip = IRQ_broke_with_moscow_tt
+			add_popularity = { ideology = communism popularity = -0.02 }
+			if = {
+				limit = { country_exists = SOV }
+				SOV = { add_opinion_modifier = { target = ROOT modifier = condemn_aggression } }
+				add_opinion_modifier = { target = SOV modifier = condemn_aggression }
 			}
-			IRQ = {
-				add_opinion_modifier = {
-					target = SOV
-					modifier = condemn_aggression
-				}
-			}
-			add_stability = 0.02
 		}
 	}
 	focus = {
 		id = IRQ_denounce_british_presence_in_the_suez_crisis
-		completion_reward = {
-		}
 		icon = GFX_Crush_England
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = IRQ_purge_soviet_influence
 		}
 		x = 20
 		y = 5
+		available = {
+			date > 1956.10.29
+		}
 		completion_reward = {
-			ENG = {
-				add_opinion_modifier = {
-					target = IRQ
-					modifier = condemn_aggression
-				}
-			}
-			IRQ = {
-				add_opinion_modifier = {
-					target = ENG
-					modifier = condemn_aggression
-				}
-			}
-			add_popularity = {
-				ideology = nationalist
-				popularity = 0.02
+			add_popularity = { ideology = nationalist popularity = 0.02 }
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = ROOT modifier = medium_decrease } }
+				add_opinion_modifier = { target = ENG modifier = medium_decrease }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_local_democratic_elections
-		completion_reward = {
-		}
 		icon = GFX_ISR_Lift_Martial_Law
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_founding_of_the_baghdad_pact
 		}
@@ -719,13 +685,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_crackdown_on_pachachi
-		completion_reward = {
-		}
 		icon = GFX_TheNoose
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = IRQ_local_democratic_elections
 		}
@@ -737,13 +701,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_forcefully_remove_british_influence
-		completion_reward = {
-		}
 		icon = GFX_british_influence_in_iraq
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_crackdown_on_pachachi
 			focus = IRQ_denounce_british_presence_in_the_suez_crisis
@@ -752,95 +714,118 @@ focus_tree = {
 		y = 6
 		completion_reward = {
 			remove_ideas = idea_british_pressure
+			if = {
+				limit = { check_variable = { Sphere_Leader = ENG.id } }
+				remove_from_sphere = yes
+			}
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+			}
 		}
 	}
 	focus = {
 		id = IRQ_establish_the_reconstruction_sector
-		completion_reward = {
-		}
 		icon = GFX_Industrial_Articles
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = IRQ_coronation_of_faisal_ii
 		}
 		x = 26
 		y = 2
 		completion_reward = {
-			941 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+			if = {
+				limit = { 938 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				938 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
-				add_extra_state_shared_building_slots = 2
 			}
-			938 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 2
-					instant_build = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
 				}
-				add_extra_state_shared_building_slots = 2
+			}
+			if = {
+				limit = { 941 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				941 = {
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 15 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_new_palaces
-		completion_reward = {
-		}
 		icon = GFX_New_Palaces
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_establish_the_reconstruction_sector
 		}
 		x = 24
 		y = 3
 		completion_reward = {
-			add_offsite_building = {
-				type = industrial_complex
-				level = 1
+			if = {
+				limit = { 291 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				291 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			set_temp_variable = { corruption_change_temp = 0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
 		id = IRQ_vast_infastructure_project
-		completion_reward = {
-		}
 		icon = GFX_FocusBuildRoads
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_establish_the_reconstruction_sector
 		}
 		x = 26
 		y = 3
 		completion_reward = {
-			291 = {
-				add_building_construction = {
-					type = infrastructure
-					level = 3
-					instant_build = yes
+			if = {
+				limit = { 291 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				291 = {
+					add_building_construction = { type = infrastructure level = 2 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_work_with_aramco
-		completion_reward = {
-		}
 		icon = GFX_Aramco_Deal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_new_palaces
 			focus = IRQ_vast_infastructure_project
@@ -848,66 +833,82 @@ focus_tree = {
 		x = 25
 		y = 4
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_resource = {
-					type = oil
-					amount = 13
+			if = {
+				limit = { 811 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				811 = {
+					add_resource = { type = oil amount = 5 }
 				}
+			}
+			if = {
+				limit = { country_exists = SAU }
+				SAU = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = SAU modifier = small_increase }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_northern_dam_constructions
-		completion_reward = {
-		}
 		icon = GFX_Hydroelectric_Dam_Development
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = IRQ_work_with_aramco
 		}
 		x = 25
 		y = 5
 		completion_reward = {
-			676 = {
-				add_building_construction = {
-					type = infrastructure
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 676 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				676 = {
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
 				}
-				add_building_construction = { type = renewable_powerplant level = 5 instant_build = yes }
+			}
+			if = {
+				limit = {
+					676 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = renewable_powerplant size > 0 }
+					}
+				}
+				676 = {
+					add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = renewable_powerplant size > 0 } }
+					add_building_construction = { type = renewable_powerplant level = 1 instant_build = yes }
+				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_the_baghdad_international_fair
-		completion_reward = {
-		}
 		icon = GFX_Pioneer_Organization
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_establish_the_reconstruction_sector
 		}
 		x = 28
 		y = 3
 		completion_reward = {
-			add_research_slot = 1
+			set_temp_variable = { ci_light = 1 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
 		id = IRQ_state_funded_programs
-		completion_reward = {
-		}
 		icon = GFX_ReopentheStockMarkets
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_the_baghdad_international_fair
 			focus = IRQ_vast_infastructure_project
@@ -915,129 +916,144 @@ focus_tree = {
 		x = 27
 		y = 4
 		completion_reward = {
-			add_ideas = idea_state_funded_programs
+			increase_welfare_rate = yes
+			increase_healthcare_rate = yes
 		}
 	}
 	focus = {
 		id = IRQ_build_new_public_institutions
-		completion_reward = {
-		}
 		icon = GFX_UndergroundPolitics
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_state_funded_programs
 		}
 		x = 27
 		y = 5
 		completion_reward = {
-			add_political_power = 100
+			increase_service_policy = yes
 			add_stability = 0.02
 		}
 	}
 	focus = {
 		id = IRQ_establish_a_new_ministry
-		completion_reward = {
-		}
 		icon = GFX_FocusFairTrials
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_coronation_of_faisal_ii
 		}
 		x = 30
 		y = 2
 		completion_reward = {
-			add_timed_idea = {
-				idea = idea_new_ministers
-				days = 45
-			}
-			set_variable = { THIS.idea_len_@token:idea_new_ministers = 45 }
+			add_timed_idea = { idea = idea_new_ministers days = 180 }
+			set_variable = { THIS.idea_len_@token:idea_new_ministers = 180 }
 			set_variable = { THIS.idea_date_@token:idea_new_ministers = global.num_days }
+			set_temp_variable = { corruption_change_temp = -0.02 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
 		id = IRQ_dissolute_the_national_congress_union_party
-		completion_reward = {
-		}
 		icon = GFX_CrushResistance
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_establish_a_new_ministry
 		}
 		x = 30
 		y = 3
 		completion_reward = {
-			add_political_power = 100
+			add_popularity = { ideology = conservative popularity = 0.03 }
+			add_popularity = { ideology = nationalist popularity = -0.02 }
+			add_popularity = { ideology = Social_Democratic popularity = -0.02 }
+			add_stability = -0.02
 		}
 	}
 	focus = {
 		id = IRQ_promote_arab_unity
-		completion_reward = {
-		}
 		icon = GFX_PAL_Icon_Nakba
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_coronation_of_faisal_ii
 		}
 		x = 34
 		y = 2
 		completion_reward = {
-			add_stability = 0.02
-			add_political_power = 15
-			add_popularity = {
-				ideology = nationalist
-				popularity = 0.02
+			add_popularity = { ideology = nationalist popularity = 0.02 }
+			if = {
+				limit = { country_exists = JOR }
+				JOR = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = JOR modifier = small_increase }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_formalise_arab_federation
-		completion_reward = {
-		}
 		icon = GFX_Arab_Federation
 		available = {
-			always = no
+			has_government = monarchism
+			custom_trigger_tooltip = {
+				tooltip = IRQ_federation_available_tt
+				date > 1958.1.1
+				country_exists = JOR
+				JOR = {
+					has_government = monarchism
+					is_subject = no
+					NOT = { has_war_with = ROOT }
+				}
+				NOT = { has_country_flag = IRQ_arab_federation_declined }
+			}
 		}
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 0
+		cost = 5
 		prerequisite = {
 			focus = IRQ_promote_arab_unity
 		}
 		x = 34
 		y = 3
 		completion_reward = {
-			custom_effect_tooltip = IRQ_formalise_arab_federation_tooltip
+			custom_effect_tooltip = IRQ_formalise_arab_federation_tt
+			if = {
+				limit = {
+					NOT = { has_country_flag = Hashemite_Arab_Federation }
+					NOT = { has_country_flag = IRQ_federation_proposed }
+				}
+				set_country_flag = IRQ_federation_proposed
+				JOR = { country_event = { id = IRQ.9991 days = 2 } }
+			}
 		}
 	}
 	focus = {
 		id = IRQ_inspire_revolt_in_hejaz
-		completion_reward = {
-		}
 		icon = GFX_Hashemite_Arabia_goal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_formalise_arab_federation
 		}
 		x = 33
 		y = 4
 		available = {
-			date > 1959.01.01
+			date > 1959.1.1
+			country_exists = SAU
+			custom_trigger_tooltip = {
+				tooltip = IRQ_federation_formed_tt
+				has_country_flag = Hashemite_Arab_Federation
+			}
 		}
 		completion_reward = {
 			country_event = IRQ.9901
@@ -1082,13 +1098,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_Integrate_Hashemite_Arabia_into_the_Federation
-		completion_reward = {
-		}
 		icon = GFX_Army_Officers_Coup_Attempt
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_inspire_revolt_in_hejaz
 		}
@@ -1125,13 +1139,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_hashemite_reentry_into_syria
-		completion_reward = {
-		}
 		icon = GFX_focus_puppet_monarchy
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_formalise_arab_federation
 		}
@@ -1154,242 +1166,212 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_milk_new_demands
-		completion_reward = {
-		}
 		icon = GFX_oil
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_financial_managment
 		}
 		x = 42
 		y = 1
 		completion_reward = {
-			291 = {
-				add_resource = {
-					type = oil
-					amount = 8
+			if = {
+				limit = { 811 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				811 = {
+					add_resource = { type = oil amount = 8 }
 				}
 			}
-			812 = {
-				add_resource = {
-					type = oil
-					amount = 8
-				}
-			}
-			813 = {
-				add_resource = {
-					type = oil
-					amount = 8
+			if = {
+				limit = { 813 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				813 = {
+					add_resource = { type = oil amount = 4 }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_creation_of_a_large_public_sector
-		completion_reward = {
-		}
 		icon = GFX_Cement
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_milk_new_demands
 		}
 		x = 41
 		y = 2
 		completion_reward = {
-			add_ideas = activate_capitalism
+			step_towards_public = yes
+			increase_service_policy = yes
 		}
 	}
 	focus = {
 		id = IRQ_oil_interest
-		completion_reward = {
-		}
 		icon = GFX_NorthernGas
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_creation_of_a_large_public_sector
 		}
 		x = 39
 		y = 3
 		completion_reward = {
-			811 = {
-				add_resource = {
-					type = oil
-					amount = 1
+			if = {
+				limit = { 811 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				811 = {
+					add_resource = { type = oil amount = 4 }
 				}
 			}
-			676 = {
-				add_resource = {
-					type = oil
-					amount = 2
+			if = {
+				limit = { 676 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				676 = {
+					add_resource = { type = oil amount = 3 }
 				}
 			}
-			291 = {
-				add_resource = {
-					type = oil
-					amount = 5
-				}
-			}
-			812 = {
-				add_resource = {
-					type = oil
-					amount = 5
-				}
-			}
-			813 = {
-				add_resource = {
-					type = oil
-					amount = 5
+			if = {
+				limit = { 813 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				813 = {
+					add_resource = { type = oil amount = 4 }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_higher_oil_production
-		completion_reward = {
-		}
 		icon = GFX_goal_oil
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_oil_interest
 		}
 		x = 37
 		y = 4
 		completion_reward = {
-			811 = {
-				add_resource = {
-					type = oil
-					amount = 3
+			if = {
+				limit = { 811 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				811 = {
+					add_resource = { type = oil amount = 4 }
 				}
 			}
-			676 = {
-				add_resource = {
-					type = oil
-					amount = 3
-				}
-			}
-			291 = {
-				add_resource = {
-					type = oil
-					amount = 5
-				}
-			}
-			812 = {
-				add_resource = {
-					type = oil
-					amount = 5
-				}
-			}
-			813 = {
-				add_resource = {
-					type = oil
-					amount = 4
+			if = {
+				limit = { 813 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				813 = {
+					add_resource = { type = oil amount = 4 }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_silo_construction
-		completion_reward = {
-		}
 		icon = GFX_goal_oil_derrick
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_higher_oil_production
 		}
 		x = 38
 		y = 5
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = fuel_silo
-					level = 2
-					instant_build = yes
+			if = {
+				limit = {
+					291 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = fuel_silo size > 0 }
+					}
+				}
+				291 = {
+					add_building_construction = { type = fuel_silo level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = fuel_silo size > 0 } }
+					add_building_construction = { type = fuel_silo level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_increase_oil_prices
-		completion_reward = {
-		}
 		icon = GFX_goal_Further_Oil
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_oil_interest
 		}
 		x = 41
 		y = 4
 		completion_reward = {
-			capital_scope = {
-				add_building_construction = {
-					type = office_park
-					level = 2
-					instant_build = yes
+			if = {
+				limit = { 291 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				291 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
 			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			set_temp_variable = { inflation_rate_change_temp = 1 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	focus = {
 		id = IRQ_increase_electric_consumption
-		completion_reward = {
-		}
 		icon = GFX_electrify_iraq
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_increase_oil_prices
 		}
 		x = 40
 		y = 5
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = fossil_fuel_powerplant
-					level = 1
-					instant_build = yes
+			if = {
+				limit = {
+					291 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = fossil_fuel_powerplant size > 0 }
+					}
+				}
+				291 = {
+					add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes }
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = fossil_fuel_powerplant
-					level = 1
-					instant_build = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = fossil_fuel_powerplant size > 0 } }
+					add_building_construction = { type = fossil_fuel_powerplant level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_introduce_american_oil_companies
-		completion_reward = {
-		}
 		icon = GFX_goal_USA_deal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_increase_electric_consumption
 			focus = IRQ_silo_construction
@@ -1397,104 +1379,111 @@ focus_tree = {
 		x = 39
 		y = 6
 		completion_reward = {
-			812 = {
-				add_building_construction = {
-					type = synthetic_refinery
-					level = 1
-					instant_build = yes
+			if = {
+				limit = {
+					291 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = synthetic_refinery size > 0 }
+					}
 				}
-				add_extra_state_shared_building_slots = 1
+				291 = {
+					add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+				}
 			}
-			capital_scope = {
-				add_building_construction = {
-					type = synthetic_refinery
-					level = 1
-					instant_build = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = synthetic_refinery size > 0 } }
+					add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
 				}
-				add_extra_state_shared_building_slots = 1
+			}
+			if = {
+				limit = { country_exists = USA }
+				USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = USA modifier = small_increase }
 			}
 		}
 	}
 	focus = {
 		id = IRQ_provide_capital_to_IPC
-		completion_reward = {
-		}
 		icon = GFX_Cash_and_Carry
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_introduce_american_oil_companies
 		}
 		x = 41
 		y = 7
 		completion_reward = {
+			decrease_corporate_tax_rate = yes
 			add_tech_bonus = {
 				name = rgo_bonus
-				bonus = 1.25
-				uses = 2
+				bonus = 0.5
+				uses = 1
 				category = rgo
 			}
 		}
 	}
 	focus = {
 		id = IRQ_increase_manufactured_goods_development
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_industry_3
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_milk_new_demands
 		}
 		x = 43
 		y = 2
 		completion_reward = {
-			add_tech_bonus = {
-				name = industrial_bonus
-				bonus = 1.25
-				uses = 2
-				category = industry
-			}
+			set_temp_variable = { ci_light = 1 }
+			set_temp_variable = { ci_basic_out = 0.03 }
+			cwic_add_consumer_industry = yes
 		}
 	}
 	focus = {
 		id = IRQ_agricultural_hub
-		completion_reward = {
-		}
 		icon = GFX_Agriculture
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_increase_manufactured_goods_development
 		}
 		x = 45
 		y = 3
 		completion_reward = {
-			capital_scope = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 2
-					instant_build = yes
+			if = {
+				limit = {
+					291 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = agri_industrial_complex size > 0 }
+					}
+				}
+				291 = {
+					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = agri_industrial_complex size > 0 } }
+					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_state_provided_tools
-		completion_reward = {
-		}
 		icon = GFX_Backyard_Furnaces
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_agricultural_hub
 		}
@@ -1511,68 +1500,80 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_green_revolution
-		completion_reward = {
-		}
 		icon = GFX_focus_agriculture_3
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_agricultural_hub
 		}
 		x = 47
 		y = 4
 		completion_reward = {
-			add_timed_idea = {
-				idea = agriculture
-				days = 1825
-			}
-			set_variable = { THIS.idea_len_@token:agriculture = 1825 }
+			add_timed_idea = { idea = agriculture days = 1095 }
+			set_variable = { THIS.idea_len_@token:agriculture = 1095 }
 			set_variable = { THIS.idea_date_@token:agriculture = global.num_days }
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = {
+					812 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = agri_industrial_complex size > 0 }
+					}
+				}
+				812 = {
+					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = agri_industrial_complex size > 0 } }
+					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_modern_irrigation
-		completion_reward = {
-		}
 		icon = GFX_Irrigation_Pipes
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = IRQ_state_provided_tools
 		}
 		x = 44
 		y = 5
 		completion_reward = {
-			every_owned_state = {
-				add_building_construction = {
-					type = water_infrastructure
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 291 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				291 = {
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { 812 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				812 = {
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = { 813 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				813 = {
+					add_building_construction = { type = water_infrastructure level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_import_fertilizers
-		completion_reward = {
-		}
 		icon = GFX_Agriculture_2
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_green_revolution
 		}
@@ -1589,13 +1590,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_boost_grain_production
-		completion_reward = {
-		}
-		icon = GFX_AUS_agriculture
+		icon = GFX_generic_focus_agriculture_farm_ledger
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_import_fertilizers
 			focus = IRQ_modern_irrigation
@@ -1603,57 +1602,53 @@ focus_tree = {
 		x = 45
 		y = 6
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = {
+					676 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = agri_industrial_complex size > 0 }
+					}
+				}
+				676 = {
+					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 1
-				add_building_construction = {
-					type = agri_industrial_complex
-					level = 1
-					instant_build = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = agri_industrial_complex size > 0 } }
+					add_building_construction = { type = agri_industrial_complex level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_decrease_communist_insurgency
-		completion_reward = {
-		}
 		icon = GFX_OustCommunists
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_boost_grain_production
 		}
 		x = 45
 		y = 7
 		completion_reward = {
-			add_timed_idea = {
-				idea = death_squads
-				days = 1825
-			}
-			set_variable = { THIS.idea_len_@token:death_squads = 1825 }
-			set_variable = { THIS.idea_date_@token:death_squads = global.num_days }
-			add_ideas = communism_banned
+			add_timed_idea = { idea = communism_banned days = 1460 }
+			set_variable = { THIS.idea_len_@token:communism_banned = 1460 }
+			set_variable = { THIS.idea_date_@token:communism_banned = global.num_days }
+			add_popularity = { ideology = communism popularity = -0.03 }
+			increase_cpi_policy = yes
 		}
 	}
 	focus = {
 		id = IRQ_infastructure_expedition
-		completion_reward = {
-		}
 		icon = GFX_FocusBuildRailroads
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = IRQ_financial_managment
 		}
@@ -1670,142 +1665,202 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_rural_infastructure
-		completion_reward = {
-		}
-		icon = GFX_Focus_RuralHousing
+		icon = GFX_Denounce_austrian_division
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_infastructure_expedition
 		}
 		x = 51
 		y = 2
 		completion_reward = {
-			add_timed_idea = {
-				idea = rural_development_spirit
-				days = 1825
+			if = {
+				limit = { 676 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				676 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
-			set_variable = { THIS.idea_len_@token:rural_development_spirit = 1825 }
-			set_variable = { THIS.idea_date_@token:rural_development_spirit = global.num_days }
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { 812 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				812 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 	}
 	focus = {
 		id = IRQ_invest_agrarian_schools
-		completion_reward = {
-		}
 		icon = GFX_universities
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_rural_infastructure
 		}
 		x = 50
 		y = 3
 		completion_reward = {
-			add_ideas = more_escuelas
+			set_temp_variable = { literate_change = 3 }
+			nep_ed_increase_literate = yes
 		}
 	}
 	focus = {
 		id = IRQ_encourage_a_sizable_household
-		completion_reward = {
-		}
 		icon = GFX_middle_class_power
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_rural_infastructure
 		}
 		x = 52
 		y = 3
 		completion_reward = {
-			add_timed_idea = {
-				idea = encourage_higher_birthrates
-				days = 1825
-			}
-			set_variable = { THIS.idea_len_@token:encourage_higher_birthrates = 1825 }
+			add_timed_idea = { idea = encourage_higher_birthrates days = 730 }
+			set_variable = { THIS.idea_len_@token:encourage_higher_birthrates = 730 }
 			set_variable = { THIS.idea_date_@token:encourage_higher_birthrates = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_urban_investments
-		completion_reward = {
-		}
 		icon = GFX_Urbanisation
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_infastructure_expedition
 		}
 		x = 55
 		y = 2
 		completion_reward = {
-			add_timed_idea = {
-				idea = urban_planning
-				days = 1625
+			if = {
+				limit = { 291 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				291 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
-			set_variable = { THIS.idea_len_@token:urban_planning = 1625 }
-			set_variable = { THIS.idea_date_@token:urban_planning = global.num_days }
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			if = {
+				limit = { 813 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				813 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
+			}
 		}
 	}
 	focus = {
 		id = IRQ_rebrand_iraqi_banks
-		completion_reward = {
-		}
 		icon = GFX_rebrandbanks
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_urban_investments
 		}
 		x = 54
 		y = 3
 		completion_reward = {
-			add_ideas = national_bank
+			set_temp_variable = { Credit_Progress_Adjuster = 10 }
+			increase_credit_rating_progress = yes
+			set_temp_variable = { inflation_rate_change_temp = -1 }
+			cwic_modify_inflation_rate_effect = yes
 		}
 	}
 	focus = {
 		id = IRQ_encourage_transport
-		completion_reward = {
-		}
 		icon = GFX_focus_auto_industry
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_urban_investments
 		}
 		x = 56
 		y = 3
 		completion_reward = {
-			every_owned_state = {
-				add_building_construction = {
-					type = state_infrastructure
-					level = 1
-					instant_build = yes
+			if = {
+				limit = {
+					291 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = state_infrastructure size > 0 }
+					}
+				}
+				291 = {
+					add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = state_infrastructure size > 0 } }
+					add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
+				}
+			}
+			if = {
+				limit = {
+					813 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = state_infrastructure size > 0 }
+					}
+				}
+				813 = {
+					add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = state_infrastructure size > 0 } }
+					add_building_construction = { type = state_infrastructure level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_the_kurdish_question
-		completion_reward = {
-		}
-		icon = GFX_TheDebate
+		icon = GFX_Kurdish_Pioneers
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 3
 		prerequisite = {
 			focus = IRQ_rebrand_iraqi_banks
 			focus = IRQ_encourage_a_sizable_household
@@ -1815,19 +1870,17 @@ focus_tree = {
 		x = 53
 		y = 4
 		completion_reward = {
-			add_political_power = 50
-			add_stability = 0.01
+			custom_effect_tooltip = IRQ_kurdish_question_tt
+			add_political_power = 25
 		}
 	}
 	focus = {
 		id = IRQ_improve_kurdish_opinion
-		completion_reward = {
-		}
 		icon = GFX_HiddenPacts
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_the_kurdish_question
 		}
@@ -1837,22 +1890,35 @@ focus_tree = {
 		x = 51
 		y = 5
 		available = {
-			has_political_power > 150
+			has_political_power > 99
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 0.2
+			}
+			modifier = {
+				has_game_rule = { rule = IRQ_kurdish_question option = IRQ_SUPPORT_KURDS }
+				factor = 10
+			}
+			modifier = {
+				has_game_rule = { rule = IRQ_kurdish_question option = IRQ_SUPRESS_KURDS }
+				factor = 0
+			}
 		}
 		completion_reward = {
-			add_political_power = -150
+			add_political_power = -100
 			country_event = kurdish_conflict.1
 		}
 	}
 	focus = {
 		id = IRQ_their_opinion_is_irrelevant
-		completion_reward = {
-		}
 		icon = GFX_Kurdish_Crackdown
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_the_kurdish_question
 		}
@@ -1861,14 +1927,28 @@ focus_tree = {
 		}
 		x = 55
 		y = 5
+		ai_will_do = {
+			base = 1
+			modifier = {
+				is_historical_focus_on = yes
+				factor = 3
+			}
+			modifier = {
+				has_game_rule = { rule = IRQ_kurdish_question option = IRQ_SUPRESS_KURDS }
+				factor = 10
+			}
+			modifier = {
+				has_game_rule = { rule = IRQ_kurdish_question option = IRQ_SUPPORT_KURDS }
+				factor = 0
+			}
+		}
 		completion_reward = {
-			add_political_power = 125
+			add_political_power = 50
+			add_stability = -0.02
 		}
 	}
 	focus = {
 		id = IRQ_appoint_a_prince_of_terror
-		completion_reward = {
-		}
 		icon = GFX_FascistSubterfuge
 		search_filters = {
 			IC_FILTER
@@ -1880,18 +1960,13 @@ focus_tree = {
 		x = 55
 		y = 6
 		completion_reward = {
-			add_timed_idea = {
-				idea = repression
-				days = 1500
-			}
-			set_variable = { THIS.idea_len_@token:repression = 1500 }
+			add_timed_idea = { idea = repression days = 730 }
+			set_variable = { THIS.idea_len_@token:repression = 730 }
 			set_variable = { THIS.idea_date_@token:repression = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_lower_autonomy
-		completion_reward = {
-		}
 		icon = GFX_Tension_with_Turkey_rise
 		search_filters = {
 			IC_FILTER
@@ -1913,33 +1988,29 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_reform_the_armed_forces
-		completion_reward = {
-		}
 		icon = GFX_Iraqi_Armed_Forces
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_increase_troops_in_palestine
 		}
 		x = 63
 		y = 1
 		completion_reward = {
-			air_experience = 50
-			army_experience = 50
-			navy_experience = 50
+			army_experience = 20
+			air_experience = 10
+			navy_experience = 5
 		}
 	}
 	focus = {
 		id = IRQ_advance_the_land_forces
-		completion_reward = {
-		}
 		icon = GFX_Iraqi_Army
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_reform_the_armed_forces
 		}
@@ -1955,97 +2026,77 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_review_military_budget
-		completion_reward = {
-		}
-		icon = GFX_TheDebate
+		icon = GFX_generic_focus_economics_market_screen
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_advance_the_land_forces
 		}
 		x = 63
 		y = 3
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 2
-					instant_build = yes
-				}
-			}
+			increase_military_policy = yes
 		}
 	}
 	focus = {
 		id = IRQ_improve_camp_rustamiyah
-		completion_reward = {
-		}
 		icon = GFX_gre_housing_1
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_review_military_budget
 		}
 		x = 61
 		y = 4
 		completion_reward = {
+			remove_ideas = incompetent_officer_corps
 			army_experience = 10
-			capital_scope = {
-				add_extra_state_shared_building_slots = 3
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
-				}
-			}
 		}
 	}
 	focus = {
 		id = IRQ_expand_military_production
-		completion_reward = {
-		}
 		icon = GFX_StateControl
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_improve_camp_rustamiyah
 		}
 		x = 60
 		y = 5
 		completion_reward = {
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
+			if = {
+				limit = {
+					291 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 }
+					}
+				}
+				291 = {
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
 				}
 			}
-			random_owned_controlled_state = {
-				add_extra_state_shared_building_slots = 2
-				add_building_construction = {
-					type = arms_factory
-					level = 1
-					instant_build = yes
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = arms_factory size > 0 } }
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
 				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_heavy_artillery
-		completion_reward = {
-		}
 		icon = GFX_Cannon
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_improve_camp_rustamiyah
 		}
@@ -2062,69 +2113,55 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_invest_in_licenses
-		completion_reward = {
-		}
 		icon = GFX_CardTricks
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_review_military_budget
 		}
 		x = 65
 		y = 4
 		completion_reward = {
-			add_ideas = license_bonus
+			add_timed_idea = { idea = license_bonus days = 1095 }
+			set_variable = { THIS.idea_len_@token:license_bonus = 1095 }
+			set_variable = { THIS.idea_date_@token:license_bonus = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_importation_of_t_55
-		completion_reward = {
+		available = {
+			country_exists = SOV
+			NOT = { has_war_with = SOV }
+			custom_trigger_tooltip = {
+				tooltip = IRQ_t55_available_tt
+				NOT = { has_idea = CENTO_member }
+				NOT = { has_country_flag = IRQ_broke_with_moscow }
+			}
 		}
 		icon = GFX_T_55
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_invest_in_licenses
 		}
 		x = 64
 		y = 5
 		completion_reward = {
-			if = {
-				limit = {
-					has_dlc = "No Step Back"
-				}
-				CUM = {
-					cwic_supply_mbt_equipment_3 = yes
-				}
-				add_equipment_to_stockpile = {
-					type = medium_tank_chassis_3
-					amount = 200
-					producer = CUM
-					variant_name = "T-55"
-				}
-			}
-			else = {
-				add_equipment_to_stockpile = {
-					type = mbt_equipment_3
-					amount = 200
-					producer = CUM
-				}
-			}
+			custom_effect_tooltip = IRQ_t55_request_tt
+			SOV = { country_event = { id = IRQ.9972 days = 2 } }
 		}
 	}
 	focus = {
 		id = IRQ_airforce_development
-		completion_reward = {
-		}
 		icon = GFX_Iraqi_AF
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_reform_the_armed_forces
 		}
@@ -2142,13 +2179,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_flying_shells
-		completion_reward = {
-		}
 		icon = GFX_bombing
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_airforce_development
 		}
@@ -2166,35 +2201,40 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_replace_old_planes
-		completion_reward = {
+		available = {
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
 		}
 		icon = GFX_ReopentheStockMarkets
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_flying_shells
 		}
 		x = 67
 		y = 4
 		completion_reward = {
+			increase_air_policy = yes
 			add_equipment_to_stockpile = {
 				type = jet_interceptor_equipment_1
-				amount = 75
-				producer = USA
+				amount = 40
+				producer = ENG
 			}
 		}
 	}
 	focus = {
 		id = IRQ_import_vampire_planes
-		completion_reward = {
+		available = {
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
 		}
 		icon = GFX_goal_ENG_deal
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_invest_in_licenses
 		}
@@ -2204,22 +2244,21 @@ focus_tree = {
 		x = 66
 		y = 5
 		completion_reward = {
+			increase_air_policy = yes
 			add_equipment_to_stockpile = {
 				type = jet_interceptor_equipment_2
-				amount = 75
-				producer = CAP
+				amount = 40
+				producer = ENG
 			}
 		}
 	}
 	focus = {
 		id = IRQ_the_british_doctrine
-		completion_reward = {
-		}
-		icon = GFX_Rally
+		icon = GFX_EmbraceSystemicDoctrine
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_importation_of_t_55
 			focus = IRQ_heavy_artillery
@@ -2239,57 +2278,69 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_aviation_manufacturing
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_air_production
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_airforce_development
 		}
 		x = 69
 		y = 3
 		completion_reward = {
-			add_offsite_building = {
-				type = arms_factory
-				level = 2
+			if = {
+				limit = {
+					291 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 }
+					}
+				}
+				291 = {
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = arms_factory size > 0 } }
+					add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_raf_cooperation
-		completion_reward = {
+		available = {
+			country_exists = ENG
+			NOT = { has_war_with = ENG }
 		}
 		icon = GFX_Focus_iraqi_britian_jet_trade
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_aviation_manufacturing
 		}
 		x = 69
 		y = 4
 		completion_reward = {
-			add_equipment_to_stockpile = {
-				type = jet_interceptor_equipment_3
-				amount = 50
-				producer = CAP
+			air_experience = 15
+			if = {
+				limit = { country_exists = ENG }
+				ENG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+				add_opinion_modifier = { target = ENG modifier = small_increase }
 			}
-			air_experience = 10
 		}
 	}
 	focus = {
 		id = IRQ_increase_airports
-		completion_reward = {
-		}
 		icon = GFX_focus_public_housing
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_replace_old_planes
 			focus = IRQ_raf_cooperation
@@ -2308,18 +2359,19 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_improve_raf_bases
-		completion_reward = {
-		}
 		icon = GFX_britiandealbuild
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_raf_cooperation
 		}
 		x = 70
 		y = 5
+		available = {
+			date > 1955.4.4
+		}
 		completion_reward = {
 			random_owned_state = {
 				limit = {
@@ -2338,31 +2390,27 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_maritime_assistance
-		completion_reward = {
-		}
 		icon = GFX_Iraqi_Navy
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_reform_the_armed_forces
 		}
 		x = 72
 		y = 2
 		completion_reward = {
-			navy_experience = 25
+			navy_experience = 15
 		}
 	}
 	focus = {
 		id = IRQ_sub_efforts
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_navy_submarine
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_maritime_assistance
 		}
@@ -2379,13 +2427,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_increase_shipping_in_basrah
-		completion_reward = {
-		}
 		icon = GFX_NavalEffort
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_sub_efforts
 		}
@@ -2404,13 +2450,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_baban_family
-		completion_reward = {
-		}
 		icon = GFX_CollaboratewithLocalElites
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_improve_kurdish_opinion
 		}
@@ -2426,13 +2470,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_kurdish_urbanization_projects
-		completion_reward = {
-		}
 		icon = GFX_focus_Urban_Development
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_baban_family
 		}
@@ -2442,15 +2484,15 @@ focus_tree = {
 			every_owned_state = {
 				limit = {
 					is_core_of = KUR
+					is_controlled_by = ROOT
 				}
-				add_extra_state_shared_building_slots = 1
+				set_temp_variable = { development_progress_change = 5 }
+				cwic_add_development_progress = yes
 			}
 		}
 	}
 	focus = {
 		id = IRQ_replace_the_incompetent_officals
-		completion_reward = {
-		}
 		icon = GFX_goal_generic_neutrality_focus_Arabic
 		search_filters = {
 			IC_FILTER
@@ -2463,18 +2505,17 @@ focus_tree = {
 		x = 53
 		y = 7
 		completion_reward = {
-			add_political_power = 100
+			set_temp_variable = { corruption_change_temp = -0.03 }
+			cwic_change_corruption = yes
 		}
 	}
 	focus = {
 		id = IRQ_push_against_leftist_parties
-		completion_reward = {
-		}
 		icon = GFX_brinkofcollapse
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_support_the_constitutional_union_party
 			focus = IRQ_denounce_the_constitution_union_party
@@ -2498,107 +2539,101 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_promote_the_Constitutional_Charter
-		completion_reward = {
-		}
 		icon = GFX_paper
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_protection_of_the_workers
 		}
 		x = 1
 		y = 6
 		completion_reward = {
-			add_political_power = 100
+			add_popularity = { ideology = conservative popularity = 0.03 }
+			add_popularity = { ideology = Liberal_Conservatism popularity = 0.02 }
+			add_stability = 0.02
 		}
 	}
 	focus = {
 		id = IRQ_protection_of_the_workers
-		completion_reward = {
-		}
 		icon = GFX_workersriseup
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_call_on_suwaidi_to_be_prime_minister
 		}
 		x = 1
 		y = 5
 		completion_reward = {
-			291 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
+			if = {
+				limit = {
+					check_variable = { current_workers_policy > 0 }
+					check_variable = { current_workers_policy < 8 }
 				}
-				add_extra_state_shared_building_slots = 1
+				set_temp_variable = { policy_target_temp = current_workers_policy }
+				add_to_temp_variable = { policy_target_temp = 1 }
+				swap_workers_ideas = yes
 			}
-			813 = {
-				add_building_construction = {
-					type = industrial_complex
-					level = 1
-					instant_build = yes
-				}
-				add_extra_state_shared_building_slots = 1
-			}
+			add_stability = 0.02
 		}
 	}
 	focus = {
 		id = IRQ_encourage_various_industries
-		completion_reward = {
-		}
 		icon = GFX_Various_Industries
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_call_on_suwaidi_to_be_prime_minister
 		}
 		x = 3
 		y = 5
 		completion_reward = {
-			812 = {
-				add_building_construction = {
-					type = synthetic_refinery
-					level = 1
-					instant_build = yes
+			if = {
+				limit = { 812 = { is_owned_by = ROOT is_controlled_by = ROOT } }
+				812 = {
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
 				}
-				add_extra_state_shared_building_slots = 1
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { is_core_of = ROOT }
+					set_temp_variable = { development_progress_change = 10 }
+					cwic_add_development_progress = yes
+				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_organize_the_youth
-		completion_reward = {
-		}
 		icon = GFX_focus_generic_military_academy
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_encourage_various_industries
 		}
 		x = 3
 		y = 6
 		completion_reward = {
-			add_ideas = idea_youth_organized
+			add_timed_idea = { idea = idea_youth_organized days = 1095 }
+			set_variable = { THIS.idea_len_@token:idea_youth_organized = 1095 }
+			set_variable = { THIS.idea_date_@token:idea_youth_organized = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_call_on_suwaidi_to_be_prime_minister
-		completion_reward = {
-		}
 		icon = GFX_GenericPolitical
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_push_against_leftist_parties
 		}
@@ -2612,13 +2647,11 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_social_stability
-		completion_reward = {
-		}
 		icon = GFX_racialharmony
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 8
 		prerequisite = {
 			focus = IRQ_issue_improved
 		}
@@ -2628,46 +2661,56 @@ focus_tree = {
 		x = 48
 		y = 9
 		completion_reward = {
-			custom_effect_tooltip = hashemite_survival_tt
+			custom_effect_tooltip = IRQ_hashemite_survival_tt
 			set_country_flag = Hashemite_Survival
+			remove_ideas = idea_unpopular_rule
 		}
 	}
 	focus = {
 		id = IRQ_reaction_to_the_abadan_crisis
-		completion_reward = {
-		}
 		icon = GFX_Business_Bills
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_introduce_american_oil_companies
 		}
 		x = 37
 		y = 7
+		available = {
+			date > 1951.5.1
+			country_exists = PER
+		}
 		completion_reward = {
 			country_event = Abadan_Crisis.1
-			add_political_power = 75
-			813 = {
-				add_building_construction = {
-					type = synthetic_refinery
-					level = 1
-					instant_build = yes
+			if = {
+				limit = {
+					813 = {
+						is_owned_by = ROOT
+						is_controlled_by = ROOT
+						free_building_slots = { building = synthetic_refinery size > 0 }
+					}
 				}
-				add_extra_state_shared_building_slots = 1
+				813 = {
+					add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = { free_building_slots = { building = synthetic_refinery size > 0 } }
+					add_building_construction = { type = synthetic_refinery level = 1 instant_build = yes }
+				}
 			}
 		}
 	}
 	focus = {
 		id = IRQ_secure_our_convoys
-		completion_reward = {
-		}
 		icon = GFX_PassengerCruiser4
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_sub_efforts
 		}
@@ -2684,36 +2727,29 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_encourage_kurdish_science
-		completion_reward = {
-		}
 		icon = GFX_Found_IKY
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 5
 		prerequisite = {
 			focus = IRQ_baban_family
 		}
 		x = 51
 		y = 7
 		completion_reward = {
-			add_timed_idea = {
-				idea = KOR_education_reform
-				days = 1500
-			}
-			set_variable = { THIS.idea_len_@token:KOR_education_reform = 1500 }
+			add_timed_idea = { idea = KOR_education_reform days = 730 }
+			set_variable = { THIS.idea_len_@token:KOR_education_reform = 730 }
 			set_variable = { THIS.idea_date_@token:KOR_education_reform = global.num_days }
 		}
 	}
 	focus = {
 		id = IRQ_issue_improved
-		completion_reward = {
-		}
 		icon = GFX_ISR_Focus_Increase_Living_Standards
 		search_filters = {
 			IC_FILTER
 		}
-		cost = 10
+		cost = 7
 		prerequisite = {
 			focus = IRQ_encourage_kurdish_science
 		}
@@ -2734,9 +2770,7 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_increase_military_presence_in_iraqi_kurdistan
-		completion_reward = {
-		}
-		icon = GFX_Recruitment
+		icon = GFX_generic_focus_military_mig15
 		search_filters = {
 			IC_FILTER
 		}
@@ -2757,8 +2791,6 @@ focus_tree = {
 	}
 	focus = {
 		id = IRQ_stomp_out_further_resistance
-		completion_reward = {
-		}
 		icon = GFX_StompouttheWeak
 		search_filters = {
 			IC_FILTER

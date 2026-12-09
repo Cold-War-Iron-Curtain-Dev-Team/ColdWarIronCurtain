@@ -1,35 +1,183 @@
+# SAF_1960s: republic referendum campaign. Refferendum_SAF.0 sets the starting share of
+# white voters for a republic (Refferendum_Support, 0-1); campaign focuses move it, and
+# Refferendum_SAF.12 reads it on polling day (republic wins above 0.5).
 major_increase_refferendum_support = {
-	custom_effect_tooltip = FinishMePlease
+	add_to_variable = { Refferendum_Support = 0.02 }
+	custom_effect_tooltip = SAF_60s_ref_up2_tt
 }
 increase_white_refferendum_support = {
-	custom_effect_tooltip = FinishMePlease
+	add_to_variable = { Refferendum_Support = 0.01 }
+	custom_effect_tooltip = SAF_60s_ref_up1_tt
 }
 increase_boer_refferendum_support = {
-	custom_effect_tooltip = FinishMePlease
+	add_to_variable = { Refferendum_Support = 0.01 }
+	custom_effect_tooltip = SAF_60s_ref_up1_tt
 }
 enable_southwest_africa_refferendum_voting = {
-	custom_effect_tooltip = FinishMePlease
+	if = {
+		limit = { any_owned_state = { is_core_of = NMB } }
+		add_to_variable = { Refferendum_Support = 0.01 }
+		custom_effect_tooltip = SAF_60s_ref_up1_tt
+	}
+	else = {
+		custom_effect_tooltip = SAF_60s_ref_no_swa_tt
+	}
 }
 decrease_anglo_reffernedum_support = {
-	custom_effect_tooltip = FinishMePlease
-}
-
-Increase_Local_Bantu_Repression = {
-	custom_effect_tooltip = FinishMePlease
-}
-Reduce_Local_Bantu_Repression = {
-	custom_effect_tooltip = FinishMePlease
+	add_to_variable = { Refferendum_Support = -0.01 }
+	custom_effect_tooltip = SAF_60s_ref_down1_tt
 }
 slight_decrease_boer_reffernedum_support = {
-	custom_effect_tooltip = FinishMePlease
+	add_to_variable = { Refferendum_Support = -0.005 }
+	custom_effect_tooltip = SAF_60s_ref_down_half_tt
 }
 slight_increase_boer_reffernedum_support = {
-	custom_effect_tooltip = FinishMePlease
+	add_to_variable = { Refferendum_Support = 0.005 }
+	custom_effect_tooltip = SAF_60s_ref_up_half_tt
 }
 
+# SAF_1960s, state scope: chiefly rule under the Bantu Authorities Act
+# (SAF_Local_Bantu_Authorities state modifier).
+Increase_Local_Bantu_Repression = {
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = SAF_Local_Bantu_Authorities } } }
+		add_dynamic_modifier = { modifier = SAF_Local_Bantu_Authorities }
+	}
+	else = {
+		custom_effect_tooltip = SAF_60s_bantu_authorities_already_tt
+	}
+}
+Reduce_Local_Bantu_Repression = {
+	if = {
+		limit = { has_dynamic_modifier = { modifier = SAF_Local_Bantu_Authorities } }
+		remove_dynamic_modifier = { modifier = SAF_Local_Bantu_Authorities }
+	}
+}
 
+# SAF_1960s, country scope: Bantu Homelands Development Corporations Act (1965).
+# Development progress in the homeland states we hold.
 increase_bantu_development_bonus = {
-	custom_effect_tooltip = FinishMePlease
+	if = {
+		limit = { 1452 = { is_owned_and_controlled_by = ROOT } }
+		1452 = {
+			set_temp_variable = { development_progress_change = 10 }
+			cwic_add_development_progress = yes
+		}
+	}
+	if = {
+		limit = { 275 = { is_owned_and_controlled_by = ROOT } }
+		275 = {
+			set_temp_variable = { development_progress_change = 5 }
+			cwic_add_development_progress = yes
+		}
+	}
+	if = {
+		limit = { 719 = { is_owned_and_controlled_by = ROOT } }
+		719 = {
+			set_temp_variable = { development_progress_change = 5 }
+			cwic_add_development_progress = yes
+		}
+	}
+}
+
+# SAF_1960s: one step of state repression (saf_repression dynamic modifier, gulag_factor
+# variables shared with india_political_repression). Each step: +1% political power gain,
+# +1% stability, -1% monthly population growth, -1% factory efficiency growth.
+SAF_60s_add_repression = {
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = saf_repression } } }
+		add_dynamic_modifier = { modifier = saf_repression }
+	}
+	add_to_variable = { gulag_factor = 0.01 }
+	add_to_variable = { gulag_factor_neg = -0.01 }
+	add_to_variable = { gulag_factor_five = 0.01 }
+	add_to_variable = { gulag_factor_five_neg = -0.01 }
+	custom_effect_tooltip = SAF_60s_repression_up_tt
+}
+SAF_60s_reduce_repression = {
+	if = {
+		limit = { check_variable = { gulag_factor > 0.005 } }
+		add_to_variable = { gulag_factor = -0.01 }
+		add_to_variable = { gulag_factor_neg = 0.01 }
+		add_to_variable = { gulag_factor_five = -0.01 }
+		add_to_variable = { gulag_factor_five_neg = 0.01 }
+		custom_effect_tooltip = SAF_60s_repression_down_tt
+	}
+	else = {
+		custom_effect_tooltip = SAF_60s_repression_none_tt
+	}
+}
+
+# SAF_1960s: an apartheid law. Drops the minorities law to State-Enforced Discrimination;
+# if it is already there, (re)starts the timed Forced Removals spirit instead.
+SAF_60s_tighten_minorities = {
+	if = {
+		limit = {
+			OR = {
+				NOT = { has_variable = current_minorities_policy }
+				check_variable = { current_minorities_policy > 1 }
+			}
+		}
+		set_temp_variable = { policy_target_temp = 1 }
+		swap_minorities_ideas = yes
+	}
+	else = {
+		SAF_refresh_forced_removals = yes
+	}
+}
+# SAF_1960s: an apartheid repeal. Raises the minorities law one step (no higher than
+# Equal Rights on Paper) and lowers apartheidValue by 0.025.
+SAF_60s_ease_minorities = {
+	if = {
+		limit = { NOT = { has_variable = current_minorities_policy } }
+		set_temp_variable = { policy_target_temp = 2 }
+		swap_minorities_ideas = yes
+	}
+	else_if = {
+		limit = { check_variable = { current_minorities_policy < 4 } }
+		set_temp_variable = { policy_target_temp = current_minorities_policy }
+		add_to_temp_variable = { policy_target_temp = 1 }
+		swap_minorities_ideas = yes
+	}
+	custom_effect_tooltip = SAF_apartheid_rollback_tt
+	add_to_variable = { apartheidValue = -0.025 }
+	add_to_variable = { apartheidValueNeg = 0.025 }
+}
+
+# SAF_1960s: queue (not instant) one arms factory in a core state with a free slot,
+# Gauteng first. With no free slot anywhere, Gauteng gets 5 development progress.
+SAF_60s_queue_arms_factory = {
+	if = {
+		limit = {
+			1233 = {
+				is_owned_and_controlled_by = ROOT
+				free_building_slots = { building = arms_factory size > 0 include_locked = no }
+			}
+		}
+		1233 = { add_building_construction = { type = arms_factory level = 1 instant_build = no } }
+	}
+	else_if = {
+		limit = {
+			any_owned_state = {
+				is_core_of = ROOT
+				is_controlled_by = ROOT
+				free_building_slots = { building = arms_factory size > 0 include_locked = no }
+			}
+		}
+		random_owned_controlled_state = {
+			limit = {
+				is_core_of = ROOT
+				free_building_slots = { building = arms_factory size > 0 include_locked = no }
+			}
+			add_building_construction = { type = arms_factory level = 1 instant_build = no }
+		}
+	}
+	else = {
+		capital_scope = {
+			set_temp_variable = { development_progress_change = 5 }
+			cwic_add_development_progress = yes
+		}
+	}
 }
 
 create_pie_chart_south_africa = {
@@ -78,4 +226,33 @@ create_pie_chart_south_africa = {
 
 	clear_variable = ROOT.last_idx
 	add_to_variable = { pie_chart_dirty = 1 }
+}
+
+# SAF_1950s: (re)start the timed Forced Removals spirit for 730 days. Each removal law
+# restarts the clock instead of stacking a second spirit.
+SAF_refresh_forced_removals = {
+	if = {
+		limit = { has_idea = SAF_forced_removals }
+		hidden_effect = { remove_ideas = SAF_forced_removals }
+	}
+	add_timed_idea = {
+		idea = SAF_forced_removals
+		days = 730
+	}
+	set_variable = { THIS.idea_len_@token:SAF_forced_removals = 730 }
+	set_variable = { THIS.idea_date_@token:SAF_forced_removals = global.num_days }
+}
+
+# SAF_1950s: (re)start the timed Pass Laws spirit for 1095 days.
+SAF_refresh_pass_laws = {
+	if = {
+		limit = { has_idea = SAF_pass_laws }
+		hidden_effect = { remove_ideas = SAF_pass_laws }
+	}
+	add_timed_idea = {
+		idea = SAF_pass_laws
+		days = 1095
+	}
+	set_variable = { THIS.idea_len_@token:SAF_pass_laws = 1095 }
+	set_variable = { THIS.idea_date_@token:SAF_pass_laws = global.num_days }
 }
