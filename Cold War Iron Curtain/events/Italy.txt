@@ -201,6 +201,19 @@ news_event = {
 }
 
 news_event = {
+	id = trieste_crisis.2
+	immediate = { }
+	title = trieste_crisis.2.t
+	desc = { text = trieste_crisis.2.d_ita trigger = { 756 = { is_owned_by = ITA } } }
+	desc = { text = trieste_crisis.2.d_yug trigger = { NOT = { 756 = { is_owned_by = ITA } } } }
+	picture = GFX_Trieste_Crisis
+	is_triggered_only = yes
+	major = yes
+	show_major = { CWIC_news_regional = yes }
+	option = { name = trieste_crisis.2.a }
+}
+
+news_event = {
 	id = annex_trieste.1
 	immediate = { }
 	title = annex_trieste.1.t2
@@ -912,8 +925,129 @@ country_event = {
 	desc = ita_trieste_crisis.1.d
 	picture = GFX_Pella_Resignation
 	is_triggered_only = yes
-	option = { name = "Call the foreign minister immediately" }
-	option = { name = "Call the war cabinet immediately" }
+	option = {
+		name = ita_trieste_crisis.1.a
+		ai_chance = { base = 70 }
+		add_political_power = 25
+		if = { limit = { country_exists = USA }
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		set_country_flag = ITA_trieste_plebiscite
+		if = { limit = { country_exists = YUG }
+			YUG = { country_event = { id = YUG_trieste_crisis.3 days = 3 } }
+		}
+	}
+	option = {
+		name = ita_trieste_crisis.1.b
+		ai_chance = { base = 30 }
+		add_war_support = 0.03
+		add_stability = -0.01
+		if = { limit = { country_exists = YUG }
+			YUG = { country_event = { id = YUG_trieste_crisis.3 days = 3 } }
+		}
+	}
+}
+
+# Western powers intervene in the Trieste standoff.
+country_event = {
+	id = ita_trieste_crisis.2
+	title = ita_trieste_crisis.2.t
+	desc = { text = ita_trieste_crisis.2.d_mob trigger = { has_global_flag = trieste_yug_mobilised } }
+	desc = { text = ita_trieste_crisis.2.d trigger = { NOT = { has_global_flag = trieste_yug_mobilised } } }
+	picture = GFX_report_event_generic_sign_treaty3
+	is_triggered_only = yes
+	option = {
+		name = ita_trieste_crisis.2.a
+		ai_chance = { base = 90 }
+		remove_ideas = ITA_trieste_standoff
+		clr_country_flag = ITA_trieste_standoff
+		set_country_flag = ITA_trieste_backed_down
+		if = { limit = { country_exists = USA }
+			add_opinion_modifier = { target = USA modifier = small_increase }
+			USA = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		if = { limit = { country_exists = ENG }
+			add_opinion_modifier = { target = ENG modifier = small_increase }
+			ENG = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
+		}
+		add_stability = 0.02
+		custom_effect_tooltip = ITA_trieste_backed_down_tt
+	}
+	option = {
+		name = ita_trieste_crisis.2.b
+		ai_chance = {
+			base = 10
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		custom_effect_tooltip = ITA_press_trieste_claim_tt
+		set_country_flag = ITA_YUG_war
+		set_global_flag = trieste_crisis
+		add_stability = -0.05
+		add_political_power = -50
+		if = { limit = { country_exists = USA }
+			add_opinion_modifier = { target = USA modifier = large_decrease }
+			USA = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+		}
+		if = { limit = { country_exists = ENG }
+			add_opinion_modifier = { target = ENG modifier = large_decrease }
+			ENG = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+		}
+		if = { limit = { has_idea = ITA_trieste_standoff }
+			remove_ideas = ITA_trieste_standoff
+		}
+		add_timed_idea = { idea = ITA_trieste_standoff days = 365 }
+	}
+}
+
+# Ceasefire and Western mediation in the limited Trieste war.
+country_event = {
+	id = ita_trieste_crisis.3
+	title = ita_trieste_crisis.3.t
+	desc = ita_trieste_crisis.3.d
+	picture = GFX_report_event_generic_sign_treaty3
+	is_triggered_only = yes
+	trigger = { has_war_with = YUG }
+	option = {
+		name = ita_trieste_crisis.3.a
+		ai_chance = { base = 100 }
+		756 = { if = { limit = { is_controlled_by = ITA } set_state_flag = trieste_held_ita } }
+		1673 = { if = { limit = { is_controlled_by = ITA } set_state_flag = koper_held_ita } }
+		white_peace = YUG
+		if = { limit = { 756 = { has_state_flag = trieste_held_ita } }
+			transfer_state = 756
+			756 = { remove_claim_by = YUG set_demilitarized_zone = no }
+			set_country_flag = ITA_won_trieste
+			set_global_flag = ita_annexed_trieste
+		}
+		else = {
+			YUG = { transfer_state = 756 }
+			756 = { add_claim_by = ITA }
+		}
+		if = { limit = { 1673 = { has_state_flag = koper_held_ita } }
+			transfer_state = 1673
+			set_global_flag = ita_annexed_koper
+			1673 = { remove_core_of = YUG add_claim_by = YUG }
+		}
+		756 = { clr_state_flag = trieste_held_ita }
+		1673 = { clr_state_flag = koper_held_ita }
+		clr_global_flag = trieste_limited_war
+		news_event = { id = trieste_crisis.2 }
+	}
+	option = {
+		name = ita_trieste_crisis.3.b
+		trigger = { NOT = { has_country_flag = ITA_trieste_fought_on } }
+		ai_chance = { base = 0 }
+		set_country_flag = ITA_trieste_fought_on
+		add_stability = -0.05
+		if = { limit = { country_exists = USA }
+			USA = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+		}
+		if = { limit = { country_exists = ENG }
+			ENG = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
+		}
+		country_event = { id = ita_trieste_crisis.3 days = 90 }
+	}
 }
 
 news_event = {
@@ -1227,6 +1361,7 @@ country_event = {
 		name = ita_diplo.7.a
 		ai_chance = {
 			base = 80
+			modifier = { factor = 4 FROM = { has_country_flag = ITA_trieste_backed_down } }
 			modifier = { factor = 0.25 has_opinion = { target = FROM value < -50 } }
 		}
 		FROM = {
@@ -1276,6 +1411,7 @@ country_event = {
 		ai_chance = { base = 30 }
 		custom_effect_tooltip = ITA_press_trieste_claim_tt
 		set_country_flag = ITA_YUG_war
+		set_global_flag = trieste_crisis
 		add_war_support = 0.03
 	}
 	option = {
