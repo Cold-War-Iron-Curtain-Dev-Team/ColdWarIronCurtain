@@ -1,29 +1,3 @@
-cwic_sync_trade_embargoes = {
-	every_country = {
-		every_other_country = {
-			PREV = { cwic_sync_native_embargo = yes }
-			if = {
-				limit = {
-					OR = {
-						check_variable = { PREV.trade_embargo_check^THIS = 1 }
-						check_variable = { trade_embargo_check^PREV = 1 }
-					}
-					NOT = { is_in_array = { array = PREV.cwic_emb_block value = THIS.id } }
-				}
-				cwic_apply_embargo_block = yes
-			}
-			else_if = {
-				limit = {
-					NOT = { check_variable = { PREV.trade_embargo_check^THIS = 1 } }
-					NOT = { check_variable = { trade_embargo_check^PREV = 1 } }
-					is_in_array = { array = PREV.cwic_emb_block value = THIS.id }
-				}
-				cwic_lift_embargo_block = yes
-			}
-		}
-	}
-}
-
 cwic_apply_embargo_block = {
 	add_relation_modifier = { target = PREV modifier = cwic_trade_embargo_block }
 	add_to_array = { cwic_emb_block = PREV.id }
@@ -56,17 +30,129 @@ cwic_lift_embargo_block = {
 		remove_from_array = { cwic_emb_block = PREV.id }
 	}
 	if = {
-		limit = { PREV = { is_ai = no } }
-		PREV = {
+		limit = { NOT = { has_global_flag = cwic_emb_quiet } }
+		if = {
+			limit = { PREV = { is_ai = no } }
+			PREV = {
+				set_variable = { cwic_emb_partner_tmp = PREV.id }
+				country_event = trade.52
+			}
+		}
+		if = {
+			limit = { is_ai = no }
 			set_variable = { cwic_emb_partner_tmp = PREV.id }
-		country_event = trade.52
+			country_event = trade.52
+		}
+	}
+}
+
+# COUNTRY scope = embargoer. target = tag or ROOT/THIS/PREV/FROM. Hidden.
+cwic_embargo = {
+	hidden_effect = {
+		$target$ = {
+			PREV = {
+				if = {
+					limit = { NOT = { tag = PREV } PREV = { exists = yes } }
+					if = {
+						limit = { NOT = { is_embargoing = PREV } }
+						set_global_flag = cwic_native_embargo_ok
+						send_embargo = PREV
+						clr_global_flag = cwic_native_embargo_ok
+					}
+					if = {
+						limit = { NOT = { is_in_array = { array = cwic_emb_block value = PREV.id } } }
+						cwic_apply_embargo_block = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+# COUNTRY scope = embargoer. target = tag or ROOT/THIS/PREV/FROM. Hidden.
+cwic_lift_embargo = {
+	hidden_effect = {
+		$target$ = {
+			PREV = {
+				if = {
+					limit = { is_embargoing = PREV }
+					set_global_flag = cwic_native_embargo_ok
+					break_embargo = PREV
+					clr_global_flag = cwic_native_embargo_ok
+				}
+				if = {
+					limit = {
+						is_in_array = { array = cwic_emb_block value = PREV.id }
+						NOT = { PREV = { is_embargoing = PREV } }
+					}
+					cwic_lift_embargo_block = yes
+				}
+			}
+		}
+	}
+}
+
+# Any country scope. Quiet start-state embargoes (moved from history/on_startup).
+cwic_setup_start_embargoes = {
+	set_global_flag = cwic_emb_quiet
+	if = {
+		limit = { has_global_flag = Start_1949 }
+		YUG = {
+			cwic_embargo = { target = SOV }
+			cwic_embargo = { target = BUL }
+			cwic_embargo = { target = ROM }
+			cwic_embargo = { target = HUN }
+			cwic_embargo = { target = ALB }
+			cwic_embargo = { target = CZE }
+			cwic_embargo = { target = POL }
+			cwic_embargo = { target = DDR }
+		}
+		every_country = {
+			limit = { is_in_faction_with = SOV }
+			cwic_embargo = { target = YUG }
 		}
 	}
 	if = {
-		limit = { is_ai = no }
-		set_variable = { cwic_emb_partner_tmp = PREV.id }
-		country_event = trade.52
+		limit = { date < 1952.1.1 }
+		every_country = {
+			limit = { NOT = { original_tag = JAP } NOT = { tag = USA } }
+			cwic_embargo = { target = JAP }
+			JAP = { cwic_embargo = { target = PREV } }
+		}
 	}
+	if = {
+		limit = { country_exists = RYU date < 1972.5.15 }
+		every_country = {
+			limit = { NOT = { original_tag = RYU } NOT = { tag = USA } NOT = { tag = JAP } }
+			cwic_embargo = { target = RYU }
+			RYU = { cwic_embargo = { target = PREV } }
+		}
+	}
+	if = {
+		limit = { date > 1952.1.1 }
+		JAP = { JAP_Treaty_of_San_Francisco = yes }
+	}
+	if = {
+		limit = { date > 1956.1.1 }
+		JAP = { JAP_Japan_Soviet_Joint_Declaration = yes }
+	}
+	if = {
+		limit = { date > 1957.1.1 }
+		JAP = { JAP_Establishment_of_Diplomatic_Relations_with_Eastern_Europe = yes }
+	}
+	if = {
+		limit = { date > 1958.1.20 }
+		JAP = { JAP_Peace_Treaty_of_Japan_Indoensia = yes }
+	}
+	if = {
+		limit = { date > 1965.12.3 }
+		JAP = { JAP_Treaty_of_Japan_Korea_Basic_Relations = yes }
+	}
+	if = {
+		limit = { date > 1972.9.29 }
+		JAP = { JAP_Japan_PRC_LT_Trade_Agreement = yes }
+	}
+	clr_global_flag = cwic_emb_quiet
 }
 
 cwic_update_market_refunds = {
@@ -148,7 +234,7 @@ cwic_build_native_seller_list_oil = {
 	every_other_country = {
 		limit = {
 			NOT = { has_war_with = ROOT }
-			check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+			NOT = { ROOT = { is_embargoing = PREV } }
 		}
 		set_variable = { cwicSellAvail = resource_produced@oil }
 		multiply_variable = { cwicSellAvail = modifier@min_export }
@@ -170,7 +256,7 @@ cwic_build_native_seller_list_aluminium = {
 	every_other_country = {
 		limit = {
 			NOT = { has_war_with = ROOT }
-			check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+			NOT = { ROOT = { is_embargoing = PREV } }
 		}
 		set_variable = { cwicSellAvail = resource_produced@aluminium }
 		multiply_variable = { cwicSellAvail = modifier@min_export }
@@ -192,7 +278,7 @@ cwic_build_native_seller_list_food = {
 	every_other_country = {
 		limit = {
 			NOT = { has_war_with = ROOT }
-			check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+			NOT = { ROOT = { is_embargoing = PREV } }
 		}
 		set_variable = { cwicSellAvail = resource_produced@rubber }
 		multiply_variable = { cwicSellAvail = modifier@min_export }
@@ -214,7 +300,7 @@ cwic_build_native_seller_list_rareEarth = {
 	every_other_country = {
 		limit = {
 			NOT = { has_war_with = ROOT }
-			check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+			NOT = { ROOT = { is_embargoing = PREV } }
 		}
 		set_variable = { cwicSellAvail = resource_produced@tungsten }
 		multiply_variable = { cwicSellAvail = modifier@min_export }
@@ -236,7 +322,7 @@ cwic_build_native_seller_list_steel = {
 	every_other_country = {
 		limit = {
 			NOT = { has_war_with = ROOT }
-			check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+			NOT = { ROOT = { is_embargoing = PREV } }
 		}
 		set_variable = { cwicSellAvail = resource_produced@steel }
 		multiply_variable = { cwicSellAvail = modifier@min_export }
@@ -258,7 +344,7 @@ cwic_build_native_seller_list_chromium = {
 	every_other_country = {
 		limit = {
 			NOT = { has_war_with = ROOT }
-			check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+			NOT = { ROOT = { is_embargoing = PREV } }
 		}
 		set_variable = { cwicSellAvail = resource_produced@chromium }
 		multiply_variable = { cwicSellAvail = modifier@min_export }
@@ -809,26 +895,6 @@ cwic_trade_startup_resync = {
 	add_to_variable = { IncomeCheck = cwic_resync_delta }
 	cwic_update_display_millions = yes
 }
-cwic_sync_native_embargo = {
-	if = {
-		limit = {
-			check_variable = { trade_embargo_check^PREV = 1 }
-			NOT = { is_embargoing = PREV }
-		}
-		set_global_flag = cwic_native_embargo_ok
-		send_embargo = PREV
-		clr_global_flag = cwic_native_embargo_ok
-	}
-	else_if = {
-		limit = {
-			NOT = { check_variable = { trade_embargo_check^PREV = 1 } }
-			is_embargoing = PREV
-		}
-		set_global_flag = cwic_native_embargo_ok
-		break_embargo = PREV
-		clr_global_flag = cwic_native_embargo_ok
-	}
-}
 
 cwic_update_trade_civ_neutrality = {
 	set_temp_variable = { cwic_tn_units = 0 }
@@ -1229,7 +1295,7 @@ cwic_cg_auto_import = {
 			every_other_country = {
 				limit = {
 					NOT = { has_war_with = ROOT }
-					check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+					NOT = { ROOT = { is_embargoing = PREV } }
 					NOT = { is_in_array = { array = ROOT.cg_basic_tried_sellers value = THIS.id } }
 				}
 				set_temp_variable = { cg_free = cg_basic_offer_applied }
@@ -1277,7 +1343,7 @@ cwic_cg_auto_import = {
 			every_other_country = {
 				limit = {
 					NOT = { has_war_with = ROOT }
-					check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+					NOT = { ROOT = { is_embargoing = PREV } }
 					NOT = { is_in_array = { array = ROOT.cg_durable_tried_sellers value = THIS.id } }
 				}
 				set_temp_variable = { cg_free = cg_durable_offer_applied }
@@ -1326,7 +1392,7 @@ cwic_cg_auto_import = {
 			every_other_country = {
 				limit = {
 					NOT = { has_war_with = ROOT }
-					check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+					NOT = { ROOT = { is_embargoing = PREV } }
 					NOT = { is_in_array = { array = ROOT.cg_vehicles_tried_sellers value = THIS.id } }
 				}
 				set_temp_variable = { cg_free = cg_vehicles_offer_applied }
@@ -1375,7 +1441,7 @@ cwic_cg_auto_import = {
 			every_other_country = {
 				limit = {
 					NOT = { has_war_with = ROOT }
-					check_variable = { ROOT.trade_embargo_check^THIS = 0 }
+					NOT = { ROOT = { is_embargoing = PREV } }
 					NOT = { is_in_array = { array = ROOT.cg_electronics_tried_sellers value = THIS.id } }
 				}
 				set_temp_variable = { cg_free = cg_consumer_electronics_offer_applied }
