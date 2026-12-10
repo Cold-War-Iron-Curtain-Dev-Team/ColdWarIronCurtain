@@ -115,6 +115,9 @@
 | V6 | BCP_60s_Combine_Family_Farms | kept |
 | V7 | BCP_60s_Commence_Industrial_Rehabilitation | merged-from BCP_60s_Establish_the_Mandalay_Arms_Complex |
 | V8 | BCP_60s_Propose_a_Sino_Burmese_Mutual_Defense_Pact | kept |
+| — | BCP_60s_A_Regular_Army | new (BCP_DRB) |
+| — | BCP_60s_Purchase_Soviet_MiG_21s | new (BCP_DRB) |
+| — | BCP_60s_The_Peoples_Armed_Forces | new (BCP_DRB) |
 
 ## Deleted ids (successor)
 
@@ -133,7 +136,7 @@
 | BCP_60s_Allow_for_Local_Rule | BCP_60s_Promote_Mon_Officials_in_the_BCP |
 | BCP_60s_Integrate_the_MNLA | BCP_60s_Found_the_National_Peoples_Liberation_Army |
 | BCP_60s_Integrate_the_KNLA | BCP_60s_Found_the_National_Peoples_Liberation_Army |
-| BCP_60s_Destroy_KMT_Remnants | — |
+| BCP_60s_Destroy_KMT_Remnants | BCP_60s_Destroy_KMT_Remnants (BCP_DRB) |
 | BCP_60s_Grant_Regional_Autonomy_to_Karan | BCP_60s_Ensure_Minority_Protection |
 | BCP_60s_Crack_Down_on_Growing_Opposition_Movements | — |
 | BCP_60s_Liquidate_Colonial_Remnants_in_the_Burmese_Intelligentsia | — |
@@ -144,35 +147,35 @@
 | BCP_60s_Merge_Leftist_Political_Movements | — |
 | BCP_60s_Support_the_Khmer_Rouge | BCP_60s_Promote_Asian_Proletarian_Solidarity |
 | BCP_60s_State_Visit_to_Beijing | — |
-| BCP_60s_Begin_the_Industrial_Stabilization_Program | — |
-| BCP_60s_Attempt_Food_Security_in_Urban_Areas | — |
+| BCP_60s_Begin_the_Industrial_Stabilization_Program | BCP_60s_Begin_the_Industrial_Stabilization_Program (BCP_DRB) |
+| BCP_60s_Attempt_Food_Security_in_Urban_Areas | BCP_60s_Attempt_Food_Security_in_Urban_Areas (BCP_DRB) |
 | BCP_60s_Modernize_the_Rangoon_Sweage_System | — |
-| BCP_60s_Modernize_the_Mandalay_Road | — |
+| BCP_60s_Modernize_the_Mandalay_Road | BCP_60s_Modernize_the_Mandalay_Road (BCP_DRB) |
 | BCP_60s_Limited_Adoption_of_Backyard_Furnaces | — |
 | BCP_60s_Unearth_Damaged_Heavy_Industry | — |
 | BCP_60s_Request_Chinese_Industrial_Aid | BCP_60s_Launch_the_Burmese_Great_Leap_Forward |
-| BCP_60s_Construct_the_Burmese_Industrial_Base | — |
+| BCP_60s_Construct_the_Burmese_Industrial_Base | BCP_60s_Construct_the_Burmese_Industrial_Base (BCP_DRB) |
 | BCP_60s_Establish_the_Mandalay_Arms_Complex | BCP_60s_Commence_Industrial_Rehabilitation |
 | BCP_60s_Increase_Cement_Production | — |
-| BCP_60s_Found_the_Thaton_Textile_Mill | — |
+| BCP_60s_Found_the_Thaton_Textile_Mill | BCP_60s_Found_the_Thaton_Textile_Mill (BCP_DRB) |
 | BCP_60s_Research_Efficient_Production_Methods | — |
 | BCP_60s_Import_Modern_Tooling_From_China | — |
-| BCP_60s_Construct_Industrial_Centers_Along_the_Chindwin_River | — |
-| BCP_60s_Construct_Trade_Ports_Along_the_Southern_Coast | — |
-| BCP_60s_Bring_Electricity_to_the_Burmese_People | — |
+| BCP_60s_Construct_Industrial_Centers_Along_the_Chindwin_River | BCP_60s_Construct_Industrial_Centers_Along_the_Chindwin_River (BCP_DRB) |
+| BCP_60s_Construct_Trade_Ports_Along_the_Southern_Coast | BCP_60s_Construct_Trade_Ports_Along_the_Southern_Coast (BCP_DRB) |
+| BCP_60s_Bring_Electricity_to_the_Burmese_People | BCP_60s_Bring_Electricity_to_the_Burmese_People (BCP_DRB) |
 | BCP_60s_Establish_the_Thakin_Than_Tun_Coal_Plant | — |
 | BCP_60s_Construct_Rural_Power_Grids | — |
 | BCP_60s_Begin_Researching_Efficient_Power_Plants | — |
 | BCP_60s_Establish_Logging_Communes_in_Northern_Burma | — |
 | BCP_60s_Purge_the_Growing_Kulak_Class | — |
-| BCP_60s_Modernize_Support_Weapon_Systems | — |
-| BCP_60s_Launch_Heavy_Artillery_Development | — |
-| BCP_60s_Burmese_Peoples_Liberation_Air_Force | — |
+| BCP_60s_Modernize_Support_Weapon_Systems | BCP_60s_Modernize_Support_Weapon_Systems (BCP_DRB) |
+| BCP_60s_Launch_Heavy_Artillery_Development | BCP_60s_Launch_Heavy_Artillery_Development (BCP_DRB) |
+| BCP_60s_Burmese_Peoples_Liberation_Air_Force | BCP_60s_Burmese_Peoples_Liberation_Air_Force (BCP_DRB) |
 | BCP_60s_Construct_the_Rangoon_International_Airport | — |
-| BCP_60s_Purchase_Chinese_MiG_21s | — |
+| BCP_60s_Purchase_Chinese_MiG_21s | BCP_60s_Purchase_Chinese_MiG_21s (BCP_DRB) |
 | BCP_60s_Expand_Transport_Aircraft_Numbers | — |
 | BCP_60s_Import_AAM_Systems | — |
-| BCP_60s_Burmese_Peoples_Liberation_Navy | — |
+| BCP_60s_Burmese_Peoples_Liberation_Navy | BCP_60s_Burmese_Peoples_Liberation_Navy (BCP_DRB) |
 | BCP_60s_Convert_Civilian_Fishing_Docks | — |
 | BCP_60s_PT_Boat_Production | — |
 | BCP_60s_Begin_River_Crossing_Drills | — |
