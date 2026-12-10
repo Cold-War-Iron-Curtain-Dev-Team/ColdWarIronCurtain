@@ -8,7 +8,7 @@ picture prints a short credit under the photograph; a framed one has no room for
 its credit. The source files are not kept in the repository. `_tools/assets/museum_news/pictures.tsv`
 is the same list in a form a script reads.
 
-## Freely licensed (113)
+## Freely licensed (121)
 
 Public-domain and Creative Commons pictures. The CC BY and CC BY-SA licences require the credit and
 the licence name to travel with the picture.
@@ -128,6 +128,14 @@ the licence name to travel with the picture.
 | `cwic_news_m220_crossing.png` | The Velliangiri hills near Coimbatore. | Silvershocky | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Velliangiri_Mountains.jpg |
 | `cwic_news_m221_dome.png` | The brick dome over the Dhyanalinga meditation chamber. | Balajijagadesh | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Dhyanalinga_Ellipsoidal_dome.JPG |
 | `cwic_news_m222_summit.png` | United Nations headquarters on the East River, where the summit opened. | Neptuul | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_in_New_York_City,_view_from_Roosevelt_Island.jpg |
+| `cwic_news_stk_1_nasdaq_1971.png` | An operator at the Bunker-Ramo data centre for NASDAQ. Photographed 1971. | Museum of American Finance | CC BY-SA 4.0 | https://en.wikipedia.org/wiki/File:NASDAQ_at_the_Bunker-Ramo_Data_Center_-_1971.jpg |
+| `cwic_news_stk_2_cboe_1973.png` | Traders on the Chicago Board of Trade floor, beside the new options room. Photographed 31 May 1973; the Board of Trade floor, not the options room. | U.S. Department of Agriculture | Public domain | https://commons.wikimedia.org/wiki/File:20120105-OC-AMW-0425_(7042322619).jpg |
+| `cwic_news_stk_3_oil_embargo_1973.png` | A Portland motorist with a gas can waits in a fuel queue. Photographed December 1973. | David Falconer | Public domain | https://commons.wikimedia.org/wiki/File:SOME_MOTORISTS_RAN_OUT_OF_GAS_SUCH_AS_THIS_MAN_IN_PORTLAND_AND_HAD_TO_STAND_IN_LINE_WITH_A_GAS_CAN_DURING_THE_FUEL..._-_NARA_-_555460.jpg |
+| `cwic_news_stk_4_ceefax_1974.png` | A Ceefax news page on a television set. Photographed 5 May 2008; the page on screen is of that day. | Joybot | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Good_old_Ceefax_(6026021969).jpg |
+| `cwic_news_stk_5_mayday_1975.png` | Traders at a post on the floor of the New York Stock Exchange. Photographed 12 June 1969. | Warren K. Leffler | Public domain | https://commons.wikimedia.org/wiki/File:Robert_Hack,_NYSE_President_and_scenes_of_stock_exchange.jpg |
+| `cwic_news_stk_6_bigbang_1986.png` | The Stock Exchange tower in Old Broad Street, London. Photographed about 1983. | Richard Hoare | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:The_Old_Stock_Exchange_1983_-_geograph.org.uk_-_3194031.jpg |
+| `cwic_news_stk_7_black_monday_1987.png` | Traders on the floor of the Amsterdam stock exchange. Photographed 21 October 1987, Amsterdam, not New York. | Bart Molendijk / Anefo | CC0 | https://commons.wikimedia.org/wiki/File:Effectenbeurs_Amsterdam_na_koersval,_Bestanddeelnr_934-1094.jpg |
+| `cwic_news_stk_8_nikkei_1989.png` | The Tokyo Stock Exchange building in Kabutocho. Photographed undated, uploaded 2007; the building opened in 1988. | Fg2 | Public domain | https://commons.wikimedia.org/wiki/File:Tokyo_Stock_Exchange_1146.jpg |
 
 ## Not free (18): covers, posters and screenshots
 

@@ -223,48 +223,61 @@ def ticket_cases():
     ]
 
 
-# Part H: the asset list's own arrows. (click effect or None for a relisting, rows moved); every slot is quoted
-# first, then the last one is delisted so the window has to close up.
-PAGE_CLICKS = [("rows_up", -1), ("rows_down", 1), ("rows_page_down", 5), ("rows_down", 1),
-               (None, 0), ("rows_page_up", -5), ("rows_down", 1)]
-PAGE_ROWS = 5
+# Part H: the asset list's own arrows. (step, rows moved in pages or rows); every slot is quoted first, then the
+# Teletext page (six rows) is forced, the last slot is delisted so the window closes up, and the classic page
+# returns. A move of "page" or "-page" is one page of the page size in force.
+PAGE_CLICKS = [("rows_up", -1), ("rows_down", 1), ("rows_page_down", "page"), ("rows_down", 1),
+               ("teletext", 0), ("rows_page_up", "-page"), ("rows_down", 1), ("rows_down", 1),
+               ("delist", 0), ("classic", 0), ("rows_page_down", "page"), ("rows_up", -1)]
+PAGE_ROWS = {"classic": 5, "teletext": 6}
 
 
-def page_log():
-    cells = ";".join(f"[?cwic_stock_screen_rows^{i}|0]" for i in range(PAGE_ROWS))
+def page_log(rows):
+    cells = ";".join(f"[?cwic_stock_screen_rows^{i}|0]" for i in range(rows))
     return (f'log = "CWIC_FX;rows;[?global.cwic_stock_listed_slots^num|0];[?cwic_stock_screen_top|0];'
-            f'[?cwic_stock_screen_rows_below|0];[?cwic_stock_screen_rows^num|0];{cells}"')
+            f'[?cwic_stock_screen_rows_below|0];[?cwic_stock_screen_rows^num|0];[?cwic_stock_screen_page|0];{cells}"')
 
 
 def page_cases():
+    page = PAGE_ROWS["classic"]
     lines = ['log = "CWIC_FX;begin;H"',
-             "for_loop_effect = {", "\tend = global.cwic_stock_quote^num", "\tvalue = cwic_fx_s",
-             "\tset_variable = { global.cwic_stock_quote^cwic_fx_s = 100 }", "}",
-             "cwic_stock_open_screen = yes", page_log()]
-    for click, _ in PAGE_CLICKS:
-        if click:
-            lines.append(f"cwic_stock_click_{click} = yes")
-        else:
+             "clr_country_flag = cwic_stock_ui_force_teletext", "set_country_flag = cwic_stock_ui_force_classic",
+             "for_loop_effect = {", "	end = global.cwic_stock_quote^num", "	value = cwic_fx_s",
+             "	set_variable = { global.cwic_stock_quote^cwic_fx_s = 100 }", "}",
+             "cwic_stock_open_screen = yes", page_log(page)]
+    for step, _ in PAGE_CLICKS:
+        if step == "delist":
             lines += ["set_temp_variable = { cwic_fx_last = global.cwic_stock_quote^num }",
                       "subtract_from_temp_variable = { cwic_fx_last = 1 }",
                       "set_variable = { global.cwic_stock_quote^cwic_fx_last = 0 }",
                       "cwic_stock_list_tradable_slots = yes", "cwic_stock_screen_refresh = yes"]
-        lines.append(page_log())
-    return lines + ['log = "CWIC_FX;end;H"']
+        elif step in PAGE_ROWS:
+            # The toggle effect itself switches style and rebuilds the rows.
+            lines.append("cwic_stock_click_toggle_ui = yes")
+            page = PAGE_ROWS[step]
+        else:
+            lines.append(f"cwic_stock_click_{step} = yes")
+        lines.append(page_log(page))
+    return lines + ["clr_country_flag = cwic_stock_ui_force_classic", 'log = "CWIC_FX;end;H"']
 
 
 def expected_pages(slots):
-    """The window after opening and after each click: (listed, top, below, rows)."""
-    def window(listed, top):
-        top = max(0, min(top, len(listed) - PAGE_ROWS))
-        rows = listed[top:top + PAGE_ROWS]
-        return top, [len(listed), top, len(listed) - top - len(rows), len(rows)] + rows + [0] * (PAGE_ROWS - len(rows))
-    listed, (top, state) = list(range(slots)), window(list(range(slots)), 0)
+    """The window after opening and after each step: listed, top, below, rows, page size, then the rows."""
+    def window(listed, top, page):
+        top = max(0, min(top, len(listed) - page))
+        rows = listed[top:top + page]
+        return top, [len(listed), top, len(listed) - top - len(rows), len(rows), page] + rows + [0] * (page - len(rows))
+    page = PAGE_ROWS["classic"]
+    listed = list(range(slots))
+    top, state = window(listed, 0, page)
     states = [state]
-    for click, move in PAGE_CLICKS:
-        if click is None:
+    for step, move in PAGE_CLICKS:
+        if step == "delist":
             listed = listed[:-1]
-        top, state = window(listed, top + move)
+        if step in PAGE_ROWS:
+            page = PAGE_ROWS[step]
+        move = {"page": page, "-page": -page}.get(move, move)
+        top, state = window(listed, top + move, page)
         states.append(state)
     return states
 
@@ -272,8 +285,9 @@ def expected_pages(slots):
 def check_pages(market, lines, report):
     rows = [[int(cell) for cell in row[2:]] for row in lines if row[:2] == ["CWIC_FX", "rows"]]
     want = expected_pages(rows[0][0]) if rows else []
-    report.add("asset list arrows: one row a click, five on shift, clamped at both ends and on delisting",
-               bool(rows) and rows == want, f"game {rows}; reference {want}" if rows != want else f"{len(rows)} windows")
+    report.add("asset list arrows: one row a click, a page on shift, clamped at both ends, on delisting and on "
+               "the Teletext page", bool(rows) and rows == want,
+               f"game {rows}; reference {want}" if rows != want else f"{len(rows)} windows")
 
 
 # Part G: options. (call, kind, weekday, week offset, quote, details); kind buy: (type, strike, expiry offset, qty);
