@@ -114,7 +114,7 @@ An unknown asset, series or route returns 404; an invalid parameter returns 400.
 
 ## Historical coverage
 
-IBM uses its own weekly closes from the week of 29 June 1959 through 30 June 1960, and split-adjusted month-end closes from January 1962 through December 1992. The New York benchmark covers the earlier and intervening periods. The monthly series excludes cash dividends. Its recorded splits are already reflected in the price.
+IBM uses its own weekly closes from the week of 29 June 1959 through 30 June 1960, and its own closes from March 1962 through December 1992. The quarter-end closes to November 1985 are read from the *Bank and Quotation Record* on FRASER, one issue per quarter. The year-end closes from 1986 to 1992 come from the first *Financial Times* of the following year. They are per contemporary share. The chain restates them with IBM's own table of splits and stock dividends (chain items marked `per_share`, events in `corporate_actions`). Cash dividends are excluded. The catalogue entry of the series lists the substitute months, the missing quarter (March 1966) and the uncertain readings. The New York benchmark covers 1949 to June 1959 and July 1960 to February 1962. The asset cap uses a market value computed from primary figures: IBM's 1992 year-end share count (Form 10-K for 1993) times the 31 December 1992 close.
 
 The Sao Paulo basket opens on 2 February 1968, the first weekly grid point of the Ibovespa series. Its market-value cap remains open pending an exchange-specific observation. The IFC country total includes other Brazilian exchanges. Bombay uses the IFC's 1990 BSE figure.
 

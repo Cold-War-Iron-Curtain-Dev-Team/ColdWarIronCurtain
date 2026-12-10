@@ -64,6 +64,20 @@ class MarketApiTest(unittest.TestCase):
         self.assertFalse(self.market.listings(date(1968, 2, 1), "sao-paulo-basket"))
         self.assertTrue(self.market.listings(date(1968, 2, 2), "sao-paulo-basket"))
 
+    def test_ibm_per_share_closes_are_restated_for_splits(self):
+        from history_path import chain_observations
+        printed = {row.end: float(row.value) for row in self.market.observations["ibm-quarter-close"]}
+        ratios = {row.end: value / printed[row.end] for row, value, _ in chain_observations(self.market, "ibm-common")
+                  if row.series == "ibm-quarter-close"}
+        # Six events from 1964 to 1979 make 1.25 x 1.5 x 1.025 x 2 x 1.25 x 4 = 19.21875 shares of one share of 1962.
+        self.assertAlmostEqual(ratios[date(1962, 3, 30)] * 19.21875, ratios[date(1986, 12, 31)], places=7)
+        self.assertAlmostEqual(ratios[date(1979, 3, 30)] * 4, ratios[date(1979, 6, 29)], places=7)
+        broken = dict(self.market.assets["ibm-common"], corporate_actions={"events": []})
+        market = MarketData()
+        market.assets["ibm-common"] = broken
+        with self.assertRaisesRegex(ValueError, "per-share"):
+            market.validate_catalog()
+
     def test_a_week_between_figures_is_marked_interpolated(self):
         row = self.market.baselines(date(1975, 6, 7), "london-basket")[0]
         self.assertEqual((row["basis"], row["anchor"], row["source"]), ("interpolated", False, None))

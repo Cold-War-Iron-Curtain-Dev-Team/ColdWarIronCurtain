@@ -167,7 +167,7 @@ def main():
         if record.week == week_of(end):
             changes[record.slot] = record.change / fp.SCALE
     gvars = {"cwic_stock_k": k / fp.SCALE, "cwic_stock_weekday": 5, "cwic_stock_history_count": len(chart)}
-    variables = {"currentMoney": 123, "cwic_stock_quantity": 11, "cwic_stock_step": 10,
+    variables = {"currentMoney": 123, "cwic_stock_quantity": 11, "cwic_stock_ticket_step": 10,
                  "cwic_stock_screen_slot": 0, "cwic_stock_chart_points": len(chart), "cwic_stock_chart_span": 52,
                  "cwic_stock_axis_bottom": bottom, "cwic_stock_axis_top": top,
                  "cwic_stock_ticket_usd": 11 * quotes[0] / 100, "cwic_stock_ticket_gross": ticket.gross / fp.SCALE / 1000,

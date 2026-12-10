@@ -106,6 +106,13 @@ class MarketData:
                      for item in asset["chain"]]
             if any(start >= end for start, end in edges) or any(a[1] > b[0] for a, b in zip(edges, edges[1:])):
                 raise ValueError(f"The chain of {key} must run forward in time without overlap.")
+            actions = asset.get("corporate_actions", {}).get("events", [])
+            days = [iso_date(event["date"]) for event in actions]
+            if days != sorted(days) or any(event["factor"] <= 0 or event["source"] not in catalog["sources"]
+                                           for event in actions):
+                raise ValueError(f"Corporate actions of {key} need dates in order, a positive factor and a source.")
+            if any(item.get("per_share") for item in asset["chain"]) and not actions:
+                raise ValueError(f"{key} restates per-share figures but lists no corporate action.")
             value = asset.get("market_value")
             if value is not None and (value["source"] not in catalog["sources"] or value["usd_billions"] <= 0):
                 raise ValueError(f"Market value of {key} needs a source and a positive amount.")

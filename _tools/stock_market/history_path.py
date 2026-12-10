@@ -28,6 +28,7 @@ import math
 from bisect import bisect_left
 from collections import namedtuple
 from datetime import date, timedelta
+from decimal import Decimal
 
 import fixedpoint as fp
 from market_data import iso_date
@@ -85,12 +86,28 @@ def period_mean(observations, start, end):
     return sum(float(item.value) * weight for item, weight in zip(inside, days)) / sum(days)
 
 
+def restated(market, asset, item):
+    """A chain item's figures; per-share figures restated to the share after the asset's last corporate action."""
+    rows = market.observations[item["series"]]
+    if not item.get("per_share"):
+        return rows
+    events = market.assets[asset]["corporate_actions"]["events"]
+    restated_rows = []
+    for row in rows:
+        divisor = Decimal(1)
+        for event in events:
+            if iso_date(event["date"]) > row.end:
+                divisor *= Decimal(str(event["factor"]))
+        restated_rows.append(row._replace(value=row.value / divisor))
+    return restated_rows
+
+
 def chain_observations(market, asset):
     """The asset's published figures on one scale: (observation, scaled value, basis) in date order."""
     chain = market.assets[asset]["chain"]
     factors, selections = [], []
     for index, item in enumerate(chain):
-        rows = market.observations[item["series"]]
+        rows = restated(market, asset, item)
         start = iso_date(item.get("from", "0001-01-01"))
         until = iso_date(item.get("until", "9999-12-31"))
         chosen = [row for row in rows if start <= row.start and row.end < until] if rows and rows[0].kind == "average" \
@@ -106,7 +123,7 @@ def chain_observations(market, asset):
             factor = factors[-1] * float(selections[-1][-1].value) / float(chosen[0].value)
         elif "link" in item:
             window = [iso_date(day) for day in item["link"]]
-            before = market.observations[chain[index - 1]["series"]]
+            before = restated(market, asset, chain[index - 1])
             factor = factors[-1] * period_mean(before, *window) / period_mean(rows, *window)
         else:
             raise ValueError(f"Chain item {index} of {asset} needs a link.")
