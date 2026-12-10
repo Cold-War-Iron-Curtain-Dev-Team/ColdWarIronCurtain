@@ -131,6 +131,15 @@
 | — | MYR_Chinese_Cross_Border | new (user) |
 | — | MYR_Korean_War_Begins | new (user) |
 | — | MYR_NUF_Victory | new (user) |
+| C0a | MYR_A_Front_Government | new (BCP merge) |
+| C0b | MYR_Prime_Minister_Thakin_Than_Tun | new (BCP merge) |
+| N2 | MYR_Draft_a_Peoples_Constitution | new (BCP merge) |
+| N3 | MYR_Merge_the_National_United_Front | new (BCP merge) |
+| N4a | MYR_Outlaw_Opposition_Parties | new (BCP merge) |
+| N4b | MYR_A_Workers_Democracy | new (BCP merge) |
+| N6 | MYR_Peasant_Relief | new (BCP merge) |
+| N7 | MYR_The_Peoples_Militia | new (BCP merge) |
+| N5 | MYR_Found_the_Democratic_Republic | new (BCP merge) |
 
 ## Deleted ids (successor)
 

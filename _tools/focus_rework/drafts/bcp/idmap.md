@@ -61,15 +61,6 @@
 | U6 | BCP_50s_Prop_Up_U_Nu | new |
 | U7 | BCP_50s_Combat_Growing_Military_Influence | kept |
 | U8 | BCP_50s_The_1958_Elections | kept |
-| EVN | BCP_50s_NUF_Victory | kept |
-| N1 | BCP_50s_Prime_Minister_Thakin_Than_Tun | kept |
-| N2 | BCP_50s_Draft_a_New_Constitution | kept |
-| N3 | BCP_50s_Merge_the_National_United_Front | kept |
-| N4a | BCP_50s_Outlaw_Opposition_Parties | merged-from BCP_50s_Silence_Reactionary_Press |
-| N4b | BCP_50s_Create_a_Workers_Democracy | kept |
-| N5 | BCP_50s_Found_the_Democratic_Republic_of_Burma | kept |
-| N6 | BCP_50s_Begin_Peasant_Relief_Efforts | kept |
-| N7 | BCP_50s_Promote_Leftist_Para_militarism | kept |
 | F0 | BCP_50s_The_Democratic_Front | new |
 | FK1 | BCP_50s_Re-Establish_Relations_with_the_KNLA | kept |
 | FK2a | BCP_50s_Endorse_Karan_Independence | kept |
@@ -119,7 +110,6 @@
 | BCP_50s_Form_a_True_Socialist_State | — |
 | BCP_50s_Break_Patriarchal_Traditions | — |
 | BCP_50s_Ensure_the_Right_to_Work | — |
-| BCP_50s_Silence_Reactionary_Press | BCP_50s_Outlaw_Opposition_Parties |
 | BCP_50s_Foster_Revolutionary_Spirit | — |
 | BCP_50s_Establish_the_Workers_Youth_Organization | — |
 | BCP_50s_Promote_Burmese_Socialist_Realism | — |
@@ -153,3 +143,12 @@
 | BCP_50s_Train_for_Jungle_Warfare | — |
 | BCP_50s_Improve_Intel_Capabilities | — |
 | BCP_50s_Train_Urban_Guerrillas | — |
+| BCP_50s_NUF_Victory | MYR_NUF_Victory |
+| BCP_50s_Prime_Minister_Thakin_Than_Tun | MYR_Prime_Minister_Thakin_Than_Tun |
+| BCP_50s_Draft_a_New_Constitution | MYR_Draft_a_Peoples_Constitution |
+| BCP_50s_Merge_the_National_United_Front | MYR_Merge_the_National_United_Front |
+| BCP_50s_Outlaw_Opposition_Parties | MYR_Outlaw_Opposition_Parties |
+| BCP_50s_Create_a_Workers_Democracy | MYR_A_Workers_Democracy |
+| BCP_50s_Found_the_Democratic_Republic_of_Burma | MYR_Found_the_Democratic_Republic |
+| BCP_50s_Begin_Peasant_Relief_Efforts | MYR_Peasant_Relief |
+| BCP_50s_Promote_Leftist_Para_militarism | MYR_The_Peoples_Militia |
