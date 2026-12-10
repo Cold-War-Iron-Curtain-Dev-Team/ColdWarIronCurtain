@@ -59,11 +59,11 @@ n('R4a','Demand Our Terms',23,4,35,['R3'],ex=['R4b'],f='1963.11.14',tag='choice'
 n('R4b','Accept the Council\'s Terms',25,4,50,['R3','R3c|R3b'],ex=['R4a'],tag='choice',alt=1,fx=['Proposal: a legal party under the Council (BUR_resolve_integrate for group 1 when friendliness allows); ends the war branch'],was=['New'])
 n('R5','The Beijing Returnees',23,5,35,['R4a'],f='1964.01.01',tag='lever',hist=1,fx=['Ba Thein Tin\'s cadres stay in the Yoma after the talks: cadre objective opens'],was=['New'])
 n('R5b','The Lanzin Party\'s Allies',25,5,35,['R4b'],tag='lever',alt=1,fx=['Work inside the Council\'s mass organisations'],was=['New'])
-n('R6','The Rectification Campaign',23.5,6,50,['R5','R3b'],f='1965.06.01',tag='unlock',hist=1,fx=['Opens the Cultural Revolution branch'],was=['New'])
+n('R6','The Rectification Campaign',23.5,6,50,['R5'],f='1965.06.01',tag='unlock',hist=1,fx=['Opens the Cultural Revolution branch'],was=['New'])
 n('R6b','Union with the Council',25,6,50,['R5b'],tag='lever',alt=1,fx=['The struggle\'s group 1 dissolves (proposal); BCP stays as a cosmetic party'],was=['New'])
 
 # ---------- THE CULTURAL REVOLUTION ----------
-n('C0','The Cultural Revolution in the Yoma',29,7,50,['R6'],f='1966.09.01',tag='unlock',hist=1,fx=['Fires BCP.8; PRC opinion up'],was=['BCP_60s_The_Burmese_Cultural_Revolution'])
+n('C0','The Cultural Revolution in the Yoma',29,7,50,[],f='1966.09.01',tag='unlock',hist=1,fx=['Fires BCP.8; PRC opinion up'],was=['BCP_60s_The_Burmese_Cultural_Revolution'])
 n('C1a','Intensify the Red Terror',27.5,8,35,['C0'],ex=['C1b'],tag='choice',hist=1,fx=['Stability down, party unity up, desertions'],was=['BCP_60s_Intensify_the_Red_Terror'])
 n('C1c','Than Tun Thought',29,8,35,['C0'],tag='lever',hist=1,fx=['Leader popularity'],was=['BCP_60s_Intensify_the_Personality_Cult'])
 n('C1b','Loosen Political Repression',30.5,8,35,['C0'],ex=['C1a'],tag='choice',alt=1,fx=['Front levels kept; Beijing cooler'],was=['BCP_60s_Loosen_Political_Repression'])

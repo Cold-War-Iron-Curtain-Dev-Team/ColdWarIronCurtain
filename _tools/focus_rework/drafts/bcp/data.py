@@ -93,8 +93,8 @@ n('FM1','Talks with the Mon',38,2,35,['F0'],tag='initiative',hist=1,fx=['Event t
 n('FM2','Bamar-Mon Solidarity',38.5,3,35,['FM1','FK1'],tag='lever',hist=1,fx=['Needs both talks: Mon and Karen friendliness +10'],was=['BCP_50s_Promote_Bamar_Mon_Solidarity'])
 n('FP1','The White Band PVO',40,2,35,['F0'],tag='lever',hist=1,fx=['The PVO\'s rebels as allies: strength +40 until they surrender in 1958'],was=['New'])
 n('FP2','The Karenni Hills',41.5,2,35,['F0'],tag='initiative',alt=1,fx=['Event to KNN: front +15'],was=['New'],lk=[['Sends','event to KNN (new)']])
-n('FS','Bago Supply Line',40.5,3,50,['FP1','FP2|FM1'],tag='lever',alt=1,fx=['Needs the PVO and a second ally: raid action stronger'],was=['BCP_50s_Establish_the_Bago_Supply_Line'])
-n('FZ','The National Democratic United Front',38,4,50,['FK2a|FK2b','FM2','FS|FP1'],f='1959.05.01',tag='lever',hist=1,fx=['Needs the Karen, the Mon and a supply route: the NDUF with the KNUP, NMSP and KNPP; fronts persist into BCP_60s'],was=['BCP_50s_Ensure_Sovereignty_for_Minority_Groups','BCP_50s_Introduce_Extensive_Military_Coordination'])
+n('FS','Bago Supply Line',40.5,3,50,['FP1','FP2|FM1'],tag='lever',hist=1,alt=0,fx=['Needs the PVO and a second ally: raid action stronger'],was=['BCP_50s_Establish_the_Bago_Supply_Line'])
+n('FZ','The National Democratic United Front',38,4,50,['FK2a|FK2b','FM2','FS'],f='1959.05.01',tag='lever',hist=1,fx=['Needs the Karen, the Mon and a supply route: the NDUF with the KNUP, NMSP and KNPP; fronts persist into BCP_60s'],was=['BCP_50s_Ensure_Sovereignty_for_Minority_Groups','BCP_50s_Introduce_Extensive_Military_Coordination'])
 n('FL1','Attempt to Take Bago',43,6,50,['P5c'],tag='lever',alt=1,fx=['BUR_war_full_civil_war against BRM if strength > 700'],was=['BCP_50s_Attempt_to_Take_Bago'])
 n('FL2','Probe the Tatmadaw',44,6,35,['P5c'],tag='lever',alt=1,fx=['Raid action twice; escalation +50'],was=['BCP_50s_Run_Probing_Attacks_on_Burmese_Posions'])
 n('FL3','The March on Rangoon',43.5,7,50,['FL1','FL2'],tag='choice',alt=1,fx=['Unlocks BCP_Seize_Rangoon early'],was=['BCP_50s_Start_The_Liberation_War'])
@@ -116,7 +116,7 @@ n('WZ','The Asian Revolution',52,4,50,['WR3|WR4','WB1|WM1'],tag='lever',alt=1,fx
 
 START, END = '1949.5.23', '1960.1.1'
 ORDER = ('P0 F0 P2 P1b W0 P3a FP1 FK1 FM1 WR1 WR2 FK2b FM2 WB1 WB3 WR4 P4 U1 U9 U2 U3 P5a U4a U5 P6 P8 '
-         'U6 P7a P9 FZ WB4').split()
+         'U6 P7a P9 FS FZ WB4').split()
 META = dict(
     out='bcp_tree_draft.html', title='Burmese Communist Party Draft',
     hero_h='The White Flag party 1949 to 1960: a struggle side, not a second Burma',

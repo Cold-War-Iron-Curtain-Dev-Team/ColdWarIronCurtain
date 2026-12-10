@@ -39,3 +39,4 @@ Follows the BCP 1950s draft. Open `bcp60_tree_draft.html`. No game files are cha
 | 7 | Draft fx without an existing lever (mountain attack, leader traits, supply, tech bonus) | AR2, AC, AB2, AW1, C1c, C5 and others | Army experience, political power, equipment or stability, per the build rules. "Friendliness up" for other groups is a front-level rise, as in BCP_50s | done |
 | 8 | `focus_inspect` verdict is `revise` on fill ratio only (S4 0.14) | `BCP_60s.txt` | No prerequisite below its child; no overlaps. Left as drafted | open |
 | 9 | New focuses reuse icons of deleted focuses and need art | the 43 ids marked `new` in `idmap.md` | Art pass | open |
+| 10 | User layout pass: the Rectification Campaign checks the Students' Union in `available` instead of a prerequisite; the Cultural Revolution has no prerequisite and checks the Rectification Campaign in `available` | `BCP_60s.txt` | Kept; draft R6 pre is R5, C0 pre is empty | done |
