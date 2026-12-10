@@ -46,114 +46,47 @@ cwic_lift_embargo_block = {
 	}
 }
 
-# COUNTRY scope = embargoer. target = tag or ROOT/THIS/PREV/FROM. Hidden.
+# COUNTRY scope = embargoer, PREV = target. Hidden.
+# Call as: TARGET = { PREV = { cwic_embargo = yes } } from the embargoer's scope.
+# (No $params$: parameterised scope keys fail to load in this engine build.)
 cwic_embargo = {
 	hidden_effect = {
-		$target$ = {
-			PREV = {
-				if = {
-					limit = { NOT = { tag = PREV } PREV = { exists = yes } }
-					if = {
-						limit = { NOT = { is_embargoing = PREV } }
-						set_global_flag = cwic_native_embargo_ok
-						send_embargo = PREV
-						clr_global_flag = cwic_native_embargo_ok
-					}
-					if = {
-						limit = { NOT = { is_in_array = { array = cwic_emb_block value = PREV.id } } }
-						cwic_apply_embargo_block = yes
-					}
-				}
+		if = {
+			limit = { NOT = { tag = PREV } PREV = { exists = yes } }
+			if = {
+				limit = { NOT = { is_embargoing = PREV } }
+				set_global_flag = cwic_native_embargo_ok
+				send_embargo = PREV
+				clr_global_flag = cwic_native_embargo_ok
+			}
+			if = {
+				limit = { NOT = { is_in_array = { array = cwic_emb_block value = PREV.id } } }
+				cwic_apply_embargo_block = yes
 			}
 		}
 	}
 }
 
-# COUNTRY scope = embargoer. target = tag or ROOT/THIS/PREV/FROM. Hidden.
+# COUNTRY scope = embargoer, PREV = target. Hidden.
+# Call as: TARGET = { PREV = { cwic_lift_embargo = yes } } from the embargoer's scope.
 cwic_lift_embargo = {
 	hidden_effect = {
-		$target$ = {
-			PREV = {
-				if = {
-					limit = { is_embargoing = PREV }
-					set_global_flag = cwic_native_embargo_ok
-					break_embargo = PREV
-					clr_global_flag = cwic_native_embargo_ok
-				}
-				if = {
-					limit = {
-						is_in_array = { array = cwic_emb_block value = PREV.id }
-						NOT = { PREV = { is_embargoing = PREV } }
-					}
-					cwic_lift_embargo_block = yes
-				}
+		if = {
+			limit = { is_embargoing = PREV }
+			set_global_flag = cwic_native_embargo_ok
+			break_embargo = PREV
+			clr_global_flag = cwic_native_embargo_ok
+		}
+		if = {
+			limit = {
+				is_in_array = { array = cwic_emb_block value = PREV.id }
+				NOT = { PREV = { is_embargoing = PREV } }
 			}
+			cwic_lift_embargo_block = yes
 		}
 	}
 }
 
-# Any country scope. Quiet start-state embargoes (moved from history/on_startup).
-cwic_setup_start_embargoes = {
-	set_global_flag = cwic_emb_quiet
-	if = {
-		limit = { has_global_flag = Start_1949 }
-		YUG = {
-			cwic_embargo = { target = SOV }
-			cwic_embargo = { target = BUL }
-			cwic_embargo = { target = ROM }
-			cwic_embargo = { target = HUN }
-			cwic_embargo = { target = ALB }
-			cwic_embargo = { target = CZE }
-			cwic_embargo = { target = POL }
-			cwic_embargo = { target = DDR }
-		}
-		every_country = {
-			limit = { is_in_faction_with = SOV }
-			cwic_embargo = { target = YUG }
-		}
-	}
-	if = {
-		limit = { date < 1952.1.1 }
-		every_country = {
-			limit = { NOT = { original_tag = JAP } NOT = { tag = USA } }
-			cwic_embargo = { target = JAP }
-			JAP = { cwic_embargo = { target = PREV } }
-		}
-	}
-	if = {
-		limit = { country_exists = RYU date < 1972.5.15 }
-		every_country = {
-			limit = { NOT = { original_tag = RYU } NOT = { tag = USA } NOT = { tag = JAP } }
-			cwic_embargo = { target = RYU }
-			RYU = { cwic_embargo = { target = PREV } }
-		}
-	}
-	if = {
-		limit = { date > 1952.1.1 }
-		JAP = { JAP_Treaty_of_San_Francisco = yes }
-	}
-	if = {
-		limit = { date > 1956.1.1 }
-		JAP = { JAP_Japan_Soviet_Joint_Declaration = yes }
-	}
-	if = {
-		limit = { date > 1957.1.1 }
-		JAP = { JAP_Establishment_of_Diplomatic_Relations_with_Eastern_Europe = yes }
-	}
-	if = {
-		limit = { date > 1958.1.20 }
-		JAP = { JAP_Peace_Treaty_of_Japan_Indoensia = yes }
-	}
-	if = {
-		limit = { date > 1965.12.3 }
-		JAP = { JAP_Treaty_of_Japan_Korea_Basic_Relations = yes }
-	}
-	if = {
-		limit = { date > 1972.9.29 }
-		JAP = { JAP_Japan_PRC_LT_Trade_Agreement = yes }
-	}
-	clr_global_flag = cwic_emb_quiet
-}
 
 cwic_update_market_refunds = {
 	set_temp_variable = { cwic_mr_share = modifier@min_export }
