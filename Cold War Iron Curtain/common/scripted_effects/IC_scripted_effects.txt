@@ -7264,15 +7264,55 @@ ic_pulse = {
 		}
 		if = {
 			limit = {
+				tag = VIE is_ai = yes is_historical_focus_on = yes
+				has_global_flag = vietnam_war_start
+				date > 1965.3.8 date < 1975.4.30
+				NOT = { country_exists = NLF }
+				NOT = { has_global_flag = indochina_vietnam_reunified }
+				NOT = { has_country_flag = VIE_NLF_resurgence_cd }
+				NOT = { has_war_with = VIN }
+			}
+			set_country_flag = { flag = VIE_NLF_resurgence_cd days = 120 value = 1 }
+			log = "[GetDateText]: Historical Vietnam War - NLF resurgence after annexation"
+			indochina_nlf_insurgency_start_war = yes
+			if = {
+				limit = {
+					country_exists = NLF
+					country_exists = USA
+					USA = {
+						is_ai = yes
+						has_completed_focus = USA_60s_Begin_The_Vietnam_War
+						NOT = { has_completed_focus = USA_60s_Withdraw_From_Vietnam }
+						NOT = { has_global_flag = vietnam_war_usa_out }
+						NOT = { has_war_with = NLF }
+					}
+				}
+				USA = { declare_war_on = { target = NLF type = annex_everything } }
+			}
+		}
+		if = {
+			limit = {
 				tag = VIE is_ai = yes is_historical_focus_on = yes date > 1975.4.29
-				OR = { has_war_with = NLF has_war_with = VIN }
+				OR = { has_war_with = NLF has_war_with = VIN has_global_flag = vietnam_war_start }
+				NOT = { has_global_flag = indochina_vietnam_reunified }
 				country_exists = VIN
+				VIN = { is_ai = yes }
 				NOT = { any_country = { is_ai = no OR = { has_war_with = VIN has_war_with = NLF } } }
 			}
 			VIN = {
+				ROOT = { indochina_vietnam_war_core_held_states = yes }
 				annex_country = { target = ROOT transfer_troops = no }
-				if = { limit = { country_exists = NLF } annex_country = { target = NLF transfer_troops = yes } }
+				if = {
+					limit = { country_exists = NLF }
+					nlf_evacuate_le_duan_north = yes
+					NLF = { indochina_vietnam_war_core_held_states = yes }
+					annex_country = { target = NLF transfer_troops = yes }
+				}
+				if = { limit = { NOT = { 1760 = { is_capital = yes } } } set_capital = { state = 1760 } }
+				if = { limit = { has_idea = The_Vietnam_War_VIN } remove_ideas = The_Vietnam_War_VIN }
 			}
+			set_global_flag = indochina_vietnam_reunified
+			clr_global_flag = Vietnam_War
 		}
 	}
 	else_if = {
