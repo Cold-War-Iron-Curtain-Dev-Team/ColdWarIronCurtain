@@ -1,0 +1,1101 @@
+# 1974+ Teletext (CEEFAX / TOPIC) CRT interface for the CWIC Stock Market.
+# Shares all underlying variables, arrays, and click effects with cwic_stock_screen.
+# Page map:
+#   P100 QUOTES   (Red Fastext)    - Live quotes, 1W %, chart, spot order ticket
+#   P200 OPTIONS  (Green Fastext)  - 5-strike Call/Put chain, 4W/12W/26W, open contracts
+#   P300 BOOKS    (Yellow Fastext) - P301 Portfolio Holdings / P302 Weekly Record
+#   P400 VENTURE  (Cyan Fastext)   - Reserved mounting slot for Venture Capital (Claude)
+guiTypes = {
+	containerWindowType = {
+		name = "cwic_stock_teletext"
+		position = { x = 5 y = 78 }
+		size = { width = 620 height = 630 }
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_cwic_tt_bg"
+		}
+		instantTextboxType = {
+			name = "tt_page_num"
+			position = { x = 16 y = 6 }
+			font = "teletext_title"
+			text = "CWIC_tt_page_num"
+			maxWidth = 92
+			maxHeight = 32
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_service_title"
+			position = { x = 108 y = 12 }
+			font = "teletext_18"
+			text = "CWIC_tt_service_title"
+			maxWidth = 185
+			maxHeight = 24
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_treasury"
+			position = { x = 288 y = 13 }
+			font = "teletext_16"
+			text = "CWIC_tt_treasury"
+			maxWidth = 190
+			maxHeight = 22
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "tt_toggle_ui"
+			position = { x = 484 y = 8 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 54 y = 26 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_toggle_ledger"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_tt_toggle_ledger_tip"
+		}
+		buttonType = {
+			name = "tt_back"
+			position = { x = 542 y = 8 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 32 y = 26 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_back"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_back"
+		}
+		buttonType = {
+			name = "tt_close"
+			position = { x = 578 y = 8 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 32 y = 26 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_close"
+			clicksound = click_default
+			shortcut = "ESCAPE"
+			pdx_tooltip = "CLOSE"
+		}
+		iconType = {
+			name = "tt_wire_bg"
+			position = { x = 15 y = 38 }
+			spriteType = "GFX_cwic_tt_banner_blue"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_wire_text"
+			position = { x = 22 y = 41 }
+			font = "teletext_16"
+			text = "CWIC_tt_wire_text"
+			maxWidth = 576
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		iconType = {
+			name = "tt_header_rule"
+			position = { x = 15 y = 65 }
+			spriteType = "GFX_cwic_tt_header_rule"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_schedule"
+			position = { x = 16 y = 70 }
+			font = "teletext_16"
+			text = "CWIC_tt_schedule"
+			maxWidth = 588
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+
+		# Bottom 4-color Fastext navigation bar
+		buttonType = {
+			name = "tt_fastext_quotes"
+			position = { x = 16 y = 586 }
+			spriteType = "GFX_cwic_tt_fastext_red"
+			size = { x = 140 y = 30 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_fastext_quotes"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_trading"
+		}
+		buttonType = {
+			name = "tt_fastext_options"
+			position = { x = 166 y = 586 }
+			spriteType = "GFX_cwic_tt_fastext_green"
+			size = { x = 140 y = 30 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_fastext_options"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_options_tip"
+		}
+		buttonType = {
+			name = "tt_fastext_books"
+			position = { x = 316 y = 586 }
+			spriteType = "GFX_cwic_tt_fastext_yellow"
+			size = { x = 140 y = 30 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_fastext_books"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_tt_fastext_books_tip"
+		}
+		buttonType = {
+			name = "tt_fastext_venture"
+			position = { x = 466 y = 586 }
+			spriteType = "GFX_cwic_tt_fastext_cyan"
+			size = { x = 140 y = 30 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_fastext_venture"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_tt_fastext_venture_tip"
+		}
+	}
+
+	# --- P100 QUOTES --------------------------------------------------------
+	containerWindowType = {
+		name = "cwic_stock_tt_quotes"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+
+		instantTextboxType = {
+			name = "tt_hdr_asset"
+			position = { x = 4 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_tt_col_asset"
+			maxWidth = 220
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_hdr_quote"
+			position = { x = 228 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_tt_col_quote"
+			maxWidth = 100
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_hdr_change"
+			position = { x = 332 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_tt_col_change"
+			maxWidth = 78
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_hdr_lots"
+			position = { x = 414 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_tt_col_lots"
+			maxWidth = 60
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_hdr_pending"
+			position = { x = 478 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_tt_col_pending"
+			maxWidth = 96
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "tt_live_rows_scroll"
+			position = { x = 0 y = 22 }
+			size = { width = 590 height = 166 }
+			clipping = yes
+			background = {
+				name = "Background"
+				quadTextureSprite = "GFX_cwic_tt_panel_box"
+			}
+			gridboxtype = {
+				name = "tt_live_rows"
+				position = { x = 0 y = 2 }
+				size = { width = 572 height = 100%% }
+				slotsize = { width = 572 height = 24 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+
+		buttonType = {
+			name = "tt_rows_up"
+			position = { x = 573 y = 26 }
+			spriteType = "GFX_scroll_up"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_rows_up_tip"
+		}
+		buttonType = {
+			name = "tt_rows_down"
+			position = { x = 573 y = 168 }
+			spriteType = "GFX_scroll_down"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_rows_down_tip"
+		}
+		instantTextboxType = {
+			name = "tt_selected"
+			position = { x = 4 y = 194 }
+			font = "teletext_18"
+			text = "CWIC_tt_selected"
+			maxWidth = 370
+			maxHeight = 22
+			format = left
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "tt_year"
+			position = { x = 422 y = 192 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 52 y = 24 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_stock_year"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "tt_five"
+			position = { x = 478 y = 192 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 52 y = 24 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_stock_five"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "tt_all"
+			position = { x = 534 y = 192 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 52 y = 24 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_stock_all"
+			clicksound = click_default
+		}
+
+		instantTextboxType = {
+			name = "tt_axis_top"
+			position = { x = 528 y = 220 }
+			font = "teletext_16"
+			text = "CWIC_stock_axis_top"
+			maxWidth = 60
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_axis_bottom"
+			position = { x = 528 y = 308 }
+			font = "teletext_16"
+			text = "CWIC_stock_axis_bottom"
+			maxWidth = 60
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_chart_empty"
+			position = { x = 148 y = 260 }
+			font = "teletext_16"
+			text = "CWIC_stock_chart_empty"
+			maxWidth = 360
+			maxHeight = 24
+			format = left
+			alwaystransparent = yes
+		}
+		gridboxtype = {
+			name = "tt_chart"
+			position = { x = 4 y = 222 }
+			size = { width = 520 height = 108 }
+			slotsize = { width = 10 height = 108 }
+			max_slots_horizontal = 52
+			add_horizontal = yes
+		}
+
+		buttonType = {
+			name = "tt_minus"
+			position = { x = 4 y = 338 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 32 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_minus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_quantity_tip"
+		}
+		instantTextboxType = {
+			name = "tt_quantity"
+			position = { x = 38 y = 342 }
+			font = "teletext_18"
+			text = "CWIC_stock_quantity"
+			maxWidth = 46
+			maxHeight = 22
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "tt_plus"
+			position = { x = 86 y = 338 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 32 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_plus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_quantity_tip"
+		}
+		buttonType = {
+			name = "tt_step1"
+			position = { x = 124 y = 338 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 36 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_stock_step1"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "tt_step10"
+			position = { x = 164 y = 338 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 38 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_stock_step10"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "tt_step100"
+			position = { x = 206 y = 338 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 42 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_stock_step100"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "tt_buy"
+			position = { x = 286 y = 338 }
+			spriteType = "GFX_cwic_tt_btn_wide"
+			size = { x = 94 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_stock_screen_buy"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_buy_tip"
+		}
+		buttonType = {
+			name = "tt_sell"
+			position = { x = 386 y = 338 }
+			spriteType = "GFX_cwic_tt_btn_wide"
+			size = { x = 94 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_stock_screen_sell"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_screen_sell_tip"
+		}
+		buttonType = {
+			name = "tt_cancel"
+			position = { x = 486 y = 338 }
+			spriteType = "GFX_cwic_tt_btn_wide"
+			size = { x = 98 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_cancel"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_stock_cancel_pending_desc"
+		}
+
+		instantTextboxType = {
+			name = "tt_ticket"
+			position = { x = 4 y = 374 }
+			font = "teletext_16"
+			text = "CWIC_stock_ticket"
+			maxWidth = 580
+			maxHeight = 40
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_room"
+			position = { x = 4 y = 416 }
+			font = "teletext_16"
+			text = "CWIC_stock_room"
+			maxWidth = 580
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_receipt"
+			position = { x = 4 y = 440 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_receipt"
+			maxWidth = 580
+			maxHeight = 48
+			format = left
+			alwaystransparent = yes
+		}
+	}
+
+	containerWindowType = {
+		name = "cwic_stock_tt_quote_row"
+		position = { x = 0 y = 0 }
+		size = { width = 572 height = 24 }
+		buttonType = {
+			name = "tt_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_tt_banner_blue"
+			size = { x = 572 y = 22 }
+			pdx_tooltip = "CWIC_stock_screen_select_tt"
+		}
+		instantTextboxType = {
+			name = "tt_row_name"
+			position = { x = 6 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_row_name"
+			maxWidth = 220
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_row_quote"
+			position = { x = 228 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_row_quote"
+			maxWidth = 100
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_row_change"
+			position = { x = 332 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_row_change"
+			maxWidth = 78
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_row_lots"
+			position = { x = 414 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_row_lots"
+			maxWidth = 60
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_row_pending"
+			position = { x = 478 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_row_pending"
+			maxWidth = 90
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+	}
+
+	# --- P200 OPTIONS -------------------------------------------------------
+	containerWindowType = {
+		name = "cwic_stock_tt_options"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+
+		buttonType = {
+			name = "tt_opt_prev"
+			position = { x = 4 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 32 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_back"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_asset_prev_tip"
+		}
+		instantTextboxType = {
+			name = "tt_opt_asset_label"
+			position = { x = 40 y = 5 }
+			font = "teletext_18"
+			text = "CWIC_opt_asset_label"
+			maxWidth = 240
+			maxHeight = 22
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "tt_opt_next"
+			position = { x = 284 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 32 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_fwd"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_asset_next_tip"
+		}
+		buttonType = {
+			name = "tt_opt_tenor_4"
+			position = { x = 328 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 48 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_opt_tenor_4"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_4_tip"
+		}
+		buttonType = {
+			name = "tt_opt_tenor_12"
+			position = { x = 380 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 48 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_opt_tenor_12"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_12_tip"
+		}
+		buttonType = {
+			name = "tt_opt_tenor_26"
+			position = { x = 432 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 48 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_opt_tenor_26"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_tenor_26_tip"
+		}
+		buttonType = {
+			name = "tt_opt_qty_minus"
+			position = { x = 490 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 32 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_minus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_qty_tip"
+		}
+		instantTextboxType = {
+			name = "tt_opt_qty_text"
+			position = { x = 524 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_qty_text"
+			maxWidth = 28
+			maxHeight = 20
+			format = center
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "tt_opt_qty_plus"
+			position = { x = 554 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_mini"
+			size = { x = 32 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_plus"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_qty_tip"
+		}
+
+		instantTextboxType = {
+			name = "tt_opt_hdr_strike"
+			position = { x = 6 y = 36 }
+			font = "teletext_16"
+			text = "CWIC_tt_opt_col_strike"
+			maxWidth = 95
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_opt_hdr_m"
+			position = { x = 105 y = 36 }
+			font = "teletext_16"
+			text = "CWIC_tt_opt_col_m"
+			maxWidth = 75
+			maxHeight = 20
+			format = center
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_opt_hdr_call"
+			position = { x = 185 y = 36 }
+			font = "teletext_16"
+			text = "CWIC_tt_opt_col_call"
+			maxWidth = 100
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_opt_hdr_put"
+			position = { x = 365 y = 36 }
+			font = "teletext_16"
+			text = "CWIC_tt_opt_col_put"
+			maxWidth = 100
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "tt_opt_chain_bg"
+			position = { x = 0 y = 56 }
+			size = { width = 590 height = 166 }
+			background = {
+				name = "Background"
+				quadTextureSprite = "GFX_cwic_tt_panel_box"
+			}
+			gridboxtype = {
+				name = "tt_opt_chain_rows"
+				position = { x = 0 y = 2 }
+				size = { width = 588 height = 162 }
+				slotsize = { width = 588 height = 32 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+
+		instantTextboxType = {
+			name = "tt_opt_pos_hdr"
+			position = { x = 6 y = 228 }
+			font = "teletext_16"
+			text = "CWIC_tt_opt_pos_hdr"
+			maxWidth = 578
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "tt_opt_pos_scroll"
+			position = { x = 0 y = 248 }
+			size = { width = 590 height = 166 }
+			clipping = yes
+			verticalScrollbar = "right_vertical_slider"
+			scroll_wheel_factor = 32
+			background = {
+				name = "Background"
+				quadTextureSprite = "GFX_cwic_tt_panel_box"
+			}
+			gridboxtype = {
+				name = "tt_opt_pos_rows"
+				position = { x = 0 y = 0 }
+				size = { width = 572 height = 100%% }
+				slotsize = { width = 572 height = 32 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+		}
+		instantTextboxType = {
+			name = "tt_opt_pos_empty"
+			position = { x = 10 y = 264 }
+			font = "teletext_16"
+			text = "CWIC_opt_pos_empty"
+			maxWidth = 560
+			maxHeight = 24
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_opt_summary"
+			position = { x = 6 y = 422 }
+			font = "teletext_16"
+			text = "CWIC_opt_summary"
+			maxWidth = 578
+			maxHeight = 22
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_opt_receipt"
+			position = { x = 6 y = 446 }
+			font = "teletext_16"
+			text = "CWIC_opt_receipt"
+			maxWidth = 578
+			maxHeight = 40
+			format = left
+			alwaystransparent = yes
+		}
+	}
+
+	containerWindowType = {
+		name = "cwic_stock_tt_opt_chain_row"
+		position = { x = 0 y = 0 }
+		size = { width = 588 height = 32 }
+		instantTextboxType = {
+			name = "tt_chain_strike"
+			position = { x = 6 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_chain_strike"
+			maxWidth = 95
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_chain_m"
+			position = { x = 105 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_chain_moneyness"
+			maxWidth = 75
+			maxHeight = 20
+			format = center
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_chain_call"
+			position = { x = 185 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_chain_call"
+			maxWidth = 100
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "tt_buy_call"
+			position = { x = 296 y = 1 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 54 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_opt_buy_call"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_buy_call_tip"
+		}
+		instantTextboxType = {
+			name = "tt_chain_put"
+			position = { x = 365 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_chain_put"
+			maxWidth = 100
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "tt_buy_put"
+			position = { x = 476 y = 1 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 54 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_opt_buy_put"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_buy_put_tip"
+		}
+	}
+
+	containerWindowType = {
+		name = "cwic_stock_tt_opt_pos_row"
+		position = { x = 0 y = 0 }
+		size = { width = 572 height = 32 }
+		instantTextboxType = {
+			name = "tt_pos_asset"
+			position = { x = 6 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_pos_asset"
+			maxWidth = 150
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_pos_spec"
+			position = { x = 160 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_pos_spec"
+			maxWidth = 125
+			maxHeight = 20
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_pos_wks"
+			position = { x = 290 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_pos_wks"
+			maxWidth = 45
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_pos_qty"
+			position = { x = 340 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_pos_qty"
+			maxWidth = 45
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_pos_mark"
+			position = { x = 390 y = 6 }
+			font = "teletext_16"
+			text = "CWIC_opt_pos_mark"
+			maxWidth = 95
+			maxHeight = 20
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "tt_sell_pos"
+			position = { x = 498 y = 1 }
+			spriteType = "GFX_cwic_tt_btn_dark"
+			size = { x = 54 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_opt_sell_pos"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_opt_sell_pos_tip"
+		}
+	}
+
+	# --- P300 BOOKS (P301 PORTFOLIO / P302 ARCHIVE) -------------------------
+	containerWindowType = {
+		name = "cwic_stock_tt_books"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+
+		buttonType = {
+			name = "tt_sub_portfolio"
+			position = { x = 4 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_wide"
+			size = { x = 140 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_sub_portfolio"
+			clicksound = click_default
+		}
+		buttonType = {
+			name = "tt_sub_history"
+			position = { x = 152 y = 2 }
+			spriteType = "GFX_cwic_tt_btn_wide"
+			size = { x = 140 y = 28 }
+			buttonFont = "teletext_16"
+			buttonText = "CWIC_tt_sub_history"
+			clicksound = click_default
+		}
+
+		# Subpage P301: Portfolio
+		containerWindowType = {
+			name = "tt_books_portfolio"
+			position = { x = 0 y = 38 }
+			size = { width = 590 height = 450 }
+			instantTextboxType = {
+				name = "tt_summary"
+				position = { x = 6 y = 4 }
+				font = "teletext_16"
+				text = "CWIC_stock_summary"
+				maxWidth = 578
+				maxHeight = 86
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "tt_positions_hdr"
+				position = { x = 6 y = 94 }
+				font = "teletext_16"
+				text = "CWIC_stock_positions_header"
+				maxWidth = 578
+				maxHeight = 20
+				format = left
+				alwaystransparent = yes
+			}
+			containerWindowType = {
+				name = "tt_positions_scroll"
+				position = { x = 0 y = 118 }
+				size = { width = 590 height = 310 }
+				clipping = yes
+				verticalScrollbar = "right_vertical_slider"
+				scroll_wheel_factor = 28
+				background = {
+					name = "Background"
+					quadTextureSprite = "GFX_cwic_tt_panel_box"
+				}
+				gridboxtype = {
+					name = "tt_positions"
+					position = { x = 0 y = 2 }
+					size = { width = 572 height = 100%% }
+					slotsize = { width = 572 height = 26 }
+					max_slots_horizontal = 1
+					format = "UPPER_LEFT"
+				}
+			}
+		}
+
+		# Subpage P302: Weekly Archive
+		containerWindowType = {
+			name = "tt_books_history"
+			position = { x = 0 y = 38 }
+			size = { width = 590 height = 450 }
+			instantTextboxType = {
+				name = "tt_week_date"
+				position = { x = 6 y = 4 }
+				font = "teletext_18"
+				text = "CWIC_stock_screen_week_date"
+				maxWidth = 570
+				maxHeight = 24
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "tt_empty_history"
+				position = { x = 6 y = 4 }
+				font = "teletext_18"
+				text = "CWIC_stock_screen_empty_history"
+				maxWidth = 570
+				maxHeight = 24
+				format = left
+				alwaystransparent = yes
+			}
+			containerWindowType = {
+				name = "tt_week_scroll"
+				position = { x = 0 y = 34 }
+				size = { width = 590 height = 240 }
+				clipping = yes
+				verticalScrollbar = "right_vertical_slider"
+				scroll_wheel_factor = 26
+				background = {
+					name = "Background"
+					quadTextureSprite = "GFX_cwic_tt_panel_box"
+				}
+				gridboxtype = {
+					name = "tt_week_rows"
+					position = { x = 0 y = 2 }
+					size = { width = 572 height = 100%% }
+					slotsize = { width = 572 height = 26 }
+					max_slots_horizontal = 1
+					format = "UPPER_LEFT"
+				}
+			}
+			buttonType = {
+				name = "tt_earlier"
+				position = { x = 4 y = 286 }
+				spriteType = "GFX_cwic_tt_btn_wide"
+				size = { x = 110 y = 28 }
+				buttonFont = "teletext_16"
+				buttonText = "CWIC_stock_history_earlier"
+				clicksound = click_default
+			}
+			buttonType = {
+				name = "tt_later"
+				position = { x = 122 y = 286 }
+				spriteType = "GFX_cwic_tt_btn_wide"
+				size = { x = 110 y = 28 }
+				buttonFont = "teletext_16"
+				buttonText = "CWIC_stock_history_later"
+				clicksound = click_default
+			}
+			buttonType = {
+				name = "tt_latest"
+				position = { x = 240 y = 286 }
+				spriteType = "GFX_cwic_tt_btn_wide"
+				size = { x = 110 y = 28 }
+				buttonFont = "teletext_16"
+				buttonText = "CWIC_stock_latest"
+				clicksound = click_default
+			}
+		}
+	}
+
+	containerWindowType = {
+		name = "cwic_stock_tt_position_row"
+		position = { x = 0 y = 0 }
+		size = { width = 572 height = 26 }
+		buttonType = {
+			name = "tt_pos_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_tt_banner_blue"
+			size = { x = 572 y = 24 }
+			pdx_tooltip = "CWIC_stock_screen_select_tt"
+		}
+		instantTextboxType = {
+			name = "tt_position_name"
+			position = { x = 6 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_regular_row"
+			maxWidth = 230
+			maxHeight = 22
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_position_details"
+			position = { x = 240 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_position_details"
+			maxWidth = 326
+			maxHeight = 22
+			format = right
+			alwaystransparent = yes
+		}
+	}
+
+	containerWindowType = {
+		name = "cwic_stock_tt_week_row"
+		position = { x = 0 y = 0 }
+		size = { width = 572 height = 26 }
+		instantTextboxType = {
+			name = "tt_week_asset"
+			position = { x = 6 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_week_name"
+			maxWidth = 276
+			maxHeight = 22
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_week_close"
+			position = { x = 288 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_week_close"
+			maxWidth = 142
+			maxHeight = 22
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_week_return"
+			position = { x = 434 y = 2 }
+			font = "teletext_16"
+			text = "CWIC_stock_screen_week_return"
+			maxWidth = 130
+			maxHeight = 22
+			format = right
+			alwaystransparent = yes
+		}
+	}
+
+	# --- P400 VENTURE (Reserved slot for Claude's Venture Capital panel) ----
+	# When Claude sets global flag cwic_vc_ui_mounted and mounts a child scripted_gui
+	# under parent_scripted_gui = "cwic_stock_teletext" (x=16, y=88, 590x492) gated on
+	# has_country_flag = cwic_stock_screen_venture, this standby page hides automatically.
+	containerWindowType = {
+		name = "cwic_stock_tt_venture_stub"
+		position = { x = 16 y = 88 }
+		size = { width = 590 height = 492 }
+		background = {
+			name = "Background"
+			quadTextureSprite = "GFX_cwic_tt_panel_box"
+		}
+		instantTextboxType = {
+			name = "tt_vc_title"
+			position = { x = 18 y = 24 }
+			font = "teletext_title"
+			text = "CWIC_tt_vc_standby_title"
+			maxWidth = 554
+			maxHeight = 36
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "tt_vc_body"
+			position = { x = 18 y = 76 }
+			font = "teletext_16"
+			text = "CWIC_tt_vc_standby_body"
+			maxWidth = 554
+			maxHeight = 380
+			format = left
+			alwaystransparent = yes
+		}
+	}
+}

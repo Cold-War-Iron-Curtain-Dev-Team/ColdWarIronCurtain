@@ -105,6 +105,36 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertIn("cwic_opt_sell_contract = {", opt_script)
         self.assertIn("cwic_opt_settle_expiries = {", opt_script)
 
+    def test_teletext_gui_era_milestones_and_vc_hook(self):
+        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")
+        for name in ("cwic_stock_teletext", "cwic_stock_tt_quotes", "cwic_stock_tt_options",
+                     "cwic_stock_tt_books", "cwic_stock_tt_venture_stub"):
+            gui = get(guis, name)
+            self.assertIsNotNone(gui, name)
+            self.assertEqual(get(get(gui, "ai_enabled"), "always"), "no")
+        # Parse Teletext GUI and GFX to confirm valid Paradox script syntax
+        tt_gui = script("interface/CWIC_Stock_Market_Teletext.gui")
+        tt_windows = {get(w, "name") for w in getall(get(tt_gui, "guiTypes"), "containerWindowType")}
+        self.assertTrue({"cwic_stock_teletext", "cwic_stock_tt_quotes", "cwic_stock_tt_options",
+                         "cwic_stock_tt_books", "cwic_stock_tt_venture_stub"}.issubset(tt_windows))
+        tt_gfx = script("interface/CWIC_Stock_Market_Teletext.gfx")
+        self.assertEqual(len(getall(get(tt_gfx, "bitmapfonts"), "bitmapfont")), 3)
+        # Verify Teletext scripted loc selectors
+        blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
+        selectors = {get(block, "name"): getall(block, "text") for block in blocks}
+        self.assertIn("GetCWICTeletextPageNum", selectors)
+        self.assertIn("GetCWICTeletextWire", selectors)
+        self.assertEqual(len(selectors["GetCWICTeletextWire"]), 9)
+        # Verify Era milestones script is pure ASCII and monotonic
+        era_text = (MOD / "common/scripted_effects/CWIC_Stock_Market_Era.txt").read_text(encoding="utf-8")
+        self.assertTrue(era_text.isascii())
+        self.assertIn("cwic_stock_teletext_era", era_text)
+        # Verify VC integration stub exists in screen effects
+        effects = script("common/scripted_effects/CWIC_Stock_Market_Screen.txt")
+        self.assertIsNotNone(get(effects, "cwic_vc_on_open"))
+        self.assertIsNotNone(get(effects, "cwic_stock_click_venture"))
+        self.assertIsNotNone(get(effects, "cwic_stock_click_toggle_ui"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -223,6 +223,59 @@ def ticket_cases():
     ]
 
 
+# Part H: the asset list's own arrows. (click effect or None for a relisting, rows moved); every slot is quoted
+# first, then the last one is delisted so the window has to close up.
+PAGE_CLICKS = [("rows_up", -1), ("rows_down", 1), ("rows_page_down", 5), ("rows_down", 1),
+               (None, 0), ("rows_page_up", -5), ("rows_down", 1)]
+PAGE_ROWS = 5
+
+
+def page_log():
+    cells = ";".join(f"[?cwic_stock_screen_rows^{i}|0]" for i in range(PAGE_ROWS))
+    return (f'log = "CWIC_FX;rows;[?global.cwic_stock_listed_slots^num|0];[?cwic_stock_screen_top|0];'
+            f'[?cwic_stock_screen_rows_below|0];[?cwic_stock_screen_rows^num|0];{cells}"')
+
+
+def page_cases():
+    lines = ['log = "CWIC_FX;begin;H"',
+             "for_loop_effect = {", "\tend = global.cwic_stock_quote^num", "\tvalue = cwic_fx_s",
+             "\tset_variable = { global.cwic_stock_quote^cwic_fx_s = 100 }", "}",
+             "cwic_stock_open_screen = yes", page_log()]
+    for click, _ in PAGE_CLICKS:
+        if click:
+            lines.append(f"cwic_stock_click_{click} = yes")
+        else:
+            lines += ["set_temp_variable = { cwic_fx_last = global.cwic_stock_quote^num }",
+                      "subtract_from_temp_variable = { cwic_fx_last = 1 }",
+                      "set_variable = { global.cwic_stock_quote^cwic_fx_last = 0 }",
+                      "cwic_stock_list_tradable_slots = yes", "cwic_stock_screen_refresh = yes"]
+        lines.append(page_log())
+    return lines + ['log = "CWIC_FX;end;H"']
+
+
+def expected_pages(slots):
+    """The window after opening and after each click: (listed, top, below, rows)."""
+    def window(listed, top):
+        top = max(0, min(top, len(listed) - PAGE_ROWS))
+        rows = listed[top:top + PAGE_ROWS]
+        return top, [len(listed), top, len(listed) - top - len(rows), len(rows)] + rows + [0] * (PAGE_ROWS - len(rows))
+    listed, (top, state) = list(range(slots)), window(list(range(slots)), 0)
+    states = [state]
+    for click, move in PAGE_CLICKS:
+        if click is None:
+            listed = listed[:-1]
+        top, state = window(listed, top + move)
+        states.append(state)
+    return states
+
+
+def check_pages(market, lines, report):
+    rows = [[int(cell) for cell in row[2:]] for row in lines if row[:2] == ["CWIC_FX", "rows"]]
+    want = expected_pages(rows[0][0]) if rows else []
+    report.add("asset list arrows: one row a click, five on shift, clamped at both ends and on delisting",
+               bool(rows) and rows == want, f"game {rows}; reference {want}" if rows != want else f"{len(rows)} windows")
+
+
 # Part G: options. (call, kind, weekday, week offset, quote, details); kind buy: (type, strike, expiry offset, qty);
 # sell: (index, qty); settle: ().
 OPT_WEEK = 1000
@@ -447,6 +500,7 @@ def render(market):
         *("\t" + line for line in part_e(market)),
         *("\t" + line for line in ticket_cases()),
         *("\t" + line for line in option_cases()),
+        *("\t" + line for line in page_cases()),
         '\tlog = "CWIC_FX;complete"',
         "}",
         "",
@@ -966,7 +1020,7 @@ def check(path):
     report = Report()
     report.add("the fixture ran to its end", ["CWIC_FX", "complete"] in parts.get("", []))
     for name, function in (("A", check_orders), ("B", check_migration), ("C", check_run), ("D", check_late_start),
-                           ("E", check_ai), ("F", check_tickets), ("G", check_options)):
+                           ("E", check_ai), ("F", check_tickets), ("G", check_options), ("H", check_pages)):
         if name in parts:
             function(market, parts[name], report)
         else:

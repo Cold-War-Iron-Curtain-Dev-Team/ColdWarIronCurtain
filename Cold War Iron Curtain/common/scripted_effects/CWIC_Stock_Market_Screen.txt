@@ -22,11 +22,13 @@ cwic_stock_open_screen = {
 	clr_country_flag = cwic_stock_screen_history
 	clr_country_flag = cwic_stock_screen_portfolio
 	clr_country_flag = cwic_stock_screen_options
+	clr_country_flag = cwic_stock_screen_venture
 	set_variable = { cwic_stock_quantity = 1 }
 	set_variable = { cwic_stock_ticket_step = 1 }
 	set_variable = { cwic_opt_screen_tenor = 12 }
 	set_variable = { cwic_opt_screen_qty = 1 }
 	set_variable = { cwic_stock_chart_span = 52 }
+	set_variable = { cwic_stock_screen_top = 0 }
 	cwic_stock_screen_refresh = yes
 	cwic_stock_screen_build_chart = yes
 }
@@ -34,6 +36,7 @@ cwic_stock_open_screen = {
 cwic_stock_screen_latest_week = {
 	clr_country_flag = cwic_stock_screen_portfolio
 	clr_country_flag = cwic_stock_screen_options
+	clr_country_flag = cwic_stock_screen_venture
 	set_country_flag = cwic_stock_screen_history
 	if = {
 		limit = { check_variable = { global.cwic_stock_history_count > 0 } }
@@ -71,7 +74,47 @@ cwic_stock_open_finance_screen = {
 	cwic_stock_open_screen = yes
 }
 
+# The asset list shows a page of rows from cwic_stock_screen_top: five on the classic ledger, six on the
+# Teletext page. The engine's scrollbar arrows move a list about a pixel a click, so the screen pages the
+# list itself: an arrow moves one row, shift-click a page.
+cwic_stock_screen_build_rows = {
+	clear_array = cwic_stock_screen_rows
+	set_variable = { cwic_stock_screen_page = 5 }
+	if = {
+		limit = { cwic_stock_use_teletext = yes }
+		set_variable = { cwic_stock_screen_page = 6 }
+	}
+	set_temp_variable = { cwic_stock_rows_last = global.cwic_stock_listed_slots^num }
+	subtract_from_temp_variable = { cwic_stock_rows_last = cwic_stock_screen_page }
+	if = {
+		limit = { check_variable = { cwic_stock_screen_top > cwic_stock_rows_last } }
+		set_variable = { cwic_stock_screen_top = cwic_stock_rows_last }
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_screen_top < 0 } }
+		set_variable = { cwic_stock_screen_top = 0 }
+	}
+	set_temp_variable = { cwic_stock_rows_end = cwic_stock_screen_top }
+	add_to_temp_variable = { cwic_stock_rows_end = cwic_stock_screen_page }
+	if = {
+		limit = { check_variable = { cwic_stock_rows_end > global.cwic_stock_listed_slots^num } }
+		set_temp_variable = { cwic_stock_rows_end = global.cwic_stock_listed_slots^num }
+	}
+	set_temp_variable = { cwic_stock_rows_count = cwic_stock_rows_end }
+	subtract_from_temp_variable = { cwic_stock_rows_count = cwic_stock_screen_top }
+	for_loop_effect = {
+		end = cwic_stock_rows_count
+		value = cwic_stock_row_i
+		set_temp_variable = { cwic_stock_row_at = cwic_stock_screen_top }
+		add_to_temp_variable = { cwic_stock_row_at = cwic_stock_row_i }
+		add_to_array = { cwic_stock_screen_rows = global.cwic_stock_listed_slots^cwic_stock_row_at }
+	}
+	set_variable = { cwic_stock_screen_rows_below = global.cwic_stock_listed_slots^num }
+	subtract_from_variable = { cwic_stock_screen_rows_below = cwic_stock_rows_end }
+}
+
 cwic_stock_screen_refresh = {
+	cwic_stock_screen_build_rows = yes
 	cwic_stock_value_portfolio = yes
 	clear_array = cwic_stock_positions
 	clear_array = cwic_stock_week_changes
@@ -280,6 +323,7 @@ cwic_stock_click_trading = {
 	clr_country_flag = cwic_stock_screen_history
 	clr_country_flag = cwic_stock_screen_portfolio
 	clr_country_flag = cwic_stock_screen_options
+	clr_country_flag = cwic_stock_screen_venture
 	if = {
 		limit = { has_global_flag = cwic_stock_log_clicks }
 		log = "CWIC_CLICK;trading;[ROOT.GetTag];[?global.cwic_stock_day|0];[?cwic_stock_screen_slot|0];[?cwic_stock_quantity|0];[?cwic_stock_ticket_step|0];[?global.cwic_stock_k|5];[?currentMoney|5];[?cwic_stock_carry|5]"
@@ -289,6 +333,7 @@ cwic_stock_click_trading = {
 cwic_stock_click_portfolio = {
 	clr_country_flag = cwic_stock_screen_history
 	clr_country_flag = cwic_stock_screen_options
+	clr_country_flag = cwic_stock_screen_venture
 	set_country_flag = cwic_stock_screen_portfolio
 	cwic_stock_screen_refresh = yes
 	if = {
@@ -318,6 +363,7 @@ cwic_stock_click_select = {
 	set_variable = { cwic_stock_screen_slot = v }
 	clr_country_flag = cwic_stock_screen_portfolio
 	clr_country_flag = cwic_stock_screen_options
+	clr_country_flag = cwic_stock_screen_venture
 	cwic_stock_screen_refresh = yes
 	cwic_stock_screen_build_chart = yes
 	if = {
@@ -403,6 +449,42 @@ cwic_stock_click_all = {
 	if = {
 		limit = { has_global_flag = cwic_stock_log_clicks }
 		log = "CWIC_CLICK;all;[ROOT.GetTag];[?global.cwic_stock_day|0];[?cwic_stock_screen_slot|0];[?cwic_stock_quantity|0];[?cwic_stock_ticket_step|0];[?global.cwic_stock_k|5];[?currentMoney|5];[?cwic_stock_carry|5]"
+	}
+}
+
+cwic_stock_click_rows_up = {
+	subtract_from_variable = { cwic_stock_screen_top = 1 }
+	cwic_stock_screen_build_rows = yes
+	if = {
+		limit = { has_global_flag = cwic_stock_log_clicks }
+		log = "CWIC_CLICK;rows_up;[ROOT.GetTag];[?global.cwic_stock_day|0];[?cwic_stock_screen_slot|0];[?cwic_stock_quantity|0];[?cwic_stock_ticket_step|0];[?global.cwic_stock_k|5];[?currentMoney|5];[?cwic_stock_carry|5];[?cwic_stock_screen_top|0]"
+	}
+}
+
+cwic_stock_click_rows_down = {
+	add_to_variable = { cwic_stock_screen_top = 1 }
+	cwic_stock_screen_build_rows = yes
+	if = {
+		limit = { has_global_flag = cwic_stock_log_clicks }
+		log = "CWIC_CLICK;rows_down;[ROOT.GetTag];[?global.cwic_stock_day|0];[?cwic_stock_screen_slot|0];[?cwic_stock_quantity|0];[?cwic_stock_ticket_step|0];[?global.cwic_stock_k|5];[?currentMoney|5];[?cwic_stock_carry|5];[?cwic_stock_screen_top|0]"
+	}
+}
+
+cwic_stock_click_rows_page_up = {
+	subtract_from_variable = { cwic_stock_screen_top = cwic_stock_screen_page }
+	cwic_stock_screen_build_rows = yes
+	if = {
+		limit = { has_global_flag = cwic_stock_log_clicks }
+		log = "CWIC_CLICK;rows_page_up;[ROOT.GetTag];[?global.cwic_stock_day|0];[?cwic_stock_screen_slot|0];[?cwic_stock_quantity|0];[?cwic_stock_ticket_step|0];[?global.cwic_stock_k|5];[?currentMoney|5];[?cwic_stock_carry|5];[?cwic_stock_screen_top|0]"
+	}
+}
+
+cwic_stock_click_rows_page_down = {
+	add_to_variable = { cwic_stock_screen_top = cwic_stock_screen_page }
+	cwic_stock_screen_build_rows = yes
+	if = {
+		limit = { has_global_flag = cwic_stock_log_clicks }
+		log = "CWIC_CLICK;rows_page_down;[ROOT.GetTag];[?global.cwic_stock_day|0];[?cwic_stock_screen_slot|0];[?cwic_stock_quantity|0];[?cwic_stock_ticket_step|0];[?global.cwic_stock_k|5];[?currentMoney|5];[?cwic_stock_carry|5];[?cwic_stock_screen_top|0]"
 	}
 }
 
@@ -557,6 +639,7 @@ cwic_stock_screen_refresh_options = {
 cwic_stock_click_options = {
 	clr_country_flag = cwic_stock_screen_history
 	clr_country_flag = cwic_stock_screen_portfolio
+	clr_country_flag = cwic_stock_screen_venture
 	set_country_flag = cwic_stock_screen_options
 	cwic_stock_screen_refresh_options = yes
 	set_temp_variable = { cwic_opt_click = 0 }
@@ -689,4 +772,36 @@ cwic_stock_click_opt_sell_pos = {
 	cwic_stock_screen_refresh_options = yes
 	set_temp_variable = { cwic_opt_click = 50 }
 	cwic_stock_log_opt_click = yes
+}
+
+# --- Teletext toggle & P400 Venture Capital hook ----------------------------
+
+cwic_stock_click_toggle_ui = {
+	if = {
+		limit = { cwic_stock_use_teletext = yes }
+		clr_country_flag = cwic_stock_ui_force_teletext
+		set_country_flag = cwic_stock_ui_force_classic
+		if = {
+			limit = { has_country_flag = cwic_stock_screen_venture }
+			clr_country_flag = cwic_stock_screen_venture
+		}
+	}
+	else = {
+		clr_country_flag = cwic_stock_ui_force_classic
+		set_country_flag = cwic_stock_ui_force_teletext
+	}
+	cwic_stock_screen_build_rows = yes
+}
+
+cwic_stock_click_venture = {
+	clr_country_flag = cwic_stock_screen_history
+	clr_country_flag = cwic_stock_screen_portfolio
+	clr_country_flag = cwic_stock_screen_options
+	set_country_flag = cwic_stock_screen_venture
+	cwic_vc_on_open = yes
+}
+
+# Integration stub for the Venture Capital module (P400 VENTURE).
+# Override or hook this effect in the VC scripted_effects file to refresh VC state on tab open.
+cwic_vc_on_open = {
 }

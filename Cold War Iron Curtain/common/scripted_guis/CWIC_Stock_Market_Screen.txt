@@ -7,9 +7,10 @@ scripted_gui = {
 			check_variable = { show_finance = 1 }
 			has_country_flag = cwic_stock_screen_open
 			cwic_stock_enabled = yes
+			NOT = { cwic_stock_use_teletext = yes }
 		}
 		triggers = {
-			stock_trading_click_enabled = { OR = { has_country_flag = cwic_stock_screen_history has_country_flag = cwic_stock_screen_portfolio has_country_flag = cwic_stock_screen_options } }
+			stock_trading_click_enabled = { OR = { has_country_flag = cwic_stock_screen_history has_country_flag = cwic_stock_screen_portfolio has_country_flag = cwic_stock_screen_options has_country_flag = cwic_stock_screen_venture } }
 			stock_options_click_enabled = { NOT = { has_country_flag = cwic_stock_screen_options } }
 			stock_cancel_click_enabled = { has_country_flag = cwic_stock_pending_orders }
 			stock_portfolio_click_enabled = { NOT = { has_country_flag = cwic_stock_screen_portfolio } }
@@ -18,6 +19,7 @@ scripted_gui = {
 		effects = {
 			stock_back_click = { cwic_stock_click_back = yes }
 			stock_close_click = { cwic_stock_click_close = yes }
+			stock_toggle_ui_click = { cwic_stock_click_toggle_ui = yes }
 			stock_trading_click = { cwic_stock_click_trading = yes }
 			stock_options_click = { cwic_stock_click_options = yes }
 			stock_portfolio_click = { cwic_stock_click_portfolio = yes }
@@ -31,7 +33,7 @@ scripted_gui = {
 		context_type = player_context
 		parent_scripted_gui = "cwic_stock_screen"
 		window_name = "cwic_stock_screen_trading"
-		visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } }
+		visible = { NOT = { has_country_flag = cwic_stock_screen_history } NOT = { has_country_flag = cwic_stock_screen_portfolio } NOT = { has_country_flag = cwic_stock_screen_options } NOT = { has_country_flag = cwic_stock_screen_venture } }
 		dynamic_lists = {
 			stock_chart = {
 				array = cwic_stock_chart_offsets
@@ -40,7 +42,7 @@ scripted_gui = {
 				entry_container = cwic_stock_chart_segment
 			}
 			stock_live_rows = {
-				array = global.cwic_stock_listed_slots
+				array = cwic_stock_screen_rows
 				change_scope = no
 				entry_container = cwic_stock_screen_quote_row
 			}
@@ -58,6 +60,8 @@ scripted_gui = {
 			stock_step1_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 1 } } }
 			stock_step10_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 10 } } }
 			stock_step100_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 100 } } }
+			stock_rows_up_visible = { check_variable = { cwic_stock_screen_top > 0 } }
+			stock_rows_down_visible = { check_variable = { cwic_stock_screen_rows_below > 0 } }
 
 		}
 		effects = {
@@ -68,6 +72,10 @@ scripted_gui = {
 			stock_minus_click = { cwic_stock_click_minus = yes }
 			stock_plus_shift_click = { cwic_stock_click_plus_shift = yes }
 			stock_minus_shift_click = { cwic_stock_click_minus_shift = yes }
+			stock_rows_up_click = { cwic_stock_click_rows_up = yes }
+			stock_rows_down_click = { cwic_stock_click_rows_down = yes }
+			stock_rows_up_shift_click = { cwic_stock_click_rows_page_up = yes }
+			stock_rows_down_shift_click = { cwic_stock_click_rows_page_down = yes }
 			stock_step1_click = { cwic_stock_click_step1 = yes }
 			stock_step10_click = { cwic_stock_click_step10 = yes }
 			stock_step100_click = { cwic_stock_click_step100 = yes }
@@ -155,5 +163,189 @@ scripted_gui = {
 			opt_buy_put_click = { cwic_stock_click_opt_buy_put = yes }
 			opt_sell_pos_click = { cwic_stock_click_opt_sell_pos = yes }
 		}
+	}
+
+	# --- 1974+ Teletext CRT interface ---------------------------------------
+	cwic_stock_teletext = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		window_name = "cwic_stock_teletext"
+		visible = {
+			check_variable = { show_finance = 1 }
+			has_country_flag = cwic_stock_screen_open
+			cwic_stock_enabled = yes
+			cwic_stock_use_teletext = yes
+		}
+		triggers = {
+			tt_fastext_venture_visible = { has_global_flag = cwic_vc_ui_mounted }
+		}
+		effects = {
+			tt_toggle_ui_click = { cwic_stock_click_toggle_ui = yes }
+			tt_back_click = { cwic_stock_click_back = yes }
+			tt_close_click = { cwic_stock_click_close = yes }
+			tt_fastext_quotes_click = { cwic_stock_click_trading = yes }
+			tt_fastext_options_click = { cwic_stock_click_options = yes }
+			tt_fastext_books_click = { cwic_stock_click_portfolio = yes }
+			tt_fastext_venture_click = { cwic_stock_click_venture = yes }
+		}
+	}
+
+	cwic_stock_tt_quotes = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_teletext"
+		window_name = "cwic_stock_tt_quotes"
+		visible = {
+			NOT = { has_country_flag = cwic_stock_screen_history }
+			NOT = { has_country_flag = cwic_stock_screen_portfolio }
+			NOT = { has_country_flag = cwic_stock_screen_options }
+			NOT = { has_country_flag = cwic_stock_screen_venture }
+		}
+		dynamic_lists = {
+			tt_chart = {
+				array = cwic_stock_chart_offsets
+				change_scope = no
+				index = cwic_stock_seg
+				entry_container = cwic_stock_chart_segment
+			}
+			tt_live_rows = {
+				array = cwic_stock_screen_rows
+				change_scope = no
+				entry_container = cwic_stock_tt_quote_row
+			}
+		}
+		properties = {
+			stock_segment = { y = cwic_stock_chart_offsets^cwic_stock_seg frame = cwic_stock_chart_slopes^cwic_stock_seg }
+		}
+		triggers = {
+			tt_buy_click_enabled = { cwic_stock_screen_can_buy = yes }
+			tt_sell_click_enabled = { cwic_stock_screen_can_sell = yes }
+			tt_cancel_click_enabled = { has_country_flag = cwic_stock_pending_orders }
+			tt_chart_empty_visible = { NOT = { check_variable = { cwic_stock_chart_points > 0 } } }
+			tt_axis_top_visible = { check_variable = { cwic_stock_chart_points > 0 } }
+			tt_axis_bottom_visible = { check_variable = { cwic_stock_chart_points > 0 } }
+			stock_segment_visible = { check_variable = { cwic_stock_chart_samples^cwic_stock_seg > 0 } }
+			tt_step1_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 1 } } }
+			tt_step10_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 10 } } }
+			tt_step100_click_enabled = { NOT = { check_variable = { cwic_stock_ticket_step = 100 } } }
+			tt_rows_up_visible = { check_variable = { cwic_stock_screen_top > 0 } }
+			tt_rows_down_visible = { check_variable = { cwic_stock_screen_rows_below > 0 } }
+		}
+		effects = {
+			tt_select_click = { cwic_stock_click_select = yes }
+			tt_buy_click = { cwic_stock_click_buy = yes }
+			tt_sell_click = { cwic_stock_click_sell = yes }
+			tt_cancel_click = { cwic_stock_click_cancel = yes }
+			tt_plus_click = { cwic_stock_click_plus = yes }
+			tt_minus_click = { cwic_stock_click_minus = yes }
+			tt_plus_shift_click = { cwic_stock_click_plus_shift = yes }
+			tt_minus_shift_click = { cwic_stock_click_minus_shift = yes }
+			tt_rows_up_click = { cwic_stock_click_rows_up = yes }
+			tt_rows_down_click = { cwic_stock_click_rows_down = yes }
+			tt_rows_up_shift_click = { cwic_stock_click_rows_page_up = yes }
+			tt_rows_down_shift_click = { cwic_stock_click_rows_page_down = yes }
+			tt_step1_click = { cwic_stock_click_step1 = yes }
+			tt_step10_click = { cwic_stock_click_step10 = yes }
+			tt_step100_click = { cwic_stock_click_step100 = yes }
+			tt_year_click = { cwic_stock_click_year = yes }
+			tt_five_click = { cwic_stock_click_five = yes }
+			tt_all_click = { cwic_stock_click_all = yes }
+		}
+	}
+
+	cwic_stock_tt_options = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_teletext"
+		window_name = "cwic_stock_tt_options"
+		visible = { has_country_flag = cwic_stock_screen_options }
+		dynamic_lists = {
+			tt_opt_chain_rows = {
+				array = cwic_opt_chain_strikes
+				change_scope = no
+				entry_container = cwic_stock_tt_opt_chain_row
+			}
+			tt_opt_pos_rows = {
+				array = cwic_opt_asset
+				change_scope = no
+				entry_container = cwic_stock_tt_opt_pos_row
+			}
+		}
+		triggers = {
+			tt_opt_tenor_4_click_enabled = { NOT = { check_variable = { cwic_opt_screen_tenor = 4 } } }
+			tt_opt_tenor_12_click_enabled = { NOT = { check_variable = { cwic_opt_screen_tenor = 12 } } }
+			tt_opt_tenor_26_click_enabled = { NOT = { check_variable = { cwic_opt_screen_tenor = 26 } } }
+			tt_buy_call_click_enabled = { cwic_stock_screen_can_buy_opt = yes }
+			tt_buy_put_click_enabled = { cwic_stock_screen_can_buy_opt = yes }
+			tt_sell_pos_click_enabled = { cwic_stock_screen_can_sell_opt = yes }
+			tt_opt_pos_empty_visible = { NOT = { check_variable = { cwic_opt_asset^num > 0 } } }
+		}
+		effects = {
+			tt_opt_prev_click = { cwic_stock_click_opt_prev = yes }
+			tt_opt_next_click = { cwic_stock_click_opt_next = yes }
+			tt_opt_tenor_4_click = { cwic_stock_click_opt_tenor_4 = yes }
+			tt_opt_tenor_12_click = { cwic_stock_click_opt_tenor_12 = yes }
+			tt_opt_tenor_26_click = { cwic_stock_click_opt_tenor_26 = yes }
+			tt_opt_qty_minus_click = { cwic_stock_click_opt_qty_minus = yes }
+			tt_opt_qty_plus_click = { cwic_stock_click_opt_qty_plus = yes }
+			tt_buy_call_click = { cwic_stock_click_opt_buy_call = yes }
+			tt_buy_put_click = { cwic_stock_click_opt_buy_put = yes }
+			tt_sell_pos_click = { cwic_stock_click_opt_sell_pos = yes }
+		}
+	}
+
+	cwic_stock_tt_books = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_teletext"
+		window_name = "cwic_stock_tt_books"
+		visible = {
+			OR = {
+				has_country_flag = cwic_stock_screen_portfolio
+				has_country_flag = cwic_stock_screen_history
+			}
+		}
+		dynamic_lists = {
+			tt_positions = {
+				array = cwic_stock_positions
+				change_scope = no
+				entry_container = cwic_stock_tt_position_row
+			}
+			tt_week_rows = {
+				array = cwic_stock_screen_closes
+				change_scope = no
+				entry_container = cwic_stock_tt_week_row
+			}
+		}
+		triggers = {
+			tt_sub_portfolio_click_enabled = { NOT = { has_country_flag = cwic_stock_screen_portfolio } }
+			tt_sub_history_click_enabled = { NOT = { has_country_flag = cwic_stock_screen_history } }
+			tt_books_portfolio_visible = { has_country_flag = cwic_stock_screen_portfolio }
+			tt_books_history_visible = { has_country_flag = cwic_stock_screen_history }
+			tt_week_date_visible = { check_variable = { global.cwic_stock_history_count > 0 } }
+			tt_empty_history_visible = { check_variable = { global.cwic_stock_history_count = 0 } }
+			tt_earlier_click_enabled = { check_variable = { cwic_stock_screen_week > 0 } }
+			tt_later_click_enabled = { cwic_stock_screen_has_later_week = yes }
+		}
+		effects = {
+			tt_sub_portfolio_click = { cwic_stock_click_portfolio = yes }
+			tt_sub_history_click = { cwic_stock_click_history = yes }
+			tt_pos_select_click = { cwic_stock_click_select = yes }
+			tt_earlier_click = { cwic_stock_click_earlier = yes }
+			tt_later_click = { cwic_stock_click_later = yes }
+			tt_latest_click = { cwic_stock_click_latest = yes }
+		}
+	}
+
+	cwic_stock_tt_venture_stub = {
+		ai_enabled = { always = no }
+		context_type = player_context
+		parent_scripted_gui = "cwic_stock_teletext"
+		window_name = "cwic_stock_tt_venture_stub"
+		visible = {
+			has_country_flag = cwic_stock_screen_venture
+			NOT = { has_global_flag = cwic_vc_ui_mounted }
+		}
+		effects = { }
 	}
 }

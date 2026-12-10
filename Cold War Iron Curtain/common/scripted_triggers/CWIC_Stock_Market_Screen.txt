@@ -41,3 +41,18 @@ cwic_stock_screen_can_sell_opt = {
 	check_variable = { global.cwic_stock_quote^cwic_stock_asset > 0 }
 	cwic_stock_venue_open = yes
 }
+
+# Teletext CRT UI activates automatically from 1974 (or cwic_stock_teletext_era),
+# unless the player toggles back to the classic ledger (or forces CRT earlier).
+cwic_stock_use_teletext = {
+	OR = {
+		has_country_flag = cwic_stock_ui_force_teletext
+		AND = {
+			NOT = { has_country_flag = cwic_stock_ui_force_classic }
+			OR = {
+				has_global_flag = cwic_stock_teletext_era
+				NOT = { check_variable = { global.year < 1974 } }
+			}
+		}
+	}
+}

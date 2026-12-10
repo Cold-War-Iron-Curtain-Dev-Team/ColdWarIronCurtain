@@ -1,0 +1,129 @@
+# 1970s-1980s financial era milestones, Teletext headline wire, and 1974+ CRT UI transition.
+# Called from cwic_stock_run_day. On the first pulse (including 1974/1980 bookmarks), past
+# milestones are synced silently without spamming popups; milestones crossed live notify players.
+
+cwic_stock_check_era_milestones = {
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_stock_era_checked_day = global.cwic_stock_day } } }
+		set_variable = { global.cwic_stock_era_checked_day = global.cwic_stock_day }
+		set_temp_variable = { cwic_era_notify = 0 }
+		if = {
+			limit = { has_global_flag = cwic_stock_era_booted }
+			set_temp_variable = { cwic_era_notify = 1 }
+		}
+
+		# 1971-02-08 (day 719565): NASDAQ launches
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 719564 }
+				NOT = { has_global_flag = cwic_stock_era_nasdaq }
+			}
+			set_global_flag = cwic_stock_era_nasdaq
+			set_variable = { global.cwic_stock_wire_id = 1 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				every_country = { limit = { is_ai = no } country_event = { id = cwic_stock_market.10 } }
+			}
+		}
+
+		# 1973-04-26 (day 720373): CBOE standardized options open
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 720372 }
+				NOT = { has_global_flag = cwic_stock_era_cboe }
+			}
+			set_global_flag = cwic_stock_era_cboe
+			set_variable = { global.cwic_stock_wire_id = 2 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				every_country = { limit = { is_ai = no } country_event = { id = cwic_stock_market.11 } }
+			}
+		}
+
+		# 1973-10-17 (day 720547): OPEC oil embargo & 1973-74 bear market
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 720546 }
+				NOT = { has_global_flag = cwic_stock_era_opec }
+			}
+			set_global_flag = cwic_stock_era_opec
+			set_variable = { global.cwic_stock_wire_id = 3 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				every_country = { limit = { is_ai = no } country_event = { id = cwic_stock_market.12 } }
+			}
+		}
+
+		# 1974-09-23 (day 720888): Teletext financial broadcasts launch (Ceefax / TOPIC era)
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 720887 }
+				NOT = { has_global_flag = cwic_stock_teletext_era }
+			}
+			set_global_flag = cwic_stock_teletext_era
+			set_variable = { global.cwic_stock_wire_id = 4 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				every_country = { limit = { is_ai = no } country_event = { id = cwic_stock_market.13 } }
+			}
+		}
+
+		# 1975-05-01 (day 721108): NYSE May Day deregulation
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 721107 }
+				NOT = { has_global_flag = cwic_stock_era_mayday }
+			}
+			set_global_flag = cwic_stock_era_mayday
+			set_variable = { global.cwic_stock_wire_id = 5 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				every_country = { limit = { is_ai = no } country_event = { id = cwic_stock_market.14 } }
+			}
+		}
+
+		# 1986-10-27 (day 725305): London Big Bang deregulation (SEAQ)
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 725304 }
+				NOT = { has_global_flag = cwic_stock_era_bigbang }
+			}
+			set_global_flag = cwic_stock_era_bigbang
+			set_variable = { global.cwic_stock_wire_id = 6 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				every_country = { limit = { is_ai = no } country_event = { id = cwic_stock_market.15 } }
+			}
+		}
+
+		# 1987-10-19 (day 725662): Black Monday global equity crash
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 725661 }
+				NOT = { has_global_flag = cwic_stock_era_blackmonday }
+			}
+			set_global_flag = cwic_stock_era_blackmonday
+			set_variable = { global.cwic_stock_wire_id = 7 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				every_country = { limit = { is_ai = no } country_event = { id = cwic_stock_market.16 } }
+			}
+		}
+
+		# 1989-12-29 (day 726464): Tokyo asset bubble peak
+		if = {
+			limit = {
+				check_variable = { global.cwic_stock_day > 726463 }
+				NOT = { has_global_flag = cwic_stock_era_tokyobubble }
+			}
+			set_global_flag = cwic_stock_era_tokyobubble
+			set_variable = { global.cwic_stock_wire_id = 8 }
+			if = {
+				limit = { check_variable = { cwic_era_notify = 1 } }
+				every_country = { limit = { is_ai = no } country_event = { id = cwic_stock_market.17 } }
+			}
+		}
+
+		set_global_flag = cwic_stock_era_booted
+	}
+}

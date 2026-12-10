@@ -205,11 +205,15 @@ def main():
     arrays["cwic_stock_position_gain_usd"] = [gain * 1000 / (k / fp.SCALE) for gain in arrays["cwic_stock_position_gains"]]
     arrays["cwic_stock_week_changes"] = arrays["cwic_stock_screen_returns"]
     arrays.update(opt_arrays)
+    # The list is shown one row down, so both of its arrows are drawn.
+    listed = arrays["global.cwic_stock_listed_slots"]
+    arrays["cwic_stock_screen_rows"] = listed[1:6]
+    variables.update({"cwic_stock_screen_top": 1, "cwic_stock_screen_rows_below": max(0, len(listed) - 6)})
     for view in ("trading", "portfolio", "history", "options"):
         state = G.State(vars=dict(variables), gvars=gvars, arrays=arrays)
         state.dates = {"cwic_stock_screen_date": end - timedelta(days=1)}
         renderer = R(data, state, "CWIC_Stock_Market_Screen.gui", "CWIC_Stock_Market_Screen.txt")
-        renderer.ev.row_array = "cwic_stock_positions" if view == "portfolio" else "global.cwic_stock_listed_slots"
+        renderer.ev.row_array = {"portfolio": "cwic_stock_positions", "trading": "cwic_stock_screen_rows"}.get(view, "global.cwic_stock_listed_slots")
         renderer.scroll = {}
         cv = G.Canvas(620, 630, (40,43,46,255))
         for window in ("cwic_stock_screen", "cwic_stock_screen_" + view):
