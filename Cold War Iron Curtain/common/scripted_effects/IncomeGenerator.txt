@@ -1415,16 +1415,35 @@ cwic_compute_tax_revenue = {
 	divide_variable = { cwic_tax_base = 12 }
 	multiply_variable = { cwic_tax_base = 0.05 }
 	multiply_variable = { cwic_tax_base = cwic_tax_eta }
+	set_temp_variable = { cwic_tax_dev = 2 }
+	set_temp_variable = { cwic_tax_shift = 0 }
+	if = {
+		limit = {
+			has_variable = cwic_tax_development
+			has_variable = cwic_tax_sector_mix
+		}
+		set_temp_variable = { cwic_tax_dev = cwic_tax_development }
+		set_temp_variable = { cwic_tax_shift = { value = cwic_tax_sector_mix multiply = 0.10 max = -0.05 min = 0.05 } }
+	}
+	# Sector mix transfers taxable GDP between lower-income and corporate bases.
+	set_temp_variable = { cwic_base_lower = { value = cwic_tax_dev multiply = -0.06 add = 0.3825 subtract = cwic_tax_shift } }
+	set_temp_variable = { cwic_base_middle = { value = cwic_tax_dev multiply = 0.015 add = 0.12 } }
+	set_temp_variable = { cwic_base_upper = { value = cwic_tax_dev multiply = 0.005 add = 0.14 } }
+	set_temp_variable = { cwic_base_corporate = { value = cwic_tax_dev multiply = 0.04 add = 0.12 add = cwic_tax_shift } }
+	set_variable = { cwic_tax_base_lower_pct = { value = cwic_base_lower multiply = 100 } }
+	set_variable = { cwic_tax_base_middle_pct = { value = cwic_base_middle multiply = 100 } }
+	set_variable = { cwic_tax_base_upper_pct = { value = cwic_base_upper multiply = 100 } }
+	set_variable = { cwic_tax_base_corporate_pct = { value = cwic_base_corporate multiply = 100 } }
 	set_variable = { cwic_tax_corp = corporate_tax_level_value }
-	multiply_variable = { cwic_tax_corp = 0.20 }
+	multiply_variable = { cwic_tax_corp = cwic_base_corporate }
 	multiply_variable = { cwic_tax_corp = cwic_tax_base }
 	set_variable = { cwic_tax_pers = lower_tax_level_value }
-	multiply_variable = { cwic_tax_pers = 0.2625 }
+	multiply_variable = { cwic_tax_pers = cwic_base_lower }
 	set_variable = { cwic_tax_tmp = lower_middle_tax_level_value }
-	multiply_variable = { cwic_tax_tmp = 0.15 }
+	multiply_variable = { cwic_tax_tmp = cwic_base_middle }
 	add_to_variable = { cwic_tax_pers = cwic_tax_tmp }
 	set_variable = { cwic_tax_tmp = upper_tax_level_value }
-	multiply_variable = { cwic_tax_tmp = 0.15 }
+	multiply_variable = { cwic_tax_tmp = cwic_base_upper }
 	add_to_variable = { cwic_tax_pers = cwic_tax_tmp }
 	multiply_variable = { cwic_tax_pers = cwic_tax_base }
 	set_variable = { ui_income_tax = cwic_tax_pers }
