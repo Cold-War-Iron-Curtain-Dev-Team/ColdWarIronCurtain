@@ -93,6 +93,11 @@
 | X0 | BCP_60s_Comrades_Abroad | new |
 | X1a | BCP_60s_Endorse_Anti_Soviet_Aggression | kept |
 | X1b | BCP_60s_Stay_with_Moscow | new |
+| M1 | BCP_60s_The_Embassy_Channel | new |
+| M2 | BCP_60s_Moscow_Trained_Cadres | new |
+| M3 | BCP_60s_The_Legal_Left | new |
+| M4 | BCP_60s_Arms_by_Way_of_Laos | new |
+| M5 | BCP_60s_A_Soviet_Brokered_Peace | new |
 | X2 | BCP_60s_Hanois_Road | new |
 | X3 | BCP_60s_The_Thai_Comrades | new |
 | X4 | BCP_60s_Aid_Malaysian_Communists | kept |

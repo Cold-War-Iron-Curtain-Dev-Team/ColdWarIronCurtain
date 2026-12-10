@@ -1,6 +1,6 @@
 # Democratic Republic of Burma, part 2 draft (`BCP_DRB2`)
 
-Follows `BCP_DRB` (12 focuses moved out of `BCP_60s`, loaded by `BCP_load_drb` on any BCP victory or when an NUF Burma founds the Democratic Republic). Open `bcpdrb2_tree_draft.html`. No game files are changed. Rebuild from `drafts/`: `python sched.py bcpdrb2 && python shape.py bcpdrb2 && python build.py bcpdrb2`.
+Follows `BCP_DRB` (12 focuses moved out of `BCP_60s`, revealed as shared focuses by `BCP_open_drb` on any BCP victory or when an NUF Burma founds the Democratic Republic). Open `bcpdrb2_tree_draft.html`. No game files are changed. Rebuild from `drafts/`: `python sched.py bcpdrb2 && python shape.py bcpdrb2 && python build.py bcpdrb2`.
 
 ## Entry
 

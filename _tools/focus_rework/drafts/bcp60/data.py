@@ -112,12 +112,17 @@ n('N9','Hold the Pegu Yoma',43,7,50,['N7'],ex=['N8'],tag='choice',alt=1,fx=['Nee
 # ---------- ABROAD ----------
 n('X0','Comrades Abroad',48,0,35,tag='unlock',hist=1,fx=['Opens the split choice'],was=['New'])
 n('X1a','Choose Beijing',47,1,35,['X0'],ex=['X1b'],f='1964.01.01',tag='choice',hist=1,fx=['The Sino-Soviet split: PRC aid, SOV opinion down; opens the Northeast Command'],was=['BCP_60s_Endorse_Anti_Soviet_Aggression'],lk=[['Reads','PRC_SOV_Aid_Moderates_in_the_White_Flag_Faction']])
-n('X1b','Stay with Moscow',49,1,35,['X0'],ex=['X1a'],tag='choice',alt=1,fx=['Soviet line: talks easier, no Northeast Command'],was=['New'])
+n('X1b','Stay with Moscow',49,1,35,['X0'],ex=['X1a'],tag='choice',alt=1,fx=['Soviet line: talks easier; opens the Moscow branch instead of the Northeast Command'],was=['New'])
 n('X2','Hanoi\'s Road',46.5,2,35,['X0'],tag='lever',hist=1,fx=['Viet Minh advisers: raid action stronger'],was=['New'])
 n('X3','The Thai Comrades',48,2,35,['X1a|X1b'],f='1965.08.07',tag='lever',hist=1,fx=['The CPT takes up arms: TTM opinion; border couriers'],was=['New'],lk=[['Reads','TTM_Capture_Stray_Burmese_Weapons_Caches']])
 n('X4','Malayan Couriers',49.5,2,35,['X1a|X1b'],tag='lever',hist=1,fx=['MLA opinion'],was=['BCP_60s_Aid_Malaysian_Communists'],lk=[['Answers','MLA_Establish_New_White_Flag_Faction_Cells']])
 n('X5','The Naxalite Example',47,3,35,['X2','X3'],tag='lever',alt=1,fx=['Answers India: border with Manipur and Nagaland'],was=['New'],lk=[['Answers','IND_60s_Export_The_Revolution']])
 n('X6','Asian Proletarian Solidarity',49,3,35,['X3','X4'],tag='lever',hist=1,fx=['Needs both: KMP, LAO, MLA, TTM opinion'],was=['BCP_60s_Promote_Asian_Proletarian_Solidarity','BCP_60s_Support_the_Khmer_Rouge'])
+n('M1','The Embassy Channel',50.5,2,35,['X1b'],tag='lever',alt=1,fx=['Political power +50; strength +40'],was=['New'])
+n('M2','Moscow-Trained Cadres',51.5,2,35,['X1b'],tag='lever',alt=1,fx=['Army experience +15; strength +30'],was=['New'])
+n('M3','The Legal Left',50.5,3,35,['M1'],tag='lever',alt=1,fx=['Stability +5%; de-escalation +25'],was=['New'])
+n('M4','Arms by Way of Laos',51.5,3,35,['M2'],tag='lever',alt=1,fx=['Strength +60'],was=['New'])
+n('M5','Soviet Pressure for Talks',51,4,35,['M3','M4'],tag='lever',alt=1,fx=['Needs both: political power +50, SOV opinion, de-escalation +50'],was=['New'])
 
 START, END = '1960.1.1', '1975.6.1'
 ORDER = ('R0 D0 X0 D1 D2 D3 R1a R1b X2 D5 D6 D9 R2 R3b R3 R4a X1a R5 R6 X3 X4 X6 C0 C1a C1c C2 N0 C2c N1 N1b N2 N6 '
@@ -133,6 +138,6 @@ META = dict(
     links_p='These trees and events touch the 1960s party; the answering focus is in the last column.',
     moved_h='Left for later content', moved_p='The 1976 alliance with the KIA, the 1989 Wa and Kokang mutiny and the party\'s collapse fall after this tree.',
     note='From a static parse of <code>development-branch</code> and <code>_tools/focus_rework/sea/hooks.md</code>, 7 Dec 2026. Group 1 is the BCP (and CPB) in BUR_set_idx_from_tag. Objective targets are proposals; progress numbers are samples. Nothing was tested in game.',
-    zones=[['Objectives: completed by playing, never clicked', 0, 20], ['The party (clicked)', 22, 31], ['The fronts: the Burma struggle (clicked)', 33, 38.5], ['Northeast and abroad (clicked)', 40, 50]],
-    branches=[['The People\'s Army', 0, 9, 1], ['The Liberated Areas', 11, 20, 1], ['The Line', 22.5, 25.5], ['The Cultural Revolution', 27.5, 30.5], ['The Fronts', 33.5, 38], ['The Northeast Command', 40.5, 43.5], ['Abroad', 46.5, 49.5]],
-    cols=51, foreign=[[46, 50]], inlay=[4.2, 21], rows=13)
+    zones=[['Objectives: completed by playing, never clicked', 0, 20], ['The party (clicked)', 22, 31], ['The fronts: the Burma struggle (clicked)', 33, 38.5], ['Northeast and abroad (clicked)', 40, 52]],
+    branches=[['The People\'s Army', 0, 9, 1], ['The Liberated Areas', 11, 20, 1], ['The Line', 22.5, 25.5], ['The Cultural Revolution', 27.5, 30.5], ['The Fronts', 33.5, 38], ['The Northeast Command', 40.5, 43.5], ['Abroad', 46.5, 51.5]],
+    cols=53, foreign=[[46, 52]], inlay=[4.2, 21], rows=13)
