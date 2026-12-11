@@ -114,6 +114,7 @@ gdp_calculation_effect = {
 	cwic_begin_gdp_growth_pass = yes
 	# Country totals refilled by income_effect_every_owned_scope in the single state pass below.
 	set_temp_variable = { cwic_development_sum = 0 }
+	set_temp_variable = { cwic_tax_development_sum = 0 }
 	set_variable = { Total_Nuclear_Reactors = 0 }
 	set_variable = { industrial_complex_total = 0 }
 	set_variable = { farm_total = 0 }
@@ -141,9 +142,20 @@ gdp_calculation_effect = {
 			cwic_calc_state_output = yes
 			calculate_state_hdi = yes
 		}
+		add_to_temp_variable = { cwic_tax_development_sum = { value = cwic_state_output multiply = state_development } }
 		cwic_track_state_gdp_for_growth = yes
 	}
 	set_variable = { average_development = { value = cwic_development_sum divide = { value = num_owned_states max = 1 } } }
+	# Normalize against the same raw output used for both fresh and cached states.
+	if = {
+		limit = { check_variable = { grossdomesticproduct > 0 } }
+		set_variable = { cwic_tax_development = { value = cwic_tax_development_sum divide = grossdomesticproduct max = 0 min = 4 } }
+		set_variable = { cwic_tax_sector_mix = { value = service_sector subtract = food_sector divide = grossdomesticproduct } }
+	}
+	else = {
+		set_variable = { cwic_tax_development = 2 }
+		set_variable = { cwic_tax_sector_mix = 0 }
+	}
 	divide_variable = { grossdomesticproduct = 10 }
 	# State contributions are scaled by 1000. Credit ratings use HDI on the 0–1 scale.
 	divide_variable = { National_HDI = 1000 }

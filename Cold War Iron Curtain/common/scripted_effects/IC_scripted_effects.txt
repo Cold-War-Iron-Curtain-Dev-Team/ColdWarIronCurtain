@@ -914,37 +914,6 @@ ic_pulse = {
 		}
 	}
 	else_if = {
-		limit = { original_tag = USA }
-		if = {
-			limit = {
-				tag = USA
-				date > 1953.4.1
-				date < 1954.4.1
-				has_global_flag = korean_war
-				OR = {
-					KPA = {
-						controls_province = 7125
-					}
-					KOR = {
-						controls_province = 4052
-					}
-				}
-				NOT = {
-					has_country_flag = timer_delay
-				}
-			}
-			add_days_mission_timeout = {
-				mission = Korean_War_Ceasefire
-				days = 150
-			}
-			set_country_flag = {
-				flag = timer_delay
-				days = 150
-				value = 1
-			}
-		}
-	}
-	else_if = {
 		limit = { original_tag = SOV }
 		if = {
 			limit = {
@@ -2485,6 +2454,7 @@ ic_pulse = {
 				tag = SOV
 				date > 1986.04.01
 				date < 1986.07.01
+				NOT = { cwic_started_from_1980_bookmark = yes }
 			}
 			country_event = chernobyl.1
 		}
@@ -6585,6 +6555,26 @@ ic_pulse = {
 				country_event = liberia.1
 			}
 
+			#Samuel Doe's coup (12 April 1980). The event had no caller in either bookmark.
+			if = {
+				limit = {
+					date > 1980.04.11
+					date < 1980.06.01
+					tag = LIB
+					OR = {
+						has_country_leader = {
+							name = "William R. Tolbert Jr."
+							ruling_only = yes
+						}
+						has_country_leader = {
+							name = "William Tolbert"
+							ruling_only = yes
+						}
+					}
+				}
+				country_event = LIB_Samuel_Coup.1
+			}
+
 			#Samuel Doe's murder
 			if = {
 				limit = {
@@ -7274,15 +7264,55 @@ ic_pulse = {
 		}
 		if = {
 			limit = {
+				tag = VIE is_ai = yes is_historical_focus_on = yes
+				OR = { has_global_flag = vietnam_war_start has_global_flag = Vietnam_War }
+				date > 1965.3.8 date < 1975.4.30
+				NOT = { country_exists = NLF }
+				NOT = { has_global_flag = indochina_vietnam_reunified }
+				NOT = { has_country_flag = VIE_NLF_resurgence_cd }
+				NOT = { has_war_with = VIN }
+			}
+			set_country_flag = { flag = VIE_NLF_resurgence_cd days = 120 value = 1 }
+			log = "[GetDateText]: Historical Vietnam War - NLF resurgence after annexation"
+			indochina_nlf_insurgency_start_war = yes
+			if = {
+				limit = {
+					country_exists = NLF
+					country_exists = USA
+					USA = {
+						is_ai = yes
+						has_completed_focus = USA_60s_Begin_The_Vietnam_War
+						NOT = { has_completed_focus = USA_60s_Withdraw_From_Vietnam }
+						NOT = { has_global_flag = vietnam_war_usa_out }
+						NOT = { has_war_with = NLF }
+					}
+				}
+				USA = { declare_war_on = { target = NLF type = annex_everything } }
+			}
+		}
+		if = {
+			limit = {
 				tag = VIE is_ai = yes is_historical_focus_on = yes date > 1975.4.29
-				OR = { has_war_with = NLF has_war_with = VIN }
+				OR = { has_war_with = NLF has_war_with = VIN has_global_flag = vietnam_war_start has_global_flag = Vietnam_War }
+				NOT = { has_global_flag = indochina_vietnam_reunified }
 				country_exists = VIN
+				VIN = { is_ai = yes }
 				NOT = { any_country = { is_ai = no OR = { has_war_with = VIN has_war_with = NLF } } }
 			}
 			VIN = {
+				ROOT = { indochina_vietnam_war_core_held_states = yes }
 				annex_country = { target = ROOT transfer_troops = no }
-				if = { limit = { country_exists = NLF } annex_country = { target = NLF transfer_troops = yes } }
+				if = {
+					limit = { country_exists = NLF }
+					nlf_evacuate_le_duan_north = yes
+					NLF = { indochina_vietnam_war_core_held_states = yes }
+					annex_country = { target = NLF transfer_troops = yes }
+				}
+				if = { limit = { NOT = { 1760 = { is_capital = yes } } } set_capital = { state = 1760 } }
+				if = { limit = { has_idea = The_Vietnam_War_VIN } remove_ideas = The_Vietnam_War_VIN }
 			}
+			set_global_flag = indochina_vietnam_reunified
+			clr_global_flag = Vietnam_War
 		}
 	}
 	else_if = {
@@ -7290,6 +7320,47 @@ ic_pulse = {
 		if = {	# Nguyen Binh's 1951 recall, the Stung Treng ambush and the southern command succession
 			limit = { tag = VIN }
 			vin_binh_course_pulse = yes
+		}
+		if = {	# Historical sync only: Vietnamese invasion of Cambodia, Dec 1978
+			limit = {
+				tag = VIN is_ai = yes is_historical_focus_on = yes
+				date > 1978.12.24
+				has_global_flag = indochina_vietnam_reunified
+				NOT = { has_global_flag = VIN_kampuchea_invaded }
+				country_exists = KMP
+				KMP = { is_ai = yes }
+				NOT = { has_war_with = KMP }
+			}
+			set_global_flag = VIN_kampuchea_invaded
+			declare_war_on = { target = KMP type = annex_everything }
+		}
+		if = {	# Historical sync only: fall of Phnom Penh, Jan 1979; CAM stands in for the PRK
+			limit = {
+				tag = VIN is_ai = yes is_historical_focus_on = yes
+				date > 1979.1.6
+				has_global_flag = VIN_kampuchea_invaded
+				NOT = { has_global_flag = VIN_kampuchea_installed }
+				country_exists = KMP
+				KMP = { is_ai = yes }
+				NOT = { any_country = { is_ai = no OR = { has_war_with = VIN has_war_with = KMP } } }
+			}
+			set_global_flag = VIN_kampuchea_installed
+			KMP = { every_owned_state = { CAM = { transfer_state = PREV } } }
+			if = {
+				limit = { country_exists = CAM }
+				CAM = { set_politics = { ruling_party = communism elections_allowed = no } }
+				puppet = CAM
+			}
+		}
+		if = {	# Historical sync only: PRC withdraws from Vietnam, Mar 1979
+			limit = {
+				tag = VIN is_ai = yes is_historical_focus_on = yes
+				date > 1979.3.15
+				has_war_with = PRC
+				PRC = { is_ai = yes }
+				NOT = { any_country = { is_ai = no OR = { has_war_with = VIN has_war_with = PRC } } }
+			}
+			white_peace = PRC
 		}
 		if = {
 			limit = { tag = VIN has_global_flag = Indochina_War_Over }
@@ -8557,6 +8628,7 @@ ic_pulse = {
 			limit = {
 				tag = SOV
 				NOT = { date < 1985.3.10 }
+				NOT = { cwic_started_from_1980_bookmark = yes }
 				has_country_leader = { name = "Konstantin Chernenko" ruling_only = yes }
 			}
 			country_event = soviet_leader_change.7
@@ -8565,6 +8637,7 @@ ic_pulse = {
 			limit = {
 				tag = SOV
 				NOT = { date < 1984.2.9 }
+				NOT = { cwic_started_from_1980_bookmark = yes }
 				has_country_leader = { name = "Yuri Andropov" ruling_only = yes }
 			}
 			country_event = soviet_leader_change.6
@@ -8573,6 +8646,7 @@ ic_pulse = {
 			limit = {
 				tag = SOV
 				NOT = { date < 1982.11.10 }
+				NOT = { cwic_started_from_1980_bookmark = yes }
 				has_country_flag = SOV_brezhnev_death_pending
 				has_country_leader = { name = "Leonid Brezhnev" ruling_only = yes }
 			}
@@ -8618,7 +8692,7 @@ ic_pulse = {
 					TIB = {
 						OR = {
 							is_subject_of = PRC
-							has_cosmetic_tag = TIB_China
+							has_country_flag = TIB_Lost_Chamdo
 						}
 					}
 				}
@@ -8641,6 +8715,15 @@ ic_pulse = {
 				set_politics = {
 					ruling_party = monarchism
 					elections_allowed = no
+				}
+				if = {
+					limit = {
+						OR = {
+							is_historical_focus_on = yes
+							has_game_rule = { rule = PRC_Tibetan_Uprising option = SUPPRESS_TIBET }
+						}
+					}
+					add_timed_idea = { idea = TIB_Uprising_Disarray days = 180 }
 				}
 			}
 			country_event = { id = PRC_Tibet.7 days = 1 }
@@ -9651,6 +9734,7 @@ ic_pulse = {
 				date > 1990.10.01
 				date < 1990.11.01
 				NOT = { has_country_flag = flavor90_reunification }
+				NOT = { cwic_started_from_1980_bookmark = yes }
 			}
 			news_event = flavor90.1
 			set_country_flag = flavor90_reunification
@@ -17152,6 +17236,7 @@ ic_pulse = {
 					date > 1986.04.01
 					date < 1986.05.01
 					NOT = { has_country_flag = flavorsov_chernobyl }
+					NOT = { cwic_started_from_1980_bookmark = yes }
 				}
 				news_event = flavorsov.3
 				set_country_flag = flavorsov_chernobyl
@@ -17953,8 +18038,8 @@ ic_pulse = {
 		if = {
 			limit = {
 				tag = AST
-				date > 1966.12.1
-				date < 1967.1.1
+				date > 1968.1.1
+				date < 1968.2.1
 			}
 			country_event = SkeletonAST.9
 		}
@@ -18159,6 +18244,60 @@ ic_pulse = {
 				has_country_flag = joh_for_pm
 			}
 			country_event = ASTElection.20
+		}
+	}
+	else_if = {
+		limit = { original_tag = NZL }
+		### --- New Zealand --- ###
+
+		# NZL - New Zealand Skeleton Historical Events
+		if = {
+			limit = {
+				tag = NZL
+				date > 1949.11.1
+				date < 1949.12.1
+			}
+			country_event = NZLElection.1
+		}
+		if = {
+			limit = {
+				tag = NZL
+				date > 1950.12.1
+				date < 1951.1.1
+			}
+			country_event = PartyLeader_NZL.1
+		}
+		if = {
+			limit = {
+				tag = NZL
+				date > 1951.1.1
+				date < 1951.2.1
+			}
+			country_event = PartyLeader_NZL.2
+		}
+		if = {
+			limit = {
+				tag = NZL
+				date > 1951.9.1
+				date < 1951.10.1
+			}
+			country_event = NZLElection.2
+		}
+		if = {
+			limit = {
+				tag = NZL
+				date > 1957.8.1
+				date < 1957.9.1
+			}
+			country_event = PartyLeader_NZL.3
+		}
+		if = {
+			limit = {
+				tag = NZL
+				date > 1957.11.1
+				date < 1957.12.1
+			}
+			country_event = NZLElection.4
 		}
 	}
 	else_if = {
@@ -19631,6 +19770,91 @@ ic_pulse = {
 			set_portraits = {
 				character = LES_Leabua_Jonathan
 				civilian = { large = "gfx/leaders/LES/Leabua_Jonathan_80s.dds" }
+			}
+		}
+	}
+	else_if = {
+		limit = { original_tag = NZL }
+
+		# Portrait Changes - New Zealand
+		if = {
+			limit = {
+				original_tag = NZL
+				has_country_leader = {
+					name = "Walter Nash"
+					ruling_only = yes
+				}
+				NOT = { has_country_flag = NZL_Nash_60s_Change }
+				date > 1960.1.1
+				}
+			set_country_flag = NZL_Nash_60s_Change
+			set_country_leader_portrait = {
+				ideology = socialist
+				portrait = "gfx/leaders/NZL/Walter_Nash_60s.dds"
+			}
+		}
+		if = {
+			limit = {
+				original_tag = NZL
+				has_country_leader = {
+					name = "Keith Holyoake"
+					ruling_only = yes
+				}
+				NOT = { has_country_flag = NZL_Holyoake_60s_Change }
+				date > 1960.1.1
+				}
+			set_country_flag = NZL_Holyoake_60s_Change
+			set_country_leader_portrait = {
+				ideology = Liberal_Conservatism
+				portrait = "gfx/leaders/NZL/Keith_Holyoake_60s.dds"
+			}
+		}
+		if = {
+			limit = {
+				original_tag = NZL
+				has_country_leader = {
+					name = "Keith Holyoake"
+					ruling_only = yes
+				}
+				NOT = { has_country_flag = NZL_Holyoake_70s_Change }
+				date > 1970.1.1
+				}
+			set_country_flag = NZL_Holyoake_70s_Change
+			set_country_leader_portrait = {
+				ideology = Liberal_Conservatism
+				portrait = "gfx/leaders/NZL/Keith_Holyoake_70s.dds"
+			}
+		}
+		if = {
+			limit = {
+				original_tag = NZL
+				has_country_leader = {
+					name = "Bill Rowling"
+					ruling_only = yes
+				}
+				NOT = { has_country_flag = NZL_Rowling_80s_Change }
+				date > 1980.1.1
+				}
+			set_country_flag = NZL_Rowling_80s_Change
+			set_country_leader_portrait = {
+				ideology = Social_Democratic
+				portrait = "gfx/leaders/NZL/Bill_Rowling_80s.dds"
+			}
+		}
+		if = {
+			limit = {
+				original_tag = NZL
+				has_country_leader = {
+					name = "Robert Muldoon"
+					ruling_only = yes
+				}
+				NOT = { has_country_flag = NZL_Muldoon_80s_Change }
+				date > 1980.1.1
+				}
+			set_country_flag = NZL_Muldoon_80s_Change
+			set_country_leader_portrait = {
+				ideology = neutrality
+				portrait = "gfx/leaders/NZL/Robert_Muldoon_80s.dds"
 			}
 		}
 	}
