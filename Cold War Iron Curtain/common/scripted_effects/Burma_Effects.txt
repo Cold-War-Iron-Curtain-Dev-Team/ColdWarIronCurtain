@@ -1642,6 +1642,16 @@ BCP_sync_war_effort = {
 				capital_scope = { BCP_spawn_two_brigades = yes }
 				country_event = { id = BCP.17 }
 			}
+			# AI only: the third levy keeps an AI insurgency strong enough to challenge a human Burma.
+			if = {
+				limit = {
+					is_ai = yes
+					check_variable = { global.BUR_strength^1 > 699 }
+					NOT = { has_country_flag = BCP_brigades_700 }
+				}
+				set_country_flag = BCP_brigades_700
+				capital_scope = { BCP_spawn_two_brigades = yes }
+			}
 		}
 	}
 	else = {
@@ -2241,8 +2251,15 @@ BUR_bcp_action_recruit = {
 	set_variable = { global.BUR_bcp_cd_recruit = global.num_days }
 	add_to_variable = { global.BUR_bcp_cd_recruit = 30 }
 	add_command_power = -10
-	add_manpower = 1000
-	add_to_variable = { global.BUR_strength^1 = 30 }
+	if = {
+		limit = { is_ai = yes }
+		add_manpower = 1500
+		add_to_variable = { global.BUR_strength^1 = 50 }
+	}
+	else = {
+		add_manpower = 1000
+		add_to_variable = { global.BUR_strength^1 = 30 }
+	}
 	if = { limit = { has_country_flag = BCP_recruit_bonus } add_to_variable = { global.BUR_strength^1 = 10 } }
 	add_to_variable = { global.BUR_escalation = 5 }
 	BUR_clamp_meters = yes
@@ -2293,7 +2310,8 @@ BUR_bcp_action_aid = {
 	if = { limit = { has_country_flag = BCP_aid_bonus } add_to_variable = { global.BUR_bcp_cd_aid = 90 } }
 	else = { add_to_variable = { global.BUR_bcp_cd_aid = 179 } }
 	add_command_power = -25
-	add_to_variable = { global.BUR_strength^1 = 60 }
+	if = { limit = { is_ai = yes } add_to_variable = { global.BUR_strength^1 = 100 } }
+	else = { add_to_variable = { global.BUR_strength^1 = 60 } }
 	add_equipment_to_stockpile = { type = infantry_equipment_0 amount = 500 producer = PRC }
 	PRC = { add_opinion_modifier = { target = ROOT modifier = small_increase } }
 	BUR_clamp_meters = yes
