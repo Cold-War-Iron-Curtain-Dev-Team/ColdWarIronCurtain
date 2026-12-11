@@ -1007,7 +1007,7 @@ country_event = {
 	desc = ita_trieste_crisis.3.d
 	picture = GFX_report_event_generic_sign_treaty3
 	is_triggered_only = yes
-	trigger = { has_war_with = YUG }
+	trigger = { has_war_with = YUG has_global_flag = trieste_limited_war }
 	option = {
 		name = ita_trieste_crisis.3.a
 		ai_chance = { base = 100 }
@@ -1032,6 +1032,7 @@ country_event = {
 		756 = { clr_state_flag = trieste_held_ita }
 		1673 = { clr_state_flag = koper_held_ita }
 		clr_global_flag = trieste_limited_war
+		clear_variable = ITA_trieste_war_days
 		news_event = { id = trieste_crisis.2 }
 	}
 	option = {
@@ -1046,7 +1047,39 @@ country_event = {
 		if = { limit = { country_exists = ENG }
 			ENG = { add_opinion_modifier = { target = ROOT modifier = large_decrease } }
 		}
-		country_event = { id = ita_trieste_crisis.3 days = 90 }
+		set_variable = { ITA_trieste_war_days = 0 }
+		country_event = { id = ita_trieste_crisis.4 days = 3 }
+	}
+}
+
+# Hidden check while the limited Trieste war runs
+country_event = {
+	id = ita_trieste_crisis.4
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { has_war_with = YUG has_global_flag = trieste_limited_war }
+	immediate = {
+		add_to_variable = { ITA_trieste_war_days = 3 }
+		if = {
+			limit = {
+				OR = {
+					check_variable = { ITA_trieste_war_days > 44 }
+					surrender_progress > 0.3
+					YUG = { surrender_progress > 0.3 }
+					AND = {
+						NOT = { has_country_flag = ITA_trieste_fought_on }
+						OR = {
+							any_controlled_state = { is_owned_by = YUG NOT = { state = 1673 } }
+							YUG = { any_controlled_state = { is_owned_by = ITA NOT = { state = 756 } } }
+						}
+					}
+				}
+			}
+			country_event = { id = ita_trieste_crisis.3 }
+		}
+		else = {
+			country_event = { id = ita_trieste_crisis.4 days = 3 }
+		}
 	}
 }
 
