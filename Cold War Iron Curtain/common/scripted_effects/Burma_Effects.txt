@@ -116,6 +116,7 @@ BUR_struggle_init = {
 		}
 		set_variable = { global.BUR_selected_group = 1 }
 		BUR_sync_dead_groups = yes
+		BUR_spawn_starting_armies = yes
 	}
 }
 
@@ -1594,6 +1595,133 @@ BCP_spawn_two_brigades = {
 	create_unit = {
 		division = "name = \"People's Liberation Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.3 start_equipment_factor = 0.5"
 		owner = BCP
+	}
+}
+
+# Reads temp BUR_idx. Raises one Insurgent Brigade at the capital of that group's tag (not BCP or KMT).
+BUR_spawn_group_brigade = {
+	if = {
+		limit = { check_variable = { BUR_idx = 2 } }
+		if = {
+			limit = { country_exists = KND }
+			KND = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = KND } } }
+		}
+		else_if = {
+			limit = { country_exists = KAY }
+			KAY = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = KAY } } }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 3 } country_exists = KNN }
+		KNN = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = KNN } } }
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 4 } country_exists = MNL }
+		MNL = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = MNL } } }
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 5 } country_exists = SHA }
+		SHA = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = SHA } } }
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 6 } country_exists = ARA }
+		ARA = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = ARA } } }
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 7 } country_exists = ROH }
+		ROH = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = ROH } } }
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 8 } country_exists = KOK }
+		KOK = {
+			if = {
+				limit = { NOT = { has_country_flag = BUR_brigade_template } }
+				set_country_flag = BUR_brigade_template
+				division_template = {
+					name = "Infantry Brigade"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 1 y = 0 }
+					}
+				}
+			}
+			capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = KOK } }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 9 } country_exists = KAC }
+		KAC = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = KAC } } }
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 10 } country_exists = CHN }
+		CHN = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = CHN } } }
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 12 } country_exists = PAO }
+		PAO = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = PAO } } }
+	}
+	else_if = {
+		limit = { check_variable = { BUR_idx = 13 } country_exists = CPB }
+		CPB = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = CPB } } }
+	}
+}
+
+# 1949 start: every group but the BCP, the MNDO and the KMT gets 1-3 brigades by strength.
+BUR_spawn_starting_armies = {
+	set_temp_variable = { BUR_i = 2 }
+	while_loop_effect = {
+		limit = { check_variable = { BUR_i < 14 } }
+		if = {
+			limit = {
+				NOT = { check_variable = { BUR_i = 4 } }
+				NOT = { check_variable = { BUR_i = 11 } }
+			}
+			set_temp_variable = { BUR_idx = BUR_i }
+			BUR_spawn_group_brigade = yes
+			if = {
+				limit = { check_variable = { global.BUR_strength^BUR_i > 199 } }
+				BUR_spawn_group_brigade = yes
+			}
+			if = {
+				limit = { check_variable = { global.BUR_strength^BUR_i > 399 } }
+				BUR_spawn_group_brigade = yes
+			}
+		}
+		add_to_temp_variable = { BUR_i = 1 }
+	}
+}
+
+# Monthly: an active group raises one brigade on first passing strength 300 and another at 500.
+BUR_group_levy_pulse = {
+	resize_array = { array = global.BUR_levy value = 0 size = 14 }
+	set_temp_variable = { BUR_i = 2 }
+	while_loop_effect = {
+		limit = { check_variable = { BUR_i < 14 } }
+		set_temp_variable = { BUR_idx = BUR_i }
+		if = {
+			limit = {
+				NOT = { check_variable = { BUR_i = 11 } }
+				check_variable = { global.BUR_status^BUR_i = 0 }
+				BUR_group_tag_exists = yes
+			}
+			if = {
+				limit = {
+					check_variable = { global.BUR_strength^BUR_i > 299 }
+					check_variable = { global.BUR_levy^BUR_i < 1 }
+				}
+				set_variable = { global.BUR_levy^BUR_i = 1 }
+				BUR_spawn_group_brigade = yes
+			}
+			if = {
+				limit = {
+					check_variable = { global.BUR_strength^BUR_i > 499 }
+					check_variable = { global.BUR_levy^BUR_i < 2 }
+				}
+				set_variable = { global.BUR_levy^BUR_i = 2 }
+				BUR_spawn_group_brigade = yes
+			}
+		}
+		add_to_temp_variable = { BUR_i = 1 }
 	}
 }
 
