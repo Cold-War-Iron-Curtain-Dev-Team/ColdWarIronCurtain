@@ -116,7 +116,6 @@ BUR_struggle_init = {
 		}
 		set_variable = { global.BUR_selected_group = 1 }
 		BUR_sync_dead_groups = yes
-		BUR_spawn_starting_armies = yes
 	}
 }
 
@@ -1409,7 +1408,7 @@ BUR_resurge_group = {
 	else_if = {
 		limit = { check_variable = { BUR_idx = 8 } }
 		if = { limit = { country_exists = BRM } BRM = { release = KOK } }
-		if = { limit = { country_exists = KOK } KOK = { news_event = { id = burma_struggle.34 } } }
+		if = { limit = { country_exists = KOK } KOK = { load_oob = "KOK_1949" news_event = { id = burma_struggle.34 } } }
 	}
 	else_if = {
 		limit = { check_variable = { BUR_idx = 9 } }
@@ -1803,31 +1802,6 @@ BUR_spawn_group_brigade = {
 	else_if = {
 		limit = { check_variable = { BUR_idx = 13 } country_exists = CPB }
 		CPB = { capital_scope = { create_unit = { division = "name = \"Insurgent Brigade\" division_template = \"Infantry Brigade\" start_experience_factor = 0.2 start_equipment_factor = 0.6" owner = CPB } } }
-	}
-}
-
-# 1949 start: every group but the BCP, the MNDO and the KMT gets 1-3 brigades by strength.
-BUR_spawn_starting_armies = {
-	set_temp_variable = { BUR_i = 2 }
-	while_loop_effect = {
-		limit = { check_variable = { BUR_i < 14 } }
-		if = {
-			limit = {
-				NOT = { check_variable = { BUR_i = 4 } }
-				NOT = { check_variable = { BUR_i = 11 } }
-			}
-			set_temp_variable = { BUR_idx = BUR_i }
-			BUR_spawn_group_brigade = yes
-			if = {
-				limit = { check_variable = { global.BUR_strength^BUR_i > 199 } }
-				BUR_spawn_group_brigade = yes
-			}
-			if = {
-				limit = { check_variable = { global.BUR_strength^BUR_i > 399 } }
-				BUR_spawn_group_brigade = yes
-			}
-		}
-		add_to_temp_variable = { BUR_i = 1 }
 	}
 }
 
