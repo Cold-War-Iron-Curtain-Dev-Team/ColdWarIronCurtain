@@ -82,7 +82,7 @@ Burma_Communist_Conflict = {
 				cwic_dismantle_faction = yes
 				set_temp_variable = { BCP_s_i = 2 }
 				while_loop_effect = {
-					limit = { check_variable = { BCP_s_i < 13 } }
+					limit = { check_variable = { BCP_s_i < 14 } }
 					if = {
 						limit = {
 							is_in_array = { array = global.BCP_nduf_groups value = BCP_s_i }
@@ -395,6 +395,33 @@ Burma_Communist_Conflict = {
 			base = 5
 		}
 	}
+	BUR_front_group_13 = {
+		icon = generic_nationalism
+		allowed = {
+			tag = BCP
+		}
+		visible = {
+			set_temp_variable = { BUR_idx = 13 }
+			BUR_group_tag_exists = yes
+			check_variable = { global.BUR_status^13 = 0 }
+		}
+		available = {
+			NOT = { has_war_with = BRM }
+		}
+		cost = 25
+		fire_only_once = no
+		days_re_enable = 90
+		complete_effect = {
+			custom_effect_tooltip = BUR_front_recruit_tt
+			hidden_effect = {
+				set_temp_variable = { BUR_idx = 13 }
+				BUR_front_recruit = yes
+			}
+		}
+		ai_will_do = {
+			base = 5
+		}
+	}
 	BCP_redistribute_land = {
 		icon = generic_political_actions
 		allowed = { tag = BCP }
@@ -579,10 +606,6 @@ BUR_Union_Decisions = {
 				limit = { country_exists = BCP }
 				BCP = { if = { limit = { BRM = { is_ai = yes } } news_event = { id = burma_struggle.4 } } }
 			}
-			else_if = {
-				limit = { country_exists = CPB }
-				CPB = { if = { limit = { BRM = { is_ai = yes } } news_event = { id = burma_struggle.4 } } }
-			}
 		}
 		ai_will_do = {
 			base = 10
@@ -640,10 +663,6 @@ BUR_Union_Decisions = {
 				limit = { country_exists = BCP }
 				BCP = { news_event = { id = burma_struggle.10 } }
 			}
-			else_if = {
-				limit = { country_exists = CPB }
-				CPB = { news_event = { id = burma_struggle.10 } }
-			}
 			set_temp_variable = { BUR_idx = 1 }
 			BUR_resolve_integrate = yes
 		}
@@ -696,10 +715,6 @@ BUR_Union_Decisions = {
 			if = {
 				limit = { country_exists = BCP }
 				BCP = { news_event = { id = burma_struggle.11 } }
-			}
-			else_if = {
-				limit = { country_exists = CPB }
-				CPB = { news_event = { id = burma_struggle.11 } }
 			}
 			set_temp_variable = { BUR_idx = 1 }
 			BUR_resolve_autonomy = yes
@@ -2968,6 +2983,163 @@ BUR_Union_Decisions = {
 		fire_only_once = yes
 		complete_effect = {
 			set_temp_variable = { BUR_idx = 12 }
+			BUR_resolve_subjugate = yes
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				BUR_route_historical = yes
+			}
+			modifier = {
+				factor = 3
+				BUR_route_bamar = yes
+			}
+			modifier = {
+				factor = 2
+				BUR_route_kmt = yes
+			}
+			modifier = {
+				factor = 0
+				BUR_route_federal = yes
+			}
+			modifier = {
+				factor = 0
+				BUR_route_brm_passive = yes
+			}
+		}
+	}
+
+	BUR_crush_group_13 = {
+		icon = generic_prepare_civil_war
+		allowed = {
+			tag = BRM
+		}
+		visible = {
+			set_temp_variable = { BUR_idx = 13 }
+			BUR_group_tag_exists = yes
+			check_variable = { global.BUR_status^13 = 0 }
+			check_variable = { global.BUR_strength^13 < 300 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = BUR_crush_available_tt
+				check_variable = { global.BUR_strength^13 < 200 }
+			}
+			set_temp_variable = { BUR_idx = 13 }
+			NOT = { BUR_at_war_with_group = yes }
+		}
+		cost = 50
+		fire_only_once = no
+		days_re_enable = 90
+		complete_effect = {
+			set_temp_variable = { BUR_idx = 13 }
+			BUR_war_crush = yes
+			if = { limit = { country_exists = CPB } CPB = { if = { limit = { BRM = { is_ai = yes } } news_event = { id = burma_struggle.4 } } } }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				BUR_route_historical = yes
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					BUR_brm_in_group_war = yes
+					has_stability < 0.4
+					has_war_support < 0.3
+					check_variable = { global.BUR_friendliness^13 > 49 }
+					date < 1950.6.1
+				}
+			}
+			modifier = {
+				factor = 3
+				BUR_route_bamar = yes
+			}
+			modifier = {
+				factor = 0
+				BUR_route_federal = yes
+			}
+			modifier = {
+				factor = 0
+				BUR_route_brm_passive = yes
+			}
+		}
+	}
+
+	BUR_integrate_group_13 = {
+		icon = generic_civil_support
+		allowed = {
+			tag = BRM
+		}
+		visible = {
+			set_temp_variable = { BUR_idx = 13 }
+			BUR_group_tag_exists = yes
+			check_variable = { global.BUR_status^13 = 0 }
+			check_variable = { global.BUR_friendliness^13 > 69 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = BUR_can_integrate_tt
+				set_temp_variable = { BUR_idx = 13 }
+				BUR_group_can_integrate = yes
+			}
+		}
+		cost = 75
+		fire_only_once = yes
+		complete_effect = {
+			set_temp_variable = { BUR_idx = 13 }
+			BUR_resolve_integrate = yes
+			if = { limit = { country_exists = CPB } CPB = { news_event = { id = burma_struggle.10 } } }
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0
+				BUR_route_historical = yes
+			}
+			modifier = {
+				factor = 3
+				BUR_route_federal = yes
+			}
+			modifier = {
+				factor = 0
+				BUR_route_bamar = yes
+			}
+			modifier = {
+				factor = 0
+				BUR_route_kmt = yes
+			}
+			modifier = {
+				factor = 0
+				BUR_route_brm_passive = yes
+			}
+		}
+	}
+
+	BUR_subjugate_group_13 = {
+		icon = generic_prepare_civil_war
+		allowed = {
+			tag = BRM
+		}
+		visible = {
+			set_temp_variable = { BUR_idx = 13 }
+			BUR_group_tag_exists = yes
+			check_variable = { global.BUR_status^13 = 0 }
+			check_variable = { global.BUR_burmanization^13 > 59 }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = BUR_can_subjugate_tt
+				set_temp_variable = { BUR_idx = 13 }
+				BUR_group_can_subjugate = yes
+			}
+		}
+		cost = 75
+		fire_only_once = yes
+		complete_effect = {
+			set_temp_variable = { BUR_idx = 13 }
 			BUR_resolve_subjugate = yes
 		}
 		ai_will_do = {
