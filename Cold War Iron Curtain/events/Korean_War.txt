@@ -233,10 +233,14 @@ country_event = {
 			remove_ideas = defcon_system_2
 			remove_ideas = defcon_system_1
 		}
-		add_manpower = -150000
+		add_manpower = -30000
 		KOR = {
-			add_manpower = 150000
-			if = { limit = { 751 = { is_controlled_by = KOR } } load_oob = American_Pusan_OOB }
+			add_manpower = 30000
+			if = {
+				limit = { has_war_with = KPA controls_province = 4056 }
+				load_oob = American_Pusan_OOB
+				country_event = { id = korea.51 days = 30 }
+			}
 			add_equipment_to_stockpile = { type = infantry_equipment_1 amount = 50000 producer = USA }
 			add_equipment_to_stockpile = { type = infantry_equipment_0 amount = 50000 producer = USA }
 			if = {
@@ -871,87 +875,6 @@ news_event = {
 	}
 }
 
-# Korean War Armistice - US Initiative
-country_event = {
-	id = korea.13 
- immediate = { }
-	title = korea.13.t
-	desc = korea.13.d
-	picture = GFX_report_event_generic_sign_treaty1
-	is_triggered_only = yes
-	fire_only_once = yes
-
-	option = {
-		name = korea.13.o.a
-		ai_chance = {
-			factor = 100
-		}
-		KOR = { country_event = { days = 1 id = korea.14 } } 
-		set_global_flag = korean_armistice_us
-	}
-	option = {
-		name = korea.13.o.b
-		ai_chance = {
-			factor = 0
-		}
-	}
-}
-
-# Korean War Armistice - US - South Korean response
-country_event = {
-	id = korea.14 
- immediate = { }
-	title = korea.13.t
-	desc = korea.14.d
-	picture = GFX_report_event_generic_sign_treaty1
-
-	fire_only_once = yes
-
-	is_triggered_only = yes
-
-	option = {
-		name = korea.14.o.a
-		ai_chance = {
-			factor = 100
-		}
-		KPA = { country_event = { days = 1 id = korea.15 } } 
-	}
-	option = {
-		name = korea.14.o.b
-		ai_chance = {
-			factor = 0
-		}
-	}
-}
-
-# Korean War Armistice - US - North Korean response
-country_event = {
-	id = korea.15 
- immediate = { }
-	title = korea.13.t
-	desc = korea.15.d
-	picture = GFX_report_event_generic_sign_treaty1
-
-	fire_only_once = yes
-
-	is_triggered_only = yes
-
-	option = {
-		name = korea.15.o.a
-		ai_chance = {
-			factor = 100
-		}
-		set_global_flag = korean_war_peace
-		news_event = { hours = 6 id = korea.20 } 
-	}
-	option = {
-		name = korea.14.o.b
-		ai_chance = {
-			factor = 0
-		}
-	}
-}
-
 # Korean War Armistice - Peace is here
 country_event = {
 	id = korea.16 
@@ -966,142 +889,6 @@ country_event = {
 		name = korea.16.o.a
 		news_event = { hours = 6 id = korea.30 } 
 		clr_global_flag = korean_war
-	}
-}
-
-# Korean War Armistice - China Initiative
-country_event = {
-	id = korea.17 
- immediate = { }
-	title = korea.13.t
-	desc = korea.13.d
-	picture = GFX_report_event_generic_sign_treaty1
-
-	fire_only_once = yes
-
-	trigger = {
-		tag = PRC
-		country_exists = PRC
-		country_exists = KOR
-		country_exists = KPA
-		KPA = { has_war_with = KOR }
-		has_global_flag = korean_war
-		has_global_flag = korean_war_china_enters
-		date > 1953.2.1
-	}
-
-	option = {
-		name = korea.17.o.a
-		ai_chance = {
-			factor = 100
-		}
-		KPA = { country_event = { days = 1 id = korea.18 } } 
-		set_global_flag = korean_armistice_china
-	}
-	option = {
-		name = korea.17.o.b
-		ai_chance = {
-			factor = 0
-		}
-	}
-}
-
-# Korean War Armistice - China - North Korean response
-country_event = {
-	id = korea.18 
- immediate = { }
-	title = korea.13.t
-	desc = korea.18.d
-	picture = GFX_report_event_generic_sign_treaty1
-
-	fire_only_once = yes
-
-	is_triggered_only = yes
-
-	option = {
-		name = korea.15.o.a
-		ai_chance = {
-			factor = 100
-		}
-		KOR = { country_event = { days = 1 id = korea.19 } } 
-	}
-	option = {
-		name = korea.14.o.b
-		ai_chance = {
-			factor = 0
-		}
-	}
-}
-
-# Korean War Armistice - China - South Korean response
-country_event = {
-	id = korea.19 
- immediate = { }
-	title = korea.13.t
-	desc = korea.19.d
-	picture = GFX_report_event_generic_sign_treaty1
-
-	fire_only_once = yes
-
-	is_triggered_only = yes
-
-	option = {
-		name = korea.14.o.a
-		ai_chance = {
-			factor = 100
-		}
-		set_global_flag = korean_war_peace
-		news_event = { hours = 6 id = korea.20 } 
-	}
-}
-
-# Korean War Armistice - News
-news_event = {
-	id = korea.20 
- immediate = { }
-	title = korea.13.t
-	desc = korea.20.d
-	picture = GFX_news_event_generic_sign_treaty1
-
-	major = yes
-	show_major = { CWIC_news_world = yes }
-
-	is_triggered_only = yes
-
-	option = {
-		name = korea.20.o.a
-		trigger = {
-			NOT = {
-				tag = KOR
-				tag = USA
-				tag = KPA
-				tag = PRC
-				tag = SOV
-			}
-		}
-	}
-	option = {
-		name = korea.20.o.b
-		trigger = {
-			tag = KPA
-		}
-		#country_event = { hours = 6 id = korea.16 } 
-	}
-	option = {
-		name = korea.20.o.b
-		trigger = {
-			OR = {
-				tag = PRC
-				tag = SOV }
-		}
-	}
-	option = {
-		name = korea.11.o.a
-		trigger = {
-			OR = {
-				tag = KOR
-				tag = USA }
-		}
 	}
 }
 
@@ -2541,5 +2328,23 @@ news_event = {
 
 	option = {
 		name = korea.50.a
+	}
+}
+
+# Follow-on formations use the templates delivered by the initial Busan OOB.
+country_event = {
+	id = korea.51
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		has_war_with = KPA
+		controls_province = 4056
+		has_global_flag = korean_war_usa_enters
+	}
+	immediate = {
+		USA = { add_manpower = -120000 }
+		add_manpower = 120000
+		load_oob = American_Pusan_Reinforcements
 	}
 }
