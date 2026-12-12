@@ -257,9 +257,10 @@ BUR_skeleton_allowed = {
 	NOT = { any_country = { is_ai = no BUR_is_group_tag = yes } }
 }
 
-# State scope. The state is a core of one of the groups the state decisions can target (not BCP or KMT).
+# State scope. The state is a core of one of the groups the state decisions can target (not KMT).
 BUR_state_any_group_core = {
 	OR = {
+		is_core_of = BCP
 		is_core_of = KAY
 		is_core_of = KND
 		is_core_of = KNN
@@ -278,6 +279,7 @@ BUR_state_any_group_core = {
 # State scope. The state is a core of a group that is underground.
 BUR_state_underground_core = {
 	OR = {
+		AND = { is_core_of = BCP check_variable = { global.BUR_status^1 = 7 } }
 		AND = { OR = { is_core_of = KAY is_core_of = KND } check_variable = { global.BUR_status^2 = 7 } }
 		AND = { is_core_of = KNN check_variable = { global.BUR_status^3 = 7 } }
 		AND = { is_core_of = MNL check_variable = { global.BUR_status^4 = 7 } }
@@ -295,6 +297,7 @@ BUR_state_underground_core = {
 # State scope; reads temp BUR_idx. The state is a core of group BUR_idx.
 BUR_state_core_of_idx = {
 	OR = {
+		AND = { check_variable = { BUR_idx = 1 } is_core_of = BCP }
 		AND = { check_variable = { BUR_idx = 2 } OR = { is_core_of = KAY is_core_of = KND } }
 		AND = { check_variable = { BUR_idx = 3 } is_core_of = KNN }
 		AND = { check_variable = { BUR_idx = 4 } is_core_of = MNL }
@@ -306,5 +309,43 @@ BUR_state_core_of_idx = {
 		AND = { check_variable = { BUR_idx = 10 } is_core_of = CHN }
 		AND = { check_variable = { BUR_idx = 12 } is_core_of = PAO }
 		AND = { check_variable = { BUR_idx = 13 } is_core_of = CPB }
+	}
+}
+
+# Country scope; reads temp BUR_idx. The scope tag belongs to group BUR_idx.
+BUR_tag_is_idx = {
+	OR = {
+		AND = { check_variable = { BUR_idx = 1 } tag = BCP }
+		AND = { check_variable = { BUR_idx = 2 } OR = { tag = KAY tag = KND } }
+		AND = { check_variable = { BUR_idx = 3 } tag = KNN }
+		AND = { check_variable = { BUR_idx = 4 } tag = MNL }
+		AND = { check_variable = { BUR_idx = 5 } tag = SHA }
+		AND = { check_variable = { BUR_idx = 6 } tag = ARA }
+		AND = { check_variable = { BUR_idx = 7 } tag = ROH }
+		AND = { check_variable = { BUR_idx = 8 } tag = KOK }
+		AND = { check_variable = { BUR_idx = 9 } tag = KAC }
+		AND = { check_variable = { BUR_idx = 10 } tag = CHN }
+		AND = { check_variable = { BUR_idx = 11 } tag = YAN }
+		AND = { check_variable = { BUR_idx = 12 } tag = PAO }
+		AND = { check_variable = { BUR_idx = 13 } tag = CPB }
+	}
+}
+
+# Country scope; reads temp BUR_min. The scope tag's group has strength above BUR_min.
+BUR_tag_strength_above = {
+	OR = {
+		AND = { tag = BCP check_variable = { global.BUR_strength^1 > BUR_min } }
+		AND = { OR = { tag = KAY tag = KND } check_variable = { global.BUR_strength^2 > BUR_min } }
+		AND = { tag = KNN check_variable = { global.BUR_strength^3 > BUR_min } }
+		AND = { tag = MNL check_variable = { global.BUR_strength^4 > BUR_min } }
+		AND = { tag = SHA check_variable = { global.BUR_strength^5 > BUR_min } }
+		AND = { tag = ARA check_variable = { global.BUR_strength^6 > BUR_min } }
+		AND = { tag = ROH check_variable = { global.BUR_strength^7 > BUR_min } }
+		AND = { tag = KOK check_variable = { global.BUR_strength^8 > BUR_min } }
+		AND = { tag = KAC check_variable = { global.BUR_strength^9 > BUR_min } }
+		AND = { tag = CHN check_variable = { global.BUR_strength^10 > BUR_min } }
+		AND = { tag = YAN check_variable = { global.BUR_strength^11 > BUR_min } }
+		AND = { tag = PAO check_variable = { global.BUR_strength^12 > BUR_min } }
+		AND = { tag = CPB check_variable = { global.BUR_strength^13 > BUR_min } }
 	}
 }
