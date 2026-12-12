@@ -1,333 +1,286 @@
-# Economy rework spec: GDP-driven Industrial Capacity
+# Economy rework: International Finance, trade and Industrial Capacity
 
-Status: design draft. No code written. Nothing here is committed.
-CWIC code it replaces: `common/scripted_effects/IC_Econ_2024.txt` (`cwic_calc_state_output`, `gdp_calculation_effect`), `IC_Consumer_Goods.txt` (`calculate_civilian_factory_production_total_factories`), `IC_Trade_Scripted_Effects.txt` (trade-network offsite civs).
+**Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
 
-Naming: the in-game term is **Industrial Capacity (IC)**. Script variables use a `cwic_ic_` prefix (`cwic_ic_total`, `cwic_ic_civ`, …), because the `IC_` file prefix already means Iron Curtain (`IC_Econ_2024.txt`, `IC_Consumer_Goods.txt`). Variable names written as `IC_*` below are shorthand.
+Status: agreed design direction, not implemented. Numerical weights and rates below are calibration candidates. Engine feasibility checks are called out separately. Paths are relative to `Cold War Iron Curtain/`.
 
-## 1. Goal
+## 1. What a country can afford and what it can produce
 
-Countries stop building civilian and military factories. Each month a country's GDP gives it a pool of **Industrial Capacity (IC)**, which it splits between consumer goods, civilian factories and military factories. The game grants those factories as offsite buildings. Construction goes to buildings that shape growth: infrastructure, power, housing, education, offices, extraction.
+A small country must be able to import one unit of steel, buy foreign equipment and keep a domestic construction project running at the same time. The constraints should be money, access to suppliers and delivery capacity. Neither purchase may require a spare civilian factory, even temporarily.
 
-Problems this solves:
-- Small rich economies (Gulf, Singapore, Hong Kong) can grow without new states or one state packed with civs.
-- Consumer goods respond to economic policy instead of to how many civs a country happened to place.
-- Booms, busts, oil shocks, sanctions and war damage show up as gains or losses of industry.
+| Measure | Determines | Does not confer |
+|---|---|---|
+| Real GDP by state and sector | Domestic output, tax base and potential for industrial production | A spendable balance |
+| Industrial Capacity (IC) | Domestic construction, consumer goods and military production | Foreign purchasing power |
+| Treasury and foreign exchange (FX) | Ability to fund expenditure and settle foreign obligations | Domestic manufacturing capacity |
 
-## 2. Current model and why it can't just be extended
-
-Right now `cwic_calc_state_output` computes each state's output from scratch every month:
-
-```
-state_output = productivity(cwic_pi) × employment(cwic_E) × building_weight(cwic_bld) × start_productivity
-```
-
-`cwic_bld` counts `industrial_complex`, `office_park`, `arms_factory`, `dockyard`, steel, tungsten and agri. GDP is a function of buildings. If buildings become a function of GDP, the loop feeds itself. So the rework turns GDP into a stored value (a stock) that buildings help grow, rather than something buildings produce directly.
-
-## 3. Model
+International Finance owns the accounts. Trade and procurement submit transactions to it. The economy screen shows how output becomes IC and how IC is allocated. Keep the in-game name **Industrial Capacity** and the script prefix `cwic_ic_`; `IC_` in filenames already means Iron Curtain.
 
 ```mermaid
 flowchart LR
-  POT[Potential per state<br/>population × productivity] --> G
-  POL[National growth terms<br/>taxes, debt, investment, trade, inflation] --> G
-  SHK[Shocks<br/>war damage, occupation, sanctions, oil price] --> G
-  G[state growth rate] --> Y[state GDP stock Y_s]
-  Y -->|next month| G
-  RENT[Resource rent<br/>extraction × price index] --> Y
-  Y --> SUM[national GDP<br/>controlled states]
-  SUM -->|× k + free IC| IC[Industrial Capacity]
-  IC -->|trade| IC2[usable IC]
-  IC2 --> CG[CG floor first]
-  IC2 --> SL[sliders: civ / mil]
-  SL -->|add_offsite_building delta| OFF[offsite factories]
-  CG --> CGP[existing CG pipeline<br/>4 categories × tiers]
+    DEV[Workforce, education, capital] --> POT[Sector potential]
+    POT --> GDP[Real state output by sector]
+    RES[Extraction] --> GDP
+    GDP --> IC[Domestic IC]
+    GDP --> TAX[Tax base]
+    TAX --> FIN[International Finance]
+    FIN --> INV[Investment]
+    INV --> DEV
+    FIN <--> TRADE[Trade and foreign income]
+    FIN --> BUY[Foreign procurement]
+    IC --> CIV[Construction]
+    CIV --> DEV
+    IC --> CG[Consumer goods]
+    IC --> MIL[Domestic production]
+    MIL --> STOCK[Equipment stocks]
+    BUY --> STOCK
 ```
 
-### 3.1 State GDP stock
+## 2. International Finance and settlement
 
-Per controlled state, monthly:
+### 2.1 One set of accounts
 
-```
-P_s  = workforce_s × productivity_s × sector_mix_s        # potential output; sector_mix_s from §3.10
-gap  = clamp(P_s / Y_s − 1, −0.5, +1.0)
-g_s  = g_conv × gap  +  g_nat  +  g_state_mod  −  damage_s
-Y_s += Y_s × g_s / 12
-Y_s += rent_s                                             # resource rent, see 3.2
-Y_s  = max(Y_s, floor_per_capita × population_s)
-```
+Extend `common/scripted_guis/Finance_Tab.txt` and the existing `CWIC_fx_reserves` account. `IC_Economic_Scripted_Effects.txt` already initialises reserves and handles peg intervention; `IC_Inflation_Effect.txt` also draws on them. Reconcile those flows with the ledger before adding new debits. Preserve the existing reserve graph and show the monthly change by cause.
 
-- `workforce_s` and `productivity_s` come from the current inputs: `cwic_wf`, and `cwic_pi` (development, education mix, infrastructure). They are already computed, but they now set the ceiling (potential) instead of GDP itself. `sector_mix_s` is the slot-weighted sector value of the state (§3.10).
-- `g_conv` is the convergence speed (starting value 0.04/yr at gap = 1). Because the gap shrinks as GDP approaches potential, growth flattens on its own.
-- `g_nat` is national policy and macro terms: tax level, deficit and debt ratio, inflation (real growth = nominal − inflation), investment spending and trade balance. They map onto existing CWIC levers: `CWIC_spending_policies.txt`, `IC_Inflation_Effect.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`.
-- `g_state_mod` is a new state modifier, `state_gdp_growth_factor`, used by content such as SEZs, development decisions and regional events.
-- `damage_s` is the damaged share of infrastructure and power. It works as both a multiplier and a flat penalty.
-- Occupied states drop out of the national sum because the sum loops over `every_controlled_state`.
-
-Without HOI4 logarithms, the linear gap term with a clamp is the closed-form option.
-
-### 3.2 Resource rent (the Gulf lever)
-
-Oil and other extraction add value that productivity alone doesn't explain. In 1950 Kuwait had about 154,000 people and Maddison puts its GDP per head at roughly three times the USA's (§6.3), almost all of it oil rent.
+Keep real output in annualised constant-price units, budget flows in monthly domestic money and external flows in monthly settlement currency. Document conversion from existing script units, price bases and exchange rates before calibrating. Historical PPP dollars are a comparison series, not dollars the treasury can spend. Convert annual flows once, never divide an outstanding balance by twelve.
 
 ```
-rent_s = Σ_r extracted_r,s × price_index_r × rent_coeff_r / 12
+closing FX = opening FX
+           + export receipts + inward investment + external aid + foreign loan draws
+           - commodity and consumer imports - equipment payments - foreign services
+           - external debt service - repatriated profits - capital flight
+           + net central bank intervention and other reconciled FX flows
 ```
 
-- `extracted` is state resource output (`resource@oil` etc. already feed `cwic_ru`).
-- `price_index_r` is a global variable that history and events move: the 1956 Suez crisis, 1973 embargo, 1979 revolution and the 1986 glut. `increase_global_oil_insecurity` / `decrease_global_oil_insecurity` already exist in `IC_Econ_2024.txt` and can drive it.
-- Rent goes into the GDP stock, so a price spike builds up over months and a crash takes it away the same way.
-- Nationalisation versus a foreign concession sets the share of rent kept at home (`rent_share`). This ties into the existing nationalisation pressure index (`cwic_calc_nationalization_pressure_index`).
+- A government purchase requires a budget appropriation and access to FX. The domestic cost and foreign settlement describe the same purchase in two accounts. Do not charge the treasury twice. Private imports use FX but are not automatically government expenditure.
+- Domestic borrowing or money creation can fund local expenditure. Neither creates FX. Foreign borrowing supplies FX now and schedules principal and interest. Supplier credit defers payment; it does not also credit cash reserves.
+- Separate settled, committed and available balances. Reserve funds for firm orders once, release on cancellation and post actual payment once. Match seller receipts to buyer payments, identifying subsidies, fees and non-cash deliveries separately.
+- When funds run short, respect committed obligations and player import priorities. Curtail unfilled orders, show unpaid obligations as arrears and expose options: borrowing, aid, import restrictions, devaluation or reform. Never erase a deficit by clamping the account after granting goods.
 
-### 3.3 GDP → IC
+### 2.2 Existing policy levers
 
-```
-IC_raw = round(Σ_controlled Y_s × k × (1 + ic_ratio_modifier)) + free_IC
-IC     = IC_raw + IC_imports − IC_exports
-usable = min(IC, power_cap)          # only if the power rework lands; otherwise IC
-```
-
-- `k` is a single global constant. It is set once by matching the USA's start IC to its current built civs + mils (579) at its 1950 GDP: `k ≈ 0.246 IC per $1 bn` (2011 international dollars). See §6.
-- `ic_ratio_modifier` is for content only (war economy, planned economy). It is not a per-country calibration knob.
-- `free_IC` covers aid, MNC plants and Marshall Plan blocks; this replaces direct `add_offsite_building` calls like those in `US_HOUSE.txt`.
-- **Granularity floor:** tiny countries round to 0–2 IC. Rounding is stochastic, carrying the remainder month to month (`ic_carry`), so a country at 0.4 IC still gets 1 IC 40% of the time on average and never rounds down to nothing forever.
-
-### 3.4 Allocation
-
-Closed form with no per-IC loops:
-
-1. `cg_floor = ceil(CG demand points ÷ points_per_IC ÷ (1 + consumer_goods_production modifiers))`, using demand from `cwic_calculate_consumer_goods_monthly_demand`. CG takes `min(cg_floor, usable)`.
-2. The rest goes to civs and mils by slider shares (`share_civ + share_mil = 1`). Shares are stored as country variables and changed with scripted GUI buttons in 5% steps.
-3. Shifting toward mils is capped at `mil_shift_max` IC per month (starting value 5% of the pool). Shifting toward civs is unlimited. This creates real war-mobilisation lead time.
-4. CG above the floor is a third slider. It raises stability and HDI and lowers black-market pressure through the existing `cwic_apply_consumer_goods_pressure_master`.
-
-Sync, reusing the `cwic_tn_offsite` pattern from `IC_Trade_Scripted_Effects.txt:919`:
-
-```
-delta_civ = target_civ − held_civ   → add_offsite_building = { type = industrial_complex level = delta_civ }
-delta_mil = target_mil − held_mil   → add_offsite_building = { type = arms_factory level = delta_mil }
-```
-
-### 3.5 Consumer goods
-
-`calculate_civilian_factory_production_total_factories` is replaced: `Actual_Civilian_Factories = IC_consumer_goods`. Everything after that stays the same: four categories, producible tiers, office-park gates, resource pools, the `cg_*` trade resources and the black market. Vanilla's `consumer_goods_factor` is set to 0 for everyone, because IC allocation now does that job.
-
-### 3.6 Buildings after the rework
-
-| Stays physical | Why |
+| System | Channel into the economy |
 |---|---|
-| `infrastructure` (merged with `state_infrastructure`, decided) | Productivity input and supply; can be bombed |
-| Power plants | Possible IC cap; productivity input; bombing target |
-| `dockyard` | Stays physical (decided): coastal geography and naval war |
-| Refineries, steel, tungsten | Extraction/processing sector (§3.10); feed rent and CG resource pools |
-| Agri (`agri_industrial_complex`) | Separate food sector (`cwic_s_food`); feeds the food system; never converted to IC |
-| `office_park` | Financial/service sector (§3.10); CG vehicle/electronics gates |
-| New: tourism | Service sector (§3.10); tied to stability and war exposure |
-| Water infrastructure | HDI and life expectancy (`water_access_life_expectancy`) |
-| New: housing, schools, hospitals | Raise workforce participation, education and health, and with them potential output |
-| Military: air base, naval base, bunkers, radar, nuclear facilities | Unchanged |
+| Personal and corporate taxes | Revenue, household demand and retained earnings for investment |
+| Spending, education, health and infrastructure | Participation, skills and future productive potential |
+| Inflation and exchange rates | Real purchasing power, import costs and currency pressure; do not deflate already-real growth again |
+| Productivity and employment | Output per worker and utilisation of available labour |
+| Foreign corporations and concessions | Capital, technology, ownership shares, taxes and profit remittances |
+| Nationalisation | Retained earnings, compensation liabilities and future investment conditions |
+| Debt, reserve bank and capital controls | Financing costs, currency defence and capital flows |
+| Consumer goods (CG) | Household welfare, shortages, inflationary pressure and black markets |
 
-| Removed from construction | Replaced by |
+A foreign-owned plant contributes domestic value added. Only the owner's remitted income leaves through the external account. Changing ownership alone must not create new production. Keep the existing nationalisation pressure mechanism.
+
+## 3. Commodity trade
+
+**Decision Q5: replace vanilla civilian-factory settlement.** `cwic_update_trade_civ_neutrality` estimates factory use from imports and adjusts offsite factories and CG. Reimbursement cannot guarantee that a buyer with no spare factory can initiate a deal. Retire compensation, corresponding deductions from true factory totals and vanilla trade payments together when monetary trade takes over. No `IC_imports` or `IC_exports` term.
+
+Reuse the world market, commodity shocks, embargoes, seller lists and automatic import logic in `IC_Trade_Scripted_Effects.txt` where compatible. Audit native resource reads and writes first. A replacement must make delivered resources available to actual production and CG without duplicating native supplies or leaving a second purchasable route.
+
+1. Calculate shortages after domestic supply, stock releases and contracted deliveries. Offer single-unit quantities, manual contracts and automatic imports with priority and spending limits.
+2. Filter suppliers by exportable surplus, embargoes, access, agreements and transport capacity. Reserve offered quantities so several buyers cannot purchase the same surplus.
+3. Quote commodity price, freight and insurance separately. Show supplier, domestic supply, demand, requested and delivered quantities, monthly bill and projected reserve coverage in the trade tab.
+4. Settle deliveries through Finance. Reduce seller availability, credit receipts and apply delivered quantities once. Report the cause of any shortfall. Export earnings buy imports or finance investment; they do not add an automatic GDP growth bonus.
+
+Preserve the consequences of naval disruption even if native route lines are lost. Distinguish land agreements from seaborne imports. Model port damage, merchant shipping constraints, wartime disruption, blockade severity and freight costs. If route-level data are unavailable, use a documented aggregate overseas delivery factor. Do not claim native interception parity. A shipping loss must specify who bears the cost under the contract.
+
+**Engine gate:** demonstrate a zero-free-civ purchase, resource delivery to a production line, seller depletion, cancellation and embargo handling without native payment. Establish which convoy, port and route signals are reliable before choosing the transport model.
+
+## 4. Foreign military procurement
+
+Replace the vanilla international market as the primary purchasing route. A minor can maintain a military through foreign purchases without first building a domestic defence industry. Use the same settlement, access and transport rules as trade, with separate contract terms and diplomatic consequences.
+
+| Agreement | Settlement and consequence |
 |---|---|
-| `industrial_complex` | Offsite civs from IC |
-| `arms_factory` | Offsite mils from IC |
+| Commercial sale | Market price, limited political conditions |
+| Government-to-government sale | Negotiated price, bilateral conditions and relations |
+| Military assistance | Donor-funded or subsidised delivery, influence and eligibility conditions |
+| Supplier credit | Instalments, interest, maturity and default risk |
+| Surplus sale | Discounted older equipment from finite stocks |
+| Licensed production | Licence fees and technology access; buyer uses domestic IC |
+| Joint production | Shared investment and agreed production shares |
+| Barter or bloc clearing | Committed commodity deliveries or clearing balances in lieu of cash |
 
-Each remaining building affects GDP either by raising potential (`P_s`) or by adding a growth term. None of them adds GDP directly, which keeps the loop from §2 from coming back.
+Record supplier, buyer, equipment model and generation, quantity, source, currency, price, payment dates, delivery batches, political conditions, cancellation and default terms. Show monthly obligations, deliveries outstanding and the effect on reserves before acceptance. Integrate existing aid, alliances, COMECON and bilateral agreements rather than awarding parallel deliveries.
 
-### 3.7 Construction economics
+A quote becomes a contract only when the supplier reserves stock or commits future production and the buyer secures terms. Deduct physical stock once. Future batches cannot ship before production. Track paid and delivered amounts independently so embargoes, delays, partial fulfilment, arrears and cancellation have explicit outcomes. Release unused reservations and settle refunds or penalties on closure. No simultaneous resale of reserved stocks through the native market.
 
-Offsite civs still build. Civ count now comes from GDP and the slider, so construction capacity scales with the economy, not with past civ spam. Building costs need rescaling once the civ count per country is known from calibration (§6).
+AI buyers compare urgency, affordable monthly payments, reserve coverage, delivery time and diplomatic eligibility against domestic production. Sellers protect their own stock requirements. Verify model-specific transfers, stock reservation and native-market isolation before committing to the catalogue UI.
 
-### 3.8 AI
+## 5. State output, sectors and development
 
-A closed-form system:
-- Peace: civ share 0.8, mil share 0.2, CG at the floor plus 10% (more for democracies).
-- Threatened or at war: mil share increases inside the `mil_shift_max` cap, using the same war-tension weights as `CWIC_building_strategies.txt`.
-- Construction AI drops factory targets and targets potential: infrastructure where `gap` is highest, power where the cap binds, housing where unemployment `cwic_idle` is high.
+### 5.1 Potential and actual output
 
-### 3.9 Performance
+`cwic_calc_state_output` in `IC_Econ_2024.txt` currently derives `cwic_bld`, jobs and output partly from civilian and military buildings. Using that output to grant factories would feed the result back into its own inputs. Replace factory-derived jobs and output together. Offsite factories never enter state potential, employment or growth calculations.
 
-- One pass per country per month over controlled states, replacing `cwic_calc_state_output`, which already does the same pass. Net cost is about the same.
-- No `while_loop_effect` in allocation.
-- `add_offsite_building` runs only when a delta is non-zero.
-
-### 3.10 Specialized states (sector slots)
-
-States specialise through which sector buildings fill their shared slots. Sectors: industrial, financial/services (office parks), tourism, extraction/processing (steel, tungsten, refineries), agri.
+Store underlying annualised real output by state, updated monthly. GDP is a flow; the stored level carries productive activity between months. Track extraction separately. One candidate update for non-extractive sectors:
 
 ```
-sector_mix_s = Σ_sector slots_sector,s × sector_value_sector,country,era ÷ max(1, used_slots_s)  +  base_s
+P = workforce × real productivity × developed capacity per worker
+P_i = P × sector_share_i × sector_productivity_i
+normal_i = clamp(previous_normal_i + adjustment_i × (P_i - previous_normal_i), 0, P_i)
+actual_i = normal_i × utilisation_i
 ```
 
-- `sector_value` changes with era and tech. For developed economies industry slowly loses value against finance and services from the 1960s on, so a state like London is pushed over time to swap industrial slots for financial ones. Developing economies keep a high industrial value longer.
-- **Rule: sector buildings raise potential, never GDP directly.** Building a bank changes where the state's economy is heading; the gap closes at the normal convergence speed. This is what stops "build civs for 50 years and forget" from coming back as "build banks".
-- This replaces the existing sector split in `cwic_calc_state_output` (`cwic_s_civ`, `cwic_s_srv`, `cwic_s_mic`, `cwic_s_mill`, `cwic_s_rgo`, `cwic_s_food`) and the national multipliers `cwic_mciv` / `cwic_mofp`, which become `sector_value` inputs.
-- Slots freed from civs can hold farms, but farm value scales with arable land and the national food balance, so farms are not a default filler.
-- Agri and extraction stay physical: they feed the food system, the CG resource pools and resource rent (§3.2).
+Shares sum to one within the non-extractive economy. Normalise sector productivity against the calibration base. `adjustment_i` is a monthly fraction in [0,1]; utilisation is in [0,1]. Test an annual gap closure of 4% as a starting point, not a guaranteed annual growth rate. Calibrate recovery separately from long-run development. Initialise productive potential consistently with starting output; do not force an unexplained first-month contraction.
 
-### 3.11 Economic models
+- `cwic_wf`, `cwic_pi`, skills, employment, infrastructure and productive investment inform potential. Audit their units and replace the current jobs contribution of removed buildings. Convert development, SEZ and focus bonuses into specific potential or utilisation effects with durations.
+- Investment changes future capacity. Idle labour, financial crises, sanctions, input shortages and temporary damage reduce utilisation. Lasting destruction reduces capacity until repaired. Do not compound a temporary shock into permanent decline or charge the same outage twice.
+- State output remains attached to the state. Sum controlled output once, with occupation limiting the usable share. A transfer removes access for the previous controller; conquest must not duplicate or reset output. Protect basic subsistence separately from industrial output.
 
-The existing economic laws become rules on allocation and efficiency, using existing corruption and productivity values rather than new custom modifiers.
+### 5.2 Extraction, prices and concessions
 
-| Model | Allocation | Efficiency | Trait |
-|---|---|---|---|
-| Market | Free sliders | Normal | Fast sector shifts; exposed to shocks |
-| Mixed / dirigiste | Sliders with a state-sector floor | Slightly lower | Stable, slower growth |
-| Planned | Shares locked for each economic plan | Lower, falling as the economy grows | Faster mil conversion (`mil_shift_max` raised), CG starvation risk, high early catch-up |
+```
+real extraction value added = extracted volume × base real unit value added
+current extraction income   = extracted volume × current net unit price
+real state GDP              = sum(actual_i) + real extraction value added
+```
 
-Plan length is variable per country. It defaults to 5 years for countries whose content (focus trees) already uses five-year plans. Planned economies tie into `COMECON_Effects.txt`. Mil conversion speed per model answers part of Q2.
+Use consistent annualised volumes for GDP and monthly sales for receipts. Deduct intermediate inputs when valuing extraction and count processing margins separately. Current income replaces last month's income; never add rent to the carried output level. An unchanged well at unchanged prices does not produce compounding growth.
 
-### 3.12 Optional extension: cybernetic planning
+A price crash immediately lowers current income, export receipts on sales and applicable royalties. It does not mechanically reduce physical output at constant prices. IC can subsequently fall through lower utilisation, import shortages, reduced extraction or investment cuts. Show real output and current income separately. Use one price series for trade and producer income, including Suez, the 1973 embargo, the 1979 shock and the 1986 glut.
 
-Optional, not part of the core rework. A thought experiment for routes such as Kaganovich–Ogarkov in the USSR; the route content itself has not been checked against this.
+Concessions split royalties, profits and remittances. Only exports earn external receipts. Retained earnings can finance diversification, housing and infrastructure. Sustained labour demand can attract migrant workers subject to jobs, housing and policy; oil income alone does not create workers.
 
-Planned economies in §3.11 lose efficiency as they grow, because planners can't process the information a large economy produces. Soviet cybernetics claimed computers could solve that. In game terms, computing slows the efficiency loss rather than adding a flat bonus.
+### 5.3 Sector composition and economic situations
 
-Historical hooks:
-- **OGAS (Glushkov, 1962–1970):** a national network of computing centres linking enterprises to Gosplan. Glushkov estimated the cost at about 20 billion rubles. Blocked by the ministries, the Central Statistical Administration, and party concern over control of the data.
-- **Kantorovich:** linear programming for resource allocation (shared Nobel, 1975), little used in practice.
-- **Cybersyn (Chile, 1971–73):** Stafford Beer's real-time factory network, used during the 1972 truckers' strike.
-- **Ogarkov:** the "military-technical revolution" of computerised command, a natural pairing with a computerised economy.
+**Decision Q8: global decade events, national situations and smaller content-driven shifts.** Maintain shared modifier groups rather than a curve for each country. Separate the share of workers and capital in a sector from its current profitability and its ability to support domestic industry.
 
-Tiers: Kantorovich methods → regional computing centres → full OGAS.
-
-| Spec lever | Effect |
+| Decade | Global opportunities and pressures |
 |---|---|
-| Planned efficiency loss with economy size (§3.11) | Each tier lowers the rate of loss; full OGAS flattens it |
-| Locked plan shares (Q4b) | Mid-term revisions cheap or free, or rolling 1-year plans |
-| Consumer goods (§3.5) | Better demand forecasting: lower shortage pressure, better category and tier matching, less black-market pressure |
-| Mil conversion (`mil_shift_max`, Q2) | Further increase |
-| Sector shifts (§3.10) | Faster slot conversion; computing/electronics as a sector |
+| 1950s | Reconstruction, electrification and heavy industry |
+| 1960s | Mass manufacturing, consumer durables and petrochemicals |
+| 1970s | Energy insecurity, inflation and industrial restructuring |
+| 1980s | Automation, electronics, finance and services |
+| 1990s | Global supply chains, outsourcing and information technology |
 
-Costs and risks:
-- **Build-out cost:** a multi-year investment that ties up IC.
-- **Institutional resistance:** ministries and Gosplan factions lose power; played through the faction or balance-of-power system.
-- **Bad data:** corruption scales the gain down, so high corruption cancels it. Uses the existing corruption value.
-- **Single point of failure:** espionage, sabotage or system-failure events cause a nationwide planning crisis that hits CG and output.
-- **Control choice:** party-controlled network (smaller gain, more stability) or opened to enterprises (bigger gain, decentralisation and political risk).
+- A global event every ten years sets the era's relative returns and technology opportunities. Replace the previous era's modifiers. Initialise the correct era in each bookmark; reloads must not stack events.
+- National economic situations apply groups of sector modifiers based on development, policy and measured composition. Examples: agrarian economy, import substitution, export-led industrialisation, resource dependence, mature industry, commercial centre, planned heavy industry, isolation and stagnation. Use separate entry and exit thresholds to avoid monthly oscillation. Document which situations can coexist.
+- Focuses, decisions, plans, laws, technology and foreign investment make smaller shifts in relative returns, capacity or transition speed. Use country-specific overrides for historical exceptions. A Korean export drive should redirect investment over years; a decade event cannot turn existing factories into banks overnight.
+- Physical assets and workforce allocation anchor state specialisation. Returns influence where new investment goes. Shift shares gradually within labour, capital and building constraints. Normalise after transfers; provide a starting mix for states with no developed slots. Avoid rewarding a single high-value building as if it employed the entire state.
 
-Intended outcome: a planned economy that stays competitive through the 1970s–80s at a real price, instead of stagnating.
+### 5.4 Physical construction
 
-## 4. Starting data
-
-`Y_s` at 1949 and 1980 has to exist for all ~2,500 states.
-
-Recommended: a **one-time conversion**. Run the current `cwic_calc_state_output` once at game start and set `Y_s = cwic_state_output`. The current building layout already encodes the team's GDP calibration, so the initial balance carries over without a new historical dataset. Then remove civs and mils from state history in a separate cleanup, after the conversion has been checked.
-
-Optional pass: country-level checks against Maddison Project 1950 figures, to fix outliers.
-
-## 5. Calibration constants (starting values)
-
-| Constant | Start value | Tuned against |
-|---|---|---|
-| `k` (GDP → IC) | 0.246 IC per $1 bn (USA 1950 GDP → 579 IC) | USA case |
-| `g_conv` | 0.04 / yr at gap 1.0 | India 1950→1980: 3.7%/yr total, 1.4%/yr per head |
-| `rent_coeff_oil` | Kuwait 1950 GDP/head ≈ 3 × USA | Kuwait case |
-| `mil_shift_max` | 5% of pool / month | Korea 1950 mobilisation |
-| `floor_per_capita` | Poorest 1949 states at current values | No collapse below starting GDP/capita |
-| `points_per_IC` | Same as current points per civ (10) | CG coverage unchanged at start |
-
-## 6. Test countries
-
-Current 1949 build counts come from `history/states` (base owner block, before dated entries).
-
-GDP data: Maddison Project Database 2023 (GDP per capita, 2011 international dollars), via Our World in Data, [GDP per capita, Maddison](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database). Population: Our World in Data, [population](https://ourworldindata.org/grapher/population) (HYDE/UN WPP). Total GDP = GDP per head × population. The game starts in 1949, so 1950 stands in for the start. Target IC = GDP × `k`.
-
-| Country | GDP/head 1950 | GDP/head 1980 | Pop 1950 | Pop 1980 | GDP 1950 ($bn) | GDP 1980 ($bn) | GDP growth/yr | Per-head growth/yr | Target IC 1950 | Target IC 1980 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| USA | 15,240 | 29,611 | 154.2 M | 229.9 M | 2,350.0 | 6,806.3 | 3.61% | 2.24% | 579 | 1,677 |
-| India | 987 | 1,495 | 346.3 M | 687.4 M | 341.8 | 1,027.6 | 3.74% | 1.39% | 84 | 253 |
-| Kuwait | 46,031 | 21,154 | 0.154 M | 1.505 M | 7.1 | 31.8 | 5.13% | −2.56% | 1.7 | 7.8 |
-| Singapore | 3,572 | 13,601 | 1.013 M | 2.437 M | 3.6 | 33.2 | 7.66% | 4.56% | 0.9 | 8.2 |
-
-What the data tells the model:
-- **India's current build already matches.** 82 built civs + mils against a target of 84 IC, so the one-time conversion (§4) should land close for large poor countries.
-- **Kuwait is overbuilt today and grows the wrong way for a rent model.** It has 3 built factories against a target of 1.7. More importantly, its GDP per head *fell* from 1950 to 1980; total GDP grew 4.5× because population grew 10× (immigrant labour). A rent model that raises GDP per head misses this. Kuwait's growth has to come mostly from workforce growth that oil money pays for.
-- **Singapore is the fastest grower of the four.** At 7.7%/yr, convergence alone can't produce it; it needs the trade and policy terms.
-- **The USA grows to 1,677 IC by 1980** with a fixed `k`. Whether that is acceptable for the game (construction speed, division counts) is a balance decision. The alternative is a `k` that slowly drops over time, applied to everyone equally.
-
-### 6.1 USA: the anchor
-
-| | Now (built) | Under spec |
-|---|---|---|
-| States | 166 | 166 |
-| Civs / mils / docks | 487 / 92 / 36 | 579 IC at start (docks stay physical) |
-| Office parks | 116 | 116 (unchanged) |
-| Target IC 1980 | — | 1,677 |
-
-- `k` is set here, so start IC equals 579 by construction. Initial split: civ 0.84, mil 0.16, matching today's civ/mil ratio.
-- Growth target: 3.6%/yr total, 2.2%/yr per head (1950–1980). The USA is the productivity leader, so `gap` is small and almost all of it has to come from `g_nat` plus potential rising through education and infrastructure. If those are weak, the USA stalls while everyone else catches up.
-- What to check: from 1950 (Korea), the mil share can rise only 5% of the pool per month, so going from 92 to about 200 mils takes about 4 months. Compare with how fast the USA AI mobilises today.
-
-### 6.2 India (RAJ): convergence case
-
-| | Now | Under spec |
-|---|---|---|
-| States | 57 | 57 |
-| Civs / mils / docks | 58 / 24 / 2 | 84 IC at start (data) vs 82 from conversion |
-| Office parks | 1 | 1 |
-| Target IC 1980 | — | 253 |
-
-- Large population and low productivity, so potential is far above actual and `gap` hits its cap of +1.0 → `g_conv` alone gives up to 4%/yr.
-- Growth target: 3.7%/yr total but only 1.4%/yr per head, with population doubling (346 M → 687 M). Most of the growth is more workers, not higher productivity, so the potential term must scale with `workforce_s` as population grows.
-- With Nehru-era planning (a high investment `g_nat`, closed trade), India should land near the target. Without education and infrastructure investment, potential barely moves and growth fades once the gap closes. That's the "Hindu rate of growth" outcome, coming out of the model rather than being scripted.
-- Failure to watch for: if `g_conv` is too high, per-head growth goes well past 1.4%/yr with no effort. Tune `g_conv` here.
-
-### 6.3 Kuwait (KUW): resource-rent case
-
-| | Now | Under spec |
-|---|---|---|
-| States | 2 | 2 |
-| Civs / mils | 3 / 0 | 1.7 IC at start (data) vs 3 from conversion |
-| Oil | 98 | Rent source |
-| Target IC 1980 | — | 7.8 |
-
-- In 1950, almost all of Kuwait's GDP is oil rent: GDP per head is about 3 × USA with a tiny workforce. `rent_coeff_oil` is calibrated to reproduce that.
-- Growth target: 5.1%/yr total, but −2.6%/yr per head. Population grew 10× (154 K → 1.5 M), mostly immigrant labour, while output per head fell. The model needs a **migration term**: workforce growth in rent states scales with rent income, so oil money buys workers instead of raising GDP per head forever.
-- Price shocks (1973 embargo, 1979, the 1986 crash) move `price_index_oil` and so GDP. Over 1950–1980 the long-run growth has to come mainly from that larger workforce; 1980 GDP per head being lower than 1950 is the check.
-- What to check: IC rises from about 2 to about 8 by 1980 without any new state or civ, and at least half of the gain goes to CG (imports for a small population). The 1986 price crash should cut IC within a year.
-- Failure to watch for: rent too large makes Kuwait a military-industrial power. Cap with the oil rent IC share (e.g. rent GDP converts to IC at 0.5 × k), reflecting that oil wealth mostly funds imports and services rather than heavy industry.
-- Applies the same way to QAT (3 states, 5 civs, 14 oil) and SAU (21 states, 12 civs, 186 oil).
-
-### 6.4 Singapore (SGP): trade-hub case
-
-| | Now | Under spec |
-|---|---|---|
-| States | 3 | 3 |
-| Civs / mils | 0 / 0 | 0.9 IC at start (data) vs 0 from conversion |
-| Oil | 0 | none |
-| Target IC 1980 | — | 8.2 |
-
-- No resources, small population. Growth has to come from productivity (education, office parks) and trade (`g_nat` trade term, port throughput).
-- Growth target: 7.7%/yr total, 4.6%/yr per head, the fastest of the four. Convergence alone can't reach it (`g_conv` tops out at 4%/yr), so the trade and export-policy terms after 1965 must add about 3–4 points.
-- What to check: IC rises from about 1 to about 8 by 1980, roughly 9×, without new states. Office parks are the main building, so the service sector matters (they already gate CG vehicles and electronics).
-- Failure to watch for: rounding. At under 1 IC, the carry mechanism in §3.3 has to produce steady output, or Singapore gets nothing for decades. This is the main test for the granularity rule.
-- The conversion gives 0 IC, but the data says 0.9. Early IC has to come from `free_IC` (British base spending) or a hand-set starting GDP for SGP's states.
-
-## 7. Open questions
-
-Decided:
-- **Q3. Dockyards:** stay physical buildings.
-- **Q4. Plan length:** variable per country; 5 years where focus trees already use five-year plans.
-- **Q6. Infrastructure:** `state_infrastructure` and `infrastructure` are merged as part of this work. Water infrastructure stays separate.
-- **Q7. Game rule:** with `cwic_economy_disabled`, the game falls back to vanilla civ and mil building.
-
-Open:
-- **Q1. Power cap.** Use power as a hard IC cap, or only as a productivity input? A hard cap means every country needs power-plant data to be balanced at start.
-- **Q2. Mil conversion speed.** Is 5%/month right as the base rate, before the per-model adjustment in §3.11?
-- **Q4b. Breaking a plan.** What does abandoning an economic plan early cost?
-- **Q5. Trade-network civ compensation.** Today `cwic_update_trade_civ_neutrality` (`IC_Trade_Scripted_Effects.txt`) adds offsite civs to cancel the vanilla civ cost of trade deals, so trade is civ-neutral. Under IC, either (a) keep it as is, compensating on top of the IC civ pool, (b) fold it into IC, so trade cost and export gains are counted inside the IC allocation, or (c) remove it and let vanilla's civ cost of trade apply.
-- **Q8. Sector values.** Who owns the `sector_value` curves by era, and are they per country group (West, East bloc, developing) or per country?
-
-## 8. Files affected (for scoping, not to change yet)
-
-| Area | Files |
+| Building | Function |
 |---|---|
-| GDP core | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `IC_Inflation_Effect.txt`, `StartupMoney.txt` |
-| CG | `IC_Consumer_Goods.txt` (entry point only) |
-| Trade | `IC_Trade_Scripted_Effects.txt` |
-| Environment | `CWIC_Enviroment.txt` (reads `office_park` levels) |
-| Buildings | `common/buildings/00_buildings.txt`, `00__societalbuildings.txt` |
-| AI | `ai_strategy/CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt` |
-| Content granting factories | Every `add_building_construction` / `add_offsite_building` for `industrial_complex` / `arms_factory` in focuses, decisions and events, e.g. `US_HOUSE.txt` |
-| History | `history/states/*` (civ/mil removal after conversion) |
-| GUI | New IC panel in the economy screen |
+| Industrial districts or parks | Manufacturing potential and employment, never a direct grant of civs or mils |
+| Infrastructure | Merge `state_infrastructure` and `infrastructure`; productivity, supply and damage exposure |
+| Power plants | Soft utilisation penalty for shortages; severe outages can halt affected production (Q1) |
+| Dockyards | Remain physical, coastal and vulnerable to damage (Q3) |
+| Extraction, refineries, steel and tungsten | Physical resources and processing margins |
+| Agricultural complexes | Food supply and agricultural output constrained by land and demand; no direct factory grant |
+| Office parks and tourism | Commercial, financial and visitor activity; preserve office gates for CG, expose tourism to instability and war |
+| Water, housing, schools and hospitals | Health, skills, migration capacity and workforce participation; water stays separate (Q6) |
+| Bases, fortifications, radar and nuclear sites | Existing strategic functions |
+
+Remove direct civilian and military factory construction in the reworked economy. Keep real targets for bombing and regional development. Rescale construction costs against net available construction after calibration.
+
+## 6. Industrial Capacity and allocation
+
+### 6.1 Conversion
+
+```
+weighted output = sum(controlled real sector value added × sector IC weight)
+domestic IC = weighted output × k × industrial efficiency
+usable IC = domestic IC + explicit external industrial grants
+```
+
+Apply access and utilisation once upstream. Temporary industrial grants have an owner, duration and expiry. A foreign plant represented in productive capacity must not also grant permanent free IC. Distinguish external grants from locally financed construction.
+
+| Sector | Illustrative IC weight |
+|---|---:|
+| Manufacturing | 1.00 |
+| Heavy industry and processing | 1.10 |
+| Construction | 0.80 |
+| Agriculture | 0.30 |
+| Extraction | 0.25 |
+| Commercial services | 0.35 |
+| Finance | 0.15 |
+| Tourism | 0.10 |
+
+Classify value added once: heavy industry is separate from other manufacturing. Construction represents the underlying sector, not current offsite civ count. Weights express domestic industrial capability, not profitability. Estimate `k` from weighted output and net gameplay targets across countries. The old US gross ratio of 0.246 IC per billion PPP dollars is not transferable to this formula.
+
+### 6.2 Consumer goods and mobilisation
+
+1. Calculate monthly CG demand with `cwic_calculate_consumer_goods_monthly_demand`. Account for usable imports and existing stocks once. Reserve domestic points for unmet demand up to available IC; report shortages by category and tier. A lack of inputs or an office gate cannot be solved merely by allocating more IC.
+2. `cwic_cg_allocate_monthly_production_points` currently sets **25 points per factory**; 10 is the fallback. Use one shared effective rate including modifiers for demand conversion and production. Keep fractional allocations in points. Replace the vanilla factory-count input and caps in `IC_Consumer_Goods.txt`. Preserve the four categories, tiers, resource pools, trade goods and `cwic_apply_consumer_goods_pressure_master`.
+3. Allow extra CG for living standards, stability and reduced black-market pressure. Split the remainder between construction and military production with 5-point slider steps. Show requested and effective allocations, constraints and time to target. Disable duplicate vanilla CG deductions in the reworked mode.
+4. Test movement toward military production at 5% of the pool per month (Q2), adjusted by economic law, industrial composition and existing defence capacity. Accumulate fractional conversion progress for small countries; never grant a whole factory above the pool. Release military capacity back to civilian use without a mobilisation delay. A shrinking economy cannot retain more assigned IC than it has.
+
+Keep allocations closed-form. Synchronise only changed whole factory targets using `add_offsite_building` deltas against separately tracked held civs and mils. Do not remove unrelated grants. Preserve stable production lines rather than rotating a fractional factory on and off each month.
+
+### 6.3 Small countries and public works
+
+Provide modest continuous **construction-only** capacity independent of discretionary IC. It represents local labour and public works. It cannot be reassigned to military production, sold, used for settlement or counted in GDP. Fund larger projects through budget spending, development loans or foreign construction contracts. Foreign contractors consume money and, where applicable, FX; their capacity ends with the project.
+
+Prototype a stable construction baseline with fractional throughput via construction speed or scripted project progress. Verify the engine can deliver progress with zero ordinary civs and avoid multiplying all large-country construction. Keep fractional IC productive through CG points or construction progress. Do not use stochastic monthly factory appearance as a substitute. At 0, 0.4, 0.9 and 1.7 discretionary IC, a funded basic project must advance even if CG absorbs the entire pool.
+
+## 7. Economic systems and AI
+
+| Model | Allocation | Distinctive constraints |
+|---|---|---|
+| Market | Flexible shares | Fast investment shifts, exposure to credit and demand shocks |
+| Mixed or dirigiste | State-sector commitments with discretionary remainder | Public investment priorities and cost of changing commitments |
+| Planned | Targets fixed for the plan term | Coordinated mobilisation and catch-up, shortages and revision costs |
+
+Plan length varies by country, defaulting to five years where content uses five-year plans (Q4). Integrate `COMECON_Effects.txt`. Breaking a plan early costs political support, strands part of committed investment, temporarily disrupts investment and lowers institutional confidence (Q4b). Scale costs by outstanding commitments and show them before confirmation. Avoid charging sunk expenditure twice.
+
+Planning efficiency depends on administrative complexity, information quality, shortages, corruption, technology and institutional rigidity. GDP size alone imposes no automatic penalty.
+
+**Optional cybernetic planning:** Kantorovich methods, regional computing centres and an OGAS-style network can improve forecasting, plan revision and sector coordination. Historical references include Glushkov's OGAS proposals, Chile's Cybersyn and Ogarkov's interest in computerised command. Check route content before tying the system to particular leaders. Require multi-year investment and institutional cooperation. Poor data, resistance, outages and centralisation choices limit the gains. This is not a prerequisite for the core economy.
+
+AI starts by covering essential consumption and preserving public works. Test a peacetime 80/20 split of remaining IC and up to 10% extra CG where affordable. Threat and war raise military targets within conversion limits. Invest where supply constraints, unemployment, low skills or power shortages bind. Replace factory-count targets in construction strategies. Give the AI the same import budgets, credit limits and procurement obligations as the player.
+
+## 8. Monthly order, migration and performance
+
+1. Apply control changes, era and situation updates, completed investment, damage and price shocks. Snapshot opening balances, inventories and commitments.
+2. Resolve due contracts and current orders against available funds, export stocks and transport. Use prior closed output and inventories for offers; do not sell this month's production twice. Settle in a consistent order independent of country iteration.
+3. Update state potential, utilisation, extraction and sector output. Aggregate controlled output and tax bases. Compute IC, CG requirements and effective allocations. Apply offsite deltas.
+4. Close budgets and FX, reconcile transactions, update graphs and carry forward outstanding contracts and investment. New investment affects future capacity, not the output that financed it.
+
+Target one monthly state pass and cached national aggregates. Update situation modifiers on change, index suppliers by commodity and process active contracts rather than every country pair. Avoid per-IC loops. Measure monthly runtime against the current economy; equivalent performance is not assumed.
+
+**Bookmarks:** capture 1949 and 1980 state baselines with the original buildings and dated entries intact. Export the old `cwic_calc_state_output` results, jobs and sector proxies as migration inputs, reconcile units with national benchmarks and seed missing economies explicitly. Separate extraction before seeding underlying output. Persist starting data independently of removed buildings. Verify both starts before retiring any history inputs.
+
+**Economy disabled (Q7):** retain vanilla civ and mil construction and a coherent native trade/market path where available. Preserve factory history or an equivalent startup mapping for this mode. Never run both settlement systems or both factory grants. Decide save migration support before release; initialise held values, reservations and era state exactly once.
+
+## 9. Calibration and acceptance cases
+
+Original comparison data: [Maddison Project Database 2023 via OWID](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database) and [OWID population](https://ourworldindata.org/grapher/population). 1950 proxies for 1949. GDP is billions of 2011 international dollars. Factory counts are base owner blocks in state history before dated entries, not net usable factories.
+
+| Country | Base civs / mils | GDP 1950 | GDP 1980 | Annual total growth | Annual per-head growth |
+|---|---:|---:|---:|---:|---:|
+| USA | 487 / 92 | 2,350.0 | 6,806.3 | 3.61% | 2.24% |
+| India | 58 / 24 | 341.8 | 1,027.6 | 3.74% | 1.39% |
+| Kuwait | 3 / 0 | 7.1 | 31.8 | 5.13% | −2.56% |
+| Singapore | 0 / 0 | 3.6 | 33.2 | 7.66% | 4.56% |
+
+Measure net construction progress, active military production, CG coverage, reserves and import affordability at each start and after a year. Compare long-run outcomes with historical trajectories, not scripted endpoints. The old 579 US gross factories include capacity needed for consumption; assigning 579 gross IC does not establish parity. Check late-game production, construction speed and division counts before changing global scaling.
+
+| Case | Acceptance question |
+|---|---|
+| USA | Does net peacetime capacity survive conversion? How long does mobilisation from 92 toward 200 mils take during Korea? Keep 36 dockyards separate. |
+| India | Can employment and investment support growth as population rises from 346.3m to 687.4m, without free convergence or unlimited FX? |
+| Kuwait | Can oil pay for imports and migrant-led development without excessive domestic military production? Test population growth from 154k to 1.505m, falling per-head GDP and the 1986 income crash. |
+| Singapore | Can a zero-built-factory trading hub construct, import and develop manufacturing, then services, without adding states or cycling factories? |
+| USSR | Can a large industrial economy encounter hard-currency constraints and revise a plan at a visible cost? |
+| South Korea and Japan | Do export-led investment and imported inputs support industrialisation and later restructuring? |
+| Egypt and Brazil | Can external credit support development while debt service eventually constrains purchases? |
+| United Kingdom | Can currency pressure constrain imports despite substantial domestic industry? |
+| Newly independent low-income African country, e.g. Ghana | Can a commodity-dependent state fund local works and obtain small deliveries through cash, aid or credit after independence? |
+
+Cross-cutting checks: unchanged extraction and prices produce no cumulative rent; ownership changes do not duplicate GDP; a lost state transfers once; decade events survive reload; an embargo interrupts partial deliveries; two buyers cannot exhaust the same stock twice; a cash-poor buyer cannot spend domestic money as FX. Test baseline construction at all four small-country thresholds in §6.3, including a simultaneous one-unit import and equipment instalment. Repeat startup checks with the economy disabled.
+
+## 10. Implementation sequence and file scope
+
+| Phase | Deliverable and exit condition | Main surfaces |
+|---|---|---|
+| 1 | Audit units, all reserve writers, existing refunds, jobs, CG and net starting capacity. Reconcile one monthly statement. | `IC_Economic_Scripted_Effects.txt`, `IC_Inflation_Effect.txt`, `StartupMoney.txt`, `Finance_Tab.txt`, `IC_Consumer_Goods.txt` |
+| 2 | Monetary commodity trade and balance of payments. Pass the zero-civ and delivery gates before removing compensation. | `IC_Trade_Scripted_Effects.txt`, `Trade_Tab.txt`, resource and CG consumers |
+| 3 | Procurement contracts, aid, credit and supplier reservations. Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
+| 4 | State output, sectors, situations and dated migration data. Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
+| 5 | Weighted IC, CG allocation, public works and physical construction. Demonstrate steady minor-country construction and net capacity parity. | `IC_Consumer_Goods.txt`, `00_buildings.txt`, `00__societalbuildings.txt`, `CWIC_Enviroment.txt`, economy GUI and factory grant sites including `US_HOUSE.txt` |
+| 6 | Economic models, plans, power, AI and country content. Validate both game-rule modes, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
+
+Each phase needs working AI defaults at cutover. Keep trade and procurement usable with the current GDP model while later phases are developed. Remaining decisions are implementation and calibration: resource and equipment transfer support, maritime data quality, fractional construction throughput, sector weights, mobilisation rates, plan penalties and save compatibility.
