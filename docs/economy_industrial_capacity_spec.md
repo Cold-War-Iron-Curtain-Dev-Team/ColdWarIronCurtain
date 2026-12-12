@@ -1,5 +1,7 @@
 # Economy rework: International Finance, trade and Industrial Capacity
 
+**Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
+
 Status: agreed design direction, not implemented. Numerical weights and rates below are calibration candidates. Engine feasibility checks are called out separately. Paths are relative to `Cold War Iron Curtain/`.
 
 ## 1. What a country can afford and what it can produce
