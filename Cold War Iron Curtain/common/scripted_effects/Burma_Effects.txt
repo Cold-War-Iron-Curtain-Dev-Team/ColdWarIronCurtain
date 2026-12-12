@@ -335,6 +335,7 @@ BUR_update_phase = {
 
 BUR_sync_dead_groups = {
 	resize_array = { array = global.BUR_seen value = 0 size = 14 }
+	BUR_free_bcp_allies = yes
 	set_temp_variable = { BUR_i = 1 }
 	while_loop_effect = {
 		limit = { check_variable = { BUR_i < 14 } }
@@ -420,6 +421,42 @@ BUR_sync_dead_groups = {
 		}
 		add_to_variable = { global.BUR_strength^1 = 5 }
 		BUR_clamp_meters = yes
+	}
+}
+
+# Once the White Flag BCP is resolved (integrated, subjugated or autonomous), the groups that joined it
+# are on their own again: active if they still have a country, underground if they don't.
+BUR_free_bcp_allies = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { global.BUR_status^1 = 1 }
+				check_variable = { global.BUR_status^1 = 2 }
+				check_variable = { global.BUR_status^1 = 3 }
+			}
+		}
+		set_temp_variable = { BUR_fb_prev = BUR_idx }
+		set_temp_variable = { BUR_fb_i = 2 }
+		while_loop_effect = {
+			limit = { check_variable = { BUR_fb_i < 14 } }
+			if = {
+				limit = { check_variable = { global.BUR_status^BUR_fb_i = 4 } }
+				set_temp_variable = { BUR_idx = BUR_fb_i }
+				if = {
+					limit = { BUR_group_tag_exists = yes }
+					set_variable = { global.BUR_status^BUR_fb_i = 0 }
+				}
+				else = {
+					BUR_suppress_group = yes
+				}
+				if = {
+					limit = { BUR_logging_on = yes }
+					log = "BUR_AFK|RESOLVE|day=[?global.num_days]|kind=bcp_ally_freed|group=[?BUR_fb_i]"
+				}
+			}
+			add_to_temp_variable = { BUR_fb_i = 1 }
+		}
+		set_temp_variable = { BUR_idx = BUR_fb_prev }
 	}
 }
 
@@ -1025,6 +1062,7 @@ BUR_puppet_group = {
 					limit = { country_exists = BCP }
 					BCP = { keep_current_politics = yes }
 					puppet = BCP
+					set_autonomy = { target = BCP autonomy_state = autonomy_integrated_puppet }
 				}
 			}
 			else_if = {
@@ -1033,12 +1071,14 @@ BUR_puppet_group = {
 					limit = { country_exists = KAY }
 					KAY = { keep_current_politics = yes }
 					puppet = KAY
+					set_autonomy = { target = KAY autonomy_state = autonomy_integrated_puppet }
 					KAY = { set_cosmetic_tag = KAY_AUTONOMOUS }
 				}
 				if = {
 					limit = { country_exists = KND }
 					KND = { keep_current_politics = yes }
 					puppet = KND
+					set_autonomy = { target = KND autonomy_state = autonomy_integrated_puppet }
 					KND = { set_cosmetic_tag = KAY_AUTONOMOUS }
 				}
 				if = {
@@ -1052,6 +1092,7 @@ BUR_puppet_group = {
 					limit = { country_exists = KNN }
 					KNN = { keep_current_politics = yes }
 					puppet = KNN
+					set_autonomy = { target = KNN autonomy_state = autonomy_integrated_puppet }
 					KNN = { set_cosmetic_tag = KNN_AUTONOMOUS }
 				}
 			}
@@ -1061,6 +1102,7 @@ BUR_puppet_group = {
 					limit = { country_exists = MNL }
 					MNL = { keep_current_politics = yes }
 					puppet = MNL
+					set_autonomy = { target = MNL autonomy_state = autonomy_integrated_puppet }
 				}
 			}
 			else_if = {
@@ -1069,6 +1111,7 @@ BUR_puppet_group = {
 					limit = { country_exists = SHA }
 					SHA = { keep_current_politics = yes }
 					puppet = SHA
+					set_autonomy = { target = SHA autonomy_state = autonomy_integrated_puppet }
 				}
 			}
 			else_if = {
@@ -1077,6 +1120,7 @@ BUR_puppet_group = {
 					limit = { country_exists = ARA }
 					ARA = { keep_current_politics = yes }
 					puppet = ARA
+					set_autonomy = { target = ARA autonomy_state = autonomy_integrated_puppet }
 				}
 			}
 			else_if = {
@@ -1085,6 +1129,7 @@ BUR_puppet_group = {
 					limit = { country_exists = ROH }
 					ROH = { keep_current_politics = yes }
 					puppet = ROH
+					set_autonomy = { target = ROH autonomy_state = autonomy_integrated_puppet }
 					ROH = { set_cosmetic_tag = ROH_AUTONOMOUS }
 				}
 			}
@@ -1094,6 +1139,7 @@ BUR_puppet_group = {
 					limit = { country_exists = KOK }
 					KOK = { keep_current_politics = yes }
 					puppet = KOK
+					set_autonomy = { target = KOK autonomy_state = autonomy_integrated_puppet }
 					KOK = { set_cosmetic_tag = KOK_AUTONOMOUS }
 				}
 			}
@@ -1103,6 +1149,7 @@ BUR_puppet_group = {
 					limit = { country_exists = KAC }
 					KAC = { keep_current_politics = yes }
 					puppet = KAC
+					set_autonomy = { target = KAC autonomy_state = autonomy_integrated_puppet }
 				}
 			}
 			else_if = {
@@ -1111,6 +1158,7 @@ BUR_puppet_group = {
 					limit = { country_exists = CHN }
 					CHN = { keep_current_politics = yes }
 					puppet = CHN
+					set_autonomy = { target = CHN autonomy_state = autonomy_integrated_puppet }
 				}
 			}
 			else_if = {
@@ -1119,6 +1167,7 @@ BUR_puppet_group = {
 					limit = { country_exists = YAN }
 					YAN = { keep_current_politics = yes }
 					puppet = YAN
+					set_autonomy = { target = YAN autonomy_state = autonomy_integrated_puppet }
 				}
 			}
 			else_if = {
@@ -1127,12 +1176,13 @@ BUR_puppet_group = {
 					limit = { country_exists = PAO }
 					PAO = { keep_current_politics = yes }
 					puppet = PAO
+					set_autonomy = { target = PAO autonomy_state = autonomy_integrated_puppet }
 					PAO = { set_cosmetic_tag = PAO_AUTONOMOUS }
 				}
 			}
 			else_if = {
 				limit = { check_variable = { BUR_idx = 13 } }
-				if = { limit = { country_exists = CPB } CPB = { keep_current_politics = yes } puppet = CPB }
+				if = { limit = { country_exists = CPB } CPB = { keep_current_politics = yes } puppet = CPB set_autonomy = { target = CPB autonomy_state = autonomy_integrated_puppet } }
 			}
 		}
 	}
