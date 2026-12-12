@@ -1423,6 +1423,11 @@ BUR_underground_pulse = {
 
 # Reads temp BUR_idx. Re-releases an underground group on its cores and puts it back at war with Rangoon.
 BUR_resurge_group = {
+	# release strips Rangoon's cores from the states it hands over; mark them and restore them afterwards.
+	if = {
+		limit = { country_exists = BRM }
+		BRM = { every_owned_state = { limit = { is_core_of = BRM } set_state_flag = BUR_brm_core } }
+	}
 	if = {
 		limit = { check_variable = { BUR_idx = 2 } }
 		if = { limit = { country_exists = BRM } BRM = { release = KAY } }
@@ -1479,6 +1484,11 @@ BUR_resurge_group = {
 		limit = { check_variable = { BUR_idx = 13 } }
 		if = { limit = { country_exists = BRM } BRM = { release = CPB } }
 		if = { limit = { country_exists = CPB } CPB = { load_oob = "PCB_1949" news_event = { id = burma_struggle.34 } } }
+	}
+	every_state = {
+		limit = { has_state_flag = BUR_brm_core }
+		add_core_of = BRM
+		clr_state_flag = BUR_brm_core
 	}
 	if = {
 		limit = { BUR_group_tag_exists = yes }
