@@ -1395,8 +1395,17 @@ BUR_suppress_group = {
 	}
 }
 
-# Monthly: underground groups regrow, faster while Rangoon is unstable, and resurface at strength 300.
+# Monthly: underground groups regrow, faster while Rangoon is unstable and slower while one of their
+# states is garrisoned, and resurface at strength 300.
 BUR_underground_pulse = {
+	if = {
+		limit = { NOT = { has_global_flag = BUR_group_states_built } }
+		set_global_flag = BUR_group_states_built
+		every_state = {
+			limit = { BUR_state_any_group_core = yes }
+			add_to_array = { global.BUR_group_states = THIS }
+		}
+	}
 	set_temp_variable = { BUR_i = 2 }
 	while_loop_effect = {
 		limit = { check_variable = { BUR_i < 14 } }
@@ -1411,6 +1420,10 @@ BUR_underground_pulse = {
 				limit = { country_exists = BRM BRM = { has_stability < 0.5 } }
 				add_to_variable = { global.BUR_strength^BUR_i = 8 }
 			}
+			if = {
+				limit = { any_state = { has_state_flag = BUR_garrisoned BUR_state_core_of_idx = yes } }
+				add_to_variable = { global.BUR_strength^BUR_i = -6 }
+			}
 			BUR_clamp_meters = yes
 			if = {
 				limit = { check_variable = { global.BUR_strength^BUR_i > 299 } }
@@ -1419,6 +1432,22 @@ BUR_underground_pulse = {
 		}
 		add_to_temp_variable = { BUR_i = 1 }
 	}
+}
+
+# State scope. Sets temp BUR_idx to the underground group this state is a core of (0 if none).
+BUR_set_idx_from_state = {
+	set_temp_variable = { BUR_idx = 0 }
+	if = { limit = { OR = { is_core_of = KAY is_core_of = KND } check_variable = { global.BUR_status^2 = 7 } } set_temp_variable = { BUR_idx = 2 } }
+	else_if = { limit = { is_core_of = KNN check_variable = { global.BUR_status^3 = 7 } } set_temp_variable = { BUR_idx = 3 } }
+	else_if = { limit = { is_core_of = MNL check_variable = { global.BUR_status^4 = 7 } } set_temp_variable = { BUR_idx = 4 } }
+	else_if = { limit = { is_core_of = SHA check_variable = { global.BUR_status^5 = 7 } } set_temp_variable = { BUR_idx = 5 } }
+	else_if = { limit = { is_core_of = ARA check_variable = { global.BUR_status^6 = 7 } } set_temp_variable = { BUR_idx = 6 } }
+	else_if = { limit = { is_core_of = ROH check_variable = { global.BUR_status^7 = 7 } } set_temp_variable = { BUR_idx = 7 } }
+	else_if = { limit = { is_core_of = KOK check_variable = { global.BUR_status^8 = 7 } } set_temp_variable = { BUR_idx = 8 } }
+	else_if = { limit = { is_core_of = KAC check_variable = { global.BUR_status^9 = 7 } } set_temp_variable = { BUR_idx = 9 } }
+	else_if = { limit = { is_core_of = CHN check_variable = { global.BUR_status^10 = 7 } } set_temp_variable = { BUR_idx = 10 } }
+	else_if = { limit = { is_core_of = PAO check_variable = { global.BUR_status^12 = 7 } } set_temp_variable = { BUR_idx = 12 } }
+	else_if = { limit = { is_core_of = CPB check_variable = { global.BUR_status^13 = 7 } } set_temp_variable = { BUR_idx = 13 } }
 }
 
 # Reads temp BUR_idx. Re-releases an underground group on its cores and puts it back at war with Rangoon.

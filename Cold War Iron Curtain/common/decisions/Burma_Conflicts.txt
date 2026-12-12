@@ -3362,6 +3362,97 @@ BUR_Union_Decisions = {
 			}
 		}
 	}
+
+	# State decisions against underground groups: target a Union-held core state of a group at status 7.
+	BUR_cordon_and_search = {
+		icon = generic_police_action
+		state_target = yes
+		on_map_mode = map_only
+		target_array = global.BUR_group_states
+		target_trigger = { FROM = { is_owned_by = ROOT BUR_state_underground_core = yes } }
+		allowed = { tag = BRM }
+		visible = { check_variable = { global.BUR_struggle_active = 1 } }
+		available = {
+			command_power > 24
+			has_manpower > 999
+		}
+		cost = 10
+		days_remove = 30
+		days_re_enable = 60
+		complete_effect = {
+			add_command_power = -25
+			add_manpower = -1000
+		}
+		remove_effect = {
+			FROM = { BUR_set_idx_from_state = yes }
+			custom_effect_tooltip = BUR_cordon_and_search_tt
+			set_temp_variable = { BUR_d_str = -50 }
+			set_temp_variable = { BUR_d_burm = 3 }
+			set_temp_variable = { BUR_d_friend = -5 }
+			BUR_apply_group_delta = yes
+		}
+		ai_will_do = {
+			base = 5
+			modifier = { factor = 3 BUR_route_bamar = yes }
+			modifier = { factor = 0 BUR_route_brm_passive = yes }
+		}
+	}
+
+	BUR_garrison_the_hills = {
+		icon = generic_construction
+		state_target = yes
+		on_map_mode = map_only
+		target_array = global.BUR_group_states
+		target_trigger = {
+			FROM = {
+				is_owned_by = ROOT
+				BUR_state_underground_core = yes
+				NOT = { has_state_flag = BUR_garrisoned }
+			}
+		}
+		allowed = { tag = BRM }
+		visible = { check_variable = { global.BUR_struggle_active = 1 } }
+		cost = 35
+		days_remove = 45
+		days_re_enable = 180
+		remove_effect = {
+			FROM = { BUR_set_idx_from_state = yes }
+			custom_effect_tooltip = BUR_garrison_the_hills_tt
+			FROM = { set_state_flag = { flag = BUR_garrisoned days = 180 value = 1 } }
+			set_temp_variable = { BUR_d_str = -20 }
+			BUR_apply_group_delta = yes
+		}
+		ai_will_do = {
+			base = 3
+			modifier = { factor = 0 BUR_route_brm_passive = yes }
+		}
+	}
+
+	BUR_win_over_the_villages = {
+		icon = generic_civil_support
+		state_target = yes
+		on_map_mode = map_only
+		target_array = global.BUR_group_states
+		target_trigger = { FROM = { is_owned_by = ROOT BUR_state_underground_core = yes } }
+		allowed = { tag = BRM }
+		visible = { check_variable = { global.BUR_struggle_active = 1 } }
+		cost = 20
+		days_remove = 30
+		days_re_enable = 60
+		remove_effect = {
+			FROM = { BUR_set_idx_from_state = yes }
+			custom_effect_tooltip = BUR_win_over_the_villages_tt
+			set_temp_variable = { BUR_d_str = -10 }
+			set_temp_variable = { BUR_d_friend = 8 }
+			BUR_apply_group_delta = yes
+		}
+		ai_will_do = {
+			base = 5
+			modifier = { factor = 3 BUR_route_federal = yes }
+			modifier = { factor = 0 BUR_route_bamar = yes }
+			modifier = { factor = 0 BUR_route_brm_passive = yes }
+		}
+	}
 }
 
 foreign_politics = {
