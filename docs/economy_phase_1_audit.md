@@ -1,6 +1,6 @@
 # Phase 1: where CWIC posts money and counts capacity
 
-Source audit of `econ-ic-rework` at `fc4b4a65def42f87f1d905aeb243de6e2d84fac6`, against [the rework specification](economy_industrial_capacity_spec.md). Paths start at `Cold War Iron Curtain/`; bare effect filenames start at `common/scripted_effects/`. Numbers below are source values or explicitly worked calculations. No game launch, save measurement or performance run. The spec's historical comparisons and reported play experience are not observations of this revision.
+Source reference: `econ-ic-rework` at `fc4b4a65def42f87f1d905aeb243de6e2d84fac6`, against [the rework specification](economy_industrial_capacity_spec.md). Paths start at `Cold War Iron Curtain/`; bare effect filenames start at `common/scripted_effects/`. The source analysis below is followed by [observations from both bookmarks](#observed-results-two-independent-starts). Historical PPP comparisons, illustrative arithmetic and measured save values are distinct.
 
 **The first cutover risk is charging twice.** Native trade moves capacity, CWIC compensates it and the income script already values trade. No trade line directly settles into FX. The second risk is treating a building count as usable production. Keep both systems intact until native delivery and net capacity can be observed.
 
@@ -129,61 +129,143 @@ Case-insensitive line-leading matches in `common`, `events`, `history`, all buil
 
 `common/ai_strategy/CWIC_building_strategies.txt:11–65` shifts agriculture/civ priorities and powerplant types; `CWIC_dynamic_building_targets.txt:9` consumes office targets. `IC_Flag_Building_Effects.txt:8–10` starts power targeting from industrial totals. `IC_Economy_Effects.txt:163,203,323,356,655` changes electricity consumption modifiers. No explicit electricity multiplier in the state equation above: a target or modifier is not proof of metered utilisation. `COMECON_Effects.txt:1047–1067` handles dated membership, upkeep, drift, modifiers, crises and Soviet AI management. Bloc administration and the CG heavy-industry flags are existing policy inputs, not a universal lock on investment or a costed plan revision.
 
-## Bookmark baselines: the reference counts do not reproduce
+## Dated physical baselines
 
-**Do not calibrate to 579 US factories or treat Singapore as a zero-factory start.** Undated owner blocks alone, counting exact building keys, give USA 268/92/37, RAJ 38/27/2, KUW 1/0/0 and SGP 1/5/1 (civ/mil/dock). These differ from §9 even before dates. Agricultural complexes are not civilian factories. Keep a separate synthetic zero-factory case.
+Undated exact building keys give USA 268/92/37, RAJ 38/27/2, KUW 1/0/0 and SGP 1/5/1 (civ/mil/dock). Agriculture is not a civilian factory. Dated ownership matters, especially for India. Singapore is not the synthetic zero-factory test.
 
 `common/bookmarks/the_gathering_storm.txt:5,509–510` and `1980.txt:5,185–186` select 1949-05-23 01:00 and 1980-01-01 noon and set mutually exclusive flags. In memory, parsed 2,113 distinct state IDs with the pair parser and date ordering in repo `_tools/economy_check/sim/load_start.py:15–60,94–104`. Apply top-level and history fields then dated blocks through each start, last assignment per building key. Assume controller follows new owner unless specified; no distinct controller found for these rows. Independently summing the applicable building entries by resolved owner gave identical counts. This is static history, not an engine export.
 
-| Start | Owner | States | Civ | Mil | Dock | Lock / free civ illustration | GDP target input |
-|---|---|---:|---:|---:|---:|---:|---:|
-| 1949 | USA | 166 | 268 | 92 | 37 | 36 / 232 | 6547.479 |
-| 1949 | RAJ | 27 | 26 | 21 | 2 | 5 / 21 | 1004.841 |
-| 1949 | KUW | 2 | 1 | 0 | 0 | 0 / 1 | .168 |
-| 1949 | SGP | 3 | 1 | 5 | 1 | 1 / 0 | 8.208 |
-| 1980 | USA | 162 | 267 | 92 | 37 | 36 / 231 | 81.683 |
-| 1980 | RAJ | 38 | 31 | 22 | 2 | 5 / 26 | 4.124 |
-| 1980 | KUW | 2 | 1 | 0 | 0 | 0 / 1 | 2.187 |
-| 1980 | SGP | 1 | 1 | 5 | 1 | 1 / 0 | 31.659 |
+| Owner | 1949 states | 1980 states | 1949 total GDP target | 1980 per-head target |
+|---|---:|---:|---:|---:|
+| USA | 166 | 162 | 6547.479 | 81.683 |
+| RAJ | 27 | 38 | 1004.841 | 4.124 |
+| KUW | 2 | 2 | .168 | 2.187 |
+| SGP | 3 | 1 | 8.208 | 31.659 |
 
-**Illustration only:** set effective CG to the .10 script floor, no grants, trade, damage, subject transfers or other deductions, and assume the native lock matches the rounded estimate. Columns show L and max(C−L,0), not actual free factories or construction speed. Under these assumptions A+L=C, so CG points are 6,700/650/25/25 in 1949 and 6,675/775/25/25 in 1980. Production points are not coverage. Targets are annual totals for 1949 and per-head inputs for 1980 (`CWIC_Start_Productivity_Generated.txt:84,128,140,178,275,320,332,370`), not comparable across columns without population conversion. At exact 1949 targets with USA reserve flag 1 and no other reserve issuers, the seed formula would give 1,048/20/5/5 respectively, not observed balances. USA's flag is explicit in `history/countries/USA - United States.txt:71`.
+Targets (`CWIC_Start_Productivity_Generated.txt:84,128,140,178,275,320,332,370`) require population conversion before comparison. Actual stocks and factory counts follow below.
 
 - `history/states/4-Salzburg.txt:13,26,37` accounts for the lost US civ. `430-Dakha.txt:15–40` moves four civs and one mil from base RAJ to PAK then BAN. `869-Manipur.txt:16–27,172` adds one of each to later RAJ. `656-Al Kuwayt.txt:22,37–38` separates one civilian and one agricultural complex; Jahra (1472) adds no factories.
 - `336-Singapore.txt:12,25–37` passes through MAL and back to SGP. Christmas and Cocos (711,712) leave SGP between starts without changing its factories. `history/countries/ENG - Britain.txt:577,607,1320,1326,1459,1511` contains subject and later freedom branches for KUW/SGP. Ownership is not proof of independence, player selection or retained factory share.
-- Country history dated entries (`USA - United States.txt:1165,2662`, `RAJ - British Raj.txt:497`, `KUW - Kuwait.txt:200`, `SGP - Singapore.txt:244`) are distinct from the state building ledger. No direct offsite or construction grants found in those four country files or startup-named on-actions. Indirect grants, held H, export E, actual native lock and availability A remain unmeasured in **all eight** rows. Do not set them to zero in a migration. Capture before seed, after day-two resync, first close and year one in both modes: controlled and usable totals, subject transfers, damage, trade cost, H/E, effective CG modifiers, queue assignments and actual daily construction progress, staffed military lines and output, native CG balances/applied demand, reserves, prices and filled import quantity. Net work needs assigned civs and effective speed; active mils need line allocations and input availability. Neither follows from owner totals.
+- No direct offsite or construction grants surfaced in the four country history files or startup-named on-actions. Indirect grants and subject effects still require native measurements.
 
-`_tools/economy_check/sim/README.md:1–12` describes a June 1949–December 1989 simulation, not a fresh 1980 load. `_tools/economy_check/check_economy.py:1–12` compares relative GDP/head, growth and HDI ranks. `common/on_actions/CWIC_Economy_Log_on_actions.txt:6–8,40,48` emits both annual CWIC_ECON and CWIC_REV, not monthly FX or construction/CG records. No matching monthly save or log surfaced in the repository. The remaining §9 cases have target pairs in the generated table: BRA 21/212, EGY 47/238 (service burden); ENG 49/240 (currency constraint); GHA 56/247 (post-independence small deliveries); JAP 74/265 and KOR 82/273 (input-led industrialisation); SOV 149/341 (plan and FX). Targets do not measure these outcomes. Likewise the USA Korea ramp, Indian employment path, Kuwaiti 1986 shock and Singapore services transition require campaigns.
+## Observed results: two independent starts
 
-## Worked monthly statement: USA, economy enabled
+Evidence: 20 local plaintext saves and temporary `CWIC_AUDIT` records. No saves or log files ship with the mod. For each of `econ49_` and `econ80_`, the Full sequence was `start`, `resync`, `pre`, `post`, `stable`, `close`. In 1949 these were May 23, 26, 31, June 1, 30 and July 2; in 1980 Jan 1, 4, 31, Feb 1, 28 and Mar 1. Pair pre/post and stable/close around the 01:00 monthly pulses. Use save precision for money and logs for ordering. The other four saves per start were `disabled_start/post` and `build_start/end`. Shared logs contain repeated dates: identify the mode from the save, not log counts alone.
 
-This is a **source reconstruction**, not a 1949 save, historical estimate or observed game result. All amounts are raw script units because of the unresolved million/billion conflict above. Boundary inputs are deliberately specified, not inferred from a desired balance. At entry assume a human USA in an ordinary month after the 1949 startup, no other concurrent hooks or external transfers, no Soviet subsidy, no IMF program or tranche, no special treasury transaction, no reparations modifier, zero insurgency, no FX actions, and no finance-slider UI refresh during the statement. Assume a floating regime and reserves of 10. Take annual GDP 12,000 and monthly GDP 1,000; HDI 0.70, economic axis 7, zero corruption, tax leakage and tax-efficiency modifier, tax development 2 and sector mix 0; all four tax levels 4 (20% each). Inputs include `custom_income = 20`, all tourism and export incomes 0, `resource_cost = 5` after the import cap, `custom_expenses = 3`, `development_expenditure = 2`, and calculated `military_total_exp = 10`. Each social-spending modifier is 1 and black operations are zero. These aggregate military and trade amounts stand in for unavailable engine-dependent deployed-force, modifier, price and native trade reads. Opening cash is 1,000; the sole loan has principal 1,000, scheduled principal 10 and stored annual rate 0.12. These inputs are illustrative, not claimed to be USA's actual startup or an observed month.
-`IncomeGenerator.txt:1387–1448`: collection factors equal 1; tax base = 12,000 / 12 × .05 = 50. Development 2 and no sector shift give lower/middle/upper/corporate shares .2625/.15/.15/.20. These total .7625, not 1. Multiply each by **level 4**, not .20 a second time. Personal = 112.5, corporate = 40. `IC_Econ_2024.txt:234–271` gives welfare 49.5, health 33, police 11, education 33 and services 22.
+Only uninterrupted Full runs are used. An earlier 1949 resync produced invalid trade-law checks and lost chromium refunds. Neither reproduced in the clean run: USA and RAJ chromium adjustments stayed at 401.7679 and 15.4294 through resync. Reload causation is unproven. The initial failed instrumentation run is excluded. The corrected state and controller logs matched 595 IDs in 1949 and 552 in 1980. These are sampled country observations, not a world migration dataset. Annual `CWIC_ECON`, `CWIC_BUDGET` and `CWIC_REV` records in `common/on_actions/CWIC_Economy_Log_on_actions.txt:40–48` cannot reconstruct individual monthly debits. The offline simulator's 1980 is a continuation, not the 1980 bookmark.
 
-| Stage in `IncomeGenerator.txt` | Calculation | Cash stock |
-|---|---|---:|
-| Opening | No reseed | 1,000 |
-| Gross display :263–277 | 112.5 + 40 + 20 = 172.5, unposted | 1,000 |
-| Expense accrual :282–309 | −5 imports −3 custom −(148.5 social + 10 military + 2 development) = −168.5 | 1,000 |
-| Operating posting :368–381 | `IncomeCheck` = +4 | 1,004 |
-| Principal :387–404 | −10 | 994 |
-| Interest :405–414 | −990 × .12 / 12 = −9.9 | 984.1 |
-| Financing and IMF | No shortfall borrowing or tranche | 984.1 |
+### Startup stocks and usable capacity
 
-`display_balance` and `cwic_monthly_balance` (:488–497) = 4 − 19.9 = −15.9. Cash residual = 984.1 − 1,000 − (−15.9) = 0. Debt closes 990; residual = 990 − 1,000 + 10 = 0. Floating FX closes 10; residual = 10 − 10 = 0. No floor or other adjustment. `totalexp` is 166.5 here, short by development 2. Using it instead of the posting path would fabricate a surplus of 2 relative to the real change. An IMF tranche or a later slider refresh would also break the simple equality between change and display.
+C/M/D = native civilian/military/dockyard counts at seed. Free/projects = `num_of_available_civilian_factories` / `num_of_civilian_factories_available_for_projects` at the same instant. Neither is a count of staffed projects. CG points show start → final Full save, not coverage. GDP and monetary values are raw script units. Comparing these rows measures differences between initialisations, not realised campaign growth.
 
-Memo: the five-unit import cost is a money input, not five resources. Native quantities, delivery and daily factory deltas do not post again. This statement checks arithmetic closure, not the plausibility of a USA calibration or the precision of engine arithmetic.
+| Start | Tag | GDP | Cash | Debt | FX | C/M/D | Free/projects | CG points |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1949 | USA | 6539.39975 | 433 | 6539 | 1046 | 268/92/37 | 185/185 | 6600 → 9375 |
+| 1949 | RAJ | 996.86802 | 17 | 200 | 20 | 26/21/2 | 1/11 | 350 → 425 |
+| 1949 | KUW | 0.16799 | 5 | 0 | 5 | 1/0/0 | 0/0 | 0 → 25 |
+| 1949 | SGP | 8.25737 | 5 | 2.01792 | 5 | 1/5/1 | 0/0 | 25 → 50 |
+| 1949 | SOV | 2300.70941 | 101 | 0 | 21 | 117/69/16 | 30/60 | 2275 → 1750 |
+| 1949 | ENG | 961.47705 | 29 | 1923 | 12 | 46/20/19 | 20/30 | 875 → 975 |
+| 1949 | JAP | 1028.14135 | 25 | 720 | 13 | 33/3/3 | 11/21 | 575 → 300 |
+| 1949 | KOR | 57.12205 | 5 | 6 | 5 | 7/4/1 | 0/2 | 150 → 150 |
+| 1949 | BRA | 350.51938 | 10 | 77 | 7 | 17/13/4 | 0/4 | 300 → 300 |
+| 1949 | EGY | 62.12721 | 5 | 7 | 5 | 10/5/2 | 0/5 | 100 → 125 |
+| 1949 | GHA | 21.56594 | 5 | 3.13521 | 5 | 2/1/0 | 0/1 | 25 → 50 |
+| 1980 | USA | 19823.89566 | 1508 | 7513.25645 | 3172 | 267/92/37 | 185/185 | 6650 → 8675 |
+| 1980 | RAJ | 2886.51291 | 71 | 0 | 58 | 31/22/2 | 4/14 | 500 → 400 |
+| 1980 | KUW | 3.08124 | 5 | 0 | 5 | 1/0/0 | 0/0 | 0 → 25 |
+| 1980 | SGP | 75.4773 | 5 | 0 | 5 | 1/5/1 | 0/0 | 25 → 50 |
+| 1980 | SOV | 7431.59281 | 325 | 0 | 67 | 111/69/16 | 34/64 | 2100 → 1350 |
+| 1980 | ENG | 3181.48792 | 134 | 1737.0924 | 41 | 26/18/17 | 16/16 | 650 → 475 |
+| 1980 | JAP | 6378.79537 | 308 | 3316.97359 | 83 | 35/3/3 | 15/25 | 650 → 275 |
+| 1980 | KOR | 719.63211 | 24 | 0 | 14 | 8/4/1 | 0/2 | 150 → 150 |
+| 1980 | BRA | 2660.47232 | 93 | 0 | 53 | 17/13/4 | 0/4 | 300 → 300 |
+| 1980 | EGY | 367.49077 | 11 | 0 | 7 | 10/5/2 | 0/5 | 125 → 125 |
+| 1980 | GHA | 110.16223 | 5 | 0.40521 | 5 | 4/1/0 | 0/3 | 25 → 25 |
+
+The four calibration tags match dated building totals. Japan's initial GDP rose more than sixfold between bookmarks but its civs went from 33 to 35. The USA starts with 185 project civs in both. Check debt coverage before historical calibration: Brazil, India, Egypt and South Korea have zero opening debt in 1980. The FX floor gives Kuwait 5 against GDP 0.16799 in 1949 and 3.08124 in 1980. That comparison exposes scaling sensitivity, not an exchange rate or measured import cover.
+
+### Observed monthly reconciliation
+
+| USA pulse | Cash in | Gross | Policy costs | Operating net | Principal | Interest | Cash out | Debt out | FX |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1949-06-01 | 433 | 109.12398 | 83.15237 | 25.97161 | 13.07833 | 6.16443 | 439.72885 | 6525.92167 | 1046 |
+| 1949-07-01 | 439.72885 | 110.52156 | 83.2591 | 27.26246 | 13.07833 | 6.15288 | 447.7601 | 6512.84334 | 1046 |
+| 1980-02-01 | 1508 | 374.74867 | 258.95463 | 115.79404 | 31.30523 | 7.75628 | 1584.73253 | 7481.95122 | 3172 |
+| 1980-03-01 | 1584.73253 | 376.90313 | 259.31634 | 117.58679 | 31.30523 | 7.72383 | 1663.29026 | 7450.64599 | 3172 |
+
+Amounts in cost columns are positive deductions. In these USA windows gross minus policy costs equals operating net. For July 1949, personal 63.07768 + corporate 43.95766 + tourism 2.30581 + resource exports 1.18041 = 110.52156. Subtract 83.25910, then 13.07833 principal and 6.15288 interest: `display_balance` = +8.03125. Treasury moves 439.72885 → 447.76010; debt moves 6525.92167 → 6512.84334; FX stays 1046. Residuals are zero. Opening USA debt before the first pulses was 6539 and 7513.25645 respectively. No borrowing or IMF adjustment was needed to close these windows.
+
+Across 11 countries × two pulses × two starts, all **44** debt changes equal interest minus total debt payments; all 44 FX changes are zero. Cash change matches displayed balance directly in 42. The other two reconcile after subtracting Soviet COMECON upkeep:
+
+- July 1949: 167.08670 − .18 + 87.09408 = 254.00078.
+- March 1980: 706.42758 − .24 + 345.29586 = 1051.48344.
+
+`00_on_actions.txt:45–64` runs Soviet COMECON before finance. `COMECON_Effects.txt:237–252,276–289` aggregates member rates, applies a possible .75 efficiency factor and debits cash. Saved `COMECON_cost` matches each difference and the opening logs already reflect the debit. Keep a separate line for such transfers. These checks span paired snapshots, not every intervening day; no claim that the display accounts for all transfers, defaults or peg breaks. AI cache skips occurred in 1980 while finance still settled.
+
+### Trade and production at the last Full save
+
+Receipts = resource plus CG export income; imports = charged `resource_cost`. H/E = held offsites / estimated export civs, not an invoice. Each queue column gives assigned factories / sum of saved line speeds, not units delivered. Absent assignments or speeds count as zero. The 12 Full saves yielded 654 general project, 945 military and 398 naval line observations including repeat IDs. The player USA had no construction or naval queue here; see the separate controlled test below.
+
+| Start | Tag | Receipts | Imports | H/E | Construction | Military | Naval |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1949 | USA | 1.18041 | 0 | 0/171 | 0 / 0.00 | 70 / 120.66 | 0 / 0.00 |
+| 1949 | RAJ | 0.03812 | 0.008 | 0/11 | 13 / 53.36 | 21 / 11.12 | 2 / 4.79 |
+| 1949 | KUW | 0.0224 | 0 | 0/4 | 1 / 5.97 | 0 / 0.00 | 0 / 0.00 |
+| 1949 | SGP | 0 | 0 | 3/0 | 1 / 6.72 | 5 / 2.56 | 1 / 2.24 |
+| 1949 | SOV | 0.28656 | 0.02 | 0/24 | 54 / 356.33 | 69 / 169.99 | 16 / 64.28 |
+| 1949 | ENG | 0.28429 | 0.0211 | 0/64 | 28 / 280.03 | 20 / 29.65 | 19 / 73.89 |
+| 1949 | JAP | 0.01986 | 0.0051 | 41/0 | 0 / 0.00 | 3 / 2.04 | 3 / 7.82 |
+| 1949 | KOR | 0.00807 | 0.024 | 8/0 | 2 / 12.82 | 4 / 2.42 | 1 / 2.17 |
+| 1949 | BRA | 0.02909 | 0.03872 | 12/0 | 8 / 52.12 | 13 / 32.44 | 4 / 15.75 |
+| 1949 | EGY | 0.00909 | 0.032 | 8/1 | 8 / 52.97 | 5 / 4.88 | 2 / 5.06 |
+| 1949 | GHA | 0.00075 | 0 | 2/1 | 3 / 20.18 | 1 / 0.60 | 0 / 0.00 |
+| 1980 | USA | 1.63386 | 0 | 0/114 | 0 / 0.00 | 41 / 71.90 | 0 / 0.00 |
+| 1980 | RAJ | 0.05165 | 0.09299 | 27/6 | 16 / 51.48 | 22 / 7.57 | 2 / 3.91 |
+| 1980 | KUW | 0.02314 | 0 | 0/6 | 1 / 6.36 | 0 / 0.00 | 0 / 0.00 |
+| 1980 | SGP | 0 | 0.01999 | 6/0 | 1 / 6.90 | 5 / 3.52 | 1 / 2.80 |
+| 1980 | SOV | 0.45549 | 0.05199 | 0/23 | 46 / 341.66 | 70 / 218.14 | 16 / 74.46 |
+| 1980 | ENG | 0.38884 | 0.096 | 0/30 | 16 / 141.12 | 18 / 55.00 | 17 / 83.32 |
+| 1980 | JAP | 0.03128 | 0.01999 | 4/4 | 1 / 0.00 | 3 / 2.62 | 3 / 9.06 |
+| 1980 | KOR | 0.00647 | 0.02671 | 3/7 | 2 / 11.97 | 4 / 1.94 | 1 / 2.17 |
+| 1980 | BRA | 0.05749 | 0.02902 | 8/0 | 5 / 31.78 | 13 / 14.76 | 4 / 15.91 |
+| 1980 | EGY | 0.01857 | 0.04799 | 10/2 | 8 / 48.20 | 5 / 4.05 | 2 / 6.21 |
+| 1980 | GHA | 0.00558 | 0 | 0/2 | 5 / 34.62 | 1 / 1.05 | 0 / 0.00 |
+
+- All 11 tags had zero export receipts at the first pulse of each run, even where imports were charged. Receipts appeared at the second. This is consistent with market update timing; it does not prove the cause. No FX change accompanied the charges. These 11 countries are not a closed trading system.
+- In 1949 USA reported 268 → 379 → 440 civilian factories at seed and the two closes while controlled factories stayed 397. The second lock estimate added 170 to 205 available civs, producing 375 × 25 = 9,375 points. In 1980 the corresponding totals were 267 → 374 → 397 with controlled factories fixed at 396; the last estimate was 154 + 193 = 347. At that pulse the export proxy was 114, versus 130 implied by the native totals. Do not mix daily held values, pulse inputs and later save counts. The CG adjustment does not isolate production from trade fluctuations.
+- Kuwait alternated +3/−3 offsite civs daily May 23–30, 1949. In 1980 India removed 31 on Feb 2 in one adjustment. The final Singapore save held six against one physical civ. Do not convert temporary trade grants into permanent capacity.
+- The USA requested and staffed 70 of 92 mils across 25 lines in 1949 and 41 across 14 in 1980 throughout the Full samples. The balance was unassigned. The 1980 Soviet naval queue requested 46 docks across 42 lines with 16 active. Keep requests, staffing, efficiency and physical capacity distinct.
+- Matched `produced` gains from post to close: Kuwait steel projects 183 (1949) +191.20 and 189 (1980) +190.66; Singapore agricultural project 193 +208.48 and water project 217 +193.32. Native free civs could read zero while assigned factories did work. This does not demonstrate construction with zero assigned factories. Japan's last 1980 conversion had one assigned factory but no saved speed.
+
+### Controlled USA construction
+
+Matched all 41 `general_lines` project IDs using `state_infrastructure` (cost 7,000). The 1949 interval was July 3 11:00 → July 14 01:00; 1980 March 2 15:00 → March 13 02:00. Both crossed 11 daily updates. Sum changes in `produced`, not the final instantaneous speed multiplied by elapsed days.
+
+| Start | Active/queued | Assigned civs | Initial work | Final work | Gain | Per update | Speed at 10 civs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1949 | 19/20 | 184 → 184 | 1262.71057 | 15540.51048 | 14277.79991 | 1297.98181 | 70.54249 |
+| 1980 | 19/21 | 182 → 183 | 1272.68599 | 14063.49998 | 12790.81399 | 1162.80127 | 63.95407 |
+
+Eighteen full lines in 1949 and 17 in 1980 gained exactly 11 times their starting speed. Total work fell 10.41% between samples; full-line speed fell 9.34%. The tests did not isolate the responsible modifiers. Preserve a measured 1949 reference, not a requirement to reproduce slower 1980 construction.
+
+### Disabled economy control
+
+`Gameplay Rules → Economy Simulation → Disabled` was present in all four control saves. May 23 → June 2, 1949 and Jan 1 → Feb 9, 1980 each crossed one monthly tick. All 22 country pairs retained GDP, cash, debt, FX, inflation, budget balances, CG points, resource income and cost. Neither trade modifier nor held/buffer/export compensation variables appeared. Native export records increased from zero to 139 and 154 worldwide; 133 and 145 respectively recorded positive deliveries.
+
+USA end queues had 20 of 29 and 18 of 31 active projects, with 191 and 179 assigned civs. Both staffed 92 mils and 37 docks. The control runs differed in length and queue choices from Full; they establish operation, not a causal speed comparison. Preserve the disabled path and test it again after any future cutover.
 
 ## What the audit clears for implementation
 
 | Spec | Reusable evidence | Remaining gate |
 |---|---|---|
-| §2 → phase 2 | Existing reserve stock, history, controls and domestic postings | Agree price base and exchange convention; compare a live opening/closing pair with every posting, including off-cycle transfers and floors. Separate commitments from cash. |
+| §2 → phase 2 | Observed domestic closes and separate COMECON debit | Agree price base and exchange convention. Distinguish commitments, cash, off-cycle transfers and floors; verify stressed settlements. |
 | §3 → phase 2 | Native keys, offers, embargo screens and display snapshots | Prove a one-unit zero-free-civ order, actual delivery, cancellation and blocked route; reconcile seller and buyer once. Retain compensation until then. |
 | §4 → phase 3 | Stock movements, licences and existing aid paths | Two buyers against one stock, embargo mid-delivery, partial refund, default, credit without duplicate draw, aid without buyer debit. Check domestic cash cannot substitute for FX. |
 | §5 → phase 4 | State factors, owner cache, target solver, company pools | Capture both starts before removing buildings. Transfer one occupied state once, isolate extraction and residuals, hold prices and volume constant to test non-compounding rent; reload across a decade change. |
 | §6 → phase 5 | Native availability, CG estimate and point costs | Measure net parity, separate docks, test funded progress at 0/.4/.9/1.7 discretionary IC with CG absorbing the pool, a simultaneous import and equipment instalment. |
 | §7 → phase 6 | Power and office targets, heavy-industry policies, COMECON | Compare AI and human constraints at every cutover; observe plan penalties, energy shortfalls and late-game production. |
-| §8 → phases 2–6 | Seed, freeze, stagger and resync boundaries | Verify disabled startup, reload and no duplicate grants or charges. Profile current and replacement state passes and country iteration order. |
-| §9–10 → phase 1 exit | Reconstructed statement and dated gross baseline | Obtain actual net starts and one observed close. Keep benchmark mismatches visible until reconciled. |
+| §8 → phases 2–6 | Disabled controls and Full baseline | Repeat after changes; test reload and duplicate grants/charges. Profile state passes and iteration order. |
+| §9–10 → phase 1 exit | Two measured starts, 44 reconciled windows, native queue and control samples | Retain measurements for regression comparisons. Year-one and long campaigns remain future calibration work. |
 
-**Status:** the source audit and worked reconciliation are complete. Net starting capacity and an observed monthly close are not certified. No game, generators or implementation changes were needed for the source findings.
+**Phase 1 complete.** The audit establishes present behaviour, not a conversion rate, a performance budget or validation of a replacement system. Temporary diagnostics are not part of the shipped simulation.

@@ -44,6 +44,10 @@ Extend `common/scripted_guis/Finance_Tab.txt` and the existing `CWIC_fx_reserves
 
 Keep real output in annualised constant-price units, budget flows in monthly domestic money and external flows in monthly settlement currency. Document conversion from existing script units, price bases and exchange rates before calibrating. Historical PPP dollars are a comparison series, not dollars the treasury can spend. Convert annual flows once, never divide an outstanding balance by twelve.
 
+**Phase 1 accounting baseline.** The [audit](economy_phase_1_audit.md) reconciles raw save units, not real dollars. `grossdomesticproduct` is annual; divide by 12 once for monthly bases. `currentMoney`, `currentDebt` and `CWIC_fx_reserves` are separate stocks. `IncomeCheck` is monthly operating net; `display_balance` already deducts principal and interest. Only principal reduces debt. Include outside-pulse flows such as Soviet COMECON upkeep separately when reconciling cash. Do not post display refreshes or factory adjustments as money.
+
+Startup comments say millions; treasury helpers and UI labels say billions. The ×1,000 display copies and /1,000 trade valuations do not establish a currency conversion. Resolve the unit, price base and exchange convention before changing postings. Current trade already credits discounted exports and charges capped imports to domestic cash without settling FX. Replace those postings where appropriate rather than adding a second charge. Retain native delivery and compensation until the zero-civ and delivery tests pass.
+
 ```
 closing FX = opening FX
            + export receipts + inward investment + external aid + foreign loan draws
@@ -247,23 +251,30 @@ Target one monthly state pass and cached national aggregates. Update situation m
 
 ## 9. Calibration and acceptance cases
 
-Original comparison data: [Maddison Project Database 2023 via OWID](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database) and [OWID population](https://ourworldindata.org/grapher/population). 1950 proxies for 1949. GDP is billions of 2011 international dollars. Factory counts are base owner blocks in state history before dated entries, not net usable factories.
+Historical comparison data: [Maddison Project Database 2023 via OWID](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database) and [OWID population](https://ourworldindata.org/grapher/population). GDP is billions of 2011 international dollars, with 1950 a proxy for 1949. Factory columns are dated civ/mil/dock counts confirmed at startup, before daily compensation, not usable output.
 
-| Country | Base civs / mils | GDP 1950 | GDP 1980 | Annual total growth | Annual per-head growth |
+| Country | 1949 C/M/D | 1980 C/M/D | GDP 1950 | GDP 1980 | Annual total growth | Annual per-head growth |
+|---|---:|---:|---:|---:|---:|---:|
+| USA | 268/92/37 | 267/92/37 | 2,350.0 | 6,806.3 | 3.61% | 2.24% |
+| India | 26/21/2 | 31/22/2 | 341.8 | 1,027.6 | 3.74% | 1.39% |
+| Kuwait | 1/0/0 | 1/0/0 | 7.1 | 31.8 | 5.13% | −2.56% |
+| Singapore | 1/5/1 | 1/5/1 | 3.6 | 33.2 | 7.66% | 4.56% |
+
+**USA regression benchmarks** ([controlled test](economy_phase_1_audit.md#controlled-usa-construction)): compare like-for-like `state_infrastructure` projects over 11 daily updates. Measure progress from matched project IDs, not free civs or the final day's speed. Starting staffed mils reflect orders, not maximum capacity. CG points are not coverage.
+
+| Start | Staffed mils | Seed CG points | Assigned construction civs | Work per update | Speed per 10-civ project |
 |---|---:|---:|---:|---:|---:|
-| USA | 487 / 92 | 2,350.0 | 6,806.3 | 3.61% | 2.24% |
-| India | 58 / 24 | 341.8 | 1,027.6 | 3.74% | 1.39% |
-| Kuwait | 3 / 0 | 7.1 | 31.8 | 5.13% | −2.56% |
-| Singapore | 0 / 0 | 3.6 | 33.2 | 7.66% | 4.56% |
+| 1949 | 70 | 6,600 | 184 | 1,297.98 | 70.54 |
+| 1980 | 41 | 6,650 | 182–183 | 1,162.80 | 63.95 |
 
-Measure net construction progress, active military production, CG coverage, reserves and import affordability at each start and after a year. Compare long-run outcomes with historical trajectories, not scripted endpoints. The old 579 US gross factories include capacity needed for consumption; assigning 579 gross IC does not establish parity. Check late-game production, construction speed and division counts before changing global scaling.
+Preserve viable 1949 peacetime output. The 1980 slowdown is a comparison, not a target. Compare net construction progress, active production, CG coverage, reserves and import affordability at startup and year one. Independent bookmarks do not measure campaign growth. Check late-game production, construction speed and division counts before changing global scaling.
 
 | Case | Acceptance question |
 |---|---|
-| USA | Does net peacetime capacity survive conversion? How long does mobilisation from 92 toward 200 mils take during Korea? Keep 36 dockyards separate. |
+| USA | Does net peacetime capacity survive conversion? How long does mobilisation from 92 toward 200 mils take during Korea? Keep 37 dockyards separate. |
 | India | Can employment and investment support growth as population rises from 346.3m to 687.4m, without free convergence or unlimited FX? |
 | Kuwait | Can oil pay for imports and migrant-led development without excessive domestic military production? Test population growth from 154k to 1.505m, falling per-head GDP and the 1986 income crash. |
-| Singapore | Can a zero-built-factory trading hub construct, import and develop manufacturing, then services, without adding states or cycling factories? |
+| Singapore | Can a small trading hub construct, import and develop manufacturing, then services, without adding states or cycling factories? Separately test a synthetic zero-factory start. |
 | USSR | Can a large industrial economy encounter hard-currency constraints and revise a plan at a visible cost? |
 | South Korea and Japan | Do export-led investment and imported inputs support industrialisation and later restructuring? |
 | Egypt and Brazil | Can external credit support development while debt service eventually constrains purchases? |
@@ -276,7 +287,7 @@ Cross-cutting checks: unchanged extraction and prices produce no cumulative rent
 
 | Phase | Deliverable and exit condition | Main surfaces |
 |---|---|---|
-| 1 | Audit units, all reserve writers, existing refunds, jobs, CG and net starting capacity. Reconcile one monthly statement. | `IC_Economic_Scripted_Effects.txt`, `IC_Inflation_Effect.txt`, `StartupMoney.txt`, `Finance_Tab.txt`, `IC_Consumer_Goods.txt` |
+| 1 | [Complete: source and runtime audit](economy_phase_1_audit.md). Both bookmarks and rule modes sampled; 44 Full monthly windows reconciled. | Finance, FX, trade, GDP, jobs, CG, native queues and net capacity |
 | 2 | Monetary commodity trade and balance of payments. Pass the zero-civ and delivery gates before removing compensation. | `IC_Trade_Scripted_Effects.txt`, `Trade_Tab.txt`, resource and CG consumers |
 | 3 | Procurement contracts, aid, credit and supplier reservations. Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
 | 4 | State output, sectors, situations and dated migration data. Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
