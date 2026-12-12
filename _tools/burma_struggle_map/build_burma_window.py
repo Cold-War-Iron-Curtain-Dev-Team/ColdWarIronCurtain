@@ -1,13 +1,9 @@
-"""Build the Burma struggle window: .gui, the Struggle_GUI_Burma scripted gui block,
-and the window's scripted localisation.
+"""Build the Burma struggle window GUI.
 
   python _tools/burma_struggle_map/build_burma_map.py      (sprites, run first)
   python _tools/burma_struggle_map/build_burma_window.py
 
-Outputs:
-  interface/Burma_Struggle_Window.gui
-  common/scripted_guis/Burma_Struggle_Window.txt
-All layout constants live here; edit them, rerun, render.
+Output: interface/Burma_Struggle_Window.gui
 """
 
 import json
@@ -26,7 +22,7 @@ FONT_MED = "AceCombat16"
 FONT_HEAD = "AceCombat16"
 
 GROUP_KEYS = ["", "COMMUNISTS", "KAREN", "KARENNI", "MON", "SHAN", "ARAKANESE",
-              "ROHINGYA", "KOKANG", "KACHIN", "CHIN", "KUOMINTANG", "PAO"]
+              "ROHINGYA", "KOKANG", "KACHIN", "CHIN", "KUOMINTANG", "PAO", "RED_FLAG_COMMUNISTS"]
 STATE_GROUP = {"Communists": 1, "Karen": 2, "Karenni": 3, "Mon": 4, "Shan": 5,
                "Arakanese": 6, "Rohingya": 7, "Kokang": 8, "Kachin": 9, "Chin": 10,
                "Kuomintang": 11, "Pa-O": 12}
@@ -39,7 +35,7 @@ BCP_ACTIONS = {"Dialogue": "recruit", "Amnesty": "front", "Burmanize": "agitate"
 MAP_X, MAP_Y, MAP_W, MAP_H = 15, 160, 560, 560
 COL_X, COL_W = 590, 545
 HEADER_H = 35
-SEL_Y, ACT_Y, GRP_Y, END_Y = 160, 354, 512, 724
+SEL_Y, ACT_Y, GRP_Y, END_Y = 160, 354, 512, 728
 ROW_H = 14
 
 hits = set()
@@ -128,7 +124,7 @@ def build_gui():
         if st["group"] is None:
             a(icon(f"BUR_State_{sid}", f"GFX_BUR_state_{sid}", x, y))
         else:
-            n = STATE_GROUP[st["group"]]
+            n = 13 if sid == "1263" else STATE_GROUP[st["group"]]
             a(button(f"BUR_State_{sid}", f"GFX_BUR_state_{sid}", x, y, f"BUR_GROUP_TT_{n}"))
     for i, key in enumerate(["ACTIVE", "INTEGRATED", "SUBJUGATED", "AUTONOMOUS", "JOINED_BCP", "UNKNOWN", "LOYAL"]):
         y = MAP_Y + MAP_H - 18 * 7 - 8 + i * 18
@@ -166,8 +162,8 @@ def build_gui():
     a(header("burma_groups", "BUR_GROUPS_HEAD", COL_X, GRP_Y))
     a(text("burma_col_status", "BUR_COL_STATUS", COL_X + 260, GRP_Y + 11, 150))
     a(text("burma_col_strength", "BUR_COL_STRENGTH", COL_X + COL_W - 130, GRP_Y + 11, 120, fmt="right"))
-    for n in range(1, 13):
-        y = GRP_Y + HEADER_H + 6 + (n - 1) * ROW_H
+    for n in range(1, 14):
+        y = GRP_Y + HEADER_H - 6 + (n - 1) * ROW_H
         a(icon(f"burma_row_{n}_swatch", "GFX_BUR_group_swatch", COL_X + 12, y + 1))
         a(text(f"burma_row_{n}_name", f"[BurmaRowName{n}]", COL_X + 32, y - 2, 220, 16))
         a(text(f"burma_row_{n}_status", f"[BurmaRowStatus{n}]", COL_X + 260, y - 2, 160, 16))
@@ -188,7 +184,7 @@ def build_gui():
         a(text(f"Burma_Ending_Title_{k}", f"BUR_ENDING_{k}_TITLE", x + 8, card_y + 250, 201, 40, FONT_MED, "center"))
         a(button(f"Burma_Ending_Card_{k}", hit(217, 300), x, card_y, f"BUR_END_TT_{k}"))
     a("\t}\n}\n")
-    (MOD / "interface/Burma_Struggle_Window.gui").write_text("".join(g), encoding="utf-8")
+    (MOD / "interface/Burma_Struggle_Window.gui").write_text("".join(g), encoding="utf-8", newline="\r\n")
 
 
 def build_scripted_gui():
@@ -199,9 +195,9 @@ def build_scripted_gui():
       "\t\tai_enabled = {\n\t\t\talways = no\n\t\t}\n\t\tproperties = {\n")
     a('\t\t\tburma_phase_icon = {\n\t\t\t\timage = "[BurmaStrugglePhaseIconForPhase]"\n\t\t\t}\n')
     for sid, st in REPORT["states"].items():
-        frame = "7" if st["group"] is None else f"global.BUR_frame_{STATE_GROUP[st['group']]}"
+        frame = "7" if st["group"] is None else f"global.BUR_frame_{13 if sid == '1263' else STATE_GROUP[st['group']]}"
         a(f"\t\t\tBUR_State_{sid} = {{\n\t\t\t\tframe = {frame}\n\t\t\t}}\n")
-    for n in range(1, 13):
+    for n in range(1, 14):
         a(f"\t\t\tburma_row_{n}_swatch = {{\n\t\t\t\tframe = global.BUR_swatch_{n}\n\t\t\t}}\n")
     for name, var in [("burma_down_bar", "global.BUR_deescalation"), ("burma_up_bar", "global.BUR_escalation"),
                       ("burma_card_friend_bar", "global.BUR_sel_friend"), ("burma_card_burma_bar", "global.BUR_sel_burman"),
@@ -241,9 +237,9 @@ def build_scripted_gui():
     a("\t\t\tParticipants_Button_click = {\n\t\t\t}\n")
     for sid, st in REPORT["states"].items():
         if st["group"] is not None:
-            a(f"\t\t\tBUR_State_{sid}_click = {{\n\t\t\t\tset_variable = {{ global.BUR_selected_group = {STATE_GROUP[st['group']]} }}\n"
+            a(f"\t\t\tBUR_State_{sid}_click = {{\n\t\t\t\tset_variable = {{ global.BUR_selected_group = {13 if sid == '1263' else STATE_GROUP[st['group']]} }}\n"
               "\t\t\t\tBUR_sync_display = yes\n\t\t\t}\n")
-    for n in range(1, 13):
+    for n in range(1, 14):
         a(f"\t\t\tBurma_Row_{n}_click = {{\n\t\t\t\tset_variable = {{ global.BUR_selected_group = {n} }}\n"
           "\t\t\t\tBUR_sync_display = yes\n\t\t\t}\n")
     for k in range(1, 6):
@@ -263,23 +259,23 @@ def dt(name, texts):
 
 def build_scripted_loc():
     d = []
-    for n in range(1, 13):
+    for n in range(1, 14):
         unk = f"check_variable = {{ global.BUR_status^{n} = 5 }}"
         name = [(unk, "BUR_GROUP_UNKNOWN")]
         if n == 11:
             name.append(("has_global_flag = ROC_Victory", "BUR_GROUP_11_PRC"))
         name.append(("", f"BUR_GROUP_{n}"))
         d.append(dt(f"BurmaRowName{n}", name))
-        d.append(dt(f"BurmaRowStatus{n}", [(f"check_variable = {{ global.BUR_status^{n} = {s} }}", f"BUR_GROUP_STATUS_{s}") for s in range(7)]))
+        d.append(dt(f"BurmaRowStatus{n}", [(f"check_variable = {{ global.BUR_status^{n} = {s} }}", f"BUR_GROUP_STATUS_{s}") for s in range(8)]))
         d.append(dt(f"BurmaRowStrength{n}", [(unk, "BUR_UNKNOWN_VALUE"), ("", f"BUR_ROW_STR_{n}")]))
-        d.append(dt(f"BurmaGroupStatusText{n}", [(f"check_variable = {{ global.BUR_status^{n} = {s} }}", f"BUR_GROUP_STATUS_{s}") for s in range(7)]))
+        d.append(dt(f"BurmaGroupStatusText{n}", [(f"check_variable = {{ global.BUR_status^{n} = {s} }}", f"BUR_GROUP_STATUS_{s}") for s in range(8)]))
     sel_unk = "check_variable = { global.BUR_sel_status = 5 }"
     for key in ["Friend", "Burman", "Strength", "Front"]:
         d.append(dt(f"BurmaSel{key}Text", [(sel_unk, "BUR_UNKNOWN_VALUE"), ("", f"BUR_SEL_VAL_{key.upper()}")]))
     d.append(dt("BurmaSelName", [(sel_unk, "BUR_GROUP_UNKNOWN"),
                                  ("check_variable = { global.BUR_selected_group = 11 } has_global_flag = ROC_Victory", "BUR_GROUP_11_PRC")]
-                + [(f"check_variable = {{ global.BUR_selected_group = {n} }}", f"BUR_GROUP_{n}") for n in range(1, 13)]))
-    d.append(dt("BurmaSelectedGroupStatus", [(f"check_variable = {{ global.BUR_sel_status = {s} }}", f"BUR_GROUP_STATUS_{s}") for s in range(7)]))
+                + [(f"check_variable = {{ global.BUR_selected_group = {n} }}", f"BUR_GROUP_{n}") for n in range(1, 14)]))
+    d.append(dt("BurmaSelectedGroupStatus", [(f"check_variable = {{ global.BUR_sel_status = {s} }}", f"BUR_GROUP_STATUS_{s}") for s in range(8)]))
     d.append(dt("BurmaKmtTTBody", [("check_variable = { global.BUR_status^11 = 5 }", "BUR_GROUP_TT_11_UNKNOWN"),
                                    ("", "BUR_GROUP_TT_11_STATS")]))
     for label, key in ACTIONS:
@@ -301,7 +297,4 @@ def build_scripted_loc():
 
 if __name__ == "__main__":
     build_gui()
-    build_scripted_gui()
-    build_scripted_loc()
-    write_hits()
-    print("gui, scripted gui block, scripted loc and", len(hits), "hit sprites written")
+    print("gui written")
