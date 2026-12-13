@@ -139,6 +139,26 @@ Usable means produced less offered, before consumption. Singapore had zero steel
 
 **Next test:** retain signed costs in the sandbox. Isolate subject privileges and scripted CG orders under Full only, then reserve CG inputs from the same physical balance before releasing supply to native lines. Require no duplicate routes, no second allocation and an unchanged Disabled control. Do not ship blanket export suppression.
 
+### B6. Subject trade and exclusive steel allocation
+
+Four disposable 1949 starts, seven plaintext checkpoints each (days 2, 6, 9, 10, 13, 16 and 19). Both Full runs used B5's offer suppression and zero-civ Singapore. The trial added `extra_trade_to_overlord_factor = -1`, skipped `cwic_cg_auto_import` under Full and capped basic goods by available steel **after** applying the production floor. The control retained the privilege, automatic buyer and floor. Neither changed AI defines.
+
+| Full, June close | Control | Trial |
+|---|---:|---:|
+| DOC aluminium delivered to Belgium | 32 | 0 |
+| Native CG routes | 72 | 0 |
+| CIC requested for CG (zero goods delivered) | 166 | 0 |
+| Basic goods produced from a two-steel reservation | 75 | 40 |
+| Steel charged before pool clamping | 4 | 2 |
+
+DOC's reported privilege fell from 1 to 0. No native export records appeared at any trial checkpoint. The control's CG routes disappeared by day 10, so checking only after settlement would miss them.
+
+**Allocation test.** The USA surrendered five steel per interval. Singapore received only the unreserved remainder through negative costs. Reserving zero, two and five left five, three and zero for native use. Repeating the full reservation did not stack; cancellation restored US production from 9,983 to 9,988. Only the two-unit reservation crossed monthly close. The fixture supplied the real basic-goods allocator with 100 requested units, tier 2, ample coal and the reserved steel instead of the native pool. At 0.05 steel each, 40 units exhausted the reservation. The control's floor raised output above the cap, then the pool clamp hid the overdraft. A floor needs a funded substitute or an explicit shortage.
+
+**Disabled.** Both fresh starts retained DOC's privilege and 32 aluminium delivery at June close. Neither loaded the suppression modifier. Under the same steel shock Japan bought 184 for 23 CIC in the trial and 192 for 24 CIC in the control. Native trade remained functional; different AI orders preclude an exact parity claim.
+
+**Next test:** derive reservations from actual demand rather than fixture quantities. Reconcile all four CG categories against shared inputs, including rounding, shortages and unused reservations. Check newly released subjects, other autonomy levels and the 1980 start before generalising the privilege offset. These tests do not establish manual trade isolation or justify production cutover.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -201,4 +221,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
 
-**Next decision:** resolve B5's market isolation and allocation conflicts before any production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** test demand-driven allocation and wider market isolation under B6 before any production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
