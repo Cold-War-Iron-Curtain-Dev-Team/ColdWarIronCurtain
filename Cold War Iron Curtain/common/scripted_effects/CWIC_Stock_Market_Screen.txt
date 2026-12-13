@@ -778,18 +778,15 @@ cwic_stock_click_opt_sell_pos = {
 # --- The look gadget and the Venture page's hook ----------------------------
 
 # Ledger, Workbench 1.x, Workbench 2.x, and round again. The choice is kept in one of three country flags
-# (cwic_stock_look_wb1 and cwic_stock_look_wb2 in the screen's triggers read them). On the Venture page,
-# which still has the old Teletext frame, the same gadget only leaves the page.
+# (cwic_stock_look_wb1 and cwic_stock_look_wb2 in the screen's triggers read them). The ledger has no
+# Venture view, so going to it from that view lands on the quotes.
 cwic_stock_click_toggle_ui = {
 	if = {
-		limit = { cwic_stock_use_teletext = yes }
-		clr_country_flag = cwic_stock_screen_venture
-	}
-	else_if = {
 		limit = { cwic_stock_look_wb2 = yes }
 		clr_country_flag = cwic_stock_ui_force_wb1
 		clr_country_flag = cwic_stock_ui_force_wb2
 		set_country_flag = cwic_stock_ui_force_classic
+		clr_country_flag = cwic_stock_screen_venture
 	}
 	else_if = {
 		limit = { cwic_stock_look_wb1 = yes }
@@ -802,8 +799,6 @@ cwic_stock_click_toggle_ui = {
 		clr_country_flag = cwic_stock_ui_force_wb2
 		set_country_flag = cwic_stock_ui_force_wb1
 	}
-	clr_country_flag = cwic_stock_ui_force_teletext
-	clr_country_flag = cwic_stock_screen_venture
 	cwic_stock_screen_build_rows = yes
 }
 
@@ -815,8 +810,7 @@ cwic_stock_click_venture = {
 	cwic_vc_on_open = yes
 }
 
-# Integration stub for the Venture Capital module (P400 VENTURE).
-# Override or hook this effect in the VC scripted_effects file to refresh VC state on tab open.
+# The venture capital module's hook: its own state is refreshed when the Venture view opens.
 cwic_vc_on_open = {
 	cwic_vc_screen_refresh = yes
 }

@@ -10,7 +10,7 @@ Nothing in them is edited by hand: change the layout or the drawing here and run
 
 An element's font is fixed in a .gui file and the two skins need different text colours, so each skin has
 its own windows (cwic_stock_wb1*, cwic_stock_wb2*). Both come from the one layout below and bind to the same
-click effects as the ledger.
+click effects as the ledger. The Venture view binds to the venture capital module's effects and triggers.
 """
 
 import re
@@ -30,7 +30,7 @@ ORIGIN = (5, 78)
 BAR_H = 20                      # screen title bar
 FRAME = (6, 60, 608, 528)       # the one Workbench window
 TITLE_H = 22
-CONTENT = (16, 88, 590, 492)    # every view; the Venture panel mounts here
+CONTENT = (16, 88, 590, 492)    # every view
 ICONS_Y = 593
 ICON = (44, 32)
 ICON_SLOT = 122
@@ -586,6 +586,11 @@ def grid(name, x, y, w, h, slot, array, entry, index=None, across=0):
                 across=across)
 
 
+def page(name, x, y, w, h, visible, elements):
+    """A part of a view that shows on a condition of its own."""
+    return dict(kind="window", name=name, x=x, y=y, w=w, h=h, scroll=False, visible=visible, elements=elements)
+
+
 def scroll(name, x, y, w, h, rows):
     """A wheel-scrolled list inside a box: the box, then a clipped window two pixels in."""
     inner = dict(kind="window", name=name + "_scroll", x=x + 2, y=y + 2, w=w - 4, h=h - 4, scroll=True,
@@ -606,6 +611,12 @@ P_LOTS, P_COST, P_VALUE, P_GAIN = (284, 40), (326, 78), (406, 78), (486, 78)
 W_CLOSE, W_RETURN = (290, 100), (400, 112)
 O_SPEC, O_WKS, O_QTY, O_MARK, O_SELL = (284, 88), (374, 32), (408, 32), (442, 72), (518, 48)
 C_STRIKE, C_SPOT, C_CALL, C_BUYC, C_PUT, C_BUYP = (6, 104), (116, 80), (200, 96), (304, 64), (376, 96), (480, 64)
+# the Venture view: open deals, the stakes held, the hubs
+V_NAME, V_HUB, V_SECTOR, V_STAGE, V_TYPE, V_TICKET = (6, 184), (194, 48), (246, 56), (306, 72), (382, 88), (474, 88)
+H_NAME, H_STAGE, H_COST, H_MARK, H_ADD, H_EXIT = (6, 184), (194, 72), (270, 80), (354, 80), (444, 48), (496, 68)
+U_NAME, U_HOST, U_TIER, U_IPOS = (6, 200), (214, 48), (270, 96), (474, 88)
+VC_DEALS = 5                    # deal rows on a page (cwic_vc_page in cwic_vc_build_deal_rows)
+VC_HUBS = 11                    # the hubs all show at once; more of them would scroll
 TITLE_KEY = re.compile(r'^\s*CWIC_wb_title_(\w+):\d*\s*"(.*)"\s*$', re.M)
 
 
@@ -845,10 +856,109 @@ def record_view():
 
 
 def venture_view():
-    els = [text("wb_vc_title", 8, 8, 574, "CWIC_wb_vc_standby_title"),
-           text("wb_vc_body", 8, 40, 574, "CWIC_wb_vc_standby_body", h=200)]
-    return dict(suffix="_venture_stub", elements=els, entries=[],
-                visible="has_country_flag = cwic_stock_screen_venture NOT = { %s }" % VC)
+    """The venture capital desk. Its lists, clicks and gates are those of the venture capital module
+    (common/scripted_effects/CWIC_Venture_Capital_Screen.txt and scripted_triggers/CWIC_Venture_Capital_Triggers.txt);
+    its text keys are written by _tools/venture_capital/build_vc.py."""
+    sub_port, sub_hubs = "has_country_flag = cwic_vc_sub_port", "has_country_flag = cwic_vc_sub_hubs"
+    on_deals = "NOT = { %s } NOT = { %s }" % (sub_port, sub_hubs)
+    els = []
+    for name, x, w, when in (("deals", 4, 64, on_deals), ("port", 72, 88, sub_port), ("hubs", 164, 56, sub_hubs)):
+        els += [button("vc_sub_" + name, x, 0, w, 22, "CWIC_vc_sub_" + name, click="cwic_vc_click_sub_" + name,
+                       tip=f"CWIC_vc_sub_{name}_tip"),
+                chosen("vc_sub_" + name, x, 0, w, 22, when)]
+    els.append(text("vc_hdr_era", 228, 3, 358, "CWIC_vc_hdr_era", fmt="right"))
+
+    list_h = VC_DEALS * ROW_H + 4
+    gadget_x = LIST_W + 6
+    deals = [text("vc_hdr_" + n, 2 + col[0], 0, col[1], key, fmt=fmt) for n, col, key, fmt in (
+        ("deal", V_NAME, "CWIC_vc_col_deal", "left"), ("hub", V_HUB, "CWIC_vc_col_hub", "left"),
+        ("sec", V_SECTOR, "CWIC_vc_col_sec", "left"), ("stg", V_STAGE, "CWIC_vc_col_stg", "left"),
+        ("tag", V_TYPE, "CWIC_vc_col_tag", "left"), ("tkt", V_TICKET, "CWIC_vc_col_tkt", "right"))]
+    deals += [
+        icon("vc_deals_box", 0, 20, "box", LIST_W + 4, list_h),
+        grid("vc_deal_rows", 2, 22, LIST_W, VC_DEALS * ROW_H, (LIST_W, ROW_H), "cwic_vc_ui_deal_slots", "_vc_deal_row"),
+        # no track between the arrows: the module keeps no knob position, and each arrow shows only when it can move
+        button("vc_rows_up", gadget_x, 20, 16, 16, click="cwic_vc_click_rows_up", sprite="arrow_up",
+               visible="check_variable = { cwic_vc_screen_top > 0 }"),
+        button("vc_rows_down", gadget_x, 20 + list_h - 16, 16, 16, click="cwic_vc_click_rows_down",
+               sprite="arrow_down", visible="check_variable = { cwic_vc_rows_below > 0 }"),
+        icon("vc_detail_box", 0, 130, "box", 590, 106),
+        text("vc_sel_hdr", 8, 136, 574, "CWIC_vc_sel_hdr"),
+        text("vc_sel_meta", 8, 156, 574, "CWIC_vc_sel_meta"),
+        text("vc_sel_blurb", 8, 178, 574, "CWIC_vc_sel_blurb", h=50),
+        text("vc_tier_label", 4, 247, 64, "CWIC_vc_tier_label"),
+    ]
+    for name, x, w, tier in (("half", 72, 48, 0), ("one", 124, 40, 1), ("two", 168, 40, 2)):
+        deals += [button("vc_tier_" + name, x, 244, w, 22, "CWIC_vc_tier_" + name, click="cwic_vc_click_tier_" + name,
+                         tip="CWIC_vc_tier_tip"),
+                  chosen("vc_tier_" + name, x, 244, w, 22, IS % ("cwic_vc_ticket_tier", tier))]
+    deals += [
+        button("vc_audit", 346, 244, 128, 22, "CWIC_vc_btn_audit", click="cwic_vc_click_audit",
+               enabled="cwic_vc_can_audit_selected = yes", tip="CWIC_vc_btn_audit_tip"),
+        button("vc_invest", 482, 244, 104, 22, "CWIC_vc_btn_invest", click="cwic_vc_click_invest",
+               enabled="cwic_vc_can_invest_selected = yes", tip="CWIC_vc_btn_invest_tip"),
+        text("vc_ticket_line", 4, 276, 582, "CWIC_vc_ticket_line", h=34),
+        text("vc_room_line", 4, 314, 582, "CWIC_vc_room_line", h=34),
+        text("vc_receipt_line", 4, 352, 582, "CWIC_vc_receipt_line", h=50),
+    ]
+    deal = dict(suffix="_vc_deal_row", w=LIST_W, h=ROW_H, elements=[
+        button("vc_deal_select", 0, 0, LIST_W, ROW_H, click="cwic_vc_click_select_deal", sprite="row"),
+        icon("vc_deal_sel", 0, 0, "rowsel", LIST_W, ROW_H, visible=IS % ("v", "cwic_vc_screen_slot")),
+        text("vc_row_name", V_NAME[0], 2, V_NAME[1], "CWIC_vc_row_name"),
+        text("vc_row_hub", V_HUB[0], 2, V_HUB[1], "CWIC_vc_row_hub"),
+        text("vc_row_sec", V_SECTOR[0], 2, V_SECTOR[1], "CWIC_vc_row_sec"),
+        text("vc_row_stg", V_STAGE[0], 2, V_STAGE[1], "CWIC_vc_row_stg"),
+        text("vc_row_tag", V_TYPE[0], 2, V_TYPE[1], "CWIC_vc_row_tag"),
+        text("vc_row_usd", V_TICKET[0], 2, V_TICKET[1], "CWIC_vc_row_usd", fmt="right"),
+    ])
+
+    port = [
+        text("vc_port_summary", 4, 0, 582, "CWIC_vc_port_summary", h=34),
+        text("vc_port_hdr_name", 2 + H_NAME[0], 42, H_NAME[1], "CWIC_vc_col_startup"),
+        text("vc_port_hdr_stage", 2 + H_STAGE[0], 42, H_STAGE[1], "CWIC_vc_col_stg"),
+        text("vc_port_hdr_cost", 2 + H_COST[0], 42, H_COST[1], "CWIC_vc_col_cost", fmt="right"),
+        text("vc_port_hdr_mark", 2 + H_MARK[0], 42, H_MARK[1], "CWIC_vc_col_mark", fmt="right"),
+        *scroll("vc_port", 0, 62, 590, 12 * 26 + 4,
+                grid("vc_pos_rows", 0, 0, 0, 0, (LIST_W, 26), "cwic_vc_pos_deal_id", "_vc_pos_row")),
+        text("vc_port_empty", 10, 72, 560, "CWIC_vc_port_empty", h=34,
+             visible="NOT = { check_variable = { cwic_vc_pos_deal_id^num > 0 } }"),
+        text("vc_port_note", 4, 384, 582, "CWIC_vc_port_note"),
+        text("vc_port_receipt", 4, 406, 582, "CWIC_vc_receipt_line", h=50),
+    ]
+    held = dict(suffix="_vc_pos_row", w=LIST_W, h=26, elements=[
+        text("vc_pos_name", H_NAME[0], 5, H_NAME[1], "CWIC_vc_pos_name"),
+        text("vc_pos_stage", H_STAGE[0], 5, H_STAGE[1], "CWIC_vc_pos_stage"),
+        text("vc_pos_cost", H_COST[0], 5, H_COST[1], "CWIC_vc_pos_cost", fmt="right"),
+        text("vc_pos_mark", H_MARK[0], 5, H_MARK[1], "CWIC_vc_pos_mark", fmt="right"),
+        button("vc_pos_add", H_ADD[0], 2, H_ADD[1], 22, "CWIC_vc_btn_add", click="cwic_vc_click_follow_on",
+               enabled="cwic_vc_can_follow_on_row = yes", tip="CWIC_vc_btn_add_tip"),
+        button("vc_pos_exit", H_EXIT[0], 2, H_EXIT[1], 22, "CWIC_vc_pos_exit_btn", click="cwic_vc_click_exit_pos",
+               enabled="cwic_vc_can_exit_row = yes", tip="CWIC_vc_btn_exit_tip"),
+    ])
+
+    hubs = [
+        text("vc_hubs_hdr", 4, 0, 582, "CWIC_vc_hubs_hdr"),
+        text("vc_hubs_hdr_name", 2 + U_NAME[0], 22, U_NAME[1], "CWIC_vc_col_region"),
+        text("vc_hubs_hdr_host", 2 + U_HOST[0], 22, U_HOST[1], "CWIC_vc_col_host"),
+        text("vc_hubs_hdr_tier", 2 + U_TIER[0], 22, U_TIER[1], "CWIC_vc_col_tier"),
+        text("vc_hubs_hdr_ipos", 2 + U_IPOS[0], 22, U_IPOS[1], "CWIC_vc_col_ipos", fmt="right"),
+        *scroll("vc_hubs", 0, 42, 590, VC_HUBS * ROW_H + 4,
+                grid("vc_hub_rows", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_vc_ui_hubs", "_vc_hub_row")),
+        icon("vc_macro_frame", 0, 274, "box", 590, 94),
+        text("vc_macro_box", 8, 280, 574, "CWIC_vc_macro_box", h=82),
+    ]
+    hub = dict(suffix="_vc_hub_row", w=LIST_W, h=ROW_H, elements=[
+        text("vc_hub_name", U_NAME[0], 2, U_NAME[1], "CWIC_vc_hub_row_name"),
+        text("vc_hub_code", U_HOST[0], 2, U_HOST[1], "CWIC_vc_hub_row_code"),
+        text("vc_hub_tier", U_TIER[0], 2, U_TIER[1], "CWIC_vc_hub_row_tier"),
+        text("vc_hub_ipos", U_IPOS[0], 2, U_IPOS[1], "CWIC_vc_hub_row_ipos", fmt="right"),
+    ])
+
+    page_at = (0, 28, CONTENT[2], CONTENT[3] - 28)
+    els += [page("vc_page_deals", *page_at, on_deals, deals), page("vc_page_port", *page_at, sub_port, port),
+            page("vc_page_hubs", *page_at, sub_hubs, hubs)]
+    return dict(suffix="_venture", visible="has_country_flag = cwic_stock_screen_venture", elements=els,
+                entries=[deal, held, hub])
 
 
 def windows():
@@ -988,9 +1098,10 @@ def element(skin, el, depth):
         lines += ([f"max_slots_horizontal = {el['across']}", "add_horizontal = yes"] if el["across"]
                   else ["max_slots_horizontal = 1", 'format = "UPPER_LEFT"'])
         return block("gridboxtype", lines, depth)
-    lines = [f'name = "{el["name"]}"', at, f"size = {{ width = {el['w']} height = {el['h']} }}", "clipping = yes",
-             f'verticalScrollbar = "cwic_{skin}_vertical_slider"',
-             f"scroll_wheel_factor = {el['elements'][0]['slot'][1]}"]
+    lines = [f'name = "{el["name"]}"', at, f"size = {{ width = {el['w']} height = {el['h']} }}"]
+    if el["scroll"]:
+        lines += ["clipping = yes", f'verticalScrollbar = "cwic_{skin}_vertical_slider"',
+                  f"scroll_wheel_factor = {el['elements'][0]['slot'][1]}"]
     for child in el["elements"]:
         lines += element(skin, child, 0)
     return block("containerWindowType", lines, depth)
@@ -1015,10 +1126,10 @@ def scrollbar(skin):
 def render_gui():
     out = ["# The Workbench stock screen, in two skins: cwic_stock_wb1 (Workbench 1.x) and cwic_stock_wb2",
            "# (Workbench 2.x). Written by _tools/stock_market/build_workbench.py from one layout; the two differ",
-           "# only in fonts and sprites. Every view sits at x = %d, y = %d, %d x %d inside its skin's window; the"
+           "# only in fonts and sprites. Every view sits at x = %d, y = %d, %d x %d inside its skin's window."
            % CONTENT,
-           "# Venture panel mounts there as a child scripted GUI of each skin, shown on country flag",
-           "# cwic_stock_screen_venture, and the standby view below gives way once cwic_vc_ui_mounted is set.",
+           "# The Venture view (elements vc_*) shows on country flag cwic_stock_screen_venture; its icon stays",
+           "# hidden until the venture capital module sets global flag cwic_vc_ui_mounted.",
            "guiTypes = {"]
     for skin in SKINS:
         out += scrollbar(skin)
@@ -1054,7 +1165,7 @@ def render_scripted_gui():
             if window.get("root"):
                 lines += [f'window_name = "{name}"',
                           "visible = { check_variable = { show_finance = 1 } has_country_flag = cwic_stock_screen_open "
-                          f"cwic_stock_enabled = yes cwic_stock_ui_{skin} = yes }}"]
+                          f"cwic_stock_enabled = yes cwic_stock_look_{skin} = yes }}"]
             else:
                 lines += [f'parent_scripted_gui = "cwic_stock_{skin}"', f'window_name = "{name}"',
                           f"visible = {{ {window['visible']} }}"]

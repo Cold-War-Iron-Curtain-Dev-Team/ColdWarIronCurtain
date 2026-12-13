@@ -845,6 +845,7 @@ class Renderer:
                     if ey + sh <= myclip[1] or ey >= myclip[3]:
                         continue
                     ctx.vars[get(dl, 'index') or 'i'] = i  # the engine's default index name is i
+                    ctx.vars[get(dl, 'value') or 'v'] = arr[i]  # and the entry's own value is v
                     self.container(cv, entry, x, ey, myclip, ctx)
 
     def sprite(self, cv, name, x, y, w, h, clip, scale, elname, ctx):

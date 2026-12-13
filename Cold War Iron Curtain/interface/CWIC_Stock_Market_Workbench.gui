@@ -1,8 +1,8 @@
 # The Workbench stock screen, in two skins: cwic_stock_wb1 (Workbench 1.x) and cwic_stock_wb2
 # (Workbench 2.x). Written by _tools/stock_market/build_workbench.py from one layout; the two differ
-# only in fonts and sprites. Every view sits at x = 16, y = 88, 590 x 492 inside its skin's window; the
-# Venture panel mounts there as a child scripted GUI of each skin, shown on country flag
-# cwic_stock_screen_venture, and the standby view below gives way once cwic_vc_ui_mounted is set.
+# only in fonts and sprites. Every view sits at x = 16, y = 88, 590 x 492 inside its skin's window.
+# The Venture view (elements vc_*) shows on country flag cwic_stock_screen_venture; its icon stays
+# hidden until the venture capital module sets global flag cwic_vc_ui_mounted.
 guiTypes = {
 	extendedScrollbarType = {
 		name = "cwic_wb1_vertical_slider"
@@ -1375,27 +1375,677 @@ guiTypes = {
 		}
 	}
 	containerWindowType = {
-		name = "cwic_stock_wb1_venture_stub"
+		name = "cwic_stock_wb1_venture"
 		position = { x = 16 y = 88 }
 		size = { width = 590 height = 492 }
+		buttonType = {
+			name = "vc_sub_deals"
+			position = { x = 4 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_64x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_vc_sub_deals"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_sub_deals_tip"
+		}
+		iconType = {
+			name = "vc_sub_deals_sel"
+			position = { x = 4 y = 0 }
+			spriteType = "GFX_cwic_wb1_sel_64x22"
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_sub_port"
+			position = { x = 72 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_88x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_vc_sub_port"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_sub_port_tip"
+		}
+		iconType = {
+			name = "vc_sub_port_sel"
+			position = { x = 72 y = 0 }
+			spriteType = "GFX_cwic_wb1_sel_88x22"
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_sub_hubs"
+			position = { x = 164 y = 0 }
+			spriteType = "GFX_cwic_wb1_btn_56x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_vc_sub_hubs"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_sub_hubs_tip"
+		}
+		iconType = {
+			name = "vc_sub_hubs_sel"
+			position = { x = 164 y = 0 }
+			spriteType = "GFX_cwic_wb1_sel_56x22"
+			alwaystransparent = yes
+		}
 		instantTextboxType = {
-			name = "wb_vc_title"
-			position = { x = 8 y = 8 }
+			name = "vc_hdr_era"
+			position = { x = 228 y = 3 }
 			font = "cwic_wb1_16"
-			text = "CWIC_wb_vc_standby_title"
-			maxWidth = 574
+			text = "CWIC_vc_hdr_era"
+			maxWidth = 358
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "vc_page_deals"
+			position = { x = 0 y = 28 }
+			size = { width = 590 height = 464 }
+			instantTextboxType = {
+				name = "vc_hdr_deal"
+				position = { x = 8 y = 0 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_deal"
+				maxWidth = 184
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_hub"
+				position = { x = 196 y = 0 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_hub"
+				maxWidth = 48
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_sec"
+				position = { x = 248 y = 0 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_sec"
+				maxWidth = 56
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_stg"
+				position = { x = 308 y = 0 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_stg"
+				maxWidth = 72
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_tag"
+				position = { x = 384 y = 0 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_tag"
+				maxWidth = 88
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_tkt"
+				position = { x = 476 y = 0 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_tkt"
+				maxWidth = 88
+				maxHeight = 18
+				format = right
+				alwaystransparent = yes
+			}
+			iconType = {
+				name = "vc_deals_box"
+				position = { x = 0 y = 20 }
+				spriteType = "GFX_cwic_wb1_box_572x104"
+				alwaystransparent = yes
+			}
+			gridboxtype = {
+				name = "vc_deal_rows"
+				position = { x = 2 y = 22 }
+				size = { width = 568 height = 100 }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+			buttonType = {
+				name = "vc_rows_up"
+				position = { x = 574 y = 20 }
+				spriteType = "GFX_cwic_wb1_arrow_up"
+				clicksound = click_default
+			}
+			buttonType = {
+				name = "vc_rows_down"
+				position = { x = 574 y = 108 }
+				spriteType = "GFX_cwic_wb1_arrow_down"
+				clicksound = click_default
+			}
+			iconType = {
+				name = "vc_detail_box"
+				position = { x = 0 y = 130 }
+				spriteType = "GFX_cwic_wb1_box_590x106"
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_sel_hdr"
+				position = { x = 8 y = 136 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_sel_hdr"
+				maxWidth = 574
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_sel_meta"
+				position = { x = 8 y = 156 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_sel_meta"
+				maxWidth = 574
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_sel_blurb"
+				position = { x = 8 y = 178 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_sel_blurb"
+				maxWidth = 574
+				maxHeight = 50
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_tier_label"
+				position = { x = 4 y = 247 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_tier_label"
+				maxWidth = 64
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "vc_tier_half"
+				position = { x = 72 y = 244 }
+				spriteType = "GFX_cwic_wb1_btn_48x22"
+				buttonFont = "cwic_wb1_16"
+				buttonText = "CWIC_vc_tier_half"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_tier_tip"
+			}
+			iconType = {
+				name = "vc_tier_half_sel"
+				position = { x = 72 y = 244 }
+				spriteType = "GFX_cwic_wb1_sel_48x22"
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "vc_tier_one"
+				position = { x = 124 y = 244 }
+				spriteType = "GFX_cwic_wb1_btn_40x22"
+				buttonFont = "cwic_wb1_16"
+				buttonText = "CWIC_vc_tier_one"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_tier_tip"
+			}
+			iconType = {
+				name = "vc_tier_one_sel"
+				position = { x = 124 y = 244 }
+				spriteType = "GFX_cwic_wb1_sel_40x22"
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "vc_tier_two"
+				position = { x = 168 y = 244 }
+				spriteType = "GFX_cwic_wb1_btn_40x22"
+				buttonFont = "cwic_wb1_16"
+				buttonText = "CWIC_vc_tier_two"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_tier_tip"
+			}
+			iconType = {
+				name = "vc_tier_two_sel"
+				position = { x = 168 y = 244 }
+				spriteType = "GFX_cwic_wb1_sel_40x22"
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "vc_audit"
+				position = { x = 346 y = 244 }
+				spriteType = "GFX_cwic_wb1_btn_128x22"
+				buttonFont = "cwic_wb1_16"
+				buttonText = "CWIC_vc_btn_audit"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_btn_audit_tip"
+			}
+			buttonType = {
+				name = "vc_invest"
+				position = { x = 482 y = 244 }
+				spriteType = "GFX_cwic_wb1_btn_104x22"
+				buttonFont = "cwic_wb1_16"
+				buttonText = "CWIC_vc_btn_invest"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_btn_invest_tip"
+			}
+			instantTextboxType = {
+				name = "vc_ticket_line"
+				position = { x = 4 y = 276 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_ticket_line"
+				maxWidth = 582
+				maxHeight = 34
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_room_line"
+				position = { x = 4 y = 314 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_room_line"
+				maxWidth = 582
+				maxHeight = 34
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_receipt_line"
+				position = { x = 4 y = 352 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_receipt_line"
+				maxWidth = 582
+				maxHeight = 50
+				format = left
+				alwaystransparent = yes
+			}
+		}
+		containerWindowType = {
+			name = "vc_page_port"
+			position = { x = 0 y = 28 }
+			size = { width = 590 height = 464 }
+			instantTextboxType = {
+				name = "vc_port_summary"
+				position = { x = 4 y = 0 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_port_summary"
+				maxWidth = 582
+				maxHeight = 34
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_hdr_name"
+				position = { x = 8 y = 42 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_startup"
+				maxWidth = 184
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_hdr_stage"
+				position = { x = 196 y = 42 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_stg"
+				maxWidth = 72
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_hdr_cost"
+				position = { x = 272 y = 42 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_cost"
+				maxWidth = 80
+				maxHeight = 18
+				format = right
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_hdr_mark"
+				position = { x = 356 y = 42 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_mark"
+				maxWidth = 80
+				maxHeight = 18
+				format = right
+				alwaystransparent = yes
+			}
+			iconType = {
+				name = "vc_port_box"
+				position = { x = 0 y = 62 }
+				spriteType = "GFX_cwic_wb1_box_590x316"
+				alwaystransparent = yes
+			}
+			containerWindowType = {
+				name = "vc_port_scroll"
+				position = { x = 2 y = 64 }
+				size = { width = 586 height = 312 }
+				clipping = yes
+				verticalScrollbar = "cwic_wb1_vertical_slider"
+				scroll_wheel_factor = 26
+				gridboxtype = {
+					name = "vc_pos_rows"
+					position = { x = 0 y = 0 }
+					size = { width = 568 height = 100%% }
+					slotsize = { width = 568 height = 26 }
+					max_slots_horizontal = 1
+					format = "UPPER_LEFT"
+				}
+			}
+			instantTextboxType = {
+				name = "vc_port_empty"
+				position = { x = 10 y = 72 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_port_empty"
+				maxWidth = 560
+				maxHeight = 34
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_note"
+				position = { x = 4 y = 384 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_port_note"
+				maxWidth = 582
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_receipt"
+				position = { x = 4 y = 406 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_receipt_line"
+				maxWidth = 582
+				maxHeight = 50
+				format = left
+				alwaystransparent = yes
+			}
+		}
+		containerWindowType = {
+			name = "vc_page_hubs"
+			position = { x = 0 y = 28 }
+			size = { width = 590 height = 464 }
+			instantTextboxType = {
+				name = "vc_hubs_hdr"
+				position = { x = 4 y = 0 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_hubs_hdr"
+				maxWidth = 582
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hubs_hdr_name"
+				position = { x = 8 y = 22 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_region"
+				maxWidth = 200
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hubs_hdr_host"
+				position = { x = 216 y = 22 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_host"
+				maxWidth = 48
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hubs_hdr_tier"
+				position = { x = 272 y = 22 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_tier"
+				maxWidth = 96
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hubs_hdr_ipos"
+				position = { x = 476 y = 22 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_col_ipos"
+				maxWidth = 88
+				maxHeight = 18
+				format = right
+				alwaystransparent = yes
+			}
+			iconType = {
+				name = "vc_hubs_box"
+				position = { x = 0 y = 42 }
+				spriteType = "GFX_cwic_wb1_box_590x224"
+				alwaystransparent = yes
+			}
+			containerWindowType = {
+				name = "vc_hubs_scroll"
+				position = { x = 2 y = 44 }
+				size = { width = 586 height = 220 }
+				clipping = yes
+				verticalScrollbar = "cwic_wb1_vertical_slider"
+				scroll_wheel_factor = 20
+				gridboxtype = {
+					name = "vc_hub_rows"
+					position = { x = 0 y = 0 }
+					size = { width = 568 height = 100%% }
+					slotsize = { width = 568 height = 20 }
+					max_slots_horizontal = 1
+					format = "UPPER_LEFT"
+				}
+			}
+			iconType = {
+				name = "vc_macro_frame"
+				position = { x = 0 y = 274 }
+				spriteType = "GFX_cwic_wb1_box_590x94"
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_macro_box"
+				position = { x = 8 y = 280 }
+				font = "cwic_wb1_16"
+				text = "CWIC_vc_macro_box"
+				maxWidth = 574
+				maxHeight = 82
+				format = left
+				alwaystransparent = yes
+			}
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_vc_deal_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		buttonType = {
+			name = "vc_deal_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_row_568x20"
+			clicksound = click_default
+		}
+		iconType = {
+			name = "vc_deal_sel"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb1_rowsel_568x20"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_name"
+			maxWidth = 184
 			maxHeight = 18
 			format = left
 			alwaystransparent = yes
 		}
 		instantTextboxType = {
-			name = "wb_vc_body"
-			position = { x = 8 y = 40 }
+			name = "vc_row_hub"
+			position = { x = 194 y = 2 }
 			font = "cwic_wb1_16"
-			text = "CWIC_wb_vc_standby_body"
-			maxWidth = 574
-			maxHeight = 200
+			text = "CWIC_vc_row_hub"
+			maxWidth = 48
+			maxHeight = 18
 			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_sec"
+			position = { x = 246 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_sec"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_stg"
+			position = { x = 306 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_stg"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_tag"
+			position = { x = 382 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_tag"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_usd"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_row_usd"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_vc_pos_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 26 }
+		instantTextboxType = {
+			name = "vc_pos_name"
+			position = { x = 6 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_pos_name"
+			maxWidth = 184
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_stage"
+			position = { x = 194 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_pos_stage"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_cost"
+			position = { x = 270 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_pos_cost"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_mark"
+			position = { x = 354 y = 5 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_pos_mark"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_pos_add"
+			position = { x = 444 y = 2 }
+			spriteType = "GFX_cwic_wb1_btn_48x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_vc_btn_add"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_btn_add_tip"
+		}
+		buttonType = {
+			name = "vc_pos_exit"
+			position = { x = 496 y = 2 }
+			spriteType = "GFX_cwic_wb1_btn_68x22"
+			buttonFont = "cwic_wb1_16"
+			buttonText = "CWIC_vc_pos_exit_btn"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_btn_exit_tip"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb1_vc_hub_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		instantTextboxType = {
+			name = "vc_hub_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hub_row_name"
+			maxWidth = 200
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_code"
+			position = { x = 214 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hub_row_code"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_tier"
+			position = { x = 270 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hub_row_tier"
+			maxWidth = 96
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_ipos"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb1_16"
+			text = "CWIC_vc_hub_row_ipos"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
 			alwaystransparent = yes
 		}
 	}
@@ -2770,27 +3420,677 @@ guiTypes = {
 		}
 	}
 	containerWindowType = {
-		name = "cwic_stock_wb2_venture_stub"
+		name = "cwic_stock_wb2_venture"
 		position = { x = 16 y = 88 }
 		size = { width = 590 height = 492 }
+		buttonType = {
+			name = "vc_sub_deals"
+			position = { x = 4 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_64x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_vc_sub_deals"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_sub_deals_tip"
+		}
+		iconType = {
+			name = "vc_sub_deals_sel"
+			position = { x = 4 y = 0 }
+			spriteType = "GFX_cwic_wb2_sel_64x22"
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_sub_port"
+			position = { x = 72 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_88x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_vc_sub_port"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_sub_port_tip"
+		}
+		iconType = {
+			name = "vc_sub_port_sel"
+			position = { x = 72 y = 0 }
+			spriteType = "GFX_cwic_wb2_sel_88x22"
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_sub_hubs"
+			position = { x = 164 y = 0 }
+			spriteType = "GFX_cwic_wb2_btn_56x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_vc_sub_hubs"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_sub_hubs_tip"
+		}
+		iconType = {
+			name = "vc_sub_hubs_sel"
+			position = { x = 164 y = 0 }
+			spriteType = "GFX_cwic_wb2_sel_56x22"
+			alwaystransparent = yes
+		}
 		instantTextboxType = {
-			name = "wb_vc_title"
-			position = { x = 8 y = 8 }
+			name = "vc_hdr_era"
+			position = { x = 228 y = 3 }
 			font = "cwic_wb2_16"
-			text = "CWIC_wb_vc_standby_title"
-			maxWidth = 574
+			text = "CWIC_vc_hdr_era"
+			maxWidth = 358
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		containerWindowType = {
+			name = "vc_page_deals"
+			position = { x = 0 y = 28 }
+			size = { width = 590 height = 464 }
+			instantTextboxType = {
+				name = "vc_hdr_deal"
+				position = { x = 8 y = 0 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_deal"
+				maxWidth = 184
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_hub"
+				position = { x = 196 y = 0 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_hub"
+				maxWidth = 48
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_sec"
+				position = { x = 248 y = 0 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_sec"
+				maxWidth = 56
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_stg"
+				position = { x = 308 y = 0 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_stg"
+				maxWidth = 72
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_tag"
+				position = { x = 384 y = 0 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_tag"
+				maxWidth = 88
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hdr_tkt"
+				position = { x = 476 y = 0 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_tkt"
+				maxWidth = 88
+				maxHeight = 18
+				format = right
+				alwaystransparent = yes
+			}
+			iconType = {
+				name = "vc_deals_box"
+				position = { x = 0 y = 20 }
+				spriteType = "GFX_cwic_wb2_box_572x104"
+				alwaystransparent = yes
+			}
+			gridboxtype = {
+				name = "vc_deal_rows"
+				position = { x = 2 y = 22 }
+				size = { width = 568 height = 100 }
+				slotsize = { width = 568 height = 20 }
+				max_slots_horizontal = 1
+				format = "UPPER_LEFT"
+			}
+			buttonType = {
+				name = "vc_rows_up"
+				position = { x = 574 y = 20 }
+				spriteType = "GFX_cwic_wb2_arrow_up"
+				clicksound = click_default
+			}
+			buttonType = {
+				name = "vc_rows_down"
+				position = { x = 574 y = 108 }
+				spriteType = "GFX_cwic_wb2_arrow_down"
+				clicksound = click_default
+			}
+			iconType = {
+				name = "vc_detail_box"
+				position = { x = 0 y = 130 }
+				spriteType = "GFX_cwic_wb2_box_590x106"
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_sel_hdr"
+				position = { x = 8 y = 136 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_sel_hdr"
+				maxWidth = 574
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_sel_meta"
+				position = { x = 8 y = 156 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_sel_meta"
+				maxWidth = 574
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_sel_blurb"
+				position = { x = 8 y = 178 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_sel_blurb"
+				maxWidth = 574
+				maxHeight = 50
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_tier_label"
+				position = { x = 4 y = 247 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_tier_label"
+				maxWidth = 64
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "vc_tier_half"
+				position = { x = 72 y = 244 }
+				spriteType = "GFX_cwic_wb2_btn_48x22"
+				buttonFont = "cwic_wb2_16"
+				buttonText = "CWIC_vc_tier_half"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_tier_tip"
+			}
+			iconType = {
+				name = "vc_tier_half_sel"
+				position = { x = 72 y = 244 }
+				spriteType = "GFX_cwic_wb2_sel_48x22"
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "vc_tier_one"
+				position = { x = 124 y = 244 }
+				spriteType = "GFX_cwic_wb2_btn_40x22"
+				buttonFont = "cwic_wb2_16"
+				buttonText = "CWIC_vc_tier_one"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_tier_tip"
+			}
+			iconType = {
+				name = "vc_tier_one_sel"
+				position = { x = 124 y = 244 }
+				spriteType = "GFX_cwic_wb2_sel_40x22"
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "vc_tier_two"
+				position = { x = 168 y = 244 }
+				spriteType = "GFX_cwic_wb2_btn_40x22"
+				buttonFont = "cwic_wb2_16"
+				buttonText = "CWIC_vc_tier_two"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_tier_tip"
+			}
+			iconType = {
+				name = "vc_tier_two_sel"
+				position = { x = 168 y = 244 }
+				spriteType = "GFX_cwic_wb2_sel_40x22"
+				alwaystransparent = yes
+			}
+			buttonType = {
+				name = "vc_audit"
+				position = { x = 346 y = 244 }
+				spriteType = "GFX_cwic_wb2_btn_128x22"
+				buttonFont = "cwic_wb2_16"
+				buttonText = "CWIC_vc_btn_audit"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_btn_audit_tip"
+			}
+			buttonType = {
+				name = "vc_invest"
+				position = { x = 482 y = 244 }
+				spriteType = "GFX_cwic_wb2_btn_104x22"
+				buttonFont = "cwic_wb2_16"
+				buttonText = "CWIC_vc_btn_invest"
+				clicksound = click_default
+				pdx_tooltip = "CWIC_vc_btn_invest_tip"
+			}
+			instantTextboxType = {
+				name = "vc_ticket_line"
+				position = { x = 4 y = 276 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_ticket_line"
+				maxWidth = 582
+				maxHeight = 34
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_room_line"
+				position = { x = 4 y = 314 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_room_line"
+				maxWidth = 582
+				maxHeight = 34
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_receipt_line"
+				position = { x = 4 y = 352 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_receipt_line"
+				maxWidth = 582
+				maxHeight = 50
+				format = left
+				alwaystransparent = yes
+			}
+		}
+		containerWindowType = {
+			name = "vc_page_port"
+			position = { x = 0 y = 28 }
+			size = { width = 590 height = 464 }
+			instantTextboxType = {
+				name = "vc_port_summary"
+				position = { x = 4 y = 0 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_port_summary"
+				maxWidth = 582
+				maxHeight = 34
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_hdr_name"
+				position = { x = 8 y = 42 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_startup"
+				maxWidth = 184
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_hdr_stage"
+				position = { x = 196 y = 42 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_stg"
+				maxWidth = 72
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_hdr_cost"
+				position = { x = 272 y = 42 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_cost"
+				maxWidth = 80
+				maxHeight = 18
+				format = right
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_hdr_mark"
+				position = { x = 356 y = 42 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_mark"
+				maxWidth = 80
+				maxHeight = 18
+				format = right
+				alwaystransparent = yes
+			}
+			iconType = {
+				name = "vc_port_box"
+				position = { x = 0 y = 62 }
+				spriteType = "GFX_cwic_wb2_box_590x316"
+				alwaystransparent = yes
+			}
+			containerWindowType = {
+				name = "vc_port_scroll"
+				position = { x = 2 y = 64 }
+				size = { width = 586 height = 312 }
+				clipping = yes
+				verticalScrollbar = "cwic_wb2_vertical_slider"
+				scroll_wheel_factor = 26
+				gridboxtype = {
+					name = "vc_pos_rows"
+					position = { x = 0 y = 0 }
+					size = { width = 568 height = 100%% }
+					slotsize = { width = 568 height = 26 }
+					max_slots_horizontal = 1
+					format = "UPPER_LEFT"
+				}
+			}
+			instantTextboxType = {
+				name = "vc_port_empty"
+				position = { x = 10 y = 72 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_port_empty"
+				maxWidth = 560
+				maxHeight = 34
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_note"
+				position = { x = 4 y = 384 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_port_note"
+				maxWidth = 582
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_port_receipt"
+				position = { x = 4 y = 406 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_receipt_line"
+				maxWidth = 582
+				maxHeight = 50
+				format = left
+				alwaystransparent = yes
+			}
+		}
+		containerWindowType = {
+			name = "vc_page_hubs"
+			position = { x = 0 y = 28 }
+			size = { width = 590 height = 464 }
+			instantTextboxType = {
+				name = "vc_hubs_hdr"
+				position = { x = 4 y = 0 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_hubs_hdr"
+				maxWidth = 582
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hubs_hdr_name"
+				position = { x = 8 y = 22 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_region"
+				maxWidth = 200
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hubs_hdr_host"
+				position = { x = 216 y = 22 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_host"
+				maxWidth = 48
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hubs_hdr_tier"
+				position = { x = 272 y = 22 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_tier"
+				maxWidth = 96
+				maxHeight = 18
+				format = left
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_hubs_hdr_ipos"
+				position = { x = 476 y = 22 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_col_ipos"
+				maxWidth = 88
+				maxHeight = 18
+				format = right
+				alwaystransparent = yes
+			}
+			iconType = {
+				name = "vc_hubs_box"
+				position = { x = 0 y = 42 }
+				spriteType = "GFX_cwic_wb2_box_590x224"
+				alwaystransparent = yes
+			}
+			containerWindowType = {
+				name = "vc_hubs_scroll"
+				position = { x = 2 y = 44 }
+				size = { width = 586 height = 220 }
+				clipping = yes
+				verticalScrollbar = "cwic_wb2_vertical_slider"
+				scroll_wheel_factor = 20
+				gridboxtype = {
+					name = "vc_hub_rows"
+					position = { x = 0 y = 0 }
+					size = { width = 568 height = 100%% }
+					slotsize = { width = 568 height = 20 }
+					max_slots_horizontal = 1
+					format = "UPPER_LEFT"
+				}
+			}
+			iconType = {
+				name = "vc_macro_frame"
+				position = { x = 0 y = 274 }
+				spriteType = "GFX_cwic_wb2_box_590x94"
+				alwaystransparent = yes
+			}
+			instantTextboxType = {
+				name = "vc_macro_box"
+				position = { x = 8 y = 280 }
+				font = "cwic_wb2_16"
+				text = "CWIC_vc_macro_box"
+				maxWidth = 574
+				maxHeight = 82
+				format = left
+				alwaystransparent = yes
+			}
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_vc_deal_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		buttonType = {
+			name = "vc_deal_select"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_row_568x20"
+			clicksound = click_default
+		}
+		iconType = {
+			name = "vc_deal_sel"
+			position = { x = 0 y = 0 }
+			spriteType = "GFX_cwic_wb2_rowsel_568x20"
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_name"
+			maxWidth = 184
 			maxHeight = 18
 			format = left
 			alwaystransparent = yes
 		}
 		instantTextboxType = {
-			name = "wb_vc_body"
-			position = { x = 8 y = 40 }
+			name = "vc_row_hub"
+			position = { x = 194 y = 2 }
 			font = "cwic_wb2_16"
-			text = "CWIC_wb_vc_standby_body"
-			maxWidth = 574
-			maxHeight = 200
+			text = "CWIC_vc_row_hub"
+			maxWidth = 48
+			maxHeight = 18
 			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_sec"
+			position = { x = 246 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_sec"
+			maxWidth = 56
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_stg"
+			position = { x = 306 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_stg"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_tag"
+			position = { x = 382 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_tag"
+			maxWidth = 88
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_row_usd"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_row_usd"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_vc_pos_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 26 }
+		instantTextboxType = {
+			name = "vc_pos_name"
+			position = { x = 6 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_pos_name"
+			maxWidth = 184
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_stage"
+			position = { x = 194 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_pos_stage"
+			maxWidth = 72
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_cost"
+			position = { x = 270 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_pos_cost"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_pos_mark"
+			position = { x = 354 y = 5 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_pos_mark"
+			maxWidth = 80
+			maxHeight = 18
+			format = right
+			alwaystransparent = yes
+		}
+		buttonType = {
+			name = "vc_pos_add"
+			position = { x = 444 y = 2 }
+			spriteType = "GFX_cwic_wb2_btn_48x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_vc_btn_add"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_btn_add_tip"
+		}
+		buttonType = {
+			name = "vc_pos_exit"
+			position = { x = 496 y = 2 }
+			spriteType = "GFX_cwic_wb2_btn_68x22"
+			buttonFont = "cwic_wb2_16"
+			buttonText = "CWIC_vc_pos_exit_btn"
+			clicksound = click_default
+			pdx_tooltip = "CWIC_vc_btn_exit_tip"
+		}
+	}
+	containerWindowType = {
+		name = "cwic_stock_wb2_vc_hub_row"
+		position = { x = 0 y = 0 }
+		size = { width = 568 height = 20 }
+		instantTextboxType = {
+			name = "vc_hub_name"
+			position = { x = 6 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hub_row_name"
+			maxWidth = 200
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_code"
+			position = { x = 214 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hub_row_code"
+			maxWidth = 48
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_tier"
+			position = { x = 270 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hub_row_tier"
+			maxWidth = 96
+			maxHeight = 18
+			format = left
+			alwaystransparent = yes
+		}
+		instantTextboxType = {
+			name = "vc_hub_ipos"
+			position = { x = 474 y = 2 }
+			font = "cwic_wb2_16"
+			text = "CWIC_vc_hub_row_ipos"
+			maxWidth = 88
+			maxHeight = 18
+			format = right
 			alwaystransparent = yes
 		}
 	}

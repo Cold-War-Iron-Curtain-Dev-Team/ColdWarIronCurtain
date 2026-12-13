@@ -37,15 +37,18 @@ class VentureCapitalTest(unittest.TestCase):
         "common/scripted_effects/CWIC_Venture_Capital_Engine.txt",
         "common/scripted_effects/CWIC_Venture_Capital_Screen.txt",
         "common/scripted_triggers/CWIC_Venture_Capital_Triggers.txt",
-        "common/scripted_guis/CWIC_Venture_Capital_Screen.txt",
+        "common/scripted_guis/CWIC_Stock_Market_Workbench.txt",
         "common/scripted_localisation/CWIC_Venture_Capital_Loc.txt",
         "common/on_actions/CWIC_Venture_Capital_on_actions.txt",
         "common/ideas/CWIC_Venture_Capital_Ideas.txt",
         "common/decisions/categories/CWIC_Venture_Capital_Categories.txt",
         "common/decisions/CWIC_Venture_Capital_Decisions.txt",
         "events/CWIC_Venture_Capital_Events.txt",
-        "interface/CWIC_Venture_Capital.gui",
+        "interface/CWIC_Stock_Market_Workbench.gui",
     ]
+    # The panel is the Venture view of the Workbench stock screen, once in each of its two looks. Both
+    # files are written by _tools/stock_market/build_workbench.py.
+    SKINS = ("wb1", "wb2")
 
     def test_compiler_has_no_drift(self):
         proc = subprocess.run(
@@ -108,50 +111,57 @@ class VentureCapitalTest(unittest.TestCase):
                 walk(parse_script(rel))
 
     def test_scripted_gui_bindings_and_widgets(self):
-        sgui_root = get(parse_script("common/scripted_guis/CWIC_Venture_Capital_Screen.txt"), "scripted_gui")
-        panel = get(sgui_root, "cwic_vc_panel")
-        self.assertIsNotNone(panel)
-        self.assertEqual(get(get(panel, "ai_enabled"), "always"), "no")
-        self.assertEqual(get(panel, "parent_scripted_gui"), "cwic_stock_teletext")
-
+        sgui_root = get(parse_script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
         screen_effects = parse_script("common/scripted_effects/CWIC_Venture_Capital_Screen.txt")
-        for btn, _, body in get(panel, "effects"):
-            with self.subTest(button=btn):
-                self.assertEqual(len(body), 1)
-                eff_name, _, arg = body[0]
-                self.assertEqual(arg, "yes")
-                self.assertIsNotNone(get(screen_effects, eff_name), f"Missing screen effect {eff_name}")
-
-        # Collect all widget names in CWIC_Venture_Capital.gui
-        gui_tree = get(parse_script("interface/CWIC_Venture_Capital.gui"), "guiTypes")
-        widgets = set()
-        gui_texts = set()
-
-        def collect_gui(node):
-            for kind, _, el in node:
-                if isinstance(el, list):
-                    wname = get(el, "name")
-                    if wname:
-                        widgets.add(wname)
-                    for attr in ("text", "buttonText", "pdx_tooltip"):
-                        val = get(el, attr)
-                        if val:
-                            gui_texts.add(val)
-                    collect_gui(el)
-
-        collect_gui(gui_tree)
-        self.assertIn("cwic_vc_panel", widgets)
-        self.assertIn("cwic_vc_deal_row", widgets)
-        self.assertIn("cwic_vc_pos_row", widgets)
-        self.assertIn("cwic_vc_hub_row", widgets)
-
-        for btn, _, _ in get(panel, "effects"):
-            widget = btn.replace("_click", "")
-            self.assertIn(widget, widgets, f"Button widget {widget} missing in GUI")
-
+        gui_tree = get(parse_script("interface/CWIC_Stock_Market_Workbench.gui"), "guiTypes")
+        windows = {get(w, "name"): w for w in getall(gui_tree, "containerWindowType")}
         yml_keys = load_yml_keys("localisation/english/CWIC_Venture_Capital_l_english.yml")
-        for tk in gui_texts:
-            self.assertIn(tk, yml_keys, f"Missing UI loc key {tk}")
+
+        for skin in self.SKINS:
+            root = f"cwic_stock_{skin}"
+            panel = get(sgui_root, root + "_venture")
+            self.assertIsNotNone(panel)
+            self.assertEqual(get(get(panel, "ai_enabled"), "always"), "no")
+            self.assertEqual(get(panel, "parent_scripted_gui"), root)
+            self.assertEqual(get(get(panel, "visible"), "has_country_flag"), "cwic_stock_screen_venture")
+
+            for btn, _, body in get(panel, "effects"):
+                with self.subTest(skin=skin, button=btn):
+                    self.assertEqual(len(body), 1)
+                    eff_name, _, arg = body[0]
+                    self.assertEqual(arg, "yes")
+                    self.assertIsNotNone(get(screen_effects, eff_name), f"Missing screen effect {eff_name}")
+
+            # Collect all widget names of the view and of its row templates
+            rows = [get(entry, "entry_container") for _, _, entry in get(panel, "dynamic_lists")]
+            self.assertEqual(rows, [root + "_vc_deal_row", root + "_vc_pos_row", root + "_vc_hub_row"])
+            widgets = set()
+            gui_texts = set()
+
+            def collect_gui(node):
+                for kind, _, el in node:
+                    if isinstance(el, list):
+                        wname = get(el, "name")
+                        if wname:
+                            widgets.add(wname)
+                        for attr in ("text", "buttonText", "pdx_tooltip"):
+                            val = get(el, attr)
+                            if val:
+                                gui_texts.add(val)
+                        collect_gui(el)
+
+            for name in [root + "_venture", *rows]:
+                self.assertIn(name, windows)
+                collect_gui(windows[name])
+            for page in ("vc_page_deals", "vc_page_port", "vc_page_hubs"):
+                self.assertIn(page, widgets)
+
+            for btn, _, _ in get(panel, "effects"):
+                widget = btn.replace("_click", "")
+                self.assertIn(widget, widgets, f"Button widget {widget} missing in GUI")
+
+            for tk in gui_texts:
+                self.assertIn(tk, yml_keys, f"Missing UI loc key {tk}")
 
     def test_events_decisions_and_ideas_have_localisation(self):
         ev_keys = load_yml_keys("localisation/english/CWIC_Venture_Capital_Events_l_english.yml")
@@ -212,10 +222,11 @@ class VentureCapitalTest(unittest.TestCase):
         ):
             self.assertIn(eid, event_ids, f"Missing Phase 2 event {eid}")
 
-        sgui_root = get(parse_script("common/scripted_guis/CWIC_Venture_Capital_Screen.txt"), "scripted_gui")
-        panel = get(sgui_root, "cwic_vc_panel")
-        effects = {k for k, _, _ in get(panel, "effects")}
-        self.assertIn("vc_audit_click", effects)
+        sgui_root = get(parse_script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
+        for skin in self.SKINS:
+            panel = get(sgui_root, f"cwic_stock_{skin}_venture")
+            effects = {k for k, _, _ in get(panel, "effects")}
+            self.assertIn("vc_audit_click", effects)
 
     def test_monte_carlo_1949_2004_balance(self):
         cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))

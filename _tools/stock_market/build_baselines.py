@@ -33,6 +33,18 @@ RETIRED += [
     MOD / "common/on_actions/CWIC_Stock_Market_on_actions_markets_tab.txt",
     MOD / "events/CWIC_Stock_Market_Debug_Events.txt",
 ]
+# The Teletext screen, which the Workbench screen replaced, and the Venture panel that was built into it:
+# that panel is now a view of the Workbench screen (build_workbench.py).
+TELETEXT_ART = MOD / "gfx/interface/stock_market/teletext"
+RETIRED += [
+    MOD / "interface/CWIC_Stock_Market_Teletext.gui",
+    MOD / "interface/CWIC_Stock_Market_Teletext.gfx",
+    *(TELETEXT_ART / f"tt_{name}.png" for name in (
+        "banner_blue", "bg", "btn_dark", "btn_mini", "btn_wide", "fastext_cyan", "fastext_green", "fastext_red",
+        "fastext_yellow", "header_rule", "panel_box")),
+    MOD / "interface/CWIC_Venture_Capital.gui",
+    MOD / "common/scripted_guis/CWIC_Venture_Capital_Screen.txt",
+]
 PER_LINE = 8
 BINARY = {".png", ".dds"}
 
@@ -271,6 +283,8 @@ def main():
             parser.exit(1, f"{path.name} is no longer part of the stock market. Run the compiler to remove it.\n")
         if path.exists():
             path.unlink()
+    if not args.check and TELETEXT_ART.is_dir() and not any(TELETEXT_ART.iterdir()):
+        TELETEXT_ART.rmdir()
     if args.check:
         print(f"All {len(files)} stock-market files match the data pack.")
 

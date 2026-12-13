@@ -31,7 +31,7 @@ class Ev(G.Eval):
         name = str(name)
         if name.upper().startswith(('ROOT.', 'THIS.')):
             name = name[5:]
-        if name == 'v':
+        if name == 'v' and self.row_array:
             slots = ctx.arrays[self.row_array]
             return slots[int(ctx.vars.get('i', 0))] if slots else 0
         if name.endswith('^num'):
@@ -135,6 +135,41 @@ def draw_chart(cv, child, ys, ox, oy, window='cwic_stock_screen_trading', chart=
 LISTED = "global.cwic_stock_listed_slots"
 
 
+def venture_state(year):
+    """An illustrative venture capital desk: the deals of the year from the module's data, three stakes."""
+    import json
+    here = os.path.join(HERE, '..', 'venture_capital', 'data', 'deals.json')
+    with open(here, encoding='utf-8') as handle:
+        cfg = json.load(handle)
+    day = '%d-06-30' % year
+    board = [d for d in cfg['historical_deals'] if d['start'] <= day <= d['end']]
+    board += [d for d in cfg['historical_deals'] if d not in board]
+    board = sorted(board[:8], key=lambda d: -len(d['name']))
+    chosen = 2
+    variables = {
+        'cwic_vc_screen_top': 1, 'cwic_vc_rows_below': 2, 'cwic_vc_screen_slot': chosen, 'cwic_vc_ticket_tier': 1,
+        'cwic_vc_sel_deal_id': board[chosen]['id'], 'cwic_vc_sel_signal': board[chosen]['signal'],
+        'cwic_vc_sel_tag': board[chosen]['tag'], 'cwic_vc_sel_audited': 1, 'cwic_vc_sel_true_q': 1,
+        'cwic_vc_sel_true_bub': 1, 'cwic_vc_sel_is_home': 1, 'cwic_vc_preview_usd': board[chosen]['usd_m'],
+        'cwic_vc_preview_cash': 1.234, 'cwic_vc_preview_fee': 0.019, 'cwic_vc_cap_room': 41.5,
+        'cwic_vc_last_result': 8, 'cwic_vc_last_cash': 1.234, 'cwic_vc_last_fee': 0.019, 'cwic_vc_sum_cost': 3.71,
+        'cwic_vc_sum_mark': 5.48, 'cwic_vc_sum_moic': 1.48, 'cwic_vc_sum_realised': 2.2, 'cwic_vc_cnt_ipo': 1,
+        'cwic_vc_cnt_ma': 2, 'cwic_vc_cnt_wo': 3, 'cwic_vc_ui_k': 4.1, 'cwic_vc_last_exit_id': board[0]['id'],
+        'cwic_vc_last_exit_mult': 6.4, 'cwic_vc_covert_exposure': 31}
+    held = board[:3]
+    arrays = {
+        'cwic_vc_deal_id': [d['id'] for d in board], 'cwic_vc_deal_hub': [d['hub'] for d in board],
+        'cwic_vc_deal_sector': [d['sector'] for d in board], 'cwic_vc_deal_stage': [d['stage'] for d in board],
+        'cwic_vc_deal_tag': [d['tag'] for d in board], 'cwic_vc_deal_usd': [d['usd_m'] for d in board],
+        'cwic_vc_ui_deal_slots': [1, 2, 3, 4, 5], 'cwic_vc_pos_deal_id': [d['id'] for d in held],
+        'cwic_vc_pos_stage': [2, 3, 4], 'cwic_vc_pos_tag': [0, 2, 1], 'cwic_vc_ui_pos_cost': [1.2, 0.86, 1.65],
+        'cwic_vc_ui_pos_mark': [2.9, 0.43, 2.15], 'cwic_vc_ui_hubs': list(range(len(cfg['hubs']))),
+        'cwic_vc_hub_level': [3, 2, 2, 1, 1, 0, 0, 1, 1, 0, 0][:len(cfg['hubs'])],
+        'cwic_vc_hub_ipos': [14, 3, 2, 1, 0, 0, 0, 1, 0, 0, 0][:len(cfg['hubs'])]}
+    gvars = {'cwic_vc_era': 4, 'cwic_vc_climate': 71, 'cwic_vc_ipo_heat': 1.35}
+    return variables, arrays, gvars
+
+
 def workbench(skin):
     """One Workbench skin: its windows are named cwic_stock_<skin> plus the suffixes below."""
     return dict(
@@ -144,7 +179,11 @@ def workbench(skin):
         views={"quotes": ("_quotes", (), "cwic_stock_screen_rows"),
                "options": ("_options", ("cwic_stock_screen_options",), LISTED),
                "portfolio": ("_portfolio", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
-               "record": ("_record", ("cwic_stock_screen_history",), LISTED)})
+               "record": ("_record", ("cwic_stock_screen_history",), LISTED),
+               # the Venture view's three pages; each of its lists gives v itself
+               "venture": ("_venture", ("cwic_stock_screen_venture",), None),
+               "venture_holdings": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_port"), None),
+               "venture_hubs": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_hubs"), None)})
 
 
 STYLES = {
@@ -236,6 +275,10 @@ def main():
     arrays["cwic_stock_position_gain_usd"] = [gain * 1000 / (k / fp.SCALE) for gain in arrays["cwic_stock_position_gains"]]
     arrays["cwic_stock_week_changes"] = arrays["cwic_stock_screen_returns"]
     arrays.update(opt_arrays)
+    vc_variables, vc_arrays, vc_gvars = venture_state(args.bookmark)
+    variables.update(vc_variables)
+    arrays.update(vc_arrays)
+    gvars.update(vc_gvars)
     # By default the list is shown one row down, so both of its arrows are drawn.
     listed = arrays["global.cwic_stock_listed_slots"]
     page = style["rows"]

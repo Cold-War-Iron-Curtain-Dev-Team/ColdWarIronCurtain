@@ -1,13 +1,19 @@
-# UI controller effects for Page 400 (P400 VENTURE) inside cwic_stock_teletext.
-# Subpages:
-#   P401 DEALS     (default; neither cwic_vc_sub_port nor cwic_vc_sub_hubs set)
-#   P402 PORTFOLIO (cwic_vc_sub_port)
-#   P403 HUBS      (cwic_vc_sub_hubs)
+# UI controller effects for the Venture view of the Workbench stock screen (windows cwic_stock_wb1_venture
+# and cwic_stock_wb2_venture, written by _tools/stock_market/build_workbench.py).
+# Its pages:
+#   Deals    (default; neither cwic_vc_sub_port nor cwic_vc_sub_hubs set)
+#   Holdings (cwic_vc_sub_port)
+#   Hubs     (cwic_vc_sub_hubs)
 
+# The Venture view exists only in the two Workbench looks. If the ledger is the look now, by date or by
+# the player's choice, Workbench 1.x is brought up; the screen's look gadget goes back to the ledger.
 cwic_vc_open_terminal_direct = {
-	cwic_stock_open_finance_screen = yes
 	clr_country_flag = cwic_stock_ui_force_classic
-	set_country_flag = cwic_stock_ui_force_teletext
+	if = {
+		limit = { NOT = { cwic_stock_use_workbench = yes } }
+		set_country_flag = cwic_stock_ui_force_wb1
+	}
+	cwic_stock_open_finance_screen = yes
 	cwic_stock_click_venture = yes
 }
 
@@ -98,7 +104,7 @@ cwic_vc_screen_refresh = {
 	cwic_vc_read_k = yes
 	set_variable = { cwic_vc_ui_k = cwic_vc_k }
 
-	# Refresh P402 Portfolio display arrays & KPI totals
+	# Refresh the Holdings page's display arrays & KPI totals
 	clear_array = cwic_vc_ui_pos_cost
 	clear_array = cwic_vc_ui_pos_mark
 	set_temp_variable = { cwic_vc_tot_mark = 0 }
@@ -120,7 +126,7 @@ cwic_vc_screen_refresh = {
 		set_variable = { cwic_vc_sum_moic = { value = cwic_vc_tot_mark divide = cwic_vc_active_cost_total } }
 	}
 
-	# Refresh P403 Hubs static index array (0..10)
+	# Refresh the Hubs page's static index array (0..10)
 	if = {
 		limit = { NOT = { check_variable = { cwic_vc_ui_hubs^num = 11 } } }
 		clear_array = cwic_vc_ui_hubs

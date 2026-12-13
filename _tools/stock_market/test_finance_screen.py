@@ -1,5 +1,6 @@
 """Exercise the Finance screen's catalogue and order bindings against the shipped game scripts."""
 
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -110,7 +111,8 @@ class FinanceScreenTest(unittest.TestCase):
         layout = get(script("interface/CWIC_Stock_Market_Workbench.gui"), "guiTypes")
         windows = {get(w, "name"): w for w in getall(layout, "containerWindowType")}
         known = {name for path in ("common/scripted_effects/CWIC_Stock_Market_Screen.txt",
-                                   "common/scripted_effects/CWIC_Stock_Market_Workbench.txt")
+                                   "common/scripted_effects/CWIC_Stock_Market_Workbench.txt",
+                                   "common/scripted_effects/CWIC_Venture_Capital_Screen.txt")
                  for name, _, _ in script(path)}
         gfx = script("interface/CWIC_Stock_Market_Workbench.gfx")
         fonts = {get(font, "name") for font in getall(get(gfx, "bitmapfonts"), "bitmapfont")}
@@ -128,7 +130,7 @@ class FinanceScreenTest(unittest.TestCase):
         for skin in ("wb1", "wb2"):
             root = "cwic_stock_" + skin
             shape = []
-            for suffix in ("", "_quotes", "_options", "_portfolio", "_record", "_venture_stub"):
+            for suffix in ("", "_quotes", "_options", "_portfolio", "_record", "_venture"):
                 gui = get(guis, root + suffix)
                 self.assertIsNotNone(gui, root + suffix)
                 self.assertEqual(get(get(gui, "ai_enabled"), "always"), "no")
@@ -185,51 +187,75 @@ class FinanceScreenTest(unittest.TestCase):
             ((1991, 1, 1), {"cwic_stock_ui_force_wb1"}, {"cwic_stock_teletext_era", "cwic_stock_wb2_era"}, "wb1"),
             ((1950, 1, 1), {"cwic_stock_ui_force_wb1"}, set(), "wb1"),
             ((1950, 1, 1), {"cwic_stock_ui_force_wb2"}, set(), "wb2"),
-            # the Venture page still has the Teletext frame, whatever the look
-            ((1980, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_stock_teletext_era", "cwic_vc_ui_mounted"}, "teletext"),
-            ((1950, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_vc_ui_mounted"}, "teletext"),
-            ((1980, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_stock_teletext_era"}, "wb1"),
+            # the Venture view is one of the Workbench screen's own: it does not change the look
+            ((1980, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_stock_teletext_era", "cwic_vc_ui_mounted"}, "wb1"),
+            ((1995, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_vc_ui_mounted"}, "wb2"),
+            ((1950, 1, 1), {"cwic_stock_screen_venture", "cwic_stock_ui_force_wb1"}, {"cwic_vc_ui_mounted"}, "wb1"),
         ]
         for date, flags, gflags, want in cases:
             state = State(date=date, flags=flags | open_screen, gflags=gflags | {"cwic_stock_market_open"},
                           vars={"show_finance": 1})
             evaluator = Eval(Triggers(), state)
-            shown = {"wb1": evaluator.one("cwic_stock_ui_wb1", "=", "yes", state),
-                     "wb2": evaluator.one("cwic_stock_ui_wb2", "=", "yes", state),
-                     "teletext": evaluator.one("cwic_stock_use_teletext", "=", "yes", state),
+            shown = {"wb1": evaluator.one("cwic_stock_look_wb1", "=", "yes", state),
+                     "wb2": evaluator.one("cwic_stock_look_wb2", "=", "yes", state),
                      "ledger": all(evaluator.one(key, op, value, state) for key, op, value in ledger
                                    if key in ("NOT", "not"))}
             self.assertEqual([look for look, on in shown.items() if on], [want], (date, flags, gflags))
+        # each Workbench window asks the trigger of its own look
+        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
+        for skin in ("wb1", "wb2"):
+            self.assertEqual(get(get(get(guis, "cwic_stock_" + skin), "visible"), "cwic_stock_look_" + skin), "yes")
 
-    def test_teletext_gui_era_milestones_and_vc_hook(self):
-        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")
-        for name in ("cwic_stock_teletext", "cwic_stock_tt_quotes", "cwic_stock_tt_options",
-                     "cwic_stock_tt_books", "cwic_stock_tt_venture_stub"):
-            gui = get(guis, name)
-            self.assertIsNotNone(gui, name)
-            self.assertEqual(get(get(gui, "ai_enabled"), "always"), "no")
-        # Parse Teletext GUI and GFX to confirm valid Paradox script syntax
-        tt_gui = script("interface/CWIC_Stock_Market_Teletext.gui")
-        tt_windows = {get(w, "name") for w in getall(get(tt_gui, "guiTypes"), "containerWindowType")}
-        self.assertTrue({"cwic_stock_teletext", "cwic_stock_tt_quotes", "cwic_stock_tt_options",
-                         "cwic_stock_tt_books", "cwic_stock_tt_venture_stub"}.issubset(tt_windows))
-        tt_gfx = script("interface/CWIC_Stock_Market_Teletext.gfx")
-        self.assertEqual(len(getall(get(tt_gfx, "bitmapfonts"), "bitmapfont")), 3)
-        # Verify Teletext scripted loc selectors
-        blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
-        selectors = {get(block, "name"): getall(block, "text") for block in blocks}
-        self.assertIn("GetCWICTeletextPageNum", selectors)
-        self.assertIn("GetCWICTeletextWire", selectors)
-        self.assertEqual(len(selectors["GetCWICTeletextWire"]), 9)
-        # Verify Era milestones script is pure ASCII and monotonic
+    def test_the_teletext_screen_is_gone_and_the_venture_view_binds_to_its_module(self):
+        for path in ("interface/CWIC_Stock_Market_Teletext.gui", "interface/CWIC_Stock_Market_Teletext.gfx",
+                     "gfx/interface/stock_market/teletext", "interface/CWIC_Venture_Capital.gui",
+                     "common/scripted_guis/CWIC_Venture_Capital_Screen.txt"):
+            self.assertFalse((MOD / path).exists(), path)
+        # Nothing reads a Teletext window, sprite, font, text key or look any more. The global flag of the
+        # 1974 milestone keeps its name, cwic_stock_teletext_era.
+        gone = re.compile(r"cwic_stock_teletext(?!_era)|cwic_stock_tt_|GFX_cwic_tt_|CWIC_tt_|GetCWICTeletext"
+                          r"|teletext_(?:16|18|title)|cwic_stock_use_teletext|cwic_stock_ui_force_teletext")
+        for folder, pattern in (("common", "*/CWIC_Stock_Market*.txt"), ("common", "*/CWIC_Venture_Capital*.txt"),
+                                ("interface", "CWIC_Stock_Market*.g*"), ("localisation/english", "CWIC_Stock_Market*.yml"),
+                                ("localisation/english", "CWIC_Venture_Capital*.yml")):
+            for path in sorted((MOD / folder).glob(pattern)):
+                with self.subTest(file=path.name):
+                    self.assertIsNone(gone.search(path.read_text(encoding="utf-8-sig")))
         era_text = (MOD / "common/scripted_effects/CWIC_Stock_Market_Era.txt").read_text(encoding="utf-8")
         self.assertTrue(era_text.isascii())
         self.assertIn("cwic_stock_teletext_era", era_text)
-        # Verify VC integration stub exists in screen effects
+        self.assertIn("cwic_stock_wb2_era", era_text)
+
+        # The Venture view: the module's effects open it, and its gates and texts are the module's own.
         effects = script("common/scripted_effects/CWIC_Stock_Market_Screen.txt")
+        self.assertEqual(get(get(effects, "cwic_stock_click_venture"), "cwic_vc_on_open"), "yes")
         self.assertIsNotNone(get(effects, "cwic_vc_on_open"))
-        self.assertIsNotNone(get(effects, "cwic_stock_click_venture"))
-        self.assertIsNotNone(get(effects, "cwic_stock_click_toggle_ui"))
+        direct = get(script("common/scripted_effects/CWIC_Venture_Capital_Screen.txt"), "cwic_vc_open_terminal_direct")
+        self.assertEqual([name for name, _, _ in direct],
+                         ["clr_country_flag", "if", "cwic_stock_open_finance_screen", "cwic_stock_click_venture"])
+        self.assertEqual(get(get(direct, "if"), "set_country_flag"), "cwic_stock_ui_force_wb1")
+        triggers = {name for path in ("common/scripted_triggers/CWIC_Venture_Capital_Triggers.txt",
+                                      "common/scripted_triggers/CWIC_Stock_Market_Screen.txt")
+                    for name, _, _ in script(path)}
+        native = {"check_variable", "has_country_flag", "has_global_flag", "NOT"}
+        keys = set()
+        for name in ("CWIC_Stock_Market_l_english.yml", "CWIC_Venture_Capital_l_english.yml"):
+            text = (MOD / "localisation/english" / name).read_text(encoding="utf-8-sig")
+            keys |= set(re.findall(r'^ ([\w.]+):\d* "', text, re.M))
+        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
+        layout = (MOD / "interface/CWIC_Stock_Market_Workbench.gui").read_text(encoding="utf-8")
+        for key in set(re.findall(r'(?:text|buttonText|pdx_tooltip) = "([^"]+)"', layout)):
+            self.assertIn(key, keys | {"CLOSE"})
+        for skin in ("wb1", "wb2"):
+            view = get(guis, "cwic_stock_%s_venture" % skin)
+            self.assertEqual({get(entry, "array") for _, _, entry in get(view, "dynamic_lists")},
+                             {"cwic_vc_ui_deal_slots", "cwic_vc_pos_deal_id", "cwic_vc_ui_hubs"})
+            for name, _, body in get(view, "triggers"):
+                for trigger, _, _ in body:
+                    self.assertIn(trigger, triggers | native, name)
+            clicks = {name: body[0][0] for name, _, body in get(view, "effects")}
+            self.assertEqual(len(clicks), 13)
+            self.assertTrue(all(effect.startswith("cwic_vc_click_") for effect in clicks.values()))
 
 
 if __name__ == "__main__":
