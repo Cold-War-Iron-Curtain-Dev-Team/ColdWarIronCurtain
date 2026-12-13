@@ -117,6 +117,28 @@ A one-unit grant was entirely offered under normal policy. A diagnostic `min_exp
 
 **Decision.** Keep the production path unchanged. Next test whether a buyer can receive exactly one usable unit without increasing domestic production or offers and whether a seller can reserve it once. Use matched saves, fixed staffing, normal export laws and a reload. Require a rule-specific AI control and separate CG accounting before cutover. The test did not cover native zero-cost purchases, human controls, transport, Disabled or 1980.
 
+### B5. Negative resource costs: exact quantities, incomplete market isolation
+
+Three isolated 1949 starts: Full with `min_export = -1` applied to existing countries on day 1, Full with normal offers, and Disabled with native trade intact. No AI define changes. Both Full fixtures used B4's zero-civ Singapore and removed compensation on the three test tags. Set `country_resource_cost_steel` to minus the order in Singapore and plus the order in the USA. These are fresh starts, not identical AI histories.
+
+| Order | Singapore produced | Offered normally | Usable normally | Usable with offers suppressed | US production with suppression |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 1 | 0 | 1 | 9,987 |
+| 5 | 5 | 4 | 1 | 5 | 9,983 |
+| 12 | 12 | 9 | 3 | 12 | 9,976 |
+
+Usable means produced less offered, before consumption. Singapore had zero steel imports. Both sets of results held at `local_resources_factor` 0 and +0.50 (days 6/10/13 and 22/25/28). With offers suppressed, the five-unit order met five units of demand; twelve left seven spare. Staffed lines with saved speed received 1/4, 4/4 and 4/4 respectively. The fallback of granting six and charging one produced six at baseline and nine in the boosted normal-offer run, missing the target of five.
+
+**Reload and withdrawal.** Reloaded the active 5 June save. Reapplying twelve on day 14 did not stack. Cancellation on day 17 took effect by day 18 in both runs: Singapore returned to zero production and a five-unit shortage, US production to 9,988. US consumption diverged by two on day 19. The loader reported errors in the plaintext save, including upgrade and AI strategy data. Only the observed economic counters passed, not full save equivalence.
+
+**Remaining conflicts:**
+
+- With the same 1,000 steel cost shock, AI Japan imported zero steel under suppression, 168 with normal offers and 192 for 24 CIC in Disabled on day 6. Disabled retained 139 native routes then. This tests continued trading, not complete rule parity.
+- Suppression still allowed Belgium to receive 32 aluminium from its subject DOC for one CIC. Check `extra_trade_to_overlord_factor` in `common/autonomous_states/Protectorate.txt` separately. The day 9 save also contained 72 CG routes requesting 165 CIC and delivering zero, gone by day 10. Suppressing offers does not disable order creation.
+- Day 10 Singapore consumed all five steel while `cwic_res_steel_pool` also held five. `IC_Consumer_Goods.txt:1714–1728` starts from production plus imports. This proves overlapping availability, not a second completed consumption. Negative costs count as production; exclude receipts from domestic output and resale.
+
+**Next test:** retain signed costs in the sandbox. Isolate subject privileges and scripted CG orders under Full only, then reserve CG inputs from the same physical balance before releasing supply to native lines. Require no duplicate routes, no second allocation and an unchanged Disabled control. Do not ship blanket export suppression.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -179,4 +201,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
 
-**Next decision:** use B4 to assess an alternative delivery mechanism before any production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** resolve B5's market isolation and allocation conflicts before any production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
