@@ -2,7 +2,7 @@
 
 [Specification](economy_industrial_capacity_spec.md) · [Phase 1 evidence](economy_phase_1_audit.md) · [Interface contracts](economy_phase_1_5_handoff.md)
 
-Design baseline, not a gameplay change. A and D define the proposed accounting rules independently of the delivery mechanism. B records offline findings and the experiments needed before selecting that mechanism. The outstanding interface review does not block this work. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
+Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
 ## A. Accounting standard
 
@@ -60,7 +60,7 @@ Reconcile the external cash change by merchandise, services, income/transfers, f
 
 ### B1. What the installed game and mod establish
 
-This is an offline source audit. No live import, native cancellation, convoy allocation or resource injection was performed. The installed reference index lacked wiki pages. Absence of a documented effect is not proof of impossibility. The Phase 1 saves establish the existing accounting baseline, not the behaviour of a replacement.
+This section covers source evidence only. Absence of a documented effect is not proof of impossibility. The Phase 1 saves establish the existing accounting baseline; see B4 for the separate experiment.
 
 | Question | Evidence | Consequence |
 |---|---|---|
@@ -89,6 +89,33 @@ Use disposable test starts after approval. No changes to the review prototype or
 For a non-stock resource, compare **rates for the same interval**. Domestic origin net of extraction costs = domestic allocation + export allocation + unallocated remainder. Within the export allocation, availability = initial allocation − active unshipped reservations − dispatched quantity. Do not subtract an existing native withholding and its matched reservation twice. Unsold withheld output stays withheld unless a defined law refund returns it once. A buyer receives delivered, not dispatched, quantity. No inventory carry for an expired rate.
 
 For stock goods, ending on-hand = opening + completed production + receipts − domestic use − dispatches − local losses. Free stock excludes active unshipped holds. Track goods in transit separately: opening transit + dispatches − arrivals − transit losses = closing transit. Reconcile seller, carrier and buyer in the same physical unit. One delivered unit can feed one destination; a CG input allocation and a military line cannot spend it independently.
+
+### B4. First in-game experiment: reject direct one-for-one modifiers
+
+HOI4 1.20.2.0.25c1, 23 May 1949, hands-off USA, AI Singapore and Japan. Two fresh starts with temporary overlays, not a forked save. Removed Singapore's industrial complex, disabled trade compensation on the three test tags and used `country_resource_steel` for the buyer and `country_resource_cost_steel` for the seller. Day 1 is 23 May. Read country counters daily at 22:00 and production lines in forced plaintext saves the next morning. The test runner's intentional failure checkpoints generated the saves. Discarded an earlier run where logging overwrote the cost input.
+
+**Numeric envelope.** Both signs of 0.00001, 0.0005, 0.001, 0.16799, 0.3334, 19,823.89566, 50,000, 100,000, 1,000,000, 2,000,000, 2,200,000, 5,000,000 and 10,000,000 survived literal assignment and all 13 baseline saves. Adding 0.00001 then subtracting the original returned 0.00001. Doubling then halving returned the original in both variable effects and inline math. These are tested samples, not overflow limits. Reload, repeated settlement and non-exact conversion remain open under A2.
+
+**Buyer.** Singapore reported zero total, free, project and compensation civs and zero steel imports on days 2–41. The last two columns sum steel `amount` and `need` on staffed lines with saved speed. They do not measure total national demand.
+
+| Day | Offer policy | Applied | Produced | Offered | National balance | On lines | Still needed |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 6 | Normal | 1 | 1 | 1 | −5 | 0 | 4 |
+| 10, 13 | Normal | 12 | 14 | 10 | −1 | 4 | 0 |
+| 17 | Normal | 0 | 0 | 0 | −5 | 0 | 4 |
+| 25 | Reduced | 0 | 0 | 0 | −5 | 0 | 4 |
+| 29 | Reduced | 1 | 1 | 0 | −4 | 1 | 3 |
+| 33, 36 | Reduced | 5 | 6 | 0 | +1 | 4 | 0 |
+| 39 | Reduced | 0 | 0 | 0 | −5 | 0 | 4 |
+| 41 | Normal | 0 | 0 | 0 | −5 | 0 | 4 |
+
+A one-unit grant was entirely offered under normal policy. A diagnostic `min_export = -0.70` on days 23–39 let that unit reach line 258: two active factories, steel 0/2 supplied on day 25 and 1/2 on day 29. Speed rose from 0.97110 to 1.06499; efficiency also changes, so this is not an isolated throughput estimate. Five units produced six even without offers. Do not change national export policy to deliver a contract.
+
+**Seller and reversal.** From day 13 to 15, withdrawing the US cost of 12 restored production from 9,976 to 9,988, offers from 6,983 to 6,992 and domestic balance from 2,882 to 2,885 at unchanged consumption of 111. Only three domestic units returned. On day 14 the modifier had changed but the counters still showed the previous rate. Reapplying 12 on day 11 and five on day 34 did not stack. Singapore's basic CG balance moved from +1 to −8 after the first withdrawal; its produced and offered counters had already changed across monthly close. No proof of CG coverage, unique allocation or GDP neutrality.
+
+**AI.** Apply a 1,000 steel cost to Japan on days 4–20. With the normal tradeable factory fraction, Japan bought 168 steel from the USA for 21 CIC on 27 May. With only `NAI.TRADEABLE_FACTORIES_FRACTION` changed from 0.8 to 0, Japan imported none at day 6. Across all countries the day 13 saves contained 60 steel routes versus zero. The zero setting still left 49 CG routes costing 109 CIC. This global setting cannot preserve Disabled independently or prevent all second purchases.
+
+**Decision.** Keep the production path unchanged. Next test whether a buyer can receive exactly one usable unit without increasing domestic production or offers and whether a seller can reserve it once. Use matched saves, fixed staffing, normal export laws and a reload. Require a rule-specific AI control and separate CG accounting before cutover. The test did not cover native zero-cost purchases, human controls, transport, Disabled or 1980.
 
 ## D. Contract and settlement design
 
@@ -152,4 +179,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
 
-**Next decision:** approve a disposable numeric and delivery experiment, not the production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** use B4 to assess an alternative delivery mechanism before any production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
