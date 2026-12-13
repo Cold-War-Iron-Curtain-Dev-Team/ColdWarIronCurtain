@@ -1,0 +1,430 @@
+# CWIC Venture Capital Historical & Gameplay Events (1950-2004).
+# Traces VC from Frank Wisner's OPC proprietaries and patrician merchant banks (1949-1975)
+# through Sand Hill Road, ERISA, Israel's Yozma, Netscape, In-Q-Tel (1999), the Dot-Com Crash,
+# and the 2004 Google IPO.
+
+add_namespace = cwic_vc
+
+# 1950: Frank Wisner's Proprietary Playbook (OPC / Wall Street / Civil Air Transport)
+country_event = {
+	id = cwic_vc.1
+	title = cwic_vc.1.t
+	desc = cwic_vc.1.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	# Authorize the Wisner Proprietary Channel (1950-1975)
+	option = {
+		name = cwic_vc.1.a
+		set_country_flag = cwic_vc_covert_channel_authorized
+		add_timed_idea = {
+			idea = cwic_vc_wisner_proprietary_network
+			days = 1460
+		}
+		add_to_variable = { cwic_vc_covert_exposure = 12 }
+		clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+		custom_effect_tooltip = cwic_vc.1.a.tt
+	}
+
+	# Restrict federal backing to overt dual-use defense technology only
+	option = {
+		name = cwic_vc.1.b
+		set_global_flag = cwic_vc_wisner_refused
+		add_political_power = 35
+		add_stability = 0.02
+		custom_effect_tooltip = cwic_vc.1.b.tt
+	}
+}
+
+# 1957: The Traitorous Eight & Arthur Rock's Memo (Fairchild Semiconductor & DEC)
+country_event = {
+	id = cwic_vc.2
+	title = cwic_vc.2.t
+	desc = cwic_vc.2.d
+	picture = GFX_report_event_generic_research_lab
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.2.a
+		add_tech_bonus = {
+			name = cwic_vc_fairchild_bonus
+			bonus = 0.50
+			uses = 1
+			category = hardware_tech
+		}
+		if = {
+			limit = { owns_state = 378 controls_state = 378 }
+			378 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 1958: Sputnik & The Small Business Investment Act (SBICs) -> Era 2
+country_event = {
+	id = cwic_vc.3
+	title = cwic_vc.3.t
+	desc = cwic_vc.3.d
+	picture = GFX_report_event_physics_lab_01
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.3.a
+		add_timed_idea = {
+			idea = cwic_vc_sbic_leverage
+			days = 1825
+		}
+		if = {
+			limit = { check_variable = { global.cwic_vc_hub_level^0 < 2 } }
+			set_variable = { global.cwic_vc_hub_level^0 = 2 }
+		}
+		custom_effect_tooltip = cwic_vc.3.a.tt
+	}
+
+	option = {
+		name = cwic_vc.3.b
+		add_political_power = 40
+	}
+}
+
+# 1959: Draper, Gaither & Anderson -- Limited Partnerships Arrive in Palo Alto
+country_event = {
+	id = cwic_vc.4
+	title = cwic_vc.4.t
+	desc = cwic_vc.4.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.4.a
+		add_political_power = 20
+		add_tech_bonus = {
+			name = cwic_vc_dga_bonus
+			bonus = 0.35
+			uses = 1
+			category = computing_tech
+		}
+	}
+}
+
+# 1967: The Ramparts Magazine Disclosures (CIA Foundation Conduits Exposed)
+country_event = {
+	id = cwic_vc.5
+	title = cwic_vc.5.t
+	desc = cwic_vc.5.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	# Damage control when covert exposure is high
+	option = {
+		name = cwic_vc.5.a
+		trigger = { check_variable = { cwic_vc_covert_exposure > 39 } }
+		add_political_power = -65
+		add_stability = -0.03
+		add_timed_idea = {
+			idea = cwic_vc_ramparts_blowback
+			days = 365
+		}
+		subtract_from_variable = { cwic_vc_covert_exposure = 15 }
+		clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+	}
+
+	# Clean record / modest exposure
+	option = {
+		name = cwic_vc.5.b
+		trigger = { NOT = { check_variable = { cwic_vc_covert_exposure > 39 } } }
+		add_political_power = -15
+	}
+}
+
+# 1972: 3000 Sand Hill Road (Kleiner Perkins & Sequoia Capital)
+country_event = {
+	id = cwic_vc.6
+	title = cwic_vc.6.t
+	desc = cwic_vc.6.d
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.6.a
+		add_political_power = 25
+		if = {
+			limit = { owns_state = 378 controls_state = 378 }
+			378 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+}
+
+# 1975: The Church Committee Reckoning (Permanent End of 1950-1975 Covert Proprietary Channel)
+country_event = {
+	id = cwic_vc.7
+	title = cwic_vc.7.t
+	desc = cwic_vc.7.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	# Severe fallout if proprietary exposure remained high
+	option = {
+		name = cwic_vc.7.a
+		trigger = { check_variable = { cwic_vc_covert_exposure > 29 } }
+		add_political_power = -80
+		add_stability = -0.04
+		add_timed_idea = {
+			idea = cwic_vc_church_committee_fallout
+			days = 540
+		}
+		cwic_vc_force_church_divestiture = yes
+		custom_effect_tooltip = cwic_vc.7.tt
+	}
+
+	# Orderly institutional divestment if exposure was wound down
+	option = {
+		name = cwic_vc.7.b
+		trigger = { NOT = { check_variable = { cwic_vc_covert_exposure > 29 } } }
+		add_political_power = -20
+		cwic_vc_force_church_divestiture = yes
+		custom_effect_tooltip = cwic_vc.7.tt
+	}
+}
+
+# 1976: Genentech & The Biotech Gamble
+country_event = {
+	id = cwic_vc.8
+	title = cwic_vc.8.t
+	desc = cwic_vc.8.d
+	picture = GFX_report_event_generic_research_lab
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.8.a
+		add_tech_bonus = {
+			name = cwic_vc_biotech_bonus
+			bonus = 0.50
+			uses = 1
+			category = chemistry
+		}
+	}
+}
+
+# 1978-1979: Steiger Capital Gains Cut & ERISA Prudent Man Rule -> Era 4
+country_event = {
+	id = cwic_vc.9
+	title = cwic_vc.9.t
+	desc = cwic_vc.9.d
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+
+	# Open pension funds to venture capital (Historical)
+	option = {
+		name = cwic_vc.9.a
+		set_variable = { global.cwic_vc_hub_level^0 = 3 }
+		add_timed_idea = {
+			idea = cwic_vc_erisa_capital_flood
+			days = 1825
+		}
+		custom_effect_tooltip = cwic_vc.9.a.tt
+	}
+
+	# Keep strict fiduciary limits on pension risk assets
+	option = {
+		name = cwic_vc.9.b
+		add_stability = 0.03
+		add_political_power = 45
+	}
+}
+
+# 1980: Apple & Genentech Debut on Wall Street (World News)
+news_event = {
+	id = cwic_vc.10
+	title = cwic_vc.10.t
+	desc = cwic_vc.10.d
+	picture = GFX_news_event_cwic_o_pc_mass_market
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.10.a
+		trigger = { original_tag = USA }
+	}
+	option = {
+		name = cwic_vc.10.b
+		trigger = { NOT = { original_tag = USA } }
+	}
+}
+
+# 1984: The PC & Disk-Drive Shakeout (First Commercial VC Winter)
+country_event = {
+	id = cwic_vc.11
+	title = cwic_vc.11.t
+	desc = cwic_vc.11.d
+	picture = GFX_report_event_cwic_o_apple_garage
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.11.a
+		add_political_power = -15
+	}
+}
+
+# 1993: Israel's Yozma Initiative (Silicon Wadi Hub Launch)
+country_event = {
+	id = cwic_vc.12
+	title = cwic_vc.12.t
+	desc = cwic_vc.12.d
+	picture = GFX_report_event_generic_research_lab
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.12.a
+		if = {
+			limit = { check_variable = { global.cwic_vc_hub_level^4 < 2 } }
+			set_variable = { global.cwic_vc_hub_level^4 = 2 }
+		}
+		add_timed_idea = {
+			idea = cwic_vc_yozma_boom
+			days = 1825
+		}
+		if = {
+			limit = { owns_state = 454 controls_state = 454 }
+			454 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = office_park level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	option = {
+		name = cwic_vc.12.b
+		add_political_power = 30
+	}
+}
+
+# 1995: Netscape Goes Public -- The Dot-Com Mania Begins (World News)
+news_event = {
+	id = cwic_vc.13
+	title = cwic_vc.13.t
+	desc = cwic_vc.13.d
+	picture = GFX_news_event_cwic_stk_1_nasdaq_1971
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.13.a
+		trigger = { original_tag = USA }
+	}
+	option = {
+		name = cwic_vc.13.b
+		trigger = { NOT = { original_tag = USA } }
+	}
+}
+
+# 1999: In-Q-Tel -- The CIA Returns Overtly to Sand Hill Road (Full-Circle Wisner Callback)
+country_event = {
+	id = cwic_vc.14
+	title = cwic_vc.14.t
+	desc = cwic_vc.14.d
+	picture = GFX_report_event_physics_lab_01
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.14.a
+		set_global_flag = cwic_vc_in_q_tel_active
+		add_timed_idea = {
+			idea = cwic_vc_in_q_tel_charter
+			days = 1825
+		}
+		custom_effect_tooltip = cwic_vc.14.a.tt
+	}
+
+	option = {
+		name = cwic_vc.14.b
+		add_political_power = 25
+	}
+}
+
+# 1999: Irrational Exuberance (Dot-Com Peak Warning)
+country_event = {
+	id = cwic_vc.15
+	title = cwic_vc.15.t
+	desc = cwic_vc.15.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.15.a
+		add_political_power = 15
+	}
+}
+
+# 2000: NASDAQ Plunges from 5,048 -- The Dot-Com Bubble Bursts (World News)
+news_event = {
+	id = cwic_vc.16
+	title = cwic_vc.16.t
+	desc = cwic_vc.16.d
+	picture = GFX_news_event_cwic_stk_7_black_monday_1987
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.16.a
+		trigger = { original_tag = USA }
+	}
+	option = {
+		name = cwic_vc.16.b
+		trigger = { NOT = { original_tag = USA } }
+	}
+}
+
+# 2004: Google's Dutch-Auction IPO -- Dawn of Web 2.0 (World News Capstone)
+news_event = {
+	id = cwic_vc.17
+	title = cwic_vc.17.t
+	desc = cwic_vc.17.d
+	picture = GFX_news_event_cwic_o_windows_sweeps
+	major = yes
+	show_major = { CWIC_news_world = yes }
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.17.a
+		trigger = { original_tag = USA }
+	}
+	option = {
+		name = cwic_vc.17.b
+		trigger = { NOT = { original_tag = USA } }
+	}
+}
+
+# Dynamic Gameplay Event: Landmark 5x+ Portfolio IPO Windfall
+country_event = {
+	id = cwic_vc.50
+	title = cwic_vc.50.t
+	desc = cwic_vc.50.d
+	picture = GFX_report_event_generic_factory
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.50.a
+	}
+}
+
+# Dynamic Gameplay Event: Dot-Com Crash Portfolio Write-Down
+country_event = {
+	id = cwic_vc.51
+	title = cwic_vc.51.t
+	desc = cwic_vc.51.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+
+	option = {
+		name = cwic_vc.51.a
+	}
+}

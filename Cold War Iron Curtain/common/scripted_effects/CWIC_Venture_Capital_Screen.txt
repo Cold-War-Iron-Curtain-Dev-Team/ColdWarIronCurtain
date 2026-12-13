@@ -1,0 +1,189 @@
+# UI controller effects for Page 400 (P400 VENTURE) inside cwic_stock_teletext.
+# Subpages:
+#   P401 DEALS     (default; neither cwic_vc_sub_port nor cwic_vc_sub_hubs set)
+#   P402 PORTFOLIO (cwic_vc_sub_port)
+#   P403 HUBS      (cwic_vc_sub_hubs)
+
+cwic_vc_open_terminal_direct = {
+	cwic_stock_open_finance_screen = yes
+	clr_country_flag = cwic_stock_ui_force_classic
+	set_country_flag = cwic_stock_ui_force_teletext
+	cwic_stock_click_venture = yes
+}
+
+cwic_vc_build_deal_rows = {
+	clear_array = cwic_vc_ui_deal_slots
+	set_temp_variable = { cwic_vc_page = 5 }
+	set_temp_variable = { cwic_vc_last_top = global.cwic_vc_deal_id^num }
+	subtract_from_temp_variable = { cwic_vc_last_top = cwic_vc_page }
+	if = { limit = { check_variable = { cwic_vc_screen_top > cwic_vc_last_top } } set_variable = { cwic_vc_screen_top = cwic_vc_last_top } }
+	if = { limit = { check_variable = { cwic_vc_screen_top < 0 } } set_variable = { cwic_vc_screen_top = 0 } }
+
+	set_temp_variable = { cwic_vc_end = cwic_vc_screen_top }
+	add_to_temp_variable = { cwic_vc_end = cwic_vc_page }
+	if = { limit = { check_variable = { cwic_vc_end > global.cwic_vc_deal_id^num } } set_temp_variable = { cwic_vc_end = global.cwic_vc_deal_id^num } }
+
+	set_temp_variable = { cwic_vc_cnt = cwic_vc_end }
+	subtract_from_temp_variable = { cwic_vc_cnt = cwic_vc_screen_top }
+	for_loop_effect = {
+		end = cwic_vc_cnt
+		value = cwic_vc_ri
+		set_temp_variable = { cwic_vc_at = cwic_vc_screen_top }
+		add_to_temp_variable = { cwic_vc_at = cwic_vc_ri }
+		add_to_array = { cwic_vc_ui_deal_slots = cwic_vc_at }
+	}
+	set_variable = { cwic_vc_rows_below = global.cwic_vc_deal_id^num }
+	subtract_from_variable = { cwic_vc_rows_below = cwic_vc_end }
+}
+
+cwic_vc_screen_refresh = {
+	if = {
+		limit = { NOT = { has_global_flag = cwic_vc_ready } }
+		cwic_vc_init = yes
+	}
+	if = {
+		limit = { NOT = { has_country_flag = cwic_vc_ui_inited } }
+		set_country_flag = cwic_vc_ui_inited
+		set_variable = { cwic_vc_ticket_tier = 1 }
+		set_variable = { cwic_vc_screen_slot = 0 }
+		set_variable = { cwic_vc_screen_top = 0 }
+	}
+	# Clamp selected slot to active deal board
+	if = {
+		limit = { check_variable = { global.cwic_vc_deal_id^num > 0 } }
+		if = {
+			limit = { NOT = { check_variable = { cwic_vc_screen_slot < global.cwic_vc_deal_id^num } } }
+			set_variable = { cwic_vc_screen_slot = 0 }
+		}
+		set_variable = { cwic_vc_sel_deal_id = global.cwic_vc_deal_id^cwic_vc_screen_slot }
+		set_variable = { cwic_vc_sel_signal = global.cwic_vc_deal_signal^cwic_vc_screen_slot }
+		set_variable = { cwic_vc_sel_tag = global.cwic_vc_deal_tag^cwic_vc_screen_slot }
+		set_temp_variable = { cwic_vc_hub_idx = global.cwic_vc_deal_hub^cwic_vc_screen_slot }
+		cwic_vc_check_hub_owner = yes
+		set_variable = { cwic_vc_sel_is_home = cwic_vc_hub_is_mine }
+
+		set_temp_variable = { cwic_vc_slot = cwic_vc_screen_slot }
+		set_temp_variable = { cwic_vc_tier = cwic_vc_ticket_tier }
+		cwic_vc_price_investment = yes
+		set_variable = { cwic_vc_preview_usd = cwic_vc_p_usd }
+		set_variable = { cwic_vc_preview_cash = cwic_vc_p_cash }
+		set_variable = { cwic_vc_preview_fee = { value = cwic_vc_p_fee divide = 1000 } }
+		set_variable = { cwic_vc_preview_result = cwic_vc_p_result }
+	}
+	else = {
+		set_variable = { cwic_vc_sel_deal_id = 0 }
+		set_variable = { cwic_vc_preview_result = 4 }
+	}
+
+	cwic_vc_build_deal_rows = yes
+
+	# Refresh 3% GDP cap room & k-factor readout
+	cwic_vc_read_cap_limit = yes
+	set_variable = { cwic_vc_cap_room = cwic_vc_cap_limit }
+	subtract_from_variable = { cwic_vc_cap_room = cwic_vc_active_cost_total }
+	clamp_variable = { var = cwic_vc_cap_room min = 0 }
+	divide_variable = { cwic_vc_cap_room = 1000 }
+
+	cwic_vc_read_k = yes
+	set_variable = { cwic_vc_ui_k = cwic_vc_k }
+
+	# Refresh P402 Portfolio display arrays & KPI totals
+	clear_array = cwic_vc_ui_pos_cost
+	clear_array = cwic_vc_ui_pos_mark
+	set_temp_variable = { cwic_vc_tot_mark = 0 }
+	for_loop_effect = {
+		end = cwic_vc_pos_deal_id^num
+		value = cwic_vc_pi
+		set_temp_variable = { cwic_vc_pc = { value = cwic_vc_pos_cost^cwic_vc_pi divide = 1000 } }
+		set_temp_variable = { cwic_vc_pm = { value = cwic_vc_pos_mark^cwic_vc_pi divide = 1000 } }
+		add_to_array = { cwic_vc_ui_pos_cost = cwic_vc_pc }
+		add_to_array = { cwic_vc_ui_pos_mark = cwic_vc_pm }
+		add_to_temp_variable = { cwic_vc_tot_mark = cwic_vc_pos_mark^cwic_vc_pi }
+	}
+	set_variable = { cwic_vc_sum_cost = { value = cwic_vc_active_cost_total divide = 1000 } }
+	set_variable = { cwic_vc_sum_mark = { value = cwic_vc_tot_mark divide = 1000 } }
+	set_variable = { cwic_vc_sum_realised = { value = cwic_vc_realised_total divide = 1000 } }
+	set_variable = { cwic_vc_sum_moic = 1 }
+	if = {
+		limit = { check_variable = { cwic_vc_active_cost_total > 0 } }
+		set_variable = { cwic_vc_sum_moic = { value = cwic_vc_tot_mark divide = cwic_vc_active_cost_total } }
+	}
+
+	# Refresh P403 Hubs static index array (0..6)
+	if = {
+		limit = { NOT = { check_variable = { cwic_vc_ui_hubs^num = 7 } } }
+		clear_array = cwic_vc_ui_hubs
+		for_loop_effect = {
+			end = 7
+			value = cwic_vc_hi
+			add_to_array = { cwic_vc_ui_hubs = cwic_vc_hi }
+		}
+	}
+}
+
+# --- Button Click Handlers --------------------------------------------------
+
+cwic_vc_click_sub_deals = {
+	clr_country_flag = cwic_vc_sub_port
+	clr_country_flag = cwic_vc_sub_hubs
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_sub_port = {
+	clr_country_flag = cwic_vc_sub_hubs
+	set_country_flag = cwic_vc_sub_port
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_sub_hubs = {
+	clr_country_flag = cwic_vc_sub_port
+	set_country_flag = cwic_vc_sub_hubs
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_select_deal = {
+	set_variable = { cwic_vc_screen_slot = v }
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_rows_up = {
+	subtract_from_variable = { cwic_vc_screen_top = 1 }
+	cwic_vc_build_deal_rows = yes
+}
+
+cwic_vc_click_rows_down = {
+	add_to_variable = { cwic_vc_screen_top = 1 }
+	cwic_vc_build_deal_rows = yes
+}
+
+cwic_vc_click_tier_half = {
+	set_variable = { cwic_vc_ticket_tier = 0 }
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_tier_one = {
+	set_variable = { cwic_vc_ticket_tier = 1 }
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_tier_two = {
+	set_variable = { cwic_vc_ticket_tier = 2 }
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_invest = {
+	cwic_vc_execute_invest = yes
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_follow_on = {
+	set_temp_variable = { cwic_vc_pidx = i }
+	cwic_vc_execute_follow_on = yes
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_exit_pos = {
+	set_temp_variable = { cwic_vc_pidx = i }
+	cwic_vc_execute_secondary_exit = yes
+	cwic_vc_screen_refresh = yes
+}

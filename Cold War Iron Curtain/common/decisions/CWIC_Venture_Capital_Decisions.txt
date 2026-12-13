@@ -1,0 +1,103 @@
+CWIC_venture_capital_decisions = {
+	CWIC_vc_open_terminal = {
+		icon = generic_economy
+		cost = 0
+		days_re_enable = 0
+		available = { cwic_vc_enabled = yes }
+		complete_effect = {
+			hidden_effect = { cwic_vc_open_terminal_direct = yes }
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	# 1949-1975 Voluntary audit & wind-down of Covert Proprietary exposure before Ramparts / Church Committee
+	CWIC_vc_wind_down_proprietaries = {
+		icon = generic_political_discourse
+		cost = 35
+		days_re_enable = 180
+		visible = {
+			cwic_vc_enabled = yes
+			NOT = { has_global_flag = cwic_vc_church_committee_ban }
+			check_variable = { cwic_vc_covert_exposure > 0 }
+		}
+		complete_effect = {
+			subtract_from_variable = { cwic_vc_covert_exposure = 20 }
+			clamp_variable = { var = cwic_vc_covert_exposure min = 0 max = 100 }
+			custom_effect_tooltip = CWIC_vc_wind_down_tt
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	# Regional Hub Upgrade: Emerging (1) -> Mature (2)
+	CWIC_vc_upgrade_hub_mature = {
+		icon = generic_research
+		cost = 75
+		fire_only_once = yes
+		visible = {
+			cwic_vc_can_invest = yes
+			cwic_vc_is_hub_host = yes
+			OR = {
+				AND = { original_tag = USA check_variable = { global.cwic_vc_hub_level^0 = 1 } }
+				AND = { original_tag = ENG check_variable = { global.cwic_vc_hub_level^1 = 1 } }
+				AND = { OR = { original_tag = WGR original_tag = GER } check_variable = { global.cwic_vc_hub_level^2 = 1 } }
+				AND = { original_tag = JAP check_variable = { global.cwic_vc_hub_level^3 = 1 } }
+				AND = { original_tag = ISR check_variable = { global.cwic_vc_hub_level^4 = 1 } }
+				AND = { original_tag = CHI check_variable = { global.cwic_vc_hub_level^5 = 1 } }
+				AND = { original_tag = PRC check_variable = { global.cwic_vc_hub_level^6 = 1 } }
+			}
+		}
+		available = {
+			check_variable = { currentMoney > 0.5 }
+		}
+		complete_effect = {
+			set_temp_variable = { money_change_temp = -0.5 }
+			cwic_change_money = yes
+			if = { limit = { original_tag = USA } set_variable = { global.cwic_vc_hub_level^0 = 2 } }
+			else_if = { limit = { original_tag = ENG } set_variable = { global.cwic_vc_hub_level^1 = 2 } }
+			else_if = { limit = { OR = { original_tag = WGR original_tag = GER } } set_variable = { global.cwic_vc_hub_level^2 = 2 } }
+			else_if = { limit = { original_tag = JAP } set_variable = { global.cwic_vc_hub_level^3 = 2 } }
+			else_if = { limit = { original_tag = ISR } set_variable = { global.cwic_vc_hub_level^4 = 2 } }
+			else_if = { limit = { original_tag = CHI } set_variable = { global.cwic_vc_hub_level^5 = 2 } }
+			else_if = { limit = { original_tag = PRC } set_variable = { global.cwic_vc_hub_level^6 = 2 } }
+			custom_effect_tooltip = CWIC_vc_upgrade_hub_mature_tt
+		}
+		ai_will_do = { factor = 0 }
+	}
+
+	# Regional Hub Upgrade: Mature (2) -> Premier (3) (available from Era 4 / 1979+)
+	CWIC_vc_upgrade_hub_premier = {
+		icon = generic_research
+		cost = 120
+		fire_only_once = yes
+		visible = {
+			cwic_vc_can_invest = yes
+			cwic_vc_is_hub_host = yes
+			check_variable = { global.cwic_vc_era > 3 }
+			OR = {
+				AND = { original_tag = USA check_variable = { global.cwic_vc_hub_level^0 = 2 } }
+				AND = { original_tag = ENG check_variable = { global.cwic_vc_hub_level^1 = 2 } }
+				AND = { OR = { original_tag = WGR original_tag = GER } check_variable = { global.cwic_vc_hub_level^2 = 2 } }
+				AND = { original_tag = JAP check_variable = { global.cwic_vc_hub_level^3 = 2 } }
+				AND = { original_tag = ISR check_variable = { global.cwic_vc_hub_level^4 = 2 } }
+				AND = { original_tag = CHI check_variable = { global.cwic_vc_hub_level^5 = 2 } }
+				AND = { original_tag = PRC check_variable = { global.cwic_vc_hub_level^6 = 2 } }
+			}
+		}
+		available = {
+			check_variable = { currentMoney > 1.5 }
+		}
+		complete_effect = {
+			set_temp_variable = { money_change_temp = -1.5 }
+			cwic_change_money = yes
+			if = { limit = { original_tag = USA } set_variable = { global.cwic_vc_hub_level^0 = 3 } }
+			else_if = { limit = { original_tag = ENG } set_variable = { global.cwic_vc_hub_level^1 = 3 } }
+			else_if = { limit = { OR = { original_tag = WGR original_tag = GER } } set_variable = { global.cwic_vc_hub_level^2 = 3 } }
+			else_if = { limit = { original_tag = JAP } set_variable = { global.cwic_vc_hub_level^3 = 3 } }
+			else_if = { limit = { original_tag = ISR } set_variable = { global.cwic_vc_hub_level^4 = 3 } }
+			else_if = { limit = { original_tag = CHI } set_variable = { global.cwic_vc_hub_level^5 = 3 } }
+			else_if = { limit = { original_tag = PRC } set_variable = { global.cwic_vc_hub_level^6 = 3 } }
+			custom_effect_tooltip = CWIC_vc_upgrade_hub_premier_tt
+		}
+		ai_will_do = { factor = 0 }
+	}
+}
