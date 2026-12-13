@@ -1,0 +1,155 @@
+# Monetary trade: Phase 2 preparation
+
+[Specification](economy_industrial_capacity_spec.md) · [Phase 1 evidence](economy_phase_1_audit.md) · [Interface contracts](economy_phase_1_5_handoff.md)
+
+Design baseline, not a gameplay change. A and D define the proposed accounting rules independently of the delivery mechanism. B records offline findings and the experiments needed before selecting that mechanism. The outstanding interface review does not block this work. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
+
+## A. Accounting standard
+
+### A1. Use explicit units, not historical dollar labels
+
+Adopt **one existing raw treasury point as one domestic accounting unit (D)** for that country and **one raw reserve point as one external settlement unit (X)**. Preserve numeric balances at adoption, including outstanding debt. X is the common market numeraire, not a claim about the dollar value of the reserves. D is country-specific. Compare bilateral amounts in X, never by adding countries' D balances. Historical price calibration and the display denomination remain separate decisions. No inferred million-to-billion migration.
+
+`common/scripted_effects/StartupMoney.txt:4–12,362` says millions and clamps the initial stock to 5–50,000. `IC_Economic_Scripted_Effects.txt:1082` says billions. The Finance displays and ×1,000 copies do not reconcile those comments. A redenomination would also require debt, events, grants, costs and thresholds to migrate together. Until calibrated, label the unit, keep raw values in the ledger and convert only at a named boundary.
+
+| Quantity | Unit and period | Rule |
+|---|---|---|
+| `grossdomesticproduct` | Real output units/year at a fixed reference price basis | Preserve each bookmark's measured starting level. Use `/12` once for a monthly base. Never post GDP as cash or use PPP as an exchange rate. |
+| Domestic nominal base | D/month | For new nominal projections only: annual real output / 12 × domestic price index × base D per real unit. Set both factors to 1 at the chosen start for compatibility, not for historical comparison. Do not change existing tax or spending routines in Phase 2. |
+| `currentMoney`, `currentDebt` | D at a date | Treasury and outstanding domestic-book principal. Record the original currency and remaining foreign principal separately for external loans. A converted memorandum value is not another liability. |
+| `CWIC_fx_reserves` | X at a date | Liquid external stock. Separate encumbered X, restricted clearing and undrawn credit. No resetting the stock on a trade refresh. |
+| Income, expenses, service and external flows | D/month or X/month, as labelled | Sum dated postings. `IncomeCheck` precedes debt service; `display_balance` includes it. Include off-cycle postings in stock reconciliation, not a second deduction. |
+| Native commodity | One engine resource unit available for a named interval | A recurring rate, not a warehouse. One unit supplied for a month is one unit-month. Replace or expire the previous rate. Never accumulate it as physical stock each day. |
+| CG | Native unit-month by category, or explicit inventory units where the item supports storage | No automatic conversion between a resource, a production point, a finished unit and a factory. Name the conversion and consumer in the registry before enabling it. |
+| Goods, freight, insurance | X per billed unit or unit-month | Store the price basis and period. Quote services to their own beneficiaries. Never divide an already monthly quote by 12. |
+| Exchange and inflation | `e = D per X`, positive; price indices dimensionless | D cost = X due × payer e. Seller proceeds use seller e. D budget converted to X divides by e. No reciprocal ambiguity. Inflation rates are fractions per stated period; a 2% month multiplies an index by 1.02. |
+
+For initial **comparison quotes** only, use `e = 1` at both starts and `P_X = global.<item>BasePrice / 1000` for the ten currently valued goods. This reproduces the uncapped legacy import valuation (`IncomeGenerator.txt:1271–1376`); it does not prove parity, a historical FX rate or a coal price. No second `/1000`. Before live cutover, approve the opening FX conversion, the policy source for changes to e and the price series for each item. A missing or nonpositive rate blocks a monetary quote. A free transfer needs explicit aid terms.
+
+Lock the unit price, FX rate and delivery window for each accepted batch. A floating or indexed renewal requires a new quote and affordability check. A future X liability remains in X; revalue its displayed D equivalent at the current rate without posting cash. Do not inflate a current market price a second time. Historical observations must carry currency, physical unit, date, nominal/real basis, reference year and deflator; convert to a common basis once. No fabricated continuous series between starts.
+
+### A2. Precision and settlement policy
+
+**Known:** game `documentation/script_concept_documentation.md:190` specifies fixed-point arithmetic for math expressions. The audit contains five-place save readings (1980 USA GDP 19,823.89566; 1949 Kuwait 0.16799), and `IC_Financial_Scripted_Effects_for_Content.txt:138` uses 0.00001. These observations do not establish exact arithmetic resolution, overflow behaviour or maximum safe intermediate. The startup clamp is a policy value, not an engine limit. Do not infer money precision from a modifier's tooltip decimals.
+
+**Proposed:** settle to 0.001 X and 0.001 D, with signed residuals carried per agreement, currency and beneficiary. Keep input precision until calculating a batch total. Round to nearest tick, ties away from zero, once per payable leg. Compute the amount once and mirror that same X amount on both sides. Round each domestic conversion separately. Reverse a posted amount by reference, never by recomputing at today's rate. Compare holds against the payable amount, not a rounded display. Do not store an entire national balance as an integer tick count.
+
+- Minimum tradable quantity: one whole native unit. For each positive commercial sale require at least one settlement tick after aggregation. If a one-unit quote cannot meet that threshold, aggregate over a declared billing interval or revise the unit scale before enabling the item. Do not silently give away goods, round every order up or force a larger lot. Prohibit zero-value paid legs after conversion. Exact zero is valid for aid, not missing prices.
+- Example: three X invoices of 0.3334 carry +0.0004, −0.0002 and +0.0002 after postings of 0.333, 0.334 and 0.333. At termination retain the final sub-tick difference in a reported rounding reconciliation, not spendable funds. Allocate any split-payment remainder deterministically by largest fractional remainder then stable beneficiary ID. The sum paid must equal the invoice.
+- Keep fractions in calculations, percentages in presentation. For quantities larger than a safe product, split into bounded chunks, carry the remainder and round once at invoice close. Avoid `GDP × 1000`, multiplying by a percentage before normalising it, and summing every national stock in a single world variable. An out-of-range quote must fail before mutation; no clamping balances to hide overflow.
+
+**Numeric proof required in an isolated game test:** compare literal, addition, multiplication, division, inline math, script variable and save/reload results for ±0.00001, ±0.0005, ±0.001, 0.3334, 0.16799, 19,823.89566 and 50,000. Verify repeated small debits against the largest stock, negative reversals and conversion round trips. Probe increasing positive and negative magnitudes and products on disposable variables only; record the last exact safe value per operation, not just the final display. Bound all proposed products, aggregates and residuals against the measured envelope with headroom. If sub-tick carry or the required range fails, change the representation before implementation. Do not use production balances to probe overflow.
+
+### A3. Closing identities
+
+```
+free D = posted treasury − open public D holds
+free X = posted reserves − open X holds
+closing treasury = opening treasury + posted D receipts − posted D outlays
+closing reserves = opening reserves + posted X receipts − posted X payments
+ending principal = opening principal + draws − principal repaid − explicit write-offs
+```
+
+A hold is not an outlay. Negative free funds after a shock signal a funding gap; stop discretionary reservations and resolve commitments by priority. Never create a positive balance by flooring after delivery. Domestic printing cannot cover an X shortfall. Reserve cover is free X divided by expected monthly X import payments; no payable imports means not applicable.
+
+Pay particular attention to `IC_Economic_Scripted_Effects.txt:1011–1019`: peg drain currently subtracts reserves then floors at zero. Reconcile the actual funded drain and report unmet intervention, not a fictitious full payment. Do not silently repurpose a display refresh as an account mutation.
+
+Reconcile the external cash change by merchandise, services, income/transfers, financing and intervention. Record delivered but unpaid goods as a payable/receivable, not immediate reserve income. Record prepaid goods as an advance until delivery. Clearing entries are non-cash. Show revaluations, write-offs and rounding separately. Preserve peg intervention, inflation-related FX operations and off-pulse costs such as COMECON dues in their actual accounts. Identify an explicit external counterparty for every payment leaving the modelled countries. A private transaction can change national FX without changing public cash.
+
+## B. Native trade feasibility
+
+### B1. What the installed game and mod establish
+
+This is an offline source audit. No live import, native cancellation, convoy allocation or resource injection was performed. The installed reference index lacked wiki pages. Absence of a documented effect is not proof of impossibility. The Phase 1 saves establish the existing accounting baseline, not the behaviour of a replacement.
+
+| Question | Evidence | Consequence |
+|---|---|---|
+| Can a buyer with no civilian factory import? | Game `documentation/effects_documentation.md:3152–3159` describes `create_import` only as creating trade. CWIC `common/resources/00_resources.txt:5–60` sets 0.125 CIC per raw unit and 0.20–0.25 per CG unit. Native deals round up to at least one factory. Game `modifiers_documentation.md:4655,5029` lists cost modifiers, not a documented no-payment mode. | Do not treat a request, a lower rate or a compensating offsite civ as a zero-civ success. No supported independent payment override established. Test zero total and zero free separately. |
+| Can a script supply a production line? | Game `modifiers_documentation.md` lists `country_resource_<Resource>` and `country_resource_cost_<Resource>`. CWIC `common/dynamic_modifiers/0_dynamic_modifiers.txt:231–233,256–266` uses both families; `IC_dynamic_modifiers.txt:960–961` pairs CG production and cost. | First candidate: constant country supply and cost modifiers with replaceable amounts. Verify net usable supply, refresh timing, export leakage, demand and actual line progress. A tooltip change alone fails. |
+| Can the seller be depleted once? | Game `effects_documentation.md:2057–2073` changes **state production**, even when temporary. `:4597–4609` grants rights to state resources, not a fixed contract quantity. Existing market refunds and `min_export` remove or return supply before a sale. | Partition a seller's pre-trade rate into domestic, reserved, shipped and unsold portions. Do not charge an already withheld unit again. Prefer country adjustments over changing deposits or rights. Never let imported supply become new domestic output or an automatic re-export. |
+| Can individual deals be queried or cancelled? | Game `dynamic_variables_documentation.md:777–790` exposes country surplus, consumed, exported, imported and produced by item. In CWIC exported means offered, not sold. `send_embargo` and `break_embargo` are partner-level effects. No per-deal cancellation or shipment receipt found in the installed effect list. | National deltas cannot attribute a partial delivery to a seller. A custom Cancel button must not promise native cancellation. Isolate or drain existing native deals before cutover; otherwise block migration. |
+| Can shipping be retained? | Game `common/defines/00_defines.lua:335,432–434` couples trade convoys to range and disruption. Game `dynamic_variables_documentation.md:217–222,847–848` exposes country `convoy_threat` (0–1), convoys destroyed **by** that country, and port constructions. | None is the surviving fraction of a specific route. Native transport needs verified route data. Hybrid fallback: separately budget land and overseas flows; use a calibrated aggregate only after testing port access, available merchant shipping and disruption. Do not deduct losses twice or claim native interception. |
+| Can AI buying be disabled independently? | Game `00_defines.lua:2414–2417` limits tradeable factories and describes AI cancellation below a delivery fraction. `IncomeGenerator.txt:1251–1258` gates scripted raw automation for humans; `IC_Consumer_Goods.txt:1214–1410` also admits AI. | No per-country native AI off switch established. Global defines affect Disabled too. Turning off scripted auto-buy or hiding a button does not isolate native AI. Inspect unobserved AI tags and human controls, not observer mode alone. |
+| Will the UI and CG agree? | `common/on_actions/00_on_actions.txt:5–13,79–84` separates daily compensation/display from the world tick. `IC_Consumer_Goods.txt:1344–1358,1455` reads native imports, offers and surplus for coverage. `:615,1714–1725` builds five input pools from **produced plus imported**; `:958–990` spends steel from that pool. | A seller cost modifier may shrink surplus without reducing the CG pool. A buyer grant may appear as production, not imports. Trace each counter before supplying any scripted delta. Reconcile production, CG, domestic GDP, offer lists, native tooltip and custom ledger separately. |
+
+### B2. Decision and experiment order
+
+**Test a hybrid first; do not select it yet.** Finance and contracts remain scripted. Attempt native consumption through paired country modifiers without creating a native purchase. A fully native delivery path wins only if it also proves zero payment, attribution, isolation and cancellation. A fully scripted market can supply script-only goods; it is not a replacement for native industrial inputs unless a working bridge exists. If no bridge passes, retain the current route and compensation and report a blocked cutover. Do not run parallel payable markets for the same item.
+
+Use disposable test starts after approval. No changes to the review prototype or normal playset are required now. For each run keep a control and a single-change variant from the same paused save. Record the bookmark, rule, tag, AI status, laws, active native deals, buyer/seller, item and intended result. Save before action, after the first refreshed daily tick, at monthly close, after cancellation and after reload. Keep both parties' readings and the UI/log evidence; do not infer line progress from a budget delta.
+
+1. **Baseline and payment.** Test one steel unit with a real shortage, no stock buffer and no other changes. Compare positive free civs, all civs busy, and a synthetic zero-total-civ buyer. Phase 1 Singapore has one civ, not zero. Track free, allocated, project and offsite civs, construction progress, CG compensation and native deal count. Reject even temporary factory use. Verify a line with a binding shortage separately if the zero-civ fixture cannot produce.
+2. **Bridge.** With no native contract, apply a one-unit buyer supply rate and matched seller withdrawal for one interval. Test two export laws, withheld versus spare domestic supply, and one raw input plus one finished CG category. Compare `resource`, `resource_produced`, `resource_imported`, `resource_exported`, `resource_consumed`, CG pools, line shortage and per-tick output against control. Repeat an unchanged refresh and reload, then expire it. The original balances must return without a residual, compounding, duplicate offer, GDP rise or second buyer benefit.
+3. **Exclusivity.** Give two buyers one contested unit. Reverse processing order. Attempt a manual native deal, an AI purchase and a scripted automatic purchase against the same seller. Test cancellation, a pre-existing native order, embargo and lost seller control. Check that the vanilla UI cannot create a second purchase in Full and remains usable in Disabled. Include existing focus imports and CG promises from the Phase 1 audit. Failure to isolate any buyer blocks cutover.
+4. **Transport.** Compare adjacent land, open sea, unavailable ports, reduced shipping, disrupted route and restored access. Record actual convoy usage, native deliveries and availability of script signals. Verify no overseas penalties on a land agreement and no phantom imports during blockade. If only aggregate signals are usable, approve an explicit aggregate capacity model before promising overseas delivery.
+5. **Regression.** Repeat the passing route at both starts and both rules. Disabled must have no new financial holds, modifiers or AI changes. Reconcile B3 and D across a reload. Keep the world refresh in the existing UNS monthly owner; test country iteration order before relying on same-month prices.
+
+### B3. Supply reconciliation
+
+For a non-stock resource, compare **rates for the same interval**. Domestic origin net of extraction costs = domestic allocation + export allocation + unallocated remainder. Within the export allocation, availability = initial allocation − active unshipped reservations − dispatched quantity. Do not subtract an existing native withholding and its matched reservation twice. Unsold withheld output stays withheld unless a defined law refund returns it once. A buyer receives delivered, not dispatched, quantity. No inventory carry for an expired rate.
+
+For stock goods, ending on-hand = opening + completed production + receipts − domestic use − dispatches − local losses. Free stock excludes active unshipped holds. Track goods in transit separately: opening transit + dispatches − arrivals − transit losses = closing transit. Reconcile seller, carrier and buyer in the same physical unit. One delivered unit can feed one destination; a CG input allocation and a military line cannot spend it independently.
+
+## D. Contract and settlement design
+
+### D1. Ownership and identity
+
+One authoritative record per agreement. Buyer and seller views are indexes into it, not independently writable copies. Trade owns matching, physical reservations, dispatch and delivery. Finance alone owns holds, clearing, cash, FX and liabilities. The destination consumer owns the application receipt. UI and AI submit the same requests. A callback running in another country scope must resolve the recorded parties rather than assuming the current country pays.
+
+| Record | Required fields and lifetime |
+|---|---|
+| Request / quote | Stable request ID, buyer, payer, intended use, item, quantity, minimum acceptable fill, priority, supplier, route, price components, unit/currency, access and supply revision, expiry. Preview is disposable. Persist submitted requests until resolved; duplicate submissions return the existing result. |
+| Agreement | Non-reused contract ID, parties including owners, carrier, insurer, sponsor and creditor where applicable; start, renewal and end dates; quantity basis, settlement channel, risk transfer, price lock, cancellation, grace and default terms. Persist while obligations remain. |
+| Batch | Contract ID + due period + sequence. Requested, accepted, held, dispatched, arrived, lost, applied, released and still due quantities; item, window, locked quote, exchange rates, hold IDs, actual delivery destination, failure reason and next review date. |
+| Posting | Batch ID + leg type + beneficiary + instalment or event sequence. Account, currency, signed amount, counterparty, effective date, receipt and reversal reference. Separate goods, freight, insurance, tax, aid, interest and principal. Save applied markers alongside amounts. |
+| Close | Last processed period, request cutoff, opening snapshot revision, per-party control totals and residuals. Retain open items and closed sequence markers across reload. Compact completed detail only after reconciliation and expiry of refund rights; never reuse an old ID. |
+
+Keep physical and financial status independent. A paid batch can be in transit; a delivered batch can be in arrears. An agreement may stop renewing while its last invoice remains collectible. A staged operation resumes at the first unapplied leg, not at the start of the batch. If a native effect has no reliable application receipt, do not repeat it on a guess: stop the affected contract and reconcile.
+
+### D2. Monthly sequence
+
+1. **Freeze input.** At a common cutoff include submitted orders, surviving contracts, access changes, previously closed production, stock, route capacity, opening balances and all outstanding holds. New requests after cutoff enter the next book. A click before matching creates a pending request, not guaranteed stock. Read the last complete snapshot if a country pulse runs before the global close.
+2. **Protect existing claims.** Apply due releases and legally required suspensions first. Protect firm commitments, overdue service and authorised essential expenditure before discretionary orders. If a shock invalidates a hold, stop the unfunded part before dispatch. A claim already earned becomes an arrear rather than disappearing. Do not spend expected receipts in the same matching pass.
+3. **Allocate deterministically.** Process existing contracted batches before new requests, then explicit priority and submission date. Within an equal group competing for the same seller/item, allocate whole units pro rata to feasible demand. Assign remainders by largest fractional share, then stable buyer and request ID. Process simultaneous pools by a published stable item/supplier key; reduce each buyer's remaining budget and route capacity as pools clear. Reallocate released quantities within that pool if a minimum fill fails. Reject an order whose required minimum exceeds availability. Never use country iteration order as priority.
+4. **Reserve together.** Recheck quote revision, access, expiry, eligible origin, remaining surplus, shipping and all payer limits. Calculate the largest whole quantity whose rounded invoice and fees fit, subject to the accepted minimum. Without partial-fill consent require the full quantity. Validate every leg before writing the batch; a rejected request creates no hold. Reserve goods, transport, public D where applicable, X or clearing headroom and any subsidy exactly once.
+5. **Dispatch and receive.** Consume the origin hold at dispatch, not again at arrival. Record actual service and transit loss. Apply the arrived quantity once to the named consumer or the approved rate bridge. Undispatched units remain available for a defined retry window or are released. Never replay missed non-stock months as physical inventory.
+6. **Post when due.** Default commercial terms: goods payable on confirmed arrival, freight on actual dispatch, premium when coverage attaches. Release the corresponding financial hold as each due leg posts. Credit seller and service providers by the same amounts debited to their payers. Prepaid, financed and clearing legs follow D3. Never apply the legacy sold ratio to an identified shipment.
+7. **Close and publish.** Reconcile A3 and B3, outstanding invoices, held funds, restricted balances and beneficiary totals. Publish immutable period results for Finance, Trade, CG and AI. Update histories once. A repeated close for that period must be a no-op. If a control fails, freeze new matching against the disputed balance and expose the mismatch; do not invent a balancing transfer.
+
+### D3. Payment and interruption rules
+
+| Case | Treatment |
+|---|---|
+| Public purchase | Hold the buyer's D appropriation and required X. On payment debit the treasury once and settle X once. Credit foreign X to the recipient economy. Credit domestic public proceeds only if the recipient is public. |
+| Private purchase | Check private purchasing capacity and FX access. No automatic treasury debit or public export receipt. Model private budget/receipts separately; only explicit taxes, royalties or subsidies affect public cash. Until a private demand budget exists, do not silently assume unlimited purchasing power. |
+| Subsidy or aid | Allocate the invoice among named payers before acceptance. A domestic subsidy shifts D incidence without a second national X transfer. External cash aid is either a funded transfer followed by a purchase or direct donor payment, never both. In-kind aid depletes donor goods without a commercial buyer invoice. |
+| Bilateral clearing | Keep mirrored partner balances in agreement units, with a named conversion and debit ceiling. Buyer debit equals partner credit. Reserve headroom; no X movement until explicit conversion or net settlement. Disallow third-party spending, automatic FX substitution and duplicate export receipts. |
+| Credit and borrowing | Supplier credit creates a payable and matching receivable, not an FX draw. Only the deposit and subsequent payments move X. A real external loan draw does move X and creates principal. Charge interest separately; only principal repayment reduces principal. Reuse loan ownership where appropriate; never service one debt through both ledgers. Full credit products belong to Phase 3. |
+| Partial, lost or late | Default seller bears loss before arrival. Lost units leave origin, never enter buyer supply and earn no goods payment under those terms. Carrier fees already earned remain due. A buyer-risk contract names the earlier title transfer; bill that portion once. Insurance claims are separate payments to the risk bearer, capped at the covered loss. |
+| Shortage or stale quote | Reject or resize before acceptance. A later seller shortfall suspends the undeliverable share, releases expired holds and offers a new quote for future periods. No automatic substitution at a higher price. |
+| Embargo, war or lost access | Stop new acceptance and affected dispatches immediately on revalidation. Quarantine in-transit goods until return, permitted delivery or recorded loss. Freeze prohibited payments as blocked obligations. Lifting restrictions revalidates availability; it does not replay cancelled batches. |
+| Cancellation and prepayment | Release only unused holds. A paid advance is an asset for the payer and a liability for the recipient. Apply it against delivered goods before billing a balance. Refund unused advances by a linked reversal less an explicit contractual penalty. Unpaid refunds remain claims. |
+| Default | After the contractual grace date, classify any permitted but unpaid due amount as overdue, suspend further unsecured deliveries and expose a repayment or restructuring decision. A blocked payment is distinct from unwilling default. Record agreed write-offs symmetrically. Neither default nor reload recreates consumed goods. |
+
+### D4. Arithmetic acceptance cases
+
+Independent examples, not calibration targets. Except where noted use public counterparties, `e_buyer = 2 D/X`, `e_seller = 3 D/X`, one-month terms and no opening holds. All transport recipients in these examples are external to buyer and seller.
+
+| Case | Inputs | Required result |
+|---|---|---|
+| Commercial sale | 8 units at 0.100 X, freight 0.020 X/unit, premium 0.040 X flat. Buyer opens with 5 D and 2 X. | Hold 2 D and 1 X; free 3 D and 1 X. On full performance release holds against payment. Seller receives 0.800 X and 2.400 seller D; carrier 0.160 X, insurer 0.040 X. No legacy 30% cap or second debit. |
+| Partial shipment | Same contract; dispatch 6, arrive 5, lose 1, cancel 2. Coverage attached. | Origin down 6, buyer up 5. Pay 0.500 + 0.120 + 0.040 = 0.660 X, debit 1.320 D. Release excess 0.340 X and 0.680 D. No payment for the lost unit. |
+| Budget limit | Buyer has 0.55 D and 1 X; price 0.100 X/unit, no fees, wants 3. | Two units cost 0.400 D and 0.200 X; three cost 0.600 D. Fill two only with consent, otherwise reject with zero holds. |
+| Rival buyers | A and B each request 4 of 5 available units at equal priority, same date and sufficient funds. A sorts first. | A receives 3, B receives 2 even when iterated B first. Zero surplus, no second export offer. |
+| Clearing | Debit ceiling 10, existing debit 8, request 3 at 1 clearing unit each. | At most 2 with consent. Closing debit 10, matching credit 10. No change to X or Western purchasing power. |
+| Advance and embargo | Prepay 1 X for 10 units. Four arrive before the remainder is cancelled. Refund permitted, no fee. | Recognise 0.400 X of goods and return 0.600 X. No second payment for the four. Repeating the cancellation or reloading changes nothing. |
+| Mixed payer | Private buyer owes 1 X; domestic government covers 25%. | Private incidence 1.500 D, public 0.500 D. National X falls by 1, not 1.25. An external donor paying the full invoice instead owes 1 X; buyer owes zero. |
+| Credit | Invoice 4 X, 25% deposit, no interest, 12 equal instalments. | Pay 1 X now; principal 3 X, no draw. Each 0.250 X instalment reduces both principal and X once. A missed payment stays owed. |
+
+### D5. Cutover controls
+
+Keep the existing production, native deals, market refunds, compensation and legacy budget path authoritative during comparison. A shadow calculation may record differences only, never spend or supply. Compare the current capped import debit, discounted exports and raw bill to the replacement by cause. Convert the old cap to an explicit affordability policy if retained; do not ship unpaid excess.
+
+Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
+
+**Next decision:** approve a disposable numeric and delivery experiment, not the production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
