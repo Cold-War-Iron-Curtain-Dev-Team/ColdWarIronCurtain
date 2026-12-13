@@ -1404,6 +1404,38 @@ country_event = {
     }
 }
 
+# After Chamdo falls: Lhasa decides whether to send a delegation to Peking
+country_event = {
+    id = TIB_CCW.7
+    title = TIB_CCW.7.t
+    desc = TIB_CCW.7.d
+    picture = GFX_PRC_Tibet4
+    fire_only_once = yes
+    is_triggered_only = yes
+
+    trigger = {
+        country_exists = PRC
+        is_subject = no
+        NOT = { has_war_with = PRC }
+        NOT = { has_global_flag = TIB_Seventeen_Point_Signed }
+    }
+
+    option = { # send the delegation
+        name = TIB_CCW.7.a
+        ai_chance = { base = 80 }
+        PRC = { country_event = { id = TIB_CCW.6 days = 30 } }
+    }
+    option = { # refuse; the PLA resumes the advance
+        name = TIB_CCW.7.b
+        ai_chance = {
+            base = 20
+            modifier = { factor = 0 is_historical_focus_on = yes }
+        }
+        set_country_flag = TIB_Seventeen_Point_Rejected
+        PRC = { country_event = { id = PRC_Tibet.5 days = 5 } }
+    }
+}
+
 # Seventeen-Point Agreement: the People's Republic answers Lhasa's signature
 country_event = {
     id = TIB_CCW.6
@@ -1421,6 +1453,11 @@ country_event = {
             limit = { has_war_with = FROM }
             white_peace = FROM
         }
+        PRC_settle_tibet_chamdo_region = yes
+        FROM = {
+            set_country_flag = TIB_Lost_Chamdo
+            keep_current_politics = yes
+        }
         set_autonomy = {
             target = FROM
             autonomous_state = autonomy_China_Local_Government
@@ -1428,7 +1465,12 @@ country_event = {
         FROM = {
             set_cosmetic_tag = TIB_PRC_liberation
             remove_ideas = Chinese_Opposiiton_and_Threatened_Existence
+            set_country_flag = Lhasa_Uprising_Precursor
             country_event = TIB_CCW.3
+            if = { # negotiated path ends at the same place as the war path
+                limit = { has_completed_focus = TIB_Compromise_Reached }
+                complete_national_focus = TIB_Annexation_of_Tibet
+            }
         }
         news_event = TIB_CCW.4
     }
@@ -1438,6 +1480,7 @@ country_event = {
             base = 10
             modifier = { factor = 0 is_historical_focus_on = yes }
         }
+        country_event = { id = PRC_Tibet.5 days = 5 }
         FROM = {
             set_country_flag = TIB_Seventeen_Point_Rejected
             country_event = TIB_CCW.5

@@ -2,7 +2,7 @@
 
 **Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
 
-Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked [Draft 04](economy_prototype.html). The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
+Status: agreed design direction, not implemented. Numerical weights and rates below are calibration candidates. Engine feasibility checks are called out separately. Paths are relative to `Cold War Iron Curtain/`.
 
 ## 1. What a country can afford and what it can produce
 
@@ -36,54 +36,13 @@ flowchart LR
     BUY --> STOCK
 ```
 
-### 1.1 Phase 1.5: interface design before implementation
-
-Open `docs/economy_prototype.html` locally in a browser. Keep this review copy self-contained and outside the mod. Use CWIC visual assets where portable. No runtime dependency on HTML, save files or online services. The final interface must fit native HOI4 controls, including at 1366×768. The existing `countryfinanceview` in `interface/Finance_Tab.gui` is a 624-wide scrolling panel; evaluate a wider report against that constraint before committing to a native layout.
-
-| Stage | Review deliverable |
-|---|---|
-| A — Navigation | One country and date context across Overview, Budget, Foreign exchange, Industry, Sectors, Trade, Arms market and World report. Route warnings to the relevant decision. |
-| B — Interactive draft | Compare the 11 audited economies at both starts. Keep raw observations separate from scenario assumptions, label units and show the source of derived numbers. |
-| C — Scenarios | Try a US allocation shift, Soviet bloc settlement, Ghanaian commodity shock, Kuwaiti concession and Singaporean import shortage. Include a failed purchase, cancellation and a comparison with a rival. |
-| D — Owner review | Walk through each task without instructions. Record confusing names, missing explanations, excessive clicks and low-resolution problems. Revise before approving a screen. |
-| E — Handoff | For each accepted field record owner, units, update time, saved versus derived status and visibility. For actions record gates, costs, AI equivalent, cancellation and failure feedback. Test any browser interaction that may lack a native equivalent. |
-
-Draft 04 uses two independent audited starts. Its prices, equal tax shares, exchange rate, delivery timings, project costs and credit terms are illustrative. Country switching, reset and reserve shocks are review tools. Native tax helpers enforce 5–95% in five-point increments, despite the prototype's 100% endpoint. Use the effective policy bounds and costs, not the browser defaults.
-
-**Architecture for review.** International Finance is the common entry point, not a ninth destination. Keep Overview, Budget, Foreign exchange and Industry in the existing scrolling panel. Give the sector tree, supplier price grid, procurement catalogue and annual report dedicated views with a return route. Retain direct Trade access. Verify the game's market entry before changing it. One accepted contract must appear consistently in every view; navigation, help and display refreshes never post money.
-
-The [native audit and field contracts](economy_phase_1_5_handoff.md) govern screen ownership, timing, units, visibility, controls to retain and native tests. Existing lists, graphs, pie segments and the economy guide provide reusable patterns. The trade overlay parent, scorer ordering, market isolation, UI scaling and hidden-window costs still need native proof. Browser review does not clear those gates.
-
-Close Phase 1.5 after the remaining developers have reviewed the prototype and any accepted changes are reflected in the layouts and contracts. Native runtime checks belong to the phase that implements each control.
-
-### 1.2 World Economic Report
-
-Publish a common annual snapshot after all countries close the same period. Cache rankings rather than sorting the world every frame. Support country search, region and bloc filters, rival comparison, current rank, annual rank movement and change since entry. Annual and decade reports should explain overtaking milestones. Distinguish global rank from filtered rank and show sample size. Tie equal values, exclude unavailable observations rather than treating them as zero, and mark new entrants and territorial breaks. Never splice the two independent bookmarks into a growth series.
-
-| Lens | Candidate comparisons |
-|---|---|
-| Size and growth | Constant-price GDP, per head, world share, annual and five-year growth, productivity |
-| Industry | Effective IC, manufacturing value added, modernisation, energy utilisation |
-| Finance and trade | FX, external debt, credit, import cover, exports, imports, balance and commodity concentration |
-| Living standards and resilience | HDI, consumption, unemployment, education, food and energy security |
-
-Separate national scale, development relative to starting conditions, and bloc strength. Sum additive measures once per member, weight ratios by their denominators and net internal trade. Show membership changes. Overlapping alliances and economic groups cannot be added together. A small country can lead on living standards or diversification without competing on GDP.
-
-For an optional end-of-campaign Cold War assessment, compare economic output, industrial and technological capability, international economic influence, military capability, diplomacy, living standards and stability. Show component scores and sensitivity to weights; avoid rewarding GDP repeatedly through correlated measures. No automatic winner, agreed weights or victory trigger in this stage. Assess whether the result explains a campaign before tying it to victory.
-
 ## 2. International Finance and settlement
 
 ### 2.1 One set of accounts
 
-[Phase 2 preparation: accounting, engine evidence and settlement](economy_phase_2_preparation.md) defines the proposed D/X accounting convention, delivery experiments, transaction lifecycle and worked acceptance cases. Use raw domestic and reserve points without redenomination for comparison. The historical scale, safe engine range and live conversion policy remain gates. No gameplay change or delivery architecture is approved by this preparation.
-
 Extend `common/scripted_guis/Finance_Tab.txt` and the existing `CWIC_fx_reserves` account. `IC_Economic_Scripted_Effects.txt` already initialises reserves and handles peg intervention; `IC_Inflation_Effect.txt` also draws on them. Reconcile those flows with the ledger before adding new debits. Preserve the existing reserve graph and show the monthly change by cause.
 
 Keep real output in annualised constant-price units, budget flows in monthly domestic money and external flows in monthly settlement currency. Document conversion from existing script units, price bases and exchange rates before calibrating. Historical PPP dollars are a comparison series, not dollars the treasury can spend. Convert annual flows once, never divide an outstanding balance by twelve.
-
-**Phase 1 accounting baseline.** The [audit](economy_phase_1_audit.md) reconciles raw save units, not real dollars. `grossdomesticproduct` is annual; divide by 12 once for monthly bases. `currentMoney`, `currentDebt` and `CWIC_fx_reserves` are separate stocks. `IncomeCheck` is monthly operating net; `display_balance` already deducts principal and interest. Only principal reduces debt. Include outside-pulse flows such as Soviet COMECON upkeep separately when reconciling cash. Do not post display refreshes or factory adjustments as money.
-
-Startup comments say millions; treasury helpers and UI labels say billions. The ×1,000 display copies and /1,000 trade valuations do not establish a currency conversion. Resolve the unit, price base and exchange convention before changing postings. Current trade already credits discounted exports and charges capped imports to domestic cash without settling FX. Replace those postings where appropriate rather than adding a second charge. Retain native delivery and compensation until the zero-civ and delivery tests pass.
 
 ```
 closing FX = opening FX
@@ -114,17 +73,6 @@ closing FX = opening FX
 A foreign-owned plant contributes domestic value added. Only the owner's remitted income leaves through the external account. Changing ownership alone must not create new production. Keep the existing nationalisation pressure mechanism.
 
 ## 3. Commodity trade
-
-**Scope for Phase 2.** Settle existing resources and consumer goods first. Keep the accounts independent of the six currently priced raw resources. For each traded item specify its unit, source of supply, delivery destination, price basis, transport requirement and settlement terms. A native resource has one supply path. A scripted commodity need not occupy a native resource slot. Reserve finite goods against inventory or committed production; measure services over a period rather than storing them in a warehouse.
-
-| Later use of the same accounts | What delivery means |
-|---|---|
-| Cocoa, coffee or other commercial crops | Reduce saleable harvest; credit only sales, not the whole crop |
-| Industrial inputs such as metallurgical coal | Release delivered quantities to an eligible process; imports cannot also count as domestic extraction |
-| Machinery and capital goods | Supply a named investment project; count imported equipment once, separately from domestic installation work |
-| Licences, training, tourism and financial services | Pay for access or services actually provided; no automatic freight charge, equipment stock or permanent capacity grant |
-
-Quotes must distinguish hard currency, agreed bilateral clearing and aid. A restricted clearing credit can offset eligible obligations only; it cannot fund unrelated hard-currency imports. Show the counterparty, outstanding balance, limit and terms for settling or carrying a deficit. This is an accounting requirement, not a requirement to build the full commodity catalogue or bloc system in Phase 2.
 
 **Decision Q5: replace vanilla civilian-factory settlement.** `cwic_update_trade_civ_neutrality` estimates factory use from imports and adjusts offsite factories and CG. Reimbursement cannot guarantee that a buyer with no spare factory can initiate a deal. Retire compensation, corresponding deductions from true factory totals and vanilla trade payments together when monetary trade takes over. No `IC_imports` or `IC_exports` term.
 
@@ -159,10 +107,6 @@ Record supplier, buyer, equipment model and generation, quantity, source, curren
 A quote becomes a contract only when the supplier reserves stock or commits future production and the buyer secures terms. Deduct physical stock once. Future batches cannot ship before production. Track paid and delivered amounts independently so embargoes, delays, partial fulfilment, arrears and cancellation have explicit outcomes. Release unused reservations and settle refunds or penalties on closure. No simultaneous resale of reserved stocks through the native market.
 
 AI buyers compare urgency, affordable monthly payments, reserve coverage, delivery time and diplomatic eligibility against domestic production. Sellers protect their own stock requirements. Verify model-specific transfers, stock reservation and native-market isolation before committing to the catalogue UI.
-
-### 4.1 Civilian capital contracts
-
-Reuse the reservation, payment and default rules for imported machinery, production licences and technical assistance. Distinguish the equipment supplier from the lender and operating company. A licence grants permission for its term; machinery must arrive, and engineers must train local staff. Show which milestones depend on each. If deliveries stop, preserve completed work and identify the missing inputs. Do not give domestic research, a completed plant or an equipment stockpile merely for signing.
 
 ## 5. State output, sectors and development
 
@@ -224,61 +168,13 @@ Concessions split royalties, profits and remittances. Only exports earn external
 | Infrastructure | Merge `state_infrastructure` and `infrastructure`; productivity, supply and damage exposure |
 | Power plants | Soft utilisation penalty for shortages; severe outages can halt affected production (Q1) |
 | Dockyards | Remain physical, coastal and vulnerable to damage (Q3) |
-| Extraction sites and processing capacity | Deposits constrain extraction. Locate refineries and processing in real states; develop steelmaking within industrial districts subject to §5.7. |
+| Extraction, refineries, steel and tungsten | Physical resources and processing margins |
 | Agricultural complexes | Food supply and agricultural output constrained by land and demand; no direct factory grant |
 | Office parks and tourism | Commercial, financial and visitor activity; preserve office gates for CG, expose tourism to instability and war |
 | Water, housing, schools and hospitals | Health, skills, migration capacity and workforce participation; water stays separate (Q6) |
 | Bases, fortifications, radar and nuclear sites | Existing strategic functions |
 
 Remove direct civilian and military factory construction in the reworked economy. Keep real targets for bombing and regional development. Rescale construction costs against net available construction after calibration.
-
-### 5.5 Sector specialisation and advancement
-
-The player chooses national investment priorities, major regional projects and partners. States distribute routine investment, jobs and maintenance according to local assets, skills, inputs and expected returns. Use the same allocation rules for the AI. A player should be able to pursue electronics exports without assigning individual buildings or adjusting every state's workforce each month.
-
-Keep broad building types. A building supplies space and capacity; specialisation determines the activity there. Several branches can coexist, and changing priorities directs new investment rather than converting existing plants for free. Track the mix at state or regional level where location matters, not per building level. Shares within a parent sector sum to one; a new branch must draw on available labour and capital.
-
-| Physical base | Development paths | Constraints and choices |
-|---|---|---|
-| Agricultural complexes | Staple crops, livestock and ranching, commercial crops, fisheries | Food security versus export receipts; land, water, feed, suitable fishing grounds and market access |
-| Industrial districts | Heavy industry and metallurgy, light manufacturing, chemicals, machinery, electronics | Input quality, reliable power, equipment, skills and access to customers |
-| Office parks | Commerce and distribution, finance, tourism, administration, scientific and technical services, later computing | Professional labour, education, institutions and stability; tourist receipts depend on visitors |
-
-Use shared advancement trees with national additions. **Research unlocks a method; investment puts it to work.** A country may also gain access through a licence, foreign investment or technical agreement. Each project names its host, prerequisites, domestic expenditure, FX obligations, construction needs, workforce, duration and measurable result. Reserve special projects for exceptional transformations. Ordinary upgrades compete for the investment budget. Focus rewards can fund or accelerate a milestone without awarding the same capacity twice.
-
-Example: an established steel industry can modernise existing furnaces, build an integrated works or obtain foreign machinery and training. Each route can lead to higher-grade output once equipment, power and skilled staff are in place. Expansion raises installed capacity; replacement improves the equipment already there. Neither automatically secures ore, customers or affordable fuel. An economy can retain older works alongside a modern export plant.
-
-Distinguish installed capacity, equipment modernity, workforce expertise, current utilisation and competitiveness. Use the first three to determine potential in §5.1, temporary shortages to constrain utilisation, and relative unit costs and quality to influence sales and new investment. Do not multiply GDP by five independent bonuses. Track capital vintage through a weighted measure of installed equipment, updated as investment enters service or old plant retires. A new decade advances the international frontier; it does not cut an unchanged plant's physical output overnight. Older plant can lose market share through relative labour, energy and maintenance costs. Avoid imposing the same cost again as a generic obsolescence penalty.
-
-Some branches need several sectors. Pharmaceutical production, for example, needs technical services, trained graduates and chemical manufacturing. Count each domestic contribution once, net of intermediates. Scientific offices can support adoption or research when staffed and funded; ordinary office construction gives no blanket research bonus.
-
-In the economy screen show sector shares, installed capacity, modernity, utilisation and the principal constraint. Let the player compare expansion against modernisation, see the next attainable milestones and inspect committed costs, progress and reasons for delays. Plans in §7 constrain these choices. Cache national totals and update project eligibility on relevant changes; avoid monthly checks for every possible branch in every state.
-
-### 5.6 Agricultural development
-
-Land reform, rural credit, cooperatives and commercial estates offer different routes to mechanisation, irrigation, improved varieties, cold storage and processing. Link fisheries to suitable waters and landing facilities. Distinguish increased yields from labour savings: workers released by mechanisation need accessible jobs, housing and training. Without them, record unemployment or underemployment rather than immediately granting industrial output.
-
-Represent regionally important export crops through shared commodity rules and geographic suitability. Examples include cocoa in Ghana, coffee in Brazil, sugar in Cuba, bananas in Central America, tea in South Asia, cotton in Egypt, and natural rubber and palm oil in Southeast Asia. Keep botanical rubber distinct from the current native `rubber` key used for food. Model only commodities that change a development or trade decision.
-
-A Ghanaian government could use cocoa sales to import machinery, expand local processing, diversify cultivation or support staple production. A world price fall reduces realised receipts and applicable taxes. The effect on imports and investment depends on export concentration, reserves, ownership and commitments. Do not also apply an automatic GDP loss for the same price shock. If beans are processed locally, subtract them from raw export availability and count only the additional processing margin.
-
-### 5.7 Resource geography, energy and steel
-
-Separate geological potential, surveyed and commercially recoverable deposits, installed extraction capacity, actual output and ownership. Surveying can reveal an eligible deposit, not create oil in an unsuitable state. Resource gathering operation (RGO) decisions check location, remaining development potential, control, funding and space. Domestic investors, state plans or concession holders can develop a site. Construction, damage, repair and control changes affect the physical asset; ownership determines payment rights under §5.2.
-
-**Engine test:** try a non-menu extraction building (`is_buildable = no`) placed through a state-targeted decision, following the dam precedent in `common/buildings/00_buildings.txt` and `common/decisions/SIA.txt`. Verify native queue progress, slot use, cancellation, AI access and deposit limits. Do not assume an arbitrary state trigger works in the building definition. Compare shared slots per substantial site against a geological cap with ordinary slots for processing and support. Small resource states must retain room to diversify. If native placement fails, test a costed RGO project with equivalent time, capacity and location constraints.
-
-Treat coal as a tradable primary input and electricity as generated supply delivered through connected grids. Thermal generation can use coal, oil or gas; hydro, nuclear and renewables provide alternatives. Test coal suitability modifiers before adding separate native resources: a lignite-rich economy may generate power locally yet depend on imported metallurgical coal. Allocate finite fuel once between competing uses. Conventional integrated steelmaking requires appropriate ore, coke and power; other processes can have different input mixes. Keep steel capacity geographically located, damageable and costly to modernise even if the standalone steel building disappears.
-
-**Migration gate:** `resource@coal` currently contributes to state output, trade shortage checks and `Electricity_history` in `line_graph_scripted_effects.txt`. Trace native energy charges, resource definitions, production, displays and AI demand before changing the key. Prove generation, delivery and costs are counted once and that the disabled rule still works. Preserve existing steel sites and their production until district-based processing can replace them in both bookmarks.
-
-### 5.8 Mining regions and commercial minerals
-
-Distinguish strategic inputs consumed by production, commercial commodities sold primarily for income, and local utilities such as water and grid electricity. A mineral may serve more than one market, but its physical output has one inventory. Allocate domestic use, processing, stock changes and exports against that inventory. Map existing abstractions before introducing copper, bauxite, cobalt or tin. Gemstones and precious metals can earn export receipts without new native slots. No automatic foreign income for an unsold deposit.
-
-Use named regions where location changes the decision. Examples include Botswana's diamonds, Zambian or Colombian emeralds, South African gold and platinum, and Chilean copper. In an independent Botswana scenario compare a concession, joint venture and public operator. Show survey risk, build time, local jobs, water and land use, domestic processing, royalties, retained profits and foreign remittances. Compare spending receipts locally, investing in education and diversification, and saving a share in a sovereign fund. Fund deposits move existing assets; they do not create income or duplicate liquid FX.
-
-Offer regional revenue sharing and infrastructure commitments where communities, operators and the treasury compete over development. Connect migration, housing pressure, environmental damage, corruption and regional grievances to existing systems and observed conditions. Do not automatically penalise every mine. Test a price collapse, disrupted exports, exhausted deposit and ownership transfer. Check local benefits, outstanding obligations, output and remittances before and after each change.
 
 ## 6. Industrial Capacity and allocation
 
@@ -336,14 +232,6 @@ Planning efficiency depends on administrative complexity, information quality, s
 
 AI starts by covering essential consumption and preserving public works. Test a peacetime 80/20 split of remaining IC and up to 10% extra CG where affordable. Threat and war raise military targets within conversion limits. Invest where supply constraints, unemployment, low skills or power shortages bind. Replace factory-count targets in construction strategies. Give the AI the same import budgets, credit limits and procurement obligations as the player.
 
-### 7.1 Manufacturers, state enterprises and economic blocs
-
-Let domestic manufacturers, foreign companies and state enterprises sponsor the same sector projects. Reuse MNC presence, investment budgets, risk and concession rules where applicable. An operator can supply capital, training, market access or technology in return for ownership, remittances or contractual guarantees. Record who funds each share and who receives the proceeds. Company presence alone is not productive capacity. Do not pay repatriated profits twice through company accounts and Finance. Nationalisation changes rights and obligations, not the physical quantity of machinery.
-
-COMECON agreements can coordinate plan targets, guaranteed purchases, subsidised inputs, industrial credit, training and restricted clearing (§3). Examples include East German precision engineering, Czechoslovak machinery, Polish coal, Hungarian transport equipment, Bulgarian agriculture or electronics, Romanian petrochemicals and Cuban sugar. These are opportunities, not country locks. Require a real buyer or explicit subsidy for guaranteed sales and a supplier for promised inputs. Keep existing bloc upkeep separate from contract payments.
-
-A member may accept specialisation for cheaper inputs and reliable markets or invest in domestic alternatives at a cost. If support ends, expose lost orders, idle facilities, replacement import costs and outstanding clearing balances. Allow renegotiation and diversification rather than deleting productive assets or applying a second scripted collapse. AI plans should weigh dependence on one supplier or buyer against the benefits of the agreement.
-
 ## 8. Monthly order, migration and performance
 
 1. Apply control changes, era and situation updates, completed investment, damage and price shocks. Snapshot opening balances, inventories and commitments.
@@ -359,30 +247,23 @@ Target one monthly state pass and cached national aggregates. Update situation m
 
 ## 9. Calibration and acceptance cases
 
-Historical comparison data: [Maddison Project Database 2023 via OWID](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database) and [OWID population](https://ourworldindata.org/grapher/population). GDP is billions of 2011 international dollars, with 1950 a proxy for 1949. Factory columns are dated civ/mil/dock counts confirmed at startup, before daily compensation, not usable output.
+Original comparison data: [Maddison Project Database 2023 via OWID](https://ourworldindata.org/grapher/gdp-per-capita-maddison-project-database) and [OWID population](https://ourworldindata.org/grapher/population). 1950 proxies for 1949. GDP is billions of 2011 international dollars. Factory counts are base owner blocks in state history before dated entries, not net usable factories.
 
-| Country | 1949 C/M/D | 1980 C/M/D | GDP 1950 | GDP 1980 | Annual total growth | Annual per-head growth |
-|---|---:|---:|---:|---:|---:|---:|
-| USA | 268/92/37 | 267/92/37 | 2,350.0 | 6,806.3 | 3.61% | 2.24% |
-| India | 26/21/2 | 31/22/2 | 341.8 | 1,027.6 | 3.74% | 1.39% |
-| Kuwait | 1/0/0 | 1/0/0 | 7.1 | 31.8 | 5.13% | −2.56% |
-| Singapore | 1/5/1 | 1/5/1 | 3.6 | 33.2 | 7.66% | 4.56% |
-
-**USA regression benchmarks** ([controlled test](economy_phase_1_audit.md#controlled-usa-construction)): compare like-for-like `state_infrastructure` projects over 11 daily updates. Measure progress from matched project IDs, not free civs or the final day's speed. Starting staffed mils reflect orders, not maximum capacity. CG points are not coverage.
-
-| Start | Staffed mils | Seed CG points | Assigned construction civs | Work per update | Speed per 10-civ project |
+| Country | Base civs / mils | GDP 1950 | GDP 1980 | Annual total growth | Annual per-head growth |
 |---|---:|---:|---:|---:|---:|
-| 1949 | 70 | 6,600 | 184 | 1,297.98 | 70.54 |
-| 1980 | 41 | 6,650 | 182–183 | 1,162.80 | 63.95 |
+| USA | 487 / 92 | 2,350.0 | 6,806.3 | 3.61% | 2.24% |
+| India | 58 / 24 | 341.8 | 1,027.6 | 3.74% | 1.39% |
+| Kuwait | 3 / 0 | 7.1 | 31.8 | 5.13% | −2.56% |
+| Singapore | 0 / 0 | 3.6 | 33.2 | 7.66% | 4.56% |
 
-Preserve viable 1949 peacetime output. The 1980 slowdown is a comparison, not a target. Compare net construction progress, active production, CG coverage, reserves and import affordability at startup and year one. Independent bookmarks do not measure campaign growth. Check late-game production, construction speed and division counts before changing global scaling.
+Measure net construction progress, active military production, CG coverage, reserves and import affordability at each start and after a year. Compare long-run outcomes with historical trajectories, not scripted endpoints. The old 579 US gross factories include capacity needed for consumption; assigning 579 gross IC does not establish parity. Check late-game production, construction speed and division counts before changing global scaling.
 
 | Case | Acceptance question |
 |---|---|
-| USA | Does net peacetime capacity survive conversion? How long does mobilisation from 92 toward 200 mils take during Korea? Keep 37 dockyards separate. |
+| USA | Does net peacetime capacity survive conversion? How long does mobilisation from 92 toward 200 mils take during Korea? Keep 36 dockyards separate. |
 | India | Can employment and investment support growth as population rises from 346.3m to 687.4m, without free convergence or unlimited FX? |
 | Kuwait | Can oil pay for imports and migrant-led development without excessive domestic military production? Test population growth from 154k to 1.505m, falling per-head GDP and the 1986 income crash. |
-| Singapore | Can a small trading hub construct, import and develop manufacturing, then services, without adding states or cycling factories? Separately test a synthetic zero-factory start. |
+| Singapore | Can a zero-built-factory trading hub construct, import and develop manufacturing, then services, without adding states or cycling factories? |
 | USSR | Can a large industrial economy encounter hard-currency constraints and revise a plan at a visible cost? |
 | South Korea and Japan | Do export-led investment and imported inputs support industrialisation and later restructuring? |
 | Egypt and Brazil | Can external credit support development while debt service eventually constrains purchases? |
@@ -391,34 +272,15 @@ Preserve viable 1949 peacetime output. The 1980 slowdown is a comparison, not a 
 
 Cross-cutting checks: unchanged extraction and prices produce no cumulative rent; ownership changes do not duplicate GDP; a lost state transfers once; decade events survive reload; an embargo interrupts partial deliveries; two buyers cannot exhaust the same stock twice; a cash-poor buyer cannot spend domestic money as FX. Test baseline construction at all four small-country thresholds in §6.3, including a simultaneous one-unit import and equipment instalment. Repeat startup checks with the economy disabled.
 
-Additional sector acceptance cases:
-
-- East Germany: compare expansion of older works with modernisation under restricted access to suitable coal. Local electricity alone must not satisfy metallurgical demand. Frontier changes alone must not destroy output.
-- Ghana: compare concentrated and diversified exports under the same cocoa shock. Check food availability, labour displacement, processing margins and FX receipts.
-- South Korea: obtain machinery and a licence before the workforce is ready. Production should start only after installation and training. Check that domestic and foreign investors cannot claim the same project twice.
-- A COMECON member: withdraw a guaranteed order and interrupt subsidised inputs. Verify idle capacity, clearing limits and the cost of switching partners. Repeat with a state enterprise.
-- A small extraction state: reject an unsuitable site, develop a valid one, transfer control and retain space for unrelated construction. Repeat with the economy disabled.
-
 ## 10. Implementation sequence and file scope
 
 | Phase | Deliverable and exit condition | Main surfaces |
 |---|---|---|
-| 1 | [Complete: source and runtime audit](economy_phase_1_audit.md). Both bookmarks and rule modes sampled; 44 Full monthly windows reconciled. | Finance, FX, trade, GDP, jobs, CG, native queues and net capacity |
-| 1.5 | Internal audit and handoff complete. Resolve remaining developer feedback (§1.1–1.2). No gameplay changes. | [Draft 04](economy_prototype.html), [interface handoff](economy_phase_1_5_handoff.md) |
-| 2 | Monetary commodity trade and balance of payments with extensible units and settlement terms (§3). Pass the zero-civ and delivery gates before removing compensation. | `IC_Trade_Scripted_Effects.txt`, `Trade_Tab.txt`, resource and CG consumers |
-| 3 | Procurement, machinery, licences, assistance, credit and reservations (§4). Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
-| 4 | State output, situations, advancement, capital vintage, agricultural diversification and dated migration (§5). Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
-| 5 | Weighted IC, CG, public works, districts, extraction and processing. Pass §5.7 engine checks and demonstrate steady minor-country construction and net capacity parity. | `IC_Consumer_Goods.txt`, `00_buildings.txt`, `00__societalbuildings.txt`, `CWIC_Enviroment.txt`, economy GUI, RGO decisions and factory grants including `US_HOUSE.txt` |
-| 6 | Economic models, plans, manufacturers, bloc agreements, power, AI and country content (§7). Validate both game-rule modes, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
-
-### 10.1 Interface delivery boundaries
-
-Preparation A, B and D can proceed independently of Phase 1.5 review. Test paired country supply and cost adjustments first, with native production as the consumer. A successful resource display is insufficient: demonstrate seller depletion, actual line and CG delivery, zero factory charge, AI isolation, shipping, reversal and reload. Keep existing settlement and compensation until the [native feasibility gates](economy_phase_2_preparation.md#b-native-trade-feasibility) pass.
-
-- **Phase 2:** settle existing commodity and CG orders with the current GDP and factory systems. Resolve units first. Finance owns posted cash, FX, holds and the monthly balance of payments. Trade owns supplier availability, delivered quotes, reservations, import/export orders, cancellation and automation limits. Expose free balances, price components, active contracts, payments, receipts and shortfall reasons to both views. Reconcile both parties and replace old postings exactly once. Do not remove native delivery or compensation before §3 passes.
-- **Phase 3:** extend the same contract identity and settlement rules to equipment, aid, credit and capital agreements. Implement stock, delivery and seller controls before retiring native procurement. Phase 2 does not need an arms catalogue.
-- **Phase 4:** supply the sector tree, dated state accounts, investment eligibility, ownership and modernisation. Begin comparable report snapshots only when metric definitions are stable. No backfilled growth between bookmarks.
-- **Phase 5:** connect effective IC, CG, public works, construction and resource-site limits to Industry and Sectors. Retain old controls until their replacements reconcile.
-- **Phase 6:** integrate plans, bloc clearing agreements, power, complete comparative reporting and long-run AI evaluation. Victory scoring remains optional and requires a separate decision. Do not defer basic AI handling of any earlier feature to this phase.
+| 1 | Audit units, all reserve writers, existing refunds, jobs, CG and net starting capacity. Reconcile one monthly statement. | `IC_Economic_Scripted_Effects.txt`, `IC_Inflation_Effect.txt`, `StartupMoney.txt`, `Finance_Tab.txt`, `IC_Consumer_Goods.txt` |
+| 2 | Monetary commodity trade and balance of payments. Pass the zero-civ and delivery gates before removing compensation. | `IC_Trade_Scripted_Effects.txt`, `Trade_Tab.txt`, resource and CG consumers |
+| 3 | Procurement contracts, aid, credit and supplier reservations. Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
+| 4 | State output, sectors, situations and dated migration data. Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
+| 5 | Weighted IC, CG allocation, public works and physical construction. Demonstrate steady minor-country construction and net capacity parity. | `IC_Consumer_Goods.txt`, `00_buildings.txt`, `00__societalbuildings.txt`, `CWIC_Enviroment.txt`, economy GUI and factory grant sites including `US_HOUSE.txt` |
+| 6 | Economic models, plans, power, AI and country content. Validate both game-rule modes, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
 
 Each phase needs working AI defaults at cutover. Keep trade and procurement usable with the current GDP model while later phases are developed. Remaining decisions are implementation and calibration: resource and equipment transfer support, maritime data quality, fractional construction throughput, sector weights, mobilisation rates, plan penalties and save compatibility.
