@@ -75,6 +75,8 @@ For an optional end-of-campaign Cold War assessment, compare economic output, in
 
 ### 2.1 One set of accounts
 
+[Phase 2 preparation: accounting, engine evidence and settlement](economy_phase_2_preparation.md) defines the proposed D/X accounting convention, delivery experiments, transaction lifecycle and worked acceptance cases. Use raw domestic and reserve points without redenomination for comparison. The historical scale, safe engine range and live conversion policy remain gates. No gameplay change or delivery architecture is approved by this preparation.
+
 Extend `common/scripted_guis/Finance_Tab.txt` and the existing `CWIC_fx_reserves` account. `IC_Economic_Scripted_Effects.txt` already initialises reserves and handles peg intervention; `IC_Inflation_Effect.txt` also draws on them. Reconcile those flows with the ledger before adding new debits. Preserve the existing reserve graph and show the monthly change by cause.
 
 Keep real output in annualised constant-price units, budget flows in monthly domestic money and external flows in monthly settlement currency. Document conversion from existing script units, price bases and exchange rates before calibrating. Historical PPP dollars are a comparison series, not dollars the treasury can spend. Convert annual flows once, never divide an outstanding balance by twelve.
@@ -410,6 +412,8 @@ Additional sector acceptance cases:
 | 6 | Economic models, plans, manufacturers, bloc agreements, power, AI and country content (§7). Validate both game-rule modes, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
 
 ### 10.1 Interface delivery boundaries
+
+Preparation A, B and D can proceed independently of Phase 1.5 review. Test paired country supply and cost adjustments first, with native production as the consumer. A successful resource display is insufficient: demonstrate seller depletion, actual line and CG delivery, zero factory charge, AI isolation, shipping, reversal and reload. Keep existing settlement and compensation until the [native feasibility gates](economy_phase_2_preparation.md#b-native-trade-feasibility) pass.
 
 - **Phase 2:** settle existing commodity and CG orders with the current GDP and factory systems. Resolve units first. Finance owns posted cash, FX, holds and the monthly balance of payments. Trade owns supplier availability, delivered quotes, reservations, import/export orders, cancellation and automation limits. Expose free balances, price components, active contracts, payments, receipts and shortfall reasons to both views. Reconcile both parties and replace old postings exactly once. Do not remove native delivery or compensation before §3 passes.
 - **Phase 3:** extend the same contract identity and settlement rules to equipment, aid, credit and capital agreements. Implement stock, delivery and seller controls before retiring native procurement. Phase 2 does not need an arms catalogue.
