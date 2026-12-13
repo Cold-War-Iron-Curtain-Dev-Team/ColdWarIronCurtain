@@ -224,12 +224,13 @@ def ticket_cases():
 
 
 # Part H: the asset list's own arrows. (step, rows moved in pages or rows); every slot is quoted first, then the
-# Teletext page (six rows) is forced, the last slot is delisted so the window closes up, and the classic page
-# returns. A move of "page" or "-page" is one page of the page size in force.
+# look gadget goes round: Workbench 1.x (six rows), the last slot is delisted so the window closes up,
+# Workbench 2.x (six rows), and the classic page returns. A move of "page" or "-page" is one page of the page size in force.
 PAGE_CLICKS = [("rows_up", -1), ("rows_down", 1), ("rows_page_down", "page"), ("rows_down", 1),
-               ("teletext", 0), ("rows_page_up", "-page"), ("rows_down", 1), ("rows_down", 1),
-               ("delist", 0), ("classic", 0), ("rows_page_down", "page"), ("rows_up", -1)]
-PAGE_ROWS = {"classic": 5, "teletext": 6}
+               ("wb1", 0), ("rows_page_up", "-page"), ("rows_down", 1), ("rows_down", 1),
+               ("delist", 0), ("wb2", 0), ("rows_page_down", "page"), ("rows_up", -1),
+               ("classic", 0), ("rows_page_down", "page"), ("rows_up", -1)]
+PAGE_ROWS = {"classic": 5, "wb1": 6, "wb2": 6}      # one press of the look gadget reaches the next
 
 
 def page_log(rows):
@@ -241,7 +242,8 @@ def page_log(rows):
 def page_cases():
     page = PAGE_ROWS["classic"]
     lines = ['log = "CWIC_FX;begin;H"',
-             "clr_country_flag = cwic_stock_ui_force_teletext", "set_country_flag = cwic_stock_ui_force_classic",
+             "clr_country_flag = cwic_stock_ui_force_wb1", "clr_country_flag = cwic_stock_ui_force_wb2",
+             "clr_country_flag = cwic_stock_screen_venture", "set_country_flag = cwic_stock_ui_force_classic",
              "for_loop_effect = {", "	end = global.cwic_stock_quote^num", "	value = cwic_fx_s",
              "	set_variable = { global.cwic_stock_quote^cwic_fx_s = 100 }", "}",
              "cwic_stock_open_screen = yes", page_log(page)]
@@ -252,7 +254,7 @@ def page_cases():
                       "set_variable = { global.cwic_stock_quote^cwic_fx_last = 0 }",
                       "cwic_stock_list_tradable_slots = yes", "cwic_stock_screen_refresh = yes"]
         elif step in PAGE_ROWS:
-            # The toggle effect itself switches style and rebuilds the rows.
+            # The look gadget's effect itself changes the look and rebuilds the rows.
             lines.append("cwic_stock_click_toggle_ui = yes")
             page = PAGE_ROWS[step]
         else:
@@ -286,7 +288,7 @@ def check_pages(market, lines, report):
     rows = [[int(cell) for cell in row[2:]] for row in lines if row[:2] == ["CWIC_FX", "rows"]]
     want = expected_pages(rows[0][0]) if rows else []
     report.add("asset list arrows: one row a click, a page on shift, clamped at both ends, on delisting and on "
-               "the Teletext page", bool(rows) and rows == want,
+               "each look's page size", bool(rows) and rows == want,
                f"game {rows}; reference {want}" if rows != want else f"{len(rows)} windows")
 
 

@@ -42,12 +42,30 @@ cwic_stock_screen_can_sell_opt = {
 	cwic_stock_venue_open = yes
 }
 
-# The Teletext screen is the default from Ceefax's launch on 23 September 1974 (the era flag, or the date
-# before the market's first day has run), unless the player toggles back to the classic ledger (or forces
-# the Teletext screen earlier).
-cwic_stock_use_teletext = {
+# Which look the stock screen has: the classic ledger, Workbench 1.x or Workbench 2.x (windows cwic_stock_wb1
+# and cwic_stock_wb2, CWIC_Stock_Market_Workbench.txt). The screen's look gadget sets one of the three
+# cwic_stock_ui_force_ flags, and that choice stays. Without one the date decides: the ledger, then
+# Workbench 1.x from 23 September 1974 (flag cwic_stock_teletext_era, which keeps the name of that day's
+# milestone, the launch of Ceefax), then Workbench 2.x from 24 April 1990 (flag cwic_stock_wb2_era). The
+# dates stand in for the flags before the market's first day has run.
+cwic_stock_look_wb2 = {
 	OR = {
-		has_country_flag = cwic_stock_ui_force_teletext
+		has_country_flag = cwic_stock_ui_force_wb2
+		AND = {
+			NOT = { has_country_flag = cwic_stock_ui_force_classic }
+			NOT = { has_country_flag = cwic_stock_ui_force_wb1 }
+			OR = {
+				has_global_flag = cwic_stock_wb2_era
+				date > 1990.4.23
+			}
+		}
+	}
+}
+
+cwic_stock_look_wb1 = {
+	NOT = { cwic_stock_look_wb2 = yes }
+	OR = {
+		has_country_flag = cwic_stock_ui_force_wb1
 		AND = {
 			NOT = { has_country_flag = cwic_stock_ui_force_classic }
 			OR = {
@@ -56,4 +74,29 @@ cwic_stock_use_teletext = {
 			}
 		}
 	}
+}
+
+cwic_stock_use_workbench = {
+	OR = {
+		cwic_stock_look_wb1 = yes
+		cwic_stock_look_wb2 = yes
+	}
+}
+
+# The Venture panel (CWIC_Venture_Capital_Screen.txt) is still built into the old Teletext window. That
+# window shows only while the Venture page is open, and the screen's own look gives way to it.
+cwic_stock_use_teletext = {
+	has_country_flag = cwic_stock_screen_venture
+	has_global_flag = cwic_vc_ui_mounted
+}
+
+# What each Workbench window's own "visible" asks.
+cwic_stock_ui_wb1 = {
+	cwic_stock_look_wb1 = yes
+	NOT = { cwic_stock_use_teletext = yes }
+}
+
+cwic_stock_ui_wb2 = {
+	cwic_stock_look_wb2 = yes
+	NOT = { cwic_stock_use_teletext = yes }
 }

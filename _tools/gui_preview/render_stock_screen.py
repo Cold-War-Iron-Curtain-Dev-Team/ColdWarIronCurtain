@@ -1,5 +1,5 @@
-"""Render the three stock-market views with shipped sprites, fonts, layouts and localisation.
-Usage: py -3.9 _tools/gui_preview/render_stock_screen.py OUTPUT_DIRECTORY
+"""Render the stock-market views with shipped sprites, fonts, layouts and localisation.
+Usage: py -3.9 _tools/gui_preview/render_stock_screen.py OUTPUT_DIRECTORY [--bookmark 1949|1980] [--style ledger|wb1|wb2]
 The example uses recorded weekly levels and an illustrative treasury portfolio.
 """
 import os
@@ -53,7 +53,7 @@ class R(G.Renderer):
         self.ev = Ev(data, state)
 
     def sprite(self, cv, name, x, y, w, h, clip, scale, elname, ctx):
-        if name and name.startswith('GFX_Line_Segment'):
+        if name and (name.startswith('GFX_Line_Segment') or re.match(r'GFX_cwic_wb\d_line$', name)):
             return (10, 200)  # drawn afterwards as a line (see draw_chart)
         if name:
             sp = self.data.sprite(name)
@@ -111,15 +111,16 @@ def plot(cv, x, y, col):
                 cv.d[j:j + 3] = bytes(col)
 
 
-def draw_chart(cv, child, ys, ox, oy):
+def draw_chart(cv, child, ys, ox, oy, window='cwic_stock_screen_trading', chart='stock_chart',
+               segment='cwic_stock_chart_segment'):
     """The line the segments draw: point k at the right end of segment k, 100 - y px below the grid's top."""
     if not ys:
         return
-    win = child.window('cwic_stock_screen_trading')
-    grid = next(el for kind, _, el in win if kind and kind.lower() == 'gridboxtype' and G.get(el, 'name') == 'stock_chart')
+    win = child.window(window)
+    grid = next(el for kind, _, el in win if kind and kind.lower() == 'gridboxtype' and G.get(el, 'name') == chart)
     pos = G.get(grid, 'position')
     gx, gy = ox + int(G.num(G.get(pos, 'x'))), oy + int(G.num(G.get(pos, 'y')))
-    entry = child.window('cwic_stock_chart_segment')
+    entry = child.window(segment)
     seg = next(el for kind, _, el in entry if kind and kind.lower() == 'icontype')
     col = line_colour(child.data, G.get(seg, 'spriteType'))
     pts = [(gx, gy + 100 - ys[0])] + [(gx + 10 * (k + 1), gy + 100 - y) for k, y in enumerate(ys)]
@@ -129,6 +130,33 @@ def draw_chart(cv, child, ys, ox, oy):
             t = s / float(steps)
             plot(cv, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, col)
 
+
+
+LISTED = "global.cwic_stock_listed_slots"
+
+
+def workbench(skin):
+    """One Workbench skin: its windows are named cwic_stock_<skin> plus the suffixes below."""
+    return dict(
+        gui="CWIC_Stock_Market_Workbench.gui", sgui="CWIC_Stock_Market_Workbench.txt", root="cwic_stock_" + skin,
+        prefix=skin + "_", rows=6, gflags=("cwic_vc_ui_mounted",), knob=(38, 68),
+        chart=("quotes", "wb_chart", "cwic_stock_" + skin + "_chart_segment"),
+        views={"quotes": ("_quotes", (), "cwic_stock_screen_rows"),
+               "options": ("_options", ("cwic_stock_screen_options",), LISTED),
+               "portfolio": ("_portfolio", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
+               "record": ("_record", ("cwic_stock_screen_history",), LISTED)})
+
+
+STYLES = {
+    "ledger": dict(
+        gui="CWIC_Stock_Market_Screen.gui", sgui="CWIC_Stock_Market_Screen.txt", root="cwic_stock_screen",
+        prefix="", rows=5, gflags=(), chart=("trading", "stock_chart", "cwic_stock_chart_segment"),
+        views={"trading": ("_trading", (), "cwic_stock_screen_rows"),
+               "portfolio": ("_portfolio", (), "cwic_stock_positions"),
+               "history": ("_history", (), LISTED), "options": ("_options", (), LISTED)}),
+    "wb1": workbench("wb1"),
+    "wb2": workbench("wb2"),
+}
 
 
 def main():
@@ -143,7 +171,10 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--bookmark", type=int, choices=(1949, 1980), default=1980)
+    parser.add_argument("--style", choices=tuple(STYLES), default="ledger")
+    parser.add_argument("--top", type=int, default=1, help="first row of the asset list that is shown")
     args = parser.parse_args()
+    style = STYLES[args.style]
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     data, market = G.Data(), MarketData()
@@ -205,27 +236,39 @@ def main():
     arrays["cwic_stock_position_gain_usd"] = [gain * 1000 / (k / fp.SCALE) for gain in arrays["cwic_stock_position_gains"]]
     arrays["cwic_stock_week_changes"] = arrays["cwic_stock_screen_returns"]
     arrays.update(opt_arrays)
-    # The list is shown one row down, so both of its arrows are drawn.
+    # By default the list is shown one row down, so both of its arrows are drawn.
     listed = arrays["global.cwic_stock_listed_slots"]
-    arrays["cwic_stock_screen_rows"] = listed[1:6]
-    variables.update({"cwic_stock_screen_top": 1, "cwic_stock_screen_rows_below": max(0, len(listed) - 6)})
-    for view in ("trading", "portfolio", "history", "options"):
-        state = G.State(vars=dict(variables), gvars=gvars, arrays=arrays)
+    page = style["rows"]
+    top = max(0, min(args.top, len(listed) - page))
+    arrays["cwic_stock_screen_rows"] = listed[top:top + page]
+    variables.update({"cwic_stock_screen_top": top, "cwic_stock_screen_page": page,
+                      "cwic_stock_screen_rows_below": max(0, len(listed) - page - top)})
+    if "knob" in style:
+        base, travel = style["knob"]
+        hidden = len(listed) - page
+        variables["cwic_stock_wb_knob_y"] = base + (int(top * travel / hidden + 0.5) if hidden > 0 else 0)
+    for view, (suffix, flags, row_array) in style["views"].items():
+        state = G.State(vars=dict(variables), gvars=gvars, arrays=arrays, flags=flags, gflags=style["gflags"])
         state.dates = {"cwic_stock_screen_date": end - timedelta(days=1)}
-        renderer = R(data, state, "CWIC_Stock_Market_Screen.gui", "CWIC_Stock_Market_Screen.txt")
-        renderer.ev.row_array = {"portfolio": "cwic_stock_positions", "trading": "cwic_stock_screen_rows"}.get(view, "global.cwic_stock_listed_slots")
+        renderer = R(data, state, style["gui"], style["sgui"])
+        renderer.ev.row_array = row_array
         renderer.scroll = {}
         cv = G.Canvas(620, 630, (40,43,46,255))
-        for window in ("cwic_stock_screen", "cwic_stock_screen_" + view):
+        root = style["root"]
+        for window in (root, root + suffix):
             block = renderer.window(window)
             renderer.ctx_sgui = renderer.sgui[window]
             pos = G.get(block, "position")
-            x, y = (int(G.num(G.get(pos, key))) for key in ("x", "y")) if window.endswith(view) else (0, 0)
+            x, y = (int(G.num(G.get(pos, key))) for key in ("x", "y")) if window != root else (0, 0)
             renderer.container(cv, block, x, y, (0,0,cv.w,cv.h), state)
-        if view == "trading":
-            draw_chart(cv, renderer, ys, x, y)
-        G.save_png(str(output / (view + ".png")), cv.w, cv.h, cv.d)
+        if view == style["chart"][0]:
+            draw_chart(cv, renderer, ys, x, y, root + suffix, style["chart"][1], style["chart"][2])
+        G.save_png(str(output / (style["prefix"] + view + ".png")), cv.w, cv.h, cv.d)
         print(view, *renderer.report, sep="\n")
+    for kind in sorted(data.missing):
+        print("MISSING", kind)
+    for name, count in sorted(data.unknown.items()):
+        print("UNKNOWN TRIGGER", name, count)
 
 
 if __name__ == "__main__":

@@ -105,6 +105,102 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertIn("cwic_opt_sell_contract = {", opt_script)
         self.assertIn("cwic_opt_settle_expiries = {", opt_script)
 
+    def test_workbench_skins_share_one_layout_and_bind_to_the_screen_effects(self):
+        guis = get(script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
+        layout = get(script("interface/CWIC_Stock_Market_Workbench.gui"), "guiTypes")
+        windows = {get(w, "name"): w for w in getall(layout, "containerWindowType")}
+        known = {name for path in ("common/scripted_effects/CWIC_Stock_Market_Screen.txt",
+                                   "common/scripted_effects/CWIC_Stock_Market_Workbench.txt")
+                 for name, _, _ in script(path)}
+        gfx = script("interface/CWIC_Stock_Market_Workbench.gfx")
+        fonts = {get(font, "name") for font in getall(get(gfx, "bitmapfonts"), "bitmapfont")}
+        self.assertEqual(fonts, {"cwic_wb1_16", "cwic_wb2_16"})
+        sprites = {get(body, "name") for _, _, body in get(gfx, "spriteTypes")}
+
+        def elements(items):
+            for kind, _, body in items:
+                if isinstance(body, list) and kind and kind.lower().endswith("type"):
+                    yield kind.lower(), body
+                    if kind.lower() == "containerwindowtype":
+                        yield from elements(body)
+
+        shapes = {}
+        for skin in ("wb1", "wb2"):
+            root = "cwic_stock_" + skin
+            shape = []
+            for suffix in ("", "_quotes", "_options", "_portfolio", "_record", "_venture_stub"):
+                gui = get(guis, root + suffix)
+                self.assertIsNotNone(gui, root + suffix)
+                self.assertEqual(get(get(gui, "ai_enabled"), "always"), "no")
+                self.assertEqual(get(gui, "parent_scripted_gui"), root if suffix else None)
+                clicks = {}
+                for name, _, body in get(gui, "effects"):
+                    for effect, _, value in body:
+                        self.assertIn(effect, known, name)
+                        self.assertEqual(value, "yes")
+                    clicks[name] = body
+                entries = [get(entry, "entry_container") for _, _, entry in get(gui, "dynamic_lists", [])]
+                for name in [root + suffix, *entries]:
+                    self.assertIn(name, windows)
+                    for kind, body in elements(windows[name]):
+                        element = get(body, "name")
+                        if kind == "buttontype":
+                            self.assertIn(element + "_click", clicks, name)
+                        for key in ("spriteType", "quadTextureSprite"):
+                            if get(body, key):
+                                self.assertIn(get(body, key), sprites, element)
+                                self.assertIn("_%s_" % skin, get(body, key), element)
+                        for key in ("font", "buttonFont"):
+                            if get(body, key):
+                                self.assertEqual(get(body, key), "cwic_%s_16" % skin, element)
+                        shape.append((name.replace(skin, "*"), kind, element, str(get(body, "position"))))
+            shapes[skin] = shape
+        self.assertEqual(shapes["wb1"], shapes["wb2"])
+        blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
+        selectors = {get(block, "name"): getall(block, "text") for block in blocks}
+        self.assertEqual(len(selectors["GetCWICStockWire"]), 9)
+        self.assertEqual(len(selectors["GetCWICWbWindowTitle"]), 5)
+
+    def test_the_date_or_the_look_gadget_picks_one_look(self):
+        class Triggers:
+            unknown = {}
+            items = script("common/scripted_triggers/CWIC_Stock_Market_Screen.txt")
+
+            def trigger(self, name):
+                body = get(self.items, name)
+                return body if isinstance(body, list) else None
+
+        ledger = get(get(get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui"),
+                         "cwic_stock_screen"), "visible")
+        open_screen = {"cwic_stock_screen_open"}
+        cases = [
+            ((1960, 1, 1), set(), set(), "ledger"),
+            ((1974, 9, 22), set(), set(), "ledger"),
+            ((1974, 9, 23), set(), set(), "wb1"),
+            ((1960, 1, 1), set(), {"cwic_stock_teletext_era"}, "wb1"),
+            ((1990, 4, 23), set(), {"cwic_stock_teletext_era"}, "wb1"),
+            ((1990, 4, 24), set(), {"cwic_stock_teletext_era"}, "wb2"),
+            ((1980, 1, 1), set(), {"cwic_stock_teletext_era", "cwic_stock_wb2_era"}, "wb2"),
+            ((1991, 1, 1), {"cwic_stock_ui_force_classic"}, {"cwic_stock_teletext_era", "cwic_stock_wb2_era"}, "ledger"),
+            ((1991, 1, 1), {"cwic_stock_ui_force_wb1"}, {"cwic_stock_teletext_era", "cwic_stock_wb2_era"}, "wb1"),
+            ((1950, 1, 1), {"cwic_stock_ui_force_wb1"}, set(), "wb1"),
+            ((1950, 1, 1), {"cwic_stock_ui_force_wb2"}, set(), "wb2"),
+            # the Venture page still has the Teletext frame, whatever the look
+            ((1980, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_stock_teletext_era", "cwic_vc_ui_mounted"}, "teletext"),
+            ((1950, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_vc_ui_mounted"}, "teletext"),
+            ((1980, 1, 1), {"cwic_stock_screen_venture"}, {"cwic_stock_teletext_era"}, "wb1"),
+        ]
+        for date, flags, gflags, want in cases:
+            state = State(date=date, flags=flags | open_screen, gflags=gflags | {"cwic_stock_market_open"},
+                          vars={"show_finance": 1})
+            evaluator = Eval(Triggers(), state)
+            shown = {"wb1": evaluator.one("cwic_stock_ui_wb1", "=", "yes", state),
+                     "wb2": evaluator.one("cwic_stock_ui_wb2", "=", "yes", state),
+                     "teletext": evaluator.one("cwic_stock_use_teletext", "=", "yes", state),
+                     "ledger": all(evaluator.one(key, op, value, state) for key, op, value in ledger
+                                   if key in ("NOT", "not"))}
+            self.assertEqual([look for look, on in shown.items() if on], [want], (date, flags, gflags))
+
     def test_teletext_gui_era_milestones_and_vc_hook(self):
         guis = get(script("common/scripted_guis/CWIC_Stock_Market_Screen.txt"), "scripted_gui")
         for name in ("cwic_stock_teletext", "cwic_stock_tt_quotes", "cwic_stock_tt_options",

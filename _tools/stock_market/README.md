@@ -59,6 +59,16 @@ The screen's Options view sells European calls and puts on any listed asset. Ten
 
 Premiums count toward the 10 percent cap at cost. They pay the venue's commission and settle through the same carry. A country holds at most 24 different contracts and buys at most 100 in one order. Options trade Monday to Friday and are not queued at weekends. On the Saturday of its expiry week a contract is settled at its intrinsic value at the Friday close, without commission, and the player receives a report. `CWIC_Stock_Market_Options.txt` holds the effects. Their twins are `price_option` and the `Portfolio` option methods in `engine_reference.py`.
 
+## The Workbench screen
+
+Until 23 September 1974 the stock screen is the classic ledger. From that day it has the look of Workbench 1.x (blue, white, black and orange), and from 24 April 1990, the day Commodore introduced the Amiga 3000 with AmigaDOS 2.0, the look of Workbench 2.x (grey, with raised and sunk edges). The gadget at the right of the screen's title bar goes round the three looks, and the choice stays. `cwic_stock_look_wb1` and `cwic_stock_look_wb2` in `common/scripted_triggers/CWIC_Stock_Market_Screen.txt` decide which shows.
+
+An element's font is fixed in a `.gui` file and the two looks need different text colours, so each has its own windows (`cwic_stock_wb1*`, `cwic_stock_wb2*`). `build_workbench.py` writes both from one layout, with their sprites, their fonts and the art itself (`interface/CWIC_Stock_Market_Workbench.gui` and `.gfx`, `common/scripted_guis/` and `common/scripted_effects/CWIC_Stock_Market_Workbench.txt`, `gfx/interface/stock_market/workbench/`). Change the layout or the drawing there and run the compiler; `--check` compares the pictures pixel by pixel. Both looks bind to the same click effects as the ledger. The width of each window title's plain patch on the 1.x drag bar is read from `CWIC_wb_title_*` in the text template.
+
+The typeface is Topaz Unicode KS13 by Screwtape (ISC licence, <https://gitlab.com/Screwtapello/topaz-unicode>), built from the font's bitmap source in `data/fonts/topaz-unicode/` into `gfx/fonts/cwic_topaz_16.fnt` and `.dds`. Its notice ships beside them as `cwic_topaz_LICENSE.txt`. Every character is 8 pixels wide: count characters to size a text box.
+
+The Venture panel is still built into the old Teletext window (`CWIC_Stock_Market_Teletext.gui`), which now shows only while the Venture page is open (`cwic_stock_use_teletext`). Each look keeps the same place for it: x = 16, y = 88, 590 x 492 inside `cwic_stock_wb1` and `cwic_stock_wb2`.
+
 ## Files
 
 | File | Purpose |
@@ -72,6 +82,7 @@ Premiums count toward the 10 percent cap at cost. They pay the venue's commissio
 | `history_path.py` | Turns the figures into knots and volatilities |
 | `fixedpoint.py` | The game's arithmetic as measured on 1.20.1 (`data/engine_probe_*.csv`, `engine_probe.py`) |
 | `engine_reference.py` | The price engine and the order book, step for step as the game scripts run them |
+| `build_workbench.py`, `data/fonts/` | The Workbench screen: layout, art and font, written by the compiler |
 | `build_baselines.py`, `build_catalog.py`, `templates/` | The compiler. Generated game files (knots, tables, catalogue, random numbers, decisions, scripted localisation, English text) are changed through the pack or a template, never by hand |
 | `fidelity_report.py` | The report described above |
 | `fixture.py` | The in-game test, below |
@@ -86,6 +97,7 @@ Hand-written game files (`CWIC_Stock_Market_Quotes.txt`, `_Orders.txt`, `_Histor
 py -3.9 _tools/stock_market/fixture.py write <folder>     # a small test mod
 py -3.9 _tools/stock_market/fixture.py check <game.log>   # compares the log with the reference
 py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --bookmark 1949  # also accepts 1980
+py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --style wb1      # or wb2; the ledger without --style
 ```
 
 Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The final section drives the screen effects for ticket sizing, a purchase, a sale, a weekend queue, cancellation and navigation. The checker compares each ticket with its before-and-after books. The last part buys, sells and settles options at fixed quotes (a merged contract, refusals for size, weekend and expiry, the 26-week bound, a part sale, one call that pays and one that expires worthless) and replays each call against the reference book. Use a disposable campaign for this fixture.

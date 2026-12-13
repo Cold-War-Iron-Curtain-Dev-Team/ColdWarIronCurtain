@@ -806,6 +806,13 @@ class Renderer:
                 continue
             pos = get(el, 'position', [])
             x, y = ox + int(num(get(pos, 'x'))), oy + int(num(get(pos, 'y')))
+            # a scripted GUI may place an element from a variable (properties = { name = { x = .. y = .. } })
+            prop = get(get(self.ctx_sgui, 'properties', []), ename) if ename else None
+            if prop:
+                if get(prop, 'x') is not None:
+                    x = ox + int(self.ev.var(get(prop, 'x'), ctx))
+                if get(prop, 'y') is not None:
+                    y = oy + int(self.ev.var(get(prop, 'y'), ctx))
             if kl == 'background':
                 self.sprite(cv, get(el, 'quadTextureSprite') or get(el, 'spriteType'), ox, oy, w, h, myclip, 1.0, ename, ctx)
             elif kl == 'icontype':

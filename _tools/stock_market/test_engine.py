@@ -263,9 +263,13 @@ class ShippedFiles(unittest.TestCase):
     def test_shipped_files_match_the_data_pack(self):
         for path, content in self.files:
             with self.subTest(file=path.name):
-                self.assertEqual(path.read_bytes().replace(b"\r\n", b"\n"), content)
+                if path.suffix in build_baselines.BINARY:
+                    self.assertTrue(build_baselines.matches(path, content))
+                else:
+                    self.assertEqual(path.read_bytes().replace(b"\r\n", b"\n"), content)
         for path in build_baselines.RETIRED:
             self.assertFalse(path.exists(), path.name)
+        self.assertEqual(build_baselines.stale_art(self.files), [])
 
     def test_script_numbers_and_characters(self):
         for path, content in self.files:

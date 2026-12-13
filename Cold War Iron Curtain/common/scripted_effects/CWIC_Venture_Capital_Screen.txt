@@ -58,6 +58,17 @@ cwic_vc_screen_refresh = {
 		set_variable = { cwic_vc_sel_deal_id = global.cwic_vc_deal_id^cwic_vc_screen_slot }
 		set_variable = { cwic_vc_sel_signal = global.cwic_vc_deal_signal^cwic_vc_screen_slot }
 		set_variable = { cwic_vc_sel_tag = global.cwic_vc_deal_tag^cwic_vc_screen_slot }
+		set_variable = { cwic_vc_sel_true_q = global.cwic_vc_deal_quality^cwic_vc_screen_slot }
+		set_variable = { cwic_vc_sel_true_bub = global.cwic_vc_deal_bubble^cwic_vc_screen_slot }
+		set_variable = { cwic_vc_sel_audited = 0 }
+		for_loop_effect = {
+			end = cwic_vc_audited_ids^num
+			value = cwic_vc_ai
+			if = {
+				limit = { check_variable = { cwic_vc_audited_ids^cwic_vc_ai = cwic_vc_sel_deal_id } }
+				set_variable = { cwic_vc_sel_audited = 1 }
+			}
+		}
 		set_temp_variable = { cwic_vc_hub_idx = global.cwic_vc_deal_hub^cwic_vc_screen_slot }
 		cwic_vc_check_hub_owner = yes
 		set_variable = { cwic_vc_sel_is_home = cwic_vc_hub_is_mine }
@@ -109,12 +120,12 @@ cwic_vc_screen_refresh = {
 		set_variable = { cwic_vc_sum_moic = { value = cwic_vc_tot_mark divide = cwic_vc_active_cost_total } }
 	}
 
-	# Refresh P403 Hubs static index array (0..6)
+	# Refresh P403 Hubs static index array (0..10)
 	if = {
-		limit = { NOT = { check_variable = { cwic_vc_ui_hubs^num = 7 } } }
+		limit = { NOT = { check_variable = { cwic_vc_ui_hubs^num = 11 } } }
 		clear_array = cwic_vc_ui_hubs
 		for_loop_effect = {
-			end = 7
+			end = 11
 			value = cwic_vc_hi
 			add_to_array = { cwic_vc_ui_hubs = cwic_vc_hi }
 		}
@@ -173,6 +184,11 @@ cwic_vc_click_tier_two = {
 
 cwic_vc_click_invest = {
 	cwic_vc_execute_invest = yes
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_audit = {
+	cwic_vc_execute_audit = yes
 	cwic_vc_screen_refresh = yes
 }
 

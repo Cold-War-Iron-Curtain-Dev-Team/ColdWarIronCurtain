@@ -111,9 +111,15 @@ def build_catalog(cfg: dict) -> str:
     lines.append("}")
     lines.append("")
 
-    # Hub unlock helper by date
+    # Hub unlock helper by date + auto-extend arrays for save compatibility (7 -> 11 hubs)
+    num_hubs = len(cfg["hubs"])
     lines.append("# Unlock regional hubs automatically when their historical window opens (if host exists and is market-eligible).")
     lines.append("cwic_vc_sync_hubs = {")
+    lines.append(f"\twhile_loop_effect = {{")
+    lines.append(f"\t\tlimit = {{ check_variable = {{ global.cwic_vc_hub_level^num < {num_hubs} }} }}")
+    lines.append("\t\tadd_to_array = { global.cwic_vc_hub_level = 0 }")
+    lines.append("\t\tadd_to_array = { global.cwic_vc_hub_ipos = 0 }")
+    lines.append("\t}")
     for hub in cfg["hubs"]:
         w = date_to_week(hub["unlock"])
         hid = hub["id"]
@@ -268,10 +274,11 @@ def build_catalog(cfg: dict) -> str:
         hid = hub["id"]
         st = hub["state"]
         early_st = hub["early_state"]
-        if hid == 0 and early_st != st:
+        early_era = hub.get("early_until_era", 0)
+        if early_era > 0 and early_st != st:
             lines.append("\t\tif = {")
-            lines.append("\t\t\tlimit = { check_variable = { cwic_vc_spill_hub = 0 } check_variable = { global.cwic_vc_era = 1 } owns_state = 357 controls_state = 357 }")
-            lines.append("\t\t\t357 = { add_extra_state_shared_building_slots = 1 add_building_construction = { type = office_park level = 1 instant_build = yes } }")
+            lines.append(f"\t\t\tlimit = {{ check_variable = {{ cwic_vc_built_park = 0 }} check_variable = {{ cwic_vc_spill_hub = {hid} }} NOT = {{ check_variable = {{ global.cwic_vc_era > {early_era} }} }} owns_state = {early_st} controls_state = {early_st} }}")
+            lines.append(f"\t\t\t{early_st} = {{ add_extra_state_shared_building_slots = 1 add_building_construction = {{ type = office_park level = 1 instant_build = yes }} }}")
             lines.append("\t\t\tset_temp_variable = { cwic_vc_built_park = 1 }")
             lines.append("\t\t}")
         lines.append("\t\tif = {")
@@ -500,10 +507,44 @@ def build_scripted_loc(cfg: dict) -> str:
         (11, "CWIC_vc_rcpt_sold_2nd"),
         (12, "CWIC_vc_rcpt_divested"),
         (13, "CWIC_vc_rcpt_too_early"),
+        (14, "CWIC_vc_rcpt_audited"),
+        (15, "CWIC_vc_rcpt_no_pp"),
     ]
     for code, key in receipt_map:
         lines.append(f"\ttext = {{ trigger = {{ check_variable = {{ cwic_vc_last_result = {code} }} }} localization_key = {key} }}")
     lines.append("\ttext = { localization_key = CWIC_vc_rcpt_idle }")
+    lines.append("}")
+    lines.append("")
+
+    # Active Due Diligence readout (replaces noisy DD signal once audited)
+    lines.append("defined_text = {")
+    lines.append("\tname = GetCWICVCSelectedAudit")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } check_variable = { cwic_vc_sel_true_bub = 1 } check_variable = { cwic_vc_sel_tag = 2 } } localization_key = CWIC_vc_aud_scandal }")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } check_variable = { cwic_vc_sel_true_bub = 1 } check_variable = { cwic_vc_sel_true_q = 1 } } localization_key = CWIC_vc_aud_q1_bub }")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } check_variable = { cwic_vc_sel_true_bub = 1 } } localization_key = CWIC_vc_aud_bub }")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } check_variable = { cwic_vc_sel_true_q = 4 } } localization_key = CWIC_vc_aud_q4 }")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } check_variable = { cwic_vc_sel_true_q = 3 } } localization_key = CWIC_vc_aud_q3 }")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } check_variable = { cwic_vc_sel_true_q = 2 } } localization_key = CWIC_vc_aud_q2 }")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } } localization_key = CWIC_vc_aud_q1 }")
+    lines.append("\ttext = { localization_key = CWIC_vc_aud_unverified }")
+    lines.append("}")
+    lines.append("")
+
+    # Audit button text (shows discounted 5 PP cost when Intel VC spirit is active)
+    lines.append("defined_text = {")
+    lines.append("\tname = GetCWICVCAuditBtn")
+    lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } } localization_key = CWIC_vc_btn_audited }")
+    lines.append("\ttext = { trigger = { OR = { has_idea = cwic_vc_wisner_proprietary_network has_idea = cwic_vc_in_q_tel_charter } } localization_key = CWIC_vc_btn_audit_5 }")
+    lines.append("\ttext = { localization_key = CWIC_vc_btn_audit_15 }")
+    lines.append("}")
+    lines.append("")
+
+    # Dilemma target startup name (cwic_vc_dil_id)
+    lines.append("defined_text = {")
+    lines.append("\tname = GetCWICVCDilemmaName")
+    for did, key in all_deals:
+        lines.append(f"\ttext = {{ trigger = {{ check_variable = {{ cwic_vc_dil_id = {did} }} }} localization_key = {key} }}")
+    lines.append("\ttext = { localization_key = CWIC_vc_no_selection }")
     lines.append("}")
     lines.append("")
 
@@ -547,7 +588,20 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_no_selection", "NO DEAL SELECTED"),
         ("CWIC_vc_select_prompt", "Select a startup above to inspect due diligence, fees, and ticket sizing."),
         ("CWIC_vc_sel_hdr", "§Y[GetCWICVCSelectedName]§!  §C[GetCWICVCSelectedTag]§!"),
-        ("CWIC_vc_sel_meta", "§WDD:§! [GetCWICVCSelectedSignal]  §W|§! [GetCWICVCSelectedFeeType]"),
+        ("CWIC_vc_sel_meta", "[GetCWICVCSelectedAudit]  §W|§! [GetCWICVCSelectedFeeType]"),
+        ("CWIC_vc_aud_unverified", "§WDD:§! [GetCWICVCSelectedSignal]"),
+        ("CWIC_vc_aud_q4", "§GAUDIT: T4 UNICORN§!"),
+        ("CWIC_vc_aud_q3", "§CAUDIT: T3 SOLID§!"),
+        ("CWIC_vc_aud_q2", "§YAUDIT: T2 MODEST§!"),
+        ("CWIC_vc_aud_q1", "§RAUDIT: T1 HIGH-FAIL§!"),
+        ("CWIC_vc_aud_q1_bub", "§RAUDIT: T1 BUBBLE TRAP!§!"),
+        ("CWIC_vc_aud_bub", "§MAUDIT: BUBBLE RISK!§!"),
+        ("CWIC_vc_aud_scandal", "§RAUDIT: SCANDAL TRAP!§!"),
+        ("CWIC_vc_btn_audit", "[GetCWICVCAuditBtn]"),
+        ("CWIC_vc_btn_audit_15", "§CAUDIT 15§!"),
+        ("CWIC_vc_btn_audit_5", "§CAUDIT 5§!"),
+        ("CWIC_vc_btn_audited", "§GAUDITED§!"),
+        ("CWIC_vc_btn_audit_tip", "Spend Political Power (15 PP, or 5 PP with Wisner/In-Q-Tel networks) to run deep Due Diligence and unmask true quality tier, bubble traps, and scandal hazards."),
         ("CWIC_vc_sel_blurb", "§W[GetCWICVCSelectedBlurb]§!"),
         ("CWIC_vc_tier_half", "0.5x"),
         ("CWIC_vc_tier_one", "1x"),
@@ -626,6 +680,8 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_rcpt_sold_2nd", "§YSecondary exit complete: received [?cwic_vc_last_cash|3] U (30% haircut).§!"),
         ("CWIC_vc_rcpt_divested", "§MProprietary cleanly divested: received [?cwic_vc_last_cash|3] U; exposure reduced.§!"),
         ("CWIC_vc_rcpt_too_early", "§YSecondary market requires Series B or Pre-IPO stage (or Proprietary divest).§!"),
+        ("CWIC_vc_rcpt_audited", "§CAudit complete: true quality tier & risk profile revealed above.§!"),
+        ("CWIC_vc_rcpt_no_pp", "§RRefused: insufficient Political Power for Due Diligence audit.§!"),
     ]
 
     for era in cfg["eras"]:

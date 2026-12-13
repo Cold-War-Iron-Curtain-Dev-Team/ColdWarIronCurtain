@@ -198,6 +198,25 @@ class VentureCapitalTest(unittest.TestCase):
         )
         self.assertGreater(crash_bubble_wo, normal_good_wo * 3)
 
+    def test_phase2_hubs_deals_audit_and_dilemmas(self):
+        cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(cfg["hubs"]), 11)
+        self.assertEqual(len(cfg["historical_deals"]), 85)
+
+        events = parse_script("events/CWIC_Venture_Capital_Events.txt")
+        event_ids = {get(body, "id") for kind, _, body in events if kind in ("country_event", "news_event")}
+        for eid in (
+            "cwic_vc.18", "cwic_vc.19", "cwic_vc.20", "cwic_vc.21", "cwic_vc.22", "cwic_vc.23", "cwic_vc.24", "cwic_vc.25",
+            "cwic_vc.30", "cwic_vc.31", "cwic_vc.32", "cwic_vc.33", "cwic_vc.34", "cwic_vc.35", "cwic_vc.36", "cwic_vc.37", "cwic_vc.38",
+            "cwic_vc.60", "cwic_vc.61", "cwic_vc.62", "cwic_vc.63", "cwic_vc.64", "cwic_vc.65",
+        ):
+            self.assertIn(eid, event_ids, f"Missing Phase 2 event {eid}")
+
+        sgui_root = get(parse_script("common/scripted_guis/CWIC_Venture_Capital_Screen.txt"), "scripted_gui")
+        panel = get(sgui_root, "cwic_vc_panel")
+        effects = {k for k, _, _ in get(panel, "effects")}
+        self.assertIn("vc_audit_click", effects)
+
     def test_monte_carlo_1949_2004_balance(self):
         cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))
         results = [vcr.simulate_campaign(s, cfg) for s in range(1, 201)]

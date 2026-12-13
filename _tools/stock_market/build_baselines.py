@@ -3,7 +3,8 @@
 Writes, under Cold War Iron Curtain/common/scripted_effects:
   CWIC_Stock_Market_Knots.txt   the historical level path of every asset
   CWIC_Stock_Market_Tables.txt  the normal and bridge tables, commissions, caps and shocks
-and the catalogue files of build_catalog.py. Nothing in them is edited by hand.
+the catalogue files of build_catalog.py, and the Workbench screen of build_workbench.py (its windows,
+pictures and font). Nothing in them is edited by hand.
 """
 
 import argparse
@@ -14,6 +15,7 @@ from pathlib import Path
 import engine_reference as er
 import fixedpoint as fp
 from build_catalog import render_catalog
+from build_workbench import ART as WORKBENCH_ART, png_pixels, render_workbench
 from history_path import game_day
 from market_data import MarketData, iso_date
 
@@ -32,6 +34,7 @@ RETIRED += [
     MOD / "events/CWIC_Stock_Market_Debug_Events.txt",
 ]
 PER_LINE = 8
+BINARY = {".png", ".dds"}
 
 
 def literal(count):
@@ -223,7 +226,26 @@ def render_tables(market):
 
 def outputs(market):
     return [(KNOTS, render_knots(market).encode("utf-8")), (TABLES, render_tables(market).encode("utf-8")),
-            *render_catalog(market, MOD)]
+            *render_catalog(market, MOD), *render_workbench(MOD)]
+
+
+def matches(path, content):
+    """Whether the file on disk is the generated one: text whatever its line ends, a picture by its pixels."""
+    if not path.is_file():
+        return False
+    data = path.read_bytes()
+    if path.suffix == ".png":
+        return png_pixels(data) == png_pixels(content)
+    if path.suffix in BINARY:
+        return data == content
+    return data.replace(b"\r\n", b"\n") == content
+
+
+def stale_art(files):
+    """Pictures in the Workbench screen's folder that its layout no longer draws."""
+    wanted = {path for path, _ in files}
+    folder = MOD / WORKBENCH_ART
+    return [path for path in sorted(folder.glob("*")) if path not in wanted] if folder.is_dir() else []
 
 
 def main():
@@ -233,14 +255,20 @@ def main():
     files = outputs(MarketData())
     for path, content in files:
         if args.check:
-            if not path.is_file() or path.read_bytes().replace(b"\r\n", b"\n") != content:
+            if not matches(path, content):
                 parser.exit(1, f"Regenerate {path.name} from the data pack.\n")
+        elif path.suffix in BINARY:
+            # A picture is rewritten only when it changes, so its bytes do not follow the zlib version.
+            if not matches(path, content):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
         else:
             # As a checkout gives them (.gitattributes: eol=crlf), so every player has the same bytes.
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content.replace(b"\n", b"\r\n"))
-    for path in RETIRED:
+    for path in [*RETIRED, *stale_art(files)]:
         if path.exists() and args.check:
-            parser.exit(1, f"{path.name} belongs to the first engine. Run the compiler to remove it.\n")
+            parser.exit(1, f"{path.name} is no longer part of the stock market. Run the compiler to remove it.\n")
         if path.exists():
             path.unlink()
     if args.check:

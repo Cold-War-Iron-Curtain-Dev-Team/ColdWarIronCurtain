@@ -13,6 +13,7 @@ its own windows (cwic_stock_wb1*, cwic_stock_wb2*). Both come from the one layou
 click effects as the ledger.
 """
 
+import re
 import struct
 import zlib
 from pathlib import Path
@@ -36,9 +37,10 @@ ICON_SLOT = 122
 ROWS = 6                        # asset rows on a page (cwic_stock_screen_page in the screen's effects)
 ROW_H = 20
 LIST_W = 568                    # a list row; the scroll gadgets take the rest of the width
+WIDE = CONTENT[2] - 4           # a row's bar in a wheel-scrolled list: the whole inside of its box
 KNOB = (12, 20)
 KNOB_Y = 38                     # the knob at the top of its track, in the quotes view
-PATCH_W = 132                   # plain part of the 1.x drag bar, under the window's title
+GLYPH_W = 8                     # every character of the font is this wide
 
 
 # ------------------------------------------------------------------------------------------------ raster
@@ -129,6 +131,16 @@ def dds_bytes(w, h, rgba):
     header = struct.pack("<4sIIIIIII44x", b"DDS ", 124, 0x100F, h, w, w * 4, 0, 0)
     pixel_format = struct.pack("<IIIIIIII", 32, 0x41, 0, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
     return header + pixel_format + struct.pack("<IIIII", 0x1000, 0, 0, 0, 0) + bytes(bgra)
+
+
+def dxt1_flat(w, h, colour):
+    """A one-colour DXT1 texture with the header of the ledger's line textures (graph_line_full_*.dds)."""
+    r, g, b = colour
+    c565 = (r * 31 + 127) // 255 << 11 | (g * 63 + 127) // 255 << 5 | (b * 31 + 127) // 255
+    blocks = ((w + 3) // 4) * ((h + 3) // 4)
+    header = struct.pack("<4sIIIIIII44x", b"DDS ", 124, 0x000A1007, h, w, blocks * 8, 1, 1)
+    pixel_format = struct.pack("<II4sIIIII", 32, 4, b"DXT1", 0, 0, 0, 0, 0)
+    return header + pixel_format + struct.pack("<IIIII", 0x1000, 0, 0, 0, 0) + struct.pack("<HHI", c565, c565, 0) * blocks
 
 
 # -------------------------------------------------------------------------------------------------- font
@@ -277,6 +289,10 @@ class Workbench1:
     def gad_toggle(self, w, h):
         return self.depth(w, h, True)
 
+    def patch(self, w, h):
+        """The plain part of the drag bar under a window's title."""
+        return Img(w, h, self.ink)
+
     def backdrop(self):
         w, h = SCREEN
         img = Img(w, h, self.ground)
@@ -284,11 +300,8 @@ class Workbench1:
         img.rect(0, BAR_H, w, 2, self.black)
         x, y, fw, fh = FRAME
         img.rect(x, y, fw, TITLE_H, self.ink)
-        gadgets = 2 * 28
         for stripe in (6, 14):
-            img.rect(x + 28 + PATCH_W, y + stripe, fw - 28 - PATCH_W - gadgets - 4, 2, self.ground)
-        img.blit(self.depth(28, TITLE_H, False), x + fw - gadgets, y)
-        img.blit(self.depth(28, TITLE_H, True), x + fw - 28, y)
+            img.rect(x + 26, y + stripe, fw - 26 - 4, 2, self.ground)
         img.rect(x, y + TITLE_H, 4, fh - TITLE_H, self.ink)
         img.rect(x + fw - 4, y + TITLE_H, 4, fh - TITLE_H, self.ink)
         img.rect(x, y + fh - 4, fw, 4, self.ink)
@@ -319,10 +332,12 @@ class Workbench2:
 
     key = "wb2"
     ground, ink, shine, accent = (170, 170, 170), (0, 0, 0), (255, 255, 255), (102, 136, 187)
+    # an eight-colour screen: white ink is too faint on the grey ground for figures and marks
+    mark, gain, loss = (0, 51, 153), (0, 85, 34), (153, 0, 0)
     line = ink
     text = 0xff000000
-    pens = {"W": shine, "L": ink, "B": ink, "H": shine, "Y": shine, "G": ink, "R": shine, "C": ink,
-            "M": shine, "T": ink}
+    pens = {"W": shine, "L": ink, "B": ink, "H": mark, "Y": mark, "G": gain, "R": loss, "C": ink,
+            "M": loss, "T": ink}
     icon_pens = {".": None, "w": shine, "k": ink, "o": accent, "g": ground}
     icon_flip = {".": accent, "w": ink, "k": shine, "o": ground, "g": accent}
 
@@ -396,6 +411,10 @@ class Workbench2:
     def gad_toggle(self, w, h):
         return self.zoom(w, h, self.ground)
 
+    def patch(self, w, h):
+        """Nothing: a 2.x drag bar is plain."""
+        return Img(w, h, CLEAR)
+
     def backdrop(self):
         w, h = SCREEN
         img = Img(w, h, self.ground)
@@ -404,8 +423,6 @@ class Workbench2:
         x, y, fw, fh = FRAME
         img.rect(x, y, fw, fh, self.accent)
         img.bevel(x, y, fw, fh, self.shine, self.ink)
-        img.blit(self.zoom(28, TITLE_H - 2, self.accent), x + fw - 2 * 28 - 2, y + 2)
-        img.blit(self.depth(28, TITLE_H - 2, self.accent), x + fw - 28 - 2, y + 2)
         img.rect(x + 2, y + TITLE_H - 2, fw - 4, 2, self.ink)
         img.rect(x + 4, y + TITLE_H, fw - 8, fh - TITLE_H - 4, self.ground)
         img.bevel(x + 4, y + TITLE_H, fw - 8, fh - TITLE_H - 4, self.ink, self.shine)
@@ -586,9 +603,20 @@ SELECTED_ROW = IS % ("v", "cwic_stock_screen_slot")
 # list columns: (x in the row, width)
 NAME, QUOTE, CHANGE, HELD, PENDING = (6, 276), (284, 80), (366, 64), (432, 40), (474, 88)
 P_LOTS, P_COST, P_VALUE, P_GAIN = (284, 40), (326, 78), (406, 78), (486, 78)
-W_CLOSE, W_RETURN = (290, 100), (400, 100)
+W_CLOSE, W_RETURN = (290, 100), (400, 112)
 O_SPEC, O_WKS, O_QTY, O_MARK, O_SELL = (284, 88), (374, 32), (408, 32), (442, 72), (518, 48)
-C_STRIKE, C_SPOT, C_CALL, C_BUYC, C_PUT, C_BUYP = (6, 88), (100, 72), (176, 96), (280, 56), (344, 96), (448, 56)
+C_STRIKE, C_SPOT, C_CALL, C_BUYC, C_PUT, C_BUYP = (6, 104), (116, 80), (200, 96), (304, 64), (376, 96), (480, 64)
+TITLE_KEY = re.compile(r'^\s*CWIC_wb_title_(\w+):\d*\s*"(.*)"\s*$', re.M)
+
+
+def title_widths():
+    """Each view's window title in pixels, read from the text template so the drag bar follows the wording."""
+    template = (HERE / "templates" / "english.yml.in").read_text(encoding="utf-8-sig")
+    found = {view: len(re.sub("\u00a7.", "", words)) * GLYPH_W for view, words in TITLE_KEY.findall(template)}
+    missing = [view for view in VIEWS if view not in found]
+    if missing:
+        raise ValueError("No window title in the text template for: " + ", ".join(missing))
+    return found
 
 
 def root_window():
@@ -605,12 +633,15 @@ def root_window():
         text("wb_conversion", 408, 41, 204, "CWIC_wb_conversion", fmt="right", tip="CWIC_stock_conversion_tip"),
         button("wb_close", fx, fy, 24, TITLE_H, click="cwic_stock_click_close", tip="CLOSE", sprite="close",
                shortcut="ESCAPE"),
-        text("wb_window_title", fx + 30, fy + 3, PATCH_W - 6, "CWIC_wb_window_title"),
     ]
     shown = {"quotes": NO_VIEW, "options": "has_country_flag = cwic_stock_screen_options",
              "portfolio": "has_country_flag = cwic_stock_screen_portfolio",
              "record": "has_country_flag = cwic_stock_screen_history",
              "venture": "has_country_flag = cwic_stock_screen_venture"}
+    widths = title_widths()
+    els += [icon("wb_title_patch_" + view, fx + 26, fy, "patch", widths[view] + 12, TITLE_H, visible=shown[view])
+            for view in VIEWS]
+    els.append(text("wb_window_title", fx + 32, fy + 3, max(widths.values()), "CWIC_wb_window_title"))
     clicks = {"quotes": "trading", "options": "options", "portfolio": "portfolio", "record": "history",
               "venture": "venture"}
     tips = {"quotes": "CWIC_stock_screen_trading", "options": "CWIC_stock_screen_options_tip",
@@ -726,7 +757,7 @@ def options_view():
         icon("wb_opt_chain_box", 0, 78, "box", 590, 5 * 26 + 4),
         grid("wb_opt_chain", 2, 80, 586, 5 * 26, (586, 26), "cwic_opt_chain_strikes", "_opt_chain_row"),
         text("wb_opt_pos_hdr_asset", 2 + NAME[0], 220, NAME[1], "CWIC_opt_pos_hdr_asset"),
-        text("wb_opt_pos_hdr_spec", 2 + O_SPEC[0], 220, O_SPEC[1], "CWIC_opt_pos_hdr_spec"),
+        text("wb_opt_pos_hdr_spec", 2 + O_SPEC[0], 220, O_SPEC[1], "CWIC_wb_opt_pos_hdr_spec"),
         text("wb_opt_pos_hdr_wks", 2 + O_WKS[0], 220, O_WKS[1], "CWIC_opt_pos_hdr_wks", fmt="right"),
         text("wb_opt_pos_hdr_qty", 2 + O_QTY[0], 220, O_QTY[1], "CWIC_opt_pos_hdr_qty", fmt="right"),
         text("wb_opt_pos_hdr_mark", 2 + O_MARK[0], 220, O_MARK[1], "CWIC_wb_opt_pos_hdr_mark", fmt="right"),
@@ -773,10 +804,10 @@ def portfolio_view():
                 grid("wb_positions", 0, 0, 0, 0, (LIST_W, ROW_H), "cwic_stock_positions", "_position_row")),
         text("wb_positions_note", 4, 468, 582, "CWIC_wb_positions_note"),
     ]
-    row = dict(suffix="_position_row", w=LIST_W, h=ROW_H, elements=[
-        button("wb_pos_select", 0, 0, LIST_W, ROW_H, click="cwic_stock_click_select",
+    row = dict(suffix="_position_row", w=WIDE, h=ROW_H, elements=[
+        button("wb_pos_select", 0, 0, WIDE, ROW_H, click="cwic_stock_click_select",
                tip="CWIC_stock_screen_select_tt", sprite="row"),
-        icon("wb_pos_sel", 0, 0, "rowsel", LIST_W, ROW_H, visible=SELECTED_ROW),
+        icon("wb_pos_sel", 0, 0, "rowsel", WIDE, ROW_H, visible=SELECTED_ROW),
         text("wb_position_name", NAME[0], 2, NAME[1], "CWIC_wb_row_name"),
         text("wb_position_lots", P_LOTS[0], 2, P_LOTS[1], "CWIC_wb_row_lots", fmt="right"),
         text("wb_position_cost", P_COST[0], 2, P_COST[1], "CWIC_wb_pos_cost", fmt="right"),
@@ -877,8 +908,7 @@ def render_art():
         for kind, size in SCROLLBAR.items():
             pictures[kind] = getattr(painter, kind)(*size)
         files += [(f"{ART}/{skin}_{name}.png", img.png()) for name, img in sorted(pictures.items())]
-        line = Img(10, 200, painter.line)
-        files.append((f"{ART}/{skin}_line.dds", dds_bytes(line.w, line.h, line.px)))
+        files.append((f"{ART}/{skin}_line.dds", dxt1_flat(10, 200, painter.line)))
     return files
 
 

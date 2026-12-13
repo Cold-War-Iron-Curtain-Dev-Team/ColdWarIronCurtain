@@ -75,13 +75,13 @@ cwic_stock_open_finance_screen = {
 }
 
 # The asset list shows a page of rows from cwic_stock_screen_top: five on the classic ledger, six on the
-# Teletext page. The engine's scrollbar arrows move a list about a pixel a click, so the screen pages the
+# Workbench screen, whose scroll knob is then put in its place. The engine's scrollbar arrows move a list about a pixel a click, so the screen pages the
 # list itself: an arrow moves one row, shift-click a page.
 cwic_stock_screen_build_rows = {
 	clear_array = cwic_stock_screen_rows
 	set_variable = { cwic_stock_screen_page = 5 }
 	if = {
-		limit = { cwic_stock_use_teletext = yes }
+		limit = { cwic_stock_use_workbench = yes }
 		set_variable = { cwic_stock_screen_page = 6 }
 	}
 	set_temp_variable = { cwic_stock_rows_last = global.cwic_stock_listed_slots^num }
@@ -111,6 +111,7 @@ cwic_stock_screen_build_rows = {
 	}
 	set_variable = { cwic_stock_screen_rows_below = global.cwic_stock_listed_slots^num }
 	subtract_from_variable = { cwic_stock_screen_rows_below = cwic_stock_rows_end }
+	cwic_stock_wb_place_knob = yes
 }
 
 cwic_stock_screen_refresh = {
@@ -774,22 +775,35 @@ cwic_stock_click_opt_sell_pos = {
 	cwic_stock_log_opt_click = yes
 }
 
-# --- Teletext toggle & P400 Venture Capital hook ----------------------------
+# --- The look gadget and the Venture page's hook ----------------------------
 
+# Ledger, Workbench 1.x, Workbench 2.x, and round again. The choice is kept in one of three country flags
+# (cwic_stock_look_wb1 and cwic_stock_look_wb2 in the screen's triggers read them). On the Venture page,
+# which still has the old Teletext frame, the same gadget only leaves the page.
 cwic_stock_click_toggle_ui = {
 	if = {
 		limit = { cwic_stock_use_teletext = yes }
-		clr_country_flag = cwic_stock_ui_force_teletext
+		clr_country_flag = cwic_stock_screen_venture
+	}
+	else_if = {
+		limit = { cwic_stock_look_wb2 = yes }
+		clr_country_flag = cwic_stock_ui_force_wb1
+		clr_country_flag = cwic_stock_ui_force_wb2
 		set_country_flag = cwic_stock_ui_force_classic
-		if = {
-			limit = { has_country_flag = cwic_stock_screen_venture }
-			clr_country_flag = cwic_stock_screen_venture
-		}
+	}
+	else_if = {
+		limit = { cwic_stock_look_wb1 = yes }
+		clr_country_flag = cwic_stock_ui_force_classic
+		clr_country_flag = cwic_stock_ui_force_wb1
+		set_country_flag = cwic_stock_ui_force_wb2
 	}
 	else = {
 		clr_country_flag = cwic_stock_ui_force_classic
-		set_country_flag = cwic_stock_ui_force_teletext
+		clr_country_flag = cwic_stock_ui_force_wb2
+		set_country_flag = cwic_stock_ui_force_wb1
 	}
+	clr_country_flag = cwic_stock_ui_force_teletext
+	clr_country_flag = cwic_stock_screen_venture
 	cwic_stock_screen_build_rows = yes
 }
 
