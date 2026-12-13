@@ -2,7 +2,7 @@
 
 **Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
 
-Status: [Phase 1 audit complete](economy_phase_1_audit.md). Phase 2 has not started. The sector branches, industrial projects and integration examples below are design proposals, not implemented mechanics or fixed historical assignments. Numerical weights and rates are calibration candidates. Paths are relative to `Cold War Iron Curtain/`.
+Status: [Phase 1 audit complete](economy_phase_1_audit.md). [Phase 1.5 interface prototype](economy_prototype.html) in review; Phase 2 has not started. The prototype explores decisions, not game mechanics. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
 ## 1. What a country can afford and what it can produce
 
@@ -35,6 +35,35 @@ flowchart LR
     MIL --> STOCK[Equipment stocks]
     BUY --> STOCK
 ```
+
+### 1.1 Phase 1.5: interface design before implementation
+
+Open `docs/economy_prototype.html` locally in a browser. Keep this review copy self-contained and outside the mod. Use CWIC visual assets where portable. No runtime dependency on HTML, save files or online services. The final interface must fit native HOI4 controls, including at 1366×768. The existing `countryfinanceview` in `interface/Finance_Tab.gui` is a 624-wide scrolling panel; evaluate a wider report against that constraint before committing to a native layout.
+
+| Stage | Review deliverable |
+|---|---|
+| A — Navigation | One country and date context across Overview, Budget, International Finance, Industry, Sectors, Trade and World Report. Link each warning to the decision that can resolve it. |
+| B — Interactive draft | Compare the 11 audited economies at both starts. Keep raw observations separate from scenario assumptions, label units and show the source of derived numbers. |
+| C — Scenarios | Try a US allocation shift, Soviet bloc settlement, Ghanaian commodity shock, Kuwaiti concession and Singaporean import shortage. Include a failed purchase, cancellation and a comparison with a rival. |
+| D — Owner review | Walk through each task without instructions. Record confusing names, missing explanations, excessive clicks and low-resolution problems. Revise before approving a screen. |
+| E — Handoff | For each accepted field record owner, units, update time, saved versus derived status and visibility. For actions record gates, costs, AI equivalent, cancellation and failure feedback. Test any browser interaction that may lack a native equivalent. |
+
+The first draft uses the two audited starts, not a simulated history. Review project terms and financial consequences across tabs. No prototype price, exchange rate, IC estimate or ranking weight becomes a gameplay constant by default.
+
+### 1.2 World Economic Report
+
+Publish a common annual snapshot after all countries close the same period. Cache rankings rather than sorting the world every frame. Support country search, region and bloc filters, rival comparison, current rank, annual rank movement and change since entry. Annual and decade reports should explain overtaking milestones. Distinguish global rank from filtered rank and show sample size. Tie equal values, exclude unavailable observations rather than treating them as zero, and mark new entrants and territorial breaks. Never splice the two independent bookmarks into a growth series.
+
+| Lens | Candidate comparisons |
+|---|---|
+| Size and growth | Constant-price GDP, per head, world share, annual and five-year growth, productivity |
+| Industry | Effective IC, manufacturing value added, modernisation, energy utilisation |
+| Finance and trade | FX, external debt, credit, import cover, exports, imports, balance and commodity concentration |
+| Living standards and resilience | HDI, consumption, unemployment, education, food and energy security |
+
+Separate national scale, development relative to starting conditions, and bloc strength. Sum additive measures once per member, weight ratios by their denominators and net internal trade. Show membership changes. Overlapping alliances and economic groups cannot be added together. A small country can lead on living standards or diversification without competing on GDP.
+
+For an optional end-of-campaign Cold War assessment, compare economic output, industrial and technological capability, international economic influence, military capability, diplomacy, living standards and stability. Show component scores and sensitivity to weights; avoid rewarding GDP repeatedly through correlated measures. No automatic winner, agreed weights or victory trigger in this stage. Assess whether the result explains a campaign before tying it to victory.
 
 ## 2. International Finance and settlement
 
@@ -235,6 +264,14 @@ Treat coal as a tradable primary input and electricity as generated supply deliv
 
 **Migration gate:** `resource@coal` currently contributes to state output, trade shortage checks and `Electricity_history` in `line_graph_scripted_effects.txt`. Trace native energy charges, resource definitions, production, displays and AI demand before changing the key. Prove generation, delivery and costs are counted once and that the disabled rule still works. Preserve existing steel sites and their production until district-based processing can replace them in both bookmarks.
 
+### 5.8 Mining regions and commercial minerals
+
+Distinguish strategic inputs consumed by production, commercial commodities sold primarily for income, and local utilities such as water and grid electricity. A mineral may serve more than one market, but its physical output has one inventory. Allocate domestic use, processing, stock changes and exports against that inventory. Map existing abstractions before introducing copper, bauxite, cobalt or tin. Gemstones and precious metals can earn export receipts without new native slots. No automatic foreign income for an unsold deposit.
+
+Use named regions where location changes the decision. Examples include Botswana's diamonds, Zambian or Colombian emeralds, South African gold and platinum, and Chilean copper. In an independent Botswana scenario compare a concession, joint venture and public operator. Show survey risk, build time, local jobs, water and land use, domestic processing, royalties, retained profits and foreign remittances. Compare spending receipts locally, investing in education and diversification, and saving a share in a sovereign fund. Fund deposits move existing assets; they do not create income or duplicate liquid FX.
+
+Offer regional revenue sharing and infrastructure commitments where communities, operators and the treasury compete over development. Connect migration, housing pressure, environmental damage, corruption and regional grievances to existing systems and observed conditions. Do not automatically penalise every mine. Test a price collapse, disrupted exports, exhausted deposit and ownership transfer. Check local benefits, outstanding obligations, output and remittances before and after each change.
+
 ## 6. Industrial Capacity and allocation
 
 ### 6.1 Conversion
@@ -359,6 +396,7 @@ Additional sector acceptance cases:
 | Phase | Deliverable and exit condition | Main surfaces |
 |---|---|---|
 | 1 | [Complete: source and runtime audit](economy_phase_1_audit.md). Both bookmarks and rule modes sampled; 44 Full monthly windows reconciled. | Finance, FX, trade, GDP, jobs, CG, native queues and net capacity |
+| 1.5 | Review the interactive interface, scenarios, rankings and native data requirements (§1.1–1.2). No gameplay changes. | [HTML design sandbox](economy_prototype.html), [audit data](economy_phase_1_audit.md) |
 | 2 | Monetary commodity trade and balance of payments with extensible units and settlement terms (§3). Pass the zero-civ and delivery gates before removing compensation. | `IC_Trade_Scripted_Effects.txt`, `Trade_Tab.txt`, resource and CG consumers |
 | 3 | Procurement, machinery, licences, assistance, credit and reservations (§4). Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
 | 4 | State output, situations, advancement, capital vintage, agricultural diversification and dated migration (§5). Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
