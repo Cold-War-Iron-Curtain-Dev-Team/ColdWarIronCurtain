@@ -2,7 +2,7 @@
 
 **Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
 
-Status: [Phase 1 audit complete](economy_phase_1_audit.md). [Phase 1.5 interface prototype](economy_prototype.html) in review; Phase 2 has not started. The prototype explores decisions, not game mechanics. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
+Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked [Draft 04](economy_prototype.html). The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
 ## 1. What a country can afford and what it can produce
 
@@ -42,13 +42,19 @@ Open `docs/economy_prototype.html` locally in a browser. Keep this review copy s
 
 | Stage | Review deliverable |
 |---|---|
-| A — Navigation | One country and date context across Overview, Budget, International Finance, Industry, Sectors, Trade and World Report. Link each warning to the decision that can resolve it. |
+| A — Navigation | One country and date context across Overview, Budget, Foreign exchange, Industry, Sectors, Trade, Arms market and World report. Route warnings to the relevant decision. |
 | B — Interactive draft | Compare the 11 audited economies at both starts. Keep raw observations separate from scenario assumptions, label units and show the source of derived numbers. |
 | C — Scenarios | Try a US allocation shift, Soviet bloc settlement, Ghanaian commodity shock, Kuwaiti concession and Singaporean import shortage. Include a failed purchase, cancellation and a comparison with a rival. |
 | D — Owner review | Walk through each task without instructions. Record confusing names, missing explanations, excessive clicks and low-resolution problems. Revise before approving a screen. |
 | E — Handoff | For each accepted field record owner, units, update time, saved versus derived status and visibility. For actions record gates, costs, AI equivalent, cancellation and failure feedback. Test any browser interaction that may lack a native equivalent. |
 
-The first draft uses the two audited starts, not a simulated history. Review project terms and financial consequences across tabs. No prototype price, exchange rate, IC estimate or ranking weight becomes a gameplay constant by default.
+Draft 04 uses two independent audited starts. Its prices, equal tax shares, exchange rate, delivery timings, project costs and credit terms are illustrative. Country switching, reset and reserve shocks are review tools. Native tax helpers enforce 5–95% in five-point increments, despite the prototype's 100% endpoint. Use the effective policy bounds and costs, not the browser defaults.
+
+**Architecture for review.** International Finance is the common entry point, not a ninth destination. Keep Overview, Budget, Foreign exchange and Industry in the existing scrolling panel. Give the sector tree, supplier price grid, procurement catalogue and annual report dedicated views with a return route. Retain direct Trade access. Verify the game's market entry before changing it. One accepted contract must appear consistently in every view; navigation, help and display refreshes never post money.
+
+The [native audit and field contracts](economy_phase_1_5_handoff.md) govern screen ownership, timing, units, visibility, controls to retain and native tests. Existing lists, graphs, pie segments and the economy guide provide reusable patterns. The trade overlay parent, scorer ordering, market isolation, UI scaling and hidden-window costs still need native proof. Browser review does not clear those gates.
+
+Close Phase 1.5 after the remaining developers have reviewed the prototype and any accepted changes are reflected in the layouts and contracts. Native runtime checks belong to the phase that implements each control.
 
 ### 1.2 World Economic Report
 
@@ -396,11 +402,19 @@ Additional sector acceptance cases:
 | Phase | Deliverable and exit condition | Main surfaces |
 |---|---|---|
 | 1 | [Complete: source and runtime audit](economy_phase_1_audit.md). Both bookmarks and rule modes sampled; 44 Full monthly windows reconciled. | Finance, FX, trade, GDP, jobs, CG, native queues and net capacity |
-| 1.5 | Review the interactive interface, scenarios, rankings and native data requirements (§1.1–1.2). No gameplay changes. | [HTML design sandbox](economy_prototype.html), [audit data](economy_phase_1_audit.md) |
+| 1.5 | Internal audit and handoff complete. Resolve remaining developer feedback (§1.1–1.2). No gameplay changes. | [Draft 04](economy_prototype.html), [interface handoff](economy_phase_1_5_handoff.md) |
 | 2 | Monetary commodity trade and balance of payments with extensible units and settlement terms (§3). Pass the zero-civ and delivery gates before removing compensation. | `IC_Trade_Scripted_Effects.txt`, `Trade_Tab.txt`, resource and CG consumers |
 | 3 | Procurement, machinery, licences, assistance, credit and reservations (§4). Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
 | 4 | State output, situations, advancement, capital vintage, agricultural diversification and dated migration (§5). Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
 | 5 | Weighted IC, CG, public works, districts, extraction and processing. Pass §5.7 engine checks and demonstrate steady minor-country construction and net capacity parity. | `IC_Consumer_Goods.txt`, `00_buildings.txt`, `00__societalbuildings.txt`, `CWIC_Enviroment.txt`, economy GUI, RGO decisions and factory grants including `US_HOUSE.txt` |
 | 6 | Economic models, plans, manufacturers, bloc agreements, power, AI and country content (§7). Validate both game-rule modes, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
+
+### 10.1 Interface delivery boundaries
+
+- **Phase 2:** settle existing commodity and CG orders with the current GDP and factory systems. Resolve units first. Finance owns posted cash, FX, holds and the monthly balance of payments. Trade owns supplier availability, delivered quotes, reservations, import/export orders, cancellation and automation limits. Expose free balances, price components, active contracts, payments, receipts and shortfall reasons to both views. Reconcile both parties and replace old postings exactly once. Do not remove native delivery or compensation before §3 passes.
+- **Phase 3:** extend the same contract identity and settlement rules to equipment, aid, credit and capital agreements. Implement stock, delivery and seller controls before retiring native procurement. Phase 2 does not need an arms catalogue.
+- **Phase 4:** supply the sector tree, dated state accounts, investment eligibility, ownership and modernisation. Begin comparable report snapshots only when metric definitions are stable. No backfilled growth between bookmarks.
+- **Phase 5:** connect effective IC, CG, public works, construction and resource-site limits to Industry and Sectors. Retain old controls until their replacements reconcile.
+- **Phase 6:** integrate plans, bloc clearing agreements, power, complete comparative reporting and long-run AI evaluation. Victory scoring remains optional and requires a separate decision. Do not defer basic AI handling of any earlier feature to this phase.
 
 Each phase needs working AI defaults at cutover. Keep trade and procurement usable with the current GDP model while later phases are developed. Remaining decisions are implementation and calibration: resource and equipment transfer support, maritime data quality, fractional construction throughput, sector weights, mobilisation rates, plan penalties and save compatibility.
