@@ -158,8 +158,10 @@ def main():
     dec = [HEADER, "", "CWIC_arms_procurement = {"]
     loc = [HEADER, "l_english:",
            ' CWIC_arms_procurement:0 "Arms Procurement"',
-           ' CWIC_arms_procurement_desc:0 "Buy equipment abroad with treasury funds. Open talks with a supplier to see what it sells. '
-           'Suppliers only offer equipment they have researched and hold in stock, and the sold equipment leaves their stockpile. '
+           ' CWIC_arms_procurement_desc:0 "Buy equipment abroad with treasury funds. Open talks with a supplier to see what it sells.\\n\\n'
+           'Each supplier offers only the best tier of each equipment type it has researched. '
+           'A purchase also needs the supplier to hold the full amount in its own stockpile, and the equipment it sells leaves that stockpile, '
+           'so large orders may be unavailable until a supplier builds up a surplus.\\n\\n'
            'Western suppliers do not sell to communist states, and the Soviet Union does not sell to Western-aligned states. '
            'Non-aligned countries pay 15% more and cannot buy from both blocs within two years. '
            'Neutral manufacturers sell to everyone at list price and share the payment among themselves."']
