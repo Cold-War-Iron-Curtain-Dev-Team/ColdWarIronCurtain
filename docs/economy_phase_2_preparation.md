@@ -159,6 +159,31 @@ DOC's reported privilege fell from 1 to 0. No native export records appeared at 
 
 **Next test:** derive reservations from actual demand rather than fixture quantities. Reconcile all four CG categories against shared inputs, including rounding, shortages and unused reservations. Check newly released subjects, other autonomy levels and the 1980 start before generalising the privilege offset. These tests do not establish manual trade isolation or justify production cutover.
 
+### B7. Demand-driven allocation under isolation, 1980
+
+Two instrumented hands-off starts on 1 January 1980: current economy versus Full with B6 suppression, no automatic CG orders and **no replacement imports**. The trial used the existing demand, capacity, tier and eligibility calculations. It allocated only after startup, at the February and March closes. This measures scarcity without trade, not expected output under monetary trade.
+Native industry had first claim. For each input, start with nonnegative native surplus after adding back the previous reservation. Limit each category to the lesser of planned units and rounded demand, then cap it by every required input. Allocate basic goods, durables, vehicles and electronics in that order. Deduct fractional recipe costs from common pools, round each country's total input requirement up once and replace its native cost modifier. Here `coal` is the existing electricity slot.
+
+| Category | February target | February output | March target | March output |
+|---|---:|---:|---:|---:|
+| Basic | 4,853 | 3,423 | 4,724 | 3,317 |
+| Durable | 908 | 606 | 951 | 642 |
+| Vehicles | 179 | 139 | 200 | 161 |
+| Electronics | 195 | 181 | 206 | 193 |
+
+An independent integer calculation matched all four outputs and five reservations in 421 country-months. The 4 February and 4 March saves matched the reservations. All 210 returning countries carried February's amounts into March. Four reduced at least one hold, releasing two steel and five electricity units before new increases elsewhere. February rounding alone reserved 14.98 more steel than the fractional recipes used. That difference was unavailable to native lines, not inventory.
+**Shortages.** In each month 117 countries had a positive target and 85 produced nothing. In February 74 of the 117 had no electricity surplus and 60 had no steel surplus. On 4 February staffed native lines in the sampled countries reported 492 steel supplied and 109 missing. Reversing category priority offline changed Brazil and Indonesia in both months. Brazil's February mix changed from 64 basic and four durable goods to 50 and nine. Priority is a policy decision.
+**Market isolation.** No native routes appeared in five trial saves (days 6, 28, 34, 57 and 63); the control had 291, 342, 328, 325 and 305. Twenty subjects covered six autonomy types. The blanket privilege subtraction zeroed puppets, integrated puppets and protectorates but pushed colonies to −0.5, dominions to −0.8 and Eastern Bloc subjects to −1. Cancel only the actual privilege in a future trial. Newly released tags and manual buying remain untested.
+**Timing.** Wall seconds between the first and last country CG log markers, then between consecutive daily markers spanning the close:
+
+| Month | Current CG span | Trial CG span | Current day | Trial day |
+|---|---:|---:|---:|---:|
+| February | 0.577 | 0.548 | 1.833 | 1.802 |
+| March | 0.447 | 0.451 | 1.735 | 1.731 |
+
+Both games ran concurrently. The spans include intervening work and log buffering. Two samples with different trade activity cannot establish a speedup or price the future matching engine.
+**Next test:** supply unmet inputs through a non-paying shadow market with constrained sellers. Compare the same demand snapshots before and after imports, keep electricity separate from internationally tradable inputs, and measure the cost of matching. Do not use output floors to conceal missing supply.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -221,4 +246,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
 
-**Next decision:** test demand-driven allocation and wider market isolation under B6 before any production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** assess the B7 shadow market before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
