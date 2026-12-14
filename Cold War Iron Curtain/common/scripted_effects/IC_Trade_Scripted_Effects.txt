@@ -271,6 +271,28 @@ cwic_build_native_seller_list_steel = {
 	}
 }
 
+cwic_build_native_seller_list_coal = {
+	clear_array = ROOT.coalExporters
+	clear_array = ROOT.coalExporterInfo
+	every_other_country = {
+		limit = {
+			NOT = { has_war_with = ROOT }
+			NOT = { ROOT = { is_embargoing = PREV } }
+		}
+		set_variable = { cwicSellAvail = resource_produced@coal }
+		multiply_variable = { cwicSellAvail = modifier@min_export }
+		set_variable = { cwicSellExported = resource_exported@coal }
+		subtract_from_variable = { cwicSellAvail = resource_exported@coal }
+		round_variable = cwicSellAvail
+		set_variable = { cwicSellPrice = global.coalBasePrice }
+		if = {
+			limit = { check_variable = { cwicSellAvail > 0 } }
+			add_to_array = { ROOT.coalExporters = THIS.id }
+			add_to_array = { ROOT.coalExporterInfo = cwicSellAvail }
+		}
+	}
+}
+
 cwic_build_native_seller_list_chromium = {
 	clear_array = ROOT.chromiumExporters
 	clear_array = ROOT.chromiumExporterInfo
@@ -444,10 +466,47 @@ cwic_auto_import_native = {
 		clear_array = chromiumExporters
 		clear_array = chromiumExporterInfo
 	}
+	if = {
+		limit = { check_variable = { resource@coal < 0 } }
+		cwic_build_native_seller_list_coal = yes
+		if = {
+			limit = { check_variable = { coalExporterInfo^num > 0 } }
+			find_highest_in_array = { array = coalExporterInfo value = cwic_ai_best index = cwic_ai_best_i }
+			set_variable = { currentPurchaser = coalExporters^cwic_ai_best_i }
+			set_variable = { purchase_amount = resource@coal }
+			multiply_variable = { purchase_amount = -1 }
+			round_variable = purchase_amount
+			clamp_variable = { var = purchase_amount max = cwic_ai_best }
+			if = {
+				limit = { check_variable = { purchase_amount > 0 } }
+				meta_effect = {
+					text = {
+						create_import = { resource = coal amount = [AMT] exporter = [TAG] }
+					}
+					AMT = "[?purchase_amount|0]"
+					TAG = "[?var:currentPurchaser.GetTag]"
+				}
+			}
+		}
+		clear_array = coalExporters
+		clear_array = coalExporterInfo
+	}
 	set_variable = { purchase_amount = 0 }
 }
 
 cwic_update_world_resource_market = {
+	if = {
+		limit = { NOT = { has_variable = global.coalBasePrice } }
+		set_variable = { global.coalBasePrice = 0.6 }
+	}
+	if = {
+		limit = { NOT = { has_variable = global.coalStartPrice } }
+		set_variable = { global.coalStartPrice = global.coalBasePrice }
+		set_variable = { global.coalMinPrice = { value = global.coalBasePrice multiply = 0.3 } }
+		set_variable = { global.coalMaxPrice = { value = global.coalBasePrice multiply = 5 } }
+	}
+	set_temp_variable = { cwic_wm_offer_coal = 0 }
+	set_temp_variable = { cwic_wm_sold_coal = 0 }
 	if = {
 		limit = { NOT = { has_variable = global.oilStartPrice } }
 		set_variable = { global.oilStartPrice = global.oilBasePrice }
@@ -509,6 +568,8 @@ cwic_update_world_resource_market = {
 		add_to_temp_variable = { cwic_wm_sold_chromium = resource_imported@chromium }
 		add_to_temp_variable = { cwic_wm_offer_food = resource_exported@rubber }
 		add_to_temp_variable = { cwic_wm_sold_food = resource_imported@rubber }
+		add_to_temp_variable = { cwic_wm_offer_coal = resource_exported@coal }
+		add_to_temp_variable = { cwic_wm_sold_coal = resource_imported@coal }
 	}
 	clamp_temp_variable = { var = cwic_wm_offer_oil min = 1 }
 	set_variable = { global.oilSoldRatio = cwic_wm_sold_oil }
@@ -702,6 +763,38 @@ cwic_update_world_resource_market = {
 		subtract_from_variable = { global.foodShockMonths = 1 }
 	}
 	set_variable = { global.foodPriceDisplay = global.foodBasePrice }
+	clamp_temp_variable = { var = cwic_wm_offer_coal min = 1 }
+	set_variable = { global.coalSoldRatio = cwic_wm_sold_coal }
+	divide_variable = { global.coalSoldRatio = cwic_wm_offer_coal }
+	clamp_variable = { var = global.coalSoldRatio min = 0 max = 1 }
+	if = {
+		limit = {
+			NOT = { has_variable = global.coalRefRatio }
+			check_variable = { global.coalSoldRatio > 0 }
+		}
+		set_variable = { global.coalRefRatio = global.coalSoldRatio }
+	}
+	if = {
+		limit = { NOT = { has_variable = global.coalMarketPrice } }
+		set_variable = { global.coalMarketPrice = global.coalStartPrice }
+	}
+	set_temp_variable = { cwic_wm_target = global.coalStartPrice }
+	if = {
+		limit = { has_variable = global.coalRefRatio }
+		multiply_temp_variable = { cwic_wm_target = global.coalSoldRatio }
+		divide_temp_variable = { cwic_wm_target = global.coalRefRatio }
+	}
+	multiply_temp_variable = { cwic_wm_target = 0.3 }
+	multiply_variable = { global.coalMarketPrice = 0.7 }
+	add_to_variable = { global.coalMarketPrice = cwic_wm_target }
+	clamp_variable = { var = global.coalMarketPrice min = global.coalMinPrice max = global.coalMaxPrice }
+	set_variable = { global.coalBasePrice = global.coalMarketPrice }
+	if = {
+		limit = { check_variable = { global.coalShockMonths > 0 } }
+		multiply_variable = { global.coalBasePrice = global.coalShockMult }
+		subtract_from_variable = { global.coalShockMonths = 1 }
+	}
+	set_variable = { global.coalPriceDisplay = global.coalBasePrice }
 }
 
 cwic_trade_tier_calc = {
