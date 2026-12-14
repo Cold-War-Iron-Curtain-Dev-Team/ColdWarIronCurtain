@@ -4,7 +4,7 @@
 
 Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
-**Resume here:** [Economy handoff: B11 and the automation decision](economy_rework_handoff.md). Q7 describes the current compatibility requirement until the rule transition is approved and tested.
+**Resume here:** [Economy handoff: B12b and the automation decision](economy_rework_handoff.md). Q7 is approved: retire Disabled once delegation and migration checks pass.
 
 ## 1. What a country can afford and what it can produce
 
@@ -280,7 +280,7 @@ Separate geological potential, surveyed and commercially recoverable deposits, i
 
 Treat coal as a tradable primary input and electricity as generated supply delivered through connected grids. Thermal generation can use coal, oil or gas; hydro, nuclear and renewables provide alternatives. Test coal suitability modifiers before adding separate native resources: a lignite-rich economy may generate power locally yet depend on imported metallurgical coal. Allocate finite fuel once between competing uses. Conventional integrated steelmaking requires appropriate ore, coke and power; other processes can have different input mixes. Keep steel capacity geographically located, damageable and costly to modernise even if the standalone steel building disappears.
 
-**Migration gate:** `resource@coal` currently contributes to state output, trade shortage checks and `Electricity_history` in `line_graph_scripted_effects.txt`. Trace native energy charges, resource definitions, production, displays and AI demand before changing the key. Prove generation, delivery and costs are counted once and that the disabled rule still works. Preserve existing steel sites and their production until district-based processing can replace them in both bookmarks.
+**Migration gate:** `resource@coal` currently contributes to state output, trade shortage checks and `Electricity_history` in `line_graph_scripted_effects.txt`. Trace native energy charges, resource definitions, production, displays and AI demand before changing the key. Prove generation, delivery and costs are counted once under every control preset. Preserve existing steel sites and their production until district-based processing can replace them in both bookmarks.
 
 ### 5.8 Mining regions and commercial minerals
 
@@ -365,7 +365,11 @@ Target one monthly state pass and cached national aggregates. Update situation m
 
 **Bookmarks:** capture 1949 and 1980 state baselines with the original buildings and dated entries intact. Export the old `cwic_calc_state_output` results, jobs and sector proxies as migration inputs, reconcile units with national benchmarks and seed missing economies explicitly. Separate extraction before seeding underlying output. Persist starting data independently of removed buildings. Verify both starts before retiring any history inputs.
 
-**Economy disabled (Q7):** retain vanilla civ and mil construction and a coherent native trade/market path where available. Preserve factory history or an equivalent startup mapping for this mode. Never run both settlement systems or both factory grants. Decide save migration support before release; initialise held values, reservations and era state exactly once.
+**Q7 decision: one simulated economy.** Retire the Disabled game rule. Control presets change who submits orders, never prices, production, settlement or AI access to funds. Manual leaves decisions to the player. Assisted proposes orders and shows costs and consequences; only explicit acceptance submits a revalidated order. Automated executes within delegated priorities and budgets. Assisted is the proposed default, pending playtesting.
+
+Allow a country to delegate taxes and spending, imports, allocation and investment separately. Show the controller and limits for each area. A manual override takes precedence. Keep accepted orders, reservations, budgets and critical alerts across switches, reloads and multiplayer handovers. One controller may submit each order; changing controller cannot replay a transaction. Automation does not reduce the simulation workload.
+
+Keep the existing rule in production until the caller audit and replacement controls pass. Retire its fallback paths together, without duplicate settlement or factory grants. Initialise held values, reservations and era state once. Require a fresh start for legacy Disabled campaigns unless a tested migration can reconstruct their frozen accounts.
 
 ## 9. Calibration and acceptance cases
 
@@ -399,7 +403,7 @@ Preserve viable 1949 peacetime output. The 1980 slowdown is a comparison, not a 
 | United Kingdom | Can currency pressure constrain imports despite substantial domestic industry? |
 | Newly independent low-income African country, e.g. Ghana | Can a commodity-dependent state fund local works and obtain small deliveries through cash, aid or credit after independence? |
 
-Cross-cutting checks: unchanged extraction and prices produce no cumulative rent; ownership changes do not duplicate GDP; a lost state transfers once; decade events survive reload; an embargo interrupts partial deliveries; two buyers cannot exhaust the same stock twice; a cash-poor buyer cannot spend domestic money as FX. Test baseline construction at all four small-country thresholds in §6.3, including a simultaneous one-unit import and equipment instalment. Repeat startup checks with the economy disabled.
+Cross-cutting checks: unchanged extraction and prices produce no cumulative rent; ownership changes do not duplicate GDP; a lost state transfers once; decade events survive reload; an embargo interrupts partial deliveries; two buyers cannot exhaust the same stock twice; a cash-poor buyer cannot spend domestic money as FX. Test baseline construction at all four small-country thresholds in §6.3, including a simultaneous one-unit import and equipment instalment. Repeat startup under each preset at both bookmarks. Compare identical accepted orders, decline a recommendation, override a delegated order and transfer control across a close and reload. Require identical postings and no duplicate orders.
 
 Additional sector acceptance cases:
 
@@ -407,7 +411,7 @@ Additional sector acceptance cases:
 - Ghana: compare concentrated and diversified exports under the same cocoa shock. Check food availability, labour displacement, processing margins and FX receipts.
 - South Korea: obtain machinery and a licence before the workforce is ready. Production should start only after installation and training. Check that domestic and foreign investors cannot claim the same project twice.
 - A COMECON member: withdraw a guaranteed order and interrupt subsidised inputs. Verify idle capacity, clearing limits and the cost of switching partners. Repeat with a state enterprise.
-- A small extraction state: reject an unsuitable site, develop a valid one, transfer control and retain space for unrelated construction. Repeat with the economy disabled.
+- A small extraction state: reject an unsuitable site, develop a valid one, transfer control and retain space for unrelated construction. Repeat with delegated investment and a manual override.
 
 ## 10. Implementation sequence and file scope
 
@@ -419,11 +423,11 @@ Additional sector acceptance cases:
 | 3 | Procurement, machinery, licences, assistance, credit and reservations (§4). Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
 | 4 | State output, situations, advancement, capital vintage, agricultural diversification and dated migration (§5). Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
 | 5 | Weighted IC, CG, public works, districts, extraction and processing. Pass §5.7 engine checks and demonstrate steady minor-country construction and net capacity parity. | `IC_Consumer_Goods.txt`, `00_buildings.txt`, `00__societalbuildings.txt`, `CWIC_Enviroment.txt`, economy GUI, RGO decisions and factory grants including `US_HOUSE.txt` |
-| 6 | Economic models, plans, manufacturers, bloc agreements, power, AI and country content (§7). Validate both game-rule modes, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
+| 6 | Economic models, plans, manufacturers, bloc agreements, power, AI and country content (§7). Validate all three presets, mixed delegation, human/AI handover, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
 
 ### 10.0 Content API: effects and triggers
 
-Focuses, decisions, events and country scripts should express the economic outcome they need through shared scripted effects and triggers. The owning system implements it. Changing how industry is represented must not require every focus author to recalculate factories. This contract applies whether or not Disabled survives.
+Focuses, decisions, events and country scripts should express the economic outcome they need through shared scripted effects and triggers. The owning system implements it. Changing how industry is represented must not require every focus author to recalculate factories. All controllers use this contract.
 
 | Content intent | Read-only check | Effect owner and result |
 |---|---|---|
@@ -437,7 +441,7 @@ These are contracts, not new script identifiers. Search existing definitions and
 
 For each operation publish the caller scope, explicit targets, input names, units, sign, timing, prerequisites, result, failure tooltip and retry/cancellation rules. Distinguish a grant from a funded purchase. Triggers and previews must not mutate state. Recheck eligibility at execution; reject invalid requests without partial postings. Outstanding orders retain their identity across reloads. Clear transient inputs so a second call cannot reuse them. AI and manual actions use the same checks and settlement.
 
-While Disabled exists, centralise any equivalent fallback in the helper and state what happens when no equivalent exists. Do not silently turn money into political power or capital into free factories. Scripts cannot intercept global defines, state history, native queue actions or autonomous purchases. Test those separately.
+Inventory legacy fallbacks for removal at cutover. Do not add a parallel vanilla API. Do not silently turn money into political power or capital into free factories. Scripts cannot intercept global defines, state history, native queue actions or autonomous purchases. Test those separately.
 
 At each phase, inventory direct writers and readers, migrate callers with their owner and remove superseded paths. Test a real content caller, insufficient funds, lost control, duplicate settlement, expiry and reload as applicable. Verify tooltips against actual results. Start Phase 2 with Finance and Trade; do not build speculative wrappers for later phases.
 

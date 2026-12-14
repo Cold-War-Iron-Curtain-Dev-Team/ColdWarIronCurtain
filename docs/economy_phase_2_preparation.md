@@ -82,9 +82,9 @@ Use disposable test starts after approval. No changes to the review prototype or
 
 1. **Baseline and payment.** Test one steel unit with a real shortage, no stock buffer and no other changes. Compare positive free civs, all civs busy, and a synthetic zero-total-civ buyer. Phase 1 Singapore has one civ, not zero. Track free, allocated, project and offsite civs, construction progress, CG compensation and native deal count. Reject even temporary factory use. Verify a line with a binding shortage separately if the zero-civ fixture cannot produce.
 2. **Bridge.** With no native contract, apply a one-unit buyer supply rate and matched seller withdrawal for one interval. Test two export laws, withheld versus spare domestic supply, and one raw input plus one finished CG category. Compare `resource`, `resource_produced`, `resource_imported`, `resource_exported`, `resource_consumed`, CG pools, line shortage and per-tick output against control. Repeat an unchanged refresh and reload, then expire it. The original balances must return without a residual, compounding, duplicate offer, GDP rise or second buyer benefit.
-3. **Exclusivity.** Give two buyers one contested unit. Reverse processing order. Attempt a manual native deal, an AI purchase and a scripted automatic purchase against the same seller. Test cancellation, a pre-existing native order, embargo and lost seller control. Check that the vanilla UI cannot create a second purchase in Full and remains usable in Disabled. Include existing focus imports and CG promises from the Phase 1 audit. Failure to isolate any buyer blocks cutover.
+3. **Exclusivity.** Give two buyers one contested unit. Reverse processing order. Attempt a manual native deal, an AI purchase and a scripted automatic purchase against the same seller. Test cancellation, a pre-existing native order, embargo and lost seller control. Check that neither the vanilla UI nor delegated buying can create a second purchase. Include existing focus imports and CG promises from the Phase 1 audit. Failure to isolate any buyer blocks cutover.
 4. **Transport.** Compare adjacent land, open sea, unavailable ports, reduced shipping, disrupted route and restored access. Record actual convoy usage, native deliveries and availability of script signals. Verify no overseas penalties on a land agreement and no phantom imports during blockade. If only aggregate signals are usable, approve an explicit aggregate capacity model before promising overseas delivery.
-5. **Regression.** Repeat the passing route at both starts and both rules. Disabled must have no new financial holds, modifiers or AI changes. Reconcile B3 and D across a reload. Keep the world refresh in the existing UNS monthly owner; test country iteration order before relying on same-month prices.
+5. **Regression.** Repeat the passing route at both starts under all three Q7 presets. Changing controller cannot duplicate an order, hold or payment. Reconcile B3 and D across a reload. Keep the world refresh in the existing UNS monthly owner; test country iteration order before relying on same-month prices.
 
 ### B3. Supply reconciliation
 
@@ -278,6 +278,101 @@ Day 10 matched 17 projects and 14 lines. A day 15 offset of −1 to `factory_ene
 
 **Decision.** Retain native factory energy for the next comparison. Test a Full-only CG capacity adjustment based on `energy_ratio` instead of charging the coal recipes again. Leave native line and construction speeds alone. Validate at both starts, including Disabled. A separate grid still needs rule-safe neutralisation or explicit approval to change Disabled.
 
+### B11. Electricity across monthly closes
+
+**Decision: carry the hybrid into B12, not production.** Keep native construction and line penalties. Remove only the CG electricity cap and debit, and multiply the common points rate once by `0.8 + 0.2 × energy_ratio` before rounding and allocation. The coefficient is experimental. Retain metallurgical coal as a separate claim. Q7 now permits a global replacement, but the grid tested here misses real deficits. Neither alternative fixes the independent non-power input floors.
+
+**Method.** One unshocked reference and three shocked arms per bookmark, separate hands-off starts under HOI4 1.20. Suppress offers and subject privileges, reverse only recorded offsite compensation and remove its modifier. No CG auto-buy in the first pass. Sample day 4 before shocks and log before and after the monthly CG tick. Normal, half, zero coal and restoration closed on June through September 1, 1949 and February through May 1, 1980. The March pulse read counter 59, not 60. Use dates for closes. The first US control reproduced B10's 1,975 points and 616/152/100/166 units. US production was 747 coal at both starts; day 4 consumption was 242 and 234 respectively. Half supply left 121 and 117. The grid froze demand at 10 + 9 times day 4 consumption and used B10's additive speed penalties. This is a comparator, not metered demand.
+
+US monthly points. Output tuples are basic/durable/vehicles/electronics at zero coal. Parentheses give the plan where it differed from output.
+
+| Start and arm | Normal | Half | Zero | Restored | Zero-coal output |
+|---|---:|---:|---:|---:|---|
+| 1949 current | 1,975 | 1,975 | 1,975 | 2,150 | 299/79/52/83 (597/158/103/166) |
+| 1949 hybrid | 1,975 | 1,779 | 1,582 | 2,150 | 468/131/84/133 |
+| 1949 grid | 1,975 | 1,778 | 1,582 | 2,150 | 468/131/84/133 |
+| 1980 current | 2,025 | 1,900 | 1,900 | 1,925 | 400/76/30/50 (800/151/60/100) |
+| 1980 hybrid | 2,025 | 1,711 | 1,522 | 1,900 | 565/130/48/79 |
+| 1980 grid | 2,025 | 1,711 | 1,542 | 1,950 | 572/132/49/81 |
+
+All three reproduced the unshocked US first-close output at both starts (1980: 917/184/47/89). Native half/zero fulfilment was 50.350/0.444% and 50.235/0.446%; grid fulfilment was 50.228/0.457% and 50.236/0.472%. Base energy survives zero coal. Each recovered to full power, not necessarily the same factory count or product mix. At the 1980 trough the grid credited one more factory than the hybrid. Compare rates on the available base, not raw totals across divergent AI histories.
+
+**Physical response.** Median US speed relative to the same dated unshocked reference, with matched sample count. Match construction by project ID, type, site and staffing. Match lines by ID, variant and staffing; exclude unmet inputs and divide speed by summed active efficiency. A missing match is not zero progress.
+
+| Zero-coal checkpoint | Construction | Production | Restored production |
+|---|---:|---:|---:|
+| 1949 current | No matches | 56.54% (5) | 99.71% (5) |
+| 1949 hybrid | 67.13% (3) | 56.54% (6) | 100% (5) |
+| 1949 grid | No matches | 83.97% (5) | 100% (6) |
+| 1980 current | 80.09% (2) | 60.83% (5) | 99.23% (4) |
+| 1980 hybrid | No matches | 60.84% (5) | 102.61% (6) |
+| 1980 grid | 85.78% (3) | 79.62% (10) | 96.92% (9) |
+
+Project IDs changed even at the same site; do not substitute unmatched projects. From the half to zero checkpoints, two matched 1980 water projects each advanced 2,511.54 in control, 2,019.55 under current and 2,174.96 under grid. All matched restored construction medians returned to 100%. The small line samples and changing assignments do not establish exact parity. Mean wall seconds over three equal 20-day intervals away from saves, current/hybrid/grid: 23.36/23.49/23.69 in 1949 and 23.36/22.89/23.56 in 1980. Concurrent runs and single starts cannot distinguish costs this close.
+
+**Accounting failures.** No compensation at the recorded closes and no native routes in the first-pass US-start world checkpoints. Reject CHI at the July 1949 partial close: the fixed reduction outlasted local production and yielded −3 coal. The 1949 US current arm debited coal below zero four times in August. The hybrid spent no CG coal, but spent 52 steel, 32 aluminium, 12 oil and 8 tungsten instead of 32/20/8/5. At the same close the hybrid still had 26 steel overdraft events worldwide. Record debits before clamping; require hard limits after floors and one reservation per input before cutover. US saved GDP at the zero checkpoint matched controls (6,550.42326 and 19,831.28401). This does not validate signed delivery adjustments.
+
+US basic coverage at the recovery close was 64.677/74.376/74.341% in 1949 and 81.250/94.140/94.687% in 1980 (current/hybrid/grid). Coverage retains history. Hybrid shortage levels then were 2/1/2/1 and 2/3/4/4. Zero-close US cash was 0/1/1 and 570.19266/570.19644/569.98423; FX was 1,046 and 3,172 in all arms. These are snapshots, not identified payments.
+
+**Why not the frozen grid?** At the first closes Sweden had 58.296% and 68.938% native fulfilment. Freezing observed consumption instead of unmet demand credited 100% in both grid runs. Singapore kept 25 points and 14 basic units even without spare coal. With native use disabled, `CWIC_building_strategies.txt:42–79` sees surplus rather than deficit; existing plants reduce local consumption, not scripted generation. A replacement must price actual load, fuel, location and investment rather than assume the engine's incentives carry over.
+
+**Load and generation probe.** Scale frozen demand by current civilian plus military factory count relative to day 4. Hold fuel at half. Adding 30 US offsite civs reduced scripted fulfilment from 50.228% to 46.364% in 1949 and 50.236% to 46.362% in 1980. Removing exactly 30 restored both readings. One new capital renewable level, assigned a hypothetical nine energy, raised them to 50.639% and 50.661%. Native `energy_ratio` stayed at one throughout. This proves a scripted response, not a plant yield, economically sound dispatch or working AI investment.
+
+**Purchasing pass.** Re-enable `cwic_cg_auto_import` from startup with the same suppression. Inspect actual export records on close morning, before transient routes disappear. World CG route count / required CIC / lent CIC / units delivered at the zero-coal close:
+
+| Bookmark | Current | Hybrid | Grid |
+|---|---|---|---|
+| 1949 | 49 / 241 / 240 / 0 | 50 / 222 / 222 / 0 | 48 / 219 / 218 / 0 |
+| 1980 | 46 / 170 / 169 / 1 | 42 / 147 / 146 / 0 | 44 / 153 / 153 / 0 |
+
+The single 1980 durable unit to the USA was in the save, not the earlier CG sample. The current arm recorded four delivered units at recovery. Neither alternative delivered any CG at the four checkpoints in either start. Reject CHI again at the July partial close (−9/−4/−3). Route creation changes staffing even without substitution. B12 must prevent the order, not merely suppress the offer.
+
+**Reload.** Resume each of the six no-buy shortage checkpoints (August 2, 1949 and April 3, 1980) through the next close. The first resumed counters were 72 and 93. All six matched uninterrupted US power, points, plans, output, coverage, shortage levels, cash and FX on recovery. No compensation or routes returned. Matched US construction speed was unchanged (19 projects each); median normalised line speed matched in five runs and was 99.36% in the 1980 grid. The hybrid matched on 11 and 13 lines. No evidence of stacked penalties. This is not deterministic world replay: up to three other countries differed in output. All three 1949 plaintext reloads reported an empty AI strategy ID; the grid also reported a unit `hours` token. No such unexpected tokens in the 1980 reloads. Do not infer general save compatibility.
+
+**Exit:** B11 selects an experimental model. B12 must close the route leak and enforce physical reservations. Do not ship the hybrid while the independent floors can overdraw inputs. Recheck lower-power countries with actual unmet demand before revisiting a scripted grid.
+
+### B12. Trade isolation and physical receipts
+
+**Decision: do not cut over.** A signed steel adjustment under isolation reached staffed lines without a native deal. Neither global define changes nor a one-time country modifier isolates every buyer. The automatic CG buyer still creates routes, human orders can consume factories, and a new subject can briefly escape the modifier. Keep native settlement authoritative. These are disposable experiments, not changes to the production rules.
+
+**Native controls.** At both bookmarks, remove recorded compensation, shock Japan by 1,000 steel on day 3, leave normal offers through day 5, then apply B6 suppression on day 6. The global arm also set `NAI.TRADEABLE_FACTORIES_FRACTION = 0` and `NTrade.ALLOW_TRADE_CUT_OFF = 1000000` from startup. Both arms retained the automatic CG buyer and the B11 hybrid. Count exports in plaintext saves, separately from the country's imports and domestic balance.
+
+| Start | Day 5 native routes, local / global | Japanese steel, local / global | CG routes on close, local / global | CG CIC lent, local / global |
+|---|---:|---:|---:|---:|
+| 1949 | 159 / 0 | 168 / 0 | 76 / 76 | 184 / 183 |
+| 1980 | 195 / 0 | 176 / 0 | 99 / 98 | 193 / 192 |
+
+The combined global settings produced an especially misleading result: every global-arm CG route saved `delivered=1`, but the sum of country CG imports at the daily samples on the close date and next day was zero. All those CG routes vanished by the latter save. Do not treat a route field as proof of consumption. In the local 1980 run an existing Malayan aluminium route to Britain survived through day 32 with three lent CIC. It still reported 30 delivered and a January 5 recalc date; Britain reported eight imported. Do not assume that suppressing offers cancels old obligations.
+
+**Player orders.** In separate USA player starts, use the actual trade window before day 24 suppression. With both global defines active, a Soviet coal order displayed 1/24 in 1949 and 1/16 in 1980. Civilian factories available for projects fell from 187 to 184 and 185 to 183 respectively. Setting the 1980 slider to zero and sending restored 185. The 1949 order persisted through a `send_embargo` attempt. Both player runs logged a self-relation error on the subsequent `break_embargo`; discard that embargo sequence as evidence of enforcement. Applying B6 suppression then produced a trade termination notice and the Soviet row no longer allowed a purchase. Neither a high cutoff nor the AI fraction is a human order lock.
+
+**Changes of status.** In 1949 DOC's reported extra overlord factor went from 1 to 0 under suppression, then to −1 on changing to puppet. Becoming independent did not remove the test modifier. Releasing Lithuania as a Soviet subject on day 7 at both bookmarks left it without suppression and with factor 1 on day 8. A catch-up pass on day 10 brought it to 0. No successful Lithuanian steel sale was observed; the missing guard is real, not proof of delivery. Initialise new tags and re-evaluate access on status changes before any purchase. Do not rely on a periodic sweep alone.
+
+**Signed delivery.** Six fresh runs combined the global settings and B6 suppression from day 1, skipped automatic CG buying and used hard reservations. At each bookmark compare Singapore with its single civilian factory removed, with one total but zero free, and with zero total and the request registration order reversed. The last pair also checked the mod's bilateral embargo flags. Zero free did not imply zero total.
+
+- Japan and Singapore requested one steel each from a one-unit US offer. Equal claims used a stable tag tie-break after registration. Japan won in both orders. US steel production fell by one and Japan's rose by one. The fixture billed 0.001 X once. This is a two-party tie test, not an in-game multilateral allocator.
+- In a second batch the USA dispatched five, with a scripted three-unit arrival limit and two units lost at seller risk. A 0.005 hold covered the maximum invoice. At the next close, each CG category was capped by demand and remaining inputs after native consumption. Round total use up once per input and replace its reservation. US steel production plus the CG reservation and the five-unit dispatch reconciled to 9,988 and 10,843 respectively. Cancelling restored exactly five, not the CG reservation.
+- Singapore's signed production moved from 0 to 3 with no civilian factory, and from −1 to 2 with one. Saved lines actually received three and two respectively at both starts, then zero after cancellation. No steel went to Singapore's CG pool, no basic goods were produced there, and none of the 42 checkpoints contained a native export route. A three-unit balance improvement is not necessarily three units on a line. The signed bridge reports receipts as production; exclude them from output and resale.
+- Post at the A1 test price and `e = 1` as a public sale. In all six starts Singapore lost 0.003 D and 0.003 X and the USA gained the same amounts. The unused hold cleared. A repeated settlement did not change either account. For example, 1949 zero-total Singapore went from 4.97268 to 4.96968 D and 5 to 4.997 X. The USA went from 1.60270 to 1.60570 D and 1,046.001 to 1,046.004 X. These scripted postings use a fixture arrival count, not an automatic application receipt or a fully enforced spending hold.
+- The native embargo trigger alone failed to block the next hold in the Singapore fixtures. Checking the two `trade_embargo_check` entries as well blocked it at both starts. Lifting that restriction did not repeat payment. An order requires renewed access checks before dispatch and settlement, independent of UI visibility.
+
+**B8 replay.** Use the first close in the zero-total fixture, with observed balances, tiers, plans, demands and FX from the same run. No second electricity bill. Domestic replay matched all four game outputs for all 187 and 211 countries. Protect domestic targets, then allocate scarce native supply pro rata with largest remainders and stable tag ties. For CG, try complete increments by category, prioritising bundles closest to their proportional shares. This heuristic does not guarantee globally optimal or proportional bundle fills. Use descending seller stock, stable ties, cumulative bilateral invoice rounding and no recycling of export proceeds. Reverse input iteration without changing tie-breaks.
+
+| Scenario | Native deficit units filled 1949 / 1980 | Total invoices X 1949 / 1980 |
+|---|---:|---:|
+| Full opening FX | 1,168 / 1,370 | 1.721 / 2.004 |
+| One unit per seller and item | 161 / 161 | 0.199 / 0.216 |
+| 0.1% of opening FX | 455 / 706 | 0.591 / 0.919 |
+| Zero FX | 0 / 0 | 0 / 0 |
+
+Full FX raised basic output from 4,860 to 5,755 and 4,377 to 5,245. Across both factory cases and both starts, reversing iteration preserved the bilateral quantities, payments and output in all four scenarios. Buyer limits, supplier caps, domestic output floors and input ceilings reconciled. These are offline allocations, not executable shipping routes. Real pre-existing holds, geography and market access remain outside the replay.
+
+**Native partial shipping.** Separately, allow normal offers and reduce New Zealand's saved convoy stock from 200 to 3 on day 5, restore it on day 8, then apply B6 suppression on day 11. In 1949 a six-convoy oil order went from 16 to zero and back to 16, still lending two CIC during interruption. In 1980 the oil order required three convoys and rubber four. With three available across both, oil delivered 2.66664 of eight and rubber four of eight; each still lent one CIC. The oil import counter matched the fractional delivery. Both recovered to eight, then disappeared after suppression. Keep fractional transport loss separate from whole-unit matching. Never settle a full invoice from requested quantities. This tests native shipping, not automatic integration with the scripted loss fixture.
+
+**Reload.** Resume the reversed zero-total fixture before payment and the one-factory fixture after payment, at both bookmarks. Check the date and first counter; discard fresh starts. All four resumed the correct batch, left Singapore with one 0.003 charge and the USA with 0.004 in total receipts including Japan, and returned line steel to zero after cancellation. No native routes appeared. The failed native-only embargo case also reproduced the unwanted new 0.005 hold. The prepayment 1949 reload raised US cash by 0.00608 relative to the uninterrupted run **before** settlement. Saved `air_army_expenditure` fell from 2.81432 to 2.80824 and total expenses fell by the same amount. Both 1949 reloads logged a plaintext parser error. The posting reconciles; full save equivalence does not.
+
+**Exit: B12b before trade cutover.** Test the least invasive combination without the high cutoff. Gate every scripted import, including content and CG, and initialise access on release or autonomy change. Resolve existing routes explicitly or require fresh starts. Test human access before the first daily sweep. Reconcile a real application receipt with a spendable hold, fractional transport, embargo after dispatch and reversal, including the legacy budget and GDP. No production change follows from these fixture results. B13 can run independently on held factory deltas.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -338,6 +433,6 @@ Independent examples, not calibration targets. Except where noted use public cou
 
 Keep the existing production, native deals, market refunds, compensation and legacy budget path authoritative during comparison. A shadow calculation may record differences only, never spend or supply. Compare the current capped import debit, discounted exports and raw bill to the replacement by cause. Convert the old cap to an explicit affordability policy if retained; do not ship unpaid excess.
 
-Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
+Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** compare the B10 hybrid with current CG accounting and test rationing under B8 before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** B12b must close the purchase paths and connect verified receipts to settlement before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
