@@ -1,7 +1,8 @@
 """Walk a draft's historical path day by day and write <draft>/data.json for build.py.
 
 The draft folder holds data.py with N (nodes), ORDER (the AI's historical
-order), START, END and META. Fails (exit 1) if a prerequisite is missing, a
+order), START, END and META. A node's `av` lists completed-focus checks that
+are enforced like prerequisites but not drawn as lines. Fails (exit 1) if a prerequisite is missing, a
 dated focus starts more than 35 days after its date floor, a deadline is
 missed, or the path runs past END. Usage: python sched.py stalin
 """
@@ -23,7 +24,7 @@ for x in d.N:
 done, t, bad = {x['id'] for x in d.N if x['k'] == 'event'}, D(d.START), []
 for i in d.ORDER:
     f = by[i]
-    for p in f['pre']:
+    for p in f['pre'] + f.get('av', []):
         if not any(q in done for q in p.split('|')):
             bad.append(f'{i}: prerequisite {p} not done')
     s = max(t, D(f['f'])) if f['f'] else t

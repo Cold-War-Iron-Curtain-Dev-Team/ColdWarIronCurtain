@@ -179,7 +179,7 @@ return `<button class="node${f.alt?' alt':''}${f.k==='obj'?' obj':''}${dn?' done
 // Plan Fulfilment inlay mock
 const objs=N.filter(f=>f.k==='obj'&&f.obj.length&&!/^(E0|M0)$/.test(f.id));
 const ir=f=>{const p=pct(f.obj);return `<div class="ir" data-id="${f.id}"><span>${esc(f.n)}</span><span class="pg" style="width:92px;margin:0"><i style="width:${Math.round(p*100)}%;${p>=1?'background:var(--ok)':''}"></i></span><b>${Math.round(p*100)}%</b></div>`};
-h+=`<div class="inlay" id="inlay" style="left:10px;top:${TOP+META.inlay[0]*RH+20}px;width:${META.inlay[1]*CW-20}px"><h3>Plan Fulfilment</h3><small>Inlay mock (focus_inlay_windows) · sample values · click a row</small><div class="g">${objs.map(ir).join('')}</div></div>`;
+if(objs.length)h+=`<div class="inlay" id="inlay" style="left:10px;top:${TOP+META.inlay[0]*RH+20}px;width:${META.inlay[1]*CW-20}px"><h3>Plan Fulfilment</h3><small>Inlay mock (focus_inlay_windows) · sample values · click a row</small><div class="g">${objs.map(ir).join('')}</div></div>`;
 if(META.panel){const P=META.panel;h+=`<div class="inlay" style="left:${P.x*CW+10}px;top:${TOP+P.y*RH}px;width:${P.w*CW-20}px">${P.html}</div>`}
 cv.insertAdjacentHTML('beforeend',h);
 // lines
@@ -196,7 +196,7 @@ const show=id=>{const f=by[id];document.querySelectorAll('.node.sel').forEach(n=
 let m=f.k==='obj'?'<span class="chip o">objective · no focus time</span>':f.k==='ev'?'<span class="chip">event</span>':`<span class="chip">${f.c} days · cost ${f.c/5}</span><span class="chip t">${f.t}</span>`;
 if(f.f)m+=`<span class="chip">from ${fmt(f.f)}</span>`;if(f.u)m+=`<span class="chip">until ${fmt(f.u)}</span>`;if(f.h)m+=`<span class="chip" style="background:#5b4520">${META.path_label||'historical step'} ${f.h}</span>`;if(f.alt)m+='<span class="chip">off-history</span>';
 let c='';if(f.obj){c=`<h4>Objectives (bypass when all are met)</h4>`+f.obj.map(([l,v,t])=>{const ok=v>=t,w=Math.min(100,Math.round(v/t*100));return `<div class="cond"><span class="${ok?'y':'n'}">${ok?'✓':'✗'}</span><span>${esc(l)}: <b>${num(v)}</b> / ${num(t)}</span><span class="bx"><i class="${ok?'y':''}" style="width:${w}%"></i></span></div>`}).join('')}
-tip.innerHTML=`<h3>${esc(f.n)}</h3><div class="meta">${m}</div>${c}<h4>${f.obj?'Reward (bypass_effect)':'Effects'}</h4><ul>${f.fx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${f.lk&&f.lk.length?`<h4>Links to other countries' content</h4>`+f.lk.map(([k,v])=>`<div class="lkr"><span class="chip" style="background:${lkc[k]||'#2a221a'}">${esc(k)}</span><span>${esc(v)}</span></div>`).join(''):''}${f.w.length?`<h4>Current focus</h4><ul>${f.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`};
+tip.innerHTML=`<h3>${esc(f.n)}</h3><div class="meta">${m}</div>${c}<h4>${f.obj?'Reward (bypass_effect)':'Effects'}</h4><ul>${f.fx.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${f.av&&f.av.length?`<h4>Available when completed</h4><ul>${f.av.map(g=>`<li>${esc(g.split('|').map(i=>by[i]?by[i].n:i).join(' or '))}</li>`).join('')}</ul>`:''}${f.lk&&f.lk.length?`<h4>Links to other countries' content</h4>`+f.lk.map(([k,v])=>`<div class="lkr"><span class="chip" style="background:${lkc[k]||'#2a221a'}">${esc(k)}</span><span>${esc(v)}</span></div>`).join(''):''}${f.w.length?`<h4>Current focus</h4><ul>${f.w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`};
 cv.addEventListener('click',e=>{const b=e.target.closest('.node,.ir');if(b)show(b.dataset.id||b.id.slice(2))});
 const lkc={Answers:'#3d5a2a',Reads:'#24303a',Sends:'#5a2a1f',Feeds:'#3d2f17'};
 show(META.first);

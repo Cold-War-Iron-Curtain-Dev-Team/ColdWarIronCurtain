@@ -9,6 +9,7 @@ Design drafts made with the method in `Cold War Iron Curtain/Focus_Tree_Rework_S
 | `bcp60/` | 1 Jan 1960 to 1975 (Burmese Communist Party) | 74 | 34 |
 | `yansa/` | 23 May 1949 to spring 1961 (KMT remnants in Burma) | 56 | 34 |
 | `yanvic/` | 1951 to 1962 (off-history: a KMT Yunnan) | 56 | 34 |
+| `vin/` | 23 May 1949 to 1960 (VIN, political half and VIN_FORPOL moves) | 118 | 0 |
 
 The Soviet and Romanian drafts this method came from are on branch `focus-tree-experiments`.
 
