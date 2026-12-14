@@ -1581,5 +1581,29 @@ cwic_arms_set_view = {
 	clr_country_flag = cwic_arms_view_ENG
 	clr_country_flag = cwic_arms_view_FRA
 	clr_country_flag = cwic_arms_view_SOV
-	clr_country_flag = cwic_arms_view_SWE
+	clr_country_flag = cwic_arms_view_NEU
+}
+
+cwic_arms_neutral_receive = {
+	set_temp_variable = { cwic_arms_share_n = 0 }
+	every_country = {
+		limit = {
+			OR = { tag = SWE tag = SWI tag = YUG tag = AUS tag = FIN }
+			cwic_arms_neutral_member_sells = yes
+		}
+		add_to_temp_variable = { cwic_arms_share_n = 1 }
+	}
+	if = {
+		limit = { check_variable = { cwic_arms_share_n > 0 } }
+		set_temp_variable = { cwic_arms_share = cwic_arms_price }
+		divide_temp_variable = { cwic_arms_share = cwic_arms_share_n }
+		every_country = {
+			limit = {
+				OR = { tag = SWE tag = SWI tag = YUG tag = AUS tag = FIN }
+				cwic_arms_neutral_member_sells = yes
+			}
+			set_temp_variable = { money_change_temp = cwic_arms_share }
+			cwic_change_money = yes
+		}
+	}
 }
