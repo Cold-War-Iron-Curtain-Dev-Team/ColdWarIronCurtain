@@ -1997,6 +1997,49 @@ fre_dissolve_cefeo_to_vin = {
 	}
 }
 
+fre_last_stand_offer = {
+	FRE = {
+		set_country_flag = FRE_Last_Stand_Pending
+		country_event = { id = FRE_Winddown.6 }
+	}
+}
+
+fre_last_stand_accept_defeat = {
+	clr_country_flag = FRE_Last_Stand_Pending
+	if = {
+		limit = { country_exists = FRA is_ai = no }
+		FRA = { change_tag_from = FRE }
+	}
+	fre_dissolve_cefeo_annex = yes
+}
+
+fre_last_stand_begin = {
+	clr_country_flag = FRE_Last_Stand_Pending
+	fre_dissolution_cleanup = yes
+	set_country_flag = FRE_Last_Stand
+	add_ideas = FRE_Last_Stand
+	if = {
+		limit = { country_exists = VIN NOT = { has_war_with = VIN } }
+		declare_war_on = { target = VIN type = annex_everything }
+	}
+}
+
+fre_last_stand_fall = {
+	clr_country_flag = FRE_Last_Stand
+	if = { limit = { has_idea = FRE_Last_Stand } remove_ideas = FRE_Last_Stand }
+	if = {
+		limit = { country_exists = FRA is_ai = no }
+		FRA = { change_tag_from = FRE }
+	}
+	fre_dissolve_cefeo_annex = yes
+}
+
+fre_last_stand_victory = {
+	clr_country_flag = FRE_Last_Stand
+	set_country_flag = FRE_Last_Stand_Won
+	if = { limit = { has_idea = FRE_Last_Stand } remove_ideas = FRE_Last_Stand }
+}
+
 fre_dissolve_cefeo_auto = {
 	if = {
 		limit = { fre_cefeo_republic_can_survive = yes }
