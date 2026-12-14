@@ -4,6 +4,8 @@
 
 Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked [Draft 04](economy_prototype.html). The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
+**Resume here:** [Economy handoff: B11 and the automation decision](economy_rework_handoff.md). Q7 describes the current compatibility requirement until the rule transition is approved and tested.
+
 ## 1. What a country can afford and what it can produce
 
 A small country must be able to import one unit of steel, buy foreign equipment and keep a domestic construction project running at the same time. The constraints should be money, access to suppliers and delivery capacity. Neither purchase may require a spare civilian factory, even temporarily.
@@ -410,6 +412,26 @@ Additional sector acceptance cases:
 | 4 | State output, situations, advancement, capital vintage, agricultural diversification and dated migration (§5). Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
 | 5 | Weighted IC, CG, public works, districts, extraction and processing. Pass §5.7 engine checks and demonstrate steady minor-country construction and net capacity parity. | `IC_Consumer_Goods.txt`, `00_buildings.txt`, `00__societalbuildings.txt`, `CWIC_Enviroment.txt`, economy GUI, RGO decisions and factory grants including `US_HOUSE.txt` |
 | 6 | Economic models, plans, manufacturers, bloc agreements, power, AI and country content (§7). Validate both game-rule modes, performance and long campaigns. | `COMECON_Effects.txt`, `CWIC_building_strategies.txt`, `CWIC_dynamic_building_targets.txt`, `IC_Flag_Building_Effects.txt`, focuses, decisions and events |
+
+### 10.0 Content API: effects and triggers
+
+Focuses, decisions, events and country scripts should express the economic outcome they need through shared scripted effects and triggers. The owning system implements it. Changing how industry is represented must not require every focus author to recalculate factories. This contract applies whether or not Disabled survives.
+
+| Content intent | Read-only check | Effect owner and result |
+|---|---|---|
+| Fund a domestic programme | Uncommitted treasury covers the cost | Finance posts one domestic expense. No FX grant. |
+| Offer foreign assistance | Eligible recipient, available funds and any required FX | Finance records both parties against one transfer. A pledge is not a receipt. |
+| Develop an industry | Eligible site, control, inputs and available capacity | State development records the project or completed capital, as specified. IC derives from operating output; no second factory grant. |
+| Procure an import | Supplier stock, access, transport and spending limits | Trade or procurement reserves once, then settles on the contract terms. An order is not delivered stock. |
+| Grant temporary industrial support | Eligible recipient and valid duration | Industry tracks source, amount and expiry separately from permanent assets. |
+
+These are contracts, not new script identifiers. Search existing definitions and callers first. Start with `cwic_change_money` in `IC_Economic_Scripted_Effects.txt` and `cwic_add_consumer_industry` in `IC_Consumer_Goods.txt`. Preserve documented calling units until callers migrate together. Use named inputs and explicit scoped effects following existing CWIC conventions, not `$PARAM$` arguments. Keep implementations in the owning files.
+
+For each operation publish the caller scope, explicit targets, input names, units, sign, timing, prerequisites, result, failure tooltip and retry/cancellation rules. Distinguish a grant from a funded purchase. Triggers and previews must not mutate state. Recheck eligibility at execution; reject invalid requests without partial postings. Outstanding orders retain their identity across reloads. Clear transient inputs so a second call cannot reuse them. AI and manual actions use the same checks and settlement.
+
+While Disabled exists, centralise any equivalent fallback in the helper and state what happens when no equivalent exists. Do not silently turn money into political power or capital into free factories. Scripts cannot intercept global defines, state history, native queue actions or autonomous purchases. Test those separately.
+
+At each phase, inventory direct writers and readers, migrate callers with their owner and remove superseded paths. Test a real content caller, insufficient funds, lost control, duplicate settlement, expiry and reload as applicable. Verify tooltips against actual results. Start Phase 2 with Finance and Trade; do not build speculative wrappers for later phases.
 
 ### 10.1 Interface delivery boundaries
 

@@ -4,6 +4,8 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
+**Next session:** [B11 experiment plan and rule transition handoff](economy_rework_handoff.md). B10 is the last completed experiment.
+
 ## A. Accounting standard
 
 ### A1. Use explicit units, not historical dollar labels
