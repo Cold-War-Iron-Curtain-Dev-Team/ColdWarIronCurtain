@@ -485,3 +485,69 @@ DIPLOMACY_CREATE_FACTION_ENABLE_TRIGGER = {
 		always = no
 	}
 }
+
+cwic_arms_bloc_eastern = {
+	OR = {
+		has_government = communism
+		has_government = maoism
+		has_government = trotskyism
+		tag = SOV
+		is_in_faction_with = SOV
+		check_variable = { COMECON_MEMBERSHIP_STATUS = 1 }
+	}
+}
+
+cwic_arms_bloc_western = {
+	NOT = { cwic_arms_bloc_eastern = yes }
+	OR = {
+		tag = USA
+		tag = ENG
+		tag = FRA
+		is_in_faction_with = USA
+		is_in_faction_with = ENG
+		is_in_faction_with = FRA
+	}
+}
+
+cwic_arms_bloc_nonaligned = {
+	NOT = { cwic_arms_bloc_eastern = yes }
+	NOT = { cwic_arms_bloc_western = yes }
+}
+
+cwic_arms_supplier_common = {
+	exists = yes
+	NOT = { tag = ROOT }
+	NOT = { has_war_with = ROOT }
+	NOT = { any_allied_country = { has_war_with = ROOT } }
+	NOT = { is_embargoing = ROOT }
+	NOT = { ROOT = { is_embargoing = PREV } }
+	ROOT = { NOT = { has_idea = UN_Weapon_Trade_Ban } }
+}
+
+cwic_arms_west_sells_to_root = {
+	cwic_arms_supplier_common = yes
+	ROOT = { NOT = { cwic_arms_bloc_eastern = yes } }
+	OR = {
+		ROOT = { cwic_arms_bloc_western = yes }
+		AND = {
+			ROOT = { NOT = { has_country_flag = cwic_arms_east_order } }
+			has_opinion = { target = ROOT value > -1 }
+		}
+	}
+}
+
+cwic_arms_east_sells_to_root = {
+	cwic_arms_supplier_common = yes
+	ROOT = { NOT = { cwic_arms_bloc_western = yes } }
+	OR = {
+		ROOT = { cwic_arms_bloc_eastern = yes }
+		AND = {
+			ROOT = { NOT = { has_country_flag = cwic_arms_west_order } }
+			has_opinion = { target = ROOT value > -1 }
+		}
+	}
+}
+
+cwic_arms_neutral_sells_to_root = {
+	cwic_arms_supplier_common = yes
+}
