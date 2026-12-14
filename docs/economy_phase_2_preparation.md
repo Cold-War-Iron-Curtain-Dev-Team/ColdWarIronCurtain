@@ -251,6 +251,31 @@ Capital construction raised saved renewable levels from 6 to 192 and 16 to 226. 
 The local case adds 83/77 units; capped links move 61/36. These are not equal-cost investments. The flow maximises volume, not countries served. Under the 1980 link cap, basic-first gave 4,183 basic and 779 durable goods; proportional allocation with leftover units assigned basic-first gave 4,126 and 798. With no additional bill, 114/122 and 108/117 target countries already had full native power, including 69 and 65 with zero surplus.
 **Next test:** isolate compensation and trace whether native shortages already reduce the capacity feeding CG. Compare observed output against an unchanged control before applying any `energy_ratio` penalty. Keep metallurgical coal separate. Do not add another universal electricity cost or treat neighbour links as a live grid.
 
+### B10. Native factory response and scripted grid comparison
+
+Four isolated 23 May 1949 starts, eight saves each. Both pairs suppressed trade and removed factory compensation through day 22. The first compared unchanged power supply with removal of day 4 coal production, partial restoration, a country consumption modifier and full restoration. The second repeated the supply shocks with native energy costs disabled, comparing a scripted penalty with no penalty. These are fresh starts, not identical saves.
+
+**Native response.** US median speeds relative to the paired control. Construction matched project ID, type, location and staffing. Production matched line and variant IDs and staffing, excluded input shortages and divided speed by summed active efficiency. Counts vary by checkpoint.
+
+| Day | Factory fulfilment | Construction | Production |
+|---|---:|---:|---:|
+| 4, baseline | 100% | 100% | 100% |
+| 10, no coal | 0.444% | 64.26% | 55.27% |
+| 14, partial supply | 50.35% | 81.19% | 76.08% |
+| 22, restored | 100% | 100% | 100% |
+
+Day 10 matched 17 projects and 14 lines. A day 15 offset of −1 to `factory_energy_consumption` left US fulfilment at 0.444% on day 18 despite a reported modifier of −1.08. It did not reliably turn off native demand.
+
+**CG does not inherit the line-speed penalty.** All 25 countries with worse fulfilment than control on day 10 had the same counted CG factories as their controls. Both US runs credited 79 × 25 = 1,975 points. Before input caps both planned 616 basic, 152 durable, 100 vehicle and 166 electronics units. The control produced that plan; the shortage produced 308, 76, 50 and 83. The separate recipe caps and floors matter even when capacity points are unchanged.
+
+**Global switch, not rule isolation.** Zeroing `NProduction.BASE_ENERGY_COST` and `ENERGY_SCALING_COST_BY_FACTORY_COUNT` gave every observed country full native fulfilment at all eight checkpoints. Both day 10 saves reported zero native energy amounts and needs. These defines also affect Disabled. Do not ship them as a Full-only solution.
+
+**Scripted comparison.** Both neutral runs bypassed CG coal costs. The test grid divided 10 plus nine times current production by 10 plus nine times the first run's day 4 consumption, clamped to 0–1. This frozen load tests response, not a generator or evolving demand model. Applied the missing fraction as an additive penalty divided by 4.5 for production and five for construction; scaled CG points directly by one minus 20% of the missing fraction. At the US day 10 trough the grid retained 84.33% production speed (16 lines), 87.56% construction speed (only two matched projects) and 1,582 of 1,975 CG points. Without a scripted penalty the neutral US run retained the full CG plan. The scripted curve was milder than native and is not a calibrated replacement.
+
+**Compensation.** Against day 22, subtracting one coal cost then adding one changed production by exactly +1 and −1 in all 186 countries without compensation. With `cwic_trade_civ_neutrality` re-enabled on day 23, only 96 and 114 respectively matched. The compensation effect reads the same cost modifier when computing refunds. Keep it out of any signed delivery path. Exact production deltas alone do not prove usable supply.
+
+**Decision.** Retain native factory energy for the next comparison. Test a Full-only CG capacity adjustment based on `energy_ratio` instead of charging the coal recipes again. Leave native line and construction speeds alone. Validate at both starts, including Disabled. A separate grid still needs rule-safe neutralisation or explicit approval to change Disabled.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -313,4 +338,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
 
-**Next decision:** establish the native power-to-output response in B9 and test rationing under B8 before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** compare the B10 hybrid with current CG accounting and test rationing under B8 before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
