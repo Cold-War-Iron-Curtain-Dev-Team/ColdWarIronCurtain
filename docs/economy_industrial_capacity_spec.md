@@ -2,7 +2,7 @@
 
 **Primary workspace: `econ-ic-rework`.** Develop, test and revise this spec on that branch. `development-branch` is release staging for bug fixes and finished content. Its copy of this document is for reference.
 
-Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked [Draft 04](economy_prototype.html). The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
+Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
 **Resume here:** [Economy handoff: B11 and the automation decision](economy_rework_handoff.md). Q7 describes the current compatibility requirement until the rule transition is approved and tested.
 
@@ -50,9 +50,17 @@ Open `docs/economy_prototype.html` locally in a browser. Keep this review copy s
 | D — Owner review | Walk through each task without instructions. Record confusing names, missing explanations, excessive clicks and low-resolution problems. Revise before approving a screen. |
 | E — Handoff | For each accepted field record owner, units, update time, saved versus derived status and visibility. For actions record gates, costs, AI equivalent, cancellation and failure feedback. Test any browser interaction that may lack a native equivalent. |
 
-Draft 04 uses two independent audited starts. Its prices, equal tax shares, exchange rate, delivery timings, project costs and credit terms are illustrative. Country switching, reset and reserve shocks are review tools. Native tax helpers enforce 5–95% in five-point increments, despite the prototype's 100% endpoint. Use the effective policy bounds and costs, not the browser defaults.
+Draft 05 uses two independent audited starts. Its prices, equal tax shares, exchange rate, delivery timings, project costs and credit terms are illustrative. Country switching, reset and reserve shocks are review tools. Native tax helpers enforce 5–95% in five-point increments, despite the prototype's 100% endpoint. Use the effective policy bounds and costs, not the browser defaults.
 
-**Architecture for review.** International Finance is the common entry point, not a ninth destination. Keep Overview, Budget, Foreign exchange and Industry in the existing scrolling panel. Give the sector tree, supplier price grid, procurement catalogue and annual report dedicated views with a return route. Retain direct Trade access. Verify the game's market entry before changing it. One accepted contract must appear consistently in every view; navigation, help and display refreshes never post money.
+**Architecture for review.** Three top-bar windows, each a 624 px panel docked right below the 78 px top bar, with title, Help, Close and tabs fixed and the page scrolling below:
+
+| Window | Top-bar entry | Pages |
+|---|---|---|
+| International Finance | `finance_topbar_button` in `after_intel_agency_button` (the vanilla `intel_agency_button` is moved off-screen) | Overview, Budget, Foreign exchange, Industry, Sectors, World report |
+| Trade | Vanilla `trade_button`; replaces `countrytradeview` content | Commodity exchange |
+| International Arms Market | New CWIC button beside Finance; vanilla reaches `countryinternationalmarketview` only from the Construction screen (`open_market_view_btn`) | Supplier, catalogue and purchase agreement |
+
+All content is single-column; the world report uses metric buttons and a four-column table instead of an eight-metric grid. Cross-window links keep a return route. One accepted contract must appear consistently in every view; navigation, help and display refreshes never post money.
 
 The [native audit and field contracts](economy_phase_1_5_handoff.md) govern screen ownership, timing, units, visibility, controls to retain and native tests. Existing lists, graphs, pie segments and the economy guide provide reusable patterns. The trade overlay parent, scorer ordering, market isolation, UI scaling and hidden-window costs still need native proof. Browser review does not clear those gates.
 
@@ -406,7 +414,7 @@ Additional sector acceptance cases:
 | Phase | Deliverable and exit condition | Main surfaces |
 |---|---|---|
 | 1 | [Complete: source and runtime audit](economy_phase_1_audit.md). Both bookmarks and rule modes sampled; 44 Full monthly windows reconciled. | Finance, FX, trade, GDP, jobs, CG, native queues and net capacity |
-| 1.5 | Internal audit and handoff complete. Resolve remaining developer feedback (§1.1–1.2). No gameplay changes. | [Draft 04](economy_prototype.html), [interface handoff](economy_phase_1_5_handoff.md) |
+| 1.5 | Internal audit and handoff complete. Resolve remaining developer feedback (§1.1–1.2). No gameplay changes. | [Draft 05](economy_prototype.html), [interface handoff](economy_phase_1_5_handoff.md) |
 | 2 | Monetary commodity trade and balance of payments with extensible units and settlement terms (§3). Pass the zero-civ and delivery gates before removing compensation. | `IC_Trade_Scripted_Effects.txt`, `Trade_Tab.txt`, resource and CG consumers |
 | 3 | Procurement, machinery, licences, assistance, credit and reservations (§4). Prove finite deliveries and correct default handling. | Finance, diplomacy, equipment transfers, native market and aid content |
 | 4 | State output, situations, advancement, capital vintage, agricultural diversification and dated migration (§5). Compare both bookmarks before factory removal. | `IC_Econ_2024.txt`, `GDP_Growth_Build_Effects.txt`, `CWIC_spending_policies.txt`, `CWIC_Capital_Controls.txt`, `CWIC_MNC_Effects.txt`, `history/states/` |
