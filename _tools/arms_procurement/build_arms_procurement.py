@@ -200,8 +200,12 @@ def main():
                         d.append(f"\t\t\t{members[0]} = {{ {offers(members[0])} }}")
                     else:
                         d.append("\t\t\tOR = {")
-                        d += [f"\t\t\t\t{m} = {{ {trig} = yes {offers(m)} }}" for m in members]
+                        d += [f"\t\t\t\t{m} = {{ {trig} = yes has_tech = {tech} }}" for m in members]
                         d.append("\t\t\t}")
+                        if nxt:
+                            d.append("\t\t\tNOT = {")
+                            d += [f"\t\t\t\t{m} = {{ {trig} = yes has_tech = {nxt} }}" for m in members]
+                            d.append("\t\t\t}")
                     d += ["\t\t}", "\t\tavailable = {"]
                     if order_flag:
                         other = "cwic_arms_east_order" if order_flag == "cwic_arms_west_order" else "cwic_arms_west_order"
@@ -255,8 +259,8 @@ def main():
                     n_dec += 1
                     suffix = " (+15% if non-aligned)" if markup else ""
                     tier = eq.rsplit("_", 1)[1]
-                    loc += [f' {did}:0 "{adj} {fname}, Tier {tier} ({qty:,})"',
-                            f' {did}_desc:0 "Price: {fmt(base)} billion dollars{suffix}. {delivery}."',
+                    loc += [f' {did}:0 "{adj} {fname} ({qty:,})"',
+                            f' {did}_desc:0 "Tier {tier}. Price: {fmt(base)} billion dollars{suffix}. {delivery}."',
                             f' {did}_fx:0 "Pay \u00a7Y{fmt(base)} billion dollars\u00a7!{suffix} and receive \u00a7Y{qty:,}\u00a7! {fname} {when}."']
         who = f"[{members[0]}.GetName]" if len(members) == 1 else "A neutral manufacturer"
         loc += [f' cwic_arms_willing_{sid}_TT:0 "{who} is willing to sell to us"',
