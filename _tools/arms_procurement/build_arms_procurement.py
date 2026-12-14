@@ -203,14 +203,16 @@ def main():
                         d += [f"\t\t\t\t{m} = {{ {trig} = yes {offers(m)} }}" for m in members]
                         d.append("\t\t\t}")
                     d += ["\t\t}", "\t\tavailable = {"]
-                    if len(members) == 1:
-                        d.append(f"\t\t\t{members[0]} = {{ {can_sell(members[0])} }}")
-                    else:
-                        d.append("\t\t\tOR = {")
-                        d += [f"\t\t\t\t{m} = {{ {can_sell(m)} }}" for m in members]
-                        d.append("\t\t\t}")
-                    d += [f"\t\t\tcheck_variable = {{ currentMoney > {fmt(avail)} }}", "\t\t}",
-                          "\t\tcomplete_effect = {", f"\t\t\tset_temp_variable = {{ cwic_arms_price = {fmt(base)} }}"]
+                    if order_flag:
+                        other = "cwic_arms_east_order" if order_flag == "cwic_arms_west_order" else "cwic_arms_west_order"
+                        d.append(f"\t\t\tcustom_trigger_tooltip = {{ tooltip = {other}_TT NOT = {{ has_country_flag = {other} }} }}")
+                    willing = " ".join(f"{m} = {{ {trig} = yes }}" for m in members)
+                    stocked = " ".join(f"{m} = {{ {can_sell(m)} }}" for m in members)
+                    d += [f"\t\t\tcustom_trigger_tooltip = {{ tooltip = cwic_arms_willing_{sid}_TT OR = {{ {willing} }} }}",
+                          f"\t\t\tcustom_trigger_tooltip = {{ tooltip = cwic_arms_stock_{sid}_TT OR = {{ {stocked} }} }}",
+                          f"\t\t\tcustom_trigger_tooltip = {{ tooltip = cwic_arms_money_TT check_variable = {{ currentMoney > {fmt(avail)} }} }}",
+                          "\t\t}", "\t\tcomplete_effect = {", f"\t\t\tcustom_effect_tooltip = {did}_fx", "\t\t\thidden_effect = {",
+                          f"\t\t\tset_temp_variable = {{ cwic_arms_price = {fmt(base)} }}"]
                     if markup:
                         d.append("\t\t\tcwic_arms_markup_nonaligned = yes")
                     d.append("\t\t\tcwic_arms_pay = yes")
@@ -220,7 +222,6 @@ def main():
                         d.append("\t\t\tcwic_arms_neutral_receive = yes")
                     if order_flag:
                         d.append(f"\t\t\tset_country_flag = {{ flag = {order_flag} days = 730 value = 1 }}")
-                    # pick the first member that can fill the order; it gives up the stock and is the producer
                     for i, m in enumerate(members):
                         kw = "if" if i == 0 else "else_if"
                         d += [f"\t\t\t{kw} = {{",
@@ -232,8 +233,8 @@ def main():
                             d.append(f"\t\t\t\tadd_equipment_to_stockpile = {{ type = {eq} amount = {qty} producer = {m} }}")
                         d.append("\t\t\t}")
                     if delayed:
-                        d += [f"\t\t\tset_variable = {{ cwic_arms_paid_{did} = cwic_arms_price }}", "\t\t}",
-                              "\t\tremove_effect = {"]
+                        d += [f"\t\t\tset_variable = {{ cwic_arms_paid_{did} = cwic_arms_price }}", "\t\t\t}", "\t\t}",
+                              "\t\tremove_effect = {", "\t\t\thidden_effect = {"]
                         for i, m in enumerate(members):
                             kw = "if" if i == 0 else "else_if"
                             d += [f"\t\t\t{kw} = {{",
@@ -242,17 +243,27 @@ def main():
                                   "\t\t\t}"]
                         d += ["\t\t\telse = {",
                               f"\t\t\t\tset_variable = {{ cwic_arms_paid_last = cwic_arms_paid_{did} }}",
-                              "\t\t\t\tcwic_arms_refund = yes", "\t\t\t}", "\t\t}"]
-                        delivery = f"Delivered in {days} days; refunded if the supplier no longer exists"
+                              "\t\t\t\tcwic_arms_refund = yes", "\t\t\t}", "\t\t\t}", "\t\t}"]
+                        delivery = f"Delivered in {days} days. Refunded if the supplier no longer exists"
+                        when = f"in {days} days"
                     else:
-                        d.append("\t\t}")
+                        d += ["\t\t\t}", "\t\t}"]
                         delivery = "Delivered immediately"
+                        when = "immediately"
                     d += ["\t\tai_will_do = { base = 0 }", "\t}", ""]
                     dec += d
                     n_dec += 1
                     suffix = " (+15% if non-aligned)" if markup else ""
-                    loc += [f' {did}:0 "{adj} {fname} ({qty:,})"',
-                            f' {did}_desc:0 "Price: {fmt(base)} billion dollars{suffix}. Requires the supplier to hold {qty:,} in stock. {delivery}."']
+                    tier = eq.rsplit("_", 1)[1]
+                    loc += [f' {did}:0 "{adj} {fname}, Tier {tier} ({qty:,})"',
+                            f' {did}_desc:0 "Price: {fmt(base)} billion dollars{suffix}. {delivery}."',
+                            f' {did}_fx:0 "Pay \u00a7Y{fmt(base)} billion dollars\u00a7!{suffix} and receive \u00a7Y{qty:,}\u00a7! {fname} {when}."']
+        who = f"[{members[0]}.GetName]" if len(members) == 1 else "A neutral manufacturer"
+        loc += [f' cwic_arms_willing_{sid}_TT:0 "{who} is willing to sell to us"',
+                f' cwic_arms_stock_{sid}_TT:0 "{who} has researched this equipment and holds enough in stock"']
+    loc += [' cwic_arms_money_TT:0 "We can afford the price"',
+            ' cwic_arms_east_order_TT:0 "No Soviet purchase in the last two years"',
+            ' cwic_arms_west_order_TT:0 "No Western purchase in the last two years"']
     dec.append("}")
 
     with open(OUT_DEC, "w", encoding="utf-8", newline="\n") as f:
