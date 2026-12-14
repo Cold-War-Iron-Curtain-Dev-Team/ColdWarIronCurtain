@@ -92,7 +92,7 @@ def build_catalog(cfg: dict) -> str:
     lines.append("")
 
     # Hub host metadata
-    lines.append("# Resolve hub index cwic_vc_hub_idx (0..6) -> cwic_vc_hub_is_mine (1 if ROOT owns hub, 0 otherwise).")
+    lines.append("# Resolve hub index cwic_vc_hub_idx (from data -> cwic_vc_hub_is_mine (1 if ROOT owns hub, 0 otherwise).")
     lines.append("cwic_vc_check_hub_owner = {")
     lines.append("\tset_temp_variable = { cwic_vc_hub_is_mine = 0 }")
     for hub in cfg["hubs"]:
@@ -111,7 +111,7 @@ def build_catalog(cfg: dict) -> str:
     lines.append("}")
     lines.append("")
 
-    # Hub unlock helper by date + auto-extend arrays for save compatibility (7 -> 11 hubs)
+    # Hub unlock helper by date + auto-extend arrays for save compatibility (older campaigns)
     num_hubs = len(cfg["hubs"])
     lines.append("# Unlock regional hubs automatically when their historical window opens (if host exists and is market-eligible).")
     lines.append("cwic_vc_sync_hubs = {")
@@ -120,41 +120,32 @@ def build_catalog(cfg: dict) -> str:
     lines.append("\t\tadd_to_array = { global.cwic_vc_hub_level = 0 }")
     lines.append("\t\tadd_to_array = { global.cwic_vc_hub_ipos = 0 }")
     lines.append("\t}")
+    lines += ["\tclear_array = global.cwic_vc_hosts",
+              f"\twhile_loop_effect = {{ limit = {{ check_variable = {{ global.cwic_vc_hub_open^num < {num_hubs} }} }} add_to_array = {{ global.cwic_vc_hub_open = 0 }} }}"]
     for hub in cfg["hubs"]:
         w = date_to_week(hub["unlock"])
         hid = hub["id"]
         tag = hub["tag"]
         alt = hub["alt_tag"]
-        if hid == 0:
-            lines.append("\tif = {")
-            lines.append("\t\tlimit = { check_variable = { global.cwic_vc_hub_level^0 < 1 } country_exists = USA }")
-            lines.append("\t\tset_variable = { global.cwic_vc_hub_level^0 = 1 }")
-            lines.append("\t}")
-            continue
-        lines.append("\tif = {")
-        if tag == alt:
-            host_check = f"country_exists = {tag}"
-            eligible_block = (
-                f"{tag} = {{ NOT = {{ has_central_state_planning_economy = yes }} "
-                f"NOT = {{ has_consumer_socialist_economy = yes }} }}"
-            )
-        else:
-            host_check = f"OR = {{ country_exists = {tag} country_exists = {alt} }}"
-            eligible_block = (
-                f"OR = {{ {tag} = {{ exists = yes NOT = {{ has_central_state_planning_economy = yes }} }} "
-                f"{alt} = {{ exists = yes NOT = {{ has_central_state_planning_economy = yes }} }} }}"
-            )
-        lines.append(
-            f"\t\tlimit = {{ check_variable = {{ global.cwic_vc_hub_level^{hid} = 0 }} "
-            f"NOT = {{ check_variable = {{ global.cwic_stock_week < {w} }} }} "
-            f"{host_check} {eligible_block} }}"
-        )
-        lines.append(f"\t\tset_variable = {{ global.cwic_vc_hub_level^{hid} = 1 }}")
-        lines.append("\t}")
-    lines.append("}")
-    lines.append("")
+        hosts = [tag] if tag == alt else [tag, alt]
+        checks = []
+        for country in hosts:
+            land = f"owns_state = {hub['state']} controls_state = {hub['state']}"
+            if hub.get("early_until_era", 0):
+                land = f"OR = {{ AND = {{ {land} }} AND = {{ owns_state = {hub['early_state']} controls_state = {hub['early_state']} }} }}"
+            checks.append(f"{country} = {{ exists = yes has_capitulated = no cwic_vc_economy_eligible = yes {land} }}")
+        lines += [
+            f"\tset_variable = {{ global.cwic_vc_hub_open^{hid} = 0 }}",
+            "\tif = {",
+            f"\t\tlimit = {{ NOT = {{ check_variable = {{ global.cwic_stock_week < {w} }} }} OR = {{ {' '.join(checks)} }} }}",
+            f"\t\tset_variable = {{ global.cwic_vc_hub_open^{hid} = 1 }}",
+            f"\t\tadd_to_array = {{ global.cwic_vc_hosts = {hid} }}",
+            f"\t\tif = {{ limit = {{ check_variable = {{ global.cwic_vc_hub_level^{hid} = 0 }} }} set_variable = {{ global.cwic_vc_hub_level^{hid} = 1 }} }}",
+            "\t}",
+        ]
+    lines += ["}", ""]
 
-    # Deal metadata loader (historical 1..55 and procedural 101..112)
+    # Deal metadata loader (named and generated companies)
     lines.append("# Load metadata for cwic_vc_lookup_id -> cwic_vc_m_hub, _sector, _tag, _stage, _quality, _signal, _bubble, _usd_m.")
     lines.append("cwic_vc_load_deal_meta = {")
     lines.append("\tset_temp_variable = { cwic_vc_m_hub = 0 }")
@@ -196,22 +187,32 @@ def build_catalog(cfg: dict) -> str:
     lines.append("}")
     lines.append("")
 
+    # An explicit classification keeps new named IDs independent of the procedural range.
+    lines += ["cwic_vc_read_window = {", "\tset_temp_variable = { cwic_vc_named = 0 }",
+              "\tset_temp_variable = { cwic_vc_until = -1 }",
+              "\tset_temp_variable = { cwic_vc_from = 0 }"]
+    for d in cfg["historical_deals"]:
+        lines.append(f"\tif = {{ limit = {{ check_variable = {{ cwic_vc_lookup_id = {d['id']} }} }} set_temp_variable = {{ cwic_vc_named = 1 }} set_temp_variable = {{ cwic_vc_until = {date_to_week(d['end'])} }} }}")
+    for p in cfg["procedural_archetypes"]:
+        date = max(p.get("unlock", "1949-01-01"), cfg["sectors"][p["sector"]]["unlock"])
+        lines.append(f"\tif = {{ limit = {{ check_variable = {{ cwic_vc_lookup_id = {p['id']} }} }} set_temp_variable = {{ cwic_vc_from = {date_to_week(date)} }} }}")
+    lines += ["}", ""]
     # Historical deal spawner
     lines.append("# Spawn any due historical deals into the global deal board (at most 2 per quarter pulse).")
     lines.append("cwic_vc_spawn_due_historical = {")
     lines.append("\tset_temp_variable = { cwic_vc_hist_added = 0 }")
-    for d in cfg["historical_deals"]:
+    for d in sorted(cfg["historical_deals"], key=lambda row: (date_to_week(row["end"]), row["id"])):
         w0 = date_to_week(d["start"])
         w1 = date_to_week(d["end"])
         did = d["id"]
         hub = d["hub"]
         lines.append("\tif = {")
         conds = [
-            "check_variable = { cwic_vc_hist_added < 2 }",
+            "check_variable = { cwic_vc_hist_added < 2 }", "check_variable = { global.cwic_vc_deal_id^num < 6 }",
             f"NOT = {{ has_global_flag = cwic_vc_hist_spawned_{did} }}",
             f"NOT = {{ check_variable = {{ global.cwic_stock_week < {w0} }} }}",
             f"NOT = {{ check_variable = {{ global.cwic_stock_week > {w1} }} }}",
-            f"check_variable = {{ global.cwic_vc_hub_level^{hub} > 0 }}",
+            f"check_variable = {{ global.cwic_vc_hub_open^{hub} > 0 }}",
         ]
         if d["tag"] == 2:
             conds.append("NOT = { has_global_flag = cwic_vc_church_committee_ban }")
@@ -229,6 +230,8 @@ def build_catalog(cfg: dict) -> str:
         lines.append(f"\t\tset_temp_variable = {{ cwic_vc_new_signal = {d['signal']} }}")
         lines.append(f"\t\tset_temp_variable = {{ cwic_vc_new_bubble = {d['bubble']} }}")
         lines.append(f"\t\tset_temp_variable = {{ cwic_vc_new_usd_m = {d['usd_m']} }}")
+        lines.append(f"\t\tset_temp_variable = {{ cwic_vc_new_until = {{ value = global.cwic_stock_week add = 51 min = {w1} }} }}")
+        lines.append("\t\tset_temp_variable = { cwic_vc_new_uid = cwic_vc_new_id }")
         lines.append("\t\tcwic_vc_push_deal = yes")
         lines.append("\t\tadd_to_temp_variable = { cwic_vc_hist_added = 1 }")
         lines.append("\t}")
@@ -484,7 +487,7 @@ def build_scripted_loc(cfg: dict) -> str:
     lines.append("}")
     lines.append("")
 
-    # Hubs list (i = 0..6)
+    # Hubs list indexed by hub ID
     lines.append("defined_text = {")
     lines.append("\tname = GetCWICVCHubName")
     for hub in cfg["hubs"]:
@@ -503,6 +506,7 @@ def build_scripted_loc(cfg: dict) -> str:
 
     lines.append("defined_text = {")
     lines.append("\tname = GetCWICVCHubTier")
+    lines.append("\ttext = { trigger = { check_variable = { global.cwic_vc_hub_open^v = 0 } } localization_key = CWIC_vc_hub_tier_0 }")
     lines.append("\ttext = { trigger = { check_variable = { global.cwic_vc_hub_level^v = 3 } } localization_key = CWIC_vc_hub_tier_3 }")
     lines.append("\ttext = { trigger = { check_variable = { global.cwic_vc_hub_level^v = 2 } } localization_key = CWIC_vc_hub_tier_2 }")
     lines.append("\ttext = { trigger = { check_variable = { global.cwic_vc_hub_level^v = 1 } } localization_key = CWIC_vc_hub_tier_1 }")
@@ -529,6 +533,12 @@ def build_scripted_loc(cfg: dict) -> str:
         (13, "CWIC_vc_rcpt_too_early"),
         (14, "CWIC_vc_rcpt_audited"),
         (15, "CWIC_vc_rcpt_no_pp"),
+        (16, "CWIC_vc_rcpt_cash_exit"),
+        (17, "CWIC_vc_rcpt_license"),
+        (18, "CWIC_vc_rcpt_defer"),
+        (19, "CWIC_vc_rcpt_delayed"),
+        (20, "CWIC_vc_rcpt_lapse"),
+        (21, "CWIC_vc_rcpt_closed"),
     ]
     for code, key in receipt_map:
         lines.append(f"\ttext = {{ trigger = {{ check_variable = {{ cwic_vc_last_result = {code} }} }} localization_key = {key} }}")
@@ -554,7 +564,7 @@ def build_scripted_loc(cfg: dict) -> str:
     lines.append("defined_text = {")
     lines.append("\tname = GetCWICVCAuditBtn")
     lines.append("\ttext = { trigger = { check_variable = { cwic_vc_sel_audited = 1 } } localization_key = CWIC_vc_btn_audited }")
-    lines.append("\ttext = { trigger = { OR = { has_idea = cwic_vc_wisner_proprietary_network has_idea = cwic_vc_in_q_tel_charter } } localization_key = CWIC_vc_btn_audit_5 }")
+    lines.append("\ttext = { trigger = { cwic_vc_has_network = yes } localization_key = CWIC_vc_btn_audit_5 }")
     lines.append("\ttext = { localization_key = CWIC_vc_btn_audit_15 }")
     lines.append("}")
     lines.append("")
@@ -594,7 +604,8 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_sub_deals_tip", "Browse open venture deals (Commercial, Dual-Use, and 1949-1975 Covert Proprietary)."),
         ("CWIC_vc_sub_port_tip", "Manage active startup stakes, pro-rata follow-on rounds, and secondary exits."),
         ("CWIC_vc_sub_hubs_tip", "Inspect global venture hubs, macro IPO climate, and covert exposure."),
-        ("CWIC_vc_hdr_era", "§H[GetCWICVCEraName]§!  IPO: [?global.cwic_vc_ipo_heat|2]x"),
+        ("CWIC_vc_hdr_era", "Era [?global.cwic_vc_era|0]   IPO [?global.cwic_vc_ipo_heat|2]x"),
+        ("CWIC_vc_full_era", "§H[GetCWICVCEraName]§!"),
         ("CWIC_vc_col_deal", "Venture"),
         ("CWIC_vc_col_hub", "Hub"),
         ("CWIC_vc_col_sec", "Sector"),
@@ -614,7 +625,7 @@ def build_yml(cfg: dict) -> str:
     entries += [
         ("CWIC_vc_no_selection", "No deal selected"),
         ("CWIC_vc_select_prompt", "Select a startup above to inspect due diligence, fees, and ticket sizing."),
-        ("CWIC_vc_sel_hdr", "§H[GetCWICVCSelectedName]§!  [GetCWICVCSelectedTag]"),
+        ("CWIC_vc_sel_hdr", "§H[GetCWICVCSelectedName]§!  [GetCWICVCSelectedTag]   [?cwic_vc_weeks_left|0] weeks left"),
         ("CWIC_vc_sel_meta", "[GetCWICVCSelectedAudit]  |  [GetCWICVCSelectedFeeType]"),
         ("CWIC_vc_aud_unverified", "Due diligence: [GetCWICVCSelectedSignal]"),
         ("CWIC_vc_aud_q4", "§GAudit: tier 4, unicorn§!"),
@@ -628,7 +639,7 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_btn_audit_15", "Audit (15 PP)"),
         ("CWIC_vc_btn_audit_5", "Audit (5 PP)"),
         ("CWIC_vc_btn_audited", "Audited"),
-        ("CWIC_vc_btn_audit_tip", "Spend Political Power (15 PP, or 5 PP with Wisner/In-Q-Tel networks) to run deep Due Diligence and unmask true quality tier, bubble traps, and scandal hazards."),
+        ("CWIC_vc_btn_audit_tip", "Spend Political Power (15 PP, or 5 PP with a qualifying network) to run deep Due Diligence and unmask true quality tier, bubble traps, and scandal hazards."),
         ("CWIC_vc_sel_blurb", "[GetCWICVCSelectedBlurb]"),
         ("CWIC_vc_tier_label", "Tranche"),
         ("CWIC_vc_tier_half", "0.5x"),
@@ -700,6 +711,7 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_macro_box", "Channel: [GetCWICVCExposureStatus]   1B USD = [?cwic_vc_ui_k|3] units\\nLast exit: §H[GetCWICVCLastExitName]§! ([?cwic_vc_last_exit_mult|2]x)\\nUse the Venture Capital decisions to upgrade domestic hubs or wind down covert stakes."),
         ("CWIC_vc_no_exit_yet", "none"),
         # Receipts
+        ("CWIC_vc_rcpt_closed", "This investment has already closed. Choose another offer."),
         ("CWIC_vc_rcpt_idle", "Select a deal above and choose a 0.5x, 1x or 2x tranche to invest."),
         ("CWIC_vc_rcpt_invested", "§GCommitted [?cwic_vc_last_cash|3] units (fee [?cwic_vc_last_fee|3]). The stake is now under Holdings.§!"),
         ("CWIC_vc_rcpt_cash", "§RRefused: insufficient treasury cash for this tranche.§!"),
@@ -732,6 +744,7 @@ def build_yml(cfg: dict) -> str:
         entries.append((f"CWIC_vc_deal_{p['id']}_name", p["name"]))
         entries.append((f"CWIC_vc_deal_{p['id']}_blurb", p["blurb"]))
 
+    entries.extend(("CWIC_vc_" + k, v) for k, v in json.loads((DATA.parent / "boardroom.json").read_text(encoding="utf-8")).items())
     lines = ["l_english:"]
     for k, v in entries:
         esc = v.replace('"', '\\"')
@@ -746,7 +759,9 @@ def main() -> int:
     args = ap.parse_args()
 
     cfg = json.loads(DATA.read_text(encoding="utf-8"))
+    import build_stories
     outputs = [
+        *build_stories.build(cfg, MOD),
         (OUT_CATALOG, build_catalog(cfg), "utf-8"),
         (OUT_SLOC, build_scripted_loc(cfg), "utf-8"),
         (OUT_YML, build_yml(cfg), "utf-8-sig"),

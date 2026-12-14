@@ -135,7 +135,7 @@ def draw_chart(cv, child, ys, ox, oy, window='cwic_stock_screen_trading', chart=
 LISTED = "global.cwic_stock_listed_slots"
 
 
-def venture_state(year):
+def venture_state(year, scenario="managed"):
     """An illustrative venture capital desk: the deals of the year from the module's data, three stakes."""
     import json
     here = os.path.join(HERE, '..', 'venture_capital', 'data', 'deals.json')
@@ -143,8 +143,8 @@ def venture_state(year):
         cfg = json.load(handle)
     day = '%d-06-30' % year
     board = [d for d in cfg['historical_deals'] if d['start'] <= day <= d['end']]
-    board += [d for d in cfg['historical_deals'] if d not in board]
-    board = sorted(board[:8], key=lambda d: -len(d['name']))
+    board += [dict(d, hub=0, stage=1, usd_m=d["base_usd_m"], signal=2) for d in cfg["procedural_archetypes"] if d["id"] in (101, 102, 107, 108, 111, 113, 117, 123)]
+    board = sorted(board[:8], key=lambda d: -len(d["name"]))
     chosen = 2
     variables = {
         'cwic_vc_screen_top': 1, 'cwic_vc_rows_below': 2, 'cwic_vc_screen_slot': chosen, 'cwic_vc_ticket_tier': 1,
@@ -167,6 +167,34 @@ def venture_state(year):
         'cwic_vc_hub_level': [3, 2, 2, 1, 1, 0, 0, 1, 1, 0, 0][:len(cfg['hubs'])],
         'cwic_vc_hub_ipos': [14, 3, 2, 1, 0, 0, 0, 1, 0, 0, 0][:len(cfg['hubs'])]}
     gvars = {'cwic_vc_era': 4, 'cwic_vc_climate': 71, 'cwic_vc_ipo_heat': 1.35}
+    ids = [d["id"] for d in held]
+    variables.update(cwic_vc_last_result=14, cwic_vc_sel_tag=board[chosen]["tag"], cwic_vc_sel_true_bub=0, cwic_vc_sel_true_q=3)
+    count = {"empty": 0, "full": 16}.get(scenario, 3)
+    selected = 241 if year >= 2003 else 220 if year >= 1989 else ids[0]
+    variables.update(cwic_vc_weeks_left=13, cwic_vc_pending_count=min(count, 2),
+                     cwic_vc_managed_count=min(count, 3), cwic_vc_idx=0, cwic_vc_board_uid=selected,
+                     cwic_vc_board_id=selected, cwic_vc_board_age=5, cwic_vc_deadline=11,
+                     cwic_vc_board_issue=0 if scenario == "offer" else 2, cwic_vc_board_managed=1,
+                     cwic_vc_board_state=2 if scenario == "offer" else 0, cwic_vc_board_offer=1.234,
+                     cwic_vc_board_net=0.987, cwic_vc_board_round=0.162, cwic_vc_closed_count=count,
+                     economic_x_axis=15, economic_y_axis=8)
+    for key in ("cwic_vc_pos_stage", "cwic_vc_pos_tag", "cwic_vc_ui_pos_cost", "cwic_vc_ui_pos_mark"):
+        arrays[key] = (arrays[key]*6)[:count]
+    arrays.update(cwic_vc_pos_uid=[selected]*count, cwic_vc_pos_managed=[1]*count,
+                  cwic_vc_pos_issue=[variables["cwic_vc_board_issue"]]*count,
+                  cwic_vc_pos_pending=[variables["cwic_vc_board_state"]]*count,
+                  cwic_vc_pos_deal_id=[d["id"] for d in cfg["historical_deals"][:count]],
+                  cwic_vc_record_id=(ids*6)[:count], cwic_vc_record_year=[year]*count,
+                  cwic_vc_record_mult=([1.25, 3.2, 0]*6)[:count], cwic_vc_record_gain=([0.32, 1.1, -0.23]*6)[:count],
+                  cwic_vc_record_reason=([3, 2, 1]*6)[:count])
+    if count:
+        arrays["cwic_vc_pos_deal_id"] = ([selected] + [d["id"] for d in board if d["id"] != selected] + [d["id"] for d in cfg["historical_deals"] if d["start"] <= day])[0:count]
+    arrays["cwic_vc_hub_open"] = [int(h["unlock"] <= day) for h in cfg["hubs"]]
+    arrays["cwic_vc_hub_level"] += [2, 1, 1, 1]
+    arrays["cwic_vc_hub_level"] = [max(a, b) for a, b in zip(arrays["cwic_vc_hub_level"], arrays["cwic_vc_hub_open"])]
+    arrays["cwic_vc_hub_ipos"] += [1, 0, 0, 0]
+    era = next(e for e in reversed(cfg["eras"]) if e["start"] <= day)
+    gvars.update(cwic_vc_era=era["id"], cwic_vc_ipo_heat=era["base_ipo_heat"])
     return variables, arrays, gvars
 
 
@@ -174,15 +202,17 @@ def workbench(skin):
     """One Workbench skin: its windows are named cwic_stock_<skin> plus the suffixes below."""
     return dict(
         gui="CWIC_Stock_Market_Workbench.gui", sgui="CWIC_Stock_Market_Workbench.txt", root="cwic_stock_" + skin,
-        prefix=skin + "_", rows=6, gflags=("cwic_vc_ui_mounted",), knob=(38, 68),
+        prefix=skin + "_", rows=6, gflags=("cwic_vc_ui_mounted", "cwic_vc_ready"), knob=(38, 68),
         chart=("quotes", "wb_chart", "cwic_stock_" + skin + "_chart_segment"),
         views={"quotes": ("_quotes", (), "cwic_stock_screen_rows"),
                "options": ("_options", ("cwic_stock_screen_options",), LISTED),
                "portfolio": ("_portfolio", ("cwic_stock_screen_portfolio",), "cwic_stock_positions"),
                "record": ("_record", ("cwic_stock_screen_history",), LISTED),
-               # the Venture view's three pages; each of its lists gives v itself
+               # the Venture view's five pages; each of its lists gives v itself
                "venture": ("_venture", ("cwic_stock_screen_venture",), None),
                "venture_holdings": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_port"), None),
+               "venture_board": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_board"), None),
+               "venture_record": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_record"), None),
                "venture_hubs": ("_venture", ("cwic_stock_screen_venture", "cwic_vc_sub_hubs"), None)})
 
 
@@ -212,6 +242,9 @@ def main():
     parser.add_argument("--bookmark", type=int, choices=(1949, 1980), default=1980)
     parser.add_argument("--style", choices=tuple(STYLES), default="ledger")
     parser.add_argument("--top", type=int, default=1, help="first row of the asset list that is shown")
+    parser.add_argument("--venture-only", action="store_true", help="Render just the venture pages")
+    parser.add_argument("--vc-scenario", choices=("empty", "full", "managed", "offer"), default="managed")
+    parser.add_argument("--vc-year", type=int, help="Override the illustrative venture year only")
     args = parser.parse_args()
     style = STYLES[args.style]
     output = args.output
@@ -275,7 +308,7 @@ def main():
     arrays["cwic_stock_position_gain_usd"] = [gain * 1000 / (k / fp.SCALE) for gain in arrays["cwic_stock_position_gains"]]
     arrays["cwic_stock_week_changes"] = arrays["cwic_stock_screen_returns"]
     arrays.update(opt_arrays)
-    vc_variables, vc_arrays, vc_gvars = venture_state(args.bookmark)
+    vc_variables, vc_arrays, vc_gvars = venture_state(args.vc_year or args.bookmark, args.vc_scenario)
     variables.update(vc_variables)
     arrays.update(vc_arrays)
     gvars.update(vc_gvars)
@@ -291,6 +324,8 @@ def main():
         hidden = len(listed) - page
         variables["cwic_stock_wb_knob_y"] = base + (int(top * travel / hidden + 0.5) if hidden > 0 else 0)
     for view, (suffix, flags, row_array) in style["views"].items():
+        if args.venture_only and not view.startswith("venture"):
+            continue
         state = G.State(vars=dict(variables), gvars=gvars, arrays=arrays, flags=flags, gflags=style["gflags"])
         state.dates = {"cwic_stock_screen_date": end - timedelta(days=1)}
         renderer = R(data, state, style["gui"], style["sgui"])

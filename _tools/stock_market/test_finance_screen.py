@@ -234,10 +234,11 @@ class FinanceScreenTest(unittest.TestCase):
         self.assertEqual([name for name, _, _ in direct],
                          ["clr_country_flag", "if", "cwic_stock_open_finance_screen", "cwic_stock_click_venture"])
         self.assertEqual(get(get(direct, "if"), "set_country_flag"), "cwic_stock_ui_force_wb1")
-        triggers = {name for path in ("common/scripted_triggers/CWIC_Venture_Capital_Triggers.txt",
+        triggers = {name for path in ("common/scripted_triggers/CWIC_Venture_Capital_Stories.txt",
+                                      "common/scripted_triggers/CWIC_Venture_Capital_Triggers.txt",
                                       "common/scripted_triggers/CWIC_Stock_Market_Screen.txt")
                     for name, _, _ in script(path)}
-        native = {"check_variable", "has_country_flag", "has_global_flag", "NOT"}
+        native = {"check_variable", "has_country_flag", "has_global_flag", "has_political_power", "NOT"}
         keys = set()
         for name in ("CWIC_Stock_Market_l_english.yml", "CWIC_Venture_Capital_l_english.yml"):
             text = (MOD / "localisation/english" / name).read_text(encoding="utf-8-sig")
@@ -249,12 +250,12 @@ class FinanceScreenTest(unittest.TestCase):
         for skin in ("wb1", "wb2"):
             view = get(guis, "cwic_stock_%s_venture" % skin)
             self.assertEqual({get(entry, "array") for _, _, entry in get(view, "dynamic_lists")},
-                             {"cwic_vc_ui_deal_slots", "cwic_vc_pos_deal_id", "cwic_vc_ui_hubs"})
+                             {"cwic_vc_ui_deal_slots", "cwic_vc_pos_deal_id", "cwic_vc_ui_hubs", "cwic_vc_record_id"})
             for name, _, body in get(view, "triggers"):
                 for trigger, _, _ in body:
                     self.assertIn(trigger, triggers | native, name)
             clicks = {name: body[0][0] for name, _, body in get(view, "effects")}
-            self.assertEqual(len(clicks), 13)
+            self.assertEqual(len(clicks), 30)
             self.assertTrue(all(effect.startswith("cwic_vc_click_") for effect in clicks.values()))
 
 

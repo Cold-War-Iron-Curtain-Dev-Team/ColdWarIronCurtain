@@ -616,7 +616,7 @@ V_NAME, V_HUB, V_SECTOR, V_STAGE, V_TYPE, V_TICKET = (6, 184), (194, 48), (246, 
 H_NAME, H_STAGE, H_COST, H_MARK, H_ADD, H_EXIT = (6, 184), (194, 72), (270, 80), (354, 80), (444, 48), (496, 68)
 U_NAME, U_HOST, U_TIER, U_IPOS = (6, 200), (214, 48), (270, 96), (474, 88)
 VC_DEALS = 5                    # deal rows on a page (cwic_vc_page in cwic_vc_build_deal_rows)
-VC_HUBS = 11                    # the hubs all show at once; more of them would scroll
+VC_HUBS = 11                    # visible rows, scroll for the remaining regions
 TITLE_KEY = re.compile(r'^\s*CWIC_wb_title_(\w+):\d*\s*"(.*)"\s*$', re.M)
 
 
@@ -860,13 +860,15 @@ def venture_view():
     (common/scripted_effects/CWIC_Venture_Capital_Screen.txt and scripted_triggers/CWIC_Venture_Capital_Triggers.txt);
     its text keys are written by _tools/venture_capital/build_vc.py."""
     sub_port, sub_hubs = "has_country_flag = cwic_vc_sub_port", "has_country_flag = cwic_vc_sub_hubs"
-    on_deals = "NOT = { %s } NOT = { %s }" % (sub_port, sub_hubs)
+    sub_board, sub_record = "has_country_flag = cwic_vc_sub_board", "has_country_flag = cwic_vc_sub_record"
+    on_deals = " ".join("NOT = { %s }" % test for test in (sub_port, sub_hubs, sub_board, sub_record))
     els = []
-    for name, x, w, when in (("deals", 4, 64, on_deals), ("port", 72, 88, sub_port), ("hubs", 164, 56, sub_hubs)):
+    for name, x, w, when in (("deals", 0, 64, on_deals), ("port", 68, 88, sub_port), ("hubs", 160, 56, sub_hubs),
+                             ("board", 220, 120, sub_board), ("record", 344, 66, sub_record)):
         els += [button("vc_sub_" + name, x, 0, w, 22, "CWIC_vc_sub_" + name, click="cwic_vc_click_sub_" + name,
                        tip=f"CWIC_vc_sub_{name}_tip"),
                 chosen("vc_sub_" + name, x, 0, w, 22, when)]
-    els.append(text("vc_hdr_era", 228, 3, 358, "CWIC_vc_hdr_era", fmt="right"))
+    els.append(text("vc_hdr_era", 414, 3, 172, "CWIC_vc_hdr_era", fmt="right", tip="CWIC_vc_full_era"))
 
     list_h = VC_DEALS * ROW_H + 4
     gadget_x = LIST_W + 6
@@ -926,7 +928,7 @@ def venture_view():
         text("vc_port_receipt", 4, 406, 582, "CWIC_vc_receipt_line", h=50),
     ]
     held = dict(suffix="_vc_pos_row", w=LIST_W, h=26, elements=[
-        text("vc_pos_name", H_NAME[0], 5, H_NAME[1], "CWIC_vc_pos_name"),
+        button("vc_pos_name", H_NAME[0], 2, H_NAME[1], 22, "CWIC_vc_pos_name", click="cwic_vc_click_inspect", tip="CWIC_vc_held_tip"),
         text("vc_pos_stage", H_STAGE[0], 5, H_STAGE[1], "CWIC_vc_pos_stage"),
         text("vc_pos_cost", H_COST[0], 5, H_COST[1], "CWIC_vc_pos_cost", fmt="right"),
         text("vc_pos_mark", H_MARK[0], 5, H_MARK[1], "CWIC_vc_pos_mark", fmt="right"),
@@ -954,11 +956,54 @@ def venture_view():
         text("vc_hub_ipos", U_IPOS[0], 2, U_IPOS[1], "CWIC_vc_hub_row_ipos", fmt="right"),
     ])
 
+    valid = "cwic_vc_board_valid = yes"
+    board = [
+        text("vc_board_empty", 6, 12, 568, "CWIC_vc_port_empty", h=50,
+             visible="NOT = { cwic_vc_board_valid = yes }"),
+        text("vc_board_name", 4, 4, 340, "CWIC_vc_board_name", visible=valid),
+        button("vc_next", 346, 0, 96, 22, "CWIC_vc_next", click="cwic_vc_click_next", visible=valid),
+        button("vc_manage", 450, 0, 136, 22, "CWIC_vc_manage_button", click="cwic_vc_click_manage",
+               tip="CWIC_vc_manage_tip", enabled="cwic_vc_can_manage = yes", visible=valid),
+        text("vc_board_state", 4, 32, 582, "CWIC_vc_board_state", visible=valid),
+        text("vc_board_case", 4, 60, 582, "CWIC_vc_board_case", h=68, visible=valid),
+        text("vc_board_issue", 4, 132, 426, "CWIC_vc_board_issue", visible=valid),
+        button("vc_hearing", 434, 128, 152, 22, "CWIC_vc_hearing", click="cwic_vc_click_hearing",
+               enabled="cwic_vc_can_direct = yes NOT = { has_country_flag = cwic_vc_hearing_open }", visible=valid),
+    ]
+    for n, (action, condition) in enumerate((
+            ("founders", ""), ("ceo", " has_political_power > 14.9"),
+            ("research", " cwic_vc_license_available = yes"), ("expand", ""),
+            ("partner", ""), ("export", " has_political_power > 9.9"),
+            ("lead", "cwic_vc_board_round_open = yes cwic_vc_can_invest = yes"),
+            ("dilute", "cwic_vc_board_round_open = yes"),
+            ("cash", "cwic_vc_can_cash = yes"), ("license", "cwic_vc_can_license = yes"),
+            ("wait", "cwic_vc_can_wait = yes"))):
+        x = 4 + n % 3 * 196 if n < 6 else 4 + (n - 6) * 196 if n < 8 else 4 + (n - 8) * 196
+        y = 164 + n // 3 * 30 if n < 6 else 264 if n < 8 else 362
+        board.append(button("vc_" + action, x, y, 190, 24, "CWIC_vc_" + action,
+                            click="cwic_vc_click_" + action, tip="CWIC_vc_" + action + "_tip",
+                            enabled="cwic_vc_can_direct = yes" + condition if n < 6 else condition, visible=valid))
+    board += [
+        text("vc_round", 4, 236, 582, "CWIC_vc_round", visible=valid),
+        text("vc_settlement", 4, 310, 582, "CWIC_vc_settlement", h=40, visible=valid),
+        text("vc_board_note", 4, 404, 582, "CWIC_vc_board_note", h=48, visible=valid)]
+    record = [
+        text("vc_record_summary", 4, 2, 582, "CWIC_vc_record_summary", h=36),
+        text("vc_record_cols", 6, 48, 576, "CWIC_vc_record_cols"),
+        *scroll("vc_archive", 0, 72, 590, 340,
+                grid("vc_archive_rows", 0, 0, 0, 0, (LIST_W, 24), "cwic_vc_record_id", "_vc_archive_row")),
+        text("vc_record_note", 4, 420, 582, "CWIC_vc_record_note")]
+    archive = dict(suffix="_vc_archive_row", w=LIST_W, h=24, elements=[
+        text("vc_hist_" + name, x, 3, w, "CWIC_vc_hist_" + name, fmt=align)
+        for name, x, w, align in (("year", 4, 46, "left"), ("name", 52, 190, "left"),
+                                  ("type", 252, 110, "left"), ("mult", 364, 76, "right"),
+                                  ("gain", 442, 122, "right"))])
     page_at = (0, 28, CONTENT[2], CONTENT[3] - 28)
     els += [page("vc_page_deals", *page_at, on_deals, deals), page("vc_page_port", *page_at, sub_port, port),
-            page("vc_page_hubs", *page_at, sub_hubs, hubs)]
+            page("vc_page_hubs", *page_at, sub_hubs, hubs), page("vc_page_board", *page_at, sub_board, board),
+            page("vc_page_record", *page_at, sub_record, record)]
     return dict(suffix="_venture", visible="has_country_flag = cwic_stock_screen_venture", elements=els,
-                entries=[deal, held, hub])
+                entries=[deal, held, hub, archive])
 
 
 def windows():

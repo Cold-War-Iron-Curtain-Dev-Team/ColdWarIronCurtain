@@ -1,0 +1,624 @@
+"""Run the shipped VC effect blocks in a narrow, deterministic offline fixture.
+
+This exercises script branches and state transitions, not native HOI4 execution.
+Unimplemented operations raise. Calendar, cash, notification and idea effects
+are fixtures. Python numbers don't reproduce the engine's rounding exactly.
+"""
+from pathlib import Path
+import json
+import re
+import sys
+import unittest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "gui_preview"))
+from guirender import Eval, State, get, parse
+import vc_reference as ref
+import build_stories
+
+MOD = HERE.parents[1] / "Cold War Iron Curtain"
+CFG = json.loads(ref.DATA.read_text(encoding="utf-8"))
+
+
+def scripts(folder):
+    return {k: v for f in (MOD / "common" / folder).glob("CWIC_Venture_Capital*.txt")
+            for k, _, v in parse(f.read_text(encoding="utf-8-sig"))}
+
+
+EFFECTS = scripts("scripted_effects")
+CHECKS = scripts("scripted_triggers")
+
+
+class Fixture(Eval):
+    def __init__(self, tags=("USA", "ENG", "FRA")):
+        self.people = [State(tag=t, vars=dict(currentMoney=100, grossdomesticproduct=500,
+                                              economic_x_axis=14, economic_y_axis=8),
+                             gflags={"cwic_vc_ready"}) for t in tags]
+        super().__init__(self, self.people[0])
+        self.st.gvars.update(cwic_vc_schema=2, cwic_stock_week=2200, cwic_stock_k=4, cwic_vc_era=4,
+                             cwic_vc_climate=70, cwic_vc_ipo_heat=1.25, cwic_vc_serial=1000,
+                             cwic_vc_last_quarter=2200, year=1987)
+        self.st.arrays.update(cwic_vc_hub_level=[2]*15, cwic_vc_hub_open=[1]*15,
+                              cwic_vc_hub_ipos=[0]*15, cwic_vc_hosts=list(range(15)))
+        self.roll = 100
+        self.events = []
+        self.ai = set()
+        self.unknown = {}
+        self.disabled = False
+        self.paused = False
+        self.rewards = []
+        self.parks = []
+
+    def trigger(self, name):
+        if name not in CHECKS:
+            raise AssertionError("Unsupported trigger " + name)
+        return CHECKS[name]
+
+    def one(self, key, op, val, c):
+        if key == "cwic_stock_enabled":
+            return (not self.disabled) == (val == "yes")
+        if key == "cwic_stock_ai_trading":
+            return (not self.paused) == (val == "yes")
+        if key == "is_in_array":
+            return self.var(get(val, "value"), c) in self.array(get(val, "array"), c)
+        if key == "is_ai":
+            return (c.tag in self.ai) == (val == "yes")
+        if key in ("exists", "owns_state", "controls_state"):
+            return True
+        if key == "has_capitulated":
+            return val == "no"
+        if key == "has_political_power":
+            return c.vars.get("pp", 100) > float(val)
+        if key in ("has_central_state_planning_economy", "has_consumer_socialist_economy"):
+            return c.vars["economic_x_axis"] < 7 and c.vars["economic_y_axis"] < 13
+        return super().one(key, op, val, c)
+
+    def array(self, key, c):
+        if key.startswith("global."):
+            return self.st.arrays.setdefault(key[7:], [])
+        return c.arrays.setdefault(key, [])
+
+    def var(self, name, ctx):
+        if isinstance(name, list):
+            a = 0
+            for k, _, v in name:
+                x = 1 if k == "round" else self.var(v, ctx)
+                if k == "value": a = x
+                elif k == "multiply": a *= x
+                elif k == "add": a += x
+                elif k == "subtract": a -= x
+                elif k == "divide": a /= x
+                elif k == "mod": a %= x
+                elif k == "round": a = round(a)
+                elif k == "max": a = max(a, x)
+                elif k == "min": a = min(a, x)
+                else: raise AssertionError(k)
+            return a
+        if "^" in str(name):
+            k, ix = name.split("^")
+            a = self.array(k, ctx)
+            if ix == "num": return len(a)
+            index = int(self.var(ix, ctx))
+            if not 0 <= index < len(a):
+                raise AssertionError(f"{ctx.tag} read {name} at {index} outside {len(a)}")
+            return a[index]
+        return super().var(name, ctx)
+
+    def assign(self, key, v, c):
+        if "^" in key:
+            a, i = key.split("^")
+            self.array(a, c)[int(self.var(i, c))] = v
+        elif key.startswith("global."):
+            self.st.gvars[key[7:]] = v
+        else:
+            c.vars[key] = v
+
+    def run(self, name, c=None):
+        self.execute(EFFECTS["cwic_vc_"+name], c or self.st)
+
+    def execute(self, block, c):
+        taken = False
+        for k, _, v in block:
+            if k == "limit": continue
+            if k in ("if", "else_if", "else"):
+                if k == "if": taken = False
+                if not taken and self.all(get(v, "limit", []), c):
+                    taken = True
+                    self.execute(v, c)
+            elif k == "for_loop_effect":
+                for i in range(int(self.var(get(v, "end"), c))):
+                    c.vars[get(v, "value")] = i
+                    self.execute([row for row in v if row[0] not in ("end", "value")], c)
+            elif k == "while_loop_effect":
+                for _ in range(256):
+                    if not self.all(get(v, "limit"), c): break
+                    self.execute(v, c)
+                else: raise AssertionError("Unbounded loop")
+            elif k == "random_country":
+                for country in self.people:
+                    if self.all(get(v, "limit"), country):
+                        self.execute(v, country)
+                        break
+            elif k.isdigit() and get(v, "add_building_construction"):
+                self.parks.append((c.tag, int(k), get(get(v, "add_building_construction"), "type")))
+            elif k == "every_country":
+                for country in self.people:
+                    if self.all(get(v, "limit"), country):
+                        self.execute(v, country)
+            elif k in ("set_global_flag", "set_country_flag", "clr_country_flag"):
+                flags = self.st.gflags if "global" in k else c.flags
+                flag = get(v, "flag") if isinstance(v, list) else v
+                (flags.discard if k.startswith("clr") else flags.add)(flag)
+            elif k == "clear_array":
+                self.array(v, c).clear()
+            elif k == "add_to_array":
+                a, _, x = v[0]
+                self.array(a, c).append(self.var(x, c))
+            elif k == "remove_from_array":
+                self.array(get(v, "array"), c).pop(int(self.var(get(v, "index"), c)))
+            elif k.startswith("clamp"):
+                key = get(v, "var")
+                self.assign(key, max(self.var(get(v, "min", -1e12), c),
+                                     min(self.var(get(v, "max", 1e12), c), self.var(key, c))), c)
+            elif k.startswith("round"):
+                self.assign(v, round(self.var(v, c)), c)
+            elif k.endswith("_variable"):
+                key, _, expr = v[0]
+                x = self.var(expr, c)
+                if k.startswith("set"): result = x
+                elif k.startswith("add"): result = self.var(key, c) + x
+                elif k.startswith("subtract"): result = self.var(key, c) - x
+                elif k.startswith("multiply"): result = self.var(key, c) * x
+                elif k.startswith("divide"): result = self.var(key, c) / x
+                else: raise AssertionError(k)
+                self.assign(key, result, c)
+            elif k == "cwic_change_money":
+                c.vars["currentMoney"] += c.vars["money_change_temp"]
+            elif k == "cwic_vc_step_rng" and self.roll is not None:
+                c.vars["cwic_vc_roll"] = self.roll
+            elif k in ("country_event", "news_event"):
+                self.events.append(get(v, "id"))
+            elif k == "add_political_power":
+                c.vars["pp"] = c.vars.get("pp", 100) + float(v)
+            elif k == "add_tech_bonus":
+                self.rewards.append((c.tag, get(v, "category")))
+            elif k in EFFECTS:
+                self.execute(EFFECTS[k], c)
+            else:
+                raise AssertionError(k)
+
+    def offer(self, uid=201, stage=4, q=3, tag=0, hub=0, did=None):
+        self.st.vars.update(cwic_vc_new_id=did or uid, cwic_vc_new_hub=hub, cwic_vc_new_sector=0,
+                            cwic_vc_new_tag=tag, cwic_vc_new_stage=stage, cwic_vc_new_quality=q,
+                            cwic_vc_new_signal=3, cwic_vc_new_bubble=0, cwic_vc_new_usd_m=10,
+                            cwic_vc_new_until=self.st.gvars['cwic_stock_week']+51, cwic_vc_new_uid=uid)
+        self.run("push_deal")
+
+    def buy(self, country, slot=0, tier=1):
+        country.vars.update(cwic_vc_slot=slot, cwic_vc_tier=tier)
+        self.run("subscribe", country)
+        return country.vars["cwic_vc_last_result"]
+
+    def quarter(self, roll):
+        self.roll = roll
+        self.st.gvars["cwic_stock_week"] += 13
+        self.st.gvars["cwic_vc_last_quarter"] += 13
+        self.run("resolve_syndicates")
+        self.run("expire_board")
+
+
+class CampaignTests(unittest.TestCase):
+    def setUp(self):
+        self.fx = Fixture()
+        self.a, self.b, self.c = self.fx.people
+
+    def test_co_investment_single_ipo_three_separate_proceeds(self):
+        f = self.fx
+        f.offer()
+        for i, country in enumerate(f.people):
+            self.assertEqual(f.buy(country, tier=i), 1)
+            self.assertEqual(f.buy(country), 7)
+        f.quarter(100)
+        self.assertEqual(self.a.arrays["cwic_vc_hub_ipos"][0], 1)
+        self.assertEqual(self.a.arrays["cwic_vc_deal_id"], [])
+        for country, payout in zip(f.people, (40, 80, 160)):
+            self.assertEqual(country.arrays["cwic_vc_record_reason"], [2])
+            self.assertAlmostEqual(country.vars["cwic_vc_last_cash"], payout/1000)
+            self.assertEqual(country.vars["cwic_vc_active_cost_total"], 0)
+        f.quarter(100)
+        self.assertEqual(self.a.vars["cwic_vc_closed_count"], 1)
+
+    def test_board_choices_one_use_and_default(self):
+        f = self.fx
+        f.offer()
+        for c in f.people:
+            f.buy(c)
+            f.run("board_refresh", c)
+            f.run("click_manage", c)
+        f.quarter(110)
+        for c in f.people:
+            f.run("board_refresh", c)
+            self.assertEqual(c.vars["cwic_vc_pending_count"], 1)
+        f.run("click_license", self.a)
+        f.run("click_license", self.a)
+        f.run("click_wait", self.b)
+        f.run("click_wait", self.b)
+        self.assertEqual(self.b.arrays["cwic_vc_pos_pending"], [12])
+        f.quarter(300)
+        self.assertEqual(len(f.rewards), 1)
+        for country, payout in zip(f.people, (64, 104, 80)):
+            self.assertAlmostEqual(country.vars["cwic_vc_last_cash"], payout/1000)
+            self.assertEqual(country.vars["cwic_vc_closed_count"], 1)
+
+    def test_default_exit_and_no_new_spending(self):
+        f = self.fx
+        f.offer()
+        f.offer(202)
+        f.buy(self.a)
+        self.a.flags.add("CWIC_DEFAULTED")
+        cash = self.a.vars["currentMoney"]
+        self.assertEqual(f.buy(self.a, 1), 3)
+        self.a.arrays["cwic_vc_pos_followon"][0] = 1
+        self.a.vars["cwic_vc_pidx"] = 0
+        f.run("execute_follow_on")
+        self.assertEqual(self.a.vars["currentMoney"], cash)
+        f.run("execute_secondary_exit")
+        self.assertGreater(self.a.vars["currentMoney"], cash)
+        self.a.flags.remove("CWIC_DEFAULTED")
+        self.a.vars["economic_x_axis"] = 2
+        self.assertEqual(f.buy(self.a), 4)
+
+    def test_ai_gates_and_limits(self):
+        f = self.fx
+        f.ai.add("ENG")
+        for i in range(3): f.offer(201+i)
+        f.paused = True
+        f.run("ai_invest", self.b)
+        f.paused = False
+        for key, val in (("display_balance", -1), ("grossdomesticproduct", 2), ("currentMoney", 0.05)):
+            base = self.b.vars.get(key, 0)
+            self.b.vars[key] = val
+            f.run("ai_invest", self.b)
+            self.b.vars[key] = base
+        self.assertEqual(self.b.vars["currentMoney"], 100)
+        for size in (1, 2, 2):
+            self.a.gvars["cwic_vc_last_quarter"] += 13
+            f.run("ai_invest", self.b)
+            f.run("ai_invest", self.b)
+            self.assertEqual(len(self.b.arrays["cwic_vc_pos_uid"]), size)
+        self.assertEqual(f.buy(self.a), 1)
+
+    def test_migration_preserves_legacy_values_and_oldest_stage(self):
+        f = self.fx
+        f.offer()
+        for c in f.people:
+            f.buy(c)
+            for key in "uid principal managed vote cooldown offer pending issue reg".split():
+                c.arrays.pop("cwic_vc_pos_"+key)
+        self.b.arrays["cwic_vc_pos_age"] = [23]
+        self.b.arrays["cwic_vc_pos_mark"] = [60]
+        self.a.arrays["cwic_vc_hub_level"] = [2]*7
+        self.a.arrays["cwic_vc_hub_ipos"] = [0]*7
+        self.a.arrays["cwic_vc_deal_uid"] = []
+        self.a.arrays["cwic_vc_deal_until"] = []
+        f.st.gvars["cwic_vc_schema"] = 1
+        f.run("migrate")
+        f.run("migrate")
+        self.assertEqual(self.b.arrays["cwic_vc_pos_uid"], [201])
+        self.assertEqual(len(self.a.arrays["cwic_vc_hub_level"]), 15)
+        self.assertEqual(self.b.arrays["cwic_vc_pos_mark"], [60])
+        f.quarter(0)
+        self.assertEqual(self.b.vars["cwic_vc_last_cash"], 0.12)
+        self.assertEqual(self.c.vars["cwic_vc_last_cash"], 0.08)
+
+    def test_generated_audit_identity_and_expiration(self):
+        f = self.fx
+        f.st.gvars["cwic_vc_schema"] = 2
+        for uid in (1101, 1102):
+            f.offer(uid, did=101)
+        f.run("screen_refresh")
+        f.run("click_audit")
+        self.assertEqual(self.a.vars["cwic_vc_sel_audited"], 1)
+        self.a.vars["cwic_vc_screen_slot"] = 1
+        f.run("screen_refresh")
+        self.assertEqual(self.a.vars["cwic_vc_sel_audited"], 0)
+        self.a.gvars["cwic_stock_week"] += 52
+        f.run("expire_board")
+        self.assertEqual(self.a.arrays["cwic_vc_deal_uid"], [])
+        f.run("click_invest")
+        self.assertEqual(self.a.vars["currentMoney"], 100)
+
+    def test_weighted_votes_and_tie(self):
+        for tier, vote, risk, outcome in [(0, -20, 149, 1), (1, 0, 121, 4), (2, 40, 91, 4)]:
+            f = Fixture()
+            f.offer(stage=1)
+            for c, t, direction in zip(f.people, (tier, 1), (1, -1)):
+                f.buy(c, tier=t)
+                c.arrays["cwic_vc_pos_vote"] = [direction]
+            f.quarter(135)
+            self.assertEqual(f.st.arrays["cwic_vc_reg_vote"], [vote])
+            self.assertEqual(f.st.vars["cwic_vc_wo_p"], risk)
+            self.assertEqual(f.st.arrays["cwic_vc_reg_out"], [outcome])
+
+    def test_archive_bound_and_compaction(self):
+        f = self.fx
+        f.offer()
+        for i in range(66):
+            self.a.arrays["cwic_vc_deal_uid"] = [1100 + i]
+            self.assertEqual(f.buy(self.a), 1)
+            self.a.vars["cwic_vc_pidx"] = 0
+            f.run("execute_secondary_exit")
+            self.assertEqual(f.buy(self.a), 21)
+        self.assertEqual(self.a.vars["cwic_vc_closed_count"], 66)
+        self.assertTrue(all(len(arr) == 64 for key, arr in self.a.arrays.items() if key.startswith("cwic_vc_record_")))
+        self.assertTrue(all(not arr for key, arr in self.a.arrays.items() if key.startswith("cwic_vc_pos_")))
+
+    def test_all_deals_and_both_bookmarks(self):
+        for start in ("1949-05-23", "1980-01-01"):
+            timeline = list(ref.schedule(CFG, start))
+            offered = [d["id"] for _, _, new in timeline for d in new]
+            expected = [d["id"] for d in CFG["historical_deals"] if ref.date_to_week(d["end"]) >= timeline[0][0]]
+            self.assertCountEqual(offered, expected)
+            for w, board, new in timeline:
+                self.assertLessEqual(len(board), 6)
+                self.assertLessEqual(len(new), 2)
+                self.assertTrue(all(ref.date_to_week(d["start"]) <= w <= ref.date_to_week(d["end"]) for d in board))
+
+    def test_real_script_campaign_calendars(self):
+        # Supply the stock calendar and all 15 eligible sovereign hosts.
+        for start in ("1949-05-23", "1980-01-01"):
+            f = Fixture([h["tag"] for h in CFG["hubs"]])
+            f.st.countries = {c.tag: c for c in f.people}
+            f.roll = None
+            for w, board, added in ref.schedule(CFG, start):
+                f.st.gvars["cwic_stock_week"] = w
+                f.st.gvars["cwic_vc_era"] = max(e["id"] for e in CFG["eras"] if w >= ref.date_to_week(e["start"]))
+                if w >= 1549: f.st.gflags.add("cwic_vc_church_committee_ban")
+                if w >= 2805: f.st.gflags.add("cwic_vc_in_q_tel_active")
+                f.run("sync_hubs")
+                f.run("expire_board")
+                f.run("spawn_due_historical")
+                f.run("fill_procedural_deals")
+                ids = f.st.arrays["cwic_vc_deal_id"]
+                named = [i for i in ids if i < 101 or i > 124]
+                self.assertCountEqual(named, [d["id"] for d in board], msg=f"{start}, week {w}")
+                self.assertEqual(f.st.vars["cwic_vc_hist_added"], len(added))
+                self.assertLessEqual(len(ids), 8)
+                self.assertGreaterEqual(len(ids) - len(named), 2)
+                self.assertEqual(len(set(f.st.arrays["cwic_vc_deal_uid"])), len(ids))
+                self.assertTrue(all(len(a) == len(ids) for k, a in f.st.arrays.items() if k.startswith("cwic_vc_deal_")))
+
+    def test_management_ceiling_cooldown_and_expired_hearing(self):
+        f, a = self.fx, self.a
+        for i in range(4):
+            f.offer(201+i, stage=2)
+            f.buy(a, i)
+            a.vars["cwic_vc_board_uid"] = 201+i
+            f.run("board_refresh")
+            f.run("click_manage")
+        self.assertEqual(a.arrays["cwic_vc_pos_managed"], [1,1,1,0])
+        f.run("click_next")
+        f.run("click_hearing")
+        self.assertEqual(f.events, ["cwic_founders.201"])
+        f.run("click_ceo")
+        self.assertNotIn("pp", a.vars)
+        f.run("hearing_patient")
+        self.assertEqual(a.arrays["cwic_vc_pos_vote"], [1,0,0,0])
+        f.run("click_manage")
+        f.run("click_manage")
+        self.assertEqual(a.arrays["cwic_vc_pos_issue"][0], 0)
+        f.run("click_next")
+        f.run("click_hearing")
+        self.assertRegex(f.events[-1], r"cwic_founders\.3\d\d")
+        for _ in range(4): f.quarter(950)
+        f.run("hearing_growth")
+        self.assertEqual(a.arrays["cwic_vc_pos_vote"], [0,0,0,0])
+        self.assertTrue(all(a.arrays["cwic_vc_pos_issue"][:3]))
+
+    def test_shared_write_off_and_buyout(self):
+        f = self.fx
+        f.offer(stage=2, q=1)
+        f.offer(202, stage=3, q=2)
+        for c in f.people:
+            for i in range(2): f.buy(c, i)
+            c.arrays["cwic_vc_pos_age"] = [23,23]
+        f.quarter(888)
+        for c in f.people:
+            self.assertEqual(c.arrays["cwic_vc_record_reason"], [3,1])
+            self.assertEqual(c.vars["cwic_vc_closed_count"], 2)
+            self.assertEqual(c.arrays["cwic_vc_pos_uid"], [])
+            self.assertAlmostEqual(sum(c.arrays["cwic_vc_record_gain"])*1000, c.vars["cwic_vc_realised_total"])
+        self.assertEqual(f.st.arrays["cwic_vc_deal_id"], [])
+
+    def test_rule_barriers_and_channel_closure(self):
+        f, a, b = self.fx, self.a, self.b
+        f.offer(1121, did=112, tag=2)
+        f.disabled = True
+        self.assertEqual(f.buy(a), 4)
+        f.disabled = False
+        f.ai.add("ENG")
+        f.run("ai_invest", b)
+        self.assertEqual(b.vars["currentMoney"], 100)
+        self.assertEqual(f.buy(a), 1)
+        a.gflags.add("cwic_vc_church_committee_ban")
+        self.assertEqual(f.buy(b), 8)
+        f.run("force_church_divestiture")
+        f.run("expire_board")
+        self.assertEqual(a.arrays["cwic_vc_deal_uid"], [])
+        self.assertEqual(a.arrays["cwic_vc_pos_uid"], [])
+        self.assertEqual(a.vars["cwic_vc_covert_exposure"], 0)
+
+    def test_all_host_programmes_and_local_investment_payoffs(self):
+        evs = parse((MOD / "events/CWIC_Venture_Capital_Stories.txt").read_text())
+        options = {get(e, "id"): [v for k, _, v in e if k == "option"]
+                   for kind, _, e in evs if kind == "country_event"}
+        decisions = get(parse((MOD / "common/decisions/CWIC_Venture_Capital_Stories.txt").read_text()),
+                        "CWIC_vc_development")
+        stories = json.loads(build_stories.DATA.read_text(encoding="utf-8"))
+        for i, story in enumerate(stories["campaigns"]):
+            with self.subTest(host=i):
+                home = CFG["hubs"][i]
+                f = Fixture([home["tag"]])
+                a = f.st
+                def choose(opt):
+                    self.assertTrue(f.all(get(opt, "trigger", []), a))
+                    f.execute([row for row in opt if row[0] not in ("trigger", "name")], a)
+                def advance(weeks, number):
+                    a.gvars["cwic_stock_week"] += weeks
+                    for _ in range(2): f.run("campaign_calendar")
+                    self.assertEqual(f.events.count(number), 1)
+
+                base = 100 + 3*i
+                names = [f"cwic_founders.{base+j}" for j in range(3)]
+                a.gvars["cwic_stock_week"] = build_stories.week(story["year"])
+                f.run("skip_old_stories")
+                advance(0, names[0])
+                choose(options[names[0]][0])
+                decision = get(decisions, f"CWIC_vc_local_{i}")
+                self.assertTrue(f.all(get(decision, "visible"), a))
+                self.assertTrue(f.all(get(decision, "available"), a))
+                f.execute(get(decision, "complete_effect"), a)
+                park = options[names[2]][3]
+                self.assertFalse(f.all(get(park, "trigger"), a))
+                advance(52, names[1])
+                choose(options[names[1]][i % 2])
+                f.offer(uid=story["anchor"], hub=i)
+                self.assertEqual(f.buy(a), 1)
+                advance(104, names[2])
+                self.assertFalse(f.all(get(decision, "visible"), a))
+                self.assertTrue(f.all(get(options[names[2]][i % 2], "trigger"), a))
+                self.assertFalse(f.all(get(options[names[2]][1-i % 2], "trigger"), a))
+                choose(park)
+                self.assertEqual(f.parks, [(a.tag, home["state"], "office_park")])
+                self.assertFalse(f.all(get(park, "trigger"), a))
+
+    def test_anchor_available_before_final_hearing(self):
+        stories = json.loads(build_stories.DATA.read_text(encoding="utf-8"))
+        for bookmark in ("1949-05-23", "1980-01-01"):
+            timeline = list(ref.schedule(CFG, bookmark))
+            for story in stories["campaigns"]:
+                if build_stories.week(story["year"] + 5) < timeline[0][0]:
+                    continue
+                begin = next(w for w, _, _ in timeline[1:] if w >= build_stories.week(story["year"]))
+                self.assertTrue(any(d["id"] == story["anchor"] for w, board, _ in timeline
+                                    if begin <= w < begin + 156 for d in board), story["title"])
+
+    def test_legacy_dilemmas_and_new_capital(self):
+        f, a, b = self.fx, self.a, self.b
+        f.offer(stage=1)
+        f.buy(a)
+        f.buy(b)
+        f.quarter(160)
+        self.assertFalse(any(e.startswith("cwic_vc.6") for e in f.events))
+        self.assertEqual(a.arrays["cwic_vc_pos_followon"], [1])
+        f.run("board_refresh")
+        before = a.vars["currentMoney"]
+        f.run("click_lead")
+        f.run("click_lead")
+        self.assertAlmostEqual(a.arrays["cwic_vc_pos_principal"][0], 60.3)
+        self.assertAlmostEqual(a.arrays["cwic_vc_pos_cost"][0], 60.9)
+        self.assertAlmostEqual(a.vars["currentMoney"], before - 0.020)
+        self.assertAlmostEqual(a.vars["cwic_vc_carry"], 0.1)
+        self.assertEqual(a.arrays["cwic_vc_pos_followon"], [0])
+        self.assertEqual(b.arrays["cwic_vc_pos_followon"], [1])
+
+    def test_proprietary_never_lists_and_missed_offers_cannot_repeat(self):
+        f, a, b = self.fx, self.a, self.b
+        f.offer(tag=2)
+        f.buy(a)
+        a.arrays["cwic_vc_pos_age"] = [23]
+        f.quarter(100)
+        self.assertEqual(a.arrays["cwic_vc_record_reason"], [3])
+        self.assertEqual(a.arrays["cwic_vc_hub_ipos"][0], 0)
+        f.offer(uid=203)
+        f.buy(b)
+        f.run("board_refresh", b)
+        f.run("click_manage", b)
+        f.quarter(100)
+        f.run("board_refresh", b)
+        f.run("click_wait", b)
+        f.run("click_cash", b)
+        f.quarter(990)
+        self.assertEqual(b.vars["cwic_vc_last_result"], 19)
+        self.assertAlmostEqual(b.vars["cwic_vc_last_cash"], 0.056)
+        self.assertEqual(b.vars["cwic_vc_closed_count"], 1)
+        self.assertEqual(a.arrays["cwic_vc_hub_ipos"][0], 1)
+
+    def test_same_industry_cooldown_and_alumni_discount(self):
+        f, a = self.fx, self.a
+        f.offer(uid=219)
+        f.buy(a)
+        f.offer(uid=221)
+        f.run("screen_refresh")
+        a.vars["v"] = 1
+        f.run("click_select_deal")
+        self.assertEqual(a.vars["cwic_vc_sel_deal_id"], 221)
+        f.run("click_audit")
+        self.assertEqual(a.vars["pp"], 95)
+        f.buy(a, 1)
+        f.run("board_refresh")
+        for _ in range(2):
+            f.run("click_manage")
+            f.run("click_research")
+            f.run("click_next")
+        self.assertEqual(len(f.rewards), 1)
+        f.quarter(100)
+        f.run("board_refresh")
+        f.run("click_license")
+        self.assertEqual(a.arrays["cwic_vc_pos_pending"], [2,2])
+        f.run("click_cash")
+        f.run("click_cash")
+        self.assertAlmostEqual(a.vars["cwic_vc_last_cash"], 0.08)
+        self.assertEqual(a.vars["cwic_vc_managed_count"], 0)
+        self.assertEqual(a.vars["cwic_vc_closed_count"], 2)
+
+    def test_stale_bridges_do_not_charge(self):
+        f, a = self.fx, self.a
+        f.offer(201)
+        f.offer(202)
+        f.buy(a, 0)
+        f.buy(a, 1)
+        a.vars.update(cwic_vc_dil_idx=0, cwic_vc_dil_id=201, cwic_vc_dil_uid=201,
+                      cwic_vc_dil_week=2200, cwic_vc_pidx=0)
+        f.run("execute_secondary_exit")
+        cash = a.vars["currentMoney"]
+        f.run("dil_bridge_lead")
+        self.assertEqual(a.vars["currentMoney"], cash)
+        self.assertEqual(a.arrays["cwic_vc_pos_uid"], [202])
+        self.assertEqual(a.arrays["cwic_vc_pos_principal"], [40])
+
+    def test_all_venture_localisation_selectors(self):
+        files = list((MOD / "localisation/english").glob("CWIC_Venture_Capital*.yml"))
+        text = "\n".join(p.read_text(encoding="utf-8-sig") for p in files)
+        keys = re.findall(r'^ ([\w.]+):\d* "', text, re.M)
+        self.assertEqual(len(set(keys)), len(keys))
+        selectors = "\n".join(p.read_text(encoding="utf-8-sig") for p in
+                              (MOD / "common/scripted_localisation").glob("CWIC_Venture_Capital*.txt"))
+        self.assertFalse(set(re.findall(r"localization_key = ([\w.]+)", selectors)) - set(keys))
+        self.assertFalse(set(re.findall(r"\[(GetCWICVC\w+)\]", text)) -
+                         set(re.findall(r"name = (\w+)", selectors)))
+        self.assertNotIn("[CWIC_vc_", text)
+
+    def test_campaign_integrity(self):
+        loc = (MOD / "localisation/english/CWIC_Venture_Capital_Stories_l_english.yml").read_bytes()
+        self.assertTrue(loc.startswith(b"\xef\xbb\xbf"))
+        keys = set(re.findall(r'^ ([\w.]+):0 "', loc.decode("utf-8-sig"), re.M))
+        ev = parse((MOD / "events/CWIC_Venture_Capital_Stories.txt").read_text())
+        ids = []
+        for kind, _, block in ev:
+            if kind == "add_namespace": continue
+            ids.append(get(block, "id"))
+            for field in ["title", "desc"]:
+                self.assertIn(get(block, field), keys)
+            for name, _, opt in block:
+                if name == "option": self.assertIn(get(opt, "name"), keys)
+        self.assertEqual(len(ids), 90)
+        self.assertEqual(len(set(ids)), 90)
+        routes = (MOD / "common/scripted_effects/CWIC_Venture_Capital_Stories.txt").read_text()
+        self.assertCountEqual(ids, re.findall(r"id = (cwic_founders\.\d+)", routes))
+        self.assertEqual(len(CFG["procedural_archetypes"]), 24)
+        self.assertEqual({d["id"] for d in CFG["historical_deals"]}, set(range(1,86)) | set(range(201,249)))
+
+
+if __name__ == "__main__":
+    unittest.main()

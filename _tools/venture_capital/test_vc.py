@@ -33,6 +33,13 @@ def load_yml_keys(rel_path: str) -> set:
 
 class VentureCapitalTest(unittest.TestCase):
     SCRIPT_FILES = [
+        "common/scripted_effects/CWIC_Venture_Capital_Syndicates.txt",
+        "common/scripted_effects/CWIC_Venture_Capital_Stories.txt",
+        "common/scripted_triggers/CWIC_Venture_Capital_Stories.txt",
+        "common/scripted_localisation/CWIC_Venture_Capital_Stories.txt",
+        "common/scripted_localisation/CWIC_Venture_Capital_Headlines.txt",
+        "common/decisions/CWIC_Venture_Capital_Stories.txt",
+        "events/CWIC_Venture_Capital_Stories.txt",
         "common/scripted_effects/CWIC_Venture_Capital_Catalog.txt",
         "common/scripted_effects/CWIC_Venture_Capital_Engine.txt",
         "common/scripted_effects/CWIC_Venture_Capital_Screen.txt",
@@ -87,6 +94,8 @@ class VentureCapitalTest(unittest.TestCase):
             "common/scripted_effects/CWIC_Venture_Capital_Catalog.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Engine.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Screen.txt",
+            "common/scripted_effects/CWIC_Venture_Capital_Syndicates.txt",
+            "common/scripted_effects/CWIC_Venture_Capital_Stories.txt",
         ):
             with self.subTest(file=rel):
                 walk(parse_script(rel))
@@ -106,6 +115,8 @@ class VentureCapitalTest(unittest.TestCase):
             "common/scripted_effects/CWIC_Venture_Capital_Catalog.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Engine.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Screen.txt",
+            "common/scripted_effects/CWIC_Venture_Capital_Syndicates.txt",
+            "common/scripted_effects/CWIC_Venture_Capital_Stories.txt",
         ):
             with self.subTest(file=rel):
                 walk(parse_script(rel))
@@ -134,7 +145,7 @@ class VentureCapitalTest(unittest.TestCase):
 
             # Collect all widget names of the view and of its row templates
             rows = [get(entry, "entry_container") for _, _, entry in get(panel, "dynamic_lists")]
-            self.assertEqual(rows, [root + "_vc_deal_row", root + "_vc_pos_row", root + "_vc_hub_row"])
+            self.assertEqual(rows, [root + "_vc_deal_row", root + "_vc_pos_row", root + "_vc_hub_row", root + "_vc_archive_row"])
             widgets = set()
             gui_texts = set()
 
@@ -153,7 +164,7 @@ class VentureCapitalTest(unittest.TestCase):
             for name in [root + "_venture", *rows]:
                 self.assertIn(name, windows)
                 collect_gui(windows[name])
-            for page in ("vc_page_deals", "vc_page_port", "vc_page_hubs"):
+            for page in ("vc_page_deals", "vc_page_port", "vc_page_hubs", "vc_page_board", "vc_page_record"):
                 self.assertIn(page, widgets)
 
             for btn, _, _ in get(panel, "effects"):
@@ -210,8 +221,8 @@ class VentureCapitalTest(unittest.TestCase):
 
     def test_phase2_hubs_deals_audit_and_dilemmas(self):
         cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(cfg["hubs"]), 11)
-        self.assertEqual(len(cfg["historical_deals"]), 85)
+        self.assertEqual(len(cfg["hubs"]), 15)
+        self.assertEqual(len(cfg["historical_deals"]), 133)
 
         events = parse_script("events/CWIC_Venture_Capital_Events.txt")
         event_ids = {get(body, "id") for kind, _, body in events if kind in ("country_event", "news_event")}

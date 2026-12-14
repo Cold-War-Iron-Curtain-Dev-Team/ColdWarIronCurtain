@@ -1,19 +1,11 @@
-"""Fixed-point reference twin and 1949-2004 Monte Carlo simulator for CWIC Venture Capital.
-
-Mirrors the exact quarterly resolution probabilities, stage progressions,
-covert proprietary exposure dynamics, and Dot-Com crash shocks in
-Cold War Iron Curtain/common/scripted_effects/CWIC_Venture_Capital_Engine.txt.
-"""
+"""Quarterly venture transitions, calendar and nominal portfolio comparisons."""
 
 import datetime as dt
 import json
 import statistics
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "_tools" / "stock_market"))
-import fixedpoint as fp  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data" / "deals.json"
 EPOCH_ORDINAL = dt.date(1945, 5, 21).toordinal()
@@ -48,8 +40,9 @@ def resolve_quarter_step(
     cost: float,
     mark: float,
     in_crash: bool,
+    vote: int = 0,
 ):
-    """Exact twin of cwic_vc_resolve_single_position in CWIC_Venture_Capital_Engine.txt.
+    """Mirror cwic_vc_company_quarter and cwic_vc_apply_company.
 
     roll is in 0..999.
     Returns (outcome, new_stage, new_mark, followon_open, payout_cash).
@@ -112,17 +105,22 @@ def resolve_quarter_step(
     down_prob = 85 + (130 if in_crash else 0) + (45 if climate < 45 else 0) - quality * 10
     down_prob = max(25, down_prob)
 
-    # Force resolution after 24 quarters (6 years) so stakes don't linger forever
+    if vote > 0:
+        wo_prob = max(10, wo_prob - 30)
+        up_prob = int(up_prob * 0.75)
+    elif vote < 0:
+        wo_prob += 28
+        up_prob = up_prob * 140 // 100
+    # The six-year rule selects an outcome, then uses the ordinary payout formula.
     if age_q >= 24:
-        if quality >= 3 and not (in_crash and bubble == 1):
-            if tag == 2:
-                return ("ma", stage, mark, 0, round(mark * 1.25, 3))
-            mult = (1.15 + quality * 0.25) * ipo_heat
-            return ("ipo", 4, mark, 0, round(mark * mult, 3))
+        if quality >= 3 and not (in_crash and bubble):
+            forced = "ma" if tag == 2 else "ipo"
         elif quality == 2:
-            return ("ma", stage, mark, 0, round(mark * 0.95, 3))
+            forced = "ma"
         else:
-            return ("wo", stage, 0.0, 0, 0.0)
+            forced = "wo"
+    else:
+        forced = None
 
     c_wo = wo_prob
     c_ipo = c_wo + ipo_prob
@@ -130,16 +128,16 @@ def resolve_quarter_step(
     c_up = c_ma + up_prob
     c_down = c_up + down_prob
 
-    if roll < c_wo:
+    if forced == "wo" or (forced is None and roll < c_wo):
         return ("wo", stage, 0.0, 0, 0.0)
-    if roll < c_ipo:
+    if forced == "ipo" or (forced is None and roll < c_ipo):
         # Power-law IPO exit multiplier applied to current mark (compounded with earlier up-rounds)
         base_mult = 0.85 + quality * 0.25
         if quality == 4 and (roll % 6 == 0):
             base_mult *= 1.85  # Generational home-run unicorn tail
         payout = round(mark * base_mult * ipo_heat, 3)
         return ("ipo", 4, mark, 0, payout)
-    if roll < c_ma:
+    if forced == "ma" or (forced is None and roll < c_ma):
         ma_mult = 0.90 + quality * 0.16
         if tag == 2:
             ma_mult = 1.15 + quality * 0.12
@@ -156,120 +154,141 @@ def resolve_quarter_step(
     return ("flat", stage, mark, 0, 0.0)
 
 
-def simulate_campaign(seed: int, cfg: dict):
-    """Run a 1949-2004 USA LP campaign investing steadily across eras."""
+def schedule(cfg, start="1949-05-23", covert=True, iqt=True):
+    """All hosts available. Named offers run at most four quarters, earliest deadline first."""
+    windows = []
+    for deal in cfg["historical_deals"]:
+        if (deal["tag"] == 2 and not covert) or (deal["id"] == 50 and not iqt):
+            continue
+        first = max(date_to_week(deal["start"]), date_to_week(cfg["hubs"][deal["hub"]]["unlock"]))
+        last = date_to_week(deal["end"])
+        if deal["tag"] == 2:
+            last = min(last, 1548)
+        if deal["id"] == 50:
+            first = max(first, 2805)
+        windows.append((last, deal["id"], first, deal))
+    windows.sort()
+    active, seen = [], set()
+    for w in range(date_to_week(start), date_to_week(cfg["coverage_end"])+1, 13):
+        active = [(end, d) for end, d in active if w <= end]
+        new = []
+        for last, did, first, d in windows:
+            if len(active) == 6 or len(new) == 2:
+                break
+            if first <= w <= last and did not in seen:
+                active.append((min(last, w+51), d))
+                seen.add(did)
+                new.append(d)
+        yield w, [d for _, d in active], new
+
+
+def climate_for(era, week, jitter):
+    base, heat = era["base_climate"], era["base_ipo_heat"]
+    if 2036 <= week < 2115:
+        base -= 22
+        heat *= 0.72
+    if 2859 <= week < 2994:
+        base, heat = 24, 0.50
+    elif week >= 2994:
+        base, heat = 62, 1.15
+    return max(10, min(98, base+jitter)), heat
+
+
+def simulate_campaign(seed, cfg, strategy="automatic", start="1949-05-23", timeline=None):
+    """Comparative sovereign fund, unconstrained cash, one investor. Not an engine replay.
+
+    All hosts and historical channels open on schedule. Buy newly offered issues and
+    one generated company each quarter, up to the position cap. Measure nominal ticket
+    returns, excluding research rewards. Domestic concentrates on the USA. Diversified
+    caps new commitments in any single hub at four simultaneous stakes.
+    """
     rng = max(1, (seed * 1009 + 77) % 1999993)
+
+    def draw():
+        nonlocal rng
+        rng = step_lehmer(rng)
+        return rng % 1000
+
     eras = [(date_to_week(e["start"]), e) for e in cfg["eras"]]
-    deals = cfg["historical_deals"]
-    deal_idx = 0
+    unlocks = [date_to_week(h["unlock"]) for h in cfg["hubs"]]
+    types = {p["id"]: p for p in cfg["procedural_archetypes"]}
+    opens = {k: date_to_week(max(d.get("unlock", "1949-01-01"), cfg["sectors"][d["sector"]]["unlock"]))
+             for k, d in types.items()}
     positions = []
-
-    total_cost = 0.0
-    total_payout = 0.0
-    cnt_ipo = 0
-    cnt_ma = 0
-    cnt_wo = 0
-    crash_wo = 0
-
-    w_start = date_to_week("1949-06-01")
-    w_end = date_to_week("2004-12-31")
-    w_crash_start = date_to_week("2000-03-10")
-    w_crash_end = date_to_week("2002-10-09")
-
-    for w in range(w_start, w_end + 1, 13):
-        era_obj = eras[0][1]
-        for ew, eo in eras:
-            if w >= ew:
-                era_obj = eo
-        era = era_obj["id"]
-        in_crash = w_crash_start <= w <= w_crash_end
-        climate = 26 if in_crash else era_obj["base_climate"]
-        ipo_heat = 0.50 if in_crash else era_obj["base_ipo_heat"]
-        hub_level = 1 if era == 1 else (2 if era <= 3 else 3)
-
-        # Invest in 1 due historical or procedural deal if room (< 12)
-        while deal_idx < len(deals) and date_to_week(deals[deal_idx]["start"]) <= w:
-            d = deals[deal_idx]
-            deal_idx += 1
-            if len(positions) < 12:
-                ticket = round(d["usd_m"] * 0.005 * (0.65 if d["tag"] == 2 else 1.0), 3)
-                positions.append({
-                    "stage": d["stage"],
-                    "quality": d["quality"],
-                    "tag": d["tag"],
-                    "bubble": d["bubble"],
-                    "age": 0,
-                    "cost": ticket,
-                    "mark": ticket,
-                })
-                total_cost += ticket
-
-        # Also add 1 procedural deal every other quarter if room
-        if len(positions) < 10:
-            rng = step_lehmer(rng)
-            q = 1 + (rng % 4)
-            bubble = 1 if (era == 6 and (rng % 3 != 0)) else 0
-            ticket = 0.150
-            positions.append({
-                "stage": 1,
-                "quality": q,
-                "tag": 0,
-                "bubble": bubble,
-                "age": 0,
-                "cost": ticket,
-                "mark": ticket,
-            })
-            total_cost += ticket
-
-        # Resolve active positions
+    counts = dict(ipo=0, ma=0, wo=0, crash=0)
+    total_cost = proceeds = 0.0
+    for w, board, new in (timeline if timeline is not None else schedule(cfg, start)):
+        era = next(e for ew, e in reversed(eras) if ew <= w)
+        climate, heat = climate_for(era, w, draw() % 15 - 7)
+        crash = 2859 <= w < 2994
         survivors = []
         for pos in positions:
+            d = pos["deal"]
+            if d["tag"] == 2 and w >= 1549:
+                proceeds += pos["mark"] * 0.65
+                continue
             pos["age"] += 1
-            rng = step_lehmer(rng)
-            roll = rng % 1000
-            out, stg, mk, fo, pay = resolve_quarter_step(
-                roll, pos["stage"], pos["quality"], pos["tag"], pos["bubble"],
-                era, climate, ipo_heat, hub_level, pos["age"], pos["cost"], pos["mark"], in_crash
-            )
-            if out == "wo":
-                cnt_wo += 1
-                if in_crash:
-                    crash_wo += 1
-            elif out == "ipo":
-                cnt_ipo += 1
-                total_payout += pay
-            elif out == "ma":
-                cnt_ma += 1
-                total_payout += pay
+            vote = 0
+            if pos["managed"] and pos["age"] % 4 == 1:
+                vote = 1 if climate < 55 else -1
+                pos["mark"] *= 0.98 if vote > 0 else 1.04
+            level = 1 if era["id"] == 1 else min(3, 1 + (w-unlocks[d["hub"]])//520)
+            outcome, pos["stage"], pos["mark"], _, cash = resolve_quarter_step(
+                draw(), pos["stage"], d["quality"], d["tag"], d["bubble"], era["id"],
+                climate, heat, level, pos["age"], pos["cost"], pos["mark"], crash, vote)
+            if outcome in ("wo", "ipo", "ma"):
+                counts[outcome] += 1
+                counts["crash"] += int(crash and outcome == "wo")
+                proceeds += cash
             else:
-                pos["stage"] = stg
-                pos["mark"] = mk
                 survivors.append(pos)
         positions = survivors
-
-    # Mark remaining open stakes at end of 2004
-    open_mark = sum(p["mark"] for p in positions)
-    exits = max(1, cnt_ipo + cnt_ma + cnt_wo)
-    return {
-        "moic": (total_payout + open_mark) / max(0.001, total_cost),
-        "realised_moic": total_payout / max(0.001, total_cost),
-        "wo_rate": cnt_wo / exits,
-        "ipo_rate": cnt_ipo / exits,
-        "ma_rate": cnt_ma / exits,
-        "crash_wo": crash_wo,
-    }
+        hubs = [i for i, first in enumerate(unlocks) if first <= w]
+        random_offers = []
+        for _ in range(max(2, 6-len(board))):
+            hub = hubs[draw() % len(hubs)]
+            r = draw()
+            k = 101 + r % 24
+            if w < opens[k] or (k == 112 and w >= 1549):
+                k = 113
+            if era["id"] == 6 and r < 350:
+                k = 110 if r < 175 else 109
+            p = types[k]
+            stage = 2 if draw() > 650 else 1
+            r = draw()
+            q = 1 + sum(r > threshold for threshold in (320, 660, 880))
+            random_offers.append(dict(hub=0 if p["tag"] == 2 else hub, tag=p["tag"], stage=stage, quality=q,
+                                      bubble=int(era["id"] == 6 and p["sector"] == 4),
+                                      usd_m=max(6, round(p["base_usd_m"] * era["val_mult"]))))
+        if strategy == "domestic":
+            random_offers = [d for d in random_offers if d["hub"] == 0]
+        for d in new + random_offers[:1]:
+            if len(positions) >= cfg["caps"]["max_positions"]:
+                break
+            if strategy == "domestic" and d["hub"] != 0:
+                continue
+            if strategy == "diversified" and sum(p["deal"]["hub"] == d["hub"] for p in positions) >= 4:
+                continue
+            mark = d["usd_m"] * (0.65 if d["tag"] == 2 else 1)
+            cost = mark * (1.015 if d["hub"] == 0 else 1.025)
+            total_cost += cost
+            managed = strategy == "managed" and sum(p["managed"] for p in positions) < 3
+            positions.append(dict(deal=d, stage=d["stage"], cost=cost, age=0, mark=mark, managed=managed))
+    exits = max(1, counts["wo"] + counts["ipo"] + counts["ma"])
+    return dict(moic=(proceeds + sum(p["mark"] for p in positions))/total_cost,
+                realised_moic=proceeds/total_cost, wo_rate=counts["wo"]/exits,
+                ipo_rate=counts["ipo"]/exits, ma_rate=counts["ma"]/exits, crash_wo=counts["crash"])
 
 
 def main():
     cfg = json.loads(DATA.read_text(encoding="utf-8"))
-    results = [simulate_campaign(s, cfg) for s in range(1, 201)]
-    print(f"200-seed 1949-2004 VC Monte Carlo:")
-    print(f"  Total MOIC    : mean={statistics.mean(r['moic'] for r in results):.2f}x  median={statistics.median(r['moic'] for r in results):.2f}x")
-    print(f"  Realised MOIC : mean={statistics.mean(r['realised_moic'] for r in results):.2f}x")
-    print(f"  Write-Off Rate: {100 * statistics.mean(r['wo_rate'] for r in results):.1f}%")
-    print(f"  M&A Rate      : {100 * statistics.mean(r['ma_rate'] for r in results):.1f}%")
-    print(f"  IPO Rate      : {100 * statistics.mean(r['ipo_rate'] for r in results):.1f}%")
-    print(f"  Crash W-O/run : {statistics.mean(r['crash_wo'] for r in results):.2f}")
+    print("500 seeds per strategy. Nominal proceeds plus carrying value, all eligible hosts.")
+    for start in ("1949-05-23", "1980-01-01"):
+        timeline = list(schedule(cfg, start))
+        print(start, sum(len(new) for _, _, new in timeline), "historical offers")
+        for strategy in ("automatic", "managed", "domestic", "diversified"):
+            runs = [simulate_campaign(s, cfg, strategy, start, timeline) for s in range(1, 501)]
+            print(strategy, *[f"{k}={statistics.mean(r[k] for r in runs):.4f}" for k in runs[0]])
 
 
 if __name__ == "__main__":

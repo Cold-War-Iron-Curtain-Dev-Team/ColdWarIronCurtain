@@ -45,7 +45,7 @@ cwic_vc_can_audit_selected = {
 	check_variable = { cwic_vc_sel_audited = 0 }
 	OR = {
 		AND = {
-			OR = { has_idea = cwic_vc_wisner_proprietary_network has_idea = cwic_vc_in_q_tel_charter }
+			cwic_vc_has_network = yes
 			has_political_power > 4.9
 		}
 		has_political_power > 14.9
@@ -54,6 +54,7 @@ cwic_vc_can_audit_selected = {
 
 # Can click Add (pro-rata follow-on) on row i of the Holdings page.
 cwic_vc_can_follow_on_row = {
+	check_variable = { cwic_vc_pos_pending^i = 0 }
 	cwic_vc_can_invest = yes
 	check_variable = { cwic_vc_pos_followon^i = 1 }
 }
@@ -61,6 +62,7 @@ cwic_vc_can_follow_on_row = {
 # Can click Sell / Divest on row i of the Holdings page.
 # Series B (3) or Pre-IPO (4) can sell on secondary; Covert Proprietary (tag=2) can divest at any stage.
 cwic_vc_can_exit_row = {
+	check_variable = { cwic_vc_pos_pending^i = 0 }
 	cwic_vc_enabled = yes
 	OR = {
 		check_variable = { cwic_vc_pos_stage^i > 2 }
@@ -68,7 +70,7 @@ cwic_vc_can_exit_row = {
 	}
 }
 
-# True if ROOT is one of the 11 regional VC hub hosts.
+# True if ROOT is one of the 15 regional VC hub hosts.
 cwic_vc_is_hub_host = {
 	OR = {
 		original_tag = USA
@@ -83,5 +85,64 @@ cwic_vc_is_hub_host = {
 		original_tag = SWE
 		original_tag = RAJ
 		original_tag = KOR
+		original_tag = CAN
+		original_tag = FIN
+		original_tag = SGP
+		original_tag = BRA
 	}
+}
+
+cwic_vc_dilemma_valid = {
+	cwic_vc_enabled = yes
+	check_variable = { cwic_vc_dil_uid > 0 }
+	check_variable = { cwic_vc_dil_week = global.cwic_vc_last_quarter }
+	check_variable = { cwic_vc_dil_idx < cwic_vc_pos_uid^num }
+	check_variable = { cwic_vc_pos_uid^cwic_vc_dil_idx = cwic_vc_dil_uid }
+	check_variable = { cwic_vc_pos_pending^cwic_vc_dil_idx = 0 }
+}
+
+cwic_vc_board_valid = {
+	cwic_vc_enabled = yes
+	check_variable = { cwic_vc_idx < cwic_vc_pos_uid^num }
+	check_variable = { cwic_vc_pos_uid^cwic_vc_idx = cwic_vc_board_uid }
+}
+
+cwic_vc_can_manage = {
+	cwic_vc_board_valid = yes
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx = 0 }
+	OR = {
+		check_variable = { cwic_vc_pos_managed^cwic_vc_idx = 1 }
+		AND = { cwic_vc_can_invest = yes check_variable = { cwic_vc_managed_count < 3 } }
+	}
+}
+
+cwic_vc_can_direct = {
+	NOT = { has_country_flag = cwic_vc_hearing_open }
+	cwic_vc_board_valid = yes
+	cwic_vc_can_invest = yes
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx = 0 }
+	check_variable = { cwic_vc_pos_managed^cwic_vc_idx = 1 }
+	check_variable = { cwic_vc_pos_issue^cwic_vc_idx > 0 }
+}
+
+cwic_vc_board_round_open = {
+	cwic_vc_board_valid = yes
+	check_variable = { cwic_vc_pos_followon^cwic_vc_idx = 1 }
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx = 0 }
+}
+
+cwic_vc_can_cash = {
+	cwic_vc_board_valid = yes
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx > 0 }
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx < 10 }
+}
+
+cwic_vc_can_license = {
+	cwic_vc_can_cash = yes
+	cwic_vc_license_available = yes
+}
+
+cwic_vc_can_wait = {
+	cwic_vc_can_cash = yes
+	check_variable = { cwic_vc_pos_age^cwic_vc_idx < 24 }
 }
