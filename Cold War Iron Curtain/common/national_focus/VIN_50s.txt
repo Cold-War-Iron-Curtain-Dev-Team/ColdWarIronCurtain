@@ -10,16 +10,22 @@ focus_tree = {
 	}
 	default = no
 	shared_focus = VIN_Our_Position_in_the_New_Order
+	shared_focus = VIN_Status_of_American_Friendship
+	shared_focus = VIN_Chinese_Patronage
+	shared_focus = VIN_Soviet_Patronage
 	focus = {
 		id = VIN_Toan_Quoc_Khang_Chien
 		icon = GFX_VIN_Toan_Quoc_Khang_Chien
 		cost = 3.5
-		x = 10
+		x = -3
 		y = 0
 		offset = {
 			x = -9
 			trigger = {
-				has_country_flag = VIN_Danh_Coup_Succeeded
+				custom_trigger_tooltip = {
+					tooltip = VIN_Pol_Coup_Succeeded_tt
+					has_country_flag = VIN_Danh_Coup_Succeeded
+				}
 			}
 		}
 		completion_reward = {
@@ -39,6 +45,786 @@ focus_tree = {
 				}
 				add_political_power = -100
 			}
+		}
+	}
+	focus = {
+		id = VIN_Tran_Ngoc_Danh_Letters
+		icon = GFX_generic_focus_politics_decree_and_telephone
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Ngo_Dinh_Diem_Manifesto
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 0
+		y = 2
+		available = {
+			date > 1949.09.01
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			country_event = VIN_Danh.1
+		}
+	}
+	focus = {
+		id = VIN_Fate_of_Left_Viet_Quoc
+		icon = GFX_Legacy_of_the_1918_revolution
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Tran_Ngoc_Danh_Letters
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -8
+		y = 3
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			country_event = VIN_Pol.2
+		}
+	}
+	focus = {
+		id = VIN_Support_Anti_Ho_Coup
+		icon = GFX_SOV_Test_Hos_Revolutionary_Commitment
+		cost = 5
+		prerequisite = {
+			focus = VIN_Tran_Ngoc_Danh_Letters
+		}
+		mutually_exclusive = {
+			focus = VIN_Sideline_Danh_Le_Hy
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -2
+		y = 3
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 30
+				has_game_rule = { rule = VIN_ai_stalinist_coup option = VIN_STALINIST_COUP_AI_MAY }
+			}
+			modifier = {
+				add = 100
+				has_game_rule = { rule = VIN_ai_stalinist_coup option = VIN_STALINIST_COUP_AI_GUARANTEED }
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_country_flag = VIN_Backs_Danh
+			mark_focus_tree_layout_dirty = yes
+			set_temp_variable = { struggle_change = 5 }
+			VIN_Change_Stalinist_Support = yes
+			custom_effect_tooltip = VIN_Backs_Danh_tt
+			SOV = { country_event = { id = VIN_Danh.2 days = 90 } }
+			activate_mission = VIN_Ho_Rallies_Committee
+		}
+	}
+	focus = {
+		id = VIN_Sideline_Danh_Le_Hy
+		icon = GFX_SOV_Test_Hos_Revolutionary_Commitment
+		cost = 5
+		prerequisite = {
+			focus = VIN_Tran_Ngoc_Danh_Letters
+		}
+		mutually_exclusive = {
+			focus = VIN_Support_Anti_Ho_Coup
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 2
+		y = 3
+		ai_will_do = {
+			base = 70
+			modifier = {
+				factor = 0
+				has_game_rule = { rule = VIN_ai_stalinist_coup option = VIN_STALINIST_COUP_AI_GUARANTEED }
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_country_flag = VIN_Backs_Ho
+			set_temp_variable = { struggle_change = 5 }
+			VIN_Change_Ho_Support = yes
+			custom_effect_tooltip = VIN_Backs_Ho_tt
+			SOV = { country_event = { id = VIN_Danh.2 days = 90 } }
+			activate_mission = VIN_Danh_Stalinist_Agitation
+		}
+	}
+	focus = {
+		id = VIN_Tran_Du_Chau_Allegations
+		icon = GFX_generic_focus_politics_decree_and_telephone
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Tran_Ngoc_Danh_Letters
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 8
+		y = 3
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			country_event = VIN_Pol.5
+		}
+	}
+	focus = {
+		id = VIN_Retain_Buddhist_Supremacy
+		icon = GFX_Ho_Chi_Minh_Icon
+		cost = 5
+		prerequisite = {
+			focus = VIN_Integrate_Patriotic_Religious_Organizations
+		}
+		mutually_exclusive = {
+			focus = VIN_Cult_of_Uncle_Ho
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -15
+		y = 4
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_to_variable = { VIN_M_P_CAF = 0.10 tooltip = army_core_attack_factor_tt }
+			add_to_variable = { VIN_M_P_RSF = -0.03 tooltip = research_speed_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+			set_temp_variable = { policy_target_temp = 3 }
+			swap_religious_ideas = yes
+			country_event = VIN_Pol.10
+		}
+	}
+	focus = {
+		id = VIN_Cult_of_Uncle_Ho
+		icon = GFX_Ho_Chi_Minh_Icon
+		cost = 5
+		prerequisite = {
+			focus = VIN_Integrate_Patriotic_Religious_Organizations
+		}
+		mutually_exclusive = {
+			focus = VIN_Retain_Buddhist_Supremacy
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -13
+		y = 4
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_to_variable = { VIN_M_P_CDF = 0.10 tooltip = army_core_defence_factor_tt }
+			add_to_variable = { VIN_M_P_RSF = 0.03 tooltip = research_speed_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+			set_temp_variable = { policy_target_temp = 5 }
+			swap_religious_ideas = yes
+			country_event = VIN_Pol.9
+		}
+	}
+	focus = {
+		id = VIN_Ally_Left_Viet_Quoc
+		icon = GFX_Legacy_of_the_1918_revolution
+		cost = 5
+		prerequisite = {
+			focus = VIN_Fate_of_Left_Viet_Quoc
+		}
+		mutually_exclusive = {
+			focus = VIN_Assassinate_Nhuong_Tong
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -9
+		y = 4
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_party_name = { ideology = Social_Liberalism long_name = VIN_party_tan_viet_quoc_long name = VIN_party_tan_viet_quoc }
+			VIN_Chu_Ba_Phuong = { add_corps_commander_role = { skill = 2 attack_skill = 2 defense_skill = 2 planning_skill = 1 logistics_skill = 1 } }
+			country_event = VIN_Pol.3
+		}
+	}
+	focus = {
+		id = VIN_Assassinate_Nhuong_Tong
+		icon = GFX_Legacy_of_the_1918_revolution
+		cost = 5
+		prerequisite = {
+			focus = VIN_Fate_of_Left_Viet_Quoc
+		}
+		mutually_exclusive = {
+			focus = VIN_Ally_Left_Viet_Quoc
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -7
+		y = 4
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			if = {
+				limit = { country_exists = CHI }
+				CHI = { add_opinion_modifier = { target = VIN modifier = medium_decrease } }
+			}
+			add_popularity = { ideology = nationalist popularity = -0.03 }
+			country_event = SWF_VIN.151
+		}
+	}
+	focus = {
+		id = VIN_Improve_Army_Logistics
+		icon = GFX_goal_generic_secret_weapon
+		cost = 5
+		prerequisite = {
+			focus = VIN_Tran_Du_Chau_Allegations
+		}
+		mutually_exclusive = {
+			focus = VIN_Execute_Tran_Du_Chau
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 7
+		y = 4
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_to_variable = { VIN_M_P_CDF = -0.05 tooltip = army_core_defence_factor_tt }
+			add_to_variable = { VIN_M_P_SCF = -0.10 tooltip = supply_consumption_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+		}
+	}
+	focus = {
+		id = VIN_Execute_Tran_Du_Chau
+		icon = GFX_goal_generic_secret_weapon
+		cost = 5
+		prerequisite = {
+			focus = VIN_Tran_Du_Chau_Allegations
+		}
+		mutually_exclusive = {
+			focus = VIN_Improve_Army_Logistics
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 9
+		y = 4
+		available = {
+			date > 1950.09.05
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_to_variable = { VIN_M_P_CDF = 0.05 tooltip = army_core_defence_factor_tt }
+			add_to_variable = { VIN_M_P_SCF = 0.10 tooltip = supply_consumption_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+			if = {
+				limit = { has_character = VIN_Tran_Du_Chau }
+				retire_character = VIN_Tran_Du_Chau
+			}
+			country_event = VIN_Pol.6
+		}
+	}
+	focus = {
+		id = VIN_Hijack_Nuoc_Xu
+		icon = GFX_generic_focus_politics_decree_and_telephone
+		cost = 5
+		prerequisite = {
+			focus = VIN_Closer_Ties_Chua_Meo
+		}
+		mutually_exclusive = {
+			focus = VIN_Contact_Vong_A_Sang
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 15
+		y = 4
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			custom_effect_tooltip = VIN_Hijack_Nuoc_Xu_tt
+			country_event = VIN_Pol.7
+		}
+	}
+	focus = {
+		id = VIN_Ho_Chi_Minh_Youth
+		icon = GFX_Ho_Chi_Minh_Icon
+		cost = 5
+		prerequisite = {
+			focus = VIN_Ally_Left_Viet_Quoc
+			focus = VIN_Assassinate_Nhuong_Tong
+		}
+		prerequisite = {
+			focus = VIN_Lay_Dan_Lam_Goc
+		}
+		prerequisite = {
+			focus = VIN_Cult_of_Uncle_Ho
+			focus = VIN_Retain_Buddhist_Supremacy
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -6
+		y = 5
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_to_variable = { VIN_M_P_STB = 0.03 tooltip = stability_factor_tt }
+			add_to_variable = { VIN_M_P_PPG = 0.05 tooltip = political_power_gain_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+			country_event = VIN_Pol.8
+		}
+	}
+	focus = {
+		id = VIN_First_Trade_Union_Conference
+		icon = GFX_Socialist_Rites
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Lay_Dan_Lam_Goc
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 0
+		y = 5
+		available = {
+			date > 1950.01.01
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			country_event = VIN_Pol.11
+		}
+	}
+	focus = {
+		id = VIN_Trade_Union_Neutrality
+		icon = GFX_Socialist_Rites
+		cost = 5
+		prerequisite = {
+			focus = VIN_First_Trade_Union_Conference
+		}
+		mutually_exclusive = {
+			focus = VIN_Hoang_Quoc_Viet_Union_President
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -1
+		y = 6
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_to_variable = { VIN_M_P_PSB = 0.10 tooltip = production_speed_buildings_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+		}
+	}
+	focus = {
+		id = VIN_Hoang_Quoc_Viet_Union_President
+		icon = GFX_Socialist_Rites
+		cost = 5
+		prerequisite = {
+			focus = VIN_First_Trade_Union_Conference
+		}
+		mutually_exclusive = {
+			focus = VIN_Trade_Union_Neutrality
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 1
+		y = 6
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_to_variable = { VIN_M_P_CGF = -0.03 tooltip = consumer_goods_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+			add_popularity = { ideology = communism popularity = 0.05 }
+		}
+	}
+	focus = {
+		id = VIN_Fate_of_Indochinese_Union
+		icon = GFX_Socialist_Electoral_Reform
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Dai_Hoi_II
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -10
+		y = 8
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+		}
+	}
+	focus = {
+		id = VIN_One_Union_One_Banner
+		icon = GFX_Socialist_Electoral_Reform
+		cost = 5
+		prerequisite = {
+			focus = VIN_Fate_of_Indochinese_Union
+		}
+		mutually_exclusive = {
+			focus = VIN_Three_Nations_One_Revolution
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -11
+		y = 9
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			every_state = {
+				limit = { OR = { is_core_of = LOS is_core_of = CAM } }
+				add_claim_by = VIN
+			}
+			if = {
+				limit = { country_exists = LOS }
+				LOS = { add_opinion_modifier = { target = VIN modifier = medium_decrease } }
+			}
+			if = {
+				limit = { country_exists = CAM }
+				CAM = { add_opinion_modifier = { target = VIN modifier = medium_decrease } }
+			}
+		}
+	}
+	focus = {
+		id = VIN_Three_Nations_One_Revolution
+		icon = GFX_Socialist_Electoral_Reform
+		cost = 5
+		prerequisite = {
+			focus = VIN_Fate_of_Indochinese_Union
+		}
+		mutually_exclusive = {
+			focus = VIN_One_Union_One_Banner
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -9
+		y = 9
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			if = {
+				limit = { country_exists = LOS }
+				LOS = { add_popularity = { ideology = communism popularity = 0.05 } }
+			}
+			if = {
+				limit = { country_exists = CAM }
+				CAM = { add_popularity = { ideology = communism popularity = 0.05 } }
+			}
+		}
+	}
+	focus = {
+		id = VIN_Accept_Multi_Partyism
+		icon = GFX_Socialist_Electoral_Reform
+		cost = 5
+		prerequisite = {
+			focus = VIN_Dai_Hoi_II
+		}
+		mutually_exclusive = {
+			focus = VIN_Merge_Viet_Minh_Lien_Viet
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -6
+		y = 8
+		available = {
+			has_completed_focus = VIN_Pursue_Ties_with_Truman
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
+		}
+	}
+	focus = {
+		id = VIN_Fate_of_Stalin
+		icon = GFX_Announce_Stalins_Retirement
+		cost = 3.5
+		prerequisite = {
+			focus = VIN_Trade_Union_Neutrality
+			focus = VIN_Hoang_Quoc_Viet_Union_President
+			focus = VIN_STL_Enforce_Orthodoxy
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 5
+		y = 7
+		bypass = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Stalin_Fate_Known_tt
+				has_global_flag = stalin_dead
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+		}
+	}
+	focus = {
+		id = VIN_Maintain_Lien_Viet_Front
+		icon = GFX_Socialist_Electoral_Reform
+		cost = 5
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Pol_Ho_Path_branch_tt
+				NOT = { has_country_flag = VIN_Danh_Coup_Succeeded }
+			}
+		}
+		prerequisite = {
+			focus = VIN_Accept_Multi_Partyism
+			focus = VIN_Merge_Viet_Minh_Lien_Viet
+		}
+		prerequisite = {
+			focus = VIN_Reign_of_Stalin
+			focus = VIN_The_Death_of_Stalin
+		}
+		mutually_exclusive = {
+			focus = VIN_Refound_the_Party
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -1
+		y = 9
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_stability = 0.03
+		}
+	}
+	focus = {
+		id = VIN_Refound_the_Party
+		icon = GFX_Legacy_of_the_1918_revolution
+		cost = 5
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Pol_Ho_Path_branch_tt
+				NOT = { has_country_flag = VIN_Danh_Coup_Succeeded }
+			}
+		}
+		prerequisite = {
+			focus = VIN_Accept_Multi_Partyism
+			focus = VIN_Merge_Viet_Minh_Lien_Viet
+		}
+		prerequisite = {
+			focus = VIN_Reign_of_Stalin
+			focus = VIN_The_Death_of_Stalin
+		}
+		mutually_exclusive = {
+			focus = VIN_Maintain_Lien_Viet_Front
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 1
+		y = 9
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_party_name = { ideology = communism long_name = VIN_party_lao_dong_long name = VIN_party_lao_dong }
+		}
+	}
+	focus = {
+		id = VIN_Retain_Viet_Cach
+		icon = GFX_Legacy_of_the_1918_revolution
+		cost = 5
+		prerequisite = {
+			focus = VIN_Maintain_Lien_Viet_Front
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -1
+		y = 10
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_party_name = { ideology = nationalist long_name = VIN_party_viet_cach_long name = VIN_party_viet_cach }
+			VIN_Truong_Trung_Phung = { add_corps_commander_role = { skill = 2 attack_skill = 2 defense_skill = 2 planning_skill = 1 logistics_skill = 1 } }
+			add_to_variable = { VIN_M_P_STB = -0.05 tooltip = stability_factor_tt }
+			add_to_variable = { VIN_M_P_RPF = 0.01 tooltip = recruitable_population_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+		}
+	}
+	focus = {
+		id = VIN_Disband_Viet_Cach
+		icon = GFX_Legacy_of_the_1918_revolution
+		cost = 5
+		prerequisite = {
+			focus = VIN_Refound_the_Party
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 1
+		y = 10
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_party_name = { ideology = nationalist long_name = VIN_party_banned_long name = VIN_party_banned }
+			add_to_variable = { VIN_M_P_STB = 0.05 tooltip = stability_factor_tt }
+			add_to_variable = { VIN_M_P_RPF = -0.01 tooltip = recruitable_population_factor_tt }
+			hidden_effect = { VIN_party_line_add = yes }
+			force_update_dynamic_modifier = yes
+		}
+	}
+	focus = {
+		id = VIN_Protect_Patriotic_Landowners
+		icon = GFX_generic_focus_politics_identity_papers
+		cost = 5
+		prerequisite = {
+			focus = VIN_Permit_Class_Collaborations
+		}
+		prerequisite = {
+			focus = VIN_Decrease_Collectivization_Process
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -14
+		y = 14
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_stability = 0.05
+		}
+	}
+	focus = {
+		id = VIN_Ignore_Village_Lynchings
+		icon = GFX_generic_focus_politics_identity_papers
+		cost = 5
+		prerequisite = {
+			focus = VIN_Nghi_Quyet_So_09_NQ_TW
+		}
+		prerequisite = {
+			focus = VIN_Speed_Up_Communization_Reform
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -8
+		y = 14
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_stability = -0.05
+			add_popularity = { ideology = communism popularity = 0.05 }
+		}
+	}
+	focus = {
+		id = VIN_Reemphasize_Class_Struggle
+		icon = GFX_Socialist_Rites
+		cost = 5
+		prerequisite = {
+			focus = VIN_The_Successor_Question
+		}
+		mutually_exclusive = {
+			focus = VIN_Unity_for_Independence
+			focus = VIN_Under_Political_Discipline
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 0
+		y = 17
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			add_popularity = { ideology = communism popularity = 0.03 }
+		}
+	}
+	focus = {
+		id = VIN_Empower_Hoang_Quoc_Viet
+		icon = GFX_Socialist_Rites
+		cost = 5
+		prerequisite = {
+			focus = VIN_Reemphasize_Class_Struggle
+		}
+		mutually_exclusive = {
+			focus = VIN_Empower_Trade_Union_Cadres
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -1
+		y = 18
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_country_flag = Hoang_Quoc_Viet_Ascendant
+			custom_effect_tooltip = Hoang_Quoc_Viet_Ascendant_TT
+		}
+	}
+	focus = {
+		id = VIN_Empower_Trade_Union_Cadres
+		icon = GFX_Socialist_Rites
+		cost = 5
+		prerequisite = {
+			focus = VIN_Reemphasize_Class_Struggle
+		}
+		mutually_exclusive = {
+			focus = VIN_Empower_Hoang_Quoc_Viet
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 1
+		y = 18
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
+		completion_reward = {
+			indochina_struggle_vin_focus_standard = yes
+			set_country_flag = Trade_Union_Collective_Ascendant
+			custom_effect_tooltip = Trade_Union_Collective_Ascendant_TT
 		}
 	}
 	focus = {
@@ -63,7 +849,7 @@ focus_tree = {
 				has_game_rule = { rule = VIN_ai_stalinist_coup option = VIN_STALINIST_COUP_AI_GUARANTEED }
 			}
 		}
-		x = 11
+		x = 24
 		y = 0
 		completion_reward = {
 			VIN = { country_event = VIN_Danh.3 }
@@ -325,132 +1111,15 @@ focus_tree = {
 		}
 	}
 	focus = {
-		id = VIN_1950_Trip_Beijing_Moscow
-		icon = GFX_moscow_approve
-		cost = 3.5
-		relative_position_id = VIN_Toan_Quoc_Khang_Chien
-		prerequisite = {
-			focus = VIN_Toan_Quoc_Khang_Chien
-		}
-		mutually_exclusive = {
-			focus = VIN_1950_Trip_Nanking_Moscow
-		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = VIN_Chinese_PRC_Victory_tt
-				country_exists = PRC
-				has_global_flag = PRC_Victory
-			}
-		}
-		bypass = { NOT = { country_exists = PRC country_exists = CHI } }
-		bypass_effect = {
-			if = {
-				limit = { NOT = { has_variable = VIN_Campaign_Supply } }
-				vin_campaign_initialize = yes
-			}
-		}
-		x = -12
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			if = {
-				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
-				SOV = { country_event = SWF_VIN.1 }
-			}
-			if = {
-				limit = { country_exists = PRC NOT = { has_war_with = PRC } }
-				PRC = { country_event = SWF_VIN.2 }
-			}
-			set_temp_variable = { indochina_phase_amount = 50 }
-			indochina_struggle_escalate = yes
-			vin_campaign_initialize = yes
-			set_temp_variable = { vin_supply_amount = 40 }
-			vin_change_campaign_supply = yes
-		}
-	}
-	focus = {
-		id = VIN_1950_Trip_Nanking_Moscow
-		icon = GFX_AcademyForStudyOnRevolution
-		cost = 3.5
-		relative_position_id = VIN_Toan_Quoc_Khang_Chien
-		prerequisite = {
-			focus = VIN_Toan_Quoc_Khang_Chien
-		}
-		mutually_exclusive = {
-			focus = VIN_1950_Trip_Beijing_Moscow
-		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = VIN_Chinese_ROC_Victory_tt
-				country_exists = CHI
-				has_global_flag = ROC_Victory
-			}
-		}
-		x = -8
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			if = {
-				limit = { country_exists = SOV NOT = { has_war_with = SOV } }
-				SOV = { country_event = SWF_VIN.3 }
-			}
-			if = {
-				limit = { country_exists = CHI NOT = { has_war_with = CHI } }
-				CHI = { country_event = SWF_VIN.4 }
-			}
-			set_temp_variable = { indochina_phase_amount = 50 }
-			indochina_struggle_escalate = yes
-			vin_campaign_initialize = yes
-			set_temp_variable = { vin_supply_amount = 25 }
-			vin_change_campaign_supply = yes
-		}
-	}
-	focus = {
-		id = VIN_Found_Tong_Cuc_Chinh_Tri
-		icon = GFX_PRC_Denounce_liberalization
-		cost = 3.5
-		relative_position_id = VIN_1950_Trip_Beijing_Moscow
-		prerequisite = {
-			focus = VIN_1950_Trip_Beijing_Moscow
-			focus = VIN_1950_Trip_Nanking_Moscow
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			country_event = SWF_VIN.5
-			add_popularity = {
-				ideology = communism
-				popularity = 0.05
-			}
-		}
-	}
-	focus = {
-		id = VIN_Learning_Hundred_Flowers_Campaign
-		icon = GFX_focus_Hundred_Flowers
-		cost = 3.5
-		relative_position_id = VIN_1950_Trip_Nanking_Moscow
-		prerequisite = {
-			focus = VIN_1950_Trip_Beijing_Moscow
-			focus = VIN_1950_Trip_Nanking_Moscow
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			country_event = SWF_VIN.6
-		}
-	}
-	focus = {
 		id = VIN_Closer_Ties_Chua_Meo
 		icon = GFX_Arm_the_Hmong
 		cost = 3.5
-		relative_position_id = VIN_Toan_Quoc_Khang_Chien
 		prerequisite = {
-			focus = VIN_Toan_Quoc_Khang_Chien
+			focus = VIN_Tran_Ngoc_Danh_Letters
 		}
-		x = -5
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 14
+		y = 3
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			MEO = {
@@ -469,15 +1138,25 @@ focus_tree = {
 		id = VIN_Contact_Vong_A_Sang
 		icon = GFX_NUN_President_VongASang
 		cost = 3.5
-		relative_position_id = VIN_Closer_Ties_Chua_Meo
 		prerequisite = {
 			focus = VIN_Closer_Ties_Chua_Meo
 		}
-		x = 0
-		y = 1
+		mutually_exclusive = {
+			focus = VIN_Hijack_Nuoc_Xu
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 13
+		y = 4
 		available = {
 			NUN = {
 				has_completed_focus = NUN_NhiQuy_Proposal
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
 			}
 		}
 		completion_reward = {
@@ -498,25 +1177,28 @@ focus_tree = {
 		id = VIN_Dai_Hoi_II
 		icon = GFX_Socialist_Electoral_Reform
 		cost = 5.6
-		relative_position_id = VIN_Found_Tong_Cuc_Chinh_Tri
-		prerequisite = {
-			focus = VIN_Found_Tong_Cuc_Chinh_Tri
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Pol_Ho_Path_branch_tt
+				NOT = { has_country_flag = VIN_Danh_Coup_Succeeded }
+			}
 		}
 		prerequisite = {
-			focus = VIN_Learning_Hundred_Flowers_Campaign
+			focus = VIN_Trade_Union_Neutrality
+			focus = VIN_Hoang_Quoc_Viet_Union_President
 		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -5
+		y = 7
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = VIN_Dai_Hoi_II_availability_tt
 				date > 1951.02.01
 				NOT = { has_country_flag = VIN_Danh_Coup_Succeeded }
 			}
+			has_completed_focus = VIN_Ho_Chi_Minh_Youth
+			has_completed_focus = VIN_Rally_The_Gio_Tri_Thuc
 		}
-		allow_branch = {
-			custom_trigger_tooltip = { tooltip = VIN_Dai_Hoi_II_branch_tt NOT = { has_country_flag = VIN_Danh_Coup_Succeeded } }
-		}
-		x = 2
-		y = 1
 		completion_reward = {
 			indochina_struggle_vin_focus_major = yes
 			country_event = SWF_VIN.50
@@ -526,12 +1208,20 @@ focus_tree = {
 		id = VIN_Rally_The_Gio_Tri_Thuc
 		icon = GFX_Collaborate_with_Progressive_Bourgeois
 		cost = 3.5
-		relative_position_id = VIN_Toan_Quoc_Khang_Chien
 		prerequisite = {
-			focus = VIN_Toan_Quoc_Khang_Chien
+			focus = VIN_Improve_Army_Logistics
+			focus = VIN_Execute_Tran_Du_Chau
 		}
-		x = -3
-		y = 2
+		prerequisite = {
+			focus = VIN_Lay_Dan_Lam_Goc
+		}
+		prerequisite = {
+			focus = VIN_Contact_Vong_A_Sang
+			focus = VIN_Hijack_Nuoc_Xu
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 6
+		y = 5
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_popularity = {
@@ -539,18 +1229,20 @@ focus_tree = {
 				popularity = 0.02
 			}
 			add_manpower = 10000
+			country_event = SWF_VIN.8
 		}
 	}
 	focus = {
 		id = VIN_Lay_Dan_Lam_Goc
 		icon = GFX_PRC_50s_Tighten_up_The_Management_of_Intellectuals
 		cost = 3.5
-		relative_position_id = VIN_Toan_Quoc_Khang_Chien
 		prerequisite = {
-			focus = VIN_Toan_Quoc_Khang_Chien
+			focus = VIN_Support_Anti_Ho_Coup
+			focus = VIN_Sideline_Danh_Le_Hy
 		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
 		x = 0
-		y = 2
+		y = 4
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = SWF_VIN.7
@@ -558,42 +1250,18 @@ focus_tree = {
 		}
 	}
 	focus = {
-		id = VIN_The_National_Solidarity_Bloc
-		icon = GFX_generic_focus_politics_ministers_briefcase
-		cost = 3.5
-		relative_position_id = VIN_Toan_Quoc_Khang_Chien
-		prerequisite = {
-			focus = VIN_Toan_Quoc_Khang_Chien
-		}
-		x = 3
-		y = 2
-		completion_reward = {
-			indochina_struggle_vin_focus_major = yes
-			country_event = SWF_VIN.8
-		}
-	}
-	focus = {
 		id = VIN_Ngo_Dinh_Diem_Manifesto
 		icon = GFX_PreserveTheDiemRegime
 		cost = 3.5
-		relative_position_id = VIN_Lay_Dan_Lam_Goc
 		prerequisite = {
-			focus = VIN_Rally_The_Gio_Tri_Thuc
+			focus = VIN_Toan_Quoc_Khang_Chien
 		}
-		prerequisite = {
-			focus = VIN_Lay_Dan_Lam_Goc
-		}
-		prerequisite = {
-			focus = VIN_The_National_Solidarity_Bloc
-		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = VIE_Ambitious_Diem_tt
-				has_country_flag = VIN_Diem_Manifesto_Published
-			}
-		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
 		x = 0
 		y = 1
+		available = {
+			date > 1949.06.15
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = SWF_VIN.9
@@ -604,12 +1272,12 @@ focus_tree = {
 		id = VIN_Integrate_Patriotic_Religious_Organizations
 		icon = GFX_focus_liberation_theology
 		cost = 3.5
-		relative_position_id = VIN_Ngo_Dinh_Diem_Manifesto
 		prerequisite = {
-			focus = VIN_Ngo_Dinh_Diem_Manifesto
+			focus = VIN_Tran_Ngoc_Danh_Letters
 		}
-		x = 0
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -14
+		y = 3
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			set_temp_variable = { policy_target_temp = 5 }
@@ -624,20 +1292,31 @@ focus_tree = {
 					modifier = medium_decrease
 				}
 			}
+			country_event = VIN_Pol.1
 		}
 	}
 	focus = {
 		id = VIN_Merge_Viet_Minh_Lien_Viet
 		icon = GFX_Legacy_of_the_1918_revolution
 		cost = 5.6
-		relative_position_id = VIN_Integrate_Patriotic_Religious_Organizations
 		prerequisite = {
-			focus = VIN_Integrate_Patriotic_Religious_Organizations
+			focus = VIN_Dai_Hoi_II
 		}
-		x = 0
-		y = 1
+		mutually_exclusive = {
+			focus = VIN_Accept_Multi_Partyism
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -4
+		y = 8
 		available = {
 			date > 1951.02.27
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
 		}
 		completion_reward = {
 			indochina_struggle_vin_focus_major = yes
@@ -668,14 +1347,15 @@ focus_tree = {
 		id = VIN_Reign_of_Stalin
 		icon = GFX_Announce_Stalins_Retirement
 		cost = 3.5
-		relative_position_id = VIN_Merge_Viet_Minh_Lien_Viet
+		prerequisite = {
+			focus = VIN_Fate_of_Stalin
+		}
 		mutually_exclusive = {
 			focus = VIN_The_Death_of_Stalin
 		}
-		prerequisite = {
-			focus = VIN_Merge_Viet_Minh_Lien_Viet
-			focus = VIN_STL_Enforce_Orthodoxy
-		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 4
+		y = 8
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = VIN_Reign_of_Stalin_availability_tt
@@ -690,8 +1370,13 @@ focus_tree = {
 				}
 			}
 		}
-		x = -2
-		y = 1
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = SWF_VIN.11
@@ -711,20 +1396,23 @@ focus_tree = {
 		id = VIN_Under_Political_Discipline
 		icon = GFX_SOV_Test_Hos_Revolutionary_Commitment
 		cost = 3.5
-		relative_position_id = VIN_Reign_of_Stalin
+		prerequisite = {
+			focus = VIN_The_Successor_Question
+		}
 		mutually_exclusive = {
 			focus = VIN_Unity_for_Independence
+			focus = VIN_Reemphasize_Class_Struggle
 		}
-		prerequisite = {
-			focus = VIN_Reign_of_Stalin
-			focus = VIN_The_Death_of_Stalin
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 6
+		y = 17
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
 		}
-		allow_branch = {
-			custom_trigger_tooltip = { tooltip = VIN_Under_Political_Discipline_branch_tt NOT = { has_country_flag = VIN_Danh_Coup_Succeeded } }
-		}
-		x = 0
-		y = 1
-		ai_will_do = { base = 1 modifier = { factor = 0.5 is_historical_focus_on = yes } }
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_war_support = 0.05
@@ -747,12 +1435,13 @@ focus_tree = {
 		id = VIN_The_Strength_in_Our_Heart
 		icon = GFX_generic_revolutionary_women
 		cost = 3.5
-		relative_position_id = VIN_Under_Political_Discipline
 		prerequisite = {
-			focus = VIN_Under_Political_Discipline
+			focus = VIN_Our_Southern_Comrade
+			focus = VIN_The_Face_of_the_Party
 		}
-		x = 0
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 6
+		y = 19
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			custom_effect_tooltip = Increase_Militia_Modifier
@@ -770,12 +1459,13 @@ focus_tree = {
 		id = VIN_The_Revolutionary_Struggle
 		icon = GFX_PRC_50s_Break_Down_Individualism
 		cost = 3.5
-		relative_position_id = VIN_The_Strength_in_Our_Heart
 		prerequisite = {
-			focus = VIN_The_Strength_in_Our_Heart
+			focus = VIN_Empower_Hoang_Quoc_Viet
+			focus = VIN_Empower_Trade_Union_Cadres
 		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
 		x = 0
-		y = 1
+		y = 19
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_opinion_modifier = {
@@ -894,14 +1584,15 @@ focus_tree = {
 		id = VIN_The_Death_of_Stalin
 		icon = GFX_Announce_Stalins_Retirement
 		cost = 3.5
-		relative_position_id = VIN_Merge_Viet_Minh_Lien_Viet
+		prerequisite = {
+			focus = VIN_Fate_of_Stalin
+		}
 		mutually_exclusive = {
 			focus = VIN_Reign_of_Stalin
 		}
-		prerequisite = {
-			focus = VIN_Merge_Viet_Minh_Lien_Viet
-			focus = VIN_STL_Enforce_Orthodoxy
-		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 6
+		y = 8
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = VIN_The_Death_of_Stalin_availability_tt
@@ -916,8 +1607,13 @@ focus_tree = {
 				}
 			}
 		}
-		x = 2
-		y = 1
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = SWF_VIN.12
@@ -941,20 +1637,23 @@ focus_tree = {
 		id = VIN_Unity_for_Independence
 		icon = GFX_PRC_50s_Transform_Intellectuals
 		cost = 3.5
-		relative_position_id = VIN_The_Death_of_Stalin
+		prerequisite = {
+			focus = VIN_The_Successor_Question
+		}
 		mutually_exclusive = {
+			focus = VIN_Reemphasize_Class_Struggle
 			focus = VIN_Under_Political_Discipline
 		}
-		prerequisite = {
-			focus = VIN_Reign_of_Stalin
-			focus = VIN_The_Death_of_Stalin
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -6
+		y = 17
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
 		}
-		allow_branch = {
-			custom_trigger_tooltip = { tooltip = VIN_Unity_for_Independence_branch_tt NOT = { has_country_flag = VIN_Danh_Coup_Succeeded } }
-		}
-		x = 0
-		y = 1
-		ai_will_do = { base = 1 modifier = { factor = 3 is_historical_focus_on = yes } }
 		completion_reward = {
 			indochina_struggle_vin_focus_major = yes
 			every_country = {
@@ -989,30 +1688,16 @@ focus_tree = {
 		}
 	}
 	focus = {
-		id = VIN_The_Virtue_of_Mind
-		icon = GFX_Continue_Repression_and_Observation_of_Noted_Intelligenistia
-		cost = 3.5
-		relative_position_id = VIN_Unity_for_Independence
-		prerequisite = {
-			focus = VIN_Unity_for_Independence
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			increase_education_rate = yes
-		}
-	}
-	focus = {
 		id = VIN_The_National_Struggle
 		icon = GFX_generic_focus_politics_maoist_machete
 		cost = 3.5
-		relative_position_id = VIN_The_Virtue_of_Mind
 		prerequisite = {
-			focus = VIN_The_Virtue_of_Mind
+			focus = VIN_The_Peoples_General
+			focus = VIN_The_Commissar
 		}
-		x = 0
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -6
+		y = 19
 		completion_reward = {
 			indochina_struggle_vin_focus_major = yes
 			add_manpower = 50000
@@ -1058,83 +1743,7 @@ focus_tree = {
 					modifier = large_increase
 				}
 			}
-		}
-	}
-	focus = {
-		id = VIN_Bamboo_Diplomacy
-		icon = GFX_generic_focus_diplomacy_global_hotline
-		cost = 3.5
-		relative_position_id = VIN_The_Revolutionary_Struggle
-		prerequisite = {
-			focus = VIN_The_Revolutionary_Struggle
-			focus = VIN_The_National_Struggle
-		}
-		x = 2
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			country_event = SWF_VIN.13
-		}
-	}
-	focus = {
-		id = VIN_Establish_International_Ties
-		icon = GFX_Generic_Diplomacy_3
-		cost = 3.5
-		relative_position_id = VIN_Bamboo_Diplomacy
-		prerequisite = {
-			focus = VIN_Bamboo_Diplomacy
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_major = yes
-		    if = {
-				limit = { has_idea = unrecognized_state }
-				add_ideas = semi_recognized_state
-			}
-			else_if = {
-				limit = { has_idea = semi_recognized_state }
-				add_ideas = un_member
-			}
-			else = {
-				add_political_power = 25
-			}
-		}
-	}
-	focus = {
-		id = VIN_Support_Lao_Issara_Khmer_Issarak
-		icon = GFX_contact_pathet_lao
-		cost = 3.5
-		relative_position_id = VIN_Establish_International_Ties
-		prerequisite = {
-			focus = VIN_Establish_International_Ties
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_major = yes
-			set_country_flag = VIN_Resistance_Fronts_Coordinated
-			LAO = {
-				add_stability = 0.05
-				add_popularity = {
-					ideology = trotskyism
-					popularity = 0.05
-				}
-			}
-			LOS = {
-				add_stability = 0.05
-				add_popularity = {
-					ideology = trotskyism
-					popularity = 0.05
-				}
-			}
-			CAM = {
-				add_stability = 0.05
-				add_popularity = {
-					ideology = trotskyism
-					popularity = 0.05
-				}
-			}
+			increase_education_rate = yes
 		}
 	}
 	focus = {
@@ -1152,7 +1761,7 @@ focus_tree = {
 				has_country_flag = VIN_Danh_Coup_Succeeded
 			}
 		}
-		x = 7
+		x = 20
 		y = 0
 		completion_reward = {
 			add_political_power = 100
@@ -1505,11 +2114,7 @@ focus_tree = {
 		id = VIN_STL_Reestablish_VCP
 		icon = GFX_Legacy_of_the_1918_revolution
 		cost = 5
-		relative_position_id = VIN_Merge_Viet_Minh_Lien_Viet
-		prerequisite = {
-			focus = VIN_Reign_of_Stalin
-			focus = VIN_The_Death_of_Stalin
-		}
+		relative_position_id = VIN_STL_General_Secretary_Danh
 		prerequisite = {
 			focus = VIN_STL_Enforce_Orthodoxy
 		}
@@ -1524,7 +2129,13 @@ focus_tree = {
 			}
 		}
 		x = 0
-		y = 2
+		y = 6
+		available = {
+			OR = {
+				has_completed_focus = VIN_Reign_of_Stalin
+				has_completed_focus = VIN_The_Death_of_Stalin
+			}
+		}
 		completion_reward = {
 			set_party_name = {
 				ideology = communism
@@ -1609,41 +2220,57 @@ focus_tree = {
 	}
 	focus = {
 		id = VIN_Nhan_Van_Giai_Pham_Affair
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = autocompleted_by_event
-				always = no
-			}
-		}
 		icon = GFX_generic_focus_politics_decree_and_telephone
 		cost = 5.6
-		relative_position_id = VIN_Dai_Hoi_II
-		prerequisite = {
-			focus = VIN_Preparation_for_Industrialization
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Pol_Ho_Path_branch_tt
+				NOT = { has_country_flag = VIN_Danh_Coup_Succeeded }
+			}
 		}
-		x = 0
-		y = 6
+		prerequisite = {
+			focus = VIN_Retain_Viet_Cach
+			focus = VIN_Disband_Viet_Cach
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 9
+		y = 11
+		available = {
+			date > 1956.09.20
+			OR = {
+				has_completed_focus = VIN_A_Bountiful_Harvest
+				has_completed_focus = VIN_The_Next_Step_of_Revolution
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
+			country_event = VIN_Nhan_Van_Giai_Pham.1
 		}
 	}
 	focus = {
 		id = VIN_Destroy_Reactionary_Thoughts
 		icon = GFX_Take_out_local_collaborators
 		cost = 5.6
-		relative_position_id = VIN_Nhan_Van_Giai_Pham_Affair
 		prerequisite = {
 			focus = VIN_Nhan_Van_Giai_Pham_Affair
 		}
 		mutually_exclusive = {
 			focus = VIN_Let_Hundred_Flowers_Bloom
 		}
-		x = -4
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 12
+		y = 12
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = VIN_Destroy_Reactionary_Thoughts_availability_tt
 				has_country_flag = VIN_Party_Line_Prevailed
+			}
+		}
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
 			}
 		}
 		completion_reward = {
@@ -1655,62 +2282,34 @@ focus_tree = {
 		id = VIN_Nghi_Quyet_So_30_Van_Nghe
 		icon = GFX_Mongolian_Political_Investigations
 		cost = 5.6
-		relative_position_id = VIN_Destroy_Reactionary_Thoughts
 		prerequisite = {
 			focus = VIN_Destroy_Reactionary_Thoughts
 		}
-		x = -2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 11
+		y = 13
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_Nhan_Van_Giai_Pham.3
 		}
 	}
 	focus = {
-		id = VIN_A_United_Front
-		icon = GFX_POR_Amend_the_Constitution
-		cost = 5.6
-		relative_position_id = VIN_Nghi_Quyet_So_30_Van_Nghe
-		prerequisite = {
-			focus = VIN_Nghi_Quyet_So_30_Van_Nghe
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			country_event = VIN_Nhan_Van_Giai_Pham.4
-		}
-	}
-	focus = {
 		id = VIN_Of_Our_Pen_and_Bayonet
 		icon = GFX_Peoples_Daily_head
 		cost = 5.6
-		relative_position_id = VIN_A_United_Front
 		prerequisite = {
-			focus = VIN_A_United_Front
+			focus = VIN_Every_Writer_is_a_Soldier
 		}
-		x = 0
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 12
+		y = 15
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_timed_idea = {
 				idea = ideological_fanaticism_focus
 				days = 1825
 			}
-		}
-	}
-	focus = {
-		id = VIN_Do_Not_Be_Deceived
-		icon = GFX_promise_wide_autonomy
-		cost = 5.6
-		relative_position_id = VIN_Of_Our_Pen_and_Bayonet
-		prerequisite = {
-			focus = VIN_Of_Our_Pen_and_Bayonet
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
+			country_event = VIN_Nhan_Van_Giai_Pham.4
 			add_timed_idea = { idea = socialist_realism days = 365 }
 		}
 	}
@@ -1718,12 +2317,12 @@ focus_tree = {
 		id = VIN_Enforce_Ideological_Unity
 		icon = GFX_SOV_rev_pol_bureau
 		cost = 5.6
-		relative_position_id = VIN_Destroy_Reactionary_Thoughts
 		prerequisite = {
 			focus = VIN_Destroy_Reactionary_Thoughts
 		}
-		x = 2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 13
+		y = 13
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_popularity = {
@@ -1734,20 +2333,6 @@ focus_tree = {
 				ideology = communism
 				popularity  = 0.05
 			}
-		}
-	}
-	focus = {
-		id = VIN_The_Enemies_in_Our_Mind
-		icon = GFX_SOV_Develop_New_Administrtive_Transparency_Mechanisms
-		cost = 5.6
-		relative_position_id = VIN_Enforce_Ideological_Unity
-		prerequisite = {
-			focus = VIN_Enforce_Ideological_Unity
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
 			if = {
 				limit = { check_variable = { current_womens_policy = 3 } }
 				set_temp_variable = { policy_target_temp = 4 }
@@ -1758,89 +2343,28 @@ focus_tree = {
 				set_temp_variable = { policy_target_temp = 2 }
 				swap_lgbt_ideas = yes
 			}
-		}
-	}
-	focus = {
-		id = VIN_The_Counterrevolutionary_Betrayal
-		icon = GFX_PRC_50s_The_Campaign_to_Suppress_Counterrevolutionaries
-		cost = 5.6
-		relative_position_id = VIN_The_Enemies_in_Our_Mind
-		prerequisite = {
-			focus = VIN_The_Enemies_in_Our_Mind
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
 			if = {
 				limit = { check_variable = { current_media_policy = 2 } }
 				set_temp_variable = { policy_target_temp = 1 }
 				swap_media_ideas = yes
 			}
-		}
-	}
-	focus = {
-		id = VIN_Nothing_But_Punishment
-		icon = GFX_SOV_Mass_Arrests_of_Corrupted_Officials
-		cost = 5.6
-		relative_position_id = VIN_The_Counterrevolutionary_Betrayal
-		prerequisite = {
-			focus = VIN_The_Counterrevolutionary_Betrayal
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
 			add_manpower = -20000
 			add_stability = -0.05
-		}
-	}
-	focus = {
-		id = VIN_Enforce_Purges_Against_Revisionist_Arts
-		icon = GFX_Move_the_capital_MLA
-		cost = 5.6
-		relative_position_id = VIN_Nothing_But_Punishment
-		prerequisite = {
-			focus = VIN_Do_Not_Be_Deceived
-		}
-		prerequisite = {
-			focus = VIN_Nothing_But_Punishment
-		}
-		x = -2
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			news_event = VIN_Nhan_Van_Giai_Pham.100
-		}
-	}
-	focus = {
-		id = VIN_Stand_Together_In_Orthodoxy
-		icon = GFX_Stalin_Purge_the_Leningrad_Dissenters
-		cost = 5.6
-		relative_position_id = VIN_Enforce_Purges_Against_Revisionist_Arts
-		prerequisite = {
-			focus = VIN_Enforce_Purges_Against_Revisionist_Arts
-		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			add_popularity = {
-				ideology = communism
-				popularity  = 0.2
-			}
 		}
 	}
 	focus = {
 		id = VIN_Every_Writer_is_a_Soldier
 		icon = GFX_SOV_Accords_Signed
 		cost = 5.6
-		relative_position_id = VIN_Stand_Together_In_Orthodoxy
 		prerequisite = {
-			focus = VIN_Stand_Together_In_Orthodoxy
+			focus = VIN_Nghi_Quyet_So_30_Van_Nghe
 		}
-		x = 0
-		y = 1
+		prerequisite = {
+			focus = VIN_Enforce_Ideological_Unity
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 12
+		y = 14
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			custom_effect_tooltip = Increase_Militia_Modifier
@@ -1852,61 +2376,70 @@ focus_tree = {
 			add_to_variable = { VIN_M_SDM_SFTT = -0.05 tooltip = special_forces_training_time_factor_tt }
 			add_to_variable = { VIN_M_SDM_MT = 0.025 tooltip = max_training_tt }
 			force_update_dynamic_modifier = yes
+			news_event = VIN_Nhan_Van_Giai_Pham.100
+			add_popularity = {
+				ideology = communism
+				popularity  = 0.2
+			}
 		}
 	}
 	focus = {
 		id = VIN_Let_Hundred_Flowers_Bloom
 		icon = GFX_generic_focus_politics_press_statement
 		cost = 5.6
-		relative_position_id = VIN_Nhan_Van_Giai_Pham_Affair
 		prerequisite = {
 			focus = VIN_Nhan_Van_Giai_Pham_Affair
 		}
 		mutually_exclusive = {
 			focus = VIN_Destroy_Reactionary_Thoughts
 		}
-		x = 4
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 6
+		y = 12
 		available = {
 			custom_trigger_tooltip = {
 				tooltip = VIN_Let_Hundred_Flowers_Bloom_availability_tt
 				has_country_flag = VIN_Nhan_Van_Prevailed
 			}
 		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_Nhan_Van_Giai_Pham.5
-		}
-	}
-	focus = {
-		id = VIN_Accept_Democratization_and_Individualization
-		icon = GFX_Turkish_Individual
-		cost = 5.6
-		relative_position_id = VIN_Let_Hundred_Flowers_Bloom
-		prerequisite = {
-			focus = VIN_Let_Hundred_Flowers_Bloom
-		}
-		x = -2
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			if = {
-				limit = { check_variable = { current_media_policy = 2 } }
-				set_temp_variable = { policy_target_temp = 3 }
-				swap_media_ideas = yes
-			}
+			country_event = SWF_VIN.6
 		}
 	}
 	focus = {
 		id = VIN_The_Right_Path_to_Democratization
 		icon = GFX_generic_focus_politics_typewriter
 		cost = 5.6
-		relative_position_id = VIN_Accept_Democratization_and_Individualization
 		prerequisite = {
-			focus = VIN_Accept_Democratization_and_Individualization
+			focus = VIN_The_National_Struggle
+			focus = VIN_The_Revolutionary_Struggle
+			focus = VIN_The_Strength_in_Our_Heart
 		}
-		x = 0
-		y = 1
+		mutually_exclusive = {
+			focus = VIN_Dai_Hoi_III
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -1
+		y = 20
+		available = {
+			has_completed_focus = VIN_People_Speak_We_Listen
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_Nhan_Van_Giai_Pham.6
@@ -1916,21 +2449,28 @@ focus_tree = {
 		id = VIN_The_Budapest_Model
 		icon = GFX_Rehabilitate_Kadar
 		cost = 5.6
-		relative_position_id = VIN_The_Right_Path_to_Democratization
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = VIN_Budapest_Model_tt
-				has_global_flag = VIN_Budapest_Model
-			}
-		}
 		prerequisite = {
 			focus = VIN_The_Right_Path_to_Democratization
 		}
 		mutually_exclusive = {
 			focus = VIN_Ho_Chi_Minh_Promises
 		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
 		x = -2
-		y = 1
+		y = 21
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Budapest_Model_tt
+				has_global_flag = VIN_Budapest_Model
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_Nhan_Van_Giai_Pham.7
@@ -1940,21 +2480,28 @@ focus_tree = {
 		id = VIN_Ho_Chi_Minh_Promises
 		icon = GFX_Ho_Chi_Minh_Icon
 		cost = 5.6
-		relative_position_id = VIN_The_Right_Path_to_Democratization
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = VIN_HCM_Model_tt
-				has_global_flag = VIN_HCM_Model
-			}
-		}
 		prerequisite = {
 			focus = VIN_The_Right_Path_to_Democratization
 		}
 		mutually_exclusive = {
 			focus = VIN_The_Budapest_Model
 		}
-		x = 2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 0
+		y = 21
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_HCM_Model_tt
+				has_global_flag = VIN_HCM_Model
+			}
+		}
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_Nhan_Van_Giai_Pham.8
@@ -1964,12 +2511,12 @@ focus_tree = {
 		id = VIN_Double_Down_on_De_Stalinzation
 		icon = GFX_Destalinization
 		cost = 5.6
-		relative_position_id = VIN_The_Budapest_Model
 		prerequisite = {
 			focus = VIN_The_Budapest_Model
 		}
-		x = 0
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -2
+		y = 22
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_opinion_modifier = {
@@ -1990,12 +2537,12 @@ focus_tree = {
 		id = VIN_Agreement_for_Democracy
 		icon = GFX_usa_50_allow_free_elections
 		cost = 5.6
-		relative_position_id = VIN_Ho_Chi_Minh_Promises
 		prerequisite = {
 			focus = VIN_Ho_Chi_Minh_Promises
 		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
 		x = 0
-		y = 1
+		y = 22
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_stability = 0.05
@@ -2014,12 +2561,12 @@ focus_tree = {
 		id = VIN_Cultural_Liberalization
 		icon = GFX_GDR_Liberalize_Media_Censorship_Laws
 		cost = 5.6
-		relative_position_id = VIN_Let_Hundred_Flowers_Bloom
 		prerequisite = {
 			focus = VIN_Let_Hundred_Flowers_Bloom
 		}
-		x = 2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 7
+		y = 13
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			if = {
@@ -2027,18 +2574,23 @@ focus_tree = {
 				set_temp_variable = { policy_target_temp = 4 }
 				swap_lgbt_ideas = yes
 			}
+			if = {
+				limit = { check_variable = { current_media_policy = 2 } }
+				set_temp_variable = { policy_target_temp = 3 }
+				swap_media_ideas = yes
+			}
 		}
 	}
 	focus = {
 		id = VIN_People_Speak_We_Listen
 		icon = GFX_SOV_Acceleration_of_Scientific_and_Technical_Progress_in_the_National_Economy
 		cost = 5.6
-		relative_position_id = VIN_Cultural_Liberalization
 		prerequisite = {
-			focus = VIN_Cultural_Liberalization
+			focus = VIN_Let_Hundred_Thoughts_Contend
 		}
-		x = 0
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 6
+		y = 15
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = { id = VIN_Nhan_Van_Giai_Pham.10 }
@@ -2048,83 +2600,61 @@ focus_tree = {
 		id = VIN_The_New_Poetry_Movement
 		icon = GFX_Music_and_science
 		cost = 5.6
-		relative_position_id = VIN_People_Speak_We_Listen
 		prerequisite = {
-			focus = VIN_People_Speak_We_Listen
+			focus = VIN_Let_Hundred_Flowers_Bloom
 		}
-		x = 0
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 5
+		y = 13
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_Nhan_Van_Giai_Pham.9
 		}
 	}
 	focus = {
-		id = VIN_Two_Thousand_Years_of_History
-		icon = GFX_Begin_the_Literacy_Campaign
+		id = VIN_Let_Hundred_Thoughts_Contend
+		icon = GFX_generic_focus_politics_hammer_and_sickle_wreath
 		cost = 5.6
-		relative_position_id = VIN_The_New_Poetry_Movement
 		prerequisite = {
 			focus = VIN_The_New_Poetry_Movement
 		}
-		x = 0
-		y = 1
+		prerequisite = {
+			focus = VIN_Cultural_Liberalization
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 6
+		y = 14
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
+			news_event = VIN_Nhan_Van_Giai_Pham.101
+			add_popularity = {
+				ideology = communism
+				popularity = -0.2
+			}
 			increase_education_rate = yes
 			add_stability = 0.05
 		}
 	}
 	focus = {
-		id = VIN_Across_the_Spectrum
-		icon = GFX_break_peoples_daily
+		id = VIN_Land_Reform_Du_Luat_197_HL
+		icon = GFX_VIN_Land_Reform_Du_Luat_197_HL
 		cost = 5.6
-		relative_position_id = VIN_Agreement_for_Democracy
-		prerequisite = {
-			focus = VIN_Double_Down_on_De_Stalinzation
-			focus = VIN_Agreement_for_Democracy
-		}
-		prerequisite = {
-			focus = VIN_Two_Thousand_Years_of_History
-		}
-		x = 0
-		y = 2
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			add_popularity = {
-				ideology = communism
-				popularity = -0.2
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Pol_Ho_Path_branch_tt
+				NOT = { has_country_flag = VIN_Danh_Coup_Succeeded }
 			}
 		}
-	}
-	focus = {
-		id = VIN_Let_Hundred_Thoughts_Contend
-		icon = GFX_generic_focus_politics_hammer_and_sickle_wreath
-		cost = 5.6
-		relative_position_id = VIN_Across_the_Spectrum
 		prerequisite = {
-			focus = VIN_Across_the_Spectrum
+			focus = VIN_Retain_Viet_Cach
+			focus = VIN_Disband_Viet_Cach
 		}
-		x = 0
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			news_event = VIN_Nhan_Van_Giai_Pham.101
-		}
-	}
-	focus = {
-		id = VIN_Land_Reform_Du_Luat_197_HL
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -11
+		y = 11
 		available = {
 			date > 1953.12.4
 		}
-		icon = GFX_VIN_Land_Reform_Du_Luat_197_HL
-		cost = 5.6
-		relative_position_id = VIN_Dai_Hoi_II
-		prerequisite = {
-			focus = VIN_Dai_Hoi_II
-		}
-		x = 0
-		y = 1
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			news_event = VIN_Land_Reform.100
@@ -2134,16 +2664,22 @@ focus_tree = {
 		id = VIN_Follow_Maos_Advice
 		icon = GFX_VIN_Follow_Maos_Advice
 		cost = 3.5
-		relative_position_id = VIN_Land_Reform_Du_Luat_197_HL
 		prerequisite = {
 			focus = VIN_Land_Reform_Du_Luat_197_HL
 		}
 		mutually_exclusive = {
 			focus = VIN_Follow_a_Flexible_Path
 		}
-		x = -4
-		y = 1
-		ai_will_do = { base = 1 modifier = { factor = 0.5 is_historical_focus_on = yes } }
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -8
+		y = 12
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_stability = 0.05
@@ -2165,12 +2701,12 @@ focus_tree = {
 		id = VIN_Nghi_Quyet_So_09_NQ_TW
 		icon = GFX_VIN_Nghi_Quyet_So_09_NQ_TW
 		cost = 3.5
-		relative_position_id = VIN_Follow_Maos_Advice
 		prerequisite = {
 			focus = VIN_Follow_Maos_Advice
 		}
-		x = -2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -9
+		y = 13
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_Land_Reform.1
@@ -2180,12 +2716,12 @@ focus_tree = {
 		id = VIN_Speed_Up_Communization_Reform
 		icon = GFX_VIN_Speed_Up_Communization_Reform
 		cost = 3.5
-		relative_position_id = VIN_Follow_Maos_Advice
 		prerequisite = {
 			focus = VIN_Follow_Maos_Advice
 		}
-		x = 2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -7
+		y = 13
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			every_owned_state = {
@@ -2199,15 +2735,12 @@ focus_tree = {
 		id = VIN_The_Next_Step_of_Revolution
 		icon = GFX_VIN_The_Next_Step_of_Revolution
 		cost = 3.5
-		relative_position_id = VIN_Speed_Up_Communization_Reform
 		prerequisite = {
-			focus = VIN_Speed_Up_Communization_Reform
+			focus = VIN_Ignore_Village_Lynchings
 		}
-		prerequisite = {
-			focus = VIN_Nghi_Quyet_So_09_NQ_TW
-		}
-		x = -2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -8
+		y = 15
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_political_power = 75
@@ -2220,22 +2753,29 @@ focus_tree = {
 			add_to_variable = { VIN_M_SDM_MRC = 0.025 tooltip = operation_make_resistance_contacts_outcome_tt }
 			add_to_variable = { VIN_M_SDM_MS = 0.025 tooltip = mobilization_speed_tt }
 			force_update_dynamic_modifier = yes
+			set_country_flag = Unlocked_First_Five_Year_Plan_VIN
 		}
 	}
 	focus = {
 		id = VIN_Follow_a_Flexible_Path
 		icon = GFX_VIN_Follow_a_Flexible_Path
 		cost = 3.5
-		relative_position_id = VIN_Land_Reform_Du_Luat_197_HL
 		prerequisite = {
 			focus = VIN_Land_Reform_Du_Luat_197_HL
 		}
 		mutually_exclusive = {
 			focus = VIN_Follow_Maos_Advice
 		}
-		x = 4
-		y = 1
-		ai_will_do = { base = 1 modifier = { factor = 3 is_historical_focus_on = yes } }
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -14
+		y = 12
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
+		}
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_stability = 0.05
@@ -2265,12 +2805,12 @@ focus_tree = {
 		id = VIN_Permit_Class_Collaborations
 		icon = GFX_VIN_Permit_Class_Collaborations
 		cost = 3.5
-		relative_position_id = VIN_Follow_a_Flexible_Path
 		prerequisite = {
 			focus = VIN_Follow_a_Flexible_Path
 		}
-		x = -2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -15
+		y = 13
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			country_event = VIN_Land_Reform.3
@@ -2280,12 +2820,12 @@ focus_tree = {
 		id = VIN_Decrease_Collectivization_Process
 		icon = GFX_VIN_Decrease_Collectivization_Process
 		cost = 3.5
-		relative_position_id = VIN_Follow_a_Flexible_Path
 		prerequisite = {
 			focus = VIN_Follow_a_Flexible_Path
 		}
-		x = 2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -13
+		y = 13
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			every_owned_state = {
@@ -2298,15 +2838,12 @@ focus_tree = {
 		id = VIN_A_Bountiful_Harvest
 		icon = GFX_VIN_A_Bountiful_Harvest
 		cost = 3.5
-		relative_position_id = VIN_Decrease_Collectivization_Process
 		prerequisite = {
-			focus = VIN_Decrease_Collectivization_Process
+			focus = VIN_Protect_Patriotic_Landowners
 		}
-		prerequisite = {
-			focus = VIN_Permit_Class_Collaborations
-		}
-		x = -2
-		y = 1
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -14
+		y = 15
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			add_stability = 0.05
@@ -2315,52 +2852,54 @@ focus_tree = {
 				idea = VIN_LR_Bountiful_Harvest
 				days = 730
 			}
+			set_country_flag = Unlocked_First_Five_Year_Plan_VIN
 		}
 	}
 	focus = {
 		id = VIN_The_Successor_Question
 		icon = GFX_Ho_Chi_Minh_Icon
 		cost = 5.6
-		relative_position_id = VIN_Every_Writer_is_a_Soldier
-		prerequisite = {
-			focus = VIN_Every_Writer_is_a_Soldier
-			focus = VIN_Let_Hundred_Thoughts_Contend
+		allow_branch = {
+			custom_trigger_tooltip = {
+				tooltip = VIN_Pol_Ho_Path_branch_tt
+				NOT = { has_country_flag = VIN_Danh_Coup_Succeeded }
+			}
 		}
-		x = 4
-		y = 1
+		prerequisite = {
+			focus = VIN_A_Bountiful_Harvest
+			focus = VIN_The_Next_Step_of_Revolution
+		}
+		prerequisite = {
+			focus = VIN_People_Speak_We_Listen
+			focus = VIN_Of_Our_Pen_and_Bayonet
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 0
+		y = 16
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
-			country_event = VIN_Land_Reform.5
 		}
 	}
 	focus = {
 		id = VIN_The_Commissar
 		icon = GFX_VIN_The_Commissar
 		cost = 5.6
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = autocompleted_by_event
-				always = no
-			}
-		}
-		relative_position_id = VIN_The_Successor_Question
 		prerequisite = {
-			focus = VIN_The_Successor_Question
-		}
-		mutually_exclusive = {
-			focus = VIN_Our_Southern_Comrade
-		}
-		mutually_exclusive = {
-			focus = VIN_The_Face_of_the_Party
+			focus = VIN_Unity_for_Independence
 		}
 		mutually_exclusive = {
 			focus = VIN_The_Peoples_General
 		}
-		mutually_exclusive = {
-			focus = VIN_A_Radical_Choice
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -5
+		y = 18
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
 		}
-		x = -8
-		y = 1
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			set_country_flag = Nguyen_Chi_Thanh_Ascendant
@@ -2371,30 +2910,22 @@ focus_tree = {
 		id = VIN_Our_Southern_Comrade
 		icon = GFX_generic_focus_politics_annulled_charter
 		cost = 5.6
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = autocompleted_by_event
-				always = no
-			}
-		}
-		relative_position_id = VIN_The_Successor_Question
 		prerequisite = {
-			focus = VIN_The_Successor_Question
-		}
-		mutually_exclusive = {
-			focus = VIN_The_Commissar
+			focus = VIN_Under_Political_Discipline
 		}
 		mutually_exclusive = {
 			focus = VIN_The_Face_of_the_Party
 		}
-		mutually_exclusive = {
-			focus = VIN_The_Peoples_General
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 5
+		y = 18
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
 		}
-		mutually_exclusive = {
-			focus = VIN_A_Radical_Choice
-		}
-		x = -4
-		y = 1
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			set_country_flag = Le_Duan_Ascendant
@@ -2405,30 +2936,22 @@ focus_tree = {
 		id = VIN_The_Peoples_General
 		icon = GFX_VIN_The_Peoples_General
 		cost = 5.6
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = autocompleted_by_event
-				always = no
-			}
-		}
-		relative_position_id = VIN_The_Successor_Question
 		prerequisite = {
-			focus = VIN_The_Successor_Question
+			focus = VIN_Unity_for_Independence
 		}
 		mutually_exclusive = {
 			focus = VIN_The_Commissar
 		}
-		mutually_exclusive = {
-			focus = VIN_Our_Southern_Comrade
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = -7
+		y = 18
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
 		}
-		mutually_exclusive = {
-			focus = VIN_The_Face_of_the_Party
-		}
-		mutually_exclusive = {
-			focus = VIN_A_Radical_Choice
-		}
-		x = 0
-		y = 1
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			set_country_flag = Giap_Ascendant
@@ -2439,91 +2962,26 @@ focus_tree = {
 		id = VIN_The_Face_of_the_Party
 		icon = GFX_VIN_The_Face_of_the_Party
 		cost = 5.6
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = autocompleted_by_event
-				always = no
-			}
-		}
-		relative_position_id = VIN_The_Successor_Question
 		prerequisite = {
-			focus = VIN_The_Successor_Question
-		}
-		mutually_exclusive = {
-			focus = VIN_The_Commissar
+			focus = VIN_Under_Political_Discipline
 		}
 		mutually_exclusive = {
 			focus = VIN_Our_Southern_Comrade
 		}
-		mutually_exclusive = {
-			focus = VIN_The_Peoples_General
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 7
+		y = 18
+		ai_will_do = {
+			base = 1
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
+			}
 		}
-		mutually_exclusive = {
-			focus = VIN_A_Radical_Choice
-		}
-		x = 4
-		y = 1
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			set_country_flag = Truong_Chinh_Ascendant
 			custom_effect_tooltip = Truong_Chinh_Ascendant_TT
-		}
-	}
-	focus = {
-		id = VIN_A_Radical_Choice
-		icon = GFX_VIN_A_Radical_Choice
-		cost = 5.6
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = autocompleted_by_event
-				always = no
-			}
-		}
-		relative_position_id = VIN_The_Successor_Question
-		prerequisite = {
-			focus = VIN_The_Successor_Question
-		}
-		mutually_exclusive = {
-			focus = VIN_The_Commissar
-		}
-		mutually_exclusive = {
-			focus = VIN_Our_Southern_Comrade
-		}
-		mutually_exclusive = {
-			focus = VIN_The_Face_of_the_Party
-		}
-		mutually_exclusive = {
-			focus = VIN_The_Peoples_General
-		}
-		x = 8
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			set_country_flag = Le_Duc_Tho_Ascendant
-			custom_effect_tooltip = Le_Duc_Tho_Ascendant_TT
-		}
-	}
-	focus = {
-		id = VIN_Preparation_for_Industrialization
-		icon = GFX_Socialist_Rites
-		cost = 3.5
-		relative_position_id = VIN_The_Next_Step_of_Revolution
-		prerequisite = {
-			focus = VIN_The_Next_Step_of_Revolution
-			focus = VIN_A_Bountiful_Harvest
-		}
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = Indochina_War_Over
-				has_global_flag = Indochina_War_Over
-			}
-		}
-		x = 4
-		y = 1
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			set_country_flag = Unlocked_First_Five_Year_Plan_VIN
-			country_event = { id = VIN_Nhan_Van_Giai_Pham.1 days = 450 random_days = 60 }
 		}
 	}
 	focus = {
@@ -2963,21 +3421,29 @@ focus_tree = {
 	}
 	focus = {
 		id = VIN_Dai_Hoi_III
+		icon = GFX_generic_focus_politics_identity_papers
+		cost = 5.6
+		prerequisite = {
+			focus = VIN_The_National_Struggle
+			focus = VIN_The_Revolutionary_Struggle
+			focus = VIN_The_Strength_in_Our_Heart
+		}
+		mutually_exclusive = {
+			focus = VIN_The_Right_Path_to_Democratization
+		}
+		relative_position_id = VIN_Toan_Quoc_Khang_Chien
+		x = 1
+		y = 20
 		available = {
 			date > 1960.9.5
 		}
-		icon = GFX_generic_focus_politics_identity_papers
-		cost = 5.6
-		relative_position_id = VIN_The_Peoples_General
-		prerequisite = {
-			focus = VIN_The_Commissar
-			focus = VIN_Our_Southern_Comrade
-			focus = VIN_The_Peoples_General
-			focus = VIN_The_Face_of_the_Party
-			focus = VIN_A_Radical_Choice
+		ai_will_do = {
+			base = 10
+			modifier = {
+				factor = 0.1
+				is_historical_focus_on = no
+			}
 		}
-		x = 0
-		y = 2
 		completion_reward = {
 			indochina_struggle_vin_focus_standard = yes
 			if = {
@@ -3018,17 +3484,14 @@ focus_tree = {
 				custom_effect_tooltip = VIN_Dai_Hoi_III_Chinh_TT
 			}
 			else_if = {
-				limit = { has_country_flag = Le_Duc_Tho_Ascendant }
-				VIN_party_line_congress_organization = yes
-				add_popularity = {
-					ideology = communism
-					popularity = 0.05
-				}
-				if = {
-					limit = { country_exists = NLF }
-					NLF = { add_political_power = 50 }
-				}
-				custom_effect_tooltip = VIN_Dai_Hoi_III_Tho_TT
+				limit = { has_country_flag = Hoang_Quoc_Viet_Ascendant }
+				VIN_party_line_congress_class = yes
+				custom_effect_tooltip = VIN_Dai_Hoi_III_Hoang_TT
+			}
+			else_if = {
+				limit = { has_country_flag = Trade_Union_Collective_Ascendant }
+				VIN_party_line_congress_class = yes
+				custom_effect_tooltip = VIN_Dai_Hoi_III_Union_TT
 			}
 			if = {
 				limit = { NOT = { has_country_flag = VIN_Danh_Coup_Succeeded } }
@@ -3049,8 +3512,12 @@ focus_tree = {
 					VIN_set_general_secretary_truong_chinh = yes
 				}
 				else_if = {
-					limit = { has_country_flag = Le_Duc_Tho_Ascendant }
-					VIN_set_general_secretary_le_duc_tho = yes
+					limit = { has_country_flag = Hoang_Quoc_Viet_Ascendant }
+					VIN_set_general_secretary_hoang_quoc_viet = yes
+				}
+				else_if = {
+					limit = { has_country_flag = Trade_Union_Collective_Ascendant }
+					VIN_set_general_secretary_ho_chi_minh = yes
 				}
 			}
 		}
@@ -7837,82 +8304,6 @@ focus_tree = {
 					count = 2
 				}
 			}
-		}
-	}
-	focus = {
-		id = VIN_Chinese_Patronage
-		icon = GFX_moscow_approve
-		cost = 5.6
-		relative_position_id = VIN_1950_Trip_Beijing_Moscow
-		prerequisite = {
-			focus = VIN_1950_Trip_Beijing_Moscow
-			focus = VIN_1950_Trip_Nanking_Moscow
-		}
-		mutually_exclusive = {
-			focus = VIN_Soviet_Patronage
-		}
-		x = -2
-		y = 1
-		continue_if_invalid = yes
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = VIN_Chinese_Patronage_availability_tt
-				date > 1950.1.1
-				custom_trigger_tooltip = {
-					tooltip = VIN_Chinese_PRC_Victory_tt
-					has_global_flag = PRC_Victory
-				}
-				NOT = { has_global_flag = Indochina_War_Over }
-				NOT = { has_global_flag = geneva_conference_concluded }
-				check_variable = { global.Indochina_War_Active_Phase < 9 }
-			}
-		}
-		ai_will_do = {
-			base = 10
-			modifier = { factor = 100 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			custom_effect_tooltip = VIN_Chinese_Patronage_tt
-			vin_patronage_chinese_complete = yes
-		}
-	}
-	focus = {
-		id = VIN_Soviet_Patronage
-		icon = GFX_Soviet_Loans
-		cost = 5.6
-		relative_position_id = VIN_1950_Trip_Beijing_Moscow
-		prerequisite = {
-			focus = VIN_1950_Trip_Beijing_Moscow
-			focus = VIN_1950_Trip_Nanking_Moscow
-		}
-		mutually_exclusive = {
-			focus = VIN_Chinese_Patronage
-		}
-		x = -4
-		y = 1
-		continue_if_invalid = yes
-		available = {
-			custom_trigger_tooltip = {
-				tooltip = VIN_Soviet_Patronage_availability_tt
-				date > 1950.1.1
-				custom_trigger_tooltip = {
-					tooltip = VIN_Chinese_PRC_Victory_tt
-					has_global_flag = PRC_Victory
-				}
-				NOT = { has_global_flag = Indochina_War_Over }
-				NOT = { has_global_flag = geneva_conference_concluded }
-				check_variable = { global.Indochina_War_Active_Phase < 9 }
-			}
-		}
-		ai_will_do = {
-			base = 1
-			modifier = { factor = 0 is_historical_focus_on = yes }
-		}
-		completion_reward = {
-			indochina_struggle_vin_focus_standard = yes
-			custom_effect_tooltip = VIN_Soviet_Patronage_tt
-			vin_patronage_soviet_complete = yes
 		}
 	}
 }
