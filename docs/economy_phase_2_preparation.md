@@ -220,6 +220,37 @@ All four tradable native deficits cleared. These are country resource balances, 
 
 **Next test:** trace the electricity balance from generation through native industry to CG at both bookmarks. Compare domestic supply options against the same targets before selecting a scarcity policy. Test proportional rationing and realistic FX commitments before treating the matching results as a settlement design.
 
+### B9. Electricity: factory fulfilment versus spare fuel
+
+**Do not interpret B8's missing `coal` units as a generation shortfall.** `resource@coal` is a signed resource balance, not electricity delivered to factories. The installed `common/defines/00_defines.lua:24,627–632` selects coal, gives 9 energy per resource and 10 base energy per country, and scales consumption with factory count. `energy_ratio` reports factory fulfilment. Neither counter gives spare grid capacity.
+
+Two hands-off starts, normal trade at the first close. Country readings at 22:00 on 1 June 1949 and 1 February 1980:
+
+| Counter | 1949 | 1980 |
+|---|---:|---:|
+| Countries | 187 | 211 |
+| Produced / imported | 3,422 / 152 | 3,478 / 112 |
+| Offered / consumed | 1,995 / 477 | 2,029 / 497 |
+| Sum of signed balances | 1,096 | 1,049 |
+| Countries below full factory power | 6 | 5 |
+| Countries with factories, full power and zero balance | 102 | 130 |
+
+For every fully powered tag, production plus imports less offers and consumption equalled the logged balance. The exceptions were the underpowered tags. Next-morning saves recorded fractional unmet `energy_production_cost.need`; saved amounts matched logged consumption for 186/187 and 208/211 tags. Do not subtract native consumption again from `resource@coal`.
+**CG accounting.** `IC_Consumer_Goods.txt:1714–1728` starts its separate pool from production plus imports, before native consumption or export withholding. Recipe costs reduce that variable, not the engine balance. The 1949 USA reported 747 produced, 24 imported, 523 offered and 242 consumed: six spare. The CG calculation spent 120 and retained 651. Singapore spent one on paper with zero supply and full native power. This is overlapping accounting, not evidence of two engine debits. A mandatory second fuel bill for all CG would require a separately justified incremental load.
+**Live probes.** After the close, suppressed trade and varied the country coal cost by −1 and +1. US production went from 747 to 748 and 746 in both starts. The −1 adjustment added exactly one for only 120/186 and 135/211 comparable tags. Legacy compensation remained active and also reads that modifier (`IC_Trade_Scripted_Effects.txt:948–950`); the cause of divergent responses is unresolved. Raising and lowering factory consumption did not reliably refresh native usage: 1949 Soviet use moved from 105 to 209 and 54, while 1980 Soviet use stayed at 72. Do not infer immediate savings from a modifier tooltip.
+Capital construction raised saved renewable levels from 6 to 192 and 16 to 226. No matched country's production rose over the observation window. `00__societalbuildings.txt:79–154` gives renewable and fossil plants a local factory consumption reduction of 5% per level, nuclear 25% and fusion 75%. The experiment did not measure generation in MW.
+**Offline dispatch.** Freeze first-close CG targets and tiers, assume other inputs available, use the post-suppression balance before the cost probes. Protect native use first. The following compares the *additional* CG bill convention with hypothetical supply changes, not actual building yields. Transfers maximise whole units across reciprocal engine neighbours after reserving sellers' targets, without transit or losses. Neighbour status does not prove an interconnector.
+
+| Scenario | 1949 producing / 122 | 1980 producing / 117 | Remaining combined gap, 1949 / 1980 |
+|---|---:|---:|---:|
+| Domestic only | 45 | 43 | 123 / 125 |
+| One unit per neighbour link | 85 | 67 | 62 / 89 |
+| Unlimited direct links | 88 | 68 | 48 / 74 |
+| One extra local unit per deficit country | 114 | 108 | 40 / 48 |
+
+The local case adds 83/77 units; capped links move 61/36. These are not equal-cost investments. The flow maximises volume, not countries served. Under the 1980 link cap, basic-first gave 4,183 basic and 779 durable goods; proportional allocation with leftover units assigned basic-first gave 4,126 and 798. With no additional bill, 114/122 and 108/117 target countries already had full native power, including 69 and 65 with zero surplus.
+**Next test:** isolate compensation and trace whether native shortages already reduce the capacity feeding CG. Compare observed output against an unchanged control before applying any `energy_ratio` penalty. Keep metallurgical coal separate. Do not add another universal electricity cost or treat neighbour links as a live grid.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -282,4 +313,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
 
-**Next decision:** resolve the power and rationing questions in B8 before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** establish the native power-to-output response in B9 and test rationing under B8 before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
