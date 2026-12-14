@@ -184,6 +184,42 @@ An independent integer calculation matched all four outputs and five reservation
 Both games ran concurrently. The spans include intervening work and log buffering. Two samples with different trade activity cannot establish a speedup or price the future matching engine.
 **Next test:** supply unmet inputs through a non-paying shadow market with constrained sellers. Compare the same demand snapshots before and after imports, keep electricity separate from internationally tradable inputs, and measure the cost of matching. Do not use output floors to conceal missing supply.
 
+### B8. Shadow commodity market, February and March 1980
+
+Offline Python replay of B7's 211 and 210 country snapshots. No game balances changed. B7 did not record FX. Joined all tags to the **separate** Phase 1 `econ80_pre` (31 January) and `econ80_stable` (28 February) saves for reserve and price proxies. Each month starts independently with those reserves, without other holds. No credit, same-month recycling of receipts, shipping, sanctions or distance limits. This is an upper bound on access, not a forecast.
+
+Protect domestic industry and the inputs for the entire domestic CG target before offering surplus. February offers were 25,963 steel, 11,696 aluminium, 17,348 oil and 7,849 tungsten. Do not offer electricity or re-export imports. Match negative native balances first, then expand B7 production in category order. Give each buyer one native unit or one complete CG production increment per round, in tag order. Reject incomplete input bundles. Draw from the largest opening seller first until exhausted. Charge the incremental difference on each cumulative buyer/seller/item invoice at A1 prices, rounded to 0.001 X. Credit exactly the same amount.
+
+| Result | February | March |
+|---|---:|---:|
+| Buyers | 140 | 139 |
+| Bilateral item invoices | 247 | 246 |
+| Native deficit units filled, all four items | 1,237 | 1,231 |
+| Steel traded, including CG inputs | 370 | 376 |
+| Aluminium traded | 221 | 222 |
+| Oil traded | 672 | 661 |
+| Tungsten traded | 18 | 17 |
+| Total invoices, X | 1.663 | 1.597 |
+| Largest buyer debit as a share of reserves | 1.60% | 1.58% |
+
+All four tradable native deficits cleared. These are country resource balances, not verified deliveries to individual lines. No buyer exhausted its proxy reserves. The preliminary prices and access assumptions make the normal run a weak affordability test.
+
+| CG output | February isolated | February matched | March isolated | March matched |
+|---|---:|---:|---:|---:|
+| Basic | 3,423 | 3,679 | 3,317 | 3,572 |
+| Durable | 606 | 691 | 642 | 730 |
+| Vehicles | 139 | 160 | 161 | 183 |
+| Electronics | 181 | 194 | 193 | 205 |
+| Countries producing any CG | 32 | 43 | 32 | 43 |
+
+**Electricity:** 74 of 117 target countries still produced nothing each month. Removing only the domestic electricity constraint in the matched model met every target. That would require 115 and 114 additional whole electricity units respectively for CG across countries, excluding existing native power deficits. Electricity never traded. Verify the `coal` counter against actual power availability before changing generation or recipes.
+
+**Stress tests:** zero FX reproduced B7. Allowing only 0.1% of each reserve stock funded 607 and 626 native deficit units, with 34 CG producers each month. Limiting each seller to one unit per commodity filled 207 and 213 native units. Reversing buyer order under that cap changed the item quantities received by 104 and 90 buyers respectively. Do not use alphabetical priority in production.
+
+**Cost and checks:** median clearing time was 0.84 ms per month in both Python replays (seven batches of ten, excluding input preparation and validation). This does not measure HOI4 performance. All twelve scenarios reconciled bilateral payments, capacities, physical inputs, domestic production floors at B7 output and budget limits.
+
+**Next test:** trace the electricity balance from generation through native industry to CG at both bookmarks. Compare domestic supply options against the same targets before selecting a scarcity policy. Test proportional rationing and realistic FX commitments before treating the matching results as a settlement design.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -246,4 +282,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Disabled retains its native path.
 
-**Next decision:** assess the B7 shadow market before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** resolve the power and rationing questions in B8 before production cutover. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
