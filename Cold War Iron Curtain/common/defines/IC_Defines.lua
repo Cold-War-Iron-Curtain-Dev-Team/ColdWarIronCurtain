@@ -156,6 +156,8 @@ NDefines.NTechnology.MAX_TECH_SHARING_BONUS = 0.15 -- Max technology sharing bon
 NDefines.NTechnology.BASE_TECH_COST = 100 -- Multiplied by tech cost, then years ahead penalty
 
 NDefines.NTrade.RELATION_TRADE_FACTOR = 5 -- Trade factor is modified by Opinion value times this
+NDefines.NTrade.AUTO_IMPORT_DEFICIT_TOLERANCE = 1000000 -- engine auto-import never trades; CWIC uses Automate Trade (cwic_auto_import_native)
+NDefines.NTrade.AUTO_IMPORT_FUEL_TOPPING_START_RATIO = 0
 
 NDefines.NFocus.FOCUS_POINT_DAYS = 5 -- Each point takes a week
 NDefines.NFocus.MAX_SAVED_FOCUS_PROGRESS = 10 -- This much progress can be saved while not having a focus selected
