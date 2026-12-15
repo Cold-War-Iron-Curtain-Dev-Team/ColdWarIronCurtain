@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Next session:** [B17 household policy and long campaigns](economy_rework_handoff.md). B16 sized household orders from available inputs and removed idle holds. The reservation ceiling and fractional settlement still need a decision. B12b's trade cutover conditions still apply.
+**Next session:** [B18 receipts for input-starved countries](economy_rework_handoff.md). B17 ran basic-first household orders with a 70% construction floor for three years at both starts. It held basic coverage close to the 50% ceiling with more construction and no idle holds. Countries without inputs stayed at zero coverage for three years under gated trade. B12b's trade cutover conditions still apply.
 
 ## A. Accounting standard
 
@@ -637,6 +637,47 @@ R locked each civ for 61 days for orders of 0.09–0.26 IC and cost two of 24 pr
 
 **Next:** decide the AI household rule and its Q7 presets. Compare essential basic demand first with non-basic categories limited by a construction floor, a release trigger inside the month and settlement of accumulator balances. Run that rule against G and F over multi-year campaigns at both starts with debt service and completed investment. Trade cutover remains blocked by B12b.
 
+### B17. Basic-first orders over three years
+
+**Decision: use basic-first orders with a construction floor and accumulator locking as the AI baseline for further tests.** Against the 50% ceiling it kept basic coverage within 1–3 points worldwide and full for the USA, Canada and Sweden. It staffed 8–11% more construction, completed 10–16% more projects and never left a hold idle. Against the 20% ceiling it raised world basic coverage by seven to eight points for a 4–6% loss of construction staffing. The floor value is still a calibration candidate. The decisive gap is elsewhere: under gated trade, Singapore and Kuwait had no inputs and zero coverage for three years in every gated arm, against 98–100% live. Trade receipts must exist before cutover.
+
+**Method.** Same overlay and isolation as B16, extended to 1095 days from each bookmark, hands-off USA, run serially in the order 1949 B, G, F, L, then 1980 L, F, G, B, then 1980 F and B repeats. Checkpoints at days 15, 180, 365, 545, 730, 910 and 1090. No overlay errors in any `error.log`. Arm B:
+
+- Each close computes input-feasible units per category as in B16. Basic goods take the first claim on a household ceiling of 30% of civs (construction floor 70%). Durable goods, vehicles and electronics share the remainder pro rata. Points use the exact order.
+- Locking uses the B16 Q accumulator: lock `round(cumulative order − cumulative locks)`; the balance carries.
+- Fourteen days after the USA close, every country with an order recomputes it from current pools plus its material hold. If the order falls, the lock drops to the new order for the rest of the month and points use the mean of the two orders. The accumulator takes half of the change in order less half of the change in lock.
+
+G (20%) and F (50%) are the B16 arms with whole-factory locks rounded up and release only at close. L is live.
+
+**Results at day 1090.** World figures cover every country; coverage is the year-three mean of the monthly world average. Completions use the B16 proxy over 180-day checkpoints (a line disappears after reaching a point where its saved speed could finish it). Repeated 1980 arms show both runs.
+
+| 1949 | World staffed construction civs | Countries with unstaffed queues | USA staffed | Completions | World held civs | Max idle hold after first close | World basic coverage, year 3 | USA / CAN / SWE / RAJ basic coverage | ms/day, years 1 / 2 / 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| L | 925 | 50 | 193 | 247 | — | — | — | 84.1 / 83.5 / 100 / 80.6 | 620 / 655 / 633 |
+| B | 1079 | 45 | 202 | 274 | 277 | 0 | 52.5% | 100 / 100 / 100 / 80.9 | 598 / 584 / 600 |
+| G | 1128 | 48 | 213 | 299 | 237 | 4 | 44.0% | 79.4 / 58.9 / 98.5 / 45.2 | 600 / 597 / 664 |
+| F | 989 | 51 | 201 | 249 | 373 | 10 | 55.0% | 100 / 100 / 100 / 100 | 607 / 583 / 588 |
+
+| 1980 | World staffed construction civs | Countries with unstaffed queues | USA staffed | Completions | World held civs | Max idle hold after first close | World basic coverage, year 3 | USA / CAN / SWE / RAJ basic coverage | ms/day, years 1 / 2 / 3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| L | 849 | 73 | 188 | 228 | — | — | — | 86.6 / 95.5 / 100 / 68.7 | 747 / 629 / 622 |
+| B | 969, 970 | 65, 66 | 194 | 255, 260 | 274 | 0 | 52.5%, 52.2% | 100 / 100 / 100 / 74.2–77.8 | 719 / 738 / 733; 721 / 630 / 613 |
+| G | 1026 | 68 | 215 | 271 | 219 | 5 | 45.1% | 70.3 / 61.7 / 100 / 42.6 | 707 / 782 / 723 |
+| F | 895, 875 | 67, 69 | 192 | 225, 227 | 351–352 | 11–12 | 53.4–53.6% | 98.6–99.9 / 100 / 99.5–100 / 99.8 | 576 / 592 / 590; 703 / 709 / 731 |
+
+- **Coverage against construction.** B reached F's coverage everywhere except India, whose demand exceeded the 30% ceiling (74–81% against 100%). It staffed 9% more construction than F in 1949 and 8–11% more in 1980, and held 22–26% fewer civs. Completions were 10% (1949) and 12–16% (1980) above F, and 8% and 4–6% below G.
+- **Idle holds.** Rounding up left 4–12 civs idle at some later close in G and F; B left none. The world accumulator balance stayed at 11–17 IC-months in absolute terms across 173–212 countries (under 0.1 each), with no drift in year three.
+- **Mid-month release.** Fired 19–30 times per campaign. Every sampled instance was a small trim (0.3 IC for Canada, India and the USA), not a loss of inputs. A mid-month loss of inputs has not been observed in a sampled country.
+- **Input-starved countries.** Singapore and Kuwait had no steel for the whole campaign in every gated arm, never placed an order and ended at zero basic coverage. Live ended at 98–100%. Their construction stayed staffed.
+- **Solvency and debt.** In 1949 USA cash went negative in B (minimum −206) and G (−218), but not in F or live (minimum 0), and ended positive in all arms. Over three years USA debt fell from 6826 to 6563 (B), 6585 (G), 6383 (F) and 6397 (live). Sweden borrowed in B and G (debt 49 → 241), not in F or live. Every 1980 arm ended with the same USA and Canada debt (6386, 654) and no sampled country went negative. Each 1949 arm ran once, so these differences are leads, not results.
+- **Factories.** Gated world civilian factory counts were within 0.7% of each other (1949: 1273 → 1386–1391; 1980: 1286 → 1269–1277). Live counts include civs earned from trade and cannot be compared.
+- **Trade.** Gated arms had zero routes and zero lent CIC at all seven checkpoints. Live had 277–307 routes in 1949 and 339–389 in 1980.
+- **Timing.** The repeat F run (703–731 ms/day) was slower than the first (576–592) and the repeat B run faster (613–721). Year-on-year means moved by up to 125 ms within one run. No arm differs beyond this spread. The mid-month step runs once a month and was not timed separately.
+
+**Limitations.** One hands-off campaign per arm in 1949 and two for B and F in 1980. Hands-off AI only. The floor (70%) and the pro-rata split of non-basic goods were not varied. Demand still comes from startup calibration under legacy rules. The completion proxy infers completion from disappearance. The 1949 solvency and borrowing differences need repeats before attribution. No receipts reached input-starved countries, so recovery over a long campaign is untested.
+
+**Next:** give input-starved countries real receipts. Compare a domestic-first allocation of world steel or a scripted delivery contract against live imports for Singapore, Kuwait and a sample of other zero-input tags. Repeat 1949 B and F to test the USA cash and Swedish borrowing differences. Vary the floor (60, 70, 80%) for India-sized demand. Trade cutover remains blocked by B12b.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -699,4 +740,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** choose the household priority rule, ceiling and accumulator settlement from B16, then test them over multi-year campaigns. Trade cutover remains blocked on the B12b conditions above. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
+**Next decision:** provide receipts for input-starved countries under gated trade (B17), then calibrate the B17 construction floor. Trade cutover remains blocked on the B12b conditions above. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
