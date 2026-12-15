@@ -1,6 +1,6 @@
-# Economy rework: B15 recovery follow-up
+# Economy rework: B17 household policy and long campaigns
 
-**First action on `econ-ic-rework`: test input-feasible household orders against the [B15 comparisons](economy_phase_2_preparation.md#b15-ai-and-performance).** At both starts, forcing a one-factory minimum stopped construction in Singapore and Kuwait without improving coverage. Release unusable reservations, test recovery when materials return and compare funded public works. Repeat timings serially in alternating order. Use disposable overlays. Do not reset to development or change production. Phase 2 is still in preparation.
+**First action on `econ-ic-rework`: choose the AI household rule from [B16](economy_phase_2_preparation.md#b16-input-feasible-household-orders) and test it over multi-year campaigns at both starts.** Input-feasible orders removed idle holds and kept Singapore and Kuwait building. The ceiling decides coverage against construction: 20% kept construction but left coverage near 60%; 50% reached about 95% but cut world construction staffing by a fifth. Compare a basic-first rule with a construction floor, release inside the month and accumulator settlement. Use disposable overlays. Do not reset to development or change production. Phase 2 is still in preparation.
 
 Read [Phase 2 preparation](economy_phase_2_preparation.md) B6, B8, B11, B12b and D first, then [the specification](economy_industrial_capacity_spec.md) §§3, 5–8 and 10.0. Use the [Phase 1 audit](economy_phase_1_audit.md) for baseline saves and the [interface handoff](economy_phase_1_5_handoff.md) for presentation. Paths below are relative to `Cold War Iron Curtain/` unless noted. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting.
 
@@ -9,6 +9,18 @@ Read [Phase 2 preparation](economy_phase_2_preparation.md) B6, B8, B11, B12b and
 The team approved retiring Disabled. [Q7](economy_industrial_capacity_spec.md#8-monthly-order-migration-and-performance) now requires one simulated economy with Manual, Assisted and Automated controls. Assisted is a proposed default, not a settled lobby setting. Global changes are eligible for comparison. Keep the live rule intact until replacement controls, caller migration and save policy pass review. B11 selects the hybrid for testing, not release.
 
 A developer proposed an API with vanilla fallbacks. The content API is now part of §10.0 for all controllers. It abstracts calls from focuses, events and decisions, not engine-owned construction, history, defines or autonomous trade. Start with a caller inventory for Finance and Trade, not an extra simulation or a second set of wrappers.
+
+## B16 result: size orders from inputs
+
+[B16 evidence](economy_phase_2_preparation.md#b16-input-feasible-household-orders): 36 isolated 138-day sessions at both starts. B12b gates, the B14 single charge and the B11 hybrid were active in every arm except live. Each close, the order was the lesser of demand and input-feasible units, priced in points at that close's power factor. Recomputing it released orders whose inputs had gone. This is an imposed AI rule in a disposable overlay, not a Q7 controller or production behaviour.
+
+- Single (20% fixed) left 40–44 civs in 28–32 countries reserved for nothing at every close. Feasible orders had none after the first close.
+- Same 20% ceiling: USA staffing unchanged (213), more basic goods and higher coverage than Single. 50% ceiling: about 95% coverage for the USA, Canada and Sweden, but world staffed construction fell 24% (1949) and 19% (1980) against Single.
+- Recovery: an order appeared at the first close after materials arrived, goods followed at the next close, and release came at the first close after they left (14–25 idle days). Rounding Singapore's 0.225 IC order up took its only civ for 61 days. An accumulator delivered the same goods without stopping construction but left 0.18–0.48 IC-months unsettled.
+- Funded public works raised Singapore's infrastructure from two to six with no construction factory. Gated runs had zero export routes and zero lent CIC at every checkpoint.
+- Timing stayed within run-to-run noise: 575–638 ms/day over 104 steady days, closes 988–1105 ms. Two slow 1980 first windows did not reproduce in repeats.
+
+Open: ceiling and priority rule, release inside the month, settlement of accumulator balances, startup demand calibration without the legacy estimator, human and Assisted controls, and campaigns longer than 138 days.
 
 ## B14 result: charge households once
 
@@ -36,6 +48,8 @@ The previous overlays, logs and saves were disposable and removed. Do not assume
 - Run from the game directory using bubblewrap: read-only `/`, private `/dev` and `/proc`, writable scratch root, and **bind the scratch profile over the real absolute `~/.local/share/Paradox Interactive/Hearts of Iron IV` path**. Use private HOME, cache and runtime, unset host Wayland/Sway variables, use the nested DISPLAY, dummy audio and game library path. Launch `hoi4 -hands_off -start_tag=USA -start_speed=5 -force_text_save`. Verify the profile inode under `/proc/<pid>/root` matches the scratch profile. Never launch unisolated or stop unrelated game processes.
 - In the overlay use `on_daily_USA` for a day counter and per-country logs. Instrument the actual monthly owner in country scope; `ROOT` inside a USA loop is not the sampled country. Day 1 is the bookmark date; the June/February close previously read day 9/31 before the daily increment. Key by date and marker. Use test cases with `success = { always = no }` and `fail` on selected USA counter values to generate deliberate `TEST_FAIL_*.hoi4` plaintext checkpoints the following morning. Set `last_date` past the last window. Budget roughly 120 MB per save. Check overlay errors and log completion markers, then stop only verified sandbox PIDs and remove scratch data after reconciliation.
 
+**B16 harness notes.** `-start_speed=5` left the game at speed 1 (2 s per game hour, 48 s per day). Set `NDefines.NGame.GAME_SPEED_SECONDS = { 0.0, 0.0, 0.0, 0.0, 0.0 }` in the overlay to run unbound. On this host the headless output throttled vsynced GL to about 1 FPS. Run Sway with `WLR_RENDERER=gles2` on the AMD render node (`WLR_RENDER_DRM_DEVICE=/dev/dri/renderD129`). Give the sandbox only the NVIDIA device nodes and `renderD128`, and set `__GLX_VENDOR_LIBRARY_NAME=nvidia` and `__GL_SYNC_TO_VBLANK=0`. Each 138-day run then took about 170 s, including load. The `on_startup` effect has no scope; wrap it in a country scope. Global variables use `set_variable = { global.x = ... }`. The day-1 test counter starts at 0 so that the bookmark date logs as day 1. Construction lives in `countries.<TAG>.production.general_lines.building` and trade routes in `countries.<TAG>.resources.export`, not `exported`. Plaintext saves contain column-0 braces, so parse by brace counting, not indentation. The disposable B16 scripts may remain under `~/b16/kit`; verify them before reuse.
+
 For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a private `/dev` exposing only the required render node if software rendering is too slow. Verify the nested display and profile mount before sending input. A scratch `continue_game.json` pointing to the shortage checkpoint and Singleplayer → Continue worked for reload; check the loaded date and counter, not just the launch arguments.
 
 ## Remaining experiments
@@ -44,7 +58,7 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 |---|---|
 | Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
 | CG conversion gate | Migrate B14's modifier sources and readers, preserve content benefits and verify staffing after live transitions before changing production. |
-| B15 follow-up | Repeat the measured windows and extend to long campaigns. Test recovery, debt service and investment completions. Direct and delegated orders matched at close. Delegated orders survived player-to-AI reload; production presets, Assisted, overrides and multiplayer still need testing. |
+| B17 household policy | Choose the ceiling and priority rule, then add release inside the month and accumulator settlement. Run multi-year campaigns at both starts and measure debt service, completed investment and coverage after recovery. Direct and delegated orders matched at close. Delegated orders survived player-to-AI reload; production presets, Assisted, overrides and multiplayer still need testing. |
 
 Record results, limitations and next decision in the [preparation log](economy_phase_2_preparation.md). Keep native settlement authoritative until delivery and exclusivity pass. No production rule change follows automatically from a successful experiment.
 

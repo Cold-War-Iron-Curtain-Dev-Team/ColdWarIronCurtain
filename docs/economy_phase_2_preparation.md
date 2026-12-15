@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Next session:** [B15 recovery follow-up](economy_rework_handoff.md). Fixed household shares failed. B12b's trade cutover conditions still apply.
+**Next session:** [B17 household policy and long campaigns](economy_rework_handoff.md). B16 sized household orders from available inputs and removed idle holds. The reservation ceiling and fractional settlement still need a decision. B12b's trade cutover conditions still apply.
 
 ## A. Accounting standard
 
@@ -559,6 +559,84 @@ Singapore had -6 steel and produced zero basic goods even with 25 points. The ex
 
 Reloaded player saves under AI (`is_ai = yes`). The 6 January 1980 save resumed on counter six before the retry; February closed once. The 24 June 1949 save resumed on counter 33 after one close; July raised the count to two. Both retained one order and 50 held. This proves persistence for this fixture only. Assisted acceptance, real budget changes, mixed delegation, overrides, multiplayer handover and long campaigns remain unverified. There is no production Q7 controller in this comparison.
 
+### B16. Input-feasible household orders
+
+**Decision: carry input-feasible orders forward. Do not choose a ceiling or ship a controller yet.** Sizing each month's household order from the inputs actually available removed every idle hold after the first close and kept Singapore and Kuwait building. The ceiling sets the balance between coverage and construction. That is a Q7 controller policy, not a test result. Rounding a fractional order up to a whole factory cost Singapore and Kuwait their only civ for a quarter of one; an accumulator kept them building. Production is unchanged.
+
+**Method.** 36 analysed isolated sessions under HOI4 1.20.2, 138 days each, hands-off USA, run serially. Each run verified the scratch profile mount. Discarded three earlier 1949 runs: countries without inputs never calibrated demand, reported zero demand and kept legacy points. All gated arms shared these settings:
+
+- B12b source neutralisation: positive or variable `min_export`, subject and targeted trade factors set to zero in 33 overlay files. The twelve `create_import` sites were gated, `resource.1250` no longer granted compensation, and `min_export = -1` was applied to every country and each new tag daily.
+- B14 single charge: all 21 expected-value assignments and both native minima set to zero. Only reserved IC entered `Actual_Civilian_Factories`. Reservations used `civilian_factory_use`.
+- B11 hybrid: points scaled once by `0.8 + 0.2 × energy_ratio`. Removed the CG electricity recipes and all output floors. Each category was capped by `resource@X` plus the previous hold for steel, aluminium, oil and tungsten. Each material's aggregate bill was rounded up once and held through `country_resource_cost_*`. Units were floored after output factors, and only the rounding remainder carried as points.
+- Startup calibration kept the legacy estimator for the two startup ticks only. Without inputs it anchored on half of planned output, matching the live floor.
+
+| Arm | Household order |
+|---|---|
+| L | Live, untouched |
+| S | Single: 20% of day-two gross civs, rounded, fixed (B15 reconstruction) |
+| A | Adjusted: S, then 40% with a minimum of one on day 46 (B15 reconstruction) |
+| G | Feasible: each close, order the lesser of demand and input-feasible units, price them in points and convert to IC at that close's power factor. Lock the order rounded up. Ceiling 20% of civs. |
+| F | Feasible, ceiling 50% |
+| R | F plus a Singapore/Kuwait material fixture on days 46–105 and funded Singapore public works |
+| Q | R, with locking by accumulator: lock `round(cumulative order − cumulative locks)` |
+
+The feasible order filled basic, durable, vehicles and then electronics from shared pools, retained the category gates and split points by the order's own mix. Each close recomputed it, which also released any order whose inputs had gone. The AI received no supply grants outside R and Q.
+
+**Results at day 135.** Staffing and routes come from saved construction lines; cash comes from daily logs. Project advances count sampled-country intervals in which a matched construction ID gained work.
+
+| 1949 | n | ms/day, first 26 | ms/day, all 104 | Median close ms | USA staffed civs | World staffed construction civs | Countries with unstaffed queues | USA cash | Advances / 24 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| L | 1 | 657 | 636 | 988 | 176 | 738 | 67 | 12.0 | 24 |
+| S | 4 | 625 | 619 | 1009 | 213 | 921 | 62.5 | 4.0 | 24 |
+| A | 1 | 615 | 606 | 1009 | 160 | 620 | 98 | 5.8 | 18 |
+| G | 4 | 626 | 626 | 1025 | 213 | 915 | 69 | 4.0 | 24 |
+| F | 4 | 622 | 620 | 1021 | 175 | 698 | 72 | 8.4 | 24 |
+| Q | 1 | 630 | 617 | 1024 | 176 | 742 | 66 | 8.4 | 24 |
+
+| 1980 | n | ms/day, first 26 | ms/day, all 104 | Median close ms | USA staffed civs | World staffed construction civs | Countries with unstaffed queues | USA cash | Advances / 24 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| L | 1 | 614 | 607 | 1094 | 177 | 756 | 89 | 708.7 | 24 |
+| S | 6 | 586 | 584 | 1091 | 214 | 873 | 80.5 | 692.4 | 24 |
+| A | 1 | 610 | 602 | 1105 | 160 | 601 | 123 | 697.0 | 18 |
+| G | 4 | 589 | 583 | 1094 | 213 | 880 | 83 | 699.1 | 24 |
+| F | 6 | 622 | 591 | 1087 | 173 | 711 | 84 | 711.7 | 24 |
+| Q | 1 | 582 | 575 | 1073 | 173 | 732 | 81 | 713.7 | 24 |
+
+Basic coverage, USA / Singapore / Canada / Sweden / India / Kuwait:
+
+| Arm | 1949 | 1980 |
+|---|---|---|
+| L | 99.5 / 100 / 95.3 / 100 / 99.9 / 87.5 | 100 / 100 / 100 / 100 / 95.9 / 100 |
+| S | 74.4 / 3.1 / 33.2 / 26.4 / 31.1 / 3.1 | 78.5 / 6.2 / 60.0 / 45.5 / 32.5 / 6.2 |
+| A | 91.7 / 3.1 / 60.8 / 43.0 / 55.1 / 3.1 | 91.6 / 6.2 / 86.2 / 74.7 / 56.5 / 6.2 |
+| G | 58.1 / 3.1 / 45.5 / 63.0 / 35.3 / 3.1 | 59.2 / 6.2 / 47.1 / 88.9 / 35.9 / 6.2 |
+| F | 96.9 / 3.1 / 96.9 / 96.2 / 84.0 / 3.1 | 93.8 / 6.2 / 93.8 / 93.8 / 79.8 / 6.2 |
+| R, Q | 96.9 / 53.1 / 96.9 / 96.2 / 84.0 / 36.4 | 93.8 / 56.2 / 93.8 / 93.8 / 79.8 / 39.6 |
+
+- **Idle holds.** At every close Single held 239–241 civs worldwide, of which 40–44 civs in 28–32 countries produced nothing. G and F idled 2–5 civs in one or two countries at the first close, before the first order had read pools, and none at any later close. G held 227–236 civs, F 425–462. At the last close G produced 2,449–2,791 basic units, Single 2,305–2,474 and F 4,834–5,863.
+- **Construction.** G kept Single's USA staffing (213) and world staffing within 1%. F cut world staffed construction by 24% in 1949 and 19% in 1980 against Single, and by 5–6% against live. A reproduced B15 Adjusted: USA 160 staffed at both starts, and Singapore and Kuwait lost their only staffed civ from day 46 with no coverage gain.
+- **Singapore and Kuwait without inputs.** Feasible orders were zero and their one civ stayed on construction in G and F at both starts. Coverage stayed at the starting shortage; gated trade removed imports, so only R and Q tested receipts.
+- **B15 comparison.** L came within 0.03 of B15's live 1949 USA cash and debt (12.00 / 6743.15 against 12.03 / 6743.12) and matched its 1980 debt (7388.04). S matched B15 Single's USA staffing (213/214) and came close to its 1980 cash (692.4 against 691.72), but not its coverage: Sweden had 26.4% against 44.5% in 1949. The reconstruction differs in hold and rounding details. Compare arms within B16, not against B15's tables.
+
+**Recovery.** The fixture granted Singapore and Kuwait 12 steel, six aluminium, six oil and two tungsten from day 46 and removed it on day 106. Same sequence at both starts:
+
+1. The day 47 counters showed the materials (Singapore steel −6 → 8, Kuwait −1 → 15).
+2. The next close ordered 0.225 IC for Singapore in 1949 (0.26 in 1980) and 0.09 for Kuwait. R locked one civ each, taking their only construction staff.
+3. The following close produced five basic goods for Singapore in 1949 (four basic, one durable in 1980) and two for Kuwait. Steel bills were 0.15 and 0.06, held as one unit each.
+4. After removal the order stayed held until the next close: 25 idle days in 1949, 14 in 1980. That close produced nothing, released both orders and returned the civ to construction. These were the only idle holds in any feasible run after the first close.
+
+R locked each civ for 61 days for orders of 0.09–0.26 IC and cost two of 24 project advances. Q delivered the same goods and kept 24 of 24 advances. In 1949 it never locked either civ and ended with 0.45 and 0.18 IC-months still owed. In 1980 it locked Singapore for 30 days, ending 0.48 overpaid, and never locked Kuwait. The accumulator bounds the difference at half a factory-month, but the balance stays open: settle it on release or carry it; do not forgive it.
+
+**Public works.** Singapore paid 0.016 on day 3 for four infrastructure levels (cash 5.000 → 4.984 in 1980). Progress advanced 0.05 per controlled day. State 336 went from level 2 to 6 by day 90 at both starts, including the month R reserved its only civ. No construction factory took part.
+
+**Trade, solvency and investment.** Corrected route counts, which use `resources.export` records, cover the 22 later sessions. Every gated session had zero export routes and zero lent CIC at all five checkpoints. Live had 268–289 routes lending 417–488 CIC in 1949 and 310–339 lending 473–533 in 1980. Earlier sessions read the wrong block and do not count as evidence. USA cash reached zero in 1949 in every arm, including live, then recovered; no sampled country reached zero in 1980. Debt was identical across gated arms. Completion proxy: construction lines that disappeared between 30-day checkpoints after reaching a point where saved speed could finish them within three months. It gave 8.5 (F), 10.8 (G) and 11 (S) worldwide in 1949 and 10, 13 and 12 in 1980, against live's 12 and 11. This is not verified investment or return.
+
+**Timing.** Order rotated through S/F/G triples, then F, S, S, F in 1980. Steady 104-day means were 606–638 ms/day in 1949 and 575–609 in 1980 across all arms, and median closes were 988–1105 ms. Two 1980 F runs had first-window means of 687 and 682 ms. Their slow days were contiguous and fell on different dates (30–33, 21–23), and their later windows matched the other runs. Two further F repeats (594 and 588 ms) did not reproduce it, and an S repeat had a comparable later spike (603 ms over 104 days). Treat these as host noise. No arm differed beyond run-to-run spread. Times cover whole game days, not the order calculation alone.
+
+**Limitations.** Release only happens at a monthly close. The ceilings are arbitrary. L, A, R and Q ran once per start. The AI was hands-off with no human player, Assisted acceptance, overrides or multiplayer. Each run covered 138 days, not a long campaign. Demand still depends on startup calibration under legacy rules. The recovery fixture is a synthetic grant to two AI tags, not a trade receipt.
+
+**Next:** decide the AI household rule and its Q7 presets. Compare essential basic demand first with non-basic categories limited by a construction floor, a release trigger inside the month and settlement of accumulator balances. Run that rule against G and F over multi-year campaigns at both starts with debt service and completed investment. Trade cutover remains blocked by B12b.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -621,4 +699,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** repeat B15 with input-feasible household orders and measured recovery. Trade cutover remains blocked on the B12b conditions above. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
+**Next decision:** choose the household priority rule, ceiling and accumulator settlement from B16, then test them over multi-year campaigns. Trade cutover remains blocked on the B12b conditions above. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
