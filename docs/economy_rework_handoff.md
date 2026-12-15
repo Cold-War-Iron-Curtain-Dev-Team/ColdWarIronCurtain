@@ -1,8 +1,8 @@
-# Economy rework: resume at B12b
+# Economy rework: resume at B14
 
-**First action: close the B12 purchase leaks in disposable B12b runs on `econ-ic-rework`.** Use disposable overlays. Do not reset to development or change production during these trials. Phase 1 is complete. Draft 04 has initial owner support; Draft 05 moves it into native-sized windows, and more interface feedback is pending. Phase 2 is still in preparation.
+**First action: isolate native CG deductions for B14 on `econ-ic-rework`.** Recreate the dated B13 controls before changing any law, idea or building. Use disposable overlays. Do not reset to development or change production during these trials. Phase 1 is complete. Draft 04 has initial owner support; Draft 05 moves it into native-sized windows, and more interface feedback is pending. Phase 2 is still in preparation.
 
-Read [Phase 2 preparation](economy_phase_2_preparation.md) B6, B8, B11, B12 and D first, then [the specification](economy_industrial_capacity_spec.md) §§3, 5–8 and 10.0. Use the [Phase 1 audit](economy_phase_1_audit.md) for baseline saves and the [interface handoff](economy_phase_1_5_handoff.md) for presentation. Paths below are relative to `Cold War Iron Curtain/` unless noted. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting.
+Read [Phase 2 preparation](economy_phase_2_preparation.md) B6, B8, B11, B12b and D first, then [the specification](economy_industrial_capacity_spec.md) §§3, 5–8 and 10.0. Use the [Phase 1 audit](economy_phase_1_audit.md) for baseline saves and the [interface handoff](economy_phase_1_5_handoff.md) for presentation. Paths below are relative to `Cold War Iron Curtain/` unless noted. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting.
 
 ## Decision carried forward
 
@@ -10,11 +10,17 @@ The team approved retiring Disabled. [Q7](economy_industrial_capacity_spec.md#8-
 
 A developer proposed an API with vanilla fallbacks. The content API is now part of §10.0 for all controllers. It abstracts calls from focuses, events and decisions, not engine-owned construction, history, defines or autonomous trade. Start with a caller inventory for Finance and Trade, not an extra simulation or a second set of wrappers.
 
-## B12 result: no trade cutover
+## B13 result: native queues work, net capacity still needs measurement
 
-[The B12 runs](economy_phase_2_preparation.md#b12-trade-isolation-and-physical-receipts) isolated the signed steel fixture but not the full market. High trade cutoff plus zero AI trade fraction still allowed human coal orders and automatic CG routes. Do not ship those defines. One 1980 route survived offer suppression. A newly released subject briefly lacked the modifier. Native embargo alone failed to block a new hold; the bilateral CWIC checks worked. Partial native shipping produced fractional imports while retaining the CIC charge.
+[Factory and public works evidence](economy_phase_2_preparation.md#b13-factory-independence-and-public-works). Start with Singapore's two unrelated offsite civs. They staffed no construction with six total mils but one project with one mil. Hold gross totals constant within each comparison. Measure the native deduction separately from scripted CG allocation and temporary trade compensation. Compare saved `active_factories` and `produced` for the same project, not free factories or AI requests. Same-effect factory counters can lag.
 
-**B12b:** inventory and gate every `create_import` and auto-buyer before replacing it. Compare B6 plus zero AI fraction without the high cutoff against B6 alone. Start suppression before player input and reapply it on release and status changes. Try a human order before the first daily pulse, an existing route, an embargo between dispatch and arrival, and a partial receipt through reload. Check that holds really restrict other spending and that delivery cannot become domestic GDP, a second CG input, a new export or a second budget posting. Require fresh starts if active native deals cannot be isolated. Keep native settlement authoritative meanwhile.
+Keep state output independent of grant accounting: replacing five physical mils preserved staffing but changed June 1949 GDP. Use signed differences against separate held civ/mil counters. Retain the 5% monthly carry and immediate demobilisation as test controls. Funded construction-only progress survived zero civs and reload. Test the 22.5 and 42.5 point rounding cases before deciding how to preserve fractional CG.
+
+## B12b result: keep native settlement
+
+[B12b evidence and caller inventory](economy_phase_2_preparation.md#b12b-purchase-gates-and-whole-unit-receipts). Test fresh starts only for the proposed replacement. Gating twelve script sites and applying B6 on startup still allowed pre-pulse coal orders. Neutralising ordinary and subject offers exposed a separate Philippine light-metal sale to the USA. Removing targeted access too blocked the tested orders without global define changes. Scripted releases bypassed the tested hooks. Preserve preferential rights in the replacement; do not ship blanket suppression. An old Malayan route retained three CIC through the February close.
+
+The signed bridge rounded 2.66664 units to three. Applying two and recording 0.66664 separately reconciled escrow through reload, but one existing deficit absorbed a unit before it reached a line. Require a consumer receipt, rules for remainders and interrupted cargo, and combined settlement and access trials before cutover. Do not count a national resource delta as delivery. B13 does not depend on solving this.
 
 ## B11 comparator
 
@@ -36,8 +42,7 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 
 | Trial | Required evidence before cutover |
 |---|---|
-| B12b: exclusivity and settlement | Close the leaks above. Reuse B12’s zero-total and zero-free cases, reverse-order rationing, hard input reservations and before/after-payment reloads. Reconcile seller loss, buyer use, one payment and no CIC charge. |
-| B13: factory independence | Capture dated state baselines before changing buildings. Compare native queues with held offsite deltas, conversion, loss of control and reload. Preserve unrelated grants. Prove funded public works progress at 0, 0.4, 0.9 and 1.7 discretionary IC with CG absorbing the pool. Zero free is not zero assigned. |
+| Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
 | B14: CG deductions | Isolate vanilla locks, laws, ideas and construction availability. Compare gross and usable capacity before and after removing the native deduction. Charge household production once, conserve all inputs and identify content needing conversion. |
 | B15: AI and performance | Compare matched monthly and longer runs at both starts. Record tick time, shortages, solvency, investment, stalled queues and recovery. Test human control separately from observer AI. Compare automation with direct orders, including takeover and reload. |
 
