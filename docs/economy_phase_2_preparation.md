@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Next session:** [B14 consumer-goods deductions](economy_rework_handoff.md). B13 established queue staffing, not economic parity. B12b's trade cutover conditions still apply.
+**Next session:** [B15 recovery follow-up](economy_rework_handoff.md). Fixed household shares failed. B12b's trade cutover conditions still apply.
 
 ## A. Accounting standard
 
@@ -478,6 +478,87 @@ The first arms reserved the entire pool directly. A second funded pair used a sy
 
 **Next:** isolate native CG locks, law and idea effects with identical physical and held totals. Record requested, assigned and free factories, actual queue work, point debits and state output before and after each change. Preserve the outside grant and repeat the zero-civ public works control. Trade remains gated by B12b.
 
+### B14. Consumer goods deductions and usable capacity
+
+**Decision: test one explicit household reservation in B15.** Neutralise native expected values and both native minima together from a fresh start. Replace the scripted factory estimate in the same change. Removing only the engine deduction gives construction and households the same capacity. Keep production unchanged pending content migration, B15 and the trade gates.
+
+**Controls.** Thirty isolated HOI4 runs including two reloads. The untouched day-one saves (24 May 1949 and 2 January 1980) covered 2,113 states each. The 1949 ownership and nonzero building levels matched B13. In 1980 four KPA states differed: two mils each shifted from 747 and 920 to 527 and 1784, with no change of owner or national total. USA civ/mil totals were 268/92 and 267/92; 50 civs and 70/60 mils were staffed. Singapore had one physical civ, five physical mils and three offsite civs. Zero free civs did not mean zero work: between days 6 and 18 the staffed steel project rose from 35.85 to 107.55 in 1949 and agriculture from 37.904 to 128.874 in 1980.
+
+Use B12b purchase gates without reimbursement for the comparisons. Remove Singapore's physical civ, retain the five mils, give two outside civs and one outside mil, and vary only separately held grants. Give the queue enough work in addition to infrastructure in state 336. Compare the saved assignments, not just the lead project: infrastructure took ten and the next project took the excess. Free civs were zero throughout the following matched cases.
+
+| 12 civs, 6 mils after stock restoration | Expected | Factor, 1949 / 1980 | Staffed, stock minima | Staffed, both zero |
+|---|---:|---:|---:|---:|
+| Civilian economy | .30 | .19 / .19 | 6 | 6 |
+| Same plus test spirit | .30 | .69 / .69 | 3 | 3 |
+| Partial mobilisation | .15 | .26 / .19 | 9 | 9 |
+| Civilian, expected cancelled | 0 | .26 / .19 | 11 | 12 |
+| Cancelled plus spirit | 0 | .76 / .69 | 11 | 12 |
+
+Changing laws and ideas alone changed the modifier readings but left six assigned through day 21 in all four define combinations at both starts. The same infrastructure project gained 41.38056 per day under civilian economy and 44.625 under partial mobilisation at six assigned. Speed is a separate effect. In the matched reruns, update modifiers, lower the held ten to nine for one day and restore ten before sampling. Reapplying civilian economy restored six; cancelling expected again restored eleven or twelve. This is a diagnostic, not a recommendation to churn grants. Verify actual assignments after any live transition.
+
+At zero expected, retaining only `NProduction.MINIMUM_NUMBER_OF_FACTORIES_TAKEN_BY_CONSUMER_GOODS_VALUE = 1` left 11, 11, 1, 1 staffed at civ/mil totals 12/26, 12/6, 2/6, 2/1. Retaining only the corresponding `_PERCENT = 0.1` left 9, 11, 2, 2. With both zero, both outside civs worked at six and one mil. A small-country test alone misses the percentage floor.
+
+**Two monthly closes.** Zero all 21 expected-value assignments and both minima in the overlay. Sample June/July 1949 and February/March 1980 (USA counters 9/39 and 31/59). At day 5 subtract the household reservation from ten discretionary IC, retain the fraction separately and synchronise the whole remainder twice by signed difference. The outside two never enter that budget. Supply controls added 30 units each of steel, aluminium, oil and tungsten in state 336; the shortage arm did not. These are fixtures, not proposed grants.
+
+| Singapore | Staffed civs | IC remainder | Points by close | Basic / durable per close, 1949; 1980 |
+|---|---:|---:|---|---|
+| Legacy estimator, no reservation | 12 | 0 | 50, 50 | 27 / 4; 27 / 4 |
+| Explicit zero, supplied | 12 | 0 | 0, 0 | 0 / 0; 0 / 0 |
+| Reserve 1.7, supplied | 10 | .3 | 42, 42 | 8 / 1; 7 / 1 |
+| Reserve .9, scarce | 11 | .1 | 21, 22 | 0 / 0; 0 / 0 |
+
+`calculate_civilian_factory_production_total_factories` in `IC_Consumer_Goods.txt` added two fictitious civs: its own 10% minimum survived zero defines. Instead pass only reserved IC into `Actual_Civilian_Factories`. Apply B11 power once, carry the fractional point balance and floor whole units after output factors. At energy ratio .95703 the supplied batch earned 42.1345 points per close at engine precision. The second close ended with .269 points, distinct from .3 unassigned IC. The USA full-power point control turned 22.5 then 42.5 into 22 then 43, ending at zero. USA was a recipe and rounding control, not a matched construction budget.
+
+Reprice each category against its tier, demand, eligibility, points and output factor. Use B12's shared raw budget after native demand, restore only the previous hold for replacement, and round the aggregate bill up per material. Supplied Singapore opened at 47/61/53/63, then 46/60/53/63 with an existing 1/1/0/0 hold. It replaced that hold once. At -17/-2/-11/0 the new bill and output were both zero. Unfilled points did not become goods. Reload after the first supplied close reproduced the second Singapore carry, output, holds and queue work at both starts. The supplied legacy and billed arms had identical sampled GDP (7.24043 then 7.25738 in 1949; 75.4773 both times in 1980). This does not establish long-run parity or settlement.
+
+**Public works.** With zero civs and discretionary pools of 0, .4, .9 and 1.7 fully reserved, four .004 payments raised infrastructure from two to six at both starts. The original native projects retained exactly their day-three work (6.725 and 7.58082) through day 19 with no staff. Compare deltas, not a presumed zero opening balance.
+
+**Conversion inventory.** Non-comment assignments in mod scripts, not a count of active benefits. Of 1,238 `consumer_goods_factor` and 21 `consumer_goods_expected_value` assignments across 150 files, 61 and three respectively were nonliteral.
+
+| Owner | Factor | Expected |
+|---|---:|---:|
+| Ideas | 990 | 18 |
+| Country leaders | 102 | 0 |
+| Dynamic modifiers | 94 | 3 |
+| Balance of power | 38 | 0 |
+| Decisions | 8 | 0 |
+| Technologies | 4 | 0 |
+| Modifiers | 2 | 0 |
+
+Review `_economic.txt`, `India_and_Pakistan`, `JAP_Ideas`, `New_Ideologies_Ideas`, `0_dynamic_modifiers` (trade neutrality) and `wuw_dynamic_modifiers` first. Map each benefit or penalty to the new household requirement or another explicit reward; preserve independent speed effects. Zero expected makes factor-only rewards ineffective. Migrate all 22 direct modifier reads: `Yugoslavia_Regional_Economic_Funding.txt` (12), `IC_Trade_Scripted_Effects.txt` (5), `IC_Consumer_Goods.txt` (2), `COMECON_Effects.txt` (1) and scripted GUI `COMECON.txt` (2). Retire reimbursement only alongside its trade owner. The trial did not migrate content or validate existing campaigns.
+
+### B15. AI and performance
+
+**Decision: reject fixed shares and a compulsory one-factory minimum.** Neither solves missing inputs. Keep the B14 single charge for further tests. Do not approve a trade, controller or performance cutover.
+
+Reproduced the two dated B14 controls and all six zero, scarce and supplied cases before timing. Ran HOI4 serially for 138 days per arm at speed five. Sampled USA, Singapore, Canada, Sweden, India and Kuwait daily, all verified AI. Live retained native trade. Gated applied B12b without changing the household estimator. Single added B14 neutralisation and hard input limits worldwide, reserving 20% of day-two gross civs rounded to nearest whole using `civilian_factory_use` against existing stock, not extra grants. Adjusted repeated Single but recalculated at 40% on day 46, minimum one where stock existed. These were imposed test orders, not choices by an economic planner. No supply grants.
+
+| Start / arm | First 26 days measured, ms/day | All 104 measured days, ms/day | Median close day, ms | Routes day 135 | USA staffed civs | USA cash / debt day 135 | Project advances / 24 |
+|---|---:|---:|---:|---:|---:|---|---:|
+| 1949 live repeat | 783 | 726 | 1099 | 297 | 180 | 12.03 / 6743.12 | 24 |
+| Gated | 733 | 707 | 1076 | 0 | 181 | 10.33 / 6747.69 | 16 |
+| Single | 755 | 809 | 1183 | 0 | 213 | 9.43 / 6748.58 | 24 |
+| Adjusted | 800 | 729 | 1040 | 0 | 160 | 10.33 / 6747.67 | 18 |
+| 1980 live | 690 | 737 | 1351 | 318 | 187 | 708.52 / 7388.04 | 24 |
+| Gated | 741 | 712 | 1171 | 0 | 188 | 696.83 / 7388.04 | 16 |
+| Single | 841 | 744 | 1256 | 0 | 214 | 691.72 / 7388.04 | 24 |
+| Adjusted | 719 | 717 | 1116 | 0 | 160 | 694.10 / 7388.04 | 18 |
+
+Wall time between daily log markers, sampled every 10 ms. Use days 18→44, 48→74, 78→104 and 108→134 to exclude launch, speed changes and saves. Close intervals start on counters 39/70/101/131 and 31/59/90/120 respectively. These include the whole game day, not just the economy. The first 1949 live launch ran slowly until day 11; its measured windows averaged 694 ms/day versus 726 on the clean repeat. One run per comparison cannot establish a regression or parity. Repeat in alternating order before setting a budget.
+
+Investment proxy: count country intervals with increased saved work on at least one matching construction ID at days 15, 45, 75, 105 and 135. This is not completed investment or return. India in gated 1949 had zero staffed at day 45 and 13 at day 75. Singapore and Kuwait had queued work but no staff throughout gated runs. Single restored one each; Adjusted took it away. Only the USA reached nonpositive sampled cash in 1949, then returned to positive cash in all arms; none did in 1980. A positive balance does not prove sustainable debt service.
+
+| Day 135 basic coverage, Single → Adjusted | USA | Singapore | Canada | Sweden | India | Kuwait |
+|---|---|---|---|---|---|---|
+| 1949 | 76.5→91.5% | 6.25→6.25% | 35.7→63.5% | 44.5→70.1% | 33.2→57.2% | 3.125→3.125% |
+| 1980 | 81.8→99.1% | 12.5→12.5% | 58.1→86.9% | 64.4→91.9% | 38.2→62.2% | 6.25→6.25% |
+
+Singapore had -6 steel and produced zero basic goods even with 25 points. The extra reservation blocked construction without improving household coverage. Test input-feasible orders, release unusable holds and preserve funded public works. Compare with actual delivery receipts before attributing losses to AI. Gated trade removes the import option.
+
+**Player and reload controls.** Separate USA player launches (`is_ai = no`) used a disposable order handler with a 60-civ limit. An explicit console event requested 50 on day one, accepted on day two. The delegated fixture submitted on day four. A day-six retry and day-seven switch out of delegation left one accepted order, 50 held and 1,250 points at the first close in both arms and both starts. Attempts without an explicit receipt first accepted on day six and were excluded from the manual comparison.
+
+Reloaded player saves under AI (`is_ai = yes`). The 6 January 1980 save resumed on counter six before the retry; February closed once. The 24 June 1949 save resumed on counter 33 after one close; July raised the count to two. Both retained one order and 50 held. This proves persistence for this fixture only. Assisted acceptance, real budget changes, mixed delegation, overrides, multiplayer handover and long campaigns remain unverified. There is no production Q7 controller in this comparison.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -540,4 +621,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** B14 tests CG deductions and net usable capacity. Trade cutover remains blocked on the B12b conditions above. The commodity registry, historical price series, complete AI priorities, simulator and content migration inventory remain separate preparation tasks.
+**Next decision:** repeat B15 with input-feasible household orders and measured recovery. Trade cutover remains blocked on the B12b conditions above. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.

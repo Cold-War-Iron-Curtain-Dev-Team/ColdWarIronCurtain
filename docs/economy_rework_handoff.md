@@ -1,6 +1,6 @@
-# Economy rework: resume at B14
+# Economy rework: B15 recovery follow-up
 
-**First action: isolate native CG deductions for B14 on `econ-ic-rework`.** Recreate the dated B13 controls before changing any law, idea or building. Use disposable overlays. Do not reset to development or change production during these trials. Phase 1 is complete. Draft 04 has initial owner support; Draft 05 moves it into native-sized windows, and more interface feedback is pending. Phase 2 is still in preparation.
+**First action on `econ-ic-rework`: test input-feasible household orders against the [B15 comparisons](economy_phase_2_preparation.md#b15-ai-and-performance).** At both starts, forcing a one-factory minimum stopped construction in Singapore and Kuwait without improving coverage. Release unusable reservations, test recovery when materials return and compare funded public works. Repeat timings serially in alternating order. Use disposable overlays. Do not reset to development or change production. Phase 2 is still in preparation.
 
 Read [Phase 2 preparation](economy_phase_2_preparation.md) B6, B8, B11, B12b and D first, then [the specification](economy_industrial_capacity_spec.md) §§3, 5–8 and 10.0. Use the [Phase 1 audit](economy_phase_1_audit.md) for baseline saves and the [interface handoff](economy_phase_1_5_handoff.md) for presentation. Paths below are relative to `Cold War Iron Curtain/` unless noted. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting.
 
@@ -10,11 +10,11 @@ The team approved retiring Disabled. [Q7](economy_industrial_capacity_spec.md#8-
 
 A developer proposed an API with vanilla fallbacks. The content API is now part of §10.0 for all controllers. It abstracts calls from focuses, events and decisions, not engine-owned construction, history, defines or autonomous trade. Start with a caller inventory for Finance and Trade, not an extra simulation or a second set of wrappers.
 
-## B13 result: native queues work, net capacity still needs measurement
+## B14 result: charge households once
 
-[Factory and public works evidence](economy_phase_2_preparation.md#b13-factory-independence-and-public-works). Start with Singapore's two unrelated offsite civs. They staffed no construction with six total mils but one project with one mil. Hold gross totals constant within each comparison. Measure the native deduction separately from scripted CG allocation and temporary trade compensation. Compare saved `active_factories` and `produced` for the same project, not free factories or AI requests. Same-effect factory counters can lag.
+[B14 controls and conversion inventory](economy_phase_2_preparation.md#b14-consumer-goods-deductions-and-usable-capacity). Compare fresh starts with both native minima and all expected-value sources neutralised together. With 12 civs staffed and none free, the old 10% add-back still issued 50 points. Pass only reserved IC to the monthly owner. Keep fractional IC, fractional points and prior material holds separate. Repeat the zero, scarce and supplied controls before timing. Do not give the AI the test supply grants.
 
-Keep state output independent of grant accounting: replacing five physical mils preserved staffing but changed June 1949 GDP. Use signed differences against separate held civ/mil counters. Retain the 5% monthly carry and immediate demobilisation as test controls. Funded construction-only progress survived zero civs and reload. Test the 22.5 and 42.5 point rounding cases before deciding how to preserve fractional CG.
+[B13 queue and public works controls](economy_phase_2_preparation.md#b13-factory-independence-and-public-works). Use signed changes against separate held counters. Preserve outside grants, 5% monthly carry and immediate demobilisation. Compare saved assignments and work across the whole queue: law readings changed without staffing changing, and the lead project can be saturated. Track state output separately. Test observer AI and player delegation separately; record missing controller functions as gaps, not successful automation.
 
 ## B12b result: keep native settlement
 
@@ -43,8 +43,8 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 | Trial | Required evidence before cutover |
 |---|---|
 | Trade cutover gate | Preserve preferential access and content rewards, verify destination receipts, settle residuals and interrupted cargo, and repeat the B12b ledger tests under the full purchase gates. |
-| B14: CG deductions | Isolate vanilla locks, laws, ideas and construction availability. Compare gross and usable capacity before and after removing the native deduction. Charge household production once, conserve all inputs and identify content needing conversion. |
-| B15: AI and performance | Compare matched monthly and longer runs at both starts. Record tick time, shortages, solvency, investment, stalled queues and recovery. Test human control separately from observer AI. Compare automation with direct orders, including takeover and reload. |
+| CG conversion gate | Migrate B14's modifier sources and readers, preserve content benefits and verify staffing after live transitions before changing production. |
+| B15 follow-up | Repeat the measured windows and extend to long campaigns. Test recovery, debt service and investment completions. Direct and delegated orders matched at close. Delegated orders survived player-to-AI reload; production presets, Assisted, overrides and multiplayer still need testing. |
 
 Record results, limitations and next decision in the [preparation log](economy_phase_2_preparation.md). Keep native settlement authoritative until delivery and exclusivity pass. No production rule change follows automatically from a successful experiment.
 

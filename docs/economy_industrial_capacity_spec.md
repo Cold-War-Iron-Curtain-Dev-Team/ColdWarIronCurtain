@@ -4,7 +4,7 @@
 
 Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
-**Resume here:** [Economy handoff: B14 and the automation decision](economy_rework_handoff.md). Q7 is approved: retire Disabled once delegation and migration checks pass.
+**Resume here:** [Economy handoff: B15 recovery follow-up](economy_rework_handoff.md). Q7 is approved: retire Disabled once delegation and migration checks pass. Keep [B14's single charge](economy_phase_2_preparation.md#b14-consumer-goods-deductions-and-usable-capacity) for testing. [B15](economy_phase_2_preparation.md#b15-ai-and-performance) rejected fixed shares and a compulsory whole factory when inputs are missing. Content conversion is still required.
 
 ## 1. What a country can afford and what it can produce
 
