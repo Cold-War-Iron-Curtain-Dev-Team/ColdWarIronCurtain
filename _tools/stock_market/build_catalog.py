@@ -8,7 +8,6 @@ from engine_reference import generator
 from history_path import game_day
 from market_data import iso_date
 
-
 TEMPLATES = Path(__file__).parent / "templates"
 FILES = {
     "constants.txt.in": "common/script_constants/CWIC_Stock_Market_API.txt",
@@ -74,11 +73,11 @@ def render_catalog(market, mod):
     values = scalars(market, entries)
 
     def expand(match):
-        return "".join(re.sub(r"@(\w+)@", lambda token: entry[token[1]], match[1]) for entry in entries)
+        return "".join(re.sub(r"@(\w+)@", lambda token, entry=entry: entry[token[1]], match[1]) for entry in entries)
 
     for template, destination in FILES.items():
         source = (TEMPLATES / template).read_text(encoding="utf-8")
-        result = re.sub(r"@each_asset@\n(.*?)@end_asset@\n", expand, source, flags=re.S)
+        result = re.sub(r"@each_asset@\n(.*?)@end_asset@\n", expand, source, flags=re.DOTALL)
         result = re.sub(r"@(\w+)@", lambda token: values[token[1]], result)
         encoding = "utf-8-sig" if destination.endswith(".yml") else "utf-8"
         yield mod / destination, result.encode(encoding)

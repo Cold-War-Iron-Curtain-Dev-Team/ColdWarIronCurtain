@@ -142,6 +142,23 @@ cwic_vc_screen_refresh = {
 			add_to_array = { cwic_vc_ui_hubs = cwic_vc_hi }
 		}
 	}
+
+	# Refresh Phase 3 Fund Facilities telemetry (Venture Credit & Secondary Auction Pool)
+	cwic_vc_read_credit_limit = yes
+	set_variable = { cwic_vc_ui_credit_drawn = { value = cwic_vc_credit_drawn divide = 1000 } }
+	set_variable = { cwic_vc_ui_credit_max = { value = cwic_vc_credit_limit divide = 1000 } }
+	set_variable = { cwic_vc_ui_credit_room = { value = cwic_vc_credit_limit subtract = cwic_vc_credit_drawn } }
+	clamp_variable = { var = cwic_vc_ui_credit_room min = 0 }
+	cwic_vc_find_buyable_sec_lot = yes
+	if = {
+		limit = { NOT = { check_variable = { cwic_vc_sec_pick < 0 } } }
+		set_variable = { cwic_vc_ui_sec_avail = 1 }
+		set_variable = { cwic_vc_ui_sec_price = { value = cwic_vc_sec_pick_price divide = 1000 } }
+	}
+	else = {
+		set_variable = { cwic_vc_ui_sec_avail = 0 }
+		set_variable = { cwic_vc_ui_sec_price = 0 }
+	}
 }
 
 # --- Button Click Handlers --------------------------------------------------
@@ -479,5 +496,27 @@ cwic_vc_click_export = {
 		multiply_variable = { cwic_vc_pos_mark^cwic_vc_idx = 1.08 }
 		add_political_power = -10
 	}
+	cwic_vc_screen_refresh = yes
+}
+
+# --- Phase 3 Click Handlers: Venture Credit & Secondary Auctions ------------
+
+cwic_vc_click_credit_draw = {
+	cwic_vc_draw_credit = yes
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_credit_repay = {
+	cwic_vc_repay_credit = yes
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_list_sec = {
+	cwic_vc_list_secondary = yes
+	cwic_vc_screen_refresh = yes
+}
+
+cwic_vc_click_buy_sec = {
+	cwic_vc_buy_secondary = yes
 	cwic_vc_screen_refresh = yes
 }

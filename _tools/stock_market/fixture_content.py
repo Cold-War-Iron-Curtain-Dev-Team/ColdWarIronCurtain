@@ -36,7 +36,7 @@ def cases(year_loops):
         "    set_variable = { cwic_stock_cost^cwic_fx_s = 0 }",
         "}",
         "clr_country_flag = cwic_opt_has_positions",
-        *["clear_array = cwic_opt_" + key for key in "asset type strike expiry contracts cost mark".split()],
+        *["clear_array = cwic_opt_" + key for key in ["asset", "type", "strike", "expiry", "contracts", "cost", "mark"]],
         *["set_variable = { " + key + " = 0 }" for key in ("cwic_stock_carry", "cwic_stock_cost_total",
                                                             "cwic_opt_cost_total")],
         *days(0, 4),

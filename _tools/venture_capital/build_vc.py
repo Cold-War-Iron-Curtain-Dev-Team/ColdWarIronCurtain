@@ -539,6 +539,12 @@ def build_scripted_loc(cfg: dict) -> str:
         (19, "CWIC_vc_rcpt_delayed"),
         (20, "CWIC_vc_rcpt_lapse"),
         (21, "CWIC_vc_rcpt_closed"),
+        (22, "CWIC_vc_rcpt_credit_drawn"),
+        (23, "CWIC_vc_rcpt_credit_repaid"),
+        (24, "CWIC_vc_rcpt_sec_listed"),
+        (25, "CWIC_vc_rcpt_sec_bought"),
+        (26, "CWIC_vc_rcpt_sec_pool_full"),
+        (27, "CWIC_vc_rcpt_sec_no_lot"),
     ]
     for code, key in receipt_map:
         lines.append(f"\ttext = {{ trigger = {{ check_variable = {{ cwic_vc_last_result = {code} }} }} localization_key = {key} }}")
@@ -709,6 +715,13 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_hub_tier_2", "Mature"),
         ("CWIC_vc_hub_tier_3", "§GPremier§!"),
         ("CWIC_vc_macro_box", "Channel: [GetCWICVCExposureStatus]   1B USD = [?cwic_vc_ui_k|3] units\\nLast exit: §H[GetCWICVCLastExitName]§! ([?cwic_vc_last_exit_mult|2]x)\\nUse the Venture Capital decisions to upgrade domestic hubs or wind down covert stakes."),
+        ("CWIC_vc_credit_line", "Credit [?cwic_vc_ui_credit_drawn|2]/[?cwic_vc_ui_credit_max|2]   2nd pool [?global.cwic_vc_sec_uid^num|0]/4   COCOM [?global.cwic_vc_cocom_heat|0]\\nChampions: [?cwic_vc_champions_count|0]   Next 2nd lot: [?cwic_vc_ui_sec_price|3] units"),
+        ("CWIC_vc_credit_draw", "Draw credit"),
+        ("CWIC_vc_credit_draw_tip", "Draw a Venture Debt bridge tranche (+0.5% GDP, up to +1.5% GDP total) from 1970+. Extends VC cap; pays 2% quarterly interest (8% annualized). Risk of margin call during Dot-Com Crash."),
+        ("CWIC_vc_credit_repay", "Repay credit"),
+        ("CWIC_vc_credit_repay_tip", "Repay up to 0.5% GDP of outstanding Venture Debt from treasury cash with no prepayment penalty."),
+        ("CWIC_vc_sec_buy", "Buy 2nd lot"),
+        ("CWIC_vc_sec_buy_tip", "Acquire the oldest available cross-country Secondary Auction lot at 85% of mark, inheriting its seasoned Series B or Pre-IPO stage."),
         ("CWIC_vc_no_exit_yet", "none"),
         # Receipts
         ("CWIC_vc_rcpt_closed", "This investment has already closed. Choose another offer."),
@@ -728,12 +741,22 @@ def build_yml(cfg: dict) -> str:
         ("CWIC_vc_rcpt_too_early", "§HSecondary market requires Series B or Pre-IPO stage (or Proprietary divest).§!"),
         ("CWIC_vc_rcpt_audited", "Audit complete: true quality tier and risk profile revealed above."),
         ("CWIC_vc_rcpt_no_pp", "§RRefused: insufficient Political Power for Due Diligence audit.§!"),
+        ("CWIC_vc_rcpt_credit_drawn", "§GVenture credit drawn: +[?cwic_vc_last_cash|3] units (Debt [?cwic_vc_ui_credit_drawn|2]).§!"),
+        ("CWIC_vc_rcpt_credit_repaid", "§HVenture credit repaid: -[?cwic_vc_last_cash|3] units (Debt [?cwic_vc_ui_credit_drawn|2]).§!"),
+        ("CWIC_vc_rcpt_sec_listed", "§HStake listed on Global Secondary Auction at 85% of mark (2 quarters).§!"),
+        ("CWIC_vc_rcpt_sec_bought", "§GAcquired Secondary Auction lot for [?cwic_vc_last_cash|3] units.§!"),
+        ("CWIC_vc_rcpt_sec_pool_full", "§RSecondary Auction Board is full (4/4 open lots).§!"),
+        ("CWIC_vc_rcpt_sec_no_lot", "§RNo eligible Secondary Auction lot available to acquire.§!"),
     ]
 
     for era in cfg["eras"]:
         entries.append((f"CWIC_vc_era_{era['id']}", era["name"]))
     for hub in cfg["hubs"]:
-        entries.append((f"CWIC_vc_hub_code_{hub['id']}", hub["code"]))
+        # A code such as "USA" is also the text key of that country's name, and the game reads the text a
+        # scripted localisation returns once more as a key: the screen showed "America", "Britain" and
+        # "Republic of Korea" in a column made for three letters (seen in the game, 2026-12-15).
+        # The colour reset after the code makes the text no key any more and draws nothing.
+        entries.append((f"CWIC_vc_hub_code_{hub['id']}", hub["code"] + "§!"))
         entries.append((f"CWIC_vc_hub_name_{hub['id']}", hub["name"]))
     for sec in cfg["sectors"]:
         entries.append((f"CWIC_vc_sec_code_{sec['id']}", sec["code"]))
@@ -774,7 +797,8 @@ def main() -> int:
                 drifted.append(str(path))
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("w", encoding=enc, newline="\n") as fh:
+            # As a checkout gives them (.gitattributes: eol=crlf), so a rebuild shows only real changes.
+            with path.open("w", encoding=enc, newline="\r\n") as fh:
                 fh.write(content)
             print(f"wrote {path.relative_to(ROOT)} ({len(content)} chars)")
 

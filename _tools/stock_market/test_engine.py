@@ -1,7 +1,8 @@
 """The price path, the engine's reference and the files compiled from them."""
 
-import random
+import codecs
 import math
+import random
 import re
 import unittest
 from datetime import date
@@ -255,6 +256,31 @@ class Orders(unittest.TestCase):
         self.assertGreaterEqual(er.float_lots(MARKET, "nyse-basket"), 1)
 
 
+# Comments and quoted UI text (including escaped quotes) can contain braces or long decimals.
+SCRIPT_TOKENS = re.compile(
+    r'#[^\n]*|"(?:\\.|[^"\\\n])*"|(?P<brace>[{}])|(?P<quote>")|(?P<number>(?<![\w.])[+-]?\d*\.\d{6,}(?![\w.]))'
+)
+
+
+def check_script(text):
+    openings = []
+    for match in SCRIPT_TOKENS.finditer(text):
+        if match.lastgroup is None:
+            continue
+        if match[0] == "{":
+            openings.append(match.start())
+        elif match[0] == "}" and openings:
+            openings.pop()
+        else:
+            line = text.count("\n", 0, match.start()) + 1
+            if match.lastgroup == "number":
+                raise ValueError(f"line {line}: more than five decimal places in {match[0]}")
+            raise ValueError(f"line {line}: unmatched {match[0]}")
+    if openings:
+        line = text.count("\n", 0, openings[-1]) + 1
+        raise ValueError(f"line {line}: unclosed block")
+
+
 class ShippedFiles(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -263,23 +289,41 @@ class ShippedFiles(unittest.TestCase):
     def test_shipped_files_match_the_data_pack(self):
         for path, content in self.files:
             with self.subTest(file=path.name):
-                if path.suffix in build_baselines.BINARY:
-                    self.assertTrue(build_baselines.matches(path, content))
-                else:
-                    self.assertEqual(path.read_bytes().replace(b"\r\n", b"\n"), content)
+                self.assertTrue(build_baselines.matches(path, content), f"Regenerate {path.name}")
         for path in build_baselines.RETIRED:
             self.assertFalse(path.exists(), path.name)
         self.assertEqual(build_baselines.stale_art(self.files), [])
 
-    def test_script_numbers_and_characters(self):
-        for path, content in self.files:
-            if path.suffix != ".txt":
+    def test_generated_text_encodings_and_line_endings(self):
+        for path, _ in self.files:
+            if path.suffix in build_baselines.BINARY:
                 continue
             with self.subTest(file=path.name):
-                text = content.decode("utf-8")
-                self.assertTrue(text.isascii())
-                # The game misreads a literal with more than five decimals.
-                self.assertIsNone(re.search(r"\d\.\d{6,}", text))
+                data = path.read_bytes()
+                self.assertIsNone(re.search(rb"(?<!\r)\n|\r(?!\n)", data), "expected CRLF")
+                if path.suffix == ".txt":
+                    self.assertTrue(data.isascii())
+                elif path.suffix == ".yml":
+                    self.assertTrue(data.startswith(codecs.BOM_UTF8), "missing UTF-8 BOM")
+
+    def test_script_blocks_and_numeric_precision(self):
+        mod = build_baselines.MOD
+        paths = [
+            *(mod / "common").glob("*/CWIC_Stock_Market*.txt"),
+            *(mod / "common/decisions/categories").glob("CWIC_Stock_Market*.txt"),
+            *(mod / "events").glob("CWIC_Stock_Market*.txt"),
+            *(mod / "interface").glob("CWIC_Stock_Market*.gui"),
+            *(mod / "interface").glob("CWIC_Stock_Market*.gfx"),
+        ]
+        for path in paths:
+            with self.subTest(file=str(path.relative_to(mod))):
+                check_script(path.read_text(encoding="utf-8-sig"))
+
+    def test_script_lint_ignores_comments_and_quoted_text_only(self):
+        check_script('value = { amount = -0.12345 text = "0.123456 }" } # {')
+        for invalid in ("} {", "x = {", 'log = "unfinished', "x = -0.123456", "x = .123456"):
+            with self.subTest(script=invalid), self.assertRaises(ValueError):
+                check_script(invalid)
 
     def test_localisation_has_no_stray_dollar(self):
         for path, content in self.files:
@@ -376,14 +420,14 @@ class OptionsTrading(unittest.TestCase):
         self.assertEqual(res, er.IN_DEFAULT)
 
         # Buy 2 calls, then buy 3 more identical calls -> merges into 1 row of 5 contracts
-        res1, f1 = book.buy_option(0, er.OPT_CALL, strike, 112, 2, spot, sigma, rate, k, 100, 0, self.tables)
-        res2, f2 = book.buy_option(0, er.OPT_CALL, strike, 112, 3, spot, sigma, rate, k, 100, 0, self.tables)
+        res1, _f1 = book.buy_option(0, er.OPT_CALL, strike, 112, 2, spot, sigma, rate, k, 100, 0, self.tables)
+        res2, _f2 = book.buy_option(0, er.OPT_CALL, strike, 112, 3, spot, sigma, rate, k, 100, 0, self.tables)
         self.assertEqual((res1, res2), (er.BOUGHT, er.BOUGHT))
         self.assertEqual(len(book.options), 1)
         self.assertEqual(book.options[0].contracts, 5)
 
         # Buy a put at same strike/expiry -> separate row
-        res3, f3 = book.buy_option(0, er.OPT_PUT, strike, 112, 2, spot, sigma, rate, k, 100, 0, self.tables)
+        res3, _f3 = book.buy_option(0, er.OPT_PUT, strike, 112, 2, spot, sigma, rate, k, 100, 0, self.tables)
         self.assertEqual(res3, er.BOUGHT)
         self.assertEqual(len(book.options), 2)
 
@@ -393,14 +437,14 @@ class OptionsTrading(unittest.TestCase):
         self.assertEqual(spot_res, er.OVER_GDP_CAP)
 
         # Sell 2 of the 5 calls early at higher spot (115)
-        sell_res, sf = book.sell_option(0, 2, fp.raw("115"), sigma, rate, k, 104, 2, self.tables)
+        sell_res, _sf = book.sell_option(0, 2, fp.raw("115"), sigma, rate, k, 104, 2, self.tables)
         self.assertEqual(sell_res, er.SOLD)
         self.assertEqual(book.options[0].contracts, 3)
 
         # Expire both remaining rows at week 112 with spot = 120:
         # 3 calls settle ITM (20 pts each), 2 puts expire worthless (0 pts)
         quotes = [fp.raw("120")] + [0] * 6
-        settled, payout, pnl = book.settle_expired_options(112, quotes, k)
+        settled, payout, _pnl = book.settle_expired_options(112, quotes, k)
         self.assertEqual(settled, 2)
         self.assertEqual(len(book.options), 0)
         self.assertEqual(book.opt_cost_total, 0)

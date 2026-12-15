@@ -42,6 +42,7 @@ class VentureCapitalTest(unittest.TestCase):
         "events/CWIC_Venture_Capital_Stories.txt",
         "common/scripted_effects/CWIC_Venture_Capital_Catalog.txt",
         "common/scripted_effects/CWIC_Venture_Capital_Engine.txt",
+        "common/scripted_effects/CWIC_Venture_Capital_Phase3.txt",
         "common/scripted_effects/CWIC_Venture_Capital_Screen.txt",
         "common/scripted_triggers/CWIC_Venture_Capital_Triggers.txt",
         "common/scripted_guis/CWIC_Stock_Market_Workbench.txt",
@@ -50,6 +51,7 @@ class VentureCapitalTest(unittest.TestCase):
         "common/ideas/CWIC_Venture_Capital_Ideas.txt",
         "common/decisions/categories/CWIC_Venture_Capital_Categories.txt",
         "common/decisions/CWIC_Venture_Capital_Decisions.txt",
+        "common/decisions/CWIC_Venture_Capital_Soviet_Decisions.txt",
         "events/CWIC_Venture_Capital_Events.txt",
         "interface/CWIC_Stock_Market_Workbench.gui",
     ]
@@ -73,6 +75,20 @@ class VentureCapitalTest(unittest.TestCase):
                 parsed = parse(raw)
                 self.assertTrue(len(parsed) > 0, f"Empty parse for {rel}")
 
+    def test_no_scripted_text_is_itself_a_text_key(self):
+        """The game reads the text a scripted localisation returns once more as a key. A hub code "USA"
+        was shown as "America", the country's name (seen in the game, 2026-12-15)."""
+        keys = set()
+        for path in (MOD / "localisation" / "english").glob("*.yml"):
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+            keys.update(re.findall(r'^\s+([A-Za-z0-9_.-]+):\d*\s+"', text, re.MULTILINE))
+        scripted = (MOD / "common/scripted_localisation/CWIC_Venture_Capital_Loc.txt").read_text(encoding="utf-8-sig")
+        returned = set(re.findall(r"localization_key\s*=\s*([A-Za-z0-9_.-]+)", scripted))
+        own = (MOD / "localisation/english/CWIC_Venture_Capital_l_english.yml").read_text(encoding="utf-8-sig")
+        values = dict(re.findall(r'^\s+([A-Za-z0-9_.-]+):\d*\s+"(.*)"\s*$', own, re.MULTILINE))
+        clashes = sorted((key, values[key]) for key in returned if values.get(key) in keys)
+        self.assertEqual(clashes, [])
+
     def test_localisation_files_have_utf8_bom(self):
         for rel in (
             "localisation/english/CWIC_Venture_Capital_l_english.yml",
@@ -93,6 +109,7 @@ class VentureCapitalTest(unittest.TestCase):
         for rel in (
             "common/scripted_effects/CWIC_Venture_Capital_Catalog.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Engine.txt",
+            "common/scripted_effects/CWIC_Venture_Capital_Phase3.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Screen.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Syndicates.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Stories.txt",
@@ -114,6 +131,7 @@ class VentureCapitalTest(unittest.TestCase):
         for rel in (
             "common/scripted_effects/CWIC_Venture_Capital_Catalog.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Engine.txt",
+            "common/scripted_effects/CWIC_Venture_Capital_Phase3.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Screen.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Syndicates.txt",
             "common/scripted_effects/CWIC_Venture_Capital_Stories.txt",
@@ -199,6 +217,17 @@ class VentureCapitalTest(unittest.TestCase):
             self.assertIn(name, ev_keys, f"Missing decision loc key {name}")
             self.assertIn(name + "_desc", ev_keys, f"Missing decision desc loc key {name}_desc")
 
+        sov_decs = get(parse_script("common/decisions/CWIC_Venture_Capital_Soviet_Decisions.txt"), "CWIC_venture_capital_soviet_decisions")
+        self.assertIn("CWIC_venture_capital_soviet_decisions", ev_keys)
+        self.assertIn("CWIC_venture_capital_soviet_decisions_desc", ev_keys)
+        for name, _, body in sov_decs:
+            self.assertIn(name, ev_keys, f"Missing Soviet decision loc key {name}")
+            self.assertIn(name + "_desc", ev_keys, f"Missing Soviet decision desc loc key {name}_desc")
+            eff = get(body, "complete_effect")
+            tt = get(eff, "custom_effect_tooltip") if eff else None
+            if tt:
+                self.assertIn(tt, ev_keys, f"Missing Soviet decision tooltip {tt}")
+
     def test_covert_proprietary_never_ipos_and_crash_punishes_bubbles(self):
         # Covert proprietary (tag=2) must never IPO publicly even at stage 4
         for roll in range(0, 1000, 5):
@@ -238,6 +267,36 @@ class VentureCapitalTest(unittest.TestCase):
             panel = get(sgui_root, f"cwic_stock_{skin}_venture")
             effects = {k for k, _, _ in get(panel, "effects")}
             self.assertIn("vc_audit_click", effects)
+
+    def test_phase3_soviet_bureaus_linex_credit_and_secondary_ui(self):
+        events = parse_script("events/CWIC_Venture_Capital_Events.txt")
+        event_ids = {get(body, "id") for kind, _, body in events if kind in ("country_event", "news_event")}
+        for n in range(75, 85):
+            self.assertIn(f"cwic_vc.{n}", event_ids, f"Missing Phase 3 event cwic_vc.{n}")
+
+        ideas = {name for name, _, _ in get(get(parse_script("common/ideas/CWIC_Venture_Capital_Ideas.txt"), "ideas"), "country")}
+        for idea in (
+            "cwic_vc_champ_cluster", "cwic_vc_champ_engine", "cwic_vc_champ_hegemon",
+            "cwic_vc_linex_network", "cwic_vc_farewell_sabotage", "cwic_vc_credit_crunch",
+        ):
+            self.assertIn(idea, ideas, f"Missing Phase 3 idea {idea}")
+
+        sov_decs = {name for name, _, _ in get(parse_script("common/decisions/CWIC_Venture_Capital_Soviet_Decisions.txt"), "CWIC_venture_capital_soviet_decisions")}
+        for dec in (
+            "CWIC_vc_bureau_zelenograd", "CWIC_vc_bureau_akademgorodok", "CWIC_vc_bureau_robotron",
+            "CWIC_vc_bureau_tesla", "CWIC_vc_bureau_cas109",
+            "CWIC_vc_linex_planar", "CWIC_vc_linex_ibm360", "CWIC_vc_linex_pdp",
+            "CWIC_vc_linex_micro", "CWIC_vc_linex_cad", "CWIC_vc_linex_net",
+            "CWIC_vc_joint_venture_decree",
+        ):
+            self.assertIn(dec, sov_decs, f"Missing Phase 3 decision {dec}")
+
+        sgui_root = get(parse_script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
+        for skin in self.SKINS:
+            panel = get(sgui_root, f"cwic_stock_{skin}_venture")
+            effects = {k for k, _, _ in get(panel, "effects")}
+            for btn in ("vc_list_sec_click", "vc_credit_draw_click", "vc_credit_repay_click", "vc_sec_buy_click"):
+                self.assertIn(btn, effects, f"Missing Phase 3 button {btn} in {skin}")
 
     def test_monte_carlo_1949_2004_balance(self):
         cfg = json.loads((TOOLS / "venture_capital" / "data" / "deals.json").read_text(encoding="utf-8"))

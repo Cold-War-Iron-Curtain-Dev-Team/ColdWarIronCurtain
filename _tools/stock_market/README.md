@@ -1,6 +1,6 @@
 # CWIC stock market: data pack and compiler
 
-Everything the game knows about share prices is compiled from this folder. The game reads only the generated script files and runs offline. Run every command from the repository root with Python 3.9 or later; nothing outside the standard library is needed.
+Everything the game knows about share prices is compiled from this folder. The game reads only the generated script files and runs offline. Run these commands from the repository root with Python 3.9 or later. The compiler and offline tests use the Python standard library.
 
 ```powershell
 py -3.9 _tools/stock_market/build_baselines.py           # write the game files
@@ -11,6 +11,17 @@ py -3.9 _tools/stock_market/fidelity_report.py --seeds 200
 
 Pack 3.0 holds six exchange baskets (New York, Tokyo, London, Bombay, Johannesburg, São Paulo) and IBM common stock, from 28 March 1949 to the end of 1992. Slots 0 to 6 are fixed: campaign saves store portfolios by slot.
 
+## Linting the stock market
+
+Run the read-only lint pass from the repository root with Ruff installed in the same Python environment. The pass was tested with Ruff 0.16.1.
+
+```powershell
+py -3.9 -B _tools/stock_market/lint.py
+```
+
+It runs Ruff on this directory with a Python 3.9 target, then runs the shipped-file, content API and Finance screen tests. They check generated files against their sources, CRLF line endings, the English UTF-8 BOM, script blocks and numeric precision, public names and catalogue IDs, localization selectors, decision sprites and their textures. Either stage can fail the command. It leaves game files untouched.
+
+For changes to the price engine, also run the full test suite above. The [in-game fixture](#testing-in-the-game) covers native execution and save handling.
 
 ## In-game content API
 

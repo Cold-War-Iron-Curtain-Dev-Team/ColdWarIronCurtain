@@ -8,7 +8,6 @@ from urllib.parse import parse_qs, urlsplit
 
 from market_data import MarketData, iso_date
 
-
 ROUTES = {
     "/v1": (),
     "/v1/catalog": (),

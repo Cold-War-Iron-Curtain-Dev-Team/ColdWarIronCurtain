@@ -177,7 +177,7 @@ def build(cfg, mod):
         (eq("cwic_vc_last_result", i), "CWIC_vc_rcpt_" + suffix)
         for i, suffix in [(2, "cash"), (3, "default"), (5, "gdp_cap"), (9, "followon"),
                           (16, "cash_exit"), (17, "license"), (18, "defer"), (19, "delayed"),
-                          (20, "lapse")]], "CWIC_vc_board_help"))
+                          (20, "lapse"), (24, "sec_listed"), (26, "sec_pool_full")]], "CWIC_vc_board_help"))
     cases = [(f"check_variable = {{ cwic_vc_board_issue > 0 }} {eq('cwic_vc_board_id', i)} NOT = {{ has_country_flag = cwic_vc_heard_{i} }}", "CWIC_vc_case_due") for i in sorted(STORY_IDS)]
     sloc.append(selector("GetCWICVCIssue", cases + [(eq("cwic_vc_board_issue", i), f"CWIC_vc_question_{i}") for i in range(1, 13)], "CWIC_vc_no_issue"))
     sloc.append(selector("GetCWICVCRecordType", [(eq("cwic_vc_record_reason^i", i), f"CWIC_vc_reason_{i}") for i in range(1, 5)]))
@@ -193,12 +193,14 @@ def build(cfg, mod):
         triggers.append(f"\t\tAND = {{ {eq('cwic_vc_pos_sector^cwic_vc_idx', i)} NOT = {{ has_country_flag = cwic_vc_tech_cd_{i} }} }}")
     triggers.append("\t}\n}")
     sloc.append(selector("GetCWICVCBoardState", [
+        (eq("cwic_vc_board_state", 11), "CWIC_vc_on_secondary"),
         ("check_variable = { cwic_vc_board_state > 10 }", "CWIC_vc_deferred"),
         (eq("cwic_vc_board_state", 2), "CWIC_vc_ipo"), (eq("cwic_vc_board_state", 3), "CWIC_vc_takeover"),
         (eq("cwic_vc_board_managed", 0), "CWIC_vc_automatic"),
         ("check_variable = { cwic_vc_board_issue > 0 }", "CWIC_vc_agenda"),
         ("NOT = { check_variable = { cwic_vc_pos_vote^cwic_vc_idx = 0 } }", "CWIC_vc_open_vote")], "CWIC_vc_current"))
     sloc.append(selector("GetCWICVCSettlement", [
+        (eq("cwic_vc_board_state", 11), "CWIC_vc_sec_listed_msg"),
         ("check_variable = { cwic_vc_board_state > 10 }", "CWIC_vc_locked"),
         ("check_variable = { cwic_vc_board_state > 0 }", "CWIC_vc_terms")], "CWIC_vc_no_offer"))
     effects.extend(skip + cal + backing + hearing)

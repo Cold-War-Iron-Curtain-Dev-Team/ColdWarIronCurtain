@@ -7,7 +7,6 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-
 DATA = Path(__file__).resolve().parent / "data"
 KINDS = ("close", "average")
 BASES = ("direct", "comparable")

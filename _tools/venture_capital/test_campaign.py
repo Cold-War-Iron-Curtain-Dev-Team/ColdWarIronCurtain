@@ -43,6 +43,7 @@ class Fixture(Eval):
         self.roll = 100
         self.events = []
         self.ai = set()
+        self.ideas = {t: set() for t in tags}
         self.unknown = {}
         self.disabled = False
         self.paused = False
@@ -65,6 +66,10 @@ class Fixture(Eval):
             return (c.tag in self.ai) == (val == "yes")
         if key in ("exists", "owns_state", "controls_state"):
             return True
+        if key == "country_exists":
+            return any(p.tag == val for p in self.people)
+        if key == "has_idea":
+            return val in self.ideas.setdefault(c.tag, set())
         if key == "has_capitulated":
             return val == "no"
         if key == "has_political_power":
@@ -145,10 +150,22 @@ class Fixture(Eval):
                 for country in self.people:
                     if self.all(get(v, "limit"), country):
                         self.execute(v, country)
-            elif k in ("set_global_flag", "set_country_flag", "clr_country_flag"):
+            elif k in ("set_global_flag", "clr_global_flag", "set_country_flag", "clr_country_flag"):
                 flags = self.st.gflags if "global" in k else c.flags
                 flag = get(v, "flag") if isinstance(v, list) else v
                 (flags.discard if k.startswith("clr") else flags.add)(flag)
+            elif k == "add_ideas":
+                self.ideas.setdefault(c.tag, set()).add(v)
+            elif k == "remove_ideas":
+                self.ideas.setdefault(c.tag, set()).discard(v)
+            elif k == "add_timed_idea":
+                self.ideas.setdefault(c.tag, set()).add(get(v, "idea"))
+            elif k == "swap_ideas":
+                self.ideas.setdefault(c.tag, set()).discard(get(v, "remove_idea"))
+                self.ideas.setdefault(c.tag, set()).add(get(v, "add_idea"))
+            elif any(p.tag == k for p in self.people) and isinstance(v, list):
+                target = next(p for p in self.people if p.tag == k)
+                self.execute(v, target)
             elif k == "clear_array":
                 self.array(v, c).clear()
             elif k == "add_to_array":
@@ -179,7 +196,7 @@ class Fixture(Eval):
             elif k in ("country_event", "news_event"):
                 self.events.append(get(v, "id"))
             elif k == "add_political_power":
-                c.vars["pp"] = c.vars.get("pp", 100) + float(v)
+                c.vars["pp"] = c.vars.get("pp", 100) + float(self.var(v, c) if not re.match(r"^-?\d+(\.\d+)?$", str(v)) else v)
             elif k == "add_tech_bonus":
                 self.rewards.append((c.tag, get(v, "category")))
             elif k in EFFECTS:
@@ -618,6 +635,140 @@ class CampaignTests(unittest.TestCase):
         self.assertCountEqual(ids, re.findall(r"id = (cwic_founders\.\d+)", routes))
         self.assertEqual(len(CFG["procedural_archetypes"]), 24)
         self.assertEqual({d["id"] for d in CFG["historical_deals"]}, set(range(1,86)) | set(range(201,249)))
+
+    def test_phase3_schema2_to_schema3_migration(self):
+        f, a = self.fx, self.a
+        f.offer()
+        f.buy(a)
+        f.st.gvars["cwic_vc_schema"] = 2
+        f.run("migrate")
+        self.assertEqual(f.st.gvars["cwic_vc_schema"], 3)
+        self.assertEqual(len(f.st.arrays["cwic_vc_bureau_level"]), 5)
+        self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 0)
+        self.assertEqual(f.st.arrays["cwic_vc_sec_uid"], [])
+        self.assertEqual(a.arrays["cwic_vc_pos_uid"], [201])
+
+    def test_phase3_venture_credit_cap_interest_and_margin_call(self):
+        f, a = self.fx, self.a
+        f.st.gvars["cwic_vc_schema"] = 3
+        a.vars["grossdomesticproduct"] = 100
+        a.vars["currentMoney"] = 10.0
+        f.run("screen_refresh", a)
+        self.assertAlmostEqual(a.vars["cwic_vc_ui_credit_max"], 1.5)
+        # Draw three 0.5% GDP tranches -> hits 1.5% GDP cap (1500 thousandths)
+        for _ in range(4):
+            f.run("click_credit_draw", a)
+        self.assertEqual(a.vars["cwic_vc_credit_drawn"], 1500)
+        self.assertAlmostEqual(a.vars["currentMoney"], 11.5)
+        # Cap limit extends from 3% (3000) to 4.5% (4500)
+        f.run("read_cap_limit", a)
+        self.assertEqual(a.vars["cwic_vc_cap_limit"], 4500)
+        # Quarterly 2% interest (30 thousandths = 0.030 units)
+        before = a.vars["currentMoney"]
+        f.run("service_credit", a)
+        self.assertAlmostEqual(a.vars["currentMoney"], before - 0.030)
+        # Repay one tranche (500 thousandths = 0.500 units)
+        before = a.vars["currentMoney"]
+        f.run("click_credit_repay", a)
+        self.assertEqual(a.vars["cwic_vc_credit_drawn"], 1000)
+        self.assertAlmostEqual(a.vars["currentMoney"], before - 0.500)
+        # Dot-Com crash margin call when cash cannot cover quarterly interest
+        a.vars["currentMoney"] = 0.0
+        a.vars["cwic_vc_carry"] = 0.0
+        f.st.gflags.add("cwic_vc_dotcom_crash_active")
+        f.run("service_credit", a)
+        self.assertIn("cwic_vc.84", f.events)
+
+    def test_phase3_secondary_auction_transfer_and_expiry(self):
+        f, a, b = self.fx, self.a, self.b
+        f.st.gvars["cwic_vc_schema"] = 3
+        f.run("phase3_init")
+        f.offer(uid=201, stage=3, q=3)
+        self.assertEqual(f.buy(a), 1)
+        a.arrays["cwic_vc_pos_mark"][0] = 200
+        a.vars["cwic_vc_board_uid"] = 201
+        f.run("screen_refresh", a)
+        f.run("click_list_sec", a)
+        self.assertEqual(a.arrays["cwic_vc_pos_pending"], [11])
+        self.assertEqual(len(f.st.arrays["cwic_vc_sec_uid"]), 1)
+        self.assertAlmostEqual(f.st.arrays["cwic_vc_sec_price"][0], 170)
+        # Seller cannot buy own lot, and quarterly pulse keeps frozen lot intact
+        self.assertEqual(a.vars["cwic_vc_ui_sec_avail"], 0)
+        f.quarter(100)
+        self.assertEqual(a.arrays["cwic_vc_pos_pending"], [11])
+        # Country B acquires lot at 85% of mark (170 thousandths = 0.170 units)
+        f.run("screen_refresh", b)
+        self.assertEqual(b.vars["cwic_vc_ui_sec_avail"], 1)
+        seller_cash = a.vars["currentMoney"]
+        buyer_cash = b.vars["currentMoney"]
+        f.run("click_buy_sec", b)
+        self.assertEqual(len(f.st.arrays["cwic_vc_sec_uid"]), 0)
+        self.assertEqual(a.arrays["cwic_vc_pos_uid"], [])
+        self.assertEqual(b.arrays["cwic_vc_pos_uid"], [201])
+        self.assertEqual(b.arrays["cwic_vc_pos_stage"], [3])
+        self.assertEqual(b.arrays["cwic_vc_pos_pending"], [0])
+        self.assertAlmostEqual(b.vars["currentMoney"], buyer_cash - 0.170)
+        self.assertAlmostEqual(a.vars["currentMoney"], seller_cash + 0.170)
+        self.assertEqual(a.arrays["cwic_vc_record_reason"], [4])
+        # Unsold lot auto-settles at 70% distress floor after 2 quarters
+        f.offer(uid=202, stage=4, q=3)
+        self.assertEqual(f.buy(a, slot=1), 1)
+        a.arrays["cwic_vc_pos_mark"][0] = 100
+        a.vars["cwic_vc_board_uid"] = 202
+        f.run("screen_refresh", a)
+        f.run("click_list_sec", a)
+        seller_cash = a.vars["currentMoney"]
+        f.st.gvars["cwic_stock_week"] += 27
+        f.run("expire_secondary_pool")
+        self.assertEqual(len(f.st.arrays["cwic_vc_sec_uid"]), 0)
+        self.assertEqual(a.arrays["cwic_vc_pos_uid"], [])
+        self.assertAlmostEqual(a.vars["currentMoney"], seller_cash + 0.070)
+
+    def test_phase3_national_champion_three_tiers(self):
+        f, a = self.fx, self.a
+        f.run("check_champion_spinoff", a)
+        self.assertEqual(f.ideas["USA"], {"cwic_vc_champ_cluster"})
+        f.run("check_champion_spinoff", a)
+        f.run("check_champion_spinoff", a)
+        self.assertEqual(f.ideas["USA"], {"cwic_vc_champ_engine"})
+        for _ in range(3):
+            f.run("check_champion_spinoff", a)
+        self.assertEqual(f.ideas["USA"], {"cwic_vc_champ_hegemon"})
+
+    def test_phase3_soviet_linex_cocom_and_jv_bridge(self):
+        f = Fixture(("SOV", "USA"))
+        sov = f.people[0]
+        sov.vars["economic_x_axis"] = 2
+        sov.vars["economic_y_axis"] = 2
+        sov.vars["currentMoney"] = 10.0
+        sov.vars["pp"] = 200.0
+        f.st.gvars["cwic_vc_schema"] = 3
+        f.run("phase3_init")
+        self.assertTrue(f.all([("cwic_vc_is_command_economy", "=", "yes")], sov))
+        self.assertFalse(f.all([("cwic_vc_economy_eligible", "=", "yes")], sov))
+        # First Line X op at low COCOM: -0.25 cash, -35 PP, +12 COCOM
+        sov.vars["cwic_vc_lx_heat"] = 12
+        f.run("run_linex_op", sov)
+        self.assertAlmostEqual(sov.vars["currentMoney"], 9.75)
+        self.assertAlmostEqual(sov.vars["pp"], 165.0)
+        self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 12)
+        self.assertIn("cwic_vc_linex_network", f.ideas["SOV"])
+        # Under COCOM >= 45: cost doubles (-0.50 cash, -50 PP)
+        f.st.gvars["cwic_vc_cocom_heat"] = 50
+        sov.vars["cwic_vc_lx_heat"] = 15
+        f.run("run_linex_op", sov)
+        self.assertAlmostEqual(sov.vars["currentMoney"], 9.25)
+        self.assertAlmostEqual(sov.vars["pp"], 115.0)
+        self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 65)
+        # Idle quarter decays COCOM by -3
+        f.st.gflags.discard("cwic_vc_linex_active_q")
+        f.run("phase3_quarter")
+        self.assertEqual(f.st.gvars["cwic_vc_cocom_heat"], 62)
+        # Reformist Joint-Venture Bridge unlocks commercial VC syndication
+        sov.flags.add("cwic_vc_joint_venture_bridge")
+        self.assertTrue(f.all([("cwic_vc_economy_eligible", "=", "yes")], sov))
+        f.offer(uid=201)
+        self.assertEqual(f.buy(sov), 1)
 
 
 if __name__ == "__main__":

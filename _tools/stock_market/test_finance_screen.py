@@ -3,15 +3,15 @@
 import re
 import sys
 import unittest
+from collections import Counter
 from pathlib import Path
 
 from market_data import load_catalog
 
-TOOLS = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(TOOLS / "gui_preview"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
 from guirender import Eval, State, get, getall, parse
 
-
+TOOLS = Path(__file__).resolve().parents[1]
 MOD = TOOLS.parent / "Cold War Iron Curtain"
 
 
@@ -20,6 +20,52 @@ def script(path):
 
 
 class FinanceScreenTest(unittest.TestCase):
+    def test_stock_decision_icons_have_sprites_and_textures(self):
+        # A GFX_decision_category_* sprite alone cannot supply a decision icon.
+        sprites = getall(get(script("interface/decisions.gfx"), "spriteTypes"), "spriteType")
+        decisions = get(script("common/decisions/CWIC_Stock_Market_Decisions.txt"), "CWIC_stock_market")
+        self.assertTrue(decisions)
+        for name, _, body in decisions:
+            with self.subTest(decision=name):
+                icons = getall(body, "icon")
+                self.assertEqual(len(icons), 1)
+                sprite = "GFX_decision_" + icons[0]
+                matches = [item for item in sprites if get(item, "name") == sprite]
+                self.assertEqual(len(matches), 1, sprite)
+                texture = get(matches[0], "texturefile")
+                self.assertTrue(texture, sprite)
+                self.assertTrue((MOD / texture).is_file(), texture)
+
+    def test_english_selectors_and_their_outputs_resolve_once(self):
+        english = MOD / "localisation/english/CWIC_Stock_Market_l_english.yml"
+        text = english.read_text(encoding="utf-8-sig")
+        keys = Counter(re.findall(r"^\s*(\w+):\d*\s+", text, re.MULTILINE))
+        references = set(re.findall(r"\b(GetCWIC\w+)\]", text))
+        blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
+        self.assertCountEqual([get(block, "name") for block in blocks], references)
+        for block in blocks:
+            with self.subTest(selector=get(block, "name")):
+                rows = getall(block, "text")
+                self.assertTrue(rows)
+                for row in rows:
+                    outputs = getall(row, "localization_key")
+                    self.assertEqual(len(outputs), 1)
+                    self.assertEqual(keys[outputs[0]], 1, outputs[0])
+
+    def test_api_tooltips_resolve_public_ids_to_their_own_asset(self):
+        blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
+        selector = next(block for block in blocks if get(block, "name") == "GetCWICStockApiAsset")
+        expected = {asset["slot"] + 1: "CWIC_stock_" + asset["ui_key"].lower() + "_name"
+                    for asset in load_catalog()["assets"].values()}
+        expected.update({0: "CWIC_stock_empty", len(expected) + 1: "CWIC_stock_empty"})
+        state = State()
+        evaluator = Eval(None, state)
+        for asset_id, key in expected.items():
+            with self.subTest(asset=asset_id):
+                state.vars["cwic_stock_api_asset"] = asset_id
+                row = next(row for row in getall(selector, "text") if evaluator.all(get(row, "trigger", []), state))
+                self.assertEqual(get(row, "localization_key"), key)
+
     def test_weekly_table_distinguishes_flat_missing_gains_and_losses(self):
         blocks = getall(script("common/scripted_localisation/CWIC_Stock_Market_Loc.txt"), "defined_text")
         selectors = {get(block, "name"): getall(block, "text") for block in blocks}
@@ -151,10 +197,10 @@ class FinanceScreenTest(unittest.TestCase):
                         for key in ("spriteType", "quadTextureSprite"):
                             if get(body, key):
                                 self.assertIn(get(body, key), sprites, element)
-                                self.assertIn("_%s_" % skin, get(body, key), element)
+                                self.assertIn(f"_{skin}_", get(body, key), element)
                         for key in ("font", "buttonFont"):
                             if get(body, key):
-                                self.assertEqual(get(body, key), "cwic_%s_16" % skin, element)
+                                self.assertEqual(get(body, key), f"cwic_{skin}_16", element)
                         shape.append((name.replace(skin, "*"), kind, element, str(get(body, "position"))))
             shapes[skin] = shape
         self.assertEqual(shapes["wb1"], shapes["wb2"])
@@ -165,8 +211,10 @@ class FinanceScreenTest(unittest.TestCase):
 
     def test_the_date_or_the_look_gadget_picks_one_look(self):
         class Triggers:
-            unknown = {}
             items = script("common/scripted_triggers/CWIC_Stock_Market_Screen.txt")
+
+            def __init__(self):
+                self.unknown = {}
 
             def trigger(self, name):
                 body = get(self.items, name)
@@ -242,20 +290,20 @@ class FinanceScreenTest(unittest.TestCase):
         keys = set()
         for name in ("CWIC_Stock_Market_l_english.yml", "CWIC_Venture_Capital_l_english.yml"):
             text = (MOD / "localisation/english" / name).read_text(encoding="utf-8-sig")
-            keys |= set(re.findall(r'^ ([\w.]+):\d* "', text, re.M))
+            keys |= set(re.findall(r'^ ([\w.]+):\d* "', text, re.MULTILINE))
         guis = get(script("common/scripted_guis/CWIC_Stock_Market_Workbench.txt"), "scripted_gui")
         layout = (MOD / "interface/CWIC_Stock_Market_Workbench.gui").read_text(encoding="utf-8")
         for key in set(re.findall(r'(?:text|buttonText|pdx_tooltip) = "([^"]+)"', layout)):
             self.assertIn(key, keys | {"CLOSE"})
         for skin in ("wb1", "wb2"):
-            view = get(guis, "cwic_stock_%s_venture" % skin)
+            view = get(guis, f"cwic_stock_{skin}_venture")
             self.assertEqual({get(entry, "array") for _, _, entry in get(view, "dynamic_lists")},
                              {"cwic_vc_ui_deal_slots", "cwic_vc_pos_deal_id", "cwic_vc_ui_hubs", "cwic_vc_record_id"})
             for name, _, body in get(view, "triggers"):
                 for trigger, _, _ in body:
                     self.assertIn(trigger, triggers | native, name)
             clicks = {name: body[0][0] for name, _, body in get(view, "effects")}
-            self.assertEqual(len(clicks), 30)
+            self.assertEqual(len(clicks), 34)
             self.assertTrue(all(effect.startswith("cwic_vc_click_") for effect in clicks.values()))
 
 

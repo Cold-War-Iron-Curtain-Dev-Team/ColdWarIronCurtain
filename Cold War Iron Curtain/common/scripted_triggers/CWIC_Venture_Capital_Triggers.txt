@@ -5,11 +5,25 @@ cwic_vc_enabled = {
 	has_global_flag = cwic_vc_ready
 }
 
-# Market or mixed economy required (command / consumer-socialist economies excluded).
+# Market or mixed economy required (or Reformist Joint-Venture Bridge for reforming socialist economies).
 cwic_vc_economy_eligible = {
 	cwic_vc_enabled = yes
-	NOT = { has_central_state_planning_economy = yes }
-	NOT = { has_consumer_socialist_economy = yes }
+	OR = {
+		has_country_flag = cwic_vc_joint_venture_bridge
+		AND = {
+			NOT = { has_central_state_planning_economy = yes }
+			NOT = { has_consumer_socialist_economy = yes }
+		}
+	}
+}
+
+# Command / consumer-socialist economies unlocked for Soviet / Eastern Bloc counter-play.
+cwic_vc_is_command_economy = {
+	cwic_vc_enabled = yes
+	OR = {
+		has_central_state_planning_economy = yes
+		has_consumer_socialist_economy = yes
+	}
 }
 
 # Eligible to invest in commercial / dual-use deals.
@@ -145,4 +159,35 @@ cwic_vc_can_license = {
 cwic_vc_can_wait = {
 	cwic_vc_can_cash = yes
 	check_variable = { cwic_vc_pos_age^cwic_vc_idx < 24 }
+}
+
+# --- Phase 3 Triggers: Venture Credit & Cross-Country Secondary Auctions ---
+
+# Available from Era 3 (1970+) when under the +1.5% GDP credit ceiling.
+cwic_vc_can_draw_credit = {
+	cwic_vc_can_invest = yes
+	NOT = { check_variable = { global.cwic_vc_era < 3 } }
+	check_variable = { cwic_vc_ui_credit_room > 0 }
+}
+
+cwic_vc_can_repay_credit = {
+	cwic_vc_enabled = yes
+	check_variable = { cwic_vc_credit_drawn > 0 }
+	check_variable = { currentMoney > 0.001 }
+}
+
+# Can list selected Boardroom holding onto the global 4-lot Secondary Auction at 85% of mark.
+cwic_vc_can_list_sec = {
+	cwic_vc_board_valid = yes
+	check_variable = { cwic_vc_pos_pending^cwic_vc_idx = 0 }
+	NOT = { check_variable = { cwic_vc_pos_stage^cwic_vc_idx < 3 } }
+	NOT = { check_variable = { cwic_vc_pos_tag^cwic_vc_idx = 2 } }
+	check_variable = { global.cwic_vc_sec_uid^num < 4 }
+}
+
+# True when an open Secondary Auction lot exists that ROOT does not own or already hold.
+cwic_vc_can_buy_sec = {
+	cwic_vc_can_invest = yes
+	check_variable = { cwic_vc_ui_sec_avail > 0 }
+	check_variable = { cwic_vc_pos_deal_id^num < 16 }
 }

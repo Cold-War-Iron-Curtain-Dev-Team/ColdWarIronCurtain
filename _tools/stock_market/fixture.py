@@ -24,6 +24,7 @@ compares every number. The run changes the campaign beyond use: throw it away.
 """
 
 import argparse
+import calendar
 import re
 import sys
 from datetime import date, timedelta
@@ -343,8 +344,8 @@ def option_cases():
         "set_variable = { global.cwic_fx_v7 = cwic_stock_cost_total }",
         "set_variable = { global.cwic_fx_v8 = cwic_opt_cost_total }",
         "set_variable = { global.cwic_fx_v9 = cwic_opt_asset^num }",
-        'log = "CWIC_FX;opt_start;[?global.cwic_fx_v1|5];[?global.cwic_fx_v2|5];[?global.cwic_fx_v3|5];[?global.cwic_fx_v4|0];'
-        '[?global.cwic_fx_v5|5];[?global.cwic_fx_v6|5];[?global.cwic_fx_v7|5];[?global.cwic_fx_v8|5];[?global.cwic_fx_v9|0]"',
+        ('log = "CWIC_FX;opt_start;[?global.cwic_fx_v1|5];[?global.cwic_fx_v2|5];[?global.cwic_fx_v3|5];[?global.cwic_fx_v4|0];'
+        '[?global.cwic_fx_v5|5];[?global.cwic_fx_v6|5];[?global.cwic_fx_v7|5];[?global.cwic_fx_v8|5];[?global.cwic_fx_v9|0]"'),
     ]
     for call, kind, weekday, offset, quote, details in OPT_CASES:
         lines.extend([
@@ -439,11 +440,17 @@ def state_log(tag):
         "\tset_variable = { global.cwic_fx_v10 = global.cwic_stock_open_quote^cwic_fx_s }",
         "\tset_variable = { global.cwic_fx_v11 = global.cwic_stock_target_close^cwic_fx_s }",
         "\tset_variable = { global.cwic_fx_v12 = global.cwic_stock_prior_close^cwic_fx_s }",
-        f'\tlog = "CWIC_FX;{tag};[?global.cwic_fx_v0|0];[?global.cwic_fx_v1|3];[?global.cwic_fx_v2|5];[?global.cwic_fx_v3|5];'
+        (f'\tlog = "CWIC_FX;{tag};[?global.cwic_fx_v0|0];[?global.cwic_fx_v1|3];[?global.cwic_fx_v2|5];[?global.cwic_fx_v3|5];'
         "[?global.cwic_fx_v4|5];[?global.cwic_fx_v5|5];[?global.cwic_fx_v6|0];[?global.cwic_fx_v7|0];[?global.cwic_fx_v8|0];"
-        '[?global.cwic_fx_v9|0];[?global.cwic_fx_v10|3];[?global.cwic_fx_v11|3];[?global.cwic_fx_v12|3]"',
+        '[?global.cwic_fx_v9|0];[?global.cwic_fx_v10|3];[?global.cwic_fx_v11|3];[?global.cwic_fx_v12|3]"'),
         "}",
     ]
+
+
+def day_index(day):
+    """Zero-based index on the 365-day game calendar."""
+    number = day.timetuple().tm_yday - 1
+    return number - 1 if calendar.isleap(day.year) and number > 59 else number
 
 
 def year_loops(start, end):
@@ -452,16 +459,10 @@ def year_loops(start, end):
     for year in range(start.year, end.year + 1):
         first = max(start, date(year, 1, 1))
         last = min(end, date(year, 12, 31))
-        leap = date(year, 12, 31).timetuple().tm_yday == 366
-
-        def index(day):
-            number = day.timetuple().tm_yday - 1
-            return number - 1 if leap and number > 59 else number
-
         lines.extend([
             f"set_temp_variable = {{ cwic_fx_first = {game_day(date(year, 1, 1))} }}",
-            f"set_temp_variable = {{ cwic_fx_leap = {int(leap)} }}",
-            f"for_loop_effect = {{ start = {index(first)} end = {index(last) + 1} value = cwic_fx_d cwic_fx_step_day = yes }}",
+            f"set_temp_variable = {{ cwic_fx_leap = {int(calendar.isleap(year))} }}",
+            f"for_loop_effect = {{ start = {day_index(first)} end = {day_index(last) + 1} value = cwic_fx_d cwic_fx_step_day = yes }}",
         ])
     return lines
 
@@ -573,15 +574,15 @@ def render(market):
         "\t\tset_variable = { global.cwic_fx_v3 = cwic_stock_order_fee^cwic_fx_s }",
         "\t\tset_variable = { global.cwic_fx_v4 = cwic_stock_cost^cwic_fx_s }",
         "\t\tset_variable = { global.cwic_fx_v5 = global.cwic_stock_lots_out^cwic_fx_s }",
-        '\t\tlog = "CWIC_FX;ai_slot;[?global.cwic_fx_call|0];[?global.cwic_fx_v0|0];[?global.cwic_fx_v1|0];'
-        '[?global.cwic_fx_v2|0];[?global.cwic_fx_v3|3];[?global.cwic_fx_v4|5];[?global.cwic_fx_v5|0]"',
+        ('\t\tlog = "CWIC_FX;ai_slot;[?global.cwic_fx_call|0];[?global.cwic_fx_v0|0];[?global.cwic_fx_v1|0];'
+        '[?global.cwic_fx_v2|0];[?global.cwic_fx_v3|3];[?global.cwic_fx_v4|5];[?global.cwic_fx_v5|0]"'),
         "\t}",
         "\tset_variable = { global.cwic_fx_v1 = cwic_stock_cost_total }",
         "\tset_variable = { global.cwic_fx_v2 = cwic_stock_fees_paid }",
         "\tset_variable = { global.cwic_fx_v3 = cwic_stock_carry }",
         "\tset_variable = { global.cwic_fx_v4 = currentMoney }",
-        '\tlog = "CWIC_FX;ai_books;[?global.cwic_fx_call|0];[?global.cwic_fx_v1|5];[?global.cwic_fx_v2|5];'
-        '[?global.cwic_fx_v3|5];[?global.cwic_fx_v4|5]"',
+        ('\tlog = "CWIC_FX;ai_books;[?global.cwic_fx_call|0];[?global.cwic_fx_v1|5];[?global.cwic_fx_v2|5];'
+        '[?global.cwic_fx_v3|5];[?global.cwic_fx_v4|5]"'),
         "}",
         "",
         "# The receipt of the last order for cwic_stock_asset, and the books after it.",
@@ -599,9 +600,9 @@ def render(market):
         "\tset_variable = { global.cwic_fx_v10 = cwic_stock_realised }",
         "\tset_variable = { global.cwic_fx_v11 = cwic_stock_fees_paid }",
         "\tset_variable = { global.cwic_fx_v12 = global.cwic_stock_lots_out^cwic_stock_asset }",
-        '\tlog = "CWIC_FX;order;[?global.cwic_fx_v0|0];[?global.cwic_fx_v1|0];[?global.cwic_fx_v2|0];[?global.cwic_fx_v3|3];'
+        ('\tlog = "CWIC_FX;order;[?global.cwic_fx_v0|0];[?global.cwic_fx_v1|0];[?global.cwic_fx_v2|0];[?global.cwic_fx_v3|3];'
         "[?global.cwic_fx_v4|3];[?global.cwic_fx_v5|0];[?global.cwic_fx_v6|5];[?global.cwic_fx_v7|5];[?global.cwic_fx_v8|5];"
-        '[?global.cwic_fx_v9|5];[?global.cwic_fx_v10|5];[?global.cwic_fx_v11|5];[?global.cwic_fx_v12|0]"',
+        '[?global.cwic_fx_v9|5];[?global.cwic_fx_v10|5];[?global.cwic_fx_v11|5];[?global.cwic_fx_v12|0]"'),
         "}",
         "",
         "# The options books after call global.cwic_fx_call, then each open contract.",
@@ -617,9 +618,9 @@ def render(market):
         "\tset_variable = { global.cwic_fx_v9 = cwic_opt_expiry_count }",
         "\tset_variable = { global.cwic_fx_v10 = cwic_opt_expiry_payout }",
         "\tset_variable = { global.cwic_fx_v11 = cwic_opt_expiry_pnl }",
-        '\tlog = "CWIC_FX;opt;[?global.cwic_fx_call|0];[?global.cwic_fx_v1|0];[?global.cwic_fx_v2|5];[?global.cwic_fx_v3|5];'
+        ('\tlog = "CWIC_FX;opt;[?global.cwic_fx_call|0];[?global.cwic_fx_v1|0];[?global.cwic_fx_v2|5];[?global.cwic_fx_v3|5];'
         '[?global.cwic_fx_v4|5];[?global.cwic_fx_v5|5];[?global.cwic_fx_v6|5];[?global.cwic_fx_v7|0];[?global.cwic_fx_v8|5];'
-        '[?global.cwic_fx_v9|0];[?global.cwic_fx_v10|5];[?global.cwic_fx_v11|5]"',
+        '[?global.cwic_fx_v9|0];[?global.cwic_fx_v10|5];[?global.cwic_fx_v11|5]"'),
         "\tfor_loop_effect = {",
         "\t\tend = cwic_opt_asset^num",
         "\t\tvalue = cwic_fx_s",
@@ -629,8 +630,8 @@ def render(market):
         "\t\tset_variable = { global.cwic_fx_v3 = cwic_opt_expiry^cwic_fx_s }",
         "\t\tset_variable = { global.cwic_fx_v4 = cwic_opt_contracts^cwic_fx_s }",
         "\t\tset_variable = { global.cwic_fx_v5 = cwic_opt_cost^cwic_fx_s }",
-        '\t\tlog = "CWIC_FX;opt_pos;[?global.cwic_fx_call|0];[?global.cwic_fx_v0|0];[?global.cwic_fx_v1|0];[?global.cwic_fx_v2|3];'
-        '[?global.cwic_fx_v3|0];[?global.cwic_fx_v4|0];[?global.cwic_fx_v5|5]"',
+        ('\t\tlog = "CWIC_FX;opt_pos;[?global.cwic_fx_call|0];[?global.cwic_fx_v0|0];[?global.cwic_fx_v1|0];[?global.cwic_fx_v2|3];'
+        '[?global.cwic_fx_v3|0];[?global.cwic_fx_v4|0];[?global.cwic_fx_v5|5]"'),
         "\t}",
         "}",
         "",
@@ -731,9 +732,7 @@ def check_orders(market, lines, report):
         rate = er.fee_rate(market, names[slot], day, lots > 0)
         code, fill = book.order(slot, lots, price, rate, fp.raw("20"), limit, er.float_lots(market, names[slot]),
                                 lots_out[slot], True, in_default)
-        if code == er.BOUGHT:
-            lots_out[slot] += fill.lots
-        elif code == er.SOLD:
+        if code == er.BOUGHT or code == er.SOLD:
             lots_out[slot] += fill.lots
         amount = fill.shortfall if code == er.NO_CASH else price
         fee = fill.fee if code in (er.BOUGHT, er.SOLD) else 0

@@ -25,7 +25,7 @@ cwic_vc_init = {
 	if = {
 		limit = { NOT = { has_global_flag = cwic_vc_ready } }
 		set_global_flag = cwic_vc_ready
-		set_variable = { global.cwic_vc_schema = 2 }
+		set_variable = { global.cwic_vc_schema = 3 }
 		set_variable = { global.cwic_vc_serial = 1000 }
 		set_global_flag = cwic_vc_ui_mounted
 		set_variable = { global.cwic_vc_era = 1 }
@@ -78,6 +78,7 @@ cwic_vc_init = {
 		}
 
 		cwic_vc_check_milestones = yes
+		cwic_vc_phase3_init = yes
 		cwic_vc_sync_hubs = yes
 		cwic_vc_skip_past_historical = yes
 		cwic_vc_skip_old_stories = yes
@@ -106,6 +107,7 @@ cwic_vc_pulse = {
 		}
 		set_variable = { global.cwic_vc_last_week = global.cwic_stock_week }
 		cwic_vc_check_milestones = yes
+		cwic_vc_phase3_init = yes
 		cwic_vc_sync_hubs = yes
 		cwic_vc_expire_board = yes
 
@@ -117,6 +119,7 @@ cwic_vc_pulse = {
 			cwic_vc_update_climate = yes
 			cwic_vc_campaign_calendar = yes
 			cwic_vc_resolve_syndicates = yes
+			cwic_vc_phase3_quarter = yes
 			cwic_vc_expire_board = yes
 			cwic_vc_spawn_due_historical = yes
 			cwic_vc_fill_procedural_deals = yes
@@ -684,12 +687,16 @@ cwic_vc_fill_procedural_deals = {
 	}
 }
 
-# Read country's 3% of GDP VC allocation limit in treasury thousandths -> cwic_vc_cap_limit.
+# Read country's 3% of GDP VC allocation limit (+ active Venture Credit) in treasury thousandths -> cwic_vc_cap_limit.
 cwic_vc_read_cap_limit = {
 	set_temp_variable = { cwic_vc_cap_limit = 5000 }
 	if = {
 		limit = { check_variable = { grossdomesticproduct > 0 } }
 		set_temp_variable = { cwic_vc_cap_limit = { value = grossdomesticproduct multiply = 30 } }
+	}
+	if = {
+		limit = { check_variable = { cwic_vc_credit_drawn > 0 } }
+		add_to_temp_variable = { cwic_vc_cap_limit = cwic_vc_credit_drawn }
 	}
 }
 
@@ -1018,6 +1025,10 @@ cwic_vc_resolve_country_quarter = {
 	while_loop_effect = {
 		limit = { NOT = { check_variable = { cwic_vc_pi < 0 } } }
 		if = {
+			limit = { check_variable = { cwic_vc_pos_pending^cwic_vc_pi = 11 } }
+			# Frozen on global Secondary Auction Board; settled on purchase or 2-quarter expiry.
+		}
+		else_if = {
 			limit = { check_variable = { cwic_vc_pos_pending^cwic_vc_pi > 0 } }
 			set_temp_variable = { cwic_vc_choice = 0 }
 			cwic_vc_settle = yes

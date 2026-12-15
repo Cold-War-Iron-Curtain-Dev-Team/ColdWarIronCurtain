@@ -18,7 +18,6 @@ import csv
 import re
 from pathlib import Path
 
-
 # (id, start value, operations). Operands are text so the literal the game
 # parses is exactly the one written here.
 ARITHMETIC = [
@@ -392,7 +391,7 @@ def render():
     for name, script in KEPT:
         lines.append("\t\t\t\t" + script)
         lines.append(f"\t\t\t\tset_variable = {{ global.cwic_probe_keep_{name} = r }}")
-        lines.append(f"\t\t\t\tadd_to_array = {{ global.cwic_probe_keep_list = r }}")
+        lines.append("\t\t\t\tadd_to_array = { global.cwic_probe_keep_list = r }")
     lines.append("\t\t\t\tGER = { set_variable = { cwic_probe_keep_country = { value = 1 divide = 7 } } }")
     lines.append('\t\t\t\tlog = "CWIC_PROBE|time_start|0"')
     lines.append("\t\t\t\tset_temp_variable = { r = 1 }")

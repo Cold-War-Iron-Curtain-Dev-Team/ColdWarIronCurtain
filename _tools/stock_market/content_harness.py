@@ -4,18 +4,18 @@ The host countries, cash transfer, UI, era news and notifications are stand-ins.
 Unknown operations and missing array cells fail the test.
 """
 import operator
-from datetime import date
-from pathlib import Path
 import re
 import sys
+from datetime import date
+from pathlib import Path
 
 import fixedpoint as fp
 from history_path import game_day
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "gui_preview"))
-from guirender import parse, get  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gui_preview"))
+from guirender import get, parse
 
+HERE = Path(__file__).resolve().parent
 COMMON = HERE.parents[1] / "Cold War Iron Curtain" / "common"
 ONE = fp.SCALE
 API = "cwic_stock_api_"
@@ -197,8 +197,8 @@ class Country:
                     self.execute(arg)
             elif key == "meta_effect":
                 # The history readers interpolate the asset and chunk into array names.
-                def resolve(name):
-                    return re.sub(r"\[(\w+)\]", lambda m: str(self.value(get(arg, m[1])[2:-3]) // ONE), name)
+                def resolve(name, fields=arg):
+                    return re.sub(r"\[(\w+)\]", lambda m: str(self.value(get(fields, m[1])[2:-3]) // ONE), name)
                 for command, _, args in get(arg, "text"):
                     self.execute([(command, "=", [(resolve(k), "=", resolve(v)) for k, _, v in args])])
             elif key in ("set_country_flag", "clr_country_flag"):

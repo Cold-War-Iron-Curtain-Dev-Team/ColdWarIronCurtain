@@ -1,0 +1,656 @@
+# CWIC Venture Capital Phase 3 Engine (1949-2004).
+# Pillar 1: Soviet / Eastern Bloc State Bureaus, KGB Directorate T / Line X, COCOM & Farewell Dossier.
+# Pillar 2: Venture Debt Credit Facility, Cross-Country Secondary Auctions, National Champion Spin-Offs.
+# Pure ASCII, <=5 decimal literals, scalar-only add_to_array values.
+
+# Initialize or migrate Phase 3 state (safe for schema 2 -> 3 migration and late bookmarks).
+cwic_vc_phase3_init = {
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_vc_bureau_level^num = 5 } } }
+		clear_array = global.cwic_vc_bureau_level
+		for_loop_effect = {
+			end = 5
+			value = cwic_vc_bi
+			add_to_array = { global.cwic_vc_bureau_level = 0 }
+		}
+	}
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_vc_cocom_heat > 0 } } }
+		set_variable = { global.cwic_vc_cocom_heat = 0 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_vc_lp_seq > 0 } } }
+		set_variable = { global.cwic_vc_lp_seq = 0 }
+	}
+	if = {
+		limit = { OR = { check_variable = { global.cwic_vc_schema < 3 } NOT = { has_global_flag = cwic_vc_era_booted } } }
+		clear_array = global.cwic_vc_sec_uid
+		clear_array = global.cwic_vc_sec_deal_id
+		clear_array = global.cwic_vc_sec_seller
+		clear_array = global.cwic_vc_sec_hub
+		clear_array = global.cwic_vc_sec_sector
+		clear_array = global.cwic_vc_sec_tag
+		clear_array = global.cwic_vc_sec_stage
+		clear_array = global.cwic_vc_sec_quality
+		clear_array = global.cwic_vc_sec_bubble
+		clear_array = global.cwic_vc_sec_age
+		clear_array = global.cwic_vc_sec_mark
+		clear_array = global.cwic_vc_sec_price
+		clear_array = global.cwic_vc_sec_expires
+	}
+	# Silent historical catch-up on late bookmarks (e.g. 1980) before cwic_vc_era_booted is set.
+	if = {
+		limit = { NOT = { has_global_flag = cwic_vc_era_booted } }
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > 480 } }
+			if = { limit = { check_variable = { global.cwic_vc_bureau_level^3 < 1 } } set_variable = { global.cwic_vc_bureau_level^3 = 1 } }
+		}
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > 615 } }
+			set_global_flag = cwic_vc_ms_akadem_1957
+			if = { limit = { check_variable = { global.cwic_vc_bureau_level^1 < 1 } } set_variable = { global.cwic_vc_bureau_level^1 = 1 } }
+		}
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > 675 } }
+			set_global_flag = cwic_vc_ms_cas109_1958
+			if = { limit = { check_variable = { global.cwic_vc_bureau_level^4 < 1 } } set_variable = { global.cwic_vc_bureau_level^4 = 1 } }
+		}
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > 880 } }
+			set_global_flag = cwic_vc_ms_zelenograd_1962
+			if = { limit = { check_variable = { global.cwic_vc_bureau_level^0 < 1 } } set_variable = { global.cwic_vc_bureau_level^0 = 1 } }
+		}
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > 995 } }
+			set_global_flag = cwic_vc_ms_linex_1964
+		}
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > 1255 } }
+			set_global_flag = cwic_vc_ms_robotron_1969
+			if = { limit = { check_variable = { global.cwic_vc_bureau_level^2 < 1 } } set_variable = { global.cwic_vc_bureau_level^2 = 1 } }
+		}
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > 2180 } }
+			set_global_flag = cwic_vc_ms_jv_1987
+		}
+	}
+}
+
+# Quarterly Phase 3 pulse: COCOM decay, milestones, secondary expiry/AI, and venture credit service.
+cwic_vc_phase3_quarter = {
+	# Decay COCOM heat when no Line X operation ran this quarter
+	if = {
+		limit = { NOT = { has_global_flag = cwic_vc_linex_active_q } check_variable = { global.cwic_vc_cocom_heat > 0 } }
+		subtract_from_variable = { global.cwic_vc_cocom_heat = 3 }
+		clamp_variable = { var = global.cwic_vc_cocom_heat min = 0 max = 100 }
+	}
+	clr_global_flag = cwic_vc_linex_active_q
+
+	cwic_vc_phase3_milestones = yes
+	cwic_vc_expire_secondary_pool = yes
+	cwic_vc_ai_buy_secondary = yes
+
+	every_country = {
+		limit = { check_variable = { cwic_vc_credit_drawn > 0 } }
+		cwic_vc_service_credit = yes
+	}
+}
+
+# Eastern Bloc, COCOM, and Farewell Dossier narrative milestones.
+cwic_vc_phase3_milestones = {
+	# 1957 (week 616): Akademgorodok Founded in Siberia
+	if = {
+		limit = { check_variable = { global.cwic_stock_week > 615 } NOT = { has_global_flag = cwic_vc_ms_akadem_1957 } }
+		set_global_flag = cwic_vc_ms_akadem_1957
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { country_event = { id = cwic_vc.75 } }
+		}
+	}
+
+	# 1958 (week 676): CAS 109 Factory & China's First Digital Computers
+	if = {
+		limit = { check_variable = { global.cwic_stock_week > 675 } NOT = { has_global_flag = cwic_vc_ms_cas109_1958 } }
+		set_global_flag = cwic_vc_ms_cas109_1958
+		if = {
+			limit = { country_exists = PRC }
+			PRC = { country_event = { id = cwic_vc.79 } }
+		}
+	}
+
+	# 1962 (week 881): Zelenograd -- Building the Soviet Silicon Valley
+	if = {
+		limit = { check_variable = { global.cwic_stock_week > 880 } NOT = { has_global_flag = cwic_vc_ms_zelenograd_1962 } }
+		set_global_flag = cwic_vc_ms_zelenograd_1962
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { country_event = { id = cwic_vc.76 } }
+		}
+	}
+
+	# 1964 (week 996): Directorate T & Line X Mobilize
+	if = {
+		limit = { check_variable = { global.cwic_stock_week > 995 } NOT = { has_global_flag = cwic_vc_ms_linex_1964 } }
+		set_global_flag = cwic_vc_ms_linex_1964
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { country_event = { id = cwic_vc.78 } }
+		}
+	}
+
+	# 1969 (week 1256): VEB Robotron Combine Established in Dresden
+	if = {
+		limit = { check_variable = { global.cwic_stock_week > 1255 } NOT = { has_global_flag = cwic_vc_ms_robotron_1969 } }
+		set_global_flag = cwic_vc_ms_robotron_1969
+		if = {
+			limit = { country_exists = DDR }
+			DDR = { country_event = { id = cwic_vc.77 } }
+		}
+	}
+
+	# Dynamic COCOM Clampdown when heat reaches 40+
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_vc_cocom_heat < 40 } } NOT = { has_global_flag = cwic_vc_ms_cocom_clamp } }
+		set_global_flag = cwic_vc_ms_cocom_clamp
+		if = {
+			limit = { country_exists = USA }
+			USA = { country_event = { id = cwic_vc.80 } }
+		}
+	}
+
+	# 1981-1982 (week 1891+): The Farewell Dossier (Vladimir Vetrov)
+	if = {
+		limit = {
+			check_variable = { global.cwic_stock_week > 1890 }
+			has_global_flag = cwic_vc_linex_ever_used
+			NOT = { has_global_flag = cwic_vc_ms_farewell_1981 }
+		}
+		set_global_flag = cwic_vc_ms_farewell_1981
+		if = {
+			limit = { country_exists = USA }
+			USA = { country_event = { id = cwic_vc.81 } }
+		}
+		else_if = {
+			limit = { country_exists = FRA }
+			FRA = { country_event = { id = cwic_vc.81 } }
+		}
+	}
+
+	# 1982+ (week 1931+): Sabotaged Silicon & Trans-Siberian Pipeline Blast (if Farewell authorized)
+	if = {
+		limit = {
+			check_variable = { global.cwic_stock_week > 1930 }
+			has_global_flag = cwic_vc_farewell_sabotage_armed
+			NOT = { has_global_flag = cwic_vc_ms_farewell_blast }
+		}
+		set_global_flag = cwic_vc_ms_farewell_blast
+		if = {
+			limit = { country_exists = SOV }
+			SOV = { country_event = { id = cwic_vc.82 } }
+		}
+	}
+
+	# 1987+ (week 2181+): Decree on Joint Ventures -- Opening the Window
+	if = {
+		limit = { check_variable = { global.cwic_stock_week > 2180 } NOT = { has_global_flag = cwic_vc_ms_jv_1987 } }
+		set_global_flag = cwic_vc_ms_jv_1987
+		if = {
+			limit = { country_exists = SOV SOV = { cwic_vc_is_command_economy = yes NOT = { has_country_flag = cwic_vc_joint_venture_bridge } } }
+			SOV = { country_event = { id = cwic_vc.83 } }
+		}
+		if = {
+			limit = { country_exists = PRC PRC = { cwic_vc_is_command_economy = yes NOT = { has_country_flag = cwic_vc_joint_venture_bridge } } }
+			PRC = { country_event = { id = cwic_vc.83 } }
+		}
+		if = {
+			limit = { country_exists = DDR DDR = { cwic_vc_is_command_economy = yes NOT = { has_country_flag = cwic_vc_joint_venture_bridge } } }
+			DDR = { country_event = { id = cwic_vc.83 } }
+		}
+	}
+}
+
+# --- Venture Debt / Bridge Credit Facility (1970+, +1.5% GDP) ---------------
+
+# Compute +1.5% GDP venture credit ceiling in treasury thousandths -> cwic_vc_credit_limit.
+cwic_vc_read_credit_limit = {
+	set_temp_variable = { cwic_vc_credit_limit = 2500 }
+	if = {
+		limit = { check_variable = { grossdomesticproduct > 0 } }
+		set_temp_variable = { cwic_vc_credit_limit = { value = grossdomesticproduct multiply = 15 } }
+	}
+}
+
+# Draw one credit tranche (0.5% GDP, min 0.10 treasury units, up to +1.5% GDP limit).
+cwic_vc_draw_credit = {
+	if = {
+		limit = { cwic_vc_can_invest = yes NOT = { check_variable = { global.cwic_vc_era < 3 } } }
+		cwic_vc_read_credit_limit = yes
+		set_temp_variable = { cwic_vc_cr_room = { value = cwic_vc_credit_limit subtract = cwic_vc_credit_drawn } }
+		if = {
+			limit = { check_variable = { cwic_vc_cr_room > 0 } }
+			set_temp_variable = { cwic_vc_tranche = 100 }
+			if = {
+				limit = { check_variable = { grossdomesticproduct > 20 } }
+				set_temp_variable = { cwic_vc_tranche = { value = grossdomesticproduct multiply = 5 } }
+			}
+			if = {
+				limit = { check_variable = { cwic_vc_tranche > cwic_vc_cr_room } }
+				set_temp_variable = { cwic_vc_tranche = cwic_vc_cr_room }
+			}
+			set_temp_variable = { cwic_vc_part = { value = cwic_vc_tranche mod = 1 } }
+			set_temp_variable = { cwic_vc_whole = { value = cwic_vc_tranche subtract = cwic_vc_part } }
+			if = {
+				limit = { check_variable = { cwic_vc_whole > 0 } }
+				set_temp_variable = { cwic_vc_draw_u = { value = cwic_vc_whole divide = 1000 } }
+				set_temp_variable = { money_change_temp = cwic_vc_draw_u }
+				cwic_change_money = yes
+				add_to_variable = { cwic_vc_credit_drawn = cwic_vc_whole }
+				set_variable = { cwic_vc_last_cash = cwic_vc_draw_u }
+				set_variable = { cwic_vc_last_result = 22 }
+			}
+		}
+	}
+}
+
+# Repay one credit tranche (0.5% GDP, min 0.10 treasury units, bounded by debt & cash).
+cwic_vc_repay_credit = {
+	if = {
+		limit = { cwic_vc_can_repay_credit = yes }
+		set_temp_variable = { cwic_vc_tranche = 100 }
+		if = {
+			limit = { check_variable = { grossdomesticproduct > 20 } }
+			set_temp_variable = { cwic_vc_tranche = { value = grossdomesticproduct multiply = 5 } }
+		}
+		if = {
+			limit = { check_variable = { cwic_vc_tranche > cwic_vc_credit_drawn } }
+			set_temp_variable = { cwic_vc_tranche = cwic_vc_credit_drawn }
+		}
+		set_temp_variable = { cwic_vc_cash_th = { value = currentMoney multiply = 1000 } }
+		if = {
+			limit = { check_variable = { cwic_vc_tranche > cwic_vc_cash_th } }
+			set_temp_variable = { cwic_vc_tranche = cwic_vc_cash_th }
+		}
+		set_temp_variable = { cwic_vc_part = { value = cwic_vc_tranche mod = 1 } }
+		set_temp_variable = { cwic_vc_whole = { value = cwic_vc_tranche subtract = cwic_vc_part } }
+		if = {
+			limit = { check_variable = { cwic_vc_whole > 0 } }
+			set_temp_variable = { cwic_vc_repay_u = { value = cwic_vc_whole divide = 1000 } }
+			set_temp_variable = { money_change_temp = { value = cwic_vc_repay_u multiply = -1 } }
+			cwic_change_money = yes
+			subtract_from_variable = { cwic_vc_credit_drawn = cwic_vc_whole }
+			clamp_variable = { var = cwic_vc_credit_drawn min = 0 }
+			set_variable = { cwic_vc_last_cash = cwic_vc_repay_u }
+			set_variable = { cwic_vc_last_result = 23 }
+		}
+	}
+}
+
+# Quarterly 2% interest (8% annualized) + Dot-Com Crash margin call check.
+cwic_vc_service_credit = {
+	if = {
+		limit = { check_variable = { cwic_vc_credit_drawn > 0 } }
+		set_temp_variable = { cwic_vc_int_th = { value = cwic_vc_credit_drawn multiply = 0.02 } }
+		if = { limit = { check_variable = { cwic_vc_int_th < 1 } } set_temp_variable = { cwic_vc_int_th = 1 } }
+		set_temp_variable = { cwic_vc_need = { value = cwic_vc_int_th subtract = cwic_vc_carry } }
+		set_temp_variable = { cwic_vc_whole = 0 }
+		if = {
+			limit = { check_variable = { cwic_vc_need > 0 } }
+			set_temp_variable = { cwic_vc_part = { value = cwic_vc_need mod = 1 } }
+			set_temp_variable = { cwic_vc_whole = { value = cwic_vc_need subtract = cwic_vc_part } }
+			if = { limit = { check_variable = { cwic_vc_part > 0 } } add_to_temp_variable = { cwic_vc_whole = 1 } }
+		}
+		set_temp_variable = { cwic_vc_int_u = { value = cwic_vc_whole divide = 1000 } }
+		if = {
+			limit = {
+				OR = {
+					NOT = { check_variable = { cwic_vc_whole > 0 } }
+					NOT = { check_variable = { cwic_vc_int_u > currentMoney } }
+				}
+			}
+			if = {
+				limit = { check_variable = { cwic_vc_whole > 0 } }
+				set_temp_variable = { money_change_temp = { value = cwic_vc_int_u multiply = -1 } }
+				cwic_change_money = yes
+			}
+			set_variable = { cwic_vc_carry = { value = cwic_vc_whole subtract = cwic_vc_need } }
+		}
+		else_if = {
+			limit = { has_global_flag = cwic_vc_dotcom_crash_active NOT = { has_country_flag = cwic_vc_margin_call_cd } }
+			set_country_flag = { flag = cwic_vc_margin_call_cd days = 365 value = 1 }
+			country_event = { id = cwic_vc.84 }
+		}
+		else = {
+			# Unpaid interest capitalizes into principal outside crash margin call
+			add_to_variable = { cwic_vc_credit_drawn = cwic_vc_int_th }
+			round_variable = cwic_vc_credit_drawn
+		}
+	}
+}
+
+# --- Cross-Country Secondary Fund Auctions (4-Lot Global Pool) --------------
+
+# Remove lot at index cwic_vc_srem from all global secondary auction arrays.
+cwic_vc_remove_sec_lot = {
+	remove_from_array = { array = global.cwic_vc_sec_uid index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_deal_id index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_seller index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_hub index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_sector index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_tag index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_stage index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_quality index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_bubble index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_age index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_mark index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_price index = cwic_vc_srem }
+	remove_from_array = { array = global.cwic_vc_sec_expires index = cwic_vc_srem }
+}
+
+# Settle a sold or expired secondary lot in the seller's country scope.
+cwic_vc_settle_seller_secondary = {
+	set_temp_variable = { cwic_vc_sidx = -1 }
+	for_loop_effect = {
+		end = cwic_vc_pos_uid^num
+		value = cwic_vc_sk
+		if = {
+			limit = {
+				check_variable = { cwic_vc_pos_uid^cwic_vc_sk = global.cwic_vc_sec_xfer_uid }
+				check_variable = { cwic_vc_pos_pending^cwic_vc_sk = 11 }
+			}
+			set_temp_variable = { cwic_vc_sidx = cwic_vc_sk }
+		}
+	}
+	if = {
+		limit = { NOT = { check_variable = { cwic_vc_sidx < 0 } } }
+		set_temp_variable = { cwic_vc_ex_cost = cwic_vc_pos_cost^cwic_vc_sidx }
+		set_temp_variable = { cwic_vc_payout_th = global.cwic_vc_sec_xfer_payout }
+		cwic_vc_credit_payout = yes
+		set_temp_variable = { cwic_vc_pnl = { value = cwic_vc_payout_th subtract = cwic_vc_ex_cost } }
+		add_to_variable = { cwic_vc_realised_total = cwic_vc_pnl }
+		set_variable = { cwic_vc_last_result = 11 }
+		set_temp_variable = { cwic_vc_rem_idx = cwic_vc_sidx }
+		set_temp_variable = { cwic_vc_reason = 4 }
+		cwic_vc_remove_position = yes
+	}
+}
+
+# List Boardroom holding (cwic_vc_idx) onto global Secondary Auction at 85% of mark for 2 quarters.
+cwic_vc_list_secondary = {
+	if = {
+		limit = { NOT = { check_variable = { global.cwic_vc_sec_uid^num < 4 } } }
+		set_variable = { cwic_vc_last_result = 26 }
+	}
+	else_if = {
+		limit = { cwic_vc_can_list_sec = yes }
+		if = {
+			limit = { NOT = { check_variable = { cwic_vc_lp_id > 0 } } }
+			add_to_variable = { global.cwic_vc_lp_seq = 1 }
+			set_variable = { cwic_vc_lp_id = global.cwic_vc_lp_seq }
+		}
+		set_temp_variable = { cwic_vc_l_uid = cwic_vc_pos_uid^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_did = cwic_vc_pos_deal_id^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_seller = cwic_vc_lp_id }
+		set_temp_variable = { cwic_vc_l_hub = cwic_vc_pos_hub^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_sec = cwic_vc_pos_sector^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_tag = cwic_vc_pos_tag^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_stg = cwic_vc_pos_stage^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_q = cwic_vc_pos_quality^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_bub = cwic_vc_pos_bubble^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_age = cwic_vc_pos_age^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_mark = cwic_vc_pos_mark^cwic_vc_idx }
+		set_temp_variable = { cwic_vc_l_price = { value = cwic_vc_l_mark multiply = 0.85 } }
+		if = { limit = { check_variable = { cwic_vc_l_price < 1 } } set_temp_variable = { cwic_vc_l_price = 1 } }
+		set_temp_variable = { cwic_vc_l_exp = { value = global.cwic_stock_week add = 26 } }
+
+		add_to_array = { global.cwic_vc_sec_uid = cwic_vc_l_uid }
+		add_to_array = { global.cwic_vc_sec_deal_id = cwic_vc_l_did }
+		add_to_array = { global.cwic_vc_sec_seller = cwic_vc_l_seller }
+		add_to_array = { global.cwic_vc_sec_hub = cwic_vc_l_hub }
+		add_to_array = { global.cwic_vc_sec_sector = cwic_vc_l_sec }
+		add_to_array = { global.cwic_vc_sec_tag = cwic_vc_l_tag }
+		add_to_array = { global.cwic_vc_sec_stage = cwic_vc_l_stg }
+		add_to_array = { global.cwic_vc_sec_quality = cwic_vc_l_q }
+		add_to_array = { global.cwic_vc_sec_bubble = cwic_vc_l_bub }
+		add_to_array = { global.cwic_vc_sec_age = cwic_vc_l_age }
+		add_to_array = { global.cwic_vc_sec_mark = cwic_vc_l_mark }
+		add_to_array = { global.cwic_vc_sec_price = cwic_vc_l_price }
+		add_to_array = { global.cwic_vc_sec_expires = cwic_vc_l_exp }
+
+		set_variable = { cwic_vc_pos_pending^cwic_vc_idx = 11 }
+		set_variable = { cwic_vc_pos_followon^cwic_vc_idx = 0 }
+		set_variable = { cwic_vc_pos_issue^cwic_vc_idx = 0 }
+		set_variable = { cwic_vc_last_result = 24 }
+	}
+}
+
+# Find oldest secondary lot buyable by ROOT -> cwic_vc_sec_pick (-1 if none), cwic_vc_sec_pick_price.
+cwic_vc_find_buyable_sec_lot = {
+	set_temp_variable = { cwic_vc_sec_pick = -1 }
+	set_temp_variable = { cwic_vc_sec_pick_price = 0 }
+	for_loop_effect = {
+		end = global.cwic_vc_sec_uid^num
+		value = cwic_vc_si
+		if = {
+			limit = {
+				check_variable = { cwic_vc_sec_pick < 0 }
+				NOT = { check_variable = { global.cwic_vc_sec_seller^cwic_vc_si = cwic_vc_lp_id } }
+				NOT = { is_in_array = { array = cwic_vc_pos_uid value = global.cwic_vc_sec_uid^cwic_vc_si } }
+			}
+			set_temp_variable = { cwic_vc_sec_pick = cwic_vc_si }
+			set_temp_variable = { cwic_vc_sec_pick_price = global.cwic_vc_sec_price^cwic_vc_si }
+		}
+	}
+}
+
+# Acquire oldest buyable lot on the Secondary Auction Board at 85% of mark.
+cwic_vc_buy_secondary = {
+	cwic_vc_find_buyable_sec_lot = yes
+	if = {
+		limit = { check_variable = { cwic_vc_sec_pick < 0 } }
+		set_variable = { cwic_vc_last_result = 27 }
+	}
+	else_if = {
+		limit = { NOT = { cwic_vc_can_invest = yes } }
+		set_variable = { cwic_vc_last_result = 4 }
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { cwic_vc_pos_deal_id^num < 16 } } }
+		set_variable = { cwic_vc_last_result = 6 }
+	}
+	else = {
+		cwic_vc_read_cap_limit = yes
+		set_temp_variable = { cwic_vc_b_after = { value = cwic_vc_active_cost_total add = cwic_vc_sec_pick_price } }
+		set_temp_variable = { cwic_vc_need = { value = cwic_vc_sec_pick_price subtract = cwic_vc_carry } }
+		set_temp_variable = { cwic_vc_whole = 0 }
+		if = {
+			limit = { check_variable = { cwic_vc_need > 0 } }
+			set_temp_variable = { cwic_vc_part = { value = cwic_vc_need mod = 1 } }
+			set_temp_variable = { cwic_vc_whole = { value = cwic_vc_need subtract = cwic_vc_part } }
+			if = { limit = { check_variable = { cwic_vc_part > 0 } } add_to_temp_variable = { cwic_vc_whole = 1 } }
+		}
+		set_temp_variable = { cwic_vc_cash = { value = cwic_vc_whole divide = 1000 } }
+		if = {
+			limit = { check_variable = { cwic_vc_b_after > cwic_vc_cap_limit } }
+			set_variable = { cwic_vc_last_result = 5 }
+		}
+		else_if = {
+			limit = { check_variable = { cwic_vc_whole > 0 } OR = { check_variable = { cwic_vc_cash > currentMoney } NOT = { check_variable = { currentMoney > 0 } } } }
+			set_variable = { cwic_vc_last_result = 2 }
+		}
+		else = {
+			# Copy lot data before removal
+			set_temp_variable = { cwic_vc_d_id = global.cwic_vc_sec_uid^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_id = global.cwic_vc_sec_deal_id^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_seller = global.cwic_vc_sec_seller^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_hub = global.cwic_vc_sec_hub^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_sec = global.cwic_vc_sec_sector^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_tag = global.cwic_vc_sec_tag^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_stg = global.cwic_vc_sec_stage^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_q = global.cwic_vc_sec_quality^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_bub = global.cwic_vc_sec_bubble^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_age = global.cwic_vc_sec_age^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_mark = global.cwic_vc_sec_mark^cwic_vc_sec_pick }
+			set_temp_variable = { cwic_vc_a_cost = global.cwic_vc_sec_price^cwic_vc_sec_pick }
+
+			set_temp_variable = { cwic_vc_srem = cwic_vc_sec_pick }
+			cwic_vc_remove_sec_lot = yes
+
+			# Charge buyer
+			if = {
+				limit = { check_variable = { cwic_vc_whole > 0 } }
+				set_temp_variable = { money_change_temp = { value = cwic_vc_cash multiply = -1 } }
+				cwic_change_money = yes
+			}
+			set_variable = { cwic_vc_carry = { value = cwic_vc_whole subtract = cwic_vc_need } }
+			set_variable = { cwic_vc_last_cash = cwic_vc_cash }
+			set_variable = { cwic_vc_last_result = 25 }
+
+			# Transfer seasoned stake atomically to buyer
+			add_to_array = { cwic_vc_pos_deal_id = cwic_vc_a_id }
+			add_to_array = { cwic_vc_pos_hub = cwic_vc_a_hub }
+			add_to_array = { cwic_vc_pos_sector = cwic_vc_a_sec }
+			add_to_array = { cwic_vc_pos_tag = cwic_vc_a_tag }
+			add_to_array = { cwic_vc_pos_stage = cwic_vc_a_stg }
+			add_to_array = { cwic_vc_pos_quality = cwic_vc_a_q }
+			add_to_array = { cwic_vc_pos_bubble = cwic_vc_a_bub }
+			add_to_array = { cwic_vc_pos_cost = cwic_vc_a_cost }
+			add_to_array = { cwic_vc_pos_mark = cwic_vc_a_mark }
+			add_to_array = { cwic_vc_pos_followon = 0 }
+			add_to_array = { cwic_vc_pos_age = cwic_vc_a_age }
+			set_temp_variable = { cwic_vc_principal = cwic_vc_a_cost }
+			cwic_vc_extend_stake = yes
+			cwic_vc_note_backing = yes
+
+			add_to_variable = { cwic_vc_active_cost_total = cwic_vc_a_cost }
+			set_country_flag = cwic_vc_has_positions
+
+			# Pay seller 85% and clear seller's frozen slot
+			set_variable = { global.cwic_vc_sec_xfer_uid = cwic_vc_d_id }
+			set_variable = { global.cwic_vc_sec_xfer_seller = cwic_vc_a_seller }
+			set_variable = { global.cwic_vc_sec_xfer_payout = cwic_vc_a_cost }
+			random_country = {
+				limit = { check_variable = { cwic_vc_lp_id = global.cwic_vc_sec_xfer_seller } }
+				cwic_vc_settle_seller_secondary = yes
+			}
+		}
+	}
+}
+
+# Expire unsold lots after 2 quarters, auto-settling seller at 70% distress floor.
+cwic_vc_expire_secondary_pool = {
+	set_temp_variable = { cwic_vc_se = global.cwic_vc_sec_uid^num }
+	while_loop_effect = {
+		limit = { check_variable = { cwic_vc_se > 0 } }
+		subtract_from_temp_variable = { cwic_vc_se = 1 }
+		if = {
+			limit = { check_variable = { global.cwic_stock_week > global.cwic_vc_sec_expires^cwic_vc_se } }
+			set_variable = { global.cwic_vc_sec_xfer_uid = global.cwic_vc_sec_uid^cwic_vc_se }
+			set_variable = { global.cwic_vc_sec_xfer_seller = global.cwic_vc_sec_seller^cwic_vc_se }
+			set_variable = { global.cwic_vc_sec_xfer_payout = { value = global.cwic_vc_sec_mark^cwic_vc_se multiply = 0.70 } }
+			set_temp_variable = { cwic_vc_srem = cwic_vc_se }
+			cwic_vc_remove_sec_lot = yes
+			random_country = {
+				limit = { check_variable = { cwic_vc_lp_id = global.cwic_vc_sec_xfer_seller } }
+				cwic_vc_settle_seller_secondary = yes
+			}
+		}
+	}
+}
+
+# Let one financially healthy AI LP bid on an open secondary auction lot per quarter.
+cwic_vc_ai_buy_secondary = {
+	if = {
+		limit = { cwic_stock_ai_trading = yes check_variable = { global.cwic_vc_sec_uid^num > 0 } }
+		random_country = {
+			limit = {
+				is_ai = yes
+				cwic_vc_can_invest = yes
+				check_variable = { currentMoney > 0 }
+				NOT = { check_variable = { display_balance < 0 } }
+				check_variable = { cwic_vc_pos_uid^num < 4 }
+			}
+			cwic_vc_find_buyable_sec_lot = yes
+			if = {
+				limit = { NOT = { check_variable = { cwic_vc_sec_pick < 0 } } }
+				set_temp_variable = { cwic_vc_ai_lim = { value = currentMoney multiply = 150 } }
+				if = {
+					limit = { NOT = { check_variable = { cwic_vc_sec_pick_price > cwic_vc_ai_lim } } }
+					cwic_vc_buy_secondary = yes
+				}
+			}
+		}
+	}
+}
+
+# --- Persistent 3-Tier National Champion Spin-Offs --------------------------
+
+cwic_vc_check_champion_spinoff = {
+	add_to_variable = { cwic_vc_champions_count = 1 }
+	cwic_vc_sync_champion_spirit = yes
+}
+
+cwic_vc_sync_champion_spirit = {
+	if = {
+		limit = { NOT = { check_variable = { cwic_vc_champions_count < 6 } } }
+		if = {
+			limit = { has_idea = cwic_vc_champ_engine }
+			swap_ideas = { remove_idea = cwic_vc_champ_engine add_idea = cwic_vc_champ_hegemon }
+		}
+		else_if = {
+			limit = { has_idea = cwic_vc_champ_cluster }
+			swap_ideas = { remove_idea = cwic_vc_champ_cluster add_idea = cwic_vc_champ_hegemon }
+		}
+		else_if = {
+			limit = { NOT = { has_idea = cwic_vc_champ_hegemon } }
+			add_ideas = cwic_vc_champ_hegemon
+		}
+	}
+	else_if = {
+		limit = { NOT = { check_variable = { cwic_vc_champions_count < 3 } } }
+		if = {
+			limit = { has_idea = cwic_vc_champ_cluster }
+			swap_ideas = { remove_idea = cwic_vc_champ_cluster add_idea = cwic_vc_champ_engine }
+		}
+		else_if = {
+			limit = { NOT = { has_idea = cwic_vc_champ_engine } NOT = { has_idea = cwic_vc_champ_hegemon } }
+			add_ideas = cwic_vc_champ_engine
+		}
+	}
+	else_if = {
+		limit = { check_variable = { cwic_vc_champions_count > 0 } }
+		if = {
+			limit = { NOT = { has_idea = cwic_vc_champ_cluster } NOT = { has_idea = cwic_vc_champ_engine } NOT = { has_idea = cwic_vc_champ_hegemon } }
+			add_ideas = cwic_vc_champ_cluster
+		}
+	}
+}
+
+# --- KGB Directorate T / Line X Operation Helper ----------------------------
+
+# Expects temp var cwic_vc_lx_heat (heat increment). Deducts Valuta + PP scaled by COCOM heat.
+cwic_vc_run_linex_op = {
+	set_temp_variable = { cwic_vc_lx_cost = -0.25 }
+	set_temp_variable = { cwic_vc_lx_pp = -35 }
+	if = {
+		limit = {
+			OR = {
+				NOT = { check_variable = { global.cwic_vc_cocom_heat < 45 } }
+				has_global_flag = cwic_vc_cocom_clampdown
+			}
+		}
+		set_temp_variable = { cwic_vc_lx_cost = -0.50 }
+		set_temp_variable = { cwic_vc_lx_pp = -50 }
+	}
+	set_temp_variable = { money_change_temp = cwic_vc_lx_cost }
+	cwic_change_money = yes
+	add_political_power = cwic_vc_lx_pp
+	add_to_variable = { global.cwic_vc_cocom_heat = cwic_vc_lx_heat }
+	clamp_variable = { var = global.cwic_vc_cocom_heat min = 0 max = 100 }
+	set_global_flag = cwic_vc_linex_active_q
+	set_global_flag = cwic_vc_linex_ever_used
+	set_country_flag = { flag = cwic_vc_linex_cd days = 270 value = 1 }
+	if = {
+		limit = { NOT = { has_idea = cwic_vc_linex_network } NOT = { has_idea = cwic_vc_farewell_sabotage } }
+		add_ideas = cwic_vc_linex_network
+	}
+}

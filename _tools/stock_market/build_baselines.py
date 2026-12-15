@@ -15,10 +15,10 @@ from pathlib import Path
 import engine_reference as er
 import fixedpoint as fp
 from build_catalog import render_catalog
-from build_workbench import ART as WORKBENCH_ART, png_pixels, render_workbench
+from build_workbench import ART as WORKBENCH_ART
+from build_workbench import png_pixels, render_workbench
 from history_path import game_day
 from market_data import MarketData, iso_date
-
 
 MOD = Path(__file__).resolve().parents[2] / "Cold War Iron Curtain"
 EFFECTS = MOD / "common" / "scripted_effects"

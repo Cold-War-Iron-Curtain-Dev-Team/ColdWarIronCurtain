@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import argparse
 import csv
+import sys
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-import sys
-from market_data import load_catalog
 
+from market_data import load_catalog
 
 WEEKS_PER_CHUNK = 512
 # The original unversioned save format predates per-asset archive start weeks.

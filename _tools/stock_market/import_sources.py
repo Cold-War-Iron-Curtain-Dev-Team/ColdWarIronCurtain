@@ -21,7 +21,6 @@ from pathlib import Path
 
 from market_data import DATA, load_catalog
 
-
 FIRST, LAST = date(1948, 1, 1), date(1992, 12, 31)
 COLUMNS = ("series", "period_start", "period_end", "kind", "value", "source")
 # Ipeadata publishes the exchange rate in reais. One real is 2.75e15 pre-1967 cruzeiros.

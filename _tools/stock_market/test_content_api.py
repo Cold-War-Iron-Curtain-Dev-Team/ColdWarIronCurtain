@@ -1,8 +1,8 @@
 """Public API acceptance tests against the shipped scripts and independent reference."""
-from copy import deepcopy
-from datetime import date, timedelta
 import re
 import unittest
+from copy import deepcopy
+from datetime import date, timedelta
 from unittest.mock import Mock
 
 import build_catalog
@@ -10,7 +10,19 @@ import engine_reference as er
 import fixedpoint as fp
 import fixture
 import fixture_content
-from content_harness import API, COMMON, CONSTANTS, Country, EFFECTS, HERE, ONE, TRIGGERS, get, parse, scripts
+from content_harness import (
+    API,
+    COMMON,
+    CONSTANTS,
+    EFFECTS,
+    HERE,
+    ONE,
+    TRIGGERS,
+    Country,
+    get,
+    parse,
+    scripts,
+)
 from history_path import game_day, week_of
 from market_data import MarketData
 
@@ -32,6 +44,11 @@ class ContentAPI(unittest.TestCase):
         ids = ["nyse", "tokyo", "ibm", "london", "bombay", "johannesburg", "saopaulo"]
         for n, name in enumerate(ids, 1):
             self.assertEqual(CONSTANTS["constant:cwic_stock_id." + name], n * ONE)
+        assets = scripts("script_constants", "API")["cwic_stock_id"]
+        self.assertCountEqual(
+            [(name, value) for name, _, value in assets if name != "schema"],
+            [(asset["ui_key"].lower(), str(asset["slot"] + 1)) for asset in MARKET.assets.values()],
+        )
         pack = deepcopy(MARKET)
         pack.assets["example"] = dict(pack.assets["ibm-common"], ui_key="Example", slot=7)
         listing = next(x for x in pack.catalog["listings"] if x["asset"] == "ibm-common")
@@ -209,8 +226,11 @@ class ContentAPI(unittest.TestCase):
         c = self.c
         c.run("cwic_stock_fill_tables")
         book = er.Portfolio(100 * ONE, 7)
-        for key, values in dict(asset=[0, 2], type=[1, -1], strike=[100, 52], expiry=[224, 232],
-                                contracts=[2, 3], cost=[5, 7], mark=[901, 902]).items():
+        positions = {
+            "asset": [0, 2], "type": [1, -1], "strike": [100, 52], "expiry": [224, 232],
+            "contracts": [2, 3], "cost": [5, 7], "mark": [901, 902],
+        }
+        for key, values in positions.items():
             c.arrays["cwic_opt_" + key] = [v * ONE for v in values]
         c.saved.update(cwic_opt_cost_total=12 * ONE, cwic_opt_value=999 * ONE,
                        cwic_opt_realised=2 * ONE, cwic_opt_fees_paid=ONE)
@@ -338,7 +358,7 @@ class ContentAPI(unittest.TestCase):
         c.rules["CWIC_stock_market_paths"] = "HISTORICAL"
         c.global_flags.add("WW3_Started")
         # A flat segment lets us execute the entire weekly script without loading a knot tree.
-        for key, value in dict(seg_w1=500, seg_l0=100, seg_l1=100, rng_a=47, rng_b=143).items():
+        for key, value in {"seg_w1": 500, "seg_l0": 100, "seg_l1": 100, "rng_a": 47, "rng_b": 143}.items():
             c.array(key)[0] = value * ONE
         c.call("shock_asset", asset=NYSE, temporary_change=0.1, lasting_change=-0.1)
         c.temp.clear()
@@ -378,16 +398,28 @@ class ContentAPI(unittest.TestCase):
                 self.assertEqual(b.persistent, fp.raw("0.99" if a.slot == 2 else "1.1"))
                 self.assertEqual(b.transient, fp.raw("-0.2" if a.week == week_of(START) + 1 else "-0.192"))
 
+    def test_public_definitions_are_unique_across_the_mod(self):
+        definitions = []
+        for folder in ("scripted_effects", "scripted_triggers"):
+            for path in (COMMON / folder).glob("*.txt"):
+                data = path.read_bytes()
+                if API.encode() in data:
+                    # Only top-level names declare commands. Output variables share the API prefix.
+                    for key, _, value in parse(data.decode("utf-8-sig")):
+                        if key and key.startswith(API):
+                            self.assertIsInstance(value, list, f"{path.name}: {key}")
+                            definitions.append(key)
+        public = {key for key in (*EFFECTS, *TRIGGERS) if key.startswith(API)}
+        self.assertCountEqual(definitions, public)
 
     def test_public_contract_tooltips_and_documented_names(self):
         guide = (HERE / "CONTENT_API.md").read_text(encoding="utf8")
         public = {k for k in (*EFFECTS, *TRIGGERS) if k.startswith(API)}
-        for name in public:
-            self.assertIn(name, guide)
+        documented = set(re.findall(r"^\| `(cwic_stock_api_\w+)`", guide, re.MULTILINE))
+        documented.update(re.findall(r"\b(cwic_stock_api_\w+)\s*=\s*yes", guide))
+        self.assertEqual(public, documented)
         for k in re.findall(r"constant:cwic_stock_\w+\.\w+", guide):
             self.assertIn(k, CONSTANTS)
-        for k in re.findall(r"\b(cwic_stock_api_\w+)\s*=\s*yes", guide):
-            self.assertIn(k, public)
         text = (COMMON / "scripted_effects/CWIC_Stock_Market_API.txt").read_text(encoding="utf8")
         loc = (COMMON.parent / "localisation/english/CWIC_Stock_Market_l_english.yml").read_text(encoding="utf-8-sig")
         for key in set(re.findall(r"custom_effect_tooltip = (\w+)", text)):
@@ -397,8 +429,8 @@ class ContentAPI(unittest.TestCase):
 
     def test_all_cookbook_examples_execute_and_take_the_intended_branches(self):
         guide = (HERE / "CONTENT_API.md").read_text(encoding="utf8")
-        examples = [parse(s) for s in re.findall(r"~~~hoi4\n(.*?)~~~", guide, re.S)]
-        trigger, = re.findall(r"~~~hoi4-trigger\n(.*?)~~~", guide, re.S)
+        examples = [parse(s) for s in re.findall(r"~~~hoi4\n(.*?)~~~", guide, re.DOTALL)]
+        trigger, = re.findall(r"~~~hoi4-trigger\n(.*?)~~~", guide, re.DOTALL)
         self.assertEqual(len(examples), 14)
         c = self.c
         c.execute(examples[0])

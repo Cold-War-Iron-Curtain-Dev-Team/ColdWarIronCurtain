@@ -20,9 +20,18 @@ from datetime import date, timedelta
 
 import engine_reference as er
 import fixedpoint as fp
-from history_path import (block_of, chain_observations, close_week, friday, monday, observed_volatility,
-                          session_value, trading_days, week_of)
-from market_data import MarketData, iso_date
+from history_path import (
+    block_of,
+    chain_observations,
+    close_week,
+    friday,
+    monday,
+    observed_volatility,
+    session_value,
+    trading_days,
+    week_of,
+)
+from market_data import MarketData
 
 ONE = fp.SCALE
 START = date(1949, 5, 23)  # the campaign's first day; the report runs to the end of the data pack
@@ -147,6 +156,22 @@ def volatility(market, runs):
     return lines, inside == total
 
 
+def peak_to_trough(levels, first):
+    best, peak, peak_week = 0.0, levels[0], first
+    top = low = (first, levels[0])
+    for offset, level in enumerate(levels):
+        if level > peak:
+            peak, peak_week = level, first + offset
+        if level / peak - 1 < best:
+            best = level / peak - 1
+            top, low = (peak_week, peak), (first + offset, level)
+    return best, top, low
+
+
+def percentile(ordered, share):
+    return ordered[min(len(ordered) - 1, int(share * len(ordered)))]
+
+
 def falls(market, runs):
     path = market.path("nyse-basket")
     lines = ["5. NEW YORK: THE THREE FALLS (peak to trough of weekly closes inside the window)",
@@ -154,23 +179,14 @@ def falls(market, runs):
     for name, start, end in FALLS:
         first, last = week_of(start), week_of(end)
 
-        def drop(levels):
-            best, peak, peak_week = 0.0, levels[0], first
-            top = low = (first, levels[0])
-            for offset, level in enumerate(levels):
-                if level > peak:
-                    peak, peak_week = level, first + offset
-                if level / peak - 1 < best:
-                    best = level / peak - 1
-                    top, low = (peak_week, peak), (first + offset, level)
-            return best, top, low
-
-        record, top, low = drop([path.level(week) for week in range(first, last + 1)])
+        record, top, low = peak_to_trough([path.level(week) for week in range(first, last + 1)], first)
         campaign = sorted(
-            drop([row.close for row in records if row.slot == path.slot and first <= row.week <= last])[0] for records in runs)
-        pick = lambda share: campaign[min(len(campaign) - 1, int(share * len(campaign)))]
+            peak_to_trough([row.close for row in records if row.slot == path.slot and first <= row.week <= last], first)[0]
+            for records in runs
+        )
+        median, lower, upper = (percentile(campaign, share) for share in (0.5, 0.05, 0.95))
         lines.append(f"   {name:<14}  {monday(top[0]) + timedelta(days=4)}  {monday(low[0]) + timedelta(days=4)}  {record:>8.1%}"
-                     f"   {pick(0.5):>17.1%}   {pick(0.05):.1%} to {pick(0.95):.1%}")
+                     f"   {median:>17.1%}   {lower:.1%} to {upper:.1%}")
     return lines
 
 
@@ -214,8 +230,8 @@ def report(market, seeds):
     one, anchors_ok = anchors(market, runs)
     two, worst_average = averages(market)
     four, volatility_ok = volatility(market, runs)
-    lines = [f"CWIC market fidelity report: pack {market.catalog['version']}, {seeds} simulated campaigns, "
-             f"{START} to {market.coverage_end}.", ""]
+    lines = [(f"CWIC market fidelity report: pack {market.catalog['version']}, {seeds} simulated campaigns, "
+             f"{START} to {market.coverage_end}."), ""]
     for section in (one, two, between(market), four, falls(market, runs), terms(market)):
         lines.extend(section + [""])
     lines.append("RESULT")

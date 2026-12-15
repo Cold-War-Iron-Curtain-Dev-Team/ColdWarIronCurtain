@@ -30,7 +30,6 @@ import fixedpoint as fp
 from history_path import EPOCH_GAME_DAY, game_day, level_in_segment, week_of
 from market_data import iso_date
 
-
 ONE = fp.SCALE
 THOUSAND = 1000 * fp.SCALE
 SESSIONS = 5

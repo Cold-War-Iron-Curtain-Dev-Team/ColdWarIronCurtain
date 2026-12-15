@@ -33,7 +33,6 @@ from decimal import Decimal
 import fixedpoint as fp
 from market_data import iso_date
 
-
 EPOCH = date(1945, 5, 21)
 EPOCH_GAME_DAY = EPOCH.toordinal() - 1  # the game's day count: 0 is Monday 1 January of year 1
 PATH_START = (date(1949, 3, 28) - EPOCH).days // 7

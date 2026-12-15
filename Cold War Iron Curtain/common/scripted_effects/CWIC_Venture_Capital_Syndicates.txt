@@ -13,7 +13,7 @@ cwic_vc_extend_stake = {
 
 cwic_vc_migrate = {
 	if = {
-		limit = { has_global_flag = cwic_vc_ready NOT = { check_variable = { global.cwic_vc_schema = 2 } } }
+		limit = { has_global_flag = cwic_vc_ready check_variable = { global.cwic_vc_schema < 2 } }
 		set_variable = { global.cwic_vc_serial = 1000 }
 		cwic_vc_sync_hubs = yes
 		cwic_vc_skip_old_stories = yes
@@ -59,6 +59,11 @@ cwic_vc_migrate = {
 			if = { limit = { has_global_flag = cwic_vc_church_committee_ban } cwic_vc_force_church_divestiture = yes }
 		}
 		set_variable = { global.cwic_vc_schema = 2 }
+	}
+	if = {
+		limit = { has_global_flag = cwic_vc_ready check_variable = { global.cwic_vc_schema < 3 } }
+		cwic_vc_phase3_init = yes
+		set_variable = { global.cwic_vc_schema = 3 }
 	}
 }
 
@@ -415,6 +420,14 @@ cwic_vc_settle = {
 			set_variable = { cwic_vc_report_multiple = cwic_vc_last_exit_mult }
 			set_variable = { cwic_vc_report_cash = cwic_vc_last_cash }
 			country_event = { id = cwic_vc.50 }
+		}
+		if = {
+			limit = {
+				check_variable = { cwic_vc_hub_is_mine = 1 }
+				NOT = { check_variable = { cwic_vc_p_tag = 2 } }
+				NOT = { check_variable = { cwic_vc_last_exit_mult < 8 } }
+			}
+			cwic_vc_check_champion_spinoff = yes
 		}
 	}
 	else = { add_to_variable = { cwic_vc_cnt_ma = 1 } }
