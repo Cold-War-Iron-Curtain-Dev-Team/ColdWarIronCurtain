@@ -393,6 +393,7 @@ country_event = { #Chernenko Death
 		}
 		ai_chance = {
 			factor = 90
+			modifier = { factor = 0 cwic_started_from_1980_bookmark = yes has_game_rule = { rule = CWIC_1980_REFORM option = ROMANOV } }
 		}
 
 	}
@@ -408,10 +409,9 @@ country_event = { #Chernenko Death
 		}
 		ai_chance = {
 			factor = 10
-			modifier = {
-				factor = 0
-				is_historical_focus_on = yes
-			}
+			modifier = { factor = 0 is_historical_focus_on = yes NOT = { cwic_started_from_1980_bookmark = yes } }
+			modifier = { factor = 0 cwic_started_from_1980_bookmark = yes has_game_rule = { rule = CWIC_1980_REFORM option = REFORM } }
+			modifier = { factor = 0 cwic80_historical_ai = yes has_game_rule = { rule = CWIC_1980_REFORM option = DEFAULT } }
 		}
 
 	}
@@ -473,7 +473,7 @@ country_event = {
 		}
 		retire_country_leader = yes
 		create_country_leader = {
-			name = "Dmitriy Ustinov"
+			name = "Dmitry Ustinov"
 			picture = "Dmitry_Ustinov_70s.dds"
 			ideology = SOV_stalinism
 			traits = {
@@ -577,7 +577,7 @@ news_event = {
 	# sends this page at the end of the Gdansk chain (CWIC_Soviet_Collapse_effects.txt).
 	option = {
 		name = Soviet_End.1.a
-		trigger = { original_tag = SOV }
+		trigger = { original_tag = SOV NOT = { cwic_started_from_1980_bookmark = yes } }
 		SOV = {
 				release = EST
 				release = LAT
@@ -856,7 +856,7 @@ news_event = {
 	}
 	option = {
 		name = Soviet_End.1.c
-		trigger = { NOT = { original_tag = SOV } }
+		trigger = { OR = { cwic_started_from_1980_bookmark = yes NOT = { original_tag = SOV } } }
 	}
 	# The civil-war test: only for a Soviet player who has switched on the USSR debug tools
 	# (ZZZ_USSR_debug_breakup.txt). Soviet_End_civil_war stops the page from being sent again.
@@ -1258,4 +1258,89 @@ country_event = {
             cwic_add_tourism_infrastructure = yes
         }
     }
+}
+
+country_event = { #Khrushchev dies, Mikoyan succeeds
+	id = soviet_leader_change.10
+	title = soviet_leader_change.10.t
+	desc = soviet_leader_change.10.desc
+	picture = GFX_KhruschevRel_2
+
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_focus_tree = SOV_Khruschev_Extended
+	}
+
+	option = {
+		name = soviet_leader_change.10.o.A
+		kill_country_leader = yes
+		create_country_leader = {
+			name = "Anastas Mikoyan"
+			picture = "Anastas_Mikoyan_70s.dds"
+			ideology = SOV_marxism_lenninism
+		}
+		load_focus_tree = {
+			tree = SOV_Mikoyan
+			keep_completed = yes
+		}
+		complete_national_focus = SOV_Mikoyan_comrade_mikoyan_takes_the_helm
+	}
+}
+
+country_event = { #Mikoyan dies, Baibakov succeeds
+	id = soviet_leader_change.11
+	title = soviet_leader_change.11.t
+	desc = soviet_leader_change.11.desc
+	picture = GFX_KhruschevRel_2
+
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_focus_tree = SOV_Mikoyan
+		has_country_leader = { name = "Anastas Mikoyan" ruling_only = yes }
+	}
+
+	option = {
+		name = soviet_leader_change.11.o.A
+		kill_country_leader = yes
+		create_country_leader = {
+			name = "Nikolai Baibakov"
+			picture = "Nikolai_Baibaov_70s.dds"
+			ideology = SOV_marxism_lenninism
+		}
+		set_country_flag = SOV_baibakov_in_power
+		custom_effect_tooltip = SOV_baibakov_in_power_tt
+	}
+}
+
+country_event = { #Ustinov dies, Ogarkov succeeds
+	id = soviet_leader_change.12
+	title = soviet_leader_change.12.t
+	desc = soviet_leader_change.12.desc
+	picture = GFX_KhruschevRel_2
+
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = SOV
+		has_focus_tree = SOV_Ustinov
+	}
+
+	option = {
+		name = soviet_leader_change.12.o.A
+		kill_country_leader = yes
+		create_country_leader = {
+			name = "Nikolai Ogarkov"
+			picture = "Nikolai_Ogarkov_80s.dds"
+			ideology = SOV_marxism_lenninism
+		}
+		load_focus_tree = {
+			tree = SOV_Ogarkov
+			keep_completed = yes
+		}
+		complete_national_focus = SOV_Ogarkov_ogarkovs_union
+	}
 }

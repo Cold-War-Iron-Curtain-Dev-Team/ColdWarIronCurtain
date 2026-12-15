@@ -616,11 +616,19 @@ indochina_struggle_communist_victory = {
 			}
 			drop_cosmetic_tag = yes
 			set_cosmetic_tag = DRV
-			dismantle_faction = yes
+			cwic_dismantle_faction = yes
 		}
 	}
 
 	if = {
+		limit = {
+			country_exists = FRE
+			country_exists = VIN
+			FRE = { is_ai = no }
+		}
+		fre_last_stand_offer = yes
+	}
+	else_if = {
 		limit = { country_exists = FRE }
 		fre_dissolve_cefeo_to_vin = yes
 	}
@@ -760,7 +768,7 @@ indochina_struggle_southern_victory = {
 				add_core_of = VIE
 			}
 			drop_cosmetic_tag = yes
-			dismantle_faction = yes
+			cwic_dismantle_faction = yes
 			add_stability = 0.15
 			add_war_support = 0.10
 		}
@@ -1098,7 +1106,7 @@ indochina_struggle_federal_vietnam = {
 				add_core_of = VIE
 			}
 			remove_ideas = State_of_Vietnam_Faction
-			dismantle_faction = yes
+			cwic_dismantle_faction = yes
 			hidden_effect = {
 				load_focus_tree = empty_focus
 			}
@@ -1556,7 +1564,7 @@ indochina_struggle_american_north_vietnam = {
 				set_capital = { state = 1760 }
 			}
 			drop_cosmetic_tag = yes
-			dismantle_faction = yes
+			cwic_dismantle_faction = yes
 			add_popularity = { ideology = Social_Democratic popularity = 0.40 }
 			add_popularity = { ideology = communism popularity = -0.20 }
 			set_politics = { ruling_party = Social_Democratic elections_allowed = yes }
@@ -1732,7 +1740,7 @@ indochina_struggle_kuomintang_victory = {
 				}
 			}
 			drop_cosmetic_tag = yes
-			dismantle_faction = yes
+			cwic_dismantle_faction = yes
 			add_stability = 0.10
 			add_war_support = 0.10
 			if = {
@@ -2385,7 +2393,7 @@ indochina_struggle_run_geneva_ending_effect = {
 							check_variable = { global.geneva_alignment_term = 1 }
 						}
 					}
-					leave_faction = yes
+					cwic_leave_faction = yes
 				}
 			}
 		}
@@ -2396,7 +2404,7 @@ indochina_struggle_run_geneva_ending_effect = {
 				if = { limit = { country_exists = VIN } white_peace = VIN }
 				if = { limit = { country_exists = LAO } white_peace = LAO }
 				if = { limit = { country_exists = NLF } white_peace = NLF }
-				leave_faction = yes
+				cwic_leave_faction = yes
 			}
 		}
 		if = {
@@ -2432,7 +2440,7 @@ indochina_struggle_run_geneva_ending_effect = {
 				if = { limit = { country_exists = VIN } white_peace = VIN }
 				if = { limit = { country_exists = LAO } white_peace = LAO }
 				if = { limit = { country_exists = NLF } white_peace = NLF }
-				leave_faction = yes
+				cwic_leave_faction = yes
 				if = {
 					limit = {
 						country_exists = LAO
@@ -2472,7 +2480,7 @@ indochina_struggle_run_geneva_ending_effect = {
 					}
 					transfer_state_to = LOS
 				}
-				leave_faction = yes
+				cwic_leave_faction = yes
 				if = {
 					limit = { is_subject_of = VIN }
 					VIN = {
@@ -2590,7 +2598,7 @@ indochina_struggle_run_geneva_ending_effect = {
 							check_variable = { global.geneva_alignment_term = 1 }
 						}
 					}
-					dismantle_faction = yes
+					cwic_dismantle_faction = yes
 				}
 				drop_cosmetic_tag = yes
 				set_cosmetic_tag = DRV
@@ -4652,7 +4660,13 @@ indochina_limited_war_close_outsider_wars = {
 indochina_failsafe_normalize_subjects = {
 	indochina_failsafe_break_bad_subjects = yes
 	if = {
-		limit = { country_exists = FRE }
+		limit = {
+			country_exists = FRE
+			FRE = {
+				NOT = { has_country_flag = FRE_Last_Stand_Pending }
+				NOT = { has_country_flag = FRE_Last_Stand }
+			}
+		}
 		if = {
 			limit = {
 				country_exists = VIE
@@ -5159,9 +5173,29 @@ indochina_nlf_insurgency_revive = {
 		set_temp_variable = { ic_nlf_was_alive = 0 }
 		if = { limit = { country_exists = NLF } set_temp_variable = { ic_nlf_was_alive = 1 } }
 		NLF = {
-			if = { limit = { 1286 = { OR = { is_owned_by = VIE is_owned_by = TRP } } } transfer_state = 1286 }
-			if = { limit = { 1287 = { OR = { is_owned_by = VIE is_owned_by = TRP } } } transfer_state = 1287 }
+			if = { limit = { 1286 = { OR = { is_owned_by = VIE is_owned_by = TRP is_owned_by = USA } } } transfer_state = 1286 }
+			if = { limit = { 1287 = { OR = { is_owned_by = VIE is_owned_by = TRP is_owned_by = USA } } } transfer_state = 1287 }
 			if = { limit = { owns_state = 1287 } set_capital = { state = 1287 } }
+			if = {
+				limit = {
+					date > 1951.10.29
+					has_character = NLF_Nguyen_Binh
+					NOT = { has_country_flag = NLF_Binh_Survived_Recall }
+				}
+				set_country_flag = NLF_Binh_Killed
+				retire_character = NLF_Nguyen_Binh
+			}
+			if = {
+				limit = {
+					date > 1960.12.19
+					NOT = { has_country_leader = { character = NLF_Nguyen_Huu_Tho ruling_only = no } }
+				}
+				add_country_leader_role = {
+					character = NLF_Nguyen_Huu_Tho
+					promote_leader = yes
+					country_leader = { ideology = ho_chi_minh_thought }
+				}
+			}
 			if = { limit = { has_idea = NLF_southern_collapse } remove_ideas = NLF_southern_collapse }
 			if = { limit = { NOT = { has_idea = The_Vietnam_War_NLF } } add_ideas = The_Vietnam_War_NLF }
 			if = {

@@ -5,8 +5,9 @@
 #                 city, large_city, metropolis, megalopolis (wasteland, enclave and remote_desert
 #                 are special and never change). The category sets the base building slots.
 #   development - state_development, 0-5 (Pre-Industrial .. Smart). It drives the
-#                 cwic_state_development dynamic modifier: +50% building slots per level and a
-#                 shrinking resource penalty.
+#                 cwic_state_development dynamic modifier (+50% building slots per level and a
+#                 shrinking resource penalty), the productivity base in cwic_calc_state_output
+#                 (1.25 + 0.85 per level) and food demand (x1 + 1 per level).
 #
 # Development rises through development_progress (0-100), which fills monthly while the state
 # meets state_development_requirements_met. The country pays for it through the development
@@ -40,17 +41,18 @@ cwic_state_development_refresh = {
 	else_if = { limit = { has_state_category = megalopolis } set_variable = { development_size_slots = 36 } set_variable = { development_size_cost = 3.75 } set_variable = { development_rate = 0.5 } set_temp_variable = { food_size = 6.75 } }
 	else = { set_variable = { development_size_slots = 0 } set_variable = { development_size_cost = 0 } set_variable = { development_rate = 0 } set_temp_variable = { food_size = 0 } }
 
-	# Development level: resource penalty, food multiplier, work for the next level
-	if = { limit = { check_variable = { state_development = 0 } } set_variable = { development_resources_factor = -0.60 } set_temp_variable = { food_dev = 1 } set_variable = { development_level_cost = 1 } }
-	else_if = { limit = { check_variable = { state_development = 1 } } set_variable = { development_resources_factor = -0.50 } set_temp_variable = { food_dev = 2 } set_variable = { development_level_cost = 2 } }
-	else_if = { limit = { check_variable = { state_development = 2 } } set_variable = { development_resources_factor = -0.35 } set_temp_variable = { food_dev = 2 } set_variable = { development_level_cost = 3 } }
-	else_if = { limit = { check_variable = { state_development = 3 } } set_variable = { development_resources_factor = -0.20 } set_temp_variable = { food_dev = 4 } set_variable = { development_level_cost = 4 } }
-	else_if = { limit = { check_variable = { state_development = 4 } } set_variable = { development_resources_factor = -0.10 } set_temp_variable = { food_dev = 4 } set_variable = { development_level_cost = 0 } }
-	else = { set_variable = { development_resources_factor = 0 } set_temp_variable = { food_dev = 6.5 } set_variable = { development_level_cost = 0 } }
+	# Development level: resource penalty, work for the next level
+	if = { limit = { check_variable = { state_development = 0 } } set_variable = { development_resources_factor = -0.60 } set_variable = { development_level_cost = 1 } }
+	else_if = { limit = { check_variable = { state_development = 1 } } set_variable = { development_resources_factor = -0.50 } set_variable = { development_level_cost = 2 } }
+	else_if = { limit = { check_variable = { state_development = 2 } } set_variable = { development_resources_factor = -0.35 } set_variable = { development_level_cost = 3 } }
+	else_if = { limit = { check_variable = { state_development = 3 } } set_variable = { development_resources_factor = -0.20 } set_variable = { development_level_cost = 4 } }
+	else_if = { limit = { check_variable = { state_development = 4 } } set_variable = { development_resources_factor = -0.10 } set_variable = { development_level_cost = 0 } }
+	else = { set_variable = { development_resources_factor = 0 } set_variable = { development_level_cost = 0 } }
+	# Food multiplier: 1 at Pre-Industrial, +1 per level, 6 at Smart
+	set_temp_variable = { food_dev = state_development }
+	add_to_temp_variable = { food_dev = 1 }
 
-	# Job density multiplier used by cwic_calc_state_output: 1 at Pre-Industrial .. 6 at Smart
-	set_variable = { development_jobs_mult = state_development }
-	add_to_variable = { development_jobs_mult = 1 }
+	# Development's effect on output is the productivity base in cwic_calc_state_output.
 	set_variable = { development_slots_factor = state_development }
 	multiply_variable = { development_slots_factor = 0.5 }
 	set_variable = { development_slots_mult = development_slots_factor }
@@ -115,7 +117,7 @@ cwic_development_level_down = {
 # ROOT.development_need_next and progresses at its rate times last month's funding ratio.
 cwic_development_state_tick = {
 	if = {
-		limit = { NOT = { has_variable = development_jobs_mult } }
+		limit = { NOT = { has_variable = development_slots_mult } }
 		cwic_state_development_init = yes
 	}
 	if = {

@@ -1,4 +1,4 @@
-"""Verification suite for the Cultural and Technological Museum (1983-2003).
+"""Verification suite for the Cultural and Technological Museum (1962-2003).
 
 Run from the repository root:
     python "_tools/intelligence/check_museum.py"
@@ -57,9 +57,10 @@ EXPECTED_EXHIBITS = [
     70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
     80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
     90, 91, 92, 93, 94, 95, 96, 97, 98, 99,
-    200, 201, 202, 203, 204, 205, 206, 207, 208,
+    200, 201, 202, 203, 204, 205, 206, 207, 208, 209,
+    210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
 ]
-EXPECTED_NEWS = [103, 104, 107, 109, 111, 114, 115, 117, 118, 119, 124, 125, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 154, 156, 160, 161, 162, 163, 164, 165, 166, 167, 169, 174, 175, 176, 179, 183, 184, 186, 187, 188, 190, 193, 196, 199, 300, 303]
+EXPECTED_NEWS = [103, 104, 107, 109, 111, 114, 115, 117, 118, 119, 124, 125, 134, 136, 137, 138, 139, 141, 145, 150, 151, 152, 153, 154, 156, 160, 161, 162, 163, 164, 165, 166, 167, 169, 174, 175, 176, 179, 183, 184, 186, 187, 188, 190, 193, 196, 199, 300, 303, 309, 314, 322]
 
 GAMEPLAY_EFFECT_KEYS = {
     'add_ideas', 'add_timed_idea', 'remove_ideas', 'swap_ideas',
@@ -255,6 +256,7 @@ class MuseumVerificationTests(unittest.TestCase):
             'cwic_ozar_midrashim',
             'cwic_silent_hill_theme',
             'cwic_baldurs_gate_theme',
+            'cwic_ocarina',
         }
         for ikey in self.defined_ideas:
             required_keys.add(ikey)
@@ -819,6 +821,55 @@ class MuseumVerificationTests(unittest.TestCase):
                 text = path.read_text(encoding='utf-8-sig', errors='replace')
                 named.update(c for c in used if re.search(r'(?m)^\s*%s:\d*\s+"' % re.escape(c), text))
         self.assertEqual([c for c in used if c not in named], [], 'research categories with no English name')
+
+
+
+    def test_19_expansion_hosts_reach_the_monthly_dispatch(self):
+        hook = parse(MUSEUM_SCRIPT_FILES[0].read_text(encoding='utf-8'))
+        monthly = find_first(find_first(hook, 'on_actions'), 'on_monthly')
+        branches = find_first(monthly, 'effect')
+        new_dates = find_first(branches, 'else_if')
+        guard = find_first(new_dates, 'limit')
+        self.assertIn(('date', '>', '1962.03.31'), guard)
+        self.assertIn(('date', '<', '2003.08.01'), guard)
+        self.assertEqual(find_first(new_dates, 'cwic_museum_monthly_pulse'), 'yes')
+        self.assertIsNone(find_first(new_dates, 'cwic_tech_alt_monthly_pulse'))
+        admitted = set(find_all(find_first(guard, 'OR'), 'tag'))
+        exhibits = find_first(self.effects_ast, 'cwic_museum_monthly_pulse')
+        hosts = {}
+        for block in find_all(exhibits, 'if'):
+            sends = [find_first(v, 'id') for k, _, v in walk_nodes(block) if k == 'country_event' and isinstance(v, list)]
+            if len(sends) == 1:
+                hosts[sends[0]] = find_first(find_first(block, 'limit'), 'tag')
+        expected = ('USA', 'JAP', 'CZE', 'ARG', 'SEN', 'USA', 'JAP', 'ENG',
+                    'PRC', 'RAJ', 'RAJ', 'RAJ', 'RAJ', 'USA')
+        for n, tag in enumerate(expected, start=210):
+            with self.subTest(exhibit=n):
+                self.assertEqual(hosts[f'cwic_museum.{n + 1000}'], tag)
+                self.assertIn(tag, admitted)
+
+    def test_20_expansion_translations_and_doom_cue(self):
+        fields = {f'cwic_museum.{n}.{suffix}' for n in (*range(210, 224), 314, 322)
+                  for suffix in ('t', 'd', 'a')}
+        for lang in ('english', 'french', 'japanese', 'russian'):
+            path = MOD / f'localisation/{lang}/CWIC_Museum_l_{lang}.yml'
+            keys = re.findall(r'(?m)^\s*(cwic_museum\.\d+\.[tda]):\d*\s+"[^"\n]+"', path.read_text(encoding='utf-8-sig'))
+            self.assertEqual([k for k in sorted(fields) if keys.count(k) != 1], [], lang)
+        cue = 'cwic_doom_e1m1_cue'
+        effects = [v for k, _, v in self.sounds_asset_ast if k == 'soundeffect' and find_first(v, 'name') == cue]
+        self.assertEqual([find_first(find_first(v, 'sounds'), 'sound') for v in effects], [cue])
+        files = [find_first(v, 'file') for k, _, v in self.sounds_asset_ast if k == 'sound' and find_first(v, 'name') == cue]
+        self.assertEqual(files, [f'events/{cue}.wav'])
+        with wave.open(str(MOD / 'sound' / files[0]), 'rb') as wav:
+            self.assertEqual((wav.getnchannels(), wav.getframerate(), wav.getsampwidth()), (2, 44100, 2))
+            self.assertAlmostEqual(wav.getnframes() / wav.getframerate(), 22.258, places=2)
+        for n in (11, 111, 223):
+            body = self.news_events[f'cwic_museum.{n}']
+            self.assertEqual([v for k, _, v in walk_nodes(body) if k == 'scoped_sound_effect'], [cue])
+        broadcast = find_first(find_first(find_first(self.news_events['cwic_museum.111'], 'immediate'), 'hidden_effect'), 'every_country')
+        exclusions = find_all(find_first(broadcast, 'limit'), 'NOT')
+        self.assertIn('cwic_heard_doom_1993', [find_first(v, 'has_country_flag') for v in exclusions])
+        self.assertEqual(find_first(broadcast, 'set_country_flag'), 'cwic_heard_doom_1993')
 
 
 if __name__ == '__main__':

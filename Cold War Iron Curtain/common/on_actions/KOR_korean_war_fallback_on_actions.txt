@@ -1,0 +1,60 @@
+# Korean War fallback peace after MacArthur's Proposal (nuclear or conventional escalation).
+# After Break_the_Stalemate the only scripted ending is the USA focus USA_50s_A_Unified_Korea,
+# which needs KPA surrender_progress > 0.75. If KPA capitulates or stops existing first and the
+# focus is never taken, KOR (and USA/CHI) would stay at war with PRC forever. This mirrors the
+# focus's peace effects so the war still ends.
+on_actions = {
+	on_weekly_KOR = {
+		effect = {
+			if = {
+				limit = {
+					has_war_with = PRC
+					NOT = { has_global_flag = KOREA_CEASEFIRE_UN }
+					USA = { has_completed_focus = USA_50s_Implement_MacArthurs_Proposal }
+					OR = {
+						NOT = { country_exists = KPA }
+						KPA = { has_capitulated = yes }
+					}
+				}
+				USA = {
+					news_event = PRC_USA_KOR.10
+					news_event = korea.12
+				}
+				if = {
+					limit = { country_exists = CHI }
+					CHI = {
+						white_peace = PRC
+						if = {
+							limit = { country_exists = KPA }
+							white_peace = KPA
+						}
+					}
+				}
+				USA = {
+					white_peace = PRC
+					if = {
+						limit = { country_exists = KPA }
+						white_peace = KPA
+					}
+					remove_ideas = korean_war_un_usa
+				}
+				white_peace = PRC
+				if = {
+					limit = { country_exists = KPA }
+					white_peace = KPA
+					annex_country = {
+						target = KPA
+						transfer_troops = no
+					}
+				}
+				every_owned_state = {
+					limit = { is_core_of = KPA }
+					add_core_of = KOR
+					remove_core_of = KPA
+				}
+				set_global_flag = KOREA_CEASEFIRE_UN
+				clr_global_flag = korean_war
+			}
+		}
+	}
+}

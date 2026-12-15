@@ -336,6 +336,20 @@ calculate_civilian_factory_production_total_factories = {
         Actual_Civilian_Factories = cg_locked
     }
 
+	set_temp_variable = {
+		cg_floor = {
+			value = num_of_civilian_factories
+			subtract = cwic_tn_offsite
+			subtract = cwic_tn_export_civs
+			multiply = 0.35
+		}
+	}
+	round_temp_variable = cg_floor
+	if = {
+		limit = { check_variable = { Actual_Civilian_Factories < cg_floor } }
+		set_variable = { Actual_Civilian_Factories = cg_floor }
+	}
+
     # Safety clamp (rounding can occasionally overshoot by 1)
     if = {
         limit = { check_variable = { Actual_Civilian_Factories > num_of_civilian_factories } }
@@ -410,19 +424,14 @@ cwic_calculate_consumer_goods_monthly_demand = {
 
 	# ============================================================
 	# 2) HDI adjustment to expected tier (soft push)
-	# Low HDI tends to accept older standards, high HDI expects newer.
+	# Low HDI tends to accept older standards.
 	# - HDI < 0.35 : -1 tier
-	# - HDI > 0.80 : +1 tier
 	# ============================================================
 	set_temp_variable = { cg_hdi_tier_adj = 0 }
 
 	if = {
 		limit = { check_variable = { cg_hdi < 0.35 } }
 		set_temp_variable = { cg_hdi_tier_adj = -1 }
-	}
-	else_if = {
-		limit = { check_variable = { cg_hdi > 0.80 } }
-		set_temp_variable = { cg_hdi_tier_adj = 1 }
 	}
 
 	# ============================================================
@@ -1578,7 +1587,7 @@ cwic_cg_monthly_master_tick = {
 			if = {
 				limit = {
 					OR = {
-						has_completed_focus = SOV_ECON_Follow_Kosygins_Lead
+						has_completed_focus = SOV_BRZ_cl_kosygin_reform
 						has_completed_focus = SOV_Refocus_Planning_Toward_Consumer_Goods_Output
 						has_completed_focus = HUN_60s_Kadar_Expanding_Goulash_Communism
 						has_completed_focus = DDR_60s_The_Neues_Okonomisches_System
@@ -1990,8 +1999,8 @@ cwic_import_consumer_vehicles = {
 				if = {
 					limit = {
 						check_variable = { cg_vehicles_offered > 3 }
-						NOT = { check_variable = { ROOT.trade_embargo_check^THIS = 1 } }
-						NOT = { check_variable = { trade_embargo_check^ROOT = 1 } }
+						NOT = { ROOT = { is_embargoing = PREV } }
+						NOT = { is_embargoing = ROOT }
 					}
 					save_event_target_as = ci_vehicle_exporter
 				}

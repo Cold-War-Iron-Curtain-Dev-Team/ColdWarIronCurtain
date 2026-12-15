@@ -954,6 +954,7 @@ add_loans_effect = {
 			}
 		}
 		set_variable = { current_index = current_index_temp }
+		clamp_variable = { var = current_index min = 0 max = max_index }
 		calculate_loan_details = yes
 		set_variable = {
 			loan_amount = potential_loan_total
@@ -976,10 +977,6 @@ add_loans_effect = {
 		add_to_array = { debtPaymentArray = debtPayment }
 		add_to_variable = { currentDebtPayments = debtPayment }
 		add_to_variable = { currentDebt = loan_amount }
-		if = {
-			limit = { check_variable = { bank_name_prompt = 2 } }
-			add_to_variable = { domesticTotalDebt = loan_amount }
-		}
 		loan_set_assigning_borrowable = yes
 	}
 }
@@ -1924,49 +1921,15 @@ cwic_change_money = {
 	}
 }
 automatic_loan_setting_spending = {
-	set_variable = {
-		potential_loan_total = deficit_temp
-	}
-	set_variable = {
-		potential_loan_total_adj = deficit_temp
-	}
-	set_variable = {
-		potential_loan_interest = currentInterestRateCalc^current_index
-	}
-	divide_variable = {
-		potential_loan_interest = 100
-	}
-	multiply_variable = {
-		potential_loan_total_adj = potential_loan_interest
-	}
-	divide_variable = {
-		potential_loan_total_adj = 12
-	}
-	set_variable = {
-		potential_loan_monthly_length = purchase_length^current_index
-	}
-	clamp_variable = { var = potential_loan_monthly_length min = 1 }
-	multiply_variable = {
-		potential_loan_monthly_length = 12
-	}
-	set_variable = {
-		potential_loan_monthly_cost = potential_loan_total
-	}
-	divide_variable = {
-		potential_loan_monthly_cost = potential_loan_monthly_length
-	}
-	set_variable = { potential_loan_installment = potential_loan_monthly_cost }
-	add_to_variable = { potential_loan_monthly_cost = potential_loan_total_adj }
+	set_variable = { potential_loan_total = deficit_temp }
+	set_temp_variable = { cwic_loan_term_years = { value = purchase_length^current_index max = 1 } }
+	cwic_price_standard_loan = yes
 	#Actual Setting
 	set_variable = {
 		loan_amount = potential_loan_total
 	}
 	add_to_variable = {
 		currentDebt = loan_amount
-	}
-	if = {
-		limit = { check_variable = { bank_name_prompt = 2 } }
-		add_to_variable = { domesticTotalDebt = loan_amount }
 	}
 	add_to_array = {
 		debtTotalsArray = loan_amount

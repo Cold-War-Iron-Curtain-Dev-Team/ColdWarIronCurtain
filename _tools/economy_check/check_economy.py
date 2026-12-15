@@ -22,7 +22,7 @@ LEVEL_TOLERANCE = 1.5      # flag if (game share of US GDPpc) / (historical shar
 GROWTH_TOLERANCE = 2.0     # flag if average yearly growth differs from history by more than this many points
 HDI_RANK_TOLERANCE = 15    # flag if a country's HDI rank differs from its historical rank by more than this
 DEBT_LIMIT = 1.5           # debt / GDP
-INFLATION_MOM_LIMIT = 10   # % per month
+INFLATION_MOM_LIMIT = 0.10 # monthly fraction as logged by CWIC_ECON
 JUMP_LIMIT = 0.35          # GDP per capita change in a single year (35%)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -146,7 +146,7 @@ def main():
             if g["gdp"] and g["debt"] and g["debt"] / g["gdp"] > DEBT_LIMIT:
                 issues.append((tag, "debt", g["debt"] / g["gdp"] / DEBT_LIMIT, "%d %s: debt is %.0f%% of GDP" % (y, tag, 100 * g["debt"] / g["gdp"])))
             if g["infl"] is not None and abs(g["infl"]) > INFLATION_MOM_LIMIT:
-                issues.append((tag, "inflation", abs(g["infl"]) / INFLATION_MOM_LIMIT, "%d %s: inflation %.1f%% per month" % (y, tag, g["infl"])))
+                issues.append((tag, "inflation", abs(g["infl"]) / INFLATION_MOM_LIMIT, "%d %s: inflation %.1f%% per month" % (y, tag, 100 * g["infl"])))
             if prev and prev["pc"] and g["pc"] and abs(g["pc"] / prev["pc"] - 1) > JUMP_LIMIT:
                 issues.append((tag, "one-year jump", abs(g["pc"] / prev["pc"] - 1) / JUMP_LIMIT, "%d %s: GDP per capita changed %+.0f%% in one year" % (y, tag, 100 * (g["pc"] / prev["pc"] - 1))))
             prev = g

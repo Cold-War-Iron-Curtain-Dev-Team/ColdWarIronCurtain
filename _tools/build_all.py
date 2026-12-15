@@ -9,6 +9,7 @@ BUILDS = [
     "religions/build_religions.py",
     "cultures/build_cultures.py",
     "news_tiers/build_news_tiers.py",
+    "arms_procurement/build_arms_procurement.py",
 ]
 
 failed = []

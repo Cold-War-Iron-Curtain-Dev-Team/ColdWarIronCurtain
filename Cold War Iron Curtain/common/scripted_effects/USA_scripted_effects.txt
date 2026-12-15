@@ -146,6 +146,50 @@ treaty_lifecycle_monthly = {
 	GCC_lifecycle_monthly = yes
 }
 
+Korean_armistice_open_talks = {
+	if = {
+		limit = {
+			Korean_armistice_war_active = yes
+			NOT = { has_global_flag = Korean_armistice_invitation_sent }
+		}
+		set_global_flag = Korean_armistice_invitation_sent
+		KPA = { country_event = KW_EARLY.1 }
+	}
+}
+
+Korean_armistice_implement = {
+	set_global_flag = KOREA_CEASEFIRE_UN
+	set_global_flag = korean_war_peace
+	clr_global_flag = korean_war
+	clr_global_flag = Korean_armistice_terms_proposed
+	USA = {
+		white_peace = KPA
+		white_peace = PRC
+		give_guarantee = KOR
+		remove_ideas = korean_war_un_usa
+		complete_national_focus = USA_50s_A_Ceasefire
+	}
+	KOR = {
+		white_peace = PRC
+		white_peace = KPA
+		if = {
+			limit = { 866 = { is_owned_by = KPA } }
+			transfer_state = 866
+		}
+		news_event = { id = korea.30 hours = 6 }
+	}
+	KPA = {
+		if = {
+			limit = { 525 = { is_owned_by = KOR } }
+			transfer_state = 525
+		}
+	}
+	if = {
+		limit = { has_global_flag = Korean_armistice_PRC_accepted }
+		PRC = { complete_national_focus = PRC_50s_Sign_A_Ceasefire_Agreement }
+	}
+}
+
 UNCOM_activate = {
 	set_global_flag = UNCOM_activated
 	set_global_flag = UNCOM_active

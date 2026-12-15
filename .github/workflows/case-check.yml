@@ -1,0 +1,46 @@
+name: Linux case check
+
+# Fails when a file name or file reference only matches by letter case.
+# Windows ignores case, Linux does not, so these make Linux players see a
+# different game (and, in common/events/history/map, a different MP checksum).
+# Run locally: python _tools/case_check/case_check.py
+
+on:
+  push:
+    branches: [development-branch]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  case-check:
+    runs-on: ubuntu-latest
+    steps:
+      # Blobless + sparse: the repo is ~7.6 GB of assets, but the check only
+      # needs the file list (from git) and the text files it scans.
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitattributes
+            /_tools/case_check/
+            /Cold War Iron Curtain/**/*.gfx
+            /Cold War Iron Curtain/**/*.gui
+            /Cold War Iron Curtain/**/*.asset
+            /Cold War Iron Curtain/**/*.sfx
+            /Cold War Iron Curtain/common/**/*.txt
+            /Cold War Iron Curtain/events/**/*.txt
+            /Cold War Iron Curtain/history/**/*.txt
+            /Cold War Iron Curtain/interface/**/*.txt
+            /Cold War Iron Curtain/gfx/**/*.txt
+            /Cold War Iron Curtain/music/**/*.txt
+            /Cold War Iron Curtain/sound/**/*.txt
+            /Cold War Iron Curtain/map/**/*.txt
+            /Cold War Iron Curtain/portraits/**/*.txt
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check file name case
+        run: python _tools/case_check/case_check.py
