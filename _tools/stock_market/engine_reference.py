@@ -241,6 +241,7 @@ class Asset:
         self.rng_a = self.rng_b = self.rng_d = 0
         self.deviation = self.transient = self.intraweek = self.level = 0
         self.persistent = ONE
+        self.next_add, self.next_mult = 0, ONE
         self.segment = None
 
 
@@ -273,6 +274,23 @@ class Engine:
         self.k = 0
         self.k_segment = None
         self.k_records = []  # (week, k) for every archived week
+
+    def queue_shock(self, temporary, lasting, *, slot=None, host=None):
+        """Signed fixed-point changes, targeting a slot, host or all currently quoted assets."""
+        if slot is not None and host is not None:
+            raise ValueError("Choose either slot or host.")
+        if not (DEVIATION_LIMITS[0] <= temporary <= DEVIATION_LIMITS[1]
+                and PERSISTENT_LIMITS[0] <= ONE + lasting <= PERSISTENT_LIMITS[1]
+                and (temporary or lasting)):
+            raise ValueError("Invalid market shock.")
+        affected = 0
+        for asset in self.assets:
+            if not asset.quote or (slot is not None and slot != asset.slot) or (host and host != asset.host):
+                continue
+            asset.next_add = fp.add(asset.next_add, temporary)
+            asset.next_mult = fp.clamp(fp.multiply(asset.next_mult, ONE + lasting), ONE // 400, 400 * ONE)
+            affected += 1
+        return affected
 
     # --- cwic_stock_run_day -------------------------------------------------
     def run_day(self, day):
@@ -394,6 +412,10 @@ class Engine:
             shock = self.shock_table[name]
             asset.persistent = fp.multiply(asset.persistent, fp.raw(str(shock["persistent"])))
             asset.transient = fp.add(asset.transient, fp.raw(str(shock["transient"])))
+        if asset.next_add or asset.next_mult != ONE:
+            asset.transient = fp.add(asset.transient, asset.next_add)
+            asset.persistent = fp.multiply(asset.persistent, asset.next_mult)
+            asset.next_add, asset.next_mult = 0, ONE
         asset.persistent = fp.clamp(asset.persistent, *PERSISTENT_LIMITS)
         asset.transient = fp.clamp(asset.transient, *DEVIATION_LIMITS)
         close = fp.multiply(asset.level, asset.persistent)

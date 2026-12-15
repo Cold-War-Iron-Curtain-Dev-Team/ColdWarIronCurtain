@@ -12,6 +12,12 @@ py -3.9 _tools/stock_market/fidelity_report.py --seeds 200
 Pack 3.0 holds six exchange baskets (New York, Tokyo, London, Bombay, Johannesburg, São Paulo) and IBM common stock, from 28 March 1949 to the end of 1992. Slots 0 to 6 are fixed: campaign saves store portfolios by slot.
 
 
+## In-game content API
+
+For focuses, decisions, events and other country scripts, see the [content API guide](CONTENT_API.md).
+It covers named asset constants, checks, portfolio and history reads, normal orders and market shocks.
+The local HTTP API below serves the historical data pack separately.
+
 ## Trading in Finance
 
 Open **Finance → Overview → Stock Market**, or use **Open stock market** in Decisions. Select an asset, choose a step of 1, 10 or 100 lots, and use plus or minus to size the ticket. Shift-click moves ten steps. The ticket previews both commissions, treasury transfers and room under the position limits. Weekend orders settle at the next opening quote and can be cancelled before settlement.
@@ -104,7 +110,10 @@ py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --bookmark 1949  # al
 py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --style wb1      # or wb2; the ledger without --style
 ```
 
-Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The final section drives the screen effects for ticket sizing, a purchase, a sale, a weekend queue, cancellation and navigation. The checker compares each ticket with its before-and-after books. The last part buys, sells and settles options at fixed quotes (a merged contract, refusals for size, weekend and expiry, the 26-week bound, a part sale, one call that pays and one that expires worthless) and replays each call against the reference book. Use a disposable campaign for this fixture.
+Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The final section drives the screen effects for ticket sizing, a purchase, a sale, a weekend queue, cancellation and navigation. The checker compares each ticket with its before-and-after books. The last part buys, sells and settles options at fixed quotes (a merged contract, refusals for size, weekend and expiry, the 26-week bound, a part sale, one call that pays and one that expires worthless) and replays each call against the reference book. Part H checks list navigation. Part I compares the content API's preview, purchase, archived close, weekend sale and shocks with the reference. Use a disposable campaign for this fixture.
+
+For the market-off run, use the same fixture with the market or economy disabled and run its checker with `check-disabled <game.log>`.
+For save persistence, generate a separate mod with `write-reload <folder>`. Follow the [save and reload procedure](CONTENT_API.md#verification) before running `check-reload <game.log>`.
 
 For offline previews, set `HOI4_DIR` to the directory containing `hoi4.exe` so the renderer can find the game fonts and button textures. Without it the renderer looks in the default Steam folder and silently leaves out every sprite only the game ships (the options view's buttons, for one). The previews use historical weekly data and an illustrative portfolio at the end of the selected bookmark year.
 

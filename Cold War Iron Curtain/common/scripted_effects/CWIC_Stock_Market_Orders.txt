@@ -59,6 +59,11 @@ cwic_stock_cancel_orders = {
 		value = cwic_stock_asset
 		if = {
 			limit = { NOT = { check_variable = { cwic_stock_pending^cwic_stock_asset = 0 } } }
+			if = {
+				limit = { cwic_stock_content_waiting = yes }
+				set_variable = { cwic_sc_receipt^cwic_stock_asset = 10 }
+				set_variable = { cwic_sc_date^cwic_stock_asset = global.date }
+			}
 			set_variable = { cwic_stock_order_result^cwic_stock_asset = 10 }
 			set_variable = { cwic_stock_order_date^cwic_stock_asset = global.date }
 			set_variable = { cwic_stock_order_cash^cwic_stock_asset = 0 }
@@ -80,7 +85,22 @@ cwic_stock_settle_weekend_orders = {
 			limit = { NOT = { check_variable = { cwic_stock_order = 0 } } }
 			set_variable = { cwic_stock_pending^cwic_stock_asset = 0 }
 			set_variable = { cwic_stock_report_slot^cwic_stock_asset = 1 }
-			cwic_stock_execute_order = yes
+			if = {
+				limit = { cwic_stock_content_waiting = yes NOT = { cwic_stock_content_trader_allowed = yes } }
+				# The player may have left the country while its order was waiting.
+				set_variable = { cwic_sc_receipt^cwic_stock_asset = 18 }
+				set_variable = { cwic_sc_date^cwic_stock_asset = global.date }
+				set_variable = { cwic_stock_order_result^cwic_stock_asset = 10 }
+				set_variable = { cwic_stock_order_date^cwic_stock_asset = global.date }
+				set_variable = { cwic_stock_order_cash^cwic_stock_asset = 0 }
+			}
+			else = {
+				cwic_stock_execute_order = yes
+				if = {
+					limit = { cwic_stock_content_waiting = yes }
+					cwic_stock_content_capture_fill = yes
+				}
+			}
 		}
 	}
 	if = {
@@ -278,19 +298,26 @@ cwic_stock_fill_sale = {
 	set_variable = { cwic_stock_order_result^cwic_stock_asset = 6 }
 }
 
-# Country scope. The holdings at today's quotes, in cwic_stock_value (treasury thousandths), and their number in cwic_stock_lots_total.
-cwic_stock_value_portfolio = {
-	set_variable = { cwic_stock_value = 0 }
-	set_variable = { cwic_stock_value_usd = 0 }
-	set_variable = { cwic_stock_lots_total = 0 }
+# Shared valuation. The public reader never writes the UI and logging caches.
+cwic_stock_measure_holdings = {
+	set_temp_variable = { cwic_stock_mark_total = 0 }
+	set_temp_variable = { cwic_stock_mark_usd = 0 }
+	set_temp_variable = { cwic_stock_mark_lots = 0 }
 	for_loop_effect = {
 		end = cwic_stock_lots^num
 		value = cwic_stock_slot
-		add_to_variable = { cwic_stock_lots_total = cwic_stock_lots^cwic_stock_slot }
+		add_to_temp_variable = { cwic_stock_mark_lots = cwic_stock_lots^cwic_stock_slot }
 		set_temp_variable = { cwic_stock_usd = { value = global.cwic_stock_quote^cwic_stock_slot divide = 100 } }
-		add_to_variable = { cwic_stock_value_usd = { value = cwic_stock_usd multiply = cwic_stock_lots^cwic_stock_slot } }
-		add_to_variable = { cwic_stock_value = { value = cwic_stock_usd multiply = global.cwic_stock_k multiply = cwic_stock_lots^cwic_stock_slot } }
+		add_to_temp_variable = { cwic_stock_mark_usd = { value = cwic_stock_usd multiply = cwic_stock_lots^cwic_stock_slot } }
+		add_to_temp_variable = { cwic_stock_mark_total = { value = cwic_stock_usd multiply = global.cwic_stock_k multiply = cwic_stock_lots^cwic_stock_slot } }
 	}
+}
+
+cwic_stock_value_portfolio = {
+	cwic_stock_measure_holdings = yes
+	set_variable = { cwic_stock_value = cwic_stock_mark_total }
+	set_variable = { cwic_stock_value_usd = cwic_stock_mark_usd }
+	set_variable = { cwic_stock_lots_total = cwic_stock_mark_lots }
 }
 
 # AI opens at most one position. It uses the same execution path

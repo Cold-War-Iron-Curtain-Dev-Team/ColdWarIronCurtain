@@ -2,6 +2,8 @@
 
   py -3.9 _tools/stock_market/fixture.py write <folder>   writes a small test mod there
   py -3.9 _tools/stock_market/fixture.py check <game.log> compares what the game logged
+  py -3.9 _tools/stock_market/fixture.py write-reload <folder>   writes the real-calendar test instead
+  py -3.9 _tools/stock_market/fixture.py check-reload <game.log> checks its post-load log
 
 Load the test mod after Cold War Iron Curtain and start a 1949 game as the United
 States. On the first day with an economy the fixture, in one go:
@@ -12,7 +14,10 @@ States. On the first day with an economy the fixture, in one go:
   D. opens a market on 1 January 1980;
   E. lets an AI government trade once with every capped asset full and once with room;
   F. drives the trading ticket through the screen's click effects (sizes, buy, sell, weekend queue);
-  G. buys, sells and settles options at fixed quotes (merge, refusals, the 26-week bound, expiry).
+  G. buys, sells and settles options at fixed quotes (merge, refusals, the 26-week bound, expiry);
+  H. tests paging in all three screen styles;
+  I. calls the content API for trades, history, portfolio and weekly shocks.
+With the market or economy disabled, use check-disabled instead to verify the refusal paths.
 The game logs each result; `check` replays the same steps in engine_reference.py and
 compares every number. The run changes the campaign beyond use: throw it away.
 
@@ -26,6 +31,7 @@ from pathlib import Path
 
 import engine_reference as er
 import fixedpoint as fp
+import fixture_content
 from history_path import game_day, week_of
 from market_data import MarketData, iso_date
 
@@ -460,6 +466,9 @@ def year_loops(start, end):
     return lines
 
 
+DESCRIPTOR = 'name="CWIC Stock Market Fixture"\nversion="1"\ndependencies={\n\t"Cold War Iron Curtain Dev Build"\n}\n'
+
+
 def render(market):
     quotes = legacy_quotes(market)
     effects = [
@@ -517,6 +526,7 @@ def render(market):
         *("\t" + line for line in ticket_cases()),
         *("\t" + line for line in option_cases()),
         *("\t" + line for line in page_cases()),
+        *("\t" + line for line in fixture_content.cases(year_loops)),
         '\tlog = "CWIC_FX;complete"',
         "}",
         "",
@@ -630,6 +640,7 @@ def render(market):
         "on_actions = {",
         "\ton_daily = {",
         "\t\teffect = {",
+        *("\t\t\t" + line for line in fixture_content.disabled_case()),
         "\t\t\tif = {",
         "\t\t\t\tlimit = {",
         f"\t\t\t\t\ttag = {PLAYER}",
@@ -646,9 +657,8 @@ def render(market):
         "}",
         "",
     ])
-    descriptor = 'name="CWIC Stock Market Fixture"\nversion="1"\ndependencies={\n\t"Cold War Iron Curtain Dev Build"\n}\n'
     return {
-        "descriptor.mod": descriptor,
+        "descriptor.mod": DESCRIPTOR,
         "common/scripted_effects/zz_cwic_stock_fixture_effects.txt": "\n".join(effects),
         "common/on_actions/zz_cwic_stock_fixture_on_actions.txt": actions,
     }
@@ -1036,7 +1046,8 @@ def check(path):
     report = Report()
     report.add("the fixture ran to its end", ["CWIC_FX", "complete"] in parts.get("", []))
     for name, function in (("A", check_orders), ("B", check_migration), ("C", check_run), ("D", check_late_start),
-                           ("E", check_ai), ("F", check_tickets), ("G", check_options), ("H", check_pages)):
+                           ("E", check_ai), ("F", check_tickets), ("G", check_options), ("H", check_pages),
+                           ("I", fixture_content.check)):
         if name in parts:
             function(market, parts[name], report)
         else:
@@ -1044,19 +1055,34 @@ def check(path):
     return report.show()
 
 
+def check_disabled(path):
+    lines = read_log(path).get("disabled", [])
+    report = Report()
+    for label, expected in [("disabled_order", [13, 0, 0, 0]), ("disabled_shock", [13, 0, 0])]:
+        rows = [counts(row[3:]) for row in lines if row[:3] == ["CWIC_FX", "api", label]]
+        report.add("content API: " + label, rows == [[v * ONE for v in expected]])
+    return report.show()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=["write", "check"])
+    parser.add_argument("action", choices=["write", "check", "check-disabled", "write-reload", "check-reload"])
     parser.add_argument("path", help="folder for the test mod, or the game.log to check")
     args = parser.parse_args()
-    if args.action == "write":
-        files = render(MarketData())
+    if args.action == "check-reload":
+        report = Report()
+        decay = fp.raw(MarketData().catalog["engine"]["transient_decay"])
+        fixture_content.check_reload(Path(args.path), report, decay)
+        if not report.show():
+            sys.exit(1)
+    elif args.action in ("write", "write-reload"):
+        files = render(MarketData()) if args.action == "write" else fixture_content.reload_files(DESCRIPTOR)
         for name, text in files.items():
             target = Path(args.path) / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(text.encode("utf-8"))
         print(f"Test mod written to {args.path}.")
-    elif not check(args.path):
+    elif not (check_disabled if args.action == "check-disabled" else check)(args.path):
         sys.exit(1)
 
 

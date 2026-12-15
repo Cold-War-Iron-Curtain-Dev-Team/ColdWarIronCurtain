@@ -11,6 +11,7 @@ from market_data import iso_date
 
 TEMPLATES = Path(__file__).parent / "templates"
 FILES = {
+    "constants.txt.in": "common/script_constants/CWIC_Stock_Market_API.txt",
     "catalog_effects.txt.in": "common/scripted_effects/CWIC_Stock_Market_Catalog.txt",
     "random.txt.in": "common/scripted_effects/CWIC_Stock_Market_Random.txt",
     "decisions.txt.in": "common/decisions/CWIC_Stock_Market_Decisions.txt",
@@ -43,6 +44,7 @@ def game_entries(market):
             raise ValueError(f"Missing positive opening quote for {key}.")
 
         entries.append({
+            "public_id": str(asset["slot"] + 1),
             "slot": str(asset["slot"]), "id": ui.lower(), "ui": ui, "name": game_name(asset["name"]),
             "host": market.catalog["venues"][listing["venue"]]["host"],
             "venue_name": game_name(market.catalog["venues"][listing["venue"]]["name"]),

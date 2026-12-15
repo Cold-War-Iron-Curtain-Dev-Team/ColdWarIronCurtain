@@ -513,10 +513,10 @@ cwic_opt_settle_expiries = {
 	}
 }
 
-# Update mark-to-market values for all open options -> cwic_opt_value (thousandths of a treasury unit).
-# Twin: Portfolio.value_options in _tools/stock_market/engine_reference.py.
-cwic_opt_value_portfolio = {
-	set_variable = { cwic_opt_value = 0 }
+# One valuation path. Only screen callers persist per-contract marks.
+cwic_opt_measure_holdings = {
+	set_temp_variable = { cwic_opt_mark_total = 0 }
+	set_temp_variable = { cwic_opt_mark_contracts = 0 }
 	for_loop_effect = {
 		end = cwic_opt_asset^num
 		value = cwic_opt_i
@@ -525,13 +525,19 @@ cwic_opt_value_portfolio = {
 		set_temp_variable = { cwic_opt_strike_in = cwic_opt_strike^cwic_opt_i }
 		set_temp_variable = { cwic_opt_expiry_in = cwic_opt_expiry^cwic_opt_i }
 		cwic_opt_price_contract = yes
-		set_variable = { cwic_opt_mark^cwic_opt_i = cwic_opt_price }
-		set_temp_variable = { cwic_opt_unit = { value = cwic_opt_price divide = 100 multiply = global.cwic_stock_k } }
-		add_to_variable = {
-			cwic_opt_value = {
-				value = cwic_opt_unit
-				multiply = cwic_opt_contracts^cwic_opt_i
-			}
+		if = {
+			limit = { check_variable = { cwic_opt_cache_marks = 1 } }
+			set_variable = { cwic_opt_mark^cwic_opt_i = cwic_opt_price }
 		}
+		set_temp_variable = { cwic_opt_unit = { value = cwic_opt_price divide = 100 multiply = global.cwic_stock_k } }
+		add_to_temp_variable = { cwic_opt_mark_total = { value = cwic_opt_unit multiply = cwic_opt_contracts^cwic_opt_i } }
+		add_to_temp_variable = { cwic_opt_mark_contracts = cwic_opt_contracts^cwic_opt_i }
 	}
+}
+
+cwic_opt_value_portfolio = {
+	set_temp_variable = { cwic_opt_cache_marks = 1 }
+	cwic_opt_measure_holdings = yes
+	set_temp_variable = { cwic_opt_cache_marks = 0 }
+	set_variable = { cwic_opt_value = cwic_opt_mark_total }
 }

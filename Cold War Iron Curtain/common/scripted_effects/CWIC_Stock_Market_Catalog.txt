@@ -1,5 +1,16 @@
 # Generated from the stock market catalogue. Existing slots belong to saved campaigns.
 cwic_stock_sync_catalog = {
+	# Existing engine-3 saves already have the price arrays. Grow these independently.
+	if = {
+		limit = { check_variable = { global.cwic_stock_next_add^num < 7 } }
+		set_temp_variable = { cwic_stock_missing_slots = { value = 7 subtract = global.cwic_stock_next_add^num } }
+		for_loop_effect = {
+			end = cwic_stock_missing_slots
+			value = cwic_stock_slot
+			add_to_array = { global.cwic_stock_next_add = 0 }
+			add_to_array = { global.cwic_stock_next_mult = 1 }
+		}
+	}
 	if = {
 		limit = { check_variable = { global.cwic_stock_archive_first^num < 7 } }
 		if = {
