@@ -26,9 +26,11 @@ READS = [
     r"check_variable\s*=\s*\{\s*(?:var\s*=\s*)?" + NAME,
     r"has_variable\s*=\s*" + NAME,
     r"has_(?:country|global|state)_flag\s*=\s*(?:\{\s*flag\s*=\s*)?" + NAME,
+    r"(?:set|add_to|subtract_from|multiply|divide)_(?:temp_)?variable\s*=\s*\{\s*[A-Za-z0-9_.@^:]+\s*=\s*" + NAME,
+    r"\b(?:min|max)\s*=\s*" + NAME,
 ]
 WRITES = [
-    r"(?:set|add_to)_variable\s*=\s*\{\s*(?:var\s*=\s*)?" + NAME,
+    r"(?:set|add_to)_(?:temp_)?variable\s*=\s*\{\s*(?:var\s*=\s*)?" + NAME,
     r"set_(?:country|global|state)_flag\s*=\s*(?:\{\s*flag\s*=\s*)?" + NAME,
 ]
 # Only names owned by the company system; engine and other systems' names are out of scope.
