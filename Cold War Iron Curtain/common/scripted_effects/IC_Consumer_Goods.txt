@@ -336,6 +336,20 @@ calculate_civilian_factory_production_total_factories = {
         Actual_Civilian_Factories = cg_locked
     }
 
+	set_temp_variable = {
+		cg_floor = {
+			value = num_of_civilian_factories
+			subtract = cwic_tn_offsite
+			subtract = cwic_tn_export_civs
+			multiply = 0.35
+		}
+	}
+	round_temp_variable = cg_floor
+	if = {
+		limit = { check_variable = { Actual_Civilian_Factories < cg_floor } }
+		set_variable = { Actual_Civilian_Factories = cg_floor }
+	}
+
     # Safety clamp (rounding can occasionally overshoot by 1)
     if = {
         limit = { check_variable = { Actual_Civilian_Factories > num_of_civilian_factories } }
@@ -410,19 +424,14 @@ cwic_calculate_consumer_goods_monthly_demand = {
 
 	# ============================================================
 	# 2) HDI adjustment to expected tier (soft push)
-	# Low HDI tends to accept older standards, high HDI expects newer.
+	# Low HDI tends to accept older standards.
 	# - HDI < 0.35 : -1 tier
-	# - HDI > 0.80 : +1 tier
 	# ============================================================
 	set_temp_variable = { cg_hdi_tier_adj = 0 }
 
 	if = {
 		limit = { check_variable = { cg_hdi < 0.35 } }
 		set_temp_variable = { cg_hdi_tier_adj = -1 }
-	}
-	else_if = {
-		limit = { check_variable = { cg_hdi > 0.80 } }
-		set_temp_variable = { cg_hdi_tier_adj = 1 }
 	}
 
 	# ============================================================
