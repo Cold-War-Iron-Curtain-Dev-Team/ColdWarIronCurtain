@@ -2,7 +2,7 @@
 
 **CurtainTalk (CT)** is a small, line-oriented language for interactive multimedia documents called stacks. **HyperCurtain** is the offline editor and player. Authors use the same `.ct` file to draw a low-resolution card, time a transition and link a button to another card. CWIC is the first export target.
 
-**For Claude and contributors** · [Project handoff](CLAUDE.md) · [Design and example stack](DESIGN.md) · [Implementation plan and acceptance tests](ROADMAP.md)
+**For Claude and contributors** · [Project handoff](CLAUDE.md) · [Working HyperCurtain study](study/README.md) · [Design and example stack](DESIGN.md) · [Implementation plan and acceptance tests](ROADMAP.md)
 
 **Start here** · [Run the editor](#try-it-in-a-minute) · [Language reference](#the-language) · [Build and test](#build-and-test) · [CWIC testing guide](CWIC_TESTING.md)
 
@@ -13,6 +13,8 @@ Everything here lives under `_tools/curtaintalk/`. Checking out this branch leav
 | [blank.ct](examples/blank.ct) | Change the greeting on one card and save a new stack. |
 | [museum.ct](examples/museum.ct) | Navigate between cards and compare six dither levels without using the market system. |
 | [market.ct](examples/market.ct) | Run the 2.5-second intro, then preview the Finance actions. |
+
+**Try editing a card visually** · Open [HyperCurtain-Card-Study.html](study/HyperCurtain-Card-Study.html) locally to change a link on the card itself. The [study guide](study/README.md) walks through the gesture and explains how to open your saved stack in the main editor below.
 
 ## Try it in a minute
 
@@ -102,7 +104,9 @@ Use Node.js 18 or newer for development. There are no npm dependencies. Start at
 ```sh
 cd _tools/curtaintalk
 node build.js
+node study/build.js --check
 node --test
+node cli.js check study/computer_room.ct
 node cli.js check examples/market.ct
 node cli.js json examples/market.ct market.json
 node cli.js frames examples/market.ct market-frames.zip
@@ -121,12 +125,13 @@ The compiler accepts a stack when `check` exits with code 0. The market example 
 | [src/binary.js](src/binary.js) | Encode PNG and ZIP files locally. |
 | [studio](studio) | Edit the interface, playback controls and in-editor guide. |
 | [build.js](build.js) | Bundle the source and examples into a single HTML file. |
+| [study](study/) | Run or rebuild the separate visual authoring reference from the same core modules. |
 | [test](test) | Check the language, rendering, exports and editor controls. |
 
-Edit the source or examples and rebuild with `node build.js` before running the tests. Commit the refreshed HTML with the source. Keep local test exports outside the commit.
+Edit the source or examples and rebuild with `node build.js` before running the tests. If you change a shared `src/` module or the study inputs, rebuild the study with `node study/build.js` as well. Commit refreshed HTML with its source. Keep local test exports outside the commit.
 
 The tests cover syntax, errors, timing boundaries, click paths, raster samples, export references, debug events and the embedded editor scripts. The editor tests simulate DOM controls in Node. Browser layout, native downloads and the HOI4 runtime still need a live check.
 
 ## Next work
 
-The [first proposed editor task](ROADMAP.md#02a-edit-a-link-in-place) is to retarget a button on the card itself, preserving the rest of the source. The [game test](CWIC_TESTING.md) is independent. It starts with the museum, then exercises the Finance handoff. Neither the visual authoring study nor native timed playback ships in 0.1.
+The [first proposed editor task](ROADMAP.md#02a-edit-a-link-in-place) is to retarget a button on the card itself, preserving the rest of the source. The [game test](CWIC_TESTING.md) is independent. It starts with the museum, then exercises the Finance handoff. Visual editing currently lives in the study. The 0.1 CWIC export uses static cards with manual advancement.

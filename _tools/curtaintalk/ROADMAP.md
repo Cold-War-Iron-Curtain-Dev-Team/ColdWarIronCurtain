@@ -6,9 +6,11 @@
 
 This plan is a sequence of independently testable changes. The milestone numbers express order, not release dates. Read [the handoff](CLAUDE.md) and [the design](DESIGN.md) before implementing a step.
 
+The [runnable study](study/README.md) demonstrates the authoring gestures for 0.2A–D. These milestones track implementation in the main editor. The [full study stack](study/computer_room.ct) and the [shorter commented example](DESIGN.md#try-the-link-experiment) exercise the same link change.
+
 ## Ready-to-use Claude task
 
-> Work on `curtaintalk-dev` in `_tools/curtaintalk`. Read the local CLAUDE.md, DESIGN.md and this plan. Implement **0.2A only**. Add Browse and Edit behavior for an existing GO TO button. Preserve the source except for the selected destination, support undo and redo, and test reloading the result. Keep the 0.1 language and CWIC export behavior compatible. Update the guide, rebuild HyperCurtain.html and report the tests you actually ran. Keep game files and other branches unchanged.
+> Work on `curtaintalk-dev` in `_tools/curtaintalk`. Read the local CLAUDE.md, DESIGN.md and this plan. Try the link edit in study/HyperCurtain-Card-Study.html or run `node --test study/card-study.test.js` to see its expected behavior. Implement **0.2A only**. Add Browse and Edit behavior for an existing GO TO button. Preserve the source except for the selected destination, support undo and redo, and test reloading the result. Keep the 0.1 language and CWIC export behavior compatible. Update the guide, rebuild HyperCurtain.html and report the tests you actually ran. Keep game files and other branches unchanged.
 
 ## 0.2A Edit a link in place
 
@@ -69,7 +71,9 @@ From the tool directory, rebuild before testing the embedded editor. Run these e
 
 ```sh
 node build.js
+node study/build.js --check
 node --test
+node cli.js check study/computer_room.ct
 node cli.js check examples/blank.ct
 node cli.js check examples/museum.ct
 node cli.js check examples/market.ct

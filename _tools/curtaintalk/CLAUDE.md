@@ -4,6 +4,8 @@
 
 A writer should be able to follow a button from one historical exhibit to another, decide the link should go somewhere else, change it on the same card and try it immediately. A programmer should be able to make that same edit in an ordinary text file. Both authors work on one document.
 
+**Start with the [working card study](study/README.md).** Open [HyperCurtain-Card-Study.html](study/HyperCurtain-Card-Study.html) locally. On the HyperCard exhibit, change **Follow the link** from Quadra to Windows 95. Try it in Browse, then inspect Script. The edited button and the line of CurtainTalk are two views of the same object. The [design proposal](study/HyperCurtain-Design.md) explains where that interaction should lead.
+
 ## Start a session
 
 1. Check `git status --short --branch` and the current task. The experimental branch is `curtaintalk-dev`, originally based on `stock-market-dev`. Preserve local work. For this experiment, the [root branch exception](../../CLAUDE.md#curtaintalk-experiments-on-curtaintalk-dev) applies. Keep any requested push on the selected experimental branch.
@@ -14,20 +16,22 @@ A writer should be able to follow a button from one historical exhibit to anothe
 ```sh
 cd _tools/curtaintalk
 node build.js
+node study/build.js --check
 node --test
+node cli.js check study/computer_room.ct
 node cli.js check examples/blank.ct
 node cli.js check examples/museum.ct
 node cli.js check examples/market.ct
 ```
 
-The original suite has 33 tests. The market stack has three cards and reaches its first interactive stop at 2,500 ms. The museum starts on a clickable card at 0 ms. The number of tests should grow as features land.
+The study adds 10 tests to the original 33. Its Computer room stack has four cards and a 240 ms opening fade. The market stack has three cards and reaches its first interactive stop at 2,500 ms. The museum starts on a clickable card at 0 ms. The number of tests should grow as features land.
 
 ## What exists
 
 | State | Contents |
 | --- | --- |
 | **In this branch at 0.1** | Source editing, compiler, raster preview, palette selector, card thumbnails, timing controls, command-line checks, JSON, timed PNG frames and an experimental static CWIC exporter. |
-| **Separate design study** | Visual selection, dragging, link editing, shared layer text, linked-card creation and undo were explored in a standalone experiment. Treat it as a reference. The branch contains its [reproducible interaction brief](DESIGN.md#try-the-link-experiment). |
+| **Working reference in [study/](study/)** | Visual selection, dragging, link editing, shared layer text, linked-card creation, undo and redo. The main 0.1 editor still uses source editing. |
 | **Proposed** | True shared fields, named object handlers, image import, audio cues, a visual timeline, a card map, game-aware museum receipts and other game adapters. |
 | **Unverified in game** | Generated panel behavior, save and reload, and native animation timing. The current exporter uses static cards and manual advancement. |
 
@@ -39,9 +43,13 @@ The original suite has 33 tests. The market stack has three cards and reaches it
 - [build.js](build.js) assembles [HyperCurtain.html](HyperCurtain.html). Edit the source modules, templates or examples, rebuild, and include the regenerated HTML when its inputs change. Register a new browser module in the build before using it.
 - [test/core.test.js](test/core.test.js) covers language, pixels and exports. [test/studio.test.js](test/studio.test.js) runs the embedded scripts with simulated controls. A passing DOM simulation does not establish browser layout, actual downloads or HOI4 behavior.
 
+The study has its own [interface](study/ui.html), [interaction logic](study/runtime.js), [source edits](study/editing.js) and [tests](study/card-study.test.js). Both editors bundle the same four `src/` modules. After changing shared code, run `node build.js` and `node study/build.js` and review both outputs.
+
 ## First implementation assignment
 
 When asked to begin 0.2, start with [0.2A](ROADMAP.md#02a-edit-a-link-in-place). Give the author a way to select an existing GO TO button, choose a destination, apply the edit, undo it and follow the new link. Preserve comments, whitespace, quoting, unrelated commands and the ability to open the file in 0.1.
+
+Use the study as an interaction reference. Its patcher can rewrite the whole action and its loader normalizes line endings. For the main editor, target the destination token in the current source revision and test the [commented example](DESIGN.md#try-the-link-experiment) as well as the [full stack](study/computer_room.ct).
 
 Keep this first change inside the tool. It needs no game assets, new language syntax, changes to Finance or changes to the museum events. Do not let an archive reader re-fire a gameplay event to display its content.
 

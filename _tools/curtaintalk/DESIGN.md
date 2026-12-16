@@ -30,7 +30,9 @@ The degraded raster look is intentional. In 0.1, the default surface is 310 × 2
 
 ## Try the link experiment
 
-This complete example uses **0.1 syntax**. Paste it into HyperCurtain or save the fenced text as `computer_room.ct`. It contains no original recordings, art files or live game state.
+Open the [working study](study/README.md) to try this interaction with the full [Computer room stack](study/computer_room.ct). The [design proposal](study/HyperCurtain-Design.md) covers the other tools and longer-term goals.
+
+The shorter **0.1** example below isolates the link edit and adds a trailing comment to test source preservation. Paste it into HyperCurtain or save it separately as `computer_room.ct`. It contains no original recordings, art files or live game state.
 
 ```ct
 STACK computer_room

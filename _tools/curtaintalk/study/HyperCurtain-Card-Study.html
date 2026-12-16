@@ -1,0 +1,1037 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HyperCurtain • Computer room</title>
+<style>
+:root{--paper:#fbf9ef;--dark:#20231f;--muted:#595f55;--accent:#074d46;--edge:#9b9e90;--pale:#e7eadf;--amber:#ffcd63;--mono:ui-monospace,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#dcdfd4;background-image:radial-gradient(#8e988354 .8px, transparent 1px);background-size:5px 5px;color:var(--dark);font:15px/1.45 system-ui,Arial,sans-serif}
+[hidden]{display:none!important}
+header{border-bottom:2px solid var(--dark);background:var(--paper)}
+.bar,main,footer{max-width:1440px;margin:auto;padding:0 3%}
+.bar,.row,.toolbar,.brand,.foot,.badge,footer,.railTitle,.controls{display:flex;gap:10px;align-items:center}
+.bar,.toolbar,.foot,.railTitle,footer{justify-content:space-between}
+.bar{min-height:70px;gap:16px}
+.logo{width:28px;height:22px;border:2px solid var(--dark);box-shadow:3px -3px 0 -1px var(--paper),3px -3px 0 1px var(--dark),6px -6px 0 -1px var(--amber),6px -6px 0 1px var(--dark);margin:5px 6px 0 0;background:linear-gradient(var(--dark) 22%,transparent 22%);position:relative}
+.logo:after{content:"";position:absolute;top:8px;left:4px;width:9px;height:5px;background:var(--accent)}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;letter-spacing:-1.2px}
+h2{font-size:16px;letter-spacing:-.35px}
+.badge{font:11px var(--mono);letter-spacing:1px;text-transform:uppercase;border-left:1px solid var(--edge);padding-left:14px;color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{padding:7px 12px;min-height:35px;border:1px solid var(--dark);border-radius:4px;background:var(--paper);font-size:13px;font-weight:600;box-shadow:1px 1px var(--dark);white-space:nowrap}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+button:is(:hover,:focus-visible):enabled{background:#fde5ac}
+button:active:enabled{transform:translate(1px,1px);box-shadow:none}
+button.primary,button[aria-pressed=true]{background:var(--accent);color:white}
+button.primary:hover:enabled,button[aria-pressed=true]:hover:enabled{background:#066358;color:white}
+:focus-visible{outline:3px solid #da681b;outline-offset:2px}
+main{margin-top:26px}
+.desk{border:2px solid var(--dark);box-shadow:4px 5px var(--dark);background:var(--paper)}
+.title{display:flex;align-items:center;justify-content:center;gap:12px;height:32px;border-bottom:1.5px solid var(--dark);padding:0 8px;font:600 13px var(--mono)}
+.title:before,.title:after{content:'';height:16px;flex:1;background:repeating-linear-gradient(transparent 0 2px,var(--dark) 2px 3px)}
+.toolbar{padding:12px 16px;border-bottom:1.5px solid var(--dark);flex-wrap:wrap}
+.modes,.controls{display:flex;gap:6px;align-items:center}
+.railTitle{margin:0 0 14px}
+.layout{display:grid;grid-template-columns:188px minmax(0,1fr) 260px}
+.rail,aside{padding:16px;min-width:0}
+.rail{border-right:1px solid var(--dark)}
+#cards{display:flex;flex-direction:column;gap:8px;max-height:510px;overflow:auto;padding:2px}
+.tile{position:relative;display:flex;gap:8px;padding:7px;background:transparent;box-shadow:none;align-items:center;border:1px solid transparent;justify-content:flex-start;text-align:left;white-space:normal}
+.tile span{display:block;font-size:12px;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+.tile small{display:block;font:11px var(--mono);opacity:.8;margin-bottom:3px}
+.tile canvas{width:47px;height:auto;border:1px solid #555;flex-shrink:0}
+#count{font:12px var(--mono)}
+.work{display:flex;flex-direction:column;min-width:0}
+.stage{background-color:#acb4a9;background-image:linear-gradient(45deg,#929d90 25%,transparent 25%,transparent 75%,#929d90 75%),linear-gradient(45deg,#929d90 25%,transparent 25%,transparent 75%,#929d90 75%);background-position:0 0,2px 2px;background-size:4px 4px;flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(16px,2.5vw,44px);min-height:385px;position:relative;isolation:isolate}
+#surface{width:100%;max-width:775px;position:relative;box-shadow:0 0 0 2px #171b17,5px 6px 0 #1720187a}
+#screen{width:100%;height:auto;display:block;image-rendering:pixelated}
+#picks{position:absolute;inset:0;pointer-events:none}
+.hit{position:absolute;background:transparent;box-shadow:none;border:none;border-radius:0;min-height:0;padding:0;pointer-events:auto;touch-action:none}
+.hit:active:enabled{transform:none}
+.hit:hover:enabled,.hit:focus-visible{outline:2px solid #da571f;background:#f98b241b!important}
+.hit.select{outline:1px dashed #088374;cursor:move}
+.hit.chosen{outline:2px solid #e85413;background:#ff994620;box-shadow:0 0 0 3px white}
+.hit.chosen:after{content:'';width:6px;height:6px;background:#eb5e1b;position:absolute;right:-4px;bottom:-4px;box-shadow:0 0 0 1px white}
+#handoff{position:absolute;inset:0;background:#182822f6;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:18px}
+#handoff button{color:var(--dark)}
+.foot{padding:10px 14px;border-top:1px solid var(--dark);background:var(--pale);font:12px var(--mono);flex-wrap:wrap}
+#ident{overflow-wrap:anywhere;font-weight:bold}
+#palette{padding:5px 4px;background:var(--paper);border:1px solid var(--edge);font:12px var(--mono)}
+aside{border-left:1px solid var(--dark);font-size:14px}
+aside p{font-size:13px;color:#454a42;line-height:1.55;margin-top:10px}
+aside h3{font-size:14px;margin:15px 0 8px}
+aside hr{border:none;border-top:1px solid var(--edge);margin:18px 0}
+.hint{border:1px solid #aa9b6d;background:#fff0c6;padding:12px;margin-top:14px}
+.hint p{margin-top:4px}
+#info,#sourceLine{white-space:pre-wrap;font:12px/1.6 var(--mono);overflow-wrap:anywhere}
+#sourceLine{background:#202f29;color:#ffffed;padding:11px;margin:0}
+#selectFields label,.pair label{display:block;font-size:12px;color:var(--muted);font-weight:bold;margin:11px 0 0;flex:1;min-width:0}
+input,aside select{width:100%;padding:8px;border:1px solid #6f786c;border-radius:3px;font:13px var(--mono);color:var(--dark);background:white;margin-top:3px}
+#apply{margin-top:12px;width:100%}
+#newRow{display:flex;gap:7px}
+#newRow button{flex:1}
+#status{border-top:1px solid var(--dark);background:var(--pale);padding:10px 16px;font:12px/1.6 var(--mono);overflow-wrap:anywhere}
+#status.bad,#problem{background:#ffe1ce;color:#862d0d}
+footer{font:11px/1.6 var(--mono);padding-block:18px;color:#484e45}
+dialog{width:min(720px,95vw);max-height:92dvh;padding:0;box-shadow:5px 5px var(--dark);border:2px solid var(--dark);background:var(--paper);color:var(--dark)}
+dialog::backdrop{background:#161c1ab5}
+.inner{padding:20px}
+textarea{display:block;width:100%;height:55dvh;font:14px/1.55 var(--mono);background:#1d2a23;color:#faf8ed;border:0;padding:15px;tab-size:2;resize:vertical}
+.dialogBar{display:flex;gap:12px;justify-content:flex-end;margin-top:15px}
+#problem{font:13px/1.5 var(--mono);padding:10px}
+ol{padding-left:20px}li{margin-bottom:11px}
+@media(max-width:1100px){.layout{grid-template-columns:155px minmax(0,1fr) 231px}.rail,aside{padding:12px}.tile{padding:5px}.tile canvas{width:35px}.row,.controls{gap:6px}.stage{padding:18px;min-height:300px}.bar,main,footer{padding-inline:2%}.badge{display:none}}
+@media(max-width:865px){.layout{grid-template-columns:minmax(0,1fr) 220px}.rail{grid-column:1/-1;border:0;border-bottom:1px solid var(--dark);padding:7px;display:flex;gap:8px;align-items:center}.railTitle{margin:0 6px}#count{display:none}#cards{flex-direction:row}.tile{flex-shrink:0}.tile small{font-size:10px;margin-bottom:0}.toolbar{padding:10px;gap:10px}.toolbar button{padding:5px 8px}.bar{min-height:60px}.bar button{padding:5px 8px}main{margin-top:15px}}
+@media(max-width:665px){.bar{flex-wrap:wrap;gap:10px;padding:13px 12px}.bar .row{width:100%;justify-content:space-between}.layout{display:flex;flex-direction:column}.rail{order:2;border-top:1px solid var(--dark)}.work{order:1}.railTitle{display:none}aside{order:3;border:0;padding:14px}.stage{min-height:unset;padding:14px}.foot{padding:8px}.toolbar{display:grid;grid-template-columns:1fr;padding:8px}.modes,.controls{justify-content:space-between;gap:5px}.modes button{flex:1}.toolbar button{font-size:12px}#ident{max-width:50%}.bar button{font-size:12px}.tile canvas{width:32px}.tile span{font-size:11px}.desk{box-shadow:2px 3px var(--dark)}main{margin:9px 0}.hint{margin:10px 0 0}aside hr{margin:10px 0}footer{padding:10px;flex-wrap:wrap}input,aside select{font-size:16px}#status{padding:9px 12px}#sourceLine{font-size:12px}.badge{display:flex;font-size:10px}h1{font-size:20px}}
+</style></head><body>
+<noscript>Open this file in a browser with JavaScript enabled to try the card tools.</noscript>
+<header><div class="bar"><div class="brand"><div class="logo"></div><h1>HyperCurtain</h1><span class="badge">Design study</span></div>
+<div class="row"><button id="open">Open .ct</button><button id="save">Save .ct</button><button id="export">CWIC ZIP</button><button id="help">Guide</button></div></div></header>
+<main><section class="desk">
+<div class="title" id="name">Computer room</div>
+<div class="toolbar">
+<div class="modes"><button id="browse">Browse</button><button id="edit">Edit</button><button id="background">Background</button><button id="script">Script</button></div>
+<div class="controls"><button id="undo">Undo</button><button id="redo">Redo</button><button id="linked" class="primary">+ Linked card</button></div>
+</div>
+<div class="layout">
+<div class="rail"><div class="railTitle"><h2>Cards</h2><span id="count"></span></div><div id="cards" aria-label="Card list"></div></div>
+<div class="work"><div class="stage"><div id="surface"><canvas id="screen" width="310" height="210" aria-label="Card"></canvas><div id="picks"></div></div>
+<div id="handoff" hidden><h2 id="exitLabel"></h2><div id="effects"></div><button id="return">Return to card</button></div></div>
+<div class="foot"><span id="ident"></span><select id="palette" aria-label="Palette for the whole stack"><option value="mono">Mono</option><option value="workbench">Workbench</option><option value="amber">Amber</option><option value="phosphor">Phosphor</option></select><button id="replay">Replay</button></div></div>
+<aside>
+<h2 id="panelTitle">Browse</h2><p id="intro"></p>
+<div id="browsePanel"><div class="hint" id="browseHint"><strong>Try a live link</strong><p>Open HyperCard. Switch to Edit and select Follow the link. Change its destination to windows, apply, then try the button in Browse.</p></div><hr><div id="info"></div></div>
+<div id="editor" hidden>
+<form id="selectFields">
+<label>Object<select id="which"></select></label>
+<label>Label<input id="label" type="text" autocomplete="off" spellcheck="false"></label>
+<label id="actionLabel">On click<select id="action"></select></label>
+<label id="colorLabel">Ink<select id="color"><option>ink</option><option>mid</option><option>paper</option><option>accent</option></select></label>
+<div class="row pair"><label>X<input type="number" min="0" id="x" required></label><label>Y<input type="number" min="0" id="y" required></label></div>
+<button class="primary" id="apply" type="submit">Apply</button>
+</form>
+<div id="codeBlock"><h3>CurtainTalk</h3><pre id="sourceLine"></pre></div>
+<div id="addControls"><hr><div id="newRow"><button id="button">+ Button</button><button id="text">+ Text</button></div></div>
+</div></aside></div>
+<div id="status" role="status"></div>
+</section></main>
+<footer><span>HYPERCURTAIN &nbsp;/&nbsp; CARD EDITOR STUDY</span><span>Offline · CurtainTalk 0.1 · Save your edits before closing</span></footer>
+<input type="file" hidden id="file" accept=".ct,.txt">
+<dialog id="source"><div class="title">CurtainTalk source</div><div class="inner"><textarea id="raw" wrap="off" spellcheck="false" aria-label="Complete stack source"></textarea><div id="problem" hidden></div><div class="dialogBar"><button id="cancel">Cancel</button><button id="compile" class="primary">Apply script</button></div></div></dialog>
+<dialog id="guide"><div class="title">The computer room</div><div class="inner">
+<h2>Edit one of the cards you just visited</h2>
+<ol><li><b>Browse</b> follows buttons. The card list jumps directly to an exhibit. Replay starts the current card again.</li>
+<li><b>Edit</b> lets you select text or a button. Drag to move it, or enter X and Y. Change its label or destination and press Apply. Once applied, edits go straight into the source.</li>
+<li><b>+ Linked card</b> adds a button to the current card and opens a new exhibit with a Back button. Edit its title, then rename the link on the original card separately. Undo reverses one change at a time.</li>
+<li><b>Background</b> changes shared text on every card showing that layer. The palette applies to the entire stack.</li>
+<li><b>Script</b> shows the same .ct document. Use it for graphics, timing, deleting objects and other commands. Broken edits stay in the script window until fixed or cancelled.</li>
+<li><b>Save .ct</b> downloads the stack for this study or HyperCurtain 0.1. This demo has no autosave. Use Open to load a saved .ct file.</li></ol>
+<p><b>CWIC ZIP</b> exports the existing static prototype. Native timing, campaign unlocks and sound playback are outside this study. The sample uses editorial text and no historical recordings. No live game connection is required.</p>
+<div class="dialogBar"><button id="gotIt" class="primary">Return</button></div></div></dialog>
+<script>
+'use strict';
+// Shared by the standalone editor and the command line. Input is data only.
+const Language = (() => {
+  const palettes = {
+    workbench: ['#000022','#0055aa','#ffffff','#ff8800'],
+    amber:     ['#160e09','#794011','#ffe2a1','#ffa522'],
+    phosphor:  ['#001b18','#126654','#c1ffcd','#42ee8b'],
+    mono:      ['#12141b','#595b66','#ffffef','#bcbdb7']
+  };
+  const colors = ['ink','mid','paper','accent'];
+  const destinations = ['quotes','portfolio','history'];
+  class Diagnostic extends Error {
+    constructor(line, message) {
+      super('Line ' + line + ' · ' + message);
+      this.name = 'CurtainTalkError';
+      this.line = line;
+    }
+  }
+  function compile(source) {
+    let line = 1;
+    function fail(message, at = line) { throw new Diagnostic(at, message); }
+    if (new TextEncoder().encode(source).length > 131072) fail('The source limit is 128 KiB of text.');
+    const stack = {version: 1, name: '', width: 310, height: 210, palette: 'workbench',
+      layers: [], cards: [], warnings: []};
+    const lines = source.replace(/^\uFEFF/, '').split(/\r\n?|\n/);
+    const settings = new Set();
+    const primitives = ['box','frame','line','text','plot'];
+    let card, layer, ended = false, count = 0;
+    for (const raw of lines) {
+      parseLine(raw);
+      line++;
+    }
+    if (layer) fail('Missing END for layer ' + layer.name, layer.line);
+    if (!stack.cards.length) fail('Add a CARD after STACK.', 1);
+    const find = name => stack.cards.find(c => c.name === name);
+    // Resolve forward references. Only automatic edges must be acyclic.
+    for (const c of stack.cards) {
+      for (const act of [c.next, ...c.buttons.map(b => b.action)]) {
+        if (act?.type === 'go' && !find(act.target)) fail('Unknown card "' + act.target + '".', act.line);
+      }
+    }
+    for (const c of stack.cards) {
+      let path = new Set(), n = c;
+      while (n.next?.type === 'go') {
+        if (path.has(n)) fail('Automatic loop through ' + n.name + '. Use a button to go back.', n.next.line);
+        path.add(n);
+        n = find(n.next.target);
+      }
+      const lastFade = c.ops.filter(d => d.op === 'fade').at(-1);
+      if (lastFade?.direction === 'out' && !c.next)
+        fail('A fade out needs a destination, or a fade in.', lastFade.line);
+    }
+    const seen = new Set();
+    function visit(c) {
+      if (seen.has(c)) return;
+      seen.add(c);
+      for (const a of [c.next, ...c.buttons.map(b => b.action)]) if (a?.type === 'go') visit(find(a.target));
+    }
+    visit(stack.cards[0]);
+    for (const c of stack.cards) if (!seen.has(c)) stack.warnings.push({line:c.line, message:'Unreachable card ' + c.name});
+    return stack;
+
+    function parseLine(raw) {
+      // Keep comments outside quoted text. Only quote and backslash can be escaped.
+      const tokens = [];
+      let pos = 0;
+      while (pos < raw.length) {
+        if (/\s/.test(raw[pos])) { pos++; continue; }
+        if (raw[pos] === '#') break;
+        const quoted = raw[pos] === '"';
+        let value = '';
+        if (quoted) {
+          pos++;
+          while (pos < raw.length && raw[pos] !== '"') {
+            if (raw[pos] === '\\') {
+              pos++;
+              if (!['"','\\'].includes(raw[pos])) fail('Only double quotes and backslashes can be escaped.');
+            }
+            value += raw[pos++];
+          }
+          if (raw[pos++] !== '"') fail('Unclosed string.');
+          if (pos < raw.length && !/[\s#]/.test(raw[pos])) fail('Expected a space after the string.');
+        } else {
+          while (pos < raw.length && !/[\s#]/.test(raw[pos])) value += raw[pos++];
+          value = value.toLowerCase();
+        }
+        tokens.push({quoted, value});
+      }
+      if (!tokens.length) return;
+      if (++count > 1500) fail('A stack can contain up to 1500 instructions.');
+      function take(label, quoted = false) {
+        const t = tokens.shift();
+        if (!t || t.quoted !== quoted) fail('Expected ' + label + '.');
+        return t.value;
+      }
+      function done() { if (tokens.length) fail('Unexpected argument "' + tokens[0].value + '".'); }
+      function id() {
+        const v = take('a name');
+        if (!/^[a-z][a-z0-9_]{0,31}$/.test(v)) fail('Names start with a letter and allow 1–32 letters, digits or underscores.');
+        return v;
+      }
+      function oneOf(options) {
+        const v = take(options.join(' / '));
+        if (!options.includes(v)) fail('Expected ' + options.join(' / ') + ', got "' + v + '".');
+        return v;
+      }
+      function number(label, lo, hi) {
+        const v = take(label);
+        if (!/^\d+$/.test(v) || +v < lo || +v > hi) fail(label + ' must be an integer from ' + lo + ' to ' + hi + '.');
+        return +v;
+      }
+      function string() {
+        const v = take('text in double quotes', true);
+        if (!/^[ -~]+$/.test(v)) fail('Use printable ASCII for the bitmap font.');
+        return v;
+      }
+      const color = () => colors.indexOf(oneOf(colors));
+      const point = () => ({x:number('X',0,stack.width-1),y:number('Y',0,stack.height-1)});
+      function rect(minW=1, minH=1) {
+        const {x,y} = point();
+        const w = number('Width',minW,stack.width), h = number('Height',minH,stack.height);
+        if (x+w > stack.width || y+h > stack.height) fail('Rectangle exceeds the card bounds.');
+        return {x,y,w,h};
+      }
+      function action(type) {
+        if (type === 'go') { oneOf(['to']); return {type,target:id(),line}; }
+        if (type === 'open') return {type,target:oneOf(destinations),line};
+        if (type === 'close') return {type,line};
+        fail('Expected GO TO, OPEN or CLOSE.');
+      }
+      function draw(op) {
+        const d = {op,line};
+        if (op === 'line') {
+          const a=point(), b=point();
+          return {...d,...a,x2:b.x,y2:b.y,color:color()};
+        }
+        if (op === 'text') {
+          const {x,y} = point(), scale=number('Type size',1,4), c=color(), text=string();
+          if (x+(text.length*6-1)*scale>stack.width || y+7*scale>stack.height)
+            fail('Text exceeds the card bounds. Shorten it or move it.');
+          return {...d,x,y,scale,color:c,text};
+        }
+        Object.assign(d, op === 'plot' ? rect(2,2) : rect(), {color:color()});
+        if (op === 'box') d.density = tokens.length ? number('Density',0,16) : 16;
+        if (op === 'plot') {
+          d.values = [];
+          if (tokens.length < 2 || tokens.length > d.w) fail('PLOT needs 2 to ' + d.w + ' values.');
+          while (tokens.length) d.values.push(number('Sample',0,100));
+        }
+        return d;
+      }
+      const op = take('a command');
+      if (!stack.name && op !== 'stack') fail('Start with STACK followed by a name.');
+      if (layer) {
+        if (op === 'end') layer = undefined;
+        else if (primitives.includes(op)) layer.ops.push(draw(op));
+        else fail('Only drawing commands and END are allowed in a layer.');
+      } else if (['stack','size','palette'].includes(op)) {
+        if (card || stack.layers.length || settings.has(op)) fail('Set ' + op.toUpperCase() + ' once, before layers and cards.');
+        settings.add(op);
+        if (op === 'stack') stack.name = id();
+        if (op === 'size') { stack.width=number('Width',120,310); stack.height=number('Height',64,290); }
+        if (op === 'palette') stack.palette = oneOf(Object.keys(palettes));
+      } else if (op === 'layer') {
+        if (card) fail('Define layers before the first card.');
+        layer = {name:id(),line,ops:[]};
+        if (stack.layers.some(l=>l.name===layer.name)) fail('Duplicate layer ' + layer.name + '.');
+        stack.layers.push(layer);
+      } else if (op === 'card') {
+        if (stack.cards.length >= 32) fail('A stack can contain up to 32 cards.');
+        card = {name:id(),line,duration:0,ops:[],buttons:[],next:null};
+        if (stack.cards.some(c=>c.name===card.name)) fail('Duplicate card ' + card.name + '.');
+        stack.cards.push(card);
+        ended = false;
+      } else {
+        if (!card) fail('Expected a CARD or LAYER definition.');
+        if (ended) fail('The previous action already ended this card.');
+        const at = card.duration;
+        let instr = {op,line,at};
+        if (primitives.includes(op)) Object.assign(instr,draw(op));
+        else if (op === 'clear') instr.color = color();
+        else if (op === 'show' || op === 'hide') {
+          instr.layer = id();
+          if (!stack.layers.some(l=>l.name===instr.layer)) fail('Unknown layer ' + instr.layer + '.');
+        } else if (op === 'wait' || op === 'fade') {
+          if (op === 'fade') instr.direction = oneOf(['in','out']);
+          instr.ms = number('Milliseconds',1,60000);
+          if (op === 'fade') instr.steps = number('Steps',1,Math.min(16,instr.ms));
+          card.duration += instr.ms;
+          if (card.duration > 120000) fail('Card duration exceeds two minutes.');
+        } else if (op === 'button') {
+          if (card.buttons.length >= 16) fail('A card allows up to 16 buttons.');
+          const b = {line,at,...rect(10,11),text:string(),action:action(take('a button action'))};
+          if (b.text.length*6+4>b.w) fail('Button is too narrow for "' + b.text + '".');
+          if (card.buttons.some(o=>b.x<o.x+o.w && o.x<b.x+b.w && b.y<o.y+o.h && o.y<b.y+b.h))
+            fail('Button overlaps another button.');
+          card.buttons.push(b);
+          instr = null;
+        } else if (['go','open','close'].includes(op)) {
+          if (card.buttons.length) fail('Use either buttons or an automatic exit on a card.');
+          card.next = action(op);
+          ended = true;
+          instr = null;
+        } else fail('Unknown command "' + op + '".');
+        if (instr) card.ops.push(instr);
+      }
+      done();
+    }
+  }
+
+  function route(stack, start = stack.cards[0].name) {
+    const cards = [];
+    let duration = 0, name = start;
+    while (name) {
+      const card = stack.cards.find(c => c.name === name);
+      if (!card || cards.length >= stack.cards.length) throw new Error('Invalid card path.');
+      cards.push({card,offset:duration});
+      duration += card.duration;
+      name = card.next?.type === 'go' ? card.next.target : null;
+    }
+    return {cards, duration};
+  }
+  function locate(path, elapsed) {
+    const time = Math.min(path.duration,Math.max(0,elapsed));
+    let i = path.cards.length-1;
+    while (i > 0 && path.cards[i].offset > time) i--;
+    const {card,offset} = path.cards[i];
+    const ms = time-offset;
+    return {card,ms,done:time === path.duration,action:ms===card.duration ? card.next : null};
+  }
+  return {compile, route, locate, palettes, colors, Diagnostic};
+})();
+if (typeof module !== 'undefined') module.exports = Language;
+
+'use strict';
+const Raster = (() => {
+  // Five columns per glyph, least significant bit at the top. 6x8 cell.
+  const letters = {
+    A:'7e0909097e',B:'7f49494936',C:'3e41414122',D:'7f4141221c',E:'7f49494941',
+    F:'7f09090901',G:'3e41415132',H:'7f0808087f',I:'00417f4100',J:'204040403f',
+    K:'7f08142241',L:'7f40404040',M:'7f020c027f',N:'7f0204087f',O:'3e4141413e',
+    P:'7f09090906',Q:'3e4151215e',R:'7f09192946',S:'2649494932',T:'01017f0101',
+    U:'3f4040403f',V:'1f2040201f',W:'7f2018207f',X:'6314081463',Y:'0304780403',Z:'6151494543',
+    a:'2054545478',b:'7f44444438',c:'3844444428',d:'384444447f',e:'3854545418',
+    f:'087e090102',g:'0c5252523e',h:'7f04040478',i:'00447d4000',j:'2040443d00',
+    k:'7f10284400',l:'00417f4000',m:'7c04180478',n:'7c08040478',o:'3844444438',
+    p:'7e1212120c',q:'0c1212127e',r:'7c08040408',s:'4854545424',t:'043f444420',
+    u:'3c4040207c',v:'1c2040201c',w:'3c4030403c',x:'4428102844',y:'0e5050503e',z:'4464544c44',
+    0:'3e5149453e',1:'00427f4000',2:'6251494946',3:'2241494936',4:'1814127f10',
+    5:'2745454539',6:'3e49494930',7:'0161110907',8:'3649494936',9:'064949493e',
+    ' ':'0000000000','.':'0060600000',',':'0040300000',':':'0036360000',';':'0046360000',
+    '!':'00005f0000','?':'0201510906','+':'08083e0808','-':'0808080808','=':'1414141414',
+    '<':'0814224100','>':'0041221408','/':'6010080403','\\':'0304081060','|':'00007f0000',
+    '(':'001c224100',')':'0041221c00','[':'007f414100',']':'0041417f00','_':'4040404040',
+    '{':'0008364100','}':'0041360800','~':'0804081008','^':'0402010204','*':'14083e0814',
+    '"':'0007000700',"'":'0000070000','\x60':'0001020000','@':'3e415d551e','#':'147f147f14',
+    '$':'244a7f5224','%':'2313086462','&':'3649592250'
+  };
+  const glyphs = Object.fromEntries(Object.entries(letters).map(([k,v]) => [k,v.match(/../g).map(x=>parseInt(x,16))]));
+  const bayer = [0,8,2,10, 12,4,14,6, 3,11,1,9, 15,7,13,5];
+  function surface(width,height) {
+    const pixels = new Uint8Array(width*height);
+    function box(x,y,w,h,color,density=16) {
+      for (let j=y;j<y+h;j++) {
+        if (density===16) pixels.fill(color, j*width+x, j*width+x+w);
+        else for (let i=x;i<x+w;i++) if (bayer[(j&3)*4+(i&3)]<density) pixels[j*width+i]=color;
+      }
+    }
+    function frame(x,y,w,h,c) {
+      box(x,y,w,1,c); box(x,y+h-1,w,1,c);
+      box(x,y,1,h,c); box(x+w-1,y,1,h,c);
+    }
+    function text(x,y,s,c,label) {
+      for (const ch of label) {
+        const cols = glyphs[ch];
+        for (let i=0;i<5;i++) for (let j=0;j<7;j++)
+          if (cols[i] & (1<<j)) box(x+i*s,y+j*s,s,s,c);
+        x += 6*s;
+      }
+    }
+    function line(x,y,x2,y2,c) {
+      const dx=Math.abs(x2-x), sx=x<x2?1:-1, dy=-Math.abs(y2-y), sy=y<y2?1:-1;
+      let err=dx+dy;
+      for (;;) {
+        pixels[y*width+x]=c;
+        if (x===x2 && y===y2) break;
+        const step=2*err;
+        if (step>=dy) { err+=dy; x+=sx; }
+        if (step<=dx) { err+=dx; y+=sy; }
+      }
+    }
+    function draw(d) {
+      const {x,y,w,h,color:c} = d;
+      if (d.op==='box') box(x,y,w,h,c,d.density);
+      if (d.op==='frame') frame(x,y,w,h,c);
+      if (d.op==='text') text(x,y,d.scale,c,d.text);
+      if (d.op==='line') line(x,y,d.x2,d.y2,c);
+      if (d.op==='plot') {
+        let a,b;
+        d.values.forEach((v,i)=>{
+          const nx=x+Math.round((w-1)*i/(d.values.length-1)), ny=y+Math.round((h-1)*(100-v)/100);
+          if (i) line(a,b,nx,ny,c);
+          a=nx; b=ny;
+        });
+      }
+    }
+    function button({x,y,w,h,text:label},hot=false) {
+      box(x,y,w,h,hot?3:2);
+      frame(x,y,w,h,0);
+      box(x+1,y+h-2,w-2,1,1);
+      box(x+w-2,y+1,1,h-2,1);
+      text(x+Math.floor((w-label.length*6+1)/2), y+Math.floor((h-7)/2),1,0,label);
+    }
+    return {width,height,pixels,box,frame,text,line,draw,button};
+  }
+  function render(stack,card,ms=card.duration,options={}) {
+    const s = surface(stack.width,stack.height);
+    // Replay into a display list, so HIDE restores all of the underlying artwork.
+    let list=[], level=16, activeLine=card.line;
+    for (const d of card.ops) {
+      if (d.at>ms) break;
+      activeLine=d.line;
+      if (d.op==='clear') { list=[]; s.pixels.fill(d.color); }
+      else if (d.op==='hide') list=list.filter(i=>i.layer!==d.layer);
+      else if (d.op==='show') {
+        list=list.filter(i=>i.layer!==d.layer);
+        list.push(d);
+      } else if (d.op==='fade') {
+        const step=Math.min(d.steps,Math.floor((ms-d.at)*d.steps/d.ms));
+        const amount=Math.round(16*step/d.steps);
+        level=d.direction==='in'?amount:16-amount;
+      } else if (d.op!=='wait') list.push(d);
+    }
+    for (const d of list) {
+      if (d.op==='show') stack.layers.find(l=>l.name===d.layer).ops.forEach(s.draw);
+      else s.draw(d);
+    }
+    if (!options.backgroundOnly) for (const b of card.buttons) if (ms>=b.at) s.button(b, b===options.hover);
+    if (level<16 && !options.noFade) s.box(0,0,s.width,s.height,0,16-level);
+    s.activeLine=activeLine;
+    return s;
+  }
+  function rgba(s,palette,scale=1) {
+    const data = new Uint8ClampedArray(s.width*s.height*scale*scale*4);
+    const colors=palette.map(c=>c.slice(1).match(/../g).map(h=>parseInt(h,16)));
+    for (let y=0,at=0;y<s.height*scale;y++) {
+      for (let x=0;x<s.width*scale;x++) {
+        const rgb=colors[s.pixels[Math.floor(y/scale)*s.width+Math.floor(x/scale)]];
+        data[at++]=rgb[0]; data[at++]=rgb[1]; data[at++]=rgb[2]; data[at++]=255;
+      }
+    }
+    return data;
+  }
+  return {render,surface,rgba};
+})();
+if (typeof module !== 'undefined') module.exports = Raster;
+
+'use strict';
+// Dependency-free encoders shared by the browser and Node. Indexed PNG keeps a
+// full-size CWIC frame to two bits per pixel even with stored DEFLATE blocks.
+const Binary = (() => {
+  const utf8 = s => new TextEncoder().encode(s);
+  const le16 = n => Uint8Array.of(n,n>>>8);
+  const le32 = n => Uint8Array.of(n,n>>>8,n>>>16,n>>>24);
+  const be32 = n => le32(n).reverse();
+  function join(...parts) {
+    const data = new Uint8Array(parts.reduce((n,a)=>n+a.length,0));
+    let i=0;
+    for (const p of parts) {data.set(p,i); i+=p.length;}
+    return data;
+  }
+  const table = Uint32Array.from({length:256},(_,n)=>{
+    for (let i=0;i<8;i++) n=(n>>>1)^((n&1)?0xedb88320:0);
+    return n;
+  });
+  function crc(data) {
+    let c=0xffffffff;
+    for (const b of data) c=table[(c^b)&255]^(c>>>8);
+    return ~c;
+  }
+  function zlib(data) {
+    const parts=[Uint8Array.of(0x78,1)];
+    let a=1,b=0;
+    for (const n of data) { a=(a+n)%65521; b=(b+a)%65521; }
+    for (let i=0;i<data.length;i+=65535) {
+      const block=data.subarray(i,i+65535);
+      parts.push(Uint8Array.of(i+block.length===data.length?1:0),le16(block.length),le16(~block.length),block);
+    }
+    return join(...parts,be32((b<<16)|a));
+  }
+  function png(s,palette,scale=1,rgba=null) {
+    const w=s.width*scale, h=s.height*scale, stride=1+(rgba?w*4:Math.ceil(w/4));
+    const data=new Uint8Array(h*stride);
+    if (rgba) {
+      if (rgba.length!==w*h*4) throw new Error('RGBA buffer has wrong dimensions.');
+      for(let y=0;y<h;y++) data.set(rgba.subarray(y*w*4,(y+1)*w*4),y*stride+1);
+    } else for (let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      const index=s.pixels[Math.floor(y/scale)*s.width+Math.floor(x/scale)];
+      data[y*stride+1+(x>>2)]|=index<<(6-2*(x&3));
+    }
+    function chunk(tag,payload) {
+      const value=join(utf8(tag),payload);
+      return join(be32(payload.length),value,be32(crc(value)));
+    }
+    const colors=rgba ? new Uint8Array(0) :
+      chunk('PLTE',Uint8Array.from(palette.flatMap(c=>c.slice(1).match(/../g).map(v=>parseInt(v,16)))));
+    return join(Uint8Array.of(137,80,78,71,13,10,26,10),
+      chunk('IHDR',join(be32(w),be32(h),rgba?Uint8Array.of(8,6,0,0,0):Uint8Array.of(2,3,0,0,0))),
+      colors,
+      chunk('IDAT',zlib(data)),chunk('IEND',new Uint8Array(0)));
+  }
+  function zip(files) {
+    const local=[], central=[];
+    let offset=0;
+    for (const [path,content] of Object.entries(files)) {
+      const name=utf8(path), data=typeof content==='string'?utf8(content):content;
+      const common=join(le16(20),le16(2048),le16(0),le16(0),le16(33),le32(crc(data)),
+        le32(data.length),le32(data.length),le16(name.length),le16(0));
+      const head=join(le32(0x04034b50),common,name);
+      local.push(head,data);
+      central.push(join(le32(0x02014b50),le16(20),common,new Uint8Array(10),le32(offset),name));
+      offset+=head.length+data.length;
+    }
+    const directory=join(...central);
+    return join(...local,directory,le32(0x06054b50),le16(0),le16(0),
+      le16(central.length),le16(central.length),le32(directory.length),le32(offset),le16(0));
+  }
+  return {png,zip};
+})();
+if (typeof module !== 'undefined') module.exports = Binary;
+
+'use strict';
+const Exporter = ((L,R,B) => {
+  const profile = {
+    repo:'Cold-War-Iron-Curtain-Dev-Team/ColdWarIronCurtain', branch:'stock-market-dev',
+    ref:'a878b4b9d3ff5a5adb9d951d784fa04e260ee206',
+    open:'cwic_stock_open_finance_screen', enabled:'cwic_stock_enabled', ready:'cwic_stock_ready',
+    tabs:{quotes:null, portfolio:'cwic_stock_click_portfolio', history:'cwic_stock_click_history'}
+  };
+  function effectsFor(target) {
+    if (!Object.hasOwn(profile.tabs,target)) throw new Error('Unknown CWIC target.');
+    return [profile.open,profile.tabs[target]].filter(Boolean);
+  }
+  function times(card) {
+    const points=new Set([0,card.duration]);
+    for (const d of [...card.ops,...card.buttons]) {
+      points.add(d.at);
+      if (d.op==='fade') for (let i=1;i<=d.steps;i++) points.add(d.at+Math.ceil(i*d.ms/d.steps));
+    }
+    return [...points].sort((a,b)=>a-b);
+  }
+  function frames(stack,source) {
+    const files={[stack.name+'.ct']:source};
+    const manifest={version:1,units:'ms',width:stack.width,height:stack.height,entry:stack.cards[0].name,cards:[]};
+    const size=stack.cards.reduce((sum,c)=>sum+times(c).length,0);
+    if (size>512) throw new Error('Frame export allows up to 512 cue points. Split this stack first.');
+    for (const card of stack.cards) {
+      const frames=times(card).map(at=>{
+        const file=card.name+'/'+String(at).padStart(6,'0')+'.png';
+        files[file]=B.png(R.render(stack,card,at),L.palettes[stack.palette]);
+        return {at,file};
+      });
+      manifest.cards.push({name:card.name,duration:card.duration,frames,buttons:card.buttons,next:card.next});
+    }
+    files['timeline.json']=JSON.stringify(manifest,null,2)+'\n';
+    return files;
+  }
+
+  // CWIC consumes static, clickable cards. Millisecond cues are deliberately
+  // absent from native scripts and remain available in the independent frame pack.
+  function cwic(stack,source) {
+    const id='ct_'+stack.name, root='Cold War Iron Curtain/', art='gfx/interface/curtaintalk/'+stack.name+'/';
+    const files={}, palette=L.palettes[stack.palette], used=new Set();
+    const gui=['guiTypes = {'], gfx=['spriteTypes = {'], script=['scripted_gui = {'], effects=[];
+    const prefix=c=>id+'_card_'+c.name;
+    const clear=id+'_stop', start=id+'_start';
+    const flags=stack.cards.map(c=>'  clr_country_flag = '+prefix(c));
+    effects.push(clear+' = {',...flags,'}', '',start+' = {','  '+clear+' = yes','  set_country_flag = '+prefix(stack.cards[0]),'}');
+    function sprite(name,s,button=false) {
+      const file=art+name+'.png';
+      files[root+file]=B.png(s,palette,2,R.rgba(s,palette,2));
+      gfx.push('  spriteType = {','    name = "GFX_'+name+'"','    textureFile = "'+file+'"');
+      if (button) gfx.push('    effectFile = "gfx/FX/buttonstate.lua"');
+      gfx.push('  }');
+    }
+    for (const c of stack.cards) {
+      const name=prefix(c);
+      // The final fully lit composition, before any fade to black.
+      const artboard=R.render(stack,c,c.duration,{backgroundOnly:true,noFade:true});
+      const panel=R.surface(stack.width,stack.height+20);
+      panel.pixels.set(artboard.pixels);
+      panel.box(0,stack.height,stack.width,20,1);
+      sprite(name,panel);
+      gui.push('  containerWindowType = {','    name = "'+name+'"','    position = { x = 5 y = 78 }',
+        '    size = { width = '+panel.width*2+' height = '+panel.height*2+' }',
+        '    background = { name = "Background" quadTextureSprite = "GFX_'+name+'" }');
+      const controls=[...c.buttons];
+      if (c.next && c.next.type!=='close') controls.push({x:2,y:stack.height+2,w:68,h:16,text:'Continue >',action:c.next});
+      controls.push({x:stack.width-48,y:stack.height+2,w:46,h:16,text:'Close',action:{type:'close'}});
+      const triggers=[],clicks=[];
+      controls.forEach((b,i)=>{
+        const key=id+'_btn_'+i+'_'+c.name, a=b.action, tile=R.surface(b.w,b.h);
+        tile.button({...b,x:0,y:0});
+        sprite(key,tile,true);
+        gui.push('    buttonType = {','      name = "'+key+'"','      position = { x = '+b.x*2+' y = '+b.y*2+' }',
+          '      spriteType = "GFX_'+key+'"','      clicksound = click_default','    }');
+        clicks.push('      '+key+'_click = {','        '+clear+' = yes');
+        if (a.type==='go') clicks.push('        set_country_flag = '+id+'_card_'+a.target);
+        if (a.type==='open') {
+          used.add(a.target);
+          triggers.push('      '+key+'_click_enabled = { '+profile.enabled+' = yes has_global_flag = '+profile.ready+' }');
+          for(const effect of effectsFor(a.target)) clicks.push('        '+effect+' = yes');
+        }
+        clicks.push('      }');
+      });
+      gui.push('  }');
+      script.push('  '+name+' = {','    ai_enabled = { always = no }','    context_type = player_context',
+        '    window_name = "'+name+'"','    visible = { has_country_flag = '+name+' }');
+      if (triggers.length) script.push('    triggers = {',...triggers,'    }');
+      script.push('    effects = {',...clicks,'    }','  }');
+    }
+    const write=(path,lines)=>{ files[root+path]=lines.join('\r\n')+'\r\n'; };
+    write('interface/'+id+'.gui',[...gui,'}']);
+    write('interface/'+id+'.gfx',[...gfx,'}']);
+    write('common/scripted_guis/'+id+'.txt',[...script,'}']);
+    write('common/scripted_effects/'+id+'.txt',effects);
+    // No automatic on-action or edits to the host Finance GUI. Test with the console.
+    const ns=id+'_debug';
+    const events=['add_namespace = '+ns];
+    for (const [i,action] of [start,clear].entries()) {
+      events.push('', 'country_event = {', '  id = '+ns+'.'+(i+1), '  hidden = yes',
+        '  is_triggered_only = yes', '  immediate = { '+action+' = yes }', '}');
+    }
+    write('events/'+ns+'.txt',events);
+    files[stack.name+'.ct']=source;
+    files['README.txt']=[
+      'CurtainTalk 0.1   /   '+stack.name+'   /   CWIC click-through prototype',
+      '',
+      'Use an isolated test checkout. No automatic launcher or on-action is installed.',
+      'Copy the contents of Cold War Iron Curtain into the mod of the same name on a disposable branch.',
+      'After starting a test campaign, close Finance. In the game console use event '+ns+'.1 to open.',
+      'Use event '+ns+'.2 to reset. Remove events/'+ns+'.txt before shipping.',
+      'For an alternative country-scoped test decision, call '+start+' = yes',
+      'Close with the footer or call '+clear+' = yes before switching to another interface.',
+      'Check error.log, card order, each button, close and reopen, saved flags and the appearance at your UI scale.',
+      'Each card is a still. Continue replaces automatic exits. WAIT and FADE play only in HyperCurtain and the frame data.',
+      'The panel uses the Finance origin (5, 78). Do not launch on top of an already open Finance window.',
+      'Text is baked into the art. This sample has no localization.',
+      ...(used.size ? ['','Requires '+profile.repo+' / '+profile.branch+' at '+profile.ref+' or compatible.',
+        'OPEN requires '+profile.enabled+' and global flag '+profile.ready+'.',
+        ...[...used].map(t=>t+' -> '+effectsFor(t).join(' -> '))] : ['No stock market effects are required.']),
+      '', 'Generated for review. No in-game validation has been performed.'
+    ].join('\r\n')+'\r\n';
+    return files;
+  }
+  return {cwic,frames,times,profile,effectsFor};
+})(typeof module === 'undefined' ? Language : require('./language'),
+   typeof module === 'undefined' ? Raster : require('./raster'),
+   typeof module === 'undefined' ? Binary : require('./binary'));
+if (typeof module !== 'undefined') module.exports = Exporter;
+
+</script><script>
+// The source stays authoritative. Visual gestures modify only the affected tokens.
+const Editing = (function(L) {
+  const colors=L.colors;
+  const quote=s=>'"'+s.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+  const label=a=>a.type==='go'?'GO TO '+a.target:a.type==='open'?'OPEN '+a.target:'CLOSE';
+  function patch(src,line,changes) {
+    const rows=src.split('\n');
+    const raw=rows[line-1];
+    const tokens=[];
+    for(const match of raw.matchAll(/"(?:\\.|[^"\\])*"|#[^\n]*|[^\s#]+/g)) {
+      if (match[0].startsWith('#')) break;
+      tokens.push({start:match.index,end:match.index+match[0].length});
+    }
+    let row=raw;
+    for (const [i,last,value] of changes.sort((a,b)=>b[0]-a[0])) {
+      row=row.slice(0,tokens[i].start)+value+row.slice(tokens.at(last).end);
+    }
+    rows[line-1]=row;
+    return rows.join('\n');
+  }
+  function update(src,d,fields) {
+    const edits=[];
+    if (fields.text!==undefined && fields.text!==d.text)
+      edits.push([5,5,quote(fields.text)]);
+    if (fields.action!==undefined && fields.action!==label(d.action))
+      edits.push([6,-1,fields.action]);
+    if (fields.x!==undefined&&Number(fields.x)!==d.x) edits.push([1,1,fields.x]);
+    if (fields.y!==undefined&&Number(fields.y)!==d.y) edits.push([2,2,fields.y]);
+    if (fields.color!==undefined&&fields.color!==colors[d.color]) edits.push([4,4,fields.color]);
+    return patch(src,d.line,edits);
+  }
+  function palette(src,p) {
+    const n=src.split('\n').findIndex(s=>/^\s*PALETTE\s/i.test(s));
+    return n<0?src.replace(/^([ \t]*STACK\b.*)$/im,'$1\nPALETTE '+p):patch(src,n+1,[[1,1,p]]);
+  }
+  function objects(stack,c) {
+    let shown=[];
+    for (const d of c.ops) {
+      if (d.op==='clear') shown=[];
+      if (d.op==='show'||d.op==='hide') {
+        shown=shown.filter(o=>o.layer!==d.layer);
+        if (d.op==='show') {
+          const group=stack.layers.find(l=>l.name===d.layer);
+          for(const op of group.ops.filter(o=>o.op==='text'))shown.push({...op,layer:d.layer});
+        }
+      }
+      if (d.op==='text')shown.push(d);
+    }
+    return shown.map(d=>({...d,w:(6*d.text.length-1)*d.scale,h:7*d.scale})).concat(c.buttons.map(b=>({...b,op:'button'})));
+  }
+  function insert(src,s,c,cmd) {
+    if(c.next) throw Error('This card exits automatically. Edit the exit in Script first.');
+    const rows=src.split('\n');
+    let at=Math.max(c.line,...c.ops.map(d=>d.line),...c.buttons.map(d=>d.line));
+    const last=c.ops.at(-1);
+    if (last?.op==='fade' && last.direction==='in' && last.line===at) at--;
+    rows.splice(at,0,'  '+cmd);
+    return {source:rows.join('\n'),line:at+1};
+  }
+  function add(src,s,c,kind) {
+    const objectsHere=objects(s,c);
+    const w=Math.min(104,s.width-20),h=21;
+    const free=(x,y)=>!objectsHere.some(d=>x<d.x+d.w+2&&d.x<x+w+2&&y<d.y+d.h+2&&d.y<y+h+2);
+    let spot;
+    for (const [x,y] of [[161,149],[14,149],[14,90],[14,65]]) {
+      if(x+w<s.width && y+h<s.height && free(x,y)){spot=[x,y];break;}
+    }
+    for(let y=s.height-h-8;y>=5&&!spot;y-=3)for(let x=8;x+w<s.width;x+=5)
+      if(free(x,y)){spot=[x,y];break;}
+    if (!spot) throw Error('No clear space for a new object. Move a label or use Script.');
+    const [x,y]=spot;
+    if (kind==='text')return insert(src,s,c,'TEXT '+x+' '+y+' 1 ink "New text"');
+    if (kind==='button') {
+      const next=s.cards.find(a=>a.name!==c.name);
+      return insert(src,s,c,'BUTTON '+x+' '+y+' '+w+' '+h+' "New button" '+(next?'GO TO '+next.name:'CLOSE'));
+    }
+    let n=s.cards.length+1;
+    while (s.cards.some(a=>a.name==='card_'+n))n++;
+    const name='card_'+n;
+    const b=insert(src,s,c,'BUTTON '+x+' '+y+' '+w+' '+h+' "New exhibit" GO TO '+name);
+    const shared=c.ops.some(o=>o.op==='show'&&o.layer==='cabinet') && s.width===310 && s.height===210;
+    const cmds=['CARD '+name,shared?'  SHOW cabinet':'  CLEAR paper',
+      '  TEXT 14 '+(shared?38:8)+' '+(s.width>160?2:1)+' ink "New exhibit"'];
+    if (s.height>=150) cmds.push('  TEXT 14 86 1 ink "Edit this caption."');
+    const backY=shared?152:s.height-28;
+    cmds.push('  BUTTON 14 '+backY+' 90 20 "Back" GO TO '+c.name,'  FADE IN 240 6');
+    const source=b.source+(b.source.endsWith('\n')?'\n':'\n\n')+cmds.join('\n')+'\n';
+    const next=L.compile(source).cards.at(-1);
+    return {source,card:name,line:next.ops.find(d=>d.op==='text').line};
+  }
+  return {label,update,palette,objects,add};
+})(Language);
+
+const example="# HyperCurtain / Interactive design study\n# The three exhibits use one shared title bar.\nSTACK computer_room\nSIZE 310 210\nPALETTE mono\n\nLAYER cabinet\n  BOX 0 0 310 210 paper\n  FRAME 2 2 306 206 ink\n  FRAME 4 4 302 202 ink\n  BOX 7 7 296 17 ink\n  TEXT 13 12 1 paper \"CWIC  /  COMPUTER ROOM\"\n  LINE 12 188 297 188 ink\n  TEXT 13 194 1 ink \"CULTURAL & TECHNOLOGICAL MUSEUM\"\nEND\n\nLAYER card_icon\n  BOX 227 36 68 47 ink 5\n  BOX 220 31 67 46 paper\n  FRAME 220 31 67 46 ink\n  BOX 223 34 61 6 ink 8\n  FRAME 226 44 19 20 ink\n  BOX 229 47 13 13 ink 6\n  LINE 250 45 280 45 ink\n  LINE 250 50 280 50 ink\n  LINE 250 55 270 55 ink\n  FRAME 249 62 32 9 ink\nEND\n\nCARD catalog\n  SHOW cabinet\n  SHOW card_icon\n  TEXT 250 12 1 paper \"INDEX\"\n  TEXT 14 37 2 ink \"Computer room\"\n  TEXT 14 61 1 ink \"The desktop collection\"\n  TEXT 14 73 1 mid \"Choose an exhibit below.\"\n  BOX 14 91 282 4 ink 6\n  BUTTON 14 108 135 27 \"HyperCard\" GO TO hypercard\n  BUTTON 161 108 135 27 \"Quadra 840AV\" GO TO quadra\n  BUTTON 14 146 135 27 \"Windows 95\" GO TO windows\n  TEXT 240 194 1 ink \"INDEX\"\n  FADE IN 240 6\n\nCARD hypercard\n  SHOW cabinet\n  TEXT 250 12 1 paper \"FILE 01\"\n  TEXT 14 38 2 ink \"A card about cards\"\n  BOX 14 61 282 4 ink 8\n  TEXT 14 80 1 ink \"The button below takes you to the Quadra.\"\n  TEXT 14 94 1 ink \"Choose Edit and point it somewhere else.\"\n  TEXT 14 114 1 ink \"Choose Browse and press it again.\"\n  BUTTON 14 152 100 24 \"Catalog\" GO TO catalog\n  BUTTON 160 152 136 24 \"Follow the link\" GO TO quadra\n  TEXT 240 194 1 ink \"AUTHORING\"\n  FADE IN 320 8\n\nCARD quadra\n  SHOW cabinet\n  TEXT 250 12 1 paper \"FILE 02\"\n  TEXT 14 38 2 ink \"Macintosh Quadra 840AV\"\n  BOX 14 61 282 4 ink 8\n  TEXT 14 79 1 ink \"29 JUL 1993   /   CWIC MUSEUM 51\"\n  TEXT 14 99 1 ink \"The Quadra brought video and sound to\"\n  TEXT 14 111 1 ink \"the same desk. In the campaign, its\"\n  TEXT 14 123 1 ink \"arrival is marked by a startup chime.\"\n  BUTTON 14 152 100 24 \"Catalog\" GO TO catalog\n  BUTTON 160 152 136 24 \"Windows 95  >\" GO TO windows\n  TEXT 240 194 1 ink \"HARDWARE\"\n  FADE IN 320 8\n\nCARD windows\n  SHOW cabinet\n  TEXT 250 12 1 paper \"FILE 03\"\n  TEXT 14 38 2 ink \"Windows 95\"\n  BOX 14 61 282 4 ink 8\n  TEXT 14 79 1 ink \"24 AUG 1995   /   CWIC MUSEUM 52\"\n  TEXT 14 99 1 ink \"The host sees a newspaper and hears\"\n  TEXT 14 111 1 ink \"the startup sound. This archive copy\"\n  TEXT 14 123 1 ink \"lets you return without firing the event.\"\n  BUTTON 14 152 100 24 \"Catalog\" GO TO catalog\n  BUTTON 160 152 136 24 \"\u003c  Quadra 840AV\" GO TO quadra\n  TEXT 240 194 1 ink \"SOFTWARE\"\n  FADE IN 320 8\n";
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id);
+ const q=Editing;
+ let src=example,s=Language.compile(src),current=s.cards[0].name,mode='browse',chosen=0,selected=null;
+ let undo=[],redo=[],saved=src,raf=0,busy=false;
+ const card=()=>s.cards.find(d=>d.name===current)||s.cards[0];
+ const say=(message,err=false)=>{$('status').textContent=message;$('status').className=err?'bad':'';};
+ const pretty=str=>str.replace(/_/g,' ').replace(/^./,x=>x.toUpperCase());
+ const snap=()=>({src,current,mode,chosen});
+ const options=(id,entries)=>{
+   $(id).replaceChildren();
+   for(const [value,label] of entries){
+     const el=document.createElement('option');
+     el.value=String(value);el.textContent=label;$(id).append(el);
+   }
+ };
+ function commit(text,msg,where={}){
+   const next=Language.compile(text);
+   if(src!==text){undo.push(snap());if(undo.length>60)undo.shift();redo=[];}
+   src=text;s=next;
+   current=where.card||current; current=card().name;
+   mode=where.mode||mode;chosen=where.line??chosen;
+   refresh(msg);
+ }
+ function restore(from,to){
+   if(!from.length)return;
+   to.push(snap());
+   const item=from.pop();
+   src=item.src;s=Language.compile(src);current=item.current;mode=item.mode;chosen=item.chosen;
+   refresh(from===undo?'Change undone.':'Change restored.');
+ }
+ function attempt(fn){
+   try{fn();}catch(e){say(e.message,true);}
+ }
+ function draw(canvas,c,at=c.duration,lit=true){
+   const frame=Raster.render(s,c,at,{noFade:lit});
+   if(canvas.width!==s.width)canvas.width=s.width;
+   if(canvas.height!==s.height)canvas.height=s.height;
+   canvas.getContext('2d').putImageData(new ImageData(Raster.rgba(frame,Language.palettes[s.palette]),s.width,s.height),0,0);
+ }
+ function stop(){
+   cancelAnimationFrame(raf);busy=false;
+   $('handoff').hidden=true;
+   $('surface').inert=false;
+ }
+ function browseAction(a){
+   if(a.type==='go'){current=a.target;chosen=0;refresh(undefined,true);return;}
+   stop();$('surface').inert=true;
+   $('exitLabel').textContent=a.type==='close'?'Stack closed':'Finance / '+a.target;
+   $('effects').textContent=a.type==='open'?'Preview only. '+Exporter.effectsFor(a.target).join(' → '):'No game actions were run.';
+   $('handoff').hidden=false;$('return').focus();
+ }
+ function play(){
+   stop();busy=true;$('picks').replaceChildren();
+   const path=Language.route(s,current),start=performance.now();
+   function tick(t){
+     if(!busy)return;
+     const state=Language.locate(path,Math.max(0,Math.floor(t-start)));
+     if(state.card.name!==current){current=state.card.name;sidebar();}
+     draw($('screen'),state.card,state.ms,false);
+     if(!state.done)raf=requestAnimationFrame(tick);
+     else{
+       busy=false;
+       refresh();
+       if(state.action)browseAction(state.action);
+     }
+   }
+   tick(start);
+ }
+ function sidebar(){
+   $('cards').replaceChildren();
+   $('count').textContent=String(s.cards.length);
+   $('ident').textContent=card().name+'  ·  '+card().duration+' ms';
+   s.cards.forEach((c,i)=>{
+     const b=document.createElement('button');
+     b.className='tile';b.setAttribute('aria-pressed',String(c.name===current));
+     const thumb=document.createElement('canvas');
+     draw(thumb,c);
+     const line=document.createElement('div'),num=document.createElement('small'),title=document.createElement('span');
+     num.textContent=String(i+1).padStart(2,'0');title.textContent=pretty(c.name);
+     line.append(num,title);b.append(thumb,line);
+     b.onclick=()=>{current=c.name;chosen=0;refresh();};
+     $('cards').append(b);
+   });
+ }
+ function position(el,x,y,w,h){
+   Object.assign(el.style,{left:(x*100/s.width)+'%',top:(y*100/s.height)+'%',width:(w*100/s.width)+'%',height:(h*100/s.height)+'%'});
+ }
+ function select(d){
+   selected=d;chosen=d?.line||0;
+   $('selectFields').hidden=!d;$('codeBlock').hidden=!d;
+   if(!d)return;
+   $('which').value=String(chosen);
+   $('label').value=d.text;
+   $('x').value=d.x;$('y').value=d.y;
+   $('x').max=s.width-1;$('y').max=s.height-1;
+   $('colorLabel').hidden=!!d.action;
+   $('actionLabel').hidden=!d.action;
+   if(d.action){
+     options('action',s.cards.map(c=>['GO TO '+c.name,'Go to · '+c.name])
+       .concat(Object.keys(Exporter.profile.tabs).map(t=>['OPEN '+t,'Finance · '+t]),[['CLOSE','Close stack']]));
+     $('action').value=q.label(d.action);
+   }else $('color').value=Language.colors[d.color];
+   $('sourceLine').textContent=src.split('\n')[d.line-1].trim();
+   if(d.layer){
+     const count=s.cards.filter(c=>q.objects(s,c).some(o=>o.line===d.line)).length;
+     $('intro').textContent='Shared layer “'+d.layer+'” appears on '+count+' card'+(count===1?'':'s')+'. Changes affect every use.';
+   }
+   for(const el of $('picks').children)el.className='hit select'+(+el.dataset.line===d.line?' chosen':'');
+ }
+ function makeHit(d,editing){
+   const el=document.createElement('button');
+   el.className=editing?'hit select':'hit';el.dataset.line=d.line;
+   el.setAttribute('aria-label',(editing?'Edit ':'')+d.text);
+   el.title=editing?'Select or drag '+d.text:d.text;
+   position(el,d.x,d.y,d.w,d.h);
+   if(!editing){el.onclick=()=>browseAction(d.action);return el;}
+   el.onclick=()=>select(d);
+   let drag=null;
+   el.onpointerdown=e=>{
+     if(e.button!==0)return;
+     select(d);
+     const r=$('surface').getBoundingClientRect();
+     drag={pointer:e.pointerId,sx:e.clientX,sy:e.clientY,fx:s.width/r.width,fy:s.height/r.height,x:d.x,y:d.y};
+     el.setPointerCapture(e.pointerId);
+   };
+   el.onpointermove=e=>{
+     if(!drag||drag.pointer!==e.pointerId)return;
+     drag.x=Math.min(s.width-d.w,Math.max(0,d.x+Math.round((e.clientX-drag.sx)*drag.fx)));
+     drag.y=Math.min(s.height-d.h,Math.max(0,d.y+Math.round((e.clientY-drag.sy)*drag.fy)));
+     position(el,drag.x,drag.y,d.w,d.h);
+     $('x').value=drag.x;$('y').value=drag.y;
+   };
+   el.onpointerup=e=>{
+     if(!drag||e.pointerId!==drag.pointer)return;
+     const {x,y}=drag;drag=null;
+     if(x!==d.x||y!==d.y){
+       position(el,d.x,d.y,d.w,d.h);
+       select(d);
+       attempt(()=>commit(q.update(src,d,{x,y}),'Moved to '+x+', '+y+'.'));
+     }
+   };
+   el.onpointercancel=()=>{drag=null;position(el,d.x,d.y,d.w,d.h);select(d);};
+   return el;
+ }
+ function inspect(){
+   const c=card(), browsing=mode==='browse',shared=mode==='background';
+   $('editor').hidden=browsing;$('browsePanel').hidden=!browsing;
+   $('addControls').hidden=shared;
+   $('panelTitle').textContent=browsing?'Browse the stack':shared?'Shared background':'Edit this card';
+   $('picks').replaceChildren();
+   if(browsing){
+     selected=null;
+     $('intro').textContent='Click a card button to follow its link. Edit works on the card in front of you.';
+     $('info').textContent=[s.width+' × '+s.height+' pixels',c.buttons.length+' buttons',c.next?'Ends with '+q.label(c.next):'Holds for input'].join('\n');
+     $('browseHint').hidden=!(s.name==='computer_room'&&s.cards.some(a=>a.name==='hypercard'));
+     for(const b of c.buttons)$('picks').append(makeHit(b,false));
+   }else{
+     const objs=q.objects(s,c).filter(d=>!!d.layer===shared);
+     $('intro').textContent=objs.length?'Select a label or button. Drag its outline to move it, or change the fields and apply.':shared?'This card has no visible layer text. Add a layer in Script.':'Add text or a button to get started.';
+     options('which',objs.map(d=>[d.line,(d.action?'Button · ':'Text · ')+d.text]));
+     $('which').onchange=()=>select(objs.find(o=>o.line===+$('which').value));
+     for(const d of objs)$('picks').append(makeHit(d,true));
+     select(objs.find(o=>o.line===chosen)||objs.find(o=>o.action)||objs[0]);
+   }
+ }
+ function refresh(message,run=false){
+   stop();
+   $('name').textContent=s.name+'.ct'+(src!==saved?' *':'');
+   for(const id of ['browse','edit','background'])$(id).setAttribute('aria-pressed',String(id===mode));
+   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
+   $('palette').value=s.palette;
+   $('linked').disabled=!!card().next||s.cards.length>=32;
+   $('linked').title=card().next?'This card exits automatically. Remove the exit in Script first.':'Add a card, a link to it and a Back button';
+   $('button').disabled=!!card().next;
+   $('text').disabled=!!card().next;
+   sidebar();draw($('screen'),card());inspect();
+   const warning=s.warnings[0];
+   say((message||(mode==='browse'?'Browse · Links are active.':mode==='edit'?'Edit · Changes apply to this card.':'Background · Changes apply to every use of the selected layer.'))+(warning?'  /  '+warning.message:''));
+   if(run)play();
+ }
+ function add(kind){
+   attempt(()=>{
+     const r=q.add(src,s,card(),kind);
+     commit(r.source,kind==='linked'?'Added an exhibit, its incoming link and a Back button. Edit the new title.':'New object added. Change its label or drag it into position.',{mode:'edit',card:r.card,line:r.line});
+   });
+ }
+ $('selectFields').onsubmit=e=>{
+   e.preventDefault();if(!selected)return;
+   const values={text:$('label').value,x:$('x').value,y:$('y').value};
+   if(selected.action)values.action=$('action').value;
+   else values.color=$('color').value;
+   attempt(()=>commit(q.update(src,selected,values),'Source updated. Switch to Browse to try it.'));
+ };
+ for(const id of ['browse','edit','background'])$(id).onclick=()=>{mode=id;refresh();};
+ for(const id of ['button','text','linked'])$(id).onclick=()=>add(id);
+ $('return').onclick=()=>refresh();
+ $('replay').onclick=()=>{mode='browse';refresh('Replaying this card.',true);};
+ $('undo').onclick=()=>restore(undo,redo);$('redo').onclick=()=>restore(redo,undo);
+ $('palette').onchange=()=>attempt(()=>commit(q.palette(src,$('palette').value),'Stack palette changed.'));
+ $('help').onclick=()=>$('guide').showModal();$('gotIt').onclick=()=>$('guide').close();
+ $('script').onclick=()=>{
+   stop();refresh();$('raw').value=src;$('problem').hidden=true;$('source').showModal();
+   const n=mode==='browse'?card().line:chosen||card().line;
+   const lines=src.split('\n'),i=lines.slice(0,n-1).reduce((v,l)=>v+l.length+1,0);
+   $('raw').focus();$('raw').setSelectionRange(i,i+lines[n-1].length);$('raw').scrollTop=Math.max(0,n-5)*21;
+ };
+ $('cancel').onclick=()=>$('source').close();
+ $('compile').onclick=()=>{
+   try{
+     commit($('raw').value,'Script compiled.',{line:0});
+     $('source').close();
+   }catch(e){$('problem').hidden=false;$('problem').textContent=e.message;}
+ };
+ function download(filename,content,type){
+   const a=document.createElement('a');
+   const url=URL.createObjectURL(new Blob([content],{type}));
+   a.href=url;a.download=filename;
+   document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }
+ $('save').onclick=()=>{
+   download(s.name+'.ct',src,'text/plain;charset=utf-8');
+   saved=src;refresh('Download requested for '+s.name+'.ct. Only applied edits are included.');
+ };
+ $('export').onclick=()=>attempt(()=>{
+   download(s.name+'-cwic.zip',Binary.zip(Exporter.cwic(s,src)),'application/zip');
+   say('CWIC package prepared. Cards are static and manually advanced. See README.txt in the ZIP.');
+ });
+ $('open').onclick=()=>$('file').click();
+ $('file').onchange=async()=>{
+   const file=$('file').files[0];$('file').value='';
+   if(!file)return;
+   if(file.size>131072)return say('Choose a .ct stack up to 128 KiB.',true);
+   try{
+     const text=(await file.text()).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+     const next=Language.compile(text);
+     if(src!==saved&&!confirm('Replace unsaved changes with this stack?'))return;
+     src=saved=text;s=next;current=cardFirst();undo=[];redo=[];mode='browse';chosen=0;
+     refresh('Stack loaded.');
+   }catch(e){say(e.message,true);}
+ };
+ function cardFirst(){return s.cards[0].name;}
+ window.addEventListener('beforeunload',e=>{if(saved!==src){e.preventDefault();e.returnValue='';}});
+ refresh('Computer room · Choose HyperCard to try changing a link.');
+})();
+
+</script></body></html>
