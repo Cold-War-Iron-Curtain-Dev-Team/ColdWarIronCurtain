@@ -16,131 +16,42 @@ scripted_gui = {
 			check_variable = { show_loan_screen = 1 }
 		}
 		triggers = {
-			increase_loan_term_click_enabled = {
-				check_variable = {
-					current_index < max_index
-				}
-			}
-			decrease_loan_term_click_enabled = {
-				check_variable = {
-					current_index > 0
-				}
-			}
-			increase_loan_principal_click_enabled = {
-				check_variable = {
-					purchase_amount < CurrentMaxBorrowable
-				}
-			}
-			decrease_loan_principal_click_enabled = {
-				check_variable = {
-					purchase_amount > 0
-				}
-			}
+			increase_loan_term_click_enabled = { check_variable = { cwic_draft_index < cwic_draft_last } }
+			decrease_loan_term_click_enabled = { check_variable = { cwic_draft_index > 0 } }
+			increase_loan_principal_click_enabled = { check_variable = { cwic_draft_amount < cwic_draft_limit } }
+			decrease_loan_principal_click_enabled = { check_variable = { cwic_draft_amount > 0 } }
 			confirm_loan_purchase_click_enabled = {
-				check_variable = {
-					purchase_amount > 0
-				}
+				cwic_economy_enabled = yes
+				check_variable = { cwic_draft_amount > 0 }
+				NOT = { check_variable = { cwic_draft_amount > cwic_draft_limit } }
 			}
 		}
 		effects = {
-			confirm_loan_purchase_click = {
-				set_temp_variable = { money_change_temp = purchase_amount } cwic_change_money = yes
-				set_variable = {
-					loan_amount = potential_loan_total
-				}
-				add_to_array = {
-					debtTotalsArray = loan_amount
-				}
-				add_to_variable = {
-					currentDebt = loan_amount
-				}
-				add_to_array = {
-					debtOwnerArray = event_target:this_loan_country
-				}
-				add_to_array = {
-					debtOwnerDomesticStatusArray = bank_name_prompt
-				}
-				add_to_array = {
-					debtInterestArray = potential_loan_interest
-				}
-				set_variable = {
-					debtPayment = potential_loan_installment
-				}
-				add_to_array = { debtPaymentArray = debtPayment }
-				add_to_variable = { currentDebtPayments = debtPayment }
-				loan_set_assigning_borrowable = yes
-
-				#close screen
-				set_variable = {
-					show_loan_screen = 0
-				}
-			}
-			cancel_button_click = {
-				set_variable = {
-					show_loan_screen = 0
-				}
-			}
+			confirm_loan_purchase_click = { cwic_confirm_loan_draft = yes }
+			cancel_button_click = { set_variable = { show_loan_screen = 0 } set_variable = { cwic_draft_amount = 0 } }
 			increase_loan_term_click = {
-				add_to_variable = { current_index = 1 }
-				ROOT = {
-					calculate_loan_details = yes
-				}
+				add_to_variable = { cwic_draft_index = 1 }
+				cwic_quote_loan_draft = yes
 			}
 			decrease_loan_term_click = {
-				add_to_variable = { current_index = -1 }
-				ROOT = {
-					calculate_loan_details = yes
-				}
+				add_to_variable = { cwic_draft_index = -1 }
+				cwic_quote_loan_draft = yes
 			}
 			increase_loan_principal_click = {
-				add_to_variable = {
-					purchase_amount = 1
-				}
-				set_temp_variable = { CurrentMaxBorrowable_temp = CurrentMaxBorrowable }
-				add_to_temp_variable = { CurrentMaxBorrowable_temp = 0.5 }
-				round_temp_variable = CurrentMaxBorrowable_temp
-				clamp_variable = {
-					var = purchase_amount
-					max = CurrentMaxBorrowable_temp
-				}
-				ROOT = {
-					calculate_loan_details = yes
-				}
+				add_to_variable = { cwic_draft_amount = 1 }
+				cwic_quote_loan_draft = yes
 			}
 			increase_loan_principal_shift_click = {
-				add_to_variable = {
-					purchase_amount = 10
-				}
-				set_temp_variable = { CurrentMaxBorrowable_temp = CurrentMaxBorrowable }
-				add_to_temp_variable = { CurrentMaxBorrowable_temp = 0.5 }
-				round_temp_variable = CurrentMaxBorrowable_temp
-				clamp_variable = {
-					var = purchase_amount
-					max = CurrentMaxBorrowable_temp
-				}
-				ROOT = {
-					calculate_loan_details = yes
-				}
+				add_to_variable = { cwic_draft_amount = 10 }
+				cwic_quote_loan_draft = yes
 			}
 			decrease_loan_principal_click = {
-				add_to_variable = {
-					purchase_amount = -1
-				}
-				ROOT = {
-					calculate_loan_details = yes
-				}
+				add_to_variable = { cwic_draft_amount = -1 }
+				cwic_quote_loan_draft = yes
 			}
 			decrease_loan_principal_shift_click = {
-				add_to_variable = {
-					purchase_amount = -10
-				}
-				clamp_variable = {
-					var = purchase_amount
-					min = 0
-				}
-				ROOT = {
-					calculate_loan_details = yes
-				}
+				add_to_variable = { cwic_draft_amount = -10 }
+				cwic_quote_loan_draft = yes
 			}
 		}
 	}
@@ -2554,229 +2465,44 @@ scripted_gui = {
 
 			#
 			Open_Reserve_Bank_click = {
-				set_variable = { show_loan_screen = 1 }
-				save_global_event_target_as = this_loan_country
-				set_variable = {
-					bank_name_prompt = 1
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentReserveMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5 }
-				add_to_array = { purchase_length = 7 }
-				add_to_array = { purchase_length = 10 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
-				add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
-				add_to_array = { currentInterestRateCalc = ReserveCurrentInterestRate }
-
-				set_variable = { max_index = 2 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 1 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Domestic_Bank_click = {
-				set_variable = { show_loan_screen = 1 }
-				save_global_event_target_as = this_loan_country
-				set_variable = {
-					bank_name_prompt = 2
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = available_liquidity }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5 }
-				add_to_array = { purchase_length = 10 }
-				add_to_array = { purchase_length = 15 }
-				add_to_array = { purchase_length = 20 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = Interest_Rate }
-				add_to_array = { currentInterestRateCalc = Interest_Rate }
-				set_variable = {
-					Interest_Rate_Adjusted = Interest_Rate
-				}
-				multiply_variable = {
-					Interest_Rate_Adjusted = 1.2
-				}
-				add_to_array = { currentInterestRateCalc = Interest_Rate_Adjusted }
-				multiply_variable = {
-					Interest_Rate_Adjusted = 1.2
-				}
-				add_to_array = { currentInterestRateCalc = Interest_Rate_Adjusted }
-
-				set_variable = { max_index = 3 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 2 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Banque_Paris_click = {
-				set_variable = { show_loan_screen = 1 }
-				BNP = {
-					save_global_event_target_as = this_loan_country
-				}
-				set_variable = {
-					bank_name_prompt = 3
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentParisMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = ParisCurrentInterestRate }
-
-				set_variable = { max_index = 0 }
-				set_variable = { current_index = 0 }
-
+				set_variable = { cwic_draft_bank = 3 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Barclays_click = {
-				set_variable = { show_loan_screen = 1 }
-				BRC = {
-					save_global_event_target_as = this_loan_country
-				}
-				set_variable = {
-					bank_name_prompt = 4
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentBarclaysMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = BarclaysCurrentInterestRate }
-
-				set_variable = { max_index = 0 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 4 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Chiyoda_click = {
-				set_variable = { show_loan_screen = 1 }
-				CHY = {
-					save_global_event_target_as = this_loan_country
-				}
-				set_variable = {
-					bank_name_prompt = 5
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentMitsubishiMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = MitsubishiCurrentInterestRate }
-
-				set_variable = { max_index = 0 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 5 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Suisse_click = {
-				set_variable = { show_loan_screen = 1 }
-				SKA = {
-					save_global_event_target_as = this_loan_country
-				}
-				set_variable = {
-					bank_name_prompt = 6
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentSuisseMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = SuisseCurrentInterestRate }
-
-				set_variable = { max_index = 0 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 6 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Deustche_click = {
-				set_variable = { show_loan_screen = 1 }
-				DBA = {
-					save_global_event_target_as = this_loan_country
-				}
-				set_variable = {
-					bank_name_prompt = 7
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentDeutscheMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = DeutscheCurrentInterestRate }
-
-				set_variable = { max_index = 0 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 7 }
+				cwic_open_loan_draft = yes
 			}
 			Open_Morgan_click = {
-				set_variable = { show_loan_screen = 1 }
-				JPM = {
-					save_global_event_target_as = this_loan_country
-				}
-				set_variable = {
-					bank_name_prompt = 8
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentMorganMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = MorganCurrentInterestRate }
-
-				set_variable = { max_index = 0 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 8 }
+				cwic_open_loan_draft = yes
 			}
 			Open_IMF_click = {
-				set_variable = { show_loan_screen = 1 }
-				GER = {
-					save_global_event_target_as = this_loan_country
-				}
-				set_variable = {
-					bank_name_prompt = 9
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentIMFMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 1 }
-				add_to_array = { purchase_length = 2 }
-				add_to_array = { purchase_length = 3 }
-				add_to_array = { purchase_length = 4 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = 7 }
-				add_to_array = { currentInterestRateCalc = 9 }
-				add_to_array = { currentInterestRateCalc = 12 }
-				add_to_array = { currentInterestRateCalc = 15 }
-
-				set_variable = { max_index = 3 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 9 }
+				cwic_open_loan_draft = yes
 			}
 			Open_World_Bank_click = {
-				set_variable = { show_loan_screen = 1 }
-				WBK = {
-					save_global_event_target_as = this_loan_country
-				}
-
-				set_variable = {
-					bank_name_prompt = 10
-				}
-				set_variable = { purchase_amount = 0 }
-				set_variable = { CurrentMaxBorrowable = CurrentWorldMaxBorrowable }
-				clear_array = purchase_length
-				add_to_array = { purchase_length = 5  }
-				add_to_array = { purchase_length = 10 }
-				add_to_array = { purchase_length = 15 }
-				add_to_array = { purchase_length = 20 }
-				add_to_array = { purchase_length = 25 }
-				add_to_array = { purchase_length = 30 }
-				add_to_array = { purchase_length = 35 }
-
-				clear_array = currentInterestRateCalc
-				add_to_array = { currentInterestRateCalc = 1.35 }
-				add_to_array = { currentInterestRateCalc = 1.35 }
-				add_to_array = { currentInterestRateCalc = 1.62 }
-				add_to_array = { currentInterestRateCalc = 1.95 }
-				add_to_array = { currentInterestRateCalc = 2.34 }
-				add_to_array = { currentInterestRateCalc = 2.81 }
-				add_to_array = { currentInterestRateCalc = 3.37 }
-
-				set_variable = { max_index = 6 }
-				set_variable = { current_index = 0 }
+				set_variable = { cwic_draft_bank = 10 }
+				cwic_open_loan_draft = yes
 			}
             Overview_Button_click = {
                 set_variable = { show_current_overview = 1 }
@@ -2792,29 +2518,6 @@ scripted_gui = {
 				set_variable = { show_current_fiscal = 0 }
 				set_variable = { show_current_policy = 0 }
 
-				if = {
-					limit = {
-						check_variable = { CurrentReserveMaxBorrowable = 0 }
-						check_variable = { CurrentWorldMaxBorrowable = 0 }
-						check_variable = { CurrentMorganMaxBorrowable = 0 }
-						check_variable = { CurrentParisMaxBorrowable = 0 }
-						check_variable = { CurrentBarclaysMaxBorrowable = 0 }
-						check_variable = { CurrentMitsubishiMaxBorrowable = 0 }
-						check_variable = { CurrentDeutscheMaxBorrowable = 0 }
-						check_variable = { CurrentSuisseMaxBorrowable = 0 }
-						check_variable = { CurrentIMFMaxBorrowable = 0 }
-					}
-					set_variable = { CurrentReserveMaxBorrowable = ReserveMaxBorrowable }
-					set_variable = { CurrentWorldMaxBorrowable = WorldMaxBorrowable }
-					set_variable = { CurrentMorganMaxBorrowable = MorganMaxBorrowable }
-					set_variable = { CurrentParisMaxBorrowable = ParisMaxBorrowable }
-					set_variable = { CurrentBarclaysMaxBorrowable = BarclaysMaxBorrowable }
-					set_variable = { CurrentMitsubishiMaxBorrowable = MitsubishiMaxBorrowable }
-					set_variable = { CurrentDeutscheMaxBorrowable = DeutscheMaxBorrowable }
-					set_variable = { CurrentSuisseMaxBorrowable = SuisseMaxBorrowable }
-					set_variable = { CurrentIMFMaxBorrowable = IMFMaxBorrowable }
-
-				}
             }
 			Economy_Button_click = {
 				set_variable = { show_current_borrowing = 0 }
@@ -2911,14 +2614,24 @@ scripted_gui = {
 		effects = {
 			pay_off_loan_click = {
 				ROOT = {
+					set_temp_variable = { cwic_payoff_row = i }
+					set_temp_variable = { i = -1 }
+					if = {
+						limit = { check_variable = { cwic_payoff_row < cwic_loan_rows^num } }
+						set_temp_variable = { i = cwic_loan_rows^cwic_payoff_row }
+					}
 					if = {
 						# The monthly pulse can change the ledger after the list was opened.
 						limit = {
 							cwic_economy_enabled = yes
+							NOT = { check_variable = { i < 0 } }
+							check_variable = { i < debtTotalsArray^num }
+							check_variable = { debtPaymentArray^i = cwic_loan_row_installments^cwic_payoff_row }
+							check_variable = { debtOwnerDomesticStatusArray^i = currentDebtStatusArray^cwic_payoff_row }
 							check_variable = { debtTotalsArray^i > 0 }
-							check_variable = { debtTotalsArray^i = currentDebtTotalsArray^i }
-							check_variable = { debtOwnerArray^i = currentDebtOwnerArray^i }
-							check_variable = { debtInterestArray^i = currentDebtInterestArray^i }
+							check_variable = { debtTotalsArray^i = currentDebtTotalsArray^cwic_payoff_row }
+							check_variable = { debtOwnerArray^i = currentDebtOwnerArray^cwic_payoff_row }
+							check_variable = { debtInterestArray^i = currentDebtInterestArray^cwic_payoff_row }
 							check_variable = {
 								var = currentMoney
 								value = debtTotalsArray^i
@@ -2927,12 +2640,6 @@ scripted_gui = {
 						}
 						set_temp_variable = { money_change_temp = { value = debtTotalsArray^i multiply = -1 } }
 						cwic_change_money = yes
-						set_temp_variable = { purchase_amount_temp = debtTotalsArray^i }
-						set_temp_variable = { cwic_loan_payment_monthly = debtPaymentArray^i }
-						set_temp_variable = { cwic_loan_interest_frac = debtInterestArray^i }
-						cwic_next_bilateral_payment = yes
-						subtract_from_variable = { currentDebtPayments = cwic_bilateral_payment_temp }
-						clamp_variable = { var = currentDebtPayments min = 0 }
 						if = {
 							limit = { check_variable = { debtOwnerDomesticStatusArray^i = 12 } }
 							set_temp_variable = { cwic_bilateral_payment_temp = debtTotalsArray^i }
@@ -2948,15 +2655,12 @@ scripted_gui = {
 							}
 						}
 						cwic_restore_loan_liquidity_on_payoff = yes
-						subtract_from_variable = { currentDebt = debtTotalsArray^i }
-						clamp_variable = { var = currentDebt min = 0 }
-						set_variable = { display_balance = { value = IncomeCheck subtract = currentDebtPayments } }
-						set_variable = { cwic_monthly_balance = display_balance }
 						remove_from_array = { array = debtTotalsArray index = i }
 						remove_from_array = { array = debtPaymentArray index = i }
 						remove_from_array = { array = debtOwnerArray index = i }
 						remove_from_array = { array = debtInterestArray index = i }
 						remove_from_array = { array = debtOwnerDomesticStatusArray index = i }
+						cwic_refresh_debt_summary = yes
 					}
 					Generate_Current_Creditor_List = yes
 				}

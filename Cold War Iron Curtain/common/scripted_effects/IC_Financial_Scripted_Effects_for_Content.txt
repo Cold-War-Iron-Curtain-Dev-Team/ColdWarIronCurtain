@@ -12,36 +12,8 @@
 #generate_reserve_debt = yes
 
 generate_reserve_debt = {
-    set_variable = {
-        bank_name_prompt = 1
-    }
-    save_global_event_target_as = this_loan_country
-    clear_array = purchase_length
-    add_to_array = {
-        purchase_length = 5
-    }
-    add_to_array = {
-        purchase_length = 7
-    }
-    add_to_array = {
-        purchase_length = 10
-    }
-    clear_array = currentInterestRateCalc
-    add_to_array = {
-        currentInterestRateCalc = ReserveCurrentInterestRate
-    }
-    add_to_array = {
-        currentInterestRateCalc = ReserveCurrentInterestRate
-    }
-    add_to_array = {
-        currentInterestRateCalc = ReserveCurrentInterestRate
-    }
-    set_variable = {
-        max_index = 2
-    }
-    set_variable = {
-        current_index = 0
-    }
+    set_variable = { bank_name_prompt = 1 }
+    cwic_load_loan_offer = yes
     automatic_loan_setting = yes
 }
 increase_credit_rating_progress = {
@@ -143,9 +115,7 @@ cwic_take_loan = {
 				add_to_array = { debtOwnerDomesticStatusArray = 12 }
 				add_to_array = { debtInterestArray = cwic_loan_interest_frac }
 				add_to_array = { debtPaymentArray = cwic_loan_payment_monthly }
-				add_to_variable = { currentDebt = purchase_amount_temp }
-				cwic_next_bilateral_payment = yes
-				add_to_variable = { currentDebtPayments = cwic_bilateral_payment_temp }
+				cwic_refresh_debt_summary = yes
 				event_target:cwic_loan_lender = {
 					if = {
 						limit = {
@@ -173,6 +143,7 @@ cwic_next_bilateral_payment = {
 	set_temp_variable = {
 		cwic_bilateral_payment_temp = {
 			value = cwic_loan_payment_monthly
+			max = 0.00001
 			min = purchase_amount_temp
 		}
 	}
@@ -221,18 +192,10 @@ cwic_forgive_debt = {
 				multiply_temp_variable = { cwic_forgive_payment = debt_forgive_share_temp }
 				subtract_from_variable = { debtTotalsArray^i = cwic_forgive_total }
 				subtract_from_variable = { debtPaymentArray^i = cwic_forgive_payment }
-				subtract_from_variable = { currentDebt = cwic_forgive_total }
-				subtract_from_variable = { currentDebtPayments = cwic_forgive_payment }
-				if = {
-					limit = { check_variable = { debtOwnerDomesticStatusArray^i = 2 } }
-					subtract_from_variable = { domesticTotalDebt = cwic_forgive_total }
-					clamp_variable = { var = domesticTotalDebt min = 0 }
-				}
 				add_to_temp_variable = { cwic_forgive_cost = cwic_forgive_total }
 			}
 		}
-		clamp_variable = { var = currentDebt min = 0 }
-		clamp_variable = { var = currentDebtPayments min = 0 }
+		cwic_compact_debt_arrays = yes
 		if = {
 			limit = { check_variable = { debt_forgive_payer_temp = 1 } }
 			event_target:cwic_debt_payer = {
