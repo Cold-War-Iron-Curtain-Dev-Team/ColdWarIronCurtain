@@ -10,7 +10,8 @@ States. On the first day with an economy the fixture, in one go:
   A. places a fixed list of orders at fixed prices (commission, carried remainder, caps, queue);
   B. turns the market into a first-engine campaign and migrates it;
   C. steps the market through every day from 23 May 1949 to the end of 1991 with fixed seeds,
-     with a default, a world war and a spell of record-only prices on the way;
+     with a default, a world war and a spell of record-only prices on the way (company shares
+     included: one quoted from the start, one whose listing opens in 1956);
   D. opens a market on 1 January 1980;
   E. lets an AI government trade once with every capped asset full and once with room;
   F. drives the trading ticket through the screen's click effects (sizes, buy, sell, weekend queue);
@@ -33,6 +34,7 @@ from pathlib import Path
 import engine_reference as er
 import fixedpoint as fp
 import fixture_content
+import fixture_links
 from history_path import game_day, week_of
 from market_data import MarketData, iso_date
 
@@ -46,7 +48,7 @@ LATE_START, LATE_END = date(1980, 1, 1), date(1980, 1, 5)
 LEGACY_LOTS = {0: 42, 2: 11, 6: 3}
 OVER_ANY_CAP = "90000000"  # thousandths of a treasury unit
 AI_TRADER = "CAN"
-AI_QUOTES = ["100.123", "80.456", "50.789", "101.234", "99.876", "102.345", "88.888"]
+AI_QUOTES = ["100.123", "80.456", "50.789", "101.234", "99.876", "102.345", "88.888", "61.357", "47.531"]  # one a slot
 
 # Part C: what happens on the way. Mondays, so the week's step sees them.
 SWITCHES = [
@@ -528,6 +530,7 @@ def render(market):
         *("\t" + line for line in option_cases()),
         *("\t" + line for line in page_cases()),
         *("\t" + line for line in fixture_content.cases(year_loops)),
+        *("\t" + line for line in fixture_links.cases(year_loops, market)),
         '\tlog = "CWIC_FX;complete"',
         "}",
         "",
@@ -672,7 +675,7 @@ def read_log(path):
     parts = {"": []}
     current = ""
     for line in Path(path).read_text(encoding="utf-8", errors="replace").splitlines():
-        match = re.search(r"(CWIC_(?:FX|CLICK|TICKET|BOOK|MKT|MKT_K|MKT_SEED|MKT_MIGRATED);.*)$", line)
+        match = re.search(r"(CWIC_(?:FX|CLICK|TICKET|BOOK|LINK|MKT|MKT_K|MKT_SEED|MKT_MIGRATED);.*)$", line)
         if not match:
             continue
         fields = match[1].strip().split(";")
@@ -822,7 +825,7 @@ def check_migration(market, lines, report):
     costs = {int(fields[2]): fp.raw(fields[3]) for fields in lines if fields[1] == "migrated_cost"}
     total = next((fields for fields in lines if fields[1] == "migrated_cost_total"), ["", "", "-1", "0"])
     cost_ok = (costs == {slot: book.cost[slot] for slot in LEGACY_LOTS}
-               and fp.raw(total[2]) == sum(costs.values()) and total[3] == "3")
+               and fp.raw(total[2]) == sum(costs.values()) and total[3] == str(er.ENGINE))
     detail = f"{len(states)} assets"
     if wrong:
         detail += "; game " + ";".join(wrong[0][0][2:]) + " reference " + ";".join(fp.show(v, 5) for v in wrong[0][1])
@@ -876,6 +879,19 @@ def check_run(market, lines, report):
     anchors = {asset.slot: set(asset.path.anchors) for asset in engine.assets}
     off = [fields for fields in weeks if int(fields[1]) in anchors[int(fields[3])] and fp.raw(fields[6]) != 0]
     report.add("no deviation in any sourced week", weeks and not off, f"{len(off)} sourced weeks with a deviation")
+    first_switch = week_of(min(day for day, _, action in SWITCHES if action))
+    for asset in engine.assets:
+        if asset.base is None:
+            continue
+        # A company share: the level the game composes from its exchange's stretch and its own ratio.
+        rows = [fields for fields in weeks if int(fields[3]) == asset.slot]
+        composed = all(fp.raw(fields[5]) == asset.path.level(int(fields[1])) for fields in rows)
+        opened = bool(rows) and (asset.listed_from <= game_day(RUN_START) or asset.listed_from <= int(rows[0][2]) < asset.listed_from + 7)
+        closes = [fields for fields in rows if int(fields[1]) in asset.path.closes and int(fields[1]) < first_switch]
+        met = all(fp.raw(fields[4]) == er.round_price(asset.path.closes[int(fields[1])]) for fields in closes)
+        report.add(f"{names[asset.slot]}: its exchange's record times its ratio in every week, and its published closes",
+                   opened and composed and closes and met,
+                   f"{len(rows)} weeks from day {rows[0][2] if rows else 'none'}, {len(closes)} published closes before the first switch")
     quiet = [fields for fields in weeks if week_of(date(1985, 1, 7)) <= int(fields[1]) < week_of(date(1986, 1, 6))]
     report.add("record-only prices: no deviation while the switch is on",
                quiet and all(fp.raw(fields[6]) == 0 for fields in quiet), f"{len(quiet)} lines in 1985")
@@ -1046,7 +1062,7 @@ def check(path):
     report.add("the fixture ran to its end", ["CWIC_FX", "complete"] in parts.get("", []))
     for name, function in (("A", check_orders), ("B", check_migration), ("C", check_run), ("D", check_late_start),
                            ("E", check_ai), ("F", check_tickets), ("G", check_options), ("H", check_pages),
-                           ("I", fixture_content.check)):
+                           ("I", fixture_content.check), ("J", fixture_links.check)):
         if name in parts:
             function(market, parts[name], report)
         else:

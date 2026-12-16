@@ -82,6 +82,8 @@ class Paths(unittest.TestCase):
     def test_knots(self):
         engine = MARKET.catalog["engine"]
         for key, definition in MARKET.assets.items():
+            if "relative" in definition:
+                continue  # a company share has knots of a ratio: test_relative_path.PackShares
             with self.subTest(asset=key):
                 path = MARKET.path(key)
                 self.assertEqual(path.knots[0].week, PATH_START)
@@ -106,6 +108,8 @@ class Paths(unittest.TestCase):
         self.assertTrue(exact, "\n".join(lines))
         lines, worst = fidelity_report.averages(MARKET)
         self.assertLess(worst, 1e-6, "\n".join(lines))
+        lines, exact = fidelity_report.company_shares(MARKET, runs)
+        self.assertTrue(exact, "\n".join(lines))
 
     def test_volatility_follows_the_sources(self):
         runs = [er.Engine(MARKET, fixed_seed=seed * 97).run_weeks(START, MARKET.coverage_end) for seed in range(1, 21)]

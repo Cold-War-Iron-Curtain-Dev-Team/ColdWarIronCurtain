@@ -1,7 +1,9 @@
-# Price engine 3. Quotes are in points. One point buys USD 10,000 of nominal exposure per lot.
+# Price engine 4. Quotes are in points. One point buys USD 10,000 of nominal exposure per lot.
 #
 # Weekly close = level x lasting factor x (1 + passing factor) x (1 + growth) x (1 + deviation):
 #   level      the historical record, a straight line between two knots (CWIC_Stock_Market_Knots.txt);
+#              for a company share, the level of its exchange's basket times a ratio that is such a line,
+#              with a knot at each published close of the share;
 #   growth     the host's growth against the record (CWIC_Stock_Market_Links.txt): zero while the campaign's
 #              economy keeps the pace it has shown, and zero with the deviation under the record-only rule;
 #   deviation  the campaign's own course. It is pulled to zero at every sourced week,
@@ -13,7 +15,7 @@
 
 cwic_stock_init = {
 	set_variable = { global.cwic_stock_history_count = 0 }
-	set_variable = { global.cwic_stock_engine = 3 }
+	set_variable = { global.cwic_stock_engine = 4 }
 	set_global_flag = cwic_stock_ready
 }
 
@@ -45,7 +47,7 @@ cwic_stock_pulse = {
 		}
 	}
 	else_if = {
-		limit = { check_variable = { global.cwic_stock_engine < 3 } }
+		limit = { check_variable = { global.cwic_stock_engine < 4 } }
 		cwic_stock_prepare_day = yes
 	}
 }
@@ -78,6 +80,10 @@ cwic_stock_prepare_day = {
 	if = {
 		limit = { check_variable = { global.cwic_stock_engine = 2 } }
 		cwic_stock_migrate_books = yes
+	}
+	if = {
+		limit = { check_variable = { global.cwic_stock_engine = 3 } }
+		cwic_stock_migrate_four = yes
 	}
 }
 
@@ -123,33 +129,51 @@ cwic_stock_read_last_close_level = {
 }
 
 # The historical level of cwic_stock_asset at the close of cwic_stock_level_week, in cwic_stock_level_value.
-# The stretch between two knots stays loaded until the week passes its end.
+# A company share keeps the ratio of its level to its exchange's, in thousandths: both stretches are read,
+# each from its own cells, and multiplied. The exchange comes first in slot order, so its stretch already
+# holds the week, or ends on the week before it, where the line gives the same figure.
 cwic_stock_read_level = {
+	set_temp_variable = { cwic_stock_level_asset = cwic_stock_asset }
+	cwic_stock_read_stretch = yes
+	cwic_stock_read_base = yes
 	if = {
-		limit = { check_variable = { global.cwic_stock_seg_w1^cwic_stock_asset < cwic_stock_level_week } }
+		limit = { check_variable = { cwic_stock_level_base > -1 } }
+		set_temp_variable = { cwic_stock_level_ratio = cwic_stock_level_value }
+		set_temp_variable = { cwic_stock_level_asset = cwic_stock_level_base }
+		cwic_stock_read_stretch = yes
+		multiply_temp_variable = { cwic_stock_level_value = cwic_stock_level_ratio }
+		divide_temp_variable = { cwic_stock_level_value = 1000 }
+	}
+}
+
+# The line of the stretch of cwic_stock_level_asset at cwic_stock_level_week, in cwic_stock_level_value.
+# The stretch between two knots stays loaded until the week passes its end.
+cwic_stock_read_stretch = {
+	if = {
+		limit = { check_variable = { global.cwic_stock_seg_w1^cwic_stock_level_asset < cwic_stock_level_week } }
 		cwic_stock_load_segment = yes
 	}
 	set_temp_variable = {
 		cwic_stock_level_value = {
-			value = global.cwic_stock_seg_l1^cwic_stock_asset
-			subtract = global.cwic_stock_seg_l0^cwic_stock_asset
+			value = global.cwic_stock_seg_l1^cwic_stock_level_asset
+			subtract = global.cwic_stock_seg_l0^cwic_stock_level_asset
 		}
 	}
 	set_temp_variable = {
 		cwic_stock_level_run = {
 			value = cwic_stock_level_week
-			subtract = global.cwic_stock_seg_w0^cwic_stock_asset
+			subtract = global.cwic_stock_seg_w0^cwic_stock_level_asset
 		}
 	}
 	multiply_temp_variable = { cwic_stock_level_value = cwic_stock_level_run }
 	set_temp_variable = {
 		cwic_stock_level_run = {
-			value = global.cwic_stock_seg_w1^cwic_stock_asset
-			subtract = global.cwic_stock_seg_w0^cwic_stock_asset
+			value = global.cwic_stock_seg_w1^cwic_stock_level_asset
+			subtract = global.cwic_stock_seg_w0^cwic_stock_level_asset
 		}
 	}
 	divide_temp_variable = { cwic_stock_level_value = cwic_stock_level_run }
-	add_to_temp_variable = { cwic_stock_level_value = global.cwic_stock_seg_l0^cwic_stock_asset }
+	add_to_temp_variable = { cwic_stock_level_value = global.cwic_stock_seg_l0^cwic_stock_level_asset }
 }
 
 # cwic_stock_price to thousandths, between 0.001 and a ceiling that keeps every product in range.

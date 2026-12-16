@@ -8,7 +8,8 @@ game to the last decimal. The in-game fixture compares the two.
 All values are counts of 0.00001 (see fixedpoint.py).
 
 Weekly close = H x Dp x (1 + dt) x (1 + g) x (1 + e), rounded to thousandths:
-  H   the historical level, a straight line between two knots;
+  H   the historical level, a straight line between two knots; for a company share
+      the level of its exchange's basket times a ratio that is such a line (relative_path.py);
   g   the host's growth against the record (links.py): zero while the campaign's
       economy keeps the pace it has shown, and zero with e under the rule
       that holds prices to the record;
@@ -33,6 +34,7 @@ import fixedpoint as fp
 import links
 from history_path import EPOCH_GAME_DAY, game_day, level_in_segment, week_of
 from market_data import iso_date
+from relative_path import level_from
 
 ONE = fp.SCALE
 THOUSAND = 1000 * fp.SCALE
@@ -48,7 +50,7 @@ LARGEST_GROSS = fp.raw("9000000")  # 9,000 treasury units: above any country's c
 LARGEST_K = fp.raw("30")  # treasury units per billion dollars; with the largest price it keeps a lot's price in range
 LARGEST_RATE = fp.raw("0.1")  # a commission as a fraction
 LOT_DIVISOR = 100 * fp.SCALE  # a quote of 100 points is a lot of one million dollars
-ENGINE = 3  # global.cwic_stock_engine once a campaign is on these rules
+ENGINE = 4  # global.cwic_stock_engine once a campaign is on these rules
 
 Record = namedtuple("Record", "week day slot close level deviation transient persistent rng_a rng_b change")
 # unit: the price of one lot. gross, fee, whole, carry and shortfall: thousandths of a treasury unit.
@@ -238,8 +240,9 @@ def game_days(start, end):
 
 
 class Asset:
-    def __init__(self, path, listed_from, host):
+    def __init__(self, path, listed_from, host, base=None):
         self.path, self.slot, self.listed_from, self.host = path, path.slot, listed_from, host
+        self.base = base  # a company share: the asset whose level its ratio multiplies
         self.quote = self.prior_close = self.open_quote = self.target_close = 0
         self.rng_a = self.rng_b = self.rng_d = 0
         self.deviation = self.transient = self.intraweek = self.level = self.growth = 0
@@ -267,7 +270,9 @@ class Engine:
         for key, definition in sorted(market.assets.items(), key=lambda pair: pair[1]["slot"]):
             listing = next(row for row in market.catalog["listings"] if row["asset"] == key)
             host = market.catalog["venues"][listing["venue"]]["host"]
-            self.assets.append(Asset(market.path(key), game_day(iso_date(listing["from"])), host))
+            base = definition.get("relative", {}).get("base")
+            self.assets.append(Asset(market.path(key), game_day(iso_date(listing["from"])), host,
+                                     None if base is None else self.assets[market.assets[base]["slot"]]))
         # The economy's side (CWIC_Stock_Market_Links.txt). economy holds what a campaign shows of each host:
         # {host: {"year_index": the economy's count of yearly rolls, "growth": its yearly figure as a count,
         # "conditions": see links.HostLinks.week}}; world holds the conditions that belong to no host.
@@ -381,6 +386,15 @@ class Engine:
 
     # --- cwic_stock_read_level ------------------------------------------------
     def read_level(self, asset, week):
+        value = self.read_stretch(asset, week)
+        if asset.base is not None:
+            # A company share: its own stretch holds the ratio to its exchange's level of the same week.
+            value = level_from(self.read_stretch(asset.base, week), value)
+        return value
+
+    # --- cwic_stock_read_stretch ----------------------------------------------
+    def read_stretch(self, asset, week):
+        """The line of the asset's own stretch at a week. The stretch stays loaded until the week passes its end."""
         if asset.segment is None or asset.segment.week1 < week:
             asset.segment = asset.path.segment(week)
         return level_in_segment(asset.segment, week)
@@ -540,8 +554,12 @@ def fee_rates(market, asset, day):
     return tuple(fp.raw(f"{step[side] / 100:.5f}") for side in ("buy_percent", "sell_percent"))
 
 
-def fee_rate(market, asset, day, buying=True):
-    return fee_rates(market, asset, day)[0 if buying else 1]
+def fee_rate(market, asset, day, buying=True, controlled=False):
+    """The charge on one order. controlled: the seller is not the host, and the host holds heavy capital controls."""
+    rate = fee_rates(market, asset, day)[0 if buying else 1]
+    if controlled and not buying:
+        rate = fp.add(rate, links.controlled_sale_fee(links.settings(market.catalog)))
+    return rate
 
 
 def float_lots(market, asset):

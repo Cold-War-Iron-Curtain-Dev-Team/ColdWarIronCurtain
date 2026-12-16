@@ -68,7 +68,7 @@ Call effects in an effect block, then test the results in an `if` limit. Use the
 
 | Effect | Inputs | Outputs in addition to status |
 | --- | --- | --- |
-| `cwic_stock_api_read_asset` | asset | `listed`, `host` (country reference), `open` (venue status), `price`, `prior_close`, `week_change_pct`, `volatility_pct` (weekly), `buy_fee_pct`, `sell_fee_pct`, `float_limit` and `float_room` in lots. Both float outputs are -1 when there is no sourced cap. |
+| `cwic_stock_api_read_asset` | asset | `listed`, `host` (country reference), `open` (venue status), `price`, `prior_close`, `week_change_pct`, `volatility_pct` (weekly), `buy_fee_pct`, `sell_fee_pct` (for the calling country: a holder from abroad pays 15 points more to sell while the host holds heavy capital controls), `float_limit` and `float_room` in lots. Both float outputs are -1 when there is no sourced cap. |
 | `cwic_stock_api_read_history` | asset, weeks_ago | `observed`, `date` (game date of the last session), `close`, `return_pct`. Zero weeks ago is the newest completed archive week and one is the previous week. Negative, fractional, pre-listing and missing observations return code 20. |
 | `cwic_stock_api_read_position` | asset | `held` in lots, `position_cost`, `position_value`, `position_gain` and signed `pending_lots` for any queued order on this asset. |
 | `cwic_stock_api_read_portfolio` | None | Government totals below. Empty books return zero holdings. |

@@ -40,16 +40,29 @@ The trading screen charts one year, five years or the whole archive. The portfol
 A quote is an index in points, to three decimals. Each point represents USD 10,000 per lot. Each Monday the game computes the week's close afresh from stored state:
 
 ```text
-close = level x lasting factor x (1 + passing factor) x (1 + deviation)
+close = level x lasting factor x (1 + passing factor) x (1 + growth factor) x (1 + deviation)
 ```
 
 - **Level** is the historical record: a straight line between two knots. Knots sit on every week with a published figure, on currency par-value changes and at the end of each five-year block, with more added until the line stays within 0.1 percent of constant growth and no stretch is longer than 52 weeks. `CWIC_Stock_Market_Knots.txt` holds them as one lookup tree per asset.
 - **Deviation** is the campaign's own course. With `r` weeks to the next sourced week it moves as `e = e - e/r + sigma x z x c(r) x (1 + e)`, where `c(r) = sqrt((r - 1) / r)`. In a sourced week `r` is 1 and the deviation is exactly zero, so every campaign differs between published figures and meets the record on them. The game rule Stock Market Prices, set to Historical record, holds it at zero.
 - **Lasting and passing factors** are alternate history. They are 1 and 0 until the campaign gives prices a reason to leave the record (a host's default or capitulation, a world war). The passing factor fades by 4 percent a week. The sizes are in `engine.shocks` in the catalogue and are first proposals.
+- **Growth factor** is the host economy's change of pace, [below](#the-economy-and-the-market). It is zero for a campaign that grows as history did, and the Historical record rule holds it at zero with the deviation.
 
 Within the week, each trading day's quote moves a fifth of the way from the last close to the week's close, with a small daily move of its own that is zero again on Friday. The Saturday archive writes one `CWIC_MKT` line per asset to `game.log`, and each holder gets a yearly `CWIC_PORT` line.
 
 Random numbers come from three Lehmer generators per asset (two combined for the week, one for the days), stepped by Schrage's method so that no intermediate value leaves the range the game computes exactly, and mapped through a 1,024-entry normal table. A campaign's seeds are logged as `CWIC_MKT_SEED` lines, so any campaign can be replayed.
+
+## The economy and the market
+
+Once a week, before any close is set, the market looks at every exchange host (`cwic_stock_links_week` in `CWIC_Stock_Market_Links.txt`). It only reads the economy: the yearly growth figure and its roll count, the crisis flags, the peg-break and capital-control flags, and the corporations' open-market trigger. Its one write goes through the economy's own credit helper.
+
+- **Growth.** When the economy rolls a host's year, its real growth is set against the host's growth in history for the year just ended (`data/host_growth.csv`, Maddison Project Database 2023). What counts is the change of pace: the gap less the mean of the last five gaps, so a standing bias of the economy model leaves prices on the record. The target is twice the pace, at most 20 percent either way, and the factor walks to it in 13 weekly steps. The first full year only sets the level. A year the record does not cover walks the factor back to zero.
+- **Events.** A condition strikes once, in the week it first holds, through the content API's shock call: a financial or credit crisis, capital flight and a collapse spiral by tier (a rise within one episode pays the difference; an episode ends in a week that finds the condition away for more than 26 weeks), a broken peg, heavy capital controls (while they last, a holder from abroad also pays 15 percent more to sell: `cwic_stock_read_fee`), leaving the market economy (the exchange closes, and reopens at half its level if the host returns), a nuclear strike on the host's soil, and the first nuclear use anywhere (every listing). For its first eight weekly looks at a host the market only takes stock: the economy seeds its crisis flags country by country through the first day of a campaign and settles them over its first monthly rounds, and none of that is news (India, South Africa and Brazil begin 1949 in a medium financial crisis).
+- **Contagion.** A spreading move reaches every other host as `beta x size`, a passing change only. Beta is the slope of the reached exchange's monthly changes on the origin's over the months both have a published figure, kept between 0 and 1. A fall of 5 percent or more leaves the reached host the idea Market Tremor for 180 days, 12 percent or more Financial Panic for a year and a cut in credit progress, once. The origin gets no idea from its own event.
+
+Every size is a design value in `links.py` (`DEFAULTS`; `engine.links` in the catalogue overrides it) and is compiled by `build_links.py` into `CWIC_Stock_Market_Link_Tables.txt` and `common/ideas/CWIC_Stock_Market_Ideas.txt`. The twin of the script is `links.HostLinks` with `Engine.hosts_week` in `engine_reference.py`. `CWIC_LINK` lines in `game.log` record every growth step, event, reach and world event for replay; their fields are listed at the top of the script.
+
+Not built yet: holdings of a closed exchange still count at their quote on the Portfolio view (orders are refused; the quote goes on). That comes with the screen changes.
 
 ### What "follows history" means here
 
@@ -103,6 +116,8 @@ A Teletext screen stood between the ledger and the Workbench screen for a few da
 | `history_path.py` | Turns the figures into knots and volatilities |
 | `fixedpoint.py` | The game's arithmetic as measured on 1.20.1 (`data/engine_probe_*.csv`, `engine_probe.py`) |
 | `engine_reference.py` | The price engine and the order book, step for step as the game scripts run them |
+| `data/host_growth.csv` | Real GDP growth of the exchange hosts by year, with its source |
+| `links.py`, `build_links.py` | The economy's side of the market: growth factor, event table, contagion, and the compiler of their game tables |
 | `build_workbench.py`, `data/fonts/` | The Workbench screen: layout, art and font, written by the compiler |
 | `build_baselines.py`, `build_catalog.py`, `templates/` | The compiler. Generated game files (knots, tables, catalogue, random numbers, decisions, scripted localisation, English text) are changed through the pack or a template, never by hand |
 | `fidelity_report.py` | The report described above |
@@ -110,7 +125,7 @@ A Teletext screen stood between the ledger and the Workbench screen for a few da
 | `export_history.py` | Exports a campaign's weekly archive from an HOI4 text save as CSV |
 | `api.py` | The pack as JSON on localhost |
 
-Hand-written game files (`CWIC_Stock_Market_Quotes.txt`, `_Orders.txt`, `_History.txt`, `_Migration.txt`, `_Calendar.txt`) hold the engine. Each step in them has a twin in `engine_reference.py` with the same operations in the same order: change both together.
+Hand-written game files (`CWIC_Stock_Market_Quotes.txt`, `_Orders.txt`, `_History.txt`, `_Migration.txt`, `_Calendar.txt`, `_Links.txt`) hold the engine. Each step in them has a twin in `engine_reference.py` (for `_Links.txt`, in `links.py` as well) with the same operations in the same order: change both together.
 
 ## Testing in the game
 
@@ -121,7 +136,7 @@ py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --bookmark 1949  # al
 py -3.9 _tools/gui_preview/render_stock_screen.py <folder> --style wb1      # or wb2; the ledger without --style
 ```
 
-Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The final section drives the screen effects for ticket sizing, a purchase, a sale, a weekend queue, cancellation and navigation. The checker compares each ticket with its before-and-after books. The last part buys, sells and settles options at fixed quotes (a merged contract, refusals for size, weekend and expiry, the 26-week bound, a part sale, one call that pays and one that expires worthless) and replays each call against the reference book. Part H checks list navigation. Part I compares the content API's preview, purchase, archived close, weekend sale and shocks with the reference. Use a disposable campaign for this fixture.
+Load the test mod after Cold War Iron Curtain and start a 1949 game as the United States. On the first day it places a fixed list of orders, migrates a first-engine campaign, steps the market through every day to the end of 1991 with fixed seeds, opens a 1980 market, and lets an AI government (Canada) trade once with every capped asset full and once with room. `check` replays all of it in `engine_reference.py` and prints PASS or FAIL per case; every weekly close must be equal to the last decimal. The final section drives the screen effects for ticket sizing, a purchase, a sale, a weekend queue, cancellation and navigation. The checker compares each ticket with its before-and-after books. The last part buys, sells and settles options at fixed quotes (a merged contract, refusals for size, weekend and expiry, the 26-week bound, a part sale, one call that pays and one that expires worthless) and replays each call against the reference book. Part H checks list navigation. Part I compares the content API's preview, purchase, archived close, weekend sale and shocks with the reference. Part J plays the economy by hand (`fixture_links.py`): it sets growth figures, crisis tiers and the other conditions on the hosts over 119 weeks from January 1989, and the checker compares every `CWIC_LINK` line, every weekly close and the ideas left on the hosts with the reference. Use a disposable campaign for this fixture.
 
 For the market-off run, use the same fixture with the market or economy disabled and run its checker with `check-disabled <game.log>`.
 For save persistence, generate a separate mod with `write-reload <folder>`. Follow the [save and reload procedure](CONTENT_API.md#verification) before running `check-reload <game.log>`.

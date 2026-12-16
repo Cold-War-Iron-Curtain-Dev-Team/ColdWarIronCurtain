@@ -51,6 +51,10 @@ DEFAULTS = {
     },
     "episodes": {
         "gap_weeks": 26,          # a tiered condition away for longer than this ends its episode: the next one pays in full
+        # The first looks at a host only take stock. The economy seeds its crisis flags country by country
+        # through the first day of a campaign, after the market's first look, and settles them over its first
+        # monthly rounds: none of that is news. Eight weeks hold two of those rounds.
+        "settle_weeks": 8,
     },
     "corporate": {
         "factor_at_most": 0.8,    # a listed corporation whose own factor is at or below this ...
@@ -124,8 +128,8 @@ def validate(config):
     contagion = config["contagion"]
     if not contagion["panic_at"] < contagion["tremor_at"] < 0:
         raise ValueError("The panic threshold must lie below the tremor threshold, both below zero.")
-    if config["episodes"]["gap_weeks"] < 1:
-        raise ValueError("An episode needs a gap of at least a week.")
+    if config["episodes"]["gap_weeks"] < 1 or config["episodes"]["settle_weeks"] < 1:
+        raise ValueError("An episode needs a gap of at least a week, and the market at least one look to take stock.")
     for key, event in config["events"].items():
         if event.get("scope") not in ("host", "world", "asset"):
             raise ValueError(f"Event {key} needs a scope.")
@@ -442,13 +446,21 @@ def episode(reached, paid, seen, week, gap_weeks):
     """One weekly look at a tiered condition. Returns (whether a move is owed, paid, seen).
 
     reached is the highest tier of the table that holds (0 for none), paid the highest already paid in the
-    episode, seen the week the condition last held. Away for longer than the gap, the episode is over.
+    episode, seen the week the condition last held. The episode ends in a week that finds the condition away
+    for longer than the gap. Only a look at its absence ends it: a jump in the calendar (a market switched
+    off for a time) makes no news of a crisis that never went away.
     """
     if reached > 0:
         seen = week
     elif paid > 0 and week - seen > gap_weeks:
         paid = 0
     return reached > paid, paid, seen
+
+
+def controlled_sale_fee(config=None):
+    """What a holder from abroad pays on top of the venue's charge to sell while the host holds heavy capital
+    controls, as a count of the fraction (cwic_stock_read_fee)."""
+    return count((config or DEFAULTS)["events"]["capital_controls"]["foreign_sell_fee_percent"] / 100)
 
 
 def reach(size, beta, config=None):
@@ -466,7 +478,7 @@ class HostLinks:
         self.config = config or settings()
         self.events = compiled_events(self.config)
         self.growth = new_growth_state()
-        self.ready = False
+        self.looks = 0  # weekly looks that only took stock, up to the settling span
         self.closed = False
         self.paid, self.seen, self.was = {}, {}, {}
 
@@ -475,12 +487,14 @@ class HostLinks:
 
         record: {year: historical growth as a count, in the economy's units}. conditions: what holds at the host:
         a tier name (or None) for a tiered event, True or False for the others; "leaves_market_economy" is True
-        while the host is not a market economy. The first pass only takes stock: what already holds is not news.
+        while the host is not a market economy. The first passes (episodes.settle_weeks) only take stock: what
+        holds by then is not news.
         A reopening comes back as the closing event's key with "_reopens" added.
         """
         growth_reading(self.growth, year_index, campaign, record.get(market_year(day) - 1), self.config)
         growth_week(self.growth)
-        first, self.ready = not self.ready, True
+        first = self.looks < self.config["episodes"]["settle_weeks"]
+        self.looks += first
         gap = self.config["episodes"]["gap_weeks"]
         strikes = []
         for key, event in self.events.items():

@@ -18,14 +18,15 @@ class MarketApiTest(unittest.TestCase):
     def test_reopening(self):
         before = self.market.listings(date(1949, 5, 15))
         after = self.market.listings(date(1949, 5, 16))
-        self.assertEqual({row["asset"] for row in before}, set(self.market.assets) - {"tokyo-basket", "sao-paulo-basket"})
-        self.assertEqual({row["asset"] for row in after}, set(self.market.assets) - {"sao-paulo-basket"})
+        later = {"sao-paulo-basket", "ford-motor"}   # listed in 1968 and 1956
+        self.assertEqual({row["asset"] for row in before}, set(self.market.assets) - later - {"tokyo-basket"})
+        self.assertEqual({row["asset"] for row in after}, set(self.market.assets) - later)
 
     def test_saved_portfolio_slot_assignments(self):
         # A slot written by a released catalogue must keep its underlying asset.
         expected = (
             "nyse-basket", "tokyo-basket", "ibm-common", "london-basket",
-            "bombay-basket", "johannesburg-basket", "sao-paulo-basket",
+            "bombay-basket", "johannesburg-basket", "sao-paulo-basket", "general-electric", "ford-motor",
         )
         for slot, asset in enumerate(expected):
             with self.subTest(asset=asset):
@@ -49,7 +50,7 @@ class MarketApiTest(unittest.TestCase):
         status, result = query(self.market, "/v1/baselines?week_ending=1949-05-28")
         self.assertEqual(status, 200)
         rows = {row["asset"]: row for row in json.loads(json.dumps(result, default=json_number))["data"]}
-        self.assertEqual(set(rows), set(self.market.assets) - {"sao-paulo-basket"})
+        self.assertEqual(set(rows), set(self.market.assets) - {"sao-paulo-basket", "ford-motor"})
         for asset, row in rows.items():
             with self.subTest(asset=asset):
                 # Every lot is priced at its catalogued opening value in the week of the 1949 bookmark.

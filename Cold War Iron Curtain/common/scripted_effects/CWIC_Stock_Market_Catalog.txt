@@ -2,8 +2,8 @@
 cwic_stock_sync_catalog = {
 	# Existing engine-3 saves already have the price arrays. Grow these independently.
 	if = {
-		limit = { check_variable = { global.cwic_stock_next_add^num < 7 } }
-		set_temp_variable = { cwic_stock_missing_slots = { value = 7 subtract = global.cwic_stock_next_add^num } }
+		limit = { check_variable = { global.cwic_stock_next_add^num < 9 } }
+		set_temp_variable = { cwic_stock_missing_slots = { value = 9 subtract = global.cwic_stock_next_add^num } }
 		for_loop_effect = {
 			end = cwic_stock_missing_slots
 			value = cwic_stock_slot
@@ -12,7 +12,7 @@ cwic_stock_sync_catalog = {
 		}
 	}
 	if = {
-		limit = { check_variable = { global.cwic_stock_archive_first^num < 7 } }
+		limit = { check_variable = { global.cwic_stock_archive_first^num < 9 } }
 		if = {
 			limit = { check_variable = { global.cwic_stock_archive_first^num = 0 } }
 			set_temp_variable = { cwic_stock_first = 0 }
@@ -125,6 +125,38 @@ cwic_stock_sync_catalog = {
 			add_to_array = { global.cwic_stock_basket = 1 }
 			add_to_array = { global.cwic_stock_held = 0 }
 		}
+		if = {
+			limit = { check_variable = { global.cwic_stock_archive_first^num = 7 } }
+			set_temp_variable = { cwic_stock_first = 0 }
+			if = {
+				limit = { check_variable = { global.cwic_stock_quote^num = 7 } }
+				set_temp_variable = { cwic_stock_first = global.cwic_stock_history_count }
+				add_to_array = { global.cwic_stock_quote = 0 }
+				add_to_array = { global.cwic_stock_host = USA }
+				add_to_array = { global.cwic_stock_prior_close = 0 }
+				add_to_array = { global.cwic_stock_open_quote = 0 }
+				add_to_array = { global.cwic_stock_target_close = 0 }
+			}
+			add_to_array = { global.cwic_stock_archive_first = cwic_stock_first }
+			add_to_array = { global.cwic_stock_basket = 0 }
+			add_to_array = { global.cwic_stock_held = 0 }
+		}
+		if = {
+			limit = { check_variable = { global.cwic_stock_archive_first^num = 8 } }
+			set_temp_variable = { cwic_stock_first = 0 }
+			if = {
+				limit = { check_variable = { global.cwic_stock_quote^num = 8 } }
+				set_temp_variable = { cwic_stock_first = global.cwic_stock_history_count }
+				add_to_array = { global.cwic_stock_quote = 0 }
+				add_to_array = { global.cwic_stock_host = USA }
+				add_to_array = { global.cwic_stock_prior_close = 0 }
+				add_to_array = { global.cwic_stock_open_quote = 0 }
+				add_to_array = { global.cwic_stock_target_close = 0 }
+			}
+			add_to_array = { global.cwic_stock_archive_first = cwic_stock_first }
+			add_to_array = { global.cwic_stock_basket = 0 }
+			add_to_array = { global.cwic_stock_held = 0 }
+		}
 		# Preserve an IBM position that was sold earlier in a pilot save's current week.
 		if = {
 			limit = { has_global_flag = cwic_stock_ibm_held_this_week }
@@ -134,8 +166,8 @@ cwic_stock_sync_catalog = {
 	}
 	# The state of price engine 2, one cell per slot. Campaigns begun on the first engine gain it here.
 	if = {
-		limit = { check_variable = { global.cwic_stock_rng_a^num < 7 } }
-		set_temp_variable = { cwic_stock_missing_slots = { value = 7 subtract = global.cwic_stock_rng_a^num } }
+		limit = { check_variable = { global.cwic_stock_rng_a^num < 9 } }
+		set_temp_variable = { cwic_stock_missing_slots = { value = 9 subtract = global.cwic_stock_rng_a^num } }
 		for_loop_effect = {
 			end = cwic_stock_missing_slots
 			value = cwic_stock_slot
@@ -232,6 +264,24 @@ cwic_stock_activate_listings = {
 		set_temp_variable = { cwic_stock_list_changed = 1 }
 	}
 	if = {
+		limit = {
+			check_variable = { global.cwic_stock_quote^7 = 0 }
+			check_variable = { global.cwic_stock_day > 711126 } # From 1948-01-02.
+		}
+		set_temp_variable = { cwic_stock_asset = 7 }
+		cwic_stock_open_listing = yes
+		set_temp_variable = { cwic_stock_list_changed = 1 }
+	}
+	if = {
+		limit = {
+			check_variable = { global.cwic_stock_quote^8 = 0 }
+			check_variable = { global.cwic_stock_day > 714118 } # From 1956-03-12.
+		}
+		set_temp_variable = { cwic_stock_asset = 8 }
+		cwic_stock_open_listing = yes
+		set_temp_variable = { cwic_stock_list_changed = 1 }
+	}
+	if = {
 		limit = { check_variable = { cwic_stock_list_changed = 1 } }
 		cwic_stock_list_tradable_slots = yes
 	}
@@ -266,6 +316,14 @@ cwic_stock_read_listing_date = {
 	}
 	if = {
 		limit = { check_variable = { cwic_stock_asset = 6 } check_variable = { global.cwic_stock_day > 718462 } }
+		set_temp_variable = { cwic_stock_is_listed = 1 }
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_asset = 7 } check_variable = { global.cwic_stock_day > 711126 } }
+		set_temp_variable = { cwic_stock_is_listed = 1 }
+	}
+	if = {
+		limit = { check_variable = { cwic_stock_asset = 8 } check_variable = { global.cwic_stock_day > 714118 } }
 		set_temp_variable = { cwic_stock_is_listed = 1 }
 	}
 }

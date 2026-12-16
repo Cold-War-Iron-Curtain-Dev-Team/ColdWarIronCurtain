@@ -252,11 +252,21 @@ cwic_stock_fill_tables = {
 	}
 }
 
+# The asset whose level the ratio of cwic_stock_asset multiplies, in cwic_stock_level_base:
+# -1 for an asset with a level of its own (the knots of each are in CWIC_Stock_Market_Knots.txt).
+cwic_stock_read_base = {
+	set_temp_variable = { cwic_stock_level_base = -1 }
+	if = {
+		limit = { OR = { check_variable = { cwic_stock_asset = 7 } check_variable = { cwic_stock_asset = 8 } } }
+		set_temp_variable = { cwic_stock_level_base = 0 }
+	}
+}
+
 # The commission of the venue of cwic_stock_asset on the campaign day, as a fraction.
 cwic_stock_read_fee = {
 	set_temp_variable = { cwic_stock_fee_rate = 0 }
 	if = { # New York Stock Exchange
-		limit = { OR = { check_variable = { cwic_stock_asset = 0 } check_variable = { cwic_stock_asset = 2 } } }
+		limit = { OR = { check_variable = { cwic_stock_asset = 0 } check_variable = { cwic_stock_asset = 2 } check_variable = { cwic_stock_asset = 7 } check_variable = { cwic_stock_asset = 8 } } }
 		set_temp_variable = { cwic_stock_fee_rate = 0.01 } # provisional, from 1945-05-23
 		if = {
 			limit = { check_variable = { global.cwic_stock_day > 716969 } }
@@ -367,6 +377,11 @@ cwic_stock_read_fee = {
 	if = { # Bolsa Oficial de Valores de Sao Paulo
 		limit = { check_variable = { cwic_stock_asset = 6 } }
 		set_temp_variable = { cwic_stock_fee_rate = 0.01 } # provisional, from 1945-05-23
+	}
+	# Heavy capital controls at the host: a holder from abroad pays more to sell (links.py, capital_controls).
+	if = {
+		limit = { check_variable = { cwic_stock_order < 0 } cwic_stock_links_controlled_sale = yes }
+		add_to_temp_variable = { cwic_stock_fee_rate = 0.15 }
 	}
 }
 

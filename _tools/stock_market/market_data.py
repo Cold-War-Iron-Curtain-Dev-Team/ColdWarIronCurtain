@@ -13,6 +13,13 @@ BASES = ("direct", "comparable")
 
 # One published figure. "close" is the value at period_end; "average" covers the whole period.
 Observation = namedtuple("Observation", "series start end kind value source")
+# A company share that follows its exchange (an asset with "relative" in the catalogue) has two tables of
+# hand-read figures, each per share of its own day. A dated close; reading is clear, faint or uncertain.
+ShareClose = namedtuple("ShareClose", "asset day value source place printed reading note")
+# The lowest and highest sale of one and the same share between two days. Only the volatility of the
+# share's own deviation is taken from it (relative_path.py).
+ShareRange = namedtuple("ShareRange", "asset year start end low high source note")
+READINGS = ("clear", "faint", "uncertain")
 
 
 def load_catalog(directory=DATA):
@@ -79,6 +86,32 @@ class MarketData:
                 if key in self.host_growth or row["source"] not in self.catalog["sources"] or not value.is_finite():
                     raise ValueError(f"Invalid growth figure: {key}")
                 self.host_growth[key] = value
+        self.share_closes = {key: [] for key, asset in self.assets.items() if "relative" in asset}
+        self.share_ranges = {key: [] for key in self.share_closes}
+        with (directory / "share_closes.csv").open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream):
+                day, value = iso_date(row["date"]), Decimal(row["value"])
+                rows = self.share_closes.get(row["asset"])
+                if (rows is None or any(item.day == day for item in rows) or row["reading"] not in READINGS
+                        or row["source"] not in self.catalog["sources"] or not value.is_finite() or value <= 0):
+                    raise ValueError(f"Invalid share close: {row['asset']} {row['date']}")
+                rows.append(ShareClose(row["asset"], day, value, row["source"], row["place"], row["printed"],
+                                       row["reading"], row["note"]))
+        with (directory / "share_ranges.csv").open(encoding="utf-8", newline="") as stream:
+            for row in csv.DictReader(stream):
+                rows = self.share_ranges.get(row["asset"])
+                year, start, end = int(row["year"]), iso_date(row["start"]), iso_date(row["end"])
+                low, high = Decimal(row["low"]), Decimal(row["high"])
+                if (rows is None or any(item.year == year for item in rows) or not start < end
+                        or start.year != year or end.year != year or not 0 < low <= high
+                        or row["source"] not in self.catalog["sources"]):
+                    raise ValueError(f"Invalid share range: {row['asset']} {row['year']}")
+                rows.append(ShareRange(row["asset"], year, start, end, low, high, row["source"], row["note"]))
+        for key, rows in self.share_closes.items():
+            rows.sort(key=lambda item: item.day)
+            self.share_ranges[key].sort(key=lambda item: item.year)
+            if not rows or not self.share_ranges[key]:
+                raise ValueError(f"{key} follows its exchange but has no close or no range of its own.")
         self._paths = {}
 
     def hosts(self):
@@ -110,17 +143,25 @@ class MarketData:
                                            for item in currency["par_values"]):
                 raise ValueError(f"Par values for {key} need dates in order, a source and a positive rate.")
         for key, asset in self.assets.items():
-            series = set(asset["benchmarks"]) | {item["series"] for item in asset["chain"]}
+            chain = asset.get("chain", [])
+            series = set(asset.get("benchmarks", [])) | {item["series"] for item in chain}
             if "series" in asset:
                 series.add(asset["series"])
             if series.difference(catalog["series"]):
                 raise ValueError(f"Unknown price series for {key}.")
             if asset["currency"] not in catalog["currencies"]:
                 raise ValueError(f"Unknown currency for {key}.")
-            if not asset["chain"] or any(item["basis"] not in BASES for item in asset["chain"]):
+            relative = asset.get("relative")
+            if relative is not None:
+                # A company share: its level is its exchange's times a ratio (relative_path.py).
+                base = self.assets.get(relative.get("base"))
+                if (chain or base is None or "relative" in base or base["slot"] >= asset["slot"]
+                        or base["currency"] != asset["currency"] or relative.get("volatility_scale", 1) <= 0):
+                    raise ValueError(f"{key} needs a base with a path of its own, an earlier slot and its currency, and no chain.")
+            elif not chain or any(item["basis"] not in BASES for item in chain):
                 raise ValueError(f"{key} needs a chain of series, each direct or comparable.")
             edges = [(iso_date(item.get("from", "0001-01-01")), iso_date(item.get("until", "9999-12-31")))
-                     for item in asset["chain"]]
+                     for item in chain]
             if any(start >= end for start, end in edges) or any(a[1] > b[0] for a, b in zip(edges, edges[1:])):
                 raise ValueError(f"The chain of {key} must run forward in time without overlap.")
             actions = asset.get("corporate_actions", {}).get("events", [])
@@ -128,7 +169,7 @@ class MarketData:
             if days != sorted(days) or any(event["factor"] <= 0 or event["source"] not in catalog["sources"]
                                            for event in actions):
                 raise ValueError(f"Corporate actions of {key} need dates in order, a positive factor and a source.")
-            if any(item.get("per_share") for item in asset["chain"]) and not actions:
+            if any(item.get("per_share") for item in chain) and not actions:
                 raise ValueError(f"{key} restates per-share figures but lists no corporate action.")
             value = asset.get("market_value")
             if value is not None and (value["source"] not in catalog["sources"] or value["usd_billions"] <= 0):
@@ -149,6 +190,11 @@ class MarketData:
             start = iso_date(listing["from"])
             if "until" in listing and iso_date(listing["until"]) <= start:
                 raise ValueError(f"Listing must end after it starts: {listing}")
+            relative = self.assets[listing["asset"]].get("relative")
+            if relative is not None and not any(
+                    row["asset"] == relative["base"] and row["venue"] == listing["venue"] and row["from"] <= listing["from"]
+                    for row in catalog["listings"]):
+                raise ValueError(f"{listing['asset']} must be listed where its base is, and not before it.")
 
     def listings(self, on, asset=None):
         if on < self.coverage_start:
@@ -175,8 +221,12 @@ class MarketData:
     def path(self, asset):
         """The calibrated weekly level path of one asset (see history_path.py)."""
         if asset not in self._paths:
-            from history_path import build_path
-            self._paths[asset] = build_path(self, asset)
+            if "relative" in self.assets[asset]:
+                from relative_path import build_relative_path
+                self._paths[asset] = build_relative_path(self, asset)
+            else:
+                from history_path import build_path
+                self._paths[asset] = build_path(self, asset)
         return self._paths[asset]
 
     def conversion(self):

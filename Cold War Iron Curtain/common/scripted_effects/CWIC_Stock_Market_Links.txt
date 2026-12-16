@@ -9,7 +9,9 @@
 #               strikes once, in the week it first holds, through the content API's shock call.
 #   contagion   a spreading move reaches every other host by the share its exchange has taken of the origin's
 #               moves in history, and a fall leaves the reached host a timed penalty.
-# The first look at a host or at the world only takes stock: what already holds is not news.
+# The first looks at a host only take stock, for cwic_sl_settle_weeks weeks: the economy seeds its crisis flags
+# country by country through the first day of a campaign, after the market's first look, and settles them over
+# its first monthly rounds. None of that is news. The first look at the world takes stock in the same way.
 #
 # Every size and table is compiled from _tools/stock_market/links.py into CWIC_Stock_Market_Link_Tables.txt.
 # Every step here has a twin there (HostLinks) and in engine_reference.py (Engine.hosts_week), with the same
@@ -36,12 +38,13 @@ cwic_stock_links_week = {
 cwic_stock_host_week = {
 	cwic_stock_links_load_host = yes
 	cwic_stock_links_growth = yes
-	set_temp_variable = { cwic_sl_first = 1 }
+	# cwic_sl_first: this look only takes stock.
+	set_temp_variable = { cwic_sl_first = 0 }
 	if = {
-		limit = { has_country_flag = cwic_stock_links_ready }
-		set_temp_variable = { cwic_sl_first = 0 }
+		limit = { check_variable = { cwic_stock_links_looks < cwic_sl_settle_weeks } }
+		set_temp_variable = { cwic_sl_first = 1 }
+		add_to_variable = { cwic_stock_links_looks = 1 }
 	}
-	set_country_flag = cwic_stock_links_ready
 	cwic_stock_links_check_host = yes
 }
 
@@ -156,7 +159,9 @@ cwic_stock_links_read_record = {
 
 # One weekly look at a tiered condition. cwic_sl_reached is the highest tier of the table that holds (0 for
 # none), cwic_sl_paid the highest already paid in the episode, cwic_sl_seen the week the condition last held.
-# Away for longer than the gap, the episode is over and the next one pays in full. Twin: links.episode.
+# The episode ends in a week that finds the condition away for longer than the gap, and the next one pays in
+# full. Only a look at its absence ends it: a jump in the calendar (a market switched off for a time) makes no
+# news of a crisis that never went away. Twin: links.episode.
 cwic_stock_links_episode = {
 	set_temp_variable = { cwic_sl_owed = 0 }
 	if = {

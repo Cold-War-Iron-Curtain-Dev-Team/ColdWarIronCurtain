@@ -1,6 +1,9 @@
 """Offline country fixture for the stock content scripts, using the game's fixed-point arithmetic.
 
-The host countries, cash transfer, UI, era news and notifications are stand-ins.
+The host countries, cash transfer, UI, era news and notifications are stand-ins. So is the market's weekly
+look at the economy (cwic_stock_links_week): this fixture has one country and no economy, and an idle economy
+changes no price (test_links.EngineLinks; part J of the game fixture compares the pass itself). No host holds
+capital controls here, so no sale pays their extra charge.
 Unknown operations and missing array cells fail the test.
 """
 import operator
@@ -9,6 +12,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import engine_reference as er
 import fixedpoint as fp
 from history_path import game_day
 
@@ -57,7 +61,7 @@ class Country:
         self.saved.update(self.tags)
         self.saved["THIS.id"] = self.tags["USA"]
         self.saved.update({"global.date": 900 * ONE, "currentMoney": 100 * ONE, "grossdomesticproduct": 500 * ONE})
-        self.market(engine=3, k=20, weekday=day.weekday(), day=game_day(day), week=220)
+        self.market(engine=er.ENGINE, k=20, weekday=day.weekday(), day=game_day(day), week=220)
         self.run("cwic_stock_sync_catalog")
         for key, asset in market.assets.items():
             listing = next(x for x in market.catalog["listings"] if x["asset"] == key)
@@ -146,7 +150,8 @@ class Country:
             return (self.saved["THIS.id"] in self.closed) == (arg == "yes")
         if key in TRIGGERS:
             return self.limit(TRIGGERS[key]) == (arg == "yes")
-        return {"is_ai": self.ai, "always": True, "cwic_economy_enabled": self.economy}[key] == (arg == "yes")
+        return {"is_ai": self.ai, "always": True, "cwic_economy_enabled": self.economy,
+                "cwic_stock_links_controlled_sale": False}[key] == (arg == "yes")
 
     def limit(self, block):
         taken = False
@@ -234,7 +239,7 @@ class Country:
                 self.tips.append(arg)
             elif key == "country_event":
                 assert get(arg, "id") == "cwic_stock_market.1"
-            elif key == "cwic_stock_check_era_milestones":
+            elif key in ("cwic_stock_check_era_milestones", "cwic_stock_links_week"):
                 continue
             elif key in self.effects:
                 self.run(key)

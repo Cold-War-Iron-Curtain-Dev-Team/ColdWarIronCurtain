@@ -41,7 +41,7 @@ class ContentAPI(unittest.TestCase):
         self.c = Country(MARKET)
 
     def test_catalogue_is_append_only_and_ids_are_distinct_from_rows(self):
-        ids = ["nyse", "tokyo", "ibm", "london", "bombay", "johannesburg", "saopaulo"]
+        ids = ["nyse", "tokyo", "ibm", "london", "bombay", "johannesburg", "saopaulo", "ge", "ford"]
         for n, name in enumerate(ids, 1):
             self.assertEqual(CONSTANTS["constant:cwic_stock_id." + name], n * ONE)
         assets = scripts("script_constants", "API")["cwic_stock_id"]
@@ -50,18 +50,18 @@ class ContentAPI(unittest.TestCase):
             [(asset["ui_key"].lower(), str(asset["slot"] + 1)) for asset in MARKET.assets.values()],
         )
         pack = deepcopy(MARKET)
-        pack.assets["example"] = dict(pack.assets["ibm-common"], ui_key="Example", slot=7)
+        pack.assets["example"] = dict(pack.assets["ibm-common"], ui_key="Example", slot=len(ids))
         listing = next(x for x in pack.catalog["listings"] if x["asset"] == "ibm-common")
         pack.catalog["listings"].append(dict(listing, asset="example"))
         files = dict(build_catalog.render_catalog(pack, COMMON.parent))
-        self.assertIn(b"example = 8", files[COMMON / "script_constants/CWIC_Stock_Market_API.txt"])
+        self.assertIn(b"example = %d" % (len(ids) + 1), files[COMMON / "script_constants/CWIC_Stock_Market_API.txt"])
         self.assertIn(b"CWIC_stock_example_name", files[COMMON / "scripted_localisation/CWIC_Stock_Market_Loc.txt"])
 
     def test_id_validation_precedes_every_array_access(self):
         c = self.c
         before = snapshot(c)
         self.assertEqual(c.call("submit_order", lots=1), 15)
-        for asset in (0, -1, 1.5, 7.1, 8, 400):
+        for asset in (0, -1, 1.5, 7.1, len(MARKET.assets) + 1, 400):
             c.inputs(asset=asset, temporary_change=-0.1)
             for effect in ("read_asset", "read_order", "read_position", "read_history", "preview_order",
                            "submit_order", "shock_asset"):
@@ -90,7 +90,7 @@ class ContentAPI(unittest.TestCase):
             self.assertFalse(c.check("ready"))
             self.assertEqual(c.out("price"), 0)
             self.assertEqual(snapshot(c), before)
-        c.market(engine=3, k=0)
+        c.market(engine=er.ENGINE, k=0)
         self.assertEqual(c.call("read_asset"), 14)
 
     def test_listing_boundaries_and_suspended_venue(self):
@@ -341,13 +341,13 @@ class ContentAPI(unittest.TestCase):
         self.assertEqual(c.call("shock_host", temporary_change=0.1, lasting_change=0), 23)
         c.saved["THIS.id"] = c.tags["USA"]
         self.assertEqual(c.call("shock_host", temporary_change=-0.1, lasting_change=0.1), 0)
-        self.assertEqual(c.out("affected"), 2 * ONE)
+        self.assertEqual(c.out("affected"), 3 * ONE)  # the basket, IBM and General Electric; Ford is not listed yet
         self.assertEqual(c.call("shock_asset", asset=IBM, temporary_change=0.05, lasting_change=-0.1), 0)
         self.assertEqual(c.out("affected"), ONE)
         self.assertEqual(c.call("shock_global", temporary_change=0.02, lasting_change=0), 0)
-        self.assertEqual(c.out("affected"), 6 * ONE)
-        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0)])
-        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1)])
+        self.assertEqual(c.out("affected"), 7 * ONE)
+        self.assertEqual(c.array("next_add"), [fp.raw(x) for x in (-0.08, 0.02, -0.03, 0.02, 0.02, 0.02, 0, -0.08, 0)])
+        self.assertEqual(c.array("next_mult"), [fp.raw(x) for x in (1.1, 1, 0.99, 1, 1, 1, 1, 1.1, 1)])
         for name, values in before[1].items():
             if "next_" not in name:
                 self.assertEqual(c.arrays[name], values, name)
@@ -385,14 +385,14 @@ class ContentAPI(unittest.TestCase):
         control = plain.run(START, end)
         hit = er.Engine(MARKET, fixed_seed=42)
         hit.run_day(START)
-        self.assertEqual(hit.queue_shock(fp.raw("-0.2"), fp.raw("0.1"), host="USA"), 2)
+        self.assertEqual(hit.queue_shock(fp.raw("-0.2"), fp.raw("0.1"), host="USA"), 3)
         self.assertEqual(hit.queue_shock(0, fp.raw("-0.1"), slot=2), 1)
         self.assertEqual(hit.queue_shock(ONE, 0, slot=6), 0)
         hit.run(START + timedelta(days=1), end)
         self.assertEqual(len(control), len(hit.records))
         for a, b in zip(control, hit.records):
             self.assertEqual((a.rng_a, a.rng_b, a.deviation), (b.rng_a, b.rng_b, b.deviation))
-            if a.slot not in (0, 2) or a.week == week_of(START):
+            if a.slot not in (0, 2, 7) or a.week == week_of(START):  # New York's basket, IBM, General Electric
                 self.assertEqual(a, b)
             else:
                 self.assertEqual(b.persistent, fp.raw("0.99" if a.slot == 2 else "1.1"))
@@ -443,7 +443,7 @@ class ContentAPI(unittest.TestCase):
         self.assertIn("example_stake_acquired", c.flags)
         c.execute(examples[3])
         self.assertEqual(c.arrays["cwic_stock_lots"][2], 7 * ONE)
-        for i, count in [(4, 1), (5, 1), (6, 6)]:
+        for i, count in [(4, 1), (5, 1), (6, 7)]:
             c.execute(examples[i])
             self.assertEqual(c.out("affected"), count * ONE)
         self.assertEqual(c.array("next_add")[1], fp.raw("-0.17"))

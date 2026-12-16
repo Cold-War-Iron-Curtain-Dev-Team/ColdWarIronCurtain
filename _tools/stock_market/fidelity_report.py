@@ -9,8 +9,13 @@
 3. Between knots: the path against a constant-growth line through the sources.
 4. Volatility: weekly changes of simulated campaigns against the target taken
    from the sources, per asset and block of years.
-5. The falls of 1962, 1973 to 1974 and 1987 in New York.
-6. Lot prices, caps and commissions as the game will apply them.
+5. Company shares: the quote of each week with a published close against that
+   close, and the range of simulated campaigns against the printed yearly ranges.
+6. The falls of 1962, 1973 to 1974 and 1987 in New York.
+7. Lot prices, caps and commissions as the game will apply them.
+
+Sections 1 to 4 cover the assets with a sourced path of their own (the exchanges
+and IBM). A company share is its exchange's record times a ratio and has section 5.
 """
 
 import argparse
@@ -21,6 +26,7 @@ from datetime import date, timedelta
 import engine_reference as er
 import fixedpoint as fp
 from history_path import (
+    PATH_START,
     block_of,
     chain_observations,
     close_week,
@@ -44,12 +50,22 @@ def keys(market):
     return [key for _, key in sorted((definition["slot"], key) for key, definition in market.assets.items())]
 
 
+def chains(market):
+    """The assets with a sourced path of their own."""
+    return [key for key in keys(market) if "relative" not in market.assets[key]]
+
+
+def shares(market):
+    """The company shares: an exchange's record times a ratio."""
+    return [key for key in keys(market) if "relative" in market.assets[key]]
+
+
 def anchors(market, runs):
     lines = ["1. SOURCED WEEKS",
              "   asset                 closing figures   level against the figure (worst)   sourced weeks   campaign closes off the level"]
     first, last = week_of(START), week_of(market.coverage_end)
     worst_all, off_all = 0.0, 0
-    for key in keys(market):
+    for key in chains(market):
         path = market.path(key)
         closes, worst = 0, 0.0
         for row, value, _ in chain_observations(market, key):
@@ -74,7 +90,7 @@ def averages(market):
     lines = ["2. PUBLISHED AVERAGES",
              "   asset                 averages   mean of the game's daily quotes against each: worst   mean          left out"]
     worst_all = 0.0
-    for key in keys(market):
+    for key in chains(market):
         path = market.path(key)
         weeks, levels = path.weeks, [knot.level / ONE for knot in path.knots]
         first_day, last_day = friday(weeks[0]), friday(weeks[-1])
@@ -102,7 +118,7 @@ def averages(market):
 
 def between(market):
     lines = ["3. BETWEEN KNOTS", "   asset                 knots   sourced   weeks   worst distance from the constant-growth line"]
-    for key in keys(market):
+    for key in chains(market):
         path = market.path(key)
         worst = 0.0
         for left, right in zip(path.knots, path.knots[1:]):
@@ -122,7 +138,7 @@ def volatility(market, runs):
              f"   {len(runs)} campaigns. Target: from the changes between published figures inside the campaign, per block of {years} years.",
              "   asset                 block   target   campaigns   ratio   deviation's own   target from"]
     worst, total, inside = 0.0, 0, 0
-    for key in keys(market):
+    for key in chains(market):
         path = market.path(key)
         definition = market.assets[key]
         window = observed_volatility(market, key, path.exchange, path.par_changes, START, market.coverage_end)
@@ -156,6 +172,54 @@ def volatility(market, runs):
     return lines, inside == total
 
 
+def company_shares(market, runs):
+    years = market.catalog["engine"]["volatility_block_years"]
+    lines = ["5. COMPANY SHARES (the exchange's record times a ratio with a knot at each published close)",
+             ("   asset                 exchange       closes   quoted to the thousandth   worst level error   "
+              "campaign closes off at a close   knots")]
+    blocks = [f"   Yearly range, ln(highest / lowest sale), against the weekly closes of {len(runs)} campaigns over the same weeks:",
+              "   asset                 block   ranges   printed   campaigns   ratio   deviation's own   volatility from"]
+    exact = True
+    for key in shares(market):
+        path = market.path(key)
+        base = market.assets[key]["relative"]["base"]
+        quoted = sum(1 for week, close in path.closes.items() if er.round_price(path.level(week)) == er.round_price(close))
+        worst = max(abs(path.level(week) / close - 1) for week, close in path.closes.items())
+        closes = [{record.week: record.close for record in records if record.slot == path.slot} for records in runs]
+        off = sum(1 for run in closes for week in path.closes
+                  if week in run and run[week] != er.round_price(path.level(week)))
+        exact = exact and quoted == len(path.closes) and off == 0
+        lines.append(f"   {key:<22}{base:<15}{len(path.closes):>6}   {quoted:>24}   {worst:>17.2e}   {off:>30}   {len(path.knots):>5}")
+        sums = {}
+        for row in market.share_ranges[key]:
+            start, end = week_of(row.start), week_of(row.end)
+            if start - 1 < PATH_START:
+                continue
+            cell = sums.setdefault(block_of(date(row.year, 7, 1), years), [0, 0.0, 0.0, 0])
+            cell[0] += 1
+            cell[1] += math.log(float(row.high) / float(row.low))
+            for run in closes:
+                if start - 1 not in run or end not in run:
+                    continue  # the share was not yet listed, or the campaign had not begun
+                span = [run[week] for week in range(start - 1, end + 1)]
+                cell[2] += math.log(max(span) / min(span))
+                cell[3] += 1
+        for block in sorted(sums):
+            count, printed, simulated, sample = sums[block]
+            if block in path.solved:
+                note = f"{count} ranges"
+            else:
+                nearest = min(path.solved, key=lambda known: (abs(known - block), known))
+                note = f"the block of {nearest} (fewer than three ranges)"
+            campaigns = f"{simulated / sample:>9.3f}   {simulated / sample / (printed / count):>5.2f}" if sample else f"{'':>9}   {'':>5}"
+            blocks.append(f"   {key:<22}{block:>5}   {count:>6}   {printed / count:>7.3f}   {campaigns}   "
+                          f"{path.bridge_volatility[block]:>15.4f}   {note}")
+    lines.append("   A close is quoted at the published figure after the company's later splits, on the share's scale.")
+    lines.extend(blocks)
+    lines.append("   The printed range is of every sale of the year; a campaign's is of 52 weekly closes, which reach a little less far.")
+    return lines, exact
+
+
 def peak_to_trough(levels, first):
     best, peak, peak_week = 0.0, levels[0], first
     top = low = (first, levels[0])
@@ -174,7 +238,7 @@ def percentile(ordered, share):
 
 def falls(market, runs):
     path = market.path("nyse-basket")
-    lines = ["5. NEW YORK: THE THREE FALLS (peak to trough of weekly closes inside the window)",
+    lines = ["6. NEW YORK: THE THREE FALLS (peak to trough of weekly closes inside the window)",
              "   fall            record: peak        trough       change    campaigns: median   5th to 95th percentile"]
     for name, start, end in FALLS:
         first, last = week_of(start), week_of(end)
@@ -191,7 +255,7 @@ def falls(market, runs):
 
 
 def terms(market):
-    lines = ["6. LOTS, CAPS AND COMMISSIONS",
+    lines = ["7. LOTS, CAPS AND COMMISSIONS",
              "   asset                 quote points: 1949     highest (year)        lots all governments may hold"]
     for key in keys(market):
         path = market.path(key)
@@ -230,9 +294,10 @@ def report(market, seeds):
     one, anchors_ok = anchors(market, runs)
     two, worst_average = averages(market)
     four, volatility_ok = volatility(market, runs)
+    five, shares_ok = company_shares(market, runs)
     lines = [(f"CWIC market fidelity report: pack {market.catalog['version']}, {seeds} simulated campaigns, "
              f"{START} to {market.coverage_end}."), ""]
-    for section in (one, two, between(market), four, falls(market, runs), terms(market)):
+    for section in (one, two, between(market), four, five, falls(market, runs), terms(market)):
         lines.extend(section + [""])
     lines.append("RESULT")
     averages_ok = worst_average < 1e-6
@@ -240,7 +305,8 @@ def report(market, seeds):
     lines.append(f"   Published averages reproduced by the daily quotes: {'yes' if averages_ok else 'NO'} "
                  f"(worst difference {worst_average:.2e}).")
     lines.append(f"   Volatility within 10 percent of target in every block: {'yes' if volatility_ok else 'NO'}.")
-    return lines, anchors_ok and averages_ok and volatility_ok
+    lines.append(f"   Company shares quoted at every published close, in the record and in every campaign: {'yes' if shares_ok else 'NO'}.")
+    return lines, anchors_ok and averages_ok and volatility_ok and shares_ok
 
 
 def main():

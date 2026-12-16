@@ -182,6 +182,7 @@ def render_tables(market):
         ("walk_weeks", growth["walk_weeks"] * fp.SCALE),
         ("memory_years", growth["memory_years"] * fp.SCALE),
         ("gap_weeks", config["episodes"]["gap_weeks"] * fp.SCALE),
+        ("settle_weeks", config["episodes"]["settle_weeks"] * fp.SCALE),
         ("tremor_at", links.count(contagion["tremor_at"])),
         ("panic_at", links.count(contagion["panic_at"])),
         ("no_figure", links.NO_FIGURE),

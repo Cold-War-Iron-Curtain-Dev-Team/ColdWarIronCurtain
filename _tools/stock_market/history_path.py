@@ -254,6 +254,8 @@ def exchange_nodes(market, currency):
 
 
 class AssetPath:
+    base = None  # the path of a company share names the path its ratio multiplies (relative_path.RelativePath)
+
     def __init__(self, asset, slot, knots, target, bridge, excluded, name):
         self.asset, self.slot, self.knots, self.name = asset, slot, knots, name
         self.target_volatility, self.bridge_volatility = target, bridge
