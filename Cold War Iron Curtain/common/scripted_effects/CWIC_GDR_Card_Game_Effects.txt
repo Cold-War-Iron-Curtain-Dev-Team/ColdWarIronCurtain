@@ -586,23 +586,56 @@ add_card_id_44_decisions = {
     add_to_array = { ddr_current_card_decisions = 261 }	#Women Policy
     add_to_array = { ddr_current_card_decisions = 262 }	#Women Policy
 }
+gdr_consume_selected_card = {
+    clear_array = ddr_current_card_decisions
+    remove_from_array = { CURRENT_GDR_CARD_DECK = GDR_CURRENT_CARD_VALUE }
+    set_variable = { GDR_CURRENT_CARD_VALUE = -1 }
+    add_to_array = { CURRENT_GDR_CARD_DECK = -1 }
+}
+
 gdr_card_state_pseudo_decision_effect = {
     if = {
         limit = {
-            check_variable = { ROOT.ddr_current_card_decisions^i = 1 }
+            check_variable = { i > -1 }
+            check_variable = { i < ddr_current_card_decisions^num }
         }
-        add_political_power = -15
-        set_temp_variable = { money_change_temp = -0.1 } cwic_change_money = yes
-        add_stability = 0.01
-        add_popularity = { ideology = communism popularity = 0.01 }
-        add_dynamic_modifier = { modifier = gdr_african_education_program_modifier days = 365 }
-        add_power_balance_value = {
-        id = GDR_Government_Support
-        value = 0.04
-        tooltip_side = DDR_government_approval
+        if = {
+            limit = {
+                OR = {
+                    check_variable = { ROOT.ddr_current_card_decisions^i = 1 }
+                    AND = {
+                        check_variable = { GDR_CURRENT_CARD_VALUE = 1 }
+                        check_variable = { i = 0 }
+                    }
+                }
+            }
+            if = {
+                limit = { gdr_african_education_eligible = yes }
+                set_temp_variable = { cwic_elective_cost = 0.1 }
+                cwic_try_elective_spend = yes
+                if = {
+                    limit = { check_variable = { cwic_elective_paid = 1 } }
+                    add_political_power = -15
+                    add_stability = 0.01
+                    add_popularity = { ideology = communism popularity = 0.01 }
+                    add_dynamic_modifier = { modifier = gdr_african_education_program_modifier days = 365 }
+                    add_power_balance_value = {
+                        id = GDR_Government_Support
+                        value = 0.04
+                        tooltip_side = DDR_government_approval
+                    }
+                    gdr_consume_selected_card = yes
+                }
+            }
+        }
+        else = {
+            gdr_card_other_decision_effect = yes
+            gdr_consume_selected_card = yes
         }
     }
+}
 
+gdr_card_other_decision_effect = {
     if = {
         limit = {
             check_variable = { ROOT.ddr_current_card_decisions^i = 2 }

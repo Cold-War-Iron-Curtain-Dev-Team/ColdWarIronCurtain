@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Status:** B1–B20, the Phase 2A recorder and offline reconciliation are implemented. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) is off by default. [Next session](economy_rework_handoff.md): isolate the remaining neutrality question before Finance conversion. No production switch or further campaign sweep.
+**Status:** B1–B20 and Phase 2A are complete. The [monthly recorder](economy_finance_trade_inventory.md#production-recorder-cwic_ft1) remains off by default. [Phase 2B](economy_rework_handoff.md) starts with DDR African education. No settlement switch or further campaign sweep.
 
 ## A. Accounting standard
 
@@ -871,4 +871,57 @@ Run `python -m unittest discover -s _tools/economy_check -p 'test_*.py'` from th
 - `test_snapshots.py` reconstructs rows with Phase 1 USA June/July and February financial observations, synthetic commodity/cap inputs and separate probes combining documented adjustment magnitudes. These are **not** captured records. The tests compare individual postings, totals, previous balances and all three residuals, perturb individual fields, and distinguish malformed, incomplete, discontinuous and unavailable evidence. Repeated filtered JSON must match byte for byte. A fractional seller case gives .49999 with intermediate truncation versus .50000 with final truncation only. This is the legacy observation rule, not settlement policy.
 - `test_accounting.py` checks A1–A3 units, free balances, signed reversals and residuals, peg floors and small flows. `test_contracts.py` checks all eight D4 examples, including .660 X partial settlement, restricted earnings, advance refunds and missed instalments. They are hypothetical comparisons, not a production contract system or HOI4 range proof.
 - `test_inventory.py` reproduces B19's .00120 paid total and B20's 1 → .79 → .58 and .00420 receipts in both orders. A **separate comparison** divides .12 steel into hundredths using equal-priority D2 shares and stable largest remainders: SGP .09, KUW .03. Mid-close serialization, retry and reversal leave no reusable stock or second charge. Neither fractional rationing nor the historical cash precision is approved for live settlement.
-- Still open: clean paired neutrality evidence for BUL and MNL, numeric range and save precision, debt schedule versus scalar audit, seller depletion and native return, legal delivery and cutover exclusivity. These checks cannot establish causality for missing pulses or certify a production switch.
+- Still open: numeric range and save precision, debt schedule versus scalar audit, seller depletion and native return, legal delivery and cutover exclusivity. These checks cannot establish causality for missing pulses or certify a production switch.
+
+## Controlled neutrality follow-up
+
+Seven isolated reloads of the byte-identical May 31, 1949 binary checkpoint covered 187 countries each. Of 1,309 completed observations, 561 enabled closes yielded 5,610 independently reconciled commodity valuations and 561 independently verified import caps. No accounting identity failed and no accounting residual was unexplained.
+
+| Bulgaria | Off A | On | Off B |
+|---|---:|---:|---:|
+| Deployed manpower (thousands), before activation | 141.6 | 149.8 | 149.8 |
+| Land expenditure D | .11899 | .12320 | .12320 |
+| Military expenditure D | .15610 | .16031 | .16031 |
+| Closing treasury D | 5.09161 | 5.08740 | 5.08740 |
+
+The .00421 D cash difference exactly offsets military expenditure. The input differed before activation, and disabled runs diverged too. On and Off B matched on all 31,298 sampled values. All seven earlier paired cash differences also reconciled to military expenditure. A one-unit Chinese coal pool difference was inconsistent. MNL made 10 basic and 1 durable in all seven runs; the earlier 20/2 versus 10/1 remains unattributed.
+
+Every binary reload logged the same 14 save-parser errors. No clean reload was established and no recorder-specific script errors were found. No reproducible recorder-caused economic mutation was identified. Retain the observer without correction; do not infer universal equivalence or repeat this investigation without new evidence. Disposable profiles, overlays, saves, logs and instrumentation were removed.
+
+## Phase 2B African education
+
+[Production contract](economy_finance_trade_inventory.md#phase-2b-domestic-spending). HOI4 1.20, 1949 bookmark, isolated Sway/Xwayland and bubblewrap profiles verified by device and inode under `/proc`. A hidden DDR country event supplied the hand, visibility and fiscal inputs, then invoked the production preview, dispatcher and Finance effects. It did not click the GUI or test its opener, tooltip rendering, natural AI selection or modifier expiry.
+
+| Full treasury D | Preview and execution | End D |
+|---:|---|---:|
+| .09999 | Reject | .09999 |
+| .10000 | Reject | .10000 |
+| .10001 | Accept | .00001 |
+
+- Full and Disabled each passed 13 rejected and six accepted action checks, including duplicate processing, retry, fresh selection and the post-load cases. Zero, negative, .05 D, PP exactly 15, wrong card, missing hand, hidden window, map view and loss of funding after an eligible preview left sampled state unchanged. A successful 1 D Full purchase left .9 D and 485 of 500 PP. Disabled left 1 D and charged the same PP. Decision list and selection cleared, the slot became vacant and the modifier appeared. Stability and communist popularity matched native control effects (+.01225 displayed stability for the .01 script award and +.01 popularity in Full); government support moved from 0 to .04. PP-only ID 3 still consumed the card.
+- Existing 7 D debt, .2 payment, all five schedule arrays and 91 X were unchanged by purchases. A second API call without a cost and an unaffordable call both rejected. Full legacy +.25 took 1 to 1.25; exact legacy spending exhausted funds without debt. A mandatory .5 at zero increased debt to 7.5 and payments to .20833, appending one entry per array without changing row zero. Disabled left grants and obligations unposted.
+- Fresh AI actions ran May 23 at 22:00. Separate May 25 binary loads reached May 26 at 22:00. Consumption, modifier and schedule survived. The replay attempt had no effect. **Do not infer continuity of all stocks between actions:** Full DDR went from .9 to 6.9 D before replay in both the uninterrupted and reloaded runs. That intervening +6 D is unattributed; PP also differed across runs. Neither moved during the rejected replay. Each load logged 14 save-parser errors, none specific to the fixture or observer.
+- In a separate Full reload, switching to DDR before the events produced `is_ai=no` on May 26. The same action checks passed under player control. Both events ran after load, not across another human save boundary.
+- With CWIC_FT1 enabled, the June 1 Full close reconciled 187 countries with no failed identities or residuals. There were 870 incomplete commodity quotes (missing ratios); no independent GDP sample for cap verification. This checks the monthly pulse, not attribution of off-pulse movements.
+
+### Reproduction
+
+Use [sandbox isolation](economy_rework_handoff.md#rebuilding-the-test-environment) only. Build a new overlay outside the mod, add the scratch descriptor and 1949 bookmark, use `save_as_binary=yes` without `-force_text_save`. For Disabled swap `default` and `option` only inside `CWIC_economy` in an overlay copy of `common/game_rules/00_game_rules.txt`. For Full enable `cwic_ft_obs_enabled` on day one and retain the complete June close. Use the deliberate `TEST_FAIL_finance_checkpoint_1949_5_25.hoi4` in a second scratch profile with complete `continue_game.json` and `-continuelastsave`. Verify mount, save load, date and controller before accepting logs. Dismiss the USA introduction and unpause in the nested display. The checker cannot authenticate a reload from two filenames: never substitute day four from the same process.
+
+```sh
+python -m unittest discover -s _tools/economy_check -p 'test_*.py'
+python _tools/economy_check/finance_runtime.py build "$scratch/overlay"
+# After running each verified fresh / reload pair:
+for mode in enabled disabled; do
+  sed '/CWIC_FIN_ACCEPT;fresh_done/q' "$scratch/$mode/profile/logs/game.log" > "$scratch/$mode.log"
+  python _tools/economy_check/finance_runtime.py check --mode "$mode" "$scratch/$mode.log" "$scratch/reload-$mode/profile/logs/game.log"
+done
+python _tools/economy_check/check_snapshots.py "$scratch/enabled/profile/logs/game.log" --bookmark 1949 --period 1949-06 --json
+paths=(common/scripted_effects/{IC_Economic_Scripted_Effects,CWIC_GDR_Card_Game_Effects}.txt common/scripted_triggers/{IC_Economic_System_Triggers,DDR_scripted_triggers}.txt common/scripted_guis/East_Germany.txt)
+mcp__hoi4_agent_tools_hoi4_script_guard -j "$(jq -cn --args '{paths:$ARGS.positional}' "${paths[@]}")"
+for path in "${paths[@]}"; do mcp__hoi4_agent_tools_hoi4_script_validate --path "$path"; done
+# body is the extracted inner script, kind is effect or trigger
+mcp__hoi4_agent_tools_hoi4_script_validate --scope country --kind "$kind" --source "$body"
+```
+
+36 offline tests passed. Guard found no invented commands. File validation reported no findings but does not establish helper scopes or parse this GUI family. Country-scoped checks included the click body. Native argument blocks and scripted helpers remained unresolved and long legacy bodies hit the command limit. The mechanic model could not choose the game-rule branch. These are not runtime passes.
