@@ -1,14 +1,24 @@
-# Economy rework: Finance and Trade caller inventory
+# Economy rework: first Phase 2 commit
 
-**First action on `econ-ic-rework`: map live Finance and Trade writers, not another campaign sweep.** Start with B12b's twelve purchase sites, `IncomeGenerator.txt`, native trade costs, reimbursement and consumer-goods receipts. Record caller, payer, unit, timing, side effects, reader and proposed owner. Identify double postings and preserved content benefits. Define the non-posting shadow comparison before enabling any new writer.
+Stay on `econ-ic-rework`. B1–B20 and the [static inventory](economy_finance_trade_inventory.md) are complete at the caller-group level. No gameplay changes yet. Keep native delivery, payment, compensation and the live economy rule. No new campaign sweep.
 
-Read [Phase 2 preparation](economy_phase_2_preparation.md) B12b, B17, B18 and D, then [the specification](economy_industrial_capacity_spec.md) §§6–8 and 10.0. Read GOTCHAS and `skill://cwic-hoi4-tools` before scripting. Use external disposable overlays only. Do not reset to development or change production.
+## Start here
 
-## Decision carried forward
+**Recommended, pending approval:** `feat(economy): record non-posting monthly finance and trade snapshots`. Read GOTCHAS and `skill://cwic-hoi4-tools`, then the [field contract](economy_finance_trade_inventory.md#non-posting-shadow-contract), [actual clocks](economy_finance_trade_inventory.md#actual-clocks), [accounting standard](economy_phase_2_preparation.md#a-accounting-standard) and [spec §10.0](economy_industrial_capacity_spec.md#100-content-api-effects-and-triggers).
 
-The team approved retiring Disabled. [Q7](economy_industrial_capacity_spec.md#8-monthly-order-migration-and-performance) now requires one simulated economy with Manual, Assisted and Automated controls. Assisted is a proposed default, not a settled lobby setting. Global changes are eligible for comparison. Keep the live rule intact until replacement controls, caller migration and save policy pass review. B11 selects the hybrid for testing, not release.
+| Boundary under `Cold War Iron Curtain/common/scripted_effects/` | First change |
+|---|---|
+| `IC_scripted_effects.txt:2–13` | Gate diagnostics off by default. Capture country, year/month and opening cash, debt and FX before Full income. Finish after IMF. Keep prior closing stocks for off-pulse differences. |
+| `IncomeGenerator.txt:263–309,368–497,751–773,1244–1376` | Observe actual item quantities, price and sold ratio, six and ten-item bills, cap, both revenue components, operating add, service, borrowing and peg movement at source. No second calculation. |
+| `IC_Economy_Effects.txt:786–819` | Invalidate continuity on reseed. Startup calls income, CG twice and replaces balances. `trade.50` can buy via export resync. Neither is a monthly close. |
 
-A developer proposed an API with vanilla fallbacks. The content API is now part of §10.0 for all controllers. It abstracts calls from focuses, events and decisions, not engine-owned construction, history, defines or autonomous trade. Start with a caller inventory for Finance and Trade, not an extra simulation or a second set of wrappers.
+Check the diagnostic write set, guard and validate changed scripts. Test missing/duplicate periods, Disabled and skipped passes, re-entry, display refresh and reload. Compare both starts with collection off/on before expanding it. Only diagnostic state may differ. Do not build a matcher or change purchasing in this commit.
+
+Next: deterministic reconciliation, Finance caller conversion, Trade requests and entitlements, destination receipts and exclusive settlement, then gated cutover. [Commit checks and decisions](economy_finance_trade_inventory.md#decisions-and-implementation-gates) separate implementation from policy approval. Decide incidence and FX, sub-tick billing, concessions, household custody and save compatibility before live posting. Q7 retirement is approved; Assisted default is not.
+
+## Retained evidence and sandbox reference
+
+The following notes preserve the experimental controls, not instructions to rerun them. [Preparation](economy_phase_2_preparation.md) holds the full historical record.
 
 ## B20 result: one dispatch, two buyers, two productive closes
 
@@ -89,7 +99,7 @@ For accelerated B11 runs, use headless Sway with `WLR_RENDERER=gles2` and a priv
 - At the first pool sync per date restore only the prior dispatch to the seller balance, set the replacement `country_resource_cost_*`, and adjust the seller pool by old minus new dispatch. Add receipts after clamping the buyer's domestic pool, including at mid-month. Remove the imported portion from the new domestic hold. Never add the same credit to national production.
 - `report.py` joined `B16A` (close coverage/output), `B16R` (opening/free/sent/in/bill per input), `B16P` (cash deltas) and `B16F` (failure) to `long.py`. Reconcile by close and material, not just campaign totals. Reject any unmatched debit. For B19 add a batch ID and a separate applied-quantity receipt.
 
-## Remaining experiments
+## Later integration gates
 
 | Trial | Required evidence before cutover |
 |---|---|
@@ -102,5 +112,5 @@ Record results, limitations and next decision in the [preparation log](economy_p
 ## Approved transition: implementation gates
 
 - Implement Manual (player decides), Assisted (recommendations, explicit acceptance) and Automated (delegated execution) as control presets over identical accounts. Decide which are lobby defaults versus changeable per-country settings. Support separate delegation for taxes/spending, imports, allocation and investment. Preserve manual overrides, existing orders, budgets and critical alerts. Never let two controllers place the same order. Automation is not a performance substitute for Disabled.
-- Inventory `common/game_rules/00_game_rules.txt`, `CWIC_game_rule_triggers.txt`, `CWIC_game_rule_effects.txt`, rule modifiers, AI, UI, localisation and content callers. The initial scan found 118 direct trigger lines in 42 scripts, not a complete dependency graph. Audit frozen balances, crisis clearing, alternative consumer industry rewards and insurgency PP upkeep before deleting any fallback.
+- [Rule migration queue](economy_finance_trade_inventory.md#household-loop-and-rules): 118 direct trigger references in 42 scripts, not a complete dependency graph. Preserve policy rewards and retire frozen balances, crisis clearing, substitute consumer industry and insurgency PP upkeep together.
 - Decide save policy explicitly. Disabled seeds `currentMoney = 1000000`, zeroes debt and freezes indicators. Do not enable simulation on that state without a tested migration. Prefer fresh starts if reconstruction cannot be proven. Test both bookmarks, multiplayer ownership changes, delegation toggles and reloads. Before removing the rule, exercise the Q7 acceptance cases and interface handover checks. Do not treat hands-off runs as human delegation tests.

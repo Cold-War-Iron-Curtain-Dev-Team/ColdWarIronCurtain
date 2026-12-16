@@ -4,7 +4,7 @@
 
 Design baseline, not a gameplay change. A and D define the proposed accounting rules. B4 records the first in-game tests: scripted steel reached production without civilian factories, but the amounts did not reconcile. Keep native trade authoritative. Paths are relative to `Cold War Iron Curtain/` unless marked **game** (installed HOI4 1.20).
 
-**Next session:** [Finance and Trade caller inventory](economy_rework_handoff.md). B20 shared one steel lot across buyers and closes. Map the live writers and their replacements before building a non-posting comparison ledger.
+**Status:** B1–B20 complete. [Finance and Trade inventory](economy_finance_trade_inventory.md) maps the literal callers and conversion groups. [Next session](economy_rework_handoff.md): implement an opt-in recorder at the existing monthly boundary, subject to approval. No production switch or further campaign sweep.
 
 ## A. Accounting standard
 
@@ -767,6 +767,19 @@ G (20%) and F (50%) are the B16 arms with whole-factory locks rounded up and rel
 
 **Next:** inventory Finance and Trade callers. Use B20 as a regression case for a shadow ledger. Add a stock limit below combined demand and test reversed order, interruption and reload before enabling settlement.
 
+## C. Static inventory after B20
+
+[Source matrix and reproducible census](economy_finance_trade_inventory.md#literal-census), baseline `46e4d32792`. No new runtime observations. The “Next” lines in B are historical.
+
+| Finding | Consequence for D |
+|---|---|
+| Setup runs income and two household ticks. Delayed export resync can order raw imports and adjusts projections. | Record only inside Full `ic_financial_monthly_pulse`; rebase after seeds. Never replay income or refresh helpers to obtain a quote. |
+| Six raw and four CG prices feed one capped D debit. Seller D receipts use world ratios; neither side posts trade X. Coal enters factory offsets only among these accounts. | Capture exact prices at use, six-item bill, combined raw bill, cap relief and both credits. Do not fabricate bilateral matches or expect national D to balance globally. |
+| Twelve script sites plus native orders. CG promises increment before confirmation with no literal release found. Quantity, price, resource rights and factory transfers have separate sources. | Replace purchases at entry. Preserve treaty benefits and track actual remaining commitments. Do not use current promises as opening inventory. |
+| 1,395 money-helper calls coexist with 112 direct cash mutations including 76 history writes. The helper can borrow. | Classify spending authority and migrate affordability checks with writers. Protect holds from off-pulse spending, not just auto-buyers. |
+
+**D2/D3 exception for review:** one whole dispatch may enter seller-owned household custody. Allocate fractional recipe shares within the lot; bill on application, not again on arrival. D3 arrival terms remain the ordinary comparison. B20's 0.00420 fixture cash is unrounded evidence, not A2 tick validation. At A1 startup prices even one basic unit quotes at 0.00009 X. Decide aggregation, minimum billing interval or finer precision before posting.
+
 ## D. Contract and settlement design
 
 ### D1. Ownership and identity
@@ -829,4 +842,4 @@ Keep the existing production, native deals, market refunds, compensation and leg
 
 Activate one writer per item and period. Switch the affected `IncomeGenerator.txt` receipts and expenses, raw and CG automatic buyers, native access, seller availability, CG coverage, compensation and display sources together after B passes. Separate food/nuclear domestic refunds from factory reimbursement. Reverse only recorded outstanding offsets; do not wipe unrelated offsite industry. If some items remain native, prove their costs and offsets can be isolated or defer the whole switch. Reject unsupported mid-campaign migrations rather than duplicating live deals. Roll back to a known pre-cutover save, not by re-running settled effects. Until the approved retirement ships, isolate global trials from the existing production rule.
 
-**Next decision:** map Finance and Trade writers to one owner per posting and define shadow comparisons. Trade cutover remains blocked on B12b. The commodity registry, historical price series, complete AI priorities, simulator and broader content migration inventory remain separate preparation tasks.
+**Next decision:** approve [the recorder boundary and evidence fields](economy_finance_trade_inventory.md#non-posting-shadow-contract) independently of [live policy choices](economy_finance_trade_inventory.md#decisions-and-implementation-gates). Keep native settlement and the existing rule authoritative. The recorder needs neither a second economy nor a decision on live prices, payer classes or custody. B12b exclusivity and destination proof still block cutover.
