@@ -4,7 +4,7 @@
 
 Status: [Phase 1 audit complete](economy_phase_1_audit.md). The owner liked Draft 04; [Draft 05](economy_prototype.html) reshapes it into native-sized vertical windows. The [Phase 1.5 internal handoff](economy_phase_1_5_handoff.md) is complete; additional developer feedback and its disposition are pending. Phase 2 has not started. Numerical weights and rates are calibration candidates. Game paths are relative to `Cold War Iron Curtain/`.
 
-**Resume here:** [B19: demand-sized receipts under scarcity](economy_rework_handoff.md). Keep B14's single charge and B17's input-feasible, basic-first orders with accumulator locking and a 70% construction floor as test controls. [B18](economy_phase_2_preparation.md#b18-household-material-receipts) restored coverage but paid for unused inputs. Test scarce supply and settlement before trade cutover. Q7 is approved: retire Disabled only after delegation, content conversion and migration checks pass.
+**Resume here:** [B20: shared steel lots](economy_rework_handoff.md). Keep B14's single charge and B17's input-feasible, basic-first orders with accumulator locking and a 70% construction floor as test controls. [B19](economy_phase_2_preparation.md#b19-settlement-on-application-under-a-one-unit-offer) settled actual use once but left most of the lot unavailable to the second buyer. Test shared reservations and seller recovery before trade cutover. Q7 is approved: retire Disabled only after delegation, content conversion and migration checks pass.
 
 ## 1. What a country can afford and what it can produce
 
